@@ -80,7 +80,6 @@
 #include "battle.h"
 #include "Captaincy.h"
 #include "Commandnetwork.h"
-#include "bink.h"
 #include "KeyBindings.h"
 
 /*=============================================================================
@@ -91,7 +90,7 @@
 sdword mrRenderMainScreen = TRUE;
 
 //camera for main screen
-Camera *mrCamera = NULL;
+Camera* mrCamera = NULL;
 
 bool mrWhiteOut = FALSE;
 real32 mrWhiteOutT = 0.0f;
@@ -129,104 +128,102 @@ static fonthandle mrBigFont = 0;
 //key definitions
 struct
 {
-    keyindex key[REG_NumberKeys];
-    ubyte nKeys;
-    udword filter;
-}
-mrKeyFunction[] =
-{
-    {{ESCKEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{TABKEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{ARRLEFT,   0,      0,      0}, 1, RPE_KeyDown},
-    {{ARRRIGHT,  0,      0,      0}, 1, RPE_KeyDown},
-    {{BKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{AKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{CKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{DKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{EKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{FKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{RKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{MMOUSE_BUTTON,0,   0,      0}, 1, RPE_KeyDown},
-    {{MMOUSE_DOUBLE,0,   0,      0}, 1, RPE_KeyDown},
-    {{HKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{IKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{JKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{KKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{LKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{MKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{LBRACK,    0,      0,      0}, 1, RPE_KeyDown},
-    {{RBRACK,    0,      0,      0}, 1, RPE_KeyDown},
-    {{SKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{VKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{ZKEY,      0,      0,      0}, 1, RPE_KeyDown | RPE_KeyUp},
-    {{CAPSLOCKKEY,0,     0,      0}, 1, RPE_KeyDown},
-    {{F1KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F2KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F3KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F4KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{TILDEKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{ZEROKEY,   0,      0,      0}, 1, RPE_KeyDown},
-    {{ONEKEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{TWOKEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{THREEKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{FOURKEY,   0,      0,      0}, 1, RPE_KeyDown},
-    {{FIVEKEY,   0,      0,      0}, 1, RPE_KeyDown},
-    {{XKEY,      0,      0,      0}, 1, RPE_KeyDown},
-    {{SIXKEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{SEVENKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{EIGHTKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{NINEKEY,   0,      0,      0}, 1, RPE_KeyDown},
-    {{SPACEKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{ENTERKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{F5KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F6KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F7KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F8KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F9KEY,     0,      0,      0}, 1, RPE_KeyDown},
-    {{F10KEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{F11KEY,    0,      0,      0}, 1, RPE_KeyDown},
-    {{HOMEKEY,   0,      0,      0}, 1, RPE_KeyDown},
-    {{PAGEDOWNKEY,0,     0,      0}, 1, RPE_KeyDown},
-    {{PAGEUPKEY, 0,      0,      0}, 1, RPE_KeyDown},
+  keyindex key[REG_NumberKeys];
+  ubyte nKeys;
+  udword filter;
+} mrKeyFunction[] = {
+  {{ESCKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{TABKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ARRLEFT, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ARRRIGHT, 0, 0, 0}, 1, RPE_KeyDown},
+  {{BKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{AKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{CKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{DKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{EKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{FKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{RKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{MMOUSE_BUTTON, 0, 0, 0}, 1, RPE_KeyDown},
+  {{MMOUSE_DOUBLE, 0, 0, 0}, 1, RPE_KeyDown},
+  {{HKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{IKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{JKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{KKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{LKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{MKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{LBRACK, 0, 0, 0}, 1, RPE_KeyDown},
+  {{RBRACK, 0, 0, 0}, 1, RPE_KeyDown},
+  {{SKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{VKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ZKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{CAPSLOCKKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F1KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F2KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F3KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F4KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{TILDEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ZEROKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ONEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{TWOKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{THREEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{FOURKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{FIVEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{XKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{SIXKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{SEVENKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{EIGHTKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{NINEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{SPACEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{ENTERKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F5KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F6KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F7KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F8KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F9KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F10KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{F11KEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{HOMEKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{PAGEDOWNKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{PAGEUPKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #if UNIVERSE_TURBOPAUSE_DEBUG
-    {{BACKSLASHKEY,      0,      0,      0}, 1, RPE_KeyDown},
+  {{BACKSLASHKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #endif
-    {{PKEY,              0,      0,      0}, 1, RPE_KeyDown},
+  {{PKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #if MR_TEST_GUNS
-    {{TKEY,      0,      0,      0}, 1, RPE_KeyDown},
+  {{TKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #else
     {{TKEY,      0,      0,      0}, 1, RPE_KeyDown},
 #endif
 
 #if GUN_TUNE_MODE
-    {{YKEY,      0,      0,      0}, 1, RPE_KeyDown},
+  {{YKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #endif
-/*
-#if MR_SCREENSHOTS
-    {{PAUSEKEY,  0,      0,      0}, 1, RPE_KeyDown},
-    {{SCROLLKEY, 0,      0,      0}, 1, RPE_KeyDown},
-#endif
-*/
-    {{SHIFTKEY,  0,      0,      0}, 1, RPE_KeyDown | RPE_KeyUp},
+  /*
+  #if MR_SCREENSHOTS
+      {{PAUSEKEY,  0,      0,      0}, 1, RPE_KeyDown},
+      {{SCROLLKEY, 0,      0,      0}, 1, RPE_KeyDown},
+  #endif
+  */
+  {{SHIFTKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
 #if ETG_RELOAD_KEY
-    {{ETG_RELOAD_KEY,0,  0,      0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{ETG_RELOAD_KEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
 #endif
 #if NIS_TEST
-    {{NUMPAD1,   0,      0,      0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{NUMPAD1, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
 #endif
 #if MR_TEST_HPB
     {{OKEY,   0,      0,      0}, 1, RPE_KeyDown},
 #endif
-    {{NUMPLUSKEY,   0,      0,      0},     1,  RPE_KeyDown | RPE_KeyUp},
-    {{PLUSKEY,      0,      0,      0},     1,  RPE_KeyDown | RPE_KeyUp},
-    {{NUMMINUSKEY,  0,      0,      0},     1,  RPE_KeyDown | RPE_KeyUp},
-    {{MINUSKEY,     0,      0,      0},     1,  RPE_KeyDown | RPE_KeyUp},
+  {{NUMPLUSKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{PLUSKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{NUMMINUSKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
+  {{MINUSKEY, 0, 0, 0}, 1, RPE_KeyDown | RPE_KeyUp},
 
-// Keys for music selection in multiplayer game
-    {{LESSTHAN    , 0,      0,      0}, 1, RPE_KeyDown},
-    {{GREATERTHAN , 0,      0,      0}, 1, RPE_KeyDown},
+  // Keys for music selection in multiplayer game
+  {{LESSTHAN, 0, 0, 0}, 1, RPE_KeyDown},
+  {{GREATERTHAN, 0, 0, 0}, 1, RPE_KeyDown},
 
-// Extra keys that are mappable that the mainregion must capture
+  // Extra keys that are mappable that the mainregion must capture
 #ifndef HW_Debug  //only add these for release builds so that random debug keys will work
     {{PAUSEKEY    , 0,      0,      0}, 1, RPE_KeyDown},
     {{PRINTKEY    , 0,      0,      0}, 1, RPE_KeyDown},
@@ -256,21 +253,21 @@ mrKeyFunction[] =
     {{NUMSLASHKEY , 0,      0,      0}, 1, RPE_KeyDown},
     {{NUMDOTKEY   , 0,      0,      0}, 1, RPE_KeyDown},
 #else
-    {{UKEY        , 0,      0,      0}, 1, RPE_KeyDown},
-    {{YKEY        , 0,      0,      0}, 1, RPE_KeyDown},
-    {{QKEY        , 0,      0,      0}, 1, RPE_KeyDown},
+  {{UKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{YKEY, 0, 0, 0}, 1, RPE_KeyDown},
+  {{QKEY, 0, 0, 0}, 1, RPE_KeyDown},
 #endif
 
-    {{0,         0,      0,      0}, 0, RPE_KeyDown}
+  {{0, 0, 0, 0}, 0, RPE_KeyDown}
 };
 
 //stuff for changing formations
 #define PARADE_FORMATION_FLAG   ((udword)-1)
-TypeOfFormation mrNewFormation = 0;                 //index of current formation we're selecting
-char *mrFormationName = NULL;                   //if non-NULL, we're in the changing formations state
-real32 mrFormationTime;                         //time a particular formation was set
-bool   mrDrawFormation=FALSE;
-real32 mrDrawFormationTime=0.0;
+TypeOfFormation mrNewFormation = 0; //index of current formation we're selecting
+char* mrFormationName = NULL; //if non-NULL, we're in the changing formations state
+real32 mrFormationTime; //time a particular formation was set
+bool mrDrawFormation = FALSE;
+real32 mrDrawFormationTime = 0.0;
 fonthandle mrFormationFont = FONT_InvalidFontHandle;
 
 #if MAD_TEST_ANIMATION
@@ -281,7 +278,7 @@ sdword mrTestAnimationIndex = 0;                //index of mesh animation we're 
 extern sdword popupTextNumLines;
 
 // number indicates which player was right clicked on in the player list
-sdword playerClickedOn=-1;
+sdword playerClickedOn = -1;
 
 //for handling bot z-bandbox and just pressing z
 bool mrSpecialBandBox;
@@ -300,7 +297,7 @@ sdword mrFastMoveShipClickY = MR_FastMoveShipClickY;
 bool mrCanFocusRoids = FALSE;
 #endif
 
-bool mrMenuDontDisappear = FALSE;       //forces the context menus to stay on the screen
+bool mrMenuDontDisappear = FALSE; //forces the context menus to stay on the screen
 
 #define TIMEOUT_TIME 15.0 // timer for the printing of player dropped messages
 
@@ -320,28 +317,28 @@ void mrSetTheFormation(TypeOfFormation formationtype);
 =============================================================================*/
 
 static udword originalMrFilter;
-bool   mrDisabled = FALSE;
+bool mrDisabled = FALSE;
 
 void mrDisable(void)
 {
-    if (!mrDisabled)
-    {
-        dbgAssert(ghMainRegion);
-        originalMrFilter = ghMainRegion->flags;
+  if (!mrDisabled)
+  {
+    dbgAssert(ghMainRegion);
+    originalMrFilter = ghMainRegion->flags;
     //    regFilterSet(ghMainRegion, 0);
-        regFilterSet(ghMainRegion, RPM_MouseEvents);
-        mrDisabled = TRUE;
-    }
+    regFilterSet(ghMainRegion, RPM_MouseEvents);
+    mrDisabled = TRUE;
+  }
 }
 
 void mrEnable(void)
 {
-    if (mrDisabled)
-    {
-        dbgAssert(ghMainRegion);
-        regFilterSet(ghMainRegion,originalMrFilter);
-        mrDisabled = FALSE;
-    }
+  if (mrDisabled)
+  {
+    dbgAssert(ghMainRegion);
+    regFilterSet(ghMainRegion, originalMrFilter);
+    mrDisabled = FALSE;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -354,28 +351,26 @@ void mrEnable(void)
 ----------------------------------------------------------------------------*/
 bool mrNeedProbeHack(void)
 {
-    if(selSelected.numShips == 1)
+  if (selSelected.numShips == 1)
+  {
+    if (selSelected.ShipPtr[0]->shiptype == Probe)
     {
-        if(selSelected.ShipPtr[0]->shiptype == Probe)
-        {    //woo hoo!  1 ship selected and its a probe
-            ProbeSpec *spec;
-            spec = (ProbeSpec *) selSelected.ShipPtr[0]->ShipSpecifics;
-            //no longer do checks for if a probe has moved..allow infinite moves!
-            if(!spec->HaveMoved)
-            {
-
-                return TRUE;
-            }
-            else
-            {
-                //fix later
-                //should give SOUND EVENT to indicate probe is no good anymore
-                soundEvent(NULL, UI_ClickCancel);
-            }
-        }
+      //woo hoo!  1 ship selected and its a probe
+      ProbeSpec* spec;
+      spec = (ProbeSpec*)selSelected.ShipPtr[0]->ShipSpecifics;
+      //no longer do checks for if a probe has moved..allow infinite moves!
+      if (!spec->HaveMoved)
+      {
+        return TRUE;
+      }
+      //fix later
+      //should give SOUND EVENT to indicate probe is no good anymore
+      soundEvent(NULL, UI_ClickCancel);
     }
-    return FALSE;
+  }
+  return FALSE;
 }
+
 /*-----------------------------------------------------------------------------
     Name        : mrRemoveAllProbesFromSelection
     Description : removes any probes from the current selection
@@ -385,17 +380,17 @@ bool mrNeedProbeHack(void)
 ----------------------------------------------------------------------------*/
 void mrRemoveAllProbesFromSelection()
 {
-    sdword i;
-    for(i=0;i<selSelected.numShips;)
+  sdword i;
+  for (i = 0; i < selSelected.numShips;)
+  {
+    if (selSelected.ShipPtr[i]->shiptype == Probe)
     {
-        if(selSelected.ShipPtr[i]->shiptype == Probe)
-        {
-            selSelected.numShips--;
-            selSelected.ShipPtr[i] = selSelected.ShipPtr[selSelected.numShips];
-            continue;
-        }
-        i++;
+      selSelected.numShips--;
+      selSelected.ShipPtr[i] = selSelected.ShipPtr[selSelected.numShips];
+      continue;
     }
+    i++;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -406,19 +401,20 @@ void mrRemoveAllProbesFromSelection()
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-bool salCapCorvetteInSelection(SelectCommand *selection)
+bool salCapCorvetteInSelection(SelectCommand* selection)
 {
-    sdword i;
+  sdword i;
 
-    for(i=0;i<selection->numShips;i++)
+  for (i = 0; i < selection->numShips; i++)
+  {
+    if (selection->ShipPtr[i]->specialFlags & SPECIAL_IsASalvager)
     {
-        if(selection->ShipPtr[i]->specialFlags & SPECIAL_IsASalvager)
-        {
-            return TRUE;
-        }
+      return TRUE;
     }
-    return FALSE;
+  }
+  return FALSE;
 }
+
 /*-----------------------------------------------------------------------------
     Name        : mrRemoveDerelictsAndAllPlayerShipsFromSelecting
     Description : removes any of player's own ships from the current selection
@@ -429,36 +425,35 @@ bool salCapCorvetteInSelection(SelectCommand *selection)
 ----------------------------------------------------------------------------*/
 void mrRemoveDerelictsAndAllPlayerShipsFromSelecting()
 {
-    sdword i;
-    SpaceObjRotImpTarg *target;
-    for(i=0;i<selSelecting.numTargets;)
+  sdword i;
+  SpaceObjRotImpTarg* target;
+  for (i = 0; i < selSelecting.numTargets;)
+  {
+    target = selSelecting.TargetPtr[i];
+    if (target->objtype == OBJ_DerelictType)
     {
-        target = selSelecting.TargetPtr[i];
-        if (target->objtype == OBJ_DerelictType)
+      if (((Derelict*)target)->derelicttype != HyperspaceGate)
+      {
+        if (!salCapCorvetteInSelection((SelectCommand*)&selSelected))
         {
-            if (((Derelict *)target)->derelicttype != HyperspaceGate)
-            {
-                if(!salCapCorvetteInSelection((SelectCommand *)&selSelected))
-                {
-                    //special case luke suggested hack
-                    goto removeit;
-                }
-            }
+          //special case luke suggested hack
+          goto removeit;
         }
-        if (target->objtype == OBJ_ShipType)
-        {
-            if ((((Ship *)target)->playerowner == universe.curPlayerPtr) ||
-                (allianceIsShipAlly((Ship *)target, universe.curPlayerPtr)) ||
-                (((Ship *)target)->shiptype == Drone))
-            {
-removeit:
-                selSelecting.numTargets--;
-                selSelecting.TargetPtr[i] = selSelecting.TargetPtr[selSelecting.numTargets];
-                continue;
-            }
-        }
-        i++;
+      }
     }
+    if (target->objtype == OBJ_ShipType)
+    {
+      if ((((Ship*)target)->playerowner == universe.curPlayerPtr) || (allianceIsShipAlly(
+        (Ship*)target, universe.curPlayerPtr)) || (((Ship*)target)->shiptype == Drone))
+      {
+      removeit:
+        selSelecting.numTargets--;
+        selSelecting.TargetPtr[i] = selSelecting.TargetPtr[selSelecting.numTargets];
+        continue;
+      }
+    }
+    i++;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -471,14 +466,16 @@ removeit:
 ----------------------------------------------------------------------------*/
 void mrProbeHack()
 {
-    if(!smSensorsActive)
-    {   //start sensors manager if it isn't active already
-        smSensorsBegin(NULL, NULL);     //step one complete!
-    }
-    if(!smSensorsDisable && !smZoomingIn)
-    {   //if sensors aren't disabled AND we aren't zooming in
-        piePointModeOnOff();
-    }
+  if (!smSensorsActive)
+  {
+    //start sensors manager if it isn't active already
+    smSensorsBegin(NULL, NULL); //step one complete!
+  }
+  if (!smSensorsDisable && !smZoomingIn)
+  {
+    //if sensors aren't disabled AND we aren't zooming in
+    piePointModeOnOff();
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -490,25 +487,24 @@ void mrProbeHack()
 ----------------------------------------------------------------------------*/
 void mrStartup(void)
 {
-    sdword index;
-    ghMainRegion = regChildAlloc(NULL, 0, 0, 0,             //create main region
-                   MAIN_WindowWidth, MAIN_WindowHeight, 0,
-                   RPE_LeftClickButton | RPE_HoldLeft |
-                   RPE_RightClickButton | RPE_HoldRight |
-                   RPE_WheelUp | RPE_WheelDown | RPE_DoubleLeft | RPE_DoubleCentre);
-    regDrawFunctionSet(ghMainRegion, mrRegionDraw);         //set it's functions
-    regFunctionSet(ghMainRegion, mrRegionProcess);
+  sdword index;
+  ghMainRegion = regChildAlloc(NULL, 0, 0, 0, //create main region
+                               MAIN_WindowWidth, MAIN_WindowHeight, 0,
+                               RPE_LeftClickButton | RPE_HoldLeft | RPE_RightClickButton | RPE_HoldRight | RPE_WheelUp |
+                               RPE_WheelDown | RPE_DoubleLeft | RPE_DoubleCentre);
+  regDrawFunctionSet(ghMainRegion, mrRegionDraw); //set it's functions
+  regFunctionSet(ghMainRegion, mrRegionProcess);
 
-    for (index = 0; mrKeyFunction[index].nKeys != 0; index++)
-    {                                                       //now set all the keys
-        regKeyChildAlloc(ghMainRegion, mrKeyFunction[index].key[0], mrKeyFunction[index].filter,
-                         mrRegionProcess, mrKeyFunction[index].nKeys,
-                         mrKeyFunction[index].key[0], mrKeyFunction[index].key[1],
-                         mrKeyFunction[index].key[2], mrKeyFunction[index].key[3]);
-    }
+  for (index = 0; mrKeyFunction[index].nKeys != 0; index++)
+  {
+    //now set all the keys
+    regKeyChildAlloc(ghMainRegion, mrKeyFunction[index].key[0], mrKeyFunction[index].filter, mrRegionProcess,
+                     mrKeyFunction[index].nKeys, mrKeyFunction[index].key[0], mrKeyFunction[index].key[1],
+                     mrKeyFunction[index].key[2], mrKeyFunction[index].key[3]);
+  }
 
-    mrBigFont = frFontRegister("Arial_b17.hff");
-    mrFormationFont = frFontRegister("default.hff");
+  mrBigFont = frFontRegister("Arial_b17.hff");
+  mrFormationFont = frFontRegister("default.hff");
 }
 
 /*-----------------------------------------------------------------------------
@@ -520,555 +516,566 @@ void mrStartup(void)
 ----------------------------------------------------------------------------*/
 void mrShutdown(void)
 {
-    regRegionDelete(ghMainRegion);
+  regRegionDelete(ghMainRegion);
 }
 
 /*-----------------------------------------------------------------------------
     Callback functions for right-click menus:
 -----------------------------------------------------------------------------*/
-void mrDockingOrders(char *string, featom *atom)
+void mrDockingOrders(char* string, featom* atom)
 {
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bDock)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bDock)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
 
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
 
-    makeShipsDockCapable((SelectCommand *)&selSelected); //filter ships that can't dock
+  makeShipsDockCapable((SelectCommand*)&selSelected); //filter ships that can't dock
 
-    if (selSelected.numShips > 0)
-    {
-        soundEvent(NULL, UI_Click);
-        clWrapDock(&universe.mainCommandLayer,(SelectCommand *)&selSelected,dockGetAppropriateTypeOfDocking((SelectCommand *)&selSelected),NULL);
-    }
-    else
-    {
-        soundEvent(NULL, UI_ClickCancel);
-    }
-#if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nDocking orders");
-#endif
-}
-void mrDeltaFormation(char *string, featom *atom)
-{
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormDelta)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(DELTA_FORMATION);
-}
-void mrBroadFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormBroad)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(BROAD_FORMATION);
-}
-
-void mrXFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormX)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(DELTA3D_FORMATION);
-}
-
-void mrClawFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormClaw)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(CLAW_FORMATION);
-}
-
-void mrWallFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormWall)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(WALL_FORMATION);
-}
-
-void mrSphereFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormSphere)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(SPHERE_FORMATION);
-}
-
-void mrPicketFormation(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextFormCustom)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    mrSetTheFormation(CUSTOM_FORMATION);
-}
-
-void mrHarvestResources(char *string, featom *atom)
-{
-    MaxSelection tempSelection;
-    Resource *nearestresource;
-
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bHarvest)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-
-    if (selSelected.numShips > 0)
-    {
-        if (MakeShipsHarvestCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-        {
-            nearestresource = univFindNearestResource(tempSelection.ShipPtr[0],0,NULL);
-            if (nearestresource != NULL)
-            {
-                soundEvent(NULL, UI_ClickAccept);
-                speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_Harvest, (nearestresource->objtype - OBJ_AsteroidType));
-                clWrapCollectResource(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,NULL);
-                soundEventStartEngine(tempSelection.ShipPtr[0]);
-            }
-            else
-            {
-                soundEvent(NULL, UI_ClickCancel);
-                speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_NoMoreRUs, 0);
-            }
-        }
-    }
-}
-void mrBuildShips(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled)) return;
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bBuildManager)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-
-    if ((atom != NULL) && ((regionhandle)atom->region != NULL))
-    {
-        bitClear(((regionhandle)atom->region)->status,RSF_CurrentSelected);
-    }
-
+  if (selSelected.numShips > 0)
+  {
     soundEvent(NULL, UI_Click);
-    if (selSelected.numShips == 1)
+    clWrapDock(&universe.mainCommandLayer, (SelectCommand*)&selSelected,
+               dockGetAppropriateTypeOfDocking((SelectCommand*)&selSelected),NULL);
+  }
+  else
+  {
+    soundEvent(NULL, UI_ClickCancel);
+  }
+#if MR_VERBOSE_LEVEL >= 1
+  dbgMessage("\nDocking orders");
+#endif
+}
+
+void mrDeltaFormation(char* string, featom* atom)
+{
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormDelta)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(DELTA_FORMATION);
+}
+
+void mrBroadFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormBroad)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(BROAD_FORMATION);
+}
+
+void mrXFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormX)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(DELTA3D_FORMATION);
+}
+
+void mrClawFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormClaw)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(CLAW_FORMATION);
+}
+
+void mrWallFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormWall)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(WALL_FORMATION);
+}
+
+void mrSphereFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormSphere)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(SPHERE_FORMATION);
+}
+
+void mrPicketFormation(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextFormCustom)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  mrSetTheFormation(CUSTOM_FORMATION);
+}
+
+void mrHarvestResources(char* string, featom* atom)
+{
+  MaxSelection tempSelection;
+  Resource* nearestresource;
+
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bHarvest)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+
+  if (selSelected.numShips > 0)
+  {
+    if (MakeShipsHarvestCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected))
     {
-        cmConstructionBegin(ghMainRegion,(sdword)selSelected.ShipPtr[0], 0, 0);
+      nearestresource = univFindNearestResource(tempSelection.ShipPtr[0], 0,NULL);
+      if (nearestresource != NULL)
+      {
+        soundEvent(NULL, UI_ClickAccept);
+        speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_Harvest, (nearestresource->objtype - OBJ_AsteroidType));
+        clWrapCollectResource(&universe.mainCommandLayer, (SelectCommand*)&tempSelection,NULL);
+        soundEventStartEngine(tempSelection.ShipPtr[0]);
+      }
+      else
+      {
+        soundEvent(NULL, UI_ClickCancel);
+        speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_NoMoreRUs, 0);
+      }
+    }
+  }
+}
+
+void mrBuildShips(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled)) return;
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bBuildManager)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+
+  if ((atom != NULL) && ((regionhandle)atom->region != NULL))
+  {
+    bitClear(((regionhandle)atom->region)->status, RSF_CurrentSelected);
+  }
+
+  soundEvent(NULL, UI_Click);
+  if (selSelected.numShips == 1)
+  {
+    cmConstructionBegin(ghMainRegion, (sdword)selSelected.ShipPtr[0], 0, 0);
+  }
+  else
+  {
+    cmConstructionBegin(ghMainRegion, 0, 0, 0);
+  }
+#if MR_VERBOSE_LEVEL >= 1
+  dbgMessage("\nBuild ships.");
+#endif
+}
+
+void mrTradeStuff(char* string, featom* atom)
+{
+  tmTradeBegin(ghMainRegion, 0, 0, 0);
+
+#if MR_VERBOSE_LEVEL >= 1
+  dbgMessage("\nTrading.");
+#endif
+}
+
+void mrMoveShips(char* string, featom* atom)
+{
+  vector dist;
+
+  if ((playPackets) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bMove)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+
+  makeShipsNotIncludeSinglePlayerMotherships((SelectCommand*)&selSelected);
+  makeShipsControllable((SelectCommand*)&selSelected,COMMAND_MOVE);
+  if (mrNeedProbeHack()) //performs needed stuff for probe hack and
+  {
+    //removes probes from selection if other ships there!
+    mrProbeHack();
+  }
+  else
+  {
+    if (mrHoldRight != mrNULL || mrHoldLeft != mrNULL)
+    {
+      return;
+    }
+    if (selSelected.numShips >= 1)
+    {
+      //single probe not selected so do normal movement....
+      //        universe.mainCameraCommand.actualcamera
+      selCentrePointCompute();
+      vecSub(dist, selCentrePoint, universe.mainCameraCommand.actualcamera.lookatpoint);
+      if ((piePointSpecMode != PSM_Idle) || (vecMagnitudeSquared(dist) <= MAX_MOVE_DISTANCE))
+      {
+        if (piePointSpecMode != PSM_Idle)
+        {
+          soundEvent(NULL, UI_MovementGUIoff);
+        }
+        mrRemoveAllProbesFromSelection();
+        piePointModeOnOff();
+      }
+      else
+      {
+        if (piePointSpecMode == PSM_Idle)
+        {
+          smSensorsBegin(NULL,NULL);
+          piePointModeOnOff();
+        }
+      }
+    }
+  }
+#if MR_VERBOSE_LEVEL >= 1
+  dbgMessage("\nMove ships.");
+#endif
+}
+
+void mrInfo(char* string, featom* atom)
+{
+  dbgMessagef("\nInfo - stubbed out.");
+}
+
+void mrCancel(char* string, featom* atom)
+{
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bCancelCommand)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+
+  if (selSelected.numShips > 0)
+  {
+    clWrapHalt(&universe.mainCommandLayer, (SelectCommand*)&selSelected);
+  }
+#if MR_VERBOSE_LEVEL >= 1
+  dbgMessage("\nAll stop - cancel orders.");
+#endif
+}
+
+void mrScuttle(char* string, featom* atom)
+{
+  static real32 confirmTime = -7.0f; //initial value
+
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bScuttle)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  if (selSelected.numShips == 0) return;
+
+  if (!singlePlayerGame)
+  {
+    if (bitTest(tpGameCreated.flag, MG_CaptureCapitalShip))
+    {
+      MakeShipsNonCapital((SelectCommand*)&selSelected);
+      if (selSelected.numShips > 0)
+      {
+        if (battleCanChatterAtThisTime(BCE_CannotComply, selSelected.ShipPtr[0]))
+        {
+          battleChatterAttempt(SOUND_EVENT_DEFAULT, BCE_CannotComply, selSelected.ShipPtr[0], SOUND_EVENT_DEFAULT);
+        }
+        return; // don't allow scuttling on levels where you have to capture ships!
+      }
+    }
+  }
+  if (selSelected.numShips > 0)
+  {
+    if ((universe.totaltimeelapsed - confirmTime) < TW_ScuttleReconfirmTime)
+    {
+      tutGameMessage("Game_ScuttleConfirm");
+
+      soundEvent(NULL, UI_Click);
+      confirmTime = -TW_SCUTTLE_CONFIRM_TIME;
+      MakeShipMastersIncludeSlaves((SelectCommand*)&selSelected);
+      clWrapScuttle(&universe.mainCommandLayer, (SelectCommand*)&selSelected);
+#if MR_VERBOSE_LEVEL >= 1
+      dbgMessage("\nScuttle.");
+#endif
     }
     else
     {
-        cmConstructionBegin(ghMainRegion, 0, 0, 0);
-    }
+      /////////////////
+      //reconfrim speech event:  FLEET Event
+      //event num: COMM_F_ScuttleReaffirm
+      if (battleCanChatterAtThisTime(BCE_COMM_F_ScuttleReaffirm, selSelected.ShipPtr[0]))
+      {
+        battleChatterFleetAttempt(SOUND_EVENT_DEFAULT, BCE_COMM_F_ScuttleReaffirm, SOUND_EVENT_DEFAULT,
+                                  &selSelected.ShipPtr[0]->posinfo.position);
+      }
+      //speechEventFleet(COMM_F_ScuttleReaffirm,0,universe.curPlayerIndex);
+      ////////////////////
+      tutGameMessage("Game_ScuttleRequest");
+      confirmTime = universe.totaltimeelapsed;
 #if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nBuild ships.");
+      dbgMessage("\nScuttle. Reconfirm.");
 #endif
+    }
+  }
 }
 
-void mrTradeStuff(char *string, featom *atom)
+void mrRetire(char* string, featom* atom)
 {
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
 
-        tmTradeBegin(ghMainRegion, 0, 0, 0);
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bRetire)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  if (selSelected.numShips == 0) return;
 
-#if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nTrading.");
-#endif
-}
-
-
-
-
-
-void mrMoveShips(char *string, featom *atom)
-{
-    vector dist;
-
-    if ((playPackets) || (mrDisabled))
+  if (!singlePlayerGame)
+  {
+    if (bitTest(tpGameCreated.flag, MG_CaptureCapitalShip))
     {
-        return;
-    }
-
-    if((tutorial==TUTORIAL_ONLY) && !tutEnable.bMove)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-
-    makeShipsNotIncludeSinglePlayerMotherships((SelectCommand *)&selSelected);
-    makeShipsControllable((SelectCommand *)&selSelected,COMMAND_MOVE);
-    if(mrNeedProbeHack())                                   //performs needed stuff for probe hack and
-    {                                                       //removes probes from selection if other ships there!
-        mrProbeHack();
-    }
-    else
-    {
-        if (mrHoldRight != mrNULL || mrHoldLeft != mrNULL)
+      //filter out capital ships
+      MakeShipsNonCapital((SelectCommand*)&selSelected);
+      if (selSelected.numShips > 0)
+      {
+        if (battleCanChatterAtThisTime(BCE_CannotComply, selSelected.ShipPtr[0]))
         {
-            return;
+          battleChatterAttempt(SOUND_EVENT_DEFAULT, BCE_CannotComply, selSelected.ShipPtr[0], SOUND_EVENT_DEFAULT);
         }
-        else if (selSelected.numShips >= 1)
-        {   //single probe not selected so do normal movement....
-    //        universe.mainCameraCommand.actualcamera
-            selCentrePointCompute();
-            vecSub(dist,selCentrePoint,universe.mainCameraCommand.actualcamera.lookatpoint);
-            if ((piePointSpecMode!=PSM_Idle)||(vecMagnitudeSquared(dist) <= MAX_MOVE_DISTANCE))
-            {
-                if (piePointSpecMode!=PSM_Idle)
-                {
-                    soundEvent(NULL, UI_MovementGUIoff);
-                }
-                mrRemoveAllProbesFromSelection();
-                piePointModeOnOff();
-            }
-            else
-            {
-                if (piePointSpecMode==PSM_Idle)
-                {
-                    smSensorsBegin(NULL,NULL);
-                    piePointModeOnOff();
-                }
-            }
-        }
+        return; // don't allow scuttling on levels where you have to capture ships!
+      }
     }
+  }
+  makeShipsRetireable((SelectCommand*)&selSelected); //filter ships that can't dock
+  if (selSelected.numShips > 0)
+  {
+    soundEvent(NULL, UI_Click);
+    MakeShipMastersIncludeSlaves((SelectCommand*)&selSelected);
+    clWrapDock(&universe.mainCommandLayer, (SelectCommand*)&selSelected,DOCK_FOR_RETIRE,NULL);
+  }
 #if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nMove ships.");
+  dbgMessage("\nRetire orders");
 #endif
 }
-void mrInfo(char *string, featom *atom)
-{
-    dbgMessagef("\nInfo - stubbed out.");
-}
-void mrCancel(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
 
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bCancelCommand)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-
-    if (selSelected.numShips > 0)
-    {
-        clWrapHalt(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
-    }
-#if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nAll stop - cancel orders.");
-#endif
-}
-void mrScuttle(char *string, featom *atom)
-{
-    static real32 confirmTime=-7.0f;    //initial value
-
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bScuttle)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    if(selSelected.numShips == 0)
-        return;
-
-    if (!singlePlayerGame)
-    {
-        if (bitTest(tpGameCreated.flag,MG_CaptureCapitalShip))
-        {
-            MakeShipsNonCapital((SelectCommand *)&selSelected);
-            if(selSelected.numShips > 0)
-            {
-                if (battleCanChatterAtThisTime(BCE_CannotComply, selSelected.ShipPtr[0]))
-                {
-                    battleChatterAttempt(SOUND_EVENT_DEFAULT, BCE_CannotComply, selSelected.ShipPtr[0], SOUND_EVENT_DEFAULT);
-                }
-                return;     // don't allow scuttling on levels where you have to capture ships!
-            }
-        }
-    }
-    if (selSelected.numShips > 0)
-    {
-        if((universe.totaltimeelapsed - confirmTime) < TW_ScuttleReconfirmTime)
-        {
-            tutGameMessage("Game_ScuttleConfirm");
-
-            soundEvent(NULL, UI_Click);
-            confirmTime = -TW_SCUTTLE_CONFIRM_TIME;
-            MakeShipMastersIncludeSlaves((SelectCommand *)&selSelected);
-            clWrapScuttle(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
-#if MR_VERBOSE_LEVEL >= 1
-        dbgMessage("\nScuttle.");
-#endif
-        }
-        else
-        {
-            /////////////////
-            //reconfrim speech event:  FLEET Event
-            //event num: COMM_F_ScuttleReaffirm
-            if(battleCanChatterAtThisTime(BCE_COMM_F_ScuttleReaffirm, selSelected.ShipPtr[0]))
-            {
-                battleChatterFleetAttempt(SOUND_EVENT_DEFAULT, BCE_COMM_F_ScuttleReaffirm, SOUND_EVENT_DEFAULT, &selSelected.ShipPtr[0]->posinfo.position);
-            }
-            //speechEventFleet(COMM_F_ScuttleReaffirm,0,universe.curPlayerIndex);
-            ////////////////////
-            tutGameMessage("Game_ScuttleRequest");
-            confirmTime = universe.totaltimeelapsed;
-#if MR_VERBOSE_LEVEL >= 1
-        dbgMessage("\nScuttle. Reconfirm.");
-#endif
-        }
-    }
-}
-void mrRetire(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bRetire)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    if(selSelected.numShips == 0)
-        return;
-
-    if (!singlePlayerGame)
-    {
-        if (bitTest(tpGameCreated.flag,MG_CaptureCapitalShip))
-        {
-            //filter out capital ships
-            MakeShipsNonCapital((SelectCommand *)&selSelected);
-            if(selSelected.numShips > 0)
-            {
-                if (battleCanChatterAtThisTime(BCE_CannotComply, selSelected.ShipPtr[0]))
-                {
-                    battleChatterAttempt(SOUND_EVENT_DEFAULT, BCE_CannotComply, selSelected.ShipPtr[0], SOUND_EVENT_DEFAULT);
-                }
-                return;     // don't allow scuttling on levels where you have to capture ships!
-            }
-        }
-    }
-    makeShipsRetireable((SelectCommand *)&selSelected); //filter ships that can't dock
-    if (selSelected.numShips > 0)
-    {
-        soundEvent(NULL, UI_Click);
-        MakeShipMastersIncludeSlaves((SelectCommand *)&selSelected);
-        clWrapDock(&universe.mainCommandLayer,(SelectCommand *)&selSelected,DOCK_FOR_RETIRE,NULL);
-    }
-#if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nRetire orders");
-#endif
-}
 void mrUpdateHyperspaceStatus(bool goForLaunch)
 {
 }
-void mrHyperspace(char *string, featom *atom)
+
+void mrHyperspace(char* string, featom* atom)
 {
-    extern bool uicButtonReleased;
-    if (FEFIRSTCALL(atom))
+  extern bool uicButtonReleased;
+  if (FEFIRSTCALL(atom))
+  {
+    //...
+  }
+  else if (FELASTCALL(atom) && !uicButtonReleased)
+  {
+    //...
+  }
+  else
+  {
+    if (singlePlayerGame)
     {
-        //...
+      spHyperspaceButtonPushed();
     }
-    else if (FELASTCALL(atom) && !uicButtonReleased)
-    {
-        //...
-    }
-    else
-    {
-        if (singlePlayerGame)
-        {
-            spHyperspaceButtonPushed();
-        }
-    }
+  }
 }
-void mrLaunch(char *string, featom *atom)
+
+void mrLaunch(char* string, featom* atom)
 {
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
 
-    if ((atom != NULL) && ((regionhandle)atom->region != NULL))
-    {
-        bitClear(((regionhandle)atom->region)->status,RSF_CurrentSelected);
-    }
+  if ((atom != NULL) && ((regionhandle)atom->region != NULL))
+  {
+    bitClear(((regionhandle)atom->region)->status, RSF_CurrentSelected);
+  }
 
-    soundEvent(NULL, UI_Click);
+  soundEvent(NULL, UI_Click);
 
-    if (selSelected.numShips == 1)
-    {
-        lmLaunchBegin(ghMainRegion,(sdword)selSelected.ShipPtr[0], 0, 0);
-    }
-    else
-    {
-        lmLaunchBegin(ghMainRegion, 0, 0, 0);
-    }
+  if (selSelected.numShips == 1)
+  {
+    lmLaunchBegin(ghMainRegion, (sdword)selSelected.ShipPtr[0], 0, 0);
+  }
+  else
+  {
+    lmLaunchBegin(ghMainRegion, 0, 0, 0);
+  }
 
-    dbgMessagef("\nLaunch Ships.");
+  dbgMessagef("\nLaunch Ships.");
 }
-void mrResearch(char *string, featom *atom)
+
+void mrResearch(char* string, featom* atom)
 {
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
 
-    if ((atom != NULL) && ((regionhandle)atom->region != NULL))
-    {
-        bitClear(((regionhandle)atom->region)->status,RSF_CurrentSelected);
-    }
+  if ((atom != NULL) && ((regionhandle)atom->region != NULL))
+  {
+    bitClear(((regionhandle)atom->region)->status, RSF_CurrentSelected);
+  }
 
-    soundEvent(NULL, UI_Click);
+  soundEvent(NULL, UI_Click);
 
-    rmResearchGUIBegin(ghMainRegion, 0, 0, 0);
+  rmResearchGUIBegin(ghMainRegion, 0, 0, 0);
 
 #if MR_VERBOSE_LEVEL >= 1
-    dbgMessage("\nResearch.");
+  dbgMessage("\nResearch.");
 #endif
 }
-void mrEvasiveTactics(char *string, featom *atom)
+
+void mrEvasiveTactics(char* string, featom* atom)
 {
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
 
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bEvasive)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    if (selSelected.numShips > 0)
-    {
-        speechEvent(selSelected.ShipPtr[0], COMM_TacticsEvasive, 0);
-    }
-    clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Evasive);
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bEvasive)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  if (selSelected.numShips > 0)
+  {
+    speechEvent(selSelected.ShipPtr[0], COMM_TacticsEvasive, 0);
+  }
+  clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Evasive);
 
-    dbgMessagef("\nEvasive Tactics - stubbed out.");
-}
-void mrNeutralTactics(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bNeutral)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    if (selSelected.numShips > 0)
-    {
-        speechEvent(selSelected.ShipPtr[0], COMM_TacticsNeutral, 0);
-    }
-    clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Neutral);
-
-    dbgMessagef("\nNeutral Tactics - stubbed out.");
-}
-void mrAgressiveTactics(char *string, featom *atom)
-{
-    if ((playPackets) || (universePause) || (mrDisabled))
-    {
-        return;
-    }
-
-    if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bAgressive)
-    {
-        mrMenuDontDisappear = TRUE;
-        return;
-    }
-    if (selSelected.numShips > 0)
-    {
-        speechEvent(selSelected.ShipPtr[0], COMM_TacticsAggressive, 0);
-    }
-    clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Aggressive);
-
-    dbgMessagef("\nAgressive Tactics - stubbed out.");
+  dbgMessagef("\nEvasive Tactics - stubbed out.");
 }
 
-void mrFormAlliance(char *string, featom *atom)
+void mrNeutralTactics(char* string, featom* atom)
 {
-    if (playerClickedOn!=-1)
-    {
-        allianceFormWith(playerClickedOn);
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bNeutral)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  if (selSelected.numShips > 0)
+  {
+    speechEvent(selSelected.ShipPtr[0], COMM_TacticsNeutral, 0);
+  }
+  clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Neutral);
+
+  dbgMessagef("\nNeutral Tactics - stubbed out.");
 }
 
-void mrBreakAlliance(char *string, featom *atom)
+void mrAgressiveTactics(char* string, featom* atom)
 {
-    if (playerClickedOn!=-1)
-    {
-        allianceBreakWith(playerClickedOn);
-    }
+  if ((playPackets) || (universePause) || (mrDisabled))
+  {
+    return;
+  }
+
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bAgressive)
+  {
+    mrMenuDontDisappear = TRUE;
+    return;
+  }
+  if (selSelected.numShips > 0)
+  {
+    speechEvent(selSelected.ShipPtr[0], COMM_TacticsAggressive, 0);
+  }
+  clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Aggressive);
+
+  dbgMessagef("\nAgressive Tactics - stubbed out.");
 }
 
-void mrTransferRUS(char *string, featom *atom)
+void mrFormAlliance(char* string, featom* atom)
 {
-    if (playerClickedOn!=-1)
-    {
-        gcRUTransferStart((uword)playerClickedOn);
-    }
+  if (playerClickedOn != -1)
+  {
+    allianceFormWith(playerClickedOn);
+  }
+}
+
+void mrBreakAlliance(char* string, featom* atom)
+{
+  if (playerClickedOn != -1)
+  {
+    allianceBreakWith(playerClickedOn);
+  }
+}
+
+void mrTransferRUS(char* string, featom* atom)
+{
+  if (playerClickedOn != -1)
+  {
+    gcRUTransferStart((uword)playerClickedOn);
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -1080,22 +1087,22 @@ void mrTransferRUS(char *string, featom *atom)
     Outputs     : fills in mrSelectionRect
     Return      : void
 ----------------------------------------------------------------------------*/
-void mrSelectRectBuild(rectangle *dest, sdword anchorX, sdword anchorY)
+void mrSelectRectBuild(rectangle* dest, sdword anchorX, sdword anchorY)
 {
-    dest->x0 = anchorX;                                     //build selection rect
-    dest->y0 = anchorY;
-    dest->x1 = mouseCursorX();
-    dest->y1 = mouseCursorY();
-    if (dest->x0 > dest->x1)                                //make sure first corner above and left of second corner
-    {
-        swapInt(dest->x0, dest->x1);
-    }
-    if (dest->y0 > dest->y1)
-    {
-        swapInt(dest->y0, dest->y1);
-    }
-    dest->x1++;                                             //make sure rect draws inclusively
-    dest->y1++;                                             // to lower right corner
+  dest->x0 = anchorX; //build selection rect
+  dest->y0 = anchorY;
+  dest->x1 = mouseCursorX();
+  dest->y1 = mouseCursorY();
+  if (dest->x0 > dest->x1) //make sure first corner above and left of second corner
+  {
+    swapInt(dest->x0, dest->x1);
+  }
+  if (dest->y0 > dest->y1)
+  {
+    swapInt(dest->y0, dest->y1);
+  }
+  dest->x1++; //make sure rect draws inclusively
+  dest->y1++; // to lower right corner
 }
 
 /*-----------------------------------------------------------------------------
@@ -1138,33 +1145,30 @@ bool mrHotKeyAssignUndo(sdword userID, ubyte *userData, sdword length)
     Outputs     :
     Return      : we can bandbox at all
 ----------------------------------------------------------------------------*/
-bool mrCanZBandBox(bool *bFriendlies, bool *bEnemies)
+bool mrCanZBandBox(bool* bFriendlies, bool* bEnemies)
 {
-    sdword index ;
-    ShipStaticInfo *shipstatic;
-    *bEnemies = *bFriendlies = FALSE;
-    if (selSelected.numShips == 0)
+  sdword index;
+  ShipStaticInfo* shipstatic;
+  *bEnemies = *bFriendlies = FALSE;
+  if (selSelected.numShips == 0)
+  {
+    return (FALSE);
+  }
+  for (index = 0; index < selSelected.numShips; index++)
+  {
+    shipstatic = selSelected.ShipPtr[index]->staticinfo;
+    if (shipstatic->custshipheader.CustShipSpecialTarget != NULL)
     {
-        return(FALSE);
+      if (shipstatic->canSpecialBandBoxFriendlies)
+      {
+        *bFriendlies = TRUE;
+        return (TRUE);
+      }
+      *bEnemies = TRUE;
+      return (TRUE);
     }
-    for (index = 0; index < selSelected.numShips; index++)
-    {
-        shipstatic = (ShipStaticInfo *)selSelected.ShipPtr[index]->staticinfo;
-        if (shipstatic->custshipheader.CustShipSpecialTarget != NULL)
-        {
-            if (shipstatic->canSpecialBandBoxFriendlies)
-            {
-                *bFriendlies = TRUE;
-                return(TRUE);
-            }
-            else
-            {
-                *bEnemies = TRUE;
-                return(TRUE);
-            }
-        }
-    }
-    return(*bFriendlies || *bEnemies);
+  }
+  return (*bFriendlies || *bEnemies);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1177,152 +1181,165 @@ bool mrCanZBandBox(bool *bFriendlies, bool *bEnemies)
 //do nothing
 void mrNULL(void)
 {
-    ;                                                       //do nothing
 }
+
 //drag the selection box
 void mrSelectHold(void)
 {
-    bool bFriendlies, bEnemies;
-    MaxSelection tempSelection;
+  bool bFriendlies, bEnemies;
+  MaxSelection tempSelection;
 
-    if (abs(mouseCursorX() - mrOldMouseX) >= selClickBoxWidth ||
-        abs(mouseCursorY() - mrOldMouseY) >= selClickBoxHeight)
-    {                                                       //if mouse has moved from anchor point
-        mrSelectRectBuild(&mrSelectionRect, mrOldMouseX, mrOldMouseY);//create a selection rect
-        if (keyIsHit(GKEY) || (keyIsHit(CONTROLKEY) && keyIsHit(ALTKEY)))
-        {                                                   //guard mode
-            selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-            if ((playPackets) || (universePause) || (mrDisabled))
-            {                           // if in recorded packet playback then can't issue a gaurd order.
-                selRectNone();
-            }
-        }
-        else if (keyIsHit(CONTROLKEY))
+  if (abs(mouseCursorX() - mrOldMouseX) >= selClickBoxWidth || abs(mouseCursorY() - mrOldMouseY) >= selClickBoxHeight)
+  {
+    //if mouse has moved from anchor point
+    mrSelectRectBuild(&mrSelectionRect, mrOldMouseX, mrOldMouseY); //create a selection rect
+    if (keyIsHit(GKEY) || (keyIsHit(CONTROLKEY) && keyIsHit(ALTKEY)))
+    {
+      //guard mode
+      selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+      if ((playPackets) || (universePause) || (mrDisabled))
+      {
+        // if in recorded packet playback then can't issue a gaurd order.
+        selRectNone();
+      }
+    }
+    else if (keyIsHit(CONTROLKEY))
+    {
+      if (keyIsHit(SHIFTKEY))
+      {
+        //ctrl-shift - select anything targetable
+        selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+        if ((playPackets) || (universePause) || (mrDisabled))
         {
-            if (keyIsHit(SHIFTKEY))
-            {                                               //ctrl-shift - select anything targetable
-                selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                if ((playPackets) || (universePause) || (mrDisabled))
-                {                           // if in recorded packet playback then can't issue a gaurd order.
-                    selRectNone();
-                }
-            }
-            else
-            {                                               //ctrl - select all enemies
-                selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                if ((playPackets) || (universePause) || (mrDisabled))
-                {                           // if in recorded packet playback then can't issue a gaurd order.
-                    selRectNone();
-                }
-
-                if (!MakeShipsSingleClickSpecialCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-                {                                           //if no ships single-click special attack capable
-                    mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
-                }
-
-                if (ShiptypeInSelection((SelectCommand *)&selSelected, SalCapCorvette))
-                {
-                    MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                }
-                else
-                {
-                    MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);//always remove allied/player ships from selection
-                }
-            }
+          // if in recorded packet playback then can't issue a gaurd order.
+          selRectNone();
         }
-        else if (keyIsHit(ALTKEY))
-        {                                                   //alt - select any ships
-            selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+      }
+      else
+      {
+        //ctrl - select all enemies
+        selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+        if ((playPackets) || (universePause) || (mrDisabled))
+        {
+          // if in recorded packet playback then can't issue a gaurd order.
+          selRectNone();
         }
-        else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
-        {                                                   //special action modifier
-            if (mrCanZBandBox(&bFriendlies, &bEnemies))
-            {
-                if ((playPackets) || (universePause) || (mrDisabled))
-                {                           // if in recorded packet playback then can't issue a gaurd order.
-                    selRectNone();
-                }
 
-                if (bEnemies)
-                {                                           //select enemies and friends
-                    selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                }
-                else
-                {                                           //select just friends
-                    selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                }
-                if (!bFriendlies)
-                {                                           //remove friends from selection
-                    if (ShiptypeInSelection((SelectCommand *)&selSelected, SalCapCorvette))
-                    {
-                        MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                    }
-                    else
-                    {
-                        mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
-                    }
-                }
-            }
-            else
-            {
-                selRectNone();
-            }
+        if (!MakeShipsSingleClickSpecialCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected))
+        {
+          //if no ships single-click special attack capable
+          mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
+        }
+
+        if (ShiptypeInSelection((SelectCommand*)&selSelected, SalCapCorvette))
+        {
+          MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
         }
         else
-        {                                                   //select player's ships
-            selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+        {
+          MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+          //always remove allied/player ships from selection
         }
+      }
+    }
+    else if (keyIsHit(ALTKEY))
+    {
+      //alt - select any ships
+      selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+    }
+    else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
+    {
+      //special action modifier
+      if (mrCanZBandBox(&bFriendlies, &bEnemies))
+      {
+        if ((playPackets) || (universePause) || (mrDisabled))
+        {
+          // if in recorded packet playback then can't issue a gaurd order.
+          selRectNone();
+        }
+
+        if (bEnemies)
+        {
+          //select enemies and friends
+          selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+        }
+        else
+        {
+          //select just friends
+          selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+        }
+        if (!bFriendlies)
+        {
+          //remove friends from selection
+          if (ShiptypeInSelection((SelectCommand*)&selSelected, SalCapCorvette))
+          {
+            MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+          }
+          else
+          {
+            mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
+          }
+        }
+      }
+      else
+      {
+        selRectNone();
+      }
     }
     else
-    {                                                       //else mouse hasn't moved far enough
-        mrSelectionRect.x0 = mrSelectionRect.x1 =           //select nothing
-            mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-        selRectNone();
+    {
+      //select player's ships
+      selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
     }
+  }
+  else
+  {
+    //else mouse hasn't moved far enough
+    mrSelectionRect.x0 = mrSelectionRect.x1 = //select nothing
+      mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+    selRectNone();
+  }
 }
+
 //rotate and/or zoom the camera
 void mrCameraMotion(void)
 {
-    rectangle rect;
-    sdword cx, cy;
-    if (helpinfoactive)
+  rectangle rect;
+  sdword cx, cy;
+  if (helpinfoactive)
+  {
+    if (!mouseInRect(&helpinforegion->rect))
     {
-        if (!mouseInRect(&helpinforegion->rect))
-        {
+      cx = helpinforegion->rect.x0 / 2;
+      cy = MAIN_WindowHeight / 2;
 
-            cx = helpinforegion->rect.x0 / 2;
-            cy = MAIN_WindowHeight / 2;
+      if (mouseCursorX() != cx || mouseCursorY() != cy)
+      {
+        mrMouseHasMoved += abs(mouseCursorX() - cx);
+        mrMouseHasMoved += abs(mouseCursorY() - cy);
+        camMouseX = cx - mouseCursorX();
+        camMouseY = cy - mouseCursorY();
+        mousePositionSet(cx, cy);
 
-            if (mouseCursorX() != cx ||
-            mouseCursorY() != cy)
-            {
-                mrMouseHasMoved += abs(mouseCursorX() - cx);
-                mrMouseHasMoved += abs(mouseCursorY() - cy);
-                camMouseX = cx - mouseCursorX();
-                camMouseY = cy - mouseCursorY();
-                mousePositionSet(cx, cy);
-
-                rect.x0 = 0;
-                rect.y0 = 0;
-                rect.x1 = helpinforegion->rect.x0;
-                rect.y1 = MAIN_WindowHeight;
-                mouseClipToRect(&rect);
-            }
-        }
+        rect.x0 = 0;
+        rect.y0 = 0;
+        rect.x1 = helpinforegion->rect.x0;
+        rect.y1 = MAIN_WindowHeight;
+        mouseClipToRect(&rect);
+      }
     }
-    else
+  }
+  else
+  {
+    if (mouseCursorX() != MAIN_WindowWidth / 2 || mouseCursorY() != MAIN_WindowHeight / 2)
     {
-        if (mouseCursorX() != MAIN_WindowWidth / 2 ||
-        mouseCursorY() != MAIN_WindowHeight / 2)
-        {
-            mrMouseHasMoved += abs(mouseCursorX() - MAIN_WindowWidth / 2);
-            mrMouseHasMoved += abs(mouseCursorY() - MAIN_WindowHeight / 2);
-            camMouseX = MAIN_WindowWidth / 2 - mouseCursorX();
-            camMouseY = MAIN_WindowHeight / 2 - mouseCursorY();
-            mousePositionSet(MAIN_WindowWidth / 2, MAIN_WindowHeight / 2);
-        }
-
+      mrMouseHasMoved += abs(mouseCursorX() - MAIN_WindowWidth / 2);
+      mrMouseHasMoved += abs(mouseCursorY() - MAIN_WindowHeight / 2);
+      camMouseX = MAIN_WindowWidth / 2 - mouseCursorX();
+      camMouseY = MAIN_WindowHeight / 2 - mouseCursorY();
+      mousePositionSet(MAIN_WindowWidth / 2, MAIN_WindowHeight / 2);
     }
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -1334,47 +1351,43 @@ void mrCameraMotion(void)
 ----------------------------------------------------------------------------*/
 void mrKeyRelease(sdword ID)
 {
-    MaxSelection tempSelection;
+  MaxSelection tempSelection;
 
-    // Drew's keybinding
-    ID = (sdword)kbCheckBindings(ID);
+  // Drew's keybinding
+  ID = kbCheckBindings(ID);
 
-    switch (ID)
+  switch (ID)
+  {
+  case SHIFTKEY: if (mrHoldRight != mrCameraMotion)
     {
-        case SHIFTKEY:
-            if (mrHoldRight != mrCameraMotion)
-            {
-                piePointModeToggle(FALSE);
-                ioSetSelection(TRUE);
-            }
-            break;
-        case ZKEY:
-            if (selSelected.numShips > 0 && mrHoldLeft == mrNULL && mrSpecialBandBox == FALSE)
-            {
-                selSelectionCopy((MaxAnySelection *)&tempSelection, (MaxAnySelection *)&selSelected);
-                MakeShipsSpecialActivateCapable((SelectCommand *)&tempSelection);
-                if (tempSelection.numShips > 0)       // check again in case some ships were eliminated.
-                {
-                    tutGameMessage("KB_Special");
-                    clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,NULL);
-                }
-            }
-            break;
-        case NUMPLUSKEY:
-        case PLUSKEY:
-            zoomInNow = FALSE;
-            break;
-        case MINUSKEY:
-        case NUMMINUSKEY:
-            zoomOutNow = FALSE;
-            break;
-
-        default:
-#if MR_VERBOSE_LEVEL >= 2
-            dbgMessagef("\nmrKeyRelease: unprocessed key = 0x%x", ID);
-#endif
-            break;
+      piePointModeToggle(FALSE);
+      ioSetSelection(TRUE);
     }
+    break;
+  case ZKEY: if (selSelected.numShips > 0 && mrHoldLeft == mrNULL && mrSpecialBandBox == FALSE)
+    {
+      selSelectionCopy((MaxAnySelection*)&tempSelection, (MaxAnySelection*)&selSelected);
+      MakeShipsSpecialActivateCapable((SelectCommand*)&tempSelection);
+      if (tempSelection.numShips > 0) // check again in case some ships were eliminated.
+      {
+        tutGameMessage("KB_Special");
+        clWrapSpecial(&universe.mainCommandLayer, (SelectCommand*)&tempSelection,NULL);
+      }
+    }
+    break;
+  case NUMPLUSKEY:
+  case PLUSKEY: zoomInNow = FALSE;
+    break;
+  case MINUSKEY:
+  case NUMMINUSKEY: zoomOutNow = FALSE;
+    break;
+
+  default:
+#if MR_VERBOSE_LEVEL >= 2
+    dbgMessagef("\nmrKeyRelease: unprocessed key = 0x%x", ID);
+#endif
+    break;
+  }
 }
 
 #if MR_KEYBOARD_CHEATS
@@ -1384,62 +1397,58 @@ void gpStartInGameEscapeMenu(void);
 
 bool NoShift(void)
 {
-    if (keyIsHit(SHIFTKEY) || keyIsHit(CONTROLKEY) || keyIsHit(ALTKEY))
-        return FALSE;
-    else
-        return TRUE;
+  if (keyIsHit(SHIFTKEY) || keyIsHit(CONTROLKEY) || keyIsHit(ALTKEY)) return FALSE;
+  return TRUE;
 }
 
 void mrSetTheFormation(TypeOfFormation formationtype)
 {
-    char msgName[256];      // for the tutorial message
+  char msgName[256]; // for the tutorial message
 
-    if((tutorial==TUTORIAL_ONLY) && !tutEnable.bFormation)
-        return;
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bFormation) return;
 
-    strcpy(msgName, "Game_Formation_");
+  strcpy(msgName, "Game_Formation_");
 
-    makeShipsFormationCapable((SelectCommand *)&selSelected);
+  makeShipsFormationCapable((SelectCommand*)&selSelected);
 
-    if(selSelected.numShips > 0)
+  if (selSelected.numShips > 0)
+  {
+    if (MothershipOrCarrierIndexInSelection((SelectCommand*)&selSelected) >= 0)
     {
-        if (MothershipOrCarrierIndexInSelection((SelectCommand *)&selSelected) >= 0)
-        {
-            soundEvent(NULL, UI_Click);
-            mrNewFormation = PARADE_FORMATION_FLAG;
-            mrFormationName = strGetString(strPARADE_FORMATION);
-            speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, PICKET_FORMATION);
-            clWrapSetMilitaryParade(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
+      soundEvent(NULL, UI_Click);
+      mrNewFormation = PARADE_FORMATION_FLAG;
+      mrFormationName = strGetString(strPARADE_FORMATION);
+      speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, PICKET_FORMATION);
+      clWrapSetMilitaryParade(&universe.mainCommandLayer, (SelectCommand*)&selSelected);
 
-            strcat(msgName, strGetString(strPARADE_FORMATION));
-        }
-        else
-        {
-            soundEvent(NULL, UI_Click);
-            mrNewFormation = formationtype;
-            mrFormationName = TypeOfFormationToNiceStr(formationtype);
-            if (formationtype == CUSTOM_FORMATION)
-            {
-                speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, formationtype+1);
-            }
-            else
-            {
-                speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, formationtype);
-            }
-            clWrapFormation(&universe.mainCommandLayer,     //set new formation
-                        (SelectCommand *)&selSelected,formationtype);
-
-            strcat(msgName, TypeOfFormationToStr(formationtype));
-
-        }
+      strcat(msgName, strGetString(strPARADE_FORMATION));
     }
+    else
+    {
+      soundEvent(NULL, UI_Click);
+      mrNewFormation = formationtype;
+      mrFormationName = TypeOfFormationToNiceStr(formationtype);
+      if (formationtype == CUSTOM_FORMATION)
+      {
+        speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, formationtype+1);
+      }
+      else
+      {
+        speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, formationtype);
+      }
+      clWrapFormation(&universe.mainCommandLayer, //set new formation
+                      (SelectCommand*)&selSelected, formationtype);
 
-    // Draw the formation set to the screen
-    mrDrawFormationTime = universe.totaltimeelapsed;
-    mrDrawFormation = TRUE;
+      strcat(msgName, TypeOfFormationToStr(formationtype));
+    }
+  }
 
-    tutGameMessage(msgName);
-    mrFormationName = NULL;
+  // Draw the formation set to the screen
+  mrDrawFormationTime = universe.totaltimeelapsed;
+  mrDrawFormation = TRUE;
+
+  tutGameMessage(msgName);
+  mrFormationName = NULL;
 }
 
 /*-----------------------------------------------------------------------------
@@ -1450,21 +1459,34 @@ void mrSetTheFormation(TypeOfFormation formationtype)
     Return      : TRUE if motherhip in focus, FALSE otherwise.
 ----------------------------------------------------------------------------*/
 #define MR_ONLY_MOTHERSHIP          1                       //1=focus only on mothership, 0 = focus on mothership along with other ships
-#define MR_NumberMothershipTypes    8
-ubyte mrMothershipShipTypes[] = {Carrier, Mothership, P1Mothership, P2Mothership, P3Megaship, FloatingCity, ResearchStation, JunkYardHQ, 0};
-Ship *mrMothershipPtr = NULL;
-BOOL mrMothershipInFocus(Ship *mothership)
-{
-    FocusCommand *focus;
 
-    dbgAssert(memchr(mrMothershipShipTypes, mothership->shiptype, MR_NumberMothershipTypes));
-    focus = &universe.mainCameraCommand.currentCameraStack->focus;
+#define MR_NumberMothershipTypes    8
+ubyte mrMothershipShipTypes[] = {
+  Carrier,
+  Mothership,
+  P1Mothership,
+  P2Mothership,
+  P3Megaship,
+  FloatingCity,
+  ResearchStation,
+  JunkYardHQ,
+  0
+};
+Ship* mrMothershipPtr = NULL;
+
+BOOL mrMothershipInFocus(Ship* mothership)
+{
+  FocusCommand* focus;
+
+  dbgAssert(memchr(mrMothershipShipTypes, mothership->shiptype, MR_NumberMothershipTypes));
+  focus = &universe.mainCameraCommand.currentCameraStack->focus;
 #if MR_ONLY_MOTHERSHIP
-    if (focus->numShips == 1 && focus->ShipPtr[0] == mothership)
-    {                                                       //if focussed only on the mothership
-        return(TRUE);
-    }
-    return(FALSE);
+  if (focus->numShips == 1 && focus->ShipPtr[0] == mothership)
+  {
+    //if focussed only on the mothership
+    return (TRUE);
+  }
+  return (FALSE);
 #else     11
     return(selShipInSelection(focus->ShipPtr, focus->numShips, mothership));
 #endif
@@ -1478,67 +1500,76 @@ BOOL mrMothershipInFocus(Ship *mothership)
     Outputs     :
     Return      : Next player mothership in shiplist (may be NULL or the same as mothership)
 ----------------------------------------------------------------------------*/
-Ship *mrNextMothershipPtr(Ship *mothership)
+Ship* mrNextMothershipPtr(Ship* mothership)
 {
-    Node *shipNode;
-    Ship *ship, *startingShip;
-    bool bFirstShip = TRUE;
-    sdword count = 0;
+  Node* shipNode;
+  Ship *ship, *startingShip;
+  bool bFirstShip = TRUE;
+  sdword count = 0;
 
-    if (mothership == NULL)
-    {                                                       //mothership not defined yet
-        if (universe.curPlayerPtr->PlayerMothership != NULL)
-        {                                                   //get link from player's mothership
-            shipNode = &universe.curPlayerPtr->PlayerMothership->shiplink;
-        }
-        else
-        {                                                   //get link from start of shiplist
-            shipNode = universe.ShipList.head;
-        }
-        if (shipNode == NULL) return NULL;
-        startingShip = (Ship *)listGetStructOfNode(shipNode);
-        if (startingShip == NULL) return NULL;      // believe it or not this check is required or it will crash under certain conditions
+  if (mothership == NULL)
+  {
+    //mothership not defined yet
+    if (universe.curPlayerPtr->PlayerMothership != NULL)
+    {
+      //get link from player's mothership
+      shipNode = &universe.curPlayerPtr->PlayerMothership->shiplink;
     }
     else
-    {                                                       //get link from specified mothership
-        shipNode = mothership->shiplink.next;
-        if (shipNode == NULL)
-        {
-            shipNode = universe.ShipList.head;
-        }
-        if (shipNode == NULL) return NULL;
-        startingShip = mothership;
-    }
-
-    while (1)
     {
-        if (shipNode == NULL) return NULL;
-        ship = listGetStructOfNode(shipNode);
-        if (ship == NULL) return NULL;          // believe it or not this check is required or it will crash under certain conditions
-        if (ship == startingShip && (!bFirstShip))
-        {                                                   //if we've come all the way back to the player's mothership
-            return(NULL);
-        }
-        if (ship->playerowner == universe.curPlayerPtr &&
-            memchr(mrMothershipShipTypes, ship->shiptype, MR_NumberMothershipTypes) &&
-            bitTest(ship->flags, SOF_Selectable))
-        {                                                   //if it's the player's ship and it's a mothership type
-            break;                                          //use this one as the mothership
-        }
-        shipNode = shipNode->next;
-        if (shipNode == NULL)
-        {                                                   //if reached end of shiplist
-            shipNode = universe.ShipList.head;              //go back to start of shiplist
-        }
-        if (count >= universe.ShipList.num)
-        {                                                   //if we've already looked at every ship in list
-            return(NULL);
-        }
-        count++;
-        if (shipNode == NULL) return NULL;
-        bFirstShip = FALSE;
+      //get link from start of shiplist
+      shipNode = universe.ShipList.head;
     }
-    return(ship);
+    if (shipNode == NULL) return NULL;
+    startingShip = (Ship*)listGetStructOfNode(shipNode);
+    if (startingShip == NULL) return NULL;
+    // believe it or not this check is required or it will crash under certain conditions
+  }
+  else
+  {
+    //get link from specified mothership
+    shipNode = mothership->shiplink.next;
+    if (shipNode == NULL)
+    {
+      shipNode = universe.ShipList.head;
+    }
+    if (shipNode == NULL) return NULL;
+    startingShip = mothership;
+  }
+
+  while (1)
+  {
+    if (shipNode == NULL) return NULL;
+    ship = listGetStructOfNode(shipNode);
+    if (ship == NULL) return NULL; // believe it or not this check is required or it will crash under certain conditions
+    if (ship == startingShip && (!bFirstShip))
+    {
+      //if we've come all the way back to the player's mothership
+      return (NULL);
+    }
+    if (ship->playerowner == universe.curPlayerPtr && memchr(mrMothershipShipTypes, ship->shiptype,
+                                                             MR_NumberMothershipTypes) && bitTest(
+      ship->flags, SOF_Selectable))
+    {
+      //if it's the player's ship and it's a mothership type
+      break; //use this one as the mothership
+    }
+    shipNode = shipNode->next;
+    if (shipNode == NULL)
+    {
+      //if reached end of shiplist
+      shipNode = universe.ShipList.head; //go back to start of shiplist
+    }
+    if (count >= universe.ShipList.num)
+    {
+      //if we've already looked at every ship in list
+      return (NULL);
+    }
+    count++;
+    if (shipNode == NULL) return NULL;
+    bFirstShip = FALSE;
+  }
+  return (ship);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1550,378 +1581,370 @@ Ship *mrNextMothershipPtr(Ship *mothership)
 ----------------------------------------------------------------------------*/
 void mrKeyPress(sdword ID)
 {
-    if (!gameIsRunning)
-    {
-        return;
-    }
-    if (nisIsRunning && thisNisPlaying && (ID == ESCKEY || ID == SPACEKEY || ID == ENTERKEY))
-    {
-        if (singlePlayerGame)
-        {
-            if (binkDonePlaying)
-            {
-                goto processEscapeKey;
-            }
-        }
-        else
-        {
-            goto processEscapeKey;
-        }
-    }
+  if (!gameIsRunning)
+  {
+    return;
+  }
+  if (nisIsRunning && thisNisPlaying && (ID == ESCKEY || ID == SPACEKEY || ID == ENTERKEY))
+  {
+    goto processEscapeKey;
+  }
 
-    //now translate
-    //ID = (sdword)opKeyTranslate((keyindex)ID);
+  //now translate
+  //ID = (sdword)opKeyTranslate((keyindex)ID);
 
-    // Drew's keybinding
-    ID = (sdword)kbCheckBindings(ID);
+  // Drew's keybinding
+  ID = kbCheckBindings(ID);
 
-    if (ID == CAPSLOCKKEY)
-    {
-        goto docapslock;        // TO always on
-    }
+  if (ID == CAPSLOCKKEY)
+  {
+    goto docapslock; // TO always on
+  }
 
-    if (mrDisabled)
-    {
-        return;
-    }
+  if (mrDisabled)
+  {
+    return;
+  }
 
 #if SP_DEBUGKEYS
-//    if (singlePlayerGame)     // check occurs in singlePlayerCheckDebugKeys now
-//    {
-        if (keyIsHit(WKEY))
-        {
-            singlePlayerCheckDebugKeys(ID);
-            return;
-        }
-//    }
+  //    if (singlePlayerGame)     // check occurs in singlePlayerCheckDebugKeys now
+  //    {
+  if (keyIsHit(WKEY))
+  {
+    singlePlayerCheckDebugKeys(ID);
+    return;
+  }
+  //    }
 #endif //SP_DEBUGKEYS
 #if MR_KEYBOARD_CHEATS
-    if keyIsHit(SHIFTKEY) mrScanDebugCodes(ID);
+  if keyIsHit(SHIFTKEY) mrScanDebugCodes(ID);
 #endif
 
-    switch (ID)
+  switch (ID)
+  {
+  case SHIFTKEY: if (mrHoldRight != mrCameraMotion)
     {
-        case SHIFTKEY:
-            if (mrHoldRight != mrCameraMotion)
-            {
-                piePointModeToggle(TRUE);
-            }
-            break;
-        case HOMEKEY:
+      piePointModeToggle(TRUE);
+    }
+    break;
+  case HOMEKEY:
 #if LOD_PRINT_DISTANCE
-            if (!lodTuningMode)
-            {
+    {
+      if (!lodTuningMode)
+      {
 #endif
-                tutGameMessage("KB_FocusMothership");
-                goto focusOnMothership;
+        tutGameMessage("KB_FocusMothership");
+        goto focusOnMothership;
 #if LOD_PRINT_DISTANCE
-            }
-            else
-            {
-                keySetSticky(HOMEKEY);
-            }
+      }
+      keySetSticky(HOMEKEY);
+    }
 #endif
-            break;
-        case PAGEDOWNKEY:
-            gcPageDownProcess();
-            break;
-        case PAGEUPKEY:
-            gcPageUpProcess();
-            break;
-        case ZEROKEY:
-        case ONEKEY:
-        case TWOKEY:
-        case THREEKEY:
-        case FOURKEY:
-        case FIVEKEY:
-        case SIXKEY:
-        case SEVENKEY:
-        case EIGHTKEY:
-        case NINEKEY:
-            dbgAssert((ID - ZEROKEY) < COMMAND_MAX_SHIPS);
+    break;
+  case PAGEDOWNKEY: gcPageDownProcess();
+    break;
+  case PAGEUPKEY: gcPageUpProcess();
+    break;
+  case ZEROKEY:
+  case ONEKEY:
+  case TWOKEY:
+  case THREEKEY:
+  case FOURKEY:
+  case FIVEKEY:
+  case SIXKEY:
+  case SEVENKEY:
+  case EIGHTKEY:
+  case NINEKEY: dbgAssert((ID - ZEROKEY) < COMMAND_MAX_SHIPS);
 #if NIS_PRINT_INFO
-            if (keyIsHit(NKEY))
-            {                                               //n-#: play an NIS or NISlet
-                if (ID == ZEROKEY)
-                {
-                    AIVar *var;
-                    var = aivarCreate("PlayNis");
-                    aivarValueSet(var, singlePlayerGameInfo.currentMission);
-                }
-                else
-                {
-                    if (ID <= THREEKEY)
-                    {
-                        AIVar *var;
-                        sdword nisLetNumber;
-                        char *nisName, *scriptName;
+    if (keyIsHit(NKEY))
+    {
+      //n-#: play an NIS or NISlet
+      if (ID == ZEROKEY)
+      {
+        AIVar* var;
+        var = aivarCreate("PlayNis");
+        aivarValueSet(var, singlePlayerGameInfo.currentMission);
+      }
+      else
+      {
+        if (ID <= THREEKEY)
+        {
+          AIVar* var;
+          sdword nisLetNumber;
+          char *nisName, *scriptName;
 
-                        nisLetNumber = (singlePlayerGameInfo.currentMission) * 10 + ID - ZEROKEY - 1;
-                        if (singlePlayerNISletNamesGet(&nisName, &scriptName, nisLetNumber))
-                        {
-                            var = aivarCreate("PlayNisLet");
-                            aivarValueSet(var, nisLetNumber);
-                        }
-                    }
-                }
-            }
-            else
+          nisLetNumber = (singlePlayerGameInfo.currentMission) * 10 + ID - ZEROKEY - 1;
+          if (singlePlayerNISletNamesGet(&nisName, &scriptName, nisLetNumber))
+          {
+            var = aivarCreate("PlayNisLet");
+            aivarValueSet(var, nisLetNumber);
+          }
+        }
+      }
+    }
+    else
 #endif
-            if (keyIsHit(CONTROLKEY))
-            {                                               //control-# assign a hot key group
+      if (keyIsHit(CONTROLKEY))
+      {
+        //control-# assign a hot key group
 #if SP_NISLET_TEST
-                if (keyIsHit(ALTKEY) && singlePlayerGame)
-                {                                           //control-alt-#: attempt to test a NISlet
-                    spNISletTestAttempt(ID - ZEROKEY - 1);
-                }
+        if (keyIsHit(ALTKEY) && singlePlayerGame)
+        {
+          //control-alt-#: attempt to test a NISlet
+          spNISletTestAttempt(ID - ZEROKEY - 1);
+        }
 #endif
-                if (selSelected.numShips != 0)
-                {
-                    bool bReinforced;
-//                    selHotKeyNumbersSet(&selHotKeyGroup[ID - ZEROKEY], (uword)SEL_InvalidHotKey);
+        if (selSelected.numShips != 0)
+        {
+          bool bReinforced;
+          //                    selHotKeyNumbersSet(&selHotKeyGroup[ID - ZEROKEY], (uword)SEL_InvalidHotKey);
 
-                    tutGameMessage("KB_GroupAssign");
+          tutGameMessage("KB_GroupAssign");
 
-                    selHotKeyGroupRemoveReferences(ID - ZEROKEY);
-                    bReinforced = selSelectionIsReinforced((MaxAnySelection *)&selHotKeyGroup[ID - ZEROKEY],(MaxAnySelection *)&selSelected);
-                    selSelectionCopy((MaxAnySelection *)&selHotKeyGroup[ID - ZEROKEY],(MaxAnySelection *)&selSelected);
-                    selHotKeyNumbersSet(ID - ZEROKEY);
+          selHotKeyGroupRemoveReferences(ID - ZEROKEY);
+          bReinforced = selSelectionIsReinforced((MaxAnySelection*)&selHotKeyGroup[ID - ZEROKEY],
+                                                 (MaxAnySelection*)&selSelected);
+          selSelectionCopy((MaxAnySelection*)&selHotKeyGroup[ID - ZEROKEY], (MaxAnySelection*)&selSelected);
+          selHotKeyNumbersSet(ID - ZEROKEY);
 #if SEL_ERROR_CHECKING
-                    selHotKeyGroupsVerify();
+          selHotKeyGroupsVerify();
 #endif
 #if MR_VERBOSE_LEVEL >= 2
-                    dbgMessagef("\nHot key group %d assigned.", ID - ZEROKEY);
+          dbgMessagef("\nHot key group %d assigned.", ID - ZEROKEY);
 #endif
-                    soundEvent(NULL, UI_ClickAccept);
-                    if (bReinforced)
-                    {                                       //if this assignment was a reinforcement
-                        speechEventFleet(COMM_F_AssGrp_AddingShips, ID - ZEROKEY, universe.curPlayerIndex);
-                    }
-                    else
-                    {                                       //no reinforcment, straight assignment
-                        speechEventFleet(COMM_F_Group_Assigning, ID - ZEROKEY, universe.curPlayerIndex);
-                    }
-                }
-            }
-            else if (keyIsHit(ALTKEY))
-            {                                               //alt-# select and focus on a hot key group
-altCase:
-                if (selHotKeyGroup[ID - ZEROKEY].numShips != 0)
-                {
-                    tutGameMessage("KB_GroupFocus");
+          soundEvent(NULL, UI_ClickAccept);
+          if (bReinforced)
+          {
+            //if this assignment was a reinforcement
+            speechEventFleet(COMM_F_AssGrp_AddingShips, ID - ZEROKEY, universe.curPlayerIndex);
+          }
+          else
+          {
+            //no reinforcment, straight assignment
+            speechEventFleet(COMM_F_Group_Assigning, ID - ZEROKEY, universe.curPlayerIndex);
+          }
+        }
+      }
+      else if (keyIsHit(ALTKEY))
+      {
+        //alt-# select and focus on a hot key group
+      altCase:
+        if (selHotKeyGroup[ID - ZEROKEY].numShips != 0)
+        {
+          tutGameMessage("KB_GroupFocus");
 
-                    selSelectHotKeyGroup(&selHotKeyGroup[ID - ZEROKEY]);
-                    selHotKeyNumbersSet(ID - ZEROKEY);
-                    ioUpdateShipTotals();
+          selSelectHotKeyGroup(&selHotKeyGroup[ID - ZEROKEY]);
+          selHotKeyNumbersSet(ID - ZEROKEY);
+          ioUpdateShipTotals();
 #if SEL_ERROR_CHECKING
-                    selHotKeyGroupsVerify();
+          selHotKeyGroupsVerify();
 #endif
-                    if (selSelected.numShips > 0)
-                    {
-                        ccFocus(&(universe.mainCameraCommand),(FocusCommand *)&selSelected);
+          if (selSelected.numShips > 0)
+          {
+            ccFocus(&(universe.mainCameraCommand), (FocusCommand*)&selSelected);
 #if MR_VERBOSE_LEVEL >= 2
-                        dbgMessagef("\nHot key group %d selected and focused upon.", ID - ZEROKEY);
+            dbgMessagef("\nHot key group %d selected and focused upon.", ID - ZEROKEY);
 #endif
-                        soundEvent(NULL, UI_Click);
-                        speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
-                    }
-               }
-            }
-            else if (keyIsHit(SHIFTKEY))
-            {                                               //shift-# add hot key group to current selection
-                sdword index;
-                if(tutorial && selHotKeyGroup[ID - ZEROKEY].numShips != 0)
-                    tutGameMessage("KB_GroupAddSelect");
+            soundEvent(NULL, UI_Click);
+            speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
+          }
+        }
+      }
+      else if (keyIsHit(SHIFTKEY))
+      {
+        //shift-# add hot key group to current selection
+        sdword index;
+        if (tutorial && selHotKeyGroup[ID - ZEROKEY].numShips != 0) tutGameMessage("KB_GroupAddSelect");
 
-                for (index = selHotKeyGroup[ID - ZEROKEY].numShips - 1; index >= 0; index--)
-                {                                           //for all ships in hot key group
-                    if( selHotKeyGroup[ID - ZEROKEY].ShipPtr[index]->collMyBlob != NULL &&
-                        selHotKeyGroup[ID - ZEROKEY].ShipPtr[index]->flags & SOF_Selectable )
-                    {
-                        selSelectionAddSingleShip(&selSelected, selHotKeyGroup[ID - ZEROKEY].ShipPtr[index]);
-                    }
-                }
-                selHotKeyNumbersSet(ID - ZEROKEY);
+        for (index = selHotKeyGroup[ID - ZEROKEY].numShips - 1; index >= 0; index--)
+        {
+          //for all ships in hot key group
+          if (selHotKeyGroup[ID - ZEROKEY].ShipPtr[index]->collMyBlob != NULL && selHotKeyGroup[ID - ZEROKEY].ShipPtr[
+            index]->flags & SOF_Selectable)
+          {
+            selSelectionAddSingleShip(&selSelected, selHotKeyGroup[ID - ZEROKEY].ShipPtr[index]);
+          }
+        }
+        selHotKeyNumbersSet(ID - ZEROKEY);
 #if SEL_ERROR_CHECKING
-                selHotKeyGroupsVerify();
+        selHotKeyGroupsVerify();
 #endif
 #if MR_VERBOSE_LEVEL >= 2
-                dbgMessagef("\nHot key group %d added to selection.", ID - ZEROKEY);
+        dbgMessagef("\nHot key group %d added to selection.", ID - ZEROKEY);
 #endif
-                ioUpdateShipTotals();
-                if (selHotKeyGroup[ID - ZEROKEY].numShips > 0)
-                {
-                    soundEvent(NULL, UI_Click);
-                    speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
-                }
-            }
-            else if (ID == mrLastKeyPressed && universe.totaltimeelapsed <= mrLastKeyTime + mrNumberDoublePressTime)
-            {                                               //double-#: focus on hot-key group
-                tutGameMessage("KB_GroupSelectFocus");
-                goto altCase;                               //same as alt-#
-            }
-            else
-            {                                               //plain# select a hot key group
-                if (selHotKeyGroup[ID - ZEROKEY].numShips != 0)
-                {
-                    tutGameMessage("KB_GroupSelect");
+        ioUpdateShipTotals();
+        if (selHotKeyGroup[ID - ZEROKEY].numShips > 0)
+        {
+          soundEvent(NULL, UI_Click);
+          speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
+        }
+      }
+      else if (ID == mrLastKeyPressed && universe.totaltimeelapsed <= mrLastKeyTime + mrNumberDoublePressTime)
+      {
+        //double-#: focus on hot-key group
+        tutGameMessage("KB_GroupSelectFocus");
+        goto altCase; //same as alt-#
+      }
+      else
+      {
+        //plain# select a hot key group
+        if (selHotKeyGroup[ID - ZEROKEY].numShips != 0)
+        {
+          tutGameMessage("KB_GroupSelect");
 
-                    selSelectHotKeyGroup(&selHotKeyGroup[ID - ZEROKEY]);
-                    selHotKeyNumbersSet(ID - ZEROKEY);
+          selSelectHotKeyGroup(&selHotKeyGroup[ID - ZEROKEY]);
+          selHotKeyNumbersSet(ID - ZEROKEY);
 #if SEL_ERROR_CHECKING
-                    selHotKeyGroupsVerify();
+          selHotKeyGroupsVerify();
 #endif
-                    ioUpdateShipTotals();
-                    if (selSelected.numShips > 0)
-                    {
-                        soundEvent(NULL, UI_Click);
-                        speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
-                    }
-                }
-            }
-            break;
-        case SPACEKEY:
-            tutGameMessage("KB_Sensors");
-            smSensorsBegin(NULL, NULL);
-            break;
-        case ENTERKEY:
-//            mrResearch(NULL, NULL);
-            if (lastshiptospeak != NULL)
-            {
-                if (lastshiptospeak == (Ship *)-1)
-                {
-                    if (selHotKeyGroup[lastgrouptospeak].numShips != 0)
-                    {
-                        tutGameMessage("KB_FocusLast");
+          ioUpdateShipTotals();
+          if (selSelected.numShips > 0)
+          {
+            soundEvent(NULL, UI_Click);
+            speechEvent(selHotKeyGroup[ID - ZEROKEY].ShipPtr[0], COMM_AssGrp_Select, ID - ZEROKEY);
+          }
+        }
+      }
+    break;
+  case SPACEKEY: tutGameMessage("KB_Sensors");
+    smSensorsBegin(NULL, NULL);
+    break;
+  case ENTERKEY:
+    //            mrResearch(NULL, NULL);
+    if (lastshiptospeak != NULL)
+    {
+      if (lastshiptospeak == (Ship*)-1)
+      {
+        if (selHotKeyGroup[lastgrouptospeak].numShips != 0)
+        {
+          tutGameMessage("KB_FocusLast");
 
-                        selSelectHotKeyGroup(&selHotKeyGroup[lastgrouptospeak]);
-                        selHotKeyNumbersSet(lastgrouptospeak);
-                        ioUpdateShipTotals();
+          selSelectHotKeyGroup(&selHotKeyGroup[lastgrouptospeak]);
+          selHotKeyNumbersSet(lastgrouptospeak);
+          ioUpdateShipTotals();
 #if SEL_ERROR_CHECKING
-                        selHotKeyGroupsVerify();
+          selHotKeyGroupsVerify();
 #endif
-                        if (selSelected.numShips > 0)
-                        {
+          if (selSelected.numShips > 0)
+          {
 #if MR_VERBOSE_LEVEL >= 2
-                            dbgMessagef("\nHot key group %d selected and focused upon.", lastgrouptospeak);
+            dbgMessagef("\nHot key group %d selected and focused upon.", lastgrouptospeak);
 #endif
-                            soundEvent(NULL, UI_Click);
-                            ccFocus(&(universe.mainCameraCommand),(FocusCommand *)&selSelected);
-                        }
-                   }
-                }
-                else
-                {
-                    dbgMessagef("Focus on last ship: shipptr %d\n", lastshiptospeak);
-                    tutGameMessage("KB_FocusLast");
+            soundEvent(NULL, UI_Click);
+            ccFocus(&(universe.mainCameraCommand), (FocusCommand*)&selSelected);
+          }
+        }
+      }
+      else
+      {
+        dbgMessagef("Focus on last ship: shipptr %d\n", lastshiptospeak);
+        tutGameMessage("KB_FocusLast");
 
-                    selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg *)lastshiptospeak; //make a temporary dummy selection
-                    selSelecting.numTargets = 1;
-                    soundEvent(NULL, UI_Click);
-                    ccFocus(&universe.mainCameraCommand,
-                            (FocusCommand *)&selSelecting);//focus on these ships
-                    selSelecting.numTargets = 0;
-                }
-            }
-            break;
-processEscapeKey:
-    case ESCKEY:
-
-            if (singlePlayerGame && popupTextNumLines)
-            {
-                popupTextNumLines = 0;
-            }
-            else if ( (multiPlayerGame) && (ViewingBuffer) )
-            {
-                gcCancelViewingBuffer();
-            }
-            else if (thisNisPlaying)
-            {                                               // single player game NIS playing
-                if (nisCameraCutTime == 0.0f && nisScissorFadeIn == 0.0f)
-                {                                           //if not just starting the NIS
-                    nisGoToEnd(thisNisPlaying);             //abort; skip the NIS
-                }                                           //else you can't skip NIS.  Is this acceptable?
-            }
-            else if (piePointSpecMode != PSM_Idle)
-            {
-                piePointModeOnOff();
-                soundEvent(NULL, UI_MovementGUIoff);
-            }
-            else if (mrHoldLeft == mrSelectHold)
-            {
-                mrHoldLeft = mrNULL;
-                mrSelectionRect.x0 = mrSelectionRect.x1 =   //clear selection rectangle
-                    mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-                selSelecting.numTargets = 0;
-            }
-            else if ((selSelected.numShips > 0) &&
-                     ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bCancelSelect))
-            {
-                soundEvent(NULL, UI_Click);
-                tutGameMessage("KB_SelectCancel");
-                selSelected.numShips = 0;
-                ioUpdateShipTotals();
-            }
-            else
-            {
-                if (!multiPlayerGame)
-                {
-                    universePause = TRUE;
-                }
-                soundEvent(NULL, UI_Click);
-                PossiblyResetTaskbar();
-                //feScreenStart(ghMainRegion, "In_game_esc_menu");
-                tutGameMessage("SP_EscMenu");
-                gpStartInGameEscapeMenu();
-            }
-            break;
-        case ARRLEFT:
+        selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg*)lastshiptospeak; //make a temporary dummy selection
+        selSelecting.numTargets = 1;
+        soundEvent(NULL, UI_Click);
+        ccFocus(&universe.mainCameraCommand, (FocusCommand*)&selSelecting); //focus on these ships
+        selSelecting.numTargets = 0;
+      }
+    }
+    break;
+  processEscapeKey:
+  case ESCKEY: if (singlePlayerGame && popupTextNumLines)
+    {
+      popupTextNumLines = 0;
+    }
+    else if ((multiPlayerGame) && (ViewingBuffer))
+    {
+      gcCancelViewingBuffer();
+    }
+    else if (thisNisPlaying)
+    {
+      // single player game NIS playing
+      if (nisCameraCutTime == 0.0f && nisScissorFadeIn == 0.0f)
+      {
+        //if not just starting the NIS
+        nisGoToEnd(thisNisPlaying); //abort; skip the NIS
+      } //else you can't skip NIS.  Is this acceptable?
+    }
+    else if (piePointSpecMode != PSM_Idle)
+    {
+      piePointModeOnOff();
+      soundEvent(NULL, UI_MovementGUIoff);
+    }
+    else if (mrHoldLeft == mrSelectHold)
+    {
+      mrHoldLeft = mrNULL;
+      mrSelectionRect.x0 = mrSelectionRect.x1 = //clear selection rectangle
+        mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+      selSelecting.numTargets = 0;
+    }
+    else if ((selSelected.numShips > 0) && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bCancelSelect))
+    {
+      soundEvent(NULL, UI_Click);
+      tutGameMessage("KB_SelectCancel");
+      selSelected.numShips = 0;
+      ioUpdateShipTotals();
+    }
+    else
+    {
+      if (!multiPlayerGame)
+      {
+        universePause = TRUE;
+      }
+      soundEvent(NULL, UI_Click);
+      PossiblyResetTaskbar();
+      //feScreenStart(ghMainRegion, "In_game_esc_menu");
+      tutGameMessage("SP_EscMenu");
+      gpStartInGameEscapeMenu();
+    }
+    break;
+  case ARRLEFT:
 #if NIS_TEST
-            if (testPlaying != NULL && !multiPlayerGame)
-            {
-                if ((selSelected.numShips > 0) && (!multiPlayerGame))
-                {
-                    nisTestAnother(-1);
-                }
-            }
-            else
+    if (testPlaying != NULL && !multiPlayerGame)
+    {
+      if ((selSelected.numShips > 0) && (!multiPlayerGame))
+      {
+        nisTestAnother(-1);
+      }
+    }
+    else
 #endif
 #ifdef HW_Debug
-            if (pilotView)
-            {
-                pilotupoffset *= 0.95f;
-                dbgMessagef("\nUpOff %f",pilotupoffset);
-            }
+      if (pilotView)
+      {
+        pilotupoffset *= 0.95f;
+        dbgMessagef("\nUpOff %f", pilotupoffset);
+      }
 #endif
-            if (keyIsHit(ALTKEY))
-            {
-                goto cancelfocus;
-            }
-            break;
-        case ARRRIGHT:
+    if (keyIsHit(ALTKEY))
+    {
+      goto cancelfocus;
+    }
+    break;
+  case ARRRIGHT:
 #if NIS_TEST
-            if (testPlaying != NULL && !multiPlayerGame)
-            {
-                if ((selSelected.numShips > 0) && (!multiPlayerGame))
-                {
-                    nisTestAnother(1);
-                }
-            }
-            else
+    if (testPlaying != NULL && !multiPlayerGame)
+    {
+      if ((selSelected.numShips > 0) && (!multiPlayerGame))
+      {
+        nisTestAnother(1);
+      }
+    }
+    else
 #endif
 #ifdef HW_Debug
-            if (pilotView)
-            {
-                pilotupoffset *= 1.05f;
-                dbgMessagef("\nUpOff %f",pilotupoffset);
-            }
+      if (pilotView)
+      {
+        pilotupoffset *= 1.05f;
+        dbgMessagef("\nUpOff %f", pilotupoffset);
+      }
 #endif
-            if (keyIsHit(ALTKEY))
-            {
-                goto forwardfocus;
-            }
-            break;
-        case TABKEY:
+    if (keyIsHit(ALTKEY))
+    {
+      goto forwardfocus;
+    }
+    break;
+  case TABKEY:
 #if 0
             if((!multiPlayerGame) && (!singlePlayerGame))
             if(keyIsHit(CONTROLKEY))
@@ -1930,60 +1953,61 @@ processEscapeKey:
                 break;
             }
 #endif
-            if (selSelected.numShips >= MIN_SHIPS_IN_FORMATION)
+    if (selSelected.numShips >= MIN_SHIPS_IN_FORMATION)
+    {
+      if (MothershipOrCarrierIndexInSelection((SelectCommand*)&selSelected) >= 0)
+      {
+        mrNewFormation = PARADE_FORMATION_FLAG;
+        mrFormationName = strGetString(strPARADE_FORMATION);
+        mrFormationTime = universe.totaltimeelapsed;
+        mrDrawFormationTime = universe.totaltimeelapsed;
+        mrDrawFormation = TRUE;
+      }
+      else
+      {
+        TypeOfFormation alreadyformed = clSelectionAlreadyInFormation(&universe.mainCommandLayer,
+                                                                      (SelectCommand*)&selSelected);
+        if ((alreadyformed == NO_FORMATION && mrFormationName == NULL) || (mrNewFormation == PARADE_FORMATION_FLAG))
+        {
+          mrNewFormation = 0;
+        }
+        else
+        {
+          if (keyIsHit(SHIFTKEY))
+          {
+            if (mrNewFormation <= 0)
             {
-                if (MothershipOrCarrierIndexInSelection((SelectCommand *)&selSelected) >= 0)
-                {
-                    mrNewFormation = PARADE_FORMATION_FLAG;
-                    mrFormationName = strGetString(strPARADE_FORMATION);
-                    mrFormationTime = universe.totaltimeelapsed;
-                    mrDrawFormationTime = universe.totaltimeelapsed;
-                    mrDrawFormation = TRUE;
-                }
-                else
-                {
-                    TypeOfFormation alreadyformed = clSelectionAlreadyInFormation(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
-                    if ((alreadyformed == NO_FORMATION && mrFormationName == NULL) || (mrNewFormation == PARADE_FORMATION_FLAG))
-                    {
-                        mrNewFormation = 0;
-                    }
-                    else
-                    {
-                        if (keyIsHit(SHIFTKEY))
-                        {
-                            if (mrNewFormation <= 0)
-                            {
-                                mrNewFormation = CUSTOM_FORMATION - 1;
-                            }
-                            else
-                            {
-                                mrNewFormation--;
-                            }
-                            tutGameMessage("KB_FormationPrevious");
-                        }
-                        else
-                        {
-                            mrNewFormation++;
-                            if (mrNewFormation >= CUSTOM_FORMATION)
-                            {
-                                mrNewFormation = 0;
-                            }
-                            tutGameMessage("KB_FormationNext");
-                        }
-                    }
-                    mrFormationName = TypeOfFormationToNiceStr(mrNewFormation);
-                    mrFormationTime = universe.totaltimeelapsed;
-                    mrDrawFormationTime = universe.totaltimeelapsed;
-                    mrDrawFormation = TRUE;
-                }
-                soundEvent(NULL, UI_Click);
+              mrNewFormation = CUSTOM_FORMATION - 1;
             }
-            break;
-        case AKEY:
-/*            if (keyIsHit(CONTROLKEY))
+            else
             {
-                goto caseEKey;
-            }*/
+              mrNewFormation--;
+            }
+            tutGameMessage("KB_FormationPrevious");
+          }
+          else
+          {
+            mrNewFormation++;
+            if (mrNewFormation >= CUSTOM_FORMATION)
+            {
+              mrNewFormation = 0;
+            }
+            tutGameMessage("KB_FormationNext");
+          }
+        }
+        mrFormationName = TypeOfFormationToNiceStr(mrNewFormation);
+        mrFormationTime = universe.totaltimeelapsed;
+        mrDrawFormationTime = universe.totaltimeelapsed;
+        mrDrawFormation = TRUE;
+      }
+      soundEvent(NULL, UI_Click);
+    }
+    break;
+  case AKEY:
+    /*            if (keyIsHit(CONTROLKEY))
+                {
+                    goto caseEKey;
+                }*/
 #if MAD_TEST_ANIMATION
             if (keyIsHit(ALTKEY))
             {                                               //alt-a: test mesh animation
@@ -2015,394 +2039,376 @@ processEscapeKey:
                 }
             }
 #endif
-            break;
+    break;
 
+  case BKEY: if (keyIsHit(CONTROLKEY) && singlePlayerGame)
+    {
+      //mrTradeStuffTest(NULL, NULL);
+    }
+    else if (NoShift())
+    {
+      if (playPackets) break; // packet playback or universe paused, can't go into build manager!!
 
-        case BKEY:
-            if (keyIsHit(CONTROLKEY) && singlePlayerGame)
-            {
-                //mrTradeStuffTest(NULL, NULL);
+      tutGameMessage("KB_Build");
+      mrBuildShips(NULL, NULL);
+    }
+    break;
 
-            }
-            else if (NoShift())
-            {
-                if (playPackets)
-                    break;  // packet playback or universe paused, can't go into build manager!!
+  case CKEY: if (NoShift())
+    {
+    cancelfocus:
+      tutGameMessage("KB_CancelFocus");
+      ccCancelFocus(&(universe.mainCameraCommand));
 
-                tutGameMessage("KB_Build");
-                mrBuildShips(NULL, NULL);
-            }
-            break;
+      soundEvent(NULL, UI_ClickCancel);
+    }
+    break;
 
-        case CKEY:
-            if (NoShift())
-            {
-cancelfocus:
-                tutGameMessage("KB_CancelFocus");
-                ccCancelFocus(&(universe.mainCameraCommand));
-
-                soundEvent(NULL, UI_ClickCancel);
-            }
-            break;
-
-        case DKEY:
-
-            if (NoShift())
-            {
-                tutGameMessage("KB_Dock");
-                mrDockingOrders(NULL, NULL);
-            }
+  case DKEY: if (NoShift())
+    {
+      tutGameMessage("KB_Dock");
+      mrDockingOrders(NULL, NULL);
+    }
 #if MR_SOUND_RELOAD_VOLUMES
-            else if (keyIsHit(CONTROLKEY))
-            {
-                if (keyIsHit(SHIFTKEY))
-                {
-                    soundMixerSetMode(SOUND_MODE_LOW);
-                }
-                else
-                {
-                    soundMixerSetMode(SOUND_MODE_NORM);
-                }
-            }
+    else if (keyIsHit(CONTROLKEY))
+    {
+      if (keyIsHit(SHIFTKEY))
+      {
+        soundMixerSetMode(SOUND_MODE_LOW);
+      }
+      else
+      {
+        soundMixerSetMode(SOUND_MODE_NORM);
+      }
+    }
 #endif
-            break;
+    break;
 
-        case EKEY:
-            caseEKey:
+  case EKEY: caseEKey:
 
-            if (NoShift() && ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bBandSelect))
-            {                                               //'E': select everyone onscreen
-                rectangle fullScreen = {0, 0, MAIN_WindowWidth, MAIN_WindowHeight};
-                MaxSelection tempSelection;
+    if (NoShift() && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bBandSelect))
+    {
+      //'E': select everyone onscreen
+      rectangle fullScreen = {0, 0, MAIN_WindowWidth, MAIN_WindowHeight};
+      MaxSelection tempSelection;
 
-                tutGameMessage("KB_SelectEveryone");
+      tutGameMessage("KB_SelectEveryone");
 
-                selSelectionCopy((MaxAnySelection *)&tempSelection,(MaxAnySelection *)&selSelected);
-                selRectSelect(&(universe.mainCameraCommand.actualcamera),
-                              &fullScreen);
-                if ((tempSelection.numShips != 0) &&
-                    (selSelectionCompare((MaxAnySelection *)&selSelected,(MaxAnySelection *)&tempSelection) == 0))
-                {                                           //if identical selection last time E was hit
-                    selSelected.numShips = 0;               //select nothing
-                }
-                selSelecting.numTargets = 0;
-                ioUpdateShipTotals();
+      selSelectionCopy((MaxAnySelection*)&tempSelection, (MaxAnySelection*)&selSelected);
+      selRectSelect(&(universe.mainCameraCommand.actualcamera), &fullScreen);
+      if ((tempSelection.numShips != 0) && (selSelectionCompare((MaxAnySelection*)&selSelected,
+                                                                (MaxAnySelection*)&tempSelection) == 0))
+      {
+        //if identical selection last time E was hit
+        selSelected.numShips = 0; //select nothing
+      }
+      selSelecting.numTargets = 0;
+      ioUpdateShipTotals();
 
-                soundEvent(NULL, UI_Click);
-            }
-            break;
-        case MMOUSE_BUTTON:
-        case MMOUSE_DOUBLE:
-        case FKEY:
-            if (keyIsHit(ALTKEY))
-            {
-                goto focusOnMothership;
-            }
-            else if ((selSelected.numShips != 0) && NoShift())
-            {
-                MaxSelection tempselected;
+      soundEvent(NULL, UI_Click);
+    }
+    break;
+  case MMOUSE_BUTTON:
+  case MMOUSE_DOUBLE:
+  case FKEY:
+    {
+      if (keyIsHit(ALTKEY))
+      {
+        goto focusOnMothership;
+      }
+      if ((selSelected.numShips != 0) && NoShift())
+      {
+        MaxSelection tempselected;
 
-                tutGameMessage("KB_Focus");
+        tutGameMessage("KB_Focus");
 
-                soundEvent(NULL, UI_Click);
+        soundEvent(NULL, UI_Click);
 
-                tempselected = selSelected;     //copy structure
-                MakeShipMastersIncludeSlaves((SelectCommand *)&tempselected);
-                ccFocus(&universe.mainCameraCommand,(FocusCommand *)&tempselected);
-            }
-            break;
-        case HKEY:
+        tempselected = selSelected; //copy structure
+        MakeShipMastersIncludeSlaves((SelectCommand*)&tempselected);
+        ccFocus(&universe.mainCameraCommand, (FocusCommand*)&tempselected);
+      }
+    }
+    break;
+  case HKEY: if (NoShift())
+    {
+      tutGameMessage("KB_Harvest");
+      mrHarvestResources(NULL, NULL);
+    }
+    break;
 
-            if (NoShift())
-            {
-                tutGameMessage("KB_Harvest");
-                mrHarvestResources(NULL, NULL);
-
-            }
-            break;
-
-        case LKEY:
+  case LKEY:
 #if LOD_AUTO_SAVE
-            if (keyIsHit(CONTROLKEY))
-            {
-                lodinfo *LOD;
-                if (keyIsHit(SHIFTKEY))
-                {                                           //ctrl-shift-L - save LOD file
-                    if (selSelected.numShips == 1)
-                    {
-                        if (lodTuningMode)
-                        {
-                            LOD = selSelected.ShipPtr[0]->staticinfo->staticheader.LOD;
-                            lodAutoSave(LOD);
-                            dbgMessagef("\nLOD file '%s' saved.", LOD->fileName);
-                        }
-                    }
-                }
-                else if (lodTuningMode)
-                {                                           //ctrl-L - remember LOD
-                    if (selSelected.numShips == 1)
-                    {
-                        LOD = selSelected.ShipPtr[0]->staticinfo->staticheader.LOD;
-                        if (rndLOD >= 0 && rndLOD < LOD->nLevels)
-                        {
-                            vector shippos = selSelected.ShipPtr[0]->posinfo.position;
-                            vector length;
+    if (keyIsHit(CONTROLKEY))
+    {
+      lodinfo* LOD;
+      if (keyIsHit(SHIFTKEY))
+      {
+        //ctrl-shift-L - save LOD file
+        if (selSelected.numShips == 1)
+        {
+          if (lodTuningMode)
+          {
+            LOD = selSelected.ShipPtr[0]->staticinfo->staticheader.LOD;
+            lodAutoSave(LOD);
+            dbgMessagef("\nLOD file '%s' saved.", LOD->fileName);
+          }
+        }
+      }
+      else if (lodTuningMode)
+      {
+        //ctrl-L - remember LOD
+        if (selSelected.numShips == 1)
+        {
+          LOD = selSelected.ShipPtr[0]->staticinfo->staticheader.LOD;
+          if (rndLOD >= 0 && rndLOD < LOD->nLevels)
+          {
+            vector shippos = selSelected.ShipPtr[0]->posinfo.position;
+            vector length;
 
-                            vecSub(length,mrCamera->eyeposition,shippos);
+            vecSub(length, mrCamera->eyeposition, shippos);
 
-                            LOD->level[rndLOD].mOn = LOD->level[rndLOD].mOff = 1.0f;
-                            if ((LOD->level[rndLOD].flags & LM_LODType) == LT_SubPixel)
-                            {
-                                LOD->level[rndLOD].bOff = REALlyBig;
-                            }
-                            else
-                            {
-                                LOD->level[rndLOD].bOff = vecMagnitudeSquared(length) / lodScaleFactor;
-                            }
-                            LOD->level[rndLOD].bOn = LOD->level[rndLOD].bOff * 0.9f;
-                            dbgMessagef("\nLOD #%d remembered at %.2f", rndLOD, LOD->level[rndLOD].bOff);
-                        }
-                    }
-                }
-                break;
-            }
-#endif //LOD_AUTO_SAVE
-#if RND_GL_STATE_DEBUG
-            if (keyIsHit(GKEY))
+            LOD->level[rndLOD].mOn = LOD->level[rndLOD].mOff = 1.0f;
+            if ((LOD->level[rndLOD].flags & LM_LODType) == LT_SubPixel)
             {
-                keySetSticky(LKEY);
-                break;
-            }
-#endif //RND_GL_STATE_DEBUG
-
-
-            if (NoShift())
-            {
-                tutGameMessage("KB_Launch");
-                mrLaunch(NULL, NULL);
-            }
-            break;
-
-        case LBRACK:
-            if(keyIsHit(SHIFTKEY))
-            {
-                if (RGL) rglFeature(RGL_GAMMA_DN);
-                shGammaDown();
-                break;
-            }
-            if(selSelected.numShips > 0)
-            {
-                sdword curTactics = selSelected.ShipPtr[0]->tacticstype;
-                curTactics--;
-                if(curTactics < 0)
-                    curTactics = 2;
-
-                soundEvent(NULL, UI_Click);
-
-                tacticsPopUpSetUp(curTactics);
-                clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,curTactics);
-
-                tutGameMessage("KB_TacticsPrevious");
-            }
-            break;
-        case RBRACK:
-            if(keyIsHit(SHIFTKEY))
-            {
-                if (RGL) rglFeature(RGL_GAMMA_UP);
-                shGammaUp();
-                break;
-            }
-            if(selSelected.numShips > 0)
-            {
-                sdword curTactics = selSelected.ShipPtr[0]->tacticstype;
-                curTactics++;
-                if(curTactics > 2)
-                    curTactics = 0;
-
-                soundEvent(NULL, UI_Click);
-
-                tacticsPopUpSetUp(curTactics);
-                clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,curTactics);
-
-                tutGameMessage("KB_TacticsNext");
-            }
-            break;
-        case JKEY:
-            if ((!singlePlayerGame) && (bitTest(tpGameCreated.flag,MG_Hyperspace)))
-            {
-                makeShipsNotIncludeSinglePlayerMotherships((SelectCommand *)&selSelected);
-                makeShipsControllable((SelectCommand *)&selSelected,COMMAND_MP_HYPERSPACEING);
-                makeSelectionHyperspaceCapable((SelectCommand *)&selSelected);
-                if(selSelected.numShips == 0)
-                {
-                    //removed all ships!
-                    //if normal gui up..bring it down!
-                    if (piePointSpecMode != PSM_Idle)
-                    {
-                        //turn it off!
-                        soundEvent(NULL, UI_MovementGUIoff);
-                        piePointModeOnOff();
-                    }
-                }
-                else
-                {
-                    if(!smSensorsActive)
-                    {   //start sensors manager if it isn't active already
-                        smSensorsBegin(NULL, NULL);     //step one complete!
-                    }
-                    if(!smSensorsDisable && !smZoomingIn)
-                    {   //if sensors aren't disabled AND we aren't zooming in
-                        MP_HyperSpaceFlag=TRUE;
-                        if (piePointSpecMode == PSM_Idle)
-                        {
-                            //turn it on if it was off!
-                            soundEvent(NULL, UI_MovementGUIon);
-                            piePointModeOnOff();
-                        }
-                    }
-                    //we are now going into the sensors manager
-                }
-            }
-            else if ( (singlePlayerGame) && (singlePlayerGameInfo.playerCanHyperspace) )
-            {
-                spHyperspaceButtonPushed();
-            }
-            break;
-        case MKEY:
-            if (keyIsHit(ALTKEY))
-            {
-                focusOnMothership:;
-                {
-                    Ship *mothership = mrMothershipPtr;
-                    FocusCommand focus;
-                    //focus on mothership
-                    if((tutorial==TUTORIAL_ONLY) && !tutEnable.bMothershipFocus)
-                        return;
-
-                    if (mrMothershipPtr == NULL || mrMothershipInFocus(mrMothershipPtr))
-                    {                                       //if focussed on nothing or on a mothership
-                        mrMothershipPtr = mrNextMothershipPtr(mrMothershipPtr);
-                    }
-                    if (mrMothershipPtr != NULL && !bitTest(mrMothershipPtr->flags, SOF_Dead))
-                    {                                       //if there's a mothership to focus upon
-                        focus.ShipPtr[0] = mrMothershipPtr;
-                        focus.numShips = 1;
-                        ccFocus(&universe.mainCameraCommand, &focus);
-                        soundEvent(NULL, UI_Click);
-
-                        tutGameMessage("KB_FocusMothership");
-                    }
-                }
-            }
-            else if (NoShift())
-            {
-                tutGameMessage("KB_Move");
-                mrMoveShips(NULL, NULL);
-            }
-            break;
-        case RKEY:
-#if ETG_RELOAD_KEY
-            if (!multiPlayerGame && keyIsHit(CONTROLKEY))
-            {
-                etgReset();
-                break;
-            }
-#endif
-#if MR_SOUND_RELOAD_VOLUMES
-            if (keyIsHit(SHIFTKEY))
-            {
-                soundEventReloadVolumes();
-                break;
-            }
-#endif
-
-            if (NoShift())
-            {
-                tutGameMessage("KB_Research");
-                mrResearch(NULL, NULL);
-
-            }
-            break;
-
-        case SKEY:
-
-            if (NoShift())
-            {
-                tutGameMessage("KB_Scuttle");
-                mrScuttle(NULL, NULL);
-            }
-            break;
-#if UNIVERSE_TURBOPAUSE_DEBUG
-        case BACKSLASHKEY:
-            if ((!multiPlayerGame) || (playPackets) || (universePause) || (mrDisabled) )
-            {
-                universeTurbo = !universeTurbo;
-                dbgMessage(universeTurbo ? "\nTurbo ON" : "\nTurbo OFF");
-            }
-            break;
-#endif
-        case IKEY:
-            {
-                tutGameMessage("KB_Retire");
-                mrRetire(NULL, NULL);
-            }
-            break;
-        case PKEY:
-            if ((!multiPlayerGame) && NoShift())
-            {
-                tutGameMessage("KB_Pause");
-                if ((tutorial==TUTORIAL_ONLY) && (!tutEnable.bPauseGame))
-                {
-                    break;
-                }
-                if (!universePause)
-                {
-                    if (piePointSpecMode!=PSM_Idle)
-                    {
-                        piePointModeOnOff();
-                    }
-                }
-
-                universePause = !universePause;
-                dbgMessage(universePause ? "\nPause ON" : "\nPause OFF");
-                soundEvent(NULL, UI_Click);
-            }
-#if MR_SOUND_RELOAD_VOLUMES
-            else if (keyIsHit(SHIFTKEY))
-            {
-                if (keyIsHit(CONTROLKEY))
-                {
-                    soundEventPause(TRUE);
-                }
-                else
-                {
-                    soundEventPause(FALSE);
-                }
-            }
-#endif
-            break;
-        case QKEY:
-            if (pilotView)
-                bitToggle(universe.mainCameraCommand.ccMode,CCMODE_PILOT_SHIP);
-            break;
-
-#if MR_TEST_GUNS
-        case TKEY:
-            if (selSelected.numShips == 1 && !multiPlayerGame)
-            {
-                Ship *ship = selSelected.ShipPtr[0];
-                ShipStaticInfo *shipstatic = (ShipStaticInfo *)ship->staticinfo;
-                if (shipstatic->custshipheader.CustShipFire != NULL)
-                {
-                    shipstatic->custshipheader.CustShipFire(ship,NULL);
-                }
+              LOD->level[rndLOD].bOff = REALlyBig;
             }
             else
-                if (multiPlayerGame)
-                {
-                    gcChatEntryStart(keyIsHit(CONTROLKEY));
-                }
-            break;
+            {
+              LOD->level[rndLOD].bOff = vecMagnitudeSquared(length) / lodScaleFactor;
+            }
+            LOD->level[rndLOD].bOn = LOD->level[rndLOD].bOff * 0.9f;
+            dbgMessagef("\nLOD #%d remembered at %.2f", rndLOD, LOD->level[rndLOD].bOff);
+          }
+        }
+      }
+      break;
+    }
+#endif //LOD_AUTO_SAVE
+#if RND_GL_STATE_DEBUG
+    if (keyIsHit(GKEY))
+    {
+      keySetSticky(LKEY);
+      break;
+    }
+#endif //RND_GL_STATE_DEBUG
+
+    if (NoShift())
+    {
+      tutGameMessage("KB_Launch");
+      mrLaunch(NULL, NULL);
+    }
+    break;
+
+  case LBRACK: if (keyIsHit(SHIFTKEY))
+    {
+      if (RGL) rglFeature(RGL_GAMMA_DN);
+      shGammaDown();
+      break;
+    }
+    if (selSelected.numShips > 0)
+    {
+      sdword curTactics = selSelected.ShipPtr[0]->tacticstype;
+      curTactics--;
+      if (curTactics < 0) curTactics = 2;
+
+      soundEvent(NULL, UI_Click);
+
+      tacticsPopUpSetUp(curTactics);
+      clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, curTactics);
+
+      tutGameMessage("KB_TacticsPrevious");
+    }
+    break;
+  case RBRACK: if (keyIsHit(SHIFTKEY))
+    {
+      if (RGL) rglFeature(RGL_GAMMA_UP);
+      shGammaUp();
+      break;
+    }
+    if (selSelected.numShips > 0)
+    {
+      sdword curTactics = selSelected.ShipPtr[0]->tacticstype;
+      curTactics++;
+      if (curTactics > 2) curTactics = 0;
+
+      soundEvent(NULL, UI_Click);
+
+      tacticsPopUpSetUp(curTactics);
+      clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, curTactics);
+
+      tutGameMessage("KB_TacticsNext");
+    }
+    break;
+  case JKEY: if ((!singlePlayerGame) && (bitTest(tpGameCreated.flag, MG_Hyperspace)))
+    {
+      makeShipsNotIncludeSinglePlayerMotherships((SelectCommand*)&selSelected);
+      makeShipsControllable((SelectCommand*)&selSelected,COMMAND_MP_HYPERSPACEING);
+      makeSelectionHyperspaceCapable((SelectCommand*)&selSelected);
+      if (selSelected.numShips == 0)
+      {
+        //removed all ships!
+        //if normal gui up..bring it down!
+        if (piePointSpecMode != PSM_Idle)
+        {
+          //turn it off!
+          soundEvent(NULL, UI_MovementGUIoff);
+          piePointModeOnOff();
+        }
+      }
+      else
+      {
+        if (!smSensorsActive)
+        {
+          //start sensors manager if it isn't active already
+          smSensorsBegin(NULL, NULL); //step one complete!
+        }
+        if (!smSensorsDisable && !smZoomingIn)
+        {
+          //if sensors aren't disabled AND we aren't zooming in
+          MP_HyperSpaceFlag = TRUE;
+          if (piePointSpecMode == PSM_Idle)
+          {
+            //turn it on if it was off!
+            soundEvent(NULL, UI_MovementGUIon);
+            piePointModeOnOff();
+          }
+        }
+        //we are now going into the sensors manager
+      }
+    }
+    else if ((singlePlayerGame) && (singlePlayerGameInfo.playerCanHyperspace))
+    {
+      spHyperspaceButtonPushed();
+    }
+    break;
+  case MKEY: if (keyIsHit(ALTKEY))
+    {
+    focusOnMothership:;
+      {
+        Ship* mothership = mrMothershipPtr;
+        FocusCommand focus;
+        //focus on mothership
+        if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bMothershipFocus) return;
+
+        if (mrMothershipPtr == NULL || mrMothershipInFocus(mrMothershipPtr))
+        {
+          //if focussed on nothing or on a mothership
+          mrMothershipPtr = mrNextMothershipPtr(mrMothershipPtr);
+        }
+        if (mrMothershipPtr != NULL && !bitTest(mrMothershipPtr->flags, SOF_Dead))
+        {
+          //if there's a mothership to focus upon
+          focus.ShipPtr[0] = mrMothershipPtr;
+          focus.numShips = 1;
+          ccFocus(&universe.mainCameraCommand, &focus);
+          soundEvent(NULL, UI_Click);
+
+          tutGameMessage("KB_FocusMothership");
+        }
+      }
+    }
+    else if (NoShift())
+    {
+      tutGameMessage("KB_Move");
+      mrMoveShips(NULL, NULL);
+    }
+    break;
+  case RKEY:
+#if ETG_RELOAD_KEY
+    if (!multiPlayerGame && keyIsHit(CONTROLKEY))
+    {
+      etgReset();
+      break;
+    }
+#endif
+#if MR_SOUND_RELOAD_VOLUMES
+    if (keyIsHit(SHIFTKEY))
+    {
+      soundEventReloadVolumes();
+      break;
+    }
+#endif
+
+    if (NoShift())
+    {
+      tutGameMessage("KB_Research");
+      mrResearch(NULL, NULL);
+    }
+    break;
+
+  case SKEY: if (NoShift())
+    {
+      tutGameMessage("KB_Scuttle");
+      mrScuttle(NULL, NULL);
+    }
+    break;
+#if UNIVERSE_TURBOPAUSE_DEBUG
+  case BACKSLASHKEY: if ((!multiPlayerGame) || (playPackets) || (universePause) || (mrDisabled))
+    {
+      universeTurbo = !universeTurbo;
+      dbgMessage(universeTurbo ? "\nTurbo ON" : "\nTurbo OFF");
+    }
+    break;
+#endif
+  case IKEY:
+    {
+      tutGameMessage("KB_Retire");
+      mrRetire(NULL, NULL);
+    }
+    break;
+  case PKEY: if ((!multiPlayerGame) && NoShift())
+    {
+      tutGameMessage("KB_Pause");
+      if ((tutorial == TUTORIAL_ONLY) && (!tutEnable.bPauseGame))
+      {
+        break;
+      }
+      if (!universePause)
+      {
+        if (piePointSpecMode != PSM_Idle)
+        {
+          piePointModeOnOff();
+        }
+      }
+
+      universePause = !universePause;
+      dbgMessage(universePause ? "\nPause ON" : "\nPause OFF");
+      soundEvent(NULL, UI_Click);
+    }
+#if MR_SOUND_RELOAD_VOLUMES
+    else if (keyIsHit(SHIFTKEY))
+    {
+      if (keyIsHit(CONTROLKEY))
+      {
+        soundEventPause(TRUE);
+      }
+      else
+      {
+        soundEventPause(FALSE);
+      }
+    }
+#endif
+    break;
+  case QKEY: if (pilotView)
+      bitToggle(universe.mainCameraCommand.ccMode, CCMODE_PILOT_SHIP);
+    break;
+
+#if MR_TEST_GUNS
+  case TKEY: if (selSelected.numShips == 1 && !multiPlayerGame)
+    {
+      Ship* ship = selSelected.ShipPtr[0];
+      ShipStaticInfo* shipstatic = ship->staticinfo;
+      if (shipstatic->custshipheader.CustShipFire != NULL)
+      {
+        shipstatic->custshipheader.CustShipFire(ship,NULL);
+      }
+    }
+    else if (multiPlayerGame)
+    {
+      gcChatEntryStart(keyIsHit(CONTROLKEY));
+    }
+    break;
 #else
         case TKEY:
             if ((multiPlayerGame) && !keyIsHit(SHIFTKEY))
@@ -2413,179 +2419,167 @@ cancelfocus:
 #endif
 #ifndef HW_Release
 #if GUN_TUNE_MODE
-        case YKEY:
-            if (selSelected.numShips == 1 && !multiPlayerGame)
-            {
-                gunTuningMode = !gunTuningMode;
-            }
-            break;
+  case YKEY: if (selSelected.numShips == 1 && !multiPlayerGame)
+    {
+      gunTuningMode = !gunTuningMode;
+    }
+    break;
 #endif
 #endif
 
-        case VKEY:
+  case VKEY: if (NoShift())
+    {
+    forwardfocus:
+      tutGameMessage("KB_ForwardFocus");
+      ccForwardFocus(&universe.mainCameraCommand);
 
-            if (NoShift())
-            {
-forwardfocus:
-            tutGameMessage("KB_ForwardFocus");
-            ccForwardFocus(&universe.mainCameraCommand);
+      soundEvent(NULL, UI_ClickAccept);
+    }
 
-            soundEvent(NULL, UI_ClickAccept);
-            }
-
-            break;
+    break;
 #if NIS_TEST
-        case NUMPAD1:
-            if (testPlaying == NULL && !multiPlayerGame)
-            {
-                matrix *identity = (matrix *)&IdentityMatrix;
-                if ((selSelected.numShips > 0) && (!multiPlayerGame))
-                {
-                    nisTest(&selSelected.ShipPtr[0]->posinfo.position, identity);
-                }
-            }
-            else
-            {
-                keySetSticky(NUMPAD1);                      //reset the sticky key
-            }
-            break;
+  case NUMPAD1: if (testPlaying == NULL && !multiPlayerGame)
+    {
+      matrix* identity = (matrix*)&IdentityMatrix;
+      if ((selSelected.numShips > 0) && (!multiPlayerGame))
+      {
+        nisTest(&selSelected.ShipPtr[0]->posinfo.position, identity);
+      }
+    }
+    else
+    {
+      keySetSticky(NUMPAD1); //reset the sticky key
+    }
+    break;
 #endif
-        case CAPSLOCKKEY:
-docapslock:
-            mrDrawTactical ^= TRUE;
+  case CAPSLOCKKEY: docapslock:
+    mrDrawTactical ^= TRUE;
 
-            if(mrDrawTactical)
-            {
-                soundEvent(NULL, UI_TacOverlayOn);
-                tutGameMessage("KB_TacticalDisplayOn");
-            }
-            else
-            {
-                soundEvent(NULL, UI_TacOverlayOff);
-                tutGameMessage("KB_TacticalDisplayOff");
-            }
-            break;
+    if (mrDrawTactical)
+    {
+      soundEvent(NULL, UI_TacOverlayOn);
+      tutGameMessage("KB_TacticalDisplayOn");
+    }
+    else
+    {
+      soundEvent(NULL, UI_TacOverlayOff);
+      tutGameMessage("KB_TacticalDisplayOff");
+    }
+    break;
 
-    case XKEY:
+  case XKEY:
 #ifndef HW_Release
-            if(keyIsHit(CONTROLKEY))
-            {
-                if (!multiPlayerGame)
-                {
-                    universeSwitchToNextPlayer();
-                }
-            }
+    if (keyIsHit(CONTROLKEY))
+    {
+      if (!multiPlayerGame)
+      {
+        universeSwitchToNextPlayer();
+      }
+    }
 #endif
-            break;
+    break;
 
-    case F1KEY:
-            if(!keyIsHit(CONTROLKEY))
-            {
-                tutGameMessage("KB_FleetView");
-                ccViewToggleMissionSphere(&universe.mainCameraCommand);
-            }
-            else
-            {
-                if(!multiPlayerGame)
-                {
-                    if(keyIsHit(ALTKEY))
-                    {
-                        universeRealTimeTweak((SelectCommand *)&selSelected);
-                    }
-                    else
-                    {
-                        tacticsShutDown();
-                        tacticsStartUp();
-                    }
-                }
-            }
-            break;
+  case F1KEY: if (!keyIsHit(CONTROLKEY))
+    {
+      tutGameMessage("KB_FleetView");
+      ccViewToggleMissionSphere(&universe.mainCameraCommand);
+    }
+    else
+    {
+      if (!multiPlayerGame)
+      {
+        if (keyIsHit(ALTKEY))
+        {
+          universeRealTimeTweak((SelectCommand*)&selSelected);
+        }
+        else
+        {
+          tacticsShutDown();
+          tacticsStartUp();
+        }
+      }
+    }
+    break;
 
-        case KKEY:
-            if(MakeSelectionKamikazeCapable((SelectCommand *)&selSelected) && NoShift())
-            {
-                CommandToDo *command;
-                sdword i;
-                tutGameMessage("KB_Kamikaze");
-                for(i=0;i<selSelected.numShips;i++)
-                {
-                    command = getShipAndItsCommand(&universe.mainCommandLayer,selSelected.ShipPtr[i]);
-                    if(command == NULL || (command->ordertype.order != COMMAND_ATTACK &&
-                        command->ordertype.order != COMMAND_SPECIAL))
-                    {
-                        continue;
-                    }
-                    //if we get here...there is at least 1 valid ship that can kamikaze
-                    break;
-                }
-                if(i==selSelected.numShips)
-                {
-                    //no valid ships!
-                    if (selSelected.numShips > 0)
-                        speechEvent(selSelected.ShipPtr[0],COMM_Kamikaze_NoTargets,0);
-                }
-                else
-                {
-                    soundEvent(NULL, UI_Click);
-                    clWrapSetKamikaze(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
-                }
-            }
-            break;
+  case KKEY: if (MakeSelectionKamikazeCapable((SelectCommand*)&selSelected) && NoShift())
+    {
+      CommandToDo* command;
+      sdword i;
+      tutGameMessage("KB_Kamikaze");
+      for (i = 0; i < selSelected.numShips; i++)
+      {
+        command = getShipAndItsCommand(&universe.mainCommandLayer, selSelected.ShipPtr[i]);
+        if (command == NULL || (command->ordertype.order != COMMAND_ATTACK && command->ordertype.order !=
+          COMMAND_SPECIAL))
+        {
+          continue;
+        }
+        //if we get here...there is at least 1 valid ship that can kamikaze
+        break;
+      }
+      if (i == selSelected.numShips)
+      {
+        //no valid ships!
+        if (selSelected.numShips > 0)
+          speechEvent(selSelected.ShipPtr[0], COMM_Kamikaze_NoTargets, 0);
+      }
+      else
+      {
+        soundEvent(NULL, UI_Click);
+        clWrapSetKamikaze(&universe.mainCommandLayer, (SelectCommand*)&selSelected);
+      }
+    }
+    break;
 
-        case ZKEY:
-            mrSpecialBandBox = FALSE;
-            break;
+  case ZKEY: mrSpecialBandBox = FALSE;
+    break;
 
-        case F2KEY:
-            if((selSelected.numShips > 0) && ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bEvasive))
-            {
-                tutGameMessage("KB_TacticsEvasive");
-                tacticsPopUpSetUp(Evasive);
-                clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Evasive);
-                soundEvent(NULL, UI_ClickAccept);
-            }
-            break;
-        case F3KEY:
-            if((selSelected.numShips > 0) && ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bNeutral))
-            {
-                tutGameMessage("KB_TacticsNeutral");
-                tacticsPopUpSetUp(Neutral);
-                clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Neutral);
-                soundEvent(NULL, UI_ClickAccept);
-            }
-            break;
-        case F4KEY:
-            if((selSelected.numShips > 0) && ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bAgressive))
-            {
-                tutGameMessage("KB_TacticsAggressive");
-                tacticsPopUpSetUp(Aggressive);
-                clWrapSetTactics(&universe.mainCommandLayer,(SelectCommand *)&selSelected,Aggressive);
-                soundEvent(NULL, UI_ClickAccept);
-            }
-            break;
-        case F5KEY:
-        case F6KEY:
-        case F7KEY:
-        case F8KEY:
-        case F9KEY:
-        case F10KEY:
-        case F11KEY:
-            if (keyIsHit(SHIFTKEY))
-            {
-                if (ID == F6KEY)
-                {
-                    (void)gpQuickSave();
-                }
-                else if (ID == F7KEY)
-                {
-                    (void)gpQuickLoad();
-                }
-            }
-            if (selSelected.numShips >= MIN_SHIPS_IN_FORMATION)
-            {
-                mrSetTheFormation(ID - F5KEY);
-            }
-            break;
+  case F2KEY: if ((selSelected.numShips > 0) && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bEvasive))
+    {
+      tutGameMessage("KB_TacticsEvasive");
+      tacticsPopUpSetUp(Evasive);
+      clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Evasive);
+      soundEvent(NULL, UI_ClickAccept);
+    }
+    break;
+  case F3KEY: if ((selSelected.numShips > 0) && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bNeutral))
+    {
+      tutGameMessage("KB_TacticsNeutral");
+      tacticsPopUpSetUp(Neutral);
+      clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Neutral);
+      soundEvent(NULL, UI_ClickAccept);
+    }
+    break;
+  case F4KEY: if ((selSelected.numShips > 0) && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bAgressive))
+    {
+      tutGameMessage("KB_TacticsAggressive");
+      tacticsPopUpSetUp(Aggressive);
+      clWrapSetTactics(&universe.mainCommandLayer, (SelectCommand*)&selSelected, Aggressive);
+      soundEvent(NULL, UI_ClickAccept);
+    }
+    break;
+  case F5KEY:
+  case F6KEY:
+  case F7KEY:
+  case F8KEY:
+  case F9KEY:
+  case F10KEY:
+  case F11KEY: if (keyIsHit(SHIFTKEY))
+    {
+      if (ID == F6KEY)
+      {
+        (void)gpQuickSave();
+      }
+      else if (ID == F7KEY)
+      {
+        (void)gpQuickLoad();
+      }
+    }
+    if (selSelected.numShips >= MIN_SHIPS_IN_FORMATION)
+    {
+      mrSetTheFormation(ID - F5KEY);
+    }
+    break;
 
 #if MR_SCREENSHOTS
         case SCROLLKEY:
@@ -2619,79 +2613,75 @@ docapslock:
             }
             break;
 #endif
-        case TILDEKEY:
-            if (keyIsHit(SHIFTKEY))
-            {                                               //shift-tilde select nothing
-                tutGameMessage("KB_SelectNone");
-                soundEvent(NULL, UI_Click);
-                selSelectNone();
-            }
-            else if (keyIsHit(CONTROLKEY))
-            {                                               //control-tilde, remove current hot-key group
-                sdword index = SEL_InvalidHotKey, i;
-
-                //find the first ship with a hotkey number displaying
-                for (i=0;(index == SEL_InvalidHotKey) && (i < selSelected.numShips);i++)
-                {
-                    index = selHotKeyGroupNumberTest(selSelected.ShipPtr[i]);
-                }
-
-                // if the first ship is displaying a hotkey
-                // and the entire selection is the same hotkey
-                if ((index != SEL_InvalidHotKey) && (i==1) &&
-                    selSelectionCompare((MaxAnySelection *)&selSelected,
-                        (MaxAnySelection *)&selHotKeyGroup[index]) == 0)
-                {
-//                        selHotKeyNumbersSet(&selHotKeyGroup[index], SEL_InvalidHotKey);
-                    soundEvent(NULL, UI_Click);
-                    selHotKeyGroupRemoveReferences(index);
-                    selHotKeyGroup[index].numShips = 0;  //select nothing for this hot key group
-                    tutGameMessage("KB_GroupDelete");
-#if SEL_ERROR_CHECKING
-                    selHotKeyGroupsVerify();
-#endif
-                    break;
-                }
-                // if no hot key group was removed, then remove the selselected for all groups
-                else if (index != SEL_InvalidHotKey)
-                {
-                    selHotKeyGroupRemoveReferencesFromAllGroups();
-                }
-            }
-            else
-            {                                               //else just undo
-                if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bCancelCommand)
-                    break;
-                tutGameMessage("KB_Undo");
-                udLatestThingUndo();
-                soundEvent(NULL, UI_Click);
-            }
-            break;
-        case NUMPLUSKEY:
-        case PLUSKEY:
-            soundEvent(NULL, UI_Click);
-            zoomInNow = TRUE;
-            break;
-        case MINUSKEY:
-        case NUMMINUSKEY:
-            soundEvent(NULL, UI_Click);
-            zoomOutNow = TRUE;
-            break;
-        case LESSTHAN:
-            musicEventPrevTrack();
-            break;
-        case GREATERTHAN:
-            musicEventNextTrack();
-            break;
-
-        default:
-#if MR_VERBOSE_LEVEL >= 2
-            dbgMessagef("\nmrKeyPress: unprocessed key = 0x%x", ID);
-#endif
-            break;
+  case TILDEKEY: if (keyIsHit(SHIFTKEY))
+    {
+      //shift-tilde select nothing
+      tutGameMessage("KB_SelectNone");
+      soundEvent(NULL, UI_Click);
+      selSelectNone();
     }
-    mrLastKeyPressed = ID;
-    mrLastKeyTime = universe.totaltimeelapsed;
+    else if (keyIsHit(CONTROLKEY))
+    {
+      //control-tilde, remove current hot-key group
+      sdword index = SEL_InvalidHotKey, i;
+
+      //find the first ship with a hotkey number displaying
+      for (i = 0; (index == SEL_InvalidHotKey) && (i < selSelected.numShips); i++)
+      {
+        index = selHotKeyGroupNumberTest(selSelected.ShipPtr[i]);
+      }
+
+      // if the first ship is displaying a hotkey
+      // and the entire selection is the same hotkey
+      if ((index != SEL_InvalidHotKey) && (i == 1) && selSelectionCompare(
+        (MaxAnySelection*)&selSelected, (MaxAnySelection*)&selHotKeyGroup[index]) == 0)
+      {
+        //                        selHotKeyNumbersSet(&selHotKeyGroup[index], SEL_InvalidHotKey);
+        soundEvent(NULL, UI_Click);
+        selHotKeyGroupRemoveReferences(index);
+        selHotKeyGroup[index].numShips = 0; //select nothing for this hot key group
+        tutGameMessage("KB_GroupDelete");
+#if SEL_ERROR_CHECKING
+        selHotKeyGroupsVerify();
+#endif
+        break;
+      }
+      // if no hot key group was removed, then remove the selselected for all groups
+      if (index != SEL_InvalidHotKey)
+      {
+        selHotKeyGroupRemoveReferencesFromAllGroups();
+      }
+    }
+    else
+    {
+      //else just undo
+      if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bCancelCommand) break;
+      tutGameMessage("KB_Undo");
+      udLatestThingUndo();
+      soundEvent(NULL, UI_Click);
+    }
+    break;
+  case NUMPLUSKEY:
+  case PLUSKEY: soundEvent(NULL, UI_Click);
+    zoomInNow = TRUE;
+    break;
+  case MINUSKEY:
+  case NUMMINUSKEY: soundEvent(NULL, UI_Click);
+    zoomOutNow = TRUE;
+    break;
+  case LESSTHAN: musicEventPrevTrack();
+    break;
+  case GREATERTHAN: musicEventNextTrack();
+    break;
+
+  default:
+#if MR_VERBOSE_LEVEL >= 2
+    dbgMessagef("\nmrKeyPress: unprocessed key = 0x%x", ID);
+#endif
+    break;
+  }
+  mrLastKeyPressed = ID;
+  mrLastKeyTime = universe.totaltimeelapsed;
 }
 
 //bit fields for the action mask
@@ -2715,99 +2705,157 @@ docapslock:
 
 struct
 {
-    udword mask;
-    char *string;
-}
-mrActionString[] =
-{
-    {MAM_Info,          "CSM_Info"},
-    {MAM_Formations,    "Group_menu-TO-Group_Formations_submenu"},
-    {MAM_Tactics,       "Group_menu-TO-Group_Tactics_submenu"},
-    {MAM_Move,          "CSM_Move"},
-    {MAM_Scuttle,       "CSM_Scuttle"},
-    {MAM_Retire,        "CSM_Retire"},
-    {MAM_Dock,          "CSM_Dock"},
-    {MAM_Hyperspace,    "CSM_Hyperspace"},
-    {MAM_Launch,        "CSM_Launch"},
-    {MAM_Harvest,       "CSM_Harvest"},
-    {MAM_Build,         "CSM_Build"},
-    {MAM_Research,      "CSM_Research"},
-    {MAM_Trade,         "CSM_Trade"},
-    {0,      NULL},
-};
-udword mrMenuActionsByShipType[TOTAL_NUM_SHIPS] =
-{
-    /* AdvanceSupportFrigate */  MAM_ExtSet,
-    /* AttackBomber          */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* Carrier               */  MAM_ExtSet | MAM_Divider | MAM_Build | MAM_Launch,
-    /* CloakedFighter        */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* CloakGenerator        */  MAM_ExtSet,
-    /* DDDFrigate            */  MAM_ExtSet,
-    /* DefenseFighter        */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* DFGFrigate            */  MAM_ExtSet,
-    /* GravWellGenerator     */  MAM_ExtSet,
-    /* HeavyCorvette         */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* HeavyCruiser          */  MAM_ExtSet,
-    /* HeavyDefender         */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* HeavyInterceptor      */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* IonCannonFrigate      */  MAM_ExtSet,
-    /* LightCorvette         */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* LightDefender         */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* LightInterceptor      */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* MinelayerCorvette     */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* MissileDestroyer      */  MAM_ExtSet,
-    /* Mothership            */  MAM_BasicSet | MAM_Divider | MAM_Scuttle | MAM_Build | MAM_Launch,
-    /* MultiGunCorvette      */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* Probe                 */  MAM_MedSet | MAM_Divider | MAM_Dock,
-    /* ProximitySensor       */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* RepairCorvette        */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* ResearchShip          */  MAM_ExtSet | MAM_Divider | MAM_Research,
-    /* ResourceCollector     */  MAM_ExtSet | MAM_Divider | MAM_Harvest | MAM_Dock,
-    /* ResourceController    */  MAM_ExtSet,
-    /* SalCapCorvette        */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* SensorArray           */  MAM_ExtSet,
-    /* StandardDestroyer     */  MAM_ExtSet,
-    /* StandardFrigate       */  MAM_ExtSet,
-    /* Drone                 */  MAM_ExtSet,
-    /* TargetDrone           */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* HeadShotAsteroid      */  MAM_ExtSet,
-    /* CryoTray              */  MAM_ExtSet,
-    /* P1Fighter             */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* P1IonArrayFrigate     */  MAM_ExtSet,
-    /* P1MissileCorvette     */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* P1Mothership          */  MAM_ExtSet,
-    /* P1StandardCorvette    */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* P2AdvanceSwarmer      */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* P2FuelPod             */  MAM_ExtSet,
-    /* P2Mothership          */  MAM_ExtSet,
-    /* P2MultiBeamFrigate    */  MAM_ExtSet,
-    /* P2Swarmer             */  MAM_ExtSet | MAM_Divider | MAM_Dock,
-    /* P3Destroyer           */  MAM_ExtSet,
-    /* P3Frigate             */  MAM_ExtSet,
-    /* P3Megaship            */  MAM_ExtSet,
-    /* FloatingCity          */  MAM_ExtSet,
-    /* CargoBarge            */  MAM_ExtSet,
-    /* MiningBase            */  MAM_ExtSet,
-    /* ResearchStation       */  MAM_ExtSet,
-    /* JunkYardDawg           */  MAM_ExtSet
+  udword mask;
+  char* string;
+} mrActionString[] = {
+  {MAM_Info, "CSM_Info"},
+  {MAM_Formations, "Group_menu-TO-Group_Formations_submenu"},
+  {MAM_Tactics, "Group_menu-TO-Group_Tactics_submenu"},
+  {MAM_Move, "CSM_Move"},
+  {MAM_Scuttle, "CSM_Scuttle"},
+  {MAM_Retire, "CSM_Retire"},
+  {MAM_Dock, "CSM_Dock"},
+  {MAM_Hyperspace, "CSM_Hyperspace"},
+  {MAM_Launch, "CSM_Launch"},
+  {MAM_Harvest, "CSM_Harvest"},
+  {MAM_Build, "CSM_Build"},
+  {MAM_Research, "CSM_Research"},
+  {MAM_Trade, "CSM_Trade"},
+  {0, NULL},
 };
 
-char *mrMenuItemByFormation[] =
-{
-    /* DELTA_FORMATION   */ "CSM_DeltaFormation",
-    /* BROAD_FORMATION   */ "CSM_BroadFormation",
-    /* DELTA3D_FORMATION */ "CSM_XFormation",
-    /* CLAW_FORMATION    */ "CSM_ClawFormation",
-    /* WALL_FORMATION    */ "CSM_WallFormation",
-    /* SPHERE_FORMATION  */ "CSM_SphereFormation",
-    /* PICKET_FORMATION  */ "CSM_PicketFormation",
+udword mrMenuActionsByShipType[TOTAL_NUM_SHIPS] = {
+  /* AdvanceSupportFrigate */ MAM_ExtSet,
+  /* AttackBomber          */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* Carrier               */
+  MAM_ExtSet | MAM_Divider | MAM_Build | MAM_Launch,
+  /* CloakedFighter        */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* CloakGenerator        */
+  MAM_ExtSet,
+  /* DDDFrigate            */
+  MAM_ExtSet,
+  /* DefenseFighter        */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* DFGFrigate            */
+  MAM_ExtSet,
+  /* GravWellGenerator     */
+  MAM_ExtSet,
+  /* HeavyCorvette         */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* HeavyCruiser          */
+  MAM_ExtSet,
+  /* HeavyDefender         */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* HeavyInterceptor      */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* IonCannonFrigate      */
+  MAM_ExtSet,
+  /* LightCorvette         */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* LightDefender         */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* LightInterceptor      */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* MinelayerCorvette     */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* MissileDestroyer      */
+  MAM_ExtSet,
+  /* Mothership            */
+  MAM_BasicSet | MAM_Divider | MAM_Scuttle | MAM_Build | MAM_Launch,
+  /* MultiGunCorvette      */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* Probe                 */
+  MAM_MedSet | MAM_Divider | MAM_Dock,
+  /* ProximitySensor       */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* RepairCorvette        */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* ResearchShip          */
+  MAM_ExtSet | MAM_Divider | MAM_Research,
+  /* ResourceCollector     */
+  MAM_ExtSet | MAM_Divider | MAM_Harvest | MAM_Dock,
+  /* ResourceController    */
+  MAM_ExtSet,
+  /* SalCapCorvette        */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* SensorArray           */
+  MAM_ExtSet,
+  /* StandardDestroyer     */
+  MAM_ExtSet,
+  /* StandardFrigate       */
+  MAM_ExtSet,
+  /* Drone                 */
+  MAM_ExtSet,
+  /* TargetDrone           */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* HeadShotAsteroid      */
+  MAM_ExtSet,
+  /* CryoTray              */
+  MAM_ExtSet,
+  /* P1Fighter             */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* P1IonArrayFrigate     */
+  MAM_ExtSet,
+  /* P1MissileCorvette     */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* P1Mothership          */
+  MAM_ExtSet,
+  /* P1StandardCorvette    */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* P2AdvanceSwarmer      */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* P2FuelPod             */
+  MAM_ExtSet,
+  /* P2Mothership          */
+  MAM_ExtSet,
+  /* P2MultiBeamFrigate    */
+  MAM_ExtSet,
+  /* P2Swarmer             */
+  MAM_ExtSet | MAM_Divider | MAM_Dock,
+  /* P3Destroyer           */
+  MAM_ExtSet,
+  /* P3Frigate             */
+  MAM_ExtSet,
+  /* P3Megaship            */
+  MAM_ExtSet,
+  /* FloatingCity          */
+  MAM_ExtSet,
+  /* CargoBarge            */
+  MAM_ExtSet,
+  /* MiningBase            */
+  MAM_ExtSet,
+  /* ResearchStation       */
+  MAM_ExtSet,
+  /* JunkYardDawg           */
+  MAM_ExtSet
 };
 
-char *mrMenuItemByTactic[] =
-{
-    /* Evasive,     */ "CSM_Evasive",
-    /* Neutral,     */ "CSM_Neutral",
-    /* Aggressive,  */ "CSM_Agressive",
+char* mrMenuItemByFormation[] = {
+  /* DELTA_FORMATION   */
+  "CSM_DeltaFormation",
+  /* BROAD_FORMATION   */
+  "CSM_BroadFormation",
+  /* DELTA3D_FORMATION */
+  "CSM_XFormation",
+  /* CLAW_FORMATION    */
+  "CSM_ClawFormation",
+  /* WALL_FORMATION    */
+  "CSM_WallFormation",
+  /* SPHERE_FORMATION  */
+  "CSM_SphereFormation",
+  /* PICKET_FORMATION  */
+  "CSM_PicketFormation",
+};
+
+char* mrMenuItemByTactic[] = {
+  /* Evasive,     */
+  "CSM_Evasive",
+  /* Neutral,     */
+  "CSM_Neutral",
+  /* Aggressive,  */
+  "CSM_Agressive",
 };
 
 /*-----------------------------------------------------------------------------
@@ -2817,21 +2865,18 @@ char *mrMenuItemByTactic[] =
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-int mrAtomSortCompare(const void *p0, const void *p1)
+int mrAtomSortCompare(const void* p0, const void* p1)
 {
-//    return(((featom *)p0)->y - ((featom *)p1)->y);
-    if (((featom *)p0)->y > ((featom *)p1)->y)
-    {
-        return(1);
-    }
-    else if (((featom *)p0)->y == ((featom *)p1)->y)
-    {
-        return(((featom *)p1)->width - ((featom *)p0)->width);
-    }
-    else
-    {
-        return(-1);
-    }
+  //    return(((featom *)p0)->y - ((featom *)p1)->y);
+  if (((featom*)p0)->y > ((featom*)p1)->y)
+  {
+    return (1);
+  }
+  if (((featom*)p0)->y == ((featom*)p1)->y)
+  {
+    return (((featom*)p1)->width - ((featom*)p0)->width);
+  }
+  return (-1);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2843,32 +2888,34 @@ int mrAtomSortCompare(const void *p0, const void *p1)
     Outputs     : Will delete at least 1 atom, the one specified.
     Return      : lowest index of a deleted atom
 ----------------------------------------------------------------------------*/
-sdword mrDeleteAllAtomsWithin(fescreen *screen, sdword atomIndex)
+sdword mrDeleteAllAtomsWithin(fescreen* screen, sdword atomIndex)
 {
-    sdword index, j, lowest = SDWORD_Max;
-    sdword thisX, thisY, thisWidth, thisHeight;
+  sdword index, j, lowest = SDWORD_Max;
+  sdword thisX, thisY, thisWidth, thisHeight;
 
-    thisX = screen->atoms[atomIndex].x;                     //remember location of this atom
-    thisY = screen->atoms[atomIndex].y;
-    thisWidth = screen->atoms[atomIndex].width;
-    thisHeight = screen->atoms[atomIndex].height;
-    for (index = 0; index < screen->nAtoms; index++)
-    {                                                       //search all atoms
-        if (screen->atoms[index].x >= thisX && screen->atoms[index].y >= thisY &&
-            screen->atoms[index].x + screen->atoms[index].width <= thisX + thisWidth &&
-            screen->atoms[index].y + screen->atoms[index].height <= thisY + thisHeight)
-        {                                                   //if atom is inside the specified atom
-            lowest = min(index, lowest);                    //remember the lowest index
-            for (j = index; j < screen->nAtoms - 1; j++)
-            {                                               //move the rest of the list back 1 space
-                screen->atoms[j] = screen->atoms[j + 1];
-            }
-            index--;                                        //one less atom to check
-            screen->nAtoms--;
-        }
+  thisX = screen->atoms[atomIndex].x; //remember location of this atom
+  thisY = screen->atoms[atomIndex].y;
+  thisWidth = screen->atoms[atomIndex].width;
+  thisHeight = screen->atoms[atomIndex].height;
+  for (index = 0; index < screen->nAtoms; index++)
+  {
+    //search all atoms
+    if (screen->atoms[index].x >= thisX && screen->atoms[index].y >= thisY && screen->atoms[index].x + screen->atoms[
+      index].width <= thisX + thisWidth && screen->atoms[index].y + screen->atoms[index].height <= thisY + thisHeight)
+    {
+      //if atom is inside the specified atom
+      lowest = min(index, lowest); //remember the lowest index
+      for (j = index; j < screen->nAtoms - 1; j++)
+      {
+        //move the rest of the list back 1 space
+        screen->atoms[j] = screen->atoms[j + 1];
+      }
+      index--; //one less atom to check
+      screen->nAtoms--;
     }
-    dbgAssert(lowest != SDWORD_Max);
-    return(lowest);
+  }
+  dbgAssert(lowest != SDWORD_Max);
+  return (lowest);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2883,113 +2930,123 @@ sdword mrDeleteAllAtomsWithin(fescreen *screen, sdword atomIndex)
 void mrMenuDisplay(udword actionMask, TypeOfFormation currentFormation, udword tacticsBits)
 {
 #define NUMBER_GAPS         12
-    fescreen *newScreen, *staticScreen;
-    sdword index, j;
-    char *name;
-    sdword nGaps = 0;
-    struct
-    {
-        sdword position, height;
-    }
-    gap[NUMBER_GAPS];
-    featom *atom;
+  fescreen *newScreen, *staticScreen;
+  sdword index, j;
+  char* name;
+  sdword nGaps = 0;
+  struct
+  {
+    sdword position, height;
+  } gap[NUMBER_GAPS];
+  featom* atom;
 
-    //set the selected bit for the current formation
-    staticScreen = feScreenFind("Group_Formations_submenu");
-    for (index = 0; index < staticScreen->nAtoms; index++)
-    {                                                       //clear all atoms of the selected bit
-        bitClear(staticScreen->atoms[index].status, FAS_Checked);
-    }
-    //now set the formation bit on the correct formation
-    if (currentFormation != NO_FORMATION)
+  //set the selected bit for the current formation
+  staticScreen = feScreenFind("Group_Formations_submenu");
+  for (index = 0; index < staticScreen->nAtoms; index++)
+  {
+    //clear all atoms of the selected bit
+    bitClear(staticScreen->atoms[index].status, FAS_Checked);
+  }
+  //now set the formation bit on the correct formation
+  if (currentFormation != NO_FORMATION)
+  {
+    atom = feAtomFindInScreen(staticScreen, mrMenuItemByFormation[currentFormation]);
+    dbgAssert(atom != NULL);
+    bitSet(atom->status, FAS_Checked);
+  }
+  //set the selected bit(s) for the current tactics
+  staticScreen = feScreenFind("Group_Tactics_submenu");
+  for (index = 0; index < staticScreen->nAtoms; index++)
+  {
+    //clear all atoms of the selected bit
+    bitClear(staticScreen->atoms[index].status, FAS_Checked);
+  }
+  for (index = 0; index < NUM_TACTICS_TYPES; index++)
+  {
+    if (tacticsBits & (1 << index))
     {
-        atom = feAtomFindInScreen(staticScreen, mrMenuItemByFormation[currentFormation]);
-        dbgAssert(atom != NULL);
-        bitSet(atom->status, FAS_Checked);
+      atom = feAtomFindInScreen(staticScreen, mrMenuItemByTactic[index]);
+      dbgAssert(atom != NULL);
+      bitSet(atom->status, FAS_Checked);
     }
-    //set the selected bit(s) for the current tactics
-    staticScreen = feScreenFind("Group_Tactics_submenu");
-    for (index = 0; index < staticScreen->nAtoms; index++)
-    {                                                       //clear all atoms of the selected bit
-        bitClear(staticScreen->atoms[index].status, FAS_Checked);
-    }
-    for (index = 0; index < NUM_TACTICS_TYPES; index++)
+  }
+  //take the full menu and remove any atoms which represent the entries we are to remove
+  staticScreen = feScreenFind("RightClickMenu"); //find the screen
+  newScreen = memAlloc(sizeof(fescreen), "tempMenu", 0); //allocate the temp screen
+  *newScreen = *staticScreen; //copy the static screen to the temp screen
+  if (staticScreen->nLinks > 0)
+  {
+    newScreen->links = memAlloc(sizeof(felink) * staticScreen->nLinks, "tempMenuLink", 0);
+    memcpy(newScreen->links, staticScreen->links, sizeof(felink) * staticScreen->nLinks);
+  }
+  else
+  {
+    newScreen->links = NULL;
+  }
+  newScreen->atoms = memAlloc(sizeof(featom) * staticScreen->nAtoms, "tempMenuAtoms", 0);
+  memcpy(newScreen->atoms, staticScreen->atoms, sizeof(featom) * staticScreen->nAtoms);
+  qsort(newScreen->atoms, staticScreen->nAtoms, sizeof(featom), mrAtomSortCompare);
+
+  //scan through the menu and remove useless atoms
+  for (index = 0; index < newScreen->nAtoms; index++)
+  {
+    if (bitTest(newScreen->atoms[index].flags, FAF_Function))
     {
-        if (tacticsBits & (1 << index))
+      //if a function atom
+      name = newScreen->atoms[index].name; //keep pointer to string
+      for (j = 0; mrActionString[j].string != 0; j++)
+      {
+        //for all possible actions
+        if ((actionMask & mrActionString[j].mask) == 0)
         {
-            atom = feAtomFindInScreen(staticScreen, mrMenuItemByTactic[index]);
-            dbgAssert(atom != NULL);
-            bitSet(atom->status, FAS_Checked);
+          //if this action is not to be
+          if (feNamesEqual(name, mrActionString[j].string))
+          {
+            //and this atom has the action name
+            dbgAssert(nGaps < NUMBER_GAPS);
+            gap[nGaps].position = newScreen->atoms[index].y;
+            gap[nGaps].height = newScreen->atoms[index].height;
+            nGaps++;
+            index = mrDeleteAllAtomsWithin(newScreen, index);
+            index--;
+            break;
+          }
         }
+      }
     }
-    //take the full menu and remove any atoms which represent the entries we are to remove
-    staticScreen = feScreenFind("RightClickMenu");          //find the screen
-    newScreen = memAlloc(sizeof(fescreen), "tempMenu", 0);  //allocate the temp screen
-    *newScreen = *staticScreen;                             //copy the static screen to the temp screen
-    if (staticScreen->nLinks > 0)
+    if (newScreen->atoms[index].type == FA_Divider)
     {
-        newScreen->links = memAlloc(sizeof(felink) * staticScreen->nLinks, "tempMenuLink", 0);
-        memcpy(newScreen->links, staticScreen->links, sizeof(felink) * staticScreen->nLinks);
+      //if this is a divider
+      if (!bitTest(actionMask, MAM_Divider))
+      {
+        //if we are not allowed dividers
+        dbgAssert(nGaps < NUMBER_GAPS);
+        gap[nGaps].position = newScreen->atoms[index].y;
+        gap[nGaps].height = newScreen->atoms[index].height;
+        nGaps++;
+        index = mrDeleteAllAtomsWithin(newScreen, index);
+        index--;
+      }
     }
-    else
+  }
+  //now scan through the remaining atoms and move up any atoms below a given gap
+  for (index = nGaps - 1; index >= 0; index--)
+  {
+    //for each gap
+    for (j = 0; j < newScreen->nAtoms; j++)
     {
-        newScreen->links = NULL;
+      //for each atom
+      if (newScreen->atoms[j].y >= gap[index].position)
+      {
+        //move all atoms up
+        newScreen->atoms[j].y -= gap[index].height;
+      }
     }
-    newScreen->atoms = memAlloc(sizeof(featom) * staticScreen->nAtoms, "tempMenuAtoms", 0);
-    memcpy(newScreen->atoms, staticScreen->atoms, sizeof(featom) * staticScreen->nAtoms);
-    qsort(newScreen->atoms, staticScreen->nAtoms, sizeof(featom), mrAtomSortCompare);
-
-    //scan through the menu and remove useless atoms
-    for (index = 0; index < newScreen->nAtoms; index++)
-    {
-        if (bitTest(newScreen->atoms[index].flags, FAF_Function))
-        {                                                   //if a function atom
-            name = newScreen->atoms[index].name;             //keep pointer to string
-            for (j = 0; mrActionString[j].string != 0; j++)
-            {                                               //for all possible actions
-                if ((actionMask & mrActionString[j].mask) == 0)
-                {                                           //if this action is not to be
-                    if (feNamesEqual(name, mrActionString[j].string))
-                    {                                       //and this atom has the action name
-                        dbgAssert(nGaps < NUMBER_GAPS);
-                        gap[nGaps].position = newScreen->atoms[index].y;
-                        gap[nGaps].height = newScreen->atoms[index].height;
-                        nGaps++;
-                        index = mrDeleteAllAtomsWithin(newScreen, index);
-                        index--;
-                        break;
-                    }
-                }
-            }
-        }
-        if (newScreen->atoms[index].type == FA_Divider)
-        {                                                   //if this is a divider
-            if (!bitTest(actionMask, MAM_Divider))
-            {                                               //if we are not allowed dividers
-                dbgAssert(nGaps < NUMBER_GAPS);
-                gap[nGaps].position = newScreen->atoms[index].y;
-                gap[nGaps].height = newScreen->atoms[index].height;
-                nGaps++;
-                index = mrDeleteAllAtomsWithin(newScreen, index);
-                index--;
-            }
-        }
-    }
-    //now scan through the remaining atoms and move up any atoms below a given gap
-    for (index = nGaps - 1; index >= 0; index--)
-    {                                                       //for each gap
-        for (j = 0; j < newScreen->nAtoms; j++)
-        {                                                   //for each atom
-            if (newScreen->atoms[j].y >= gap[index].position)
-            {                                               //move all atoms up
-                newScreen->atoms[j].y -= gap[index].height;
-            }
-        }
-        newScreen->atoms[0].height -= gap[index].height;//decrease height of screen
-    }
-    //start the actual menu
-    feMenuStart(ghMainRegion, newScreen, mouseCursorX(), mouseCursorY());
-    feTempMenuScreen = newScreen;
+    newScreen->atoms[0].height -= gap[index].height; //decrease height of screen
+  }
+  //start the actual menu
+  feMenuStart(ghMainRegion, newScreen, mouseCursorX(), mouseCursorY());
+  feTempMenuScreen = newScreen;
 #undef NUMBER_GAPS
 }
 
@@ -3033,7 +3090,6 @@ void mrMenuDisplay(udword actionMask, TypeOfFormation currentFormation, udword t
     return (-1);
 }*/
 
-
 /*-----------------------------------------------------------------------------
     Name        : mrRightClickMenu
     Description : Process right-click at current mouse location
@@ -3043,96 +3099,94 @@ void mrMenuDisplay(udword actionMask, TypeOfFormation currentFormation, udword t
 ----------------------------------------------------------------------------*/
 void mrRightClickMenu(void)
 {
-    Ship *ship;
-    udword actionMask = 0, shipSelected = 0;
-    sdword index;
-    TypeOfFormation formation;
-    udword tacticsBits = 0;
-    fescreen *screen;
-    rectangle playerColorRect;
+  Ship* ship;
+  udword actionMask = 0, shipSelected = 0;
+  sdword index;
+  TypeOfFormation formation;
+  udword tacticsBits = 0;
+  fescreen* screen;
+  rectangle playerColorRect;
 
-    playerColorRect.x0 = TO_PLAYERLIST_X;
-    playerColorRect.x1 = MAIN_WindowWidth;
-    playerColorRect.y0 = 0;
-    playerColorRect.y1 = MAIN_WindowHeight-TO_PLAYERLIST_Y;
+  playerColorRect.x0 = TO_PLAYERLIST_X;
+  playerColorRect.x1 = MAIN_WindowWidth;
+  playerColorRect.y0 = 0;
+  playerColorRect.y1 = MAIN_WindowHeight - TO_PLAYERLIST_Y;
 
-    if((tutorial==TUTORIAL_ONLY) && !tutEnable.bContextMenus)
-        return;
+  if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bContextMenus) return;
 
-    if ((ship = selSelectionClick(universe.RenderList.head,
-            &(universe.mainCameraCommand.actualcamera),
-            mouseCursorX(), mouseCursorY(), FALSE, FALSE)) != NULL)
-    {                                                       //if right clicked on a ship
-        if (ship->playerowner == universe.curPlayerPtr)
-        {
-            if (ship->flags & SOF_Selectable)               // make sure it is selectable
-            {
-                if (selSelected.numShips == 0)
-                {                                           //if no ships selected
-                    selSelectionSetSingleShip(ship);        //select this cat
-                    tacticsBits = ship->tacticstype;
-
-                    if(tutorial)
-                        tutFEContextMenuShipType = ship->shiptype;
-
-                    mrMenuDisplay(mrMenuActionsByShipType[ship->shiptype], NO_FORMATION, tacticsBits);
-                }
-                else
-                {                                           //else there are ships selected
-                    for (index = 0; index < selSelected.numShips; index++)
-                    {
-                        if (selSelected.ShipPtr[index] == ship)
-                        {                                   //if this is the clicked-upon ship
-                            shipSelected = TRUE;
-                        }                                   //build ship-type mask
-                        actionMask |= mrMenuActionsByShipType[selSelected.ShipPtr[index]->shiptype];
-                        tacticsBits |= 1 << selSelected.ShipPtr[index]->tacticstype;
-                    }
-                    if (shipSelected)
-                    {                                       //if ckicked on a selected ship
-                        formation = clSelectionAlreadyInFormation(&universe.mainCommandLayer,
-                                            (SelectCommand *)(&selSelected));
-
-                        if(tutorial)
-                            tutFEContextMenuShipType = ship->shiptype;
-
-                        mrMenuDisplay(actionMask, formation, tacticsBits);//display a menu
-                    }
-                }
-                soundEvent(NULL, UI_Click);
-            }
-        }
-        else
-        {
-#if MR_VERBOSE_LEVEL >= 1
-            dbgMessagef("\nTry clicking on some of your own ships!");
-#endif
-        }
-    }
-    else if ( ((playerClickedOn = smClickedOnPlayer(&playerColorRect))!=-1) &&
-              (playerClickedOn < sigsNumPlayers) &&
-              (mrDrawTactical)&&(multiPlayerGame)&&(multiPlayerGameUnderWay) &&
-              (universe.players[sigsPlayerIndex].playerState != PLAYER_DEAD) &&
-              (universe.players[playerClickedOn].playerState != PLAYER_DEAD))
+  if ((ship = selSelectionClick(universe.RenderList.head, &(universe.mainCameraCommand.actualcamera), mouseCursorX(),
+                                mouseCursorY(), FALSE, FALSE)) != NULL)
+  {
+    //if right clicked on a ship
+    if (ship->playerowner == universe.curPlayerPtr)
     {
-        if (bitTest(universe.curPlayerPtr->Allies,PLAYER_MASK(playerClickedOn)))
+      if (ship->flags & SOF_Selectable) // make sure it is selectable
+      {
+        if (selSelected.numShips == 0)
         {
-            screen = feScreenFind("PlayerListRightClickAlly");
+          //if no ships selected
+          selSelectionSetSingleShip(ship); //select this cat
+          tacticsBits = ship->tacticstype;
 
-            feMenuStart(ghMainRegion, screen, mouseCursorX(), mouseCursorY());
+          if (tutorial) tutFEContextMenuShipType = ship->shiptype;
+
+          mrMenuDisplay(mrMenuActionsByShipType[ship->shiptype], NO_FORMATION, tacticsBits);
         }
         else
         {
-            screen = feScreenFind("PlayerListRightClick");
+          //else there are ships selected
+          for (index = 0; index < selSelected.numShips; index++)
+          {
+            if (selSelected.ShipPtr[index] == ship)
+            {
+              //if this is the clicked-upon ship
+              shipSelected = TRUE;
+            } //build ship-type mask
+            actionMask |= mrMenuActionsByShipType[selSelected.ShipPtr[index]->shiptype];
+            tacticsBits |= 1 << selSelected.ShipPtr[index]->tacticstype;
+          }
+          if (shipSelected)
+          {
+            //if ckicked on a selected ship
+            formation = clSelectionAlreadyInFormation(&universe.mainCommandLayer, (SelectCommand*)(&selSelected));
 
-            feMenuStart(ghMainRegion, screen, mouseCursorX(), mouseCursorY());
+            if (tutorial) tutFEContextMenuShipType = ship->shiptype;
+
+            mrMenuDisplay(actionMask, formation, tacticsBits); //display a menu
+          }
         }
+        soundEvent(NULL, UI_Click);
+      }
     }
-#if MR_VERBOSE_LEVEL >= 1
     else
     {
-        dbgMessagef("\nDin't click on nuttin'!");
+#if MR_VERBOSE_LEVEL >= 1
+      dbgMessagef("\nTry clicking on some of your own ships!");
+#endif
     }
+  }
+  else if (((playerClickedOn = smClickedOnPlayer(&playerColorRect)) != -1) && (playerClickedOn < sigsNumPlayers) && (
+    mrDrawTactical) && (multiPlayerGame) && (multiPlayerGameUnderWay) && (universe.players[sigsPlayerIndex].playerState
+    != PLAYER_DEAD) && (universe.players[playerClickedOn].playerState != PLAYER_DEAD))
+  {
+    if (bitTest(universe.curPlayerPtr->Allies, PLAYER_MASK(playerClickedOn)))
+    {
+      screen = feScreenFind("PlayerListRightClickAlly");
+
+      feMenuStart(ghMainRegion, screen, mouseCursorX(), mouseCursorY());
+    }
+    else
+    {
+      screen = feScreenFind("PlayerListRightClick");
+
+      feMenuStart(ghMainRegion, screen, mouseCursorX(), mouseCursorY());
+    }
+  }
+#if MR_VERBOSE_LEVEL >= 1
+  else
+  {
+    dbgMessagef("\nDin't click on nuttin'!");
+  }
 #endif
 }
 
@@ -3178,25 +3232,25 @@ void mrBankHold(void)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void MakeShipsSelectable(SelectCommand *selection)
+void MakeShipsSelectable(SelectCommand* selection)
 {
-    Ship *ship;
-    sdword i;
+  Ship* ship;
+  sdword i;
 
-    for (i=0;i<selection->numShips;)
+  for (i = 0; i < selection->numShips;)
+  {
+    ship = selection->ShipPtr[i];
+    if (ShipIsntSelectable(ship) || !(ship->flags & SOF_Selectable) || ship->playerowner != universe.curPlayerPtr)
     {
-        ship = selection->ShipPtr[i];
-        if (ShipIsntSelectable(ship) || !(ship->flags & SOF_Selectable) || ship->playerowner != universe.curPlayerPtr)
-        {
-            // to remove ShipPtr from list, decrement numShips and put last member
-            // of array into slot being deleted.
-            selection->numShips--;
-            selection->ShipPtr[i] = selection->ShipPtr[selection->numShips];
+      // to remove ShipPtr from list, decrement numShips and put last member
+      // of array into slot being deleted.
+      selection->numShips--;
+      selection->ShipPtr[i] = selection->ShipPtr[selection->numShips];
 
-            continue; // we must check same index again because we put last array entry here
-        }
-        i++;
+      continue; // we must check same index again because we put last array entry here
     }
+    i++;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -3207,112 +3261,109 @@ void MakeShipsSelectable(SelectCommand *selection)
     Outputs     : selection - where to store the selection
     Return      : void
 ----------------------------------------------------------------------------*/
-void mrFormationShips(MaxSelection *selection, Ship *ship)
+void mrFormationShips(MaxSelection* selection, Ship* ship)
 {
-    SelectCommand *formSelection;
-    MaxSelection selectedInFormation;
-    bool parade, groupselect = FALSE;
-    //sdword i;
+  SelectCommand* formSelection;
+  MaxSelection selectedInFormation;
+  bool parade, groupselect = FALSE;
+  //sdword i;
 
-    if (ship->shiptype == Probe)
+  if (ship->shiptype == Probe)
+  {
+    selection->ShipPtr[0] = ship; //select just one probe, because you can only dispatch them 1 at a time anyway
+    selection->numShips = 1;
+    goto gotselection;
+  }
+
+  formSelection = getShipAndItsCommandSelection(&universe.mainCommandLayer, ship, &parade);
+  MakeShipsSelectable(formSelection);
+  if (formSelection->numShips > 1)
+  {
+    //if this ship is actually in formation
+    if (parade)
     {
-        selection->ShipPtr[0] = ship;  //select just one probe, because you can only dispatch them 1 at a time anyway
-        selection->numShips = 1;
-        goto gotselection;
-    }
+      selSelectionCopyByType(selection, (MaxSelection*)formSelection, ship->shiptype);
 
-    formSelection = getShipAndItsCommandSelection(&universe.mainCommandLayer, ship, &parade);
-    MakeShipsSelectable(formSelection);
-    if (formSelection->numShips > 1)
-    {                                                           //if this ship is actually in formation
-        if (parade)
-        {
-            selSelectionCopyByType(selection, (MaxSelection *)formSelection,
-                             ship->shiptype);
-
-            selSelectionCopyByType(&selectedInFormation, &selSelected,
-                             ship->staticinfo->shiptype);
-            groupselect = TRUE;
-
-        }
-        else
-        {
-            selSelectionCopy((MaxAnySelection *)selection, (MaxAnySelection *)formSelection);
-
-            selSelectionCopy((MaxAnySelection *)&selectedInFormation, (MaxAnySelection *)&selSelected);
-            groupselect = TRUE;
-        }
-
-        if (selSelectionCompare((MaxAnySelection *)(selection),
-                                (MaxAnySelection *)(&selectedInFormation)) == 0)
-        {                                                   //if the current selection is the same as the formation clicked on
-            selection->numShips = 0;
-        }
-        if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship) && keyIsHit(SHIFTKEY))
-        {
-            selection->numShips = 0;
-        }
-
-        if (selection->numShips == 0)
-        {                                                   //if everything was pruned
-            selection->ShipPtr[0] = ship;                   //select at least this ship
-            selection->numShips = 1;
-            groupselect = FALSE;
-        }
-        tutGameMessage("Game_ClickSelectGroup");
+      selSelectionCopyByType(&selectedInFormation, &selSelected, ship->staticinfo->shiptype);
+      groupselect = TRUE;
     }
     else
     {
-        selection->ShipPtr[0] = ship;                       //select just this ship
-        selection->numShips = 1;
-    }
-    memFree(formSelection);
+      selSelectionCopy((MaxAnySelection*)selection, (MaxAnySelection*)formSelection);
 
-/*
-    for(i=0;i<selSelected.numShips;)
-    {
-        if(selSelected.ShipPtr[i]->playerowner != universe.curPlayerPtr)
-        {
-            selSelected.numShips--;
-            selSelected.ShipPtr[i]=selSelected.ShipPtr[selSelected.numShips];
-            continue;
-        }
-        i++;
+      selSelectionCopy((MaxAnySelection*)&selectedInFormation, (MaxAnySelection*)&selSelected);
+      groupselect = TRUE;
     }
-*/
-    //free the formation selection
+
+    if (selSelectionCompare((MaxAnySelection*)(selection), (MaxAnySelection*)(&selectedInFormation)) == 0)
+    {
+      //if the current selection is the same as the formation clicked on
+      selection->numShips = 0;
+    }
+    if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship) && keyIsHit(SHIFTKEY))
+    {
+      selection->numShips = 0;
+    }
+
+    if (selection->numShips == 0)
+    {
+      //if everything was pruned
+      selection->ShipPtr[0] = ship; //select at least this ship
+      selection->numShips = 1;
+      groupselect = FALSE;
+    }
+    tutGameMessage("Game_ClickSelectGroup");
+  }
+  else
+  {
+    selection->ShipPtr[0] = ship; //select just this ship
+    selection->numShips = 1;
+  }
+  memFree(formSelection);
+
+  /*
+      for(i=0;i<selSelected.numShips;)
+      {
+          if(selSelected.ShipPtr[i]->playerowner != universe.curPlayerPtr)
+          {
+              selSelected.numShips--;
+              selSelected.ShipPtr[i]=selSelected.ShipPtr[selSelected.numShips];
+              continue;
+          }
+          i++;
+      }
+  */
+  //free the formation selection
 gotselection:
 #if MR_GUI_SINGLECLICK
-    if (selSelected.numShips == 1 && selection->numShips == 1 && selSelected.ShipPtr[0] == selection->ShipPtr[0])
+  if (selSelected.numShips == 1 && selection->numShips == 1 && selSelected.ShipPtr[0] == selection->ShipPtr[0])
+  {
+    switch (selSelected.ShipPtr[0]->shiptype)
     {
-        switch (selSelected.ShipPtr[0]->shiptype)
-        {
-            case Carrier:
-            case Mothership:
-/*
-                if (mouseCursorSelect.numShips > 0)
-                {
-                    selSelectionCopy((MaxAnySelection *)&selSelected,
-                                     (MaxAnySelection *)&mouseCursorSelect);
-                    mouseCursorSelect.numShips = 0;
-                    makeShipsDockCapable((SelectCommand *)&selSelected); //filter ships that can't dock
-                    clWrapDock(&universe.mainCommandLayer, (SelectCommand *)&selSelected,
-                               DOCK_AT_SPECIFIC_SHIP, (Ship *)mouseCursorObjPtr);
-                }
-                else
-                {
-*/
-                    cmConstructionBegin(ghMainRegion,(sdword)selSelected.ShipPtr[0], 0, 0);
-//                }
-                break;
-            case ResearchShip:
-                rmResearchGUIBegin(ghMainRegion,(sdword)selSelected.ShipPtr[0], 0, 0);
-                break;
-            case SensorArray:
-                smSensorsBegin(NULL, NULL);
-                break;
-        }
+    case Carrier:
+    case Mothership:
+      /*
+                      if (mouseCursorSelect.numShips > 0)
+                      {
+                          selSelectionCopy((MaxAnySelection *)&selSelected,
+                                           (MaxAnySelection *)&mouseCursorSelect);
+                          mouseCursorSelect.numShips = 0;
+                          makeShipsDockCapable((SelectCommand *)&selSelected); //filter ships that can't dock
+                          clWrapDock(&universe.mainCommandLayer, (SelectCommand *)&selSelected,
+                                     DOCK_AT_SPECIFIC_SHIP, (Ship *)mouseCursorObjPtr);
+                      }
+                      else
+                      {
+      */
+      cmConstructionBegin(ghMainRegion, (sdword)selSelected.ShipPtr[0], 0, 0);
+      //                }
+      break;
+    case ResearchShip: rmResearchGUIBegin(ghMainRegion, (sdword)selSelected.ShipPtr[0], 0, 0);
+      break;
+    case SensorArray: smSensorsBegin(NULL, NULL);
+      break;
     }
+  }
 #endif //MR_GUI_SINGLECLICK
 }
 
@@ -3323,263 +3374,284 @@ gotselection:
     Outputs     :
     Return      : void
 ----------------------------------------------------------------------------*/
-void mrObjectClick(Ship *ship)
+void mrObjectClick(Ship* ship)
 {
-    ProtectCommandMax6 protectOne;
-    AttackCommandMax6 attackOne;
-    MaxSelection tempSelection;
-    bool bFriendlies, bEnemies;
-    bool bForceAttackEnemies = FALSE;
+  ProtectCommandMax6 protectOne;
+  AttackCommandMax6 attackOne;
+  MaxSelection tempSelection;
+  bool bFriendlies, bEnemies;
+  bool bForceAttackEnemies = FALSE;
 
-//    dbgAssert(ship->objtype == OBJ_ShipType);
-    if (((keyIsHit(ALTKEY) && keyIsHit(CONTROLKEY)) || keyIsHit(GKEY)) && ship->objtype == OBJ_ShipType)
+  //    dbgAssert(ship->objtype == OBJ_ShipType);
+  if (((keyIsHit(ALTKEY) && keyIsHit(CONTROLKEY)) || keyIsHit(GKEY)) && ship->objtype == OBJ_ShipType)
+  {
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    if (!mrDisabled && selSelected.numShips > 0)
     {
-        if ((playPackets)  || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        if (!mrDisabled && selSelected.numShips > 0)
-        {                                                   //ctrl-alt/g click: guard
-            if ((ship->playerowner == universe.curPlayerPtr) || allianceIsShipAlly(ship,universe.curPlayerPtr))
-            {
-                if (!ShipInSelection((SelectCommand *)&selSelected,ship))
-                {
-                    MakeShipsGuardCapable((SelectCommand *)&selSelected);
+      //ctrl-alt/g click: guard
+      if ((ship->playerowner == universe.curPlayerPtr) || allianceIsShipAlly(ship, universe.curPlayerPtr))
+      {
+        if (!ShipInSelection((SelectCommand*)&selSelected, ship))
+        {
+          MakeShipsGuardCapable((SelectCommand*)&selSelected);
 
-                    if (selSelected.numShips > 0)
-                    {
-                        protectOne.numShips = 1;
-                        protectOne.ShipPtr[0] = ship;
+          if (selSelected.numShips > 0)
+          {
+            protectOne.numShips = 1;
+            protectOne.ShipPtr[0] = ship;
 
-                        MakeShipMastersIncludeSlaves((SelectCommand *)&protectOne);
-                        speechEvent(selSelected.ShipPtr[0], COMM_Guard, 0);
-                        clWrapProtect(&universe.mainCommandLayer,(SelectCommand *)&selSelected,(ProtectCommand *)&protectOne);
-                        tutGameMessage("Game_ClickGuard");
-                    }
-                }
-            }
+            MakeShipMastersIncludeSlaves((SelectCommand*)&protectOne);
+            speechEvent(selSelected.ShipPtr[0], COMM_Guard, 0);
+            clWrapProtect(&universe.mainCommandLayer, (SelectCommand*)&selSelected, (ProtectCommand*)&protectOne);
+            tutGameMessage("Game_ClickGuard");
+          }
         }
+      }
     }
-    else if (keyIsHit(ALTKEY))
-    {                                                       //alt-click: focus on a ship
+  }
+  else if (keyIsHit(ALTKEY))
+  {
+    //alt-click: focus on a ship
 #if MR_CAN_FOCUS_ROIDS
-        if ((mrCanFocusRoids && !multiPlayerGame) || ship->objtype == OBJ_ShipType || ship->objtype == OBJ_DerelictType)
+    if ((mrCanFocusRoids && !multiPlayerGame) || ship->objtype == OBJ_ShipType || ship->objtype == OBJ_DerelictType)
 #else
         if (ship->objtype == OBJ_ShipType || ship->objtype == OBJ_DerelictType)
 #endif
+    {
+      selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg*)ship; //make a temporary dummy selection
+      selSelecting.numTargets = 1;
+      MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+      tutGameMessage("Game_ClickFocus");
+      ccFocusClose(&universe.mainCameraCommand, (FocusCommand*)&selSelecting); //focus on these ships
+      selSelecting.numTargets = 0;
+    }
+  }
+  else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
+  {
+    //z-key: special target operation
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    if (mrCanZBandBox(&bFriendlies, &bEnemies))
+    {
+      //if we can z-bandbox
+      selSelecting.numTargets = 1;
+      selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg*)ship;
+      if (bEnemies)
+      {
+        //if we're salvaging
+        if (ShiptypeInSelection((SelectCommand*)&selSelected, SalCapCorvette))
         {
-            selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg *)ship; //make a temporary dummy selection
-            selSelecting.numTargets = 1;
-            MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-            tutGameMessage("Game_ClickFocus");
-            ccFocusClose(&universe.mainCameraCommand,
-                    (FocusCommand *)&selSelecting);         //focus on these ships
-            selSelecting.numTargets = 0;
-        }
-    }
-    else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
-    {                                                       //z-key: special target operation
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        if (mrCanZBandBox(&bFriendlies, &bEnemies))
-        {                                                   //if we can z-bandbox
-            selSelecting.numTargets = 1;
-            selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg *)ship;
-            if (bEnemies)
-            {                                               //if we're salvaging
-                if (ShiptypeInSelection((SelectCommand *)&selSelected, SalCapCorvette))
-                {                                           //get only salvageable ships
-                    MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                }
-                else
-                {                                           //select enemies only
-                    MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                }
-            }
-            else if (bFriendlies)
-            {                                               //select friendlies only
-                MakeShipsFriendlyShips((SelectCommand *)&selSelecting, universe.curPlayerPtr);
-            }
-            MakeShipsSpecialTargetCapable((SelectCommand *)&selSelected, bFriendlies);
-            if (selSelected.numShips > 0)   // check again in case we eliminated some of our ships
-            {
-                MakeShipsNotIncludeTheseShips((SelectCommand *)&selSelecting,(SelectCommand *)&selSelected);
-//                MakeTargetsNotIncludeMissiles((SelectAnyCommand *)&selSelecting);
-                MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                if (selSelecting.numTargets > 0)// check again in case we eliminated all targets
-                {
-                    clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&selSelected,(SpecialCommand *)&selSelecting);
-                    tutGameMessage("Game_ClickSpecial");
-                }
-            }
-            selSelecting.numTargets = 0;
-        }
-    }
-    else if ((ship->objtype == OBJ_DerelictType || (ship->objtype == OBJ_ShipType &&
-                (!allianceIsShipAlly(ship, universe.curPlayerPtr)))) &&
-                keyIsHit(CONTROLKEY) && keyIsHit(SHIFTKEY))
-    {                                                       //control-shift-click on derelict or enemy:attack
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        goto regularEnemyCase;
-    }
-    else if (((ship->objtype == OBJ_DerelictType) ||
-              (ship->objtype == OBJ_ShipType)) &&
-             (MakeShipsSingleClickSpecialCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected)))
-    {                                                       //single-click special ships
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        selSelecting.numTargets = 1;                        //selSelecting = targets, tempSelection = singlclickspecialactivate ships
-        selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg *)ship;
-
-        //make sure the target is a single click special capable target
-        if (ShiptypeInSelection((SelectCommand *)&tempSelection, SalCapCorvette))
-        {
-            MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
+          //get only salvageable ships
+          MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
         }
         else
         {
-            MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
+          //select enemies only
+          MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
         }
+      }
+      else if (bFriendlies)
+      {
+        //select friendlies only
+        MakeShipsFriendlyShips((SelectCommand*)&selSelecting, universe.curPlayerPtr);
+      }
+      MakeShipsSpecialTargetCapable((SelectCommand*)&selSelected, bFriendlies);
+      if (selSelected.numShips > 0) // check again in case we eliminated some of our ships
+      {
+        MakeShipsNotIncludeTheseShips((SelectCommand*)&selSelecting, (SelectCommand*)&selSelected);
+        //                MakeTargetsNotIncludeMissiles((SelectAnyCommand *)&selSelecting);
+        MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
 
-        if (selSelecting.numTargets)
+        if (selSelecting.numTargets > 0) // check again in case we eliminated all targets
         {
-            clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SpecialCommand *)&selSelecting);
-            selSelecting.numTargets = 0;
+          clWrapSpecial(&universe.mainCommandLayer, (SelectCommand*)&selSelected, (SpecialCommand*)&selSelecting);
+          tutGameMessage("Game_ClickSpecial");
+        }
+      }
+      selSelecting.numTargets = 0;
+    }
+  }
+  else if ((ship->objtype == OBJ_DerelictType || (ship->objtype == OBJ_ShipType && (!
+    allianceIsShipAlly(ship, universe.curPlayerPtr)))) && keyIsHit(CONTROLKEY) && keyIsHit(SHIFTKEY))
+  {
+    //control-shift-click on derelict or enemy:attack
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    goto regularEnemyCase;
+  }
+  else if (((ship->objtype == OBJ_DerelictType) || (ship->objtype == OBJ_ShipType)) && (
+    MakeShipsSingleClickSpecialCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected)))
+  {
+    //single-click special ships
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    selSelecting.numTargets = 1; //selSelecting = targets, tempSelection = singlclickspecialactivate ships
+    selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg*)ship;
+
+    //make sure the target is a single click special capable target
+    if (ShiptypeInSelection((SelectCommand*)&tempSelection, SalCapCorvette))
+    {
+      MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+    }
+    else
+    {
+      MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+    }
+
+    if (selSelecting.numTargets)
+    {
+      clWrapSpecial(&universe.mainCommandLayer, (SelectCommand*)&tempSelection, (SpecialCommand*)&selSelecting);
+      selSelecting.numTargets = 0;
+      goto regularEnemyCase;
+    }
+    if (ship->objtype != OBJ_DerelictType)
+    {
+      if (ship->playerowner == universe.curPlayerPtr)
+      {
+        goto regularFriendlyCase;
+      }
+      if (!allianceIsShipAlly(ship, universe.curPlayerPtr))
+      {
+        goto regularEnemyCase;
+      }
+    }
+  }
+  else if ((ship->objtype == OBJ_AsteroidType || ship->objtype == OBJ_DustType) && keyIsHit(CONTROLKEY) &&
+    keyIsHit(SHIFTKEY))
+  {
+    //ctrl-shift-click resource: force attack
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    goto regularEnemyCase;
+  }
+  else if ((ship->objtype == OBJ_AsteroidType || ship->objtype == OBJ_DustType) && MakeShipsHarvestCapable(
+    (SelectCommand*)&tempSelection, (SelectCommand*)&selSelected))
+  {
+    //there are harvesters present
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_Harvest, (ship->objtype - OBJ_AsteroidType));
+    clWrapCollectResource(&universe.mainCommandLayer, (SelectCommand*)&tempSelection, (Resource*)ship);
+    soundEventStartEngine(tempSelection.ShipPtr[0]);
+    tutGameMessage("Game_ClickHarvest");
+  }
+  else if ((ship->objtype == OBJ_AsteroidType) && (ship->attributes & (ATTRIBUTES_KillerCollDamage |
+    ATTRIBUTES_HeadShotKillerCollDamage)))
+  {
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    goto regularEnemyCase;
+  }
+  else if ((ship->objtype == OBJ_DerelictType) && (((Derelict*)ship)->derelicttype == HyperspaceGate))
+  {
+    if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+    goto regularEnemyCase;
+  }
+  else if (!mrDisabled)
+  {
+    if (ship->objtype == OBJ_ShipType)
+    {
+      if (ship->playerowner == universe.curPlayerPtr)
+      {
+        //clicked on a friendly ship
+      regularFriendlyCase:
+        {
+          if (keyIsHit(CONTROLKEY) && keyIsHit(SHIFTKEY) && ship->shiptype != CryoTray)
+          {
+            //ctrl-shift-click friendly ship: attack
+            if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+            bForceAttackEnemies = TRUE;
             goto regularEnemyCase;
+          }
+          if (ship->flags & SOF_Selectable)
+          {
+            if (keyIsHit(SHIFTKEY))
+            {
+              //shift click:add/remove to/from selection
+              if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship))
+              {
+                //if ship already selected
+                selSelectionRemoveSingleShip(&selSelected, ship);
+              }
+              else
+              {
+                selSelectionAddSingleShip(&selSelected, ship);
+              }
+              ioUpdateShipTotals();
+            }
+            else
+            {
+              //regular click: select just this ship
+              mrFormationShips(&tempSelection, ship);
+              selSelectionCopy((MaxAnySelection*)(&selSelected), (MaxAnySelection*)(&tempSelection));
+              ioUpdateShipTotals();
+
+              if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+              if (selShipInSelection(tempSelection.ShipPtr, tempSelection.numShips,
+                                     universe.curPlayerPtr->PlayerMothership) && (universe.curPlayerPtr->
+                PlayerMothership->shiptype == Mothership))
+              {
+                //if the mothership was in selection clicked
+                speechEventFleet(COMM_F_MoShip_Selected, 0, universe.curPlayerIndex);
+              }
+              else
+              {
+                //no mothership: regular selection
+                speechEvent(ship, COMM_Selection, 0);
+              }
+            }
+          }
         }
-        else if (ship->objtype != OBJ_DerelictType)
+      }
+      else // must be clicking on enemy ship
+      {
+        if ((playPackets) || (universePause) || (mrDisabled)) return; // playing back a recorded game do nothing!
+        if (ship->shiptype == FloatingCity) //trader ship
         {
-            if (ship->playerowner == universe.curPlayerPtr)
-            {
-                goto regularFriendlyCase;
-            }
-            else if (!allianceIsShipAlly(ship, universe.curPlayerPtr))
-            {
-                goto regularEnemyCase;
-            }
+          tmTradeBegin(ghMainRegion, 0, 0, 0);
         }
-    }
-    else if ((ship->objtype == OBJ_AsteroidType || ship->objtype == OBJ_DustType) &&
-             keyIsHit(CONTROLKEY) && keyIsHit(SHIFTKEY))
-    {                                                   //ctrl-shift-click resource: force attack
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        goto regularEnemyCase;
-    }
-    else if ((ship->objtype == OBJ_AsteroidType || ship->objtype == OBJ_DustType) &&
-             MakeShipsHarvestCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-    {                                                   //there are harvesters present
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        speechEvent(tempSelection.ShipPtr[0], COMM_ResCol_Harvest, (ship->objtype - OBJ_AsteroidType));
-        clWrapCollectResource(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(Resource *)ship);
-        soundEventStartEngine(tempSelection.ShipPtr[0]);
-        tutGameMessage("Game_ClickHarvest");
-    }
-    else if ((ship->objtype == OBJ_AsteroidType) &&
-             (ship->attributes & (ATTRIBUTES_KillerCollDamage|ATTRIBUTES_HeadShotKillerCollDamage)) )
-    {
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        goto regularEnemyCase;
-    }
-    else if ((ship->objtype == OBJ_DerelictType) && (((Derelict *)ship)->derelicttype == HyperspaceGate))
-    {
-        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-        goto regularEnemyCase;
-    }
-    else if (!mrDisabled)
-    {
-        if (ship->objtype == OBJ_ShipType)
+        else if (ship->shiptype == JunkYardHQ)
         {
-            if (ship->playerowner == universe.curPlayerPtr)
-            {                                               //clicked on a friendly ship
-regularFriendlyCase:
-                if (keyIsHit(CONTROLKEY) && keyIsHit(SHIFTKEY) && ship->shiptype != CryoTray)
-                {                                           //ctrl-shift-click friendly ship: attack
-                    if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-                    bForceAttackEnemies = TRUE;
-                    goto regularEnemyCase;
-                }
-                else if (ship->flags & SOF_Selectable)
-                {
-                    if (keyIsHit(SHIFTKEY))
-                    {                                       //shift click:add/remove to/from selection
-                        if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship))
-                        {                                   //if ship already selected
-                            selSelectionRemoveSingleShip(&selSelected, ship);
-                        }
-                        else
-                        {
-                            selSelectionAddSingleShip(&selSelected, ship);
-                        }
-                        ioUpdateShipTotals();
-                    }
-                    else
-                    {                                       //regular click: select just this ship
-                        mrFormationShips(&tempSelection, ship);
-                        selSelectionCopy((MaxAnySelection *)(&selSelected),
-                                         (MaxAnySelection *)(&tempSelection));
-                        ioUpdateShipTotals();
-
-                        if ((playPackets) || (universePause) || (mrDisabled)) return;            // playing back a recorded game do nothing!
-                        if (selShipInSelection(tempSelection.ShipPtr, tempSelection.numShips, universe.curPlayerPtr->PlayerMothership)
-                            && (universe.curPlayerPtr->PlayerMothership->shiptype == Mothership))
-                        {                                   //if the mothership was in selection clicked
-                            speechEventFleet(COMM_F_MoShip_Selected,0,universe.curPlayerIndex);
-                        }
-                        else
-                        {                                   //no mothership: regular selection
-                            speechEvent(ship, COMM_Selection, 0);
-                        }
-                    }
-                }
-            }
-            else    // must be clicking on enemy ship
-            {
-                if ((playPackets) || (universePause) || (mrDisabled)) return;// playing back a recorded game do nothing!
-                if (ship->shiptype == FloatingCity) //trader ship
-                {
-
-                    tmTradeBegin(ghMainRegion, 0, 0, 0);
-
-                }
-                else if (ship->shiptype == JunkYardHQ)
-                {
-                    makeShipsDockCapable((SelectCommand *)&selSelected); //filter ships that can't dock
-                    clWrapDock(&universe.mainCommandLayer, (SelectCommand *)&selSelected,
-                               DOCK_AT_SPECIFIC_SHIP, ship);
-                }
-                else if (!allianceIsShipAlly(ship, universe.curPlayerPtr))
-                {
-regularEnemyCase:
-                    if (selSelected.numShips > 0)
-                    {
-                        if (MakeShipsAttackCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-                        {                                   //if there are ships that can attack
-                            if (!selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship))
-                            {                               //if not attacking your own ship
-                                attackOne.numTargets = 1;
-                                attackOne.TargetPtr[0] = (SpaceObjRotImpTarg *)ship;
-                                MakeShipMastersIncludeSlaves((SelectCommand *)&attackOne);
-
-                                if (bForceAttackEnemies)
-                                {                           //if it's a forced attack on friendlies
-                                    selSelecting.numTargets = 1;
-                                    selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg *)ship;
-                                    if (speechEventAttack())
-                                    {
-                                        clWrapAttack(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SelectAnyCommand *)&attackOne);
-                                        selSelecting.numTargets = 0;
-                                    }
-                                }
-                                else
-                                {                           //else regular attack on enemies
-                                    speechEvent(tempSelection.ShipPtr[0], COMM_Attack, 0);
-                                    clWrapAttack(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SelectAnyCommand *)&attackOne);
-                                    tutGameMessage("Game_ClickAttack");
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+          makeShipsDockCapable((SelectCommand*)&selSelected); //filter ships that can't dock
+          clWrapDock(&universe.mainCommandLayer, (SelectCommand*)&selSelected, DOCK_AT_SPECIFIC_SHIP, ship);
         }
+        else if (!allianceIsShipAlly(ship, universe.curPlayerPtr))
+        {
+        regularEnemyCase:
+          if (selSelected.numShips > 0)
+          {
+            if (MakeShipsAttackCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected))
+            {
+              //if there are ships that can attack
+              if (!selShipInSelection(selSelected.ShipPtr, selSelected.numShips, ship))
+              {
+                //if not attacking your own ship
+                attackOne.numTargets = 1;
+                attackOne.TargetPtr[0] = (SpaceObjRotImpTarg*)ship;
+                MakeShipMastersIncludeSlaves((SelectCommand*)&attackOne);
+
+                if (bForceAttackEnemies)
+                {
+                  //if it's a forced attack on friendlies
+                  selSelecting.numTargets = 1;
+                  selSelecting.TargetPtr[0] = (SpaceObjRotImpTarg*)ship;
+                  if (speechEventAttack())
+                  {
+                    clWrapAttack(&universe.mainCommandLayer, (SelectCommand*)&tempSelection,
+                                 (SelectAnyCommand*)&attackOne);
+                    selSelecting.numTargets = 0;
+                  }
+                }
+                else
+                {
+                  //else regular attack on enemies
+                  speechEvent(tempSelection.ShipPtr[0], COMM_Attack, 0);
+                  clWrapAttack(&universe.mainCommandLayer, (SelectCommand*)&tempSelection,
+                               (SelectAnyCommand*)&attackOne);
+                  tutGameMessage("Game_ClickAttack");
+                }
+              }
+            }
+          }
+        }
+      }
     }
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -3591,32 +3663,29 @@ regularEnemyCase:
 ----------------------------------------------------------------------------*/
 udword mrRegionProcess(regionhandle reg, sdword ID, udword event, udword data)
 {
-    Ship *ship;
-    bool bFriendlies, bEnemies;
-    MaxSelection tempSelection;
+  Ship* ship;
+  bool bFriendlies, bEnemies;
+  MaxSelection tempSelection;
 
+  rectangle defaultRect = {0, 0, MAIN_WindowWidth, MAIN_WindowHeight};
 
-    rectangle defaultRect = {0, 0, MAIN_WindowWidth, MAIN_WindowHeight};
-
-    while (feMenuLevel > 0)
+  while (feMenuLevel > 0)
+  {
+    feMenuDisappear(NULL, NULL);
+  }
+  if (smZoomingIn || smZoomingOut)
+  {
+    return (0);
+  }
+  switch (event)
+  {
+  case RPE_HoldLeft: mrHoldLeft(); //call current hold function
+    break;
+  case RPE_HoldRight: mrHoldRight(); //call current hold function
+    break;
+  case RPE_PressLeft: if (mrHoldRight == mrNULL)
     {
-        feMenuDisappear(NULL, NULL);
-    }
-    if (smZoomingIn || smZoomingOut)
-    {
-        return(0);
-    }
-    switch (event)
-    {
-        case RPE_HoldLeft:
-            mrHoldLeft();                                   //call current hold function
-            break;
-        case RPE_HoldRight:
-            mrHoldRight();                                  //call current hold function
-            break;
-       case RPE_PressLeft:
-            if (mrHoldRight == mrNULL)
-            {                                               //if mouse idle or selecting
+      //if mouse idle or selecting
 #if MR_TEST_HPB
                 if (keyIsHit(OKEY))
                 {
@@ -3624,22 +3693,22 @@ udword mrRegionProcess(regionhandle reg, sdword ID, udword event, udword data)
                 }
                 else
 #endif
-                if (piePointSpecMode == PSM_Idle)
-                {
-                    mrOldMouseX = mouseCursorX();           //store anchor point
-                    mrOldMouseY = mouseCursorY();
-                    mrHoldLeft = mrSelectHold;              //set to select mode
-                }
-                else if (keyIsHit(ALTKEY))
-                {
-                    mrOldMouseX = mouseCursorX();           //store anchor point
-                    mrOldMouseY = mouseCursorY();
-                    mrHoldLeft = mrSelectHold;              //set to select mode
-                    piePointModePause(TRUE);
-                }
-            }                                               //else just go from rotate into zoom mode
-            break;
-        case RPE_PressRight:
+      if (piePointSpecMode == PSM_Idle)
+      {
+        mrOldMouseX = mouseCursorX(); //store anchor point
+        mrOldMouseY = mouseCursorY();
+        mrHoldLeft = mrSelectHold; //set to select mode
+      }
+      else if (keyIsHit(ALTKEY))
+      {
+        mrOldMouseX = mouseCursorX(); //store anchor point
+        mrOldMouseY = mouseCursorY();
+        mrHoldLeft = mrSelectHold; //set to select mode
+        piePointModePause(TRUE);
+      }
+    } //else just go from rotate into zoom mode
+    break;
+  case RPE_PressRight:
 #if MR_TEST_HPB
             if (keyIsHit(OKEY))
             {
@@ -3648,79 +3717,80 @@ udword mrRegionProcess(regionhandle reg, sdword ID, udword event, udword data)
             }
             else
 #endif
-            if (mrHoldLeft == mrSelectHold)
-            {                                               //if currently selecting
-                mrHoldLeft = mrNULL;                        //stop selecting
-                mrSelectionRect.x0 = mrSelectionRect.x1 =           //select nothing
-                    mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-                selRectNone();
-            }
+    if (mrHoldLeft == mrSelectHold)
+    {
+      //if currently selecting
+      mrHoldLeft = mrNULL; //stop selecting
+      mrSelectionRect.x0 = mrSelectionRect.x1 = //select nothing
+        mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+      selRectNone();
+    }
 #if !MR_TEST_HPB
-            else
-            {                                               //else just right button pressed
-                dbgAssert(mrHoldLeft == mrNULL);            //should be in idle mode.  Make sure.
-            }
+    else
+    {
+      //else just right button pressed
+      dbgAssert(mrHoldLeft == mrNULL); //should be in idle mode.  Make sure.
+    }
 #endif
-            piePointModePause(TRUE);                         //pause point specification for the camera motion
-            mrHoldRight = mrCameraMotion;                   //set to zoom/rotate mode
-            mrOldMouseX = mouseCursorX();                   //save current mouse location for later restoration
-            mrOldMouseY = mouseCursorY();
-            mouseCursorHide();                              //hide cursor and move to centre of the screen
+    piePointModePause(TRUE); //pause point specification for the camera motion
+    mrHoldRight = mrCameraMotion; //set to zoom/rotate mode
+    mrOldMouseX = mouseCursorX(); //save current mouse location for later restoration
+    mrOldMouseY = mouseCursorY();
+    mouseCursorHide(); //hide cursor and move to centre of the screen
 
-            if (helpinfoactive)
-            {
-                mousePositionSet(helpinforegion->rect.x0 / 2, MAIN_WindowHeight / 2);
-            }
-            else
-            {
-                mousePositionSet(MAIN_WindowWidth / 2, MAIN_WindowHeight / 2);
-            }
+    if (helpinfoactive)
+    {
+      mousePositionSet(helpinforegion->rect.x0 / 2, MAIN_WindowHeight / 2);
+    }
+    else
+    {
+      mousePositionSet(MAIN_WindowWidth / 2, MAIN_WindowHeight / 2);
+    }
 
-            mrMouseHasMoved = 0;                            //mouse hasn't moved yet
-            break;
-        case RPE_DoubleLeft:
-            if (mouseCursorObjPtr != NULL)
-            {
-                if (!mouseLDoubleClick())
-                {
-                    if (mouseCursorSelect.numShips > 0)
-                    {
-                        selSelectionCopy((MaxAnySelection *)&selSelected,
-                                         (MaxAnySelection *)&mouseCursorSelect);
-                        ioUpdateShipTotals();\
-                        mouseCursorSelect.numShips = 0;
-                        tutGameMessage("Game_DoubleClickDock");
-                        makeShipsDockCapable((SelectCommand *)&selSelected); //filter ships that can't dock
-                        clWrapDock(&universe.mainCommandLayer, (SelectCommand *)&selSelected,
-                                   DOCK_AT_SPECIFIC_SHIP, (Ship *)mouseCursorObjPtr);
-                        mouseDrawType(small_docking);           //may need to have "docking" as well
-                        break;
-                    }
-                }
-                else
-                {
-                    //mouseLDoubleClick returned true, so break outta here
-                    break;
-                }
-            }
-            goto plainOldClickAction;
-        case RPE_ReleaseLeft:
-            if (mouseRightButton())
-            {                                               //if in zoom mode
-                ;                                           //stay in camera movement mode
-            }
-            else if (piePointSpecMode == PSM_XY || piePointSpecMode == PSM_Z)
-            {                                               //if the movement mechanism is up
-                vector destination;
+    mrMouseHasMoved = 0; //mouse hasn't moved yet
+    break;
+  case RPE_DoubleLeft: if (mouseCursorObjPtr != NULL)
+    {
+      if (!mouseLDoubleClick())
+      {
+        if (mouseCursorSelect.numShips > 0)
+        {
+          selSelectionCopy((MaxAnySelection*)&selSelected, (MaxAnySelection*)&mouseCursorSelect);
+          ioUpdateShipTotals();\
+          mouseCursorSelect.numShips = 0;
+          tutGameMessage("Game_DoubleClickDock");
+          makeShipsDockCapable((SelectCommand*)&selSelected); //filter ships that can't dock
+          clWrapDock(&universe.mainCommandLayer, (SelectCommand*)&selSelected, DOCK_AT_SPECIFIC_SHIP,
+                     (Ship*)mouseCursorObjPtr);
+          mouseDrawType(small_docking); //may need to have "docking" as well
+          break;
+        }
+      }
+      else
+      {
+        //mouseLDoubleClick returned true, so break outta here
+        break;
+      }
+    }
+    goto plainOldClickAction;
+  case RPE_ReleaseLeft: if (mouseRightButton())
+    {
+      //if in zoom mode
+    }
+    else if (piePointSpecMode == PSM_XY || piePointSpecMode == PSM_Z)
+    {
+      //if the movement mechanism is up
+      vector destination;
 
-                if ((tutorial==TUTORIAL_ONLY) && !tutEnable.bMoveIssue)
-                {
-                    break;
-                }
+      if ((tutorial == TUTORIAL_ONLY) && !tutEnable.bMoveIssue)
+      {
+        break;
+      }
 
-                MakeShipsMobile((SelectCommand *)&selSelected);
-                if (selSelected.numShips > 0)
-                {                                           //if some ships are selected
+      MakeShipsMobile((SelectCommand*)&selSelected);
+      if (selSelected.numShips > 0)
+      {
+        //if some ships are selected
 #if PIE_MOVE_NEARTO
                     if (selClosestTarget != NULL)
                     {                                       //if there's a ship under the mouse
@@ -3728,272 +3798,299 @@ udword mrRegionProcess(regionhandle reg, sdword ID, udword event, udword data)
                     }
                     else
 #endif //PIE_MOVE_NEARTO
-                    if (piePointSpecZ != 0.0f)
-                    {                                       //if a height was specified
-                        destination = pieHeightPoint;
-                    }
-                    else
-                    {
-                        destination = piePlanePoint;         //else move to point on plane
-                    }
+        if (piePointSpecZ != 0.0f)
+        {
+          //if a height was specified
+          destination = pieHeightPoint;
+        }
+        else
+        {
+          destination = piePlanePoint; //else move to point on plane
+        }
 
-                    if (!(_isnan((double)destination.x) || _isnan((double)destination.x) || _isnan((double)destination.x)))
-                    {
-                        clWrapMove(&universe.mainCommandLayer,(SelectCommand *)&selSelected,selCentrePoint,destination);
-//                        tutGameMessage("Game_MoveIssued");
-                        if (selSelected.ShipPtr[0]->shiptype == Mothership)
-                        {
-                            speechEventFleetSpec(selSelected.ShipPtr[0], COMM_F_MoShip_Move, 0, universe.curPlayerIndex);
-                        }
-                        else
-                        {
-                            speechEvent(selSelected.ShipPtr[0], COMM_Move, 0);
-                        }
-                    }
+        if (!(_isnan(destination.x) || _isnan(destination.x) || _isnan(destination.x)))
+        {
+          clWrapMove(&universe.mainCommandLayer, (SelectCommand*)&selSelected, selCentrePoint, destination);
+          //                        tutGameMessage("Game_MoveIssued");
+          if (selSelected.ShipPtr[0]->shiptype == Mothership)
+          {
+            speechEventFleetSpec(selSelected.ShipPtr[0], COMM_F_MoShip_Move, 0, universe.curPlayerIndex);
+          }
+          else
+          {
+            speechEvent(selSelected.ShipPtr[0], COMM_Move, 0);
+          }
+        }
 
-                    soundEvent(NULL, UI_MovementGUIoff);
-                }
-                else
+        soundEvent(NULL, UI_MovementGUIoff);
+      }
+      else
+      {
+        soundEvent(NULL, UI_MovementGUIoff);
+      }
+
+      piePointModeOnOff();
+      //                piePointSpecMode = PSM_Idle;                 //no more selecting
+      break;
+    }
+    else if (mrHoldLeft == mrSelectHold)
+    {
+      //if selecting
+      if (abs(mouseCursorX() - mrOldMouseX) >= selClickBoxWidth || abs(mouseCursorY() - mrOldMouseY) >=
+        selClickBoxHeight)
+      {
+        //if selection rect dragged
+        mrSelectRectBuild(&mrSelectionRect, mrOldMouseX, mrOldMouseY); //select a group of ships
+        if ((keyIsHit(ALTKEY) && keyIsHit(CONTROLKEY)) | keyIsHit(GKEY))
+        {
+          //alt key pressed
+          //                        if (keyIsHit(CONTROLKEY))
+          //                        {                                   //ctrl-alt bandbox: guard
+          if (mrDisabled) goto endReleaseButtonLogic;
+
+          selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect); //most recent selection
+          if (selSelecting.numTargets > 0)
+          {
+            //if some ships within band-box
+            if (selSelected.numShips > 0) // if we have our own ships selected
+            {
+              MakeShipsFriendlyAndAlliesShips((SelectCommand*)&selSelecting, universe.curPlayerPtr);
+              MakeShipsNotIncludeTheseShips((SelectCommand*)&selSelecting, (SelectCommand*)&selSelected);
+
+              MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+              MakeShipsGuardCapable((SelectCommand*)&selSelected);
+
+              if ((selSelecting.numTargets > 0) && (selSelected.numShips > 0))
+              // check again in case we removed all the ships
+              {
+                speechEvent(selSelected.ShipPtr[0], COMM_Guard, 0);
+                clWrapProtect(&universe.mainCommandLayer, (SelectCommand*)&selSelected, (ProtectCommand*)&selSelecting);
+                tutGameMessage("Game_BandBoxGuard");
+              }
+            }
+            selSelecting.numTargets = 0;
+          }
+          //                        }
+        }
+        else if (keyIsHit(ALTKEY))
+        {
+          //alt-bandbox: focus
+          selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect); //most recent selection
+          if (selSelecting.numTargets != 0)
+          {
+            //if some ships within band-box
+            MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+            ccFocusClose(&(universe.mainCameraCommand), (FocusCommand*)&selSelecting); //focus on these ships
+            selSelecting.numTargets = 0;
+            tutGameMessage("Game_BandBoxFocus");
+          }
+        }
+        else if (keyIsHit(CONTROLKEY))
+        {
+          //CTRL-bandbox: attack selected ships
+          if (mrDisabled) goto endReleaseButtonLogic;
+
+          if (MakeShipsSingleClickSpecialCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected))
+          {
+            //if some ships single-click special attack capable
+            selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect); //most recent selection
+            MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+            if (ShiptypeInSelection((SelectCommand*)&tempSelection, SalCapCorvette))
+            {
+              MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+            }
+            else
+            {
+              MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+            }
+
+            if (selSelecting.numTargets != 0)
+            {
+              clWrapSpecial(&universe.mainCommandLayer, (SelectCommand*)&tempSelection, (SpecialCommand*)&selSelecting);
+            }
+          }
+          selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+          //most recent selection
+          if (selSelecting.numTargets > 0)
+          {
+            //if some ships within band-box
+            if (selSelected.numShips > 0) // if we have our own ships selected
+            {
+              MakeShipsNotIncludeTheseShips((SelectCommand*)&selSelecting, (SelectCommand*)&selSelected);
+              if (!keyIsHit(SHIFTKEY)) //CTRL-Shift bandbox: force attack
+              {
+                MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+              }
+              /*
+                                              if (MakeShipsSingleClickSpecialCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
+                                              {                                       //if some ships single-click special attack capable
+                                                  clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SpecialCommand *)&selSelecting);
+                                              }
+              */
+              MakeShipsAttackCapable((SelectCommand*)&tempSelection, (SelectCommand*)&selSelected);
+              MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+              if ((selSelecting.numTargets > 0) && (tempSelection.numShips > 0))
+              // check again in case we removed all the ships
+              {
+                if (speechEventAttack())
                 {
-                    soundEvent(NULL, UI_MovementGUIoff);
+                  clWrapAttack(&universe.mainCommandLayer, (SelectCommand*)&tempSelection,
+                               (AttackCommand*)&selSelecting);
+                  if (keyIsHit(SHIFTKEY)) //CTRL-Shift bandbox: force attack
+                    tutGameMessage("Game_BandBoxForceAttack");
+                  tutGameMessage("Game_BandBoxAttack");
                 }
-
-                piePointModeOnOff();
-//                piePointSpecMode = PSM_Idle;                 //no more selecting
-                break;
+              }
             }
-            else if (mrHoldLeft == mrSelectHold)
-            {                                               //if selecting
-                if (abs(mouseCursorX() - mrOldMouseX) >= selClickBoxWidth ||
-                    abs(mouseCursorY() - mrOldMouseY) >= selClickBoxHeight)
-                {                                           //if selection rect dragged
-                    mrSelectRectBuild(&mrSelectionRect, mrOldMouseX, mrOldMouseY);//select a group of ships
-                    if ((keyIsHit(ALTKEY) && keyIsHit(CONTROLKEY)) | keyIsHit(GKEY))
-                    {                                       //alt key pressed
-//                        if (keyIsHit(CONTROLKEY))
-//                        {                                   //ctrl-alt bandbox: guard
-                        if (mrDisabled) goto endReleaseButtonLogic;
+            selSelecting.numTargets = 0;
+          }
+        }
+        else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
+        {
+          //z-bandbox: special action
+          if (mrDisabled) goto endReleaseButtonLogic;
 
-                        selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);//most recent selection
-                        if (selSelecting.numTargets > 0)
-                        {                                   //if some ships within band-box
-                            if (selSelected.numShips > 0)   // if we have our own ships selected
-                            {
-                                MakeShipsFriendlyAndAlliesShips((SelectCommand *)&selSelecting,universe.curPlayerPtr);
-                                MakeShipsNotIncludeTheseShips((SelectCommand *)&selSelecting,(SelectCommand *)&selSelected);
-
-                                MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                                MakeShipsGuardCapable((SelectCommand *)&selSelected);
-
-                                if ((selSelecting.numTargets > 0) && (selSelected.numShips > 0))      // check again in case we removed all the ships
-                                {
-                                    speechEvent(selSelected.ShipPtr[0], COMM_Guard, 0);
-                                    clWrapProtect(&universe.mainCommandLayer,(SelectCommand *)&selSelected,(ProtectCommand *)&selSelecting);
-                                    tutGameMessage("Game_BandBoxGuard");
-                                }
-                            }
-                            selSelecting.numTargets = 0;
-                        }
-//                        }
-                    }
-                    else if (keyIsHit(ALTKEY))
-                    {                                       //alt-bandbox: focus
-                        selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);//most recent selection
-                        if (selSelecting.numTargets != 0)
-                        {                                   //if some ships within band-box
-                            MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                            ccFocusClose(&(universe.mainCameraCommand),
-                                    (FocusCommand *)&selSelecting);//focus on these ships
-                            selSelecting.numTargets = 0;
-                            tutGameMessage("Game_BandBoxFocus");
-                        }
-                    }
-                    else if (keyIsHit(CONTROLKEY))
-                    {                                       //CTRL-bandbox: attack selected ships
-                        if (mrDisabled) goto endReleaseButtonLogic;
-
-                        if (MakeShipsSingleClickSpecialCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-                        {                                       //if some ships single-click special attack capable
-                            selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);//most recent selection
-                            MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                            if (ShiptypeInSelection((SelectCommand *)&tempSelection, SalCapCorvette))
-                            {
-                                MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                            }
-                            else
-                            {
-                                MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand *)&selSelecting,universe.curPlayerPtr);
-                            }
-
-                            if (selSelecting.numTargets != 0)
-                            {
-                                clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SpecialCommand *)&selSelecting);
-                            }
-                        }
-                        selRectDragAnythingToAttack(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);//most recent selection
-                        if (selSelecting.numTargets > 0)
-                        {                                   //if some ships within band-box
-                            if (selSelected.numShips > 0)       // if we have our own ships selected
-                            {
-                                MakeShipsNotIncludeTheseShips((SelectCommand *)&selSelecting,(SelectCommand *)&selSelected);
-                                if (!keyIsHit(SHIFTKEY))    //CTRL-Shift bandbox: force attack
-                                {
-                                    MakeTargetsOnlyNonForceAttackTargets((SelectAnyCommand *)&selSelecting,universe.curPlayerPtr);
-                                }
-/*
-                                if (MakeShipsSingleClickSpecialCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected))
-                                {                                       //if some ships single-click special attack capable
-                                    clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(SpecialCommand *)&selSelecting);
-                                }
-*/
-                                MakeShipsAttackCapable((SelectCommand *)&tempSelection, (SelectCommand *)&selSelected);
-                                MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                                if ((selSelecting.numTargets > 0) && (tempSelection.numShips > 0))      // check again in case we removed all the ships
-                                {
-                                    if (speechEventAttack())
-                                    {
-                                        clWrapAttack(&universe.mainCommandLayer,(SelectCommand *)&tempSelection,(AttackCommand *)&selSelecting);
-                                        if(keyIsHit(SHIFTKEY))    //CTRL-Shift bandbox: force attack
-                                            tutGameMessage("Game_BandBoxForceAttack");
-                                        tutGameMessage("Game_BandBoxAttack");
-                                    }
-                                }
-                            }
-                            selSelecting.numTargets = 0;
-                        }
-                    }
-                    else if (kbCommandKeyIsHit(kbSHIP_SPECIAL))
-                    {                                       //z-bandbox: special action
-                        if (mrDisabled) goto endReleaseButtonLogic;
-
-                        if (mrCanZBandBox(&bFriendlies, &bEnemies))
-                        {                                   //if we can z-bandbox
-                            if (bEnemies)
-                            {                               //select enemies and friends
-                                selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                            }
-                            else
-                            {                               //select just friends
-                                selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
-                            }
-                            if (!bFriendlies)
-                            {
-                                if (ShiptypeInSelection((SelectCommand *)&selSelected, SalCapCorvette))
-                                {
-                                    MakeTargetsSalvageable((SelectAnyCommand *)&selSelecting, universe.curPlayerPtr);
-                                }
-                                else
-                                {
-                                    //remove friends from selection
-                                    mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
-                                }
-                            }
-                        }
-                        else
-                        {                                   //can't select anything
-                            selRectNone();
-                        }
-                        if (selSelecting.numTargets > 0)
-                        {                                   //if some ships within band-box
-                            MakeShipsSpecialTargetCapable((SelectCommand *)&selSelected, bFriendlies);
-                            if (selSelected.numShips > 0)   // check again in case we eliminated some of our ships
-                            {
-                                mrSpecialBandBox = TRUE;
-                                MakeShipsNotIncludeTheseShips((SelectCommand *)&selSelecting,(SelectCommand *)&selSelected);
-                                MakeTargetsNotIncludeMissiles((SelectAnyCommand *)&selSelecting);
-                                MakeShipMastersIncludeSlaves((SelectCommand *)&selSelecting);
-
-                                if (selSelecting.numTargets > 0)// check again in case we eliminated all targets
-                                {
-                                    clWrapSpecial(&universe.mainCommandLayer,(SelectCommand *)&selSelected,(SpecialCommand *)&selSelecting);
-                                    tutGameMessage("Game_BandBoxSpecial");
-                                }
-                            }
-                            selSelecting.numTargets = 0;
-                        }
-                    }
-                    else
-                    {                                       //plain bandbox: select ships
-                        if((!mrDisabled && piePointSpecMode != PSM_Waiting) && ((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bBandSelect))
-                        {
-                            if (keyIsHit(SHIFTKEY))
-                            {                               //if shift-band-boxing
-                                selRectSelectAdd(&(universe.mainCameraCommand.actualcamera),
-                                                 &mrSelectionRect);
-                            }
-                            else
-                            {                               //else plain band-boxing
-                                if((!(tutorial==TUTORIAL_ONLY)) ||              // if the tutorial isn't running OR
-                                    ((selSelecting.numTargets != 0) || ((selSelecting.numTargets == 0) && tutEnable.bCancelSelect)))
-                                {                           //band-selecting no ships disabled if tutorial's cancel select disabled
-                                    selRectSelect(&(universe.mainCameraCommand.actualcamera),
-                                                  &mrSelectionRect);
-                                    if ((selSelected.numShips > 0) && (!playPackets) && (!universePause))
-                                    {
-                                        if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips, universe.curPlayerPtr->PlayerMothership)
-                                            && (universe.curPlayerPtr->PlayerMothership->shiptype == Mothership))
-                                        {                                   //if the mothership was in selection clicked
-                                            speechEventFleet(COMM_F_MoShip_Selected,0,universe.curPlayerIndex);
-                                        }
-                                        else
-                                        {                                   //no mothership: regular selection
-                                            speechEvent(selSelected.ShipPtr[0], COMM_Selection, 0);
-                                        }
-                                    }
-                                }
-                            }
-
-                            ioUpdateShipTotals();
-
-                            selSelecting.numTargets = 0;
-                        }
-                    }
-                }
-                else
-                {                                           //no band-box, just a click
-plainOldClickAction:
-                    if (mrHoldRight == mrNULL)
-                    {
-                        ship = selSelectionClick(universe.RenderList.head,
-                            &(universe.mainCameraCommand.actualcamera),
-                            mouseCursorX(), mouseCursorY(), TRUE, TRUE);
-
-                        if (ship != NULL)
-                        {                                       //if mouse over a ship
-                            if((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bClickSelect)
-                            {
-                                mrObjectClick(ship);
-                            }
-                        }
-                        else
-                        {                                       //else select nothing
-                            if (mouseCursorObjLast != NULL &&   //if mouse recently over an object
-                                mouseCursorObjLast->objtype == OBJ_ShipType &&//a ship to be particular
-                                mouseCursorLastObjTime + mrFastMoveShipClickTime >= universe.totaltimeelapsed && //recently enough
-                                abs(mouseCursorX() - mouseCursorLastX) < mrFastMoveShipClickX && //in roughly it's current position
-                                abs(mouseCursorY() - mouseCursorLastY) < mrFastMoveShipClickY)
-                            {
-                                if((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bClickSelect)
-                                    mrObjectClick((Ship *)mouseCursorObjLast);//pretend we just clicked on this ship
-                            }
-                            else if (!keyIsHit(SHIFTKEY))            //if shift key not pressed
-                            {
-                                if((!(tutorial==TUTORIAL_ONLY)) || tutEnable.bCancelSelect)
-                                    selSelectNone();
-                            }
-                        }
-                    }
-                }
-endReleaseButtonLogic:
-                mrSelectionRect.x0 = mrSelectionRect.x1 =   //clear selection rectangle
-                    mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-                mrHoldLeft = mrNULL;                        //idle mode
-                piePointModePause(FALSE);
+          if (mrCanZBandBox(&bFriendlies, &bEnemies))
+          {
+            //if we can z-bandbox
+            if (bEnemies)
+            {
+              //select enemies and friends
+              selRectDragAnybody(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
             }
+            else
+            {
+              //select just friends
+              selRectDrag(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+            }
+            if (!bFriendlies)
+            {
+              if (ShiptypeInSelection((SelectCommand*)&selSelected, SalCapCorvette))
+              {
+                MakeTargetsSalvageable((SelectAnyCommand*)&selSelecting, universe.curPlayerPtr);
+              }
+              else
+              {
+                //remove friends from selection
+                mrRemoveDerelictsAndAllPlayerShipsFromSelecting();
+              }
+            }
+          }
+          else
+          {
+            //can't select anything
+            selRectNone();
+          }
+          if (selSelecting.numTargets > 0)
+          {
+            //if some ships within band-box
+            MakeShipsSpecialTargetCapable((SelectCommand*)&selSelected, bFriendlies);
+            if (selSelected.numShips > 0) // check again in case we eliminated some of our ships
+            {
+              mrSpecialBandBox = TRUE;
+              MakeShipsNotIncludeTheseShips((SelectCommand*)&selSelecting, (SelectCommand*)&selSelected);
+              MakeTargetsNotIncludeMissiles((SelectAnyCommand*)&selSelecting);
+              MakeShipMastersIncludeSlaves((SelectCommand*)&selSelecting);
+
+              if (selSelecting.numTargets > 0) // check again in case we eliminated all targets
+              {
+                clWrapSpecial(&universe.mainCommandLayer, (SelectCommand*)&selSelected, (SpecialCommand*)&selSelecting);
+                tutGameMessage("Game_BandBoxSpecial");
+              }
+            }
+            selSelecting.numTargets = 0;
+          }
+        }
+        else
+        {
+          //plain bandbox: select ships
+          if ((!mrDisabled && piePointSpecMode != PSM_Waiting) && ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.
+            bBandSelect))
+          {
+            if (keyIsHit(SHIFTKEY))
+            {
+              //if shift-band-boxing
+              selRectSelectAdd(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+            }
+            else
+            {
+              //else plain band-boxing
+              if ((!(tutorial == TUTORIAL_ONLY)) || // if the tutorial isn't running OR
+                ((selSelecting.numTargets != 0) || ((selSelecting.numTargets == 0) && tutEnable.bCancelSelect)))
+              {
+                //band-selecting no ships disabled if tutorial's cancel select disabled
+                selRectSelect(&(universe.mainCameraCommand.actualcamera), &mrSelectionRect);
+                if ((selSelected.numShips > 0) && (!playPackets) && (!universePause))
+                {
+                  if (selShipInSelection(selSelected.ShipPtr, selSelected.numShips,
+                                         universe.curPlayerPtr->PlayerMothership) && (universe.curPlayerPtr->
+                    PlayerMothership->shiptype == Mothership))
+                  {
+                    //if the mothership was in selection clicked
+                    speechEventFleet(COMM_F_MoShip_Selected, 0, universe.curPlayerIndex);
+                  }
+                  else
+                  {
+                    //no mothership: regular selection
+                    speechEvent(selSelected.ShipPtr[0], COMM_Selection, 0);
+                  }
+                }
+              }
+            }
+
+            ioUpdateShipTotals();
+
+            selSelecting.numTargets = 0;
+          }
+        }
+      }
+      else
+      {
+        //no band-box, just a click
+      plainOldClickAction:
+        if (mrHoldRight == mrNULL)
+        {
+          ship = selSelectionClick(universe.RenderList.head, &(universe.mainCameraCommand.actualcamera), mouseCursorX(),
+                                   mouseCursorY(), TRUE, TRUE);
+
+          if (ship != NULL)
+          {
+            //if mouse over a ship
+            if ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bClickSelect)
+            {
+              mrObjectClick(ship);
+            }
+          }
+          else
+          {
+            //else select nothing
+            if (mouseCursorObjLast != NULL && //if mouse recently over an object
+              mouseCursorObjLast->objtype == OBJ_ShipType && //a ship to be particular
+              mouseCursorLastObjTime + mrFastMoveShipClickTime >= universe.totaltimeelapsed && //recently enough
+              abs(mouseCursorX() - mouseCursorLastX) < mrFastMoveShipClickX && //in roughly it's current position
+              abs(mouseCursorY() - mouseCursorLastY) < mrFastMoveShipClickY)
+            {
+              if ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bClickSelect) mrObjectClick((Ship*)mouseCursorObjLast);
+              //pretend we just clicked on this ship
+            }
+            else if (!keyIsHit(SHIFTKEY)) //if shift key not pressed
+            {
+              if ((!(tutorial == TUTORIAL_ONLY)) || tutEnable.bCancelSelect)
+              selSelectNone();
+            }
+          }
+        }
+      }
+    endReleaseButtonLogic:
+      mrSelectionRect.x0 = mrSelectionRect.x1 = //clear selection rectangle
+        mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+      mrHoldLeft = mrNULL; //idle mode
+      piePointModePause(FALSE);
+    }
 #if MR_TEST_HPB
             if (mrHoldLeft == mrHeadingPitchHold)
             {
@@ -4004,58 +4101,55 @@ endReleaseButtonLogic:
                 mrHoldRight = mrNULL;
             }
 #endif
-            break;
-    case RPE_ReleaseRight:
-            if (helpinfoactive)
-            {
+    break;
+  case RPE_ReleaseRight: if (helpinfoactive)
+    {
+    }
+    if (mrHoldRight == mrCameraMotion)
+    {
+      //if in camera movement mode
+      piePointModePause(FALSE); //unpause point specification for the camera motion
+      mousePositionSet(mrOldMouseX, mrOldMouseY); //restore mouse position
+      //mouseCursorShow();                          //show mouse cursor
+      mouseCursorShow();
+      mrHoldRight = mrNULL; //idle mode
+      mouseClipToRect(&defaultRect);
 
-            }
-            if (mrHoldRight == mrCameraMotion)
-            {                                               //if in camera movement mode
-                piePointModePause(FALSE);                    //unpause point specification for the camera motion
-                mousePositionSet(mrOldMouseX, mrOldMouseY); //restore mouse position
-                //mouseCursorShow();                          //show mouse cursor
-                mouseCursorShow();
-                mrHoldRight = mrNULL;                       //idle mode
-                mouseClipToRect(&defaultRect);
-
-                if (!mrDisabled && mrMouseHasMoved <= MR_MouseMovementClickLimit)
-                {                                           //if it's moved a fair bit
-                    mrRightClickMenu();                     //process the right click
-                }
-            }
+      if (!mrDisabled && mrMouseHasMoved <= MR_MouseMovementClickLimit)
+      {
+        //if it's moved a fair bit
+        mrRightClickMenu(); //process the right click
+      }
+    }
 #if MR_TEST_HPB
             if (mrHoldRight == mrBankHold)
             {
                 mrHoldRight = mrNULL;
             }
 #endif
-            break;
-        case RPE_KeyDown:
-            if (!(smZoomingIn | smZoomingOut))
-            {
-                mrKeyPress(ID);
-            }
-            break;
-        case RPE_KeyUp:
-            if (!(smZoomingIn | smZoomingOut))
-            {
-                mrKeyRelease(ID);
-            }
-            break;
-        case RPE_WheelUp:
-            wheel_up = TRUE;
-            break;
-        case RPE_WheelDown:
-            wheel_down = TRUE;
-            break;
-        default:
-#if MR_VERBOSE_LEVEL >= 2
-            dbgMessagef("\nmrRegionProcess: unprocessed message. reg = 0x%x, ID = 0x%x, event = 0x%x, data = %d", reg, ID, event, data);
-#endif
-            break;
+    break;
+  case RPE_KeyDown: if (!(smZoomingIn | smZoomingOut))
+    {
+      mrKeyPress(ID);
     }
-    return 0;
+    break;
+  case RPE_KeyUp: if (!(smZoomingIn | smZoomingOut))
+    {
+      mrKeyRelease(ID);
+    }
+    break;
+  case RPE_WheelUp: wheel_up = TRUE;
+    break;
+  case RPE_WheelDown: wheel_down = TRUE;
+    break;
+  default:
+#if MR_VERBOSE_LEVEL >= 2
+    dbgMessagef("\nmrRegionProcess: unprocessed message. reg = 0x%x, ID = 0x%x, event = 0x%x, data = %d", reg, ID,
+                event, data);
+#endif
+    break;
+  }
+  return 0;
 }
 
 /*-----------------------------------------------------------------------------
@@ -4101,86 +4195,84 @@ void mrPlayerNameDraw(sdword playerIndex, sdword x, sdword y)
 ----------------------------------------------------------------------------*/
 void mrCommandMessageDraw(void)
 {
-    ubyte  i = MAX_MESSAGES;
-    udword j = MR_MESSAGE_LINE_SPACING;
+  ubyte i = MAX_MESSAGES;
+  udword j = MR_MESSAGE_LINE_SPACING;
 
-    LockMutex(gMessageMutex);
+  LockMutex(gMessageMutex);
 
-    if (gMessage[0].message[0] == (char)NULL)
-        goto done;
+  if (gMessage[0].message[0] == (char)NULL) goto done;
 
-    // find the last valid message in global array
-    while (gMessage[i].message[0] == (char)NULL)
+  // find the last valid message in global array
+  while (gMessage[i].message[0] == (char)NULL)
+  {
+    i--;
+  }
+
+  // print it
+  fontPrint(MR_MESSAGE_LINE_START, 0, colWhite, gMessage[i].message);
+
+  // print remaining messages in global array
+  while (i > 0)
+  {
+    i--;
+    fontPrint(MR_MESSAGE_LINE_START, j, colWhite, gMessage[i].message);
+    j += MR_MESSAGE_LINE_SPACING;
+  }
+
+  // remove expired messages
+  while ((gMessage[0].MessageExpire < universe.totaltimeelapsed) && (gMessage[0].message[0] != (char)NULL))
+  {
+    // shift up remaining messages to fill in void left by expired message
+    while (gMessage[i + 1].message[0] != (char)NULL)
     {
-        i--;
+      strcpy(gMessage[i].message, gMessage[i + 1].message);
+      gMessage[i].MessageExpire = gMessage[i + 1].MessageExpire;
+      i++;
     }
-
-    // print it
-    fontPrint(MR_MESSAGE_LINE_START, 0, colWhite, gMessage[i].message);
-
-    // print remaining messages in global array
-    while (i > 0)
-    {
-        i--;
-        fontPrint(MR_MESSAGE_LINE_START, j, colWhite, gMessage[i].message);
-        j += MR_MESSAGE_LINE_SPACING;
-    }
-
-    // remove expired messages
-    while ((gMessage[0].MessageExpire < universe.totaltimeelapsed) &&
-           (gMessage[0].message[0] != (char)NULL))
-    {
-        // shift up remaining messages to fill in void left by expired message
-        while (gMessage[i+1].message[0] != (char)NULL)
-        {
-            strcpy(gMessage[i].message, gMessage[i+1].message);
-            gMessage[i].MessageExpire = gMessage[i+1].MessageExpire;
-            i++;
-        }
-        gMessage[i].message[0]  = (char)NULL;
-        i = 0;
-    }
+    gMessage[i].message[0] = (char)NULL;
+    i = 0;
+  }
 
 done:
-    UnLockMutex(gMessageMutex);
+  UnLockMutex(gMessageMutex);
 }
 
-void bigmessageDisplay(char *msg,sdword position)
+void bigmessageDisplay(char* msg, sdword position)
 {
-    dbgAssert(position < MAX_BIGMESSAGES);
+  dbgAssert(position < MAX_BIGMESSAGES);
 
-    bMessage[position].messageOn = TRUE;
-    dbgAssert(strlen(msg) < MAX_BIGMESSAGE_LENGTH);
+  bMessage[position].messageOn = TRUE;
+  dbgAssert(strlen(msg) < MAX_BIGMESSAGE_LENGTH);
 
-    strcpy(bMessage[position].message,msg);
+  strcpy(bMessage[position].message, msg);
 }
 
 void bigmessageErase(sdword position)
 {
-    bMessage[position].messageOn = FALSE;
+  bMessage[position].messageOn = FALSE;
 }
 
-static sdword bigmessageYPosition[MAX_BIGMESSAGES] = { 200,260 };
+static sdword bigmessageYPosition[MAX_BIGMESSAGES] = {200, 260};
 
 void mrBigMessageDraw(void)
 {
-    sdword i;
-    fonthandle fhSave;
+  sdword i;
+  fonthandle fhSave;
 
-    dbgAssert(mrBigFont != 0);
+  dbgAssert(mrBigFont != 0);
 
-    for (i=0;i<MAX_BIGMESSAGES;i++)
+  for (i = 0; i < MAX_BIGMESSAGES; i++)
+  {
+    if (bMessage[i].messageOn)
     {
-        if (bMessage[i].messageOn)
-        {
-            fhSave = fontCurrentGet();
-            fontMakeCurrent(mrBigFont);
+      fhSave = fontCurrentGet();
+      fontMakeCurrent(mrBigFont);
 
-            fontPrintCentre(bigmessageYPosition[i],colWhite,bMessage[i].message);
+      fontPrintCentre(bigmessageYPosition[i],colWhite, bMessage[i].message);
 
-            fontMakeCurrent(fhSave);
-        }
+      fontMakeCurrent(fhSave);
     }
+  }
 }
 
 //
@@ -4215,145 +4307,141 @@ bool pulse_at_beginning = FALSE;
 ----------------------------------------------------------------------------*/
 bool toDrawPulsedLine(vector linestart, vector lineend, real32 pulsesize, color linecolor, color pulsecolor)
 {
-    static real32 lasttime = 0.0, pulsestartfraction = 0.0;
-    real32 distance, pulsedistance, fadesize;
-    vector dirvect, pulsestart, pulseend, fadestart, fadeend;
-    bool pulse_at_end = FALSE;
-    udword test = 0;
-    bool draw_pulse_beg = TRUE, draw_fadein = FALSE, draw_fadeout = FALSE;
+  static real32 lasttime = 0.0, pulsestartfraction = 0.0;
+  real32 distance, pulsedistance, fadesize;
+  vector dirvect, pulsestart, pulseend, fadestart, fadeend;
+  bool pulse_at_end = FALSE;
+  udword test = 0;
+  bool draw_pulse_beg = TRUE, draw_fadein = FALSE, draw_fadeout = FALSE;
 
-    pulse_at_beginning = FALSE;
+  pulse_at_beginning = FALSE;
 
-    if (universe.totaltimeelapsed != lasttime)
+  if (universe.totaltimeelapsed != lasttime)
+  {
+    pulsestartfraction += (universe.totaltimeelapsed - lasttime) / TO_PULSE_SPEED_SCALE;
+    lasttime = universe.totaltimeelapsed;
+
+    // - first check is for the very first iteration of toDrawPulsedLine where
+    //   "universe.totaltimeelapsed" will be much larger that "lasttime" and
+    //   therefore "pulsestartfraction" is quite large
+    // - the second check is to fix a very obscure bug where "lasttime" somehow
+    //   gets set to a value larger than "universe.totaltimeelapsed".  We can't
+    //   figure out why "lasttime" does this, though...
+    if ((pulsestartfraction > 1.0) || (pulsestartfraction < 0.0))
     {
-        pulsestartfraction += (universe.totaltimeelapsed - lasttime)/TO_PULSE_SPEED_SCALE;
-        lasttime            = universe.totaltimeelapsed;
+      pulsestartfraction = 0.0;
+      pulse_at_beginning = TRUE;
+    }
+  }
 
-        // - first check is for the very first iteration of toDrawPulsedLine where
-        //   "universe.totaltimeelapsed" will be much larger that "lasttime" and
-        //   therefore "pulsestartfraction" is quite large
-        // - the second check is to fix a very obscure bug where "lasttime" somehow
-        //   gets set to a value larger than "universe.totaltimeelapsed".  We can't
-        //   figure out why "lasttime" does this, though...
-        if ((pulsestartfraction > 1.0) || (pulsestartfraction < 0.0))
-        {
-            pulsestartfraction = 0.0;
-            pulse_at_beginning = TRUE;
-        }
+  //calculate the pulse
+  //get the unit direction vector of the pulse line
+  vecSub(dirvect, lineend, linestart);
+  distance = fsqrt(vecMagnitudeSquared(dirvect));
+  vecNormalize(&dirvect);
+
+  //find the start and end points of the pulse
+  pulsedistance = pulsestartfraction * distance;
+
+  while (pulsesize > distance / 2)
+  {
+    pulsesize *= TO_PULSE_CLOSE_SHRINK;
+  }
+
+  //if the pulse is at the end of the moveto line
+  if (pulsedistance > (distance + pulsesize))
+  {
+    pulsestartfraction = 0.0;
+    pulse_at_beginning = TRUE;
+  }
+
+  //calculate the fade regions
+  fadesize = TO_FADE_SIZE * pulsesize;
+
+  //if the pulse is far enough away from the beginning of the moveto line to have a fadein region
+  if (pulsedistance > fadesize)
+  {
+    vecScalarMultiply(fadestart, dirvect, pulsedistance - fadesize);
+    vecAddTo(fadestart, linestart);
+    draw_fadein = TRUE;
+  }
+  else if (pulsedistance < pulsesize + fadesize)
+  {
+    pulse_at_beginning = TRUE;
+
+    if (pulsedistance < pulsesize)
+    {
+      draw_pulse_beg = FALSE;
+    }
+  }
+
+  //if the pulse is far enough away from the end of the moveto line to have a fadeout region
+  if (pulsedistance < (distance - fadesize - pulsesize))
+  {
+    vecScalarMultiply(fadeend, dirvect, (pulsedistance + pulsesize + fadesize));
+    vecAddTo(fadeend, linestart);
+    draw_fadeout = TRUE;
+  }
+
+  if ((pulsedistance > (distance - fadesize / 3 - pulsesize)) || (distance < TW_MOVETO_ENDCIRCLE_RADIUS))
+  {
+    pulse_at_end = TRUE;
+  }
+
+  //find the point locations of the start and end of the pulse
+  vecScalarMultiply(pulsestart, dirvect, (pulsedistance /*- (pulsestartfraction * pulsesize)*/));
+  vecAddTo(pulsestart, linestart);
+  vecScalarMultiply(pulseend, dirvect, (pulsedistance + (pulsestartfraction * pulsesize)));
+  vecAddTo(pulseend, linestart);
+
+  glBegin(GL_LINES);
+  {
+    if (draw_pulse_beg)
+    {
+      //draw the line from the ship to the pulse
+      glColor3ub(colRed(linecolor), colGreen(linecolor), colBlue(linecolor));
+      glVertex3fv((GLfloat*)&linestart);
+
+      //draw the fadein
+      if (draw_fadein)
+      {
+        glVertex3fv((GLfloat*)&fadestart);
+        glVertex3fv((GLfloat*)&fadestart);
+      }
+      glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
+      glVertex3fv((GLfloat*)&pulsestart);
+    }
+    else
+    {
+      glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
+      glVertex3fv((GLfloat*)&linestart);
+      glVertex3fv((GLfloat*)&pulsestart);
     }
 
-    //calculate the pulse
-    //get the unit direction vector of the pulse line
-    vecSub(dirvect, lineend, linestart);
-    distance = (real32) fsqrt(vecMagnitudeSquared(dirvect));
-    vecNormalize(&dirvect);
+    //draw the pulse
+    glVertex3fv((GLfloat*)&pulsestart);
 
-    //find the start and end points of the pulse
-    pulsedistance = pulsestartfraction * distance;
-
-    while (pulsesize > distance/2)
+    if (!pulse_at_end)
     {
-        pulsesize *= TO_PULSE_CLOSE_SHRINK;
+      glVertex3fv((GLfloat*)&pulseend);
+
+      //draw the line from the pulse to the end of the line
+      glVertex3fv((GLfloat*)&pulseend);
+      glColor3ub(colRed(linecolor), colGreen(linecolor), colBlue(linecolor));
+
+      //draw the fadeout
+      if (draw_fadeout)
+      {
+        glVertex3fv((GLfloat*)&fadeend);
+        glVertex3fv((GLfloat*)&fadeend);
+      }
     }
+    glVertex3fv((GLfloat*)&lineend);
+  }
+  glEnd();
 
-    //if the pulse is at the end of the moveto line
-    if (pulsedistance > (distance + pulsesize))
-    {
-        pulsestartfraction = 0.0;
-        pulse_at_beginning = TRUE;
-    }
-
-    //calculate the fade regions
-    fadesize = TO_FADE_SIZE*pulsesize;
-
-    //if the pulse is far enough away from the beginning of the moveto line to have a fadein region
-    if (pulsedistance > fadesize)
-    {
-        vecScalarMultiply(fadestart, dirvect, pulsedistance - fadesize);
-        vecAddTo(fadestart, linestart);
-        draw_fadein = TRUE;
-    }
-    else if (pulsedistance < pulsesize + fadesize)
-    {
-        pulse_at_beginning = TRUE;
-
-        if (pulsedistance < pulsesize)
-        {
-            draw_pulse_beg = FALSE;
-        }
-    }
-
-    //if the pulse is far enough away from the end of the moveto line to have a fadeout region
-    if (pulsedistance < (distance - fadesize - pulsesize))
-    {
-        vecScalarMultiply(fadeend, dirvect, (pulsedistance + pulsesize + fadesize));
-        vecAddTo(fadeend, linestart);
-        draw_fadeout = TRUE;
-    }
-
-    if ((pulsedistance > (distance - fadesize/3 - pulsesize)) ||
-        (distance < TW_MOVETO_ENDCIRCLE_RADIUS))
-    {
-        pulse_at_end = TRUE;
-    }
-
-    //find the point locations of the start and end of the pulse
-    vecScalarMultiply(pulsestart, dirvect, (pulsedistance /*- (pulsestartfraction * pulsesize)*/));
-    vecAddTo(pulsestart, linestart);
-    vecScalarMultiply(pulseend, dirvect, (pulsedistance + (pulsestartfraction * pulsesize)));
-    vecAddTo(pulseend, linestart);
-
-
-    glBegin(GL_LINES);
-    {
-        if (draw_pulse_beg)
-        {
-            //draw the line from the ship to the pulse
-            glColor3ub(colRed(linecolor), colGreen(linecolor), colBlue(linecolor));
-            glVertex3fv((GLfloat *)&linestart);
-
-            //draw the fadein
-            if (draw_fadein)
-            {
-                glVertex3fv((GLfloat *)&fadestart);
-                glVertex3fv((GLfloat *)&fadestart);
-            }
-            glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
-            glVertex3fv((GLfloat *)&pulsestart);
-
-        }
-        else
-        {
-            glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
-            glVertex3fv((GLfloat *)&linestart);
-            glVertex3fv((GLfloat *)&pulsestart);
-        }
-
-        //draw the pulse
-        glVertex3fv((GLfloat *)&pulsestart);
-
-        if (!pulse_at_end)
-        {
-            glVertex3fv((GLfloat *)&pulseend);
-
-            //draw the line from the pulse to the end of the line
-            glVertex3fv((GLfloat *)&pulseend);
-            glColor3ub(colRed(linecolor), colGreen(linecolor), colBlue(linecolor));
-
-            //draw the fadeout
-            if (draw_fadeout)
-            {
-                glVertex3fv((GLfloat *)&fadeend);
-                glVertex3fv((GLfloat *)&fadeend);
-            }
-        }
-        glVertex3fv((GLfloat *)&lineend);
-    }
-    glEnd();
-
-    return pulse_at_end;
+  return pulse_at_end;
 }
-
 
 /*-----------------------------------------------------------------------------
     Name        : toDrawMoveToCircle
@@ -4364,19 +4452,15 @@ bool toDrawPulsedLine(vector linestart, vector lineend, real32 pulsesize, color 
 ----------------------------------------------------------------------------*/
 void toDrawMoveToEndCircle(ShipPtr ship, bool pulse, color linecolor, color pulsecolor)
 {
-    if (pulse)
-    {
-        primCircleOutline3(&ship->moveTo, TO_MOVETO_ENDCIRCLE_RADIUS,
-                           32, 0, pulsecolor, Z_AXIS);
-    }
-    else
-    {
-        primCircleOutline3(&ship->moveTo, TO_MOVETO_ENDCIRCLE_RADIUS,
-                            32, 0, linecolor, Z_AXIS);
-    }
+  if (pulse)
+  {
+    primCircleOutline3(&ship->moveTo, TO_MOVETO_ENDCIRCLE_RADIUS, 32, 0, pulsecolor, Z_AXIS);
+  }
+  else
+  {
+    primCircleOutline3(&ship->moveTo, TO_MOVETO_ENDCIRCLE_RADIUS, 32, 0, linecolor, Z_AXIS);
+  }
 }
-
-
 
 /*-----------------------------------------------------------------------------
     Name        : toDrawMoveToLine
@@ -4387,53 +4471,48 @@ void toDrawMoveToEndCircle(ShipPtr ship, bool pulse, color linecolor, color puls
 ----------------------------------------------------------------------------*/
 void toDrawMoveToLine(ShipPtr ship, color linecolor, color pulsecolor)
 {
-    vector shipfront, shipright, dirfrontproj, dirrightproj, dirvect, dirproj,
-           zero = {0,0,0}, negdir;
-    real32 distance, pulsesize, shipradius;
-    bool pulse = FALSE;
+  vector shipfront, shipright, dirfrontproj, dirrightproj, dirvect, dirproj, zero = {0, 0, 0}, negdir;
+  real32 distance, pulsesize, shipradius;
+  bool pulse = FALSE;
 
-    //initialize a bunch of vectors and distances
-    shipradius  = ship->magnitudeSquared*ship->staticinfo->staticheader.staticCollInfo.approxcollspheresize;
-    pulsesize   = 2*shipradius;
+  //initialize a bunch of vectors and distances
+  shipradius = ship->magnitudeSquared * ship->staticinfo->staticheader.staticCollInfo.approxcollspheresize;
+  pulsesize = 2 * shipradius;
 
-    matGetVectFromMatrixCol3(shipfront, ship->rotinfo.coordsys);
-    matGetVectFromMatrixCol2(shipright, ship->rotinfo.coordsys);
+  matGetVectFromMatrixCol3(shipfront, ship->rotinfo.coordsys);
+  matGetVectFromMatrixCol2(shipright, ship->rotinfo.coordsys);
 
-    vecSub(dirvect, ship->moveTo, ship->collInfo.collPosition);
-    distance = (real32) fsqrt(vecMagnitudeSquared(dirvect));
+  vecSub(dirvect, ship->moveTo, ship->collInfo.collPosition);
+  distance = fsqrt(vecMagnitudeSquared(dirvect));
 
-    //find the moveto starting point
-    vecScalarMultiply(dirfrontproj, shipfront, vecDotProduct(dirvect, shipfront));
-    vecScalarMultiply(dirrightproj, shipright, vecDotProduct(dirvect, shipright));
-    vecAdd(dirproj, dirfrontproj, dirrightproj);
-    vecNormalize(&dirproj);
+  //find the moveto starting point
+  vecScalarMultiply(dirfrontproj, shipfront, vecDotProduct(dirvect, shipfront));
+  vecScalarMultiply(dirrightproj, shipright, vecDotProduct(dirvect, shipright));
+  vecAdd(dirproj, dirfrontproj, dirrightproj);
+  vecNormalize(&dirproj);
 
-    //calculate the edge of the MoveToEndCircle
-    //find the negative of the direction
-    vecSub(negdir, zero, dirvect);
-    negdir.z = 0;
-    vecNormalize(&negdir);
-    vecMultiplyByScalar(negdir, TO_MOVETO_ENDCIRCLE_RADIUS);
-    vecAddTo(negdir, ship->moveTo);
+  //calculate the edge of the MoveToEndCircle
+  //find the negative of the direction
+  vecSub(negdir, zero, dirvect);
+  negdir.z = 0;
+  vecNormalize(&negdir);
+  vecMultiplyByScalar(negdir, TO_MOVETO_ENDCIRCLE_RADIUS);
+  vecAddTo(negdir, ship->moveTo);
 
-    vecMultiplyByScalar(dirproj, (shipradius)*TO_MOVE_LINE_RADIUS_STRETCH);
-    vecAddTo(dirproj, ship->collInfo.collPosition);
+  vecMultiplyByScalar(dirproj, (shipradius)*TO_MOVE_LINE_RADIUS_STRETCH);
+  vecAddTo(dirproj, ship->collInfo.collPosition);
 
+  //if the ship is pretty close to the end of the move, don't draw the line
+  if (distance > pulsesize)
+  {
+    pulse = toDrawPulsedLine(dirproj, negdir, pulsesize, linecolor, pulsecolor);
+  }
 
-    //if the ship is pretty close to the end of the move, don't draw the line
-    if (distance > pulsesize)
-    {
-        pulse = toDrawPulsedLine(dirproj, negdir, pulsesize, linecolor, pulsecolor);
-    }
-
-    if (distance > ((shipradius*TO_MOVE_LINE_RADIUS_STRETCH) + TO_MOVETO_ENDCIRCLE_RADIUS))
-    {
-        toDrawMoveToEndCircle(ship, pulse, linecolor, pulsecolor);
-    }
-
-
+  if (distance > ((shipradius * TO_MOVE_LINE_RADIUS_STRETCH) + TO_MOVETO_ENDCIRCLE_RADIUS))
+  {
+    toDrawMoveToEndCircle(ship, pulse, linecolor, pulsecolor);
+  }
 }
-
 
 /*-----------------------------------------------------------------------------
     Name        : toDrawMoveFromLine
@@ -4444,39 +4523,35 @@ void toDrawMoveToLine(ShipPtr ship, color linecolor, color pulsecolor)
 ----------------------------------------------------------------------------*/
 void toDrawMoveFromLine(ShipPtr ship)
 {
-    vector shipback, shippos, dirvect;
-    real32 distance,shipradius;
+  vector shipback, shippos, dirvect;
+  real32 distance, shipradius;
 
-    shipradius = TO_MOVE_LINE_RADIUS_STRETCH*ship->staticinfo->staticheader.staticCollInfo.approxcollspheresize;
+  shipradius = TO_MOVE_LINE_RADIUS_STRETCH * ship->staticinfo->staticheader.staticCollInfo.approxcollspheresize;
 
-    //calculate the line
-    matGetVectFromMatrixCol3(shipback, ship->rotinfo.coordsys);
-    vecMultiplyByScalar(shipback, (shipradius));
-    shippos = ship->collInfo.collPosition;
-    vecSubFrom(shippos, shipback);
-    shipback = shippos;
+  //calculate the line
+  matGetVectFromMatrixCol3(shipback, ship->rotinfo.coordsys);
+  vecMultiplyByScalar(shipback, (shipradius));
+  shippos = ship->collInfo.collPosition;
+  vecSubFrom(shippos, shipback);
+  shipback = shippos;
 
-    vecSub(dirvect, shipback, ship->moveFrom);
-    distance = (real32) fsqrt(vecMagnitudeSquared(dirvect));
+  vecSub(dirvect, shipback, ship->moveFrom);
+  distance = fsqrt(vecMagnitudeSquared(dirvect));
 
-    if (distance < shipradius)
-    {
-        return;
-    }
+  if (distance < shipradius)
+  {
+    return;
+  }
 
-    glBegin(GL_LINES);
-    {
-        //draw the line from the ship to the pulse
-        glColor3ub(colRed(TO_MOVE_LINE_COLOR), colGreen(TO_MOVE_LINE_COLOR), colBlue(TO_MOVE_LINE_COLOR));
-        glVertex3fv((GLfloat *)&shipback);
-        glVertex3fv((GLfloat *)&ship->moveFrom);
-    }
-    glEnd();
-
-
+  glBegin(GL_LINES);
+  {
+    //draw the line from the ship to the pulse
+    glColor3ub(colRed(TO_MOVE_LINE_COLOR), colGreen(TO_MOVE_LINE_COLOR), colBlue(TO_MOVE_LINE_COLOR));
+    glVertex3fv((GLfloat*)&shipback);
+    glVertex3fv((GLfloat*)&ship->moveFrom);
+  }
+  glEnd();
 }
-
-
 
 /*-----------------------------------------------------------------------------
     Name        : toDrawMoveCircle
@@ -4489,33 +4564,30 @@ void toDrawMoveFromLine(ShipPtr ship)
 ----------------------------------------------------------------------------*/
 void toDrawMoveCircle(ShipPtr ship, real32 scale, color linecolor, color pulsecolor)
 {
-    real32  shipradius;
-    hmatrix rotmat;
-    vector origin = {0.0, 0.0, 0.0};
+  real32 shipradius;
+  hmatrix rotmat;
+  vector origin = {0.0, 0.0, 0.0};
 
-    hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
-    hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
+  hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
+  hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
 
-    glPushMatrix();
-    glMultMatrixf((GLfloat *)&rotmat);
+  glPushMatrix();
+  glMultMatrixf((GLfloat*)&rotmat);
 
-    shipradius = ship->magnitudeSquared*TO_MOVE_LINE_RADIUS_STRETCH*ship->staticinfo->staticheader.staticCollInfo.approxcollspheresize;
+  shipradius = ship->magnitudeSquared * TO_MOVE_LINE_RADIUS_STRETCH * ship->staticinfo->staticheader.staticCollInfo.
+                                                                            approxcollspheresize;
 
-    if ((ship->formationcommand)&&(ship->formationcommand->formation.pulse))
-    {
-        primCircleOutline3(&origin, shipradius, 32, 0, pulsecolor, X_AXIS);
-    }
-    else
-    {
-        primCircleOutline3(&origin, shipradius, 32, 0, linecolor, X_AXIS);
-    }
+  if ((ship->formationcommand) && (ship->formationcommand->formation.pulse))
+  {
+    primCircleOutline3(&origin, shipradius, 32, 0, pulsecolor, X_AXIS);
+  }
+  else
+  {
+    primCircleOutline3(&origin, shipradius, 32, 0, linecolor, X_AXIS);
+  }
 
-    glPopMatrix();
-
+  glPopMatrix();
 }
-
-
-
 
 /*-----------------------------------------------------------------------------
     Name        : toMoveLineDraw
@@ -4529,77 +4601,75 @@ void toDrawMoveCircle(ShipPtr ship, real32 scale, color linecolor, color pulseco
 ----------------------------------------------------------------------------*/
 void toMoveLineDraw(ShipPtr ship, real32 scale)
 {
-    vector temp1;
-    real32 temp2;
-    bool   primEnabled;
-    color  linecolor;
-    color  pulsecolor;
+  vector temp1;
+  real32 temp2;
+  bool primEnabled;
+  color linecolor;
+  color pulsecolor;
 
 #ifndef fpoiker
-    if ((ship->staticinfo->shipclass != CLASS_Corvette) &&
-        (ship->staticinfo->shipclass != CLASS_Fighter))
-    {
+  if ((ship->staticinfo->shipclass != CLASS_Corvette) && (ship->staticinfo->shipclass != CLASS_Fighter))
+  {
 #endif
-        //do da graphics setting up stuff
-        primEnabled = primModeEnabled;
-        if (primEnabled)
-        {
-            primModeClear2();
-        }
-        rndLightingEnable(FALSE);
-        rndTextureEnable(FALSE);
-
-        //setup color: attack moves different from normal moves
-        if ((ship->command != NULL) && (ship->command->ordertype.order == COMMAND_ATTACK))
-        {
-            linecolor  = TO_ATT_MOVE_LINE_COLOR;
-            pulsecolor = TO_ATT_MOVE_LINE_PULSE_COLOR;
-        }
-        else
-        {
-            linecolor  = TO_MOVE_LINE_COLOR;
-            pulsecolor = TO_MOVE_LINE_PULSE_COLOR;
-        }
-
-        //if a ship is in a formation but not the leader
-        if ((ship->formationcommand)&&(ship!=ship->formationcommand->selection->ShipPtr[0]))
-        {
-            //only draw the moveto circle
-            toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
-        }
-        else if(ship->shiptype == ResearchShip)
-        {
-            toFakeOneShip(ship,&temp1, &temp2);
-
-            //den draw da linez
-            toDrawMoveToLine(ship, linecolor, pulsecolor);
-            //toDrawMoveFromLine(ship);
-            toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
-
-            toUnFakeOneShip(ship,&temp1, &temp2);
-
-        }
-        else
-        {
-            //den draw da linez
-            toDrawMoveToLine(ship, linecolor, pulsecolor);
-
-            if (ship->formationcommand)
-            {
-                ship->formationcommand->formation.pulse = pulse_at_beginning;
-            }
-
-            //toDrawMoveFromLine(ship);
-            toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
-        }
-
-        //den do sum more graphics non-setting up stuff
-        if (primEnabled)
-        {
-            primModeSet2();
-        }
-#ifndef fpoiker
+    //do da graphics setting up stuff
+    primEnabled = primModeEnabled;
+    if (primEnabled)
+    {
+      primModeClear2();
     }
+    rndLightingEnable(FALSE);
+    rndTextureEnable(FALSE);
+
+    //setup color: attack moves different from normal moves
+    if ((ship->command != NULL) && (ship->command->ordertype.order == COMMAND_ATTACK))
+    {
+      linecolor = TO_ATT_MOVE_LINE_COLOR;
+      pulsecolor = TO_ATT_MOVE_LINE_PULSE_COLOR;
+    }
+    else
+    {
+      linecolor = TO_MOVE_LINE_COLOR;
+      pulsecolor = TO_MOVE_LINE_PULSE_COLOR;
+    }
+
+    //if a ship is in a formation but not the leader
+    if ((ship->formationcommand) && (ship != ship->formationcommand->selection->ShipPtr[0]))
+    {
+      //only draw the moveto circle
+      toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
+    }
+    else if (ship->shiptype == ResearchShip)
+    {
+      toFakeOneShip(ship, &temp1, &temp2);
+
+      //den draw da linez
+      toDrawMoveToLine(ship, linecolor, pulsecolor);
+      //toDrawMoveFromLine(ship);
+      toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
+
+      toUnFakeOneShip(ship, &temp1, &temp2);
+    }
+    else
+    {
+      //den draw da linez
+      toDrawMoveToLine(ship, linecolor, pulsecolor);
+
+      if (ship->formationcommand)
+      {
+        ship->formationcommand->formation.pulse = pulse_at_beginning;
+      }
+
+      //toDrawMoveFromLine(ship);
+      toDrawMoveCircle(ship, scale, linecolor, pulsecolor);
+    }
+
+    //den do sum more graphics non-setting up stuff
+    if (primEnabled)
+    {
+      primModeSet2();
+    }
+#ifndef fpoiker
+  }
 #endif
 }
 
@@ -4613,237 +4683,223 @@ void toMoveLineDraw(ShipPtr ship, real32 scale)
     Outputs     : See "description"
     Return      : void
 ----------------------------------------------------------------------------*/
-void toFieldSphereDraw(ShipPtr ship, real32 radius, real32 scale,color passedColour)
+void toFieldSphereDraw(ShipPtr ship, real32 radius, real32 scale, color passedColour)
 {
-    hmatrix rotmat;
-    vector origin = {0.0, 0.0, 0.0};
-    vector up =    {1.0, 0.0, 0.0};
-    vector right = {0.0, 1.0, 0.0};
-    vector head =  {0.0, 0.0, 1.0};
-    matrix tmpmat;
+  hmatrix rotmat;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
+  matrix tmpmat;
 
-    //Turn off 2D primmode
-    primModeClear2();
-    rndLightingEnable(FALSE);
-    rndTextureEnable(FALSE);
+  //Turn off 2D primmode
+  primModeClear2();
+  rndLightingEnable(FALSE);
+  rndTextureEnable(FALSE);
 
-    //Draw the circles
-    //    hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
-        //hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
-    //     hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+  //Draw the circles
+  //    hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
+  //hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
+  //     hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
+  matPutVectIntoMatrixCol1(up, tmpmat);
+  matPutVectIntoMatrixCol2(right, tmpmat);
+  matPutVectIntoMatrixCol3(head, tmpmat);
 
-    matPutVectIntoMatrixCol1(up,tmpmat);
-    matPutVectIntoMatrixCol2(right,tmpmat);
-    matPutVectIntoMatrixCol3(head,tmpmat);
+  hmatMakeHMatFromMat(&rotmat, &tmpmat);
+  hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
-    hmatMakeHMatFromMat(&rotmat, &tmpmat);
-    hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+  glPushMatrix();
+  glMultMatrixf((GLfloat*)&rotmat);
 
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, Z_AXIS);
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, X_AXIS);
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, Y_AXIS);
 
-    glPushMatrix();
-        glMultMatrixf((GLfloat *)&rotmat);
+  glPopMatrix();
+  //stop drawing circles
 
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, Z_AXIS);
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, X_AXIS);
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, Y_AXIS);
-
-        glPopMatrix();
-    //stop drawing circles
-
-
-    //Turn on 2D primmode
-    primModeSet2();
+  //Turn on 2D primmode
+  primModeSet2();
 }
 
-void toFieldSphereDrawGeneral(vector position, real32 radius,color passedColour)
+void toFieldSphereDrawGeneral(vector position, real32 radius, color passedColour)
 {
-    hmatrix rotmat;
-    vector origin = {0.0, 0.0, 0.0};
-    vector up =    {1.0, 0.0, 0.0};
-    vector right = {0.0, 1.0, 0.0};
-    vector head =  {0.0, 0.0, 1.0};
-    matrix tmpmat;
+  hmatrix rotmat;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
+  matrix tmpmat;
 
-    //Turn off 2D primmode
-    primModeClear2();
-    rndLightingEnable(FALSE);
-    rndTextureEnable(FALSE);
+  //Turn off 2D primmode
+  primModeClear2();
+  rndLightingEnable(FALSE);
+  rndTextureEnable(FALSE);
 
-    //Draw the circles
-    //    hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
-        //hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
-    //     hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+  //Draw the circles
+  //    hmatMakeHMatFromMat(&rotmat, &ship->rotinfo.coordsys);
+  //hmatPutVectIntoHMatrixCol4(ship->collInfo.collPosition, rotmat);
+  //     hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
+  matPutVectIntoMatrixCol1(up, tmpmat);
+  matPutVectIntoMatrixCol2(right, tmpmat);
+  matPutVectIntoMatrixCol3(head, tmpmat);
 
-    matPutVectIntoMatrixCol1(up,tmpmat);
-    matPutVectIntoMatrixCol2(right,tmpmat);
-    matPutVectIntoMatrixCol3(head,tmpmat);
+  hmatMakeHMatFromMat(&rotmat, &tmpmat);
+  hmatPutVectIntoHMatrixCol4(position, rotmat);
 
-    hmatMakeHMatFromMat(&rotmat, &tmpmat);
-    hmatPutVectIntoHMatrixCol4(position, rotmat);
+  glPushMatrix();
+  glMultMatrixf((GLfloat*)&rotmat);
 
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, Z_AXIS);
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, X_AXIS);
+  primCircleOutline3(&origin, radius, 32, 4, passedColour, Y_AXIS);
 
-    glPushMatrix();
-        glMultMatrixf((GLfloat *)&rotmat);
+  glPopMatrix();
+  //stop drawing circles
 
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, Z_AXIS);
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, X_AXIS);
-        primCircleOutline3(&origin, radius, 32, 4, passedColour, Y_AXIS);
-
-        glPopMatrix();
-    //stop drawing circles
-
-
-    //Turn on 2D primmode
-    primModeSet2();
+  //Turn on 2D primmode
+  primModeSet2();
 }
 
-real32 pulse1_timeelapsed=0.0f;
-real32 pulse1_lasttime=0.0f;
-real32 pulse1_timeelapsed_fast=0.0f;
-real32 pulse1_lasttime_fast=0.0f;
+real32 pulse1_timeelapsed = 0.0f;
+real32 pulse1_lasttime = 0.0f;
+real32 pulse1_timeelapsed_fast = 0.0f;
+real32 pulse1_lasttime_fast = 0.0f;
 real32 pulsedistance = 0.0f;
 real32 pulsefastdistance = 0.0f;
 real32 delay = 0.0f;
 
 #define CROSS_HALF_HIGHT   TO_CROSS_HALF_SIZE
 
-
 void toPulse1_positionupdate();
 void toPulse1(vector linestart, vector lineend, real32 pulsesize, color pulsecolor);
 
-
 //Draws a special radial display for the TO of special ships: Proximity Sensor
-void toDrawRadialIndicator1(ShipPtr ship, real32 radius, real32 scale,color passedColour)
+void toDrawRadialIndicator1(ShipPtr ship, real32 radius, real32 scale, color passedColour)
 {
+  hmatrix rotmat;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
 
-   hmatrix rotmat;
-   vector origin = {0.0, 0.0, 0.0};
-   vector up =    {1.0, 0.0, 0.0};
-   vector right = {0.0, 1.0, 0.0};
-   vector head =  {0.0, 0.0, 1.0};
+  matrix tmpmat;
+  vector lineend, tmpvec1, tmpvec2, tmpvecup1, tmpvecup2, tmpvecright1, tmpvecright2, tmpvechead1, tmpvechead2;
 
-   matrix tmpmat;
-   vector lineend,tmpvec1,tmpvec2,tmpvecup1,tmpvecup2,tmpvecright1,tmpvecright2,tmpvechead1,tmpvechead2;
+  //Turn off 2D primmode
+  primModeClear2();
+  rndLightingEnable(FALSE);
+  rndTextureEnable(FALSE);
 
-   //Turn off 2D primmode
-   primModeClear2();
-   rndLightingEnable(FALSE);
-   rndTextureEnable(FALSE);
+  matPutVectIntoMatrixCol1(up, tmpmat);
+  matPutVectIntoMatrixCol2(right, tmpmat);
+  matPutVectIntoMatrixCol3(head, tmpmat);
 
-   matPutVectIntoMatrixCol1(up,tmpmat);
-   matPutVectIntoMatrixCol2(right,tmpmat);
-   matPutVectIntoMatrixCol3(head,tmpmat);
+  hmatMakeHMatFromMat(&rotmat, &tmpmat);
+  //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
-   hmatMakeHMatFromMat(&rotmat, &tmpmat);
-   //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+  glPushMatrix();
+  glMultMatrixf((GLfloat*)&rotmat);
 
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Z_AXIS);
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
 
-   glPushMatrix();
-   glMultMatrixf((GLfloat *)&rotmat);
+  vecScalarMultiply(tmpvecup1, up, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecup2, up, -CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecright1, right, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecright2, right, -CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvechead1, head, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvechead2, head, -CROSS_HALF_HIGHT);
 
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Z_AXIS);
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
+  toPulse1_positionupdate(); //update time information
+  if (delay > 0.0f)
+  {
+    delay -= pulse1_timeelapsed;
+    if (delay <= 0.0f) delay = 0.0f;
+  }
+  ////
+  vecScalarMultiply(lineend, right, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecScalarMultiply(tmpvecup1,up,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecup2,up,-CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecright1,right,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecright2,right,-CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvechead1,head,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvechead2,head,-CROSS_HALF_HIGHT);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   toPulse1_positionupdate();                //update time information
-    if(delay > 0.0f)
-    {
-        delay -= pulse1_timeelapsed;
-        if(delay <= 0.0f)
-            delay = 0.0f;
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-    }
-////
-   vecScalarMultiply(lineend,right,radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  vecScalarMultiply(lineend, right, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecScalarMultiply(lineend,right,-radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  ////
+  vecScalarMultiply(lineend, up, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-////
-   vecScalarMultiply(lineend,up, radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  vecScalarMultiply(lineend, up, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecScalarMultiply(lineend,up, -radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  ////
+  vecScalarMultiply(lineend, head, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-////
-   vecScalarMultiply(lineend,head, radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  vecScalarMultiply(lineend, head, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE, TO_PULSE1_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR1);
 
-   vecScalarMultiply(lineend,head, -radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse1(ship->posinfo.position, lineend, TO_PULSE1_SIZE       , TO_PULSE1_COLOR);
+  glPopMatrix();
+  //stop drawing circles
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
-
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR1);
-
-   glPopMatrix();
-   //stop drawing circles
-
-
-   //Turn on 2D primmode
-   primModeSet2();
-
+  //Turn on 2D primmode
+  primModeSet2();
 }
 
 #define TO_PULSE1_SPEED    TO_PULSE1_SPEED
@@ -4851,13 +4907,12 @@ void toDrawRadialIndicator1(ShipPtr ship, real32 radius, real32 scale,color pass
 
 void toPulse1_positionupdate()
 {
-   pulse1_timeelapsed = universe.totaltimeelapsed - pulse1_lasttime;
-   pulse1_lasttime = universe.totaltimeelapsed;
-   if(delay == 0.0f)
-   {
-       pulsedistance += pulse1_timeelapsed*TO_PULSE1_SPEED;
-   }
-
+  pulse1_timeelapsed = universe.totaltimeelapsed - pulse1_lasttime;
+  pulse1_lasttime = universe.totaltimeelapsed;
+  if (delay == 0.0f)
+  {
+    pulsedistance += pulse1_timeelapsed * TO_PULSE1_SPEED;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -4873,193 +4928,182 @@ void toPulse1_positionupdate()
 ----------------------------------------------------------------------------*/
 void toPulse1(vector linestart, vector lineend, real32 pulsesize, color pulsecolor)
 {
-    real32 distance, pulseenddistance;
-    vector dirvect, pulsestart, pulseend;
+  real32 distance, pulseenddistance;
+  vector dirvect, pulsestart, pulseend;
 
-    if(delay > 0.0f)
-    {
-       return;
-    }
+  if (delay > 0.0f)
+  {
+    return;
+  }
 
-    vecSub(dirvect, lineend, linestart);
-    distance = fsqrt(vecMagnitudeSquared(dirvect));
-    vecNormalize(&dirvect);
+  vecSub(dirvect, lineend, linestart);
+  distance = fsqrt(vecMagnitudeSquared(dirvect));
+  vecNormalize(&dirvect);
 
+  pulseenddistance = pulsedistance + pulsesize;
+  if ((pulseenddistance) > distance)
+  {
+    //pulse has overshot end so
+    pulsedistance = 0.0f;
+    pulseenddistance = pulsesize;
+    delay = TO_DELAY_PULSE1;
+    //pulse1_timeelapsed = 0.0f;
+    //pulse1_lasttime = 0.0f;
+  }
+  vecScalarMultiply(pulsestart, dirvect, pulsedistance);
 
-    pulseenddistance = pulsedistance+pulsesize;
-   if((pulseenddistance) > distance)
-   {
-     //pulse has overshot end so
-     pulsedistance = 0.0f;
-     pulseenddistance = pulsesize;
-     delay = TO_DELAY_PULSE1;
-     //pulse1_timeelapsed = 0.0f;
-     //pulse1_lasttime = 0.0f;
-   }
-   vecScalarMultiply(pulsestart, dirvect, pulsedistance);
+  vecScalarMultiply(pulseend, dirvect, pulseenddistance);
+  vecAddTo(pulsestart, linestart);
+  vecAddTo(pulseend, linestart);
 
-    vecScalarMultiply(pulseend, dirvect, pulseenddistance);
-    vecAddTo(pulsestart,linestart);
-    vecAddTo(pulseend,linestart);
-
-    glBegin(GL_LINES);
-    {
-        glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
-        glVertex3fv((GLfloat *)&pulsestart);
-        glVertex3fv((GLfloat *)&pulseend);
-
-    }
-    glEnd();
-
+  glBegin(GL_LINES);
+  {
+    glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
+    glVertex3fv((GLfloat*)&pulsestart);
+    glVertex3fv((GLfloat*)&pulseend);
+  }
+  glEnd();
 }
 
 /*-----------------------------------------------------------------------------
 Radial Indicator # 2...same as above but different speeds
 -----------------------------------------------------------------------------*/
 
-real32 pulse2_timeelapsed=0.0f;
-real32 pulse2_lasttime=0.0f;
-real32 pulse2_timeelapsed_fast=0.0f;
-real32 pulse2_lasttime_fast=0.0f;
+real32 pulse2_timeelapsed = 0.0f;
+real32 pulse2_lasttime = 0.0f;
+real32 pulse2_timeelapsed_fast = 0.0f;
+real32 pulse2_lasttime_fast = 0.0f;
 real32 pulsedistance2 = 0.0f;
 real32 pulsefastdistance2 = 0.0f;
 real32 delay2 = 0.0f;
 
-
 void toPulse2_positionupdate();
 void toPulse2(vector linestart, vector lineend, real32 pulsesize, color pulsecolor);
 
-
 //Draws a special radial display for the TO of special ships: Proximity Sensor
-void toDrawRadialIndicator2(ShipPtr ship, real32 radius, real32 scale,color passedColour)
+void toDrawRadialIndicator2(ShipPtr ship, real32 radius, real32 scale, color passedColour)
 {
+  hmatrix rotmat;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
 
-   hmatrix rotmat;
-   vector origin = {0.0, 0.0, 0.0};
-   vector up =    {1.0, 0.0, 0.0};
-   vector right = {0.0, 1.0, 0.0};
-   vector head =  {0.0, 0.0, 1.0};
+  matrix tmpmat;
+  vector lineend, tmpvec1, tmpvec2, tmpvecup1, tmpvecup2, tmpvecright1, tmpvecright2, tmpvechead1, tmpvechead2;
 
-   matrix tmpmat;
-   vector lineend,tmpvec1,tmpvec2,tmpvecup1,tmpvecup2,tmpvecright1,tmpvecright2,tmpvechead1,tmpvechead2;
+  //Turn off 2D primmode
+  primModeClear2();
+  rndLightingEnable(FALSE);
+  rndTextureEnable(FALSE);
 
-   //Turn off 2D primmode
-   primModeClear2();
-   rndLightingEnable(FALSE);
-   rndTextureEnable(FALSE);
+  matPutVectIntoMatrixCol1(up, tmpmat);
+  matPutVectIntoMatrixCol2(right, tmpmat);
+  matPutVectIntoMatrixCol3(head, tmpmat);
 
-   matPutVectIntoMatrixCol1(up,tmpmat);
-   matPutVectIntoMatrixCol2(right,tmpmat);
-   matPutVectIntoMatrixCol3(head,tmpmat);
+  hmatMakeHMatFromMat(&rotmat, &tmpmat);
+  //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
-   hmatMakeHMatFromMat(&rotmat, &tmpmat);
-   //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+  glPushMatrix();
+  glMultMatrixf((GLfloat*)&rotmat);
 
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Z_AXIS);
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
+  //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
 
-   glPushMatrix();
-   glMultMatrixf((GLfloat *)&rotmat);
+  vecScalarMultiply(tmpvecup1, up, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecup2, up, -CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecright1, right, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvecright2, right, -CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvechead1, head, CROSS_HALF_HIGHT);
+  vecScalarMultiply(tmpvechead2, head, -CROSS_HALF_HIGHT);
 
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Z_AXIS);
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
-   //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
+  toPulse2_positionupdate(); //update time information
+  if (delay2 > 0.0f)
+  {
+    delay2 -= pulse2_timeelapsed;
+    if (delay2 <= 0.0f) delay2 = 0.0f;
+  }
+  ////
+  vecScalarMultiply(lineend, right, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecScalarMultiply(tmpvecup1,up,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecup2,up,-CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecright1,right,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvecright2,right,-CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvechead1,head,CROSS_HALF_HIGHT);
-   vecScalarMultiply(tmpvechead2,head,-CROSS_HALF_HIGHT);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   toPulse2_positionupdate();                //update time information
-    if(delay2 > 0.0f)
-    {
-        delay2 -= pulse2_timeelapsed;
-        if(delay2 <= 0.0f)
-            delay2 = 0.0f;
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-    }
-////
-   vecScalarMultiply(lineend,right,radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  vecScalarMultiply(lineend, right, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecScalarMultiply(lineend,right,-radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  ////
+  vecScalarMultiply(lineend, up, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-////
-   vecScalarMultiply(lineend,up, radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  vecScalarMultiply(lineend, up, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvechead1);
+  vecAdd(tmpvec2, lineend, tmpvechead2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecScalarMultiply(lineend,up, -radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  ////
+  vecScalarMultiply(lineend, head, radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecAdd(tmpvec1,lineend,tmpvechead1);
-   vecAdd(tmpvec2,lineend,tmpvechead2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-////
-   vecScalarMultiply(lineend,head, radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  vecScalarMultiply(lineend, head, -radius);
+  vecAddTo(lineend, ship->posinfo.position);
+  toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE, TO_PULSE2_COLOR);
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecup1);
+  vecAdd(tmpvec2, lineend, tmpvecup2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
+  vecAdd(tmpvec1, lineend, tmpvecright1);
+  vecAdd(tmpvec2, lineend, tmpvecright2);
+  primLine3(&tmpvec1, &tmpvec2, TO_CROSS_COLOR2);
 
-   vecScalarMultiply(lineend,head, -radius);
-   vecAddTo(lineend,ship->posinfo.position);
-   toPulse2(ship->posinfo.position, lineend, TO_PULSE2_SIZE       , TO_PULSE2_COLOR);
+  glPopMatrix();
+  //stop drawing circles
 
-   vecAdd(tmpvec1,lineend,tmpvecup1);
-   vecAdd(tmpvec2,lineend,tmpvecup2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
-
-   vecAdd(tmpvec1,lineend,tmpvecright1);
-   vecAdd(tmpvec2,lineend,tmpvecright2);
-   primLine3(&tmpvec1,&tmpvec2,TO_CROSS_COLOR2);
-
-   glPopMatrix();
-   //stop drawing circles
-
-
-   //Turn on 2D primmode
-   primModeSet2();
-
+  //Turn on 2D primmode
+  primModeSet2();
 }
 
 #define TO_PULSE2_SPEED    TO_PULSE2_SPEED
@@ -5067,12 +5111,12 @@ void toDrawRadialIndicator2(ShipPtr ship, real32 radius, real32 scale,color pass
 
 void toPulse2_positionupdate()
 {
-   pulse2_timeelapsed = universe.totaltimeelapsed - pulse2_lasttime;
-   pulse2_lasttime = universe.totaltimeelapsed;
-   if(delay2 == 0.0f)
-   {
-      pulsedistance2 += pulse2_timeelapsed*TO_PULSE2_SPEED;
-   }
+  pulse2_timeelapsed = universe.totaltimeelapsed - pulse2_lasttime;
+  pulse2_lasttime = universe.totaltimeelapsed;
+  if (delay2 == 0.0f)
+  {
+    pulsedistance2 += pulse2_timeelapsed * TO_PULSE2_SPEED;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -5082,44 +5126,41 @@ void toPulse2_positionupdate()
 ----------------------------------------------------------------------------*/
 void toPulse2(vector linestart, vector lineend, real32 pulsesize, color pulsecolor)
 {
-    real32 distance, pulseenddistance;
-    vector dirvect, pulsestart, pulseend;
+  real32 distance, pulseenddistance;
+  vector dirvect, pulsestart, pulseend;
 
-    if(delay2 > 0.0f)
-    {
-       return;
-    }
+  if (delay2 > 0.0f)
+  {
+    return;
+  }
 
-    vecSub(dirvect, lineend, linestart);
-    distance = fsqrt(vecMagnitudeSquared(dirvect));
-    vecNormalize(&dirvect);
+  vecSub(dirvect, lineend, linestart);
+  distance = fsqrt(vecMagnitudeSquared(dirvect));
+  vecNormalize(&dirvect);
 
+  pulseenddistance = pulsedistance2 + pulsesize;
+  if ((pulseenddistance) > distance)
+  {
+    //pulse has overshot end so
+    pulsedistance2 = 0.0f;
+    pulseenddistance = pulsesize;
+    delay2 = TO_DELAY_PULSE2;
+    //pulse1_timeelapsed = 0.0f;
+    //pulse1_lasttime = 0.0f;
+  }
+  vecScalarMultiply(pulsestart, dirvect, pulsedistance2);
 
-    pulseenddistance = pulsedistance2+pulsesize;
-   if((pulseenddistance) > distance)
-   {
-     //pulse has overshot end so
-     pulsedistance2 = 0.0f;
-     pulseenddistance = pulsesize;
-     delay2 = TO_DELAY_PULSE2;
-     //pulse1_timeelapsed = 0.0f;
-     //pulse1_lasttime = 0.0f;
-   }
-   vecScalarMultiply(pulsestart, dirvect, pulsedistance2);
+  vecScalarMultiply(pulseend, dirvect, pulseenddistance);
+  vecAddTo(pulsestart, linestart);
+  vecAddTo(pulseend, linestart);
 
-    vecScalarMultiply(pulseend, dirvect, pulseenddistance);
-    vecAddTo(pulsestart,linestart);
-    vecAddTo(pulseend,linestart);
-
-    glBegin(GL_LINES);
-    {
-        glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
-        glVertex3fv((GLfloat *)&pulsestart);
-        glVertex3fv((GLfloat *)&pulseend);
-
-    }
-    glEnd();
-
+  glBegin(GL_LINES);
+  {
+    glColor3ub(colRed(pulsecolor), colGreen(pulsecolor), colBlue(pulsecolor));
+    glVertex3fv((GLfloat*)&pulsestart);
+    glVertex3fv((GLfloat*)&pulseend);
+  }
+  glEnd();
 }
 
 //Radial Indicator 3  Circles pulsing to Outline a Sphere
@@ -5138,103 +5179,98 @@ real32 circle3fastdistance[TO_NUM_CIRCLES_3];
 real32 circle3delay[TO_NUM_CIRCLES_3];
 
 //Draws a special radial display for the TO of special ships: Proximity Sensor
-void toDrawRadialIndicator3(ShipPtr ship, real32 radius, real32 scale,color passedColour)
+void toDrawRadialIndicator3(ShipPtr ship, real32 radius, real32 scale, color passedColour)
 {
+  hmatrix rotmat;
+  real32 newrad;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
+  sdword count;
+  matrix tmpmat;
+  vector circlestart, circlestart2;
 
-   hmatrix rotmat;
-   real32 newrad;
-   vector origin = {0.0, 0.0, 0.0};
-   vector up =    {1.0, 0.0, 0.0};
-   vector right = {0.0, 1.0, 0.0};
-   vector head =  {0.0, 0.0, 1.0};
-   sdword count;
-   matrix tmpmat;
-   vector circlestart,circlestart2;
+  count = 0;
 
+  while (count < TO_NUM_CIRCLES_3)
+  {
+    vecScalarMultiply(circlestart, head, radius);
 
-   count = 0;
+    circle3_timeelapsed[count] = universe.totaltimeelapsed - circle3_lasttime[count];
+    circle3_lasttime[count] = universe.totaltimeelapsed;
+    if (circle3delay[count] <= 0.0f)
+    {
+      circle3delay[count] = 0.0f;
+      circle3distance[count] += circle3_timeelapsed[count] * TO_CIRCLE3_SPEED;
+    }
+    else
+    {
+      circle3delay[count] -= circle3_timeelapsed[count];
+      count++;
+      continue;
+    }
+    if (circle3distance[count] > 2 * radius) //make faster :)    precalc diameter
+    {
+      circle3distance[count] = 0.0f;
+      if (count == 0)
+      {
+        circle3delay[count] = TO_CIRCLE3_DELAY;
+      }
+      else
+      {
+        circle3delay[count] = TO_CIRCLE3_DELAY_SPACEING + circle3delay[count - 1];
+      }
+      count++;
+      continue;
+    }
 
-   while(count < TO_NUM_CIRCLES_3)
-   {
-        vecScalarMultiply(circlestart,head,radius);
+    vecScalarMultiply(circlestart2, head, -circle3distance[count]);
+    vecAddTo(circlestart, circlestart2);
+    vecAddTo(circlestart, ship->posinfo.position);
+    if (circle3distance[count] > radius)
+    {
+      newrad = 2 * radius - circle3distance[count];
+    }
+    else
+    {
+      newrad = circle3distance[count];
+    }
+    newrad = fsqrt(radius*radius - (radius - newrad)*(radius - newrad));
 
-        circle3_timeelapsed[count] = universe.totaltimeelapsed - circle3_lasttime[count];
-        circle3_lasttime[count] = universe.totaltimeelapsed;
-        if(circle3delay[count] <= 0.0f)
-        {
-            circle3delay[count] = 0.0f;
-            circle3distance[count] += circle3_timeelapsed[count]*TO_CIRCLE3_SPEED;
-        }
-        else
-        {
-            circle3delay[count] -= circle3_timeelapsed[count];
-            count++;
-            continue;
-        }
-        if(circle3distance[count] > 2*radius)      //make faster :)    precalc diameter
-        {
-            circle3distance[count] = 0.0f;
-            if(count == 0)
-            {
-                circle3delay[count] = TO_CIRCLE3_DELAY;
-            }
-            else
-            {
-                circle3delay[count] = TO_CIRCLE3_DELAY_SPACEING + circle3delay[count-1];
-            }
-            count++;
-            continue;
-        }
+    //Turn off 2D primmode
+    primModeClear2();
+    rndLightingEnable(FALSE);
+    rndTextureEnable(FALSE);
 
-        vecScalarMultiply(circlestart2,head,-circle3distance[count]);
-        vecAddTo(circlestart,circlestart2);
-        vecAddTo(circlestart,ship->posinfo.position);
-        if(circle3distance[count] > radius)
-        {
-            newrad = 2*radius - circle3distance[count];
-        }
-        else
-        {
-            newrad = circle3distance[count];
-        }
-       newrad = fsqrt(radius*radius - (radius - newrad)*(radius - newrad));
+    matPutVectIntoMatrixCol1(up, tmpmat);
+    matPutVectIntoMatrixCol2(right, tmpmat);
+    matPutVectIntoMatrixCol3(head, tmpmat);
 
-       //Turn off 2D primmode
-       primModeClear2();
-       rndLightingEnable(FALSE);
-       rndTextureEnable(FALSE);
+    hmatMakeHMatFromMat(&rotmat, &tmpmat);
+    //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
-       matPutVectIntoMatrixCol1(up,tmpmat);
-       matPutVectIntoMatrixCol2(right,tmpmat);
-       matPutVectIntoMatrixCol3(head,tmpmat);
+    glPushMatrix();
+    glMultMatrixf((GLfloat*)&rotmat);
 
-       hmatMakeHMatFromMat(&rotmat, &tmpmat);
-       //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+    primCircleOutline3(&circlestart, newrad, 32, 0, passedColour, Z_AXIS);
+    //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
+    //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
 
+    glPopMatrix();
+    //stop drawing circles
 
-       glPushMatrix();
-       glMultMatrixf((GLfloat *)&rotmat);
-
-       primCircleOutline3(&circlestart, newrad, 32, 0, passedColour, Z_AXIS);
-       //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
-       //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
-
-       glPopMatrix();
-       //stop drawing circles
-
-
-       //Turn on 2D primmode
-       primModeSet2();
-        count++;
-   }
-
+    //Turn on 2D primmode
+    primModeSet2();
+    count++;
+  }
 }
+
 //Radial Indicator 4  Circles pulsing to Outline a Sphere
 
 #define TO_CIRCLE4_SPEED    7500.0f
 #define TO_CIRCLE4_DELAY    0.5f
 #define TO_CIRCLE4_DELAY_SPACEING 0.05f
-
 
 real32 circle4_timeelapsed[TO_NUM_CIRCLES_3];
 real32 circle4_lasttime[TO_NUM_CIRCLES_3];
@@ -5245,95 +5281,91 @@ real32 circle4fastdistance[TO_NUM_CIRCLES_3];
 real32 circle4delay[TO_NUM_CIRCLES_3];
 
 //Draws a special radial display for the TO of special ships: Proximity Sensor
-void toDrawRadialIndicator4(ShipPtr ship, real32 radius, real32 scale,color passedColour)
+void toDrawRadialIndicator4(ShipPtr ship, real32 radius, real32 scale, color passedColour)
 {
+  hmatrix rotmat;
+  real32 newrad;
+  vector origin = {0.0, 0.0, 0.0};
+  vector up = {1.0, 0.0, 0.0};
+  vector right = {0.0, 1.0, 0.0};
+  vector head = {0.0, 0.0, 1.0};
+  sdword count;
+  matrix tmpmat;
+  vector circlestart, circlestart2;
 
-   hmatrix rotmat;
-   real32 newrad;
-   vector origin = {0.0, 0.0, 0.0};
-   vector up =    {1.0, 0.0, 0.0};
-   vector right = {0.0, 1.0, 0.0};
-   vector head =  {0.0, 0.0, 1.0};
-   sdword count;
-   matrix tmpmat;
-   vector circlestart,circlestart2;
+  count = 0;
 
-   count = 0;
+  while (count < TO_NUM_CIRCLES_3)
+  {
+    vecScalarMultiply(circlestart, head, radius);
 
-   while(count < TO_NUM_CIRCLES_3)
-   {
-        vecScalarMultiply(circlestart,head,radius);
+    circle4_timeelapsed[count] = universe.totaltimeelapsed - circle4_lasttime[count];
+    circle4_lasttime[count] = universe.totaltimeelapsed;
+    if (circle4delay[count] <= 0.0f)
+    {
+      circle4delay[count] = 0.0f;
+      circle4distance[count] += circle4_timeelapsed[count] * TO_CIRCLE4_SPEED;
+    }
+    else
+    {
+      circle4delay[count] -= circle4_timeelapsed[count];
+      count++;
+      continue;
+    }
+    if (circle4distance[count] > 2 * radius) //make faster :)    precalc diameter
+    {
+      circle4distance[count] = 0.0f;
+      if (count == 0)
+      {
+        circle4delay[count] = TO_CIRCLE4_DELAY;
+      }
+      else
+      {
+        circle4delay[count] = TO_CIRCLE4_DELAY_SPACEING + circle4delay[count - 1];
+      }
+      count++;
+      continue;
+    }
 
-        circle4_timeelapsed[count] = universe.totaltimeelapsed - circle4_lasttime[count];
-        circle4_lasttime[count] = universe.totaltimeelapsed;
-        if(circle4delay[count] <= 0.0f)
-        {
-            circle4delay[count] = 0.0f;
-            circle4distance[count] += circle4_timeelapsed[count]*TO_CIRCLE4_SPEED;
-        }
-        else
-        {
-            circle4delay[count] -= circle4_timeelapsed[count];
-            count++;
-            continue;
-        }
-        if(circle4distance[count] > 2*radius)      //make faster :)    precalc diameter
-        {
-            circle4distance[count] = 0.0f;
-            if(count == 0)
-            {
-                circle4delay[count] = TO_CIRCLE4_DELAY;
-            }
-            else
-            {
-                circle4delay[count] = TO_CIRCLE4_DELAY_SPACEING + circle4delay[count-1];
-            }
-            count++;
-            continue;
-        }
+    vecScalarMultiply(circlestart2, head, -circle4distance[count]);
+    vecAddTo(circlestart, circlestart2);
+    vecAddTo(circlestart, ship->posinfo.position);
+    if (circle3distance[count] > radius)
+    {
+      newrad = 2 * radius - circle4distance[count];
+    }
+    else
+    {
+      newrad = circle4distance[count];
+    }
+    newrad = fsqrt(radius*radius - (radius - newrad)*(radius - newrad));
 
-        vecScalarMultiply(circlestart2,head,-circle4distance[count]);
-        vecAddTo(circlestart,circlestart2);
-        vecAddTo(circlestart,ship->posinfo.position);
-        if(circle3distance[count] > radius)
-        {
-            newrad = 2*radius - circle4distance[count];
-        }
-        else
-        {
-            newrad = circle4distance[count];
-        }
-       newrad = fsqrt(radius*radius - (radius - newrad)*(radius - newrad));
+    //Turn off 2D primmode
+    primModeClear2();
+    rndLightingEnable(FALSE);
+    rndTextureEnable(FALSE);
 
-       //Turn off 2D primmode
-       primModeClear2();
-       rndLightingEnable(FALSE);
-       rndTextureEnable(FALSE);
+    matPutVectIntoMatrixCol1(up, tmpmat);
+    matPutVectIntoMatrixCol2(right, tmpmat);
+    matPutVectIntoMatrixCol3(head, tmpmat);
 
-       matPutVectIntoMatrixCol1(up,tmpmat);
-       matPutVectIntoMatrixCol2(right,tmpmat);
-       matPutVectIntoMatrixCol3(head,tmpmat);
+    hmatMakeHMatFromMat(&rotmat, &tmpmat);
+    //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
 
-       hmatMakeHMatFromMat(&rotmat, &tmpmat);
-       //hmatPutVectIntoHMatrixCol4(ship->posinfo.position, rotmat);
+    glPushMatrix();
+    glMultMatrixf((GLfloat*)&rotmat);
 
+    primCircleOutline3(&circlestart, newrad, 32, 0, passedColour, Z_AXIS);
+    //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
+    //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
 
-       glPushMatrix();
-       glMultMatrixf((GLfloat *)&rotmat);
+    glPopMatrix();
+    //stop drawing circles
 
-       primCircleOutline3(&circlestart, newrad, 32, 0, passedColour, Z_AXIS);
-       //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, X_AXIS);
-       //primCircleOutline3(&ship->posinfo.position, radius, 32, 0, TO_CROSS_COLOR1, Y_AXIS);
-
-       glPopMatrix();
-       //stop drawing circles
-
-
-       //Turn on 2D primmode
-       primModeSet2();
-        count++;
-   }
-
+    //Turn on 2D primmode
+    primModeSet2();
+    count++;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -5344,344 +5376,349 @@ void toDrawRadialIndicator4(ShipPtr ship, real32 radius, real32 scale,color pass
     Return      :
 ----------------------------------------------------------------------------*/
 sdword mrFrameCounter = 0;
+
 void mrRegionDraw(regionhandle reg)
 {
-    udword shiftBits;
-    static bool mrClearRenderEverything = FALSE;
-    sdword index;
+  udword shiftBits;
+  static bool mrClearRenderEverything = FALSE;
+  sdword index;
 
-    if (singlePlayerGame)
-    {
-        mrFrameCounter++;
-    }
-    if (aivRenderMainScreen)
-    {
-        //doing this directly for efficiency
-//        aivarValueSet(aivRenderMainScreen, mrRenderMainScreen);
-        aivRenderMainScreen->value = mrRenderMainScreen;
-    }
+  if (singlePlayerGame)
+  {
+    mrFrameCounter++;
+  }
+  if (aivRenderMainScreen)
+  {
+    //doing this directly for efficiency
+    //        aivarValueSet(aivRenderMainScreen, mrRenderMainScreen);
+    aivRenderMainScreen->value = mrRenderMainScreen;
+  }
 
-    if ((!mrRenderMainScreen) || nisBlackFade == 1.0f)
-    {
-        if (nisIsRunning && nisFullyScissored && rndScissorEnabled)
-        {
-            glEnable(GL_SCISSOR_TEST);
-            glScissor(0, NIS_LetterHeight, MAIN_WindowWidth, MAIN_WindowHeight - NIS_LetterHeight * 2);
-        }
-        if (mrClearRenderEverything)
-        {
-            mrClearRenderEverything = FALSE;
-            feRenderEverything = FALSE;
-        }
-        if (feRenderEverything)
-        {
-            mrClearRenderEverything = TRUE;
-        }
-        if (nisTextCardIndex)
-        {                                                   //render text cards on a black screen
-            nisTextCardListDraw();
-        }
-        if (nisSMPTECounter != NULL)
-        {
-            nisSMPTECounterDraw(thisNisPlaying, nisSMPTECounter);
-        }
-        for (index = 0; index < NIS_NumberStatics; index++)
-        {
-            if (nisStatic[index] != NULL)
-            {
-                nisStaticDraw(nisStatic[index]);
-            }
-        }
-
-        /*
-        if (!rndScissorEnabled)
-        {                                                   //if we can't scissor properly
-            rndDrawScissorBars(rndScissorEnabled);
-        }
-        */
-        return;
-    }
-
-    if (!glCapFastFeature(GL_BLEND))
-    {
-        if (mrWhiteOut)
-        {
-            rectangle rect = { 0,0,MAIN_WindowWidth,MAIN_WindowHeight };
-            sdword c;
-            real32 t;
-
-            if (mrWhiteOutT < 0.5f)
-            {
-                t = mrWhiteOutT * 2.0f;
-                c = (sdword)(t * 255.0f);
-                primRectSolid2(&rect, colRGB((70*c)>>8,(70*c)>>8,(255*c)>>8));
-            }
-            else
-            {
-                t = 2.0f * (mrWhiteOutT - 0.5f);
-                c = (sdword)(t * 155.0f);
-                primRectSolid2(&rect, colRGB(70+c,70+c,255));
-            }
-
-            return;
-        }
-    }
-
-    if (piePointSpecMode != PSM_Idle)
-    {                                                       //draw point spec
-        pieLineDrawCallback = pieAllShipsToPiePlateDraw;
-        piePlaneDrawCallback = piePlaneDraw;
-        pieMovementCursorDrawCallback = pieMovementCursorDraw;
-        rndPostObjectCallback = piePointSpecDraw;
-    }
-
+  if ((!mrRenderMainScreen) || nisBlackFade == 1.0f)
+  {
     if (nisIsRunning && nisFullyScissored && rndScissorEnabled)
     {
-        glEnable(GL_SCISSOR_TEST);
-        glScissor(0, NIS_LetterHeight, MAIN_WindowWidth, MAIN_WindowHeight - NIS_LetterHeight * 2);
+      glEnable(GL_SCISSOR_TEST);
+      glScissor(0, NIS_LetterHeight, MAIN_WindowWidth, MAIN_WindowHeight - NIS_LetterHeight * 2);
     }
-    if (nisCaptureCamera)
+    if (mrClearRenderEverything)
     {
-        mrCamera = nisCamera;
+      mrClearRenderEverything = FALSE;
+      feRenderEverything = FALSE;
     }
-    else if (gameIsRunning)
+    if (feRenderEverything)
     {
-        mrCamera = &(universe.mainCameraCommand.actualcamera);
-        ccControl(&universe.mainCameraCommand);
+      mrClearRenderEverything = TRUE;
     }
-    else
-    {
-        mrCamera = &defaultCamera;
-    }
-    rndMainViewRender(mrCamera);
-
-    if (feStack[feStackIndex].screen == NULL)
-        mouseCursorTextDraw();
-
-    rndTextureEnable(FALSE);
-    glDisable(GL_TEXTURE_2D);
-
-    if (!thisNisPlaying)
-    {
-        mrTacticalOverlayState(utyCapsLockToggleState());   //make sure we have the right TO state
-    }
-    if (mrDrawTactical)
-    {                                                       //need better key mechanism
-        rndTextureEnable(FALSE);
-        glDisable(GL_TEXTURE_2D);
-
-        toAllShipsDraw();                                   //draw tactical overlays
-        toLegendDraw();                                     //draw legend for overlays
-    }
-
-    selSelectedDraw();                                      //draw overlays for selected ships, if any
-    if (mrHoldLeft == mrSelectHold)                         //and then draw the current selection progress
-    {
-        selSelectingDraw();
-        primRectOutline2(&mrSelectionRect, 1, TW_SELECT_BOX_COLOR);
-    }
-
-#if SP_DEBUGKEYS
-    kasDebugDraw();
-#endif
-
-    if (singlePlayerGame)
-    {
-        objectiveDrawStatus();
-        kasfPopupTextDraw();
-    }
-
     if (nisTextCardIndex)
     {
-        nisTextCardListDraw();
+      //render text cards on a black screen
+      nisTextCardListDraw();
     }
-
     if (nisSMPTECounter != NULL)
     {
-        nisSMPTECounterDraw(thisNisPlaying, nisSMPTECounter);
+      nisSMPTECounterDraw(thisNisPlaying, nisSMPTECounter);
     }
     for (index = 0; index < NIS_NumberStatics; index++)
     {
-        if (nisStatic[index] != NULL)
-        {
-            nisStaticDraw(nisStatic[index]);
-        }
+      if (nisStatic[index] != NULL)
+      {
+        nisStaticDraw(nisStatic[index]);
+      }
     }
 
-    //glDisable(GL_SCISSOR_TEST);
-
-    //this should be reworked to use the actual formation CSM
-
-    dbgAssert(mrFormationFont != FONT_InvalidFontHandle);
-    if (mrDrawFormation && (!((tutorial==TUTORIAL_ONLY) && !tutEnable.bFormation)))
-    {
-        fonthandle oldFont = fontMakeCurrent(mrFormationFont);
-        fontPrint(0, 0, colWhite, TypeOfFormationToNiceStr(mrNewFormation));
-
-        if (universe.totaltimeelapsed - mrDrawFormationTime >= MR_FormationDelay)
-            mrDrawFormation = FALSE;
-        fontMakeCurrent(oldFont);
+    /*
+    if (!rndScissorEnabled)
+    {                                                   //if we can't scissor properly
+        rndDrawScissorBars(rndScissorEnabled);
     }
+    */
+    return;
+  }
 
-    if (printCaptainMessage)
+  if (!glCapFastFeature(GL_BLEND))
+  {
+    if (mrWhiteOut)
     {
-        fonthandle fhSave;
-        udword y;
+      rectangle rect = {0, 0, MAIN_WindowWidth, MAIN_WindowHeight};
+      sdword c;
+      real32 t;
 
-        y = mainWindowHeight/2 - ((fontHeight("W") + 4)*numPlayerDropped)/2 - fontHeight("W") - 6;
+      if (mrWhiteOutT < 0.5f)
+      {
+        t = mrWhiteOutT * 2.0f;
+        c = (sdword)(t * 255.0f);
+        primRectSolid2(&rect, colRGB((70*c)>>8, (70*c)>>8, (255*c)>>8));
+      }
+      else
+      {
+        t = 2.0f * (mrWhiteOutT - 0.5f);
+        c = (sdword)(t * 155.0f);
+        primRectSolid2(&rect, colRGB(70+c, 70+c, 255));
+      }
 
-        fhSave = fontMakeCurrent(mrBigFont);
-
-        fontPrintCentre(y,colWhite,strGetString(strCaptainTransfering));
-
-        fontMakeCurrent(fhSave);
+      return;
     }
+  }
 
-    if ((multiPlayerGame) && (numPlayerDropped>0))
+  if (piePointSpecMode != PSM_Idle)
+  {
+    //draw point spec
+    pieLineDrawCallback = pieAllShipsToPiePlateDraw;
+    piePlaneDrawCallback = piePlaneDraw;
+    pieMovementCursorDrawCallback = pieMovementCursorDraw;
+    rndPostObjectCallback = piePointSpecDraw;
+  }
+
+  if (nisIsRunning && nisFullyScissored && rndScissorEnabled)
+  {
+    glEnable(GL_SCISSOR_TEST);
+    glScissor(0, NIS_LetterHeight, MAIN_WindowWidth, MAIN_WindowHeight - NIS_LetterHeight * 2);
+  }
+  if (nisCaptureCamera)
+  {
+    mrCamera = nisCamera;
+  }
+  else if (gameIsRunning)
+  {
+    mrCamera = &(universe.mainCameraCommand.actualcamera);
+    ccControl(&universe.mainCameraCommand);
+  }
+  else
+  {
+    mrCamera = &defaultCamera;
+  }
+  rndMainViewRender(mrCamera);
+
+  if (feStack[feStackIndex].screen == NULL) mouseCursorTextDraw();
+
+  rndTextureEnable(FALSE);
+  glDisable(GL_TEXTURE_2D);
+
+  if (!thisNisPlaying)
+  {
+    mrTacticalOverlayState(utyCapsLockToggleState()); //make sure we have the right TO state
+  }
+  if (mrDrawTactical)
+  {
+    //need better key mechanism
+    rndTextureEnable(FALSE);
+    glDisable(GL_TEXTURE_2D);
+
+    toAllShipsDraw(); //draw tactical overlays
+    toLegendDraw(); //draw legend for overlays
+  }
+
+  selSelectedDraw(); //draw overlays for selected ships, if any
+  if (mrHoldLeft == mrSelectHold) //and then draw the current selection progress
+  {
+    selSelectingDraw();
+    primRectOutline2(&mrSelectionRect, 1, TW_SELECT_BOX_COLOR);
+  }
+
+#if SP_DEBUGKEYS
+  kasDebugDraw();
+#endif
+
+  if (singlePlayerGame)
+  {
+    objectiveDrawStatus();
+    kasfPopupTextDraw();
+  }
+
+  if (nisTextCardIndex)
+  {
+    nisTextCardListDraw();
+  }
+
+  if (nisSMPTECounter != NULL)
+  {
+    nisSMPTECounterDraw(thisNisPlaying, nisSMPTECounter);
+  }
+  for (index = 0; index < NIS_NumberStatics; index++)
+  {
+    if (nisStatic[index] != NULL)
     {
-        if (universe.totaltimeelapsed < (printTimeout + TIMEOUT_TIME))
-        {
-            udword y;
-            char   temp[80];
-            fonthandle fhSave;
-
-            fhSave = fontMakeCurrent(mrBigFont);
-            y = mainWindowHeight/2 - ((fontHeight("W") + 4)*numPlayerDropped)/2;
-
-            for (index=0;index<numPlayerDropped;index++)
-            {
-                sprintf(temp, "%s %s", playerNames[playersDropped[index]], (playersReadyToGo[index] == PLAYER_QUIT) ? strGetString(strQuit) : strGetString(strDroppedOut));
-                fontPrintCentre(y,colWhite,temp);
-                y += fontHeight("W") + 4;
-            }
-
-            fontMakeCurrent(fhSave);
-        }
-        else
-        {
-            numPlayerDropped=0;
-        }
+      nisStaticDraw(nisStatic[index]);
     }
+  }
 
-    if ((mrFormationName != NULL) && (!((tutorial==TUTORIAL_ONLY) && !tutEnable.bFormation)))                            //if changing formations
+  //glDisable(GL_SCISSOR_TEST);
+
+  //this should be reworked to use the actual formation CSM
+
+  dbgAssert(mrFormationFont != FONT_InvalidFontHandle);
+  if (mrDrawFormation && (!((tutorial == TUTORIAL_ONLY) && !tutEnable.bFormation)))
+  {
+    fonthandle oldFont = fontMakeCurrent(mrFormationFont);
+    fontPrint(0, 0, colWhite, TypeOfFormationToNiceStr(mrNewFormation));
+
+    if (universe.totaltimeelapsed - mrDrawFormationTime >= MR_FormationDelay) mrDrawFormation = FALSE;
+    fontMakeCurrent(oldFont);
+  }
+
+  if (printCaptainMessage)
+  {
+    fonthandle fhSave;
+    udword y;
+
+    y = mainWindowHeight / 2 - ((fontHeight("W") + 4) * numPlayerDropped) / 2 - fontHeight("W") - 6;
+
+    fhSave = fontMakeCurrent(mrBigFont);
+
+    fontPrintCentre(y,colWhite,strGetString(strCaptainTransfering));
+
+    fontMakeCurrent(fhSave);
+  }
+
+  if ((multiPlayerGame) && (numPlayerDropped > 0))
+  {
+    if (universe.totaltimeelapsed < (printTimeout + TIMEOUT_TIME))
     {
-        //fontPrint(0, 0, colWhite, mrFormationName);
-        if (universe.totaltimeelapsed - mrFormationTime >= MR_FormationDelay)
-        {                                                   //if on this formation long enough
-            char msgName[128];
+      udword y;
+      char temp[80];
+      fonthandle fhSave;
 
-            //mrFormationName = TypeOfFormationToStr(mrNewFormation);
-            mrFormationTime = universe.totaltimeelapsed;
+      fhSave = fontMakeCurrent(mrBigFont);
+      y = mainWindowHeight / 2 - ((fontHeight("W") + 4) * numPlayerDropped) / 2;
 
-            makeShipsFormationCapable((SelectCommand *)&selSelected);
-            if(selSelected.numShips >0)
-            {
-                // check again if mothership or carrier in - don't want them in delta, etc.
-                if (MothershipOrCarrierIndexInSelection((SelectCommand *)&selSelected) >= 0)
-                {
-                    mrNewFormation = PARADE_FORMATION_FLAG;
-                }
+      for (index = 0; index < numPlayerDropped; index++)
+      {
+        sprintf(temp, "%s %s", playerNames[playersDropped[index]],
+                (playersReadyToGo[index] == PLAYER_QUIT) ? strGetString(strQuit) : strGetString(strDroppedOut));
+        fontPrintCentre(y,colWhite, temp);
+        y += fontHeight("W") + 4;
+      }
 
-                strcpy(msgName, "Game_Formation_");
-                if (mrNewFormation == PARADE_FORMATION_FLAG)
-                {
-                    strcat(msgName, strGetString(strPARADE_FORMATION));
-                }
-                else
-                {
-                    strcat(msgName, TypeOfFormationToStr(mrNewFormation));
-                }
-                tutGameMessage(msgName);
-
-                mrFormationName = NULL;                         //no longer selecting formations
-                if (mrNewFormation == PARADE_FORMATION_FLAG)
-                {
-                    speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, PICKET_FORMATION);
-                    clWrapSetMilitaryParade(&universe.mainCommandLayer,(SelectCommand *)&selSelected);
-                }
-                else
-                {
-                    speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, mrNewFormation);
-                    clWrapFormation(&universe.mainCommandLayer,     //set new formation
-                        (SelectCommand *)&selSelected,mrNewFormation);
-                }
-            }
-        }
-    }
-
-    if (gMessage[0].message[0] != (char)NULL)
-    {
-        mrCommandMessageDraw();
-    }
-
-    mrBigMessageDraw();
-
-    //draw the bearing numbers on the horizon line
-    if (smTickTextIndex > 0)
-    {
-        smTickTextDraw();
-    }
-
-    //compute animating stipple pattern every time mainrgn is drawn
-    pieLineStippleCounter += pieLineStippleSpeed;
-    shiftBits = ((udword)pieLineStippleCounter) % 16;
-    pieStipplePattern = pieLineStipple | ((udword)pieLineStipple << 16);
-    if ((sdword)shiftBits < 0)
-    {
-        pieStipplePattern >>= 16 - shiftBits;
+      fontMakeCurrent(fhSave);
     }
     else
     {
-        pieStipplePattern >>= shiftBits;
+      numPlayerDropped = 0;
     }
+  }
 
-    //draw a big black rectangle to do a fade between the scissor bars
-#define NIS_EXCESSSCISSORMARGIN     7       //!!! Keith fix this
-    if (nisBlackFade != 0.0f)
-    {                                                       //if there is some sort of NIS fade going down
-        sdword y;
-        if (nisScissorFade != 0.0f)
-        {
-            y = (sdword)((real32)NIS_LetterHeight * nisScissorFade);
-        }
-        else
-        {
-            y = NIS_LetterHeight;
-        }
-        glEnable(GL_BLEND);
-        glColor4f(0.0f, 0.0f, 0.0f, nisBlackFade);
-        glBegin(GL_QUADS);
-        glVertex2f(primScreenToGLX(-1), primScreenToGLY(y - NIS_EXCESSSCISSORMARGIN));
-        glVertex2f(primScreenToGLX(-1), primScreenToGLY(MAIN_WindowHeight - y + NIS_EXCESSSCISSORMARGIN));
-        glVertex2f(primScreenToGLX(MAIN_WindowWidth), primScreenToGLY(MAIN_WindowHeight - y + NIS_EXCESSSCISSORMARGIN));
-        glVertex2f(primScreenToGLX(MAIN_WindowWidth), primScreenToGLY(y - NIS_EXCESSSCISSORMARGIN));
-        glEnd();
-        glDisable(GL_BLEND);
-    }
-
-    if (mrWhiteOut)
+  if ((mrFormationName != NULL) && (!((tutorial == TUTORIAL_ONLY) && !tutEnable.bFormation))) //if changing formations
+  {
+    //fontPrint(0, 0, colWhite, mrFormationName);
+    if (universe.totaltimeelapsed - mrFormationTime >= MR_FormationDelay)
     {
-        rectangle rect = { -1,0,MAIN_WindowWidth,MAIN_WindowHeight };
-        sdword c;
-        real32 t;
+      //if on this formation long enough
+      char msgName[128];
 
-        if (mrWhiteOutT < 0.5f)
+      //mrFormationName = TypeOfFormationToStr(mrNewFormation);
+      mrFormationTime = universe.totaltimeelapsed;
+
+      makeShipsFormationCapable((SelectCommand*)&selSelected);
+      if (selSelected.numShips > 0)
+      {
+        // check again if mothership or carrier in - don't want them in delta, etc.
+        if (MothershipOrCarrierIndexInSelection((SelectCommand*)&selSelected) >= 0)
         {
-            t = mrWhiteOutT * 2.0f;
-            c = (sdword)(t * 255.0f);
-            glEnable(GL_BLEND);
-            rndAdditiveBlends(TRUE);
-            primRectSolid2(&rect, colRGBA(70,70,255,c));
-            rndAdditiveBlends(FALSE);
-            glDisable(GL_BLEND);
+          mrNewFormation = PARADE_FORMATION_FLAG;
+        }
+
+        strcpy(msgName, "Game_Formation_");
+        if (mrNewFormation == PARADE_FORMATION_FLAG)
+        {
+          strcat(msgName, strGetString(strPARADE_FORMATION));
         }
         else
         {
-            t = 2.0f * (mrWhiteOutT - 0.5f);
-            c = (sdword)((1.0f - t) * 255.0f);
-            primRectSolid2(&rect, colRGB((70*c)>>8,(70*c)>>8,(255*c)>>8));
+          strcat(msgName, TypeOfFormationToStr(mrNewFormation));
         }
+        tutGameMessage(msgName);
+
+        mrFormationName = NULL; //no longer selecting formations
+        if (mrNewFormation == PARADE_FORMATION_FLAG)
+        {
+          speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, PICKET_FORMATION);
+          clWrapSetMilitaryParade(&universe.mainCommandLayer, (SelectCommand*)&selSelected);
+        }
+        else
+        {
+          speechEvent(selSelected.ShipPtr[0], COMM_SetFormation, mrNewFormation);
+          clWrapFormation(&universe.mainCommandLayer, //set new formation
+                          (SelectCommand*)&selSelected, mrNewFormation);
+        }
+      }
     }
+  }
+
+  if (gMessage[0].message[0] != (char)NULL)
+  {
+    mrCommandMessageDraw();
+  }
+
+  mrBigMessageDraw();
+
+  //draw the bearing numbers on the horizon line
+  if (smTickTextIndex > 0)
+  {
+    smTickTextDraw();
+  }
+
+  //compute animating stipple pattern every time mainrgn is drawn
+  pieLineStippleCounter += pieLineStippleSpeed;
+  shiftBits = ((udword)pieLineStippleCounter) % 16;
+  pieStipplePattern = pieLineStipple | ((udword)pieLineStipple << 16);
+  if ((sdword)shiftBits < 0)
+  {
+    pieStipplePattern >>= 16 - shiftBits;
+  }
+  else
+  {
+    pieStipplePattern >>= shiftBits;
+  }
+
+  //draw a big black rectangle to do a fade between the scissor bars
+#define NIS_EXCESSSCISSORMARGIN     7       //!!! Keith fix this
+  if (nisBlackFade != 0.0f)
+  {
+    //if there is some sort of NIS fade going down
+    sdword y;
+    if (nisScissorFade != 0.0f)
+    {
+      y = (sdword)((real32)NIS_LetterHeight * nisScissorFade);
+    }
+    else
+    {
+      y = NIS_LetterHeight;
+    }
+    glEnable(GL_BLEND);
+    glColor4f(0.0f, 0.0f, 0.0f, nisBlackFade);
+    glBegin(GL_QUADS);
+    glVertex2f(primScreenToGLX(-1), primScreenToGLY(y - NIS_EXCESSSCISSORMARGIN));
+    glVertex2f(primScreenToGLX(-1), primScreenToGLY(MAIN_WindowHeight - y + NIS_EXCESSSCISSORMARGIN));
+    glVertex2f(primScreenToGLX(MAIN_WindowWidth), primScreenToGLY(MAIN_WindowHeight - y + NIS_EXCESSSCISSORMARGIN));
+    glVertex2f(primScreenToGLX(MAIN_WindowWidth), primScreenToGLY(y - NIS_EXCESSSCISSORMARGIN));
+    glEnd();
+    glDisable(GL_BLEND);
+  }
+
+  if (mrWhiteOut)
+  {
+    rectangle rect = {-1, 0, MAIN_WindowWidth, MAIN_WindowHeight};
+    sdword c;
+    real32 t;
+
+    if (mrWhiteOutT < 0.5f)
+    {
+      t = mrWhiteOutT * 2.0f;
+      c = (sdword)(t * 255.0f);
+      glEnable(GL_BLEND);
+      rndAdditiveBlends(TRUE);
+      primRectSolid2(&rect, colRGBA(70, 70, 255, c));
+      rndAdditiveBlends(FALSE);
+      glDisable(GL_BLEND);
+    }
+    else
+    {
+      t = 2.0f * (mrWhiteOutT - 0.5f);
+      c = (sdword)((1.0f - t) * 255.0f);
+      primRectSolid2(&rect, colRGB((70*c)>>8, (70*c)>>8, (255*c)>>8));
+    }
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -5693,13 +5730,13 @@ void mrRegionDraw(regionhandle reg)
 ----------------------------------------------------------------------------*/
 void mrReset(void)
 {
-    mrHoldRight = mrHoldLeft = mrNULL;                      //in case player was band-boxing or rotating
-    mouseCursorShow();
-    piePointSpecMode = PSM_Idle;                             //in case player was moving
-    if (RGLtype == SWtype)
-    {
-        rglFeature(RGL_SPEEDY);
-    }
+  mrHoldRight = mrHoldLeft = mrNULL; //in case player was band-boxing or rotating
+  mouseCursorShow();
+  piePointSpecMode = PSM_Idle; //in case player was moving
+  if (RGLtype == SWtype)
+  {
+    rglFeature(RGL_SPEEDY);
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -5712,19 +5749,21 @@ void mrReset(void)
 ----------------------------------------------------------------------------*/
 void mrNISStarting(void)
 {
-    if (mrHoldLeft != mrNULL)
-    {                                                       //if player is selecting
-        mrSelectionRect.x0 = mrSelectionRect.x1 =           //selecting nothing
-            mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-        selRectNone();
-        mrHoldLeft = mrNULL;
-    }
-    if (mrHoldRight != mrNULL)
-    {                                                       //if rotating mouse
-        mrHoldRight = mrNULL;                               //stop it!
-    }
-    mrSaveTactical = mrDrawTactical;                        //turn off the tactical overlay
-    mrDrawTactical = FALSE;
+  if (mrHoldLeft != mrNULL)
+  {
+    //if player is selecting
+    mrSelectionRect.x0 = mrSelectionRect.x1 = //selecting nothing
+      mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+    selRectNone();
+    mrHoldLeft = mrNULL;
+  }
+  if (mrHoldRight != mrNULL)
+  {
+    //if rotating mouse
+    mrHoldRight = mrNULL; //stop it!
+  }
+  mrSaveTactical = mrDrawTactical; //turn off the tactical overlay
+  mrDrawTactical = FALSE;
 }
 
 /*-----------------------------------------------------------------------------
@@ -5737,18 +5776,20 @@ void mrNISStarting(void)
 ----------------------------------------------------------------------------*/
 void mrNISStopping(void)
 {
-    if (mrHoldLeft != mrNULL)
-    {                                                       //if player is selecting
-        mrSelectionRect.x0 = mrSelectionRect.x1 =           //selecting nothing
-            mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
-        selRectNone();
-        mrHoldLeft = mrNULL;
-    }
-    if (mrHoldRight != mrNULL)
-    {                                                       //if rotating mouse
-        mrHoldRight = mrNULL;                               //stop it!
-    }
-    mrDrawTactical = mrSaveTactical;                        //turn on the tactical overlay if it was on before
+  if (mrHoldLeft != mrNULL)
+  {
+    //if player is selecting
+    mrSelectionRect.x0 = mrSelectionRect.x1 = //selecting nothing
+      mrSelectionRect.y0 = mrSelectionRect.y1 = 0;
+    selRectNone();
+    mrHoldLeft = mrNULL;
+  }
+  if (mrHoldRight != mrNULL)
+  {
+    //if rotating mouse
+    mrHoldRight = mrNULL; //stop it!
+  }
+  mrDrawTactical = mrSaveTactical; //turn on the tactical overlay if it was on before
 }
 
 /*-----------------------------------------------------------------------------
@@ -5758,12 +5799,12 @@ void mrNISStopping(void)
     Outputs     :
     Return      : void
 ----------------------------------------------------------------------------*/
-void mrShipDied(Ship *ship)
+void mrShipDied(Ship* ship)
 {
-    if (mrMothershipPtr == ship)
-    {
-        mrMothershipPtr = NULL;
-    }
+  if (mrMothershipPtr == ship)
+  {
+    mrMothershipPtr = NULL;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -5775,153 +5816,139 @@ void mrShipDied(Ship *ship)
 ----------------------------------------------------------------------------*/
 void mrTacticalOverlayState(bool bTactical)
 {
-    if (kbKeyBoundToCommand(kbTACTICAL_OVERLAY)==CAPSLOCKKEY)
-    {
-        mrDrawTactical = bTactical;
-    }
+  if (kbKeyBoundToCommand(kbTACTICAL_OVERLAY) == CAPSLOCKKEY)
+  {
+    mrDrawTactical = bTactical;
+  }
 }
 
 #if MR_KEYBOARD_CHEATS
 void mrAddResources(void)
 {
-    #define MR_RESOURCE_INCREASE 1000
+#define MR_RESOURCE_INCREASE 1000
 
-    dbgMessage("\nAdding Resources");
-    universe.curPlayerPtr->resourceUnits += MR_RESOURCE_INCREASE;
+  dbgMessage("\nAdding Resources");
+  universe.curPlayerPtr->resourceUnits += MR_RESOURCE_INCREASE;
 }
 
 void mrAllTechnology(void)
 {
-    dbgMessage("\nAdding All Technologies");
-    rmInitializeResearchStruct(universe.curPlayerPtr,TRUE,TECH_ALLTECHNOLOGY);
+  dbgMessage("\nAdding All Technologies");
+  rmInitializeResearchStruct(universe.curPlayerPtr,TRUE,TECH_ALLTECHNOLOGY);
 }
 
 extern bool cmCheapShips;
+
 void mrCheapShips(void)
 {
-    cmCheapShips = !cmCheapShips;
-    if (cmCheapShips)
-        dbgMessage("\nCheap Ships On");
-    else
-        dbgMessage("\nCheap Ships Off");
-
+  cmCheapShips = !cmCheapShips;
+  if (cmCheapShips) dbgMessage("\nCheap Ships On");
+  else dbgMessage("\nCheap Ships Off");
 }
 
 void mrToggleAI(void)
 {
-    mrNoAI = !mrNoAI;
-    if (mrNoAI)
-        dbgMessage("\nComputer AI On");
-    else
-        dbgMessage("\nComputer AI Off");
+  mrNoAI = !mrNoAI;
+  if (mrNoAI) dbgMessage("\nComputer AI On");
+  else dbgMessage("\nComputer AI Off");
 }
-
 
 void mrAsteroids(void)
 {
-
-    dbgMessage("\nAsteroids");
-    mrTradeStuffTest(NULL, NULL);
+  dbgMessage("\nAsteroids");
+  mrTradeStuffTest(NULL, NULL);
 }
 
 bool gMosaic = 0;
+
 void mrBackground(void)
 {
-    gMosaic = !gMosaic;
+  gMosaic = !gMosaic;
 }
 
 void mrFilter(void)
 {
-    texLinearFiltering = !texLinearFiltering;
-    trFilterEnable(texLinearFiltering);
+  texLinearFiltering = !texLinearFiltering;
+  trFilterEnable(texLinearFiltering);
 }
 
 #define MR_DEBUG_SIZE 16
 #define MR_SINGLEPLAYER     0x0001      //allow in singleplayer
 #define MR_NETGAME          0x0002      //allow in netgames
 
-typedef void (*debugFunc)(void);    //callback function
-
+typedef void (*debugFunc)(void); //callback function
 
 typedef struct debugStructX
 {
-    char *string;
-    debugFunc callback;
-    udword mask;
-}
-debugStruct;
+  char* string;
+  debugFunc callback;
+  udword mask;
+} debugStruct;
 
 debugStruct mrDebugFunctions[] = {
-    //for now, don't use QWIOGJN in the string - they're intercepted elsewhere
+  //for now, don't use QWIOGJN in the string - they're intercepted elsewhere
 
-    //backwards string,        callback,             permission masks
+  //backwards string,        callback,             permission masks
 
-    {"YMMUY",                   mrAddResources,      MR_SINGLEPLAYER},
-    {"HCETLLA",                 mrAllTechnology,     MR_SINGLEPLAYER},
-    {"PAEHC",                   mrCheapShips,        MR_SINGLEPLAYER},
-    {"YMMUD",                   mrToggleAI,          MR_SINGLEPLAYER},
-    {"RETSA",                   mrAsteroids,         0},
-    {"YVURJ",                   mrBackground,        MR_SINGLEPLAYER | MR_NETGAME},
-    {"RTLF",                    mrFilter,            MR_SINGLEPLAYER | MR_NETGAME},
-    {"",                        NULL,                0},
+  {"YMMUY", mrAddResources, MR_SINGLEPLAYER},
+  {"HCETLLA", mrAllTechnology, MR_SINGLEPLAYER},
+  {"PAEHC", mrCheapShips, MR_SINGLEPLAYER},
+  {"YMMUD", mrToggleAI, MR_SINGLEPLAYER},
+  {"RETSA", mrAsteroids, 0},
+  {"YVURJ", mrBackground, MR_SINGLEPLAYER | MR_NETGAME},
+  {"RTLF", mrFilter, MR_SINGLEPLAYER | MR_NETGAME},
+  {"", NULL, 0},
 };
-
-
-
-
 
 char mrDebugKeyBuffer[MR_DEBUG_SIZE];
 sdword mrDebugPointer;
-
-
 
 bool mrPlayerHasCheated = FALSE;
 
 void mrScanDebugCodes(sdword ID)
 {
-    sdword i,j,k;
-    bool match;
+  sdword i, j, k;
+  bool match;
 
-    mrDebugPointer = (mrDebugPointer+1) & (MR_DEBUG_SIZE-1);
-    mrDebugKeyBuffer[mrDebugPointer] = ID;
+  mrDebugPointer = (mrDebugPointer + 1) & (MR_DEBUG_SIZE - 1);
+  mrDebugKeyBuffer[mrDebugPointer] = ID;
 
-    for (i=0; mrDebugFunctions[i].callback!=NULL; i++)
+  for (i = 0; mrDebugFunctions[i].callback != NULL; i++)
+  {
+    match = TRUE;
+    for (k = 0, j = mrDebugPointer; mrDebugFunctions[i].string[k] > 0; k++, j = (j + MR_DEBUG_SIZE - 1) & (MR_DEBUG_SIZE
+           - 1))
     {
-        match = TRUE;
-        for (k=0,j = mrDebugPointer; mrDebugFunctions[i].string[k]>0; k++,j=(j+MR_DEBUG_SIZE-1) & (MR_DEBUG_SIZE-1))
-        {
-            if (mrDebugKeyBuffer[j] != mrDebugFunctions[i].string[k])
-            {
-                match = FALSE;
-                break;
-            }
-        }
-        if (match)
-        {
-            if (singlePlayerGame)
-            {
-                if (!(mrDebugFunctions[i].mask & MR_SINGLEPLAYER))
-                {
-                    return;
-                }
-            }
-
-            if (multiPlayerGame)
-            {
-                if (!(mrDebugFunctions[i].mask & MR_NETGAME))
-                {
-                    return;
-                }
-            }
-
-            mrPlayerHasCheated = TRUE;
-            dbgMessage("\nDebug code entered");
-            //add SFX
-            (mrDebugFunctions[i].callback)();
-
-        }
-
+      if (mrDebugKeyBuffer[j] != mrDebugFunctions[i].string[k])
+      {
+        match = FALSE;
+        break;
+      }
     }
+    if (match)
+    {
+      if (singlePlayerGame)
+      {
+        if (!(mrDebugFunctions[i].mask & MR_SINGLEPLAYER))
+        {
+          return;
+        }
+      }
+
+      if (multiPlayerGame)
+      {
+        if (!(mrDebugFunctions[i].mask & MR_NETGAME))
+        {
+          return;
+        }
+      }
+
+      mrPlayerHasCheated = TRUE;
+      dbgMessage("\nDebug code entered");
+      //add SFX
+      (mrDebugFunctions[i].callback)();
+    }
+  }
 }
 
 #endif //MR_KEYBOARD_CHEATS

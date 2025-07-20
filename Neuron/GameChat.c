@@ -354,7 +354,7 @@ sdword gcParseChatEntry(char *message)
             for (index=0;index<universe.numPlayers;index++)
             {
                 gcRemoveAmpersands(ampremoved, playerNames[index]);
-                if (strnicmp(ampremoved,toname,i)==0)
+                if (_strnicmp(ampremoved,toname,i)==0)
                 {
                     userindex = index;
 

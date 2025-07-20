@@ -769,7 +769,7 @@ void spFindMap(char *MapName)
 
     for (index = 0; index < spNumberScenarios; index++)
     {
-        if (stricmp(spScenarios[index].title,MapName)==0)
+        if (_strcmpi(spScenarios[index].title,MapName)==0)
         {
             spCurrentSelected = index;
             break;

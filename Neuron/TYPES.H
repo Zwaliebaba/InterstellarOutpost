@@ -5,6 +5,8 @@
 #ifndef ___TYPES_H
 #define ___TYPES_H
 
+#include <windows.h>
+
 /*-------------------------------------------------------------------------
    Declare size of integers in bytes by compiler type
 --------------------------------------------------------------------------*/

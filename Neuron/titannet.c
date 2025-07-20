@@ -872,7 +872,7 @@ bool VersionFoundInValidVersions(char *myversion)
         if (!ptr)
             return FALSE;
 
-        if (stricmp(ptr,myversion) == 0)
+        if (_strcmpi(ptr,myversion) == 0)
         {
             return TRUE;
         }
@@ -900,7 +900,7 @@ bool titanCheckValidVersion(char *myversion)
 
 bool CheckNetworkVersionCompatibility(char *netversion)
 {
-    if (stricmp(netversion,networkVersion) == 0)
+    if (_strcmpi(netversion,networkVersion) == 0)
         return TRUE;
     else
         return FALSE;

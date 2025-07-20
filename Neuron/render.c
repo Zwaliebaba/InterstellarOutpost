@@ -97,7 +97,6 @@
 #include "subtitle.h"
 #include "tutor.h"
 #include "animatic.h"
-#include "bink.h"
 #include "StringsOnly.h"
 #include "mainrgn.h"
 #include "aiship.h"
@@ -2266,11 +2265,6 @@ void rndMainViewRenderFunction(Camera *camera)
 
     dbgAssert(camera != NULL); //verify parameters
 
-    if (!binkDonePlaying)
-    {                               //!!! can be cleaned up using the render function pointer
-        return;
-    }
-
     if (RGL)
     {
         rglFeature(RGL_LOCK);                               //exclusive lock on the framebuffer
@@ -2645,19 +2639,6 @@ dontdraw2:;
                                 if (dockLines) dockDrawSalvageInfo((SpaceObjRotImpTargGuidanceShipDerelict *)spaceobj);
 #endif
 
- /*
-                                switch (shipStaticInfo->shiprace)
-                                {
-                                    case R1:
-                                    case R2:
-                                        i = ((Ship *)spaceobj)->playerowner->playerIndex;
-                                        dbgAssert(i >= 0 && i < 8);//!!!
-                                        break;
-                                    default:
-                                        i = 0;
-                                        break;
-                                }
-*/
                                 i = ((Ship *)spaceobj)->colorScheme;
                                 dbgAssert(i >= 0 && i < TE_NumberPlayers);
                                 if (bitTest(spaceobj->flags,SOF_Cloaked))

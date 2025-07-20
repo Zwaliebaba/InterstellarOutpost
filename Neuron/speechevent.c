@@ -1496,7 +1496,7 @@ sdword speechEventQueue(void *object, sdword event, sdword var, sdword variation
 
         for (i = 0; i < MAX_RELIC_NAMES; i++)
         {
-            if (strnicmp(playerNames[ally], relicPlayerNames[i], MAX_PERSONAL_NAME_LEN) == 0)
+            if (_strnicmp(playerNames[ally], relicPlayerNames[i], MAX_PERSONAL_NAME_LEN) == 0)
             {
                 if (event == COMM_F_AllianceFormed)
                 {
@@ -1515,7 +1515,7 @@ sdword speechEventQueue(void *object, sdword event, sdword var, sdword variation
     {
         for (i = 0; i < MAX_RELIC_NAMES; i++)
         {
-            if (strnicmp(playerNames[var], relicPlayerNames[i], MAX_PERSONAL_NAME_LEN) == 0)
+            if (_strnicmp(playerNames[var], relicPlayerNames[i], MAX_PERSONAL_NAME_LEN) == 0)
             {
                 var = i;
                 break;

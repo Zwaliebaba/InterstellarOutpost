@@ -721,7 +721,7 @@ char CurDir[512], NewDir[512];
 
     GetCurrentDirectory(511, NewDir);
 
-    dbgAssert(stricmp(CurDir,NewDir) == 0);
+    dbgAssert(_strcmpi(CurDir,NewDir) == 0);
 
     // Load the bitmap image
     handle = fileOpen(hrImageName, FF_ReturnNULLOnFail);

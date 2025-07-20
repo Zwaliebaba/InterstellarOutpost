@@ -753,7 +753,7 @@ int bigPatch(char *oldfilename, char *newfilename, char *patchfilename, int cons
     // open patch (write)
     if (bigFileExists(patchfilename))
     {
-        unlink(patchfilename);
+        _unlink(patchfilename);
         if (bigFileExists(patchfilename))
         {
             if (consoleOutput)
@@ -983,7 +983,7 @@ int bigAdd(char *bigfilename, int numFiles, char *filenames[], int optCompressio
             {
                 if (consoleOutput)
                     printf("ERROR: Can't open filelist: %s\n", filelistName);
-                unlink(tempfilename);
+                _unlink(tempfilename);
                 free(moveFiles);
                 return 0;
             }
@@ -1053,7 +1053,7 @@ int bigAdd(char *bigfilename, int numFiles, char *filenames[], int optCompressio
                 else
                     moveFiles[f] = 0;
 
-                if (strcmpi(tempshortfilename, filename) && consoleOutput)
+                if (_strcmpi(tempshortfilename, filename) && consoleOutput)
                 {
                     printf(" (%s)", tempshortfilename);
                 }
@@ -1166,7 +1166,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
     // either update or create
     if (bigFileExists(bigfilename))
     {
-        unlink(bigfilename);
+        _unlink(bigfilename);
         if (bigFileExists(bigfilename))
         {
             if (consoleOutput)
@@ -1303,7 +1303,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
                             if (consoleOutput)
                                 printf("\nERROR: Can't find %s\n", filename);
                             fclose(bigFP);
-                            unlink(bigfilename);
+                            _unlink(bigfilename);
                             free(moveFiles);
                             return 0;
                         }
@@ -1321,7 +1321,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
                             if (consoleOutput)
                                 printf("ERROR: Can't read %s\n", filename);
                             fclose(bigFP);
-                            unlink(bigfilename);
+                            _unlink(bigfilename);
                             free(moveFiles);
                             return 0;
                         }
@@ -1385,7 +1385,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
                 if (pass == 2 && consoleOutput)
                 {
                     //printf("[pass %d of 2]", pass);  // don't mention the first passes
-                    if (strcmpi(tempshortfilename, filename))
+                    if (_strcmpi(tempshortfilename, filename))
                         printf("(%s) ", tempshortfilename);
                     printf("added\n");
                 }
@@ -1432,7 +1432,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
     if (!bigSort(bigfilename))
     {
         printf("\nERROR: Can't sort bigfile %s\n", bigfilename);
-        unlink(bigfilename);
+        _unlink(bigfilename);
         free(moveFiles);
         return 0;
     }
@@ -1606,7 +1606,7 @@ int bigAddFile(char *bigFilename, char *filename, char *storedFilename, int optC
         // with the same CRCs
         if (!bigFilenameRetrieve(&oldtoc, fileNum, oldfp, compareFilename))
             goto abort;
-        if (strcmpi(storedFilename, compareFilename))
+        if (_strcmpi(storedFilename, compareFilename))
         {
             if (consoleOutput)
                     printf("\nERROR: Can't add %s (same CRC as %s)\n",

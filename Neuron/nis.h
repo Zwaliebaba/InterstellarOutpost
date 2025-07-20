@@ -419,7 +419,7 @@ void nisStartup(void);
 void nisShutdown(void);
 
 //load/delete objects
-nisheader *nisLoad(char *fileName, char *scriptName);
+nisheader *nisLoad(char *fileName, const char *scriptName);
 void nisDelete(nisheader *header);
 
 //play an NIS

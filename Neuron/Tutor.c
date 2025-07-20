@@ -1,11 +1,4 @@
-/*
-
-    Tutor.c - Functions for the Tutorial System
-
-*/
-
 #include <windows.h>
-#include "glinc.h"
 #include <stdlib.h>
 #include <math.h>
 #include <stdio.h>
@@ -22,27 +15,22 @@
 #include "fontreg.h"
 #include "select.h"
 #include "texreg.h"
-#include "fontReg.h"
 #include "render.h"
 #include "mouse.h"
 #include "fastmath.h"
 #include "Tutor.h"
-#include "Utility.h"
 #include "consmgr.h"
 #include "cameracommand.h"
-#include "fastmath.h"
 #include "savegame.h"
 #include "collision.h"
 #include "gamepick.h"
 #include "main.h"
 #include "subtitle.h"
 #include "singleplayer.h"
-#include "speechevent.h"
 #include "soundevent.h"
 #include "file.h"
-#include "mainrgn.h"
 #include "taskbar.h"
-#include "..\\Generated\\tutorial1.h"
+#include "tutorial1.h"
 
 //hack to get the speech to work when game is paused
 bool FalkosFuckedUpTutorialFlag = FALSE;
@@ -1674,7 +1662,7 @@ long    i;
     i = 0;
     while(pTokenList[i][0])
     {
-        if(stricmp(pTokenList[i], pToken) == 0)
+        if(_strcmpi(pTokenList[i], pToken) == 0)
             return i;
         i++;
     }
@@ -2059,7 +2047,7 @@ long    StrIndex, Count;
     {
         for(i=0; i<tutGameMessageIndex; i++)
         {
-            if(stricmp(szToken, tutGameMessageList[i]) == 0)
+            if(_strcmpi(szToken, tutGameMessageList[i]) == 0)
                 RetVal = 1;
         }
         StrIndex = GetNextCommaDelimitedToken(NULL, szToken, StrIndex);

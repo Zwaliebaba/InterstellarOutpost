@@ -3839,7 +3839,7 @@ void kasfGateMoveToNearest(void)
 
     for (i = 0; i < LabelledVectorsUsed; ++i)
     {
-        if (!strnicmp(LabelledVectors[i]->label, "GATE", 4))
+        if (!_strnicmp(LabelledVectors[i]->label, "GATE", 4))
         {
             vecGrabVecFromHVec(loc, *(LabelledVectors[i]->hvector));
             temp = aiuFindDistanceSquared(shippos,loc);
@@ -3919,7 +3919,7 @@ sdword kasfGateShipsOutNearest(GrowSelection *ships)
 
     for (i = 0; i < LabelledVectorsUsed; ++i)
     {
-        if (!strnicmp(LabelledVectors[i]->label, "GATE", 4))
+        if (!_strnicmp(LabelledVectors[i]->label, "GATE", 4))
         {
             vecGrabVecFromHVec(loc, *(LabelledVectors[i]->hvector));
             temp = aiuFindDistanceSquared(

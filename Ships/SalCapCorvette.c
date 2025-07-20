@@ -1840,7 +1840,6 @@ reachedit:
             {
                 //not enough doods targetting this bizitch...play sound event
                 //with ye'old battler chatter of course
-    bloot:;
             }
         }
         spec->salvageState = SAL_DOCKINGSTATE1;
@@ -2078,7 +2077,6 @@ reachedit:
                 if(!salCapAreEnoughSalvagersTargettingThisTarget(ship,spec->target))
                 {
                     //not enough doods targetting this bizitch...play sound event
-    blooty:;
                 }
             }
         }

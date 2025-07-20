@@ -1390,7 +1390,7 @@ static void scriptSetAIPathCB(char *directory,char *field,void *dataToFillIn)
             label, &(point.x), &(point.y), &(point.z), openClosed, &pointNum, &numPoints) != 7)
         dbgFatalf(DBG_Loc,"Bad AIPath point definition: %s",field);
 
-    closed = !strcmpi(openClosed, "closed");
+    closed = !_strcmpi(openClosed, "closed");
 
     path = kasPathPtrNoErrorChecking(label);
     if (path == NULL)

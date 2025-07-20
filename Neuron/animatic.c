@@ -205,7 +205,7 @@ void animSubtitlesClear(void)
 {
   rectangle r;
 
-  if (subY1 < 0 || subY1 > (MAIN_WindowHeight >> 1))
+  if (subY1 < 0 || subY1 >(MAIN_WindowHeight >> 1))
   {
     return;
   }
@@ -288,46 +288,9 @@ void animBinkReverseRGBA(ubyte* surf)
 ----------------------------------------------------------------------------*/
 void animBinkDisplay3Dfx(binkDisplayCallback_proc callback)
 {
-    ubyte* fb;
-    sdword xOfs, yOfs;
-    sdword pitch;
-    ubyte* binkSurface = (ubyte*)binkGetSurface();
-
-    if (g_frame <= g_displayFrame)
-    {
-        return;
-    }
-    g_displayFrame = g_frame;
-
-    xOfs = (MAIN_WindowWidth  - 640) / 2;
-    yOfs = (MAIN_WindowHeight - 480) / 2;
-
-    fb = (ubyte*)sstGetFramebuffer(&pitch);
-    if (fb == NULL)
-    {
-        return;
-    }
-    callback(fb, pitch, xOfs, yOfs);
-    sstGetFramebuffer(NULL);
-
-    animSubtitlesDraw();
-
-    sstFlush();
-
-    animSubtitlesClear();
-}
-#endif
-
-/*-----------------------------------------------------------------------------
-    Name        : animBinkDisplay
-    Description : display callback for a frame of Bink video
-    Inputs      :
-    Outputs     :
-    Return      :
-----------------------------------------------------------------------------*/
-void animBinkDisplay(binkDisplayCallback_proc callback)
-{
+  ubyte* fb;
   sdword xOfs, yOfs;
+  sdword pitch;
   ubyte* binkSurface = (ubyte*)binkGetSurface();
 
   if (g_frame <= g_displayFrame)
@@ -336,32 +299,24 @@ void animBinkDisplay(binkDisplayCallback_proc callback)
   }
   g_displayFrame = g_frame;
 
-  //prepare binkSurface
-  callback(NULL, 0, 0, 0);
-
   xOfs = (MAIN_WindowWidth - 640) / 2;
   yOfs = (MAIN_WindowHeight - 480) / 2;
 
-  animBinkSetup(TRUE);
-  glRasterPos2f((real32)xOfs, (real32)yOfs);
-  switch (RGLtype)
+  fb = (ubyte*)sstGetFramebuffer(&pitch);
+  if (fb == NULL)
   {
-  case GLtype: glcDisplayRGBABackgroundScaled(binkSurface);
-    break;
-  case SWtype: glDrawPixels(640, 480, GL_RGBA16, GL_UNSIGNED_BYTE, binkSurface);
-    break;
-  case D3Dtype: animBinkReverseRGBA(binkSurface);
-    glDrawPixels(640, 480, GL_RGBA, GL_UNSIGNED_BYTE, binkSurface);
-    break;
-  default: dbgFatalf(DBG_Loc, "what's this RGLtype: %d [binkSimpleDisplayProc]", RGLtype);
+    return;
   }
-  animBinkSetup(FALSE);
+  callback(fb, pitch, xOfs, yOfs);
+  sstGetFramebuffer(NULL);
 
   animSubtitlesDraw();
-  rndFlush();
+
+  sstFlush();
 
   animSubtitlesClear();
 }
+#endif
 
 /*-----------------------------------------------------------------------------
     Name        : animLoadNISScript
@@ -441,44 +396,6 @@ nisheader* animLoadNISScript(char* scriptname)
 }
 
 /*-----------------------------------------------------------------------------
-    Name        : animGenericDecode
-    Description : callback once per frame decode
-    Inputs      : frame - current frame number of animation
-    Outputs     :
-    Return      :
-----------------------------------------------------------------------------*/
-void animBinkDecode(sdword frame)
-{
-  real32 framerate, timeElapsed;
-  nisheader* header;
-  nisevent* event;
-
-  g_frame = frame;
-
-  if (animScriptHeader == NULL)
-  {
-    return;
-  }
-
-  header = animScriptHeader;
-
-  framerate = binkFrameRate;
-  timeElapsed = (real32)frame / framerate;
-
-  event = &animScriptHeader->events[animCurrentEvent];
-  while (animCurrentEvent < header->nEvents && event->time <= timeElapsed)
-  {
-    dbgAssert(nisEventDispatch[event->code] != NULL);
-    nisEventDispatch[event->code](NULL, event);
-    animCurrentEvent++;
-    event++;
-  }
-
-  universe.totaltimeelapsed = timeElapsed;
-  subTitlesUpdate();
-}
-
-/*-----------------------------------------------------------------------------
     Name        : animBinkPlay
     Description : plays a Bink video file
     Inputs      : a, b - levels this video is playing between
@@ -524,32 +441,7 @@ bool animBinkPlay(sdword a, sdword b)
   soundEventStopMusic(0.0f);
   soundstopall(0.0f);
 
-  if (!binkInit(RGLtype))
-  {
-    return FALSE;
-  }
-
-  rndSetClearColor(colBlack);
-  rndClear();
-
-  mouseCursorHide();
-
-  g_timeElapsed = universe.totaltimeelapsed;
-  universe.totaltimeelapsed = 0.0f;
-
-  soundEventGetVolume(&animPreviousSFXVolume, &animPreviousSpeechVolume, &animPreviousMusicVolume);
-
-  rval = binkPlay(filename,
-#if USE_3DFX
-                    (gl3Dfx && sstLoaded()) ? animBinkDisplay3Dfx : animBinkDisplay,
-#else
-                  animBinkDisplay,
-#endif
-                  animBinkDecode, (trLitPaletteBits == 15) ? S_RGB555 : S_RGB565, FALSE, -1);
-
-  animBinkEnd();
-
-  return rval;
+  return FALSE;
 }
 
 /*-----------------------------------------------------------------------------
@@ -568,7 +460,6 @@ void animBinkEnd(void)
 
   rndClear();
 
-  binkCleanup();
   soundstopall(0.0);
   speechEventCleanup();
   subReset();

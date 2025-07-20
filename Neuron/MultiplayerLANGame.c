@@ -498,7 +498,7 @@ void *lgParseChatEntry(char *messageorig, bool preGameChat)
                 {
                     user = listGetStructOfNode(walk);
                     gcRemoveAmpersands(ampremoved, user->userName);
-                    if (strnicmp(ampremoved,toname,i)==0)
+                    if (_strnicmp(ampremoved,toname,i)==0)
                     {
                         // found a match so far
                         matched = user;
@@ -521,7 +521,7 @@ void *lgParseChatEntry(char *messageorig, bool preGameChat)
                 {
                     guser = listGetStructOfNode(walk);
                     gcRemoveAmpersands(ampremoved, guser->name);
-                    if (strnicmp(ampremoved,toname,i)==0)
+                    if (_strnicmp(ampremoved,toname,i)==0)
                     {
                         // found a match so far
                         gmatched = guser;
@@ -1170,7 +1170,7 @@ bool lgListOfGamesCompare(void *firststruct,void *secondstruct)
     switch (lgListOfGamesWindow->sorttype)
     {
         case LG_SortByGameName:
-            if ((i=wcsicmp( one->game.Name,two->game.Name)) > 0)
+            if ((i=_wcsicmp( one->game.Name,two->game.Name)) > 0)
                 return (lgListOfGamesWindow->sortOrder);
             else
             {
@@ -1195,7 +1195,7 @@ bool lgListOfGamesCompare(void *firststruct,void *secondstruct)
             wchar_t *onemapname = one->game.directoryCustomInfo.stringdata + 1+wcslen(one->game.directoryCustomInfo.stringdata);
             wchar_t *twomapname = two->game.directoryCustomInfo.stringdata + 1+wcslen(two->game.directoryCustomInfo.stringdata);
 
-            if ((i=wcsicmp( onemapname,twomapname)) > 0)
+            if ((i=_wcsicmp( onemapname,twomapname)) > 0)
                 return (lgListOfGamesWindow->sortOrder);
             else
             {

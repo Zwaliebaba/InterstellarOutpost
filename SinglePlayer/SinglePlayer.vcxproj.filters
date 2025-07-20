@@ -1,0 +1,39 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="Mission01.c" />
+    <ClCompile Include="Mission02.c" />
+    <ClCompile Include="Mission03.c" />
+    <ClCompile Include="Mission04.c" />
+    <ClCompile Include="Mission05.c" />
+    <ClCompile Include="Mission06.c" />
+    <ClCompile Include="Mission07.c" />
+    <ClCompile Include="Mission08.c" />
+    <ClCompile Include="Mission09.c" />
+    <ClCompile Include="Mission10.c" />
+    <ClCompile Include="Mission11.c" />
+    <ClCompile Include="Mission12.c" />
+    <ClCompile Include="Mission13.c" />
+    <ClCompile Include="Mission14.c" />
+    <ClCompile Include="Mission15.c" />
+    <ClCompile Include="Mission16.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Mission01.h" />
+    <ClInclude Include="Mission02.h" />
+    <ClInclude Include="Mission03.h" />
+    <ClInclude Include="Mission04.h" />
+    <ClInclude Include="Mission05.h" />
+    <ClInclude Include="Mission06.h" />
+    <ClInclude Include="Mission07.h" />
+    <ClInclude Include="Mission08.h" />
+    <ClInclude Include="Mission09.h" />
+    <ClInclude Include="Mission10.h" />
+    <ClInclude Include="Mission11.h" />
+    <ClInclude Include="Mission12.h" />
+    <ClInclude Include="Mission13.h" />
+    <ClInclude Include="Mission14.h" />
+    <ClInclude Include="Mission15.h" />
+    <ClInclude Include="Mission16.h" />
+  </ItemGroup>
+</Project>

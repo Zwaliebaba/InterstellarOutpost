@@ -40,6 +40,8 @@ typedef struct
 void dockDrawDockInfo(Ship *ship);
 #endif
 
+void dockDrawDockInfo(Ship *ship);
+
 void dockInitializeCustomFunctions(ShipStaticInfo *statinfo,ShipType type,ShipRace race);
 
 sdword dockFindDockIndex(char *name,DockStaticInfo *dockstaticinfo);

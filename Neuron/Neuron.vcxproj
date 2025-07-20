@@ -125,7 +125,6 @@
     <ClCompile Include="LOD.c" />
     <ClCompile Include="LZSS.C" />
     <ClCompile Include="madLinkIn.c" />
-    <ClCompile Include="main.c" />
     <ClCompile Include="mainrgn.c" />
     <ClCompile Include="matrix.c" />
     <ClCompile Include="Md52.cpp" />
@@ -321,7 +320,6 @@
     <ClInclude Include="LZSS.h" />
     <ClInclude Include="madLinkIn.h" />
     <ClInclude Include="madLinkInDefs.h" />
-    <ClInclude Include="main.h" />
     <ClInclude Include="mainrgn.h" />
     <ClInclude Include="mainswitches.h" />
     <ClInclude Include="matrix.h" />
@@ -439,7 +437,7 @@
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
@@ -506,6 +504,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)Ships;$(SolutionDir)SinglePlayer;$(SolutionDir)Tutorials;$(SolutionDir)InterstellarOutpost</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>

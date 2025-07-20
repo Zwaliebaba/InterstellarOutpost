@@ -60,9 +60,6 @@
     <ClCompile Include="LinkStart.c">
       <Filter>Win32</Filter>
     </ClCompile>
-    <ClCompile Include="main.c">
-      <Filter>Win32</Filter>
-    </ClCompile>
     <ClCompile Include="mainrgn.c">
       <Filter>Win32</Filter>
     </ClCompile>
@@ -609,9 +606,6 @@
       <Filter>Win32</Filter>
     </ClInclude>
     <ClInclude Include="LinkLimits.h">
-      <Filter>Win32</Filter>
-    </ClInclude>
-    <ClInclude Include="main.h">
       <Filter>Win32</Filter>
     </ClInclude>
     <ClInclude Include="mainrgn.h">

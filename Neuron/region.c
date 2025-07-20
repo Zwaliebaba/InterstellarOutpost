@@ -1753,7 +1753,7 @@ featom  *pAtom;
         if(child->atom)
         {
             pAtom = (featom *)child->atom;
-            if(pAtom->name && (stricmp(pAtom->name, pAtomName) == 0))
+            if(pAtom->name && (_strcmpi(pAtom->name, pAtomName) == 0))
                 return child;
         }
 

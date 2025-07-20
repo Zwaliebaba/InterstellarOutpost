@@ -2588,7 +2588,7 @@ void smPlayerNamesDraw(rectangle *viewportRect)
                 fontPrint(x,
                           playerColorRect.y0, playerhasdroppedOutOrQuit ? HorseRaceDropoutColor : colWhite, "B: ");
                 bounty = getPlayerBountyRender(&universe.players[index]);
-                itoa(bounty,buffer,10);
+                _itoa(bounty,buffer,10);
                 x += fontWidth("B: ");
 
                 fontPrint(x, playerColorRect.y0, playerhasdroppedOutOrQuit ? HorseRaceDropoutColor : colWhite, buffer);

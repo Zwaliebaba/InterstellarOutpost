@@ -750,7 +750,7 @@ sdword trFindTextureIndexByName(char *fileName)
     crc32 nameCRC, *regCRC;
     texreg *reg;
 
-    strupr(fileName);                                       //!!! is this going to screw anything up?
+    _strupr(fileName);                                       //!!! is this going to screw anything up?
     length = strlen(fileName);
     dbgAssert(length > 0);
 
@@ -792,7 +792,7 @@ trhandle trTextureRegister(char *fileName, trcolorinfo *info, void *meshReferenc
     crc32 nameCRC, *regCRC;
     texreg *reg;
 
-    strupr(fileName);                                       //!!! is this going to screw anything up?
+    _strupr(fileName);                                       //!!! is this going to screw anything up?
     length = strlen(fileName);
     dbgAssert(length > 0);
 
@@ -1705,7 +1705,7 @@ lifheader *trLIFFileLoad(char *fileName, udword flags)
     Outputs     : copies source pixels to dest
     Return      : void
 ----------------------------------------------------------------------------*/
-void trScaleDownIndexed(ubyte *dest, ubyte *source, sdword width, sdword scaleFactor)
+void trScaleDownIndexed(ubyte *dest, const ubyte *source, sdword width, sdword scaleFactor)
 {
     while (width > 0)
     {

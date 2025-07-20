@@ -429,7 +429,7 @@ void scriptSetBitUdword(char *directoryy,char *field,void *dataToFillIn)
 {
     udword readval;
 
-    if (strnicmp(field, "BIT",3) == 0)
+    if (_strnicmp(field, "BIT",3) == 0)
     {
         sscanf(field+3,"%d", &readval);
 
@@ -441,7 +441,7 @@ void scriptSetBitUword(char *directory,char *field,void *dataToFillIn)
 {
     udword readval;
 
-    if (strnicmp(field, "BIT",3) == 0)
+    if (_strnicmp(field, "BIT",3) == 0)
     {
         sscanf(field+3,"%d", &readval);
 

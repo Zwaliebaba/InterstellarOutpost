@@ -7,12 +7,8 @@
 #include "feflow.h"
 #include "aiplayer.h"
 #include "utility.h"
-#include "levelload.h"
 #include "region.h"
 #include "KAS.h"
-#include "..\\Generated\\basic.h"
-#include "..\\Generated\\advanced.h"
-#include "..\\Generated\\new.h"
 #include "uicontrols.h"
 #include "strings.h"
 #include "fontreg.h"
@@ -23,6 +19,7 @@
 #include "tutorial.h"
 #include "fastmath.h"
 #include "Tutor.h"
+#include "glcaps.h"
 
 extern char *getWord(char *dest, char *source);
 extern void utySinglePlayerGameStart(char *name, featom *atom);

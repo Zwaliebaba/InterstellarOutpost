@@ -248,13 +248,13 @@ AITeam *kasAITeamPtr(char *label)
     while (i < aiCurrentAIPlayer->teamsUsed)
     {
         aiteamp = aiCurrentAIPlayer->teams[i];
-        if (aiteamp->teamType == ScriptTeam && !strnicmp(aiteamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
+        if (aiteamp->teamType == ScriptTeam && !_strnicmp(aiteamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
             return aiteamp;
         ++i;
     }
 
     // special reference to sender of last message received
-    if (!stricmp(label, "MsgSender"))
+    if (!_strcmpi(label, "MsgSender"))
         return CurrentTeamP->msgSender;
 #ifndef HW_Release
     dbgFatalf(DBG_Loc,"\nKAS: unresolved reference to team %s", label);
@@ -273,12 +273,12 @@ GrowSelection *kasAITeamShipsPtr(char *label)
     while (i < aiCurrentAIPlayer->teamsUsed)
     {
         aiteamp = aiCurrentAIPlayer->teams[i];
-        if (aiteamp->teamType == ScriptTeam && !strnicmp(aiteamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
+        if (aiteamp->teamType == ScriptTeam && !_strnicmp(aiteamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
             return &aiteamp->shipList;
         ++i;
     }
     // special reference to sender of last message received
-    if (!stricmp(label, "MsgSender"))
+    if (!_strcmpi(label, "MsgSender"))
         if (CurrentTeamP->msgSender)
             return &CurrentTeamP->msgSender->shipList;
 #ifndef HW_Release
@@ -408,7 +408,7 @@ Path *kasPathPtrNoErrorChecking(char *label)
     sdword i = 0;
     while (i < LabelledPathsUsed)
     {
-        if (!strnicmp(LabelledPaths[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(LabelledPaths[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return LabelledPaths[i]->path;
         ++i;
     }
@@ -423,7 +423,7 @@ Path *kasPathPtr(char *label)
     sdword i = 0;
     while (i < LabelledPathsUsed)
     {
-        if (!strnicmp(LabelledPaths[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(LabelledPaths[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return LabelledPaths[i]->path;
         ++i;
     }
@@ -440,7 +440,7 @@ Volume *kasVolumePtr(char *label)
     sdword i = 0;
     while (i < LabelledVolumesUsed)
     {
-        if (!strnicmp(LabelledVolumes[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(LabelledVolumes[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return LabelledVolumes[i]->volume;
         ++i;
     }
@@ -458,7 +458,7 @@ hvector *kasVectorPtrIfExists(char *label)
     sdword i = 0;
     while (i < LabelledVectorsUsed)
     {
-        if (!strnicmp(LabelledVectors[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(LabelledVectors[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return LabelledVectors[i]->hvector;
         ++i;
     }
@@ -483,7 +483,7 @@ GrowSelection *kasGetGrowSelectionPtrIfExists(char *label)
 
     while (i < SelectionsUsed)
     {
-        if (!strnicmp(Selections[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(Selections[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return &(Selections[i]->shipList);
         ++i;
     }
@@ -501,7 +501,7 @@ GrowSelection *kasGrowSelectionPtr(char *label)
 
     while (i < SelectionsUsed)
     {
-        if (!strnicmp(Selections[i]->label, label, KAS_MAX_LABEL_LENGTH))
+        if (!_strnicmp(Selections[i]->label, label, KAS_MAX_LABEL_LENGTH))
             return &(Selections[i]->shipList);
         ++i;
     }
@@ -708,7 +708,7 @@ void kasAddShipToTeam(Ship *ship,char *label)
     for (i = 0; i < aiCurrentAIPlayer->teamsUsed; i++)
     {
         teamp = aiCurrentAIPlayer->teams[i];
-        if (teamp->teamType == ScriptTeam && !strnicmp(teamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
+        if (teamp->teamType == ScriptTeam && !_strnicmp(teamp->kasLabel, label, KAS_TEAM_NAME_MAX_LENGTH))
             break;
     }
     if (i >= aiCurrentAIPlayer->teamsUsed)
