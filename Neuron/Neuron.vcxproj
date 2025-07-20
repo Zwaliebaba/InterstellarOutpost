@@ -26,6 +26,407 @@
       <Platform>ARM64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="AIAttackMan.c" />
+    <ClCompile Include="AIDefenseMan.c" />
+    <ClCompile Include="AIEvents.c" />
+    <ClCompile Include="AIFleetMan.c" />
+    <ClCompile Include="AIHandler.c" />
+    <ClCompile Include="AIMoves.c" />
+    <ClCompile Include="AIMoves1.c">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="AIMoves2.c">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="AIOrders.c" />
+    <ClCompile Include="AIOrders2.c">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</ExcludedFromBuild>
+    </ClCompile>
+    <ClCompile Include="AIPlayer.c" />
+    <ClCompile Include="AIResourceMan.c" />
+    <ClCompile Include="AIShip.c" />
+    <ClCompile Include="AITeam.c" />
+    <ClCompile Include="AItrack.c" />
+    <ClCompile Include="AIUtilities.c" />
+    <ClCompile Include="AIVar.c" />
+    <ClCompile Include="Alliance.c" />
+    <ClCompile Include="animatic.c" />
+    <ClCompile Include="attack.c" />
+    <ClCompile Include="autodownloadmap.c" />
+    <ClCompile Include="autolod.c" />
+    <ClCompile Include="avi.cpp" />
+    <ClCompile Include="b-spline.c" />
+    <ClCompile Include="battle.c" />
+    <ClCompile Include="bigfile.c" />
+    <ClCompile Include="BitIO.c" />
+    <ClCompile Include="blobs.c" />
+    <ClCompile Include="bmp.c" />
+    <ClCompile Include="bounties.c" />
+    <ClCompile Include="btg.c" />
+    <ClCompile Include="camera.c" />
+    <ClCompile Include="CameraCommand.c" />
+    <ClCompile Include="Captaincy.c" />
+    <ClCompile Include="ChannelFSM.c" />
+    <ClCompile Include="chatting.c" />
+    <ClCompile Include="clamp.c" />
+    <ClCompile Include="ClientCDKey.cpp" />
+    <ClCompile Include="clipper.c" />
+    <ClCompile Include="clouds.c" />
+    <ClCompile Include="collision.c" />
+    <ClCompile Include="color.c" />
+    <ClCompile Include="colpick.c" />
+    <ClCompile Include="CommandLayer.c" />
+    <ClCompile Include="CommandNetwork.c" />
+    <ClCompile Include="CommandWrap.c" />
+    <ClCompile Include="consMgr.c" />
+    <ClCompile Include="crates.c" />
+    <ClCompile Include="crc32.c" />
+    <ClCompile Include="damage.c" />
+    <ClCompile Include="ddraw.cpp" />
+    <ClCompile Include="Debug.c" />
+    <ClCompile Include="debugwnd.c" />
+    <ClCompile Include="demo.c" />
+    <ClCompile Include="dock.c" />
+    <ClCompile Include="dxdraw.cpp" />
+    <ClCompile Include="etg.c" />
+    <ClCompile Include="eval.c" />
+    <ClCompile Include="fastmath.c" />
+    <ClCompile Include="FeFlow.c" />
+    <ClCompile Include="FeReg.c" />
+    <ClCompile Include="file.c" />
+    <ClCompile Include="flightman.c" />
+    <ClCompile Include="font.c" />
+    <ClCompile Include="fontreg.c" />
+    <ClCompile Include="formation.c" />
+    <ClCompile Include="GameChat.c" />
+    <ClCompile Include="gamepick.c" />
+    <ClCompile Include="glcaps.c" />
+    <ClCompile Include="glcompat.c" />
+    <ClCompile Include="gldll.c" />
+    <ClCompile Include="Globals.c" />
+    <ClCompile Include="gun.c" />
+    <ClCompile Include="hash.c" />
+    <ClCompile Include="HorseRace.c" />
+    <ClCompile Include="hs.c" />
+    <ClCompile Include="InfoOverlay.c" />
+    <ClCompile Include="KAS.c" />
+    <ClCompile Include="KASFunc.c" />
+    <ClCompile Include="key.c" />
+    <ClCompile Include="KeyBindings.c" />
+    <ClCompile Include="knitransform.cpp" />
+    <ClCompile Include="LagPrint.c" />
+    <ClCompile Include="launchMgr.c" />
+    <ClCompile Include="levelload.c" />
+    <ClCompile Include="light.c" />
+    <ClCompile Include="linkedlist.c" />
+    <ClCompile Include="LinkEnd.c" />
+    <ClCompile Include="LinkStart.c" />
+    <ClCompile Include="LOD.c" />
+    <ClCompile Include="LZSS.C" />
+    <ClCompile Include="madLinkIn.c" />
+    <ClCompile Include="main.c" />
+    <ClCompile Include="mainrgn.c" />
+    <ClCompile Include="matrix.c" />
+    <ClCompile Include="Md52.cpp" />
+    <ClCompile Include="memory.c" />
+    <ClCompile Include="mesh.c" />
+    <ClCompile Include="meshanim.c" />
+    <ClCompile Include="mex.c" />
+    <ClCompile Include="mixfft.c" />
+    <ClCompile Include="mouse.c" />
+    <ClCompile Include="MultiplayerGame.c" />
+    <ClCompile Include="MultiplayerLANGame.c" />
+    <ClCompile Include="navlights.c" />
+    <ClCompile Include="nebulae.c" />
+    <ClCompile Include="netcheck.c" />
+    <ClCompile Include="nis.c" />
+    <ClCompile Include="Objectives.c" />
+    <ClCompile Include="objtypes.c" />
+    <ClCompile Include="options.c" />
+    <ClCompile Include="particle.c" />
+    <ClCompile Include="physics.c" />
+    <ClCompile Include="pieplate.c" />
+    <ClCompile Include="ping.c" />
+    <ClCompile Include="PlugScreen.c" />
+    <ClCompile Include="prim2d.c" />
+    <ClCompile Include="prim3d.c" />
+    <ClCompile Include="ProfileTimers.c" />
+    <ClCompile Include="Queue.c" />
+    <ClCompile Include="randy.c" />
+    <ClCompile Include="region.c" />
+    <ClCompile Include="render.c" />
+    <ClCompile Include="rescollect.c" />
+    <ClCompile Include="researchapi.c" />
+    <ClCompile Include="researchgui.c" />
+    <ClCompile Include="rglu.c" />
+    <ClCompile Include="rinit.cpp" />
+    <ClCompile Include="SaveGame.c" />
+    <ClCompile Include="scenpick.c" />
+    <ClCompile Include="screenshot.c" />
+    <ClCompile Include="scroller.c" />
+    <ClCompile Include="select.c" />
+    <ClCompile Include="sensors.c" />
+    <ClCompile Include="shader.c" />
+    <ClCompile Include="shipselect.c" />
+    <ClCompile Include="shipview.c" />
+    <ClCompile Include="singleplayer.c" />
+    <ClCompile Include="smixer.c" />
+    <ClCompile Include="soundevent.c" />
+    <ClCompile Include="soundeventplay.c" />
+    <ClCompile Include="SoundEventStop.c" />
+    <ClCompile Include="soundlow.c" />
+    <ClCompile Include="speechevent.c" />
+    <ClCompile Include="sstglide.c" />
+    <ClCompile Include="sstream.c" />
+    <ClCompile Include="star3d.c" />
+    <ClCompile Include="stats.c" />
+    <ClCompile Include="statscript.c" />
+    <ClCompile Include="Strings.c" />
+    <ClCompile Include="Subtitle.c" />
+    <ClCompile Include="tactical.c" />
+    <ClCompile Include="tactics.c" />
+    <ClCompile Include="task.c" />
+    <ClCompile Include="taskbar.c" />
+    <ClCompile Include="teams.c" />
+    <ClCompile Include="texreg.c" />
+    <ClCompile Include="TimeoutTimer.c" />
+    <ClCompile Include="Timer.c" />
+    <ClCompile Include="Titan.c" />
+    <ClCompile Include="TitanInterface.cpp" />
+    <ClCompile Include="titannet.c" />
+    <ClCompile Include="TitanPacketMsg.cpp" />
+    <ClCompile Include="tracking.c" />
+    <ClCompile Include="TradeMgr.c" />
+    <ClCompile Include="trails.c" />
+    <ClCompile Include="transformer.c" />
+    <ClCompile Include="Tutor.c" />
+    <ClCompile Include="tutorial.c" />
+    <ClCompile Include="tweak.c" />
+    <ClCompile Include="twiddle.c" />
+    <ClCompile Include="UIcontrols.c" />
+    <ClCompile Include="undo.c" />
+    <ClCompile Include="universe.c" />
+    <ClCompile Include="univupdate.c" />
+    <ClCompile Include="utility.c" />
+    <ClCompile Include="vector.c" />
+    <ClCompile Include="Volume.c" />
+    <ClCompile Include="wassert.c" />
+    <ClCompile Include="wave.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="AIAttackMan.h" />
+    <ClInclude Include="AIDefenseMan.h" />
+    <ClInclude Include="AIEvents.h" />
+    <ClInclude Include="AIFeatures.h" />
+    <ClInclude Include="AIFleetMan.h" />
+    <ClInclude Include="AIHandler.h" />
+    <ClInclude Include="AIMoves.h" />
+    <ClInclude Include="AIOrders.h" />
+    <ClInclude Include="AIPlayer.h" />
+    <ClInclude Include="AIResourceMan.h" />
+    <ClInclude Include="AIShip.h" />
+    <ClInclude Include="AITeam.h" />
+    <ClInclude Include="AItrack.h" />
+    <ClInclude Include="AIUtilities.h" />
+    <ClInclude Include="AIVar.h" />
+    <ClInclude Include="Alliance.h" />
+    <ClInclude Include="animatic.h" />
+    <ClInclude Include="attack.h" />
+    <ClInclude Include="Attributes.h" />
+    <ClInclude Include="autodownloadmap.h" />
+    <ClInclude Include="autolod.h" />
+    <ClInclude Include="avi.h" />
+    <ClInclude Include="b-spline.h" />
+    <ClInclude Include="battle.h" />
+    <ClInclude Include="bigfile.h" />
+    <ClInclude Include="BitIO.h" />
+    <ClInclude Include="blobs.h" />
+    <ClInclude Include="bmp.h" />
+    <ClInclude Include="bounties.h" />
+    <ClInclude Include="btg.h" />
+    <ClInclude Include="camera.h" />
+    <ClInclude Include="CameraCommand.h" />
+    <ClInclude Include="Captaincy.h" />
+    <ClInclude Include="ChannelFSM.h" />
+    <ClInclude Include="chatting.h" />
+    <ClInclude Include="clamp.h" />
+    <ClInclude Include="ClassDefs.h" />
+    <ClInclude Include="ClientCDKey.h" />
+    <ClInclude Include="clipper.h" />
+    <ClInclude Include="clouds.h" />
+    <ClInclude Include="collision.h" />
+    <ClInclude Include="color.h" />
+    <ClInclude Include="colpick.h" />
+    <ClInclude Include="CommandDefs.h" />
+    <ClInclude Include="CommandLayer.h" />
+    <ClInclude Include="CommandNetwork.h" />
+    <ClInclude Include="CommandWrap.h" />
+    <ClInclude Include="consMgr.h" />
+    <ClInclude Include="crates.h" />
+    <ClInclude Include="crc32.h" />
+    <ClInclude Include="damage.h" />
+    <ClInclude Include="dct.h" />
+    <ClInclude Include="Debug.h" />
+    <ClInclude Include="debugwnd.h" />
+    <ClInclude Include="demo.h" />
+    <ClInclude Include="devstats.h" />
+    <ClInclude Include="dock.h" />
+    <ClInclude Include="dxdraw.h" />
+    <ClInclude Include="etg.h" />
+    <ClInclude Include="eval.h" />
+    <ClInclude Include="fastmath.h" />
+    <ClInclude Include="FEColour.h" />
+    <ClInclude Include="FeFlow.h" />
+    <ClInclude Include="FeReg.h" />
+    <ClInclude Include="file.h" />
+    <ClInclude Include="flightman.h" />
+    <ClInclude Include="FlightManDefs.h" />
+    <ClInclude Include="font.h" />
+    <ClInclude Include="fontreg.h" />
+    <ClInclude Include="formation.h" />
+    <ClInclude Include="FormationDefs.h" />
+    <ClInclude Include="fqcodec.h" />
+    <ClInclude Include="fqeffect.h" />
+    <ClInclude Include="fquant.h" />
+    <ClInclude Include="GameChat.h" />
+    <ClInclude Include="gamepick.h" />
+    <ClInclude Include="gamestats.h" />
+    <ClInclude Include="glcaps.h" />
+    <ClInclude Include="glcompat.h" />
+    <ClInclude Include="gldefines.h" />
+    <ClInclude Include="gldll.h" />
+    <ClInclude Include="glext.h" />
+    <ClInclude Include="glinc.h" />
+    <ClInclude Include="Globals.h" />
+    <ClInclude Include="gun.h" />
+    <ClInclude Include="hash.h" />
+    <ClInclude Include="HorseRace.h" />
+    <ClInclude Include="hs.h" />
+    <ClInclude Include="InfoOverlay.h" />
+    <ClInclude Include="KAS.h" />
+    <ClInclude Include="KASFunc.h" />
+    <ClInclude Include="KEY.H" />
+    <ClInclude Include="KeyBindings.h" />
+    <ClInclude Include="LagPrint.h" />
+    <ClInclude Include="launchMgr.h" />
+    <ClInclude Include="leakyfaucet.h" />
+    <ClInclude Include="LetterDefs.h" />
+    <ClInclude Include="levelload.h" />
+    <ClInclude Include="light.h" />
+    <ClInclude Include="liloptions.h" />
+    <ClInclude Include="linkedlist.h" />
+    <ClInclude Include="LinkLimits.h" />
+    <ClInclude Include="LOD.h" />
+    <ClInclude Include="LZSS.h" />
+    <ClInclude Include="madLinkIn.h" />
+    <ClInclude Include="madLinkInDefs.h" />
+    <ClInclude Include="main.h" />
+    <ClInclude Include="mainrgn.h" />
+    <ClInclude Include="mainswitches.h" />
+    <ClInclude Include="matrix.h" />
+    <ClInclude Include="MaxMultiPlayer.h" />
+    <ClInclude Include="Md52.h" />
+    <ClInclude Include="memory.h" />
+    <ClInclude Include="mesh.h" />
+    <ClInclude Include="meshanim.h" />
+    <ClInclude Include="mex.h" />
+    <ClInclude Include="mouse.h" />
+    <ClInclude Include="MultiplayerGame.h" />
+    <ClInclude Include="MultiplayerLANGame.h" />
+    <ClInclude Include="navlights.h" />
+    <ClInclude Include="nebulae.h" />
+    <ClInclude Include="netcheck.h" />
+    <ClInclude Include="nis.h" />
+    <ClInclude Include="NumberDefs.h" />
+    <ClInclude Include="Objectives.h" />
+    <ClInclude Include="objtypes.h" />
+    <ClInclude Include="options.h" />
+    <ClInclude Include="particle.h" />
+    <ClInclude Include="physics.h" />
+    <ClInclude Include="pieplate.h" />
+    <ClInclude Include="ping.h" />
+    <ClInclude Include="PlugScreen.h" />
+    <ClInclude Include="prim2d.h" />
+    <ClInclude Include="prim3d.h" />
+    <ClInclude Include="ProfileTimers.h" />
+    <ClInclude Include="Queue.h" />
+    <ClInclude Include="RaceDefs.h" />
+    <ClInclude Include="rad.h" />
+    <ClInclude Include="radbink.h" />
+    <ClInclude Include="randy.h" />
+    <ClInclude Include="region.h" />
+    <ClInclude Include="regkey.h" />
+    <ClInclude Include="render.h" />
+    <ClInclude Include="rescollect.h" />
+    <ClInclude Include="researchapi.h" />
+    <ClInclude Include="researchgui.h" />
+    <ClInclude Include="resource.h" />
+    <ClInclude Include="rglu.h" />
+    <ClInclude Include="rinit.h" />
+    <ClInclude Include="SaveGame.h" />
+    <ClInclude Include="scenpick.h" />
+    <ClInclude Include="screenshot.h" />
+    <ClInclude Include="scroller.h" />
+    <ClInclude Include="select.h" />
+    <ClInclude Include="sensors.h" />
+    <ClInclude Include="shader.h" />
+    <ClInclude Include="ShipDefs.h" />
+    <ClInclude Include="ships.h" />
+    <ClInclude Include="shipselect.h" />
+    <ClInclude Include="shipview.h" />
+    <ClInclude Include="singleplayer.h" />
+    <ClInclude Include="soundcmn.h" />
+    <ClInclude Include="soundevent.h" />
+    <ClInclude Include="soundeventdefs.h" />
+    <ClInclude Include="SoundEventPrivate.h" />
+    <ClInclude Include="soundlow.h" />
+    <ClInclude Include="soundmusic.h" />
+    <ClInclude Include="soundstructs.h" />
+    <ClInclude Include="spaceobj.h" />
+    <ClInclude Include="speechevent.h" />
+    <ClInclude Include="sstglide.h" />
+    <ClInclude Include="star3d.h" />
+    <ClInclude Include="stats.h" />
+    <ClInclude Include="statscript.h" />
+    <ClInclude Include="Strings.h" />
+    <ClInclude Include="StringsOnly.h" />
+    <ClInclude Include="Subtitle.h" />
+    <ClInclude Include="switches.h" />
+    <ClInclude Include="tactical.h" />
+    <ClInclude Include="tactics.h" />
+    <ClInclude Include="task.h" />
+    <ClInclude Include="taskbar.h" />
+    <ClInclude Include="teams.h" />
+    <ClInclude Include="texreg.h" />
+    <ClInclude Include="TimeoutTimer.h" />
+    <ClInclude Include="Timer.h" />
+    <ClInclude Include="Titan.h" />
+    <ClInclude Include="TitanInterface.h" />
+    <ClInclude Include="TitanInterfaceC.h" />
+    <ClInclude Include="titannet.h" />
+    <ClInclude Include="TitanPacketMsg.h" />
+    <ClInclude Include="tracking.h" />
+    <ClInclude Include="TradeMgr.h" />
+    <ClInclude Include="trails.h" />
+    <ClInclude Include="transformer.h" />
+    <ClInclude Include="Tutor.h" />
+    <ClInclude Include="tutorial.h" />
+    <ClInclude Include="tweak.h" />
+    <ClInclude Include="twiddle.h" />
+    <ClInclude Include="TYPES.H" />
+    <ClInclude Include="UIcontrols.h" />
+    <ClInclude Include="undo.h" />
+    <ClInclude Include="universe.h" />
+    <ClInclude Include="univupdate.h" />
+    <ClInclude Include="utility.h" />
+    <ClInclude Include="vector.h" />
+    <ClInclude Include="VolTweakDefs.h" />
+    <ClInclude Include="Volume.h" />
+    <ClInclude Include="wassert.h" />
+    <ClInclude Include="wave.h" />
+    <ClInclude Include="zmouse.h" />
+  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
@@ -64,7 +465,7 @@
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|ARM64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
@@ -101,9 +502,9 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;HW_Debug;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
@@ -167,8 +568,9 @@
       <SDLCheck>true</SDLCheck>
       <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <LanguageStandard_C>stdc17</LanguageStandard_C>
     </ClCompile>
     <Link>
       <SubSystem>

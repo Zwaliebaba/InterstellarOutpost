@@ -1,2 +1,1188 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003" />
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Win32">
+      <UniqueIdentifier>{f5756985-dc00-418c-b62b-c7db289255c4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game">
+      <UniqueIdentifier>{cc3f2723-6fe3-48c6-bddd-8e1550cdcec9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="avi.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="ClientCDKey.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="ddraw.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="dxdraw.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="Md52.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="rinit.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="TitanInterface.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="TitanPacketMsg.cpp">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="color.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="debugwnd.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="font.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="glcaps.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="glcompat.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="gldll.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="light.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="LinkEnd.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="LinkStart.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="main.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="mainrgn.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="mixfft.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="mouse.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="prim2d.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="prim3d.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="Queue.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="render.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="rglu.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="screenshot.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="smixer.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="soundlow.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="sstglide.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="sstream.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="Subtitle.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="texreg.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="TimeoutTimer.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="Titan.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="trails.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="utility.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="wassert.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="wave.c">
+      <Filter>Win32</Filter>
+    </ClCompile>
+    <ClCompile Include="AIAttackMan.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIDefenseMan.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIEvents.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIFleetMan.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIHandler.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIMoves.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIMoves1.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIMoves2.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIOrders.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIOrders2.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIPlayer.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIResourceMan.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIShip.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AITeam.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AItrack.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIUtilities.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="AIVar.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Alliance.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="animatic.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="attack.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="autodownloadmap.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="autolod.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="battle.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="bigfile.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="BitIO.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="blobs.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="bmp.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="bounties.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="b-spline.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="btg.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="camera.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CameraCommand.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Captaincy.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="ChannelFSM.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="chatting.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="clamp.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="clipper.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="clouds.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="collision.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="colpick.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CommandLayer.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CommandNetwork.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="CommandWrap.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="consMgr.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="crates.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="crc32.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="damage.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Debug.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="demo.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="dock.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="etg.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="eval.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="fastmath.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="FeFlow.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="FeReg.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="file.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="flightman.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="fontreg.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="formation.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="GameChat.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="gamepick.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Globals.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="gun.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="hash.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="HorseRace.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="hs.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="InfoOverlay.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="KAS.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="KASFunc.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="key.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="KeyBindings.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="knitransform.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="LagPrint.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="launchMgr.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="levelload.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="linkedlist.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="LOD.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="LZSS.C">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="madLinkIn.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="matrix.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="memory.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="mesh.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="meshanim.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="mex.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="MultiplayerGame.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="MultiplayerLANGame.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="navlights.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="nebulae.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="netcheck.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="nis.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Objectives.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="objtypes.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="options.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="particle.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="physics.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="pieplate.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="ping.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="PlugScreen.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="ProfileTimers.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="randy.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="region.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="rescollect.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="researchapi.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="researchgui.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="SaveGame.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="scenpick.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="scroller.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="select.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="sensors.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="shader.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="shipselect.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="shipview.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="singleplayer.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="soundevent.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="soundeventplay.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="SoundEventStop.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="speechevent.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="star3d.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="stats.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="statscript.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Strings.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="tactical.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="tactics.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="task.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="taskbar.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="teams.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Timer.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="titannet.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="tracking.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="TradeMgr.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="transformer.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Tutor.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="tutorial.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="tweak.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="twiddle.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="UIcontrols.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="undo.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="universe.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="univupdate.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="vector.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="Volume.c">
+      <Filter>Game</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="avi.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="ClientCDKey.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="color.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="dct.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="debugwnd.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="devstats.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="dxdraw.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="font.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="fqcodec.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="fqeffect.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="fquant.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="glcaps.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="glcompat.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="gldefines.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="gldll.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="glext.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="glinc.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="leakyfaucet.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="light.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="LinkLimits.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="main.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="mainrgn.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="mainswitches.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="Md52.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="mouse.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="prim2d.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="prim3d.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="Queue.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="rad.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="radbink.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="regkey.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="render.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="resource.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="rglu.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="rinit.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="screenshot.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="soundcmn.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="soundlow.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="sstglide.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="Subtitle.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="texreg.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="TimeoutTimer.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="Titan.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="TitanInterface.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="TitanInterfaceC.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="TitanPacketMsg.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="trails.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="utility.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="wassert.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="wave.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="zmouse.h">
+      <Filter>Win32</Filter>
+    </ClInclude>
+    <ClInclude Include="AIAttackMan.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIDefenseMan.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIEvents.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIFeatures.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIFleetMan.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIHandler.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIMoves.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIOrders.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIPlayer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIResourceMan.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIShip.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AITeam.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AItrack.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIUtilities.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="AIVar.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Alliance.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="animatic.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="attack.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Attributes.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="autodownloadmap.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="autolod.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="battle.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="bigfile.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="BitIO.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="blobs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="bmp.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="bounties.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="b-spline.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="btg.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="camera.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CameraCommand.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Captaincy.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ChannelFSM.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="chatting.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="clamp.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ClassDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="clipper.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="clouds.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="collision.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="colpick.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandLayer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandNetwork.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="CommandWrap.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="consMgr.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="crates.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="crc32.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="damage.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Debug.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="demo.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="dock.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="etg.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="eval.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="fastmath.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="FEColour.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="FeFlow.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="FeReg.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="file.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="flightman.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="FlightManDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="fontreg.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="formation.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="FormationDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="GameChat.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="gamepick.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="gamestats.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Globals.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="gun.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="hash.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="HorseRace.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="hs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="InfoOverlay.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="KAS.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="KASFunc.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="KEY.H">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="KeyBindings.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="LagPrint.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="launchMgr.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="LetterDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="levelload.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="liloptions.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="linkedlist.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="LOD.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="LZSS.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="madLinkIn.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="madLinkInDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="matrix.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="MaxMultiPlayer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="memory.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="mesh.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="meshanim.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="mex.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="MultiplayerGame.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="MultiplayerLANGame.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="navlights.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="nebulae.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="netcheck.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="nis.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="NumberDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Objectives.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="objtypes.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="options.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="particle.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="physics.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="pieplate.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ping.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="PlugScreen.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ProfileTimers.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="RaceDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="randy.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="region.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="rescollect.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="researchapi.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="researchgui.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="SaveGame.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="scenpick.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="scroller.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="select.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="sensors.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="shader.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ShipDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ships.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="shipselect.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="shipview.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="singleplayer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="soundevent.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="soundeventdefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="SoundEventPrivate.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="soundmusic.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="soundstructs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="spaceobj.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="speechevent.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="star3d.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="stats.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="statscript.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Strings.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="StringsOnly.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="switches.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="tactical.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="tactics.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="task.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="taskbar.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="teams.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Timer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="titannet.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="tracking.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="TradeMgr.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="transformer.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Tutor.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="tutorial.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="tweak.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="twiddle.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="TYPES.H">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="UIcontrols.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="undo.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="universe.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="univupdate.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="vector.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="VolTweakDefs.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="Volume.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>
