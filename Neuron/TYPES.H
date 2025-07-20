@@ -39,7 +39,10 @@ typedef unsigned __int64    uqword;
 typedef float               real32;
 typedef double              real64;
 
+#if !defined(__cplusplus)
 typedef sdword              bool;
+#endif
+
 typedef sbyte               bool8;
 typedef sword               bool16;
 

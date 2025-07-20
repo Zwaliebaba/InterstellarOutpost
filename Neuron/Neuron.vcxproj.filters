@@ -7,6 +7,9 @@
     <Filter Include="Game">
       <UniqueIdentifier>{cc3f2723-6fe3-48c6-bddd-8e1550cdcec9}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Render">
+      <UniqueIdentifier>{65b97283-6d7b-4079-a370-8d019c367b7f}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="avi.cpp">
@@ -545,6 +548,84 @@
     </ClCompile>
     <ClCompile Include="Volume.c">
       <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="asm.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="clip.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="d3dblt.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="d3denum.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="d3dinit.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="d3driver.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="d3dtex.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="draw.cpp">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="invert.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="kgl.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="kglu.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="kvb.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="lines.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="maths.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newblendtextri.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newpersptri.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newrgbapersptri.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newrgbatextri.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newtextri.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="newtriangle.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="rglext.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="scan.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="span.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="stipple.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="swdriver.c">
+      <Filter>Render</Filter>
+    </ClCompile>
+    <ClCompile Include="wgl.c">
+      <Filter>Render</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -1177,6 +1258,75 @@
     </ClInclude>
     <ClInclude Include="Volume.h">
       <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="3dhw.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="asm.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="clip.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dblt.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3denum.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dinit.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dlist.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3drv.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dtex.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="fixed.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="kgl.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="kgl_macros.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="kvb.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="lines.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="linetemp.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="maths.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="newtriangle.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="newtritemp.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="rglext.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="scan.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="span.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="stipple.h">
+      <Filter>Render</Filter>
+    </ClInclude>
+    <ClInclude Include="swdrv.h">
+      <Filter>Render</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

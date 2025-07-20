@@ -1100,7 +1100,7 @@ void subTitlesUpdate(void)
 {
     sdword lastActor, lastSpeechEvent, totalLength, index;
     real32 totalTime;
-    char fullNewStringBuffer[SUB_SubtitleLength], *fullNewString;
+    char fullNewStringBuffer[SUB_SubtitleLength], *fullNewString = 0;
     char *choppedStrings[SUB_MaxLinesPerSubtitle];
     sdword nChoppedStrings;
     subregion *region;

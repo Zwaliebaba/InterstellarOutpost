@@ -96,7 +96,7 @@ AITeam *aiaSendRecon(SelectCommand *ships)
     udword i;
     real32 distsq, min_distsq = REALlyBig, avg_size;
     vector ships_location = selCentrePointComputeGeneral((MaxSelection *)ships, &avg_size), team_location;
-    AITeam *team, *best_team;
+    AITeam *team, *best_team = 0;
     AITeamMove *newMove;
 
     // find the closest recon team

@@ -2213,7 +2213,7 @@ ShipPtr aiuFindHarassTarget(SelectCommand *teamShips)
 ShipPtr aiuFindClosestEnemyShipWorthCapturing(aiblob *blob)
 {
     real32 distsq, closestblobdistsq = REALlyBig, closestshipdistsq = REALlyBig;
-    ShipPtr closestshipworth, ship;
+    ShipPtr closestshipworth = 0, ship;
     SelectCommand *blobSelection;
     udword i, j;
 

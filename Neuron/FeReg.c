@@ -909,7 +909,7 @@ lifheader *ferTextureRegisterSpecial(char *fileName, textype newtype, textype or
 {
     udword i;
     Node *node;
-    textureregistry *element;
+    textureregistry *element = 0;
     bool    found=FALSE;
     tex_holder holder;
     udword new_th_accum=0, end = (udword)end_texholder;

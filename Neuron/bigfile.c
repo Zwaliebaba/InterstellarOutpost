@@ -914,7 +914,7 @@ int bigAdd(char *bigfilename, int numFiles, char *filenames[], int optCompressio
     int f;
     int res;
     int *moveFiles;
-    FILE *fp, *filelistFP;
+    FILE *fp, *filelistFP = 0;
     int filelist;
     char *filelistName;
     char filelistLine[BF_MAX_FILENAME_LENGTH+1];
@@ -1150,7 +1150,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
     int pass;
     int f, i, index;
     int *moveFiles;
-    FILE *bigFP, *filelistFP, *dataFP;
+    FILE *bigFP, *filelistFP = 0, *dataFP;
     int filelist;
     char *filelistName;
     char filelistLine[BF_MAX_FILENAME_LENGTH+1];
@@ -1160,7 +1160,7 @@ int bigFastCreate(char *bigfilename, int numFiles, char *filenames[], int optCom
     bigTOCFileEntry fileEntry;
     unsigned long curOffset;
     int compressedSize;
-    crc32 *crcAdded1, *crcAdded2;
+    crc32 *crcAdded1 = 0, *crcAdded2 = 0;
     int dupe;
 
     // either update or create
