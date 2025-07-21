@@ -1,0 +1,176 @@
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravityOff.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 76 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravityOff.etg"
+#line 1 "d:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravityOff.etg"
+
+
+
+
+
+
+
+
+
+eventStart(int race = 0)
+particleBlocks([3 * 7])
+
+variable
+{
+    float value
+    int numberDots = 6
+    int numberDotsVariance = 1
+    float colorVariance = 0
+}
+
+startup()
+{
+    
+}
+
+eachFrame()
+{
+    
+    every(.2)
+    {
+        setDefaults()
+        setColor([255 + 255 * 256 + 255 * 65536])
+        setColorDist(colorVariance, colorVariance, colorVariance)
+        value <- frandom([1.2 - .3], [1.2 + .3])
+        setLifespan(value)
+        value <- fdiv(-1, value)             
+        setDeltaColor(value, value, value)
+        setDeltaLOFDist(100)
+        setDeltaRDist(100, 0)
+        setScale(1)
+        createPoints(numberDots, numberDotsVariance)
+    }
+
+    at (3)
+    {
+        delete()
+    }
+}
+
+timeIndex
+{
+    timeBlock(colorVariance)
+    {
+        time(3, 0.9)
+    }
+    timeBlock(numberDots)
+    {
+        time(3, 60)
+    }
+    timeBlock(numberDotsVariance)
+    {
+        time(3, 40)
+    }
+}

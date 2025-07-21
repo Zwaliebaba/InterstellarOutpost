@@ -1,0 +1,44 @@
+[PrisonShipNew]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  PrisonShipNew\Rl0\LOD0\PrisonShipNew.geo
+mOn0                        1.0
+bOn0                        11579912
+mOff0                       1.0
+bOff0                       12866569
+
+type1                       MESH
+pMeshFile1                  PrisonShipNew\Rl0\LOD1\PrisonShipNew.geo
+mOn0                        1.0
+bOn0                        11579912
+mOff0                       1.0
+bOff0                       12866569
+
+type2                       MESH
+pMeshFile2                  PrisonShipNew\Rl0\LOD2\PrisonShipNew.geo
+mOn2                        1.0
+bOn2                        189878063
+mOff2                       1.0
+bOff2                       210975625
+
+type3                       MESH
+pMeshFile3                  PrisonShipNew\Rl0\LOD3\PrisonShipNew.geo
+mOn3                        1.0
+bOn3                        970559929
+mOff3                       1.0
+bOff3                       1078399921
+
+type4                       MESH
+pMeshFile4                  PrisonShipNew\Rl0\LOD4\PrisonShipNew.geo
+mOn4                        1.0
+bOn4                        9318193110
+mOff4                       1.0
+bOff4                       10353547900
+
+type5                       SubPixel
+mOn5                        1.0
+bOn5                        89999999999
+mOff5                       1.0
+bOff5                       99999999999
+

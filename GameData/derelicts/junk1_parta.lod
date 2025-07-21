@@ -1,0 +1,43 @@
+[Junk1_partA]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Junk1_partA\Rl0\LOD0\Junk1_partA.geo
+mOn0                        1.0
+bOn0                        4366437
+mOff0                       1.0
+bOff0                       4851597
+
+type1                       MESH
+pMeshFile1                  Junk1_partA\Rl0\LOD1\Junk1_partA.geo
+mOn1                        1.0
+bOn1                        6809312
+mOff1                       1.0
+bOff1                       7565902
+
+type2                       MESH
+pMeshFile2                  Junk1_partA\Rl0\LOD2\Junk1_partA.geo
+mOn2                        1.0
+bOn2                        13342498
+mOff2                       1.0
+bOff2                       14824998
+
+type3                       MESH
+pMeshFile3                  Junk1_partA\Rl0\LOD3\Junk1_partA.geo
+mOn3                        1.0
+bOn3                        792819008 ;135000000
+mOff3                       1.0
+bOff3                       880910009 ;150000000
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        89999999999
+mOff4                       1.0
+bOff4                       89999999999
+
+;type5                       SubPixel
+;mOn5                        1.0
+;bOn5                        89999999999
+;mOff5                       1.0
+;bOff5                       99999999999
+

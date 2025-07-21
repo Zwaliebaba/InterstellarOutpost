@@ -1,0 +1,44 @@
+[FragmentPanel0a]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  FragmentPanel0a\Rl0\LOD0\FragmentPanel0a.geo
+mOn0                        1.0
+bOn0                        39322890
+mOff0                       1.0
+bOff0                       43692100
+
+type1                       MESH
+pMeshFile1                  FragmentPanel0a\Rl0\LOD1\FragmentPanel0a.geo
+mOn1                        1.0
+bOn1                        112231700
+mOff1                       1.0
+bOff1                       124701889
+
+type2                       MESH
+pMeshFile2                  FragmentPanel0a\Rl0\LOD2\FragmentPanel0a.geo
+mOn2                        1.0
+bOn2                        253713690
+mOff2                       1.0
+bOff2                       281904100
+
+type3                       MESH
+pMeshFile3                  FragmentPanel0a\Rl0\LOD3\FragmentPanel0a.geo
+mOn3                        1.0
+bOn3                        24750000000
+mOff3                       1.0
+bOff3                       27500000000
+
+;type4                       MESH
+;pMeshFile4                  Rl0\LOD4\FragmentPanel0a.geo
+;mOn4                        1.0
+;bOn4                        80999999999
+;mOff4                       1.0
+;bOff4                       89999999999
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        8.0
+mOff4                       1.0
+bOff4                       99999999999
+

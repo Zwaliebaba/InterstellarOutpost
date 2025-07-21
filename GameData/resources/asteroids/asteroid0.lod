@@ -1,0 +1,37 @@
+[Asteroid0]
+pointColor                  157,118,91
+
+type0                       MESH
+pMeshFile0                  asteroid0\Rl0\LOD0\asteroid0.geo
+mOn0                        1.0
+bOn0                        19980
+mOff0                       1.0
+bOff0                       22200
+
+type1                       MESH
+pMeshFile1                  asteroid0\Rl0\LOD1\asteroid0.geo
+mOn1                        1.0
+bOn1                        50252
+mOff1                       1.0
+bOff1                       55836
+
+type2                       MESH
+pMeshFile2                  asteroid0\Rl0\LOD2\asteroid0.geo
+mOn2                        1.0
+bOn2                        224640
+mOff2                       1.0
+bOff2                       249600
+
+type3                       MESH
+pMeshFile3                  asteroid0\Rl0\LOD3\asteroid0.geo
+mOn3                        1.0
+bOn3                        6920280
+mOff3                       1.0
+bOff3                       7689200
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        89999999999
+mOff4                       1.0
+bOff4                       99999999999
+

@@ -1,0 +1,31 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+baseScalar		    6.0
+type0                       MESH
+pMeshFile0                  Carrier\Rl0\LOD0\Carrier.peo
+mOn0                        1.0
+bOn0                        61334660
+mOff0                       1.0
+bOff0                       68149624
+
+type1                       MESH
+pMeshFile1                  Carrier\Rl0\LOD1\Carrier.peo
+mOn1                        1.0
+bOn1                        189668912
+mOff1                       1.0
+bOff1                       210743248
+
+type2                       MESH
+pMeshFile2                  Carrier\Rl0\LOD2\Carrier.peo
+mOn2                        1.0
+bOn2                        473547488
+mOff2                       1.0
+bOff2                       526163872
+
+type3                       MESH
+pMeshFile3                  Carrier\Rl0\LOD3\Carrier.peo
+mOn3                        1.0
+bOn3                        12781998080
+mOff3                       1.0
+bOff3                       14202220544

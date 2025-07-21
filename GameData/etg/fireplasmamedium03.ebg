@@ -1,0 +1,168 @@
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FirePlasma\\FirePlasmaMedium03.etg"
+#line 1 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 59 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FirePlasma\\FirePlasmaMedium03.etg"
+#line 1 "c:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FirePlasma\\FirePlasmaMedium03.etg"
+eventStart(float damage = 30, int deathShot = 0)
+
+variable
+{
+float size
+
+int   flame
+float flamesize
+float flamesizeTemp1
+float flamesizeTemp2
+
+int   glow
+float glowsize
+float glowsizeTemp1
+float glowsizeTemp2
+float flameOffset
+
+}
+
+startup
+{
+    setDefaults()
+    
+    size <- 200
+
+    
+    setDefaults()
+    setScale(size)
+        glowsize <- size
+    setColorA([0 + 128 * 256 + 255 * 65536 + 255 * 65536 * 256])
+    setLifespan(0.15)
+    setLighting(0)
+    setIllum(1)
+    setCircleSlices(4)
+    glow <- createCircles(1,0)
+
+    
+    setDefaults()
+    setScale(size)
+    flameOffset <- fmult(size, 0.2)
+    setOffsetLOF(flameOffset)
+    setDeltaTumble(0,0,90)
+    setColorA([255 + 255 * 256 + 255 * 65536 + 255 * 65536 * 256])
+    setLighting(0)
+    setIllum(1)
+    setLifespan(0.15)
+    setCircleSlices(4)
+    flame <- createCircles(1,0)
+
+
+}
+
+eachFrame
+{
+    flamesizeTemp1 <- fmult(size, 0.05)
+    flamesizeTemp2 <- fmult(size, 0.25)
+    flamesize <- frandom(flamesizeTemp1, flamesizeTemp2)
+    modifyScale(flame, flamesize)
+
+    glowsizeTemp1 <- fmult(size, 0.2)
+    glowsizeTemp2 <- fmult(size, 0.4)
+    glowsize <- frandom(glowsizeTemp1, glowsizeTemp2)
+    modifyScale(glow, glowsize)
+}
+
+
+eachFrame
+{
+    at(0.15)
+    {
+        delete()
+    }
+}

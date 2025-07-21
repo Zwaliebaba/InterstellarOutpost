@@ -1,0 +1,239 @@
+#line 1 "d:\\Homeworld\\Datasrc\\ETG\\fire\\FirePlasma\\FirePlasmaMedium.etg"
+#line 1 "d:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 112 "d:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\Homeworld\\Datasrc\\ETG\\fire\\FirePlasma\\FirePlasmaMedium.etg"
+
+
+eventStart(float damage = 30, int deathShot = 0)
+
+
+
+variable
+{
+
+int notUsed = 1
+float size
+float glowsize
+
+}
+
+startup
+{
+    size <- 3.7
+
+
+    
+    setDefaults()
+
+    setOffsetLOF(30)
+
+
+        glowsize <- fmult(size, 30)
+    setScale(glowsize)
+    setTexture(textures\glow32, 0, 0, 32, 32)
+    setColorA([50 + 100 * 256 + 255 * 65536 + 200 * 65536 * 256])
+    setAddColor(0.0, 0.5, 1.0)
+    setLifespan(0.1)
+    setLighting(0)
+    setIllum(1)
+    createSprites(1,0)
+}
+
+eachFrame
+{
+    at(0.1)
+
+    {
+        delete()
+    }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

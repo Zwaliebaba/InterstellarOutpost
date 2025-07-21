@@ -1,0 +1,10 @@
+Image       localization.JPG
+CrossFadeLink 5.27,end00.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits41.plug
+TimeOut     5.2,Credits41.plug
+Mouse       FALSE
+
+
+
+

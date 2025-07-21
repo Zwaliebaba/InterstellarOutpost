@@ -1,0 +1,37 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  DDDFrigate\Rl0\LOD0\DDDFrigate.geo
+mOn0                        1.0
+bOn0                        1200870
+mOff0                       1.0
+bOff0                       1334300
+
+type1                       MESH
+pMeshFile1                  DDDFrigate\Rl0\LOD1\DDDFrigate.geo
+mOn1                        1.0
+bOn1                        67363696
+mOff1                       1.0
+bOff1                       74848552
+
+type2                       MESH
+pMeshFile2                  DDDFrigate\Rl0\LOD2\DDDFrigate.geo
+mOn2                        1.0
+bOn2                        150650096
+mOff2                       1.0
+bOff2                       167389008
+
+type3                       MESH
+pMeshFile3                  DDDFrigate\Rl0\LOD3\DDDFrigate.geo
+mOn3                        1.0
+bOn3                        738065088
+mOff3                       1.0
+bOff3                       820072320
+
+type4                       SUBPIXEL
+mOn4                        1.0
+bOn4                        8
+mOff4                       1.0
+bOff4                       99999997952

@@ -1,0 +1,169 @@
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\MineFormation.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 71 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\MineFormation.etg"
+#line 1 "d:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\MineFormation.etg"
+eventStart(float damage = 10, float velocity = 20, float length = 10)
+
+
+particleBlocks([150 / 0.2 + 1])
+variable
+{
+    int mainLine
+    float halfLength
+}
+
+startup
+{
+
+    setDefaults()
+
+    setLength(length)
+    setScale(2)
+    setColorA([10 + 255 * 256 + 150 * 65536 + 200 * 65536 * 256])
+    setLifespan(150)
+    mainLine <- createLines(1,0)
+}
+
+eachFrame
+{
+
+    every(0.1)
+    {
+        setDefaults()
+        halfLength <- fdiv(length, 2.0)
+        
+        
+
+            
+        setLighting(0)
+        setIllum(1)
+        setLength(5)
+        setLengthDist(5)
+        
+        
+        setLifespan(0.8)
+        setDrag(1.0)
+        setIsWorldSpace(1)
+        createLines(1, 0)
+
+        alternate
+        {
+        alt(1):
+        setColorA([5 + 200 * 256 + 150 * 65536 + 50 * 65536 * 256])
+        setScale(2)
+        alt(1):
+        setColorA([50 + 250 * 256 + 100 * 65536 + 50 * 65536 * 256])
+        setScale(1)
+        alt(2):
+        setColorA([5 + 200 * 256 + 150 * 65536 + 50 * 65536 * 256])
+        setScale(1)
+        }
+    }
+    modifyLength(mainLine, length)
+}
+
+
+

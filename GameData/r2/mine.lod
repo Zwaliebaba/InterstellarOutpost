@@ -1,0 +1,44 @@
+[Mine]
+pointColor                  217,108,0
+
+type0                       MESH
+pMeshFile0                  mine\Rl0\LOD0\mine.geo
+mOn0                        1.0
+bOn0                        6350
+mOff0                       1.0
+bOff0                       7056
+
+type1                       MESH
+pMeshFile1                  mine\Rl0\LOD1\mine.geo
+mOn1                        1.0
+bOn1                        22467
+mOff1                       1.0
+bOff1                       24964
+
+type2                       MESH
+pMeshFile2                  mine\Rl0\LOD2\mine.geo
+mOn2                        1.0
+bOn2                        179024
+mOff2                       1.0
+bOff2                       198916
+
+type3                       MESH
+pMeshFile3                  mine\Rl0\LOD3\mine.geo
+mOn3                        1.0
+bOn3                        454969
+mOff3                       1.0
+bOff3                       505521
+
+type4                       MESH
+pMeshFile4                  mine\Rl0\LOD4\mine.geo
+mOn4                        1.0
+bOn4                        1789290
+mOff4                       1.0
+bOff4                       1988100
+
+type5                       SubPixel
+mOn5                        1.0
+bOn5                        89999999999
+mOff5                       1.0
+bOff5                       99999999999
+

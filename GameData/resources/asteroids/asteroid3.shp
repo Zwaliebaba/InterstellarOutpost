@@ -1,0 +1,23 @@
+[Asteroid3]
+LODFile                             asteroid3.lod
+pMexData                            asteroid3\Rl0\LOD0\asteroid3.mex
+avoidcollmodifier                  1.5
+mass                              2000.0
+momentOfInertiaX                  2000.0
+momentOfInertiaY                  2000.0
+momentOfInertiaZ                  2000.0
+maxvelocity                         10000.0
+maxrot                              10.0
+resourcevalue                       100
+asteroidCanShrink                   TRUE
+asteroidMinShrink                   0.3
+harvestableByMultipleShips          2
+asteroidCanBreak                    TRUE
+maxhealth                           1500                         ; hit points. Make about 1/2 of resourcevalue
+breakinto[Asteroid0]                2
+breakinto[Asteroid1]                1
+breakinto[Asteroid2]                2
+breakinto[Asteroid3]                0
+breakinto[Asteroid4]                0
+rightOfWay                          0
+

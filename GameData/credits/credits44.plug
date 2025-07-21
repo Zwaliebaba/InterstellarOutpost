@@ -1,0 +1,7 @@
+Image       end03.JPG
+CrossFadeLink 12.33,end04.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits45.plug
+TimeOut     3.68,Credits45.plug
+Mouse       FALSE
+

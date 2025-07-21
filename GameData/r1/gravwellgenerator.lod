@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  GravWellGenerator\Rl0\LOD0\GravWellGenerator.geo
+mOn0                        1.0
+bOn0                        3937699
+mOff0                       1.0
+bOff0                       4375221
+
+type1                       MESH
+pMeshFile1                  GravWellGenerator\Rl0\LOD1\GravWellGenerator.geo
+mOn1                        1.0
+bOn1                        19690618
+mOff1                       1.0
+bOff1                       21878466
+
+type2                       MESH
+pMeshFile2                  GravWellGenerator\Rl0\LOD2\GravWellGenerator.geo
+mOn2                        1.0
+bOn2                        111957632
+mOff2                       1.0
+bOff2                       124397368
+
+type3                       MESH
+pMeshFile3                  GravWellGenerator\Rl0\LOD3\GravWellGenerator.geo
+mOn3                        1.0
+bOn3                        402070816
+mOff3                       1.0
+bOff3                       446745376
+
+type4                       MESH
+pMeshFile4                  GravWellGenerator\Rl0\LOD4\GravWellGenerator.geo
+mOn4                        1.0
+bOn4                        2566100224
+mOff4                       1.0
+bOff4                       2851222528

@@ -1,0 +1,31 @@
+[Scaffold]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Scaffold\Rl0\Lod0\Scaffold.geo
+mOn0                        1.0
+bOn0                        62480001
+mOff0                       1.0
+bOff0                       69422224
+
+type1                       MESH
+pMeshFile1                  Scaffold\Rl0\Lod1\Scaffold.geo
+mOn1                        1.0
+bOn1                        158626958
+mOff1                       1.0
+bOff1                       176252176
+
+type2                       MESH
+pMeshFile2                  Scaffold\Rl0\Lod2\Scaffold.geo
+mOn2                        1.0
+bOn2                        1010025000
+mOff2                       1.0
+bOff2                       1122250000
+
+
+type3                       MESH
+pMeshFile3                  Scaffold\Rl0\Lod3\Scaffold.geo
+mOn3                        1.0
+bOn3                        80999997440
+mOff3                       1.0
+bOff3                       89999998976

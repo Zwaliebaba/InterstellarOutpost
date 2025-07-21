@@ -1,0 +1,166 @@
+#line 1 "C:\\Homeworld\\Datasrc\\ETG\\NIS\\GalaxyMapClose.etg"
+#line 1 "C:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 112 "C:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "C:\\Homeworld\\Datasrc\\ETG\\NIS\\GalaxyMapClose.etg"
+
+
+
+
+
+eventStart()
+
+
+variable
+{
+    int map
+    float mapScale = 0
+
+
+}
+
+startup
+{
+    
+    setDefaults()
+    setScale(mapScale)                          
+    setColorA([255 + 255 * 256 + 255 * 65536 + 0 * 65536 * 256])
+    setDeltaColorA(0, 0, 0, 0.5)
+    setMesh(ETG\Meshes\GalaxyMap\GalaxyMap_Galaxy.geo)
+    setAlphaMode(1)
+    setDepthWrite(0)
+    setLifespan(1000)
+    map <- createMeshes(1,0)
+}
+
+timeIndex
+{
+    timeBlock(mapScale)
+    {
+        time([(10)/30], 0.8)
+        time([(448)/30], 0.8)
+		time([(460)/30], 1.0) 
+        time([(540)/30], 0.0)
+    }
+}
+
+eachFrame
+{
+    modifyScale(map, mapScale)
+
+    at([(550)/30])
+    {
+        delete()
+    }
+}
+

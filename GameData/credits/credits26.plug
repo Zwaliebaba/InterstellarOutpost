@@ -1,0 +1,7 @@
+Image       manual_illustrations.JPG
+CrossFadeLink 2.00,astronomy_consultant.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits27.plug
+TimeOut     10.80,Credits27.plug
+Mouse       FALSE
+

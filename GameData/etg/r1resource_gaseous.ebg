@@ -1,0 +1,1063 @@
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\R1resource_gaseous.etg"
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 111 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\R1resource_gaseous.etg"
+#line 1 "D:\\Homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\R1resource_gaseous.etg"
+
+eventStart(float length = 400, float width = 400, float duration = 99999999)
+
+
+
+
+
+
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\texanims.etg"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+label(spew)
+    subTextureDWORD(ETG\textures\spew\spew00,[16 * 16777216 + 64 * 65536 + 0 * 256 + 0], 1)
+    subTextureDWORD(ETG\textures\spew\spew01,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew02,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew03,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew04,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew05,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew06,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew07,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\spew\spew08,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 2)
+int 4294967295
+#line 52 "D:\\Homeworld\\dataSrc\\ETG\\texanims.etg"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 10 "D:\\Homeworld\\Datasrc\\ETG\\specials\\R1resource_gaseous.etg"
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\meshanims.etg"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+label(R1ResCone)
+    morphAnimDWORD(ETG\meshes\resource\cone.geo, 0)
+    morphAnimDWORD(ETG\meshes\resource\R1cone.geo, 1)
+    morphAnimDWORD(ETG\meshes\resource\R1cone.geo, 0)
+    morphAnimDWORD(ETG\meshes\resource\R1cone.geo, 2)
+int 4294967295
+#line 114 "D:\\Homeworld\\dataSrc\\ETG\\meshanims.etg"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 11 "D:\\Homeworld\\Datasrc\\ETG\\specials\\R1resource_gaseous.etg"
+
+variable
+{
+    int cone = 0
+    float value
+    int halo
+    int sprite
+    float modHaloSize
+    float modSpriteSize
+    float haloTwiddle
+    float spriteTwiddle
+}
+
+startup
+{
+    setDefaults()
+}
+
+eachFrame
+{
+
+    
+    at(0.01)
+    {
+        setDefaults()
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+        setOffsetLOF(10)
+
+        if(width > 300)
+        {
+            width <- 3000
+        }
+
+        setScale(width)
+        setLength(length)
+        setAddColor(0.0, 0.1, 0.4)
+        setAnimation(spew, 20, 100)
+
+        setMeshAnimation(R1ResCone, 0.1, 0)
+        setMeshStartFrame(2)
+        setDepthWrite(0)
+        setLifespan(99999999)
+        setEffAttachParent(1)
+        cone <- createMeshes(1,0)
+
+    
+        setDefaults()
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+        setScale(50)
+        setOffsetLOF(10)
+            modSpriteSize <- 50
+        setTexture(\textures\glow32 0, 0, 32, 32)
+        setAddColor(0.0, 0.2, 0.4)
+        setLifespan(99999999)
+        setEffAttachParent(1)
+        sprite <- createSprites(1,0)
+
+    
+        setDefaults()
+
+        
+
+
+
+
+
+
+
+
+
+
+
+
+
+        
+        
+
+        setScale(150)
+        setOffsetLOF(10)
+            modHaloSize <- 150
+
+        setAddColor(0.0, 0.0, 1.0)
+        setColorA([0 + 0 * 256 + 255 * 65536 + 50 * 65536 * 256])
+        setTexture(\textures\resource\halo_r1, 0, 0, 64, 64)
+        setMesh(etg\meshes\misc\nonSprite.geo)
+        setDepthWrite(0)
+        setLifespan(99999999)
+        setEffAttachParent(1)
+        halo <- createMeshes(1,0)
+    }
+}
+
+eachFrame
+{
+
+    if(width > 300)
+    {
+        width <- 300
+    }
+
+    haloTwiddle <- frandom(130, 180)
+    spriteTwiddle <- frandom(80, 110)
+    modHaloSize <- haloTwiddle
+    modSpriteSize <- spriteTwiddle
+
+    modifyScale(halo, modHaloSize)
+    modifyScale(sprite, modSpriteSize)
+
+    
+    
+    if (duration <> 99999999)
+    {
+        if (cone <> 0)
+        {                                                   
+            value <- fdiv(length, [-1 * 0.3])
+            modifyDeltaLength(cone, value)                  
+            value <- fdiv(width, [-1 * 0.3])
+            value <- fadd(value, 0.01)
+            modifyDeltaScale(cone, value)
+            value <- fadd(duration, 0.3)                
+            at (value)
+            {
+                delete()
+            }
+        }
+    }
+    else
+    {                                                       
+        if (cone <> 0)
+        {                                                   
+            
+            
+            value <- fmult(width, 2.0)                
+            modifyScale(cone, value)
+            modifyLength(cone, length)
+        }
+    }
+}

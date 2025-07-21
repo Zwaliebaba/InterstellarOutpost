@@ -1,0 +1,324 @@
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestProjectileSmall\\DPSsmokePuff.etg"
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 111 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestProjectileSmall\\DPSsmokePuff.etg"
+#line 1 "D:\\Homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestProjectileSmall\\DPSsmokePuff.etg"
+
+eventStart(float size = 20)
+
+
+maxFrequency(30)
+
+label(smokePuff00)
+    subTextureDWORD(ETG\textures\smoke00,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 1)
+    subTextureDWORD(ETG\textures\smoke01,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke02,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke03,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke04,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke05,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke06,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke07,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke08,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke09,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke10,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke11,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke12,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke13,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke14,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke15,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke16,[32 * 16777216 + 32 * 65536 + 0 * 256 + 0], 2)
+int 4294967295
+
+label(smokePuff01)
+    subTextureDWORD(ETG\textures\smoke00,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 1)
+    subTextureDWORD(ETG\textures\smoke01,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke02,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke03,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke04,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke05,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke06,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke07,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke08,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke09,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke10,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke11,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke12,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke13,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke14,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke15,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\smoke16,[64 * 16777216 + 32 * 65536 + 32 * 256 + 0], 2)
+int 4294967295
+
+label(smokePuff02)
+    subTextureDWORD(ETG\textures\smoke00,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 1)
+    subTextureDWORD(ETG\textures\smoke01,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke02,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke03,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke04,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke05,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke06,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke07,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke08,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke09,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke10,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke11,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke12,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke13,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke14,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke15,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\smoke16,[64 * 16777216 + 64 * 65536 + 32 * 256 + 32], 2)
+int 4294967295
+
+variable
+{
+float spriteSize
+float spriteSizeDist
+float spriteSizeRate
+float spriteAngle
+float offset
+
+int   sprites
+RGBA  modColorA
+RGBA  colA1
+RGBA  colA2
+RGB   modAddColor
+RGB   modAddCol1
+RGB   modAddCol2
+}
+
+startup
+{
+    setDefaults()
+    setDrag(0.1)
+        offset <- fmult(-1, size)
+    setOffsetLOF(offset)
+        spriteSize <- fmult(size, 1)
+        spriteSizeDist <- fmult(size, 1.5)
+        spriteSizeRate <- fmult(size, 4)
+        spriteAngle <- frandom([(0.1) * 2.0 * 3.14159265359789 / 360.0], [(360) * 2.0 * 3.14159265359789 / 360.0])
+
+
+
+    setDeltaScale(spriteSizeRate)
+    setSpriteRot(spriteAngle)
+    alternate
+    {
+        alt(1):
+        setSpriteDeltaRot(-1)
+        alt(1):
+        setSpriteDeltaRot(1)
+    }
+    setColorA([255 + 255 * 256 + 255 * 65536 + 55 * 65536 * 256])
+        modColorA <- [255 + 255 * 256 + 255 * 65536 + 255 * 65536 * 256]
+    setColorADist(0, 0, 0, 0)
+    
+    
+    setAddColor(0.5, 0.4, 0.25)
+        modAddColor <- [128 + 100 * 256 + 64 * 65536]
+    alternate
+    {
+        alt(1):
+        setAnimation(smokePuff00, 8, 10)
+        alt(1):
+        setAnimation(smokePuff01, 8, 10)
+        alt(1):
+        setAnimation(smokePuff02, 8, 10)
+    }
+    setLighting(0)
+    setIllum(1)
+    setIsWorldSpace(1)
+    setLifespan(2)
+
+    
+    setAlphaMode(0)
+
+    sprites <- createSprites(1,0)
+
+    
+    {
+        setScale(spriteSize)
+        setScaleDist(spriteSizeDist)
+    }
+
+        colA1 <- [255 + 255 * 256 + 255 * 65536 + 255 * 65536 * 256]
+        colA2 <- [255 + 255 * 256 + 255 * 65536 + 0 * 65536 * 256]
+        modAddCol1 <- [50 + 30 * 256 + 50 * 65536]
+        modAddCol2 <- [30 + 10 * 256 + 50 * 65536]
+
+
+
+}
+
+eachFrame
+{
+    modifyColorA(sprites, modColorA)
+    
+}
+
+timeIndex
+{
+    timeBlock(modColorA)
+    {
+    time(1, colA1)
+    time(2, colA2)
+    }
+
+    timeBlock(modAddColor)
+    {
+    
+    time(2, modAddCol2)
+    }
+}
+
+
+
+
+eachFrame
+{
+    at(2)
+    {
+    delete()
+    }
+}

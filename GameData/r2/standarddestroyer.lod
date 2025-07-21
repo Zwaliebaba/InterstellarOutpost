@@ -1,0 +1,40 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+baseScalar 					4.0
+stripeScalar 				1.0
+type0                       MESH
+pMeshFile0                  StandardDestroyer\Rl0\LOD0\StandardDestroyer.geo
+mOn0                        1.0
+bOn0                        9813913
+mOff0                       1.0
+bOff0                       10904348
+
+type1                       MESH
+pMeshFile1                  StandardDestroyer\Rl0\LOD1\StandardDestroyer.geo
+mOn1                        1.0
+bOn1                        43724924
+mOff1                       1.0
+bOff1                       48583252
+
+type2                       MESH
+pMeshFile2                  StandardDestroyer\Rl0\LOD2\StandardDestroyer.geo
+mOn2                        1.0
+bOn2                        175405264
+mOff2                       1.0
+bOff2                       194894736
+
+type3                       MESH
+pMeshFile3                  StandardDestroyer\Rl0\LOD3\StandardDestroyer.geo
+mOn3                        1.0
+bOn3                        629344320
+mOff3                       1.0
+bOff3                       699271488
+
+type4                       MESH
+pMeshFile4                  StandardDestroyer\Rl0\LOD4\StandardDestroyer.geo
+mOn4                        1.0
+bOn4                        80999997440
+mOff4                       1.0
+bOff4                       89999998976

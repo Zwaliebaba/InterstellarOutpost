@@ -1,0 +1,44 @@
+[Auto-Generated LOD file]
+pointColor                  175,114,39
+
+
+type0                       MESH
+pMeshFile0                  MultiGunCorvette\Rl0\LOD0\MultiGunCorvette.geo
+mOn0                        1.0
+bOn0                        332489
+mOff0                       1.0
+bOff0                       369433
+
+type1                       MESH
+pMeshFile1                  MultiGunCorvette\Rl0\LOD1\MultiGunCorvette.geo
+mOn1                        1.0
+bOn1                        856306
+mOff1                       1.0
+bOff1                       951452
+
+type2                       MESH
+pMeshFile2                  MultiGunCorvette\Rl0\LOD2\MultiGunCorvette.geo
+mOn2                        1.0
+bOn2                        4428694
+mOff2                       1.0
+bOff2                       4920771
+
+type3                       MESH
+pMeshFile3                  MultiGunCorvette\Rl0\LOD3\MultiGunCorvette.geo
+mOn3                        1.0
+bOn3                        51691252
+mOff3                       1.0
+bOff3                       57434724
+
+type4                       MESH
+pMeshFile4                  MultiGunCorvette\Rl0\LOD4\MultiGunCorvette.geo
+mOn4                        1.0
+bOn4                        116262352
+mOff4                       1.0
+bOff4                       129180392
+
+type5                       SUBPIXEL
+mOn5                        1.0
+bOn5                        8
+mOff5                       1.0
+bOff5                       99999997952

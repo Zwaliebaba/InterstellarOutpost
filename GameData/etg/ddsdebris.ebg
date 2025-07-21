@@ -1,0 +1,260 @@
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestDamageSmall\\DDSdebris.etg"
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 111 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestDamageSmall\\DDSdebris.etg"
+#line 1 "D:\\Homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "D:\\Homeworld\\DataSrc\\ETG\\death\\DestDamageSmall\\DDSdebris.etg"
+eventStart(float size = 50)
+
+
+maxFrequency(15)
+
+variable
+{
+float systemSizeDist
+float systemSize
+float particleSize
+float particleSizeDist
+float particleVel
+float particleVelDist
+float TumbleX
+float TumbleXTemp1
+float TumbleXTemp2
+float TumbleY
+float TumbleYTemp1
+float TumbleYTemp2
+float TumbleZ
+float TumbleZTemp1
+float TumbleZTemp2
+
+
+}
+
+startup
+{
+    setDefaults()
+        systemSize <- fmult(size, 0.5)
+        systemSizeDist <- fmult(size, 0.2)
+        particleSize <- fmult(size, 0.3)
+        particleSizeDist <- fmult(size, 1)
+        particleVel <- fmult(size, 2)
+        particleVelDist <- fmult(size, 1)
+    setDeltaLOF(0)
+    setDeltaLOFDist(systemSize)
+    setDeltaR(systemSize, [(360) * 2.0 * 3.14159265359789 / 360.0])
+    setDeltaRDist(systemSizeDist, [(360) * 2.0 * 3.14159265359789 / 360.0])
+    setVelLOF(particleVelDist)
+    setVelLOFDist(particleVel)
+    setVelR(particleVel)
+    setVelRDist(particleVelDist)
+    setScale(particleSize)
+    setScaleDist(particleSizeDist)
+    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    setMesh(etg\meshes\fragment.geo)
+    setLighting(1)
+    setIllum(0)
+    setLifespan(2)
+    setLifespanDist(0.5)
+    createMeshes(10,0)
+
+    
+    {
+            TumbleXTemp1 <- [(0.1) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleXTemp2 <- [(360) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleX <- frandom(TumbleXTemp1, TumbleXTemp2)
+            TumbleYTemp1 <- [(0.1) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleYTemp2 <- [(360) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleY <- frandom(TumbleYTemp1, TumbleYTemp2)
+            TumbleZTemp1 <- [(0.1) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleZTemp2 <- [(360) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleZ <- frandom(TumbleZTemp1, TumbleZTemp2)
+        setTumble(TumbleX, TumbleY, TumbleZ)
+
+            TumbleXTemp1 <- [(-900) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleXTemp2 <- [(900) * 2.0 * 3.14159265359789 / 360.0]
+            TumbleX <- frandom(TumbleXTemp1, TumbleXTemp2)
+        alternate
+        {
+            alt(1):
+                setDeltaTumble(TumbleX, 0, 0)
+            alt(1):
+                setDeltaTumble(0, TumbleX, 0)
+            alt(1):
+                setDeltaTumble(0, 0, TumbleX)
+        }
+    }
+}
+
+eachFrame
+{
+    at(2)
+    {
+        delete()
+    }
+}
+

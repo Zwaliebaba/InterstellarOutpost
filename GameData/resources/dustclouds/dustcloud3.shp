@@ -1,0 +1,15 @@
+[DustCloud3]
+LODFile                             dustcloud3.lod
+pMexData                            dustcloud3\Rl0\LOD0\dustcloud3.mex
+mass                              350.0
+momentOfInertiaX                    1.0
+momentOfInertiaY                    1.0
+momentOfInertiaZ                    1.0
+maxvelocity                         50.0
+maxrot                              10.0
+resourcevalue                       700
+dustcloudCanShrink                  TRUE
+dustcloudMinShrink                  0.2
+harvestableByMultipleShips          7
+maxhealth                           350                        ; hit points
+

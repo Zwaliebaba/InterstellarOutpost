@@ -1,0 +1,1712 @@
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n01\\n01r2.sc"
+#line 1 "c:\\homeworld\\Src\\game\\speechevent.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+													
+													
+
+													
+													
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+												
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n01\\n01r2.sc"
+#line 1 "c:\\homeworld\\Src\\game\\soundeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 128 "c:\\homeworld\\Src\\game\\soundeventdefs.h"
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n01\\n01r2.sc"
+#line 1 "c:\\homeworld\\Src\\game\\soundmusic.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n01\\n01r2.sc"
+
+
+
+at 0
+        wideScreenIn    1 frames
+		fadeSet 100%
+
+at frame 1
+        fadeSet         100%
+        musicVolume     1.0
+        speechVolume    0.8
+        SFXVolume       0.2
+
+at frame 2
+        startMusic      18
+
+at frame 150
+    fadeTo 0.0, 60 frames
+
+
+
+at frame 1257
+    cameraCut 5 frames
+at frame 2217
+    cameraCut 5 frames
+at frame 2337
+    cameraCut 5 frames
+at frame 2487
+    cameraCut 5 frames
+at frame 2697
+    cameraCut 5 frames
+at frame 2967
+	cameraCut 5 frames
+at frame 3287
+    cameraCut 6 frames
+
+at frame 3470
+    blendCameraToFocus
+
+at frame 4430
+    wideScreenOut 60 frames
+
+at frame 4488
+	stopMusic 120 frames
+    focus
+
+
+with Derelicts\Scaffold
+{
+	at 0
+		remainAtEnd
+}
+
+
+with R2\Mothership
+{
+	at 0
+		remainAtEnd
+	
+	
+	at 4
+		fleetSpeechEvent (375 + 1024 + 536870912)
+	at 14
+		fleetSpeechEvent (375 + 1024 + 536870912)
+	at 26
+		fleetSpeechEvent (375 + 1024 + 536870912)
+	at 28
+		fleetSpeechEvent (375 + 1024 + 536870912)
+	at 32
+		fleetSpeechEvent (375 + 1024 + 536870912)
+	
+	
+	
+	at 0
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 4
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 10
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 14
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 18
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 22
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 26
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 30
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 36
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 40
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 44
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 48
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 52
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 56
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 60
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 64
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 68
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 74
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 76
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 79
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 83
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 86
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 89
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 93
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 98
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 103
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 108
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 113
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 118
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 123
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 128
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 133
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 138
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	at 143
+		fleetSpeechEvent (749 + 1024 + 536870912)
+	
+	
+	
+	
+	at 6
+		speechEvent (355 + 1024 + 536870912), Actor 1
+	at 9
+		speechEvent (733 + 1024 + 536870912), Actor 2
+	at 11
+		speechEvent (347 + 1024 + 536870912), Actor 3
+	at 13
+		speechEvent (352 + 1024 + 536870912), Actor 1
+	at 16
+		speechEvent (350 + 1024 + 536870912), Actor 2
+	at 18
+		speechEvent (356 + 1024 + 536870912), Actor 1
+	at 22
+		speechEvent (351 + 1024 + 536870912), Actor 3
+	at 24
+		speechEvent (354 + 1024 + 536870912), Actor 2
+	at 26
+		speechEvent (349 + 1024 + 536870912), Actor 3
+	at 28
+		speechEvent (346 + 1024 + 536870912), Actor 1
+	
+	
+	
+	at frame 1260
+			fleetSpeechEvent (360 + 2048 + 536870912)
+	at frame 1410
+			fleetSpeechEvent (361 + 2048 + 536870912)
+	at frame 1500
+			fleetSpeechEvent (362 + 2048 + 536870912)
+	
+	at frame 1590
+			fleetSpeechEvent (363 + 2048 + 536870912)
+	at frame 1720
+			fleetSpeechEvent (364 + 2048 + 536870912)
+	at frame 1890
+			fleetSpeechEvent (365 + 2048 + 536870912)
+	
+	
+	at frame 1950
+			fleetSpeechEvent (366 + 2048 + 536870912)
+	at frame 2170
+			fleetSpeechEvent (367 + 2048 + 536870912)
+	
+	at frame 2820
+			fleetSpeechEvent (368 + 2048 + 536870912)
+	
+	at frame 3030
+			speechEvent (369 + 1024 + 536870912), Actor 1
+	at frame 3080
+			speechEvent (370 + 1024 + 536870912), Actor 2
+	
+	at frame 3390
+			speechEvent (371 + 1024 + 536870912), Actor 3
+	
+	at frame 3630
+			fleetSpeechEvent (372 + 2048 + 536870912)
+	at frame 3750
+			fleetSpeechEvent (373 + 2048 + 536870912)
+	
+	at frame 4170
+
+			fleetSpeechEvent (750 + 2048 + 536870912)
+	
+	at frame 4410
+			speechEvent (374 + 1024 + 536870912), Actor 2
+}
+
+with R2\LightInterceptor (1)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (2)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (3)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (4)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (5)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (6)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\LightInterceptor (7)
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+with R2\ResourceCollector
+{
+        at 0
+                remainAtEnd
+                hide
+                focusAtEnd
+
+        at frame 3210
+                show
+}
+
+
+
+
+with Derelicts\Crate (1)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (2)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (3)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (4)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (5)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (6)
+{
+	at 0
+		remainAtEnd
+}
+
+with Derelicts\Crate (7)
+{
+	at 0
+		remainAtEnd
+}
+

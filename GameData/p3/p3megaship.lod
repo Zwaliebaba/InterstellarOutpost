@@ -1,0 +1,31 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  P3Megaship\Rl0\LOD0\P3Megaship.peo
+mOn0                        1.0
+bOn0                        43176420
+mOff0                       1.0
+bOff0                       47973800
+
+type1                       MESH
+pMeshFile1                  P3Megaship\Rl0\LOD1\P3Megaship.peo
+mOn1                        1.0
+bOn1                        120436688
+mOff1                       1.0
+bOff1                       133818544
+
+type2                       MESH
+pMeshFile2                  P3Megaship\Rl0\LOD2\P3Megaship.peo
+mOn2                        1.0
+bOn2                        434184864
+mOff2                       1.0
+bOff2                       482427648
+
+type3                       MESH
+pMeshFile3                  P3Megaship\Rl0\LOD3\P3Megaship.peo
+mOn3                        1.0
+bOn3                        1009661248
+mOff3                       1.0
+bOff3                       1121845888

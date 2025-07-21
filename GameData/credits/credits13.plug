@@ -1,0 +1,7 @@
+Image       artists.JPG
+CrossFadeLink 2.00,music_and_soundFX.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits14.plug
+TimeOut     10.80,Credits14.plug
+Mouse       FALSE
+

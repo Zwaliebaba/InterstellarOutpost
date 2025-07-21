@@ -1,0 +1,44 @@
+[Junk2_shipwreck]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Junk2_shipwreck\Rl0\LOD0\Junk2_shipwreck.geo
+mOn0                        1.0
+bOn0                        1613540
+mOff0                       1.0
+bOff0                       1792822
+
+type1                       MESH
+pMeshFile1                  Junk2_shipwreck\Rl0\LOD1\Junk2_shipwreck.geo
+mOn1                        1.0
+bOn1                        1907023
+mOff1                       1.0
+bOff1                       2118914
+
+type2                       MESH
+pMeshFile2                  Junk2_shipwreck\Rl0\LOD2\Junk2_shipwreck.geo
+mOn2                        1.0
+bOn2                        3546839
+mOff2                       1.0
+bOff2                       3940932
+
+type3                       MESH
+pMeshFile3                  Junk2_shipwreck\Rl0\LOD3\Junk2_shipwreck.geo
+mOn3                        1.0
+bOn3                        883444186 ;1443225780
+mOff3                       1.0
+bOff3                       981604651 ;1603584200
+
+;type4                       MESH
+;pMeshFile4                  Rl0\LOD4\Junk2_shipwreck.geo
+;mOn4                        1.0
+;bOn4                        80999999999
+;mOff4                       1.0
+;bOff4                       89999999999
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        8.0
+mOff4                       1.0
+bOff4                       99999999999
+

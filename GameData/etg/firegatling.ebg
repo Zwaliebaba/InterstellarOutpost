@@ -1,0 +1,132 @@
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FireEnergy\\FireGatling.etg"
+#line 1 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 59 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FireEnergy\\FireGatling.etg"
+#line 1 "c:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\Datasrc\\ETG\\fire\\FireEnergy\\FireGatling.etg"
+eventStart(float size = 30)
+
+
+variable
+{
+int   flame
+float flamesize
+}
+
+startup
+{
+    setDefaults()
+    setScale(20)
+
+    setDeltaTumble(0,0,90)
+
+    setMesh(etg\meshes\EnergyBolt.Geo)
+    setLighting(1)
+    setIllum(1)
+    setLifespan(2)
+    flame <- createMeshes(1,0)
+}
+
+eachFrame
+{
+    flamesize <- frandom(30, 50)
+    modifyScale(flame, flamesize)
+}
+
+
+eachFrame
+{
+    at(2)
+    {
+        delete()
+    }
+}

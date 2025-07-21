@@ -1,0 +1,44 @@
+[Junk0_antenna]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Junk0_antenna\Rl0\LOD0\Junk0_antenna.geo
+mOn0                        1.0
+bOn0                        285969
+mOff0                       1.0
+bOff0                       317743
+
+type1                       MESH
+pMeshFile1                  Junk0_antenna\Rl0\LOD1\Junk0_antenna.geo
+mOn1                        1.0
+bOn1                        802483
+mOff1                       1.0
+bOff1                       891648
+
+type2                       MESH
+pMeshFile2                  Junk0_antenna\Rl0\LOD2\Junk0_antenna.geo
+mOn2                        1.0
+bOn2                        1433057
+mOff2                       1.0
+bOff2                       1592285
+
+type3                       MESH
+pMeshFile3                  Junk0_antenna\Rl0\LOD3\Junk0_antenna.geo
+mOn3                        1.0
+bOn3                        2564055
+mOff3                       1.0
+bOff3                       2848950
+
+type4                       MESH
+pMeshFile4                  Junk0_antenna\Rl0\LOD4\Junk0_antenna.geo
+mOn4                        1.0
+bOn4                        187584272 ;33483875
+mOff4                       1.0
+bOff4                       208426969 ;37204305
+
+type5                       SubPixel
+mOn5                        1.0
+bOn5                        89999999999
+mOff5                       1.0
+bOff5                       99999999999
+

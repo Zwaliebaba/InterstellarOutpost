@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  LightDefender\Rl0\LOD0\LightDefender.geo
+mOn0                        1.0
+bOn0                        228997
+mOff0                       1.0
+bOff0                       254441
+
+type1                       MESH
+pMeshFile1                  LightDefender\Rl0\LOD1\LightDefender.geo
+mOn1                        1.0
+bOn1                        513465
+mOff1                       1.0
+bOff1                       570517
+
+type2                       MESH
+pMeshFile2                  LightDefender\Rl0\LOD2\LightDefender.geo
+mOn2                        1.0
+bOn2                        2589450
+mOff2                       1.0
+bOff2                       2877167
+
+type3                       MESH
+pMeshFile3                  LightDefender\Rl0\LOD3\LightDefender.geo
+mOn3                        1.0
+bOn3                        13086734
+mOff3                       1.0
+bOff3                       14540816
+
+type4                       MESH
+pMeshFile4                  LightDefender\Rl0\LOD4\LightDefender.geo
+mOn4                        1.0
+bOn4                        15395661
+mOff4                       1.0
+bOff4                       17106290

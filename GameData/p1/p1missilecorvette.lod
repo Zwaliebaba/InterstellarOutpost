@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  P1MissileCorvette\Rl0\LOD0\P1MissileCorvette.geo
+mOn0                        1.0
+bOn0                        1267627
+mOff0                       1.0
+bOff0                       1408474
+
+type1                       MESH
+pMeshFile1                  P1MissileCorvette\Rl0\LOD1\P1MissileCorvette.geo
+mOn1                        1.0
+bOn1                        2840976
+mOff1                       1.0
+bOff1                       3156640
+
+type2                       MESH
+pMeshFile2                  P1MissileCorvette\Rl0\LOD2\P1MissileCorvette.geo
+mOn2                        1.0
+bOn2                        32181912
+mOff2                       1.0
+bOff2                       35757680
+
+type3                       MESH
+pMeshFile3                  P1MissileCorvette\Rl0\LOD3\P1MissileCorvette.geo
+mOn3                        1.0
+bOn3                        162710096
+mOff3                       1.0
+bOff3                       180788992
+
+type4                       MESH
+pMeshFile4                  P1MissileCorvette\Rl0\LOD4\P1MissileCorvette.geo
+mOn4                        1.0
+bOn4                        823245952
+mOff4                       1.0
+bOff4                       914717760

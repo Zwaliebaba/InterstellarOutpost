@@ -1,0 +1,7 @@
+Image       lead_programmer.JPG
+CrossFadeLink 2.00,art_director.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits08.plug
+TimeOut     06.43,Credits08.plug
+Mouse       FALSE
+

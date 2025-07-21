@@ -1,0 +1,43 @@
+[Crate]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Crate\Rl0\LOD0\Crate.geo
+mOn0                        1.0
+bOn0                        92160
+mOff0                       1.0
+bOff0                       102400
+
+type1                       MESH
+pMeshFile1                  Crate\Rl0\LOD1\Crate.geo
+mOn1                        1.0
+bOn1                        5464166
+mOff1                       1.0
+bOff1                       6071296
+
+type2                       MESH
+pMeshFile2                  Crate\Rl0\LOD2\Crate.geo
+mOn2                        1.0
+bOn2                        15605006
+mOff2                       1.0
+bOff2                       17338896
+
+type3                       MESH
+pMeshFile3                  Crate\Rl0\LOD3\Crate.geo
+mOn3                        1.0
+bOn3                        135000000
+mOff3                       1.0
+bOff3                       150000000
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        89999999999
+mOff4                       1.0
+bOff4                       89999999999
+
+type5                       SubPixel
+mOn5                        1.0
+bOn5                        89999999999
+mOff5                       1.0
+bOff5                       99999999999
+

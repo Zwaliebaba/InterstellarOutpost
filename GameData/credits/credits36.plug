@@ -1,0 +1,7 @@
+Image       tolerance_thanks.JPG
+CrossFadeLink 2.00,sierra_studios.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits37.plug
+TimeOut     10.80,Credits37.plug
+Mouse       FALSE
+

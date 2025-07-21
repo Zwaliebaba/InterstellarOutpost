@@ -1,0 +1,5 @@
+Image       intro_sierra.JPG
+ScreenLink  10,4016,Buttons\on_next.lif,Buttons\off_next.lif,RelicIntro.plug
+TimeOut     8,RelicIntro.plug
+Mouse       FALSE
+

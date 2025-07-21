@@ -1,0 +1,39 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+baseScalar		    4.0
+stripeScalar		1.5
+type0                       MESH
+pMeshFile0                  HeavyCorvette\Rl0\LOD0\HeavyCorvette.geo
+mOn0                        1.0
+bOn0                        466532
+mOff0                       1.0
+bOff0                       518369
+
+type1                       MESH
+pMeshFile1                  HeavyCorvette\Rl0\LOD1\HeavyCorvette.geo
+mOn1                        1.0
+bOn1                        2091029
+mOff1                       1.0
+bOff1                       2323365
+
+type2                       MESH
+pMeshFile2                  HeavyCorvette\Rl0\LOD2\HeavyCorvette.geo
+mOn2                        1.0
+bOn2                        7488653
+mOff2                       1.0
+bOff2                       8320726
+
+type3                       MESH
+pMeshFile3                  HeavyCorvette\Rl0\LOD3\HeavyCorvette.geo
+mOn3                        1.0
+bOn3                        19411252
+mOff3                       1.0
+bOff3                       21568058
+
+type4                       MESH
+pMeshFile4                  HeavyCorvette\Rl0\LOD4\HeavyCorvette.geo
+mOn4                        1.0
+bOn4                        808750784
+mOff4                       1.0
+bOff4                       898612032

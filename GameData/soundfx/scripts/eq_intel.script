@@ -1,0 +1,11 @@
+; EQ fleet intel
+flags           4		; 0 for no eq, 4 for eq
+eq0             1.0		; scale for this eq band
+eq1             1.2
+eq2             1.0
+eq3             1.0
+eq4             1.0
+eq5             1.0
+eq6             1.0
+eq7             1.0
+

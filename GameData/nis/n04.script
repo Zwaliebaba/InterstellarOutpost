@@ -1,0 +1,2204 @@
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n04\\n04.sc"
+#line 1 "c:\\homeworld\\Src\\game\\speechevent.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+													
+													
+
+													
+													
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+												
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n04\\n04.sc"
+#line 1 "c:\\homeworld\\Src\\game\\soundeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 127 "c:\\homeworld\\Src\\game\\soundeventdefs.h"
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n04\\n04.sc"
+#line 1 "c:\\homeworld\\Src\\game\\soundmusic.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "c:\\homeworld\\DataSrc\\nis\\n04\\n04.sc"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+swapRaces
+
+at frame 0
+    fadeTo          100%, 15 frames
+
+at frame 1
+    musicVolume     0.8
+    speechVolume    1.0
+    SFXVolume       0.5
+    hideDerelict    PlanetOfOrigin_scarred
+
+at frame 2
+    startMusic      21
+
+at frame 60
+    fadeSet 0%
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+    SMPTEOn 07:14:08:27, 639, 393
+
+at frame 955
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 986
+    fadeSet 0.0
+    SMPTEOn 07:15:29:18, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 1278
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1310
+    fadeSet 0.0
+    SMPTEOn 09:34:05:12, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 1430
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1461
+    fadeSet 0.0
+    SMPTEOn 08:57:16:03, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 1669
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1701
+    fadeSet 0.0
+    SMPTEOn 08:59:08:27, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 1810
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1841
+    fadeSet 0.0
+    SMPTEOn 09:14:08:27, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 2038
+    cameraCut 5 frames
+
+at frame 2264
+    SMPTEOff
+    fadeSet 1.0
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 2295
+    fadeSet 0.0
+    SMPTEOn 10:02:57:00, 639, 393
+    staticOff   0
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 2595
+    fadeSet 1.0
+    SMPTEOff
+    staticOff   1
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+
+at frame 2640
+    staticOff 0
+
+at frame 2670
+	blendCameraToFocus
+
+at frame 2808
+	fadeTo 0.0, 30 frames
+
+at frame 2848
+    stopMusic       30 frames
+    showDerelict    PlanetOfOrigin_scarred
+	wideScreenOut 	60 frames
+	focus
+
+
+with R1\Mothership
+{
+    at 0
+        hide
+		focusAtEnd
+}
+
+with Derelicts\Scaffold
+{
+	at frame 0
+		hide
+	at frame 450
+		show
+
+	at frame 986
+		hide
+	at frame 1110
+		show
+
+    at frame 2175
+        hide
+}
+
+with Derelicts\Scaffold_scarred
+{
+    at frame 0
+        hide
+
+    at frame 2175
+        show
+}
+
+with Derelicts\ScaffoldFingerA_scarred
+{
+    at frame 0
+        hide
+
+    at frame 2175
+        show
+}
+
+with R1\SalCapCorvette (1)
+{
+    at 0
+        hide
+    at frame 630
+        show
+
+    at frame 815
+        deathDamage
+}
+
+with R1\SalCapCorvette (2)
+{
+    at 0
+        hide
+    at frame 700
+        show
+
+    at frame 838
+        deathDamage
+}
+
+with R1\LightInterceptor (1)
+{
+    at 0
+        hide
+
+	at frame 1110
+		show
+	at frame 1210
+		fire
+	at frame 1215
+		attack R2\HeavyInterceptor (3)
+	at frame 1260
+		haltAttack
+		hide
+
+	at frame 1290
+		show
+		trailZero
+	at frame 1470
+		hide
+
+    at frame 1720
+        show
+        attack R2\AttackBomber
+    at frame 1790
+        haltAttack
+		hide
+}
+
+with R1\LightInterceptor (2)
+{
+	at frame 0
+		hide
+
+	at frame 1110
+		show
+	at frame 1210
+		attack R2\HeavyInterceptor (3)
+	at frame 1260
+		haltAttack
+		hide
+
+	at frame 1319
+		show
+		trailZero
+		attack R2\HeavyInterceptor (3)
+	at frame 1560
+		hide
+}
+
+with R1\LightInterceptor (3)
+{
+	at frame 0
+		hide
+
+	at frame 1110
+		show
+	at frame 1200
+		fire
+	at frame 1210
+		attack R2\HeavyInterceptor (6)
+	at frame 1260
+		haltAttack
+		hide
+}
+
+with R2\Probe
+{
+	at frame 0
+		show
+
+	at frame 855
+		hide
+}
+
+with R2\HeavyInterceptor (1)
+{
+	at 0
+		hide
+	
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (1)
+	at frame 825
+		haltAttack
+	at frame 1490
+		hide
+	
+	at frame 1840
+		show
+	at frame 1215
+		fire
+	at frame 1232
+		fire
+	at frame 1240
+		fire
+	at frame 1845
+		fire
+	at frame 1890
+		fire
+	at frame 1895
+		fire
+	at frame 1910
+		fire
+	at frame 1970
+		fire
+	at frame 1990
+		fire
+	at frame 2294
+		hide
+	
+	
+	at frame 990
+		speechEvent (437 + 32768 + 536870912), Actor 2
+	at frame 1860
+		speechEvent (453 + 32768 + 536870912), Actor 2
+	at frame 1950
+		speechEvent (454 + 32768 + 536870912), Actor 2
+	at frame 2160
+		speechEvent (455 + 32768 + 536870912), Actor 2
+	
+}
+
+with R2\HeavyInterceptor (2)
+{
+	at 0
+		hide
+	
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (1)
+	at frame 825
+		haltAttack
+	at frame 1205
+		fire
+	at frame 1278
+		hide
+
+	at frame 1309
+		show
+	at frame 1461
+		hide
+
+	at frame 1710
+		show
+		trailZero
+		attack R1\LightInterceptor (1)
+	at frame 1800
+		hide
+	
+	at frame 2040
+		show
+	at frame 2294
+		hide
+}
+
+with R2\HeavyInterceptor (3)
+{
+	at 0
+		hide
+		invincible
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (1)
+	at frame 825
+		haltAttack
+	at frame 1268
+		hide
+
+	at frame 1320
+		show
+	at frame 1560
+		hide
+}
+
+with R2\HeavyInterceptor (4)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (1)
+	at frame 825
+		haltAttack
+	at frame 990
+		trailZero
+	at frame 1200
+		hide
+}
+
+with R2\HeavyInterceptor (5)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (1)
+	at frame 825
+		haltAttack
+	at frame 990
+		trailZero
+	at frame 1200
+		hide
+
+	at frame 2400
+		show
+	at frame 2520
+		speechEvent (456 + 32768 + 536870912), Actor 3
+	at frame 2630
+		hide
+}
+
+with R2\HeavyInterceptor (6)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (2)
+	at frame 845
+		haltAttack
+	at frame 1278
+		hide
+
+	at frame 2040
+		show
+	at frame 2294
+		hide
+}
+
+with R2\HeavyInterceptor (7)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (2)
+	at frame 845
+		haltAttack
+	at frame 990
+		trailZero
+	at frame 1200
+		hide
+
+	at frame 1309
+		show
+	at frame 1461
+		hide
+}
+
+with R2\HeavyInterceptor (8)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (2)
+	at frame 845
+		haltAttack
+	at frame 1200
+		hide
+
+	at frame 1309
+		show
+	at frame 1530
+		hide 
+}
+
+with R2\HeavyInterceptor (9)
+{
+	at 0
+		hide
+
+	at frame 760
+		show
+	at frame 800
+		attack R1\SalCapCorvette (2)
+	at frame 845
+		haltAttack
+	at frame 990
+		trailZero
+	at frame 1200
+		hide
+
+	at frame 1309
+		show
+	at frame 1345
+		deathProjectile
+}
+
+with R2\Carrier
+{
+	at frame 0
+		hide
+
+	at frame 984
+		show
+	at frame 1100
+		hide
+
+	at frame 1300
+		show
+	at frame 1315
+		speechEvent (439 + 32768 + 536870912), Actor 1
+	at frame 1350
+		speechEvent (440 + 32768 + 536870912), Actor 1
+	at frame 1380
+		speechEvent (441 + 32768 + 536870912), Actor 1
+	at frame 1700
+		hide
+
+	at frame 1840
+		show
+	at frame 1920
+		hide
+
+	at frame 2294
+		show
+	at frame 2294
+		speechEvent (447 + 32768 + 536870912), Actor 1
+	at frame 2340
+		speechEvent (449 + 32768 + 536870912), Actor 1
+	at frame 2400
+		speechEvent (451 + 32768 + 536870912), Actor 1
+	at frame 2520
+		speechEvent (457 + 32768 + 536870912), Actor 1
+	at frame 2580
+		speechEvent (458 + 32768 + 536870912), Actor 1
+
+
+
+
+}
+
+with R2\StandardDestroyer (1)
+{
+	at frame 0
+		hide
+
+	at frame 984
+		show
+	at frame 1060
+		hide
+
+	at frame 1460
+		show
+	at frame 1690
+		hide
+
+	at frame 1840
+		show
+	at frame 1920
+		hide
+
+	at frame 2294
+		show
+}
+
+with R2\StandardDestroyer (2)
+{
+	at frame 0
+		hide
+
+	at frame 985
+		show
+	at frame 1080
+		hide
+
+	at frame 1300
+		show
+	at frame 1500
+		speechEvent (443 + 32768 + 536870912), Actor 2
+	at frame 1560
+		speechEvent (444 + 32768 + 536870912), Actor 2
+	at frame 1620
+		speechEvent (446 + 32768 + 536870912), Actor 2
+	at frame 1700
+		hide
+
+	at frame 1840
+		show
+	at frame 1900
+		hide
+
+	at frame 2294
+		show
+	at frame 2310
+		speechEvent (448 + 32768 + 536870912), Actor 2
+	at frame 2370
+		speechEvent (450 + 32768 + 536870912), Actor 2
+	at frame 2430
+		speechEvent (452 + 32768 + 536870912), Actor 2
+
+}
+
+with R2\StandardFrigate (1)
+{
+	at frame 0
+		hide
+
+	at frame 985
+		show
+	at frame 1440
+		speechEvent (442 + 32768 + 536870912), Actor 3
+	at frame 1699
+		hide
+}
+
+with R2\StandardFrigate (4)
+{
+        at frame 1675
+                hide
+}
+
+with R2\IonCannonFrigate (3)
+{
+        at frame 1700
+                hide
+}
+
+with R2\AttackBomber
+{
+	at frame 0
+		hide
+	
+	at frame 1309
+		show
+	at frame 1461
+		hide
+	
+	at frame 1695
+		show
+	at frame 1730
+		fire
+	at frame 1760
+		fire
+	at frame 1840
+		hide
+	
+	at frame 2294
+		show
+	at frame 2630
+		hide
+}
+
+
+with ETG\ScaffoldRippleExplosion (1)
+{
+    at frame 2139
+        show
+}
+with ETG\ScaffoldRippleExplosion (2)
+{
+    at frame 2157
+        show
+}
+with ETG\ScaffoldRippleExplosion (3)
+{
+    at frame 2070
+        show
+}
+with ETG\ScaffoldRippleExplosion (4)
+{
+    at frame 2180
+        show
+}
+with ETG\ScaffoldRippleExplosion (5)
+{
+    at frame 2215
+        show
+}
+with ETG\ScaffoldRippleExplosion (6)
+{
+    at frame 2190
+        show
+}
+with ETG\ScaffoldRippleExplosion (7)
+{
+    at frame 2100
+        show
+}
+with ETG\ScaffoldRippleExplosion (8)
+{
+    at frame 2230
+        show
+}
+with ETG\ScaffoldRippleExplosion (9)
+{
+    at frame 2260
+        show
+}
+with ETG\NIS_DeathEgg
+{
+    at frame 2140
+        show
+}
+
+
+
+with ETG\PlanetBurn
+{
+    at frame 2280
+        show
+}
+
+
+
+
+at frame 240
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 255
+    staticOff   2
+
+at frame 260
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 265
+    fadeSet 0.0
+    staticOff   0
+
+at frame 270
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 280
+    staticOff   2
+
+at frame 290
+    staticOff   1
+at frame 320
+    staticOn    1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+at frame 330
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 340
+    staticOff   2
+
+at frame 390
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 410
+    staticOff   2
+
+at frame 420
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 450
+    staticOff   2
+
+at frame 560
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 565
+    staticOff   2
+
+at frame 570
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 580
+    staticOff   2
+
+at frame 600
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 610
+    staticOff   2
+
+at frame 640
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 650
+    fadeSet 0.0
+    staticOff   0
+
+at frame 660
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 670
+    fadeSet 0.0
+    staticOff   0
+
+at frame 700
+    staticOff 1
+
+at frame 730
+    staticOn 1, 50, 25, 5, 3, 240, 173, 0.5, 0.5, 0.9, 0.1, 0.2, 0.1, 0.6, 0.2, TRUE
+
+
+at frame 1400
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1415
+    fadeSet 0.0
+    staticOff   0
+at frame 1425
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 1430
+    fadeSet 0.0
+    staticOff   0
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 1450
+    staticOff   2
+
+
+
+
+at frame 2070
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 2085
+    staticOff   2
+
+at frame 2120
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 2160
+    staticOff   2
+
+at frame 2170
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 2180
+    fadeSet 0.0
+    staticOff   0
+at frame 2210
+    fadeSet 1.0
+    staticOn    0, 400,100, 5, 3, 240, 173, 0.5, 0.5, 0.8, 0.2, 0.2, 0.1, 0.9, 0.1, TRUE
+at frame 2220
+    fadeSet 0.0
+    staticOff   0
+
+at frame 2230
+    staticOn    2, 50, 25, 10, 8, 240, 10, 0.5, 0.5, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, FALSE
+at frame 2263
+    staticOff   2
+

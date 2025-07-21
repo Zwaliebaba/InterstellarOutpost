@@ -1,0 +1,40 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+baseScalar 					4.0
+stripeScalar 				1.0
+type0                       MESH
+pMeshFile0                  CloakGenerator\Rl0\LOD0\CloakGenerator.geo
+mOn0                        1.0
+bOn0                        424579
+mOff0                       1.0
+bOff0                       471754
+
+type1                       MESH
+pMeshFile1                  CloakGenerator\Rl0\LOD1\CloakGenerator.geo
+mOn1                        1.0
+bOn1                        3587140
+mOff1                       1.0
+bOff1                       3985711
+
+type2                       MESH
+pMeshFile2                  CloakGenerator\Rl0\LOD2\CloakGenerator.geo
+mOn2                        1.0
+bOn2                        13047868
+mOff2                       1.0
+bOff2                       14497632
+
+type3                       MESH
+pMeshFile3                  CloakGenerator\Rl0\LOD3\CloakGenerator.geo
+mOn3                        1.0
+bOn3                        42039584
+mOff3                       1.0
+bOff3                       46710652
+
+type4                       MESH
+pMeshFile4                  CloakGenerator\Rl0\LOD4\CloakGenerator.geo
+mOn4                        1.0
+bOn4                        736918208
+mOff4                       1.0
+bOff4                       818798016

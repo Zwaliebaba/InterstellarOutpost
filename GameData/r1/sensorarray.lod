@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  SensorArray\Rl0\LOD0\SensorArray.geo
+mOn0                        1.0
+bOn0                        5017004
+mOff0                       1.0
+bOff0                       5574449
+
+type1                       MESH
+pMeshFile1                  SensorArray\Rl0\LOD1\SensorArray.geo
+mOn1                        1.0
+bOn1                        50316976
+mOff1                       1.0
+bOff1                       55907752
+
+type2                       MESH
+pMeshFile2                  SensorArray\Rl0\LOD2\SensorArray.geo
+mOn2                        1.0
+bOn2                        127289864
+mOff2                       1.0
+bOff2                       141433184
+
+type3                       MESH
+pMeshFile3                  SensorArray\Rl0\LOD3\SensorArray.geo
+mOn3                        1.0
+bOn3                        250145072
+mOff3                       1.0
+bOff3                       277938976
+
+type4                       MESH
+pMeshFile4                  SensorArray\Rl0\LOD4\SensorArray.geo
+mOn4                        1.0
+bOn4                        1440000000
+mOff4                       1.0
+bOff4                       1600000000

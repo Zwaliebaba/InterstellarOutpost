@@ -1,0 +1,44 @@
+[Auto-Generated LOD file]
+pointColor                  175,114,39
+
+
+type0                       MESH
+pMeshFile0                  AdvanceSupportFrigate\Rl0\LOD0\AdvanceSupportFrigate.geo
+mOn0                        1.0
+bOn0                        2489957
+mOff0                       1.0
+bOff0                       2766619
+
+type1                       MESH
+pMeshFile1                  AdvanceSupportFrigate\Rl0\LOD1\AdvanceSupportFrigate.geo
+mOn1                        1.0
+bOn1                        50541456
+mOff1                       1.0
+bOff1                       56157176
+
+type2                       MESH
+pMeshFile2                  AdvanceSupportFrigate\Rl0\LOD2\AdvanceSupportFrigate.geo
+mOn2                        1.0
+bOn2                        553901184
+mOff2                       1.0
+bOff2                       615445760
+
+type3                       MESH
+pMeshFile3                  AdvanceSupportFrigate\Rl0\LOD3\AdvanceSupportFrigate.geo
+mOn3                        1.0
+bOn3                        301638912
+mOff3                       1.0
+bOff3                       335154368
+
+type4                       MESH
+pMeshFile4                  AdvanceSupportFrigate\Rl0\LOD4\AdvanceSupportFrigate.geo
+mOn4                        1.0
+bOn4                        741096448
+mOff4                       1.0
+bOff4                       823440512
+
+type5                       SUBPIXEL
+mOn5                        1.0
+bOn5                        8
+mOff5                       1.0
+bOff5                       99999997952

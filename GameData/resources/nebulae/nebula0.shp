@@ -1,0 +1,15 @@
+[Nebula0]
+LODFile                             nebula0.lod
+pMexData                            nebula0\Rl0\LOD0\nebula0.mex
+mass                               40.0
+momentOfInertiaX                    1.0
+momentOfInertiaY                    1.0
+momentOfInertiaZ                    1.0
+maxvelocity                         50.0
+maxrot                              10.0
+resourcevalue                       100
+nebulaCanShrink                     FALSE
+nebulaMinShrink                     0.2
+harvestableByMultiplyShips          3
+maxhealth                           67                         ; hit points
+

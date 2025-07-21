@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  Mothership\Rl0\LOD0\Mothership.peo
+mOn0                        1.0
+bOn0                        80157512
+mOff0                       1.0
+bOff0                       89063904
+
+type1                       MESH
+pMeshFile1                  Mothership\Rl0\LOD1\Mothership.peo
+mOn1                        1.0
+bOn1                        179886704
+mOff1                       1.0
+bOff1                       199874112
+
+type2                       MESH
+pMeshFile2                  Mothership\Rl0\LOD2\Mothership.peo
+mOn2                        1.0
+bOn2                        545210048
+mOff2                       1.0
+bOff2                       605788992
+
+type3                       MESH
+pMeshFile3                  Mothership\Rl0\LOD3\Mothership.peo
+mOn3                        1.0
+bOn3                        12805945344
+mOff3                       1.0
+bOff3                       14228828160
+
+type4                       MESH
+pMeshFile4                  Mothership\Rl0\LOD4\Mothership.peo
+mOn4                        1.0
+bOn4                        179999997952
+mOff4                       1.0
+bOff4                       199999995904

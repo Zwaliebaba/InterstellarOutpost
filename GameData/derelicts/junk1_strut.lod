@@ -1,0 +1,43 @@
+[Junk1_strut]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Junk1_strut\Rl0\LOD0\Junk1_strut.geo
+mOn0                        1.0
+bOn0                        1771814
+mOff0                       1.0
+bOff0                       1968682
+
+type1                       MESH
+pMeshFile1                  Junk1_strut\Rl0\LOD1\Junk1_strut.geo
+mOn1                        1.0
+bOn1                        4562891
+mOff1                       1.0
+bOff1                       5069879
+
+type2                       MESH
+pMeshFile2                  Junk1_strut\Rl0\LOD2\Junk1_strut.geo
+mOn2                        1.0
+bOn2                        7063386
+mOff2                       1.0
+bOff2                       7848207
+
+type3                       MESH
+pMeshFile3                  Junk1_strut\Rl0\LOD3\Junk1_strut.geo
+mOn3                        1.0
+bOn3                        883444186 ;135000000
+mOff3                       1.0
+bOff3                       981604651 ;150000000
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        89999999999
+mOff4                       1.0
+bOff4                       89999999999
+
+;type5                       SubPixel
+;mOn5                        1.0
+;bOn5                        89999999999
+;mOff5                       1.0
+;bOff5                       99999999999
+

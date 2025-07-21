@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  RepairCorvette\Rl0\LOD0\RepairCorvette.geo
+mOn0                        1.0
+bOn0                        218585
+mOff0                       1.0
+bOff0                       242872
+
+type1                       MESH
+pMeshFile1                  RepairCorvette\Rl0\LOD1\RepairCorvette.geo
+mOn1                        1.0
+bOn1                        1786136
+mOff1                       1.0
+bOff1                       1984595
+
+type2                       MESH
+pMeshFile2                  RepairCorvette\Rl0\LOD2\RepairCorvette.geo
+mOn2                        1.0
+bOn2                        9140393
+mOff2                       1.0
+bOff2                       10155993
+
+type3                       MESH
+pMeshFile3                  RepairCorvette\Rl0\LOD3\RepairCorvette.geo
+mOn3                        1.0
+bOn3                        94077064
+mOff3                       1.0
+bOff3                       104530072
+
+type4                       MESH
+pMeshFile4                  RepairCorvette\Rl0\LOD4\RepairCorvette.geo
+mOn4                        1.0
+bOn4                        1322406656
+mOff4                       1.0
+bOff4                       1469340800

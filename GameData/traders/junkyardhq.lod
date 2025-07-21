@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  JunkyardHQ\Rl0\LOD0\JunkyardHQ.geo
+mOn0                        1.0
+bOn0                        10037051
+mOff0                       1.0
+bOff0                       11152279
+
+type1                       MESH
+pMeshFile1                  JunkyardHQ\Rl0\LOD1\JunkyardHQ.geo
+mOn1                        1.0
+bOn1                        49477052
+mOff1                       1.0
+bOff1                       54974504
+
+type2                       MESH
+pMeshFile2                  JunkyardHQ\Rl0\LOD2\JunkyardHQ.geo
+mOn2                        1.0
+bOn2                        163910080
+mOff2                       1.0
+bOff2                       182122320
+
+type3                       MESH
+pMeshFile3                  JunkyardHQ\Rl0\LOD3\JunkyardHQ.geo
+mOn3                        1.0
+bOn3                        359636768
+mOff3                       1.0
+bOff3                       399596416
+
+type4                       MESH
+pMeshFile4                  JunkyardHQ\Rl0\LOD4\JunkyardHQ.geo
+mOn4                        1.0
+bOn4                        2934248192
+mOff4                       1.0
+bOff4                       99999997952

@@ -1,0 +1,37 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  HeavyCruiser\Rl0\LOD0\HeavyCruiser.peo
+mOn0                        1.0
+bOn0                        13963911
+mOff0                       1.0
+bOff0                       15515457
+
+type1                       MESH
+pMeshFile1                  HeavyCruiser\Rl0\LOD1\HeavyCruiser.peo
+mOn1                        1.0
+bOn1                        51682720
+mOff1                       1.0
+bOff1                       57425244
+
+type2                       MESH
+pMeshFile2                  HeavyCruiser\Rl0\LOD2\HeavyCruiser.peo
+mOn2                        1.0
+bOn2                        188940400
+mOff2                       1.0
+bOff2                       209933776
+
+type3                       MESH
+pMeshFile3                  HeavyCruiser\Rl0\LOD3\HeavyCruiser.peo
+mOn3                        1.0
+bOn3                        5087039488
+mOff3                       1.0
+bOff3                       5652266496
+
+type4                       SUBPIXEL
+mOn4                        1.0
+bOn4                        8
+mOff4                       1.0
+bOff4                       99999997952

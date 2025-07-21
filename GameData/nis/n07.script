@@ -1,0 +1,1654 @@
+#line 1 "datasrc\\nis\\n07\\n07.sc"
+#line 1 "d:\\homeworld\\Src\\game\\speechevent.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+													
+													
+
+													
+													
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+												
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "datasrc\\nis\\n07\\n07.sc"
+#line 1 "d:\\homeworld\\Src\\game\\SoundEventDefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 128 "d:\\homeworld\\Src\\game\\SoundEventDefs.h"
+#line 1 "datasrc\\nis\\n07\\n07.sc"
+#line 1 "d:\\homeworld\\Src\\game\\soundmusic.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "datasrc\\nis\\n07\\n07.sc"
+swapRaces
+
+at frame 1
+    SFXVolume 0.0
+    musicVolume 0.5
+    speechVolume 1.0
+
+at frame 2
+    startMusic 24
+
+at frame 596
+    cameraCut 5 frames
+
+at frame 1196
+    cameraCut 5 frames
+
+at frame 1740
+    stopMusic 60 frames
+
+
+at frame 1721
+	blendCameraToFocus
+
+at frame 1798
+	wideScreenOut 	60 frames
+	focus
+
+with R1\Mothership
+{
+    at 0
+        hide
+}
+
+with Traders\FloatingCity
+{
+    at 0
+        remainAtEnd             Traders
+        invincible
+		focusAtEnd
+		numberLODs	1
+
+	at frame 1798
+		numberLODs  4
+
+    at frame 330
+        attack R2\StandardFrigate (3)
+    at frame 600
+        haltAttack
+
+    at frame 1260
+        attack R2\IonCannonFrigate (3)
+    at frame 1320
+		haltAttack
+
+	at frame 1350
+        attack R2\IonCannonFrigate (2)
+    at frame 1798
+        haltAttack
+        vincible
+}
+
+with Traders\CargoBarge
+{
+    at frame 0
+        hide
+
+    at frame 600
+        show
+
+    at frame 1100
+        deathDamage
+}
+
+with R2\HeavyCruiser
+{
+    at frame 0
+        remainAtEnd             Cruiser
+        invincible
+
+    at frame 150
+        attack Traders\FloatingCity
+	at frame 570
+		haltAttack
+
+    at frame 600
+        attack Traders\CargoBarge
+    at frame 1000
+        haltAttack
+        attack Traders\FloatingCity
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\StandardDestroyer (1)
+{
+    at frame 0
+        remainAtEnd             Destroyers
+        invincible
+
+	at frame 90
+        attack Traders\FloatingCity
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\StandardDestroyer (2)
+{
+    at frame 0
+        remainAtEnd             Destroyers
+        invincible
+
+    at frame 60
+        attack Traders\FloatingCity
+
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\StandardDestroyer (3)
+{
+    at frame 0
+        remainAtEnd             Destroyers
+        invincible
+
+    at frame 30
+        attack Traders\FloatingCity
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\StandardFrigate (1)
+{
+    at frame 0
+        invincible
+		hide
+
+    at frame 550
+		show
+        attack Traders\FloatingCity
+
+    at frame 900
+		haltAttack
+		attack Traders\CargoBarge
+
+	at frame 1200
+		haltAttack
+		vincible
+		hide
+}
+
+with R2\StandardFrigate (2)
+{
+    at frame 0
+        remainAtEnd             AssaultFrigates
+        invincible
+
+    at frame 30
+        attack Traders\FloatingCity
+	at frame 700
+		haltAttack
+
+	at frame 730
+		attack Traders\CargoBarge
+    at frame 1200
+		haltAttack
+}
+
+with R2\StandardFrigate (3)
+{
+    at frame 0
+        invincible
+
+    at frame 1
+        attack Traders\FloatingCity
+
+    at frame 1020
+		haltAttack
+        deathDamage
+}
+
+with R2\IonCannonFrigate (1)
+{
+    at frame 0
+        remainAtEnd             IonCannonFrigates
+        invincible
+
+    at frame 1
+        attack Traders\FloatingCity
+
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\IonCannonFrigate (2)
+{
+    at frame 0
+        remainAtEnd             IonCannonFrigates
+        invincible
+
+    at frame 60
+        attack Traders\FloatingCity
+
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\IonCannonFrigate (3)
+{
+    at frame 45
+        attack Traders\FloatingCity
+
+    at frame 650
+        haltAttack
+
+    at frame 848
+		attack Traders\CargoBarge
+
+	at frame 1140
+		haltAttack
+
+    at frame 1200
+        attack Traders\FloatingCity
+
+    at frame 1470
+		haltAttack
+        deathBeam
+}
+
+with R2\IonCannonFrigate (4)
+{
+    at frame 0
+        remainAtEnd             IonCannonFrigates
+        invincible
+
+    at frame 75
+        attack Traders\FloatingCity
+
+    at frame 600
+        haltAttack
+
+    at frame 900
+		attack Traders\CargoBarge
+
+	at frame 1140
+		haltAttack
+
+    at frame 1200
+        attack Traders\FloatingCity
+
+	at frame 1798
+		haltAttack
+		vincible
+}
+
+with R2\IonCannonFrigate (5)
+{
+    at frame 0
+        remainAtEnd             IonCannonFrigates
+        invincible
+
+    at frame 60
+		haltAttack
+        attack Traders\FloatingCity
+
+    at frame 890
+        haltAttack
+
+    at frame 1050
+		attack Traders\CargoBarge
+
+	at frame 1140
+		haltAttack
+
+    at frame 1200
+        attack Traders\FloatingCity
+
+	at frame 1798
+		haltAttack
+		vincible
+}
+

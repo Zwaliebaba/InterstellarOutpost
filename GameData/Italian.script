@@ -1,0 +1,686 @@
+; Italian language script file
+
+; *** NOTE *****************************
+; when putting in comments, do not
+; exceed column 40 to make cutting and
+; pasting of localized text easier
+; **************************************
+; Nice names for Ships in the game
+strAdvanceSupportFrigate                                        FREGATA DI SUPPORTO
+strAttackBomber                                                 BOMBARDIERE D'ATTACCO
+strCarrier                                                      TRASPORTO
+strCloakedFighter                                               CACCIA OCCULTATO
+strCloakGenerator                                               DISPOSITIVO DI OCCULTAMENTO
+strDDDFrigate                                                   FREGATA DRONE
+strDefenseFighter                                               CACCIA DIFENSIVO
+strDFGFrigate                                                   FREGATA SCUDO
+strGravWellGenerator                                            GENERATORE GRAVITAZIONALE
+strHeavyCorvette                                                CORVETTA PESANTE
+strHeavyCruiser                                                 INCROCIATORE PESANTE
+strHeavyDefender                                                DIFENSORE
+strHeavyInterceptor                                             INTERCETTORE
+strIonCannonFrigate                                             FREGATA CON CANNONI IONICI
+strLightCorvette                                                CORVETTA LEGGERA
+strLightDefender                                                DIFENSORE LEGGERO
+strLightInterceptor                                             SCOUT
+strMinelayerCorvette                                            CORVETTA POSAMINE
+strMissileDestroyer                                             CACCIATORPEDINIERE LANCIAMISSILI
+strMothership                                                   ASTRONAVE MADRE
+strMultiGunCorvette                                             CORVETTA MULTI-CANNONE
+strProbe                                                        SONDA
+strProximitySensor                                              SENSORE DI PROSSIMITÀ
+strRepairCorvette                                               CORVETTA RIPARATRICE
+strResearchShip                                                 NAVE DA RICERCA
+strResourceCollector                                            COLLETTORE DI RISORSE
+strResourceController                                           CONTROLLORE DI RISORSE
+strSalCapCorvette                                               CORVETTA DI RECUPERO
+strSensorArray                                                  SISTEMA DI SENSORI
+strStandardDestroyer                                            CACCIATORPEDINIERE
+strStandardFrigate                                              FREGATA D'ASSALTO
+strDrone                                                        DRONE
+strTargetDrone                                                  DRONE BERSAGLIO
+strHeadShotAsteroid                                             ASTEROIDE HEADSHOT
+strCryoTray                                                     CAMERA CRIOGENICA
+strP1Fighter                                                    CACCIA
+strP1IonArrayFrigate                                            FREGATA CON SENSORE IONICO
+strP1MissileCorvette                                            CORVETTA LANCIAMISSILI
+strP1Mothership                                                 ASTRONAVE MADRE
+strP1StandardCorvette                                           CORVETTA STANDARD
+strP2AdvanceSwarmer                                             SWARMER AVANZATO
+strP2FuelPod                                                    CAPSULA DI CARBURANTE
+strP2Mothership                                                 ASTRONAVE MADRE
+strP2MultiBeamFrigate                                           FREGATA MULTI-RAGGIO
+strP2Swarmer                                                    SWARMER
+strP3Destroyer                                                  CACCIATORPEDINIERE
+strP3Frigate                                                    FREGATA
+strP3Megaship                                                   LEVIATANO
+strFloatingCity                                                 BARATTO BENTUSI
+strCargoBarge                                                   LANCIA DA CARICO
+strMiningBase                                                   GENERATORE DI SCUDI
+strResearchStation                                              STAZIONE DI RICERCA
+strJunkYardDawg                                                 CANE DEL ROBIVECCHI
+strJunkYardHQ                                                   UFFICIO DEL ROBIVECCHI
+strGhostship                                                    NAVE FANTASMA
+strJunk_LGun                                                    CANNONE AUTOMATICO
+strJunk_SGun                                                    CANNONE AUTOMATICO
+strResearchStationBridge                                        PONTE DELLA STAZIONE RES
+strResearchStationTower                                         TORRE DELLA STAZIONE RES
+
+
+; Nice names for classes of ships
+strCLASS_Mothership                                             ASTRONAVE MADRE
+strCLASS_HeavyCruiser                                           INCROCIATORE
+strCLASS_Carrier                                                TRASPORTO
+strCLASS_Destroyer                                              CACCIATORPEDINIERE
+strCLASS_Frigate                                                FREGATA
+strCLASS_Corvette                                               CORVETTA
+strCLASS_Fighter                                                CACCIA
+strCLASS_Resource                                               RISORSE
+strCLASS_NonCombat                                              NON-COMBATTENTE
+strCLASS_Class                                                  CLASSE
+strCLASS_SuperCapital                                           SUPER-NAVE DA GUERRA
+
+; Strings from sensors Manager
+strPlayerUnits                                                  UNITÀ DEL GIOCATORE
+strEnemyUnits                                                   UNITÀ NEMICHE
+strAlliedUnits                                                  UNITÀ ALLEATE
+strResources                                                    RISORSE
+strDerelictShip                                                 RELITTO DI ASTRONAVE
+strUnexplored                                                   INESPLORATO
+strAsteroids                                                    ASTEROIDI
+strNebula                                                       NEBULOSA
+strGasClouds                                                    NUBI GASSOSE
+strDustClouds                                                   NUBI DI DETRITI
+
+; Strings from loading data screen
+strLoadingShips                                                 caricamento astronavi
+strTexturePreload                                               pre-caricamento texture
+strLoadingTextures                                              caricamento texture
+
+; Strings from Mouse over function
+strEnemyShip                                                    Nave nemica
+strAlliedShip                                                   Nave alleata
+strEnemy                                                        Nemico:
+strAllied                                                       Alleato:
+
+; End of game strings
+strHaveBeenDefeated                                             Sei stato sconfitto
+strQuestIsLost                                                  Partita finita
+strAllPlayersDead                                               Tutti i giocatori sono stati uccisi
+strPlayerHasWon                                                 ha vinto
+strPlayerHasDied                                                è morto
+strPlayersHaveWon                                               hanno vinto
+strHaveBeenDroppedOut                                           Sei stato escluso
+strAllOtherPlayersDroppedOut                                    Tutti gli altri giocatori si sono ritirati
+strSyncPktQOverrun                                              Il traffico di rete ha reso il gioco impossibile
+
+; Strings for names of technologies
+strNewAlloys                                                    PRODUZIONE CACCIA
+strMassDrive1Kt                                                 MOTORE DEL CACCIA
+strCoolingSystems                                               SISTEMI DI RAFFREDDAMENTO
+strCloakFighter                                                 CACCIA OCCULTATO
+strDefenseFighterTech                                           CACCIA DIFENSIVO
+strTargetingSystems                                             TORRETTE A PUNTAMENTO RAPIDO
+strPlasmaWeapons                                                LANCIA-BOMBE AL PLASMA
+strChassis1                                                     STRUTTURA DEL CACCIA
+strMassDrive10Kt                                                MOTORE DELLA CORVETTA
+strMediumGuns                                                   POTENZIAMENTO CORVETTA PESANTE
+strMineLayerTech                                                TECNOLOGIA POSAMINE
+strChassis2                                                     STRUTTURA CORVETTA
+strAdvancedCoolingSystems                                       SISTEMI DI RAFFREDDAMENTO AVANZATI
+strMassDrive100Kt                                               MOTORE DELLA NAVE DA GUERRA
+strFireControl                                                  SOTTO-SISTEMI DEL DIFENSORE
+strSupportRefuelTech                                            PRODUZIONE CORVETTA
+strAdvanceTacticalSupport                                       SUPPORTO MEZZO D'ASSALTO
+strIonWeapons                                                   CANNONI A IONI
+strDDDFTech                                                     TECNOLOGIA DRONE
+strDFGFTech                                                     CAMPO DIFENSIVO
+strChassis3                                                     STRUTTURA DELLA NAVE DA GUERRA
+strMassDrive1Mt                                                 MOTORE DELLA SUPER NAVE DA GUERRA
+strAdvancedFireControl                                          SISTEMA DI PUNTAMENTO AVANZATO
+strMissileWeapons                                               MISSILI GUIDATI
+strConstructionTech                                             TECNOLOGIA TRASPORTO
+strHeavyGuns                                                    CANNONI PESANTI
+strProximityDetector                                            SENSORI DI PROSSIMITÀ
+strSensorsArrayTech                                             SISTEMA DI SENSORI
+strGravityWellGeneratorTech                                     GENERATORE GRAVITAZIONALE
+strCloakGeneratorTech                                           OCCULTATORE
+strRepairTech                                                   STRUTTURA SUPER-PESANTE
+strSalvageTech                                                  PRODUZIONE NAVE DA GUERRA
+
+; Strings for the technology headings
+strWeaponHeading                                                SISTEMI DEL CACCIA
+strConstuctionHeading                                           SISTEMI DELLA CORVETTA
+strInterdictionHeading                                          SISTEMI DELLA NAVE DA GUERRA
+strSupportHeading                                               SISTEMI DELLA NAVE SPECIALE
+
+; Strings for the technology information
+strR1NewAlloysinfo                                              IL MIGLIORAMENTO NELLA PRODUZIONE DEI CACCIA RENDE PIÙ VELOCI ED EFFICIENTI I NUOVI VASCELLI DI QUESTO TIPO.
+strR1MassDrive1Ktinfo                                           QUESTI MOTORI POTENZIATI POSSONO SPINGERE CACCIA DI MAGGIORI DIMENSIONI.
+strR1CoolingSystemsinfo                                         I SISTEMI DI RAFFREDDAMENTO DISPERDONO L'ENERGIA TERMICA GENERATA DAI MOTORI E DALLE ARMI DELLE ASTRONAVI PIÙ PICCOLE.
+strR1CloakFighterinfo                                           LA TECNOLOGIA DEL CACCIA OCCULTATO CONSENTE ALLA NAVE DI NASCONDERSI AL RILEVAMENTO OTTICO ED ELETTRONICO NEMICO.
+strR1TargetingSystemsinfo                                       QUESTE TORRETTE SONO IN GRADO DI TRACCIARE E DISTRUGGERE BERSAGLI VELOCI. SONO UTILIZZATE SULLE CORVETTE MULTI-CANNONE.
+strR1PlasmaWeaponsinfo                                          QUEST'ARMA SPARA SFERE DI PLASMA INCANDESCENTE, IN GRADO DI PERFORARE ANCHE LE PIÙ SPESSE CORAZZE DELLE NAVI DA GUERRA.
+strR1Chassis1info                                               LA STRUTTURA DEL CACCIA PESANTE È NECESSARIA PER LA COSTRUZIONE DI CACCIA PIÙ GRANDI COME IL DIFENSORE, L'INTERCETTORE E IL BOMBARDIERE D'ATTACCO.
+strR1MassDrive10Ktinfo                                          LE ASTRONAVI DI CLASSE CORVETTA RICHIEDONO UN PROPULSORE DI QUESTO TIPO.
+strR1MediumGunsinfo                                             IL POTENZIAMENTO DELLA CORVETTA PESANTE MIGLIORA LA PROTEZIONE E LA POTENZA DI FUOCO DI QUESTE UNITÀ.
+strR1MineLayerTechinfo                                          LA TECNOLOGIA POSAMINE CONSENTE DI REALIZZARE LA CORVETTA POSAMINE.
+strR1Chassis2info                                               LA STRUTTURA DELLA CORVETTA RENDE DISPONIBILE UNA PIATTAFORMA PIÙ GRANDE PER UNITÀ PIÙ SPECIALIZZATE.
+strR1AdvancedCoolingSystemsinfo                                 I SISTEMI DI RAFFREDDAMENTO AVANZATO PERMETTONO ALLE ASTRONAVI PIÙ GRANDI DI DISPERDERE CON SICUREZZA IL CALORE GENERATO DA ARMI E MOTORI.
+strR1MassDrive100Ktinfo                                         LE FREGATE E LE ALTRE NAVI DI DIMENSIONI MEDIE UTILIZZANO QUESTO PROPULSORE.
+strR1FireControlinfo                                            QUESTA TECNOLOGIA INTEGRA GRANDE POTENZA DI FUOCO E SISTEMI DI TRACCIAMENTO NECESSARI PER IL DIFENSORE.
+strR1SupportRefuelTechinfo                                      LA TECNOLOGIA DELLA PRODUZIONE DELLA CORVETTA PERMETTE DI PRODURRE PIÙ VELOCEMENTE LE UNITÀ DI QUESTO TIPO.
+strR1AdvanceTacticalSupportinfo                                 QUEST'IMPORTANTE TECNOLOGIA È VITALE PER LA COSTRUZIONE DELLE FREGATE DA SUPPORTO E DEI TRASPORTI.
+strR1IonWeaponsinfo                                             QUESTE ARMI AVANZATE SONO MONTATE A BORDO DELLE FREGATE CON CANNONI IONICI.
+strR1DDDFTechinfo                                               SI TRATTA DI UNA TECNOLOGIA NECESSARIA ALLE FREGATE DRONE PER LANCIARE E CONTROLLARE I LORO 24 DRONI ARMATI.
+strR1Chassis3info                                               LA STRUTTURA DELLA FREGATA È UNA PIATTAFORMA VERSATILE, CHE PERMETTE LO SVILUPPO DI MOLTI DIVERSI SISTEMI D'ARMA.
+strR1MassDrive1Mtinfo                                           QUESTI POTENTI PROPULSORI POSSONO SPINGERE CACCIATORPEDINIERI, INCROCIATORI PESANTI E TRASPORTI.
+strR1AdvancedFireControlinfo                                    IL SISTEMA DI PUNTAMENTO AVANZATO PERMETTE ALLE ASTRONAVI PIÙ GRANDI DI SEGUIRE E DISTRUGGERE UN MAGGIOR NUMERO DI BERSAGLI.
+strR1MissileWeaponsinfo                                         I MISSILI GUIDATI SONO UNO DEI SISTEMI D'ARMA DEI CACCIATORPEDINIERI LANCIAMISSILI.
+strR1ConstructionTechinfo                                       LA TECNOLOGIA DEL TRASPORTO CONSENTE A QUEST'UNITÀ DI REALIZZARE NUOVE NAVI E MANTENERE OPERATIVI I SISTEMI DELLA FLOTTA.
+strR1HeavyGunsinfo                                              I CANNONI PESANTI SONO UN COMPONETE ESSENZIALE DELL'ARSENALE DELL'INCROCIATORE PESANTE.
+strR1ProximityDetectorinfo                                      IL SENSORE DI PROSSIMITÀ PUÒ SCOPRIRE LA PRESENZA DI NEMICI OCCULTATI, ENTRO UNA CERTA DISTANZA.
+strR1SensorsArrayTechinfo                                       IL SISTEMA DI SENSORI  UTILIZZA MOLTI STRUMENTI PER LOCALIZZARE E TRACCIARE LE ASTRONAVI NEMICHE, ANCHE A GRANDE DISTANZA.
+strR1GravityWellGeneratorTechinfo                               IL GENERATORE GRAVITAZIONALE CREA UN CAMPO DI FORZA IN GRADO DI IMMOBILIZZARE QUALSIASI ASTRONAVE.
+strR1CloakGeneratorTechinfo                                     L'OCCULTATORE È UN SISTEMA CHE CREA UN POTENTE CAMPO DI OCCULTAMENTO, IN GRADO DI RENDERE INVISIBILI TUTTE LE NAVI ALLEATE NEL SUO RAGGIO D'AZIONE.
+strR1RepairTechinfo                                             LA STRUTTURA SUPER-PESANTE È LA BASE DI TUTTE LE NAVI DA GUERRA PIÙ POTENTI, COME INCROCIATORI PESANTI E PORTAEREI.
+strR1SalvageTechinfo                                            QUESTO POTENZIAMENTO DELLA PRODUZIONE PERMETTE DI REALIZZARE VELOCEMENTE LE PIÙ GIGANTESCHE NAVI DA GUERRA.
+strR1DFGFTechinfo                                               LA TECNOLOGIA DEL CAMPO DIFENSIVO VIENE UTILIZZATA DALLE FREGATE SCUDO PER DEVIARE I COLPI NEMICI.
+strR1DefenseFighterTechinfo                                     IL CACCIA DIFENSIVO COMBINA UN'ECCELLENTE CAPACITÀ DI TRACCIAMENTO E DEI LASER A IMPULSO PER DISTRUGGERE I COLPI DELLE ASTRONAVI NEMICHE.
+
+strR2NewAlloysinfo                                              IL MIGLIORAMENTO NELLA PRODUZIONE DEI CACCIA RENDE PIÙ VELOCI ED EFFICIENTI I NUOVI VASCELLI DI QUESTO TIPO.
+strR2MassDrive1Ktinfo                                           QUESTI MOTORI POTENZIATI POSSONO SPINGERE CACCIA DI MAGGIORI DIMENSIONI.
+strR2CoolingSystemsinfo                                         I SISTEMI DI RAFFREDDAMENTO DISPERDONO L'ENERGIA TERMICA GENERATA DAI MOTORI E DALLE ARMI DELLE ASTRONAVI PIÙ PICCOLE.
+strR2CloakFighterinfo                                           LA TECNOLOGIA DEL CACCIA OCCULTATO CONSENTE ALLA NAVE DI NASCONDERSI AL RILEVAMENTO OTTICO ED ELETTRONICO NEMICO.
+strR2TargetingSystemsinfo                                       QUESTE TORRETTE SONO IN GRADO DI TRACCIARE E DISTRUGGERE BERSAGLI VELOCI. SONO UTILIZZATE SULLE CORVETTE MULTI-CANNONE.
+strR2PlasmaWeaponsinfo                                          QUEST'ARMA SPARA SFERE DI PLASMA INCANDESCENTE, IN GRADO DI PERFORARE ANCHE LE PIÙ SPESSE CORAZZE DELLE NAVI DA GUERRA.
+strR2Chassis1info                                               LA STRUTTURA DEL CACCIA PESANTE È NECESSARIA PER LA COSTRUZIONE DI QUELLI PIÙ GRANDI COME IL DIFENSORE, L'INTERCETTORE E IL BOMBARDIERE D'ATTACCO.
+strR2MassDrive10Ktinfo                                          LE ASTRONAVI DI CLASSE CORVETTA RICHIEDONO UN PROPULSORE DI QUESTO TIPO.
+strR2MediumGunsinfo                                             IL POTENZIAMENTO DELLA CORVETTA PESANTE MIGLIORA LA PROTEZIONE E LA POTENZA DI FUOCO DI QUESTE UNITÀ.
+strR2MineLayerTechinfo                                          LA TECNOLOGIA POSAMINE CONSENTE DI REALIZZARE LA CORVETTA POSAMINE.
+strR2Chassis2info                                               LA STRUTTURA DELLA CORVETTA RENDE DISPONIBILE UNA PIATTAFORMA PIÙ GRANDE PER UNITÀ PIÙ SPECIALIZZATE.
+strR2AdvancedCoolingSystemsinfo                                 I SISTEMI DI RAFFREDDAMENTO AVANZATO PERMETTONO ALLE ASTRONAVI PIÙ GRANDI DI DISPERDERE CON SICUREZZA IL CALORE GENERATO DA ARMI E MOTORI.
+strR2MassDrive100Ktinfo                                         LE FREGATE E LE ALTRE NAVI DI DIMENSIONI MEDIE UTILIZZANO QUESTO PROPULSORE.
+strR2FireControlinfo                                            QUESTA TECNOLOGIA INTEGRA GRANDE POTENZA DI FUOCO E SISTEMI DI TRACCIAMENTO NECESSARI PER IL DIFENSORE.
+strR2SupportRefuelTechinfo                                      LA TECNOLOGIA DELLA PRODUZIONE DELLA CORVETTA PERMETTE DI PRODURRE PIÙ VELOCEMENTE LE UNITÀ DI QUESTO TIPO.
+strR2AdvanceTacticalSupportinfo                                 QUEST'IMPORTANTE TECNOLOGIA È VITALE PER LA COSTRUZIONE DELLE FREGATE DA SUPPORTO E DEI TRASPORTI.
+strR2IonWeaponsinfo                                             QUESTE ARMI AVANZATE SONO MONTATE A BORDO DELLE FREGATE CON CANNONI IONICI.
+strR2DDDFTechinfo                                               SI TRATTA DI UNA TECNOLOGIA NECESSARIA ALLE FREGATE DRONE PER LANCIARE E CONTROLLARE I LORO 24 DRONI ARMATI.
+strR2Chassis3info                                               LA STRUTTURA DELLA FREGATA È UNA PIATTAFORMA VERSATILE, CHE PERMETTE LO SVILUPPO DI MOLTI DIVERSI SISTEMI D'ARMA.
+strR2MassDrive1Mtinfo                                           QUESTI POTENTI PROPULSORI POSSONO SPINGERE CACCIATORPEDINIERI, INCROCIATORI PESANTI E TRASPORTI.
+strR2AdvancedFireControlinfo                                    IL SISTEMA DI PUNTAMENTO AVANZATO PERMETTE ALLE ASTRONAVI PIÙ GRANDI DI SEGUIRE E DISTRUGGERE UN MAGGIOR NUMERO DI BERSAGLI.
+strR2MissileWeaponsinfo                                         I MISSILI GUIDATI SONO UNO DEI SISTEMI D'ARMA DEI CACCIATORPEDINIERI LANCIAMISSILI.
+strR2ConstructionTechinfo                                       LA TECNOLOGIA DEL TRASPORTO CONSENTE A QUEST'UNITÀ DI REALIZZARE NUOVE NAVI E MANTENERE OPERATIVI I SISTEMI DELLA FLOTTA.
+strR2HeavyGunsinfo                                              I CANNONI PESANTI SONO UN COMPONENTE ESSENZIALE DELL'ARSENALE DELL'INCROCIATORE PESANTE.
+strR2ProximityDetectorinfo                                      IL SENSORE DI PROSSIMITÀ PUÒ SCOPRIRE LA PRESENZA DI NEMICI OCCULTATI, ENTRO UNA CERTA DISTANZA.
+strR2SensorsArrayTechinfo                                       IL SISTEMA DI SENSORI  UTILIZZA MOLTI STRUMENTI PER LOCALIZZARE E TRACCIARE LE ASTRONAVI NEMICHE, ANCHE A GRANDE DISTANZA.
+strR2GravityWellGeneratorTechinfo                               IL GENERATORE GRAVITAZIONALE CREA UN CAMPO DI FORZA IN GRADO DI IMMOBILIZZARE QUALSIASI ASTRONAVE.
+strR2CloakGeneratorTechinfo                                     L'OCCULTATORE È UN SISTEMA CHE CREA UN POTENTE CAMPO DI OCCULTAMENTO, IN GRADO DI RENDERE INVISIBILI TUTTE LE NAVI ALLEATE NEL SUO RAGGIO D'AZIONE.
+strR2RepairTechinfo                                             LA STRUTTURA SUPER-PESANTE È LA BASE DI TUTTE LE NAVI DA GUERRA PIÙ POTENTI, COME INCROCIATORI PESANTI E PORTAEREI.
+strR2SalvageTechinfo                                            QUESTO POTENZIAMENTO DELLA PRODUZIONE PERMETTE DI REALIZZARE VELOCEMENTE LE PIÙ GIGANTESCHE NAVI DA GUERRA.
+strR2DFGFTechinfo                                               LA TECNOLOGIA DEL CAMPO DIFENSIVO VIENE UTILIZZATA DALLE FREGATE SCUDO PER DEVIARE I COLPI NEMICI.
+strR2DefenseFighterTechinfo                                     IL CACCIA DIFENSIVO COMBINA UN'ECCELLENTE CAPACITÀ DI TRACCIAMENTO E DEI LASER A IMPULSO PER DISTRUGGERE I COLPI DELLE ASTRONAVI NEMICHE.
+
+; abbreviations for ships in the
+; information overlay
+strAbrevAdvanceSupportFrigate                                   FREGATA DI SUPPORTO
+strAbrevAttackBomber                                            BOMBARDIERE D'ATTACCO
+strAbrevCarrier                                                 TRASPORTO
+strAbrevCloakedFighter                                          CACCIA OCCULTATO
+strAbrevCloakGenerator                                          DISP. DI OCCULTAMENTO
+strAbrevDDDFrigate                                              FREGATA DRONE
+strAbrevDefenseFighter                                          CACCIA DIFENSIVO
+strAbrevDFGFrigate                                              FREGATA SCUDO
+strAbrevGravWellGenerator                                       GENERATORE GRAVITAZ.
+strAbrevHeavyCorvette                                           CORVETTA PESANTE
+strAbrevHeavyCruiser                                            INCROCIATORE PESANTE
+strAbrevHeavyDefender                                           DIFENSORE
+strAbrevHeavyInterceptor                                        INTERCETTORE
+strAbrevIonCannonFrigate                                        FREGATA A CANN. IONICI
+strAbrevLightCorvette                                           CORVETTA LEGGERA
+strAbrevLightDefender                                           DIFENSORE LEGGERO
+strAbrevLightInterceptor                                        SCOUT
+strAbrevMinelayerCorvette                                       CORVETTA POSAMINE
+strAbrevMissileDestroyer                                        CACCIATORP. LANCIAM.
+strAbrevMothership                                              ASTRONAVE MADRE
+strAbrevMultiGunCorvette                                        CORVETTA MULTI-CANNONE
+strAbrevProbe                                                   SONDA
+strAbrevProximitySensor                                         SENSORE DI PROSSIMITÀ
+strAbrevRepairCorvette                                          CORVETTA RIPARATRICE
+strAbrevResearchShip                                            NAVE DA RICERCA
+strAbrevResourceCollector                                       COLLETTORE DI RISORSE
+strAbrevResourceController                                      CONTROLLORE DI RISORSE
+strAbrevSalCapCorvette                                          CORVETTA DI RECUPERO
+strAbrevSensorArray                                             SISTEMA DI SENSORI
+strAbrevStandardDestroyer                                       CACCIATORPEDINIERE
+strAbrevStandardFrigate                                         FREGATA D'ASSALTO
+strAbrevDrone                                                   DRONE
+strAbrevTargetDrone                                             DRONE BERSAGLIO
+strAbrevHeadShotAsteroid                                        ASTEROIDE HEADSHOT
+strAbrevCryoTray                                                CAMERA CRIOGENICA
+
+strAbrevP1Fighter                                               CACCIA
+strAbrevP1IonArrayFrigate                                       FREGATA A SEN. IONICO
+strAbrevP1MissileCorvette                                       CORVETTA LANCIAMISSILI
+strAbrevP1Mothership                                            ASTRONAVE MADRE
+strAbrevP1StandardCorvette                                      CORVETTA STANDARD
+strAbrevP2AdvanceSwarmer                                        SWARMER AVANZATO
+strAbrevP2FuelPod                                               CAPSULA DI CARBURANTE
+strAbrevP2Mothership                                            ASTRONAVE MADRE
+strAbrevP2MultiBeamFrigate                                      FREGATA MULTI-RAGGIO
+strAbrevP2Swarmer                                               SWARMER
+strAbrevP3Destroyer                                             CACCIATORPEDINIERE
+strAbrevP3Frigate                                               FREGATA
+strAbrevP3Megaship                                              LEVIATANO
+strAbrevFloatingCity                                            BARATTO BENTUSI
+strAbrevCargoBarge                                              LANCIA DA CARICO
+strAbrevMiningBase                                              GENERATORE DI SCUDI
+strAbrevResearchStation                                         STAZIONE DI RICERCA
+strAbrevJunkYardDawg                                            CANE DEL ROBIVECCHI
+strAbrevJunkYardHQ                                              UFFICIO DEL ROBIVECCHI
+strAbrevGhostship                                               NAVE FANTASMA
+strAbrevJunk_LGun                                               CANNONE AUTOMATICO
+strAbrevJunk_SGun                                               CANNONE AUTOMATICO
+strAbrevResearchStationBridge                                   PONTE DELLA STAZIONE RES
+strAbrevResearchStationTower                                    TORRE DELLA STAZIONE RES
+
+
+; string that tells you what ships that
+; technology will give you in the
+; Research manager.
+strCanBuild                                                     PUÒ COSTRUIRE:
+
+; formation titles displayed to the user
+strDELTA_FORMATION                                              Formazione Delta
+strBROAD_FORMATION                                              Formazione Allargata
+strDELTA3D_FORMATION                                            Formazione a X
+strCLAW_FORMATION                                               Formazione ad Artiglio
+strWALL_FORMATION                                               Formazione a Muro
+strSPHERE_FORMATION                                             Formazione a Sfera
+strPICKET_FORMATION                                             Formazione personalizzata
+
+strPARADE_FORMATION                                             Parata militare
+
+; strings for the connecting box in the
+; multiplayer game screens
+strCreatingRoom                                                 CREAZIONE STANZA…
+strRoomCreated                                                  STANZA CREATA…
+strQueryingChat                                                 RICHIESTA AL SERVER DEL CHAT…
+strConnectingToChat                                             COLLEGAMENTO AL CHAT…
+strConnectedToChat                                              COLLEGATO AL CHAT…
+strStartingChat                                                 AVVIO SERVER DEL CHAT…
+strCreatedChat                                                  SERVER DEL CHAT CREATO…
+strSendingLogin                                                 INVIO INFORMAZIONI DI COLLEGAMENTO…
+strChangingPassword                                             MODIFICA PASSWORD…
+strCreatingUser                                                 CREAZIONE NUOVO UTENTE…
+strRequestingToJoin                                             RICHIESTA DI INGRESSO…
+strConnectedWon                                                 COLLEGATO A WON…
+strLoginFailed                                                  COLLEGAMENTO FALLITO!
+strHitCancelAgain                                               CLICCA SU ANNULLA E RIPROVA :)
+strPasswordChangeSuccess                                        PASSWORD MODIFICATA…
+strPasswordChangeFailed                                         MODIFICA PASSWORD FALLITA!!
+strNewUserCreated                                               NUOVO UTENTE CREATO…
+strDuplicateUser                                                NOME UTENTE GIÀ ESISTENTE!!
+
+strUserNotFound                                                 UTENTE SCONOSCIUTO
+strInvalidName                                                  NOME NON VALIDO
+strUnknownAuthReply                                             RISPOSTA SCONOSCIUTA %d
+
+strFailedToCreateUser                                           CREAZIONE NUOVO UTENTE FALLITA!!
+strFailedToChat                                                 COLLEGAMENTO AL SERVER DEL CHAT FALLITO!!
+strHitCancelContinue                                            CLICCA SU ANNULLA PER CONTINUARE :)
+strJoinRequestGranted                                           RICHIESTA DI INGRESSO ACCETTATA…
+strJoinRequestDenied                                            RICHESTA DI ACCESSO NEGATA, TROPPI GIOCATORI
+strWonOffline                                                   RICEVUTO MESSAGGIO OFF-LINE DA WON!!
+strServerDown                                                   IL SERVER È SCOLLEGATO, PROVA PIÙ TARDI!!
+strKeyAlreadyInUse                                              CHIAVE CD GIÀ IN USO
+strBadKey                                                       CHIAVE CD NON VALIDA
+strLightweightBadKey                                            CHIAVE CD NON VALIDA
+
+strBadKeyExpired                                                CHIAVE CD SCADUTA.
+strBadKeyLockedOut                                              CHIAVE CD BLOCCATA!
+strBadKeyBetaKeyRequired                                        RICHIESTA CHIAVE CD BETA.
+strBadKeyBetaKeyNotAllowed                                      CHIAVE CD BETA NON REGOLARE.
+
+strNoCDKey                                                      NESSUNA CHIAVE CD, REINSTALLA IL GIOCO
+strFailedToCreateChat                                           CREAZIONE DI UN SERVER DI CHAT FALLITA!
+strFailedToConnectToDirServer                                   COLLEGAMENTO AL SERVER FALLITO!!
+
+strCantJoinOwnGame                                              NON PUOI UNIRTI A UNA PARTITA CREATA DA TE STESSO
+strErrorCantFindGame                                            ERRORE, IMPOSSIBILE TROVARE LA PARTITA SELEZIONATA
+strIncorrectPassword                                            PASSWORD ERRATA, RIPROVA :)
+strCaptainDisolvedGame                                          IL CAPITANO HA INTERROTTO LA PARTITA!
+strNoInternetTCPIP                                              IMPOSSIBILE INIZIALIZZARE TCP/IP INTERNET
+strNoLanIPXorTCPIP                                              IMPOSSIBILE INIZIALIZZARE LAN IPX O TCP/IP
+strProtocalIPXLAN                                               LAN IPX
+strProtocalTCPIPLAN                                             LAN TCP/IP
+strAuthCRCFailed                                                LA TUA VERSIONE DI HOMEWORLD NON È ORIGINALE
+strErrorStillWaitingVersionInfo                                 ERRORE, IN ATTESA DELLE INFORMAZIONI SULLA VERSIONE
+strMinNumPlayersRequired                                        TI SERVONO ALMENO %d PARTECIPANTI PER GIOCARE
+strMustBeInRoomToCreateGame                                     DEVI ESSERE IN UNA STANZA PER CREARE UNA PARTITA
+strMustBeInRoomToCreateGame2                                    ENTRA IN UNA STANZA ESISTENTE O CREANE UNA NUOVA
+
+strCreatingGame                                                 CREAZIONE PARTITA
+strInvalidRoomPassword                                          PASSWORD NON VALIDA PER L'INGRESSO NELLA STANZA
+strErrorUserAlreadyExists                                       ERRORE, L'UTENTE ESISTE
+strErrorRoomFull                                                ERRORE, LA STANZA È PIENA
+strNeedLatestVersion                                            TI SERVE IL FILE .EXE AGGIORNATO PER GIOCARE
+strDownloadingPatch                                             VUOI SCARICARE LA PATCH
+strErrorGameAlreadyExists                                       LA PARTITA ESISTE
+strCreatedGame                                                  PARTITA CREATA
+strDroppedOut                                                   SEI STATO ESCLUSO
+strQuit                                                         ESCI
+strErrorTypingPassword                                          ERRORE NELL'INSERIMENTO DELLA PASSWORD, CONTROLLA
+strPasswordProtected                                            PASSWORD
+strInProgress                                                   IN CORSO
+strDiffVersion                                                  VERSIONE DIFF.
+strErrorRoomAlreadyExists                                       ERRORE, LA STANZA ESISTE
+strNoRoom                                                       NESSUNA STANZA
+strDifferentVersions                                            Rilevate versioni diverse di Homeworld.
+strMustUpgradeToSameVersion                                     È necessario aggiornare tutte le versioni alla più recente.
+strChatDisconnected                                             Il chat si è scollegato inaspettatamente.
+
+strYouMustTypeInGameName                                        DEVI SPECIFICARE UN NOME PER LA PARTITA
+strAtLeast2Chars                                                DI ALMENO 2 CARATTERI DI LUNGHEZZA
+strMustBeAtLeast2Chars                                          ALMENO 2 CARATTERI DI LUNGHEZZA
+strErrorInSaveGameName                                          SCRIVI IL NOME DEL SALVATAGGIO
+strErrorInvalidSaveGameFile                                     ERRORE, NOME DEL SALVATAGGIO NON VALIDO
+strErrorInvalidSaveGameFileVersion                              ERRORE, VERSIONE DEL SALVATAGGIO NON VALIDA
+
+strStartingGame                                                 INIZIO PARTITA.
+strDetectedUserBehindFirewall                                   RILEVATO UTENTE DIETRO UN FIREWALL.
+strStartingRoutingServer                                        AVVIO SERVER ROUTER.
+strTellingPlayersToConnectToMe                                  MESSAGGIO DI INGRESSO AI GIOCATORI.
+strConnectingToRoutingServer                                    COLLEGAMENTO AL SERVER ROUTER.
+strPlayerJoined                                                 GIOCATORE COLLEGATO.
+strConnectingToCaptain                                          COLLEGATO AL CAPITANO.
+strTellingPlayersConnectRoutServ                                MESSAGGIO DI INGRESSO NEL SERVER ROUTER AI GIOCATORI.
+
+strPatchStartingDownload                                        CONNESSIONE…
+strPatchDownloading                                             %d / %d
+strPatchGeneralError                                            ERRORE (%d) NELLO SCARICAMENTO DELLA PATCH.
+strPatchUnableCreateFile                                        IMPOSSIBILE CREARE FILE. Controlli lo spazio su disco?
+strPatchUnableWriteFile                                         ERRORE DI SCRITTURA SUL FILE. Controlli lo spazio su disco?
+strPatchUserAbort                                               SCARICAMENTO ANNULLATO
+
+strPATCHFAIL_UNABLE_TO_CONNECT                                  ERRORE, IMPOSSIBILE COLLEGARSI
+strPATCHFAIL_ERROR_SENDING_REQUEST                              ERRORE NELL'INVIO DELLA RICHIESTA
+strPATCHFAIL_ERROR_RECEIVING_HTTP_HEADER                        ERRORE NELLA RICEZIONE DELL'INDIRIZZO HTTP
+strPATCHFAIL_INVALID_FILE_LENGTH                                ERRORE, LUNGHEZZA FILE ERRATA
+strPATCHFAIL_ERROR_RECEIVING_PATCH                              ERRORE NEL RICEVIMENTO DELLA PATCH
+strPATCHFAIL_UNABLE_TO_START_DOWNLOAD_THREAD                    ERRORE NELL'AVVIO DELLO SCARICAMENTO
+strPATCHFAIL_INVALID_STATUS_REPLY                               ERRORE, RISPOSTA DI STATO NON VALIDA
+strTryLaterDownloadManually                                     Prova a scaricare più tardi a
+
+strWhisperedMessage                                             (sussurro)
+strHasJoined                                                    è entrato
+strHasLeft                                                      è uscito
+
+; headings from the Channel list title
+strChannelNameHeading                                           NOME
+strChannelDescHeading                                           DESCRIZIONE
+strChannelNumberHeading                                         NUMERO
+
+; headings from the Game list title
+strGameNameHeading                                              NOME
+strGamePingHeading                                              PING
+strGameNumPlayerHeading                                         GIOCATORI
+strGameMapHeading                                               MAPPA
+
+strCustomMapAutoupload                                          Rilevata mappa personalizzata, auto-invio incluso nel tempo di caricamento
+strCustomMapAutodownload                                        Rilevata mappa personalizzata, auto-ricezione inclusa nel tempo di caricamento
+
+strVersion                                                      Versione
+
+; strings for forming and breaking
+; alliances.
+strAsksToFormAlliance                                           Chiede di stringere un'alleanza
+strWants                                                        vuole
+strToJoin                                                       per stabilire l'alleanza, formala per accettare
+strAnd                                                          e
+strAllianceFormed                                               Alleanza stabilita con
+strHasBrokenAlliance                                            ha rotto l'alleanza
+strAllianceBroken                                               Alleanza rotta con
+strAllianceRequest                                              Richiesta di alleanza inviata a
+strAllianceConfirm                                              Richiesta accettata per l'aggiunta di
+strAskForPermision                                              Richiesta agli alleati per allearsi con
+
+; the name of the computer player
+strComputerName                                                 Computer
+
+; Build Manager Ship View Stats
+strFirepower                                                    POTENZA DI FUOCO: %s
+strCoverage                                                     COPERTURA: %s
+strManeuver                                                     MANOVRABILITÀ: %s
+strArmor                                                        CORAZZA: %s
+strTopSpeed                                                     VELOCITÀ MAX: %s
+strMass                                                         MASSA: %s
+
+strVeryLow                                                      Molto bassa
+strLow                                                          Bassa
+strMedium                                                       Media
+strHigh                                                         Alta
+strVeryHigh                                                     Molto alta
+strCoverageUnits                                                %
+
+strFightersCorvettesDocked                                      Attraccato: F:%d C:%d
+
+strSay                                                          Frase:
+strToAllies                                                     Agli alleati:
+strRUAmount                                                     Quantità UR:
+
+strTutorialTip                                                  CONSIGLIO:
+
+strPlayersAllied                                                Alleato
+strResourcesRes                                                 Ris:
+strGas                                                          Gas
+strDust                                                         Detriti
+strRock                                                         Roccia
+strNonCombatShips                                               Navi non da combattimento
+strStrikeCraft                                                  Mezzi d'assalto
+strCapitalShips                                                 Navi da guerra
+
+strPingTO0                                                      Allarme di prossimità
+strPingTO1                                                      Nuova nave costruita
+strPingTO2                                                      Obiettivo
+strPingTO3                                                      Battaglia
+strPingTO4                                                      Iperspazio
+strPingTORC                                                     Collettore di Risorse
+
+strSaveSinglePlayerLevel1                                       01 - Il sistema di Kharak
+
+strSavedGame                                                    Partita salvata
+strRecordingGame                                                Registrazione partita
+strQuickSave                                                    Salvataggio rapido
+
+strCaptainTransfering                                           Trasferimento capitano in corso…
+
+strEndOfBuffer                                                  -----  Fine del buffer  -----
+strStartOfBuffer                                                ----- Inizio del buffer -----
+
+; These are the objectives strings
+strObjComplete                                                  COMPLETO
+strObjIncomplete                                                INCOMPLETO
+strobjSecondary                                                 OBIETTIVI SECONDARI
+
+; These are the key binding command strings
+strkbNEXT_FORMATION                                             FORMAZIONE SEGUENTE
+strkbBUILD_MANAGER                                              COSTRUZIONI
+strkbPREVIOUS_FOCUS                                             FOCUS PRECEDENTE
+strkbNEXT_FOCUS                                                 FOCUS SEGUENTE
+strkbDOCK                                                       ATTRACCA
+strkbSELECT_ALL_VISIBLE                                         SELEZIONA ELEMENTI VISIBILI
+strkbFOCUS                                                      FOCUS
+strkbRESEARCH_MANAGER                                           RICERCHE
+strkbHARVEST                                                    RACCOGLI
+strkbMOVE                                                       MUOVI
+strkbNEXT_TACTIC                                                TATTICA SEGUENTE
+strkbPREVIOUS_TACTIC                                            TATTICA PRECEDENTE
+strkbSCUTTLE                                                    AUTODISTRUZIONE
+strkbSHIP_SPECIAL                                               FUNZIONE SPECIAL
+strkbTACTICAL_OVERLAY                                           STRATO DEI SENSORI
+strkbSENSORS_MANAGER                                            SISTEMI DEI SENSORI
+strkbMOTHERSHIP                                                 ASTRONAVE MADRE
+strkbKAMIKAZE                                                   KAMIKAZE
+strkbCANCEL_ORDERS                                              ANNULLA ORDINI
+strkbLAUNCH_MANAGER                                             LANCIO
+strkbTOTAL_COMMANDS                                             COMANDI GLOBALI
+
+strAKEY                                                         A
+strBKEY                                                         B
+strCKEY                                                         C
+strDKEY                                                         D
+strEKEY                                                         E
+strFKEY                                                         F
+strGKEY                                                         G
+strHKEY                                                         H
+strIKEY                                                         I
+strJKEY                                                         J
+strKKEY                                                         K
+strLKEY                                                         L
+strMKEY                                                         M
+strNKEY                                                         N
+strOKEY                                                         O
+strPKEY                                                         P
+strQKEY                                                         Q
+strRKEY                                                         R
+strSKEY                                                         S
+strTKEY                                                         T
+strUKEY                                                         U
+strVKEY                                                         V
+strWKEY                                                         W
+strXKEY                                                         X
+strYKEY                                                         Y
+strZKEY                                                         Z
+strBACKSPACEKEY                                                 CANCELLAZIONE
+strTABKEY                                                       TAB
+strARRLEFT                                                      SINISTRO
+strARRRIGHT                                                     DESTRO
+strARRUP                                                        SU
+strARRDOWN                                                      GIÙ
+strENDKEY                                                       FINE
+strLBRACK                                                       è
+strRBRACK                                                       +
+strCAPSLOCKKEY                                                  CAPS LOCK
+strSPACEKEY                                                     SPAZIO
+strENTERKEY                                                     INVIO
+strHOMEKEY                                                      HOME
+strPAGEDOWNKEY                                                  PAGGIÙ
+strPAGEUPKEY                                                    PAGSU
+strBACKSLASHKEY                                                 ù
+strPAUSEKEY                                                     PAUSA
+strSCROLLKEY                                                    BLOC SCORR
+strPRINTKEY                                                     STAMP
+strINSERTKEY                                                    INSERT
+strDELETEKEY                                                    CANC
+strLESSTHAN                                                     <
+strGREATERTHAN                                                  >
+strTILDEKEY                                                     \
+strNUMPAD0                                                      NUM0
+strNUMPAD1                                                      NUM1
+strNUMPAD2                                                      NUM2
+strNUMPAD3                                                      NUM3
+strNUMPAD4                                                      NUM4
+strNUMPAD5                                                      NUM5
+strNUMPAD6                                                      NUM6
+strNUMPAD7                                                      NUM7
+strNUMPAD8                                                      NUM8
+strNUMPAD9                                                      NUM9
+strNUMMINUSKEY                                                  NUM-
+strNUMPLUSKEY                                                   NUM+
+strNUMSTARKEY                                                   NUM*
+strNUMSLASHKEY                                                  NUM/
+strNUMDOTKEY                                                    NUM.
+strMINUSKEY                                                     '
+strPLUSKEY                                                      ì
+strF1KEY                                                        F1
+strF2KEY                                                        F2
+strF3KEY                                                        F3
+strF4KEY                                                        F4
+strF5KEY                                                        F5
+strF6KEY                                                        F6
+strF7KEY                                                        F7
+strF8KEY                                                        F8
+strF9KEY                                                        F9
+strF10KEY                                                       F10
+strF11KEY                                                       F11
+strF12KEY                                                       F12
+
+strCommandToBind                                                COMANDO
+strKeyBound                                                     TASTO
+strNoKeyBound                                                   NESSUNO
+
+; CD detection/oversize CD strings
+strMissingCD                                                    CD di Homeworld mancante o non valido. Inserisci un CD valido.
+strInvalidCD                                                    CD di Homeworld non valido.
+
+; warning for Microsoft Generic OpenGL renderer selection
+strGDIGeneric0                                                  Hai selezionato un rendering non accelerato.
+strGDIGeneric1                                                  Ti consigliamo di giocare con la modalità software.
+strGDIGenericRenderer                                           GDI Generico.
+
+; display mode switch strings
+strOPCountdown0                                                 Cambio di modalità riuscito.
+strOPCountdown1                                                 Vuoi mantenere questa impostazione?
+strOPCountdown2                                                 L'impostazione originale verrà ripristinata fra %d secondi.
+
+strOPFailed0                                                    Impostazione della modalità video fallita.
+strOPFailed1                                                    Scegli un'altra modalità.
+
+strDefaultPlayerName                                            Gioc._Standard
+
+strStatsDiedStats                                               DATI_UCCISIONI.txt
+strStatsGameEndStats                                            DATI_FINE_PARTITA.txt
+strStatsPlayerName                                              Nome giocatore: %s
+strStatsPlayerRace                                              Razza giocatore: %s
+strStatsTimeOfDeath                                             Ora della morte: %0.1f
+strStatsDeathByDropout                                          Morto per esclusione
+strStatsDeathByShipCapture                                      Morto per cattura astronave
+strStatsDeathByLossOfMission                                    Morto per missione fallita
+strStatsDeathStillAlive                                         Ora della morte: ancora vivo
+strStatsRUsStart                                                UR iniziali: %d
+strStatsRUsCollected                                            UR raccolte: %d
+strStatsRUsSpent                                                UR consumate: %d
+strStatsRUsGiven                                                UR cedute: %d
+strStatsRUsReceived                                             UR ricevute: %d
+strStatsRUsInjected                                             Iniezione UR: %d
+strStatsRUsByBounties                                           UR per taglie: %d
+strStatsRUsGenerated                                            UR generate: %d
+strStatsCurrentRUs                                              UR attuali: %d
+strStatsTotalDmgAgainstPlayer                                   Totale danni subiti da %d: %0.1f
+strStatsTotalAcquiredShips                                      Totale navi conquistate: %d
+strStatsTotalAcqShipsByType                                     Totale navi conquistate per tipo:
+strStatsTotalAcqShipsByClass                                    Totale navi conquistate per classe:
+strStatsTotalKills                                              Totale uccisioni: %d
+strStatsKilled                                                  Uccisioni:
+strStatsTotalLosses                                             Totale perdite: %d
+strStatsLost                                                    Perdite:
+
+strSVCost                                                       COSTO:
+strSVRUs                                                        UR
+
+strFailedToStartRoutingServer                                   Impossibile avviare il server
+strServerLoadHeading                                            Carica
+strServerReliabilityHeading                                     Affidabilità
+
+strStatsBadResUnitsBounds                                       ATTENZIONE: Individuato un errato numero di risorse!
+strStatsBadResUnitTotals                                        ATTENZIONE: Individuato un errato numero totale di risorse!
+strStatsBadShipBounds                                           ATTENZIONE: Individuato un errato numero totale di risorse
+strStatsBadShipCostTotals                                       ATTENZIONE: Individuato un errato costo per la nave!
+strStatsBadShipsAcquiredTotals                                  ATTENZIONE: Individuato un errato numero di vani acquistate!
+strStatsBadShipsKilledTotals                                    ATTENZIONE: Individuato un errato numero di navi distrutte!
+strStatsBadShipsLostTotals                                      ATTENZIONE: Individuato un errato numero di navi perse!
+strStatsBadShipsAcquiredClassTotals                             ATTENZIONE: Individuato un errato numero di navi acquisite per le varie classi!
+strStatsBadShipsKilledClassTotals                               ATTENZIONE: Individuato un errato numero di navi distrutte nelle varie classi!
+strStatsBadShipsLostClassTotals                                 ATTENZIONE: Individuato un errato numero di navi perse nelle varie classi!
+
+strCommandIgnoreOn                                              Ignora %s &O&N
+strCommandIgnoreOff                                             Ignora %s &O&F&F
+strCommandKickCaptain                                           Hai eliminato %s dal gioco!!
+strCommandKickPlayer                                            Sei stato eliminato dal gioco!
+strCommandBanOn                                                 Bando %s &O&N
+strCommandBanOff                                                Bando %s &O&F&F
+strCommandLimit                                                 Limite di giocatori impostato a  %u giocatori
+strCommandLimitOff                                              Limite giocatore off
+
+strCheatDetect                                                  CODICE INDIVDUATO: Frame %d

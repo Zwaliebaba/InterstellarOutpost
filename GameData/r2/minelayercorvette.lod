@@ -1,0 +1,40 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+baseScalar			2.0
+stripeScalar		1.5
+type0                       MESH
+pMeshFile0                  MinelayerCorvette\Rl0\LOD0\MinelayerCorvette.geo
+mOn0                        1.0
+bOn0                        993746
+mOff0                       1.0
+bOff0                       1104163
+
+type1                       MESH
+pMeshFile1                  MinelayerCorvette\Rl0\LOD1\MinelayerCorvette.geo
+mOn1                        1.0
+bOn1                        2808215
+mOff1                       1.0
+bOff1                       3120239
+
+type2                       MESH
+pMeshFile2                  MinelayerCorvette\Rl0\LOD2\MinelayerCorvette.geo
+mOn2                        1.0
+bOn2                        7968370
+mOff2                       1.0
+bOff2                       8853744
+
+type3                       MESH
+pMeshFile3                  MinelayerCorvette\Rl0\LOD3\MinelayerCorvette.geo
+mOn3                        1.0
+bOn3                        20178056
+mOff3                       1.0
+bOff3                       22420062
+
+type4                       MESH
+pMeshFile4                  MinelayerCorvette\Rl0\LOD4\MinelayerCorvette.geo
+mOn4                        1.0
+bOn4                        1689718912
+mOff4                       1.0
+bOff4                       1877465472

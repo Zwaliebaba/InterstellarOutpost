@@ -1,0 +1,7 @@
+Image       beta_testing.JPG
+CrossFadeLink 2.00,clean_power.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits29.plug
+TimeOut     10.83,Credits29.plug
+Mouse       FALSE
+

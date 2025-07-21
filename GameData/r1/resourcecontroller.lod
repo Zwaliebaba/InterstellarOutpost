@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  ResourceController\Rl0\LOD0\ResourceController.geo
+mOn0                        1.0
+bOn0                        8057224
+mOff0                       1.0
+bOff0                       8952471
+
+type1                       MESH
+pMeshFile1                  ResourceController\Rl0\LOD1\ResourceController.geo
+mOn1                        1.0
+bOn1                        32185548
+mOff1                       1.0
+bOff1                       35761720
+
+type2                       MESH
+pMeshFile2                  ResourceController\Rl0\LOD2\ResourceController.geo
+mOn2                        1.0
+bOn2                        183428576
+mOff2                       1.0
+bOff2                       203809536
+
+type3                       MESH
+pMeshFile3                  ResourceController\Rl0\LOD3\ResourceController.geo
+mOn3                        1.0
+bOn3                        740619776
+mOff3                       1.0
+bOff3                       822910912
+
+type4                       MESH
+pMeshFile4                  ResourceController\Rl0\LOD4\ResourceController.geo
+mOn4                        1.0
+bOn4                        884045504
+mOff4                       1.0
+bOff4                       99999997952

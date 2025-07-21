@@ -1,0 +1,39 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+baseScalar		    9.0
+stripeScalar		1.0
+type0                       MESH
+pMeshFile0                  DefenseFighter\Rl0\LOD0\DefenseFighter.geo
+mOn0                        1.0
+bOn0                        654893
+mOff0                       1.0
+bOff0                       727659
+
+type1                       MESH
+pMeshFile1                  DefenseFighter\Rl0\LOD1\DefenseFighter.geo
+mOn1                        1.0
+bOn1                        2088663
+mOff1                       1.0
+bOff1                       2320737
+
+type2                       MESH
+pMeshFile2                  DefenseFighter\Rl0\LOD2\DefenseFighter.geo
+mOn2                        1.0
+bOn2                        8427099
+mOff2                       1.0
+bOff2                       9363444
+
+type3                       MESH
+pMeshFile3                  DefenseFighter\Rl0\LOD3\DefenseFighter.geo
+mOn3                        1.0
+bOn3                        21380098
+mOff3                       1.0
+bOff3                       23755666
+
+type4                       MESH
+pMeshFile4                  DefenseFighter\Rl0\LOD4\DefenseFighter.geo
+mOn4                        1.0
+bOn4                        602165696
+mOff4                       1.0
+bOff4                       669073024

@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+baseScalar		    6.0
+type0                       MESH
+pMeshFile0                  SalCapCorvette\Rl0\LOD0\SalCapCorvette.geo
+mOn0                        1.0
+bOn0                        852229
+mOff0                       1.0
+bOff0                       946921
+
+type1                       MESH
+pMeshFile1                  SalCapCorvette\Rl0\LOD1\SalCapCorvette.geo
+mOn1                        1.0
+bOn1                        5508225
+mOff1                       1.0
+bOff1                       6120250
+
+type2                       MESH
+pMeshFile2                  SalCapCorvette\Rl0\LOD2\SalCapCorvette.geo
+mOn2                        1.0
+bOn2                        19859030
+mOff2                       1.0
+bOff2                       22065590
+
+type3                       MESH
+pMeshFile3                  SalCapCorvette\Rl0\LOD3\SalCapCorvette.geo
+mOn3                        1.0
+bOn3                        80430824
+mOff3                       1.0
+bOff3                       89367584
+
+type4                       MESH
+pMeshFile4                  SalCapCorvette\Rl0\LOD4\SalCapCorvette.geo
+mOn4                        1.0
+bOn4                        736365888
+mOff4                       1.0
+bOff4                       818184320

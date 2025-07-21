@@ -1,0 +1,37 @@
+[HeadShotAsteroidR2]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  headshotasteroid\Rl0\LOD0\headshotasteroid.geo
+mOn0                        1.0
+bOn0                        543420
+mOff0                       1.0
+bOff0                       603800
+
+type1                       MESH
+pMeshFile1                  headshotasteroid\Rl0\LOD1\headshotasteroid.geo
+mOn1                        1.0
+bOn1                        4531590
+mOff1                       1.0
+bOff1                       5035100
+
+type2                       MESH
+pMeshFile2                  headshotasteroid\Rl0\LOD2\headshotasteroid.geo
+mOn2                        1.0
+bOn2                        20107710
+mOff2                       1.0
+bOff2                       22341900
+
+type3                       MESH
+pMeshFile3                  headshotasteroid\Rl0\LOD3\headshotasteroid.geo
+mOn3                        1.0
+bOn3                        80999999999
+mOff3                       1.0
+bOff3                       89999999999
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        89999999999
+mOff4                       1.0
+bOff4                       99999999999
+

@@ -1,0 +1,122 @@
+#line 1 "dummyMesh.etg"
+#line 1 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 59 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "dummyMesh.etg"
+#line 1 "c:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "dummyMesh.etg"
+eventStart(int LOD = 0, float size = 50)
+
+
+variable
+{
+}
+
+startup
+{
+    setDefaults()
+    setScale(100)
+    
+    setMesh(etg\meshes\fireball.GEO)
+    setLighting(0)
+    setIllum(1)
+    setLifespan(2)
+    createMeshes(1,0)
+}
+
+eachFrame
+{
+    at(2)
+    {
+        delete()
+    }
+}
+

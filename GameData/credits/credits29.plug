@@ -1,0 +1,7 @@
+Image       clean_power.JPG
+CrossFadeLink 2.00,special_thanks_00.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits30.plug
+TimeOut     07.60,Credits30.plug
+Mouse       FALSE
+

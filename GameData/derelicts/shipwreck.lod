@@ -1,0 +1,44 @@
+[Shipwreck]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  Shipwreck\Rl0\LOD0\Shipwreck.geo
+mOn0                        1.0
+bOn0                        19788049
+mOff0                       1.0
+bOff0                       21986721
+
+type1                       MESH
+pMeshFile1                  Shipwreck\Rl0\LOD1\Shipwreck.geo
+mOn1                        1.0
+bOn1                        54882433
+mOff1                       1.0
+bOff1                       60980481
+
+type2                       MESH
+pMeshFile2                  Shipwreck\Rl0\LOD2\Shipwreck.geo
+mOn2                        1.0
+bOn2                        235700540
+mOff2                       1.0
+bOff2                       261889489
+
+type3                       MESH
+pMeshFile3                  Shipwreck\Rl0\LOD3\Shipwreck.geo
+mOn3                        1.0
+bOn3                        1443225780
+mOff3                       1.0
+bOff3                       1603584200
+
+;type4                       MESH
+;pMeshFile4                  Rl0\LOD4\Shipwreck.geo
+;mOn4                        1.0
+;bOn4                        80999999999
+;mOff4                       1.0
+;bOff4                       89999999999
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        8.0
+mOff4                       1.0
+bOff4                       99999999999
+

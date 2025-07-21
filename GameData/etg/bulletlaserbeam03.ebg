@@ -1,0 +1,221 @@
+#line 1 "d:\\homeworld\\DataSrc\\ETG\\bullet\\BulletLaserBeam03.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 112 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\DataSrc\\ETG\\bullet\\BulletLaserBeam03.etg"
+#line 1 "d:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "d:\\homeworld\\DataSrc\\ETG\\bullet\\BulletLaserBeam03.etg"
+eventStart(float damage = 10, float velocity = 20, float length = 10)
+
+
+particleBlocks([10 / 0.2 + 1])
+
+maxFrequency(15)
+
+
+variable
+{
+    int mainLine
+    float halfLength
+}
+
+startup
+{
+
+    setDefaults()
+
+    setLength(length)
+    setScale(2)
+    setColorA([255 + 0 * 256 + 0 * 65536 + 200 * 65536 * 256])
+    setLifespan(10)
+    mainLine <- createLines(1,0)
+}
+
+eachFrame
+{
+
+    every(0.2)
+    {
+        setDefaults()
+        halfLength <- fdiv(length, 2.0)
+        setOffsetLOF(halfLength)
+        setDeltaLOFDist(halfLength)
+        setScale(2)
+            
+
+
+
+
+
+
+
+
+
+
+        setLength(80)
+        setLengthDist(40)
+        setDeltaLength(-30)
+        setDeltaLengthDist(5)
+        setLifespan(0.2)
+
+        createLines(10, 0)
+
+        
+        {
+            alternate
+            {
+                alt(1):
+                setColorA([255 + 200 * 256 + 50 * 65536 + 50 * 65536 * 256])
+                alt(1):
+                setColorA([255 + 150 * 256 + 0 * 65536 + 50 * 65536 * 256])
+                alt(2):
+                setColorA([255 + 60 * 256 + 0 * 65536 + 50 * 65536 * 256])
+            }
+        }
+    }
+    modifyLength(mainLine, length)
+}
+
+
+

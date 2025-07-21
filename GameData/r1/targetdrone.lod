@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  TargetDrone\Rl0\LOD0\TargetDrone.geo
+mOn0                        1.0
+bOn0                        76086
+mOff0                       1.0
+bOff0                       84540
+
+type1                       MESH
+pMeshFile1                  TargetDrone\Rl0\LOD1\TargetDrone.geo
+mOn1                        1.0
+bOn1                        217139
+mOff1                       1.0
+bOff1                       241265
+
+type2                       MESH
+pMeshFile2                  TargetDrone\Rl0\LOD2\TargetDrone.geo
+mOn2                        1.0
+bOn2                        696327
+mOff2                       1.0
+bOff2                       773697
+
+type3                       MESH
+pMeshFile3                  TargetDrone\Rl0\LOD3\TargetDrone.geo
+mOn3                        1.0
+bOn3                        3399247
+mOff3                       1.0
+bOff3                       3776942
+
+type4                       MESH
+pMeshFile4                  TargetDrone\Rl0\LOD4\TargetDrone.geo
+mOn4                        1.0
+bOn4                        82858944
+mOff4                       1.0
+bOff4                       92065496

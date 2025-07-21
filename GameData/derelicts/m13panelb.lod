@@ -1,0 +1,16 @@
+[AngelMoon]
+pointColor                  175,114,39
+
+type0                       MESH
+pMeshFile0                  M13PanelB\Rl0\Lod0\M13PanelB.geo
+mOn0                        1.0
+bOn0                        1024
+mOff0                       1.0
+bOff0                       1.0e25
+
+type1                       SubPixel
+mOn5                        1.0
+bOn5                        1.0e24
+mOff5                       1.0
+bOff5                       1.0e30
+

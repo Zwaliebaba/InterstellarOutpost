@@ -1,0 +1,7 @@
+Image       pc_technician.JPG
+CrossFadeLink 2.00,localization.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits40a.plug
+TimeOut     8.6,Credits40a.plug
+Mouse       FALSE
+

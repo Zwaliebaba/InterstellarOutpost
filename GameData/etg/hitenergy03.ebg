@@ -1,0 +1,170 @@
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\hit\\Energy\\HitEnergy03.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 71 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\hit\\Energy\\HitEnergy03.etg"
+#line 1 "d:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\hit\\Energy\\HitEnergy03.etg"
+eventStart(float damage = 20, int fatal = 0)
+
+
+maxFrequency(15)
+
+variable
+{
+float fdamage
+float masterscale
+float masteroffset
+
+float spurtsizetemp
+float spurtsize
+float spurtsizerate
+float angle
+float anglerate
+
+
+float glowscale
+float glowscaleDist
+
+float sparksize
+float sparksizeDist
+float sparkvel
+RGBA  sparkcolor
+float sparklength
+int   lines
+
+}
+
+startup
+{
+    
+    setDefaults()
+        masterscale <- fmult(damage, 0.08)
+
+
+
+
+ 
+    setDefaults()
+        masteroffset <- fmult(masterscale, 10)
+    setOffsetLOF(masteroffset)
+        glowscale <- fmult(masterscale, 20)
+        glowscaleDist <-  fmult(masterscale, 2)
+    setScale(glowscale)
+    setScaleDist(glowscaleDist)
+    setColorA([255 + 240 * 256 + 200 * 65536 + 255 * 65536 * 256])
+    setColorADist(0, 0, 0, 0)
+    setLifespan(0.2)
+    setIsWorldSpace(0)
+    setCircleSlices(4)
+    createCircles(1,0)
+
+}
+
+eachFrame
+{
+    at(1.0)
+    {
+        delete()
+    }
+}

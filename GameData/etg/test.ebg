@@ -1,0 +1,383 @@
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\test.etg"
+#line 1 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 71 "D:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\test.etg"
+#line 1 "D:\\Homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\test.etg"
+eventStart()
+
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\texAnims.etg"
+
+
+
+
+label(bigFireball)
+    subTextureDWORD(ETG\textures\test01,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 1)
+    subTextureDWORD(ETG\textures\test02,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test03,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test04,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test05,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test06,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test07,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test08,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test09,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test10,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test10,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test11,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test12,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test13,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test14,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test15,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test16,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test17,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test18,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test19,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test20,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test21,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test22,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test23,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test24,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test25,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test26,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test27,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test28,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test29,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test30,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test31,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test32,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test33,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test34,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test35,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test36,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test37,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test38,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test39,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test40,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test41,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test42,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test43,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test44,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test45,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test46,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test47,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test48,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test49,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test50,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\test51,[128 * 16777216 + 128 * 65536 + 0 * 256 + 0], 2)
+int 4294967295
+
+
+label(smallFireball01)
+    subTextureDWORD(ETG\textures\test01,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 1)
+    subTextureDWORD(ETG\textures\test02,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test03,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test04,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test05,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test06,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test07,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test08,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test09,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test10,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test10,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test11,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test12,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test13,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test14,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test15,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test16,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test17,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test18,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test19,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test20,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test21,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test22,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test23,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test24,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test25,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test26,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test27,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test28,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test29,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test30,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test31,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test32,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test33,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test34,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test35,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test36,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test37,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test38,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test39,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test40,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test41,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test42,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test43,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test44,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test45,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test46,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test47,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test48,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test49,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test50,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 0)
+    subTextureDWORD(ETG\textures\test51,[96 * 16777216 + 96 * 65536 + 32 * 256 + 32], 2)
+int 4294967295
+
+
+
+
+label(tFire)
+    subTextureDWORD(ETG\textures\fire_trail\tFire00,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 1)
+    subTextureDWORD(ETG\textures\fire_trail\tFire01,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire02,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire03,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire04,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire05,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire06,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire07,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire08,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire09,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire10,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire11,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire12,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire13,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire14,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire15,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire16,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 0)
+    subTextureDWORD(ETG\textures\fire_trail\tFire17,[64 * 16777216 + 64 * 65536 + 0 * 256 + 0], 2)
+int 4294967295
+
+
+
+#line 4 "D:\\Homeworld\\Datasrc\\ETG\\specials\\test.etg"
+#line 1 "D:\\Homeworld\\Datasrc\\ETG\\specials\\meshAnims.etg"
+
+
+
+
+label(morphTest)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest00.geo, 1)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest01.geo, 0)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest02.geo, 0)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest03.geo, 0)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest04.geo, 0)
+    morphAnimDWORD(ETG\meshes\fireball_01\morphtest05.geo, 2)
+int 4294967295
+
+label(fireTrail)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail00.geo, 0)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail01.geo, 1)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail02.geo, 0)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail03.geo, 0)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail04.geo, 0)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail05.geo, 0)
+    morphAnimDWORD(ETG\meshes\fire_trail\fire_trail06.geo, 2)
+int 4294967295
+
+
+#line 5 "D:\\Homeworld\\Datasrc\\ETG\\specials\\test.etg"
+
+
+variable
+{
+    float texFramerate
+    float meshFramerate
+    float modLight
+    int fbMesh
+}
+
+startup
+{
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    setDefaults()
+
+    setOffsetLOF(3)
+
+    
+    
+    
+    
+
+    
+    
+    
+    
+
+    setScale(50)
+
+    setAlphaMode(0)
+
+    
+
+    setLighting(0)
+    
+    setIllum(1)
+    
+
+    
+
+    setTexture(textures\fire_trail\torus_tex 0,0,64,64)
+    
+    
+
+    meshFramerate <- 3
+    setMeshAnimation(fireTrail, meshFramerate, 0)
+    setMeshStartFrame(1)
+
+    setTumble([(90) * 2.0 * 3.14159265359789 / 360.0], [(90) * 2.0 * 3.14159265359789 / 360.0], 0)
+
+    setLifespan(15)
+
+    setIsWorldSpace(1)
+
+    
+    createMeshes(1,0)
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+eachFrame
+{
+    at(15)
+    {
+        delete()
+    }
+}
+
+

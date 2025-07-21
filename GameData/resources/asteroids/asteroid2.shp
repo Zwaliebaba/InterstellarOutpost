@@ -1,0 +1,21 @@
+[Asteroid2]
+LODFile                             asteroid2.lod
+pMexData                            asteroid2\Rl0\LOD0\asteroid2.mex
+avoidcollmodifier                  1.5
+mass                               450.0
+momentOfInertiaX                   450.0
+momentOfInertiaY                   450.0
+momentOfInertiaZ                   450.0
+maxvelocity                         10000.0
+maxrot                              10.0
+resourcevalue                       40
+asteroidCanShrink                   FALSE
+asteroidCanBreak                    TRUE
+maxhealth                           20                         ; hit points. Make about 1/2 of resourcevalue
+breakinto[Asteroid0]                2
+breakinto[Asteroid1]                1
+breakinto[Asteroid2]                0
+breakinto[Asteroid3]                0
+breakinto[Asteroid4]                0
+rightOfWay                          0
+

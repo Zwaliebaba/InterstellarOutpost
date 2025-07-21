@@ -1,0 +1,44 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  Junk_LGun\Rl0\LOD0\Junk_LGun.geo
+mOn0                        1.0
+bOn0                        2485714176
+mOff0                       1.0
+bOff0                       2761904640
+
+type1                       MESH
+pMeshFile1                  Junk_LGun\Rl0\LOD1\Junk_LGun.geo
+mOn1                        1.0
+bOn1                        6283966464
+mOff1                       1.0
+bOff1                       6982184960
+
+type2                       MESH
+pMeshFile2                  Junk_LGun\Rl0\LOD2\Junk_LGun.geo
+mOn2                        1.0
+bOn2                        10800000000
+mOff2                       1.0
+bOff2                       12000000000
+
+type3                       MESH
+pMeshFile3                  Junk_LGun\Rl0\LOD3\Junk_LGun.geo
+mOn3                        1.0
+bOn3                        80999999999
+mOff3                       1.0
+bOff3                       89999999999
+
+type4                       MESH
+pMeshFile4                  Junk_LGun\Rl0\LOD4\Junk_LGun.geo
+mOn4                        1.0
+bOn4                        10800000000
+mOff4                       1.0
+bOff4                       12000000000
+
+type5                       SUBPIXEL
+mOn5                        1.0
+bOn5                        8
+mOff5                       1.0
+bOff5                       99999997952

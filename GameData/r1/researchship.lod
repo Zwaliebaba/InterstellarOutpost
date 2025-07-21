@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  ResearchShip\Rl0\LOD0\ResearchShip.geo
+mOn0                        1.0
+bOn0                        2213136
+mOff0                       1.0
+bOff0                       2459040
+
+type1                       MESH
+pMeshFile1                  ResearchShip\Rl0\LOD1\ResearchShip.geo
+mOn1                        1.0
+bOn1                        27299648
+mOff1                       1.0
+bOff1                       30332944
+
+type2                       MESH
+pMeshFile2                  ResearchShip\Rl0\LOD2\ResearchShip.geo
+mOn2                        1.0
+bOn2                        87701720
+mOff2                       1.0
+bOff2                       97446360
+
+type3                       MESH
+pMeshFile3                  ResearchShip\Rl0\LOD3\ResearchShip.geo
+mOn3                        1.0
+bOn3                        425219712
+mOff3                       1.0
+bOff3                       472466368
+
+type4                       MESH
+pMeshFile4                  ResearchShip\Rl0\LOD4\ResearchShip.geo
+mOn4                        1.0
+bOn4                        1070285184
+mOff4                       1.0
+bOff4                       1189205760

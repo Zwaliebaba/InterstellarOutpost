@@ -1,0 +1,10 @@
+#
+TEXTURES += bottom.lif
+TEXTURES += chin_back.lif
+TEXTURES += chin_front.lif
+TEXTURES += engine_port.lif
+TEXTURES += engine_port_mid.lif
+TEXTURES += nose_front.lif
+TEXTURES += sides.lif
+TEXTURES += top.lif
+TEXTURES += turret.lif

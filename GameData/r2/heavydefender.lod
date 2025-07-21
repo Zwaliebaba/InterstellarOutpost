@@ -1,0 +1,39 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+baseScalar		    10.0
+stripeScalar		1.0
+type0                       MESH
+pMeshFile0                  HeavyDefender\Rl0\LOD0\HeavyDefender.geo
+mOn0                        1.0
+bOn0                        14614
+mOff0                       1.0
+bOff0                       16238
+
+type1                       MESH
+pMeshFile1                  HeavyDefender\Rl0\LOD1\HeavyDefender.geo
+mOn1                        1.0
+bOn1                        147676
+mOff1                       1.0
+bOff1                       164084
+
+type2                       MESH
+pMeshFile2                  HeavyDefender\Rl0\LOD2\HeavyDefender.geo
+mOn2                        1.0
+bOn2                        844204
+mOff2                       1.0
+bOff2                       938005
+
+type3                       MESH
+pMeshFile3                  HeavyDefender\Rl0\LOD3\HeavyDefender.geo
+mOn3                        1.0
+bOn3                        3037286
+mOff3                       1.0
+bOff3                       3374762
+
+type4                       MESH
+pMeshFile4                  HeavyDefender\Rl0\LOD4\HeavyDefender.geo
+mOn4                        1.0
+bOn4                        16296280
+mOff4                       1.0
+bOff4                       18106978

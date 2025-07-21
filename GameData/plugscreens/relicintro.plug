@@ -1,0 +1,6 @@
+Image       intro_relic.JPG
+GameLink    576,4016,Buttons\on_Next.lif,Buttons\off_next.lif
+TimeOut     8,gameon
+Mouse       FALSE
+
+

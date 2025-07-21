@@ -1,0 +1,38 @@
+[DefaultShip.lod]
+pointColor                  255,0,0
+
+type0                       MESH
+pMeshFile0                  DefaultShip.geo
+mOn0                        1.0
+bOn0                        124242
+mOff0                       1.0
+bOff0                       138047
+
+type1                       MESH
+pMeshFile1                  DefaultShip.geo
+mOn1                        1.0
+bOn1                        894773
+mOff1                       1.0
+bOff1                       994193
+
+type2                       MESH
+pMeshFile2                  DefaultShip.geo
+mOn2                        1.0
+bOn2                        2027340
+mOff2                       1.0
+bOff2                       2252600
+
+type3                       MESH
+pMeshFile3                  DefaultShip.geo
+mOn3                        1.0
+bOn3                        90000000
+mOff3                       1.0
+bOff3                       88888888888
+
+type4                       SubPixel
+mOn4                        1.0
+bOn4                        8.0
+mOff4                       1.0
+bOff4                       99999999999
+
+

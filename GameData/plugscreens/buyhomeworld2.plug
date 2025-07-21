@@ -1,0 +1,8 @@
+Image       main_03.JPG
+ExitLink    576,416,Buttons\on_next.lif,Buttons\off_next.lif,www.homeworld.net
+WebLink     448,416,Buttons\on_relic.lif,Buttons\off_relic.lif,www.relic.com
+WebLink     320,416,Buttons\on_sierra.lif,Buttons\off_sierra.lif,www.sierrastudios.com
+WebLink     32,416,Buttons\on_03.lif,Buttons\off_03.lif,https://store.sierra.com/ObjectBuilder/ObjectBuilder.iwx?ProcessName=ProductPageSierraSKU&Merchant_id=1&SKU=70466
+ScreenLink  0,416,Buttons\on_back.lif,Buttons\off_back.lif,BuyHomeworld1.plug
+TimeOut     20,exit
+

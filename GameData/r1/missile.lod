@@ -1,0 +1,39 @@
+[Missile]
+pointColor                  217,108,0
+
+type0                       MESH
+pMeshFile0                  missile\Rl0\LOD0\missile.geo
+mOn0                        1.0
+bOn0                        6714
+mOff0                       1.0
+bOff0                       7460
+
+type1                       MESH
+pMeshFile1                  missile\Rl0\LOD1\missile.geo
+mOn1                        1.0
+bOn1                        74970
+mOff1                       1.0
+bOff1                       83300
+
+type2                       MESH
+pMeshFile2                  missile\Rl0\LOD2\missile.geo
+mOn2                        1.0
+bOn2                        375750
+mOff2                       1.0
+bOff2                       417500
+
+type3                       MESH
+pMeshFile3                  missile\Rl0\LOD3\missile.geo
+mOn3                        1.0
+bOn3                        5923170
+mOff3                       1.0
+bOff3                       6581300
+
+type4                       MESH
+pMeshFile4                  missile\Rl0\LOD4\missile.geo
+mOn4                        1.0
+bOn4                        80999999999
+mOff4                       1.0
+bOff4                       89999999999
+
+

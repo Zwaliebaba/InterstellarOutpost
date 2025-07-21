@@ -1,0 +1,7 @@
+Image       story_concept.JPG
+CrossFadeLink 2.00,manual_graphic_design.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits25.plug
+TimeOut     07.60,Credits25.plug
+Mouse       FALSE
+

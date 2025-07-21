@@ -1,0 +1,179 @@
+#line 1 "d:\\Homeworld\\DataSrc\\ETG\\death\\DestMoship\\moshipDust.etg"
+#line 1 "d:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 112 "d:\\Homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\Homeworld\\DataSrc\\ETG\\death\\DestMoship\\moshipDust.etg"
+eventStart()
+
+
+
+variable
+{
+
+    int notUsed = 1
+    int dust
+    RGBA dustColor0
+    RGBA dustColor1
+    RGBA dustColor2
+}
+
+startup
+{
+
+    setDefaults()
+    setEffDefaults()
+    setDeltaLOF(10)
+    setDeltaLOFDist(10)
+    setDeltaR(10, 6.2)
+    setDeltaRDist(5, 6.2)
+
+    setVelLOF(0)
+    setVelLOFDist(2000)
+    setVelR(2000)
+    setVelRDist(1000)
+
+    setScale(100)
+    setScaleDist(50)
+    setColorA([50 + 50 * 256 + 50 * 65536 + 255 * 65536 * 256])
+        dustColor0 <- [50 + 50 * 256 + 50 * 65536 + 255 * 65536 * 256]
+        dustColor1 <- [50 + 50 * 256 + 50 * 65536 + 255 * 65536 * 256]
+        dustColor2 <- [50 + 50 * 256 + 50 * 65536 + 0 * 65536 * 256]
+    setLifespan(2)
+    setCircleSlices(4)
+
+    setDepthWrite(0)
+
+    dust <- createCircles(3, 0)
+ }
+
+eachFrame
+{
+    modifyColorA(dust, dustColor0)
+}
+
+timeIndex
+{
+    timeBlock(dustColor0)
+    {
+        time(0.5, dustColor1)
+        time(2, dustColor2)
+    }
+}
+
+eachFrame
+{
+    at(2)
+    {
+        delete()
+    }
+}

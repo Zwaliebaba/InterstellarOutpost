@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  IonCannonFrigate\Rl0\LOD0\IonCannonFrigate.geo
+mOn0                        1.0
+bOn0                        1720556
+mOff0                       1.0
+bOff0                       1911729
+
+type1                       MESH
+pMeshFile1                  IonCannonFrigate\Rl0\LOD1\IonCannonFrigate.geo
+mOn1                        1.0
+bOn1                        11840240
+mOff1                       1.0
+bOff1                       13155823
+
+type2                       MESH
+pMeshFile2                  IonCannonFrigate\Rl0\LOD2\IonCannonFrigate.geo
+mOn2                        1.0
+bOn2                        47213532
+mOff2                       1.0
+bOff2                       52459480
+
+type3                       MESH
+pMeshFile3                  IonCannonFrigate\Rl0\LOD3\IonCannonFrigate.geo
+mOn3                        1.0
+bOn3                        239331472
+mOff3                       1.0
+bOff3                       265923872
+
+type4                       MESH
+pMeshFile4                  IonCannonFrigate\Rl0\LOD4\IonCannonFrigate.geo
+mOn4                        1.0
+bOn4                        739819520
+mOff4                       1.0
+bOff4                       822021696

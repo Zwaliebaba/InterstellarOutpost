@@ -1,0 +1,120 @@
+#line 1 "cross.etg"
+#line 1 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 59 "c:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "cross.etg"
+#line 1 "c:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "cross.etg"
+eventStart(float size = 30,)
+
+variable
+{
+}
+
+startup
+{
+    setDefaults()
+
+    setScale(10)
+    setMesh(ETG\meshes\cross.geo)
+    setLighting(1)
+    setIllum(1)
+    setLifespan(2)
+    createMeshes(1,0)
+}
+
+eachFrame
+{
+    at(2)
+    {
+        delete()
+    }
+}

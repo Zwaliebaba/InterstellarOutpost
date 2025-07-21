@@ -1,0 +1,5 @@
+FilterMinFreq		4
+FilterMaxFreq		44
+NoiseLevel			22.0
+LimitLevel			0.3
+ScaleLevel			1.2

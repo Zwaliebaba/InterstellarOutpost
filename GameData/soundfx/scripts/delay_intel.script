@@ -1,0 +1,13 @@
+flags		1	; 0 for none, 1 for delay, 2 for accoustic model
+level		0.05	; delay level
+duration	250	; duration in milliseconds
+
+eq0			1.0		; eq only used for accoustic model
+eq1			1.0
+eq2			1.0
+eq3			0.9
+eq4			1.0
+eq5			0.8
+eq6			1.0
+eq7			0.0
+

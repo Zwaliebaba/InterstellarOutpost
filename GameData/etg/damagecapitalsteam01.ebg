@@ -1,0 +1,212 @@
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\damage\\heavy\\damageCapitalSteam01.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 112 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\damage\\heavy\\damageCapitalSteam01.etg"
+eventStart(float shipSize = 100)
+
+
+
+maxFrequency(15)
+
+
+
+
+
+variable
+{
+
+float damageScale
+float val
+
+int sprites
+float modScale
+RGBA modColorA
+RGBA midColorA
+RGBA endColorA
+}
+
+startup
+{
+    setDefaults()
+ 
+    
+    
+    damageScale <- fdiv(shipSize, 400)
+    if(damageScale < 0.25)
+    {
+        damageScale <- 0.25
+    }
+
+
+    setOffsetTheta([(0) * 2.0 * 3.14159265359789 / 360.0])
+        val <- fmult(damageScale, 8)
+    setDeltaR(val, [(360) * 2.0 * 3.14159265359789 / 360.0])
+        val <- fmult(damageScale, 4)
+    setDeltaRDist(val, [(360) * 2.0 * 3.14159265359789 / 360.0])
+        val <- fmult(damageScale, 15)
+    setVelR(val)
+        val <- fmult(damageScale, 7)
+    setVelRDist(val)
+        val <- fmult(damageScale, 50)
+    setVelLOF(val)
+        val <- fmult(damageScale, 10)
+    setVelLOFDist(val)
+    setVelocityInWorldSpace(1)
+    setIsWorldSpace(0)
+
+        val <- fmult(damageScale, 60)
+    setScale(val)
+        val <- fmult(damageScale, 20)
+    setScaleDist(val)
+        val <- fmult(damageScale, 20)
+    setDeltaScale(val)
+        val <- fmult(damageScale, 2)
+    setDeltaScaleDist(val)
+    setColorA([230 + 255 * 256 + 255 * 65536 + 20 * 65536 * 256])
+    setColorADist(0.1, 0.1, 0.1, 0.0)
+        modColorA <- [230 + 255 * 256 + 255 * 65536 + 20 * 65536 * 256]
+        midColorA <- [230 + 255 * 256 + 255 * 65536 + 20 * 65536 * 256]
+        endColorA <- [230 + 255 * 256 + 255 * 65536 + 0 * 65536 * 256]
+    
+    
+    setLifespan(3)
+    
+    
+    setAlphaMode(0)
+    sprites <- createCircles(2, 0)
+}
+
+
+timeIndex
+{
+    timeBlock(modColorA)
+    {
+        time(2, midColorA)
+        time(3, endColorA)
+    }
+}
+
+eachFrame
+{
+    modifyColorA(sprites, modColorA)
+}
+
+
+eachFrame
+{
+    at(3)
+    {
+        delete()
+    }
+}

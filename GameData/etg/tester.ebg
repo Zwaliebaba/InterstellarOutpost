@@ -1,0 +1,168 @@
+#line 1 "tester.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 59 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "tester.etg"
+
+
+
+eventStart(int LOD = 1)
+
+variable
+{
+    int frame = 0
+    int nParts
+    int dist
+    float angle = 0
+    float temp
+    float timeOffset = 0
+    RGB color = .8,.8,.8
+    int mainSystem
+    int mainSystem1
+    int mainSystem2
+    int mainSystem3
+    int spriteSystem
+}
+
+startup
+{
+    nParts <- 30
+    nParts <- mult(4, nParts)
+    dist <- div(nParts, 4)
+
+    setDefaults()
+    setLifespan(1.5)
+    setOffsetLOF(0)
+    setVelLOF(100)
+    setVelLOFDist(90)
+    createPoints(nParts, dist)
+
+    setDefaults()
+    setLifespan(1.5)
+    setLifespanDist([1.5 / 10])
+    setScale(2)
+    setScaleDist(0)
+    setVelLOFDist(0)
+    setOffsetLOF(20)
+    setVelR(15)
+    setVelRDist(0)
+    
+    nParts <- div(nParts, 6)
+    setColor([.8 + .8 * 256 + .8 * 65536])
+    setDeltaColor(0,0,0)
+    setColorDist(0,0,0)
+    setVelLOF(60)
+    mainSystem <- createPoints(nParts, 0)
+    setVelLOF(40)
+    mainSystem1 <- createPoints(nParts, 0)
+    setVelLOF(20)
+    mainSystem2 <- createPoints(nParts, 0)
+    setVelLOF(0)
+    mainSystem3 <- createPoints(nParts, 0)
+    setScale(20)
+    setTexture(textures\Fire01, 0, 0, 32, 32)
+    setColorA([.8 + .8 * 256 + .8 * 65536 + 1.0 * 65536 * 256])
+    spriteSystem <- createSprites(3, 0)
+    modifyColor(spriteSystem,color)
+}
+
+eachFrame
+{
+    at(1.5)
+    {
+        delete()
+    }
+
+
+    
+    at(0.5)
+    {
+        dist <- 0
+        setEffDefaults()
+
+label(angleLoop)
+
+        setEffOffsetR(20, angle)
+        temp <- fmult(angle, 20.0)
+        setEffOffsetLOF(temp)
+        setEffOffsetTime(timeOffset)
+        spawn(testSpawn.ebg, LOD)
+        angle <- fadd(angle, [(360) * 2.0 * 3.14159265359789 / 360.0 / 12])
+        dist <- inc(dist)
+        timeOffset <- fadd(timeOffset, .15)
+        if (dist != 12)
+        {
+            goto(angleLoop)
+        }
+    }
+    modifyColor(mainSystem, color)
+    modifyColor(mainSystem1, color)
+    modifyColor(mainSystem2, color)
+    modifyColor(mainSystem3, color)
+}
+
+timeIndex
+{
+    timeBlock(color)
+    {
+        time(1.5, .2, .8, .2)
+    }
+}
+

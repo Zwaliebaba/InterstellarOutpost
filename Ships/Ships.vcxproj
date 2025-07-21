@@ -189,7 +189,7 @@
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)Neuron</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Neuron;$(SolutionDir)InterstellarOutpost</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>

@@ -1,0 +1,164 @@
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravity.etg"
+#line 1 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 76 "d:\\homeworld\\dataSrc\\ETG\\etg.h"
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravity.etg"
+#line 1 "d:\\homeworld\\src\\game\\specialeventdefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "d:\\homeworld\\Datasrc\\ETG\\specials\\gravity.etg"
+
+
+
+
+
+
+
+
+
+
+eventStart(int race = 0, float duration = 999999)
+particleBlocks([420 * 3])
+
+variable
+{
+    float value
+}
+
+startup()
+{
+    
+}
+
+eachFrame()
+{
+    
+    every(.4)
+    {
+        if (duration == 999999)
+        {                                       
+            setDefaults()
+            setColor([255 + 255 * 256 + 255 * 65536])
+            value <- frandom([1.2 - .3], [1.2 + .3])
+            setLifespan(value)
+            value <- fdiv(-1, value)             
+            setDeltaColor(value, value, value)
+            setDeltaLOFDist(100)
+            setDeltaRDist(100, 0)
+            setScale(1)
+            createPoints(6, 0)
+        }
+    }
+
+    if (duration <> 999999)
+    {                                           
+        value <- fadd(duration, [1.2 + .3])
+        at(value)
+        {                                       
+            delete()                            
+        }
+    }
+}

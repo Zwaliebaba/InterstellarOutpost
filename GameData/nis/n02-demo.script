@@ -1,0 +1,1666 @@
+#line 1 "datasrc\\nis\\n02\\n02.sc"
+#line 1 "d:\\homeworld\\Src\\game\\speechevent.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+							
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+													
+													
+
+													
+													
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+												
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "datasrc\\nis\\n02\\n02.sc"
+#line 1 "d:\\homeworld\\Src\\game\\SoundEventDefs.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 128 "d:\\homeworld\\Src\\game\\SoundEventDefs.h"
+#line 1 "datasrc\\nis\\n02\\n02.sc"
+#line 1 "d:\\homeworld\\Src\\game\\soundmusic.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#line 1 "datasrc\\nis\\n02\\n02.sc"
+
+
+
+swapRaces
+
+
+cameraBlendIn           120 frames
+
+
+at frame 1
+    SFXVolume 0.7
+    musicVolume 0.9
+    speechVolume 1.0
+    pauseUniverseToggle
+    hideUniverseToggle
+
+at frame 2
+    startMusic      19
+
+at frame 1393
+    cameraCut 5 frames
+at frame 1780
+    cameraCut 5 frames
+
+at frame 1544
+    SFXVolume 1.0
+    musicVolume 1.0
+    speechVolume 1.0
+
+at frame 2335
+    stopMusic 30 frames
+
+at frame 2347
+    hideUniverseToggle
+	wideScreenOut 60 frames
+    focus
+
+at frame 2305
+    fadeTo      100%,45 frames
+
+
+with Derelicts\ShipWreck
+{
+    at frame 0
+        hide
+        remainAtEnd
+        attributes 33
+			
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk0_antenna
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk3_boiler (1)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk3_boiler (2)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk3_boilercasing
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk1_shell
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk0_panel (1)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk0_panel (2)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk0_panel (3)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with Derelicts\Junk0_panel (4)
+{
+    at frame 0
+        hide
+        remainAtEnd
+
+    at frame 300
+        show
+}
+
+with R1\Mothership
+{
+    centreShip
+
+    at frame 0
+        show
+}
+
+with P1\P1Fighter (1)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        focusAtEnd
+        keepMovingAtEnd
+        hide
+
+    at frame 1300
+        show
+        trailZero
+
+    at frame 1393
+        trailMove
+
+    at frame 2340
+        attackKasSelection  PlayerMothership
+        pauseUniverseToggle
+
+}
+
+with P1\P1Fighter (2)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        focusAtEnd
+        keepMovingAtEnd
+        hide
+
+    at frame 1300
+        show
+        trailZero
+
+    at frame 1393
+        trailMove
+
+    at frame 2340
+        attackKasSelection  PlayerMothership
+}
+
+with P1\P1Fighter (3)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1Fighter (4)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1Fighter (5)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1Fighter (6)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1Fighter (7)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1Fighter (8)
+{
+    at frame 0
+        remainAtEnd     NISTeamFighter
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1StandardCorvette (1)
+{
+    at frame 0
+        remainAtEnd     NISTeamCorvette
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1StandardCorvette (2)
+{
+    at frame 0
+        remainAtEnd     NISTeamCorvette
+        keepMovingAtEnd
+        hide
+
+    at frame 1776
+        show
+        trailZero
+}
+
+with P1\P1MissileCorvette
+{
+    at frame 0
+        remainAtEnd     NISTeamCorvette
+        keepMovingAtEnd
+        hide
+
+    at frame 1435
+        show
+        trailZero
+}
+

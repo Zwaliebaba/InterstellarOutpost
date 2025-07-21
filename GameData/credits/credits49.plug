@@ -1,0 +1,6 @@
+Image       end08.JPG
+GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
+TimeOut     06.73,gameon
+Mouse       FALSE
+
+

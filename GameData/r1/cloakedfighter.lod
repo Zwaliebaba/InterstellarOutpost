@@ -1,0 +1,38 @@
+[Auto-Generated LOD file]
+pointColor                  255,0,0
+
+
+type0                       MESH
+pMeshFile0                  CloakedFighter\Rl0\LOD0\CloakedFighter.geo
+mOn0                        1.0
+bOn0                        91698
+mOff0                       1.0
+bOff0                       101887
+
+type1                       MESH
+pMeshFile1                  CloakedFighter\Rl0\LOD1\CloakedFighter.geo
+mOn1                        1.0
+bOn1                        953422
+mOff1                       1.0
+bOff1                       1059358
+
+type2                       MESH
+pMeshFile2                  CloakedFighter\Rl0\LOD2\CloakedFighter.geo
+mOn2                        1.0
+bOn2                        3443796
+mOff2                       1.0
+bOff2                       3826440
+
+type3                       MESH
+pMeshFile3                  CloakedFighter\Rl0\LOD3\CloakedFighter.geo
+mOn3                        1.0
+bOn3                        9840332
+mOff3                       1.0
+bOff3                       10933703
+
+type4                       MESH
+pMeshFile4                  CloakedFighter\Rl0\LOD4\CloakedFighter.geo
+mOn4                        1.0
+bOn4                        736395328
+mOff4                       1.0
+bOff4                       818217088
