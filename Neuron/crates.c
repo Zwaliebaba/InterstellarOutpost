@@ -18,6 +18,7 @@
 #include "researchapi.h"
 #include "multiplayergame.h"
 #include "levelload.h"
+#include "mainswitches.h"
 #include "randy.h"
 #include "soundevent.h"
 #include "sensors.h"

@@ -103,8 +103,6 @@ namespace
   using WONMsg::BaseMessage;
   using WONMsg::MiniMessage;
   using WONMsg::SmallMessage;
-  using WONMsg::MMsgRoutingPeerDataMultiple::PeerDataMessage;
-  using WONMsg::MMsgRoutingReadDataObjectReply::DataObjectWithIds;
   using WONMisc::EasySocketEngine;
   using WONMisc::EasySocket;
   using WONMisc::ES_ErrorType;
@@ -146,8 +144,8 @@ namespace
   // Data object that contains some indication of a chat room's fullness (attached to Routing Server entries in Homeworld dir)
   const WONCommon::RawBuffer FACT_CUR_SERVER_COUNT_OBJ(reinterpret_cast<unsigned char*>("__FactCur_RoutingServHWGame"));
   // Data object that contains the current number of game servers currently running on a particular machine/Factory Server (attached to Factory Server entries in HWDS dir)
-  const WONCommon::RawBuffer
-  FACT_TOTAL_SERVER_COUNT_OBJ(reinterpret_cast<unsigned char*>("__FactTotal_RoutingServHWGame"));
+  const WONCommon::RawBuffer FACT_TOTAL_SERVER_COUNT_OBJ(
+    reinterpret_cast<unsigned char*>("__FactTotal_RoutingServHWGame"));
   // Data object that contains the total number of game servers that have been run by a particular machine/Factory Server (attached to Factory Server entries in HWDS dir)
   const WONCommon::RawBuffer SERVER_UPTIME_OBJ(reinterpret_cast<unsigned char*>("__ServerUptime"));
   // Data object that contains the number of seconds that a particular server has been up (attached to Factory Server entries in HWDS dir)
@@ -886,7 +884,7 @@ void TitanInterface::GetPatch(void* theArgs)
     if (aResult == 0)
     {
       aRequest += "If-Range: " + string(anOldDate) + "\r\n";
-      aRequest += "Range: bytes=" + string(ltoa(anInfo.st_size, aBuf, 10)) + "-\r\n";
+      aRequest += "Range: bytes=" + string(_ltoa(anInfo.st_size, aBuf, 10)) + "-\r\n";
     }
     else
     {
@@ -1549,8 +1547,9 @@ void TitanInterface::FactFailOver(void)
   titanDebug("TitanInterface::FactFailOver Trying %s", PrintAddress(FACTSERVER_ADDRESSES[mCurFactServer]));
 
   AutoCrit aCrit(mStartRoutingCrit);
-  if (mRoomPassword.length() != 0) StartRoutingServer(mChannelName.c_str(), mChannelDescription.c_str(),
-                                                      mRoomPassword.c_str(), mIsGameServer, nullptr);
+  if (mRoomPassword.length() != 0)
+    StartRoutingServer(mChannelName.c_str(), mChannelDescription.c_str(), mRoomPassword.c_str(), mIsGameServer,
+                       nullptr);
   else StartRoutingServer(mChannelName.c_str(), mChannelDescription.c_str(), nullptr, mIsGameServer, nullptr);
 }
 
@@ -2082,8 +2081,8 @@ void TitanInterface::AuthHandleChallenge(const TMessage& theMsgR)
     // respond to challenge from Auth Server
     unsigned int aChallengeResponse[8];
 
-    if (ShortCircuitWON) ShortCircuitChallengeResponse(aCryptRet.first,
-                                                       reinterpret_cast<unsigned char*>(aChallengeResponse));
+    if (ShortCircuitWON)
+      ShortCircuitChallengeResponse(aCryptRet.first, reinterpret_cast<unsigned char*>(aChallengeResponse));
     else
     {
       struct MD5Context ContextEntireFile; // hash without seed
@@ -2397,8 +2396,7 @@ void TitanInterface::PeerHandleChallenge(SocketPipe** thePipeP, const TMessage& 
   else if (*thePipeP == mFactPipe) factStuff = true;
   else
   {
-    for (int n = 0; n < 2; n++)
-      if (*thePipeP == mRoutePipe[n]) routeStuff = true;
+    for (int n = 0; n < 2; n++) if (*thePipeP == mRoutePipe[n]) routeStuff = true;
   }
 
   if (mCertificate == nullptr)
@@ -2412,8 +2410,8 @@ void TitanInterface::PeerHandleChallenge(SocketPipe** thePipeP, const TMessage& 
   {
     WONMsg::TMsgAuth1Challenge1 aMsg(theMsgR);
     CryptKeyBase::CryptReturn aCryptRet(nullptr, 0);
-    BFSymmetricKey* aSessionKey;
-    BFSymmetricKey* aClientSecret;
+    BFSymmetricKey* aSessionKey = nullptr;
+    BFSymmetricKey* aClientSecret = nullptr;
 
     aCryptRet = mPrivateKey->Decrypt(aMsg.GetSecretB(), aMsg.GetSecretBLen());
 
@@ -2543,7 +2541,7 @@ void TitanInterface::PeerHandleComplete(SocketPipe** thePipeP, const TMessage& t
   try
   {
     WONMsg::TMsgAuth1Complete aMsg(theMsgR);
-    BFSymmetricKey **aClientSecret, **aSessionKey;
+    BFSymmetricKey **aClientSecret = nullptr, **aSessionKey = nullptr;
 
     if (*thePipeP == mDirPipe)
     {
@@ -3445,11 +3443,11 @@ void TitanInterface::ConnectToClient(Address* theAddressP)
 
     aCrit.Leave();
 
-    if (mGameCreationState == GAME_STARTED && AddressesAndPortsAreEqual(*theAddressP, mCaptainAddress)) mCaptainPipe =
-      aPipeP;
+    if (mGameCreationState == GAME_STARTED && AddressesAndPortsAreEqual(*theAddressP, mCaptainAddress))
+      mCaptainPipe = aPipeP;
   }
-  else if (mGameCreationState == GAME_STARTED && AddressesAndPortsAreEqual(*theAddressP, mCaptainAddress)) mCaptainPipe
-    = anItr->second.pipe;
+  else if (mGameCreationState == GAME_STARTED && AddressesAndPortsAreEqual(*theAddressP, mCaptainAddress))
+    mCaptainPipe = anItr->second.pipe;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -3667,11 +3665,12 @@ void TitanInterface::SendPacketTo(Address* theAddressP, unsigned char titanMsgTy
     int aRouteNum = 0;
 
     if (mGameCreationState == GAME_STARTED) aRouteNum = 1;
-    if (theAddressP != nullptr) RoutingSendData(theAddressP->Port, aMsg.GetDataLen(),
-                                                static_cast<const unsigned char*>(aMsg.GetDataPtr()), aRouteNum,
-                                                addSeqNum, theSeqNum);
-    else RoutingSendDataBroadcast(aMsg.GetDataLen(), static_cast<const unsigned char*>(aMsg.GetDataPtr()), aRouteNum,
-                                  addSeqNum, theSeqNum);
+    if (theAddressP != nullptr)
+      RoutingSendData(theAddressP->Port, aMsg.GetDataLen(), static_cast<const unsigned char*>(aMsg.GetDataPtr()),
+                      aRouteNum, addSeqNum, theSeqNum);
+    else
+      RoutingSendDataBroadcast(aMsg.GetDataLen(), static_cast<const unsigned char*>(aMsg.GetDataPtr()), aRouteNum,
+                               addSeqNum, theSeqNum);
   }
   else
   {
@@ -3750,8 +3749,8 @@ int TitanInterface::threadProcess()
         mLanAdPipe->mEasySocketP->setOption(SOL_SOCKET, SO_LINGER, reinterpret_cast<const char*>(&aLingerStruct), sizeof(aLingerStruct));
 #endif
     // Stuff in a bunch of recvfrom commands
-    for (int i = 0; i < PREPOST_MAX; i++) mLanAdPipe->AddIncomingCmd(
-      new RecvFromCmd(new char[MAX_LAN_ADVERT_LEN],MAX_LAN_ADVERT_LEN, true, false));
+    for (int i = 0; i < PREPOST_MAX; i++)
+      mLanAdPipe->AddIncomingCmd(new RecvFromCmd(new char[MAX_LAN_ADVERT_LEN],MAX_LAN_ADVERT_LEN, true, false));
 
     // Add listen pipe to engine
     mEngine->AddPipe(mLanAdPipe);
@@ -3869,8 +3868,8 @@ void TitanInterface::HandleAcceptCmd(SocketPipe* thePipeP, PipeCmd* theCmdP)
   // Add recv commands to new pipe
   if (anAcceptCmdP)
   {
-    for (int i = 0; i < PREPOST_MAX; i++) anAcceptCmdP->mAcceptedPipeP->AddIncomingCmd(
-      new RecvPrefCmd(false, WONMisc::ptUnsignedShort, false));
+    for (int i = 0; i < PREPOST_MAX; i++)
+      anAcceptCmdP->mAcceptedPipeP->AddIncomingCmd(new RecvPrefCmd(false, WONMisc::ptUnsignedShort, false));
   }
 
   // Add another accept command to pipe
@@ -3978,8 +3977,7 @@ void TitanInterface::HandleCloseCmd(SocketPipe* thePipeP)
     // Check for offline clients
     AutoCrit aCrit(mClientCrit); // Enter client crit sec
     auto anItr = mClientMap.begin();
-    for (; anItr != mClientMap.end(); ++anItr)
-      if (anItr->second.pipe == thePipeP) break;
+    for (; anItr != mClientMap.end(); ++anItr) if (anItr->second.pipe == thePipeP) break;
 
     if (anItr != mClientMap.end())
     {
@@ -4526,9 +4524,10 @@ void TitanInterface::HandleRoutingRegisterReply(SocketPipe* thePipeP, const Smal
   titanStartChatReplyReceivedCB(aStatus);
 
   // shutdown server if necessary
-  if (aStatus != WONMsg::StatusCommon_Success) titanDebug(
-    "TitanInterface::HandleRoutingRegisterReply Failed to register chat server with error %d.  Server will shutdown on its own.",
-    aStatus);
+  if (aStatus != WONMsg::StatusCommon_Success)
+    titanDebug(
+      "TitanInterface::HandleRoutingRegisterReply Failed to register chat server with error %d.  Server will shutdown on its own.",
+      aStatus);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////////////////
@@ -4662,8 +4661,8 @@ void TitanInterface::HandleChannelList(WONMsg::DirEntityList& dirEntities)
               if (aStringEnd > MAX_CHANNEL_DESCRIPTION_LEN - 1) aStringEnd = MAX_CHANNEL_DESCRIPTION_LEN - 1;
               tpChannelList.tpChannels[i].ChannelDescription[aStringEnd] = L'\0';
             }
-            else if (aObjItr->GetDataType() == ROOM_CLIENTCOUNT_OBJ) tpChannelList.tpChannels[i].roomfullness = *(
-              unsigned long*)aObjItr->GetData().data();
+            else if (aObjItr->GetDataType() == ROOM_CLIENTCOUNT_OBJ)
+              tpChannelList.tpChannels[i].roomfullness = *(unsigned long*)aObjItr->GetData().data();
           }
 
           memcpy(tpChannelList.tpChannels[i].addressstore, aEntityItr->mNetAddress.data(), 6);
@@ -4692,10 +4691,10 @@ void TitanInterface::HandleChannelList(WONMsg::DirEntityList& dirEntities)
             if (aStringEnd > MAX_SERVER_DESCRIPTION_LEN - 1) aStringEnd = MAX_SERVER_DESCRIPTION_LEN - 1;
             tpServerList.tpServers[i].ServerDescription[aStringEnd] = L'\0';
           }
-          else if (aObjItr->GetDataType() == SERVER_UPTIME_OBJ) tpServerList.tpServers[i].reliability = *(unsigned long
-            *)aObjItr->GetData().data();
-          else if (aObjItr->GetDataType() == FACT_CUR_SERVER_COUNT_OBJ) tpServerList.tpServers[i].flags += *(unsigned
-            long*)aObjItr->GetData().data();
+          else if (aObjItr->GetDataType() == SERVER_UPTIME_OBJ)
+            tpServerList.tpServers[i].reliability = *(unsigned long*)aObjItr->GetData().data();
+          else if (aObjItr->GetDataType() == FACT_CUR_SERVER_COUNT_OBJ)
+            tpServerList.tpServers[i].flags += *(unsigned long*)aObjItr->GetData().data();
           //else if (aObjItr->GetDataType() == FACT_TOTAL_SERVER_COUNT_OBJ)
           //tpServerList.tpServers[i].flags += *(unsigned long*)aObjItr->GetData().data();
         }
@@ -4782,8 +4781,8 @@ void TitanInterface::HandleTitanServerList(WONMsg::DirEntityList& dirEntities)
       }
       else if (aEntityItr->mName == FIREWALL_SERV)
       {
-        if (FIREWALLSERVER_NUM < MAX_IPS) BuildAddress(FIREWALLSERVER_ADDRESSES[FIREWALLSERVER_NUM++],
-                                                       aEntityItr->mNetAddress);
+        if (FIREWALLSERVER_NUM < MAX_IPS)
+          BuildAddress(FIREWALLSERVER_ADDRESSES[FIREWALLSERVER_NUM++], aEntityItr->mNetAddress);
         else titanDebug("Too many firewall servers.");
       }
 
@@ -4881,8 +4880,8 @@ void TitanInterface::HandleJoinGame(SocketPipe* thePipeP, const TitanPacketMsg& 
 
     long requestResult;
 
-    if (mGameCreationState == GAME_NOT_STARTED) requestResult = titanRequestReceivedCB(
-      &anAddress, theMsgR.GetBlob(), theMsgR.GetBlobLen());
+    if (mGameCreationState == GAME_NOT_STARTED)
+      requestResult = titanRequestReceivedCB(&anAddress, theMsgR.GetBlob(), theMsgR.GetBlobLen());
     else requestResult = REQUEST_RECV_CB_JUSTDENY;
 
     if (requestResult == REQUEST_RECV_CB_ACCEPT)
@@ -5428,7 +5427,7 @@ void TitanInterface::ConnectToRoutingServer(wstring theUserName, const wchar_t* 
       {
         string aDirServerAddress(DIRSERVER_IPSTRINGS[iDirServer]);
         aDirServerAddress += ":";
-        aDirServerAddress += itoa(DIRSERVER_PORTS[iDirServer], aPortStr, 10);
+        aDirServerAddress += _itoa(DIRSERVER_PORTS[iDirServer], aPortStr, 10);
         mRegisterRoutingServerMsg.AddDirServerAddress(aDirServerAddress);
       }
       mRegisterRoutingServerMsg.SetPath(HOMEWORLD_DIR);
@@ -6028,9 +6027,10 @@ void TitanInterface::HandleRoutingGetClientListReply(SocketPipe* thePipeP, const
     WONMsg::MMsgRoutingGetClientListReply aGetClientListReply(theMsgR);
 
     auto itr = aGetClientListReply.GetClientList().begin();
-    for (; itr != aGetClientListReply.GetClientList().end(); ++itr) OnNewRoutingServerClient(
-      itr->mClientId, wstring(reinterpret_cast<const wchar_t*>(itr->mClientName.data()), itr->mClientName.size() / 2),
-      itr->mIPAddress, theServer);
+    for (; itr != aGetClientListReply.GetClientList().end(); ++itr)
+      OnNewRoutingServerClient(itr->mClientId,
+                               wstring(reinterpret_cast<const wchar_t*>(itr->mClientName.data()),
+                                       itr->mClientName.size() / 2), itr->mIPAddress, theServer);
 
     if (theServer == 0) mHaveReceivedInitialUserList = true;
   }
@@ -6076,9 +6076,9 @@ void TitanInterface::HandleRoutingPeerChat(SocketPipe* thePipeP, const MiniMessa
     WONMsg::MMsgRoutingPeerChat aPeerChatMsg(theMsgR);
     if (aPeerChatMsg.GetData().size() <= 0) return;
 
-    if (aPeerChatMsg.GetClientId() != mMyClientId[0]) chatReceiveMessage(
-      aPeerChatMsg.GetClientId(), (aPeerChatMsg.GetAddresseeList().size() > 0), 0, aPeerChatMsg.GetData().size(),
-      aPeerChatMsg.GetData().c_str());
+    if (aPeerChatMsg.GetClientId() != mMyClientId[0])
+      chatReceiveMessage(aPeerChatMsg.GetClientId(), (aPeerChatMsg.GetAddresseeList().size() > 0), 0,
+                         aPeerChatMsg.GetData().size(), aPeerChatMsg.GetData().c_str());
   }
   catch (WONException& anEx)
   {
@@ -6129,8 +6129,8 @@ void TitanInterface::HandleRoutingPeerDataMultiple(SocketPipe* thePipeP, const M
     WONMsg::MMsgRoutingPeerDataMultiple aPeerDataMultipleMsg(theMsgR);
 
     auto itr = aPeerDataMultipleMsg.GetMessageList().begin();
-    for (; itr != aPeerDataMultipleMsg.GetMessageList().end(); ++itr) HandleRoutingPeerData(
-      thePipeP, itr->mData, itr->mClientId, theServer);
+    for (; itr != aPeerDataMultipleMsg.GetMessageList().end(); ++itr)
+      HandleRoutingPeerData(thePipeP, itr->mData, itr->mClientId, theServer);
   }
   catch (WONException& anEx)
   {
@@ -6441,8 +6441,8 @@ void TitanInterface::ShortCircuitChallengeResponse(unsigned char* theSeed, unsig
   struct MD5Context Context;
   MD5Init2(&Context);
   MD5Update2(&Context, theSeed, MD5_HASH_SIZE);
-  while (ReadFromWonstuff(false, theChallengeResponseP + MD5_HASH_SIZE)) MD5Update2(
-    &Context, theChallengeResponseP + MD5_HASH_SIZE, MD5_HASH_SIZE);
+  while (ReadFromWonstuff(false, theChallengeResponseP + MD5_HASH_SIZE))
+    MD5Update2(&Context, theChallengeResponseP + MD5_HASH_SIZE, MD5_HASH_SIZE);
   MD5Final2(theChallengeResponseP + MD5_HASH_SIZE, &Context);
 }
 
@@ -6490,8 +6490,8 @@ bool TitanInterface::SaveWonstuff()
   // write out the whole-file hash
   SetFilePointer(aFileH, 0, nullptr, FILE_BEGIN);
   MD5Final2(digest, &Context);
-  if (WriteFile(aFileH, digest, MD5_HASH_SIZE, &dwBytesWritten, nullptr) == 0 || dwBytesWritten != MD5_HASH_SIZE) return
-    false;
+  if (WriteFile(aFileH, digest, MD5_HASH_SIZE, &dwBytesWritten, nullptr) == 0 || dwBytesWritten != MD5_HASH_SIZE)
+    return false;
 
   CloseHandle(aFileH);
   return true;

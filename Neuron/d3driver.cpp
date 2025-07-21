@@ -1597,7 +1597,7 @@ static void vertexNULL(GLfloat x, GLfloat y, GLfloat z)
 ----------------------------------------------------------------------------*/
 typedef void (*vertexFunc)(GLfloat, GLfloat, GLfloat);
 vertexFunc vertexProc = NULL;
-static void begin(GLcontext* ctx, GLenum primitive)
+static void Begin(GLcontext* ctx, GLenum primitive)
 {
     D3D->Primitive = primitive;
     nVerts = 0;
@@ -1693,7 +1693,7 @@ static void draw_c4ub_v3f(GLenum mode, GLint first, GLsizei count)
         D3DPT_POINTLIST, D3DFVF_XYZ | D3DFVF_DIFFUSE, (LPVOID)vert_c, count, NULL);
 }
 
-static void end(GLcontext* ctx)
+static void End(GLcontext* ctx)
 {
     if (!CTX->DriverTransforms) return;
 
@@ -2566,8 +2566,8 @@ extern "C" DLL GLboolean init_driver(GLcontext* ctx)
     ctx->DR.scissor = (VoidFunc)scissor;
 
     ctx->DriverTransforms = GL_FALSE;
-    ctx->DR.begin = (VoidFunc)begin;
-    ctx->DR.end = (VoidFunc)end;
+    ctx->DR.begin = (VoidFunc)Begin;
+    ctx->DR.end = (VoidFunc)End;
     ctx->DR.vertex = vertex;
     ctx->DR.update_modelview = (VoidFunc)update_modelview;
     ctx->DR.update_projection = (VoidFunc)update_projection;

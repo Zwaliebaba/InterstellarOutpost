@@ -52,6 +52,7 @@
 #include "texreg.h"
 #include "titan.h"
 #include "devstats.h"
+#include "main.h"
 
 #define ShouldHaveMousePtr (FALSE)
 
