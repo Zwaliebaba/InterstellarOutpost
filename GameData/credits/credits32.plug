@@ -1,7 +1,0 @@
-Image       special_thanks_02.JPG
-CrossFadeLink 2.00,extra_special_thanks.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits33.plug
-TimeOut     17.07,Credits33.plug
-Mouse       FALSE
-

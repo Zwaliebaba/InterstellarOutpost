@@ -1,7 +1,0 @@
-Image       intro_A.jpg
-CrossFadeLink 6.57,intro_B.jpg
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits02.plug
-TimeOut     00.76,Credits02.plug
-Mouse       FALSE
-

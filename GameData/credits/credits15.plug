@@ -1,7 +1,0 @@
-Image       executive_producer.JPG
-CrossFadeLink 2.00,cfo.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits16.plug
-TimeOut     04.40,Credits16.plug
-Mouse       FALSE
-

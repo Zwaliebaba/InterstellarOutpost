@@ -1,5 +1,0 @@
-FilterMinFreq		0
-FilterMaxFreq		127
-NoiseLevel			0.0
-LimitLevel			1.0		; set to 1.0 for no limiter
-ScaleLevel			0.82	; scale volume by (max of 1.5ish)

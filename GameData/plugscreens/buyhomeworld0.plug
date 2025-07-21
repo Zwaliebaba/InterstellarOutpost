@@ -1,6 +1,0 @@
-Image       main_01.JPG
-ScreenLink  576,416,Buttons\on_next.lif,Buttons\off_next.lif,BuyHomeworld1.plug
-WebLink     448,416,Buttons\on_relic.lif,Buttons\off_relic.lif,www.relic.com
-WebLink     320,416,Buttons\on_sierra.lif,Buttons\off_sierra.lif,www.sierrastudios.com
-TimeOut     20,BuyHomeworld1.plug
-

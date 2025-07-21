@@ -1,7 +1,0 @@
-Image       it_support.JPG
-CrossFadeLink 2.00,pilot_voices.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits18.plug
-TimeOut     04.40,Credits18.plug
-Mouse       FALSE
-

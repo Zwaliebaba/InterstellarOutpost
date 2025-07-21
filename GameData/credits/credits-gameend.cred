@@ -1,6 +1,0 @@
-Image       letterbox.JPG
-CrossFadeLink 3.00,end00.jpg
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits00.plug
-TimeOut     1.00,Credits00.plug
-Mouse       FALSE

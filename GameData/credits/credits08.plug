@@ -1,7 +1,0 @@
-Image       art_director.JPG
-CrossFadeLink 2.00,lead_artist.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits09.plug
-TimeOut     05.47,Credits09.plug
-Mouse       FALSE
-

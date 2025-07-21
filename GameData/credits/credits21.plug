@@ -1,7 +1,0 @@
-Image       voice_of_fi.JPG
-CrossFadeLink 2.00,additional_voices.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits22.plug
-TimeOut     04.40,Credits22.plug
-Mouse       FALSE
-

@@ -1,7 +1,0 @@
-Image       voice_of_bentusi.JPG
-CrossFadeLink 2.00,voice_of_fi.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits21.plug
-TimeOut     04.40,Credits21.plug
-Mouse       FALSE
-

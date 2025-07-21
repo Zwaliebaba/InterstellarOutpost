@@ -1,6 +1,0 @@
-#
-TEXTURES += bottom.lif
-TEXTURES += chin.lif
-TEXTURES += engine_ports.lif
-TEXTURES += sides.lif
-TEXTURES += top.lif

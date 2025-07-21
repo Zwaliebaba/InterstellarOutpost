@@ -1,7 +1,0 @@
-Image       astronomy_consultant.JPG
-CrossFadeLink 2.00,beta_testing.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits28.plug
-TimeOut     04.40,Credits28.plug
-Mouse       FALSE
-

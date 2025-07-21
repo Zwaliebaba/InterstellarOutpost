@@ -1,7 +1,0 @@
-Image       sound_programmers.JPG
-CrossFadeLink 2.00,artists.JPG
-GameLink    10,4016,DummyButton\a.lif,DummyButton\b.lif
-ScreenLink  10,4016,DummyButton\a.lif,DummyButton\b.lif,Credits13.plug
-TimeOut     06.80,Credits13.plug
-Mouse       FALSE
-
