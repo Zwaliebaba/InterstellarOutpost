@@ -162,7 +162,7 @@ void teReset(void)
     teRace2Default = teColorSchemes[1].textureColor;
     if (whichRaceSelected == R2)
     {
-        swap(teColorSchemes[0], teColorSchemes[1], tempScheme);
+        SWAP(teColorSchemes[0], teColorSchemes[1], tempScheme);
     }
 }
 void teStartup(void)

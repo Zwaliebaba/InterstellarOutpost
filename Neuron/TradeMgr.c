@@ -1533,7 +1533,7 @@ void wkTradeControl(void)
 void wkTradeFocusedShip(void)
 {
     sword index;
-    Ship *ship;
+    Ship *ship = 0;
 
     if (selSelected.numShips>0)
     {

@@ -15,10 +15,10 @@
 // DirEntity will have meaning.
 
 
-#include "../../common/won.h"
+#include "common/won.h"
 #include "STRING"
 #include "LIST"
-#include "../../common/DataObject.h"
+#include "common/DataObject.h"
 #include "DirG2Flags.h"
 
 // In the WONMsg namespace

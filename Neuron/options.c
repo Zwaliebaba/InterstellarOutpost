@@ -9,7 +9,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
-#include <math.h>
 #include "glinc.h"
 #include "types.h"
 #include "key.h"
@@ -27,7 +26,6 @@
 #include "rinit.h"
 #include "aiplayer.h"
 #include "FEColour.h"
-#include "sstglide.h"
 #include "battle.h"
 #include "soundlow.h"
 #include "glcompat.h"
@@ -36,7 +34,6 @@
 #include "glcaps.h"
 #include "multiplayergame.h"
 #include "debugwnd.h"
-#include "devstats.h"
 
 
 /*=============================================================================
@@ -89,40 +86,6 @@ sdword speechEventCleanup(void);
 #define OP_SMOOTHIE_RATE        0.01f
 
 #define NUM_EQ_BANDS            8
-
-
-#if(0)
-
-bool smoothiesactive = FALSE;
-
-real32 smoothmusicvol;
-real32 smoothsfxvol;
-real32 smoothspeechvol;
-Smoothie volumesmoothie;
-Smoothie speechsmoothie;
-Smoothie sfxsmoothie;
-
-real32 smootheqvalue[NUM_EQ_BANDS];
-Smoothie smootheqsmoothie[NUM_EQ_BANDS];
-
-
-
-region *volumeregion;
-region *sfxregion;
-region *speechregion;
-region *nchannelsregion;
-
-
-Smoothie *SmoothieArray[NUM_SMOOTHIES];
-
-
-bool opSmoothiesBabyFunction(udword num, void *data, struct BabyCallBack *baby);
-void AddSmoothie(Smoothie *smoo);
-void RemoveSmoothie(Smoothie *smoo);
-void DoSmoothies(void);
-
-#endif
-
 
 void opEQHelper(void);
 void opUpdateAudioSettings(void);
@@ -1192,9 +1155,6 @@ void opCountdownYes(char* name, featom* atom)
     }
 }
 
-extern GLboolean glDLL3Dfx;
-bool opWasUsing3DfxGL;
-
 void opCountdownNo(char* name, featom* atom)
 {
     opTimerActive = FALSE;
@@ -1205,7 +1165,6 @@ void opCountdownNo(char* name, featom* atom)
     soundEventShutdown();
     opGLCStop();
     mainShutdownRenderer();
-    opUsing3DfxGL = opWasUsing3DfxGL;
     gDevcaps  = opOldDevcaps;
     gDevcaps2 = opOldDevcaps2;
     mainRestoreRender();
@@ -1338,8 +1297,6 @@ void opOptionsAcceptHelper(char* name, featom* atom, char* linkName)
     opOldDevcaps  = gDevcaps;
     opOldDevcaps2 = gDevcaps2;
 
-    opWasUsing3DfxGL = glDLL3Dfx;
-
     if (rnd->type == RIN_TYPE_DIRECT3D)
     {
         if ((RGLtype != D3Dtype) ||
@@ -1389,15 +1346,6 @@ void opOptionsAcceptHelper(char* name, featom* atom, char* linkName)
                 mainSaveRender();
                 opGLCStop();
 
-                if (_stricmp(rnd->name, "3dfx OpenGL") == 0)
-                {
-                    opUsing3DfxGL = TRUE;
-                }
-                else
-                {
-                    opUsing3DfxGL = FALSE;
-                }
-
                 MAIN_WindowWidth  = opSaveMAIN_WindowWidth;
                 MAIN_WindowHeight = opSaveMAIN_WindowHeight;
                 MAIN_WindowDepth  = opSaveMAIN_WindowDepth;
@@ -1415,12 +1363,10 @@ void opOptionsAcceptHelper(char* name, featom* atom, char* linkName)
                 {
                     gDevcaps  = opDevcaps;
                     gDevcaps2 = opDevcaps2;
-                    opUsing3DfxGL = opWasUsing3DfxGL;
                     mainRestoreRender();
                     opModeswitchFailed();
                 }
 
-                opUsing3DfxGL = FALSE;
                 soundEventRestart();
                 Sleep(20);
                 opGLCStart();

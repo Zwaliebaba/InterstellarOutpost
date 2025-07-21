@@ -1,0 +1,67 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="INTERFCE.c" />
+    <ClCompile Include="JCAPIMIN.c" />
+    <ClCompile Include="JCAPISTD.c" />
+    <ClCompile Include="JCCOEFCT.c" />
+    <ClCompile Include="JCCOLOR.c" />
+    <ClCompile Include="JCDCTMGR.c" />
+    <ClCompile Include="JCHUFF.c" />
+    <ClCompile Include="JCINIT.c" />
+    <ClCompile Include="JCMAINCT.c" />
+    <ClCompile Include="JCMARKER.c" />
+    <ClCompile Include="JCMASTER.c" />
+    <ClCompile Include="JCOMAPI.c" />
+    <ClCompile Include="JCPARAM.c" />
+    <ClCompile Include="JCPHUFF.c" />
+    <ClCompile Include="JCPREPCT.c" />
+    <ClCompile Include="JCSAMPLE.c" />
+    <ClCompile Include="JCTRANS.c" />
+    <ClCompile Include="JDAPIMIN.c" />
+    <ClCompile Include="JDAPISTD.c" />
+    <ClCompile Include="JDATADST.c" />
+    <ClCompile Include="JDATASRC.c" />
+    <ClCompile Include="JDCOEFCT.c" />
+    <ClCompile Include="JDCOLOR.c" />
+    <ClCompile Include="JDDCTMGR.c" />
+    <ClCompile Include="JDHUFF.c" />
+    <ClCompile Include="JDINPUT.c" />
+    <ClCompile Include="JDMAINCT.c" />
+    <ClCompile Include="JDMARKER.c" />
+    <ClCompile Include="JDMASTER.c" />
+    <ClCompile Include="JDMERGE.c" />
+    <ClCompile Include="JDPHUFF.c" />
+    <ClCompile Include="JDPOSTCT.c" />
+    <ClCompile Include="JDSAMPLE.c" />
+    <ClCompile Include="JDTRANS.c" />
+    <ClCompile Include="JERROR.c" />
+    <ClCompile Include="JFDCTFLT.c" />
+    <ClCompile Include="JFDCTFST.c" />
+    <ClCompile Include="JFDCTINT.c" />
+    <ClCompile Include="JIDCTFLT.c" />
+    <ClCompile Include="JIDCTFST.c" />
+    <ClCompile Include="JIDCTINT.c" />
+    <ClCompile Include="JIDCTRED.c" />
+    <ClCompile Include="JMEMMGR.c" />
+    <ClCompile Include="JMEMNOBS.c" />
+    <ClCompile Include="JQUANT1.c" />
+    <ClCompile Include="JQUANT2.c" />
+    <ClCompile Include="JUTILS.c" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="INTERFCE.H" />
+    <ClInclude Include="JCHUFF.H" />
+    <ClInclude Include="JCONFIG.H" />
+    <ClInclude Include="JDCT.H" />
+    <ClInclude Include="JDHUFF.H" />
+    <ClInclude Include="JERROR.H" />
+    <ClInclude Include="JINCLUDE.H" />
+    <ClInclude Include="JMEMSYS.H" />
+    <ClInclude Include="JMORECFG.H" />
+    <ClInclude Include="JPEGINT.H" />
+    <ClInclude Include="JPEGLIB.H" />
+    <ClInclude Include="JPEGRC.H" />
+    <ClInclude Include="JVERSION.H" />
+  </ItemGroup>
+</Project>

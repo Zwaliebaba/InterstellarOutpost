@@ -209,7 +209,7 @@ void primCircleOutline3(vector *centre, real32 radius, sdword nSlices,
                         sdword nSpokes, color color, uword axis)
 {
     Node *node;
-    vertice_array *vertices;
+    vertice_array *vertices = 0;
     register vector *vec_ptr;
     sdword index;
     GLfloat c[3], rim[3];

@@ -701,7 +701,7 @@ char *kasAITeamName(AITeam *team, char *teamName)
 void kasAddShipToTeam(Ship *ship,char *label)
 {
     sdword i;
-    AITeam *teamp;
+    AITeam *teamp = 0;
 
     // if labelled team doesn't currently exist, create it
     // otherwise, add ships to existing labelled team

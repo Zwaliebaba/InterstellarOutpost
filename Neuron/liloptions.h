@@ -13,7 +13,6 @@
 
 extern udword opDeviceCRC;
 extern sdword opDeviceIndex;
-extern sdword opUsing3DfxGL;
 extern sdword opCPUDiff;
 extern sdword opCPUAttack;
 

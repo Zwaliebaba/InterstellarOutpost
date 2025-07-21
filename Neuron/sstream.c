@@ -200,8 +200,8 @@ udword soundstreamopenfile(char *pszStreamFile, sdword *handle)
 sdword soundstreamcreatebuffer(void *pstreambuffer, sdword size, uword bitrate)
 {
 	sdword			channel = 0;
-	CHANNEL			*pchan;
-	STREAM			*pstream;
+	CHANNEL			*pchan = 0;
+	STREAM			*pstream = 0;
 	sdword			i;
 
     for (i = 0; i < numstreams; i++)

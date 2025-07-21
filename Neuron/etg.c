@@ -4271,7 +4271,7 @@ void etgConditionalComplete(sdword codeBlock, sdword offset, sdword newOffset, u
 sdword etgConditional(struct etgeffectstatic *stat, ubyte *dest, char *opcodeString, char *params, char *ret)
 {
     char *param0, *oper, *param1;
-    etgvarentry *var0, *var1;
+    etgvarentry *var0, *var1 = NULL;
     sdword isVar0, isVar1, bTranspose;
     char *parser;
     udword constant;
@@ -4443,7 +4443,7 @@ sdword etgConditional(struct etgeffectstatic *stat, ubyte *dest, char *opcodeStr
 //handle closing an 'else' block
 void etgElseComplete(sdword codeBlock, sdword offset, sdword newOffset, ubyte *userData)
 {
-    etgbranch *opcode;
+    etgbranch *opcode = NULL;
     etgconditional *ifOpcode;
 
 #if ETG_ERROR_CHECKING

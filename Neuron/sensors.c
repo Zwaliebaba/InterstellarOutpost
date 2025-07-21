@@ -1754,7 +1754,7 @@ blob *smBlobsDraw(Camera *camera, LinkedList *list, hmatrix *modelView, hmatrix 
     bool bClosestMove = FALSE;      // used for playing the tick sound when a blob is highligted
     static bool bPlayedSound;       // ditto
     sdword carrierHalfWidth, mothershipHalfWidth;
-    char *carrier, *mothership;
+    char *carrier = NULL, *mothership = NULL;
     fonthandle oldFont;
 
     mouseCursorObjPtr  = NULL;               //Falko: got an obscure crash where mouseCursorObjPtr was mangled, will this work?

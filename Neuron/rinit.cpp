@@ -17,7 +17,7 @@
 #include <dinput.h>
 #include <d3drm.h>
 #include <stdio.h>
-
+  
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

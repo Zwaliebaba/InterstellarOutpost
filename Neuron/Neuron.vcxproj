@@ -199,7 +199,6 @@
     <ClCompile Include="soundlow.c" />
     <ClCompile Include="span.c" />
     <ClCompile Include="speechevent.c" />
-    <ClCompile Include="sstglide.c" />
     <ClCompile Include="sstream.c" />
     <ClCompile Include="star3d.c" />
     <ClCompile Include="stats.c" />
@@ -225,7 +224,6 @@
     <ClCompile Include="trails.c" />
     <ClCompile Include="transformer.c" />
     <ClCompile Include="Tutor.c" />
-    <ClCompile Include="tutorial.c" />
     <ClCompile Include="tweak.c" />
     <ClCompile Include="twiddle.c" />
     <ClCompile Include="UIcontrols.c" />
@@ -430,7 +428,6 @@
     <ClInclude Include="spaceobj.h" />
     <ClInclude Include="span.h" />
     <ClInclude Include="speechevent.h" />
-    <ClInclude Include="sstglide.h" />
     <ClInclude Include="star3d.h" />
     <ClInclude Include="stats.h" />
     <ClInclude Include="statscript.h" />
@@ -458,7 +455,6 @@
     <ClInclude Include="trails.h" />
     <ClInclude Include="transformer.h" />
     <ClInclude Include="Tutor.h" />
-    <ClInclude Include="tutorial.h" />
     <ClInclude Include="tweak.h" />
     <ClInclude Include="twiddle.h" />
     <ClInclude Include="TYPES.H" />
@@ -549,11 +545,11 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;HW_Debug;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_LIB;HW_Debug;_CRT_SECURE_NO_WARNINGS;WIN_ALLOC;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>false</ConformanceMode>
       <PrecompiledHeader>NotUsing</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)Ships;$(SolutionDir)SinglePlayer;$(SolutionDir)Tutorials;$(SolutionDir)InterstellarOutpost</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(SolutionDir)Ships;$(SolutionDir)SinglePlayer;$(SolutionDir)Tutorials;$(SolutionDir)InterstellarOutpost;$(SolutionDir)jpeg;$(SolutionDir)Lib\D3d;$(SolutionDir)Lib\Titan</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>

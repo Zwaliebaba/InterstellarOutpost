@@ -389,7 +389,7 @@ sdword aieCheckEnemyNearby(AITeam *team, SelectCommand **ships)
 sdword aieCheckEnemyNotNearby(AITeam *team)
 {
 //    blob *myblob;
-    SelectCommand *ships;
+    SelectCommand *ships = NULL;
 
     if (team->shipList.selection->numShips)
     {
@@ -652,8 +652,6 @@ sdword aieCheckInterrupt(AITeam *team)
 /*=============================================================================
     Save Game Stuff
 =============================================================================*/
-
-#pragma warning( 4 : 4047)      // turns off "different levels of indirection warning"
 
 void aiePreFixAIEvents(struct AITeamMove *move)
 {

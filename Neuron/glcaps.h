@@ -36,8 +36,6 @@ void glCapStartup(void);
 bool glCapLoadOpenGL(char* dllName);
 
 sdword glCapNumBuffers(void);
-bool glCapNT(void);
-bool glCap95(void);
 
 bool glCapValidGL(void);
 

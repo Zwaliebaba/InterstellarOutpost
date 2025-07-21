@@ -2582,7 +2582,7 @@ static GLcontext*   context;
 static GLubyte      cred, cgreen, cblue;
 static GLint        g_width, g_min, g_max;
 
-#define swap(a,b)       {a ^= b; b ^= a; a ^= b;}
+#define SWAP(a,b)       {a ^= b; b ^= a; a ^= b;}
 #define absolute(i,j,k) ((i-j)*(k = ((i-j) < 0 ? -1 : 1)))
 
 static void PLOT(GLint x, GLint y, GLint flag)
@@ -2591,7 +2591,7 @@ static void PLOT(GLint x, GLint y, GLint flag)
     {
         //y major
         GLint xx, xmin, xmax;
-        swap(x,y);
+        SWAP(x,y);
 
         xmin = x + g_min;
         xmax = x + g_max;
@@ -2652,9 +2652,9 @@ static void doublestep_rgb_line(GLcontext* ctx, GLuint vert0, GLuint vert1, GLui
 
     if (dy > dx)
     {
-        swap(a1, b1);
-        swap(a2, b2);
-        swap(dx, dy);
+        SWAP(a1, b1);
+        SWAP(a2, b2);
+        SWAP(dx, dy);
         reverse = 1;
     }
     else

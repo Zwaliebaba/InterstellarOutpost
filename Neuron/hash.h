@@ -10,6 +10,8 @@
 
 #include "types.h"
 
+#define TABLE_SIZE 3001
+
 typedef struct hash_s
 {
     udword key;

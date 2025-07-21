@@ -15,16 +15,6 @@
 #error Use of types.h for compiler other than Microsoft C
 #endif
 
-/*-----------------------------------------------------------------------------
-    Warning turn ons:
------------------------------------------------------------------------------*/
-#pragma warning( 2 : 4013)  //function undefined
-#pragma warning( 2 : 4035)  //no return value
-#pragma warning( 2 : 4101)  //unreferenced local variable
-#pragma warning( 2 : 4245)  //signed/unsigned mismatch
-#pragma warning( 2 : 4505)  //spots unused local functions
-#pragma warning( 2 : 4706)  //spots '=' instead of '==' in conditional statements
-
 /*-------------------------------------------------------------------------
    Declare basic integer data types
 --------------------------------------------------------------------------*/
@@ -50,21 +40,8 @@ typedef sword               bool16;
    Declare common numbers etc.
 --------------------------------------------------------------------------*/
 
-#ifndef NULL
-#define NULL ((void *)0)
-#endif
-
-#ifndef TRUE
-#define TRUE               (!FALSE)
-#endif
-#ifndef FALSE
-#define FALSE              0
-#endif
 #ifndef OKAY
 #define OKAY               0
-#endif
-#ifndef ERROR
-#define ERROR              -1
 #endif
 
 #define  SBYTE_Min     -128                     // minimums for signed types
@@ -116,16 +93,6 @@ typedef sword               bool16;
    Declare basic macros
 --------------------------------------------------------------------------*/
 
-#ifndef max
-#define max(a,b) ((a) > (b) ? (a) : (b))
-#endif
-#ifndef min
-#define min(a,b) ((a) > (b) ? (b) : (a))
-#endif
-#ifndef abs
-#define abs(a)   ((a) < 0 ? -(a) : (a))
-#endif
-
 #define frandyrandom(stream,n) (ranRandom(stream) * (((real32)(n)) * (1.0f/((real32)UDWORD_Max))))
 #define frandyrandombetween(stream,a,b) (frandyrandom(stream,(b)-(a)) + (a))
 
@@ -152,8 +119,8 @@ typedef sword               bool16;
 #define RAD_TO_DEG(x) ((x) * DEG_PER_RADIAN)
 
 //standard swap, works on any type
-#ifndef swap
-#define swap(a,b,temp) \
+#ifndef SWAP
+#define SWAP(a,b,temp) \
         (temp) = (a);  \
         (a) = (b);     \
         (b) = (temp)

@@ -826,7 +826,7 @@ Ship* nisNewObjectCreate(nisplaying* NIS, sdword index, nisheader* header, space
 {
   vector startVector, xyzTemp, xyz;
   matrix tempCoordsys;
-  Ship* newShip;
+  Ship* newShip = 0;
   ShipRace race;
 
   startVector.x = path->curve[0][0];
@@ -1250,7 +1250,7 @@ nisplaying* nisStart(nisheader* header, vector* position, matrix* coordSystem)
 void nisStop(nisplaying* NIS)
 {
   sdword index, j;
-  Ship* ship;
+  Ship* ship = 0;
   Derelict* derelict;
   real32 currentSFXVolume, currentSpeechVolume, currentMusicVolume;
 
@@ -2135,7 +2135,7 @@ sdword nisFindObjectByName(nisheader* header, char* name)
   sdword index, instance = 0;
   udword race = R1;
   //    ShipType type;
-  char *pSlash, *pType;
+  char *pSlash, *pType = 0;
   char raceString[32];
   char effectName[256];
   spaceobjpath* path;

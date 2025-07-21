@@ -840,7 +840,7 @@ void cpNewRace(char *name, featom *atom)
         whichRaceSelected = (!strcmp(name, "CP_RaceOne")) ? R1 : R2;
         if (whichRaceSelected != oldRace && (!cpColorsPicked))
         {                                                   //if new race selected and no colors picked
-            swap(teColorSchemes[0], teColorSchemes[1], tempScheme);//swap default R1/R2 color schemes
+            SWAP(teColorSchemes[0], teColorSchemes[1], tempScheme);//swap default R1/R2 color schemes
             cpColorsUpdate(teColorSchemes[0].textureColor.base, teColorSchemes[0].textureColor.detail);
             cpDirtyPreviewImage();
         }
@@ -1474,7 +1474,7 @@ void cpColorsAddToPreviousList(color base, color stripe)
         {                                                   //if this is the color chosen
             if (index != 0)
             {                                               //and it was not the first
-                swap(colPreviousColors[index], colPreviousColors[0], tempInfo);//swap with the first
+                SWAP(colPreviousColors[index], colPreviousColors[0], tempInfo);//swap with the first
             }
             return;                                         //no need to add a new entry in
         }

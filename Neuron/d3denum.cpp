@@ -145,7 +145,7 @@ void enum_dd_devices(d3d_context* d3d)
 
     devList.erase(devList.begin(), devList.end());
 
-    for (listdd::iterator i = ddList.begin(); i != ddList.end(); ++i)
+    for (auto i = ddList.begin(); i != ddList.end(); ++i)
     {
         d3d->ddraw1 = (*i).ddraw;
 

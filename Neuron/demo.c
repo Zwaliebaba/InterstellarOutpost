@@ -133,10 +133,10 @@ void demBlockWrite(void *data, sdword length)
     Outputs     :
     Return      : void
 ----------------------------------------------------------------------------*/
-void demRecordStart(char *fileName, demstatesave saveFunction)
+void demRecordStart(const char *fileName, demstatesave saveFunction)
 {
     demoheader header;
-    ubyte *stateBuffer;
+    ubyte *stateBuffer = NULL;
 #if DEM_RANDY_SAVE
     sdword index;
 #endif

@@ -21,7 +21,6 @@
 #include "mouse.h"
 #include "soundevent.h"
 #include "soundlow.h"
-#include "sstglide.h"
 #include "glcaps.h"
 #include "glcompat.h"
 #include "strings.h"

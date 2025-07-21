@@ -84,8 +84,6 @@ extern bool mainOnlyPacking;
 
 extern bool fullScreen;
 
-extern bool enableAVI;
-
 extern sdword mainReinitRenderer;
 
 //size of main window

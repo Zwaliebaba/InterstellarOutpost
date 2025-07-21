@@ -419,7 +419,7 @@ void clWrapSpecial(CommandLayer *comlayer,SelectCommand *selectcom,SpecialComman
     sdword i,sals;
     SelectCommand *copycom=NULL;
     sdword sizeofcopycom;
-	Ship *salptr;
+	Ship *salptr = 0;
     if (playPackets|universePause) return;
 
     makeShipsControllable(selectcom,COMMAND_SPECIAL);

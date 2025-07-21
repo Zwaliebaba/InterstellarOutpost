@@ -96,9 +96,6 @@
     <ClCompile Include="soundlow.c">
       <Filter>Win32</Filter>
     </ClCompile>
-    <ClCompile Include="sstglide.c">
-      <Filter>Win32</Filter>
-    </ClCompile>
     <ClCompile Include="sstream.c">
       <Filter>Win32</Filter>
     </ClCompile>
@@ -522,9 +519,6 @@
     <ClCompile Include="Tutor.c">
       <Filter>Game</Filter>
     </ClCompile>
-    <ClCompile Include="tutorial.c">
-      <Filter>Game</Filter>
-    </ClCompile>
     <ClCompile Include="tweak.c">
       <Filter>Game</Filter>
     </ClCompile>
@@ -738,9 +732,6 @@
       <Filter>Win32</Filter>
     </ClInclude>
     <ClInclude Include="soundlow.h">
-      <Filter>Win32</Filter>
-    </ClInclude>
-    <ClInclude Include="sstglide.h">
       <Filter>Win32</Filter>
     </ClInclude>
     <ClInclude Include="Subtitle.h">
@@ -1224,9 +1215,6 @@
       <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="Tutor.h">
-      <Filter>Game</Filter>
-    </ClInclude>
-    <ClInclude Include="tutorial.h">
       <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="tweak.h">

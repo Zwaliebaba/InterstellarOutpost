@@ -205,12 +205,12 @@ void hmatTranspose(hmatrix *matrix)
 {
     real32 temp;
 
-    swap(matrix->m12,matrix->m21,temp);
-    swap(matrix->m13,matrix->m31,temp);
-    swap(matrix->m14,matrix->m41,temp);
-    swap(matrix->m23,matrix->m32,temp);
-    swap(matrix->m24,matrix->m42,temp);
-    swap(matrix->m34,matrix->m43,temp);
+    SWAP(matrix->m12,matrix->m21,temp);
+    SWAP(matrix->m13,matrix->m31,temp);
+    SWAP(matrix->m14,matrix->m41,temp);
+    SWAP(matrix->m23,matrix->m32,temp);
+    SWAP(matrix->m24,matrix->m42,temp);
+    SWAP(matrix->m34,matrix->m43,temp);
 }
 
 /*-----------------------------------------------------------------------------
@@ -635,9 +635,9 @@ void matTranspose(matrix *matrix)
 {
     real32 temp;
 
-    swap(matrix->m21,matrix->m12,temp);
-    swap(matrix->m31,matrix->m13,temp);
-    swap(matrix->m32,matrix->m23,temp);
+    SWAP(matrix->m21,matrix->m12,temp);
+    SWAP(matrix->m31,matrix->m13,temp);
+    SWAP(matrix->m32,matrix->m23,temp);
 }
 
 /*-----------------------------------------------------------------------------

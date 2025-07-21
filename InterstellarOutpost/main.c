@@ -1,4 +1,5 @@
 #define WIN32_LEAN_AND_MEAN
+#include <stdbool.h>
 #include <windows.h>
 #include <winreg.h>
 #include "regkey.h"
@@ -165,7 +166,6 @@ bool mainAutoRenderer = TRUE;
 bool mainForceKatmai = FALSE;
 bool mainAllowKatmai = FALSE;
 bool mainAllow3DNow = FALSE;
-bool enableAVI = TRUE;
 bool mainAllowPacking = TRUE;
 bool mainOnlyPacking = FALSE;
 bool gShowDamage = TRUE;
@@ -1228,7 +1228,6 @@ commandoption commandOptions[] = {
 #endif
   entryVr("/noretreat", noRetreat, TRUE, " - disables the 'retreat' feature of tactics"),
 #endif
-  entryVrHidden("/disableAVI", enableAVI, FALSE, " - don't display intro sequences."),
 
 #if RENDER_LIGHTLINES
     entryComment("VISUALIZATION"),  //-----------------------------------------------------
@@ -1825,49 +1824,6 @@ static bool mainFileExists(char* filename)
   return TRUE;
 }
 
-static bool mainFind3DfxGL(char* path)
-{
-  char* dir;
-  char subdir[8];
-
-  if (glCapNT())
-  {
-    strcpy(subdir, "WinNT");
-  }
-  else
-  {
-    strcpy(subdir, "Win9x");
-  }
-
-  //try cwd\3dfx\opengl32.dll first
-  sprintf(path, "3dfx\\%s\\opengl32.dll", subdir);
-  if (mainFileExists(path))
-  {
-    return TRUE;
-  }
-
-  //try $HW_Root\dll\opengl32.dll next
-  dir = getenv("HW_Root");
-  if (dir == NULL)
-  {
-    //not found, use default opengl
-    strcpy(path, "opengl32.dll");
-    return FALSE;
-  }
-  char concatdir[128];
-  strcpy(path, dir);
-  if (path[strlen(path) - 1] == '\\')
-  {
-    sprintf(concatdir, "dll\\%s\\opengl32.dll", subdir);
-  }
-  else
-  {
-    sprintf(concatdir, "\\dll\\%s\\opengl32.dll", subdir);
-  }
-  strcat(path, concatdir);
-  return TRUE;
-}
-
 /*-----------------------------------------------------------------------------
     Name        : mainFreeLibrary
     Description : release references to a given .dll
@@ -1942,17 +1898,7 @@ bool mainStartupGL(char* data)
 
   mainRescaleMainWindow();
 
-  if (opUsing3DfxGL)
-  {
-    if (!mainFind3DfxGL(glToSelect))
-    {
-      memStrncpy(glToSelect, "opengl32.dll", 512 - 1);
-    }
-  }
-  else
-  {
-    memStrncpy(glToSelect, "opengl32.dll", 512 - 1);
-  }
+  memStrncpy(glToSelect, "opengl32.dll", 512 - 1);
 
   if (!glCapLoadOpenGL(glToSelect))
   {
@@ -3230,8 +3176,8 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR commandLi
     return 0;
   }
 
-  glNT = glCapNT();
-  gl95 = glCap95();
+  glNT = false;
+  gl95 = true;
 
   if (selectedRES)
   {
@@ -3278,17 +3224,7 @@ int PASCAL WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR commandLi
   if (errorString == NULL)
   {
 #ifndef Downloadable
-    if (enableAVI && fullScreen)
-    {
-      windowNeedsDeleting = TRUE;
-      //set display mode
-      if (!hwSetRes(640, 480, 32))
-      {
-        hwSetRes(640, 480, 16);
-      }
-      utyForceTopmost(TRUE);
-    }
-    else if (!RGL)
+    if (!RGL)
     {
       windowNeedsDeleting = FALSE;
       (void)hwCreateWindow((int)ghMainWindow, MAIN_WindowWidth, MAIN_WindowHeight, MAIN_WindowDepth);

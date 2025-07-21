@@ -183,7 +183,7 @@ extern bool demFakeRenders;                     //fake renders on by default
     Functions:
 =============================================================================*/
 
-void demRecordStart(char *fileName, demstatesave saveFunction);
+void demRecordStart(const char *fileName, demstatesave saveFunction);
 void demStateSave(void);
 void demRecordEnd(void);
 //void demDemoSaveTask(void);

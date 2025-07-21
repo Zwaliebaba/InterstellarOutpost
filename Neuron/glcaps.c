@@ -14,7 +14,6 @@
 #include "texreg.h"
 #include "strings.h"
 #include "devstats.h"
-#include "sstglide.h"
 #include "main.h"
 
 
@@ -30,7 +29,7 @@ char const* GLC_RENDERER;
 char const* GLC_EXTENSIONS;
 
 unsigned int RGL;
-unsigned int RGLtype;
+unsigned int RGLtype = D3Dtype;
 
 static sdword glCapTexFormat[] =
 {
@@ -524,60 +523,6 @@ static bool haveExtension(char* extName, char const* extString)
 }
 
 /*-----------------------------------------------------------------------------
-    Name        : glCapNT
-    Description : determines whether running NT <= 4
-    Inputs      :
-    Outputs     :
-    Return      : TRUE or FALSE (NT <= 4 or not)
-----------------------------------------------------------------------------*/
-bool glCapNT(void)
-{
-    OSVERSIONINFO osVer;
-
-    osVer.dwOSVersionInfoSize = sizeof(osVer);
-    if (!GetVersionEx(&osVer))
-    {
-        return TRUE;
-    }
-    if (osVer.dwPlatformId == VER_PLATFORM_WIN32_NT &&
-        osVer.dwMajorVersion <= 4)
-    {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
-    }
-}
-
-/*-----------------------------------------------------------------------------
-    Name        : glCap95
-    Description : determines whether running 95, or something less than "Windows 4.10"
-    Inputs      :
-    Outputs     :
-    Return      : TRUE or FALSE ('95 or not)
-----------------------------------------------------------------------------*/
-bool glCap95(void)
-{
-    OSVERSIONINFO osVer;
-
-    osVer.dwOSVersionInfoSize = sizeof(osVer);
-    if (!GetVersionEx(&osVer))
-    {
-        return TRUE;
-    }
-    if (osVer.dwPlatformId == VER_PLATFORM_WIN32_WINDOWS &&
-        osVer.dwMinorVersion < 10)
-    {
-        return TRUE;
-    }
-    else
-    {
-        return FALSE;
-    }
-}
-
-/*-----------------------------------------------------------------------------
     Name        : glCapValidGL
     Description : check to see if GetString is returning something sane,
                   to determine whether the GL is in a sane state
@@ -610,9 +555,9 @@ bool glCapValidGL(void)
 ----------------------------------------------------------------------------*/
 static char voodoo2Extensions[] = "GL_EXT_paletted_texture GL_EXT_shared_texture_palette GL_SGIS_multitexture ";
 static char voodooExtensions[]  = "GL_EXT_paletted_texture GL_EXT_shared_texture_palette ";
-static char voodooRenderer[] = "3Dfx";
 static char voodooVendor[] = "3Dfx Interactive Inc.";
 char GENERIC_OPENGL_RENDERER[128];
+
 void glCapStartup(void)
 {
     sdword i;
@@ -835,12 +780,6 @@ void glCapStartup(void)
 
         //recommended depthbuffer function
         glCapDepthFunc = GL_LEQUAL;
-    }
-
-    if (gl3Dfx)
-    {
-        //load the Glide stuff if we can use it
-        sstStartup();
     }
 
     //enable/disable linesmoothing as per devcaps et al

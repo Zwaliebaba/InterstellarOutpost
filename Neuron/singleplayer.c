@@ -4,7 +4,6 @@
 #include <string.h>
 #include <ctype.h>
 #include <math.h>
-#include "bink.h"
 #include "types.h"
 #include "vector.h"
 #include "linkedlist.h"
@@ -50,27 +49,23 @@
 #include "ping.h"
 #include "Tutor.h"
 #include "randy.h"
-#include "..\\Generated\\mission01.h"
-#include "..\\Generated\\mission02.h"
-#include "..\\Generated\\mission03.h"
-#include "..\\Generated\\mission04.h"
-#ifdef OEM
-#include "..\\Generated\\mission05_OEM.h"
-#else
-#include "..\\Generated\\mission05.h"
-#include "..\\Generated\\mission06.h"
-#include "..\\Generated\\mission07.h"
-#include "..\\Generated\\mission08.h"
-#include "..\\Generated\\mission09.h"
-#include "..\\Generated\\mission10.h"
-#include "..\\Generated\\mission11.h"
-#include "..\\Generated\\mission12.h"
-#include "..\\Generated\\mission13.h"
-#include "..\\Generated\\mission14.h"
-#include "..\\Generated\\mission15.h"
-#include "..\\Generated\\mission16.h"
-#endif
-#include "..\\Generated\\tutorial1.h"
+#include "mission01.h"
+#include "mission02.h"
+#include "mission03.h"
+#include "mission04.h"
+#include "mission05.h"
+#include "mission06.h"
+#include "mission07.h"
+#include "mission08.h"
+#include "mission09.h"
+#include "mission10.h"
+#include "mission11.h"
+#include "mission12.h"
+#include "mission13.h"
+#include "mission14.h"
+#include "mission15.h"
+#include "mission16.h"
+#include "tutorial1.h"
 #include "strings.h"
 #include "animatic.h"
 #include "gravwellgenerator.h"
@@ -2474,11 +2469,6 @@ void singlePlayerGameUpdate()
                 }
                 else
                 {
-                    if (!binkDonePlaying)
-                    {
-                        break;
-                    }
-
                     // clear damage effects from ships
                     CleanupDamageEffects();
 

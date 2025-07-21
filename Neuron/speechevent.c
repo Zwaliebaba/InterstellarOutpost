@@ -16,7 +16,6 @@
 #include "fquant.h"
 #include "chatting.h"
 #include "singleplayer.h"
-#include "bink.h"
 #include "utility.h"
 
 #define STATE_BREAK     3
@@ -643,7 +642,7 @@ void speechQueueUpdate(void)
 
         /* are we ready to play something? */
         if ((pSQueue->status == SOUND_STOPPED) && (pSQueue->nextevent >= SOUND_OK) && (!pSQueue->locked) &&
-            (((universe.totaltimeelapsed - pSQueue->timeover) >= SPEECH_PAUSE) || !gameIsRunning || !binkDonePlaying || FalkosFuckedUpTutorialFlag))
+            (((universe.totaltimeelapsed - pSQueue->timeover) >= SPEECH_PAUSE) || !gameIsRunning || FalkosFuckedUpTutorialFlag))
         {
             /* find the event that we should play */
 
@@ -1065,8 +1064,8 @@ udword SERandomSequenceCreate(sdword numVariations, sdword *lookupsy, sdword wid
         whichIndex = ranRandom(RAN_SoundBothThreads) % (numVariations - 1);
         if (probs[whichIndex] <= probs[whichIndex + 1])
         {
-            swap(sequence[whichIndex], sequence[whichIndex + 1], finalSequence);
-            swap(probs[whichIndex], probs[whichIndex + 1], accumProb);
+            SWAP(sequence[whichIndex], sequence[whichIndex + 1], finalSequence);
+            SWAP(probs[whichIndex], probs[whichIndex + 1], accumProb);
         }
     }
     //create the final sequence DWORD

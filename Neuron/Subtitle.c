@@ -717,7 +717,7 @@ sdword subStringsChop(rectangle *rect, fonthandle font, sdword longLength, char 
     sdword nChopped = 0;
     sdword nBytesUsed = 0;
     sdword width = rect->x1 - rect->x0;
-    char *chopStart, *chopEnd, *nextChopStart, *wrapPtr;
+    char *chopStart, *chopEnd, *nextChopStart = 0, *wrapPtr;
     fonthandle current = fontCurrentGet();
     sdword state;
 
@@ -1103,8 +1103,8 @@ void subTitlesUpdate(void)
     char fullNewStringBuffer[SUB_SubtitleLength], *fullNewString = 0;
     char *choppedStrings[SUB_MaxLinesPerSubtitle];
     sdword nChoppedStrings;
-    subregion *region;
-    subtheme *theme;
+    subregion *region = NULL;
+    subtheme *theme = NULL;
     char *newString;
     bool8 bContinuous = FALSE, bContinuousIgnore;
 

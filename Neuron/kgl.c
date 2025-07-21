@@ -2455,8 +2455,7 @@ void gl_init_context(GLcontext* MYctx,
     gl_load_devices();
     (void)gl_select_named_device(DEFAULT_RENDERER);
 
-    _texobjs = hashNewTable(gl_Allocate, gl_Free);
-//    _texobjs = hashNewTable(hash_Allocate, hash_Free);
+    _texobjs = hashNewTable(gl_Allocate);
 
     CC->Speedy = GL_FALSE;
 

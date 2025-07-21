@@ -563,7 +563,7 @@ void gcChatTextDraw(featom *atom, regionhandle region)
 {
     fonthandle      oldfont;
     sdword          x,y=region->rect.y0,lines=0;
-    char            temp[512], *string;
+    char            temp[512], *string = 0;
     Node           *walk=NULL;
     chathistory    *chat;
 

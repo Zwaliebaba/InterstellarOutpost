@@ -31,143 +31,133 @@ char regLanguageVersion[50]; // used right below
 
 typedef struct registryOption
 {
-    char*  name;
-    DWORD  type;
-    void*  data;
+  char* name;
+  DWORD type;
+  void* data;
 } registryOption;
 
 extern sdword MAIN_WindowWidth, MAIN_WindowHeight, MAIN_WindowDepth;
 extern udword gDevcaps, gDevcaps2;
-udword loadedDevcaps  = 0xFFFFFFFF;
+udword loadedDevcaps = 0xFFFFFFFF;
 udword loadedDevcaps2 = 0xFFFFFFFF;
 
-registryOption regOptionsList[] =
-{
-    {"deviceCRC",       REG_UDWORD, &opDeviceCRC},
-    {"deviceCaps",      REG_UDWORD, &loadedDevcaps},
-    {"deviceCaps2",     REG_UDWORD, &loadedDevcaps2},
-    {"deviceIndex",     REG_UDWORD, &opDeviceIndex},
-    {"deviceToSelect",  REG_STRING, &mainDeviceToSelect},
-    {"glToSelect",      REG_STRING, &mainGLToSelect},
-    {"d3dToSelect",     REG_STRING, &mainD3DToSelect},
-    {"screenWidth",     REG_UDWORD, &MAIN_WindowWidth},
-    {"screenHeight",    REG_UDWORD, &MAIN_WindowHeight},
-    {"screenDepth",     REG_UDWORD, &MAIN_WindowDepth},
-    {"HW_Language",     REG_STRING, &regLanguageVersion},
-    {REG_MAGIC_STR,     REG_UDWORD, &regMagicNum},  // used for oversize-CD support (UK version only)
-    {NULL, 0, NULL}
+registryOption regOptionsList[] = {
+  {"deviceCRC", REG_UDWORD, &opDeviceCRC},
+  {"deviceCaps", REG_UDWORD, &loadedDevcaps},
+  {"deviceCaps2", REG_UDWORD, &loadedDevcaps2},
+  {"deviceIndex", REG_UDWORD, &opDeviceIndex},
+  {"deviceToSelect", REG_STRING, &mainDeviceToSelect},
+  {"glToSelect", REG_STRING, &mainGLToSelect},
+  {"d3dToSelect", REG_STRING, &mainD3DToSelect},
+  {"screenWidth", REG_UDWORD, &MAIN_WindowWidth},
+  {"screenHeight", REG_UDWORD, &MAIN_WindowHeight},
+  {"screenDepth", REG_UDWORD, &MAIN_WindowDepth},
+  {"HW_Language", REG_STRING, &regLanguageVersion},
+  {REG_MAGIC_STR, REG_UDWORD, &regMagicNum},
+  // used for oversize-CD support (UK version only)
+  {NULL, 0, NULL}
 };
 
 int utyEnsureRegistry(void)
 {
-    HKEY key;
-    DWORD disp;
+  HKEY key;
+  DWORD disp;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0, KEY_ALL_ACCESS, &key) == ERROR_SUCCESS)
-    {
-        //already there
-        return 1;
-    }
+  if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0, KEY_ALL_ACCESS, &key) == ERROR_SUCCESS)
+  {
+    //already there
+    return 1;
+  }
 
-    if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0,
-                       "", REG_OPTION_NON_VOLATILE,
-                       KEY_ALL_ACCESS, NULL,
-                       &key, &disp) == ERROR_SUCCESS)
-    {
-        //successfully created
-        RegCloseKey(key);
-        return 1;
-    }
+  if (RegCreateKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0, "", REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, NULL, &key,
+                     &disp) == ERROR_SUCCESS)
+  {
+    //successfully created
+    RegCloseKey(key);
+    return 1;
+  }
 
-    //couldn't create
-    return 0;
+  //couldn't create
+  return 0;
 }
 
 void utyRegistryOptionsRead(void)
 {
-    registryOption* reg;
-    HKEY key;
-    DWORD type, length;
-    BYTE data[128];
-    DWORD* pdword;
+  registryOption* reg;
+  HKEY key;
+  DWORD type, length;
+  BYTE data[128];
+  DWORD* pdword;
 
-    if (!utyEnsureRegistry())
+  if (!utyEnsureRegistry())
+  {
+    return;
+  }
+
+  reg = regOptionsList;
+  while (reg->name != NULL)
+  {
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
     {
-        return;
+      reg++;
+      continue;
     }
 
-    reg = regOptionsList;
-    while (reg->name != NULL)
+    length = 128;
+    if (RegQueryValueEx(key, reg->name, 0, &type, data, &length) == ERROR_SUCCESS)
     {
-        if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME,
-                         0, KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
-        {
-            reg++;
-            continue;
-        }
+      switch (type)
+      {
+      case REG_DWORD_LITTLE_ENDIAN: pdword = (DWORD*)reg->data;
+        *pdword = *((DWORD*)data);
+        break;
 
-        length = 128;
-        if (RegQueryValueEx(key, reg->name, 0, &type, data, &length) == ERROR_SUCCESS)
-        {
-            switch (type)
-            {
-            case REG_DWORD_LITTLE_ENDIAN:
-                pdword = (DWORD*)reg->data;
-                *pdword = *((DWORD*)data);
-                break;
-
-            case REG_SZ:
-                memcpy((BYTE*)reg->data, data, length);
-                break;
-            }
-        }
-
-        RegCloseKey(key);
-
-        reg++;
+      case REG_SZ: memcpy(reg->data, data, length);
+        break;
+      }
     }
+
+    RegCloseKey(key);
+
+    reg++;
+  }
 }
 
 void utyRegistryOptionsWrite(void)
 {
-    registryOption* reg;
-    HKEY key;
+  registryOption* reg;
+  HKEY key;
 
-    if (!utyEnsureRegistry())
+  if (!utyEnsureRegistry())
+  {
+    return;
+  }
+
+  loadedDevcaps = gDevcaps;
+  loadedDevcaps2 = gDevcaps2;
+
+  reg = regOptionsList;
+  while (reg->name != NULL)
+  {
+    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME, 0, KEY_SET_VALUE, &key) != ERROR_SUCCESS)
     {
-        return;
+      reg++;
+      continue;
     }
 
-    loadedDevcaps  = gDevcaps;
-    loadedDevcaps2 = gDevcaps2;
-
-    reg = regOptionsList;
-    while (reg->name != NULL)
+    switch (reg->type)
     {
-        if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, BASEKEYNAME,
-                         0, KEY_SET_VALUE, &key) != ERROR_SUCCESS)
-        {
-            reg++;
-            continue;
-        }
+    case REG_UDWORD: (void)RegSetValueEx(key, reg->name, 0, REG_DWORD_LITTLE_ENDIAN, reg->data, sizeof(udword));
+      break;
 
-        switch (reg->type)
-        {
-        case REG_UDWORD:
-            (void)RegSetValueEx(key, reg->name, 0, REG_DWORD_LITTLE_ENDIAN,
-                                reg->data, sizeof(udword));
-            break;
-
-        case REG_SZ:
-            (void)RegSetValueEx(key, reg->name, 0, REG_SZ,
-                                reg->data, strlen((char*)reg->data)+1);
-            break;
-        }
-
-        RegCloseKey(key);
-
-        reg++;
+    case REG_SZ: (void)RegSetValueEx(key, reg->name, 0, REG_SZ, reg->data, strlen(reg->data) + 1);
+      break;
     }
+
+    RegCloseKey(key);
+
+    reg++;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -177,61 +167,63 @@ void utyRegistryOptionsWrite(void)
     Outputs     :
     Return      : TRUE if the browser was started OK, FALSE otherwise
 ----------------------------------------------------------------------------*/
-bool utyBrowserExec(char *URL)
+bool utyBrowserExec(char* URL)
 {
-    HKEY key;
-    char shellCommand[BIT8];
-    //char options[BIT8] = "";
-    char *optionsString;
-    char *shellCommandString;
-    udword shellCommandLength = BIT8;
-    udword type;
+  HKEY key;
+  char shellCommand[BIT8];
+  //char options[BIT8] = "";
+  char* optionsString;
+  char* shellCommandString;
+  udword shellCommandLength = BIT8;
+  udword type;
 
-    if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, "SOFTWARE\\Classes\\http\\shell\\open\\command",
-            0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS)
-    {
-        return(FALSE);
-    }
+  if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, "SOFTWARE\\Classes\\http\\shell\\open\\command", 0, KEY_QUERY_VALUE, &key) !=
+    ERROR_SUCCESS)
+  {
+    return (FALSE);
+  }
 
-    if (RegQueryValueEx(key, NULL, 0, &type, (LPBYTE)shellCommand, &shellCommandLength) != ERROR_SUCCESS)
-    {
-       RegCloseKey(key);
-        return(FALSE);
-    }
-
-    if ((optionsString = strstr(shellCommand, " /")) != NULL ||
-       (optionsString = strstr(shellCommand, " -")) != NULL)
-    {                                               //if there are command-line options
-       //strcpy(options, optionsString + 1);
-       //strcat(options, " ");
-       *optionsString = 0;                         //actually, we don't want any of these options
-    }
-    /*
-    else
-    {
-       options[0] = 0;
-    }
-    */
-    //      strcpy(options, URL);
-    shellCommandString = shellCommand;
-    while (strlen(shellCommandString) && shellCommandString[0] == '"')
-    {                                               //strip leading quotes
-       shellCommandString++;
-    }
-    while (strlen(shellCommandString) && shellCommandString[strlen(shellCommandString) - 1] == '"')
-    {                                               //strip trailing quotes
-       shellCommandString[strlen(shellCommandString) - 1] = 0;
-    }
-    ShellExecute(NULL, "open", shellCommandString, URL, NULL, SW_SHOW);
-    /*
-    {
-       char *operaString = " d:\\Internet\\Opera\\Opera.exe ";
-       ShellExecute(NULL, "open", operaString, options, NULL, SW_SHOW);
-    }
-    */
-
+  if (RegQueryValueEx(key, NULL, 0, &type, shellCommand, &shellCommandLength) != ERROR_SUCCESS)
+  {
     RegCloseKey(key);
-    return(TRUE);
+    return (FALSE);
+  }
+
+  if ((optionsString = strstr(shellCommand, " /")) != NULL || (optionsString = strstr(shellCommand, " -")) != NULL)
+  {
+    //if there are command-line options
+    //strcpy(options, optionsString + 1);
+    //strcat(options, " ");
+    *optionsString = 0; //actually, we don't want any of these options
+  }
+  /*
+  else
+  {
+     options[0] = 0;
+  }
+  */
+  //      strcpy(options, URL);
+  shellCommandString = shellCommand;
+  while (strlen(shellCommandString) && shellCommandString[0] == '"')
+  {
+    //strip leading quotes
+    shellCommandString++;
+  }
+  while (strlen(shellCommandString) && shellCommandString[strlen(shellCommandString) - 1] == '"')
+  {
+    //strip trailing quotes
+    shellCommandString[strlen(shellCommandString) - 1] = 0;
+  }
+  ShellExecute(NULL, "open", shellCommandString, URL, NULL, SW_SHOW);
+  /*
+  {
+     char *operaString = " d:\\Internet\\Opera\\Opera.exe ";
+     ShellExecute(NULL, "open", operaString, options, NULL, SW_SHOW);
+  }
+  */
+
+  RegCloseKey(key);
+  return (TRUE);
 }
 
 #include "types.h"
@@ -320,12 +312,10 @@ bool utyBrowserExec(char *URL)
 #include "linklimits.h"
 #include "particle.h"
 #include "trademgr.h"
-#include "bink.h"
 #include "bounties.h"
 #include "subtitle.h"
 #include "animatic.h"
 #include "dxdraw.h"
-#include "sstglide.h"
 #include "PlugScreen.h"
 #include "hs.h"
 #include "glcompat.h"
@@ -339,9 +329,9 @@ extern bool CompareBigfiles;
 extern bool IgnoreBigfiles;
 extern bigTOC mainTOC;
 extern bigTOC updateTOC;
-extern FILE *updateFP;     // for NULL checking
-extern unsigned char *mainNewerAvailable;
-extern unsigned char *updateNewerAvailable;
+extern FILE* updateFP; // for NULL checking
+extern unsigned char* mainNewerAvailable;
+extern unsigned char* updateNewerAvailable;
 
 /*=============================================================================
     Data:
@@ -349,15 +339,15 @@ extern unsigned char *updateNewerAvailable;
 
 bool utilPlayingIntro = FALSE;
 
-unsigned long HomeworldCRC[4] = { 0,0,0,0 };    // dont use udword, this goes in TitanInterfaceC.h
+unsigned long HomeworldCRC[4] = {0, 0, 0, 0}; // dont use udword, this goes in TitanInterfaceC.h
 
 static char* dataEnvironment = NULL;
 
-void *utyMemoryHeap;
+void* utyMemoryHeap;
 char errorString[UTY_ErrorStringLength];
 
 // used to skip the tutorial warning after you have played a non tutorial mission
-bool needtutorial=TRUE;
+bool needtutorial = TRUE;
 
 //data for the timing of tasks
 LARGE_INTEGER utyTimerFrequency;
@@ -416,36 +406,32 @@ char utyLockFilename[] = "AutoLock.txt"; // name of autorun lock file
 filehandle utyLockFilehandle; // handle of autorun lock file
 
 // global string for the player name
-char utyName[MAX_PERSONAL_NAME_LEN]={0,0};
-char utyPassword[MAX_PERSONAL_NAME_LEN]="";
+char utyName[MAX_PERSONAL_NAME_LEN] = {0, 0};
+char utyPassword[MAX_PERSONAL_NAME_LEN] = "";
 
 char levelfile[80];
 char dirfile[100];
 
 //basic global front end data
-char *utyFrontEndFiles[] =
-{                                                           //basic front-end screens
-    "FEMan\\Front_end.fib",
-    "FEMan\\Sensors_manager.fib",
-//    "FEMan\\Sensors_manager_SingleP.fib",
-    "FEMan\\Research_manager.fib",
-    "FEMan\\In_game_ESC_menu.fib",
-    "FEMan\\CSM-All.fib",
-    "FEMan\\TaskBar.fib",
-    "FEMan\\single_player_objective.fib",
-    //"FEMan\\Single_player_objective.fib",
-    NULL
+char* utyFrontEndFiles[] = {
+  //basic front-end screens
+  "FEMan\\Front_end.fib",
+  "FEMan\\Sensors_manager.fib",
+  //    "FEMan\\Sensors_manager_SingleP.fib",
+  "FEMan\\Research_manager.fib",
+  "FEMan\\In_game_ESC_menu.fib",
+  "FEMan\\CSM-All.fib",
+  "FEMan\\TaskBar.fib",
+  "FEMan\\single_player_objective.fib",
+  //"FEMan\\Single_player_objective.fib",
+  NULL
 };
 
-void scriptSetHomeworldCRC(char *directory,char *field,void *dataToFillIn);
+void scriptSetHomeworldCRC(char* directory, char* field, void* dataToFillIn);
 
 bool onlygetfirstcrc = FALSE;
 
-scriptEntry WonStuffSet[] =
-{
-    makeEntry(HomeworldCRC,scriptSetHomeworldCRC),
-    endEntry
-};
+scriptEntry WonStuffSet[] = {makeEntry(HomeworldCRC, scriptSetHomeworldCRC), endEntry};
 
 //render task
 taskhandle utyRenderTask;
@@ -460,34 +446,34 @@ bool utyPlugScreens = FALSE;
 bool utyCreditsSequence = FALSE;
 
 //front-end callback functions
-void utySinglePlayerOptions(char *name, featom *atom);
-void utySinglePlayerGame(char *name, featom *atom);
-void utySelectSinglePlayerGame(char *name, featom *atom);
-void utyLoadMultiSinglePlayerGame(char *name, featom *atom);
-void utyLoadSinglePlayerGame(char *name, featom *atom);
-void utySelectMultiPlayerGame(char *name, featom *atom);
-void utyLoadMultiPlayerGame(char *name, featom *atom);
-void utySinglePlayerGameStart(char *name, featom *atom);
-void utyBackFromSinglePlayer(char *name, featom *atom);
-void utyBackFromSinglePlayerOptions(char *name, featom *atom);
-void utyGameQuit(char *name, featom *atom);
-void utyMultiplayerGameStart(char *name, featom *atom);
-void utyShowCredits(char *name, featom *atom);
-void utyStartInternetGame(char *name, featom *atom);
-void utyBackgroundToggle(char *name, featom *atom);
-void utyBackgroundBitmapToggle(char *name, featom *atom);
-void utyFilterToggle(char *name, featom *atom);
-void utyMagFilterToggle(char *name, featom *atom);
-void utyFilterBitmapToggle(char *name, featom *atom);
-void utySmoothingToggle(char *name, featom *atom);
-void utySmoothingBitmapToggle(char *name, featom *atom);
+void utySinglePlayerOptions(char* name, featom* atom);
+void utySinglePlayerGame(char* name, featom* atom);
+void utySelectSinglePlayerGame(char* name, featom* atom);
+void utyLoadMultiSinglePlayerGame(char* name, featom* atom);
+void utyLoadSinglePlayerGame(char* name, featom* atom);
+void utySelectMultiPlayerGame(char* name, featom* atom);
+void utyLoadMultiPlayerGame(char* name, featom* atom);
+void utySinglePlayerGameStart(char* name, featom* atom);
+void utyBackFromSinglePlayer(char* name, featom* atom);
+void utyBackFromSinglePlayerOptions(char* name, featom* atom);
+void utyGameQuit(char* name, featom* atom);
+void utyMultiplayerGameStart(char* name, featom* atom);
+void utyShowCredits(char* name, featom* atom);
+void utyStartInternetGame(char* name, featom* atom);
+void utyBackgroundToggle(char* name, featom* atom);
+void utyBackgroundBitmapToggle(char* name, featom* atom);
+void utyFilterToggle(char* name, featom* atom);
+void utyMagFilterToggle(char* name, featom* atom);
+void utyFilterBitmapToggle(char* name, featom* atom);
+void utySmoothingToggle(char* name, featom* atom);
+void utySmoothingBitmapToggle(char* name, featom* atom);
 void utyStippleToggle(char* name, featom* atom);
 void utyStippleBitmapToggle(char* name, featom* atom);
 void utyTrailsToggle(char* name, featom* atom);
 void utyTrailsBitmapToggle(char* name, featom* atom);
 void utyLanguageToggle(char* name, featom* atom);
 void utySensorsBlobsToggle(char* name, featom* atom);
-void utyInstantTransitionToggle(char *name, featom *atom);
+void utyInstantTransitionToggle(char* name, featom* atom);
 void utyInstantTransitionBitmapToggle(char* name, featom* atom);
 void utySensorsBlobsBitmapToggle(char* name, featom* atom);
 void utyBulletBitmapToggle(char* name, featom* atom);
@@ -499,22 +485,22 @@ void utyDamageToggle(char* name, featom* atom);
 void utyHitBitmapToggle(char* name, featom* atom);
 void utyHitToggle(char* name, featom* atom);
 
-void utyPickColors(char *name, featom *atom);
+void utyPickColors(char* name, featom* atom);
 //void utyScenarioPick(char *name, featom *atom);
-void utyHideMenuOrGotoQuitGame(char *name, featom *atom);
+void utyHideMenuOrGotoQuitGame(char* name, featom* atom);
 //void utyNewGameRace(char *name, featom *atom);
 //void utyTeaserEnd(void);
 
-void utyInGameCancel(char *name, featom *atom);
-void utyInGameLoad(char *name, featom *atom);
-void utyInGameSave(char *name, featom *atom);
+void utyInGameCancel(char* name, featom* atom);
+void utyInGameLoad(char* name, featom* atom);
+void utyInGameSave(char* name, featom* atom);
 
-void utySaveRecordedGame(char *name, featom *atom);
+void utySaveRecordedGame(char* name, featom* atom);
 //from options.c
 
 void opKeyCancel(char* name, featom* atom);
 
-void opDrawNumChannels(featom *atom, regionhandle region);
+void opDrawNumChannels(featom* atom, regionhandle region);
 
 void opOptionsAccept(char* name, featom* atom);
 void opOptionsInit(void);
@@ -593,7 +579,7 @@ void opCustomEffects(char* name, featom* atom);
 void opResolution(char* name, featom* atom);
 void opRender(char* name, featom* atom);
 
-void versionNumDraw(featom *atom, regionhandle region);
+void versionNumDraw(featom* atom, regionhandle region);
 
 void utyVideoPlay(char* name, featom* atom);
 
@@ -611,213 +597,213 @@ void utyStartSkirmish(char* name, featom* atom);
 
 void opTroubleShoot(char* name, featom* atom);
 
-void spRestartLevel(char *name, featom *atom);
+void spRestartLevel(char* name, featom* atom);
 
 // these callbacks are for the drop player dialog
-void utyYesDropPlayer(char *name, featom *atom);
-void utyDontDropPlayer(char *name, featom *atom);
-void utyDrawDroppedPlayer(featom *atom, regionhandle region);
+void utyYesDropPlayer(char* name, featom* atom);
+void utyDontDropPlayer(char* name, featom* atom);
+void utyDrawDroppedPlayer(featom* atom, regionhandle region);
 
 void opCountdownBoxDraw(featom* atom, regionhandle region);
 void opCountdownYes(char* name, featom* atom);
 void opCountdownNo(char* name, featom* atom);
 
-sdword utyPlayerDroppedDisplay=-1;
+sdword utyPlayerDroppedDisplay = -1;
 
 // R1 or R2, modified in utyNewGameRace callback
 ShipRace whichRaceSelected = R1;
 
-fecallback utyCallbacks[] =
-{                                                           //base front-end callbacks
-    {opTroubleShoot,            "OP_TroubleShoot"},
-    {utyStartTutorial,          "TA_StartTutorial"},
-    {utyStartSinglePlayer,      "TA_StartSinglePlayer"},
-    {utyStartSkirmish,          "TA_StartSkirmish"},
-    {utyVideoPlay,              "VideoPlay"},
-    {utyTutorialAlertCancel,    "TutorialAlertCancel"},
-    {utyTutorialAlertCancel,    "TutorialSkirmishAlertCancel"},
-    {spRestartLevel,            "SP_Restart_Level"},
-    {utySinglePlayerOptions,    "SinglePlayerOptions"},     //load saved game or start new game
-    {utySinglePlayerGame,       "SinglePlayerGame"},        //start new game
-    {utySelectSinglePlayerGame, "SelectSinglePlayerGame"},  //select from saved games
-    {utyLoadMultiSinglePlayerGame,   "LoadMultiSinglePlayerGameFromMain"},    //load a saved game & start
-    {utySelectMultiPlayerGame,  "SelectMultiPlayerGame"},  //select from saved games
-    {utySinglePlayerGameStart,  "StartSinglePlayerGame"},
-    {utyBackFromSinglePlayer,   "BackFromSinglePlayer"},
-    {utyBackFromSinglePlayerOptions, "BackFromSinglePlayerOptions"},
-    {utyNewGameStart,           "StartNewGame"},
-    {tutTutorial1,              "Tutorial1"},
-    {utyMultiplayerGameStart,   "FE_Multiplayer_Game"},
-    {utyShowCredits,            "FE_SHOWCREDITS"},
-    {utyGameQuit,               "QuitGame"},
-    {utyGameQuitToMain,         "QuitToMain"},
-    {utyInGameCancel,           "IG_Cancel"},
-//    {utyInGameLoad,             "IG_LoadGame"},
-//    {utyInGameSave,             "IG_SaveGame"},
-//    {utySaveRecordedGame,       "IG_SaveRecordedGame"},
-    {mrDockingOrders,           "CSM_Dock"},                //menu commands
-    {mrDeltaFormation,          "CSM_DeltaFormation"},
-    {mrBroadFormation,          "CSM_BroadFormation"},
-    {mrXFormation,              "CSM_XFormation"},
-    {mrClawFormation,           "CSM_ClawFormation"},
-    {mrWallFormation,           "CSM_WallFormation"},
-    {mrSphereFormation,         "CSM_SphereFormation"},
-    {mrPicketFormation,         "CSM_PicketFormation"},
-    {mrHarvestResources,        "CSM_Harvest"},
-    {mrBuildShips,              "CSM_Build"},
-    {mrTradeStuff,              "CSM_Trade"},
-    {mrMoveShips,               "CSM_Move"},
-    {mrInfo,                    "CSM_Info"},
-    {mrCancel,                  "CSM_Cancel"},
-    {mrScuttle,                 "CSM_Scuttle"},
-    {mrRetire,                  "CSM_Retire"},
-    {mrHyperspace,              "CSM_Hyperspace"},
-    {mrLaunch,                  "CSM_Launch"},
-    {mrResearch,                "CSM_Research"},
-    {mrEvasiveTactics,          "CSM_Evasive"},
-    {mrNeutralTactics,          "CSM_Neutral"},
-    {mrAgressiveTactics,        "CSM_Agressive"},
-    {mrFormAlliance,            "PLM_FormAlliance"},
-    {mrBreakAlliance,           "PLM_BreakAlliance"},
-    {mrTransferRUS,             "PLM_TransferRUS"},
-    {utyFilterToggle,           "VO_Filter"},               //options screen controls
-    {utyMagFilterToggle,        "VO_MagFilter"},
-    {utyFilterBitmapToggle,     "VO_BitmapFilter"},
-    {utyBackgroundToggle,       "VO_Background"},
-    {utyBackgroundBitmapToggle, "VO_BitmapBackground"},
-    {utySmoothingToggle,        "VO_Smoothing"},
-    {utySmoothingBitmapToggle,  "VO_BitmapSmoothing"},
-    {utyStippleToggle,          "VO_Stipple"},
-    {utyStippleBitmapToggle,    "VO_BitmapStipple"},
-    {utyTrailsToggle,           "VO_Trails"},
-    {utyTrailsBitmapToggle,     "VO_BitmapTrails"},
-
-    {utyHitToggle,           "VO_Hit"},
-    {utyHitBitmapToggle,     "VO_BitmapHitEffects"},
-
-    {utyDamageToggle,           "VO_Damage"},
-    {utyDamageBitmapToggle,     "VO_BitmapDamage"},
-
-    {utyMuzzleToggle,           "VO_Muzzle"},
-    {utyMuzzleBitmapToggle,     "VO_BitmapMuzzle"},
-
-    {utyBulletToggle,           "VO_Bullet"},
-    {utyBulletBitmapToggle,     "VO_BitmapBullet"},
-
-    {utyLanguageToggle,         "VO_Language"},
-    {utySensorsBlobsToggle,     "VO_SensorsBlobs"},
-    {utySensorsBlobsBitmapToggle,"VO_BitmapSensorsBlobs"},
-    {smSensorsBegin,            "SensorsManager"},
-    {tbSensorsBegin,            "TB_SensorsManager"},
-    {utyPickColors,             "NewGameSelectColour"},
-    {utyHideMenuOrGotoQuitGame, "FE_HideMenuOrGotoQuitGame"},
-    {utyInstantTransitionToggle,"VO_InstantTransition"},
-    {utyInstantTransitionBitmapToggle, "VO_BitmapInstantTransition"},
-/*    {utyPickColors,             "NewMultiGameSelectColour"},
-    {utyPickColors,             "JoinMultiGameSelectColour"},
-    {utyScenarioPick,           "CS_ChooseScenario"},
-    {spDonePicking,             "CS_Done"},
-    {spBackPicking,             "CS_Back"},
-    {spScroller,                "CS_Scroller"},             //scenario picker scrollbar
-    {tpStartGame,               "T_StartGame"},
-    {tpBackPicking,             "T_Back"},
-    {tpScroller,                "T_Scroller"},              //titan scrollbar
-    {tpCreateGame,              "T_CreateGame"},
-    {tpJoinGame,                "T_JoinGame"},
-    {tpLeaveGame,               "T_LeaveGame"},
-    {tpRefreshGame,             "T_RefreshGame"},
-    {tpTextEntry,               "T_TextEntry"},*/
-    {opOptionsStart,            "OP_Options_Start"},
-    {opOptionsCancel,           "OP_Options_Cancel"},
-    {opOptionsAccept,           "OP_Options_Accept"},
-    {opInGameOptionsStart,      "OP_InGameOptions_Start"},
-    {opInGameOptionsCancel,     "OP_InGameOptions_Cancel"},
-    {opInGameOptionsAccept,     "OP_InGameOptions_Accept"},
-    {opEqualizerToAudioCancel,  "OP_Equalizer_To_Audio_Cancel"},
-    {opEqualizerToAudioAccept,  "OP_Equalizer_To_Audio_Accept"},
-    {opEqualizerToInGameAudioCancel, "OP_Equalizer_To_InGameAudio_Cancel"},
-    {opEqualizerToInGameAudioAccept, "OP_Equalizer_To_InGameAudio_Accept"},
-    {opAdvancedToAudioCancel,   "OP_Advanced_To_Audio_Cancel"},
-    {opAdvancedToAudioAccept,   "OP_Advanced_To_Audio_Accept"},
-    {opAdvancedToInGameAudioCancel, "OP_Advanced_To_InGameAudio_Cancel"},
-    {opAdvancedToInGameAudioAccept, "OP_Advanced_To_InGameAudio_Accept"},
-    {opEffectsToVideoCancel,    "OP_Effects_To_Video_Cancel"},
-    {opEffectsToVideoAccept,    "OP_Effects_To_Video_Accept"},
-    {opEffectsToInGameVideoCancel, "OP_Effects_To_InGameVideo_Cancel"},
-    {opEffectsToInGameVideoAccept, "OP_Effects_To_InGameVideo_Accept"},
-    {opKeyCancel,               "OP_Key_Cancel"},
-    {kbKeyResetToDefault,       "OP_KeyResetToDefault"},
-    {opMusicVolume,             "OP_Music_Volume"},
-    {opSFXVolume,               "OP_SFX_Volume"},
-    {opSpeechVolume,            "OP_Speech_Volume"},
-    {opNumberChannels,          "OP_Num_Channels"},
-    {opAutoChannels,            "OP_AutoChannels"},
-    {opSpeaker,                 "OP_Speaker"},
-    {opSoundQualitySet,         "OP_DCTQuality"},
-    {opAdvancedButton,          "OP_Advanced_Button"},
-    {opEqualizerButton,         "OP_Equalizer_Button"},
-    {opDetailThreshold,         "OP_Detail_Threshold"},
-    {opBrightness,              "OP_Brightness"},
-    {opLighting,                "OP_Lighting"},
-    {opEffects,                 "OP_Effects"},
-    {opCustomEffects,           "OP_Custom_Effects"},
-    {opResolution,              "OP_Resolution"},
-    {opRender,                  "OP_Render"},
-    {opEqualizer1,              "OP_Equalizer1"},
-    {opEqualizer2,              "OP_Equalizer2"},
-    {opEqualizer3,              "OP_Equalizer3"},
-    {opEqualizer4,              "OP_Equalizer4"},
-    {opEqualizer5,              "OP_Equalizer5"},
-    {opEqualizer6,              "OP_Equalizer6"},
-    {opEqualizer7,              "OP_Equalizer7"},
-    {opEqualizer8,              "OP_Equalizer8"},
-    {opVoice,                   "OP_Voice"},
-    {opVoice0,                  "OP_Voice0"},
-    {opVoice1,                  "OP_Voice1"},
-    {opVoice2,                  "OP_Voice2"},
-    {opHearVoice1,              "OP_Hear_Voice_1"},
-    {opHearVoice2,              "OP_Hear_Voice_2"},
-    {opHearVoice3,              "OP_Hear_Voice_3"},
-    {opVoiceCommands,           "OP_Voice_Commands"},
-    {opVoiceStatus,             "OP_Voice_Status"},
-    {opVoiceChatter,            "OP_Voice_Chatter"},
-    {opMouseSensitivity,        "OP_Mouse_Sensitivity"},
-    {opBattleChatterCB,         "OP_BattleChatter"},
-    {opNumberEffects,           "OP_NumEffects"},
-    {opCPUDifficulty,           "OP_CPU_Difficulty"},
-    {opCPUAttacks,              "OP_CPU_Attacks"},
-    {opInfoOverlay,             "OP_Info_Overlay"},
-    {opTaskbarUp,               "OP_Taskbar_Up"},
-    {opIncreaseChatting,        "OP_Increase_Chatting"},
-    {opDecreaseChatting,        "OP_Dencrease_Chatting"},
-    {opNumberChatlines,         "OP_Number_Chatlines"},
-    {opAutodockHealth,          "OP_Autodock_Health"},
-    {opAutodockFuel,            "OP_Autodock_Fuel"},
-    {opAutodockHealthValue,     "OP_Autodock_Health_Value"},
-    {opAutodockFuelValue,       "OP_Autodock_Fuel_Value"},
-    {opNoLOD,                   "OP_NoLOD"},
-    {kbListWindowCB,            "OP_KeyBindingsList"},
-    {kbPoolListWindowCB,        "OP_KeyBindingsPoolList"},
-    {utyYesDropPlayer,          "UTY_DropPlayer"},
-    {utyDontDropPlayer,         "UTY_DontDropPlayer"},
-    {opCountdownYes,            "OP_Countdown_Yes"},
-    {opCountdownNo,             "OP_Countdown_No"},
-
-    {NULL, NULL}
+fecallback utyCallbacks[] = {
+  //base front-end callbacks
+  {opTroubleShoot, "OP_TroubleShoot"},
+  {utyStartTutorial, "TA_StartTutorial"},
+  {utyStartSinglePlayer, "TA_StartSinglePlayer"},
+  {utyStartSkirmish, "TA_StartSkirmish"},
+  {utyVideoPlay, "VideoPlay"},
+  {utyTutorialAlertCancel, "TutorialAlertCancel"},
+  {utyTutorialAlertCancel, "TutorialSkirmishAlertCancel"},
+  {spRestartLevel, "SP_Restart_Level"},
+  {utySinglePlayerOptions, "SinglePlayerOptions"},
+  //load saved game or start new game
+  {utySinglePlayerGame, "SinglePlayerGame"},
+  //start new game
+  {utySelectSinglePlayerGame, "SelectSinglePlayerGame"},
+  //select from saved games
+  {utyLoadMultiSinglePlayerGame, "LoadMultiSinglePlayerGameFromMain"},
+  //load a saved game & start
+  {utySelectMultiPlayerGame, "SelectMultiPlayerGame"},
+  //select from saved games
+  {utySinglePlayerGameStart, "StartSinglePlayerGame"},
+  {utyBackFromSinglePlayer, "BackFromSinglePlayer"},
+  {utyBackFromSinglePlayerOptions, "BackFromSinglePlayerOptions"},
+  {utyNewGameStart, "StartNewGame"},
+  {tutTutorial1, "Tutorial1"},
+  {utyMultiplayerGameStart, "FE_Multiplayer_Game"},
+  {utyShowCredits, "FE_SHOWCREDITS"},
+  {utyGameQuit, "QuitGame"},
+  {utyGameQuitToMain, "QuitToMain"},
+  {utyInGameCancel, "IG_Cancel"},
+  //    {utyInGameLoad,             "IG_LoadGame"},
+  //    {utyInGameSave,             "IG_SaveGame"},
+  //    {utySaveRecordedGame,       "IG_SaveRecordedGame"},
+  {mrDockingOrders, "CSM_Dock"},
+  //menu commands
+  {mrDeltaFormation, "CSM_DeltaFormation"},
+  {mrBroadFormation, "CSM_BroadFormation"},
+  {mrXFormation, "CSM_XFormation"},
+  {mrClawFormation, "CSM_ClawFormation"},
+  {mrWallFormation, "CSM_WallFormation"},
+  {mrSphereFormation, "CSM_SphereFormation"},
+  {mrPicketFormation, "CSM_PicketFormation"},
+  {mrHarvestResources, "CSM_Harvest"},
+  {mrBuildShips, "CSM_Build"},
+  {mrTradeStuff, "CSM_Trade"},
+  {mrMoveShips, "CSM_Move"},
+  {mrInfo, "CSM_Info"},
+  {mrCancel, "CSM_Cancel"},
+  {mrScuttle, "CSM_Scuttle"},
+  {mrRetire, "CSM_Retire"},
+  {mrHyperspace, "CSM_Hyperspace"},
+  {mrLaunch, "CSM_Launch"},
+  {mrResearch, "CSM_Research"},
+  {mrEvasiveTactics, "CSM_Evasive"},
+  {mrNeutralTactics, "CSM_Neutral"},
+  {mrAgressiveTactics, "CSM_Agressive"},
+  {mrFormAlliance, "PLM_FormAlliance"},
+  {mrBreakAlliance, "PLM_BreakAlliance"},
+  {mrTransferRUS, "PLM_TransferRUS"},
+  {utyFilterToggle, "VO_Filter"},
+  //options screen controls
+  {utyMagFilterToggle, "VO_MagFilter"},
+  {utyFilterBitmapToggle, "VO_BitmapFilter"},
+  {utyBackgroundToggle, "VO_Background"},
+  {utyBackgroundBitmapToggle, "VO_BitmapBackground"},
+  {utySmoothingToggle, "VO_Smoothing"},
+  {utySmoothingBitmapToggle, "VO_BitmapSmoothing"},
+  {utyStippleToggle, "VO_Stipple"},
+  {utyStippleBitmapToggle, "VO_BitmapStipple"},
+  {utyTrailsToggle, "VO_Trails"},
+  {utyTrailsBitmapToggle, "VO_BitmapTrails"},
+  {utyHitToggle, "VO_Hit"},
+  {utyHitBitmapToggle, "VO_BitmapHitEffects"},
+  {utyDamageToggle, "VO_Damage"},
+  {utyDamageBitmapToggle, "VO_BitmapDamage"},
+  {utyMuzzleToggle, "VO_Muzzle"},
+  {utyMuzzleBitmapToggle, "VO_BitmapMuzzle"},
+  {utyBulletToggle, "VO_Bullet"},
+  {utyBulletBitmapToggle, "VO_BitmapBullet"},
+  {utyLanguageToggle, "VO_Language"},
+  {utySensorsBlobsToggle, "VO_SensorsBlobs"},
+  {utySensorsBlobsBitmapToggle, "VO_BitmapSensorsBlobs"},
+  {smSensorsBegin, "SensorsManager"},
+  {tbSensorsBegin, "TB_SensorsManager"},
+  {utyPickColors, "NewGameSelectColour"},
+  {utyHideMenuOrGotoQuitGame, "FE_HideMenuOrGotoQuitGame"},
+  {utyInstantTransitionToggle, "VO_InstantTransition"},
+  {utyInstantTransitionBitmapToggle, "VO_BitmapInstantTransition"},
+  /*    {utyPickColors,             "NewMultiGameSelectColour"},
+      {utyPickColors,             "JoinMultiGameSelectColour"},
+      {utyScenarioPick,           "CS_ChooseScenario"},
+      {spDonePicking,             "CS_Done"},
+      {spBackPicking,             "CS_Back"},
+      {spScroller,                "CS_Scroller"},             //scenario picker scrollbar
+      {tpStartGame,               "T_StartGame"},
+      {tpBackPicking,             "T_Back"},
+      {tpScroller,                "T_Scroller"},              //titan scrollbar
+      {tpCreateGame,              "T_CreateGame"},
+      {tpJoinGame,                "T_JoinGame"},
+      {tpLeaveGame,               "T_LeaveGame"},
+      {tpRefreshGame,             "T_RefreshGame"},
+      {tpTextEntry,               "T_TextEntry"},*/
+  {opOptionsStart, "OP_Options_Start"},
+  {opOptionsCancel, "OP_Options_Cancel"},
+  {opOptionsAccept, "OP_Options_Accept"},
+  {opInGameOptionsStart, "OP_InGameOptions_Start"},
+  {opInGameOptionsCancel, "OP_InGameOptions_Cancel"},
+  {opInGameOptionsAccept, "OP_InGameOptions_Accept"},
+  {opEqualizerToAudioCancel, "OP_Equalizer_To_Audio_Cancel"},
+  {opEqualizerToAudioAccept, "OP_Equalizer_To_Audio_Accept"},
+  {opEqualizerToInGameAudioCancel, "OP_Equalizer_To_InGameAudio_Cancel"},
+  {opEqualizerToInGameAudioAccept, "OP_Equalizer_To_InGameAudio_Accept"},
+  {opAdvancedToAudioCancel, "OP_Advanced_To_Audio_Cancel"},
+  {opAdvancedToAudioAccept, "OP_Advanced_To_Audio_Accept"},
+  {opAdvancedToInGameAudioCancel, "OP_Advanced_To_InGameAudio_Cancel"},
+  {opAdvancedToInGameAudioAccept, "OP_Advanced_To_InGameAudio_Accept"},
+  {opEffectsToVideoCancel, "OP_Effects_To_Video_Cancel"},
+  {opEffectsToVideoAccept, "OP_Effects_To_Video_Accept"},
+  {opEffectsToInGameVideoCancel, "OP_Effects_To_InGameVideo_Cancel"},
+  {opEffectsToInGameVideoAccept, "OP_Effects_To_InGameVideo_Accept"},
+  {opKeyCancel, "OP_Key_Cancel"},
+  {kbKeyResetToDefault, "OP_KeyResetToDefault"},
+  {opMusicVolume, "OP_Music_Volume"},
+  {opSFXVolume, "OP_SFX_Volume"},
+  {opSpeechVolume, "OP_Speech_Volume"},
+  {opNumberChannels, "OP_Num_Channels"},
+  {opAutoChannels, "OP_AutoChannels"},
+  {opSpeaker, "OP_Speaker"},
+  {opSoundQualitySet, "OP_DCTQuality"},
+  {opAdvancedButton, "OP_Advanced_Button"},
+  {opEqualizerButton, "OP_Equalizer_Button"},
+  {opDetailThreshold, "OP_Detail_Threshold"},
+  {opBrightness, "OP_Brightness"},
+  {opLighting, "OP_Lighting"},
+  {opEffects, "OP_Effects"},
+  {opCustomEffects, "OP_Custom_Effects"},
+  {opResolution, "OP_Resolution"},
+  {opRender, "OP_Render"},
+  {opEqualizer1, "OP_Equalizer1"},
+  {opEqualizer2, "OP_Equalizer2"},
+  {opEqualizer3, "OP_Equalizer3"},
+  {opEqualizer4, "OP_Equalizer4"},
+  {opEqualizer5, "OP_Equalizer5"},
+  {opEqualizer6, "OP_Equalizer6"},
+  {opEqualizer7, "OP_Equalizer7"},
+  {opEqualizer8, "OP_Equalizer8"},
+  {opVoice, "OP_Voice"},
+  {opVoice0, "OP_Voice0"},
+  {opVoice1, "OP_Voice1"},
+  {opVoice2, "OP_Voice2"},
+  {opHearVoice1, "OP_Hear_Voice_1"},
+  {opHearVoice2, "OP_Hear_Voice_2"},
+  {opHearVoice3, "OP_Hear_Voice_3"},
+  {opVoiceCommands, "OP_Voice_Commands"},
+  {opVoiceStatus, "OP_Voice_Status"},
+  {opVoiceChatter, "OP_Voice_Chatter"},
+  {opMouseSensitivity, "OP_Mouse_Sensitivity"},
+  {opBattleChatterCB, "OP_BattleChatter"},
+  {opNumberEffects, "OP_NumEffects"},
+  {opCPUDifficulty, "OP_CPU_Difficulty"},
+  {opCPUAttacks, "OP_CPU_Attacks"},
+  {opInfoOverlay, "OP_Info_Overlay"},
+  {opTaskbarUp, "OP_Taskbar_Up"},
+  {opIncreaseChatting, "OP_Increase_Chatting"},
+  {opDecreaseChatting, "OP_Dencrease_Chatting"},
+  {opNumberChatlines, "OP_Number_Chatlines"},
+  {opAutodockHealth, "OP_Autodock_Health"},
+  {opAutodockFuel, "OP_Autodock_Fuel"},
+  {opAutodockHealthValue, "OP_Autodock_Health_Value"},
+  {opAutodockFuelValue, "OP_Autodock_Fuel_Value"},
+  {opNoLOD, "OP_NoLOD"},
+  {kbListWindowCB, "OP_KeyBindingsList"},
+  {kbPoolListWindowCB, "OP_KeyBindingsPoolList"},
+  {utyYesDropPlayer, "UTY_DropPlayer"},
+  {utyDontDropPlayer, "UTY_DontDropPlayer"},
+  {opCountdownYes, "OP_Countdown_Yes"},
+  {opCountdownNo, "OP_Countdown_No"},
+  {NULL, NULL}
 };
 
-fedrawcallback utyDrawCallbacks[] =
-{                                                           //base front-end callbacks
-    {opDrawNumChannels,         "OP_NumChannels"},
-    {versionNumDraw,            "FE_DrawVersionNum"},
-    {opNoPalDecrease,           "NP_Decrease"},
-    {opNoPalIncrease,           "NP_Increase"},
-    {opNoPalDraw,               "NP_Draw"},
-    {utyDrawDroppedPlayer,      "UTY_PlayerDropped"},
-    {opCountdownBoxDraw,        "OP_DrawCountdownBox"},
-    {NULL, NULL}
+fedrawcallback utyDrawCallbacks[] = {
+  //base front-end callbacks
+  {opDrawNumChannels, "OP_NumChannels"},
+  {versionNumDraw, "FE_DrawVersionNum"},
+  {opNoPalDecrease, "NP_Decrease"},
+  {opNoPalIncrease, "NP_Increase"},
+  {opNoPalDraw, "NP_Draw"},
+  {utyDrawDroppedPlayer, "UTY_PlayerDropped"},
+  {opCountdownBoxDraw, "OP_DrawCountdownBox"},
+  {NULL, NULL}
 };
-
 
 //options file options:
 /*
@@ -876,97 +862,96 @@ extern unsigned long firewallButton;
 
 color versionColor = colWhite;
 
-scriptEntry utyOptionsList[] =
-{
-    {"noPalMB",                 scriptSetUdwordCB, &opNoPalMB},
-    {"effectsLevel",            scriptSetUdwordCB, &opEffectsVal},
-    {"speakerSetting",          scriptSetUdwordCB, &opSpeakerSetting},
-    {"brightnessVal",           scriptSetUdwordCB, &opBrightnessVal},
-    {"detailThreshold",         scriptSetUdwordCB, &opDetailThresholdVal},
-    {"noLOD",                   scriptSetUdwordCB, &opNoLODVal},
-    {"enableSmoothing",         scriptSetUdwordCB, &enableSmoothing},
-    {"showBackgrounds",         scriptSetUdwordCB, &showBackgrounds},
-    {"texLinearFiltering",      scriptSetUdwordCB, &texLinearFiltering},
-    {"enableStipple",           scriptSetUdwordCB, &enableStipple},
-    {"enableTrails",            scriptSetUdwordCB, &enableTrails},
-    {"language",                scriptSetUdwordCB, &strCurLanguage},
-    {"fuzzyBlobs",              scriptSetUdwordCB, &smFuzzyBlobs},
-    {"PlayerBaseColor",         scriptSetUdwordCB, &utyBaseColor},
-    {"PlayerStripeColor",       scriptSetUdwordCB, &utyStripeColor},
-    {"ColorsPicked",            scriptSetUdwordCB, &cpColorsPicked},
-    {"PlayerRace",              scriptSetUdwordCB, &whichRaceSelected},
-    {"InstantTransition",       scriptSetUdwordCB, &smInstantTransition},
-    {"PrevColor0.base",         scriptSetUdwordCB, &colPreviousColors[0].base},
-    {"PrevColor0.detail",       scriptSetUdwordCB, &colPreviousColors[0].detail},
-    {"PrevColor1.base",         scriptSetUdwordCB, &colPreviousColors[1].base},
-    {"PrevColor1.detail",       scriptSetUdwordCB, &colPreviousColors[1].detail},
-    {"PrevColor2.base",         scriptSetUdwordCB, &colPreviousColors[2].base},
-    {"PrevColor2.detail",       scriptSetUdwordCB, &colPreviousColors[2].detail},
-    {"PrevColor3.base",         scriptSetUdwordCB, &colPreviousColors[3].base},
-    {"PrevColor3.detail",       scriptSetUdwordCB, &colPreviousColors[3].detail},
-    {"PrevColor4.base",         scriptSetUdwordCB, &colPreviousColors[4].base},
-    {"PrevColor4.detail",       scriptSetUdwordCB, &colPreviousColors[4].detail},
-    {"PlayerName",              scriptSetStringCB, &utyName},
-    {"PlayerPwd",               scriptSetStringCB, &utyPassword},
-//    {"Keymappings",             scriptSetStringCB, &opKeymap},
-    {"NEXT_FORMATION",          scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_FORMATION]},
-    {"BUILD_MANAGER",           scriptSetUdwordCB, &kbKeySavedKeys[kbBUILD_MANAGER]},
-    {"PREVIOUS_FOCUS",          scriptSetUdwordCB, &kbKeySavedKeys[kbPREVIOUS_FOCUS]},
-    {"NEXT_FOCUS",              scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_FOCUS]},
-    {"DOCK",                    scriptSetUdwordCB, &kbKeySavedKeys[kbDOCK]},
-    {"SELECT_ALL_VISIBLE",      scriptSetUdwordCB, &kbKeySavedKeys[kbSELECT_ALL_VISIBLE]},
-    {"FOCUS",                   scriptSetUdwordCB, &kbKeySavedKeys[kbFOCUS]},
-    {"RESEARCH_MANAGER",        scriptSetUdwordCB, &kbKeySavedKeys[kbRESEARCH_MANAGER]},
-    {"HARVEST",                 scriptSetUdwordCB, &kbKeySavedKeys[kbHARVEST]},
-    {"MOVE",                    scriptSetUdwordCB, &kbKeySavedKeys[kbMOVE]},
-    {"NEXT_TACTIC",             scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_TACTIC]},
-    {"PREVIOUS_TACTIC",         scriptSetUdwordCB, &kbKeySavedKeys[kbPREVIOUS_TACTIC]},
-    {"SCUTTLE",                 scriptSetUdwordCB, &kbKeySavedKeys[kbSCUTTLE]},
-    {"SHIP_SPECIAL",            scriptSetUdwordCB, &kbKeySavedKeys[kbSHIP_SPECIAL]},
-    {"TACTICAL_OVERLAY",        scriptSetUdwordCB, &kbKeySavedKeys[kbTACTICAL_OVERLAY]},
-//    {"SENSORS_MANAGER",         scriptSetUdwordCB, &kbKeySavedKeys[kbSENSORS_MANAGER]},
-    {"MOTHERSHIP",              scriptSetUdwordCB, &kbKeySavedKeys[kbMOTHERSHIP]},
-    {"KAMIKAZE",                scriptSetUdwordCB, &kbKeySavedKeys[kbKAMIKAZE]},
-    {"CANCEL_ORDERS",           scriptSetUdwordCB, &kbKeySavedKeys[kbCANCEL_ORDERS]},
-    {"LAUNCH_MANAGER",          scriptSetUdwordCB, &kbKeySavedKeys[kbLAUNCH_MANAGER]},
-    {"Equalizer0",              scriptSetUdwordCB, &opEqualizerSettings[0]},
-    {"Equalizer1",              scriptSetUdwordCB, &opEqualizerSettings[1]},
-    {"Equalizer2",              scriptSetUdwordCB, &opEqualizerSettings[2]},
-    {"Equalizer3",              scriptSetUdwordCB, &opEqualizerSettings[3]},
-    {"Equalizer4",              scriptSetUdwordCB, &opEqualizerSettings[4]},
-    {"Equalizer5",              scriptSetUdwordCB, &opEqualizerSettings[5]},
-    {"Equalizer6",              scriptSetUdwordCB, &opEqualizerSettings[6]},
-    {"Equalizer7",              scriptSetUdwordCB, &opEqualizerSettings[7]},
-    {"MusicVolume",             scriptSetUdwordCB, &opMusicVol},
-    {"SFXVolume",               scriptSetUdwordCB, &opSFXVol},
-    {"SpeechVolume",            scriptSetUdwordCB, &opSpeechVol},
-    {"Voice0",                  scriptSetUdwordCB, &opVoice0On},
-    {"Voice1",                  scriptSetUdwordCB, &opVoice1On},
-    {"Voice2",                  scriptSetUdwordCB, &opVoice2On},
-    {"VoiceCommands",           scriptSetUdwordCB, &opVoiceComm},
-    {"VoiceStatus",             scriptSetUdwordCB, &opVoiceStat},
-    {"VoiceChatter",            scriptSetUdwordCB, &opVoiceChat},
-    {"opMouseSens",             scriptSetUdwordCB, &opMouseSens},
-    {"InfoOverlay",             scriptSetUdwordCB, &opInfoOverlayVar},
-    {"opBattleChatter",         scriptSetUdwordCB, &opBattleChatter},
-    {"spCurrentSelected",       scriptSetUdwordCB, &spCurrentSelected},
-    {"etgDamageEffectsEnabled", scriptSetUdwordCB, &etgDamageEffectsEnabled},
-    {"etgHitEffectsEnabled",    scriptSetUdwordCB, &etgHitEffectsEnabled},
-    {"etgFireEffectsEnabled",   scriptSetUdwordCB, &etgFireEffectsEnabled},
-    {"etgBulletEffectsEnabled", scriptSetUdwordCB, &etgBulletEffectsEnabled},
-    {"etgHistoryScalar",        scriptSetUdwordCB, &etgHistoryScalar},
-    {"NumChannels",             scriptSetUdwordCB, &opNumChannels},
-    {"AutoChannel",             scriptSetUdwordCB, &opAutoChannel},
-    {"SoundQuality",            scriptSetUdwordCB, &opSoundQuality},
-    {"FirewallDetect",          scriptSetUdwordCB, &firewallButton},
-    {"TutorialNeeded",          scriptSetUdwordCB, &needtutorial},
-    {"MPGameFlags",             scriptSetUdwordCB, &tpGameCreated.pad2},
-    {"MultiPlayerGameSetting",  scriptSetUdwordCB, &tpGameCreated.numComputers},
-    {"ResInjInterval",          scriptSetUdwordCB, &tpGameCreated.resourceInjectionInterval},
-    {"ResInjAmmount",           scriptSetUdwordCB, &tpGameCreated.resourceInjectionsAmount},
-    {"ResLumpSumTime",          scriptSetUdwordCB, &tpGameCreated.resourceLumpSumTime},
-    {"ResLumpSumAmmount" ,      scriptSetUdwordCB, &tpGameCreated.resourceLumpSumAmount},
-    endEntry
+scriptEntry utyOptionsList[] = {
+  {"noPalMB", scriptSetUdwordCB, &opNoPalMB},
+  {"effectsLevel", scriptSetUdwordCB, &opEffectsVal},
+  {"speakerSetting", scriptSetUdwordCB, &opSpeakerSetting},
+  {"brightnessVal", scriptSetUdwordCB, &opBrightnessVal},
+  {"detailThreshold", scriptSetUdwordCB, &opDetailThresholdVal},
+  {"noLOD", scriptSetUdwordCB, &opNoLODVal},
+  {"enableSmoothing", scriptSetUdwordCB, &enableSmoothing},
+  {"showBackgrounds", scriptSetUdwordCB, &showBackgrounds},
+  {"texLinearFiltering", scriptSetUdwordCB, &texLinearFiltering},
+  {"enableStipple", scriptSetUdwordCB, &enableStipple},
+  {"enableTrails", scriptSetUdwordCB, &enableTrails},
+  {"language", scriptSetUdwordCB, &strCurLanguage},
+  {"fuzzyBlobs", scriptSetUdwordCB, &smFuzzyBlobs},
+  {"PlayerBaseColor", scriptSetUdwordCB, &utyBaseColor},
+  {"PlayerStripeColor", scriptSetUdwordCB, &utyStripeColor},
+  {"ColorsPicked", scriptSetUdwordCB, &cpColorsPicked},
+  {"PlayerRace", scriptSetUdwordCB, &whichRaceSelected},
+  {"InstantTransition", scriptSetUdwordCB, &smInstantTransition},
+  {"PrevColor0.base", scriptSetUdwordCB, &colPreviousColors[0].base},
+  {"PrevColor0.detail", scriptSetUdwordCB, &colPreviousColors[0].detail},
+  {"PrevColor1.base", scriptSetUdwordCB, &colPreviousColors[1].base},
+  {"PrevColor1.detail", scriptSetUdwordCB, &colPreviousColors[1].detail},
+  {"PrevColor2.base", scriptSetUdwordCB, &colPreviousColors[2].base},
+  {"PrevColor2.detail", scriptSetUdwordCB, &colPreviousColors[2].detail},
+  {"PrevColor3.base", scriptSetUdwordCB, &colPreviousColors[3].base},
+  {"PrevColor3.detail", scriptSetUdwordCB, &colPreviousColors[3].detail},
+  {"PrevColor4.base", scriptSetUdwordCB, &colPreviousColors[4].base},
+  {"PrevColor4.detail", scriptSetUdwordCB, &colPreviousColors[4].detail},
+  {"PlayerName", scriptSetStringCB, &utyName},
+  {"PlayerPwd", scriptSetStringCB, &utyPassword},
+  //    {"Keymappings",             scriptSetStringCB, &opKeymap},
+  {"NEXT_FORMATION", scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_FORMATION]},
+  {"BUILD_MANAGER", scriptSetUdwordCB, &kbKeySavedKeys[kbBUILD_MANAGER]},
+  {"PREVIOUS_FOCUS", scriptSetUdwordCB, &kbKeySavedKeys[kbPREVIOUS_FOCUS]},
+  {"NEXT_FOCUS", scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_FOCUS]},
+  {"DOCK", scriptSetUdwordCB, &kbKeySavedKeys[kbDOCK]},
+  {"SELECT_ALL_VISIBLE", scriptSetUdwordCB, &kbKeySavedKeys[kbSELECT_ALL_VISIBLE]},
+  {"FOCUS", scriptSetUdwordCB, &kbKeySavedKeys[kbFOCUS]},
+  {"RESEARCH_MANAGER", scriptSetUdwordCB, &kbKeySavedKeys[kbRESEARCH_MANAGER]},
+  {"HARVEST", scriptSetUdwordCB, &kbKeySavedKeys[kbHARVEST]},
+  {"MOVE", scriptSetUdwordCB, &kbKeySavedKeys[kbMOVE]},
+  {"NEXT_TACTIC", scriptSetUdwordCB, &kbKeySavedKeys[kbNEXT_TACTIC]},
+  {"PREVIOUS_TACTIC", scriptSetUdwordCB, &kbKeySavedKeys[kbPREVIOUS_TACTIC]},
+  {"SCUTTLE", scriptSetUdwordCB, &kbKeySavedKeys[kbSCUTTLE]},
+  {"SHIP_SPECIAL", scriptSetUdwordCB, &kbKeySavedKeys[kbSHIP_SPECIAL]},
+  {"TACTICAL_OVERLAY", scriptSetUdwordCB, &kbKeySavedKeys[kbTACTICAL_OVERLAY]},
+  //    {"SENSORS_MANAGER",         scriptSetUdwordCB, &kbKeySavedKeys[kbSENSORS_MANAGER]},
+  {"MOTHERSHIP", scriptSetUdwordCB, &kbKeySavedKeys[kbMOTHERSHIP]},
+  {"KAMIKAZE", scriptSetUdwordCB, &kbKeySavedKeys[kbKAMIKAZE]},
+  {"CANCEL_ORDERS", scriptSetUdwordCB, &kbKeySavedKeys[kbCANCEL_ORDERS]},
+  {"LAUNCH_MANAGER", scriptSetUdwordCB, &kbKeySavedKeys[kbLAUNCH_MANAGER]},
+  {"Equalizer0", scriptSetUdwordCB, &opEqualizerSettings[0]},
+  {"Equalizer1", scriptSetUdwordCB, &opEqualizerSettings[1]},
+  {"Equalizer2", scriptSetUdwordCB, &opEqualizerSettings[2]},
+  {"Equalizer3", scriptSetUdwordCB, &opEqualizerSettings[3]},
+  {"Equalizer4", scriptSetUdwordCB, &opEqualizerSettings[4]},
+  {"Equalizer5", scriptSetUdwordCB, &opEqualizerSettings[5]},
+  {"Equalizer6", scriptSetUdwordCB, &opEqualizerSettings[6]},
+  {"Equalizer7", scriptSetUdwordCB, &opEqualizerSettings[7]},
+  {"MusicVolume", scriptSetUdwordCB, &opMusicVol},
+  {"SFXVolume", scriptSetUdwordCB, &opSFXVol},
+  {"SpeechVolume", scriptSetUdwordCB, &opSpeechVol},
+  {"Voice0", scriptSetUdwordCB, &opVoice0On},
+  {"Voice1", scriptSetUdwordCB, &opVoice1On},
+  {"Voice2", scriptSetUdwordCB, &opVoice2On},
+  {"VoiceCommands", scriptSetUdwordCB, &opVoiceComm},
+  {"VoiceStatus", scriptSetUdwordCB, &opVoiceStat},
+  {"VoiceChatter", scriptSetUdwordCB, &opVoiceChat},
+  {"opMouseSens", scriptSetUdwordCB, &opMouseSens},
+  {"InfoOverlay", scriptSetUdwordCB, &opInfoOverlayVar},
+  {"opBattleChatter", scriptSetUdwordCB, &opBattleChatter},
+  {"spCurrentSelected", scriptSetUdwordCB, &spCurrentSelected},
+  {"etgDamageEffectsEnabled", scriptSetUdwordCB, &etgDamageEffectsEnabled},
+  {"etgHitEffectsEnabled", scriptSetUdwordCB, &etgHitEffectsEnabled},
+  {"etgFireEffectsEnabled", scriptSetUdwordCB, &etgFireEffectsEnabled},
+  {"etgBulletEffectsEnabled", scriptSetUdwordCB, &etgBulletEffectsEnabled},
+  {"etgHistoryScalar", scriptSetUdwordCB, &etgHistoryScalar},
+  {"NumChannels", scriptSetUdwordCB, &opNumChannels},
+  {"AutoChannel", scriptSetUdwordCB, &opAutoChannel},
+  {"SoundQuality", scriptSetUdwordCB, &opSoundQuality},
+  {"FirewallDetect", scriptSetUdwordCB, &firewallButton},
+  {"TutorialNeeded", scriptSetUdwordCB, &needtutorial},
+  {"MPGameFlags", scriptSetUdwordCB, &tpGameCreated.pad2},
+  {"MultiPlayerGameSetting", scriptSetUdwordCB, &tpGameCreated.numComputers},
+  {"ResInjInterval", scriptSetUdwordCB, &tpGameCreated.resourceInjectionInterval},
+  {"ResInjAmmount", scriptSetUdwordCB, &tpGameCreated.resourceInjectionsAmount},
+  {"ResLumpSumTime", scriptSetUdwordCB, &tpGameCreated.resourceLumpSumTime},
+  {"ResLumpSumAmmount", scriptSetUdwordCB, &tpGameCreated.resourceLumpSumAmount},
+  endEntry
 };
 /*=============================================================================
     Functions:
@@ -974,40 +959,40 @@ scriptEntry utyOptionsList[] =
 
 void utyVideoPlay(char* name, featom* atom)
 {
-    bool active;
+  bool active;
 
-    active = glcActive();
-    if (active)
-    {
-        glcActivate(FALSE);
-    }
-    animBinkPlay(0,1);
-    if (active)
-    {
-        glcActivate(TRUE);
-    }
+  active = glcActive();
+  if (active)
+  {
+    glcActivate(FALSE);
+  }
+  animBinkPlay(0, 1);
+  if (active)
+  {
+    glcActivate(TRUE);
+  }
 
 #ifdef DEBUG_STOMP
-    regVerify((regionhandle)&regRootRegion);
+  regVerify((regionhandle)&regRootRegion);
 #endif
-    bitSet(regRootRegion.status, RSF_DrawThisFrame);
-    regDirtyEverythingUpwards(atom->region);
-    feRenderEverything = TRUE;
+  bitSet(regRootRegion.status, RSF_DrawThisFrame);
+  regDirtyEverythingUpwards(atom->region);
+  feRenderEverything = TRUE;
 }
 
 void utyTutorialAlertCancel(char* name, featom* atom)
 {
-    while (feStackIndex)
-    {
-        feScreenDisappear(NULL, NULL);
-    }
-    feScreenStart(ghMainRegion, "Main_game_screen");
+  while (feStackIndex)
+  {
+    feScreenDisappear(NULL, NULL);
+  }
+  feScreenStart(ghMainRegion, "Main_game_screen");
 #ifdef DEBUG_STOMP
-    regVerify((regionhandle)&regRootRegion);
+  regVerify((regionhandle)&regRootRegion);
 #endif
-    bitSet(regRootRegion.status, RSF_DrawThisFrame);
-    regDirtyEverythingUpwards(atom->region);
-    feRenderEverything = TRUE;
+  bitSet(regRootRegion.status, RSF_DrawThisFrame);
+  regDirtyEverythingUpwards(atom->region);
+  feRenderEverything = TRUE;
 }
 
 /*-----------------------------------------------------------------------------
@@ -1017,38 +1002,38 @@ void utyTutorialAlertCancel(char* name, featom* atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void versionNumDraw(featom *atom, regionhandle region)
+void versionNumDraw(featom* atom, regionhandle region)
 {
-    rectangle pos=region->rect;
-    sdword fontheight;
-    fonthandle oldfont;
-    char versionstr[70];
+  rectangle pos = region->rect;
+  sdword fontheight;
+  fonthandle oldfont;
+  char versionstr[70];
 
-    primRectSolid2(&region->rect, colBlack);
+  primRectSolid2(&region->rect, colBlack);
 
-    strcpy(versionstr, strGetString(strVersion));
-    strcat(versionstr, " ");
-    strcat(versionstr, networkVersion);
-    strcat(versionstr, ".");
-    strcat(versionstr, minorBuildVersion);
+  strcpy(versionstr, strGetString(strVersion));
+  strcat(versionstr, " ");
+  strcat(versionstr, networkVersion);
+  strcat(versionstr, ".");
+  strcat(versionstr, minorBuildVersion);
 
-    dbgAssert(strlen(versionstr) < 70);
+  dbgAssert(strlen(versionstr) < 70);
 
-    oldfont = fontMakeCurrent(selGroupFont2);
-    fontheight = fontHeight(" ");
+  oldfont = fontMakeCurrent(selGroupFont2);
+  fontheight = fontHeight(" ");
 
-    pos.y0 += fontheight;
+  pos.y0 += fontheight;
 
-    fontPrint(pos.x0, pos.y0, versionColor, versionstr);
+  fontPrint(pos.x0, pos.y0, versionColor, versionstr);
 
 #ifndef HW_Release
-    pos.y0 += fontheight;
-    fontPrint(pos.x0, pos.y0, versionColor, (char*)GLC_VENDOR);
-    pos.y0 += fontheight;
-    fontPrint(pos.x0, pos.y0, versionColor, (char*)GLC_RENDERER);
+  pos.y0 += fontheight;
+  fontPrint(pos.x0, pos.y0, versionColor, (char*)GLC_VENDOR);
+  pos.y0 += fontheight;
+  fontPrint(pos.x0, pos.y0, versionColor, (char*)GLC_RENDERER);
 #endif
 
-    fontMakeCurrent(oldfont);
+  fontMakeCurrent(oldfont);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1061,37 +1046,38 @@ void versionNumDraw(featom *atom, regionhandle region)
 #define UTY_StringLength        80
 #define UTY_FileName            "Homeworld.ini"
 #define UTY_SectionName         "Options"
+
 void utyOptionsFileRead(void)
 {
-    /*
-    sdword index;
-    char returnString[UTY_StringLength];
-    char defaultString[UTY_StringLength];
+  /*
+  sdword index;
+  char returnString[UTY_StringLength];
+  char defaultString[UTY_StringLength];
 
-    for (index = 0; utyOptionsList[index].flag != NULL; index++)
-    {
-        sprintf(defaultString, "%d", *utyOptionsList[index].flag);
-        GetPrivateProfileString(UTY_SectionName, utyOptionsList[index].flagName,
-                                defaultString, returnString, UTY_StringLength, UTY_FileName);
-        sscanf(returnString, "%d", utyOptionsList[index].flag);
-    }
+  for (index = 0; utyOptionsList[index].flag != NULL; index++)
+  {
+      sprintf(defaultString, "%d", *utyOptionsList[index].flag);
+      GetPrivateProfileString(UTY_SectionName, utyOptionsList[index].flagName,
+                              defaultString, returnString, UTY_StringLength, UTY_FileName);
+      sscanf(returnString, "%d", utyOptionsList[index].flag);
+  }
 
-    for (index = 0; utyStringOptionsList[index].flag != NULL; index++)
-    {
-        sprintf(defaultString, "%s", (char *)utyStringOptionsList[index].flag);
-        GetPrivateProfileString(UTY_SectionName, utyStringOptionsList[index].flagName,
-                                defaultString, returnString, UTY_StringLength, UTY_FileName);
-        strcpy((char *)utyStringOptionsList[index].flag,returnString);
-    }
-    */
+  for (index = 0; utyStringOptionsList[index].flag != NULL; index++)
+  {
+      sprintf(defaultString, "%s", (char *)utyStringOptionsList[index].flag);
+      GetPrivateProfileString(UTY_SectionName, utyStringOptionsList[index].flagName,
+                              defaultString, returnString, UTY_StringLength, UTY_FileName);
+      strcpy((char *)utyStringOptionsList[index].flag,returnString);
+  }
+  */
 
-    scriptSetFileSystem("", DIS_FileName, utyOptionsList);
+  scriptSetFileSystem("", DIS_FileName, utyOptionsList);
 
-    //call any functions that need to acknowledge a change due to loading
-    cameraSensitivitySet(opMouseSens);
-    battleChatterFrequencySet(opBattleChatter);
+  //call any functions that need to acknowledge a change due to loading
+  cameraSensitivitySet(opMouseSens);
+  battleChatterFrequencySet(opBattleChatter);
 
-    utyRegistryOptionsRead();
+  utyRegistryOptionsRead();
 }
 
 /*-----------------------------------------------------------------------------
@@ -1103,45 +1089,45 @@ void utyOptionsFileRead(void)
 ----------------------------------------------------------------------------*/
 void utyOptionsFileWrite(void)
 {
-    sdword index;
-    FILE *f;
-/*
-    char returnString[UTY_StringLength];
-
-    for (index = 0; utyOptionsList[index].flag != NULL; index++)
+  sdword index;
+  FILE* f;
+  /*
+      char returnString[UTY_StringLength];
+  
+      for (index = 0; utyOptionsList[index].flag != NULL; index++)
+      {
+          sprintf(returnString, "%d", *utyOptionsList[index].flag);
+          WritePrivateProfileString(UTY_SectionName, utyOptionsList[index].flagName,
+                                  returnString, UTY_FileName);
+      }
+  
+      for (index = 0; utyStringOptionsList[index].flag != NULL; index++)
+      {
+          sprintf(returnString, "%s", (char *)utyStringOptionsList[index].flag);
+          WritePrivateProfileString(UTY_SectionName, utyStringOptionsList[index].flagName,
+                                  returnString, UTY_FileName);
+      }
+  */
+  f = fopen(DIS_FileName, "wt");
+  if (f == NULL)
+  {
+    goto REGISTRY;
+  }
+  for (index = 0; utyOptionsList[index].name != NULL; index++)
+  {
+    if (utyOptionsList[index].setVarCB == scriptSetUdwordCB)
     {
-        sprintf(returnString, "%d", *utyOptionsList[index].flag);
-        WritePrivateProfileString(UTY_SectionName, utyOptionsList[index].flagName,
-                                returnString, UTY_FileName);
+      fprintf(f, "%s    %d\n", utyOptionsList[index].name, *((udword*)utyOptionsList[index].dataPtr));
     }
-
-    for (index = 0; utyStringOptionsList[index].flag != NULL; index++)
+    else
     {
-        sprintf(returnString, "%s", (char *)utyStringOptionsList[index].flag);
-        WritePrivateProfileString(UTY_SectionName, utyStringOptionsList[index].flagName,
-                                returnString, UTY_FileName);
+      fprintf(f, "%s    %s\n", utyOptionsList[index].name, utyOptionsList[index].dataPtr);
     }
-*/
-    f = fopen(DIS_FileName, "wt");
-    if (f == NULL)
-    {
-        goto REGISTRY;
-    }
-    for (index = 0; utyOptionsList[index].name != NULL; index++)
-    {
-        if (utyOptionsList[index].setVarCB == scriptSetUdwordCB)
-        {
-            fprintf(f, "%s    %d\n", utyOptionsList[index].name, *((udword *)utyOptionsList[index].dataPtr));
-        }
-        else
-        {
-            fprintf(f, "%s    %s\n", utyOptionsList[index].name, utyOptionsList[index].dataPtr);
-        }
-    }
-    fclose(f);
+  }
+  fclose(f);
 
 REGISTRY:
-    utyRegistryOptionsWrite();
+  utyRegistryOptionsWrite();
 }
 
 /*-----------------------------------------------------------------------------
@@ -1155,12 +1141,12 @@ color utyBaseColor;
 color utyStripeColor;
 //bool utyColorsPicked = FALSE;
 
-void utyPickColors(char *name, featom *atom)
+void utyPickColors(char* name, featom* atom)
 {
-    cpColorsPick(&utyBaseColor, &utyStripeColor, &whichRaceSelected);
-    //utyColorsPicked = TRUE;
-//    cpColorsPick(&teColorSchemes[0].textureColor.base,
-                 //&teColorSchemes[0].textureColor.detail);
+  cpColorsPick(&utyBaseColor, &utyStripeColor, &whichRaceSelected);
+  //utyColorsPicked = TRUE;
+  //    cpColorsPick(&teColorSchemes[0].textureColor.base,
+  //&teColorSchemes[0].textureColor.detail);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1168,473 +1154,427 @@ void utyPickColors(char *name, featom *atom)
 -----------------------------------------------------------------------------*/
 void utySetCustomEffects(void)
 {
-    opCustomEffectsToggled = TRUE;
+  opCustomEffectsToggled = TRUE;
 }
+
 void utyUnsetCustomEffects(void)
 {
-    opOptionsSaveCustomEffectsSettings();
-    opCustomEffectsToggled = FALSE;
+  opOptionsSaveCustomEffectsSettings();
+  opCustomEffectsToggled = FALSE;
 }
 
 void utyMagFilterToggle(char* name, featom* atom)
 {
-    extern sdword texLinearMag;
+  extern sdword texLinearMag;
 
-    if (FEFIRSTCALL(atom))
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, texLinearMag);
+    utyUnsetCustomEffects();
+  }
+  else
+  {
+    if (FECHECKED(atom))
     {
-        feToggleButtonSet(name, texLinearMag);
-        utyUnsetCustomEffects();
+      texLinearMag = TRUE;
     }
     else
     {
-        if (FECHECKED(atom))
-        {
-            texLinearMag = TRUE;
-        }
-        else
-        {
-            texLinearMag = FALSE;
-        }
+      texLinearMag = FALSE;
     }
+  }
 
-    trFilterEnable(texLinearFiltering);
+  trFilterEnable(texLinearFiltering);
 }
 
-void utyFilterToggle(char *name, featom *atom)
+void utyFilterToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, texLinearFiltering);
-        utyUnsetCustomEffects();
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            texLinearFiltering = TRUE;
-        else
-            texLinearFiltering = FALSE;
-        feToggleButtonSet("VO_BitmapFilter",texLinearFiltering);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, texLinearFiltering);
+    utyUnsetCustomEffects();
+  }
+  else
+  {
+    if (FECHECKED(atom)) texLinearFiltering = TRUE;
+    else texLinearFiltering = FALSE;
+    feToggleButtonSet("VO_BitmapFilter", texLinearFiltering);
+  }
 
-    trFilterEnable(texLinearFiltering);
+  trFilterEnable(texLinearFiltering);
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
-void utyFilterBitmapToggle(char *name, featom *atom)
+
+void utyFilterBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, texLinearFiltering);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            texLinearFiltering = TRUE;
-        else
-            texLinearFiltering = FALSE;
-        feToggleButtonSet("VO_Filter",texLinearFiltering);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, texLinearFiltering);
+  }
+  else
+  {
+    if (FECHECKED(atom)) texLinearFiltering = TRUE;
+    else texLinearFiltering = FALSE;
+    feToggleButtonSet("VO_Filter", texLinearFiltering);
+  }
 
-    trFilterEnable(texLinearFiltering);
+  trFilterEnable(texLinearFiltering);
 }
-void utyBackgroundToggle(char *name, featom *atom)
-{
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, showBackgrounds);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            showBackgrounds = TRUE;
-        else
-            showBackgrounds = FALSE;
-        feToggleButtonSet("VO_BitmapBackground",showBackgrounds);
-    }
 
-    utySetCustomEffects();
-}
-void utyBackgroundBitmapToggle(char *name, featom *atom)
+void utyBackgroundToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, showBackgrounds);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            showBackgrounds = TRUE;
-        else
-            showBackgrounds = FALSE;
-        feToggleButtonSet("VO_Background",showBackgrounds);
-    }
-}
-void utyInstantTransitionToggle(char *name, featom *atom)
-{
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, smInstantTransition);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            smInstantTransition = TRUE;
-        else
-            smInstantTransition = FALSE;
-        feToggleButtonSet("VO_BitmapInstantTransition",smInstantTransition);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, showBackgrounds);
+  }
+  else
+  {
+    if (FECHECKED(atom)) showBackgrounds = TRUE;
+    else showBackgrounds = FALSE;
+    feToggleButtonSet("VO_BitmapBackground", showBackgrounds);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
+void utyBackgroundBitmapToggle(char* name, featom* atom)
+{
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, showBackgrounds);
+  }
+  else
+  {
+    if (FECHECKED(atom)) showBackgrounds = TRUE;
+    else showBackgrounds = FALSE;
+    feToggleButtonSet("VO_Background", showBackgrounds);
+  }
+}
+
+void utyInstantTransitionToggle(char* name, featom* atom)
+{
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, smInstantTransition);
+  }
+  else
+  {
+    if (FECHECKED(atom)) smInstantTransition = TRUE;
+    else smInstantTransition = FALSE;
+    feToggleButtonSet("VO_BitmapInstantTransition", smInstantTransition);
+  }
+
+  utySetCustomEffects();
+}
+
 void utyInstantTransitionBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, smInstantTransition);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            smInstantTransition = TRUE;
-        else
-            smInstantTransition = FALSE;
-        feToggleButtonSet("VO_InstantTransition", smInstantTransition);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, smInstantTransition);
+  }
+  else
+  {
+    if (FECHECKED(atom)) smInstantTransition = TRUE;
+    else smInstantTransition = FALSE;
+    feToggleButtonSet("VO_InstantTransition", smInstantTransition);
+  }
 }
-void utySmoothingToggle(char *name, featom *atom)
-{
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableSmoothing);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableSmoothing = TRUE;
-        else
-            enableSmoothing = FALSE;
-        feToggleButtonSet("VO_BitmapSmoothing",enableSmoothing);
-    }
 
-    utySetCustomEffects();
-}
-void utySmoothingBitmapToggle(char *name, featom *atom)
+void utySmoothingToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableSmoothing);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableSmoothing = TRUE;
-        else
-            enableSmoothing = FALSE;
-        feToggleButtonSet("VO_Smoothing",enableSmoothing);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableSmoothing);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableSmoothing = TRUE;
+    else enableSmoothing = FALSE;
+    feToggleButtonSet("VO_BitmapSmoothing", enableSmoothing);
+  }
+
+  utySetCustomEffects();
 }
+
+void utySmoothingBitmapToggle(char* name, featom* atom)
+{
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableSmoothing);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableSmoothing = TRUE;
+    else enableSmoothing = FALSE;
+    feToggleButtonSet("VO_Smoothing", enableSmoothing);
+  }
+}
+
 void utyStippleToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableStipple);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableStipple = TRUE;
-        else
-            enableStipple = FALSE;
-        feToggleButtonSet("VO_BitmapStipple",enableStipple);
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableStipple);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableStipple = TRUE;
+    else enableStipple = FALSE;
+    feToggleButtonSet("VO_BitmapStipple", enableStipple);
 
-        if (RGL)
-        {
-            if (enableStipple)
-            {
-                glEnable(GL_POLYGON_STIPPLE);
-            }
-            else
-            {
-                glDisable(GL_POLYGON_STIPPLE);
-            }
-        }
+    if (RGL)
+    {
+      if (enableStipple)
+      {
+        glEnable(GL_POLYGON_STIPPLE);
+      }
+      else
+      {
+        glDisable(GL_POLYGON_STIPPLE);
+      }
     }
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyStippleBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableStipple);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableStipple = TRUE;
-        else
-            enableStipple = FALSE;
-        feToggleButtonSet("VO_Stipple",enableStipple);
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableStipple);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableStipple = TRUE;
+    else enableStipple = FALSE;
+    feToggleButtonSet("VO_Stipple", enableStipple);
 
-        if (RGL)
-        {
-            if (enableStipple)
-            {
-                glEnable(GL_POLYGON_STIPPLE);
-            }
-            else
-            {
-                glDisable(GL_POLYGON_STIPPLE);
-            }
-        }
+    if (RGL)
+    {
+      if (enableStipple)
+      {
+        glEnable(GL_POLYGON_STIPPLE);
+      }
+      else
+      {
+        glDisable(GL_POLYGON_STIPPLE);
+      }
     }
+  }
 }
+
 void utyTrailsToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableTrails);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableTrails = TRUE;
-        else
-            enableTrails = FALSE;
-        feToggleButtonSet("VO_BitmapTrails", enableTrails);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableTrails);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableTrails = TRUE;
+    else enableTrails = FALSE;
+    feToggleButtonSet("VO_BitmapTrails", enableTrails);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyTrailsBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, enableTrails);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            enableTrails = TRUE;
-        else
-            enableTrails = FALSE;
-        feToggleButtonSet("VO_Trails", enableTrails);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, enableTrails);
+  }
+  else
+  {
+    if (FECHECKED(atom)) enableTrails = TRUE;
+    else enableTrails = FALSE;
+    feToggleButtonSet("VO_Trails", enableTrails);
+  }
 }
+
 void utyHitToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgHitEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgHitEffectsEnabled = TRUE;
-        else
-            etgHitEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_BitmapHitEffects", etgHitEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgHitEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgHitEffectsEnabled = TRUE;
+    else etgHitEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_BitmapHitEffects", etgHitEffectsEnabled);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyHitBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgHitEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgHitEffectsEnabled = TRUE;
-        else
-            etgHitEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_Hit", etgHitEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgHitEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgHitEffectsEnabled = TRUE;
+    else etgHitEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_Hit", etgHitEffectsEnabled);
+  }
 }
+
 void utyDamageToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgDamageEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgDamageEffectsEnabled = TRUE;
-        else
-            etgDamageEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_BitmapDamage", etgDamageEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgDamageEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgDamageEffectsEnabled = TRUE;
+    else etgDamageEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_BitmapDamage", etgDamageEffectsEnabled);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyDamageBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgDamageEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgDamageEffectsEnabled = TRUE;
-        else
-            etgDamageEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_Damage", etgDamageEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgDamageEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgDamageEffectsEnabled = TRUE;
+    else etgDamageEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_Damage", etgDamageEffectsEnabled);
+  }
 }
+
 void utyMuzzleToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgFireEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgFireEffectsEnabled = TRUE;
-        else
-            etgFireEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_BitmapMuzzle", etgFireEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgFireEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgFireEffectsEnabled = TRUE;
+    else etgFireEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_BitmapMuzzle", etgFireEffectsEnabled);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyMuzzleBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgFireEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgFireEffectsEnabled = TRUE;
-        else
-            etgFireEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_Muzzle", etgFireEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgFireEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgFireEffectsEnabled = TRUE;
+    else etgFireEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_Muzzle", etgFireEffectsEnabled);
+  }
 }
+
 void utyBulletToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgBulletEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgBulletEffectsEnabled = TRUE;
-        else
-            etgBulletEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_BitmapBullet", etgBulletEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgBulletEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgBulletEffectsEnabled = TRUE;
+    else etgBulletEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_BitmapBullet", etgBulletEffectsEnabled);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utyBulletBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, etgBulletEffectsEnabled);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            etgBulletEffectsEnabled = TRUE;
-        else
-            etgBulletEffectsEnabled = FALSE;
-        feToggleButtonSet("VO_Bullet", etgBulletEffectsEnabled);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, etgBulletEffectsEnabled);
+  }
+  else
+  {
+    if (FECHECKED(atom)) etgBulletEffectsEnabled = TRUE;
+    else etgBulletEffectsEnabled = FALSE;
+    feToggleButtonSet("VO_Bullet", etgBulletEffectsEnabled);
+  }
 }
-
 
 void utySensorsBlobsToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, smFuzzyBlobs);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            smFuzzyBlobs = TRUE;
-        else
-            smFuzzyBlobs = FALSE;
-        feToggleButtonSet("VO_BitmapSensorsBlobs",smFuzzyBlobs);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, smFuzzyBlobs);
+  }
+  else
+  {
+    if (FECHECKED(atom)) smFuzzyBlobs = TRUE;
+    else smFuzzyBlobs = FALSE;
+    feToggleButtonSet("VO_BitmapSensorsBlobs", smFuzzyBlobs);
+  }
 
-    utySetCustomEffects();
+  utySetCustomEffects();
 }
+
 void utySensorsBlobsBitmapToggle(char* name, featom* atom)
 {
-    if (FEFIRSTCALL(atom))
-    {
-        feToggleButtonSet(name, smFuzzyBlobs);
-    }
-    else
-    {
-        if (FECHECKED(atom))
-            smFuzzyBlobs = TRUE;
-        else
-            smFuzzyBlobs = FALSE;
-        feToggleButtonSet("VO_SensorsBlobs",smFuzzyBlobs);
-    }
+  if (FEFIRSTCALL(atom))
+  {
+    feToggleButtonSet(name, smFuzzyBlobs);
+  }
+  else
+  {
+    if (FECHECKED(atom)) smFuzzyBlobs = TRUE;
+    else smFuzzyBlobs = FALSE;
+    feToggleButtonSet("VO_SensorsBlobs", smFuzzyBlobs);
+  }
 }
 
 void utyLanguageToggle(char* name, featom* atom)
 {
-    sdword index;
-//#if defined(CGW) || defined(Downloadable) || defined(DLPublicBeta) || defined(OEM)
-//    //disable this function in demos
-//    bitSet(atom->flags, FAF_Disabled);
-//    bitSet(((region *)atom->region)->status, RSF_RegionDisabled);
-//#else
-    if (FEFIRSTCALL(atom))
-    {
-        feRadioButtonSet(name, strCurLanguage);
-    }
-    else
-    {
-        strLoadLanguage((strLanguageType)atom->pData);
-        frReloadFonts();
-//        bitSet(feStack[feStackIndex].baseRegion->flags, RSF_DrawThisFrame);
+  sdword index;
+  if (FEFIRSTCALL(atom))
+  {
+    feRadioButtonSet(name, strCurLanguage);
+  }
+  else
+  {
+    strLoadLanguage((strLanguageType)atom->pData);
+    frReloadFonts();
+
 #ifdef DEBUG_STOMP
-        regVerify((regionhandle)&regRootRegion);
+    regVerify((regionhandle)&regRootRegion);
 #endif
-        bitSet(regRootRegion.status, RSF_DrawThisFrame);           //flag everything to be redrawn
-        regDirtyEverythingUpwards(atom->region);
-        for (index = 0; index <= feStackIndex; index++)
-        {
-            feScreenAllHotKeysUpdate(feStack[feStackIndex].screen);
-        }
+    bitSet(regRootRegion.status, RSF_DrawThisFrame); //flag everything to be redrawn
+    regDirtyEverythingUpwards(atom->region);
+    for (index = 0; index <= feStackIndex; index++)
+    {
+      feScreenAllHotKeysUpdate(feStack[feStackIndex].screen);
     }
-//#endif
+  }
 }
 
-//void utyScenarioPick(char *name, featom *atom)
-//{
-//    spScenarioPick(NULL);//!!! make some real pointer
-//}
-
 extern bool nisScreenStarted;
-void utyHideMenuOrGotoQuitGame(char *name, featom *atom)
+
+void utyHideMenuOrGotoQuitGame(char* name, featom* atom)
 {
-/*
-    if (nisEnabled && utyTeaserPlaying != NULL && atom->hotKey[strCurLanguage] == ESCKEY)
-    {
-        keyClearAll();
-        feScreenDisappear(NULL, NULL);
-        mouseCursorHide();
-        nisScreenStarted = FALSE;
-    }
-    else
-*/
-    {
-        feScreenStart(feStack[feStackIndex].baseRegion, "Quit_game");
-    }
+  feScreenStart(feStack[feStackIndex].baseRegion, "Quit_game");
 }
 
 /*-----------------------------------------------------------------------------
@@ -1646,8 +1586,8 @@ void utyHideMenuOrGotoQuitGame(char *name, featom *atom)
 ----------------------------------------------------------------------------*/
 udword utyCloseOK(regionhandle region, sdword ID, udword event, udword data)
 {
-    PostMessage(ghMainWindow, WM_COMMAND, CID_ExitOK, 0);   //exit the game
-    return(0);
+  PostMessage(ghMainWindow, WM_COMMAND, CID_ExitOK, 0); //exit the game
+  return (0);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1660,20 +1600,20 @@ udword utyCloseOK(regionhandle region, sdword ID, udword event, udword data)
 ----------------------------------------------------------------------------*/
 void utyFatalErrorWaitLoop(int exitCode)
 {
-    MSG   msg;
+  MSG msg;
 
-    OutputDebugString(dbgFatalErrorString);                 //print error string to the debugger
+  OutputDebugString(dbgFatalErrorString); //print error string to the debugger
 
-    while (PeekMessage(&msg, ghMainWindow, 0, 0, PM_REMOVE))//remove all messages from Queue
-        ;
-    SendMessage(ghMainWindow, WM_COMMAND, CID_ExitError, 0);//tell app to exit
+  while (PeekMessage(&msg, ghMainWindow, 0, 0, PM_REMOVE)) //remove all messages from Queue
+    ;
+  SendMessage(ghMainWindow, WM_COMMAND, CID_ExitError, 0); //tell app to exit
 
-    while (PeekMessage(&msg, ghMainWindow, 0, 0, PM_REMOVE))//remove all messages from Queue
-    {
-        TranslateMessage(&msg);
-        DispatchMessage(&msg);
-    }
-    exit(exitCode);
+  while (PeekMessage(&msg, ghMainWindow, 0, 0, PM_REMOVE)) //remove all messages from Queue
+  {
+    TranslateMessage(&msg);
+    DispatchMessage(&msg);
+  }
+  exit(exitCode);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1685,12 +1625,13 @@ void utyFatalErrorWaitLoop(int exitCode)
 ----------------------------------------------------------------------------*/
 sdword utyNonFatalErrorWaitLoop(void)
 {
-    int returnValue;
+  int returnValue;
 
-    OutputDebugString(dbgFatalErrorString);                 //print error string to the debugger
-    returnValue = MessageBox(ghMainWindow, dbgFatalErrorString, "Non-Fatal Error (cancel to debug)", MB_ICONSTOP | MB_OKCANCEL);
+  OutputDebugString(dbgFatalErrorString); //print error string to the debugger
+  returnValue = MessageBox(ghMainWindow, dbgFatalErrorString, "Non-Fatal Error (cancel to debug)",
+                           MB_ICONSTOP | MB_OKCANCEL);
 
-    return(returnValue == IDCANCEL);
+  return (returnValue == IDCANCEL);
 }
 
 /*-----------------------------------------------------------------------------
@@ -1704,12 +1645,12 @@ sdword utyNonFatalErrorWaitLoop(void)
 bool8 etgHasBeenStarted;
 void FancyFightPreLoad(void);
 
-void gameStart(char *loadfilename)
+void gameStart(char* loadfilename)
 {
-    char *useScenarioFile;
-    Player *player;
-    uword i;
-    udword numCompPlayers = 0;
+  char* useScenarioFile = 0;
+  Player* player;
+  uword i;
+  udword numCompPlayers = 0;
 
 #if MAIN_Password && MAIN_CDCheck
     if (mainCDCheckEnabled)
@@ -1720,492 +1661,487 @@ void gameStart(char *loadfilename)
         }
     }
 #endif
-    soundEventStopTrack(SOUND_FRONTEND_TRACK, 1.0f);                          //stop it
+  soundEventStopTrack(SOUND_FRONTEND_TRACK, 1.0f); //stop it
 
-    if (loadfilename != NULL)
+  if (loadfilename != NULL)
+  {
+    PreLoadGame(loadfilename); // sets numPlayers, races of players, static info needed
+  }
+
+  dbgAssert(numPlayers > 0);
+  dbgAssert(numPlayers <= MAX_MULTIPLAYER_PLAYERS);
+  universe.numPlayers = numPlayers;
+
+  unitCapInitStatics(numPlayers);
+  /*
+      if (nisEnabled && utyTeaserPlaying != NULL)
+      {
+          mouseCursorShow();
+          utyTeaserEnd();
+      }
+  */
+  tbStartup(); //start the task bar
+
+  wkTradeStuffActive = FALSE;
+
+  utySet(SSA_TaskBar);
+
+  (void)glcActivate(FALSE);
+
+  //reset deterministic build process
+  cmDeterministicReset();
+
+  //free the alternate list
+  partShutdown();
+
+  if (loadfilename == NULL)
+  {
+    if (singlePlayerGame)
     {
-        PreLoadGame(loadfilename);                          // sets numPlayers, races of players, static info needed
+      aiplayerStartup(2, 1, 1); // tpGameCreated not valid for singlePlayerGame
+    }
+    else
+    {
+      aiplayerChangeBigotry(tpGameCreated.aiplayerBigotry);
+      aiplayerStartup(numPlayers, tpGameCreated.numPlayers, tpGameCreated.numComputers);
     }
 
-    dbgAssert(numPlayers > 0);
-    dbgAssert(numPlayers <= MAX_MULTIPLAYER_PLAYERS);
-    universe.numPlayers = numPlayers;
+    utySet2(SS2_AIPlayer);
 
-    unitCapInitStatics(numPlayers);
-/*
-    if (nisEnabled && utyTeaserPlaying != NULL)
+    cpColorsAddToPreviousList(utyBaseColor, utyStripeColor);
+
+    for (i = 0; i < MAX_MULTIPLAYER_PLAYERS; i++)
     {
-        mouseCursorShow();
-        utyTeaserEnd();
+      // initialize player alliance information
+      universe.players[i].Allies = 0;
+      universe.players[i].AllianceProposals = 0;
+      universe.players[i].AllianceProposalsTimeout = 0;
     }
-*/
-    tbStartup();                                            //start the task bar
+  }
 
-    wkTradeStuffActive = FALSE;
+  if (multiPlayerGame)
+  {
+    dbgAssert(numPlayers == tpGameCreated.numPlayers+tpGameCreated.numComputers);
+    dbgAssert(loadfilename == NULL); // don't allow loading of games for network games
 
-    utySet(SSA_TaskBar);
+#if UTY_PLAYER_LOGGING
+    logfileLogf("PlayerStart.log", "Starting '%s'\n", tpGameCreated.Name);
+#endif
+    for (i = 0; i < numPlayers; i++)
+    {
+      // later check if Colors Picked?  Fix later
+      if (i < numPlayers - tpGameCreated.numComputers)
+      {
+        // human player setup
+        if (tpGameCreated.playerInfo[i].colorsPicked)
+        {
+          //if this player picked their color properly
+          teTeamColorsSet(i, tpGameCreated.playerInfo[i].baseColor, tpGameCreated.playerInfo[i].stripeColor);
+        }
+        else
+        {
+          teTeamColorsSet(i, teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail);
+        }
+        universe.players[i].race = tpGameCreated.playerInfo[i].race;
+        dbgAssert(strlen(tpGameCreated.playerInfo[i].PersonalName) < MAX_PERSONAL_NAME_LEN);
+        strcpy(playerNames[i], tpGameCreated.playerInfo[i].PersonalName);
+      }
+      else
+      {
+        universe.players[i].race = tpGameCreated.playerInfo[i].race;
+        if (i == 1 && cpColorsPicked)
+        {
+          //if second player is computer and player picked colors
+          if (universe.players[1].race == R1)
+          {
+            //choose color appropriate to that race
+            teTeamColorsSet(1, teRace1Default.base, teRace1Default.detail);
+          }
+          else
+          {
+            teTeamColorsSet(1, teRace2Default.base, teRace2Default.detail);
+          }
+        }
+        else
+        {
+          teTeamColorsSet(i, teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail);
+        }
+        sprintf(playerNames[i], "%s %i", strGetString(strComputerName), i - sigsNumPlayers + 1);
+      }
+#if UTY_PLAYER_LOGGING
+      logfileLogf("PlayerStart.log", "%d %d 0x%x 0x%x %s\n", i, tpGameCreated.playerInfo[i].race,
+                  teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail,
+                  tpGameCreated.playerInfo[i].PersonalName);
+#endif
+    }
 
-    (void)glcActivate(FALSE);
-
-    //reset deterministic build process
-    cmDeterministicReset();
-
-    //free the alternate list
-    partShutdown();
+    useScenarioFile = tpGameCreated.MapName;
+  }
+  else
+  {
+    ShipRace otherRace;
 
     if (loadfilename == NULL)
     {
+      if (cpColorsPicked)
+      {
+        teTeamColorsSet(0, utyBaseColor, utyStripeColor);
+      }
+      else
+      {
+        teTeamColorsSet(0, teColorSchemes[0].textureColor.base, teColorSchemes[0].textureColor.detail);
+      }
+
+      if (tutorial == 1)
+      {
+        // !!! hack-o-rama (does not work with R2; Fix this Jason!)
+        //whichRaceSelected = R1;
+        universe.players[0].race = whichRaceSelected;
+        universe.players[1].race = (whichRaceSelected == R1) ? R2 : R1;
+        ComputerPlayerEnabled[1] = TRUE;
+      }
+      else
+      {
+        useScenarioFile = spScenarios[spCurrentSelected].fileSpec;
+
+        //set race for player
+        universe.players[0].race = whichRaceSelected;
+
+        dbgMessagef("\nplayer is race %d", whichRaceSelected);
+        otherRace = (whichRaceSelected == R1) ? R2 : R1;
+        for (i = 1; i < numPlayers; i++)
+        {
+          universe.players[i].race = otherRace;
+        }
+        if (universe.players[1].race == R1)
+        {
+          //choose color appropriate to that race
+          teTeamColorsSet(1, teRace1Default.base, teRace1Default.detail);
+        }
+        else
+        {
+          teTeamColorsSet(1, teRace2Default.base, teRace2Default.detail);
+        }
+
+        if (!noDefaultComputerPlayer)
+        {
+          if ((numPlayers == 2) && (!singlePlayerGame))
+          {
+            ComputerPlayerEnabled[1] = TRUE;
+          }
+        }
+
         if (singlePlayerGame)
         {
-            aiplayerStartup(2,1,1);     // tpGameCreated not valid for singlePlayerGame
+          ComputerPlayerEnabled[1] = TRUE;
         }
-        else
-        {
-            aiplayerChangeBigotry(tpGameCreated.aiplayerBigotry);
-            aiplayerStartup(numPlayers, tpGameCreated.numPlayers, tpGameCreated.numComputers);
-        }
-
-
-        utySet2(SS2_AIPlayer);
-
-        cpColorsAddToPreviousList(utyBaseColor, utyStripeColor);
-
-        for (i=0;i<MAX_MULTIPLAYER_PLAYERS;i++)
-        {
-            // initialize player alliance information
-            universe.players[i].Allies = 0;
-            universe.players[i].AllianceProposals = 0;
-            universe.players[i].AllianceProposalsTimeout = 0;
-        }
-    }
-
-    if (multiPlayerGame)
-    {
-        dbgAssert(numPlayers == tpGameCreated.numPlayers+tpGameCreated.numComputers);
-        dbgAssert(loadfilename == NULL);                    // don't allow loading of games for network games
-
-#if UTY_PLAYER_LOGGING
-        logfileLogf("PlayerStart.log", "Starting '%s'\n", tpGameCreated.Name);
-#endif
-        for (i=0;i<numPlayers;i++)
-        {
-            // later check if Colors Picked?  Fix later
-            if (i <numPlayers-tpGameCreated.numComputers)
-            {
-                // human player setup
-                if (tpGameCreated.playerInfo[i].colorsPicked)
-                {                                           //if this player picked their color properly
-                    teTeamColorsSet(i, tpGameCreated.playerInfo[i].baseColor, tpGameCreated.playerInfo[i].stripeColor);
-                }
-                else
-                {
-                    teTeamColorsSet(i, teColorSchemes[i].textureColor.base,teColorSchemes[i].textureColor.detail);
-                }
-                universe.players[i].race = tpGameCreated.playerInfo[i].race;
-                dbgAssert(strlen(tpGameCreated.playerInfo[i].PersonalName) < MAX_PERSONAL_NAME_LEN);
-                strcpy(playerNames[i],tpGameCreated.playerInfo[i].PersonalName);
-            }
-            else
-            {
-                universe.players[i].race = tpGameCreated.playerInfo[i].race;
-                if (i == 1 && cpColorsPicked)
-                {                                           //if second player is computer and player picked colors
-                    if (universe.players[1].race == R1)
-                    {                                       //choose color appropriate to that race
-                        teTeamColorsSet(1, teRace1Default.base, teRace1Default.detail);
-                    }
-                    else
-                    {
-                        teTeamColorsSet(1, teRace2Default.base, teRace2Default.detail);
-                    }
-                }
-                else
-                {
-                    teTeamColorsSet(i, teColorSchemes[i].textureColor.base,teColorSchemes[i].textureColor.detail);
-                }
-                sprintf(playerNames[i], "%s %i", strGetString(strComputerName), i-sigsNumPlayers+1);
-            }
-#if UTY_PLAYER_LOGGING
-            logfileLogf("PlayerStart.log", "%d %d 0x%x 0x%x %s\n", i, tpGameCreated.playerInfo[i].race, teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail, tpGameCreated.playerInfo[i].PersonalName);
-#endif
-        }
-
-        useScenarioFile = tpGameCreated.MapName;
+      }
     }
     else
     {
-        ShipRace otherRace;
-
-        if (loadfilename == NULL)
-        {
-            if (cpColorsPicked)
-            {
-                teTeamColorsSet(0, utyBaseColor, utyStripeColor);
-            }
-            else
-            {
-                teTeamColorsSet(0, teColorSchemes[0].textureColor.base, teColorSchemes[0].textureColor.detail);
-            }
-
-            if (tutorial==1)
-            {
-                // !!! hack-o-rama (does not work with R2; Fix this Jason!)
-                //whichRaceSelected = R1;
-                universe.players[0].race = whichRaceSelected;
-                universe.players[1].race = (whichRaceSelected == R1) ? R2 : R1;
-                ComputerPlayerEnabled[1] = TRUE;
-            }
-            else
-            {
-                useScenarioFile = spScenarios[spCurrentSelected].fileSpec;
-
-                //set race for player
-                universe.players[0].race = whichRaceSelected;
-
-                dbgMessagef("\nplayer is race %d", whichRaceSelected);
-                otherRace = (whichRaceSelected == R1) ? R2 : R1;
-                for (i = 1; i < numPlayers; i++)
-                {
-                    universe.players[i].race = otherRace;
-
-                }
-                if (universe.players[1].race == R1)
-                {                                       //choose color appropriate to that race
-                    teTeamColorsSet(1, teRace1Default.base, teRace1Default.detail);
-                }
-                else
-                {
-                    teTeamColorsSet(1, teRace2Default.base, teRace2Default.detail);
-                }
-
-                if (!noDefaultComputerPlayer)
-                {
-                    if ((numPlayers == 2) && (!singlePlayerGame))
-                    {
-                        ComputerPlayerEnabled[1] = TRUE;
-                    }
-                }
-
-                if (singlePlayerGame)
-                {
-                    ComputerPlayerEnabled[1] = TRUE;
-                }
-            }
-        }
-        else
-        {
-            for (i=0;i<universe.numPlayers;i++)
-            {
-                teTeamColorsSet(i, teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail);
-            }
-        }
+      for (i = 0; i < universe.numPlayers; i++)
+      {
+        teTeamColorsSet(i, teColorSchemes[i].textureColor.base, teColorSchemes[i].textureColor.detail);
+      }
     }
+  }
 
-    if (multiPlayerGame|playPackets)
-    {
-        gcStartup();
-        utySet2(SS2_GameChat);
-    }
+  if (multiPlayerGame | playPackets)
+  {
+    gcStartup();
+    utySet2(SS2_GameChat);
+  }
 
-    //universeDefaultTeamColors(); NO LONGER NEEDED - levelPreInit calls this.  Also, SaveGame doesn't need this.
+  //universeDefaultTeamColors(); NO LONGER NEEDED - levelPreInit calls this.  Also, SaveGame doesn't need this.
 
-    if (tutorial==1)
-    {
-        tutPreInitTutorial(dirfile, levelfile);
-    }
-    else if (!singlePlayerGame)
-    {
-        if (loadfilename == NULL)
-        {
-            sprintf(levelfile,useScenarioFile,numPlayers);
-            strcpy(dirfile,"MultiPlayer\\");
-            strcat(dirfile,levelfile);
-            strcat(dirfile,"\\");
-            strcat(levelfile,".level");
-
-            //perform a level pass to see what ships we need to load
-            levelPreInit(dirfile, levelfile);
-        }
-        // else PreLoadGame already figures out what ships we need to load
-    }
-    else
-    {
-        //loadfilename == NULL then singlePlayerGameInfo.currentMission set from singlePlayerInit called earlier
-        //else loadfilename != NULL then singlePlayerGameInfo.currentMission will be set from PreLoadGame
-        //!!!do a pass on the first SP level and find what ships/textures are needed
-        if (loadfilename == NULL)
-        {
-            GetMissionsDirAndFile(singlePlayerGameInfo.currentMission);
-            levelPreInit(spMissionsDir, spMissionsFile);
-        }
-        // else PreLoadGame already figures out what ships we need to load
-    }
-
-    if (gatherStats|showStatsFight|showStatsFancyFight)
-    {
-        dbgAssert(loadfilename == NULL);        // can't load games when doing stats stuff
-        if (showStatsFancyFight)
-            FancyFightPreLoad();
-        else
-            universeFlagEverythingNeeded();
-    }
-
-    /* pause sound engine */
-    soundEventPause(TRUE);
-
-    //load in all the ships, register all the textures
-    universeStaticInit();
-    if (hrAbortLoadingGame)
-    {
-        goto abortloading;
-    }
-
+  if (tutorial == 1)
+  {
+    tutPreInitTutorial(dirfile, levelfile);
+  }
+  else if (!singlePlayerGame)
+  {
     if (loadfilename == NULL)
     {
-        universe.numPlayers = numPlayers;
+      sprintf(levelfile, useScenarioFile, numPlayers);
+      strcpy(dirfile, "MultiPlayer\\");
+      strcat(dirfile, levelfile);
+      strcat(dirfile, "\\");
+      strcat(levelfile, ".level");
 
-        //initialize stats gathering variables
-        initGameStats(&universe);
-        BountyInit(tpGameCreated.bountySize);
-        memset(&universe.players[MAX_MULTIPLAYER_PLAYERS],0,sizeof(Player));
-        universe.players[MAX_MULTIPLAYER_PLAYERS].playerIndex = MAX_MULTIPLAYER_PLAYERS;
-        for (i=0;i<universe.numPlayers;i++)
-        {
-            player = &universe.players[i];
+      //perform a level pass to see what ships we need to load
+      levelPreInit(dirfile, levelfile);
+    }
+    // else PreLoadGame already figures out what ships we need to load
+  }
+  else
+  {
+    //loadfilename == NULL then singlePlayerGameInfo.currentMission set from singlePlayerInit called earlier
+    //else loadfilename != NULL then singlePlayerGameInfo.currentMission will be set from PreLoadGame
+    //!!!do a pass on the first SP level and find what ships/textures are needed
+    if (loadfilename == NULL)
+    {
+      GetMissionsDirAndFile(singlePlayerGameInfo.currentMission);
+      levelPreInit(spMissionsDir, spMissionsFile);
+    }
+    // else PreLoadGame already figures out what ships we need to load
+  }
 
-            player->PlayerMothership = NULL;
-            player->resourceUnits = 0;
-            player->autoLaunch = BIT0 | BIT1 | BIT2 | BIT3 | BIT4;
-            player->playerState = PLAYER_ALIVE;
-            player->bounty        = TW_BountySizes[tpGameCreated.bountySize];
+  if (gatherStats | showStatsFight | showStatsFancyFight)
+  {
+    dbgAssert(loadfilename == NULL); // can't load games when doing stats stuff
+    if (showStatsFancyFight) FancyFightPreLoad();
+    else universeFlagEverythingNeeded();
+  }
 
-                        // Initialize units to zero for this player
-            unitCapInitialize(player);
+  /* pause sound engine */
+  soundEventPause(TRUE);
 
-            // Initialize research structure, only for computer players, and human players on this machine
+  //load in all the ships, register all the textures
+  universeStaticInit();
+  if (hrAbortLoadingGame)
+  {
+    goto abortloading;
+  }
 
-            // ****** IMPORTANT we have changed the research so that it is deterministic on all machines.
-            if (ComputerPlayerEnabled[i])
-                rmInitializeResearchStruct(player, TRUE, (singlePlayerGame) ? TECH_ALLTECHNOLOGY : TECH_NOTECHNOLOGY);
-            else
-                rmInitializeResearchStruct(player, TRUE, TECH_NOTECHNOLOGY);
+  if (loadfilename == NULL)
+  {
+    universe.numPlayers = numPlayers;
 
-    #if MAIN_SENSOR_LEVEL
-            if (multiPlayerGame)
-            {
-                player->sensorLevel = 0;
-            }
-            else
-            {
-                player->sensorLevel = (ubyte)initialSensorLevel;
-            }
-    #else //MAIN_SENSOR_LEVEL
+    //initialize stats gathering variables
+    initGameStats(&universe);
+    BountyInit(tpGameCreated.bountySize);
+    memset(&universe.players[MAX_MULTIPLAYER_PLAYERS], 0, sizeof(Player));
+    universe.players[MAX_MULTIPLAYER_PLAYERS].playerIndex = MAX_MULTIPLAYER_PLAYERS;
+    for (i = 0; i < universe.numPlayers; i++)
+    {
+      player = &universe.players[i];
+
+      player->PlayerMothership = NULL;
+      player->resourceUnits = 0;
+      player->autoLaunch = BIT0 | BIT1 | BIT2 | BIT3 | BIT4;
+      player->playerState = PLAYER_ALIVE;
+      player->bounty = TW_BountySizes[tpGameCreated.bountySize];
+
+      // Initialize units to zero for this player
+      unitCapInitialize(player);
+
+      // Initialize research structure, only for computer players, and human players on this machine
+
+      // ****** IMPORTANT we have changed the research so that it is deterministic on all machines.
+      if (ComputerPlayerEnabled[i]) rmInitializeResearchStruct(player, TRUE,
+                                                               (singlePlayerGame)
+                                                                 ? TECH_ALLTECHNOLOGY
+                                                                 : TECH_NOTECHNOLOGY);
+      else rmInitializeResearchStruct(player, TRUE, TECH_NOTECHNOLOGY);
+
+#if MAIN_SENSOR_LEVEL
+      if (multiPlayerGame)
+      {
+        player->sensorLevel = 0;
+      }
+      else
+      {
+        player->sensorLevel = (ubyte)initialSensorLevel;
+      }
+#else //MAIN_SENSOR_LEVEL
             player->sensorLevel = 0;
-    #endif //MAIN_SENSOR_LEVEL
-            player->playerIndex = (uword)i;
-            player->aiPlayer = NULL;
-            if (ComputerPlayerEnabled[i])
-            {
-                if (singlePlayerGame)
-                    player->aiPlayer = aiplayerInit(player,AI_ADV);
-                else
-                    player->aiPlayer = aiplayerInit(player,ConvertSliderToAIPlayerDifficulty(tpGameCreated.aiplayerDifficultyLevel));
-
-            }
-            player->timeMoShipAttacked = universe.totaltimeelapsed;
-        }
+#endif //MAIN_SENSOR_LEVEL
+      player->playerIndex = i;
+      player->aiPlayer = NULL;
+      if (ComputerPlayerEnabled[i])
+      {
+        if (singlePlayerGame) player->aiPlayer = aiplayerInit(player, AI_ADV);
+        else player->aiPlayer = aiplayerInit(
+          player, ConvertSliderToAIPlayerDifficulty(tpGameCreated.aiplayerDifficultyLevel));
+      }
+      player->timeMoShipAttacked = universe.totaltimeelapsed;
     }
+  }
 
-    trailsRecolorize();
-    mistrailsRecolorize();
+  trailsRecolorize();
+  mistrailsRecolorize();
 
-    tmClearTechs();
+  tmClearTechs();
 
-    if (loadfilename == NULL)
+  if (loadfilename == NULL)
+  {
+    univupdateReset(); //reset univupdate
+    ranStartup(); //restart the random-number generator
+  }
+  else
+  {
+    LoadGame(loadfilename);
+  }
+
+  //now start the level
+  if (tutorial == 1)
+  {
+    aiCurrentAIPlayer = universe.players[1].aiPlayer;
+    aiCurrentAIPlayer->primaryEnemyPlayer = &universe.players[0];
+    if (loadfilename == NULL) tutInitTutorial(dirfile, levelfile);
+    tutInitialize();
+  }
+  else if (singlePlayerGame)
+  {
+    aiCurrentAIPlayer = universe.players[1].aiPlayer;
+    aiCurrentAIPlayer->primaryEnemyPlayer = &universe.players[0];
+    if (loadfilename == NULL) singlePlayerStartGame();
+  }
+  else
+  {
+    if (showStatsFancyFight)
     {
-        univupdateReset();                                      //reset univupdate
-        ranStartup();                                           //restart the random-number generator
+      smGhostMode = TRUE;
+      dbgAssert(loadfilename == NULL);
+      statsLoadFightStats();
+      statsShowFancyFight(showStatsFightI, showStatsFightJ);
+    }
+    else if (showStatsFight)
+    {
+      dbgAssert(loadfilename == NULL);
+      statsLoadFightStats();
+      statsShowFight(showStatsFightI, showStatsFightJ);
     }
     else
     {
-        LoadGame(loadfilename);
-    }
-
-    //now start the level
-    if (tutorial==1)
-    {
-        aiCurrentAIPlayer = universe.players[1].aiPlayer;
-        aiCurrentAIPlayer->primaryEnemyPlayer = &universe.players[0];
-        if (loadfilename == NULL)
-            tutInitTutorial(dirfile, levelfile);
-        tutInitialize();
-    }
-    else if (singlePlayerGame)
-    {
-        aiCurrentAIPlayer = universe.players[1].aiPlayer;
-        aiCurrentAIPlayer->primaryEnemyPlayer = &universe.players[0];
-        if (loadfilename == NULL)
-            singlePlayerStartGame();
-    }
-    else
-    {
-        if (showStatsFancyFight)
-        {
-            smGhostMode = TRUE;
-            dbgAssert(loadfilename == NULL);
-            statsLoadFightStats();
-            statsShowFancyFight(showStatsFightI,showStatsFightJ);
-        }
-        else if (showStatsFight)
-        {
-            dbgAssert(loadfilename == NULL);
-            statsLoadFightStats();
-            statsShowFight(showStatsFightI,showStatsFightJ);
-        }
-        else
-        {
-            if (gatherStats)
-            {
-                dbgAssert(loadfilename == NULL);
-                statsGatherFightStats();
-            }
-            else
-            {
-                statsLoadFightStats();
-            }
-            if (loadfilename == NULL)
-                levelInit(dirfile,levelfile);
-        }
-
-        if (loadfilename == NULL)
-            for (i=0;i<universe.numPlayers;i++)
-            {
-                switch (tpGameCreated.startingResources)
-                {
-                    case MG_Small :
-                        universe.players[i].resourceUnits = resourceStartSmall;
-                        universe.gameStats.startingResources = resourceStartSmall;
-                    break;
-                    case MG_Medium :
-                        universe.players[i].resourceUnits = resourceStartMedium;
-                        universe.gameStats.startingResources = resourceStartMedium;
-                    break;
-                    case MG_Large :
-                        universe.players[i].resourceUnits = resourceStartLarge;
-                        universe.gameStats.startingResources = resourceStartLarge;
-                    break;
-                    default:
-                        universe.players[i].resourceUnits = 10;
-                        universe.gameStats.startingResources = 10;
-                    break;
-                }
-            }
-
-        if (loadfilename == NULL)
-        {
-            if (!bitTest(tpGameCreated.flag,MG_HarvestinEnabled))
-            {
-                rmEnableShip(R1, ResourceCollector, FALSE);
-                rmEnableShip(R2, ResourceCollector, FALSE);
-            }
-        }
-    }
-
-    if (recordplayPacketsInGame)
-    {
-        smGhostMode = TRUE;
+      if (gatherStats)
+      {
+        dbgAssert(loadfilename == NULL);
+        statsGatherFightStats();
+      }
+      else
+      {
+        statsLoadFightStats();
+      }
+      if (loadfilename == NULL) levelInit(dirfile, levelfile);
     }
 
     if (loadfilename == NULL)
-    {
-        udword techLevel = 0;
-
-        dbgMessagef("\nSYNC NUMBER: %d",gamerand());
-
-        if ((!singlePlayerGame) && (!bitTest(tpGameCreated.flag,MG_ResearchEnabled)))
+      for (i = 0; i < universe.numPlayers; i++)
+      {
+        switch (tpGameCreated.startingResources)
         {
-            techLevel = AllTechnology;
+        case MG_Small: universe.players[i].resourceUnits = resourceStartSmall;
+          universe.gameStats.startingResources = resourceStartSmall;
+          break;
+        case MG_Medium: universe.players[i].resourceUnits = resourceStartMedium;
+          universe.gameStats.startingResources = resourceStartMedium;
+          break;
+        case MG_Large: universe.players[i].resourceUnits = resourceStartLarge;
+          universe.gameStats.startingResources = resourceStartLarge;
+          break;
+        default: universe.players[i].resourceUnits = 10;
+          universe.gameStats.startingResources = 10;
+          break;
         }
+      }
 
-        for (i=0;i<universe.numPlayers;i++)
-        {
-            rmAddTechToPlayer(&universe.players[i], techLevel);
-        }
-
-        for (i=0;i<universe.numPlayers;i++)
-        {
-            player = &universe.players[i];
-            if (player->aiPlayer != NULL)
-            {
-                aiplayerGameStart(player->aiPlayer);
-            }
-        }
-    }
-    else
+    if (loadfilename == NULL)
     {
-        soundEventPlayMusic(SongNumber);
+      if (!bitTest(tpGameCreated.flag, MG_HarvestinEnabled))
+      {
+        rmEnableShip(R1, ResourceCollector, FALSE);
+        rmEnableShip(R2, ResourceCollector, FALSE);
+      }
     }
+  }
 
-    if (etgHasBeenStarted)
-    {                                                       //if effects already started
-        etgReloadReset();
-    }
-    else
+  if (recordplayPacketsInGame)
+  {
+    smGhostMode = TRUE;
+  }
+
+  if (loadfilename == NULL)
+  {
+    udword techLevel = 0;
+
+    dbgMessagef("\nSYNC NUMBER: %d",gamerand());
+
+    if ((!singlePlayerGame) && (!bitTest(tpGameCreated.flag, MG_ResearchEnabled)))
     {
-        etgStartup();
-        utySet(SSA_Effect);
-        etgHasBeenStarted = TRUE;
+      techLevel = AllTechnology;
     }
-    pingReset();                                            //clear out all pings
 
-    //clear out any persistent subtitles
-    subReset();
-    subTexturesReset();
+    for (i = 0; i < universe.numPlayers; i++)
+    {
+      rmAddTechToPlayer(&universe.players[i], techLevel);
+    }
 
-    trRegistryRefresh();                                    //refresh registry - load in all textures
+    for (i = 0; i < universe.numPlayers; i++)
+    {
+      player = &universe.players[i];
+      if (player->aiPlayer != NULL)
+      {
+        aiplayerGameStart(player->aiPlayer);
+      }
+    }
+  }
+  else
+  {
+    soundEventPlayMusic(SongNumber);
+  }
+
+  if (etgHasBeenStarted)
+  {
+    //if effects already started
+    etgReloadReset();
+  }
+  else
+  {
+    etgStartup();
+    utySet(SSA_Effect);
+    etgHasBeenStarted = TRUE;
+  }
+  pingReset(); //clear out all pings
+
+  //clear out any persistent subtitles
+  subReset();
+  subTexturesReset();
+
+  trRegistryRefresh(); //refresh registry - load in all textures
+  if (hrAbortLoadingGame)
+  {
+    goto abortloading;
+  }
+  etgFixupUV();
+  utySet(SSA_RegistryRefreshed);
+
+  for (;;)
+  {
     if (hrAbortLoadingGame)
     {
-        goto abortloading;
+      break;
     }
-    etgFixupUV();
-    utySet(SSA_RegistryRefreshed);
 
-    for (;;)
+    if (HorseRaceNext(1.0f))
     {
-        if (hrAbortLoadingGame)
-        {
-            break;
-        }
-
-        if (HorseRaceNext(1.0f))
-        {
-            break;
-        }
+      break;
     }
+  }
 
 abortloading:
 
-    if (hrAbortLoadingGame)
-    {                                                       //if loading was aborted
-        trSetAllPending(TRUE);
-    }
+  if (hrAbortLoadingGame)
+  {
+    //if loading was aborted
+    trSetAllPending(TRUE);
+  }
 
-//    rmRemoveAllUnneededTech();
+  //    rmRemoveAllUnneededTech();
 
-    bobInitProperties();
+  bobInitProperties();
 
-    if (!hrAbortLoadingGame)
-        rndSetClearColor(universe.backgroundColor|0xff000000);
+  if (!hrAbortLoadingGame) rndSetClearColor(universe.backgroundColor | 0xff000000);
 
-    /* restore sound engine */
-    soundEventPause(FALSE);
+  /* restore sound engine */
+  soundEventPause(FALSE);
 
-    if(tutorial==TUTORIAL_ONLY)
-    {
-        soundEventPlayMusic(SongNumber);
-    }
+  if (tutorial == TUTORIAL_ONLY)
+  {
+    soundEventPlayMusic(SongNumber);
+  }
 
-    gameIsRunning = TRUE;
+  gameIsRunning = TRUE;
 }
 
 /*-----------------------------------------------------------------------------
@@ -2217,151 +2153,149 @@ abortloading:
 ----------------------------------------------------------------------------*/
 void gameEnd(void)
 {
-    sdword index;
+  sdword index;
 
-    if (RGLtype != SWtype)
+  if (RGLtype != SWtype)
+  {
+    (void)glcActivate(TRUE);
+  }
+
+  //reset the colors schemes to prevent re-entrant bugs
+  teReset();
+
+  //clear out any persistent subtitles
+  subReset();
+
+  if (singlePlayerGame) tutRemoveAllPointers();
+
+  if (multiPlayerGame)
+  {
+    SendInGameQuittingPacket(sigsPlayerIndex);
+    TransferCaptaincyGameEnded();
+    if (TitanActive)
     {
-        (void)glcActivate(TRUE);
+      titanPumpEngine();
     }
+    Sleep(100); // Give titan some time to handle this
 
-    //reset the colors schemes to prevent re-entrant bugs
-    teReset();
-
-    //clear out any persistent subtitles
-    subReset();
-
-    if (singlePlayerGame)
-        tutRemoveAllPointers();
-
-    if (multiPlayerGame)
+    if (TitanActive)
     {
-        SendInGameQuittingPacket(sigsPlayerIndex);
-        TransferCaptaincyGameEnded();
-        if (TitanActive)
-        {
-            titanPumpEngine();
-        }
-        Sleep(100);     // Give titan some time to handle this
-
-        if (TitanActive)
-        {
-            titanGameEnded();
-        }
-        else
-        {
-            // later add other non-titan game ended callbacks
-        }
+      titanGameEnded();
     }
-
-    // reset player alliance information
-    for (index=0;index<MAX_MULTIPLAYER_PLAYERS;index++)
+    else
     {
-        universe.players[index].Allies = 0;
-        universe.players[index].AllianceProposals = 0;
-        universe.players[index].AllianceProposalsTimeout = 0;
+      // later add other non-titan game ended callbacks
     }
+  }
 
-    bobResetProperties();
+  // reset player alliance information
+  for (index = 0; index < MAX_MULTIPLAYER_PLAYERS; index++)
+  {
+    universe.players[index].Allies = 0;
+    universe.players[index].AllianceProposals = 0;
+    universe.players[index].AllianceProposalsTimeout = 0;
+  }
 
-    if (utyTest2(SS2_GameChat))
-    {
-        gcShutdown();
-        utyClear2(SS2_GameChat);
-    }
+  bobResetProperties();
 
-    writeGameStatsToFile(strGetString(strStatsGameEndStats));     //write game stats to a file for perusal
+  if (utyTest2(SS2_GameChat))
+  {
+    gcShutdown();
+    utyClear2(SS2_GameChat);
+  }
 
-    universeClosePlayers();
+  writeGameStatsToFile(strGetString(strStatsGameEndStats)); //write game stats to a file for perusal
 
-    rmResetStaticInfo();
+  universeClosePlayers();
 
-    hsStaticReset();
+  rmResetStaticInfo();
 
-    if (singlePlayerGame)
-    {
-        singlePlayerClose();
-    }
+  hsStaticReset();
 
-    if (utyTest2(SS2_GamePicker))
-    {
-        gpReset();
-    }
+  if (singlePlayerGame)
+  {
+    singlePlayerClose();
+  }
 
-    tacticsShutDown();
+  if (utyTest2(SS2_GamePicker))
+  {
+    gpReset();
+  }
 
-//    soundEventReset();
+  tacticsShutDown();
 
-    cloudReset();
+  //    soundEventReset();
 
-    nebReset();
+  cloudReset();
 
-    btgReset();
+  nebReset();
 
-    alodReset();
+  btgReset();
 
-    universeReset();
+  alodReset();
 
-    if (utyTest2(SS2_AIPlayer))
-    {
-        aiplayerShutdown();
-        utyClear2(SS2_AIPlayer);
-    }
+  universeReset();
 
-    netcheckClose();
+  if (utyTest2(SS2_AIPlayer))
+  {
+    aiplayerShutdown();
+    utyClear2(SS2_AIPlayer);
+  }
+
+  netcheckClose();
 
 #ifdef GOD_LIKE_SYNC_CHECKING
-    if(syncDumpOn)
-    {
-        godSyncShutDown();
-    }
+  if (syncDumpOn)
+  {
+    godSyncShutDown();
+  }
 #endif
 
-    if (playPackets)
-    {
-        recPackPlayClose();
-    }
+  if (playPackets)
+  {
+    recPackPlayClose();
+  }
 
-    if(tutorial==1)
-        tutUnInitialize();
+  if (tutorial == 1) tutUnInitialize();
 
-    pingAllPingsDelete();
+  pingAllPingsDelete();
 
-    universeStaticClose();
+  universeStaticClose();
 
-    universeSetZeroPlayers();
+  universeSetZeroPlayers();
 
-    selReset();
+  selReset();
 
-    ioUpdateShipTotals();
+  ioUpdateShipTotals();
 
-    globalsReset();
-    if (utyTest2(SS2_NetworkQueues))
-    {
-        autodownloadmapReset();
-        KeepAliveReset();
-        ResetQueue(&ProcessCmdPktQ);
-        ResetQueue(&ProcessSyncPktQ);
-        ResetQueue(&ProcessRequestedSyncPktQ);
-        ResetQueue(&ProcessCaptaincyPktQ);
-        ResetLastSyncPktsQ();
-    }
+  globalsReset();
+  if (utyTest2(SS2_NetworkQueues))
+  {
+    autodownloadmapReset();
+    KeepAliveReset();
+    ResetQueue(&ProcessCmdPktQ);
+    ResetQueue(&ProcessSyncPktQ);
+    ResetQueue(&ProcessRequestedSyncPktQ);
+    ResetQueue(&ProcessCaptaincyPktQ);
+    ResetLastSyncPktsQ();
+  }
 
-    rndSetClearColor(colBlack);
+  rndSetClearColor(colBlack);
 
-    trTextureDeleteAllUnregistered();
-    mrReset();                                              //reset the state of the main viewport region
+  trTextureDeleteAllUnregistered();
+  mrReset(); //reset the state of the main viewport region
 
-    if (utyTest(SSA_TaskBar))
-    {
-        tbShutdown();                                            //shut down the task bar
-        utyClear(SSA_TaskBar);
-    }
+  if (utyTest(SSA_TaskBar))
+  {
+    tbShutdown(); //shut down the task bar
+    utyClear(SSA_TaskBar);
+  }
 
-    //reset the scissor bars and fade out maintained by NIS's
-    nisScissorBarsReset();
+  //reset the scissor bars and fade out maintained by NIS's
+  nisScissorBarsReset();
 
-    //make sure the mouse is not erroneously clipped to anything
-    mouseClipToRect(NULL);
+  //make sure the mouse is not erroneously clipped to anything
+  mouseClipToRect(NULL);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2371,9 +2305,9 @@ void gameEnd(void)
     Outputs     :
     Return      : void
 ----------------------------------------------------------------------------*/
-void utyMultiplayerGameStart(char *name, featom *atom)
+void utyMultiplayerGameStart(char* name, featom* atom)
 {
-    mgStartMultiPlayerGameScreens(ghMainRegion,0,0,0, FALSE);
+  mgStartMultiPlayerGameScreens(ghMainRegion, 0, 0, 0, FALSE);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2383,11 +2317,11 @@ void utyMultiplayerGameStart(char *name, featom *atom)
     Outputs     : Why Credits of course
     Return      : void
 ----------------------------------------------------------------------------*/
-void utyShowCredits(char *name, featom *atom)
+void utyShowCredits(char* name, featom* atom)
 {
-    soundEventPlayMusic(RollCredits);
-    psModeBegin("Credits\\", PMF_Credits | PMF_LanguageSpecific | PMF_MusicTrack);
-    psScreenStart("Credits-button.cred");
+  soundEventPlayMusic(RollCredits);
+  psModeBegin("Credits\\", PMF_Credits | PMF_LanguageSpecific | PMF_MusicTrack);
+  psScreenStart("Credits-button.cred");
 }
 
 /*-----------------------------------------------------------------------------
@@ -2445,20 +2379,19 @@ void utyNewGameRace(char *name, featom *atom)
 #define DST_Bool8               4
 #define DST_StringOfSize        BIT8
 #define DST_StructOfSize        BIT16
+
 struct
 {
-    udword type;
-    void *data;
-}
-utyDemoStateTable[] =
-{
-    {DST_Bool, &smInstantTransition},
-    {DST_Real32, &taskTimeElapsed},
-    {DST_Bool, &determCompPlayer},
-    {DST_Bool, &noDefaultComputerPlayer},
-    {DST_Real32, &CAMERA_MOUSE_SENS},
-    {DST_Dword, &batGlobalFrequencyModifier},
-    {0, NULL},
+  udword type;
+  void* data;
+} utyDemoStateTable[] = {
+  {DST_Bool, &smInstantTransition},
+  {DST_Real32, &taskTimeElapsed},
+  {DST_Bool, &determCompPlayer},
+  {DST_Bool, &noDefaultComputerPlayer},
+  {DST_Real32, &CAMERA_MOUSE_SENS},
+  {DST_Dword, &batGlobalFrequencyModifier},
+  {0, NULL},
 };
 
 /*-----------------------------------------------------------------------------
@@ -2472,56 +2405,56 @@ utyDemoStateTable[] =
     Return      :
 ----------------------------------------------------------------------------*/
 #define BUFFER_GRANULARITY      256
-void utyPreDemoStateSaveCB(ubyte **buffer, sdword *length)
+
+void utyPreDemoStateSaveCB(ubyte** buffer, sdword* length)
 {
-    ubyte *stateBuffer, *newPointer;
-    sdword bufferLength = BUFFER_GRANULARITY, bufferPos, index, newSize, newType;
+  ubyte *stateBuffer, *newPointer;
+  sdword bufferLength = BUFFER_GRANULARITY, bufferPos, index, newSize, newType;
 
-    stateBuffer = memAlloc(BUFFER_GRANULARITY, "PreDemoState", Pyrophoric);
+  stateBuffer = memAlloc(BUFFER_GRANULARITY, "PreDemoState", Pyrophoric);
 
-    for (index = bufferPos = 0; utyDemoStateTable[index].data != NULL; index++)
+  for (index = bufferPos = 0; utyDemoStateTable[index].data != NULL; index++)
+  {
+    newPointer = utyDemoStateTable[index].data; //default pointer
+    newType = utyDemoStateTable[index].type; //default type
+    if (utyDemoStateTable[index].type >= DST_StructOfSize)
     {
-        newPointer = utyDemoStateTable[index].data;         //default pointer
-        newType = utyDemoStateTable[index].type;            //default type
-        if (utyDemoStateTable[index].type >= DST_StructOfSize)
-        {                                                   //save a structure of a given size
-            newSize = utyDemoStateTable[index].type - DST_StructOfSize;
-        }
-        else
-        {
-            switch (utyDemoStateTable[index].type)
-            {                                               //save default types of know sizes
-                case DST_Dword:
-                case DST_Bool:
-                case DST_Real32:
-                    newSize = sizeof(udword);
-                    break;
-                case DST_Byte:
-                case DST_Bool8:
-                    newSize = sizeof(ubyte);
-                    break;
-                case DST_StringOfSize:
-                    newPointer = *((ubyte **)utyDemoStateTable[index].data);
-                    newSize = strlen((char *)newPointer) + 1;
-                    newType = DST_StringOfSize + newSize;
-                    break;
-                default:
-                    dbgAssert(FALSE);
-            }
-        }
-        if (bufferPos + newSize + sizeof(udword) >= bufferLength)
-        {                                                   //we may bave to grow out the buffer
-            bufferLength = max(bufferLength + BUFFER_GRANULARITY, bufferPos + newSize + sizeof(udword));
-            stateBuffer = memRealloc(stateBuffer, bufferLength, "REDemoState", Pyrophoric);
-        }
-        *((sdword *)(stateBuffer + bufferPos)) = newType;
-        bufferPos += sizeof(udword);
-        memcpy(stateBuffer + bufferPos, newPointer, newSize);//copy the data of given type
-        bufferPos += newSize;
+      //save a structure of a given size
+      newSize = utyDemoStateTable[index].type - DST_StructOfSize;
     }
+    else
+    {
+      switch (utyDemoStateTable[index].type)
+      {
+      //save default types of know sizes
+      case DST_Dword:
+      case DST_Bool:
+      case DST_Real32: newSize = sizeof(udword);
+        break;
+      case DST_Byte:
+      case DST_Bool8: newSize = sizeof(ubyte);
+        break;
+      case DST_StringOfSize: newPointer = *((ubyte**)utyDemoStateTable[index].data);
+        newSize = strlen((char*)newPointer) + 1;
+        newType = DST_StringOfSize + newSize;
+        break;
+      default: dbgAssert(FALSE);
+      }
+    }
+    if (bufferPos + newSize + sizeof(udword) >= bufferLength)
+    {
+      //we may bave to grow out the buffer
+      bufferLength = max(bufferLength + BUFFER_GRANULARITY, bufferPos + newSize + sizeof(udword));
+      stateBuffer = memRealloc(stateBuffer, bufferLength, "REDemoState", Pyrophoric);
+    }
+    *((sdword*)(stateBuffer + bufferPos)) = newType;
+    bufferPos += sizeof(udword);
+    memcpy(stateBuffer + bufferPos, newPointer, newSize); //copy the data of given type
+    bufferPos += newSize;
+  }
 
-    *buffer = stateBuffer;
-    *length = bufferPos;
+  *buffer = stateBuffer;
+  *length = bufferPos;
 }
 
 /*-----------------------------------------------------------------------------
@@ -2533,43 +2466,45 @@ void utyPreDemoStateSaveCB(ubyte **buffer, sdword *length)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyPreDemoStateLoad(ubyte *stateBuffer, sdword stateSize)
+void utyPreDemoStateLoad(ubyte* stateBuffer, sdword stateSize)
 {
-    sdword index, statePos, type, sizeToRead;
-    ubyte *readTo;
+  sdword index, statePos, type, sizeToRead;
+  ubyte* readTo;
 
-    for (index = statePos = 0; utyDemoStateTable[index].data != NULL && statePos < stateSize; index++)
-    {                                                       //scan through items in table
-        type = *((sdword *)(stateBuffer + statePos));       //read in the type dword
-        statePos += sizeof(sdword);
-        readTo = utyDemoStateTable[index].data;             //default read address
-        if (type > DST_StructOfSize)
-        {                                                   //it's a structure; figure a size
-            sizeToRead = type - DST_StructOfSize;
-        }
-        else if (type > DST_StringOfSize)
-        {                                                   //it's a string; figure a size
-            sizeToRead = type - DST_StringOfSize;
-            readTo = *((ubyte **)readTo);
-        }
-        else
-        {                                                   //default types (dwords and bytes)
-            switch (type)
-            {
-                case DST_Dword:
-                case DST_Bool:
-                case DST_Real32:
-                    sizeToRead = sizeof(udword);
-                    break;
-                case DST_Byte:
-                case DST_Bool8:
-                    sizeToRead = sizeof(ubyte);
-                    break;
-            }
-        }
-        memcpy(readTo, stateBuffer + statePos, sizeToRead); //copy the data to where it should go
-        statePos += sizeToRead;                             //increment the buffer index
+  for (index = statePos = 0; utyDemoStateTable[index].data != NULL && statePos < stateSize; index++)
+  {
+    //scan through items in table
+    type = *((sdword*)(stateBuffer + statePos)); //read in the type dword
+    statePos += sizeof(sdword);
+    readTo = utyDemoStateTable[index].data; //default read address
+    if (type > DST_StructOfSize)
+    {
+      //it's a structure; figure a size
+      sizeToRead = type - DST_StructOfSize;
     }
+    else if (type > DST_StringOfSize)
+    {
+      //it's a string; figure a size
+      sizeToRead = type - DST_StringOfSize;
+      readTo = *((ubyte**)readTo);
+    }
+    else
+    {
+      //default types (dwords and bytes)
+      switch (type)
+      {
+      case DST_Dword:
+      case DST_Bool:
+      case DST_Real32: sizeToRead = sizeof(udword);
+        break;
+      case DST_Byte:
+      case DST_Bool8: sizeToRead = sizeof(ubyte);
+        break;
+      }
+    }
+    memcpy(readTo, stateBuffer + statePos, sizeToRead); //copy the data to where it should go
+    statePos += sizeToRead; //increment the buffer index
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -2580,15 +2515,16 @@ void utyPreDemoStateLoad(ubyte *stateBuffer, sdword stateSize)
     Return      :
 ----------------------------------------------------------------------------*/
 //these variables store the backup of options saved for demo playback
-ubyte *utyDemoOptionsSaved = NULL;
+ubyte* utyDemoOptionsSaved = NULL;
 sdword utyDemoOptionsLength = 0;
 //position of mouse when the baby callback was created
 sdword utyDemoWaitMouseX;
 sdword utyDemoWaitMouseY;
-void utyPreDemoStateLoadCB(ubyte *stateBuffer, sdword stateSize)
+
+void utyPreDemoStateLoadCB(ubyte* stateBuffer, sdword stateSize)
 {
-    utyPreDemoStateSaveCB(&utyDemoOptionsSaved, &utyDemoOptionsLength);//put options somewhere to be restored later
-    utyPreDemoStateLoad(stateBuffer, stateSize);            //now load the options from disk
+  utyPreDemoStateSaveCB(&utyDemoOptionsSaved, &utyDemoOptionsLength); //put options somewhere to be restored later
+  utyPreDemoStateLoad(stateBuffer, stateSize); //now load the options from disk
 }
 
 /*-----------------------------------------------------------------------------
@@ -2600,26 +2536,27 @@ void utyPreDemoStateLoadCB(ubyte *stateBuffer, sdword stateSize)
 ----------------------------------------------------------------------------*/
 void utyDemoFinishedCB(void)
 {
-    utyPreDemoStateLoad(utyDemoOptionsSaved, utyDemoOptionsLength);
-    memFree(utyDemoOptionsSaved);
-    utyDemoOptionsSaved = NULL;
-    utyDemoOptionsLength = 0;
+  utyPreDemoStateLoad(utyDemoOptionsSaved, utyDemoOptionsLength);
+  memFree(utyDemoOptionsSaved);
+  utyDemoOptionsSaved = NULL;
+  utyDemoOptionsLength = 0;
 #if DEM_INTERRUPTABLE
-    if (!demPlaybackInterrupted)
+  if (!demPlaybackInterrupted)
 #endif
-    {                                                       //if demo ended normally, i.e. was not interrupted
-        if (gameIsRunning)
-        {
-            //... if game is running, end the game
-            utyGameQuitToMain(NULL, NULL);
-        }
-        else
-        {
-            //... if not at main screen, go to main screen
-            feAllScreensDelete();
-            feScreenStart(ghMainRegion, "Main_game_screen");
-        }
+  {
+    //if demo ended normally, i.e. was not interrupted
+    if (gameIsRunning)
+    {
+      //... if game is running, end the game
+      utyGameQuitToMain(NULL, NULL);
     }
+    else
+    {
+      //... if not at main screen, go to main screen
+      feAllScreensDelete();
+      feScreenStart(ghMainRegion, "Main_game_screen");
+    }
+  }
 }
 
 #if DEM_AUTO_DEMO
@@ -2710,9 +2647,8 @@ bool utyDemoAutoPlay(udword num, void* data, struct BabyCallBack* baby)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySinglePlayerOptions(char *name, featom *atom)
+void utySinglePlayerOptions(char* name, featom* atom)
 {
-
 #if defined(Downloadable)
 
     featom *bitchatom;
@@ -2739,24 +2675,24 @@ void utySinglePlayerOptions(char *name, featom *atom)
     }
 #endif //DEM_AUTO_DEMO
 #else //defined(DLPublicBeta)
-    if (FEFIRSTCALL(atom))
-    {
+  if (FEFIRSTCALL(atom))
+  {
 #if DEM_AUTO_DEMO
         //prepare to auto-play a demo after a period of time
         utyDemoWaitMouseX = mouseCursorX();
         utyDemoWaitMouseY = mouseCursorY();
         taskCallBackRegister(utyDemoAutoPlay, 0, NULL, demAutoDemoWaitTime);
 #endif //DEM_AUTO_DEMO
-        return;
-    }
+    return;
+  }
 #if MAIN_Password
     if (mainSinglePlayerEnabled)
 #endif
-    {
-        feScreenDisappear(NULL,NULL);
+  {
+    feScreenDisappear(NULL,NULL);
 
-        feScreenStart(ghMainRegion, "Create_new_game");
-    }
+    feScreenStart(ghMainRegion, "Create_new_game");
+  }
 #if MAIN_Password
     else
     {
@@ -2773,11 +2709,11 @@ void utySinglePlayerOptions(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySinglePlayerGame(char *name, featom *atom)
+void utySinglePlayerGame(char* name, featom* atom)
 {
-    feScreenDisappear(NULL,NULL);
+  feScreenDisappear(NULL,NULL);
 
-    feScreenStart(ghMainRegion, "Create_new_game");
+  feScreenStart(ghMainRegion, "Create_new_game");
 }
 
 /*-----------------------------------------------------------------------------
@@ -2787,74 +2723,44 @@ void utySinglePlayerGame(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySelectSinglePlayerGame(char *name, featom *atom)
+void utySelectSinglePlayerGame(char* name, featom* atom)
 {
-    gpGamePick("S");
+  gpGamePick("S");
 }
 
-void utyLoadSinglePlayerGameGivenFilename(char *filename)
+void utyLoadSinglePlayerGameGivenFilename(char* filename)
 {
-    cpResetRegions();
+  cpResetRegions();
 
-    dbgMessagef("\nNew single player game being loaded");
-    feAllScreensDelete();
-/*
-    if (nisEnabled && utyTeaserPlaying != NULL)
-    {
-        mouseCursorShow();
-        utyTeaserEnd();
-    }
-*/
-    singlePlayerGame = TRUE;
-    //objectivesShown = TRUE;
+  dbgMessagef("\nNew single player game being loaded");
+  feAllScreensDelete();
+  /*
+      if (nisEnabled && utyTeaserPlaying != NULL)
+      {
+          mouseCursorShow();
+          utyTeaserEnd();
+      }
+  */
+  singlePlayerGame = TRUE;
+  //objectivesShown = TRUE;
 
-    if (!(tutorial==TUTORIAL_ONLY))
-    {
-        tutorial = TUTORIAL_SINGLEPLAYER;
-    }
+  if (!(tutorial == TUTORIAL_ONLY))
+  {
+    tutorial = TUTORIAL_SINGLEPLAYER;
+  }
 
-    singlePlayerInit();
+  singlePlayerInit();
 
-    horseRaceInit();
-    gameStart(filename);
-    horseRaceShutdown();
+  horseRaceInit();
+  gameStart(filename);
+  horseRaceShutdown();
 
-    if (hrAbortLoadingGame)
-    {
-        utyGameQuitToMain(NULL,NULL);
-        hrAbortLoadingGame = FALSE;
-    }
-    else
-        singlePlayerPostInit(TRUE);
-}
-
-/*-----------------------------------------------------------------------------
-    Name        : utyLoadSinglePlayerGame
-    Description :
-    Inputs      :
-    Outputs     :
-    Return      :
-----------------------------------------------------------------------------*/
-void utyLoadSinglePlayerGame(char *name, featom *atom)
-{
-    char filename[100];
-    sdword verifysavename;
-
-    if (!gpGetGameName(name,atom,filename))
-    {
-        return;
-    }
-
-    if ((verifysavename = VerifySaveFile(filename)) != VERIFYSAVEFILE_OK)
-    {
-        if (verifysavename == VERIFYSAVEFILE_BADVERSION)
-            GeneralMessageBox(strGetString(strErrorInvalidSaveGameFileVersion),NULL);
-        else
-            GeneralMessageBox(strGetString(strErrorInvalidSaveGameFile),NULL);
-        return;
-    }
-
-    utyLoadSinglePlayerGameGivenFilename(filename);
+  if (hrAbortLoadingGame)
+  {
+    utyGameQuitToMain(NULL,NULL);
+    hrAbortLoadingGame = FALSE;
+  }
+  else singlePlayerPostInit(TRUE);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2864,16 +2770,44 @@ void utyLoadSinglePlayerGame(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyLoadMultiSinglePlayerGame(char *name, featom *atom)
+void utyLoadSinglePlayerGame(char* name, featom* atom)
 {
-    if (gpLoadSinglePlayerGame)
-    {
-        utyLoadSinglePlayerGame(name,atom);
-    }
-    else
-    {
-        utyLoadMultiPlayerGame(name,atom);
-    }
+  char filename[100];
+  sdword verifysavename;
+
+  if (!gpGetGameName(name, atom, filename))
+  {
+    return;
+  }
+
+  if ((verifysavename = VerifySaveFile(filename)) != VERIFYSAVEFILE_OK)
+  {
+    if (verifysavename == VERIFYSAVEFILE_BADVERSION) GeneralMessageBox(
+      strGetString(strErrorInvalidSaveGameFileVersion),NULL);
+    else GeneralMessageBox(strGetString(strErrorInvalidSaveGameFile),NULL);
+    return;
+  }
+
+  utyLoadSinglePlayerGameGivenFilename(filename);
+}
+
+/*-----------------------------------------------------------------------------
+    Name        : utyLoadSinglePlayerGame
+    Description :
+    Inputs      :
+    Outputs     :
+    Return      :
+----------------------------------------------------------------------------*/
+void utyLoadMultiSinglePlayerGame(char* name, featom* atom)
+{
+  if (gpLoadSinglePlayerGame)
+  {
+    utyLoadSinglePlayerGame(name, atom);
+  }
+  else
+  {
+    utyLoadMultiPlayerGame(name, atom);
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -2883,38 +2817,38 @@ void utyLoadMultiSinglePlayerGame(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySelectMultiPlayerGame(char *name, featom *atom)
+void utySelectMultiPlayerGame(char* name, featom* atom)
 {
-    gpGamePick("M");
+  gpGamePick("M");
 }
 
-void utyLoadMultiPlayerGameGivenFilename(char *filename)
+void utyLoadMultiPlayerGameGivenFilename(char* filename)
 {
-    dbgAssert(startingGame == FALSE);
+  dbgAssert(startingGame == FALSE);
 
-    dbgMessagef("\nNew game started");
-    startingGame = TRUE;
+  dbgMessagef("\nNew game started");
+  startingGame = TRUE;
 
-    if (mgRunning)
-    {
-        mgShutdownMultiPlayerGameScreens();
-    }
+  if (mgRunning)
+  {
+    mgShutdownMultiPlayerGameScreens();
+  }
 
-    feAllScreensDelete();
+  feAllScreensDelete();
 
-    dbgAssert(!multiPlayerGame);        // don't allow loading of network games
+  dbgAssert(!multiPlayerGame); // don't allow loading of network games
 
-    singlePlayerInit();
+  singlePlayerInit();
 
-    horseRaceInit();
-    gameStart(filename);
-    horseRaceShutdown();
+  horseRaceInit();
+  gameStart(filename);
+  horseRaceShutdown();
 
-    if (hrAbortLoadingGame)
-    {
-        utyGameQuitToMain(NULL,NULL);
-        hrAbortLoadingGame = FALSE;
-    }
+  if (hrAbortLoadingGame)
+  {
+    utyGameQuitToMain(NULL,NULL);
+    hrAbortLoadingGame = FALSE;
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -2924,26 +2858,25 @@ void utyLoadMultiPlayerGameGivenFilename(char *filename)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyLoadMultiPlayerGame(char *name, featom *atom)
+void utyLoadMultiPlayerGame(char* name, featom* atom)
 {
-    char filename[100];
-    sdword verifysavename;
+  char filename[100];
+  sdword verifysavename;
 
-    if (!gpGetGameName(name,atom,filename))
-    {
-        return;
-    }
+  if (!gpGetGameName(name, atom, filename))
+  {
+    return;
+  }
 
-    if ((verifysavename = VerifySaveFile(filename)) != VERIFYSAVEFILE_OK)
-    {
-        if (verifysavename == VERIFYSAVEFILE_BADVERSION)
-            GeneralMessageBox(strGetString(strErrorInvalidSaveGameFileVersion),NULL);
-        else
-            GeneralMessageBox(strGetString(strErrorInvalidSaveGameFile),NULL);
-        return;
-    }
+  if ((verifysavename = VerifySaveFile(filename)) != VERIFYSAVEFILE_OK)
+  {
+    if (verifysavename == VERIFYSAVEFILE_BADVERSION) GeneralMessageBox(
+      strGetString(strErrorInvalidSaveGameFileVersion),NULL);
+    else GeneralMessageBox(strGetString(strErrorInvalidSaveGameFile),NULL);
+    return;
+  }
 
-    utyLoadMultiPlayerGameGivenFilename(filename);
+  utyLoadMultiPlayerGameGivenFilename(filename);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2953,13 +2886,13 @@ void utyLoadMultiPlayerGame(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyBackFromSinglePlayerOptions(char *name, featom *atom)
+void utyBackFromSinglePlayerOptions(char* name, featom* atom)
 {
-    cpResetRegions();
+  cpResetRegions();
 
-    feScreenDisappear(NULL,NULL);
+  feScreenDisappear(NULL,NULL);
 
-    feScreenStart(ghMainRegion, "Main_game_screen");
+  feScreenStart(ghMainRegion, "Main_game_screen");
 }
 
 /*-----------------------------------------------------------------------------
@@ -2971,9 +2904,9 @@ void utyBackFromSinglePlayerOptions(char *name, featom *atom)
 ----------------------------------------------------------------------------*/
 void utyStartTutorial(char* name, featom* atom)
 {
-    forceSP = TRUE;
-    tutorial = 1;
-    utySinglePlayerGameStart(name, atom);
+  forceSP = TRUE;
+  tutorial = 1;
+  utySinglePlayerGameStart(name, atom);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2985,9 +2918,9 @@ void utyStartTutorial(char* name, featom* atom)
 ----------------------------------------------------------------------------*/
 void utyStartSinglePlayer(char* name, featom* atom)
 {
-    forceSP = TRUE;
-    needtutorial = FALSE;
-    utySinglePlayerGameStart(name, atom);
+  forceSP = TRUE;
+  needtutorial = FALSE;
+  utySinglePlayerGameStart(name, atom);
 }
 
 /*-----------------------------------------------------------------------------
@@ -2999,9 +2932,9 @@ void utyStartSinglePlayer(char* name, featom* atom)
 ----------------------------------------------------------------------------*/
 void utyStartSkirmish(char* name, featom* atom)
 {
-    forceSP = TRUE;
-    needtutorial = FALSE;
-    utyNewGameStart(name, atom);
+  forceSP = TRUE;
+  needtutorial = FALSE;
+  utyNewGameStart(name, atom);
 }
 
 /*-----------------------------------------------------------------------------
@@ -3011,62 +2944,59 @@ void utyStartSkirmish(char* name, featom* atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySinglePlayerGameStart(char *name, featom *atom)
+void utySinglePlayerGameStart(char* name, featom* atom)
 {
-    cpResetRegions();
+  cpResetRegions();
 
-    if (_stricmp(name, "Tutorial1") == 0)
-    {
-        forceSP = TRUE;
-    }
+  if (_stricmp(name, "Tutorial1") == 0)
+  {
+    forceSP = TRUE;
+  }
 
-    if ((!forceSP) &&
-        (gpCountTrainingSavegames() == 0) &&
-        (needtutorial))
-    {
-        feScreenStart(ghMainRegion, "Tutorial_Alert");
-        return;
-    }
+  if ((!forceSP) && (gpCountTrainingSavegames() == 0) && (needtutorial))
+  {
+    feScreenStart(ghMainRegion, "Tutorial_Alert");
+    return;
+  }
 
-    dbgMessagef("\nNew single player game started");
-    feAllScreensDelete();
+  dbgMessagef("\nNew single player game started");
+  feAllScreensDelete();
 
-    forceSP = FALSE;
-/*
-    if (nisEnabled && utyTeaserPlaying != NULL)
-    {
-        mouseCursorShow();
-        utyTeaserEnd();
-    }
-*/
-    singlePlayerGame = TRUE;
-    //objectivesShown = TRUE;
+  forceSP = FALSE;
+  /*
+      if (nisEnabled && utyTeaserPlaying != NULL)
+      {
+          mouseCursorShow();
+          utyTeaserEnd();
+      }
+  */
+  singlePlayerGame = TRUE;
+  //objectivesShown = TRUE;
 
-    if (!(tutorial==TUTORIAL_ONLY))
-    {
-        tutorial = TUTORIAL_SINGLEPLAYER;
-    }
+  if (!(tutorial == TUTORIAL_ONLY))
+  {
+    tutorial = TUTORIAL_SINGLEPLAYER;
+  }
 
+  numPlayers = 2; // player 1 is always computer (pirates, opposite race, whatever)
+  curPlayer = 0; // player 0 is human
+  strcpy(playerNames[0], "Player");
 
-    numPlayers = 2;     // player 1 is always computer (pirates, opposite race, whatever)
-    curPlayer = 0;      // player 0 is human
-    strcpy(playerNames[0],"Player");
+  singlePlayerInit();
 
-    singlePlayerInit();
+  horseRaceInit();
+  gameStart(NULL);
+  horseRaceShutdown();
 
-    horseRaceInit();
-    gameStart(NULL);
-    horseRaceShutdown();
-
-    if (hrAbortLoadingGame)
-    {
-        utyGameQuitToMain(NULL,NULL);
-        hrAbortLoadingGame = FALSE;
-    }
-    else
-    {
-        singlePlayerPostInit(FALSE);
-    }
+  if (hrAbortLoadingGame)
+  {
+    utyGameQuitToMain(NULL,NULL);
+    hrAbortLoadingGame = FALSE;
+  }
+  else
+  {
+    singlePlayerPostInit(FALSE);
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -3076,13 +3006,13 @@ void utySinglePlayerGameStart(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyBackFromSinglePlayer(char *name, featom *atom)
+void utyBackFromSinglePlayer(char* name, featom* atom)
 {
-    cpResetRegions();
+  cpResetRegions();
 
-    feScreenDisappear(NULL,NULL);
+  feScreenDisappear(NULL,NULL);
 
-    feScreenStart(ghMainRegion, "Single_player_options");
+  feScreenStart(ghMainRegion, "Single_player_options");
 }
 
 /*-----------------------------------------------------------------------------
@@ -3092,9 +3022,9 @@ void utyBackFromSinglePlayer(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyNewGameStart(char *name, featom *atom)
+void utyNewGameStart(char* name, featom* atom)
 {
-    udword i,j;
+  udword i, j;
 
 #if defined(DLPublicBeta)
     //disable this function in demos
@@ -3108,168 +3038,164 @@ void utyNewGameStart(char *name, featom *atom)
         dbgFatal(DBG_Loc, "CRC (Cyclic Redundancy Check)");
     }
 #endif
-    if (FEFIRSTCALL(atom))
+  if (FEFIRSTCALL(atom))
+  {
+    return;
+  }
+  if ((!forceSP) && (!multiPlayerGame) && (gpCountTrainingSavegames() == 0) && (needtutorial))
+  {
+    feScreenStart(ghMainRegion, "Tutorial_Skirmish_Alert");
+    return;
+  }
+
+  if (!multiPlayerGame) // moved up so that check if minplayers too low can be made before feAllScreensDelete, etc
+  {
+    if ((!recordplayPacketsInGame) && (playPackets))
     {
-        return;
+      netcheckInit();
+      recPackPlayInit(); // sets numPlayers, curPlayer
     }
-    if ((!forceSP) &&
-        (!multiPlayerGame) &&
-        (gpCountTrainingSavegames() == 0) &&
-        (needtutorial))
+    else if (!noDefaultComputerPlayer)
     {
-        feScreenStart(ghMainRegion, "Tutorial_Skirmish_Alert");
-        return;
-    }
-
-    if (!multiPlayerGame)       // moved up so that check if minplayers too low can be made before feAllScreensDelete, etc
-    {
-        if ((!recordplayPacketsInGame) && (playPackets))
-        {
-            netcheckInit();
-            recPackPlayInit();      // sets numPlayers, curPlayer
-        }
-        else if (!noDefaultComputerPlayer)
-        {
-            numPlayers = 1 + tpGameCreated.numComputers;
-            for (i=1;i<tpGameCreated.numComputers+1;i++)
-            {
-                ComputerPlayerEnabled[i] = TRUE;
-            }
-            curPlayer = 0;
-        }
-        else
-        {
-            numPlayers = singleMachineNumPlayers;
-            curPlayer = 0;
-        }
-
-        if ((!singlePlayerGame) && (spScenarios[spCurrentSelected].minplayers > (numPlayers)))
-        {
-            char str[200];
-
-            sprintf(str,strGetString(strMinNumPlayersRequired),spScenarios[spCurrentSelected].minplayers);
-            mgPrepareMessageBox(str,NULL);
-            mgShowScreen(MGS_Message_Box,FALSE);
-            return;
-        }
-    }
-
-    forceSP = FALSE;
-
-    dbgAssert(startingGame == FALSE);
-
-    dbgMessagef("\nNew game started");
-    startingGame = TRUE;
-
-    if (mgRunning)
-    {
-        mgShutdownMultiPlayerGameScreens();
-    }
-
-    feAllScreensDelete();
-    if (multiPlayerGame)
-    {
-        for (i=0;i<TOTAL_NUM_SHIPS;i++)
-        {
-            shiplagtotals[i] = 0;
-        }
-
-        dbgMessagef("\nsigsPlayerIndex %d",sigsPlayerIndex);
-        for (i=0;i<MAX_MULTIPLAYER_PLAYERS;i++)
-        {
-            playersReadyToGo[i] = FALSE;
-        }
-        numPlayers = (uword)sigsNumPlayers;
-        curPlayer = (uword)sigsPlayerIndex;
-        netcheckInit();
-
-#ifdef GOD_LIKE_SYNC_CHECKING
-        if(syncDumpOn)
-        {
-            godSyncInit();
-        }
-#endif
-
-        if (!recordplayPacketsInGame)
-        {
-            if (playPackets)
-            {
-                recPackPlayInit();      // sets numPlayers, curPlayer
-            }
-            else if (recordPackets)
-            {
-                recPackRecordInit();
-            }
-        }
-
-//        if (!noDefaultComputerPlayer)
-//        {
-            if (tpGameCreated.numComputers>0)
-            {
-                // ditribute the computer players in a round robin fashion
-                j=0;
-                for (i=numPlayers; i<numPlayers + tpGameCreated.numComputers; i++)
-                {
-                    if (j==sigsPlayerIndex)
-                    {
-                        ComputerPlayerEnabled[i] = TRUE;
-                    }
-                    ComputerPlayerOn[i] = j;
-                    j++;
-                    if (j > numPlayers-1)
-                    {
-                        j = 0;
-                    }
-                }
-
-                numPlayers += tpGameCreated.numComputers;
-            }
-  //      }
-
-        singlePlayerInit();
-
-        startingGameState = CHECK_AUTODOWNLOAD_MAP;
-        if (numPlayers == 1)
-        {
-            multiPlayerGameUnderWay = TRUE;
-        }
+      numPlayers = 1 + tpGameCreated.numComputers;
+      for (i = 1; i < tpGameCreated.numComputers + 1; i++)
+      {
+        ComputerPlayerEnabled[i] = TRUE;
+      }
+      curPlayer = 0;
     }
     else
     {
-        for (i=0;i<numPlayers;i++)
-        {
-            if (ComputerPlayerEnabled[i])
-            {
-                sprintf(playerNames[i], "%s %i", strGetString(strComputerName), i);
-            }
-            else
-            {
-                strcpy(playerNames[i],utyName);
-            }
-        }
-
-        singlePlayerInit();
-
-        horseRaceInit();
-        gameStart(NULL);
-        horseRaceShutdown();
-
-        if (hrAbortLoadingGame)
-        {
-            utyGameQuitToMain(NULL,NULL);
-            hrAbortLoadingGame = FALSE;
-        }
+      numPlayers = singleMachineNumPlayers;
+      curPlayer = 0;
     }
-#ifdef DEBUG_GAME_STATS
-        if(statLogOn)
-        {
-            if(multiPlayerGame)
-            {
-                gameStatsInitLog();
-            }
-        }
+
+    if ((!singlePlayerGame) && (spScenarios[spCurrentSelected].minplayers > (numPlayers)))
+    {
+      char str[200];
+
+      sprintf(str,strGetString(strMinNumPlayersRequired), spScenarios[spCurrentSelected].minplayers);
+      mgPrepareMessageBox(str,NULL);
+      mgShowScreen(MGS_Message_Box,FALSE);
+      return;
+    }
+  }
+
+  forceSP = FALSE;
+
+  dbgAssert(startingGame == FALSE);
+
+  dbgMessagef("\nNew game started");
+  startingGame = TRUE;
+
+  if (mgRunning)
+  {
+    mgShutdownMultiPlayerGameScreens();
+  }
+
+  feAllScreensDelete();
+  if (multiPlayerGame)
+  {
+    for (i = 0; i < TOTAL_NUM_SHIPS; i++)
+    {
+      shiplagtotals[i] = 0;
+    }
+
+    dbgMessagef("\nsigsPlayerIndex %d", sigsPlayerIndex);
+    for (i = 0; i < MAX_MULTIPLAYER_PLAYERS; i++)
+    {
+      playersReadyToGo[i] = FALSE;
+    }
+    numPlayers = (uword)sigsNumPlayers;
+    curPlayer = (uword)sigsPlayerIndex;
+    netcheckInit();
+
+#ifdef GOD_LIKE_SYNC_CHECKING
+    if (syncDumpOn)
+    {
+      godSyncInit();
+    }
 #endif
 
+    if (!recordplayPacketsInGame)
+    {
+      if (playPackets)
+      {
+        recPackPlayInit(); // sets numPlayers, curPlayer
+      }
+      else if (recordPackets)
+      {
+        recPackRecordInit();
+      }
+    }
+
+    //        if (!noDefaultComputerPlayer)
+    //        {
+    if (tpGameCreated.numComputers > 0)
+    {
+      // ditribute the computer players in a round robin fashion
+      j = 0;
+      for (i = numPlayers; i < numPlayers + tpGameCreated.numComputers; i++)
+      {
+        if (j == sigsPlayerIndex)
+        {
+          ComputerPlayerEnabled[i] = TRUE;
+        }
+        ComputerPlayerOn[i] = j;
+        j++;
+        if (j > numPlayers - 1)
+        {
+          j = 0;
+        }
+      }
+
+      numPlayers += tpGameCreated.numComputers;
+    }
+    //      }
+
+    singlePlayerInit();
+
+    startingGameState = CHECK_AUTODOWNLOAD_MAP;
+    if (numPlayers == 1)
+    {
+      multiPlayerGameUnderWay = TRUE;
+    }
+  }
+  else
+  {
+    for (i = 0; i < numPlayers; i++)
+    {
+      if (ComputerPlayerEnabled[i])
+      {
+        sprintf(playerNames[i], "%s %i", strGetString(strComputerName), i);
+      }
+      else
+      {
+        strcpy(playerNames[i], utyName);
+      }
+    }
+
+    singlePlayerInit();
+
+    horseRaceInit();
+    gameStart(NULL);
+    horseRaceShutdown();
+
+    if (hrAbortLoadingGame)
+    {
+      utyGameQuitToMain(NULL,NULL);
+      hrAbortLoadingGame = FALSE;
+    }
+  }
+#ifdef DEBUG_GAME_STATS
+  if (statLogOn)
+  {
+    if (multiPlayerGame)
+    {
+      gameStatsInitLog();
+    }
+  }
+#endif
 }
 
 /*-----------------------------------------------------------------------------
@@ -3279,22 +3205,10 @@ void utyNewGameStart(char *name, featom *atom)
     Outputs     : Calls utyCloseOK
     Return      : void
 ----------------------------------------------------------------------------*/
-void utyGameQuit(char *name, featom *atom)
+void utyGameQuit(char* name, featom* atom)
 {
-    dbgMessagef("\nQuit game, baby!");
-#if defined(CGW) || defined(Downloadable) || defined(DLPublicBeta) || defined(OEM)
-    if (enableAVI)
-    {
-        psModeBegin("Plugscreens\\", PMF_CanSkip);
-        psScreenStart("BuyHomeworld0.plug");
-    }
-    else
-    {
-        utyCloseOK(NULL, 0, 0, 0);
-    }
-#else
-        utyCloseOK(NULL, 0, 0, 0);
-#endif
+  dbgMessagef("\nQuit game, baby!");
+  utyCloseOK(NULL, 0, 0, 0);
 }
 
 /*-----------------------------------------------------------------------------
@@ -3304,61 +3218,46 @@ void utyGameQuit(char *name, featom *atom)
     Outputs     : Calls utyCloseOK
     Return      : void
 ----------------------------------------------------------------------------*/
-void utyGameQuitToMain(char *name, featom *atom)
+void utyGameQuitToMain(char* name, featom* atom)
 {
-    bool networkgame=multiPlayerGame;
-    dbgMessagef("\nQuit to main menu!");
+  bool networkgame = multiPlayerGame;
+  dbgMessagef("\nQuit to main menu!");
 
-    feAllScreensDelete();
+  feAllScreensDelete();
 
-    soundEventStopMusic(1.0f);
-    soundEventPause(TRUE);
+  soundEventStopMusic(1.0f);
+  soundEventPause(TRUE);
 
-    gameEnd();
+  gameEnd();
 
-#if defined(CGW) || defined (Downloadable) || defined(DLPublicBeta) || defined(OEM)
-    if (utyPlugScreens && enableAVI)
+  if (utyCreditsSequence)
+  {
+    soundEventPlayMusic(RollCredits);
+    psModeBegin("Credits\\", PMF_Credits | PMF_LanguageSpecific | PMF_MusicTrack);
+    psScreenStart("Credits-GameEnd.cred");
+    utyCreditsSequence = FALSE;
+  }
+  else
+  {
+    soundEventPlayMusic(SOUND_FRONTEND_TRACK);
+  }
+  if (networkgame)
+  {
+    if (LANGame)
     {
-        psModeBegin("Plugscreens\\", PMF_CanSkip);
-        psScreenStart("BuyHomeworld0.plug");
-        soundEventPlayMusic(SOUND_FRONTEND_TRACK);
-        utyPlugScreens = FALSE;
-        return;
+      lgStartMultiPlayerLANGameScreens(ghMainRegion, 0, 0, 0, TRUE);
     }
     else
     {
-        soundEventPlayMusic(SOUND_FRONTEND_TRACK);
+      mgStartMultiPlayerGameScreens(ghMainRegion, 0, 0, 0, TRUE);
     }
-#else
-    if (utyCreditsSequence)
-    {
-        soundEventPlayMusic(RollCredits);
-        psModeBegin("Credits\\", PMF_Credits | PMF_LanguageSpecific | PMF_MusicTrack);
-        psScreenStart("Credits-GameEnd.cred");
-        utyCreditsSequence = FALSE;
-    }
-    else
-    {
-        soundEventPlayMusic(SOUND_FRONTEND_TRACK);
-    }
-#endif
-    if (networkgame)
-    {
-        if (LANGame)
-        {
-            lgStartMultiPlayerLANGameScreens(ghMainRegion, 0, 0, 0, TRUE);
-        }
-        else
-        {
-            mgStartMultiPlayerGameScreens(ghMainRegion, 0, 0, 0, TRUE);
-        }
-    }
-    else
-    {
-        feScreenStart(ghMainRegion, "Main_game_screen");
-    }
-    soundEventPause(FALSE);
-    soundEventUpdate();
+  }
+  else
+  {
+    feScreenStart(ghMainRegion, "Main_game_screen");
+  }
+  soundEventPause(FALSE);
+  soundEventUpdate();
 }
 
 /*-----------------------------------------------------------------------------
@@ -3387,14 +3286,14 @@ void utyGameQuitToPlugScreens(void)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyInGameCancel(char *name, featom *atom)
+void utyInGameCancel(char* name, featom* atom)
 {
-    if (!multiPlayerGame)
-    {
-        universePause = FALSE;      // unpause game
-    }
+  if (!multiPlayerGame)
+  {
+    universePause = FALSE; // unpause game
+  }
 
-    feScreenDisappear(name,atom);
+  feScreenDisappear(name, atom);
 }
 
 /*-----------------------------------------------------------------------------
@@ -3404,9 +3303,9 @@ void utyInGameCancel(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyInGameLoad(char *name, featom *atom)
+void utyInGameLoad(char* name, featom* atom)
 {
-/* This is where we actually load the game */
+  /* This is where we actually load the game */
 }
 
 /*-----------------------------------------------------------------------------
@@ -3416,12 +3315,10 @@ void utyInGameLoad(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utyInGameSave(char *name, featom *atom)
+void utyInGameSave(char* name, featom* atom)
 {
-/* This is where we actually save the game */
+  /* This is where we actually save the game */
 }
-
-
 
 /*-----------------------------------------------------------------------------
     Name        : utyInGameSave
@@ -3430,12 +3327,10 @@ void utyInGameSave(char *name, featom *atom)
     Outputs     :
     Return      :
 ----------------------------------------------------------------------------*/
-void utySaveRecordedGame(char *name, featom *atom)
+void utySaveRecordedGame(char* name, featom* atom)
 {
-/* This is where we start the recording */
+  /* This is where we start the recording */
 }
-
-
 
 /*-----------------------------------------------------------------------------
     Name        : utyFrontEndDataLoad
@@ -3447,19 +3342,19 @@ void utySaveRecordedGame(char *name, featom *atom)
 ----------------------------------------------------------------------------*/
 void utyFrontEndDataLoad(void)
 {
-    sdword index;
+  sdword index;
 
-    ghDefaultFont = frFontRegister("default.hff");          //load in the default font
-    fontMakeCurrent(ghDefaultFont);                         //make default font current
+  ghDefaultFont = frFontRegister("default.hff"); //load in the default font
+  fontMakeCurrent(ghDefaultFont); //make default font current
 
-    for (index = 0; utyFrontEndFiles[index] != NULL; index++)
-    {
-        utyFrontEndFiles[index] = (char *)feScreensLoad(utyFrontEndFiles[index]);
-    }
-    feCallbackAddMultiple(utyCallbacks);
-    feDrawCallbackAddMultiple(utyDrawCallbacks);
+  for (index = 0; utyFrontEndFiles[index] != NULL; index++)
+  {
+    utyFrontEndFiles[index] = (char*)feScreensLoad(utyFrontEndFiles[index]);
+  }
+  feCallbackAddMultiple(utyCallbacks);
+  feDrawCallbackAddMultiple(utyDrawCallbacks);
 
-    opOptionsInit();
+  opOptionsInit();
 }
 
 /*-----------------------------------------------------------------------------
@@ -3471,12 +3366,13 @@ void utyFrontEndDataLoad(void)
 ----------------------------------------------------------------------------*/
 void utyFrontEndDataFree(void)
 {
-    sdword index;
+  sdword index;
 
-    for (index = 0; utyFrontEndFiles[index] != NULL; index++)
-    {                                                       //for each screen
-        feScreensDelete((fibfileheader *)utyFrontEndFiles[index]);//free it
-    }
+  for (index = 0; utyFrontEndFiles[index] != NULL; index++)
+  {
+    //for each screen
+    feScreensDelete((fibfileheader*)utyFrontEndFiles[index]); //free it
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -3578,60 +3474,57 @@ void utyTeaserEnd(void)
 }
 */
 
-void scriptSetHomeworldCRC(char *directory,char *field,void *dataToFillIn)
+void scriptSetHomeworldCRC(char* directory, char* field, void* dataToFillIn)
 {
-    if (onlygetfirstcrc)
-    {
-        return;
-    }
-    HomeworldCRC[0] = 0;
-    HomeworldCRC[1] = 0;
-    HomeworldCRC[2] = 0;
-    HomeworldCRC[3] = 0;
-    sscanf(field,"%x %x %x %x",&HomeworldCRC[0],&HomeworldCRC[1],&HomeworldCRC[2],&HomeworldCRC[3]);
-    onlygetfirstcrc = TRUE;
+  if (onlygetfirstcrc)
+  {
+    return;
+  }
+  HomeworldCRC[0] = 0;
+  HomeworldCRC[1] = 0;
+  HomeworldCRC[2] = 0;
+  HomeworldCRC[3] = 0;
+  sscanf(field, "%x %x %x %x", &HomeworldCRC[0], &HomeworldCRC[1], &HomeworldCRC[2], &HomeworldCRC[3]);
+  onlygetfirstcrc = TRUE;
 }
 
-char *strBetweenWords(char *buffer,char *word1,char *word2)
+char* strBetweenWords(char* buffer, char* word1, char* word2)
 {
-    char *word1loc;
-    char *word2loc;
+  char* word1loc;
+  char* word2loc;
 
-    if ((!buffer) || (buffer[0] == 0)) return NULL;
+  if ((!buffer) || (buffer[0] == 0)) return NULL;
 
-    word1loc = strstr(buffer,word1);
-    if (!word1loc) return NULL;
+  word1loc = strstr(buffer, word1);
+  if (!word1loc) return NULL;
 
-    for(;;)
-    {
-        if (*word1loc == 0)
-            return NULL;
+  for (;;)
+  {
+    if (*word1loc == 0) return NULL;
 
-        if (*word1loc == ' ')
-            break;
-
-        word1loc++;
-    }
+    if (*word1loc == ' ') break;
 
     word1loc++;
-    if (*word1loc == 0)
-        return NULL;
+  }
 
-    word2loc = strstr(buffer,word2);
-    if (!word2loc)
-    {
-        return NULL;
-    }
+  word1loc++;
+  if (*word1loc == 0) return NULL;
 
-    word2loc--;
+  word2loc = strstr(buffer, word2);
+  if (!word2loc)
+  {
+    return NULL;
+  }
 
-    if (word2loc < word1loc)
-    {
-        return NULL;
-    }
+  word2loc--;
 
-    *word2loc = 0;
-    return word1loc;
+  if (word2loc < word1loc)
+  {
+    return NULL;
+  }
+
+  *word2loc = 0;
+  return word1loc;
 }
 
 /*-----------------------------------------------------------------------------
@@ -3641,45 +3534,44 @@ char *strBetweenWords(char *buffer,char *word1,char *word2)
     Outputs     : szPath (path to first CD-ROM drive continaning the HW CD - 4 chars)
     Return      : N/A
 ----------------------------------------------------------------------------*/
-void utyGetFirstCDPath(char *szPath)
+void utyGetFirstCDPath(char* szPath)
 {
-    char nLetter,szFile[255];
+  char nLetter, szFile[255];
 
-    HANDLE handle;
+  HANDLE handle;
 
-    /* Cycle thru drive letters */
-    for(nLetter='A';nLetter<='Z';nLetter++)
+  /* Cycle thru drive letters */
+  for (nLetter = 'A'; nLetter <= 'Z'; nLetter++)
+  {
+    /* Initialize path */
+    strcpy(szPath, " :");
+    szPath[0] = nLetter;
+
+    /* Check drive letter */
+    if (GetDriveType(szPath) == DRIVE_CDROM)
     {
-        /* Initialize path */
-        strcpy(szPath," :");
-        szPath[0]=nLetter;
+      /* Append \ */
+      strcat(szPath, "\\");
 
-        /* Check drive letter */
-        if(GetDriveType(szPath) == DRIVE_CDROM)
-        {
-            /* Append \ */
-            strcat(szPath,"\\");
+      /* Set file to find */
+      strcpy(szFile, szPath);
+      strcat(szFile, utyMusicFilename);
 
-            /* Set file to find */
-            strcpy(szFile,szPath);
-            strcat(szFile,utyMusicFilename);
+      /* Find file */
+      handle = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+      if (handle != INVALID_HANDLE_VALUE)
+      {
+        /* File found, exit */
+        CloseHandle(handle);
+        return;
+      }
 
-            /* Find file */
-            handle = CreateFile(szFile, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-            if(handle != INVALID_HANDLE_VALUE)
-            {
-                /* File found, exit */
-                CloseHandle(handle);
-                return;
-            }
-
-            /* File not found, continue */
-        }
+      /* File not found, continue */
     }
+  }
 
-    /* No CD-ROM available */
-    strcpy(szPath,"");
-    return;
+  /* No CD-ROM available */
+  strcpy(szPath, "");
 }
 
 /*-----------------------------------------------------------------------------
@@ -3691,22 +3583,26 @@ void utyGetFirstCDPath(char *szPath)
 ----------------------------------------------------------------------------*/
 void PrepareVersionStringStuff()
 {
-    switch (strCurLanguage)
-    {
-        default:
-        case languageEnglish:       strcpy(languageVersion,"English"); break;
-        case languageFrench:        strcpy(languageVersion,"French"); break;
-        case languageGerman:        strcpy(languageVersion,"German"); break;
-        case languageSpanish:       strcpy(languageVersion,"Spanish"); break;
-        case languageItalian:       strcpy(languageVersion,"Italian"); break;
-        // can also put stuff like "EnglishOEM", etc.
-    }
+  switch (strCurLanguage)
+  {
+  default: case languageEnglish: strcpy(languageVersion, "English");
+    break;
+  case languageFrench: strcpy(languageVersion, "French");
+    break;
+  case languageGerman: strcpy(languageVersion, "German");
+    break;
+  case languageSpanish: strcpy(languageVersion, "Spanish");
+    break;
+  case languageItalian: strcpy(languageVersion, "Italian");
+    break;
+    // can also put stuff like "EnglishOEM", etc.
+  }
 
-    strcpy(versionString,networkVersion);
-    strcat(versionString,"\t");
-    strcat(versionString,languageVersion);
-    strcat(versionString,"\t");
-    strcat(versionString,minorBuildVersion);
+  strcpy(versionString, networkVersion);
+  strcat(versionString, "\t");
+  strcat(versionString, languageVersion);
+  strcat(versionString, "\t");
+  strcat(versionString, minorBuildVersion);
 }
 
 /*-----------------------------------------------------------------------------
@@ -3718,10 +3614,10 @@ void PrepareVersionStringStuff()
     Outputs     :
     Return      : pointer to newly allocated memory
 ----------------------------------------------------------------------------*/
-void *utyGrowthHeapAlloc(sdword size)
+void* utyGrowthHeapAlloc(sdword size)
 {
-    dbgAssert(size > 0);
-    return((void *)VirtualAlloc(NULL, size, MEM_COMMIT, PAGE_READWRITE));
+  dbgAssert(size > 0);
+  return VirtualAlloc(NULL, size, MEM_COMMIT, PAGE_READWRITE);
 }
 
 /*-----------------------------------------------------------------------------
@@ -3731,44 +3627,40 @@ void *utyGrowthHeapAlloc(sdword size)
     Outputs     :
     Return      : void
 ----------------------------------------------------------------------------*/
-void utyGrowthHeapFree(void *heap)
+void utyGrowthHeapFree(void* heap)
 {
-    BOOL result;
-    result = VirtualFree(heap, 0, MEM_RELEASE);
-    dbgAssert(result);
+  BOOL result;
+  result = VirtualFree(heap, 0, MEM_RELEASE);
+  dbgAssert(result);
 }
 
-char *utyMissingCDMessages[] =
-{
-    "Invalid or missing Homeworld CD. Please insert valid CD.",
-    "CD Homeworld non valide. Veuillez insérer un CD valide.",
-    "Ungültige oder fehlende Homeworld-CD. Bitte gültige CD einlegen.",
-    "El CD de Homeworld no es correcto o no se encuentra en la unidad. Introduce el CD correcto.",
-    "CD di Homeworld mancante o non valido. Inserisci un CD valido.",
+char* utyMissingCDMessages[] = {
+  "Invalid or missing Homeworld CD. Please insert valid CD.",
+  "CD Homeworld non valide. Veuillez insérer un CD valide.",
+  "Ungültige oder fehlende Homeworld-CD. Bitte gültige CD einlegen.",
+  "El CD de Homeworld no es correcto o no se encuentra en la unidad. Introduce el CD correcto.",
+  "CD di Homeworld mancante o non valido. Inserisci un CD valido.",
 };
-char *utyInvalidCDMessages[] =
-{
-    "Invalid Homeworld CD.",
-    "CD Homeworld invalide.",
-    "Ungültige Homeworld-CD.",
-    "CD de Homeworld incorrecto.",
-    "CD di Homeworld non valido.",
+char* utyInvalidCDMessages[] = {
+  "Invalid Homeworld CD.",
+  "CD Homeworld invalide.",
+  "Ungültige Homeworld-CD.",
+  "CD de Homeworld incorrecto.",
+  "CD di Homeworld non valido.",
 };
-char *utyIncompatibleBigMessages[] =
-{
-    "Incompatible file: %s",
-    "Fichier incompatible: %s",
-    "Datei nicht kompatibel: %s",
-    "Archivo incompatible: %s",
-    "File incompatibile: %s",
+char* utyIncompatibleBigMessages[] = {
+  "Incompatible file: %s",
+  "Fichier incompatible: %s",
+  "Datei nicht kompatibel: %s",
+  "Archivo incompatible: %s",
+  "File incompatibile: %s",
 };
-char *utyCannotOpenBigMessages[] =
-{
-    "Unable to open file: %s",
-    "Impossible d’ouvrir le fichier: %s",
-    "Datei kann nicht geöffnet werden: %s",
-    "Imposible abrir archivo: %s",
-    "Impossibile aprire il file: %s",
+char* utyCannotOpenBigMessages[] = {
+  "Unable to open file: %s",
+  "Impossible d’ouvrir le fichier: %s",
+  "Datei kann nicht geöffnet werden: %s",
+  "Imposible abrir archivo: %s",
+  "Impossibile aprire il file: %s",
 };
 
 /*-----------------------------------------------------------------------------
@@ -3798,52 +3690,51 @@ char* utyGameSystemsPreInit(void)
 #endif
 #endif
 #endif
-    memset(utyStartedBits, 0, SSA_NumberBits);              //clear all module startup bits
-    globalsInit();
-    fmathInit();
+  memset(utyStartedBits, 0, SSA_NumberBits); //clear all module startup bits
+  globalsInit();
+  fmathInit();
 
-    keyInit();
+  keyInit();
 
-    // Initialize the font registry
-    frStartup();
-    utySet(SSA_FontReg);
+  // Initialize the font registry
+  frStartup();
+  utySet(SSA_FontReg);
 
-    // Set file search path
-    if (FilePathPrepended == FALSE)
+  // Set file search path
+  if (FilePathPrepended == FALSE)
+  {
+    if ((dataEnvironment = getenv("HW_Data")) != NULL)
     {
-        if ((dataEnvironment = getenv("HW_Data")) != NULL)
-        {
-            filePrependPathSet(dataEnvironment);
-            utySet(SSA_FilePrepend);
-        }
+      filePrependPathSet(dataEnvironment);
+      utySet(SSA_FilePrepend);
     }
+  }
 
-    // Attempt to set the CD-ROM path
-    if(CDROMPathPrepended == FALSE)
-    {
-        char drivePath[4];
+  // Attempt to set the CD-ROM path
+  if (CDROMPathPrepended == FALSE)
+  {
+    char drivePath[4];
 
-        // Find the first CD-ROM drive containing the HW CD
-        utyGetFirstCDPath(drivePath);
+    // Find the first CD-ROM drive containing the HW CD
+    utyGetFirstCDPath(drivePath);
 
-        // If found, set the CD-ROM path
-        if(strlen(drivePath) > 0) fileCDROMPathSet(drivePath);
+    // If found, set the CD-ROM path
+    if (strlen(drivePath) > 0) fileCDROMPathSet(drivePath);
 
-/*
-        sdword index;
-        char drivePath[4] = "A:";
-        for (index = 'A'; index <= 'Z'; index++)
-        {
-            drivePath[0] = index;
-            if (GetDriveType(drivePath) == DRIVE_CDROM)
+    /*
+            sdword index;
+            char drivePath[4] = "A:";
+            for (index = 'A'; index <= 'Z'; index++)
             {
-                fileCDROMPathSet(drivePath);
-                break;
+                drivePath[0] = index;
+                if (GetDriveType(drivePath) == DRIVE_CDROM)
+                {
+                    fileCDROMPathSet(drivePath);
+                    break;
+                }
             }
-        }
-*/
-    }
-
+    */
+  }
 
 #if MAIN_Password && MAIN_CDCheck
     if (mainCDCheckEnabled)
@@ -3933,93 +3824,90 @@ char* utyGameSystemsPreInit(void)
 #endif
 #endif
 #endif
-    // check data dir on HD...
-    if (!fileExists(utyMusicFilename, 0))
+  // check data dir on HD...
+  if (!fileExists(utyMusicFilename, 0))
+  {
+    // check first CDROM drive...
+    if (!fileExists(utyMusicFilename, FF_CDROM))
     {
-        // check first CDROM drive...
-        if (!fileExists(utyMusicFilename, FF_CDROM))
-        {
-            return(utyMissingCDMessages[strCurLanguage]);
-        }
+      return (utyMissingCDMessages[strCurLanguage]);
     }
+  }
 
-    // check data dir on HD...
-    if (!fileExists(utyVoiceFilename, 0))
+  // check data dir on HD...
+  if (!fileExists(utyVoiceFilename, 0))
+  {
+    // check first CDROM drive...
+    if (!fileExists(utyVoiceFilename, FF_CDROM))
     {
-        // check first CDROM drive...
-        if (!fileExists(utyVoiceFilename, FF_CDROM))
-        {
-            return(utyMissingCDMessages[strCurLanguage]);
-        }
+      return (utyMissingCDMessages[strCurLanguage]);
     }
+  }
 
-    //start up the memory manager
-    if (MemoryHeapSize == MEM_HeapSizeDefault)
-    {                                                       //if the user has not specified a heap size
-        sdword newSize;
-        MEMORYSTATUS memStat;
-        GlobalMemoryStatus(&memStat);
+  //start up the memory manager
+  if (MemoryHeapSize == MEM_HeapSizeDefault)
+  {
+    //if the user has not specified a heap size
+    sdword newSize;
+    MEMORYSTATUS memStat;
+    GlobalMemoryStatus(&memStat);
 
-        newSize = (sdword)((real32)memStat.dwTotalPhys * MEM_HeapDefaultScalar);
-        if (newSize > MEM_HeapSizeDefault)
-        {
-            MemoryHeapSize = min(newSize, MEM_HeapDefaultMax);
-        }
-    }
-    utyMemoryHeap = (void *)VirtualAlloc(NULL, MemoryHeapSize + sizeof(memcookie) * 4, MEM_COMMIT, PAGE_READWRITE);
-    if (utyMemoryHeap == NULL)
+    newSize = (sdword)((real32)memStat.dwTotalPhys * MEM_HeapDefaultScalar);
+    if (newSize > MEM_HeapSizeDefault)
     {
-        sprintf(errorString, "Error allocating heap of size %d", MemoryHeapSize);
-        return(errorString);
+      MemoryHeapSize = min(newSize, MEM_HeapDefaultMax);
     }
-    utySet(SSA_MemoryHeap);
-    if (memStartup(utyMemoryHeap, MemoryHeapSize, utyGrowthHeapAlloc) != OKAY)
-    {
-        sprintf(errorString, "Error starting memory manager with heap size %d at 0x%x", MemoryHeapSize, errorString);
-        return(errorString);
-    }
-    utySet(SSA_MemoryModule);
+  }
+  utyMemoryHeap = VirtualAlloc(NULL, MemoryHeapSize + sizeof(memcookie) * 4, MEM_COMMIT, PAGE_READWRITE);
+  if (utyMemoryHeap == NULL)
+  {
+    sprintf(errorString, "Error allocating heap of size %d", MemoryHeapSize);
+    return (errorString);
+  }
+  utySet(SSA_MemoryHeap);
+  if (memStartup(utyMemoryHeap, MemoryHeapSize, utyGrowthHeapAlloc) != OKAY)
+  {
+    sprintf(errorString, "Error starting memory manager with heap size %d at 0x%x", MemoryHeapSize, errorString);
+    return (errorString);
+  }
+  utySet(SSA_MemoryModule);
 
-    //
-    //  initialize bigfile(s)
-    //
-    if (!bigOpen(utyBigFilename, utyUpdateBigFilename))
+  //
+  //  initialize bigfile(s)
+  //
+  if (!bigOpen(utyBigFilename, utyUpdateBigFilename))
+  {
+    if (bigCheck(utyUpdateBigFilename) == -1)
     {
-        if (bigCheck(utyUpdateBigFilename) == -1)
-        {
-            sprintf(errorString, utyIncompatibleBigMessages[strCurLanguage], utyUpdateBigFilename);
-            return errorString;
-        }
-        else if (bigCheck(utyBigFilename) == -1)
-        {
-            sprintf(errorString, utyIncompatibleBigMessages[strCurLanguage], utyBigFilename);
-            return errorString;
-        }
-        else
-        {
-            sprintf(errorString, utyCannotOpenBigMessages[strCurLanguage], utyBigFilename);
-            return errorString;
-        }
+      sprintf(errorString, utyIncompatibleBigMessages[strCurLanguage], utyUpdateBigFilename);
+      return errorString;
     }
-    if (!IgnoreBigfiles)
+    if (bigCheck(utyBigFilename) == -1)
     {
-        mainNewerAvailable = memAlloc(mainTOC.numFiles, "mainNewerAvailable", 0);
-        memset(mainNewerAvailable, 0, mainTOC.numFiles);
-        if (updateFP)
-        {
-            updateNewerAvailable = memAlloc(updateTOC.numFiles, "updateNewerAvailable", 0);
-            memset(updateNewerAvailable, 0, updateTOC.numFiles);
-        }
-        if (CompareBigfiles)
-        {
-            if (!dataEnvironment || !dataEnvironment[0])
-                // in absence of environment vars (like in a retail install), assume
-                // data file structure will start alongside the EXE
-                bigFilesystemCompare(".", "", &mainTOC, &updateTOC, mainNewerAvailable, updateNewerAvailable);
-            else
-                bigFilesystemCompare(dataEnvironment, "", &mainTOC, &updateTOC, mainNewerAvailable, updateNewerAvailable);
-        }
+      sprintf(errorString, utyIncompatibleBigMessages[strCurLanguage], utyBigFilename);
+      return errorString;
     }
+    sprintf(errorString, utyCannotOpenBigMessages[strCurLanguage], utyBigFilename);
+    return errorString;
+  }
+  if (!IgnoreBigfiles)
+  {
+    mainNewerAvailable = memAlloc(mainTOC.numFiles, "mainNewerAvailable", 0);
+    memset(mainNewerAvailable, 0, mainTOC.numFiles);
+    if (updateFP)
+    {
+      updateNewerAvailable = memAlloc(updateTOC.numFiles, "updateNewerAvailable", 0);
+      memset(updateNewerAvailable, 0, updateTOC.numFiles);
+    }
+    if (CompareBigfiles)
+    {
+      if (!dataEnvironment || !dataEnvironment[0])
+        // in absence of environment vars (like in a retail install), assume
+        // data file structure will start alongside the EXE
+        bigFilesystemCompare(".", "", &mainTOC, &updateTOC, mainNewerAvailable, updateNewerAvailable);
+      else bigFilesystemCompare(dataEnvironment, "", &mainTOC, &updateTOC, mainNewerAvailable, updateNewerAvailable);
+    }
+  }
 
 #if 0       // ShortCircuitWON done in titaninterface.cpp now
     if (ShortCircuitWON)
@@ -4030,38 +3918,34 @@ char* utyGameSystemsPreInit(void)
     else
     {
 #endif
-        HomeworldCRC[0] = utyCodeCRCCompute();
-        if (!IgnoreBigfiles)
-        {
-            bigCRC(&HomeworldCRC[1],&HomeworldCRC[2]);
-        }
-        else
-        {
-            HomeworldCRC[1] = 0;    HomeworldCRC[2] = 0;
-        }
-        HomeworldCRC[3] = 0;
-//  }
+  HomeworldCRC[0] = utyCodeCRCCompute();
+  if (!IgnoreBigfiles)
+  {
+    bigCRC(&HomeworldCRC[1], &HomeworldCRC[2]);
+  }
+  else
+  {
+    HomeworldCRC[1] = 0;
+    HomeworldCRC[2] = 0;
+  }
+  HomeworldCRC[3] = 0;
+  //  }
 
-    PrepareVersionStringStuff();
+  PrepareVersionStringStuff();
 
-    if (SecretWON)
+  if (SecretWON)
+  {
+    if (IgnoreBigfiles)
     {
-        if (IgnoreBigfiles)
-        {
-            return("Big files must be on for this feature");
-        }
-        else
-        {
-            if (titanSaveWonstuff())
-                return("WON stuff saved");
-            else
-                return("WON stuff save error");
-        }
+      return ("Big files must be on for this feature");
     }
+    if (titanSaveWonstuff()) return ("WON stuff saved");
+    return ("WON stuff save error");
+  }
 
-    scriptSetTweakableGlobals();   // Must be called after file stuff is initialized
+  scriptSetTweakableGlobals(); // Must be called after file stuff is initialized
 
-    return NULL;
+  return NULL;
 }
 
 /*-----------------------------------------------------------------------------
@@ -4072,366 +3956,304 @@ char* utyGameSystemsPreInit(void)
     Outputs     :
     Return      : NULL on success, string pointing to error message on error
 ----------------------------------------------------------------------------*/
-char *utyGameSystemsInit(void)
+char* utyGameSystemsInit(void)
 {
-    rndinitdata renderData;
+  rndinitdata renderData;
 
-    utyToggleKeyStatesSave();
-    utySet2(SS2_ToggleKeys);
+  utyToggleKeyStatesSave();
+  utySet2(SS2_ToggleKeys);
 
-    strLoadLanguage((strLanguageType) strCurLanguage); // load in the language strings for messages to player
-                                                       // must be called after file stuff and memory stuff
+  strLoadLanguage((strLanguageType)strCurLanguage); // load in the language strings for messages to player
+  // must be called after file stuff and memory stuff
 
-    // set the default player name based on the current language
-    if (utyName[0] == 0)
-    {
-        strcpy(utyName, strGetString(strDefaultPlayerName));
-    }
+  // set the default player name based on the current language
+  if (utyName[0] == 0)
+  {
+    strcpy(utyName, strGetString(strDefaultPlayerName));
+  }
 
-    utySet2(SS2_Strings);
+  utySet2(SS2_Strings);
 
-    dbgMessagef("\nHomeworld CRC = 0x%x 0x%x 0x%x 0x%x", HomeworldCRC[0],HomeworldCRC[1],HomeworldCRC[2],HomeworldCRC[3]);
-    //startup timer
-    if (QueryPerformanceFrequency(&utyTimerFrequency) != TRUE)
-    {                                                       //get performance timer speed
-        return("Unable to query system performance timer.");
-    }
+  dbgMessagef("\nHomeworld CRC = 0x%x 0x%x 0x%x 0x%x", HomeworldCRC[0], HomeworldCRC[1], HomeworldCRC[2],
+              HomeworldCRC[3]);
+  //startup timer
+  if (QueryPerformanceFrequency(&utyTimerFrequency) != TRUE)
+  {
+    //get performance timer speed
+    return ("Unable to query system performance timer.");
+  }
 
-        if (utyTimerFrequency.QuadPart < UTY_TimerResloutionMax)
-    {                                                       //make sure it runs fast enough
-        sprintf(errorString, "System performance timer runs at %d Hz.  We need at least %d Hz.",
-                utyTimerFrequency, UTY_TimerResloutionMax);
-        return(errorString);
-    }
-    utyTimerDivisor = utyTimerFrequency.QuadPart / UTY_TimerResloutionMax;
-    utySet(SSA_Timer);
-                                                            //start the task manager
-    taskStartup((udword)(utyTimerFrequency.QuadPart / utyTimerDivisor));
-    utySet(SSA_Task);
+  if (utyTimerFrequency.QuadPart < UTY_TimerResloutionMax)
+  {
+    //make sure it runs fast enough
+    sprintf(errorString, "System performance timer runs at %d Hz.  We need at least %d Hz.", utyTimerFrequency,
+            UTY_TimerResloutionMax);
+    return (errorString);
+  }
+  utyTimerDivisor = utyTimerFrequency.QuadPart / UTY_TimerResloutionMax;
+  utySet(SSA_Timer);
+  //start the task manager
+  taskStartup((udword)(utyTimerFrequency.QuadPart / utyTimerDivisor));
+  utySet(SSA_Task);
 
 #if MEM_STATISTICS
-    if (memStatsTaskHandle == 0xffffffff)
-    {
-        memStatsTaskHandle = taskStart(memStatsTaskFunction, MEM_TaskStatsPeriod, 0);//start frame rate task
-    }
+  if (memStatsTaskHandle == 0xffffffff)
+  {
+    memStatsTaskHandle = taskStart(memStatsTaskFunction, MEM_TaskStatsPeriod, 0); //start frame rate task
+  }
 #endif
 
-    // create the autorun lock file
-    utyLockFilehandle = 0;
-    utyLockFilehandle = fileOpen(utyLockFilename, FF_WriteMode|FF_IgnoreBIG);
+  // create the autorun lock file
+  utyLockFilehandle = 0;
+  utyLockFilehandle = fileOpen(utyLockFilename, FF_WriteMode | FF_IgnoreBIG);
 
-    if (regStartup() != OKAY)                               //startup the region processor
-    {
-        return("Unable to start the region processor.");
-    }
-    utySet(SSA_Region);
+  if (regStartup() != OKAY) //startup the region processor
+  {
+    return ("Unable to start the region processor.");
+  }
+  utySet(SSA_Region);
 
-    // initialize sound engine
-    soundEventInit();
-    utySet2(SS2_SoundEngine);
+  // initialize sound engine
+  soundEventInit();
+  utySet2(SS2_SoundEngine);
 
-#if (!defined(Downloadable) || defined(DLPublicBeta))
-    if (enableAVI)
-    {
-        MSG msg;
-        BOOL gotMsg;
-        sdword intro;
+  utilPlayingIntro = FALSE;
 
-        utilPlayingIntro = TRUE;
+  renderData.width = MAIN_WindowWidth; //setup data for
+  renderData.height = MAIN_WindowHeight; //initializing the
+  renderData.hWnd = ghMainWindow; //rendering system
+  if (rndInit(&renderData) != OKAY) //startup the rendering system
+  {
+    //fallback to 640x480@16 rGL+sw, and fatally exit if that doesn't work either
+    mainRestoreSoftware();
+  }
 
-        for (intro = 0;;)
-        {
-            Sleep(0);
-            if (systemActive)
-            {
-                gotMsg = PeekMessage(&msg, NULL, 0, 0, PM_REMOVE);
-            }
-            else
-            {
-                gotMsg = GetMessage(&msg, NULL, 0, 0);
-            }
-            if (gotMsg)
-            {
-                TranslateMessage(&msg);
-                DispatchMessage(&msg);
-            }
-            else
-            {
-                switch (intro)
-                {
-                case 0:
-                    binkInit(-1);
-                    intro++;
-                    break;
-                case 1:
-                    binkPlay("Movies\\sierra.bik", NULL, NULL, S_RGB555, TRUE, ANIM00_Sierra);
-                    intro++;
-                    break;
-                case 2:
-                    binkPlay("Movies\\relicintro.bik", NULL, NULL, S_RGB555, TRUE, ANIM00_Relic);
-                    intro++;
-                    break;
-                case 3:
-                    binkCleanup();
-                    mainCleanupAfterVideo();
-                    intro++;
-                    break;
-                case 4:
-                    goto DONE_INTROS;
-                }
-            }
-        }
-    }
-#else
-    //show the opening plugscreens later
-#endif
+  if (mouseStartup() != OKAY)
+  {
+    return ("Unable to start mouse.");
+  }
+  utySet(SSA_Mouse);
 
-DONE_INTROS:
-    utilPlayingIntro = FALSE;
+  //create a region for the main window
+  mrStartup();
+  utySet(SSA_MainRegion);
 
-    renderData.width = MAIN_WindowWidth;                    //setup data for
-    renderData.height = MAIN_WindowHeight;                  //initializing the
-    renderData.hWnd = ghMainWindow;                         //rendering system
-    if (rndInit(&renderData) != OKAY)                       //startup the rendering system
-    {
-        //fallback to 640x480@16 rGL+sw, and fatally exit if that doesn't work either
-        mainRestoreSoftware();
-    }
+  // Startup the information overlay, must occur after mrStartup()
+  ioStartup();
+  utySet2(SS2_InfoOverlay);
 
-    if (mouseStartup() != OKAY)
-    {
-        return("Unable to start mouse.");
-    }
-    utySet(SSA_Mouse);
+  utySet(SSA_Render);
+  lightStartup();
+  utySet(SSA_Lights);
+  utyRenderTask = taskStart(rndRenderTask, 1.0f, TF_OncePerFrame);
+  trStartup();
+  utySet(SSA_TextureRegistry);
 
-    //create a region for the main window
-    mrStartup();
-    utySet(SSA_MainRegion);
+  taskCallBackInit();
+  utySet2(SS2_BabyCallBackRegistry);
 
-    // Startup the information overlay, must occur after mrStartup()
-    ioStartup();
-    utySet2(SS2_InfoOverlay);
+  universeInit();
+  utySet(SSA_Universe);
 
-    utySet(SSA_Render);
-    lightStartup();
-    utySet(SSA_Lights);
-    utyRenderTask = taskStart(rndRenderTask, 1.0f, TF_OncePerFrame);
-    trStartup();
-    utySet(SSA_TextureRegistry);
+  taskStart(universeUpdateTask, UNIVERSE_UPDATE_PERIOD, 0);
 
-    taskCallBackInit();
-    utySet2(SS2_BabyCallBackRegistry);
+  autodownloadmapStartup();
+  KeepAliveStartup();
+  InitQueue(&ProcessSyncPktQ, 50000);
+  InitQueue(&ProcessCmdPktQ, 50000);
+  InitQueue(&ProcessRequestedSyncPktQ, 20000);
+  InitQueue(&ProcessCaptaincyPktQ, 10000);
+  InitLastSyncPktsQ();
+  utySet2(SS2_NetworkQueues);
+  taskStart(captainServerTask, CAPTAINSERVER_PERIOD, 0);
 
-    universeInit();
-    utySet(SSA_Universe);
+  gunStartup();
+  utySet2(SS2_Guns);
 
-    taskStart(universeUpdateTask, UNIVERSE_UPDATE_PERIOD, 0);
+  selStartup();
+  utySet(SSA_Selection);
 
-    autodownloadmapStartup();
-    KeepAliveStartup();
-    InitQueue(&ProcessSyncPktQ,50000);
-    InitQueue(&ProcessCmdPktQ,50000);
-    InitQueue(&ProcessRequestedSyncPktQ,20000);
-    InitQueue(&ProcessCaptaincyPktQ,10000);
-    InitLastSyncPktsQ();
-    utySet2(SS2_NetworkQueues);
-    taskStart(captainServerTask, CAPTAINSERVER_PERIOD, 0);
+  uicStartup(); //start up UI controls
+  utySet(SSA_UIControls);
 
-    gunStartup();
-    utySet2(SS2_Guns);
+  meshStartup();
 
-    selStartup();
-    utySet(SSA_Selection);
+  glcStartup();
 
-    uicStartup();                                           //start up UI controls
-    utySet(SSA_UIControls);
+  //startup transformer module
+  transStartup();
 
-    meshStartup();
-
-    glcStartup();
-
-    //startup transformer module
-    transStartup();
-
-    if (feStartup() != OKAY)
-    {                                                       //start the front end
-        return("Unable to start front end.");
-    }
-    utySet(SSA_FEFlow);
+  if (feStartup() != OKAY)
+  {
+    //start the front end
+    return ("Unable to start front end.");
+  }
+  utySet(SSA_FEFlow);
 #if MAIN_MOUSE_FREE
-    utyClipMouse(startupClipMouse);                         //clip mouse to window if needed
+  utyClipMouse(startupClipMouse); //clip mouse to window if needed
 #endif
-    utySet(SSA_MouseClipped);
+  utySet(SSA_MouseClipped);
 
-    utyFrontEndDataLoad();
-    utySet(SSA_FrontEndData);
+  utyFrontEndDataLoad();
+  utySet(SSA_FrontEndData);
 
-    tacticsStartUp();
+  tacticsStartUp();
 
-    lmStartup();
-    utySet2(SS2_LaunchMgr);
+  lmStartup();
+  utySet2(SS2_LaunchMgr);
 
-    tmStartup();
+  tmStartup();
 
-    rmAPIStartup();
-    utySet2(SS2_ResearchMgr);
+  rmAPIStartup();
+  utySet2(SS2_ResearchMgr);
 
 #if defined(CGW) || defined(Downloadable) || defined(DLPublicBeta) || defined(OEM)
     psStartup();
     utySet2(SS2_PlugScreen);
 #endif
 
-    smStartup();                                            //start the sensors manager
-    utySet(SSA_SensorsManager);
+  smStartup(); //start the sensors manager
+  utySet(SSA_SensorsManager);
 
-    svStartup();
-    utySet2(SS2_ShipView);
+  svStartup();
+  utySet2(SS2_ShipView);
 
-    pingStartup();
-    utySet2(SS2_Ping);
+  pingStartup();
+  utySet2(SS2_Ping);
 
-    battleChatterStartup();
-    utySet2(SS2_BattleChatter);
+  battleChatterStartup();
+  utySet2(SS2_BattleChatter);
 
-    teStartup();                                            //start the team-specific stuff
-    if (!cpColorsPicked)
-    {
-        utyBaseColor = teColorSchemes[0].textureColor.base;
-        utyStripeColor = teColorSchemes[0].textureColor.detail;
-    }
-    utySet(SSA_Teams);
+  teStartup(); //start the team-specific stuff
+  if (!cpColorsPicked)
+  {
+    utyBaseColor = teColorSchemes[0].textureColor.base;
+    utyStripeColor = teColorSchemes[0].textureColor.detail;
+  }
+  utySet(SSA_Teams);
 
-    cpStartup(&utyBaseColor, &utyStripeColor);                //start the color picker
-    utySet(SSA_ColorPicker);
+  cpStartup(&utyBaseColor, &utyStripeColor); //start the color picker
+  utySet(SSA_ColorPicker);
 
-    subStartup();
-    utySet2(SS2_SubTitle);
+  subStartup();
+  utySet2(SS2_SubTitle);
 
-    tutStartup();
-    utySet2(SS2_Tutorial);
+  tutStartup();
+  utySet2(SS2_Tutorial);
 
-    animStartup();      //start the animatics module
+  animStartup(); //start the animatics module
 
-    spStartup();                                            //start the scenario picker
-    utySet(SSA_ScenarioPicker);
+  spStartup(); //start the scenario picker
+  utySet(SSA_ScenarioPicker);
 
-    gpStartup();
-    utySet2(SS2_GamePicker);
+  gpStartup();
+  utySet2(SS2_GamePicker);
 
-    mgStartup();
-    lgStartup();
-    mgGameTypeScriptInit();
-    utySet2(SS2_MultiplayerGame);
+  mgStartup();
+  lgStartup();
+  mgGameTypeScriptInit();
+  utySet2(SS2_MultiplayerGame);
 
-    cmStartup();                                            //start the construction manager
-    utySet(SSA_ConstructionManager);
+  cmStartup(); //start the construction manager
+  utySet(SSA_ConstructionManager);
 
-    ranStartup();                                           //start the random-number generator
-    utySet(SSA_RandomNumbers);
+  ranStartup(); //start the random-number generator
+  utySet(SSA_RandomNumbers);
 
-    bsStartup();
-    utySet2(SS2_BSpline);
+  bsStartup();
+  utySet2(SS2_BSpline);
 
-    nisStartup();
-    utySet2(SS2_NIS);
+  nisStartup();
+  utySet2(SS2_NIS);
 
-    udStartup();                                            //start the undo module
-    utySet(SSA_Undo);
+  udStartup(); //start the undo module
+  utySet(SSA_Undo);
 
-    toStartup();                                            //start the TO module
-    utySet(SSA_TacticalOverlay);
+  toStartup(); //start the TO module
+  utySet(SSA_TacticalOverlay);
 
-    dmgStartup();
+  dmgStartup();
 
-    cloudStartup();
+  cloudStartup();
 
-    shStartup();
+  shStartup();
 
-    nebStartup();
+  nebStartup();
 
-    btgStartup();
+  btgStartup();
 
-    alodStartup();
+  alodStartup();
 
-    partStartup();
+  partStartup();
 
-    pieStartup();
+  pieStartup();
 
-    trailStartup();                                         //start the trails module
-    utySet(SSA_ShipTrails);
+  trailStartup(); //start the trails module
+  utySet(SSA_ShipTrails);
 
-    //clear out the task timer.  Make sure this is the last call in this function.
-    utyTaskTimerClear();
+  //clear out the task timer.  Make sure this is the last call in this function.
+  utyTaskTimerClear();
 
 #if FE_TEXTURES_DISABLABLE
-    if (fetEnableTextures)
+  if (fetEnableTextures)
 #endif
-    {
-        ferStartup();                                       //start front end texture registry
-    }
+  {
+    ferStartup(); //start front end texture registry
+  }
 
-    prim3dStartup();                                        //start the prim 3d stuff
-    utySet2(SS2_Prim3D);
+  prim3dStartup(); //start the prim 3d stuff
+  utySet2(SS2_Prim3D);
 
-    utySystemStarted = TRUE;
+  utySystemStarted = TRUE;
 
-    opUpdateSettings();
+  opUpdateSettings();
 
-    soundEventPlayMusic(SOUND_FRONTEND_TRACK);
-//    if (!nisEnabled)
-//    {
-        feScreenStart(ghMainRegion, "Main_game_screen");
-        mouseCursorShow();
-//    }
+  soundEventPlayMusic(SOUND_FRONTEND_TRACK);
+  feScreenStart(ghMainRegion, "Main_game_screen");
+  mouseCursorShow();
 
-#if (defined(Downloadable) || defined(DLPublicBeta))
-    if (enableAVI)
-    {
-        primModeSetFunction2();
-        psModeBegin("Plugscreens\\", PMF_CanSkip);
-        psScreenStart("SierraIntro.plug");
-    }
-#endif
-    if (demDemoRecording)
-    {                                                       //if recording a demo
-        sprintf(demDemoFilename + strlen(demDemoFilename), "%dx%d.dem", MAIN_WindowWidth, MAIN_WindowHeight);
+  if (demDemoRecording)
+  {
+    //if recording a demo
+    sprintf(demDemoFilename + strlen(demDemoFilename), "%dx%d.dem", MAIN_WindowWidth, MAIN_WindowHeight);
 #if DEM_VERBOSE_LEVEL >= 1
-        dbgMessagef("\nRecording demo '%s'.", demDemoFilename);
+    dbgMessagef("\nRecording demo '%s'.", demDemoFilename);
 #endif
-        determCompPlayer = TRUE;                            //computer player must be deterministic to record demos
-        demRecordStart(demDemoFilename, utyPreDemoStateSaveCB);
+    determCompPlayer = TRUE; //computer player must be deterministic to record demos
+    demRecordStart(demDemoFilename, utyPreDemoStateSaveCB);
+  }
+  else if (demDemoPlaying)
+  {
+    //if playing a demo
+    sprintf(demDemoFilename + strlen(demDemoFilename), "%dx%d.dem", MAIN_WindowWidth, MAIN_WindowHeight);
+    if (fileExists(demDemoFilename, 0))
+    {
+      demPlayStart(demDemoFilename, utyPreDemoStateLoadCB, utyDemoFinishedCB);
     }
-    else if (demDemoPlaying)
-    {                                                       //if playing a demo
-        sprintf(demDemoFilename + strlen(demDemoFilename), "%dx%d.dem", MAIN_WindowWidth, MAIN_WindowHeight);
-        if (fileExists(demDemoFilename, 0))
-        {
-            demPlayStart(demDemoFilename, utyPreDemoStateLoadCB, utyDemoFinishedCB);
-        }
-        else
-        {
+    else
+    {
 #if DEM_VERBOSE_LEVEL >= 1
-            dbgMessagef("\nDemo '%d' not found.", demDemoFilename);
+      dbgMessagef("\nDemo '%d' not found.", demDemoFilename);
 #endif
-            demDemoPlaying = FALSE;
-        }
+      demDemoPlaying = FALSE;
     }
+  }
 
-/*
-    if (nisEnabled)
-    {
-        mouseCursorHide();
-        utyTeaserStart();
-    }
-*/
+  /*
+      if (nisEnabled)
+      {
+          mouseCursorHide();
+          utyTeaserStart();
+      }
+  */
 
-    if (RGLtype != SWtype)
-    {
-        (void)glcActivate(TRUE);
-    }
+  if (RGLtype != SWtype)
+  {
+    (void)glcActivate(TRUE);
+  }
 
-    utySet(SS2_SystemStarted);                              //!!! leave this at the end of this function
-    return(NULL);                                           //success, return no error
+  utySet(SS2_SystemStarted); //!!! leave this at the end of this function
+  return (NULL); //success, return no error
 }
 
 /*-----------------------------------------------------------------------------
@@ -4444,41 +4266,41 @@ DONE_INTROS:
 ----------------------------------------------------------------------------*/
 char* utyGameSystemsPreShutdown(void)
 {
-    BOOL result;
-    if (utyTest(SSA_FontReg))
-    {
-        frShutdown();
-        utyClear(SSA_FontReg);
-    }
+  BOOL result;
+  if (utyTest(SSA_FontReg))
+  {
+    frShutdown();
+    utyClear(SSA_FontReg);
+  }
 
-    bigClose();
+  bigClose();
 
-    keyClose();
+  keyClose();
 
 #if MEM_ANALYSIS
-    memAnalysisCreate();
+  memAnalysisCreate();
 #endif
-    if (utyTest(SSA_MemoryModule))
-    {
-        memClose(utyGrowthHeapFree);
-        utyClear(SSA_MemoryModule);
-    }
-    if (utyTest(SSA_MemoryHeap))
-    {
-        result = VirtualFree(utyMemoryHeap, 0, MEM_RELEASE);
-        dbgAssert(result);
-        utyClear(SSA_MemoryHeap);
-    }
+  if (utyTest(SSA_MemoryModule))
+  {
+    memClose(utyGrowthHeapFree);
+    utyClear(SSA_MemoryModule);
+  }
+  if (utyTest(SSA_MemoryHeap))
+  {
+    result = VirtualFree(utyMemoryHeap, 0, MEM_RELEASE);
+    dbgAssert(result);
+    utyClear(SSA_MemoryHeap);
+  }
 
-    if (DebugWindow)
+  if (DebugWindow)
+  {
+    if (utyTest(SSA_DebugWindow))
     {
-        if (utyTest(SSA_DebugWindow))
-        {
-            dbwClose();
-            utyClear(SSA_DebugWindow);
-        }
+      dbwClose();
+      utyClear(SSA_DebugWindow);
     }
-    return NULL;
+  }
+  return NULL;
 }
 
 /*-----------------------------------------------------------------------------
@@ -4488,189 +4310,190 @@ char* utyGameSystemsPreShutdown(void)
     Outputs     :
     Return      : NULL on success, string pointing to error message on error
 ----------------------------------------------------------------------------*/
-char *utyGameSystemsShutdown(void)
+char* utyGameSystemsShutdown(void)
 {
-    // close the autorun lock file
-    if(utyLockFilehandle != 0) fileClose(utyLockFilehandle);
+  // close the autorun lock file
+  if (utyLockFilehandle != 0) fileClose(utyLockFilehandle);
 
-    // save the game options
-    utyOptionsFileWrite();
+  // save the game options
+  utyOptionsFileWrite();
 
-    // write the debug window's options if so required
-    if (DebugWindow)
+  // write the debug window's options if so required
+  if (DebugWindow)
+  {
+    if (utyTest(SSA_DebugWindow))
     {
-        if (utyTest(SSA_DebugWindow))
-        {
-            dbwWriteOptions();
-        }
+      dbwWriteOptions();
     }
+  }
 
-    if (demDemoRecording)
-    {                                                   //if recording a demo
-        demRecordEnd();
-    }
-    else if (demDemoPlaying)
-    {
-        demPlayEnd();
-    }
+  if (demDemoRecording)
+  {
+    //if recording a demo
+    demRecordEnd();
+  }
+  else if (demDemoPlaying)
+  {
+    demPlayEnd();
+  }
 
-    if (utyTest2(SS2_Strings))
-    {
-        strFreeLanguage();
-        utyClear2(SS2_Strings);
-    }
+  if (utyTest2(SS2_Strings))
+  {
+    strFreeLanguage();
+    utyClear2(SS2_Strings);
+  }
 
-    if (utyTest(SSA_Universe))
-    {
-        universeClose();
-        utyClear(SSA_Universe);
-    }
+  if (utyTest(SSA_Universe))
+  {
+    universeClose();
+    utyClear(SSA_Universe);
+  }
 
-    if (utyTest2(SS2_AIPlayer))
-    {
-        aiplayerShutdown();
-        utyClear2(SS2_AIPlayer);
-    }
+  if (utyTest2(SS2_AIPlayer))
+  {
+    aiplayerShutdown();
+    utyClear2(SS2_AIPlayer);
+  }
 
-    if (utyTest2(SS2_SoundEngine))
-    {
-        // shutdown sound engine
-        soundEventClose();
-        utyClear2(SS2_SoundEngine);
-    }
+  if (utyTest2(SS2_SoundEngine))
+  {
+    // shutdown sound engine
+    soundEventClose();
+    utyClear2(SS2_SoundEngine);
+  }
 
-    if(utyTest2(SS2_BabyCallBackRegistry))
-    {
-        taskCallBackShutDown();
-    }
+  if (utyTest2(SS2_BabyCallBackRegistry))
+  {
+    taskCallBackShutDown();
+  }
 
-    if (utyTest2(SS2_NetworkQueues))
-    {
-        autodownloadmapShutdown();
-        KeepAliveShutdown();
-        CloseQueue(&ProcessCmdPktQ);
-        CloseQueue(&ProcessSyncPktQ);
-        CloseQueue(&ProcessRequestedSyncPktQ);
-        CloseQueue(&ProcessCaptaincyPktQ);
-        CloseLastSyncPktsQ();
-        utyClear2(SS2_NetworkQueues);
-    }
-    dmgShutdown();
-    cloudShutdown();
-    shShutdown();
-    nebShutdown();
-    btgShutdown();
-    alodShutdown();
-    partShutdown();
-    if (utyTest(SSA_ShipTrails))
-    {
-        trailShutdown();                                    //shut down the TO module
-        utyClear(SSA_ShipTrails);
-    }
-    if (utyTest(SSA_TacticalOverlay))
-    {
-        toShutdown();                                       //shut down the TO module
-        utyClear(SSA_TacticalOverlay);
-    }
-    if (utyTest(SSA_Undo))
-    {
-        udShutdown();                                       //shut down the undo module
-        utyClear(SSA_Undo);
-    }
-    if (utyTest(SSA_ColorPicker))
-    {
-        cpShutdown();                                       //shut down the color picker
-        utyClear(SSA_ColorPicker);
-    }
-    if (utyTest(SSA_RandomNumbers))
-    {
-        ranShutdown();                                      //shut down the random-number genrator
-        utyClear(SSA_RandomNumbers);
-    }
-    if (utyTest2(SS2_BSpline))
-    {
-        bsShutdown();                                       //shut down the random-number genrator
-        utyClear2(SS2_BSpline);
-    }
-    if (utyTest2(SS2_NIS))
-    {
-        nisShutdown();                                      //shut down the random-number genrator
-        utyClear2(SS2_NIS);
-    }
-    if (utyTest(SSA_ScenarioPicker))
-    {
-        spShutdown();                                       //shut down the scenario picker
-        utyClear(SSA_ScenarioPicker);
-    }
-    animShutdown();     //shut down the animatics module
-    if (utyTest2(SS2_GamePicker))
-    {
-        gpShutdown();
-        utyClear2(SS2_GamePicker);
-    }
-    if (utyTest2(SS2_MultiplayerGame))
-    {
-        mgShutdown();
-        lgShutdown();
-        utyClear2(SS2_MultiplayerGame);
-    }
-    if(preSetGames != NULL)
-    {
-        memFree(preSetGames);
-        preSetGames = NULL;
-    }
-    if (utyTest(SSA_Teams))
-    {
-        teShutdown();                                       //shut down the team-specifics
-        utyClear(SSA_Teams);
-    }
-    if (utyTest(SSA_SensorsManager))
-    {
-        smShutdown();                                       //shut down the sensors manager
-        utyClear(SSA_SensorsManager);
-    }
-    if (utyTest2(SS2_SubTitle))
-    {
-        subShutdown();
-        utyClear2(SS2_SubTitle);
-    }
-    if (utyTest2(SS2_Tutorial))
-    {
-        tutShutdown();
-        utyClear2(SS2_Tutorial);
-    }
-    if (utyTest2(SS2_BattleChatter))
-    {
-        battleChatterShutdown();
-        utyClear2(SS2_BattleChatter);
-    }
-    if (utyTest2(SS2_Ping))
-    {
-        pingShutdown();
-        utyClear2(SS2_Ping);
-    }
-    if (utyTest2(SS2_ShipView))
-    {
-        svShutdown();
-        utyClear2(SS2_ShipView);
-    }
-    if (utyTest(SSA_TaskBar))
-    {
-        tbShutdown();                                            //shut down the task bar
-        utyClear(SSA_TaskBar);
-    }
-    if (utyTest(SSA_ConstructionManager))
-    {
-        cmShutdown();                                            //shut down the construction manager
-        utyClear(SSA_ConstructionManager);
-    }
-    if (utyTest2(SS2_LaunchMgr))
-    {
-        lmShutdown();
-        utyClear2(SS2_LaunchMgr);
-    }
+  if (utyTest2(SS2_NetworkQueues))
+  {
+    autodownloadmapShutdown();
+    KeepAliveShutdown();
+    CloseQueue(&ProcessCmdPktQ);
+    CloseQueue(&ProcessSyncPktQ);
+    CloseQueue(&ProcessRequestedSyncPktQ);
+    CloseQueue(&ProcessCaptaincyPktQ);
+    CloseLastSyncPktsQ();
+    utyClear2(SS2_NetworkQueues);
+  }
+  dmgShutdown();
+  cloudShutdown();
+  shShutdown();
+  nebShutdown();
+  btgShutdown();
+  alodShutdown();
+  partShutdown();
+  if (utyTest(SSA_ShipTrails))
+  {
+    trailShutdown(); //shut down the TO module
+    utyClear(SSA_ShipTrails);
+  }
+  if (utyTest(SSA_TacticalOverlay))
+  {
+    toShutdown(); //shut down the TO module
+    utyClear(SSA_TacticalOverlay);
+  }
+  if (utyTest(SSA_Undo))
+  {
+    udShutdown(); //shut down the undo module
+    utyClear(SSA_Undo);
+  }
+  if (utyTest(SSA_ColorPicker))
+  {
+    cpShutdown(); //shut down the color picker
+    utyClear(SSA_ColorPicker);
+  }
+  if (utyTest(SSA_RandomNumbers))
+  {
+    ranShutdown(); //shut down the random-number genrator
+    utyClear(SSA_RandomNumbers);
+  }
+  if (utyTest2(SS2_BSpline))
+  {
+    bsShutdown(); //shut down the random-number genrator
+    utyClear2(SS2_BSpline);
+  }
+  if (utyTest2(SS2_NIS))
+  {
+    nisShutdown(); //shut down the random-number genrator
+    utyClear2(SS2_NIS);
+  }
+  if (utyTest(SSA_ScenarioPicker))
+  {
+    spShutdown(); //shut down the scenario picker
+    utyClear(SSA_ScenarioPicker);
+  }
+  animShutdown(); //shut down the animatics module
+  if (utyTest2(SS2_GamePicker))
+  {
+    gpShutdown();
+    utyClear2(SS2_GamePicker);
+  }
+  if (utyTest2(SS2_MultiplayerGame))
+  {
+    mgShutdown();
+    lgShutdown();
+    utyClear2(SS2_MultiplayerGame);
+  }
+  if (preSetGames != NULL)
+  {
+    memFree(preSetGames);
+    preSetGames = NULL;
+  }
+  if (utyTest(SSA_Teams))
+  {
+    teShutdown(); //shut down the team-specifics
+    utyClear(SSA_Teams);
+  }
+  if (utyTest(SSA_SensorsManager))
+  {
+    smShutdown(); //shut down the sensors manager
+    utyClear(SSA_SensorsManager);
+  }
+  if (utyTest2(SS2_SubTitle))
+  {
+    subShutdown();
+    utyClear2(SS2_SubTitle);
+  }
+  if (utyTest2(SS2_Tutorial))
+  {
+    tutShutdown();
+    utyClear2(SS2_Tutorial);
+  }
+  if (utyTest2(SS2_BattleChatter))
+  {
+    battleChatterShutdown();
+    utyClear2(SS2_BattleChatter);
+  }
+  if (utyTest2(SS2_Ping))
+  {
+    pingShutdown();
+    utyClear2(SS2_Ping);
+  }
+  if (utyTest2(SS2_ShipView))
+  {
+    svShutdown();
+    utyClear2(SS2_ShipView);
+  }
+  if (utyTest(SSA_TaskBar))
+  {
+    tbShutdown(); //shut down the task bar
+    utyClear(SSA_TaskBar);
+  }
+  if (utyTest(SSA_ConstructionManager))
+  {
+    cmShutdown(); //shut down the construction manager
+    utyClear(SSA_ConstructionManager);
+  }
+  if (utyTest2(SS2_LaunchMgr))
+  {
+    lmShutdown();
+    utyClear2(SS2_LaunchMgr);
+  }
 
-    tmShutdown();
+  tmShutdown();
 
 #if defined(CGW) || defined(Downloadable) || defined(DLPublicBeta) || defined(OEM)
     if (utyTest2(SS2_PlugScreen))
@@ -4679,160 +4502,160 @@ char *utyGameSystemsShutdown(void)
         utyClear2(SS2_PlugScreen);
     }
 #endif
-    if (utyTest2(SS2_ResearchMgr))
-    {
-        rmAPIShutdown();
-        utyClear2(SS2_ResearchMgr);
-    }
-    if (utyTest(SSA_Lights))
-    {
-        lightShutdown();
-        utyClear(SSA_Lights);
-    }
-    if (utyTest(SSA_FrontEndData))
-    {
-        utyFrontEndDataFree();
-        utyClear(SSA_FrontEndData);
-    }
-    if (utyTest(SSA_FontReg))
-    {
-        frShutdown();
-        utyClear(SSA_FontReg);
-    }
-    if (utyTest(SSA_FEFlow))
-    {
-        feShutdown();
-        utyClear(SSA_FEFlow);
-    }
-    if (utyTest(SSA_UIControls))
-    {
-        uicShutdown();
-        utyClear(SSA_UIControls);
-    }
-    if (utyTest(SSA_Effect))
-    {
-        etgShutdown();
-        //effShutdown();
-        utyClear(SSA_Effect);
-    }
-    if (utyTest2(SS2_InfoOverlay))
-    {
-        ioShutdown();
-        utyClear2(SS2_InfoOverlay);
-    }
-    if (utyTest(SSA_TextureRegistry))
-    {
-        trShutdown();
-        utyClear(SSA_TextureRegistry);
-    }
+  if (utyTest2(SS2_ResearchMgr))
+  {
+    rmAPIShutdown();
+    utyClear2(SS2_ResearchMgr);
+  }
+  if (utyTest(SSA_Lights))
+  {
+    lightShutdown();
+    utyClear(SSA_Lights);
+  }
+  if (utyTest(SSA_FrontEndData))
+  {
+    utyFrontEndDataFree();
+    utyClear(SSA_FrontEndData);
+  }
+  if (utyTest(SSA_FontReg))
+  {
+    frShutdown();
+    utyClear(SSA_FontReg);
+  }
+  if (utyTest(SSA_FEFlow))
+  {
+    feShutdown();
+    utyClear(SSA_FEFlow);
+  }
+  if (utyTest(SSA_UIControls))
+  {
+    uicShutdown();
+    utyClear(SSA_UIControls);
+  }
+  if (utyTest(SSA_Effect))
+  {
+    etgShutdown();
+    //effShutdown();
+    utyClear(SSA_Effect);
+  }
+  if (utyTest2(SS2_InfoOverlay))
+  {
+    ioShutdown();
+    utyClear2(SS2_InfoOverlay);
+  }
+  if (utyTest(SSA_TextureRegistry))
+  {
+    trShutdown();
+    utyClear(SSA_TextureRegistry);
+  }
 
-    glcShutdown();
+  glcShutdown();
 
-    if (utyTest(SSA_Render))
+  if (utyTest(SSA_Render))
+  {
+    if (!RGL)
     {
-        if (!RGL)
-        {
-            hwDeleteWindow();
-        }
-        rndClose();
-        //the GL has now SHUTDOWN
-        utyClear(SSA_Render);
+      hwDeleteWindow();
     }
+    rndClose();
+    //the GL has now SHUTDOWN
+    utyClear(SSA_Render);
+  }
 
-    if (utyTest(SSA_MainRegion))
-    {
-        mrShutdown();
-        utyClear(SSA_MainRegion);
-    }
+  if (utyTest(SSA_MainRegion))
+  {
+    mrShutdown();
+    utyClear(SSA_MainRegion);
+  }
 
-    if (utyTest(SSA_Region))
-    {
-        regShutdown();
-        utyClear(SSA_Region);
-    }
-    if (utyTest2(SS2_Guns))
-    {
-        gunShutdown();
-        utyClear2(SS2_Guns);
-    }
-    if (utyTest(SSA_Selection))
-    {
-        selShutdown();
-        utyClear(SSA_Selection);
-    }
-    if (utyTest(SSA_Mouse))
-    {
-        mouseShutdown();
-        utyClear(SSA_Mouse);
-    }
+  if (utyTest(SSA_Region))
+  {
+    regShutdown();
+    utyClear(SSA_Region);
+  }
+  if (utyTest2(SS2_Guns))
+  {
+    gunShutdown();
+    utyClear2(SS2_Guns);
+  }
+  if (utyTest(SSA_Selection))
+  {
+    selShutdown();
+    utyClear(SSA_Selection);
+  }
+  if (utyTest(SSA_Mouse))
+  {
+    mouseShutdown();
+    utyClear(SSA_Mouse);
+  }
 
-    titanShutdown();        // safe to call multiple times
+  titanShutdown(); // safe to call multiple times
 
-    //cleans up the prim3d structures
-    if (utyTest2(SS2_Prim3D))
-    {
-        prim3dShutdown();
-        utyClear2(SS2_Prim3D);
-    }
-    //shutdown front end texture registry
+  //cleans up the prim3d structures
+  if (utyTest2(SS2_Prim3D))
+  {
+    prim3dShutdown();
+    utyClear2(SS2_Prim3D);
+  }
+  //shutdown front end texture registry
 #if FE_TEXTURES_DISABLABLE
-    if (fetEnableTextures)
+  if (fetEnableTextures)
 #endif
-    {
-        ferShutdown();
-    }
-    if (utyTest(SSA_Task))
-    {
-        taskShutdown();
-        utyClear(SSA_Task);
-    }
+  {
+    ferShutdown();
+  }
+  if (utyTest(SSA_Task))
+  {
+    taskShutdown();
+    utyClear(SSA_Task);
+  }
 
-    //shutdown mesh.c
-    meshShutdown();
+  //shutdown mesh.c
+  meshShutdown();
 
-    //shutdown transformer module
-    transShutdown();
+  //shutdown transformer module
+  transShutdown();
 
-    bigClose();
+  bigClose();
 
-    keyClose();
+  keyClose();
 
 #if MEM_ANALYSIS
-    memAnalysisCreate();
+  memAnalysisCreate();
 #endif
-    if (utyTest(SSA_MemoryModule))
+  if (utyTest(SSA_MemoryModule))
+  {
+    memClose(utyGrowthHeapFree);
+    utyClear(SSA_MemoryModule);
+  }
+  if (utyTest(SSA_MemoryHeap))
+  {
+    bool result;
+
+    result = VirtualFree(utyMemoryHeap, 0, MEM_RELEASE);
+    dbgAssert(result);
+    utyClear(SSA_MemoryHeap);
+  }
+
+  // close down the debug window if so required
+  if (DebugWindow)
+  {
+    if (utyTest(SSA_DebugWindow))
     {
-        memClose(utyGrowthHeapFree);
-        utyClear(SSA_MemoryModule);
+      dbwClose();
+      utyClear(SSA_DebugWindow);
     }
-    if (utyTest(SSA_MemoryHeap))
-    {
-        bool result;
+  }
 
-        result = VirtualFree(utyMemoryHeap, 0, MEM_RELEASE);
-        dbgAssert(result);
-        utyClear(SSA_MemoryHeap);
-    }
+  globalsClose();
 
-    // close down the debug window if so required
-    if (DebugWindow)
-    {
-        if (utyTest(SSA_DebugWindow))
-        {
-            dbwClose();
-            utyClear(SSA_DebugWindow);
-        }
-    }
+  if (utyTest2(SS2_ToggleKeys))
+  {
+    utyToggleKeyStatesRestore();
+  }
 
-    globalsClose();
-
-    if (utyTest2(SS2_ToggleKeys))
-    {
-        utyToggleKeyStatesRestore();
-    }
-
-    utySystemStarted = FALSE;
-    return(NULL);
+  utySystemStarted = FALSE;
+  return (NULL);
 }
 
 /*-----------------------------------------------------------------------------
@@ -4845,15 +4668,15 @@ char *utyGameSystemsShutdown(void)
 ----------------------------------------------------------------------------*/
 void utyTasksDispatch(void)
 {
-    LARGE_INTEGER timer;
-    LONGLONG difference, remainder;
+  LARGE_INTEGER timer;
+  LONGLONG difference, remainder;
 
-    QueryPerformanceCounter(&timer);                        //get counter, let's assume it works
-    difference = timer.QuadPart - utyTimerLast;             //get difference of this frame to last frame
-    utyNFrameTicks = (udword)(difference / utyTimerDivisor);
-    remainder = difference % utyTimerDivisor;               //get remainder of the division
-    taskExecuteAllPending(utyNFrameTicks);                  //execute tasks for the correct number of ticks
-    utyTimerLast = timer.QuadPart - remainder;              //save timer for differencing next frame
+  QueryPerformanceCounter(&timer); //get counter, let's assume it works
+  difference = timer.QuadPart - utyTimerLast; //get difference of this frame to last frame
+  utyNFrameTicks = (udword)(difference / utyTimerDivisor);
+  remainder = difference % utyTimerDivisor; //get remainder of the division
+  taskExecuteAllPending(utyNFrameTicks); //execute tasks for the correct number of ticks
+  utyTimerLast = timer.QuadPart - remainder; //save timer for differencing next frame
 }
 
 /*-----------------------------------------------------------------------------
@@ -4866,11 +4689,10 @@ void utyTasksDispatch(void)
 ----------------------------------------------------------------------------*/
 void utyTaskTimerClear(void)
 {
-    LARGE_INTEGER timer;
+  LARGE_INTEGER timer;
 
-    QueryPerformanceCounter(&timer);                        //get counter, let's assume it works
-    utyTimerLast = timer.QuadPart;                          //save timer for differencing next frame
-
+  QueryPerformanceCounter(&timer); //get counter, let's assume it works
+  utyTimerLast = timer.QuadPart; //save timer for differencing next frame
 }
 
 /*-----------------------------------------------------------------------------
@@ -4882,25 +4704,25 @@ void utyTaskTimerClear(void)
                     rect gets the new rectangle.
     Return      :
 ----------------------------------------------------------------------------*/
-void utyClientRectGet(rectangle *rect)
+void utyClientRectGet(rectangle* rect)
 {
-    RECT clientRect;
-    POINT point;
-    GetClientRect(ghMainWindow, &clientRect);               //get location of window
-    point.x = clientRect.left;
-    point.y = clientRect.top;
-    ClientToScreen(ghMainWindow, &point);
-    rect->x0 = point.x;
-    rect->y0 = point.y;
-    /*
-    point.x = clientRect.right;
-    point.y = clientRect.bottom;
-    ClientToScreen(ghMainWindow, &point);
-    rect->x1 = point.x;
-    rect->y1 = point.y;
-    */
-    rect->x1 = rect->x0 + MAIN_WindowWidth - 1;
-    rect->y1 = rect->y0 + MAIN_WindowHeight - 1;
+  RECT clientRect;
+  POINT point;
+  GetClientRect(ghMainWindow, &clientRect); //get location of window
+  point.x = clientRect.left;
+  point.y = clientRect.top;
+  ClientToScreen(ghMainWindow, &point);
+  rect->x0 = point.x;
+  rect->y0 = point.y;
+  /*
+  point.x = clientRect.right;
+  point.y = clientRect.bottom;
+  ClientToScreen(ghMainWindow, &point);
+  rect->x1 = point.x;
+  rect->y1 = point.y;
+  */
+  rect->x1 = rect->x0 + MAIN_WindowWidth - 1;
+  rect->y1 = rect->y0 + MAIN_WindowHeight - 1;
 }
 
 /*-----------------------------------------------------------------------------
@@ -4912,8 +4734,8 @@ void utyClientRectGet(rectangle *rect)
 ----------------------------------------------------------------------------*/
 void utyForceTopmost(bool bTopMost)
 {
-    SetWindowPos(ghMainWindow, bTopMost ? HWND_TOPMOST : HWND_NOTOPMOST,
-        0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOSENDCHANGING);
+  SetWindowPos(ghMainWindow, bTopMost ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
+               SWP_NOMOVE | SWP_NOSIZE | SWP_NOSENDCHANGING);
 }
 
 /*-----------------------------------------------------------------------------
@@ -4926,20 +4748,20 @@ void utyForceTopmost(bool bTopMost)
 #if MAIN_MOUSE_FREE
 void utyClipMouse(sdword clip)
 {
-    RECT rect;
-    rectangle *clientRect;
+  RECT rect;
+  rectangle* clientRect;
 
-    if ((!mouseClipped) && (clip))
-    {
-        clientRect = (rectangle *)(&rect);
-        utyClientRectGet(clientRect);
-        ClipCursor(&rect);
-    }
-    if ((mouseClipped) && (!clip))
-    {
-        ClipCursor(NULL);
-    }
-    mouseClipped = clip;
+  if ((!mouseClipped) && (clip))
+  {
+    clientRect = (rectangle*)(&rect);
+    utyClientRectGet(clientRect);
+    ClipCursor(&rect);
+  }
+  if ((mouseClipped) && (!clip))
+  {
+    ClipCursor(NULL);
+  }
+  mouseClipped = clip;
 }
 #endif
 
@@ -4952,31 +4774,31 @@ void utyClipMouse(sdword clip)
 ----------------------------------------------------------------------------*/
 void utyMouseButtonsClear(void)
 {
-    mousePoll();
-    if (GetKeyState(VK_LBUTTON) & BIT15)
-    {
-        keyPressDown(KeyMapFromWindows(VK_LBUTTON));
-    }
-    else
-    {
-        keyPressUp(KeyMapFromWindows(VK_LBUTTON));
-    }
-    if (GetKeyState(VK_RBUTTON) & BIT15)
-    {
-        keyPressDown(KeyMapFromWindows(VK_RBUTTON));
-    }
-    else
-    {
-        keyPressUp(KeyMapFromWindows(VK_RBUTTON));
-    }
-    if (GetKeyState(VK_MBUTTON) & BIT15)
-    {
-        keyPressDown(KeyMapFromWindows(VK_MBUTTON));
-    }
-    else
-    {
-        keyPressUp(KeyMapFromWindows(VK_MBUTTON));
-    }
+  mousePoll();
+  if (GetKeyState(VK_LBUTTON) & BIT15)
+  {
+    keyPressDown(KeyMapFromWindows(VK_LBUTTON));
+  }
+  else
+  {
+    keyPressUp(KeyMapFromWindows(VK_LBUTTON));
+  }
+  if (GetKeyState(VK_RBUTTON) & BIT15)
+  {
+    keyPressDown(KeyMapFromWindows(VK_RBUTTON));
+  }
+  else
+  {
+    keyPressUp(KeyMapFromWindows(VK_RBUTTON));
+  }
+  if (GetKeyState(VK_MBUTTON) & BIT15)
+  {
+    keyPressDown(KeyMapFromWindows(VK_MBUTTON));
+  }
+  else
+  {
+    keyPressUp(KeyMapFromWindows(VK_MBUTTON));
+  }
 }
 
 /*-----------------------------------------------------------------------------
@@ -4988,7 +4810,7 @@ void utyMouseButtonsClear(void)
 ----------------------------------------------------------------------------*/
 real32 utyCaretBlinkRate(void)
 {
-    return((real32)GetCaretBlinkTime() / 500.0f);
+  return ((real32)GetCaretBlinkTime() / 500.0f);
 }
 
 /*-----------------------------------------------------------------------------
@@ -5000,14 +4822,14 @@ real32 utyCaretBlinkRate(void)
 ----------------------------------------------------------------------------*/
 void utyDoubleClick(void)
 {
-    if (!mouseLDoubleClick())
-    {
-        //this is needed because the second button click is
-        //not registered as a WM_LBUTTONDOWN click.  Only call this
-        //function if mouseLDoubleClick didn't do any special processing
-        keyPressDown(KeyMapFromWindows(VK_LBUTTON));
-    }
-    keyPressUp(KeyMapFromWindows(VK_LBUTTON));
+  if (!mouseLDoubleClick())
+  {
+    //this is needed because the second button click is
+    //not registered as a WM_LBUTTONDOWN click.  Only call this
+    //function if mouseLDoubleClick didn't do any special processing
+    keyPressDown(KeyMapFromWindows(VK_LBUTTON));
+  }
+  keyPressUp(KeyMapFromWindows(VK_LBUTTON));
 }
 
 /*-----------------------------------------------------------------------------
@@ -5019,7 +4841,7 @@ void utyDoubleClick(void)
 ----------------------------------------------------------------------------*/
 udword utyCodeCRCCompute(void)
 {
-    return((udword)crc32Compute((ubyte *)linkStartCode, (udword)linkEndCode - (udword)linkStartCode));
+  return crc32Compute(linkStartCode, (udword)linkEndCode - (udword)linkStartCode);
 }
 
 /*-----------------------------------------------------------------------------
@@ -5031,7 +4853,7 @@ udword utyCodeCRCCompute(void)
 ----------------------------------------------------------------------------*/
 udword utyDataCRCCompute(void)
 {
-    return((udword)crc32Compute((ubyte *)linkStartData, (udword)linkEndData - (udword)linkStartData));
+  return crc32Compute((ubyte*)linkStartData, (udword)linkEndData - (udword)linkStartData);
 }
 
 /*-----------------------------------------------------------------------------
@@ -5043,23 +4865,23 @@ udword utyDataCRCCompute(void)
 ----------------------------------------------------------------------------*/
 bool utyChangeResolution(sdword width, sdword height, sdword depth)
 {
-    if (!utyTest(SSA_Render))
-    {
-        return FALSE;
-    }
+  if (!utyTest(SSA_Render))
+  {
+    return FALSE;
+  }
 
-    ghMainRegion->rect.x1 = width;
-    ghMainRegion->rect.y1 = height;
+  ghMainRegion->rect.x1 = width;
+  ghMainRegion->rect.y1 = height;
 
-    (void)feAllScreensReposition();
+  (void)feAllScreensReposition();
 
-    //rescale the subtitle regions
-    subRegionsRescale();
+  //rescale the subtitle regions
+  subRegionsRescale();
 
-    //reposition the info overlay regions
-    ioResolutionChange();
+  //reposition the info overlay regions
+  ioResolutionChange();
 
-    return TRUE;
+  return TRUE;
 }
 
 /*-----------------------------------------------------------------------------
@@ -5072,14 +4894,15 @@ bool utyChangeResolution(sdword width, sdword height, sdword depth)
 static sdword utyCapsLockState;
 static sdword utyNumLockState;
 static sdword utyScrollLockState;
+
 void utyToggleKeyStatesSave(void)
 {
-    ubyte state[256];
+  ubyte state[256];
 
-    GetKeyboardState(state);
-    utyCapsLockState = state[VK_CAPITAL] & 1;
-    utyNumLockState = state[VK_NUMLOCK] & 1;
-    utyScrollLockState = state[VK_SCROLL] & 1;
+  GetKeyboardState(state);
+  utyCapsLockState = state[VK_CAPITAL] & 1;
+  utyNumLockState = state[VK_NUMLOCK] & 1;
+  utyScrollLockState = state[VK_SCROLL] & 1;
 }
 
 /*-----------------------------------------------------------------------------
@@ -5093,37 +4916,37 @@ void utyToggleKeyStatesSave(void)
 ----------------------------------------------------------------------------*/
 void utyToggleKeyStatesRestore(void)
 {
-    ubyte state[256];
+  ubyte state[256];
 
-    GetKeyboardState(state);
-    if((utyCapsLockState && !(state[VK_NUMLOCK] & 1)) || (!utyCapsLockState && (state[VK_CAPITAL] & 1)) )
-    {
-        // Simulate a key press
-        keybd_event( VK_CAPITAL, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0 );
+  GetKeyboardState(state);
+  if ((utyCapsLockState && !(state[VK_NUMLOCK] & 1)) || (!utyCapsLockState && (state[VK_CAPITAL] & 1)))
+  {
+    // Simulate a key press
+    keybd_event(VK_CAPITAL, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0);
 
-        // Simulate a key release
-        keybd_event( VK_CAPITAL, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
-    }
-    if((utyScrollLockState && !(state[VK_NUMLOCK] & 1)) || (!utyScrollLockState && (state[VK_SCROLL] & 1)) )
-    {
-        // Simulate a key press
-        keybd_event( VK_SCROLL, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0 );
+    // Simulate a key release
+    keybd_event(VK_CAPITAL, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
+  }
+  if ((utyScrollLockState && !(state[VK_NUMLOCK] & 1)) || (!utyScrollLockState && (state[VK_SCROLL] & 1)))
+  {
+    // Simulate a key press
+    keybd_event(VK_SCROLL, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0);
 
-        // Simulate a key release
-        keybd_event( VK_SCROLL, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
-    }
-    if((utyNumLockState && !(state[VK_NUMLOCK] & 1)) || (!utyNumLockState && (state[VK_NUMLOCK] & 1)) )
-    {
-        // Simulate a key press
-        keybd_event( VK_NUMLOCK, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0 );
+    // Simulate a key release
+    keybd_event(VK_SCROLL, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
+  }
+  if ((utyNumLockState && !(state[VK_NUMLOCK] & 1)) || (!utyNumLockState && (state[VK_NUMLOCK] & 1)))
+  {
+    // Simulate a key press
+    keybd_event(VK_NUMLOCK, 0x45, KEYEVENTF_EXTENDEDKEY | 0, 0);
 
-        // Simulate a key release
-        keybd_event( VK_NUMLOCK, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
-    }
-    state[VK_CAPITAL]  = (state[VK_CAPITAL] & 0xfe) | (utyCapsLockState);
-    state[VK_NUMLOCK]  = (state[VK_NUMLOCK] & 0xfe) | (utyNumLockState);
-    state[VK_SCROLL]  = (state[VK_SCROLL] & 0xfe) | (utyScrollLockState);
-    SetKeyboardState(state);
+    // Simulate a key release
+    keybd_event(VK_NUMLOCK, 0x45, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, 0);
+  }
+  state[VK_CAPITAL] = (state[VK_CAPITAL] & 0xfe) | (utyCapsLockState);
+  state[VK_NUMLOCK] = (state[VK_NUMLOCK] & 0xfe) | (utyNumLockState);
+  state[VK_SCROLL] = (state[VK_SCROLL] & 0xfe) | (utyScrollLockState);
+  SetKeyboardState(state);
 }
 
 /*-----------------------------------------------------------------------------
@@ -5135,60 +4958,58 @@ void utyToggleKeyStatesRestore(void)
 ----------------------------------------------------------------------------*/
 bool utyCapsLockToggleState(void)
 {
-    return(GetKeyState(VK_CAPITAL) & 1);
+  return (GetKeyState(VK_CAPITAL) & 1);
 }
 
 void utyStartDroppedDialog(sdword playernum)
 {
-    cmCloseIfOpen();
-    rmCloseIfOpen();
-    lmCloseIfOpen();
-    mrReset();
-    utyPlayerDroppedDisplay = playernum;
-    mrDisable();
-    feScreenStart(ghMainRegion, "Player_Drop");
+  cmCloseIfOpen();
+  rmCloseIfOpen();
+  lmCloseIfOpen();
+  mrReset();
+  utyPlayerDroppedDisplay = playernum;
+  mrDisable();
+  feScreenStart(ghMainRegion, "Player_Drop");
 }
 
-void utyYesDropPlayer(char *name, featom *atom)
+void utyYesDropPlayer(char* name, featom* atom)
 {
-    KeepAliveDropPlayerCB(utyPlayerDroppedDisplay);
-    utyPlayerDroppedDisplay = -1;
+  KeepAliveDropPlayerCB(utyPlayerDroppedDisplay);
+  utyPlayerDroppedDisplay = -1;
 
-    mrEnable();
-    feScreenDisappear(NULL,NULL);
+  mrEnable();
+  feScreenDisappear(NULL,NULL);
 }
 
-void utyDontDropPlayer(char *name, featom *atom)
+void utyDontDropPlayer(char* name, featom* atom)
 {
+  KeepAliveDontDropPlayerCB(utyPlayerDroppedDisplay);
+  utyPlayerDroppedDisplay = -1;
+
+  mrEnable();
+  feScreenDisappear(NULL,NULL);
+}
+
+void utyDrawDroppedPlayer(featom* atom, regionhandle region)
+{
+  fonthandle fhsave;
+
+  if (FELASTCALL(atom))
+  {
     KeepAliveDontDropPlayerCB(utyPlayerDroppedDisplay);
     utyPlayerDroppedDisplay = -1;
 
     mrEnable();
-    feScreenDisappear(NULL,NULL);
+
+    return;
+  }
+
+  if (utyPlayerDroppedDisplay != -1)
+  {
+    fhsave = fontMakeCurrent(selGroupFont0);
+
+    fontPrint(region->rect.x0, region->rect.y0, colRGB(255, 200, 0), playerNames[utyPlayerDroppedDisplay]);
+
+    fontMakeCurrent(fhsave);
+  }
 }
-
-void utyDrawDroppedPlayer(featom *atom, regionhandle region)
-{
-    fonthandle fhsave;
-
-    if (FELASTCALL(atom))
-    {
-        KeepAliveDontDropPlayerCB(utyPlayerDroppedDisplay);
-        utyPlayerDroppedDisplay = -1;
-
-        mrEnable();
-
-        return;
-    }
-
-    if (utyPlayerDroppedDisplay != -1)
-    {
-        fhsave = fontMakeCurrent(selGroupFont0);
-
-        fontPrint(region->rect.x0, region->rect.y0, colRGB(255,200,0), playerNames[utyPlayerDroppedDisplay]);
-
-        fontMakeCurrent(fhsave);
-    }
-}
-
-

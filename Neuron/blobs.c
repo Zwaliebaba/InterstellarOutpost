@@ -1200,7 +1200,7 @@ void bobBlobItemize(blob *thisBlob, sdword sensorsLevel)
     ubyte shipClass;
     SpaceObjSelection *blobObjects = thisBlob->blobObjects;
     bool bGravWellDetected = FALSE, bProbeDetected = FALSE;
-    Ship *gravWell = 0, *probe;
+    Ship *gravWell = 0, *probe = 0;
 
     thisBlob->RUs = 0;
     thisBlob->nRockRUs = thisBlob->nDustRUs = 0;

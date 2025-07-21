@@ -300,7 +300,7 @@
             int dPRowOuter, dPRowInner;
 #endif
 #if INTERP_Z
-            GLdepth* zRow;
+            GLdepth* zRow = NULL;
             int dZRowOuter, dZRowInner; // offset in bytes
             GLfixed fz, fdzOuter, fdzInner;
 #endif

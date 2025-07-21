@@ -3141,7 +3141,7 @@ void feRadioButtonSet(char *name, sdword index)
 ----------------------------------------------------------------------------*/
 void feToggleButtonSet(char *name, sdword bPressed)
 {
-    featom *atom;
+    featom *atom = 0;
     buttonhandle button;
     sdword iScreen;
 
