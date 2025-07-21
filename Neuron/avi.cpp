@@ -12,7 +12,7 @@
 #include "wave.h"
 
 extern "C" int fullScreen;
-extern "C" void* ghMainWindow;
+extern "C" HWND ghMainWindow;
 extern "C" int MAIN_WindowWidth;
 extern "C" int MAIN_WindowHeight;
 extern "C" int systemActive;

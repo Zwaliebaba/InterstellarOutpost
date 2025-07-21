@@ -24,6 +24,7 @@
 #include "nis.h"
 #include "SaveGame.h"
 #include "SinglePlayer.h"
+#include "mainswitches.h"
 
 #define AIPLAYER_LOG_FILE_NAME "aiplayerlog.txt"
 

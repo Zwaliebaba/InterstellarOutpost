@@ -86,7 +86,6 @@ int RegisterCommandLine(char* commandLine)
 #include "colpick.h"
 #include "horserace.h"
 #include "glcompat.h"
-#include "sstglide.h"
 #include "particle.h"
 #include "commandlayer.h"
 #include "key.h"

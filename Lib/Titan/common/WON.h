@@ -171,7 +171,7 @@ operator<<(ostream& os, const wstring& aStr)
 { os << WONCommon::WStringToString(aStr);  return os; }
 
 inline ostream&
-operator<<(ostream& os, const unsigned short* aBuf)
+operator<<(ostream& os, const wchar_t* aBuf)
 { os << wstring(aBuf);  return os; }
 
 #ifdef WIN32

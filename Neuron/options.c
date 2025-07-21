@@ -34,7 +34,7 @@
 #include "glcaps.h"
 #include "multiplayergame.h"
 #include "debugwnd.h"
-
+#include "main.h"
 
 /*=============================================================================
     Definitions:

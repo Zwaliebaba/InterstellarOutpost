@@ -31,6 +31,7 @@
 #include "autolod.h"
 #include "crc32.h"
 #include "hash.h"
+#include "main.h"
 #include "prim3d.h"
 #include "transformer.h"
 

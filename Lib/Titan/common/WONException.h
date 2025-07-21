@@ -32,7 +32,7 @@ namespace WONCommon
 
 // Exception base class.  All WON exceptions, except MemoryException are
 // derived from this class
-class WONException : public exception
+class WONException : public std::exception
 {
 public:
     // Types
