@@ -1,0 +1,531 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Project Files">
+      <UniqueIdentifier>{f6bb2d65-0efe-4fd4-ab5a-95e15bbd7aff}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameObjects">
+      <UniqueIdentifier>{5da471f3-77b1-4fb3-87fb-71e39d6d019a}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config">
+      <Filter>Project Files</Filter>
+    </None>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ai.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="aiobjective.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="airstrike.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="anthill.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="armour.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="armyant.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="blueprintstore.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="bridge.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="building.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="carryablebuilding.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="cave.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="centipede.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="chess.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="clonelab.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="constructionyard.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="controlstation.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="controltower.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="crate.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="darwinian.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="dropship.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="dustball.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="egg.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="engineer.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="entity.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="entity_leg.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="eruptionmarker.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="factory.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="feedingtube.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="flag.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="generator.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="generichub.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="goddish.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="gunturret.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="harvester.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="incubator.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="insertion_squad.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="jumppad.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="lander.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="laserfence.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="lasertrooper.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="library.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="lightning.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="meteor.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="mine.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="multiwiniazone.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="nuke.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="officer.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="portal.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="powerstation.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="pulsebomb.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="radardish.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="randomiser.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="researchitem.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="restrictionzone.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="rocket.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="safearea.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="scripttrigger.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="shaman.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="smokemarker.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="snow.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="souldestroyer.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spaceship.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spam.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spawnpoint.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spider.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spirit.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spiritreceiver.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="spiritstore.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="sporegenerator.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="staticshape.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="statue.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="switch.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="tank.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="teleport.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="tentacle.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="tree.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="triffid.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="tripod.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="trunkport.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="upgrade_port.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="virii.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="wall.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="wallbuster.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="weapons.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="worldobject.cpp">
+      <Filter>GameObjects</Filter>
+    </ClCompile>
+    <ClCompile Include="pch.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ai.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="aiobjective.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="airstrike.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="anthill.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="armour.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="armyant.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="blueprintstore.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="bridge.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="building.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="carryablebuilding.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="cave.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="centipede.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="chess.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="clonelab.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="constructionyard.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="controlstation.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="controltower.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="crate.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="darwinian.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="dropship.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="dustball.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="egg.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="engineer.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="entity.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="entity_leg.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="eruptionmarker.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="factory.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="feedingtube.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="flag.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="generator.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="generichub.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="goddish.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="gunturret.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="harvester.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="incubator.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="insertion_squad.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="jumppad.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="lander.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="laserfence.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="lasertrooper.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="library.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="lightning.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="meteor.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="mine.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="multiwiniazone.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="nuke.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="officer.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="portal.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="powerstation.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="pulsebomb.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="radardish.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="randomiser.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="researchitem.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="restrictionzone.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="rocket.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="safearea.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="scripttrigger.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="shaman.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="smokemarker.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="snow.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="souldestroyer.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spaceship.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spam.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spawnpoint.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spider.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spirit.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spiritreceiver.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="spiritstore.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="sporegenerator.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="staticshape.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="statue.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="switch.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="tank.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="teleport.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="tentacle.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="tree.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="triffid.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="tripod.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="trunkport.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="upgrade_port.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="virii.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="wall.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="wallbuster.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="weapons.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+    <ClInclude Include="worldobject.h">
+      <Filter>GameObjects</Filter>
+    </ClInclude>
+  </ItemGroup>
+</Project>

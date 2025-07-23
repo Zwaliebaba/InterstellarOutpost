@@ -1,0 +1,277 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" />
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="ai.cpp" />
+    <ClCompile Include="aiobjective.cpp" />
+    <ClCompile Include="airstrike.cpp" />
+    <ClCompile Include="anthill.cpp" />
+    <ClCompile Include="armour.cpp" />
+    <ClCompile Include="armyant.cpp" />
+    <ClCompile Include="blueprintstore.cpp" />
+    <ClCompile Include="bridge.cpp" />
+    <ClCompile Include="building.cpp" />
+    <ClCompile Include="carryablebuilding.cpp" />
+    <ClCompile Include="cave.cpp" />
+    <ClCompile Include="centipede.cpp" />
+    <ClCompile Include="chess.cpp" />
+    <ClCompile Include="clonelab.cpp" />
+    <ClCompile Include="constructionyard.cpp" />
+    <ClCompile Include="controlstation.cpp" />
+    <ClCompile Include="controltower.cpp" />
+    <ClCompile Include="crate.cpp" />
+    <ClCompile Include="darwinian.cpp" />
+    <ClCompile Include="dropship.cpp" />
+    <ClCompile Include="dustball.cpp" />
+    <ClCompile Include="egg.cpp" />
+    <ClCompile Include="engineer.cpp" />
+    <ClCompile Include="entity.cpp" />
+    <ClCompile Include="entity_leg.cpp" />
+    <ClCompile Include="eruptionmarker.cpp" />
+    <ClCompile Include="factory.cpp" />
+    <ClCompile Include="feedingtube.cpp" />
+    <ClCompile Include="flag.cpp" />
+    <ClCompile Include="generator.cpp" />
+    <ClCompile Include="generichub.cpp" />
+    <ClCompile Include="goddish.cpp" />
+    <ClCompile Include="gunturret.cpp" />
+    <ClCompile Include="harvester.cpp" />
+    <ClCompile Include="incubator.cpp" />
+    <ClCompile Include="insertion_squad.cpp" />
+    <ClCompile Include="jumppad.cpp" />
+    <ClCompile Include="lander.cpp" />
+    <ClCompile Include="laserfence.cpp" />
+    <ClCompile Include="lasertrooper.cpp" />
+    <ClCompile Include="library.cpp" />
+    <ClCompile Include="lightning.cpp" />
+    <ClCompile Include="meteor.cpp" />
+    <ClCompile Include="mine.cpp" />
+    <ClCompile Include="multiwiniazone.cpp" />
+    <ClCompile Include="nuke.cpp" />
+    <ClCompile Include="officer.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="portal.cpp" />
+    <ClCompile Include="powerstation.cpp" />
+    <ClCompile Include="pulsebomb.cpp" />
+    <ClCompile Include="radardish.cpp" />
+    <ClCompile Include="randomiser.cpp" />
+    <ClCompile Include="researchitem.cpp" />
+    <ClCompile Include="restrictionzone.cpp" />
+    <ClCompile Include="rocket.cpp" />
+    <ClCompile Include="safearea.cpp" />
+    <ClCompile Include="scripttrigger.cpp" />
+    <ClCompile Include="shaman.cpp" />
+    <ClCompile Include="smokemarker.cpp" />
+    <ClCompile Include="snow.cpp" />
+    <ClCompile Include="souldestroyer.cpp" />
+    <ClCompile Include="spaceship.cpp" />
+    <ClCompile Include="spam.cpp" />
+    <ClCompile Include="spawnpoint.cpp" />
+    <ClCompile Include="spider.cpp" />
+    <ClCompile Include="spirit.cpp" />
+    <ClCompile Include="spiritreceiver.cpp" />
+    <ClCompile Include="spiritstore.cpp" />
+    <ClCompile Include="sporegenerator.cpp" />
+    <ClCompile Include="staticshape.cpp" />
+    <ClCompile Include="statue.cpp" />
+    <ClCompile Include="switch.cpp" />
+    <ClCompile Include="tank.cpp" />
+    <ClCompile Include="teleport.cpp" />
+    <ClCompile Include="tentacle.cpp" />
+    <ClCompile Include="tree.cpp" />
+    <ClCompile Include="triffid.cpp" />
+    <ClCompile Include="tripod.cpp" />
+    <ClCompile Include="trunkport.cpp" />
+    <ClCompile Include="upgrade_port.cpp" />
+    <ClCompile Include="virii.cpp" />
+    <ClCompile Include="wall.cpp" />
+    <ClCompile Include="wallbuster.cpp" />
+    <ClCompile Include="weapons.cpp" />
+    <ClCompile Include="worldobject.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="ai.h" />
+    <ClInclude Include="aiobjective.h" />
+    <ClInclude Include="airstrike.h" />
+    <ClInclude Include="anthill.h" />
+    <ClInclude Include="armour.h" />
+    <ClInclude Include="armyant.h" />
+    <ClInclude Include="blueprintstore.h" />
+    <ClInclude Include="bridge.h" />
+    <ClInclude Include="building.h" />
+    <ClInclude Include="carryablebuilding.h" />
+    <ClInclude Include="cave.h" />
+    <ClInclude Include="centipede.h" />
+    <ClInclude Include="chess.h" />
+    <ClInclude Include="clonelab.h" />
+    <ClInclude Include="constructionyard.h" />
+    <ClInclude Include="controlstation.h" />
+    <ClInclude Include="controltower.h" />
+    <ClInclude Include="crate.h" />
+    <ClInclude Include="darwinian.h" />
+    <ClInclude Include="dropship.h" />
+    <ClInclude Include="dustball.h" />
+    <ClInclude Include="egg.h" />
+    <ClInclude Include="engineer.h" />
+    <ClInclude Include="entity.h" />
+    <ClInclude Include="entity_leg.h" />
+    <ClInclude Include="eruptionmarker.h" />
+    <ClInclude Include="factory.h" />
+    <ClInclude Include="feedingtube.h" />
+    <ClInclude Include="flag.h" />
+    <ClInclude Include="generator.h" />
+    <ClInclude Include="generichub.h" />
+    <ClInclude Include="goddish.h" />
+    <ClInclude Include="gunturret.h" />
+    <ClInclude Include="harvester.h" />
+    <ClInclude Include="incubator.h" />
+    <ClInclude Include="insertion_squad.h" />
+    <ClInclude Include="jumppad.h" />
+    <ClInclude Include="lander.h" />
+    <ClInclude Include="laserfence.h" />
+    <ClInclude Include="lasertrooper.h" />
+    <ClInclude Include="library.h" />
+    <ClInclude Include="lightning.h" />
+    <ClInclude Include="meteor.h" />
+    <ClInclude Include="mine.h" />
+    <ClInclude Include="multiwiniazone.h" />
+    <ClInclude Include="nuke.h" />
+    <ClInclude Include="officer.h" />
+    <ClInclude Include="portal.h" />
+    <ClInclude Include="powerstation.h" />
+    <ClInclude Include="pulsebomb.h" />
+    <ClInclude Include="radardish.h" />
+    <ClInclude Include="randomiser.h" />
+    <ClInclude Include="researchitem.h" />
+    <ClInclude Include="restrictionzone.h" />
+    <ClInclude Include="rocket.h" />
+    <ClInclude Include="safearea.h" />
+    <ClInclude Include="scripttrigger.h" />
+    <ClInclude Include="shaman.h" />
+    <ClInclude Include="smokemarker.h" />
+    <ClInclude Include="snow.h" />
+    <ClInclude Include="souldestroyer.h" />
+    <ClInclude Include="spaceship.h" />
+    <ClInclude Include="spam.h" />
+    <ClInclude Include="spawnpoint.h" />
+    <ClInclude Include="spider.h" />
+    <ClInclude Include="spirit.h" />
+    <ClInclude Include="spiritreceiver.h" />
+    <ClInclude Include="spiritstore.h" />
+    <ClInclude Include="sporegenerator.h" />
+    <ClInclude Include="staticshape.h" />
+    <ClInclude Include="statue.h" />
+    <ClInclude Include="switch.h" />
+    <ClInclude Include="tank.h" />
+    <ClInclude Include="teleport.h" />
+    <ClInclude Include="tentacle.h" />
+    <ClInclude Include="tree.h" />
+    <ClInclude Include="triffid.h" />
+    <ClInclude Include="tripod.h" />
+    <ClInclude Include="trunkport.h" />
+    <ClInclude Include="upgrade_port.h" />
+    <ClInclude Include="virii.h" />
+    <ClInclude Include="wall.h" />
+    <ClInclude Include="wallbuster.h" />
+    <ClInclude Include="weapons.h" />
+    <ClInclude Include="worldobject.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Neuron\Neuron.vcxproj">
+      <Project>{3fed3b3a-f75e-4b26-bd37-568558059236}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{e8ff0e71-e92d-49bc-83e8-1e1fdf5d390c}</ProjectGuid>
+    <RootNamespace>GameLogic</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>false</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+      <AdditionalIncludeDirectories>$(SolutionDir)InterstellarOutpost;$(SolutionDir)Neuron;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
+    </ClCompile>
+    <Link>
+      <SubSystem>
+      </SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets')" />
+  </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets'))" />
+  </Target>
+</Project>
