@@ -22,7 +22,7 @@ ScrollBar::ScrollBar(EclWindow* parent)
 
 ScrollBar::~ScrollBar() {}
 
-void ScrollBar::Create(char* name, int x, int y, int w, int h, int numRows, int winSize, int stepSize)
+void ScrollBar::Create(const char* name, int x, int y, int w, int h, int numRows, int winSize, int stepSize)
 {
   strcpy(m_name, name);
   m_x = x;

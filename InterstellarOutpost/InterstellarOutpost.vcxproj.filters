@@ -1528,21 +1528,6 @@
     <Image Include="Assets\Sprites\virii.bmp">
       <Filter>Assets\Sprites</Filter>
     </Image>
-    <Image Include="Assets\Sepulveda\sepulveda1.bmp">
-      <Filter>Assets\Sepulveda</Filter>
-    </Image>
-    <Image Include="Assets\Sepulveda\sepulveda2.bmp">
-      <Filter>Assets\Sepulveda</Filter>
-    </Image>
-    <Image Include="Assets\Sepulveda\sepulveda3.bmp">
-      <Filter>Assets\Sepulveda</Filter>
-    </Image>
-    <Image Include="Assets\Sepulveda\sepulveda4.bmp">
-      <Filter>Assets\Sepulveda</Filter>
-    </Image>
-    <Image Include="Assets\Sepulveda\sepulveda5.bmp">
-      <Filter>Assets\Sepulveda</Filter>
-    </Image>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Assets">
@@ -1556,9 +1541,6 @@
     </Filter>
     <Filter Include="Interface">
       <UniqueIdentifier>{569e278c-299a-434d-9ab7-837ad9063830}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Interface\Editor">
-      <UniqueIdentifier>{bee352a3-004f-4a0d-862d-6d33e723dfe7}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets\Animations">
       <UniqueIdentifier>{f2dc4fc4-e1c5-43f9-9c60-584b0299ce69}</UniqueIdentifier>
@@ -1584,17 +1566,11 @@
     <Filter Include="Assets\input\keyboards">
       <UniqueIdentifier>{e5023f18-01ff-4e65-9ee9-069afced62f1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Assets\mwsounds">
-      <UniqueIdentifier>{8043644c-f7cc-45bc-a9ea-abca1e210173}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Assets\Purity">
       <UniqueIdentifier>{c64bb977-14c2-43af-991c-18d121cacb50}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets\Scripts">
       <UniqueIdentifier>{d2bf77b4-5277-44e8-8e3c-f3ce67d382d1}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="Assets\Sepulveda">
-      <UniqueIdentifier>{44906a5a-1d7c-45be-b5d8-4bc4c854ef6a}</UniqueIdentifier>
     </Filter>
     <Filter Include="Assets\Shaders">
       <UniqueIdentifier>{5f4ef2ae-ce9d-4a35-9f6b-346ed7973b6e}</UniqueIdentifier>
@@ -2252,9 +2228,6 @@
     <ClInclude Include="motdButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="MultiwiniaEditorButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="MultiwiniaModeButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2351,19 +2324,10 @@
     <ClInclude Include="debugmenu.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="demoend_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="drop_down_menu.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="filedialog.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="gesture_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="globalworldeditor_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="helpandoptions_windows.h">
@@ -2378,22 +2342,13 @@
     <ClInclude Include="invalidcrates_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="landscape_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="leaderboards_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="lights_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="mainmenus.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="message_dialog.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="mods_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="multiwinia_filedialog.h">
@@ -2438,12 +2393,6 @@
     <ClInclude Include="sound_profile_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="soundeditor_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="soundparameter_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="soundstats_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
@@ -2456,18 +2405,6 @@
     <ClInclude Include="userprofile_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="buildings_window.h">
-      <Filter>Interface\Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="camera_anim_window.h">
-      <Filter>Interface\Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="camera_mount_window.h">
-      <Filter>Interface\Editor</Filter>
-    </ClInclude>
-    <ClInclude Include="editor_window.h">
-      <Filter>Interface\Editor</Filter>
-    </ClInclude>
     <ClInclude Include="3d_sierpinski_gasket.h" />
     <ClInclude Include="achievement_tracker.h" />
     <ClInclude Include="animatedpanel.h" />
@@ -2477,7 +2414,6 @@
     <ClInclude Include="benchmark.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="clouds.h" />
-    <ClInclude Include="control_help.h" />
     <ClInclude Include="deform.h" />
     <ClInclude Include="effect_processor.h" />
     <ClInclude Include="entity_grid.h" />
@@ -2496,7 +2432,6 @@
     <ClInclude Include="level_file.h" />
     <ClInclude Include="loading_screen.h" />
     <ClInclude Include="location.h" />
-    <ClInclude Include="location_editor.h" />
     <ClInclude Include="location_input.h" />
     <ClInclude Include="main.h" />
     <ClInclude Include="mapcrc.h" />
@@ -2509,7 +2444,6 @@
     <ClInclude Include="rocket_status_panel.h" />
     <ClInclude Include="routing_system.h" />
     <ClInclude Include="script.h" />
-    <ClInclude Include="sepulveda.h" />
     <ClInclude Include="shaman_interface.h" />
     <ClInclude Include="startsequence.h" />
     <ClInclude Include="taskmanager.h" />
@@ -2558,19 +2492,10 @@
     <ClCompile Include="debugmenu.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="demoend_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="drop_down_menu.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="filedialog.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="gesture_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="globalworldeditor_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="helpandoptions_windows.cpp">
@@ -2585,22 +2510,13 @@
     <ClCompile Include="invalidcrates_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="landscape_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="leaderboards_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="lights_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="mainmenus.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="message_dialog.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="mods_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="multiwinia_filedialog.cpp">
@@ -2645,12 +2561,6 @@
     <ClCompile Include="sound_profile_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="soundeditor_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="soundparameter_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="soundstats_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
@@ -2663,18 +2573,6 @@
     <ClCompile Include="userprofile_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="buildings_window.cpp">
-      <Filter>Interface\Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="camera_anim_window.cpp">
-      <Filter>Interface\Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="camera_mount_window.cpp">
-      <Filter>Interface\Editor</Filter>
-    </ClCompile>
-    <ClCompile Include="editor_window.cpp">
-      <Filter>Interface\Editor</Filter>
-    </ClCompile>
     <ClCompile Include="3d_sierpinski_gasket.cpp" />
     <ClCompile Include="achievement_tracker.cpp" />
     <ClCompile Include="animatedpanel.cpp" />
@@ -2684,7 +2582,6 @@
     <ClCompile Include="benchmark.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="clouds.cpp" />
-    <ClCompile Include="control_help.cpp" />
     <ClCompile Include="deform.cpp" />
     <ClCompile Include="effect_processor.cpp" />
     <ClCompile Include="entity_grid.cpp" />
@@ -2702,7 +2599,6 @@
     <ClCompile Include="level_file.cpp" />
     <ClCompile Include="loading_screen.cpp" />
     <ClCompile Include="location.cpp" />
-    <ClCompile Include="location_editor.cpp" />
     <ClCompile Include="location_input.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="mapfile.cpp" />
@@ -2714,8 +2610,6 @@
     <ClCompile Include="rocket_status_panel.cpp" />
     <ClCompile Include="routing_system.cpp" />
     <ClCompile Include="script.cpp" />
-    <ClCompile Include="sepulveda.cpp" />
-    <ClCompile Include="sepulveda_strings.cpp" />
     <ClCompile Include="shaman_interface.cpp" />
     <ClCompile Include="startsequence.cpp" />
     <ClCompile Include="taskmanager.cpp" />
@@ -3241,1140 +3135,6 @@
     </Text>
   </ItemGroup>
   <ItemGroup>
-    <Media Include="Assets\mwsounds\Attack1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack18.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack19.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack20.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack21.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack23.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack32.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack33.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack34.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack35.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack36.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack37.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack38.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack39.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack40.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack41.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack42.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack43.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack44.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack45.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attack46.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attention1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attention2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attention3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Attention4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Aye9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\beep_harsh_malfunction.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Bleep3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\carry1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\carry2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\carry3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\carry4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Carrying3a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Carrying3b.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Carrying3c.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Carrying3d.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\chat.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CountdownBeep1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CountdownBeep3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CountdownEndBeep.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Crate_CaptureMyTeam.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Crate_CaptureOtherTeam.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Crate_LostCapture.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapture_10a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapture_20a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapture_30a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapture_40a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapture_50a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateCapturedAccent.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateFall7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateLand1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Airstrike1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_AntsNest1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Armour1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Armour2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Bitzkrieg.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_CrateMania1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_CrateMania2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_CrateMania3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_DarkForest1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Egg1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Egg2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Egg3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Egg4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Extinguisher.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Extinguisher2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Extinguisher3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Forest1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Forest2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Formation1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Formation2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Futurewinians.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_GunTurret1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Harvester1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Harvester2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Harvester3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_HotFeet1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Cratereward_Infection.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Meteor2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Meteor3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Meteor4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Nuke.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_OtherTeam.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Plague.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Rage1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Rage2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Rage3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Rage4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Randomiser.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Rocketwinians.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Shield.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_SpawnMania.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_SpawnMania2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Squaddies.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Squaddies2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Squaddies3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Squaddies4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Subversion2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Tank.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateReward_Triffid.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateRewrad_Darwinians1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CrateRewrad_Darwinians2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CreateReward_AntsNest1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CreateReward_Harvester1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CreateReward_Harvester2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\CreateReward_Harvester3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DroneLoop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DroneLoop2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DroneLoop3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Drop_Statue.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Drop_Statue2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DSelect10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\DStrain17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Enemy_Capture_Statue.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\EnemyCaptureBugle1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FilterSweep.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurret10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurretFinal.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\FlameTurretLoop1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Formation1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Formation2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GameOver1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GameOver2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\GDSpeech18.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\High7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit18.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit19.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit20.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit21.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit22.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit23.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit24.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit25.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit26.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit27.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit28.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit29.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit30.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit31.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit32.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit33.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit34.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit35.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Hit36.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\KOH_Zone_Captured.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\KOH_Zone_Lost.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\KOH_ZoneActive.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Cock10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Reload1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Reload2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Reload3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Reload4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Laser_Reload5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian18.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\LaserHitDarwinian19.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Marching1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Marching2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Marching3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Marching4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Marching5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MeteorHitClose1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MeteorHitFar1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\mouseclick1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\MultiLobbyAmb10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\NukeDetonateFar.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\NukeDetonateNear.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\PinkNoiseLoop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Player_Capture_Statue.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\PlayerCaptureBugle5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat13.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat14.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat15.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat16.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat17.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat18.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat19.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat20.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat21.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat22.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat23.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat24.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat25.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Retreat26.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\RocketThrust2Loop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\RocketThrustLoop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\rollover1a.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\rollover1b.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\rollover1c.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\Rumble2_Loop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPoint_PlayerTurnsOff.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPoint_PlayerTurnsOff2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPoint_PlayerTurnsOn.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPoint_PlayerTurnsOn2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPointActivate5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\SpawnPointDeactivate4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\StatueDrop.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\StatueDrop2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\StatueDrop3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\StatueDrop4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\StatueSpawn1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\TankEngineFar.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\TankEngineNear.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\theramin9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\TractorBeam2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\UFO_Engine1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\UFO_Engine2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir1.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir3.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir4.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir5.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir6.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir7.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir8.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir9.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir10.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir11.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YesSir12.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YouLost2.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
-    <Media Include="Assets\mwsounds\YouWon.wav">
-      <Filter>Assets\mwsounds</Filter>
-    </Media>
     <Media Include="Assets\Sounds\ablaster.wav">
       <Filter>Assets\Sounds</Filter>
     </Media>
@@ -7235,6 +5995,1140 @@
       <Filter>Assets\Sounds</Filter>
     </Media>
     <Media Include="Assets\Sounds\yard.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack18.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack19.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack20.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack21.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack23.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack32.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack33.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack34.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack35.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack36.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack37.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack38.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack39.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack40.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack41.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack42.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack43.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack44.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack45.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attack46.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attention1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attention2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attention3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Attention4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Aye9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\beep_harsh_malfunction.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Bleep3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\carry1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\carry2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\carry3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\carry4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Carrying3a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Carrying3b.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Carrying3c.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Carrying3d.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\chat.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CountdownBeep1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CountdownBeep3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CountdownEndBeep.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Crate_CaptureMyTeam.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Crate_CaptureOtherTeam.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Crate_LostCapture.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapture_10a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapture_20a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapture_30a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapture_40a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapture_50a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateCapturedAccent.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateFall7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateLand1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Airstrike1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_AntsNest1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Armour1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Armour2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Bitzkrieg.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_CrateMania1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_CrateMania2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_CrateMania3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_DarkForest1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Egg1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Egg2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Egg3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Egg4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Extinguisher.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Extinguisher2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Extinguisher3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Forest1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Forest2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Formation1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Formation2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Futurewinians.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_GunTurret1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Harvester1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Harvester2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Harvester3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_HotFeet1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Cratereward_Infection.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Meteor2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Meteor3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Meteor4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Nuke.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_OtherTeam.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Plague.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Rage1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Rage2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Rage3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Rage4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Randomiser.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Rocketwinians.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Shield.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_SpawnMania.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_SpawnMania2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Squaddies.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Squaddies2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Squaddies3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Squaddies4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Subversion2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Tank.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateReward_Triffid.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateRewrad_Darwinians1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CrateRewrad_Darwinians2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CreateReward_AntsNest1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CreateReward_Harvester1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CreateReward_Harvester2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\CreateReward_Harvester3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DroneLoop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DroneLoop2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DroneLoop3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Drop_Statue.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Drop_Statue2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DSelect10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\DStrain17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Enemy_Capture_Statue.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\EnemyCaptureBugle1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FilterSweep.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurret10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurretFinal.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\FlameTurretLoop1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Formation1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Formation2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GameOver1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GameOver2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\GDSpeech18.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\High7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit18.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit19.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit20.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit21.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit22.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit23.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit24.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit25.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit26.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit27.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit28.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit29.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit30.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit31.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit32.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit33.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit34.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit35.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Hit36.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\KOH_Zone_Captured.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\KOH_Zone_Lost.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\KOH_ZoneActive.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Cock10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Reload1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Reload2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Reload3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Reload4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Laser_Reload5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian18.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\LaserHitDarwinian19.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Marching1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Marching2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Marching3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Marching4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Marching5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MeteorHitClose1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MeteorHitFar1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\mouseclick1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\MultiLobbyAmb10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\NukeDetonateFar.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\NukeDetonateNear.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\PinkNoiseLoop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Player_Capture_Statue.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\PlayerCaptureBugle5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat13.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat14.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat15.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat16.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat17.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat18.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat19.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat20.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat21.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat22.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat23.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat24.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat25.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Retreat26.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\RocketThrust2Loop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\RocketThrustLoop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\rollover1a.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\rollover1b.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\rollover1c.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\Rumble2_Loop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPoint_PlayerTurnsOff.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPoint_PlayerTurnsOff2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPoint_PlayerTurnsOn.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPoint_PlayerTurnsOn2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPointActivate5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\SpawnPointDeactivate4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\StatueDrop.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\StatueDrop2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\StatueDrop3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\StatueDrop4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\StatueSpawn1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\TankEngineFar.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\TankEngineNear.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\theramin9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\TractorBeam2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\UFO_Engine1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\UFO_Engine2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir1.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir3.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir4.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir5.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir6.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir7.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir8.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir9.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir10.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir11.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YesSir12.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YouLost2.wav">
+      <Filter>Assets\Sounds</Filter>
+    </Media>
+    <Media Include="Assets\Sounds\YouWon.wav">
       <Filter>Assets\Sounds</Filter>
     </Media>
   </ItemGroup>

@@ -785,18 +785,10 @@ int BitmapRGBA::ConvertToTextureAsync(bool _mipmapping, bool _compressed) const
 
 int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
 {
-  bool requireScale;
-  bool requirePowerOfTwo;
-  bool requireSquare;
+  bool requireScale = false;
+  bool requirePowerOfTwo = true;
+  bool requireSquare = false;
 
-#if defined(USE_DIRECT3D)
-  requirePowerOfTwo = true;
-  requireSquare = false;
-#else
-	// Could add in some additional check here to check for ARB_texture_rectangle support
-	requirePowerOfTwo = RequirePowerOfTwoTextures() || g_prefsManager->GetInt("ManuallyScaleTextures", 0);
-	requireSquare = RequireSquareTextures();
-#endif
   int maxTextureSize = GetMaxTextureSize();
   if (maxTextureSize != 0)
     requireScale = true;

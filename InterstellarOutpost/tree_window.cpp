@@ -13,7 +13,7 @@
 
 #include "app.h"
 #include "location.h"
-#include "location_editor.h"
+
 #include "input_field.h"
 #include "camera.h"
 #include "renderer.h"

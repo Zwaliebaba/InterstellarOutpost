@@ -3,7 +3,6 @@
 #include "authentication.h"
 #include "clienttoserver.h"
 #include "metaserver_defines.h"
-
 #include "network_defines.h"
 #include "preferences.h"
 #include "renderer.h"
@@ -14,18 +13,15 @@
 #include "unicode_text_stream_reader.h"
 #include "MapData.h"
 #include "location.h"
-#include "../game_menu.h"
+#include "game_menu.h"
 #include "chatinput_window.h"
 #include "helpandoptions_windows.h"
-#include "mapcrc.h"
 #include "GameMenuWindow.h"
-#include "AuthPageButton.h"
 #include "BuyNowModeButton.h"
 #include "CampaignButton.h"
 #include "DarwiniaModeButton.h"
 #include "FiltersPageButton.h"
 #include "GameServerButton.h"
-#include "MultiwiniaEditorButton.h"
 #include "NewOrJoinButton.h"
 #include "PrologueButton.h"
 #include "QuitButton.h"
@@ -37,25 +33,19 @@
 #include "ApplyNameButton.h"
 #include "AuthInputField.h"
 #include "AuthStatusButton.h"
-#include "BuyNowInfoButton.h"
 #include "ConnectButton.h"
-#include "DarwiniaPlusMPButton.h"
-#include "DarwiniaPlusSPButton.h"
 #include "EnterAuthKeyButton.h"
 #include "FancyColourButton.h"
 #include "FinishMultiwiniaButton.h"
-#include "GameTypeAnyButton.h"
 #include "GameTypeButton.h"
 #include "GameTypeImageButton.h"
 #include "GameTypeInfoButton.h"
 #include "GamerTagButton.h"
 #include "HelpImageButton.h"
-#include "HelpSelectButton.h"
 #include "ImageButton.h"
 #include "JoinGameButton.h"
 #include "KickPlayerButton.h"
 #include "LevelSelectButton.h"
-#include "MapDetailsButton.h"
 #include "MapImageButton.h"
 #include "MapInfoButton.h"
 #include "MapListTitlesButton.h"
@@ -68,37 +58,14 @@
 #include "PlayDemoAuthkeyButton.h"
 #include "PlayGameButton.h"
 #include "PrevHelpButton.h"
-#include "QuickMatchButton.h"
-#include "QuitAuthKeyButton.h"
-#include "TestBedButtons.h"
 #include "UnlockFullGameButton.h"
 #include "credits_button.h"
-
-#ifdef TESTBED_ENABLED
-#include <time.h>
-#endif
-
-#include "CSpectatorButton.h"
-
 #include "motdButton.h"
 #include "update_page_buttons.h"
-
 #include "mainmenus.h"
-
-#include <set>
 #include "metaserver.h"
-#include "metaserver_defines.h"
 
-#ifdef TARGET_OS_MACOSX
-#include <CoreFoundation/CoreFoundation.h>
-#include <ApplicationServices/ApplicationServices.h>
-#endif
-
-//#define	 FAKE_SERVERS
 #define NUM_FAKE_SERVER 100
-
-//extern void RemoveDelistedServers( LList<Directory *> *_serverList );
-//extern const char *GameTypeToShortCaption( int _gameType );
 
 extern const char* s_pageNames[GameMenuWindow::NumPages];
 extern int g_lastProcessedSequenceId;
@@ -2967,18 +2934,6 @@ void GameMenuWindow::SetupMainPage()
     m_buttonOrder.PutData( startTestClient );	
 #endif
 
-#ifdef LOCATION_EDITOR
-	MultiwiniaEditorButton *editor = new MultiwiniaEditorButton();
-	editor->SetShortProperties( "editor", buttonX, yPos+=buttonH+gap, buttonW, buttonH, LANGUAGEPHRASE("taskmanager_mapeditor") );
-	editor->m_fontSize = fontSize;
-    if( !g_app->IsFullVersion() )
-    {
-        editor->m_inactive = true;
-    }
-	RegisterButton( editor );
-	m_buttonOrder.PutData( editor );
-#endif
-
   Directory* latestVersion = MetaServer_RequestData(NET_METASERVER_DATA_LATESTVERSION);
   if (latestVersion)
   {
@@ -4615,7 +4570,7 @@ void GameMenuWindow::SetupBuyMePage()
 
   float imageH = (40.0f / 300.0f) * buttonW * 0.6f;
 
-  auto price = new ImageButton("textures/prices.bmp");
+  auto price = new ImageButton("textures\\prices.bmp");
   price->SetShortProperties("image", buttonX + buttonW * 0.2f, yPos + buttonH, buttonW * 0.6f, imageH, UnicodeString());
   price->m_border = false;
   RegisterButton(price);

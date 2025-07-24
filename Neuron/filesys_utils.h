@@ -5,8 +5,8 @@
 
 #undef CreateDirectory
 
-LList<char*>* ListDirectory(const char* _dir, const char* _filter, bool fullFilename = true);
-LList<char*>* ListSubDirectoryNames(const char* _dir);
+std::vector<std::string> ListDirectory(const char* _dir, const char* _filter, bool fullFilename = true);
+std::vector<std::string> ListSubDirectoryNames(const char* _dir);
 
 bool IsDirectory(const char* _fullPath);
 bool DoesFileExist(const char* _fullPath);

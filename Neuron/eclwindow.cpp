@@ -94,7 +94,7 @@ void EclWindow::RegisterButton(EclButton* button)
   EclDirtyWindow(this);
 }
 
-void EclWindow::RemoveButton(char* _name)
+void EclWindow::RemoveButton(const char* _name)
 {
   // Copy the name because we're removing ALL buttons with this name
   std::string name = _name;

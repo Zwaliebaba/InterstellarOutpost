@@ -60,7 +60,7 @@ class ShapeMarker
     int m_depth;		// Number of levels in the shape fragment tree from root to self
     ShapeFragment** m_parents;		// An array with m_depth elements
 
-    ShapeMarker(const char* _name, char* _parentName, int _depth, const Matrix34& _transform);
+    ShapeMarker(const char* _name, const char* _parentName, int _depth, const Matrix34& _transform);
     ShapeMarker(TextReader* _in, const char* _name);
     ~ShapeMarker();
 

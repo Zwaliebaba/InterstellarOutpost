@@ -95,7 +95,7 @@ public:
     // Training
 
     void LoadTrainingData    (const char *filename );
-    void SaveTrainingData    ( char *filename );
+    void SaveTrainingData    (const char *filename );
     void AddTrainingSample   ( int symbolID );
     int  GetNumTrainers      ( int symbolID );
     int  GetNumSymbols       ();

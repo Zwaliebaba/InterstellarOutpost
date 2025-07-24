@@ -364,9 +364,6 @@ void ClientToServer::Advance()
   clientProperties.CreateData(NET_METASERVER_GAMENAME, APP_NAME);
   clientProperties.CreateData(NET_METASERVER_GAMEVERSION, APP_VERSION);
 
-  if (!g_app->m_originVersion.empty())
-    clientProperties.CreateData(NET_METASERVER_ORIGINVERSION, g_app->m_originVersion.c_str());
-
   MetaServer_SetClientProperties(&clientProperties);
 
   //

@@ -31,7 +31,7 @@ class ScrollBar
     ScrollBar(EclWindow* parent);
     ~ScrollBar();
 
-    void Create(char* name, int x, int y, int w, int h, int numRows, int winSize, int stepSize = 1);
+    void Create(const char* name, int x, int y, int w, int h, int numRows, int winSize, int stepSize = 1);
 
     void Remove();
 

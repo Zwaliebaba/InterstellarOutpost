@@ -20,14 +20,12 @@ class ParticleSystem;
 class TaskManagerInterface;
 class Gesture;
 class Script;
-class Sepulveda;
 class TestHarness;
 class MouseCursor;
 class GameCursor;
 class GameMenu;
 class StartSequence;
 class AttractMode;
-class ControlHelpSystem;
 class BitmapRGBA;
 class Multiwinia;
 class ShamanInterface;
@@ -108,8 +106,6 @@ class App
     NetMutex m_networkMutex;
     NetMutex m_delayedJobListMutex;
 
-    std::string m_originVersion;
-
 #ifdef TESTBED_ENABLED
 	// Testbed stuff
 	TESTBED_MODE		m_eTestBedMode;
@@ -189,7 +185,6 @@ class App
     GameCursor* m_gameCursor;
     StartSequence* m_startSequence;
     AttractMode* m_attractMode;
-    ControlHelpSystem* m_controlHelpSystem;
     GameMenu* m_gameMenu;
     Multiwinia* m_multiwinia;
     ShamanInterface* m_shamanInterface;
@@ -200,7 +195,6 @@ class App
 
     AchievementTracker* m_achievementTracker;
 
-    bool m_negativeRenderer;
     int m_difficultyLevel;			// Cached from preferences
     bool m_largeMenus;
 
@@ -349,29 +343,6 @@ class App
     void DoStartServer();
     void DoCheckForPDLC();
 };
-
-#ifdef TARGET_OS_VISTA
-#define RM_MAXLENGTH     1024 
-#define RM_MAGICNUMBER   'HMGR' 
-
-#pragma pack(push)
-#pragma pack(1)
-typedef  struct  _RICH_GAME_MEDIA_HEADER 
-{ 
-     DWORD        dwMagicNumber; 
-     DWORD        dwHeaderVersion; 
-     DWORD        dwHeaderSize; 
-     LARGE_INTEGER liThumbnailOffset; 
-     DWORD        dwThumbnailSize; 
-     GUID         guidGameId; 
-     WCHAR        szGameName[RM_MAXLENGTH]; 
-     WCHAR        szSaveName[RM_MAXLENGTH]; 
-     WCHAR        szLevelName[RM_MAXLENGTH]; 
-     WCHAR        szComments[RM_MAXLENGTH]; 
-}  RICH_GAME_MEDIA_HEADER;
-#pragma pack(pop)
-
-#endif
 
 extern App* g_app;
 

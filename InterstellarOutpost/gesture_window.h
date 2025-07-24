@@ -1,2 +1,0 @@
-#ifndef _included_gesturewindow_h
-#define _included_gesturewindow_h

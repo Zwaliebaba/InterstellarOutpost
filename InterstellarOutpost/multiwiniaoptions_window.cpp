@@ -15,7 +15,7 @@
 #include "gunturret.h"
 
 #include "app.h"
-#include "location_editor.h"
+
 #include "level_file.h"
 #include "renderer.h"
 #include "location.h"

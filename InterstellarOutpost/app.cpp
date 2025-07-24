@@ -1,53 +1,50 @@
 #include "pch.h"
-#include "unicode_text_stream_reader.h"
-#include <shlobj.h>
-#include "clienttoserver.h"
-#include "demo_limitations.h"
-#include "authentication.h"
-#include "matchmaker.h"
-#include "metaserver.h"
-#include "metaserver_defines.h"
-#include "filesys_utils.h"
-#include "hi_res_time.h"
-#include "language_table.h"
-#include "mouse_cursor.h"
-#include "preferences.h"
-#include "prefs_other_window.h"
-#include "resource.h"
-#include "system_info.h"
-#include "text_renderer.h"
-#include "sample_cache.h"
-#include "soundsystem.h"
-#include "net_lib.h"
 #include "app.h"
+#include <shlobj.h>
+#include "attract.h"
+#include "authentication.h"
 #include "camera.h"
+#include "clienttoserver.h"
+#include "explosion.h"
+#include "filesys_utils.h"
+#include "game_menu.h"
+#include "gamecursor.h"
 #include "gesture.h"
 #include "global_world.h"
+#include "hi_res_time.h"
+#include "language_table.h"
+#include "level_file.h"
 #include "location.h"
 #include "location_input.h"
 #include "main.h"
-#include "particle_system.h"
-#include "renderer.h"
-#include "script.h"
-#include "gamecursor.h"
-#include "level_file.h"
-#include "taskmanager_interface.h"
-#include "user_input.h"
-#include "attract.h"
-#include "control_help.h"
-#include "explosion.h"
-#include "game_menu.h"
 #include "markersystem.h"
+#include "matchmaker.h"
+#include "metaserver.h"
+#include "metaserver_defines.h"
 #include "multiwinia.h"
+#include "net_lib.h"
+#include "particle_system.h"
+#include "preferences.h"
+#include "prefs_other_window.h"
+#include "renderer.h"
+#include "resource.h"
+#include "sample_cache.h"
+#include "script.h"
 #include "shaman_interface.h"
+#include "soundsystem.h"
+#include "system_info.h"
+#include "taskmanager_interface.h"
+#include "text_renderer.h"
+#include "unicode_text_stream_reader.h"
+#include "user_input.h"
 #ifdef BENCHMARK_AND_FTP
     #include "benchmark.h"
 #endif
+#include "GameMenuWindow.h"
 #include "achievement_tracker.h"
 #include "loading_screen.h"
 #include "mapdata.h"
 #include "team.h"
-#include "GameMenuWindow.h"
 
 void SetPreferenceOverrides(); // See main.cpp
 
@@ -77,7 +74,6 @@ App::App()
     m_locationInput(nullptr),
     m_effectProcessor(nullptr),
     m_globalWorld(nullptr),
-    m_originVersion("unknown"),
 #ifdef TESTBED_ENABLED
 	m_eTestBedMode(TESTBED_OFF),
 	m_testbedServerName("TESTBED"),
@@ -93,7 +89,6 @@ App::App()
     m_requestedLocationId(-1),
     m_requestToggleEditing(false),
     m_requestQuit(false),
-    m_negativeRenderer(false),
     m_difficultyLevel(0),
     m_levelReset(false),
     m_langTable(nullptr),
@@ -102,7 +97,6 @@ App::App()
     m_largeMenus(false),
     m_usingFontCopies(false),
     m_attractMode(nullptr),
-    m_controlHelpSystem(nullptr),
     m_atMainMenu(true),
     m_gameMenu(nullptr),
     m_gameMode(GameModeNone),
@@ -162,14 +156,12 @@ const char* App::GetDefaultLanguage() { return g_systemInfo->m_localeInfo.m_lang
 
 std::string App::GetFirstAvailableLanguage()
 {
-  LList<char*>* files = g_app->m_resource->ListResources("language/", "*.*", false);
-  if (files->Size() > 0)
+  auto files = g_app->m_resource->ListResources("language/", "*.*", false);
+  if (!files.empty())
   {
-    std::string first = files->GetData(0);
+    std::string first = files[0];
     return first.substr(0, first.find('.'));
   }
-  files->EmptyAndDeleteArray();
-  delete files;
 
   return "unknown";
 }
@@ -211,30 +203,13 @@ void App::Initialise()
   strcpy(m_requestedMission, "null");
   strcpy(m_requestedMap, "null");
 
-  // Set the origin version
-
-  TextFileReader originReader("origin");
-  if (originReader.IsOpen())
-  {
-    if (originReader.ReadLine())
-    {
-      const char* origin = originReader.GetRestOfLine();
-      if (origin)
-        m_originVersion = _strdup(origin);
-    }
-  }
-
   // Load resources
 
   double start = GetHighResTime();
 
   InitLanguage();
 
-  m_negativeRenderer = g_prefsManager->GetInt("RenderNegative", 0) ? true : false;
-  if (m_negativeRenderer)
-    m_backgroundColour.Set(255, 255, 255, 255);
-  else
-    m_backgroundColour.Set(0, 0, 0, 0);
+  m_backgroundColour.Set(0, 0, 0, 0);
 
   UpdateDifficultyFromPreferences();
 
@@ -270,7 +245,6 @@ void App::Initialise()
 #ifdef ATTRACTMODE_ENABLED
 	m_attractMode		= new AttractMode();
 #endif
-  m_controlHelpSystem = new ControlHelpSystem();
 
   AppDebugOut("Inits 4: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
@@ -350,76 +324,19 @@ void App::LoadSounds()
   m_soundsLoaded = true;
 
   if (m_soundSystem)
-  {
     m_soundSystem->TriggerInitialize();
-  }
 }
 
 void App::CheckSounds()
 {
   if (!m_soundSystem->IsInitialized())
-  {
     m_soundSystem->Initialise();
-
-    /*if( g_app->m_atMainMenu )
-    {
-      g_app->m_soundSystem->TriggerOtherEvent( NULL, "LobbyAmbience", SoundSourceBlueprint::TypeMultiwiniaInterface );
-    }*/
-  }
 
   if (m_soundSystem->IsInitialized())
     g_cachedSampleManager.CleanUp();
 }
 
-bool App::IsGameModePermitted(int gameMode)
-{
-  if (!IsFullVersion())
-  {
-    DemoLimitations d;
-    m_clientToServer->GetDemoLimitations(d);
-    if (!d.GameModePermitted(gameMode))
-      return false;
-  }
-
-  switch (gameMode)
-  {
-#ifdef INCLUDEGAMEMODE_DOMINATION
-    case Multiwinia::GameTypeSkirmish:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_KOTH
-    case Multiwinia::GameTypeKingOfTheHill:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_CTS
-    case Multiwinia::GameTypeCaptureTheStatue:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_ROCKET
-    case Multiwinia::GameTypeRocketRiot:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_ASSAULT
-    case Multiwinia::GameTypeAssault:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_BLITZ
-    case Multiwinia::GameTypeBlitzkreig:
-      return true;
-#endif
-
-#ifdef INCLUDEGAMEMODE_TANKBATTLE
-				case Multiwinia::GameTypeTankBattle:			return true;					
-#endif
-  }
-
-  return false;
-}
+bool App::IsGameModePermitted(int gameMode) { return true; }
 
 App::~App()
 {
@@ -432,7 +349,6 @@ App::~App()
   SAFE_DELETE(m_langTable);
   SAFE_DELETE(m_taskManagerInterface);
   SAFE_DELETE(m_shamanInterface);
-  SAFE_DELETE(m_controlHelpSystem);
 #ifdef ATTRACTMODE_ENABLED
 	SAFE_DELETE(m_attractMode);
 #endif
@@ -897,7 +813,7 @@ bool App::StartSinglePlayerServer()
 HRESULT App::StartMultiPlayerServer()
 {
   AppDebugOut("Starting multi-player server.\n");
-    m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
+  m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
   g_app->StartNetwork(true, nullptr, NULL);
   return 0; // = S_OK = success
 }
@@ -1056,79 +972,15 @@ bool App::IsFullVersion()
 #endif
 }
 
-bool App::MultiplayerPermitted()
-{
-#ifdef MULTIPLAYER_DISABLED
-	return false;
-#else
-  if (IsFullVersion())
-    return true;
+bool App::MultiplayerPermitted() { return true; }
 
-  DemoLimitations d;
-  m_clientToServer->GetDemoLimitations(d);
-  return d.m_maxDemoPlayers > 0;
-#endif
-}
+bool App::HostGamePermitted() { return true; }
 
-bool App::HostGamePermitted()
-{
-#ifdef MULTIPLAYER_DISABLED
-	return false;
-#else
-  if (IsFullVersion())
-    return true;
+bool App::IsMapAvailableInDemo(int gameMode, int mapId) { return true; }
 
-  DemoLimitations d;
-  m_clientToServer->GetDemoLimitations(d);
-  return d.m_allowDemoServers > 0;
-#endif
-}
+bool App::IsMapPermitted(int gameMode, int mapId) { return true; }
 
-bool App::IsMapAvailableInDemo(int gameMode, int mapId)
-{
-  DemoLimitations d;
-  m_clientToServer->GetDemoLimitations(d);
-
-  return d.GameModePermitted(gameMode) && d.MapPermitted(mapId);
-}
-
-bool App::IsMapPermitted(int gameMode, int mapId)
-{
-  if (!IsGameModePermitted(gameMode))
-    return false;
-
-  if (!IsMapPermitted(mapId))
-    return false;
-
-  return true;
-}
-
-bool App::IsMapPermitted(int mapId)
-{
-#ifdef PERMITTED_MAPS
-    int permittedMaps[] = PERMITTED_MAPS;
-
-    for( int i = 0; permittedMaps[i]; i++ )
-    {
-        if( mapId == permittedMaps[i] )
-        {
-            return true;
-        }
-    }
-
-    return false;
-#else
-
-  if (!IsFullVersion())
-  {
-    DemoLimitations d;
-    m_clientToServer->GetDemoLimitations(d);
-    return d.MapPermitted(mapId);
-  }
-
-  return true;
-#endif
-}
+bool App::IsMapPermitted(int mapId) { return true; }
 
 int App::GetMapID(int gameMode, int mapCrcId)
 {
@@ -1263,8 +1115,6 @@ int App::GetMaxNumberofPlayers()
 {
   int gameType = m_multiwinia->m_gameType;
 
-  MapData* mapData = nullptr;
-
   // Determine how many players can join this game
   if (gameType != -1 && m_requestedMap)
   {
@@ -1276,8 +1126,7 @@ int App::GetMaxNumberofPlayers()
       {
         MapData* m = maps[i];
         if (stricmp(g_app->m_requestedMap, m->m_fileName) == 0)
-        {
-          mapData = m;
+        { 
           return m->m_numPlayers;
         }
       }

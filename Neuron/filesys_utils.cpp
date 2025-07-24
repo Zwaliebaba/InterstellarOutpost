@@ -1,139 +1,61 @@
 #include "pch.h"
-#include <direct.h>
-#include <io.h>
-#include <windows.h>
-#include <stdarg.h>
-#include <stdio.h>
-#include <stdlib.h>                     // needed for errno definition
-#include <string.h>
 #include "filesys_utils.h"
-#include "debug_utils.h"
+#include <direct.h>
 #include "string_utils.h"
 
-//*****************************************************************************
-// Misc directory and filename functions
-//*****************************************************************************
-
-// Finds all the filenames in the specified directory that match the specified
-// filter. Directory should be like "data/textures" or "data/textures/".
-// Filter can be NULL or "" or "*.bmp" or "map_*" or "map_*.txt"
-// Set FullFilename to true if you want results like "data/textures/blah.bmp" 
-// or false for "blah.bmp"
-LList<char*>* ListDirectory(const char* _dir, const char* _filter, bool _fullFilename)
+std::vector<std::string> ListDirectory(const char* _dir, const char* _filter, bool _fullFilename)
 {
+  std::vector<std::string> result;
+
   if (_filter == nullptr || _filter[0] == '\0')
     _filter = "*";
 
-  if (_dir == nullptr || _dir[0] == '\0')
-    _dir = "";
-
-  // Create a DArray for our results
-  auto result = new LList<char*>();
-
   // Now add on all files found locally
-#ifdef WIN32
   char searchstring[256];
-  AppAssert(strlen(_dir) + strlen(_filter) < sizeof(searchstring) - 1);
+  DEBUG_ASSERT(strlen(_dir) + strlen(_filter) < sizeof(searchstring) - 1);
 
   sprintf(searchstring, "%s%s", _dir, _filter);
 
-  _finddata_t thisfile;
-  long fileindex = _findfirst(searchstring, &thisfile);
+  WIN32_FIND_DATAA thisfile;
+  const HANDLE hFind = FindFirstFileA(searchstring, &thisfile);
+  if (hFind == INVALID_HANDLE_VALUE)
+    return result;
 
-  int exitmeplease = 0;
-
-  while (fileindex != -1 && !exitmeplease)
+  do
   {
-    if (strcmp(thisfile.name, ".") != 0 && strcmp(thisfile.name, "..") != 0 && !(thisfile.attrib & _A_SUBDIR))
+    if (!(thisfile.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY))
     {
-      char* newname = nullptr;
+      std::string newname;
       if (_fullFilename)
-      {
-        size_t len = strlen(_dir) + strlen(thisfile.name);
-        newname = new char [len + 1];
-        sprintf(newname, "%s%s", _dir, thisfile.name);
-      }
+        newname = std::string(_dir) + thisfile.cFileName;
       else
-      {
-        size_t len = strlen(thisfile.name);
-        newname = new char [len + 1];
-        sprintf(newname, "%s", thisfile.name);
-      }
+        newname = thisfile.cFileName;
 
-      result->PutData(newname);
+      result.emplace_back(newname);
     }
-
-    exitmeplease = _findnext(fileindex, &thisfile);
   }
-#else
-    DIR *dir = opendir(_dir[0] ? _dir : ".");
-    if (dir == NULL)
-        return result;
-    for (struct dirent *entry; (entry = readdir(dir)) != NULL; ) {
-        if (FilterMatch(entry->d_name, _filter)) {
-            char fullname[strlen(_dir) + strlen(entry->d_name) + 2];
-            sprintf(fullname, "%s%s%s", 
-                _dir, 
-                _dir[0] ? "/" : "",
-                entry->d_name);
-            if (!IsDirectory(fullname)) {
-                result->PutData( 
-                    newStr(_fullFilename ? fullname : entry->d_name));
-            }
-        }
-    }
-    closedir(dir);
-#endif
+  while (FindNextFileA(hFind, &thisfile) != 0);
 
   return result;
 }
 
-LList<char*>* ListSubDirectoryNames(const char* _dir)
+std::vector<std::string> ListSubDirectoryNames(const char* _dir)
 {
-  auto result = new LList<char*>();
+  std::vector<std::string> result;
 
-#ifdef WIN32
-  _finddata_t thisfile;
-  long fileindex;
-  char* dir = ConcatPaths(_dir, "*.*", NULL);
+  WIN32_FIND_DATAA thisfile;
+  const HANDLE hFind = FindFirstFileA(_dir, &thisfile);
 
-  fileindex = _findfirst(dir, &thisfile);
-
-  int exitmeplease = 0;
-
-  while (fileindex != -1 && !exitmeplease)
+  do
   {
-    if (strcmp(thisfile.name, ".") != 0 && strcmp(thisfile.name, "..") != 0 && (thisfile.attrib & _A_SUBDIR))
+    if (strcmp(thisfile.cFileName, ".") != 0 && strcmp(thisfile.cFileName, "..") != 0 && (thisfile.dwFileAttributes &
+      FILE_ATTRIBUTE_DIRECTORY))
     {
-      char* newname = _strdup(thisfile.name);
-      result->PutData(newname);
+      std::string newname = thisfile.cFileName;
+      result.emplace_back(newname);
     }
-
-    exitmeplease = _findnext(fileindex, &thisfile);
   }
-
-  delete[] dir;
-#else
-
-    DIR *dir = opendir(_dir);
-    if (dir == NULL)
-        return result;
-    for (struct dirent *entry; (entry = readdir(dir)) != NULL; ) {
-        if (entry->d_name[0] == '.')
-            continue;
-            
-        char fullname[strlen(_dir) + strlen(entry->d_name) + 2];
-        sprintf(fullname, "%s%s%s", 
-            _dir, 
-            _dir[0] ? "/" : "",
-            entry->d_name);
-            
-        if (IsDirectory(fullname))
-            result->PutData( _strdup(entry->d_name) );
-    }
-    closedir(dir);
-    
-#endif
+  while (FindNextFileA(hFind, &thisfile) != 0);
   return result;
 }
 

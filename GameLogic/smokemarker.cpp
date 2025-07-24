@@ -6,7 +6,7 @@
 #include "particle_system.h"
 #include "app.h"
 #include "main.h"
-#include "location_editor.h"
+
 
 #include "smokemarker.h"
 

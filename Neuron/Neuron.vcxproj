@@ -37,6 +37,7 @@
     <ClCompile Include="eclwindow.cpp" />
     <ClCompile Include="eventhandler.cpp" />
     <ClCompile Include="filecrc.cpp" />
+    <ClCompile Include="FileSys.cpp" />
     <ClCompile Include="filesys_utils.cpp" />
     <ClCompile Include="file_paths.cpp" />
     <ClCompile Include="file_system.cpp" />
@@ -155,6 +156,7 @@
     <ClInclude Include="2d_array.h" />
     <ClInclude Include="2d_surface_map.h" />
     <ClInclude Include="3d_sprite.h" />
+    <ClInclude Include="ASyncLoader.h" />
     <ClInclude Include="authentication.h" />
     <ClInclude Include="auto_vector.h" />
     <ClInclude Include="bandwidth.h" />
@@ -167,10 +169,12 @@
     <ClInclude Include="control_bindings.h" />
     <ClInclude Include="control_types.h" />
     <ClInclude Include="darray.h" />
+    <ClInclude Include="Debug.h" />
     <ClInclude Include="debug_logging.h" />
     <ClInclude Include="debug_render.h" />
     <ClInclude Include="debug_utils.h" />
     <ClInclude Include="demo_limitations.h" />
+    <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="directory.h" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="eclbutton.h" />
@@ -179,6 +183,7 @@
     <ClInclude Include="eventhandler.h" />
     <ClInclude Include="fast_darray.h" />
     <ClInclude Include="filecrc.h" />
+    <ClInclude Include="FileSys.h" />
     <ClInclude Include="filesys_utils.h" />
     <ClInclude Include="file_paths.h" />
     <ClInclude Include="file_system.h" />

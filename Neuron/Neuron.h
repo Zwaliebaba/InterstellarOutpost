@@ -88,8 +88,10 @@
 
 using namespace winrt;
 
+#include "Debug.h"
+#include "FileSys.h"
 
-
+using namespace Neuron;
 
 #pragma comment(lib, "Gdi32.lib")
 #pragma comment(lib, "Shell32.lib")

@@ -13,7 +13,7 @@
 #include "camera.h"
 #include "level_file.h"
 #include "location.h"
-#include "location_editor.h"
+
 #include "renderer.h"
 #include "user_input.h"
 #include "team.h"

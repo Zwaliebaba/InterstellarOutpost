@@ -19,8 +19,7 @@
 #include "unicode_text_stream_reader.h"
 
 Resource::Resource()
-  : m_nameSeed(1)
-{}
+  : m_nameSeed(1) {}
 
 Resource::~Resource()
 {
@@ -78,30 +77,24 @@ TextReader* Resource::GetTextReader(const std::string& _filename) { return GetTe
 
 TextReader* Resource::GetTextReader(const char* _filename)
 {
-  //AppDebugOut("Load resource: %s\n", _filename);
-
   TextReader* reader = nullptr;
-  char fullFilename[256];
+  std::string fullFilename = to_string(FileSys::GetSubDirectoryA()) + _filename;
 
-  if (!reader)
+  if (DoesFileExist(fullFilename.c_str()))
   {
-    sprintf(fullFilename, "%s", _filename);
-    if (DoesFileExist(fullFilename))
-    {
-      reader = new UnicodeTextFileReader(fullFilename);
+    reader = new UnicodeTextFileReader(fullFilename.c_str());
 
-      if (reader && !reader->IsUnicode())
-      {
-        delete reader;
-        reader = new TextFileReader(fullFilename);
-      }
+    if (reader && !reader->IsUnicode())
+    {
+      delete reader;
+      reader = new TextFileReader(_filename);
     }
   }
 
   if (!reader)
   {
     // LEANDER : Uncomment this. Well, not this line, the next line. Then remove this line.
-    AppDebugOut("Failed to find text resource: %s\n", fullFilename);
+    AppDebugOut("Failed to find text resource: {}\n", fullFilename);
   }
 
   return reader;
@@ -110,19 +103,16 @@ TextReader* Resource::GetTextReader(const char* _filename)
 BinaryReader* Resource::GetBinaryReader(const char* _filename)
 {
   BinaryReader* reader = nullptr;
-  char fullFilename[256];
+  std::string fullFilename = to_string(FileSys::GetSubDirectoryA()) + std::string(_filename);
 
   if (!reader)
   {
-    sprintf(fullFilename, "data/%s", _filename);
-    if (DoesFileExist(fullFilename))
-      reader = new BinaryFileReader(fullFilename);
+    if (DoesFileExist(fullFilename.c_str()))
+      reader = new BinaryFileReader(fullFilename.c_str());
   }
 
   if (!reader)
-  {
-    AppDebugOut("Failed to find binary resource: %s\n", fullFilename);
-  }
+    AppDebugOut("Failed to find binary resource: {}\n", fullFilename);
 
   return reader;
 }
@@ -155,7 +145,7 @@ int Resource::GetTextureWithFlags(const char* _name, int _flags)
     m_mutex.Lock();
 
   // First lookup this name in the BTree of existing textures
-  TextureHash::iterator it = m_textures.find(_name);
+  auto it = m_textures.find(_name);
   if (it != m_textures.end())
     texInfo = it->second;
 
@@ -173,15 +163,9 @@ int Resource::GetTextureWithFlags(const char* _name, int _flags)
   // If we still didn't find it, try to load it from a file on the disk
   if (!texInfo)
   {
-    char fullPath[512];
-    sprintf(fullPath, "%s", _name);
-    strlwr(fullPath);
+    const char* extension = GetExtensionPart(_name);
 
-    const char* extension = GetExtensionPart(fullPath);
-
-    BinaryReader* reader = GetBinaryReader(fullPath);
-
-    if (reader)
+    if (BinaryReader* reader = GetBinaryReader(_name))
     {
       BitmapRGBA bmp(reader, extension);
       delete reader;
@@ -219,7 +203,7 @@ int Resource::GetTextureWithAlpha(const char* _name) { return GetTextureWithFlag
 
 bool Resource::GetTextureInfo(const char* _name, int& _width, int& _height)
 {
-  TextureHash::iterator i = m_textures.find(_name);
+  auto i = m_textures.find(_name);
 
   if (i == m_textures.end())
     return false;
@@ -236,7 +220,7 @@ bool Resource::DoesTextureExist(const char* _name)
   NetLockMutex lock(m_mutex);
 
   // First lookup this name in the BTree of existing textures
-  TextureHash::iterator i = m_textures.find(_name);
+  auto i = m_textures.find(_name);
   if (i != m_textures.end())
     return true;
 
@@ -260,7 +244,7 @@ bool Resource::DoesTextureExist(const char* _name)
 
 void Resource::DeleteTexture(const char* _name)
 {
-  TextureHash::iterator i = m_textures.find(_name);
+  auto i = m_textures.find(_name);
   if (i != m_textures.end())
   {
     TextureInfo* texInfo = i->second;
@@ -336,33 +320,27 @@ Shape* Resource::GetShape(const char* _name, bool _makeNew)
 
 Shape* Resource::GetShapeCopy(const char* _name, bool _animating, bool _buildDisplayList)
 {
-  char fullPath[512];
   Shape* theShape = nullptr;
 
   if (!theShape)
   {
-    sprintf(fullPath, "shapes\\%s", _name);
-    strlwr(fullPath);
-    if (DoesFileExist(fullPath))
-      theShape = new Shape(fullPath, _animating, _buildDisplayList);
+    std::string path = std::string("shapes\\") + _name;
+    std::string fullPath = to_string(FileSys::GetSubDirectoryA()) + path;
+    if (DoesFileExist(fullPath.c_str()))
+      theShape = new Shape(path.c_str(), _animating, _buildDisplayList);
   }
 
-  AppReleaseAssert(theShape, "Couldn't create shape file %s", _name);
+  AppReleaseAssert(theShape, "Couldn't create shape file {}", _name);
   return theShape;
 }
 
 bool Resource::SoundExists(const char* _soundName)
 {
-  bool exists = false;
-  char buf[512];
+  std::string fullPath = to_string(FileSys::GetSubDirectoryA()) + "sounds\\" + _soundName;
 
-  sprintf(buf, "sounds\\%s.wav", _soundName);
-  if (exists = FileExists(buf))
+  if (bool exists = FileExists(fullPath.c_str()))
     return exists;
 
-  sprintf(buf, "mwsounds\\%s.wav", _soundName);
-  if (exists = FileExists(buf))
-    return exists;
   return false;
 }
 
@@ -374,8 +352,7 @@ SoundStreamDecoder* Resource::GetSoundStreamDecoder(const char* _filename)
 
   if (!binReader || !binReader->IsOpen())
   {
-    if (binReader)
-      delete binReader;
+    delete binReader;
     return nullptr;
   }
 
@@ -383,7 +360,6 @@ SoundStreamDecoder* Resource::GetSoundStreamDecoder(const char* _filename)
   if (!ssd)
     return nullptr;
 
-  //AppDebugOut("GetSoundStreamDecoder: %s\n", _filename );
   return ssd;
 }
 
@@ -547,8 +523,8 @@ class DeleteDisplayListById : public Job
 void Resource::DeleteDisplayListAsync(int _id)
 {
 #ifdef USE_DIRECT3D
-	// Our Direct3D implementation of display lists works nicely from any thread
-	glDeleteLists( _id, 1 );
+  // Our Direct3D implementation of display lists works nicely from any thread
+  glDeleteLists(_id, 1);
 #else
   if (NetGetCurrentThreadId() == g_app->m_mainThreadId)
     glDeleteLists(_id, 1);
@@ -564,8 +540,8 @@ void Resource::DeleteDisplayListAsync(int _id)
 void Resource::DeleteDisplayListAsync(const char* _name)
 {
 #ifdef USE_DIRECT3D
-	// Our Direct3D implementation of display lists works nicely from any thread
-	DeleteDisplayList( _name );
+  // Our Direct3D implementation of display lists works nicely from any thread
+  DeleteDisplayList(_name);
 #else
   if (NetGetCurrentThreadId() == g_app->m_mainThreadId)
     DeleteDisplayList(_name);
@@ -598,7 +574,7 @@ void Resource::FlushOpenGlState()
 {
 #if 1 // Try to catch crash on shutdown bug
   // Tell OpenGL to delete the textures
-  for (TextureHash::iterator i = m_textures.begin(); i != m_textures.end(); ++i)
+  for (auto i = m_textures.begin(); i != m_textures.end(); ++i)
   {
     TextureInfo* texInfo = i->second;
     GLuint id = texInfo->m_id;
@@ -665,7 +641,7 @@ void Resource::RegenerateOpenGlState()
     g_app->m_location->RegenerateOpenGlState();
 
   // Get the loading screen Darwinian sprite texture id
-  g_loadingScreen->m_texId = GetTexture("sprites/darwinian.bmp");
+  g_loadingScreen->m_texId = GetTexture("sprites\\darwinian.bmp");
 
   Sphere::s_regenerateDisplayList = true;
 }
@@ -706,24 +682,11 @@ bool Resource::FileExists(const char* _file)
   return true;
 }
 
-// Implemented in SystemIV\lib\filesys\file_system.cpp
 void OrderedInsert(LList<char*>* _llist, const char* _newString);
 
-// Finds all the filenames in the specified directory that match the specified
-// filter. Directory should be like "textures" or "textures/".
-// Filter can be NULL or "" or "*.bmp" or "map_*" or "map_*.txt"
-// Set _longResults to true if you want results like "textures/blah.bmp" 
-// or false for "blah.bmp"
-LList<char*>* Resource::ListResources(const char* _dir, const char* _filter, bool _longResults /* = true */)
+std::vector<std::string> Resource::ListResources(const char* _dir, const char* _filter, bool _longResults /* = true */)
 {
-  LList<char*>* results = nullptr;
+  const hstring fullDirectory = FileSys::GetSubDirectoryA() + L"\\" + to_hstring(_dir);
 
-  //
-  // List the base data directory
-
-  char fullDirectory[256];
-  sprintf(fullDirectory, "data/%s", _dir);
-  results = ListDirectory(fullDirectory, _filter, _longResults);
-
-  return results;
+  return ListDirectory(to_string(fullDirectory).c_str(), _filter, _longResults);
 }

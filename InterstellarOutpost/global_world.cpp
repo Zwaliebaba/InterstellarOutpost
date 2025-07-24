@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "unicode_text_stream_reader.h"
-#include "debug_render.h"
 #include "debug_utils.h"
 #include "filesys_utils.h"
 #include "input.h"
@@ -10,7 +9,6 @@
 #include "random_number.h"
 #include "resource.h"
 #include "shape.h"
-#include "sphere_renderer.h"
 #include "string_utils.h"
 #include "targetcursor.h"
 #include "text_file_writer.h"
@@ -28,16 +26,10 @@
 #include "main.h"
 #include "renderer.h"
 #include "script.h"
-#include "testharness.h"
 #include "user_input.h"
-#include "startsequence.h"
-#include "taskmanager.h"
 #include "taskmanager_interface.h"
 #include "building.h"
 #include "trunkport.h"
-#include "preference_names.h"
-#include "preferences.h"
-#include "window_manager.h"
 
 GlobalLocation::GlobalLocation()
   : m_id(-1),
@@ -1825,10 +1817,10 @@ void GlobalWorld::LoadGame(const char* _filename)
 
     char filter[256];
     sprintf(filter, "mission_%s*.txt", GetLocationName(loc->m_id));
-    LList<char*>* missionFileNames = g_app->m_resource->ListResources("levels/", filter, false);
-    for (int j = 0; j < missionFileNames->Size(); ++j)
+    auto missionFileNames = g_app->m_resource->ListResources("levels\\", filter, false);
+    for (auto mfile : missionFileNames)
     {
-      LevelFile levFile(missionFileNames->GetData(j), loc->m_mapFilename);
+      LevelFile levFile(mfile.c_str(), loc->m_mapFilename);
 
       for (int b = 0; b < levFile.m_buildings.Size(); ++b)
       {
@@ -1860,8 +1852,6 @@ void GlobalWorld::LoadGame(const char* _filename)
       if (objectivesComplete)
         loc->m_missionCompleted = true;
     }
-    missionFileNames->EmptyAndDeleteArray();
-    delete missionFileNames;
   }
   AppDebugOut("All Map Files successfully loaded\n");
 

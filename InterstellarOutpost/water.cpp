@@ -91,23 +91,20 @@ Water::Water()
 
       m_cellSize = static_cast<float>(detail) * worldSize;
 
-      int alpha = (g_app->m_negativeRenderer ? 0 : 255);
-
       // Load colour information from a bitmap
       {
         char fullFilename[256];
-        sprintf(fullFilename, "terrain/%s", g_app->m_location->m_levelFile->m_wavesColourFilename);
+        sprintf(fullFilename, "terrain\\%s", g_app->m_location->m_levelFile->m_wavesColourFilename);
 
         if (g_app->m_location->ChristmasModEnabled())
-          strcpy(fullFilename, "terrain/waves_earth.bmp");
+          strcpy(fullFilename, "terrain\\waves_earth.bmp");
 
-        //BinaryReader *in = g_app->m_resource->GetBinaryReader(fullFilename);
-        //BitmapRGBA bmp(in, "bmp");
         const BitmapRGBA* bmp = g_app->m_resource->GetBitmap(fullFilename);
         m_colourTable = new RGBAColour[bmp->m_width];
         m_numColours = bmp->m_width;
         for (int x = 0; x < bmp->m_width; ++x)
         {
+          int alpha = 255;
           RGBAColour col = bmp->GetPixel(x, 1);
           col.a = alpha;
 
@@ -577,13 +574,6 @@ void Water::RenderFlatWater()
   glDisable(GL_BLEND);
   glDepthMask(false);
 
-  if (g_app->m_negativeRenderer)
-  {
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR);
-    glColor4ub(255, 255, 255, 0);
-  }
-  else
     glColor4ub(255, 255, 255, 255);
 
   char waterFilename[256];

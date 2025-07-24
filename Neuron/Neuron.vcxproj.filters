@@ -37,6 +37,9 @@
     <Filter Include="NetLib">
       <UniqueIdentifier>{d8654c93-fe4c-428a-8726-c75dda67412a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Core">
+      <UniqueIdentifier>{074e5793-7e8f-4b6d-af93-b17744907b5b}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -334,6 +337,9 @@
     </ClCompile>
     <ClCompile Include="net_udp_packet.cpp">
       <Filter>NetLib</Filter>
+    </ClCompile>
+    <ClCompile Include="FileSys.cpp">
+      <Filter>Core</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -693,5 +699,15 @@
     <ClInclude Include="net_udp_packet.h">
       <Filter>NetLib</Filter>
     </ClInclude>
+    <ClInclude Include="ASyncLoader.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="DeviceNotify.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="FileSys.h">
+      <Filter>Core</Filter>
+    </ClInclude>
+    <ClInclude Include="Debug.h" />
   </ItemGroup>
 </Project>

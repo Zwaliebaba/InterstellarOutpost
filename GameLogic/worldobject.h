@@ -98,7 +98,7 @@ class WorldObject
     virtual void Render(double _time);
     virtual bool RenderPixelEffect(double predictionTime);               // Return true if you did anything
 
-    virtual char* LogState(char* _message = nullptr);
+    virtual char* LogState(const char* _message = nullptr);
 };
 
 // ****************************************************************************

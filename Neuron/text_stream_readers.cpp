@@ -197,15 +197,13 @@ char* TextReader::GetRestOfLine()
   return &m_line[m_tokenStart];
 }
 
-//*****************************************************************************
-// Class TextFileReader
-//*****************************************************************************
-
 TextFileReader::TextFileReader(const char* _filename)
   : TextReader()
 {
-  m_filename = _filename;
+  m_filename = to_string(FileSys::GetSubDirectoryA()) + _filename;
   m_file = fopen(m_filename.c_str(), "r");
+  if (!m_file)
+    AppDebugOut("Failed to open text file: {}\n", m_filename);
 }
 
 TextFileReader::~TextFileReader()

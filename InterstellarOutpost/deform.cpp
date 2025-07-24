@@ -54,9 +54,9 @@ DeformEffect::DeformEffect()
 {
   AppDebugAssert(g_app);
   AppDebugAssert(g_app->m_renderer);
-  m_deformFullscreenShader = Shader::Create("shaders/deform.vs", "shaders/deformFullscreen.ps");
-  m_deformSphereShader = Shader::Create("shaders/deform.vs", "shaders/deformSphere.ps");
-  m_deformDiamondShader = Shader::Create("shaders/deform.vs", "shaders/deformDiamond.ps");
+  m_deformFullscreenShader = Shader::Create("shaders\\deform.vs", "shaders\\deformFullscreen.ps");
+  m_deformSphereShader = Shader::Create("shaders\\deform.vs", "shaders\\deformSphere.ps");
+  m_deformDiamondShader = Shader::Create("shaders\\deform.vs", "shaders\\deformDiamond.ps");
   m_screenTexture = Texture::Create(TextureParams(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH(),
                                                   OpenGLD3D::g_d3dpp.BackBufferFormat, TF_RENDERTARGET));
   m_deformTexture = Texture::Create(TextureParams(g_app->m_renderer->ScreenW() / 2, g_app->m_renderer->ScreenH() / 2,

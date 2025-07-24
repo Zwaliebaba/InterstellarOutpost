@@ -1,13 +1,9 @@
 #ifndef INCLUDED_SAMPLE_CACHE_H
 #define INCLUDED_SAMPLE_CACHE_H
 
-#include <unordered_map>
+#include "net_mutex.h"
 
 class SoundStreamDecoder;
-
-//*****************************************************************************
-// Class CachedSample
-//*****************************************************************************
 
 class CachedSample
 {
@@ -34,20 +30,11 @@ class CachedSample
     unsigned int m_freq;
     unsigned int m_numSamples;
 
-#ifdef TARGET_OS_MACOSX
-	void Preload(bool lowcpu);
-	inline SampleLoadState LoadState()	{	return m_loadState;	}
-#endif
-
     CachedSample(const char* _sampleName);
     ~CachedSample();
 
     void Read(signed short* _data, unsigned int _startSample, unsigned int _numSamples);
 };
-
-//*****************************************************************************
-// Class CachedSampleHandle
-//*****************************************************************************
 
 class CachedSampleHandle
 {
@@ -64,20 +51,13 @@ class CachedSampleHandle
     void Restart();
 };
 
-//*****************************************************************************
-// Class CachedSampleManager
-//*****************************************************************************
-
 class CachedSampleManager
 {
   protected:
-    //HashTable <CachedSample *>	m_cache;
 
     using CSHashTable = std::unordered_map<std::string, CachedSample*>;
     CSHashTable m_cache;
     NetMutex m_lock;
-
-    //int PickSampleToEvict();
 
     CSHashTable::iterator PickSampleToEvict();
 

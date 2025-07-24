@@ -89,7 +89,7 @@ public:
     void DestroyMenu();
 
     void CreateMapList();
-    bool AddMap( TextReader *_in, char *_filename );
+    bool AddMap( TextReader *_in, const char *_filename );
 
     int GetNumPlayers();
 

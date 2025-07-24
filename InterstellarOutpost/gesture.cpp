@@ -413,7 +413,7 @@ void Gesture::LoadTrainingData(const char* filename)
   TrainSystem();
 }
 
-void Gesture::SaveTrainingData(char* filename)
+void Gesture::SaveTrainingData(const char* filename)
 {
   TextFileWriter* file = g_app->m_resource->GetTextFileWriter(filename, false);
 

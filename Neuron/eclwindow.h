@@ -47,7 +47,7 @@ class EclWindow
     void MakeAllOnScreen();
 
     void RegisterButton(EclButton* button);
-    void RemoveButton(char* _name);
+    void RemoveButton(const char* _name);
 
     void BeginTextEdit(const char* _name);
     void EndTextEdit();

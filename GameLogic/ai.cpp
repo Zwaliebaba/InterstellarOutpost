@@ -2867,54 +2867,10 @@ void AITarget::RenderAlphas(double _predictionTime)
       pos.y += 30.0;
       Vector3 dir = (building->m_pos - m_pos).Normalise();
       RenderArrow(pos, pos + dir * (m_pos - building->m_pos).Mag() / 2.0, 3.0, col);
-
-      /*glBegin( GL_LINES );
-      if( g_app->m_editing )
-      {
-          glColor4ub( 255, 0, 0, 255 );
-      }
-      else if( m_id.GetTeamId() == 255 )
-      {
-          glColor4ub( 128, 128, 128, 255 );
-      }
-      else
-      {
-          RGBAColour col = g_app->m_location->m_teams[ m_id.GetTeamId() ]->m_colour;
-          glColor4ub( col.r, col.g, col.b, 255 );
-      }
-
-      glVertex3fv( (m_pos+height).GetData() );
-
-      if( g_app->m_editing )
-      {
-          glColor4ub( 255, 0, 0, 255 );
-      }
-      else if( building->m_id.GetTeamId() == 255 )
-      {
-          glColor4ub( 128, 128, 128, 255 );
-      }
-      else
-      {
-          RGBAColour col = g_app->m_location->m_teams[ building->m_id.GetTeamId() ]->m_colour;
-          glColor4ub( col.r, col.g, col.b, 255 );
-      }
-
-      glVertex3fv( (building->m_pos+height).GetData() );
-      glEnd();*/
     }
   }
 
   glShadeModel(GL_FLAT);
-
-#ifdef LOCATION_EDITOR
-    if( g_app->m_editing &&
-        g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-        g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-    {
-        glDisable( GL_CULL_FACE );
-        RenderSphere( m_pos, AITARGET_LINKRANGE, RGBAColour(255,100,100,255) );
-    }
-#endif
 }
 
 bool AITarget::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }

@@ -1,21 +1,14 @@
 #include "pch.h"
-
-#include "debug_render.h"
-#include "preferences.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
 #include "random_number.h"
-
 #include "app.h"
 #include "entity_grid.h"
 #include "level_file.h"
 #include "location.h"
-#include "location_editor.h"
 #include "main.h"
 #include "team.h"
-#include "obstruction_grid.h"
 #include "multiwinia.h"
-
 #include "aiobjective.h"
 #include "building.h"
 #include "ai.h"
@@ -170,23 +163,6 @@ void AIObjective::InitialiseObjectives()
 
 void AIObjective::RenderAlphas( double _predictionTime )
 {
-    bool render = (m_active && g_prefsManager->GetInt( "RenderAIInfo", 0 ) != 0 );
-    if( g_app->m_editing || render )
-    {
-#ifdef LOCATION_EDITOR
-        Building::RenderAlphas( _predictionTime );
-        RGBAColour col( 255, 0, 0 );
-        if( m_defenseObjective ) col.Set( 0, 0, 255 );
-        if( !g_app->m_editing && m_active && fabs(sin(g_gameTime)) < 0.5 ) col.Set( 255, 255, 255 );
-        RenderSphere( m_pos, 50.0, col );
-        if( g_app->m_editing &&
-            g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            RenderSphere( m_pos, 60.0f, RGBAColour( 255, 0, 0 ) );
-        }
-#endif
-    }
 }
 
 void AIObjective::RegisterObjectiveMarker(int _markerId, bool _armourMarker )
@@ -553,65 +529,6 @@ void AIObjectiveMarker::AdvanceDefensive()
 
 void AIObjectiveMarker::RenderAlphas( double _predictionTime )
 {
-    bool objectiveActive = m_objectiveId == -1 || ((AIObjective *)g_app->m_location->GetBuilding( m_objectiveId ))->m_active;
-    bool render = (!g_app->m_editing && g_prefsManager->GetInt( "RenderAIInfo", 0 ) != 0 && objectiveActive );
-    if( g_app->m_editing || render)
-    {
-#ifdef LOCATION_EDITOR
-        Building::RenderAlphas( _predictionTime );
-        RGBAColour col;
-        if( g_app->m_editing )
-        {
-            col.Set( 255, 0, 0 );
-        }
-        else if( m_id.GetTeamId() == 255 )
-        {
-            col.Set( 150, 150, 150 );
-        }
-        else
-        {
-            if( m_objectiveBuildingId != -1 &&
-                fabs(sin(g_gameTime)) < 0.5)
-            {
-                col = RGBAColour(255, 255, 255, 255);
-            }
-            else
-            {
-                col = g_app->m_location->m_teams[ m_id.GetTeamId() ]->m_colour;
-            }
-        }
-        RenderSphere( m_pos, 25.0, col );
-
-        Building *b = g_app->m_location->GetBuilding( m_objectiveBuildingId );
-        if( b )
-        {
-            RenderArrow( m_pos, b->m_pos, 5.0, col );
-        }
-
-        if( g_app->m_editing &&
-            g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            RenderSphere( m_pos, 30.0, RGBAColour( 255, 0, 0 ) );
-
-            Vector3 triggerPos = m_pos;
-            int numSteps = 20;
-            glBegin( GL_LINE_LOOP );
-            glLineWidth( 1.0 );
-            glColor4f( 1.0f, 0.0f, 0.0f, 1.0f );
-            for( int i = 0; i < numSteps; ++i )
-            {
-                float angle = 2.0f * M_PI * (float)i / (float) numSteps;
-                Vector3 thisPos = triggerPos + Vector3( sinf(angle)*m_scanRange, 0.0f,
-                                                        cosf(angle)*m_scanRange );
-                thisPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( thisPos.x, thisPos.z );
-                thisPos.y += 10.0f;
-                glVertex3dv( thisPos.GetData() );
-            }
-            glEnd();
-        }
-#endif
-    }
 }
 
 void AIObjectiveMarker::SetBuildingLink( int _buildingId )

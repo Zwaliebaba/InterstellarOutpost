@@ -20,7 +20,7 @@
 #include "global_world.h"
 #include "level_file.h"
 #include "location.h"
-#include "location_editor.h"
+
 #include "main.h"
 #include "multiwinia.h"
 #include "team.h"

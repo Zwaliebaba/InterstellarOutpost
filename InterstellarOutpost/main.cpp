@@ -1,7 +1,7 @@
 #include "pch.h"
-#include "eclipse.h"
-#include "unicode_text_stream_reader.h"
+#include "controllerunplugged_window.h"
 #include "debug_utils.h"
+#include "eclipse.h"
 #include "file_paths.h"
 #include "filesys_utils.h"
 #include "hi_res_time.h"
@@ -14,77 +14,63 @@
 #include "inputdriver_prefs.h"
 #include "inputdriver_value.h"
 #include "inputdriver_win32.h"
-#include "math_utils.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "resource.h"
+#include "sample_cache.h"
+#include "sound_library_2d.h"
 #include "system_info.h"
 #include "targetcursor.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
+#include "unicode_text_stream_reader.h"
 #include "vector3.h"
 #include "win32_eventhandler.h"
 #include "window_manager.h"
-#include "controllerunplugged_window.h"
-#include "sample_cache.h"
-#include "sound_library_2d.h"
 
 #ifdef HAVE_DSOUND
 #include "sound_library_3d_dsound.h"
 #endif
 
+#include "main.h"
 #include "app.h"
 #include "camera.h"
 #include "explosion.h"
+#include "game_menu.h"
 #include "global_world.h"
-#include "main.h"
 #include "landscape.h"
 #include "location.h"
 #include "location_input.h"
+#include "markersystem.h"
 #include "renderer.h"
 #include "script.h"
+#include "shaman_interface.h"
 #include "soundsystem.h"
 #include "taskmanager_interface.h"
 #include "team.h"
 #include "user_input.h"
-#include "control_help.h"
-#include "game_menu.h"
-#include "markersystem.h"
-#include "shaman_interface.h"
 #include "water.h"
 #ifdef BENCHMARK_AND_FTP
     #include "benchmark.h"
 #endif
-#include "loading_screen.h"
-#include "globalworldeditor_window.h"
-#include "mainmenus.h"
+#include "achievement_tracker.h"
 #include "clienttoserver.h"
+#include "gunturret.h"
+#include "loading_screen.h"
+#include "mainmenus.h"
+#include "metaserver.h"
 #include "server.h"
 #include "servertoclientletter.h"
-#include "gunturret.h"
-#include "metaserver.h"
-#include "achievement_tracker.h"
 
 #define TARGET_FRAME_RATE_INCREMENT 0.25
 
 static void Finalise();
 
-// ******************
-//  Global Variables
-// ******************
-
-//double g_startTime = DBL_MAX;
 double g_gameTime = 0.0;
 double g_advanceTime;
-//double g_lastServerAdvance;
-//double g_predictionTime;
 int g_lastProcessedSequenceId = -1;
 int g_sliceNum;							// Most recently advanced slice
 bool g_RenderingFirstTimeBL = false;
-#ifdef TARGET_OS_VISTA
-char g_saveFile[128];       // The profile name extracted from the save file that was used to launch darwinia
-bool g_mediaCenter = false;
-#endif
 
 bool requestBootloader = false;
 
@@ -336,14 +322,6 @@ void LocationGameLoop()
         fadingOut = true;
       }
     }
-    else
-    {
-      if (g_app->m_renderer->IsFadeComplete())
-      {
-        g_app->m_controlHelpSystem->Shutdown();
-        break;
-      }
-    }
 
     if (!multiwiniaCam && g_app->m_gameMode == App::GameModeMultiwinia)
     {
@@ -465,19 +443,12 @@ void LocationGameLoop()
       g_explosionManager.Advance();
       if (soundSystemIsInitialized)
         g_app->m_soundSystem->Advance();
-      g_app->m_controlHelpSystem->Advance();
+
       g_app->m_shamanInterface->Advance();
       g_app->m_markerSystem->Advance();
 #ifdef BENCHMARK_AND_FTP
 			g_app->m_benchMark->Advance();
 #endif
-
-#ifdef ATTRACTMODE_ENABLED
-			if( g_app->m_attractMode->m_running )
-			{
-				g_app->m_attractMode->Advance();
-			}
-#endif // ATTRACTMODE_ENABLED
 
       // DELETEME: for debug purposes only
       g_app->m_globalWorld->EvaluateEvents();
@@ -648,50 +619,6 @@ void GlobalWorldGameLoop()
   }
 
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "Ambience EnterGlobalWorld");
-}
-
-// *** GlobalWorldEditorLoop
-void GlobalWorldEditorLoop()
-{
-  g_app->m_camera->SetDebugMode(Camera::DebugModeAlways);
-
-  auto gweWindow = new GlobalWorldEditorWindow();
-  EclRegisterWindow(gweWindow);
-
-  while (g_app->m_requestedLocationId == -1 && !g_app->m_requestToggleEditing)
-  {
-    g_inputManager->PollForEvents();
-
-    if (true)
-    {
-      g_app->m_editing = false;
-      return;
-    }
-
-    if (HandleCommonConditions())
-      continue;
-
-    //
-    // Get the time
-    UpdateAdvanceTime();
-    double timeNow = GetHighResTime();
-
-    g_app->m_globalWorld->Advance();
-    g_app->m_userInput->Advance();
-    g_app->m_camera->Advance();
-    if (g_app->m_soundSystem->IsInitialized())
-      g_app->m_soundSystem->Advance();
-    if (g_profiler)
-      g_profiler->Advance();
-
-    g_app->m_renderer->Render();
-  }
-
-  if (g_app->m_requestToggleEditing)
-  {
-    g_app->m_editing = false;
-    g_app->m_requestToggleEditing = false;
-  }
 }
 
 void TestHarnessLoop()
@@ -949,17 +876,6 @@ static void DoEnterLocation()
   g_app->m_camera->SetTarget(Vector3(maxX, 1000, maxX), Vector3(-1, -0.7, -1)); // In case start doesn't exist
   g_app->m_camera->SetTarget("start");
   g_app->m_camera->CutToTarget();
-
-#if defined(PERMITTED_MAPS)
-    if( !mapPermitted )
-    {
-        g_app->m_requestedLocationId = -1;
-        if( g_app->m_gameMode != App::GameModeCampaign )
-        {
-            g_app->m_atMainMenu = true;
-        }
-    }
-#endif
 }
 
 void EnterLocation()
@@ -972,43 +888,19 @@ void EnterLocation()
   g_loadingScreen->m_workQueue->Add(&DoEnterLocation);
   g_loadingScreen->Render();
 
-  if (g_app->m_editing)
-  {
-#ifdef LOCATION_EDITOR
-#ifndef PURITY_CONTROL
-	    g_app->m_locationEditor = new LocationEditor();
-	    g_app->m_camera->SetDebugMode(Camera::DebugModeAlways);
-				
-	    LocationEditorLoop();
-#endif  // PURITY_CONTROL
-#endif // LOCATION_EDITOR
-  }
-  else
-  {
-    g_app->m_camera->SetDebugMode(Camera::DebugModeAuto);
-    g_app->m_camera->RequestMode(Camera::ModeFreeMovement);
+  g_app->m_camera->SetDebugMode(Camera::DebugModeAuto);
+  g_app->m_camera->RequestMode(Camera::ModeFreeMovement);
 
 #ifdef BENCHMARK_AND_FTP
         g_app->m_benchMark->Begin();
 #endif
 
-    LocationGameLoop();
+  LocationGameLoop();
 
 #ifdef BENCHMARK_AND_FTP
         g_app->m_benchMark->End();
         g_app->m_benchMark->Upload();
 #endif
-
-#ifdef DEMOBUILD
-#ifndef DEMO2
-        //PrintMemoryLeaks();
-        //g_windowManager->OpenWebsite( "http://www.darwinia.co.uk/demoend/" );
-        g_windowManager->OpenWebsite( "http://www.multiwinia.co.uk/" );
-	    Finalise();
-	    exit(0);
-#endif // DEMO2
-#endif // DEMOBUILD
-  }
 }
 
 void EnterGlobalWorld()
@@ -1024,9 +916,6 @@ void EnterGlobalWorld()
   g_app->m_camera->RequestMode(Camera::ModeSphereWorld);
   g_app->m_camera->SetHeight(50.0);
 
-  if (g_app->m_editing)
-    GlobalWorldEditorLoop();
-  else
     GlobalWorldGameLoop();
 }
 

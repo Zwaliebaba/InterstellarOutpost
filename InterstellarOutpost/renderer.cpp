@@ -1,89 +1,49 @@
 #include "pch.h"
-#include "input.h"
+#include "renderer.h"
+#include "app.h"
+#include "camera.h"
+#include "clienttoserver.h"
 #include "debug_utils.h"
+#include "deform.h"
+#include "eclipse.h"
 #include "eventhandler.h"
+#include "explosion.h"
+#include "game_menu.h"
+#include "gamecursor.h"
+#include "global_world.h"
 #include "hi_res_time.h"
+#include "input.h"
+#include "landscape_renderer.h"
 #include "language_table.h"
+#include "location.h"
+#include "main.h"
+#include "markersystem.h"
 #include "math_utils.h"
-#include "mouse_cursor.h"
+#include "message_dialog.h"
+#include "multiwinia.h"
 #include "ogl_extensions.h"
+#include "particle_system.h"
 #include "persisting_debug_render.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "resource.h"
-#include "resource.h"
-#include "text_renderer.h"
-#include "user_info.h"
-#include "window_manager.h"
-
-#include "app.h"
-#include "camera.h"
-#include "deform.h"
-#include "explosion.h"
-#include "global_world.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
-#include "renderer.h"
-#include "landscape_renderer.h"
-#include "location.h"
-#include "location_editor.h"
-#include "main.h"
-#include "particle_system.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
-#include "gamecursor.h"
+#include "shaman_interface.h"
 #include "startsequence.h"
-#include "taskmanager.h"
 #include "taskmanager_interface.h"
 #include "team.h"
+#include "text_renderer.h"
 #include "unit.h"
 #include "user_input.h"
-#include "water.h"
-#include "water_reflection.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "demoendsequence.h"
-    #include "tutorial.h"
-#endif
-#include "control_help.h"
-#include "game_menu.h"
-#include "markersystem.h"
-#include "multiwinia.h"
-
-#include "shaman_interface.h"
-
-#include "soundsystem.h"
-
-#include "eclipse.h"
-
-#include "clienttoserver.h"
-
-#include "message_dialog.h"
-
-#include "engineer.h"
-#include "insertion_squad.h"
 #include "virii.h"
+#include "window_manager.h"
 
-#ifdef USE_DIRECT3D
 #define USE_PIXEL_EFFECT_GRID_OPTIMISATION	1
-#else
-    #define USE_PIXEL_EFFECT_GRID_OPTIMISATION	1
-#endif
-
-enum
-{
-  PosterMakerInactive,
-  PosterMakerTiling,
-  PosterMakerPixelEffect
-} PosterMakerState;
 
 Renderer::Renderer()
   : m_fps(60),
     m_displayFPS(true),
     m_renderDebug(false),
     m_displayInputMode(false),
-    m_renderingPoster(PosterMakerInactive),
     m_lastFrameBufferTexture(-1),
     m_renderDarwinLogo(-1.0f),
     m_gamma(1.2f),
@@ -465,61 +425,13 @@ void Renderer::RenderFrame(bool withFlip)
     g_app->m_gameMenu->Render();
   else if (g_app->m_editing)
   {
-    if (g_app->m_locationId != -1)
-    {
-#ifdef LOCATION_EDITOR
-			SetupMatricesFor3D();
-			g_app->m_location->Render();
-			g_app->m_locationEditor->Render();
-#endif // LOCATION_EDITOR
-    }
-    else
+    if (g_app->m_locationId == -1)
       g_app->m_globalWorld->Render();
   }
   else
   {
     if (g_app->m_locationId != -1)
     {
-      if (g_prefsManager->GetInt("RenderPixelShader") > 0 && !g_app->Multiplayer())
-      {
-        switch (m_renderingPoster)
-        {
-          case PosterMakerInactive:
-          {
-            PreRenderPixelEffect();
-
-#ifdef USE_DIRECT3D
-            if (g_prefsManager->GetInt("RenderWaterEffect", 1) && g_waterReflectionEffect)
-              g_waterReflectionEffect->PreRenderWaterReflection();
-
-            if (g_deformEffect)
-            {
-              deformStarted = true;
-              g_deformEffect->Start();
-            }
-#endif // USE_DIRECT3D
-            START_PROFILE("Render Clear");
-            glClear(GL_DEPTH_BUFFER_BIT | GL_COLOR_BUFFER_BIT);
-            END_PROFILE("Render Clear");
-
-            g_app->m_location->Render();
-            renderChat = true;
-            ApplyPixelEffect();
-
-            SetupMatricesFor3D();
-            break;
-          }
-          case PosterMakerTiling:
-            g_app->m_location->Render();
-            ApplyPixelEffect();
-            SetupMatricesFor3D();
-            break;
-          case PosterMakerPixelEffect:
-            PreRenderPixelEffect();
-            break;
-        }
-      }
-      else
       {
         g_app->m_location->Render();
         renderChat = true;
@@ -529,29 +441,11 @@ void Renderer::RenderFrame(bool withFlip)
       g_app->m_globalWorld->Render();
   }
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_helpSystem->Render();
-#endif
-  //g_app->m_controlHelpSystem->Render();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if( g_app->m_tutorial ) g_app->m_tutorial->Render();
-#endif
   g_explosionManager.Render();
   g_app->m_particleSystem->Render();
-#ifdef USE_DIRECT3D
+
   if (g_deformEffect && deformStarted)
     g_deformEffect->Stop();
-#endif
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if( g_app->m_demoEndSequence ) 
-    {
-        g_editorFont.BeginText2D();
-        g_app->m_demoEndSequence->Render();
-        SetupMatricesFor3D();
-        glEnable( GL_DEPTH_TEST );
-    }
-#endif
 
   g_app->m_markerSystem->Render();
   g_app->m_shamanInterface->Render();
@@ -567,16 +461,6 @@ void Renderer::RenderFrame(bool withFlip)
   g_debugRenderer.Render();
 #endif
 
-  //	RenderFlatTexture();
-
-  //if (m_renderingPoster == PosterMakerInactive) 
-  {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-	    g_app->m_sepulveda->Render();  
-#endif
-  }
-  g_app->m_controlHelpSystem->Render();
-
   g_editorFont.BeginText2D();
 
   if (!IsFirsttimeSequencing())
@@ -590,8 +474,10 @@ void Renderer::RenderFrame(bool withFlip)
   {
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     if (g_app->m_location)
+    {
       g_editorFont.DrawText2DRight(m_screenW - 10, m_screenH - 40, DEF_FONT_SIZE, "FPS: %d   DWs: %d", m_fps,
                                    Entity::s_entityPopulation);
+    }
     else
       g_editorFont.DrawText2DRight(m_screenW - 10, m_screenH - 40, DEF_FONT_SIZE, "FPS: %d", m_fps);
   }
@@ -680,21 +566,6 @@ void Renderer::RenderFrame(bool withFlip)
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
     g_gameFont.SetRenderOutline(false);
     g_gameFont.DrawText2DCentre(m_screenW / 2, 170, 30, LANGUAGEPHRASE("multiwinia_error_lostconnection"));
-  }
-
-  //
-  // Personalisation information
-
-  if (!g_app->m_taskManagerInterface->IsVisible() &&
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        !g_app->m_sepulveda->IsVisible() &&
-#endif
-    m_renderingPoster == PosterMakerInactive && !g_app->m_camera->IsInMode(Camera::ModeSphereWorldIntro) && !g_app->m_camera->
-    IsInMode(Camera::ModeSphereWorldOutro))
-  {
-#ifdef PROMOTIONAL_BUILD
-        RenderLogo();
-#endif
   }
 
   if (g_app->m_startSequence)
@@ -814,32 +685,8 @@ void Renderer::SetupProjMatrixFor3D() const
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
 
-  if (m_renderingPoster == PosterMakerTiling)
-  {
-    const float screenH = ScreenH();
-    const float screenW = ScreenW();
-    int posterResolution = g_prefsManager->GetInt("RenderPosterResolution", 1);
-
-    float scale = g_app->m_camera->GetFov() / 78.0f;
-    float left = -scale * m_nearPlane;
-    float aspect = screenH / screenW;
-    float top = -aspect * scale * m_nearPlane;
-    float tileWidth = (-left * 2.0f) / static_cast<float>(posterResolution);
-    float tileHeight = (-top * 2.0f) / static_cast<float>(posterResolution);
-
-    float y = m_tileIndex / posterResolution;
-    float x = m_tileIndex % posterResolution;
-    float x1 = left + x * tileWidth;
-    float x2 = x1 + tileWidth;
-    float y1 = top + y * tileHeight;
-    float y2 = y1 + tileHeight;
-    glFrustum(x1, x2, y1, y2, m_nearPlane, m_farPlane);
-  }
-  else
-  {
-    gluPerspective(g_app->m_camera->GetFov(), static_cast<float>(m_screenW) / static_cast<float>(m_screenH), // Aspect ratio
-                   m_nearPlane, m_farPlane);
-  }
+  gluPerspective(g_app->m_camera->GetFov(), static_cast<float>(m_screenW) / static_cast<float>(m_screenH), // Aspect ratio
+                 m_nearPlane, m_farPlane);
 }
 
 void Renderer::SetupMatricesFor3D() const
@@ -1540,11 +1387,8 @@ void Renderer::UpdateTotalMatrix()
   AppDebugAssert(p[4] == 0.0);
   AppDebugAssert(p[6] == 0.0);
   AppDebugAssert(p[7] == 0.0);
-  if (m_renderingPoster == PosterMakerInactive)
-  {
-    AppDebugAssert(p[8] == 0.0);
-    AppDebugAssert(p[9] == 0.0);
-  }
+  AppDebugAssert(p[8] == 0.0);
+  AppDebugAssert(p[9] == 0.0);
   AppDebugAssert(p[12] == 0.0);
   AppDebugAssert(p[13] == 0.0);
   AppDebugAssert(p[15] == 0.0);
@@ -1890,9 +1734,7 @@ void Renderer::CaptureFrameBuffer()
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
 
     if (RequirePowerOfTwoTextures())
-    {
       glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, nearestPowerOfTwo(m_screenW), nearestPowerOfTwo(m_screenH), 0);
-    }
     else
       glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, m_screenW, m_screenH, 0);
   }
@@ -1901,9 +1743,7 @@ void Renderer::CaptureFrameBuffer()
     glBindTexture(GL_TEXTURE_2D, m_lastFrameBufferTexture);
 
     if (RequirePowerOfTwoTextures())
-    {
       glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, nearestPowerOfTwo(m_screenW), nearestPowerOfTwo(m_screenH), 0);
-    }
     else
       glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, 0, 0, m_screenW, m_screenH, 0);
   }

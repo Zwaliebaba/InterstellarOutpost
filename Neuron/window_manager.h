@@ -55,7 +55,7 @@ private:
 
 public:
 	WindowManager();
-	~WindowManager();
+  virtual ~WindowManager();
 
 	int GetResolutionId(int _width, int _height); // Returns -1 if resolution doesn't exist
     Resolution *GetResolution( int _id );

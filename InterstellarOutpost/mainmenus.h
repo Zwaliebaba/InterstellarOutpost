@@ -113,7 +113,6 @@ class MenuCloseButton : public GameMenuButton
       if (g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD)
       {
         float iconSize = m_fontSize;
-        float iconGap = 10.0f;
         float iconAlpha = 1.0f;
         int xPos = realX + g_gameFont.GetTextWidth(m_caption.Length(), m_fontSize) + 60;
         int yPos = realY + (m_h / 2.0f);

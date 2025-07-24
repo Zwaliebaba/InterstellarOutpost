@@ -179,7 +179,7 @@ class Building : public WorldObject
     static Building* CreateBuilding(char* _name);
 
     void GetTypeNameTranslated(int _type, UnicodeString& _dest);
-    char* LogState(char* _message = nullptr) override;
+    char* LogState(const char* _message = nullptr) override;
 
     static bool BuildingIsBlocked(int _buildingId);
 };

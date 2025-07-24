@@ -212,11 +212,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
         {
           g_app->m_multiwinia->m_teams[i].m_colourId = -1;
           int colId = g_app->m_multiwinia->GetCPUColour();
-          if (g_app->m_multiwiniaTutorial)
-          {
-            // We want green and red in tutorial
-            colId = i;
-          }
           g_app->m_multiwinia->m_teams[i].m_colourId = colId;
           g_app->m_multiwinia->m_teams[i].m_colour = g_app->m_multiwinia->GetColour(colId);
         }
@@ -1658,15 +1653,6 @@ void Location::CreateRandomCrate()
 void Location::AdvanceCrates()
 {
 #ifdef INCLUDE_CRATES_BASIC
-
-  if (g_app->m_multiwiniaTutorial)
-  {
-    if (g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1 || !g_app->m_multiwiniaHelp->m_tutorial2AICanSpawn)
-    {
-      // No crates in the tutorial game please
-      return;
-    }
-  }
 
   int maxCrates = static_cast<int>(m_landscape.GetWorldSizeX() / 500.0);
   if (Crate::s_crates >= maxCrates)
@@ -4477,9 +4463,9 @@ void Location::CreateShockwave(const Vector3& _pos, double _size, unsigned char 
 void Location::SetupFog()
 {
   float fogCol[] = {
-    g_app->m_backgroundColour.r / 255.0,
-    g_app->m_backgroundColour.g / 255.0,
-    g_app->m_backgroundColour.b / 255.0,
+    g_app->m_backgroundColour.r / 255.0f,
+    g_app->m_backgroundColour.g / 255.0f,
+    g_app->m_backgroundColour.b / 255.0f,
     0
   };
 
@@ -4523,7 +4509,7 @@ void Location::SetupLights()
   {
     Light* light = m_lights.GetData(i);
 
-    GLfloat ambCol[] = {0.0, 0.0, 0.0, 1.0};
+    GLfloat ambCol[] = {0.0f, 0.0f, 0.0f, 1.0f};
 
     Vector3 front(light->m_front[0], light->m_front[1], light->m_front[2]);
     front.Normalise();

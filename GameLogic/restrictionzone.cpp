@@ -7,7 +7,7 @@
 
 #include "app.h"
 #include "location.h"
-#include "location_editor.h"
+
 
 // ===============================================================
 // The Restriction Zone doesn't do anything itself, although it
@@ -54,21 +54,6 @@ bool RestrictionZone::Advance()
 
 void RestrictionZone::RenderAlphas( double _predictionTime )
 {
-#ifdef LOCATION_EDITOR
-    if( g_app->m_editing )
-    {
-        Building::RenderAlphas( _predictionTime );
-        RenderSphere( m_pos, 30.0 );
-        if( g_app->m_editing &&
-            g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            RenderSphere( m_pos, m_size );
-        }
-    }
-
-    //RenderSphere( m_pos, m_size );
-#endif
 }
 
 void RestrictionZone::Read( TextReader *_in, bool _dynamic )

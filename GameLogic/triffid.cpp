@@ -24,7 +24,7 @@
 #include "team.h"
 #include "main.h"
 #include "particle_system.h"
-#include "location_editor.h"
+
 #include "entity_grid.h"
 #include "unit.h"
 #include "multiwinia.h"

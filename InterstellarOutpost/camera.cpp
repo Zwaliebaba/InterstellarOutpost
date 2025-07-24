@@ -1,42 +1,35 @@
 #include "pch.h"
-
-#include <float.h>
-#include <math.h>
-#include <string.h>
-
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "input.h"
-#include "math_utils.h"
-#include "matrix33.h"
-#include "movement2d.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "targetcursor.h"
-#include "window_manager.h"
-#include "preferences.h"
-#include "prefs_other_window.h"
-#include "eclipse.h"
-#include "clienttoserver.h"
 #include "camera.h"
 #include "app.h"
-#include "control_help.h"
+#include "clienttoserver.h"
+#include "debug_utils.h"
+#include "eclipse.h"
 #include "entity_grid.h"
 #include "gamecursor.h"
 #include "global_world.h"
+#include "hi_res_time.h"
+#include "input.h"
 #include "insertion_squad.h"
 #include "level_file.h"
 #include "location.h"
 #include "main.h"
-
+#include "math_utils.h"
+#include "matrix33.h"
+#include "movement2d.h"
+#include "preferences.h"
+#include "prefs_other_window.h"
+#include "profiler.h"
 #include "radardish.h"
+#include "random_number.h"
 #include "renderer.h"
 #include "shaman_interface.h"
+#include "targetcursor.h"
 #include "taskmanager.h"
 #include "taskmanager_interface.h"
 #include "team.h"
 #include "unit.h"
 #include "user_input.h"
+#include "window_manager.h"
 
 #define MIN_GROUND_CLEARANCE	10.0f	// Minimum height relative to land
 #define MIN_HEIGHT				10.0f	// Height above sea level (which is y=0)
@@ -536,9 +529,6 @@ float Camera::DistanceToBlockage(const Vector3& _dir, const float _maxDist)
 
 void Camera::AdvanceFreeMovementMode()
 {
-  if (g_app->m_renderer->m_renderingPoster)
-    return;
-
   UpdateEntityTrackingMode();
 
   // Check to see whether we should switch to entity tracking mode
@@ -614,8 +604,6 @@ void Camera::AdvanceFreeMovementMode()
       {
         m_targetPos -= accelRight * advanceTime * details.x * 10.0f;
         m_targetPos -= accelForward * advanceTime * details.y * 10.0f;
-
-        g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondMoveCameraOrUnit);
       }
     }
 
@@ -1160,16 +1148,12 @@ bool Camera::AdvanceManualCameraHeight(Vector3& cameraTarget)
     if (g_inputManager->controlEvent(ControlCameraUp) && !FiddlingWithOfficer() && !AimingBuilding())
     {
       m_heightMultiplier += heightScale;
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraUp);
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraDown);
     }
 
     if (g_inputManager->controlEvent(ControlCameraDown) && !AimingBuilding())
     {
       m_heightMultiplier -= heightScale;
       camDown = true;
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraUp);
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraDown);
     }
 
     m_heightMultiplier = min(2.0f, m_heightMultiplier);

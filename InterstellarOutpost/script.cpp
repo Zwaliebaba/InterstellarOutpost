@@ -399,16 +399,12 @@ void Script::RunCommand_PurityControl()
 
   char saveDir[256];
   sprintf(saveDir, "users/%s/", g_app->m_userProfileName);
-  LList<char*>* allFiles = ListDirectory(saveDir, "*.*");
+  auto allFiles = ListDirectory(saveDir, "*.*");
 
-  for (int i = 0; i < allFiles->Size(); ++i)
+  for (auto filename : allFiles)
   {
-    char* filename = allFiles->GetData(i);
-    DeleteThisFile(filename);
+    DeleteThisFile(filename.c_str());
   }
-
-  allFiles->EmptyAndDelete();
-  delete allFiles;
 
   //
   // Open up our store website

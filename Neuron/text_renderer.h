@@ -54,7 +54,7 @@ protected:
     float GetTexCoordX  ( wchar_t theChar );
     float GetTexCoordY  ( wchar_t theChar );
 	int	GetTextureID	( WCHAR theChar );
-	void AddUnicodeBitmapInfo	( int lower, int upper, char* _name, int id, float linesOfCharacters, int width, int height );
+	void AddUnicodeBitmapInfo	( int lower, int upper, const char* _name, int id, float linesOfCharacters, int width, int height );
 	BitmapRGBA* GetScaledUp		( BitmapRGBA* _bmp );
     
 public:

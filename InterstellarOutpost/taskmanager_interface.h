@@ -46,7 +46,7 @@ private:
     int          m_data;
 
 public:
-	KeyboardShortcut( std::string _name, int _data, ControlType _controltype );
+	KeyboardShortcut(const std::string& _name, int _data, ControlType _controltype );
 	const char *name();
 	int data();
 

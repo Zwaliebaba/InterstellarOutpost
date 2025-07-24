@@ -9,7 +9,7 @@ public:
     char *m_filename;
     bool    m_border;
 public:
-    ImageButton( char *_filename );
+    ImageButton(const char *_filename );
     void Render( int realX, int realY, bool highlighted, bool clicked );
 
 };

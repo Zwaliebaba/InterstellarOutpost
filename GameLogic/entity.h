@@ -148,7 +148,7 @@ class Entity : public WorldObject
     virtual Vector3 GetCameraFocusPoint();	// used in unit tracking to determine the position the camera should look at
     virtual void FollowRoute();
 
-    char* LogState(char* _message = nullptr) override;
+    char* LogState(const char* _message = nullptr) override;
 
     virtual void
     SetShape(char* _shapeName,
