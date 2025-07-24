@@ -34,10 +34,6 @@ class PrologueButton : public GameMenuButton
 
       strcpy(g_app->m_requestedMap, gloc->m_mapFilename);
       strcpy(g_app->m_requestedMission, gloc->m_missionFilename);
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-		g_app->m_tutorial = new Demo2Tutorial();
-#endif
     }
 
     void MouseUp() override

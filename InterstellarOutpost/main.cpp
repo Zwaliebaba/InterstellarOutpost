@@ -1,8 +1,4 @@
 #include "pch.h"
-#include <exception>
-#include <math.h>
-#include <memory>
-#include <stdio.h>
 #include "eclipse.h"
 #include "unicode_text_stream_reader.h"
 #include "debug_utils.h"
@@ -32,19 +28,12 @@
 #include "controllerunplugged_window.h"
 #include "sample_cache.h"
 #include "sound_library_2d.h"
-
-#ifdef HAVE_DSOUND
 #include "sound_library_3d_dsound.h"
-#endif
-
 #include "app.h"
 #include "camera.h"
 #include "explosion.h"
 #include "global_world.h"
 #include "location_editor.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "main.h"
 #include "landscape.h"
 #include "location.h"
@@ -52,9 +41,6 @@
 #include "particle_system.h"
 #include "renderer.h"
 #include "script.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "sample_cache.h"
 #include "soundsystem.h"
 #include "startsequence.h"
@@ -66,15 +52,11 @@
 #include "team.h"
 #include "testharness.h"
 #include "user_input.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "tutorial.h"
-#endif
 #include "attract.h"
 #include "control_help.h"
 #include "game_menu.h"
 #include "gamecursor.h"
 #include "markersystem.h"
-
 #include "shaman_interface.h"
 #include "unit.h"
 #include "water.h"
@@ -84,22 +66,18 @@
 #include "entity_grid.h"
 #include "level_file.h"
 #include "loading_screen.h"
-
 #include "debugmenu.h"
 #include "globalworldeditor_window.h"
 #include "mainmenus.h"
 #include "updateavailable_window.h"
-
 #include "clienttoserver.h"
 #include "ftp_manager.h"
 #include "iframe.h"
 #include "network_defines.h"
 #include "server.h"
 #include "servertoclientletter.h"
-
 #include "gunturret.h"
 #include "metaserver.h"
-
 #include "achievement_tracker.h"
 #include "darwinian.h"
 
@@ -403,9 +381,6 @@ void LocationGameLoop()
     {
       if (g_app->m_script && g_app->m_script->IsRunningScript())
       {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-				g_app->m_sepulveda->PlayerSkipsMessage();
-#endif
       }
       else
       {
@@ -511,18 +486,6 @@ void LocationGameLoop()
 			g_app->m_benchMark->Advance();
 #endif
 
-#ifdef ATTRACTMODE_ENABLED
-			if( g_app->m_attractMode->m_running )
-			{
-				g_app->m_attractMode->Advance();
-			}
-#endif // ATTRACTMODE_ENABLED
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-			if( g_app->m_tutorial ) 
-				g_app->m_tutorial->Advance(); 
-#endif
-
       // DELETEME: for debug purposes only
       g_app->m_globalWorld->EvaluateEvents();
 
@@ -559,71 +522,6 @@ void SwitchTaskManagerForX360Controller()
     oldControlType = g_inputManager->getInputMode();
   }
 }
-
-#ifdef LOCATION_EDITOR
-#ifndef PURITY_CONTROL
-void LocationEditorLoop()
-{
-	while( !g_inputManager->controlEvent( ControlMenuEscape ) )
-    {
-		g_inputManager->PollForEvents();
-
-		if (HandleCommonConditions())
-			continue;
-
-        //
-        // Get the time
-        UpdateAdvanceTime();
-        double timeNow = GetHighResTime();
-
-        g_app->m_userInput->Advance();
-        g_app->m_camera->Advance();            
-		g_app->m_locationEditor->Advance();
-		if( g_app->m_soundSystem->IsInitialized() )
-			g_app->m_soundSystem->Advance();
-        if( g_profiler ) g_profiler->Advance();
-
-        g_app->m_renderer->Render();
-
-    }
-
-    RemoveAllWindows();
-
-    if( strcmp( GetExtensionPart( g_app->m_location->m_levelFile->m_mapFilename ), "mwm" ) == 0 )
-    {
-        char filename[512];
-        sprintf( filename, "%s%s", g_app->GetMapDirectory(), g_app->m_location->m_levelFile->m_mapFilename );
-        MapFile *mapFile = new MapFile( filename, true );
-        TextReader *in = mapFile->GetTextReader();
-        g_app->m_gameMenu->RemoveMap( g_app->m_location->m_levelFile->m_mapFilename );
-        g_app->m_gameMenu->AddMap( in, g_app->m_location->m_levelFile->m_mapFilename  );
-        delete in;
-        delete mapFile;
-    }
-
-	delete g_app->m_locationEditor;
-	g_app->m_locationEditor = NULL;
-
-	g_app->m_location->Empty();
-	delete g_app->m_location;
-	g_app->m_location = NULL;
-	g_app->m_locationId = -1;
-	g_app->m_requestedLocationId = -1;
-
-	delete g_app->m_locationInput;
-	g_app->m_locationInput = NULL;
-
-	g_app->m_editing = false;
-	g_app->m_atMainMenu = true;
-
-    if( g_prefsManager->GetInt( "RecordDemo" ) == 1 )
-    {
-        if( g_app->m_server ) g_app->m_server->SaveHistory( "serverHistory.dat" );
-        //g_inputManager->StopLogging( "inputLog.dat" );
-    }
-}
-#endif // PURITY_CONTROL
-#endif // LOCATION_EDITOR
 
 void GlobalWorldGameLoop()
 {
@@ -665,18 +563,12 @@ void GlobalWorldGameLoop()
       g_app->m_server->AdvanceIfNecessary(timeNow);
     g_app->m_clientToServer->AdvanceAndCatchUp();
     g_app->m_script->Advance();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-		g_app->m_sepulveda->Advance();
-#endif
     g_app->m_globalWorld->Advance();
     g_app->m_userInput->Advance();
     g_app->m_camera->Advance();
     if (g_app->m_soundSystem->IsInitialized())
       g_app->m_soundSystem->Advance();
 
-#ifdef ATTRACTMODE_ENABLED
-		g_app->m_attractMode->Advance();
-#endif
     if (g_profiler)
       g_profiler->Advance();
 

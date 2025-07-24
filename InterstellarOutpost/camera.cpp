@@ -2058,9 +2058,6 @@ void Camera::AdvanceComponentZoom()
   {
     adjustedTargetFov /= 4.0f;
     change = 100.0f;
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        g_app->m_helpSystem->PlayerDoneAction( HelpSystem::CameraZoom );
-#endif
   }
 
   if (m_mode == ModeSphereWorldScripted)
@@ -2069,31 +2066,8 @@ void Camera::AdvanceComponentZoom()
   if (m_mode == ModeMoveToTarget || m_mode == ModeDoNothing || m_mode == ModeBuildingFocus)
     change = 1.0f;
 
-  //    if( m_fov < adjustedTargetFov )
-  //    {
-  //        m_fov += change * g_advanceTime;
-  //        if( m_fov > adjustedTargetFov )
-  //        {
-  //            m_fov = adjustedTargetFov;
-  //        }
-  //    }
-  //    else if( m_fov > adjustedTargetFov )
-  //    {
-  //        m_fov -= change * g_advanceTime; 
-  //        if( m_fov < adjustedTargetFov )
-  //        {
-  //            m_fov = adjustedTargetFov;
-  //        }
-  //    }
-
   float factor = g_advanceTime * change * 0.1f;
   m_fov = m_fov * (1 - factor) + adjustedTargetFov * factor;
-
-  //    if( m_cameraShake > 0.0f )
-  //    {
-  //        m_fov += sfrand( m_cameraShake * 10.0f );
-  //        m_cameraShake -= SERVER_ADVANCE_PERIOD;
-  //    }
 }
 
 void Camera::AdvanceComponentMouseWheelHeight()
@@ -2108,14 +2082,6 @@ void Camera::AdvanceComponentMouseWheelHeight()
       delta += g_advanceTime * 7.0f;
     if (keyDown)
       delta -= g_advanceTime * 7.0f;
-    if (keyUp || keyDown)
-    {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_helpSystem->PlayerDoneAction( HelpSystem::CameraHeight );
-#endif
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraUp);
-      g_app->m_controlHelpSystem->RecordCondUsed(ControlHelpSystem::CondCameraDown);
-    }
   }
 
   if (g_app->m_location)
@@ -2144,10 +2110,6 @@ void Camera::AdvanceComponentMouseWheelHeight()
 
     if (m_height > MAX_HEIGHT)
       m_height = MAX_HEIGHT;
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        g_app->m_helpSystem->PlayerDoneAction( HelpSystem::CameraHeight );
-#endif
   }
   else
   {
@@ -2223,26 +2185,8 @@ void Camera::Advance()
   if (m_anim)
     AdvanceAnim();
 
-  // Toggle entity tracking
-  /*if (g_inputManager->controlEvent( ControlCameraSwitchMode ))
-    m_entityTrack = !m_entityTrack;*/
-
-  //	switch (m_mode)
-  //	{
-  //		case ModeReplay:
-  //		case ModeSphereWorld:	
-  //		case ModeFreeMovement:  
-  //		case ModeBuildingFocus: 
-  //		case ModeEntityTrack:   
-  //		case ModeRadarAim:      
-  //		case ModeFirstPerson:
-  //		case ModeEntityFollow:
-  //        case ModeTurretAim:
-  //        case ModeMoveToTarget:
-  //        case ModeSphereWorldScripted:
   if (!m_camLookAround && m_mode != ModeEntityTrack)
     AdvanceComponentZoom();
-  //	}
 
   switch (m_mode)
   {
@@ -2434,10 +2378,6 @@ void Camera::RequestRadarAimMode(Building* _building)
   else
     m_targetPos = _building->m_pos;
   m_height = 80;
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_helpSystem->PlayerDoneAction( HelpSystem::UseRadarDish );
-#endif
 }
 
 void Camera::RequestTurretAimMode(Building* _building)

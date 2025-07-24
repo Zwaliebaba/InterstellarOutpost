@@ -1,7 +1,4 @@
 #include "pch.h"
-
-#include <math.h>
-
 #include "debug_utils.h"
 #include "text_file_writer.h"
 #include "matrix34.h"
@@ -11,23 +8,16 @@
 #include "text_stream_readers.h"
 #include "math_utils.h"
 #include "hi_res_time.h"
-
 #include "clienttoserver.h"
-
 #include "soundsystem.h"
-
 #include "app.h"
 #include "camera.h"
 #include "location.h"
 #include "renderer.h"
 #include "team.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "main.h"
 #include "particle_system.h"
 #include "global_world.h"
-
 #include "controlstation.h"
 #include "trunkport.h"
 

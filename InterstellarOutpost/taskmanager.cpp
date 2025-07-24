@@ -959,12 +959,6 @@ void Task::Stop()
     }
 
     case GlobalResearch::TypeArmour:
-      if (g_app->m_multiwiniaTutorial)
-      {
-        // stop the player killing their armour during the tutorial
-        stop = false;
-        break;
-      }
     case GlobalResearch::TypeEngineer:
     case GlobalResearch::TypeTank:
     {
@@ -1176,9 +1170,6 @@ bool TaskManager::RunTask(int _type)
 
       if (g_app->m_globalWorld->m_myTeamId == m_teamId)
         g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageFailure, -1, 2.5);
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_sepulveda->Say( "task_manager_needsquadfirst" );
-#endif
       return false;
     }
 
@@ -1252,12 +1243,6 @@ bool TaskManager::TerminateTask(int _id, bool _showMessage)
           if (b && b->m_id.GetTeamId() != m_teamId)
             return false;
         }
-      }
-
-      if (g_app->m_multiwiniaTutorial)
-      {
-        if (g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1 || !g_app->m_multiwiniaHelp->m_tutorial2AICanSpawn)
-          return false;
       }
 
       if (_showMessage)

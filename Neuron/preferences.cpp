@@ -208,11 +208,7 @@ bool PrefsManager::IsLineEmpty(const UnicodeString& _line)
 
 int GetDefaultHelpEnabled()
 {
-#ifndef DEMOBUILD
   return 1;
-#else
-	return 0;				// Demo has a tutorial instead
-#endif
 }
 
 const char* GetDefaultSoundLibrary()

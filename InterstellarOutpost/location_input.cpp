@@ -653,19 +653,6 @@ void LocationInput::AdvanceTeamControl()
       g_app->m_clientToServer->RequestSelectUnit(team->m_teamId, -1, -1, -1);
       g_app->m_camera->RequestMode(Camera::ModeFreeMovement);
       g_app->m_location->GetMyTaskManager()->m_previousTaskId = -1;
-
-      if (team->m_currentUnitId != -1)
-      {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_helpSystem->PlayerDoneAction( HelpSystem::SquadDeselect );
-#endif
-      }
-      else if (team->m_currentEntityId != -1)
-      {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_helpSystem->PlayerDoneAction( HelpSystem::EngineerDeselect );
-#endif
-      }
     }
   }
 

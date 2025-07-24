@@ -17,7 +17,6 @@ class Renderer
     bool m_displayFPS;
     bool m_renderDebug;
     bool m_displayInputMode;
-    int m_renderingPoster;
     int m_lastFrameBufferTexture;
 
     float m_renderDarwinLogo;

@@ -511,100 +511,6 @@ research_explanation_3_icons_kbd       To see how I'm getting along, hold [KEYIC
 research_explanation_3_icons_xin       To see how I'm getting along, open the Task Manager, then scroll up.
 research_explanation_4                 From there you can set priorities for me...and I'll try to work on improving what you think is most important.
 
-
-# ================================================
-# Tutorial
-# ================================================
-
-tutorial_intro_1                       Who the hell are you?  I thought I'd terminated all external connections.
-tutorial_intro_2                       Ok fine, if you're going to stay you might as well make yourself useful.
-tutorial_intro_3                       Welcome to Darwinia...what's left of it.
-tutorial_intro_4                       Darwinia is the world's first ever Digital Theme Park - everything you see here is simulated on a computer.
-tutorial_intro_5                       Unfortunately we're currently under attack by a major Viral Infection which has destroyed pretty much everything.
-tutorial_intro_6                       This location is called the Pixel Mines.  Raw Polygons are mined from the Quarries in the distance and are refined into Primitives in this building.
-tutorial_intro_7                       Essentially this entire location produces the raw materials we need to build things in Darwinia.
-tutorial_intro_8                       Unfortunately it's all offline right now due to the viral infection.  I want you to help me fix that.
-tutorial_intro_9                       We're going to need to wipe out the Viral infection, and rebuild the population of the native Darwinians.
-tutorial_intro_10                      But let's start with the basics.
-
-tutorial_1_kbd                         Firstly let's get to grips with the camera.Use the [KEYCAMERAFORWARDS],[KEYCAMERALEFT],[KEYCAMERABACKWARDS],[KEYCAMERARIGHT] keys to move the camera around.
-tutorial_1_xin                         Firstly let's get to grips with the camera.
-tutorial_2_kbd                         To change the camera's height, scroll your middle mouse button up and down.  Or you can press [KEYCAMERAUP] and [KEYCAMERADOWN].
-tutorial_3                             Good stuff.  Now the first thing I want you to do is to destroy these evil Red Virii.
-tutorial_3b                            We will then harvest the Souls from their dead bodies and convert them into some perky new Darwinians.
-tutorial_4                             In order to destroy those Virii, we will need to create an armed offensive unit called a SQUAD.
-tutorial_4b_kbd                        To create things in Darwinia you draw gestures in the Task Manager.  Hold the [KEYGESTURESTASKMANAGERDISPLAY] key to bring up the Task Manager.
-tutorial_4b_xin                        To create things in Darwinia you draw gestures in the Task Manager.
-tutorial_5                             With the Task Manager open, draw this gesture to create a SQUAD.  You don't need to be very accurate, just draw it fast.
-tutorial_5_kbd                         While holding [KEYGESTURESTASKMANAGERDISPLAY], draw this gesture to create a SQUAD.  You don't need to be very accurate, just draw it fast.
-tutorial_5_error                       Whoops, that's the wrong gesture.  Try again.
-tutorial_7_kbd                         Excellent.  Now in order to place the SQUAD into the world, click inside the highlighted starting area.
-tutorial_7_xin                         Excellent.  Now in order to place the SQUAD into the world, select the highlighted starting area.
-tutorial_8_kbd                         Squads need to be directly controlled.  Click the Left Mouse Button to move them around the landscape.
-tutorial_9_kbd                         Hold the Right Mouse Button to fire their lasers.
-tutorial_10_kbd                        They can also throw grenades.  Hold the Right Mouse Button to fire lasers, then tap the Left Mouse Button to throw a grenade.
-tutorial_11                            Looks like you've got the hang of it.  Take your squad over to those evil Red Virii and kill them!
-tutorial_12                            Fantastic, you've destroyed half of them already.
-tutorial_13                            You're very nearly done.  Just a few more Virii remain.
-
-tutorial_20                            This building is an Incubator.  Its purpose is to convert the Souls of dead creatures into fresh new Darwinians.
-tutorial_20b                           Unfortunately it's currently offline, due to the red viral Infection.  We need to use it to start creating Darwinians.
-tutorial_20c                           To bring the building online we will need to use an ENGINEER.
-tutorial_21_kbd                        To summon an ENGINEER, hold [KEYGESTURESTASKMANAGERDISPLAY] to access the Task Manager and draw this gesture.
-tutorial_21_xin                        To summon an ENGINEER, open the Task Manager and draw this gesture.
-tutorial_22                            Engineers can be placed in starting points, or near Squads.  Place your Engineer and move him near the Incubator.
-tutorial_23                            The first thing the Engineer will do is to reprogram the Incubator and remove the Viral infection, using the nearby Control Tower.
-tutorial_24                            The Engineer will now collect up the Souls left behind by the dead Virii and carry them to the Incubator.
-tutorial_24b                           All creatures in Darwinia have a Soul.  The Souls used to belong to the Darwinians before the Virus corrupted them.
-tutorial_24c                           Using Engineers and Incubators, we can gradually harvest the evil Virus Souls and convert them back into native Darwinians.
-tutorial_25                            The first Darwinians have been reborn!  This is fantastic news.
-tutorial_26                            These guys used to own the planet, before the Virus invaded.  And it's these guys that we're going to help to recapture the world.
-
-tutorial_28_kbd                        Hold [KEYGESTURESTASKMANAGERDISPLAY] and draw this gesture to create another SQUAD.
-tutorial_28_xin                        Open the Task Manager and draw this gesture to create another SQUAD.
-tutorial_29                            You can now start your SQUAD closer to the action, by placing them near the Control Tower you captured.
-
-tutorial_30                            Ok, next task.
-tutorial_31                            There are more evil creatures in this direction, including a rather nasty Centipede.
-tutorial_31b                           I want you to wipe them out with Squads, then harvest their spirits into Darwinians.
-tutorial_32                            Now take your Squad and attack the Viral infection that I just showed you.
-tutorial_33                            Excellent work.  I'm very impressed.
-tutorial_33b                           We now want to use an Engineer to reprogram this Incubator, and to collect up the nearby Souls.
-tutorial_34_kbd                        Now move the Engineer near to the new Incubator so he can begin Reprogramming it.  Just Left Click to move an Engineer.
-tutorial_34_xin                        Now move the Engineer near to the new Incubator so he can begin Reprogramming it.
-tutorial_35                            That Engineer will now pick up the nearby Souls and place them in the Incubator, creating more Darwinians.
-tutorial_35b                           Let me show you how to move the existing Darwinians around.
-tutorial_35c                           Darwinians can't be directly controlled, but we can issue orders to them using an Officer.
-tutorial_351                           To create an Officer, draw this gesture.
-tutorial_36_kbd                        Click on an existing Darwinian to promote him to an Officer.
-tutorial_36_xin                        Select an existing Darwinian to promote him to an Officer.
-tutorial_37                            The most useful function if Officers is that they can order Darwinians around.
-tutorial_37_kbd                        Officers can be moved around by Left Clicking.  But they're most useful function is that they can order Darwinians around.
-tutorial_37b_kbd                       You can right click somewhere on the ground to order all the nearby Darwinians to walk there.
-tutorial_38                            The ultimate objective here is to get this Refinery online so we can start producing some Primitives.
-tutorial_38b                           The Refinery needs Darwinians at its base in order to operate.
-tutorial_38c                           However the Darwinians can't currently defend themselves, so you'll need to clear the area out first using Squads.
-tutorial_38d                           Once you've done that, use Officers to order the Darwinians up to the Refinery and they will begin operating it.
-tutorial_38e                           Don't forget to use Engineers to collect up the Souls of dead Virii and Darwinians.
-tutorial_39_kbd                        If you get stuck at any time, you can press [KEYSEPULVEDAHELP] and I'll try to help you. Good luck!
-
-tutorial_40                            You have a Squad running already, but you aren't currently controlling it because it isn't the selected unit.
-tutorial_40b_kbd                       To select your Squad, hold [KEYICONSTASKMANAGERDISPLAY] and press the TAB key until the Squad is selected.  Or you can just click on the Squad directly.
-
-tutorial_41_kbd                        To summon another ENGINEER, hold [KEYGESTURESTASKMANAGERDISPLAY] to access the Task Manager and draw this gesture.
-tutorial_41_xin                        To summon another ENGINEER, open the Task Manager and draw this gesture.
-tutorial_42                            Now place the Engineer near a Squad or a Control Tower.
-
-tutorial_43                            You already have an Engineer running, but it isn't currently selected.
-tutorial_43b_kbd                       To select your Engineer, hold [KEYICONSTASKMANAGERDISPLAY] and TAB along until it is selected.  Or you can just click directly on the Engineer.
-
-tutorial_squaddeath                    Looks like your SQUAD has been destroyed.  Not to worry, we can just create another.
-tutorial_engineerdeath                 Unfortunately your ENGINEER has been destroyed.  We'll need to create another.
-
-tutorial_skipped_kbd                   Ok I'll just let you get on with it.  Remember you can press [KEYSEPULVEDAHELP] at any time for help.  Good luck!
-tutorial_skipped_xin                   Ok I'll just let you get on with it. Good luck!
-
-
 # ================================================
 # Pixel Mines
 # ================================================
@@ -756,9 +662,6 @@ dialog_multiwinia                      Multiwinia
 
 dialog_unplugged1                      Controller Unplugged
 dialog_unplugged2                      Your control pad has been unplugged. Please plug it back in to continue
-
-dialog_skiptutorial_kbd                Press [KEYSKIPTUTORIAL] to skip the tutorial
-dialog_skiptutorial_xin                Press Back to skip the tutorial
 
 dialog_nohandicap                      No Handicap on this level
 dialog_instantspawnpointcapture        Spawn Points are captured instantly on this level
@@ -914,106 +817,6 @@ launchpad_middemo_14                   And if it wasn't for this Virus, they'd a
 
 # launchpad_middemo_5                As bleak as the Great War was for the Darwinians, it made them grow and learn at an astonishing rate.
 # launchpad_middemo_6                Forced to fight for their lives or face extinction, the Darwinians came further in those few intensely violent days than the entire decade of evolution beforehand.
-
-launchpad_tutorial_1                   Right, we're going to have to help the Darwinians.
-launchpad_tutorial_2_kbd               Firstly let's get to grips with the camera.  Use the [KEYCAMERAFORWARDS], [KEYCAMERALEFT], [KEYCAMERABACKWARDS] and [KEYCAMERARIGHT] keys to move the camera around.
-launchpad_tutorial_2_xin               Firstly let's get to grips with the camera.  Use the Left Thumbstick to move the camera, and the Right Thumbstick to to rotate the camera.
-launchpad_tutorial_3                   To change the camera's height, use the Left Trigger and Right Trigger buttons.
-launchpad_tutorial_3_kbd               To change the camera's height, scroll your middle mouse button up and down.  Or you can press [KEYCAMERAUP] and [KEYCAMERADOWN].
-launchpad_tutorial_4_kbd               In order to combat the Red menace, we're going to have to create some offensive units.  Hold the [KEYICONSTASKMANAGERDISPLAY] key to bring up the Task Manager.
-launchpad_tutorial_4_xin               In order to combat the Red menace, we're going to have to create some offensive units. Press X to bring up the Task Manager.
-launchpad_tutorial_5_kbd               The SQUAD is your primary weapon against the evil Red army.  Create a SQUAD by clicking on the squad icon in the middle of the screen while the Task Manager is open.
-launchpad_tutorial_5_xin               The SQUAD is your primary weapon against the evil Red army.  Create a SQUAD by selecting the squad icon in the middle of the screen and pressing A.
-launchpad_tutorial_5_error             That's the wrong Icon.  Try again.
-launchpad_tutorial_6_kbd               In order to place the new SQUAD into the world, click inside the highlighted starting area.
-launchpad_tutorial_6_xin               In order to place the new SQUAD into the world, move the cursor into the highlighted area and press A.
-launchpad_tutorial_7_kbd               Squads need to be directly controlled.  Click the Left Mouse Button to move them around the landscape.
-# NOTE: tutorial_7_xin contains hardcoded controls, rather than [ASSIGNMENT]'s. 
-launchpad_tutorial_7_xin               Squads need to be directly controlled.  Left Thumbstick moves the squad, and the Left and Right Triggers will rotate the camera while the squad is selected.
-launchpad_tutorial_8                   To fire the Squad's lasers, press the Right Thumbstick in the direction you want to fire.
-launchpad_tutorial_8_kbd               Hold the Right Mouse Button to fire their lasers.
-launchpad_tutorial_9                   Now take your Squad and wipe out those evil Virii nearby. Don't let them get too close!
-launchpad_tutorial_9_error             Looks like your Squad has been destroyed.  Not to worry, we can just create another.
-launchpad_tutorial_10                  That blue glowing item up ahead is a piece of my Research.  It contains a weapon we can use against the Red Virii.
-launchpad_tutorial_11_kbd              In order to capture this Research we need to create an Engineer. Hold [KEYICONSTASKMANAGERDISPLAY], then click on the Engineer button.
-launchpad_tutorial_11_xin              In order to capture this Research we need to create an Engineer. Open the Task Manager (X Button), use the Left Thumbstick to select the Engineer Icon, then press A.
-launchpad_tutorial_12                  Place your new Engineer near your Squad and move him near the Research item.
-launchpad_tutorial_12b                 Engineers are just dumb debugging tools, but they serve a number of purposes.
-launchpad_tutorial_12c                 Here you can see the Engineer collecting up that piece of research.
-launchpad_tutorial_12d                 Once he's done he will upload it to my system, and we can make some use of it.
-launchpad_tutorial_12e                 You might find other Research floating around like this.  It would be very helpful if you could collect it for me.
-launchpad_tutorial_13                  Fantastic, you've managed to recapture the Grenade weapon.
-launchpad_tutorial_13b_kbd             Click on the existing Squad to switch control back to them.  Alternatively you can click on them in the Task Manager, or you can press 1.
-launchpad_tutorial_13b_xin             Select the existing Squad by either moving the cursor over them and pressing the A button, or using the Left Bumper and Right Bumper to cycle through your units until the Squad is selected.  Alternatively you can select them in the Task Manager using the Left Thumbstick and the A button.
-launchpad_tutorial_14                  Try throwing a Grenade.
-launchpad_tutorial_14_xin              While you are firing the Squad's lasers, press the Right Trigger button to throw a grenade. 
-launchpad_tutorial_14_kbd              While you are holding the Right Mouse Button to fire lasers, tap the Left Mouse Button to throw a Grenade.
-launchpad_tutorial_15                  Now I'd recommend you take your squad, and wipe out those Virii over the hill using your new weapons.
-launchpad_tutorial_16                  We need to reach the Radar dish nearby, so make sure you get them all.
-launchpad_tutorial_17                  This building is a Radar Dish.  Radar dishes can be used to travel between disconnected islands.
-launchpad_tutorial_18                  We're now going to use it to open up a link to the neighbouring island, then we're going to send the Squad through that link.
-launchpad_tutorial_19                  Unfortunately this Radar Dish has been infected with the same Red virus you've been fighting.
-launchpad_tutorial_20                  In order to use it we must first make our Engineer reprogram it to clear out the viral infection.
-launchpad_tutorial_21_kbd              Reselect your Engineer and move him near the Radar Dish to begin reprogramming.  Click on his icon in the Task Manager to reselect him, or just click on him directly.
-launchpad_tutorial_21_xin              Reselect your Engineer and move him near the Radar Dish to begin reprogramming.  Move the cursor over it and press A, or use the Left and Right Bumpers to cycle to through your current units until it is selected.
-launchpad_tutorial_22                  The Engineer can access the Radar Dish via the nearby Control Tower.  He's reprogramming it now so we can use it.
-launchpad_tutorial_23_kbd              Ok the Radar Dish is now under our control.  Deselect your Engineer by pressing [KEYUNITDESELECT], then click on the Radar Dish.
-launchpad_tutorial_23_xin              Ok the Radar Dish is now under our control.  Deselect your Engineer by pressing the B button, then select the Radar Dish by highlighting it with the cursor and pressing A.
-launchpad_tutorial_24_kbd              Now align the Dish by clicking on the receiver on the distant island.  I've highlighted the receiver for you.  You can zoom with the middle mouse button or the [KEYCAMERAZOOM] key.
-launchpad_tutorial_24_xin              Now align the Dish with the receiver on the distant island by moving your cursor over it and pressing A. You can zoom the camera by clicking the Left Thumbstick to make this easier.  I've highlighted the receiver for you.
-launchpad_tutorial_25_kbd              You should now see the dishes are aligned, and we can send our Squad through.  Deselect the dish by pressing [KEYUNITDESELECT], then reselect your SQUAD.
-launchpad_tutorial_25_xin              You should now see the dishes are aligned, and we can send our Squad through.  Deselect the dish by pressing the B Button, then reselect your SQUAD.
-launchpad_tutorial_26_kbd              You can now send your SQUAD through the dish by clicking on it while they are selected.
-launchpad_tutorial_26_xin              You can now send your SQUAD through the dish simply by moving them towards it.
-
-launchpad_tutorial_defend_1            Be careful, there are more Virii nearby.
-launchpad_tutorial_defend_2            Defend yourself!
-launchpad_tutorial_clearincubator            You should kill all the Virii around that building before moving on. Please go back and do that first.
-
-launchpad_tutorial_40                  This building is an Incubator.  It's a very important building in Darwinia.
-launchpad_tutorial_41                  We can use it to convert the souls of those creatures you've just killed into Darwinians.
-launchpad_tutorial_42                  But just like the Radar Dish, the first thing we need to do is reprogram it to remove the viral infection.
-launchpad_tutorial_43_kbd              Create an Engineer near the Incubator to reprogram it.  Just hold [KEYICONSTASKMANAGERDISPLAY] and click on the Engineer button.  Or you can press [KEYICONSTASKMANAGERNEWENGINEER].
-launchpad_tutorial_43_xin              Create an Engineer near the Incubator to reprogram it.  Just open the Task Manager, select the Engineer button and press A. You can use more than one Engineer to make this faster.
-launchpad_tutorial_44                  Now that the Incubator is online, you will see the Engineer harvesting souls.
-launchpad_tutorial_45                  All creatures in this world have a soul - regardless if they are a friendly Darwinian or an evil Virus.
-launchpad_tutorial_46                  Engineers can pick up the souls of dead creatures and deposit them into Incubator buildings for rebirth.
-launchpad_tutorial_47                  The Incubators will convert the souls one at a time into new Darwinians.
-launchpad_tutorial_48                  This is how we fight the virus - we destroy their evil red forms, harvest their souls, and convert them into friendly Darwinians.
-launchpad_tutorial_49                  Good work - the first Darwinians have been born.
-launchpad_tutorial_50                  As I was saying earlier, they're an incredibly curious lot, and I made a point of designing them with their own sense of free will.
-launchpad_tutorial_51                  We can't directly control them like we do with the Squaddies and Engineers.
-launchpad_tutorial_52                  But they will listen to their own - we can influence them using Officers.
-launchpad_tutorial_53                  The Officer research is up ahead.  Wipe out the Virus around it, and capture the research using an Engineer.
-launchpad_tutorial_54                  Ok to fill you in on the plan, what I'm trying to do is to refuel the Rocket so the Darwinians can have another go at launching it.
-launchpad_tutorial_54b                 Eventually we're going to have to face those evil Red Darwinians around the rocket, but before we can do that we need to refuel it.
-launchpad_tutorial_55                  Most of the rocket fuel was burnt away in the attack and we need to resupply it.
-launchpad_tutorial_56                  The rocket fuel is generated by three Fuel Pumps dotted around the main island.  Here's one of them.
-launchpad_tutorial_57                  Their job is to extract raw fuel from the sea bed and refine it into Rocket fuel, which is then pumped into the rocket's fuel tanks.
-launchpad_tutorial_58                  Unfortunately all three Fuel Pumps are offline, and need power in order to operate.
-launchpad_tutorial_59                  That power is generated by these Solar Panels.
-launchpad_tutorial_60                  In order to make these Solar Panels work we need to escort some Darwinians to each of them.
-launchpad_tutorial_61                  And the piece of Research you've just picked up will do just that - it will allow us to guide the Darwinians around using Officers.
-launchpad_tutorial_62_kbd              Hold [KEYICONSTASKMANAGERDISPLAY] and click on the button to create an Officer.  Or you can press [KEYICONSTASKMANAGERNEWOFFICER].
-launchpad_tutorial_62_xin              Open the Task Manager, select the button and press A to create an Officer. If your task list is already full, select one of your current tasks and press the Y button to destroy it.
-launchpad_tutorial_63_kbd              Now we need to select a Darwinian to promote to be our Officer.  Click on any of these Darwinians to promote them.
-launchpad_tutorial_63_xin              Now we need to select a Darwinian to promote to be our Officer.  Move your cursor over any of these Darwinians and press A to promote them.
-launchpad_tutorial_64_kbd              We can now influence the other Darwinians around us. Right click on the Officer to put him into FOLLOW mode.
-launchpad_tutorial_64_xin              We can now influence the other Darwinians around us. With the Officer selected, highlight him with the cursor and use the D-Pad to put him into FOLLOW mode.
-launchpad_tutorial_65                  Those Darwinians would now follow the Officer wherever he went.  In this case, we've gathered together all the Darwinians nearby.
-launchpad_tutorial_66_kbd              Right click near the Solar Panels to put the Officer into GOTO mode.
-launchpad_tutorial_66_xin              Move over to the Solar Panels, and use the D-Pad to put the Officer into GOTO mode.
-launchpad_tutorial_67                  The Officer is ordering all the nearby Darwinians to march to that spot.
-launchpad_tutorial_68                  You can have as many Officers as you need.  Now Use Officers to occupy the control panels around the base of each of the three Solar Panels.
-launchpad_tutorial_69                  Excellent work.  The first batch of Solar Panels are up and running.
-launchpad_tutorial_70                  So long as they have Darwinians operating them they will continue to generate power for as long as we need it.
-launchpad_tutorial_71                  The first Fuel Pump is now receiving that power and has begun extracting raw fuel from the ocean bed.
-launchpad_tutorial_72                  There's a whole digital ecosystem under the ocean that has been running for over a decade, so there's no shortage of minerals that we can use as fuel.
-launchpad_tutorial_73                  Of course, I didn't realise this - the Darwinians came up with the idea of mining the ocean beds for fuel.
-launchpad_tutorial_74                  You can see the first of the Rocket Fuel being pumped into the rocket's fuel tanks now.
-launchpad_tutorial_75                  Anyway.
-launchpad_tutorial_76                  There are still two more Fuel Pumps that need powering up, so we'd better get on with it.
-launchpad_tutorial_77                  You should probably head this way next. Reprogram this Radar Dish using an Engineer and connect to the far island, then send your Squad through. 
 
 launchpad_reprogram_1_kbd              To align this Radar Dish, first wait until it has been reprogrammed, then deselect your current task by pressing [KEYUNITDESELECT].
 launchpad_reprogram_1_xin              To align this Radar Dish, first wait until it has been reprogrammed, then deselect your current task.
@@ -1966,17 +1769,8 @@ multiwinia_menu_aimode                          AI Type
 
 multiwina_playername_default        NewPlayer
 
-multiwinia_menu_prologue            Darwinia Tutorial
 multiwinia_menu_campaign            Darwinia Campaign
-multiwinia_menu_tutorial            Multiwinia Tutorial
-multiwinia_menu_tutorial_short      Tutorials
 multiwinia_menu_versuscpu           Multiwinia Versus CPU
-
-multiwinia_menu_tutorial1           Part 1: The Basics
-multiwinia_menu_tutorial2           Part 2: Advanced Concepts
-
-multiwinia_menu_tutorial1_xbox      Tutorial 1: The Basics
-multiwinia_menu_tutorial2_xbox      Tutorial 2: Advanced Concepts
 
 multiwinia_menu_views				View
 multiwinia_menu_boards				Leaderboard
@@ -2397,11 +2191,6 @@ multiwinia_help_starthere           Start Here
 multiwinia_help_wallbuster          Destroys Walls
 multiwinia_help_blitzkrieg1         Gives Points
 multiwinia_help_blitzkrieg2         Capture Enemy Flag
-
-#Help for multiwinia tutorial
-multiwinia_help_title_groupselect   SELECT SOME MULTIWINIANS
-multiwinia_help_groupselect         Click and Hold the Left Mouse Button here to group select a batch of Multiwinians
-multiwinia_help_groupselect_xbox    Press and Hold the A Button here to select a batch of Multiwinians
 
 multiwinia_help_title_movetospawnpoint   CAPTURE SPAWN POINT
 multiwinia_help_movetospawnpoint         Right Click here to capture this Spawn Point with your selected Multiwinians
@@ -3008,23 +2797,6 @@ prologue_objective_complete        PROGRESS OBJECTIVES COMPLETE
 
 player_type_spectator				Spectator
 
-
-# ===== Darwinia Tutorial helps!
-
-darwinia_tutorial_movecamera       Move the camera
-darwinia_tutorial_lookcamera       Look around
-darwinia_tutorial_movecameraup     Move the camera up
-darwinia_tutorial_movecameradown   Move the camera down
-darwinia_tutorial_taskmanager      Open the Task Manager
-darwinia_tutorial_createunit       Create selected unit
-darwinia_tutorial_placeunit       Place selected unit
-darwinia_tutorial_movesquad        Move squad
-darwinia_tutorial_squadcamera1     Rotate camera left
-darwinia_tutorial_squadcamera2     Rotate camera right
-darwinia_tutorial_squadfire        Fire lasers in direction
-darwinia_tutorial_engineer         Select engineer
-darwinia_tutorial_grenade          While firing, throw grenade
-
 # ======= AUTHENTICATION STRINGS ==============
 
 dialog_auth_status                 AUTHENTICATION STATUS
@@ -3073,7 +2845,7 @@ multiwinia_credits_22			   John Knottenbelt
 multiwinia_credits_23			   Gary Chambers
 multiwinia_credits_24			   Leander Hambley
 multiwinia_credits_25			   Byron Atkinson-Jones
-multiwinia_credits_26			   François Gagné
+multiwinia_credits_26			   Franï¿½ois Gagnï¿½
 multiwinia_credits_27			   \n
 multiwinia_credits_28			   -SOUND DESIGN AND PRODUCTION
 multiwinia_credits_29			   \n

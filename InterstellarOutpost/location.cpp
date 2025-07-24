@@ -1,15 +1,6 @@
 #include "pch.h"
-
-#include <stdlib.h>
-#include <stdio.h>
-#include <math.h>
-#include <time.h>
-#include <float.h>
-
-#ifdef USE_DIRECT3D
 #include "opengl_directx_internals.h"
 #include "FixedPipeline.h"
-#endif
 #include "bounded_array.h"
 #include "debug_utils.h"
 #include "hi_res_time.h"
@@ -25,13 +16,10 @@
 #include "preferences.h"
 #include "random_number.h"
 #include "filesys_utils.h"
-
 #include "prefs_other_window.h"
 #include "chatinput_window.h"
-
 #include "servertoclientletter.h"
 #include "clienttoserver.h"
-
 #include "app.h"
 #include "camera.h"
 #include "clouds.h"
@@ -42,15 +30,9 @@
 #include "landscape.h"
 #include "level_file.h"
 #include "location.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "main.h"
 #include "obstruction_grid.h"
 #include "particle_system.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "renderer.h"
 #include "team.h"
 #include "unit.h"
@@ -62,8 +44,6 @@
 #include "taskmanager_interface.h"
 #include "multiwinia.h"
 #include "markersystem.h"
-
-
 #include "weapons.h"
 #include "factory.h"
 #include "worldobject.h"
@@ -97,7 +77,6 @@
 #include "multiwiniazone.h"
 #include "souldestroyer.h"
 #include "controlstation.h"
-
 #include "soundsystem.h"
 
 std::vector<WorldObjectId> Location::s_neighbours;
@@ -256,11 +235,6 @@ void Location::Init( char const *_missionFilename, char const *_mapFilename )
                 {
                     g_app->m_multiwinia->m_teams[i].m_colourId = -1;
                     int colId = g_app->m_multiwinia->GetCPUColour();
-                    if( g_app->m_multiwiniaTutorial )
-                    {
-                        // We want green and red in tutorial
-                        colId = i;
-                    }
                     g_app->m_multiwinia->m_teams[i].m_colourId = colId;
                     g_app->m_multiwinia->m_teams[i].m_colour = g_app->m_multiwinia->GetColour( colId );
                 }
@@ -1293,24 +1267,7 @@ void Location::DoMissionCompleteActions()
 	GlobalLocation *gloc = g_app->m_globalWorld->GetLocation(g_app->m_locationId);
     gloc->m_missionCompleted = true;
     
-    //gloc->m_missionAvailable = false;
-	//strcpy(gloc->m_missionFilename, "null");
-
     g_app->m_taskManagerInterface->SetCurrentMessage( TaskManagerInterface::MessageObjectivesComplete, -1, 5.0 );
-
-
-//    if( !g_app->m_camera->IsInteractive() ||
-//        g_app->m_script->IsRunningScript() )
-//    {
-//        return;
-//    }
-
-    //
-	// Get Sepulveda to tell you that the level is complete
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->Say("PrimaryObjectivesComplete");
-#endif
 }
 
 
@@ -1773,16 +1730,6 @@ void Location::CreateRandomCrate()
 void Location::AdvanceCrates()
 {
 #ifdef INCLUDE_CRATES_BASIC
-
-    if( g_app->m_multiwiniaTutorial ) 
-    {
-        if( g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1 ||
-            !g_app->m_multiwiniaHelp->m_tutorial2AICanSpawn )
-        {
-            // No crates in the tutorial game please
-            return;
-        }
-    }
 
     int maxCrates = int( m_landscape.GetWorldSizeX() / 500.0 );
     if( Crate::s_crates >= maxCrates ) return;
@@ -2517,15 +2464,6 @@ void Location::RenderChatMessages()
 int Location::GetTeamPosition( unsigned char _teamId )
 {
     if( !g_app->Multiplayer() ) return _teamId;
-    
-    
-    if( g_app->m_multiwiniaTutorial )
-    {
-        // Enforce standard positions for tutorial
-        m_teamPosition[_teamId] = _teamId;
-        return _teamId;
-    }
-
 
     if( _teamId == GetMonsterTeamId() ||
         _teamId == GetFuturewinianTeamId() ) m_teamPosition[_teamId] = _teamId;
@@ -3859,11 +3797,6 @@ void Location::UpdateTeam( unsigned char teamId, TeamControls const& teamControl
 			if( primaryFire )
 			{
 				unit->Attack( teamControls.m_mousePos, false );
-				// TODO: Not network safe (modify condition to ensure that the unit
-				//       belongs to the local player)
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-				g_app->m_helpSystem->PlayerDoneAction( HelpSystem::SquadUse );
-#endif
 			}
 			        
 			if( secondaryFire )
@@ -3912,57 +3845,6 @@ void Location::UpdateTeam( unsigned char teamId, TeamControls const& teamControl
                 }
                 break;
             }
-/*
-    NOTE BY CHRIS
-    Armour control is now handled in LocationInput::AdvanceTeamControl
-
-            case Entity::TypeArmour:
-            {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_helpSystem->PlayerDoneAction( HelpSystem::UseArmour );
-#endif
-                
-                Armour *armour = (Armour *) entity;
-                if( unitMove )  armour->SetWayPoint( teamControls.m_mousePos );
-
-                if( !teamControls.m_consoleController )
-                {
-                    if( primaryFire )
-                    {
-                        armour->SetOrders( teamControls.m_mousePos );
-
-                        if( teamId == g_app->m_globalWorld->m_myTeamId )
-                        {
-                            int routeId = g_app->m_location->m_routingSystem.GenerateRoute( armour->m_pos, teamControls.m_mousePos, true );
-                            g_app->m_location->m_routingSystem.HighlightRoute( routeId, teamId );
-
-                            g_app->m_clientToServer->RequestSelectUnit( teamId, -1, -1, -1 );
-                            g_app->m_soundSystem->TriggerEntityEvent( armour, "SetOrders" );
-                            g_app->m_markerSystem->RegisterMarker_Orders( armour->m_id );
-                        }
-                    }
-                }
-				else //if( g_app->IsSinglePlayer() )
-                {
-					if( teamControls.m_unitSecondaryMode )
-					{
-						armour->SetOrders( teamControls.m_mousePos );
-					}
-					else if( g_app->IsSinglePlayer() )
-					{
-						if( teamControls.m_deployTurret )
-						{
-							armour->m_awaitingDeployment = true;
-						}
-						else if( teamControls.m_unitMove && armour->m_awaitingDeployment )
-						{
-							armour->SetOrders( armour->m_pos );
-						}
-					}
-                }
-                break;
-            }
-*/
 
 			case Entity::TypeShaman:
 			{

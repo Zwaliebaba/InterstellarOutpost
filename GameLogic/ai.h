@@ -57,8 +57,6 @@ protected:
     double m_timer;
 	double m_radarReposTimer;
 
-    bool m_tutorialCentreZoneCaptured;
-
 	LList<Vector3>	m_ctsScoreZones;
 
 public:

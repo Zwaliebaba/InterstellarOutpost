@@ -92,7 +92,6 @@ class GameMenuWindow : public DarwiniaWindow
 
     bool m_quickStart;
     bool m_singlePlayer;
-    bool m_startingTutorial;
 
     bool m_demoUpgradeCheck;
     bool m_clickedCampaign;
@@ -156,12 +155,11 @@ class GameMenuWindow : public DarwiniaWindow
       PageSearchFilters      = 25,
       PageUpdateAvailable    = 31,
       PageCredits            = 32,
-      PageTutorials          = 33,
-      PageError              = 34,
-      PageAchievements       = 35,
-      PageEnterPassword      = 36,
-      PageWaitForGameToStart = 37,
-      NumPages               = 38
+      PageError              = 33,
+      PageAchievements       = 34,
+      PageEnterPassword      = 35,
+      PageWaitForGameToStart = 36,
+      NumPages               = 37
     };
 
     enum
@@ -243,9 +241,6 @@ class GameMenuWindow : public DarwiniaWindow
     void UpdateAdvancedOptionsPage();
     void UpdateMapSelectPage();
 
-    void SetupTutorial();
-    void SetupTutorial2();
-
     void UpdateMasterAchievementCheck();
 
     void RenderErrorDialogue();
@@ -273,7 +268,6 @@ class GameMenuWindow : public DarwiniaWindow
     void SetupFiltersPage();
     void SetupUpdatePage();
     void SetupCreditsPage();
-    void SetupTutorialPage();
     void SetupErrorPage();
     void SetupPageEnterPassword();
 

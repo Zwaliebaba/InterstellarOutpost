@@ -249,24 +249,15 @@ void Script::RunCommand_WaitRocket(int _buildingId, char* _state, int _data)
 
 void Script::RunCommand_WaitPlayerNotBusy()
 {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    Demo2Tutorial::BeginPlayerBusyCheck();
-#endif
   m_waitForPlayerNotBusy = true;
 }
 
 void Script::RunCommand_Highlight(int _buildingId)
 {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->HighlightBuilding( _buildingId, "ScriptHighlight" );
-#endif
 }
 
 void Script::RunCommand_ClearHighlights()
 {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->ClearHighlights( "ScriptHighlight" );
-#endif
 }
 
 void Script::RunCommand_TriggerSound(const char* _event)
@@ -287,18 +278,12 @@ void Script::RunCommand_StopSound(const char* _event)
 
 void Script::RunCommand_DemoGesture(const char* _name)
 {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->DemoGesture( _name, 2.0 );
-#endif
 }
 
 void Script::RunCommand_GiveResearch(const char* _name)
 {
   if (stricmp(_name, "modsystem") == 0)
   {
-#ifdef USE_DARWINIA_MOD_SYSTEM
-        g_prefsManager->SetInt( "ModSystemEnabled", 1 );
-#endif
     g_prefsManager->Save();
     g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 999, 4.0);
   }
@@ -544,14 +529,8 @@ void Script::Advance()
     return;
   if (m_waitUntil > g_gameTime)
     return;
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if (m_waitForSpeech && g_app->m_sepulveda->IsTalking())             return;
-#endif
   if (m_waitForCamera && g_app->m_camera->IsAnimPlaying())
     return;
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if (m_waitForPlayerNotBusy && Demo2Tutorial::IsPlayerBusy())        return;
-#endif
 
   if (m_waitForRocket)
   {

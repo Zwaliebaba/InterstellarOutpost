@@ -1,18 +1,11 @@
 #include "pch.h"
-
-#include <math.h>
-
 #include "input.h"
-
 #include "3d_sprite.h"
-#include "avi_generator.h"
 #include "bitmap.h"
 #include "debug_utils.h"
 #include "eventhandler.h"
 #include "hi_res_time.h"
-#ifdef TARGET_MSVC
 #include "win32_eventhandler.h"
-#endif
 #include "debug_render.h"
 #include "language_table.h"
 #include "math_utils.h"
@@ -26,24 +19,17 @@
 #include "text_renderer.h"
 #include "user_info.h"
 #include "window_manager.h"
-
 #include "app.h"
 #include "camera.h"
 #include "deform.h"
 #include "explosion.h"
 #include "global_world.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "renderer.h"
 #include "landscape_renderer.h"
 #include "location.h"
 #include "location_editor.h"
 #include "main.h"
 #include "particle_system.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "gamecursor.h"
 #include "startsequence.h"
 #include "taskmanager.h"
@@ -53,48 +39,26 @@
 #include "user_input.h"
 #include "water.h"
 #include "water_reflection.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "demoendsequence.h"
-    #include "tutorial.h"
-#endif
 #include "control_help.h"
 #include "game_menu.h"
 #include "markersystem.h"
 #include "multiwinia.h"
-
 #include "shaman_interface.h"
-
 #include "soundsystem.h"
-
 #include "eclipse.h"
-
 #include "clienttoserver.h"
-
 #include "message_dialog.h"
-
 #include "engineer.h"
 #include "insertion_squad.h"
 #include "virii.h"
 
-#ifdef USE_DIRECT3D
 #define USE_PIXEL_EFFECT_GRID_OPTIMISATION	1
-#else
-    #define USE_PIXEL_EFFECT_GRID_OPTIMISATION	1
-#endif
-
-enum
-{
-  PosterMakerInactive,
-  PosterMakerTiling,
-  PosterMakerPixelEffect
-} PosterMakerState;
 
 Renderer::Renderer()
   : m_fps(60),
     m_displayFPS(true),
     m_renderDebug(false),
     m_displayInputMode(false),
-    m_renderingPoster(PosterMakerInactive),
     m_lastFrameBufferTexture(-1),
     m_renderDarwinLogo(-1.0f),
     m_gamma(1.2f),
@@ -540,29 +504,11 @@ void Renderer::RenderFrame(bool withFlip)
       g_app->m_globalWorld->Render();
   }
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_helpSystem->Render();
-#endif
-  //g_app->m_controlHelpSystem->Render();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if( g_app->m_tutorial ) g_app->m_tutorial->Render();
-#endif
   g_explosionManager.Render();
   g_app->m_particleSystem->Render();
-#ifdef USE_DIRECT3D
+
   if (g_deformEffect && deformStarted)
     g_deformEffect->Stop();
-#endif
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if( g_app->m_demoEndSequence ) 
-    {
-        g_editorFont.BeginText2D();
-        g_app->m_demoEndSequence->Render();
-        SetupMatricesFor3D();
-        glEnable( GL_DEPTH_TEST );
-    }
-#endif
 
   g_app->m_markerSystem->Render();
   g_app->m_multiwiniaHelp->Render();
@@ -579,14 +525,6 @@ void Renderer::RenderFrame(bool withFlip)
   g_debugRenderer.Render();
 #endif
 
-  //	RenderFlatTexture();
-
-  //if (m_renderingPoster == PosterMakerInactive) 
-  {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-	    g_app->m_sepulveda->Render();  
-#endif
-  }
   g_app->m_controlHelpSystem->Render();
 
   g_editorFont.BeginText2D();
@@ -611,12 +549,6 @@ void Renderer::RenderFrame(bool withFlip)
   if (!g_app->m_hideInterface)
   {
     bool showVersion = true;
-
-#ifdef TARGET_PC_FULLGAME
-    // In the full game don't show the version number in the location
-    if (g_app->m_location)
-      showVersion = false;
-#endif
 
     if (showVersion)
       g_editorFont.DrawText2DRight(m_screenW - 10, m_screenH - 20, DEF_FONT_SIZE, DARWINIA_VERSION_STRING);

@@ -981,10 +981,6 @@ void App::ResetLevel(bool _global)
     m_requestedMission[0] = '\0';
     m_requestedMap[0] = '\0';
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        if( g_app->m_tutorial ) g_app->m_tutorial->Restart();
-#endif
-
     //
     // Delete the saved mission file
 

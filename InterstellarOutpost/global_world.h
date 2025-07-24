@@ -263,14 +263,12 @@ class GlobalWorld
     void WriteLocations(TextWriter* _out);
     void WriteBuildings(TextWriter* _out);
     void WriteEvents(TextWriter* _out);
-    void WriteTutorial(TextWriter* _out);
     void WriteLevelTimes(TextWriter* _out);
     void WriteSquaddiesUsed(TextWriter* _out);
 
     void ParseLocations(TextReader* _in);
     void ParseBuildings(TextReader* _in);
     void ParseEvents(TextReader* _in);
-    void ParseTutorial(TextReader* _in);
     void ParseLevelTimes(TextReader* _in);
     void ParseSquaddiesUsed(TextReader* _in);
 

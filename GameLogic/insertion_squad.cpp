@@ -1,9 +1,7 @@
 #include "pch.h"
 #include "hi_res_time.h"
 #include "random_number.h"
-
 #include "limits.h"
-
 #include "bitmap.h"
 #include "debug_utils.h"
 #include "math_utils.h"
@@ -12,10 +10,8 @@
 #include "debug_render.h"
 #include "text_renderer.h"
 #include "rgb_colour.h"
-
 #include "input.h"
 #include "input_types.h"
-
 #include "app.h"
 #include "camera.h"
 #include "explosion.h"
@@ -25,19 +21,13 @@
 #include "user_input.h"
 #include "taskmanager.h"
 #include "routing_system.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "particle_system.h"
 #include "entity_grid.h"
 #include "obstruction_grid.h"
 #include "main.h"
 #include "gamecursor.h"
-
 #include "global_world.h"
-
 #include "soundsystem.h"
-
 #include "ai.h"
 #include "insertion_squad.h"
 #include "teleport.h"
@@ -976,9 +966,6 @@ void Squadie::FireSecondaryWeapon( Vector3 const &_pos )
         {
             case GlobalResearch::TypeGrenade:            
                 g_app->m_soundSystem->TriggerEntityEvent( this, "ThrowGrenade" );
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_helpSystem->PlayerDoneAction( HelpSystem::SquadThrowGrenade );
-#endif
                 g_app->m_location->ThrowWeapon( laserPos, _pos, EffectThrowableGrenade, m_id.GetTeamId() );
                 m_secondaryTimer = 4.0;
                 break;

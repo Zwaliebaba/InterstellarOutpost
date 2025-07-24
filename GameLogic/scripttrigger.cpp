@@ -1,22 +1,16 @@
 #include "pch.h"
-
 #include "debug_render.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
 #include "language_table.h"
-
 #include "scripttrigger.h"
-
 #include "app.h"
 #include "globals.h"
 #include "location.h"
 #include "entity_grid.h"
 #include "script.h"
 #include "team.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "camera.h"
 #include "gametimer.h"
 
@@ -73,24 +67,7 @@ bool ScriptTrigger::Advance()
         }
         else if( m_triggered > 0 )
         {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            if( !g_app->m_sepulveda->IsTalking() )
-            {
-                if( m_triggered == 1 ) g_app->m_sepulveda->HighlightBuilding( m_linkId, m_scriptFilename );                
-                char nextPhrase[256];
-                sprintf( nextPhrase, "%s_%d", m_scriptFilename, m_triggered );
-                if( !ISLANGUAGEPHRASE_ANY(nextPhrase) )
-                {
-                    // We've run out of strings to say, so we are now done
-                    g_app->m_sepulveda->ClearHighlights( m_scriptFilename );
-                    return true;
-                }
-                g_app->m_sepulveda->Say( nextPhrase );
-                ++m_triggered;
-            }
-#else
             return true;
-#endif
         }
         else
         {

@@ -1,7 +1,5 @@
 #include "pch.h"
-
 #include <fstream>
-
 #include "hi_res_time.h"
 #include "input.h"
 #include "keydefs.h"
@@ -18,14 +16,9 @@
 #include "filecrc.h"
 #include "math_utils.h"
 #include "soundsystem.h"
-
 #include "window_manager.h"
-#ifdef TARGET_MSVC
 	#include "win32_eventhandler.h"
-#endif
-
 #include "authentication.h"
-
 #include "drop_down_menu.h"
 #include "input_field.h"
 #include "mainmenus.h"
@@ -33,14 +26,11 @@
 #include "scrollbar.h"
 #include "checkbox.h"
 #include "multiwinia_window.h"
-
 #include "network_defines.h"
 #include "clienttoserver.h"
 #include "servertoclient.h"
 #include "server.h"
-
 #include "game_menu.h"
-
 #include "main.h"
 #include "camera.h"
 #include "app.h"
@@ -48,23 +38,15 @@
 #include "global_internet.h"
 #include "multiwinia.h"
 #include "renderer.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "tutorial.h"
-#endif
 #include "startsequence.h"
 #include "achievement_tracker.h"
 #include "clouds.h"
 #include "loading_screen.h"
 #include "level_file.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "demoendsequence.h"
-#endif
 #include "mapfile.h"
-
 #include "ImageButton.h"
 #include "MapData.h"
 #include "GameMenuWindow.h"
-
 #include "metaserver_defines.h"
 #include "metaserver.h"
 
@@ -103,7 +85,6 @@ const char *s_pageNames[GameMenuWindow::NumPages] =
 	"DarwiniaPlus Darwinia MP Page",
 	"Updates Available Page",
     "Credits Page",
-    "Tutorial Page",
     "Error Page",
 	"Achievements Page",
     "Password Entry",
