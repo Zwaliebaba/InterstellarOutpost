@@ -2321,9 +2321,6 @@
     <ClInclude Include="TestBedButtons.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="TutorialButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="UnlockFullGameButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2367,9 +2364,6 @@
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="globalworldeditor_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="grabber_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="helpandoptions_windows.h">
@@ -2577,9 +2571,6 @@
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="globalworldeditor_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="grabber_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="helpandoptions_windows.cpp">
@@ -2928,9 +2919,6 @@
       <Filter>Assets\levels</Filter>
     </Text>
     <Text Include="Assets\levels\mission_receiver_recapture.txt">
-      <Filter>Assets\levels</Filter>
-    </Text>
-    <Text Include="Assets\levels\mission_sandbox_tutorial.txt">
       <Filter>Assets\levels</Filter>
     </Text>
     <Text Include="Assets\levels\mission_temple_cutscene.txt">

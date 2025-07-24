@@ -1167,7 +1167,6 @@
     <ClInclude Include="globalworldeditor_window.h" />
     <ClInclude Include="global_internet.h" />
     <ClInclude Include="global_world.h" />
-    <ClInclude Include="grabber_window.h" />
     <ClInclude Include="helpandoptions_windows.h" />
     <ClInclude Include="HelpImageButton.h" />
     <ClInclude Include="HelpModeButton.h" />
@@ -1263,7 +1262,6 @@
     <ClInclude Include="TestBedButtons.h" />
     <ClInclude Include="testharness.h" />
     <ClInclude Include="tree_window.h" />
-    <ClInclude Include="TutorialButton.h" />
     <ClInclude Include="unit.h" />
     <ClInclude Include="UnlockFullGameButton.h" />
     <ClInclude Include="updateavailable_window.h" />
@@ -1314,7 +1312,6 @@
     <ClCompile Include="globalworldeditor_window.cpp" />
     <ClCompile Include="global_internet.cpp" />
     <ClCompile Include="global_world.cpp" />
-    <ClCompile Include="grabber_window.cpp" />
     <ClCompile Include="helpandoptions_windows.cpp" />
     <ClCompile Include="ImageButton.cpp" />
     <ClCompile Include="input_field.cpp" />
@@ -1442,7 +1439,6 @@
     <Text Include="Assets\levels\mission_pattern_buffer_attract.txt" />
     <Text Include="Assets\levels\mission_pattern_buffer_recapture.txt" />
     <Text Include="Assets\levels\mission_receiver_recapture.txt" />
-    <Text Include="Assets\levels\mission_sandbox_tutorial.txt" />
     <Text Include="Assets\levels\mission_temple_cutscene.txt" />
     <Text Include="Assets\levels\mission_temple_recapture.txt" />
     <Text Include="Assets\levels\mission_yard_enable.txt" />

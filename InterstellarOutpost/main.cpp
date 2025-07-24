@@ -1,8 +1,4 @@
 #include "pch.h"
-#include <exception>
-#include <math.h>
-#include <memory>
-#include <stdio.h>
 #include "eclipse.h"
 #include "unicode_text_stream_reader.h"
 #include "debug_utils.h"
@@ -41,67 +37,33 @@
 #include "camera.h"
 #include "explosion.h"
 #include "global_world.h"
-#include "location_editor.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "main.h"
 #include "landscape.h"
 #include "location.h"
 #include "location_input.h"
-#include "particle_system.h"
 #include "renderer.h"
 #include "script.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
-#include "sample_cache.h"
 #include "soundsystem.h"
-#include "startsequence.h"
-#include "taskmanager.h"
 #include "taskmanager_interface.h"
-#include "taskmanager_interface_gestures.h"
-#include "taskmanager_interface_icons.h"
-#include "taskmanager_interface_multiwinia.h"
 #include "team.h"
-#include "testharness.h"
 #include "user_input.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "tutorial.h"
-#endif
-#include "attract.h"
 #include "control_help.h"
 #include "game_menu.h"
-#include "gamecursor.h"
 #include "markersystem.h"
-
 #include "shaman_interface.h"
-#include "unit.h"
 #include "water.h"
 #ifdef BENCHMARK_AND_FTP
     #include "benchmark.h"
 #endif
-#include "entity_grid.h"
-#include "level_file.h"
 #include "loading_screen.h"
-
-#include "debugmenu.h"
 #include "globalworldeditor_window.h"
 #include "mainmenus.h"
-#include "updateavailable_window.h"
-
 #include "clienttoserver.h"
-#include "ftp_manager.h"
-#include "iframe.h"
-#include "network_defines.h"
 #include "server.h"
 #include "servertoclientletter.h"
-
 #include "gunturret.h"
 #include "metaserver.h"
-
 #include "achievement_tracker.h"
-#include "darwinian.h"
 
 #define TARGET_FRAME_RATE_INCREMENT 0.25
 
@@ -506,7 +468,6 @@ void LocationGameLoop()
       g_app->m_controlHelpSystem->Advance();
       g_app->m_shamanInterface->Advance();
       g_app->m_markerSystem->Advance();
-      g_app->m_multiwiniaHelp->Advance();
 #ifdef BENCHMARK_AND_FTP
 			g_app->m_benchMark->Advance();
 #endif
@@ -517,11 +478,6 @@ void LocationGameLoop()
 				g_app->m_attractMode->Advance();
 			}
 #endif // ATTRACTMODE_ENABLED
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-			if( g_app->m_tutorial ) 
-				g_app->m_tutorial->Advance(); 
-#endif
 
       // DELETEME: for debug purposes only
       g_app->m_globalWorld->EvaluateEvents();

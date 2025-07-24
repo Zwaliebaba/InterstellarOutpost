@@ -451,25 +451,8 @@ void LocationInput::AdvanceTeamControl()
       if (darwinian && darwinian->IsSelectable())
       {
         g_app->m_clientToServer->RequestPromoteDarwinian(id.GetTeamId(), id.GetIndex());
-
-        if (id.GetTeamId() == g_app->m_globalWorld->m_myTeamId)
-          g_app->m_multiwiniaHelp->NotifyMadeOfficer();
         return;
       }
-    }
-    else
-    {
-      //WorldObjectId id;
-      //bool objectUnderMouse = GetObjectUnderMouse( id, g_app->m_globalWorld->m_myTeamId );
-      //Entity *entity = g_app->m_location->GetEntity( id );
-      //if( entity &&
-      //    entity->m_type == Entity::TypeOfficer &&
-      //    id.GetIndex() == team->m_currentEntityId )
-      //{                
-      //    // Clicked on an officer that is already selected - demote
-      //    g_app->m_clientToServer->RequestPromoteDarwinian( id.GetTeamId(), id.GetIndex() );
-      //    return;
-      //}            
     }
   }
 
@@ -597,9 +580,6 @@ void LocationInput::AdvanceTeamControl()
           team->m_lastOrdersSet = timeNow;
           g_app->m_clientToServer->RequestSelectDarwinians(g_app->m_globalWorld->m_myTeamId, team->m_selectionCircleCentre,
                                                            team->m_selectionCircleRadius);
-
-          if (team->m_numDarwiniansSelected > 0 && team->m_teamId == g_app->m_globalWorld->m_myTeamId)
-            g_app->m_multiwiniaHelp->NotifyGroupSelectedDarwinians();
         }
 
         stoppedLastTime = false;
@@ -693,7 +673,6 @@ void LocationInput::AdvanceTeamControl()
         if (!placingGamepadTask)
         {
           g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MouseError", SoundSourceBlueprint::TypeMultiwiniaInterface);
-          g_app->m_multiwiniaHelp->ShowSpaceDeselectHelp(true, false);
         }
       }
     }

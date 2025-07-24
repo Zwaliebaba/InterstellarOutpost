@@ -1,45 +1,22 @@
-
 #include "pch.h"
-
-#include <stdio.h>
-#include <math.h>
-#include <float.h>
-
 #include "eclipse.h"
-
-#include "avi_generator.h"
 #include "debug_utils.h"
-#include "hi_res_time.h"
 #include "input.h"
 #include "targetcursor.h"
 #include "math_utils.h"
 #include "profiler.h"
 #include "resource.h"
-#include "shape.h"
 #include "text_renderer.h"
 #include "preferences.h"
 #include "language_table.h"
-
 #include "debugmenu.h"
-
 #include "worldobject.h"
-#include "engineer.h"
-
-#include "clienttoserver.h"
-
 #include "app.h"
 #include "camera.h"
-#include "globals.h"
 #include "global_world.h"
 #include "location.h"
-#include "main.h"
 #include "renderer.h"
-#include "soundsystem.h"
-#include "unit.h"
 #include "user_input.h"
-#include "multiwinia.h"
-
-#include <limits>
 
 // *** Constructor
 UserInput::UserInput()

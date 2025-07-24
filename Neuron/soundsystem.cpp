@@ -1158,7 +1158,7 @@ bool SoundSystem::NotReadyForGameSoundsYet()
   return false;
 }
 
-void SoundSystem::TriggerEntityEvent(Entity* _entity, char* _eventName)
+void SoundSystem::TriggerEntityEvent(Entity* _entity, const char* _eventName)
 {
   if (!m_channels)
     return;

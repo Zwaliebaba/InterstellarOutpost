@@ -213,7 +213,7 @@ class SoundSystem
     int NumChannelsUsed();
     int NumSoundsDiscarded();
 
-    void TriggerEntityEvent(Entity* _entity, char* _eventName);
+    void TriggerEntityEvent(Entity* _entity, const char* _eventName);
     void TriggerBuildingEvent(const Building* _building, const char* _eventName);
     void TriggerOtherEvent(const WorldObject* _other, const char* _eventName, int _type);
     void TriggerOtherEvent(const Vector3& pos, char* _eventName, int _type, int _teamId);

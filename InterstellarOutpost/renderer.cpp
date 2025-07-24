@@ -1,19 +1,8 @@
 #include "pch.h"
-
-#include <math.h>
-
 #include "input.h"
-
-#include "3d_sprite.h"
-#include "avi_generator.h"
-#include "bitmap.h"
 #include "debug_utils.h"
 #include "eventhandler.h"
 #include "hi_res_time.h"
-#ifdef TARGET_MSVC
-#include "win32_eventhandler.h"
-#endif
-#include "debug_render.h"
 #include "language_table.h"
 #include "math_utils.h"
 #include "mouse_cursor.h"
@@ -565,7 +554,6 @@ void Renderer::RenderFrame(bool withFlip)
 #endif
 
   g_app->m_markerSystem->Render();
-  g_app->m_multiwiniaHelp->Render();
   g_app->m_shamanInterface->Render();
   g_app->m_userInput->Render();
   g_app->m_gameCursor->Render();
