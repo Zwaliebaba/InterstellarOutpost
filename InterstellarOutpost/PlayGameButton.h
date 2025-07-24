@@ -29,17 +29,11 @@ public:
 
             if( parent->m_localSelectedLevel != parent->m_requestedMapId ) return;
 
-            //GameMenuButton::MouseUp();
-
             if( 0 <= parent->m_gameType && parent->m_gameType < MAX_GAME_TYPES &&
                 g_app->m_gameMenu->m_maps[parent->m_gameType].ValidIndex( parent->m_requestedMapId ) )
             {
                 MapData *mapData = g_app->m_gameMenu->m_maps[parent->m_gameType][parent->m_requestedMapId];
                 mapData->CalculeMapId();
-                if( !g_app->IsMapPermitted( parent->m_gameType, mapData->m_mapId ) )
-                {
-                    return;
-                }
 
                 g_app->m_soundSystem->WaitIsInitialized();
 

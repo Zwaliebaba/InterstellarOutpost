@@ -559,20 +559,6 @@ bool GameMenu::AddMap(TextReader* _in, const char* _filename)
         break;
     }
 
-    // Determine CRC identifier of map
-    md->CalculeMapId();
-    if (md->m_mapId == -1)
-      md->m_customMap = true;
-
-    if (IS_DEMO)
-    {
-      for (int j = 0; j < MAX_GAME_TYPES; j++)
-      {
-        if (md->m_gameTypes[j] && g_app->IsMapAvailableInDemo(j, md->m_mapId))
-          m_numDemoMaps[j]++;
-      }
-    }
-
     if (storedMd)
     {
       m_allMaps.PutData(md);
