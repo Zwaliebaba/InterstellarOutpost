@@ -30,7 +30,6 @@
 #include "PrologueButton.h"
 #include "QuitButton.h"
 #include "ServerTitleInfoButton.h"
-#include "TutorialButton.h"
 #include "WaitingButton.h"
 #include "AchievementButton.h"
 #include "AdvancedOptionsModeButton.h"
@@ -363,9 +362,6 @@ GameMenuWindow::GameMenuWindow()
     m_xblaOfferSplitscreen(false),
     m_quickStart(false),
     m_singlePlayer(false),
-    m_startingTutorial(false),
-    //m_clickGameType(-1),
-    //m_leaderboardScrollOffset(0),
     m_demoUpgradeCheck(false),
     m_clickedCampaign(false),
     m_clickedPrologue(false),
@@ -567,11 +563,6 @@ void GameMenuWindow::Update()
 
     case PageAdvancedOptions:
       UpdateAdvancedOptionsPage();
-      break;
-
-    case PageTutorials:
-      UpdateGameOptions(false);
-      UpdateMainPage();
       break;
 
     case PageWaitForGameToStart:
@@ -1526,7 +1517,7 @@ void GameMenuWindow::SetTeamNameAndColour()
         m_currentRequestedColour = g_app->m_multiwinia->GetNextAvailableColour();
     }
 
-    if (m_currentPage == PageGameSetup || m_currentPage == PagePlayerOptions || m_startingTutorial)
+    if (m_currentPage == PageGameSetup || m_currentPage == PagePlayerOptions)
     {
       if (m_currentRequestedColour != -1 || m_coopMode || m_gameType == Multiwinia::GameTypeAssault)
         cToS->ReliableSetTeamColour(m_currentRequestedColour);
@@ -2878,9 +2869,6 @@ void GameMenuWindow::SetupNewPage(int _page)
     case PageCredits:
       SetupCreditsPage();
       break;
-    case PageTutorials:
-      SetupTutorialPage();
-      break;
     case PageError:
       SetupErrorPage();
       break;
@@ -2938,22 +2926,6 @@ void GameMenuWindow::SetupMainPage()
   RegisterButton(title);
   yPos += buttonH * 1.3f;
 
-  // Single player game
-  bool tutButton = true;
-#if defined(INCLUDE_TUTORIAL)
-  if (!g_app->IsFullVersion())
-  {
-    auto tpb = new TutorialPageButton();
-    tpb->SetShortProperties("multiwinia_menu_tutorial_short", buttonX, yPos += buttonH + gap, buttonW, buttonH,
-                            LANGUAGEPHRASE("multiwinia_menu_tutorial_short"));
-    tpb->m_fontSize = fontSize;
-    RegisterButton(tpb);
-    m_buttonOrder.PutData(tpb);
-
-    tutButton = false;
-  }
-#endif
-
   GameMenuButton* button = new DarwiniaModeButton("multiwinia_menu_singleplayergame");
   button->SetShortProperties("multiwinia_menu_singleplayergame", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                              LANGUAGEPHRASE("multiwinia_menu_singleplayergame"));
@@ -2971,18 +2943,6 @@ void GameMenuWindow::SetupMainPage()
     button->m_inactive = true;
   RegisterButton(button);
   m_buttonOrder.PutData(button);
-
-#ifdef INCLUDE_TUTORIAL
-  if (tutButton)
-  {
-    auto tpb = new TutorialPageButton();
-    tpb->SetShortProperties("multiwinia_menu_tutorial_short", buttonX, yPos += buttonH + gap, buttonW, buttonH,
-                            LANGUAGEPHRASE("multiwinia_menu_tutorial_short"));
-    tpb->m_fontSize = fontSize;
-    RegisterButton(tpb);
-    m_buttonOrder.PutData(tpb);
-  }
-#endif
 
   // Help and options
 
@@ -3454,51 +3414,6 @@ void GameMenuWindow::ShutdownJoinGamePage()
 }
 
 void GameMenuWindow::ShutdownGameConnectingPage() { g_app->m_clientToServer->StopIdentifying(); }
-
-void GameMenuWindow::SetupTutorial()
-{
-#ifdef INCLUDE_TUTORIAL
-  AppDebugOut("Setting up Tutorial\n");
-  m_gameType = Multiwinia::GameTypeKingOfTheHill;
-  g_app->m_multiwinia->m_gameType = Multiwinia::GameTypeKingOfTheHill;
-  m_aiMode = Multiwinia::AITypeEasy;
-  m_requestedMapId = g_app->GetMapID(Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_2P_1);
-  m_currentRequestedColour = 0;
-
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[Multiwinia::GameTypeKingOfTheHill];
-  for (int i = 0; i < blueprint->m_params.Size(); ++i)
-  {
-    MultiwiniaGameParameter* param = blueprint->m_params[i];
-    m_params[i] = param->m_default;
-  }
-  m_startingTutorial = true;
-  g_app->m_renderer->StartFadeOut();
-#endif
-}
-
-void GameMenuWindow::SetupTutorial2()
-{
-#ifdef INCLUDE_TUTORIAL
-  AppDebugOut("Setting up Tutorial 2\n");
-  m_gameType = Multiwinia::GameTypeKingOfTheHill;
-  g_app->m_multiwinia->m_gameType = Multiwinia::GameTypeKingOfTheHill;
-  m_aiMode = Multiwinia::AITypeEasy;
-  m_requestedMapId = g_app->GetMapID(Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_3P_1);
-  m_currentRequestedColour = 0;
-
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[Multiwinia::GameTypeKingOfTheHill];
-  for (int i = 0; i < blueprint->m_params.Size(); ++i)
-  {
-    MultiwiniaGameParameter* param = blueprint->m_params[i];
-    m_params[i] = param->m_default;
-  }
-
-  for (int i = 0; i < 3; ++i)
-    g_app->m_multiwinia->m_teams[i].m_colourId = i;
-  m_startingTutorial = true;
-  g_app->m_renderer->StartFadeOut();
-#endif
-}
 
 void GameMenuWindow::UpdateMainPage()
 {
@@ -5268,71 +5183,6 @@ void GameMenuWindow::SetupCreditsPage()
   yPos = leftY + leftH - (buttonH * 2);
 
   auto back = new BackPageButton(m_currentPage);
-  back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
-  RegisterButton(back);
-  back->m_fontSize = fontMed;
-  m_buttonOrder.PutData(back);
-}
-
-void GameMenuWindow::SetupTutorialPage()
-{
-  int w = g_app->m_renderer->ScreenW();
-  int h = g_app->m_renderer->ScreenH();
-
-  float leftX, leftY, leftW, leftH;
-  float fontLarge, fontMed, fontSmall;
-  float buttonW, buttonH, gap;
-  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
-  GetFontSizes(fontLarge, fontMed, fontSmall);
-  GetButtonSizes(buttonW, buttonH, gap);
-
-  float buttonX = leftX + (leftW - buttonW) / 2.0f;
-  float yPos = leftY;
-  float fontSize = fontMed;
-
-  yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
-  title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f,
-                            LANGUAGEPHRASE("multiwinia_menu_tutorial_short"));
-  title->m_fontSize = fontMed;
-  RegisterButton(title);
-  yPos += buttonH * 1.3f;
-
-#ifdef INCLUDE_TUTORIAL
-  auto qsb = new TutorialButton();
-  qsb->SetShortProperties("multiwinia_menu_tutorial1", buttonX, yPos += buttonH + gap, buttonW, buttonH,
-                          LANGUAGEPHRASE("multiwinia_menu_tutorial1"));
-  qsb->m_fontSize = fontSize;
-  qsb->m_tutorialType = App::MultiwiniaTutorial1;
-#if defined(TARGET_PC_HARDWARECOMPAT)
-    qsb->m_inactive = true;
-#endif
-  RegisterButton(qsb);
-  m_buttonOrder.PutData(qsb);
-
-  if (g_app->GetMapID(Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_2P_1) == -1 || !g_app->IsMapPermitted(
-    Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_2P_1))
-    qsb->m_inactive = true;
-
-  qsb = new TutorialButton();
-  qsb->SetShortProperties("multiwinia_menu_tutorial2", buttonX, yPos += buttonH + gap, buttonW, buttonH,
-                          LANGUAGEPHRASE("multiwinia_menu_tutorial2"));
-  qsb->m_fontSize = fontSize;
-  qsb->m_tutorialType = App::MultiwiniaTutorial2;
-#if defined(TARGET_PC_HARDWARECOMPAT)
-    qsb->m_inactive = true;
-#endif
-  RegisterButton(qsb);
-  m_buttonOrder.PutData(qsb);
-
-  if (g_app->GetMapID(Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_3P_1) == -1 || !g_app->IsMapPermitted(
-    Multiwinia::GameTypeKingOfTheHill, MAPID_MP_KOTH_3P_1))
-    qsb->m_inactive = true;
-#endif
-
-  yPos = leftY + leftH - (buttonH * 2);
-
-  auto back = new BackPageButton(PageMain);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
   RegisterButton(back);
   back->m_fontSize = fontMed;

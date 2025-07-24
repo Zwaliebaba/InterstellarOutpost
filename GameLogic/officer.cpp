@@ -8,15 +8,12 @@
 #include "preferences.h"
 #include "profiler.h"
 #include "random_number.h"
-
 #include "input.h"
 #include "input_types.h"
-
 #include "ai.h"
 #include "officer.h"
 #include "teleport.h"
 #include "darwinian.h"
-
 #include "app.h"
 #include "location.h"
 #include "team.h"
@@ -29,12 +26,8 @@
 #include "obstruction_grid.h"
 #include "entity_grid.h"
 #include "user_input.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "global_world.h"
 #include "markersystem.h"
-
 #include "soundsystem.h"
 
 
@@ -1352,9 +1345,6 @@ void Officer::SetOrders( Vector3 const &_orders, bool directRoute )
     if( g_app->IsSinglePlayer() &&
         !g_app->m_location->IsWalkable( m_pos, _orders ) )
     {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        g_app->m_sepulveda->Say( "officer_notwalkable" );
-#endif
     }
     else
 	{

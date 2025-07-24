@@ -1,11 +1,9 @@
 #include "pch.h"
 #include "debug_utils.h"
-//#include "input.h"
 #include "text_renderer.h"
 #include "preferences.h"
 #include "window_manager.h"
 #include "language_table.h"
-
 #include "debugmenu.h"
 #include "gesture_window.h"
 #include "grabber_window.h"
@@ -20,15 +18,10 @@
 #include "cheat_window.h"
 #include "userprofile_window.h"
 #include "reallyquit_window.h"
-
 #include "app.h"
 #include "camera.h"
 #include "renderer.h"
 #include "user_input.h"
-
-// ****************************************************************************
-// Menu Buttons
-// ****************************************************************************
 
 class ProfileButton : public DarwiniaButton
 {
@@ -48,19 +41,6 @@ public:
 		DebugKeyBindings::NetworkButton();
     }
 };
-
-
-#ifdef LOCATION_EDITOR
-class EditorButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-		DebugKeyBindings::EditorButton();
-    }
-};
-#endif // LOCATION_EDITOR
-
 
 class DebugCameraButton: public DarwiniaButton
 {
@@ -120,31 +100,6 @@ public:
     };
 };
 
-
-#ifdef SOUND_EDITOR
-class PokeyEditorButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-        DebugKeyBindings::PokeyButton();
-    }
-};
-#endif // SOUND_EDITOR
-
-
-#if defined(GESTURE_EDITOR) && defined(USE_SEPULVEDA_HELP_TUTORIAL)
-class GestureEditorButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-        DebugKeyBindings::GestureButton();
-    }
-};
-#endif // GESTURE_EDITOR && USE_SEPULVEDA_HELP_TUTORIAL
-
-
 #ifdef CHEATMENU_ENABLED
 class CheatButton : public DarwiniaButton
 {
@@ -155,43 +110,6 @@ public:
     }
 };
 #endif
-
-
-#ifdef SOUND_EDITOR
-class SoundStatsButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-        DebugKeyBindings::SoundStatsButton();
-    }
-};
-#endif // SOUND_EDITOR
-
-
-#ifdef SOUND_EDITOR
-class SoundProfileButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-        DebugKeyBindings::SoundProfileButton();
-    }
-};
-#endif // SOUND_EDITOR
-
-
-#ifdef SOUND_EDITOR
-class SoundEditorButton : public DarwiniaButton
-{
-public:
-    void MouseUp()
-    {
-        DebugKeyBindings::SoundEditorButton();
-    }
-};
-#endif // SOUND_EDITOR
-
 
 // ****************************************************************************
 // Class DebugMenu
@@ -247,21 +165,7 @@ void DebugMenu::Create()
 
 	y += pitch / 2.0;
 
-#ifdef USE_DARWINIA_MOD_SYSTEM
-    bool modsEnabled = g_prefsManager->GetInt( "ModSystemEnabled", 0 ) != 0;
-#else
     bool modsEnabled = false;
-#endif
-	
-#ifdef LOCATION_EDITOR
-    if( modsEnabled )
-    {
-        button = new EditorButton();
-	    button->SetShortProperties("Toggle Editor (F3)", 10, y += pitch, m_w - 20, -1, UnicodeString("Toggle Editor (F3)"));
-	    RegisterButton(button);
-		m_buttonOrder.PutData( button );
-    }
-#endif // LOCATION_EDITOR
 
 #ifdef CHEATMENU_ENABLED
     button = new CheatButton();
@@ -269,59 +173,7 @@ void DebugMenu::Create()
     RegisterButton( button );
 #endif
 
-#if defined(GESTURE_EDITOR) && defined(USE_SEPULVEDA_HELP_TUTORIAL)
-    if( modsEnabled )
-    {
-        button = new GestureEditorButton();
-        button->SetShortProperties("Gesture Editor", 10, y += pitch, m_w - 20, -1, UnicodeString("Gesture Editor") );
-        RegisterButton( button );
-		m_buttonOrder.PutData( button );
-    }
-#endif // GESTURE_EDITOR && USE_SEPULVEDA_HELP_TUTORIAL
-
 	y += pitch / 2.0;
-
-#ifdef SOUND_EDITOR
-    if( modsEnabled )
-    {
-        button = new PokeyEditorButton();
-        button->SetShortProperties("Pokey Playground", 10, y += pitch, m_w - 20, -1, UnicodeString("Pokey Playground") );
-        RegisterButton( button );
-		m_buttonOrder.PutData( button );
-    }
-#endif // SOUND_EDITOR
-
-#ifdef SOUND_EDITOR
-    if( modsEnabled )
-    {
-        button = new SoundStatsButton();
-        button->SetShortProperties("Sound Stats (F7)", 10, y += pitch, m_w - 20, -1, UnicodeString("Sound Stats(F7)") );
-        RegisterButton( button );
-		m_buttonOrder.PutData( button );
-    }
-#endif // SOUND_EDITOR
-
-#ifdef SOUND_EDITOR
-    if( modsEnabled )
-    {
-        button = new SoundEditorButton();
-        button->SetShortProperties("Sound Editor (F8)", 10, y += pitch, m_w - 20, -1, UnicodeString("Sound Editor (F8)") );
-        RegisterButton( button );
-		m_buttonOrder.PutData( button );
-    }
-#endif // SOUND_EDITOR
-
-#ifdef SOUND_EDITOR
-    if( modsEnabled )
-    {
-        button = new SoundProfileButton();
-        button->SetShortProperties("Sound Profile (F9)", 10, y += pitch, m_w - 20, -1, UnicodeString("Sound Profile (F8)") );
-        RegisterButton( button );
-		m_buttonOrder.PutData( button );
-    }
-#endif // SOUND_EDITOR
-}
-
 
 void DebugMenu::Render(bool hasFocus)
 {

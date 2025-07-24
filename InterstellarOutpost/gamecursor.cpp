@@ -27,9 +27,6 @@
 #include "location_input.h"
 #include "entity_grid.h"
 #include "multiwinia.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "particle_system.h"
 #include "level_file.h"
 #include "markersystem.h"

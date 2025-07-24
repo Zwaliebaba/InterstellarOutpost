@@ -297,9 +297,6 @@ CameraFreeMovement                = key f2 pressed
 
 DebugCameraFixUp                  = key g pressed
 
-SkipTutorial                      = key t pressed
-#SkipTutorial                      = XInput back down
-
 GamePause                         = key pause down
 ToggleEditor                      = key f9 down
 CreateScreenShot                  = key p down

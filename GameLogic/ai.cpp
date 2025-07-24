@@ -39,7 +39,6 @@ AI::AI()
   : Entity(),
     m_timer(0.0),
     m_radarReposTimer(10.0),
-    m_tutorialCentreZoneCaptured(false),
     m_currentObjective(-1)
 {
   SetType(TypeAI);

@@ -225,12 +225,6 @@ class App
 
     RGBAColour m_backgroundColour;
 
-    enum
-    {
-      MultiwiniaTutorial1,
-      MultiwiniaTutorial2
-    };
-
     bool m_atMainMenu;       // true when the player is viewing the darwinia/mutliwinia menu
     bool m_atLobby;			// Viewing Lobby (Multiplayer Page)
     int m_gameMode;

@@ -287,121 +287,6 @@ void TaskManagerInterfaceIcons::Advance()
 	AdvanceProgressBar();
 }
 
-void TaskManagerInterfaceIcons::EvaluteTutorialObjectives()
-{
-	int size = m_progressBarList.Size();
-
-	for( int i = 0; i < size; i++ )
-	{
-		// N.B.: These objectives can only be done in order. 
-		// For example, objective 3 or ANDed against objective 2
-		if( m_progressBarCompleted[i] ) continue;
-
-		Building* building = NULL;
-		SpawnPoint* spawnpoint = NULL;
-		SolarPanel* solarpanel = NULL;
-		ResearchItem *item = NULL;
-		GlobalBuilding *gb = NULL;
-		Team* myTeam = g_app->m_location->GetMyTeam();
-		bool gotAllSpawnPoints = true;
-
-		switch( i )
-		{
-			case 0:		// Capture radar dish on first island
-				building = g_app->m_location->GetBuilding(66);
-				if( myTeam && building && building->m_type == Building::TypeRadarDish )
-				{
-					m_progressBarCompleted[0] = building->m_id.GetTeamId() == myTeam->m_teamId;
-				}
-				break;
-			case 1:		// Capture solar panels on second island
-				/*solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(19);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(22);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(25);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-				
-				m_progressBarCompleted[1] = m_progressBarCompleted[0] && gotAllSpawnPoints;*/
-				gb = g_app->m_globalWorld->GetBuilding( 1, g_app->m_locationId );
-
-				m_progressBarCompleted[1] = m_progressBarCompleted[0] && (gb ? gb->m_online : false);
-				break;
-			case 2:		// Conquer 3rd island
-				//m_progressBarCompleted[2] = m_progressBarCompleted[1] && !g_app->m_location->m_entityGrid->AreEnemiesPresent(2600.0f, 750.0f, 30.0f, 0 );
-				item = (ResearchItem*) g_app->m_location->GetBuilding(130);
-				if( !item )
-					m_progressBarCompleted[2] = m_progressBarCompleted[1];
-				else if( item->m_type == Building::TypeResearchItem ) 
-					m_progressBarCompleted[2] = m_progressBarCompleted[1] && !item->NeedsReprogram();
-				break;
-			case 3:		// Capture solar panels on fourth island
-				/*solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(41);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(42);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(44);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(45);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(24);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				solarpanel = (SolarPanel*)g_app->m_location->GetBuilding(26);
-				if( solarpanel && solarpanel->m_type == Building::TypeSolarPanel ) gotAllSpawnPoints &= solarpanel->IsOperating();
-				else gotAllSpawnPoints = false;
-
-				m_progressBarCompleted[3] = m_progressBarCompleted[2] && gotAllSpawnPoints;*/
-
-				gotAllSpawnPoints = false;
-				gb = g_app->m_globalWorld->GetBuilding( 2, g_app->m_locationId );
-				if( gb )
-				{
-					gotAllSpawnPoints = gb->m_online;
-				}
-				gb = g_app->m_globalWorld->GetBuilding( 3, g_app->m_locationId );
-
-				m_progressBarCompleted[3] = m_progressBarCompleted[2] && gotAllSpawnPoints && (gb ? gb->m_online : false);
-				break;
-			case 4:		// Recapture centre island
-				spawnpoint = (SpawnPoint*)g_app->m_location->GetBuilding(18);
-				if( myTeam && spawnpoint && spawnpoint->m_type == Building::TypeSpawnPoint ) gotAllSpawnPoints &= spawnpoint->m_id.GetTeamId() == 0;
-				else gotAllSpawnPoints = false;
-
-				spawnpoint = (SpawnPoint*)g_app->m_location->GetBuilding(51);
-				if( myTeam && spawnpoint && spawnpoint->m_type == Building::TypeSpawnPoint ) gotAllSpawnPoints &= spawnpoint->m_id.GetTeamId() == 0;
-				else gotAllSpawnPoints = false;
-
-				spawnpoint = (SpawnPoint*)g_app->m_location->GetBuilding(52);
-				if( myTeam && spawnpoint && spawnpoint->m_type == Building::TypeSpawnPoint ) gotAllSpawnPoints &= spawnpoint->m_id.GetTeamId() == 0;
-				else gotAllSpawnPoints = false;
-
-				spawnpoint = (SpawnPoint*)g_app->m_location->GetBuilding(54);
-				if( myTeam && spawnpoint && spawnpoint->m_type == Building::TypeSpawnPoint ) gotAllSpawnPoints &= spawnpoint->m_id.GetTeamId() == 0;
-				else gotAllSpawnPoints = false;
-
-				m_progressBarCompleted[4] = m_progressBarCompleted[3] && gotAllSpawnPoints;
-				break;
-			default:	// Unknown objective
-				break;
-		}
-	}
-}
-
 void TaskManagerInterfaceIcons::AdvanceProgressBar()
 {
 	//
@@ -422,8 +307,6 @@ void TaskManagerInterfaceIcons::AdvanceProgressBar()
 			}
 		}
 	}
-
-	EvaluteTutorialObjectives();
 
 	// Degrade the particles
 	bool setParticlesIndex = false;
@@ -683,12 +566,6 @@ void TaskManagerInterfaceIcons::Render()
     }
 
     RestoreRenderMatrices();
-
-	if( g_app->m_locationId != -1 && g_app->m_locationId == g_app->m_globalWorld->GetLocationId("launchpad") && !m_visible )
-	{
-		// Render tutorial location objective boxes if the taskmanager isn't visible
-		RenderProgressBar();
-	}
 
 	RestoreRenderMatrices();
 

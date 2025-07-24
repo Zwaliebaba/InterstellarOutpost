@@ -171,8 +171,6 @@ DEF_CONTROL_TYPE( CameraFreeMovement,                INPUT_TYPE_BOOL ) // Change
 
 DEF_CONTROL_TYPE( DebugCameraFixUp,                  INPUT_TYPE_BOOL )
 
-DEF_CONTROL_TYPE( SkipTutorial,                      INPUT_TYPE_BOOL )
-
 DEF_CONTROL_TYPE( GamePause,                         INPUT_TYPE_BOOL )
 DEF_CONTROL_TYPE( ToggleEditor,                      INPUT_TYPE_BOOL )
 DEF_CONTROL_TYPE( CreateScreenShot,                  INPUT_TYPE_BOOL )

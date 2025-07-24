@@ -1,7 +1,4 @@
 #include "pch.h"
-
-#include <math.h>
-
 #include "math_utils.h"
 #include "resource.h"
 #include "profiler.h"
@@ -10,7 +7,6 @@
 #include "hi_res_time.h"
 #include "debug_render.h"
 #include "random_number.h"
-
 #include "weapons.h"
 #include "insertion_squad.h"
 #include "airstrike.h"
@@ -18,7 +14,6 @@
 #include "armour.h"
 #include "tank.h"
 #include "gunturret.h"
-
 #include "multiwinia.h"
 #include "explosion.h"
 #include "app.h"
@@ -32,11 +27,7 @@
 #include "team.h"
 #include "unit.h"
 #include "global_world.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "taskmanager.h"
-
 #include "soundsystem.h"
 #include "sound_library_3d.h"
 

@@ -26,15 +26,6 @@ public:
 	static void FPSButton();
 	static void InputLogButton();
 	static void ProfileButton();
-#ifdef LOCATION_EDITOR
-	static void EditorButton();
-#endif
-#ifdef AVI_GENERATOR
-	static void GrabberButton();
-#endif
-#if defined(GESTURE_EDITOR) && defined(USE_SEPULVEDA_HELP_TUTORIAL)
-    static void GestureButton();
-#endif
 #ifdef CHEATMENU_ENABLED
     static void CheatButton();
 #endif

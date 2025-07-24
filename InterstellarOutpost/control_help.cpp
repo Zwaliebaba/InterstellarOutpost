@@ -10,7 +10,6 @@
 #include "input_types.h"
 #include "binary_stream_readers.h"
 #include "bitmap.h"
-
 #include "control_help.h"
 #include "gamecursor.h"
 #include "camera.h"
@@ -25,19 +24,12 @@
 #include "unit.h"
 #include "global_world.h"
 #include "script.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h" 
-#endif
 #include "user_input.h"
-
 #include "prefs_other_window.h"
-
 #include "radardish.h"
 #include "insertion_squad.h"
 #include "officer.h"
 #include "armour.h"
-
-#include <vector>
 
 
 // HelpIcon ------------------
@@ -945,14 +937,6 @@ void ControlHelpSystem::Render()
 		return;
 	}
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-	// Don't render if we're in a cutscene
-	if( g_app->m_sepulveda && g_app->m_sepulveda->IsInCutsceneMode() )
-	{
-		return;
-	}
-#endif
-
 	if( EclGetWindow("dialog_locationmenu") )
 	{
 		return;
@@ -1325,34 +1309,6 @@ void ControlHelpSystem::RenderControlHelp( int position, char *caption, char *ic
 
     }
    
-
-    //
-    // Tutorial Highlight
-
-    if( tutorialHighlight )
-    {
-        RGBAColour col = g_app->m_location->GetMyTeam()->m_colour;
-        glColor4ub( col.r, col.g, col.b, alpha * 255 );   
-
-        glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-        
-        glBegin( GL_QUADS );
-            glVertex2f( screenX, screenY );
-            glVertex2f( screenX + w, screenY );
-            glVertex2f( screenX + w, screenY + h );
-            glVertex2f( screenX, screenY + h );
-        glEnd();
-        
-        glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-        glBegin( GL_LINE_LOOP );
-            glVertex2f( screenX, screenY );
-            glVertex2f( screenX + w, screenY );
-            glVertex2f( screenX + w, screenY + h );
-            glVertex2f( screenX, screenY + h );
-        glEnd();
-    }
-
-
     //
     // Icon
 

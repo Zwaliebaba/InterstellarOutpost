@@ -101,7 +101,6 @@ protected:
 	bool	ButtonHeldAndReleased();
 
 	void	InitProgressBarList	();
-	void	EvaluteTutorialObjectives	();
         
 public:
     TaskManagerInterfaceIcons();

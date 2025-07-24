@@ -1,9 +1,5 @@
 #include "pch.h"
-
-#include <float.h>
-
 #include "unicode_text_stream_reader.h"
-
 #include "debug_render.h"
 #include "debug_utils.h"
 #include "filesys_utils.h"
@@ -21,9 +17,7 @@
 #include "text_renderer.h"
 #include "text_stream_readers.h"
 #include "vector3.h"
-
 #include "eclipse.h"
-
 #include "global_world.h"
 #include "app.h"
 #include "camera.h"
@@ -34,31 +28,16 @@
 #include "main.h"
 #include "renderer.h"
 #include "script.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "testharness.h"
 #include "user_input.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
 #include "startsequence.h"
 #include "taskmanager.h"
 #include "taskmanager_interface.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "tutorial.h"
-#endif
-
 #include "building.h"
 #include "trunkport.h"
-
 #include "preference_names.h"
 #include "preferences.h"
 #include "window_manager.h"
-
-// ****************************************************************************
-// Class GlobalLocation
-// ****************************************************************************
 
 GlobalLocation::GlobalLocation()
   : m_id(-1),
@@ -564,20 +543,8 @@ void GlobalResearch::EvaluateLevel(int _type)
       sprintf(sepStringId, "research_%s_v%d", GetTypeName(_type), m_researchLevel[_type]);
       strlwr(sepStringId);
 
-      if (ISLANGUAGEPHRASE(sepStringId))
-      {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_sepulveda->Say( sepStringId );
-#endif
-      }
-
       if (currentLevel > 0)
       {
-        // This action should only go off if a player UPGRADES an existing research item
-        // Not if he finds a new one
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_helpSystem->PlayerDoneAction( HelpSystem::ResearchUpgrade );
-#endif
         g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearchUpgrade, _type, 4.0);
       }
     }
@@ -590,10 +557,6 @@ void GlobalResearch::SetCurrentResearch(int _type)
 
   if (currentLevel == 4)
   {
-    // Fully researched already
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        g_app->m_sepulveda->Say( "research_nomorepossible" );
-#endif
     return;
   }
 
@@ -604,13 +567,6 @@ void GlobalResearch::SetCurrentResearch(int _type)
     char sepStringId[256];
     sprintf(sepStringId, "research_%s", GetTypeName(_type));
     strlwr(sepStringId);
-
-    if (ISLANGUAGEPHRASE(sepStringId))
-    {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_sepulveda->Say( sepStringId );
-#endif
-    }
   }
 }
 
@@ -1830,8 +1786,6 @@ void GlobalWorld::LoadGame(const char* _filename)
         ParseEvents(in);
       else if (stricmp("research_startdefinition", word) == 0)
         m_research->Read(in);
-      else if (stricmp("tutorial_startdefinition", word) == 0)
-        ParseTutorial(in);
       else if (stricmp("leveltimes_startdefinition", word) == 0)
         ParseLevelTimes(in);
       else if (stricmp("squaddiesused_startdefinition", word) == 0)
@@ -1942,7 +1896,6 @@ void GlobalWorld::SaveGame(const char* _filename)
   WriteLocations(out);
   WriteBuildings(out);
   m_research->Write(out);
-  WriteTutorial(out);
   WriteEvents(out);
   WriteLevelTimes(out);
   WriteSquaddiesUsed(out);
@@ -1953,20 +1906,6 @@ void GlobalWorld::SaveGame(const char* _filename)
 void GlobalWorld::WriteSquaddiesUsed(TextWriter* _out) {}
 
 void GlobalWorld::WriteLevelTimes(TextWriter* _out) {}
-
-void GlobalWorld::WriteTutorial(TextWriter* _out)
-{
-#if defined(DEMO2) && defined(USE_SEPULVEDA_HELP_TUTORIAL)
-    int currentChapter = -1;
-    if( g_app->m_tutorial ) currentChapter = g_app->m_tutorial->GetCurrentChapter();
-
-    _out->printf( "Tutorial_StartDefinition\n" );
-
-    _out->printf( "\tCurrentChapter = %d\n", currentChapter );
-
-    _out->printf( "Tutorial_EndDefinition\n\n" );
-#endif
-}
 
 void GlobalWorld::ParseLevelTimes(TextReader* _in)
 {
@@ -2016,39 +1955,6 @@ void GlobalWorld::ParseSquaddiesUsed(TextReader* _in)
     m_spLevelTimes[index] = num;
   }
   AppDebugOut("Done parsing squadies used\n");
-}
-
-void GlobalWorld::ParseTutorial(TextReader* _in)
-{
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    while(_in->ReadLine())
-	{
-		if (!_in->TokenAvailable()) continue;
-
-		char *word = _in->GetNextToken();
-
-		if (stricmp(word, "tutorial_enddefinition") == 0)
-		{
-			return;
-		}
-
-        char *temp = _in->GetNextToken();
-        int chapter = atoi( _in->GetNextToken() );
-
-        if( g_app->m_tutorial )
-        {
-            if( chapter == -1 )
-            {
-                delete g_app->m_tutorial;
-                g_app->m_tutorial = NULL;
-            }
-            else
-            {
-                g_app->m_tutorial->SetChapter( chapter );
-            }
-        }
-    }
-#endif
 }
 
 void GlobalWorld::LoadLocations(const char* _filename)

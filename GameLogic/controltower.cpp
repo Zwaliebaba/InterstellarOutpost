@@ -12,23 +12,16 @@
 #include "math_utils.h"
 #include "hi_res_time.h"
 #include "random_number.h"
-
 #include "clienttoserver.h"
-
 #include "soundsystem.h"
-
 #include "app.h"
 #include "camera.h"
 #include "location.h"
 #include "renderer.h"
 #include "team.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "main.h"
 #include "particle_system.h"
 #include "global_world.h"
-
 #include "controltower.h"
 #include "trunkport.h"
 

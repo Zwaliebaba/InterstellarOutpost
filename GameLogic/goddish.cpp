@@ -2,23 +2,17 @@
 #include "resource.h"
 #include "math_utils.h"
 #include "preferences.h"
-
 #include "goddish.h"
 #include "spam.h"
 #include "researchitem.h"
 #include "darwinian.h"
-
 #include "app.h"
 #include "globals.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
 #include "global_world.h"
 #include "location.h"
 #include "team.h"
 #include "camera.h"
 #include "main.h"
-
 #include "soundsystem.h"
 
 
@@ -159,10 +153,6 @@ void GodDish::Activate()
     m_activated = true;
     m_timer = 0.0;
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->HighlightBuilding( m_id.GetUniqueId(), "GodDish" );
-#endif
-
     //
     // Make all green darwinians watch us
 
@@ -190,10 +180,6 @@ void GodDish::Activate()
 void GodDish::DeActivate()
 {
     m_activated = false;
-
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_sepulveda->ClearHighlights( "GodDish" );
-#endif
 
     g_app->m_soundSystem->StopAllSounds( m_id, "GodDish ConnectToGod" );
     g_app->m_soundSystem->TriggerBuildingEvent( this, "DisconnectFromGod" );
