@@ -630,44 +630,28 @@ void Camera::AdvanceFreeMovementMode()
       double timeNow = GetHighResTime();
       if (s_forwardHeldDown < 0.0f)
         s_forwardHeldDown = timeNow;
-      if (timeNow > s_forwardHeldDown + 4.0f)
-        g_app->m_multiwiniaHelp->ShowShiftSpeedupHelp();
     }
     else
       s_forwardHeldDown = -1.0f;
 
-    if (keyForward || keyBackward || keyLeft || keyRight)
-    {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_helpSystem->PlayerDoneAction( HelpSystem::CameraMovement );
-#endif
-    }
-
-    //		if (m_pos.x < m_minX)	m_targetPos.x -= (m_pos.x - m_minX);
-    //		if (m_pos.x > m_maxX)	m_targetPos.x -= (m_pos.x - m_maxX);
-    //		if (m_pos.z < m_minX)	m_targetPos.z -= (m_pos.z - m_minZ);
-    //		if (m_pos.z > m_maxX)	m_targetPos.z -= (m_pos.z - m_maxZ);
-
     // Stop camera getting too close to cliffs
+    Vector3 horiDir = m_targetPos - m_pos;
+    horiDir.y = 0.0f;
+    if (horiDir.Mag() > 1e-4)
     {
-      Vector3 horiDir = m_targetPos - m_pos;
-      horiDir.y = 0.0f;
-      if (horiDir.Mag() > 1e-4)
+      horiDir.Normalise();
+      const float distToBlockage = DistanceToBlockage(horiDir, 100.0f);
+      if (distToBlockage < 100.0f)
       {
-        horiDir.Normalise();
-        const float distToBlockage = DistanceToBlockage(horiDir, 100.0f);
-        if (distToBlockage < 100.0f)
-        {
-          Vector3 targetVector = m_targetPos - m_pos;
-          Vector3 targetVectorHori = targetVector;
-          targetVectorHori.y = 0.0f;
-          float maxSpeed = (distToBlockage - 30.0f) / (100.0f - 30.0f);
-          if (maxSpeed < 0.0f)
-            maxSpeed = 0.0f;
-          targetVector *= maxSpeed;
-          m_targetPos = m_pos + targetVector;
-          m_height += (1.0f - maxSpeed) * 1.0f * targetVectorHori.Mag();
-        }
+        Vector3 targetVector = m_targetPos - m_pos;
+        Vector3 targetVectorHori = targetVector;
+        targetVectorHori.y = 0.0f;
+        float maxSpeed = (distToBlockage - 30.0f) / (100.0f - 30.0f);
+        if (maxSpeed < 0.0f)
+          maxSpeed = 0.0f;
+        targetVector *= maxSpeed;
+        m_targetPos = m_pos + targetVector;
+        m_height += (1.0f - maxSpeed) * 1.0f * targetVectorHori.Mag();
       }
     }
 

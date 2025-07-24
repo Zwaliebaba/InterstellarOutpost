@@ -1343,9 +1343,6 @@ void GameMenuWindow::UpdatePageSinglePlayer()
   // This is the single player menu
   if (m_quickStart)
     UpdateGameOptions(false);
-
-  if (g_app->m_multiwiniaTutorial)
-    UpdateMainPage();
 }
 
 void GameMenuWindow::UpdateMultiplayerPage()
@@ -1568,14 +1565,6 @@ void GameMenuWindow::UpdateGameOptions(bool _checkUserInterface)
 
   if (m_quickStart)
   {
-    if (g_app->m_server && g_app->m_multiwiniaTutorial && !m_startingTutorial)
-    {
-      if (g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1)
-        SetupTutorial();
-      else if (g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial2)
-        SetupTutorial2();
-    }
-
     if (teamId != 255 || g_app->m_spectator)
     {
       g_app->m_soundSystem->WaitIsInitialized();
@@ -5348,9 +5337,6 @@ void GameMenuWindow::SetupTutorialPage()
   RegisterButton(back);
   back->m_fontSize = fontMed;
   m_buttonOrder.PutData(back);
-
-  if (g_app->m_multiwiniaHelp)
-    g_app->m_multiwiniaHelp->m_currentTutorialHelp = -1;
 }
 
 void GameMenuWindow::SetupErrorPage()

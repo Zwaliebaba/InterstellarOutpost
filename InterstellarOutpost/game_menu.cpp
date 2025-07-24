@@ -576,32 +576,7 @@ void GameMenu::CreateMenu()
     g_app->m_camera->CutToTarget();
     g_app->m_camera->SetDebugMode(0);
 
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    if( g_app->m_tutorial )
-    {
-        // its possible that the player has loaded the prologue, then returned to the main menu
-        // if so, delete the tutorial
-        delete g_app->m_tutorial;
-        g_app->m_tutorial = NULL;
-    }
-
-    if( g_app->m_demoEndSequence )
-    {
-        delete g_app->m_demoEndSequence;
-        g_app->m_demoEndSequence = NULL;
-    }
-#endif
-
     g_app->m_gameMode = App::GameModeNone;
-    if( g_app->m_multiwiniaTutorial )
-    {
-        GameMenuWindow *gmw = (GameMenuWindow *)EclGetWindow( "multiwinia_mainmenu_title" );
-        if( gmw )
-        {
-            gmw->m_newPage = GameMenuWindow::PageTutorials;
-        }
-    }
-    g_app->m_multiwiniaTutorial = false;
 
     m_menuCreated = true;
 }

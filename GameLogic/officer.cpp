@@ -1509,7 +1509,6 @@ void Officer::SetOrders( Vector3 const &_orders, bool directRoute )
 
 bool Officer::IsFormationToggle( Vector3 const &mousePos )
 {
-    if( g_app->m_multiwiniaTutorial && g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1 ) return false; 
     if( m_noFormations ) return false;
 
 	if(IsThereATeleportClose(mousePos))
@@ -1524,8 +1523,6 @@ bool Officer::IsFormationToggle( Vector3 const &mousePos )
 
 void Officer::SetFormation( Vector3 const &targetPos )
 {
-	// No formation in tutorial!
-    if( g_app->m_multiwiniaTutorial && g_app->m_multiwiniaTutorialType == App::MultiwiniaTutorial1 ) return;
     //
     // Set the order
 

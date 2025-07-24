@@ -120,9 +120,7 @@ App::App()
     m_oldLangTable(nullptr),
     m_doMenuTransition(false),
     m_checkedForPDLC(false),
-    m_multiwiniaTutorial(false),
     m_requireSoundsLoaded(false),
-    m_multiwiniaTutorialType(MultiwiniaTutorial1),
     m_steamInited(false)
 {
   g_app = this;
@@ -888,8 +886,7 @@ void App::StartNetwork(bool _iAmAServer, const char* _serverIp, int _serverPort)
 bool App::StartSinglePlayerServer()
 {
   AppDebugOut("Starting single player server.\n");
-  if (!m_multiwiniaTutorial)
-    m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
+  m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
   g_gameTimer.Reset();
   NetLockMutex lock(m_networkMutex);
   g_app->StartNetwork(true, nullptr, -1);
@@ -900,7 +897,6 @@ bool App::StartSinglePlayerServer()
 HRESULT App::StartMultiPlayerServer()
 {
   AppDebugOut("Starting multi-player server.\n");
-  if (!m_multiwiniaTutorial)
     m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
   g_app->StartNetwork(true, nullptr, NULL);
   return 0; // = S_OK = success
