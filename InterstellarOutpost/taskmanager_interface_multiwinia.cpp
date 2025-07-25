@@ -9,7 +9,6 @@
 #include "eclipse.h"
 #include "engineer.h"
 #include "gamecursor.h"
-#include "gesture.h"
 #include "global_world.h"
 #include "gunturret.h"
 #include "harvester.h"
@@ -66,47 +65,28 @@ TaskManagerInterfaceMultiwinia::TaskManagerInterfaceMultiwinia()
     sprintf(iconFilename, "icons/icon_%s.bmp", GlobalResearch::GetTypeName(i));
     if (g_app->m_resource->DoesTextureExist(iconFilename))
       unsigned int texId = g_app->m_resource->GetTexture(iconFilename, true, false);
-
-    char gestureFilename[256];
-    sprintf(gestureFilename, "icons/gesture_%s.bmp", GlobalResearch::GetTypeName(i));
-    if (g_app->m_resource->DoesTextureExist(gestureFilename))
-      unsigned int texId = g_app->m_resource->GetTexture(gestureFilename, true, false);
   }
 
   g_app->m_resource->GetTexture("textures/interface_grey.bmp", true, false);
   g_app->m_resource->GetTexture("textures/interface_red.bmp", true, false);
-  g_app->m_resource->GetTexture("icons/gestureguide.bmp", true, false);
   g_app->m_resource->GetTexture("icons/icon_shadow.bmp", true, false);
 
-  //
-  // Create keyboard shortcuts
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 0, ControlTaskManagerSelectTask1));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 1, ControlTaskManagerSelectTask2));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 2, ControlTaskManagerSelectTask3));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 3, ControlTaskManagerSelectTask4));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 4, ControlTaskManagerSelectTask5));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 5, ControlTaskManagerSelectTask6));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 6, ControlTaskManagerSelectTask7));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 7, ControlTaskManagerSelectTask8));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 8, ControlTaskManagerSelectTask9));
 
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("NewTask", GlobalResearch::TypeSquad,     ControlIconsTaskManagerNewSquad) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("NewTask", GlobalResearch::TypeEngineer,  ControlIconsTaskManagerNewEngineer) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("NewTask", GlobalResearch::TypeOfficer,   ControlIconsTaskManagerNewOfficer) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("NewTask", GlobalResearch::TypeArmour,    ControlIconsTaskManagerNewArmour) );
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("DeleteTask", -1, ControlTaskManagerEndTask));
 
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("SelectWeapon", GlobalResearch::TypeGrenade, ControlIconsTaskManagerSelectGrenade) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("SelectWeapon", GlobalResearch::TypeRocket, ControlIconsTaskManagerSelectRocket) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("SelectWeapon", GlobalResearch::TypeAirStrike, ControlIconsTaskManagerSelectAirStrike) );
-  //m_keyboardShortcuts.PutData( new KeyboardShortcut("SelectWeapon", GlobalResearch::TypeController, ControlIconsTaskManagerSelectController) );
-
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 0, ControlTaskManagerSelectTask1));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 1, ControlTaskManagerSelectTask2));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 2, ControlTaskManagerSelectTask3));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 3, ControlTaskManagerSelectTask4));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 4, ControlTaskManagerSelectTask5));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 5, ControlTaskManagerSelectTask6));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 6, ControlTaskManagerSelectTask7));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 7, ControlTaskManagerSelectTask8));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("SelectTask", 8, ControlTaskManagerSelectTask9));
-
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("DeleteTask", -1, ControlTaskManagerEndTask));
-
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("ScreenUp", -1, ControlUnitCycleLeft));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("ScreenDown", -1, ControlUnitCycleRight));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("ScreenUp", -1, ControlCameraForwards));
-  m_keyboardShortcuts.PutData(new KeyboardShortcut("ScreenDown", -1, ControlCameraBackwards));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("ScreenUp", -1, ControlUnitCycleLeft));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("ScreenDown", -1, ControlUnitCycleRight));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("ScreenUp", -1, ControlCameraForwards));
+  m_keyboardShortcuts.PutData(NEW KeyboardShortcut("ScreenDown", -1, ControlCameraBackwards));
 }
 
 TaskManagerInterfaceMultiwinia::~TaskManagerInterfaceMultiwinia()
@@ -125,9 +105,6 @@ void TaskManagerInterfaceMultiwinia::AdvanceTerminate()
 
   if (g_inputManager->controlEvent(ControlIconsTaskManagerEndTask))
   {
-    //g_app->m_location->GetMyTeam()->m_taskManager->TerminateTask( g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId );
-    //g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId = -1;
-
     int taskId = g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId;
     g_app->m_clientToServer->RequestTerminateProgram(g_app->m_globalWorld->m_myTeamId, taskId);
   }
@@ -148,11 +125,8 @@ void TaskManagerInterfaceMultiwinia::HideTaskManager()
     if (team->m_taskManager->m_tasks.Size() > 0)
       g_app->m_location->GetMyTeam()->m_taskManager->SelectTask(g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId);
   }
-  g_app->m_gesture->EndGesture();
 
   SetVisible(false);
-
-  //g_app->m_soundSystem->TriggerOtherEvent( NULL, "Hide", SoundSourceBlueprint::TypeInterface );
 }
 
 void TaskManagerInterfaceMultiwinia::Advance()
@@ -235,7 +209,7 @@ void TaskManagerInterfaceMultiwinia::Advance()
     }
     else
     {
-      double timePassed = GetHighResTime() - iv_abs(tm->m_mostRecentTaskIdTimer);
+      double timePassed = GetHighResTime() - abs(tm->m_mostRecentTaskIdTimer);
       if (timePassed >= 1.0f)
         tm->m_mostRecentTaskId = -1;
     }
@@ -409,8 +383,6 @@ void TaskManagerInterfaceMultiwinia::RenderCurrentCrateHelp()
     float fontG = fontH * 0.2f;
 
     LList<UnicodeString*>* wrapped = WordWrapText(fullCaption, boxW * 1.75f, fontH);
-
-    //wrapped->PutDataAtEnd( new UnicodeString(LANGUAGEPHRASE("multiwinia_deselect")) );
 
     float boxH = wrapped->Size() * (fontH + fontG) + 10;
     float fontX = m_screenW * 0.5f;
@@ -714,9 +686,6 @@ void TaskManagerInterfaceMultiwinia::RunScreenZone(const char* _name, int _data)
     if (task && task->m_state == Task::StateStarted && task->m_type != GlobalResearch::TypeOfficer)
     {
       SetCurrentMessage(MessageFailure, -1, 2.5f);
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_sepulveda->Say( "task_manager_targetfirst" );
-#endif
       return;
     }
 
@@ -814,7 +783,7 @@ void TaskManagerInterfaceMultiwinia::RunScreenZone(const char* _name, int _data)
       gec = g_app->m_location->m_levelFile->m_primaryObjectives[objectiveId];
     else
       gec = g_app->m_location->m_levelFile->m_secondaryObjectives[objectiveId];
-    AppDebugAssert(gec);
+    DEBUG_ASSERT(gec);
 
 #ifdef USE_SEPULVEDA_HELP_TUTORIAL
         g_app->m_sepulveda->ShutUp();
@@ -1114,8 +1083,8 @@ void TaskManagerInterfaceMultiwinia::RenderMessages()
     float size = 40.0f;
     if (timeRemaining < 2.0f)
     {
-      //size = iv_sqrt( 2.7f - timeRemaining ) * 30.0f;        
-      size += iv_sqrt(2.0f - timeRemaining) * 15.0f;
+      //size = sqrt( 2.7f - timeRemaining ) * 30.0f;        
+      size += sqrt(2.0f - timeRemaining) * 15.0f;
     }
 
     float outlineAlpha = alpha * alpha * alpha;
@@ -1161,7 +1130,7 @@ void TaskManagerInterfaceMultiwinia::RenderTargetAreas()
       }
 
       float angle = g_gameTime * 3.0f;
-      Vector3 dif(tta->m_radius * iv_sin(angle), 0.0f, tta->m_radius * iv_cos(angle));
+      Vector3 dif(tta->m_radius * sin(angle), 0.0f, tta->m_radius * cos(angle));
 
       Vector3 pos = tta->m_centre + dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
@@ -1213,7 +1182,7 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
           unsigned int texId = g_app->m_resource->GetTexture(bmpFilename);
 
           bool minimising = ts->m_timer < 0.0f;
-          float timePassed = GetHighResTime() - iv_abs(ts->m_timer);
+          float timePassed = GetHighResTime() - abs(ts->m_timer);
           if (timePassed < 3)
             ts->m_rotation += g_advanceTime * 20.0f * pow(3 - timePassed, 4);
           float scaleFactor = min(timePassed * 3.0f, 1.0f);
@@ -1725,7 +1694,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     float thisAlpha = 1.0f;
     if (task && task->m_state == Task::StateStarted)
-      thisAlpha = iv_abs(iv_sin(g_gameTime * 4.0f));
+      thisAlpha = abs(sin(g_gameTime * 4.0f));
     if (thisAlpha < 0.5f)
       thisAlpha = 0.5f;
 
@@ -1863,7 +1832,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
       if (task->m_state == Task::StateStarted)
         sprintf(captionId, "newcontrols_place_%s", Task::GetTaskName(task->m_type));
 
-      auto zone = new ScreenZone("SelectTask", captionId, iconX - iconSize / 2, iconY - iconSize / 2, iconSize, iconSize, i);
+      auto zone = NEW ScreenZone("SelectTask", captionId, iconX - iconSize / 2, iconY - iconSize / 2, iconSize, iconSize, i);
       m_newScreenZones.PutData(zone);
       zone->m_scrollZone = 2;
 
@@ -2004,7 +1973,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
         char captionId[256];
         sprintf(captionId, "newcontrols_delete_%s", Task::GetTaskName(task->m_type));
 
-        auto zone = new ScreenZone("DeleteTask", captionId, deleteX - deleteSize / 2.0f, deleteY - deleteSize / 2.0f, deleteSize,
+        auto zone = NEW ScreenZone("DeleteTask", captionId, deleteX - deleteSize / 2.0f, deleteY - deleteSize / 2.0f, deleteSize,
                                    deleteSize, task->m_id);
         m_newScreenZones.PutData(zone);
       }

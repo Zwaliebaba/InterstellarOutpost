@@ -30,7 +30,7 @@ bool Library::Advance()
             char markerName[256];
             sprintf( markerName, "MarkerResearch%02d", i+1 );
             ShapeMarker *scrollMarker = m_shape->m_rootFragment->LookupMarker( markerName );
-            AppReleaseAssert( scrollMarker, "Library: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+            ASSERT_TEXT( scrollMarker, "Library: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
 
             Matrix34 rootMat(m_front, g_upVector, m_pos);
             Matrix34 scrollPos = scrollMarker->GetWorldMatrix( rootMat );

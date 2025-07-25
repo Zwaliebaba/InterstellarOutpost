@@ -69,14 +69,14 @@ Renderer::Renderer()
 
 void Renderer::SetScreenGamma(float _gamma)
 {
-  AppDebugOut("Setting Screen Gamma to %f\n", _gamma);
+  DebugTrace("Setting Screen Gamma to %f\n", _gamma);
   m_gamma = _gamma;
 
   float g = 2.0 - _gamma;
 
   D3DGAMMARAMP gamma;
   for (int i = 0; i < 256; i++)
-    gamma.red[i] = gamma.green[i] = gamma.blue[i] = iv_pow(i/255.0f, g) * 65535;
+    gamma.red[i] = gamma.green[i] = gamma.blue[i] = pow(i/255.0f, g) * 65535;
 
   OpenGLD3D::g_pd3dDevice->SetGammaRamp(0, 0, &gamma);
 }
@@ -114,7 +114,7 @@ void Renderer::Initialise()
     snprintf(caption, sizeof(caption),
              "Failed to set requested screen resolution of\n" "%d x %d, %d bit colour, %s\n" "%d refresh rate, %d bit z depth",
              m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
-    AppDebugOut("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
+    DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
                 m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
     auto dialog = new MessageDialog("Error", caption);
     EclRegisterWindow(dialog);
@@ -130,7 +130,7 @@ void Renderer::Initialise()
 
     if (!success)
     {
-      AppDebugOut("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
+      DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
                   m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
 
       // Go for safety values
@@ -145,14 +145,14 @@ void Renderer::Initialise()
                                            APP_NAME_W);
       if (!success)
       {
-        AppDebugOut("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
+        DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
                     m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
 
         // next try with 24bit z (colour depth is automatic in windowed mode)
         zDepth = 24;
         success = g_windowManager->CreateWin(m_screenW, m_screenH, windowed, colourDepth, refreshRate, zDepth, waitVRT, true,
                                              APP_NAME_W);
-        AppReleaseAssert(success, "Failed to set screen mode");
+        ASSERT_TEXT(success, "Failed to set screen mode");
       }
     }
   }
@@ -750,8 +750,8 @@ float Renderer::GetFarPlane() const { return m_farPlane; }
 
 void Renderer::SetNearAndFar(float _nearPlane, float _farPlane)
 {
-  AppDebugAssert(_nearPlane < _farPlane);
-  AppDebugAssert(_nearPlane > 0.0f);
+  DEBUG_ASSERT(_nearPlane < _farPlane);
+  DEBUG_ASSERT(_nearPlane > 0.0f);
   m_nearPlane = _nearPlane;
   m_farPlane = _farPlane;
 }
@@ -778,38 +778,38 @@ void Renderer::CheckOpenGLState(bool fullCheck, int lineNumber) const
 
   if (glError != GL_NO_ERROR)
     printf("glError: %d, %d\n", glError, lineNumber);
-  AppDebugAssert(glError == GL_NO_ERROR);
+  DEBUG_ASSERT(glError == GL_NO_ERROR);
 
   if (!fullCheck)
     return;
 
   // Geometry
-  //	AppDebugAssert(glIsEnabled(GL_CULL_FACE));
-  AppDebugAssert(GetGLStateInt(GL_FRONT_FACE) == GL_CCW);
+  //	DEBUG_ASSERT(glIsEnabled(GL_CULL_FACE));
+  DEBUG_ASSERT(GetGLStateInt(GL_FRONT_FACE) == GL_CCW);
   glGetIntegerv(GL_POLYGON_MODE, results);
-  AppDebugAssert(results[0] == GL_FILL);
-  AppDebugAssert(results[1] == GL_FILL);
-  AppDebugAssert(!glIsEnabled(GL_NORMALIZE));
+  DEBUG_ASSERT(results[0] == GL_FILL);
+  DEBUG_ASSERT(results[1] == GL_FILL);
+  DEBUG_ASSERT(!glIsEnabled(GL_NORMALIZE));
 
   // Colour
-  AppDebugAssert(!glIsEnabled(GL_COLOR_MATERIAL));
-  AppDebugAssert(GetGLStateInt(GL_COLOR_MATERIAL_FACE) == GL_FRONT_AND_BACK);
-  AppDebugAssert(GetGLStateInt(GL_COLOR_MATERIAL_PARAMETER) == GL_AMBIENT_AND_DIFFUSE);
+  DEBUG_ASSERT(!glIsEnabled(GL_COLOR_MATERIAL));
+  DEBUG_ASSERT(GetGLStateInt(GL_COLOR_MATERIAL_FACE) == GL_FRONT_AND_BACK);
+  DEBUG_ASSERT(GetGLStateInt(GL_COLOR_MATERIAL_PARAMETER) == GL_AMBIENT_AND_DIFFUSE);
 
   // Lighting
-  AppDebugAssert(!glIsEnabled(GL_LIGHTING));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHTING));
 
-  AppDebugAssert(!glIsEnabled(GL_LIGHT0));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT1));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT2));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT3));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT4));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT5));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT6));
-  AppDebugAssert(!glIsEnabled(GL_LIGHT7));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT0));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT1));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT2));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT3));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT4));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT5));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT6));
+  DEBUG_ASSERT(!glIsEnabled(GL_LIGHT7));
 
   glGetFloatv(GL_LIGHT_MODEL_AMBIENT, resultsf);
-  AppDebugAssert(resultsf[0] < 0.001f && resultsf[1] < 0.001f && resultsf[2] < 0.001f && resultsf[3] < 0.001f);
+  DEBUG_ASSERT(resultsf[0] < 0.001f && resultsf[1] < 0.001f && resultsf[2] < 0.001f && resultsf[3] < 0.001f);
 
   if (g_app->m_location)
   {
@@ -832,57 +832,57 @@ void Renderer::CheckOpenGLState(bool fullCheck, int lineNumber) const
 
       for (int i = 0; i < 4; i++)
       {
-        //			AppDebugAssert(fabsf(lightPos1[i] - pos1_actual[i]) < 0.001f);
-        //			AppDebugAssert(fabsf(light->m_colour[i] - diffuse1_actual[i]) < 0.001f);
-        //			AppDebugAssert(fabsf(light->m_colour[i] - specular1_actual[i]) < 0.0001f);
-        //			AppDebugAssert(fabsf(ambCol1[i] - ambient1_actual[i]) < 0.001f);
+        //			DEBUG_ASSERT(fabsf(lightPos1[i] - pos1_actual[i]) < 0.001f);
+        //			DEBUG_ASSERT(fabsf(light->m_colour[i] - diffuse1_actual[i]) < 0.001f);
+        //			DEBUG_ASSERT(fabsf(light->m_colour[i] - specular1_actual[i]) < 0.0001f);
+        //			DEBUG_ASSERT(fabsf(ambCol1[i] - ambient1_actual[i]) < 0.001f);
       }
     }
   }
 
   // Blending, Anti-aliasing, Fog and Polygon Offset
-  //	AppDebugAssert(!glIsEnabled(GL_BLEND));
-  AppDebugAssert(GetGLStateInt(GL_BLEND_DST) == GL_ONE_MINUS_SRC_ALPHA);
-  AppDebugAssert(GetGLStateInt(GL_BLEND_SRC) == GL_SRC_ALPHA);
-  AppDebugAssert(!glIsEnabled(GL_ALPHA_TEST));
-  AppDebugAssert(GetGLStateInt(GL_ALPHA_TEST_FUNC) == GL_GREATER);
-  AppDebugAssert(GetGLStateFloat(GL_ALPHA_TEST_REF) == 0.01f);
-  AppDebugAssert(!glIsEnabled(GL_FOG));
-  AppDebugAssert(GetGLStateFloat(GL_FOG_DENSITY) == 1.0f);
-  AppDebugAssert(GetGLStateFloat(GL_FOG_END) >= 4000.0f);
-  //AppDebugAssert(GetGLStateFloat(GL_FOG_START) >= 1000.0f);
+  //	DEBUG_ASSERT(!glIsEnabled(GL_BLEND));
+  DEBUG_ASSERT(GetGLStateInt(GL_BLEND_DST) == GL_ONE_MINUS_SRC_ALPHA);
+  DEBUG_ASSERT(GetGLStateInt(GL_BLEND_SRC) == GL_SRC_ALPHA);
+  DEBUG_ASSERT(!glIsEnabled(GL_ALPHA_TEST));
+  DEBUG_ASSERT(GetGLStateInt(GL_ALPHA_TEST_FUNC) == GL_GREATER);
+  DEBUG_ASSERT(GetGLStateFloat(GL_ALPHA_TEST_REF) == 0.01f);
+  DEBUG_ASSERT(!glIsEnabled(GL_FOG));
+  DEBUG_ASSERT(GetGLStateFloat(GL_FOG_DENSITY) == 1.0f);
+  DEBUG_ASSERT(GetGLStateFloat(GL_FOG_END) >= 4000.0f);
+  //DEBUG_ASSERT(GetGLStateFloat(GL_FOG_START) >= 1000.0f);
   glGetFloatv(GL_FOG_COLOR, resultsf);
-  //	AppDebugAssert(fabsf(resultsf[0] - g_app->m_location->m_backgroundColour.r/255.0f) < 0.001f);
-  //	AppDebugAssert(fabsf(resultsf[1] - g_app->m_location->m_backgroundColour.g/255.0f) < 0.001f);
-  //	AppDebugAssert(fabsf(resultsf[2] - g_app->m_location->m_backgroundColour.b/255.0f) < 0.001f);
-  //	AppDebugAssert(fabsf(resultsf[3] - g_app->m_location->m_backgroundColour.a/255.0f) < 0.001f);
-  AppDebugAssert(GetGLStateInt(GL_FOG_MODE) == GL_LINEAR);
-  AppDebugAssert(!glIsEnabled(GL_LINE_SMOOTH));
-  AppDebugAssert(!glIsEnabled(GL_POINT_SMOOTH));
+  //	DEBUG_ASSERT(fabsf(resultsf[0] - g_app->m_location->m_backgroundColour.r/255.0f) < 0.001f);
+  //	DEBUG_ASSERT(fabsf(resultsf[1] - g_app->m_location->m_backgroundColour.g/255.0f) < 0.001f);
+  //	DEBUG_ASSERT(fabsf(resultsf[2] - g_app->m_location->m_backgroundColour.b/255.0f) < 0.001f);
+  //	DEBUG_ASSERT(fabsf(resultsf[3] - g_app->m_location->m_backgroundColour.a/255.0f) < 0.001f);
+  DEBUG_ASSERT(GetGLStateInt(GL_FOG_MODE) == GL_LINEAR);
+  DEBUG_ASSERT(!glIsEnabled(GL_LINE_SMOOTH));
+  DEBUG_ASSERT(!glIsEnabled(GL_POINT_SMOOTH));
 
   // Texture Mapping
-  AppDebugAssert(!glIsEnabled(GL_TEXTURE_2D));
+  DEBUG_ASSERT(!glIsEnabled(GL_TEXTURE_2D));
   glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, results);
-  AppDebugAssert(results[0] == GL_CLAMP);
+  DEBUG_ASSERT(results[0] == GL_CLAMP);
   glGetTexParameteriv(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, results);
-  AppDebugAssert(results[0] == GL_CLAMP);
+  DEBUG_ASSERT(results[0] == GL_CLAMP);
   glGetTexEnviv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, results);
-  AppDebugAssert(results[0] == GL_MODULATE);
+  DEBUG_ASSERT(results[0] == GL_MODULATE);
   glGetTexEnviv(GL_TEXTURE_ENV, GL_TEXTURE_ENV_COLOR, results);
-  AppDebugAssert(results[0] == 0);
-  AppDebugAssert(results[1] == 0);
-  AppDebugAssert(results[2] == 0);
-  AppDebugAssert(results[3] == 0);
+  DEBUG_ASSERT(results[0] == 0);
+  DEBUG_ASSERT(results[1] == 0);
+  DEBUG_ASSERT(results[2] == 0);
+  DEBUG_ASSERT(results[3] == 0);
 
   // Frame Buffer
-  AppDebugAssert(glIsEnabled(GL_DEPTH_TEST));
-  AppDebugAssert(GetGLStateInt(GL_DEPTH_WRITEMASK) != 0);
-  AppDebugAssert(GetGLStateInt(GL_DEPTH_FUNC) == GL_LEQUAL);
-  AppDebugAssert(glIsEnabled(GL_SCISSOR_TEST) == 0);
+  DEBUG_ASSERT(glIsEnabled(GL_DEPTH_TEST));
+  DEBUG_ASSERT(GetGLStateInt(GL_DEPTH_WRITEMASK) != 0);
+  DEBUG_ASSERT(GetGLStateInt(GL_DEPTH_FUNC) == GL_LEQUAL);
+  DEBUG_ASSERT(glIsEnabled(GL_SCISSOR_TEST) == 0);
 
   // Hints
-  AppDebugAssert(GetGLStateInt(GL_FOG_HINT) == GL_DONT_CARE);
-  AppDebugAssert(GetGLStateInt(GL_POLYGON_SMOOTH_HINT) == GL_DONT_CARE);
+  DEBUG_ASSERT(GetGLStateInt(GL_FOG_HINT) == GL_DONT_CARE);
+  DEBUG_ASSERT(GetGLStateInt(GL_POLYGON_SMOOTH_HINT) == GL_DONT_CARE);
 }
 
 void Renderer::SetOpenGLState() const
@@ -1376,22 +1376,22 @@ void Renderer::UpdateTotalMatrix()
   glGetDoublev(GL_MODELVIEW_MATRIX, m);
   glGetDoublev(GL_PROJECTION_MATRIX, p);
 
-  AppDebugAssert(m[3] == 0.0);
-  AppDebugAssert(m[7] == 0.0);
-  AppDebugAssert(m[11] == 0.0);
-  AppDebugAssert(NearlyEquals(m[15], 1.0));
+  DEBUG_ASSERT(m[3] == 0.0);
+  DEBUG_ASSERT(m[7] == 0.0);
+  DEBUG_ASSERT(m[11] == 0.0);
+  DEBUG_ASSERT(NearlyEquals(m[15], 1.0));
 
-  AppDebugAssert(p[1] == 0.0);
-  AppDebugAssert(p[2] == 0.0);
-  AppDebugAssert(p[3] == 0.0);
-  AppDebugAssert(p[4] == 0.0);
-  AppDebugAssert(p[6] == 0.0);
-  AppDebugAssert(p[7] == 0.0);
-  AppDebugAssert(p[8] == 0.0);
-  AppDebugAssert(p[9] == 0.0);
-  AppDebugAssert(p[12] == 0.0);
-  AppDebugAssert(p[13] == 0.0);
-  AppDebugAssert(p[15] == 0.0);
+  DEBUG_ASSERT(p[1] == 0.0);
+  DEBUG_ASSERT(p[2] == 0.0);
+  DEBUG_ASSERT(p[3] == 0.0);
+  DEBUG_ASSERT(p[4] == 0.0);
+  DEBUG_ASSERT(p[6] == 0.0);
+  DEBUG_ASSERT(p[7] == 0.0);
+  DEBUG_ASSERT(p[8] == 0.0);
+  DEBUG_ASSERT(p[9] == 0.0);
+  DEBUG_ASSERT(p[12] == 0.0);
+  DEBUG_ASSERT(p[13] == 0.0);
+  DEBUG_ASSERT(p[15] == 0.0);
 
   m_totalMatrix[0] = m[0] * p[0] + m[1] * p[4] + m[2] * p[8] + m[3] * p[12];
   m_totalMatrix[1] = m[0] * p[1] + m[1] * p[5] + m[2] * p[9] + m[3] * p[13];
@@ -1520,7 +1520,7 @@ void Renderer::Clip(int _x, int _y, int _w, int _h)
   g_app->m_camera->Get2DScreenPos(a, &x1, &y1);
   g_app->m_camera->Get2DScreenPos(b, &x2, &y2);
 
-  //    AppDebugOut(" Projected coordinates are: x1 = %f, y1 = %f, x2 = %f, y2 = %f\n", x1, y1, x2, y2 );
+  //    DebugTrace(" Projected coordinates are: x1 = %f, y1 = %f, x2 = %f, y2 = %f\n", x1, y1, x2, y2 );
 
   glScissor(x1, y2, x2 - x1, y1 - y2);
   glEnable(GL_SCISSOR_TEST);
@@ -1710,7 +1710,7 @@ void CheckGLError()
 {
   GLenum err = glGetError();
   if (err != GL_NO_ERROR)
-    AppDebugOut("GL error: %d\n", err);
+    DebugTrace("GL error: %d\n", err);
 }
 
 void Renderer::CaptureFrameBuffer()

@@ -335,9 +335,7 @@ LList<int>* SpawnBuilding::ExploreLinks()
     if (link->m_targetBuildingId == m_id.GetUniqueId())
     {
       delete result;
-      char msg[512];
-      sprintf(msg, "SpawnPoint %d Linked to itself", m_id.GetUniqueId());
-      AppReleaseAssert(false, msg);
+      ASSERT_TEXT(false, "SpawnPoint {} Linked to itself", m_id.GetUniqueId());
       return nullptr;
     }
 
@@ -367,7 +365,7 @@ Vector3 SpawnBuilding::GetSpiritLink()
 
     constexpr char spiritLinkName[] = "MarkerSpiritLink";
     m_spiritLink = m_shape->m_rootFragment->LookupMarker(spiritLinkName);
-    AppReleaseAssert(m_spiritLink, "SpawnBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
+    ASSERT_TEXT(m_spiritLink, "SpawnBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
                      spiritLinkName, m_shape->m_name);
   }
 
@@ -518,7 +516,7 @@ bool MasterSpawnPoint::Advance()
     LList<int>* availableLinks = ExploreLinks();
     delete availableLinks;
     double timeTaken = GetHighResTime() - startTime;
-    AppDebugOut("Time to Explore all Spawn Point links : %d ms\n", static_cast<int>(timeTaken * 1000.0));
+    DebugTrace("Time to Explore all Spawn Point links : %d ms\n", static_cast<int>(timeTaken * 1000.0));
   }
 
   if (!g_app->Multiplayer())
@@ -605,7 +603,7 @@ SpawnPoint::SpawnPoint()
 
   constexpr char doorMarkerName[] = "MarkerDoor";
   m_doorMarker = m_shape->m_rootFragment->LookupMarker(doorMarkerName);
-  AppReleaseAssert(m_doorMarker, "SpawnPoint: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", doorMarkerName,
+  ASSERT_TEXT(m_doorMarker, "SpawnPoint: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", doorMarkerName,
                    m_shape->m_name);
 
   m_evaluateTimer = syncfrand(2.0);
@@ -952,11 +950,11 @@ void SpawnPoint::RenderAlphas(double _predictionTime)
   {
     Vector3 pos = m_centrePos;
     pos += Vector3(0, 25, 0);
-    pos.x += iv_sin(timeIndex+i) * i * 0.7;
-    pos.y += iv_cos(timeIndex+i) * iv_sin(i*10) * 12;
-    pos.z += iv_cos(timeIndex+i) * i * 0.7;
+    pos.x += sin(timeIndex+i) * i * 0.7;
+    pos.y += cos(timeIndex+i) * sin(i*10) * 12;
+    pos.z += cos(timeIndex+i) * i * 0.7;
 
-    double size = 10.0 + iv_sin(timeIndex+i*10) * 10.0;
+    double size = 10.0 + sin(timeIndex+i*10) * 10.0;
     size = max(size, 5.0);
 
     if (m_id.GetTeamId() != 255)
@@ -1235,7 +1233,7 @@ void SpawnPopulationLock::Read(TextReader* _in, bool _dynamic)
 {
   Building::Read(_in, _dynamic);
 
-  m_searchRadius = iv_atof(_in->GetNextToken());
+  m_searchRadius = atof(_in->GetNextToken());
   m_maxPopulation = atoi(_in->GetNextToken());
 }
 

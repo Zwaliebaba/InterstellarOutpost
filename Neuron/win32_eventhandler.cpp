@@ -72,7 +72,7 @@ LRESULT CALLBACK W32EventHandler::WndProc(HWND hWnd, UINT message, WPARAM wParam
       return 0;
 
     case WM_INPUTLANGCHANGE:
-      AppDebugOut("Input language change: w = %d, l = %d\n", wParam, lParam);
+      DebugTrace("Input language change: w = %d, l = %d\n", wParam, lParam);
       // Might want to reload key bindings and translations here if we can be bothered.
       return 0;
   }
@@ -107,14 +107,14 @@ void W32EventHandler::ResetWindowHandle()
 
 void W32EventHandler::BindAltTab()
 {
-  AppDebugAssert(g_windowManager->Window());
+  DEBUG_ASSERT(g_windowManager->Window());
   RegisterHotKey((HWND)g_windowManager->Window(), 0, MOD_ALT, VK_TAB);
   g_altTabBound = true;
 }
 
 void W32EventHandler::UnbindAltTab()
 {
-  AppDebugAssert(g_windowManager->Window());
+  DEBUG_ASSERT(g_windowManager->Window());
   UnregisterHotKey(g_hwnd, 0);
   UnregisterHotKey((HWND)g_windowManager->Window(), 0);
 }

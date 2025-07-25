@@ -473,8 +473,8 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
   glBegin(GL_QUAD_STRIP);
   for (int i = 0; i <= numSteps; ++i)
   {
-    double colMod = 0.25 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.75);
-    double alpha = 0.2 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.8);
+    double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+    double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.8);
     if (alpha < 0.2)
       alpha = 0.2;
     if (colMod < 0.25)
@@ -482,8 +482,8 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
 
     glColor4ub(colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha * colour.a);
 
-    double xDiff = m_size * iv_sin(angle);
-    double zDiff = m_size * iv_cos(angle);
+    double xDiff = m_size * sin(angle);
+    double zDiff = m_size * cos(angle);
     Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     pos.y -= 20;
@@ -513,12 +513,12 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
     glBegin(GL_QUAD_STRIP);
     for (int i = 0; i <= numSteps; ++i)
     {
-      double alpha = 0.5 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.5);
+      double alpha = 0.5 + (abs(sin(angle * 2 + timeFactor)) * 0.5);
 
       glColor4ub(colour.r, colour.g, colour.b, alpha * colour.a);
 
-      double xDiff = m_size * iv_sin(angle);
-      double zDiff = m_size * iv_cos(angle);
+      double xDiff = m_size * sin(angle);
+      double zDiff = m_size * cos(angle);
       Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
       pos.y -= 20;
@@ -545,14 +545,14 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
   glBegin(GL_QUAD_STRIP);
   for (int i = 0; i <= numSteps; ++i)
   {
-    double colMod = 0.25 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.75);
-    double alpha = 0.2 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.7);
+    double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+    double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.7);
     alpha *= 0.1;
 
     glColor4ub(colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha * colour.a);
 
-    double xDiff = m_size * iv_sin(angle);
-    double zDiff = m_size * iv_cos(angle);
+    double xDiff = m_size * sin(angle);
+    double zDiff = m_size * cos(angle);
     Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     if (pos.y < 2)

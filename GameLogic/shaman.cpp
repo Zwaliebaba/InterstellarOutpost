@@ -270,9 +270,9 @@ void Shaman::Render( double predictionTime )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
         double thefrand = frand();
-        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
-        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.2 );    
-        else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
+        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.5 );
+        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.2 );    
+        else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.5 );
         glEnable( GL_BLEND );
         glBlendFunc( GL_ONE, GL_ONE );
     }
@@ -294,11 +294,11 @@ void Shaman::Render( double predictionTime )
         glBegin( GL_QUAD_STRIP );
         for( int i = 0; i <= numSteps; ++i )
         {
-            double alpha = (iv_abs(iv_sin(angle * 2 + g_gameTime )) * 0.65);
+            double alpha = (abs(sin(angle * 2 + g_gameTime )) * 0.65);
             glColor4ub( colour.r, colour.g, colour.b, alpha*255 );
 
-            double xDiff = size * iv_sin(angle);
-            double zDiff = size * iv_cos(angle);
+            double xDiff = size * sin(angle);
+            double zDiff = size * cos(angle);
             Vector3 pos = predictedPos + Vector3(xDiff,5,zDiff);
 	        pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
             if( pos.y < 2 ) pos.y = 2;
@@ -347,7 +347,7 @@ void Shaman::RenderTeleportTargets()
         ShamanTargetArea *tta = targetAreas->GetPointer(i);
         
         double angle = g_gameTime * 3.0;
-        Vector3 dif( tta->m_radius * iv_sin(angle), 0.0, tta->m_radius * iv_cos(angle) );
+        Vector3 dif( tta->m_radius * sin(angle), 0.0, tta->m_radius * cos(angle) );
         
         Vector3 pos = tta->m_pos + dif;
         pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( pos.x, pos.z ) + 5.0;

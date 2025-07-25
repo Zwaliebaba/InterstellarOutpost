@@ -38,7 +38,7 @@ Vector3 ReceiverBuilding::GetSpiritLocation()
   {
     constexpr char spiritLocationName[] = "MarkerSpiritLink";
     m_spiritLocation = m_shape->m_rootFragment->LookupMarker(spiritLocationName);
-    AppReleaseAssert(m_spiritLocation, "ReceiverBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
+    ASSERT_TEXT(m_spiritLocation, "ReceiverBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
                      spiritLocationName, m_shape->m_name);
   }
 
@@ -650,7 +650,7 @@ SpiritReceiver::SpiritReceiver()
 
   constexpr char headMarkerName[] = "MarkerHead";
   m_headMarker = m_shape->m_rootFragment->LookupMarker(headMarkerName);
-  AppReleaseAssert(m_headMarker, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", headMarkerName,
+  ASSERT_TEXT(m_headMarker, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", headMarkerName,
                    m_shape->m_name);
 
   for (int i = 0; i < SPIRITRECEIVER_NUMSTATUSMARKERS; ++i)
@@ -664,7 +664,7 @@ SpiritReceiver::SpiritReceiver()
 
   constexpr char spiritLinkName[] = "MarkerSpiritLink";
   m_spiritLink = m_headShape->m_rootFragment->LookupMarker(spiritLinkName);
-  AppReleaseAssert(m_spiritLink, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritLinkName,
+  ASSERT_TEXT(m_spiritLink, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritLinkName,
                    m_headShape->m_name);
 }
 
@@ -773,7 +773,7 @@ void SpiritReceiver::RenderPorts()
     {
       char name[64];
       sprintf(name, "MarkerStatus0%d", i + 1);
-      AppReleaseAssert(m_statusMarkers[i], "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
+      ASSERT_TEXT(m_statusMarkers[i], "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
                        m_shape->m_name);
     }
 
@@ -861,9 +861,9 @@ bool UnprocessedSpirit::Advance()
     m_zaxisRate = 2.0;
   if (m_zaxisRate < 0.0)
     m_zaxisRate = 0.0;
-  m_hover.x = iv_sin(m_positionOffset) * m_xaxisRate;
-  m_hover.y = iv_sin(m_positionOffset) * m_yaxisRate;
-  m_hover.z = iv_sin(m_positionOffset) * m_zaxisRate;
+  m_hover.x = sin(m_positionOffset) * m_xaxisRate;
+  m_hover.y = sin(m_positionOffset) * m_yaxisRate;
+  m_hover.z = sin(m_positionOffset) * m_zaxisRate;
 
   switch (m_state)
   {

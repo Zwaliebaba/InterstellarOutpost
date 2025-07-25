@@ -107,7 +107,7 @@ void PlayerNameString::Set(const UnicodeString& _x)
   ClientToServer* cToS = g_app->m_clientToServer;
   if (cToS)
     cToS->ReliableSetTeamName(name);
-  AppDebugOut("PlayerNameString::Set called at %2.4f\n", GetHighResTime());
+  DebugTrace("PlayerNameString::Set called at %2.4f\n", GetHighResTime());
 }
 
 void GameTypeToCaption(int _gameType, char* _dest)
@@ -564,7 +564,7 @@ bool GameMenu::AddMap(TextReader* _in, const char* _filename)
       m_allMaps.PutData(md);
       return md->m_officialMap;
     }
-    AppDebugOut("Warning: Discarded map %s because it didn't contain a game type\n", _filename);
+    DebugTrace("Warning: Discarded map %s because it didn't contain a game type\n", _filename);
     delete md;
   }
 
@@ -729,7 +729,7 @@ int GameMenu::GetMapIndex(int _gameMode, const char* _fileName)
     if (m_maps[_gameMode].ValidIndex(i))
     {
       MapData* data = m_maps[_gameMode].GetData(i);
-      // AppDebugOut("Comparing %s with data->m_fileName = %s\n", _fileName, data->m_fileName );
+      // DebugTrace("Comparing %s with data->m_fileName = %s\n", _fileName, data->m_fileName );
       if (stricmp(data->m_fileName, _fileName) == 0)
         return i;
     }

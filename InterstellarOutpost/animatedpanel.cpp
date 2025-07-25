@@ -72,7 +72,7 @@ int AnimatedPanel::GetKeyframe( int objId, float timeIndex, float maxTimeDiff )
     {
         AnimatedPanelKeyframe *kf = obj->m_keyframes[j];
 
-        if( iv_abs( kf->m_timeIndex - timeIndex ) <= maxTimeDiff )
+        if( abs( kf->m_timeIndex - timeIndex ) <= maxTimeDiff )
         {
             return j;
         }
@@ -183,7 +183,7 @@ bool AnimatedPanel::CalculateObjectProperties( int objId, float timeIndex, Anima
         return true;
     }
 
-    if( iv_abs(right->m_timeIndex - left->m_timeIndex) < 0.01f )
+    if( abs(right->m_timeIndex - left->m_timeIndex) < 0.01f )
     {
         result = *left;
         return true;

@@ -31,7 +31,7 @@ WindowManagerDirectX::WindowManagerDirectX()
     m_hDC(nullptr),
     m_hRC(nullptr)
 {
-  AppDebugAssert(g_windowManager == nullptr);
+  DEBUG_ASSERT(g_windowManager == nullptr);
 
   ListAllDisplayModes();
 
@@ -201,7 +201,7 @@ bool WindowManagerDirectX::CreateWin(int _width, int _height, bool _windowed, in
         if( result != DISP_CHANGE_SUCCESSFUL ) return false;
     */
 
-    //		AppReleaseAssert(result == DISP_CHANGE_SUCCESSFUL, "Couldn't set full screen mode of %dx%d", 
+    //		ASSERT_TEXT(result == DISP_CHANGE_SUCCESSFUL, "Couldn't set full screen mode of %dx%d", 
     //														_width, _height);
     //      This assert goes off on many systems, regardless of success
 

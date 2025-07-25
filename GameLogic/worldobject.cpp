@@ -25,9 +25,9 @@ WorldObjectId::WorldObjectId(unsigned char _teamId, int _unitId, int _index, int
 
 void WorldObjectId::Set(unsigned char _teamId, int _unitId, int _index, int _uniqueId)
 {
-  AppDebugAssert(_teamId < ID_MAXTEAMS);
-  AppDebugAssert(_unitId < ID_MAXUNITS);
-  AppDebugAssert(_index < ID_MAXTROOPS);
+  DEBUG_ASSERT(_teamId < ID_MAXTEAMS);
+  DEBUG_ASSERT(_unitId < ID_MAXUNITS);
+  DEBUG_ASSERT(_index < ID_MAXTROOPS);
 
   m_teamId = _teamId;
   m_unitId = _unitId;
@@ -162,7 +162,7 @@ void Light::SetFront(Vector3 front)
 
 void Light::Normalise()
 {
-  double mag = iv_sqrt(m_front[0] * m_front[0] + m_front[1] * m_front[1] + m_front[2] * m_front[2]);
+  double mag = sqrt(m_front[0] * m_front[0] + m_front[1] * m_front[1] + m_front[2] * m_front[2]);
   m_front[0] /= mag;
   m_front[1] /= mag;
   m_front[2] /= mag;

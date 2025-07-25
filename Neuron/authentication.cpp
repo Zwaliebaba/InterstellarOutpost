@@ -57,7 +57,7 @@ void Authentication_SaveKey(const char* _key, const char* _filename)
 
   if (!file)
   {
-    AppDebugOut("Failed to save AuthKey");
+    DebugTrace("Failed to save AuthKey");
     return;
   }
 
@@ -75,7 +75,7 @@ void Authentication_LoadKey(char* _key, const char* _filename)
   }
   else
   {
-    AppDebugOut("Failed to load AuthKey : '%s'\n", _filename);
+    DebugTrace("Failed to load AuthKey : '%s'\n", _filename);
     sprintf(_key, "authkey not found");
   }
 
@@ -101,8 +101,8 @@ void Authentication_SetKey(const char* _key)
   if (s_enforceDemo && !Authentication_IsDemoKey(s_authKey))
     strcpy(s_authKey, "authkey not found");
 
-  AppDebugOut("Authentication key set : ");
-  AppDebugOut("'%s'\n", s_authKey);
+  DebugTrace("Authentication key set : ");
+  DebugTrace("'%s'\n", s_authKey);
 }
 
 bool Authentication_IsKeyFound()
@@ -124,7 +124,7 @@ void Authentication_GetKey(char* _key)
 void Authentication_SetHashToken(int _hashToken)
 {
   if (_hashToken != s_hashToken)
-    AppDebugOut("Authentication HashToken set to %d\n", _hashToken);
+    DebugTrace("Authentication HashToken set to %d\n", _hashToken);
 
   s_hashToken = _hashToken;
 }
@@ -224,14 +224,14 @@ static NetCallBackRetType AuthenticationThread(void* _args)
           // The key is in the wrong format
           Authentication_SetStatus(unknownKey, keyId, basicResult);
           const char* resultString = Authentication_GetStatusString(basicResult);
-          AppDebugOut("Key failed basic check : %s (result=%s)\n", unknownKey, resultString);
+          DebugTrace("Key failed basic check : %s (result=%s)\n", unknownKey, resultString);
         }
         else if (Authentication_IsDemoKey(unknownKey))
         {
           // This is a demo key, and has passed the simple check
           // Assume its valid from now on
           Authentication_SetStatus(unknownKey, -1, AuthenticationAccepted);
-          AppDebugOut("Auth Key accepted as DEMOKEY : %s\n", unknownKey);
+          DebugTrace("Auth Key accepted as DEMOKEY : %s\n", unknownKey);
         }
         else
         {
@@ -249,7 +249,7 @@ static NetCallBackRetType AuthenticationThread(void* _args)
 
           MetaServer_SendToMetaServer(&directory);
 
-          AppDebugOut("Requesting authentication of key %s\n", unknownKey);
+          DebugTrace("Requesting authentication of key %s\n", unknownKey);
         }
       }
     }
@@ -375,7 +375,7 @@ void Authentication_SetStatus(const char* _key, int _keyId, int _status)
   if (result->m_authResult != _status)
   {
     const char* authString = Authentication_GetStatusString(_status);
-    AppDebugOut("Received Authentication : %s : (keyID %d) : %s\n", _key, _keyId, authString);
+    DebugTrace("Received Authentication : %s : (keyID %d) : %s\n", _key, _keyId, authString);
   }
 
   result->m_authResult = _status;

@@ -53,11 +53,11 @@ Triffid::Triffid()
 
     const char launchPointName[] = "MarkerLaunchPoint";
     m_launchPoint = m_shape->m_rootFragment->LookupMarker( launchPointName );
-    AppReleaseAssert( m_launchPoint, "Triffid: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", launchPointName, m_shape->m_name );
+    ASSERT_TEXT( m_launchPoint, "Triffid: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", launchPointName, m_shape->m_name );
 
     const char stemName[] = "MarkerTriffidStem";
     m_stem = m_shape->m_rootFragment->LookupMarker( stemName );
-    AppReleaseAssert( m_stem, "Triffid: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", stemName, m_shape->m_name );
+    ASSERT_TEXT( m_stem, "Triffid: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", stemName, m_shape->m_name );
 
     m_triggerTimer = syncfrand(5.0);
 
@@ -77,18 +77,18 @@ Matrix34 Triffid::GetHead( double _predictionTime )
 
     if( m_damage > 0.0 )
     {
-        _front.RotateAroundY( iv_sin(timer) * m_variance * 0.f );
+        _front.RotateAroundY( sin(timer) * m_variance * 0.f );
         Vector3 right = _front ^ _up;
 
-        double pitchVariation = 1.0 + iv_sin(timer) * 0.1;
+        double pitchVariation = 1.0 + sin(timer) * 0.1;
         _front.RotateAround( right * m_pitch * 0.5 * pitchVariation );
 
-        _pos += Vector3( iv_sin(timer/1.3)*4, iv_sin(timer/1.5), iv_sin(timer/1.2)*3 );
+        _pos += Vector3( sin(timer/1.3)*4, sin(timer/1.5), sin(timer/1.2)*3 );
 
         double justFiredFraction = ( m_timerSync - GetNetworkTime() ) / m_reloadTime;
         justFiredFraction = min( justFiredFraction, 1.0 );
         justFiredFraction = max( justFiredFraction, 0.0 );
-        justFiredFraction = iv_pow( justFiredFraction, 5 );
+        justFiredFraction = pow( justFiredFraction, 5 );
     
         _pos -= _front * justFiredFraction * 10.0;
     }
@@ -99,17 +99,17 @@ Matrix34 Triffid::GetHead( double _predictionTime )
         _front = g_upVector;
         _up = right ^ _front;        
 
-        _front.RotateAround( right * iv_sin(timer*5.0) * m_variance );
-        _up.RotateAroundY( iv_sin(timer*3.5) * m_variance );
+        _front.RotateAround( right * sin(timer*5.0) * m_variance );
+        _up.RotateAroundY( sin(timer*3.5) * m_variance );
         
-        _pos += Vector3( iv_sin(timer*3.3)*8, iv_sin(timer*4.5), iv_sin(timer*3.2)*6 );
+        _pos += Vector3( sin(timer*3.3)*8, sin(timer*4.5), sin(timer*3.2)*6 );
 
     }
 
     Matrix34 result( _front, _up, _pos );
 
 	// Ordering important for sync
-	double size = iv_sin(timer);
+	double size = sin(timer);
 	size *= 0.1;
 	size += 1.0;
 	size *= m_size;
@@ -160,9 +160,9 @@ void Triffid::Render( double _predictionTime )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
         double thefrand = frand();
-        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
-        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.2 );    
-        else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
+        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.5 );
+        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.2 );    
+        else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.5 );
         glEnable( GL_BLEND );
         glBlendFunc( GL_ONE, GL_ONE );
     }
@@ -261,8 +261,8 @@ void Triffid::RenderAlphas( double _predictionTime )
                 for( int i = 0; i < numSteps; ++i )
                 {
                     double angle = 2.0 * M_PI * (double)i / (double) numSteps;
-                    Vector3 thisPos = triggerPos + Vector3( iv_sin(angle)*m_triggerRadius, 0.0,
-                                                            iv_cos(angle)*m_triggerRadius );
+                    Vector3 thisPos = triggerPos + Vector3( sin(angle)*m_triggerRadius, 0.0,
+                                                            cos(angle)*m_triggerRadius );
                     thisPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( thisPos.x, thisPos.z );
                     thisPos.y += 10.0;
                     glVertex3dv( thisPos.GetData() );
@@ -466,7 +466,7 @@ bool Triffid::Advance()
 
     double healthFraction = (double) m_damage / 50.0;
     double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
-    m_renderDamaged = ( frand(0.75) * (1.0 - iv_abs(iv_sin(timeIndex))*1.2) > healthFraction );
+    m_renderDamaged = ( frand(0.75) * (1.0 - abs(sin(timeIndex))*1.2) > healthFraction );
 
     return false;
 }
@@ -476,16 +476,16 @@ void Triffid::Read( TextReader *_in, bool _dynamic )
 {
     Building::Read( _in, _dynamic );
 
-    m_size          = iv_atof( _in->GetNextToken() );
-    m_pitch         = iv_atof( _in->GetNextToken() );
-    m_force         = iv_atof( _in->GetNextToken() );
-    m_variance      = iv_atof( _in->GetNextToken() );
-    m_reloadTime    = iv_atof( _in->GetNextToken() );
+    m_size          = atof( _in->GetNextToken() );
+    m_pitch         = atof( _in->GetNextToken() );
+    m_force         = atof( _in->GetNextToken() );
+    m_variance      = atof( _in->GetNextToken() );
+    m_reloadTime    = atof( _in->GetNextToken() );
     m_useTrigger    = atoi( _in->GetNextToken() );
     
-    m_triggerLocation.x = iv_atof(_in->GetNextToken() );
-    m_triggerLocation.z = iv_atof(_in->GetNextToken() );
-    m_triggerRadius     = iv_atof(_in->GetNextToken() );
+    m_triggerLocation.x = atof(_in->GetNextToken() );
+    m_triggerLocation.z = atof(_in->GetNextToken() );
+    m_triggerRadius     = atof(_in->GetNextToken() );
 
     for( int i = 0; i < NumSpawnTypes; ++i )
     {
@@ -859,7 +859,7 @@ void TriffidEgg::Render( double _predictionTime )
     double age = (m_timerSync - timeNow) / m_life;
     age = max( age, 0.0 );
     age = min( age, 1.0 );
-    double size = m_size + iv_abs(iv_sin(timeNow*2.0)) * (1.0-age) * 0.4;
+    double size = m_size + abs(sin(timeNow*2.0)) * (1.0-age) * 0.4;
 
 	if( !m_enabled )
 	{

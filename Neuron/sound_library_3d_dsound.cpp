@@ -19,13 +19,13 @@
 
 #ifdef _DEBUG
 #define SOUNDASSERT(x, msg)  { if(x != DS_OK && x != S_FALSE) {  \
-                                AppReleaseAssert( false, msg);  } }
+                                ASSERT_TEXT( false, msg);  } }
 #else
 #define SOUNDASSERT(x, y, ...)  SOUNDDEBUG(x, y, __VA_ARGS__)
 #endif // _DEBUG
 
 #define SOUNDDEBUG(x, msg)   { if(x != DS_OK && x != S_FALSE) {  \
-                                AppDebugOut( msg );  } }
+                                DebugTrace( msg );  } }
 
 struct DirectFXDescriptor
 {
@@ -283,8 +283,8 @@ bool SoundLibrary3dDirectSound::Initialise(int _mixFreq, int _numChannels, bool 
 {
   int errCode;
 
-  AppReleaseAssert(g_systemInfo->m_directXVersion >= 9.0f, APP_NAME " requires DirectX9 or Greater");
-  AppReleaseAssert(_numChannels > 0, "SoundLibrary3d asked to create too few channels");
+  ASSERT_TEXT(g_systemInfo->m_directXVersion >= 9.0f, APP_NAME " requires DirectX9 or Greater");
+  ASSERT_TEXT(_numChannels > 0, "SoundLibrary3d asked to create too few channels");
 
   //
   // Create Direct Sound Device
@@ -556,7 +556,7 @@ void SoundLibrary3dDirectSound::SetChannelMinDistance(int _channel, float _minDi
 
   if (!NearlyEquals(_minDistance, channel->m_minDist))
   {
-    AppReleaseAssert(_minDistance >= DS3D_DEFAULTMINDISTANCE && _minDistance <= DS3D_DEFAULTMAXDISTANCE,
+    ASSERT_TEXT(_minDistance >= DS3D_DEFAULTMINDISTANCE && _minDistance <= DS3D_DEFAULTMAXDISTANCE,
                      "Channel MinDistance must be between %2.2f and %2.2f." "You requested %2.2f", DS3D_DEFAULTMINDISTANCE,
                      DS3D_DEFAULTMAXDISTANCE, _minDistance);
 
@@ -578,7 +578,7 @@ void SoundLibrary3dDirectSound::SetChannelVolume(int _channel, float _volume)
 
   if (!NearlyEquals(_volume, channel->m_volume) || m_forceVolumeUpdate)
   {
-    AppDebugAssert(_volume >= 0.0f && _volume <= 10.0f);
+    DEBUG_ASSERT(_volume >= 0.0f && _volume <= 10.0f);
 
     channel->m_volume = _volume;
 
@@ -801,7 +801,7 @@ void SoundLibrary3dDirectSound::Verify()
   for (int i = 0; i < m_numChannels; ++i)
   {
     int numFilters = GetNumFilters(i);
-    AppDebugAssert(numFilters <= 1);
+    DEBUG_ASSERT(numFilters <= 1);
   }
 }
 
@@ -838,7 +838,7 @@ void SoundLibrary3dDirectSound::ResetChannel(int _channel)
 
   int errCode;
 
-  AppDebugAssert(_channel >= -1);
+  DEBUG_ASSERT(_channel >= -1);
 
   //
   // Get Play Cursor
@@ -876,9 +876,9 @@ void SoundLibrary3dDirectSound::ResetChannel(int _channel)
 
 void SoundLibrary3dDirectSound::EnableDspFX(int _channel, int _numFilters, const int* _filterTypes)
 {
-  AppReleaseAssert(_numFilters > 0, "Bad argument passed to EnableFilters");
+  ASSERT_TEXT(_numFilters > 0, "Bad argument passed to EnableFilters");
 
-  AppDebugAssert(_channel >= 0 && _channel < m_numChannels);
+  DEBUG_ASSERT(_channel >= 0 && _channel < m_numChannels);
   DirectSoundChannel* channel;
   if (_channel == m_musicChannelId)
     channel = m_musicChannel;
@@ -905,7 +905,7 @@ void SoundLibrary3dDirectSound::EnableDspFX(int _channel, int _numFilters, const
       desc[numDSoundFilters].dwFlags = DSFX_LOCSOFTWARE;
       desc[numDSoundFilters].guidDSFXClass = *s_dxDescriptors[_filterTypes[i]].m_sfxClass;
 
-      AppDebugAssert(
+      DEBUG_ASSERT(
         desc[numDSoundFilters].guidDSFXClass == GUID_DSFX_STANDARD_CHORUS || desc[numDSoundFilters].guidDSFXClass ==
         GUID_DSFX_STANDARD_COMPRESSOR || desc[numDSoundFilters].guidDSFXClass == GUID_DSFX_STANDARD_DISTORTION || desc[
           numDSoundFilters].guidDSFXClass == GUID_DSFX_STANDARD_ECHO || desc[numDSoundFilters].guidDSFXClass ==
@@ -940,11 +940,11 @@ void SoundLibrary3dDirectSound::EnableDspFX(int _channel, int _numFilters, const
 
   for (int i = 0; i < _numFilters; ++i)
   {
-    AppDebugAssert(_filterTypes[i] >= 0);
+    DEBUG_ASSERT(_filterTypes[i] >= 0);
 
     if (_filterTypes[i] <= DSP_DSOUND_WAVESREVERB)
     {
-      AppReleaseAssert(results[i] == DSFXR_LOCSOFTWARE, "DirectSound couldn't enable filter");
+      ASSERT_TEXT(results[i] == DSFXR_LOCSOFTWARE, "DirectSound couldn't enable filter");
       channel->m_dspFX[i].m_dxFilter = true;
     }
 
@@ -971,8 +971,8 @@ void SoundLibrary3dDirectSound::EnableDspFX(int _channel, int _numFilters, const
 
 void SoundLibrary3dDirectSound::UpdateDspFX(int _channel, int _filterType, int _numParams, const float* _params)
 {
-  AppDebugAssert(_channel >= 0 && _channel < m_numChannels);
-  AppDebugAssert(GetNumFilters(_channel) > 0);
+  DEBUG_ASSERT(_channel >= 0 && _channel < m_numChannels);
+  DEBUG_ASSERT(GetNumFilters(_channel) > 0);
 
   DirectSoundChannel* channel;
   if (_channel == m_musicChannelId)
@@ -1021,14 +1021,14 @@ void SoundLibrary3dDirectSound::UpdateDspFX(int _channel, int _filterType, int _
         errCode = static_cast<IDirectSoundFXI3DL2Reverb8*>(effect)->SetAllParameters((DSFXI3DL2Reverb*)(_params));
         errCode = static_cast<IDirectSoundFXI3DL2Reverb8*>(effect)->SetQuality(_params[12]);
         break;
-      default: AppReleaseAssert(false, "Unknown filter type");
+      default: ASSERT_TEXT(false, "Unknown filter type");
     }
 
     SOUNDASSERT(errCode, "Failed to set filter parameters");
   }
   else
   {
-    AppDebugAssert(channel->m_dspFX[_filterType].m_userFilter);
+    DEBUG_ASSERT(channel->m_dspFX[_filterType].m_userFilter);
     channel->m_dspFX[_filterType].m_userFilter->SetParameters(_params);
   }
 }
@@ -1037,7 +1037,7 @@ void SoundLibrary3dDirectSound::DisableDspFX(int _channel)
 {
   int errCode;
 
-  AppDebugAssert(GetNumFilters(_channel) > 0);
+  DEBUG_ASSERT(GetNumFilters(_channel) > 0);
 
   DirectSoundChannel* channel;
   if (_channel == m_musicChannelId)

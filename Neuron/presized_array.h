@@ -11,8 +11,8 @@ public:
     T m_data[N];    // fixed-size array of elements of type T
 
 public:
-    T & operator[](unsigned int i) { AppDebugAssert(i < N); return m_data[i]; }
-    const T & operator[](unsigned int i) const { AppDebugAssert(i < N); return m_data[i]; }
+    T & operator[](unsigned int i) { DEBUG_ASSERT(i < N); return m_data[i]; }
+    const T & operator[](unsigned int i) const { DEBUG_ASSERT(i < N); return m_data[i]; }
 
     static unsigned int Size() { return N; }
 

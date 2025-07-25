@@ -116,7 +116,7 @@ char* SoundSourceBlueprint::GetSoundSourceName(int _type)
     "MultiwiniaInterface"
   };
 
-  AppDebugAssert(_type >= 0 && _type < NumOtherSoundSources);
+  DEBUG_ASSERT(_type >= 0 && _type < NumOtherSoundSources);
   return names[_type];
 }
 
@@ -406,7 +406,7 @@ void SoundSystem::RestartSoundLibraryInternal()
   bool success = g_soundLibrary3d->Initialise(mixrate, m_numChannels, hw3d, bufSize, bufSize * 10);
   if (!success && hw3d)
   {
-    AppDebugOut("Failed to set requested sound settings\n");
+    DebugTrace("Failed to set requested sound settings\n");
     auto dialog = new MessageDialog("Error", "Failed to set requested sound settings");
     EclRegisterWindow(dialog);
     dialog->m_x = 100;
@@ -416,12 +416,12 @@ void SoundSystem::RestartSoundLibraryInternal()
     RestartSoundLibraryInternal();
     return;
   }
-  AppReleaseAssert(success, "Couldn't start the sound library");
+  ASSERT_TEXT(success, "Couldn't start the sound library");
 
   m_numChannels = g_soundLibrary3d->GetNumMainChannels();
 
   if (g_systemInfo->m_audioInfo.m_preferredDevice != -1)
-    AppReleaseAssert(m_numChannels > 0, "Too few channels");
+    ASSERT_TEXT(m_numChannels > 0, "Too few channels");
 
   m_channels = new SoundInstanceId[m_numChannels];
 
@@ -487,7 +487,7 @@ bool SoundSystem::SoundLibraryMainCallback(unsigned int _channel, signed short* 
     //
     // Fill the space with sample data
 
-    AppDebugAssert(_numSamples <= _dataCapacity);
+    DEBUG_ASSERT(_numSamples <= _dataCapacity);
     int numSamplesWritten = instance->m_cachedSampleHandle->Read(_data, _numSamples);
 
     if (numSamplesWritten < _numSamples)
@@ -502,7 +502,7 @@ bool SoundSystem::SoundLibraryMainCallback(unsigned int _channel, signed short* 
           bool looped = instance->AdvanceLoop();
           if (looped)
           {
-            AppDebugAssert((loopStart - _data) + numSamplesRemaining <= _dataCapacity);
+            DEBUG_ASSERT((loopStart - _data) + numSamplesRemaining <= _dataCapacity);
             unsigned int numWritten = instance->m_cachedSampleHandle->Read(loopStart, numSamplesRemaining);
             loopStart += numWritten;
             numSamplesRemaining -= numWritten;
@@ -558,7 +558,7 @@ bool SoundSystem::SoundLibraryMusicCallback(signed short* _data, int _dataCapaci
     //
     // Fill the space with sample data
 
-    AppDebugAssert(_numSamples <= _dataCapacity);
+    DEBUG_ASSERT(_numSamples <= _dataCapacity);
     int numSamplesWritten = instance->m_cachedSampleHandle->Read(_data, _numSamples);
 
     if (numSamplesWritten < _numSamples)
@@ -573,7 +573,7 @@ bool SoundSystem::SoundLibraryMusicCallback(signed short* _data, int _dataCapaci
           bool looped = instance->AdvanceLoop();
           if (looped)
           {
-            AppDebugAssert((loopStart - _data) + numSamplesRemaining <= _dataCapacity);
+            DEBUG_ASSERT((loopStart - _data) + numSamplesRemaining <= _dataCapacity);
             unsigned int numWritten = instance->m_cachedSampleHandle->Read(loopStart, numSamplesRemaining);
             loopStart += numWritten;
             numSamplesRemaining -= numWritten;
@@ -620,14 +620,14 @@ void SoundSystem::LoadEffects()
 	NetLockMutex lock( m_mutex );
 #endif
   TextReader* in = g_app->m_resource->GetTextReader("effects.txt");
-  AppReleaseAssert(in && in->IsOpen(), "Couldn't load effects.txt");
+  ASSERT_TEXT(in && in->IsOpen(), "Couldn't load effects.txt");
 
   while (in->ReadLine())
   {
     if (!in->TokenAvailable())
       continue;
     char* effect = in->GetNextToken();
-    AppDebugAssert(stricmp(effect, "EFFECT") == 0);
+    DEBUG_ASSERT(stricmp(effect, "EFFECT") == 0);
 
     auto bp = new DspBlueprint();
     m_filterBlueprints.PutData(bp);
@@ -672,7 +672,7 @@ void SoundSystem::LoadBlueprints()
   m_otherBlueprints.SetSize(SoundSourceBlueprint::NumOtherSoundSources);
 
   TextReader* in = g_app->m_resource->GetTextReader("sounds.txt");
-  AppReleaseAssert(in && in->IsOpen(), "Couldn't open sounds.txt");
+  ASSERT_TEXT(in && in->IsOpen(), "Couldn't open sounds.txt");
 
   char objectName[128];
 
@@ -689,8 +689,8 @@ void SoundSystem::LoadBlueprints()
     {
       strncpy(objectName, type, 127);
       int entityType = Entity::GetTypeId(type);
-      AppDebugAssert(entityType >= 0 && entityType < Entity::NumEntityTypes);
-      AppDebugAssert(!m_entityBlueprints.ValidIndex(entityType));
+      DEBUG_ASSERT(entityType >= 0 && entityType < Entity::NumEntityTypes);
+      DEBUG_ASSERT(!m_entityBlueprints.ValidIndex(entityType));
 
       ssb = new SoundSourceBlueprint();
       m_entityBlueprints.PutData(ssb, entityType);
@@ -700,8 +700,8 @@ void SoundSystem::LoadBlueprints()
     {
       strncpy(objectName, type, 127);
       int buildingType = Building::GetTypeId(type);
-      AppDebugAssert(buildingType >= 0 && buildingType < Building::NumBuildingTypes);
-      AppDebugAssert(!m_buildingBlueprints.ValidIndex(buildingType));
+      DEBUG_ASSERT(buildingType >= 0 && buildingType < Building::NumBuildingTypes);
+      DEBUG_ASSERT(!m_buildingBlueprints.ValidIndex(buildingType));
 
       ssb = new SoundSourceBlueprint();
       m_buildingBlueprints.PutData(ssb, buildingType);
@@ -711,8 +711,8 @@ void SoundSystem::LoadBlueprints()
     {
       strncpy(objectName, type, 127);
       int otherType = SoundSourceBlueprint::GetSoundSoundType(type);
-      AppDebugAssert(otherType >= 0 && otherType < SoundSourceBlueprint::NumOtherSoundSources);
-      AppDebugAssert(!m_otherBlueprints.ValidIndex(otherType));
+      DEBUG_ASSERT(otherType >= 0 && otherType < SoundSourceBlueprint::NumOtherSoundSources);
+      DEBUG_ASSERT(!m_otherBlueprints.ValidIndex(otherType));
 
       ssb = new SoundSourceBlueprint();
       m_otherBlueprints.PutData(ssb, otherType);
@@ -734,7 +734,7 @@ void SoundSystem::LoadBlueprints()
           char* word = in->GetNextToken();
           if (stricmp(word, "END") == 0)
             break;
-          AppDebugAssert(stricmp(word, "EVENT") == 0);
+          DEBUG_ASSERT(stricmp(word, "EVENT") == 0);
           ParseSoundEvent(in, ssb, objectName);
         }
       }
@@ -796,7 +796,7 @@ void SoundSystem::SaveBlueprints(const char* _filename)
 
   for (int i = 0; i < m_entityBlueprints.Size(); ++i)
   {
-    AppDebugAssert(m_entityBlueprints.ValidIndex(i));
+    DEBUG_ASSERT(m_entityBlueprints.ValidIndex(i));
     SoundSourceBlueprint* ssb = m_entityBlueprints[i];
 
     if (ssb->m_events.Size() > 0)
@@ -816,7 +816,7 @@ void SoundSystem::SaveBlueprints(const char* _filename)
 
   for (int i = 0; i < m_buildingBlueprints.Size(); ++i)
   {
-    AppDebugAssert(m_buildingBlueprints.ValidIndex(i));
+    DEBUG_ASSERT(m_buildingBlueprints.ValidIndex(i));
     SoundSourceBlueprint* ssb = m_buildingBlueprints[i];
 
     if (ssb->m_events.Size() > 0)
@@ -836,7 +836,7 @@ void SoundSystem::SaveBlueprints(const char* _filename)
 
   for (int i = 0; i < m_otherBlueprints.Size(); ++i)
   {
-    AppDebugAssert(m_otherBlueprints.ValidIndex(i));
+    DEBUG_ASSERT(m_otherBlueprints.ValidIndex(i));
     SoundSourceBlueprint* ssb = m_otherBlueprints[i];
 
     if (ssb->m_events.Size() > 0)
@@ -874,7 +874,7 @@ void SoundSystem::SaveBlueprints(const char* _filename)
 
 void SoundSystem::ParseSoundEvent(TextReader* _in, SoundSourceBlueprint* _source, const char* _entityName)
 {
-  AppDebugOut("BEGIN ParseSoundEvent: %s\n", _entityName);
+  DebugTrace("BEGIN ParseSoundEvent: %s\n", _entityName);
   auto seb = new SoundEventBlueprint();
   seb->SetEventName(_in->GetNextToken());
 
@@ -923,11 +923,11 @@ void SoundSystem::ParseSoundEvent(TextReader* _in, SoundSourceBlueprint* _source
     else if (stricmp(fieldName, "EFFECT") == 0)
       ParseSoundEffect(_in, seb);
     else
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     // This is bad, we have a looping sound that won't be attached
     // to any one object
-    //        AppDebugAssert( !( seb->m_instance->m_loopType &&
+    //        DEBUG_ASSERT( !( seb->m_instance->m_loopType &&
     //                        seb->m_instance->m_positionType != SoundInstance::Type3DAttachedToObject ) );
 
     _in->ReadLine();
@@ -935,14 +935,14 @@ void SoundSystem::ParseSoundEvent(TextReader* _in, SoundSourceBlueprint* _source
   }
 
   _source->m_events.PutData(seb);
-  AppDebugOut("END ParseSoundEvent: %s\n", _entityName);
+  DebugTrace("END ParseSoundEvent: %s\n", _entityName);
 }
 
 void SoundSystem::ParseSoundEffect(TextReader* _in, SoundEventBlueprint* _blueprint)
 {
   char* effectName = _in->GetNextToken();
   int fxType = -1;
-  AppDebugOut("BEGIN ParseSoundEffect: %s\n", effectName);
+  DebugTrace("BEGIN ParseSoundEffect: %s\n", effectName);
 
   for (int i = 0; i < m_filterBlueprints.Size(); ++i)
   {
@@ -954,7 +954,7 @@ void SoundSystem::ParseSoundEffect(TextReader* _in, SoundEventBlueprint* _bluepr
     }
   }
 
-  AppDebugAssert(fxType != -1);
+  DEBUG_ASSERT(fxType != -1);
 
   auto effect = new DspHandle();
   effect->m_type = fxType;
@@ -970,12 +970,12 @@ void SoundSystem::ParseSoundEffect(TextReader* _in, SoundEventBlueprint* _bluepr
     ++paramIndex;
   }
   _blueprint->m_instance->m_dspFX.PutData(effect);
-  AppDebugOut("END ParseSoundEffect: %s\n", effectName);
+  DebugTrace("END ParseSoundEffect: %s\n", effectName);
 }
 
 void SoundSystem::ParseSampleGroup(TextReader* _in, SampleGroup* _group)
 {
-  AppDebugOut("BEGIN ParseSampleGroup: %s\n", _group->m_name);
+  DebugTrace("BEGIN ParseSampleGroup: %s\n", _group->m_name);
   while (true)
   {
     _in->ReadLine();
@@ -987,15 +987,15 @@ void SoundSystem::ParseSampleGroup(TextReader* _in, SampleGroup* _group)
     StrToLower(sample);
     auto extensionRemoved = RemoveExtension(sample);
     _group->AddSample(extensionRemoved);
-    AppDebugOut("AddSample: %s\n", extensionRemoved);
+    DebugTrace("AddSample: %s\n", extensionRemoved);
   }
-  AppDebugOut("END ParseSampleGroup: %s\n", _group->m_name);
+  DebugTrace("END ParseSampleGroup: %s\n", _group->m_name);
 }
 
 void SoundSystem::WriteSoundEvent(TextFileWriter* _file, SoundEventBlueprint* _event)
 {
-  AppDebugAssert(_event);
-  AppDebugAssert(_event->m_instance);
+  DEBUG_ASSERT(_event);
+  DEBUG_ASSERT(_event->m_instance);
 
   _file->printf(
     "\tEVENT %-20s\n" "\t\tSOUNDNAME          %s\n" "\t\tSOURCETYPE         %d\n" "\t\tPOSITIONTYPE       %d\n"
@@ -1179,7 +1179,7 @@ void SoundSystem::TriggerEntityEvent(Entity* _entity, const char* _eventName)
       SoundEventBlueprint* seb = sourceBlueprint->m_events[i];
       if (stricmp(seb->m_eventName, _eventName) == 0 && seb->TeamMatch(_entity->m_id.GetTeamId()))
       {
-        AppDebugAssert(seb->m_instance);
+        DEBUG_ASSERT(seb->m_instance);
         auto instance = new SoundInstance();
         instance->Copy(seb->m_instance);
         instance->m_objIds.PutData(new WorldObjectId(objId));
@@ -1200,12 +1200,12 @@ void SoundSystem::TriggerEntityEvent(Entity* _entity, const char* _eventName)
 void SoundSystem::LoadSound(char* soundName, bool cache, bool lowcpu)
 {
 #ifdef VERBOSE_DEBUG
-	AppDebugOut("checking sound: %s\n", soundName);
+	DebugTrace("checking sound: %s\n", soundName);
 #endif
 	if(soundName && g_app->m_resource->SoundExists(soundName))
 	{
 #ifdef VERBOSE_DEBUG
-		AppDebugOut("PreloadingSound: %s\n", soundName);
+		DebugTrace("PreloadingSound: %s\n", soundName);
 #endif
 		CachedSampleHandle* sampleHandle = g_cachedSampleManager.GetSample(soundName);
 		// if there is a sample and we're supposed to cache it
@@ -1217,9 +1217,9 @@ void SoundSystem::LoadSound(char* soundName, bool cache, bool lowcpu)
 
 void SoundSystem::PreloadSounds(void)
 {	
-	AppDebugOut("Preloading Sounds");
+	DebugTrace("Preloading Sounds");
 #ifdef VERBOSE_DEBUG
-	AppDebugOut("Preloading entity sounds"); 
+	DebugTrace("Preloading entity sounds"); 
 #endif
 	double loadAudioStart = GetHighResTime();
 	
@@ -1229,7 +1229,7 @@ void SoundSystem::PreloadSounds(void)
 		if( m_entityBlueprints.ValidIndex(j) )
 		{
 #ifdef VERBOSE_DEBUG
-			AppDebugOut("Preloading entity: %s\n", Entity::GetTypeName(j));
+			DebugTrace("Preloading entity: %s\n", Entity::GetTypeName(j));
 #endif
 			SoundSourceBlueprint *sourceBlueprint = m_entityBlueprints[j];
 			for( int i = 0; i < sourceBlueprint->m_events.Size(); ++i )
@@ -1241,7 +1241,7 @@ void SoundSystem::PreloadSounds(void)
 		if(g_app->m_requestQuit)
 			return;
 	}
-	AppDebugOut("entity load time: %f\n", GetHighResTime() - typeLoadStart);
+	DebugTrace("entity load time: %f\n", GetHighResTime() - typeLoadStart);
 	typeLoadStart = GetHighResTime();
 
 	for(int j = 0; j < m_buildingBlueprints.Size(); j++)
@@ -1249,7 +1249,7 @@ void SoundSystem::PreloadSounds(void)
 		if( m_buildingBlueprints.ValidIndex(j) )
 		{  
 #ifdef VERBOSE_DEBUG
-			AppDebugOut("Preloading building: %s\n", Building::GetTypeName(j));
+			DebugTrace("Preloading building: %s\n", Building::GetTypeName(j));
 #endif
 			SoundSourceBlueprint *sourceBlueprint = m_buildingBlueprints[j];
 			for( int i = 0; i < sourceBlueprint->m_events.Size(); ++i )
@@ -1262,10 +1262,10 @@ void SoundSystem::PreloadSounds(void)
 			return;
 	}
 #ifdef VERBOSE_DEBUG
-	AppDebugOut("building load time: %f\n", GetHighResTime() - typeLoadStart);
+	DebugTrace("building load time: %f\n", GetHighResTime() - typeLoadStart);
 	typeLoadStart = GetHighResTime();
 	
-	AppDebugOut("Preloading other sounds"); 
+	DebugTrace("Preloading other sounds"); 
 #endif
 	for(int j = 0; j < m_otherBlueprints.Size(); j++)
 	{
@@ -1278,7 +1278,7 @@ void SoundSystem::PreloadSounds(void)
 			   (j != SoundSourceBlueprint::TypeInterface) && 
 			   (j != SoundSourceBlueprint::TypeMultiwiniaInterface))
 			{
-				//AppDebugOut("Preloading other: %s\n", SoundSourceBlueprint::GetSoundSourceName(j));
+				//DebugTrace("Preloading other: %s\n", SoundSourceBlueprint::GetSoundSourceName(j));
 				SoundSourceBlueprint *sourceBlueprint = m_otherBlueprints[j];
 				
 				for( int i = 0; i < sourceBlueprint->m_events.Size(); ++i )
@@ -1292,10 +1292,10 @@ void SoundSystem::PreloadSounds(void)
 			return;
 	}
 #ifdef VERBOSE_DEBUG
-	AppDebugOut("other load time: %f\n", GetHighResTime() - typeLoadStart);
+	DebugTrace("other load time: %f\n", GetHighResTime() - typeLoadStart);
 	typeLoadStart = GetHighResTime();
 	
-	AppDebugOut("Preloading sample groups"); 
+	DebugTrace("Preloading sample groups"); 
 #endif
 	int size = m_sampleGroups.Size();
 	for(int j = 0; j < size; j++)
@@ -1315,9 +1315,9 @@ void SoundSystem::PreloadSounds(void)
 			return;
 	}
 #ifdef VERBOSE_DEBUG
-	AppDebugOut("samples load time: %f\n", GetHighResTime() - typeLoadStart);
+	DebugTrace("samples load time: %f\n", GetHighResTime() - typeLoadStart);
 #endif
-	AppDebugOut("Preloaded Audio: %f\n", GetHighResTime() - loadAudioStart);
+	DebugTrace("Preloaded Audio: %f\n", GetHighResTime() - loadAudioStart);
 	m_isPreloaded = true;
 }
 
@@ -1331,21 +1331,21 @@ void SoundSystem::BackgroundSoundLoad(void)
    
 	if (pthread_getschedparam(pthread_self(), &policy, &sp) != 0)
 	{
-		AppDebugOut("Failed to lower background sound loading thread's priority.\n");	
+		DebugTrace("Failed to lower background sound loading thread's priority.\n");	
 	}
     else 
 	{
 		sp.sched_priority = 0;	// we set this thread to the lowest priority possible
 		if (pthread_setschedparam(pthread_self(), SCHED_RR, &sp)  != 0) 
 		{
-			AppDebugOut("Failed to lower background sound loading thread's priority.\n");
+			DebugTrace("Failed to lower background sound loading thread's priority.\n");
 		}
 	}
 	
 	
 	// for now we do nothing
-	AppDebugOut("BackgroundSoundLoad\n");
-	AppDebugOut("Preloading sample groups"); 
+	DebugTrace("BackgroundSoundLoad\n");
+	DebugTrace("Preloading sample groups"); 
 	double loadAudioStart = GetHighResTime();
 	int size = m_sampleGroups.Size();
 	for(int j = 0; j < size; j++)
@@ -1368,7 +1368,7 @@ void SoundSystem::BackgroundSoundLoad(void)
 			return;
 	}
 	double loadAudioEnd = GetHighResTime();
-	AppDebugOut("Preloaded Audio: %f\n", loadAudioEnd - loadAudioStart);
+	DebugTrace("Preloaded Audio: %f\n", loadAudioEnd - loadAudioStart);
 }
 
 #endif
@@ -1392,7 +1392,7 @@ void SoundSystem::TriggerBuildingEvent(const Building* _building, const char* _e
       SoundEventBlueprint* seb = sourceBlueprint->m_events[i];
       if (stricmp(seb->m_eventName, _eventName) == 0 && seb->TeamMatch(_building->m_id.GetTeamId()))
       {
-        AppDebugAssert(seb->m_instance);
+        DEBUG_ASSERT(seb->m_instance);
         auto instance = new SoundInstance();
         instance->Copy(seb->m_instance);
         instance->m_objIds.PutData(new WorldObjectId(_building->m_id));
@@ -1433,7 +1433,7 @@ void SoundSystem::TriggerOtherEvent(const WorldObject* _other, const char* _even
       if (stricmp(seb->m_eventName, _eventName) == 0 && seb->TeamMatch(_other ? _other->m_id.GetTeamId() : 255))
       {
         // We have a match
-        AppDebugAssert(seb->m_instance);
+        DEBUG_ASSERT(seb->m_instance);
         auto instance = new SoundInstance();
         instance->Copy(seb->m_instance);
         if (_type == musicType)
@@ -1487,7 +1487,7 @@ void SoundSystem::TriggerOtherEvent(const Vector3& pos, char* _eventName, int _t
       if (stricmp(seb->m_eventName, _eventName) == 0 && seb->TeamMatch(_teamId))
       {
         // We have a match
-        AppDebugAssert(seb->m_instance);
+        DEBUG_ASSERT(seb->m_instance);
         auto instance = new SoundInstance();
         instance->Copy(seb->m_instance);
         instance->m_pos = pos;
@@ -1629,8 +1629,8 @@ int SoundInstanceCompare(const void* elem1, const void* elem2)
   SoundInstance* instance1 = g_app->m_soundSystem->GetSoundInstance(id1);
   SoundInstance* instance2 = g_app->m_soundSystem->GetSoundInstance(id2);
 
-  AppDebugAssert(instance1);
-  AppDebugAssert(instance2);
+  DEBUG_ASSERT(instance1);
+  DEBUG_ASSERT(instance2);
 
   if (instance1->m_perceivedVolume < instance2->m_perceivedVolume)
     return +1;
@@ -1767,7 +1767,7 @@ void SoundSystem::Advance()
     {
       SoundInstanceId id = sortedIds[i];
       SoundInstance* instance = GetSoundInstance(id);
-      AppDebugAssert(instance);
+      DEBUG_ASSERT(instance);
 
       instance->m_calculatedPriority = instance->m_perceivedVolume;
 
@@ -1886,7 +1886,7 @@ void SoundSystem::RuntimeVerify()
       {
           SoundInstanceId id1 = m_channels[i];
           SoundInstance *currentSound = GetSoundInstance( id1 );
-          AppDebugAssert( !currentSound || 
+          DEBUG_ASSERT( !currentSound || 
                        !(currentSound->IsPlaying() && currentSound->m_channelIndex == -1) );
           
           if( currentSound )
@@ -1898,7 +1898,7 @@ void SoundSystem::RuntimeVerify()
                       SoundInstanceId id2 = m_channels[j];
                       if( GetSoundInstance(id2) )
                       {
-                          AppDebugAssert( !(id1 == id2) );
+                          DEBUG_ASSERT( !(id1 == id2) );
                       }
                   }
               }
@@ -2061,7 +2061,7 @@ void SoundSystem::LoadtimeVerify()
   }
 
   fclose(soundErrors);
-  AppReleaseAssert(!errorFound, "Errors found in sounds.txt : refer to sounderrors.txt for details");
+  ASSERT_TEXT(!errorFound, "Errors found in sounds.txt : refer to sounderrors.txt for details");
 }
 
 static const char* g_soundSourceErrors[SoundSystem::SoundSourceNumErrors] = {

@@ -93,7 +93,7 @@ float SoundParameter::GetOutput() { return m_output; }
 void SoundParameter::Read(TextReader* _in)
 {
   char* parameter = _in->GetNextToken();
-  AppDebugAssert(stricmp(parameter, "PARAMETER") == 0);
+  DEBUG_ASSERT(stricmp(parameter, "PARAMETER") == 0);
 
   char* paramType = _in->GetNextToken();
   m_type = GetParameterType(paramType);
@@ -161,13 +161,13 @@ void SoundParameter::Write(TextFileWriter* _file, char* _paramName, int _tabs)
 
 bool SoundParameter::IsFixedValue(float _value) { return (m_type == TypeFixedValue && m_outputLower == _value); }
 
-float SoundParameter::GetSmooth() { return iv_sqrt(m_smooth); }
+float SoundParameter::GetSmooth() { return sqrt(m_smooth); }
 
 const char* SoundParameter::GetParameterTypeName(int _type)
 {
   const char* names[] = {"TypeFixedValue", "TypeRangedRandom", "TypeLinked"};
 
-  AppDebugAssert(_type >= 0 && _type < NumParameterTypes);
+  DEBUG_ASSERT(_type >= 0 && _type < NumParameterTypes);
   return names[_type];
 }
 
@@ -185,7 +185,7 @@ const char* SoundParameter::GetLinkName(int _type)
 {
   const char* names[] = {"Nothing", "HeightAboveGround", "Xpos", "Ypos", "Zpos", "Velocity", "CameraDistance"};
 
-  AppDebugAssert(_type >= 0 && _type < NumLinkTypes);
+  DEBUG_ASSERT(_type >= 0 && _type < NumLinkTypes);
   return names[_type];
 }
 
@@ -203,7 +203,7 @@ const char* SoundParameter::GetUpdateTypeName(int _type)
 {
   const char* names[] = {"UpdateConstantly", "UpdateOncePerLoop"};
 
-  AppDebugAssert(_type >= 0 && _type < NumUpdateTypes);
+  DEBUG_ASSERT(_type >= 0 && _type < NumUpdateTypes);
   return names[_type];
 }
 

@@ -62,7 +62,7 @@ Vector3 PowerBuilding::GetPowerLocation()
     {
         const char powerLocationName[] = "MarkerPowerLocation";
         m_powerLocation = m_shape->m_rootFragment->LookupMarker( powerLocationName );
-        AppReleaseAssert( m_powerLocation, "PowerBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", powerLocationName, m_shape->m_name );
+        ASSERT_TEXT( m_powerLocation, "PowerBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", powerLocationName, m_shape->m_name );
     }
 
     Matrix34 rootMat( m_front, m_up, m_pos );
@@ -349,7 +349,7 @@ Generator::Generator()
 
     const char counterName[] = "MarkerCounter";
     m_counter = m_shape->m_rootFragment->LookupMarker( counterName );
-    AppReleaseAssert( m_counter, "Generator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", counterName, m_shape->m_name );
+    ASSERT_TEXT( m_counter, "Generator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", counterName, m_shape->m_name );
 }
 
 void Generator::TriggerSurge( double _initValue, int teamId )
@@ -642,7 +642,7 @@ SolarPanel::SolarPanel()
         char name[64];
         sprintf( name, "MarkerGlow0%d", i+1 );
         m_glowMarker[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_glowMarker[i], "SolarPanel: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_glowMarker[i], "SolarPanel: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 
     for( int i = 0; i < SOLARPANEL_NUMSTATUSMARKERS; ++i )
@@ -650,7 +650,7 @@ SolarPanel::SolarPanel()
         char name[64];
         sprintf( name, "MarkerStatus0%d", i+1 );
         m_statusMarkers[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_statusMarkers[i], "SolarPanel: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_statusMarkers[i], "SolarPanel: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 }
 
@@ -839,7 +839,7 @@ void SolarPanel::RenderAlphas( double _predictionTime )
         Matrix34 mat( m_front, m_up, m_pos );
         double glowWidth = 60.0;
         double glowHeight = 40.0;
-        double alphaValue = 0.5 + iv_abs(iv_sin(g_gameTime)) * 0.5;
+        double alphaValue = 0.5 + abs(sin(g_gameTime)) * 0.5;
         
         Team *team = g_app->m_location->m_teams[ m_id.GetTeamId() ];
         

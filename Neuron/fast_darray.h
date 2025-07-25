@@ -222,7 +222,7 @@ int FastDArray <T>::PutData( const T &newdata )
 		Grow();
 	}
 
-    AppAssertArgs(firstfree != -1, "firstfree(%d)", firstfree);
+    ASSERT_TEXT(firstfree != -1, "firstfree(%d)", firstfree);
 
     if ( firstfree == -1 )
 	{
@@ -246,7 +246,7 @@ int FastDArray <T>::PutData( const T &newdata )
 template <class T>
 void FastDArray <T>::PutData( const T &newdata, int index )
 {
-    AppAssertArgs( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );       
+    ASSERT_TEXT( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );       
 
     this->array[index] = newdata;
 
@@ -287,8 +287,8 @@ void FastDArray <T>::Empty()
 template <class T>
 void FastDArray <T>::MarkUsed( int index )
 {
-    AppAssertArgs( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );
-    AppAssertArgs( this->shadow[index] == 0, "index(%d)", index );
+    ASSERT_TEXT( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );
+    ASSERT_TEXT( this->shadow[index] == 0, "index(%d)", index );
     
     this->shadow[index] = 1;
 	++numused;
@@ -299,8 +299,8 @@ void FastDArray <T>::MarkUsed( int index )
 template <class T>
 void FastDArray <T>::RemoveData( int index )
 {
-    AppAssertArgs( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );
-    AppAssertArgs( this->shadow[index] != 0, "index(%d)", index );
+    ASSERT_TEXT( index < this->m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, this->m_arraySize );
+    ASSERT_TEXT( this->shadow[index] != 0, "index(%d)", index );
     
 	--numused;
     this->shadow[index] = 0;

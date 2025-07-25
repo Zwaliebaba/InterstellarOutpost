@@ -115,12 +115,12 @@ bool Statue::Advance()
 
   if (m_id.GetTeamId() != 255 && badWaypoint)
   {
-    AppDebugOut("Statue bad waypoint\n");
+    DebugTrace("Statue bad waypoint\n");
     double timeNow = GetNetworkTime();
 
     if (timeNow >= m_waypointCheck)
     {
-      AppDebugOut("Looking for new waypoint, team = %d\n", m_id.GetTeamId());
+      DebugTrace("Looking for new waypoint, team = %d\n", m_id.GetTeamId());
       m_waypointCheck = timeNow + 1.0;
 
       int requiredTeamId = m_id.GetTeamId();
@@ -160,7 +160,7 @@ bool Statue::Advance()
           g_app->m_location->m_routingSystem.HighlightRoute(m_routeId, m_id.GetTeamId());
         }
 
-        AppDebugOut("Statue set waypoint to building with teamId %d\n", building->m_id.GetTeamId());
+        DebugTrace("Statue set waypoint to building with teamId %d\n", building->m_id.GetTeamId());
         m_routeWayPointId = -1;
       }
     }

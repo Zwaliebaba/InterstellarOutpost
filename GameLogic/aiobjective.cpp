@@ -87,7 +87,7 @@ void AIObjective::AdvanceStandard()
 {
     if( !m_active ) return;
 #ifdef TARGET_DEBUG
-    AppDebugOut("Updating Active Attack Objective\n");
+    DebugTrace("Updating Active Attack Objective\n");
 #endif
 
     bool objectivesCaptured = true;
@@ -110,13 +110,13 @@ void AIObjective::AdvanceStandard()
 
     if( objectivesCaptured )
     {
-        AppDebugOut("Objective Captured!\n");
+        DebugTrace("Objective Captured!\n");
         m_active = false;
         //SetTeamId( capturingTeam );
         AIObjective *nextObjective = (AIObjective *)g_app->m_location->GetBuilding( m_nextObjective );
         if( nextObjective ) 
         {
-            AppDebugOut("Next Objective Activated\n");
+            DebugTrace("Next Objective Activated\n");
             nextObjective->m_active = true;
         }
 
@@ -326,7 +326,7 @@ void AIObjectiveMarker::AdvanceStandard()
             }
             else
             {
-                AppDebugOut("Registered Objective Building missing\n");
+                DebugTrace("Registered Objective Building missing\n");
                 m_objectiveBuildingId = -1;
             }
         }
@@ -544,7 +544,7 @@ int AIObjectiveMarker::GetBuildingLink()
 void AIObjectiveMarker::Read(TextReader *_in, bool _dynamic)
 {
     Building::Read( _in, _dynamic );
-    m_scanRange = iv_atof( _in->GetNextToken() );
+    m_scanRange = atof( _in->GetNextToken() );
     m_objectiveId = atoi( _in->GetNextToken() );
     if( _in->TokenAvailable() )
     {

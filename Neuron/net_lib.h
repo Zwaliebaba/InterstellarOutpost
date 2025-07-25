@@ -26,7 +26,7 @@
 
 #include "debug_utils.h"
 
-#define NetDebugOut AppDebugOut
+#define NetDebugOut DebugTrace
 
 #define MAX_HOSTNAME_LEN   	256
 #define MAX_PACKET_SIZE  	1500

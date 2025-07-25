@@ -8,7 +8,7 @@
 
 #pragma comment(lib,"d3dx9.lib")
 
-#define CHECK_HR(hr) {AppDebugAssert(SUCCEEDED(hr)); if(FAILED(hr)) return;}
+#define CHECK_HR(hr) {DEBUG_ASSERT(SUCCEEDED(hr)); if(FAILED(hr)) return;}
 
 Texture* Texture::Create(const TextureParams& tp)
 {
@@ -25,10 +25,10 @@ Texture::Texture(const TextureParams& tp) : m_textureParams(tp)
 	for(unsigned i=0;i<6;i++) m_D3DRenderTarget[i] = NULL;
 
 	// size must be positive
-	AppDebugAssert(tp.m_w && tp.m_h);
+	DEBUG_ASSERT(tp.m_w && tp.m_h);
 
 	// rendertarget & lockable at once not possible
-	AppDebugAssert(!(tp.m_flags&TF_RENDERTARGET) || !(tp.m_flags&TF_LOCKABLE));
+	DEBUG_ASSERT(!(tp.m_flags&TF_RENDERTARGET) || !(tp.m_flags&TF_LOCKABLE));
 
 	// set d3d textures
 	unsigned flags;
@@ -51,7 +51,7 @@ Texture::Texture(const TextureParams& tp) : m_textureParams(tp)
 	}
 	if(tp.m_flags&TF_CUBE)
 	{
-		AppDebugAssert(tp.m_w==tp.m_h);
+		DEBUG_ASSERT(tp.m_w==tp.m_h);
 		HRESULT hr = OpenGLD3D::g_pd3dDevice->CreateCubeTexture(tp.m_w,1,flags,tp.m_format,pool,&m_D3DTextureCube,NULL);
 		CHECK_HR(hr);
 	}
@@ -109,9 +109,9 @@ IDirect3DTexture9* Texture::GetTexture2D() const
 
 IDirect3DSurface9* Texture::GetRenderTarget(unsigned index) const
 {
-	AppDebugAssert(index < 6);
-	AppDebugAssert(index==0 || (m_textureParams.m_flags&TF_CUBE));
-	AppDebugAssert(m_textureParams.m_flags&TF_RENDERTARGET);
+	DEBUG_ASSERT(index < 6);
+	DEBUG_ASSERT(index==0 || (m_textureParams.m_flags&TF_CUBE));
+	DEBUG_ASSERT(m_textureParams.m_flags&TF_RENDERTARGET);
 	return m_D3DRenderTarget[index];
 }
 

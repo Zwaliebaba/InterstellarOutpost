@@ -672,7 +672,7 @@ void PrefsManager::AddLine(UnicodeString _line)
       }
       else
       {
-        AppDebugOut("Duplicate preference item %s. Ignoring\n", item.m_key.m_charstring);
+        DebugTrace("Duplicate preference item %s. Ignoring\n", item.m_key.m_charstring);
         return;
       }
     }

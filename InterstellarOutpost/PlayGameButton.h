@@ -51,7 +51,7 @@ public:
 			    g_app->m_clientToServer->RequestStartGame();
             }
 		    else {
-			    AppDebugOut("Game Menu: Failed to start game due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
+			    DebugTrace("Game Menu: Failed to start game due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
 				    (int) parent->m_gameType, (int)parent->m_requestedMapId );
 		    }
         }

@@ -30,7 +30,7 @@ public:
             }
         }
         
-		AppDebugOut("FinishMultiwiniaButton pressed. m_pageId = %s\n", s_pageNames[m_pageId] );
+		DebugTrace("FinishMultiwiniaButton pressed. m_pageId = %s\n", s_pageNames[m_pageId] );
 		g_app->ShutdownCurrentGame();
 		g_app->m_atLobby = false;
         ((GameMenuWindow *)m_parent)->m_requestedMapId = -1;

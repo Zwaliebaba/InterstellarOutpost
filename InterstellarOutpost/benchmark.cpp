@@ -49,10 +49,10 @@ void BenchMark::RequestDXDiag()
 #ifdef TARGET_MSVC
     __except( EXCEPTION_EXECUTE_HANDLER )
     {
-        AppDebugOut( "Requesting DXDiag...caught exception, continue\n" );
+        DebugTrace( "Requesting DXDiag...caught exception, continue\n" );
     }
 #endif
-    AppDebugOut( "Requesting DXDiag...result code %d\n", result );
+    DebugTrace( "Requesting DXDiag...result code %d\n", result );
 }
 
 
@@ -252,7 +252,7 @@ void BenchMark::Begin()
         fclose(file);
     }
 
-    AppDebugOut( "Benchmark started at %s\n", BuildTimeIndex() );
+    DebugTrace( "Benchmark started at %s\n", BuildTimeIndex() );
 } 
 
 
@@ -337,7 +337,7 @@ void BenchMark::End()
         fclose( file );
     }
 
-    AppDebugOut( "Benchmark stopped\n" );
+    DebugTrace( "Benchmark stopped\n" );
 }
 
 
@@ -350,8 +350,8 @@ void BenchMark::Upload()
 
         int result = (int)ShellExecute( NULL, "open", "ncftpput.exe", args, NULL, SW_HIDE );
         
-        AppDebugOut( "Uploading benchmark...result code %d\n", result );
-        //AppDebugOut( "CMD: ncftpput.exe %s\n", args );
+        DebugTrace( "Uploading benchmark...result code %d\n", result );
+        //DebugTrace( "CMD: ncftpput.exe %s\n", args );
     }
 }
 

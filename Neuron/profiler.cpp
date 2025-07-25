@@ -258,7 +258,7 @@ void Profiler::StartProfile(char const *_name)
 		m_currentElement->m_children.PutData(_name, pe);
 	}
 
-	AppReleaseAssert(m_rootElement->m_isExpanded, "Profiler root element has been un-expanded");
+	ASSERT_TEXT(m_rootElement->m_isExpanded, "Profiler root element has been un-expanded");
 	
     bool wasExpanded = m_currentElement->m_isExpanded;
 
@@ -282,7 +282,7 @@ void Profiler::EndProfile(char const *_name)
 	((void)sizeof(_name));
 	MAIN_THREAD_ONLY;
 
-    //AppDebugAssert( m_currentElement->m_wasExpanded == m_currentElement->m_parent->m_isExpanded );
+    //DEBUG_ASSERT( m_currentElement->m_wasExpanded == m_currentElement->m_parent->m_isExpanded );
 
 	if (m_currentElement &&
         m_currentElement->m_parent )
@@ -294,13 +294,13 @@ void Profiler::EndProfile(char const *_name)
 			    glFinish();
 		    }
         
-		    AppDebugAssert(m_currentElement != m_rootElement);
-		    AppDebugAssert(stricmp(_name, m_currentElement->m_name) == 0);
+		    DEBUG_ASSERT(m_currentElement != m_rootElement);
+		    DEBUG_ASSERT(stricmp(_name, m_currentElement->m_name) == 0);
 
 		    m_currentElement->End();
 	    }
 
-        AppDebugAssert( strcmp( m_currentElement->m_name, m_currentElement->m_parent->m_name ) != 0 );
+        DEBUG_ASSERT( strcmp( m_currentElement->m_name, m_currentElement->m_parent->m_name ) != 0 );
 	    m_currentElement = m_currentElement->m_parent;
     }
 }

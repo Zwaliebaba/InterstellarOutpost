@@ -221,13 +221,13 @@ void Multiwinia::InitialiseTeam(unsigned char _teamId, unsigned char _teamType, 
 {
   // One of these asserts fails for testbed games, but it seems harmless to ignore it
 #ifndef TESTBED_ENABLED
-  AppDebugAssert(_teamId < NUM_TEAMS);
-  AppDebugAssert(m_teams[_teamId].m_teamType == TeamTypeUnused);
+  DEBUG_ASSERT(_teamId < NUM_TEAMS);
+  DEBUG_ASSERT(m_teams[_teamId].m_teamType == TeamTypeUnused);
 #endif
 
   LobbyTeam* team = &m_teams[_teamId];
 
-  AppDebugOut("Zeroing achievement mask\n");
+  DebugTrace("Zeroing achievement mask\n");
   team->m_achievementMask = 0;
 
   team->m_clientId = _clientId;
@@ -238,11 +238,11 @@ void Multiwinia::InitialiseTeam(unsigned char _teamId, unsigned char _teamType, 
   if (!m_coopMode && m_gameType != GameTypeAssault)
     team->m_colourId = _teamId;
 
-  AppDebugOut("CLIENT : New team created, id %d, type %d\n", _teamId, _teamType);
+  DebugTrace("CLIENT : New team created, id %d, type %d\n", _teamId, _teamType);
 
   if (_teamType == TeamTypeLocalPlayer)
   {
-    AppDebugOut("CLIENT : Assigned team %d\n", _teamId);
+    DebugTrace("CLIENT : Assigned team %d\n", _teamId);
     g_app->m_globalWorld->m_myTeamId = _teamId;
     //		g_target->SetMousePos(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH());
     //		g_app->m_camera->RequestMode(Camera::ModeFreeMovement);
@@ -278,14 +278,14 @@ void Multiwinia::LoadBlueprints()
 #endif
 
   TextReader* in = g_app->m_resource->GetTextReader(filename);
-  AppReleaseAssert(in && in->IsOpen(), "Couldn't load multiwinia.txt");
+  ASSERT_TEXT(in && in->IsOpen(), "Couldn't load multiwinia.txt");
 
   while (in->ReadLine())
   {
     if (!in->TokenAvailable())
       continue;
     char* effect = in->GetNextToken();
-    AppDebugAssert(stricmp(effect, "GAMETYPE") == 0);
+    DEBUG_ASSERT(stricmp(effect, "GAMETYPE") == 0);
 
     auto blueprint = new MultiwiniaGameBlueprint(in->GetNextToken());
     s_gameBlueprints.PutData(blueprint);
@@ -297,9 +297,9 @@ void Multiwinia::LoadBlueprints()
       auto sb = new MultiwiniaGameParameter(param);
       blueprint->m_params.PutData(sb);
 
-      sb->m_min = iv_atof(in->GetNextToken());
-      sb->m_max = iv_atof(in->GetNextToken());
-      sb->m_default = iv_atof(in->GetNextToken());
+      sb->m_min = atof(in->GetNextToken());
+      sb->m_max = atof(in->GetNextToken());
+      sb->m_default = atof(in->GetNextToken());
       sb->m_change = atoi(in->GetNextToken());
 
       in->ReadLine();
@@ -318,7 +318,7 @@ void Multiwinia::SetGameOptions(int _gameType, int* _params)
 {
   m_gameType = _gameType;
 
-  AppReleaseAssert(s_gameBlueprints.ValidIndex(m_gameType), "Invalid Gametype %d\n", m_gameType);
+  ASSERT_TEXT(s_gameBlueprints.ValidIndex(m_gameType), "Invalid Gametype %d\n", m_gameType);
 
   int numParams = s_gameBlueprints[m_gameType]->m_params.Size();
   memcpy(m_params, _params, numParams * sizeof(int));
@@ -333,7 +333,7 @@ bool Multiwinia::ValidGameOption(int _optionIndex)
 
 void Multiwinia::SetGameOption(int _optionIndex, int _value)
 {
-  AppReleaseAssert(ValidGameOption( _optionIndex ), "Invalid game option %d for game type: %d\n", _optionIndex, m_gameType);
+  ASSERT_TEXT(ValidGameOption( _optionIndex ), "Invalid game option %d for game type: %d\n", _optionIndex, m_gameType);
   m_params[_optionIndex] = _value;
 
   GameOptionsChanged();
@@ -634,10 +634,10 @@ void Multiwinia::AdvanceKingOfTheHill()
       {
         DeclareWinner(winningTeamId);
 
-        AppDebugOut("Declared winner as %d\n", winningTeamId);
+        DebugTrace("Declared winner as %d\n", winningTeamId);
         if (winningTeamId == g_app->m_globalWorld->m_myTeamId)
         {
-          AppDebugOut("Winning team id (%d) is my team id (%)\n", winningTeamId, g_app->m_globalWorld->m_myTeamId);
+          DebugTrace("Winning team id (%d) is my team id (%)\n", winningTeamId, g_app->m_globalWorld->m_myTeamId);
           int secondHighest = 0;
           for (int i = 0; i < NUM_TEAMS; ++i)
           {
@@ -650,11 +650,11 @@ void Multiwinia::AdvanceKingOfTheHill()
               secondHighest = m_teams[i].m_score;
           }
 
-          AppDebugOut("Highest score is %d, secondHighest is %d\n", highestScore, secondHighest);
+          DebugTrace("Highest score is %d, secondHighest is %d\n", highestScore, secondHighest);
 
           if (highestScore > secondHighest * 1.5f)
           {
-            AppDebugOut("Giving achievement!\n");
+            DebugTrace("Giving achievement!\n");
             g_app->GiveAchievement(App::DarwiniaAchievementHailToTheKing);
           }
         }
@@ -1452,7 +1452,7 @@ void Multiwinia::AdvanceCaptureStatue()
         if (m_statueSpawner < 10.0)
           m_statueSpawner = 10.0;
 
-        AppDebugOut("Statue Spawn timer = %d secs\n", static_cast<int>(m_statueSpawner));
+        DebugTrace("Statue Spawn timer = %d secs\n", static_cast<int>(m_statueSpawner));
       }
       else if (m_statueSpawner > 0.0f)
         m_statueSpawner -= 1.0f;
@@ -2239,7 +2239,7 @@ void Multiwinia::AdvanceGracePeriod()
     // 0.99999999991. Which meant the sounds weren't getting triggered.
     static double difference;
     static bool nextTick = false;
-    difference = iv_abs(static_cast<int>(m_gracePeriodTimer) - m_gracePeriodTimer);
+    difference = abs(static_cast<int>(m_gracePeriodTimer) - m_gracePeriodTimer);
 
     if (nextTick)
     {
@@ -2538,7 +2538,7 @@ void Multiwinia::RemoveTeams(int _clientId/*, int _reason */)
           gmw->NewChatMessage(msg, _clientId);
         }
 
-        AppDebugOut("Team %d removed\n", team.m_teamId);
+        DebugTrace("Team %d removed\n", team.m_teamId);
         team.m_teamType = TeamTypeUnused;
         team.m_colourId = -1;
         team.m_teamName = UnicodeString("");
@@ -2546,7 +2546,7 @@ void Multiwinia::RemoveTeams(int _clientId/*, int _reason */)
       }
       else if (GameRunning())
       {
-        AppDebugOut("Team %d replaced with CPU player\n", team.m_teamId);
+        DebugTrace("Team %d replaced with CPU player\n", team.m_teamId);
         UnicodeString playerLeft(LANGUAGEPHRASE("multiwinia_player_left"));
         playerLeft.ReplaceStringFlag('T', team.m_teamName);
 
@@ -4042,10 +4042,10 @@ void Multiwinia::DeclareWinner(int _teamId)
 
 void Multiwinia::CheckMasterAchievement()
 {
-  AppDebugOut("Checking master achievement\n");
+  DebugTrace("Checking master achievement\n");
   if (!g_app->EarnedAchievement(App::DarwiniaAchievementMasterPlayer))
   {
-    AppDebugOut("Player has not yet earned MasterPlayer achievement\n");
+    DebugTrace("Player has not yet earned MasterPlayer achievement\n");
     if (!m_coopMode && m_winner == g_app->m_location->GetMyTeam()->m_teamId)
     {
       for (int i = 0; i < NUM_TEAMS; i++)
@@ -4215,7 +4215,7 @@ void Multiwinia::SaveIFrame(int _clientId, IFrame* _iframe)
   {
     if (m_teams[i].m_clientId == _clientId)
     {
-      AppDebugOut("Multiwinia: Captured IFrame from client %d\n", _clientId);
+      DebugTrace("Multiwinia: Captured IFrame from client %d\n", _clientId);
       m_teams[i].m_iframe = _iframe;
       break;
     }

@@ -114,8 +114,8 @@ void SafeArea::Render( double predictionTime )
         glBegin( GL_LINE_LOOP );
         for( int i = 0; i <= numSteps; ++i )
         {
-            double xDiff = m_size * iv_sin(angle);
-            double zDiff = m_size * iv_cos(angle);
+            double xDiff = m_size * sin(angle);
+            double zDiff = m_size * cos(angle);
             Vector3 pos = m_pos + Vector3(xDiff,5,zDiff);
 	        pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 10.0;
             if( pos.y < 2 ) pos.y = 2;
@@ -128,7 +128,7 @@ void SafeArea::Render( double predictionTime )
     {
 /*
         double angle = g_gameTime * 2.0;
-        Vector3 dif( m_size * iv_sin(angle), 0.0, m_size * iv_cos(angle) );
+        Vector3 dif( m_size * sin(angle), 0.0, m_size * cos(angle) );
         
         Vector3 pos = m_pos + dif;
         pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( pos.x, pos.z ) + 5.0;
@@ -185,7 +185,7 @@ void SafeArea::Read( TextReader *_in, bool _dynamic )
 {
     Building::Read( _in, _dynamic );
 
-    m_size = iv_atof( _in->GetNextToken() );
+    m_size = atof( _in->GetNextToken() );
     m_entitiesRequired = atoi( _in->GetNextToken() );
     m_entityTypeRequired = atoi( _in->GetNextToken() );
 }

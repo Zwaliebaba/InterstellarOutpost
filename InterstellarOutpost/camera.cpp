@@ -238,9 +238,9 @@ void Camera::AdvanceSphereWorldScriptedMode()
   const int screenW = g_app->m_renderer->ScreenW();
 
   auto focusPos = Vector3(0, m_height * -400, 0);
-  focusPos.x += iv_sin(g_gameTime*0.5f) * 4000.0f;
-  focusPos.y += iv_cos(g_gameTime*0.4f) * 2000.0f;
-  focusPos.z += iv_sin(g_gameTime*0.3f) * 4000.0f;
+  focusPos.x += sin(g_gameTime*0.5f) * 4000.0f;
+  focusPos.y += cos(g_gameTime*0.4f) * 2000.0f;
+  focusPos.z += sin(g_gameTime*0.3f) * 4000.0f;
 
   // Set up viewing matrices
   glPushMatrix();
@@ -369,7 +369,7 @@ void Camera::AdvanceSphereWorldIntroMode()
   float factor1 = frameTime * rotateSpeed;
   float factor2 = 1.0f - factor1;
   m_front = m_front * factor2 + targetFront * factor1;
-  m_up.RotateAround(m_front * frameTime * rotateSpeed * iv_sin(runningTime*0.1f+0.4f) * 1.6f);
+  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime*0.1f+0.4f) * 1.6f);
 
   m_pos += m_front * forwardSpeed * frameTime * 62;
 }
@@ -415,7 +415,7 @@ void Camera::AdvanceSphereWorldOutroMode()
   Vector3 targetFront = (targetPos - m_pos) * -1.0f;
   float distance = targetFront.Mag();
 
-  float forwardSpeed = iv_sqrt(m_pos.Mag()) * 4;
+  float forwardSpeed = sqrt(m_pos.Mag()) * 4;
   forwardSpeed = max(forwardSpeed, 1000.0f);
   forwardSpeed = min(forwardSpeed, 2000.0f);
 
@@ -425,7 +425,7 @@ void Camera::AdvanceSphereWorldOutroMode()
   float factor1 = frameTime * rotateSpeed;
   float factor2 = 1.0f - factor1;
   m_vel = m_vel * factor2 + targetFront * factor1;
-  m_up.RotateAround(m_front * frameTime * rotateSpeed * iv_sin(runningTime*0.1f+0.4f) * 0.6f);
+  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime*0.1f+0.4f) * 0.6f);
 
   m_pos -= m_vel * forwardSpeed * frameTime * 62;
 
@@ -472,8 +472,8 @@ void Camera::AdvanceSphereWorldFocusMode()
 
   m_trackVector.RotateAroundY(g_advanceTime * -0.15f);
   m_trackVector.Normalise();
-  float height = iv_sin(g_gameTime * 0.2f) * m_trackHeight;
-  float trackRange = iv_abs(m_trackRange) + iv_sin(g_gameTime * 0.3f) * fabs(m_trackRange) * 0.4f;
+  float height = sin(g_gameTime * 0.2f) * m_trackHeight;
+  float trackRange = abs(m_trackRange) + sin(g_gameTime * 0.3f) * fabs(m_trackRange) * 0.4f;
   Vector3 realTargetPos = m_targetPos + m_trackVector * trackRange;
   realTargetPos.y = -110000 + height;
 
@@ -699,7 +699,7 @@ void Camera::AdvanceFreeMovementMode()
         desiredFront.Normalise();
         Vector3 oldFront = m_front;
         Vector3 desiredRotation = oldFront ^ desiredFront;
-        float amountToRotate = iv_sqrt(advanceTime) * 1.0f;
+        float amountToRotate = sqrt(advanceTime) * 1.0f;
         if (amountToRotate > 1.0f)
           amountToRotate = 1.0f;
         desiredRotation *= amountToRotate;
@@ -768,8 +768,8 @@ void Camera::AdvanceBuildingFocusMode()
 
   m_trackVector.RotateAroundY(g_advanceTime * -0.15f);
   m_trackVector.Normalise();
-  float height = m_trackHeight + iv_sin(g_gameTime * 0.3f) * m_trackHeight * 0.5f;
-  float trackRange = iv_abs(m_trackRange) + iv_sin(g_gameTime * 0.3f) * fabs(m_trackRange) * 0.3f;
+  float height = m_trackHeight + sin(g_gameTime * 0.3f) * m_trackHeight * 0.5f;
+  float trackRange = abs(m_trackRange) + sin(g_gameTime * 0.3f) * fabs(m_trackRange) * 0.3f;
   Vector3 realTargetPos = m_targetPos + m_trackVector * trackRange;
   realTargetPos.y = m_targetPos.y + height;
 
@@ -933,7 +933,7 @@ void Camera::AdvanceAutomaticTracking()
 
   if (m_resettingCameraPos && m_pos.x - m_wantedPos.x < 5.0f && m_pos.y - m_wantedPos.y < 5.0f && m_pos.z - m_wantedPos.z < 5.0f)
   {
-    AppDebugOut("Stopping camera reset\n");
+    DebugTrace("Stopping camera reset\n");
     m_resettingCameraPos = false;
   }
 
@@ -953,13 +953,13 @@ void Camera::UpdateControlVector()
     recalc = true;
   }
 
-  float angle = iv_cos(g_upVector * GetUp());
-  if ((iv_abs(angle) < angleThreshold && !m_skipDirectionCalculation) || !g_inputManager->controlEvent(ControlUnitMove) || recalc)
+  float angle = cos(g_upVector * GetUp());
+  if ((abs(angle) < angleThreshold && !m_skipDirectionCalculation) || !g_inputManager->controlEvent(ControlUnitMove) || recalc)
   {
     m_controlVector = GetRight();
     m_skipDirectionCalculation = false;
   }
-  else if (iv_abs(angle) >= angleThreshold)
+  else if (abs(angle) >= angleThreshold)
     m_skipDirectionCalculation = true;
 }
 
@@ -1107,7 +1107,7 @@ bool AimingBuilding()
 bool FiddlingWithOfficer()
 {
   bool retVal = false;
-  /*AppDebugOut("FIDDLING: %s, %s, %s\n", 
+  /*DebugTrace("FIDDLING: %s, %s, %s\n", 
     g_app->m_location ? "location" : "no location",
     g_app->m_globalWorld ? "global world" : "no global world",
     g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD ? "gamepad" : "not gamepad");
@@ -1124,12 +1124,12 @@ bool FiddlingWithOfficer()
   static bool firstTime = true;
   if (firstTime)
   {
-    AppDebugOut("Return value of fiddlingwithofficer is now %s\n", retVal ? "true" : "false");
+    DebugTrace("Return value of fiddlingwithofficer is now %s\n", retVal ? "true" : "false");
     firstTime = false;
   }
   else if (lastRet != retVal)
   {
-    AppDebugOut("Return value of fiddlingwithofficer is now %s\n", retVal ? "true" : "false");
+    DebugTrace("Return value of fiddlingwithofficer is now %s\n", retVal ? "true" : "false");
     lastRet = retVal;
   }
   return retVal;
@@ -1308,8 +1308,8 @@ void Camera::RotateTowardsEntity(Entity* entity)
   h /= 2;
 
   // Distance from centre, normalised
-  w = iv_abs(w - screenPosX) / w;
-  h = iv_abs(h - screenPosY) / h;
+  w = abs(w - screenPosX) / w;
+  h = abs(h - screenPosY) / h;
 
   float factor1 = (g_advanceTime * 2.0f) + sqrt(w * w + h * h) / 10;
   if (factor1 > 1.0f)
@@ -1875,7 +1875,7 @@ Camera::Camera()
     m_resettingCameraPos(false),
     m_skipDirectionCalculation(false)
 {
-  m_cosFov = iv_cos(m_fov / 180.0f * M_PI);
+  m_cosFov = cos(m_fov / 180.0f * M_PI);
   m_pos = Vector3(1000.0f, //g_app->m_location->m_landscape.GetWorldSizeX() / 2.0f, 
                   500.0f, 1000.0f);//g_app->m_location->m_landscape.GetWorldSizeZ() / 2.0f);
 
@@ -1905,8 +1905,8 @@ void Camera::CreateCameraShake(float _intensity) { m_cameraShake = max(m_cameraS
 
 void Camera::SetupProjectionMatrix(float _nearPlane, float _farPlane)
 {
-  //AppDebugAssert(m_fov > 0.0f);
-  //AppDebugAssert(m_fov < 180.0f);
+  //DEBUG_ASSERT(m_fov > 0.0f);
+  //DEBUG_ASSERT(m_fov < 180.0f);
 
   clamp(m_fov, 1, 180);
 
@@ -1914,7 +1914,7 @@ void Camera::SetupProjectionMatrix(float _nearPlane, float _farPlane)
   g_app->m_renderer->SetupProjMatrixFor3D();
 
   float fovRadians = m_fov * M_PI / 180.0f;
-  m_cosFov = iv_cos(fovRadians);
+  m_cosFov = cos(fovRadians);
 
   // m_fov is actually the vertical fov. We need a fov covering
   // the long diagonal of the screen for visibility checking.
@@ -1925,23 +1925,23 @@ void Camera::SetupProjectionMatrix(float _nearPlane, float _farPlane)
   float screenHHalf = screenH / 2.0;
 
   // Distance from camera to top-centre and bottom-centre of screen 
-  float dtc = screenHHalf / iv_sin(fovRadians/2.0);
+  float dtc = screenHHalf / sin(fovRadians/2.0);
 
   // Distance from camera to any corner of the screen
-  float dc = iv_sqrt(dtc*dtc + screenWHalf*screenWHalf);
+  float dc = sqrt(dtc*dtc + screenWHalf*screenWHalf);
 
   // Half distance from one corner of the screen to the diagonally opposite corner
-  float ddHalf = iv_sqrt(screenW * screenW + screenH * screenH) / 2.0;
+  float ddHalf = sqrt(screenW * screenW + screenH * screenH) / 2.0;
 
-  m_maxFovRadians = 2.0 * iv_asin(ddHalf/dc);
+  m_maxFovRadians = 2.0 * asin(ddHalf/dc);
 }
 
 void Camera::SetupModelviewMatrix()
 {
   float dot = m_front * m_up;
-  AppDebugAssert(NearlyEquals(m_front.MagSquared(), 1.0f));
-  //AppDebugAssert(NearlyEquals(m_up.MagSquared(), 1.0f));
-  AppDebugAssert(NearlyEquals(dot, 0.0f));
+  DEBUG_ASSERT(NearlyEquals(m_front.MagSquared(), 1.0f));
+  //DEBUG_ASSERT(NearlyEquals(m_up.MagSquared(), 1.0f));
+  DEBUG_ASSERT(NearlyEquals(dot, 0.0f));
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
@@ -1970,8 +1970,8 @@ bool Camera::SphereInViewFrustum(const Vector3& _centre, float _radius)
   if (distance < _radius)
     return true;
 
-  float angularSize = iv_asin(_radius / distance);
-  float angle = iv_acos(dirToPos.Normalise() * m_front);
+  float angularSize = asin(_radius / distance);
+  float angle = acos(dirToPos.Normalise() * m_front);
 
   return angle - angularSize <= m_maxFovRadians / 2;
 }
@@ -2074,7 +2074,7 @@ void Camera::AdvanceComponentMouseWheelHeight()
     if (landheight < MIN_HEIGHT)
       landheight = MIN_HEIGHT;
     float altitude = m_height - landheight;
-    m_height += delta * 2.0f * iv_sqrt(fabsf(altitude));
+    m_height += delta * 2.0f * sqrt(fabsf(altitude));
 
     if (m_mode == ModeTurretAim)
     {
@@ -2267,7 +2267,7 @@ void Camera::Advance()
 
   ASSERT_VECTOR3_IS_SANE(m_pos);
   float dot = m_front * m_up;
-  AppDebugAssert(NearlyEquals(dot, 0.0f));
+  DEBUG_ASSERT(NearlyEquals(dot, 0.0f));
 
   g_app->m_userInput->RecalcMousePos3d();
 
@@ -2305,7 +2305,7 @@ void Camera::SetNextDebugMode()
 
 void Camera::RequestMode(int _mode)
 {
-  AppDebugAssert(_mode >= 0 && _mode < ModeNumModes);
+  DEBUG_ASSERT(_mode >= 0 && _mode < ModeNumModes);
   int screenW = g_app->m_renderer->ScreenW();
   int screenH = g_app->m_renderer->ScreenH();
 

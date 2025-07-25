@@ -97,7 +97,7 @@ void BoundedArray<T>::Initialise(BoundedArray &_otherArray)
 template <class T>
 T &BoundedArray<T>::operator [] (unsigned int _index)
 {
-	AppAssertArgs(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
+	ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
 	return m_data[_index];
 }
 
@@ -105,7 +105,7 @@ T &BoundedArray<T>::operator [] (unsigned int _index)
 template <class T>
 T const &BoundedArray<T>::operator [] (unsigned int _index) const
 {
-	AppAssertArgs(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
+	ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
 	return m_data[_index];
 }
 

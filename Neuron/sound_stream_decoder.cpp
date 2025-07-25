@@ -19,7 +19,7 @@ SoundStreamDecoder::SoundStreamDecoder(BinaryReader* _in)
     ReadWavHeader();
   }
   else
-    AppReleaseAssert(0, "Unknown sound file format %s", m_in->m_filename.c_str());
+    ASSERT_TEXT(0, "Unknown sound file format %s", m_in->m_filename.c_str());
 }
 
 SoundStreamDecoder::~SoundStreamDecoder() { delete m_in; }
@@ -133,12 +133,12 @@ unsigned int SoundStreamDecoder::Read(signed short* _data, unsigned int _numSamp
 {
   switch (m_fileType)
   {
-    case TypeUnknown: AppReleaseAssert(0, "Unknown format of sound file %s", m_in->m_filename.c_str());
+    case TypeUnknown: ASSERT_TEXT(0, "Unknown format of sound file %s", m_in->m_filename.c_str());
     case TypeWav:
       return ReadWavData(_data, _numSamples);
   }
 
-  AppDebugAssert(false);
+  DEBUG_ASSERT(false);
   return 0;
 }
 

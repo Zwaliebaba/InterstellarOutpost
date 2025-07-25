@@ -24,15 +24,15 @@ DisplayList::DisplayList( std::vector<Command *> const &_commands, std::vector<C
 		HRESULT hr = g_pd3dDeviceActual->CreateVertexBuffer(
 			vbSize, D3DUSAGE_WRITEONLY|(g_supportsHwVertexProcessing?0:D3DUSAGE_SOFTWAREPROCESSING), 0, D3DPOOL_MANAGED, &m_pVertexBuffer, NULL );
 
-		AppDebugAssert( hr != D3DERR_INVALIDCALL );
-		AppDebugAssert( hr != D3DERR_OUTOFVIDEOMEMORY );
-		AppDebugAssert( hr != E_OUTOFMEMORY );
-		AppDebugAssert( hr == D3D_OK );
+		DEBUG_ASSERT( hr != D3DERR_INVALIDCALL );
+		DEBUG_ASSERT( hr != D3DERR_OUTOFVIDEOMEMORY );
+		DEBUG_ASSERT( hr != E_OUTOFMEMORY );
+		DEBUG_ASSERT( hr == D3D_OK );
 
 		void *vbData = NULL;
 		
 		hr = m_pVertexBuffer->Lock(0, 0, &vbData, 0/*D3DLOCK_DISCARD*/ );
-		AppDebugAssert( hr == D3D_OK );
+		DEBUG_ASSERT( hr == D3D_OK );
 
 		memcpy( vbData, &_vertices[0], vbSize );
 		m_pVertexBuffer->Unlock();

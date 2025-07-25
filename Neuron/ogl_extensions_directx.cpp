@@ -56,7 +56,7 @@ void __stdcall glDeleteBuffersD3D (GLsizei _howmany, const GLuint *_buffers)
 void __stdcall glBindBufferD3D (GLenum _target, GLuint _bufferId)
 {
 	// Index buffers not supported for now
-	AppDebugAssert( _target == GL_ARRAY_BUFFER_ARB );
+	DEBUG_ASSERT( _target == GL_ARRAY_BUFFER_ARB );
 
 	if (_bufferId > 0) 
 		g_currentVertexBuffer = &s_vertexBuffers[_bufferId];
@@ -67,10 +67,10 @@ void __stdcall glBindBufferD3D (GLenum _target, GLuint _bufferId)
 void __stdcall glBufferDataD3D (GLenum _target, GLsizeiptrARB _size, const GLvoid *_data, GLenum _usage)
 {
 	// Index buffers not supported for now
-	AppDebugAssert( _target == GL_ARRAY_BUFFER_ARB );
+	DEBUG_ASSERT( _target == GL_ARRAY_BUFFER_ARB );
 
 	// Ensure that glBindBufferD3D has been called already
-	AppDebugAssert( g_currentVertexBuffer != NULL );
+	DEBUG_ASSERT( g_currentVertexBuffer != NULL );
 
 	IDirect3DVertexBuffer9	*& buffer = *g_currentVertexBuffer;
 
@@ -82,15 +82,15 @@ void __stdcall glBufferDataD3D (GLenum _target, GLsizeiptrARB _size, const GLvoi
 	HRESULT hr = g_pd3dDeviceActual->CreateVertexBuffer(
 		_size, D3DUSAGE_WRITEONLY|(g_supportsHwVertexProcessing?0:D3DUSAGE_SOFTWAREPROCESSING), 0, D3DPOOL_MANAGED, &buffer, NULL );
 
-	AppDebugAssert( hr != D3DERR_INVALIDCALL );
-	AppDebugAssert( hr != D3DERR_OUTOFVIDEOMEMORY );
-	AppDebugAssert( hr != E_OUTOFMEMORY );
-	AppDebugAssert( hr == D3D_OK );
+	DEBUG_ASSERT( hr != D3DERR_INVALIDCALL );
+	DEBUG_ASSERT( hr != D3DERR_OUTOFVIDEOMEMORY );
+	DEBUG_ASSERT( hr != E_OUTOFMEMORY );
+	DEBUG_ASSERT( hr == D3D_OK );
 
 	// Copy the data in
 	void *vbData = NULL;	
 	hr = buffer->Lock(0, 0, &vbData, 0/*D3DLOCK_DISCARD*/ );
-	AppDebugAssert( hr == D3D_OK );
+	DEBUG_ASSERT( hr == D3D_OK );
 
 	memcpy( vbData, _data, _size);
 	buffer->Unlock();

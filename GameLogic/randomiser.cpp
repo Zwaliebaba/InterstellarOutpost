@@ -67,7 +67,7 @@ void Randomiser::Render( double _predictionTime )
 {
     double area = RANDOMISER_RANGE;
     double angle = g_gameTime * 3.0;
-    Vector3 dif( area * iv_sin(angle), 0.0, area * iv_cos(angle) );
+    Vector3 dif( area * sin(angle), 0.0, area * cos(angle) );
 
     int teamId = rand() % NUM_TEAMS;
     RGBAColour col = g_app->m_location->m_teams[teamId]->m_colour;

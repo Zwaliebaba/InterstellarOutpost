@@ -204,7 +204,7 @@ public:
 		// Make sure lenSqrd not too small, otherwise +/- INF results
 		if( lenSqrd > 0.0000000001 ) 
 		{
-			double invLen = 1.0 / iv_sqrt(lenSqrd);
+			double invLen = 1.0 / sqrt(lenSqrd);
 			x *= invLen;
 			y *= invLen;
 			z *= invLen;
@@ -244,7 +244,7 @@ public:
 
 	double Mag() const
 	{
-		return iv_sqrt(x * x + y * y + z * z);
+		return sqrt(x * x + y * y + z * z);
 	}
 
 	double MagSquared() const
@@ -255,7 +255,7 @@ public:
 	void HorizontalAndNormalise()
 	{
 		y = 0.0;
-		double invLength = 1.0 / iv_sqrt(x * x + z * z);
+		double invLength = 1.0 / sqrt(x * x + z * z);
 		x *= invLength;
 		z *= invLength;
 	}

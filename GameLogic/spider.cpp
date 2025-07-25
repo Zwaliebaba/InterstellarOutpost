@@ -84,7 +84,7 @@ Spider::Spider()
 	//m_shape = g_app->mresource->GetShape("spider.shp");
     //const char eggLayName[] = "MarkerEggLay";
     //m_eggLay = m_shape->m_rootFragment->LookupMarker( eggLayName );
-    //AppReleaseAssert( m_eggLay, "Spider: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggLayName, m_shape->m_name );
+    //ASSERT_TEXT( m_eggLay, "Spider: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggLayName, m_shape->m_name );
 
 	m_parameters[0].m_legLift = 3.0;
 	m_parameters[0].m_idealLegSlope = 2.6;
@@ -125,7 +125,7 @@ void Spider::Begin()
     SetShape("spider.shp", true);
     const char eggLayName[] = "MarkerEggLay";
     m_eggLay = m_shape->m_rootFragment->LookupMarker( eggLayName );
-    AppReleaseAssert( m_eggLay, "Spider: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggLayName, m_shape->m_name );
+    ASSERT_TEXT( m_eggLay, "Spider: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggLayName, m_shape->m_name );
 
     
 	// Initialise legs
@@ -272,8 +272,8 @@ void Spider::UpdateLegs()
 	int stage = 0;
 	for (int i = 1; i < 3; ++i)
 	{
-		double diffBest = iv_abs(m_vel.Mag() - m_parameters[stage].m_idealSpeed);
-		double diffCurrent = iv_abs(m_vel.Mag() - m_parameters[i].m_idealSpeed);
+		double diffBest = abs(m_vel.Mag() - m_parameters[stage].m_idealSpeed);
+		double diffCurrent = abs(m_vel.Mag() - m_parameters[i].m_idealSpeed);
 		if (diffCurrent < diffBest)
 		{
 			stage = i;
@@ -345,7 +345,7 @@ void Spider::DetectCollisions()
 		{
             int randomNeighbourIndex = syncrand() % numFound;
 		    Entity *entity = g_app->m_location->GetEntity(s_neighbours[randomNeighbourIndex]);
-		    AppDebugAssert(entity);
+		    DEBUG_ASSERT(entity);
 		    Vector3 toNeighbour = m_pos - entity->m_pos;
 		    toNeighbour.y = 0.0;
 		    toNeighbour.Normalise();
@@ -468,7 +468,7 @@ bool Spider::AdvanceAttack()
         }
         else
         {
-            double force = iv_sqrt(distance) * 24.0;
+            double force = sqrt(distance) * 24.0;
             //if( force > 130.0 ) force = 130.0;
 
             Vector3 up = ( m_pounceTarget - m_pos ).Normalise();
@@ -787,8 +787,8 @@ void Spider::Render(double _predictionTime)
     if( m_renderDamaged )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
-        if( frand() > 0.5 ) mat.r *= ( 1.0 + iv_sin(timeIndex) * 0.5 );
-        else                 mat.u *= ( 1.0 + iv_sin(timeIndex) * 0.5 );    
+        if( frand() > 0.5 ) mat.r *= ( 1.0 + sin(timeIndex) * 0.5 );
+        else                 mat.u *= ( 1.0 + sin(timeIndex) * 0.5 );    
         glEnable( GL_BLEND );
         glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR );
     }

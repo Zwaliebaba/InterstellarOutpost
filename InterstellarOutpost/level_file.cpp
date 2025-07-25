@@ -77,7 +77,7 @@ int CamAnimNode::GetTransitModeId(char const *_word)
 
 char const *CamAnimNode::GetTransitModeName(int _modeId)
 {
-	AppDebugAssert(_modeId >= 0 && _modeId < TransitionNumModes);
+	DEBUG_ASSERT(_modeId >= 0 && _modeId < TransitionNumModes);
 	return g_transitionModeNames[_modeId];
 }
 
@@ -115,7 +115,7 @@ void LevelFile::ParseMissionFile(char const *_filename)
         in = g_app->m_resource->GetTextReader(fullFilename);
     }
 
-	AppReleaseAssert(in && in->IsOpen(), "Invalid level specified");
+	ASSERT_TEXT(in && in->IsOpen(), "Invalid level specified");
 
 	while(in->ReadLine())
     {
@@ -127,7 +127,7 @@ void LevelFile::ParseMissionFile(char const *_filename)
 			stricmp("LandFlattenAreas_StartDefinition", word) == 0 ||
 			stricmp("Lights_StartDefinition", word) == 0)
 		{
-			AppDebugAssert(0);
+			DEBUG_ASSERT(0);
 		}
 		else if (stricmp("CameraMounts_StartDefinition", word) == 0)
 		{
@@ -168,7 +168,7 @@ void LevelFile::ParseMissionFile(char const *_filename)
 		else
 		{
 			// Looks like a damaged level file
-			AppDebugAssert(0);
+			DEBUG_ASSERT(0);
 		}
     }
 	
@@ -246,7 +246,7 @@ void LevelFile::ParseMapFile( TextReader *in )
 		}
 		else
 		{
-			AppDebugAssert(0);
+			DEBUG_ASSERT(0);
 		}
     }
 }
@@ -261,7 +261,7 @@ void LevelFile::ParseMapFile(char const *_levelFilename)
         sprintf( fullFilename, "%s%s", g_app->GetMapDirectory(), _levelFilename );
         in = new TextFileReader( fullFilename );
     }
-	AppReleaseAssert(in && in->IsOpen(), "Invalid map file specified\n");
+	ASSERT_TEXT(in && in->IsOpen(), "Invalid map file specified\n");
 
     ParseMapFile( in );
 
@@ -286,28 +286,28 @@ void LevelFile::ParseCameraMounts(TextReader *_in)
 		
 		// Read pos
 		word = _in->GetNextToken();
-		cmnt->m_pos.x = iv_atof(word);
+		cmnt->m_pos.x = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_pos.y = iv_atof(word);
+		cmnt->m_pos.y = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_pos.z = iv_atof(word);
+		cmnt->m_pos.z = atof(word);
 
 		// Read front
 		word = _in->GetNextToken();
-		cmnt->m_front.x = iv_atof(word);
+		cmnt->m_front.x = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_front.y = iv_atof(word);
+		cmnt->m_front.y = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_front.z = iv_atof(word);
+		cmnt->m_front.z = atof(word);
 		cmnt->m_front.Normalise();
 
 		// Read up
 		word = _in->GetNextToken();
-		cmnt->m_up.x = iv_atof(word);
+		cmnt->m_up.x = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_up.y = iv_atof(word);
+		cmnt->m_up.y = atof(word);
 		word = _in->GetNextToken();
-		cmnt->m_up.z = iv_atof(word);
+		cmnt->m_up.z = atof(word);
 		cmnt->m_up.Normalise();
 
 		m_cameraMounts.PutData(cmnt);
@@ -340,7 +340,7 @@ void LevelFile::ParseCameraAnims(TextReader *_in)
 
 			// Read camera mode
 			node->m_transitionMode = CamAnimNode::GetTransitModeId(word);
-			AppReleaseAssert(node->m_transitionMode >= 0 &&
+			ASSERT_TEXT(node->m_transitionMode >= 0 &&
 						  node->m_transitionMode < Camera::ModeNumModes,
 						  "Bad camera animation camera mode in level file %s", m_missionFilename);
 			
@@ -349,14 +349,14 @@ void LevelFile::ParseCameraAnims(TextReader *_in)
 			node->m_mountName = _strdup(word);
 			if (stricmp(node->m_mountName, MAGIC_MOUNT_NAME_START_POS))
 			{
-				AppReleaseAssert(GetCameraMount(node->m_mountName),
+				ASSERT_TEXT(GetCameraMount(node->m_mountName),
 						  "Bad camera animation mount name in level file %s", m_missionFilename);
 			}
 
 			// Read time
 			word = _in->GetNextToken();
-			node->m_duration = iv_atof(word);
-			AppReleaseAssert(node->m_duration >= 0.0 &&
+			node->m_duration = atof(word);
+			ASSERT_TEXT(node->m_duration >= 0.0 &&
 						  node->m_duration < 60.0,
 						  "Bad camera animation transition time in level file %s", m_missionFilename);
 
@@ -369,7 +369,7 @@ void LevelFile::ParseCameraAnims(TextReader *_in)
 
 void LevelFile::ParseLeaderboardStats(TextReader *_in)
 {
-	AppDebugOut("Parsing LeaderboardStats_StartDefinition\n");
+	DebugTrace("Parsing LeaderboardStats_StartDefinition\n");
 	while( _in->ReadLine() )
     {
         if( !_in->TokenAvailable() ) continue;
@@ -377,26 +377,26 @@ void LevelFile::ParseLeaderboardStats(TextReader *_in)
 
 		if( stricmp("LeaderboardStats_EndDefinition", word ) == 0 )
 		{
-			AppDebugOut("Done parsing leaderboardstats info\n");
+			DebugTrace("Done parsing leaderboardstats info\n");
 			return;
 		}
         else if( stricmp( "Time", word ) == 0 )
         {
 			char* restOLine = _in->GetRestOfLine();
-			AppDebugOut("Rest of line is %s\n", restOLine);
+			DebugTrace("Rest of line is %s\n", restOLine);
 			sscanf(restOLine, "%f", &m_leaderboardLevelTime);
 			m_lastLeaderboardLevelTime = m_leaderboardLevelTime;
-			AppDebugOut("Time %f\n", m_leaderboardLevelTime);
+			DebugTrace("Time %f\n", m_leaderboardLevelTime);
 		}
 		else if( stricmp( "Kills", word ) == 0 )
 		{
 			sscanf(_in->GetRestOfLine(), "%d", &(g_app->m_location->m_teams[2]->m_teamKills));
-			AppDebugOut("Kills %d\n", g_app->m_location->m_teams[2]->m_teamKills);
+			DebugTrace("Kills %d\n", g_app->m_location->m_teams[2]->m_teamKills);
 		}
 		else if( stricmp( "Survivors", word ) == 0 )
 		{
 			// Should not need survivors as that is in g_app->m_location->m_teams[0]->m_others.NumUsed();
-			AppDebugOut("Survivors\n");
+			DebugTrace("Survivors\n");
 		}
 	}
 }
@@ -612,7 +612,7 @@ void LevelFile::ParseBuildings(TextReader *_in, bool _dynamic)
 			Building *existingBuilding = GetBuilding(uniqueId);
 			if (existingBuilding)
 			{
-				AppReleaseAssert(0,
+				ASSERT_TEXT(0,
 					"%s UniqueId was not unique in %s", 
 					Building::GetTypeName(existingBuilding->m_type),
 					_in->GetFilename());
@@ -625,7 +625,7 @@ void LevelFile::ParseBuildings(TextReader *_in, bool _dynamic)
                 building->m_type == Building::TypeIncubator ||
                 building->m_type == Building::TypeFenceSwitch )
 			{
-                AppReleaseAssert(building->m_isGlobal, "Non-global %s found in %s", 
+                ASSERT_TEXT(building->m_isGlobal, "Non-global %s found in %s", 
                                 Building::GetTypeName(building->m_type), _in->GetFilename());
 			}
             
@@ -691,17 +691,17 @@ void LevelFile::ParseInstantUnits(TextReader *_in)
 		iu->m_type = entityType;		
 
         iu->m_teamId    = atoi(_in->GetNextToken());
-		iu->m_posX      = iv_atof(_in->GetNextToken());
-		iu->m_posZ      = iv_atof(_in->GetNextToken());
+		iu->m_posX      = atof(_in->GetNextToken());
+		iu->m_posZ      = atof(_in->GetNextToken());
 		iu->m_number    = atoi(_in->GetNextToken());
         iu->m_inAUnit   = atoi(_in->GetNextToken()) ? true : false;        
     	iu->m_state     = atoi(_in->GetNextToken());	   
-        iu->m_spread    = iv_atof(_in->GetNextToken());
+        iu->m_spread    = atof(_in->GetNextToken());
         
         if( _in->TokenAvailable() )
         {
-            iu->m_waypointX = iv_atof(_in->GetNextToken());
-            iu->m_waypointZ = iv_atof(_in->GetNextToken());
+            iu->m_waypointX = atof(_in->GetNextToken());
+            iu->m_waypointZ = atof(_in->GetNextToken());
         }
 
         if( _in->TokenAvailable() )
@@ -737,7 +737,7 @@ void LevelFile::ParseInstantUnits(TextReader *_in)
 			else 
 			{
 				if( loadDifficultyFactor > 1.0 )
-					iu->m_spread *= iv_pow(1.2, g_app->m_difficultyLevel / 5.0);
+					iu->m_spread *= pow(1.2, g_app->m_difficultyLevel / 5.0);
 			}
 
 		}
@@ -768,7 +768,7 @@ void LevelFile::ParseLandscapeData(TextReader *_in)
 
         if (stricmp("cellSize", word) == 0 )
         {
-            m_landscape.m_cellSize = iv_atof(secondWord);
+            m_landscape.m_cellSize = atof(secondWord);
         }
         else if (stricmp("worldSizeX", word) == 0 )
         {
@@ -780,7 +780,7 @@ void LevelFile::ParseLandscapeData(TextReader *_in)
         }
         else if (stricmp("outsideHeight", word) == 0)
         {
-            m_landscape.m_outsideHeight = iv_atof(secondWord);
+            m_landscape.m_outsideHeight = atof(secondWord);
         }
         else if( stricmp( "maxHeight", word ) == 0 )
         {
@@ -824,7 +824,7 @@ void LevelFile::ParseLandscapeTiles(TextReader *_in)
 		def->m_posX = atoi(word);
 		
 		word = _in->GetNextToken();
-		def->m_posY = (double)iv_atof(word);
+		def->m_posY = (double)atof(word);
 		
 		word = _in->GetNextToken();
 		def->m_posZ = atoi(word);
@@ -833,13 +833,13 @@ void LevelFile::ParseLandscapeTiles(TextReader *_in)
 		def->m_size = atoi(word);
 		
 		word = _in->GetNextToken();
-        def->m_fractalDimension = (double)iv_atof(word);
+        def->m_fractalDimension = (double)atof(word);
 
 		word = _in->GetNextToken();
-        def->m_heightScale = (double)iv_atof(word);
+        def->m_heightScale = (double)atof(word);
 
 		word = _in->GetNextToken();
-        def->m_desiredHeight = (double)iv_atof(word);
+        def->m_desiredHeight = (double)atof(word);
 
 		word = _in->GetNextToken();
         def->m_generationMethod = atoi(word);
@@ -848,7 +848,7 @@ void LevelFile::ParseLandscapeTiles(TextReader *_in)
         def->m_randomSeed = atoi(word);
 		
 		word = _in->GetNextToken();
-		def->m_lowlandSmoothingFactor = (double)iv_atof(word);
+		def->m_lowlandSmoothingFactor = (double)atof(word);
 
         word = _in->GetNextToken();
         int guidePower = atoi(word);
@@ -879,23 +879,23 @@ void LevelFile::ParseLandFlattenAreas(TextReader *_in)
 		LandscapeFlattenArea *def = new LandscapeFlattenArea();
 		m_landscape.m_flattenAreas.PutDataAtEnd(def);
 		
-        def->m_centre.x = (double)iv_atof(word);
+        def->m_centre.x = (double)atof(word);
 
         word = _in->GetNextToken();
-		def->m_centre.y = (double)iv_atof(word);
+		def->m_centre.y = (double)atof(word);
 
         word = _in->GetNextToken();
-        def->m_centre.z = (double)iv_atof(word);
+        def->m_centre.z = (double)atof(word);
         
 		word = _in->GetNextToken();
-        def->m_size = (double)iv_atof(word);
+        def->m_size = (double)atof(word);
 
         if( _in->TokenAvailable() )
         {
             def->m_flattenType = atoi(_in->GetNextToken());
 
             word = _in->GetNextToken();
-            def->m_heightThreshold = (double)iv_atof(word);
+            def->m_heightThreshold = (double)atof(word);
         }
         else
         {
@@ -934,24 +934,24 @@ void LevelFile::ParseLights(TextReader *_in)
 		Light *light = new Light;
 		m_lights.PutData(light);
 
-		light->m_front[0] = iv_atof(word);
+		light->m_front[0] = atof(word);
 
 		word = _in->GetNextToken();
-		light->m_front[1] = iv_atof(word);
+		light->m_front[1] = atof(word);
 
 		word = _in->GetNextToken();
-		light->m_front[2] = iv_atof(word);
+		light->m_front[2] = atof(word);
 		light->m_front[3] = 0.0;	// Set to be an infinitely distant light
 		light->Normalise();
 
 		word = _in->GetNextToken();
-		light->m_colour[0] = iv_atof(word);
+		light->m_colour[0] = atof(word);
 
 		word = _in->GetNextToken();
-		light->m_colour[1] = iv_atof(word);
+		light->m_colour[1] = atof(word);
 
 		word = _in->GetNextToken();
-		light->m_colour[2] = iv_atof(word);
+		light->m_colour[2] = atof(word);
 		light->m_colour[3] = 0.0;
  	}
 }
@@ -967,7 +967,7 @@ void LevelFile::ParseRoute(TextReader *_in, int _id)
 		char *word = _in->GetNextToken(); 
 
 		if (stricmp("end", word) == 0) break;
-		AppDebugAssert(isdigit(word[0]));
+		DEBUG_ASSERT(isdigit(word[0]));
 
 		int type = atoi(word);
 		Vector3 pos;
@@ -976,13 +976,13 @@ void LevelFile::ParseRoute(TextReader *_in, int _id)
 		switch (type)
 		{
 			case WayPoint::TypeGroundPos:
-				pos.x = iv_atof(_in->GetNextToken());
-				pos.z = iv_atof(_in->GetNextToken());
+				pos.x = atof(_in->GetNextToken());
+				pos.z = atof(_in->GetNextToken());
 				break;
 			case WayPoint::Type3DPos:
-				pos.x = iv_atof(_in->GetNextToken());
-				pos.y = iv_atof(_in->GetNextToken());
-				pos.z = iv_atof(_in->GetNextToken());
+				pos.x = atof(_in->GetNextToken());
+				pos.y = atof(_in->GetNextToken());
+				pos.z = atof(_in->GetNextToken());
 				break;
 			case WayPoint::TypeBuilding:
 				buildingId = atoi(_in->GetNextToken());
@@ -1017,7 +1017,7 @@ void LevelFile::ParseRoutes(TextReader *_in)
 		{
 			word = _in->GetNextToken(); 
 			int id = atoi(word);
-			AppDebugAssert(id >= 0 && id < 10000);
+			DEBUG_ASSERT(id >= 0 && id < 10000);
 			ParseRoute(_in, id);
 		}
 	}
@@ -1037,13 +1037,13 @@ void LevelFile::ParsePrimaryObjectives(TextReader *_in)
 
         GlobalEventCondition *condition = new GlobalEventCondition;
 		condition->m_type = condition->GetType(word);
-        AppDebugAssert( condition->m_type != -1 );
+        DEBUG_ASSERT( condition->m_type != -1 );
 
 		switch (condition->m_type)
 		{
             case GlobalEventCondition::AlwaysTrue:
             case GlobalEventCondition::NotInLocation:
-				AppDebugAssert(false);
+				DEBUG_ASSERT(false);
                 break;
             
 			case GlobalEventCondition::BuildingOffline:
@@ -1052,13 +1052,13 @@ void LevelFile::ParsePrimaryObjectives(TextReader *_in)
 				//condition->m_locationId = g_app->m_globalWorld->GetLocationIdFromMapFilename( m_mapFilename );
                 condition->m_locationId = g_app->m_globalWorld->GetLocationId( _in->GetNextToken() );
 				condition->m_id = atoi( _in->GetNextToken() );
-                AppDebugAssert( condition->m_locationId != -1 );
+                DEBUG_ASSERT( condition->m_locationId != -1 );
 				break;
 			}
 
             case GlobalEventCondition::ResearchOwned:
                 condition->m_id = GlobalResearch::GetType( _in->GetNextToken() );
-                AppDebugAssert( condition->m_id != -1 );
+                DEBUG_ASSERT( condition->m_id != -1 );
                 break;
                 
             case GlobalEventCondition::DebugKey:
@@ -2040,13 +2040,13 @@ void LevelFile::ParseRunningPrograms(TextReader *_in)
         program->m_count        = atoi( _in->GetNextToken() );
         program->m_state        = atoi( _in->GetNextToken() );
         program->m_data         = atoi( _in->GetNextToken() );
-        program->m_waypointX    = iv_atof( _in->GetNextToken() );
-        program->m_waypointZ    = iv_atof( _in->GetNextToken() );
+        program->m_waypointX    = atof( _in->GetNextToken() );
+        program->m_waypointZ    = atof( _in->GetNextToken() );
 
         for( int i = 0; i < program->m_count; ++i )
         {
-            program->m_positionX[i] = iv_atof( _in->GetNextToken() );
-            program->m_positionZ[i] = iv_atof( _in->GetNextToken() );
+            program->m_positionX[i] = atof( _in->GetNextToken() );
+            program->m_positionZ[i] = atof( _in->GetNextToken() );
             program->m_health[i]    = atoi( _in->GetNextToken() );
         }
 
@@ -2182,7 +2182,7 @@ void LevelFile::WriteLeaderboardStats(TextWriter *_out )
 
 	unsigned int maxTime = 3599999;
 
-	AppDebugOut("%sCompleted all primary objective (time %u)\n", 
+	DebugTrace("%sCompleted all primary objective (time %u)\n", 
 		completedAllPrimaryObjectives ? "" : "!",
 		completedAllPrimaryObjectives ? 
 			(unsigned int)g_app->m_location->m_levelFile->m_leaderboardLevelTime :
@@ -2194,10 +2194,10 @@ void LevelFile::WriteLeaderboardStats(TextWriter *_out )
 
 	g_app->m_globalWorld->m_spLevelTimes[index] = min(time,g_app->m_globalWorld->m_spLevelTimes[index]) ;
 
-	AppDebugOut("LeaderboardStats_StartDefinition\n");
-	AppDebugOut("\tTime %u\n", g_app->m_globalWorld->m_spLevelTimes[index] );
-	AppDebugOut("\tKills %d\n", g_app->m_location->m_teams[2]->m_teamKills);
-	AppDebugOut("\tSurvivors %d\n", g_app->m_location->m_teams[0]->m_others.NumUsed());
+	DebugTrace("LeaderboardStats_StartDefinition\n");
+	DebugTrace("\tTime %u\n", g_app->m_globalWorld->m_spLevelTimes[index] );
+	DebugTrace("\tKills %d\n", g_app->m_location->m_teams[2]->m_teamKills);
+	DebugTrace("\tSurvivors %d\n", g_app->m_location->m_teams[0]->m_others.NumUsed());
 
 	_out->printf("LeaderboardStats_StartDefinition\n");
 	_out->printf("\tTime %f\n", g_app->m_globalWorld->m_spLevelTimes[index] );
@@ -2205,7 +2205,7 @@ void LevelFile::WriteLeaderboardStats(TextWriter *_out )
 	_out->printf("\tSurvivors %d\n", g_app->m_location->m_teams[0]->m_others.NumUsed());
 	_out->printf("LeaderboardStats_EndDefinition\n");
 
-	AppDebugOut("LeaderboardStats_EndDefinition\n");
+	DebugTrace("LeaderboardStats_EndDefinition\n");
 }
 
 void LevelFile::WriteMultiwiniaOptions(TextWriter *_out )

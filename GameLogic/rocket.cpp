@@ -49,7 +49,7 @@ FuelBuilding::FuelBuilding()
     if( !s_fuelPipe )
     {
         s_fuelPipe = g_app->m_resource->GetShape( "fuelpipe.shp" );
-        AppDebugAssert( s_fuelPipe );
+        DEBUG_ASSERT( s_fuelPipe );
     }
 }
 
@@ -68,7 +68,7 @@ Vector3 FuelBuilding::GetFuelPosition()
     {
         const char fuelMarkerName[] = "MarkerFuel";
         m_fuelMarker = m_shape->m_rootFragment->LookupMarker( fuelMarkerName );
-        AppReleaseAssert( m_fuelMarker, "FuelBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", fuelMarkerName, m_shape->m_name );
+        ASSERT_TEXT( m_fuelMarker, "FuelBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", fuelMarkerName, m_shape->m_name );
     }   
 
     Matrix34 mat( m_front, m_up, m_pos );
@@ -161,7 +161,7 @@ void FuelBuilding::Render( double _predictionTime )
         ourPipePos += pipeVector * 10;
         
         Matrix34 pipeMat( up, pipeVector, ourPipePos );
-        AppDebugAssert( s_fuelPipe );
+        DEBUG_ASSERT( s_fuelPipe );
         s_fuelPipe->Render( _predictionTime, pipeMat );
     }
 }
@@ -297,7 +297,7 @@ FuelGenerator::FuelGenerator()
 
     const char pumpTipName[] = "MarkerTip";
     m_pumpTip = m_pump->m_rootFragment->LookupMarker( pumpTipName );
-    AppReleaseAssert( m_pumpTip, "FuelGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", pumpTipName, m_pump->m_name );
+    ASSERT_TEXT( m_pumpTip, "FuelGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", pumpTipName, m_pump->m_name );
 }
 
 
@@ -390,7 +390,7 @@ Vector3 FuelGenerator::GetPumpPos()
     double pumpHeight = 80;
 
     pumpPos.y -= pumpHeight;
-    pumpPos.y += iv_abs( iv_cos( m_pumpMovement ) ) * pumpHeight;
+    pumpPos.y += abs( cos( m_pumpMovement ) ) * pumpHeight;
 
     return pumpPos;
 }
@@ -489,7 +489,7 @@ FuelStation::FuelStation()
 
     const char entranceName[] = "MarkerEntrance";
     m_entrance = m_shape->m_rootFragment->LookupMarker( entranceName );
-    AppReleaseAssert( m_entrance, "FuelStation: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", entranceName, m_shape->m_name );
+    ASSERT_TEXT( m_entrance, "FuelStation: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", entranceName, m_shape->m_name );
 }
 
 
@@ -855,14 +855,14 @@ EscapeRocket::EscapeRocket()
 
     const char boosterName[] = "MarkerBooster";
     m_booster = m_shape->m_rootFragment->LookupMarker( boosterName );
-    AppReleaseAssert( m_booster, "EscapeRocket: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", boosterName, m_shape->m_name );
+    ASSERT_TEXT( m_booster, "EscapeRocket: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", boosterName, m_shape->m_name );
 
     for( int i = 0; i < 3; ++i )
     {
         char name[256];
         sprintf( name, "MarkerWindow0%d", i+1 );
         m_window[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_window[i] , "EscapeRocket: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_window[i] , "EscapeRocket: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 }
 
@@ -1265,7 +1265,7 @@ void EscapeRocket::AdvanceCountdown()
 void EscapeRocket::AdvanceFlight()
 {
     double landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue( m_pos.x, m_pos.z );
-    double thrust = iv_sqrt(m_pos.y - landHeight) * 2;
+    double thrust = sqrt(m_pos.y - landHeight) * 2;
     thrust = max( thrust, 0.1 );
 
     m_vel.Set( 0, thrust, 0 );
@@ -1796,7 +1796,7 @@ void EscapeRocket::Read( TextReader *_in, bool _dynamic )
 {
     FuelBuilding::Read( _in, _dynamic );
 
-    m_fuel              = iv_atof( _in->GetNextToken() );
+    m_fuel              = atof( _in->GetNextToken() );
     m_passengers        = atoi( _in->GetNextToken() );
     m_spawnBuildingId   = atoi( _in->GetNextToken() );
     m_spawnCompleted    = atoi( _in->GetNextToken() );

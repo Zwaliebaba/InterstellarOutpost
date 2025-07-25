@@ -9,7 +9,6 @@
 #include "filesys_utils.h"
 #include "game_menu.h"
 #include "gamecursor.h"
-#include "gesture.h"
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "language_table.h"
@@ -74,15 +73,9 @@ App::App()
     m_locationInput(nullptr),
     m_effectProcessor(nullptr),
     m_globalWorld(nullptr),
-#ifdef TESTBED_ENABLED
-	m_eTestBedMode(TESTBED_OFF),
-	m_testbedServerName("TESTBED"),
-#endif
     m_particleSystem(nullptr),
     m_taskManagerInterface(nullptr),
-    m_gesture(nullptr),
     m_script(nullptr),
-    m_testHarness(nullptr),
     m_userRequestsPause(false),
     m_lostFocusPause(false),
     m_editing(false),
@@ -122,10 +115,6 @@ App::App()
   m_netLib = new NetLib();
   m_netLib->Initialise();
 
-#if defined( WIN32 )
-  SetThreadAffinityMask(GetCurrentThread(), 0x02 | 0x8 | 0x20 | 0x80); // Even processors
-#endif
-
   m_resource = new Resource();
 
   g_prefsManager = new PrefsManager(GetPreferencesPath());
@@ -137,10 +126,6 @@ App::App()
 
 #ifdef SPECTATOR_ONLY
     m_spectator = true;
-#endif
-
-#ifdef TESTBED_ENABLED
-	m_testbedServerName = g_prefsManager->GetUnicodeString( "TestbedServerName", m_testbedServerName );
 #endif
 
   g_loadingScreen->m_workQueue->Add(&App::Initialise, this);
@@ -166,7 +151,7 @@ std::string App::GetFirstAvailableLanguage()
   return "unknown";
 }
 
-bool App::TrySetLanguage(std::string _language)
+bool App::TrySetLanguage(const std::string& _language)
 {
   std::string languageFile = "language/" + _language + ".txt";
   StrToLower(languageFile);
@@ -193,7 +178,7 @@ void App::InitLanguage()
   languagePreference.push_back("english");
   languagePreference.push_back(GetFirstAvailableLanguage());
 
-  AppReleaseAssert(
+  ASSERT_TEXT(
     std::ranges::find_if(languagePreference, [this](const std::string& lang) { return TrySetLanguage(lang); }) != languagePreference
     .end(), "Failed to load language file");
 }
@@ -218,11 +203,11 @@ void App::Initialise()
   m_soundSystem = new SoundSystem();
   m_clientToServer = new ClientToServer();
 
-  AppDebugOut("Inits 1: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 1: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   InitMetaServer();
-  AppDebugOut("Inits 2: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 2: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   m_clientToServer->OpenConnections();
@@ -232,13 +217,12 @@ void App::Initialise()
 
   strcpy(m_gameDataFile, "game.txt");
 
-  AppDebugOut("Inits 3: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 3: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   SetProfileName(g_prefsManager->GetString("UserProfile", "none"));
 
   m_particleSystem = new ParticleSystem();
-  m_gesture = new Gesture("gestures.txt");
 
   m_script = new Script();
   m_shamanInterface = new ShamanInterface();
@@ -246,21 +230,21 @@ void App::Initialise()
 	m_attractMode		= new AttractMode();
 #endif
 
-  AppDebugOut("Inits 4: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 4: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   int menuOption = g_prefsManager->GetInt(OTHER_LARGEMENUS, 0);
   if (menuOption == 2) // (todo) or is running in media center and tenFootMode == -1
     m_largeMenus = true;
 
-  AppDebugOut("Inits 5: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 5: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   m_achievementTracker = new AchievementTracker();
   m_multiwinia = new Multiwinia();
   m_gameMenu = new GameMenu();
 
-  AppDebugOut("Inits 6: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 6: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
 #ifdef BENCHMARK_AND_FTP
@@ -268,26 +252,25 @@ void App::Initialise()
     m_benchMark->RequestDXDiag();
 #endif
 
-  AppDebugOut("Inits 7: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 7: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   //
   // Load save games
 
-  // bool profileLoaded = LoadProfile();
   m_globalWorld = new GlobalWorld;
 
-  AppDebugOut("Inits 10: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 10: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   TaskManagerInterface::CreateTaskManager();
 
-  AppDebugOut("Inits 11: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 11: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   GameMenuWindow::PreloadTextures();
 
-  AppDebugOut("Inits 11b: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 11b: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 }
 
@@ -353,7 +336,6 @@ App::~App()
 	SAFE_DELETE(m_attractMode);
 #endif
   SAFE_DELETE(m_script);
-  SAFE_DELETE(m_gesture);
   SAFE_DELETE(m_particleSystem);
   SAFE_DELETE(m_markerSystem);
   SAFE_DELETE(m_camera);
@@ -383,7 +365,7 @@ void App::UpdateDifficultyFromPreferences()
 
 void App::SetLanguage(const char* _language, bool _test)
 {
-  AppDebugOut("Setting language to %s (Test = %d)\n", _language, _test);
+  DebugTrace("Setting language to %s (Test = %d)\n", _language, _test);
 
   //
   // Load the language text file
@@ -426,7 +408,7 @@ void App::SetLanguage(const char* _language, bool _test)
   PrintAvailableMemory();
 #endif
 
-  AppDebugOut("Loading fonts\n");
+  DebugTrace("Loading fonts\n");
 
   static bool initedFonts = false;
   if (!initedFonts)
@@ -469,7 +451,7 @@ void App::SetLanguage(const char* _language, bool _test)
     m_usingFontCopies = false;
   }
 
-  AppDebugOut("Fonts loaded.\n");
+  DebugTrace("Fonts loaded.\n");
 #ifdef TARGET_OS_MSVC
 	PrintAvailableMemory();
 #endif
@@ -516,7 +498,7 @@ void App::SetProfileName(const char* _profileName)
 {
   strcpy(m_userProfileName, _profileName);
 
-  AppDebugOut("Setting ProfileName to %s\n", _profileName);
+  DebugTrace("Setting ProfileName to %s\n", _profileName);
 
   if (stricmp(_profileName, "AttractMode") != 0)
   {
@@ -705,7 +687,7 @@ bool App::LoadProfile()
 
     m_globalWorld = new GlobalWorld();
     m_globalWorld->m_loadingNewProfile = newProfile;
-    AppDebugOut("We are %sloading a new profile\n", newProfile ? "" : "not ");
+    DebugTrace("We are %sloading a new profile\n", newProfile ? "" : "not ");
     m_globalWorld->LoadGame(m_gameDataFile);
   }
 
@@ -718,7 +700,7 @@ bool App::SaveProfile(bool _global, bool _local)
     stricmp(m_userProfileName, "AccessAllAreas") == 0 || stricmp(m_userProfileName, "AttractMode") == 0 /*||
 		strnicmp( m_gameDataFile, "game_demo", 9 ) == 0 */)
   {
-    AppDebugOut("Returning false from saving profile\n");
+    DebugTrace("Returning false from saving profile\n");
     return false;
   }
 
@@ -729,7 +711,7 @@ bool App::SaveProfile(bool _global, bool _local)
   bool success = CreateDirectory(folderName);
   if (!success)
   {
-    AppDebugOut("failed to create folder %s\n", folderName);
+    DebugTrace("failed to create folder %s\n", folderName);
     return false;
   }
 
@@ -737,7 +719,7 @@ bool App::SaveProfile(bool _global, bool _local)
   success = CreateDirectory(folderName);
   if (!success)
   {
-    AppDebugOut("failed to create folder %s\n", folderName);
+    DebugTrace("failed to create folder %s\n", folderName);
     return false;
   }
 
@@ -801,7 +783,7 @@ void App::StartNetwork(bool _iAmAServer, const char* _serverIp, int _serverPort)
 
 bool App::StartSinglePlayerServer()
 {
-  AppDebugOut("Starting single player server.\n");
+  DebugTrace("Starting single player server.\n");
   m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
   g_gameTimer.Reset();
   NetLockMutex lock(m_networkMutex);
@@ -812,7 +794,7 @@ bool App::StartSinglePlayerServer()
 
 HRESULT App::StartMultiPlayerServer()
 {
-  AppDebugOut("Starting multi-player server.\n");
+  DebugTrace("Starting multi-player server.\n");
   m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
   g_app->StartNetwork(true, nullptr, NULL);
   return 0; // = S_OK = success
@@ -1126,9 +1108,7 @@ int App::GetMaxNumberofPlayers()
       {
         MapData* m = maps[i];
         if (stricmp(g_app->m_requestedMap, m->m_fileName) == 0)
-        { 
           return m->m_numPlayers;
-        }
       }
     }
   }

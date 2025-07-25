@@ -23,7 +23,7 @@ WaterReflectionEffect* WaterReflectionEffect::Create()
 {
 	if(!OpenGLD3D::g_supportsHwVertexProcessing) 
 	{
-		AppDebugOut("Device does not support hardware vertex processing, water reflection effect disabled.\n");
+		DebugTrace("Device does not support hardware vertex processing, water reflection effect disabled.\n");
 		return NULL;
 	}
 	WaterReflectionEffect* w = new WaterReflectionEffect();
@@ -56,7 +56,7 @@ void WaterReflectionEffect::PreRenderWaterReflection()
 	OpenGLD3D::g_pd3dDevice->GetRenderTarget(0,&oldRenderTarget);
 	OpenGLD3D::g_pd3dDevice->SetRenderTarget(0,m_waterReflectionTexture->GetRenderTarget());
 
-	//AppDebugOut("WaterReflectTexture %dx%d, Screen %dx%d\n",
+	//DebugTrace("WaterReflectTexture %dx%d, Screen %dx%d\n",
 	//	m_waterReflectionTexture->GetParams().m_w, m_waterReflectionTexture->GetParams().m_h,
 	//	g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH() );
 

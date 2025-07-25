@@ -154,7 +154,7 @@ void StaticShape::Read( TextReader *_in, bool _dynamic )
 {
     Building::Read( _in, _dynamic );
 
-    m_scale = iv_atof( _in->GetNextToken() );
+    m_scale = atof( _in->GetNextToken() );
 
     SetShapeName( _in->GetNextToken() );
 }

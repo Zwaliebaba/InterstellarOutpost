@@ -65,7 +65,7 @@ class SoundParameter
     void Read(TextReader* _in);
     void Write(TextFileWriter* _file, char* _paramName, int _tabs);
 
-    float GetSmooth();	// Currently returns iv_sqrt(m_smooth)
+    float GetSmooth();	// Currently returns sqrt(m_smooth)
 
     bool IsFixedValue(float _value);
 

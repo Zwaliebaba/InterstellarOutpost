@@ -8,8 +8,8 @@
 #include <vector>
 #include "debug_utils.h"
 
-#define DLIST_DEV_NOT_IMPLEMENTED { AppDebugAssert(FALSE); return 0; }
-#define DLIST_DEV_NOT_IMPLEMENTED_VOID { AppDebugAssert(FALSE); }
+#define DLIST_DEV_NOT_IMPLEMENTED { DEBUG_ASSERT(FALSE); return 0; }
+#define DLIST_DEV_NOT_IMPLEMENTED_VOID { DEBUG_ASSERT(FALSE); }
 
 namespace OpenGLD3D {
 

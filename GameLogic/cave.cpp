@@ -33,7 +33,7 @@ Cave::Cave()
 
     const char spawnPointName[] = "MarkerSpawnPoint";
     m_spawnPoint = m_shape->m_rootFragment->LookupMarker( spawnPointName );
-    AppReleaseAssert( m_spawnPoint, "Cave: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spawnPointName, m_shape->m_name );
+    ASSERT_TEXT( m_spawnPoint, "Cave: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spawnPointName, m_shape->m_name );
 }
 
 

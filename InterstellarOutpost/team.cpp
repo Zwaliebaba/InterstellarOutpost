@@ -14,6 +14,7 @@
 #include "syncdiff.h"
 #include "soundsystem.h"
 #include "team.h"
+#include <strstream>
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
@@ -281,7 +282,7 @@ Entity* Team::NewEntity(int _troopType, int _unitId, int* _index)
   if (_unitId == -1)
   {
     Entity* entity = Entity::NewEntity(_troopType);
-    AppDebugAssert(entity);
+    DEBUG_ASSERT(entity);
     *_index = m_others.PutData(entity);
     return entity;
   }
@@ -934,8 +935,8 @@ void TeamControls::Advance()
     waypoint += front * -details.y;
 
     // make sure we won't overflow or underflow a short
-    AppDebugAssert(SHRT_MIN <= waypoint.x && waypoint.x <= SHRT_MAX);
-    AppDebugAssert(SHRT_MIN <= waypoint.y && waypoint.y <= SHRT_MAX);
+    DEBUG_ASSERT(SHRT_MIN <= waypoint.x && waypoint.x <= SHRT_MAX);
+    DEBUG_ASSERT(SHRT_MIN <= waypoint.y && waypoint.y <= SHRT_MAX);
 
     m_directUnitMove = true;
     m_directUnitMoveDx = waypoint.x;

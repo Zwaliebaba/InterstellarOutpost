@@ -128,12 +128,12 @@ void LandscapeRenderer::BuildNormArray()
       m_verts[nextNormId++].m_norm = norm2;
 
       int vertIndex = strip->m_firstVertIndex + j + 2;
-      AppDebugAssert(nextNormId - 2 == vertIndex);
+      DEBUG_ASSERT(nextNormId - 2 == vertIndex);
     }
   }
 
   int vertIndex = m_verts.NumUsed();
-  AppDebugAssert(nextNormId == vertIndex);
+  DEBUG_ASSERT(nextNormId == vertIndex);
 }
 
 void LandscapeRenderer::BuildUVArray(SurfaceMap2D<double>* _heightMap)
@@ -160,7 +160,7 @@ void LandscapeRenderer::BuildUVArray(SurfaceMap2D<double>* _heightMap)
     }
   }
 
-  AppDebugAssert(nextUVId == m_verts.NumUsed());
+  DEBUG_ASSERT(nextUVId == m_verts.NumUsed());
 }
 
 // _gradient=1 means flat, _gradient=0 means vertical
@@ -168,7 +168,7 @@ void LandscapeRenderer::BuildUVArray(SurfaceMap2D<double>* _heightMap)
 void LandscapeRenderer::GetLandscapeColour(float _height, float _gradient, unsigned int _x, unsigned int _y, RGBAColour* _colour)
 {
   float heightAboveSea = _height;
-  float u = iv_pow(1.0 - _gradient, 0.4);
+  float u = pow(1.0 - _gradient, 0.4);
   float v = 1.0 - heightAboveSea / m_highest;
   AppSeedRandom(_x | _y + AppRandom());
   if (heightAboveSea < 0.0)
@@ -233,7 +233,7 @@ void LandscapeRenderer::BuildColourArray()
         }
       }
 
-      //AppDebugOut("%d[%d]: r:%02x g:%02x b:%02x a:%02x\n", i, j,  col.r, col.g, col.b, col.a);
+      //DebugTrace("%d[%d]: r:%02x g:%02x b:%02x a:%02x\n", i, j,  col.r, col.g, col.b, col.a);
 #ifdef USE_DIRECT3D
       D3DCOLOR d3dCol = D3DCOLOR_ARGB(col.a, col.r, col.g, col.b);
       memcpy(&m_verts[nextColId++].m_col, &d3dCol, sizeof(d3dCol));
@@ -243,7 +243,7 @@ void LandscapeRenderer::BuildColourArray()
     }
   }
 
-  AppDebugAssert(nextColId == m_verts.NumUsed());
+  DEBUG_ASSERT(nextColId == m_verts.NumUsed());
 }
 
 //*****************************************************************************
@@ -290,7 +290,7 @@ LandscapeRenderer::LandscapeRenderer(SurfaceMap2D<double>* _heightMap)
   }
 
   /*BinaryReader *reader = g_app->m_resource->GetBinaryReader(fullFilname);
-  AppReleaseAssert(reader != NULL, "Failed to get resource %s", fullFilname);
+  ASSERT_TEXT(reader != NULL, "Failed to get resource %s", fullFilname);
   m_landscapeColour = new BitmapRGBA(reader, "bmp");*/
   m_landscapeColour = g_app->m_resource->GetBitmap(fullFilname);
   //	delete reader;
@@ -399,7 +399,7 @@ void LandscapeRenderer::BuildOpenGlState(SurfaceMap2D<double>* _heightMap)
   switch (m_renderMode)
   {
     case RenderModeVertexBufferObject:
-      AppDebugAssert(!m_vertexBuffer);
+      DEBUG_ASSERT(!m_vertexBuffer);
 
       if (NetGetCurrentThreadId() != g_app->m_mainThreadId)
       {
@@ -454,7 +454,7 @@ void LandscapeRenderer::RenderMainSlow()
   switch (m_renderMode)
   {
     case RenderModeVertexBufferObject:
-      AppDebugAssert(m_vertexBuffer);
+      DEBUG_ASSERT(m_vertexBuffer);
       gglBindBufferARB(GL_ARRAY_BUFFER_ARB, m_vertexBuffer);
       OpenGLD3D::g_pd3dDevice->SetVertexDeclaration(GetVertexDecl());
       OpenGLD3D::g_pd3dDevice->SetStreamSource(0, *OpenGLD3D::g_currentVertexBuffer, 0, sizeof(LandVertex));
@@ -540,7 +540,7 @@ void LandscapeRenderer::RenderOverlaySlow()
   switch (m_renderMode)
   {
     case RenderModeVertexBufferObject:
-      AppDebugAssert(m_vertexBuffer);
+      DEBUG_ASSERT(m_vertexBuffer);
       gglBindBufferARB(GL_ARRAY_BUFFER_ARB, m_vertexBuffer);
 #ifdef USE_DIRECT3D
       OpenGLD3D::g_pd3dDevice->SetVertexDeclaration(GetVertexDecl());
@@ -626,7 +626,7 @@ void LandscapeRenderer::Render()
     case RenderModeDisplayList:
     {
       int id = g_app->m_resource->GetDisplayList(MAIN_DISPLAY_LIST_NAME);
-      AppDebugAssert(id != -1);
+      DEBUG_ASSERT(id != -1);
       glCallList(id);
     }
     break;
@@ -646,7 +646,7 @@ void LandscapeRenderer::Render()
       case RenderModeDisplayList:
       {
         int id = g_app->m_resource->GetDisplayList(OVERLAY_DISPLAY_LIST_NAME);
-        AppDebugAssert(id != -1);
+        DEBUG_ASSERT(id != -1);
         glCallList(id);
       }
       break;

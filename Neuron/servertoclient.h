@@ -42,7 +42,7 @@ class ServerToClient
 
     UnicodeString m_password;                         // Password supplied by the client
 
-    ServerToClient(char* _ip, int _port, NetSocketListener* _listener);
+    ServerToClient(const char* _ip, int _port, NetSocketListener* _listener);
 
     ~ServerToClient();
 

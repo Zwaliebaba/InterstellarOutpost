@@ -54,18 +54,18 @@ LaserFence::LaserFence()
 
     const char marker1Name[] = "MarkerFence01";
     m_marker1 = m_shape->m_rootFragment->LookupMarker( marker1Name );
-    AppReleaseAssert( m_marker1, "LaserFence: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", marker1Name, m_shape->m_name );
+    ASSERT_TEXT( m_marker1, "LaserFence: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", marker1Name, m_shape->m_name );
 
     const char marker2Name[] = "MarkerFence02";
     m_marker2 = m_shape->m_rootFragment->LookupMarker( marker2Name );
-    AppReleaseAssert( m_marker2, "LaserFence: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", marker2Name, m_shape->m_name );
+    ASSERT_TEXT( m_marker2, "LaserFence: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", marker2Name, m_shape->m_name );
 }
 
 
 void LaserFence::Initialise( Building *_template )
 {
     Building::Initialise( _template );
-	AppDebugAssert(_template->m_type == Building::TypeLaserFence);
+	DEBUG_ASSERT(_template->m_type == Building::TypeLaserFence);
 
     m_nextLaserFenceId = ((LaserFence *) _template)->m_nextLaserFenceId;
     m_scale            = ((LaserFence *) _template)->m_scale;
@@ -536,8 +536,8 @@ void LaserFence::Read( TextReader *_in, bool _dynamic )
     char *word = _in->GetNextToken();  
     m_nextLaserFenceId = atoi(word);    
 
-    if( _in->TokenAvailable() ) m_scale = iv_atof(_in->GetNextToken());
-    if( _in->TokenAvailable() ) m_mode = iv_atof(_in->GetNextToken());
+    if( _in->TokenAvailable() ) m_scale = atof(_in->GetNextToken());
+    if( _in->TokenAvailable() ) m_mode = atof(_in->GetNextToken());
 }
 
 

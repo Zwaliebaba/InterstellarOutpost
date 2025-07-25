@@ -23,13 +23,13 @@ void SystemInfo::GetLocaleDetails()
   {
     size = GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, nullptr, 0);
     m_localeInfo.m_language = new char[size + 1];
-    AppReleaseAssert(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, m_localeInfo.m_language, size),
+    ASSERT_TEXT(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, m_localeInfo.m_language, size),
                      "Couldn't get locale details");
   }
 
   size = GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGCOUNTRY, nullptr, 0);
   m_localeInfo.m_country = new char[size + 1];
-  AppReleaseAssert(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGCOUNTRY, m_localeInfo.m_country, size),
+  ASSERT_TEXT(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGCOUNTRY, m_localeInfo.m_country, size),
                    "Couldn't get country details");
 }
 
@@ -89,7 +89,7 @@ void SystemInfo::GetAudioDetails()
       m_audioInfo.m_preferredDevice = i;
   }
 
-  //AppReleaseAssert(m_audioInfo.m_preferredDevice != -1, "No suitable audio hardware found");
+  //ASSERT_TEXT(m_audioInfo.m_preferredDevice != -1, "No suitable audio hardware found");
 }
 
 void SystemInfo::GetDirectXVersion()
@@ -102,7 +102,7 @@ void SystemInfo::GetDirectXVersion()
   m_directXVersion = -1;
 
   errCode = RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", 0, KEY_READ, &hkey);
-  AppReleaseAssert(errCode == ERROR_SUCCESS, "Failed to get DirectX Version");
+  ASSERT_TEXT(errCode == ERROR_SUCCESS, "Failed to get DirectX Version");
   errCode = RegQueryValueExA(hkey, "InstalledVersion", NULL, NULL, buf, &bufLen);
 
   if (errCode == ERROR_SUCCESS)

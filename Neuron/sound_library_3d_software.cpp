@@ -97,7 +97,7 @@ SoftwareChannel::SoftwareChannel()
 
 void SoundLib3dSoftwareCallbackWrapper(StereoSample *_buf, unsigned int _numSamples)
 {
-	AppDebugAssert(g_soundLibrary3d);
+	DEBUG_ASSERT(g_soundLibrary3d);
 	SoundLibrary3dSoftware *lib = (SoundLibrary3dSoftware*)g_soundLibrary3d;
 	if (lib)
 		lib->Callback(_buf, _numSamples);
@@ -110,7 +110,7 @@ SoundLibrary3dSoftware::SoundLibrary3dSoftware()
 	m_listenerFront(1,0,0),
 	m_listenerUp(0,1,0)
 {
-	AppReleaseAssert(g_soundLibrary2d, "SoundLibrary2d must be initialised before SoundLibrary3d");
+	ASSERT_TEXT(g_soundLibrary2d, "SoundLibrary2d must be initialised before SoundLibrary3d");
 	
 	g_soundLibrary2d->SetCallback(SoundLib3dSoftwareCallbackWrapper);
 
@@ -138,7 +138,7 @@ bool SoundLibrary3dSoftware::Initialise(int _mixFreq, int _numChannels, bool _hw
 
 	int log2NumChannels = ceilf(Log2(_numChannels));
 	m_numChannels = 1 << log2NumChannels;
-	AppReleaseAssert(m_numChannels == _numChannels, "Num channels must be a power of 2");
+	ASSERT_TEXT(m_numChannels == _numChannels, "Num channels must be a power of 2");
 
 	m_channels = new SoftwareChannel[m_numChannels];
 
@@ -191,7 +191,7 @@ void SoundLibrary3dSoftware::GetChannelData(float _duration)
 			{
 				if (m_mainCallback)
 				{
-					//AppDebugOut("sample in buffer: %d, needed %d\n", m_channels[i].m_samplesInBuffer, samplesNeeded);
+					//DebugTrace("sample in buffer: %d, needed %d\n", m_channels[i].m_samplesInBuffer, samplesNeeded);
 					m_channels[i].m_containsSilence = 
 						!m_mainCallback(i, m_channels[i].m_buffer, m_channels[i].m_samplesInBuffer, samplesNeeded, &silenceRemaining);
 				}
@@ -515,7 +515,7 @@ void SoundLibrary3dSoftware::SetChannelFrequency( int _channel, int _frequency )
 {
 	if (_frequency > 3 * 48000)
 	{
-		AppDebugOut("Frequency of %d Hz out of range on channel %d\n", _frequency, _channel);
+		DebugTrace("Frequency of %d Hz out of range on channel %d\n", _frequency, _channel);
 		_frequency = 3 * 48000;
 	}
 				   
@@ -555,12 +555,12 @@ void SoundLibrary3dSoftware::ResetChannel( int _channel )
 
 void SoundLibrary3dSoftware::EnableDspFX(int _channel, int _numFilters, int const *_filterTypes)
 {
-    AppReleaseAssert( _numFilters > 0, "Bad argument passed to EnableFilters" );
+    ASSERT_TEXT( _numFilters > 0, "Bad argument passed to EnableFilters" );
 
 	SoftwareChannel *channel = &m_channels[_channel];
     for( int i = 0; i < _numFilters; ++i )
     {
-		AppDebugAssert(_filterTypes[i] >= 0 && _filterTypes[i] < NUM_FILTERS);
+		DEBUG_ASSERT(_filterTypes[i] >= 0 && _filterTypes[i] < NUM_FILTERS);
 		
 		channel->m_dspFX[_filterTypes[i]].m_chainIndex = i;
 

@@ -230,7 +230,7 @@ public:
         
         Resolution *resolution = g_windowManager->GetResolution( parent->m_resId );
 
-        AppReleaseAssert( resolution != NULL, "Cannot get resolution id(%d)",
+        ASSERT_TEXT( resolution != NULL, "Cannot get resolution id(%d)",
                           parent->m_resId );
 
         g_prefsManager->SetInt( SCREEN_WIDTH_PREFS_NAME, resolution->m_width );
@@ -249,7 +249,7 @@ public:
         parent->m_resId = g_windowManager->GetResolutionId( g_prefsManager->GetInt(SCREEN_WIDTH_PREFS_NAME),
                                                             g_prefsManager->GetInt(SCREEN_HEIGHT_PREFS_NAME) );
 
-        AppReleaseAssert( parent->m_resId != -1, "Cannot get resolution id for width(%d) and height(%d)",
+        ASSERT_TEXT( parent->m_resId != -1, "Cannot get resolution id for width(%d) and height(%d)",
                           g_prefsManager->GetInt(SCREEN_WIDTH_PREFS_NAME),
                           g_prefsManager->GetInt(SCREEN_HEIGHT_PREFS_NAME) );
 
@@ -288,7 +288,7 @@ public:
         
         Resolution *resolution = g_windowManager->GetResolution( parent->m_resId );
 
-        AppReleaseAssert( resolution != NULL, "Cannot get resolution id(%d)",
+        ASSERT_TEXT( resolution != NULL, "Cannot get resolution id(%d)",
                           parent->m_resId );
 
         if( resolution->m_width == g_prefsManager->GetInt( SCREEN_WIDTH_PREFS_NAME ) &&
@@ -320,7 +320,7 @@ PrefsScreenWindow::PrefsScreenWindow()
     m_resId = g_windowManager->GetResolutionId( g_prefsManager->GetInt(SCREEN_WIDTH_PREFS_NAME),
                                                 g_prefsManager->GetInt(SCREEN_HEIGHT_PREFS_NAME) );
 
-    AppReleaseAssert( m_resId != -1, "Cannot get resolution id for width(%d) and height(%d)",
+    ASSERT_TEXT( m_resId != -1, "Cannot get resolution id for width(%d) and height(%d)",
                       g_prefsManager->GetInt(SCREEN_WIDTH_PREFS_NAME),
                       g_prefsManager->GetInt(SCREEN_HEIGHT_PREFS_NAME) );
 

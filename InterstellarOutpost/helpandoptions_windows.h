@@ -7,17 +7,10 @@
 
 #include "llist.h"
 
-class HelpAndOptionsWindow : public GameOptionsWindow
+class OptionsWindow : public GameOptionsWindow
 {
 public:
-    HelpAndOptionsWindow();
-    void Create();
-};
-
-class SelectHelpWindow : public GameOptionsWindow
-{
-public:
-    SelectHelpWindow();
+    OptionsWindow();
     void Create();
 };
 
@@ -42,39 +35,6 @@ public:
 	void Render( int realX, int realY, bool highlighted, bool clicked );
 };
 
-class CrateHelpWindow : public GameOptionsWindow
-{
-private:
-	float	m_crateX;
-	float	m_crateY;
-	float	m_crateW;
-	float	m_crateH;
-	float	m_crateFontSize;
-    float	m_crateGap;
-	int	m_crateButtonOrderStartIndex;
-
-	LList<CrateButton*>	m_crateButtons;
-public:
-	ScrollBar	*m_scrollBar;
-
-	CrateHelpWindow();
-	~CrateHelpWindow();
-
-	void Create();
-};
-
-class GeneralHelpWindow : public GameOptionsWindow
-{
-public:
-    int m_page;
-
-public:
-    GeneralHelpWindow();
-    void Create();
-
-    void ChangePage( int _pageNum );
-};
-
 class TextButton : public DarwiniaButton
 {
 public:
@@ -83,25 +43,10 @@ public:
     bool m_shadow;
     UnicodeString m_unicode;
 public:
-    TextButton(char *_string);
-    TextButton(UnicodeString _unicode );
+    TextButton(const char *_string);
+    TextButton(const UnicodeString& _unicode );
     void Render( int realX, int realY, bool highlighted, bool clicked );
     void ChangeString( char *_newString );
-};
-
-class GameTypeHelpWindow : public GameOptionsWindow
-{
-public:
-    int     m_gameType;
-    int     m_page;
-
-public:
-    GameTypeHelpWindow( char *_name, int _typeId );
-    void Create();
-
-    void ChangePage( int _pageNum );
-
-    static void GetLabelPos( int _gameType, int _labelId, int &_x, int &_y );
 };
 
 #endif

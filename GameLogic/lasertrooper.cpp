@@ -232,7 +232,7 @@ void LaserTrooper::Render( double predictionTime, int teamId )
 //	{
 //		wobble += predictionTime * 15.0;
 //	}
-//	entityUp.FastRotateAround(m_front, iv_sin(wobble) * 0.1);
+//	entityUp.FastRotateAround(m_front, sin(wobble) * 0.1);
     entityUp.Normalise();
     Vector3 entityFront = m_front;
 	entityFront.RotateAround(m_angVel * predictionTime);

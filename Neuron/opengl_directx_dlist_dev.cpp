@@ -26,7 +26,7 @@ static int calculateNumVertices(D3DPRIMITIVETYPE PrimitiveType, UINT PrimitiveCo
     case D3DPT_TRIANGLEFAN:
       return PrimitiveCount + 2;
     default:
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return 0;
   }
 }

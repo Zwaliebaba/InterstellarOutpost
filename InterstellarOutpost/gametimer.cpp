@@ -74,7 +74,7 @@ void GameTimer::Tick()
 
         m_gameSpeed += amountToAdd;
 
-        if( iv_abs( m_gameSpeed - m_requestedSpeed ) < 0.01 )
+        if( abs( m_gameSpeed - m_requestedSpeed ) < 0.01 )
         {
             m_gameSpeed = m_requestedSpeed;
             m_requestedSpeed = -1.0;
@@ -162,7 +162,7 @@ void GameTimer::DebugRender()
 {
     return;
 
-    if( iv_abs( m_gameSpeed - 1.0f ) > 0.01f )
+    if( abs( m_gameSpeed - 1.0f ) > 0.01f )
     {
         g_gameFont.DrawText2D( 10, 200, 20, "Game Speed : %2.2f", m_gameSpeed );
     }

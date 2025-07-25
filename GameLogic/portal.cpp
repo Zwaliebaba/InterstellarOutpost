@@ -111,8 +111,8 @@ void Portal::AdvanceStateExpanding()
 	        double degrees = -(M_PI/2.0) + ( i * degreesPerTentacle );
 
             Vector3 pos = GetPortalCenter();
-	        pos.x += iv_cos(degrees) * (m_portalRadius - 10.0);
-	        pos.z += iv_sin(degrees) * (m_portalRadius - 10.0);
+	        pos.x += cos(degrees) * (m_portalRadius - 10.0);
+	        pos.z += sin(degrees) * (m_portalRadius - 10.0);
 
             int num = 12;
 
@@ -226,8 +226,8 @@ void Portal::RenderAlphas(double _predictionTime)
         {
             Vector3 centrePos = portalPos;
             double d = degreesPerStep * s + g_gameTime;
-            centrePos += iv_sin(d) * right * m_portalRadius;
-            centrePos += iv_cos(d) * m_front * m_portalRadius;
+            centrePos += sin(d) * right * m_portalRadius;
+            centrePos += cos(d) * m_front * m_portalRadius;
             centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( centrePos.x, centrePos.z );
 
             double size = frand(150.0) + 150.0;
@@ -246,8 +246,8 @@ void Portal::RenderAlphas(double _predictionTime)
     {
         Vector3 centrePos = portalPos;
         double d = frand(g_gameTime);
-        centrePos += iv_sin(d) * right * frand(m_portalRadius);
-        centrePos += iv_cos(d) * m_front * frand(m_portalRadius);
+        centrePos += sin(d) * right * frand(m_portalRadius);
+        centrePos += cos(d) * m_front * frand(m_portalRadius);
         centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( centrePos.x, centrePos.z );
 
         double size = frand(50.0) + 150.0;
@@ -294,11 +294,11 @@ void Portal::RenderExplosionBuildup(double _predictionTime)
     {        
         Vector3 pos = GetPortalCenter();
 
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
-        double size = 20.0 * iv_sin(timeIndex+i*13);
+        double size = 20.0 * sin(timeIndex+i*13);
         size *= ( (10.0 - m_explosionTimer) / 10.0 );
         size = max( size, 5.0 );
         
@@ -326,9 +326,9 @@ void Portal::RenderExplosionBuildup(double _predictionTime)
         Vector3 pos = GetPortalCenter();
         pos.y += 50.0;
 
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
         double size = i * 30.0;
         size *= ( (10.0 - m_explosionTimer) / 10.0 );
@@ -387,8 +387,8 @@ void Portal::RenderBeam( Vector3 _from, Vector3 _to )
     for( int i = 0; i < 10; ++i )
     {
         Vector3 pos = theirPos;
-        pos.x += iv_sin( g_gameTime + i ) * 10;
-        pos.z += iv_cos( g_gameTime + i ) * 10;
+        pos.x += sin( g_gameTime + i ) * 10;
+        pos.z += cos( g_gameTime + i ) * 10;
 
 
         glColor4f( 0.1, 0.2, 0.6, 0.65 );                              
@@ -412,9 +412,9 @@ void Portal::RenderBeam( Vector3 _from, Vector3 _to )
     for( int i = 0; i < 3; ++i )
     {
         Vector3 pos = (theirPos + ourPos) / 2.0;
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_cos(timeIndex+i);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += cos(timeIndex+i);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
         double size = (theirPos - ourPos).Mag();
         size = max( size, 5.0 );

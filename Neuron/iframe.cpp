@@ -76,10 +76,10 @@ void ReadTag(std::istream& _input, const char* _tag)
 
   if (!matches)
   {
-    AppDebugOut("Remaining data: [");
+    DebugTrace("Remaining data: [");
 
     while (!_input.eof())
-      AppDebugOut("%c", _input.get());
+      DebugTrace("%c", _input.get());
   }
 #endif
 }
@@ -168,7 +168,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
 
     bool teamUsed;
     ReadNetworkValue(_input, teamUsed);
-    AppReleaseAssert(_input, "teamUsed");
+    ASSERT_TEXT(_input, "teamUsed");
 
     if (teamUsed)
     {
@@ -180,7 +180,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
       {
         bool validUnitIndex;
         ReadNetworkValue(_input, validUnitIndex);
-        AppReleaseAssert(_input, "validUnitIndex");
+        ASSERT_TEXT(_input, "validUnitIndex");
 
         if (validUnitIndex)
         {
@@ -196,7 +196,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
           {
             bool validEntityIndex;
             ReadNetworkValue(_input, validEntityIndex);
-            AppReleaseAssert(_input, "validEntityIndex");
+            ASSERT_TEXT(_input, "validEntityIndex");
 
             if (validEntityIndex)
             {
@@ -225,7 +225,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
         bool validOtherIndex;
 
         ReadNetworkValue(_input, validOtherIndex);
-        AppReleaseAssert(_input, "validOtherIndex");
+        ASSERT_TEXT(_input, "validOtherIndex");
 
         if (validOtherIndex)
         {
@@ -465,9 +465,9 @@ void IFrame::CalculateDiff(const IFrame& _other, const RGBAColour& _otherColour,
   ReadIFrameData(aInput, a);
   ReadIFrameData(bInput, b);
 
-  AppReleaseAssert(a.m_sequenceId == b.m_sequenceId, "IFrame::CalculateDiff - different sequence ids");
-  // AppReleaseAssert( aInput.eof(), "Failed to completely read iframe a" );
-  // AppReleaseAssert( bInput.eof(), "Failed to completely read iframe b" );
+  ASSERT_TEXT(a.m_sequenceId == b.m_sequenceId, "IFrame::CalculateDiff - different sequence ids");
+  // ASSERT_TEXT( aInput.eof(), "Failed to completely read iframe a" );
+  // ASSERT_TEXT( bInput.eof(), "Failed to completely read iframe b" );
 
   for (int t = 0; t < NUM_TEAMS; ++t)
   {

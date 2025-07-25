@@ -89,7 +89,7 @@ void Egg::Render( double predictionTime )
         if( m_state == StateFertilised )
         {
             double predictedTimer = m_timer + predictionTime;
-            double throb = iv_abs(iv_sin( predictedTimer )) * 8.0 * predictedTimer;
+            double throb = abs(sin( predictedTimer )) * 8.0 * predictedTimer;
             throb *= alpha;
             if( throb > 255 ) throb = 255;
             if( throb < 0 ) throb = 0;
@@ -104,7 +104,7 @@ void Egg::Render( double predictionTime )
             glEnd();
 
 
-            throb = iv_abs(iv_sin( predictedTimer )) * 8 * predictedTimer;
+            throb = abs(sin( predictedTimer )) * 8 * predictedTimer;
             throb *= alpha;
             if( throb > 255 ) throb = 255;
             if( throb < 0 ) throb = 0;

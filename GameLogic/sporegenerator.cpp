@@ -40,14 +40,14 @@ SporeGenerator::SporeGenerator()
     /*m_shape = g_app->m_resource->GetShape( "sporegenerator.shp" );
     const char eggMarkerName[] = "MarkerEggs";
     m_eggMarker = m_shape->m_rootFragment->LookupMarker( eggMarkerName );
-    AppReleaseAssert( m_eggMarker, "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggMarkerName, m_shape->m_name );
+    ASSERT_TEXT( m_eggMarker, "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggMarkerName, m_shape->m_name );
 
     for( int i = 0; i < SPOREGENERATOR_NUMTAILS; ++i )
     {
         char name[256];
         sprintf( name, "MarkerTail0%d", i+1 );
         m_tail[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_tail[i], "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_tail[i], "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }*/
 }
 
@@ -57,14 +57,14 @@ void SporeGenerator::Begin()
     SetShape( "sporegenerator.shp", false );
     const char eggMarkerName[] = "MarkerEggs";
     m_eggMarker = m_shape->m_rootFragment->LookupMarker( eggMarkerName );
-    AppReleaseAssert( m_eggMarker, "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggMarkerName, m_shape->m_name );
+    ASSERT_TEXT( m_eggMarker, "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggMarkerName, m_shape->m_name );
 
     for( int i = 0; i < SPOREGENERATOR_NUMTAILS; ++i )
     {
         char name[256];
         sprintf( name, "MarkerTail0%d", i+1 );
         m_tail[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_tail[i], "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_tail[i], "SporeGenerator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 
     Entity::Begin();
@@ -218,7 +218,7 @@ bool SporeGenerator::AdvanceToTargetPosition()
     m_vel = m_vel * factor2 + targetVel * factor1;
 
     Vector3 right = m_front ^ g_upVector;
-    m_vel.RotateAround( right * iv_sin(GetNetworkTime() * 3.0) * SERVER_ADVANCE_PERIOD * 1.5 );
+    m_vel.RotateAround( right * sin(GetNetworkTime() * 3.0) * SERVER_ADVANCE_PERIOD * 1.5 );
 
     m_front = m_vel;
     m_front.y = 0.0;
@@ -364,9 +364,9 @@ void SporeGenerator::Render( double _predictionTime )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
         double thefrand = frand();
-        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
-        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.5 );    
-        else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
+        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.5 );
+        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.5 );    
+        else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.5 );
         glEnable( GL_BLEND );
         glBlendFunc( GL_ONE, GL_ONE );
     }
@@ -399,9 +399,9 @@ void SporeGenerator::Render( double _predictionTime )
             prevTailDir.HorizontalAndNormalise();
             
             double timeIndex = g_gameTime + i + j + m_id.GetUniqueId()*10;
-            thisTailPos += Vector3(     iv_sin( timeIndex ) * 10.0,
-                                        iv_sin( timeIndex ) * 10.0,
-                                        iv_sin( timeIndex ) * 10.0 );
+            thisTailPos += Vector3(     sin( timeIndex ) * 10.0,
+                                        sin( timeIndex ) * 10.0,
+                                        sin( timeIndex ) * 10.0 );
         
             Vector3 vel = s_vel;
             vel.SetLength( 10.0 * (double) j / (double) numTailParts );
@@ -411,14 +411,14 @@ void SporeGenerator::Render( double _predictionTime )
             if( m_state == StatePanic )
             {
                 double panicFraction = 5.0;
-                thisTailPos += Vector3(     iv_cos( g_gameTime*panicFraction + i + j ) * 5.0,
-                                            iv_cos( g_gameTime*panicFraction + i + j ) * 5.0,
-                                            iv_cos( g_gameTime*panicFraction + i + j ) * 5.0 );                
+                thisTailPos += Vector3(     cos( g_gameTime*panicFraction + i + j ) * 5.0,
+                                            cos( g_gameTime*panicFraction + i + j ) * 5.0,
+                                            cos( g_gameTime*panicFraction + i + j ) * 5.0 );                
             }
 
             double size = 1.0 - (double) j / (double) numTailParts;            
             size *= 2.0;
-            size += iv_sin(g_gameTime+i+j) * 0.3;
+            size += sin(g_gameTime+i+j) * 0.3;
 
             RenderTail( prevTailPos, thisTailPos, size );
             prevTailPos = thisTailPos;            
@@ -485,9 +485,9 @@ bool SporeGenerator::RenderPixelEffect( double _predictionTime )
             prevTailDir.HorizontalAndNormalise();
             
             double timeIndex = g_gameTime + i + j + m_id.GetUniqueId()*10;
-            thisTailPos += Vector3(     iv_sin( timeIndex ) * 10.0,
-                                        iv_sin( timeIndex ) * 10.0,
-                                        iv_sin( timeIndex ) * 10.0 );
+            thisTailPos += Vector3(     sin( timeIndex ) * 10.0,
+                                        sin( timeIndex ) * 10.0,
+                                        sin( timeIndex ) * 10.0 );
         
             Vector3 vel = s_vel;
             vel.SetLength( 10.0 * (double) j / (double) numTailParts );
@@ -497,14 +497,14 @@ bool SporeGenerator::RenderPixelEffect( double _predictionTime )
             if( m_state == StatePanic )
             {
                 double panicFraction = 5.0;
-                thisTailPos += Vector3(     iv_cos( g_gameTime*panicFraction + i + j ) * 5.0,
-                                            iv_cos( g_gameTime*panicFraction + i + j ) * 5.0,
-                                            iv_cos( g_gameTime*panicFraction + i + j ) * 5.0 );                
+                thisTailPos += Vector3(     cos( g_gameTime*panicFraction + i + j ) * 5.0,
+                                            cos( g_gameTime*panicFraction + i + j ) * 5.0,
+                                            cos( g_gameTime*panicFraction + i + j ) * 5.0 );                
             }
 
             double size = 1.0 - (double) j / (double) numTailParts;            
             size *= 2.0;
-            size += iv_sin(g_gameTime+i+j) * 0.3;
+            size += sin(g_gameTime+i+j) * 0.3;
 
 			Vector3 pos = (prevTailPos + thisTailPos) * 0.5;
 			Vector3 diff = prevTailPos - thisTailPos;

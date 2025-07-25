@@ -1,13 +1,6 @@
 #include "pch.h"
-#include "debug_utils.h"
-#include "opengl_trace.h"
 #include "FixedPipeline.h"
 #include "Shader.h"
-#include "ogl_extensions.h"
-#include "opengl_directx_dlist.h"
-#include "opengl_directx_dlist_dev.h"
-#include "opengl_directx_internals.h"
-#include "opengl_directx_matrix_stack.h"
 #include "app.h"
 #include "deform.h"
 #include "input.h"
@@ -15,9 +8,14 @@
 #include "landscape_renderer.h"
 #include "location.h"
 #include "net_lib.h"
+#include "ogl_extensions.h"
+#include "opengl_directx_dlist.h"
+#include "opengl_directx_dlist_dev.h"
+#include "opengl_directx_internals.h"
+#include "opengl_directx_matrix_stack.h"
+#include "opengl_trace.h"
 #include "renderer.h"
 #include "resource.h"
-#include "taskmanager_interface_gestures.h"
 #include "water.h"
 #include "water_reflection.h"
 #include "work_queue.h"
@@ -289,13 +287,13 @@ static void InitialiseData()
 //  (on misc places) first time they are needed
 void CreateD3dPoolDefaultResources()
 {
-  AppDebugAssert(!g_deformEffect);
+  DEBUG_ASSERT(!g_deformEffect);
   if (!g_deformEffect)
     g_deformEffect = DeformEffect::Create();
-  //AppDebugAssert(!g_waterReflectionEffect);
+  //DEBUG_ASSERT(!g_waterReflectionEffect);
   if (!g_waterReflectionEffect)
     g_waterReflectionEffect = WaterReflectionEffect::Create();
-  AppDebugAssert(!g_fixedPipeline);
+  DEBUG_ASSERT(!g_fixedPipeline);
   g_fixedPipeline = new FixedPipeline();
 }
 
@@ -335,7 +333,6 @@ void ReleaseD3DResources()
     g_app->m_location->m_water->ReleaseD3DResources();
   if (g_app && g_app->m_location && g_app->m_location->m_landscape.m_renderer)
     g_app->m_location->m_landscape.m_renderer->ReleaseD3DResources();
-  TaskManagerInterfaceGestures::ReleaseD3dResources();
 }
 
 bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colourDepth, int _zDepth, bool _waitVRT)
@@ -346,7 +343,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
     if (nullptr == (g_pD3D = Direct3DCreate9(D3D_SDK_VERSION)))
     {
       // fatal end, no res change can help
-      AppReleaseAssert(0, "Direct3D 9 not available.");
+      ASSERT_TEXT(0, "Direct3D 9 not available.");
     }
   }
 
@@ -396,7 +393,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
         g_d3dpp.BackBufferFormat = D3DFMT_X1R5G5B5;
         displayFormat = D3DFMT_X1R5G5B5;
         break;
-      default: AppReleaseAssert(0, "Unexpected colourDepth.");
+      default: ASSERT_TEXT(0, "Unexpected colourDepth.");
     }
   }
 
@@ -417,7 +414,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
       case 32:
         g_d3dpp.AutoDepthStencilFormat = D3DFMT_D32;
         break;
-      default: AppReleaseAssert(0, "Unexpected zDepth.");
+      default: ASSERT_TEXT(0, "Unexpected zDepth.");
     }
   }
   g_d3dpp.hDeviceWindow = _hWnd;
@@ -451,7 +448,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
       }
     }
     hr = g_pD3D->CheckDeviceType(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, displayFormat, g_d3dpp.BackBufferFormat, g_d3dpp.Windowed);
-    AppDebugAssert(SUCCEEDED(hr));
+    DEBUG_ASSERT(SUCCEEDED(hr));
     if (!SUCCEEDED(hr))
     {
       // when all checks failed, return back to default mode and hope that something is wrong _only with checks_
@@ -468,7 +465,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
     D3DCREATE_SOFTWARE_VERTEXPROCESSING,&g_d3dpp, &g_pd3dDevice )))
   {
     // non fatal end, res change can help
-    //AppReleaseAssert( 0, "Failed to set screen mode" );
+    //ASSERT_TEXT( 0, "Failed to set screen mode" );
     return false;
   }
 
@@ -538,7 +535,7 @@ void Direct3DSwapBuffers()
   // Set the camera view (identity matrix to start)
   D3DXMATRIX mIdentity;
 
-  // AppDebugOut("Setting Camera View Matrix...\n" );
+  // DebugTrace("Setting Camera View Matrix...\n" );
   D3DXMatrixIdentity(&mIdentity);
   g_pd3dDevice->SetVertexShaderConstantF(0, (FLOAT*)&mIdentity, 4);
   g_pd3dDevice->SetVertexShaderConstantF(4, (FLOAT*)&mIdentity, 4);
@@ -554,7 +551,7 @@ void Direct3DSwapBuffers()
 
   if (GetTickCount() - s_startTime > 5000)
   {
-    //AppDebugOut("%6.2f FPS\n", 1000.0f * s_numFrames / (GetTickCount() - s_startTime));
+    //DebugTrace("%6.2f FPS\n", 1000.0f * s_numFrames / (GetTickCount() - s_startTime));
     s_numFrames = 0;
     s_startTime = GetTickCount();
   }
@@ -589,14 +586,14 @@ void glClear(GLbitfield mask)
 
   // Ensure that mask does not include any flags that we may not
   // have handled.
-  AppDebugAssert((mask & ~(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)) == 0);
+  DEBUG_ASSERT((mask & ~(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)) == 0);
 }
 
 void glMatrixMode(GLenum mode)
 {
   GL_TRACE_IMP(" glMatrixMode(%s)", glEnumToString(mode))
 
-  AppDebugAssert(mode == GL_MODELVIEW || mode == GL_PROJECTION);
+  DEBUG_ASSERT(mode == GL_MODELVIEW || mode == GL_PROJECTION);
 
   // Nothing to be done if we're already in this matrix mode
   if (s_matrixMode == mode)
@@ -703,7 +700,7 @@ void __stdcall OpenGLD3D::glActiveTextureD3D(int _target)
   // Multi-texturing
 
   _target -= GL_TEXTURE0_ARB;
-  AppDebugAssert(_target >= 0 && _target < MAX_ACTIVE_TEXTURES);
+  DEBUG_ASSERT(_target >= 0 && _target < MAX_ACTIVE_TEXTURES);
 
   s_activeTexture = _target;
   s_activeTextureState = &s_textureStates[s_activeTexture];
@@ -712,7 +709,7 @@ void __stdcall OpenGLD3D::glActiveTextureD3D(int _target)
 void __stdcall OpenGLD3D::glMultiTexCoord2fD3D(int _target, float _x, float _y)
 {
   _target -= GL_TEXTURE0_ARB;
-  AppDebugAssert(_target >= 0 && _target < MAX_ACTIVE_TEXTURES);
+  DEBUG_ASSERT(_target >= 0 && _target < MAX_ACTIVE_TEXTURES);
 
   if (_target == 0)
   {
@@ -944,7 +941,7 @@ void DrawPrimitiveUP(D3DPRIMITIVETYPE PrimitiveType, UINT PrimitiveCount,CONST v
 
 void glEnd()
 {
-  //AppDebugOut("glEnd: g_pd3dDevice=%x g_fixedPipeline=%x\n",(unsigned)g_pd3dDevice,(unsigned)g_fixedPipeline);
+  //DebugTrace("glEnd: g_pd3dDevice=%x g_fixedPipeline=%x\n",(unsigned)g_pd3dDevice,(unsigned)g_fixedPipeline);
   GL_TRACE_IMP(" glEnd()")
 
   // Update the matrix if it has been modified (also updated when we switch matrix modes)
@@ -956,18 +953,18 @@ void glEnd()
   switch (s_primitiveMode)
   {
     case GL_POINTS:
-      AppDebugAssert(s_currentVertexNumber > 0);
+      DEBUG_ASSERT(s_currentVertexNumber > 0);
       DrawPrimitiveUP(D3DPT_POINTLIST, s_currentVertexNumber, s_vertices, sizeof(CustomVertex));
       break;
 
     case GL_LINES:
-      AppDebugAssert(s_currentVertexNumber % 2 == 0);
-      AppDebugAssert(s_currentVertexNumber > 1);
+      DEBUG_ASSERT(s_currentVertexNumber % 2 == 0);
+      DEBUG_ASSERT(s_currentVertexNumber > 1);
       DrawPrimitiveUP(D3DPT_LINELIST, s_currentVertexNumber / 2, s_vertices, sizeof(CustomVertex));
       break;
 
     case GL_LINE_LOOP:
-      AppDebugAssert(s_currentVertexNumber > 1);
+      DEBUG_ASSERT(s_currentVertexNumber > 1);
       if (s_currentVertexNumber + 2 >= s_allocatedVertices)
         reallocateVertexList();
       s_vertices[s_currentVertexNumber] = s_vertices[0];
@@ -975,13 +972,13 @@ void glEnd()
       break;
 
     case GL_LINE_STRIP:
-      AppDebugAssert(s_currentVertexNumber > 1);
+      DEBUG_ASSERT(s_currentVertexNumber > 1);
       DrawPrimitiveUP(D3DPT_LINESTRIP, s_currentVertexNumber, s_vertices, sizeof(CustomVertex));
       break;
 
     case GL_TRIANGLE_STRIP:
     case GL_QUAD_STRIP:
-      //AppDebugAssert(s_currentVertexNumber>2);
+      //DEBUG_ASSERT(s_currentVertexNumber>2);
       if (s_currentVertexNumber > 2) // invalid value here _could be_ cause of xander's problem
       {
         // draw smooth (tristrip)
@@ -1016,7 +1013,7 @@ void glEnd()
       break;
 
     case GL_TRIANGLE_FAN:
-      AppDebugAssert(s_currentVertexNumber > 2);
+      DEBUG_ASSERT(s_currentVertexNumber > 2);
       DrawPrimitiveUP(D3DPT_TRIANGLEFAN, s_currentVertexNumber - 2, s_vertices, sizeof(CustomVertex));
       break;
 
@@ -1027,7 +1024,7 @@ void glEnd()
       // and then add the appropriate indexes depending on the primitive mode.
       // Would require using proper vertex buffers though.
     {
-      AppDebugAssert(s_currentVertexNumber % 3 == 0);
+      DEBUG_ASSERT(s_currentVertexNumber % 3 == 0);
       int numTris = s_currentVertexNumber / 3;
       // could be 0 in PaintPixels, and it's difficult to filter it out sooner
       if (numTris)
@@ -1103,7 +1100,7 @@ void glBindTexture(GLenum target, GLuint texture)
       break;
 
     default:
-      AppDebugAssert(target == GL_TEXTURE_2D);
+      DEBUG_ASSERT(target == GL_TEXTURE_2D);
       break;
   }
 }
@@ -1119,20 +1116,20 @@ void glCopyTexImage2D(GLenum target, GLint level, GLenum internalFormat, GLint x
   {
     HRESULT hr = g_pd3dDeviceActual->CreateTexture(width, height, 1, D3DUSAGE_RENDERTARGET, g_d3dpp.BackBufferFormat,
                                                    D3DPOOL_DEFAULT, &pTexture, nullptr);
-    AppDebugAssert(hr != D3DERR_INVALIDCALL);
-    AppDebugAssert(hr != D3DXERR_INVALIDDATA);
+    DEBUG_ASSERT(hr != D3DERR_INVALIDCALL);
+    DEBUG_ASSERT(hr != D3DXERR_INVALIDDATA);
   }
 
   // Get the backbuffer surface
   IDirect3DSurface9* backbuffer = nullptr;
   RECT backbufferRect = {x, y, x + width, y + height};
   HRESULT hr = g_pd3dDeviceActual->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backbuffer);
-  AppDebugAssert(hr == D3D_OK);
+  DEBUG_ASSERT(hr == D3D_OK);
 
   // Get the texture surface
   IDirect3DSurface9* textureSurface = nullptr;
   hr = pTexture->GetSurfaceLevel(0, &textureSurface);
-  AppDebugAssert(hr == D3D_OK);
+  DEBUG_ASSERT(hr == D3D_OK);
 
   // Assume that the texture is the correct size.
   hr = g_pd3dDeviceActual->StretchRect(backbuffer, &backbufferRect, textureSurface, nullptr, D3DTEXF_NONE); // No Filtering
@@ -1270,14 +1267,14 @@ static int d3dCreateTexture(GLenum target, GLint components, GLint width, GLint 
   }
 
   // We also enforce that the format is convenient
-  AppDebugAssert(format == GL_RGBA);
-  AppDebugAssert(type == GL_UNSIGNED_BYTE);
+  DEBUG_ASSERT(format == GL_RGBA);
+  DEBUG_ASSERT(type == GL_UNSIGNED_BYTE);
 
   HRESULT rc = g_pd3dDevice->CreateTexture(width, height, mipmapping ? 0 : 1,
                                            D3DUSAGE_AUTOGENMIPMAP, // autogenmipmap ignored by xbox
                                            _compressed ? D3DFMT_DXT1 : D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &pTexture, nullptr);
-  AppDebugAssert(rc != D3DERR_INVALIDCALL);
-  AppDebugAssert(rc != D3DXERR_INVALIDDATA);
+  DEBUG_ASSERT(rc != D3DERR_INVALIDCALL);
+  DEBUG_ASSERT(rc != D3DXERR_INVALIDDATA);
 
   IDirect3DSurface9* pTopSurface;
   RECT rect = {0, 0, width, height};
@@ -1311,21 +1308,16 @@ static int d3dCreateTexture(GLenum target, GLint components, GLint width, GLint 
 int gluBuild2DMipmaps(GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void* data,
                       bool _compressed)
 {
-  GL_TRACE_IMP(" gluBuild2DMipmaps(%s, %d, %d, %d, %s, %s, %p)", glEnumToString(target), components, width, height,
-               glEnumToString(format), glEnumToString(type), data)
   return d3dCreateTexture(target, components, width, height, format, type, data, true, _compressed);
 }
 
 void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format,
                   GLenum type, const GLvoid* pixels, bool _compressed)
 {
-  GL_TRACE_IMP(" glTexImage2D(%s, %d, %d, %d, %d, %d, %s, %s, %p)", glEnumToString(target), level, internalformat, width, height,
-               border, glEnumToString(format), glEnumToString(type), pixels)
-  // glTexImage2D(GL_TEXTURE_2D, 0, 4, 16, 16, 0, GL_RGBA, GL_UNSIGNED_BYTE, 11786058)
-  AppDebugAssert(target == GL_TEXTURE_2D);
-  AppDebugAssert(level == 0);
-  AppDebugAssert(internalformat == 4);
-  AppDebugAssert(format == GL_RGBA);
+  DEBUG_ASSERT(target == GL_TEXTURE_2D);
+  DEBUG_ASSERT(level == 0);
+  DEBUG_ASSERT(internalformat == 4);
+  DEBUG_ASSERT(format == GL_RGBA);
 
   d3dCreateTexture(target, 4, width, height, format, type, pixels, false, _compressed);
 }
@@ -1346,7 +1338,7 @@ static DWORD glMinMagFilterToDirect3D(GLenum param)
       return D3DTEXF_POINT;
     case GL_LINEAR_MIPMAP_LINEAR:
       return D3DTEXF_LINEAR;
-    default: AppReleaseAssert(FALSE, "Unknown Filter %u", param);
+    default: ASSERT_TEXT(FALSE, "Unknown Filter %u", param);
       return D3DTEXF_NONE;
   }
 }
@@ -1359,7 +1351,7 @@ static GLenum direct3DMinMagFilterToOpenGL(DWORD param)
       return GL_LINEAR;
     case D3DTEXF_POINT:
       return GL_NEAREST;
-    default: AppReleaseAssert(FALSE, "Unknown Filter %u", param);
+    default: ASSERT_TEXT(FALSE, "Unknown Filter %u", param);
       return 0;
   }
 }
@@ -1372,7 +1364,7 @@ static DWORD glTextureWrapToDirect3D(GLenum param)
       return D3DTADDRESS_CLAMP;
     case GL_REPEAT:
       return D3DTADDRESS_WRAP;
-    default: AppReleaseAssert(FALSE, "Unknown Texture Wrap mode %u", param);
+    default: ASSERT_TEXT(FALSE, "Unknown Texture Wrap mode %u", param);
       return D3DTADDRESS_WRAP;
   }
 }
@@ -1385,7 +1377,7 @@ void glTexParameteri(GLenum target, GLenum pname, GLint param)
   // D3DTEXTUREADDRESS
 
   GL_TRACE_IMP(" glTexParameteri(%s, %s, %s)", glEnumToString(target), glEnumToString(pname), glEnumToString(param))
-  AppDebugAssert(target == GL_TEXTURE_2D);
+  DEBUG_ASSERT(target == GL_TEXTURE_2D);
   switch (pname)
   {
     case GL_TEXTURE_WRAP_S:
@@ -1434,7 +1426,7 @@ static D3DBLEND openGLBlendFactorToDirect3D(GLenum factor)
 
     default:
       // Unknown blending factor
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return D3DBLEND_ONE;
   }
 }
@@ -1472,7 +1464,7 @@ void glFogf_impl(GLenum pname, GLfloat param)
 
     default:
       // Invalid fog parameter (colour must be specified using the 'v' variant).
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       break;
   }
 }
@@ -1522,7 +1514,7 @@ static GLenum direct3DFillModeToOpenGL(D3DFILLMODE mode)
       return GL_LINE;
 
     default:
-      AppDebugAssert(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
+      DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
       return GL_FILL;
   }
 }
@@ -1536,7 +1528,7 @@ static GLenum direct3DFuncToOpenGL(D3DCMPFUNC func)
     case D3DCMP_GREATER:
       return GL_GREATER;
     default:
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return GL_LEQUAL;
   }
 }
@@ -1560,7 +1552,7 @@ static GLenum direct3DBlendFactorToOpenGL(D3DBLEND factor)
 
     default:
       // Unknown blending factor
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return GL_ONE;
   }
 }
@@ -1575,7 +1567,7 @@ static GLenum direct3DFogModeToOpenGL(D3DFOGMODE param)
     //case GL_EXP2: return D3DFOG_EXP2;
     default:
       // Invalid fog mode
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return GL_LINEAR;
   }
 }
@@ -1713,7 +1705,7 @@ void glGetFloatv(GLenum pname, GLfloat* params)
       break;
 
     default: GL_TRACE("-glGetFloatv(%s, (float *)%p) not implemented", glEnumToString(pname), params);
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
       break;
   }
 }
@@ -1996,7 +1988,7 @@ void glGetLightfv(GLenum light, GLenum pname, GLfloat* params)
       break;
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
       break;
   }
 }
@@ -2033,7 +2025,7 @@ static D3DFILLMODE openGLFillModeToDirect3D(GLenum mode)
       return D3DFILL_WIREFRAME;
 
     default:
-      AppDebugAssert(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
+      DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
       return D3DFILL_WIREFRAME;
   }
 }
@@ -2128,7 +2120,7 @@ static D3DCMPFUNC openGLFuncToDirect3D(GLenum func)
     //case GL_GEQUAL: return D3DCMP_GREATEREQUAL;
     //case GL_ALWAYS: return D3DCMP_ALWAYS;
     default:
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       return D3DCMP_LESSEQUAL;
   }
 }
@@ -2191,7 +2183,7 @@ void glEndList()
 {
   GL_TRACE_IMP(" glEndList()")
 
-  AppDebugAssert(s_pDisplayListDevice != nullptr);
+  DEBUG_ASSERT(s_pDisplayListDevice != nullptr);
   if (!s_pDisplayListDevice)
     return;
 
@@ -2314,7 +2306,7 @@ GLboolean glIsEnabled(GLenum cap)
       return s_currentAttribs.texturingEnabled[s_activeTexture];
 
     default:
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
       break;
   }
   return 0;
@@ -2329,7 +2321,7 @@ void glPointSize(GLfloat size)
 
 void glGetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params)
 {
-  AppDebugAssert(target == GL_TEXTURE_2D);
+  DEBUG_ASSERT(target == GL_TEXTURE_2D);
 
   IDirect3DBaseTexture9* baseTexture = nullptr;
   g_pd3dDevice->GetTexture(s_activeTexture, &baseTexture);
@@ -2355,7 +2347,7 @@ void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params)
 {
   GL_TRACE_IMP(" glGetTexParameteriv(%s, %s, (int *)%p)", glEnumToString(target), glEnumToString(pname), params);
 
-  AppDebugAssert(target == GL_TEXTURE_2D);
+  DEBUG_ASSERT(target == GL_TEXTURE_2D);
 
   switch (pname)
   {
@@ -2395,7 +2387,7 @@ void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params)
     }
 
     default:
-      AppDebugAssert(FALSE);
+      DEBUG_ASSERT(FALSE);
   }
 }
 
@@ -2426,7 +2418,7 @@ void glTexEnvf(GLenum target, GLenum pname, GLfloat param)
   }
 
   GL_TRACE("-glTexEnvf(%s, %s, %10.4g) not implemented", glEnumToString(target), glEnumToString(pname), static_cast<double>(param));
-  AppDebugAssert(false);
+  DEBUG_ASSERT(false);
 }
 
 void glTexEnvi(GLenum target, GLenum pname, GLint param)
@@ -2447,7 +2439,7 @@ void glTexEnvi(GLenum target, GLenum pname, GLint param)
   }
 
   GL_TRACE("glTexEnvi(%s, %s, %d)", glEnumToString(target), glEnumToString(pname), param);
-  AppDebugAssert(false);
+  DEBUG_ASSERT(false);
 }
 
 void glTexEnviv(GLenum target, GLenum pname, const GLint* params)
@@ -2473,7 +2465,7 @@ void glTexEnviv(GLenum target, GLenum pname, const GLint* params)
   }
 
   GL_TRACE("-glTexEnviv(%s, %s, (const int *)%p) not implemented", glEnumToString(target), glEnumToString(pname), params);
-  AppDebugAssert(false);
+  DEBUG_ASSERT(false);
 }
 
 void glGetTexEnviv(GLenum target, GLenum pname, GLint* params)
@@ -2571,16 +2563,16 @@ void glFinish()
 
   IDirect3DSurface9* backbuffer = nullptr;
   HRESULT hr = g_pd3dDeviceActual->GetBackBuffer(0, 0, D3DBACKBUFFER_TYPE_MONO, &backbuffer);
-  AppDebugAssert(hr == D3D_OK);
+  DEBUG_ASSERT(hr == D3D_OK);
 
   D3DLOCKED_RECT lockedRect;
   hr = backbuffer->LockRect(&lockedRect, nullptr, 0);
-  AppDebugAssert(hr != D3DERR_INVALIDCALL);
-  AppDebugAssert(hr != D3DERR_WASSTILLDRAWING);
-  AppDebugAssert(hr == D3D_OK);
+  DEBUG_ASSERT(hr != D3DERR_INVALIDCALL);
+  DEBUG_ASSERT(hr != D3DERR_WASSTILLDRAWING);
+  DEBUG_ASSERT(hr == D3D_OK);
 
   hr = backbuffer->UnlockRect();
-  AppDebugAssert(hr == D3D_OK);
+  DEBUG_ASSERT(hr == D3D_OK);
 
   backbuffer->Release();
 }

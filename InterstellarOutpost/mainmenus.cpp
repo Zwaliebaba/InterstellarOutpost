@@ -1112,7 +1112,7 @@ HelpAndOptionsButton::HelpAndOptionsButton()
 void HelpAndOptionsButton::MouseUp()
 {
   GameMenuButton::MouseUp();
-  EclRegisterWindow(new HelpAndOptionsWindow(), m_parent);
+  EclRegisterWindow(new OptionsWindow(), m_parent);
   g_app->m_doMenuTransition = true;
 }
 

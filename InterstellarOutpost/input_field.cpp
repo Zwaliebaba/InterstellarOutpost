@@ -214,7 +214,7 @@ void InputField::Keypress ( int keyCode, bool shift, bool ctrl, bool alt, unsign
 
 void InputField::RegisterNetworkValue( int _type, NetworkValue * value )
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 
 	m_type = _type;
 	m_value = value;
@@ -223,7 +223,7 @@ void InputField::RegisterNetworkValue( int _type, NetworkValue * value )
 
 void InputField::RegisterChar(unsigned char *_char, double _lowBound, double _highBound )
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	BoundedNetworkValue *v = new LocalChar( *_char );
 	v->SetBounds( _lowBound, _highBound );
 
@@ -235,7 +235,7 @@ void InputField::RegisterChar(unsigned char *_char, double _lowBound, double _hi
 
 void InputField::RegisterBool(bool *_char, double _lowBound, double _highBound )
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	BoundedNetworkValue *v = new LocalBool( *_char );
 	v->SetBounds( _lowBound, _highBound );
 
@@ -247,7 +247,7 @@ void InputField::RegisterBool(bool *_char, double _lowBound, double _highBound )
 
 void InputField::RegisterInt(int *_int, double _lowBound, double _highBound)
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	BoundedNetworkValue *v = new LocalInt( *_int );
 	v->SetBounds( _lowBound, _highBound );
 
@@ -259,7 +259,7 @@ void InputField::RegisterInt(int *_int, double _lowBound, double _highBound)
 
 void InputField::RegisterFloat(float *_float, double _lowBound, double _highBound)
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	BoundedNetworkValue *v = new LocalFloat( *_float );
 	v->SetBounds( _lowBound, _highBound );
 
@@ -270,7 +270,7 @@ void InputField::RegisterFloat(float *_float, double _lowBound, double _highBoun
 
 void InputField::RegisterDouble(double *_float, double _lowBound, double _highBound)
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	BoundedNetworkValue *v = new LocalDouble( *_float );
 	v->SetBounds( _lowBound, _highBound );
 
@@ -281,7 +281,7 @@ void InputField::RegisterDouble(double *_float, double _lowBound, double _highBo
 
 void InputField::RegisterString(char *_string, int _bufSize)
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	m_value = new LocalString( _string, _bufSize );
 	m_ownsValue = true;
 	m_type = TypeString;
@@ -289,7 +289,7 @@ void InputField::RegisterString(char *_string, int _bufSize)
 
 void InputField::RegisterUnicodeString( UnicodeString &_string )
 {
-	AppDebugAssert(m_type == TypeNowt);
+	DEBUG_ASSERT(m_type == TypeNowt);
 	m_value = new LocalUnicodeString( _string );
 	m_ownsValue = true;
 	m_type = TypeUnicodeString;

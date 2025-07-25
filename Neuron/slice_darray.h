@@ -61,7 +61,7 @@ void SliceDArray<T>::Empty()
 template <class T>
 void SliceDArray<T>::GetNextSliceBounds(int _slice, int* _lower, int* _upper)
 {
-  AppDebugAssert(lastSlice == -1 || _slice == lastSlice + 1 || (_slice == 0 && lastSlice == totalNumSlices - 1));
+  DEBUG_ASSERT(lastSlice == -1 || _slice == lastSlice + 1 || (_slice == 0 && lastSlice == totalNumSlices - 1));
 
   if (_slice == 0)
     *_lower = 0;

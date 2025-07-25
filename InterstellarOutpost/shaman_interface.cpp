@@ -369,8 +369,8 @@ void ShamanInterface::GetIconPos( int _iconNumber, int *_x, int *_y, bool _useOf
 	float degrees = -(M_PI/2.0) + ( _iconNumber * degreesPerIcon );
 	if( _useOffset ) degrees += m_circleOffset;
 
-	*_x = screenCenterX + iv_cos(degrees) * ringRadius;
-	*_y = screenCenterY + iv_sin(degrees) * ringRadius;
+	*_x = screenCenterX + cos(degrees) * ringRadius;
+	*_y = screenCenterY + sin(degrees) * ringRadius;
 }
 
 void ShamanInterface::HideInterface()

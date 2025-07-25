@@ -11,8 +11,8 @@
 
 #pragma comment(lib,"d3dx9.lib")
 
-#define CHECK_HR_FILE(hr,name) {if(FAILED(hr)) {AppDebugOut("Shader load failed: %s",name);AppDebugAssert(SUCCEEDED(hr));return;}}
-#define CHECK_HR(hr) {AppDebugAssert(SUCCEEDED(hr)); if(FAILED(hr)) return;}
+#define CHECK_HR_FILE(hr,name) {if(FAILED(hr)) {DebugTrace("Shader load failed: %s",name);DEBUG_ASSERT(SUCCEEDED(hr));return;}}
+#define CHECK_HR(hr) {DEBUG_ASSERT(SUCCEEDED(hr)); if(FAILED(hr)) return;}
 
 // general purpose whole file -> memory loader
 // could be moved to public header, if anyone else wants to use it
@@ -25,7 +25,7 @@ struct MemFile
 		BinaryReader* reader = g_app->m_resource->GetBinaryReader(filename);
 		if(!reader)
 		{
-			AppDebugOut("MemFile load failed: %s",filename); AppDebugAssert(0);
+			DebugTrace("MemFile load failed: %s",filename); DEBUG_ASSERT(0);
 			return;
 		}
 		m_size = reader->GetSize();
@@ -83,7 +83,7 @@ Shader* Shader::Create(const char* vertexFileName, const char* pixelFileName)
 	if(!s->m_Ok) 
 	{
 		SAFE_DELETE(s);
-        AppReleaseAssert(0,"Shader create error:\nvertex name:%s\npixel name:%s", vertexFileName, pixelFileName);
+        ASSERT_TEXT(0,"Shader create error:\nvertex name:%s\npixel name:%s", vertexFileName, pixelFileName);
 	}
 	return s;
 }
@@ -131,7 +131,7 @@ Shader::Shader(const char* vertexFileName, const char* pixelFileName)
 
 void Shader::Bind()
 {
-	// AppDebugOut("Shader: binding vertex shader %s\n", m_vertexFilename );
+	// DebugTrace("Shader: binding vertex shader %s\n", m_vertexFilename );
 	HRESULT hr;
 	hr = OpenGLD3D::g_pd3dDevice->SetVertexShader(m_vertexShader);
 	CHECK_HR(hr);

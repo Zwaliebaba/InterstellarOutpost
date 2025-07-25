@@ -175,17 +175,17 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     m_christmasMode = true;
   }
 
-  AppDebugOut("Location::Init Step 1 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 1 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
   InitLights();
-  AppDebugOut("Location::Init Step 2 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 2 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
   InitLandscape();
-  AppDebugOut("Location::Init Step 3 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 3 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 
   m_water = new Water();
-  AppDebugOut("Location::Init Step 4 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 4 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 
   //memset( m_teamPosition, -1, sizeof(int) * NUM_TEAMS);
@@ -218,7 +218,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
       }
     }
   }
-  AppDebugOut("Location::Init Step 5 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 5 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 
   if (!g_app->m_editing)
@@ -226,7 +226,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     InitBuildings();
     RecalculateAITargets();
 
-    AppDebugOut("Location::Init Step 5.1 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 5.1 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
 
     double obstrGridSize = 64.f;
@@ -237,17 +237,17 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     m_entityGridCache = new EntityGridCache();
     m_obstructionGrid = new ObstructionGrid(obstrGridSize, obstrGridSize);
 
-    AppDebugOut("Location::Init Step 5.2 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 5.2 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
 
     m_clouds = new Clouds();
 
-    AppDebugOut("Location::Init Step 5.3 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 5.3 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
     m_routingSystem.Initialise();
     m_seaRoutingSystem.Initialise();
 
-    AppDebugOut("Location::Init Step 5.4 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 5.4 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
   }
   else
@@ -259,7 +259,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     }
   }
 
-  AppDebugOut("Location::Init Step 6 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 6 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 
   InitTeams();
@@ -297,7 +297,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     }
   }
 
-  AppDebugOut("Location::Init Step 7 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 7 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 
   if (m_levelFile->m_levelDifficulty == -1)
@@ -315,13 +315,13 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
 
   if (g_app->Multiplayer())
   {
-    AppDebugOut("Location::Init Step 8 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 8 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
     InitMonsterTeam(GetMonsterTeamId());
-    AppDebugOut("Location::Init Step 9 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 9 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
     InitFuturewinianTeam(GetFuturewinianTeamId());
-    AppDebugOut("Location::Init Step 10 took %f seconds\n", GetHighResTime() - t);
+    DebugTrace("Location::Init Step 10 took %f seconds\n", GetHighResTime() - t);
     t = GetHighResTime();
     for (int i = 0; i < GlobalResearch::NumResearchItems; ++i)
       g_app->m_globalWorld->m_research->m_researchLevel[i] = 3;
@@ -333,7 +333,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     g_app->m_globalWorld->m_research->m_researchLevel[GlobalResearch::TypeAirStrike] = 2;
     g_app->m_globalWorld->m_research->m_researchLevel[GlobalResearch::TypeDarwinian] = 4;
   }
-  AppDebugOut("Location::Init Step 11 took %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location::Init Step 11 took %f seconds\n", GetHighResTime() - t);
   t = GetHighResTime();
 }
 
@@ -438,7 +438,7 @@ void Location::InitBuildings()
     Building* existing = g_app->m_location->GetBuilding(building->m_id.GetUniqueId());
     if (existing)
     {
-      AppReleaseAssert(
+      ASSERT_TEXT(
         false,
         "Error loading level file...duplicate building found\n" "Map filename = %s, Mission filename = %s\n"
         "Existing building type = %s, new building type = %s", m_levelFile->m_mapFilename, m_levelFile->m_missionFilename,
@@ -532,7 +532,7 @@ WorldObjectId Location::SpawnEntities(const Vector3& _pos, unsigned char _teamId
   if (_teamId == GetFuturewinianTeamId() && m_teams[_teamId]->m_teamType == TeamTypeUnused)
     InitFuturewinianTeam(_teamId);
 
-  AppDebugAssert(_teamId < NUM_TEAMS && _teamId >= 0 && m_teams[_teamId]->m_teamType > TeamTypeUnused);
+  DEBUG_ASSERT(_teamId < NUM_TEAMS && _teamId >= 0 && m_teams[_teamId]->m_teamType > TeamTypeUnused);
 
   Team* team = m_teams[_teamId];
   WorldObjectId entityId;
@@ -544,7 +544,7 @@ WorldObjectId Location::SpawnEntities(const Vector3& _pos, unsigned char _teamId
   {
     int unitIndex;
     Entity* s = team->NewEntity(_type, _unitId, &unitIndex);
-    AppDebugAssert(s);
+    DEBUG_ASSERT(s);
 
     s->SetType(_type);
     s->m_pos = FindValidSpawnPosition(_pos, _spread);
@@ -622,8 +622,8 @@ Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, double _spread)
 
     double radius = syncfrand(_spread);
     double theta = syncfrand(M_PI * 2);
-    randomPos.x += radius * iv_sin(theta);
-    randomPos.z += radius * iv_cos(theta);
+    randomPos.x += radius * sin(theta);
+    randomPos.z += radius * cos(theta);
 
     bool onMap = randomPos.x >= 0 && randomPos.z >= 0 && randomPos.x < m_landscape.GetWorldSizeX() && randomPos.z < m_landscape.
       GetWorldSizeZ();
@@ -656,7 +656,7 @@ int Location::SpawnSpirit(const Vector3& _pos, const Vector3& _vel, unsigned cha
   if (_teamId == GetMonsterTeamId())
     return -1;
 
-  AppDebugAssert(_teamId < NUM_TEAMS);
+  DEBUG_ASSERT(_teamId < NUM_TEAMS);
 
   int index = m_spirits.GetNextFree();
   Spirit* s = m_spirits.GetPointer(index);
@@ -1509,7 +1509,7 @@ void Location::CreateRandomCrate()
       random = true;
     else
     {
-      AppDebugOut("Begining Weighted Crate Drop\n");
+      DebugTrace("Begining Weighted Crate Drop\n");
       int dropTeam = -1;
       double totalDropChance = 0.0;
       for (int i = 0; i < NUM_TEAMS; ++i)
@@ -1545,7 +1545,7 @@ void Location::CreateRandomCrate()
 
       if (dropTeam != -1)
       {
-        AppDebugOut("Weighted Crate Drop team determined - %d\n", dropTeam);
+        DebugTrace("Weighted Crate Drop team determined - %d\n", dropTeam);
         LList<int> buildingIndexList;
         for (int i = 0; i < m_buildings.Size(); ++i)
         {
@@ -1559,7 +1559,7 @@ void Location::CreateRandomCrate()
 
         if (buildingIndexList.Size() > 0)
         {
-          AppDebugOut("Weighted Crate Drop - Building list generated\n");
+          DebugTrace("Weighted Crate Drop - Building list generated\n");
           int sanity = 0;
           while (sanity++ < 1000)
           {
@@ -1572,7 +1572,7 @@ void Location::CreateRandomCrate()
               pos.z += syncsfrand(200.0);
               if (m_landscape.m_heightMap->GetValue(pos.x, pos.z > 20.0))
               {
-                AppDebugOut("Weighted Crate Drop - Valid Position found\n");
+                DebugTrace("Weighted Crate Drop - Valid Position found\n");
                 crateTemplate.m_pos.Set(pos.x, CRATE_START_HEIGHT, pos.z);
                 crateTemplate.m_pos.y += syncfrand(200);
                 success = true;
@@ -1586,7 +1586,7 @@ void Location::CreateRandomCrate()
 
     if (!success)
     {
-      AppDebugOut("Weighted Crate Drop - no valid pos found, falling back to random\n");
+      DebugTrace("Weighted Crate Drop - no valid pos found, falling back to random\n");
       random = true;
     }
   }
@@ -2118,8 +2118,8 @@ void Location::RenderCurrentMessage()
 
     if (timeRemaining < 2.0)
     {
-      //size = iv_sqrt( 2.7 - timeRemaining ) * 30.0;        
-      size += iv_sqrt(2.0 - timeRemaining) * 15.0;
+      //size = sqrt( 2.7 - timeRemaining ) * 30.0;        
+      size += sqrt(2.0 - timeRemaining) * 15.0;
     }
 
     double outlineAlpha = alpha * alpha * alpha;
@@ -3371,7 +3371,7 @@ void Location::InitialiseTeam(unsigned char _teamId)
 
         for (int s = 0; s < squad->m_entities.Size(); ++s)
         {
-          AppDebugAssert(squad->m_entities.ValidIndex(s));
+          DEBUG_ASSERT(squad->m_entities.ValidIndex(s));
           Entity* entity = squad->m_entities[s];
           entity->m_stats[Entity::StatHealth] = program->m_health[s];
         }
@@ -3847,7 +3847,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
               g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
               g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-              double rangeSqd = iv_pow(centrePosX - rayHitX, 2) + iv_pow(centrePosY - rayHitY, 2);
+              double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
               if (rangeSqd < closestRangeSqd)
               {
                 closestRangeSqd = rangeSqd;
@@ -3861,7 +3861,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
   }
 
   if (_range && unitId != -1)
-    *_range = iv_sqrt(closestRangeSqd);
+    *_range = sqrt(closestRangeSqd);
 
   return unitId;
 }
@@ -3903,7 +3903,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
             g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            double rangeSqd = iv_pow(centrePosX - rayHitX, 2) + iv_pow(centrePosY - rayHitY, 2);
+            double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3938,7 +3938,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
             g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            double rangeSqd = iv_pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+            double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3951,7 +3951,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
   }
 
   if (_range && entId.IsValid())
-    *_range = iv_sqrt(closestRangeSqd);
+    *_range = sqrt(closestRangeSqd);
 
   return entId;
 }
@@ -3998,7 +3998,7 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
           g_app->m_camera->Get2DScreenPos(building->m_centrePos, &centrePosX, &centrePosY);
           g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-          double rangeSqd = iv_pow(centrePosX - rayHitX, 2) + iv_pow(centrePosY - rayHitY, 2);
+          double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
           if (rangeSqd < closestRangeSqd)
           {
             buildingId = building->m_id.GetUniqueId();
@@ -4010,7 +4010,7 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
   }
 
   if (_range)
-    *_range = iv_sqrt(closestRangeSqd);
+    *_range = sqrt(closestRangeSqd);
 
   return buildingId;
 }
@@ -4019,7 +4019,7 @@ int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type
                           double _lifeTime, bool _explodeOnImpact)
 {
   double distance = (_target - _pos).Mag();
-  double force = iv_sqrt(distance) * 8.0;
+  double force = sqrt(distance) * 8.0;
 
   int grenadeResearch = g_app->m_globalWorld->m_research->CurrentLevel(GlobalResearch::TypeGrenade);
   if (_fromTeamId == 1 && !g_app->Multiplayer())
@@ -4232,7 +4232,7 @@ int Location::PromoteDarwinian(unsigned char teamId, int _entityId)
                                                              g_app->IsSinglePlayer() ? g_app->m_globalWorld->m_myTeamId : teamId,
                                                              -1, Entity::TypeOfficer, 1, entity->m_vel, 0);
   auto officer = static_cast<Officer*>(g_app->m_location->GetEntity(spawnedId));
-  AppDebugAssert(officer);
+  DEBUG_ASSERT(officer);
 
   //
   // Particle effect
@@ -4693,7 +4693,7 @@ void Location::RecalculateAITargets()
             continue; // never cull manual links
 
           auto c = static_cast<AITarget*>(g_app->m_location->GetBuilding(info->m_neighbourId));
-          AppDebugAssert(c && c->m_type == Building::TypeAITarget);
+          DEBUG_ASSERT(c && c->m_type == Building::TypeAITarget);
           if (c->m_turretTarget)
             continue; // dont cull for gunturrets
           double distanceAtoC = a->IsNearTo(info->m_neighbourId);
@@ -4704,7 +4704,7 @@ void Location::RecalculateAITargets()
             {
               NeighbourInfo* info2 = a->m_neighbours[x];
               auto b = static_cast<AITarget*>(g_app->m_location->GetBuilding(info2->m_neighbourId));
-              AppDebugAssert(b && b->m_type == Building::TypeAITarget);
+              DEBUG_ASSERT(b && b->m_type == Building::TypeAITarget);
               double distanceAtoB = a->IsNearTo(info2->m_neighbourId);
               double distanceBtoC = b->IsNearTo(info->m_neighbourId);
               if (distanceBtoC > 0.0 && distanceAtoC > (distanceAtoB + distanceBtoC) * 0.8)

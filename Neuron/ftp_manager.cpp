@@ -134,7 +134,7 @@ int FTP::TimeOutBlocks( double _roundTripTime )
 #ifdef 	FTP_MANAGER_VERBOSE_DEBUG
 				if( numTimedOut )
 				{
-					AppDebugOut( "FTP %s timed out block %d\n", Name(), i );					
+					DebugTrace( "FTP %s timed out block %d\n", Name(), i );					
 				}
 #endif
 			}
@@ -281,13 +281,13 @@ void FTPManager::SendFile( const char *_filename, const char *_data, int _size )
 {
 	if (m_sending.GetData( _filename ) != NULL) 
 	{
-		AppDebugOut("FTPManager[%s]: Already sending file %s\n", m_name, _filename );
+		DebugTrace("FTPManager[%s]: Already sending file %s\n", m_name, _filename );
 	}
 	else 
 	{
 		FTP *ftp = new FTP( _filename, _data, _size );
 		m_sending.PutData( _filename, ftp );
-		AppDebugOut("FTPManager[%s]: Starting to send file %s (%d bytes, %d blocks)\n", m_name, _filename, _size, ftp->NumBlocks() );
+		DebugTrace("FTPManager[%s]: Starting to send file %s (%d bytes, %d blocks)\n", m_name, _filename, _size, ftp->NumBlocks() );
 	}
 }
 
@@ -336,7 +336,7 @@ int FTPManager::MakeSendLetters( LList<Directory *> &_lettersToSend )
 
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
 	if (numPackets > 0)	
-		AppDebugOut("FTPManager[%s]: Sent %d packets\n", m_name, numPackets);
+		DebugTrace("FTPManager[%s]: Sent %d packets\n", m_name, numPackets);
 #endif
 
 	return numPackets;
@@ -480,7 +480,7 @@ void FTPManager::ReceiveLetterData( Directory *_letter )
 		if( m_finished.GetData( filename ) )
 		{
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-			AppDebugOut( "FTPManager[%s]: Discarding duplicate transmission of file %s\n", m_name, filename );
+			DebugTrace( "FTPManager[%s]: Discarding duplicate transmission of file %s\n", m_name, filename );
 #endif
 			return;
 		}
@@ -489,7 +489,7 @@ void FTPManager::ReceiveLetterData( Directory *_letter )
 		ftp = new FTP( filename, NULL, fileSize );
 		m_receiving.PutData( filename, ftp );
 
-		AppDebugOut( "FTPManager[%s]: Receiving file %s (%d bytes, %d blocks)\n", m_name, filename, fileSize, ftp->NumBlocks() );
+		DebugTrace( "FTPManager[%s]: Receiving file %s (%d bytes, %d blocks)\n", m_name, filename, fileSize, ftp->NumBlocks() );
 	}
 
 	if( !ftp->BlockDone( blockNumber ) )
@@ -502,11 +502,11 @@ void FTPManager::ReceiveLetterData( Directory *_letter )
 			ftp->MarkBlockDone( blockNumber );
 
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-			AppDebugOut( "FTPManager[%s]: Received block %d/%d for file %s\n", m_name, blockNumber, ftp->NumBlocks(), filename );
+			DebugTrace( "FTPManager[%s]: Received block %d/%d for file %s\n", m_name, blockNumber, ftp->NumBlocks(), filename );
 #endif
 
 			if (ftp->Complete())
-				AppDebugOut( "FTPManager[%s]: Finished receiving file %s\n", m_name, filename );
+				DebugTrace( "FTPManager[%s]: Finished receiving file %s\n", m_name, filename );
 		}
 	}
 }
@@ -525,7 +525,7 @@ void FTPManager::ReceiveLetterAck( Directory *_letter )
 		double maxRoundTripTime = 0.0;
 
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-		AppDebugOut( "FTPManager[%s]: Received acks for file %s, blocks: ", m_name, filename );
+		DebugTrace( "FTPManager[%s]: Received acks for file %s, blocks: ", m_name, filename );
 #endif 
 
 		for( unsigned i = 0; i < numBlocks; i++ )
@@ -543,16 +543,16 @@ void FTPManager::ReceiveLetterAck( Directory *_letter )
 				maxRoundTripTime = roundTripTime;
 
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-			AppDebugOut("%d ", blockNumbers[i]);
+			DebugTrace("%d ", blockNumbers[i]);
 #endif 
 		}
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-		AppDebugOut( "\n" );
+		DebugTrace( "\n" );
 #endif 
 
 		if( ftp->Complete() )
 		{
-			AppDebugOut( "FTPManager[%s]: Finished sending %s\n", m_name, filename );
+			DebugTrace( "FTPManager[%s]: Finished sending %s\n", m_name, filename );
 			m_sending.RemoveData( filename );
 			delete ftp;
 		}
@@ -560,7 +560,7 @@ void FTPManager::ReceiveLetterAck( Directory *_letter )
 		if( numBlocks > 0 )
 		{
 #ifdef FTP_MANAGER_VERBOSE_DEBUG
-			AppDebugOut( "FTPManager[%s]: Round trip time for file %s = %f\n", m_name, filename, maxRoundTripTime );
+			DebugTrace( "FTPManager[%s]: Round trip time for file %s = %f\n", m_name, filename, maxRoundTripTime );
 #endif 
 			m_roundTripTime = 0.9 * m_roundTripTime + 0.1 * maxRoundTripTime;
 		}

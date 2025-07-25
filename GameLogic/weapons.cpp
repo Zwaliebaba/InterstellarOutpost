@@ -156,7 +156,7 @@ void ThrowableWeapon::Render( double _predictionTime )
     {
         double distToThrowable = (g_app->m_camera->GetPos() - predictedPos).Mag();
 
-        double size = 1000.0 / iv_sqrt(distToThrowable);    
+        double size = 1000.0 / sqrt(distToThrowable);    
         glColor4ub      ( m_colour.r, m_colour.g, m_colour.b, 200 );   
         glEnable        (GL_TEXTURE_2D);
         glBindTexture   (GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/starburst.bmp" ) );
@@ -267,7 +267,7 @@ AirStrikeMarker::AirStrikeMarker( Vector3 const &_startPos, Vector3 const &_fron
 
 bool AirStrikeMarker::Advance()
 {
-    //AppDebugOut("Updating AirStrike Marker %d\n", m_id.GetUniqueId() );
+    //DebugTrace("Updating AirStrike Marker %d\n", m_id.GetUniqueId() );
     ThrowableWeapon::Advance();
 
 
@@ -306,7 +306,7 @@ bool AirStrikeMarker::Advance()
         }
         else
         {
-           // AppDebugOut("Creating AirStrike Unit at %2.2f\n", GetNetworkTime() );
+           // DebugTrace("Creating AirStrike Unit at %2.2f\n", GetNetworkTime() );
             // Summon an air strike now
             int teamId = m_id.GetTeamId();
             int unitId;
@@ -689,7 +689,7 @@ bool Laser::Advance()
                 Entity *entity = g_app->m_location->GetEntity(id);
 
 				double verticalHit = g_app->IsSinglePlayer() ||
-									iv_abs( entity->m_pos.y - m_pos.y ) < 5.0;
+									abs( entity->m_pos.y - m_pos.y ) < 5.0;
                 
 				// Note by chris :
 				// Single player doesnt check lasers are vertically hitting the target,
@@ -898,7 +898,7 @@ bool Shockwave::Advance()
         bool dead = ent->m_dead;
 
         double distance = ( ent->m_pos - m_pos ).Mag();
-        if( iv_abs(distance - radius) < 10.0 )
+        if( abs(distance - radius) < 10.0 )
         {
             double fraction = (m_life / m_size);
             bool success = false;
@@ -980,8 +980,8 @@ void Shockwave::Render( double predictionTime )
     double angle = 0.0;
     for( int i = 0; i <= numSteps; ++i )
     {
-        double xDiff = radius * iv_sin(angle);
-        double zDiff = radius * iv_cos(angle);
+        double xDiff = radius * sin(angle);
+        double zDiff = radius * cos(angle);
         Vector3 pos = m_pos + Vector3(xDiff,5,zDiff);
         glVertex3dv( pos.GetData() );
         angle += 2.0 * M_PI / (double) numSteps;
@@ -1036,7 +1036,7 @@ void Shockwave::Render( double predictionTime )
         double distToBang = (g_app->m_camera->GetPos() - m_pos).Mag();
         Vector3 predictedPos = m_pos;
 
-        double size = (m_size * 500.0) / iv_sqrt(distToBang); 
+        double size = (m_size * 500.0) / sqrt(distToBang); 
         double alpha = 1.0 - ( m_size - predictedLife ) / 1.0;
 
         glColor4f       (1.0,0.5,0.2,alpha);
@@ -1058,7 +1058,7 @@ void Shockwave::Render( double predictionTime )
 
         glEnd();
 
-        size = (m_size * 1000.0) / iv_sqrt(distToBang); 
+        size = (m_size * 1000.0) / sqrt(distToBang); 
         alpha = 1.0 - ( m_size - predictedLife ) / 1.0;
 
         glColor4f       (1.0,0.5,0.2,alpha);
@@ -1182,7 +1182,7 @@ Missile::Missile()
     m_shape = g_app->m_resource->GetShape( "missile.shp" );
     const char boosterName[] = "MarkerBooster";
     m_booster = m_shape->m_rootFragment->LookupMarker( boosterName );
-    AppReleaseAssert( m_booster, "Missile: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", boosterName, m_shape->m_name );
+    ASSERT_TEXT( m_booster, "Missile: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", boosterName, m_shape->m_name );
 
     int rocketResearch = g_app->m_globalWorld->m_research->CurrentLevel( GlobalResearch::TypeRocket );
     m_life = 5.0 + rocketResearch * 5.0;
@@ -1621,7 +1621,7 @@ bool Fireball::Advance()
     m_life -= SERVER_ADVANCE_PERIOD;
     m_pos += m_vel * SERVER_ADVANCE_PERIOD;
 
-	m_radius = 20.0 * std::min(1.0, iv_abs(1.0 - m_life));
+	m_radius = 20.0 * std::min(1.0, abs(1.0 - m_life));
 
 	//char buf1[32], buf2[64], buf3[64], buf4[32];
 	//SyncRandLog( "Fireball m_life = %s, m_vel = %s, m_pos = %s, m_radius = %s", 
@@ -1810,8 +1810,8 @@ void PulseWave::Render( double _predictionTime )
     glBegin( GL_QUAD_STRIP );
     for( int i = 0; i <= numSteps; ++i )
     {        
-        double colMod = 0.25 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.75);
-        double alpha = 0.2 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.8);
+        double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+        double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.8);
         //if( m_radius > g_app->m_location->m_landscape.GetWorldSizeX() * 0.75 )
         {
             alpha *= 1.0 - ( m_radius / g_app->m_location->m_landscape.GetWorldSizeX() );
@@ -1819,8 +1819,8 @@ void PulseWave::Render( double _predictionTime )
 
         glColor4ub( colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha*colour.a );
 
-        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_sin(angle);
-        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_cos(angle);
+        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * sin(angle);
+        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * cos(angle);
         Vector3 pos = m_pos + Vector3(xDiff,5,zDiff);
         pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
         pos.y -= 20;
@@ -1849,7 +1849,7 @@ void PulseWave::Render( double _predictionTime )
     glBegin( GL_QUAD_STRIP );
     for( int i = 0; i <= numSteps; ++i )
     {
-        double alpha = 0.5 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.5);
+        double alpha = 0.5 + (abs(sin(angle * 2 + timeFactor)) * 0.5);
         //if( m_radius > g_app->m_location->m_landscape.GetWorldSizeX())
         {
             alpha *= 1.0 - ( m_radius / g_app->m_location->m_landscape.GetWorldSizeX() );
@@ -1857,8 +1857,8 @@ void PulseWave::Render( double _predictionTime )
 
         glColor4ub( colour.r, colour.g, colour.b, alpha*colour.a );
 
-        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_sin(angle);
-        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_cos(angle);
+        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * sin(angle);
+        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * cos(angle);
         Vector3 pos = m_pos + Vector3(xDiff,5,zDiff);
         pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
         pos.y -= 20;        
@@ -1882,8 +1882,8 @@ void PulseWave::Render( double _predictionTime )
     glBegin( GL_QUAD_STRIP );
     for( int i = 0; i <= numSteps; ++i )
     {
-        double colMod = 0.25 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.75);
-        double alpha = 0.2 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.7);
+        double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+        double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.7);
         //if( m_radius > g_app->m_location->m_landscape.GetWorldSizeX() * 0.75 )
         {
             alpha *= 1.0 - ( m_radius / g_app->m_location->m_landscape.GetWorldSizeX() );
@@ -1892,8 +1892,8 @@ void PulseWave::Render( double _predictionTime )
 
         glColor4ub( colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha*colour.a );
 
-        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_sin(angle);
-        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * iv_cos(angle);
+        double xDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * sin(angle);
+        double zDiff = (m_radius + (m_radius * 0.3 * _predictionTime)) * cos(angle);
         Vector3 pos = m_pos + Vector3(xDiff,5,zDiff);
         pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
         if( pos.y < 2 ) pos.y = 2;

@@ -30,7 +30,7 @@ public:
 		//a = _b.a;
 		// faster code:
 		//  but not completely safe (c++ aliasing rules)
-		AppDebugAssert(sizeof(int)==4);
+		DEBUG_ASSERT(sizeof(int)==4);
 		*(int*)this = *(int*)&_b;
 		return *this;
 	}

@@ -70,23 +70,23 @@ MineBuilding::MineBuilding()
 
         const char cartMarker1Name[] = "MarkerTrack1";
         s_cartMarker1   = s_cartShape->m_rootFragment->LookupMarker( cartMarker1Name );
-        AppReleaseAssert( s_cartMarker1, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartMarker1Name, s_cartShape->m_name );
+        ASSERT_TEXT( s_cartMarker1, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartMarker1Name, s_cartShape->m_name );
 
         const char cartMarker2Name[] = "MarkerTrack2";
         s_cartMarker2   = s_cartShape->m_rootFragment->LookupMarker( cartMarker2Name );
-        AppReleaseAssert( s_cartMarker2, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartMarker2Name, s_cartShape->m_name );
+        ASSERT_TEXT( s_cartMarker2, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartMarker2Name, s_cartShape->m_name );
 
         const char cartContents0Name[] = "MarkerContents1";
         s_cartContents[0] = s_cartShape->m_rootFragment->LookupMarker( cartContents0Name );
-        AppReleaseAssert( s_cartContents[0], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents0Name, s_cartShape->m_name );
+        ASSERT_TEXT( s_cartContents[0], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents0Name, s_cartShape->m_name );
 
         const char cartContents1Name[] = "MarkerContents2";
         s_cartContents[1] = s_cartShape->m_rootFragment->LookupMarker( cartContents1Name );
-        AppReleaseAssert( s_cartContents[1], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents1Name, s_cartShape->m_name );
+        ASSERT_TEXT( s_cartContents[1], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents1Name, s_cartShape->m_name );
 
         const char cartContents2Name[] = "MarkerContents3";
         s_cartContents[2] = s_cartShape->m_rootFragment->LookupMarker( cartContents2Name );
-        AppReleaseAssert( s_cartContents[2], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents2Name, s_cartShape->m_name );
+        ASSERT_TEXT( s_cartContents[2], "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", cartContents2Name, s_cartShape->m_name );
 
         s_polygon1 = g_app->m_resource->GetShape( "minepolygon1.shp" );
         s_primitive1 = g_app->m_resource->GetShape( "mineprimitive1.shp" );
@@ -392,7 +392,7 @@ Vector3 MineBuilding::GetTrackMarker1()
     {
         const char trackMarker1Name[] = "MarkerTrack1";
         m_trackMarker1 = m_shape->m_rootFragment->LookupMarker( trackMarker1Name );
-        AppReleaseAssert( m_trackMarker1, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", trackMarker1Name, m_shape->m_name );
+        ASSERT_TEXT( m_trackMarker1, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", trackMarker1Name, m_shape->m_name );
         Matrix34 rootMat( m_front, g_upVector, m_pos );
         m_trackMatrix1 = m_trackMarker1->GetWorldMatrix( rootMat );
     }
@@ -407,7 +407,7 @@ Vector3 MineBuilding::GetTrackMarker2()
     {
         const char trackMarker2Name[] = "MarkerTrack2";
         m_trackMarker2 = m_shape->m_rootFragment->LookupMarker( trackMarker2Name );
-        AppReleaseAssert( m_trackMarker2, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", trackMarker2Name, m_shape->m_name );
+        ASSERT_TEXT( m_trackMarker2, "MineBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", trackMarker2Name, m_shape->m_name );
         Matrix34 rootMat( m_front, g_upVector, m_pos );
         m_trackMatrix2 = m_trackMarker2->GetWorldMatrix( rootMat );
     }
@@ -510,7 +510,7 @@ double MineBuilding::RefinerySpeed()
         s_refineryRecalculateTimer = GetNetworkTime() + 0.1;
     }
 
-    double speed = s_refineryPopulation * iv_abs(iv_sin( g_gameTime * 2.0 )) * 0.5;   
+    double speed = s_refineryPopulation * abs(sin( g_gameTime * 2.0 )) * 0.5;   
     
 #ifdef CHEATMENU_ENABLED
     if( !g_app->Multiplayer() )
@@ -875,19 +875,19 @@ Refinery::Refinery()
 
     const char wheel1Name[] = "MarkerWheel01";
     m_wheel1 = m_shape->m_rootFragment->LookupMarker( wheel1Name );
-    AppReleaseAssert( m_wheel1, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel1Name, m_shape->m_name );
+    ASSERT_TEXT( m_wheel1, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel1Name, m_shape->m_name );
 
     const char wheel2Name[] = "MarkerWheel02";
     m_wheel2 = m_shape->m_rootFragment->LookupMarker( wheel2Name);
-    AppReleaseAssert( m_wheel2, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel2Name, m_shape->m_name );
+    ASSERT_TEXT( m_wheel2, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel2Name, m_shape->m_name );
 
     const char wheel3Name[] = "MarkerWheel03";
     m_wheel3 = m_shape->m_rootFragment->LookupMarker( wheel3Name );
-    AppReleaseAssert( m_wheel3, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel3Name, m_shape->m_name );
+    ASSERT_TEXT( m_wheel3, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel3Name, m_shape->m_name );
 
     const char counter1Name[] = "MarkerCounter";
     m_counter1 = m_shape->m_rootFragment->LookupMarker( counter1Name);
-    AppReleaseAssert( m_counter1, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", counter1Name, m_shape->m_name );
+    ASSERT_TEXT( m_counter1, "Refinery: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", counter1Name, m_shape->m_name );
 }
 
 
@@ -1025,11 +1025,11 @@ Mine::Mine()
 
     const char wheel1Name[] = "MarkerWheel01";
     m_wheel1 = m_shape->m_rootFragment->LookupMarker( wheel1Name );
-    AppReleaseAssert( m_wheel1, "Mine: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel1Name, m_shape->m_name );
+    ASSERT_TEXT( m_wheel1, "Mine: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel1Name, m_shape->m_name );
 
     const char wheel2Name[] = "MarkerWheel02";
     m_wheel2 = m_shape->m_rootFragment->LookupMarker( wheel2Name );
-    AppReleaseAssert( m_wheel2, "Mine: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel2Name, m_shape->m_name );
+    ASSERT_TEXT( m_wheel2, "Mine: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", wheel2Name, m_shape->m_name );
 }
 
 

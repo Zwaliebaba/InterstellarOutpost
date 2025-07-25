@@ -210,7 +210,7 @@ int DArray<T>::PutData( const T &newdata )
 template <class T>
 void DArray<T>::PutData( const T &newdata, int index )
 {
-    AppAssertArgs( index >= 0, "index(%d)", index );
+    ASSERT_TEXT( index >= 0, "index(%d)", index );
 
     while( index >= m_arraySize )
     {
@@ -253,8 +253,8 @@ void DArray<T>::EmptyAndDelete()
 template <class T>
 T DArray<T>::GetData( int index ) const
 {
-	AppAssertArgs(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	AppAssertArgs(shadow[index] != 0, "index(%d)", index);
+	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 	
 	return array[index];
 }
@@ -263,8 +263,8 @@ T DArray<T>::GetData( int index ) const
 template <class T>
 T *DArray<T>::GetPointer( int index ) const
 {
-	AppAssertArgs(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	AppAssertArgs(shadow[index] != 0, "index(%d)", index);
+	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 
     return &( array[index] );
 }
@@ -275,8 +275,8 @@ inline T& DArray<T>::operator [] (int index)
 {
     // assert used instead of SnlAssert
     // because this is inline
-	AppAssertArgs(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	AppAssertArgs(shadow[index] != 0, "index(%d)", index);
+	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
     
     return array[index];    
 }
@@ -285,8 +285,8 @@ inline T& DArray<T>::operator [] (int index)
 template <class T>
 inline const T& DArray<T>::operator [] (int _index) const
 {
-	AppAssertArgs(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
-	AppAssertArgs(shadow[_index] != 0, "_index(%d)", _index);
+	ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
+	ASSERT_TEXT(shadow[_index] != 0, "_index(%d)", _index);
     
     return array[_index];    
 }
@@ -295,8 +295,8 @@ inline const T& DArray<T>::operator [] (int _index) const
 template <class T>
 void DArray<T>::MarkUsed( int _index )
 {
-	AppAssertArgs(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
-	AppAssertArgs(shadow[_index] == 0, "_index(%d)", _index);
+	ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
+	ASSERT_TEXT(shadow[_index] == 0, "_index(%d)", _index);
     
     shadow[_index] = 1;
 }
@@ -305,8 +305,8 @@ void DArray<T>::MarkUsed( int _index )
 template <class T>
 void DArray<T>::RemoveData( int index )
 {
-	AppAssertArgs(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	AppAssertArgs(shadow[index] != 0, "index(%d)", index);
+	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
     
     shadow[index] = 0;
 }

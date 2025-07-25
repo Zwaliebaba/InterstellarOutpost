@@ -1,14 +1,12 @@
 #include "pch.h"
 #include "taskmanager_interface_icons.h"
 #include "app.h"
-#include "bitmap.h"
 #include "camera.h"
 #include "clienttoserver.h"
 #include "debug_utils.h"
 #include "eclipse.h"
 #include "engineer.h"
 #include "gamecursor.h"
-#include "gesture.h"
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "input.h"
@@ -25,7 +23,6 @@
 #include "profiler.h"
 #include "random_number.h"
 #include "renderer.h"
-#include "researchitem.h"
 #include "resource.h"
 #include "script.h"
 #include "shaman_interface.h"
@@ -78,17 +75,10 @@ TaskManagerInterfaceIcons::TaskManagerInterfaceIcons()
     {
       // unsigned int texId = g_app->m_resource->GetTexture( iconFilename, true, false );
     }
-    char gestureFilename[256];
-    sprintf(gestureFilename, "icons/gesture_%s.bmp", GlobalResearch::GetTypeName(i));
-    if (g_app->m_resource->DoesTextureExist(gestureFilename))
-    {
-      // unsigned int texId = g_app->m_resource->GetTexture( gestureFilename, true, false );
-    }
   }
 
   g_app->m_resource->GetTexture("textures/interface_grey.bmp", true, false);
   g_app->m_resource->GetTexture("textures/interface_red.bmp", true, false);
-  g_app->m_resource->GetTexture("icons/gestureguide.bmp", true, false);
   g_app->m_resource->GetTexture("icons/icon_shadow.bmp", true, false);
 
   //
@@ -170,7 +160,6 @@ void TaskManagerInterfaceIcons::HideTaskManager()
     if (team->m_taskManager->m_tasks.Size() > 0)
       g_app->m_location->GetMyTeam()->m_taskManager->SelectTask(g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId);
   }
-  g_app->m_gesture->EndGesture();
 
   m_screenY = 0.0f;
   m_desiredScreenY = 0.0f;
@@ -337,17 +326,14 @@ void TaskManagerInterfaceIcons::AdvanceScrolling()
   {
     float diff = g_advanceTime * 10;
     m_screenY = m_screenY * (1.0f - diff) + (m_desiredScreenY * diff);
-    if (iv_abs(m_desiredScreenY - m_screenY) < 0.001f)
+    if (abs(m_desiredScreenY - m_screenY) < 0.001f)
       m_screenY = m_desiredScreenY;
   }
 }
 
 void TaskManagerInterfaceIcons::AdvanceScreenEdges()
 {
-  if (g_app->m_gesture->IsRecordingGesture())
-    return;
-
-  bool scrollPermitted = iv_abs(m_desiredScreenY - m_screenY) == 0;
+  bool scrollPermitted = abs(m_desiredScreenY - m_screenY) == 0;
 
   int screenBorder = 10;
 
@@ -1063,7 +1049,7 @@ void TaskManagerInterfaceIcons::RunScreenZone(const char* _name, int _data)
                        ? 1
                        : (g_app->m_globalWorld->m_spSquaddiesUsed[index] + 1);
         g_app->m_globalWorld->m_spSquaddiesUsed[index] = squads;
-        AppDebugOut("Now have run %d squaddies for location index %d\n", g_app->m_globalWorld->m_spSquaddiesUsed[index], index);
+        DebugTrace("Now have run %d squaddies for location index %d\n", g_app->m_globalWorld->m_spSquaddiesUsed[index], index);
       }
       g_app->m_clientToServer->RequestRunProgram(g_app->m_globalWorld->m_myTeamId, _data);
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "GestureBegin", SoundSourceBlueprint::TypeGesture);
@@ -1209,7 +1195,7 @@ void TaskManagerInterfaceIcons::RunScreenZone(const char* _name, int _data)
       gec = g_app->m_location->m_levelFile->m_primaryObjectives[objectiveId];
     else
       gec = g_app->m_location->m_levelFile->m_secondaryObjectives[objectiveId];
-    AppDebugAssert(gec);
+    DEBUG_ASSERT(gec);
 
 #ifdef USE_SEPULVEDA_HELP_TUTORIAL
         g_app->m_sepulveda->ShutUp();
@@ -1420,7 +1406,7 @@ void TaskManagerInterfaceIcons::RenderMessages()
         index = 0;
       else
         index--;
-      AppDebugOut("Mission is completed - %f - %f\n", g_app->m_location->m_levelFile->m_leaderboardLevelTime,
+      DebugTrace("Mission is completed - %f - %f\n", g_app->m_location->m_levelFile->m_leaderboardLevelTime,
                   g_gameTimer.GetGameTime());
       g_app->m_location->m_levelFile->m_leaderboardLevelTime += g_gameTimer.GetGameTime();
       g_app->m_globalWorld->m_spLevelTimes[index] = min(g_app->m_location->m_levelFile->m_leaderboardLevelTime,
@@ -1472,8 +1458,8 @@ void TaskManagerInterfaceIcons::RenderMessages()
     float size = 40.0f;
     if (timeRemaining < 2.0f)
     {
-      //size = iv_sqrt( 2.7f - timeRemaining ) * 30.0f;        
-      size += iv_sqrt(2.0f - timeRemaining) * 15.0f;
+      //size = sqrt( 2.7f - timeRemaining ) * 30.0f;        
+      size += sqrt(2.0f - timeRemaining) * 15.0f;
     }
 
     float outlineAlpha = alpha * alpha * alpha;
@@ -1519,7 +1505,7 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
       }
 
       float angle = g_gameTime * 3.0f;
-      Vector3 dif(tta->m_radius * iv_sin(angle), 0.0f, tta->m_radius * iv_cos(angle));
+      Vector3 dif(tta->m_radius * sin(angle), 0.0f, tta->m_radius * cos(angle));
 
       Vector3 pos = tta->m_centre + dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
@@ -1605,7 +1591,7 @@ void TaskManagerInterfaceIcons::RenderTaskManager()
   //
   // Render navigation arrows
 
-  if (iv_abs(m_screenY) < 0.1f)
+  if (abs(m_screenY) < 0.1f)
   {
     bool render360Controls = g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD && g_prefsManager->GetInt(
       OTHER_CONTROLHELPENABLED, 1);
@@ -2327,142 +2313,6 @@ void TaskManagerInterfaceIcons::RenderOverview()
   glEnd();
 }
 
-void TaskManagerInterfaceIcons::RenderGestures()
-{
-  START_PROFILE("Render Gestures");
-
-  static BitmapRGBA* gestures = nullptr;
-  static unsigned int textureId = -1;
-
-#define BITMAPW 64
-#define BITMAPH 48
-
-  //
-  // Render the gesture to a small texture
-
-  if (!gestures)
-  {
-    START_PROFILE("Create Bitmap");
-    gestures = new BitmapRGBA(BITMAPW,BITMAPW);
-    END_PROFILE("Create Bitmap");
-    START_PROFILE("ConvertToTexture");
-    textureId = gestures->ConvertToTexture(false);
-    END_PROFILE("ConvertToTexture");
-  }
-
-  START_PROFILE("Clear");
-  gestures->Clear(RGBAColour(0, 0, 0));
-  END_PROFILE("Clear");
-
-  int screenW = g_app->m_renderer->ScreenW();
-  int screenH = g_app->m_renderer->ScreenH();
-
-  float prevX, prevY;
-  g_app->m_gesture->GetMouseSample(0, &prevX, &prevY);
-  prevX = (prevX / screenW) * BITMAPW;
-  prevY = (prevY / screenH) * BITMAPH;
-
-  float timeNow = GetHighResTime();
-
-  START_PROFILE("Draw lines");
-  for (int i = 0; i < g_app->m_gesture->GetNumMouseSamples(); ++i)
-  {
-    float sampleX, sampleY, time;
-    g_app->m_gesture->GetMouseSample(i, &sampleX, &sampleY, &time);
-
-    sampleX = (sampleX / screenW) * BITMAPW;
-    sampleY = (sampleY / screenH) * BITMAPH;
-
-    float timeFactor = timeNow - time;
-    if (timeFactor < 0)
-      timeFactor = 0;
-    int alpha = (timeFactor >= 3.0f ? 0 : 255 * (1.0f - timeFactor / 3.0f));
-    if (alpha < 0)
-      alpha = 0;
-    gestures->DrawLine(prevX, prevY, sampleX, sampleY, RGBAColour(alpha, alpha, alpha));
-
-    prevX = sampleX;
-    prevY = sampleY;
-  }
-  END_PROFILE("Draw lines");
-
-  gestures->ApplyBlurFilter(1.4f);
-
-  //
-  // Put the gesture texture onto the screen
-
-  START_PROFILE("Draw texture");
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, textureId);
-  glTexImage2D(GL_TEXTURE_2D, 0, 4, gestures->m_width, gestures->m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, gestures->m_pixels);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glColor4f(0.2f, 0.2f, 0.9f, 1.0f);
-
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex2i(0, 0);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex2i(screenW, 0);
-  glTexCoord2f(1.0f, 0.75f);
-  glVertex2i(screenW, screenH);
-  glTexCoord2f(0.0f, 0.75f);
-  glVertex2i(0, screenH);
-  glEnd();
-
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-  glColor4f(0.7f, 0.7f, 1.0f, 1.0f);
-
-  glBegin(GL_QUADS);
-  glTexCoord2f(0.0f, 0.0f);
-  glVertex2i(0, 0);
-  glTexCoord2f(1.0f, 0.0f);
-  glVertex2i(screenW, 0);
-  glTexCoord2f(1.0f, 0.75f);
-  glVertex2i(screenW, screenH);
-  glTexCoord2f(0.0f, 0.75f);
-  glVertex2i(0, screenH);
-  glEnd();
-
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  glDisable(GL_TEXTURE_2D);
-  END_PROFILE("Draw texture");
-
-  //
-  // Some debug text
-
-  /*
-      glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-      
-      int symbolId = g_app->m_gesture->GetSymbolID();
-      int taskType = MapGestureToTask( symbolId );
-  
-      g_editorFont.DrawText2D( g_app->m_renderer->ScreenW() - 300, 
-                                g_app->m_renderer->ScreenH() - 100,
-                                20, "Symbol %d (%s)",
-                                taskType,
-                                taskType != -1 ? Task::GetTaskName(taskType) : "none" );
-  
-      g_editorFont.DrawText2D( g_app->m_renderer->ScreenW() - 300, 
-                                g_app->m_renderer->ScreenH() - 75,
-                                20, "confidence %d%%",
-                                int (g_app->m_gesture->GetConfidence() * 100) );
-  
-      double mahalanobis = g_app->m_gesture->GetMahalanobis();
-      g_editorFont.DrawText2D( g_app->m_renderer->ScreenW() - 300, 
-                                g_app->m_renderer->ScreenH() - 50,
-                                20, "deviation %d (%s)",                                                          
-                                (int) mahalanobis,
-                                (g_app->m_gesture->GetMahalanobis() != 0.0f &&
-                                 g_app->m_gesture->GetMahalanobis() < GESTURE_MAHALANOBISTHRESHOLD ? "pass" : "fail") );
-  */
-
-  END_PROFILE("Render Gestures");
-}
-
 void TaskManagerInterfaceIcons::RenderObjectives()
 {
   SetupRenderMatrices(ScreenObjectives);
@@ -3023,7 +2873,7 @@ void TaskManagerInterfaceIcons::RenderResearch()
           glEnd();
           float alpha = 1.0f;
           if (g_app->m_globalWorld->m_research->m_currentResearch == i)
-            alpha = iv_abs(iv_sin(g_gameTime*2));
+            alpha = abs(sin(g_gameTime*2));
           glColor4f(0.9f, 0.9f, 1.0f, alpha);
           glBlendFunc(GL_SRC_ALPHA, GL_ONE);
           glBegin(GL_QUADS);
@@ -3064,7 +2914,7 @@ void TaskManagerInterfaceIcons::RenderResearch()
           glEnd();
           if (g_app->m_globalWorld->m_research->m_currentResearch == i)
           {
-            float alpha = iv_abs(iv_sin(g_gameTime*2));
+            float alpha = abs(sin(g_gameTime*2));
             glColor4f(0.9f, 0.9f, 1.0f, alpha);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             glBegin(GL_QUADS);

@@ -62,8 +62,8 @@ bool DustBall::Advance()
         double radius = (300.0 * (m_pos.y / 1000.0) );
 
         Vector3 targetPos = vortexPos;
-        targetPos.x += iv_cos( timeIndex ) * radius;
-        targetPos.z += iv_sin( timeIndex ) * radius;
+        targetPos.x += cos( timeIndex ) * radius;
+        targetPos.z += sin( timeIndex ) * radius;
         targetPos.y = m_pos.y;
 
         Vector3 oldPos = m_pos;

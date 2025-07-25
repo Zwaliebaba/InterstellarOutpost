@@ -104,7 +104,7 @@ void Centipede::Begin()
 
         if( myUnit )
         {
-            double size = 0.2 * iv_pow(1.1, myUnit->m_entities.Size() );
+            double size = 0.2 * pow(1.1, myUnit->m_entities.Size() );
             size = min( size, 10.0 );
 
             Centipede *prev = NULL;
@@ -204,7 +204,7 @@ void Centipede::Panic( double _time )
 
 bool Centipede::Advance( Unit *_unit )
 {
-    AppReleaseAssert( _unit, "Centipedes must be created in a unit" );
+    ASSERT_TEXT( _unit, "Centipedes must be created in a unit" );
     
     if( m_dead ) return AdvanceDead( _unit );
         
@@ -322,7 +322,7 @@ bool Centipede::Advance( Unit *_unit )
     double healthFraction = (double) m_stats[StatHealth] / maxHealth;
 
     double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
-    m_renderDamaged = ( frand(0.75) * (1.0 - iv_abs(iv_sin(timeIndex))*0.8) > healthFraction );
+    m_renderDamaged = ( frand(0.75) * (1.0 - abs(sin(timeIndex))*0.8) > healthFraction );
 
     double targetSize = 0.0;
     if( !m_prev.IsValid() )
@@ -344,7 +344,7 @@ bool Centipede::Advance( Unit *_unit )
         }
     }
 
-    if( iv_abs( targetSize - m_size ) > 0.01 )
+    if( abs( targetSize - m_size ) > 0.01 )
     {
         m_size = m_size * 0.9+ targetSize * 0.1; 
         double maxHealth = EntityBlueprint::GetStat( TypeCentipede, StatHealth );
@@ -552,7 +552,7 @@ bool Centipede::SearchForRetreatPosition()
     if( targetId.IsValid() )
     {
         WorldObject *obj = g_app->m_location->GetEntity( targetId );
-        AppDebugAssert( obj );
+        DEBUG_ASSERT( obj );
 
         double distance = 50.0;
         Vector3 retreatVector = ( m_pos - obj->m_pos ).Normalise();
@@ -649,9 +649,9 @@ bool Centipede::SearchForRandomPosition()
         double distance = 100.0;
         double angle = syncsfrand(2.0 * M_PI);
 
-        m_targetPos = m_pos + Vector3( iv_sin(angle) * distance,
+        m_targetPos = m_pos + Vector3( sin(angle) * distance,
                                        0.0,
-                                       iv_cos(angle) * distance );
+                                       cos(angle) * distance );
         m_targetPos = PushFromObstructions( m_targetPos );
 
     }

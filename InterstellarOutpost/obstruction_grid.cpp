@@ -176,7 +176,7 @@ void ObstructionGrid::CalculateAll()
     }
 
     double totalTime = GetHighResTime() - startTime;
-    AppDebugOut( "ObstructionGrid took %dms to generate\n", int(totalTime * 1000) );
+    DebugTrace( "ObstructionGrid took %dms to generate\n", int(totalTime * 1000) );
 }
 
 

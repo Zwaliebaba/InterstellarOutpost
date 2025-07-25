@@ -46,7 +46,7 @@ class Plane;
 double Log2(double x);
 
 #define ASSERT_FLOAT_IS_SANE(x) \
-	AppDebugAssert((x + 1.0) != x);
+	DEBUG_ASSERT((x + 1.0) != x);
 #define ASSERT_VECTOR3_IS_SANE(v) \
 	ASSERT_FLOAT_IS_SANE((v).x) \
 	ASSERT_FLOAT_IS_SANE((v).y) \

@@ -229,13 +229,13 @@ void PulseBomb::RenderAlphas( double _predictionTime )
     {        
         Vector3 pos = thisPos;
         pos += Vector3(0,25,0);
-        pos.x += iv_sin(timeIndex+i) * i * 0.7;
-        pos.y += iv_cos(timeIndex+i) * iv_sin(i*10) * 12;
-        pos.z += iv_cos(timeIndex+i) * i * 0.7;
+        pos.x += sin(timeIndex+i) * i * 0.7;
+        pos.y += cos(timeIndex+i) * sin(i*10) * 12;
+        pos.z += cos(timeIndex+i) * i * 0.7;
 
         double size = 2.0;
         double factor = 200.0;
-        if( g_app->m_multiwinia->GetPreciseTimeRemaining() >= 0.0 ) size += iv_sin(timeIndex+i*10) * factor * ( 1.0 - ( g_app->m_multiwinia->GetPreciseTimeRemaining() / m_startTime ) );
+        if( g_app->m_multiwinia->GetPreciseTimeRemaining() >= 0.0 ) size += sin(timeIndex+i*10) * factor * ( 1.0 - ( g_app->m_multiwinia->GetPreciseTimeRemaining() / m_startTime ) );
         size = max( size, 2.0 );
         
         if( m_id.GetTeamId() != 255 )
@@ -397,7 +397,7 @@ void PulseBomb::ExplodeShape( double _fraction )
 void PulseBomb::Read(TextReader *_in, bool _dynamic)
 {
     Building::Read( _in, _dynamic );
-    m_startTime = iv_atof( _in->GetNextToken() );
+    m_startTime = atof( _in->GetNextToken() );
     while( _in->TokenAvailable() )
     {
         SetBuildingLink( atoi(_in->GetNextToken()) );

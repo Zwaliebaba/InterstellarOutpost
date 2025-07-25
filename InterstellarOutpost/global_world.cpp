@@ -105,7 +105,7 @@ const char* GlobalEventCondition::GetTypeName(int _type)
     "NeverTrue"
   };
 
-  AppDebugAssert(_type >= 0 && _type < NumConditions);
+  DEBUG_ASSERT(_type >= 0 && _type < NumConditions);
 
   return names[_type];
 }
@@ -159,7 +159,7 @@ bool GlobalEventCondition::Evaluate()
       return false;
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
   }
 
   return false;
@@ -197,7 +197,7 @@ const char* GlobalEventAction::GetTypeName(int _type)
 {
   static const char* names[] = {"SetMission", "RunScript", "MakeAvailable"};
 
-  AppDebugAssert(_type >= 0 && _type < NumActionTypes);
+  DEBUG_ASSERT(_type >= 0 && _type < NumActionTypes);
 
   return names[_type];
 }
@@ -212,7 +212,7 @@ void GlobalEventAction::Read(TextReader* _in)
   {
     m_type = SetMission;
     m_locationId = g_app->m_globalWorld->GetLocationId(_in->GetNextToken());
-    AppDebugAssert(m_locationId != -1);
+    DEBUG_ASSERT(m_locationId != -1);
     strcpy(m_filename, _in->GetNextToken());
   }
   else if (stricmp(action, "RunScript") == 0)
@@ -224,10 +224,10 @@ void GlobalEventAction::Read(TextReader* _in)
   {
     m_type = MakeAvailable;
     m_locationId = g_app->m_globalWorld->GetLocationId(_in->GetNextToken());
-    AppDebugAssert(m_locationId != -1);
+    DEBUG_ASSERT(m_locationId != -1);
   }
   else
-    AppDebugAssert(false);
+    DEBUG_ASSERT(false);
 }
 
 void GlobalEventAction::Write(TextWriter* _out)
@@ -249,7 +249,7 @@ void GlobalEventAction::Write(TextWriter* _out)
       break;
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
   }
 
   _out->printf("\n");
@@ -297,7 +297,7 @@ void GlobalEventAction::Execute()
     case SetMission:
     {
       GlobalLocation* loc = g_app->m_globalWorld->GetLocation(m_locationId);
-      AppDebugAssert(loc);
+      DEBUG_ASSERT(loc);
       strcpy(loc->m_missionFilename, m_filename);
       break;
     }
@@ -309,13 +309,13 @@ void GlobalEventAction::Execute()
     case MakeAvailable:
     {
       GlobalLocation* loc = g_app->m_globalWorld->GetLocation(m_locationId);
-      AppDebugAssert(loc);
+      DEBUG_ASSERT(loc);
       loc->m_available = true;
       break;
     }
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
   }
 }
 
@@ -396,7 +396,7 @@ void GlobalEvent::Read(TextReader* _in)
 
     auto condition = new GlobalEventCondition;
     condition->m_type = condition->GetType(conditionTypeName);
-    AppDebugAssert(condition->m_type != -1);
+    DEBUG_ASSERT(condition->m_type != -1);
 
     switch (condition->m_type)
     {
@@ -408,12 +408,12 @@ void GlobalEvent::Read(TextReader* _in)
       case GlobalEventCondition::BuildingOnline:
         condition->m_locationId = g_app->m_globalWorld->GetLocationId(_in->GetNextToken());
         condition->m_id = atoi(_in->GetNextToken());
-        AppDebugAssert(condition->m_locationId != -1);
+        DEBUG_ASSERT(condition->m_locationId != -1);
         break;
 
       case GlobalEventCondition::ResearchOwned:
         condition->m_id = GlobalResearch::GetType(_in->GetNextToken());
-        AppDebugAssert(condition->m_id != -1);
+        DEBUG_ASSERT(condition->m_id != -1);
         break;
 
       case GlobalEventCondition::DebugKey:
@@ -434,7 +434,7 @@ void GlobalEvent::Read(TextReader* _in)
       char* word = _in->GetNextToken();
       if (stricmp(word, "end") == 0)
         break;
-      AppDebugAssert(stricmp(word, "action") == 0);
+      DEBUG_ASSERT(stricmp(word, "action") == 0);
 
       auto action = new GlobalEventAction;
       action->Read(_in);
@@ -483,7 +483,7 @@ GlobalResearch::GlobalResearch()
 
 void GlobalResearch::AddResearch(int _type)
 {
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
 
   if (m_researchLevel[_type] < 1)
   {
@@ -494,21 +494,21 @@ void GlobalResearch::AddResearch(int _type)
 
 bool GlobalResearch::HasResearch(int _type)
 {
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
 
   return (m_researchLevel[_type] > 0);
 }
 
 int GlobalResearch::CurrentProgress(int _type)
 {
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
 
   return m_researchProgress[_type];
 }
 
 int GlobalResearch::RequiredProgress(int _level)
 {
-  AppDebugAssert(_level >= 0 && _level < 4);
+  DEBUG_ASSERT(_level >= 0 && _level < 4);
 
   static int s_requiredProgress[] = {1, 50, 100, 200};
 
@@ -580,7 +580,7 @@ void GlobalResearch::AdvanceResearch()
 
 void GlobalResearch::SetCurrentProgress(int _type, int _progress)
 {
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
 
   m_researchProgress[_type] = _progress;
   EvaluateLevel(_type);
@@ -600,7 +600,7 @@ void GlobalResearch::DecreaseProgress(int _amount)
 
 int GlobalResearch::CurrentLevel(int _type)
 {
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
 
   return m_researchLevel[_type];
 }
@@ -649,7 +649,7 @@ void GlobalResearch::Read(TextReader* _in)
       m_researchPoints = points;
     }
     else
-      AppReleaseAssert(false, "Error loading GlobalResearch");
+      ASSERT_TEXT(false, "Error loading GlobalResearch");
   }
 }
 
@@ -687,7 +687,7 @@ const char* GlobalResearch::GetTypeName(int _type)
     "DropShip"
   };
 
-  AppDebugAssert(_type >= 0 && _type < NumResearchItems);
+  DEBUG_ASSERT(_type >= 0 && _type < NumResearchItems);
   return names[_type];
 }
 
@@ -900,9 +900,9 @@ void SphereWorld::RenderSpirits()
         double timeOffset = g_gameTime / 2.0;
         double posOffset = 1000;
 
-        position.x += iv_sin(*thisSpirit * 14 + timeOffset) * posOffset;
-        position.y += iv_sin(*thisSpirit * 15 + timeOffset) * posOffset;
-        position.z += iv_sin(*thisSpirit * 16 + timeOffset) * posOffset;
+        position.x += sin(*thisSpirit * 14 + timeOffset) * posOffset;
+        position.y += sin(*thisSpirit * 15 + timeOffset) * posOffset;
+        position.z += sin(*thisSpirit * 16 + timeOffset) * posOffset;
 
         double scale = 0.4;
 
@@ -1080,7 +1080,7 @@ void SphereWorld::RenderHeaven()
 
   for (int i = 0; i < 50; ++i)
   {
-    Vector3 pos(iv_sin(i/g_gameTime+i) * 20, iv_sin(g_gameTime+i) * i, iv_cos(i/g_gameTime+i) * 20);
+    Vector3 pos(sin(i/g_gameTime+i) * 20, sin(g_gameTime+i) * i, cos(i/g_gameTime+i) * 20);
 
     double size = i;
 
@@ -1116,9 +1116,9 @@ void SphereWorld::RenderHeaven()
           {
               Vector3 godRayPos = islandPos;
   
-              godRayPos.x += iv_sin( g_gameTime + i + j/2 ) * 1000;
-              godRayPos.y += iv_sin( g_gameTime + i + j/2 ) * 1000;
-              godRayPos.z += iv_cos( g_gameTime + i + j/2 ) * 1000;
+              godRayPos.x += sin( g_gameTime + i + j/2 ) * 1000;
+              godRayPos.y += sin( g_gameTime + i + j/2 ) * 1000;
+              godRayPos.z += cos( g_gameTime + i + j/2 ) * 1000;
   
               Vector3 camToCentre = g_app->m_camera->GetPos() - centrePos;
               Vector3 lineToCentre = camToCentre ^ ( centrePos - godRayPos );
@@ -1222,7 +1222,7 @@ void SphereWorld::RenderIslands()
       g_app->m_globalWorld->GetLocationNameTranslated(loc->m_id, islandName);
       islandName.StrUpr();
 
-      double size = 5.0 * iv_sqrt(( g_app->m_camera->GetPos() - islandPos ).Mag());
+      double size = 5.0 * sqrt(( g_app->m_camera->GetPos() - islandPos ).Mag());
       size = 1000.0;
 
       g_gameFont.SetRenderShadow(true);
@@ -1502,7 +1502,7 @@ int GlobalWorld::GetLocationId(const char* _name)
   for (int i = 0; i < m_locations.Size(); ++i)
   {
     GlobalLocation* loc = m_locations[i];
-    AppDebugAssert(loc);
+    DEBUG_ASSERT(loc);
     if (stricmp(loc->m_name, _name) == 0)
       return loc->m_id;
   }
@@ -1707,7 +1707,7 @@ void GlobalWorld::ParseEvents(TextReader* _in)
     if (stricmp(word, "events_enddefinition") == 0)
       return;
 
-    AppDebugAssert(stricmp(word, "Event") == 0);
+    DEBUG_ASSERT(stricmp(word, "Event") == 0);
 
     auto event = new GlobalEvent();
     event->Read(_in);
@@ -1738,7 +1738,7 @@ void GlobalWorld::AddLevelBuildingToGlobalBuildings(Building* _building, int _lo
 
 void GlobalWorld::LoadGame(const char* _filename)
 {
-  AppDebugOut("GlobalWorld::LoadGame %s\n", _filename);
+  DebugTrace("GlobalWorld::LoadGame %s\n", _filename);
 
   TextReader* in = nullptr;
 
@@ -1761,7 +1761,7 @@ void GlobalWorld::LoadGame(const char* _filename)
   if (!in)
     in = g_app->m_resource->GetTextReader(_filename);
 
-  AppDebugOut("*****loading %s\n", _filename);
+  DebugTrace("*****loading %s\n", _filename);
   if (in)
   {
     while (in->ReadLine())
@@ -1785,7 +1785,7 @@ void GlobalWorld::LoadGame(const char* _filename)
     }
   }
 
-  AppDebugOut("game.txt successfully loaded\n");
+  DebugTrace("game.txt successfully loaded\n");
 
   delete in;
   in = nullptr;
@@ -1794,7 +1794,7 @@ void GlobalWorld::LoadGame(const char* _filename)
   // Load locations
 
   LoadLocations("locations.txt");
-  AppDebugOut("locations.txt successfully loaded\n");
+  DebugTrace("locations.txt successfully loaded\n");
 
   //
   // Load all map files into memory
@@ -1832,7 +1832,7 @@ void GlobalWorld::LoadGame(const char* _filename)
         {
           if (!building->m_dynamic)
           {
-            AppDebugOut("%s found on level %s should be dynamic (otherwise save games wont work)\n",
+            DebugTrace("%s found on level %s should be dynamic (otherwise save games wont work)\n",
                         Building::GetTypeName(building->m_type), GetLocationName(loc->m_id));
           }
         }
@@ -1853,15 +1853,15 @@ void GlobalWorld::LoadGame(const char* _filename)
         loc->m_missionCompleted = true;
     }
   }
-  AppDebugOut("All Map Files successfully loaded\n");
+  DebugTrace("All Map Files successfully loaded\n");
 
   if (!newProfile)
-    AppDebugOut("Not a new profile\n");
+    DebugTrace("Not a new profile\n");
 
   EvaluateEvents();
 
   m_loadingNewProfile = false;
-  AppDebugOut("GlobalWorld Loaded\n");
+  DebugTrace("GlobalWorld Loaded\n");
 }
 
 void GlobalWorld::SaveGame(const char* _filename)
@@ -1899,7 +1899,7 @@ void GlobalWorld::WriteLevelTimes(TextWriter* _out) {}
 
 void GlobalWorld::ParseLevelTimes(TextReader* _in)
 {
-  AppDebugOut("Parsing level times\n");
+  DebugTrace("Parsing level times\n");
   while (_in->ReadLine())
   {
     if (!_in->TokenAvailable())
@@ -1912,19 +1912,19 @@ void GlobalWorld::ParseLevelTimes(TextReader* _in)
 
     char* timeWord = _in->GetNextToken();
 
-    AppDebugOut("indexWord is %s, timeWord is %s\n", word, timeWord);
+    DebugTrace("indexWord is %s, timeWord is %s\n", word, timeWord);
 
     int index = atoi(word);
     int time = atoi(timeWord);
 
     m_spLevelTimes[index] = time;
   }
-  AppDebugOut("Done parsing level times\n");
+  DebugTrace("Done parsing level times\n");
 }
 
 void GlobalWorld::ParseSquaddiesUsed(TextReader* _in)
 {
-  AppDebugOut("Parsing squadies used\n");
+  DebugTrace("Parsing squadies used\n");
   while (_in->ReadLine())
   {
     if (!_in->TokenAvailable())
@@ -1937,14 +1937,14 @@ void GlobalWorld::ParseSquaddiesUsed(TextReader* _in)
 
     char* numWord = _in->GetNextToken();
 
-    AppDebugOut("squaddies used indexWord is %s, numWord is %s\n", word, numWord);
+    DebugTrace("squaddies used indexWord is %s, numWord is %s\n", word, numWord);
 
     int index = atoi(word);
     int num = atoi(numWord);
 
     m_spLevelTimes[index] = num;
   }
-  AppDebugOut("Done parsing squadies used\n");
+  DebugTrace("Done parsing squadies used\n");
 }
 
 void GlobalWorld::LoadLocations(const char* _filename)
@@ -1957,9 +1957,9 @@ void GlobalWorld::LoadLocations(const char* _filename)
       continue;
 
     int locIndex = atoi(in->GetNextToken());
-    double posX = iv_atof(in->GetNextToken());
-    double posY = iv_atof(in->GetNextToken());
-    double posZ = iv_atof(in->GetNextToken());
+    double posX = atof(in->GetNextToken());
+    double posY = atof(in->GetNextToken());
+    double posZ = atof(in->GetNextToken());
 
     GlobalLocation* location = GetLocation(locIndex);
     if (location)
@@ -2037,7 +2037,7 @@ void GlobalWorld::TransferSpirits(int _locationId)
   //
   // Count how many spirits remain on the location
 
-  AppDebugAssert(g_app->m_location);
+  DEBUG_ASSERT(g_app->m_location);
   int remainingSpirits = g_app->m_location->m_spirits.NumUsed();
 
   GlobalLocation* location = GetLocation(_locationId);

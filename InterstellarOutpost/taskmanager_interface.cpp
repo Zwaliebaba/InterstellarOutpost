@@ -3,8 +3,6 @@
 #include "app.h"
 #include "camera.h"
 #include "clienttoserver.h"
-#include "debug_utils.h"
-#include "gesture.h"
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "language_table.h"
@@ -14,12 +12,11 @@
 #include "shaman_interface.h"
 #include "soundsystem.h"
 #include "taskmanager.h"
-#include "taskmanager_interface_gestures.h"
 #include "taskmanager_interface_icons.h"
 #include "taskmanager_interface_multiwinia.h"
 #include "team.h"
 
-ScreenZone::ScreenZone(char* _name, char* _tooltip, float _x, float _y, float _w, float _h, int _data)
+ScreenZone::ScreenZone(const char* _name, const char* _tooltip, float _x, float _y, float _w, float _h, int _data)
   : m_x(_x),
     m_y(_y),
     m_w(_w),
@@ -28,17 +25,17 @@ ScreenZone::ScreenZone(char* _name, char* _tooltip, float _x, float _y, float _w
     m_scrollZone(-1),
     m_subZones(false)
 {
-  AppReleaseAssert(strlen(_name) < sizeof(m_name), "Button name too long : %s", _name);
-  AppReleaseAssert(strlen(_tooltip) < sizeof(m_toolTip), "Tooltip too long : %s", _tooltip);
+  ASSERT_TEXT(strlen(_name) < sizeof(m_name), "Button name too long : %s", _name);
+  ASSERT_TEXT(strlen(_tooltip) < sizeof(m_toolTip), "Tooltip too long : %s", _tooltip);
   strcpy(m_name, _name);
   strcpy(m_toolTip, _tooltip);
 }
 
 // ============================================================================
 
-KeyboardShortcut::KeyboardShortcut(const std::string& _name, int _data, ControlType _controltype)
+KeyboardShortcut::KeyboardShortcut(std::string _name, int _data, ControlType _controltype)
   : ControlEventFunctor(_controltype),
-    m_name(_name),
+    m_name(std::move(_name)),
     m_data(_data) {}
 
 const char* KeyboardShortcut::name() { return m_name.c_str(); }
@@ -64,11 +61,7 @@ void TaskManagerInterface::CreateTaskManager()
     g_app->m_taskManagerInterface = nullptr;
   }
 
-  InputMode _inputMode = g_inputManager->getInputMode();
-
-  if (_inputMode != INPUT_MODE_GAMEPAD && g_app->IsSinglePlayer() && g_prefsManager->GetInt("ControlMethod") == 0)
-    g_app->m_taskManagerInterface = new TaskManagerInterfaceGestures();
-  else if (g_app->Multiplayer())
+  if (g_app->Multiplayer())
     g_app->m_taskManagerInterface = new TaskManagerInterfaceMultiwinia();
   else
     g_app->m_taskManagerInterface = new TaskManagerInterfaceIcons();
@@ -211,7 +204,7 @@ void TaskManagerInterface::AdvanceTab()
         {
           WorldObjectId id = tm->m_tasks[index]->m_objId;
 
-          AppDebugOut("Requesting tracking of unit: %d:%d:%d\n", id.GetTeamId(), id.GetUnitId(), id.GetIndex());
+          DebugTrace("Requesting tracking of unit: %d:%d:%d\n", id.GetTeamId(), id.GetUnitId(), id.GetIndex());
           g_app->m_camera->RequestEntityTrackMode(tm->m_tasks[index]->m_objId);
         }
         else

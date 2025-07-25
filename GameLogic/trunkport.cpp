@@ -46,11 +46,11 @@ TrunkPort::TrunkPort()
 
     const char destination1Name[] = "MarkerDestination1";
     m_destination1 = m_shape->m_rootFragment->LookupMarker( destination1Name );
-    AppReleaseAssert( m_destination1, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", destination1Name, m_shape->m_name );
+    ASSERT_TEXT( m_destination1, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", destination1Name, m_shape->m_name );
 
     const char destination2Name[] = "MarkerDestination2";
     m_destination2 = m_shape->m_rootFragment->LookupMarker( destination2Name );
-    AppReleaseAssert( m_destination2, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", destination2Name, m_shape->m_name );
+    ASSERT_TEXT( m_destination2, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", destination2Name, m_shape->m_name );
 }
 
 TrunkPort::~TrunkPort()
@@ -71,7 +71,7 @@ void TrunkPort::SetDetail( int _detail )
 
     const char markerName[] = "MarkerSurface";
     ShapeMarker *marker = m_shape->m_rootFragment->LookupMarker( markerName );
-    AppReleaseAssert( marker, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+    ASSERT_TEXT( marker, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
     
     Matrix34 transform( m_front, g_upVector, m_pos );
     Vector3 worldPos = marker->GetWorldMatrix( transform ).pos;
@@ -191,7 +191,7 @@ void TrunkPort::RenderAlphas( double predictionTime )
     {
         const char markerName[] = "MarkerSurface";
         ShapeMarker *marker = m_shape->m_rootFragment->LookupMarker( markerName );
-        AppReleaseAssert( marker, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+        ASSERT_TEXT( marker, "TrunkPort: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
     
         Matrix34 transform( m_front, g_upVector, m_pos );
         Vector3 markerPos = marker->GetWorldMatrix( transform ).pos;
@@ -216,12 +216,12 @@ void TrunkPort::RenderAlphas( double predictionTime )
                 double fractionOut = centreDif / maxDistance;
                 if( fractionOut > 1.0 ) fractionOut = 1.0;
 
-                double wave1 = iv_cos(centreDif * 0.15);
-                double wave2 = iv_cos(centreDif * 0.05);
+                double wave1 = cos(centreDif * 0.15);
+                double wave2 = cos(centreDif * 0.05);
             
-                Vector3 thisDif = m_front * iv_sin(g_gameTime * 2) * wave1 * (1.0-fractionOut) * 15 * timeScale;
-                thisDif += m_front * iv_sin(g_gameTime * 2.5) * wave2 * (1.0-fractionOut) * 15 * timeScale;
-                thisDif += g_upVector * iv_cos(g_gameTime) * wave1 * timeScale * 10 * (1.0-fractionOut);
+                Vector3 thisDif = m_front * sin(g_gameTime * 2) * wave1 * (1.0-fractionOut) * 15 * timeScale;
+                thisDif += m_front * sin(g_gameTime * 2.5) * wave2 * (1.0-fractionOut) * 15 * timeScale;
+                thisDif += g_upVector * cos(g_gameTime) * wave1 * timeScale * 10 * (1.0-fractionOut);
                 difMap[x][z] = thisDif;
             }        
         }

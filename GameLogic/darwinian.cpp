@@ -611,8 +611,8 @@ bool Darwinian::AdvanceIdle()
         double positionError = 40.0;
         double radius = syncfrand(positionError);
         double theta = syncfrand(M_PI * 2);
-        m_wayPoint.x += radius * iv_sin(theta);
-        m_wayPoint.z += radius * iv_cos(theta);
+        m_wayPoint.x += radius * sin(theta);
+        m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
 
         if (!g_app->m_location->IsWalkable(m_pos, m_wayPoint, true))
@@ -647,7 +647,7 @@ bool Darwinian::AdvanceWatchingSpectacle()
 
   double amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
   Vector3 targetPos = building->m_centrePos;
-  targetPos += Vector3(iv_sin(g_gameTime) * 30.0, iv_cos(g_gameTime) * 20.0, iv_sin(g_gameTime) * 25.0);
+  targetPos += Vector3(sin(g_gameTime) * 30.0, cos(g_gameTime) * 20.0, sin(g_gameTime) * 25.0);
   Vector3 targetDir = (targetPos - m_pos).Normalise();
 
   //
@@ -886,8 +886,8 @@ bool Darwinian::AdvanceInsideArmour()
     /*Vector3 pos = m_pos;
   double radius = syncfrand(20.0);
   double theta = syncfrand(M_PI * 2);
-  m_pos.x += radius * iv_sin(theta);
-  m_pos.z += radius * iv_cos(theta);
+  m_pos.x += radius * sin(theta);
+  m_pos.z += radius * cos(theta);
     m_vel = ( pos - m_pos );
     m_vel.SetLength( syncfrand(50.0) );*/
     m_vel.Set(SFRAND(1), 1.0, SFRAND(1));
@@ -1405,7 +1405,7 @@ Vector3 GetCrateOffset(int id)
 {
   double timeIndex = g_gameTime + id;
 
-  Vector3 result(iv_sin(timeIndex*2.5) * 3, iv_cos(timeIndex) * 6, iv_sin(timeIndex*1.5) * 4);
+  Vector3 result(sin(timeIndex*2.5) * 3, cos(timeIndex) * 6, sin(timeIndex*1.5) * 4);
 
   return result;
 }
@@ -1544,8 +1544,8 @@ bool Darwinian::AdvanceUnderControl()
 
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
   }
 
@@ -1591,8 +1591,8 @@ bool Darwinian::AdvanceFollowingOrders()
           m_wayPoint = entrancePos;
           double radius = syncfrand(10.0);
           double theta = syncfrand(M_PI * 2);
-          m_wayPoint.x += radius * iv_sin(theta);
-          m_wayPoint.z += radius * iv_cos(theta);
+          m_wayPoint.x += radius * sin(theta);
+          m_wayPoint.z += radius * cos(theta);
           m_wayPoint = PushFromObstructions(m_wayPoint);
           m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
         }
@@ -1642,8 +1642,8 @@ bool Darwinian::AdvanceFollowingShaman()
     double positionError = 10.0;
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
   }
 
@@ -1660,8 +1660,8 @@ bool Darwinian::AdvanceFollowingShaman()
 
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint = PushFromObstructions(m_wayPoint);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
   }
@@ -1707,7 +1707,7 @@ bool Darwinian::AdvanceFollowingOfficer()
       {
         m_ordersBuildingId = officer->m_ordersBuildingId;
         Building* building = g_app->m_location->GetBuilding(m_ordersBuildingId);
-        AppDebugAssert(building);
+        DEBUG_ASSERT(building);
         auto teleport = static_cast<Teleport*>(building);
         if (!teleport->Connected())
         {
@@ -1735,8 +1735,8 @@ bool Darwinian::AdvanceFollowingOfficer()
       double positionError = 40.0;
       double radius = syncfrand(positionError);
       double theta = syncfrand(M_PI * 2);
-      m_wayPoint.x += radius * iv_sin(theta);
-      m_wayPoint.z += radius * iv_cos(theta);
+      m_wayPoint.x += radius * sin(theta);
+      m_wayPoint.z += radius * cos(theta);
       m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
     }
   }
@@ -1770,7 +1770,7 @@ bool Darwinian::AdvanceFollowingOfficer()
       // We have arrived but are trying to enter a teleport
       // Just wiggle around until we are given entry
       Building* building = g_app->m_location->GetBuilding(m_ordersBuildingId);
-      AppDebugAssert(building);
+      DEBUG_ASSERT(building);
       auto teleport = static_cast<Teleport*>(building);
       if (!teleport->Connected())
         m_ordersBuildingId = -1;
@@ -1790,8 +1790,8 @@ bool Darwinian::AdvanceFollowingOfficer()
 
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint = PushFromObstructions(m_wayPoint);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
   }
@@ -1912,7 +1912,7 @@ bool Darwinian::SearchForRandomPosition()
     double distance = 20.0;
     double angle = syncsfrand(2.0 * M_PI);
 
-    m_wayPoint = m_pos + Vector3(iv_sin(angle) * distance, 0.0, iv_cos(angle) * distance);
+    m_wayPoint = m_pos + Vector3(sin(angle) * distance, 0.0, cos(angle) * distance);
 
     m_wayPoint = PushFromObstructions(m_wayPoint);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2137,8 +2137,8 @@ void Darwinian::FollowRoute()
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
 
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
 
     m_wayPoint = PushFromObstructions(m_wayPoint, false);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2178,8 +2178,8 @@ bool Darwinian::SearchForOfficers()
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
 
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint = PushFromObstructions(m_wayPoint);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
 
@@ -2243,8 +2243,8 @@ bool Darwinian::SearchForOfficers()
         double positionError = 40.0;
         double radius = syncfrand(positionError);
         double theta = syncfrand(M_PI * 2);
-        m_wayPoint.x += radius * iv_sin(theta);
-        m_wayPoint.z += radius * iv_cos(theta);
+        m_wayPoint.x += radius * sin(theta);
+        m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
 
         m_state = StateFollowingOfficer;
@@ -2262,7 +2262,7 @@ bool Darwinian::SearchForOfficers()
       int chosenOfficer = syncrand() % officers.Size();
       WorldObjectId officerId = *officers.GetPointer(chosenOfficer);
       auto officer = static_cast<Officer*>(g_app->m_location->GetEntitySafe(officerId, TypeOfficer));
-      AppDebugAssert(officer);
+      DEBUG_ASSERT(officer);
 
       m_orders = officer->m_orderPosition;
       m_routeId = officer->m_orderRouteId;
@@ -2275,8 +2275,8 @@ bool Darwinian::SearchForOfficers()
       double radius = syncfrand(positionError);
       double theta = syncfrand(M_PI * 2);
       m_wayPoint = m_orders;
-      m_wayPoint.x += radius * iv_sin(theta);
-      m_wayPoint.z += radius * iv_cos(theta);
+      m_wayPoint.x += radius * sin(theta);
+      m_wayPoint.z += radius * cos(theta);
 
       m_wayPoint = PushFromObstructions(m_wayPoint, false);
       m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2297,8 +2297,8 @@ bool Darwinian::SearchForOfficers()
       //    double radius = syncfrand(positionError);
       // double theta = syncfrand(M_PI * 2);
       //    m_wayPoint = m_orders;
-      // m_wayPoint.x += radius * iv_sin(theta);
-      // m_wayPoint.z += radius * iv_cos(theta);
+      // m_wayPoint.x += radius * sin(theta);
+      // m_wayPoint.z += radius * cos(theta);
 
       //    m_wayPoint = PushFromObstructions( m_wayPoint, false );
       //    m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue( m_wayPoint.x, m_wayPoint.z );
@@ -2364,8 +2364,8 @@ bool Darwinian::SearchForShamans()
         double positionError = 40.0;
         double radius = syncfrand(positionError);
         double theta = syncfrand(M_PI * 2);
-        m_wayPoint.x += radius * iv_sin(theta);
-        m_wayPoint.z += radius * iv_cos(theta);
+        m_wayPoint.x += radius * sin(theta);
+        m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
 
         m_state = StateFollowingShaman;
@@ -2439,8 +2439,8 @@ void Darwinian::GiveOrders(const Vector3& _targetPos, int routeId)
     double positionError = 20.0;
     double radius = syncfrand(positionError);
     double theta = syncfrand(M_PI * 2);
-    m_wayPoint.x += radius * iv_sin(theta);
-    m_wayPoint.z += radius * iv_cos(theta);
+    m_wayPoint.x += radius * sin(theta);
+    m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
     m_wayPoint = PushFromObstructions(m_wayPoint, false);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2546,7 +2546,7 @@ bool Darwinian::SearchForThreats()
   WorldObjectId threatId;
   bool throwableWeaponFound = false;
 
-  double maxGrenadeRangeSqd = iv_pow(DARWINIAN_SEARCHRANGE_GRENADES, 2);
+  double maxGrenadeRangeSqd = pow(DARWINIAN_SEARCHRANGE_GRENADES, 2);
 
   if (!HasRage())
   {
@@ -2837,7 +2837,7 @@ bool Darwinian::SearchForThreats()
       m_ordersSet = false;
     }
 
-    m_threatRange = iv_sqrt(nearestThreatSqd);
+    m_threatRange = sqrt(nearestThreatSqd);
     END_PROFILE("SearchThreats");
     return true;
   }
@@ -2906,7 +2906,7 @@ bool Darwinian::SearchForPorts()
     }
   }
   Building* chosenBuilding = g_app->m_location->GetBuilding(availableBuildings[chosenBuildingIndex]);
-  AppDebugAssert(chosenBuilding);
+  DEBUG_ASSERT(chosenBuilding);
 
   //
   // Build a list of available ports;
@@ -2989,7 +2989,7 @@ bool Darwinian::SearchForCarryableBuilding()
 
   int chosenBuildingIndex = syncrand() % availableBuildings.Size();
   Building* chosenBuilding = g_app->m_location->GetBuilding(availableBuildings[chosenBuildingIndex]);
-  AppDebugAssert(chosenBuilding);
+  DEBUG_ASSERT(chosenBuilding);
 
   //
   // Set us up to carry that building
@@ -3151,7 +3151,7 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
     while (distance < 100.0)
     {
       double angle = distance * pushAngle * M_PI;
-      Vector3 offset(iv_cos(angle) * distance, 0.0, iv_sin(angle) * distance);
+      Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
       double height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
       if (height > 1.0)
@@ -3473,8 +3473,8 @@ bool Darwinian::AdvanceInVortex()
     double radius = (300.0 * (m_pos.y / 1000.0));
 
     Vector3 targetPos = vortexPos;
-    targetPos.x += iv_cos(timeIndex) * radius;
-    targetPos.z += iv_sin(timeIndex) * radius;
+    targetPos.x += cos(timeIndex) * radius;
+    targetPos.z += sin(timeIndex) * radius;
     targetPos.y = m_pos.y + 50.0;
     double maxHeight = 500.0 + (5.0 * (m_id.GetUniqueId() % 100));
     targetPos.y = min(maxHeight, targetPos.y);
@@ -3574,8 +3574,8 @@ bool Darwinian::AdvanceBeingAbducted()
         double angle = -startAngle + ((2.0 * M_PI * scale) / 5.0);
 
         Vector3 point = centrePoint;
-        point += (iv_cos(angle)) * (g_upVector * radius);
-        point += (iv_sin(angle)) * (direction * radius);
+        point += (cos(angle)) * (g_upVector * radius);
+        point += (sin(angle)) * (direction * radius);
 
         m_pos = point;
         m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
@@ -3745,10 +3745,10 @@ void Darwinian::OrbitPortal()
   size *= (1.0 + 0.03 * ((m_id.GetIndex() * m_id.GetUniqueId()) % 10));
 
   targetPos = vortexPos;
-  targetPos.x += iv_cos(timeIndex) * radius;
-  targetPos.z += iv_sin(timeIndex) * radius;
+  targetPos.x += cos(timeIndex) * radius;
+  targetPos.z += sin(timeIndex) * radius;
   targetPos.y -= size;
-  targetPos.y += iv_sin(timeIndex * 3.0) * 10.0;
+  targetPos.y += sin(timeIndex * 3.0) * 10.0;
 
   m_wayPoint = targetPos;
 
@@ -3872,7 +3872,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     if (m_state == StateWorshipSpirit || m_state == StateOperatingPort || m_state == StateWatchingSpectacle || m_state ==
       StateOpeningCrate)
     {
-      entityUp.RotateAround(m_front * iv_sin(g_gameTimer.GetAccurateTime()) * 0.3);
+      entityUp.RotateAround(m_front * sin(g_gameTimer.GetAccurateTime()) * 0.3);
       entityUp.Normalise();
     }
   }
@@ -4087,7 +4087,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       up.SetLength( entityUp.Mag() );
       right *= scale;
       up *= scale;*/
-      double alpha = iv_abs(iv_sin(g_gameTime * 2.0)) * 0.3;
+      double alpha = abs(sin(g_gameTime * 2.0)) * 0.3;
       RGBAColour col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
 
       Vector3 bubblePos = predictedPos;
@@ -4132,7 +4132,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
         SetBlend(GL_SRC_ALPHA, GL_ONE);
         glEnable(GL_BLEND);
         glDisable(GL_DEPTH_TEST);
-        double alpha = iv_abs(iv_sin(g_gameTime * 5.0));
+        double alpha = abs(sin(g_gameTime * 5.0));
         if (alpha < 0.3)
           alpha = 0.3;
         glColor4f(0.1, 0.1, 1.0, alpha);
@@ -4269,7 +4269,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       up.SetLength( entityUp.Mag() );
       right *= scale;
       up *= scale;*/
-      double alpha = iv_abs(iv_sin(g_gameTime * 2.0)) * 0.5;
+      double alpha = abs(sin(g_gameTime * 2.0)) * 0.5;
       RGBAColour col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
 
       Vector3 bubblePos = predictedPos;
@@ -4828,8 +4828,8 @@ bool BoxKite::Advance()
 
     double theTime = GetNetworkTime();
 
-    m_vel.x = iv_sin(theTime + m_id.GetIndex());
-    m_vel.z = iv_sin(theTime + m_id.GetIndex());
+    m_vel.x = sin(theTime + m_id.GetIndex());
+    m_vel.z = sin(theTime + m_id.GetIndex());
 
     m_pos += m_vel * SERVER_ADVANCE_PERIOD;
 

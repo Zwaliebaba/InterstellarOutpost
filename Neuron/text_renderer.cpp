@@ -102,11 +102,11 @@ void TextRenderer::AddUnicodeBitmapInfo(int lower, int upper, const char* _name,
   uni.textHeight = ((1.0f / uni.lines) * (1.0f - (26.0f * (0.003f * (uni.height / 448)))));
   strncpy(uni.filename, _name, 256);
 
-  //AppDebugOut("Adding Unicode bmp info: %d:%d:%d", lower, upper, id);
+  //DebugTrace("Adding Unicode bmp info: %d:%d:%d", lower, upper, id);
 
   if (m_bmpnum >= m_bmparraysize)
   {
-    //AppDebugOut("Increasing Unicode info array size from %d to %d", m_bmparraysize, m_bmparraysize*2);
+    //DebugTrace("Increasing Unicode info array size from %d to %d", m_bmparraysize, m_bmparraysize*2);
     auto newArray = new UnicodeFontInfo[m_bmparraysize * 2];
     memcpy(newArray, m_unicodebmpfiles, sizeof(UnicodeFontInfo) * m_bmparraysize);
     delete[] m_unicodebmpfiles;
@@ -174,7 +174,7 @@ void TextRenderer::BuildUnicodeArray()
     }
   }
 
-  AppDebugOut("Finished building unicode textures.\n");
+  DebugTrace("Finished building unicode textures.\n");
 }
 
 void TextRenderer::BuildOpenGlState()

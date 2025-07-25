@@ -18,13 +18,13 @@ CachedSample::CachedSample(const char* _sampleName)
   char fullPath[512] = "sounds\\";
   strcat(fullPath, _sampleName);
   m_soundStreamDecoder = g_app->m_resource->GetSoundStreamDecoder(fullPath);
-  AppReleaseAssert(m_soundStreamDecoder, "Failed to open sound stream decoder : {}\n", fullPath);
+  ASSERT_TEXT(m_soundStreamDecoder, "Failed to open sound stream decoder : {}\n", fullPath);
 
   m_numChannels = m_soundStreamDecoder->m_numChannels;
   m_numSamples = m_soundStreamDecoder->m_numSamples;
   m_freq = m_soundStreamDecoder->m_freq;
 
-  AppReleaseAssert(
+  ASSERT_TEXT(
     0 < m_numChannels && m_numChannels <= 8 && 0 < m_numSamples && m_numSamples <= 268435456 && 0 < m_freq && m_freq <= 192000 && (
       m_numChannels * m_numSamples ) <= ( 1073741824 / sizeof(signed short) ),
     "Values out of ranges for sound sample (%s), probably a corrupted file\n"
@@ -37,7 +37,7 @@ CachedSample::CachedSample(const char* _sampleName)
 CachedSample::~CachedSample()
 {
   if (m_lockedCount > 0)
-    AppDebugOut("Warning: Deleting locked cached sample %s\n", m_sampleName.c_str());
+    DebugTrace("Warning: Deleting locked cached sample %s\n", m_sampleName.c_str());
 
   delete m_soundStreamDecoder;
   m_soundStreamDecoder = nullptr;
@@ -53,7 +53,7 @@ void CachedSample::Unlock()
 {
   if (m_lockedCount <= 0)
   {
-    AppDebugOut("Warning: Attempt to unlock cached sample %s more times than it has been locked\n", m_sampleName.c_str());
+    DebugTrace("Warning: Attempt to unlock cached sample %s more times than it has been locked\n", m_sampleName.c_str());
     return;
   }
 
@@ -80,7 +80,7 @@ void CachedSample::Read(signed short* _data, unsigned int _startSample, unsigned
       int amountToRead = highestSampleRequested - m_amountCached + 1;
       unsigned int amountRead = m_soundStreamDecoder->Read(&m_rawSampleData[m_amountCached], amountToRead);
       m_amountCached += amountRead;
-      AppDebugAssert(m_amountCached <= m_numSamples);
+      DEBUG_ASSERT(m_amountCached <= m_numSamples);
       if (m_amountCached == m_numSamples)
       {
         delete m_soundStreamDecoder;
@@ -89,7 +89,7 @@ void CachedSample::Read(signed short* _data, unsigned int _startSample, unsigned
     }
   }
 
-  AppReleaseAssert(m_numChannels == 1, "%s is not mono audio\n", m_name);
+  ASSERT_TEXT(m_numChannels == 1, "%s is not mono audio\n", m_name);
   if (_data)
     memcpy(_data, &m_rawSampleData[_startSample], sizeof(signed short) * 1 * _numSamples);
 }

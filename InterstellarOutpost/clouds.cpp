@@ -67,11 +67,11 @@ void Clouds::RenderFace()
 	if( m_faceTime + 28.0f < GetHighResTime() )
 	{
 		alpha = min((GetHighResTime() - m_faceTime - 28.0), 1.0);
-		AppDebugOut("alpha2 = %f\n", alpha);
+		DebugTrace("alpha2 = %f\n", alpha);
 	}
 	else
 	{
-		AppDebugOut("alpha = %f\n", alpha);
+		DebugTrace("alpha = %f\n", alpha);
 	}
     
     char filename[256];
@@ -172,11 +172,11 @@ void Clouds::RenderFace()
 	if( m_faceTime + 28.0f < GetHighResTime() )
 	{
 		alpha = min((GetHighResTime() - m_faceTime - 28.0f), 1.0f);
-		AppDebugOut("alpha2 = %f\n", alpha);
+		DebugTrace("alpha2 = %f\n", alpha);
 	}
 	else
 	{
-		AppDebugOut("alpha = %f\n", alpha);
+		DebugTrace("alpha = %f\n", alpha);
 	}
 	char temp[256];
 

@@ -185,7 +185,7 @@ bool CarryableBuilding::Advance()
     {
         m_waypoint = m_pos;
         m_routeId = -1;
-        // AppDebugOut( "Statue waypoint reset because team = 255\n" );
+        // DebugTrace( "Statue waypoint reset because team = 255\n" );
     }
 
     //
@@ -196,7 +196,7 @@ bool CarryableBuilding::Advance()
         m_waypoint = m_requestedWaypoint;
         m_routeId = m_requestedRouteId;
         m_routeWayPointId = -1;
-        AppDebugOut( "Statue waypoint set based on carriers\n" );
+        DebugTrace( "Statue waypoint set based on carriers\n" );
     }
     m_numRequests = 0;
 
@@ -231,7 +231,7 @@ bool CarryableBuilding::Advance()
     {
         m_lifted = true;
         pushForce *= 16.0 * GetSpeedScale();
-        pushForce *= iv_abs( iv_sin(GetNetworkTime()) );
+        pushForce *= abs( sin(GetNetworkTime()) );
     }    
     
 
@@ -304,7 +304,7 @@ bool CarryableBuilding::Advance()
         for( int i = 0; i < numCollisions; ++i )
         {
             CarryableBuilding *carryable = (CarryableBuilding *) g_app->m_location->GetBuilding( collisionIds[i] );
-            AppDebugAssert( carryable && IsCarryableBuilding(carryable->m_type) );
+            DEBUG_ASSERT( carryable && IsCarryableBuilding(carryable->m_type) );
             if( !g_app->m_location->IsFriend( carryable->m_id.GetTeamId(), m_id.GetTeamId() ) )
             {
                 ++numEnemies;
@@ -315,7 +315,7 @@ bool CarryableBuilding::Advance()
         for( int i = 0; i < numCollisions; ++i )
         {
             CarryableBuilding *carryable = (CarryableBuilding *) g_app->m_location->GetBuilding( collisionIds[i] );
-            AppDebugAssert( carryable && IsCarryableBuilding(carryable->m_type) );
+            DEBUG_ASSERT( carryable && IsCarryableBuilding(carryable->m_type) );
             if( !g_app->m_location->IsFriend( carryable->m_id.GetTeamId(), m_id.GetTeamId() ) )
             {
                 carryable->HandleCollision( collisionForce );
@@ -424,7 +424,7 @@ void CarryableBuilding::CalculateOwnership()
 
         if( m_id.GetTeamId() != oldTeamId )
         {
-            AppDebugOut( "Statue team changed to %d\n", m_id.GetTeamId() );
+            DebugTrace( "Statue team changed to %d\n", m_id.GetTeamId() );
             m_waypoint = m_pos;
             m_routeId = -1;
             m_routeWayPointId = -1;

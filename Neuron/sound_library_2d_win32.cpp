@@ -31,7 +31,7 @@ SoundLib2dBuf::SoundLib2dBuf()
   m_header.dwFlags = WHDR_DONE;
   int result = waveOutPrepareHeader(s_device, &m_header, sizeof(WAVEHDR));
   if (g_systemInfo->m_audioInfo.m_preferredDevice != -1)
-    AppReleaseAssert(result == MMSYSERR_NOERROR, "Couldn't init buffer");
+    ASSERT_TEXT(result == MMSYSERR_NOERROR, "Couldn't init buffer");
 
   // Play the buffer
   static int count = 0;
@@ -40,7 +40,7 @@ SoundLib2dBuf::SoundLib2dBuf()
     count++;
     result = waveOutWrite(s_device, &m_header, sizeof(WAVEHDR));
     if (g_systemInfo->m_audioInfo.m_preferredDevice != -1)
-      AppReleaseAssert(result == MMSYSERR_NOERROR, "Couldn't send sound data");
+      ASSERT_TEXT(result == MMSYSERR_NOERROR, "Couldn't send sound data");
   }
 }
 
@@ -76,7 +76,7 @@ SoundLibrary2dWin32::SoundLibrary2dWin32()
     m_fillsRequested(0),
     m_callback(nullptr)
 {
-  AppReleaseAssert(!g_soundLibrary2d, "SoundLibrary2d already exists");
+  ASSERT_TEXT(!g_soundLibrary2d, "SoundLibrary2d already exists");
 
   m_freq = g_prefsManager->GetInt("SoundMixFreq", 44100);
   m_samplesPerBuffer = g_prefsManager->GetInt("SoundBufferSize", 2000);
@@ -118,7 +118,7 @@ SoundLibrary2dWin32::SoundLibrary2dWin32()
         break;
     }
 
-    AppReleaseAssert(result == MMSYSERR_NOERROR, "Failed to open audio output device: \"%s\"", errString);
+    ASSERT_TEXT(result == MMSYSERR_NOERROR, "Failed to open audio output device: \"%s\"", errString);
   }
 
   // 
@@ -184,7 +184,7 @@ void SoundLibrary2dWin32::Stop()
 void SoundLibrary2dWin32::StartRecordToFile(const char* _filename)
 {
   m_wavOutput = fopen(_filename, "wb");
-  AppReleaseAssert(m_wavOutput != NULL, "Couldn't create wave outout file %s", _filename);
+  ASSERT_TEXT(m_wavOutput != NULL, "Couldn't create wave outout file %s", _filename);
 }
 
 void SoundLibrary2dWin32::EndRecordToFile()

@@ -8,7 +8,7 @@
 class NetworkWindow : public DarwiniaWindow
 {
 public:
-    NetworkWindow( char *name );
+    NetworkWindow(const char *name );
 
 	void Create();
 	void Render( bool hasFocus );

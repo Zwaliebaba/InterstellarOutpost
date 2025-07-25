@@ -144,8 +144,8 @@ void JumpPad::Write(TextWriter* _out)
 void JumpPad::Read(TextReader* _in, bool _dynamic)
 {
   Building::Read(_in, _dynamic);
-  m_force = iv_atof(_in->GetNextToken());
-  m_angle = iv_atof(_in->GetNextToken());
+  m_force = atof(_in->GetNextToken());
+  m_angle = atof(_in->GetNextToken());
 }
 
 bool JumpPad::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }

@@ -15,7 +15,7 @@ ScrollBar::ScrollBar(EclWindow* parent)
     m_winSize(0),
     m_currentValue(0)
 {
-  AppDebugAssert(parent);
+  DEBUG_ASSERT(parent);
   strcpy(m_parentWindow, parent->m_name);
   strcpy(m_name, "New Scrollbar");
 }
@@ -33,7 +33,7 @@ void ScrollBar::Create(const char* name, int x, int y, int w, int h, int numRows
   m_winSize = winSize;
 
   EclWindow* parent = EclGetWindow(m_parentWindow);
-  AppDebugAssert(parent);
+  DEBUG_ASSERT(parent);
 
   char barName[256];
   char upName[256];
@@ -116,7 +116,7 @@ ScrollBarButton::ScrollBarButton(ScrollBar* scrollBar)
 
 void ScrollBarButton::Render(int realX, int realY, bool highlighted, bool clicked)
 {
-  AppDebugAssert(m_scrollBar);
+  DEBUG_ASSERT(m_scrollBar);
 
   // Background
 
@@ -162,10 +162,10 @@ void ScrollBarButton::MouseUp()
 {
   if (m_grabOffset == -1)
   {
-    AppDebugAssert(m_scrollBar);
+    DEBUG_ASSERT(m_scrollBar);
 
     EclWindow* parent = EclGetWindow(m_scrollBar->m_parentWindow);
-    AppDebugAssert(parent);
+    DEBUG_ASSERT(parent);
 
     int barTop = static_cast<int>(parent->m_y + m_y + m_h * (float)m_scrollBar->m_currentValue / (float)m_scrollBar->m_numRows);
     int barEnd = static_cast<int>(parent->m_y + m_y + m_h * (float)(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / (float)
@@ -188,7 +188,7 @@ void ScrollBarButton::MouseDown()
 {
   if (m_grabOffset > -1)
   {
-    AppDebugAssert(m_scrollBar);
+    DEBUG_ASSERT(m_scrollBar);
     int pixelsInside = g_target->Y() - (m_parent->m_y + m_y);
     float fractionInside = static_cast<float>(pixelsInside) / static_cast<float>(m_h);
     int centreVal = fractionInside * m_scrollBar->m_numRows;
@@ -197,9 +197,9 @@ void ScrollBarButton::MouseDown()
   }
   else
   {
-    AppDebugAssert(m_scrollBar);
+    DEBUG_ASSERT(m_scrollBar);
     EclWindow* parent = EclGetWindow(m_scrollBar->m_parentWindow);
-    AppDebugAssert(parent);
+    DEBUG_ASSERT(parent);
     int mouseY = g_target->Y();
     int barTop = static_cast<int>(m_parent->m_y + m_y + m_h * (float)m_scrollBar->m_currentValue / (float)m_scrollBar->m_numRows);
     int barEnd = static_cast<int>(m_parent->m_y + m_y + m_h * (float)(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / (
@@ -217,7 +217,7 @@ ScrollChangeButton::ScrollChangeButton(ScrollBar* scrollbar, int amount)
 
 void ScrollChangeButton::MouseDown()
 {
-  AppDebugAssert(m_scrollBar);
+  DEBUG_ASSERT(m_scrollBar);
   m_scrollBar->ChangeCurrentValue(m_amount);
 }
 

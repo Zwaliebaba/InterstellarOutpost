@@ -69,23 +69,23 @@ ShapeMarker::ShapeMarker(TextReader* _in, const char* _name)
       else if (stricmp(firstWord, "front") == 0)
       {
         char* secondWord = _in->GetNextToken();
-        m_transform.f.x = iv_atof(secondWord);
-        m_transform.f.y = iv_atof(_in->GetNextToken());
-        m_transform.f.z = iv_atof(_in->GetNextToken());
+        m_transform.f.x = atof(secondWord);
+        m_transform.f.y = atof(_in->GetNextToken());
+        m_transform.f.z = atof(_in->GetNextToken());
       }
       else if (stricmp(firstWord, "up") == 0)
       {
         char* secondWord = _in->GetNextToken();
-        m_transform.u.x = iv_atof(secondWord);
-        m_transform.u.y = iv_atof(_in->GetNextToken());
-        m_transform.u.z = iv_atof(_in->GetNextToken());
+        m_transform.u.x = atof(secondWord);
+        m_transform.u.y = atof(_in->GetNextToken());
+        m_transform.u.z = atof(_in->GetNextToken());
       }
       else if (stricmp(firstWord, "pos") == 0)
       {
         char* secondWord = _in->GetNextToken();
-        m_transform.pos.x = iv_atof(secondWord);
-        m_transform.pos.y = iv_atof(_in->GetNextToken());
-        m_transform.pos.z = iv_atof(_in->GetNextToken());
+        m_transform.pos.x = atof(secondWord);
+        m_transform.pos.y = atof(_in->GetNextToken());
+        m_transform.pos.z = atof(_in->GetNextToken());
       }
       else if (stricmp(firstWord, "MarkerEnd") == 0)
         break;
@@ -125,9 +125,9 @@ void ShapeMarker::WriteToFile(FILE* _out) const
   fprintf(_out, "Marker: %s\n", m_name);
   fprintf(_out, "\tParentName: %s\n", m_parentName);
   fprintf(_out, "\tDepth: %d\n", m_depth);
-  fprintf(_out, "\tUp:    %5.2 %5.2 %5.2\n", m_transform.u.x, m_transform.u.y, m_transform.u.z);
-  fprintf(_out, "\tFront: %5.2 %5.2 %5.2\n", m_transform.f.x, m_transform.f.y, m_transform.f.z);
-  fprintf(_out, "\tPos:   %5.2 %5.2 %5.2\n", m_transform.pos.x, m_transform.pos.y, m_transform.pos.z);
+  fprintf(_out, "\tUp:    %5.2f %5.2f %5.2f\n", m_transform.u.x, m_transform.u.y, m_transform.u.z);
+  fprintf(_out, "\tFront: %5.2f %5.2f %5.2f\n", m_transform.f.x, m_transform.f.y, m_transform.f.z);
+  fprintf(_out, "\tPos:   %5.2f %5.2f %5.2f\n", m_transform.pos.x, m_transform.pos.y, m_transform.pos.z);
   fprintf(_out, "\tMarkerEnd\n\n\n");
 }
 
@@ -160,7 +160,7 @@ ShapeFragment::ShapeFragment(TextReader* _in, const char* _name)
   m_maxTriangles = 1;
   m_triangles = new ShapeTriangle[m_maxTriangles];
 
-  AppDebugAssert(_name);
+  DEBUG_ASSERT(_name);
   m_name = _strdup(_name);
 
   m_transform.SetToIdentity();
@@ -179,21 +179,21 @@ ShapeFragment::ShapeFragment(TextReader* _in, const char* _name)
       m_parentName = _strdup(secondWord);
     else if (stricmp(firstWord, "front") == 0)
     {
-      m_transform.f.x = iv_atof(secondWord);
-      m_transform.f.y = iv_atof(_in->GetNextToken());
-      m_transform.f.z = iv_atof(_in->GetNextToken());
+      m_transform.f.x = atof(secondWord);
+      m_transform.f.y = atof(_in->GetNextToken());
+      m_transform.f.z = atof(_in->GetNextToken());
     }
     else if (stricmp(firstWord, "up") == 0)
     {
-      m_transform.u.x = iv_atof(secondWord);
-      m_transform.u.y = iv_atof(_in->GetNextToken());
-      m_transform.u.z = iv_atof(_in->GetNextToken());
+      m_transform.u.x = atof(secondWord);
+      m_transform.u.y = atof(_in->GetNextToken());
+      m_transform.u.z = atof(_in->GetNextToken());
     }
     else if (stricmp(firstWord, "pos") == 0)
     {
-      m_transform.pos.x = iv_atof(secondWord);
-      m_transform.pos.y = iv_atof(_in->GetNextToken());
-      m_transform.pos.z = iv_atof(_in->GetNextToken());
+      m_transform.pos.x = atof(secondWord);
+      m_transform.pos.y = atof(_in->GetNextToken());
+      m_transform.pos.z = atof(_in->GetNextToken());
     }
     else if (stricmp(firstWord, "Positions") == 0)
     {
@@ -325,7 +325,7 @@ ShapeFragment::~ShapeFragment()
 
 void ShapeFragment::BuildDisplayList()
 {
-  AppDebugAssert(m_displayListName == nullptr);
+  DEBUG_ASSERT(m_displayListName == nullptr);
   m_displayListName = g_app->m_resource->GenerateName();
   g_app->m_resource->CreateDisplayListAsync(m_displayListName, Method<ShapeFragment>(&ShapeFragment::RenderSlow, this));
 }
@@ -400,7 +400,7 @@ void ShapeFragment::ParsePositionBlock(TextReader* _in, unsigned int _numPositio
   while (expectedId < _numPositions)
   {
     if (_in->ReadLine() == 0)
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     char* c = _in->GetNextToken();
     if (c && isdigit(c[0]))
@@ -414,14 +414,14 @@ void ShapeFragment::ParsePositionBlock(TextReader* _in, unsigned int _numPositio
 
       Vector3* vect = &positions[id];
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->x = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->x = atof(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->y = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->y = atof(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->z = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->z = atof(c);
 
       expectedId++;
     }
@@ -441,25 +441,25 @@ void ShapeFragment::ParseNormalBlock(TextReader* _in, unsigned int _numNorms)
   while (expectedId < _numNorms)
   {
     if (_in->ReadLine() == 0)
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     char* c = _in->GetNextToken();
     if (c && isdigit(c[0]))
     {
       int id = atoi(c);
       if (id != expectedId || id >= _numNorms)
-        AppDebugAssert(false);
+        DEBUG_ASSERT(false);
 
       Vector3* vect = &m_normals[id];
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->x = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->x = atof(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->y = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->y = atof(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
-      vect->z = iv_atof(c);
+      DEBUG_ASSERT(c);
+      vect->z = atof(c);
 
       expectedId++;
     }
@@ -476,24 +476,24 @@ void ShapeFragment::ParseColourBlock(TextReader* _in, unsigned int _numColours)
   while (expectedId < _numColours)
   {
     if (_in->ReadLine() == 0)
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     char* c = _in->GetNextToken();
     if (c && isdigit(c[0]))
     {
       int id = atoi(c);
       if (id != expectedId || id >= _numColours)
-        AppDebugAssert(false);
+        DEBUG_ASSERT(false);
 
       RGBAColour* col = &m_colours[id];
       c = _in->GetNextToken();
-      AppDebugAssert(c);
+      DEBUG_ASSERT(c);
       col->r = atoi(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
+      DEBUG_ASSERT(c);
       col->g = atoi(c);
       c = _in->GetNextToken();
-      AppDebugAssert(c);
+      DEBUG_ASSERT(c);
       col->b = atoi(c);
       col->a = 0;
 
@@ -518,14 +518,14 @@ void ShapeFragment::ParseVertexBlock(TextReader* _in, unsigned int _numVerts)
   while (expectedId < _numVerts)
   {
     if (_in->ReadLine() == 0)
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     char* c = _in->GetNextToken();
     if (c && isdigit(c[0]))
     {
       int id = atoi(c);
       if (id != expectedId || id >= _numVerts)
-        AppDebugAssert(false);
+        DEBUG_ASSERT(false);
 
       VertexPosCol* vert = &m_vertices[id];
       c = _in->GetNextToken();
@@ -543,24 +543,24 @@ void ShapeFragment::ParseStripBlock(TextReader* _in)
 {
   _in->ReadLine();
   char* c = _in->GetNextToken();
-  AppDebugAssert(c);
+  DEBUG_ASSERT(c);
 
   // Read material name
   if (stricmp(c, "Material") == 0)
   {
     c = _in->GetNextToken();
-    AppDebugAssert(c);
+    DEBUG_ASSERT(c);
 
     _in->ReadLine();
     c = _in->GetNextToken();
   }
 
   // Read number of vertices in strip
-  AppDebugAssert(c && (stricmp(c, "Verts") == 0));
+  DEBUG_ASSERT(c && (stricmp(c, "Verts") == 0));
   c = _in->GetNextToken();
-  AppDebugAssert(c);
+  DEBUG_ASSERT(c);
   int numVerts = atoi(c);
-  AppDebugAssert(numVerts > 2);
+  DEBUG_ASSERT(numVerts > 2);
 
   // Now just read a sequence of verts
   int i = 0;
@@ -568,16 +568,16 @@ void ShapeFragment::ParseStripBlock(TextReader* _in)
   while (i < numVerts)
   {
     if (_in->ReadLine() == 0)
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
 
     while (_in->TokenAvailable())
     {
       char* c = _in->GetNextToken();
-      AppDebugAssert(c[0] == 'v');
+      DEBUG_ASSERT(c[0] == 'v');
 
       c++;
       int v3 = atoi(c);
-      AppDebugAssert(v3 < m_numVertices);
+      DEBUG_ASSERT(v3 < m_numVertices);
 
       if (i >= 2 && v1 != v2 && v2 != v3 && v1 != v3)
       {
@@ -624,7 +624,7 @@ void ShapeFragment::ParseAllStripBlocks(TextReader* _in, unsigned int _numStrips
       c = _in->GetNextToken();
       int id = atoi(c);
 
-      AppDebugAssert(id == expectedId);
+      DEBUG_ASSERT(id == expectedId);
 
       ParseStripBlock(_in);
 
@@ -645,7 +645,7 @@ void ShapeFragment::ParseAllStripBlocks(TextReader* _in, unsigned int _numStrips
 
 void ShapeFragment::ParseTriangleBlock(TextReader* _in, unsigned int _numTriangles)
 {
-  AppDebugAssert(m_numTriangles == 0 && m_maxTriangles == 1 && m_triangles != nullptr);
+  DEBUG_ASSERT(m_numTriangles == 0 && m_maxTriangles == 1 && m_triangles != nullptr);
   delete [] m_triangles;
 
   m_maxTriangles = _numTriangles;
@@ -743,7 +743,7 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
       if (magSquared > radiusSquared)
         radiusSquared = magSquared;
     }
-    m_radius = iv_sqrt(radiusSquared);
+    m_radius = sqrt(radiusSquared);
   }
 
   // Calculate bounding vertical cylinder
@@ -765,7 +765,7 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
       if (magSquared > radiusSquared)
         radiusSquared = magSquared;
     }
-    double radius = iv_sqrt(radiusSquared);
+    double radius = sqrt(radiusSquared);
     double height = m_mostPositiveY - m_mostNegativeY;
     double cylinderVolume = M_PI * radiusSquared * height;
     double sphereVolume = 4.0 / 3.0 * M_PI * m_radius * m_radius * m_radius;
@@ -866,7 +866,7 @@ void ShapeFragment::RenderSlow()
     n[0]=u[1]*v[2]-u[2]*v[1];
     n[1]=-u[0]*v[2]+u[2]*v[0];
     n[2]=u[0]*v[1]-u[1]*v[0];
-    l=(double)iv_sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);
+    l=(double)sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);
     n[0]/=l; n[1]/=l; n[2]/=l;
     glNormal3fv(n);*/
 
@@ -1212,7 +1212,7 @@ void Shape::BuildDisplayList()
   if (!m_animating)
   {
     if (m_displayListName)
-      AppDebugOut("Warning: Shape::BuildDisplayList called when there's already a display list. Fix memory leak\n");
+      DebugTrace("Warning: Shape::BuildDisplayList called when there's already a display list. Fix memory leak\n");
     m_displayListName = g_app->m_resource->GenerateName();
 
     g_app->m_resource->CreateDisplayListAsync(m_displayListName, Method<Shape>(&Shape::RenderSlow, this));
@@ -1255,14 +1255,14 @@ void Shape::Load(TextReader* _in)
 
     if (stricmp(c, "fragment") == 0)
     {
-      AppDebugAssert(currentFrag < maxFrags);
+      DEBUG_ASSERT(currentFrag < maxFrags);
       c = _in->GetNextToken();
       allFrags[currentFrag] = new ShapeFragment(_in, c);
       currentFrag++;
     }
     else if (stricmp(c, "marker") == 0)
     {
-      AppDebugAssert(currentMarker < maxMarkers);
+      DEBUG_ASSERT(currentMarker < maxMarkers);
       c = _in->GetNextToken();
       allMarkers[currentMarker] = new ShapeMarker(_in, c);
       currentMarker++;
@@ -1284,14 +1284,14 @@ void Shape::Load(TextReader* _in)
       {
         if (i == j)
           continue;
-        AppDebugAssert(stricmp(allFrags[i]->m_name, allFrags[j]->m_name) != 0);
+        DEBUG_ASSERT(stricmp(allFrags[i]->m_name, allFrags[j]->m_name) != 0);
         if (stricmp(allFrags[i]->m_parentName, allFrags[j]->m_name) == 0)
         {
           allFrags[j]->m_childFragments.PutData(allFrags[i]);
           break;
         }
       }
-      AppDebugAssert(j < currentFrag);
+      DEBUG_ASSERT(j < currentFrag);
     }
   }
 
@@ -1299,7 +1299,7 @@ void Shape::Load(TextReader* _in)
   for (int i = 0; i < currentMarker; ++i)
   {
     ShapeFragment* parent = m_rootFragment->LookupFragment(allMarkers[i]->m_parentName);
-    AppDebugAssert(parent);
+    DEBUG_ASSERT(parent);
     parent->m_childMarkers.PutData(allMarkers[i]);
 
     int depth = allMarkers[i]->m_depth - 1;
@@ -1308,11 +1308,11 @@ void Shape::Load(TextReader* _in)
     while (stricmp(parent->m_name, "SceneRoot") != 0)
     {
       parent = m_rootFragment->LookupFragment(parent->m_parentName);
-      AppDebugAssert(parent && depth >= 0);
+      DEBUG_ASSERT(parent && depth >= 0);
       allMarkers[i]->m_parents[depth] = parent;
       depth--;
     }
-    AppDebugAssert(depth == -1);
+    DEBUG_ASSERT(depth == -1);
   }
 }
 

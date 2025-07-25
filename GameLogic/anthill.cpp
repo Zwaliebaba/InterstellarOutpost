@@ -89,8 +89,8 @@ void AntHill::Damage ( double _damage )
                 Vector3 pos = m_pos;
 	            double radius = syncfrand(20.0);
 	            double theta = syncfrand(M_PI * 2);
-    	        pos.x += radius * iv_sin(theta);
-	            pos.z += radius * iv_cos(theta);
+    	        pos.x += radius * sin(theta);
+	            pos.z += radius * cos(theta);
 
                 Vector3 vel = ( pos - m_pos );
                 vel.SetLength( syncfrand(50.0) );
@@ -218,8 +218,8 @@ bool AntHill::SearchForScoutArea ( Vector3 &_pos )
     Vector3 scoutPos = m_pos;
 	double radius = ANTHILL_SEARCHRANGE/2.0 + syncfrand(ANTHILL_SEARCHRANGE/2.0);
 	double theta = syncfrand(M_PI * 2);
-    scoutPos.x += radius * iv_sin(theta);
-	scoutPos.z += radius * iv_cos(theta);    
+    scoutPos.x += radius * sin(theta);
+	scoutPos.z += radius * cos(theta);    
     scoutPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( scoutPos.x, scoutPos.z );
 
     if( scoutPos.y > 0 )
@@ -314,8 +314,8 @@ void AntHill::SpawnAnt( Vector3 &waypoint, WorldObjectId targetId )
     ant->m_targetId = targetId;
     double radius = syncfrand(30.0);
     double theta = syncfrand(M_PI * 2);
-    ant->m_wayPoint.x += radius * iv_sin(theta);
-    ant->m_wayPoint.z += radius * iv_cos(theta);
+    ant->m_wayPoint.x += radius * sin(theta);
+    ant->m_wayPoint.z += radius * cos(theta);
     ant->m_wayPoint = ant->PushFromObstructions( ant->m_wayPoint );
     ant->m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue( ant->m_wayPoint.x, ant->m_wayPoint.z );
 
@@ -470,7 +470,7 @@ bool AntHill::Advance()
 
     double healthFraction = (double) m_health / 100.0;
     double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
-    m_renderDamaged = ( frand(0.75) * (1.0 - iv_abs(iv_sin(timeIndex))*1.2) > healthFraction );
+    m_renderDamaged = ( frand(0.75) * (1.0 - abs(sin(timeIndex))*1.2) > healthFraction );
 
     
     return ( m_health <= 0 );
@@ -488,9 +488,9 @@ void AntHill::Render( double _predictionTime )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
         double thefrand = frand();
-        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.7 );
-        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.5 );    
-        else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.7 );
+        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.7 );
+        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.5 );    
+        else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.7 );
         glEnable( GL_BLEND );
         glBlendFunc( GL_ONE, GL_ONE );
     }
@@ -549,7 +549,7 @@ void AntHill::Read( TextReader *_in, bool _dynamic )
 
     if( m_numAntsInside < 0 || m_numAntsInside > 10000 )
     {
-        AppDebugOut( "Error loading Anthill : Bogus population of %d\n", m_numAntsInside );
+        DebugTrace( "Error loading Anthill : Bogus population of %d\n", m_numAntsInside );
         m_numAntsInside = 0;
     }
 }

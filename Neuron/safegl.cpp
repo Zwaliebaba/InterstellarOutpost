@@ -10,7 +10,7 @@ void safeGlNewList( GLuint list, GLenum mode )
 #ifndef USE_DIRECT3D
 	if( NetGetCurrentThreadId() != g_app->m_mainThreadId )
 	{
-		AppDebugOut("glNewList called from non-mainthread (bad for OpenGL)\n");
+		DebugTrace("glNewList called from non-mainthread (bad for OpenGL)\n");
 	}
 #endif
 

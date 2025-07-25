@@ -27,7 +27,7 @@ TextReader::operator bool() const { return IsOpen(); }
 
 void TextReader::DoubleMaxLineLen()
 {
-  AppReleaseAssert(m_maxLineLen < 65536, "Text file contains line with more than 65536 characters");
+  ASSERT_TEXT(m_maxLineLen < 65536, "Text file contains line with more than 65536 characters");
   auto newLine = new char [m_maxLineLen * 2 + 1];
   memcpy(newLine, m_line, m_maxLineLen + 1);
   delete [] m_line;
@@ -86,7 +86,7 @@ void TextReader::CleanLine()
     if (c[0] == '<' || c[0] == '>')
     {
       numAdjacentAngleBracketsFound++;
-      AppDebugAssert(numAdjacentAngleBracketsFound < 3);
+      DEBUG_ASSERT(numAdjacentAngleBracketsFound < 3);
       // Looks like you've got a merge error mate
     }
     else
@@ -203,7 +203,7 @@ TextFileReader::TextFileReader(const char* _filename)
   m_filename = to_string(FileSys::GetSubDirectoryA()) + _filename;
   m_file = fopen(m_filename.c_str(), "r");
   if (!m_file)
-    AppDebugOut("Failed to open text file: {}\n", m_filename);
+    DebugTrace("Failed to open text file: {}\n", m_filename);
 }
 
 TextFileReader::~TextFileReader()

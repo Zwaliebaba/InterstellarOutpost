@@ -72,9 +72,6 @@
     <ClCompile Include="clienttoserver.cpp">
       <Filter>Network</Filter>
     </ClCompile>
-    <ClCompile Include="demo_limitations.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
     <ClCompile Include="ftp_manager.cpp">
       <Filter>Network</Filter>
     </ClCompile>
@@ -82,9 +79,6 @@
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="iframe.cpp">
-      <Filter>Network</Filter>
-    </ClCompile>
-    <ClCompile Include="listener.cpp">
       <Filter>Network</Filter>
     </ClCompile>
     <ClCompile Include="network_quality.cpp">
@@ -140,8 +134,6 @@
     </ClCompile>
     <ClCompile Include="3d_sprite.cpp" />
     <ClCompile Include="bitmap.cpp" />
-    <ClCompile Include="debug_fog_logging.cpp" />
-    <ClCompile Include="debug_logging.cpp" />
     <ClCompile Include="debug_render.cpp" />
     <ClCompile Include="FixedPipeline.cpp" />
     <ClCompile Include="hi_res_time.cpp" />
@@ -150,7 +142,6 @@
     <ClCompile Include="math_utils.cpp" />
     <ClCompile Include="matrix33.cpp" />
     <ClCompile Include="matrix34.cpp" />
-    <ClCompile Include="mouse_cursor.cpp" />
     <ClCompile Include="ogl_extensions.cpp" />
     <ClCompile Include="ogl_extensions_directx.cpp" />
     <ClCompile Include="opengl_directx.cpp" />
@@ -220,9 +211,6 @@
     <ClCompile Include="inputdriver_invert.cpp">
       <Filter>Input</Filter>
     </ClCompile>
-    <ClCompile Include="inputdriver_pipe.cpp">
-      <Filter>Input</Filter>
-    </ClCompile>
     <ClCompile Include="inputdriver_prefs.cpp">
       <Filter>Input</Filter>
     </ClCompile>
@@ -236,9 +224,6 @@
       <Filter>Input</Filter>
     </ClCompile>
     <ClCompile Include="inputfilter.cpp">
-      <Filter>Input</Filter>
-    </ClCompile>
-    <ClCompile Include="inputfilter_direction.cpp">
       <Filter>Input</Filter>
     </ClCompile>
     <ClCompile Include="inputfilter_withdelta.cpp">
@@ -274,9 +259,6 @@
     <ClCompile Include="binary_stream_readers.cpp">
       <Filter>File</Filter>
     </ClCompile>
-    <ClCompile Include="file_system.cpp">
-      <Filter>File</Filter>
-    </ClCompile>
     <ClCompile Include="filesys_utils.cpp">
       <Filter>File</Filter>
     </ClCompile>
@@ -290,9 +272,6 @@
       <Filter>Math</Filter>
     </ClCompile>
     <ClCompile Include="hashing.cpp">
-      <Filter>Math</Filter>
-    </ClCompile>
-    <ClCompile Include="math_stubs.cpp">
       <Filter>Math</Filter>
     </ClCompile>
     <ClCompile Include="random_number.cpp">
@@ -361,9 +340,6 @@
     <ClInclude Include="clienttoserver.h">
       <Filter>Network</Filter>
     </ClInclude>
-    <ClInclude Include="demo_limitations.h">
-      <Filter>Network</Filter>
-    </ClInclude>
     <ClInclude Include="ftp_manager.h">
       <Filter>Network</Filter>
     </ClInclude>
@@ -371,9 +347,6 @@
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="iframe.h">
-      <Filter>Network</Filter>
-    </ClInclude>
-    <ClInclude Include="listener.h">
       <Filter>Network</Filter>
     </ClInclude>
     <ClInclude Include="network_defines.h">
@@ -439,7 +412,6 @@
     <ClInclude Include="3d_sprite.h" />
     <ClInclude Include="auto_vector.h" />
     <ClInclude Include="bitmap.h" />
-    <ClInclude Include="debug_logging.h" />
     <ClInclude Include="debug_render.h" />
     <ClInclude Include="FixedPipeline.h" />
     <ClInclude Include="float_vector3.h" />
@@ -450,7 +422,6 @@
     <ClInclude Include="matrix_cache.h" />
     <ClInclude Include="matrix33.h" />
     <ClInclude Include="matrix34.h" />
-    <ClInclude Include="mouse_cursor.h" />
     <ClInclude Include="ogl_extensions.h" />
     <ClInclude Include="opengl_directx.h" />
     <ClInclude Include="opengl_directx_dlist.h" />
@@ -521,9 +492,6 @@
     <ClInclude Include="inputdriver_invert.h">
       <Filter>Input</Filter>
     </ClInclude>
-    <ClInclude Include="inputdriver_pipe.h">
-      <Filter>Input</Filter>
-    </ClInclude>
     <ClInclude Include="inputdriver_prefs.h">
       <Filter>Input</Filter>
     </ClInclude>
@@ -537,9 +505,6 @@
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="inputfilter.h">
-      <Filter>Input</Filter>
-    </ClInclude>
-    <ClInclude Include="inputfilter_direction.h">
       <Filter>Input</Filter>
     </ClInclude>
     <ClInclude Include="inputfilter_withdelta.h">
@@ -614,9 +579,6 @@
     <ClInclude Include="binary_stream_readers.h">
       <Filter>File</Filter>
     </ClInclude>
-    <ClInclude Include="file_system.h">
-      <Filter>File</Filter>
-    </ClInclude>
     <ClInclude Include="filesys_utils.h">
       <Filter>File</Filter>
     </ClInclude>
@@ -630,9 +592,6 @@
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="hashing.h">
-      <Filter>Math</Filter>
-    </ClInclude>
-    <ClInclude Include="math_stubs.h">
       <Filter>Math</Filter>
     </ClInclude>
     <ClInclude Include="random_number.h">

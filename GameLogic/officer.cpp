@@ -52,11 +52,11 @@ Officer::Officer()
     m_orders = OrderNone;
 
     /*m_shape = g_app->m_resource->GetShape( "darwinian.shp" );
-    AppReleaseAssert( m_shape, "Shape not found : officer.shp" );
+    ASSERT_TEXT( m_shape, "Shape not found : officer.shp" );
 
     const char flagMarkerName[] = "MarkerFlag";
     m_flagMarker = m_shape->m_rootFragment->LookupMarker( flagMarkerName );
-    AppReleaseAssert( m_flagMarker, "Officer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", flagMarkerName, m_shape->m_name );
+    ASSERT_TEXT( m_flagMarker, "Officer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", flagMarkerName, m_shape->m_name );
 
     m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
     m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);*/
@@ -102,7 +102,7 @@ void Officer::Begin()
 
     const char flagMarkerName[] = "MarkerFlag";
     m_flagMarker = m_shape->m_rootFragment->LookupMarker( flagMarkerName );
-    AppReleaseAssert( m_flagMarker, "Officer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", flagMarkerName, m_shape->m_name );
+    ASSERT_TEXT( m_flagMarker, "Officer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", flagMarkerName, m_shape->m_name );
 
     Entity::Begin();
 
@@ -246,9 +246,9 @@ void Officer::RenderShield( double _predictionTime )
     for( int i = 0; i < m_shield; ++i )
     {
         Vector3 spiritPos = predictedPos;
-        spiritPos.x += iv_sin( timeIndex * 1.8 + i * 2.0 ) * 10.0;
-        spiritPos.y += iv_cos( timeIndex * 2.1 + i * 1.2 ) * 6.0;
-        spiritPos.z += iv_sin( timeIndex * 2.4 + i * 1.4 ) * 10.0;
+        spiritPos.x += sin( timeIndex * 1.8 + i * 2.0 ) * 10.0;
+        spiritPos.y += cos( timeIndex * 2.1 + i * 1.2 ) * 6.0;
+        spiritPos.z += sin( timeIndex * 2.4 + i * 1.4 ) * 10.0;
 
         RenderSpirit( spiritPos );
     }
@@ -463,9 +463,9 @@ bool Officer::RenderShape( double _predictionTime )
     {
         double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
         double thefrand = frand();
-        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
-        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.2 );    
-        else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
+        if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.5 );
+        else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.2 );    
+        else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.5 );
         glEnable( GL_BLEND );
         glBlendFunc( GL_ONE, GL_ONE );
     }
@@ -816,9 +816,9 @@ bool Officer::SearchForRandomPosition()
     double distance = 30.0;
     double angle = syncsfrand(2.0 * M_PI);
 
-    m_wayPoint = m_pos + Vector3( iv_sin(angle) * distance,
+    m_wayPoint = m_pos + Vector3( sin(angle) * distance,
                                    0.0,
-                                   iv_cos(angle) * distance );
+                                   cos(angle) * distance );
 
     m_wayPoint = PushFromObstructions( m_wayPoint );    
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue( m_wayPoint.x, m_wayPoint.z );    
@@ -1092,8 +1092,8 @@ void Officer::RunAI( AI *_ai )
                     double positionError = 20.0;
                     double radius = 20.0+syncfrand(positionError);
                     double theta = syncfrand(M_PI * 2);                
-                    targetPos.x += radius * iv_sin(theta);
-                    targetPos.z += radius * iv_cos(theta);
+                    targetPos.x += radius * sin(theta);
+                    targetPos.z += radius * cos(theta);
                     targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
 
                     if( targetBuilding->m_radarTarget )
@@ -1575,12 +1575,12 @@ int Officer::GetNextMode()
 		case 0 :
 		case 1 :
 		case 2 :
-			AppDebugOut("Research mode 2\n");
+			DebugTrace("Research mode 2\n");
 			orders = OrderNone;
 			break;
 
 		case 3 :
-			AppDebugOut("Research mode 3\n");
+			DebugTrace("Research mode 3\n");
 			/*if      ( m_orders == OrderNone )                   m_orders = OrderPrepareGoto;
 			else*/ if ( m_orders == OrderPrepareGoto )            orders = OrderFollow;
 			else if ( g_app->IsSinglePlayer() )
@@ -1604,7 +1604,7 @@ int Officer::GetNextMode()
 			break;
 
 		case 4 :
-			AppDebugOut("Research mode 4\n");
+			DebugTrace("Research mode 4\n");
 			if      ( m_orders == OrderNone )                   orders = OrderFollow;
 			else if ( m_orders == OrderFollow && !m_absorb ) 
 			{
@@ -1624,7 +1624,7 @@ int Officer::GetNextMode()
 
 void Officer::SetNextMode()
 {
-	AppDebugOut("Setting next mode\n");
+	DebugTrace("Setting next mode\n");
     if( g_app->Multiplayer() ) return;
 
     static double lastOrderSet = 0.0;
@@ -1641,12 +1641,12 @@ void Officer::SetNextMode()
             case 0 :
             case 1 :
             case 2 :
-				AppDebugOut("Research mode 2\n");
+				DebugTrace("Research mode 2\n");
                 m_orders = OrderNone;
                 break;
 
             case 3 :
-				AppDebugOut("Research mode 3\n");
+				DebugTrace("Research mode 3\n");
                 /*if      ( m_orders == OrderNone )                   m_orders = OrderPrepareGoto;
                 else*/ if ( m_orders == OrderPrepareGoto )            m_orders = OrderFollow;
 				else if ( g_app->IsSinglePlayer() )
@@ -1674,7 +1674,7 @@ void Officer::SetNextMode()
                 break;
 
             case 4 :
-				AppDebugOut("Research mode 4\n");
+				DebugTrace("Research mode 4\n");
                 if      ( m_orders == OrderNone )                   m_orders = OrderFollow;
                 else if ( m_orders == OrderFollow && !m_absorb ) 
                 {
@@ -1717,12 +1717,12 @@ int Officer::GetPreviousMode()
             case 0 :
             case 1 :
             case 2 :
-				AppDebugOut("Research mode 2\n");
+				DebugTrace("Research mode 2\n");
                 orders = OrderNone;
                 break;
 
             case 3 :
-				AppDebugOut("Research mode 3\n");
+				DebugTrace("Research mode 3\n");
                 /*if      ( m_orders == OrderNone )                   m_orders = OrderPrepareGoto;
                 else */if ( m_orders == OrderPrepareGoto )            orders = OrderFollow;
                 else if ( m_orders == OrderGoto )                   orders = OrderNone;
@@ -1748,7 +1748,7 @@ int Officer::GetPreviousMode()
                 break;
 
             case 4 :
-				AppDebugOut("Research mode 4\n");
+				DebugTrace("Research mode 4\n");
                 if      ( m_orders == OrderNone )                   
                 {
                     orders = OrderFollow;
@@ -1785,7 +1785,7 @@ void Officer::SetFollowMode()
 
 void Officer::SetPreviousMode()
 {
-	AppDebugOut("Setting previous mode\n");
+	DebugTrace("Setting previous mode\n");
     if( g_app->Multiplayer() ) return;
 
     static double lastOrderSet = 0.0;
@@ -1802,12 +1802,12 @@ void Officer::SetPreviousMode()
             case 0 :
             case 1 :
             case 2 :
-				AppDebugOut("Research mode 2\n");
+				DebugTrace("Research mode 2\n");
                 m_orders = OrderNone;
                 break;
 
             case 3 :
-				AppDebugOut("Research mode 3\n");
+				DebugTrace("Research mode 3\n");
                 /*if      ( m_orders == OrderNone )                   m_orders = OrderPrepareGoto;
                 else */if ( m_orders == OrderPrepareGoto )            m_orders = OrderFollow;
                 else if ( m_orders == OrderGoto )                   m_orders = OrderNone;
@@ -1837,7 +1837,7 @@ void Officer::SetPreviousMode()
                 break;
 
             case 4 :
-				AppDebugOut("Research mode 4\n");
+				DebugTrace("Research mode 4\n");
                 if      ( m_orders == OrderNone )                   
                 {
                     m_orders = OrderFollow;

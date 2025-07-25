@@ -129,7 +129,7 @@ unsigned int HashTable<T>::HashFunc(char const *_key) const
 template <class T>
 void HashTable<T>::Grow()
 {
-	AppReleaseAssert(m_size < 65536, "Hashtable grew too large");
+	ASSERT_TEXT(m_size < 65536, "Hashtable grew too large");
 
 	unsigned int oldSize = m_size;
 	m_size *= 2;
@@ -203,9 +203,9 @@ unsigned int HashTable<T>::GetInsertPos(char const *_key) const
 	{
 		if(stricmp(m_keys[index], _key) == 0)
         {
-            AppDebugOut( "GetInsertPos critical error : trying to insert key '%s'\n", _key );
+            DebugTrace( "GetInsertPos critical error : trying to insert key '%s'\n", _key );
             DumpKeys();
-            AppAbort("Error with HashTable");
+            Fatal("Error with HashTable");
         }
 
 		index++;
@@ -318,7 +318,7 @@ int HashTable<T>::PutData(char const *_key, T const &_data)
 	// Do the main insert
 
 	unsigned int index = GetInsertPos(_key);
-	AppAssert(m_keys[index] == NULL);
+	ASSERT(m_keys[index] == NULL);
 	m_keys[index] = newStr ( _key );
 	m_data[index] = _data;
 	m_slotsFree--;
@@ -492,11 +492,11 @@ void HashTable<T>::DumpKeys() const
 		{
 			int hash = HashFunc(m_keys[i]);
 			int numCollisions = (i - hash + m_size) & m_mask;
-			AppDebugOut("%03d: %s - %d\n", i, m_keys[i], numCollisions);
+			DebugTrace("%03d: %s - %d\n", i, m_keys[i], numCollisions);
 		}
         else
         {
-            AppDebugOut("%03d: empty\n", i );
+            DebugTrace("%03d: empty\n", i );
         }
 	}
 }

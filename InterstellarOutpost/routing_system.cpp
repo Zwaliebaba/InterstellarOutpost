@@ -214,7 +214,7 @@ int RoutingSystem::GenerateRoute( Vector3 const &fromPos, Vector3 const &toPos, 
 
             if( route->m_wayPoints.Size() >= 100 )
             {
-                AppDebugOut( "Error in route planning!\n" );
+                DebugTrace( "Error in route planning!\n" );
                 route->m_wayPoints.EmptyAndDelete();
                 route->AddWayPoint( fromPos );
                 break;
@@ -328,7 +328,7 @@ int RoutingSystem::GenerateRoute( Vector3 const &fromPos, Vector3 const &toPos, 
     double timeTaken = 1000.0 * (GetHighResTime() - startTime);
     if( timeTaken > 10 )
     {
-        AppDebugOut( "Performance warning : Route planned in %2.2ms\n", timeTaken );
+        DebugTrace( "Performance warning : Route planned in %2.2ms\n", timeTaken );
     }
 
     int routeId = m_routes.PutData( route );
@@ -531,7 +531,7 @@ void RoutingSystem::RenderRouteLine( Vector3 const &fromPos, Vector3 const &toPo
 
     for( int i = 0; i < numSteps; ++i )
     {
-        double thisAlpha2 = thisAlpha * ( 0.5 + iv_sin(GetHighResTime() * 10 + i * 0.7) * 0.5 );
+        double thisAlpha2 = thisAlpha * ( 0.5 + sin(GetHighResTime() * 10 + i * 0.7) * 0.5 );
 
         colour.a = thisAlpha2 * 255;
 
@@ -723,7 +723,7 @@ Vector3 WayPoint::GetPos()
 		Building *building = g_app->m_location->GetBuilding(m_buildingId);
         if( building )
         {
-            AppDebugAssert( building->m_type == Building::TypeRadarDish ||
+            DEBUG_ASSERT( building->m_type == Building::TypeRadarDish ||
                          building->m_type == Building::TypeBridge );
             Teleport *teleport = (Teleport *) building;
             Vector3 pos, front;
@@ -965,12 +965,12 @@ void LandRoutingSystem::Initialise()
 
    /* for( int i = 0; i < m_nodes.Size(); ++i )
     {
-        AppDebugOut( "Node %d has %d routes (should be %d)\n", i, m_nodes[i]->m_routeTable.Size(), m_nodes.Size() );
+        DebugTrace( "Node %d has %d routes (should be %d)\n", i, m_nodes[i]->m_routeTable.Size(), m_nodes.Size() );
     }*/
 
 
     double totalTime = GetHighResTime() - startTime;
-    AppDebugOut( "Routing System intitialised in %dms\n", int(totalTime * 1000) );
+    DebugTrace( "Routing System intitialised in %dms\n", int(totalTime * 1000) );
 }
 
 SeaRoutingSystem::SeaRoutingSystem()
@@ -1073,11 +1073,11 @@ void SeaRoutingSystem::Initialise()
     {
 		if( m_nodes[i]->m_routeTable.Size() != m_nodes.Size() )
 		{
-			AppDebugOut( "Node %d has %d routes (should be %d)\n", i, m_nodes[i]->m_routeTable.Size(), m_nodes.Size() );
+			DebugTrace( "Node %d has %d routes (should be %d)\n", i, m_nodes[i]->m_routeTable.Size(), m_nodes.Size() );
 		}
     }
 
 
     double totalTime = GetHighResTime() - startTime;
-    AppDebugOut( "Routing System intitialised in %dms\n", int(totalTime * 1000) );
+    DebugTrace( "Routing System intitialised in %dms\n", int(totalTime * 1000) );
 }

@@ -229,39 +229,39 @@ void InsertionSquad::CycleSecondary()
 	switch( m_weaponType )
 	{
 	    case GlobalResearch::TypeGrenade:
-			AppDebugOut("Current on weapon type grenade\n");
+			DebugTrace("Current on weapon type grenade\n");
 			m_weaponType =	rocketLevel > 0		?	GlobalResearch::TypeRocket :
 							airStrikeLevel > 0	?	GlobalResearch::TypeAirStrike :
 							controllerLevel > 0	?	GlobalResearch::TypeController :
 													GlobalResearch::TypeGrenade;
 			break;
         case GlobalResearch::TypeRocket:
-			AppDebugOut("Current on weapon type rocket\n");
+			DebugTrace("Current on weapon type rocket\n");
 			m_weaponType =	airStrikeLevel > 0	?	GlobalResearch::TypeAirStrike :
 							controllerLevel > 0	?	GlobalResearch::TypeController :
 							grenadeLevel > 0	?	GlobalResearch::TypeGrenade :
 													GlobalResearch::TypeRocket;
 			break;
 		case GlobalResearch::TypeAirStrike:
-			AppDebugOut("Current on weapon type airstrike\n");
+			DebugTrace("Current on weapon type airstrike\n");
 			m_weaponType =	controllerLevel > 0	?	GlobalResearch::TypeController :
 							grenadeLevel > 0	?	GlobalResearch::TypeGrenade :
 							rocketLevel > 0		?	GlobalResearch::TypeRocket :
 													GlobalResearch::TypeAirStrike;
 			break;
         case GlobalResearch::TypeController:
-			AppDebugOut("Current on weapon type controller\n");
+			DebugTrace("Current on weapon type controller\n");
 			m_weaponType =	grenadeLevel > 0	?	GlobalResearch::TypeGrenade :
 							rocketLevel > 0		?	GlobalResearch::TypeRocket :
 							airStrikeLevel > 0	?	GlobalResearch::TypeAirStrike :
 													GlobalResearch::TypeController;
 			break;
 		default:
-			AppDebugOut("Cycling secondary weapon on squad has caused poopers\n");
+			DebugTrace("Cycling secondary weapon on squad has caused poopers\n");
 			m_weaponType = GlobalResearch::TypeGrenade;
 			break;
 	}
-	AppDebugOut("Weapon type is now %d\n", m_weaponType);
+	DebugTrace("Weapon type is now %d\n", m_weaponType);
 }
 
 void InsertionSquad::SetWeaponType( int _weaponType )
@@ -430,7 +430,7 @@ void InsertionSquad::DirectControl( TeamControls const& _teamControls )
 				g_app->m_camera->m_wantedTargetVector.SetLength(125);
 			}
 
-			//AppDebugOut("***** %d , %d\n", g_app->m_camera->m_targetVector.x, g_app->m_camera->m_targetVector.y);
+			//DebugTrace("***** %d , %d\n", g_app->m_camera->m_targetVector.x, g_app->m_camera->m_targetVector.y);
 			t = pointMan->m_pos + g_app->m_camera->m_targetVector;*/
 			t = Vector3(_teamControls.m_directUnitTargetDx, 0, _teamControls.m_directUnitTargetDy);
 			m_lastTarget = t;
@@ -573,27 +573,27 @@ Squadie::Squadie()
     m_retargetTimer(0.0)
 {
     m_shape = g_app->m_resource->GetShape( "squad.shp" );
-    AppDebugAssert( m_shape );
+    DEBUG_ASSERT( m_shape );
 
 	m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
     m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos );
 
     const char laserName[] = "MarkerLaser";
     m_laser = m_shape->m_rootFragment->LookupMarker( laserName );
-    AppReleaseAssert( m_laser, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", laserName, m_shape->m_name );
+    ASSERT_TEXT( m_laser, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", laserName, m_shape->m_name );
 
     const char brassName[] = "MarkerBrass";
     m_brass = m_shape->m_rootFragment->LookupMarker( brassName );
-    AppReleaseAssert( m_brass, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", brassName, m_shape->m_name );
+    ASSERT_TEXT( m_brass, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", brassName, m_shape->m_name );
 
 /*
     const char eye1Name[] = "MarkerEye1";
     m_eye1 = m_shape->m_rootFragment->LookupMarker( eye1Name );
-    AppReleaseAssert( m_eye1, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eye1Name, m_shape->m_name );
+    ASSERT_TEXT( m_eye1, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eye1Name, m_shape->m_name );
 
     const char eye2Name[] = "MarkerEye2";
     m_eye2 = m_shape->m_rootFragment->LookupMarker( eye2Name );
-    AppReleaseAssert( m_eye2, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eye2Name, m_shape->m_name );
+    ASSERT_TEXT( m_eye2, "Squadie: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eye2Name, m_shape->m_name );
 */
 }
 
@@ -643,7 +643,7 @@ bool Squadie::ChangeHealth( int _amount, int _damageType )
 
 bool Squadie::Advance(Unit *_theUnit)
 {
-	// AppDebugOut( "Squadie %d, Health: %d, Dead %d\n", m_formationIndex, m_stats[StatHealth], (int)m_dead );
+	// DebugTrace( "Squadie %d, Health: %d, Dead %d\n", m_formationIndex, m_stats[StatHealth], (int)m_dead );
     if( m_secondaryTimer > 0.0 )
     {
         m_secondaryTimer -= SERVER_ADVANCE_PERIOD;
@@ -817,9 +817,9 @@ void Squadie::Render( double _predictionTime )
         {
             double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
             double thefrand = frand();
-            if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
-            else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - iv_sin(timeIndex) * 0.2 );    
-            else                        mat.r *= ( 1.0 - iv_sin(timeIndex) * 0.5 );
+            if      ( thefrand > 0.7 ) mat.f *= ( 1.0 - sin(timeIndex) * 0.5 );
+            else if ( thefrand > 0.4 ) mat.u *= ( 1.0 - sin(timeIndex) * 0.2 );    
+            else                        mat.r *= ( 1.0 - sin(timeIndex) * 0.5 );
             glEnable( GL_BLEND );
             glBlendFunc( GL_ONE, GL_ONE );
         }
@@ -835,7 +835,7 @@ void Squadie::Render( double _predictionTime )
 
 
         InsertionSquad *squad = (InsertionSquad *) g_app->m_location->GetUnit( m_id );
-        AppDebugAssert(squad);
+        DEBUG_ASSERT(squad);
 
 		/*
 		// Apparently this is not longer needed for anything. And as it displays a zero above the squaddies 
@@ -955,7 +955,7 @@ bool Squadie::HasSecondaryWeapon()
 void Squadie::FireSecondaryWeapon( Vector3 const &_pos )
 {
     InsertionSquad *squad = (InsertionSquad *) g_app->m_location->GetUnit( m_id );
-    AppDebugAssert(squad);
+    DEBUG_ASSERT(squad);
     
     if( g_app->m_globalWorld->m_research->HasResearch( squad->m_weaponType ) )
     {
@@ -1069,9 +1069,9 @@ Vector3 Squadie::GetSecondaryWeaponTarget(TeamControls _teamControls)
 
 	/*char debugstring[512];
 	double r = details.x * details.x + details.y * details.y;
-	r = iv_sqrt(r);
+	r = sqrt(r);
 	sprintf(debugstring, "x = %d, y = %d r = %f\n", details.x, details.y, r);
-	AppDebugOut( debugstring );*
+	DebugTrace( debugstring );*
 
     // This should be dependent on distance of camera from units
     // Further away, rangeFactor = 1.0, closer rangeFactor closer to 0.66

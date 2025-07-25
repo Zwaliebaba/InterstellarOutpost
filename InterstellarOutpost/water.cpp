@@ -1,14 +1,5 @@
 #include "pch.h"
-
-#ifdef USE_DIRECT3D
 #include "opengl_directx_internals.h"
-#include "shader.h"
-#include "texture.h"
-#endif
-
-#include <float.h>
-#include <math.h>
-
 #include "2d_array.h"
 #include "binary_stream_readers.h"
 #include "bitmap.h"
@@ -19,9 +10,7 @@
 #include "preferences.h"
 #include "profiler.h"
 #include "random_number.h"
-#include "render_utils.h"
 #include "resource.h"
-
 #include "water.h"
 #include "app.h"
 #include "camera.h"
@@ -29,7 +18,6 @@
 #include "location.h"
 #include "main.h"
 #include "net_lib.h"
-#include "renderer.h"
 #include "water_reflection.h"
 
 #define LIGHTMAP_TEXTURE_NAME "water_lightmap"
@@ -170,7 +158,7 @@ Water::~Water()
 #ifdef USE_DIRECT3D
   if (m_updateWaterThread)
   {
-    AppDebugOut("Killing water thread: %p\n", m_updateWaterThread);
+    DebugTrace("Killing water thread: 0x{:x}\n", m_updateWaterThread);
     m_terminating.Signal();
     WaitForSingleObject(m_updateWaterThread, INFINITE);
   }
@@ -360,7 +348,7 @@ void Water::GenerateLightMap()
   }
 
   double totalTime = GetHighResTime() - startTime;
-  AppDebugOut("Water lightmap generation took %dms\n", static_cast<int>(totalTime * 1000));
+  DebugTrace("Water lightmap generation took %dms\n", static_cast<int>(totalTime * 1000));
 }
 
 void Water::BuildOpenGlState()
@@ -408,7 +396,6 @@ void Water::BuildTriangleStrips()
 
   auto strip = new WaterTriangleStrip;
   strip->m_startRenderVertIndex = 0;
-  int degen = 0;
   WaterVertex vertex1, vertex2;
 
   for (int zb = 0; zb < maxZb; ++zb)
@@ -674,15 +661,15 @@ void Water::UpdateDynamicWater()
   for (int i = 0; i < m_waveTableSizeX; ++i)
   {
     float x = static_cast<float>(i) * m_cellSize;
-    float heightForX = iv_sin(x * 0.01f + timeNow * 0.65f) * 1.2f;
-    heightForX += iv_sin(x * 0.03f + timeNow * 1.5f) * 0.9f;
+    float heightForX = sin(x * 0.01f + timeNow * 0.65f) * 1.2f;
+    heightForX += sin(x * 0.03f + timeNow * 1.5f) * 0.9f;
     m_waveTableX[i] = heightForX * scaleFactor;
   }
   for (int i = 0; i < m_waveTableSizeZ; ++i)
   {
     float z = static_cast<float>(i) * m_cellSize;
-    float heightForZ = iv_sin(z * 0.02f + timeNow * 0.75f) * 0.9f;
-    heightForZ += iv_sin(z * 0.03f + timeNow * 1.85f) * 0.65f;
+    float heightForZ = sin(z * 0.02f + timeNow * 0.75f) * 0.9f;
+    heightForZ += sin(z * 0.03f + timeNow * 1.85f) * 0.65f;
     m_waveTableZ[i] = heightForZ * scaleFactor;
   }
 
@@ -718,8 +705,8 @@ void Water::UpdateDynamicWater()
       const float lowZ = -landSizeZ * 0.5;
       int indexX = static_cast<int>((vertex1->m_pos.x - lowX) / m_cellSize + 0.1);
       int indexZ = static_cast<int>((vertex1->m_pos.z - lowZ) / m_cellSize + 0.1);
-      AppDebugAssert(indexX < m_waveTableSizeX);
-      AppDebugAssert(indexZ + 1 < m_waveTableSizeZ);
+      DEBUG_ASSERT(indexX < m_waveTableSizeX);
+      DEBUG_ASSERT(indexZ + 1 < m_waveTableSizeZ);
 
       // Update the height and calc brightness for FIRST vertex of the pair 
       vertex1->m_pos.y = m_waveTableX[indexX] + m_waveTableZ[indexZ];
@@ -803,8 +790,8 @@ void Water::UpdateDynamicWater()
 			double const lowZ = -landSizeZ * 0.5;
 			int indexX = int((vertex1->m_pos.x-(float)lowX)/m_cellSize+0.1f);
 			int indexZ = int((vertex1->m_pos.z-(float)lowZ)/m_cellSize+0.1f);
-			AppDebugAssert(indexX < m_waveTableSizeX);
-			AppDebugAssert(indexZ + 1 < m_waveTableSizeZ);
+			DEBUG_ASSERT(indexX < m_waveTableSizeX);
+			DEBUG_ASSERT(indexZ + 1 < m_waveTableSizeZ);
 
 			// Update the height and calc brightness for FIRST vertex of the pair 
 			vertex1->m_pos.y = m_waveTableX[indexX] + m_waveTableZ[indexZ];
@@ -930,7 +917,7 @@ void Water::RenderDynamicWater()
 	glEnableClientState	(GL_VERTEX_ARRAY);
 	glEnableClientState	(GL_COLOR_ARRAY);
 
-	AppReleaseAssert(m_renderVerts.ValidIndex(0),"RenderDynamicWater: Invalid index 0 in DArray\n");
+	ASSERT_TEXT(m_renderVerts.ValidIndex(0),"RenderDynamicWater: Invalid index 0 in DArray\n");
 	glVertexPointer	(3, GL_FLOAT, sizeof(WaterVertex), &m_renderVerts[0].m_pos);
 
 	glColorPointer	(4, GL_UNSIGNED_BYTE, sizeof(WaterVertex), &m_renderVerts[0].m_col);
@@ -1086,7 +1073,6 @@ void Water::Advance()
   }
 }
 
-#ifdef USE_DIRECT3D
 void Water::AllocateVertexBuffersIfNecessary()
 {
   bool needToAlloc = false;
@@ -1116,14 +1102,13 @@ void Water::AllocateVertexBuffersIfNecessary()
         D3DUSAGE_DYNAMIC | D3DUSAGE_WRITEONLY | (OpenGLD3D::g_supportsHwVertexProcessing ? 0 : D3DUSAGE_SOFTWAREPROCESSING), 0,
         D3DPOOL_DEFAULT, &m_vertexBuffer[i], nullptr);
 
-      AppDebugAssert(hr != D3DERR_INVALIDCALL);
-      AppDebugAssert(hr != D3DERR_OUTOFVIDEOMEMORY);
-      AppDebugAssert(hr != E_OUTOFMEMORY);
-      AppDebugAssert(hr == D3D_OK);
-      AppDebugAssert(m_vertexBuffer != nullptr);
+      DEBUG_ASSERT(hr != D3DERR_INVALIDCALL);
+      DEBUG_ASSERT(hr != D3DERR_OUTOFVIDEOMEMORY);
+      DEBUG_ASSERT(hr != E_OUTOFMEMORY);
+      DEBUG_ASSERT(hr == D3D_OK);
+      DEBUG_ASSERT(m_vertexBuffer != nullptr);
 
       m_vertexBufferReady[i] = false;
     }
   }
 }
-#endif

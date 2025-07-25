@@ -83,7 +83,7 @@ void ArmyAnt::SetShape()
 
     const char carryMarkerName[] = "MarkerCarry";
     m_carryMarker = m_shape->m_rootFragment->LookupMarker( "MarkerCarry" );
-    AppReleaseAssert( m_carryMarker, "ArmyAnt: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", carryMarkerName, m_shape->m_name );
+    ASSERT_TEXT( m_carryMarker, "ArmyAnt: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", carryMarkerName, m_shape->m_name );
 }
 
 bool ArmyAnt::ChangeHealth( int _amount, int _damageType )
@@ -534,9 +534,9 @@ bool ArmyAnt::SearchForRandomPosition()
         double distance = 100.0;
         double angle = syncsfrand(2.0 * M_PI);
 
-        m_wayPoint = m_pos + Vector3( iv_sin(angle) * distance,
+        m_wayPoint = m_pos + Vector3( sin(angle) * distance,
                                        0.0,
-                                       iv_cos(angle) * distance );
+                                       cos(angle) * distance );
         m_wayPoint = PushFromObstructions( m_wayPoint );
 
     }

@@ -158,7 +158,7 @@ Vector2 const &Vector2::Normalise()
 	double lenSqrd = x*x + y*y;
 	if (lenSqrd > 0.0)
 	{
-		double invLen = 1.0 / iv_sqrt(lenSqrd);
+		double invLen = 1.0 / sqrt(lenSqrd);
 		x *= invLen;
 		y *= invLen;
 	}
@@ -182,7 +182,7 @@ void Vector2::SetLength(double _len)
 
 double Vector2::Mag() const
 {
-    return iv_sqrt(x * x + y * y);
+    return sqrt(x * x + y * y);
 }
 
 

@@ -214,7 +214,7 @@ void ScriptTrigger::Read( TextReader *_in, bool _dynamic )
     Building::Read( _in, _dynamic );
 
     m_linkId = atoi( _in->GetNextToken() );
-    m_range = iv_atof( _in->GetNextToken() );
+    m_range = atof( _in->GetNextToken() );
 
     strcpy( m_scriptFilename, _in->GetNextToken() );
 

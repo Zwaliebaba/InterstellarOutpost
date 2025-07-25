@@ -67,7 +67,7 @@ static NetCallBackRetType ServerListenCallback(NetUdpPacket* udpdata)
     server->ReceiveLetter(letter, newip, newPort, udpdata->m_length);
   else
   {
-    AppDebugOut("Server received bogus letter, discarded (10)\n");
+    DebugTrace("Server received bogus letter, discarded (10)\n");
     delete letter;
   }
 
@@ -90,7 +90,7 @@ Server::Server()
 
 Server::~Server()
 {
-  AppDebugOut("Shutting down server\n");
+  DebugTrace("Shutting down server\n");
   MetaServer_StopRegisteringOverLAN();
   MetaServer_StopRegisteringOverWAN();
   MatchMaker_StopRequestingIdentity(m_listener);
@@ -212,7 +212,7 @@ int Server::GetClientId(const char* _ip, int _port)
 
 int Server::ConvertIPToInt(const char* _ip)
 {
-  AppReleaseAssert(strlen(_ip) < 17, "IP address too long");
+  ASSERT_TEXT(strlen(_ip) < 17, "IP address too long");
   char ipCopy[17];
   strcpy(ipCopy, _ip);
   int ipLen = strlen(ipCopy);
@@ -240,10 +240,10 @@ char* Server::ConvertIntToIP(const int _ip)
 
 int Server::RegisterNewClient(Directory* _client, int _clientId)
 {
-  char* ip = _client->GetDataString(NET_DARWINIA_FROMIP);
+  auto ip = _client->GetDataString(NET_DARWINIA_FROMIP);
   int port = _client->GetDataInt(NET_DARWINIA_FROMPORT);
 
-  AppAssert(GetClientId( ip, port ) == -1);
+  ASSERT(GetClientId( ip, port ) == -1);
 
   auto sToC = new ServerToClient(ip, port, m_listener);
 
@@ -296,7 +296,7 @@ void Server::SendClientId(int _clientId)
   if (_clientId != -1)
   {
     ServerToClient* sToC = GetClient(_clientId);
-    AppAssert(sToC);
+    ASSERT(sToC);
 
     auto data = new Directory;
     data->SetName(NET_DARWINIA_MESSAGE);
@@ -336,7 +336,7 @@ void Server::SendClientId(int _clientId)
       {
         if (m_clients.NumUsed() > iTotalPlayers)
         {
-          AppDebugOut("Clients Used: %d, total players %d, making spectator\n", m_clients.NumUsed(), iTotalPlayers);
+          DebugTrace("Clients Used: %d, total players %d, making spectator\n", m_clients.NumUsed(), iTotalPlayers);
           data->CreateData(NET_DARWINIA_MAKE_SPECTATOR, 1);
         }
         else
@@ -355,7 +355,7 @@ void Server::SendClientId(int _clientId)
     char fromStr[64];
     sprintf(fromStr, "%s:%d", sToC->m_ip, sToC->m_port);
 
-    AppDebugOut("SERVER: Client at %s requested ID.  Sent ID %d (syncrand %d).\n", fromStr, _clientId, m_syncRandSeed);
+    DebugTrace("SERVER: Client at %s requested ID.  Sent ID %d (syncrand %d).\n", fromStr, _clientId, m_syncRandSeed);
   }
 }
 
@@ -386,7 +386,7 @@ void Server::RemoveClient(int _clientId, int _reason)
         char fromStr[64];
         sprintf(fromStr, "%s:%d", sToC->m_ip, sToC->m_port);
 
-        AppDebugOut("SERVER: Client at %s disconnected (%s)\n", fromStr, stringReason);
+        DebugTrace("SERVER: Client at %s disconnected (%s)\n", fromStr, stringReason);
         //
         // Tell all clients about it
 
@@ -406,7 +406,7 @@ void Server::RemoveClient(int _clientId, int _reason)
 
         if (_reason != Disconnect_ClientLeave)
         {
-          AppDebugOut("The client did not leave, so sending them a message\n");
+          DebugTrace("The client did not leave, so sending them a message\n");
           letter = new ServerToClientLetter();
           letter->m_data = new Directory();
           letter->m_data->SetName(NET_DARWINIA_MESSAGE);
@@ -436,7 +436,7 @@ void Server::RemoveClient(int _clientId, int _reason)
               ServerTeam* st = m_teams[j];
               if (st->m_clientId == _clientId)
               {
-                AppDebugOut("Removing server team %d for client %d\n", j, _clientId);
+                DebugTrace("Removing server team %d for client %d\n", j, _clientId);
                 m_teams.RemoveData(j);
                 delete st;
                 j--;
@@ -454,7 +454,7 @@ void Server::RemoveClient(int _clientId, int _reason)
 void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
 {
   ServerToClient* sToC = GetClient(_clientId);
-  AppAssert(sToC);
+  ASSERT(sToC);
 
   // Ignore team requests from spectators
   if (sToC->m_spectator)
@@ -491,7 +491,7 @@ void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
           ServerTeam* team = m_teams[i];
           if (team->m_clientId == _clientId && team->m_teamType == TeamTypeLocalPlayer)
           {
-            AppDebugOut("SERVER: Failed to create new team - this client already has a Team\n");
+            DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
             return;
           }
         }
@@ -543,7 +543,7 @@ void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
 
           if (team->m_clientId == _clientId)
           {
-            AppDebugOut("SERVER: Failed to create new team - this client already has a Team\n");
+            DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
             return;
           }
         }
@@ -559,7 +559,7 @@ void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
       }
     }
 
-    AppDebugAssert(m_teams.NumUsed() < NUM_TEAMS);
+    DEBUG_ASSERT(m_teams.NumUsed() < NUM_TEAMS);
     auto team = new ServerTeam(_clientId, _teamType);
     int teamId = m_teams.PutData(team);
 
@@ -639,7 +639,7 @@ void Server::AdvanceIfNecessary(double _timeNow)
 {
   if (_timeNow > m_nextServerAdvanceTime)
   {
-    // AppDebugOut("%f, Advancing server\n", _timeNow );
+    // DebugTrace("%f, Advancing server\n", _timeNow );
     g_app->m_server->Advance();
 
 #ifdef TESTBED_ENABLED
@@ -685,7 +685,7 @@ void Server::AdvanceSender()
   while (m_outbox.Size())
   {
     ServerToClientLetter* letter = m_outbox[0];
-    AppDebugAssert(letter);
+    DEBUG_ASSERT(letter);
 
     letter->m_data->CreateData(NET_DARWINIA_LASTSEQID, m_sequenceId);
 
@@ -704,9 +704,9 @@ void Server::AdvanceSender()
 
       if (client == nullptr)
       {
-        AppDebugOut("Client is null. Checking disconnected client list\n");
+        DebugTrace("Client is null. Checking disconnected client list\n");
         client = GetDisconnectedClient(letter->m_receiverId);
-        AppDebugOut("Client was %sin disconnected client list\n", client == nullptr ? "not " : "");
+        DebugTrace("Client was %sin disconnected client list\n", client == nullptr ? "not " : "");
       }
 
       if (client != nullptr)
@@ -718,7 +718,7 @@ void Server::AdvanceSender()
         if (firstSubDir)
           cmd = firstSubDir->GetDataString(NET_DARWINIA_COMMAND);
 
-        // AppDebugOut("Sending letter %d to %s:%d [%s]\n", seqId, client->GetIP(), client->m_port, cmd);
+        // DebugTrace("Sending letter %d to %s:%d [%s]\n", seqId, client->GetIP(), client->m_port, cmd);
         // letter->m_data->DebugPrint(0);
 
         char* linearisedLetter = letter->m_data->Write(linearSize);
@@ -735,7 +735,7 @@ void Server::AdvanceSender()
         if (linearSize > s_largest)
         {
           s_largest = totalSize;
-          AppDebugOut("SERVER: Largest datagram sent : %d bytes\n", s_largest);
+          DebugTrace("SERVER: Largest datagram sent : %d bytes\n", s_largest);
 #ifdef TARGET_DEBUG
           //letter->m_data->DebugPrint( 0 );
 #endif
@@ -744,7 +744,7 @@ void Server::AdvanceSender()
         {
           lastPrintTime = now;
 #ifdef TARGET_DEBUG
-					AppDebugOut( "server: sending datagram of %d bytes\n", totalSize );
+					DebugTrace( "server: sending datagram of %d bytes\n", totalSize );
 					//letter->m_data->DebugPrint( 0 );
 #endif
         }
@@ -778,8 +778,8 @@ void Server::NotifyNetSyncError(int _clientId, int _sequenceId)
   letter->m_data->CreateData(NET_DARWINIA_SYNCERRORSEQID, _sequenceId);
   SendLetter(letter);
 
-  AppDebugOut("SYNCERROR Server: Notified all clients they are out of sync\n");
-  // AppDebugOut( "SYNCERROR Server: Notified client %d he is out of sync\n", _clientId );
+  DebugTrace("SYNCERROR Server: Notified all clients they are out of sync\n");
+  // DebugTrace( "SYNCERROR Server: Notified client %d he is out of sync\n", _clientId );
 }
 
 void Server::NotifyNetSyncFixed(int _clientId)
@@ -791,7 +791,7 @@ void Server::NotifyNetSyncFixed(int _clientId)
   letter->m_data->CreateData(NET_DARWINIA_CLIENTID, _clientId);
   SendLetter(letter);
 
-  AppDebugOut("SYNCFIXED Server: Notified client %d his Sync Error is now corrected\n", _clientId);
+  DebugTrace("SYNCFIXED Server: Notified client %d his Sync Error is now corrected\n", _clientId);
 }
 
 static bool SaveLast(const char* _incomingCmd, const char* _cmd, Directory*& _last, Directory*& _incoming)
@@ -856,17 +856,17 @@ void Server::Advance()
 
     if (strcmp(incoming->m_name, NET_DARWINIA_MESSAGE) != 0 || !incoming->HasData(NET_DARWINIA_COMMAND, DIRECTORY_TYPE_STRING))
     {
-      AppDebugOut("Server received bogus message, discarded (12)\n");
+      DebugTrace("Server received bogus message, discarded (12)\n");
       delete incoming;
       continue;
     }
 
-    char* cmd = incoming->GetDataString(NET_DARWINIA_COMMAND);
+    auto cmd = incoming->GetDataString(NET_DARWINIA_COMMAND);
     int lastSeqId = incoming->GetDataInt(NET_DARWINIA_LASTSEQID);
 
     char fromStr[64];
 
-    char* fromIp = incoming->GetDataString(NET_DARWINIA_FROMIP);
+    auto fromIp = incoming->GetDataString(NET_DARWINIA_FROMIP);
     int fromPort = incoming->GetDataInt(NET_DARWINIA_FROMPORT);
     int clientId = GetClientId(fromIp, fromPort);
 
@@ -874,9 +874,9 @@ void Server::Advance()
     bool isDisconnectedClient = IsDisconnectedClient(fromIp, fromPort);
     if (isDisconnectedClient && !strcmp(cmd, NET_DARWINIA_CLIENT_JOIN) == 0)
     {
-      AppDebugOut("Disconnected client message from %s\n", fromStr);
+      DebugTrace("Disconnected client message from %s\n", fromStr);
       bool handled = HandleDisconnectedClient(incoming);
-      AppDebugOut("We %s disconnected client\n", handled ? "handled" : "did not handle");
+      DebugTrace("We %s disconnected client\n", handled ? "handled" : "did not handle");
     }
     else if (strcmp(cmd, NET_DARWINIA_CLIENT_JOIN) == 0)
     {
@@ -886,7 +886,7 @@ void Server::Advance()
       {
         RemoveDisconnectedClient(fromIp, fromPort);
 
-        AppDebugOut("SERVER: New Client connected from %s\n", fromStr);
+        DebugTrace("SERVER: New Client connected from %s\n", fromStr);
         clientId = RegisterNewClient(incoming);
 
         SendClientId(clientId);
@@ -896,7 +896,7 @@ void Server::Advance()
     {
       if (clientId != -1)
       {
-        AppDebugOut("SERVER: Client at %s disconnected gracefully\n", fromStr);
+        DebugTrace("SERVER: Client at %s disconnected gracefully\n", fromStr);
         RemoveClient(clientId, Disconnect_ClientLeave);
       }
     }
@@ -904,7 +904,7 @@ void Server::Advance()
     {
       if (clientId != -1 /* && !g_app->m_gameRunning */)
       {
-        AppDebugOut("SERVER: New team request from %s\n", fromStr);
+        DebugTrace("SERVER: New team request from %s\n", fromStr);
         int teamType = incoming->GetDataInt(NET_DARWINIA_TEAMTYPE);
         int desiredTeamId = incoming->GetDataInt(NET_DARWINIA_DESIREDTEAMID);
         RegisterNewTeam(clientId, teamType, desiredTeamId);
@@ -1061,7 +1061,7 @@ int Server::CountEmptyMessages(int _startingSeqId)
     if (m_history.ValidIndex(i))
     {
       ServerToClientLetter* theLetter = m_history[i];
-      char* cmd = theLetter->m_data->GetDataString(NET_DARWINIA_COMMAND);
+      auto cmd = theLetter->m_data->GetDataString(NET_DARWINIA_COMMAND);
       if (strcmp(cmd, NET_DARWINIA_UPDATE) == 0 && theLetter->m_data->m_subDirectories.NumUsed() == 0)
         result++;
       else
@@ -1122,7 +1122,7 @@ void Server::AuthenticateClients()
 void Server::AuthenticateClient(int _clientId)
 {
   ServerToClient* client = GetClient(_clientId);
-  AppAssert(client);
+  ASSERT(client);
 
   //
   // Basic key check first
@@ -1131,7 +1131,7 @@ void Server::AuthenticateClient(int _clientId)
   if (authResult < 0)
   {
     client->m_basicAuthCheck = -1;
-    AppDebugOut("Client %d failed basic key check\n", _clientId);
+    DebugTrace("Client %d failed basic key check\n", _clientId);
     return;
   }
 
@@ -1167,7 +1167,7 @@ void Server::AuthenticateClient(int _clientId)
         if (duplicate)
         {
           client->m_basicAuthCheck = -2;
-          AppDebugOut("Client %d is using a duplicate key\n", _clientId);
+          DebugTrace("Client %d is using a duplicate key\n", _clientId);
           return;
         }
       }
@@ -1205,13 +1205,13 @@ void Server::AuthenticateClient(int _clientId)
 			{
 				//if( numSpectators >= maxSpectators )
 				//{
-					AppDebugOut( "Teams are already full, client %d cannot join\n", client->m_clientId );        
+					DebugTrace( "Teams are already full, client %d cannot join\n", client->m_clientId );        
 					client->m_basicAuthCheck = -5;
 					return;
 				//}
 				//else
 				//{
-				//	AppDebugOut( "Teams are already full, client %d joins as spectator\n", _clientId );
+				//	DebugTrace( "Teams are already full, client %d joins as spectator\n", _clientId );
 				//	RegisterSpectator( _clientId );
 				//}
 			}
@@ -1232,13 +1232,13 @@ void Server::AuthenticateClient(int _clientId)
     {
       //if( numSpectators >= maxSpectators )
       //{
-      AppDebugOut("Teams are already full, client %d cannot join\n", client->m_clientId);
+      DebugTrace("Teams are already full, client %d cannot join\n", client->m_clientId);
       client->m_basicAuthCheck = -5;
       return;
       //}
       //else
       //{
-      //	AppDebugOut( "Teams are already full, client %d joins as spectator\n", _clientId );
+      //	DebugTrace( "Teams are already full, client %d joins as spectator\n", _clientId );
       //	RegisterSpectator( _clientId );
       //}
     }
@@ -1249,7 +1249,7 @@ void Server::AuthenticateClient(int _clientId)
     if (client->m_password != m_serverPassword)
     {
       client->m_basicAuthCheck = -4;
-      AppDebugOut("Client has failed the password auth check\n");
+      DebugTrace("Client has failed the password auth check\n");
       return;
     }
   }
@@ -1456,8 +1456,8 @@ void Server::HandleSyncMessage(Directory* incoming, int _clientId)
 
   if (!m_history.ValidIndex(sequenceId))
   {
-    AppDebugOut("Invalid SequenceID received! SeqID is %d, clientID is %d, sync char is %d\n", sequenceId, _clientId, sync);
-    AppDebugAssert(m_history.ValidIndex(sequenceId));
+    DebugTrace("Invalid SequenceID received! SeqID is %d, clientID is %d, sync char is %d\n", sequenceId, _clientId, sync);
+    DEBUG_ASSERT(m_history.ValidIndex(sequenceId));
     return;
   }
 
@@ -1617,13 +1617,13 @@ bool Server::IsDisconnectedClient(const char* _ip, int _port)
 
 bool Server::HandleDisconnectedClient(Directory* _message)
 {
-  char* fromIp = _message->GetDataString(NET_DARWINIA_FROMIP);
+  auto fromIp = _message->GetDataString(NET_DARWINIA_FROMIP);
   int fromPort = _message->GetDataInt(NET_DARWINIA_FROMPORT);
   ServerToClient* sToC = GetDisconnectedClient(fromIp, fromPort);
 
   if (!sToC)
   {
-    AppDebugOut("Could not find this disconnected client's ServerToClient\n");
+    DebugTrace("Could not find this disconnected client's ServerToClient\n");
     return false;
   }
 
@@ -1643,7 +1643,7 @@ bool Server::HandleDisconnectedClient(Directory* _message)
   char fromStr[64];
   sprintf(fromStr, "%s:%d", sToC->m_ip, sToC->m_port);
 
-  AppDebugOut("Re-sent disconnect message to client %s\n", fromStr);
+  DebugTrace("Re-sent disconnect message to client %s\n", fromStr);
 
   return true;
 }
@@ -1842,7 +1842,7 @@ void Server::Advertise()
       serverProperties.CreateData(NET_METASERVER_PORT, localPort);
     }
 
-    //AppDebugOut("Advertising server properties\n" );
+    //DebugTrace("Advertising server properties\n" );
     //serverProperties.DebugPrint( 0 );
 
     MetaServer_SetServerProperties(&serverProperties);
@@ -1905,7 +1905,7 @@ void ServerToClientLetter::AddUpdate(const Directory* _update)
 void Server::RegisterSpectator(int _clientId)
 {
   ServerToClient* sToC = GetClient(_clientId);
-  AppAssert(sToC);
+  ASSERT(sToC);
 
   if (!sToC->m_spectator)
   {
@@ -1962,7 +1962,7 @@ int Server::GetNumSpectators()
 
 void Server::KickClient(int _clientId)
 {
-  AppDebugOut("Server kicking client id %d\n", _clientId);
+  DebugTrace("Server kicking client id %d\n", _clientId);
   RemoveClient(_clientId, Disconnect_KickedByServer);
 }
 

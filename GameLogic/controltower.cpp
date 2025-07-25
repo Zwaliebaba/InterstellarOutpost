@@ -41,11 +41,11 @@ ControlTower::ControlTower()
 
     const char lightPosName[] = "MarkerLightPos";
     m_lightPos = m_shape->m_rootFragment->LookupMarker( lightPosName );
-    AppReleaseAssert( m_lightPos, "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", lightPosName, m_shape->m_name );
+    ASSERT_TEXT( m_lightPos, "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", lightPosName, m_shape->m_name );
 
     const char dishPosName[] = "MarkerDishPos";
     m_dishPos = m_shape->m_rootFragment->LookupMarker( dishPosName );
-    AppReleaseAssert( m_dishPos, "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", dishPosName, m_shape->m_name );
+    ASSERT_TEXT( m_dishPos, "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", dishPosName, m_shape->m_name );
     
     for( int i = 0; i < 3; ++i )
     {
@@ -54,11 +54,11 @@ ControlTower::ControlTower()
 
         sprintf( markerName, "MarkerReprogrammer%d", i );
         m_reprogrammer[i] = m_shape->m_rootFragment->LookupMarker( markerName );
-        AppReleaseAssert( m_reprogrammer[i], "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+        ASSERT_TEXT( m_reprogrammer[i], "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
 
         sprintf( markerName, "MarkerConsole%d", i );
         m_console[i] = m_shape->m_rootFragment->LookupMarker( markerName );
-        AppReleaseAssert( m_console[i], "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+        ASSERT_TEXT( m_console[i], "ControlTower: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
     }
 
     if( !s_dishShape )
@@ -169,7 +169,7 @@ int ControlTower::GetAvailablePosition( Vector3 &_pos, Vector3 &_front )
 
 void ControlTower::GetConsolePosition( int _position, Vector3 &_pos )
 {
-    AppDebugAssert( _position >= 0 && _position < 3 );
+    DEBUG_ASSERT( _position >= 0 && _position < 3 );
 
     Matrix34 rootMat(m_front, g_upVector, m_pos);
     Matrix34 worldMat = m_console[_position]->GetWorldMatrix(rootMat);
@@ -180,7 +180,7 @@ void ControlTower::GetConsolePosition( int _position, Vector3 &_pos )
 
 void ControlTower::BeginReprogram( int _position )
 {
-    AppDebugAssert( !m_beingReprogrammed[_position] );
+    DEBUG_ASSERT( !m_beingReprogrammed[_position] );
     m_beingReprogrammed[_position] = true;
 }
 
@@ -246,7 +246,7 @@ bool ControlTower::Reprogram( int _teamId )
 
 void ControlTower::EndReprogram( int _position )
 {
-    AppDebugAssert( m_beingReprogrammed[_position] );
+    DEBUG_ASSERT( m_beingReprogrammed[_position] );
     m_beingReprogrammed[_position] = false;
 }
 
@@ -373,8 +373,8 @@ void ControlTower::RenderAlphas ( double _predictionTime )
             int alpha = 255 - 255 * (double) i / 10.0;
             int alpha2 = 255 - 255 * (double) (i+1) / 10.0;
 
-            alpha *= iv_abs( iv_sin( g_gameTime * 2 + (double) i / 5.0 ) );
-            alpha2 *= iv_abs( iv_sin( g_gameTime * 2 + (double) (i+1) / 5.0 ) );
+            alpha *= abs( sin( g_gameTime * 2 + (double) i / 5.0 ) );
+            alpha2 *= abs( sin( g_gameTime * 2 + (double) (i+1) / 5.0 ) );
 
             alpha *= s_distanceScale;
             alpha2 *= s_distanceScale;

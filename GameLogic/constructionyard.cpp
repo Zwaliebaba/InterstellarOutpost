@@ -43,7 +43,7 @@ ConstructionYard::ConstructionYard()
         char name[64];
         sprintf( name, "MarkerPrimitive0%d", i+1 );
         m_primitives[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_primitives[i], "ConstructionYard: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_primitives[i], "ConstructionYard: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 
     for( int i = 0; i < YARD_NUMRUNGSPIKES; ++i )
@@ -51,7 +51,7 @@ ConstructionYard::ConstructionYard()
         char name[64];
         sprintf( name, "MarkerSpike0%d", i+1 );
         m_rungSpikes[i] = m_rung->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_rungSpikes[i], "ConstructionYard: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_rung->m_name );
+        ASSERT_TEXT( m_rungSpikes[i], "ConstructionYard: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_rung->m_name );
     }
 }
 
@@ -120,10 +120,10 @@ Matrix34 ConstructionYard::GetRungMatrix1()
 {
     if( m_numSurges > 0 )
     {
-        double rungHeight = 55.0 + iv_sin(g_gameTime) * 10.0 * m_fractionPopulated;
+        double rungHeight = 55.0 + sin(g_gameTime) * 10.0 * m_fractionPopulated;
         Vector3 rungPos = m_pos + Vector3(0,rungHeight,0);
         Vector3 front = m_front;
-        front.RotateAroundY( iv_cos(g_gameTime * 0.5) * 0.5 * m_fractionPopulated );
+        front.RotateAroundY( cos(g_gameTime * 0.5) * 0.5 * m_fractionPopulated );
 
         Matrix34 mat(front, g_upVector, rungPos);
 	    return mat;
@@ -140,10 +140,10 @@ Matrix34 ConstructionYard::GetRungMatrix2()
 {
     if( m_numSurges > 0 )
     {
-        double rungHeight = 110.0 + iv_sin(g_gameTime * 0.8) * 15.0 * m_fractionPopulated;
+        double rungHeight = 110.0 + sin(g_gameTime * 0.8) * 15.0 * m_fractionPopulated;
         Vector3 rungPos = m_pos + Vector3(0,rungHeight,0);
         Vector3 front = m_front;
-        front.RotateAroundY( iv_cos(g_gameTime * 0.4) * 0.6 * m_fractionPopulated );
+        front.RotateAroundY( cos(g_gameTime * 0.4) * 0.6 * m_fractionPopulated );
 	    Matrix34 mat = Matrix34(front, g_upVector, rungPos);
         return mat;
     }
@@ -177,7 +177,7 @@ void ConstructionYard::Render( double _predictionTime )
     {
         Matrix34 mat( m_front, g_upVector, m_pos );
         Matrix34 prim = m_primitives[i]->GetWorldMatrix( mat );        
-        prim.pos.y += iv_sin(g_gameTime+i) * 5.0;
+        prim.pos.y += sin(g_gameTime+i) * 5.0;
 
         m_primitive->Render( _predictionTime, prim );
     }
@@ -233,11 +233,11 @@ void ConstructionYard::RenderAlphas( double _predictionTime )
     for( int i = 0; i < maxBlobs; ++i )
     {        
         Vector3 pos = m_centrePos;
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
-        double size = 30.0 * iv_sin(timeIndex+i*13);
+        double size = 30.0 * sin(timeIndex+i*13);
         size = max( size, 5.0 );
         
         glColor4f( 0.6, 0.2, 0.1, m_alpha);
@@ -265,9 +265,9 @@ void ConstructionYard::RenderAlphas( double _predictionTime )
     for( int i = 0; i < numStars; ++i )
     {
         Vector3 pos = m_centrePos;
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
         double size = i * 30.0;
         
@@ -303,7 +303,7 @@ void ConstructionYard::RenderAlphas( double _predictionTime )
 
                 for( int j = 0; j < numStars; ++j )
                 {
-                    double size = iv_sin(timeIndex+r+i) * j * 5.0;
+                    double size = sin(timeIndex+r+i) * j * 5.0;
                     glColor4f( 0.6, 0.2, 0.1, m_alpha);
                     //glColor4f( 0.4, 0.5, 0.9, m_alpha );
 
@@ -383,7 +383,7 @@ DisplayScreen::DisplayScreen()
         char name[64];
         sprintf( name, "MarkerRay0%d", i+1 );
         m_rays[i] = m_shape->m_rootFragment->LookupMarker( name );
-        AppReleaseAssert( m_rays[i], "DisplayScreen: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
+        ASSERT_TEXT( m_rays[i], "DisplayScreen: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name, m_shape->m_name );
     }
 }
 

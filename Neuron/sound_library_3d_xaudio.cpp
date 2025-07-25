@@ -99,7 +99,7 @@ public:
 		// Create the voice
 		HRESULT hr = XAudioCreateSourceVoice( &sourceVoiceInit, &m_pSourceVoice );
 		if( FAILED( hr ) )
-			AppDebugOut("XAudioChannel::Initialise - Failed to create xaudio voice. Error code = %#X\n", hr );
+			DebugTrace("XAudioChannel::Initialise - Failed to create xaudio voice. Error code = %#X\n", hr );
 
 		m_packet = new XAUDIOPACKET[_numPackets];
 		ZeroMemory( m_packet, sizeof(XAUDIOPACKET) * _numPackets );
@@ -109,7 +109,7 @@ public:
 
 	void SetVolume( LONG _millibels )
 	{		
-		//AppDebugOut("XAudioChannel(%d)::SetVolume %d millibels\n", m_id, _millibels );
+		//DebugTrace("XAudioChannel(%d)::SetVolume %d millibels\n", m_id, _millibels );
 		XAUDIOVOLUME volume = XAudioMillibelsToVolume( _millibels );
 		m_pSourceVoice->SetVolume( volume );
 	}
@@ -128,7 +128,7 @@ public:
 			if( _freq > 0 && _freq < 48000 * 3 )
 				m_requestedFreq = _freq;
 			else
-				AppDebugOut("XAudioChannel::SetFrequency - attempted to set bogus frequency: %f\n");
+				DebugTrace("XAudioChannel::SetFrequency - attempted to set bogus frequency: %f\n");
 		}
 	}
 
@@ -171,7 +171,7 @@ public:
 		HRESULT hr = m_pSourceVoice->GetVoiceState( &sourceState );
 		if( hr != S_OK )
 		{
-			AppDebugOut("Error getting voice state: %#X\n", hr);
+			DebugTrace("Error getting voice state: %#X\n", hr);
 			return false;
 		}
 		
@@ -206,16 +206,16 @@ public:
 		
 		if( m_pSourceVoice )
 		{
-			AppDebugOut("XAudioChannel, null voice\n" );
+			DebugTrace("XAudioChannel, null voice\n" );
 			return;
 		}
 
 		XAUDIOSOURCESTATE sourceState;
 		HRESULT hr = m_pSourceVoice->GetVoiceState( &sourceState );
 		if( hr != S_OK )
-			AppDebugOut("Error getting voice state: %#X\n", hr);		
+			DebugTrace("Error getting voice state: %#X\n", hr);		
 		
-		AppDebugOut( "XAudioChannel State -- |%s%s%s%s%s%s%s\n",
+		DebugTrace( "XAudioChannel State -- |%s%s%s%s%s%s%s\n",
 			sourceState & XAUDIOSOURCESTATE_STARTED ? "STARTED|" : "",
 			sourceState & XAUDIOSOURCESTATE_STARTING ? "STARTING|" : "",
 			sourceState & XAUDIOSOURCESTATE_STOPPING ? "STOPPING|" : "",
@@ -239,14 +239,14 @@ public:
 
 	void Swallow()
 	{
-		//AppDebugOut( "XAudioChannel::Swallow() called\n" );
+		//DebugTrace( "XAudioChannel::Swallow() called\n" );
 		XAUDIOPACKET &packet = m_packet[m_currentPacket];
 		packet.pContext = (LPVOID) m_lastPacketSubmitted++;
 
 		HRESULT hr = m_pSourceVoice->SubmitPacket( &packet, 0 );
 		if( FAILED( hr ) )
 		{
-			AppDebugOut( "XAudioChannel::Swallow() - failed to submit audio packet. ErrorCode = %#X\n", hr );
+			DebugTrace( "XAudioChannel::Swallow() - failed to submit audio packet. ErrorCode = %#X\n", hr );
 		}
 		m_currentPacket = (m_currentPacket + 1) % m_numPackets;
 	}
@@ -303,7 +303,7 @@ public:
 
 			if( m_minDistance == 0.0f )
 			{
-				AppDebugOut("Warning, m_minDist = 0\n, setting to 1" );
+				DebugTrace("Warning, m_minDist = 0\n, setting to 1" );
 				m_minDistance = 1.0f;
 			}
 			
@@ -344,7 +344,7 @@ public:
 			for(int i = 0; i < 6; i++)
 				s << m_dspSettings.pMatrixCoefficients[i] << " ";
 			s << "]";
-			AppDebugOut( "%s", s.str().c_str() );
+			DebugTrace( "%s", s.str().c_str() );
 #endif
 
 			XAUDIOCHANNELVOLUME ChannelVolume = 
@@ -445,7 +445,7 @@ private:
 		XAUDIOPITCH pitch = XAudioSampleRateToPitch( _freq, m_baseFreq );
 		HRESULT hr = m_pSourceVoice->SetPitch( pitch );
 		if( FAILED( hr ) )
-			AppDebugOut("XAudioChannel::SetFrequency - Failed to set pitch on source voice. Error code = %#X\n", hr );
+			DebugTrace("XAudioChannel::SetFrequency - Failed to set pitch on source voice. Error code = %#X\n", hr );
 		m_setFreq = _freq;
 	}
 
@@ -524,7 +524,7 @@ bool SoundLibrary3dXAudio::Initialise(int _mixFreq, int _numChannels, bool _hw3d
 	m_numChannels = min( _numChannels, GetMaxChannels() ) - 1;	
 	m_channels = new XAudioChannel[m_numChannels + 1];
 
-	AppDebugOut( "Initialising XAudio 3D SoundLibrary with %d channels at mix frequency of %d.\n", 
+	DebugTrace( "Initialising XAudio 3D SoundLibrary with %d channels at mix frequency of %d.\n", 
 		m_numChannels + 1, _mixFreq );
 
 	for( int i = 0; i < m_numChannels; i++ )
@@ -703,9 +703,9 @@ void SoundLibrary3dXAudio::Advance()
 		s << "]\n";
 		t << "]\n";
 		u << "]\n";
-		AppDebugOut( "%s", s.str().c_str() );
-		AppDebugOut( "%s", t.str().c_str() );
-		AppDebugOut( "%s", u.str().c_str() );
+		DebugTrace( "%s", s.str().c_str() );
+		DebugTrace( "%s", t.str().c_str() );
+		DebugTrace( "%s", u.str().c_str() );
 
 		lastCheckTime = now;
 		numUpdates = 0;
@@ -720,7 +720,7 @@ void SoundLibrary3dXAudio::Advance()
 
 void SoundLibrary3dXAudio::ResetChannel( int _channel )
 {
-	//AppDebugOut("ResetChannel %d\n", _channel );
+	//DebugTrace("ResetChannel %d\n", _channel );
 	AdvanceChannel( _channel );
 }
 

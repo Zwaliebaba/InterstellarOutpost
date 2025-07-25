@@ -31,8 +31,8 @@ Bridge::Bridge()
     m_shapes[0] = g_app->m_resource->GetShape( "bridgeend.shp" );
     m_shapes[1] = g_app->m_resource->GetShape( "bridgetower.shp" );
 
-    AppDebugAssert( m_shapes[0] );
-    AppDebugAssert( m_shapes[1] );
+    DEBUG_ASSERT( m_shapes[0] );
+    DEBUG_ASSERT( m_shapes[1] );
     
     SetBridgeType( BridgeTypeTower );
 }
@@ -53,7 +53,7 @@ void Bridge::SetBridgeType ( int _type )
 
     const char signalName[] = "MarkerSignal";
     m_signal = m_shape->m_rootFragment->LookupMarker( signalName );
-    AppReleaseAssert( m_signal, "Bridge: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", signalName, m_shape->m_name );
+    ASSERT_TEXT( m_signal, "Bridge: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", signalName, m_shape->m_name );
 }
 
 

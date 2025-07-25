@@ -292,8 +292,8 @@ void Harvester::AdvanceSpirits()
                     speed = baseSpeed / 2.0;
                 }
 
-                targetPos.x += iv_cos( timeIndex + i ) * radius;
-                targetPos.z += iv_sin( timeIndex + i ) * radius;
+                targetPos.x += cos( timeIndex + i ) * radius;
+                targetPos.z += sin( timeIndex + i ) * radius;
                 targetPos.y = m_pos.y;
 
                 Vector3 oldPos = s->m_pos;
@@ -308,7 +308,7 @@ void Harvester::AdvanceSpirits()
                 bool inRange = (s->m_pos - targetPos).Mag() < 2.0;
                 if( !inRange )
                 {
-                    if( iv_abs(s->m_pos.y - targetPos.y) < 5.0 &&
+                    if( abs(s->m_pos.y - targetPos.y) < 5.0 &&
                         (s->m_pos - targetPos).Mag() < 50.0 )
                     {
                         // we're inside the harvester and might be stuck spinning around it, so just makes ure this can't happen
@@ -365,8 +365,8 @@ void Harvester::AdvanceGrenades()
                 speed = baseSpeed / 2.0;
             }
 
-            targetPos.x += iv_cos( timeIndex + i * 50.0 ) * radius;
-            targetPos.z += iv_sin( timeIndex + i * 50.0 ) * radius;
+            targetPos.x += cos( timeIndex + i * 50.0 ) * radius;
+            targetPos.z += sin( timeIndex + i * 50.0 ) * radius;
 
             Vector3 oldPos = g->m_pos;
             Vector3 actualDir = (targetPos - g->m_pos).Normalise();
@@ -531,9 +531,9 @@ bool Harvester::SearchForRandomPosition()
     double distance = 30.0;
     double angle = syncsfrand(2.0 * M_PI);
 
-    m_targetPos = m_pos + Vector3( iv_sin(angle) * distance,
+    m_targetPos = m_pos + Vector3( sin(angle) * distance,
                                    0.0,
-                                   iv_cos(angle) * distance );
+                                   cos(angle) * distance );
 
     return true;
 }
@@ -1055,7 +1055,7 @@ void Harvester::RenderBeam( double _predicionTime )
 double Harvester::GetHoverHeight()
 {
     double timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
-    return m_hoverHeight + iv_sin(timeIndex) * (m_hoverHeight * 0.05);
+    return m_hoverHeight + sin(timeIndex) * (m_hoverHeight * 0.05);
 }
 
 char *Harvester::GetCurrentAction()

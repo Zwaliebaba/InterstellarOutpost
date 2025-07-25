@@ -693,7 +693,7 @@ void LocationInput::AdvanceTeamControl()
 
           m_routeId = g_app->m_location->m_routingSystem.GenerateRoute(team->m_selectedDarwinianCentre, highlightedObjectPos,
                                                                        directRoute);
-          AppDebugOut("Generated route - %d\n", m_routeId);
+          DebugTrace("Generated route - %d\n", m_routeId);
           g_app->m_location->m_routingSystem.SetRouteIntensity(m_routeId, 1.0);
         }
       }

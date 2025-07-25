@@ -131,7 +131,7 @@ void UserProfileWindow::Create()
   y -= border;
 
   bool currentlyAAA = (strcmp(g_app->m_userProfileName, "AccessAllAreas") == 0);
-  AppDebugOut("%sCurrently AAA\n", currentlyAAA ? "" : "!");
+  DebugTrace("%sCurrently AAA\n", currentlyAAA ? "" : "!");
 
   if (g_prefsManager->GetInt("AccessAllAreasUnlocked") == 1)
   {

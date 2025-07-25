@@ -73,7 +73,7 @@ Array2D<T>::~Array2D()
 template <class T>
 void Array2D<T>::Initialise(unsigned short _numColumns, unsigned short _numRows, T _outsideValue)
 {
-	AppDebugAssert(m_numColumns == 0 && m_numRows == 0);
+	DEBUG_ASSERT(m_numColumns == 0 && m_numRows == 0);
 	m_numColumns = _numColumns;
 	m_numRows = _numRows;
 	m_outsideValue = _outsideValue;

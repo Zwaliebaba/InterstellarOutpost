@@ -3,6 +3,7 @@
 
 #include "net_lib.h"
 #include "rgb_colour.h"
+#include "llist.h"
 
 class Camera;
 class Location;
@@ -18,10 +19,7 @@ class EffectProcessor;
 class GlobalWorld;
 class ParticleSystem;
 class TaskManagerInterface;
-class Gesture;
 class Script;
-class TestHarness;
-class MouseCursor;
 class GameCursor;
 class GameMenu;
 class StartSequence;
@@ -32,10 +30,6 @@ class ShamanInterface;
 class MarkerSystem;
 class QNetManager;
 class NetLib;
-
-#ifdef BENCHMARK_AND_FTP
-    class BenchMark;
-#endif
 class AchievementTracker;
 class WorkQueue;
 class DelayedJob;
@@ -44,44 +38,8 @@ class TextReader;
 class EntityGrid;
 class Team;
 
-#include "llist.h"
-
-#ifdef TESTBED_ENABLED
-typedef enum TESTBED_MODE
-{
-	TESTBED_ON,
-	TESTBED_OFF,
-
-};
-
-typedef enum TESTBED_TYPE
-{
-	TESTBED_CLIENT,
-	TESTBED_SERVER,
-};
-
-typedef enum TESTBED_STATE
-{
-	TESTBED_MAINMENU,
-	TESTBED_HOST_GAME,
-	TESTBED_JOIN_GAME,
-	TESTBED_PICK_SERVER,
-	TESTBED_WAIT_FOR_CLIENT_ID,
-	TESTBED_SELECT_GAME,
-	TESTBED_SELECT_MAP,
-	TESTBED_SETGAMEOPTIONSDELAY,
-	TESTBED_SETGAMEOPTIONS,
-	TESTBED_WAITFORGAMEOPTIONS,
-	TESTBED_WAIT_FOR_MAP,
-	TESTBED_WAIT_FOR_CLIENTS,
-	TESTBED_PLAY,
-	TESTBED_IDLE,
-	TESTBED_GAME_OVER_DELAY,
-	TESTBED_MAKE_CLIENT_SPECTATOR,
-	TESTBED_SEQUENCEID_DELAY,
-	TESTBED_BUILD_GAME_ENTRIES,
-};
-
+#ifdef BENCHMARK_AND_FTP
+    class BenchMark;
 #endif
 
 class App
@@ -106,72 +64,6 @@ class App
     NetMutex m_networkMutex;
     NetMutex m_delayedJobListMutex;
 
-#ifdef TESTBED_ENABLED
-	// Testbed stuff
-	TESTBED_MODE		m_eTestBedMode;
-	TESTBED_TYPE		m_eTestBedType;
-	TESTBED_STATE		m_eTestBedState;
-	float				m_fTestBedDelay;
-	float				m_fTestBedLastTime;
-	float				m_fTestBedCurrentTime;
-	int					m_iDesiredSequenceID;
-	TESTBED_STATE		m_eNextState;
-	int					m_iClientCount;
-	int					m_iGameMode;
-	int					m_iGameMap;
-	int					m_iGameIndex;
-	int					m_iLastGameIndex;
-	int					m_iGameCount;
-	int					m_iNumSyncErrors;
-	char				m_cGameMode[100];
-	char				m_cGameMap[100];
-	int					m_iClientRandomSeed;
-	bool				m_bRenderOn;
-	int					m_iLastGame;
-	int					m_iLastMap;
-	UnicodeString		m_testbedServerName;
-	int					m_iTerminationSequenceID;
-
-	// TestBed functions
-	TESTBED_MODE GetTestBedMode();
-	void SetTestBedMode(TESTBED_MODE eMode);
-	TESTBED_TYPE GetTestBedType();
-	void SetTestBedType(TESTBED_TYPE eType);
-	TESTBED_STATE GetTestBedState();
-	void SetTestBedState(TESTBED_STATE eState);
-
-	const UnicodeString &GetTestBedServerName();
-
-	int GetTestBedGameIndex();
-	void SetTestBedGameIndex(int iGameIndex);
-
-	int GetTestBedGameMode();
-	void SetTestBedGameMode(int iGameMode);
-	int GetTestBedGameMap();
-	void SetTestBedGameMap(int iGameMap);
-
-	int GetTestBedGameCount();
-	void IncrementGameCount();
-	void ResetGameCount();
-
-	int GetTestBedNumSyncErrors();
-	void IncremementNumSyncErrors();
-	void ResetNumSyncErrors();
-
-	void SetTestBedClientRandomSeed(int iRandomSeed);
-	int GetTestBedClientRandomSeed();
-
-	void SetSequenceIDDelay(int iSequenceID, TESTBED_STATE eNextState);
-
-	void ToggleTestBedRendering();	
-	bool GetTestBedRendering();
-	void SetTestBedRenderOn();
-	void SetTestBedRenderOff();
-
-	void TestBedLogWrite();
-
-#endif
-
     NetLib* m_netLib;
 
     NetThreadId m_mainThreadId;
@@ -179,9 +71,7 @@ class App
     LocationInput* m_locationInput;
     EffectProcessor* m_effectProcessor;
     TaskManagerInterface* m_taskManagerInterface;
-    Gesture* m_gesture;
     Script* m_script;
-    TestHarness* m_testHarness;
     GameCursor* m_gameCursor;
     StartSequence* m_startSequence;
     AttractMode* m_attractMode;
@@ -284,7 +174,7 @@ class App
     const char* GetDefaultLanguage();
     void InitLanguage();
     void SetLanguage(const char* _language, bool _test);
-    bool TrySetLanguage(std::string _language);
+    bool TrySetLanguage(const std::string& _language);
 
     void InitMetaServer();
 

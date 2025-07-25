@@ -534,9 +534,9 @@ bool Engineer::SearchForRandomPosition()
     double distance = 30.0;
     double angle = syncsfrand(2.0 * M_PI);
 
-    m_targetPos = m_pos + Vector3( iv_sin(angle) * distance,
+    m_targetPos = m_pos + Vector3( sin(angle) * distance,
                                    0.0,
-                                   iv_cos(angle) * distance );
+                                   cos(angle) * distance );
 
     return true;
 }
@@ -789,7 +789,7 @@ bool Engineer::AdvanceToControlTower ()
         return false;
     }
 
-    AppDebugAssert( building->m_type == Building::TypeControlTower );
+    DEBUG_ASSERT( building->m_type == Building::TypeControlTower );
 
     ControlTower *ct = (ControlTower *) building;
     int positionId = ct->GetAvailablePosition( m_targetPos, m_targetFront );    
@@ -891,7 +891,7 @@ bool Engineer::AdvanceResearching()
     double time = g_gameTime + m_id.GetIndex();
     Vector3 toPos = end1;
     toPos += ( end2 - end1 )/2.0;
-    toPos += ( end2 - end1 ) * iv_sin(time) * 0.5;
+    toPos += ( end2 - end1 ) * sin(time) * 0.5;
 
     for( int i = 0; i < 2; ++i )
     {        
@@ -913,8 +913,8 @@ bool Engineer::AdvanceResearching()
     Vector3 targetPos = m_targetPos;
     Vector3 rightAngle = m_targetFront ^ g_upVector;
     double scale = 2.0;
-    targetPos += m_targetFront * iv_sin(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale;
-    targetPos += rightAngle * iv_cos(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale * 1.5;
+    targetPos += m_targetFront * sin(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale;
+    targetPos += rightAngle * cos(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale * 1.5;
     
     m_pos = (targetPos * SERVER_ADVANCE_PERIOD) +
             (m_pos * (1.0 - SERVER_ADVANCE_PERIOD) );
@@ -967,8 +967,8 @@ bool Engineer::AdvanceReprogramming()
     Vector3 targetPos = m_targetPos;
     Vector3 rightAngle = m_targetFront ^ g_upVector;
     double scale = 2.0;
-    targetPos += m_targetFront * iv_sin(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale;
-    targetPos += rightAngle * iv_cos(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale * 1.5;
+    targetPos += m_targetFront * sin(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale;
+    targetPos += rightAngle * cos(GetNetworkTime()+m_id.GetUniqueId()*10.0) * scale * 1.5;
 
     m_pos = (targetPos * SERVER_ADVANCE_PERIOD) +
             (m_pos * (1.0 - SERVER_ADVANCE_PERIOD) );
@@ -1253,7 +1253,7 @@ void Engineer::Render( double predictionTime )
                 double time = g_gameTime + m_id.GetIndex();
                 toPos = end1;
                 toPos += ( end2 - end1 )/2.0;
-                toPos += ( end2 - end1 ) * iv_sin(time) * 0.5;
+                toPos += ( end2 - end1 ) * sin(time) * 0.5;
             }
 
         
@@ -1263,7 +1263,7 @@ void Engineer::Render( double predictionTime )
     
             rightAngle *= 0.5;
 
-            glColor4f( 0.2, 0.4, 1.0, iv_abs(iv_sin(g_gameTime * 3.0)) );
+            glColor4f( 0.2, 0.4, 1.0, abs(sin(g_gameTime * 3.0)) );
     
             glEnable        ( GL_BLEND );
             glBlendFunc     ( GL_SRC_ALPHA, GL_ONE );

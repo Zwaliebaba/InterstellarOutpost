@@ -100,11 +100,11 @@ Building::Building()
   if (!s_controlPad)
   {
     s_controlPad = g_app->m_resource->GetShape("controlpad.shp");
-    AppDebugAssert(s_controlPad);
+    DEBUG_ASSERT(s_controlPad);
 
     constexpr char controlPadStatusName[] = "MarkerStatus";
     s_controlPadStatus = s_controlPad->m_rootFragment->LookupMarker(controlPadStatusName);
-    AppReleaseAssert(s_controlPadStatus, "Building: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
+    ASSERT_TEXT(s_controlPadStatus, "Building: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
                      controlPadStatusName, s_controlPad->m_name);
   }
 
@@ -220,7 +220,7 @@ void Building::SetShapePorts(ShapeFragment* _fragment)
     ShapeMarker* marker = _fragment->m_childMarkers[i];
     if (strstr(marker->m_name, "MarkerPort"))
     {
-      auto port = new BuildingPort();
+      auto port = NEW BuildingPort();
       port->m_marker = marker;
       port->m_mat = marker->GetWorldMatrix(buildingMat);
       port->m_mat.pos = PushFromBuilding(port->m_mat.pos, 5.0);
@@ -666,15 +666,15 @@ void Building::Read(TextReader* _in, bool _dynamic)
   word = _in->GetNextToken();
   buildingId = atoi(word);
   word = _in->GetNextToken();
-  m_pos.x = iv_atof(word);
+  m_pos.x = atof(word);
   word = _in->GetNextToken();
-  m_pos.z = iv_atof(word);
+  m_pos.z = atof(word);
   word = _in->GetNextToken();
   teamId = atoi(word);
   word = _in->GetNextToken();
-  m_front.x = iv_atof(word);
+  m_front.x = atof(word);
   word = _in->GetNextToken();
-  m_front.z = iv_atof(word);
+  m_front.z = atof(word);
   word = _in->GetNextToken();
   m_isGlobal = static_cast<bool>(atoi(word));
 
@@ -724,7 +724,7 @@ Building* Building::CreateBuilding(char* _name)
       return CreateBuilding(i);
   }
 
-  //AppDebugAssert(false);
+  //DEBUG_ASSERT(false);
   return nullptr;
 }
 
@@ -735,226 +735,226 @@ Building* Building::CreateBuilding(int _type)
   switch (_type)
   {
     case TypeFactory:
-      building = new Factory();
+      building = NEW Factory();
       break;
     case TypeCave:
-      building = new Cave();
+      building = NEW Cave();
       break;
     case TypeRadarDish:
-      building = new RadarDish();
+      building = NEW RadarDish();
       break;
     case TypeLaserFence:
-      building = new LaserFence();
+      building = NEW LaserFence();
       break;
     case TypeControlTower:
-      building = new ControlTower();
+      building = NEW ControlTower();
       break;
     case TypeGunTurret:
-      building = new GunTurret();
+      building = NEW GunTurret();
       break;
     case TypeBridge:
-      building = new Bridge();
+      building = NEW Bridge();
       break;
     case TypePowerstation:
-      building = new Powerstation();
+      building = NEW Powerstation();
       break;
     case TypeTree:
-      building = new Tree();
+      building = NEW Tree();
       break;
     case TypeWall:
-      building = new Wall();
+      building = NEW Wall();
       break;
     case TypeTrunkPort:
-      building = new TrunkPort();
+      building = NEW TrunkPort();
       break;
     case TypeResearchItem:
-      building = new ResearchItem();
+      building = NEW ResearchItem();
       break;
     case TypeLibrary:
-      building = new Library();
+      building = NEW Library();
       break;
     case TypeGenerator:
-      building = new Generator();
+      building = NEW Generator();
       break;
     case TypePylon:
-      building = new Pylon();
+      building = NEW Pylon();
       break;
     case TypePylonStart:
-      building = new PylonStart();
+      building = NEW PylonStart();
       break;
     case TypePylonEnd:
-      building = new PylonEnd();
+      building = NEW PylonEnd();
       break;
     case TypeSolarPanel:
-      building = new SolarPanel();
+      building = NEW SolarPanel();
       break;
     case TypePowerSplitter:
-      building = new PowerSplitter();
+      building = NEW PowerSplitter();
       break;
     case TypeTrackLink:
-      building = new TrackLink();
+      building = NEW TrackLink();
       break;
     case TypeTrackJunction:
-      building = new TrackJunction();
+      building = NEW TrackJunction();
       break;
     case TypeTrackStart:
-      building = new TrackStart();
+      building = NEW TrackStart();
       break;
     case TypeTrackEnd:
-      building = new TrackEnd();
+      building = NEW TrackEnd();
       break;
     case TypeRefinery:
-      building = new Refinery();
+      building = NEW Refinery();
       break;
     case TypeMine:
-      building = new Mine();
+      building = NEW Mine();
       break;
     case TypeYard:
-      building = new ConstructionYard();
+      building = NEW ConstructionYard();
       break;
     case TypeDisplayScreen:
-      building = new DisplayScreen();
+      building = NEW DisplayScreen();
       break;
     case TypeUpgradePort:
-      building = new UpgradePort;
+      building = NEW UpgradePort;
       break;
     case TypePrimaryUpgradePort:
-      building = new PrimaryUpgradePort();
+      building = NEW PrimaryUpgradePort();
       break;
     case TypeIncubator:
-      building = new Incubator();
+      building = NEW Incubator();
       break;
     case TypeAntHill:
-      building = new AntHill();
+      building = NEW AntHill();
       break;
     case TypeSafeArea:
-      building = new SafeArea();
+      building = NEW SafeArea();
       break;
     case TypeTriffid:
-      building = new Triffid();
+      building = NEW Triffid();
       break;
     case TypeSpiritReceiver:
-      building = new SpiritReceiver();
+      building = NEW SpiritReceiver();
       break;
     case TypeReceiverLink:
-      building = new ReceiverLink();
+      building = NEW ReceiverLink();
       break;
     case TypeReceiverSpiritSpawner:
-      building = new ReceiverSpiritSpawner();
+      building = NEW ReceiverSpiritSpawner();
       break;
     case TypeSpiritProcessor:
-      building = new SpiritProcessor();
+      building = NEW SpiritProcessor();
       break;
     case TypeSpawnPoint:
-      building = new SpawnPoint();
+      building = NEW SpawnPoint();
       break;
     case TypeSpawnPopulationLock:
-      building = new SpawnPopulationLock();
+      building = NEW SpawnPopulationLock();
       break;
     case TypeSpawnPointMaster:
-      building = new MasterSpawnPoint();
+      building = NEW MasterSpawnPoint();
       break;
     case TypeSpawnLink:
-      building = new SpawnLink();
+      building = NEW SpawnLink();
       break;
     case TypeBlueprintStore:
-      building = new BlueprintStore();
+      building = NEW BlueprintStore();
       break;
     case TypeBlueprintConsole:
-      building = new BlueprintConsole();
+      building = NEW BlueprintConsole();
       break;
     case TypeBlueprintRelay:
-      building = new BlueprintRelay();
+      building = NEW BlueprintRelay();
       break;
     case TypeAITarget:
-      building = new AITarget();
+      building = NEW AITarget();
       break;
     case TypeAISpawnPoint:
-      building = new AISpawnPoint();
+      building = NEW AISpawnPoint();
       break;
     case TypeScriptTrigger:
-      building = new ScriptTrigger();
+      building = NEW ScriptTrigger();
       break;
     case TypeSpam:
-      building = new Spam();
+      building = NEW Spam();
       break;
     case TypeGodDish:
-      building = new GodDish();
+      building = NEW GodDish();
       break;
     case TypeStaticShape:
-      building = new StaticShape();
+      building = NEW StaticShape();
       break;
     case TypeFuelGenerator:
-      building = new FuelGenerator();
+      building = NEW FuelGenerator();
       break;
     case TypeFuelPipe:
-      building = new FuelPipe();
+      building = NEW FuelPipe();
       break;
     case TypeFuelStation:
-      building = new FuelStation();
+      building = NEW FuelStation();
       break;
     case TypeEscapeRocket:
-      building = new EscapeRocket();
+      building = NEW EscapeRocket();
       break;
     case TypeFenceSwitch:
-      building = new FenceSwitch();
+      building = NEW FenceSwitch();
       break;
     case TypeDynamicHub:
-      building = new DynamicHub();
+      building = NEW DynamicHub();
       break;
     case TypeDynamicNode:
-      building = new DynamicNode();
+      building = NEW DynamicNode();
       break;
     case TypeFeedingTube:
-      building = new FeedingTube();
+      building = NEW FeedingTube();
       break;
     case TypeMultiwiniaZone:
-      building = new MultiwiniaZone();
+      building = NEW MultiwiniaZone();
       break;
     case TypeChessBase:
-      building = new ChessBase();
+      building = NEW ChessBase();
       break;
     case TypeChessPiece:
-      building = new ChessPiece();
+      building = NEW ChessPiece();
       break;
     case TypeCloneLab:
-      building = new CloneLab();
+      building = NEW CloneLab();
       break;
     case TypeControlStation:
-      building = new ControlStation();
+      building = NEW ControlStation();
       break;
     case TypePortal:
-      building = new Portal();
+      building = NEW Portal();
       break;
     case TypeCrate:
-      building = new Crate();
+      building = NEW Crate();
       break;
     case TypeStatue:
-      building = new Statue();
+      building = NEW Statue();
       break;
     case TypeWallBuster:
-      building = new WallBuster();
+      building = NEW WallBuster();
       break;
     case TypePulseBomb:
-      building = new PulseBomb();
+      building = NEW PulseBomb();
       break;
     case TypeRestrictionZone:
-      building = new RestrictionZone();
+      building = NEW RestrictionZone();
       break;
     case TypeJumpPad:
-      building = new JumpPad();
+      building = NEW JumpPad();
       break;
     case TypeAIObjective:
-      building = new AIObjective();
+      building = NEW AIObjective();
       break;
     case TypeAIObjectiveMarker:
-      building = new AIObjectiveMarker();
+      building = NEW AIObjectiveMarker();
       break;
     case TypeEruptionMarker:
-      building = new EruptionMarker();
+      building = NEW EruptionMarker();
       break;
     case TypeSmokeMarker:
-      building = new SmokeMarker();
+      building = NEW SmokeMarker();
       break;
   }
 
@@ -980,9 +980,9 @@ int Building::GetTypeId(const char* _name)
   return -1;
 }
 
-char* Building::GetTypeName(int _type)
+const char* Building::GetTypeName(int _type)
 {
-  static char* buildingNames[] = {
+  static const char* buildingNames[] = {
     "Invalid",
     "Factory",                              // These must be in the
     "Cave",                                 // Same order as defined
@@ -1062,13 +1062,13 @@ char* Building::GetTypeName(int _type)
 
   if (_type >= 0 && _type < NumBuildingTypes)
     return buildingNames[_type];
-  AppDebugAssert(false);
+  DEBUG_ASSERT(false);
   return nullptr;
 }
 
 void Building::GetTypeNameTranslated(int _type, UnicodeString& _dest)
 {
-  char* typeName = GetTypeName(_type);
+  auto typeName = GetTypeName(_type);
 
   char stringId[256];
   sprintf(stringId, "buildingname_%s", typeName);
@@ -1087,8 +1087,6 @@ void Building::ListSoundEvents(LList<char*>* _list)
   _list->PutData("ChangeTeam");
   _list->PutData("Damage");
 }
-
-char* HashDouble(double value, char* buffer);
 
 char* Building::LogState(const char* _message)
 {

@@ -69,13 +69,13 @@ class Directory
 #endif
     unsigned char GetDataUChar(const char* dataName) const;
     char GetDataChar(const char* dataName) const;
-    char* GetDataString(const char* dataName) const;                       // You should _strdup this
+    const char* GetDataString(const char* dataName) const;                       // You should _strdup this
     bool GetDataBool(const char* dataName) const;
     unsigned long long GetDataULLong(const char* dataName) const;
     void* GetDataVoid(const char* dataName, int* _dataLen) const;
     int* GetDataInts(const char* dataName, unsigned* _numElems) const;
     bool GetDataInts(const char* dataName, std::vector<int>& intVector) const;
-    wchar_t* GetDataUnicode(const char* dataName) const;
+    const wchar_t* GetDataUnicode(const char* dataName) const;
     bool GetDataUnicodeWithStringFallback(const char* dataName, UnicodeString& _dest);
 
     void RemoveData(const char* dataName);

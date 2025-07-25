@@ -150,11 +150,11 @@ void DropShip::RenderBeam( double _predictionTime )
         glBegin( GL_QUAD_STRIP );
         for( int i = 0; i <= numSteps; ++i )
         {
-            double alpha = 0.2 + (iv_abs(iv_sin(angle * 2 + timeFactor)) * 0.8);
+            double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.8);
             glColor4ub( col.r, col.g, col.b, alpha * 100 );
 
-            double xDiff = radius * iv_sin(angle);
-            double zDiff = radius * iv_cos(angle);
+            double xDiff = radius * sin(angle);
+            double zDiff = radius * cos(angle);
             Vector3 pos = m_pos + (m_vel * _predictionTime) + Vector3(xDiff,5,zDiff);
             pos.y = y ;
             glVertex3dv( pos.GetData() );

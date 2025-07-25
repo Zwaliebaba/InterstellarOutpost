@@ -29,24 +29,24 @@ EntityLeg::EntityLeg(int _legNum, Entity *_parent,
 {
 	m_shapeUpper = g_app->m_resource->GetShape(_shapeNameUpper);    
     m_shapeLower = g_app->m_resource->GetShape(_shapeNameLower);
-	AppReleaseAssert(m_shapeUpper, "EntityLeg: Couldn't load leg shape %s", _shapeNameUpper);
-    AppReleaseAssert(m_shapeLower, "EntityLeg: Couldn't load leg shape %s", _shapeNameLower);
+	ASSERT_TEXT(m_shapeUpper, "EntityLeg: Couldn't load leg shape %s", _shapeNameUpper);
+    ASSERT_TEXT(m_shapeLower, "EntityLeg: Couldn't load leg shape %s", _shapeNameLower);
 
 	const char endMarkerName[] = "MarkerEnd";
 	ShapeMarker *endMarker = m_shapeUpper->m_rootFragment->LookupMarker( endMarkerName );
-	AppReleaseAssert( endMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", endMarkerName, m_shapeUpper->m_name );
+	ASSERT_TEXT( endMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", endMarkerName, m_shapeUpper->m_name );
 
 	Matrix34 const &endMatrix = endMarker->GetWorldMatrix(Matrix34(0));
 	m_thighLen = endMatrix.pos.Mag();
 	
     endMarker = m_shapeLower->m_rootFragment->LookupMarker( endMarkerName );
-    AppReleaseAssert( endMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", endMarkerName, m_shapeLower->m_name );
+    ASSERT_TEXT( endMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", endMarkerName, m_shapeLower->m_name );
 
     Matrix34 const &endMatrixLower = endMarker->GetWorldMatrix(Matrix34(0));
     m_shinLen = endMatrixLower.pos.Mag();
 
 	m_rootMarker = m_parent->m_shape->m_rootFragment->LookupMarker( _rootMarkerName );
-	AppReleaseAssert( m_rootMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", _rootMarkerName, m_parent->m_shape->m_name );
+	ASSERT_TEXT( m_rootMarker, "EntityLeg: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", _rootMarkerName, m_parent->m_shape->m_name );
 
 	m_foot.m_state = EntityFoot::OnGround;
 }
@@ -127,7 +127,7 @@ Vector3 EntityLeg::CalcKneePos(Vector3 const &_footPos, Vector3 const &_rootPos,
 	// FIXME
 	// cosTheta should never be greater than one, yet sometimes it is
 	if (cosTheta > 1.0) cosTheta = 1.0;
-	double theta = -iv_acos(cosTheta);
+	double theta = -acos(cosTheta);
 
 	Vector3 footToKnee(-rootToFoot);
 	footToKnee.SetLength(m_shinLen);

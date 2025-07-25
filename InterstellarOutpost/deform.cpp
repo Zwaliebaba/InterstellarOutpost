@@ -52,8 +52,8 @@ DeformEffect* DeformEffect::Create()
 
 DeformEffect::DeformEffect()
 {
-  AppDebugAssert(g_app);
-  AppDebugAssert(g_app->m_renderer);
+  DEBUG_ASSERT(g_app);
+  DEBUG_ASSERT(g_app->m_renderer);
   m_deformFullscreenShader = Shader::Create("shaders\\deform.vs", "shaders\\deformFullscreen.ps");
   m_deformSphereShader = Shader::Create("shaders\\deform.vs", "shaders\\deformSphere.ps");
   m_deformDiamondShader = Shader::Create("shaders\\deform.vs", "shaders\\deformDiamond.ps");
@@ -340,8 +340,8 @@ void DeformEffect::Stop()
                 // depth fadeout curve is hardcoded here rather than painted in .bmp,
                 // to avoid banding from low precision (8bit)
                 depth = 0.03 * (1 - age / maxage) * (1 - age / maxage);
-                glColor3f(iv_sqrt(time), 0, 0);
-                //AppDebugOut("%f\n",iv_sqrt(time));
+                glColor3f(sqrt(time), 0, 0);
+                //DebugTrace("%f\n",sqrt(time));
                 RenderSprite(m_deformSphereShader, p->m_pos, p->m_range * width, p->m_range * p->m_extraDepth * depth, 0.8);
                 break;
             }

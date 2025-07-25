@@ -229,36 +229,6 @@
     <Image Include="Assets\icons\flag_up.bmp">
       <Filter>Assets\icons</Filter>
     </Image>
-    <Image Include="Assets\icons\gesture_airstrike.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_alpha.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_armour.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_controller.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_engineer.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_grenade.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_officer.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_rocket.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gesture_squad.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
-    <Image Include="Assets\icons\gestureguide.bmp">
-      <Filter>Assets\icons</Filter>
-    </Image>
     <Image Include="Assets\icons\icon_airstrike.bmp">
       <Filter>Assets\icons</Filter>
     </Image>
@@ -503,54 +473,6 @@
       <Filter>Assets\mwhelp</Filter>
     </Image>
     <Image Include="Assets\mwhelp\general5.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_0_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_1_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_1_2.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_2_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_2_2.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_2_3.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_3_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_3_2.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_3_3.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_4_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_4_2.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_4_3.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_4_4.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_5_1.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_5_2.bmp">
-      <Filter>Assets\mwhelp</Filter>
-    </Image>
-    <Image Include="Assets\mwhelp\help_5_3.bmp">
       <Filter>Assets\mwhelp</Filter>
     </Image>
     <Image Include="Assets\mwhelp\koth.bmp">
@@ -1545,9 +1467,6 @@
     <Filter Include="Assets\Animations">
       <UniqueIdentifier>{f2dc4fc4-e1c5-43f9-9c60-584b0299ce69}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Assets\gesture_demos">
-      <UniqueIdentifier>{fc6e5580-ac89-425e-9769-117f46a3c7b7}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Assets\icons">
       <UniqueIdentifier>{9c188c52-535e-434d-841c-6ac5a71ee0a6}</UniqueIdentifier>
     </Filter>
@@ -1631,9 +1550,6 @@
     </None>
     <None Include="Assets\Animations\rocket.anim">
       <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\icons\banner_template.psp">
-      <Filter>Assets\icons</Filter>
     </None>
     <None Include="Assets\Shapes\aitarget.shp">
       <Filter>Assets\Shapes</Filter>
@@ -2117,12 +2033,6 @@
     <ClInclude Include="AuthStatusButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="BuyNowInfoButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
-    <ClInclude Include="BuyNowModeButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="CampaignButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2303,9 +2213,6 @@
     <ClInclude Include="WaitingButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="buynow_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="chatinput_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
@@ -2327,19 +2234,10 @@
     <ClInclude Include="drop_down_menu.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="gesture_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="helpandoptions_windows.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="input_field.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="instant_unit_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="invalidcrates_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="leaderboards_window.h">
@@ -2355,9 +2253,6 @@
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="multiwinia_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="multiwiniaoptions_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="network_window.h">
@@ -2390,43 +2285,29 @@
     <ClInclude Include="scrollbar.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="sound_profile_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="soundstats_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="tree_window.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
     <ClInclude Include="updateavailable_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="userprofile_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="3d_sierpinski_gasket.h" />
     <ClInclude Include="achievement_tracker.h" />
     <ClInclude Include="animatedpanel.h" />
-    <ClInclude Include="animatedpanel_renderer.h" />
     <ClInclude Include="app.h" />
     <ClInclude Include="attract.h" />
     <ClInclude Include="benchmark.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="clouds.h" />
     <ClInclude Include="deform.h" />
-    <ClInclude Include="effect_processor.h" />
     <ClInclude Include="entity_grid.h" />
     <ClInclude Include="entity_grid_cache.h" />
     <ClInclude Include="explosion.h" />
     <ClInclude Include="game_menu.h" />
     <ClInclude Include="gamecursor.h" />
     <ClInclude Include="gametimer.h" />
-    <ClInclude Include="gesture.h" />
     <ClInclude Include="global_internet.h" />
     <ClInclude Include="global_world.h" />
     <ClInclude Include="globals.h" />
-    <ClInclude Include="keygen.h" />
     <ClInclude Include="landscape.h" />
     <ClInclude Include="landscape_renderer.h" />
     <ClInclude Include="level_file.h" />
@@ -2448,11 +2329,9 @@
     <ClInclude Include="startsequence.h" />
     <ClInclude Include="taskmanager.h" />
     <ClInclude Include="taskmanager_interface.h" />
-    <ClInclude Include="taskmanager_interface_gestures.h" />
     <ClInclude Include="taskmanager_interface_icons.h" />
     <ClInclude Include="taskmanager_interface_multiwinia.h" />
     <ClInclude Include="team.h" />
-    <ClInclude Include="testharness.h" />
     <ClInclude Include="unit.h" />
     <ClInclude Include="user_input.h" />
     <ClInclude Include="water.h" />
@@ -2470,9 +2349,6 @@
     </ClCompile>
     <ClCompile Include="MapData.cpp">
       <Filter>GameMenu</Filter>
-    </ClCompile>
-    <ClCompile Include="buynow_window.cpp">
-      <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="chatinput_window.cpp">
       <Filter>Interface</Filter>
@@ -2495,19 +2371,10 @@
     <ClCompile Include="drop_down_menu.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="gesture_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="helpandoptions_windows.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="input_field.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="instant_unit_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="invalidcrates_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="leaderboards_window.cpp">
@@ -2523,9 +2390,6 @@
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="multiwinia_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="multiwiniaoptions_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="network_window.cpp">
@@ -2558,42 +2422,28 @@
     <ClCompile Include="scrollbar.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="sound_profile_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="soundstats_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="tree_window.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
     <ClCompile Include="updateavailable_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="userprofile_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="3d_sierpinski_gasket.cpp" />
     <ClCompile Include="achievement_tracker.cpp" />
     <ClCompile Include="animatedpanel.cpp" />
-    <ClCompile Include="animatedpanel_renderer.cpp" />
     <ClCompile Include="app.cpp" />
     <ClCompile Include="attract.cpp" />
     <ClCompile Include="benchmark.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="clouds.cpp" />
     <ClCompile Include="deform.cpp" />
-    <ClCompile Include="effect_processor.cpp" />
     <ClCompile Include="entity_grid.cpp" />
     <ClCompile Include="entity_grid_cache.cpp" />
     <ClCompile Include="explosion.cpp" />
     <ClCompile Include="game_menu.cpp" />
     <ClCompile Include="gamecursor.cpp" />
     <ClCompile Include="gametimer.cpp" />
-    <ClCompile Include="gesture.cpp" />
     <ClCompile Include="global_internet.cpp" />
     <ClCompile Include="global_world.cpp" />
-    <ClCompile Include="keygen.cpp" />
     <ClCompile Include="landscape.cpp" />
     <ClCompile Include="landscape_renderer.cpp" />
     <ClCompile Include="level_file.cpp" />
@@ -2614,11 +2464,9 @@
     <ClCompile Include="startsequence.cpp" />
     <ClCompile Include="taskmanager.cpp" />
     <ClCompile Include="taskmanager_interface.cpp" />
-    <ClCompile Include="taskmanager_interface_gestures.cpp" />
     <ClCompile Include="taskmanager_interface_icons.cpp" />
     <ClCompile Include="taskmanager_interface_multiwinia.cpp" />
     <ClCompile Include="team.cpp" />
-    <ClCompile Include="testharness.cpp" />
     <ClCompile Include="unit.cpp" />
     <ClCompile Include="user_input.cpp" />
     <ClCompile Include="water.cpp" />
@@ -2638,16 +2486,7 @@
     <Text Include="Assets\game.txt">
       <Filter>Assets</Filter>
     </Text>
-    <Text Include="Assets\game_demo.txt">
-      <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\game_demo2.txt">
-      <Filter>Assets</Filter>
-    </Text>
     <Text Include="Assets\game_unlockall.txt">
-      <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\gestures.txt">
       <Filter>Assets</Filter>
     </Text>
     <Text Include="Assets\locations.txt">
@@ -2667,30 +2506,6 @@
     </Text>
     <Text Include="Assets\stats.txt">
       <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\airstrike.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\armour.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\controller.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\engineer.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\grenade.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\officer.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\rocket.txt">
-      <Filter>Assets\gesture_demos</Filter>
-    </Text>
-    <Text Include="Assets\gesture_demos\squad.txt">
-      <Filter>Assets\gesture_demos</Filter>
     </Text>
     <Text Include="Assets\input\input_preferences.txt">
       <Filter>Assets\input</Filter>
@@ -3120,9 +2935,6 @@
     </Text>
     <Text Include="Assets\Scripts\yard_primary3.txt">
       <Filter>Assets\Scripts</Filter>
-    </Text>
-    <Text Include="Assets\Purity\buyme.txt">
-      <Filter>Assets\Purity</Filter>
     </Text>
     <Text Include="Assets\Purity\game.txt">
       <Filter>Assets\Purity</Filter>

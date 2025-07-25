@@ -76,7 +76,7 @@ void Tree::Initialise( Building *_template )
 {
     Building::Initialise( _template );
 
-    AppDebugAssert( _template->m_type == TypeTree );
+    DEBUG_ASSERT( _template->m_type == TypeTree );
     Tree *tree = (Tree *) _template;
 
     m_height = tree->m_height;
@@ -122,7 +122,7 @@ void Tree::Clone( Tree *tree )
 
 void Tree::SetDetail( int _detail )
 {
-    AppAssert( _detail == 1 );
+    ASSERT( _detail == 1 );
     // Detail must be 1, otherwise we get different centre/radius values
     // which causes a sync error
 
@@ -546,7 +546,7 @@ double Tree::GetActualHeight( double _predictionTime )
         predictedOnFire += _predictionTime * regrowAmount;
     }
 
-    double actualHeight = m_height * (1.0-iv_abs(predictedOnFire));
+    double actualHeight = m_height * (1.0-abs(predictedOnFire));
     if( actualHeight < m_height * 0.01 ) actualHeight = m_height * 0.01;
 
     return actualHeight;
@@ -620,7 +620,7 @@ void Tree::Generate()
     if( treeDetail > 1 )
     {
         int alpha = m_leafColourArray[3];
-        alpha *= iv_pow( 1.3, treeDetail );
+        alpha *= pow( 1.3, treeDetail );
         alpha = min( alpha, 255 );
         m_leafColourArray[3] = alpha;
     }
@@ -647,7 +647,7 @@ void Tree::Generate()
     m_hitcheckRadius *= 0.8;
 
     double totalTime = GetHighResTime() - timeNow;
-    AppDebugOut( "Tree generated in %dms\n", int(totalTime * 1000.0) );
+    DebugTrace( "Tree generated in %dms\n", int(totalTime * 1000.0) );
 }
 
 void Tree::Render( double _predictionTime )
@@ -709,17 +709,17 @@ void Tree::RenderAlphas( double _predictionTime )
                         
         glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );        
 
-        actualHeight *= ( 1.0 + iv_sin((GetHighResTime() + m_id.GetUniqueId() * 2) * 2) * 0.01 );
+        actualHeight *= ( 1.0 + sin((GetHighResTime() + m_id.GetUniqueId() * 2) * 2) * 0.01 );
     }
     else
     {
-        actualHeight *= ( 1.0 + iv_sin((GetHighResTime() + m_id.GetUniqueId() * 2) * 2) * 0.003 );
+        actualHeight *= ( 1.0 + sin((GetHighResTime() + m_id.GetUniqueId() * 2) * 2) * 0.003 );
     }
     
     if( m_spiritDropRate > 0 )
     {
         double value = m_leafColourArray[2];
-        double factor = iv_abs(iv_sin(GetHighResTime() + m_id.GetUniqueId() * 10));
+        double factor = abs(sin(GetHighResTime() + m_id.GetUniqueId() * 10));
         value = value * factor + 255 * (1-factor);
         if( value < 0 ) value = 0;
         if( value > 255 ) value = 255;
@@ -777,13 +777,13 @@ void Tree::RenderAlphas( double _predictionTime )
     }
     else if( m_onFire < 0.0 )
     {
-        if( iv_abs(m_onFire) > 0.5 )
+        if( abs(m_onFire) > 0.5 )
         {
             m_leafColourArray[3] = 0;
         }
         else
         {
-            m_leafColourArray[3] *= ( 1.0 - iv_abs(m_onFire) * 2.0 );
+            m_leafColourArray[3] *= ( 1.0 - abs(m_onFire) * 2.0 );
         }
     }
 
@@ -828,9 +828,9 @@ void Tree::RenderAlphas( double _predictionTime )
         {
             Vector3 pos = m_pos;
             pos.y += actualHeight * 0.8;
-            pos.x += iv_sin(timeIndex+i) * i * 1.7;
-            pos.y += iv_cos(timeIndex+i);
-            pos.z += iv_cos(timeIndex+i) * i * 1.7;
+            pos.x += sin(timeIndex+i) * i * 1.7;
+            pos.y += cos(timeIndex+i);
+            pos.z += cos(timeIndex+i) * i * 1.7;
 
             double size = actualHeight * 2;
             size = max( size, 5.0 );
@@ -978,9 +978,9 @@ void Tree::RenderBranch( Vector3 _from, Vector3 _to, int _iterations,
     
     /*
     Make the tree seem more alive animation
-    _to += Vector3(iv_sin(g_gameTime*(7-_iterations))*0.005 * _iterations,
-                   iv_sin(g_gameTime) * 0.01,
-                   iv_sin(g_gameTime * (7-_iterations))*0.005 * _iterations );
+    _to += Vector3(sin(g_gameTime*(7-_iterations))*0.005 * _iterations,
+                   sin(g_gameTime) * 0.01,
+                   sin(g_gameTime * (7-_iterations))*0.005 * _iterations );
     */
 
     Vector3 rightAngleA = ((_to - _from) ^ _to).Normalise();
@@ -1051,10 +1051,10 @@ void Tree::Read( TextReader *_in, bool _dynamic )
 {
     Building::Read( _in, _dynamic );
     
-    m_height        = iv_atof( _in->GetNextToken() );
-    m_budsize       = iv_atof( _in->GetNextToken() );
-    m_pushOut       = iv_atof( _in->GetNextToken() );
-    m_pushUp        = iv_atof( _in->GetNextToken() );
+    m_height        = atof( _in->GetNextToken() );
+    m_budsize       = atof( _in->GetNextToken() );
+    m_pushOut       = atof( _in->GetNextToken() );
+    m_pushUp        = atof( _in->GetNextToken() );
     m_iterations    = atoi( _in->GetNextToken() );
     m_seed          = atoi( _in->GetNextToken() );
     m_branchColour  = atoi( _in->GetNextToken() );

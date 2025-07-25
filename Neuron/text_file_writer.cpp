@@ -36,11 +36,11 @@ TextFileWriter::TextFileWriter(char *_filename, bool _encrypt, bool _assertOnFai
 	}
 	else if( m_assertOnFail )
 	{
-		AppReleaseAssert(m_file, "Couldn't create file %s", _filename);
+		ASSERT_TEXT(m_file, "Couldn't create file %s", _filename);
 	}
 	else
 	{
-		AppDebugOut("Couldn't create file %s\n", _filename);
+		DebugTrace("Couldn't create file %s\n", _filename);
 	}
 
 	if (m_canWrite && _encrypt)
@@ -89,7 +89,7 @@ int TextFileWriter::printf(const char *_fmt, ...)
 
 	if( !m_canWrite )
 	{
-		//AppDebugOut("Can't write at the moment - %s\n", buf);
+		//DebugTrace("Can't write at the moment - %s\n", buf);
 		return -1;
 	}
 

@@ -18,13 +18,13 @@ bool GetUserInfoData( char const *_userInfoFilename, char const **_username, cha
         {
             fileReader.ReadLine();            
             
-            AppReleaseAssert( stricmp( fileReader.GetNextToken(), "Username" ) == 0, "Failed to parse %s", _userInfoFilename );
+            ASSERT_TEXT( stricmp( fileReader.GetNextToken(), "Username" ) == 0, "Failed to parse %s", _userInfoFilename );
             
             s_username = _strdup( fileReader.GetRestOfLine() );
 
             fileReader.ReadLine();
             
-            AppReleaseAssert( stricmp( fileReader.GetNextToken(), "Email" ) == 0, "Failed to parse %s", _userInfoFilename );
+            ASSERT_TEXT( stricmp( fileReader.GetNextToken(), "Email" ) == 0, "Failed to parse %s", _userInfoFilename );
 
             s_email = _strdup( fileReader.GetRestOfLine() );
         }

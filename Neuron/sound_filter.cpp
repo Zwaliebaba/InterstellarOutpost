@@ -40,8 +40,8 @@ void DspResLowPass::CalcCoefs( float _frequency, float _resonance, float _gain )
 	if( ratio >= 0.499f ) ratio = 0.499f; 
 	float omega = 2.0f * M_PI * ratio;
 
-	m_cosOmega = (float) iv_cos(omega);
-	m_sinOmega = (float) iv_sin(omega);
+	m_cosOmega = (float) cos(omega);
+	m_sinOmega = (float) sin(omega);
 	float alpha = m_sinOmega / (2.0f * _resonance);
 
 	float scalar = 1.0f / (1.0f + alpha);
@@ -125,7 +125,7 @@ void DspBitCrusher::SetParameters ( float const *_params )
 
 void DspBitCrusher::Process( signed short *_data, unsigned int _numSamples)
 {
-    float valueRange = iv_pow(2, m_bitRate);
+    float valueRange = pow(2, m_bitRate);
     float stepSize = 65536.0 / valueRange;
 
     for( int i = 0; i < _numSamples; ++i )
@@ -287,7 +287,7 @@ void DspEcho::Process(signed short *_data, unsigned int _numSamples)
 {
     START_PROFILE( "DspEcho" );
     
-	AppDebugAssert(m_buffer);
+	DEBUG_ASSERT(m_buffer);
 
 	int delayInSamples = 0.001f * m_delay * m_sampleRate;
 	float wetProportion = m_wetDryMix * 0.01f;

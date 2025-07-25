@@ -52,7 +52,7 @@ Particle::Particle()
 void Particle::Initialise(Vector3 const &_pos, Vector3 const &_vel, 
                           int _typeId, float _size)
 {
-	AppDebugAssert(_typeId < Particle::TypeNumTypes);
+	DEBUG_ASSERT(_typeId < Particle::TypeNumTypes);
 
 	m_pos = _pos;
 	m_vel = _vel;

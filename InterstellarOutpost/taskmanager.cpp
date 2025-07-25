@@ -1,74 +1,38 @@
 #include "pch.h"
-
-#include "binary_stream_readers.h"
-#include "bitmap.h"
-#include "debug_render.h"
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "ogl_extensions.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "text_renderer.h"
-#include "vector2.h"
-
-#include "preferences.h"
-#include "targetcursor.h"
-
-#include "clienttoserver.h"
-
 #include "taskmanager.h"
 #include "app.h"
-#include "app.h"
-#include "gamecursor.h"
-#include "gesture.h"
-#include "global_world.h"
-#include "routing_system.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "helpsystem.h"
-#endif
+#include "binary_stream_readers.h"
 #include "camera.h"
+#include "clienttoserver.h"
+#include "crate.h"
+#include "darwinian.h"
+#include "debug_utils.h"
 #include "entity_grid.h"
-#include "location.h"
-#include "particle_system.h"
-#include "taskmanager_interface.h"
-#include "taskmanager_interface.h"
-#include "team.h"
-#include "unit.h"
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    #include "sepulveda.h"
-#endif
-#include "explosion.h"
 #include "gamecursor.h"
-#include "location_input.h"
+#include "global_world.h"
+#include "gunturret.h"
+#include "harvester.h"
+#include "hi_res_time.h"
+#include "insertion_squad.h"
+#include "language_table.h"
+#include "location.h"
 #include "main.h"
 #include "markersystem.h"
 #include "multiwinia.h"
-#include "obstruction_grid.h"
-
-#include "soundsystem.h"
-
-#include "prefs_other_window.h"
-
-#include "anthill.h"
-#include "crate.h"
-#include "darwinian.h"
-#include "gunturret.h"
-#include "harvester.h"
-#include "insertion_squad.h"
-#include "insertion_squad.h"
-#include "meteor.h"
-
-#include "nuke.h"
 #include "officer.h"
-#include "portal.h"
+#include "particle_system.h"
+#include "preferences.h"
+#include "prefs_other_window.h"
+#include "profiler.h"
+#include "random_number.h"
+#include "resource.h"
 #include "restrictionzone.h"
-#include "spam.h"
-#include "tree.h"
-#include "triffid.h"
+#include "routing_system.h"
+#include "soundsystem.h"
+#include "taskmanager_interface.h"
+#include "team.h"
 #include "trunkport.h"
+#include "unit.h"
 
 static std::vector<WorldObjectId> s_neighbours;
 
@@ -292,14 +256,14 @@ void Task::TargetHarvester(const Vector3& _pos)
 WorldObjectId Task::Promote(WorldObjectId _id)
 {
   Entity* entity = g_app->m_location->GetEntity(_id);
-  AppDebugAssert(entity);
+  DEBUG_ASSERT(entity);
 
   //
   // Spawn an Officer
 
   WorldObjectId spawnedId = g_app->m_location->SpawnEntities(entity->m_pos, m_teamId, -1, Entity::TypeOfficer, 1, entity->m_vel, 0);
   auto officer = static_cast<Officer*>(g_app->m_location->GetEntity(spawnedId));
-  AppDebugAssert(officer);
+  DEBUG_ASSERT(officer);
 
   //
   // Particle effect
@@ -328,7 +292,7 @@ WorldObjectId Task::Demote(WorldObjectId _id)
   int teamId = 0;
 
   Entity* entity = g_app->m_location->GetEntity(_id);
-  AppDebugAssert(entity);
+  DEBUG_ASSERT(entity);
 
   //
   // Spawn a Darwinian
@@ -421,7 +385,7 @@ void Task::TargetOfficer(const Vector3& _pos)
 
 void Task::TargetAirStrike(const Vector3& _pos)
 {
-  AppDebugOut("AirStrike Launched by Team %d\n", m_teamId);
+  DebugTrace("AirStrike Launched by Team %d\n", m_teamId);
   m_objId = Crate::RunAirStrike(_pos, m_teamId, m_option == 1);
   Team* team = g_app->m_location->m_teams[m_teamId];
   m_state = StateRunning;
@@ -1094,8 +1058,10 @@ bool TaskManager::RunTask(int _type)
       task->m_type = _type;
       bool success = RunTask(task);
       if (success)
+      {
         if (!g_app->Multiplayer())
           g_app->m_location->m_teams[m_teamId]->SelectUnit(-1, -1, -1);
+      }
       return success;
     }
 
@@ -1143,8 +1109,10 @@ bool TaskManager::RunTask(int _type)
         task->m_type = _type;
         bool success = RunTask(task);
         if (success)
+        {
           if (!g_app->Multiplayer())
             g_app->m_location->m_teams[m_teamId]->SelectUnit(-1, -1, -1);
+        }
         return success;
         break;
       }
@@ -1192,8 +1160,10 @@ bool TaskManager::RunTask(int _type)
       task->m_type = _type;
       bool success = RunTask(task);
       if (success)
+      {
         if (!g_app->Multiplayer())
           g_app->m_location->m_teams[m_teamId]->SelectUnit(-1, -1, -1);
+      }
       return success;
     }
   }
@@ -1229,8 +1199,10 @@ bool TaskManager::TerminateTask(int _id, bool _showMessage)
         if (controllerShutdown)
         {
           if (g_app->m_globalWorld->m_myTeamId == m_teamId)
+          {
             g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, GlobalResearch::TypeController,
                                                              3.0);
+          }
           return true;
         }
       }
@@ -1464,7 +1436,7 @@ void TaskManager::SelectTask(int _id)
 
     if (currentIndex == -1)
       return;
-    AppReleaseAssert(currentIndex != -1, "Error in TaskManager::SelectTask. Tried to select a task that doesn't exist.");
+    ASSERT_TEXT(currentIndex != -1, "Error in TaskManager::SelectTask. Tried to select a task that doesn't exist.");
 
     Task* task = m_tasks[currentIndex];
     //m_tasks.RemoveData(currentIndex);
@@ -1659,8 +1631,10 @@ bool TaskManager::IsValidTargetArea(int _id, const Vector3& _pos)
       if ((_pos - targetArea->m_centre).Mag() <= targetArea->m_radius)
       {
         if (targetArea->m_centre == Vector3(0, 0, 0))
+        {
           if (RestrictionZone::IsRestricted(_pos, true))
             continue;
+        }
         success = true;
         break;
       }
@@ -1777,8 +1751,10 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
               bool match = false;
 
               if (g_app->IsSinglePlayer())
+              {
                 if (building->m_type == Building::TypeControlTower)
                   match = true;
+              }
 
               if (g_app->Multiplayer())
               {

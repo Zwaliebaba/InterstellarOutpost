@@ -3,7 +3,6 @@
 #include "app.h"
 #include "binary_stream_readers.h"
 #include "bitmap.h"
-#include "debug_utils.h"
 #include "filesys_utils.h"
 #include "loading_screen.h"
 #include "location.h"
@@ -94,7 +93,7 @@ TextReader* Resource::GetTextReader(const char* _filename)
   if (!reader)
   {
     // LEANDER : Uncomment this. Well, not this line, the next line. Then remove this line.
-    AppDebugOut("Failed to find text resource: {}\n", fullFilename);
+    DebugTrace("Failed to find text resource: {}\n", fullFilename);
   }
 
   return reader;
@@ -112,7 +111,7 @@ BinaryReader* Resource::GetBinaryReader(const char* _filename)
   }
 
   if (!reader)
-    AppDebugOut("Failed to find binary resource: {}\n", fullFilename);
+    DebugTrace("Failed to find binary resource: {}\n", fullFilename);
 
   return reader;
 }
@@ -176,9 +175,7 @@ int Resource::GetTextureWithFlags(const char* _name, int _flags)
 
   if (!texInfo)
   {
-    char errorString[512];
-    sprintf(errorString, "Failed to load texture %s", _name);
-    AppReleaseAssert(false, errorString);
+    ASSERT_TEXT(false, "Failed to load texture {}", _name);
     return -1;
   }
 
@@ -327,10 +324,10 @@ Shape* Resource::GetShapeCopy(const char* _name, bool _animating, bool _buildDis
     std::string path = std::string("shapes\\") + _name;
     std::string fullPath = to_string(FileSys::GetSubDirectoryA()) + path;
     if (DoesFileExist(fullPath.c_str()))
-      theShape = new Shape(path.c_str(), _animating, _buildDisplayList);
+      theShape = NEW Shape(path.c_str(), _animating, _buildDisplayList);
   }
 
-  AppReleaseAssert(theShape, "Couldn't create shape file {}", _name);
+  ASSERT_TEXT(theShape, "Couldn't create shape file {}", _name);
   return theShape;
 }
 
@@ -356,7 +353,7 @@ SoundStreamDecoder* Resource::GetSoundStreamDecoder(const char* _filename)
     return nullptr;
   }
 
-  auto ssd = new SoundStreamDecoder(binReader);
+  auto ssd = NEW SoundStreamDecoder(binReader);
   if (!ssd)
     return nullptr;
 
@@ -410,7 +407,7 @@ int Resource::CreateDisplayList(const char* _name)
   if (_name)
   {
     // Make sure name isn't NULL and isn't too long
-    AppDebugAssert(strlen(_name) < 20);
+    DEBUG_ASSERT(strlen(_name) < 20);
 
     m_displayLists.PutData(_name, id);
   }
@@ -452,7 +449,7 @@ class DisplayListToCreate : public Job
   protected:
     void Run() override
     {
-      //AppDebugOut( "Creating Display List in Loading Thread\n" );
+      //DebugTrace( "Creating Display List in Loading Thread\n" );
       m_displayListId = g_app->m_resource->CreateDisplayList(m_name, m_render, m_before, m_after);
     }
 
@@ -481,7 +478,7 @@ int Resource::CreateDisplayListAsync(const char* _name, const Runnable& _render,
 int Resource::GetDisplayList(const char* _name)
 {
   // Make sure name isn't NULL and isn't too long
-  AppDebugAssert(_name && strlen(_name) < 20);
+  DEBUG_ASSERT(_name && strlen(_name) < 20);
 
   return m_displayLists.GetData(_name, -1);
 }
@@ -495,7 +492,7 @@ class DeleteDisplayListByName : public Job
   protected:
     void Run() override
     {
-      //AppDebugOut( "Deleting Display List in Loading Thread\n" );
+      //DebugTrace( "Deleting Display List in Loading Thread\n" );
       g_app->m_resource->DeleteDisplayList(m_name);
     }
 
@@ -512,7 +509,7 @@ class DeleteDisplayListById : public Job
   protected:
     void Run() override
     {
-      //AppDebugOut( "Deleting Display List in Loading Thread\n" );
+      //DebugTrace( "Deleting Display List in Loading Thread\n" );
       glDeleteLists(m_id, 1);
     }
 
@@ -560,7 +557,7 @@ void Resource::DeleteDisplayList(const char* _name)
     return;
 
   // Make sure name isn't too long
-  AppDebugAssert(strlen(_name) < 20);
+  DEBUG_ASSERT(strlen(_name) < 20);
 
   int id = m_displayLists.GetData(_name, -1);
   if (id >= 0)
@@ -649,7 +646,7 @@ void Resource::RegenerateOpenGlState()
 char* Resource::GenerateName()
 {
   int digits = log10f(m_nameSeed) + 1;
-  auto name = new char [digits + 1];
+  auto name = NEW char [digits + 1];
   snprintf(name, digits + 1, "%d", m_nameSeed);
   m_nameSeed++;
 

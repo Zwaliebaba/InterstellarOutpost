@@ -82,7 +82,7 @@ void MarkerSystem::FindScreenEdge(const Vector2& _line, float* _posX, float* _po
   }
 
   // We should never ever get here
-  //AppDebugAssert( false );
+  //DEBUG_ASSERT( false );
   *_posX = 0;
   *_posY = 0;
 }
@@ -1181,7 +1181,7 @@ bool LocationMarker::IsSelectable()
       //if( attached )
       //{
       //    Team *team = g_app->m_location->GetMyTeam();
-      //    AppAssert(team);
+      //    ASSERT(team);
       //    Entity *entity = team->GetMyEntity();
 
       //    if( !entity ) return true;
@@ -1207,7 +1207,7 @@ bool LocationMarker::IsSelectable()
       if (attached)
       {
         Team* team = g_app->m_location->GetMyTeam();
-        AppAssert(team);
+        ASSERT(team);
 
         Entity* entity = team->GetMyEntity();
         if (!entity && team->m_numDarwiniansSelected == 0)

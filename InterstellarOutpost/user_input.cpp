@@ -241,13 +241,13 @@ void UserInput::RecalcMousePos3d()
 		float sphereRadius = g_app->m_globalWorld->GetSize() * 40.0;
 
         float dist = (rayStart - sphereCentre).Mag();
-        //AppDebugAssert(dist < sphereRadius);
+        //DEBUG_ASSERT(dist < sphereRadius);
 
 		rayStart += rayDir * (sphereRadius * 4.0);
 		rayDir = -rayDir;
 		landscapeHit = RaySphereIntersection(rayStart, rayDir, 
 											 sphereCentre, sphereRadius, 1e10,
 											 &m_mousePos3d);
-		//AppDebugAssert(landscapeHit);
+		//DEBUG_ASSERT(landscapeHit);
 	}
 }

@@ -35,14 +35,14 @@ FeedingTube::FeedingTube()
 
 	const char focusMarkerName[] = "MarkerFocus";
 	m_focusMarker = m_shape->m_rootFragment->LookupMarker( focusMarkerName );
-	AppReleaseAssert( m_focusMarker, "FeedingTube: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", focusMarkerName, m_shape->m_name );
+	ASSERT_TEXT( m_focusMarker, "FeedingTube: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", focusMarkerName, m_shape->m_name );
 }
 
 // *** Initialise
 void FeedingTube::Initialise( Building *_template )
 {
     Building::Initialise( _template );
-	AppDebugAssert(_template->m_type == Building::TypeFeedingTube);
+	DEBUG_ASSERT(_template->m_type == Building::TypeFeedingTube);
     m_receiverId = ((FeedingTube *) _template)->m_receiverId;
 }
 

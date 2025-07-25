@@ -94,7 +94,7 @@ bool W32InputDriver::getKeyInput( InputSpec const &spec, InputDetails &details )
 {
 
 	int button = spec.control_id;
-	AppDebugAssert( 0 <= button && button < KEY_MAX );
+	DEBUG_ASSERT( 0 <= button && button < KEY_MAX );
 	details.type = INPUT_TYPE_BOOL;
 
 	switch ( spec.condition ) {
@@ -337,7 +337,7 @@ LRESULT CALLBACK W32InputDriver::WndProc( HWND hWnd, UINT message,
 
 		case WM_KEYUP:
 		{
-			AppDebugAssert(wParam >= 0 && wParam < KEY_MAX);
+			DEBUG_ASSERT(wParam >= 0 && wParam < KEY_MAX);
 			if (g_keys[wParam] != 0)
 			{
 				m_keyNewDeltas[wParam] = -1;
@@ -348,7 +348,7 @@ LRESULT CALLBACK W32InputDriver::WndProc( HWND hWnd, UINT message,
 
         case WM_KEYDOWN:
         {
-            AppDebugAssert(wParam >= 0 && wParam < KEY_MAX);
+            DEBUG_ASSERT(wParam >= 0 && wParam < KEY_MAX);
 
 			if (g_keys[wParam] != 1)
 			{

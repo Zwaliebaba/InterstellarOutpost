@@ -110,7 +110,7 @@ void UpdateAdvanceTime()
       //g_predictionTime = 0.0;
     }
 
-    //AppDebugOut( "Change = %6.3f\n", g_predictionTime - prevPredictionTime );
+    //DebugTrace( "Change = %6.3f\n", g_predictionTime - prevPredictionTime );
   }
 }
 
@@ -157,7 +157,7 @@ void PrintAvailableMemory()
   unsigned totalMemory, unusedMemory;
   g_cachedSampleManager.GetMemoryUsage(totalMemory, unusedMemory);
 
-  AppDebugOut("Available Memory: %4u MB Physical, %4u MB Virtual. Sample Cache = %d MB (%d%% in use)\n", stat.dwAvailPhys / MB,
+  DebugTrace("Available Memory: %4u MB Physical, %4u MB Virtual. Sample Cache = %d MB (%d%% in use)\n", stat.dwAvailPhys / MB,
               stat.dwAvailVirtual / MB, totalMemory / MB, totalMemory == 0 ? 0 : (totalMemory - unusedMemory) * 100 / totalMemory);
 }
 #endif
@@ -662,7 +662,7 @@ void ReadInputPreferences()
   TextReader* inputPrefsReader = g_app->m_resource->GetTextReader(InputPrefs::GetSystemPrefsPath());
   if (inputPrefsReader)
   {
-    AppReleaseAssert(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: %s\n",
+    ASSERT_TEXT(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: %s\n",
                      InputPrefs::GetSystemPrefsPath().c_str());
     g_inputManager->parseInputPrefs(*inputPrefsReader);
     delete inputPrefsReader;
@@ -705,17 +705,13 @@ void Initialise(const char* _cmdLine)
     if (profileDir[0] != '\0')
     {
       CreateDirectoryRecursively(profileDir);
-
-      AppDebugLogPathPrefix(profileDir);
     }
-    else if (noProfile)
-      AppDebugLogPathPrefix("");
   }
 
 #ifdef DUMP_DEBUG_LOG
 		AppDebugOutRedirect("debug.txt");
 #endif
-  AppDebugOut("%s %s built %s\n", APP_NAME, APP_VERSION, __DATE__);
+  DebugTrace("%s %s built %s\n", APP_NAME, APP_VERSION, __DATE__);
 
   //
   // Initialise all our basic objects
@@ -733,7 +729,7 @@ void Initialise(const char* _cmdLine)
 
   double start = GetHighResTime();
   ReadInputPreferences();
-  AppDebugOut("Inits 12: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 12: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
   g_target = new TargetCursor();
@@ -748,17 +744,17 @@ void Initialise(const char* _cmdLine)
   {
     g_app->m_requestedLocationId = g_app->m_globalWorld->GetLocationId(startMap);
     GlobalLocation* gloc = g_app->m_globalWorld->GetLocation(g_app->m_requestedLocationId);
-    AppReleaseAssert(gloc, "Couldn't find location %s", startMap);
+    ASSERT_TEXT(gloc, "Couldn't find location %s", startMap);
     strcpy(g_app->m_requestedMap, gloc->m_mapFilename);
     strcpy(g_app->m_requestedMission, gloc->m_missionFilename);
   }
 
   g_app->m_renderer->SetOpenGLState();
 
-  AppDebugOut("Inits 13: %f\n", GetHighResTime() - start);
+  DebugTrace("Inits 13: %f\n", GetHighResTime() - start);
   start = GetHighResTime();
 
-  AppDebugOut("Initialisation took: %f seconds\n", GetHighResTime() - startInit);
+  DebugTrace("Initialisation took: %f seconds\n", GetHighResTime() - startInit);
 }
 
 void Finalise()
@@ -852,7 +848,7 @@ static void DoEnterLocation()
   if (loadingNew)
     g_app->m_location->Init(g_app->m_requestedMission, g_app->m_requestedMap);
 
-  AppDebugOut("Location Init: %f seconds\n", GetHighResTime() - t);
+  DebugTrace("Location Init: %f seconds\n", GetHighResTime() - t);
 
   GunTurret::SetupTeamShapes();
 
@@ -883,7 +879,7 @@ void EnterLocation()
   // m_loadingLocation is also set earlier when the game start message
   // is received, and prevents updates from being processed by the client
   g_app->m_loadingLocation = true;
-  AppDebugOut("Time at call to EnterLocation() = %f\n", GetHighResTime());
+  DebugTrace("Time at call to EnterLocation() = %f\n", GetHighResTime());
 
   g_loadingScreen->m_workQueue->Add(&DoEnterLocation);
   g_loadingScreen->Render();

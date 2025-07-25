@@ -122,12 +122,12 @@ void Armour::Begin()
 
     const char markerEntranceName[] = "MarkerEntrance";
     m_markerEntrance    = m_shape->m_rootFragment->LookupMarker( markerEntranceName );
-    AppReleaseAssert( m_markerEntrance, "Armour: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerEntranceName, m_shape->m_name );
+    ASSERT_TEXT( m_markerEntrance, "Armour: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerEntranceName, m_shape->m_name );
 
 	/*
     const char markerFlagName[] = "MarkerFlag";
     m_markerFlag        = m_shape->m_rootFragment->LookupMarker( markerFlagName );
-    AppReleaseAssert( m_markerFlag, "Armour: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerFlagName, m_shape->m_name );
+    ASSERT_TEXT( m_markerFlag, "Armour: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerFlagName, m_shape->m_name );
 	*/
 
     m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
@@ -244,7 +244,7 @@ void Armour::AdvanceToTargetPos()
 
 	Vector3 toTarget = m_wayPoint - m_pos;
 	toTarget.HorizontalAndNormalise();
-	double angle = iv_acos( toTarget * m_front );
+	double angle = acos( toTarget * m_front );
 
     Vector3 horizDif = (m_wayPoint - m_pos);
 	if ( (m_wayPoint - m_pos).Mag() > 10.0 )
@@ -1322,13 +1322,13 @@ void Armour::RRFindDropoffPoint( AI *_ai )
             Vector3 pos = b->m_pos;
             if( g_app->m_multiwinia->m_aiType > Multiwinia::AITypeEasy )
             {
-                pos.x += iv_cos(syncfrand(M_PI*2.0)) * 100.0;
-                pos.z += iv_sin(syncfrand(M_PI*2.0)) * 100.0;
+                pos.x += cos(syncfrand(M_PI*2.0)) * 100.0;
+                pos.z += sin(syncfrand(M_PI*2.0)) * 100.0;
                 while( !g_app->m_location->IsWalkable( pos, b->m_pos, true, false ) )
                 {
                     pos = b->m_pos;
-                    pos.x += iv_cos(syncfrand(M_PI*2.0)) * 100.0;
-                    pos.z += iv_sin(syncfrand(M_PI*2.0)) * 100.0;
+                    pos.x += cos(syncfrand(M_PI*2.0)) * 100.0;
+                    pos.z += sin(syncfrand(M_PI*2.0)) * 100.0;
                 }
             }
             AISetConversionPoint( pos );
@@ -1384,8 +1384,8 @@ void Armour::RunRocketRiotAI( AI *_ai )
                 Vector3 pos = rocket->m_pos;
                 if( g_app->m_multiwinia->m_aiType > Multiwinia::AITypeEasy )
                 {
-                    pos.x += iv_cos(syncfrand(M_PI*2.0)) * 100.0;
-                    pos.z += iv_sin(syncfrand(M_PI*2.0)) * 100.0;
+                    pos.x += cos(syncfrand(M_PI*2.0)) * 100.0;
+                    pos.z += sin(syncfrand(M_PI*2.0)) * 100.0;
                 }
                 AISetConversionPoint( pos );
             }
@@ -2013,11 +2013,11 @@ bool Armour::RayHit( Vector3 const &rayStart, Vector3 const &rayDir )
     double gameTime = g_gameTimer.GetGameTime();
 
     Vector3 predictedPos = m_pos;
-    predictedPos.y += iv_sin(gameTime + m_id.GetUniqueId() ) * 2;
+    predictedPos.y += sin(gameTime + m_id.GetUniqueId() ) * 2;
 
     Vector3 predictedUp = m_up;
-    predictedUp.x += iv_sin( (gameTime + m_id.GetUniqueId() ) * 2 ) * 0.05;
-    predictedUp.z += iv_cos( gameTime + m_id.GetUniqueId() ) * 0.05;
+    predictedUp.x += sin( (gameTime + m_id.GetUniqueId() ) * 2 ) * 0.05;
+    predictedUp.z += cos( gameTime + m_id.GetUniqueId() ) * 0.05;
 
     Vector3 predictedFront = m_front;
     Vector3 right = predictedUp ^ predictedFront;

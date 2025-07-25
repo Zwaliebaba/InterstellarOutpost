@@ -59,17 +59,17 @@ RadarDish::RadarDish()
 
   constexpr char dishName[] = "Dish";
   m_dish = m_shape->m_rootFragment->LookupFragment(dishName);
-  AppReleaseAssert(m_dish, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", dishName,
+  ASSERT_TEXT(m_dish, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", dishName,
                    m_shape->m_name);
 
   constexpr char upperMountName[] = "UpperMount";
   m_upperMount = m_shape->m_rootFragment->LookupFragment(upperMountName);
-  AppReleaseAssert(m_upperMount, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", upperMountName,
+  ASSERT_TEXT(m_upperMount, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", upperMountName,
                    m_shape->m_name);
 
   constexpr char focusMarkerName[] = "MarkerFocus";
   m_focusMarker = m_shape->m_rootFragment->LookupMarker(focusMarkerName);
-  AppReleaseAssert(m_focusMarker, "RadarDish: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", focusMarkerName,
+  ASSERT_TEXT(m_focusMarker, "RadarDish: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", focusMarkerName,
                    m_shape->m_name);
 }
 
@@ -183,7 +183,7 @@ bool RadarDish::Advance()
     Vector3 rotationAxis = currentFront ^ targetFront;
     rotationAxis.y /= 4.0;
     if (fabsf(rotationAxis.y) > M_PI / 3000.0)
-      m_upperMount->m_angVel.y = signf(rotationAxis.y) * iv_sqrt(fabsf(rotationAxis.y));
+      m_upperMount->m_angVel.y = signf(rotationAxis.y) * sqrt(fabsf(rotationAxis.y));
     else
     {
       m_horizontallyAligned = true;
@@ -325,7 +325,7 @@ Vector3 RadarDish::GetDishFront(double _predictionTime)
 
 void RadarDish::Aim(Vector3 _worldPos)
 {
-  AppDebugOut("Aiming radar dish at %f,%f,%f\n", _worldPos.x, _worldPos.y, _worldPos.z);
+  DebugTrace("Aiming radar dish at %f,%f,%f\n", _worldPos.x, _worldPos.y, _worldPos.z);
   if (m_validLinkList.Size() > 0)
   {
     bool found = false;

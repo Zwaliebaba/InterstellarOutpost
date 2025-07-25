@@ -139,7 +139,6 @@
 #define    INCLUDE_CRATES_BASIC
 #define    INCLUDE_CRATES_ADVANCED
 #define	   AUTHENTICATION_LEVEL	1	
-#define	   INCLUDE_CRATE_HELP_WINDOW
 
 #define    BLOCK_OLD_DARWINIA_OBJECTS
 
@@ -155,24 +154,6 @@
 #include <math.h>
 
 #define TEXTURE_EXTENSION "bmp"
-double iv_trunc_low_nibble(double x);
-
-// Macros to disambiguate overloaded functions in the C++ version of <math.h>
-double iv_atof(const char* str);
-#ifdef __cplusplus
-#define iv_sin(x)	 iv_trunc_low_nibble(sin(double(x)))
-#define iv_cos(x)	 iv_trunc_low_nibble(cos(double(x)))
-#define iv_tan(x)	 iv_trunc_low_nibble(tan(double(x)))
-#define iv_sqrt(x)	 iv_trunc_low_nibble(sqrt(double(x)))
-#define iv_pow(x, y) iv_trunc_low_nibble(pow(double(x), double(y)))
-#define iv_exp(x)	 iv_trunc_low_nibble(exp(double(x)))
-#define iv_log(x)	 iv_trunc_low_nibble(log(double(x)))
-#define iv_asin(x)	 iv_trunc_low_nibble(asin(double(x)))
-#define iv_acos(x)	 iv_trunc_low_nibble(acos(double(x)))
-#define iv_atan(x)	 iv_trunc_low_nibble(atan(double(x)))
-#endif
-
-inline double iv_abs(double x) { if (x >= 0.0) return x;	else return -x; }
 
 #if defined(TARGET_MSVC)
 #pragma warning( disable : 4244 4305 4800 4018 4996 )

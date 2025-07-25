@@ -17,7 +17,6 @@
 #include "chatinput_window.h"
 #include "helpandoptions_windows.h"
 #include "GameMenuWindow.h"
-#include "BuyNowModeButton.h"
 #include "CampaignButton.h"
 #include "DarwiniaModeButton.h"
 #include "FiltersPageButton.h"
@@ -108,10 +107,6 @@ UnicodeString GetColourName(int colourId)
   return UnicodeString();
 }
 
-// *************************
-// GameMenuWindow Class
-// *************************
-
 class GameMenuChatButton : public DarwiniaButton
 {
   public:
@@ -127,31 +122,6 @@ class GameMenuChatButton : public DarwiniaButton
 
       float x = realX;
       float y = realY + m_h;
-
-      //g_editorFont.BeginText2D();
-
-      /*if( !ChatInputWindow::IsChatVisible() )
-      {
-          bool renderMessage = true;
-          for( int i = 0; i < NUM_TEAMS; ++i )
-          {
-              if( g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeRemotePlayer )
-              {
-                  renderMessage = true;
-              }
-          }
-
-          if( renderMessage )
-          {
-              UnicodeString pressEnter = LANGUAGEPHRASE("multiwinia_lobbypresstotalk");
-              glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-              g_editorFont.SetRenderOutline( true );
-              g_editorFont.DrawText2D( x + fontSize, y - fontSize * 0.8f, fontSize, pressEnter );
-              glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-              g_editorFont.SetRenderOutline( false );
-              g_editorFont.DrawText2D( x + fontSize, y - fontSize * 0.8f, fontSize, pressEnter );
-          }
-      }*/
 
       glColor4f(0.0f, 0.0f, 0.0f, 1.0f * (200.0f / 255.0f));
       glEnable(GL_BLEND);
@@ -177,7 +147,6 @@ class GameMenuChatButton : public DarwiniaButton
 
       if (parent->m_chatMessages.Size() == 0)
       {
-        //g_editorFont.EndText2D();
         return;
       }
 
@@ -265,7 +234,6 @@ class GameMenuChatButton : public DarwiniaButton
               col.a = alpha;
               glColor4ubv(col.GetData());
               g_editorFont.SetRenderOutline(false);
-              //                g_editorFont.DrawText2D( x, y, fontSize, *wrapped->GetData(j) );
               g_editorFont.DrawText2D(x, y, fontSize, *wrapped->GetData(j));
               y -= fontSize * 1.1f;
 
@@ -275,20 +243,11 @@ class GameMenuChatButton : public DarwiniaButton
                 break;
               }
             }
-            //y -= (fontSize * 1.1f) * wrapped->Size();
             boxHeight += (fontSize * 1.2f) * wrapped->Size();
           }
           wrapped->EmptyAndDelete();
           delete wrapped;
         }
-
-        /*if( alphaTime > 60.0f )
-        {
-            ChatMessage *m = parent->m_chatMessages[i];
-            parent->m_chatMessages.RemoveData(i);
-            delete m;
-            --i;
-        }*/
 
         if (maxed)
         {
@@ -408,17 +367,10 @@ GameMenuWindow::~GameMenuWindow() { m_chatMessages.EmptyAndDelete(); }
 void GameMenuWindow::PreloadTextures()
 {
   static const char* textureNames[] = {
-    "icons/button_b.bmp",
-    "icons/button_lb_shadow.bmp",
-    "icons/button_rb_shadow.bmp",
-    "icons/button_lb.bmp",
-    "icons/button_rb.bmp",
-    "icons/button_a.bmp",
-    "textures/interface_blur.bmp",
-    "sprites/darwinian.bmp",
-    "mwhelp/gear." TEXTURE_EXTENSION,
-    "textures/laser.bmp",
-    "textures/clouds.bmp",
+    "textures\\interface_blur.bmp",
+    "sprites\\darwinian.bmp",
+    "textures\\laser.bmp",
+    "textures\\clouds.bmp",
     nullptr,
   };
 
@@ -670,7 +622,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
       }
       else
       {
-        AppDebugOut("Game Menu: Failed to start game due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
+        DebugTrace("Game Menu: Failed to start game due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
                     static_cast<int>(m_gameType), static_cast<int>(m_requestedMapId));
       }
     }
@@ -681,7 +633,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
 
   if (g_app->m_globalWorld->m_myTeamId != 255 || g_app->m_spectator)
   {
-    AppDebugOut("Setting up MP page\n");
+    DebugTrace("Setting up MP page\n");
     SetupMultiplayerPage(m_waitingGameType);
     m_waitingGameType = -1;
     m_waitingForTeamID = false;
@@ -695,7 +647,7 @@ void GameMenuWindow::UpdateGameConnectingPage()
     //m_clickGameType = m_gameType;
     m_newPage = PageGameSetup;
 
-    AppDebugOut("------------------> Been disconnected\n");
+    DebugTrace("------------------> Been disconnected\n");
   }
   else
   {
@@ -1145,7 +1097,7 @@ void GameMenuWindow::JoinServer(int _serverNumber)
   char localIp[256];
   int localPort;
   bool haveIdentity = g_app->m_clientToServer->GetIdentity(localIp, &localPort);
-  char* serverIp = server->GetDataString(NET_METASERVER_IP);
+  auto serverIp = server->GetDataString(NET_METASERVER_IP);
   int serverPort = server->HasData(NET_METASERVER_PORT) ? server->GetDataInt(NET_METASERVER_PORT) : -1;
 
   if (haveIdentity && stricmp(serverIp, localIp) == 0)
@@ -1181,14 +1133,13 @@ void GameMenuWindow::JoinServerAsSpectator(int _serverNumber)
   m_bSpectator = true;
   Directory* server = m_serverList->GetData(_serverNumber);
 
-  if (m_joinServer)
-    delete m_joinServer;
+  delete m_joinServer;
   m_joinServer = new Directory(*server);
 
   char localIp[256];
   int localPort;
   bool haveIdentity = g_app->m_clientToServer->GetIdentity(localIp, &localPort);
-  char* serverIp = server->GetDataString(NET_METASERVER_IP);
+  auto serverIp = server->GetDataString(NET_METASERVER_IP);
   int serverPort = server->GetDataInt(NET_METASERVER_PORT);
 
   if (haveIdentity && stricmp(serverIp, localIp) == 0)
@@ -1408,7 +1359,7 @@ void GameMenuWindow::UpdateJoinGamePage()
       Directory* server = m_serverList->GetData(i);
       GameServerButton* button = m_serverButtons.GetData(i);
 
-      // AppDebugOut( "Processing server result %d\n", i );
+      // DebugTrace( "Processing server result %d\n", i );
 
       int gameMode = server->GetDataChar(NET_METASERVER_GAMEMODE);
       int mapCrc = server->GetDataInt(NET_METASERVER_MAPCRC);
@@ -1568,7 +1519,6 @@ void GameMenuWindow::RenderBigDarwinian()
   Vector3 right(1, 0, 0);
   float size = w * 0.3f;
 
-  //centrePos += Vector3( sinf(GetHighResTime()) * 5, 0, cosf(GetHighResTime()) + sinf(GetHighResTime()) * 4);
   size += sinf(GetHighResTime()) * 5;
 
   up.RotateAroundY(0.2f);
@@ -1581,7 +1531,7 @@ void GameMenuWindow::RenderBigDarwinian()
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("sprites/darwinian.bmp"));
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("sprites\\darwinian.bmp"));
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
 
   glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
@@ -1631,7 +1581,7 @@ void GameMenuWindow::RenderBigDarwinian()
 
   size = w * 0.6f;
 
-  int texId = g_app->m_resource->GetTexture("mwhelp/gear." TEXTURE_EXTENSION);
+  int texId = g_app->m_resource->GetTexture("mwhelp\\gear." TEXTURE_EXTENSION);
 
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, texId);
@@ -2031,7 +1981,7 @@ void GameMenuWindow::RenderErrorDialogue()
 
 void GameMenuWindow::SetupNewPage(int _page)
 {
-  AppDebugOut("Setting up page: %s (%d) \n", s_pageNames[_page], _page);
+  DebugTrace("Setting up page: %s (%d) \n", s_pageNames[_page], _page);
 
   Remove();
   if (m_scrollBar)
@@ -2119,7 +2069,7 @@ void GameMenuWindow::SetupNewPage(int _page)
       break;
     case PageWaitForGameToStart:
       break;
-    default: AppReleaseAssert(false, "Game menu invalid page (%d)", _page);
+    default: ASSERT_TEXT(false, "Game menu invalid page (%d)", _page);
   }
 
   if (g_app->m_gameMenu->m_menuCreated && !m_reloadPage)
@@ -2214,7 +2164,7 @@ void GameMenuWindow::SetupMainPage()
   {
     if (latestVersion->HasData(NET_METASERVER_DATA_LATESTVERSION))
     {
-      char* latestVersionString = latestVersion->GetDataString(NET_METASERVER_DATA_LATESTVERSION);
+      auto latestVersionString = latestVersion->GetDataString(NET_METASERVER_DATA_LATESTVERSION);
       if (strcmp(latestVersionString, APP_VERSION) != 0)
       {
         auto updates = new UpdatePageButton();
@@ -2233,18 +2183,6 @@ void GameMenuWindow::SetupMainPage()
   credits->m_fontSize = fontSize;
   RegisterButton(credits);
   m_buttonOrder.PutData(credits);
-
-  // Buy now 
-
-  if (IS_DEMO)
-  {
-    button = new BuyNowModeButton();
-    button->SetShortProperties("multiwinia_menu_buyfullgame", buttonX, yPos += buttonH + gap, buttonW, buttonH,
-                               LANGUAGEPHRASE("multiwinia_menu_buyfullgame"));
-    button->m_fontSize = fontSize;
-    RegisterButton(button);
-    m_buttonOrder.PutData(button);
-  }
 
   yPos = leftY + leftH - buttonH * 2;
 
@@ -2545,7 +2483,7 @@ void GameMenuWindow::UpdateMainPage()
       updateFound = true;
       if (latestVersion->HasData(NET_METASERVER_DATA_LATESTVERSION))
       {
-        char* latestVersionString = latestVersion->GetDataString(NET_METASERVER_DATA_LATESTVERSION);
+        auto latestVersionString = latestVersion->GetDataString(NET_METASERVER_DATA_LATESTVERSION);
         if (strcmp(latestVersionString, APP_VERSION) != 0)
           SetupNewPage(PageMain);
       }
@@ -2794,21 +2732,6 @@ void GameMenuWindow::SetupGameSelectPage()
                            UnicodeString());
   info->m_fontSize = fontSmall;
   RegisterButton(info);
-
-  //
-  // Preload big images to avoid laggy interface
-
-  for (int i = 0; i < Multiwinia::s_gameBlueprints.Size(); ++i)
-  {
-    char fullFilename[256];
-    sprintf(fullFilename, "mwhelp/mode_%s." TEXTURE_EXTENSION, Multiwinia::s_gameBlueprints[i]->m_name);
-    strlwr(fullFilename);
-    if (g_app->m_resource->DoesTextureExist(fullFilename))
-    {
-      //AppDebugOut( "Preloading %s\n", fullFilename );
-      g_app->m_resource->GetTexture(fullFilename, false, false);
-    }
-  }
 }
 
 void GameMenuWindow::SetupGameConnectingPage()
@@ -3101,7 +3024,7 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
 
   int gameType = _gameType;
 
-  AppReleaseAssert(0 <= gameType && gameType < MAX_GAME_TYPES && g_app->m_gameMenu->m_maps[gameType].ValidIndex( mapId ),
+  ASSERT_TEXT(0 <= gameType && gameType < MAX_GAME_TYPES && g_app->m_gameMenu->m_maps[gameType].ValidIndex( mapId ),
                    "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
                    gameType, mapId, g_app->m_requestedMap);
   MapData* md = g_app->m_gameMenu->m_maps[gameType][mapId];
@@ -3151,7 +3074,7 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
 	mapId = m_localSelectedLevel;
 	if( mapId == -1 ) mapId = m_requestedMapId;
 
-	AppReleaseAssert( 0 <= gameType && gameType < MAX_GAME_TYPES &&
+	ASSERT_TEXT( 0 <= gameType && gameType < MAX_GAME_TYPES &&
 	                  g_app->m_gameMenu->m_maps[gameType].ValidIndex( mapId ), 
 	                  "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
 	                  gameType, mapId, g_app->m_requestedMap );
@@ -3209,7 +3132,7 @@ void GameMenuWindow::SetupResearchPage()
 
 void GameMenuWindow::PreloadThumbnails()
 {
-  AppDebugOut("GameMenuWindow - Starting to preload thumbnails.\n");
+  DebugTrace("GameMenuWindow - Starting to preload thumbnails.\n");
   int gameType = m_settingUpCustomGame ? m_customGameType : m_gameType;
 
   if (gameType < 0 || gameType >= MAX_GAME_TYPES)
@@ -3237,11 +3160,11 @@ void GameMenuWindow::PreloadThumbnails()
 
 void GameMenuWindow::SetupMapSelectPage()
 {
-  AppDebugOut("Begin Caching Thumbnails - %f\n", GetHighResTime());
+  DebugTrace("Begin Caching Thumbnails - %f\n", GetHighResTime());
   g_loadingScreen->m_workQueue->Add(&GameMenuWindow::PreloadThumbnails, this);
-  AppDebugOut("Starting rendering the loading screen - %f\n", GetHighResTime());
+  DebugTrace("Starting rendering the loading screen - %f\n", GetHighResTime());
   g_loadingScreen->Render();
-  AppDebugOut("End Caching Thumbnails - %f\n", GetHighResTime());
+  DebugTrace("End Caching Thumbnails - %f\n", GetHighResTime());
   //g_app->m_renderer->StartMenuTransition();
 
   if (m_clickGameType != -1 && m_gameType != m_clickGameType && !m_settingUpCustomGame)
@@ -3520,7 +3443,7 @@ void GameMenuWindow::SetupAdvancedOptionsPage()
 
     //yPos+=buttonH + gap;
 
-    AppReleaseAssert(
+    ASSERT_TEXT(
       0 <= m_gameType && m_gameType < MAX_GAME_TYPES && g_app->m_gameMenu->m_maps[m_gameType].ValidIndex( m_requestedMapId ),
       "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
       static_cast<int>(m_gameType), static_cast<int>(m_requestedMapId), g_app->m_requestedMap);
@@ -3662,21 +3585,6 @@ void GameMenuWindow::SetupSPDemoPage()
                            UnicodeString());
   info->m_fontSize = fontSmall * 1.2f;
   RegisterButton(info);
-
-  //
-  // Preload big images to avoid laggy interface
-
-  for (int i = 0; i < Multiwinia::s_gameBlueprints.Size(); ++i)
-  {
-    char fullFilename[256];
-    sprintf(fullFilename, "mwhelp/mode_%s." TEXTURE_EXTENSION, Multiwinia::s_gameBlueprints[i]->m_name);
-    strlwr(fullFilename);
-    if (g_app->m_resource->DoesTextureExist(fullFilename))
-    {
-      //AppDebugOut( "Preloading %s\n", fullFilename );
-      g_app->m_resource->GetTexture(fullFilename, false, false);
-    }
-  }
 }
 
 void GameMenuWindow::SetupBuyMePage()

@@ -27,7 +27,7 @@ Lander::Lander()
     m_type = Entity::TypeLander;
 
     m_shape = g_app->m_resource->GetShape( "lander.shp" );
-    AppDebugAssert( m_shape );
+    DEBUG_ASSERT( m_shape );
 }
 
 bool Lander::Advance( Unit *_unit )

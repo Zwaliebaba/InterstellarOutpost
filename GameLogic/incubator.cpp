@@ -38,27 +38,27 @@ Incubator::Incubator()
 
     const char spiritCentreName[] = "MarkerSpirits";
     m_spiritCentre  = m_shape->m_rootFragment->LookupMarker( spiritCentreName );
-    AppReleaseAssert( m_spiritCentre, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritCentreName, m_shape->m_name );
+    ASSERT_TEXT( m_spiritCentre, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritCentreName, m_shape->m_name );
 
     const char exitName[] = "MarkerExit";
     m_exit          = m_shape->m_rootFragment->LookupMarker( exitName );
-    AppReleaseAssert( m_exit, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", exitName, m_shape->m_name );
+    ASSERT_TEXT( m_exit, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", exitName, m_shape->m_name );
 
     const char dockName[] = "MarkerDock";
     m_dock          = m_shape->m_rootFragment->LookupMarker( dockName );
-    AppReleaseAssert( m_dock, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", dockName, m_shape->m_name );
+    ASSERT_TEXT( m_dock, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", dockName, m_shape->m_name );
 
     const char spiritEntrance0Name[] = "MarkerSpiritIncoming0";
     m_spiritEntrance[0] = m_shape->m_rootFragment->LookupMarker( spiritEntrance0Name );
-    AppReleaseAssert( m_spiritEntrance[0], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance0Name, m_shape->m_name );
+    ASSERT_TEXT( m_spiritEntrance[0], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance0Name, m_shape->m_name );
 
     const char spiritEntrance1Name[] = "MarkerSpiritIncoming1";
     m_spiritEntrance[1] = m_shape->m_rootFragment->LookupMarker( spiritEntrance1Name );
-    AppReleaseAssert( m_spiritEntrance[1], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance1Name, m_shape->m_name );
+    ASSERT_TEXT( m_spiritEntrance[1], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance1Name, m_shape->m_name );
 
     const char spiritEntrance2Name[] = "MarkerSpiritIncoming2";
     m_spiritEntrance[2] = m_shape->m_rootFragment->LookupMarker( spiritEntrance2Name );
-    AppReleaseAssert( m_spiritEntrance[2], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance2Name, m_shape->m_name );
+    ASSERT_TEXT( m_spiritEntrance[2], "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritEntrance2Name, m_shape->m_name );
 
     m_spirits.SetStepSize( 20 );
 }

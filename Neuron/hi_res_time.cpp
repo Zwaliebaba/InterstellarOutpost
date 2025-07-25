@@ -1,14 +1,6 @@
 #include "pch.h"
-
-#define WIN32_LEAN_AND_MEAN
-#include <Windows.h>
-
-#include <math.h>
-#include "main.h"
-
 #include "hi_res_time.h"
 
-static unsigned int g_ticksPerSec = 0;
 static double g_tickInterval = 1.0;
 static double g_lastGetHighResTime = 0.0;
 static double g_timeShift = 0.0;

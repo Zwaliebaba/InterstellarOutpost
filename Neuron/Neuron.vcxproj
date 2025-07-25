@@ -26,11 +26,8 @@
     <ClCompile Include="clienttoserver.cpp" />
     <ClCompile Include="control_bindings.cpp" />
     <ClCompile Include="control_types.cpp" />
-    <ClCompile Include="debug_fog_logging.cpp" />
-    <ClCompile Include="debug_logging.cpp" />
     <ClCompile Include="debug_render.cpp" />
     <ClCompile Include="debug_utils.cpp" />
-    <ClCompile Include="demo_limitations.cpp" />
     <ClCompile Include="directory.cpp" />
     <ClCompile Include="eclbutton.cpp" />
     <ClCompile Include="eclipse.cpp" />
@@ -40,7 +37,6 @@
     <ClCompile Include="FileSys.cpp" />
     <ClCompile Include="filesys_utils.cpp" />
     <ClCompile Include="file_paths.cpp" />
-    <ClCompile Include="file_system.cpp" />
     <ClCompile Include="FixedPipeline.cpp" />
     <ClCompile Include="ftp_manager.cpp" />
     <ClCompile Include="generic.cpp" />
@@ -54,7 +50,6 @@
     <ClCompile Include="inputdriver_conjoin.cpp" />
     <ClCompile Include="inputdriver_idle.cpp" />
     <ClCompile Include="inputdriver_invert.cpp" />
-    <ClCompile Include="inputdriver_pipe.cpp" />
     <ClCompile Include="inputdriver_prefs.cpp" />
     <ClCompile Include="inputdriver_simple.cpp" />
     <ClCompile Include="inputdriver_value.cpp" />
@@ -62,21 +57,17 @@
     <ClCompile Include="inputfilter.cpp" />
     <ClCompile Include="inputfiltermanager.cpp" />
     <ClCompile Include="inputfilterspec.cpp" />
-    <ClCompile Include="inputfilter_direction.cpp" />
     <ClCompile Include="inputfilter_withdelta.cpp" />
     <ClCompile Include="inputspec.cpp" />
     <ClCompile Include="input_types.cpp" />
     <ClCompile Include="invert_matrix.cpp" />
     <ClCompile Include="keynames.cpp" />
     <ClCompile Include="language_table.cpp" />
-    <ClCompile Include="listener.cpp" />
     <ClCompile Include="matchmaker.cpp" />
-    <ClCompile Include="math_stubs.cpp" />
     <ClCompile Include="math_utils.cpp" />
     <ClCompile Include="matrix33.cpp" />
     <ClCompile Include="matrix34.cpp" />
     <ClCompile Include="metaserver.cpp" />
-    <ClCompile Include="mouse_cursor.cpp" />
     <ClCompile Include="movement2d.cpp" />
     <ClCompile Include="networkvalue.cpp" />
     <ClCompile Include="network_quality.cpp" />
@@ -170,10 +161,8 @@
     <ClInclude Include="control_types.h" />
     <ClInclude Include="darray.h" />
     <ClInclude Include="Debug.h" />
-    <ClInclude Include="debug_logging.h" />
     <ClInclude Include="debug_render.h" />
     <ClInclude Include="debug_utils.h" />
-    <ClInclude Include="demo_limitations.h" />
     <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="directory.h" />
     <ClInclude Include="DirectXHelper.h" />
@@ -186,7 +175,6 @@
     <ClInclude Include="FileSys.h" />
     <ClInclude Include="filesys_utils.h" />
     <ClInclude Include="file_paths.h" />
-    <ClInclude Include="file_system.h" />
     <ClInclude Include="FixedPipeline.h" />
     <ClInclude Include="float_vector3.h" />
     <ClInclude Include="ftp_manager.h" />
@@ -204,7 +192,6 @@
     <ClInclude Include="inputdriver_conjoin.h" />
     <ClInclude Include="inputdriver_idle.h" />
     <ClInclude Include="inputdriver_invert.h" />
-    <ClInclude Include="inputdriver_pipe.h" />
     <ClInclude Include="inputdriver_prefs.h" />
     <ClInclude Include="inputdriver_simple.h" />
     <ClInclude Include="inputdriver_value.h" />
@@ -212,7 +199,6 @@
     <ClInclude Include="inputfilter.h" />
     <ClInclude Include="inputfiltermanager.h" />
     <ClInclude Include="inputfilterspec.h" />
-    <ClInclude Include="inputfilter_direction.h" />
     <ClInclude Include="inputfilter_withdelta.h" />
     <ClInclude Include="inputspec.h" />
     <ClInclude Include="inputspeclist.h" />
@@ -221,11 +207,9 @@
     <ClInclude Include="keydefs.h" />
     <ClInclude Include="keynames.h" />
     <ClInclude Include="language_table.h" />
-    <ClInclude Include="listener.h" />
     <ClInclude Include="llist.h" />
     <ClInclude Include="map_utils.h" />
     <ClInclude Include="matchmaker.h" />
-    <ClInclude Include="math_stubs.h" />
     <ClInclude Include="math_utils.h" />
     <ClInclude Include="matrix33.h" />
     <ClInclude Include="matrix34.h" />
@@ -233,7 +217,6 @@
     <ClInclude Include="metaserver.h" />
     <ClInclude Include="metaserver_defines.h" />
     <ClInclude Include="metaserver_defines_old.h" />
-    <ClInclude Include="mouse_cursor.h" />
     <ClInclude Include="movement2d.h" />
     <ClInclude Include="networkvalue.h" />
     <ClInclude Include="network_defines.h" />

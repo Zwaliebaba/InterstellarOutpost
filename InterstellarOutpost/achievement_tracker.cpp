@@ -33,7 +33,7 @@ AchievementTracker::AchievementTracker()
 	TextReader *in = g_app->m_resource->GetTextReader( ACHIEVEMENT_LEVEL_ENUM );
 	if( !in )
 	{
-		AppDebugOut("Failed to load level_enum.txt\n");
+		DebugTrace("Failed to load level_enum.txt\n");
 	}
 	else if( *in )
 	{
@@ -54,7 +54,7 @@ unsigned char AchievementTracker::GetViralAchievementMask()
 {
 	unsigned char ret = 0;
 	if( m_isMasterPlayer ) ret |= VIRAL_MASTER_ACHIEVEMENT_MASK;
-	AppDebugOut("Viral achievement mask is %d\n", ret);
+	DebugTrace("Viral achievement mask is %d\n", ret);
 	return ret;
 }
 
@@ -143,7 +143,7 @@ int AchievementTracker::GetCurrentLevelId()
 
 	if( levelId == -1 )
 	{
-		AppDebugOut("Failed to get level id for %s\n", levelFile->m_mapFilename);
+		DebugTrace("Failed to get level id for %s\n", levelFile->m_mapFilename);
 	}
 
 	return levelId;
@@ -154,7 +154,7 @@ const char *AchievementTracker::GetLevelName( int _id ) const
 	LevelListReverseMap::const_iterator i = m_levelListReverse.find( _id );
 	if( i == m_levelListReverse.end() )
 	{
-		AppDebugOut("AchievementTracker::GetLevelName(%d) - no such level id.\n", _id );
+		DebugTrace("AchievementTracker::GetLevelName(%d) - no such level id.\n", _id );
 		return NULL;
 	}
 	else

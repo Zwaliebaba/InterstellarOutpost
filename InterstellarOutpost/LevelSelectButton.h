@@ -17,7 +17,7 @@ public:
 
 		if( main->m_gameType < 0 || main->m_gameType >= MAX_GAME_TYPES || !g_app->m_gameMenu->m_maps[main->m_gameType].ValidIndex( m_levelIndex ) )
 		{
-			AppDebugOut( "Game Menu: Failed to select level due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
+			DebugTrace( "Game Menu: Failed to select level due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
 			             (int) main->m_gameType, m_levelIndex );
 			return;
 		}

@@ -26,11 +26,11 @@ class PrologueButton : public GameMenuButton
       if (gloc == nullptr)
       {
         // Soft message better than hard crash
-        AppDebugOut("Failed to find launchpad level in the global world.\n");
+        DebugTrace("Failed to find launchpad level in the global world.\n");
         return;
       }
 
-      AppReleaseAssert(gloc != NULL, "Unable to find launchpad level in the global world.");
+      ASSERT_TEXT(gloc != NULL, "Unable to find launchpad level in the global world.");
 
       strcpy(g_app->m_requestedMap, gloc->m_mapFilename);
       strcpy(g_app->m_requestedMission, gloc->m_missionFilename);
@@ -38,7 +38,7 @@ class PrologueButton : public GameMenuButton
 
     void MouseUp() override
     {
-      AppDebugOut("Prologue Button Pressed. Time = %f\n", GetHighResTime());
+      DebugTrace("Prologue Button Pressed. Time = %f\n", GetHighResTime());
       GameMenuButton::MouseUp();
 
       g_app->m_loadingLocation = true;

@@ -1,63 +1,45 @@
 #include "pch.h"
-
-#include "net_lib.h"
-#include "net_mutex.h"
-#include "net_socket.h"
-#include "net_socket_listener.h"
-#include "net_thread.h"
-#include "net_udp_packet.h"
-
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "input.h"
-#include "network_stream.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "string_utils.h"
-
+#include "clienttoserver.h"
 #include <strstream>
-#include <time.h>
-
+#include "GameMenuWindow.h"
+#include "achievement_tracker.h"
 #include "app.h"
-#include "demo_limitations.h"
+#include "armour.h"
+#include "authentication.h"
+#include "debug_utils.h"
+#include "ftp_manager.h"
 #include "game_menu.h"
+#include "generic.h"
 #include "global_world.h"
-#include "global_world.h"
+#include "hi_res_time.h"
+#include "iframe.h"
+#include "input.h"
+#include "laserfence.h"
 #include "location.h"
 #include "main.h"
 #include "markersystem.h"
-#include "multiwinia.h"
-#include "particle_system.h"
-#include "taskmanager.h"
-#include "team.h"
-
-#include "armour.h"
-#include "engineer.h"
-#include "factory.h"
-#include "laserfence.h"
-#include "officer.h"
-#include "radardish.h"
-#include "shaman.h"
-
-#include "clienttoserver.h"
-#include "ftp_manager.h"
-#include "generic.h"
-#include "iframe.h"
-#include "network_defines.h"
-#include "server.h"
-#include "servertoclientletter.h"
-
-#include "authentication.h"
 #include "matchmaker.h"
 #include "metaserver.h"
-#include "work_queue.h"
-
 #include "metaserver_defines.h"
-
-#include "GameMenuWindow.h"
-
-#include "achievement_tracker.h"
+#include "multiwinia.h"
+#include "net_lib.h"
+#include "net_mutex.h"
+#include "net_socket_listener.h"
+#include "net_udp_packet.h"
+#include "network_defines.h"
+#include "network_stream.h"
+#include "officer.h"
+#include "particle_system.h"
+#include "preferences.h"
+#include "radardish.h"
+#include "random_number.h"
+#include "server.h"
+#include "servertoclientletter.h"
+#include "shaman.h"
+#include "string_utils.h"
+#include "taskmanager.h"
+#include "team.h"
+#include "work_queue.h"
 
 //#define NETWORKQUALITY_TESTING
 
@@ -67,10 +49,6 @@
 
 static NetCallBackRetType ClientToServerListenCallback(NetUdpPacket* udpdata)
 {
-  static int s_bytesReceived = 0;
-  static double s_timer = 0.0;
-  static double s_interval = 5.0;
-
   if (udpdata)
   {
     NetIpAddress* fromAddr = &udpdata->m_clientAddress;
@@ -84,7 +62,7 @@ static NetCallBackRetType ClientToServerListenCallback(NetUdpPacket* udpdata)
       g_app->m_clientToServer->ReceiveLetter(letter, udpdata->m_length);
     else
     {
-      AppDebugOut("Client received bogus data, discarded (1)\n");
+      DebugTrace("Client received bogus data, discarded (1)\n");
       delete letter;
     }
 
@@ -97,7 +75,7 @@ static NetCallBackRetType ClientToServerListenCallback(NetUdpPacket* udpdata)
 static void ListenThread()
 {
   NetRetCode retCode = g_app->m_clientToServer->m_listener->StartListening(ClientToServerListenCallback);
-  AppDebugAssert(retCode == NetOk);
+  DEBUG_ASSERT(retCode == NetOk);
 }
 
 ClientToServer::ClientToServer()
@@ -164,8 +142,8 @@ void ClientToServer::OpenConnections()
 
   if (result != NetOk && port != 0)
   {
-    AppDebugOut("Client failed to bind to port %d\n", port);
-    AppDebugOut("Client looking for any available port number...\n");
+    DebugTrace("Client failed to bind to port %d\n", port);
+    DebugTrace("Client looking for any available port number...\n");
     delete m_listener;
 
     m_listener = new NetSocketListener(0, "ClientToServer");
@@ -178,7 +156,7 @@ void ClientToServer::OpenConnections()
 
   if (result != NetOk)
   {
-    AppDebugOut("ERROR : Client failed to bind to open Listener\n");
+    DebugTrace("ERROR : Client failed to bind to open Listener\n");
     delete m_listener;
     m_listener = nullptr;
     return;
@@ -191,7 +169,7 @@ void ClientToServer::OpenConnections()
     m_listenThread = new WorkQueue;
   m_listenThread->Add(&ListenThread);
 
-  AppDebugOut("Client listening on port %d\n", GetLocalPort());
+  DebugTrace("Client listening on port %d\n", GetLocalPort());
 }
 
 ClientToServer::~ClientToServer()
@@ -297,7 +275,7 @@ void ClientToServer::AdvanceSender()
     if (m_connectionState > StateDisconnected)
     {
       Directory* letter = m_outbox[0];
-      AppDebugAssert(letter);
+      DEBUG_ASSERT(letter);
 
       letter->CreateData(NET_DARWINIA_LASTSEQID, m_lastValidSequenceIdFromServer);
 
@@ -325,9 +303,9 @@ void ClientToServer::AdvanceSender()
 #endif
 
         if (result != NetOk)
-          AppDebugOut("CLIENT write data bad result %d\n", static_cast<int>(result));
+          DebugTrace("CLIENT write data bad result %d\n", static_cast<int>(result));
         if (writtenData != 0 && writtenData < letterSize)
-          AppDebugOut("CLIENT wrote less data than requested\n");
+          DebugTrace("CLIENT wrote less data than requested\n");
 
         int totalSize = letterSize + UDP_HEADER_SIZE;
         s_bytesSent += totalSize;
@@ -335,7 +313,7 @@ void ClientToServer::AdvanceSender()
         if (totalSize > s_largest)
         {
           s_largest = totalSize;
-          AppDebugOut("CLIENT: Largest datagram sent : %d bytes\n", s_largest);
+          DebugTrace("CLIENT: Largest datagram sent : %d bytes\n", s_largest);
 #ifdef TARGET_DEBUG
 					letter->DebugPrint(0);
 #endif
@@ -406,7 +384,7 @@ void ClientToServer::Advance()
       char authKey[256];
       Authentication_GetKey(authKey);
 
-      AppAssert(m_serverIp);
+      ASSERT(m_serverIp);
       Directory ourDetails;
 
       ourDetails.CreateData(NET_METASERVER_GAMENAME, APP_NAME);
@@ -415,11 +393,11 @@ void ClientToServer::Advance()
       ourDetails.CreateData(NET_METASERVER_IP, ourIp);
       ourDetails.CreateData(NET_METASERVER_PORT, ourPort);
 
-      AppDebugOut("Our details: %s:%d\n", ourIp, ourPort);
+      DebugTrace("Our details: %s:%d\n", ourIp, ourPort);
       MatchMaker_RequestConnection(m_listener, m_serverIp, m_serverPort, &ourDetails);
     }
     else
-      AppDebugOut("CLIENT identity unknown.\n");
+      DebugTrace("CLIENT identity unknown.\n");
 
     // Attempt to connect directly
     auto letter = new Directory();
@@ -461,7 +439,7 @@ void ClientToServer::Advance()
 
 			if(m_connectionAttempts >= CTOS_MAX_CONNECTION_ATTEMPTS)
 			{
-				AppDebugOut("CLIENT has exceeded maximum connection attempts.\n" );
+				DebugTrace("CLIENT has exceeded maximum connection attempts.\n" );
 				m_connectionState = StateDisconnected;
 				return;
 
@@ -473,7 +451,7 @@ void ClientToServer::Advance()
 
     //if(m_connectionAttempts >= CTOS_MAX_CONNECTION_ATTEMPTS)
     //{
-    //	AppDebugOut("CLIENT has exceeded maximum connection attempts.\n" );
+    //	DebugTrace("CLIENT has exceeded maximum connection attempts.\n" );
     //	m_connectionState = StateDisconnected;
     //	return;
 
@@ -513,7 +491,7 @@ void ClientToServer::Advance()
 
       if (timeNow > m_retryTimerSlow)
       {
-        AppDebugOut("Requesting send viral achievement mask\n");
+        DebugTrace("Requesting send viral achievement mask\n");
         RequestSendViralPlayerAchievements(teamId);
       }
 
@@ -616,7 +594,7 @@ Directory* ClientToServer::GetNextLetter()
     }
     else if (seqId < g_lastProcessedSequenceId + 1)
     {
-      AppDebugOut("Dropping duplicate letter %d (LPSID = %d)\n", seqId, g_lastProcessedSequenceId);
+      DebugTrace("Dropping duplicate letter %d (LPSID = %d)\n", seqId, g_lastProcessedSequenceId);
       // This is a duplicate old letter, throw it away
       m_inbox.RemoveData(0);
       delete letter;
@@ -666,7 +644,7 @@ void ClientToServer::DebugPrintInbox()
     Directory* thisLetter = m_inbox[i];
     int thisSeqId = thisLetter->GetDataInt(NET_DARWINIA_SEQID);
 
-    AppDebugOut("inbox[%d] = seq id %d\n", i, thisSeqId);
+    DebugTrace("inbox[%d] = seq id %d\n", i, thisSeqId);
   }
   m_inboxMutex->Lock();
 }
@@ -710,7 +688,7 @@ void ClientToServer::ReceiveLetter(Directory* letter, int _bandwidthUsed)
 
   if (strcmp(letter->m_name, NET_DARWINIA_MESSAGE) != 0 || !letter->HasData(NET_DARWINIA_SEQID, DIRECTORY_TYPE_INT))
   {
-    AppDebugOut("Client received bogus data, discarded (2)\n");
+    DebugTrace("Client received bogus data, discarded (2)\n");
     delete letter;
     return;
   }
@@ -824,17 +802,17 @@ void ClientToServer::ReceiveLetter(Directory* letter, int _bandwidthUsed)
     m_lastValidSequenceIdFromServer = max(m_lastValidSequenceIdFromServer, thisSeqId);
     //if( old != m_lastValidSequenceIdFromServer )
     //{
-    //	AppDebugOut("lastValidSequenceId: %d => %d (lastProcessed = %d, thisSeqId = %d). m_clientId = %d\n", 
+    //	DebugTrace("lastValidSequenceId: %d => %d (lastProcessed = %d, thisSeqId = %d). m_clientId = %d\n", 
     //		old, m_lastValidSequenceIdFromServer, g_lastProcessedSequenceId, thisSeqId, m_clientId );
     //}
 
     if (thisLetter->m_subDirectories.Size() == 0 && thisLetter->HasData(NET_DARWINIA_NUMEMPTYUPDATES, DIRECTORY_TYPE_INT))
     {
       int numEmptyUpdates = thisLetter->GetDataInt(NET_DARWINIA_NUMEMPTYUPDATES);
-      AppAssert(numEmptyUpdates != -1);
+      ASSERT(numEmptyUpdates != -1);
       m_lastValidSequenceIdFromServer = max(m_lastValidSequenceIdFromServer, thisSeqId + numEmptyUpdates - 1);
 
-      //AppDebugOut("lastValidSequenceId: %d => %d (lastProcessed = %d, thisSeqId = %d, numEmpty = %d). m_clientId = %d\n", 
+      //DebugTrace("lastValidSequenceId: %d => %d (lastProcessed = %d, thisSeqId = %d, numEmpty = %d). m_clientId = %d\n", 
       //	old, m_lastValidSequenceIdFromServer, g_lastProcessedSequenceId, thisSeqId, numEmptyUpdates, m_clientId );
     }
   }
@@ -846,7 +824,7 @@ void ClientToServer::SendLetter(Directory* letter)
 {
   if (letter)
   {
-    AppAssert(letter->HasData(NET_DARWINIA_COMMAND,DIRECTORY_TYPE_STRING));
+    ASSERT(letter->HasData(NET_DARWINIA_COMMAND,DIRECTORY_TYPE_STRING));
 
     letter->SetName(NET_DARWINIA_MESSAGE);
 
@@ -858,7 +836,7 @@ void ClientToServer::SendLetter(Directory* letter)
 
 void ClientToServer::ClientJoin(const char* _serverIp, int _serverPort)
 {
-  AppDebugOut("CLIENT : Attempting connection...\n");
+  DebugTrace("CLIENT : Attempting connection...\n");
 
   if (m_serverIp)
     delete [] m_serverIp;
@@ -881,7 +859,7 @@ void ClientToServer::ClientLeave()
 {
   if (m_connectionState > StateConnecting)
   {
-    AppDebugOut("CLIENT : Sending disconnect...\n");
+    DebugTrace("CLIENT : Sending disconnect...\n");
 
     for (int i = 0; i < 3; i++)
     {
@@ -923,12 +901,12 @@ void ClientToServer::ClientLeave()
   g_app->m_globalWorld->m_myTeamId = 255;
   strcpy(g_app->m_requestedMap, "null");
 
-  AppDebugOut("CLIENT : Disconnected\n");
+  DebugTrace("CLIENT : Disconnected\n");
 }
 
 void ClientToServer::RequestToRegisterAsSpectator(int _teamID)
 {
-  AppDebugOut("CLIENT : Requesting to become a spectator (TeamID = %d)...\n", _teamID);
+  DebugTrace("CLIENT : Requesting to become a spectator (TeamID = %d)...\n", _teamID);
   auto letter = new Directory();
   unsigned char cTeam = static_cast<unsigned char>(_teamID);
   unsigned char cClient = static_cast<unsigned char>(m_clientId);
@@ -941,7 +919,7 @@ void ClientToServer::RequestToRegisterAsSpectator(int _teamID)
 
 void ClientToServer::SendTeamScores(int _winnerId)
 {
-  AppDebugOut("CLIENT : Sending Team Scores...\n");
+  DebugTrace("CLIENT : Sending Team Scores...\n");
 
   auto letter = new Directory();
 
@@ -959,7 +937,7 @@ void ClientToServer::SendTeamScores(int _winnerId)
 
 void ClientToServer::RequestTeam(int _teamType, int _desiredId)
 {
-  AppDebugOut("CLIENT : Requesting Team (Type = %d)...\n", _teamType);
+  DebugTrace("CLIENT : Requesting Team (Type = %d)...\n", _teamType);
 
   auto letter = new Directory();
 
@@ -1097,7 +1075,7 @@ void ClientToServer::RequestPause()
 
 void ClientToServer::RequestTeamName(const UnicodeString& _teamName, unsigned char _teamId)
 {
-  AppDebugOut("CLIENT : Requesting TeamName %s for team %d...\n", _teamName.m_charstring, _teamId);
+  DebugTrace("CLIENT : Requesting TeamName %s for team %d...\n", _teamName.m_charstring, _teamId);
 
   auto letter = new Directory();
 
@@ -1105,14 +1083,14 @@ void ClientToServer::RequestTeamName(const UnicodeString& _teamName, unsigned ch
   letter->CreateData(NET_DARWINIA_TEAMNAME, _teamName);
   letter->CreateData(NET_DARWINIA_TEAMID, _teamId);
 
-  AppDebugOut("Setting Team name %s at %2.4f\n", _teamName.m_charstring, GetHighResTime());
+  DebugTrace("Setting Team name %s at %2.4f\n", _teamName.m_charstring, GetHighResTime());
 
   SendLetter(letter);
 }
 
 void ClientToServer::SendChatMessage(const UnicodeString& msg, unsigned char _teamId)
 {
-  AppDebugOut("CLIENT: Sending chat message");
+  DebugTrace("CLIENT: Sending chat message");
 
   auto letter = new Directory();
 
@@ -1140,7 +1118,7 @@ int ClientToServer::GameOptionVersion(int _gameOption, int _index)
 
 void ClientToServer::SetGameOptionVersion(int _gameOption, int _index, int _version)
 {
-  //AppDebugOut("Setting Game Option Version %d %d to %d\n", _gameOption, _index, _version );
+  //DebugTrace("Setting Game Option Version %d %d to %d\n", _gameOption, _index, _version );
   if (_index == -1)
     m_gameOptionVersion[_gameOption] = _version;
   else
@@ -1171,7 +1149,7 @@ void ClientToServer::RequestSendViralPlayerAchievements(unsigned char _teamId)
 void ClientToServer::RequestTeamColour(int _colourId, unsigned char _teamId)
 {
   if (_colourId != -1)
-    AppDebugOut("CLIENT : Requesting TeamColour %d for team %d...\n", _colourId, _teamId);
+    DebugTrace("CLIENT : Requesting TeamColour %d for team %d...\n", _colourId, _teamId);
 
   auto letter = new Directory();
 
@@ -1341,7 +1319,7 @@ void ClientToServer::RequestTerminateProgram(unsigned char _teamId, unsigned cha
 
 void ClientToServer::RequestTerminateEntity(unsigned char _teamId, int _entityId)
 {
-  AppDebugOut("Request terminate entity : team %d entity %d\n", static_cast<int>(_teamId), _entityId);
+  DebugTrace("Request terminate entity : team %d entity %d\n", static_cast<int>(_teamId), _entityId);
 
   auto letter = new Directory();
 
@@ -1355,7 +1333,7 @@ void ClientToServer::RequestTerminateEntity(unsigned char _teamId, int _entityId
 
 void ClientToServer::RequestNextWeapon(unsigned char _teamId)
 {
-  AppDebugOut("Requesting next\n");
+  DebugTrace("Requesting next\n");
   auto letter = new Directory();
 
   letter->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_NEXTWEAPON);
@@ -1386,7 +1364,7 @@ void ClientToServer::RequestOfficerNone(unsigned char _teamId)
 
 void ClientToServer::RequestPreviousWeapon(unsigned char _teamId)
 {
-  AppDebugOut("Requesting previous\n");
+  DebugTrace("Requesting previous\n");
   auto letter = new Directory();
 
   letter->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_PREVWEAPON);
@@ -1562,7 +1540,7 @@ int ClientToServer::GetNumSlicesToAdvance(bool catchUp)
 //    if( g_sliceNum != -1 ) numSlicesToAdvance -= g_sliceNum;
 //    if( g_sliceNum == -1 ) numSlicesToAdvance -= 10;
 //
-//    //AppDebugAssert( numSlicesToAdvance >= 0 );
+//    //DEBUG_ASSERT( numSlicesToAdvance >= 0 );
 //    numSlicesToAdvance = max( numSlicesToAdvance, 0 );
 //    numSlicesToAdvance = min( numSlicesToAdvance, 10 );
 //    
@@ -1588,7 +1566,7 @@ void ClientToServer::KeepAlive()
 
   if (g_lastProcessedSequenceId >= 0 && now > lastKeepAlive + 1.0)
   {
-    AppDebugOut("Sending Keep Alive\n");
+    DebugTrace("Sending Keep Alive\n");
     SendSyncronisation();
     AdvanceSender();
     lastKeepAlive = now;
@@ -1775,7 +1753,7 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
       {
         int seqId = letter->GetDataInt(NET_DARWINIA_SEQID);
 
-        AppDebugAssert(seqId == -1 || seqId == g_lastProcessedSequenceId + 1);
+        DEBUG_ASSERT(seqId == -1 || seqId == g_lastProcessedSequenceId + 1);
         m_lastServerLetterReceivedTime = GetHighResTime();
 
 #ifdef TRACK_SYNC_RAND
@@ -1874,11 +1852,6 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
   }
 }
 
-void ClientToServer::GetDemoLimitations(DemoLimitations& l)
-{
-  l.Initialise(MetaServer_RequestData(NET_METASERVER_DATA_DEMO2LIMITS));
-}
-
 void ClientToServer::GetSyncFileName(const char* _prefix, char* _syncFilename, int _bufSize)
 {
   struct tm* current = localtime(&m_serverStartTime);
@@ -1897,18 +1870,18 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
   if (strcmp(letter->m_name, NET_DARWINIA_MESSAGE) != 0 || !letter->HasData(NET_DARWINIA_COMMAND))
   {
-    AppDebugOut("Client received bogus message, discarded (4)\n");
+    DebugTrace("Client received bogus message, discarded (4)\n");
     return true;
   }
 
-  char* cmd = letter->GetDataString(NET_DARWINIA_COMMAND);
+  auto cmd = letter->GetDataString(NET_DARWINIA_COMMAND);
 
   if (strcmp(cmd, NET_DARWINIA_CLIENTHELLO) == 0)
   {
     if (IsLocalLetter(letter))
     {
       m_connectionState = StateConnected;
-      AppDebugOut("CLIENT : Received HelloClient from Server\n");
+      DebugTrace("CLIENT : Received HelloClient from Server\n");
 
       if (g_app->m_gameMode == App::GameModeCampaign || g_app->m_gameMode == App::GameModePrologue)
       {
@@ -1930,38 +1903,38 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     // TO DO: Display a message to the user?
     int reason = letter->GetDataInt(NET_DARWINIA_DISCONNECT);
 
-    AppDebugOut("Received the disconnect message! Showing upsell\n");
+    DebugTrace("Received the disconnect message! Showing upsell\n");
     auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
 
     ClientLeave();
 
     if (gmw)
     {
-      AppDebugOut("Going back to main menu\n");
+      DebugTrace("Going back to main menu\n");
       if (reason == Disconnect_ServerFull)
       {
         //gmw->m_newPage = GameMenuWindow::PageJoinGame;
         gmw->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_serverfull"), GameMenuWindow::PageJoinGame);
         m_connectionState = StateDisconnected;
-        AppDebugOut("------------------> Been disconnected because server is full\n");
+        DebugTrace("------------------> Been disconnected because server is full\n");
       }
       else if (reason == Disconnect_DuplicateKey)
       {
         gmw->CreateErrorDialogue(LANGUAGEPHRASE("dialog_duplicate_key"), GameMenuWindow::PageMain);
         m_connectionState = StateDisconnected;
-        AppDebugOut("------------------> Been disconnected because of duplicate key\n");
+        DebugTrace("------------------> Been disconnected because of duplicate key\n");
       }
       else if (reason == Disconnect_KickedByServer)
       {
         gmw->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_kickedbyserver"), GameMenuWindow::PageMain);
         m_connectionState = StateDisconnected;
-        AppDebugOut("------------------> Has been kicked by the server\n");
+        DebugTrace("------------------> Has been kicked by the server\n");
       }
       else if (reason == Disconnect_BadPassword)
       {
         gmw->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_badpass"), GameMenuWindow::PageJoinGame);
         m_connectionState = StateDisconnected;
-        AppDebugOut("------------------> Kicked because of incorrect password\n");
+        DebugTrace("------------------> Kicked because of incorrect password\n");
       }
 
       else
@@ -1982,7 +1955,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
   if (strcmp(cmd, NET_DARWINIA_CLIENTGOODBYE) == 0)
   {
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
-    AppDebugOut("CLIENT : Client %d left the game\n", clientId);
+    DebugTrace("CLIENT : Client %d left the game\n", clientId);
 
     if (g_app->m_multiwinia)
     {
@@ -2001,11 +1974,11 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
     int iSpectator = letter->GetDataInt(NET_DARWINIA_MAKE_SPECTATOR);
 
-    AppDebugOut("CLIENT : Received ClientID of %d\n", clientId);
+    DebugTrace("CLIENT : Received ClientID of %d\n", clientId);
 
     if (m_clientId != -1)
     {
-      //AppAssert( m_clientId == clientId );
+      //ASSERT( m_clientId == clientId );
       ClientLeave();
       auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
       if (gmw)
@@ -2041,14 +2014,14 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     if (letter->HasData(NET_DARWINIA_VERSION, DIRECTORY_TYPE_STRING))
     {
-      char* serverVersion = letter->GetDataString(NET_DARWINIA_VERSION);
+      auto serverVersion = letter->GetDataString(NET_DARWINIA_VERSION);
       strcpy(m_serverVersion, serverVersion);
-      AppDebugOut("CLIENT : Server version is %s\n", serverVersion);
+      DebugTrace("CLIENT : Server version is %s\n", serverVersion);
     }
 
     int randomSeed = letter->GetDataInt(NET_DARWINIA_RANDSEED);
 
-    AppDebugOut(" CLIENT : Setting sync rand seed to %d\n", randomSeed);
+    DebugTrace(" CLIENT : Setting sync rand seed to %d\n", randomSeed);
 
     syncrandseed(randomSeed);
 
@@ -2077,7 +2050,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     if (letter->HasData(NET_DARWINIA_CLIENTISDEMO))
     {
       g_app->m_multiwinia->m_teams[teamId].m_demoPlayer = true;
-      AppDebugOut("Team %d with Client %d is DEMO PLAYER\n", teamId, clientId);
+      DebugTrace("Team %d with Client %d is DEMO PLAYER\n", teamId, clientId);
     }
 
     return true;
@@ -2105,7 +2078,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
     int seqId = letter->GetDataInt(NET_DARWINIA_SYNCERRORSEQID);
 
-    AppDebugOut("CLIENT: Server informed us that client %d is out of sync at seq id %d\n", clientId, seqId);
+    DebugTrace("CLIENT: Server informed us that client %d is out of sync at seq id %d\n", clientId, seqId);
 
     SetSyncState(clientId, false);
 
@@ -2132,7 +2105,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
   if (strcmp(cmd, NET_DARWINIA_NETSYNCFIXED) == 0)
   {
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
-    AppDebugOut("SYNCFIXED Server informed us that Client %d has repaired his Sync Error\n", clientId);
+    DebugTrace("SYNCFIXED Server informed us that Client %d has repaired his Sync Error\n", clientId);
     SetSyncState(clientId, true);
     return true;
   }
@@ -2144,7 +2117,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     if (clientId == m_clientId)
     {
-      AppDebugOut("CLIENT: I am a spectator\n");
+      DebugTrace("CLIENT: I am a spectator\n");
       m_bSpectator = true;
     }
 
@@ -2168,14 +2141,14 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
 
   if (strcmp(letter->m_name, NET_DARWINIA_MESSAGE) != 0 || !letter->HasData(NET_DARWINIA_COMMAND, DIRECTORY_TYPE_STRING))
   {
-    AppDebugOut("ClientToServer received bogus message, discarded (8)\n");
+    DebugTrace("ClientToServer received bogus message, discarded (8)\n");
     return false;
   }
 
-  char* cmd = letter->GetDataString(NET_DARWINIA_COMMAND);
+  auto cmd = letter->GetDataString(NET_DARWINIA_COMMAND);
   if (strcmp(cmd, NET_DARWINIA_UPDATE) != 0)
   {
-    AppDebugOut("ClientToServer received bogus message, discarded (9)\n");
+    DebugTrace("ClientToServer received bogus message, discarded (9)\n");
     return false;
   }
 
@@ -2186,7 +2159,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
   if (letter->m_subDirectories.Size() == 0 && letter->HasData(NET_DARWINIA_NUMEMPTYUPDATES, DIRECTORY_TYPE_INT))
   {
     int numEmptyUpdates = letter->GetDataInt(NET_DARWINIA_NUMEMPTYUPDATES);
-    AppAssert(numEmptyUpdates != -1);
+    ASSERT(numEmptyUpdates != -1);
 
     int seqId = letter->GetDataInt(NET_DARWINIA_SEQID);
 
@@ -2212,10 +2185,10 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
     if (letter->m_subDirectories.ValidIndex(i))
     {
       Directory* update = letter->m_subDirectories[i];
-      AppAssert(strcmp(update->m_name, NET_DARWINIA_MESSAGE) == 0);
-      AppAssert(update->HasData( NET_DARWINIA_COMMAND, DIRECTORY_TYPE_STRING ));
+      ASSERT(strcmp(update->m_name, NET_DARWINIA_MESSAGE) == 0);
+      ASSERT(update->HasData( NET_DARWINIA_COMMAND, DIRECTORY_TYPE_STRING ));
 
-      char* cmd = update->GetDataString(NET_DARWINIA_COMMAND);
+      auto cmd = update->GetDataString(NET_DARWINIA_COMMAND);
 
       if (strcmp(cmd, NET_DARWINIA_PAUSE) == 0)
       {
@@ -2232,14 +2205,14 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         int teamId = update->HasData(NET_DARWINIA_TEAMID) ? update->GetDataUChar(NET_DARWINIA_TEAMID) : -1;
         if (update->HasData(NET_DARWINIA_PLAYERACHIEVEMENTS))
         {
-          AppDebugOut("Update has player achievement mask\n");
+          DebugTrace("Update has player achievement mask\n");
           achievementMask = update->GetDataUChar(NET_DARWINIA_PLAYERACHIEVEMENTS);
-          AppDebugOut("Achievement mask is %d\n", achievementMask);
+          DebugTrace("Achievement mask is %d\n", achievementMask);
         }
 
         if (teamId >= 0 && teamId < NUM_TEAMS)
         {
-          AppDebugOut("Setting achievement mask to %d for team id %d\n", achievementMask, teamId);
+          DebugTrace("Setting achievement mask to %d for team id %d\n", achievementMask, teamId);
           g_app->m_multiwinia->m_teams[teamId].m_achievementMask = achievementMask;
         }
       }
@@ -2249,7 +2222,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
       }
       if (strcmp(cmd, NET_DARWINIA_SETGAMEOPTIONARRAYELEMENTINT) == 0)
       {
-        AppDebugOut("Game Option Array Element Int\n");
+        DebugTrace("Game Option Array Element Int\n");
         int gameOption = update->GetDataInt(NET_DARWINIA_GAMEOPTION_NAME);
         int index = update->GetDataInt(NET_DARWINIA_GAMEOPTION_INDEX);
         int value = update->GetDataInt(NET_DARWINIA_GAMEOPTION_VALUE);
@@ -2262,27 +2235,27 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           {
             case GAMEOPTION_GAME_PARAM:
               if (!g_app->m_multiwinia->ValidGameOption(index))
-                AppDebugOut("Warning: Invalid game param %d\n", index);
+                DebugTrace("Warning: Invalid game param %d\n", index);
               else
                 g_app->m_multiwinia->SetGameOption(index, value);
               break;
 
             case GAMEOPTION_GAME_RESEARCH_LEVEL:
               if (index < 0 || index >= GlobalResearch::NumResearchItems)
-                AppDebugOut("Warning: Game research %d is outside of allowed range\n", index);
+                DebugTrace("Warning: Game research %d is outside of allowed range\n", index);
               else
                 g_app->m_globalWorld->m_research->m_researchLevel[index] = value;
               break;
 
             default:
-              AppDebugOut("Warning: Game array index option %d unknown\n", gameOption);
+              DebugTrace("Warning: Game array index option %d unknown\n", gameOption);
               break;
           }
         }
       }
       else if (strcmp(cmd, NET_DARWINIA_SETGAMEOPTIONINT) == 0)
       {
-        // AppDebugOut("Game Option Int\n" );
+        // DebugTrace("Game Option Int\n" );
         int gameOption = update->GetDataInt(NET_DARWINIA_GAMEOPTION_NAME);
         int value = update->GetDataInt(NET_DARWINIA_GAMEOPTION_VALUE);
         int version = update->GetDataInt(NET_DARWINIA_GAMEOPTION_VERSION);
@@ -2298,7 +2271,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           {
             case GAMEOPTION_GAME_TYPE:
               if (value < 0 || value >= Multiwinia::NumGameTypes)
-                AppDebugOut("Warning: Game type %d is outside of allowed range\n", value);
+                DebugTrace("Warning: Game type %d is outside of allowed range\n", value);
               else
               {
                 // Zero the game parameters and research values						
@@ -2316,7 +2289,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
             case GAMEOPTION_AIMODE:
             {
               if (value < 0 || value > Multiwinia::NumAITypes)
-                AppDebugOut("Warning: AI Mode %d is outside of allowed range\n", value);
+                DebugTrace("Warning: AI Mode %d is outside of allowed range\n", value);
               else
                 g_app->m_multiwinia->m_aiType = value;
             }
@@ -2349,14 +2322,14 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
             break;
 
             default:
-              AppDebugOut("Warning: Game int option %d unknown\n", gameOption);
+              DebugTrace("Warning: Game int option %d unknown\n", gameOption);
               break;
           }
         }
       }
       else if (strcmp(cmd, NET_DARWINIA_SETGAMEOPTIONARRAYINT) == 0)
       {
-        AppDebugOut("Game Option Array  Int\n");
+        DebugTrace("Game Option Array  Int\n");
         int gameOption = update->GetDataInt(NET_DARWINIA_GAMEOPTION_NAME);
         int count = update->GetDataInt(NET_DARWINIA_GAMEOPTION_INDEX);
         int version = update->GetDataInt(NET_DARWINIA_GAMEOPTION_VERSION);
@@ -2374,7 +2347,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
             break;
 
           default:
-            AppDebugOut("Warning: Game array int option %d unknown\n", gameOption);
+            DebugTrace("Warning: Game array int option %d unknown\n", gameOption);
             break;
         }
       }
@@ -2386,7 +2359,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
 
         if (version > GameOptionVersion(gameOption))
         {
-          AppDebugOut("Update to game string option %d (we have version %d) and client gave version %d. %s ==> %s\n", gameOption,
+          DebugTrace("Update to game string option %d (we have version %d) and client gave version %d. %s ==> %s\n", gameOption,
                       GameOptionVersion(gameOption), version, g_app->m_requestedMap, value);
           SetGameOptionVersion(gameOption, -1, version);
           switch (gameOption)
@@ -2404,16 +2377,16 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
               break;
 
             default:
-              AppDebugOut("Warning: Game string option %d unknown\n", gameOption);
+              DebugTrace("Warning: Game string option %d unknown\n", gameOption);
               break;
           }
         }
-        AppDebugOut("Discarded update to game string option %d because we have version %d and client gave version %d\n", gameOption,
+        DebugTrace("Discarded update to game string option %d because we have version %d and client gave version %d\n", gameOption,
                     GameOptionVersion(gameOption), version);
       }
       else if (strcmp(cmd, NET_DARWINIA_START_GAME) == 0)
       {
-        AppDebugOut("CLIENT : Received Start Game\n");
+        DebugTrace("CLIENT : Received Start Game\n");
         // Start the game 
 
         // Prevent updates from being processed while the game is being loaded
@@ -2453,7 +2426,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         {
           Team* team = loc->m_teams[teamId];
           team->m_ready = !team->m_ready;
-          AppDebugOut("Team %d ready : %d\n", teamId, static_cast<int>(team->m_ready));
+          DebugTrace("Team %d ready : %d\n", teamId, static_cast<int>(team->m_ready));
         }
       }
       else if (strcmp(cmd, NET_DARWINIA_SET_TEAM_READY) == 0)
@@ -2463,7 +2436,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         Team* team = loc->m_teams[teamId];
         team->m_ready = true;
 
-        AppDebugOut("Team %d ready : %d\n", teamId, static_cast<int>(team->m_ready));
+        DebugTrace("Team %d ready : %d\n", teamId, static_cast<int>(team->m_ready));
       }
       else if (strcmp(cmd, NET_DARWINIA_PING) == 0)
       {
@@ -2538,15 +2511,15 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         Team* team = loc->m_teams[teamId];
         if (program != 255)
         {
-          AppDebugOut("Network update Terminate : team %d program %d\n", static_cast<int>(teamId), static_cast<int>(program));
+          DebugTrace("Network update Terminate : team %d program %d\n", static_cast<int>(teamId), static_cast<int>(program));
           team->m_taskManager->TerminateTask(program);
         }
         else
         {
-          AppDebugOut("Network update Terminate : team %d entity %d\n", static_cast<int>(teamId), entityId);
+          DebugTrace("Network update Terminate : team %d entity %d\n", static_cast<int>(teamId), entityId);
           if (team->m_others.ValidIndex(entityId))
           {
-            AppDebugOut("Entity found\n");
+            DebugTrace("Entity found\n");
             Entity* entity = team->m_others[entityId];
             entity->ChangeHealth(-999);
           }
@@ -2742,7 +2715,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           showmsg = true;
 
         teamName = update->GetDataUnicode(NET_DARWINIA_TEAMNAME);
-        AppDebugOut("Team name set to %s at %2.4f\n", teamName.m_charstring, GetHighResTime());
+        DebugTrace("Team name set to %s at %2.4f\n", teamName.m_charstring, GetHighResTime());
 
         if (showmsg)
         {
@@ -2803,7 +2776,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           m_christmasMode = true;
       }
       else
-        AppDebugOut("ClientToServer received bogus message, discarded (11)\n");
+        DebugTrace("ClientToServer received bogus message, discarded (11)\n");
     }
   }
   return true;

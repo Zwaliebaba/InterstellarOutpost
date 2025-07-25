@@ -79,8 +79,8 @@ void Matrix34::OrientFU( Vector3 const & _f, Vector3 const & _u )
 
 Matrix34 const &Matrix34::RotateAroundR( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -101,8 +101,8 @@ Matrix34 const &Matrix34::RotateAroundR( double angle )
 
 Matrix34 const &Matrix34::RotateAroundU( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -123,8 +123,8 @@ Matrix34 const &Matrix34::RotateAroundU( double angle )
 
 Matrix34 const &Matrix34::RotateAroundF( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -145,8 +145,8 @@ Matrix34 const &Matrix34::RotateAroundF( double angle )
 
 Matrix34 const &Matrix34::RotateAroundX( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -167,8 +167,8 @@ Matrix34 const &Matrix34::RotateAroundX( double angle )
 
 Matrix34 const &Matrix34::RotateAroundY( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -189,8 +189,8 @@ Matrix34 const &Matrix34::RotateAroundY( double angle )
 
 Matrix34 const &Matrix34::RotateAroundZ( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -219,15 +219,15 @@ Matrix34 const &Matrix34::RotateAround( Vector3 const &_rotationAxis )
 		return *this;
 	}
 
-	double mag = iv_sqrt(magSquared);
+	double mag = sqrt(magSquared);
 	return FastRotateAround(_rotationAxis/mag, mag);
 }
 
 // Assumes normal is already normalised
 Matrix34 const &Matrix34::FastRotateAround( Vector3 const & _norm, double _angle )
 {
-	double s = (double)iv_sin(_angle);
-	double c = (double)iv_cos(_angle);
+	double s = (double)sin(_angle);
+	double c = (double)cos(_angle);
 
 	double dot = r * _norm;
 	Vector3 a = _norm * dot;
@@ -254,8 +254,8 @@ Matrix34 const &Matrix34::RotateAround( Vector3 const & _onorm, double _angle )
 {
 	Vector3 norm = _onorm;
 	norm.Normalise();
-	double s = (double)iv_sin(_angle);
-	double c = (double)iv_cos(_angle);
+	double s = (double)sin(_angle);
+	double c = (double)cos(_angle);
 
 	double dot = r * norm;
 	Vector3 a = norm * dot;
@@ -368,10 +368,10 @@ Vector3	Matrix34::InverseMultiplyVector(Vector3 const &s) const
 
 void Matrix34::WriteToDebugStream()
 {
-    AppDebugOut("%5.2 %5.2 %5.2\n", r.x, r.y, r.z);
-    AppDebugOut("%5.2 %5.2 %5.2\n", u.x, u.y, u.z);
-    AppDebugOut("%5.2 %5.2 %5.2\n", f.x, f.y, f.z);
-    AppDebugOut("%5.2 %5.2 %5.2\n\n", pos.x, pos.y, pos.z);
+    DebugTrace("%5.2 %5.2 %5.2\n", r.x, r.y, r.z);
+    DebugTrace("%5.2 %5.2 %5.2\n", u.x, u.y, u.z);
+    DebugTrace("%5.2 %5.2 %5.2\n", f.x, f.y, f.z);
+    DebugTrace("%5.2 %5.2 %5.2\n\n", pos.x, pos.y, pos.z);
 }
 
 
@@ -380,7 +380,7 @@ void Matrix34::Test()
     Matrix34 a(Vector3(0,0,1), g_upVector, g_zeroVector);
     Matrix34 b(Vector3(0,0,1), g_upVector, g_zeroVector);
     Matrix34 c=a*b;
-    AppDebugOut("c = a * b\n");
+    DebugTrace("c = a * b\n");
     c.WriteToDebugStream();
 
     Vector3 front(10,20,2);
@@ -391,11 +391,11 @@ void Matrix34::Test()
     up = front ^ right;
     up.Normalise();
     Matrix34 d(front, up, Vector3(-1,2,-3));
-    AppDebugOut("d = \n");
+    DebugTrace("d = \n");
     d.WriteToDebugStream();
 
     Matrix34 e = d * d;
-    AppDebugOut("e = d * d\n");
+    DebugTrace("e = d * d\n");
     e.WriteToDebugStream();
 }
 

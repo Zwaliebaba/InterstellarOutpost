@@ -45,7 +45,7 @@ WindowManagerWin32::WindowManagerWin32()
 	m_hRC(NULL),
 	m_hRC2(NULL)
 {
-	AppDebugAssert(g_windowManager == NULL);
+	DEBUG_ASSERT(g_windowManager == NULL);
 
 	ListAllDisplayModes();
 
@@ -150,7 +150,7 @@ bool WindowManagerWin32::EnableOpenGL(int _colourDepth, int _zDepth)
 			(LPTSTR) &lpMsgBuf,
 			0, NULL );
 
-		AppDebugOut("Failed to Share Lists: %s.\n", lpMsgBuf );
+		DebugTrace("Failed to Share Lists: %s.\n", lpMsgBuf );
 	}
 
 	wglMakeCurrent( m_hDC, m_hRC );
@@ -266,7 +266,7 @@ bool WindowManagerWin32::CreateWin(int _width, int _height, bool _windowed,
 		long result = ChangeDisplaySettings(&devmode, CDS_FULLSCREEN);
         if( result != DISP_CHANGE_SUCCESSFUL ) return false;
         
-//		AppReleaseAssert(result == DISP_CHANGE_SUCCESSFUL, "Couldn't set full screen mode of %dx%d", 
+//		ASSERT_TEXT(result == DISP_CHANGE_SUCCESSFUL, "Couldn't set full screen mode of %dx%d", 
 //														_width, _height);
 //      This assert goes off on many systems, regardless of success
 

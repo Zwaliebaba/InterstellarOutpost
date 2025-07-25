@@ -188,7 +188,7 @@ void BTree<T>::RemoveData( const char *newid )
       its own right node onto the extreme right of itself.
       */
     
-    AppAssert(newid);
+    ASSERT(newid);
     
     int compareResult = stricmp( newid, id );
 
@@ -358,7 +358,7 @@ DArray <char *> *BTree<T>::ConvertIndexToDArray()
 template <class T>
 void BTree<T>::RecursiveConvertToDArray( DArray <T> *darray, BTree<T> *btree )
 {
-    AppAssert(darray);
+    ASSERT(darray);
     
     if( !btree ) return;            // Base case
     
@@ -372,7 +372,7 @@ void BTree<T>::RecursiveConvertToDArray( DArray <T> *darray, BTree<T> *btree )
 template <class T>
 void BTree<T>::RecursiveConvertIndexToDArray( DArray <char *> *darray, BTree<T> *btree )
 {
-    AppAssert(darray);
+    ASSERT(darray);
     
     if( !btree ) return;            // Base case
     

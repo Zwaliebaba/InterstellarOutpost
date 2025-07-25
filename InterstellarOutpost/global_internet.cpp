@@ -34,7 +34,7 @@ GlobalInternetNode::GlobalInternetNode()
 
 void GlobalInternetNode::AddLink(int _id)
 {
-	AppDebugAssert(m_numLinks < GLOBALINTERNET_MAXNODELINKS);
+	DEBUG_ASSERT(m_numLinks < GLOBALINTERNET_MAXNODELINKS);
 	m_links[m_numLinks] = _id;
 	m_numLinks++;
 }
@@ -72,7 +72,7 @@ unsigned short GlobalInternet::GenerateInternet( Vector3 const &_pos, unsigned c
     node->m_size = _size;    
     unsigned short nodeIndex = m_numNodes;
 	m_numNodes++;
-	AppDebugAssert(m_numNodes < GLOBALINTERNET_MAXNODES);
+	DEBUG_ASSERT(m_numNodes < GLOBALINTERNET_MAXNODES);
 
     float distanceToCentre = _pos.Mag();
     if( distanceToCentre < m_nearestDistance )
@@ -82,7 +82,7 @@ unsigned short GlobalInternet::GenerateInternet( Vector3 const &_pos, unsigned c
     }
 
     unsigned char numLinks = _size;
-    float distance = iv_pow( _size, 4.0 ) * 2.0;
+    float distance = pow( _size, 4.0 ) * 2.0;
     
     while( numLinks > 0 )
     {
@@ -99,7 +99,7 @@ unsigned short GlobalInternet::GenerateInternet( Vector3 const &_pos, unsigned c
         node->AddLink( m_numLinks );
 
 		m_numLinks++;
-		AppDebugAssert(m_numLinks <= GLOBALINTERNET_MAXLINKS);
+		DEBUG_ASSERT(m_numLinks <= GLOBALINTERNET_MAXLINKS);
 
         --numLinks;
     }
@@ -124,13 +124,13 @@ void GlobalInternet::GenerateInternet()
     m_nodes[m_numNodes].m_size = 0.0;
     unsigned short nodeIndex = m_numNodes;
 	m_numNodes++;
-	AppDebugAssert(m_numNodes <= GLOBALINTERNET_MAXNODES);
+	DEBUG_ASSERT(m_numNodes <= GLOBALINTERNET_MAXNODES);
     
     m_links[m_numLinks].m_from = m_nearestNodeToCentre;
     m_links[m_numLinks].m_to = nodeIndex;
     m_links[m_numLinks].m_size = 1.0;
     m_numLinks++;
-	AppDebugAssert(m_numLinks <= GLOBALINTERNET_MAXLINKS);
+	DEBUG_ASSERT(m_numLinks <= GLOBALINTERNET_MAXLINKS);
     
     for( int i = 0; i < m_numNodes; ++i )
     {
@@ -145,7 +145,7 @@ void GlobalInternet::GenerateInternet()
     for( int i = 0; i < 5; ++i )
     {
         GlobalInternetNode *node = &m_nodes[i];
-        AppDebugOut( "Node %d : %2.2 %2.2 %2.2\n", i, node->m_pos.x, node->m_pos.y, node->m_pos.z );
+        DebugTrace( "Node %d : %2.2 %2.2 %2.2\n", i, node->m_pos.x, node->m_pos.y, node->m_pos.z );
 
 /*
         Node 0 : -797.00 1949.00 -1135.00
@@ -157,10 +157,10 @@ void GlobalInternet::GenerateInternet()
     }
 
     double timeTaken = GetHighResTime() - timeStart;
-    AppDebugOut( "Global Internet time to generate : %.2fms\n", timeTaken*1000.0 );
-    AppDebugOut( "Global Internet number of nodes  : %d\n", m_numNodes );
-    AppDebugOut( "Global Internet number of links  : %d\n", m_numLinks );
-    AppDebugOut( "Global Internet number of leafs  : %d\n", m_leafs.Size() );
+    DebugTrace( "Global Internet time to generate : %.2fms\n", timeTaken*1000.0 );
+    DebugTrace( "Global Internet number of nodes  : %d\n", m_numNodes );
+    DebugTrace( "Global Internet number of links  : %d\n", m_numLinks );
+    DebugTrace( "Global Internet number of leafs  : %d\n", m_leafs.Size() );
 #endif
 }
 

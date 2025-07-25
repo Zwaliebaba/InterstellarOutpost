@@ -156,7 +156,7 @@ int SortingHashTable<T>::PutData(char const *_key, T const &_data)
 	// Do the main insert
 
 	unsigned int index = this->GetInsertPos(_key);
-	AppDebugAssert(this->m_keys[index] == NULL);
+	DEBUG_ASSERT(this->m_keys[index] == NULL);
 	this->m_keys[index] = _strdup(_key);
 	this->m_data[index] = _data;
 	this->m_slotsFree--;
@@ -212,7 +212,7 @@ void SortingHashTable<T>::RemoveData(unsigned int _index)
 	short index = m_firstOrderedIndex;
 	while (m_orderedIndices[index] != _index)
 	{
-		AppDebugAssert(index != -1);
+		DEBUG_ASSERT(index != -1);
 		prevIndex = index;
 		index = m_orderedIndices[index];
 	}

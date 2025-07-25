@@ -45,11 +45,11 @@ ResearchItem::ResearchItem()
 
     const char end1Name[] = "MarkerGrab1";
     m_end1 = m_shape->m_rootFragment->LookupMarker( end1Name );
-    AppReleaseAssert( m_end1, "ResearchItem: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", end1Name, m_shape->m_name );
+    ASSERT_TEXT( m_end1, "ResearchItem: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", end1Name, m_shape->m_name );
 
     const char end2Name[] = "MarkerGrab2";
     m_end2 = m_shape->m_rootFragment->LookupMarker( end2Name );
-    AppReleaseAssert( m_end2, "ResearchItem: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", end2Name, m_shape->m_name );
+    ASSERT_TEXT( m_end2, "ResearchItem: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", end2Name, m_shape->m_name );
 }
 
 
@@ -203,11 +203,11 @@ void ResearchItem::RenderAlphas( double _predictionTime )
     for( int i = 0; i < maxBlobs; ++i )
     {        
         Vector3 pos = m_centrePos;
-        pos.x += iv_sin(timeIndex+i) * i * 0.3;
-        pos.y += iv_cos(timeIndex+i) * iv_sin(i*10) * 5;
-        pos.z += iv_cos(timeIndex+i) * i * 0.3;
+        pos.x += sin(timeIndex+i) * i * 0.3;
+        pos.y += cos(timeIndex+i) * sin(i*10) * 5;
+        pos.z += cos(timeIndex+i) * i * 0.3;
 
-        double size = 5.0 + iv_sin(timeIndex+i*10) * 7.0;
+        double size = 5.0 + sin(timeIndex+i*10) * 7.0;
         size = max( size, 2.0 );
         
         //glColor4f( 0.6, 0.2, 0.1, alpha);
@@ -239,9 +239,9 @@ void ResearchItem::RenderAlphas( double _predictionTime )
         for( int i = 0; i < numStars; ++i )
         {
             Vector3 pos = m_centrePos;
-            pos.x += iv_sin(timeIndex+i) * i * 0.3;
-            pos.y += (iv_cos(timeIndex+i) * iv_cos(i*10) * 2);
-            pos.z += iv_cos(timeIndex+i) * i * 0.3;
+            pos.x += sin(timeIndex+i) * i * 0.3;
+            pos.y += (cos(timeIndex+i) * cos(i*10) * 2);
+            pos.z += cos(timeIndex+i) * i * 0.3;
 
             double size = i * 10 * alpha;
             if( i > numStars - 2 ) size = i * 20 * alpha;
@@ -263,7 +263,7 @@ void ResearchItem::RenderAlphas( double _predictionTime )
     // Draw control line to heaven
 
     alpha = 1.0 - m_reprogrammed / 100.0;
-    alpha *= ( 0.5 + iv_abs(iv_cos(g_gameTime)) * 0.5 );
+    alpha *= ( 0.5 + abs(cos(g_gameTime)) * 0.5 );
     
     if( alpha > 0.0 )
     {

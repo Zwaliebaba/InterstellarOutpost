@@ -32,7 +32,7 @@ AirstrikeUnit::AirstrikeUnit(int teamId, int unitId, int numEntities, Vector3 co
 
     m_speed = EntityBlueprint::GetStat( Entity::TypeSpaceInvader, Entity::StatSpeed ) * 10.0f;
 
-    //AppDebugOut("New AirStrike Unit created with %d invaders, unit id = %d, x:%2.2f y:%2.2f z:%2.2f\n", numEntities, unitId, _pos.x, _pos.y, _pos.z );
+    //DebugTrace("New AirStrike Unit created with %d invaders, unit id = %d, x:%2.2f y:%2.2f z:%2.2f\n", numEntities, unitId, _pos.x, _pos.y, _pos.z );
 }
 
 
@@ -103,7 +103,7 @@ void AirstrikeUnit::Begin()
     // Spawn our space invaders
    
     g_app->m_location->SpawnEntities( m_enterPosition, m_teamId, m_unitId, Entity::TypeSpaceInvader, m_numInvaders, front, 0.0f );
-    //AppDebugOut("Begining AirStrike Unit, enter pos = x:%2.2f y:%2.2f z:%2.2f,  exit pos = x:%2.2f y:%2.2f z:%2.2f \n", m_enterPosition.x, m_enterPosition.y, m_enterPosition.z, m_exitPosition.x, m_exitPosition.y, m_exitPosition.z );
+    //DebugTrace("Begining AirStrike Unit, enter pos = x:%2.2f y:%2.2f z:%2.2f,  exit pos = x:%2.2f y:%2.2f z:%2.2f \n", m_enterPosition.x, m_enterPosition.y, m_enterPosition.z, m_exitPosition.x, m_exitPosition.y, m_exitPosition.z );
 }
 
 
@@ -140,7 +140,7 @@ bool AirstrikeUnit::Advance( int _slice )
 {
     //
     // Has our target marker moved?
-    //AppDebugOut("Updating AirStrike Unit\n");
+    //DebugTrace("Updating AirStrike Unit\n");
 
     if( g_app->m_location->m_effects.ValidIndex(m_effectId) )
     {
@@ -209,7 +209,7 @@ SpaceInvader::SpaceInvader()
 bool SpaceInvader::Advance( Unit *_unit )
 {
     if( m_dead ) return true;
-    //AppDebugOut("Upating SpaceInvader %d, formation index %d ", m_id.GetUniqueId(), m_formationIndex );
+    //DebugTrace("Upating SpaceInvader %d, formation index %d ", m_id.GetUniqueId(), m_formationIndex );
 
     AirstrikeUnit *airstrikeUnit = (AirstrikeUnit *) _unit;
 
@@ -227,7 +227,7 @@ bool SpaceInvader::Advance( Unit *_unit )
         m_pos = targetPos;
     
         m_front = airstrikeUnit->m_front;
-        //AppDebugOut("target position x:%2.2f y:%2.2f z:%2.2f\n", targetPos.x, targetPos.y, targetPos.z );
+        //DebugTrace("target position x:%2.2f y:%2.2f z:%2.2f\n", targetPos.x, targetPos.y, targetPos.z );
     }
     END_PROFILE("Update Pos");
     

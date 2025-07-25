@@ -3,8 +3,6 @@
 #include "app.h"
 #include "camera.h"
 #include "cheat_window.h"
-#include "debug_utils.h"
-#include "gesture_window.h"
 #include "language_table.h"
 #include "network_window.h"
 #include "preferences.h"
@@ -143,7 +141,7 @@ void DebugMenu::Render(bool hasFocus)
   DarwiniaWindow::Render(hasFocus);
 
   EclButton* camDbgButton = GetButton("Dbg Cam (F2)");
-  AppDebugAssert(camDbgButton);
+  DEBUG_ASSERT(camDbgButton);
   int y = m_y + camDbgButton->m_y + 11;
 
   switch (g_app->m_camera->GetDebugMode())
@@ -196,28 +194,6 @@ void DebugKeyBindings::NetworkButton()
     EclRegisterWindow(nw);
   }
 }
-
-#ifdef LOCATION_EDITOR
-void DebugKeyBindings::EditorButton()
-{
-	g_app->m_requestToggleEditing = true;
-}
-#endif // LOCATION_EDITOR
-
-#ifdef AVI_GENERATOR
-void DebugKeyBindings::GrabberButton()
-{
-    if( !EclGetWindow("Grabber") )
-    {
-        GrabberWindow *gw = new GrabberWindow("Grabber");
-        gw->m_w = 200;
-        gw->m_h = 50;
-        gw->m_x = 10;
-        gw->m_y = g_app->m_renderer->ScreenH() - gw->m_h;
-        EclRegisterWindow( gw );
-    }
-}
-#endif // AVI_GENERATOR
 
 void DebugKeyBindings::DebugCameraButton() { g_app->m_camera->SetNextDebugMode(); }
 

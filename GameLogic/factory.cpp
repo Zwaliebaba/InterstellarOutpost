@@ -40,7 +40,7 @@ Factory::Factory()
 
 void Factory::Initialise(Building *_template)
 {
-	AppDebugAssert(_template->m_type == Building::TypeFactory);
+	DEBUG_ASSERT(_template->m_type == Building::TypeFactory);
 	Factory *factory = (Factory*)_template;
 	m_initialCapacity = factory->m_initialCapacity;
 
@@ -48,7 +48,7 @@ void Factory::Initialise(Building *_template)
 
 	const char markerSpiritStoreName[] = "MarkerSpiritStore";
 	ShapeMarker *markerSpiritStore = m_shape->m_rootFragment->LookupMarker( markerSpiritStoreName );
-	AppReleaseAssert( markerSpiritStore, "Factory: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerSpiritStoreName, m_shape->m_name );
+	ASSERT_TEXT( markerSpiritStore, "Factory: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerSpiritStoreName, m_shape->m_name );
 
 	Matrix34 rootTransform(m_front, g_upVector, m_pos);
 	Matrix34 const &storeMat = markerSpiritStore->GetWorldMatrix(rootTransform);

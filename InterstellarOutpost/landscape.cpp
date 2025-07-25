@@ -74,7 +74,7 @@ void LandscapeTile::GuideGridSetPower(int _power)
 		int resolution = (1 << _power) - 1;
 		int a = GetPowerOfTwo(resolution + 1);
 		int b = GetPowerOfTwo(resolution + 2);
-		AppDebugAssert(a != b);
+		DEBUG_ASSERT(a != b);
 
         delete m_guideGrid;
 		m_guideGrid = NULL;
@@ -160,9 +160,9 @@ void LandscapeTile::GuideGridFromString( char *_hex)
 double LandscapeTile::GenerateNoise(double _halfSize, double _height)
 {
 	double length = 256.0 * _halfSize / m_heightMap->GetNumColumns();
-	double val = Landscapesfrand(iv_pow(length * 10.0, m_fractalDimension));
+	double val = Landscapesfrand(pow(length * 10.0, m_fractalDimension));
 	val *= m_compensatedHeightScale;
-	val *= 0.1 + (double)iv_pow(fabsf(_height), m_lowlandSmoothingFactor) * 0.15;
+	val *= 0.1 + (double)pow(fabsf(_height), m_lowlandSmoothingFactor) * 0.15;
 	return val;
 }
 
@@ -284,7 +284,7 @@ void LandscapeTile::Generate(LandscapeDef *_def)
 	{
 		int reqWorldCells = m_size / _def->m_cellSize;
 		int reqCells = GetPowerOfTwo(reqWorldCells - 1);
-		reqCells = iv_pow(2, reqCells) + 1;
+		reqCells = pow(2, reqCells) + 1;
 		if( !m_heightMap ||
 			reqCells != m_heightMap->GetNumColumns() ||
 			reqCells != m_heightMap->GetNumRows() )
@@ -316,8 +316,8 @@ void LandscapeTile::Generate(LandscapeDef *_def)
 
 	// Generate the terrain
 	{
-		double fracDimModifier = 30.7 * iv_exp(-6.5 * m_fractalDimension);
-		double smoothingModifier = 15.353 * iv_exp(-3.1 * m_lowlandSmoothingFactor);
+		double fracDimModifier = 30.7 * exp(-6.5 * m_fractalDimension);
+		double smoothingModifier = 15.353 * exp(-3.1 * m_lowlandSmoothingFactor);
 		m_compensatedHeightScale = m_heightScale;
 		m_compensatedHeightScale *= fracDimModifier;
 		m_compensatedHeightScale *= smoothingModifier;
@@ -673,7 +673,7 @@ void Landscape::Init(LandscapeDef *_def, bool _justMakeTheHeightMap)
     GenerateHeightMap(_def);
     _def->m_cellSize = oldCellSize;
 
-	AppDebugOut("Generated Heightmap in %f seconds\n", GetHighResTime()-t); t= GetHighResTime();
+	DebugTrace("Generated Heightmap in %f seconds\n", GetHighResTime()-t); t= GetHighResTime();
 	if (_justMakeTheHeightMap)
 	{
 		return;
@@ -690,7 +690,7 @@ void Landscape::Init(LandscapeDef *_def, bool _justMakeTheHeightMap)
 	}
 
 
-	AppDebugOut("Generated OpenGL setup in %f seconds\n", GetHighResTime()-t); t= GetHighResTime();
+	DebugTrace("Generated OpenGL setup in %f seconds\n", GetHighResTime()-t); t= GetHighResTime();
 }
 
 
@@ -1064,7 +1064,7 @@ double Landscape::SphereHit(Vector3 const &_centre, double _radius) const
 {
 	// Make sure the specified radius is +ve and not so large to cause
 	// major efficiency problems
-	AppDebugAssert(_radius > 0.0 && _radius < 200.0);
+	DEBUG_ASSERT(_radius > 0.0 && _radius < 200.0);
 
 	int x1 = m_heightMap->GetMapIndexX(_centre.x - _radius);
 	int x2 = m_heightMap->GetMapIndexX(_centre.x + _radius);
@@ -1094,7 +1094,7 @@ double Landscape::SphereHit(Vector3 const &_centre, double _radius) const
 		}
 	}
 
-	double dist = iv_sqrt(nearestSqrd);
+	double dist = sqrt(nearestSqrd);
 	if (dist > _radius)
 	{
 		dist = -1.0; 

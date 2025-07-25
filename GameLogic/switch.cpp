@@ -51,7 +51,7 @@ FenceSwitch::FenceSwitch()
 void FenceSwitch::Initialise( Building *_template )
 {
     Building::Initialise( _template );
-	AppDebugAssert(_template->m_type == Building::TypeFenceSwitch);
+	DEBUG_ASSERT(_template->m_type == Building::TypeFenceSwitch);
     m_linkedBuildingId = ((FenceSwitch *) _template)->m_linkedBuildingId;
     m_linkedBuildingId2 = ((FenceSwitch *) _template)->m_linkedBuildingId2;
     m_switchValue = ((FenceSwitch *) _template)->m_switchValue;
@@ -485,7 +485,7 @@ Vector3 FenceSwitch::GetConnectionLocation()
     {
         const char connectionLocationName[] = "MarkerConnectionLocation";
         m_connectionLocation = m_shape->m_rootFragment->LookupMarker( connectionLocationName );
-        AppReleaseAssert( m_connectionLocation, "FenceSwitch: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", connectionLocationName, m_shape->m_name );
+        ASSERT_TEXT( m_connectionLocation, "FenceSwitch: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", connectionLocationName, m_shape->m_name );
     }
 
     Matrix34 rootMat( m_front, m_up, m_pos );

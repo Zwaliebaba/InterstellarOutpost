@@ -90,9 +90,9 @@ bool Spirit::Advance()
             if( m_yaxisRate < 0.0 ) m_yaxisRate = 0.0;
             if( m_zaxisRate > 2.0 ) m_zaxisRate = 2.0;
             if( m_zaxisRate < 0.0 ) m_zaxisRate = 0.0;
-            m_hover.x = iv_sin( m_positionOffset ) * m_xaxisRate;
-            m_hover.y = iv_sin( m_positionOffset ) * m_yaxisRate;
-            m_hover.z = iv_sin( m_positionOffset ) * m_zaxisRate;            
+            m_hover.x = sin( m_positionOffset ) * m_xaxisRate;
+            m_hover.y = sin( m_positionOffset ) * m_yaxisRate;
+            m_hover.z = sin( m_positionOffset ) * m_zaxisRate;            
         }
        
         switch( m_state )

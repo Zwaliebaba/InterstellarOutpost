@@ -61,8 +61,8 @@ void Vector3::FastRotateAround(Vector3 const &_norm, double _angle)
 	Vector3 a = _norm * dot;
 	Vector3 n1 = *this - a;
 	Vector3 n2 = _norm ^ n1;
-	double s = (double)iv_sin( _angle );
-	double c = (double)iv_cos( _angle );
+	double s = (double)sin( _angle );
+	double c = (double)cos( _angle );
 
 	*this = a + c*n1 + s*n2;
 }
@@ -72,7 +72,7 @@ void Vector3::RotateAround(Vector3 const &_axis)
 {
 	double angle = _axis.MagSquared();
 	if (angle < 1e-8) return;
-	angle = iv_sqrt(angle);
+	angle = sqrt(angle);
 	Vector3 norm(_axis / angle);
 	FastRotateAround(norm, angle);
 }

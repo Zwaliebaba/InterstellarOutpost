@@ -178,7 +178,7 @@ bool Unit::Advance( int _slice )
     m_centrePos = m_accumulatedCentre;
     if( m_numAccumulated != 0 ) m_centrePos /= m_numAccumulated;
     m_vel = (m_centrePos - oldPos) / SERVER_ADVANCE_PERIOD;
-    m_radius = iv_sqrt( m_accumulatedRadiusSquared );
+    m_radius = sqrt( m_accumulatedRadiusSquared );
 
     if( m_entities.NumUsed() == 0 )
     {
@@ -398,7 +398,7 @@ Vector3 Unit::GetFormationOffset(int _formation, int _index)
     {
         case FormationRectangle:
         {
-            int rowLen = iv_sqrt( NumEntities() );
+            int rowLen = sqrt( NumEntities() );
             
             double x = _index % rowLen;
             x -= rowLen/2.0;
@@ -504,9 +504,9 @@ bool Unit::IsSelectable()
 
 void Unit::FollowRoute()
 {
-	AppDebugAssert(m_routeId != -1);
+	DEBUG_ASSERT(m_routeId != -1);
 	Route *route = g_app->m_location->m_levelFile->GetRoute(m_routeId);
-	AppDebugAssert(route);
+	DEBUG_ASSERT(route);
 
 	if (m_routeWayPointId == -1)
 	{

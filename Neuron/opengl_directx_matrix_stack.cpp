@@ -116,7 +116,7 @@ D3DXMATRIX const &MatrixStackDisplayList::GetTransform() const
 {
 	// Shouldn't be querying this state during a display list
 	static D3DXMATRIX identity;
-	AppDebugAssert( false );
+	DEBUG_ASSERT( false );
 	return identity;
 }
 

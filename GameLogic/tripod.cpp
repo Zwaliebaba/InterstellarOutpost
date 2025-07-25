@@ -338,7 +338,7 @@ void Tripod::DoNavigation()
 
 	// Should we changed direction?
 	double cross = m_navData.m_directions[m_navData.m_dir] ^ delta;
-	double theta = iv_asin(cross / deltaMag);
+	double theta = asin(cross / deltaMag);
 	if (theta < -M_PI / 6.0)
 	{
 		m_navData.m_dir++;

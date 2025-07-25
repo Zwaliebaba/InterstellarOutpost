@@ -38,7 +38,7 @@ void BlueprintBuilding::Initialise( Building *_template )
     
     const char markerName[] = "MarkerBlueprint";
     m_marker = m_shape->m_rootFragment->LookupMarker( markerName );
-    AppReleaseAssert( m_marker, "BlueprintBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+    ASSERT_TEXT( m_marker, "BlueprintBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
     
     BlueprintBuilding *blueprintBuilding = (BlueprintBuilding *) _template;
 
@@ -117,11 +117,11 @@ void BlueprintBuilding::RenderAlphas( double _predictionTime )
         double ourTime = g_gameTime + m_id.GetUniqueId() + m_id.GetIndex();
         if( fabs( infected - linkInfected ) < 0.01 )
         {            
-            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.1+fabs(iv_sin(ourTime))*0.2 );
+            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.1+fabs(sin(ourTime))*0.2 );
         }
         else
         {
-            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.5+fabs(iv_sin(ourTime))*0.5 );
+            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.5+fabs(sin(ourTime))*0.5 );
         }
         
         Vector3 ourPos = GetMarker(_predictionTime).pos;
@@ -346,10 +346,10 @@ void BlueprintStore::GetDisplay( Vector3 &_pos, Vector3 &_right, Vector3 &_up, d
     _size = 50.0;
 
     Vector3 front = m_front;
-    front.RotateAroundY( iv_sin(g_gameTime) * 0.3 );
+    front.RotateAroundY( sin(g_gameTime) * 0.3 );
 
     Vector3 up = g_upVector;
-    up.RotateAround( m_front * iv_cos(g_gameTime) * 0.1 );
+    up.RotateAround( m_front * cos(g_gameTime) * 0.1 );
 
     _pos = m_pos + up * 50.0 - front * _size;
     _right = front;
@@ -384,7 +384,7 @@ void BlueprintStore::RenderAlphas( double _predictionTime )
     glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "sprites/darwinian.bmp" ) );
     glDepthMask( false );
 
-    int numSteps = iv_sqrt(BLUEPRINTSTORE_NUMSEGMENTS);
+    int numSteps = sqrt(BLUEPRINTSTORE_NUMSEGMENTS);
 
     for( int x = 0; x < numSteps; ++x )
     {
@@ -708,9 +708,9 @@ bool BlueprintRelay::Advance()
 
     Vector3 oldPos = m_pos;
 
-    m_pos.x += iv_sin( ourTime/1.5 ) * 1.0;
-    m_pos.y += iv_sin( ourTime/1.3 ) * 1.0;
-    m_pos.z += iv_cos( ourTime/1.7 ) * 1.0;
+    m_pos.x += sin( ourTime/1.5 ) * 1.0;
+    m_pos.y += sin( ourTime/1.3 ) * 1.0;
+    m_pos.z += cos( ourTime/1.7 ) * 1.0;
 
     m_vel = ( m_pos - oldPos ) / SERVER_ADVANCE_PERIOD;
 
@@ -735,7 +735,7 @@ void BlueprintRelay::Read( TextReader *_in, bool _dynamic )
 {
     BlueprintBuilding::Read( _in, _dynamic );
 
-    m_altitude = iv_atof( _in->GetNextToken() );
+    m_altitude = atof( _in->GetNextToken() );
 }
 
 

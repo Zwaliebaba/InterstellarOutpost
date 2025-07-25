@@ -75,13 +75,13 @@ void AI::Begin()
   //g_app->m_location->RecalculateAITargets();
 
   double timeTaken = GetHighResTime() - startTime;
-  AppDebugOut("AI Node graph rebuilt in %dms\n", static_cast<int>(timeTaken * 1000.0));
+  DebugTrace("AI Node graph rebuilt in %dms\n", static_cast<int>(timeTaken * 1000.0));
 }
 
 int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
 {
   auto fromBuilding = static_cast<AITarget*>(g_app->m_location->GetBuilding(_fromTargetId));
-  AppDebugAssert(fromBuilding && fromBuilding->m_type == Building::TypeAITarget);
+  DEBUG_ASSERT(fromBuilding && fromBuilding->m_type == Building::TypeAITarget);
 
   // Note by Chris
   // Although it makes sense to always head for the highest priority target,
@@ -159,7 +159,7 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
     {
       int toBuildingId = fromBuilding->m_neighbours[i]->m_neighbourId;
       auto target = static_cast<AITarget*>(g_app->m_location->GetBuilding(toBuildingId));
-      AppDebugAssert(target && target->m_type == Building::TypeAITarget);
+      DEBUG_ASSERT(target && target->m_type == Building::TypeAITarget);
 
       if (target->m_waterTarget)
         continue;
@@ -298,8 +298,8 @@ bool AI::Advance(Unit* _unit)
                 range = 0.0;
               double radius = range + syncfrand(positionError);
               double theta = syncfrand(M_PI * 2);
-              targetPos.x += radius * iv_sin(theta);
-              targetPos.z += radius * iv_cos(theta);
+              targetPos.x += radius * sin(theta);
+              targetPos.z += radius * cos(theta);
               //targetPos = darwinian->PushFromObstructions(targetPos, false);
               //targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
               darwinian->GiveOrders(targetPos);
@@ -390,8 +390,8 @@ void AI::AdvanceSinglePlayerAI()
       double positionError = 20.0;
       double radius = 20.0 + syncfrand(positionError);
       double theta = syncfrand(M_PI * 2);
-      targetPos.x += radius * iv_sin(theta);
-      targetPos.z += radius * iv_cos(theta);
+      targetPos.x += radius * sin(theta);
+      targetPos.z += radius * cos(theta);
       targetPos = PushFromObstructions(targetPos);
       targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
 
@@ -609,8 +609,8 @@ void AI::AdvanceMultiwiniaAI()
                 double positionError = 20.0;
                 double radius = 20.0 + syncfrand(positionError);
                 double theta = syncfrand(M_PI * 2);
-                targetPos.x += radius * iv_sin(theta);
-                targetPos.z += radius * iv_cos(theta);
+                targetPos.x += radius * sin(theta);
+                targetPos.z += radius * cos(theta);
                 targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
                 if (targetBuilding->m_radarTarget)
                 {
@@ -680,8 +680,8 @@ void AI::AdvanceMultiwiniaAI()
               double positionError = 20.0;
               double radius = 20.0 + syncfrand(positionError);
               double theta = syncfrand(M_PI * 2);
-              targetPos.x += radius * iv_sin(theta);
-              targetPos.z += radius * iv_cos(theta);
+              targetPos.x += radius * sin(theta);
+              targetPos.z += radius * cos(theta);
               darwinian->GiveOrders(targetPos);
             }
             numSent++;
@@ -1614,8 +1614,8 @@ void AI::RunGunTurretRocketRiot(int _taskId)
       Vector3 pos = rocket->m_pos;
       double angle = syncfrand(M_PI / 2.0);
       Vector3 direction;
-      direction.x += iv_cos(angle);
-      direction.z += iv_sin(angle);
+      direction.x += cos(angle);
+      direction.z += sin(angle);
       direction.Normalise();
 
       double distance = 75.0 + syncfrand(50.0);

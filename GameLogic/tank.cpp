@@ -102,15 +102,15 @@ void Tank::Begin()
 
     const char markerTurretName[] = "MarkerTurret";
     m_markerTurret      = m_shape->m_rootFragment->LookupMarker( markerTurretName );
-    AppReleaseAssert( m_markerTurret, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerTurretName, m_shape->m_name );
+    ASSERT_TEXT( m_markerTurret, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerTurretName, m_shape->m_name );
 
     const char markerEntranceName[] = "MarkerEntrance";
     m_markerEntrance    = m_shape->m_rootFragment->LookupMarker( markerEntranceName );
-    AppReleaseAssert( m_markerEntrance, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerEntranceName, m_shape->m_name );
+    ASSERT_TEXT( m_markerEntrance, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerEntranceName, m_shape->m_name );
 
     const char markerBarrelEndName[] = "MarkerBarrelEnd";
     m_markerBarrelEnd   = m_shapeTurret->m_rootFragment->LookupMarker( markerBarrelEndName );
-    AppReleaseAssert( m_markerBarrelEnd, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerBarrelEndName, m_shapeTurret->m_name );
+    ASSERT_TEXT( m_markerBarrelEnd, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerBarrelEndName, m_shapeTurret->m_name );
 
     m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
     m_radius = m_shape->CalculateRadius( g_identityMatrix34, m_centrePos );
@@ -475,10 +475,10 @@ void Tank::Render( double _predictionTime )
     Vector3 predictedPos = m_pos + m_vel * _predictionTime;
     predictedPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( predictedPos.x, predictedPos.z );
     predictedPos.y = max( predictedPos.y, 0.0 );
-    predictedPos.y += iv_sin(g_gameTime + m_id.GetUniqueId() ) * 2;
+    predictedPos.y += sin(g_gameTime + m_id.GetUniqueId() ) * 2;
     Vector3 predictedUp = g_app->m_location->m_landscape.m_normalMap->GetValue( predictedPos.x, predictedPos.z );
-    predictedUp.x += iv_sin( (g_gameTime + m_id.GetUniqueId() ) * 2 ) * 0.05;
-    predictedUp.z += iv_cos( g_gameTime + m_id.GetUniqueId() ) * 0.05;
+    predictedUp.x += sin( (g_gameTime + m_id.GetUniqueId() ) * 2 ) * 0.05;
+    predictedUp.z += cos( g_gameTime + m_id.GetUniqueId() ) * 0.05;
     
     Vector3 predictedFront = m_front;
     Vector3 right = predictedUp ^ predictedFront;
@@ -509,11 +509,11 @@ void Tank::Render( double _predictionTime )
 
         if( frand() > 0.5 )
         {
-            bodyMat.r *= ( 1.0 + iv_sin(g_gameTime) * 0.5 );
+            bodyMat.r *= ( 1.0 + sin(g_gameTime) * 0.5 );
         }
         else
         {
-            bodyMat.f *= ( 1.0 + iv_sin(g_gameTime) * 0.5 );
+            bodyMat.f *= ( 1.0 + sin(g_gameTime) * 0.5 );
         }
     }
     m_shape->Render( _predictionTime, bodyMat );
@@ -543,11 +543,11 @@ void Tank::Render( double _predictionTime )
 
         if( frand() > 0.5 )
         {
-            turretMat.r *= ( 1.0 + iv_sin(g_gameTime) * 0.5 );
+            turretMat.r *= ( 1.0 + sin(g_gameTime) * 0.5 );
         }
         else
         {
-            turretMat.f *= ( 1.0 + iv_sin(g_gameTime) * 0.5 );
+            turretMat.f *= ( 1.0 + sin(g_gameTime) * 0.5 );
         }
     }
     m_shapeTurret->Render( _predictionTime, turretMat );

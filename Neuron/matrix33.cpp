@@ -122,8 +122,8 @@ void Matrix33::OrientFU( Vector3 const & _f, Vector3 const & _u )
 
 Matrix33 const &Matrix33::RotateAroundR( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -144,8 +144,8 @@ Matrix33 const &Matrix33::RotateAroundR( double angle )
 
 Matrix33 const &Matrix33::RotateAroundU( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -166,8 +166,8 @@ Matrix33 const &Matrix33::RotateAroundU( double angle )
 
 Matrix33 const &Matrix33::RotateAroundF( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -188,8 +188,8 @@ Matrix33 const &Matrix33::RotateAroundF( double angle )
 
 Matrix33 const &Matrix33::RotateAroundX( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -210,8 +210,8 @@ Matrix33 const &Matrix33::RotateAroundX( double angle )
 
 Matrix33 const &Matrix33::RotateAroundY( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -232,8 +232,8 @@ Matrix33 const &Matrix33::RotateAroundY( double angle )
 
 Matrix33 const &Matrix33::RotateAroundZ( double angle )
 {
-	double c = (double)iv_cos( angle );
-	double s = (double)iv_sin( angle );
+	double c = (double)cos( angle );
+	double s = (double)sin( angle );
 
 	double t;
 
@@ -262,15 +262,15 @@ Matrix33 const &Matrix33::RotateAround( Vector3 const &_rotationAxis )
 		return *this;
 	}
 
-	double mag = iv_sqrt(magSquared);
+	double mag = sqrt(magSquared);
 	return FastRotateAround(_rotationAxis/mag, mag);
 }
 
 // Assumes normal is already normalised
 Matrix33 const &Matrix33::FastRotateAround( Vector3 const & _norm, double _angle )
 {
-	double s = (double)iv_sin(_angle);
-	double c = (double)iv_cos(_angle);
+	double s = (double)sin(_angle);
+	double c = (double)cos(_angle);
 
 	double dot = r * _norm;
 	Vector3 a = _norm * dot;
@@ -297,8 +297,8 @@ Matrix33 const &Matrix33::RotateAround( Vector3 const & _onorm, double _angle )
 {
 	Vector3 norm = _onorm;
 	norm.Normalise();
-	double s = (double)iv_sin(_angle);
-	double c = (double)iv_cos(_angle);
+	double s = (double)sin(_angle);
+	double c = (double)cos(_angle);
 
 	double dot = r * norm;
 	Vector3 a = norm * dot;
@@ -438,9 +438,9 @@ Vector3	Matrix33::InverseMultiplyVector(Vector3 const &s) const
 
 void Matrix33::OutputToDebugStream()
 {
-	AppDebugOut("%4.1 %4.1 %4.1\n", r.x, r.y, r.z );	
-	AppDebugOut("%4.1 %4.1 %4.1\n", f.x, f.y, f.z );	
-	AppDebugOut("%4.1 %4.1 %4.1\n", u.x, u.y, u.z );	
+	DebugTrace("%4.1 %4.1 %4.1\n", r.x, r.y, r.z );	
+	DebugTrace("%4.1 %4.1 %4.1\n", f.x, f.y, f.z );	
+	DebugTrace("%4.1 %4.1 %4.1\n", u.x, u.y, u.z );	
 }
 
 double *Matrix33::ConvertToOpenGLFormat(Vector3 const *_pos)

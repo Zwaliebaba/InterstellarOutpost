@@ -131,7 +131,7 @@ void InitialiseOGLExtensions()
 		s_glExtensions[ sizeof(s_glExtensions) - 1 ] = '\0';
 	}
 
-	AppDebugOut( "OpenGL vendor '%s', renderer '%s', version '%s', extensions '%s'\n", s_glVendor, s_glRenderer, s_glVersion, s_glExtensions );
+	DebugTrace( "OpenGL vendor '%s', renderer '%s', version '%s', extensions '%s'\n", s_glVendor, s_glRenderer, s_glVersion, s_glExtensions );
 }
 
 static char* blacklistIntel[] = {

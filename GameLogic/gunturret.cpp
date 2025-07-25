@@ -75,12 +75,12 @@ GunTurret::GunTurret()
 
   constexpr char barrelMountName[] = "MarkerBarrel";
   m_barrelMount = m_turret->m_rootFragment->LookupMarker(barrelMountName);
-  AppReleaseAssert(m_barrelMount, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", barrelMountName,
+  ASSERT_TEXT(m_barrelMount, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", barrelMountName,
                    m_turret->m_name);
 
   constexpr char scoreMarkerName[] = "MarkerKills";
   m_scoreMarker = m_turret->m_rootFragment->LookupMarker(scoreMarkerName);
-  AppReleaseAssert(m_scoreMarker, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", scoreMarkerName,
+  ASSERT_TEXT(m_scoreMarker, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", scoreMarkerName,
                    m_turret->m_name);
 
   for (int i = 0; i < GUNTURRET_NUMBARRELS; ++i)
@@ -88,7 +88,7 @@ GunTurret::GunTurret()
     char name[64];
     sprintf(name, "MarkerBarrelEnd0%d", i + 1);
     m_barrelEnd[i] = m_barrel->m_rootFragment->LookupMarker(name);
-    AppReleaseAssert(m_barrelEnd[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
+    ASSERT_TEXT(m_barrelEnd[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
                      m_barrel->m_name);
 
     sprintf(name, "MarkerShells0%d", i + 1);
@@ -312,7 +312,7 @@ void GunTurret::SearchForRandomPos()
     double distance = 200.0f + syncfrand(200.0f);
     double height = syncfrand(100.0f);
 
-    m_target = m_pos + Vector3(iv_cos(angle) * distance, height, iv_sin(angle) * distance);
+    m_target = m_pos + Vector3(cos(angle) * distance, height, sin(angle) * distance);
   }
   else
   {
@@ -746,11 +746,11 @@ bool GunTurret::Advance()
       {
         m_target = target->m_pos;
         double theTime = GetNetworkTime();
-        m_target += Vector3(iv_sin(theTime*3) * 20, iv_abs(iv_sin(theTime*2) * 10), iv_cos(theTime*3) * 20);
+        m_target += Vector3(sin(theTime*3) * 20, abs(sin(theTime*2) * 10), cos(theTime*3) * 20);
 
         Vector3 targetFront = (m_target - m_pos);
         targetFront.HorizontalAndNormalise();
-        double angle = iv_acos(targetFront * m_turretFront);
+        double angle = acos(targetFront * m_turretFront);
 
         primaryFire = (angle < 0.3);
         if (m_friendlyFireWarning)
@@ -791,7 +791,7 @@ bool GunTurret::Advance()
     // clamp the values to be sure they are within the valid range
     clamp(v, -1.0, 1.0);
 
-    double angle = iv_acos(v);
+    double angle = acos(v);
 
     Vector3 rotation = m_turretFront ^ toTarget;
     rotation.SetLength(angle * 0.2);
@@ -1044,7 +1044,7 @@ void GunTurret::RenderPorts()
     {
       char name[64];
       sprintf(name, "MarkerStatus0%d", i + 1);
-      AppReleaseAssert(m_statusMarkers[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
+      ASSERT_TEXT(m_statusMarkers[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
                        m_shape->m_name);
     }
 
@@ -1189,10 +1189,10 @@ void GunTurret::Read(TextReader* _in, bool _dynamic)
     m_state = atoi(_in->GetNextToken());
     if (_in->TokenAvailable())
     {
-      m_targetPos.x = iv_atof(_in->GetNextToken());
-      m_targetPos.z = iv_atof(_in->GetNextToken());
-      m_targetRadius = iv_atof(_in->GetNextToken());
-      m_targetForce = iv_atof(_in->GetNextToken());
+      m_targetPos.x = atof(_in->GetNextToken());
+      m_targetPos.z = atof(_in->GetNextToken());
+      m_targetRadius = atof(_in->GetNextToken());
+      m_targetForce = atof(_in->GetNextToken());
     }
   }
 }

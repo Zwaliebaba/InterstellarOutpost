@@ -95,7 +95,7 @@ void Tentacle::Begin()
 
         if( myUnit )
         {
-            double size = 1.0;// * iv_pow(1.1, myUnit->m_entities.Size() );
+            double size = 1.0;// * pow(1.1, myUnit->m_entities.Size() );
             size = min( size, 30.0 );
 
             Tentacle *prev = NULL;
@@ -138,7 +138,7 @@ bool Tentacle::ChangeHealth( int _amount, int _damageType )
 bool Tentacle::Advance( Unit *_unit )
 {
     if( !g_app->m_location->GetBuilding( m_portalId ) ) return true;
-    AppReleaseAssert( _unit, "Tentacles must be created in a unit" );
+    ASSERT_TEXT( _unit, "Tentacles must be created in a unit" );
     
     if( m_dead ) return AdvanceDead( _unit );    
 
@@ -223,9 +223,9 @@ bool Tentacle::AdvanceIdle()
     if( m_targetDirection == g_zeroVector )
     {
         double timeIndex = GetNetworkTime() + m_id.GetUniqueId();
-        Vector3 direction = g_upVector + Vector3(iv_sin( timeIndex ) * 0.1, 
+        Vector3 direction = g_upVector + Vector3(sin( timeIndex ) * 0.1, 
                                                  0.0,
-                                                 iv_sin( timeIndex ) * 0.1 );
+                                                 sin( timeIndex ) * 0.1 );
         direction.Normalise();
         m_direction += direction;
         m_direction.Normalise();

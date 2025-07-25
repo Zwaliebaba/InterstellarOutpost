@@ -2,7 +2,6 @@
 #include "script.h"
 #include "app.h"
 #include "camera.h"
-#include "debug_utils.h"
 #include "filesys_utils.h"
 #include "global_world.h"
 #include "goddish.h"
@@ -19,39 +18,6 @@
 #include "text_stream_readers.h"
 #include "window_manager.h"
 
-#ifdef SCRIPT_TEST_ENABLED
-void Script::ReportError(LevelFile const *_levelFile, char *_fmt, ...)
-{
-    char buf[512];
-    va_list ap;
-    va_start (ap, _fmt);
-    vsprintf(buf, _fmt, ap);
-
-	char location[128];
-
-	if (_levelFile)
-	{
-		sprintf(location, " (%s %s line: %d)", 
-			_levelFile->m_mapFilename+12, _levelFile->m_missionFilename+12, m_in->m_lineNum);
-	}
-	else
-	{
-		sprintf(location, " (no map, no mission, line: %d)", m_in->m_lineNum);
-	}
-
-	strcat(buf, location);
-
-	if (g_app->m_testHarness)
-	{
-		g_app->m_testHarness->PrintError(buf);
-	}
-	else
-	{
-		AppDebugAssert(false); // Error message is in buf
-	}
-}
-#endif // SCRIPT_TEST_ENABLED
-
 Script::Script()
   : m_in(nullptr),
     m_waitUntil(-1.0),
@@ -60,14 +26,15 @@ Script::Script()
     m_waitForFade(false),
     m_waitForPlayerNotBusy(false),
     m_requestedLocationId(-1),
+    m_darwinianResearchLevel(0),
+    m_rocketId(0),
+    m_rocketState(0),
+    m_rocketData(0),
     m_waitForRocket(false),
     m_permitEscape(false) {}
 
 bool Script::IsRunningScript()
 {
-  if (g_app->m_testHarness)
-    return false;
-
   return (m_in != nullptr);
 }
 
@@ -77,7 +44,7 @@ void Script::RunCommand_CamCut(const char* _mountName)
     return;
 
   bool mountFound = g_app->m_camera->SetTarget(_mountName);
-  AppDebugAssert(mountFound);
+  DEBUG_ASSERT(mountFound);
   g_app->m_camera->CutToTarget();
 }
 
@@ -100,7 +67,7 @@ void Script::RunCommand_CamAnim(const char* _animName)
     return;
 
   int animId = g_app->m_location->m_levelFile->GetCameraAnimId(_animName);
-  AppReleaseAssert(animId != -1, "Invalid camera animation requested %s", _animName);
+  ASSERT_TEXT(animId != -1, "Invalid camera animation requested %s", _animName);
   CameraAnimation* camAnim = g_app->m_location->m_levelFile->m_cameraAnimations[animId];
   g_app->m_camera->PlayAnimation(camAnim);
 }
@@ -123,7 +90,7 @@ void Script::RunCommand_CamBuildingFocus(int _buildingId, float _range, float _h
   if (building)
     g_app->m_camera->RequestBuildingFocusMode(building, _range, _height);
   else
-    AppDebugOut("SCRIPT ERROR : Tried to target non-existent building %d", _buildingId);
+    DebugTrace("SCRIPT ERROR : Tried to target non-existent building %d", _buildingId);
 }
 
 void Script::RunCommand_CamBuildingApproach(int _buildingId, float _range, float _height, float _duration)
@@ -140,7 +107,7 @@ void Script::RunCommand_CamBuildingApproach(int _buildingId, float _range, float
     g_app->m_camera->RequestMode(Camera::ModeMoveToTarget);
   }
   else
-    AppDebugOut("SCRIPT ERROR : Tried to target non-existent building %d", _buildingId);
+    DebugTrace("SCRIPT ERROR : Tried to target non-existent building %d", _buildingId);
 }
 
 void Script::RunCommand_CamGlobalWorldFocus() { g_app->m_camera->RequestSphereFocusMode(); }
@@ -191,7 +158,7 @@ void Script::RunCommand_EnterLocation(char* _name)
   m_requestedLocationId = g_app->m_requestedLocationId;
 
   GlobalLocation* loc = g_app->m_globalWorld->GetLocation(g_app->m_requestedLocationId);
-  AppDebugAssert(loc);
+  DEBUG_ASSERT(loc);
 
   g_app->m_globalWorld->m_loadingNewProfile = false;
   g_app->LoadProfile();
@@ -212,7 +179,7 @@ void Script::RunCommand_ExitLocation()
 void Script::RunCommand_SetMission(char* _locName, char* _missionName)
 {
   GlobalLocation* loc = g_app->m_globalWorld->GetLocation(_locName);
-  AppDebugAssert(loc);
+  DEBUG_ASSERT(loc);
   strcpy(loc->m_missionFilename, _missionName);
   loc->m_missionCompleted = false;
 }
@@ -293,12 +260,12 @@ void Script::RunCommand_GiveResearch(const char* _name)
     sprintf(folderName, "%susers/", g_app->GetProfileDirectory());
     bool success = CreateDirectory(folderName);
     if (!success)
-      AppDebugOut("failed to create folder %s\n", folderName);
+      DebugTrace("failed to create folder %s\n", folderName);
 
     sprintf(folderName, "%susers/AccessAllAreas/", g_app->GetProfileDirectory());
     success = CreateDirectory(folderName);
     if (!success)
-      AppDebugOut("failed to create folder %s\n", folderName);
+      DebugTrace("failed to create folder %s\n", folderName);
 
     g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 998, 4.0);
   }
@@ -471,7 +438,7 @@ void Script::RunScript(const char* _filename)
     char fullFilename[256] = "scripts\\";
     strcat(fullFilename, _filename);
     m_in = g_app->m_resource->GetTextReader(fullFilename);
-    AppDebugAssert(m_in);
+    DEBUG_ASSERT(m_in);
   }
   else
   {
@@ -582,14 +549,14 @@ void Script::AdvanceScript()
   if (m_in->TokenAvailable())
   {
     nextWord = m_in->GetNextToken();
-    nextFloat = iv_atof(nextWord);
+    nextFloat = atof(nextWord);
   }
 
   switch (opCode)
   {
     case OpCamMove:
     {
-      float duration = iv_atof(m_in->GetNextToken());
+      float duration = atof(m_in->GetNextToken());
       RunCommand_CamMove(nextWord, duration);
       break;
     }
@@ -608,24 +575,24 @@ void Script::AdvanceScript()
 
     case OpCamBuildingFocus:
     {
-      float range = iv_atof(m_in->GetNextToken());
-      float height = iv_atof(m_in->GetNextToken());
+      float range = atof(m_in->GetNextToken());
+      float height = atof(m_in->GetNextToken());
       RunCommand_CamBuildingFocus(static_cast<int>(nextFloat), range, height);
       break;
     }
 
     case OpCamBuildingApproach:
     {
-      float range = iv_atof(m_in->GetNextToken());
-      float height = iv_atof(m_in->GetNextToken());
-      float duration = iv_atof(m_in->GetNextToken());
+      float range = atof(m_in->GetNextToken());
+      float height = atof(m_in->GetNextToken());
+      float duration = atof(m_in->GetNextToken());
       RunCommand_CamBuildingApproach(static_cast<int>(nextFloat), range, height, duration);
       break;
     }
 
     case OpCamLocationFocus:
     {
-      float fov = iv_atof(m_in->GetNextToken());
+      float fov = atof(m_in->GetNextToken());
       RunCommand_LocationFocus(nextWord, fov);
       break;
     }
@@ -761,7 +728,7 @@ void Script::AdvanceScript()
 
     case OpDestroyBuilding:
     {
-      float intensity = iv_atof(m_in->GetNextToken());
+      float intensity = atof(m_in->GetNextToken());
       RunCommand_DestroyBuilding(static_cast<int>(nextFloat), intensity);
       break;
     }
@@ -774,7 +741,7 @@ void Script::AdvanceScript()
     }
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
       break;
   }
 }
@@ -803,7 +770,7 @@ void Script::TestScript(char *_filename)
 		if (m_in->TokenAvailable()) 
 		{
 			nextWord = m_in->GetNextToken();
-			nextFloat = iv_atof(nextWord);
+			nextFloat = atof(nextWord);
 		}
 		
 		switch (opCode)
@@ -830,7 +797,7 @@ void Script::TestScript(char *_filename)
 					ReportError(levelFile, "CamMove called with no duration parameter");
 					break;
 				}
-				float duration = iv_atof(m_in->GetNextToken());
+				float duration = atof(m_in->GetNextToken());
 				if (duration < 0.01 || duration > 20.0)
 				{
 					ReportError(levelFile, "CamMove called with invalid duration parameter: %f", duration);
@@ -980,7 +947,7 @@ static const char* g_opCodeNames[] = {
 
 int Script::GetOpCode(const char* _word)
 {
-  AppDebugAssert(sizeof(g_opCodeNames) / sizeof(char*) == OpNumOps);
+  DEBUG_ASSERT(sizeof(g_opCodeNames) / sizeof(char*) == OpNumOps);
 
   for (unsigned int i = 0; i < OpNumOps; ++i)
   {

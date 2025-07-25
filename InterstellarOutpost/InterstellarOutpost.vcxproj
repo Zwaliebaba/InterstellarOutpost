@@ -162,16 +162,6 @@
     <Image Include="Assets\icons\flag_down.bmp" />
     <Image Include="Assets\icons\flag_locked.bmp" />
     <Image Include="Assets\icons\flag_up.bmp" />
-    <Image Include="Assets\icons\gestureguide.bmp" />
-    <Image Include="Assets\icons\gesture_airstrike.bmp" />
-    <Image Include="Assets\icons\gesture_alpha.bmp" />
-    <Image Include="Assets\icons\gesture_armour.bmp" />
-    <Image Include="Assets\icons\gesture_controller.bmp" />
-    <Image Include="Assets\icons\gesture_engineer.bmp" />
-    <Image Include="Assets\icons\gesture_grenade.bmp" />
-    <Image Include="Assets\icons\gesture_officer.bmp" />
-    <Image Include="Assets\icons\gesture_rocket.bmp" />
-    <Image Include="Assets\icons\gesture_squad.bmp" />
     <Image Include="Assets\icons\icon_airstrike.bmp" />
     <Image Include="Assets\icons\icon_antnest.bmp" />
     <Image Include="Assets\icons\icon_armour.bmp" />
@@ -255,22 +245,6 @@
     <Image Include="Assets\mwhelp\general3.bmp" />
     <Image Include="Assets\mwhelp\general4.bmp" />
     <Image Include="Assets\mwhelp\general5.bmp" />
-    <Image Include="Assets\mwhelp\help_0_1.bmp" />
-    <Image Include="Assets\mwhelp\help_1_1.bmp" />
-    <Image Include="Assets\mwhelp\help_1_2.bmp" />
-    <Image Include="Assets\mwhelp\help_2_1.bmp" />
-    <Image Include="Assets\mwhelp\help_2_2.bmp" />
-    <Image Include="Assets\mwhelp\help_2_3.bmp" />
-    <Image Include="Assets\mwhelp\help_3_1.bmp" />
-    <Image Include="Assets\mwhelp\help_3_2.bmp" />
-    <Image Include="Assets\mwhelp\help_3_3.bmp" />
-    <Image Include="Assets\mwhelp\help_4_1.bmp" />
-    <Image Include="Assets\mwhelp\help_4_2.bmp" />
-    <Image Include="Assets\mwhelp\help_4_3.bmp" />
-    <Image Include="Assets\mwhelp\help_4_4.bmp" />
-    <Image Include="Assets\mwhelp\help_5_1.bmp" />
-    <Image Include="Assets\mwhelp\help_5_2.bmp" />
-    <Image Include="Assets\mwhelp\help_5_3.bmp" />
     <Image Include="Assets\mwhelp\koth.bmp" />
     <Image Include="Assets\mwhelp\liftstatues.bmp" />
     <Image Include="Assets\mwhelp\mode_assault.bmp" />
@@ -628,9 +602,6 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
     <None Include="Assets\Animations\rocket.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\icons\banner_template.psp">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
     <None Include="Assets\Shaders\deform.vs">
@@ -1092,12 +1063,10 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="3d_sierpinski_gasket.h" />
     <ClInclude Include="AchievementButton.h" />
     <ClInclude Include="achievement_tracker.h" />
     <ClInclude Include="AdvancedOptionsModeButton.h" />
     <ClInclude Include="animatedpanel.h" />
-    <ClInclude Include="animatedpanel_renderer.h" />
     <ClInclude Include="AnyLevelSelectButton.h" />
     <ClInclude Include="app.h" />
     <ClInclude Include="ApplyNameButton.h" />
@@ -1109,9 +1078,6 @@
     <ClInclude Include="AuthPageButton.h" />
     <ClInclude Include="AuthStatusButton.h" />
     <ClInclude Include="benchmark.h" />
-    <ClInclude Include="BuyNowInfoButton.h" />
-    <ClInclude Include="BuyNowModeButton.h" />
-    <ClInclude Include="buynow_window.h" />
     <ClInclude Include="camera.h" />
     <ClInclude Include="CampaignButton.h" />
     <ClInclude Include="chatinput_window.h" />
@@ -1129,7 +1095,6 @@
     <ClInclude Include="debugmenu.h" />
     <ClInclude Include="deform.h" />
     <ClInclude Include="drop_down_menu.h" />
-    <ClInclude Include="effect_processor.h" />
     <ClInclude Include="EnterAuthKeyButton.h" />
     <ClInclude Include="entity_grid.h" />
     <ClInclude Include="entity_grid_cache.h" />
@@ -1149,8 +1114,6 @@
     <ClInclude Include="GameTypeImageButton.h" />
     <ClInclude Include="GameTypeInfoButton.h" />
     <ClInclude Include="game_menu.h" />
-    <ClInclude Include="gesture.h" />
-    <ClInclude Include="gesture_window.h" />
     <ClInclude Include="globals.h" />
     <ClInclude Include="global_internet.h" />
     <ClInclude Include="global_world.h" />
@@ -1160,10 +1123,7 @@
     <ClInclude Include="HelpSelectButton.h" />
     <ClInclude Include="ImageButton.h" />
     <ClInclude Include="input_field.h" />
-    <ClInclude Include="instant_unit_window.h" />
-    <ClInclude Include="invalidcrates_window.h" />
     <ClInclude Include="JoinGameButton.h" />
-    <ClInclude Include="keygen.h" />
     <ClInclude Include="KickPlayerButton.h" />
     <ClInclude Include="landscape.h" />
     <ClInclude Include="landscape_renderer.h" />
@@ -1189,7 +1149,6 @@
     <ClInclude Include="motdButton.h" />
     <ClInclude Include="multiwinia.h" />
     <ClInclude Include="MultiwiniaModeButton.h" />
-    <ClInclude Include="multiwiniaoptions_window.h" />
     <ClInclude Include="MultiwiniaVersusCpuButton.h" />
     <ClInclude Include="multiwinia_filedialog.h" />
     <ClInclude Include="multiwinia_window.h" />
@@ -1229,18 +1188,13 @@
     <ClInclude Include="ServerTitleInfoButton.h" />
     <ClInclude Include="shaman_interface.h" />
     <ClInclude Include="soundsliderbutton.h" />
-    <ClInclude Include="soundstats_window.h" />
-    <ClInclude Include="sound_profile_window.h" />
     <ClInclude Include="startsequence.h" />
     <ClInclude Include="taskmanager.h" />
     <ClInclude Include="taskmanager_interface.h" />
-    <ClInclude Include="taskmanager_interface_gestures.h" />
     <ClInclude Include="taskmanager_interface_icons.h" />
     <ClInclude Include="taskmanager_interface_multiwinia.h" />
     <ClInclude Include="team.h" />
     <ClInclude Include="TestBedButtons.h" />
-    <ClInclude Include="testharness.h" />
-    <ClInclude Include="tree_window.h" />
     <ClInclude Include="unit.h" />
     <ClInclude Include="UnlockFullGameButton.h" />
     <ClInclude Include="updateavailable_window.h" />
@@ -1252,14 +1206,11 @@
     <ClInclude Include="water_reflection.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="3d_sierpinski_gasket.cpp" />
     <ClCompile Include="achievement_tracker.cpp" />
     <ClCompile Include="animatedpanel.cpp" />
-    <ClCompile Include="animatedpanel_renderer.cpp" />
     <ClCompile Include="app.cpp" />
     <ClCompile Include="attract.cpp" />
     <ClCompile Include="benchmark.cpp" />
-    <ClCompile Include="buynow_window.cpp" />
     <ClCompile Include="camera.cpp" />
     <ClCompile Include="chatinput_window.cpp" />
     <ClCompile Include="cheat_window.cpp" />
@@ -1270,7 +1221,6 @@
     <ClCompile Include="debugmenu.cpp" />
     <ClCompile Include="deform.cpp" />
     <ClCompile Include="drop_down_menu.cpp" />
-    <ClCompile Include="effect_processor.cpp" />
     <ClCompile Include="entity_grid.cpp" />
     <ClCompile Include="entity_grid_cache.cpp" />
     <ClCompile Include="ErrorDialog.cpp" />
@@ -1279,16 +1229,11 @@
     <ClCompile Include="GameMenuWindow.cpp" />
     <ClCompile Include="gametimer.cpp" />
     <ClCompile Include="game_menu.cpp" />
-    <ClCompile Include="gesture.cpp" />
-    <ClCompile Include="gesture_window.cpp" />
     <ClCompile Include="global_internet.cpp" />
     <ClCompile Include="global_world.cpp" />
     <ClCompile Include="helpandoptions_windows.cpp" />
     <ClCompile Include="ImageButton.cpp" />
     <ClCompile Include="input_field.cpp" />
-    <ClCompile Include="instant_unit_window.cpp" />
-    <ClCompile Include="invalidcrates_window.cpp" />
-    <ClCompile Include="keygen.cpp" />
     <ClCompile Include="landscape.cpp" />
     <ClCompile Include="landscape_renderer.cpp" />
     <ClCompile Include="leaderboards_window.cpp" />
@@ -1303,7 +1248,6 @@
     <ClCompile Include="markersystem.cpp" />
     <ClCompile Include="message_dialog.cpp" />
     <ClCompile Include="multiwinia.cpp" />
-    <ClCompile Include="multiwiniaoptions_window.cpp" />
     <ClCompile Include="multiwinia_filedialog.cpp" />
     <ClCompile Include="multiwinia_window.cpp" />
     <ClCompile Include="network_window.cpp" />
@@ -1326,17 +1270,12 @@
     <ClCompile Include="script.cpp" />
     <ClCompile Include="scrollbar.cpp" />
     <ClCompile Include="shaman_interface.cpp" />
-    <ClCompile Include="soundstats_window.cpp" />
-    <ClCompile Include="sound_profile_window.cpp" />
     <ClCompile Include="startsequence.cpp" />
     <ClCompile Include="taskmanager.cpp" />
     <ClCompile Include="taskmanager_interface.cpp" />
-    <ClCompile Include="taskmanager_interface_gestures.cpp" />
     <ClCompile Include="taskmanager_interface_icons.cpp" />
     <ClCompile Include="taskmanager_interface_multiwinia.cpp" />
     <ClCompile Include="team.cpp" />
-    <ClCompile Include="testharness.cpp" />
-    <ClCompile Include="tree_window.cpp" />
     <ClCompile Include="unit.cpp" />
     <ClCompile Include="updateavailable_window.cpp" />
     <ClCompile Include="userprofile_window.cpp" />
@@ -1349,18 +1288,7 @@
     <Text Include="Assets\default_preferences.txt" />
     <Text Include="Assets\effects.txt" />
     <Text Include="Assets\game.txt" />
-    <Text Include="Assets\game_demo.txt" />
-    <Text Include="Assets\game_demo2.txt" />
     <Text Include="Assets\game_unlockall.txt" />
-    <Text Include="Assets\gestures.txt" />
-    <Text Include="Assets\gesture_demos\airstrike.txt" />
-    <Text Include="Assets\gesture_demos\armour.txt" />
-    <Text Include="Assets\gesture_demos\controller.txt" />
-    <Text Include="Assets\gesture_demos\engineer.txt" />
-    <Text Include="Assets\gesture_demos\grenade.txt" />
-    <Text Include="Assets\gesture_demos\officer.txt" />
-    <Text Include="Assets\gesture_demos\rocket.txt" />
-    <Text Include="Assets\gesture_demos\squad.txt" />
     <Text Include="Assets\input\input_preferences.txt" />
     <Text Include="Assets\input\input_preferences_darwinia.txt" />
     <Text Include="Assets\input\input_preferences_mac.txt" />
@@ -1466,7 +1394,6 @@
     <Text Include="Assets\multiwinia-testbed.txt" />
     <Text Include="Assets\multiwinia.txt" />
     <Text Include="Assets\multiwinia_betatesters.txt" />
-    <Text Include="Assets\Purity\buyme.txt" />
     <Text Include="Assets\Purity\game.txt" />
     <Text Include="Assets\Purity\map_mine.txt" />
     <Text Include="Assets\Purity\mission_mine_enable.txt" />

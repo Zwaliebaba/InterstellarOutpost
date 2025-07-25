@@ -249,7 +249,7 @@ bool Virii::Advance( Unit *_unit )
         if( !recorded )
         {
             double lastRecordedHeight = m_positionHistory[0]->m_pos.y;
-            if( iv_abs(m_pos.y - lastRecordedHeight) > 3.0 )
+            if( abs(m_pos.y - lastRecordedHeight) > 3.0 )
             {
                 RecordHistoryPosition(false);
             }
@@ -527,7 +527,7 @@ bool Virii::AdvanceToEgg()
     // At this point we MUST have found an egg, otherwise we'd have returned by now
 
     theEgg = (Egg *) g_app->m_location->GetEntitySafe( m_eggId, Entity::TypeEgg );
-    AppDebugAssert( theEgg );
+    DEBUG_ASSERT( theEgg );
 
     bool arrived = AdvanceToTargetPos( theEgg->m_pos );
     
@@ -821,7 +821,7 @@ bool Virii::IsInView()
         }
     }
 
-    double radius = iv_sqrt( radiusSqd );
+    double radius = sqrt( radiusSqd );
     return g_app->m_camera->SphereInViewFrustum( centrePos, radius );
 }
 

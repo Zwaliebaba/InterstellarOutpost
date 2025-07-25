@@ -98,11 +98,11 @@ void GodDish::RenderAlphas( double _predictionTime )
     for( int i = 0; i < maxBlobs; ++i )
     {        
         Vector3 pos = m_centrePos;
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
-        double size = 20.0 * iv_sin(timeIndex+i*13);
+        double size = 20.0 * sin(timeIndex+i*13);
         size = max( size, 5.0 );
         
         glColor4f( 0.6, 0.2, 0.1, alpha);        
@@ -127,9 +127,9 @@ void GodDish::RenderAlphas( double _predictionTime )
     for( int i = 0; i < numStars; ++i )
     {
         Vector3 pos = m_centrePos;
-        pos.x += iv_sin(timeIndex+i) * i * 1.7;
-        pos.y += iv_abs(iv_cos(timeIndex+i) * iv_cos(i*20) * 64);
-        pos.z += iv_cos(timeIndex+i) * i * 1.7;
+        pos.x += sin(timeIndex+i) * i * 1.7;
+        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
+        pos.z += cos(timeIndex+i) * i * 1.7;
 
         double size = i * 30.0;
         

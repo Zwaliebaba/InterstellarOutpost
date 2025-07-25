@@ -93,7 +93,7 @@ void EntityGridCell::OutputContents()
         strcat(buffer, buf2);
     }
     strcat(buffer, "\n");
-    AppDebugOut(buffer);
+    DebugTrace(buffer);
 }
 
 
@@ -104,7 +104,7 @@ void EntityGridCell::AddObjectId(WorldObjectId _objectId)
 
 	if (m_firstFree == END_OF_LIST)
 	{
-        AppDebugAssert( m_numSlotsFree == 0 );
+        DEBUG_ASSERT( m_numSlotsFree == 0 );
 
 		int newArraySize = m_arraySize * 2;
 		if (m_arraySize == 0)
@@ -144,8 +144,8 @@ void EntityGridCell::AddObjectId(WorldObjectId _objectId)
 
 	int target = m_firstFree;
 	
-    AppDebugAssert( target >= 0 );
-    AppDebugAssert( target < m_arraySize);
+    DEBUG_ASSERT( target >= 0 );
+    DEBUG_ASSERT( target < m_arraySize);
 
     m_firstFree = m_usageLists[target];
 
@@ -200,7 +200,7 @@ void LogEntityGridError( WorldObjectId _id, Vector3 const &_pos, int _error )
     theError->m_errorCode = _error;
     s_entityGridErrors.PutData( theError );
 #else
-    AppDebugAssert( false );            
+    DEBUG_ASSERT( false );            
 #endif
 }
 
@@ -290,8 +290,8 @@ EntityGridCell *EntityGrid::GetCell(double _worldX, double _worldZ, int _team)
 // *** GetCell
 EntityGridCell *EntityGrid::GetCell(int _indexX, int _indexZ, int _team)
 {
-    AppDebugAssert(_indexX >= 0 && _indexX < m_numCellsX);
-    AppDebugAssert(_indexZ >= 0 && _indexZ < m_numCellsZ);
+    DEBUG_ASSERT(_indexX >= 0 && _indexX < m_numCellsX);
+    DEBUG_ASSERT(_indexZ >= 0 && _indexZ < m_numCellsZ);
 
     return &m_cells[_team][_indexZ * m_numCellsX + _indexX];
 }

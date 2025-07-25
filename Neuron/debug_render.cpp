@@ -128,8 +128,8 @@ void RenderSphereRings(Vector3 const &_centre, float _radius, RGBAColour const &
 		for (i = 0; i < _segs; i++)
 		{
 			float theta = (float)i * thetaIncrement;
-			sx[i] = iv_sin(theta);
-			cx[i] = iv_cos(theta);
+			sx[i] = sin(theta);
+			cx[i] = cos(theta);
 		}
 	}
 	
@@ -217,8 +217,8 @@ void RenderVerticalCylinder(Vector3 const &_centreBase, Vector3 const &_vertical
 		{
 			Vector3 pos = _centreBase;
 			float theta = M_PI * 2.0 * (float)i / (float)numEdges;
-			pos += axis2 * iv_sin(theta) * _radius;
-			pos += axis3 * iv_cos(theta) * _radius;
+			pos += axis2 * sin(theta) * _radius;
+			pos += axis3 * cos(theta) * _radius;
 			glVertex3dv(pos.GetData());
 		}
 	glEnd();
@@ -229,8 +229,8 @@ void RenderVerticalCylinder(Vector3 const &_centreBase, Vector3 const &_vertical
 		{
 			Vector3 pos = _centreBase + axis1 * _height;
 			float theta = M_PI * 2.0 * (float)i / (float)numEdges;
-			pos += axis2 * iv_sin(theta) * _radius;
-			pos += axis3 * iv_cos(theta) * _radius;
+			pos += axis2 * sin(theta) * _radius;
+			pos += axis3 * cos(theta) * _radius;
 			glVertex3dv(pos.GetData());
 		}
 	glEnd();
@@ -241,8 +241,8 @@ void RenderVerticalCylinder(Vector3 const &_centreBase, Vector3 const &_vertical
 		{
 			Vector3 pos = _centreBase;
 			float theta = M_PI * 2.0 * (float)i / (float)numEdges;
-			pos += axis2 * iv_sin(theta) * _radius;
-			pos += axis3 * iv_cos(theta) * _radius;
+			pos += axis2 * sin(theta) * _radius;
+			pos += axis3 * cos(theta) * _radius;
 			glVertex3dv(pos.GetData());
 			pos += axis1 * _height;
 			glVertex3dv(pos.GetData());
@@ -308,14 +308,14 @@ void PrintMatrix( const char *_name, GLenum _whichMatrix )
 
 	glGetDoublev( _whichMatrix, matrix );
 
-	AppDebugOut( "\tMatrix: %s\n", _name );
+	DebugTrace( "\tMatrix: %s\n", _name );
 	for (int row = 0; row < 4; row++) {
-		AppDebugOut("\t\t");
+		DebugTrace("\t\t");
 		for (int col = 0; col < 4; col++) 
-			AppDebugOut("% 13.1 ", matrix[col * 4 + row]);
-		AppDebugOut("\n");
+			DebugTrace("% 13.1 ", matrix[col * 4 + row]);
+		DebugTrace("\n");
 	}
-	AppDebugOut("\n");
+	DebugTrace("\n");
 }
 
 void PrintMatrices( const char *_title )
@@ -325,7 +325,7 @@ void PrintMatrices( const char *_title )
 	if (numTimes > 10)
 		return;
 
-	AppDebugOut(
+	DebugTrace(
 #ifdef USE_DIRECT3D
 		"Direct3D: "
 #else

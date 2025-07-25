@@ -121,7 +121,7 @@ void Crate::AdvanceFloating()
   swayDistance *= (m_pos.y / CRATE_START_HEIGHT);
 
   Vector3 targetPos = m_pos;
-  targetPos.x += iv_cos(timeIndex) * swayDistance;
+  targetPos.x += cos(timeIndex) * swayDistance;
   targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
   targetPos = PushFromObstructions(targetPos);
 
@@ -421,7 +421,7 @@ void Crate::CaptureCrate()
       break;
 #endif
 
-    default: AppReleaseAssert(false, "Undefined Crate Reward in CaptureCrate(): id = %d", rewardId);
+    default: ASSERT_TEXT(false, "Undefined Crate Reward in CaptureCrate(): id = %d", rewardId);
       break;
   }
 
@@ -539,7 +539,7 @@ void Crate::CaptureCrate(int _crateId, int _teamId)
     }
     break;
 
-    default: AppReleaseAssert(false, "Undefined Crate Reward in RunCaptureCrate(int): id = %d", _crateId);
+    default: ASSERT_TEXT(false, "Undefined Crate Reward in RunCaptureCrate(int): id = %d", _crateId);
       break;
   }
 }
@@ -641,7 +641,7 @@ void Crate::RunUncapturedCrate(int _teamId)
       break;
 #endif
 
-    default: AppReleaseAssert(false, "Undefined Crate Reward in RunUncapturedCrate(): id = %d", rewardId);
+    default: ASSERT_TEXT(false, "Undefined Crate Reward in RunUncapturedCrate(): id = %d", rewardId);
       break;
   }
 }

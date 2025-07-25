@@ -90,7 +90,7 @@ void ProfileWindow::RenderElementProfile(ProfiledElement* _pe, unsigned int _ind
         int y = g_target->Y();
         if (x > m_x && x < m_x + m_w && y > m_yPos + 5 && y < m_yPos + 17)
         {
-          AppReleaseAssert(child != g_profiler->m_rootElement, "ProfileWindow::RenderElementProfile child==root");
+          ASSERT_TEXT(child != g_profiler->m_rootElement, "ProfileWindow::RenderElementProfile child==root");
           child->m_isExpanded = !child->m_isExpanded;
         }
       }
@@ -99,7 +99,7 @@ void ProfileWindow::RenderElementProfile(ProfiledElement* _pe, unsigned int _ind
 
       int lineLeft = left + 340;
       int lineY = m_yPos - 6;
-      int lineWidth = iv_sqrt(time) * 10.0;
+      int lineWidth = sqrt(time) * 10.0;
       int lineHeight = 11.0;
       glColor4ub(150, 150, 250, brightness);
 

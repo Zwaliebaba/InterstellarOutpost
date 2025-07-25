@@ -46,7 +46,7 @@ SoulDestroyer::SoulDestroyer()
 
         const char tailMarkerName[] = "MarkerTail";
         s_tailMarker = s_shapeHead->m_rootFragment->LookupMarker( tailMarkerName );
-        AppReleaseAssert( s_tailMarker, "SoulDestroyer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", tailMarkerName, s_shapeHead->m_name );
+        ASSERT_TEXT( s_tailMarker, "SoulDestroyer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", tailMarkerName, s_shapeHead->m_name );
     }
 
     m_shape = s_shapeHead;*/
@@ -102,7 +102,7 @@ void SoulDestroyer::Begin()
 
         const char tailMarkerName[] = "MarkerTail";
         s_tailMarker[m_id.GetTeamId()] = s_shapeHead[m_id.GetTeamId()]->m_rootFragment->LookupMarker( tailMarkerName );
-        AppReleaseAssert( s_tailMarker[m_id.GetTeamId()], "SoulDestroyer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", tailMarkerName, s_shapeHead[m_id.GetTeamId()]->m_name );
+        ASSERT_TEXT( s_tailMarker[m_id.GetTeamId()], "SoulDestroyer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", tailMarkerName, s_shapeHead[m_id.GetTeamId()]->m_name );
     }
     m_shape = s_shapeTail[ m_id.GetTeamId() ];
 
@@ -315,7 +315,7 @@ bool SoulDestroyer::SearchForRetreatPosition()
     if( targetId.IsValid() )
     {
         WorldObject *obj = g_app->m_location->GetEntity( targetId );
-        AppDebugAssert( obj );
+        DEBUG_ASSERT( obj );
 
         double distance = 50.0;
         Vector3 retreatVector = ( m_pos - obj->m_pos ).Normalise();
@@ -339,7 +339,7 @@ bool SoulDestroyer::SearchForTargetEnemy()
 	}
     // If we are too close to the ground, we MUST take off
     double landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue( m_pos.x, m_pos.z );
-    if( iv_abs( m_pos.y - landHeight ) < 50.0 ) 
+    if( abs( m_pos.y - landHeight ) < 50.0 ) 
     {
         m_targetEntity.SetInvalid();
         return false;
@@ -395,9 +395,9 @@ bool SoulDestroyer::SearchForRandomPosition()
         double distance = 160.0;
         double angle = syncsfrand(2.0 * M_PI);
 
-        m_targetPos = m_pos + Vector3( iv_sin(angle) * distance,
+        m_targetPos = m_pos + Vector3( sin(angle) * distance,
                                        0.0,
-                                       iv_cos(angle) * distance );  
+                                       cos(angle) * distance );  
         m_targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( m_targetPos.x, m_targetPos.z );
         m_targetPos.y += (100.0 + syncsfrand( 100.0 ));        
     }
@@ -445,7 +445,7 @@ bool SoulDestroyer::AdvanceToTargetPosition()
     if( !m_targetEntity.IsValid() )
     {
         Vector3 right1 = m_front ^ m_up;    
-        targetDir.RotateAround( right1 * iv_sin(GetNetworkTime() * 6.0) * 1.5 );
+        targetDir.RotateAround( right1 * sin(GetNetworkTime() * 6.0) * 1.5 );
     }
 
     // Look ahead to see if we're about to hit the ground
@@ -686,7 +686,7 @@ void SoulDestroyer::RenderSpirit( Vector3 const &_pos, double _alpha )
     RGBAColour colour( 100, 50, 50 );
     double distToParticle = (g_app->m_camera->GetPos() - pos).Mag();			
 
-    double size = spiritInnerSize / iv_sqrt(iv_sqrt(distToParticle));
+    double size = spiritInnerSize / sqrt(sqrt(distToParticle));
     glColor4ub(colour.r, colour.g, colour.b, innerAlpha );            
 
     //glBegin( GL_QUADS );
@@ -696,7 +696,7 @@ void SoulDestroyer::RenderSpirit( Vector3 const &_pos, double _alpha )
         glVertex3dv( (pos - g_app->m_camera->GetRight()*size).GetData() );
     //glEnd();    
 
-    size = spiritOuterSize / iv_sqrt(iv_sqrt(distToParticle));
+    size = spiritOuterSize / sqrt(sqrt(distToParticle));
     glColor4ub(colour.r, colour.g, colour.b, outerAlpha );            
     //glBegin( GL_QUADS );
         glVertex3dv( (pos - g_app->m_camera->GetUp()*size).GetData() );
@@ -765,9 +765,9 @@ bool Zombie::Advance()
     if( m_zaxisRate > 2.0 ) m_zaxisRate = 2.0;
     if( m_zaxisRate < 0.0 ) m_zaxisRate = 0.0;
     
-    m_hover.x = iv_sin( m_positionOffset ) * m_xaxisRate;
-    m_hover.y = iv_sin( m_positionOffset ) * m_yaxisRate;
-    m_hover.z = iv_sin( m_positionOffset ) * m_zaxisRate;            
+    m_hover.x = sin( m_positionOffset ) * m_xaxisRate;
+    m_hover.y = sin( m_positionOffset ) * m_yaxisRate;
+    m_hover.z = sin( m_positionOffset ) * m_zaxisRate;            
 
     m_pos += m_hover * SERVER_ADVANCE_PERIOD;
     m_pos += m_vel * SERVER_ADVANCE_PERIOD;

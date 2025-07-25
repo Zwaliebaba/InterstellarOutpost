@@ -57,7 +57,7 @@ int Entity::s_entityPopulation = 0;
 void EntityBlueprint::Initialise()
 {
   TextReader* theFile = g_app->m_resource->GetTextReader("stats.txt");
-  AppReleaseAssert(theFile && theFile->IsOpen(), "Couldn't open stats.txt");
+  ASSERT_TEXT(theFile && theFile->IsOpen(), "Couldn't open stats.txt");
 
   int entityIndex = 0;
 
@@ -65,12 +65,12 @@ void EntityBlueprint::Initialise()
   {
     if (!theFile->TokenAvailable())
       continue;
-    AppReleaseAssert(entityIndex < Entity::NumEntityTypes, "Too many entity blueprints defined");
+    ASSERT_TEXT(entityIndex < Entity::NumEntityTypes, "Too many entity blueprints defined");
 
     m_names[entityIndex] = _strdup(theFile->GetNextToken());
-    m_stats[entityIndex][0] = iv_atof(theFile->GetNextToken());
-    m_stats[entityIndex][1] = iv_atof(theFile->GetNextToken());
-    m_stats[entityIndex][2] = iv_atof(theFile->GetNextToken());
+    m_stats[entityIndex][0] = atof(theFile->GetNextToken());
+    m_stats[entityIndex][1] = atof(theFile->GetNextToken());
+    m_stats[entityIndex][2] = atof(theFile->GetNextToken());
 
     ++entityIndex;
   }
@@ -80,14 +80,14 @@ void EntityBlueprint::Initialise()
 
 char* EntityBlueprint::GetName(unsigned char _type)
 {
-  AppDebugAssert(_type < Entity::NumEntityTypes);
+  DEBUG_ASSERT(_type < Entity::NumEntityTypes);
   return m_names[_type];
 }
 
 double EntityBlueprint::GetStat(unsigned char _type, int _stat)
 {
-  AppDebugAssert(_type < Entity::NumEntityTypes);
-  AppDebugAssert(_stat < Entity::NumStats);
+  DEBUG_ASSERT(_type < Entity::NumEntityTypes);
+  DEBUG_ASSERT(_stat < Entity::NumStats);
 
   if (_stat == Entity::StatSpeed)
   {
@@ -224,7 +224,7 @@ int Entity::EnterTeleports(int _requiredId)
     }
 
     Building* building = g_app->m_location->GetBuilding(buildingId);
-    AppDebugAssert(building);
+    DEBUG_ASSERT(building);
 
     if (building->m_type == Building::TypeRadarDish)
     {
@@ -315,7 +315,7 @@ void Entity::AdvanceInWater(Unit* _unit)
 
   m_vel.SetLength(5.0);
   m_pos += m_vel * SERVER_ADVANCE_PERIOD;
-  m_pos.y = 0.0 - iv_sin(m_inWater * 3.0) - 4.0;
+  m_pos.y = 0.0 - sin(m_inWater * 3.0) - 4.0;
 
   double groundLevel = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
   if (groundLevel > 0.0)
@@ -359,7 +359,7 @@ bool Entity::Advance(Unit* _unit)
 
   double healthFraction = static_cast<double>(m_stats[StatHealth]) / EntityBlueprint::GetStat(m_type, StatHealth);
   double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
-  m_renderDamaged = (frand(0.75) * (1.0 - iv_abs(iv_sin(timeIndex)) * 0.8) > healthFraction);
+  m_renderDamaged = (frand(0.75) * (1.0 - abs(sin(timeIndex)) * 0.8) > healthFraction);
 
   if (m_inWater != -1)
     AdvanceInWater(_unit);
@@ -438,7 +438,7 @@ Vector3 Entity::PushFromCliffs(const Vector3& pos, const Vector3& oldPos)
     while (distance < 50.0)
     {
       double angle = distance * 2.0 * M_PI;
-      Vector3 offset(iv_cos(angle) * distance, 0.0, iv_sin(angle) * distance);
+      Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
       newPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
       horiz = (newPos - oldPos);
@@ -475,7 +475,7 @@ Vector3 Entity::PushFromObstructions(const Vector3& pos, bool killem)
     while (distance < 50.0)
     {
       double angle = distance * pushAngle * M_PI;
-      Vector3 offset(iv_cos(angle) * distance, 0.0, iv_sin(angle) * distance);
+      Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
       double height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
       if (height > 1.0)
@@ -696,7 +696,7 @@ Entity* Entity::NewEntity(int _troopType)
       break;
 
     default:
-      AppDebugAssert(false);
+      DEBUG_ASSERT(false);
   }
 
   entity->m_id.GenerateUniqueId();
@@ -751,7 +751,7 @@ char* Entity::GetTypeName(int _troopType)
     "DropShip"
   };
 
-  AppDebugAssert(_troopType >= 0 && _troopType < NumEntityTypes);
+  DEBUG_ASSERT(_troopType >= 0 && _troopType < NumEntityTypes);
   return typeNames[_troopType];
 }
 
@@ -800,7 +800,7 @@ void Entity::SetWaypoint(const Vector3 _waypoint) {}
 
 void Entity::FollowRoute()
 {
-  AppDebugAssert(m_routeId != -1);
+  DEBUG_ASSERT(m_routeId != -1);
   Route* route = g_app->m_location->m_levelFile->GetRoute(m_routeId);
 
   if (g_app->Multiplayer())

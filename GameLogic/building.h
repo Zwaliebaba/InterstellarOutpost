@@ -173,7 +173,7 @@ class Building : public WorldObject
     virtual int GetBuildingLink();                             // Allows a building to link to another
     virtual void SetBuildingLink(int _buildingId);            // eg control towers
 
-    static char* GetTypeName(int _type);
+    static const char* GetTypeName(int _type);
     static int GetTypeId(const char* _name);
     static Building* CreateBuilding(int _type);
     static Building* CreateBuilding(char* _name);

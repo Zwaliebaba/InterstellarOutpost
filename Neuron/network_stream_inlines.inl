@@ -71,7 +71,7 @@ std::ostream &WriteNetworkValue( std::ostream &output, char v )
 template <class T>
 void WriteNumbersData	( std::ostream &output, const T *data, unsigned numElems, unsigned maxDataSize )
 {
-	AppAssert( numElems * sizeof(T) < maxDataSize );
+	ASSERT( numElems * sizeof(T) < maxDataSize );
 	WritePackedInt( output, numElems );
 	for (unsigned i = 0; i < numElems; i++)
 	{
@@ -83,7 +83,7 @@ template <class T>
 T *ReadNumbersData		( std::istream &input, unsigned *numElems, unsigned maxDataSize )
 {
 	*numElems = ReadPackedInt( input );
-	AppAssert( input && *numElems * sizeof(T) < maxDataSize );
+	ASSERT( input && *numElems * sizeof(T) < maxDataSize );
 
 	T *data = new T[*numElems];
 	for (unsigned i = 0; i < *numElems; i++)

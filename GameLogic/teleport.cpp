@@ -46,7 +46,7 @@ void Teleport::SetShape( Shape *_shape )
     
     const char entranceName[] = "MarkerTeleportEntrance";
     m_entrance = m_shape->m_rootFragment->LookupMarker( entranceName );
-    AppReleaseAssert( m_entrance, "Teleport: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", entranceName, m_shape->m_name );
+    ASSERT_TEXT( m_entrance, "Teleport: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", entranceName, m_shape->m_name );
 }
 
 
@@ -226,7 +226,7 @@ void Teleport::EnterTeleport( WorldObjectId _id, bool _relay )
                     }
                 }
 
-                AppDebugAssert( oldUnit );
+                DEBUG_ASSERT( oldUnit );
         
                 Unit *newUnit = NULL;
 
@@ -316,7 +316,7 @@ void Teleport::EnterTeleport( WorldObjectId _id, bool _relay )
                     m_teleportMap.PutDataAtStart( map );
                 }
 
-                AppDebugAssert( newUnit );
+                DEBUG_ASSERT( newUnit );
 
 
                 // Put me into the new unit
@@ -357,24 +357,24 @@ bool Teleport::GetEntrance( Vector3 &_pos, Vector3 &_front )
 
 bool Teleport::GetExit( Vector3 &_pos, Vector3 &_front )
 {
-    AppDebugAssert( false );
+    DEBUG_ASSERT( false );
     return false;
 }
 
 Vector3 Teleport::GetStartPoint()
 {
-    AppDebugAssert(false);
+    DEBUG_ASSERT(false);
     return Vector3();
 }
 
 Vector3 Teleport::GetEndPoint()
 {
-    AppDebugAssert(false);
+    DEBUG_ASSERT(false);
     return Vector3();
 }
 
 bool Teleport::UpdateEntityInTransit( Entity *_entity )
 {
-    AppDebugAssert(false);
+    DEBUG_ASSERT(false);
     return false;
 }

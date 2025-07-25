@@ -134,7 +134,7 @@ void SpaceShip::AdvanceEngines()
         char markerName[128];
         sprintf( markerName, "MarkerEngine%d", e );
         ShapeMarker *engine = m_shape->m_rootFragment->LookupMarker( markerName );
-        AppReleaseAssert( engine, "SpaceShip: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
+        ASSERT_TEXT( engine, "SpaceShip: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
 
         float size = 80.0f + frand(80);
         Vector3 pos = engine->GetWorldMatrix( mat ).pos;

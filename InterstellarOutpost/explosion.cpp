@@ -231,7 +231,7 @@ Vector3 Explosion::GetCenter() const
 		summed++;
 	}
 	if(summed) return sum/summed;
-	AppDebugAssert(0);
+	DEBUG_ASSERT(0);
 	return sum;
 }
 

@@ -121,7 +121,7 @@ void Lightning::Render( double _predictionTime )
 
         Vector3 up = g_upVector;
         Vector3 right = g_app->m_camera->GetRight();
-        double alpha = iv_abs(iv_sin(m_life - _predictionTime));
+        double alpha = abs(sin(m_life - _predictionTime));
 
         Vector3 pos = m_pos;
         double size = m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue( pos.x, pos.z );
@@ -153,7 +153,7 @@ void Lightning::Render( double _predictionTime )
 
         Vector3 right = g_app->m_camera->GetRight();
         Vector3 up = g_upVector ^ right;
-        double alpha = iv_abs(iv_sin(g_gameTime * 2.0));
+        double alpha = abs(sin(g_gameTime * 2.0));
 
         Vector3 pos = m_pos;
         double size = 200.0;

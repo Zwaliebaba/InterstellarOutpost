@@ -59,7 +59,7 @@ void RestrictionZone::RenderAlphas( double _predictionTime )
 void RestrictionZone::Read( TextReader *_in, bool _dynamic )
 {
     Building::Read( _in, _dynamic );
-    m_size = iv_atof( _in->GetNextToken() );
+    m_size = atof( _in->GetNextToken() );
     if( _in->TokenAvailable() ) m_blockPowerups = atoi( _in->GetNextToken() );
 }
 

@@ -24,7 +24,7 @@ UnicodeTextReader::~UnicodeTextReader() { m_line = nullptr; }
 
 void UnicodeTextReader::DoubleMaxLineLen()
 {
-  AppReleaseAssert(m_maxLineLen < 65536, "Text file contains line with more than 65536 characters");
+  ASSERT_TEXT(m_maxLineLen < 65536, "Text file contains line with more than 65536 characters");
   m_unicodeline.Resize(m_maxLineLen * 2 + 1);
 
   // Get the new char* line from the UnicodeString
@@ -188,7 +188,7 @@ void UnicodeTextReader::CleanLine()
     if (c[0] == L'<' || c[0] == L'>')
     {
       numAdjacentAngleBracketsFound++;
-      AppDebugAssert(numAdjacentAngleBracketsFound < 3);
+      DEBUG_ASSERT(numAdjacentAngleBracketsFound < 3);
       // Looks like you've got a merge error mate
     }
     else
