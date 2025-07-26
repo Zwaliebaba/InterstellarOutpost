@@ -2,11 +2,10 @@
 #define HI_RES_TIME_H
 
 void InitialiseHighResTime();
-double GetHighResTime();        // Return value in seconds
+float GetHighResTime();        // Return value in seconds
 
 void SetFakeTimeMode();
 void SetRealTimeMode();
-void IncrementFakeTime(double _increment);
+void IncrementFakeTime(float _increment);
 
 #endif
-

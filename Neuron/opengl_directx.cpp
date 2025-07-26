@@ -560,7 +560,7 @@ void Direct3DSwapBuffers()
 
 void glClearColor(GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha)
 {
-  GL_TRACE_IMP(" glClearColor(%10.4g, %10.4g, %10.4g, %10.4g)", (double) red, (double) green, (double) blue, (double) alpha)
+  GL_TRACE_IMP(" glClearColor(%10.4g, %10.4g, %10.4g, %10.4g)", (float) red, (float) green, (float) blue, (float) alpha)
 
   s_clearColor = D3DCOLOR_COLORVALUE(red, green, blue, alpha);
 }
@@ -619,7 +619,7 @@ void glMatrixMode(GLenum mode)
 //Hugh
 void glMultMatrixd(const GLdouble* m)
 {
-  GL_TRACE_IMP(" glMultMatrixd((const double *)%p)", m)
+  GL_TRACE_IMP(" glMultMatrixd((const float *)%p)", m)
 
   D3DXMATRIX mat;
   openGLMatrixToDirect3D(m, mat);
@@ -640,7 +640,7 @@ void gluOrtho2D(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top)
   GL_TRACE_IMP(" gluOrtho2D(%10.4g, %10.4g, %10.4g, %10.4g)", left, right, bottom, top)
 
   D3DXMATRIX m;
-  D3DXMatrixOrthoOffCenterRH(&m, left, right, bottom, top, -1.0, +1.0);
+  D3DXMatrixOrthoOffCenterRH(&m, left, right, bottom, top, -1.0, +1.0f);
   s_pTargetMatrixStack->Load(m);
 }
 
@@ -650,9 +650,7 @@ void gluLookAt(GLdouble eyex, GLdouble eyey, GLdouble eyez, GLdouble centerx, GL
   GL_TRACE_IMP(" gluLookAt(%10.4g, %10.4g, %10.4g, %10.4g, %10.4g, %10.4g, %10.4g, %10.4g, %10.4g)", eyex, eyey, eyez, centerx,
                centery, centerz, upx, upy, upz)
 
-  D3DXVECTOR3 eye(static_cast<FLOAT>(eyex), static_cast<FLOAT>(eyey), static_cast<FLOAT>(eyez)), at(
-                static_cast<FLOAT>(centerx), static_cast<FLOAT>(centery), static_cast<FLOAT>(centerz)), up(
-                static_cast<FLOAT>(upx), static_cast<FLOAT>(upy), static_cast<FLOAT>(upz));
+  D3DXVECTOR3 eye(eyex, eyey, eyez), at(centerx, centery, centerz), up(upx, upy, upz);
 
   D3DXMATRIX m;
   D3DXMatrixLookAtRH(&m, &eye, &at, &up);
@@ -670,8 +668,7 @@ void gluPerspective(GLdouble fovy, GLdouble aspect, GLdouble zNear, GLdouble zFa
   // zf [in] Z-value of the far view-plane.
 
   D3DXMATRIX m;
-  D3DXMatrixPerspectiveFovRH(&m, D3DXToRadian(static_cast<FLOAT>(fovy)), static_cast<FLOAT>(aspect), static_cast<FLOAT>(zNear),
-                             static_cast<FLOAT>(zFar));
+  D3DXMatrixPerspectiveFovRH(&m, D3DXToRadian(fovy), aspect, zNear, zFar);
   // Preserve OpenGL compatibility
   m._43 *= 2.0f;
   s_pTargetMatrixStack->Load(m);
@@ -952,27 +949,23 @@ void glEnd()
 
   switch (s_primitiveMode)
   {
-    case GL_POINTS:
-      DEBUG_ASSERT(s_currentVertexNumber > 0);
+    case GL_POINTS: DEBUG_ASSERT(s_currentVertexNumber > 0);
       DrawPrimitiveUP(D3DPT_POINTLIST, s_currentVertexNumber, s_vertices, sizeof(CustomVertex));
       break;
 
-    case GL_LINES:
-      DEBUG_ASSERT(s_currentVertexNumber % 2 == 0);
+    case GL_LINES: DEBUG_ASSERT(s_currentVertexNumber % 2 == 0);
       DEBUG_ASSERT(s_currentVertexNumber > 1);
       DrawPrimitiveUP(D3DPT_LINELIST, s_currentVertexNumber / 2, s_vertices, sizeof(CustomVertex));
       break;
 
-    case GL_LINE_LOOP:
-      DEBUG_ASSERT(s_currentVertexNumber > 1);
+    case GL_LINE_LOOP: DEBUG_ASSERT(s_currentVertexNumber > 1);
       if (s_currentVertexNumber + 2 >= s_allocatedVertices)
         reallocateVertexList();
       s_vertices[s_currentVertexNumber] = s_vertices[0];
       DrawPrimitiveUP(D3DPT_LINESTRIP, s_currentVertexNumber, s_vertices, sizeof(CustomVertex));
       break;
 
-    case GL_LINE_STRIP:
-      DEBUG_ASSERT(s_currentVertexNumber > 1);
+    case GL_LINE_STRIP: DEBUG_ASSERT(s_currentVertexNumber > 1);
       DrawPrimitiveUP(D3DPT_LINESTRIP, s_currentVertexNumber, s_vertices, sizeof(CustomVertex));
       break;
 
@@ -1012,8 +1005,7 @@ void glEnd()
       }
       break;
 
-    case GL_TRIANGLE_FAN:
-      DEBUG_ASSERT(s_currentVertexNumber > 2);
+    case GL_TRIANGLE_FAN: DEBUG_ASSERT(s_currentVertexNumber > 2);
       DrawPrimitiveUP(D3DPT_TRIANGLEFAN, s_currentVertexNumber - 2, s_vertices, sizeof(CustomVertex));
       break;
 
@@ -1099,8 +1091,7 @@ void glBindTexture(GLenum target, GLuint texture)
         setupTexturing();
       break;
 
-    default:
-      DEBUG_ASSERT(target == GL_TEXTURE_2D);
+    default: DEBUG_ASSERT(target == GL_TEXTURE_2D);
       break;
   }
 }
@@ -1209,9 +1200,7 @@ MipMapTask::~MipMapTask()
 void MipMapTask::GenerateMipmaps()
 {
   for (int i = 1; i < m_levels; i++)
-  {
     D3DXLoadSurfaceFromSurface(m_pSurface[i], nullptr, nullptr, m_pSurface[0], nullptr, nullptr, D3DX_FILTER_TRIANGLE, 0);
-  }
 
   m_complete = true;
 }
@@ -1513,8 +1502,7 @@ static GLenum direct3DFillModeToOpenGL(D3DFILLMODE mode)
     case D3DFILL_WIREFRAME:
       return GL_LINE;
 
-    default:
-      DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
+    default: DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
       return GL_FILL;
   }
 }
@@ -1527,8 +1515,7 @@ static GLenum direct3DFuncToOpenGL(D3DCMPFUNC func)
       return GL_LEQUAL;
     case D3DCMP_GREATER:
       return GL_GREATER;
-    default:
-      DEBUG_ASSERT(FALSE);
+    default: DEBUG_ASSERT(FALSE);
       return GL_LEQUAL;
   }
 }
@@ -1749,7 +1736,7 @@ const D3DXMATRIX& getProjMatrix() { return s_pProjectionMatrixStack->GetTransfor
 
 void glGetDoublev(GLenum pname, GLdouble* params)
 {
-  GL_TRACE_IMP(" glGetDoublev(%s, (double *)%p)", glEnumToString(pname), params)
+  GL_TRACE_IMP(" glGetDoublev(%s, (float *)%p)", glEnumToString(pname), params)
 
   switch (pname)
   {
@@ -1767,7 +1754,7 @@ void glGetDoublev(GLenum pname, GLdouble* params)
     }
     break;
 
-    default: GL_TRACE("-glGetDoublev(%s, (double *)%p) not implemented", glEnumToString(pname), params)
+    default: GL_TRACE("-glGetDoublev(%s, (float *)%p) not implemented", glEnumToString(pname), params)
     break;
   }
 }
@@ -1848,7 +1835,7 @@ int gluUnProject(GLdouble winx, GLdouble winy, GLdouble winz, const GLdouble mod
 
 void glLoadMatrixd(const GLdouble* _m)
 {
-  GL_TRACE_IMP(" glLoadMatrixd((const double *)%p)", m)
+  GL_TRACE_IMP(" glLoadMatrixd((const float *)%p)", m)
 
   D3DMATRIX m;
   openGLMatrixToDirect3D(_m, m);
@@ -1987,8 +1974,7 @@ void glGetLightfv(GLenum light, GLenum pname, GLfloat* params)
       params[3] = lightInfo.Ambient.a;
       break;
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
       break;
   }
 }
@@ -2024,8 +2010,7 @@ static D3DFILLMODE openGLFillModeToDirect3D(GLenum mode)
     case GL_LINE:
       return D3DFILL_WIREFRAME;
 
-    default:
-      DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
+    default: DEBUG_ASSERT(mode == D3DFILL_SOLID || mode == D3DFILL_WIREFRAME);
       return D3DFILL_WIREFRAME;
   }
 }
@@ -2079,7 +2064,7 @@ void glMultMatrixf(const GLfloat* m)
 
 void glTranslatef(GLfloat x, GLfloat y, GLfloat z)
 {
-  GL_TRACE_IMP(" glTranslatef(%10.4g, %10.4g, %10.4g)", (double) x, (double) y, (double) z)
+  GL_TRACE_IMP(" glTranslatef(%10.4g, %10.4g, %10.4g)", (float) x, (float) y, (float) z)
 
   D3DXMATRIX mat;
   D3DXMatrixTranslation(&mat, x, y, z);
@@ -2088,7 +2073,7 @@ void glTranslatef(GLfloat x, GLfloat y, GLfloat z)
 
 void glScalef(GLfloat x, GLfloat y, GLfloat z)
 {
-  GL_TRACE_IMP(" glScalef(%10.4g, %10.4g, %10.4g)", (double) x, (double) y, (double) z)
+  GL_TRACE_IMP(" glScalef(%10.4g, %10.4g, %10.4g)", (float) x, (float) y, (float) z)
 
   D3DXMATRIX mat;
   D3DXMatrixScaling(&mat, x, y, z);
@@ -2097,7 +2082,7 @@ void glScalef(GLfloat x, GLfloat y, GLfloat z)
 
 void glRotatef(GLfloat angle, GLfloat x, GLfloat y, GLfloat z)
 {
-  GL_TRACE_IMP(" glRotatef(%10.4g, %10.4g, %10.4g, %10.4g)", (double) angle, (double) x, (double) y, (double) z)
+  GL_TRACE_IMP(" glRotatef(%10.4g, %10.4g, %10.4g, %10.4g)", (float) angle, (float) x, (float) y, (float) z)
 
   D3DXMATRIX mat;
   D3DXVECTOR3 axis(x, y, z);
@@ -2119,15 +2104,14 @@ static D3DCMPFUNC openGLFuncToDirect3D(GLenum func)
     //case GL_NOTEQUAL: return D3DCMP_NOTEQUAL;
     //case GL_GEQUAL: return D3DCMP_GREATEREQUAL;
     //case GL_ALWAYS: return D3DCMP_ALWAYS;
-    default:
-      DEBUG_ASSERT(FALSE);
+    default: DEBUG_ASSERT(FALSE);
       return D3DCMP_LESSEQUAL;
   }
 }
 
 void glAlphaFunc(GLenum func, GLclampf ref)
 {
-  GL_TRACE_IMP(" glAlphaFunc(%s, %10.4g)", glEnumToString(func), (double) ref)
+  GL_TRACE_IMP(" glAlphaFunc(%s, %10.4g)", glEnumToString(func), (float) ref)
 
   g_pd3dDevice->SetRenderState(D3DRS_ALPHAFUNC, openGLFuncToDirect3D(func));
   float cref = s_currentAttribs.alphaRef = (ref < 0) ? 0 : ((ref > 1) ? 1 : ref);
@@ -2305,8 +2289,7 @@ GLboolean glIsEnabled(GLenum cap)
     case GL_TEXTURE_2D:
       return s_currentAttribs.texturingEnabled[s_activeTexture];
 
-    default:
-      DEBUG_ASSERT(FALSE);
+    default: DEBUG_ASSERT(FALSE);
       break;
   }
   return 0;
@@ -2314,7 +2297,7 @@ GLboolean glIsEnabled(GLenum cap)
 
 void glPointSize(GLfloat size)
 {
-  GL_TRACE_IMP(" glPointSize(%10.4g)", (double) size);
+  GL_TRACE_IMP(" glPointSize(%10.4g)", (float) size);
 
   g_pd3dDevice->SetRenderState(D3DRS_POINTSIZE, *(DWORD*)&size);
 }
@@ -2386,8 +2369,7 @@ void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params)
       break;
     }
 
-    default:
-      DEBUG_ASSERT(FALSE);
+    default: DEBUG_ASSERT(FALSE);
   }
 }
 
@@ -2417,7 +2399,7 @@ void glTexEnvf(GLenum target, GLenum pname, GLfloat param)
       break;
   }
 
-  GL_TRACE("-glTexEnvf(%s, %s, %10.4g) not implemented", glEnumToString(target), glEnumToString(pname), static_cast<double>(param));
+  GL_TRACE("-glTexEnvf(%s, %s, %10.4g) not implemented", glEnumToString(target), glEnumToString(pname), param);
   DEBUG_ASSERT(false);
 }
 
@@ -2527,7 +2509,7 @@ void glLineWidth(GLfloat width) {}
 
 void glClipPlane(GLenum plane, const GLdouble* equation)
 {
-  GL_TRACE_IMP(" glClipPlane(%s, (const double *)%p)", glEnumToString(plane), equation);
+  GL_TRACE_IMP(" glClipPlane(%s, (const float *)%p)", glEnumToString(plane), equation);
 
   int planeIndex = plane - GL_CLIP_PLANE0;
 

@@ -2,6 +2,7 @@
 #define _included_centipede_h
 
 #include "entity.h"
+#include "globals.h"
 
 #define CENTIPEDE_MINSEARCHRANGE        75.0
 #define CENTIPEDE_MAXSEARCHRANGE        150.0
@@ -13,7 +14,7 @@
 class Centipede : public Entity
 {
   protected:
-    double m_size;
+    float m_size;
     WorldObjectId m_next;                         // Guy infront of me
     WorldObjectId m_prev;                         // Guy behind me
 
@@ -22,12 +23,12 @@ class Centipede : public Entity
 
     LList<Vector3> m_positionHistory;
     bool m_linked;
-    double m_panic;
+    float m_panic;
     int m_numSpiritsEaten;
-    double m_lastAdvance;
+    float m_lastAdvance;
 
-    static Shape* s_shapeBody[NUM_TEAMS];
-    static Shape* s_shapeHead[NUM_TEAMS];
+    inline static Shape* s_shapeBody[NUM_TEAMS];
+    inline static Shape* s_shapeHead[NUM_TEAMS];
 
     bool SearchForRandomPosition();
     bool SearchForTargetEnemy();
@@ -38,7 +39,7 @@ class Centipede : public Entity
     void RecordHistoryPosition();
     bool GetTrailPosition(Vector3& _pos, Vector3& _vel, int _numSteps);
 
-    void Panic(double _time);
+    void Panic(float _time);
     void EatSpirits();
 
   public:
@@ -47,16 +48,14 @@ class Centipede : public Entity
     void Begin() override;
     bool Advance(Unit* _unit) override;
     bool ChangeHealth(int _amount, int _damageType = DamageTypeUnresistable) override;
-    void Render(double _predictionTime) override;
-    bool RenderPixelEffect(double _predictionTime) override;
+    void Render(float _predictionTime) override;
+    bool RenderPixelEffect(float _predictionTime) override;
 
     bool IsInView() override;
 
     void Attack(const Vector3& _pos) override;
 
     int GetSize();
-
-    void ListSoundEvents(LList<char*>* _list) override;
 };
 
 #endif

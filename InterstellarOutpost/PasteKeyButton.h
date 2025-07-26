@@ -1,19 +1,16 @@
 #ifndef __PASTEKEYBUTTON__
 #define __PASTEKEYBUTTON__
 
-
 class PasteKeyButton : public GameMenuButton
 {
-public:
-	PasteKeyButton() : GameMenuButton("")
-	{
-        m_transitionDirection = -1;
-	}
+  public:
+    PasteKeyButton()
+      : GameMenuButton("") { m_transitionDirection = -1; }
 
-    void MouseUp()
+    void MouseUp() override
     {
-        GameMenuWindow *parent = (GameMenuWindow *)m_parent;
-		parent->PasteFromClipboard();
+      auto parent = static_cast<GameMenuWindow*>(m_parent);
+      parent->PasteFromClipboard();
     }
 };
 

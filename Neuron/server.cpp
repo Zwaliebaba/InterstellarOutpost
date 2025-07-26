@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "server.h"
 #include <fstream>
-#include <time.h>
 #include "MapData.h"
 #include "achievement_tracker.h"
 #include "app.h"
@@ -76,7 +75,7 @@ static NetCallBackRetType ServerListenCallback(NetUdpPacket* udpdata)
 }
 
 Server::Server()
-  : m_startTime(-1.0),
+  : m_startTime(-1.0f),
     m_nextServerAdvanceTime(0),
     m_random(0),
     m_syncRandSeed(0),
@@ -123,16 +122,12 @@ void Server::StartListening() { m_listener->StartListening(ServerListenCallback)
 
 static unsigned MakeRandom()
 {
-#ifdef _WIN32
   unsigned threadId = GetCurrentThreadId();
-  double theTime = GetHighResTime();
+  float theTime = GetHighResTime();
   return threadId ^ *(unsigned*)&theTime;
-#elif TARGET_OS_MACOSX
-	return (unsigned)pthread_self(); // what's good for the goose...
-#endif
 }
 
-static int GenSyncRandSeed(double _startTime, unsigned _random)
+static int GenSyncRandSeed(float _startTime, unsigned _random)
 {
   unsigned int hash[5];
   hash_context c;
@@ -633,9 +628,9 @@ void Server::SendLetter(ServerToClientLetter* letter)
 }
 
 // To handle waking from sleep for instance
-void Server::SkipToTime(double _timeNow) { m_nextServerAdvanceTime = _timeNow; }
+void Server::SkipToTime(float _timeNow) { m_nextServerAdvanceTime = _timeNow; }
 
-void Server::AdvanceIfNecessary(double _timeNow)
+void Server::AdvanceIfNecessary(float _timeNow)
 {
   if (_timeNow > m_nextServerAdvanceTime)
   {
@@ -729,8 +724,8 @@ void Server::AdvanceSender()
         unsigned totalSize = linearSize + UDP_HEADER_SIZE;
         m_sendRate.Count(totalSize);
 
-        double now = GetHighResTime();
-        static double lastPrintTime = now;
+        float now = GetHighResTime();
+        static float lastPrintTime = now;
 
         if (linearSize > s_largest)
         {
@@ -744,8 +739,8 @@ void Server::AdvanceSender()
         {
           lastPrintTime = now;
 #ifdef TARGET_DEBUG
-					DebugTrace( "server: sending datagram of %d bytes\n", totalSize );
-					//letter->m_data->DebugPrint( 0 );
+          DebugTrace("server: sending datagram of %d bytes\n", totalSize);
+          //letter->m_data->DebugPrint( 0 );
 #endif
         }
 
@@ -1284,8 +1279,8 @@ void Server::UpdateClients()
     {
       ServerToClient* s2c = m_clients[i];
 
-      double timeNow = GetHighResTime();
-      double timeSinceLastMessage = timeNow - s2c->m_lastMessageReceived;
+      float timeNow = GetHighResTime();
+      float timeSinceLastMessage = timeNow - s2c->m_lastMessageReceived;
 
 #ifndef _DEBUG
             float maxTimeout = 20.0;
@@ -1337,7 +1332,7 @@ void Server::UpdateClients()
       // Special case - do run-length style encoding if there are lots of empty messages
 
       int numEmptyMessages = CountEmptyMessages(sendFrom);
-      if (numEmptyMessages > 5 && timeSinceLastMessage < 5.0)
+      if (numEmptyMessages > 5 && timeSinceLastMessage < 5.0f)
       {
         auto letter = new ServerToClientLetter();
         letter->m_receiverId = s2c->m_clientId;

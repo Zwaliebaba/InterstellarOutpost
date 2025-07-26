@@ -37,22 +37,22 @@ AI* AI::s_ai[NUM_TEAMS];
 
 AI::AI()
   : Entity(),
-    m_timer(0.0),
-    m_radarReposTimer(10.0),
+    m_timer(0.0f),
+    m_radarReposTimer(10.0f),
     m_currentObjective(-1)
 {
   SetType(TypeAI);
   s_entityPopulation--;   // AIs dont increase the population, and they never die
 
-  m_radarReposTimer = syncfrand(10.0); // stop the ai from all moving radars at the same time    
+  m_radarReposTimer = syncfrand(10.0f); // stop the ai from all moving radars at the same time    
   if (g_app->Multiplayer())
   {
     if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
-      m_timer = syncfrand(20.0);
+      m_timer = syncfrand(20.0f);
     else if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
-      m_timer = syncfrand(10.0);
+      m_timer = syncfrand(10.0f);
     else
-      m_timer = syncfrand(1.0);
+      m_timer = syncfrand(1.0f);
   }
 }
 
@@ -70,12 +70,12 @@ void AI::Begin()
   // Rebuild the AI node grid thingy from scratch
   // This will occur once per AI, which isn't required, but hey.
 
-  double startTime = GetHighResTime();
+  float startTime = GetHighResTime();
 
   //g_app->m_location->RecalculateAITargets();
 
-  double timeTaken = GetHighResTime() - startTime;
-  DebugTrace("AI Node graph rebuilt in %dms\n", static_cast<int>(timeTaken * 1000.0));
+  float timeTaken = GetHighResTime() - startTime;
+  DebugTrace("AI Node graph rebuilt in %dms\n", static_cast<int>(timeTaken * 1000.0f));
 }
 
 int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
@@ -128,8 +128,10 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
 
         auto t = static_cast<AITarget*>(g_app->m_location->GetBuilding(fromBuilding->m_neighbours[neighbourIndex]->m_neighbourId));
         if (fromBuilding->m_radarTarget)
+        {
           if (t && t->m_radarTarget)
             return _fromTargetId;
+        }
         if (t && t->m_waterTarget)
           continue;
         if (fromBuilding->m_neighbours[neighbourIndex]->m_laserFenceId == -1)
@@ -150,7 +152,7 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
   }
   else
   {
-    double bestPriority = fromBuilding->m_priority[_fromTeamId];
+    float bestPriority = fromBuilding->m_priority[_fromTeamId];
 
     bool turretTarget = false;
     LList<int> turretList;
@@ -164,7 +166,7 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
       if (target->m_waterTarget)
         continue;
 
-      double thisPriority = target->m_priority[_fromTeamId];
+      float thisPriority = target->m_priority[_fromTeamId];
       if (thisPriority > bestPriority)
       {
         auto fence = static_cast<LaserFence*>(g_app->m_location->GetBuilding(fromBuilding->m_neighbours[i]->m_laserFenceId));
@@ -204,7 +206,7 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
         {
           NeighbourInfo* info = fromBuilding->m_neighbours[turretList[syncrand() % turretList.Size()]];
           auto target = static_cast<AITarget*>(g_app->m_location->GetBuilding(info->m_neighbourId));
-          if ((target->m_pos - best->m_pos).Mag() < 200.0)
+          if ((target->m_pos - best->m_pos).Mag() < 200.0f)
           {
             auto fence = static_cast<LaserFence*>(g_app->m_location->GetBuilding(info->m_laserFenceId));
             if (!fence || !fence->IsEnabled() || g_app->m_location->IsFriend(fence->m_id.GetTeamId(), _fromTeamId))
@@ -223,7 +225,7 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
 
 int AI::FindNearestTarget(const Vector3& _fromPos, bool _evaluateCliffs, bool _allowSteepDownhill)
 {
-  double nearest = FLT_MAX;
+  float nearest = FLT_MAX;
   int id = -1;
 
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -234,7 +236,7 @@ int AI::FindNearestTarget(const Vector3& _fromPos, bool _evaluateCliffs, bool _a
       if (building->m_type == Building::TypeAITarget)
       {
         auto target = static_cast<AITarget*>(building);
-        double distance = (target->m_pos - _fromPos).Mag();
+        float distance = (target->m_pos - _fromPos).Mag();
         if (distance < nearest)
         {
           int laserFenceId = -1;
@@ -285,19 +287,19 @@ bool AI::Advance(Unit* _unit)
           Building* nearestTarget = g_app->m_location->GetBuilding(FindNearestTarget(darwinian->m_pos, false, true));
           if (nearestTarget)
           {
-            double distance = (nearestTarget->m_pos - darwinian->m_pos).Mag();
-            double minDistance = 70.0;
+            float distance = (nearestTarget->m_pos - darwinian->m_pos).Mag();
+            float minDistance = 70.0;
             if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
               minDistance = 20.0;
-            if (distance > 70.0)
+            if (distance > 70.0f)
             {
               Vector3 targetPos = nearestTarget->m_pos;
-              double positionError = 20.0;
-              double range = 20.0;
+              float positionError = 20.0;
+              float range = 20.0;
               if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
                 range = 0.0;
-              double radius = range + syncfrand(positionError);
-              double theta = syncfrand(M_PI * 2);
+              float radius = range + syncfrand(positionError);
+              float theta = syncfrand(M_PI * 2);
               targetPos.x += radius * sin(theta);
               targetPos.z += radius * cos(theta);
               //targetPos = darwinian->PushFromObstructions(targetPos, false);
@@ -318,7 +320,7 @@ bool AI::Advance(Unit* _unit)
 
   m_timer -= SERVER_ADVANCE_PERIOD;
   m_radarReposTimer -= SERVER_ADVANCE_PERIOD;
-  m_radarReposTimer = max(m_radarReposTimer, 0.0);
+  m_radarReposTimer = max(m_radarReposTimer, 0.0f);
 
   if (g_app->Multiplayer())
   {
@@ -328,7 +330,7 @@ bool AI::Advance(Unit* _unit)
     AdvanceUnitAI();
   }
 
-  if (m_timer > 0.0)
+  if (m_timer > 0.0f)
     return false;
   m_timer = 1.0;
 
@@ -382,14 +384,14 @@ void AI::AdvanceSinglePlayerAI()
     {
       auto targetBuilding = static_cast<AITarget*>(g_app->m_location->GetBuilding(targetBuildingId));
       int enemyCount = targetBuilding->m_enemyCount[m_id.GetTeamId()];
-      double sendChance = 1.5 * static_cast<double>(enemyCount) / static_cast<double>(numIdle);
-      sendChance = max(sendChance, 0.6);
-      sendChance = min(sendChance, 1.0);
+      float sendChance = 1.5 * static_cast<float>(enemyCount) / static_cast<float>(numIdle);
+      sendChance = max(sendChance, 0.6f);
+      sendChance = min(sendChance, 1.0f);
 
       Vector3 targetPos = targetBuilding->m_pos;
-      double positionError = 20.0;
-      double radius = 20.0 + syncfrand(positionError);
-      double theta = syncfrand(M_PI * 2);
+      float positionError = 20.0;
+      float radius = 20.0 + syncfrand(positionError);
+      float theta = syncfrand(M_PI * 2);
       targetPos.x += radius * sin(theta);
       targetPos.z += radius * cos(theta);
       targetPos = PushFromObstructions(targetPos);
@@ -407,7 +409,7 @@ void AI::AdvanceSinglePlayerAI()
       {
         WorldObjectId id = s_neighbours[j];
         auto darwinian = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(id, TypeDarwinian));
-        if (darwinian && syncfrand(1.0) < sendChance && (darwinian->m_state == Darwinian::StateIdle || darwinian->m_state ==
+        if (darwinian && syncfrand(1.0f) < sendChance && (darwinian->m_state == Darwinian::StateIdle || darwinian->m_state ==
             Darwinian::StateWorshipSpirit || darwinian->m_state == Darwinian::StateWatchingSpectacle) && !darwinian->IsInFormation()
           && // Dont take Darwinians out of a formation
           darwinian->m_onGround)
@@ -553,9 +555,9 @@ void AI::AdvanceMultiwiniaAI()
     {
       auto targetBuilding = static_cast<AITarget*>(g_app->m_location->GetBuilding(targetBuildingId));
       int enemyCount = targetBuilding->m_enemyCount[m_id.GetTeamId()];
-      double sendChance = 1.5 * static_cast<double>(enemyCount) / static_cast<double>(numIdle);
-      sendChance = max(sendChance, 0.6);
-      sendChance = min(sendChance, 1.0);
+      float sendChance = 1.5 * static_cast<float>(enemyCount) / static_cast<float>(numIdle);
+      sendChance = max(sendChance, 0.6f);
+      sendChance = min(sendChance, 1.0f);
 
       if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
       {
@@ -606,19 +608,18 @@ void AI::AdvanceMultiwiniaAI()
               if (o)
               {
                 Vector3 targetPos = targetBuilding->m_pos;
-                double positionError = 20.0;
-                double radius = 20.0 + syncfrand(positionError);
-                double theta = syncfrand(M_PI * 2);
+                float positionError = 20.0;
+                float radius = 20.0 + syncfrand(positionError);
+                float theta = syncfrand(M_PI * 2);
                 targetPos.x += radius * sin(theta);
                 targetPos.z += radius * cos(theta);
                 targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
                 if (targetBuilding->m_radarTarget)
                 {
-                  LList<int>* nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(
+                  auto nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(
                     targetBuilding->m_pos.x, targetBuilding->m_pos.z);
-                  for (int i = 0; i < nearbyBuildings->Size(); ++i)
+                  for (auto buildingId : nearbyBuildings)
                   {
-                    int buildingId = nearbyBuildings->GetData(i);
                     Building* building = g_app->m_location->GetBuilding(buildingId);
                     if (building->m_type == Building::TypeRadarDish || building->m_type == Building::TypeBridge)
                       targetPos = building->m_pos;
@@ -628,7 +629,7 @@ void AI::AdvanceMultiwiniaAI()
                 o->m_noFormations = true;
                 o->SetOrders(targetPos);
                 Building* b = g_app->m_location->GetBuilding(spawnPoint.GetUniqueId());
-                o->SetWaypoint(b->m_pos + b->m_front * 60.0);
+                o->SetWaypoint(b->m_pos + b->m_front * 60.0f);
                 break;
               }
             }
@@ -655,7 +656,7 @@ void AI::AdvanceMultiwiniaAI()
 
           WorldObjectId id = s_neighbours[j];
           auto darwinian = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(id, TypeDarwinian));
-          if (darwinian && syncfrand(1.0) < sendChance && (darwinian->m_state == Darwinian::StateIdle || darwinian->m_state ==
+          if (darwinian && syncfrand(1.0f) < sendChance && (darwinian->m_state == Darwinian::StateIdle || darwinian->m_state ==
               Darwinian::StateWorshipSpirit || darwinian->m_state == Darwinian::StateWatchingSpectacle) && !darwinian->
             IsInFormation() && // Dont take Darwinians out of a formation
             darwinian->m_onGround && darwinian->m_closestAITarget == target->m_id.GetUniqueId())
@@ -663,11 +664,9 @@ void AI::AdvanceMultiwiniaAI()
             if (targetBuilding->m_radarTarget)
             {
               Vector3 pos;
-              LList<int>* nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(
-                targetBuilding->m_pos.x, targetBuilding->m_pos.z);
-              for (int i = 0; i < nearbyBuildings->Size(); ++i)
+              auto nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(targetBuilding->m_pos.x, targetBuilding->m_pos.z);
+              for (auto buildingId : nearbyBuildings)
               {
-                int buildingId = nearbyBuildings->GetData(i);
                 Building* building = g_app->m_location->GetBuilding(buildingId);
                 if (building->m_type == Building::TypeRadarDish || building->m_type == Building::TypeBridge)
                   pos = building->m_pos;
@@ -677,9 +676,9 @@ void AI::AdvanceMultiwiniaAI()
             else
             {
               Vector3 targetPos = targetBuilding->m_pos;
-              double positionError = 20.0;
-              double radius = 20.0 + syncfrand(positionError);
-              double theta = syncfrand(M_PI * 2);
+              float positionError = 20.0;
+              float radius = 20.0 + syncfrand(positionError);
+              float theta = syncfrand(M_PI * 2);
               targetPos.x += radius * sin(theta);
               targetPos.z += radius * cos(theta);
               darwinian->GiveOrders(targetPos);
@@ -815,7 +814,7 @@ void AI::AdvanceAssaultAI()
   }
 }
 
-void AI::Render(double _predictionTime)
+void AI::Render(float _predictionTime)
 {
   if (g_app->m_editing)
   {
@@ -838,7 +837,7 @@ void AI::AdvanceRadarDishAI()
 {
   if (g_app->m_location->m_levelFile->m_levelOptions[LevelFile::LevelOptionNoRadarControl] == 1)
     return;
-  if (m_radarReposTimer <= 0.0)
+  if (m_radarReposTimer <= 0.0f)
   {
     m_radarReposTimer = 10.0;
 
@@ -882,17 +881,17 @@ void AI::AdvanceRadarDishAI()
     for (int i = 0; i < ourRadars.Size(); ++i)
     {
       RadarDish* d = ourRadars[i];
-      double highestPriority = -1.0;
+      float highestPriority = -1.0;
       int priorityId = -1;
       for (int j = 0; j < radars.Size(); ++j)
       {
         if (radars[j] == d)
           continue;
-        Vector3 theirFront = radars[j]->GetDishFront(0.0);
-        double dotProd = (radars[j]->m_pos - d->m_pos).Normalise() * theirFront;
-        if (dotProd < 0.0)
+        Vector3 theirFront = radars[j]->GetDishFront(0.0f);
+        float dotProd = (radars[j]->m_pos - d->m_pos).Normalise() * theirFront;
+        if (dotProd < 0.0f)
         {
-          if (g_app->m_location->IsVisible(d->GetDishPos(0.0), radars[j]->GetDishPos(0.0)) && d->
+          if (g_app->m_location->IsVisible(d->GetDishPos(0.0f), radars[j]->GetDishPos(0.0f)) && d->
             ValidReceiverDish(radars[j]->m_id.GetUniqueId()))
           {
             if (radars[j]->m_aiTarget)
@@ -919,13 +918,13 @@ void AI::AdvanceRadarDishAI()
       if (priorityId != -1)
       {
         if (d->GetConnectedDishId() != radars[priorityId]->m_id.GetUniqueId())
-          d->Aim(radars[priorityId]->GetDishPos(0.0));
+          d->Aim(radars[priorityId]->GetDishPos(0.0f));
       }
     }
   }
 }
 
-int AI::SearchForOfficers(Vector3 _pos, double _range, bool _ignoreGotoOfficers, bool _gotoOnly)
+int AI::SearchForOfficers(Vector3 _pos, float _range, bool _ignoreGotoOfficers, bool _gotoOnly)
 {
   int num = 0;
   Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
@@ -1052,7 +1051,7 @@ void AI::AdvanceCurrentTasks()
     Task* t = team->m_taskManager->m_tasks[i];
     if (t)
     {
-      if (t->m_state != Task::StateRunning && t->m_startTimer <= 0.0)
+      if (t->m_state != Task::StateRunning && t->m_startTimer <= 0.0f)
       {
         switch (t->m_type)
         {
@@ -1114,7 +1113,7 @@ void AI::AdvanceCurrentTasks()
   }
 }
 
-int CountPanels(const Vector3& _pos, const double _range)
+int CountPanels(const Vector3& _pos, const float _range)
 {
   int num = 0;
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -1144,7 +1143,7 @@ void AI::AdvanceRocketRiotAI()
         Building* b = g_app->m_location->m_buildings[i];
         if (b && b->m_type == Building::TypeAIObjectiveMarker && b->m_id.GetTeamId() == m_id.GetTeamId())
         {
-          double range = static_cast<AIObjectiveMarker*>(b)->m_scanRange;
+          float range = static_cast<AIObjectiveMarker*>(b)->m_scanRange;
           int numPanels = CountPanels(b->m_pos, range);
           auto info = new RRSolarPanelInfo;
           info->m_pos = b->m_pos;
@@ -1189,11 +1188,11 @@ void AI::AdvanceCaptureTheStatueAI()
           }
         }*/
 
-        if (statue->m_vel.Mag() == 0.0)
+        if (statue->m_vel.Mag() == 0.0f)
         {
           // we aren't moving
           int numCollisions;
-          double currentCollisionFactor;
+          float currentCollisionFactor;
           int* collisionIds = statue->CalculateCollisions(statue->m_pos, numCollisions, currentCollisionFactor);
 
           if (numCollisions > 0)
@@ -1250,7 +1249,7 @@ Vector3 AI::GetClosestScoreZonePos(Vector3 _pos)
     }
   }
 
-  double distance = FLT_MAX;
+  float distance = FLT_MAX;
   Vector3 pos;
 
   for (int i = 0; i < m_ctsScoreZones.Size(); ++i)
@@ -1289,7 +1288,7 @@ void AI::RunSquad(int _taskId)
   if (target)
   {
     Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
-    double dist = FLT_MAX;
+    float dist = FLT_MAX;
     int areaId = -1;
     LList<TaskTargetArea>* validAreas = team->m_taskManager->GetTargetArea(_taskId);
     for (int i = 0; i < validAreas->Size(); ++i)
@@ -1489,7 +1488,7 @@ void AI::RunTank(int _taskId)
   if (target)
   {
     Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
-    double dist = FLT_MAX;
+    float dist = FLT_MAX;
     int areaId = -1;
     LList<TaskTargetArea>* validAreas = team->m_taskManager->GetTargetArea(_taskId);
     for (int i = 0; i < validAreas->Size(); ++i)
@@ -1534,7 +1533,7 @@ void AI::RunPowerup()
           GetTeamId()])
         {
           int numFound;
-          double range = 100.0;
+          float range = 100.0;
           if (target->m_scoreZone != -1)
           {
             auto zone = static_cast<MultiwiniaZone*>(g_app->m_location->GetBuilding(target->m_scoreZone));
@@ -1600,7 +1599,7 @@ void AI::RunGunTurretRocketRiot(int _taskId)
         Building* b = g_app->m_location->m_buildings[i];
         if (b->m_type == Building::TypeGunTurret)
         {
-          if (b->m_id.GetTeamId() == m_id.GetTeamId() && (rocket->m_pos - b->m_pos).Mag() < 300.0)
+          if (b->m_id.GetTeamId() == m_id.GetTeamId() && (rocket->m_pos - b->m_pos).Mag() < 300.0f)
             numTurretsFound++;
         }
 
@@ -1612,13 +1611,13 @@ void AI::RunGunTurretRocketRiot(int _taskId)
     if (numTurretsFound < 2)
     {
       Vector3 pos = rocket->m_pos;
-      double angle = syncfrand(M_PI / 2.0);
+      float angle = syncfrand(M_PI / 2.0f);
       Vector3 direction;
       direction.x += cos(angle);
       direction.z += sin(angle);
       direction.Normalise();
 
-      double distance = 75.0 + syncfrand(50.0);
+      float distance = 75.0 + syncfrand(50.0f);
       pos += direction * distance;
 
       g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->TargetTask(_taskId, pos);
@@ -1662,8 +1661,8 @@ void AI::RunGunTurretRocketRiot(int _taskId)
     if (num > 0)
     {
       pos /= num;
-      pos.x += syncsfrand(200.0);
-      pos.z += syncsfrand(200.0);
+      pos.x += syncsfrand(200.0f);
+      pos.z += syncsfrand(200.0f);
       pos = PushFromObstructions(pos, false);
 
       g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->TargetTask(_taskId, pos);
@@ -1681,10 +1680,10 @@ Vector3 PushFromTurrets(Vector3 pos)
     Building* building = g_app->m_location->m_buildings[b];
     if (building && building->m_type == Building::TypeGunTurret)
     {
-      double d = 60.0;
+      float d = 60.0;
       if ((building->m_pos - result).Mag() < d)
       {
-        Vector3 pushForce = (building->m_pos - result).SetLength(10.0);
+        Vector3 pushForce = (building->m_pos - result).SetLength(10.0f);
         while ((building->m_pos - result).Mag() < d)
         {
           result -= pushForce;
@@ -1761,9 +1760,8 @@ void AI::RunGunTurret(int _taskId)
 
           if (hostileTarget != -1)
             targetBuilding = hostileTarget;
-          else
-            if (neutralTarget != -1)
-              targetBuilding = neutralTarget;
+          else if (neutralTarget != -1)
+            targetBuilding = neutralTarget;
         }
       }
     }
@@ -1797,8 +1795,8 @@ void AI::RunGunTurret(int _taskId)
       if (num > 0)
       {
         pos /= num;
-        //pos.x += syncsfrand(15.0);
-        //pos.z += syncsfrand(15.0);
+        //pos.x += syncsfrand(15.0f);
+        //pos.z += syncsfrand(15.0f);
         pos = PushFromTurrets(pos);
         pos = PushFromObstructions(pos);
         g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->TargetTask(_taskId, pos);
@@ -1841,17 +1839,17 @@ void AI::RunGunTurretBlitzkrieg(int _taskId)
     {
       pos = zone->m_pos;
       Vector3 dir = zone->m_front;
-      dir.RotateAroundY(syncfrand(M_PI*2.0));
+      dir.RotateAroundY(syncfrand(M_PI*2.0f));
       pos += dir * zone->m_size;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
       pos = PushFromObstructions(pos, false);
       if (turretPos != g_zeroVector)
       {
-        while ((pos - turretPos).Mag() < 50.0)
+        while ((pos - turretPos).Mag() < 50.0f)
         {
           pos = zone->m_pos;
           Vector3 dir = zone->m_front;
-          dir.RotateAroundY(syncfrand(M_PI*2.0));
+          dir.RotateAroundY(syncfrand(M_PI*2.0f));
           pos += dir * zone->m_size;
           pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
           pos = PushFromObstructions(pos, false);
@@ -1868,7 +1866,7 @@ void AI::RunGunTurretBlitzkrieg(int _taskId)
         {
           pos = b->m_pos;
           Vector3 dir = b->m_front;
-          dir.RotateAroundY(syncfrand(M_PI*2.0));
+          dir.RotateAroundY(syncfrand(M_PI*2.0f));
           pos += dir * b->m_size;
           pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
           pos = PushFromObstructions(pos, false);
@@ -2032,8 +2030,8 @@ void AI::RunEggs(int _taskId)
     if (b)
     {
       Vector3 direction;
-      direction.x += syncsfrand(1.0);
-      direction.z += syncsfrand(1.0);
+      direction.x += syncsfrand(1.0f);
+      direction.z += syncsfrand(1.0f);
       direction.Normalise();
       Vector3 pos = b->m_pos + direction * 150.0;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
@@ -2107,7 +2105,7 @@ void AI::RunPlague(int _taskId)
 
 void AI::RunMeteor(int _taskId)
 {
-  double area = POWERUP_EFFECT_RANGE * 6.0;
+  float area = POWERUP_EFFECT_RANGE * 6.0;
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
   {
     if (g_app->m_location->m_buildings.ValidIndex(i))
@@ -2172,9 +2170,9 @@ bool AI::HasDarwinianPowerup()
 
 AITarget::AITarget()
   : Building(),
-    m_teamCountTimer(0.0),
+    m_teamCountTimer(0.0f),
     m_linkId(-1),
-    m_priorityModifier(0.0),
+    m_priorityModifier(0.0f),
     m_checkCliffs(1),
     m_radarTarget(false),
     m_statueTarget(-1),
@@ -2188,12 +2186,12 @@ AITarget::AITarget()
   memset(m_friendCount, 0, NUM_TEAMS * sizeof(int));
   memset(m_enemyCount, 0, NUM_TEAMS * sizeof(int));
   memset(m_idleCount, 0, NUM_TEAMS * sizeof(int));
-  memset(m_priority, 0, NUM_TEAMS * sizeof(double));
+  memset(m_priority, 0, NUM_TEAMS * sizeof(float));
   memset(m_aiObjectiveTarget, false, NUM_TEAMS * sizeof(bool));
 
   SetShape(g_app->m_resource->GetShape("aitarget.shp"));
 
-  m_teamCountTimer = syncfrand(2.0);
+  m_teamCountTimer = syncfrand(2.0f);
 }
 
 AITarget::~AITarget() { m_neighbours.EmptyAndDelete(); }
@@ -2205,7 +2203,7 @@ void AITarget::Initialise(Building* _template)
   m_priorityModifier = static_cast<AITarget*>(_template)->m_priorityModifier;
   m_checkCliffs = static_cast<AITarget*>(_template)->m_checkCliffs;
 
-  if (m_pos.y <= 0.0)
+  if (m_pos.y <= 0.0f)
     m_waterTarget = true;
 }
 
@@ -2219,7 +2217,7 @@ void AITarget::SetBuildingLink(int _buildingId)
 void AITarget::RecalculateNeighbours()
 {
   m_neighbours.EmptyAndDelete();
-  if (m_pos.y <= 0.0)
+  if (m_pos.y <= 0.0f)
     m_waterTarget = true;
 
   if (g_app->m_editing)
@@ -2232,7 +2230,7 @@ void AITarget::RecalculateNeighbours()
 
         if (building->m_type == TypeAITarget && building != this)
         {
-          double distance = (building->m_pos - m_pos).Mag();
+          float distance = (building->m_pos - m_pos).Mag();
           bool checkCliffs = (m_checkCliffs && static_cast<AITarget*>(building)->m_checkCliffs);
           bool isWalkable = g_app->m_location->IsWalkable(m_pos, building->m_pos, checkCliffs);
           if ((distance <= AITARGET_LINKRANGE || m_linkId == building->m_id.GetUniqueId()) && (isWalkable || m_waterTarget ||
@@ -2256,7 +2254,7 @@ void AITarget::RecalculateNeighbours()
         Building* building = g_app->m_location->m_buildings[i];
         if (building->m_type == TypeAITarget && building != this && !building->m_destroyed)
         {
-          double distance = (building->m_pos - m_pos).Mag();
+          float distance = (building->m_pos - m_pos).Mag();
           if ((distance <= AITARGET_LINKRANGE || m_linkId == building->m_id.GetUniqueId()))
           {
             bool checkCliffs = (m_checkCliffs && static_cast<AITarget*>(building)->m_checkCliffs);
@@ -2302,9 +2300,9 @@ void AITarget::RecalculateNeighbours()
   }
 }
 
-double AITarget::GetRange()
+float AITarget::GetRange()
 {
-  double range = 100.0;
+  float range = 100.0;
   if (g_app->Multiplayer())
   {
     range = 200.0;
@@ -2326,7 +2324,7 @@ void AITarget::RecountTeams()
   memset(m_idleCount, 0, NUM_TEAMS * sizeof(int));
 
   int numFound;
-  double range = GetRange();
+  float range = GetRange();
   g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, m_pos.x, m_pos.z, range, &numFound);
   for (int j = 0; j < numFound; ++j)
   {
@@ -2391,7 +2389,7 @@ void AITarget::RecalculateOwnership()
     SetTeamId(team);
 }
 
-double AITarget::IsNearTo(int _aiTargetId)
+float AITarget::IsNearTo(int _aiTargetId)
 {
   for (int i = 0; i < m_neighbours.Size(); ++i)
   {
@@ -2424,7 +2422,7 @@ bool AITarget::IsImportant(int& _buildingId)
         Multiwinia::GameTypeRocketRiot && b->m_type == TypeTrunkPort) || (g_app->m_multiwinia->m_gameType !=
         Multiwinia::GameTypeCaptureTheStatue && b->m_type == TypeMultiwiniaZone))
       {
-        if ((m_pos - b->m_pos).Mag() < 100.0)
+        if ((m_pos - b->m_pos).Mag() < 100.0f)
         {
           _buildingId = b->m_id.GetUniqueId();
           return true;
@@ -2440,7 +2438,7 @@ bool AITarget::NeedsDefending(int _teamId)
   if (m_id.GetTeamId() != _teamId)
     return false;
 
-  int numOfficers = AI::s_ai[_teamId]->SearchForOfficers(m_pos, 300.0);
+  int numOfficers = AI::s_ai[_teamId]->SearchForOfficers(m_pos, 300.0f);
   if (m_scoreZone != -1 && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeCaptureTheStatue)
     return true;
 
@@ -2463,7 +2461,7 @@ bool AITarget::Advance()
   // Time to re-evaluate who is nearby?
 
   m_teamCountTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_teamCountTimer <= 0.0)
+  if (m_teamCountTimer <= 0.0f)
   {
     RecalculatePriority();
 
@@ -2488,7 +2486,7 @@ void AITarget::RecalculatePriorityAssault()
     if (!m_aiObjectiveTarget[t])
     {
       m_priority[t] = 0.0;
-      double prioritySum = 0.0;
+      float prioritySum = 0.0;
       int num = 0;
       bool radarNeighbour = false;
       for (int i = 0; i < m_neighbours.Size(); ++i)
@@ -2500,7 +2498,7 @@ void AITarget::RecalculatePriorityAssault()
           auto target = static_cast<AITarget*>(g_app->m_location->GetBuilding(neighbourId));
           if (target && target->m_type == TypeAITarget)
           {
-            if (target->m_priority[t] > 0.0)
+            if (target->m_priority[t] > 0.0f)
             {
               prioritySum += target->m_priority[t];
               num++;
@@ -2513,7 +2511,7 @@ void AITarget::RecalculatePriorityAssault()
       }
       if (num > 0)
       {
-        prioritySum /= static_cast<double>(num) + 1;// (m_neighbours.Size() + 1);
+        prioritySum /= static_cast<float>(num) + 1;// (m_neighbours.Size() + 1);
         m_priority[t] = prioritySum;
       }
 
@@ -2550,7 +2548,7 @@ void AITarget::RecalculatePriorityCTS()
     if (m_aiObjectiveTarget[t])
       continue;
 
-    double prioritySum = 0.0;
+    float prioritySum = 0.0;
     int num = 0;
     for (int i = 0; i < m_neighbours.Size(); ++i)
     {
@@ -2562,13 +2560,13 @@ void AITarget::RecalculatePriorityCTS()
         if (target && target->m_type == TypeAITarget)
         {
           num++;
-          prioritySum += max(0.0, target->m_priority[t]);
+          prioritySum += max(0.0f, target->m_priority[t]);
         }
       }
     }
     if (num > 0)
     {
-      prioritySum /= static_cast<double>(num);
+      prioritySum /= static_cast<float>(num);
       m_priority[t] = prioritySum;
     }
 
@@ -2581,7 +2579,7 @@ void AITarget::RecalculatePriorityCTS()
     if (important)
     {
       if (m_id.GetTeamId() == 255)
-        m_priority[t] = 0.95;
+        m_priority[t] = 0.95f;
     }
 
     if (m_statueTarget != -1)
@@ -2590,11 +2588,11 @@ void AITarget::RecalculatePriorityCTS()
       if (statue)
       {
         if (statue->m_id.GetTeamId() != t || statue->m_numLifters < statue->m_maxLifters || m_enemyCount[t] > 10)
-          m_priority[t] = 1.0;
+          m_priority[t] = 1.0f;
       }
     }
 
-    m_priority[t] = min(1.0, m_priority[t]);
+    m_priority[t] = min(1.0f, m_priority[t]);
   }
 }
 
@@ -2643,7 +2641,7 @@ void AITarget::RecalculatePriorityStandard()
       }
       else
       {
-        double prioritySum = 0.0;
+        float prioritySum = 0.0;
         int num = 0;
         for (int i = 0; i < m_neighbours.Size(); ++i)
         {
@@ -2659,7 +2657,7 @@ void AITarget::RecalculatePriorityStandard()
             }
           }
         }
-        prioritySum /= static_cast<double>(num);
+        prioritySum /= static_cast<float>(num);
         m_priority[t] = prioritySum;
         if (g_app->m_location->IsFriend(m_id.GetTeamId(), t))
           m_priority[t] /= 2.0;
@@ -2669,9 +2667,9 @@ void AITarget::RecalculatePriorityStandard()
     if (m_radarTarget)
       m_priority[t] += 0.35;
 
-    m_priority[t] += static_cast<double>(m_neighbours.Size()) * 0.01;
+    m_priority[t] += static_cast<float>(m_neighbours.Size()) * 0.01;
     m_priority[t] += m_priorityModifier;
-    m_priority[t] = min(m_priority[t], 1.0);
+    m_priority[t] = min(m_priority[t], 1.0f);
 
     if (g_app->Multiplayer())
     {
@@ -2704,7 +2702,7 @@ void AITarget::RecalculatePriorityRocketRiot()
     Building* importantBuilding = g_app->m_location->GetBuilding(importantBuildingId);
 
     bool grabIt = false;
-    double mod = 0.0;
+    float mod = 0.0;
     if (importantBuilding)
     {
       if (importantBuilding->m_id.GetTeamId() != t && importantBuilding->m_type != TypeTrunkPort)
@@ -2733,7 +2731,7 @@ void AITarget::RecalculatePriorityRocketRiot()
     }
     else
     {
-      double prioritySum = 0.0;
+      float prioritySum = 0.0;
       int num = 0;
       for (int i = 0; i < m_neighbours.Size(); ++i)
       {
@@ -2749,7 +2747,7 @@ void AITarget::RecalculatePriorityRocketRiot()
           }
         }
       }
-      prioritySum /= static_cast<double>(num) + 1;
+      prioritySum /= static_cast<float>(num) + 1;
       m_priority[t] = prioritySum;
       if (g_app->m_location->IsFriend(m_id.GetTeamId(), t))
         m_priority[t] /= 2.0;
@@ -2758,9 +2756,9 @@ void AITarget::RecalculatePriorityRocketRiot()
     if (m_radarTarget)
       m_priority[t] += 0.35;
 
-    //m_priority[t] += (double) m_neighbours.Size() * 0.01;
+    //m_priority[t] += (float) m_neighbours.Size() * 0.01;
     m_priority[t] += m_priorityModifier + mod;
-    m_priority[t] = min(m_priority[t], 1.0);
+    m_priority[t] = min(m_priority[t], 1.0f);
   }
 }
 
@@ -2790,7 +2788,7 @@ void AITarget::RecalculatePriority()
   }
 }
 
-void AITarget::Render(double _predictionTime)
+void AITarget::Render(float _predictionTime)
 {
   if (g_app->m_editing)
   {
@@ -2833,7 +2831,7 @@ void AITarget::Render(double _predictionTime)
   }
 }
 
-void AITarget::RenderAlphas(double _predictionTime)
+void AITarget::RenderAlphas(float _predictionTime)
 {
   //Building::RenderAlphas( _predictionTime );
   //if( !g_app->m_editing ) return;
@@ -2873,7 +2871,7 @@ void AITarget::RenderAlphas(double _predictionTime)
   glShadeModel(GL_FLAT);
 }
 
-bool AITarget::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool AITarget::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool AITarget::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 
@@ -2906,7 +2904,7 @@ void AITarget::Write(TextWriter* _out)
 
 AISpawnPoint::AISpawnPoint()
   : Building(),
-    m_timer(0.0),
+    m_timer(0.0f),
     m_online(false),
     m_numSpawned(0),
     m_populationLock(-1),
@@ -2954,7 +2952,7 @@ bool AISpawnPoint::PopulationLocked()
         if (building && building->m_type == TypeSpawnPopulationLock)
         {
           auto lock = static_cast<SpawnPopulationLock*>(building);
-          double distance = (building->m_pos - m_pos).Mag();
+          float distance = (building->m_pos - m_pos).Mag();
           if (distance < lock->m_searchRadius)
           {
             m_populationLock = lock->m_id.GetUniqueId();
@@ -3032,10 +3030,10 @@ bool AISpawnPoint::Advance()
     //
     // Count down to next spawn batch
 
-    if (m_timer > 0.0)
+    if (m_timer > 0.0f)
     {
       m_timer -= SERVER_ADVANCE_PERIOD;
-      if (m_timer <= 0.0)
+      if (m_timer <= 0.0f)
       {
         m_timer = -1.0;
         m_numSpawned = 0;
@@ -3045,14 +3043,14 @@ bool AISpawnPoint::Advance()
     //
     // Spawn entities if we're in the middle of a batch
 
-    if (m_timer <= 0.0)
+    if (m_timer <= 0.0f)
     {
       g_app->m_location->SpawnEntities(m_pos, m_id.GetTeamId(), -1, m_entityType, 1, g_zeroVector, 20.0, 100.0, m_routeId);
       ++m_numSpawned;
 
       if (m_numSpawned >= m_count)
       {
-        m_timer = m_period + syncsfrand(m_period/3.0);
+        m_timer = m_period + syncsfrand(m_period/3.0f);
         m_spawnLimit--;
       }
     }
@@ -3061,7 +3059,7 @@ bool AISpawnPoint::Advance()
   return false;
 }
 
-void AISpawnPoint::RenderAlphas(double _predictionTime)
+void AISpawnPoint::RenderAlphas(float _predictionTime)
 {
   //if( g_app->m_editing )
   {
@@ -3107,6 +3105,6 @@ void AISpawnPoint::Write(TextWriter* _out)
   _out->printf("%-6d %-6d %-6d %-6d %-6d %-6d", m_activatorId, m_entityType, m_count, m_period, m_spawnLimit, m_routeId);
 }
 
-bool AISpawnPoint::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool AISpawnPoint::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool AISpawnPoint::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }

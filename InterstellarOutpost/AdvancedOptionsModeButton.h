@@ -1,27 +1,20 @@
 #ifndef __ADVANCEDOPTIONSMODEBUTTON__
 #define __ADVANCEDOPTIONSMODEBUTTON__
-
+#include "authentication.h"
 
 class AdvancedOptionsModeButton : public GameMenuButton
 {
-public:
+  public:
     AdvancedOptionsModeButton()
-    : GameMenuButton( "AdvancedOptions" )
+      : GameMenuButton("AdvancedOptions") {}
+
+    void MouseUp() override
     {
-    }
+      char authKey[256];
+      Authentication_GetKey(authKey);
 
-    void MouseUp()
-    {
-        char authKey[256];
-        Authentication_GetKey( authKey );
-        bool demoKey = Authentication_IsDemoKey( authKey );
-
-        if( !demoKey )
-        {
-            GameMenuButton::MouseUp();
-
-            ((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageAdvancedOptions;
-        }
+      GameMenuButton::MouseUp();
+      static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageAdvancedOptions;
     }
 };
 

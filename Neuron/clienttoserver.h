@@ -1,12 +1,12 @@
 #ifndef _CLIENTTOSERVER_H
 #define _CLIENTTOSERVER_H
 
-#include "directory.h"
-#include "llist.h"
-#include "vector3.h"
-#include "entity.h"
 #include "bandwidth.h"
+#include "directory.h"
+#include "entity.h"
+#include "llist.h"
 #include "network_defines.h"
+#include "vector3.h"
 
 class NetLib;
 class NetMutex;
@@ -48,9 +48,9 @@ class ClientToServer
     int m_serverSequenceId;
 
     BandwidthCounter m_receiveRate, m_sendRate;
-    double m_lastServerLetterReceivedTime;
+    float m_lastServerLetterReceivedTime;
 
-    double m_pingSentTime;
+    float m_pingSentTime;
     float m_latency;
 
     time_t m_serverStartTime;
@@ -60,9 +60,9 @@ class ClientToServer
     char m_serverVersion[128];
 
     int m_connectionState;
-    double m_retryTimer;
-    double m_retryTimerFast;
-    double m_retryTimerSlow;
+    float m_retryTimer;
+    float m_retryTimerFast;
+    float m_retryTimerSlow;
     int m_connectionAttempts;
 
     int m_syncErrorSeqId;

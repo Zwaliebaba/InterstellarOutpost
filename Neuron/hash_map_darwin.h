@@ -8,14 +8,11 @@ using __gnu_cxx::hash_map;
 
 namespace __gnu_cxx
 {
-	template <>
-	struct hash<std::string>
-	{
-		size_t operator()(std::string _s) const
-		{
-			return hash<const char *>()(_s.c_str());
-		}
-	};
+  template <>
+  struct hash<std::string>
+  {
+    size_t operator()(std::string _s) const { return hash<const char*>()(_s.c_str()); }
+  };
 }
 
 #endif

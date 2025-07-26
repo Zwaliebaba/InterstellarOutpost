@@ -114,9 +114,8 @@ PrefsItem::PrefsItem(UnicodeString _line)
     }
     if (numDots == 1)
       m_type = TypeFloat;
-    else
-      if (numDots > 1)
-        m_type = TypeString;
+    else if (numDots > 1)
+      m_type = TypeString;
 
     // Convert string into a real number
     if (m_type == TypeFloat)
@@ -206,10 +205,7 @@ bool PrefsManager::IsLineEmpty(const UnicodeString& _line)
   return true;
 }
 
-int GetDefaultHelpEnabled()
-{
-  return 1;
-}
+int GetDefaultHelpEnabled() { return 1; }
 
 const char* GetDefaultSoundLibrary()
 {

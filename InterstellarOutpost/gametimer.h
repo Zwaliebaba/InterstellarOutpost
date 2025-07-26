@@ -10,62 +10,54 @@
 // Replaces g_gameTime, GetNetworkTime, SERVER_ADVANCE_PERIOD etc
 //
 
-
 #define    SERVER_ADVANCE_PERIOD       g_gameTimer.GetServerAdvancePeriod()
 #define    g_predictionTime            g_gameTimer.GetPredictionTime()
 #define    GetNetworkTime              g_gameTimer.GetGameTime
 
-
-
 class GameTimer
 {
-public:
-    double   m_gameSpeed;
-    double   m_gameTime;
-    double   m_accurateTime;
-    double  m_lastClientAdvance;
-    double  m_estimatedServerStartTime;
-	
-protected:
-    double   m_requestedSpeed;
-    double   m_requestedSpeedOfChange;
-    double   m_requestedSpeedLength;
+  public:
+    float m_gameSpeed;
+    float m_gameTime;
+    float m_accurateTime;
+    float m_lastClientAdvance;
+    float m_estimatedServerStartTime;
 
-	double	m_lastCallToAccurateTime;
+  protected:
+    float m_requestedSpeed;
+    float m_requestedSpeedOfChange;
+    float m_requestedSpeedLength;
 
-    bool    m_lockSpeedChange;
+    float m_lastCallToAccurateTime;
 
-public:
+    bool m_lockSpeedChange;
+
+  public:
     GameTimer();
 
-    void    Reset();
-    void    Tick();
+    void Reset();
+    void Tick();
 
-    double   GetGameSpeed();
-    double   GetGameTime();
-    double   GetAccurateTime();                      // NOT net-safe, NOT thread-safe
-	double   GetAccurateTime( double _futureTime );  // NOT net-safe, thread-safe
-    double   GetServerAdvancePeriod();
-    double   GetPredictionTime();
-    double   GetRequestedGameSpeed();
+    float GetGameSpeed();
+    float GetGameTime();
+    float GetAccurateTime();                      // NOT net-safe, NOT thread-safe
+    float GetAccurateTime(float _futureTime);  // NOT net-safe, thread-safe
+    float GetServerAdvancePeriod();
+    float GetPredictionTime();
+    float GetRequestedGameSpeed();
 
-    bool    IsPaused();
+    bool IsPaused();
 
-    void    RequestSpeedChange( double newSpeed, double speedOfChange, double totalTimeOfChange );          // speedOfChange : 1=immediate, < 1 = slower
+    void RequestSpeedChange(float newSpeed, float speedOfChange,
+                            float totalTimeOfChange);          // speedOfChange : 1=immediate, < 1 = slower
 
     void DebugRender();
 
-    void    LockSpeedChange();
+    void LockSpeedChange();
 };
 
-
-inline double GameTimer::GetGameTime()
-{
-    return m_gameTime;
-}
-
+inline float GameTimer::GetGameTime() { return m_gameTime; }
 
 extern GameTimer g_gameTimer;
-
 
 #endif

@@ -68,13 +68,13 @@ class Entity : public WorldObject
     int m_buildingId;               // Which building created us
 
     Vector3 m_spawnPoint;               // Where I was created
-    double m_roamRange;                // How far can I roam
+    float m_roamRange;                // How far can I roam
 
     unsigned char m_stats[NumStats];
     bool m_dead;                     // Used to fade out dead creatures
     bool m_justFired;
-    double m_reloading;                // Time left to reload
-    double m_inWater;                  // -1 = no, otherwise = time in water
+    float m_reloading;                // Time left to reload
+    float m_inWater;                  // -1 = no, otherwise = time in water
 
     bool m_destroyed;                // something has removed us entirely - just bail out
 
@@ -83,15 +83,15 @@ class Entity : public WorldObject
 
     Shape* m_shape;                   // Might be NULL
     Vector3 m_centrePos;
-    double m_radius;                   // Can be Zero, which means its a sprite
+    float m_radius;                   // Can be Zero, which means its a sprite
 
     bool m_renderDamaged;
 
     int m_routeId;
     int m_routeWayPointId;
-    double m_routeTriggerDistance;		// distance the unit must be from the route node to move on to the next
+    float m_routeTriggerDistance;		// distance the unit must be from the route node to move on to the next
 
-    double m_aiTimer;
+    float m_aiTimer;
 
     static int s_entityPopulation;
 
@@ -104,7 +104,7 @@ class Entity : public WorldObject
 
     void SetType(unsigned char _type);         // Loads default stats from blueprint
 
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 
     virtual void Begin();
     virtual bool Advance(Unit* _unit);
@@ -131,13 +131,11 @@ class Entity : public WorldObject
 
     virtual bool IsSelectable();
 
-    virtual void ListSoundEvents(LList<char*>* _list);
-
     static void BeginRenderShadow();
-    static void RenderShadow(const Vector3& _pos, double _size);
+    static void RenderShadow(const Vector3& _pos, float _size);
     static void EndRenderShadow();
 
-    static char* GetTypeName(int _troopType);
+    static const char* GetTypeName(int _troopType);
     static int GetTypeId(const char* _typeName);
     static Entity* NewEntity(int _troopType);
 
@@ -150,14 +148,11 @@ class Entity : public WorldObject
 
     char* LogState(const char* _message = nullptr) override;
 
-    virtual void
-    SetShape(char* _shapeName,
-             bool _colourAll =
-               false);   // If you want your shape to be coloured by team, SetShape must be called; It should only be called from the Begin() function, not the class constructor
+    virtual void SetShape(const char* _shapeName, bool _colourAll = false);
 
     static void ConvertShapeColoursToTeam(Shape* _shape, int _teamId, bool _convertAll = false);
     static void ConvertFragmentColours(ShapeFragment* _frag, RGBAColour _col, bool _convertAll = false);
-    void SetupTeamShape(char* _name, bool _convertAll = false);
+    void SetupTeamShape(const char* _name, bool _convertAll = false);
 
     static bool EntityIsBlocked(int _entityId);
 };
@@ -170,13 +165,13 @@ class EntityBlueprint
 {
   protected:
     static char* m_names[Entity::NumEntityTypes];
-    static double m_stats[Entity::NumEntityTypes][Entity::NumStats];
+    static float m_stats[Entity::NumEntityTypes][Entity::NumStats];
 
   public:
     static void Initialise();
 
     static char* GetName(unsigned char _type);
-    static double GetStat(unsigned char _type, int _stat);
+    static float GetStat(unsigned char _type, int _stat);
 };
 
 #endif

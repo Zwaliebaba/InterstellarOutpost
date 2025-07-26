@@ -3,20 +3,16 @@
 
 class GameMenuOptionsButton : public GameMenuButton
 {
-public:
+  public:
     GameMenuOptionsButton()
-        :   GameMenuButton("")
-    {
-    }
+      : GameMenuButton("") {}
 
     void MouseUp()
     {
-        GameMenuButton::MouseUp();
+      GameMenuButton::MouseUp();
 
-        if (!EclGetWindow("dialog_options"))
-        {
-            EclRegisterWindow( new OptionsMenuWindow(), m_parent );
-        }
+      if (!EclGetWindow("dialog_options"))
+        EclRegisterWindow(new OptionsMenuWindow(), m_parent);
     }
 };
 

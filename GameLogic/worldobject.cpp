@@ -97,16 +97,16 @@ void WorldObject::BounceOffLandscape()
 
   Vector3 normal = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
   Vector3 incomingVel = m_vel * -1.0;
-  double dotProd = normal * incomingVel;
+  float dotProd = normal * incomingVel;
   m_vel = 2.0 * dotProd * normal - incomingVel;
   m_vel *= COEF_OF_RESTITUTION;
 }
 
 bool WorldObject::Advance() { return false; }
 
-void WorldObject::Render(double _time) {}
+void WorldObject::Render(float _time) {}
 
-bool WorldObject::RenderPixelEffect(double predictionTime) { return false; }
+bool WorldObject::RenderPixelEffect(float predictionTime) { return false; }
 
 char* WorldObject::LogState(const char* _message)
 {
@@ -136,7 +136,7 @@ Light::Light()
   SetFront(Vector3(0, 0, 1));
 }
 
-void Light::SetColour(double colour[4])
+void Light::SetColour(float colour[4])
 {
   m_colour[0] = colour[0];
   m_colour[1] = colour[1];
@@ -144,7 +144,7 @@ void Light::SetColour(double colour[4])
   m_colour[3] = colour[3];
 }
 
-void Light::SetFront(double front[4])
+void Light::SetFront(float front[4])
 {
   m_front[0] = front[0];
   m_front[1] = front[1];
@@ -162,7 +162,7 @@ void Light::SetFront(Vector3 front)
 
 void Light::Normalise()
 {
-  double mag = sqrt(m_front[0] * m_front[0] + m_front[1] * m_front[1] + m_front[2] * m_front[2]);
+  float mag = sqrt(m_front[0] * m_front[0] + m_front[1] * m_front[1] + m_front[2] * m_front[2]);
   m_front[0] /= mag;
   m_front[1] /= mag;
   m_front[2] /= mag;

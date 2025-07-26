@@ -1,69 +1,64 @@
-
 #ifndef included_shaman_interface_h
 #define included_shaman_interface_h
 
-#include "vector2.h"
 #include "llist.h"
+#include "vector2.h"
 
 #include "worldobject.h"
 
 class ShamanIcon
 {
-public:
-	int m_iconId;
-	int m_type;
-	Vector2 m_screenPos;
+  public:
+    int m_iconId;
+    int m_type;
+    Vector2 m_screenPos;
 
-	char *m_iconFilename;
+    char* m_iconFilename;
 
-public:
-	ShamanIcon( int _type );
+    ShamanIcon(int _type);
 
-	void Render( float _alpha );
-	void SetPos( int _x, int _y );
+    void Render(float _alpha);
+    void SetPos(int _x, int _y);
 };
- 
+
 class ShamanInterface
 {
-protected:
+  protected:
+    WorldObjectId m_currentShamanId;
+    bool m_visible;
 
-	WorldObjectId	m_currentShamanId;
-	bool			m_visible;
+    LList<ShamanIcon*> m_icons;
+    int m_currentSelectedIcon;
 
-	LList<ShamanIcon *> m_icons;
-	int				m_currentSelectedIcon;
+    float m_alpha;
+    float m_circleOffset;
+    int m_movement;
 
-	float			m_alpha;
-	float			m_circleOffset;
-	int				m_movement;
+    void RenderSelectionIcon();
+    void RenderBackground();
+    void RenderEggs();
 
-protected:
+    void AdvanceMouseInIcon();
+    void AdvanceSelectionInput();
 
-	void RenderSelectionIcon();
-	void RenderBackground();
-	void RenderEggs();
+    void SetupIcons();
 
-	void AdvanceMouseInIcon();
-	void AdvanceSelectionInput();
+  public:
+    ShamanInterface();
 
-	void SetupIcons();
+    void Advance();
+    void Render();
 
-public:
-	ShamanInterface();
+    void ShowInterface(WorldObjectId _shamanId);
+    void HideInterface();
 
-	void Advance();
-	void Render();
+    bool IsVisible();
 
-	void ShowInterface( WorldObjectId _shamanId );
-	void HideInterface();
-
-	bool IsVisible();
-
-	WorldObjectId GetShamanId();
-	void GetIconPos( int _iconNumber, int *_x, int *_y, bool _useOffset = true );
+    WorldObjectId GetShamanId();
+    void GetIconPos(int _iconNumber, int* _x, int* _y, bool _useOffset = true);
     int GetNumIcons();
 
-	static char *GetIconFileName( int _type );
+    static char* GetIconFileName(int _type);
 };
 
 #endif

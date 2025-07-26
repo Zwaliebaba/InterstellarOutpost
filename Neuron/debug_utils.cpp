@@ -2,11 +2,11 @@
 #include "debug_utils.h"
 
 // Requires 17 bytes (with NUL)
-char* HashDouble(double value, char* buffer)
+char* HashDouble(float value, char* buffer)
 {
   union
   {
-    double doublePart;
+    float doublePart;
     unsigned long long intPart;
   } v;
 

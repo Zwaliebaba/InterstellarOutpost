@@ -1,39 +1,40 @@
 #ifndef __NETWORKQUALITY_H
 #define __NETWORKQUALITY_H
 
+#include <string>
 #include "llist.h"
 #include "net_lib.h"
-#include <string>
 
-class NetworkQuality {
-public:
-	NetworkQuality( unsigned _latencyInMilliseconds, float _packetLossProbability, unsigned _bandwidth );
+class NetworkQuality
+{
+  public:
+    NetworkQuality(unsigned _latencyInMilliseconds, float _packetLossProbability, unsigned _bandwidth);
 
-	NetRetCode Write( NetSocketSession *_socket, const char *_data, unsigned _len, int *_amountWritten );
-	void Advance();
+    NetRetCode Write(NetSocketSession* _socket, const char* _data, unsigned _len, int* _amountWritten);
+    void Advance();
 
-private:
-	struct Packet {
-		Packet( int );
-		Packet();
-		Packet( NetSocketSession *_socket, const char *_data, unsigned _len );
+  private:
+    struct Packet
+    {
+      Packet(int);
+      Packet();
+      Packet(NetSocketSession* _socket, const char* _data, unsigned _len);
 
-		NetSocketSession *m_socket;
-		std::string m_data;
+      NetSocketSession* m_socket;
+      std::string m_data;
 
-		double m_time;
+      float m_time;
 
-		unsigned GetLength() const;
-	};
+      unsigned GetLength() const;
+    };
 
-	LList<Packet> m_queue;
-	LList<Packet> m_oneSecondWindow;
+    LList<Packet> m_queue;
+    LList<Packet> m_oneSecondWindow;
 
-	unsigned m_latency, m_bandwidth;
-	float m_packetLoss;
+    unsigned m_latency, m_bandwidth;
+    float m_packetLoss;
 
-	unsigned m_bandwidthInUse;
-
+    unsigned m_bandwidthInUse;
 };
 
 #endif // __NETWORKQUALITY_H

@@ -912,7 +912,7 @@ containment_primary_5                  I want you to rescue at least 150 Darwini
 
 containment_intro1                     When the viral outbreak occurred, I had a lot of trouble getting it under control.
 containment_intro1b                    I had no choice but to shut down the Trunk Port gate system that connects each location in Darwinia.
-containment_intro2                     This is the only place where I was able to hold my ground against the Virus.  The double shield of this location acts as a fantastic barrier.
+containment_intro2                     This is the only place where I was able to hold my ground against the Virus.  The float shield of this location acts as a fantastic barrier.
 containment_intro3                     I've highlighted the three disabled Trunk Ports on this island, and you'll need to open all of them.
 containment_intro3b                    Once opened, the Trunk Ports will give us access to a number of important locations for later.
 containment_rescuedw1                  But really, this is the important bit.  These guys are the Darwinians.

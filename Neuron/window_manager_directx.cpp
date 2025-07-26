@@ -1,12 +1,12 @@
 #include "pch.h"
-#include <shellapi.h>
 #include "window_manager_directx.h"
+#include <shellapi.h>
 #include "debug_utils.h"
 #include "inputdriver_win32.h"
-#include "win32_eventhandler.h"
-#include "window_manager.h"
 #include "main.h"
 #include "renderer.h"
+#include "win32_eventhandler.h"
+#include "window_manager.h"
 
 static HINSTANCE g_hInstance;
 
@@ -359,10 +359,7 @@ void WindowManagerDirectX::UnhideMousePointer()
   m_mousePointerVisible = true;
 }
 
-void WindowManagerDirectX::OpenWebsite(const char* _url)
-{
-  ShellExecuteA(nullptr, "open", _url, nullptr, nullptr, SW_SHOWNORMAL);
-}
+void WindowManagerDirectX::OpenWebsite(const char* _url) { ShellExecuteA(nullptr, "open", _url, nullptr, nullptr, SW_SHOWNORMAL); }
 
 int WINAPI WinMain(HINSTANCE _hInstance, HINSTANCE _hPrevInstance, LPSTR _cmdLine, int _iCmdShow)
 {

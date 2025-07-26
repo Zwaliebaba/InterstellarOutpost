@@ -1,18 +1,17 @@
-#ifndef _INCLUDED_APP_H
-#define _INCLUDED_APP_H
+#pragma once
 
-#include "net_lib.h"
-#include "rgb_colour.h"
+#include "clienttoserver.h"
 #include "llist.h"
+#include "net_lib.h"
+#include "renderer.h"
+#include "resource.h"
+#include "rgb_colour.h"
+#include "soundsystem.h"
 
 class Camera;
 class Location;
 class Server;
-class ClientToServer;
-class Renderer;
 class UserInput;
-class Resource;
-class SoundSystem;
 class LocationInput;
 class LangTable;
 class EffectProcessor;
@@ -209,11 +208,6 @@ class App
 
     const char* GetBuyNowURL() const;
 
-#ifdef	TARGET_OS_VISTA
-	void	SaveRichHeader();
-	void	SaveThumbnailScreenshot();
-#endif
-
     void CheckSounds();
 
     int GetMaxNumberofPlayers();
@@ -235,5 +229,3 @@ class App
 };
 
 extern App* g_app;
-
-#endif

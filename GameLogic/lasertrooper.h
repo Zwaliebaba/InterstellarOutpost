@@ -1,27 +1,22 @@
-
 #ifndef _included_lasertrooper_h
 #define _included_lasertrooper_h
 
 #include "entity.h"
 
-
 class LaserTrooper : public Entity
 {
-public:
+  public:
     Vector3 m_targetPos;
     Vector3 m_unitTargetPos;
 
-    double   m_victoryDance;
-	
-public:
-    
-    void Begin      ();
+    float m_victoryDance;
 
-    bool Advance    ( Unit *_unit );   
-    void Render     ( double _predictionTime, int _teamId );
+    void Begin() override;
+
+    bool Advance(Unit* _unit) override;
+    void Render(float _predictionTime, int _teamId);
 
     void AdvanceVictoryDance();
 };
-
 
 #endif

@@ -12,23 +12,23 @@ class AITarget;
 
 class Statue : public CarryableBuilding
 {
-public:
-	AITarget *m_aiTarget;
-protected:
-    double m_waypointCheck;
-    bool    m_renderSpecial;
+  public:
+    AITarget* m_aiTarget;
 
-public:
+  protected:
+    float m_waypointCheck;
+    bool m_renderSpecial;
+
+  public:
     Statue();
 
-    void Initialise     ( Building *_template );
+    void Initialise(Building* _template) override;
 
-    bool Advance();
-    void Render( double _predictionTime );
+    bool Advance() override;
+    void Render(float _predictionTime) override;
 
-    void Destroy        ();
-    void ExplodeShape   ( double _fraction );
+    void Destroy();
+    void ExplodeShape(float _fraction);
 };
-
 
 #endif

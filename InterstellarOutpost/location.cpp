@@ -2,73 +2,72 @@
 #ifdef USE_DIRECT3D
 #include "FixedPipeline.h"
 #endif
-#include "debug_utils.h"
-#include "filesys_utils.h"
-#include "hi_res_time.h"
-#include "input.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "matrix33.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_renderer.h"
-#include "chatinput_window.h"
-#include "clienttoserver.h"
 #include "location.h"
-#include "app.h"
-#include "camera.h"
-#include "clouds.h"
-#include "deform.h"
-#include "entity_grid.h"
-#include "entity_grid_cache.h"
-#include "global_world.h"
-#include "landscape.h"
-#include "level_file.h"
-#include "main.h"
-#include "obstruction_grid.h"
-#include "particle_system.h"
-#include "gamecursor.h"
-#include "markersystem.h"
-#include "multiwinia.h"
-#include "renderer.h"
-#include "taskmanager.h"
-#include "taskmanager_interface.h"
-#include "team.h"
-#include "unit.h"
-#include "water.h"
 #include "ai.h"
 #include "aiobjective.h"
+#include "app.h"
 #include "armour.h"
+#include "camera.h"
+#include "chatinput_window.h"
+#include "clienttoserver.h"
+#include "clouds.h"
 #include "controlstation.h"
 #include "crate.h"
 #include "darwinian.h"
+#include "debug_utils.h"
+#include "deform.h"
 #include "dustball.h"
 #include "engineer.h"
+#include "entity_grid.h"
+#include "entity_grid_cache.h"
 #include "factory.h"
+#include "filesys_utils.h"
+#include "gamecursor.h"
 #include "generator.h"
+#include "global_world.h"
 #include "gunturret.h"
 #include "harvester.h"
+#include "hi_res_time.h"
+#include "input.h"
 #include "insertion_squad.h"
+#include "landscape.h"
+#include "language_table.h"
 #include "laserfence.h"
+#include "level_file.h"
 #include "lightning.h"
+#include "main.h"
+#include "markersystem.h"
+#include "math_utils.h"
+#include "multiwinia.h"
 #include "multiwiniazone.h"
+#include "obstruction_grid.h"
 #include "officer.h"
+#include "particle_system.h"
+#include "preferences.h"
+#include "profiler.h"
 #include "pulsebomb.h"
+#include "random_number.h"
+#include "renderer.h"
+#include "resource.h"
 #include "restrictionzone.h"
 #include "shaman.h"
+#include "shape.h"
 #include "snow.h"
 #include "souldestroyer.h"
+#include "soundsystem.h"
 #include "spawnpoint.h"
 #include "spiritreceiver.h"
 #include "tank.h"
+#include "taskmanager.h"
+#include "taskmanager_interface.h"
+#include "team.h"
 #include "teleport.h"
+#include "text_renderer.h"
 #include "tree.h"
+#include "unit.h"
+#include "water.h"
 #include "weapons.h"
 #include "worldobject.h"
-#include "soundsystem.h"
 
 std::vector<WorldObjectId> Location::s_neighbours;
 bool Location::s_neighboursInUse = false;
@@ -85,13 +84,13 @@ Location::Location()
     m_clouds(nullptr),
     m_water(nullptr),
     m_christmasTimer(-99.9),
-    m_spawnSync(0.0),
-    m_crateTimer(0.0),
-    m_spawnManiaTimer(0.0),
-    m_bitzkreigTimer(0.0),
+    m_spawnSync(0.0f),
+    m_crateTimer(0.0f),
+    m_spawnManiaTimer(0.0f),
+    m_bitzkreigTimer(0.0f),
     m_allowMonsterTeam(true),
     m_teamsInitialised(false),
-    m_messageTimer(0.0),
+    m_messageTimer(0.0f),
     m_message(UnicodeString()),
     m_messageTeam(-1),
     m_messageNoOverwrite(false),
@@ -123,7 +122,6 @@ Location::Location()
   m_effects.SetStepSize(100);
 }
 
-// *** Destructor
 Location::~Location()
 {
   Empty();
@@ -133,17 +131,13 @@ Location::~Location()
     delete m_teams[i];
 
   delete m_entityGridCache;
-
-  if (m_sortedBuildingsAlphas)
-    delete [] m_sortedBuildingsAlphas;
+  delete [] m_sortedBuildingsAlphas;
 
   m_chatMessages.EmptyAndDelete();
 }
 
 void Location::Init(const char* _missionFilename, const char* _mapFilename)
 {
-  double t = GetHighResTime();
-
   LoadLevel(_missionFilename, _mapFilename);
   AppSeedRandom(1);
 
@@ -163,7 +157,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
   {
     AI::s_ai[i] = nullptr;
     SpawnPoint::s_numSpawnPoints[i] = 0;
-    //        Portal::s_masterPortals[i] = NULL;
     GetTeamPosition(i);
     PulseBomb::s_pulseBombs[i] = -1;
     MultiwiniaZone::s_blitzkriegBaseZone[i] = -1;
@@ -175,20 +168,10 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     m_christmasMode = true;
   }
 
-  DebugTrace("Location::Init Step 1 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
   InitLights();
-  DebugTrace("Location::Init Step 2 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
   InitLandscape();
-  DebugTrace("Location::Init Step 3 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
 
   m_water = new Water();
-  DebugTrace("Location::Init Step 4 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
-
-  //memset( m_teamPosition, -1, sizeof(int) * NUM_TEAMS);
 
   // if we're in coop mode, set up our team positions, colours, allies etc
   if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
@@ -218,37 +201,24 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
       }
     }
   }
-  DebugTrace("Location::Init Step 5 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
 
   if (!g_app->m_editing)
   {
     InitBuildings();
     RecalculateAITargets();
 
-    DebugTrace("Location::Init Step 5.1 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
-
-    double obstrGridSize = 64.f;
+    float obstrGridSize = 64.f;
     if (g_app->Multiplayer())
       obstrGridSize = 32.0;
 
-    m_entityGrid = new EntityGrid(32.0, 32.0);
+    m_entityGrid = new EntityGrid(32.0, 32.0f);
     m_entityGridCache = new EntityGridCache();
     m_obstructionGrid = new ObstructionGrid(obstrGridSize, obstrGridSize);
 
-    DebugTrace("Location::Init Step 5.2 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
-
     m_clouds = new Clouds();
 
-    DebugTrace("Location::Init Step 5.3 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
     m_routingSystem.Initialise();
     m_seaRoutingSystem.Initialise();
-
-    DebugTrace("Location::Init Step 5.4 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
   }
   else
   {
@@ -259,14 +229,11 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     }
   }
 
-  DebugTrace("Location::Init Step 6 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
-
   InitTeams();
 
-  LList<int> usedColours;
   if (m_levelFile->m_numPlayers < 4)
   {
+    LList<int> usedColours;
     // move unused team colours to unused teams so that things which use random team colours
     // (magical forest, randomiser etc) have the full colour range
     for (int i = 0; i < NUM_TEAMS; ++i)
@@ -283,8 +250,10 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
         {
           bool used = false;
           for (int j = 0; j < usedColours.Size(); ++j)
+          {
             if (id == usedColours[j])
               used = true;
+          }
 
           if (!used)
           {
@@ -296,9 +265,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
       }
     }
   }
-
-  DebugTrace("Location::Init Step 7 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
 
   if (m_levelFile->m_levelDifficulty == -1)
   {
@@ -315,14 +281,9 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
 
   if (g_app->Multiplayer())
   {
-    DebugTrace("Location::Init Step 8 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
     InitMonsterTeam(GetMonsterTeamId());
-    DebugTrace("Location::Init Step 9 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
     InitFuturewinianTeam(GetFuturewinianTeamId());
-    DebugTrace("Location::Init Step 10 took %f seconds\n", GetHighResTime() - t);
-    t = GetHighResTime();
+
     for (int i = 0; i < GlobalResearch::NumResearchItems; ++i)
       g_app->m_globalWorld->m_research->m_researchLevel[i] = 3;
 
@@ -333,8 +294,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     g_app->m_globalWorld->m_research->m_researchLevel[GlobalResearch::TypeAirStrike] = 2;
     g_app->m_globalWorld->m_research->m_researchLevel[GlobalResearch::TypeDarwinian] = 4;
   }
-  DebugTrace("Location::Init Step 11 took %f seconds\n", GetHighResTime() - t);
-  t = GetHighResTime();
 }
 
 void Location::Empty()
@@ -347,9 +306,9 @@ void Location::Empty()
 
   m_landscape.Empty();
 
-  m_lights.EmptyAndDelete();			  // LList <Light *>
-  m_buildings.EmptyAndDelete(); // LList <Building *>
-  m_spirits.Empty();			  // FastDArray <Spirit>
+  m_lights.EmptyAndDelete();			  
+  m_buildings.EmptyAndDelete(); 
+  m_spirits.Empty();			  
   m_lasers.Empty();
   m_effects.EmptyAndDelete();
 
@@ -457,9 +416,8 @@ void Location::InitBuildings()
 
     if (building->m_type == Building::TypeControlStation)
       stations.PutData(building->m_id.GetUniqueId());
-    else
-      if (building->m_type == Building::TypePulseBomb)
-        pulseBomb = building->m_id;
+    else if (building->m_type == Building::TypePulseBomb)
+      pulseBomb = building->m_id;
   }
 
   // Set up control station dishes for assault
@@ -520,7 +478,7 @@ void Location::InitTeams()
 // Returns id of last entity spawned
 // Only useful if we've only spawned one entity, eg an engineer
 WorldObjectId Location::SpawnEntities(const Vector3& _pos, unsigned char _teamId, int _unitId, unsigned char _type,
-                                      int _numEntities, const Vector3& _vel, double _spread, double _range, int _routeId,
+                                      int _numEntities, const Vector3& _vel, float _spread, float _range, int _routeId,
                                       int _routeWaypointId)
 {
   if (_teamId == GetMonsterTeamId() && m_teams[_teamId]->m_teamType == TeamTypeUnused)
@@ -550,7 +508,7 @@ WorldObjectId Location::SpawnEntities(const Vector3& _pos, unsigned char _teamId
     s->m_pos = FindValidSpawnPosition(_pos, _spread);
     s->m_onGround = false;
     s->m_vel = _vel;
-    if (s->m_vel.MagSquared() > 0.0)
+    if (s->m_vel.MagSquared() > 0.0f)
     {
       s->m_front = _vel;
       s->m_front.Normalise();
@@ -572,7 +530,7 @@ WorldObjectId Location::SpawnEntities(const Vector3& _pos, unsigned char _teamId
     s->m_roamRange = _range;
     s->m_routeId = _routeId;
     s->m_routeWayPointId = _routeWaypointId;
-    if (_range == -1.0)
+    if (_range == -1.0f)
       s->m_roamRange = _spread;
     s->Begin();
 
@@ -612,7 +570,7 @@ void Location::InitFuturewinianTeam(int _teamId)
   }
 }
 
-Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, double _spread)
+Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, float _spread)
 {
   int tries = 10;
 
@@ -620,8 +578,8 @@ Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, double _spread)
   {
     Vector3 randomPos = _pos;
 
-    double radius = syncfrand(_spread);
-    double theta = syncfrand(M_PI * 2);
+    float radius = syncfrand(_spread);
+    float theta = syncfrand(M_PI * 2);
     randomPos.x += radius * sin(theta);
     randomPos.z += radius * cos(theta);
 
@@ -630,9 +588,9 @@ Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, double _spread)
 
     if (onMap)
     {
-      double landHeight = m_landscape.m_heightMap->GetValue(randomPos.x, randomPos.z);
+      float landHeight = m_landscape.m_heightMap->GetValue(randomPos.x, randomPos.z);
 
-      if (landHeight > 0.0)
+      if (landHeight > 0.0f)
         return randomPos;
     }
 
@@ -643,8 +601,8 @@ Vector3 Location::FindValidSpawnPosition(const Vector3& _pos, double _spread)
   // Failed to find a valid pos
 
   Vector3 pos = _pos;
-  pos.x = max(pos.x, 20.0);
-  pos.z = max(pos.z, 20.0);
+  pos.x = max(pos.x, 20.0f);
+  pos.z = max(pos.z, 20.0f);
   pos.x = min(pos.x, m_landscape.GetWorldSizeX() - 20);
   pos.z = min(pos.z, m_landscape.GetWorldSizeZ() - 20);
 
@@ -867,7 +825,7 @@ int Location::GetFuturewinianTeamId()
 bool Location::IsVisible(const Vector3& _from, const Vector3& _to)
 {
   Vector3 rayDir = (_to - _from).Normalise();
-  double tolerance = 20.0;
+  float tolerance = 20.0;
   Vector3 startPos = _from + rayDir * tolerance;
 
   Vector3 hitPos;
@@ -876,35 +834,35 @@ bool Location::IsVisible(const Vector3& _from, const Vector3& _to)
   if (!landHit)
     return true;
 
-  double distanceToTarget = (_to - _from).Mag();
-  double distanceToHit = (hitPos - _from).Mag();
+  float distanceToTarget = (_to - _from).Mag();
+  float distanceToHit = (hitPos - _from).Mag();
   if (distanceToHit > distanceToTarget + tolerance)
     return true;
 
   return false;
 }
 
-double Location::GetWalkingDistance(const Vector3& from, const Vector3& to, bool checkObstructions)
+float Location::GetWalkingDistance(const Vector3& from, const Vector3& to, bool checkObstructions)
 {
-  double totalDistance = 0.0;
-  double waterLevel = 0.0;
-  double stepSize = 40.0;
-  double straightLineDistance = (from - to).Mag();
+  float totalDistance = 0.0;
+  float waterLevel = 0.0;
+  float stepSize = 40.0;
+  float straightLineDistance = (from - to).Mag();
   int numSteps = straightLineDistance / stepSize;
-  double distanceUnderWater = 0.0;
+  float distanceUnderWater = 0.0;
 
   Vector3 oldPosition = from;
   oldPosition.y = m_landscape.m_heightMap->GetValue(oldPosition.x, oldPosition.z);
 
   for (int i = 1; i <= numSteps; ++i)
   {
-    Vector3 position = from + (to - from) * (i / static_cast<double>(numSteps));
+    Vector3 position = from + (to - from) * (i / static_cast<float>(numSteps));
     position.y = m_landscape.m_heightMap->GetValue(position.x, position.z);
 
     if (position.y <= waterLevel)
       distanceUnderWater += stepSize;
 
-    if (distanceUnderWater >= 40.0)
+    if (distanceUnderWater >= 40.0f)
       return -1;
 
     //
@@ -912,29 +870,28 @@ double Location::GetWalkingDistance(const Vector3& from, const Vector3& to, bool
 
     if (m_obstructionGrid && checkObstructions)
     {
-      LList<int>* buildingIds = m_obstructionGrid->GetBuildings(position.x, position.z);
+      auto buildings = m_obstructionGrid->GetBuildings(position.x, position.z);
 
-      for (int j = 0; j < buildingIds->Size(); ++j)
+      for (const auto buildingId : buildings)
       {
-        int buildingId = buildingIds->GetData(j);
         Building* building = GetBuilding(buildingId);
 
         if (building)
         {
-          if (building->m_type == Building::TypeWall && building->DoesSphereHit(position, stepSize / 2.0))
+          if (building->m_type == Building::TypeWall && building->DoesSphereHit(position, stepSize / 2.0f))
             return -1;
 
           if (building->m_type == Building::TypeLaserFence && static_cast<LaserFence*>(building)->IsEnabled() && building->
-            DoesSphereHit(position, stepSize / 2.0))
+            DoesSphereHit(position, stepSize / 2.0f))
             return -1;
         }
       }
     }
 
-    double thisDistance = (position - oldPosition).Mag();
-    double horizDist = (Vector2(position) - Vector2(oldPosition)).Mag();
-    double gradient = (position.y - oldPosition.y) / horizDist;
-    double appliedGradient = 1.0 + max(0.0, gradient * 1.5);
+    float thisDistance = (position - oldPosition).Mag();
+    float horizDist = (Vector2(position) - Vector2(oldPosition)).Mag();
+    float gradient = (position.y - oldPosition.y) / horizDist;
+    float appliedGradient = 1.0 + max(0.0, gradient * 1.5);
 
     totalDistance += thisDistance * appliedGradient;
     oldPosition = position;
@@ -946,16 +903,16 @@ double Location::GetWalkingDistance(const Vector3& from, const Vector3& to, bool
 bool Location::IsWalkable(const Vector3& _from, const Vector3& _to, bool _evaluateCliffs, bool permitSteepDownhill,
                           int* _laserFenceId)
 {
-  double waterLevel = 0.0;
+  float waterLevel = 0.0;
 
   if (_from.y <= waterLevel || _to.y <= waterLevel)
     return false;
 
-  double stepSize = 20.0;
-  double totalDistance = (_from - _to).Mag();
+  float stepSize = 20.0;
+  float totalDistance = (_from - _to).Mag();
   int numSteps = totalDistance / stepSize;
   Vector3 diff = (_to - _from) / numSteps;
-  double distanceUnderWater = 0.0;
+  float distanceUnderWater = 0.0;
 
   Vector3 position = _from;
   Vector3 oldPosition = _from;
@@ -965,16 +922,16 @@ bool Location::IsWalkable(const Vector3& _from, const Vector3& _to, bool _evalua
     if (position.y <= waterLevel)
       distanceUnderWater += stepSize;
 
-    if (distanceUnderWater >= 40.0)
+    if (distanceUnderWater >= 40.0f)
       return false;
 
     if (_evaluateCliffs)
     {
-      double gradient = (position.y - oldPosition.y) / stepSize;
+      float gradient = (position.y - oldPosition.y) / stepSize;
       if (gradient > 2.4)
         return false;
 
-      if (!permitSteepDownhill || gradient > 0.0)
+      if (!permitSteepDownhill || gradient > 0.0f)
       {
         // Only check the surface normal if the gradient is sloping upwards
         // ie going downhill doesnt matter how steep it is
@@ -990,11 +947,10 @@ bool Location::IsWalkable(const Vector3& _from, const Vector3& _to, bool _evalua
 
     if (m_obstructionGrid)
     {
-      LList<int>* buildingIds = m_obstructionGrid->GetBuildings(position.x, position.z);
+      auto buildings = m_obstructionGrid->GetBuildings(position.x, position.z);
 
-      for (int j = 0; j < buildingIds->Size(); ++j)
+      for (const auto buildingId : buildings)
       {
-        int buildingId = buildingIds->GetData(j);
         Building* building = GetBuilding(buildingId);
 
         if (building)
@@ -1003,7 +959,7 @@ bool Location::IsWalkable(const Vector3& _from, const Vector3& _to, bool _evalua
             return false;
 
           if (building->m_type == Building::TypeLaserFence && static_cast<LaserFence*>(building)->IsEnabled() && building->
-            DoesSphereHit(position, stepSize / 2.0))
+            DoesSphereHit(position, stepSize / 2.0f))
           {
             if (_laserFenceId)
               *_laserFenceId = building->m_id.GetUniqueId();
@@ -1175,7 +1131,7 @@ void Location::DoMissionCompleteActions()
   //gloc->m_missionAvailable = false;
   //strcpy(gloc->m_missionFilename, "null");
 
-  g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageObjectivesComplete, -1, 5.0);
+  g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageObjectivesComplete, -1, 5.0f);
 
   //    if( !g_app->m_camera->IsInteractive() ||
   //        g_app->m_script->IsRunningScript() )
@@ -1288,9 +1244,9 @@ void Location::Advance(int _slice)
   if (g_app->Multiplayer() && _slice == 8)
   {
     AdvanceCrates();
-    if (m_spawnManiaTimer > 0.0)
+    if (m_spawnManiaTimer > 0.0f)
       m_spawnManiaTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_bitzkreigTimer > 0.0)
+    if (m_bitzkreigTimer > 0.0f)
       m_bitzkreigTimer -= SERVER_ADVANCE_PERIOD;
   }
 }
@@ -1313,13 +1269,13 @@ void Location::AdvanceSoulRain()
   // Spawn more unprocessed spirits
 
   m_spawnSync -= SERVER_ADVANCE_PERIOD;
-  if (m_spawnSync <= 0.0)
+  if (m_spawnSync <= 0.0f)
   {
     m_spawnSync = 1.0;
 
-    double sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-    double sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-    double posY = 700.0 + syncfrand(300.0);
+    float sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+    float sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+    float posY = 700.0 + syncfrand(300.0f);
     auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
     auto spirit = new UnprocessedSpirit();
     spirit->m_pos = spawnPos;
@@ -1329,13 +1285,13 @@ void Location::AdvanceSoulRain()
 
 void Location::AdvanceChristmas()
 {
-  if (m_christmasTimer < -90.0)
+  if (m_christmasTimer < -90.0f)
   {
     for (int i = 0; i < 150; ++i)
     {
-      double sizeX = m_landscape.GetWorldSizeX();
-      double sizeZ = m_landscape.GetWorldSizeZ();
-      double posY = syncfrand(1000.0);
+      float sizeX = m_landscape.GetWorldSizeX();
+      float sizeZ = m_landscape.GetWorldSizeZ();
+      float posY = syncfrand(1000.0f);
       auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
       auto snow = new Snow();
       snow->m_pos = spawnPos;
@@ -1346,12 +1302,12 @@ void Location::AdvanceChristmas()
   }
 
   m_christmasTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_christmasTimer <= 0.0)
+  if (m_christmasTimer <= 0.0f)
   {
     m_christmasTimer = 0.1;
-    double sizeX = m_landscape.GetWorldSizeX();
-    double sizeZ = m_landscape.GetWorldSizeZ();
-    double posY = 700.0 + syncfrand(300.0);
+    float sizeX = m_landscape.GetWorldSizeX();
+    float sizeZ = m_landscape.GetWorldSizeZ();
+    float posY = 700.0 + syncfrand(300.0f);
     auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
     auto snow = new Snow();
     snow->m_pos = spawnPos;
@@ -1363,17 +1319,17 @@ void Location::AdvanceChristmas()
 
 void Location::AdvanceDustWind()
 {
-  double worldSizeX = m_landscape.GetWorldSizeX();
-  double worldSizeZ = m_landscape.GetWorldSizeZ();
+  float worldSizeX = m_landscape.GetWorldSizeX();
+  float worldSizeZ = m_landscape.GetWorldSizeZ();
   DustBall::s_vortexTimer -= SERVER_ADVANCE_PERIOD;
-  if (DustBall::s_vortexTimer <= 0.0)
+  if (DustBall::s_vortexTimer <= 0.0f)
   {
-    DustBall::s_vortexTimer = 15.0 + syncfrand(15.0);
+    DustBall::s_vortexTimer = 15.0 + syncfrand(15.0f);
     if (syncrand() % 10 == 0 && DustBall::s_vortexPos == g_zeroVector)
     {
-      auto spawnPos = Vector3(FRAND(worldSizeX), FRAND(500.0), FRAND(worldSizeZ));
-      while (g_app->m_location->m_landscape.m_heightMap->GetValue(spawnPos.x, spawnPos.z) <= 1.0)
-        spawnPos = Vector3(FRAND(worldSizeX), FRAND(500.0), FRAND(worldSizeZ));
+      auto spawnPos = Vector3(FRAND(worldSizeX), FRAND(500.0f), FRAND(worldSizeZ));
+      while (g_app->m_location->m_landscape.m_heightMap->GetValue(spawnPos.x, spawnPos.z) <= 1.0f)
+        spawnPos = Vector3(FRAND(worldSizeX), FRAND(500.0f), FRAND(worldSizeZ));
       DustBall::s_vortexPos = spawnPos;
     }
     else
@@ -1388,30 +1344,30 @@ void Location::AdvanceDustWind()
     }
   }
 
-  if (m_christmasTimer < -90.0)
+  if (m_christmasTimer < -90.0f)
   {
     for (int i = 0; i < 300; ++i)
     {
-      double posY = syncfrand(1000.0);
+      float posY = syncfrand(1000.0f);
       auto spawnPos = Vector3(FRAND(worldSizeX), posY, FRAND(worldSizeZ));
       auto dustball = new DustBall();
       dustball->m_pos = spawnPos;
       int index = m_effects.PutData(dustball);
       dustball->m_id.Set(-1, UNIT_EFFECTS, index, -1);
       dustball->m_id.GenerateUniqueId();
-      dustball->m_size += syncfrand(20.0);
+      dustball->m_size += syncfrand(20.0f);
     }
   }
 
   m_christmasTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_christmasTimer <= 0.0)
+  if (m_christmasTimer <= 0.0f)
   {
     for (int i = 0; i < 2; ++i)
     {
       m_christmasTimer = 0.1;
-      double sizeX = m_landscape.GetWorldSizeX();
-      double sizeZ = m_landscape.GetWorldSizeZ();
-      double posY = syncfrand(1000.0);
+      float sizeX = m_landscape.GetWorldSizeX();
+      float sizeZ = m_landscape.GetWorldSizeZ();
+      float posY = syncfrand(1000.0f);
       auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
 
       //spawnPos -= m_windDirection * spawnPos.Mag();
@@ -1421,7 +1377,7 @@ void Location::AdvanceDustWind()
       int index = m_effects.PutData(dustball);
       dustball->m_id.Set(-1, UNIT_EFFECTS, index, -1);
       dustball->m_id.GenerateUniqueId();
-      dustball->m_size += syncfrand(20.0);
+      dustball->m_size += syncfrand(20.0f);
     }
   }
 
@@ -1451,15 +1407,15 @@ void Location::AdvanceDustWind()
 void Location::AdvanceLightning()
 {
   m_christmasTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_christmasTimer <= 0.0)
+  if (m_christmasTimer <= 0.0f)
   {
-    m_christmasTimer = syncfrand(15.0);
-    double sizeX = m_landscape.GetWorldSizeX();
-    double sizeZ = m_landscape.GetWorldSizeZ();
-    double posY = 1200.0;
+    m_christmasTimer = syncfrand(15.0f);
+    float sizeX = m_landscape.GetWorldSizeX();
+    float sizeZ = m_landscape.GetWorldSizeZ();
+    float posY = 1200.0;
 
     auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
-    while (g_app->m_location->m_landscape.m_heightMap->GetValue(spawnPos.x, spawnPos.z) <= 1.0)
+    while (g_app->m_location->m_landscape.m_heightMap->GetValue(spawnPos.x, spawnPos.z) <= 1.0f)
       spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
 
     auto lightning = new Lightning();
@@ -1470,7 +1426,7 @@ void Location::AdvanceLightning()
   }
 }
 
-char* HashDouble(double value, char* buffer);
+char* HashDouble(float value, char* buffer);
 
 void Location::CreateRandomCrate()
 {
@@ -1482,9 +1438,9 @@ void Location::CreateRandomCrate()
   if (dropMode == 1)
   {
     bool success = false;
-    double totalScore = 0;
-    double highScore = 0;
-    double lowScore = FLT_MAX;
+    float totalScore = 0;
+    float highScore = 0;
+    float lowScore = FLT_MAX;
     int teamScores[NUM_TEAMS];
     memset(teamScores, -1, sizeof(teamScores));
     for (int i = 0; i < NUM_TEAMS; ++i)
@@ -1501,39 +1457,39 @@ void Location::CreateRandomCrate()
       teamScores[i] = score;
     }
 
-    double weightedDropChance = highScore / totalScore;
-    double lowDropChance = 1.0 - (lowScore / totalScore);
+    float weightedDropChance = highScore / totalScore;
+    float lowDropChance = 1.0 - (lowScore / totalScore);
     if (lowDropChance > weightedDropChance)
       weightedDropChance = lowDropChance;
-    if (syncfrand(1.0) > weightedDropChance)
+    if (syncfrand(1.0f) > weightedDropChance)
       random = true;
     else
     {
       DebugTrace("Begining Weighted Crate Drop\n");
       int dropTeam = -1;
-      double totalDropChance = 0.0;
+      float totalDropChance = 0.0;
       for (int i = 0; i < NUM_TEAMS; ++i)
       {
         if (teamScores[i] == -1)
           continue;
 
-        double dropRatio = totalScore / static_cast<double>(teamScores[i]);
+        float dropRatio = totalScore / static_cast<float>(teamScores[i]);
         if (teamScores[i] == 0)
           dropRatio = totalScore;
         totalDropChance += dropRatio;
       }
 
-      double dropZone = syncfrand(1.0);
-      double chanceTotal = 0.0;
+      float dropZone = syncfrand(1.0f);
+      float chanceTotal = 0.0;
       for (int i = 0; i < NUM_TEAMS; ++i)
       {
         if (teamScores[i] == -1)
           continue;
 
-        double dropRatio = totalScore / static_cast<double>(teamScores[i]);
+        float dropRatio = totalScore / static_cast<float>(teamScores[i]);
         if (teamScores[i] == 0)
           dropRatio = totalScore;
-        double finalDropOdds = dropRatio / totalDropChance;
+        float finalDropOdds = dropRatio / totalDropChance;
 
         chanceTotal += finalDropOdds;
         if (dropZone <= chanceTotal)
@@ -1568,9 +1524,9 @@ void Location::CreateRandomCrate()
             // if( !RestrictionZone::IsRestricted( b->m_pos ) )
             {
               Vector3 pos = b->m_pos;
-              pos.x += syncsfrand(200.0);
-              pos.z += syncsfrand(200.0);
-              if (m_landscape.m_heightMap->GetValue(pos.x, pos.z > 20.0))
+              pos.x += syncsfrand(200.0f);
+              pos.z += syncsfrand(200.0f);
+              if (m_landscape.m_heightMap->GetValue(pos.x, pos.z > 20.0f))
               {
                 DebugTrace("Weighted Crate Drop - Valid Position found\n");
                 crateTemplate.m_pos.Set(pos.x, CRATE_START_HEIGHT, pos.z);
@@ -1604,8 +1560,8 @@ void Location::CreateRandomCrate()
         break;
       }
       sanity++;
-      double worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-      double worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+      float worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+      float worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
       crateTemplate.m_pos.Set(FRAND(worldSizeX), CRATE_START_HEIGHT, FRAND(worldSizeZ));
       crateTemplate.m_pos.y += syncfrand(200);
 
@@ -1621,7 +1577,7 @@ void Location::CreateRandomCrate()
               Vector3 dist = (b->m_pos - crateTemplate.m_pos);
               dist.y = 0.0;
 
-              if (dist.Mag() < CRATE_SCAN_RANGE * 10.0)
+              if (dist.Mag() < CRATE_SCAN_RANGE * 10.0f)
                 crateTemplate.m_pos.Set(0, 0, 0); // too close to another crate, find another spot
             }
           }
@@ -1654,21 +1610,21 @@ void Location::AdvanceCrates()
 {
 #ifdef INCLUDE_CRATES_BASIC
 
-  int maxCrates = static_cast<int>(m_landscape.GetWorldSizeX() / 500.0);
+  int maxCrates = static_cast<int>(m_landscape.GetWorldSizeX() / 500.0f);
   if (Crate::s_crates >= maxCrates)
     return;
 
-  double crateTime = g_app->m_multiwinia->GetGameOption("CrateDropRate");
+  float crateTime = g_app->m_multiwinia->GetGameOption("CrateDropRate");
   if (crateTime == 0.0 || crateTime == -1)
     return;
 
-  if (m_crateTimer == 0.0)
-    m_crateTimer = crateTime * (1.5 - syncfrand(1.0));
+  if (m_crateTimer == 0.0f)
+    m_crateTimer = crateTime * (1.5 - syncfrand(1.0f));
 
   m_crateTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_crateTimer <= 0.0)
+  if (m_crateTimer <= 0.0f)
   {
-    m_crateTimer = crateTime * (1.5 - syncfrand(1.0));
+    m_crateTimer = crateTime * (1.5 - syncfrand(1.0f));
     // generate a new crate
 
     CreateRandomCrate();
@@ -1699,7 +1655,7 @@ void Location::RenderSpirits()
   glEnable(GL_BLEND);
   glDepthMask(false);
 
-  double timeSinceAdvance = g_predictionTime;
+  float timeSinceAdvance = g_predictionTime;
 
   int monsterTeamId = g_app->m_location->GetMonsterTeamId();
   int numSpirits = m_spirits.Size();
@@ -1841,7 +1797,7 @@ void Location::Render(bool renderWaterAndClouds)
 void Location::RenderBuildings()
 {
   START_PROFILE("Render Buildings");
-  double timeSinceAdvance = g_predictionTime;
+  float timeSinceAdvance = g_predictionTime;
 
   SetupFog();
   glEnable(GL_FOG);
@@ -1910,7 +1866,7 @@ int DepthSortedBuildingCompare(const void* elem1, const void* elem2)
 void Location::RenderBuildingAlphas()
 {
   START_PROFILE("Render Building Alphas");
-  double timeSinceAdvance = g_predictionTime;
+  float timeSinceAdvance = g_predictionTime;
 
   //
   // Prepare data for depth sorting of our buildings
@@ -1949,7 +1905,7 @@ void Location::RenderBuildingAlphas()
             }
           }
 
-          double distance = (centrePos - g_app->m_camera->GetPos()).MagSquared();
+          float distance = (centrePos - g_app->m_camera->GetPos()).MagSquared();
           m_sortedBuildingsAlphas[nextSortedBuilding].m_buildingIndex = i;
           m_sortedBuildingsAlphas[nextSortedBuilding].m_distance = distance;
           nextSortedBuilding++;
@@ -2006,7 +1962,7 @@ void Location::RenderClouds()
 
   if (m_clouds)
   {
-    double timeSinceAdvance = g_predictionTime;
+    float timeSinceAdvance = g_predictionTime;
     if (m_lastSliceProcessed >= 3)
       m_clouds->Render(timeSinceAdvance);
     else
@@ -2021,7 +1977,7 @@ void Location::RenderWeapons()
 {
   START_PROFILE("Render Weapons");
 
-  double timeSinceAdvance = g_predictionTime;
+  float timeSinceAdvance = g_predictionTime;
 
   //
   // Render effects
@@ -2056,7 +2012,7 @@ void Location::RenderWeapons()
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/laser.bmp", false));
 
-  double nearPlaneStart = g_app->m_renderer->GetNearPlane();
+  float nearPlaneStart = g_app->m_renderer->GetNearPlane();
   g_app->m_camera->SetupProjectionMatrix(nearPlaneStart * 1.2, g_app->m_renderer->GetFarPlane());
 
   glBegin(GL_QUADS);
@@ -2092,9 +2048,9 @@ void Location::RenderCurrentMessage()
     return;
   if (m_message.Length() > 0)
   {
-    double timeRemaining = m_messageTimer - GetHighResTime();
+    float timeRemaining = m_messageTimer - GetHighResTime();
 
-    if (timeRemaining <= 0.0)
+    if (timeRemaining <= 0.0f)
     {
       //delete m_message;
       m_message = UnicodeString();
@@ -2102,41 +2058,41 @@ void Location::RenderCurrentMessage()
       return;
     }
 
-    double alpha = timeRemaining * 0.5;
-    alpha = min(alpha, 1.0);
-    alpha = max(alpha, 0.0);
-    double size = 40.0;
+    float alpha = timeRemaining * 0.5;
+    alpha = min(alpha, 1.0f);
+    alpha = max(alpha, 0.0f);
+    float size = 40.0;
 
-    double textWidth = g_gameFont.GetTextWidth(m_message.Length(), size);
+    float textWidth = g_gameFont.GetTextWidth(m_message.Length(), size);
     int screenW = g_app->m_renderer->ScreenW();
 
     if (textWidth > screenW)
     {
-      double factor = screenW / textWidth;
+      float factor = screenW / textWidth;
       size *= factor * 0.95;
     }
 
-    if (timeRemaining < 2.0)
+    if (timeRemaining < 2.0f)
     {
       //size = sqrt( 2.7 - timeRemaining ) * 30.0;        
       size += sqrt(2.0 - timeRemaining) * 15.0;
     }
 
-    double outlineAlpha = alpha * alpha * alpha;
+    float outlineAlpha = alpha * alpha * alpha;
 
-    double scale = static_cast<double>(g_app->m_renderer->ScreenW()) / 1280.0;
+    float scale = static_cast<float>(g_app->m_renderer->ScreenW()) / 1280.0;
 
     g_gameFont.BeginText2D();
 
     g_gameFont.SetRenderOutline(true);
-    glColor4f(outlineAlpha, outlineAlpha, outlineAlpha, 0.0);
+    glColor4f(outlineAlpha, outlineAlpha, outlineAlpha, 0.0f);
     g_gameFont.DrawText2DCentre(screenW / 2.0, 370.0 * scale, size, m_message);
 
     g_gameFont.SetRenderOutline(false);
     if (m_messageTeam != 255)
     {
       if (m_teams[m_messageTeam]->m_monsterTeam)
-        glColor4f(0.6, 0.6, 0.6, 1.0);
+        glColor4f(0.6, 0.6, 0.6, 1.0f);
       else
       {
         RGBAColour col = m_teams[m_messageTeam]->m_colour;
@@ -2331,13 +2287,17 @@ int Location::GetTeamPosition(unsigned char _teamId)
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
       for (int j = 0; j < g_app->m_location->m_levelFile->m_numPlayers; ++j)
+      {
         if (m_teamPosition[i] == j)
           used[j] = true;
+      }
     }
 
     for (int i = 0; i < g_app->m_location->m_levelFile->m_numPlayers; ++i)
+    {
       if (!used[i])
         unused.PutData(i);
+    }
 
     if (unused.Size() == 0)
       return -1; // no spaces left, more teams than available slots
@@ -2457,9 +2417,8 @@ void Location::SetSoloTeam(int _teamId, int _groupId)
 
   if (_groupId == 1)
     m_teamPosition[_teamId] = m_levelFile->m_coopGroup1Positions[0];
-  else
-    if (_groupId == 2)
-      m_teamPosition[_teamId] = m_levelFile->m_coopGroup2Positions[0];
+  else if (_groupId == 2)
+    m_teamPosition[_teamId] = m_levelFile->m_coopGroup2Positions[0];
 
   g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 0;
 }
@@ -2817,9 +2776,8 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
         bool notLoner = true;
         if (m_coopGroups[i] == 1 && m_levelFile->m_coopGroup1Positions.Size() == 1)
           notLoner = false;
-        else
-          if (m_coopGroups[i] == 2 && m_levelFile->m_coopGroup2Positions.Size() == 1)
-            notLoner = false;
+        else if (m_coopGroups[i] == 2 && m_levelFile->m_coopGroup2Positions.Size() == 1)
+          notLoner = false;
 
         if (g_app->m_multiwinia->m_teams[t].m_colourId == g_app->m_multiwinia->m_teams[i].m_colourId || !notLoner)
         {
@@ -2852,8 +2810,10 @@ int Location::GetNumAttackers()
 {
   int attacking = 0;
   for (int i = 0; i < m_levelFile->m_numPlayers; ++i)
+  {
     if (m_levelFile->m_attacking[i])
       attacking++;
+  }
 
   return attacking;
 }
@@ -2864,15 +2824,13 @@ void Location::GetCurrentTeamSpread(int& _attackers, int& _defenders)
   {
     if (m_teamPosition[i] != -1 && m_levelFile->m_attacking[m_teamPosition[i]])
       _attackers++;
-    else
-      if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_ATTACKER_COLOURID)
-        _attackers++;
+    else if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_ATTACKER_COLOURID)
+      _attackers++;
 
     if (m_teamPosition[i] != -1 && !m_levelFile->m_attacking[m_teamPosition[i]])
       _defenders++;
-    else
-      if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_DEFENDER_COLOURID)
-        _defenders++;
+    else if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_DEFENDER_COLOURID)
+      _defenders++;
   }
 }
 
@@ -2919,9 +2877,8 @@ void Location::SetupAssault()
       int position = 1;
       if (colourId == ASSAULT_DEFENDER_COLOURID && numDefenders > 0)
         position = 2;
-      else
-        if (colourId == ASSAULT_ATTACKER_COLOURID && numAttackers > 0)
-          position = 2;
+      else if (colourId == ASSAULT_ATTACKER_COLOURID && numAttackers > 0)
+        position = 2;
 
       team->m_colour = GetGroupColour(group);
       team->m_coopGroupPosition = position;
@@ -3063,9 +3020,8 @@ void Location::SetupCoop(int _teamId)
 
   if (setGroup == 1 && m_levelFile->m_coopGroup1Positions.Size() == 1)
     loner = true;
-  else
-    if (setGroup == 2 && m_levelFile->m_coopGroup2Positions.Size() == 1)
-      loner = true;
+  else if (setGroup == 2 && m_levelFile->m_coopGroup2Positions.Size() == 1)
+    loner = true;
 
   if (loner)
   {
@@ -3163,7 +3119,7 @@ void Location::InitialiseTeam(unsigned char _teamId)
           {
             Vector3 portPos, portFront;
             b->GetPortPosition(j, portPos, portFront);
-            WorldObjectId id = SpawnEntities(portPos, _teamId, -1, Entity::TypeDarwinian, 1, g_zeroVector, 0.0);
+            WorldObjectId id = SpawnEntities(portPos, _teamId, -1, Entity::TypeDarwinian, 1, g_zeroVector, 0.0f);
             auto d = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(id, Entity::TypeDarwinian));
             if (d)
             {
@@ -3261,10 +3217,11 @@ void Location::InitialiseTeam(unsigned char _teamId)
       // Is the waypoint in a Radar Dish?
 
       Vector3 targetPos(iu->m_waypointX, 0, iu->m_waypointZ);
-      LList<int>* buildingIds = m_obstructionGrid->GetBuildings(iu->m_waypointX, iu->m_waypointZ);
-      for (int i = 0; i < buildingIds->Size(); ++i)
+      auto buildings = m_obstructionGrid->GetBuildings(iu->m_waypointX, iu->m_waypointZ);
+
+      for (const auto buildingId : buildings)
       {
-        Building* building = GetBuilding(buildingIds->GetData(i));
+        Building* building = GetBuilding(buildingId);
         if (building && building->m_type == Building::TypeRadarDish)
         {
           Vector3 waypointToBuilding = (building->m_pos - targetPos);
@@ -3332,7 +3289,7 @@ void Location::InitialiseTeam(unsigned char _teamId)
       {
         Vector3 pos(program->m_positionX[0], 0, program->m_positionZ[0]);
         pos.y = m_landscape.m_heightMap->GetValue(pos.x, pos.z);
-        WorldObjectId objId = SpawnEntities(pos, _teamId, -1, Entity::TypeEngineer, 1, g_zeroVector, 0.0);
+        WorldObjectId objId = SpawnEntities(pos, _teamId, -1, Entity::TypeEngineer, 1, g_zeroVector, 0.0f);
         auto engineer = static_cast<Engineer*>(GetEntitySafe(objId, Entity::TypeEngineer));
         engineer->m_state = program->m_state;
         engineer->m_wayPoint.Set(program->m_waypointX, 0, program->m_waypointZ);
@@ -3367,7 +3324,7 @@ void Location::InitialiseTeam(unsigned char _teamId)
         //squad->SetWayPoint( waypoint );
         squad->SetWeaponType(program->m_data);
 
-        SpawnEntities(pos, _teamId, unitId, Entity::TypeInsertionSquadie, program->m_count, g_zeroVector, 10.0);
+        SpawnEntities(pos, _teamId, unitId, Entity::TypeInsertionSquadie, program->m_count, g_zeroVector, 10.0f);
 
         for (int s = 0; s < squad->m_entities.Size(); ++s)
         {
@@ -3402,7 +3359,7 @@ void Location::RemoveTeam( int _teamId )
 }
 */
 
-bool Location::SelectDarwinians(unsigned char teamId, const Vector3& pos, double radius)
+bool Location::SelectDarwinians(unsigned char teamId, const Vector3& pos, float radius)
 {
   bool myTeam = (teamId == g_app->m_globalWorld->m_myTeamId);
 
@@ -3436,14 +3393,13 @@ void Location::IssueDarwinianOrders(unsigned char teamId, const Vector3& pos, bo
   Vector3 targetPos = pos;
   Vector3 teleportEntrance;
 
-  LList<int>* nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(pos.x, pos.z);
-  for (int i = 0; i < nearbyBuildings->Size(); ++i)
+  auto nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(pos.x, pos.z);
+  for (const auto buildingId : nearbyBuildings)
   {
-    int buildingId = nearbyBuildings->GetData(i);
     Building* building = g_app->m_location->GetBuilding(buildingId);
     if (building->m_type == Building::TypeRadarDish)
     {
-      double distance = (building->m_pos - pos).Mag();
+      float distance = (building->m_pos - pos).Mag();
       auto teleport = static_cast<Teleport*>(building);
       if (distance < teleport->m_radius && teleport->Connected())
       {
@@ -3565,7 +3521,7 @@ void Location::IssueDarwinianOrders(unsigned char teamId, const Vector3& pos, bo
     {
       sanity++;
 
-      if (orders.m_arrivedTimer < 0.0)
+      if (orders.m_arrivedTimer < 0.0f)
       {
         g_app->m_particleSystem->CreateParticle(orders.m_pos, g_upVector * 10, Particle::TypeMuzzleFlash, 75.0, colour);
         g_app->m_particleSystem->CreateParticle(orders.m_pos, g_upVector * 10, Particle::TypeMuzzleFlash, 60.0, colour);
@@ -3612,7 +3568,8 @@ void Location::UpdateTeam(unsigned char teamId, const TeamControls& teamControls
 
   if (unit)
   {
-    if (unit->m_troopType == Entity::TypeInsertionSquadie) { unitMove = (teamControls.m_leftButtonPressed && !primaryFire); }
+    if (unit->m_troopType == Entity::TypeInsertionSquadie)
+      unitMove = (teamControls.m_leftButtonPressed && !primaryFire);
 
     unit->DirectControl(teamControls);
     if (unitMove)
@@ -3809,12 +3766,12 @@ void Location::UpdateTeam(unsigned char teamId, const TeamControls& teamControls
   }
 }
 
-int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsigned char team, double* _range)
+int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsigned char team, float* _range)
 {
   if (team == 255)
     return -1;
 
-  double closestRangeSqd = FLT_MAX;
+  float closestRangeSqd = FLT_MAX;
   int unitId = -1;
 
   //
@@ -3837,7 +3794,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
           {
             Entity* entity = theUnit->m_entities[i];
             Vector3 spherePos = entity->m_pos + entity->m_centrePos;
-            double sphereRadius = entity->m_radius * 1.5;
+            float sphereRadius = entity->m_radius * 1.5;
             Vector3 hitPos;
 
             bool entityHit = RaySphereIntersection(startRay, direction, spherePos, sphereRadius, 1e10, &hitPos);
@@ -3847,7 +3804,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
               g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
               g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-              double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+              float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
               if (rangeSqd < closestRangeSqd)
               {
                 closestRangeSqd = rangeSqd;
@@ -3866,13 +3823,13 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
   return unitId;
 }
 
-WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& direction, unsigned char teamId, double* _range,
+WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& direction, unsigned char teamId, float* _range,
                                     bool _ignoreDarwinians)
 {
   if (teamId == 255)
     return WorldObjectId();
 
-  double closestRangeSqd = FLT_MAX;
+  float closestRangeSqd = FLT_MAX;
   WorldObjectId entId;
 
   int numEntities = m_teams[teamId]->m_others.Size();
@@ -3889,7 +3846,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
         if (ent->m_type == Entity::TypeOfficer)
         {
           Vector3 spherePos;
-          double sphereRadius;
+          float sphereRadius;
           static_cast<Officer*>(ent)->CalculateBoundingSphere(spherePos, sphereRadius);
 
           Vector3 hitPos;
@@ -3903,7 +3860,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
             g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+            float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3928,7 +3885,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
         else
         {
           Vector3 spherePos = ent->m_pos + ent->m_centrePos;
-          double sphereRadius = ent->m_radius * 1.0;
+          float sphereRadius = ent->m_radius * 1.0;
           Vector3 hitPos;
 
           bool rayHit = RaySphereIntersection(startRay, direction, spherePos, sphereRadius, 1e10, &hitPos);
@@ -3938,7 +3895,7 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
             g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+            float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3956,10 +3913,9 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
   return entId;
 }
 
-int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsigned char teamId, double _maxDistance,
-                            double* _range)
+int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsigned char teamId, float _maxDistance, float* _range)
 {
-  double closestRangeSqd = FLT_MAX;
+  float closestRangeSqd = FLT_MAX;
   int buildingId = -1;
 
   for (int i = 0; i < m_buildings.Size(); i++)
@@ -3998,7 +3954,7 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
           g_app->m_camera->Get2DScreenPos(building->m_centrePos, &centrePosX, &centrePosY);
           g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-          double rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+          float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
           if (rangeSqd < closestRangeSqd)
           {
             buildingId = building->m_id.GetUniqueId();
@@ -4015,21 +3971,21 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
   return buildingId;
 }
 
-int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type, unsigned char _fromTeamId, double _force,
-                          double _lifeTime, bool _explodeOnImpact)
+int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type, unsigned char _fromTeamId, float _force,
+                          float _lifeTime, bool _explodeOnImpact)
 {
-  double distance = (_target - _pos).Mag();
-  double force = sqrt(distance) * 8.0;
+  float distance = (_target - _pos).Mag();
+  float force = sqrt(distance) * 8.0;
 
   int grenadeResearch = g_app->m_globalWorld->m_research->CurrentLevel(GlobalResearch::TypeGrenade);
   if (_fromTeamId == 1 && !g_app->Multiplayer())
     grenadeResearch = 4;
 
-  double maxForce = ThrowableWeapon::GetMaxForce(grenadeResearch);
+  float maxForce = ThrowableWeapon::GetMaxForce(grenadeResearch);
 
   if (force > maxForce)
     force = maxForce;
-  if (_force != 0.0)
+  if (_force != 0.0f)
     force = _force;
 
   Vector3 front = (_target - _pos).Normalise();
@@ -4068,14 +4024,14 @@ int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type
   weapon->m_id.GenerateUniqueId();
   weapon->Initialise();
 
-  if (_type == WorldObject::EffectThrowableGrenade && _lifeTime != 0.0)
+  if (_type == WorldObject::EffectThrowableGrenade && _lifeTime != 0.0f)
     static_cast<Grenade*>(weapon)->m_life = _lifeTime;
 
   //
   // Create muzzle flash
 
   Vector3 flashFront = front;
-  auto mf = new MuzzleFlash(_pos, flashFront, 20.0, 3.0);
+  auto mf = new MuzzleFlash(_pos, flashFront, 20.0, 3.0f);
   int index = m_effects.PutData(mf);
   mf->m_id.Set(_fromTeamId, UNIT_EFFECTS, index, -1);
   mf->m_id.GenerateUniqueId();
@@ -4083,7 +4039,7 @@ int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type
   return weaponId;
 }
 
-void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned char _teamId, double _lifeTime, int _fromBuildingId,
+void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned char _teamId, float _lifeTime, int _fromBuildingId,
                           bool _firework)
 {
   auto r = new Rocket(_pos, _target);
@@ -4096,7 +4052,7 @@ void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned 
   r->m_id.GenerateUniqueId();
   r->Initialise();
 
-  if (_lifeTime != -1.0)
+  if (_lifeTime != -1.0f)
     r->m_lifeTime = _lifeTime;
 
   //
@@ -4104,7 +4060,7 @@ void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned 
 
   Vector3 flashFront = _target - _pos;
   flashFront.Normalise();
-  auto mf = new MuzzleFlash(_pos, flashFront, 20.0, 3.0);
+  auto mf = new MuzzleFlash(_pos, flashFront, 20.0, 3.0f);
   int index = m_effects.PutData(mf);
   mf->m_id.Set(_teamId, UNIT_EFFECTS, index, -1);
   mf->m_id.GenerateUniqueId();
@@ -4113,7 +4069,7 @@ void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned 
 void Location::FireTurretShell(const Vector3& _pos, const Vector3& _vel, int _teamId, int _fromBuildingId)
 {
   int armourResearch = g_app->m_globalWorld->m_research->CurrentLevel(GlobalResearch::TypeArmour);
-  double lifeTime = 0.0;
+  float lifeTime = 0.0;
   switch (armourResearch)
   {
     case 0:
@@ -4153,13 +4109,13 @@ void Location::FireTurretShell(const Vector3& _pos, const Vector3& _vel, int _te
 
   Vector3 flashFront = _vel;
   flashFront.Normalise();
-  auto mf = new MuzzleFlash(_pos + _vel * SERVER_ADVANCE_PERIOD * 0.5, flashFront, 60.0, 2.0);
+  auto mf = new MuzzleFlash(_pos + _vel * SERVER_ADVANCE_PERIOD * 0.5, flashFront, 60.0, 2.0f);
   int index = m_effects.PutData(mf);
   mf->m_id.Set(-1, UNIT_EFFECTS, index, -1);
   mf->m_id.GenerateUniqueId();
 }
 
-void Location::LaunchFireball(const Vector3& _pos, const Vector3& _vel, double _life, int _fromBuildingId)
+void Location::LaunchFireball(const Vector3& _pos, const Vector3& _vel, float _life, int _fromBuildingId)
 {
   auto fireball = new Fireball();
   fireball->m_pos = _pos;
@@ -4175,7 +4131,7 @@ void Location::LaunchFireball(const Vector3& _pos, const Vector3& _vel, double _
 void Location::FireLaser(const Vector3& _pos, const Vector3& _vel, unsigned char _teamId, bool _mindControl)
 {
   int laserResearch = g_app->m_globalWorld->m_research->CurrentLevel(GlobalResearch::TypeLaser);
-  double lifetime = 0.0;
+  float lifetime = 0.0;
   switch (laserResearch)
   {
     case 0:
@@ -4196,7 +4152,7 @@ void Location::FireLaser(const Vector3& _pos, const Vector3& _vel, unsigned char
   }
 
   if (_mindControl)
-    lifetime *= 2.0;    // subversion lasers are half speed, so they need double life to get the same range
+    lifetime *= 2.0;    // subversion lasers are half speed, so they need float life to get the same range
 
   Laser* l = m_lasers.GetPointer();
   l->m_pos = _pos;// + _vel * 0.05;
@@ -4240,7 +4196,7 @@ int Location::PromoteDarwinian(unsigned char teamId, int _entityId)
   int numFlashes = 5 + AppRandom() % 5;
   for (int i = 0; i < numFlashes; ++i)
   {
-    Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+    Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
     g_app->m_particleSystem->CreateParticle(entity->m_pos, vel, Particle::TypeControlFlash);
   }
 
@@ -4277,7 +4233,7 @@ int Location::DemoteOfficer(unsigned char teamId, int _entityId)
   int numFlashes = 5 + AppRandom() % 5;
   for (int i = 0; i < numFlashes; ++i)
   {
-    Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+    Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
     g_app->m_particleSystem->CreateParticle(entity->m_pos, vel, Particle::TypeControlFlash);
   }
 
@@ -4302,14 +4258,14 @@ TaskManager* Location::GetMyTaskManager()
 // Private Methods
 // ****************************************************************************
 
-int Location::Bang(const Vector3& _pos, double _range, double _damage, int _teamId, int _fromBuildingId)
+int Location::Bang(const Vector3& _pos, float _range, float _damage, int _teamId, int _fromBuildingId)
 {
   int numCores = _range * _damage * 0.01f;
   numCores += frand(numCores);
   for (int p = 0; p < numCores; ++p)
   {
-    Vector3 vel(sfrand(30.0), 10.0 + frand(10.0), sfrand(30.0));
-    double size = 120.0 + frand(120.0);
+    Vector3 vel(sfrand(30.0f), 10.0 + frand(10.0f), sfrand(30.0f));
+    float size = 120.0 + frand(120.0f);
     g_app->m_particleSystem->CreateParticle(_pos + g_upVector * _range * 0.3, vel, Particle::TypeExplosionCore, size);
   }
 
@@ -4317,14 +4273,14 @@ int Location::Bang(const Vector3& _pos, double _range, double _damage, int _team
   numDebris = min(numDebris, 30);
   for (int p = 0; p < numDebris; ++p)
   {
-    double angle = 2.0 * M_PI * p / static_cast<double>(numDebris);
+    float angle = 2.0 * M_PI * p / static_cast<float>(numDebris);
 
     Vector3 vel(1, 0, 0);
     vel.RotateAroundY(angle);
-    vel.y = 2.0 + frand(2.0);
-    vel.SetLength(20.0 + frand(30.0));
+    vel.y = 2.0 + frand(2.0f);
+    vel.SetLength(20.0 + frand(30.0f));
 
-    double size = 20.0 + frand(20.0);
+    float size = 20.0 + frand(20.0f);
 
     g_app->m_particleSystem->CreateParticle(_pos + g_upVector * _range * 0.2, vel, Particle::TypeExplosionDebris, size);
   }
@@ -4355,12 +4311,11 @@ int Location::Bang(const Vector3& _pos, double _range, double _damage, int _team
     WorldObject* obj = g_app->m_location->GetEntity(id);
     auto entity = static_cast<Entity*>(obj);
 
-    double distance = (entity->m_pos - _pos).Mag();
-    double fraction = (_range * 2.0 - distance) / _range * 2.0;
-    //fraction *= (1.0 + syncfrand(0.3));
-    //fraction *= 1.5;
-    fraction = min(1.0, fraction);
-    fraction = max(0.0, fraction);
+    float distance = (entity->m_pos - _pos).Mag();
+    float fraction = (_range * 2.0 - distance) / _range * 2.0;
+
+    fraction = min(1.0f, fraction);
+    fraction = max(0.0f, fraction);
 
     bool dead = entity->m_dead;
 
@@ -4425,21 +4380,20 @@ int Location::Bang(const Vector3& _pos, double _range, double _damage, int _team
   // 
   // Wow, that was a big bang. Maybe we killed a building
 
-  double maxBuildingRange = _range * 3.0;
+  float maxBuildingRange = _range * 3.0;
   for (int i = 0; i < m_buildings.Size(); ++i)
   {
     if (m_buildings.ValidIndex(i))
     {
       Building* building = m_buildings[i];
-      double dist = (_pos - building->m_pos).Mag();
+      float dist = (_pos - building->m_pos).Mag();
 
       if (dist < maxBuildingRange)
       {
-        //double fraction = (_range*3.0 - dist) / _range*3.0;
-        double fraction = 1.0 - dist / maxBuildingRange;
-        fraction = max(0.0, fraction);
-        fraction = min(1.0, fraction);
-        building->Damage(_damage * fraction * -1.0);
+        float fraction = 1.0f - dist / maxBuildingRange;
+        fraction = max(0.0f, fraction);
+        fraction = min(1.0f, fraction);
+        building->Damage(_damage * fraction * -1.0f);
       }
     }
   }
@@ -4450,7 +4404,7 @@ int Location::Bang(const Vector3& _pos, double _range, double _damage, int _team
   return numKilled;
 }
 
-void Location::CreateShockwave(const Vector3& _pos, double _size, unsigned char _teamId, int _fromBuildingId)
+void Location::CreateShockwave(const Vector3& _pos, float _size, unsigned char _teamId, int _fromBuildingId)
 {
   auto s = new Shockwave(_teamId, _size);
   s->m_pos = _pos;
@@ -4476,24 +4430,12 @@ void Location::SetupFog()
     fogEnd = m_landscape.GetWorldSizeZ() + 1000;
 
   glHint(GL_FOG_HINT, GL_DONT_CARE);
-  glFogf(GL_FOG_DENSITY, 1.0);
-  glFogf(GL_FOG_START, fogEnd / 3.0);
+  glFogf(GL_FOG_DENSITY, 1.0f);
+  glFogf(GL_FOG_START, fogEnd / 3.0f);
   glFogf(GL_FOG_END, fogEnd);
   glFogfv(GL_FOG_COLOR, fogCol);
   glFogi(GL_FOG_MODE, GL_LINEAR);
   glDisable(GL_FOG);
-}
-
-void Location::WaterReflect()
-{
-  for (int i = 0; i < m_lights.Size(); i++)
-  {
-    Light* light = m_lights.GetData(i);
-    //light->m_front[0] = -light->m_front[0];
-    //light->m_front[1] = -light->m_front[1];
-    //light->m_front[2] = -light->m_front[2];
-    //light->m_front[3] = -light->m_front[3];
-  }
 }
 
 void Location::SetupLights()
@@ -4696,7 +4638,7 @@ void Location::RecalculateAITargets()
           DEBUG_ASSERT(c && c->m_type == Building::TypeAITarget);
           if (c->m_turretTarget)
             continue; // dont cull for gunturrets
-          double distanceAtoC = a->IsNearTo(info->m_neighbourId);
+          float distanceAtoC = a->IsNearTo(info->m_neighbourId);
 
           for (int x = 0; x < a->m_neighbours.Size(); ++x)
           {
@@ -4705,8 +4647,8 @@ void Location::RecalculateAITargets()
               NeighbourInfo* info2 = a->m_neighbours[x];
               auto b = static_cast<AITarget*>(g_app->m_location->GetBuilding(info2->m_neighbourId));
               DEBUG_ASSERT(b && b->m_type == Building::TypeAITarget);
-              double distanceAtoB = a->IsNearTo(info2->m_neighbourId);
-              double distanceBtoC = b->IsNearTo(info->m_neighbourId);
+              float distanceAtoB = a->IsNearTo(info2->m_neighbourId);
+              float distanceBtoC = b->IsNearTo(info->m_neighbourId);
               if (distanceBtoC > 0.0 && distanceAtoC > (distanceAtoB + distanceBtoC) * 0.8)
               {
                 delete info;
@@ -4722,7 +4664,7 @@ void Location::RecalculateAITargets()
   }
 }
 
-void Location::AddBurnPatch(const Vector3& _pos, double _radius)
+void Location::AddBurnPatch(const Vector3& _pos, float _radius)
 {
   BurnPatch patch;
   patch.m_pos = _pos;

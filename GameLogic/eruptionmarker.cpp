@@ -8,14 +8,14 @@
 EruptionMarker::EruptionMarker()
   : Building(),
     m_erupting(false),
-    m_timer(0.0) { m_type = TypeEruptionMarker; }
+    m_timer(0.0f) { m_type = TypeEruptionMarker; }
 
 bool EruptionMarker::Advance()
 {
   if (m_erupting)
   {
     m_timer -= SERVER_ADVANCE_PERIOD;
-    if (m_timer <= 0.0)
+    if (m_timer <= 0.0f)
     {
       m_erupting = false;
       m_timer = 0.0;
@@ -26,9 +26,9 @@ bool EruptionMarker::Advance()
       Vector3 vel = g_upVector;
       vel.x += sfrand();
       vel.z += sfrand();
-      vel.SetLength(100.0);
+      vel.SetLength(100.0f);
 
-      double size = 300.0 + frand(200.0);
+      float size = 300.0 + frand(200.0f);
 
       g_app->m_particleSystem->CreateParticle(m_pos, vel, Particle::TypeVolcano, size);
     }
@@ -38,20 +38,20 @@ bool EruptionMarker::Advance()
     if (syncrand() % 1000 == 0)
     {
       m_erupting = true;
-      m_timer = 3.0 + syncfrand(4.0);
+      m_timer = 3.0 + syncfrand(4.0f);
     }
   }
 
   return false;
 }
 
-void EruptionMarker::RenderAlphas(double _predictionTime) {}
+void EruptionMarker::RenderAlphas(float _predictionTime) {}
 
-bool EruptionMarker::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool EruptionMarker::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool EruptionMarker::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 
-bool EruptionMarker::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* _norm)
+bool EruptionMarker::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
   return false;
 }

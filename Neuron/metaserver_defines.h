@@ -1,10 +1,8 @@
 #ifndef _included_metaserverdefines_h
 #define _included_metaserverdefines_h
 
-
 #define		METASERVER_GAMETYPE_DEFCON			2
 #define		METASERVER_GAMETYPE_MULTIWINIA		4
-
 
 #define     PREFS_NETWORKMETASERVER             "NetworkMetaServerPort"
 #define     PORT_METASERVER_LISTEN              5113
@@ -14,12 +12,9 @@
 #define     NET_METASERVER_MESSAGE              "m"
 #define     NET_METASERVER_COMMAND              "c"
 
-
 #define     SECONDS                             * 1000
 #define     PERIOD_SERVER_REGISTER_LAN          5 SECONDS
 #define     PERIOD_AUTHENTICATION_RETRY         2 SECONDS
-
-
 
 /*
  *	MetaServer command messages
@@ -40,7 +35,6 @@
  *	MatchMaker commands and data
  */
 
-
 #define     NET_MATCHMAKER_MESSAGE              "match"
 #define     NET_MATCHMAKER_REQUEST_IDENTITY     "aa"
 #define     NET_MATCHMAKER_IDENTIFY             "ab"
@@ -56,13 +50,12 @@
 #define     PERIOD_MATCHMAKER_REQUESTID             10 SECONDS
 #define     PERIOD_MATCHMAKER_REQUESTCONNECTION     3 SECONDS
 
-
 /*
  *	MetaServer data fields
  *
  */
 
-#define     NET_METASERVER_IP                   "da"            
+#define     NET_METASERVER_IP                   "da"
 #define     NET_METASERVER_PORT                 "db"
 #define     NET_METASERVER_FROMIP               "dc"                                       // Where the UDP data came from (IP)
 #define     NET_METASERVER_FROMPORT             "dd"                                       // Where the UDP data came from (Port)
@@ -142,7 +135,6 @@
 #define		NET_METASERVER_DEMOMODES            "DMo"
 #define		NET_METASERVER_DEMOMAPS				"DMa"
 
-
 /*
  *  MetaServer Steam data
  *
@@ -157,6 +149,5 @@
 #define     NET_METASERVER_STEAM3KEY                   "sf"
 #define     NET_METASERVER_STEAM_AUTHRESULT            "sg"
 #define     NET_METASERVER_STEAM_AUTHRESULTMESSAGE     "sh"
-
 
 #endif

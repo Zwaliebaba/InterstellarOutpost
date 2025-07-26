@@ -1,14 +1,13 @@
 #include "pch.h"
 #include "sound_library_2d_win32.h"
 #include <MMSYSTEM.H>
+#include "app.h"
 #include "debug_utils.h"
+#include "hi_res_time.h"
 #include "preferences.h"
 #include "system_info.h"
-#include "app.h"
-#include "hi_res_time.h"
 
 static HWAVEOUT s_device;
-
 
 //*****************************************************************************
 // Class SoundLib2dBuf
@@ -142,15 +141,15 @@ void SoundLibrary2dWin32::TopupBuffer()
 {
   if (m_wavOutput)
   {
-    static double nextOutputTime = -1.0;
-    if (nextOutputTime < 0.0)
+    static float nextOutputTime = -1.0;
+    if (nextOutputTime < 0.0f)
       nextOutputTime = GetHighResTime();
 
     if (GetHighResTime() > nextOutputTime)
     {
       StereoSample buf[5000];
       int samplesPerSecond = g_prefsManager->GetInt("SoundMixFreq", 44100);
-      int samplesPerUpdate = static_cast<int>((double)samplesPerSecond / 20.0);
+      int samplesPerUpdate = static_cast<int>(static_cast<float>(samplesPerSecond) / 20.0f);
       (*m_callback)(buf, samplesPerUpdate);
       fwrite(buf, samplesPerUpdate, sizeof(StereoSample), m_wavOutput);
       nextOutputTime += 1.0 / 20.0;

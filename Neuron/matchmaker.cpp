@@ -1,10 +1,10 @@
 #include "pch.h"
+#include "matchmaker.h"
 #include "darray.h"
 #include "directory.h"
-#include "net_lib.h"
-#include "matchmaker.h"
 #include "metaserver.h"
 #include "metaserver_defines.h"
+#include "net_lib.h"
 
 // ============================================================================
 // Static data for MatchMaker
@@ -201,7 +201,8 @@ void MatchMaker_StartRequestingIdentity(NetSocketListener* _listener)
     listener->m_listener = _listener;
     int index = s_listeners.PutData(listener);
 
-    DebugTrace("Started requesting public IP:port for socket {} (0x{:x})\n", _listener->GetBoundSocketHandle(), reinterpret_cast<size_t>(listener));
+    DebugTrace("Started requesting public IP:port for socket {} (0x{:x})\n", _listener->GetBoundSocketHandle(),
+               reinterpret_cast<size_t>(listener));
 
     NetStartThread(RequestIdentityThread, _listener);
   }
@@ -215,7 +216,8 @@ void MatchMaker_StopRequestingIdentity(NetSocketListener* _listener)
 
   if (listener)
   {
-    DebugTrace("Stopped requesting public IP:port for socket {} (0x{:x})\n", _listener->GetBoundSocketHandle(), reinterpret_cast<size_t>(listener));
+    DebugTrace("Stopped requesting public IP:port for socket {} (0x{:x})\n", _listener->GetBoundSocketHandle(),
+               reinterpret_cast<size_t>(listener));
 
     listener->m_shutDown = true;
     RemoveListener(listener, lock);

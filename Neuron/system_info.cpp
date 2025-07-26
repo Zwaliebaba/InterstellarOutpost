@@ -24,13 +24,13 @@ void SystemInfo::GetLocaleDetails()
     size = GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, nullptr, 0);
     m_localeInfo.m_language = new char[size + 1];
     ASSERT_TEXT(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGLANGUAGE, m_localeInfo.m_language, size),
-                     "Couldn't get locale details");
+                "Couldn't get locale details");
   }
 
   size = GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGCOUNTRY, nullptr, 0);
   m_localeInfo.m_country = new char[size + 1];
   ASSERT_TEXT(GetLocaleInfoA(LOCALE_USER_DEFAULT, LOCALE_SENGCOUNTRY, m_localeInfo.m_country, size),
-                   "Couldn't get country details");
+              "Couldn't get country details");
 }
 
 void SystemInfo::GetAudioDetails()
@@ -103,7 +103,7 @@ void SystemInfo::GetDirectXVersion()
 
   errCode = RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", 0, KEY_READ, &hkey);
   ASSERT_TEXT(errCode == ERROR_SUCCESS, "Failed to get DirectX Version");
-  errCode = RegQueryValueExA(hkey, "InstalledVersion", NULL, NULL, buf, &bufLen);
+  errCode = RegQueryValueExA(hkey, "InstalledVersion", nullptr, nullptr, buf, &bufLen);
 
   if (errCode == ERROR_SUCCESS)
     m_directXVersion = buf[3];
@@ -111,7 +111,7 @@ void SystemInfo::GetDirectXVersion()
   {
     // NOTE by Chris : This value doesn't exist on Windows98
     // However the key "Version" does exist
-    errCode = RegQueryValueExA(hkey, "Version", NULL, NULL, buf, &bufLen);
+    errCode = RegQueryValueExA(hkey, "Version", nullptr, nullptr, buf, &bufLen);
     if (errCode == ERROR_SUCCESS)
       m_directXVersion = buf[3];
   }

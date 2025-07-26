@@ -11,8 +11,8 @@
 #ifndef _included_scrollbar_h
 #define _included_scrollbar_h
 
+#include "Canvas.h"
 #include "darwinia_window.h"
-#include "eclipse.h"
 
 class ScrollBar
 {

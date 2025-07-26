@@ -3,10 +3,11 @@
 
 #include "message_dialog.h"
 
-class UpdateAvailableWindow : public MessageDialog {
-public:
-	UpdateAvailableWindow( const char *newVersion, const char *changeLog );
-	void Create();
+class UpdateAvailableWindow : public MessageDialog
+{
+  public:
+    UpdateAvailableWindow(const char* newVersion, const char* changeLog);
+    void Create() override;
 };
 
 #endif

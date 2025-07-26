@@ -3,18 +3,16 @@
 
 class QuickMatchButton : public GameMenuButton
 {
-public:
+  public:
     QuickMatchButton()
-    :   GameMenuButton(UnicodeString())
-    {
-    }
+      : GameMenuButton(UnicodeString()) {}
 
     void MouseUp()
     {
-        GameMenuButton::MouseUp();
+      GameMenuButton::MouseUp();
 
-		GameMenuWindow *parent = (GameMenuWindow *)m_parent;
-		parent->m_newPage = GameMenuWindow::PageQuickMatchGame;
+      GameMenuWindow* parent = static_cast<GameMenuWindow*>(m_parent);
+      parent->m_newPage = GameMenuWindow::PageQuickMatchGame;
     }
 };
 

@@ -3,42 +3,38 @@
 
 #include "inputdriver_simple.h"
 
+class IdleInputDriver : public SimpleInputDriver
+{
+  float m_idleTime;
+  float m_oldIdleTime;
+  float m_lastChecked;
 
-class IdleInputDriver : public SimpleInputDriver {
+  bool acceptDriver(const std::string& name) override;
 
-private:
-	double m_idleTime;
-	double m_oldIdleTime;
-	double m_lastChecked;
+  control_id_t getControlID(const std::string& name) override;
 
-	bool acceptDriver( std::string const &name );
-	
-	control_id_t getControlID( std::string const &name );
+  inputtype_t getControlType(control_id_t control_id) override;
 
-	inputtype_t getControlType( control_id_t control_id );
-	
-	condition_t getConditionID( std::string const &name, inputtype_t &type );
+  condition_t getConditionID(const std::string& name, inputtype_t& type) override;
 
-public:
-	IdleInputDriver();
+  public:
+    IdleInputDriver();
 
-	// Get input state. True if the input was triggered (input condition met). If true,
-	// details are placed in details.
-	bool getInput( InputSpec const &spec, InputDetails &details );
+    // Get input state. True if the input was triggered (input condition met). If true,
+    // details are placed in details.
+    bool getInput(const InputSpec& spec, InputDetails& details) override;
 
-	// This triggers a read from the input hardware and does message polling
-	void Advance();
+    // This triggers a read from the input hardware and does message polling
+    void Advance() override;
 
-	// Return a helpful error string when there's a problem
-	//const std::string &getLastParseError( InputParserState state );
+    // Return a helpful error string when there's a problem
+    //const std::string &getLastParseError( InputParserState state );
 
-	// Fill out a description of the input defined by spec
-	bool getInputDescription( InputSpec const &spec, InputDescription &desc );
+    // Fill out a description of the input defined by spec
+    bool getInputDescription(const InputSpec& spec, InputDescription& desc) override;
 
-	// Get the name of the driver (debuggung purposes)
-	const std::string &getName();
-
+    // Get the name of the driver (debuggung purposes)
+    const std::string& getName();
 };
-
 
 #endif // INCLUDED_INPUTDRIVER_IDLE_H

@@ -37,8 +37,8 @@
 RadarDish::RadarDish()
   : Teleport(),
     m_receiverId(-1),
-    m_range(0.0),
-    m_signal(0.0),
+    m_range(0.0f),
+    m_signal(0.0f),
     m_newlyCreated(true),
     m_horizontallyAligned(true),
     m_verticallyAligned(true),
@@ -59,18 +59,17 @@ RadarDish::RadarDish()
 
   constexpr char dishName[] = "Dish";
   m_dish = m_shape->m_rootFragment->LookupFragment(dishName);
-  ASSERT_TEXT(m_dish, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", dishName,
-                   m_shape->m_name);
+  ASSERT_TEXT(m_dish, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", dishName, m_shape->m_name);
 
   constexpr char upperMountName[] = "UpperMount";
   m_upperMount = m_shape->m_rootFragment->LookupFragment(upperMountName);
   ASSERT_TEXT(m_upperMount, "RadarDish: Can't get Fragment(%s) from shape(%s), probably a corrupted file\n", upperMountName,
-                   m_shape->m_name);
+              m_shape->m_name);
 
   constexpr char focusMarkerName[] = "MarkerFocus";
   m_focusMarker = m_shape->m_rootFragment->LookupMarker(focusMarkerName);
   ASSERT_TEXT(m_focusMarker, "RadarDish: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", focusMarkerName,
-                   m_shape->m_name);
+              m_shape->m_name);
 }
 
 RadarDish::~RadarDish()
@@ -182,7 +181,7 @@ bool RadarDish::Advance()
     currentFront.HorizontalAndNormalise();
     Vector3 rotationAxis = currentFront ^ targetFront;
     rotationAxis.y /= 4.0;
-    if (fabsf(rotationAxis.y) > M_PI / 3000.0)
+    if (fabsf(rotationAxis.y) > M_PI / 3000.0f)
       m_upperMount->m_angVel.y = signf(rotationAxis.y) * sqrt(fabsf(rotationAxis.y));
     else
     {
@@ -200,14 +199,14 @@ bool RadarDish::Advance()
   {
     Vector3 targetFront = (m_target - dishPos);
     targetFront.Normalise();
-    constexpr double maxAngle = 0.3;
-    constexpr double minAngle = -0.2;
+    constexpr float maxAngle = 0.3;
+    constexpr float minAngle = -0.2;
     if (targetFront.y > maxAngle)
       targetFront.y = maxAngle;
     if (targetFront.y < minAngle)
       targetFront.y = minAngle;
     targetFront.Normalise();
-    double amount = worldMat.u * targetFront;
+    float amount = worldMat.u * targetFront;
     m_dish->m_angVel = m_dish->m_transform.r * amount;
 
     m_verticallyAligned = (m_dish->m_angVel.Mag() < 0.001);
@@ -248,13 +247,13 @@ bool RadarDish::Advance()
     if (hit)
     {
       // Make sure we aren't hitting the back of the receiving dish
-      Vector3 theirFront = otherDish->GetDishFront(0.0);
-      double dotProd = dishFront * theirFront;
-      if (dotProd < 0.0)
+      Vector3 theirFront = otherDish->GetDishFront(0.0f);
+      float dotProd = dishFront * theirFront;
+      if (dotProd < 0.0f)
       {
-        if (g_app->m_location->IsVisible(dishPos, otherDish->GetDishPos(0.0)))
+        if (g_app->m_location->IsVisible(dishPos, otherDish->GetDishPos(0.0f)))
         {
-          double newRange = (otherDish->GetDishPos(0.0) - dishPos).Mag();
+          float newRange = (otherDish->GetDishPos(0.0f) - dishPos).Mag();
           if (newRange < m_range)
           {
             if (ValidReceiverDish(otherDish->m_id.GetUniqueId()))
@@ -298,14 +297,14 @@ bool RadarDish::Advance()
   return Teleport::Advance();
 }
 
-Vector3 RadarDish::GetDishPos(double _predictionTime)
+Vector3 RadarDish::GetDishPos(float _predictionTime)
 {
   Matrix34 rootMat(m_front, g_upVector, m_pos);
   Matrix34 worldMat = m_focusMarker->GetWorldMatrix(rootMat);
   return worldMat.pos;
 }
 
-Vector3 RadarDish::GetDishFront(double _predictionTime)
+Vector3 RadarDish::GetDishFront(float _predictionTime)
 {
   if (m_receiverId != -1)
   {
@@ -351,7 +350,7 @@ void RadarDish::Aim(Vector3 _worldPos)
       bool hit = RaySphereIntersection(dishPos, direction, otherDish->m_centrePos, otherDish->m_radius, 1e9);
       if (hit)
       {
-        if (g_app->m_location->IsVisible(dishPos, otherDish->GetDishPos(0.0)))
+        if (g_app->m_location->IsVisible(dishPos, otherDish->GetDishPos(0.0f)))
           found = true;
       }
     }
@@ -371,13 +370,13 @@ void RadarDish::Aim(Vector3 _worldPos)
   m_movementSoundsPlaying = true;
 }
 
-void RadarDish::Render(double _predictionTime) { Building::Render(_predictionTime); }
+void RadarDish::Render(float _predictionTime) { Building::Render(_predictionTime); }
 
 #ifdef USE_DIRECT3D
 #include "opengl_directx_internals.h"
 #endif
 
-void RadarDish::RenderAlphas(double _predictionTime)
+void RadarDish::RenderAlphas(float _predictionTime)
 {
 #ifdef USE_DIRECT3D
   // sets default vertex format (somebody changes it and not returns back, where?)
@@ -385,7 +384,7 @@ void RadarDish::RenderAlphas(double _predictionTime)
   extern LPDIRECT3DVERTEXDECLARATION9 s_pCustomVertexDecl;
   OpenGLD3D::g_pd3dDevice->SetVertexDeclaration(s_pCustomVertexDecl);
 #endif
-  if (m_signal > 0.0)
+  if (m_signal > 0.0f)
   {
     RenderSignal(_predictionTime, 10.0, 0.4);
     RenderSignal(_predictionTime, 9.0, 0.2);
@@ -413,7 +412,7 @@ void RadarDish::RenderAlphas(double _predictionTime)
   }
 
   int currentReceiver = m_receiverId;
-  double range = m_range;
+  float range = m_range;
   if (renderLinks)
   {
     for (int i = 0; i < m_validLinkList.Size(); ++i)
@@ -424,7 +423,7 @@ void RadarDish::RenderAlphas(double _predictionTime)
         if (r)
         {
           if (g_app->m_editing)
-            RenderArrow(GetDishPos(_predictionTime), r->GetDishPos(_predictionTime), 1.0);
+            RenderArrow(GetDishPos(_predictionTime), r->GetDishPos(_predictionTime), 1.0f);
           else
           {
             m_range = (r->m_pos - m_pos).Mag();
@@ -439,7 +438,7 @@ void RadarDish::RenderAlphas(double _predictionTime)
   m_receiverId = currentReceiver;
 }
 
-void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alpha)
+void RadarDish::RenderSignal(float _predictionTime, float _radius, float _alpha)
 {
   START_PROFILE("Signal");
 
@@ -449,9 +448,9 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
   Vector3 deltaNorm = delta;
   deltaNorm.Normalise();
 
-  double distance = (startPos - endPos).Mag();
-  double numRadii = 20.0;
-  int numSteps = static_cast<int>(distance / 200.0);
+  float distance = (startPos - endPos).Mag();
+  float numRadii = 20.0;
+  int numSteps = static_cast<int>(distance / 200.0f);
   numSteps = max(1, numSteps);
 
   glEnable(GL_TEXTURE_2D);
@@ -485,7 +484,7 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
   glMatrixMode(GL_MODELVIEW);
   glTranslatef(startPos.x, startPos.y, startPos.z);
   Vector3 dishFront = GetDishFront(_predictionTime);
-  double eqn1[4] = {dishFront.x, dishFront.y, dishFront.z, -1.0};
+  float eqn1[4] = {dishFront.x, dishFront.y, dishFront.z, -1.0};
   glClipPlane(GL_CLIP_PLANE0, eqn1);
 
   auto receiver = static_cast<RadarDish*>(g_app->m_location->GetBuilding(m_receiverId));
@@ -494,7 +493,7 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
   glTranslatef(-startPos.x, -startPos.y, -startPos.z);
   glTranslatef(receiverPos.x, receiverPos.y, receiverPos.z);
 
-  double eqn2[4] = {receiverFront.x, receiverFront.y, receiverFront.z, -1.0};
+  float eqn2[4] = {receiverFront.x, receiverFront.y, receiverFront.z, -1.0};
   glClipPlane(GL_CLIP_PLANE1, eqn2);
   glTranslatef(-receiverPos.x, -receiverPos.y, -receiverPos.z);
   glTranslatef(startPos.x, startPos.y, startPos.z);
@@ -502,11 +501,11 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
   glEnable(GL_CLIP_PLANE0);
   glEnable(GL_CLIP_PLANE1);
 
-  double texXInner = -g_gameTime / _radius;
-  double texXOuter = -g_gameTime;
+  float texXInner = -g_gameTime / _radius;
+  float texXOuter = -g_gameTime;
 
-  //double texXInner = -1.0/_radius;
-  //double texXOuter = -1.0;
+  //float texXInner = -1.0/_radius;
+  //float texXOuter = -1.0;
 
   glBegin(GL_QUAD_STRIP);
 
@@ -523,15 +522,15 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
       gglMultiTexCoord2fARB(GL_TEXTURE1_ARB, texXOuter, r / numRadii);
       glVertex3dv((currentPos + deltaFrom).GetData());
 
-      gglMultiTexCoord2fARB(GL_TEXTURE0_ARB, texXInner + 10.0 / static_cast<double>(numSteps), (r) / numRadii);
-      gglMultiTexCoord2fARB(GL_TEXTURE1_ARB, texXOuter + distance / (200.0 * static_cast<double>(numSteps)), (r) / numRadii);
+      gglMultiTexCoord2fARB(GL_TEXTURE0_ARB, texXInner + 10.0 / static_cast<float>(numSteps), (r) / numRadii);
+      gglMultiTexCoord2fARB(GL_TEXTURE1_ARB, texXOuter + distance / (200.0 * static_cast<float>(numSteps)), (r) / numRadii);
       glVertex3dv((currentPos + deltaTo).GetData());
 
       currentPos.RotateAround(deltaNorm * (2.0 * M_PI / numRadii));
     }
 
-    texXInner += 10.0 / static_cast<double>(numSteps);
-    texXOuter += distance / (200.0 * static_cast<double>(numSteps));
+    texXInner += 10.0 / static_cast<float>(numSteps);
+    texXOuter += distance / (200.0 * static_cast<float>(numSteps));
   }
 
   glEnd();
@@ -559,15 +558,15 @@ void RadarDish::RenderSignal(double _predictionTime, double _radius, double _alp
   END_PROFILE("Signal");
 }
 
-bool RadarDish::Connected() { return (m_receiverId != -1 && m_signal > 0.0); }
+bool RadarDish::Connected() { return (m_receiverId != -1 && m_signal > 0.0f); }
 
 int RadarDish::GetConnectedDishId() { return m_receiverId; }
 
 bool RadarDish::ReadyToSend() { return (Connected() && Teleport::ReadyToSend()); }
 
-Vector3 RadarDish::GetStartPoint() { return GetDishPos(0.0); }
+Vector3 RadarDish::GetStartPoint() { return GetDishPos(0.0f); }
 
-Vector3 RadarDish::GetEndPoint() { return GetDishPos(0.0) + GetDishFront(0.0) * m_range; }
+Vector3 RadarDish::GetEndPoint() { return GetDishPos(0.0f) + GetDishFront(0.0f) * m_range; }
 
 bool RadarDish::GetExit(Vector3& _pos, Vector3& _front)
 {
@@ -585,8 +584,8 @@ bool RadarDish::GetExit(Vector3& _pos, Vector3& _front)
 
 bool RadarDish::UpdateEntityInTransit(Entity* _entity)
 {
-  Vector3 dishPos = GetDishPos(0.0);
-  Vector3 dishFront = GetDishFront(0.0);
+  Vector3 dishPos = GetDishPos(0.0f);
+  Vector3 dishFront = GetDishFront(0.0f);
   Vector3 targetPos = dishPos + dishFront * m_range;
   Vector3 ourOffset = (targetPos - _entity->m_pos);
 
@@ -603,14 +602,14 @@ bool RadarDish::UpdateEntityInTransit(Entity* _entity)
     unit->UpdateEntityPosition(_entity->m_pos, _entity->m_radius);
   }
 
-  double distTravelled = (_entity->m_pos - dishPos).Mag();
+  float distTravelled = (_entity->m_pos - dishPos).Mag();
 
   if (m_signal == 0.0 || PulseWave::s_pulseWave)
   {
     // Shit - we lost the carrier signal, so we die
     _entity->ChangeHealth(-500);
     _entity->m_enabled = true;
-    _entity->m_vel += Vector3(SFRAND(10.0), FRAND(10.0), SFRAND(10.0));
+    _entity->m_vel += Vector3(SFRAND(10.0f), FRAND(10.0f), SFRAND(10.0f));
 
     g_app->m_location->m_entityGrid->AddObject(id, _entity->m_pos.x, _entity->m_pos.z, _entity->m_radius);
     return true;
@@ -662,17 +661,7 @@ bool RadarDish::UpdateEntityInTransit(Entity* _entity)
   return false;
 }
 
-void RadarDish::ListSoundEvents(LList<char*>* _list)
-{
-  Building::ListSoundEvents(_list);
-
-  _list->PutData("BeginRotation");
-  _list->PutData("EndRotation");
-  _list->PutData("ConnectionEstablished");
-  _list->PutData("ConnectionLost");
-}
-
-bool RadarDish::DoesSphereHit(const Vector3& _pos, double _radius)
+bool RadarDish::DoesSphereHit(const Vector3& _pos, float _radius)
 {
   // This method is overridden for Radar Dish in order to expand the number
   // of cells the Radar Dish is placed into.  We were having problems where
@@ -694,7 +683,7 @@ bool RadarDish::DoesRayHit(const Vector3& rayStart, const Vector3& rayDir, float
 
 void RadarDish::AdvanceAITarget()
 {
-  if (m_signal > 0.0)
+  if (m_signal > 0.0f)
   {
     if (!m_aiTarget)
     {
@@ -799,7 +788,9 @@ bool RadarDish::ValidReceiverDish(int _buildingId)
   if (m_validLinkList.Size() == 0)
     return true;
   for (int i = 0; i < m_validLinkList.Size(); ++i)
+  {
     if (_buildingId == m_validLinkList[i])
       return true;
+  }
   return false;
 }

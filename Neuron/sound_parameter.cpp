@@ -1,14 +1,8 @@
 #include "pch.h"
-
-#include <string.h>
-
-#include "debug_utils.h"
-#include "math_utils.h"
+#include "sound_parameter.h"
 #include "random_number.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
-
-#include "sound_parameter.h"
 
 SoundParameter::SoundParameter()
   : m_type(TypeFixedValue),
@@ -63,7 +57,7 @@ void SoundParameter::Recalculate(float _input)
     case TypeRangedRandom:
     {
       float diff = m_outputUpper - m_outputLower;
-      float random = frand(static_cast<double>(diff));
+      float random = frand(diff);
       m_desiredOutput = m_outputLower + random;
       float smooth = GetSmooth();
       m_output = m_desiredOutput * (1.0f - smooth) + m_output * smooth;
@@ -132,7 +126,7 @@ void SoundParameter::Read(TextReader* _in)
   Recalculate();
 }
 
-void SoundParameter::Write(TextFileWriter* _file, char* _paramName, int _tabs)
+void SoundParameter::Write(TextFileWriter* _file, const char* _paramName, int _tabs)
 {
   for (int i = 0; i < _tabs; ++i)
     _file->printf("\t");

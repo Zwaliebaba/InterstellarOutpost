@@ -156,13 +156,13 @@ void DeformEffect::RenderSpritesBegin(Shader* shader, int deformTextureGl, Textu
 }
 
 // differs from Camera::Get2DScreenPos by viewport, this one returns coords in range 0..1
-static float Get2DScreenPos(const Vector3& _vector, double* _screenX, double* _screenY)
+static float Get2DScreenPos(const Vector3& _vector, float* _screenX, float* _screenY)
 {
-  double outX, outY, outZ;
+  float outX, outY, outZ;
 
   int viewport[4] = {0, 0, 1, 1};
-  double viewMatrix[16];
-  double projMatrix[16];
+  float viewMatrix[16];
+  float projMatrix[16];
   glGetDoublev(GL_MODELVIEW_MATRIX, viewMatrix);
   glGetDoublev(GL_PROJECTION_MATRIX, projMatrix);
   gluProject(_vector.x, _vector.y, _vector.z, viewMatrix, projMatrix, viewport, &outX, &outY, &outZ);

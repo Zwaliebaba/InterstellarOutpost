@@ -3,16 +3,14 @@
 
 class FiltersPageButton : public GameMenuButton
 {
-public:
+  public:
     FiltersPageButton()
-    :   GameMenuButton(UnicodeString())
-    {
-    }
+      : GameMenuButton(UnicodeString()) {}
 
-    void MouseUp()
+    void MouseUp() override
     {
-        GameMenuButton::MouseUp();
-        ((GameMenuWindow *)m_parent)->m_newPage = GameMenuWindow::PageSearchFilters;
+      GameMenuButton::MouseUp();
+      static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageSearchFilters;
     }
 };
 

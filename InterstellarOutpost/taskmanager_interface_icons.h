@@ -53,7 +53,7 @@ class TaskManagerInterfaceIcons : public TaskManagerInterface
     int m_currentMouseScreenZone;
     int m_currentScrollZone;
     float m_screenZoneTimer;
-    double m_taskManagerDownTime;
+    float m_taskManagerDownTime;
 
     bool* m_objectivesChanged;
     TaskManagerParticle m_objectiveParticles[256];

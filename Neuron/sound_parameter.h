@@ -63,7 +63,7 @@ class SoundParameter
     float GetOutput();
 
     void Read(TextReader* _in);
-    void Write(TextFileWriter* _file, char* _paramName, int _tabs);
+    void Write(TextFileWriter* _file, const char* _paramName, int _tabs);
 
     float GetSmooth();	// Currently returns sqrt(m_smooth)
 

@@ -29,7 +29,7 @@ class ServerToClient
     int m_lastKnownSequenceId;
     int m_lastSentSequenceId;
     bool m_caughtUp;
-    double m_lastMessageReceived;
+    float m_lastMessageReceived;
 
     int m_syncErrorSeqId;                   // SeqID where we got out of sync, or -1 if in sync
     int m_disconnected;

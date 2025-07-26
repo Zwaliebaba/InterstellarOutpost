@@ -8,29 +8,31 @@
 
 using std::string;
 
-
 InputDescription::InputDescription()
-: noun(), verb(), pref() {}
+  : noun(),
+    verb(),
+    pref() {}
 
+InputDescription::InputDescription(const InputDescription& _desc)
+  : noun(_desc.noun),
+    verb(_desc.verb),
+    pref(_desc.pref),
+    translated(_desc.translated) {}
 
-InputDescription::InputDescription( InputDescription const &_desc )
-: noun( _desc.noun ), verb( _desc.verb ),
-  pref( _desc.pref ), translated( _desc.translated ) {}
-
-
-InputDescription::InputDescription( string const &_noun, string const &_verb,
-                                    string const &_pref, bool _translated )
-: noun( _noun ), verb( _verb ),
-  pref( _pref ), translated( _translated ) {}
-
+InputDescription::InputDescription(const string& _noun, const string& _verb, const string& _pref, bool _translated)
+  : noun(_noun),
+    verb(_verb),
+    pref(_pref),
+    translated(_translated) {}
 
 void InputDescription::translate()
 {
-	if ( !translated ) {
-		if ( ISLANGUAGEPHRASE( noun.c_str() ) )
-			noun = LANGUAGEPHRASE( noun.c_str() );
-		if ( ISLANGUAGEPHRASE( verb.c_str() ) )
-			verb = LANGUAGEPHRASE( verb.c_str() );
-		translated = true;
-	}
+  if (!translated)
+  {
+    if (ISLANGUAGEPHRASE(noun.c_str()))
+      noun = LANGUAGEPHRASE(noun.c_str());
+    if (ISLANGUAGEPHRASE(verb.c_str()))
+      verb = LANGUAGEPHRASE(verb.c_str());
+    translated = true;
+  }
 }

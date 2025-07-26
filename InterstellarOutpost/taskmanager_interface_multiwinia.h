@@ -21,7 +21,7 @@ class TaskManagerInterfaceMultiwinia : public TaskManagerInterface
     int m_currentMouseScreenZone;
     int m_currentScrollZone;
     float m_screenZoneTimer;
-    double m_taskManagerDownTime;
+    float m_taskManagerDownTime;
 
     void AdvanceScreenZones();
     void AdvanceKeyboardShortcuts();

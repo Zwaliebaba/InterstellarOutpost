@@ -1,36 +1,32 @@
-
 #ifndef _included_staticshape_h
 #define _included_staticshape_h
 
 #include "building.h"
 
-
 class StaticShape : public Building
 {
-public:
-    char    m_shapeName[256];
-    double   m_scale;
+  public:
+    char m_shapeName[256];
+    float m_scale;
 
-public:
     StaticShape();
 
-    void Initialise     ( Building *_template );
-    void SetDetail      ( int _detail );
+    void Initialise(Building* _template) override;
+    void SetDetail(int _detail) override;
 
-    void SetShapeName   ( char *_shapeName );
-    void SetStringId    ( char *_stringId );
+    void SetShapeName(char* _shapeName);
+    void SetStringId(char* _stringId);
 
-    bool Advance();
-    void Render( double _predictionTime );
+    bool Advance() override;
+    void Render(float _predictionTime) override;
 
-    bool DoesSphereHit          (Vector3 const &_pos, double _radius);
-    bool DoesShapeHit           (Shape *_shape, Matrix34 _transform);
-    bool DoesRayHit             (Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                                 double _rayLen=1e10, Vector3 *_pos=NULL, Vector3 *_norm=NULL);        // pos/norm will not always be available
+    bool DoesSphereHit(const Vector3& _pos, float _radius) override;
+    bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;
+    bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen = 1e10, Vector3* _pos = nullptr,
+                    Vector3* _norm = nullptr) override;        // pos/norm will not always be available
 
-    void Read( TextReader *_in, bool _dynamic );
-    void Write( TextWriter *_out );
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 };
-
 
 #endif

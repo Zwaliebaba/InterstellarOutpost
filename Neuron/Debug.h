@@ -35,7 +35,7 @@ namespace Neuron
   void __declspec(noreturn) Fatal(const std::format_string<Types...> _fmt, Types&&... _args)
   {
     const hstring Title = L"Fatal Error";
-    const std::string Content{ vformat(_fmt.get(), std::make_format_args(_args...)) };
+    const std::string Content{vformat(_fmt.get(), std::make_format_args(_args...))};
     const Windows::UI::Popups::MessageDialog dialog(to_hstring(Content), Title);
     std::ignore = dialog.ShowAsync();
 
@@ -47,7 +47,7 @@ namespace Neuron
   void __declspec(noreturn) Fatal(const std::wformat_string<Types...> _fmt, Types&&... _args)
   {
     const hstring Title = L"Fatal Error";
-    const hstring Content{ vformat(_fmt.get(), std::make_wformat_args(_args...)) };
+    const hstring Content{vformat(_fmt.get(), std::make_wformat_args(_args...))};
     const Windows::UI::Popups::MessageDialog dialog(Content, Title);
     std::ignore = dialog.ShowAsync();
 

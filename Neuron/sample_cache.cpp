@@ -66,7 +66,7 @@ void CachedSample::Unlock()
   }
 }
 
-double CachedSample::LastUsedTime() const { return m_lastUsedTime; }
+float CachedSample::LastUsedTime() const { return m_lastUsedTime; }
 
 bool CachedSample::Locked() const { return m_lockedCount > 0; }
 
@@ -163,8 +163,8 @@ void CachedSampleManager::CleanUp()
 CachedSampleManager::CSHashTable::iterator CachedSampleManager::PickSampleToEvict()
 {
   // Choose a sample to evict based on least recently used
-  double timeNow = GetHighResTime();
-  double bestLastUsedTime = timeNow;
+  float timeNow = GetHighResTime();
+  float bestLastUsedTime = timeNow;
 
   auto end = m_cache.end();
   auto bestSampleIndex = end;

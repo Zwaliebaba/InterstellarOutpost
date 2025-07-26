@@ -1,35 +1,35 @@
 #include "pch.h"
-#include "unicode_text_stream_reader.h"
+#include "global_world.h"
+#include "Canvas.h"
+#include "app.h"
+#include "building.h"
+#include "camera.h"
 #include "debug_utils.h"
 #include "filesys_utils.h"
-#include "input.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "string_utils.h"
-#include "targetcursor.h"
-#include "text_file_writer.h"
-#include "text_renderer.h"
-#include "text_stream_readers.h"
-#include "vector3.h"
-#include "eclipse.h"
-#include "global_world.h"
-#include "app.h"
-#include "camera.h"
 #include "global_internet.h"
+#include "input.h"
 #include "landscape.h"
+#include "language_table.h"
 #include "level_file.h"
 #include "location.h"
 #include "main.h"
+#include "math_utils.h"
+#include "profiler.h"
+#include "random_number.h"
 #include "renderer.h"
+#include "resource.h"
 #include "script.h"
-#include "user_input.h"
+#include "shape.h"
+#include "string_utils.h"
+#include "targetcursor.h"
 #include "taskmanager_interface.h"
-#include "building.h"
+#include "text_file_writer.h"
+#include "text_renderer.h"
+#include "text_stream_readers.h"
 #include "trunkport.h"
+#include "unicode_text_stream_reader.h"
+#include "user_input.h"
+#include "vector3.h"
 
 GlobalLocation::GlobalLocation()
   : m_id(-1),
@@ -158,8 +158,7 @@ bool GlobalEventCondition::Evaluate()
     case NeverTrue:
       return false;
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
   }
 
   return false;
@@ -248,8 +247,7 @@ void GlobalEventAction::Write(TextWriter* _out)
       _out->printf("%s", locationName);
       break;
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
   }
 
   _out->printf("\n");
@@ -314,8 +312,7 @@ void GlobalEventAction::Execute()
       break;
     }
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
   }
 }
 
@@ -470,7 +467,7 @@ void GlobalEvent::Write(TextWriter* _out)
 
 GlobalResearch::GlobalResearch()
   : m_researchPoints(0),
-    m_researchTimer(0.0)
+    m_researchTimer(0.0f)
 {
   for (int i = 0; i < NumResearchItems; ++i)
   {
@@ -536,9 +533,7 @@ void GlobalResearch::EvaluateLevel(int _type)
       strlwr(sepStringId);
 
       if (currentLevel > 0)
-      {
-        g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearchUpgrade, _type, 4.0);
-      }
+        g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearchUpgrade, _type, 4.0f);
     }
   }
 }
@@ -548,9 +543,7 @@ void GlobalResearch::SetCurrentResearch(int _type)
   int currentLevel = m_researchLevel[_type];
 
   if (currentLevel == 4)
-  {
     return;
-  }
 
   if (m_currentResearch != _type)
   {
@@ -569,7 +562,7 @@ void GlobalResearch::AdvanceResearch()
   if (m_researchPoints > 0 && CurrentLevel(m_currentResearch) < 4)
   {
     m_researchTimer -= g_advanceTime;
-    if (m_researchTimer <= 0.0)
+    if (m_researchTimer <= 0.0f)
     {
       m_researchTimer = GLOBALRESEARCH_TIMEPERPOINT;
       IncreaseProgress(1);
@@ -757,7 +750,7 @@ void SphereWorld::AddLocation(int _locationId)
 
   int oldNumLocations = m_numLocations;
   m_numLocations = _locationId + 1;
-  auto newSpirits = new LList<double>[m_numLocations];
+  auto newSpirits = new LList<float>[m_numLocations];
 
   // Initialise the spirits for the new worlds.
   for (int locationId = 0; locationId < m_numLocations; ++locationId)
@@ -777,7 +770,7 @@ void SphereWorld::AddLocation(int _locationId)
         {
           for (int i = 0; i < 60; ++i)
           {
-            double value = frand();
+            float value = frand();
             newSpirits[locationId].PutData(value);
           }
         }
@@ -785,7 +778,7 @@ void SphereWorld::AddLocation(int _locationId)
         {
           for (int i = 0; i < 10; ++i)
           {
-            double value = frand();
+            float value = frand();
             newSpirits[locationId].PutData(value);
           }
         }
@@ -836,27 +829,27 @@ void SphereWorld::RenderSpirits()
     {
       bool isReceiver = (strcmp(location->m_name, "receiver") == 0);
 
-      if (isReceiver && frand(30) < 1.0)
-        m_spirits[locationId].PutDataAtStart(0.0);
-      else if (!isReceiver && frand(300) < 1.0)
-        m_spirits[locationId].PutDataAtStart(1.0);
+      if (isReceiver && frand(30) < 1.0f)
+        m_spirits[locationId].PutDataAtStart(0.0f);
+      else if (!isReceiver && frand(300) < 1.0f)
+        m_spirits[locationId].PutDataAtStart(1.0f);
 
-      if (location->m_numSpirits > 0 && frand(20) < 1.0)
+      if (location->m_numSpirits > 0 && frand(20) < 1.0f)
       {
-        m_spirits[locationId].PutDataAtStart(1.0);
+        m_spirits[locationId].PutDataAtStart(1.0f);
         location->m_numSpirits--;
       }
 
       for (int i = 0; i < m_spirits[locationId].Size(); ++i)
       {
-        double* thisSpirit = m_spirits[locationId].GetPointer(i);
+        float* thisSpirit = m_spirits[locationId].GetPointer(i);
 
         if (isReceiver)
           *thisSpirit += g_advanceTime * 0.02;
         else
           *thisSpirit -= g_advanceTime * 0.02;
 
-        if (*thisSpirit >= 1.0 || *thisSpirit <= 0.0)
+        if (*thisSpirit >= 1.0 || *thisSpirit <= 0.0f)
         {
           m_spirits[locationId].RemoveData(i);
           --i;
@@ -888,23 +881,23 @@ void SphereWorld::RenderSpirits()
     {
       for (int i = 0; i < m_spirits[locationId].Size(); ++i)
       {
-        double* thisSpirit = m_spirits[locationId].GetPointer(i);
+        float* thisSpirit = m_spirits[locationId].GetPointer(i);
 
         Vector3 fromPos = g_app->m_globalWorld->GetLocationPosition(locationId);
 
-        double alphaValue = *thisSpirit * 3.0;
-        if (alphaValue > 1.0)
+        float alphaValue = *thisSpirit * 3.0;
+        if (alphaValue > 1.0f)
           alphaValue = 1.0;
 
         Vector3 position = fromPos * (*thisSpirit);
-        double timeOffset = g_gameTime / 2.0;
-        double posOffset = 1000;
+        float timeOffset = g_gameTime / 2.0;
+        float posOffset = 1000;
 
         position.x += sin(*thisSpirit * 14 + timeOffset) * posOffset;
         position.y += sin(*thisSpirit * 15 + timeOffset) * posOffset;
         position.z += sin(*thisSpirit * 16 + timeOffset) * posOffset;
 
-        double scale = 0.4;
+        float scale = 0.4;
 
         glColor4f(0.6, 0.2, 0.1, alphaValue);
         glTexCoord2f(0.5, 0.5);
@@ -926,7 +919,7 @@ void SphereWorld::RenderSpirits()
         glTexCoord2f(0.5, 0.5);
         glVertex3dv((position - camRight * 100 * scale).GetData());
 
-        glColor4f(0.6, 0.2, 0.1, alphaValue / 4.0);
+        glColor4f(0.6, 0.2, 0.1, alphaValue / 4.0f);
         glTexCoord2i(0, 0);
         glVertex3dv((position + camUp * 6000 * scale).GetData());
         glTexCoord2i(1, 0);
@@ -962,9 +955,9 @@ void SphereWorld::RenderWorldShape()
   glEnable(GL_LIGHTING);
   glEnable(GL_LIGHT0);
 
-  double spec = 0.5;
-  double diffuse = 1.0;
-  double amb = 0.0;
+  float spec = 0.5;
+  float diffuse = 1.0;
+  float amb = 0.0;
   GLfloat materialShininess[] = {10.0};
   GLfloat materialSpecular[] = {spec, spec, spec, 1.0};
   GLfloat materialDiffuse[] = {diffuse, diffuse, diffuse, 1.0};
@@ -976,7 +969,7 @@ void SphereWorld::RenderWorldShape()
   glMaterialfv(GL_FRONT, GL_AMBIENT, ambCol);
 
   glPushMatrix();
-  glScalef(120.0, 120.0, 120.0);
+  glScalef(120.0, 120.0, 120.0f);
   glEnable(GL_NORMALIZE);
 
   glEnable(GL_BLEND);
@@ -1028,7 +1021,7 @@ void SphereWorld::RenderTrunkLinks()
         Vector3 toPos = g_app->m_globalWorld->GetLocationPosition(building->m_link);
 
         if (building->m_online)
-          glColor4f(0.4, 0.3, 1.0, 1.0);
+          glColor4f(0.4, 0.3, 1.0, 1.0f);
         else
           glColor4f(0.4, 0.3, 1.0, 0.4);
 
@@ -1065,7 +1058,7 @@ void SphereWorld::RenderHeaven()
   // Render the central repository of spirits
 
   glPushMatrix();
-  glScalef(120.0, 120.0, 120.0);
+  glScalef(120.0, 120.0, 120.0f);
 
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
@@ -1080,9 +1073,9 @@ void SphereWorld::RenderHeaven()
 
   for (int i = 0; i < 50; ++i)
   {
-    Vector3 pos(sin(i/g_gameTime+i) * 20, sin(g_gameTime+i) * i, cos(i/g_gameTime+i) * 20);
+    Vector3 pos(sin(i / g_gameTime + i) * 20, sin(g_gameTime + i) * i, cos(i / g_gameTime + i) * 20);
 
-    double size = i;
+    float size = i;
 
     glColor4f(0.6, 0.2, 0.1, 0.9);
 
@@ -1164,7 +1157,7 @@ void SphereWorld::RenderIslands()
   Vector3 camUp = g_app->m_camera->GetUp();
 
   //    glColor4f       ( 1.0, 1.0, 1.0, 1.0 );
-  glColor4f(0.6, 0.2, 0.1, 1.0);
+  glColor4f(0.6, 0.2, 0.1, 1.0f);
   glDisable(GL_DEPTH_TEST);
   glDepthMask(false);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -1182,7 +1175,7 @@ void SphereWorld::RenderIslands()
       Vector3 islandPos = g_app->m_globalWorld->GetLocationPosition(loc->m_id);
 
       int numRedraws = 5;
-      if (!loc->m_missionCompleted && stricmp(loc->m_missionFilename, "null") != 0 && fmodf(g_gameTime, 1.0) < 0.7)
+      if (!loc->m_missionCompleted && stricmp(loc->m_missionFilename, "null") != 0 && fmodf(g_gameTime, 1.0f) < 0.7)
         numRedraws = 10;
 
       for (int j = 0; j <= numRedraws; ++j)
@@ -1210,7 +1203,7 @@ void SphereWorld::RenderIslands()
   //
   // Render the islands names
 
-  glColor4f(1.0, 1.0, 1.0, 1.0);
+  glColor4f(1.0, 1.0, 1.0, 1.0f);
 
   for (int i = 0; i < g_app->m_globalWorld->m_locations.Size(); ++i)
   {
@@ -1222,11 +1215,11 @@ void SphereWorld::RenderIslands()
       g_app->m_globalWorld->GetLocationNameTranslated(loc->m_id, islandName);
       islandName.StrUpr();
 
-      double size = 5.0 * sqrt(( g_app->m_camera->GetPos() - islandPos ).Mag());
+      float size = 5.0 * sqrt((g_app->m_camera->GetPos() - islandPos).Mag());
       size = 1000.0;
 
       g_gameFont.SetRenderShadow(true);
-      glColor4f(0.7, 0.7, 0.7, 0.0);
+      glColor4f(0.7, 0.7, 0.7, 0.0f);
       g_gameFont.DrawText3DCentre(islandPos + camUp * size * 1.5, size * 3.0, islandName);
 
       if (g_app->m_editing)
@@ -1239,9 +1232,9 @@ void SphereWorld::RenderIslands()
       islandPos += camRight * size * 0.1;
 
       g_gameFont.SetRenderShadow(false);
-      glColor4f(1.0, 1.0, 1.0, 1.0);
+      glColor4f(1.0, 1.0, 1.0, 1.0f);
       if (stricmp(loc->m_missionFilename, "null") == 0)
-        glColor4f(0.5, 0.5, 0.5, 1.0);
+        glColor4f(0.5, 0.5, 0.5, 1.0f);
 
       g_gameFont.DrawText3DCentre(islandPos + camUp * size * 1.5, size * 3.0, islandName);
 
@@ -1396,7 +1389,7 @@ void GlobalWorld::Advance()
     {
       Vector3 rayStart, rayDir;
       g_app->m_camera->GetClickRay(g_target->X(), g_target->Y(), &rayStart, &rayDir);
-      int locId = LocationHit(rayStart, rayDir, 10000.0);
+      int locId = LocationHit(rayStart, rayDir, 10000.0f);
       if (locId != -1)
       {
         // We're close to a location, but not there, so drag the pointer towards it
@@ -1441,9 +1434,9 @@ void GlobalWorld::Render()
 
 // Returns the ID of the location the line intersects. Returns -1 if line
 // does not intersect any location
-int GlobalWorld::LocationHit(const Vector3& _pos, const Vector3& _dir, double locationRadius)
+int GlobalWorld::LocationHit(const Vector3& _pos, const Vector3& _dir, float locationRadius)
 {
-  //double locationRadius = 5000.0;
+  //float locationRadius = 5000.0;
 
   for (int i = 0; i < m_locations.Size(); ++i)
   {
@@ -1833,7 +1826,7 @@ void GlobalWorld::LoadGame(const char* _filename)
           if (!building->m_dynamic)
           {
             DebugTrace("%s found on level %s should be dynamic (otherwise save games wont work)\n",
-                        Building::GetTypeName(building->m_type), GetLocationName(loc->m_id));
+                       Building::GetTypeName(building->m_type), GetLocationName(loc->m_id));
           }
         }
       }
@@ -1957,9 +1950,9 @@ void GlobalWorld::LoadLocations(const char* _filename)
       continue;
 
     int locIndex = atoi(in->GetNextToken());
-    double posX = atof(in->GetNextToken());
-    double posY = atof(in->GetNextToken());
-    double posZ = atof(in->GetNextToken());
+    float posX = atof(in->GetNextToken());
+    float posY = atof(in->GetNextToken());
+    float posZ = atof(in->GetNextToken());
 
     GlobalLocation* location = GetLocation(locIndex);
     if (location)
@@ -2046,7 +2039,7 @@ void GlobalWorld::TransferSpirits(int _locationId)
     int spiritCount = location->m_numSpirits + remainingSpirits / 2;
     location->m_numSpirits = remainingSpirits / 2;
 
-    double position = 1.0;
+    float position = 1.0;
     for (int i = 0; i < spiritCount; ++i)
     {
       m_sphereWorld->m_spirits[_locationId].PutDataAtStart(position);
@@ -2079,15 +2072,15 @@ void GlobalWorld::SetupFog()
   float fog = 0.1;
   float fogCol[] = {fog, fog, fog, fog};
 
-  glFogf(GL_FOG_DENSITY, 1.0);
-  glFogf(GL_FOG_START, 0.0);
-  glFogf(GL_FOG_END, 19000.0);
+  glFogf(GL_FOG_DENSITY, 1.0f);
+  glFogf(GL_FOG_START, 0.0f);
+  glFogf(GL_FOG_END, 19000.0f);
   glFogfv(GL_FOG_COLOR, fogCol);
   glFogi(GL_FOG_MODE, GL_LINEAR);
   //glEnable    (GL_FOG);
 }
 
-double GlobalWorld::GetSize()
+float GlobalWorld::GetSize()
 {
   if (g_app->m_location)
     return g_app->m_location->m_landscape.GetWorldSizeX();

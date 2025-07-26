@@ -1,36 +1,36 @@
 #ifndef _included_dropship_h
 #define _included_dropship_h
 
-#include "worldobject.h"
 #include "entity.h"
+#include "worldobject.h"
 
 class DropShip : public Entity
 {
-public:
+  public:
     enum
     {
-        DropShipStateArriving,
-        DropShipStateDropping,
-        DropShipStateLeaving
+      DropShipStateArriving,
+      DropShipStateDropping,
+      DropShipStateLeaving
     };
 
-    Vector3     m_waypoint;
-    int         m_state;
-    int         m_numPassengers;
-    double       m_scale;
-    double       m_speed;
+    Vector3 m_waypoint;
+    int m_state;
+    int m_numPassengers;
+    float m_scale;
+    float m_speed;
     WorldObjectId m_lastDrop;
 
     DropShip();
 
-    bool Advance( Unit *_unit );
-    void Render( double _predictionTime );
-    void RenderBeam( double _predictionTime );
+    bool Advance(Unit* _unit) override;
+    void Render(float _predictionTime) override;
+    void RenderBeam(float _predictionTime);
 
-    void SetWaypoint( const Vector3 _waypoint );
+    void SetWaypoint(Vector3 _waypoint) override;
     bool AdvanceToTargetPos();
 
-    bool ChangeHealth( int _amount, int _damageType = DamageTypeUnresistable );
+    bool ChangeHealth(int _amount, int _damageType = DamageTypeUnresistable) override;
 };
 
 #endif

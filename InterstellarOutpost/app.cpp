@@ -190,7 +190,7 @@ void App::Initialise()
 
   // Load resources
 
-  double start = GetHighResTime();
+  float start = GetHighResTime();
 
   InitLanguage();
 
@@ -401,12 +401,6 @@ void App::SetLanguage(const char* _language, bool _test)
     delete modLangFile;
     newLangTable->ParseLanguageFile(langFilename);
   }
-  //
-  // Load fonts if they exist
-#ifdef TARGET_MSVC
-  void PrintAvailableMemory();
-  PrintAvailableMemory();
-#endif
 
   DebugTrace("Loading fonts\n");
 

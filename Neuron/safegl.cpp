@@ -1,11 +1,11 @@
 #include "pch.h"
-#include "net_lib.h"
 #include "app.h"
+#include "net_lib.h"
 
 NetMutex g_openGLMutex;
 
 #undef glNewList
-void safeGlNewList( GLuint list, GLenum mode )
+void safeGlNewList(GLuint list, GLenum mode)
 {
 #ifndef USE_DIRECT3D
 	if( NetGetCurrentThreadId() != g_app->m_mainThreadId )
@@ -14,14 +14,13 @@ void safeGlNewList( GLuint list, GLenum mode )
 	}
 #endif
 
-	g_openGLMutex.Lock();
-	glNewList( list, mode );
+  g_openGLMutex.Lock();
+  glNewList(list, mode);
 }
 
 #undef glEndList
 void safeGlEndList()
 {
-	glEndList();
-	g_openGLMutex.Unlock();
+  glEndList();
+  g_openGLMutex.Unlock();
 }
-

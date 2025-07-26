@@ -1,21 +1,21 @@
 #include "pch.h"
-#include "random_number.h"
-#include <windows.h>
-#include <stdio.h>
-#include <stdarg.h>
-#include <time.h>
-#include <stdlib.h>
+#include "Canvas.h"
 #include <assert.h>
-#include "eclipse.h"
-#include "llist.h"
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#include <windows.h>
 #include "debug_utils.h"
+#include "llist.h"
+#include "random_number.h"
 
 // ============================================================================
 
 static LList<EclWindow*> windows;
 
-static void (*clearDraw)(int, int, int, int) = NULL;
-static void (*tooltipCallback)(EclWindow*, EclButton*) = NULL;
+static void (*clearDraw)(int, int, int, int) = nullptr;
+static void (*tooltipCallback)(EclWindow*, EclButton*) = nullptr;
 
 static LList<DirtyRect*> dirtyrects;
 
@@ -76,7 +76,8 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
   mouseY = _mouseY;
 
   EclWindow* currentHighlightedWindow = EclGetWindow(mouseX, mouseY);
-  if (currentHighlightedWindow) { EclDirtyWindow(currentHighlightedWindow); }
+  if (currentHighlightedWindow)
+    EclDirtyWindow(currentHighlightedWindow);
 
   if (!_lmb && !lmb && !_rmb && !rmb)                        // No buttons changed, mouse move only
   {
@@ -108,7 +109,7 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
           strcpy(currentButton, "None");
           EclDirtyWindow(currentWindow);
           if (tooltipCallback)
-            tooltipCallback(NULL, NULL);
+            tooltipCallback(nullptr, nullptr);
         }
       }
     }
@@ -118,7 +119,7 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
       {
         strcpy(currentButton, "None");
         if (tooltipCallback)
-          tooltipCallback(NULL, NULL);
+          tooltipCallback(nullptr, nullptr);
       }
     }
   }
@@ -176,7 +177,8 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
       {
         EclButton* button = window->GetButton(mouseX - window->m_x, mouseY - window->m_y);
 
-        if (button) { button->MouseDown(); }
+        if (button)
+          button->MouseDown();
         else
         {
           if (strcmp(currentButton, "None") == 0)
@@ -211,9 +213,7 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
             else
             {
               if (window->m_movable)
-              {
                 EclSetWindowPosition(mouseDownWindow, mouseX - mouseDownWindowX, mouseY - mouseDownWindowY);
-              }
             }
           }
         }
@@ -240,7 +240,8 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
         EclRemovePopup();
       }
     }
-    else { EclRemovePopup(); }
+    else
+      EclRemovePopup();
   }
 
   if (_rmb && !rmb)
@@ -260,7 +261,8 @@ void EclUpdateMouse(int _mouseX, int _mouseY, bool _lmb, bool _rmb)
 void EclUpdateKeyboard(int keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii)
 {
   EclWindow* currentWindow = EclGetWindow(windowFocus);
-  if (currentWindow) { currentWindow->Keypress(keyCode, shift, ctrl, alt, ascii); }
+  if (currentWindow)
+    currentWindow->Keypress(keyCode, shift, ctrl, alt, ascii);
 }
 
 void EclRegisterTooltipCallback(void (*_callback)(EclWindow*, EclButton*)) { tooltipCallback = _callback; }
@@ -281,7 +283,8 @@ void EclRender()
       maximised->Render(true);
       maximiseRender = true;
     }
-    else { EclUnMaximise(); }
+    else
+      EclUnMaximise();
   }
 
   if (!maximiseRender)
@@ -338,9 +341,7 @@ char* EclGetCurrentClickedButton()
 {
   if (lmb)
     return currentButton;
-
-  else
-    return "None";
+  return "None";
 }
 
 char* EclGenerateUniqueWindowName(char* name)
@@ -370,13 +371,13 @@ void EclRegisterWindow(EclWindow* window, EclWindow* parent)
     int left = screenW / 2 - parent->m_x;
     int above = screenH / 2 - parent->m_y;
     if (left > window->m_w / 2)
-      window->m_x = int(parent->m_x + parent->m_w * (float)AppRandom() / (float)APP_RAND_MAX);
+      window->m_x = static_cast<int>(parent->m_x + parent->m_w * (float)AppRandom() / (float)APP_RAND_MAX);
     else
-      window->m_x = int(parent->m_x - window->m_w * (float)AppRandom() / (float)APP_RAND_MAX);
+      window->m_x = static_cast<int>(parent->m_x - window->m_w * (float)AppRandom() / (float)APP_RAND_MAX);
     if (above > window->m_h / 2)
-      window->m_y = int(parent->m_y + parent->m_h * (float)AppRandom() / (float)APP_RAND_MAX);
+      window->m_y = static_cast<int>(parent->m_y + parent->m_h * (float)AppRandom() / (float)APP_RAND_MAX);
     else
-      window->m_y = int(parent->m_y - window->m_h / 2 * (float)AppRandom() / (float)APP_RAND_MAX);
+      window->m_y = static_cast<int>(parent->m_y - window->m_h / 2 * (float)AppRandom() / (float)APP_RAND_MAX);
   }
 
   window->MakeAllOnScreen();
@@ -395,7 +396,8 @@ void EclRegisterPopup(EclWindow* window)
 
 void EclRemovePopup()
 {
-  if (EclGetWindow(popupWindow)) { EclRemoveWindow(popupWindow); }
+  if (EclGetWindow(popupWindow))
+    EclRemoveWindow(popupWindow);
   strcpy(popupWindow, "None");
 }
 
@@ -408,9 +410,11 @@ void EclRemoveWindow(const char* name)
     EclDirtyRectangle(window->m_x, window->m_y, window->m_w, window->m_h);
     windows.RemoveData(index);
 
-    if (strcmp(mouseDownWindow, name) == 0) { strcpy(mouseDownWindow, "None"); }
+    if (strcmp(mouseDownWindow, name) == 0)
+      strcpy(mouseDownWindow, "None");
 
-    if (strcmp(windowFocus, name) == 0) { strcpy(windowFocus, "None"); }
+    if (strcmp(windowFocus, name) == 0)
+      strcpy(windowFocus, "None");
 
     delete window;
   }
@@ -459,10 +463,7 @@ void EclBringWindowToFront(char* name)
   else {}
 }
 
-bool EclMouseInWindow(const EclWindow* window)
-{
-  return (EclGetWindow(mouseX, mouseY) == window);
-}
+bool EclMouseInWindow(const EclWindow* window) { return (EclGetWindow(mouseX, mouseY) == window); }
 
 bool EclMouseInButton(const EclWindow* window, const EclButton* button)
 {
@@ -491,8 +492,9 @@ int EclGetWindowIndex(const char* name)
 EclWindow* EclGetWindow(const char* name)
 {
   int index = EclGetWindowIndex(name);
-  if (index == -1) { return NULL; }
-  else { return windows.GetData(index); }
+  if (index == -1)
+    return nullptr;
+  return windows.GetData(index);
 }
 
 EclWindow* EclGetWindow(int x, int y)
@@ -500,10 +502,11 @@ EclWindow* EclGetWindow(int x, int y)
   for (int i = 0; i < windows.Size(); ++i)
   {
     EclWindow* window = windows.GetData(i);
-    if (x >= window->m_x && x <= window->m_x + window->m_w && y >= window->m_y && y <= window->m_y + window->m_h) { return window; }
+    if (x >= window->m_x && x <= window->m_x + window->m_w && y >= window->m_y && y <= window->m_y + window->m_h)
+      return window;
   }
 
-  return NULL;
+  return nullptr;
 }
 
 void EclMaximiseWindow(char* name)
@@ -544,7 +547,7 @@ int EclGetAccurateTime()
 {
 #if defined(WIN32)
 
-	return GetTickCount ();
+  return GetTickCount();
 
 #else
 
@@ -585,7 +588,8 @@ void EclRegisterClearFunction(void (*_clearDraw)(int, int, int, int)) { clearDra
 void EclDirtyWindow(char* name)
 {
   EclWindow* window = EclGetWindow(name);
-  if (window) { EclDirtyWindow(window); }
+  if (window)
+    EclDirtyWindow(window);
   else {}
 }
 
@@ -602,7 +606,7 @@ void EclDirtyWindow(EclWindow* window)
 
 void EclDirtyRectangle(int x, int y, int w, int h)
 {
-  DirtyRect* dr = new DirtyRect(x, y, w, h);
+  auto dr = new DirtyRect(x, y, w, h);
   dirtyrects.PutData(dr);
 
   for (int i = 0; i < windows.Size(); ++i)
@@ -641,11 +645,13 @@ bool EclRectangleOverlap(int x1, int y1, int w1, int h1, int x2, int y2, int w2,
 
   if (maxtop <= minbottom && maxleft <= minright)
     return true;
-
-  else
-    return false;
+  return false;
 }
 
 char* EclGetCurrentFocus() { return windowFocus; }
 
-void EclSetCurrentFocus(char* name) { if (strlen(name) < SIZE_ECLWINDOW_NAME) { strcpy(windowFocus, name); } }
+void EclSetCurrentFocus(char* name)
+{
+  if (strlen(name) < SIZE_ECLWINDOW_NAME)
+    strcpy(windowFocus, name);
+}

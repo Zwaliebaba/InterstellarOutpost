@@ -15,7 +15,7 @@ class Tentacle : public Entity
 
     int m_state;
 
-    double m_size;
+    float m_size;
     WorldObjectId m_next;                         // Guy infront of me
     WorldObjectId m_prev;                         // Guy behind me
 
@@ -25,7 +25,7 @@ class Tentacle : public Entity
 
     LList<Vector3> m_rotationHistory;
 
-    double m_idleTimer;
+    float m_idleTimer;
 
     Vector3 m_previousVel;
     int m_positionId;
@@ -50,8 +50,8 @@ class Tentacle : public Entity
     void Begin() override;
     bool Advance(Unit* _unit) override;
     bool ChangeHealth(int _amount, int _damageType = DamageTypeUnresistable) override;
-    void Render(double _predictionTime) override;
-    bool RenderPixelEffect(double _predictionTime) override;
+    void Render(float _predictionTime) override;
+    bool RenderPixelEffect(float _predictionTime) override;
 
     bool IsInView() override;
 

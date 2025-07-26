@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "multiwinia_filedialog.h"
+#include "Canvas.h"
 #include "app.h"
-#include "eclipse.h"
 #include "filesys_utils.h"
 #include "game_menu.h"
 #include "hi_res_time.h"
@@ -44,12 +44,12 @@ class MultiwiniaFileButton : public DarwiniaButton
 {
   public:
     int m_index;
-    double m_lastClickTime;
+    float m_lastClickTime;
 
     MultiwiniaFileButton(int _index)
       : DarwiniaButton(),
         m_index(_index),
-        m_lastClickTime(-1.0) {}
+        m_lastClickTime(-1.0f) {}
 
     void MouseUp() override
     {
@@ -59,8 +59,8 @@ class MultiwiniaFileButton : public DarwiniaButton
       if (fd->m_files.size() > index)
         fd->FileClicked(index);
 
-      double timeNow = GetHighResTime();
-      double delta = timeNow - m_lastClickTime;
+      float timeNow = GetHighResTime();
+      float delta = timeNow - m_lastClickTime;
       if (delta < 0.2)
       {
         auto ok = static_cast<MultiwiniaFileOKButton*>(fd->GetButton("dialog_ok"));
@@ -182,8 +182,8 @@ void MultiwiniaFileDialog::Create()
   int numRows = 10;
 
   int scrollbarW = buttonH / 2.0f;
-  int scrollbarX = leftX + leftW - (scrollbarW + 10); 
-  int scrollbarY = y + buttonH; 
+  int scrollbarX = leftX + leftW - (scrollbarW + 10);
+  int scrollbarY = y + buttonH;
   int scrollbarH = (leftH - (buttonH * 1.5f)) - (buttonH * 7);
 
   m_scrollBar = new ScrollBar(this);
@@ -280,8 +280,10 @@ void MultiwiniaFileDialog::FileClicked(int index)
 int MultiwiniaFileDialog::IsFileSelected(int index)
 {
   for (int i = 0; i < m_selected.Size(); ++i)
+  {
     if (m_selected[i] == index)
       return i;
+  }
 
   return -1;
 }

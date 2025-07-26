@@ -1,31 +1,30 @@
 #include "pch.h"
 
-#include <math.h>
 #include <float.h>
+#include <math.h>
 
-#include "vector2.h"
 #include "vector3.h"
 #include "math_utils.h"
 #include "random_number.h"
+#include "vector2.h"
 
+const Vector3 g_upVector(0.0, 1.0, 0.0f);
+const Vector3 g_zeroVector(0.0, 0.0, 0.0f);
 
-Vector3 const g_upVector(0.0, 1.0, 0.0);
-Vector3 const g_zeroVector(0.0, 0.0, 0.0);
-
-double FromRand(const RandomFloat &frandWrapper)
+float FromRand(const RandomFloat& frandWrapper)
 {
 #ifdef TRACK_SYNC_RAND
-	return DebugSyncFrand((char *)frandWrapper.file, frandWrapper.line, 0.0, frandWrapper.v);
+  return DebugSyncFrand(frandWrapper.file, frandWrapper.line, 0.0, frandWrapper.v);
 #else
 	return _syncfrand(frandWrapper.v);
 #endif
 }
 
-double FromRand(const SymmetricRandomFloat &sfrandWrapper)
+float FromRand(const SymmetricRandomFloat& sfrandWrapper)
 {
 #ifdef TRACK_SYNC_RAND
-	double val = sfrandWrapper.v;
-	return DebugSyncFrand((char *)sfrandWrapper.file, sfrandWrapper.line, -val/2.0, val/2.0);
+  float val = sfrandWrapper.v;
+  return DebugSyncFrand(sfrandWrapper.file, sfrandWrapper.line, -val / 2.0, val / 2.0f);
 #else
 	return _syncsfrand(sfrandWrapper.v);
 #endif
@@ -35,58 +34,38 @@ double FromRand(const SymmetricRandomFloat &sfrandWrapper)
 //  Public Functions
 // ******************
 
-void Vector3::RotateAroundX(double _angle)
-{
-    FastRotateAround(Vector3(1,0,0), _angle);
-}
+void Vector3::RotateAroundX(float _angle) { FastRotateAround(Vector3(1, 0, 0), _angle); }
 
+void Vector3::RotateAroundY(float _angle) { FastRotateAround(g_upVector, _angle); }
 
-void Vector3::RotateAroundY(double _angle)
-{
-    FastRotateAround(g_upVector, _angle);
-}
-
-
-void Vector3::RotateAroundZ(double _angle)
-{
-    FastRotateAround(Vector3(0,0,1), _angle);
-}
-
+void Vector3::RotateAroundZ(float _angle) { FastRotateAround(Vector3(0, 0, 1), _angle); }
 
 // *** FastRotateAround
 // ASSUMES that _norm is normalised
-void Vector3::FastRotateAround(Vector3 const &_norm, double _angle)
+void Vector3::FastRotateAround(const Vector3& _norm, float _angle)
 {
-	double dot = (*this) * _norm;
-	Vector3 a = _norm * dot;
-	Vector3 n1 = *this - a;
-	Vector3 n2 = _norm ^ n1;
-	double s = (double)sin( _angle );
-	double c = (double)cos( _angle );
+  float dot = (*this) * _norm;
+  Vector3 a = _norm * dot;
+  Vector3 n1 = *this - a;
+  Vector3 n2 = _norm ^ n1;
+  float s = sin(_angle);
+  float c = cos(_angle);
 
-	*this = a + c*n1 + s*n2;
+  *this = a + c * n1 + s * n2;
 }
 
-
-void Vector3::RotateAround(Vector3 const &_axis)
+void Vector3::RotateAround(const Vector3& _axis)
 {
-	double angle = _axis.MagSquared();
-	if (angle < 1e-8) return;
-	angle = sqrt(angle);
-	Vector3 norm(_axis / angle);
-	FastRotateAround(norm, angle);
+  float angle = _axis.MagSquared();
+  if (angle < 1e-8)
+    return;
+  angle = sqrt(angle);
+  Vector3 norm(_axis / angle);
+  FastRotateAround(norm, angle);
 }
-
 
 // *** Operator ==
-bool Vector3::operator == (Vector3 const &b) const
-{
-	return Compare(b);
-}
-
+bool Vector3::operator ==(const Vector3& b) const { return Compare(b); }
 
 // *** Operator !=
-bool Vector3::operator != (Vector3 const &b) const
-{
-	return !Compare(b);
-}
+bool Vector3::operator !=(const Vector3& b) const { return !Compare(b); }

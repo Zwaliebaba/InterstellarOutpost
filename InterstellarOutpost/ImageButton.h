@@ -5,13 +5,11 @@
 
 class ImageButton : public DarwiniaButton
 {
-public:
-    char *m_filename;
-    bool    m_border;
-public:
-    ImageButton(const char *_filename );
-    void Render( int realX, int realY, bool highlighted, bool clicked );
-
+  public:
+    char* m_filename;
+    bool m_border;
+    ImageButton(const char* _filename);
+    void Render(int realX, int realY, bool highlighted, bool clicked) override;
 };
 
 #endif

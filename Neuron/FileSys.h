@@ -1,7 +1,7 @@
 #pragma once
 
 #if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-constexpr std::wstring_view BaseDirectory{ L"Assets" };
+constexpr std::wstring_view BaseDirectory{L"Assets"};
 #else
 constexpr std::wstring_view BaseDirectory {L"C:\\Users\\zwali\\source\\InterstellarOutpost\\InterstellarOutpost\\Assets\\"};
 #endif
@@ -14,14 +14,19 @@ namespace Neuron
   {
     public:
       [[nodiscard]] static const hstring& GetSubDirectory() { return sm_directory; }
-      [[nodiscard]] static hstring GetSubDirectoryA() { return L"C:\\Users\\zwali\\source\\InterstellarOutpost\\InterstellarOutpost\\Assets\\"; }
+
+      [[nodiscard]] static hstring GetSubDirectoryA()
+      {
+        return L"C:\\Users\\zwali\\source\\InterstellarOutpost\\InterstellarOutpost\\Assets\\";
+      }
+
       static void SetSubdirectory(const hstring& _subdir = L"");
 
     protected:
-    inline static hstring sm_directory{ BaseDirectory };
+      inline static hstring sm_directory{BaseDirectory};
 
-    inline static bool sm_dirChange = { false };
-    inline static Windows::Storage::StorageFolder sm_folder = { nullptr };
+      inline static bool sm_dirChange = {false};
+      inline static Windows::Storage::StorageFolder sm_folder = {nullptr};
   };
 
   class BinaryFile : public FileSys

@@ -1,33 +1,30 @@
-
 #ifndef _included_prefsotherwindow_h
 #define _included_prefsotherwindow_h
 
 #include "darwinia_window.h"
 #include "mainmenus.h"
 
-
 class PrefsOtherWindow : public GameOptionsWindow
 {
-public:
-    int     m_helpEnabled;
-	int		m_controlHelpEnabled;
-    int     m_bootLoader;
-	int		m_usePortForwarding;
-	int		m_serverPort;
-	int	    m_clientPort;
-    int     m_christmas;
-    int     m_language;
-	int		m_difficulty;
-	int		m_largeMenus;
-    int     m_automaticCamera;
-    
-    LList   <char *> m_languages;
+  public:
+    int m_helpEnabled;
+    int m_controlHelpEnabled;
+    int m_bootLoader;
+    int m_usePortForwarding;
+    int m_serverPort;
+    int m_clientPort;
+    int m_christmas;
+    int m_language;
+    int m_difficulty;
+    int m_largeMenus;
+    int m_automaticCamera;
 
-public:
+    LList<char*> m_languages;
+
     PrefsOtherWindow();
 
-    void Create();
-    void Render( bool _hasFocus );
+    void Create() override;
+    void Render(bool _hasFocus) override;
 
     void ListAvailableLanguages();
 };

@@ -6,57 +6,47 @@
 
 #include "input.h"
 
-
-class InputTransform {
-
-public:
-	virtual bool operator()() = 0;
-
+class InputTransform
+{
+  public:
+    virtual bool operator()() = 0;
 };
-
 
 // ==================== class ControlEventFunctor ====================
 
-class ControlEventFunctor : public InputTransform {
+class ControlEventFunctor : public InputTransform
+{
+  ControlType type;
 
-private:
-	ControlType type;
+  public:
+    ControlEventFunctor(ControlType _type);
 
-public:
-	ControlEventFunctor( ControlType _type );
+    bool operator()() override;
 
-	bool operator()();
+    bool operator()(InputDetails& details);
 
-	bool operator()( InputDetails &details );
-
-	std::string noun();
-
+    std::string noun();
 };
-
 
 // ==================== class ToggleInputTransform ====================
 
-class ToggleInputTransform : public InputTransform {
+class ToggleInputTransform : public InputTransform
+{
+  std::unique_ptr<InputTransform> m_on, m_off;
+  bool m_state, m_change;
 
-private:
-	std::unique_ptr<InputTransform> m_on, m_off;
-	bool m_state, m_change;
+  void Advance();
 
-	void Advance();
+  public:
+    ToggleInputTransform(ControlType _on, ControlType _off);
 
-public:
-	ToggleInputTransform( ControlType _on, ControlType _off );
+    ToggleInputTransform(std::unique_ptr<InputTransform> _on, std::unique_ptr<InputTransform> _off);
 
-	ToggleInputTransform( std::unique_ptr<InputTransform> _on,
-	                      std::unique_ptr<InputTransform> _off );
+    bool operator()() override;
 
-	bool operator()();
+    bool on();
 
-	bool on();
-
-	bool changed();
-
+    bool changed();
 };
-
 
 #endif // INCLUDED_INPUTTRANSFORM_H

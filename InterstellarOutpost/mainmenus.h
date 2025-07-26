@@ -1,7 +1,6 @@
 #ifndef _included_mainmenus_h
 #define _included_mainmenus_h
 
-#include "GameMenuWindow.h"
 #include "app.h"
 #include "darwinia_window.h"
 #include "game_menu.h"
@@ -125,7 +124,7 @@ class MenuCloseButton : public GameMenuButton
         // Render the icon
 
         glEnable(GL_TEXTURE_2D);
-        glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/button_b.bmp"));
+        glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons\\button_b.bmp"));
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
         glColor4f(1.0f, 1.0f, 1.0f, iconAlpha);

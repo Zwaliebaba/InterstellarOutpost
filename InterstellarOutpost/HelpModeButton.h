@@ -3,17 +3,15 @@
 
 class HelpModeButton : public GameMenuButton
 {
-public:
+  public:
     HelpModeButton()
-    :   GameMenuButton("")
-    {
-    }
+      : GameMenuButton("") {}
 
     void MouseUp()
     {
-        GameMenuButton::MouseUp();
+      GameMenuButton::MouseUp();
 
-        ((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageHelpMenu;
+      static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageHelpMenu;
     }
 };
 

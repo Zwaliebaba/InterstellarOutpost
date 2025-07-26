@@ -1,11 +1,11 @@
 #include "pch.h"
+#include "profilewindow.h"
+#include "app.h"
+#include "clienttoserver.h"
 #include "input.h"
 #include "profiler.h"
 #include "targetcursor.h"
 #include "text_renderer.h"
-#include "clienttoserver.h"
-#include "app.h"
-#include "profilewindow.h"
 
 class ProfilerButton : public DarwiniaButton
 {
@@ -53,9 +53,9 @@ void ProfileWindow::RenderElementProfile(ProfiledElement* _pe, unsigned int _ind
   {
     ProfiledElement* child = _pe->m_children[i];
 
-    float time = static_cast<float>(child->m_lastTotalTime * 1000.0);
+    float time = child->m_lastTotalTime * 1000.0f;
     float avrgTime = 1000.0 * child->m_historyTotalTime / child->m_historyNumCalls;
-    if (avrgTime > 0.0)
+    if (avrgTime > 0.0f)
     {
       totalTime += time;
 
@@ -68,9 +68,8 @@ void ProfileWindow::RenderElementProfile(ProfiledElement* _pe, unsigned int _ind
         lastColumn = child->m_shortest;
       else if (minAvgMax == 1)
         lastColumn = avrgTime / 1000.0;
-      else
-        if (minAvgMax == 2)
-          lastColumn = child->m_longest;
+      else if (minAvgMax == 2)
+        lastColumn = child->m_longest;
       lastColumn *= 1000.0;
 
       sprintf(caption, "%*s%-*s:%5d x%4.1 = %4.0", _indent + 1, icon, 24 - _indent, child->m_name, child->m_lastNumCalls,
@@ -78,9 +77,8 @@ void ProfileWindow::RenderElementProfile(ProfiledElement* _pe, unsigned int _ind
       int brightness = (time / largestTime) * 150.0 + 105.0;
       if (brightness < 105)
         brightness = 105;
-      else
-        if (brightness > 255)
-          brightness = 255;
+      else if (brightness > 255)
+        brightness = 255;
       glColor3ub(brightness, brightness, brightness);
 
       // Deal with mouse clicks to expand or unexpand a node
@@ -150,11 +148,11 @@ void ProfileWindow::RenderFrameTimes(float x, float y, float w, float h)
     glVertex2f(x, y);
     glVertex2f(x + w, y);
 
-    glVertex2f(x, y + h / 2.0);
-    glVertex2f(x + w, y + h / 2.0);
+    glVertex2f(x, y + h / 2.0f);
+    glVertex2f(x + w, y + h / 2.0f);
 
-    glVertex2f(x, y + h * 3 / 4.0);
-    glVertex2f(x + w, y + h * 3 / 4.0);
+    glVertex2f(x, y + h * 3 / 4.0f);
+    glVertex2f(x + w, y + h * 3 / 4.0f);
     glEnd();
 
     glColor4ub(255, 255, 255, 255);
@@ -174,7 +172,7 @@ void ProfileWindow::RenderFrameTimes(float x, float y, float w, float h)
     {
       int thisFrameTime = g_profiler->m_frameTimes[i];
 
-      float frameHeight = 0.5 * (thisFrameTime / 100.0) * h;
+      float frameHeight = 0.5 * (thisFrameTime / 100.0f) * h;
 
       glVertex2f(xPos, y + h);
       glVertex2f(xPos, y + h - frameHeight);

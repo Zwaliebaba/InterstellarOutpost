@@ -1,19 +1,19 @@
 #include "pch.h"
-#include "bitmap.h"
-#include "debug_render.h"
-#include "profiler.h"
-#include "resource.h"
-#include "text_renderer.h"
-#include "binary_stream_readers.h"
 #include "flag.h"
 #include "app.h"
+#include "binary_stream_readers.h"
+#include "bitmap.h"
 #include "camera.h"
+#include "debug_render.h"
 #include "location.h"
 #include "main.h"
 #include "markersystem.h"
 #include "multiwinia.h"
+#include "profiler.h"
 #include "renderer.h"
+#include "resource.h"
 #include "team.h"
+#include "text_renderer.h"
 
 Flag::Flag()
   : m_texId(-1),
@@ -29,8 +29,8 @@ void Flag::Initialise()
   {
     for (int z = 0; z < FLAG_RESOLUTION; ++z)
     {
-      Vector3 targetPos = m_pos + static_cast<double>(x) / static_cast<double>(FLAG_RESOLUTION) * m_front + static_cast<double>(z) /
-        static_cast<double>(FLAG_RESOLUTION) * m_up;
+      Vector3 targetPos = m_pos + static_cast<float>(x) / static_cast<float>(FLAG_RESOLUTION) * m_front + static_cast<float>(z) /
+        static_cast<float>(FLAG_RESOLUTION) * m_up;
 
       m_flag[x][z] = targetPos;
     }
@@ -49,7 +49,7 @@ void Flag::SetOrientation(const Vector3& _front, const Vector3& _up)
   m_up = _up;
 }
 
-void Flag::SetSize(double _size) { m_size = _size; }
+void Flag::SetSize(float _size) { m_size = _size; }
 
 void Flag::SetViewFlipped(bool _flipped) { m_viewFlipped = _flipped; }
 
@@ -88,7 +88,8 @@ void Flag::Render(int _teamId, const char* _fileName)
         targetPos = m_pos + ((m_up * m_size) / 2.0f) + (static_cast<float>(x) / static_cast<float>((FLAG_RESOLUTION - 1)) * m_front
           * m_size) + (static_cast<float>(z) / static_cast<float>((FLAG_RESOLUTION - 1)) * m_up * m_size);
       }
-      else { targetPos = m_flag[x - 1][z] + 1.0f / static_cast<float>((FLAG_RESOLUTION - 1)) * m_front * m_size; }
+      else
+        targetPos = m_flag[x - 1][z] + 1.0f / static_cast<float>((FLAG_RESOLUTION - 1)) * m_front * m_size;
 
       targetPos.x += windFlapFactor * cosf(g_gameTime + x * 1.5f) * static_cast<float>(x) / static_cast<float>(FLAG_RESOLUTION);
       targetPos.y += windFlapFactor * 3.0f * sinf(g_gameTime + x * 1.1f) * static_cast<float>(x) / static_cast<float>(

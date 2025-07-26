@@ -22,7 +22,7 @@ void NetworkValue::FromLatinString(const char* _buf) { FromUnicodeString(Unicode
 BoundedNetworkValue::BoundedNetworkValue(int _type)
   : NetworkValue(_type),
     m_bounded(false),
-    m_min(0.0),
+    m_min(0.0f),
     m_max(m_max) {}
 
 void BoundedNetworkValue::Unbind()
@@ -32,14 +32,14 @@ void BoundedNetworkValue::Unbind()
   m_max = m_max;
 }
 
-void BoundedNetworkValue::SetBounds(double _min, double _max)
+void BoundedNetworkValue::SetBounds(float _min, float _max)
 {
   m_bounded = true;
   m_min = _min;
   m_max = _max;
 }
 
-double BoundedNetworkValue::Bound(double _x)
+float BoundedNetworkValue::Bound(float _x)
 {
   if (m_bounded)
   {
@@ -105,9 +105,9 @@ void NetworkFloat::ToUnicodeString(UnicodeString& _to)
 
 void NetworkFloat::FromUnicodeString(const UnicodeString& _from)
 {
-  double value;
+  float value;
   if (swscanf(_from.m_unicodestring, L"%lf", &value) == 1)
-    Set(static_cast<float>(value));
+    Set(value);
 }
 
 void NetworkDouble::ToUnicodeString(UnicodeString& _to)
@@ -119,9 +119,9 @@ void NetworkDouble::ToUnicodeString(UnicodeString& _to)
 
 void NetworkDouble::FromUnicodeString(const UnicodeString& _from)
 {
-  double value;
+  float value;
   if (swscanf(_from.m_unicodestring, L"%lf", &value) == 1)
-    Set(static_cast<float>(value));
+    Set(value);
 }
 
 void NetworkString::ToUnicodeString(UnicodeString& _to) { _to = UnicodeString(Get()); }
@@ -261,9 +261,7 @@ void SetMapId(int _value, int _gameType)
   DArray<MapData*>& maps = g_app->m_gameMenu->m_maps[_gameType];
 
   if (maps.ValidIndex(_value))
-  {
     g_app->m_clientToServer->RequestSetGameOptionString(GAMEOPTION_MAPNAME, maps[_value]->m_fileName);
-  }
 }
 
 // NetworkGameOptionMapId

@@ -116,8 +116,10 @@ class ApplyOtherButton : public GameMenuButton
       for (int i = 0; i < parent->m_languages.Size(); ++i)
       {
         if (stricmp(parent->m_languages[i], g_prefsManager->GetString(OTHER_LANGUAGE)) == 0)
+        {
           if (parent->m_language == i)
             langMatch = true;
+        }
       }
 
       if (parent->m_helpEnabled == g_prefsManager->GetInt(OTHER_HELPENABLED) && langMatch && g_prefsManager->
@@ -303,7 +305,4 @@ void PrefsOtherWindow::Create()
   m_backButton = cancel;
 }
 
-void PrefsOtherWindow::Render(bool _hasFocus)
-{
-  GameOptionsWindow::Render(_hasFocus);
-}
+void PrefsOtherWindow::Render(bool _hasFocus) { GameOptionsWindow::Render(_hasFocus); }

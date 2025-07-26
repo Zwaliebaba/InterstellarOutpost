@@ -1,12 +1,12 @@
 #include "pch.h"
 #include "taskmanager_interface_multiwinia.h"
+#include "Canvas.h"
 #include "app.h"
 #include "armour.h"
 #include "binary_stream_readers.h"
 #include "camera.h"
 #include "clienttoserver.h"
 #include "debug_utils.h"
-#include "eclipse.h"
 #include "engineer.h"
 #include "gamecursor.h"
 #include "global_world.h"
@@ -46,7 +46,7 @@ TaskManagerInterfaceMultiwinia::TaskManagerInterfaceMultiwinia()
     m_currentMouseScreenZone(-1),
     m_currentScrollZone(1),
     m_screenZoneTimer(0.0f),
-    m_taskManagerDownTime(0.0)
+    m_taskManagerDownTime(0.0f)
 {
   m_viewingDefaultObjective = false;
   m_messageTimer = 0.0f;
@@ -64,12 +64,12 @@ TaskManagerInterfaceMultiwinia::TaskManagerInterfaceMultiwinia()
     char iconFilename[256];
     sprintf(iconFilename, "icons/icon_%s.bmp", GlobalResearch::GetTypeName(i));
     if (g_app->m_resource->DoesTextureExist(iconFilename))
-      unsigned int texId = g_app->m_resource->GetTexture(iconFilename, true, false);
+      std::ignore = g_app->m_resource->GetTexture(iconFilename, true, false);
   }
 
-  g_app->m_resource->GetTexture("textures/interface_grey.bmp", true, false);
-  g_app->m_resource->GetTexture("textures/interface_red.bmp", true, false);
-  g_app->m_resource->GetTexture("icons/icon_shadow.bmp", true, false);
+  g_app->m_resource->GetTexture("textures\\interface_grey.bmp", true, false);
+  g_app->m_resource->GetTexture("textures\\interface_red.bmp", true, false);
+  g_app->m_resource->GetTexture("icons\\icon_shadow.bmp", true, false);
 
   m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 0, ControlTaskManagerSelectTask1));
   m_keyboardShortcuts.PutData(NEW KeyboardShortcut("SelectTask", 1, ControlTaskManagerSelectTask2));
@@ -200,7 +200,7 @@ void TaskManagerInterfaceMultiwinia::Advance()
   {
     if (tm->m_mostRecentTaskIdTimer > 0 && g_prefsManager->GetInt("HelpEnabled", 1))
     {
-      double timePassed = GetHighResTime() - tm->m_mostRecentTaskIdTimer;
+      float timePassed = GetHighResTime() - tm->m_mostRecentTaskIdTimer;
       if (timePassed > 0.2f && g_inputManager->controlEvent(ControlCloseTaskHelp))
       {
         //tm->m_mostRecentTaskId = -1;
@@ -209,7 +209,7 @@ void TaskManagerInterfaceMultiwinia::Advance()
     }
     else
     {
-      double timePassed = GetHighResTime() - abs(tm->m_mostRecentTaskIdTimer);
+      float timePassed = GetHighResTime() - abs(tm->m_mostRecentTaskIdTimer);
       if (timePassed >= 1.0f)
         tm->m_mostRecentTaskId = -1;
     }
@@ -1341,12 +1341,12 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
           if (minimising)
           {
             Vector2 posDiff = Vector2(task->m_screenX, task->m_screenY) - iconCentre;
-            posDiff *= min(timePassed * 2.0, 1.0);
+            posDiff *= min(timePassed * 2.0f, 1.0f);
             iconCentre += posDiff;
 
             iconSize = m_screenH / 6.0f;
             float sizeDif = task->m_screenH - iconSize;
-            iconSize += sizeDif * min(timePassed * 2.0, 1.0);
+            iconSize += sizeDif * min(timePassed * 2.0f, 1.0f);
 
             thisAlpha *= (1.0f - min(timePassed, 1.0f));
           }
@@ -1518,14 +1518,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   float desiredIconX = m_screenW / 2 - (s_iconSize + s_iconGap) * numTasks * 0.5f + s_iconSize / 2.0f + s_iconGap / 2.0f;
   float desiredIconY = 550;
 
-  //if( m_visible )
-  //{
-  //    desiredIconSize = 100;
-  //    desiredIconY = 400;
-  //    desiredIconX = m_screenW/2 - (s_iconSize + s_iconGap) * numTasks * 0.5f + s_iconSize/2.0f + s_iconGap/2.0f;
-  //}
-
-  float factor = min(g_advanceTime, 0.1) * 10;
+  float factor = min(g_advanceTime, 0.1f) * 10;
   s_iconSize = (s_iconSize * (1 - factor)) + (desiredIconSize * factor);
   s_iconX = (s_iconX * (1 - factor)) + (desiredIconX * factor);
   s_iconY = (s_iconY * (1 - factor)) + (desiredIconY * factor);
@@ -1909,11 +1902,11 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
       if (specialEntity)
         taskWorldPos = specialEntity->m_pos;
-      else
-        if (specialTaskType == Entity::TypeDarwinian)
-          taskWorldPos = myTeam->m_selectedDarwinianCentre;
+      else if (specialTaskType == Entity::TypeDarwinian)
+        taskWorldPos = myTeam->m_selectedDarwinianCentre;
 
-      if (taskWorldPos != g_zeroVector) { RenderCompass(iconCentre.x, iconCentre.y, taskWorldPos, true, compassSize); }
+      if (taskWorldPos != g_zeroVector)
+        RenderCompass(iconCentre.x, iconCentre.y, taskWorldPos, true, compassSize);
     }
 
     if (task)
@@ -2026,7 +2019,7 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
       auto engineer = static_cast<Engineer*>(g_app->m_location->GetEntitySafe(task->m_objId, Entity::TypeEngineer));
       if (engineer)
       {
-        char* state = engineer->GetCurrentAction();
+        auto state = engineer->GetCurrentAction();
         int numSpirits = engineer->GetNumSpirits();
 
         g_gameFont.SetRenderOutline(true);

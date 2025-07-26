@@ -8,7 +8,7 @@
 #include "camera.h"
 #include "level_file.h"
 #include "loading_screen.h"
-#include "location.h"	 
+#include "location.h"
 #include "ogl_extensions.h"
 #include "preferences.h"
 #include "profiler.h"
@@ -25,7 +25,7 @@
 #define USE_DIRECT3D_TRILIST // Convert from tristrip to trilist (because of flatshading)
 #endif
 
-void LandscapeRenderer::BuildVertArrayAndTriStrip(SurfaceMap2D<double>* _heightMap)
+void LandscapeRenderer::BuildVertArrayAndTriStrip(SurfaceMap2D<float>* _heightMap)
 {
   m_highest = _heightMap->GetHighestValue();
   if (g_app->m_location->m_landscape.m_artificalMaxHeight > 0.0f)
@@ -53,7 +53,7 @@ void LandscapeRenderer::BuildVertArrayAndTriStrip(SurfaceMap2D<double>* _heightM
       float height3 = _heightMap->GetData(x + 1, z);
       float height4 = _heightMap->GetData(x + 1, z + 1);
       // Is this quad at least partly above water?
-      if (heighta > 0.0 || heightb > 0.0 || height1 > 0.0 || height2 > 0.0 || height3 > 0.0 || height4 > 0.0)
+      if (heighta > 0.0 || heightb > 0.0 || height1 > 0.0 || height2 > 0.0 || height3 > 0.0 || height4 > 0.0f)
       {
         // Yes it is, add it to the strip
         float fx = static_cast<float>(x) * _heightMap->m_cellSizeX;
@@ -136,7 +136,7 @@ void LandscapeRenderer::BuildNormArray()
   DEBUG_ASSERT(nextNormId == vertIndex);
 }
 
-void LandscapeRenderer::BuildUVArray(SurfaceMap2D<double>* _heightMap)
+void LandscapeRenderer::BuildUVArray(SurfaceMap2D<float>* _heightMap)
 {
   if (m_verts.Size() <= 0)
     return;
@@ -171,9 +171,9 @@ void LandscapeRenderer::GetLandscapeColour(float _height, float _gradient, unsig
   float u = pow(1.0 - _gradient, 0.4);
   float v = 1.0 - heightAboveSea / m_highest;
   AppSeedRandom(_x | _y + AppRandom());
-  if (heightAboveSea < 0.0)
+  if (heightAboveSea < 0.0f)
     heightAboveSea = 0.0;
-  v += sfrand(0.45 / (heightAboveSea + 2.0));
+  v += sfrand(0.45 / (heightAboveSea + 2.0f));
 
   int x = u * m_landscapeColour->m_width;
   int y = v * m_landscapeColour->m_height;
@@ -218,18 +218,18 @@ void LandscapeRenderer::BuildColourArray()
       for (int i = 0; i < g_app->m_location->m_burnPatches.Size(); ++i)
       {
         BurnPatch* patch = g_app->m_location->m_burnPatches.GetPointer(i);
-        double dist = (centre - patch->m_pos).Mag();
-        if (dist < patch->m_radius * 1.5)
+        float dist = (centre - patch->m_pos).Mag();
+        if (dist < patch->m_radius * 1.5f)
         {
           RGBAColour burnCol(20, 20, 20);
-          double ratio = 0.0;
-          if (dist > patch->m_radius / 2.0)
+          float ratio = 0.0;
+          if (dist > patch->m_radius / 2.0f)
           {
-            ratio = (dist - (patch->m_radius / 2.0)) / patch->m_radius;
+            ratio = (dist - (patch->m_radius / 2.0f)) / patch->m_radius;
             //ratio *= 0.5;
-            ratio = min(1.0, ratio);
+            ratio = min(1.0f, ratio);
           }
-          col = (col * ratio) + (burnCol * (1.0 - ratio));
+          col = (col * ratio) + (burnCol * (1.0f - ratio));
         }
       }
 
@@ -251,11 +251,11 @@ void LandscapeRenderer::BuildColourArray()
 //*****************************************************************************
 
 const unsigned LandscapeRenderer::m_posOffset(0);
-const unsigned LandscapeRenderer::m_normOffset(sizeof(FloatVector3));
-const unsigned LandscapeRenderer::m_colOffset(sizeof(FloatVector3) * 2);
-const unsigned LandscapeRenderer::m_uvOffset(sizeof(FloatVector3) * 2 + sizeof(RGBAColour));
+const unsigned LandscapeRenderer::m_normOffset(sizeof(Vector3));
+const unsigned LandscapeRenderer::m_colOffset(sizeof(Vector3) * 2);
+const unsigned LandscapeRenderer::m_uvOffset(sizeof(Vector3) * 2 + sizeof(RGBAColour));
 
-LandscapeRenderer::LandscapeRenderer(SurfaceMap2D<double>* _heightMap)
+LandscapeRenderer::LandscapeRenderer(SurfaceMap2D<float>* _heightMap)
   : m_vertexBuffer(0)
 {
   char fullFilname[256];
@@ -350,7 +350,7 @@ static LPDIRECT3DVERTEXDECLARATION9 GetVertexDecl()
 
 #endif
 
-void LandscapeRenderer::BuildOpenGlState(SurfaceMap2D<double>* _heightMap)
+void LandscapeRenderer::BuildOpenGlState(SurfaceMap2D<float>* _heightMap)
 {
   BuildVertArrayAndTriStrip(_heightMap);
   BuildNormArray();
@@ -398,8 +398,7 @@ void LandscapeRenderer::BuildOpenGlState(SurfaceMap2D<double>* _heightMap)
 
   switch (m_renderMode)
   {
-    case RenderModeVertexBufferObject:
-      DEBUG_ASSERT(!m_vertexBuffer);
+    case RenderModeVertexBufferObject: DEBUG_ASSERT(!m_vertexBuffer);
 
       if (NetGetCurrentThreadId() != g_app->m_mainThreadId)
       {
@@ -453,8 +452,7 @@ void LandscapeRenderer::RenderMainSlow()
 
   switch (m_renderMode)
   {
-    case RenderModeVertexBufferObject:
-      DEBUG_ASSERT(m_vertexBuffer);
+    case RenderModeVertexBufferObject: DEBUG_ASSERT(m_vertexBuffer);
       gglBindBufferARB(GL_ARRAY_BUFFER_ARB, m_vertexBuffer);
       OpenGLD3D::g_pd3dDevice->SetVertexDeclaration(GetVertexDecl());
       OpenGLD3D::g_pd3dDevice->SetStreamSource(0, *OpenGLD3D::g_currentVertexBuffer, 0, sizeof(LandVertex));
@@ -539,8 +537,7 @@ void LandscapeRenderer::RenderOverlaySlow()
 
   switch (m_renderMode)
   {
-    case RenderModeVertexBufferObject:
-      DEBUG_ASSERT(m_vertexBuffer);
+    case RenderModeVertexBufferObject: DEBUG_ASSERT(m_vertexBuffer);
       gglBindBufferARB(GL_ARRAY_BUFFER_ARB, m_vertexBuffer);
 #ifdef USE_DIRECT3D
       OpenGLD3D::g_pd3dDevice->SetVertexDeclaration(GetVertexDecl());

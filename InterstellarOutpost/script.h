@@ -57,7 +57,7 @@ class Script
     };
 
     TextReader* m_in;
-    double m_waitUntil;
+    float m_waitUntil;
     bool m_waitForSpeech;
     bool m_waitForCamera;
     bool m_waitForFade;
@@ -91,7 +91,7 @@ class Script
     void RunCommand_Say(char* _stringId);
     void RunCommand_ShutUp();
 
-    void RunCommand_Wait(double _time);
+    void RunCommand_Wait(float _time);
     void RunCommand_WaitSay();
     void RunCommand_WaitCam();
     void RunCommand_WaitFade();

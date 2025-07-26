@@ -6,96 +6,73 @@
 
 NetMutex::NetMutex()
 {
-	InitializeCriticalSection(&m_mutex);
-	m_locked = 0;
+  InitializeCriticalSection(&m_mutex);
+  m_locked = 0;
 }
-
 
 NetMutex::~NetMutex()
 {
-	DeleteCriticalSection(&m_mutex);
-	m_locked = 0;
+  DeleteCriticalSection(&m_mutex);
+  m_locked = 0;
 }
-
 
 bool NetMutex::TryLock()
 {
-	bool entered = TryEnterCriticalSection(&m_mutex);
-	if( entered )
-		m_locked = 1;
-	
-	return entered;
+  bool entered = TryEnterCriticalSection(&m_mutex);
+  if (entered)
+    m_locked = 1;
+
+  return entered;
 }
 
 void NetMutex::Lock()
 {
-	EnterCriticalSection(&m_mutex);
-	m_locked = 1;
+  EnterCriticalSection(&m_mutex);
+  m_locked = 1;
 }
-
 
 void NetMutex::Unlock()
 {
-	LeaveCriticalSection(&m_mutex);
-	m_locked = false;
+  LeaveCriticalSection(&m_mutex);
+  m_locked = false;
 }
-
 
 // NetEvent
 
-NetEvent::NetEvent()
+NetEvent::NetEvent() { m_event = CreateEvent(nullptr, false, false, nullptr); }
+
+NetEvent::~NetEvent() { CloseHandle(m_event); }
+
+void NetEvent::Signal() { SetEvent(m_event); }
+
+bool NetEvent::Wait(float _timeToWait /* milliseconds */)
 {
-	m_event = CreateEvent( NULL, false, false, NULL );
-}
+  DWORD waitTime;
 
-NetEvent::~NetEvent()
-{
-	CloseHandle( m_event );
-}
+  if (_timeToWait < 0.0)
+    waitTime = INFINITE;
+  else
+    waitTime = _timeToWait;
 
-void NetEvent::Signal()
-{
-	SetEvent( m_event );
-}
-
-bool NetEvent::Wait( double _timeToWait /* milliseconds */ )
-{
-	DWORD waitTime;
-
-	if( _timeToWait < 0.0 )
-		waitTime = INFINITE;
-	else
-		waitTime = _timeToWait;
-
-	return WaitForSingleObject( m_event, waitTime ) == WAIT_OBJECT_0;
+  return WaitForSingleObject(m_event, waitTime) == WAIT_OBJECT_0;
 }
 
 // --- NetSemaphore
 
-NetSemaphore::NetSemaphore( int _initialValue )
+NetSemaphore::NetSemaphore(int _initialValue) { m_semaphore = CreateSemaphore(nullptr, _initialValue, MAXLONG, nullptr); }
+
+NetSemaphore::~NetSemaphore() { CloseHandle(m_semaphore); }
+
+void NetSemaphore::Signal() { ReleaseSemaphore(m_semaphore, 1, nullptr); }
+
+bool NetSemaphore::Wait(float _timeToWait /* milliseconds */)
 {
-	m_semaphore = CreateSemaphore( NULL, _initialValue, MAXLONG, NULL );
+  DWORD waitTime;
+
+  if (_timeToWait < 0.0)
+    waitTime = INFINITE;
+  else
+    waitTime = _timeToWait;
+
+  return WaitForSingleObject(m_semaphore, waitTime) == WAIT_OBJECT_0;
 }
-
-NetSemaphore::~NetSemaphore()
-{
-	CloseHandle( m_semaphore );
-}
-
-void NetSemaphore::Signal()
-{
-	ReleaseSemaphore( m_semaphore, 1, NULL );
-}
-
-bool NetSemaphore::Wait( double _timeToWait /* milliseconds */ )
-{
-	DWORD waitTime;
-
-	if( _timeToWait < 0.0 )
-		waitTime = INFINITE;
-	else
-		waitTime = _timeToWait;
-
-	return WaitForSingleObject( m_semaphore, waitTime ) == WAIT_OBJECT_0;
-}
-

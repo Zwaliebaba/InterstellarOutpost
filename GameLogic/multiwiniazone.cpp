@@ -35,18 +35,18 @@ int MultiwiniaZone::s_blitzkriegBaseZone[NUM_TEAMS];
 
 MultiwiniaZone::MultiwiniaZone()
   : Building(),
-    m_size(50.0),
-    m_life(-1.0),
-    m_recountTimer(0.0),
+    m_size(50.0f),
+    m_life(-1.0f),
+    m_recountTimer(0.0f),
     m_totalCount(0),
     m_blitzkriegFlag(nullptr),
     m_aiTarget(nullptr),
     m_numStandardLinks(0),
-    m_blitzkriegOwnership(0.0),
+    m_blitzkriegOwnership(0.0f),
     m_blitzkriegCaptureTeam(255),
     m_blitzkriegUpOrDown(0),
     m_blitzkriegLocked(true),
-    m_blitzkriegUnderAttackMessageTimer(0.0)
+    m_blitzkriegUnderAttackMessageTimer(0.0f)
 {
   m_type = TypeMultiwiniaZone;
   memset(m_teamCount, 0, NUM_TEAMS * sizeof(int));
@@ -175,7 +175,7 @@ void MultiwiniaZone::Advance_Blitzkrieg()
         else
         {
           int numFound;
-          double range = 40.0;
+          float range = 40.0;
           g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, m_pos.x, m_pos.z, range, &numFound, includes);
           int entitiesCounted = 0;
 
@@ -203,12 +203,12 @@ void MultiwiniaZone::Advance_Blitzkrieg()
     //
     // Calculate change of ownership
 
-    double oldBlitzkriegOwnership = m_blitzkriegOwnership;
+    float oldBlitzkriegOwnership = m_blitzkriegOwnership;
 
     if (newTeamId != 255)
     {
-      double fractionOwned = static_cast<double>(highestCount) / static_cast<double>(m_totalCount);
-      double change = 5.0 * highestCount * fractionOwned;
+      float fractionOwned = static_cast<float>(highestCount) / static_cast<float>(m_totalCount);
+      float change = 5.0 * highestCount * fractionOwned;
 
       if (m_id.GetTeamId() != 255)
         m_blitzkriegCaptureTeam = m_id.GetTeamId();
@@ -216,7 +216,7 @@ void MultiwiniaZone::Advance_Blitzkrieg()
       if (newTeamId != m_blitzkriegCaptureTeam)
       {
         m_blitzkriegOwnership -= change * SERVER_ADVANCE_PERIOD;
-        if (m_blitzkriegOwnership <= 0.0)
+        if (m_blitzkriegOwnership <= 0.0f)
         {
           SetTeamId(255);
           m_blitzkriegCaptureTeam = newTeamId;
@@ -225,18 +225,18 @@ void MultiwiniaZone::Advance_Blitzkrieg()
       else if (newTeamId == m_blitzkriegCaptureTeam)
       {
         m_blitzkriegOwnership += change * SERVER_ADVANCE_PERIOD;
-        if (m_blitzkriegOwnership >= 100.0)
+        if (m_blitzkriegOwnership >= 100.0f)
           SetTeamId(newTeamId);
       }
     }
     else
     {
-      double change = 10.0;
+      float change = 10.0;
 
       if (m_id.GetTeamId() == 255)
       {
         m_blitzkriegOwnership -= change * SERVER_ADVANCE_PERIOD;
-        if (m_blitzkriegOwnership <= 0.0)
+        if (m_blitzkriegOwnership <= 0.0f)
           m_blitzkriegCaptureTeam = 255;
       }
       else
@@ -245,9 +245,9 @@ void MultiwiniaZone::Advance_Blitzkrieg()
       }
     }
 
-    if (m_blitzkriegOwnership < 0.0)
+    if (m_blitzkriegOwnership < 0.0f)
       m_blitzkriegOwnership = 0.0;
-    if (m_blitzkriegOwnership > 100.0)
+    if (m_blitzkriegOwnership > 100.0f)
       m_blitzkriegOwnership = 100.0;
 
     if (m_blitzkriegOwnership > oldBlitzkriegOwnership)
@@ -257,7 +257,7 @@ void MultiwiniaZone::Advance_Blitzkrieg()
     else
       m_blitzkriegUpOrDown = 0;
 
-    if (m_blitzkriegUnderAttackMessageTimer > 0.0)
+    if (m_blitzkriegUnderAttackMessageTimer > 0.0f)
       m_blitzkriegUnderAttackMessageTimer -= SERVER_ADVANCE_PERIOD;
     int baseTeam = GetBaseTeamId();
     if (baseTeam != -1 && m_blitzkriegUnderAttackMessageTimer <= 0.0 && !g_app->m_multiwinia->m_eliminated[baseTeam])
@@ -275,12 +275,12 @@ void MultiwiniaZone::Advance_Blitzkrieg()
     {
       for (int i = 0; i < NUM_TEAMS; ++i)
       {
-        double p = 1.0;
+        float p = 1.0;
         if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeHard || g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
           p = GetBlitzkriegPriority(m_id.GetUniqueId(), i);
 
         t->m_priority[i] = p;
-        if (p > 0.0)
+        if (p > 0.0f)
           t->m_aiObjectiveTarget[i] = true;
         else
           t->m_aiObjectiveTarget[i] = false;
@@ -296,15 +296,17 @@ void MultiwiniaZone::Advance_Blitzkrieg()
 int MultiwiniaZone::GetBaseTeamId()
 {
   for (int i = 0; i < NUM_TEAMS; ++i)
+  {
     if (s_blitzkriegBaseZone[i] == m_id.GetUniqueId())
       return i;
+  }
   return -1;
 }
 
-double MultiwiniaZone::GetBlitzkriegPriority(int _zoneId, int _teamId)
+float MultiwiniaZone::GetBlitzkriegPriority(int _zoneId, int _teamId)
 {
   int score = g_app->m_multiwinia->m_teams[_teamId].m_score;
-  double priority = 0.0;
+  float priority = 0.0;
   auto zone = static_cast<MultiwiniaZone*>(g_app->m_location->GetBuilding(_zoneId));
 
   if (zone)
@@ -365,7 +367,7 @@ void MultiwiniaZone::Advance_CaptureTheStatue()
           Building* building = g_app->m_location->m_buildings[i];
           if (building && building->m_type == TypeStatue && building->m_id.GetTeamId() == m_id.GetTeamId())
           {
-            double distance = (building->m_pos - m_pos).Mag();
+            float distance = (building->m_pos - m_pos).Mag();
             if (distance < 30)
             {
               static_cast<Statue*>(building)->Destroy();
@@ -429,17 +431,17 @@ bool MultiwiniaZone::Advance()
   //
   // Are we supposed to shut down now?
 
-  if (m_life > -1.0)
+  if (m_life > -1.0f)
   {
     m_life -= SERVER_ADVANCE_PERIOD;
-    if (m_life <= 0.0)
+    if (m_life <= 0.0f)
       return true;
   }
 
   return false;
 }
 
-void MultiwiniaZone::Render(double predictionTime)
+void MultiwiniaZone::Render(float predictionTime)
 {
   if (g_app->m_editing)
   {
@@ -456,7 +458,7 @@ void MultiwiniaZone::Render(double predictionTime)
   }
 }
 
-void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBAColour colour, bool animated)
+void MultiwiniaZone::RenderZoneEdge(float startAngle, float totalAngle, RGBAColour colour, bool animated)
 {
   int numSteps = totalAngle * 3;
   numSteps = max(numSteps, 1);
@@ -464,17 +466,17 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
   //
   // Basic outline on ground
 
-  double angle = startAngle;
+  float angle = startAngle;
 
-  double timeFactor = g_gameTimer.GetAccurateTime();
+  float timeFactor = g_gameTimer.GetAccurateTime();
   if (animated)
     timeFactor *= 2.0;
 
   glBegin(GL_QUAD_STRIP);
   for (int i = 0; i <= numSteps; ++i)
   {
-    double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
-    double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.8);
+    float colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+    float alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.8);
     if (alpha < 0.2)
       alpha = 0.2;
     if (colMod < 0.25)
@@ -482,15 +484,15 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
 
     glColor4ub(colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha * colour.a);
 
-    double xDiff = m_size * sin(angle);
-    double zDiff = m_size * cos(angle);
+    float xDiff = m_size * sin(angle);
+    float zDiff = m_size * cos(angle);
     Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     pos.y -= 20;
     glVertex3dv(pos.GetData());
     pos.y += 50;
     glVertex3dv(pos.GetData());
-    angle += totalAngle / static_cast<double>(numSteps);
+    angle += totalAngle / static_cast<float>(numSteps);
   }
   glEnd();
 
@@ -513,12 +515,12 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
     glBegin(GL_QUAD_STRIP);
     for (int i = 0; i <= numSteps; ++i)
     {
-      double alpha = 0.5 + (abs(sin(angle * 2 + timeFactor)) * 0.5);
+      float alpha = 0.5 + (abs(sin(angle * 2 + timeFactor)) * 0.5);
 
       glColor4ub(colour.r, colour.g, colour.b, alpha * colour.a);
 
-      double xDiff = m_size * sin(angle);
-      double zDiff = m_size * cos(angle);
+      float xDiff = m_size * sin(angle);
+      float zDiff = m_size * cos(angle);
       Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
       pos.y -= 20;
@@ -527,7 +529,7 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
       pos.y += 100;
       glTexCoord2f(i + timeFactor, 1);
       glVertex3dv(pos.GetData());
-      angle += totalAngle / static_cast<double>(numSteps);
+      angle += totalAngle / static_cast<float>(numSteps);
     }
     glEnd();
 
@@ -545,14 +547,14 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
   glBegin(GL_QUAD_STRIP);
   for (int i = 0; i <= numSteps; ++i)
   {
-    double colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
-    double alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.7);
+    float colMod = 0.25 + (abs(sin(angle * 2 + timeFactor)) * 0.75);
+    float alpha = 0.2 + (abs(sin(angle * 2 + timeFactor)) * 0.7);
     alpha *= 0.1;
 
     glColor4ub(colour.r * colMod, colour.g * colMod, colour.b * colMod, alpha * colour.a);
 
-    double xDiff = m_size * sin(angle);
-    double zDiff = m_size * cos(angle);
+    float xDiff = m_size * sin(angle);
+    float zDiff = m_size * cos(angle);
     Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     if (pos.y < 2)
@@ -561,7 +563,7 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
     pos.y += 1200;
     glColor4ub(colour.r * colMod, colour.g * colMod, colour.b * colMod, 0.1);
     glVertex3dv(pos.GetData());
-    angle += totalAngle / static_cast<double>(numSteps);
+    angle += totalAngle / static_cast<float>(numSteps);
   }
   glEnd();
   glShadeModel(GL_FLAT);
@@ -569,18 +571,18 @@ void MultiwiniaZone::RenderZoneEdge(double startAngle, double totalAngle, RGBACo
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void MultiwiniaZone::RenderAlphas(double predictionTime)
+void MultiwiniaZone::RenderAlphas(float predictionTime)
 {
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
   //glShadeModel( GL_SMOOTH );
   glDepthMask(false);
 
-  double angle = 0;
-  double timeFactor = g_gameTimer.GetAccurateTime() * 0.5;
+  float angle = 0;
+  float timeFactor = g_gameTimer.GetAccurateTime() * 0.5;
 
-  double camDist = (g_app->m_camera->GetPos() - m_pos).Mag();
-  double alphaFactor = 1.0;
+  float camDist = (g_app->m_camera->GetPos() - m_pos).Mag();
+  float alphaFactor = 1.0;
   if (camDist < 500)
     alphaFactor = camDist / 500;
   if (alphaFactor < 0.4)
@@ -592,7 +594,7 @@ void MultiwiniaZone::RenderAlphas(double predictionTime)
     {
       if (m_teamCount[i] > 0)
       {
-        double thisAngle = 2.0 * M_PI * m_teamCount[i] / m_totalCount;
+        float thisAngle = 2.0 * M_PI * m_teamCount[i] / m_totalCount;
         RGBAColour colour = g_app->m_location->m_teams[i]->m_colour;
         colour.a = 100;
         bool animated = false;
@@ -607,7 +609,7 @@ void MultiwiniaZone::RenderAlphas(double predictionTime)
       }
     }
 
-    double remainder = 2.0 * M_PI - angle;
+    float remainder = 2.0 * M_PI - angle;
     if (remainder > 0.01)
     {
       RGBAColour colour(128, 128, 128, 255);
@@ -643,8 +645,8 @@ void MultiwiniaZone::RenderAlphas(double predictionTime)
       colour.a = 100;
     }
 
-    double ownedAngle = m_blitzkriegOwnership / 100.0 * 2.0 * M_PI;
-    double unclaimedAngle = 2.0 * M_PI - ownedAngle;
+    float ownedAngle = m_blitzkriegOwnership / 100.0 * 2.0 * M_PI;
+    float unclaimedAngle = 2.0 * M_PI - ownedAngle;
 
     RenderZoneEdge(0, ownedAngle, colour, true);
     RenderZoneEdge(ownedAngle, unclaimedAngle, RGBAColour(128, 128, 128, 255), true);
@@ -665,7 +667,7 @@ void MultiwiniaZone::RenderAlphas(double predictionTime)
     {
       Building* link = g_app->m_location->GetBuilding(m_blitzkriegLinks[i]);
       if (link)
-        RenderArrow(m_pos, link->m_pos, 5.0);
+        RenderArrow(m_pos, link->m_pos, 5.0f);
     }
   }
 
@@ -697,21 +699,21 @@ void MultiwiniaZone::RenderBlitzkrieg()
       }
   }*/
 
-  double size = 40.0;
+  float size = 40.0;
   Vector3 up = g_upVector;
   Vector3 front = m_front;
   front.y = 0;
   front.Normalise();
 
-  double scaleFactor = g_prefsManager->GetFloat("DarwinianScaleFactor");
-  double camDist = (g_app->m_camera->GetPos() - m_pos).Mag();
+  float scaleFactor = g_prefsManager->GetFloat("DarwinianScaleFactor");
+  float camDist = (g_app->m_camera->GetPos() - m_pos).Mag();
   if (camDist > 100)
     size *= 1.0 + scaleFactor * (camDist - 100) / 1500;
 
-  double factor = (camDist) / 200;
-  if (factor < 0.0)
+  float factor = (camDist) / 200;
+  if (factor < 0.0f)
     factor = 0.0;
-  if (factor > 1.0)
+  if (factor > 1.0f)
     factor = 1.0;
 
   up = (up * (1 - factor)) + (g_app->m_camera->GetUp() * factor);
@@ -763,8 +765,8 @@ void MultiwiniaZone::RenderBlitzkrieg()
   m_blitzkriegFlag->SetSize(size);
   m_blitzkriegFlag->Render(teamId, filename);
 
-  glColor4f(1.0, 1.0, 1.0, 1.0);
-  glLineWidth(5.0);
+  glColor4f(1.0, 1.0, 1.0, 1.0f);
+  glLineWidth(5.0f);
 
   glBegin(GL_LINES);
   glVertex3dv((m_pos).GetData());
@@ -774,11 +776,11 @@ void MultiwiniaZone::RenderBlitzkrieg()
   //RenderSphere( m_pos, 20, RGBAColour(255,255,255,255) );
 }
 
-bool MultiwiniaZone::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool MultiwiniaZone::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool MultiwiniaZone::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 
-bool MultiwiniaZone::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* _norm)
+bool MultiwiniaZone::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
   if (g_app->m_editing)
     return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
@@ -796,8 +798,10 @@ int MultiwiniaZone::GetBuildingLink()
 bool MultiwiniaZone::IsBlitzkriegBaseZone()
 {
   for (int i = 0; i < NUM_TEAMS; ++i)
+  {
     if (m_id.GetUniqueId() == s_blitzkriegBaseZone[i])
       return true;
+  }
 
   return false;
 }
@@ -813,7 +817,7 @@ bool MultiwiniaZone::IsBlitzkriegZoneLocked()
   if (m_id.GetTeamId() == 255 && IsBlitzkriegBaseZone())
     return false;
 
-  if (m_blitzkriegOwnership > 0.0 && m_blitzkriegOwnership < 100.0)
+  if (m_blitzkriegOwnership > 0.0 && m_blitzkriegOwnership < 100.0f)
   {
     // never lock if we are part way captured
     return false;
@@ -862,8 +866,10 @@ void MultiwiniaZone::SetBuildingLink(int _buildingId)
 {
   //m_blitzkriegLinks.Empty();
   for (int i = 0; i < m_blitzkriegLinks.Size(); ++i)
+  {
     if (m_blitzkriegLinks[i] == _buildingId)
       return;
+  }
   m_blitzkriegLinks.PutData(_buildingId);
 }
 
@@ -885,11 +891,4 @@ void MultiwiniaZone::Write(TextWriter* _out)
 
   for (int i = 0; i < m_blitzkriegLinks.Size(); ++i)
     _out->printf("   %d", m_blitzkriegLinks[i]);
-}
-
-void MultiwiniaZone::ListSoundEvents(LList<char*>* _list)
-{
-  Building::ListSoundEvents(_list);
-
-  _list->PutData("CaptureStatue");
 }

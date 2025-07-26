@@ -1,57 +1,56 @@
 #include "pch.h"
-#include "debug_utils.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_stream_readers.h"
-#include "app.h"
-#include "camera.h"
-#include "entity_grid.h"
-#include "level_file.h"
-#include "location.h"
-#include "main.h"
-#include "obstruction_grid.h"
-#include "renderer.h"
-#include "routing_system.h"
-#include "soundsystem.h"
-#include "team.h"
-#include "unit.h"
 #include "entity.h"
 #include "ai.h"
 #include "airstrike.h"
+#include "app.h"
 #include "armour.h"
 #include "armyant.h"
 #include "bridge.h"
+#include "camera.h"
 #include "centipede.h"
 #include "darwinian.h"
+#include "debug_utils.h"
 #include "dropship.h"
 #include "egg.h"
 #include "engineer.h"
+#include "entity_grid.h"
 #include "harvester.h"
 #include "insertion_squad.h"
 #include "lander.h"
+#include "language_table.h"
 #include "laserfence.h"
 #include "lasertrooper.h"
+#include "level_file.h"
+#include "location.h"
+#include "main.h"
+#include "math_utils.h"
 #include "meteor.h"
 #include "nuke.h"
+#include "obstruction_grid.h"
 #include "officer.h"
 #include "radardish.h"
+#include "random_number.h"
+#include "renderer.h"
+#include "resource.h"
+#include "routing_system.h"
 #include "shaman.h"
+#include "shape.h"
 #include "souldestroyer.h"
+#include "soundsystem.h"
 #include "spaceship.h"
 #include "spider.h"
 #include "sporegenerator.h"
 #include "tank.h"
+#include "team.h"
 #include "tentacle.h"
+#include "text_stream_readers.h"
 #include "triffid.h"
 #include "tripod.h"
+#include "unit.h"
 #include "virii.h"
 
 char* EntityBlueprint::m_names[Entity::NumEntityTypes];
-double EntityBlueprint::m_stats[Entity::NumEntityTypes][Entity::NumStats];
+float EntityBlueprint::m_stats[Entity::NumEntityTypes][Entity::NumStats];
 int Entity::s_entityPopulation = 0;
 
 void EntityBlueprint::Initialise()
@@ -84,7 +83,7 @@ char* EntityBlueprint::GetName(unsigned char _type)
   return m_names[_type];
 }
 
-double EntityBlueprint::GetStat(unsigned char _type, int _stat)
+float EntityBlueprint::GetStat(unsigned char _type, int _stat)
 {
   DEBUG_ASSERT(_type < Entity::NumEntityTypes);
   DEBUG_ASSERT(_stat < Entity::NumStats);
@@ -92,7 +91,7 @@ double EntityBlueprint::GetStat(unsigned char _type, int _stat)
   if (_stat == Entity::StatSpeed)
   {
     if (_type != Entity::TypeSpaceInvader)
-      return m_stats[_type][_stat] * (1.0 + static_cast<double>(g_app->m_difficultyLevel) / 10.0);
+      return m_stats[_type][_stat] * (1.0 + static_cast<float>(g_app->m_difficultyLevel) / 10.0f);
   }
 
   return m_stats[_type][_stat];
@@ -108,19 +107,19 @@ Entity::Entity()
   : WorldObject(),
     m_formationIndex(-1),
     m_buildingId(-1),
-    m_roamRange(0.0),
+    m_roamRange(0.0f),
     m_dead(false),
     m_justFired(false),
-    m_reloading(0.0),
-    m_inWater(-1.0),
+    m_reloading(0.0f),
+    m_inWater(-1.0f),
     m_destroyed(false),
     m_shape(nullptr),
-    m_radius(0.0),
+    m_radius(0.0f),
     m_renderDamaged(false),
     m_routeId(-1),
     m_routeWayPointId(-1),
-    m_routeTriggerDistance(10.0),
-    m_aiTimer(0.0)
+    m_routeTriggerDistance(10.0f),
+    m_aiTimer(0.0f)
 {
   memset(m_stats, 0, NumStats * sizeof(m_stats[0]));
 
@@ -174,11 +173,11 @@ void Entity::RunAI(AI* _ai) {}
 
 void Entity::Attack(const Vector3& pos)
 {
-  if (m_reloading == 0.0)
+  if (m_reloading == 0.0f)
   {
     Vector3 toPos = pos;
-    toPos.x += syncsfrand(15.0);
-    toPos.z += syncsfrand(15.0);
+    toPos.x += syncsfrand(15.0f);
+    toPos.z += syncsfrand(15.0f);
 
     Vector3 fromPos = m_pos;
     fromPos.y += 3.0f;
@@ -212,11 +211,10 @@ bool Entity::AdvanceDead(Unit* _unit)
 
 int Entity::EnterTeleports(int _requiredId)
 {
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
+  auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
 
-  for (int i = 0; i < buildings->Size(); ++i)
+  for (const auto buildingId : buildings)
   {
-    int buildingId = buildings->GetData(i);
     if (_requiredId != -1 && _requiredId != buildingId)
     {
       // We are only permitted to enter building with id _requiredId
@@ -231,8 +229,8 @@ int Entity::EnterTeleports(int _requiredId)
       auto radarDish = static_cast<RadarDish*>(building);
       Vector3 entrancePos, entranceFront;
       radarDish->GetEntrance(entrancePos, entranceFront);
-      double range = (m_pos - entrancePos).Mag();
-      if (radarDish->ReadyToSend() && range < 15.0 && m_front * entranceFront < 0.0)
+      float range = (m_pos - entrancePos).Mag();
+      if (radarDish->ReadyToSend() && range < 15.0 && m_front * entranceFront < 0.0f)
       {
         WorldObjectId id(m_id);
         radarDish->EnterTeleport(id);
@@ -246,8 +244,8 @@ int Entity::EnterTeleports(int _requiredId)
       Vector3 entrancePos, entranceFront;
       if (bridge->GetEntrance(entrancePos, entranceFront))
       {
-        double range = (m_pos - bridge->m_pos).Mag();
-        if (bridge->ReadyToSend() && range < 25.0 && m_front * entranceFront < 0.0)
+        float range = (m_pos - bridge->m_pos).Mag();
+        if (bridge->ReadyToSend() && range < 25.0 && m_front * entranceFront < 0.0f)
         {
           WorldObjectId id(m_id);
           bridge->EnterTeleport(id);
@@ -269,7 +267,7 @@ void Entity::AdvanceInAir(Unit* _unit)
 
   if (!m_dead)
   {
-    double groundLevel = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z) + 0.1;
+    float groundLevel = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z) + 0.1;
     if (m_pos.y <= groundLevel)
     {
       m_onGround = true;
@@ -278,7 +276,7 @@ void Entity::AdvanceInAir(Unit* _unit)
     }
     if (m_pos.y <= 0.0 /*seaLevel*/)
     {
-      if (m_inWater < 0.0)
+      if (m_inWater < 0.0f)
         m_inWater = 0.0;
       m_vel = g_zeroVector;
     }
@@ -313,12 +311,12 @@ void Entity::AdvanceInWater(Unit* _unit)
       m_vel = distance / SERVER_ADVANCE_PERIOD;
   }
 
-  m_vel.SetLength(5.0);
+  m_vel.SetLength(5.0f);
   m_pos += m_vel * SERVER_ADVANCE_PERIOD;
-  m_pos.y = 0.0 - sin(m_inWater * 3.0) - 4.0;
+  m_pos.y = 0.0 - sin(m_inWater * 3.0f) - 4.0;
 
-  double groundLevel = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
-  if (groundLevel > 0.0)
+  float groundLevel = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
+  if (groundLevel > 0.0f)
     m_inWater = -1;
 }
 
@@ -350,25 +348,25 @@ bool Entity::Advance(Unit* _unit)
   //m_pos = PushFromObstructions( m_pos );
   //m_pos = PushFromEachOther( m_pos );
 
-  if (m_reloading > 0.0)
+  if (m_reloading > 0.0f)
   {
     m_reloading -= SERVER_ADVANCE_PERIOD;
-    if (m_reloading < 0.0)
+    if (m_reloading < 0.0f)
       m_reloading = 0.0;
   }
 
-  double healthFraction = static_cast<double>(m_stats[StatHealth]) / EntityBlueprint::GetStat(m_type, StatHealth);
-  double timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
+  float healthFraction = static_cast<float>(m_stats[StatHealth]) / EntityBlueprint::GetStat(m_type, StatHealth);
+  float timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
   m_renderDamaged = (frand(0.75) * (1.0 - abs(sin(timeIndex)) * 0.8) > healthFraction);
 
   if (m_inWater != -1)
     AdvanceInWater(_unit);
 
-  double worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-  double worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-  if (m_pos.x < 0.0)
+  float worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+  float worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+  if (m_pos.x < 0.0f)
     m_pos.x = 0.0;
-  if (m_pos.z < 0.0)
+  if (m_pos.z < 0.0f)
     m_pos.z = 0.0;
   if (m_pos.x >= worldSizeX)
     m_pos.x = worldSizeX;
@@ -384,7 +382,7 @@ bool Entity::Advance(Unit* _unit)
   return false;
 }
 
-void Entity::Render(double predictionTime) {}
+void Entity::Render(float predictionTime) {}
 
 bool Entity::IsInView() { return true; }
 
@@ -401,17 +399,17 @@ Vector3 Entity::PushFromEachOther(const Vector3& _pos)
     if (!(id == m_id))
     {
       WorldObject* obj = g_app->m_location->GetEntity(id);
-      //            double distance = (obj->m_pos - thisPos).Mag();
+      //            float distance = (obj->m_pos - thisPos).Mag();
       //            while( distance < 1.0 )
       //            {
       //                Vector3 pushForce = (obj->m_pos - thisPos).Normalise() * 0.1;
-      //                if( obj->m_pos == thisPos ) pushForce = Vector3(0.0,0.0,1.0);
+      //                if( obj->m_pos == thisPos ) pushForce = Vector3(0.0,0.0,1.0f);
       //                thisPos -= pushForce;                
       //                distance = (obj->m_pos - thisPos).Mag();
       //            }
 
       Vector3 diff = (_pos - obj->m_pos);
-      double force = 0.1 / diff.Mag();
+      float force = 0.1 / diff.Mag();
       diff.Normalise();
 
       Vector3 thisDiff = (diff * force);
@@ -427,25 +425,25 @@ Vector3 Entity::PushFromCliffs(const Vector3& pos, const Vector3& oldPos)
 {
   Vector3 horiz = (pos - oldPos);
   horiz.y = 0.0;
-  double horizDistance = horiz.Mag();
-  double gradient = (pos.y - oldPos.y) / horizDistance;
+  float horizDistance = horiz.Mag();
+  float gradient = (pos.y - oldPos.y) / horizDistance;
 
   Vector3 result = pos;
 
-  if (gradient > 1.0)
+  if (gradient > 1.0f)
   {
-    double distance = 0.0;
-    while (distance < 50.0)
+    float distance = 0.0;
+    while (distance < 50.0f)
     {
-      double angle = distance * 2.0 * M_PI;
+      float angle = distance * 2.0 * M_PI;
       Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
       newPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
       horiz = (newPos - oldPos);
       horiz.y = 0.0;
       horizDistance = horiz.Mag();
-      double newGradient = (newPos.y - oldPos.y) / horizDistance;
-      if (newGradient < 1.0)
+      float newGradient = (newPos.y - oldPos.y) / horizDistance;
+      if (newGradient < 1.0f)
       {
         result = newPos;
         break;
@@ -468,17 +466,17 @@ Vector3 Entity::PushFromObstructions(const Vector3& pos, bool killem)
   //
   // Push from Water
 
-  if (result.y <= 1.0)
+  if (result.y <= 1.0f)
   {
-    double pushAngle = syncsfrand(1.0);
-    double distance = 0.0;
-    while (distance < 50.0)
+    float pushAngle = syncsfrand(1.0f);
+    float distance = 0.0;
+    while (distance < 50.0f)
     {
-      double angle = distance * pushAngle * M_PI;
+      float angle = distance * pushAngle * M_PI;
       Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
-      double height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
-      if (height > 1.0)
+      float height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
+      if (height > 1.0f)
       {
         result = newPos;
         result.y = height;
@@ -491,18 +489,17 @@ Vector3 Entity::PushFromObstructions(const Vector3& pos, bool killem)
   //
   // Push from buildings
 
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
+  auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
 
-  for (int b = 0; b < buildings->Size(); ++b)
+  for (const auto buildingId : buildings)
   {
-    int buildingId = buildings->GetData(b);
     Building* building = g_app->m_location->GetBuilding(buildingId);
     if (building)
     {
       bool hit = false;
       if (m_shape && building->DoesShapeHit(m_shape, transform))
         hit = true;
-      if ((!m_shape || m_type == TypeOfficer) && building->DoesSphereHit(result, 1.0))
+      if ((!m_shape || m_type == TypeOfficer) && building->DoesSphereHit(result, 1.0f))
         hit = true;
       // cheap hack, but no point overriding the entire function for this one line
       if (!hit)
@@ -540,7 +537,7 @@ Vector3 Entity::PushFromObstructions(const Vector3& pos, bool killem)
   return result;
 }
 
-static double s_nearPlaneStart;
+static float s_nearPlaneStart;
 
 void Entity::BeginRenderShadow()
 {
@@ -553,7 +550,7 @@ void Entity::BeginRenderShadow()
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR);
-  glColor4f(0.6, 0.6, 0.6, 0.0);
+  glColor4f(0.6, 0.6, 0.6, 0.0f);
 
   s_nearPlaneStart = g_app->m_renderer->GetNearPlane();
   g_app->m_camera->SetupProjectionMatrix(s_nearPlaneStart * 1.05, g_app->m_renderer->GetFarPlane());
@@ -571,7 +568,7 @@ void Entity::EndRenderShadow()
   g_app->m_camera->SetupProjectionMatrix(s_nearPlaneStart, g_app->m_renderer->GetFarPlane());
 }
 
-void Entity::RenderShadow(const Vector3& _pos, double _size)
+void Entity::RenderShadow(const Vector3& _pos, float _size)
 {
   Vector3 shadowPos = _pos;
   auto shadowR = Vector3(_size, 0, 0);
@@ -587,10 +584,10 @@ void Entity::RenderShadow(const Vector3& _pos, double _size)
   posC.y = g_app->m_location->m_landscape.m_heightMap->GetValue(posC.x, posC.z) + 0.9;
   posD.y = g_app->m_location->m_landscape.m_heightMap->GetValue(posD.x, posD.z) + 0.9;
 
-  posA.y = max(posA.y, 1.0);
-  posB.y = max(posB.y, 1.0);
-  posC.y = max(posC.y, 1.0);
-  posD.y = max(posD.y, 1.0);
+  posA.y = max(posA.y, 1.0f);
+  posB.y = max(posB.y, 1.0f);
+  posC.y = max(posC.y, 1.0f);
+  posD.y = max(posD.y, 1.0f);
 
   if (posA.y > _pos.y && posB.y > _pos.y && posC.y > _pos.y && posD.y > _pos.y)
   {
@@ -599,13 +596,13 @@ void Entity::RenderShadow(const Vector3& _pos, double _size)
   }
 
   glBegin(GL_QUADS);
-  glTexCoord2f(0.0, 0.0);
+  glTexCoord2f(0.0, 0.0f);
   glVertex3dv(posA.GetData());
-  glTexCoord2f(1.0, 0.0);
+  glTexCoord2f(1.0, 0.0f);
   glVertex3dv(posB.GetData());
-  glTexCoord2f(1.0, 1.0);
+  glTexCoord2f(1.0, 1.0f);
   glVertex3dv(posC.GetData());
-  glTexCoord2f(0.0, 1.0);
+  glTexCoord2f(0.0, 1.0f);
   glVertex3dv(posD.GetData());
   glEnd();
 }
@@ -695,8 +692,7 @@ Entity* Entity::NewEntity(int _troopType)
       entity = new DropShip();
       break;
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
   }
 
   entity->m_id.GenerateUniqueId();
@@ -719,9 +715,9 @@ int Entity::GetTypeId(const char* _typeName)
   return -1;
 }
 
-char* Entity::GetTypeName(int _troopType)
+const char* Entity::GetTypeName(int _troopType)
 {
-  static char* typeNames[NumEntityTypes] = {
+  static const char* typeNames[NumEntityTypes] = {
     "InvalidType",
     "LaserTroop",
     "Engineer",
@@ -757,7 +753,7 @@ char* Entity::GetTypeName(int _troopType)
 
 void Entity::GetTypeNameTranslated(int _troopType, UnicodeString& _dest)
 {
-  char* typeName = GetTypeName(_troopType);
+  auto typeName = GetTypeName(_troopType);
 
   char stringId[256];
   sprintf(stringId, "entityname_%s", typeName);
@@ -768,17 +764,6 @@ void Entity::GetTypeNameTranslated(int _troopType, UnicodeString& _dest)
     _dest = UnicodeString(typeName);
 }
 
-void Entity::ListSoundEvents(LList<char*>* _list)
-{
-  _list->PutData("Create");
-  _list->PutData("Attack");
-  _list->PutData("LoseHealth");
-  _list->PutData("EnterTeleport");
-  _list->PutData("ExitTeleport");
-  _list->PutData("Die");
-  _list->PutData("Selected");
-}
-
 bool Entity::RayHit(const Vector3& _rayStart, const Vector3& _rayDir)
 {
   if (m_shape)
@@ -787,7 +772,7 @@ bool Entity::RayHit(const Vector3& _rayStart, const Vector3& _rayDir)
     Matrix34 mat(m_front, g_upVector, m_pos);
     return m_shape->RayHit(&package, mat);
   }
-  return RaySphereIntersection(_rayStart, _rayDir, m_pos, 5.0);
+  return RaySphereIntersection(_rayStart, _rayDir, m_pos, 5.0f);
 }
 
 void Entity::DirectControl(const TeamControls& _teamControls) {}
@@ -845,7 +830,7 @@ void Entity::FollowRoute()
   //
 }
 
-char* HashDouble(double value, char* buffer);
+char* HashDouble(float value, char* buffer);
 
 char* Entity::LogState(const char* _message)
 {
@@ -860,7 +845,7 @@ char* Entity::LogState(const char* _message)
   return s_result;
 }
 
-void Entity::SetShape(char* _shapeName, bool _colourAll)
+void Entity::SetShape(const char* _shapeName, bool _colourAll)
 {
   char filename[256];
   Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
@@ -890,12 +875,12 @@ void Entity::ConvertFragmentColours(ShapeFragment* _frag, RGBAColour _col, bool 
 
     if (convert)
     {
-      double totalColour = col.r + col.g + col.b;
-      double totalTeamCol = _col.r + _col.g + _col.b;
-      double ratio = totalColour / totalTeamCol;
-      /*double r_factor = (double)col.r / totalColour;
-      double g_factor = (double)col.g / totalColour;
-      double b_factor = (double)col.b / totalColour;*/
+      float totalColour = col.r + col.g + col.b;
+      float totalTeamCol = _col.r + _col.g + _col.b;
+      float ratio = totalColour / totalTeamCol;
+      /*float r_factor = (float)col.r / totalColour;
+      float g_factor = (float)col.g / totalColour;
+      float b_factor = (float)col.b / totalColour;*/
 
       if (_convertAll)
       {
@@ -929,8 +914,7 @@ void Entity::ConvertShapeColoursToTeam(Shape* _shape, int _teamId, bool _convert
     return;
 
   RGBAColour teamCol = g_app->m_location->m_teams[_teamId]->m_colour;
-  if (g_app->m_location->m_teams[_teamId]->m_lobbyTeam->m_colourId == 0 && stricmp(_shape->m_name, "shapes/darwinian.shp") ==
-    0)
+  if (g_app->m_location->m_teams[_teamId]->m_lobbyTeam->m_colourId == 0 && stricmp(_shape->m_name, "shapes/darwinian.shp") == 0)
     teamCol *= 0.5f;
   ConvertFragmentColours(_shape->m_rootFragment, teamCol, _convertAll);
   for (int i = 0; i < _shape->m_rootFragment->m_childFragments.Size(); ++i)
@@ -939,7 +923,7 @@ void Entity::ConvertShapeColoursToTeam(Shape* _shape, int _teamId, bool _convert
   _shape->BuildDisplayList();
 }
 
-void Entity::SetupTeamShape(char* _name, bool _convertAll)
+void Entity::SetupTeamShape(const char* _name, bool _convertAll)
 {
   if (g_app->IsSinglePlayer() || m_id.GetTeamId() == 255)
   {

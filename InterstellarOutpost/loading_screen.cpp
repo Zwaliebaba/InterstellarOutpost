@@ -29,8 +29,8 @@ LoadingScreen::LoadingScreen()
   : m_texId(-1),
     m_initialLoad(true),
     m_platformLogoShown(false),
-    m_startTime(0.0),
-    m_startFadeOutTime(0.0),
+    m_startTime(0.0f),
+    m_startFadeOutTime(0.0f),
     m_fadeOutLogo(false)
 {
   m_workQueue = new WorkQueue();
@@ -68,10 +68,10 @@ void LoadingScreen::RenderSpinningDarwinian()
   glTexParameterf(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
   glLoadIdentity();
-  glTranslatef(screenW - w, screenH - h, 0.0);
+  glTranslatef(screenW - w, screenH - h, 0.0f);
 
   // float angle = 18 * int( GetHighResTime() * 5 + 0.5 ) ;
-  float angle = fmod(GetHighResTime() * 90.0, 360.0);
+  float angle = fmod(GetHighResTime() * 90.0, 360.0f);
 
   glRotatef(angle, 0.0f, 0.0f, 1.0f);
 
@@ -176,7 +176,7 @@ void LoadingScreen::RenderFrame()
 
   if (m_texId != -1)
   {
-    if (m_startTime == 0.0)
+    if (m_startTime == 0.0f)
       m_startTime = GetHighResTime();
 
     glClearColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -198,15 +198,15 @@ void LoadingScreen::RenderFrame()
 
 #if defined(TARGET_OS_MACOSX)
         const float platformLogoDuration = 5.0f;
-		const double ivLogoStartTime = platformLogoDuration;
+		const float ivLogoStartTime = platformLogoDuration;
 #else
     constexpr float platformLogoDuration = 0.0f;
-    constexpr double ivLogoStartTime = 0.0f;
+    constexpr float ivLogoStartTime = 0.0f;
 #endif
     constexpr float ivLogoFadeInDuration = 1.0f;
     constexpr float platformLogoFadeInDuration = 1.0f;
 
-    double elapsedTime = GetHighResTime() - m_startTime;
+    float elapsedTime = GetHighResTime() - m_startTime;
 
     float alpha = elapsedTime - platformLogoDuration;
     alpha = min(alpha, 1.0f);
@@ -214,13 +214,13 @@ void LoadingScreen::RenderFrame()
     {
       if (elapsedTime > ivLogoStartTime)
       {
-        alpha = static_cast<float>(elapsedTime - ivLogoStartTime) / ivLogoFadeInDuration;
+        alpha = (elapsedTime - ivLogoStartTime) / ivLogoFadeInDuration;
         alpha = min(alpha, 1.0f);
       }
 
       if (m_workQueue->Empty() && !JobsToDo())
       {
-        if (m_startFadeOutTime == 0.0)
+        if (m_startFadeOutTime == 0.0f)
           m_startFadeOutTime = GetHighResTime();
         alpha = 1.0f - (GetHighResTime() - m_startFadeOutTime);
 
@@ -266,7 +266,7 @@ void LoadingScreen::Render()
   )
   {
     UpdateAdvanceTime();
-    double frameStartTime = GetHighResTime();
+    float frameStartTime = GetHighResTime();
 
     if (g_inputManager)
       g_inputManager->PollForEvents();
@@ -295,7 +295,7 @@ void LoadingScreen::Render()
       if (t != nullptr)
         t->Process();
 
-      double frameEndTime = frameStartTime + 1.0 / 60.0;
+      float frameEndTime = frameStartTime + 1.0 / 60.0;
 
       // Or two
 
@@ -308,9 +308,9 @@ void LoadingScreen::Render()
           break;
       }
 
-      double timeRemaining = frameEndTime - GetHighResTime();
+      float timeRemaining = frameEndTime - GetHighResTime();
 
-      if (timeRemaining > 0.0)
+      if (timeRemaining > 0.0f)
         Sleep(timeRemaining * 1000.0 /* Milliseconds */);
     }
   }

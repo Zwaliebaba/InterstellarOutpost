@@ -3,10 +3,7 @@
 
 #include "vector3.h"
 
-char *HashDouble( double value, char *buffer );
-char *HashVector3( const Vector3 &value, char *buffer );
-
-
+char* HashDouble(float value, char* buffer);
+char* HashVector3(const Vector3& value, char* buffer);
 
 #endif
-

@@ -3,17 +3,11 @@
 
 class QuitButton : public GameMenuButton
 {
-public:
+  public:
     QuitButton()
-    :   GameMenuButton( "Quit" )
-    {
-    }
+      : GameMenuButton("Quit") {}
 
-    void MouseUp()
-    {
-        g_app->m_requestQuit = true;
-    }
+    void MouseUp() override { g_app->m_requestQuit = true; }
 };
 
 #endif
-

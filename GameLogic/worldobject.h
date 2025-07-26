@@ -95,8 +95,8 @@ class WorldObject
     void BounceOffLandscape();
 
     virtual bool Advance();
-    virtual void Render(double _time);
-    virtual bool RenderPixelEffect(double predictionTime);               // Return true if you did anything
+    virtual void Render(float _time);
+    virtual bool RenderPixelEffect(float predictionTime);               // Return true if you did anything
 
     virtual char* LogState(const char* _message = nullptr);
 };
@@ -108,12 +108,12 @@ class WorldObject
 class Light
 {
   public:
-    double m_colour[4];	// Forth element seems irrelevant but OpenGL insists we specify it
-    double m_front[4];	// Forth element must be 0.0 to signify an infinitely distance light
+    float m_colour[4];	// Forth element seems irrelevant but OpenGL insists we specify it
+    float m_front[4];	// Forth element must be 0.0 to signify an infinitely distance light
 
     Light();
-    void SetColour(double colour[4]);
-    void SetFront(double front[4]);
+    void SetColour(float colour[4]);
+    void SetFront(float front[4]);
     void SetFront(Vector3 front);
     void Normalise();
 };

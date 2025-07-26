@@ -7,5 +7,4 @@
 #define MINIMUM_RENDER_PERIOD   1.0                            // Render at least this frequently
 #define GRAVITY	                10.0
 
-
 #endif

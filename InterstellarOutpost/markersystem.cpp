@@ -326,8 +326,8 @@ void MarkerSystem::RenderCompassEmpty(float _screenX, float _screenY, float _scr
   glEnable(GL_CULL_FACE);
 }
 
-void MarkerSystem::RenderIcon(float _screenX, float _screenY, float _screenDX, float _screenDY, float _size, char* iconFilename,
-                              RGBAColour colour, float rotation)
+void MarkerSystem::RenderIcon(float _screenX, float _screenY, float _screenDX, float _screenDY, float _size,
+                              const char* iconFilename, const RGBAColour& colour, float rotation)
 {
   Vector2 pos(_screenX, _screenY);
   Vector2 gradient(_screenDX, _screenDY);
@@ -660,7 +660,7 @@ void MarkerSystem::Advance()
         case LocationMarker::TypeFixed:
           if (marker->m_hasBeenSeen)
           {
-            double age = marker->m_onscreenTimer;
+            float age = marker->m_onscreenTimer;
             if (age >= 8.0f)
               marker->m_active = false;
           }
@@ -736,7 +736,7 @@ void MarkerSystem::Render()
       //
       // Lower the alpha based on how long we've been on screen
 
-      double timeOnScreen = marker->m_onscreenTimer;
+      float timeOnScreen = marker->m_onscreenTimer;
 
       alpha = 1.0f;
 
@@ -815,7 +815,7 @@ void MarkerSystem::Render()
 
     if (marker->ShouldFlashAlert())
     {
-      double age = GetHighResTime() - marker->m_birthTime;
+      float age = GetHighResTime() - marker->m_birthTime;
       if (age <= 3.0f)
       {
         if (fmodf(age, 0.4f) < 0.2f)

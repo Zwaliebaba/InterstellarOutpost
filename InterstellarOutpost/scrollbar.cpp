@@ -1,10 +1,10 @@
 #include "pch.h"
+#include "scrollbar.h"
 #include <string.h>
+#include "app.h"
 #include "debug_utils.h"
 #include "resource.h"
 #include "targetcursor.h"
-#include "scrollbar.h"
-#include "app.h"
 
 ScrollBar::ScrollBar(EclWindow* parent)
   : m_x(0),
@@ -137,9 +137,9 @@ void ScrollBarButton::Render(int realX, int realY, bool highlighted, bool clicke
   glEnd();
 
   // Bar
-  int barTop = static_cast<int>(m_h * (float)m_scrollBar->m_currentValue / (float)m_scrollBar->m_numRows);
-  int barEnd = static_cast<int>(m_h * (float)(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / (float)m_scrollBar->
-    m_numRows);
+  int barTop = static_cast<int>(m_h * static_cast<float>(m_scrollBar->m_currentValue) / static_cast<float>(m_scrollBar->m_numRows));
+  int barEnd = static_cast<int>(m_h * static_cast<float>(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / static_cast<float>(
+    m_scrollBar->m_numRows));
   if (barEnd >= m_h)
     barEnd = m_h - 1;
 
@@ -167,9 +167,10 @@ void ScrollBarButton::MouseUp()
     EclWindow* parent = EclGetWindow(m_scrollBar->m_parentWindow);
     DEBUG_ASSERT(parent);
 
-    int barTop = static_cast<int>(parent->m_y + m_y + m_h * (float)m_scrollBar->m_currentValue / (float)m_scrollBar->m_numRows);
-    int barEnd = static_cast<int>(parent->m_y + m_y + m_h * (float)(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / (float)
-      m_scrollBar->m_numRows);
+    int barTop = static_cast<int>(parent->m_y + m_y + m_h * static_cast<float>(m_scrollBar->m_currentValue) / static_cast<float>(
+      m_scrollBar->m_numRows));
+    int barEnd = static_cast<int>(parent->m_y + m_y + m_h * static_cast<float>(m_scrollBar->m_currentValue + m_scrollBar->m_winSize)
+      / static_cast<float>(m_scrollBar->m_numRows));
     if (barEnd >= m_h)
       barEnd = m_h - 1;
 
@@ -201,9 +202,10 @@ void ScrollBarButton::MouseDown()
     EclWindow* parent = EclGetWindow(m_scrollBar->m_parentWindow);
     DEBUG_ASSERT(parent);
     int mouseY = g_target->Y();
-    int barTop = static_cast<int>(m_parent->m_y + m_y + m_h * (float)m_scrollBar->m_currentValue / (float)m_scrollBar->m_numRows);
-    int barEnd = static_cast<int>(m_parent->m_y + m_y + m_h * (float)(m_scrollBar->m_currentValue + m_scrollBar->m_winSize) / (
-      float)m_scrollBar->m_numRows);
+    int barTop = static_cast<int>(m_parent->m_y + m_y + m_h * static_cast<float>(m_scrollBar->m_currentValue) / static_cast<float>(
+      m_scrollBar->m_numRows));
+    int barEnd = static_cast<int>(m_parent->m_y + m_y + m_h * static_cast<float>(m_scrollBar->m_currentValue + m_scrollBar->
+      m_winSize) / static_cast<float>(m_scrollBar->m_numRows));
     //if( barEnd >= m_h ) barEnd = m_h-1;
     if (mouseY >= barTop && mouseY <= barEnd)
       m_grabOffset = m_scrollBar->m_winSize * static_cast<float>(mouseY - barTop) / static_cast<float>(barEnd - barTop);

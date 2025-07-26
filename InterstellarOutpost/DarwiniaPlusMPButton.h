@@ -3,30 +3,24 @@
 
 class DarwiniaPlusMPButton : public GameMenuButton
 {
-public:
-    DarwiniaPlusMPButton( char *_iconName )
-    :   GameMenuButton( _iconName )
-    {
-    }
+  public:
+    DarwiniaPlusMPButton(char* _iconName)
+      : GameMenuButton(_iconName) {}
 
-	void MouseUp()
-	{
+    void MouseUp()
+    {
 #if defined(MULTIPLAYER_DISABLED)
         if( m_inactive ) return;
 #endif
 
-        GameMenuButton::MouseUp();
+      GameMenuButton::MouseUp();
 
-        if( m_inactive )
-		{
-			((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageBuyMeNow;
-		}
-        else
-		{
-			((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageNewOrJoin;
-		}
+      if (m_inactive)
+        static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageBuyMeNow;
+      else
+        static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageNewOrJoin;
 
-		LockController();
+      LockController();
     }
 };
 

@@ -42,8 +42,8 @@ Task::Task(int _teamId)
     m_type(GlobalResearch::TypeSquad),
     m_state(StateIdle),
     m_route(nullptr),
-    m_lifeTimer(0.0),
-    m_startTimer(0.0),
+    m_lifeTimer(0.0f),
+    m_startTimer(0.0f),
     m_option(-1),
     m_screenX(0),
     m_screenY(0),
@@ -86,7 +86,7 @@ void Task::Start()
 
 void Task::Target(const Vector3& _pos)
 {
-  if (m_startTimer > 0.0)
+  if (m_startTimer > 0.0f)
     return;
 
   if (m_state != StateStarted)
@@ -271,7 +271,7 @@ WorldObjectId Task::Promote(WorldObjectId _id)
   int numFlashes = 5 + AppRandom() % 5;
   for (int i = 0; i < numFlashes; ++i)
   {
-    Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+    Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
     g_app->m_particleSystem->CreateParticle(entity->m_pos, vel, Particle::TypeControlFlash);
   }
 
@@ -305,7 +305,7 @@ WorldObjectId Task::Demote(WorldObjectId _id)
   int numFlashes = 5 + AppRandom() % 5;
   for (int i = 0; i < numFlashes; ++i)
   {
-    Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+    Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
     g_app->m_particleSystem->CreateParticle(entity->m_pos, vel, Particle::TypeControlFlash);
   }
 
@@ -423,7 +423,7 @@ void Task::TargetDropShip(const Vector3& _pos)
     }
   }
 
-  m_objId = g_app->m_location->SpawnEntities(startPositions[enterIndex], m_teamId, -1, Entity::TypeDropShip, 1, Vector3(), 0.0);
+  m_objId = g_app->m_location->SpawnEntities(startPositions[enterIndex], m_teamId, -1, Entity::TypeDropShip, 1, Vector3(), 0.0f);
   Entity* e = g_app->m_location->GetEntity(m_objId);
   if (e)
     e->SetWaypoint(_pos);
@@ -623,7 +623,7 @@ bool Task::Advance()
           if (g_app->m_location->m_teams[m_teamId]->m_taskManager->m_currentTaskId == m_id)
           {
             if (g_app->m_globalWorld->m_myTeamId == m_teamId)
-              g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, m_type, 3.0);
+              g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, m_type, 3.0f);
           }
           return true;
         }
@@ -656,7 +656,7 @@ bool Task::Advance()
           if (g_app->m_location->m_teams[m_teamId]->m_taskManager->m_currentTaskId == m_id)
           {
             if (g_app->m_globalWorld->m_myTeamId == m_teamId)
-              g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, m_type, 3.0);
+              g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, m_type, 3.0f);
           }
           return true;
         }
@@ -692,7 +692,7 @@ bool Task::Advance()
       case GlobalResearch::TypeRage:
       {
         m_lifeTimer -= SERVER_ADVANCE_PERIOD;
-        if (m_lifeTimer <= 0.0)
+        if (m_lifeTimer <= 0.0f)
           return true;
 
         Vector3 pos;
@@ -742,7 +742,7 @@ bool Task::Advance()
     }
   }
 
-  if (m_startTimer > 0.0)
+  if (m_startTimer > 0.0f)
     m_startTimer -= SERVER_ADVANCE_PERIOD;
 
   return (m_state == StateStopping);
@@ -971,7 +971,7 @@ TaskManager::TaskManager(int _teamId)
     m_currentTaskId(-1),
     m_verifyTargetting(true),
     m_mostRecentTaskId(-1),
-    m_mostRecentTaskIdTimer(0.0),
+    m_mostRecentTaskIdTimer(0.0f),
     m_blockMostRecentPopup(false),
     m_previousTaskId(-1) {}
 
@@ -1201,7 +1201,7 @@ bool TaskManager::TerminateTask(int _id, bool _showMessage)
           if (g_app->m_globalWorld->m_myTeamId == m_teamId)
           {
             g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, GlobalResearch::TypeController,
-                                                             3.0);
+                                                             3.0f);
           }
           return true;
         }
@@ -1220,7 +1220,7 @@ bool TaskManager::TerminateTask(int _id, bool _showMessage)
       if (_showMessage)
       {
         if (g_app->m_globalWorld->m_myTeamId == m_teamId)
-          g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, task->m_type, 3.0);
+          g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageShutdown, task->m_type, 3.0f);
       }
 
       m_tasks.RemoveData(i);
@@ -1363,8 +1363,8 @@ void TaskManager::Advance()
 
   if (!g_app->Multiplayer() && m_mostRecentTaskId != -1)
   {
-    double timeNow = GetHighResTime();
-    if (timeNow > m_mostRecentTaskIdTimer + 1.0)
+    float timeNow = GetHighResTime();
+    if (timeNow > m_mostRecentTaskIdTimer + 1.0f)
     {
       m_mostRecentTaskId = -1;
       m_mostRecentTaskIdTimer = 0.0;
@@ -1373,14 +1373,14 @@ void TaskManager::Advance()
 
   if (g_app->Multiplayer() && m_mostRecentTaskId != -1)
   {
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
     if (m_mostRecentTaskIdTimer > 0.0f && timeNow > m_mostRecentTaskIdTimer + 3.0f)
       m_mostRecentTaskIdTimer = -timeNow;
   }
 
   if (g_app->Multiplayer())
   {
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
 
     for (int i = 0; i < m_recentTasks.Size(); ++i)
     {
@@ -1443,7 +1443,7 @@ void TaskManager::SelectTask(int _id)
     //m_tasks.PutDataAtStart( task );
     task->SwitchTo();
 
-    g_app->m_gameCursor->BoostSelectionArrows(2.0);
+    g_app->m_gameCursor->BoostSelectionArrows(2.0f);
   }
 }
 
@@ -1725,7 +1725,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
             if (g_app->m_location->m_buildings.ValidIndex(i))
             {
               Building* building = g_app->m_location->m_buildings[i];
-              if (building && building->m_type == Building::TypeTrunkPort && static_cast<TrunkPort*>(building)->m_openTimer > 0.0)
+              if (building && building->m_type == Building::TypeTrunkPort && static_cast<TrunkPort*>(building)->m_openTimer > 0.0f)
               {
                 TaskTargetArea tta;
                 tta.m_centre = building->m_pos;

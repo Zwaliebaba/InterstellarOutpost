@@ -107,7 +107,7 @@ class DirectSoundChannel
     float m_channelHealth;
     int m_silenceRemaining;     // Stream has finished, must write m_numBufferSamples worth of silence    
     long m_simulatedPlayCursor;
-    double m_lastUpdate;
+    float m_lastUpdate;
 
     unsigned int m_freq;					// Value recorded on previous call of SetChannelFrequency
     float m_volume;				// Value recorded on previous call of SetChannelVolume
@@ -135,12 +135,12 @@ DirectSoundChannel::DirectSoundChannel()
 
 void DirectSoundChannel::UpdateSimulatedPlayCursor(long _playCursor)
 {
-  double timeNow = GetHighResTime();
+  float timeNow = GetHighResTime();
 
   if (_playCursor < 0)
   {
-    double timeSinceLastUpdate = timeNow - m_lastUpdate;
-    m_simulatedPlayCursor += timeSinceLastUpdate * static_cast<double>(m_freq) * 2.0;
+    float timeSinceLastUpdate = timeNow - m_lastUpdate;
+    m_simulatedPlayCursor += timeSinceLastUpdate * static_cast<float>(m_freq) * 2.0;
     m_simulatedPlayCursor %= m_numBufferSamples * 2;
     m_simulatedPlayCursor &= 0xfffffffe;
   }
@@ -257,7 +257,7 @@ IDirectSoundBuffer* SoundLibrary3dDirectSound::CreateSecondaryBuffer(int _numSam
   //
   // Used to be SOUNDASSERT, early return if fails
 
-  SOUNDDEBUG(errCode, "Direct sound couldn't create a secondary buffer, numSamples(%d)", _numSamples);
+  SOUNDDEBUG(errCode, "Direct sound couldn't create a secondary buffer, numSamples");
   if (errCode != DS_OK)
     return nullptr;
 
@@ -408,7 +408,7 @@ BOOL CALLBACK DSEnumProc(LPGUID lpGUID, LPCTSTR lpszDesc, LPCTSTR lpszDrvName, L
   if (lpGUID)
   {
     char thisDriver[512];
-    sprintf(thisDriver, "%d : %s\n", DirectSoundData::m_hwNumDevices, lpszDesc);
+    sprintf(thisDriver, "%d : %S\n", DirectSoundData::m_hwNumDevices, lpszDesc);
     strcat(DirectSoundData::m_hwDescription, thisDriver);
     DirectSoundData::m_hwNumDevices++;
   }
@@ -557,8 +557,8 @@ void SoundLibrary3dDirectSound::SetChannelMinDistance(int _channel, float _minDi
   if (!NearlyEquals(_minDistance, channel->m_minDist))
   {
     ASSERT_TEXT(_minDistance >= DS3D_DEFAULTMINDISTANCE && _minDistance <= DS3D_DEFAULTMAXDISTANCE,
-                     "Channel MinDistance must be between %2.2f and %2.2f." "You requested %2.2f", DS3D_DEFAULTMINDISTANCE,
-                     DS3D_DEFAULTMAXDISTANCE, _minDistance);
+                "Channel MinDistance must be between %2.2f and %2.2f." "You requested %2.2f", DS3D_DEFAULTMINDISTANCE,
+                DS3D_DEFAULTMAXDISTANCE, _minDistance);
 
     channel->m_minDist = _minDistance;
 
@@ -634,8 +634,7 @@ void SoundLibrary3dDirectSound::CommitChanges()
   SOUNDASSERT(errCode, "Direct sound couldn't get Sound3DListener interface");
 
   errCode = listener->CommitDeferredSettings();
-  if (errCode != DSERR_BUFFERLOST) 
-    SOUNDASSERT(errCode, "Direct sound couldn't commit deferred listener changes, errCode");
+  if (errCode != DSERR_BUFFERLOST) SOUNDASSERT(errCode, "Direct sound couldn't commit deferred listener changes, errCode");
 }
 
 void SoundLibrary3dDirectSound::PopulateBuffer(int _channel, int _fromSample, int _numSamples, bool _isMusic)

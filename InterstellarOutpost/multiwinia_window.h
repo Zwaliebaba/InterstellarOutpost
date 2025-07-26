@@ -10,31 +10,29 @@ class LocalString;
 
 class MultiwiniaWindow : public GameOptionsWindow
 {
-public:
-    int     m_gameType;
-    int     m_params[MULTIWINIA_MAXPARAMS];
-    int     m_researchLevel[GlobalResearch::NumResearchItems];
-    
-    LocalString m_mapFilename;
-    char        m_fileString[256];
+  public:
+    int m_gameType;
+    int m_params[MULTIWINIA_MAXPARAMS];
+    int m_researchLevel[GlobalResearch::NumResearchItems];
 
-public:
+    LocalString m_mapFilename;
+    char m_fileString[256];
+
     MultiwiniaWindow();
-    
-    void Create();
-    void Update();
+
+    void Create() override;
+    void Update() override;
 };
 
 class NewMapWindow : public GameOptionsWindow
 {
-public:
+  public:
     LocalString m_mapFilename;
-    char        m_fileString[256];
+    char m_fileString[256];
 
-public:
     NewMapWindow();
 
-    void Create();
+    void Create() override;
 };
 
 #endif

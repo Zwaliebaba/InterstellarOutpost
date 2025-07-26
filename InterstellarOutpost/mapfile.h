@@ -13,30 +13,30 @@ class TextReader;
 
 class MapFile
 {
-public:
-    int     m_levelDataLength;
-    char    *m_levelData;
-    char    *m_filename;
-    char    *m_landscapeTextureFilename;
-    char    *m_thumbnailTextureFilename;
-    char    *m_wavesTextureFilename;
-    char    *m_waterTextureFilename;
+  public:
+    int m_levelDataLength;
+    char* m_levelData;
+    char* m_filename;
+    char* m_landscapeTextureFilename;
+    char* m_thumbnailTextureFilename;
+    char* m_wavesTextureFilename;
+    char* m_waterTextureFilename;
 
-public:
     MapFile();
-    MapFile( char *filename, bool _loadTextures = false ); /* Filename must include the full path to the file */
+    MapFile(char* filename, bool _loadTextures = false); /* Filename must include the full path to the file */
     ~MapFile();
 
-    TextReader  *GetTextReader();
+    TextReader* GetTextReader();
 
-    void        Save( char *_filename ); /* Filename must include the full path to the file */
-    void        SaveTextures( Directory *directory );   /* Determine if any of the textures used on the map need to be saved and if they do, write them to the directory */
-    void        SaveTexture( Directory *_directory, char *_texName, const char *_filename, int texNum );
+    void Save(char* _filename); /* Filename must include the full path to the file */
+    void
+    SaveTextures(Directory* directory);   /* Determine if any of the textures used on the map need to be saved and if they do, write them to the directory */
+    void SaveTexture(Directory* _directory, char* _texName, const char* _filename, int texNum);
 
-    void        LoadTextures( Directory *directory );   /* Pull out any textures from the Directory and stick them in the resource system */
-    bool        LoadTexture( Directory *_directory, char *_texName, int _texNum, char **_newFilename );
+    void LoadTextures(Directory* directory);   /* Pull out any textures from the Directory and stick them in the resource system */
+    bool LoadTexture(Directory* _directory, char* _texName, int _texNum, char** _newFilename);
 
-    bool        IsSaveRequired( char *_filename );
+    bool IsSaveRequired(char* _filename);
 };
 
 #endif

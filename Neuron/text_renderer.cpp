@@ -169,9 +169,7 @@ void TextRenderer::BuildUnicodeArray()
     sprintf(format, "%s.%s", m_filename, "%X.%X." EXTENSION);
 
     if (sscanf(currentfilename.c_str(), format, &lower, &upper) == 2)
-    {
       AddUnicodeBitmapInfo(lower, upper, currentfilename.c_str(), textureId, lines, width, height);
-    }
   }
 
   DebugTrace("Finished building unicode textures.\n");

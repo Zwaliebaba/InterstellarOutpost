@@ -6,42 +6,37 @@
 #include "auto_vector.h"
 #include "inputdriver.h"
 
+class PrefsInputDriver : public InputDriver
+{
+  // List of preference keys we use, not ordered since we want to preserve
+  // positions despite additions
+  auto_vector<std::string> m_keys;
 
-class PrefsInputDriver : public InputDriver {
+  // Searches for a key in m_keys. Adds one if it has to.
+  int keyPosition(const std::string& key);
 
-private:
-	// List of preference keys we use, not ordered since we want to preserve
-	// positions despite additions
-	auto_vector<std::string> m_keys;
+  public:
+    PrefsInputDriver();
 
-	// Searches for a key in m_keys. Adds one if it has to.
-	int keyPosition( std::string const &key );
+    // Return STATE_DONE if we managed to parse these tokens, and put the parsed information
+    // into spec. Anything else means we failed.
+    InputParserState parseInputSpecification(const InputSpecTokens& tokens, InputSpec& spec) override;
 
-public:
-	PrefsInputDriver();
+    // Get input state. True if the input was triggered (input condition met). If true,
+    // details are placed in details.
+    bool getInput(const InputSpec& spec, InputDetails& details) override;
 
-	// Return STATE_DONE if we managed to parse these tokens, and put the parsed information
-	// into spec. Anything else means we failed.
-	InputParserState parseInputSpecification( InputSpecTokens const &tokens,
-		                                      InputSpec &spec );
+    // This triggers a read from the input hardware and does message polling
+    void Advance() override;
 
-	// Get input state. True if the input was triggered (input condition met). If true,
-	// details are placed in details.
-	bool getInput( InputSpec const &spec, InputDetails &details );
+    // Return a helpful error string when there's a problem
+    const std::string& getLastParseError(InputParserState state) override;
 
-	// This triggers a read from the input hardware and does message polling
-	void Advance();
+    // Fill out a description of the input defined by spec
+    bool getInputDescription(const InputSpec& spec, InputDescription& desc) override;
 
-	// Return a helpful error string when there's a problem
-	const std::string &getLastParseError( InputParserState state );
-
-	// Fill out a description of the input defined by spec
-	bool getInputDescription( InputSpec const &spec, InputDescription &desc );
-
-	// Get the name of the driver (debuggung purposes)
-	const std::string &getName();
-
+    // Get the name of the driver (debuggung purposes)
+    const std::string& getName();
 };
-
 
 #endif // INCLUDED_INPUTDRIVER_PREFS_H

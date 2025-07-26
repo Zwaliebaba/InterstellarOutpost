@@ -152,10 +152,10 @@ ShapeFragment::ShapeFragment(TextReader* _in, const char* _name)
     m_angVel(0, 0, 0),
     m_vel(0, 0, 0),
     m_useCylinder(false),
-    m_centre(0.0, 0.0, 0.0),
-    m_radius(-1.0),
-    m_mostPositiveY(0.0),
-    m_mostNegativeY(0.0)
+    m_centre(0.0, 0.0, 0.0f),
+    m_radius(-1.0f),
+    m_mostPositiveY(0.0f),
+    m_mostNegativeY(0.0f)
 {
   m_maxTriangles = 1;
   m_triangles = new ShapeTriangle[m_maxTriangles];
@@ -259,10 +259,10 @@ ShapeFragment::ShapeFragment(const char* _name, const char* _parentName)
     m_maxTriangles(0),
     m_triangles(nullptr),
     m_useCylinder(false),
-    m_centre(0.0, 0.0, 0.0),
-    m_radius(-1.0),
-    m_mostPositiveY(0.0),
-    m_mostNegativeY(0.0)
+    m_centre(0.0, 0.0, 0.0f),
+    m_radius(-1.0f),
+    m_mostPositiveY(0.0f),
+    m_mostNegativeY(0.0f)
 {
   m_maxTriangles = 1;
   m_triangles = new ShapeTriangle[m_maxTriangles];
@@ -708,12 +708,12 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
   {
     // Find the centre of the fragment
     {
-      double minX = FLT_MAX;
-      double maxX = -FLT_MAX;
-      double minY = FLT_MAX;
-      double maxY = -FLT_MAX;
-      double minZ = FLT_MAX;
-      double maxZ = -FLT_MAX;
+      float minX = FLT_MAX;
+      float maxX = -FLT_MAX;
+      float minY = FLT_MAX;
+      float maxY = -FLT_MAX;
+      float minZ = FLT_MAX;
+      float maxZ = -FLT_MAX;
       for (i = 0; i < m_numPositions; ++i)
       {
         if (m_positions[i].x < minX)
@@ -735,11 +735,11 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
     }
 
     // Find the point furthest from the centre
-    double radiusSquared = 0.0;
+    float radiusSquared = 0.0;
     for (i = 0; i < m_numPositions; ++i)
     {
       Vector3 delta = m_centre - m_positions[i];
-      double magSquared = delta.MagSquared();
+      float magSquared = delta.MagSquared();
       if (magSquared > radiusSquared)
         radiusSquared = magSquared;
     }
@@ -750,7 +750,7 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
   {
     // Find the vertical extents of the fragment and minimum enclosing
     // cylinder radius
-    double radiusSquared = 0.0;
+    float radiusSquared = 0.0;
     m_mostPositiveY = -FLT_MAX;
     m_mostNegativeY = FLT_MAX;
     for (i = 0; i < m_numPositions; ++i)
@@ -761,14 +761,14 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
         m_mostNegativeY = m_positions[i].y;
       Vector3 delta = m_centre - m_positions[i];
       delta.y = 0.0;
-      double magSquared = delta.MagSquared();
+      float magSquared = delta.MagSquared();
       if (magSquared > radiusSquared)
         radiusSquared = magSquared;
     }
-    double radius = sqrt(radiusSquared);
-    double height = m_mostPositiveY - m_mostNegativeY;
-    double cylinderVolume = M_PI * radiusSquared * height;
-    double sphereVolume = 4.0 / 3.0 * M_PI * m_radius * m_radius * m_radius;
+    float radius = sqrt(radiusSquared);
+    float height = m_mostPositiveY - m_mostNegativeY;
+    float cylinderVolume = M_PI * radiusSquared * height;
+    float sphereVolume = 4.0 / 3.0 * M_PI * m_radius * m_radius * m_radius;
 
     if (cylinderVolume < sphereVolume)
     {
@@ -806,7 +806,7 @@ void ShapeFragment::RegisterTriangles(ShapeTriangle* _tris, unsigned int _numTri
   m_numTriangles = _numTris;
 }
 
-void ShapeFragment::Render(double _predictionTime)
+void ShapeFragment::Render(float _predictionTime)
 {
 #ifndef EXPORTER_BUILD
   Matrix34 predictedTransform = m_transform;
@@ -856,7 +856,7 @@ void ShapeFragment::RenderSlow()
     constexpr unsigned char alpha = 255;
 
     /*/ calculate normal
-    double u[3],v[3],n[3],l;
+    float u[3],v[3],n[3],l;
     u[0]=m_positions[vertB->m_posId].x-m_positions[vertA->m_posId].x;
     u[1]=m_positions[vertB->m_posId].y-m_positions[vertA->m_posId].y;
     u[2]=m_positions[vertB->m_posId].z-m_positions[vertA->m_posId].z;
@@ -866,7 +866,7 @@ void ShapeFragment::RenderSlow()
     n[0]=u[1]*v[2]-u[2]*v[1];
     n[1]=-u[0]*v[2]+u[2]*v[0];
     n[2]=u[0]*v[1]-u[1]*v[0];
-    l=(double)sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);
+    l=(float)sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]);
     n[0]/=l; n[1]/=l; n[2]/=l;
     glNormal3fv(n);*/
 
@@ -976,18 +976,18 @@ void ShapeFragment::RenderMarkers(const Matrix34& _rootTransform)
   {
     ShapeMarker* marker = m_childMarkers.GetData(i);
     Matrix34 mat = marker->GetWorldMatrix(_rootTransform);
-    RenderArrow(mat.pos, mat.pos + mat.f * 20.0, 2.0);
-    RenderArrow(mat.pos, mat.pos + mat.u * 10.0, 2.0);
-    //		glLineWidth(2.0);
+    RenderArrow(mat.pos, mat.pos + mat.f * 20.0, 2.0f);
+    RenderArrow(mat.pos, mat.pos + mat.u * 10.0, 2.0f);
+    //		glLineWidth(2.0f);
     //		glColor3f(1,0,0);
     //        glBegin(GL_LINES);
     //			glVertex3dv(mat.pos.GetData());
-    //			glVertex3dv((mat.pos + mat.f * 20.0).GetData());
+    //			glVertex3dv((mat.pos + mat.f * 20.0f).GetData());
     //		glEnd();
     //		glColor3f(0,1,0);
     //		glBegin(GL_LINES);
     //			glVertex3dv(mat.pos.GetData());
-    //			glVertex3dv((mat.pos + mat.u * 10.0).GetData());
+    //			glVertex3dv((mat.pos + mat.u * 10.0f).GetData());
     //		glEnd();
   }
 
@@ -1100,7 +1100,7 @@ bool ShapeFragment::ShapeHit(Shape* _shape, const Matrix34& _theTransform, const
   Matrix34 totalMatrix = m_transform * _ourTransform;
   Vector3 centre = totalMatrix * m_centre;
 
-  if (m_radius > 0.0)
+  if (m_radius > 0.0f)
   {
     SpherePackage package(centre, m_radius);
     if (_shape->SphereHit(&package, _theTransform, _accurate))
@@ -1138,12 +1138,12 @@ void ShapeFragment::CalculateCentre(const Matrix34& _transform, Vector3& _centre
   }
 }
 
-void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _centre, double& _radius)
+void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _centre, float& _radius)
 {
   Matrix34 totalMatrix = m_transform * _transform;
   Vector3 centre = totalMatrix * m_centre;
 
-  double distance = (centre - _centre).Mag();
+  float distance = (centre - _centre).Mag();
   if (distance + m_radius > _radius)
     _radius = distance + m_radius;
 
@@ -1155,7 +1155,7 @@ void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _
   }
 }
 
-void ShapeFragment::ScaleRadius(double _scale)
+void ShapeFragment::ScaleRadius(float _scale)
 {
   m_radius *= _scale;
   for (int i = 0; i < m_childFragments.Size(); ++i)
@@ -1318,7 +1318,7 @@ void Shape::Load(TextReader* _in)
 
 void Shape::WriteToFile(FILE* _out) const { m_rootFragment->WriteToFile(_out); }
 
-void Shape::Render(double _predictionTime, const Matrix34& _transform)
+void Shape::Render(float _predictionTime, const Matrix34& _transform)
 {
 #ifndef EXPORTER_BUILD
   glEnable(GL_COLOR_MATERIAL);
@@ -1377,13 +1377,13 @@ Vector3 Shape::CalculateCentre(const Matrix34& _transform)
   return centre;
 }
 
-double Shape::CalculateRadius(const Matrix34& _transform, const Vector3& _centre)
+float Shape::CalculateRadius(const Matrix34& _transform, const Vector3& _centre)
 {
-  double radius = 0.0;
+  float radius = 0.0;
 
   m_rootFragment->CalculateRadius(_transform, _centre, radius);
 
   return radius;
 }
 
-void Shape::ScaleRadius(double _scale) { m_rootFragment->ScaleRadius(_scale); }
+void Shape::ScaleRadius(float _scale) { m_rootFragment->ScaleRadius(_scale); }

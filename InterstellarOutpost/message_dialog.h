@@ -1,22 +1,20 @@
 #ifndef INCLUDED_MESSAGE_DIALOG_H
 #define INCLUDED_MESSAGE_DIALOG_H
 
-
 #include "darwinia_window.h"
 
 class MessageDialog : public DarwiniaWindow
 {
-protected:
-	char *m_messageLines[20];
-	int m_numLines;
+  protected:
+    char* m_messageLines[20];
+    int m_numLines;
 
-public:
-	MessageDialog(char const *_name, char const *_message);
-	~MessageDialog();
+  public:
+    MessageDialog(const char* _name, const char* _message);
+    ~MessageDialog() override;
 
-	void Create();
-	void Render(bool _hasFocus);
+    void Create() override;
+    void Render(bool _hasFocus) override;
 };
-
 
 #endif

@@ -116,7 +116,7 @@ class Camera
     Vector3 m_startPos;			// Camera pos and orientation at the start of a "MoveToTarget"
     Vector3 m_startFront;
     Vector3 m_startUp;
-    double m_startTime;
+    float m_startTime;
     float m_moveDuration;
 
     float m_distFromEntity;	// Used in EntityFollowMode and MicroUnitMode
@@ -130,12 +130,12 @@ class Camera
     WorldObjectId m_objectId;		// WorldObjectId of creature to track
     float m_trackRange;
     float m_trackHeight;
-    double m_trackTimer;
+    float m_trackTimer;
     Vector3 m_trackVector;          // Used to rotate around tracking object
 
     CameraAnimation* m_anim;
     int m_animCurrentNode;
-    double m_animNodeStartTime;
+    float m_animNodeStartTime;
     int m_modeBeforeAnim;
     Vector3 m_posBeforeAnim;
     Vector3 m_upBeforeAnim;

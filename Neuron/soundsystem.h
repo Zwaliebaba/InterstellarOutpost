@@ -66,7 +66,7 @@ class SoundSourceBlueprint
     LList<SoundEventBlueprint*> m_events;
 
     static int GetSoundSoundType(const char* _name);
-    static char* GetSoundSourceName(int _type);
+    static const char* GetSoundSourceName(int _type);
     static void ListSoundEvents(int _type, LList<char*>* _list);
 };
 
@@ -207,7 +207,7 @@ class SoundSystem
 
     int IsSoundPlaying(SoundInstanceId _id);
     int NumInstancesPlaying(WorldObjectId _id, char* _eventName);
-    int NumInstances(WorldObjectId _id, char* _eventName);
+    int NumInstances(WorldObjectId _id, const char* _eventName);
 
     int NumSoundInstances();
     int NumChannelsUsed();
@@ -216,7 +216,7 @@ class SoundSystem
     void TriggerEntityEvent(Entity* _entity, const char* _eventName);
     void TriggerBuildingEvent(const Building* _building, const char* _eventName);
     void TriggerOtherEvent(const WorldObject* _other, const char* _eventName, int _type);
-    void TriggerOtherEvent(const Vector3& pos, char* _eventName, int _type, int _teamId);
+    void TriggerOtherEvent(const Vector3& pos, const char* _eventName, int _type, int _teamId);
 
     void StopAllSounds(WorldObjectId _id, const char* _eventName = nullptr);        // Pass in NULL to stop every event. 
     // Full event name required, eg "Darwinian SeenThreat"

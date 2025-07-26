@@ -6,31 +6,29 @@
 
 #include "spirit.h"
 
-
-class SpiritStore 
+class SpiritStore
 {
-public:
-    Vector3     m_pos;
-    double       m_sizeX;
-    double       m_sizeY;
-    double       m_sizeZ;
-    
-protected:
-    FastDArray  <Spirit> m_spirits;
+  public:
+    Vector3 m_pos;
+    float m_sizeX;
+    float m_sizeY;
+    float m_sizeZ;
 
-public:
-    SpiritStore     ();                  
+  protected:
+    FastDArray<Spirit> m_spirits;
 
-    void Initialise ( int _initialCapacity, int _maxCapacity, Vector3 _pos, 
-                      double _sizeX, double _sizeY, double _sizeZ );            // Capacity isn't enforced, just provide a "best guess"
+  public:
+    SpiritStore();
 
-    void Advance    ();
-    void Render     ( double _predictionTime );
+    void Initialise(int _initialCapacity, int _maxCapacity, Vector3 _pos, float _sizeX, float _sizeY,
+                    float _sizeZ);            // Capacity isn't enforced, just provide a "best guess"
 
-    int  NumSpirits     ();
-    void AddSpirit      ( Spirit *_spirit );
-    void RemoveSpirits  ( int _quantity );
+    void Advance();
+    void Render(float _predictionTime);
+
+    int NumSpirits();
+    void AddSpirit(Spirit* _spirit);
+    void RemoveSpirits(int _quantity);
 };
-
 
 #endif

@@ -3,29 +3,33 @@
 
 #include "debug_utils.h"
 
-
-template<class T, unsigned int N>
+template <class T, unsigned int N>
 class PresizedArray
 {
-public:
+  public:
     T m_data[N];    // fixed-size array of elements of type T
 
-public:
-    T & operator[](unsigned int i) { DEBUG_ASSERT(i < N); return m_data[i]; }
-    const T & operator[](unsigned int i) const { DEBUG_ASSERT(i < N); return m_data[i]; }
+    T& operator[](unsigned int i)
+    {
+      DEBUG_ASSERT(i < N);
+      return m_data[i];
+    }
+
+    const T& operator[](unsigned int i) const
+    {
+      DEBUG_ASSERT(i < N);
+      return m_data[i];
+    }
 
     static unsigned int Size() { return N; }
 
     // Assign one value to all elements
     void SetAll(const T& _value)
     {
-		for (unsigned int i = 0; i < N; ++i)
-		{
-			m_data[i] = _value;
-		}
+      for (unsigned int i = 0; i < N; ++i)
+        m_data[i] = _value;
     }
 };
-
 
 // Comparisons
 //template <class T, std::size_t N>
@@ -63,6 +67,5 @@ public:
 //{
 //    return !(x < y);
 //}
-
 
 #endif

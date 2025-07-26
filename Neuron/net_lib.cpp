@@ -1,6 +1,6 @@
 #include "pch.h"
-#include <stdio.h>
 #include "net_lib.h"
+#include <stdio.h>
 
 // ****************************************************************************
 // Class NetLib

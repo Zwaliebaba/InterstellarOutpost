@@ -32,7 +32,7 @@ class Renderer
     float m_texCoordH;
     int m_tileIndex;			// Used when rendering a poster
 
-    double m_totalMatrix[16];		// Modelview matrix * Projection matrix
+    float m_totalMatrix[16];		// Modelview matrix * Projection matrix
 
     float m_fadedness;			// 1.0 means black screen. 0.0 means not fade out at all.
     float m_fadeRate;				// +ve means fading out, -ve means fading in
@@ -50,8 +50,8 @@ class Renderer
       MenuTransitionFinished
     };
 
-    double m_menuTransitionStartTime;
-    double m_menuTransitionDuration;
+    float m_menuTransitionStartTime;
+    float m_menuTransitionDuration;
     int m_menuTransitionDirection;
     MenuTransition m_menuTransitionState;
 
@@ -105,7 +105,7 @@ class Renderer
 
     void UpdateTotalMatrix();
     void Get2DScreenPos(const Vector3& _in, Vector3* _out);
-    const double* GetTotalMatrix();
+    const float* GetTotalMatrix();
 
     void RasteriseSphere(const Vector3& _pos, float _radius);
     void MarkUsedCells(const ShapeFragment* _frag, const Matrix34& _transform);

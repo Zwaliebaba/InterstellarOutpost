@@ -1,37 +1,37 @@
 #include "pch.h"
-#include "eclipse.h"
+#include "location_input.h"
+#include "Canvas.h"
+#include "app.h"
+#include "armour.h"
+#include "building.h"
+#include "camera.h"
+#include "chatinput_window.h"
+#include "clienttoserver.h"
+#include "darwinian.h"
+#include "gametimer.h"
+#include "global_world.h"
 #include "hi_res_time.h"
 #include "input.h"
 #include "input_types.h"
-#include "matrix34.h"
-#include "preferences.h"
-#include "shape.h"
-#include "targetcursor.h"
-#include "text_renderer.h"
-#include "clienttoserver.h"
-#include "soundsystem.h"
-#include "chatinput_window.h"
-#include "armour.h"
-#include "building.h"
-#include "darwinian.h"
-#include "officer.h"
-#include "radardish.h"
-#include "switch.h"
-#include "location_input.h"
-#include "app.h"
-#include "camera.h"
-#include "global_world.h"
+#include "level_file.h"
 #include "location.h"
 #include "main.h"
+#include "markersystem.h"
+#include "matrix34.h"
+#include "multiwinia.h"
+#include "officer.h"
+#include "preferences.h"
+#include "radardish.h"
+#include "shape.h"
+#include "soundsystem.h"
+#include "switch.h"
+#include "targetcursor.h"
 #include "taskmanager.h"
 #include "taskmanager_interface.h"
 #include "team.h"
+#include "text_renderer.h"
 #include "unit.h"
 #include "user_input.h"
-#include "gametimer.h"
-#include "level_file.h"
-#include "markersystem.h"
-#include "multiwinia.h"
 
 #ifdef TESTBED_ENABLED
 #include <time.h>
@@ -100,9 +100,9 @@ bool LocationInput::GetObjectUnderMouse(WorldObjectId& _id, int _teamId)
   g_app->m_camera->GetClickRay(g_target->X(), g_target->Y(), &rayStart, &rayDir);
 
   // Find any objects the ray intersects
-  double buildDist = FLT_MAX;
-  double unitDist = FLT_MAX;
-  double entDist = FLT_MAX;
+  float buildDist = FLT_MAX;
+  float unitDist = FLT_MAX;
+  float entDist = FLT_MAX;
 
   int buildId = g_app->m_location->GetBuildingId(rayStart, rayDir, _teamId, FLT_MAX, &buildDist);
   int unitId = g_app->m_location->GetUnitId(rayStart, rayDir, _teamId, &unitDist);
@@ -247,8 +247,8 @@ void LocationInput::SelectObjectUnderMouse(WorldObjectId& id)
 
       if (doneIt)
       {
-        static double s_lastSelectTime = 0.0f;
-        double timeNow = GetHighResTime();
+        static float s_lastSelectTime = 0.0f;
+        float timeNow = GetHighResTime();
 
         if (timeNow > s_lastSelectTime + 0.5f)
         {
@@ -529,8 +529,8 @@ void LocationInput::AdvanceTeamControl()
 
       if (g_inputManager->controlEvent(ControlIssueDarwinianOrders))
       {
-        double timeNow = GetNetworkTime();
-        if (timeNow > team->m_lastOrdersSet + 1.0)
+        float timeNow = GetNetworkTime();
+        if (timeNow > team->m_lastOrdersSet + 1.0f)
         {
           team->m_lastOrdersSet = timeNow;
           bool shiftPressed = g_inputManager->controlEvent(ControlOrderDirectRoute);
@@ -574,7 +574,7 @@ void LocationInput::AdvanceTeamControl()
         if (team->m_selectionCircleRadius > 100)
           team->m_selectionCircleRadius = 100;
 
-        double timeNow = GetNetworkTime();
+        float timeNow = GetNetworkTime();
         if (timeNow > team->m_lastOrdersSet)
         {
           team->m_lastOrdersSet = timeNow;
@@ -607,8 +607,8 @@ void LocationInput::AdvanceTeamControl()
       m_selectionCircleCentre == g_zeroVector)
     {
       // Issue orders to selected darwinians
-      double timeNow = GetNetworkTime();
-      if (timeNow > team->m_lastOrdersSet + 1.0)
+      float timeNow = GetNetworkTime();
+      if (timeNow > team->m_lastOrdersSet + 1.0f)
       {
         team->m_lastOrdersSet = timeNow;
         g_app->m_clientToServer->RequestIssueDarwinanOrders(g_app->m_globalWorld->m_myTeamId, highlightedObjectPos, false);
@@ -658,9 +658,7 @@ void LocationInput::AdvanceTeamControl()
         // usually = cancel in this situation
 
         if (!placingGamepadTask)
-        {
           g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MouseError", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        }
       }
     }
   }
@@ -694,7 +692,7 @@ void LocationInput::AdvanceTeamControl()
           m_routeId = g_app->m_location->m_routingSystem.GenerateRoute(team->m_selectedDarwinianCentre, highlightedObjectPos,
                                                                        directRoute);
           DebugTrace("Generated route - %d\n", m_routeId);
-          g_app->m_location->m_routingSystem.SetRouteIntensity(m_routeId, 1.0);
+          g_app->m_location->m_routingSystem.SetRouteIntensity(m_routeId, 1.0f);
         }
       }
       else

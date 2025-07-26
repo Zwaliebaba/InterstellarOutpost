@@ -5,27 +5,27 @@
 #include "vector2.h"
 #include "vector3.h"
 
-double Log2(double x)
+float Log2(float x)
 {
-  static double oneOverLogOf2 = 1.0 / log(2.0);
+  static float oneOverLogOf2 = 1.0 / log(2.0f);
   return log(x) * oneOverLogOf2;
 }
 
-double RampUpAndDown(double _startTime, double _duration, double _timeNow)
+float RampUpAndDown(float _startTime, float _duration, float _timeNow)
 {
   if (_timeNow > _startTime + _duration)
     return 1.0001;
 
-  double fractionalTime = (_timeNow - _startTime) / _duration;
+  float fractionalTime = (_timeNow - _startTime) / _duration;
 
   if (fractionalTime < 0.5)
   {
-    double t = fractionalTime * 2.0;
+    float t = fractionalTime * 2.0;
     t *= t;
     t *= 0.5;
     return t;
   }
-  double t = (1.0 - fractionalTime) * 2.0;
+  float t = (1.0 - fractionalTime) * 2.0;
   t *= t;
   t *= 0.5;
   t = 1.0 - t;
@@ -214,10 +214,10 @@ void GetPlaneMatrix(const Vector3& t1, const Vector3& t2, const Vector3& t3, Mat
 
 // Returns the distance from the point to the plane and writes the point in the plane into
 // result
-double ProjectPointOntoPlane(const Vector3& point, const Matrix34& planeMat, Vector3* result)
+float ProjectPointOntoPlane(const Vector3& point, const Matrix34& planeMat, Vector3* result)
 {
   Vector3 posToCentre = point - planeMat.pos;
-  double distFromCentreToPlane = posToCentre * planeMat.u;
+  float distFromCentreToPlane = posToCentre * planeMat.u;
 
   *result = point - planeMat.u * distFromCentreToPlane;
   return distFromCentreToPlane;
@@ -241,7 +241,7 @@ void ConvertPlaneSpaceIntoWorldSpace(const Vector2& point, const Matrix34& plane
 }
 
 // Returns the area of an arbitrary triangle in 2D space
-double CalcTriArea(const Vector2& t1, const Vector2& t2, const Vector2& t3)
+float CalcTriArea(const Vector2& t1, const Vector2& t2, const Vector2& t3)
 {
   return fabsf((t2.x * t1.y - t1.x * t2.y) + (t3.x * t2.y - t2.x * t3.y) + (t1.x * t3.y - t3.x * t1.y)) * 0.5;
 }
@@ -252,8 +252,8 @@ double CalcTriArea(const Vector2& t1, const Vector2& t2, const Vector2& t3)
 
 bool IsPointInTriangle(const Vector2& pos, const Vector2& t1, const Vector2& t2, const Vector2& t3)
 {
-  double triArea = CalcTriArea(t1, t2, t3) * 1.0001;
-  double subTrisArea = CalcTriArea(t1, t2, pos);
+  float triArea = CalcTriArea(t1, t2, t3) * 1.0001;
+  float subTrisArea = CalcTriArea(t1, t2, pos);
   if (subTrisArea > triArea)
     return false;
   subTrisArea += CalcTriArea(t2, t3, pos);
@@ -267,9 +267,9 @@ bool IsPointInTriangle(const Vector2& pos, const Vector2& t1, const Vector2& t2,
 
 // Finds the point on the line segment that is nearest to the specified point.
 // Often this will be one of the end points of the line segment
-double PointSegDist2D(const Vector2& p,	// Point
-                      const Vector2& l0, const Vector2& l1, // Line seg
-                      Vector2* result)
+float PointSegDist2D(const Vector2& p,	// Point
+                     const Vector2& l0, const Vector2& l1, // Line seg
+                     Vector2* result)
 {
   // Get direction of line
   Vector2 v = l1 - l0;
@@ -278,10 +278,10 @@ double PointSegDist2D(const Vector2& p,	// Point
   Vector2 w = p - l0;
 
   // Compute w dot v;
-  double c1 = w.x * v.x + w.y * v.y;
+  float c1 = w.x * v.x + w.y * v.y;
 
   // If c1 <= 0.0 then the end point l0 is the nearest to p
-  if (c1 <= 0.0)
+  if (c1 <= 0.0f)
   {
     if (result)
       *result = l0;
@@ -290,7 +290,7 @@ double PointSegDist2D(const Vector2& p,	// Point
   }
 
   // Compute length squared of v, equivalent to v dot v (a dot b = |a| |b| cos theta)
-  double c2 = v.MagSquared();
+  float c2 = v.MagSquared();
 
   // If c2 <= c1 then the end point l1 is the nearest to p
   if (c2 <= c1)
@@ -302,7 +302,7 @@ double PointSegDist2D(const Vector2& p,	// Point
   }
 
   // Otherwise the nearest point is somewhere along the segment
-  double b = c1 / c2;
+  float b = c1 / c2;
   if (result)
     *result = l0 + b * v;
 
@@ -314,14 +314,13 @@ double PointSegDist2D(const Vector2& p,	// Point
 bool SegRayIntersection2D(const Vector2& _lineStart, const Vector2& _lineEnd, const Vector2& _rayStart, const Vector2& _rayDir,
                           Vector2* _result)
 {
-  double r = (_lineStart.y - _rayStart.y) * _rayDir.x - (_lineStart.x - _rayStart.x) * _rayDir.y;
+  float r = (_lineStart.y - _rayStart.y) * _rayDir.x - (_lineStart.x - _rayStart.x) * _rayDir.y;
   r /= (_lineEnd.x - _lineStart.x) * _rayDir.y - (_lineEnd.y - _lineStart.y) * _rayDir.x;
 
-  double s = (_lineStart.y - _rayStart.y) * (_lineEnd.x - _lineStart.x) - (_lineStart.x - _rayStart.x) * (_lineEnd.y - _lineStart.
-    y);
+  float s = (_lineStart.y - _rayStart.y) * (_lineEnd.x - _lineStart.x) - (_lineStart.x - _rayStart.x) * (_lineEnd.y - _lineStart.y);
   s /= (_lineEnd.x - _lineStart.x) * _rayDir.y - (_lineEnd.y - _lineStart.y) * _rayDir.x;
 
-  if (r >= 0.0 && r <= 1.0 && s >= 0.0)
+  if (r >= 0.0 && r <= 1.0 && s >= 0.0f)
   {
     if (_result)
       *_result = _rayStart + _rayDir * s;
@@ -338,7 +337,7 @@ bool SegRayIntersection2D(const Vector2& _lineStart, const Vector2& _lineEnd, co
 
 // Returns the distance between to infinite 3D lines, assuming that they are skew.
 // Stores the points of closest approach in posOnA and posOnB
-double RayRayDist(const Vector3& a, const Vector3& aDir, const Vector3& b, const Vector3& bDir, Vector3* posOnA, Vector3* posOnB)
+float RayRayDist(const Vector3& a, const Vector3& aDir, const Vector3& b, const Vector3& bDir, Vector3* posOnA, Vector3* posOnB)
 {
   // Connecting line is perpendicular to both
   Vector3 cDir = aDir ^ bDir;
@@ -370,15 +369,15 @@ double RayRayDist(const Vector3& a, const Vector3& aDir, const Vector3& b, const
     int result2 = RayPlaneIntersection(b, bDir, planeA, posOnB);
   }
 
-  double dist = ((*posOnA) - (*posOnB)).Mag();
+  float dist = ((*posOnA) - (*posOnB)).Mag();
 
   return dist;
 }
 
 // Returns the distance between an infinite 3D line and a 3D line segment.
 // Store the points of closest approach in posOnRay and posInSeg
-double RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vector3& segStart, const Vector3& segEnd,
-                  Vector3* posOnRay, Vector3* posInSeg)
+float RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vector3& segStart, const Vector3& segEnd,
+                 Vector3* posOnRay, Vector3* posInSeg)
 {
   Vector3 segDir = segEnd - segStart;
 
@@ -388,9 +387,9 @@ double RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vect
   if (!posInSeg)
     posInSeg = &temp2;
 
-  double dist = RayRayDist(pointOnLine, lineDir, segStart, segDir, posOnRay, posInSeg);
+  float dist = RayRayDist(pointOnLine, lineDir, segStart, segDir, posOnRay, posInSeg);
 
-  double t = 0.0;
+  float t = 0.0;
 
   if (segDir.x > 0.0001)
     t = (posInSeg->x - segStart.x) / segDir.x;
@@ -399,17 +398,17 @@ double RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vect
   else
     t = (posInSeg->z - segStart.z) / segDir.z;
 
-  if (t > 0.0 && t < 1.0)
+  if (t > 0.0 && t < 1.0f)
     return dist;
 
   return dist * 100000.0;
 }
 
 bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& vert0, const Vector3& vert1, const Vector3& vert2,
-                        double _rayLen, Vector3* _result)
+                        float _rayLen, Vector3* _result)
 {
   Vector3 edge1, edge2, tvec, pvec, qvec;
-  double det, inv_det;
+  float det, inv_det;
 
   // Find vectors for two edges sharing vert0
   edge1 = vert1 - vert0;
@@ -432,7 +431,7 @@ bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& 
 
   /* calculate Y parameter and test bounds */
   result.y = (tvec * pvec) * inv_det;
-  if (result.y < 0.0 || result.y > 1.0)
+  if (result.y < 0.0 || result.y > 1.0f)
     return false;
 
   /* prepare to test Z parameter */
@@ -440,7 +439,7 @@ bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& 
 
   /* calculate Z parameter and test bounds */
   result.z = (dir * qvec) * inv_det;
-  if (result.z < 0.0 || result.y + result.z > 1.0)
+  if (result.z < 0.0 || result.y + result.z > 1.0f)
     return false;
 
   /* calculate X, ray intersects triangle */
@@ -456,27 +455,27 @@ bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& 
   return true;
 }
 
-bool RaySphereIntersection(const Vector3& rayStart, const Vector3& rayDir, const Vector3& spherePos, double sphereRadius,
-                           double _rayLen, Vector3* pos, Vector3* normal)
+bool RaySphereIntersection(const Vector3& rayStart, const Vector3& rayDir, const Vector3& spherePos, float sphereRadius,
+                           float _rayLen, Vector3* pos, Vector3* normal)
 {
   Vector3 l = spherePos - rayStart;
 
   // Find tca the distance along ray of point nearest to sphere centre.
   // We'll call this point P
-  double tca = l * rayDir;
-  if (tca < 0.0)
+  float tca = l * rayDir;
+  if (tca < 0.0f)
     return false;
 
   // Use Pythagoras now to find dist from P to sphere centre. Actually
   // cheaper to calc dist sqrd and compare to radius sqrd
-  double radiusSqrd = sphereRadius * sphereRadius;
-  double lMagSqrd = l.MagSquared();
-  double d2 = lMagSqrd - (tca * tca);
+  float radiusSqrd = sphereRadius * sphereRadius;
+  float lMagSqrd = l.MagSquared();
+  float d2 = lMagSqrd - (tca * tca);
   if (d2 > radiusSqrd)
     return false;
 
-  double thc = sqrt(radiusSqrd - d2);
-  double t = tca - thc;
+  float thc = sqrt(radiusSqrd - d2);
+  float t = tca - thc;
 
   if (t < 0 || t > _rayLen)
     return false;
@@ -530,19 +529,19 @@ int RayPlaneIntersection(const Vector3& pOnLine, const Vector3& lineDir, const P
     if the numerator is also zero (the point at t=0 satisfies the
     plane equation), otherwise the line is parallel to the plane.*/
 
-  double a, b, c, d;
+  float a, b, c, d;
   plane.GetCartesianDefinition(&a, &b, &c, &d);
 
-  double x1 = pOnLine.x;
-  double y1 = pOnLine.y;
-  double z1 = pOnLine.z;
+  float x1 = pOnLine.x;
+  float y1 = pOnLine.y;
+  float z1 = pOnLine.z;
 
-  double i = lineDir.x;
-  double j = lineDir.y;
-  double k = lineDir.z;
+  float i = lineDir.x;
+  float j = lineDir.y;
+  float k = lineDir.z;
 
-  double numerator = -(a * x1 + b * y1 + c * z1 + d);
-  double denominator = a * i + b * j + c * k;
+  float numerator = -(a * x1 + b * y1 + c * z1 + d);
+  float denominator = a * i + b * j + c * k;
 
   if (fabs(denominator) < 1e-7)
   {
@@ -550,7 +549,7 @@ int RayPlaneIntersection(const Vector3& pOnLine, const Vector3& lineDir, const P
       return 1;
     return 0;
   }
-  double t = numerator / denominator;
+  float t = numerator / denominator;
 
   intersectionPoint->x = x1 + i * t;
   intersectionPoint->y = y1 + j * t;
@@ -559,21 +558,21 @@ int RayPlaneIntersection(const Vector3& pOnLine, const Vector3& lineDir, const P
   return 2;
 }
 
-bool SphereSphereIntersection(const Vector3& _sphere1Pos, double _sphere1Radius, const Vector3& _sphere2Pos, double _sphere2Radius)
+bool SphereSphereIntersection(const Vector3& _sphere1Pos, float _sphere1Radius, const Vector3& _sphere2Pos, float _sphere2Radius)
 {
-  double distanceSqrd = (_sphere1Pos - _sphere2Pos).MagSquared();
-  double radiiSummed = _sphere1Radius + _sphere2Radius;
+  float distanceSqrd = (_sphere1Pos - _sphere2Pos).MagSquared();
+  float radiiSummed = _sphere1Radius + _sphere2Radius;
   return (distanceSqrd <= radiiSummed * radiiSummed);
 }
 
-bool SphereTriangleIntersection(const Vector3& sphereCentre, double sphereRadius, const Vector3& t1, const Vector3& t2,
+bool SphereTriangleIntersection(const Vector3& sphereCentre, float sphereRadius, const Vector3& t1, const Vector3& t2,
                                 const Vector3& t3)
 {
   Matrix34 planeMat;
   GetPlaneMatrix(t1, t2, t3, &planeMat);
 
   Vector3 result;
-  double dist = ProjectPointOntoPlane(sphereCentre, planeMat, &result);
+  float dist = ProjectPointOntoPlane(sphereCentre, planeMat, &result);
   if (dist > sphereRadius)
     return false;
 
@@ -593,11 +592,11 @@ bool SphereTriangleIntersection(const Vector3& sphereCentre, double sphereRadius
   {
     // Test against edge 1
     Vector2 pointInTriangle;
-    double nearest = PointSegDist2D(point2D, t12D, t22D, &pointInTriangle);
+    float nearest = PointSegDist2D(point2D, t12D, t22D, &pointInTriangle);
 
     // Test against edge 2
     Vector2 temp;
-    double thisDist = PointSegDist2D(point2D, t22D, t32D, &temp);
+    float thisDist = PointSegDist2D(point2D, t22D, t32D, &temp);
     if (thisDist < nearest)
     {
       nearest = thisDist;

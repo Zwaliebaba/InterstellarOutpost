@@ -1,10 +1,10 @@
 #include "pch.h"
+#include "directory.h"
+#include <strstream>
 #include "debug_utils.h"
 #include "network_stream.h"
 #include "string_utils.h"
 #include "unicode_string.h"
-#include "directory.h"
-#include <strstream>
 
 #define DIRECTORY_MARKERSIZE     1
 #define DIRECTORY_MARKERSTART    "<"
@@ -1139,7 +1139,7 @@ DirectoryData::DirectoryData()
   : m_name(nullptr),
     m_type(DIRECTORY_TYPE_UNKNOWN),
     m_int(-1),
-    m_float(-1.0),
+    m_float(-1.0f),
     m_char('?'),
     m_string(nullptr),
     m_bool(false),

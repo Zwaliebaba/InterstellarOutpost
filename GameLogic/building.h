@@ -98,11 +98,11 @@ class Building : public WorldObject
 
     Vector3 m_front;
     Vector3 m_up;
-    double m_timeOfDeath;
+    float m_timeOfDeath;
     bool m_dynamic;								// Only appears on this level, not all levels for this map
     bool m_isGlobal;
     Vector3 m_centrePos;
-    double m_radius;
+    float m_radius;
 
     bool m_destroyed;							// Building has been destroyed using the script command DestroyBuilding, remove it next Advance
 
@@ -131,8 +131,8 @@ class Building : public WorldObject
 
     virtual bool IsInView();
 
-    void Render(double predictionTime) override;
-    virtual void RenderAlphas(double predictionTime);
+    void Render(float predictionTime) override;
+    virtual void RenderAlphas(float predictionTime);
     virtual void RenderLights();
     virtual void RenderPorts();
     virtual void RenderHitCheck();
@@ -141,13 +141,13 @@ class Building : public WorldObject
     virtual bool PerformDepthSort(Vector3& _centrePos);       // Return true if you plan to use transparencies
 
     virtual void SetTeamId(int _teamId);
-    virtual void Reprogram(double _complete);
+    virtual void Reprogram(float _complete);
     virtual void ReprogramComplete();
 
-    virtual void Damage(double _damage);
-    virtual void Destroy(double _intensity);
+    virtual void Damage(float _damage);
+    virtual void Destroy(float _intensity);
 
-    Vector3 PushFromBuilding(const Vector3& _pos, double _radius);
+    Vector3 PushFromBuilding(const Vector3& _pos, float _radius);
 
     virtual void EvaluatePorts();
     virtual int GetNumPorts();
@@ -160,12 +160,10 @@ class Building : public WorldObject
 
     virtual void GetObjectiveCounter(UnicodeString& _dest);
 
-    virtual bool DoesSphereHit(const Vector3& _pos, double _radius);
+    virtual bool DoesSphereHit(const Vector3& _pos, float _radius);
     virtual bool DoesShapeHit(Shape* _shape, Matrix34 _transform);
-    virtual bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen = 1e10, Vector3* _pos = nullptr,
+    virtual bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen = 1e10, Vector3* _pos = nullptr,
                             Vector3* _norm = nullptr);        // pos/norm will not always be available
-
-    virtual void ListSoundEvents(LList<char*>* _list);
 
     virtual void Read(TextReader* _in, bool _dynamic);     // Use these to read/write additional building-specific
     virtual void Write(TextWriter* _out);					// data to the level files

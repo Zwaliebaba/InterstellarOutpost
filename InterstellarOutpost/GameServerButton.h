@@ -1,7 +1,8 @@
 #ifndef __GAMESERVERBUTTON__
 #define __GAMESERVERBUTTON__
 
-#include "achievement_tracker.h"
+#include "app.h"
+#include "directory.h"
 #include "game_menu.h"
 #include "scrollbar.h"
 #include "text_renderer.h"
@@ -63,9 +64,7 @@ class GameServerButton : public GameMenuButton
         parent->m_newPage = GameMenuWindow::PageEnterPassword;
       }
       else
-      {
         parent->JoinServer(GetServerIndex());
-      }
     }
 
     int GetServerIndex()

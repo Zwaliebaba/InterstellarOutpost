@@ -1,11 +1,11 @@
 #include "pch.h"
 #include "hi_res_time.h"
 
-static double g_tickInterval = 1.0;
-static double g_lastGetHighResTime = 0.0;
-static double g_timeShift = 0.0;
+static float g_tickInterval = 1.0;
+static float g_lastGetHighResTime = 0.0;
+static float g_timeShift = 0.0;
 static bool g_usingFakeTimeMode = false;
-static double g_fakeTime;
+static float g_fakeTime;
 
 // *** InitialiseHighResTime
 void InitialiseHighResTime()
@@ -15,10 +15,10 @@ void InitialiseHighResTime()
   // Counter, if we are going to use it.
   LARGE_INTEGER count;
   QueryPerformanceFrequency(&count);
-  g_tickInterval = 1.0 / static_cast<double>(count.QuadPart);
+  g_tickInterval = 1.0 / static_cast<float>(count.QuadPart);
 }
 
-inline double GetLowLevelTime()
+inline float GetLowLevelTime()
 {
   LARGE_INTEGER count;
 
@@ -32,11 +32,11 @@ inline double GetLowLevelTime()
   }
 
   QueryPerformanceCounter(&count);
-  return static_cast<double>(count.QuadPart - startTime.QuadPart) * g_tickInterval;
+  return static_cast<float>(count.QuadPart - startTime.QuadPart) * g_tickInterval;
 }
 
 // *** GetHighResTime
-double GetHighResTime()
+float GetHighResTime()
 {
   if (g_usingFakeTimeMode)
   {
@@ -44,7 +44,7 @@ double GetHighResTime()
     return g_fakeTime;
   }
 
-  double timeNow = GetLowLevelTime();
+  float timeNow = GetLowLevelTime();
   timeNow -= g_timeShift;
 
   g_lastGetHighResTime = timeNow;
@@ -60,8 +60,8 @@ void SetFakeTimeMode()
 void SetRealTimeMode()
 {
   g_usingFakeTimeMode = false;
-  double realTime = GetLowLevelTime();
+  float realTime = GetLowLevelTime();
   g_timeShift = realTime - g_fakeTime;
 }
 
-void IncrementFakeTime(double _increment) { g_fakeTime += _increment; }
+void IncrementFakeTime(float _increment) { g_fakeTime += _increment; }

@@ -21,9 +21,9 @@ class RayPackage
     Vector3 m_rayStart;
     Vector3 m_rayEnd;
     Vector3 m_rayDir;
-    double m_rayLen;
+    float m_rayLen;
 
-    RayPackage(const Vector3& _start, const Vector3& _dir, double _length = 1e10)
+    RayPackage(const Vector3& _start, const Vector3& _dir, float _length = 1e10)
       : m_rayStart(_start),
         m_rayDir(_dir)
     {
@@ -40,9 +40,9 @@ class SpherePackage
 {
   public:
     Vector3 m_pos;
-    double m_radius;
+    float m_radius;
 
-    SpherePackage(const Vector3& _pos, double _radius)
+    SpherePackage(const Vector3& _pos, float _radius)
       : m_pos(_pos),
         m_radius(_radius) {}
 };
@@ -134,9 +134,9 @@ class ShapeFragment
 
     bool m_useCylinder;	// If true then use cylinder hit check instead of sphere
     Vector3 m_centre;
-    double m_radius;
-    double m_mostPositiveY;
-    double m_mostNegativeY;
+    float m_radius;
+    float m_mostPositiveY;
+    float m_mostNegativeY;
 
     LList<ShapeFragment*> m_childFragments;
     LList<ShapeMarker*> m_childMarkers;
@@ -155,7 +155,7 @@ class ShapeFragment
 
     void WriteToFile(FILE* _out) const;
 
-    void Render(double _predictionTime);// Uses display list
+    void Render(float _predictionTime);// Uses display list
     void RenderSlow();						// Doesn't use display list
     void RenderHitCheck(const Matrix34& _transform);
     void RenderMarkers(const Matrix34& _transform);
@@ -164,9 +164,9 @@ class ShapeFragment
     ShapeMarker* LookupMarker(const char* _name);	// Recurses into child fragments
 
     void CalculateCentre(const Matrix34& _transform, Vector3& _centre, int& _numFragments);       // Recursive
-    void CalculateRadius(const Matrix34& _transform, const Vector3& _centre, double& _radius);     // Recursive
+    void CalculateRadius(const Matrix34& _transform, const Vector3& _centre, float& _radius);     // Recursive
 
-    void ScaleRadius(double _scale);
+    void ScaleRadius(float _scale);
 
     bool RayHit(RayPackage* _package, const Matrix34& _transform, bool _accurate = false);
     bool SphereHit(SpherePackage* _package, const Matrix34& _transform, bool _accurate = false);
@@ -202,7 +202,7 @@ class Shape
 
     void WriteToFile(FILE* _out) const;
 
-    void Render(double _predictionTime, const Matrix34& _transform);
+    void Render(float _predictionTime, const Matrix34& _transform);
     void RenderHitCheck(const Matrix34& _transform);
     void RenderMarkers(const Matrix34& _transform);
 
@@ -213,9 +213,9 @@ class Shape
                   bool _accurate = false);
 
     Vector3 CalculateCentre(const Matrix34& _transform);
-    double CalculateRadius(const Matrix34& _transform, const Vector3& _centre);
+    float CalculateRadius(const Matrix34& _transform, const Vector3& _centre);
 
-    void ScaleRadius(double _scale);
+    void ScaleRadius(float _scale);
 };
 
 #endif

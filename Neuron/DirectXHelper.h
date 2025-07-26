@@ -1,7 +1,7 @@
 #pragma once
 
-#include <dxgi1_6.h>
 #include <d3d12.h>
+#include <dxgi1_6.h>
 
 #if defined(_DEBUG)
 #include <dxgidebug.h>
@@ -20,19 +20,18 @@
 
 consteval uint32_t FIXED_MSG(const char* _msg)
 {
-  return static_cast<uint32_t>(_msg[0]) << 24 | static_cast<uint32_t>(_msg[1]) << 16 |
-    static_cast<uint32_t>(_msg[2]) << 8 | static_cast<uint32_t>(_msg[3]);
+  return static_cast<uint32_t>(_msg[0]) << 24 | static_cast<uint32_t>(_msg[1]) << 16 | static_cast<uint32_t>(_msg[2]) << 8 |
+    static_cast<uint32_t>(_msg[3]);
 }
 
 // using namespace DirectX;
 
 //********************************************************
-#include <d3d9.h>
 #include <C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Include/d3dx9.h>
+#include <d3d9.h>
 #include "opengl_directx.h"
 
 #pragma comment(lib, "d3d9.lib")
 #pragma comment(lib, "C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Lib/X64/d3dx9.lib")
 
 //********************************************************
-

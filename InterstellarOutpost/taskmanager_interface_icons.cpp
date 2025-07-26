@@ -1,10 +1,10 @@
 #include "pch.h"
 #include "taskmanager_interface_icons.h"
+#include "Canvas.h"
 #include "app.h"
 #include "camera.h"
 #include "clienttoserver.h"
 #include "debug_utils.h"
-#include "eclipse.h"
 #include "engineer.h"
 #include "gamecursor.h"
 #include "global_world.h"
@@ -46,7 +46,7 @@ TaskManagerInterfaceIcons::TaskManagerInterfaceIcons()
     m_currentMouseScreenZone(-1),
     m_currentScrollZone(1),
     m_screenZoneTimer(0.0f),
-    m_taskManagerDownTime(0.0),
+    m_taskManagerDownTime(0.0f),
     m_objectivesChanged(nullptr),
     m_progressBarFontSize(-1.0f),
     m_progressBarLongestStrSize(-1.0f),
@@ -1407,10 +1407,10 @@ void TaskManagerInterfaceIcons::RenderMessages()
       else
         index--;
       DebugTrace("Mission is completed - %f - %f\n", g_app->m_location->m_levelFile->m_leaderboardLevelTime,
-                  g_gameTimer.GetGameTime());
+                 g_gameTimer.GetGameTime());
       g_app->m_location->m_levelFile->m_leaderboardLevelTime += g_gameTimer.GetGameTime();
       g_app->m_globalWorld->m_spLevelTimes[index] = min(g_app->m_location->m_levelFile->m_leaderboardLevelTime,
-                                                        static_cast<double>(g_app->m_globalWorld->m_spLevelTimes[index]));
+                                                        static_cast<float>(g_app->m_globalWorld->m_spLevelTimes[index]));
       completedObjs = true;
     }
 
@@ -1446,7 +1446,8 @@ void TaskManagerInterfaceIcons::RenderMessages()
                  taskName.m_unicodestring);
       }
     }
-    else { swprintf(fullMessage, sizeof(fullMessage) / sizeof(wchar_t), L"%ls", message.m_unicodestring); }
+    else
+      swprintf(fullMessage, sizeof(fullMessage) / sizeof(wchar_t), L"%ls", message.m_unicodestring);
 
     //
     // Render string
@@ -1945,7 +1946,7 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
     m_newScreenZones.PutData(zone);
     zone->m_scrollZone = 2;
 
-    bool invisible = (task->m_state == Task::StateStarted && fmod(g_gameTime, 1.0) < 0.4);
+    bool invisible = (task->m_state == Task::StateStarted && fmod(g_gameTime, 1.0f) < 0.4);
 
     Vector2 iconCentre(iconX, iconY);
 
@@ -1976,10 +1977,9 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
       if (task->m_type == GlobalResearch::TypeEngineer)
       {
-        auto engineer = static_cast<Engineer*>(g_app->m_location->GetEntitySafe(task->m_objId, Entity::TypeEngineer));
-        if (engineer)
+        if (auto engineer = static_cast<Engineer*>(g_app->m_location->GetEntitySafe(task->m_objId, Entity::TypeEngineer)))
         {
-          char* state = engineer->GetCurrentAction();
+          auto state = engineer->GetCurrentAction();
           int numSpirits = engineer->GetNumSpirits();
 
           g_gameFont.SetRenderShadow(true);
@@ -2873,7 +2873,7 @@ void TaskManagerInterfaceIcons::RenderResearch()
           glEnd();
           float alpha = 1.0f;
           if (g_app->m_globalWorld->m_research->m_currentResearch == i)
-            alpha = abs(sin(g_gameTime*2));
+            alpha = abs(sin(g_gameTime * 2));
           glColor4f(0.9f, 0.9f, 1.0f, alpha);
           glBlendFunc(GL_SRC_ALPHA, GL_ONE);
           glBegin(GL_QUADS);
@@ -2914,7 +2914,7 @@ void TaskManagerInterfaceIcons::RenderResearch()
           glEnd();
           if (g_app->m_globalWorld->m_research->m_currentResearch == i)
           {
-            float alpha = abs(sin(g_gameTime*2));
+            float alpha = abs(sin(g_gameTime * 2));
             glColor4f(0.9f, 0.9f, 1.0f, alpha);
             glBlendFunc(GL_SRC_ALPHA, GL_ONE);
             glBegin(GL_QUADS);

@@ -1,14 +1,13 @@
 #ifndef VECTOR3_H
 #define VECTOR3_H
 
-
 #include "math_utils.h"
 #include "vector2.h"
 
 class Vector3;
 
-extern Vector3 const g_upVector;
-extern Vector3 const g_zeroVector;
+extern const Vector3 g_upVector;
+extern const Vector3 g_zeroVector;
 
 // C++ does not specify the order of evaluation for a method with multiple arguments,
 // which includes constructors. But for frand() and sfrand() to stay synchronized
@@ -19,8 +18,8 @@ extern Vector3 const g_zeroVector;
 // that the Vector3 constructor should invoke frand() or sfrand() on behalf of the
 // caller, in a left-to-right order.
 #ifdef TRACK_SYNC_RAND
-	#define FRAND(x) RandomFloat(x, __FILE__, __LINE__)
-	#define SFRAND(x) SymmetricRandomFloat(x, __FILE__, __LINE__)
+#define FRAND(x) RandomFloat(x, __FILE__, __LINE__)
+#define SFRAND(x) SymmetricRandomFloat(x, __FILE__, __LINE__)
 #else
 	#define FRAND(x) RandomFloat(x)
 	#define SFRAND(x) SymmetricRandomFloat(x)
@@ -28,255 +27,210 @@ extern Vector3 const g_zeroVector;
 
 struct RandomFloat
 {
-	double v;
-	const char *file;
-	int line;
-	
-	RandomFloat(double _v, const char *_file = NULL, int _line = 0)
-	{
+  float v;
+  const char* file;
+  int line;
+
+  RandomFloat(float _v, const char* _file = nullptr, int _line = 0)
+  {
 #ifdef TRACK_SYNC_RAND
-		file = _file;
-		line = _line;
+    file = _file;
+    line = _line;
 #endif
-		v = _v;
-	}
+    v = _v;
+  }
 };
 
 struct SymmetricRandomFloat
 {
-	double v;
-	const char *file;
-	int line;
-	
-	SymmetricRandomFloat(double _v, const char *_file = NULL, int _line = 0)
-	{
+  float v;
+  const char* file;
+  int line;
+
+  SymmetricRandomFloat(float _v, const char* _file = nullptr, int _line = 0)
+  {
 #ifdef TRACK_SYNC_RAND
-		file = _file;
-		line = _line;
+    file = _file;
+    line = _line;
 #endif
-		v = _v;
-	}
+    v = _v;
+  }
 };
 
-double FromRand(const RandomFloat &frandWrapper);
-double FromRand(const SymmetricRandomFloat &sfrandWrapper);
-inline double FromRand(const double d) { return d; }
+float FromRand(const RandomFloat& frandWrapper);
+float FromRand(const SymmetricRandomFloat& sfrandWrapper);
+inline float FromRand(const float d) { return d; }
 
 class Vector3
 {
-private:
-	bool Compare(Vector3 const &b) const
-	{
-		return ( NearlyEquals(x, b.x) &&
-				 NearlyEquals(y, b.y) &&
-				 NearlyEquals(z, b.z) );
-	}
+  bool Compare(const Vector3& b) const { return (NearlyEquals(x, b.x) && NearlyEquals(y, b.y) && NearlyEquals(z, b.z)); }
 
-public:
-	double x, y, z;
+  public:
+    float x, y, z;
 
-	// *** Constructors ***
-	Vector3()
-	:	x(0.0), y(0.0), z(0.0) 
-	{
-	}
+    // *** Constructors ***
+    Vector3()
+      : x(0.0f),
+        y(0.0f),
+        z(0.0f) {}
 
-	Vector3(double _x, double _y, double _z)
-	:	x(_x), y(_y), z(_z) 
-	{
-	}
+    Vector3(float _x, float _y, float _z)
+      : x(_x),
+        y(_y),
+        z(_z) {}
 
-	Vector3(Vector2 const &_b)
-	:	x(_b.x), y(0.0), z(_b.y)
-	{
-	}
-	
-	template <class X, class Y, class Z>
-	Vector3(X _x, Y _y, Z _z)
-	{
-		x = FromRand(_x);
-		y = FromRand(_y);
-		z = FromRand(_z);
-	}
+    Vector3(const Vector2& _b)
+      : x(_b.x),
+        y(0.0f),
+        z(_b.y) {}
 
-	void Zero()
-	{
-		x = y = z = 0.0;
-	}
+    template <class X, class Y, class Z>
+    Vector3(X _x, Y _y, Z _z)
+    {
+      x = FromRand(_x);
+      y = FromRand(_y);
+      z = FromRand(_z);
+    }
 
-	void Set(double _x, double _y, double _z)
-	{
-		x = _x;
-		y = _y;
-		z = _z;
-	}
-	
-	template <class X, class Y, class Z>
-	void Set(X _x, Y _y, Z _z)
-	{
-		x = FromRand(_x);
-		y = FromRand(_y);
-		z = FromRand(_z);
-	}
+    void Zero() { x = y = z = 0.0; }
 
-	Vector3 operator ^ (Vector3 const &b) const
-	{
-		return Vector3(y*b.z - z*b.y, z*b.x - x*b.z, x*b.y - y*b.x); 
-	}
+    void Set(float _x, float _y, float _z)
+    {
+      x = _x;
+      y = _y;
+      z = _z;
+    }
 
-	double operator * (Vector3 const &b) const
-	{
-		return x*b.x + y*b.y + z*b.z;
-	}
+    template <class X, class Y, class Z>
+    void Set(X _x, Y _y, Z _z)
+    {
+      x = FromRand(_x);
+      y = FromRand(_y);
+      z = FromRand(_z);
+    }
 
-	Vector3 operator - () const
-	{
-		return Vector3(-x, -y, -z);
-	}
+    Vector3 operator ^(const Vector3& b) const { return Vector3(y * b.z - z * b.y, z * b.x - x * b.z, x * b.y - y * b.x); }
 
-	Vector3 operator + (Vector3 const &b) const
-	{
-		return Vector3(x + b.x, y + b.y, z + b.z);
-	}
+    float operator *(const Vector3& b) const { return x * b.x + y * b.y + z * b.z; }
 
-	Vector3 operator - (Vector3 const &b) const
-	{
-		return Vector3(x - b.x, y - b.y, z - b.z);
-	}
+    Vector3 operator -() const { return Vector3(-x, -y, -z); }
 
-	Vector3 operator * (double const b) const
-	{
-		return Vector3(x * b, y * b, z * b);
-	}
+    Vector3 operator +(const Vector3& b) const { return Vector3(x + b.x, y + b.y, z + b.z); }
 
-	Vector3 operator / (double const b) const
-	{
-		double multiplier = 1.0 / b;
-		return Vector3(x * multiplier, y * multiplier, z * multiplier);
-	}
+    Vector3 operator -(const Vector3& b) const { return Vector3(x - b.x, y - b.y, z - b.z); }
 
-	Vector3 const &operator = (Vector3 const &b)
-	{
-		x = b.x;
-		y = b.y;
-		z = b.z;
-		return *this;
-	}
+    Vector3 operator *(const float b) const { return Vector3(x * b, y * b, z * b); }
 
-	Vector3 const &operator *= (double const b)
-	{
-		x *= b;
-		y *= b;
-		z *= b;
-		return *this;
-	}
+    Vector3 operator /(const float b) const
+    {
+      float multiplier = 1.0 / b;
+      return Vector3(x * multiplier, y * multiplier, z * multiplier);
+    }
 
-	Vector3 const &operator /= (double const b)
-	{
-		double multiplier = 1.0 / b;
-		x *= multiplier;
-		y *= multiplier;
-		z *= multiplier;
-		return *this;
-	}
+    const Vector3& operator =(const Vector3& b)
+    {
+      x = b.x;
+      y = b.y;
+      z = b.z;
+      return *this;
+    }
 
-	Vector3 const &operator += (Vector3 const &b)
-	{
-		x += b.x;
-		y += b.y;
-		z += b.z;
-		return *this;
-	}
+    const Vector3& operator *=(const float b)
+    {
+      x *= b;
+      y *= b;
+      z *= b;
+      return *this;
+    }
 
-	Vector3 const &operator -= (Vector3 const &b)
-	{
-		x -= b.x;
-		y -= b.y;
-		z -= b.z;
-		return *this;
-	}
+    const Vector3& operator /=(const float b)
+    {
+      float multiplier = 1.0 / b;
+      x *= multiplier;
+      y *= multiplier;
+      z *= multiplier;
+      return *this;
+    }
 
-	Vector3 const &Normalise()
-	{
-		// volatile for sync
-		volatile double lenSqrd = x*x + y*y + z*z;
+    const Vector3& operator +=(const Vector3& b)
+    {
+      x += b.x;
+      y += b.y;
+      z += b.z;
+      return *this;
+    }
 
-		// Make sure lenSqrd not too small, otherwise +/- INF results
-		if( lenSqrd > 0.0000000001 ) 
-		{
-			double invLen = 1.0 / sqrt(lenSqrd);
-			x *= invLen;
-			y *= invLen;
-			z *= invLen;
-		}
-		else
-		{
-			x = y = 0.0;
-			z = 1.0;
-		}
+    const Vector3& operator -=(const Vector3& b)
+    {
+      x -= b.x;
+      y -= b.y;
+      z -= b.z;
+      return *this;
+    }
 
-		return *this;
-	}
+    const Vector3& Normalise()
+    {
+      // volatile for sync
+      volatile float lenSqrd = x * x + y * y + z * z;
 
-	Vector3 const &SetLength(double _len)
-	{
-		double mag = Mag();
-		if (NearlyEquals(mag, 0.0))
-		{	
-			x = _len;
-			return *this;
-		}
+      // Make sure lenSqrd not too small, otherwise +/- INF results
+      if (lenSqrd > 0.0000000001)
+      {
+        float invLen = 1.0 / sqrt(lenSqrd);
+        x *= invLen;
+        y *= invLen;
+        z *= invLen;
+      }
+      else
+      {
+        x = y = 0.0;
+        z = 1.0;
+      }
 
-		double scaler = _len / mag;
-		*this *= scaler;
-		return *this;
-	}
+      return *this;
+    }
 
+    const Vector3& SetLength(float _len)
+    {
+      float mag = Mag();
+      if (NearlyEquals(mag, 0.0f))
+      {
+        x = _len;
+        return *this;
+      }
 
-	bool operator == (Vector3 const &b) const;		// Uses FLT_EPSILON
-	bool operator != (Vector3 const &b) const;		// Uses FLT_EPSILON
+      float scaler = _len / mag;
+      *this *= scaler;
+      return *this;
+    }
 
-	void	RotateAroundX	(double _angle);
-	void	RotateAroundY	(double _angle);
-	void	RotateAroundZ	(double _angle);
-	void	FastRotateAround(Vector3 const &_norm, double _angle);
-	void	RotateAround	(Vector3 const &_norm);
+    bool operator ==(const Vector3& b) const;		// Uses FLT_EPSILON
+    bool operator !=(const Vector3& b) const;		// Uses FLT_EPSILON
 
-	double Mag() const
-	{
-		return sqrt(x * x + y * y + z * z);
-	}
+    void RotateAroundX(float _angle);
+    void RotateAroundY(float _angle);
+    void RotateAroundZ(float _angle);
+    void FastRotateAround(const Vector3& _norm, float _angle);
+    void RotateAround(const Vector3& _norm);
 
-	double MagSquared() const
-	{
-		return x * x + y * y + z * z;
-	}
+    float Mag() const { return sqrt(x * x + y * y + z * z); }
 
-	void HorizontalAndNormalise()
-	{
-		y = 0.0;
-		double invLength = 1.0 / sqrt(x * x + z * z);
-		x *= invLength;
-		z *= invLength;
-	}
+    float MagSquared() const { return x * x + y * y + z * z; }
 
-	double *GetData()
-	{
-		return &x;
-	}
+    void HorizontalAndNormalise()
+    {
+      y = 0.0;
+      float invLength = 1.0 / sqrt(x * x + z * z);
+      x *= invLength;
+      z *= invLength;
+    }
 
-	double const *GetDataConst() const
-	{
-		return &x;
-	}
+    float* GetData() { return &x; }
+
+    const float* GetDataConst() const { return &x; }
 };
 
-
-// Operator * between double and Vector3
-inline Vector3 operator * (	double _scale, Vector3 const &_v )
-{
-	return _v * _scale;
-}
-
+// Operator * between float and Vector3
+inline Vector3 operator *(float _scale, const Vector3& _v) { return _v * _scale; }
 
 #endif

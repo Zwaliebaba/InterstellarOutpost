@@ -670,15 +670,15 @@ void SoundLibrary3dXAudio::Advance()
 	AdvanceChannel( m_musicChannelId );
 
 #ifdef AUDIO_DEBUGGING
-	double now = GetHighResTime();
-	static double lastCheckTime = now;
+	float now = GetHighResTime();
+	static float lastCheckTime = now;
 	static int numUpdates = 0;
 
 	numUpdates++;
 	
 	if( now > lastCheckTime + 10 )
 	{	
-		double updatesPerSec = numUpdates / 10.0;
+		float updatesPerSec = numUpdates / 10.0;
 
 		std::ostringstream s, t, u;
 		s << "Audio Updates/Sec = " << updatesPerSec << ".\n"

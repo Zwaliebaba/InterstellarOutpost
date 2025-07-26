@@ -1,35 +1,31 @@
 #include "pch.h"
+#include "soundsystem.h"
+#include "app.h"
+#include "camera.h"
+#include "crate.h"
 #include "debug_utils.h"
+#include "entity.h"
 #include "filesys_utils.h"
+#include "global_world.h"
 #include "language_table.h"
 #include "loading_screen.h"
-#include "math_utils.h"
+#include "location.h"
+#include "main.h"
+#include "message_dialog.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "resource.h"
+#include "sample_cache.h"
+#include "save_on_quit_window.h"
+#include "sound_library_2d_win32.h"
+#include "sound_library_3d.h"
+#include "sound_library_3d_dsound.h"
+#include "sound_library_3d_software.h"
+#include "sound_stream_decoder.h"
 #include "string_utils.h"
+#include "system_info.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
-#include "message_dialog.h"
-#include "save_on_quit_window.h"
-#include "soundsystem.h"
-#include "sample_cache.h"
-#include "sound_library_3d.h"
-#include "sound_stream_decoder.h"
-#include "system_info.h"
-#include "sound_library_2d_win32.h"
-#ifdef HAVE_DSOUND
-#include "sound_library_3d_dsound.h"
-#endif
-
-#include "sound_library_3d_software.h"
-#include "app.h"
-#include "camera.h"
-#include "global_world.h"
-#include "location.h"
-#include "main.h"
-#include "crate.h"
-#include "entity.h"
 
 #define SOUNDSYSTEM_UPDATEPERIOD    0.05f
 
@@ -99,9 +95,9 @@ int SoundSourceBlueprint::GetSoundSoundType(const char* _name)
   return -1;
 }
 
-char* SoundSourceBlueprint::GetSoundSourceName(int _type)
+const char* SoundSourceBlueprint::GetSoundSourceName(int _type)
 {
-  char* names[] = {
+  const char* names[] = {
     "Laser",
     "Grenade",
     "Rocket",
@@ -118,122 +114,6 @@ char* SoundSourceBlueprint::GetSoundSourceName(int _type)
 
   DEBUG_ASSERT(_type >= 0 && _type < NumOtherSoundSources);
   return names[_type];
-}
-
-void SoundSourceBlueprint::ListSoundEvents(int _type, LList<char*>* _list)
-{
-  switch (_type)
-  {
-    case TypeLaser:
-      _list->PutData("Create");
-      _list->PutData("Richochet");
-      _list->PutData("HitGround");
-      _list->PutData("HitEntity");
-      _list->PutData("KilledEntity");
-      _list->PutData("InjuredEntity");
-      _list->PutData("HitBuilding");
-      break;
-
-    case TypeGrenade:
-      _list->PutData("Create");
-      _list->PutData("Bounce");
-      _list->PutData("Flash");
-      _list->PutData("Explode");
-      _list->PutData("ExplodeController");
-      break;
-
-    case TypeRocket:
-      _list->PutData("Create");
-      _list->PutData("Explode");
-      break;
-
-    case TypeAirstrikeBomb:
-      _list->PutData("Create");
-      _list->PutData("Bounce");
-      _list->PutData("Flash");
-      _list->PutData("Explode");
-      break;
-
-    case TypeSpirit:
-      _list->PutData("Create");
-      _list->PutData("PickedUp");
-      _list->PutData("Dropped");
-      _list->PutData("PlacedIntoEgg");
-      _list->PutData("EggDestroyed");
-      _list->PutData("BeginAscent");
-      break;
-
-    case TypeSepulveda:
-      _list->PutData("Appear");
-      _list->PutData("Disappear");
-      _list->PutData("TextAppear");
-      break;
-
-    case TypeGesture:
-      _list->PutData("GestureBegin");
-      _list->PutData("GestureEnd");
-      _list->PutData("GestureSuccess");
-      _list->PutData("GestureFail");
-      break;
-
-    case TypeAmbience:
-      _list->PutData("EnterLocation");
-      _list->PutData("ExitLocation");
-      _list->PutData("EnterGlobalWorld");
-      break;
-
-    case TypeMusic:
-      _list->PutData("Cutscene1");
-      _list->PutData("Cutscene2");
-      _list->PutData("Cutscene3");
-      _list->PutData("Cutscene4");
-      _list->PutData("Cutscene5");
-      _list->PutData("LoaderRaytrace");
-      _list->PutData("LoaderSoul");
-      _list->PutData("LoaderFodder");
-      _list->PutData("LoaderSpeccy");
-      _list->PutData("LoaderMatrix");
-      _list->PutData("LoaderGameOfLife");
-      _list->PutData("StartSequence");
-      _list->PutData("EndSequence");
-      _list->PutData("Credits");
-      _list->PutData("Demo2Intro");
-      _list->PutData("Demo2Mid");
-      break;
-
-    case TypeInterface:
-      _list->PutData("Show");
-      _list->PutData("Hide");
-      _list->PutData("Slide");
-      //_list->PutData( "TaskManagerSelectTask" );
-      //_list->PutData( "TaskManagerDeselectTask" );
-      _list->PutData("DeleteTask");
-      _list->PutData("MouseOverIcon");
-      _list->PutData("ShowLogo");
-      break;
-
-    case TypeCratePowerup:
-      for (int i = 0; i < Crate::NumCrateRewards; ++i)
-        _list->PutData(Crate::GetName(i));
-      break;
-
-    case TypeMultiwiniaInterface:
-      _list->PutData("CountdownTick");
-      _list->PutData("CountdownZeroTick");
-      _list->PutData("GameOver");
-      _list->PutData("YouWon");
-      _list->PutData("YouLost");
-      _list->PutData("SelectionCircle");
-      _list->PutData("SelectUnit");
-      _list->PutData("ToggleUnitState");
-      _list->PutData("LobbyAmbience");
-      _list->PutData("MenuRollOver");
-      _list->PutData("MenuSelect");
-      _list->PutData("MenuCancel");
-      _list->PutData("MouseError");
-      _list->PutData("ChatMessage");
-      break;
-  }
 }
 
 //*****************************************************************************
@@ -1221,9 +1101,9 @@ void SoundSystem::PreloadSounds(void)
 #ifdef VERBOSE_DEBUG
 	DebugTrace("Preloading entity sounds"); 
 #endif
-	double loadAudioStart = GetHighResTime();
+	float loadAudioStart = GetHighResTime();
 	
-	double typeLoadStart = GetHighResTime();
+	float typeLoadStart = GetHighResTime();
 	for(int j = 0; j < m_entityBlueprints.Size(); j++)
 	{
 		if( m_entityBlueprints.ValidIndex(j) )
@@ -1346,7 +1226,7 @@ void SoundSystem::BackgroundSoundLoad(void)
 	// for now we do nothing
 	DebugTrace("BackgroundSoundLoad\n");
 	DebugTrace("Preloading sample groups"); 
-	double loadAudioStart = GetHighResTime();
+	float loadAudioStart = GetHighResTime();
 	int size = m_sampleGroups.Size();
 	for(int j = 0; j < size; j++)
 	{
@@ -1367,7 +1247,7 @@ void SoundSystem::BackgroundSoundLoad(void)
 		if(g_app->m_requestQuit)
 			return;
 	}
-	double loadAudioEnd = GetHighResTime();
+	float loadAudioEnd = GetHighResTime();
 	DebugTrace("Preloaded Audio: %f\n", loadAudioEnd - loadAudioStart);
 }
 
@@ -1468,7 +1348,7 @@ void SoundSystem::TriggerOtherEvent(const WorldObject* _other, const char* _even
   m_mainProfiler->EndProfile("TriggerOtherEvent");
 }
 
-void SoundSystem::TriggerOtherEvent(const Vector3& pos, char* _eventName, int _type, int _teamId)
+void SoundSystem::TriggerOtherEvent(const Vector3& pos, const char* _eventName, int _type, int _teamId)
 {
   if (!m_channels)
     return;
@@ -1587,7 +1467,7 @@ int SoundSystem::NumInstancesPlaying(WorldObjectId _id, char* _eventName)
   return result;
 }
 
-int SoundSystem::NumInstances(WorldObjectId _id, char* _eventName)
+int SoundSystem::NumInstances(WorldObjectId _id, const char* _eventName)
 {
   int result = 0;
 

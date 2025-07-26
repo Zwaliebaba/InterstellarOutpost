@@ -1,9 +1,9 @@
 #include "pch.h"
 #include "camera.h"
+#include "Canvas.h"
 #include "app.h"
 #include "clienttoserver.h"
 #include "debug_utils.h"
-#include "eclipse.h"
 #include "entity_grid.h"
 #include "gamecursor.h"
 #include "global_world.h"
@@ -104,11 +104,11 @@ void Camera::AdvanceDebugMode()
 
 void Camera::Get2DScreenPos(const Vector3& _vector, float* _screenX, float* _screenY)
 {
-  double outX, outY, outZ;
+  float outX, outY, outZ;
 
   GLint viewport[4];
-  double viewMatrix[16];
-  double projMatrix[16];
+  float viewMatrix[16];
+  float projMatrix[16];
   glGetIntegerv(GL_VIEWPORT, viewport);
   glGetDoublev(GL_MODELVIEW_MATRIX, viewMatrix);
   glGetDoublev(GL_PROJECTION_MATRIX, projMatrix);
@@ -238,9 +238,9 @@ void Camera::AdvanceSphereWorldScriptedMode()
   const int screenW = g_app->m_renderer->ScreenW();
 
   auto focusPos = Vector3(0, m_height * -400, 0);
-  focusPos.x += sin(g_gameTime*0.5f) * 4000.0f;
-  focusPos.y += cos(g_gameTime*0.4f) * 2000.0f;
-  focusPos.z += sin(g_gameTime*0.3f) * 4000.0f;
+  focusPos.x += sin(g_gameTime * 0.5f) * 4000.0f;
+  focusPos.y += cos(g_gameTime * 0.4f) * 2000.0f;
+  focusPos.z += sin(g_gameTime * 0.3f) * 4000.0f;
 
   // Set up viewing matrices
   glPushMatrix();
@@ -324,8 +324,8 @@ void Camera::AdvanceSphereWorldIntroMode()
   m_targetFov = 70.0f;
 
   static bool fixMeUp = true;
-  static double startTime = GetHighResTime();
-  static double lastFrame = startTime;
+  static float startTime = GetHighResTime();
+  static float lastFrame = startTime;
 
   float timeNow = GetHighResTime();
   float frameTime = timeNow - lastFrame;
@@ -369,7 +369,7 @@ void Camera::AdvanceSphereWorldIntroMode()
   float factor1 = frameTime * rotateSpeed;
   float factor2 = 1.0f - factor1;
   m_front = m_front * factor2 + targetFront * factor1;
-  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime*0.1f+0.4f) * 1.6f);
+  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime * 0.1f + 0.4f) * 1.6f);
 
   m_pos += m_front * forwardSpeed * frameTime * 62;
 }
@@ -379,12 +379,12 @@ void Camera::AdvanceSphereWorldOutroMode()
   m_targetFov = 70;
 
   static bool fixMeUp = true;
-  static double startTime = GetHighResTime();
-  static double lastFrame = startTime;
+  static float startTime = GetHighResTime();
+  static float lastFrame = startTime;
 
-  double timeNow = GetHighResTime();
-  double frameTime = timeNow - lastFrame;
-  double runningTime = timeNow - startTime;
+  float timeNow = GetHighResTime();
+  float frameTime = timeNow - lastFrame;
+  float runningTime = timeNow - startTime;
   lastFrame = timeNow;
 
 #ifdef _DEBUG
@@ -425,7 +425,7 @@ void Camera::AdvanceSphereWorldOutroMode()
   float factor1 = frameTime * rotateSpeed;
   float factor2 = 1.0f - factor1;
   m_vel = m_vel * factor2 + targetFront * factor1;
-  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime*0.1f+0.4f) * 0.6f);
+  m_up.RotateAround(m_front * frameTime * rotateSpeed * sin(runningTime * 0.1f + 0.4f) * 0.6f);
 
   m_pos -= m_vel * forwardSpeed * frameTime * 62;
 
@@ -479,7 +479,7 @@ void Camera::AdvanceSphereWorldFocusMode()
 
   // Calculate a Movement Factor, so we start moving slowly towards our target,
   // then eventually reach full speed
-  double timeSinceBegin = GetHighResTime() - m_trackTimer;
+  float timeSinceBegin = GetHighResTime() - m_trackTimer;
   float moveFactor = timeSinceBegin * 0.2f;
   moveFactor = min(moveFactor, 1.0f);
 
@@ -580,8 +580,8 @@ void Camera::AdvanceFreeMovementMode()
     bool keyLeft = g_inputManager->controlEvent(ControlCameraLeft);
     bool keyRight = g_inputManager->controlEvent(ControlCameraRight);
 
-    double timeNow = GetHighResTime();
-    static double s_lastAdvance = timeNow;
+    float timeNow = GetHighResTime();
+    static float s_lastAdvance = timeNow;
 
     float advanceTime = timeNow - s_lastAdvance;
     s_lastAdvance = timeNow;
@@ -611,11 +611,11 @@ void Camera::AdvanceFreeMovementMode()
     // If the user holds down forwards for a long time without using shift,
     // Tell him he can speed up if he wants
 
-    static double s_forwardHeldDown = -1.0f;
+    static float s_forwardHeldDown = -1.0f;
 
     if (keyForward && !keyLeft && !keyRight && !keyBackward && !g_inputManager->controlEvent(ControlCameraSpeedup))
     {
-      double timeNow = GetHighResTime();
+      float timeNow = GetHighResTime();
       if (s_forwardHeldDown < 0.0f)
         s_forwardHeldDown = timeNow;
     }
@@ -784,7 +784,7 @@ void Camera::AdvanceBuildingFocusMode()
     // Make the camera lift up when first moving towards a building
     float distance = (m_pos - realTargetPos).Mag();
     realTargetPos.y += distance * 0.75f * (2.0f - timeSinceBegin);
-    realTargetPos.y = min(realTargetPos.y, 1000.0);
+    realTargetPos.y = min(realTargetPos.y, 1000.0f);
   }
 
   float factor1 = moveFactor * 0.5f * g_advanceTime;
@@ -1146,9 +1146,7 @@ bool Camera::AdvanceManualCameraHeight(Vector3& cameraTarget)
   if (EclGetWindows()->Size() == 0)
   {
     if (g_inputManager->controlEvent(ControlCameraUp) && !FiddlingWithOfficer() && !AimingBuilding())
-    {
       m_heightMultiplier += heightScale;
-    }
 
     if (g_inputManager->controlEvent(ControlCameraDown) && !AimingBuilding())
     {
@@ -1749,8 +1747,8 @@ void Camera::AdvanceFirstPersonMode()
 
 void Camera::AdvanceMoveToTargetMode()
 {
-  double currentTimeFraction = (g_gameTime - m_startTime) / m_moveDuration;
-  currentTimeFraction = max(currentTimeFraction, 0.2);
+  float currentTimeFraction = (g_gameTime - m_startTime) / m_moveDuration;
+  currentTimeFraction = max(currentTimeFraction, 0.2f);
 
   // Pos
   Vector3 direction = m_targetPos - m_startPos;
@@ -1770,7 +1768,7 @@ void Camera::AdvanceMoveToTargetMode()
     float amount1 = 1.0f - amount2;
     m_front = (m_startFront * amount1 + middleFront * amount2).Normalise();
   }
-  else if (currentTimeFraction < 1.0)
+  else if (currentTimeFraction < 1.0f)
   {
     m_pos += direction * maxSpeed * 2.0 * (1.0 - currentTimeFraction) * g_advanceTime;
     float amount2 = (RampUpAndDown(m_startTime, m_moveDuration, g_gameTime) - 0.5f) * 2.0f;
@@ -1925,15 +1923,15 @@ void Camera::SetupProjectionMatrix(float _nearPlane, float _farPlane)
   float screenHHalf = screenH / 2.0;
 
   // Distance from camera to top-centre and bottom-centre of screen 
-  float dtc = screenHHalf / sin(fovRadians/2.0);
+  float dtc = screenHHalf / sin(fovRadians / 2.0f);
 
   // Distance from camera to any corner of the screen
-  float dc = sqrt(dtc*dtc + screenWHalf*screenWHalf);
+  float dc = sqrt(dtc * dtc + screenWHalf * screenWHalf);
 
   // Half distance from one corner of the screen to the diagonally opposite corner
   float ddHalf = sqrt(screenW * screenW + screenH * screenH) / 2.0;
 
-  m_maxFovRadians = 2.0 * asin(ddHalf/dc);
+  m_maxFovRadians = 2.0 * asin(ddHalf / dc);
 }
 
 void Camera::SetupModelviewMatrix()
@@ -2100,9 +2098,8 @@ void Camera::AdvanceComponentMouseWheelHeight()
     m_height += delta * (m_height * 0.1f + 5.0f);
     if (m_height < 0.0f)
       m_height = 0.1f;
-    else
-      if (m_height > 1000.0f)
-        m_height = 1000.0f;
+    else if (m_height > 1000.0f)
+      m_height = 1000.0f;
   }
 }
 
@@ -2357,7 +2354,7 @@ void Camera::RequestRadarAimMode(Building* _building)
   if (_building->m_type == Building::TypeRadarDish)
   {
     auto radar = static_cast<RadarDish*>(_building);
-    m_targetPos = radar->GetDishPos(0.0);
+    m_targetPos = radar->GetDishPos(0.0f);
   }
   else
     m_targetPos = _building->m_pos;

@@ -13,27 +13,26 @@ class AI;
 
 class WallBuster : public CarryableBuilding
 {
-public:
-	AITarget *m_aiTarget;
+  public:
+    AITarget* m_aiTarget;
 
-protected:
-    double   m_destructTimer;
-    double  m_waypointCheck;
+  protected:
+    float m_destructTimer;
+    float m_waypointCheck;
 
-public:
+  public:
     WallBuster();
 
-    void Initialise     ( Building *_template );
+    void Initialise(Building* _template) override;
 
-    bool Advance();
-    void Render( double _predictionTime );
+    bool Advance() override;
+    void Render(float _predictionTime) override;
 
-    void Destroy        ();
-    void ExplodeShape   ( double _fraction );
-    void BreakWalls     ();
+    void Destroy();
+    void ExplodeShape(float _fraction);
+    void BreakWalls();
 
-    void RunAI( AI *_ai);
+    void RunAI(AI* _ai);
 };
-
 
 #endif

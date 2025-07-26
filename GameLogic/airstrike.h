@@ -3,62 +3,55 @@
 
 #include "unit.h"
 
-
 class AirstrikeUnit : public Unit
 {
-public:
-    Vector3     m_enterPosition;
-    Vector3     m_attackPosition;                   
-    Vector3     m_exitPosition;
+  public:
+    Vector3 m_enterPosition;
+    Vector3 m_attackPosition;
+    Vector3 m_exitPosition;
 
-    Vector3     m_front;                            // Current direction
-    Vector3     m_up;
-    double       m_speed;
+    Vector3 m_front;                            // Current direction
+    Vector3 m_up;
+    float m_speed;
 
-    bool        m_napalm;
+    bool m_napalm;
 
-    int         m_effectId;
-    int         m_numInvaders;
-    
+    int m_effectId;
+    int m_numInvaders;
+
     enum
     {
-        StateApproaching,
-        StateLeaving
+      StateApproaching,
+      StateLeaving
     };
-    int         m_state;
 
-    bool        AdvanceToTargetPosition( Vector3 _targetPos );
+    int m_state;
 
-public:
-    AirstrikeUnit(int teamId, int unitId, int numEntities, Vector3 const &_pos);
-    
-    void Begin      ();
-    bool Advance    ( int _slice );
-    void Render     ( double _predictionTime );
+    bool AdvanceToTargetPosition(Vector3 _targetPos);
 
-    bool IsInView   ();
+    AirstrikeUnit(int teamId, int unitId, int numEntities, const Vector3& _pos);
+
+    void Begin() override;
+    bool Advance(int _slice) override;
+    void Render(float _predictionTime) override;
+
+    bool IsInView() override;
 };
-
-
 
 class SpaceInvader : public Entity
 {
-protected:
-    Vector3         m_targetPos;
-    bool            m_armed;
-    Shape           *m_bombShape;
-    int             m_napalmDrops;
+  protected:
+    Vector3 m_targetPos;
+    bool m_armed;
+    Shape* m_bombShape;
+    int m_napalmDrops;
 
-public:
+  public:
     SpaceInvader();
 
-    bool Advance        ( Unit *_unit );
-    bool ChangeHealth( int _amount, int _damageType = DamageTypeUnresistable );
-    void Render         ( double _predictionTime );
-
-    void    ListSoundEvents	( LList<char *> *_list );
-
+    bool Advance(Unit* _unit) override;
+    bool ChangeHealth(int _amount, int _damageType = DamageTypeUnresistable) override;
+    void Render(float _predictionTime) override;
 };
-
 
 #endif

@@ -15,8 +15,8 @@
 WallBuster::WallBuster()
   : CarryableBuilding(),
     m_aiTarget(nullptr),
-    m_destructTimer(10.0),
-    m_waypointCheck(0.0)
+    m_destructTimer(10.0f),
+    m_waypointCheck(0.0f)
 {
   m_type = TypeWallBuster;
 
@@ -44,11 +44,11 @@ bool WallBuster::Advance()
   if (!ownedByAttackers && m_id.GetTeamId() != 255 && m_numLifters >= m_minLifters)
   {
     m_destructTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_destructTimer <= 0.0)
+    if (m_destructTimer <= 0.0f)
     {
       Destroy();
 
-      g_app->m_location->Bang(m_pos, 50.0, 500.0);
+      g_app->m_location->Bang(m_pos, 50.0, 500.0f);
     }
   }
   else
@@ -63,19 +63,19 @@ bool WallBuster::Advance()
     }
   }
 
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
+  auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
 
-  for (int i = 0; i < buildings->Size(); ++i)
+  for (const auto buildingId : buildings)
   {
-    Building* b = g_app->m_location->GetBuilding(buildings->GetData(i));
+    Building* b = g_app->m_location->GetBuilding(buildingId);
     if (b && b->m_type == TypeWall)
     {
       if (b->DoesSphereHit(m_pos, 20))
       {
-        ExplodeShape(1.0);
+        ExplodeShape(1.0f);
         BreakWalls();
 
-        g_app->m_location->Bang(m_pos, 50.0, 150.0);
+        g_app->m_location->Bang(m_pos, 50.0, 150.0f);
         Destroy();
 
         g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("dialog_wallbreach"));
@@ -90,19 +90,19 @@ bool WallBuster::Advance()
 
 void WallBuster::RunAI(AI* _ai)
 {
-  double dist = (m_waypoint - m_pos).Mag();
+  float dist = (m_waypoint - m_pos).Mag();
 
   bool badWaypoint = (dist < 1.0 || m_waypoint == g_zeroVector);
 
   if (badWaypoint)
   {
-    double timeNow = GetNetworkTime();
+    float timeNow = GetNetworkTime();
 
     if (timeNow >= m_waypointCheck)
     {
       m_waypointCheck = timeNow + 1.0;
 
-      double nearest = 999999.0;
+      float nearest = 999999.0;
       int nearestId = -1;
 
       auto currentObjective = static_cast<AIObjective*>(g_app->m_location->GetBuilding(_ai->m_currentObjective));
@@ -113,14 +113,14 @@ void WallBuster::RunAI(AI* _ai)
           Building* building = g_app->m_location->m_buildings[b];
           if (building && building->m_type == TypeWall)
           {
-            double distance = (building->m_pos - m_pos).Mag();
+            float distance = (building->m_pos - m_pos).Mag();
             if (distance < nearest)
             {
               bool closeEnough = false;
               for (int j = 0; j < currentObjective->m_objectiveMarkers.Size(); ++j)
               {
                 Building* marker = g_app->m_location->GetBuilding(currentObjective->m_objectiveMarkers[j]);
-                if ((building->m_pos - marker->m_pos).Mag() < 500.0)
+                if ((building->m_pos - marker->m_pos).Mag() < 500.0f)
                   closeEnough = true;
               }
 
@@ -154,14 +154,14 @@ void WallBuster::BreakWalls()
       Building* b = g_app->m_location->m_buildings[i];
       if (b->m_type == TypeWall)
       {
-        if ((m_pos - b->m_pos).Mag() <= 200.0)
+        if ((m_pos - b->m_pos).Mag() <= 200.0f)
           b->Damage(-1000);
       }
     }
   }
 }
 
-void WallBuster::Render(double _predictionTime)
+void WallBuster::Render(float _predictionTime)
 {
   g_app->m_location->SetupSpecialLights();
 
@@ -176,7 +176,7 @@ void WallBuster::Render(double _predictionTime)
 
 void WallBuster::Destroy()
 {
-  ExplodeShape(1.0);
+  ExplodeShape(1.0f);
 
   m_destroyed = true;
   if (m_aiTarget)
@@ -191,7 +191,7 @@ void WallBuster::Destroy()
   }
 }
 
-void WallBuster::ExplodeShape(double _fraction)
+void WallBuster::ExplodeShape(float _fraction)
 {
   Matrix34 transform(m_front, m_up, m_pos);
   transform.f *= m_scale;

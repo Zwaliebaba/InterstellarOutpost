@@ -2,61 +2,58 @@
 #define _included_leaderboardwindow_h
 
 #include "darwinia_window.h"
-#include "mainmenus.h"
 #include "game_menu.h"
+#include "mainmenus.h"
 
 class LeaderboardWindow;
 class LeaderBoardListButton;
 
 class LeaderboardLoader
 {
-private:
-	int		m_searchIndexOffset;
+  int m_searchIndexOffset;
 
-public:
-	LeaderboardLoader			();
-	~LeaderboardLoader			();
+  public:
+    LeaderboardLoader();
+    ~LeaderboardLoader();
 
-	bool	IsNewSearchNeeded	();
-	void	DoLeaderboardSearch	();
+    bool IsNewSearchNeeded();
+    void DoLeaderboardSearch();
 
-	int		GetSearchOffset		();
+    int GetSearchOffset();
 
-	bool	ScrollUp			();
-	bool	ScrollDown			();
+    bool ScrollUp();
+    bool ScrollDown();
 
-	bool	GetRowsToShow		( char* _rowsArray, int _numRows );
+    bool GetRowsToShow(char* _rowsArray, int _numRows);
 };
 
 class LeaderboardWindow : public GameOptionsWindow
-{		
-private:
-	int		m_leaderboardType;
-	int		m_numRowsShowing;
-	float	m_buttonYPos;
+{
+  int m_leaderboardType;
+  int m_numRowsShowing;
+  float m_buttonYPos;
 
-	void	SetUpBoardButton(LeaderBoardListButton* _button);
-public:
-	int		m_cursorPosition;
-    int						m_leaderboardScrollOffset;
-	LeaderboardLoader		m_leaderboardLoader;
-public:
+  void SetUpBoardButton(LeaderBoardListButton* _button);
+
+  public:
+    int m_cursorPosition;
+    int m_leaderboardScrollOffset;
+    LeaderboardLoader m_leaderboardLoader;
     LeaderboardWindow(int _type);
-    void Create();
-	int  GetLeaderboardType();
+    void Create() override;
+    int GetLeaderboardType();
 
-    void Update();
-	void SetCurrentButton( EclButton *_button );
+    void Update() override;
+    void SetCurrentButton(EclButton* _button);
 
-	void GetRankTextBit(unsigned _rank, char* _buffer);
+    void GetRankTextBit(unsigned _rank, char* _buffer);
 };
 
 class LeaderboardSelectionWindow : public GameOptionsWindow
-{		
-private:
-public:
+{
+  public:
     LeaderboardSelectionWindow();
-    void Create();
+    void Create() override;
 };
 
 #endif

@@ -53,7 +53,7 @@ class InsertionSquad : public Unit
     void RunAI(AI* _ai) override;
 
     void SetWayPoint(const Vector3& _pos) override;
-    Vector3 GetTargetPos(double _distFromPointMan);
+    Vector3 GetTargetPos(float _distFromPointMan);
     Entity* GetPointMan();
     void SetWeaponType(int _weaponType);                    // Indexes into GlobalResearch
     void CycleSecondary();
@@ -75,14 +75,14 @@ class Squadie : public Entity
 {
   public:
     bool m_justFired;
-    double m_secondaryTimer;
+    float m_secondaryTimer;
 
   protected:
     ShapeMarker* m_laser;
     ShapeMarker* m_brass;
 
     WorldObjectId m_enemyId;
-    double m_retargetTimer;
+    float m_retargetTimer;
     void RunAI();               // Call this if the player isnt' controlling us
 
   public:
@@ -94,13 +94,11 @@ class Squadie : public Entity
 
     void Attack(const Vector3& _pos) override;
 
-    void Render(double _predictionTime) override;
-    bool RenderPixelEffect(double _predictionTime) override;
+    void Render(float _predictionTime) override;
+    bool RenderPixelEffect(float _predictionTime) override;
 
     bool HasSecondaryWeapon();
     void FireSecondaryWeapon(const Vector3& _pos);
-
-    void ListSoundEvents(LList<char*>* _list) override;
 
     Vector3 GetCameraFocusPoint() override;
 

@@ -1,70 +1,52 @@
 #include "pch.h"
+#include "eclbutton.h"
 #include <stdio.h>
 #include <string.h>
-#include "eclipse.h"
-#include "eclbutton.h"
+#include "Canvas.h"
 
-
-EclButton::EclButton ()
-:   m_x(0),
+EclButton::EclButton()
+  : m_x(0),
     m_y(0),
     m_w(0),
     m_h(0),
-    m_parent(NULL),
-	m_inactive(false)
+    m_inactive(false),
+    m_parent(nullptr)
 {
-	strcpy ( m_name, "New Button" );
-	SetTooltip ( UnicodeString(" ") );
+  strcpy(m_name, "New Button");
+  SetTooltip(UnicodeString(" "));
 }
 
-EclButton::~EclButton ()
+EclButton::~EclButton()
 {
-
-	//if ( m_caption ) delete m_caption;	
-	//if ( m_tooltip ) delete m_tooltip;
-
+  //if ( m_caption ) delete m_caption;	
+  //if ( m_tooltip ) delete m_tooltip;
 }
 
-void EclButton::SetProperties ( const char *_name, int _x, int _y, int _w, int _h,
-		 	   				    const UnicodeString &_caption, const UnicodeString &_tooltip )
+void EclButton::SetProperties(const char* _name, int _x, int _y, int _w, int _h, const UnicodeString& _caption,
+                              const UnicodeString& _tooltip)
 {
-    if ( strlen(_name) > SIZE_ECLBUTTON_NAME )
-    {
-    }
-    else
-    {
-        strcpy ( m_name, _name );
-    }
+  if (strlen(_name) > SIZE_ECLBUTTON_NAME) {}
+  else
+    strcpy(m_name, _name);
 
-	m_x = _x;
-	m_y = _y;
-	m_w = _w;
-	m_h = _h;
+  m_x = _x;
+  m_y = _y;
+  m_w = _w;
+  m_h = _h;
 
-	if ( !&_caption )
-	{
-		// Could use LANGUAGEPHRASE here instead, but that's cross projecs, so probably shouldn't...
-		SetCaption( UnicodeString(_name) );
-	}
-	else
-	{
-		SetCaption ( _caption );
-	}
+  if (!true)
+  {
+    // Could use LANGUAGEPHRASE here instead, but that's cross projecs, so probably shouldn't...
+    SetCaption(UnicodeString(_name));
+  }
+  SetCaption(_caption);
 
-	SetTooltip ( _tooltip );
-	
+  SetTooltip(_tooltip);
 }
 
-void EclButton::SetCaption ( const UnicodeString &_caption )
-{
-	m_caption = _caption;
-}
+void EclButton::SetCaption(const UnicodeString& _caption) { m_caption = _caption; }
 
-void EclButton::SetTooltip(const UnicodeString &_tooltip )
-{
-	m_tooltip = _tooltip;
-}
-
+void EclButton::SetTooltip(const UnicodeString& _tooltip) { m_tooltip = _tooltip; }
 
 /***** Old code
 void EclButton::SetCaption ( UnicodeString *_caption )
@@ -88,32 +70,14 @@ void EclButton::SetTooltip ( UnicodeString *_tooltip )
 
 }*/
 
-void EclButton::SetParent ( EclWindow *_parent )
-{
-    m_parent = _parent;
-}
+void EclButton::SetParent(EclWindow* _parent) { m_parent = _parent; }
 
-void EclButton::Render ( int realX, int realY, bool highlighted, bool clicked )
-{
-}
+void EclButton::Render(int realX, int realY, bool highlighted, bool clicked) {}
 
-void EclButton::MouseUp ()
-{
-}
+void EclButton::MouseUp() {}
 
-void EclButton::MouseDown ()
-{
-}
+void EclButton::MouseDown() {}
 
-void EclButton::MouseMove ()
-{
-}
+void EclButton::MouseMove() {}
 
-void EclButton::Keypress ( int keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii)
-{
-}
-
-
-
-
-
+void EclButton::Keypress(int keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii) {}

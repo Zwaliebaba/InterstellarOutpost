@@ -6,56 +6,49 @@
 #include "building.h"
 
 class Entity;
-     
+
 struct TeleportMap
 {
-    int m_teamId;
-    int m_fromUnitId;
-    int m_toUnitId;
+  int m_teamId;
+  int m_fromUnitId;
+  int m_toUnitId;
 };
-
 
 class Teleport : public Building
-{   
-protected:
+{
+  protected:
+    float m_timeSync;
+    float m_sendPeriod;                                   // Minimum time between sends
+    static LList<TeleportMap> m_teleportMap;               // Maps units going in onto units comingout
 
-    double       m_timeSync;
-    double       m_sendPeriod;                                   // Minimum time between sends
-    static      LList<TeleportMap> m_teleportMap;               // Maps units going in onto units comingout
+    ShapeMarker* m_entrance;
 
-    ShapeMarker *m_entrance;
+    void RenderSpirit(const Vector3& _pos, int _teamId);
 
-protected:
-    
-    void RenderSpirit   ( Vector3 const &_pos, int _teamId );
+  public:
+    LList<WorldObjectId> m_inTransit;                         // Entities on the move
 
-public:
-    LList <WorldObjectId> m_inTransit;                         // Entities on the move
-
-public:
     Teleport();
 
-    void SetShape       ( Shape *_shape );
+    void SetShape(Shape* _shape) override;
 
-    bool Advance        ();
-    void RenderAlphas   ( double predictionTime );
-    
-    void EnterTeleport  ( WorldObjectId _id, bool _relay=false );      // Relay=true means i've entered directly from another teleport
+    bool Advance() override;
+    void RenderAlphas(float predictionTime) override;
 
-    bool IsInView       ();
+    void EnterTeleport(WorldObjectId _id, bool _relay = false);      // Relay=true means i've entered directly from another teleport
 
-    virtual bool        Connected();
-    virtual bool        ReadyToSend ();
-    
-    virtual bool        GetEntrance ( Vector3 &_pos, Vector3 &_front );
-    virtual bool        GetExit     ( Vector3 &_pos, Vector3 &_front );
-    
-    virtual Vector3     GetStartPoint();
-    virtual Vector3     GetEndPoint();
-    
-    virtual bool        UpdateEntityInTransit( Entity *_entity );      // Returns true (remove me) or false (still inside)
+    bool IsInView() override;
 
+    virtual bool Connected();
+    virtual bool ReadyToSend();
+
+    virtual bool GetEntrance(Vector3& _pos, Vector3& _front);
+    virtual bool GetExit(Vector3& _pos, Vector3& _front);
+
+    virtual Vector3 GetStartPoint();
+    virtual Vector3 GetEndPoint();
+
+    virtual bool UpdateEntityInTransit(Entity* _entity);      // Returns true (remove me) or false (still inside)
 };
-
 
 #endif

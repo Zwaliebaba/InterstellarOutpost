@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "bitmap.h"
+#include "app.h"
 #include "binary_stream_readers.h"
 #include "debug_utils.h"
 #include "filesys_utils.h"
@@ -8,7 +9,6 @@
 #include "preferences.h"
 #include "profiler.h"
 #include "rgb_colour.h"
-#include "app.h"
 
 #define BMP_RGB				0
 #define OS2INFOHEADERSIZE  12
@@ -238,8 +238,7 @@ void BitmapRGBA::LoadBmp(BinaryReader* _in)
         Read32BitLine(infoheader.biWidth, _in, i);
         break;
 
-      default:
-        DEBUG_ASSERT(false);
+      default: DEBUG_ASSERT(false);
         break;
     }
   }
@@ -285,7 +284,7 @@ BitmapRGBA::BitmapRGBA(BinaryReader* _reader, const char* _type)
     m_pixels(nullptr),
     m_lines(nullptr) { Initialise(_reader, _type); }
 
-// *** Destructor
+
 BitmapRGBA::~BitmapRGBA()
 {
   m_width = -1;
@@ -818,7 +817,7 @@ int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
 
       // if the scale ratio is over 1.0 then we don't want to scale at all
       // we never scale up, only down
-      if (scaleRatio < 1.0)
+      if (scaleRatio < 1.0f)
       {
         newWidth = scaleRatio * static_cast<float>(m_width);
         newHeight = scaleRatio * static_cast<float>(m_height);
@@ -859,9 +858,7 @@ int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
 #endif
 
   if (_mipmapping)
-  {
     gluBuild2DMipmaps(GL_TEXTURE_2D, GL_RGBA, m_width, m_height, GL_RGBA, GL_UNSIGNED_BYTE, m_pixels PASS_COMPRESSED);
-  }
   else
     glTexImage2D(GL_TEXTURE_2D, 0, 4, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, m_pixels PASS_COMPRESSED);
 

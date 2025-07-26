@@ -1,7 +1,7 @@
 #ifndef _included_darwiniawindow_h
 #define _included_darwiniawindow_h
 
-#include "eclipse.h"
+#include "Canvas.h"
 #include "unicode_string.h"
 
 class DarwiniaButton;
@@ -37,9 +37,6 @@ class DarwiniaWindow : public EclWindow
                             DarwiniaButton* callback = nullptr, int x = -1, int w = -1);
 
     void CreateValueControl(const char* name, float* value, int y, float change, float _lowBound, float _highBound,
-                            DarwiniaButton* callback = nullptr, int x = -1, int w = -1);
-
-    void CreateValueControl(const char* name, double* value, int y, float change, float _lowBound, float _highBound,
                             DarwiniaButton* callback = nullptr, int x = -1, int w = -1);
 
     void CreateValueControl(const char* name, char* value, int y, float change, float _lowBound, float _highBound,

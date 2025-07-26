@@ -9,7 +9,6 @@
 #include "explosion.h"
 #include "global_world.h"
 #include "globals.h"
-#include "input.h"
 #include "language_table.h"
 #include "location.h"
 #include "main.h"
@@ -50,12 +49,12 @@ GunTurret::GunTurret()
     m_turret(nullptr),
     m_aiTargetCreated(false),
     m_nextBarrel(0),
-    m_retargetTimer(0.0),
+    m_retargetTimer(0.0f),
     m_targetCreated(false),
-    m_health(60.0),
-    m_ownershipTimer(0.0),
+    m_health(60.0f),
+    m_ownershipTimer(0.0f),
     m_hadTargetTimer(0.0f),
-    m_stateSwitchTimer(0.0),
+    m_stateSwitchTimer(0.0f),
     m_temperature(0.0f),
     m_overheatTimer(-1.0f),
     m_state(0),
@@ -65,7 +64,7 @@ GunTurret::GunTurret()
     m_targetAngle(0.0f),
     m_friendlyFireWarning(false),
     m_firedLastFrame(0.0f),
-    m_fireTimer(0.0)
+    m_fireTimer(0.0f)
 {
   SetShape(g_app->m_resource->GetShape("battlecannonbase.shp"));
   m_type = TypeGunTurret;
@@ -76,12 +75,12 @@ GunTurret::GunTurret()
   constexpr char barrelMountName[] = "MarkerBarrel";
   m_barrelMount = m_turret->m_rootFragment->LookupMarker(barrelMountName);
   ASSERT_TEXT(m_barrelMount, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", barrelMountName,
-                   m_turret->m_name);
+              m_turret->m_name);
 
   constexpr char scoreMarkerName[] = "MarkerKills";
   m_scoreMarker = m_turret->m_rootFragment->LookupMarker(scoreMarkerName);
   ASSERT_TEXT(m_scoreMarker, "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", scoreMarkerName,
-                   m_turret->m_name);
+              m_turret->m_name);
 
   for (int i = 0; i < GUNTURRET_NUMBARRELS; ++i)
   {
@@ -89,7 +88,7 @@ GunTurret::GunTurret()
     sprintf(name, "MarkerBarrelEnd0%d", i + 1);
     m_barrelEnd[i] = m_barrel->m_rootFragment->LookupMarker(name);
     ASSERT_TEXT(m_barrelEnd[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
-                     m_barrel->m_name);
+                m_barrel->m_name);
 
     sprintf(name, "MarkerShells0%d", i + 1);
     m_shellEject[i] = m_barrel->m_rootFragment->LookupMarker(name);
@@ -194,11 +193,11 @@ void GunTurret::SetDetail(int _detail)
   m_radius = 30.0;
 }
 
-void GunTurret::Damage(double _damage)
+void GunTurret::Damage(float _damage)
 {
   m_health += _damage;
 
-  if (m_health <= 0.0)
+  if (m_health <= 0.0f)
   {
     ExplodeBody();
     m_destroyed = true;
@@ -224,19 +223,18 @@ void GunTurret::ExplodeBody()
 
 bool GunTurret::ClearLOS(const Vector3& _pos)
 {
-  double stepSize = 30.0;
-  double dist = (m_pos - _pos).Mag();
+  float stepSize = 30.0;
+  float dist = (m_pos - _pos).Mag();
   int numSteps = dist / stepSize;
   Vector3 diff = (_pos - m_pos) / numSteps;
   Vector3 pos = _pos;
 
   for (int i = 0; i < numSteps; ++i)
   {
-    LList<int>* buildingIds = g_app->m_location->m_obstructionGrid->GetBuildings(pos.x, pos.z);
+    auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(pos.x, pos.z);
 
-    for (int j = 0; j < buildingIds->Size(); ++j)
+  for (const auto buildingId : buildings)
     {
-      int buildingId = buildingIds->GetData(j);
       Building* building = g_app->m_location->GetBuilding(buildingId);
       if (building)
       {
@@ -272,7 +270,7 @@ bool GunTurret::SearchForTargets()
       int numFound;
       g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, m_pos.x, m_pos.z, GetMaxRange(), &numFound, m_id.GetTeamId());
 
-      double bestDist = FLT_MAX;
+      float bestDist = FLT_MAX;
 
       for (int i = 0; i < numFound; ++i)
       {
@@ -283,7 +281,7 @@ bool GunTurret::SearchForTargets()
           continue;
         if (e->m_dead)
           continue;
-        double dist = (e->m_pos - m_pos).Mag();
+        float dist = (e->m_pos - m_pos).Mag();
         if (dist >= GetMinRange() && dist < bestDist)
         {
           if (ClearLOS(e->m_pos))
@@ -308,9 +306,9 @@ void GunTurret::SearchForRandomPos()
 {
   if (m_target == g_zeroVector)
   {
-    double angle = syncfrand(2.0 * M_PI);
-    double distance = 200.0f + syncfrand(200.0f);
-    double height = syncfrand(100.0f);
+    float angle = syncfrand(2.0 * M_PI);
+    float distance = 200.0f + syncfrand(200.0f);
+    float height = syncfrand(100.0f);
 
     m_target = m_pos + Vector3(cos(angle) * distance, height, sin(angle) * distance);
   }
@@ -319,7 +317,7 @@ void GunTurret::SearchForRandomPos()
     Vector3 currentVector = m_target - m_pos;
     currentVector.y = 0;
 
-    double angle = syncsfrand(0.5 * M_PI);
+    float angle = syncsfrand(0.5 * M_PI);
     currentVector.RotateAroundY(angle);
 
     currentVector.y = syncsfrand(50);
@@ -429,7 +427,7 @@ void GunTurret::RecalculateOwnership()
 
 void GunTurret::PrimaryFire()
 {
-  if (m_fireTimer > 0.0)
+  if (m_fireTimer > 0.0f)
     return;
 
   // Do this based on distance from camera
@@ -451,7 +449,7 @@ void GunTurret::PrimaryFire()
       Matrix34 barrelMat = m_barrelEnd[m_nextBarrel]->GetWorldMatrix(barrelMountMat);
 
       Vector3 shellPos = barrelMat.pos;
-      Vector3 shellVel = barrelMountFront.SetLength(500.0);
+      Vector3 shellVel = barrelMountFront.SetLength(500.0f);
       Vector3 rocketTarget = shellPos + shellVel;
 
       Vector3 direction = barrelMountFront.Normalise();
@@ -460,9 +458,9 @@ void GunTurret::PrimaryFire()
       Vector3 mortarTarget = m_pos + m_targetPos;
       mortarTarget.x += syncsfrand(m_targetRadius);
       mortarTarget.z += syncsfrand(m_targetRadius);
-      double force = m_targetForce * 1.0 + syncsfrand(0.1);
+      float force = m_targetForce * 1.0 + syncsfrand(0.1);
 
-      Vector3 fireVel = barrelMountFront.SetLength(100.0);
+      Vector3 fireVel = barrelMountFront.SetLength(100.0f);
 
       int type = m_state;
       if (type == GunTurretTypeStandard && d && d->m_subversionTaskId != -1)
@@ -551,7 +549,7 @@ void GunTurret::PrimaryFire()
   }
 }
 
-double GunTurret::GetReloadTime()
+float GunTurret::GetReloadTime()
 {
   switch (m_state)
   {
@@ -570,7 +568,7 @@ double GunTurret::GetReloadTime()
   return 0.0;
 }
 
-double GunTurret::GetMinRange()
+float GunTurret::GetMinRange()
 {
   switch (m_state)
   {
@@ -592,7 +590,7 @@ double GunTurret::GetMinRange()
   return GUNTURRET_MINRANGE;
 }
 
-double GunTurret::GetMaxRange()
+float GunTurret::GetMaxRange()
 {
   switch (m_state)
   {
@@ -616,7 +614,7 @@ double GunTurret::GetMaxRange()
 
 bool GunTurret::Advance()
 {
-  if (m_health <= 0.0)
+  if (m_health <= 0.0f)
     return true;
 
   //
@@ -659,7 +657,7 @@ bool GunTurret::Advance()
   // Time to recalculate ownership?
 
   m_ownershipTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_ownershipTimer <= 0.0)
+  if (m_ownershipTimer <= 0.0f)
   {
     RecalculateOwnership();
     m_ownershipTimer = GUNTURRET_OWNERSHIPTIMER;
@@ -722,7 +720,7 @@ bool GunTurret::Advance()
   else
   {
     m_retargetTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_retargetTimer <= 0.0)
+    if (m_retargetTimer <= 0.0f)
     {
       bool targetFound = SearchForTargets();
       if (!targetFound && m_id.GetTeamId() != 255)
@@ -745,12 +743,12 @@ bool GunTurret::Advance()
       else
       {
         m_target = target->m_pos;
-        double theTime = GetNetworkTime();
-        m_target += Vector3(sin(theTime*3) * 20, abs(sin(theTime*2) * 10), cos(theTime*3) * 20);
+        float theTime = GetNetworkTime();
+        m_target += Vector3(sin(theTime * 3) * 20, abs(sin(theTime * 2) * 10), cos(theTime * 3) * 20);
 
         Vector3 targetFront = (m_target - m_pos);
         targetFront.HorizontalAndNormalise();
-        double angle = acos(targetFront * m_turretFront);
+        float angle = acos(targetFront * m_turretFront);
 
         primaryFire = (angle < 0.3);
         if (m_friendlyFireWarning)
@@ -770,9 +768,9 @@ bool GunTurret::Advance()
     }
   }
 
-  double distance = (m_target - m_pos).Mag();
-  if (distance < 75.0)
-    m_target = m_pos + (m_target - m_pos).SetLength(75.0);
+  float distance = (m_target - m_pos).Mag();
+  if (distance < 75.0f)
+    m_target = m_pos + (m_target - m_pos).SetLength(75.0f);
 
   //
   // Face our target
@@ -784,14 +782,14 @@ bool GunTurret::Advance()
     Vector3 barrelPos = m_barrelMount->GetWorldMatrix(turretPos).pos;
     Vector3 toTarget = m_target - barrelPos;
     toTarget.HorizontalAndNormalise();
-    double v = toTarget * m_turretFront;
+    float v = toTarget * m_turretFront;
 
     // due to some mathematical fluke, this value will sometimes be outside the valid range for acos
     // when this happens, angle becomes invalid and the turret flips around 
     // clamp the values to be sure they are within the valid range
-    clamp(v, -1.0, 1.0);
+    clamp(v, -1.0, 1.0f);
 
-    double angle = acos(v);
+    float angle = acos(v);
 
     Vector3 rotation = m_turretFront ^ toTarget;
     rotation.SetLength(angle * 0.2);
@@ -801,10 +799,10 @@ bool GunTurret::Advance()
     toTarget = (m_target - barrelPos).Normalise();
     Vector3 barrelRight = toTarget ^ g_upVector;
     Vector3 targetBarrelUp = toTarget ^ barrelRight;
-    double factor = SERVER_ADVANCE_PERIOD * 2.0;
+    float factor = SERVER_ADVANCE_PERIOD * 2.0;
     m_barrelUp = m_barrelUp * (1.0 - factor) + targetBarrelUp * factor;
 
-    if (m_fireTimer > 0.0)
+    if (m_fireTimer > 0.0f)
       m_fireTimer -= SERVER_ADVANCE_PERIOD;
     if (primaryFire)
       PrimaryFire();
@@ -813,20 +811,20 @@ bool GunTurret::Advance()
   //
   // Smoke if overheating
 
-  if (m_overheatTimer > 0.0)
+  if (m_overheatTimer > 0.0f)
   {
-    double timeSinceLastFire = g_gameTimer.GetGameTime() - m_overheatTimer;
+    float timeSinceLastFire = g_gameTimer.GetGameTime() - m_overheatTimer;
     if (timeSinceLastFire > 0.2)
     {
       m_overheatTimer = g_gameTimer.GetGameTime();
       m_temperature -= 0.1 * 3;
-      if (m_temperature < 0.0)
+      if (m_temperature < 0.0f)
       {
         m_temperature = 0.0;
         m_overheatTimer = -1.0;
       }
 
-      if (m_temperature > 0.0)
+      if (m_temperature > 0.0f)
       {
         for (int i = 0; i < 4; ++i)
         {
@@ -842,14 +840,14 @@ bool GunTurret::Advance()
           if (m_state == GunTurretTypeFlame)
             smokePos += barrelMat.f * 4;
 
-          int numParticles = syncfrand(static_cast<int>(1.0 + m_temperature / 10.0));
+          int numParticles = syncfrand(static_cast<int>(1.0 + m_temperature / 10.0f));
 
           for (int i = 0; i < numParticles; ++i)
           {
             Vector3 vel = g_upVector * 1.5 + barrelMat.f * 1;
             vel += Vector3(SFRAND(0.3), SFRAND(0.3), SFRAND(0.3));
             vel.SetLength(5 + syncfrand(5));
-            double size = 20 + syncfrand(30);
+            float size = 20 + syncfrand(30);
             g_app->m_particleSystem->CreateParticle(smokePos, vel, Particle::TypeMissileTrail, size);
           }
         }
@@ -872,7 +870,7 @@ bool GunTurret::IsInView()
   return Building::IsInView();
 }
 
-void GunTurret::Render(double _predictionTime)
+void GunTurret::Render(float _predictionTime)
 {
   if (g_app->m_editing)
     m_turretFront = m_front;
@@ -962,7 +960,7 @@ void GunTurret::Render(double _predictionTime)
       if( underPlayerControl )
       {
           Vector3 targetPos = barrelPos + Vector3(0,10,0) + barrelFront.SetLength( 300.0 );
-          double size = 20.0;
+          float size = 20.0;
           Vector3 camUp = g_app->m_camera->GetUp();
           Vector3 camRight = g_app->m_camera->GetRight();
           targetPos += camUp * 5.0;
@@ -1025,7 +1023,7 @@ void GunTurret::Render(double _predictionTime)
   }
 }
 
-void GunTurret::RenderAlphas(double _predictionTime) {}
+void GunTurret::RenderAlphas(float _predictionTime) {}
 
 void GunTurret::RenderPorts()
 {
@@ -1045,7 +1043,7 @@ void GunTurret::RenderPorts()
       char name[64];
       sprintf(name, "MarkerStatus0%d", i + 1);
       ASSERT_TEXT(m_statusMarkers[i], "GunTurret: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
-                       m_shape->m_name);
+                  m_shape->m_name);
     }
 
     Matrix34 worldMat = m_statusMarkers[i]->GetWorldMatrix(rootMat);
@@ -1053,7 +1051,7 @@ void GunTurret::RenderPorts()
     //
     // Render the status light
 
-    double size = 6.0;
+    float size = 6.0;
     Vector3 camR = g_app->m_camera->GetRight() * size;
     Vector3 camU = g_app->m_camera->GetUp() * size;
 
@@ -1087,7 +1085,7 @@ void GunTurret::RenderPorts()
   glEnable(GL_CULL_FACE);
 }
 
-bool GunTurret::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* norm)
+bool GunTurret::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
   if (g_app->m_editing)
     return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
@@ -1124,22 +1122,9 @@ bool GunTurret::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, dou
   return false;
 }
 
-void GunTurret::ListSoundEvents(LList<char*>* _list)
-{
-  Building::ListSoundEvents(_list);
-
-  _list->PutData("TargetSighted");
-  _list->PutData("RegisteredKill");
-
-  _list->PutData("FireShell");
-  _list->PutData("FireFlame");
-  _list->PutData("FireRocket");
-  _list->PutData("FireGrenade");
-}
-
 void GunTurret::SetTarget(Vector3 _target) { m_target = _target; }
 
-char* GunTurret::GetTurretTypeName(int _type)
+const char* GunTurret::GetTurretTypeName(int _type)
 {
   switch (_type)
   {
@@ -1158,7 +1143,7 @@ char* GunTurret::GetTurretTypeName(int _type)
   return "buildingname_gunturret";
 }
 
-char* GunTurret::GetTurretModelName(int _type)
+const char* GunTurret::GetTurretModelName(int _type)
 {
   if (g_app->Multiplayer())
   {
@@ -1231,7 +1216,7 @@ bool GunTurretTarget::Advance()
   return false;
 }
 
-void GunTurretTarget::Render(double _time)
+void GunTurretTarget::Render(float _time)
 {
   //RenderSphere( m_pos, 10.0 );
 }

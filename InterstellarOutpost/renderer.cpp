@@ -1,11 +1,11 @@
 #include "pch.h"
 #include "renderer.h"
+#include "Canvas.h"
 #include "app.h"
 #include "camera.h"
 #include "clienttoserver.h"
 #include "debug_utils.h"
 #include "deform.h"
-#include "eclipse.h"
 #include "eventhandler.h"
 #include "explosion.h"
 #include "game_menu.h"
@@ -76,7 +76,7 @@ void Renderer::SetScreenGamma(float _gamma)
 
   D3DGAMMARAMP gamma;
   for (int i = 0; i < 256; i++)
-    gamma.red[i] = gamma.green[i] = gamma.blue[i] = pow(i/255.0f, g) * 65535;
+    gamma.red[i] = gamma.green[i] = gamma.blue[i] = pow(i / 255.0f, g) * 65535;
 
   OpenGLD3D::g_pd3dDevice->SetGammaRamp(0, 0, &gamma);
 }
@@ -115,7 +115,7 @@ void Renderer::Initialise()
              "Failed to set requested screen resolution of\n" "%d x %d, %d bit colour, %s\n" "%d refresh rate, %d bit z depth",
              m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
     DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
-                m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
+               m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
     auto dialog = new MessageDialog("Error", caption);
     EclRegisterWindow(dialog);
     dialog->m_x = 100;
@@ -131,7 +131,7 @@ void Renderer::Initialise()
     if (!success)
     {
       DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
-                  m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
+                 m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
 
       // Go for safety values
       m_screenW = 800;
@@ -146,7 +146,7 @@ void Renderer::Initialise()
       if (!success)
       {
         DebugTrace("Failed to set requested screen resolution of %d x %d, %d bit colour, %s, %d refresh rate, %d bit z depth",
-                    m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
+                   m_screenW, m_screenH, colourDepth, windowed ? "windowed" : "fullscreen", refreshRate, zDepth);
 
         // next try with 24bit z (colour depth is automatic in windowed mode)
         zDepth = 24;
@@ -313,9 +313,9 @@ void Renderer::StartFadeIn(float _delay)
 
 void Renderer::RenderFadeOut()
 {
-  static double lastTime = GetHighResTime();
-  double timeNow = GetHighResTime();
-  double timeIncrement = timeNow - lastTime;
+  static float lastTime = GetHighResTime();
+  float timeNow = GetHighResTime();
+  float timeIncrement = timeNow - lastTime;
   if (timeIncrement > 0.05f)
     timeIncrement = 0.05f;
   lastTime = timeNow;
@@ -557,7 +557,7 @@ void Renderer::RenderFrame(bool withFlip)
     m_lastServerLetterReceivedTime > 0.0f && GetHighResTime() > g_app->m_clientToServer->m_lastServerLetterReceivedTime + 5.0f && !
     g_app->m_hideInterface)
   {
-    double timeLag = GetHighResTime() - g_app->m_clientToServer->m_lastServerLetterReceivedTime;
+    float timeLag = GetHighResTime() - g_app->m_clientToServer->m_lastServerLetterReceivedTime;
 
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_gameFont.SetRenderOutline(true);
@@ -586,7 +586,7 @@ void Renderer::RenderFrame(bool withFlip)
 
     float alpha = 0.0f;
 
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
     if (timeNow > m_renderDarwinLogo + 10)
       m_renderDarwinLogo = -1.0f;
     else if (timeNow < m_renderDarwinLogo + 3)
@@ -728,14 +728,14 @@ void Renderer::SetupMatricesFor2D(bool _noOverscan) const
 void Renderer::FPSMeterAdvance()
 {
   static int framesThisSecond = 0;
-  static double endOfSecond = GetHighResTime() + 1.0;
+  static float endOfSecond = GetHighResTime() + 1.0;
 
   framesThisSecond++;
 
-  double currentTime = GetHighResTime();
+  float currentTime = GetHighResTime();
   if (currentTime > endOfSecond)
   {
-    if (currentTime > endOfSecond + 2.0)
+    if (currentTime > endOfSecond + 2.0f)
       endOfSecond = currentTime + 1.0;
     else
       endOfSecond += 1.0;
@@ -1173,25 +1173,25 @@ inline float d3dOneMinus(float _x) { return 1.0f - _x; }
 void Renderer::PaintPixels()
 {
 #if USE_PIXEL_EFFECT_GRID_OPTIMISATION
-  const double aspectRatio = static_cast<double>(m_screenW) / static_cast<double>(m_screenH);
-  double zoomCorrection = 0.000037 * static_cast<double>(g_app->m_camera->GetFov());
-  double scale = (0.017 + zoomCorrection) * static_cast<double>(g_app->m_camera->GetFov());
+  const float aspectRatio = static_cast<float>(m_screenW) / static_cast<float>(m_screenH);
+  float zoomCorrection = 0.000037 * g_app->m_camera->GetFov();
+  float scale = (0.017 + zoomCorrection) * g_app->m_camera->GetFov();
 
-  const double step = scale * aspectRatio / static_cast<double>(PIXEL_EFFECT_GRID_RES);
-  const double xOffset = scale * (-0.5 * aspectRatio);
-  const double yOffset = scale * -0.5;
+  const float step = scale * aspectRatio / static_cast<float>(PIXEL_EFFECT_GRID_RES);
+  const float xOffset = scale * (-0.5 * aspectRatio);
+  const float yOffset = scale * -0.5;
   float gridToTexture = 1.0f / static_cast<float>(PIXEL_EFFECT_GRID_RES);
   float gridToTextureY = gridToTexture * (static_cast<float>(m_screenW) / static_cast<float>(m_screenH));
   float distance = 1.0f;
-  const double cellsUsed = static_cast<double>(PIXEL_EFFECT_GRID_RES) / aspectRatio;
+  const float cellsUsed = static_cast<float>(PIXEL_EFFECT_GRID_RES) / aspectRatio;
   const int cellsToSkip = PIXEL_EFFECT_GRID_RES - ceil(cellsUsed);
 
   const int yGridRes = PIXEL_EFFECT_GRID_RES - cellsToSkip;
   glBegin(GL_QUADS);
   for (int y = 0; y < yGridRes; ++y)
   {
-    double y1 = static_cast<double>(y) * step + yOffset;
-    double y2 = y1 + step;
+    float y1 = static_cast<float>(y) * step + yOffset;
+    float y2 = y1 + step;
     float ty = gridToTextureY * static_cast<float>(y);
 
     for (int x = 0; x < PIXEL_EFFECT_GRID_RES; ++x)
@@ -1201,12 +1201,12 @@ void Renderer::PaintPixels()
         distance = m_pixelEffectGrid[x][y];
         if (distance < m_nearPlane)
           distance = m_nearPlane + 0.1;
-        double x1 = static_cast<double>(x) * step + xOffset;
-        double x2 = x1 + step;
+        float x1 = static_cast<float>(x) * step + xOffset;
+        float x2 = x1 + step;
         x1 *= distance;
         x2 *= distance;
-        double y1a = y1 * distance;
-        double y2a = y2 * distance;
+        float y1a = y1 * distance;
+        float y2a = y2 * distance;
         float tx = static_cast<float>(x) * gridToTexture;
 
         // Direct3D renders the texture upside down for some reason, so we flip the 
@@ -1342,8 +1342,8 @@ void Renderer::ApplyPixelEffect()
   if (false)
   {
     g_editorFont.BeginText2D();
-    double aspectRatio = static_cast<double>(m_screenW) / static_cast<double>(m_screenH);
-    const int yCellsUsed = static_cast<int>(static_cast<double>(PIXEL_EFFECT_GRID_RES) / aspectRatio);
+    float aspectRatio = static_cast<float>(m_screenW) / static_cast<float>(m_screenH);
+    const int yCellsUsed = static_cast<int>(static_cast<float>(PIXEL_EFFECT_GRID_RES) / aspectRatio);
     const float scaleX = m_screenW / static_cast<float>(PIXEL_EFFECT_GRID_RES);
     const float scaleY = m_screenH / yCellsUsed;
     const float offsetX = scaleX / 2.0f;
@@ -1371,27 +1371,27 @@ void Renderer::ApplyPixelEffect()
 
 void Renderer::UpdateTotalMatrix()
 {
-  double m[16];
-  double p[16];
+  float m[16];
+  float p[16];
   glGetDoublev(GL_MODELVIEW_MATRIX, m);
   glGetDoublev(GL_PROJECTION_MATRIX, p);
 
-  DEBUG_ASSERT(m[3] == 0.0);
-  DEBUG_ASSERT(m[7] == 0.0);
-  DEBUG_ASSERT(m[11] == 0.0);
-  DEBUG_ASSERT(NearlyEquals(m[15], 1.0));
+  DEBUG_ASSERT(m[3] == 0.0f);
+  DEBUG_ASSERT(m[7] == 0.0f);
+  DEBUG_ASSERT(m[11] == 0.0f);
+  DEBUG_ASSERT(NearlyEquals(m[15], 1.0f));
 
-  DEBUG_ASSERT(p[1] == 0.0);
-  DEBUG_ASSERT(p[2] == 0.0);
-  DEBUG_ASSERT(p[3] == 0.0);
-  DEBUG_ASSERT(p[4] == 0.0);
-  DEBUG_ASSERT(p[6] == 0.0);
-  DEBUG_ASSERT(p[7] == 0.0);
-  DEBUG_ASSERT(p[8] == 0.0);
-  DEBUG_ASSERT(p[9] == 0.0);
-  DEBUG_ASSERT(p[12] == 0.0);
-  DEBUG_ASSERT(p[13] == 0.0);
-  DEBUG_ASSERT(p[15] == 0.0);
+  DEBUG_ASSERT(p[1] == 0.0f);
+  DEBUG_ASSERT(p[2] == 0.0f);
+  DEBUG_ASSERT(p[3] == 0.0f);
+  DEBUG_ASSERT(p[4] == 0.0f);
+  DEBUG_ASSERT(p[6] == 0.0f);
+  DEBUG_ASSERT(p[7] == 0.0f);
+  DEBUG_ASSERT(p[8] == 0.0f);
+  DEBUG_ASSERT(p[9] == 0.0f);
+  DEBUG_ASSERT(p[12] == 0.0f);
+  DEBUG_ASSERT(p[13] == 0.0f);
+  DEBUG_ASSERT(p[15] == 0.0f);
 
   m_totalMatrix[0] = m[0] * p[0] + m[1] * p[4] + m[2] * p[8] + m[3] * p[12];
   m_totalMatrix[1] = m[0] * p[1] + m[1] * p[5] + m[2] * p[9] + m[3] * p[13];
@@ -1416,7 +1416,7 @@ void Renderer::UpdateTotalMatrix()
 
 void Renderer::Get2DScreenPos(const Vector3& v, Vector3* _out)
 {
-  double out[4];
+  float out[4];
 
 #define m m_totalMatrix
   out[0] = v.x * m[0] + v.y * m[4] + v.z * m[8] + m[12];
@@ -1428,7 +1428,7 @@ void Renderer::Get2DScreenPos(const Vector3& v, Vector3* _out)
   if (out[3] <= 0.0f)
     return;
 
-  double multiplier = 0.5f / out[3];
+  float multiplier = 0.5f / out[3];
   out[0] *= multiplier;
   out[1] *= multiplier;
 
@@ -1442,7 +1442,7 @@ void Renderer::Get2DScreenPos(const Vector3& v, Vector3* _out)
   _out->z = out[3];
 }
 
-const double* Renderer::GetTotalMatrix() { return m_totalMatrix; }
+const float* Renderer::GetTotalMatrix() { return m_totalMatrix; }
 
 void Renderer::RasteriseSphere(const Vector3& _pos, float _radius)
 {
@@ -1568,7 +1568,7 @@ void Renderer::AdvanceMenuTransition()
 
     case MenuTransitionInProgress:
     {
-      double now = GetHighResTime();
+      float now = GetHighResTime();
       float f = (now - m_menuTransitionStartTime) / m_menuTransitionDuration;
 
       if (f <= 1.0f)
@@ -1717,7 +1717,7 @@ void Renderer::CaptureFrameBuffer()
 {
   // Also, we need to test this (by rendering it somehow?)
 
-  double timeNow = GetHighResTime();
+  float timeNow = GetHighResTime();
 
   if (m_lastFrameBufferTexture == -1)
   {

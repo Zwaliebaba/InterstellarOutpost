@@ -5,14 +5,13 @@
 
 class ControllerUnpluggedWindow : public GameOptionsWindow
 {
-public:
-    bool    m_dialogCreated;
+  public:
+    bool m_dialogCreated;
 
-public:
     ControllerUnpluggedWindow();
 
-    void Update();
-    void Render( bool _hasFocus );
+    void Update() override;
+    void Render(bool _hasFocus) override;
 };
 
 #endif

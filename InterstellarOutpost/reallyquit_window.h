@@ -5,10 +5,11 @@
 
 #define REALLYQUIT_WINDOWNAME "Really Quit?"
 
-class ReallyQuitWindow : public DarwiniaWindow {
-public:
-	ReallyQuitWindow();
-	void Create();
+class ReallyQuitWindow : public DarwiniaWindow
+{
+  public:
+    ReallyQuitWindow();
+    void Create() override;
 };
 
 #endif // _included_reallyquit_window_h

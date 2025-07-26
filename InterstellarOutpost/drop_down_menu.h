@@ -1,24 +1,21 @@
 #ifndef INCLUDED_DROP_DOWN_MENU_H
 #define INCLUDED_DROP_DOWN_MENU_H
 
-
 #include <limits.h>
 
 #include "darwinia_window.h"
 #include "language_table.h"
 #include "unicode_string.h"
 
-
 class DropDownOptionData
 {
-public:
-	DropDownOptionData(const char *_word, int _value);
-	~DropDownOptionData();
+  public:
+    DropDownOptionData(const char* _word, int _value);
+    ~DropDownOptionData();
 
-	char	*m_word;
-	int		m_value;
+    char* m_word;
+    int m_value;
 };
-
 
 // ****************************************************************************
 // Class DropDownMenu
@@ -26,57 +23,54 @@ public:
 
 class DropDownWindow : public DarwiniaWindow
 {
-public:
+  public:
     char m_parentName[256];
-    static DropDownWindow *s_window;
+    static DropDownWindow* s_window;
 
-public:
-    DropDownWindow( char *_name, char *_parentName );
-    ~DropDownWindow();
-    void Update();
+    DropDownWindow(char* _name, char* _parentName);
+    ~DropDownWindow() override;
+    void Update() override;
 
     // There can be only one
-    static DropDownWindow *CreateDropDownWindow( char *_name, char *_parentName );
+    static DropDownWindow* CreateDropDownWindow(char* _name, char* _parentName);
     static void RemoveDropDownWindow();
 };
-
 
 class NetworkInt;
 
 class DropDownMenu : public DarwiniaButton
 {
-protected:
-    LList   <DropDownOptionData *> m_options;
-    int     m_currentOption;
-	NetworkInt *m_int;
-	bool	m_ownInt;
-	bool	m_sortItems;
-	int		m_nextValue;	// Used by AddOption if a value isn't passed in as an argument
-    
-public:
+  protected:
+    LList<DropDownOptionData*> m_options;
+    int m_currentOption;
+    NetworkInt* m_int;
+    bool m_ownInt;
+    bool m_sortItems;
+    int m_nextValue;	// Used by AddOption if a value isn't passed in as an argument
+
+  public:
     DropDownMenu(bool _sortItems = false);
-    ~DropDownMenu();
+    ~DropDownMenu() override;
 
-    void					Empty               ();
-    void					AddOption           ( char const *_option, int _value = INT_MIN );
-    int						GetSelectionValue   ();
-	void					GetSelectionName	( UnicodeString& _dest);
-    virtual void			SelectOption        ( int _option );
-	bool					SelectOption2		( char const *_option );
-    
-    virtual void    CreateMenu();
-    void    RemoveMenu();
-    bool    IsMenuVisible();
+    void Empty();
+    void AddOption(const char* _option, int _value = INT_MIN);
+    int GetSelectionValue();
+    void GetSelectionName(UnicodeString& _dest);
+    virtual void SelectOption(int _option);
+    bool SelectOption2(const char* _option);
 
-    void    RegisterInt( int *_int );
-	void	RegisterNetworkInt( NetworkInt *_int );
+    virtual void CreateMenu();
+    void RemoveMenu();
+    bool IsMenuVisible();
 
-	int		FindValue(int _value);	// Returns an index into m_options
+    void RegisterInt(int* _int);
+    void RegisterNetworkInt(NetworkInt* _int);
 
-    void Render     ( int realX, int realY, bool highlighted, bool clicked );
-    void MouseUp    ();
+    int FindValue(int _value);	// Returns an index into m_options
+
+    void Render(int realX, int realY, bool highlighted, bool clicked) override;
+    void MouseUp() override;
 };
-
 
 // ****************************************************************************
 // Class DropDownMenuOption
@@ -84,21 +78,19 @@ public:
 
 class DropDownMenuOption : public BorderlessButton
 {
-public:
-    char    *m_parentWindowName;
-    char    *m_parentMenuName;
-//    int     m_menuIndex;
-	int		m_value;			// An integer that the client specifies - often a value from an enum
+  public:
+    char* m_parentWindowName;
+    char* m_parentMenuName;
+    //    int     m_menuIndex;
+    int m_value;			// An integer that the client specifies - often a value from an enum
 
-public:
     DropDownMenuOption();
-	~DropDownMenuOption();
+    ~DropDownMenuOption() override;
 
-    void SetParentMenu( EclWindow *_window, DropDownMenu *_menu, int _value );
+    void SetParentMenu(EclWindow* _window, DropDownMenu* _menu, int _value);
 
-    void Render ( int realX, int realY, bool highlighted, bool clicked );
-    void MouseUp();
+    void Render(int realX, int realY, bool highlighted, bool clicked) override;
+    void MouseUp() override;
 };
-
 
 #endif

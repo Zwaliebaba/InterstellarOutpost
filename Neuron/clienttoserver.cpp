@@ -85,14 +85,14 @@ ClientToServer::ClientToServer()
     m_listenThread(nullptr),
     m_lastValidSequenceIdFromServer(-1),
     m_serverSequenceId(-1),
-    m_lastServerLetterReceivedTime(0.0),
-    m_pingSentTime(0.0),
-    m_latency(0.0),
+    m_lastServerLetterReceivedTime(0.0f),
+    m_pingSentTime(0.0f),
+    m_latency(0.0f),
     m_clientId(-1),
     m_connectionState(StateDisconnected),
     m_retryTimer(0.0f),
     m_retryTimerFast(0.0f),
-    m_retryTimerSlow(0.0),
+    m_retryTimerSlow(0.0f),
     m_connectionAttempts(0),
     m_syncErrorSeqId(-1),
     m_bSpectator(false),
@@ -211,7 +211,7 @@ void ClientToServer::AdvanceAndCatchUp()
   bool catchUp;
   bool spentTooLong;
 
-  double startTime = GetHighResTime();
+  float startTime = GetHighResTime();
   int iterations = 0;
 
   do
@@ -315,7 +315,7 @@ void ClientToServer::AdvanceSender()
           s_largest = totalSize;
           DebugTrace("CLIENT: Largest datagram sent : %d bytes\n", s_largest);
 #ifdef TARGET_DEBUG
-					letter->DebugPrint(0);
+          letter->DebugPrint(0);
 #endif
         }
 
@@ -355,13 +355,13 @@ void ClientToServer::Advance()
 
     g_sliceNum = -1;
 #ifdef TRACK_SYNC_RAND
-	    FlushSyncRandLog();
+    FlushSyncRandLog();
 #endif
   }
 
   //
   // Auto-retry to connect to the server until successful
-  double timeNow = GetHighResTime();
+  float timeNow = GetHighResTime();
 
   if (m_connectionState == StateConnecting && timeNow > m_retryTimer)
   {
@@ -657,11 +657,11 @@ void ClientToServer::ReceiveLetter(Directory* letter, int _bandwidthUsed)
   // Simulate network packet loss
 
 #ifdef TARGET_DEBUG
-    if( g_inputManager && g_inputManager->controlEvent( ControlDebugDropPacket ) )
-    {    
-        delete letter;
-        return;
-    }
+  if (g_inputManager && g_inputManager->controlEvent(ControlDebugDropPacket))
+  {
+    delete letter;
+    return;
+  }
 #endif
 
   //
@@ -755,7 +755,7 @@ void ClientToServer::ReceiveLetter(Directory* letter, int _bandwidthUsed)
   //
   // Work out our start time
 
-  double newStartTime = GetHighResTime() - static_cast<double>(seqId) * 0.1f;
+  float newStartTime = GetHighResTime() - static_cast<float>(seqId) * 0.1f;
   if (newStartTime < g_gameTimer.m_estimatedServerStartTime)
     g_gameTimer.m_estimatedServerStartTime = newStartTime;
 
@@ -1558,13 +1558,13 @@ void ClientToServer::GenerateSyncValue()
 
 void ClientToServer::KeepAlive()
 {
-  static double lastKeepAlive = 0;
-  double now = GetHighResTime();
+  static float lastKeepAlive = 0;
+  float now = GetHighResTime();
 
   // Send a synchronisation packet to keep the server happy
   // Once every second
 
-  if (g_lastProcessedSequenceId >= 0 && now > lastKeepAlive + 1.0)
+  if (g_lastProcessedSequenceId >= 0 && now > lastKeepAlive + 1.0f)
   {
     DebugTrace("Sending Keep Alive\n");
     SendSyncronisation();
@@ -1574,161 +1574,160 @@ void ClientToServer::KeepAlive()
 }
 
 #ifdef TRACK_SYNC_RAND
-const char *DecodeCmd( const char *_cmd )
+const char* DecodeCmd(const char* _cmd)
 {
-	typedef std::map< std::string, std::string > StringStringMap;
+  using StringStringMap = std::map<std::string, std::string>;
 
-	static StringStringMap s_entries;
-	static bool s_inited = false;
+  static StringStringMap s_entries;
+  static bool s_inited = false;
 
-	if( !s_inited )
-	{
-		s_inited = true;
-				
-		s_entries["ba"] = "MESSAGE";
-		s_entries["bb"] = "COMMAND";
-		s_entries["ca"] = "CLIENT_JOIN";
-		s_entries["cb"] = "CLIENT_LEAVE";
-		s_entries["cba"] = "REQUEST_SPECTATOR";
-		s_entries["cc"] = "REQUEST_TEAM";
-		s_entries["cca"] = "TOGGLE_READY";
-		s_entries["ccb"] = "SET_TEAM_READY";
-		s_entries["cd"] = "ALIVE";
-		s_entries["ce"] = "SELECTUNIT";
-		s_entries["cf"] = "AIMBUILDING";
-		s_entries["cg"] = "TOGGLELASERFENCE";
-		s_entries["ch"] = "RUNPROGRAM";
-		s_entries["ci"] = "TARGETPROGRAM";
-		s_entries["cj"] = "SELECTPROGRAM";
-		s_entries["ck"] = "TERMINATE";
-		s_entries["cl"] = "SHAMANSUMMON";
-		s_entries["cm"] = "SELECTDGS";
-		s_entries["cn"] = "ORDERDGS";
-		s_entries["co"] = "PROMOTE";
-		s_entries["coa"] = "ORDERGOTO";
-		s_entries["cob"] = "DIRECTROUTE";
-		s_entries["coc"] = "TOGGLEENTITY";
-		s_entries["cod"] = "FORCEONLYMOVE";
-		s_entries["coe"] = "SECONDARYFUNCTION";
-		s_entries["cp"] = "PAUSE";
-		s_entries["cq"] = "SYNCHRONISE";
-		s_entries["cr"] = "PING";
-		s_entries["cs"] = "START_GAME";
-		s_entries["ct"] = "MAPNAME";
-		s_entries["cu"] = "GAMETYPE";
-		s_entries["cv"] = "GAMEPARAMS";
-		s_entries["cw"] = "RESEARCHLEVEL";
-		s_entries["cx"] = "NEXTWEAPON";
-		s_entries["cy"] = "PREVWEAPON";
-		s_entries["cya"] = "FOLLOW";
-		s_entries["cyb"] = "NONE";
-		s_entries["cz"] = "REQUEST_TEAMNAME";
-		s_entries["czz"] = "REQUEST_COLOUR";
-		s_entries["cczz"] = "SEND_CHATMESSAGE";
-		s_entries["c3"] = "TEAM_SCORES";
-		s_entries["da"] = "TEAMTYPE";
-		s_entries["db"] = "DESIREDTEAMID";
-		s_entries["dc"] = "LASTPROCESSEDSEQID";
-		s_entries["dd"] = "SYNCVALUE";
-		s_entries["de"] = "TEAMID";
-		s_entries["df"] = "POSITION";
-		s_entries["dg"] = "ALIVE_DATA";
-		s_entries["dl"] = "UNITID";
-		s_entries["dm"] = "ENTITYID";
-		s_entries["dn"] = "BUILDINGID";
-		s_entries["do"] = "ENTITYTYPE";
-		s_entries["dp"] = "RADIUS";
-		s_entries["dq"] = "PROGRAM";
-		s_entries["dr"] = "RANDSEED";
-		s_entries["ds"] = "TEAMNAME";
-		s_entries["dt"] = "COLOURID";
-		s_entries["dw"] = "UNICODEMESSAGE";
-		s_entries["dx"] = "ENCRYPTION_PADDING_CTS";
-		s_entries["dy"] = "SERVER_PASSWORD";
-		s_entries["dz"] = "CHRISTMASMODE";
-		s_entries["ea"] = "DISCONNECT";
-		s_entries["eb"] = "CLIENTHELLO";
-		s_entries["ec"] = "CLIENTGOODBYE";
-		s_entries["ed"] = "CLIENTID";
-		s_entries["ef"] = "TEAMASSIGN";
-		s_entries["eg"] = "NETSYNCERROR";
-		s_entries["eh"] = "NETSYNCFIXED";
-		s_entries["ei"] = "SYNCERRORID";
-		s_entries["ej"] = "SYNCERRORSEQID";
-		s_entries["ek"] = "UPDATE";
-		s_entries["el"] = "VERSION";
-		s_entries["em"] = "SYSTEMTYPE";
-		s_entries["en"] = "PREVUPDATE";
-		s_entries["eo"] = "NUMEMPTYUPDATES";
-		s_entries["ep"] = "SEQID";
-		s_entries["eq"] = "LASTSEQID";
-		s_entries["er"] = "XUID";
-		s_entries["es"] = "ASSIGN_SPECTATOR";
-		s_entries["et"] = "CLIENTISDEMO";
-		s_entries["eu"] = "ENCRYPTION_PADDING_STC";
-		s_entries["ev"] = "SERVER_FULL";
-		s_entries["ew"] = "MAKE_SPECTATOR";
-		s_entries["ex"] = "SPECTATORASSIGN";
-		s_entries["ey"] = "SET_PLAYERACHIEVEMENTS";
-		s_entries["ez"] = "PLAYERACHIEVEMENTS";
-		s_entries["fa"] = "FILESEND";
-		s_entries["fb"] = "FILENAME";
-		s_entries["fc"] = "FILESIZE";
-		s_entries["fd"] = "BLOCKNUMBER";
-		s_entries["fe"] = "BLOCKDATA";
-		s_entries["ga"] = "FROMIP";
-		s_entries["gb"] = "FROMPORT";
-		s_entries["gc"] = "FROMPLAYER";
-		s_entries["ha"] = "SETGAMEOPTIONINT";
-		s_entries["hb"] = "SETGAMEOPTIONARRAYELEMENTINT";
-		s_entries["hc"] = "SETGAMEOPTIONARRAYINT";
-		s_entries["hd"] = "SETGAMEOPTIONSTRING";
-		s_entries["he"] = "GAMEOPTION_NAME";
-		s_entries["hf"] = "GAMEOPTION_INDEX";
-		s_entries["hg"] = "GAMEOPTION_VALUE";
-		s_entries["hi"] = "GAMEOPTION_VERSION";
-		s_entries["hj"] = "GAMEOPTION_PDLC_BITMASK";
-		s_entries["hk"] = "JOIN_VIA_INVITE";
-	}
+  if (!s_inited)
+  {
+    s_inited = true;
 
-	StringStringMap::iterator i = s_entries.find( _cmd );
-	if( i == s_entries.end() )
-		return _cmd;
-	else
-		return i->second.c_str();
+    s_entries["ba"] = "MESSAGE";
+    s_entries["bb"] = "COMMAND";
+    s_entries["ca"] = "CLIENT_JOIN";
+    s_entries["cb"] = "CLIENT_LEAVE";
+    s_entries["cba"] = "REQUEST_SPECTATOR";
+    s_entries["cc"] = "REQUEST_TEAM";
+    s_entries["cca"] = "TOGGLE_READY";
+    s_entries["ccb"] = "SET_TEAM_READY";
+    s_entries["cd"] = "ALIVE";
+    s_entries["ce"] = "SELECTUNIT";
+    s_entries["cf"] = "AIMBUILDING";
+    s_entries["cg"] = "TOGGLELASERFENCE";
+    s_entries["ch"] = "RUNPROGRAM";
+    s_entries["ci"] = "TARGETPROGRAM";
+    s_entries["cj"] = "SELECTPROGRAM";
+    s_entries["ck"] = "TERMINATE";
+    s_entries["cl"] = "SHAMANSUMMON";
+    s_entries["cm"] = "SELECTDGS";
+    s_entries["cn"] = "ORDERDGS";
+    s_entries["co"] = "PROMOTE";
+    s_entries["coa"] = "ORDERGOTO";
+    s_entries["cob"] = "DIRECTROUTE";
+    s_entries["coc"] = "TOGGLEENTITY";
+    s_entries["cod"] = "FORCEONLYMOVE";
+    s_entries["coe"] = "SECONDARYFUNCTION";
+    s_entries["cp"] = "PAUSE";
+    s_entries["cq"] = "SYNCHRONISE";
+    s_entries["cr"] = "PING";
+    s_entries["cs"] = "START_GAME";
+    s_entries["ct"] = "MAPNAME";
+    s_entries["cu"] = "GAMETYPE";
+    s_entries["cv"] = "GAMEPARAMS";
+    s_entries["cw"] = "RESEARCHLEVEL";
+    s_entries["cx"] = "NEXTWEAPON";
+    s_entries["cy"] = "PREVWEAPON";
+    s_entries["cya"] = "FOLLOW";
+    s_entries["cyb"] = "NONE";
+    s_entries["cz"] = "REQUEST_TEAMNAME";
+    s_entries["czz"] = "REQUEST_COLOUR";
+    s_entries["cczz"] = "SEND_CHATMESSAGE";
+    s_entries["c3"] = "TEAM_SCORES";
+    s_entries["da"] = "TEAMTYPE";
+    s_entries["db"] = "DESIREDTEAMID";
+    s_entries["dc"] = "LASTPROCESSEDSEQID";
+    s_entries["dd"] = "SYNCVALUE";
+    s_entries["de"] = "TEAMID";
+    s_entries["df"] = "POSITION";
+    s_entries["dg"] = "ALIVE_DATA";
+    s_entries["dl"] = "UNITID";
+    s_entries["dm"] = "ENTITYID";
+    s_entries["dn"] = "BUILDINGID";
+    s_entries["do"] = "ENTITYTYPE";
+    s_entries["dp"] = "RADIUS";
+    s_entries["dq"] = "PROGRAM";
+    s_entries["dr"] = "RANDSEED";
+    s_entries["ds"] = "TEAMNAME";
+    s_entries["dt"] = "COLOURID";
+    s_entries["dw"] = "UNICODEMESSAGE";
+    s_entries["dx"] = "ENCRYPTION_PADDING_CTS";
+    s_entries["dy"] = "SERVER_PASSWORD";
+    s_entries["dz"] = "CHRISTMASMODE";
+    s_entries["ea"] = "DISCONNECT";
+    s_entries["eb"] = "CLIENTHELLO";
+    s_entries["ec"] = "CLIENTGOODBYE";
+    s_entries["ed"] = "CLIENTID";
+    s_entries["ef"] = "TEAMASSIGN";
+    s_entries["eg"] = "NETSYNCERROR";
+    s_entries["eh"] = "NETSYNCFIXED";
+    s_entries["ei"] = "SYNCERRORID";
+    s_entries["ej"] = "SYNCERRORSEQID";
+    s_entries["ek"] = "UPDATE";
+    s_entries["el"] = "VERSION";
+    s_entries["em"] = "SYSTEMTYPE";
+    s_entries["en"] = "PREVUPDATE";
+    s_entries["eo"] = "NUMEMPTYUPDATES";
+    s_entries["ep"] = "SEQID";
+    s_entries["eq"] = "LASTSEQID";
+    s_entries["er"] = "XUID";
+    s_entries["es"] = "ASSIGN_SPECTATOR";
+    s_entries["et"] = "CLIENTISDEMO";
+    s_entries["eu"] = "ENCRYPTION_PADDING_STC";
+    s_entries["ev"] = "SERVER_FULL";
+    s_entries["ew"] = "MAKE_SPECTATOR";
+    s_entries["ex"] = "SPECTATORASSIGN";
+    s_entries["ey"] = "SET_PLAYERACHIEVEMENTS";
+    s_entries["ez"] = "PLAYERACHIEVEMENTS";
+    s_entries["fa"] = "FILESEND";
+    s_entries["fb"] = "FILENAME";
+    s_entries["fc"] = "FILESIZE";
+    s_entries["fd"] = "BLOCKNUMBER";
+    s_entries["fe"] = "BLOCKDATA";
+    s_entries["ga"] = "FROMIP";
+    s_entries["gb"] = "FROMPORT";
+    s_entries["gc"] = "FROMPLAYER";
+    s_entries["ha"] = "SETGAMEOPTIONINT";
+    s_entries["hb"] = "SETGAMEOPTIONARRAYELEMENTINT";
+    s_entries["hc"] = "SETGAMEOPTIONARRAYINT";
+    s_entries["hd"] = "SETGAMEOPTIONSTRING";
+    s_entries["he"] = "GAMEOPTION_NAME";
+    s_entries["hf"] = "GAMEOPTION_INDEX";
+    s_entries["hg"] = "GAMEOPTION_VALUE";
+    s_entries["hi"] = "GAMEOPTION_VERSION";
+    s_entries["hj"] = "GAMEOPTION_PDLC_BITMASK";
+    s_entries["hk"] = "JOIN_VIA_INVITE";
+  }
+
+  auto i = s_entries.find(_cmd);
+  if (i == s_entries.end())
+    return _cmd;
+  return i->second.c_str();
 }
 
-void WriteSummary( Directory *_letter, std::ostream &_s )
+void WriteSummary(Directory* _letter, std::ostream& _s)
 {
-	/*
-	NET_DARWINIA_MESSAGE
-		NET_DARWINIA_COMMAND
-	*/
-	
-	if( strcmp( _letter->GetName(), NET_DARWINIA_MESSAGE ) != 0 )
-	{
-		_s << "Other message";
-		return;
-	}
-	
-	const char *cmd = _letter->GetDataString( NET_DARWINIA_COMMAND );
-	if( strcmp( cmd, NET_DARWINIA_UPDATE ) == 0 )
-	{
-		DArray<Directory *> &subDirs = _letter->GetSubDirectories();
-		int subDirSize = subDirs.Size();
+  /*
+  NET_DARWINIA_MESSAGE
+    NET_DARWINIA_COMMAND
+  */
 
-		for( int i = 0; i < subDirSize; i++ )
-		{
-			if( subDirs.ValidIndex( i ) )
-			{
-				WriteSummary( subDirs.GetData( i ), _s );
-				if( i < subDirSize - 1 )
-					_s << ", ";
-			}
-		}
-	}
-	else
-		_s << DecodeCmd( cmd );
+  if (strcmp(_letter->GetName(), NET_DARWINIA_MESSAGE) != 0)
+  {
+    _s << "Other message";
+    return;
+  }
+
+  const char* cmd = _letter->GetDataString(NET_DARWINIA_COMMAND);
+  if (strcmp(cmd, NET_DARWINIA_UPDATE) == 0)
+  {
+    DArray<Directory*>& subDirs = _letter->GetSubDirectories();
+    int subDirSize = subDirs.Size();
+
+    for (int i = 0; i < subDirSize; i++)
+    {
+      if (subDirs.ValidIndex(i))
+      {
+        WriteSummary(subDirs.GetData(i), _s);
+        if (i < subDirSize - 1)
+          _s << ", ";
+      }
+    }
+  }
+  else
+    _s << DecodeCmd(cmd);
 }
 #endif
 
@@ -1738,7 +1737,7 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
   Location* loc = g_app->m_location;
 
 #ifdef TRACK_SYNC_RAND
-	bool debug = g_lastProcessedSequenceId < 1000;
+  bool debug = g_lastProcessedSequenceId < 1000;
 #endif
 
   // Do our heavy weight physics
@@ -1757,21 +1756,21 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
         m_lastServerLetterReceivedTime = GetHighResTime();
 
 #ifdef TRACK_SYNC_RAND
-				SyncRandLog( "Seq ID: %d\n", g_lastProcessedSequenceId );
+        SyncRandLog("Seq ID: %d\n", g_lastProcessedSequenceId);
 
-				if( debug )
-				{
-					std::ostringstream s;
-					WriteSummary( letter, s );
-					SyncRandLog( "Processing Letter: %s (seqId = %d)", s.str().c_str(), seqId );
-				}
+        if (debug)
+        {
+          std::ostringstream s;
+          WriteSummary(letter, s);
+          SyncRandLog("Processing Letter: %s (seqId = %d)", s.str().c_str(), seqId);
+        }
 #endif
 
         bool handled = ProcessServerLetters(letter);
 
 #ifdef TRACK_SYNC_RAND
-				if( debug )
-					SyncRandLog( "Handled as Server Letter: %d", handled );
+        if (debug)
+          SyncRandLog("Handled as Server Letter: %d", handled);
 #endif
 
         if (seqId != -1)
@@ -1782,8 +1781,8 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
             isUpdate = ProcessServerUpdates(letter);
 
 #ifdef TRACK_SYNC_RAND
-					if( debug )
-						SyncRandLog( "Handled as update: %d", isUpdate );
+          if (debug)
+            SyncRandLog("Handled as update: %d", isUpdate);
 #endif
 
           g_lastProcessedSequenceId = seqId;
@@ -1791,7 +1790,7 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
           if (isUpdate)
           {
             g_sliceNum = 0;
-            //g_lastServerAdvance = (double) seqId * SERVER_ADVANCE_PERIOD + g_startTime;
+            //g_lastServerAdvance = (float) seqId * SERVER_ADVANCE_PERIOD + g_startTime;
             g_gameTimer.Tick();
 
             GenerateSyncValue();
@@ -1812,14 +1811,16 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
     if (g_sliceNum != -1)
     {
 #ifdef TRACK_SYNC_RAND
-			if( debug ) SyncRandLog( "g_sliceNum = %d", g_sliceNum );
+      if (debug)
+        SyncRandLog("g_sliceNum = %d", g_sliceNum);
 #endif
       if (loc)
       {
         if (!g_app->GamePaused())
         {
 #ifdef TRACK_SYNC_RAND
-					if( debug ) SyncRandLog( "Advance Location" );
+          if (debug)
+            SyncRandLog("Advance Location");
 #endif
           loc->Advance(g_sliceNum);
           g_app->m_particleSystem->Advance(g_sliceNum);
@@ -1828,7 +1829,8 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
         if (g_app->Multiplayer() && g_sliceNum == 8)
         {
 #ifdef TRACK_SYNC_RAND
-					if( debug ) SyncRandLog( "Advance Multiwinia" );
+          if (debug)
+            SyncRandLog("Advance Multiwinia");
 #endif
           g_app->m_multiwinia->Advance();
         }
@@ -1837,14 +1839,16 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
       if (g_sliceNum < NUM_SLICES_PER_FRAME - 1)
       {
 #ifdef TRACK_SYNC_RAND
-				if( debug ) SyncRandLog( "Incremement sliceNumber" );
+        if (debug)
+          SyncRandLog("Incremement sliceNumber");
 #endif
         g_sliceNum++;
       }
       else
       {
 #ifdef TRACK_SYNC_RAND
-				if( debug ) SyncRandLog( "sliceNumber reset to -1" );
+        if (debug)
+          SyncRandLog("sliceNumber reset to -1");
 #endif
         g_sliceNum = -1;
       }
@@ -2094,7 +2098,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
       GetSyncFileName("syncerror", syncFilename, sizeof(syncFilename));
 
 #ifdef TRACK_SYNC_RAND
-			DumpSyncRandLog( syncFilename );
+      DumpSyncRandLog(syncFilename);
 #endif
 
       g_app->m_location->DumpWorldToSyncLog(syncFilename);
@@ -2195,9 +2199,9 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         g_app->m_userRequestsPause = !g_app->m_userRequestsPause;
 
         if (g_app->m_userRequestsPause)
-          g_gameTimer.RequestSpeedChange(0.0, 0.2, -1.0);
+          g_gameTimer.RequestSpeedChange(0.0, 0.2, -1.0f);
         else
-          g_gameTimer.RequestSpeedChange(1.0, 0.2, -1.0);
+          g_gameTimer.RequestSpeedChange(1.0, 0.2, -1.0f);
       }
       else if (strcmp(cmd, NET_DARWINIA_SET_PLAYERACHIEVEMENTS) == 0)
       {
@@ -2360,7 +2364,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         if (version > GameOptionVersion(gameOption))
         {
           DebugTrace("Update to game string option %d (we have version %d) and client gave version %d. %s ==> %s\n", gameOption,
-                      GameOptionVersion(gameOption), version, g_app->m_requestedMap, value);
+                     GameOptionVersion(gameOption), version, g_app->m_requestedMap, value);
           SetGameOptionVersion(gameOption, -1, version);
           switch (gameOption)
           {
@@ -2382,7 +2386,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           }
         }
         DebugTrace("Discarded update to game string option %d because we have version %d and client gave version %d\n", gameOption,
-                    GameOptionVersion(gameOption), version);
+                   GameOptionVersion(gameOption), version);
       }
       else if (strcmp(cmd, NET_DARWINIA_START_GAME) == 0)
       {
@@ -2751,8 +2755,10 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           else
           {
             if (g_app->m_location)
+            {
               g_app->m_location->NewChatMessage(update->GetDataUnicode(NET_DARWINIA_UNICODEMESSAGE),
                                                 update->GetDataUChar(NET_DARWINIA_CLIENTID));
+            }
           }
         }
       }

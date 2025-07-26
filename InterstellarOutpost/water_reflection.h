@@ -5,18 +5,19 @@
 
 class WaterReflectionEffect
 {
-public:
-	static WaterReflectionEffect* Create();
-	void PreRenderWaterReflection();
-	bool IsPrerendering() {return m_prerendering;}
-	void Start();
-	void Stop();
-	~WaterReflectionEffect();
-private:
-	WaterReflectionEffect();
-	class Texture   *m_waterReflectionTexture;
-	class Shader    *m_waterMeshWavesShader;
-	bool             m_prerendering;
+  public:
+    static WaterReflectionEffect* Create();
+    void PreRenderWaterReflection();
+    bool IsPrerendering() { return m_prerendering; }
+    void Start();
+    void Stop();
+    ~WaterReflectionEffect();
+
+  private:
+    WaterReflectionEffect();
+    class Texture* m_waterReflectionTexture;
+    class Shader* m_waterMeshWavesShader;
+    bool m_prerendering;
 };
 
 extern WaterReflectionEffect* g_waterReflectionEffect;

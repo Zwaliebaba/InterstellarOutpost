@@ -1,12 +1,12 @@
 #include "pch.h"
-#include "filesys_utils.h"
-#include "language_table.h"
-#include "preferences.h"
 #include "userprofile_window.h"
 #include "app.h"
+#include "filesys_utils.h"
 #include "game_menu.h"
 #include "global_world.h"
+#include "language_table.h"
 #include "location.h"
+#include "preferences.h"
 #include "renderer.h"
 
 class NewProfileButton : public DarwiniaButton

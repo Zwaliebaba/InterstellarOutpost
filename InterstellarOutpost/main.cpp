@@ -1,7 +1,7 @@
 #include "pch.h"
+#include "Canvas.h"
 #include "controllerunplugged_window.h"
 #include "debug_utils.h"
-#include "eclipse.h"
 #include "file_paths.h"
 #include "filesys_utils.h"
 #include "hi_res_time.h"
@@ -33,6 +33,8 @@
 #endif
 
 #include "main.h"
+
+#include <algorithm>
 #include "app.h"
 #include "camera.h"
 #include "explosion.h"
@@ -66,65 +68,23 @@
 
 static void Finalise();
 
-double g_gameTime = 0.0;
-double g_advanceTime;
+float g_gameTime = 0.0;
+float g_advanceTime;
 int g_lastProcessedSequenceId = -1;
-int g_sliceNum;							// Most recently advanced slice
+int g_sliceNum;
 bool g_RenderingFirstTimeBL = false;
-
-bool requestBootloader = false;
 
 void SwitchTaskManagerForX360Controller();
 
-// ******************
-//  Local Functions
-// ******************
-
 void UpdateAdvanceTime()
 {
-  int recordDemo = g_prefsManager->GetInt("RecordDemo");
-  if (recordDemo == 1 || recordDemo == 2)
+  if (!g_app->GamePaused())
   {
-    int demoFrameRate = g_prefsManager->GetInt("DemoFrameRate", 25);
-    g_advanceTime = 1.0 / static_cast<double>(demoFrameRate);
-    IncrementFakeTime(1.0 / static_cast<double>(demoFrameRate));
-    //g_gameTime += g_advanceTime;
-    g_gameTime = GetHighResTime();
-    //g_predictionTime = g_gameTime - g_lastServerAdvance - 0.07;
-  }
-  else
-  {
-    if (!g_app->GamePaused())
-    {
-      double realTime = GetHighResTime();
-      g_advanceTime = realTime - g_gameTime;
-      if (g_advanceTime > 0.25)
-        g_advanceTime = 0.25;
-      g_gameTime = realTime;
-
-      //double prevPredictionTime = g_predictionTime;
-      //g_predictionTime = double(realTime - g_lastServerAdvance) - 0.07;
-    }
-    else
-    {
-      //g_predictionTime = 0.0;
-    }
-
-    //DebugTrace( "Change = %6.3f\n", g_predictionTime - prevPredictionTime );
+    float realTime = GetHighResTime();
+    g_advanceTime = std::min(realTime - g_gameTime, 0.25f);
+    g_gameTime = realTime;
   }
 }
-
-//double GetNetworkTime()
-//{
-//    static double s_gameTime = 0.0f;
-//
-//    if( !g_app->GamePaused() )
-//    {
-//        s_gameTime = g_lastProcessedSequenceId * 0.1f;
-//    }
-//       
-//    return s_gameTime;   
-//}
 
 bool WindowsOnScreen() { return EclGetWindows()->Size() > 0; }
 
@@ -143,35 +103,6 @@ void RemoveAllWindows()
     EclWindow* w = windows->GetData(0);
     EclRemoveWindow(w->m_name);
   }
-}
-
-#ifdef TARGET_MSVC
-void PrintAvailableMemory()
-{
-  constexpr DWORD MB = 1024 * 1024;
-  MEMORYSTATUS stat;
-
-  // Get the memory status.
-  GlobalMemoryStatus(&stat);
-
-  unsigned totalMemory, unusedMemory;
-  g_cachedSampleManager.GetMemoryUsage(totalMemory, unusedMemory);
-
-  DebugTrace("Available Memory: %4u MB Physical, %4u MB Virtual. Sample Cache = %d MB (%d%% in use)\n", stat.dwAvailPhys / MB,
-              stat.dwAvailVirtual / MB, totalMemory / MB, totalMemory == 0 ? 0 : (totalMemory - unusedMemory) * 100 / totalMemory);
-}
-#endif
-
-void AdvanceAvailableMemoryCheck()
-{
-#ifdef TARGET_MSVC
-  static double nextMemoryCheckTime = 0;
-  if (GetHighResTime() > nextMemoryCheckTime)
-  {
-    PrintAvailableMemory();
-    nextMemoryCheckTime = GetHighResTime() + 60;
-  }
-#endif
 }
 
 bool HandleCommonConditions()
@@ -202,8 +133,6 @@ bool HandleCommonConditions()
 
   g_app->m_lostFocusPause = !curWindowHasFocus;
 
-  AdvanceAvailableMemoryCheck();
-
   if (g_inputManager->controlEvent(ControlGameDebugQuit))
     g_app->m_requestQuit = true;
 
@@ -211,14 +140,7 @@ bool HandleCommonConditions()
 
   if (g_app->m_requestQuit)
   {
-    //g_app->SaveProfile( true, false );
-    //g_app->SaveProfile( true, g_app->m_location != NULL );
     Finalise();
-
-#ifdef TRACK_MEMORY_LEAKS
-		AppPrintMemoryLeaks("leaks.txt");
-#endif
-
     exit(0);
   }
 
@@ -230,55 +152,28 @@ void SendTeamControlsToNetwork(TeamControls& teamControls)
   // Read the current teamControls from the inputManager				
 
   bool chatLog = g_app->m_camera->ChatLogVisible();
-  bool entityUnderMouse = false;
-  int numMouseButtons = g_prefsManager->GetInt("ControlMouseButtons", 3);
 
   Team* team = g_app->m_location->GetMyTeam();
   if (team)
   {
-    bool checkMouse = false;
-    if (teamControls.m_unitMove)
-      checkMouse = true;
+    // We don't actually want to pass any left-clicks to the network system
+    // If the user has left-clicked on another of his entities, because that 
+    // entity is about to be selected.  We don't want our original entity 
+    // walking up to him.
+    WorldObjectId idUnderMouse;
 
-    bool orderGiven = false;
-    if (g_inputManager->getInputMode() == INPUT_MODE_KEYBOARD && teamControls.m_primaryFireTarget)
-      orderGiven = true;
-    if (g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD && teamControls.m_secondaryFireDirected)
-      orderGiven = true;
-
-    if (team->GetMyEntity() && team->GetMyEntity()->m_type == Entity::TypeOfficer && orderGiven)
-      checkMouse = true;
-
-    //if( checkMouse )
+    if (g_app->m_locationInput->GetObjectUnderMouse(idUnderMouse, g_app->m_globalWorld->m_myTeamId))
     {
-      // We don't actually want to pass any left-clicks to the network system
-      // If the user has left-clicked on another of his entities, because that 
-      // entity is about to be selected.  We don't want our original entity 
-      // walking up to him.
-      WorldObjectId idUnderMouse;
-      bool objectUnderMouse = g_app->m_locationInput->GetObjectUnderMouse(idUnderMouse, g_app->m_globalWorld->m_myTeamId);
+      if (Entity* entity = g_app->m_location->GetEntity(idUnderMouse))
+        teamControls.m_mousePos = entity->m_pos;
+    }
 
-      bool isCurrentEntity = (objectUnderMouse && idUnderMouse.GetUnitId() == -1 && idUnderMouse.GetIndex() == team->
-        m_currentEntityId);
-      bool isCurrentUnit = (objectUnderMouse && idUnderMouse.GetUnitId() != -1 && idUnderMouse.GetUnitId() == team->
-        m_currentUnitId);
-
-      entityUnderMouse = (objectUnderMouse && idUnderMouse.GetUnitId() != UNIT_BUILDINGS && !isCurrentEntity && !isCurrentUnit);
-
-      if (objectUnderMouse)
-      {
-        Entity* entity = g_app->m_location->GetEntity(idUnderMouse);
-        if (entity)
-          teamControls.m_mousePos = entity->m_pos;
-      }
-
-      if (idUnderMouse.GetUnitId() == UNIT_BUILDINGS)
-      {
-        // Focus the mouse on a Radar Dish if one exists under the mouse
-        Building* building = g_app->m_location->GetBuilding(idUnderMouse.GetUniqueId());
-        if (building && building->m_type == Building::TypeRadarDish)
-          teamControls.m_mousePos = building->m_pos;
-      }
+    if (idUnderMouse.GetUnitId() == UNIT_BUILDINGS)
+    {
+      // Focus the mouse on a Radar Dish if one exists under the mouse
+      Building* building = g_app->m_location->GetBuilding(idUnderMouse.GetUniqueId());
+      if (building && building->m_type == Building::TypeRadarDish)
+        teamControls.m_mousePos = building->m_pos;
     }
   }
 
@@ -298,8 +193,8 @@ void LocationGameLoop()
   bool iAmAClient = true;
   bool iAmAServer = (g_app->m_server != nullptr);
 
-  double nextIAmAliveMessage = GetHighResTime();
-  double lastRenderTime = GetHighResTime();
+  float nextIAmAliveMessage = GetHighResTime();
+  float lastRenderTime = GetHighResTime();
 
   TeamControls teamControls;
 
@@ -341,13 +236,7 @@ void LocationGameLoop()
       g_app->m_hideInterface = !g_app->m_hideInterface;
     if (g_inputManager->controlEvent(ControlMenuEscape) && g_app->m_renderer->IsFadeComplete())
     {
-      if (g_app->m_script && g_app->m_script->IsRunningScript())
-      {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-				g_app->m_sepulveda->PlayerSkipsMessage();
-#endif
-      }
-      else
+      if (!g_app->m_script || !g_app->m_script->IsRunningScript())
       {
         if (WindowsOnScreen())
         {
@@ -374,7 +263,7 @@ void LocationGameLoop()
 
     //
     // Get the time
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
 
     //
     // Advance the server
@@ -411,7 +300,6 @@ void LocationGameLoop()
 
       // Render
       UpdateAdvanceTime();
-      lastRenderTime = GetHighResTime();
       if (g_profiler)
         g_profiler->Advance();
 
@@ -431,16 +319,10 @@ void LocationGameLoop()
         g_app->m_camera->Advance();
 
       g_app->m_locationInput->Advance();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-			g_app->m_helpSystem->Advance();
-#endif
-      //g_app->m_taskManager->Advance();
       g_app->m_taskManagerInterface->Advance();
       g_app->m_script->Advance();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-			g_app->m_sepulveda->Advance();
-#endif
       g_explosionManager.Advance();
+
       if (soundSystemIsInitialized)
         g_app->m_soundSystem->Advance();
 
@@ -487,71 +369,6 @@ void SwitchTaskManagerForX360Controller()
   }
 }
 
-#ifdef LOCATION_EDITOR
-#ifndef PURITY_CONTROL
-void LocationEditorLoop()
-{
-	while( !g_inputManager->controlEvent( ControlMenuEscape ) )
-    {
-		g_inputManager->PollForEvents();
-
-		if (HandleCommonConditions())
-			continue;
-
-        //
-        // Get the time
-        UpdateAdvanceTime();
-        double timeNow = GetHighResTime();
-
-        g_app->m_userInput->Advance();
-        g_app->m_camera->Advance();            
-		g_app->m_locationEditor->Advance();
-		if( g_app->m_soundSystem->IsInitialized() )
-			g_app->m_soundSystem->Advance();
-        if( g_profiler ) g_profiler->Advance();
-
-        g_app->m_renderer->Render();
-
-    }
-
-    RemoveAllWindows();
-
-    if( strcmp( GetExtensionPart( g_app->m_location->m_levelFile->m_mapFilename ), "mwm" ) == 0 )
-    {
-        char filename[512];
-        sprintf( filename, "%s%s", g_app->GetMapDirectory(), g_app->m_location->m_levelFile->m_mapFilename );
-        MapFile *mapFile = new MapFile( filename, true );
-        TextReader *in = mapFile->GetTextReader();
-        g_app->m_gameMenu->RemoveMap( g_app->m_location->m_levelFile->m_mapFilename );
-        g_app->m_gameMenu->AddMap( in, g_app->m_location->m_levelFile->m_mapFilename  );
-        delete in;
-        delete mapFile;
-    }
-
-	delete g_app->m_locationEditor;
-	g_app->m_locationEditor = NULL;
-
-	g_app->m_location->Empty();
-	delete g_app->m_location;
-	g_app->m_location = NULL;
-	g_app->m_locationId = -1;
-	g_app->m_requestedLocationId = -1;
-
-	delete g_app->m_locationInput;
-	g_app->m_locationInput = NULL;
-
-	g_app->m_editing = false;
-	g_app->m_atMainMenu = true;
-
-    if( g_prefsManager->GetInt( "RecordDemo" ) == 1 )
-    {
-        if( g_app->m_server ) g_app->m_server->SaveHistory( "serverHistory.dat" );
-        //g_inputManager->StopLogging( "inputLog.dat" );
-    }
-}
-#endif // PURITY_CONTROL
-#endif // LOCATION_EDITOR
-
 void GlobalWorldGameLoop()
 {
   g_app->m_renderer->StartFadeIn(0.25f);
@@ -586,7 +403,7 @@ void GlobalWorldGameLoop()
 
     // Get the time
     UpdateAdvanceTime();
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
 
     if (g_app->m_server)
       g_app->m_server->AdvanceIfNecessary(timeNow);
@@ -662,8 +479,7 @@ void ReadInputPreferences()
   TextReader* inputPrefsReader = g_app->m_resource->GetTextReader(InputPrefs::GetSystemPrefsPath());
   if (inputPrefsReader)
   {
-    ASSERT_TEXT(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: %s\n",
-                     InputPrefs::GetSystemPrefsPath().c_str());
+    ASSERT_TEXT(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: %s\n", InputPrefs::GetSystemPrefsPath().c_str());
     g_inputManager->parseInputPrefs(*inputPrefsReader);
     delete inputPrefsReader;
   }
@@ -694,23 +510,12 @@ void ReadInputPreferences()
   }
 }
 
-void Initialise(const char* _cmdLine)
+void Initialise()
 {
-  {
-    bool noProfile = (_cmdLine && strstr(_cmdLine, "--NoProfile"));
-    if (noProfile)
-      g_app->UseProfileDirectory(false);
+  const char* profileDir = g_app->GetProfileDirectory();
+  if (profileDir[0] != '\0')
+    CreateDirectoryRecursively(profileDir);
 
-    const char* profileDir = g_app->GetProfileDirectory();
-    if (profileDir[0] != '\0')
-    {
-      CreateDirectoryRecursively(profileDir);
-    }
-  }
-
-#ifdef DUMP_DEBUG_LOG
-		AppDebugOutRedirect("debug.txt");
-#endif
   DebugTrace("%s %s built %s\n", APP_NAME, APP_VERSION, __DATE__);
 
   //
@@ -719,7 +524,7 @@ void Initialise(const char* _cmdLine)
   g_systemInfo = new SystemInfo;
   InitialiseHighResTime();
 
-  double startInit = GetHighResTime();
+  float startInit = GetHighResTime();
 
   g_eventHandler = new W32EventHandler();
   g_loadingScreen = new LoadingScreen();
@@ -727,10 +532,7 @@ void Initialise(const char* _cmdLine)
   InitialiseInputManager();
   g_app = new App();
 
-  double start = GetHighResTime();
   ReadInputPreferences();
-  DebugTrace("Inits 12: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
 
   g_target = new TargetCursor();
   EntityBlueprint::Initialise();
@@ -750,11 +552,6 @@ void Initialise(const char* _cmdLine)
   }
 
   g_app->m_renderer->SetOpenGLState();
-
-  DebugTrace("Inits 13: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
-
-  DebugTrace("Initialisation took: %f seconds\n", GetHighResTime() - startInit);
 }
 
 void Finalise()
@@ -767,7 +564,7 @@ void Finalise()
   if (g_app->m_soundSystem->IsInitialized() && g_soundLibrary2d)
   {
     g_soundLibrary2d->Stop();
-      delete g_soundLibrary3d;
+    delete g_soundLibrary3d;
     delete g_soundLibrary2d;
     g_soundLibrary3d = nullptr;
     g_soundLibrary2d = nullptr;
@@ -810,11 +607,7 @@ void Finalise()
 
 bool IsFirsttimeSequencing() { return g_RenderingFirstTimeBL; }
 
-void RequestBootloaderSequence()
-{
-  requestBootloader = true;
-  g_RenderingFirstTimeBL = true;
-}
+void RequestBootloaderSequence() { g_RenderingFirstTimeBL = true; }
 
 static void DoEnterLocation()
 {
@@ -833,7 +626,7 @@ static void DoEnterLocation()
 
   TaskManagerInterface::CreateTaskManager();
 
-  double t = GetHighResTime();
+  float t = GetHighResTime();
 
   WorldObjectId::ResetUniqueIdSeed();
   bool loadingNew = true;
@@ -865,9 +658,9 @@ static void DoEnterLocation()
     }
   }
 
-  constexpr double borderSize = 200.0;
-  double minX = -borderSize;
-  double maxX = g_app->m_location->m_landscape.GetWorldSizeX() + borderSize;
+  constexpr float borderSize = 200.0;
+  float minX = -borderSize;
+  float maxX = g_app->m_location->m_landscape.GetWorldSizeX() + borderSize;
   g_app->m_camera->SetBounds(minX, maxX, minX, maxX);
   g_app->m_camera->SetTarget(Vector3(maxX, 1000, maxX), Vector3(-1, -0.7, -1)); // In case start doesn't exist
   g_app->m_camera->SetTarget("start");
@@ -910,9 +703,9 @@ void EnterGlobalWorld()
   // Put the camera in a sensible place
   g_app->m_camera->SetDebugMode(Camera::DebugModeAuto);
   g_app->m_camera->RequestMode(Camera::ModeSphereWorld);
-  g_app->m_camera->SetHeight(50.0);
+  g_app->m_camera->SetHeight(50.0f);
 
-    GlobalWorldGameLoop();
+  GlobalWorldGameLoop();
 }
 
 void MainMenuLoop()
@@ -961,34 +754,15 @@ void MainMenuLoop()
 
 void RunTheGame(const char* _cmdLine)
 {
-  Initialise(_cmdLine);
-
-#ifdef TEST_HARNESS_ENABLED
-    if( g_prefsManager->GetInt("TestHarness") == 1 )
-    {
-        g_app->m_testHarness = new TestHarness();
-		TestHarnessLoop();
-		Finalise();
-		exit(0);
-    }
-#endif // TEST_HARNESS_ENABLED
+  Initialise();
 
   // 
   // Do whatever mode was requested
 
   g_loadingScreen->m_initialLoad = false;
-  //g_app->m_gameMenu->CreateMenu();
 
   while (true)
   {
-    if (requestBootloader)
-    {
-#ifdef USE_LOADERS
-			RunBootloader();
-#endif
-      requestBootloader = false;
-    }
-
     if (g_app->m_atMainMenu)
       MainMenuLoop();
     else if (g_app->m_requestedLocationId != -1)
@@ -1001,13 +775,13 @@ void RunTheGame(const char* _cmdLine)
 }
 
 #ifdef TARGET_DEBUG
-double ToDouble(unsigned long long rep)
+float ToDouble(unsigned long long rep)
 {
   union
   {
     unsigned long long word;
     char data[16];
-    double d;
+    float d;
   } x;
 
   x.word = rep;

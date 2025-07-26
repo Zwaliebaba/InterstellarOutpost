@@ -3,17 +3,15 @@
 
 #include <memory>
 
-#include "inputspec.h"
 #include "auto_vector.h"
+#include "inputspec.h"
 
+using InputSpecList = auto_vector<const InputSpec>;
 
-typedef auto_vector<const InputSpec> InputSpecList;
+using InputSpecIt = InputSpecList::const_iterator;
 
-typedef InputSpecList::const_iterator InputSpecIt;
+using InputSpecPtr = std::unique_ptr<const InputSpec>;
 
-typedef std::unique_ptr<const InputSpec> InputSpecPtr;
-
-typedef std::unique_ptr<const InputSpecList> InputSpecListPtr;
-
+using InputSpecListPtr = std::unique_ptr<const InputSpecList>;
 
 #endif // INCLUDED_INPUTSPECLIST_H

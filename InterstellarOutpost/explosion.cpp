@@ -3,16 +3,15 @@
 #include "fast_darray.h"
 #include "math_utils.h"
 #include "profiler.h"
-#include "resource.h"
 #include "random_number.h"
+#include "resource.h"
 
-#include "app.h"
 #include "explosion.h"
+#include "Camera.h"
+#include "app.h"
 #include "globals.h"
 #include "main.h"
 #include "renderer.h"
-#include "Camera.h"
-
 
 //#define EXPLOSION_LIFETIME		50.0
 //#define MAX_INITIAL_SPEED		0.01
@@ -30,211 +29,200 @@
 #define ROT_FRICTION_COEF		0.2			// Bigger means more rotational friction
 #define NUM_TUMBLERS			5
 
-
 //*****************************************************************************
 // Class Tumbler
 //*****************************************************************************
 
 Tumbler::Tumbler()
 {
-	m_rotMat.SetToIdentity();
-	m_angVel.x = sfrand(MAX_ANG_VEL);
-	m_angVel.y = sfrand(MAX_ANG_VEL);
-	m_angVel.z = sfrand(MAX_ANG_VEL);
+  m_rotMat.SetToIdentity();
+  m_angVel.x = sfrand(MAX_ANG_VEL);
+  m_angVel.y = sfrand(MAX_ANG_VEL);
+  m_angVel.z = sfrand(MAX_ANG_VEL);
 }
-
 
 void Tumbler::Advance()
 {
-	Matrix33 rotIncrement(m_angVel.x * g_advanceTime,
-						  m_angVel.y * g_advanceTime,
-						  m_angVel.z * g_advanceTime);
-	m_rotMat *= rotIncrement;
+  Matrix33 rotIncrement(m_angVel.x * g_advanceTime, m_angVel.y * g_advanceTime, m_angVel.z * g_advanceTime);
+  m_rotMat *= rotIncrement;
 
-	// Rotational Friction
-	m_angVel *= 1.0 - (g_advanceTime * ROT_FRICTION_COEF);
+  // Rotational Friction
+  m_angVel *= 1.0 - (g_advanceTime * ROT_FRICTION_COEF);
 }
-
 
 //*****************************************************************************
 // Class Explosion
 //*****************************************************************************
 
-Explosion::Explosion(ShapeFragment *_frag, Matrix34 const &_transform, float _fraction)
-:	m_numTumblers(NUM_TUMBLERS),
-	m_numTris(0),
-    m_tris(NULL)
+Explosion::Explosion(ShapeFragment* _frag, const Matrix34& _transform, float _fraction)
+  : m_numTumblers(NUM_TUMBLERS),
+    m_tris(nullptr),
+    m_numTris(0)
 {
-	m_tumblers = new Tumbler[m_numTumblers];
+  m_tumblers = new Tumbler[m_numTumblers];
 
-	m_timeToDie = g_gameTime + EXPLOSION_LIFETIME;
+  m_timeToDie = g_gameTime + EXPLOSION_LIFETIME;
 
-	FastDArray <ExplodingTri> triangles;
+  FastDArray<ExplodingTri> triangles;
 
-	Matrix34 totalTransform = _frag->m_transform * _transform;
-	Vector3 transformedFragCentre = totalTransform * _frag->m_centre;
+  Matrix34 totalTransform = _frag->m_transform * _transform;
+  Vector3 transformedFragCentre = totalTransform * _frag->m_centre;
 
-    for (int j = 0; j < _frag->m_numTriangles; ++j)
+  for (int j = 0; j < _frag->m_numTriangles; ++j)
+  {
+    if (_fraction < 1.0 && frand(1.0f) > _fraction)
+      continue;
+
+    const ShapeTriangle& shapeTri = _frag->m_triangles[j];
+    const VertexPosCol& v1 = _frag->m_vertices[shapeTri.v1];
+    const VertexPosCol& v2 = _frag->m_vertices[shapeTri.v2];
+    const VertexPosCol& v3 = _frag->m_vertices[shapeTri.v3];
+
+    ExplodingTri tri;
+    tri.m_colour = _frag->m_colours[v1.m_colId];
+    tri.m_v1 = _frag->m_positions[v1.m_posId] * totalTransform;
+    tri.m_v2 = _frag->m_positions[v2.m_posId] * totalTransform;
+    tri.m_v3 = _frag->m_positions[v3.m_posId] * totalTransform;
+
+    if (tri.m_v1 == tri.m_v2 || tri.m_v2 == tri.m_v3 || tri.m_v1 == tri.m_v3)
+      continue;
+
+    float circum = (tri.m_v1 - tri.m_v2).Mag() + (tri.m_v2 - tri.m_v3).Mag() + (tri.m_v3 - tri.m_v1).Mag();
+
+    if (circum < 6.0)
     {
-        if( _fraction < 1.0 && frand(1.0) > _fraction )
-        {
-            continue;
-        }
-
-	    ShapeTriangle const &shapeTri = _frag->m_triangles[j];
-	    VertexPosCol const &v1 = _frag->m_vertices[shapeTri.v1];
-	    VertexPosCol const &v2 = _frag->m_vertices[shapeTri.v2];
-	    VertexPosCol const &v3 = _frag->m_vertices[shapeTri.v3];
-
-	    ExplodingTri tri;
-	    tri.m_colour = _frag->m_colours[v1.m_colId];
-	    tri.m_v1 = _frag->m_positions[v1.m_posId] * totalTransform;
-	    tri.m_v2 = _frag->m_positions[v2.m_posId] * totalTransform;
-	    tri.m_v3 = _frag->m_positions[v3.m_posId] * totalTransform;
-
-	    if (tri.m_v1 == tri.m_v2 || tri.m_v2 == tri.m_v3 || tri.m_v1 == tri.m_v3)
-	    {
-		    continue;
-	    }
-
-        float circum = (tri.m_v1 - tri.m_v2).Mag() +
-                       (tri.m_v2 - tri.m_v3).Mag() +
-                       (tri.m_v3 - tri.m_v1).Mag();
-
-        if( circum < 6.0 )
-        {
-            // Too small to care about
-            continue;
-        }
-
-	    Vector3 centre = (tri.m_v1 + tri.m_v2 + tri.m_v3) * 0.3333;
-
-	    tri.m_v1 -= centre;
-	    tri.m_v2 -= centre;
-	    tri.m_v3 -= centre;
-
-	    Vector3 a = tri.m_v1 - tri.m_v2;
-	    Vector3 b = tri.m_v2 - tri.m_v3;
-	    tri.m_norm = (a ^ b).Normalise();
-	    if (j & 1) tri.m_norm = -tri.m_norm;
-
-	    tri.m_vel = (centre - transformedFragCentre) * (MAX_INITIAL_SPEED);
-	    tri.m_vel.y += INITIAL_VERTICAL_SPEED;
-	    tri.m_pos = centre;
-	    tri.m_tumbler = &m_tumblers[AppRandom() % NUM_TUMBLERS];
-	    float const minFragLife = EXPLOSION_LIFETIME * MIN_FRAG_LIFE;
-	    //tri.m_timeToDie = frand(EXPLOSION_LIFETIME - minFragLife) + g_gameTime + minFragLife;
-        tri.m_timeToDie = g_gameTime + EXPLOSION_LIFETIME;
-
-	    triangles.PutData(tri);
-
-        if( j > 500 ) break;
-    }    
-    
-	m_numTris = triangles.Size();
-    if( m_numTris > 0 )
-    {
-	    m_tris = new ExplodingTri[m_numTris];
-	    memcpy(m_tris, triangles.GetPointer(0), sizeof(ExplodingTri) * m_numTris);
+      // Too small to care about
+      continue;
     }
-}
 
+    Vector3 centre = (tri.m_v1 + tri.m_v2 + tri.m_v3) * 0.3333;
+
+    tri.m_v1 -= centre;
+    tri.m_v2 -= centre;
+    tri.m_v3 -= centre;
+
+    Vector3 a = tri.m_v1 - tri.m_v2;
+    Vector3 b = tri.m_v2 - tri.m_v3;
+    tri.m_norm = (a ^ b).Normalise();
+    if (j & 1)
+      tri.m_norm = -tri.m_norm;
+
+    tri.m_vel = (centre - transformedFragCentre) * (MAX_INITIAL_SPEED);
+    tri.m_vel.y += INITIAL_VERTICAL_SPEED;
+    tri.m_pos = centre;
+    tri.m_tumbler = &m_tumblers[AppRandom() % NUM_TUMBLERS];
+    constexpr float minFragLife = EXPLOSION_LIFETIME * MIN_FRAG_LIFE;
+    //tri.m_timeToDie = frand(EXPLOSION_LIFETIME - minFragLife) + g_gameTime + minFragLife;
+    tri.m_timeToDie = g_gameTime + EXPLOSION_LIFETIME;
+
+    triangles.PutData(tri);
+
+    if (j > 500)
+      break;
+  }
+
+  m_numTris = triangles.Size();
+  if (m_numTris > 0)
+  {
+    m_tris = new ExplodingTri[m_numTris];
+    memcpy(m_tris, triangles.GetPointer(0), sizeof(ExplodingTri) * m_numTris);
+  }
+}
 
 Explosion::~Explosion()
 {
-	m_numTumblers = 0;
-	delete [] m_tumblers;
-	m_tumblers = NULL;
+  m_numTumblers = 0;
+  delete [] m_tumblers;
+  m_tumblers = nullptr;
 
-	m_numTris = 0;
-	delete [] m_tris;
-	m_tris = NULL;
+  m_numTris = 0;
+  delete [] m_tris;
+  m_tris = nullptr;
 }
-
 
 bool Explosion::Advance()
 {
-	float deltaVelY = ACCEL_DUE_TO_GRAV * g_advanceTime;
+  float deltaVelY = ACCEL_DUE_TO_GRAV * g_advanceTime;
 
-	// Advance all tumblers
-	for (int i = 0; i < m_numTumblers; ++i)
-	{
-		m_tumblers[i].Advance();
-	}
+  // Advance all tumblers
+  for (int i = 0; i < m_numTumblers; ++i)
+    m_tumblers[i].Advance();
 
-	// Advance all ExplodingTriangles
-	for (int i = 0; i < m_numTris; ++i)
-	{
-		if (g_gameTime > m_tris[i].m_timeToDie) continue;
+  // Advance all ExplodingTriangles
+  for (int i = 0; i < m_numTris; ++i)
+  {
+    if (g_gameTime > m_tris[i].m_timeToDie)
+      continue;
 
-		m_tris[i].m_pos += m_tris[i].m_vel * g_advanceTime;
-	
-		// Friction
-		float speed = m_tris[i].m_vel.Mag();
-		float friction = speed * FRICTION_COEF * g_advanceTime;
-		if (friction > 1.0) friction = 1.0;
-		m_tris[i].m_vel *= 1.0 - friction;
+    m_tris[i].m_pos += m_tris[i].m_vel * g_advanceTime;
 
-		// Gravity
-		m_tris[i].m_vel.y += deltaVelY;
-	}
+    // Friction
+    float speed = m_tris[i].m_vel.Mag();
+    float friction = speed * FRICTION_COEF * g_advanceTime;
+    if (friction > 1.0f)
+      friction = 1.0;
+    m_tris[i].m_vel *= 1.0 - friction;
 
-	if (g_gameTime > m_timeToDie)
-	{
-		return true;
-	}
+    // Gravity
+    m_tris[i].m_vel.y += deltaVelY;
+  }
 
-	return false;
+  if (g_gameTime > m_timeToDie)
+    return true;
+
+  return false;
 }
-
 
 void Explosion::Render()
 {
-	// someone tries to render explosion with 0 tris
-	// happens at "kill all enemies"
-	if(!m_numTris) return;
+  // someone tries to render explosion with 0 tris
+  // happens at "kill all enemies"
+  if (!m_numTris)
+    return;
 
-	float age = (EXPLOSION_LIFETIME + (g_gameTime - m_timeToDie)) / EXPLOSION_LIFETIME;
+  float age = (EXPLOSION_LIFETIME + (g_gameTime - m_timeToDie)) / EXPLOSION_LIFETIME;
 
-	glBegin(GL_TRIANGLES);
-	for (int i = 0; i < m_numTris; ++i)
-	{
-		if (g_gameTime > m_tris[i].m_timeToDie) continue;
+  glBegin(GL_TRIANGLES);
+  for (int i = 0; i < m_numTris; ++i)
+  {
+    if (g_gameTime > m_tris[i].m_timeToDie)
+      continue;
 
-		Vector3 const norm(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_norm);
-		Vector3 const v1(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v1 + m_tris[i].m_pos);
-		Vector3 const v2(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v2 + m_tris[i].m_pos);
-		Vector3 const v3(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v3 + m_tris[i].m_pos);
-	
-		glColor4ub(m_tris[i].m_colour.r, 
-                   m_tris[i].m_colour.g,
-                   m_tris[i].m_colour.b,
-                   (1.0-age) * 255);
-        
-		glNormal3dv(norm.GetDataConst());
+    const Vector3 norm(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_norm);
+    const Vector3 v1(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v1 + m_tris[i].m_pos);
+    const Vector3 v2(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v2 + m_tris[i].m_pos);
+    const Vector3 v3(m_tris[i].m_tumbler->m_rotMat * m_tris[i].m_v3 + m_tris[i].m_pos);
 
-        glTexCoord2i( 0, 0 );       glVertex3dv(v1.GetDataConst());
-		glTexCoord2i( 0, 1 );       glVertex3dv(v2.GetDataConst());
-		glTexCoord2i( 1, 1 );       glVertex3dv(v3.GetDataConst());
-	}
-	glEnd();
+    glColor4ub(m_tris[i].m_colour.r, m_tris[i].m_colour.g, m_tris[i].m_colour.b, (1.0 - age) * 255);
+
+    glNormal3dv(norm.GetDataConst());
+
+    glTexCoord2i(0, 0);
+    glVertex3dv(v1.GetDataConst());
+    glTexCoord2i(0, 1);
+    glVertex3dv(v2.GetDataConst());
+    glTexCoord2i(1, 1);
+    glVertex3dv(v3.GetDataConst());
+  }
+  glEnd();
 }
 
 Vector3 Explosion::GetCenter() const
 {
-	Vector3 sum = Vector3(0,0,0);
-	unsigned summed = 0;
-	for (int i = 0; i < m_numTris; ++i)
-	{
-		if (g_gameTime > m_tris[i].m_timeToDie) continue;
-		sum += m_tris[i].m_pos;
-		summed++;
-	}
-	if(summed) return sum/summed;
-	DEBUG_ASSERT(0);
-	return sum;
+  auto sum = Vector3(0, 0, 0);
+  unsigned summed = 0;
+  for (int i = 0; i < m_numTris; ++i)
+  {
+    if (g_gameTime > m_tris[i].m_timeToDie)
+      continue;
+    sum += m_tris[i].m_pos;
+    summed++;
+  }
+  if (summed)
+    return sum / summed;
+  DEBUG_ASSERT(0);
+  return sum;
 }
-
 
 //*****************************************************************************
 // Class ExplosionManager
@@ -242,77 +230,61 @@ Vector3 Explosion::GetCenter() const
 
 ExplosionManager g_explosionManager;
 
+ExplosionManager::ExplosionManager() {}
 
-ExplosionManager::ExplosionManager()
+ExplosionManager::~ExplosionManager() { m_explosions.EmptyAndDelete(); }
+
+void ExplosionManager::AddExplosion(ShapeFragment* _frag, const Matrix34& _transform, bool _recurse, float _fraction)
 {
-}
+  if (_fraction <= 0.0)
+    return;
 
+  if (_frag->m_numTriangles > 0)
+  {
+    auto explosion = new Explosion(_frag, _transform, _fraction);
+    m_explosions.PutData(explosion);
+  }
 
-ExplosionManager::~ExplosionManager()
-{
-	m_explosions.EmptyAndDelete();
-}
+  if (_recurse)
+  {
+    Matrix34 totalMatrix = _frag->m_transform * _transform;
 
-
-void ExplosionManager::AddExplosion(ShapeFragment *_frag, 
-									Matrix34 const &_transform, bool _recurse, float _fraction)
-{
-    if( _fraction <= 0.0 )
+    for (unsigned int i = 0; i < _frag->m_childFragments.Size(); ++i)
     {
-        return;
+      ShapeFragment* child = _frag->m_childFragments[i];
+      AddExplosion(child, totalMatrix, true, _fraction);
     }
-    
-	if (_frag->m_numTriangles > 0)
-	{
-		Explosion *explosion = new Explosion(_frag, _transform, _fraction);
-		m_explosions.PutData(explosion);
-	}
-
-	if (_recurse)
-	{
-		Matrix34 totalMatrix = _frag->m_transform * _transform;
-
-		for (unsigned int i = 0; i < _frag->m_childFragments.Size(); ++i)
-		{
-			ShapeFragment *child = _frag->m_childFragments[i];
-			AddExplosion(child, totalMatrix, true, _fraction);
-		}
-	}
+  }
 }
 
-
-void ExplosionManager::AddExplosion(Shape *_shape, Matrix34 const &_transform, float _fraction)
+void ExplosionManager::AddExplosion(Shape* _shape, const Matrix34& _transform, float _fraction)
 {
-    if( _fraction > 0.0 ) AddExplosion(_shape->m_rootFragment, _transform, true, _fraction);
+  if (_fraction > 0.0)
+    AddExplosion(_shape->m_rootFragment, _transform, true, _fraction);
 }
 
-
-void ExplosionManager::Reset()
-{
-	m_explosions.EmptyAndDelete();
-}
-
+void ExplosionManager::Reset() { m_explosions.EmptyAndDelete(); }
 
 void ExplosionManager::Advance()
 {
-    if( g_app->GamePaused() ) return;
+  if (g_app->GamePaused())
+    return;
 
-	START_PROFILE( "Advance Explosions");
+  START_PROFILE("Advance Explosions");
 
-	for (unsigned int i = 0; i < m_explosions.Size(); ++i)
-	{
-		if (m_explosions[i]->Advance())
-		{
-			Explosion *explosion = m_explosions[i];
-			m_explosions.RemoveData(i);
-			delete explosion;
-			--i;
-		}
-	}
+  for (unsigned int i = 0; i < m_explosions.Size(); ++i)
+  {
+    if (m_explosions[i]->Advance())
+    {
+      Explosion* explosion = m_explosions[i];
+      m_explosions.RemoveData(i);
+      delete explosion;
+      --i;
+    }
+  }
 
-	END_PROFILE( "Advance Explosions");
+  END_PROFILE("Advance Explosions");
 }
-
 
 void ExplosionManager::Render()
 {
@@ -321,41 +293,38 @@ void ExplosionManager::Render()
 		return;
 #endif
 
-	START_PROFILE( "Render Explosions");
+  START_PROFILE("Render Explosions");
 
-	int numExplosions = m_explosions.Size();
+  int numExplosions = m_explosions.Size();
 
-	if (numExplosions > 0) {
+  if (numExplosions > 0)
+  {
+    CHECK_OPENGL_STATE();
 
-		CHECK_OPENGL_STATE();
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/shapewireframe.bmp"));
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
 
-		glEnable        (GL_TEXTURE_2D );
-		glBindTexture   (GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/shapewireframe.bmp" ) );
-		glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-		glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-		glTexEnvf       (GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_DECAL);
+    g_app->m_renderer->SetObjectLighting();
 
-		g_app->m_renderer->SetObjectLighting();
+    glEnable(GL_COLOR_MATERIAL);
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_BLEND);
 
-		glEnable        (GL_COLOR_MATERIAL);
-		glDisable       (GL_CULL_FACE);
-		glEnable        (GL_BLEND );
+    for (unsigned int i = 0; i < numExplosions; ++i)
+      m_explosions[i]->Render();
 
-		for (unsigned int i = 0; i < numExplosions; ++i)
-		{
-			m_explosions[i]->Render();
-		}
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_BLEND);
+    glEnable(GL_CULL_FACE);
+    glDisable(GL_COLOR_MATERIAL);
+    g_app->m_renderer->UnsetObjectLighting();
 
-		glBlendFunc     (GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-		glDisable       (GL_BLEND );
-		glEnable        (GL_CULL_FACE);
-		glDisable       (GL_COLOR_MATERIAL);
-		g_app->m_renderer->UnsetObjectLighting();
+    glTexEnvf(GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+    glDisable(GL_TEXTURE_2D);
+  }
 
-		glTexEnvf       (GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
-		glDisable       (GL_TEXTURE_2D );
-
-	}
-
-	END_PROFILE( "Render Explosions");
+  END_PROFILE("Render Explosions");
 }

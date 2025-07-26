@@ -1,24 +1,24 @@
 #include "pch.h"
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "language_table.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_file_writer.h"
-#include "text_stream_readers.h"
 #include "spiritreceiver.h"
 #include "app.h"
 #include "camera.h"
+#include "debug_utils.h"
 #include "global_world.h"
+#include "hi_res_time.h"
+#include "language_table.h"
 #include "location.h"
 #include "main.h"
 #include "particle_system.h"
+#include "preferences.h"
+#include "profiler.h"
+#include "random_number.h"
 #include "renderer.h"
-#include "water_reflection.h"
+#include "resource.h"
+#include "shape.h"
 #include "soundsystem.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
+#include "water_reflection.h"
 
 ReceiverBuilding::ReceiverBuilding()
   : Building(),
@@ -39,7 +39,7 @@ Vector3 ReceiverBuilding::GetSpiritLocation()
     constexpr char spiritLocationName[] = "MarkerSpiritLink";
     m_spiritLocation = m_shape->m_rootFragment->LookupMarker(spiritLocationName);
     ASSERT_TEXT(m_spiritLocation, "ReceiverBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
-                     spiritLocationName, m_shape->m_name);
+                spiritLocationName, m_shape->m_name);
   }
 
   Matrix34 rootMat(m_front, m_up, m_pos);
@@ -54,27 +54,20 @@ bool ReceiverBuilding::IsInView()
   if (spiritLink)
   {
     Vector3 midPoint = (spiritLink->m_centrePos + m_centrePos) / 2.0;
-    double radius = (spiritLink->m_centrePos - m_centrePos).Mag() / 2.0;
+    float radius = (spiritLink->m_centrePos - m_centrePos).Mag() / 2.0;
     radius += m_radius;
     return (g_app->m_camera->SphereInViewFrustum(midPoint, radius));
   }
   return Building::IsInView();
 }
 
-void ReceiverBuilding::ListSoundEvents(LList<char*>* _list)
-{
-  Building::ListSoundEvents(_list);
-
-  _list->PutData("TriggerSpirit");
-}
-
-void ReceiverBuilding::Render(double _predictionTime)
+void ReceiverBuilding::Render(float _predictionTime)
 {
   Matrix34 mat(m_front, m_up, m_pos);
   m_shape->Render(_predictionTime, mat);
 }
 
-void ReceiverBuilding::RenderAlphas(double _predictionTime)
+void ReceiverBuilding::RenderAlphas(float _predictionTime)
 {
 #ifdef USE_DIRECT3D
   // don't reflect us in water
@@ -108,9 +101,9 @@ void ReceiverBuilding::RenderAlphas(double _predictionTime)
 
     glDisable(GL_CULL_FACE);
     glDepthMask(false);
-    glColor4f(0.9, 0.9, 0.5, 1.0);
+    glColor4f(0.9, 0.9, 0.5, 1.0f);
 
-    double size = 0.5;
+    float size = 0.5;
 
     if (buildingDetail == 1)
     {
@@ -148,7 +141,7 @@ void ReceiverBuilding::RenderAlphas(double _predictionTime)
 #ifndef USE_DIRECT3D
 		for( int i = 0; i < m_spirits.Size(); ++i )
 		{
-			double thisSpirit = m_spirits[i];
+			float thisSpirit = m_spirits[i];
 			thisSpirit += _predictionTime * 0.8;
 			if( thisSpirit < 0.0 ) thisSpirit = 0.0;
 			if( thisSpirit > 1.0 ) thisSpirit = 1.0;
@@ -159,14 +152,14 @@ void ReceiverBuilding::RenderAlphas(double _predictionTime)
     glBegin(GL_QUADS);
     for (int i = 0; i < m_spirits.Size(); ++i)
     {
-      double thisSpirit = m_spirits[i];
+      float thisSpirit = m_spirits[i];
       thisSpirit += _predictionTime * 0.8;
-      if (thisSpirit < 0.0)
+      if (thisSpirit < 0.0f)
         thisSpirit = 0.0;
-      if (thisSpirit > 1.0)
+      if (thisSpirit > 1.0f)
         thisSpirit = 1.0;
       Vector3 thisSpiritPos = ourPos + (theirPos - ourPos) * thisSpirit;
-      RenderUnprocessedSpirit_basic(thisSpiritPos, 1.0);
+      RenderUnprocessedSpirit_basic(thisSpiritPos, 1.0f);
     }
     glEnd();
     int buildingDetail = g_prefsManager->GetInt("RenderBuildingDetail", 1);
@@ -176,14 +169,14 @@ void ReceiverBuilding::RenderAlphas(double _predictionTime)
       glBegin(GL_QUADS);
       for (int i = 0; i < m_spirits.Size(); ++i)
       {
-        double thisSpirit = m_spirits[i];
+        float thisSpirit = m_spirits[i];
         thisSpirit += _predictionTime * 0.8;
-        if (thisSpirit < 0.0)
+        if (thisSpirit < 0.0f)
           thisSpirit = 0.0;
-        if (thisSpirit > 1.0)
+        if (thisSpirit > 1.0f)
           thisSpirit = 1.0;
         Vector3 thisSpiritPos = ourPos + (theirPos - ourPos) * thisSpirit;
-        RenderUnprocessedSpirit_detail(thisSpiritPos, 1.0);
+        RenderUnprocessedSpirit_detail(thisSpiritPos, 1.0f);
       }
       glEnd();
       glDisable(GL_TEXTURE_2D);
@@ -197,9 +190,9 @@ bool ReceiverBuilding::Advance()
 {
   for (int i = 0; i < m_spirits.Size(); ++i)
   {
-    double* thisSpirit = m_spirits.GetPointer(i);
+    float* thisSpirit = m_spirits.GetPointer(i);
     *thisSpirit += SERVER_ADVANCE_PERIOD * 0.8;
-    if (*thisSpirit >= 1.0)
+    if (*thisSpirit >= 1.0f)
     {
       m_spirits.RemoveData(i);
       --i;
@@ -208,14 +201,14 @@ bool ReceiverBuilding::Advance()
       if (spiritLink)
       {
         auto receiverBuilding = static_cast<ReceiverBuilding*>(spiritLink);
-        receiverBuilding->TriggerSpirit(0.0);
+        receiverBuilding->TriggerSpirit(0.0f);
       }
     }
   }
   return Building::Advance();
 }
 
-void ReceiverBuilding::TriggerSpirit(double _initValue)
+void ReceiverBuilding::TriggerSpirit(float _initValue)
 {
   m_spirits.PutDataAtStart(_initValue);
   g_app->m_soundSystem->TriggerBuildingEvent(this, "TriggerSpirit");
@@ -264,7 +257,7 @@ SpiritProcessor* ReceiverBuilding::GetSpiritProcessor()
   return processor;
 }
 
-static double s_nearPlaneStart;
+static float s_nearPlaneStart;
 
 void ReceiverBuilding::BeginRenderUnprocessedSpirits()
 {
@@ -281,13 +274,13 @@ void ReceiverBuilding::BeginRenderUnprocessedSpirits()
   g_app->m_camera->SetupProjectionMatrix(s_nearPlaneStart * 1.1, g_app->m_renderer->GetFarPlane());
 }
 
-void ReceiverBuilding::RenderUnprocessedSpirit(const Vector3& _pos, double _life)
+void ReceiverBuilding::RenderUnprocessedSpirit(const Vector3& _pos, float _life)
 {
   Vector3 position = _pos;
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
-  double scale = 2.0 * _life;
-  double alphaValue = _life;
+  float scale = 2.0 * _life;
+  float alphaValue = _life;
 
   glColor4f(0.6, 0.2, 0.1, alphaValue);
   glBegin(GL_QUADS);
@@ -348,13 +341,13 @@ void ReceiverBuilding::RenderUnprocessedSpirit(const Vector3& _pos, double _life
   }
 }
 
-void ReceiverBuilding::RenderUnprocessedSpirit_basic(const Vector3& _pos, double _life)
+void ReceiverBuilding::RenderUnprocessedSpirit_basic(const Vector3& _pos, float _life)
 {
   Vector3 position = _pos;
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
-  double scale = 2.0 * _life;
-  double alphaValue = _life;
+  float scale = 2.0 * _life;
+  float alphaValue = _life;
 
   glColor4f(0.6, 0.2, 0.1, alphaValue);
   glTexCoord2i(0, 0);
@@ -393,13 +386,13 @@ void ReceiverBuilding::RenderUnprocessedSpirit_basic(const Vector3& _pos, double
   glVertex3dv((position - camRight * 1 * scale).GetData());
 }
 
-void ReceiverBuilding::RenderUnprocessedSpirit_detail(const Vector3& _pos, double _life)
+void ReceiverBuilding::RenderUnprocessedSpirit_detail(const Vector3& _pos, float _life)
 {
   Vector3 position = _pos;
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
-  double scale = 2.0 * _life;
-  double alphaValue = _life;
+  float scale = 2.0 * _life;
+  float alphaValue = _life;
 
   glColor4f(0.6, 0.2, 0.1, alphaValue / 1.5);
   glTexCoord2i(0, 0);
@@ -429,10 +422,10 @@ void ReceiverBuilding::EndRenderUnprocessedSpirits()
 
 SpiritProcessor::SpiritProcessor()
   : ReceiverBuilding(),
-    m_timerSync(0.0),
+    m_timerSync(0.0f),
     m_numThisSecond(0),
-    m_spawnSync(0.0),
-    m_throughput(0.0)
+    m_spawnSync(0.0f),
+    m_throughput(0.0f)
 {
   m_type = TypeSpiritProcessor;
   SetShape(g_app->m_resource->GetShape("spiritprocessor.shp"));
@@ -447,9 +440,9 @@ void SpiritProcessor::Initialise(Building* _building)
 
   for (int i = 0; i < 150; ++i)
   {
-    double sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-    double sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-    double posY = syncfrand(1000.0);
+    float sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+    float sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+    float posY = syncfrand(1000.0f);
     auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
 
     auto spirit = new UnprocessedSpirit();
@@ -466,7 +459,7 @@ void SpiritProcessor::GetObjectiveCounter(UnicodeString& _dest)
   _dest = UnicodeString(result);
 }
 
-void SpiritProcessor::TriggerSpirit(double _initValue)
+void SpiritProcessor::TriggerSpirit(float _initValue)
 {
   ReceiverBuilding::TriggerSpirit(_initValue);
 
@@ -482,9 +475,9 @@ bool SpiritProcessor::Advance()
 
   m_timerSync -= SERVER_ADVANCE_PERIOD;
 
-  if (m_timerSync <= 0.0)
+  if (m_timerSync <= 0.0f)
   {
-    double newAverage = m_numThisSecond;
+    float newAverage = m_numThisSecond;
     newAverage *= 7.0;
     m_numThisSecond = 0;
     m_timerSync = 10.0;
@@ -494,7 +487,7 @@ bool SpiritProcessor::Advance()
       m_throughput = m_throughput * 0.8 + newAverage * 0.2;
   }
 
-  if (m_throughput > 50.0)
+  if (m_throughput > 50.0f)
   {
     GlobalBuilding* gb = g_app->m_globalWorld->GetBuilding(m_id.GetUniqueId(), g_app->m_locationId);
     gb->m_online = true;
@@ -519,13 +512,13 @@ bool SpiritProcessor::Advance()
   // Spawn more unprocessed spirits
 
   m_spawnSync -= SERVER_ADVANCE_PERIOD;
-  if (m_spawnSync <= 0.0)
+  if (m_spawnSync <= 0.0f)
   {
     m_spawnSync = 0.2;
 
-    double sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-    double sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-    double posY = 700.0 + syncfrand(300.0);
+    float sizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+    float sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+    float posY = 700.0 + syncfrand(300.0f);
     auto spawnPos = Vector3(FRAND(sizeX), posY, FRAND(sizeZ));
     auto spirit = new UnprocessedSpirit();
     spirit->m_pos = spawnPos;
@@ -535,7 +528,7 @@ bool SpiritProcessor::Advance()
   return ReceiverBuilding::Advance();
 }
 
-void SpiritProcessor::Render(double _predictionTime)
+void SpiritProcessor::Render(float _predictionTime)
 {
   ReceiverBuilding::Render(_predictionTime);
 
@@ -543,7 +536,7 @@ void SpiritProcessor::Render(double _predictionTime)
   //g_gameFont.DrawText3DCentre( m_pos + Vector3(0,200,0), 10.0, "Throughput    : %2.2", m_throughput );    
 }
 
-void SpiritProcessor::RenderAlphas(double _predictionTime)
+void SpiritProcessor::RenderAlphas(float _predictionTime)
 {
 #ifdef USE_DIRECT3D
   // don't reflect us in water
@@ -567,7 +560,7 @@ void SpiritProcessor::RenderAlphas(double _predictionTime)
         Vector3 pos = spirit->m_pos;
         pos += spirit->m_vel * _predictionTime;
         pos += spirit->m_hover * _predictionTime;
-        double life = spirit->GetLife();
+        float life = spirit->GetLife();
         RenderUnprocessedSpirit( pos, life );
     }
 #else
@@ -578,7 +571,7 @@ void SpiritProcessor::RenderAlphas(double _predictionTime)
     Vector3 pos = spirit->m_pos;
     pos += spirit->m_vel * _predictionTime;
     pos += spirit->m_hover * _predictionTime;
-    double life = spirit->GetLife();
+    float life = spirit->GetLife();
     RenderUnprocessedSpirit_basic(pos, life);
   }
   glEnd();
@@ -593,7 +586,7 @@ void SpiritProcessor::RenderAlphas(double _predictionTime)
       Vector3 pos = spirit->m_pos;
       pos += spirit->m_vel * _predictionTime;
       pos += spirit->m_hover * _predictionTime;
-      double life = spirit->GetLife();
+      float life = spirit->GetLife();
       RenderUnprocessedSpirit_detail(pos, life);
     }
     glEnd();
@@ -629,8 +622,8 @@ ReceiverSpiritSpawner::ReceiverSpiritSpawner()
 
 bool ReceiverSpiritSpawner::Advance()
 {
-  if (syncfrand(10.0) < 1.0)
-    TriggerSpirit(0.0);
+  if (syncfrand(10.0f) < 1.0f)
+    TriggerSpirit(0.0f);
 
   return ReceiverBuilding::Advance();
 }
@@ -651,7 +644,7 @@ SpiritReceiver::SpiritReceiver()
   constexpr char headMarkerName[] = "MarkerHead";
   m_headMarker = m_shape->m_rootFragment->LookupMarker(headMarkerName);
   ASSERT_TEXT(m_headMarker, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", headMarkerName,
-                   m_shape->m_name);
+              m_shape->m_name);
 
   for (int i = 0; i < SPIRITRECEIVER_NUMSTATUSMARKERS; ++i)
   {
@@ -665,7 +658,7 @@ SpiritReceiver::SpiritReceiver()
   constexpr char spiritLinkName[] = "MarkerSpiritLink";
   m_spiritLink = m_headShape->m_rootFragment->LookupMarker(spiritLinkName);
   ASSERT_TEXT(m_spiritLink, "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritLinkName,
-                   m_headShape->m_name);
+              m_headShape->m_name);
 }
 
 void SpiritReceiver::Initialise(Building* _template)
@@ -679,13 +672,13 @@ void SpiritReceiver::Initialise(Building* _template)
 
 bool SpiritReceiver::Advance()
 {
-  double fractionOccupied = static_cast<double>(GetNumPortsOccupied()) / static_cast<double>(GetNumPorts());
+  float fractionOccupied = static_cast<float>(GetNumPortsOccupied()) / static_cast<float>(GetNumPorts());
 
   //
   // Search for spirits nearby
 
   SpiritProcessor* processor = GetSpiritProcessor();
-  if (processor && fractionOccupied > 0.0)
+  if (processor && fractionOccupied > 0.0f)
   {
     for (int i = 0; i < processor->m_floatingSpirits.Size(); ++i)
     {
@@ -693,26 +686,26 @@ bool SpiritReceiver::Advance()
       if (spirit->m_state == UnprocessedSpirit::StateUnprocessedFloating)
       {
         Vector3 themToUs = (m_pos - spirit->m_pos);
-        double distance = themToUs.Mag();
+        float distance = themToUs.Mag();
         Vector3 targetPos = m_pos;
-        if (distance < 100.0)
+        if (distance < 100.0f)
         {
-          double fraction = 1.0 - distance / 100.0;
+          float fraction = 1.0 - distance / 100.0;
           targetPos += Vector3(0, 100.0 * fraction, 0);
           themToUs = targetPos - spirit->m_pos;
           distance = themToUs.Mag();
         }
 
-        if (distance < 10.0)
+        if (distance < 10.0f)
         {
           processor->m_floatingSpirits.RemoveData(i);
           delete spirit;
           --i;
-          TriggerSpirit(0.0);
+          TriggerSpirit(0.0f);
         }
-        else if (distance < 200.0)
+        else if (distance < 200.0f)
         {
-          double fraction = 1.0 - distance / 200.0;
+          float fraction = 1.0 - distance / 200.0;
           fraction *= fractionOccupied;
           themToUs.SetLength(20.0 * fraction);
           spirit->m_vel += themToUs * SERVER_ADVANCE_PERIOD;
@@ -724,7 +717,7 @@ bool SpiritReceiver::Advance()
   return ReceiverBuilding::Advance();
 }
 
-void SpiritReceiver::Render(double _predictionTime)
+void SpiritReceiver::Render(float _predictionTime)
 {
   if (g_app->m_editing)
   {
@@ -774,7 +767,7 @@ void SpiritReceiver::RenderPorts()
       char name[64];
       sprintf(name, "MarkerStatus0%d", i + 1);
       ASSERT_TEXT(m_statusMarkers[i], "SpiritReceiver: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", name,
-                       m_shape->m_name);
+                  m_shape->m_name);
     }
 
     Matrix34 worldMat = m_statusMarkers[i]->GetWorldMatrix(rootMat);
@@ -782,16 +775,16 @@ void SpiritReceiver::RenderPorts()
     //
     // Render the status light
 
-    double size = 6.0;
+    float size = 6.0;
     Vector3 camR = g_app->m_camera->GetRight() * size;
     Vector3 camU = g_app->m_camera->GetUp() * size;
 
     Vector3 statusPos = worldMat.pos;
 
     if (GetPortOccupant(i).IsValid())
-      glColor4f(0.3, 1.0, 0.3, 1.0);
+      glColor4f(0.3, 1.0, 0.3, 1.0f);
     else
-      glColor4f(1.0, 0.3, 0.3, 1.0);
+      glColor4f(1.0, 0.3, 0.3, 1.0f);
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 0);
@@ -812,13 +805,13 @@ void SpiritReceiver::RenderPorts()
   glEnable(GL_CULL_FACE);
 }
 
-void SpiritReceiver::RenderAlphas(double _predictionTime)
+void SpiritReceiver::RenderAlphas(float _predictionTime)
 {
   ReceiverBuilding::RenderAlphas(_predictionTime);
 
   //RenderHitCheck();
 
-  double fractionOccupied = static_cast<double>(GetNumPortsOccupied()) / static_cast<double>(GetNumPorts());
+  float fractionOccupied = static_cast<float>(GetNumPortsOccupied()) / static_cast<float>(GetNumPorts());
 }
 
 // ****************************************************************************
@@ -830,10 +823,10 @@ UnprocessedSpirit::UnprocessedSpirit()
 {
   m_state = StateUnprocessedFalling;
 
-  m_positionOffset = syncfrand(10.0);
-  m_xaxisRate = syncfrand(2.0);
-  m_yaxisRate = syncfrand(2.0);
-  m_zaxisRate = syncfrand(2.0);
+  m_positionOffset = syncfrand(10.0f);
+  m_xaxisRate = syncfrand(2.0f);
+  m_yaxisRate = syncfrand(2.0f);
+  m_zaxisRate = syncfrand(2.0f);
 
   m_timeSync = GetNetworkTime();
 }
@@ -843,23 +836,23 @@ bool UnprocessedSpirit::Advance()
   m_vel *= 0.9;
 
   //
-  // Make me double around slowly
+  // Make me float around slowly
 
   m_positionOffset += SERVER_ADVANCE_PERIOD;
-  m_xaxisRate += syncsfrand(1.0);
-  m_yaxisRate += syncsfrand(1.0);
-  m_zaxisRate += syncsfrand(1.0);
-  if (m_xaxisRate > 2.0)
+  m_xaxisRate += syncsfrand(1.0f);
+  m_yaxisRate += syncsfrand(1.0f);
+  m_zaxisRate += syncsfrand(1.0f);
+  if (m_xaxisRate > 2.0f)
     m_xaxisRate = 2.0;
-  if (m_xaxisRate < 0.0)
+  if (m_xaxisRate < 0.0f)
     m_xaxisRate = 0.0;
-  if (m_yaxisRate > 2.0)
+  if (m_yaxisRate > 2.0f)
     m_yaxisRate = 2.0;
-  if (m_yaxisRate < 0.0)
+  if (m_yaxisRate < 0.0f)
     m_yaxisRate = 0.0;
-  if (m_zaxisRate > 2.0)
+  if (m_zaxisRate > 2.0f)
     m_zaxisRate = 2.0;
-  if (m_zaxisRate < 0.0)
+  if (m_zaxisRate < 0.0f)
     m_zaxisRate = 0.0;
   m_hover.x = sin(m_positionOffset) * m_xaxisRate;
   m_hover.y = sin(m_positionOffset) * m_yaxisRate;
@@ -869,33 +862,33 @@ bool UnprocessedSpirit::Advance()
   {
     case StateUnprocessedFalling:
     {
-      double heightAboveGround = m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
-      if (heightAboveGround > 15.0)
+      float heightAboveGround = m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
+      if (heightAboveGround > 15.0f)
       {
-        double fractionAboveGround = heightAboveGround / 100.0;
-        fractionAboveGround = min(fractionAboveGround, 1.0);
-        m_hover.y = (-10.0 - syncfrand(10.0)) * fractionAboveGround;
+        float fractionAboveGround = heightAboveGround / 100.0f;
+        fractionAboveGround = min(fractionAboveGround, 1.0f);
+        m_hover.y = (-10.0 - syncfrand(10.0f)) * fractionAboveGround;
       }
       else
       {
         m_state = StateUnprocessedFloating;
-        m_timeSync = 30.0 + syncsfrand(30.0);
+        m_timeSync = 30.0 + syncsfrand(30.0f);
       }
       break;
     }
 
     case StateUnprocessedFloating:
       m_timeSync -= SERVER_ADVANCE_PERIOD;
-      if (m_timeSync <= 0.0)
+      if (m_timeSync <= 0.0f)
       {
         m_state = StateUnprocessedDeath;
-        m_timeSync = 10.0;
+        m_timeSync = 10.0f;
       }
       break;
 
     case StateUnprocessedDeath:
       m_timeSync -= SERVER_ADVANCE_PERIOD;
-      if (m_timeSync <= 0.0)
+      if (m_timeSync <= 0.0f)
         return true;
       break;
   }
@@ -904,11 +897,11 @@ bool UnprocessedSpirit::Advance()
 
   m_pos += m_vel * SERVER_ADVANCE_PERIOD;
   m_pos += m_hover * SERVER_ADVANCE_PERIOD;
-  double worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-  double worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-  if (m_pos.x < 0.0)
+  float worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+  float worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+  if (m_pos.x < 0.0f)
     m_pos.x = 0.0;
-  if (m_pos.z < 0.0)
+  if (m_pos.z < 0.0f)
     m_pos.z = 0.0;
   if (m_pos.x >= worldSizeX)
     m_pos.x = worldSizeX;
@@ -918,15 +911,15 @@ bool UnprocessedSpirit::Advance()
   return false;
 }
 
-double UnprocessedSpirit::GetLife()
+float UnprocessedSpirit::GetLife()
 {
   switch (m_state)
   {
     case StateUnprocessedFalling:
     {
-      double timePassed = GetNetworkTime() - m_timeSync;
-      double life = timePassed / 10.0;
-      life = min(life, 1.0);
+      float timePassed = GetNetworkTime() - m_timeSync;
+      float life = timePassed / 10.0f;
+      life = min(life, 1.0f);
       return life;
     }
 
@@ -935,10 +928,10 @@ double UnprocessedSpirit::GetLife()
 
     case StateUnprocessedDeath:
     {
-      double timeLeft = m_timeSync;
-      double life = timeLeft / 10.0;
-      life = min(life, 1.0);
-      life = max(life, 0.0);
+      float timeLeft = m_timeSync;
+      float life = timeLeft / 10.0;
+      life = min(life, 1.0f);
+      life = max(life, 0.0f);
       return life;
     }
   }
@@ -946,7 +939,7 @@ double UnprocessedSpirit::GetLife()
   return 0.0;
 }
 
-void UnprocessedSpirit::Render(double _predictionTime)
+void UnprocessedSpirit::Render(float _predictionTime)
 {
   glDisable(GL_CULL_FACE);
   glEnable(GL_BLEND);
@@ -964,12 +957,12 @@ void UnprocessedSpirit::Render(double _predictionTime)
   position += m_vel * _predictionTime;
   position += m_hover * _predictionTime;
 
-  double life = GetLife();
+  float life = GetLife();
 
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
-  double scale = 2.0 * life;
-  double alphaValue = life;
+  float scale = 2.0 * life;
+  float alphaValue = life;
 
   glColor4f(0.6, 0.2, 0.1, alphaValue);
   glBegin(GL_QUADS);

@@ -3,16 +3,11 @@
 
 class ResearchModeButton : public GameMenuButton
 {
-public:
+  public:
     ResearchModeButton()
-    : GameMenuButton( "Research" )
-    {
-    }
+      : GameMenuButton("Research") {}
 
-    void MouseUp()
-    {
-        ((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageResearch;
-    }
+    void MouseUp() { static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageResearch; }
 };
 
 #endif

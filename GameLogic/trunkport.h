@@ -1,4 +1,3 @@
-
 #ifndef _included_trunkport_h
 #define _included_trunkport_h
 
@@ -8,38 +7,35 @@
 
 class TrunkPort : public Building
 {
-public:
+  public:
     int m_targetLocationId;
-    
-    ShapeMarker *m_destination1;
-    ShapeMarker *m_destination2;
-    
-    int     m_heightMapSize;
-    Vector3 *m_heightMap;
-    double   m_openTimer;
-    int     m_populationLock;
 
-public:
+    ShapeMarker* m_destination1;
+    ShapeMarker* m_destination2;
+
+    int m_heightMapSize;
+    Vector3* m_heightMap;
+    float m_openTimer;
+    int m_populationLock;
+
     TrunkPort();
-	~TrunkPort();
+    ~TrunkPort() override;
 
-    void Initialise         ( Building *_template );
-    void SetDetail          ( int _detail );
-    bool Advance            ();
-    void Render             ( double predictionTime );
-    void RenderAlphas       ( double predictionTime );       
-    
-    bool PerformDepthSort   ( Vector3 &_centrePos );     
+    void Initialise(Building* _template) override;
+    void SetDetail(int _detail) override;
+    bool Advance() override;
+    void Render(float predictionTime) override;
+    void RenderAlphas(float predictionTime) override;
 
-    void ReprogramComplete();
+    bool PerformDepthSort(Vector3& _centrePos) override;
+
+    void ReprogramComplete() override;
     bool PopulationLocked();
 
-    void ListSoundEvents    ( LList<char *> *_list );
+    void ListSoundEvents(LList<char*>* _list);
 
-    void Read   ( TextReader *_in, bool _dynamic );     
-    void Write  ( TextWriter *_out );							
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 };
-
-
 
 #endif

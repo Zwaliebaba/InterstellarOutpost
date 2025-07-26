@@ -556,7 +556,7 @@ float GetFrequencyModifier(int positionType)
     static float s_gametimer = 1.0f;
 
     s_gametimer = s_gametimer * 0.99f + g_gameTimer.GetGameSpeed() * 0.01f;
-    float result = sqrt(max( s_gametimer, 0.01f ));
+    float result = sqrt(max(s_gametimer, 0.01f));
     return result;
   }
   return 1.0f;
@@ -775,7 +775,8 @@ void SoundInstance::ForceParameter(SoundParameter& _param, float value)
 
     case SoundParameter::LinkedToCameraDistance:
     {
-      if (g_app->m_camera) { m_pos = g_app->m_camera->GetPos() + g_app->m_camera->GetFront() * value; }
+      if (g_app->m_camera)
+        m_pos = g_app->m_camera->GetPos() + g_app->m_camera->GetFront() * value;
       break;
     }
   }

@@ -1,23 +1,23 @@
 #include "pch.h"
-#include "opengl_directx_internals.h"
+#include "water.h"
 #include "2d_array.h"
+#include "app.h"
 #include "binary_stream_readers.h"
 #include "bitmap.h"
+#include "camera.h"
 #include "debug_utils.h"
 #include "hi_res_time.h"
+#include "level_file.h"
+#include "location.h"
+#include "main.h"
 #include "math_utils.h"
+#include "net_lib.h"
 #include "ogl_extensions.h"
+#include "opengl_directx_internals.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "random_number.h"
 #include "resource.h"
-#include "water.h"
-#include "app.h"
-#include "camera.h"
-#include "level_file.h"
-#include "location.h"
-#include "main.h"
-#include "net_lib.h"
 #include "water_reflection.h"
 
 #define LIGHTMAP_TEXTURE_NAME "water_lightmap"
@@ -56,7 +56,7 @@ Water::Water()
     m_colourTable(nullptr)
 #ifdef TARGET_OS_MACOSX
 	,m_updateCount(0),
-	m_lastUpdateTime(0.0)
+	m_lastUpdateTime(0.0f)
 #endif
 {
 #ifdef USE_DIRECT3D
@@ -192,7 +192,7 @@ Water::~Water()
 
 void Water::GenerateLightMap()
 {
-  double startTime = GetHighResTime();
+  float startTime = GetHighResTime();
 
 #define MASK_SIZE 128
 
@@ -209,8 +209,8 @@ void Water::GenerateLightMap()
   // Generate basic mask image data
 
   Array2D<float> landData;
-  landData.Initialise(MASK_SIZE, MASK_SIZE, 0.0);
-  landData.SetAll(0.0);
+  landData.Initialise(MASK_SIZE, MASK_SIZE, 0.0f);
+  landData.SetAll(0.0f);
 
   for (int z = low; z < high; ++z)
   {
@@ -218,8 +218,8 @@ void Water::GenerateLightMap()
     {
       float landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue((0.0 + static_cast<float>(x)) * scaleFactorX - offX,
                                                                               (0.0 + static_cast<float>(z)) * scaleFactorZ - offZ);
-      if (landHeight > 0.0)
-        landData.PutData(x, z, 1.0);
+      if (landHeight > 0.0f)
+        landData.PutData(x, z, 1.0f);
     }
   }
 
@@ -233,14 +233,14 @@ void Water::GenerateLightMap()
     m[i] /= 5.4;
 
   Array2D<float> tempData;
-  tempData.Initialise(MASK_SIZE, MASK_SIZE, 0.0);
-  tempData.SetAll(0.0);
+  tempData.Initialise(MASK_SIZE, MASK_SIZE, 0.0f);
+  tempData.SetAll(0.0f);
   for (int z = 0; z < MASK_SIZE; ++z)
   {
     for (int x = 0; x < MASK_SIZE; ++x)
     {
       float val = landData.GetData(x, z);
-      if (NearlyEquals(val, 0.0))
+      if (NearlyEquals(val, 0.0f))
         continue;
 
       for (int i = 0; i < blurSize; ++i)
@@ -251,13 +251,13 @@ void Water::GenerateLightMap()
   //
   // Vertical blur
 
-  landData.SetAll(0.0);
+  landData.SetAll(0.0f);
   for (int z = 0; z < MASK_SIZE; ++z)
   {
     for (int x = 0; x < MASK_SIZE; ++x)
     {
       float val = tempData.GetData(x, z);
-      if (NearlyEquals(val, 0.0))
+      if (NearlyEquals(val, 0.0f))
         continue;
 
       for (int i = 0; i < blurSize; ++i)
@@ -274,7 +274,7 @@ void Water::GenerateLightMap()
     for (int z = 0; z < MASK_SIZE; ++z)
     {
       float grayVal = static_cast<float>(landData.GetData(x, z)) * 855.0;
-      if (grayVal > 255.0)
+      if (grayVal > 255.0f)
         grayVal = 255.0;
       finalImage.PutPixel(x, MASK_SIZE - z - 1, RGBAColour(grayVal, grayVal, grayVal));
     }
@@ -291,12 +291,12 @@ void Water::GenerateLightMap()
   //
   // Create the water depth map
 
-  float depthMapCellSize = (landSizeX * 2.0) / static_cast<float>(finalImage.m_height);
+  float depthMapCellSize = (landSizeX * 2.0f) / static_cast<float>(finalImage.m_height);
 
   if (m_waterDepthMap)
     delete m_waterDepthMap;
   m_waterDepthMap = new SurfaceMap2D<float>(landSizeX * 2.0, landSizeZ * 2.0, -landSizeX / 2.0, -landSizeZ / 2.0, depthMapCellSize,
-                                            depthMapCellSize, 1.0);
+                                            depthMapCellSize, 1.0f);
   //if (!g_app->m_editing)
   {
     for (int z = 0; z < finalImage.m_height; ++z)
@@ -334,7 +334,7 @@ void Water::GenerateLightMap()
         for (int dx = 0; dx < flatWaterRatio; ++dx)
         {
           float depth = m_waterDepthMap->GetData(x * flatWaterRatio + dx, z * flatWaterRatio + dz);
-          if (depth >= 1.0)		// Very deep
+          if (depth >= 1.0f)		// Very deep
             ++currentVal;
         }
       }
@@ -347,7 +347,7 @@ void Water::GenerateLightMap()
     }
   }
 
-  double totalTime = GetHighResTime() - startTime;
+  float totalTime = GetHighResTime() - startTime;
   DebugTrace("Water lightmap generation took %dms\n", static_cast<int>(totalTime * 1000));
 }
 
@@ -367,7 +367,7 @@ void Water::BuildOpenGlState()
 bool Water::IsVertNeeded(float x, float z)
 {
   float landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(x, z);
-  if (landHeight > 4.0)
+  if (landHeight > 4.0f)
     return false;
 
   // if( g_prefsManager->GetInt( "RenderWaterDetail", 1 ) == 1 ) return true;
@@ -561,7 +561,7 @@ void Water::RenderFlatWater()
   glDisable(GL_BLEND);
   glDepthMask(false);
 
-    glColor4ub(255, 255, 255, 255);
+  glColor4ub(255, 255, 255, 255);
 
   char waterFilename[256];
   sprintf(waterFilename, "terrain/%s", g_app->m_location->m_levelFile->m_waterColourFilename);
@@ -784,10 +784,10 @@ void Water::UpdateDynamicWater()
 			WaterVertex *vertex1 = &m_renderVerts[j];
 			WaterVertex *vertex2 = &m_renderVerts[j+1];
 
-			double const landSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-			double const landSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-			double const lowX = -landSizeX * 0.5;
-			double const lowZ = -landSizeZ * 0.5;
+			float const landSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+			float const landSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+			float const lowX = -landSizeX * 0.5;
+			float const lowZ = -landSizeZ * 0.5;
 			int indexX = int((vertex1->m_pos.x-(float)lowX)/m_cellSize+0.1f);
 			int indexZ = int((vertex1->m_pos.z-(float)lowZ)/m_cellSize+0.1f);
 			DEBUG_ASSERT(indexX < m_waveTableSizeX);
@@ -989,9 +989,9 @@ void Water::Render()
     glColor4ub(250, 250, 250, 100);
     float size = 100.0;
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0, 0.0);
+    glTexCoord2f(0.0, 0.0f);
     glVertex3f(0, -10.0, 0);
-    glTexCoord2f(size, 0.0);
+    glTexCoord2f(size, 0.0f);
     glVertex3f(0, -10.0, land->GetWorldSizeZ());
     glTexCoord2f(size, size);
     glVertex3f(land->GetWorldSizeX(), -10.0, land->GetWorldSizeZ());
@@ -1001,9 +1001,9 @@ void Water::Render()
     glDisable(GL_TEXTURE_2D);
     glColor4ub(250, 250, 250, 30);
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0, 0.0);
+    glTexCoord2f(0.0, 0.0f);
     glVertex3f(0, -10.0, 0);
-    glTexCoord2f(size, 0.0);
+    glTexCoord2f(size, 0.0f);
     glVertex3f(0, -10.0, land->GetWorldSizeZ());
     glTexCoord2f(size, size);
     glVertex3f(land->GetWorldSizeX(), -10.0, land->GetWorldSizeZ());
@@ -1046,7 +1046,7 @@ DWORD WINAPI Water::UpdateWaterThread(void* _self)
   auto self = static_cast<Water*>(_self);
 
   do { self->UpdateDynamicWater(); }
-  while (!self->m_terminating.Wait(1000.0 / 120.0));
+  while (!self->m_terminating.Wait(1000.0 / 120.0f));
 
   return 0;
 }

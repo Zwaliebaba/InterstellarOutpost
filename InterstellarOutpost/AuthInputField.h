@@ -3,6 +3,7 @@
 
 #include "input_field.h"
 #include "keydefs.h"
+#include "metaserver_defines.h"
 
 class AuthInputField : public InputField
 {
@@ -14,7 +15,6 @@ class AuthInputField : public InputField
 
       RGBAColour background(10, 10, 10, 255);
       RGBAColour borderA(200, 200, 200, 255);
-      RGBAColour borderB(255, 255, 255, 255);
 
       glLineWidth(1.0f);
 

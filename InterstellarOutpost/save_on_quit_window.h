@@ -3,15 +3,13 @@
 
 #include "darwinia_window.h"
 
-
 class SaveOnQuitWindow : public DarwiniaWindow
 {
-public:
-    SaveOnQuitWindow( char *_name );
+  public:
+    SaveOnQuitWindow(char* _name);
 
-    void Create();
-	void Render(bool hasFocus);
+    void Create() override;
+    void Render(bool hasFocus) override;
 };
-
 
 #endif

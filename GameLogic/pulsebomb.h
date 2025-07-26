@@ -1,51 +1,47 @@
-
 #ifndef _included_pulsebomb_h
 #define _included_pulsebomb_h
 
 #include "building.h"
 
-
 class PulseBomb : public Building
 {
-public:
-    bool    m_active;
-    double   m_scale;
-    double  m_detonateTime;
-    double   m_startTime;
+  public:
+    bool m_active;
+    float m_scale;
+    float m_detonateTime;
+    float m_startTime;
 
-    LList<int>  m_links;
+    LList<int> m_links;
 
-    bool    m_oneMinuteWarning; 
+    bool m_oneMinuteWarning;
 
     static int s_pulseBombs[NUM_TEAMS];
-    static double    s_defaultTime;
+    static float s_defaultTime;
 
-public:
     PulseBomb();
-    ~PulseBomb();
+    ~PulseBomb() override;
 
-    bool Advance    ();
+    bool Advance() override;
 
-    void Render     ( double _predictionTime );
-    void RenderAlphas( double _predictionTime );
-    void RenderCountdown( double _predictionTime );
+    void Render(float _predictionTime) override;
+    void RenderAlphas(float _predictionTime) override;
+    void RenderCountdown(float _predictionTime);
 
-    void Initialise ( Building *_template );
-    void SetDetail  ( int _detail );
+    void Initialise(Building* _template) override;
+    void SetDetail(int _detail) override;
 
-    void Destroy    ();
-    void ExplodeShape( double _fraction );
+    void Destroy();
+    void ExplodeShape(float _fraction);
 
-    void SetBuildingLink( int _buildingId );
+    void SetBuildingLink(int _buildingId) override;
 
-    void Read   ( TextReader *_in, bool _dynamic );
-    void Write  ( TextWriter *_out );	
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 
-    bool DoesSphereHit          (Vector3 const &_pos, double _radius);
-    bool DoesShapeHit           (Shape *_shape, Matrix34 _transform);
-    bool DoesRayHit             (Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                                 double _rayLen=1e10, Vector3 *_pos=NULL, Vector3 *_norm=NULL);  
-
+    bool DoesSphereHit(const Vector3& _pos, float _radius) override;
+    bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;
+    bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen = 1e10, Vector3* _pos = nullptr,
+                    Vector3* _norm = nullptr) override;
 };
 
 #endif

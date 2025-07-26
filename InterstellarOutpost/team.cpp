@@ -1,38 +1,38 @@
 #include "pch.h"
-#include "binary_stream_readers.h"
-#include "bitmap.h"
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "language_table.h"
-#include "network_stream.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "clienttoserver.h"
-#include "syncdiff.h"
-#include "soundsystem.h"
 #include "team.h"
 #include <strstream>
+#include "airstrike.h"
 #include "app.h"
+#include "binary_stream_readers.h"
+#include "bitmap.h"
 #include "camera.h"
+#include "clienttoserver.h"
+#include "darwinian.h"
+#include "debug_utils.h"
+#include "entity.h"
 #include "entity_grid.h"
 #include "gamecursor.h"
 #include "global_world.h"
+#include "gunturret.h"
+#include "hi_res_time.h"
+#include "insertion_squad.h"
+#include "language_table.h"
 #include "level_file.h"
 #include "location.h"
 #include "main.h"
 #include "multiwinia.h"
+#include "network_stream.h"
+#include "preferences.h"
+#include "profiler.h"
+#include "random_number.h"
 #include "renderer.h"
+#include "resource.h"
+#include "shape.h"
+#include "soundsystem.h"
+#include "syncdiff.h"
 #include "taskmanager.h"
 #include "unit.h"
 #include "user_input.h"
-#include "airstrike.h"
-#include "darwinian.h"
-#include "entity.h"
-#include "gunturret.h"
-#include "insertion_squad.h"
 #include "virii.h"
 #include "worldobject.h"
 
@@ -54,10 +54,6 @@ LobbyTeam::LobbyTeam()
 
 LobbyTeam::~LobbyTeam() {}
 
-// ****************************************************************************
-//  Class Team
-// ****************************************************************************
-
 // *** Constructor
 Team::Team(LobbyTeam& _lobbyTeam)
   : m_teamId(_lobbyTeam.m_teamId),
@@ -76,8 +72,8 @@ Team::Team(LobbyTeam& _lobbyTeam)
     m_futurewinianTeam(false),
     m_numDarwiniansSelected(0),
     m_newNumDarwiniansSelected(0),
-    m_selectionCircleRadius(0.0),
-    m_lastOrdersSet(0.0),
+    m_selectionCircleRadius(0.0f),
+    m_lastOrdersSet(0.0f),
     m_teamKills(0),
     m_oldKills(0),
     m_blockUnitChange(false)
@@ -113,7 +109,7 @@ void Team::Initialise()
     BitmapRGBA big(32 + 128, 512);
     big.Clear(RGBAColour(0, 0, 0));
     int destY = 0;
-    double viriiWidth = 32.0;
+    float viriiWidth = 32.0;
 
     for (int i = 0; i < 32; ++i)
     {
@@ -164,7 +160,7 @@ void Team::SelectUnit(int _unitId, int _entityId, int _buildingId)
   m_currentEntityId = _entityId;
 
   if (m_teamId == g_app->m_globalWorld->m_myTeamId)
-    g_app->m_gameCursor->BoostSelectionArrows(2.0);
+    g_app->m_gameCursor->BoostSelectionArrows(2.0f);
 
   if (m_currentUnitId == -1 && m_currentBuildingId == -1 && m_others.ValidIndex(m_currentEntityId))
   {
@@ -423,7 +419,7 @@ void Team::Advance(int _slice)
           int uniqueId = ent->m_id.GetUniqueId();
           WorldObjectId myId(m_teamId, -1, i, uniqueId);
 
-          char* entityName = Entity::GetTypeName(ent->m_type);
+          auto entityName = Entity::GetTypeName(ent->m_type);
           START_PROFILE(entityName);
 #ifdef TRACK_SYNC_RAND
           SyncRandLogText(ent->LogState("ENTITY BEFORE: "));
@@ -469,7 +465,7 @@ void Team::Render()
 
   START_PROFILE("Render Units");
 
-  double timeSinceAdvance = g_predictionTime;
+  float timeSinceAdvance = g_predictionTime;
 
   glEnable(GL_TEXTURE_2D);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
@@ -550,14 +546,14 @@ void Team::RenderSyncErrors()
   }
 }
 
-void Team::RenderVirii(double _predictionTime)
+void Team::RenderVirii(float _predictionTime)
 {
   if (m_others.Size() == 0)
     return;
 
   int lastUpdated = m_others.GetLastUpdated();
 
-  double nearPlaneStart = g_app->m_renderer->GetNearPlane();
+  float nearPlaneStart = g_app->m_renderer->GetNearPlane();
   g_app->m_camera->SetupProjectionMatrix(nearPlaneStart * 1.05, g_app->m_renderer->GetFarPlane());
 
   //
@@ -589,21 +585,20 @@ void Team::RenderVirii(double _predictionTime)
         auto virii = static_cast<Virii*>(entity);
         if (virii->IsInView())
         {
-          double rangeToCam = (virii->m_pos - g_app->m_camera->GetPos()).Mag();
+          float rangeToCam = (virii->m_pos - g_app->m_camera->GetPos()).Mag();
           int viriiDetail = 1;
-          if (entityDetail == 1 && rangeToCam > 1000.0)
+          if (entityDetail == 1 && rangeToCam > 1000.0f)
             viriiDetail = 2;
-          else if (entityDetail == 2 && rangeToCam > 1000.0)
+          else if (entityDetail == 2 && rangeToCam > 1000.0f)
             viriiDetail = 3;
-          else if (entityDetail == 2 && rangeToCam > 500.0)
+          else if (entityDetail == 2 && rangeToCam > 500.0f)
             viriiDetail = 2;
-          else if (entityDetail == 3 && rangeToCam > 1000.0)
+          else if (entityDetail == 3 && rangeToCam > 1000.0f)
             viriiDetail = 4;
-          else if (entityDetail == 3 && rangeToCam > 600.0)
+          else if (entityDetail == 3 && rangeToCam > 600.0f)
             viriiDetail = 3;
-          else
-            if (entityDetail == 3 && rangeToCam > 300.0)
-              viriiDetail = 2;
+          else if (entityDetail == 3 && rangeToCam > 300.0f)
+            viriiDetail = 2;
 
           if (i <= lastUpdated)
             virii->Render(_predictionTime, m_teamId, viriiDetail);
@@ -626,7 +621,7 @@ void Team::RenderVirii(double _predictionTime)
   g_app->m_camera->SetupProjectionMatrix(nearPlaneStart, g_app->m_renderer->GetFarPlane());
 }
 
-void Team::RenderDarwinians(double _predictionTime)
+void Team::RenderDarwinians(float _predictionTime)
 {
   if (m_others.Size() == 0)
     return;
@@ -645,14 +640,13 @@ void Team::RenderDarwinians(double _predictionTime)
   CHECK_OPENGL_STATE();
 
   int entityDetail = g_prefsManager->GetInt("RenderEntityDetail", 1);
-  double highDetailDistanceSqd = 0.0;
+  float highDetailDistanceSqd = 0.0;
   if (entityDetail <= 1)
     highDetailDistanceSqd = 99999.9;
   else if (entityDetail == 2)
     highDetailDistanceSqd = 1000.0;
-  else
-    if (entityDetail >= 3)
-      highDetailDistanceSqd = 500.0;
+  else if (entityDetail >= 3)
+    highDetailDistanceSqd = 500.0;
 
   highDetailDistanceSqd *= highDetailDistanceSqd;
 
@@ -666,10 +660,10 @@ void Team::RenderDarwinians(double _predictionTime)
         auto darwinian = static_cast<Darwinian*>(entity);
         if (darwinian->IsInView())
         {
-          double camDistSqd = (darwinian->m_pos - g_app->m_camera->GetPos()).MagSquared();
-          double highDetail = 1.0 - (camDistSqd / highDetailDistanceSqd);
-          highDetail = max(highDetail, 0.0);
-          highDetail = min(highDetail, 1.0);
+          float camDistSqd = (darwinian->m_pos - g_app->m_camera->GetPos()).MagSquared();
+          float highDetail = 1.0 - (camDistSqd / highDetailDistanceSqd);
+          highDetail = max(highDetail, 0.0f);
+          highDetail = min(highDetail, 1.0f);
 
           if (i <= lastUpdated)
             darwinian->Render(_predictionTime, highDetail);
@@ -687,7 +681,7 @@ void Team::RenderDarwinians(double _predictionTime)
   CHECK_OPENGL_STATE();
 }
 
-void Team::RenderOthers(double _predictionTime)
+void Team::RenderOthers(float _predictionTime)
 {
   int lastUpdated = m_others.GetLastUpdated();
 

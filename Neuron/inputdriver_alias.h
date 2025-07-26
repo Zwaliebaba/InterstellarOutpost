@@ -3,33 +3,30 @@
 
 #include "inputdriver.h"
 
-class AliasInputDriver : public InputDriver {
+class AliasInputDriver : public InputDriver
+{
+  public:
+    AliasInputDriver();
 
-public:
-	AliasInputDriver();
+    // Return STATE_DONE if we managed to parse these tokens, and put the parsed information
+    // into spec. Anything else means we failed.
+    InputParserState parseInputSpecification(const InputSpecTokens& tokens, InputSpec& spec) override;
 
-	// Return STATE_DONE if we managed to parse these tokens, and put the parsed information
-	// into spec. Anything else means we failed.
-	InputParserState parseInputSpecification( InputSpecTokens const &tokens,
-		                                      InputSpec &spec );
+    // Get input state. True if the input was triggered (input condition met). If true,
+    // details are placed in details.
+    bool getInput(const InputSpec& spec, InputDetails& details) override;
 
-	// Get input state. True if the input was triggered (input condition met). If true,
-	// details are placed in details.
-	bool getInput( InputSpec const &spec, InputDetails &details );
+    // This triggers a read from the input hardware and does message polling
+    void Advance() override;
 
-	// This triggers a read from the input hardware and does message polling
-	void Advance();
+    // Return a helpful error string when there's a problem
+    const std::string& getLastParseError(InputParserState state) override;
 
-	// Return a helpful error string when there's a problem
-	const std::string &getLastParseError( InputParserState state );
+    // Fill out a description of the input defined by spec
+    bool getInputDescription(const InputSpec& spec, InputDescription& desc) override;
 
-	// Fill out a description of the input defined by spec
-	bool getInputDescription( InputSpec const &spec, InputDescription &desc );
-
-	// Get the name of the driver (debuggung purposes)
-	const std::string &getName();
-
+    // Get the name of the driver (debuggung purposes)
+    const std::string& getName();
 };
-
 
 #endif // INCLUDED_INPUTDRIVER_ALIAS_H

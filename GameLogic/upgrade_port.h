@@ -1,27 +1,22 @@
 #ifndef INCLUDED_UPGRADE_PORT_H
 #define INCLUDED_UPGRADE_PORT_H
 
-
 #include "building.h"
 
-
-class UpgradePort: public Building
+class UpgradePort : public Building
 {
-public:
-	UpgradePort();
+  public:
+    UpgradePort();
 };
-
-
 
 class PrimaryUpgradePort : public Building
 {
-public:
+  public:
     int m_controlTowersOwned;
 
-public:
     PrimaryUpgradePort();
 
-    void ReprogramComplete();
+    void ReprogramComplete() override;
 };
 
 #endif

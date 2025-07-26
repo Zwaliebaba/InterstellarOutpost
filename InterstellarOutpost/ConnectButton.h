@@ -3,32 +3,27 @@
 
 class ServerConnectButton : public GameMenuButton
 {
-public:
+  public:
     ServerConnectButton()
-    :   GameMenuButton( UnicodeString() )
+      : GameMenuButton(UnicodeString()) {}
+
+    void MouseUp() override
     {
+      if (m_inactive)
+        return;
+
+      auto parent = static_cast<GameMenuWindow*>(m_parent);
+      parent->JoinServer(parent->m_serverIndex);
     }
 
-    void MouseUp()
+    void Render(int realX, int realY, bool highlighted, bool clicked) override
     {
-        if( m_inactive ) return;
-
-        GameMenuWindow *parent = (GameMenuWindow *)m_parent;
-        parent->JoinServer( parent->m_serverIndex );
-    }
-
-    void Render( int realX, int realY, bool highlighted, bool clicked )
-    {
-        GameMenuWindow *parent = (GameMenuWindow *)m_parent;
-        if( parent->m_serverPassword.Get().Length() == 0 )
-        {
-            m_inactive = true;
-        }
-        else
-        {
-            m_inactive = false;
-        }
-        GameMenuButton::Render( realX, realY, highlighted, clicked );
+      auto parent = static_cast<GameMenuWindow*>(m_parent);
+      if (parent->m_serverPassword.Get().Length() == 0)
+        m_inactive = true;
+      else
+        m_inactive = false;
+      GameMenuButton::Render(realX, realY, highlighted, clicked);
     }
 };
 

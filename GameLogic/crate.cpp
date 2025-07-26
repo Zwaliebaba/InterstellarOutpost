@@ -37,17 +37,17 @@
 int Crate::s_crates = 0;
 bool Crate::s_spaceShipUsed = false;
 
-#define CRATE_CAPTURE_TIME 2.5
+#define CRATE_CAPTURE_TIME 2.5f
 
 Crate::Crate()
   : Building(),
-    m_recountTimer(1.0),
-    m_captureTimer(0.0),
-    m_life(60.0),
-    m_bubbleTimer(100.0),
+    m_recountTimer(1.0f),
+    m_captureTimer(0.0f),
+    m_life(60.0f),
+    m_bubbleTimer(100.0f),
     m_aiTarget(nullptr),
     m_rewardId(-1),
-    m_percentCapturedSmooth(0.0)
+    m_percentCapturedSmooth(0.0f)
 {
   m_type = TypeCrate;
   SetShape(g_app->m_resource->GetShape("researchitem.shp"));
@@ -96,7 +96,7 @@ bool Crate::Advance()
 
 void Crate::AdvanceFloating()
 {
-  double groundHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
+  float groundHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
   groundHeight += 20;
 
   if (m_pos.y <= groundHeight)
@@ -111,13 +111,13 @@ void Crate::AdvanceFloating()
     return;
   }
 
-  double timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
+  float timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
 
   Vector3 oldPos = m_pos;
 
-  double speed = 40.0;
+  float speed = 40.0;
 
-  double swayDistance = 300.0;
+  float swayDistance = 300.0;
   swayDistance *= (m_pos.y / CRATE_START_HEIGHT);
 
   Vector3 targetPos = m_pos;
@@ -652,7 +652,7 @@ void Crate::AdvanceOnGround()
 {
   if (!m_aiTarget)
   {
-    m_aiTarget = static_cast<AITarget*>(Building::CreateBuilding(Building::TypeAITarget));
+    m_aiTarget = dynamic_cast<AITarget*>(CreateBuilding(TypeAITarget));
 
     AITarget targetTemplate;
     targetTemplate.m_pos = m_pos;
@@ -674,21 +674,18 @@ void Crate::AdvanceOnGround()
 
   if (m_id.GetTeamId() == currentMajority && m_id.GetTeamId() != 255) // current owner still in control, advance normally
   {
-    bool includes[NUM_TEAMS];
-    memset(includes, false, sizeof(bool) * NUM_TEAMS);
+    bool includes[NUM_TEAMS] = {};
     includes[m_id.GetTeamId()] = true;
 
     int prevIntCaptured = static_cast<int>(5.0 * m_captureTimer / CRATE_CAPTURE_TIME);
-    double amountToAdd = SERVER_ADVANCE_PERIOD * (numNearby / 100.0);
+    float amountToAdd = SERVER_ADVANCE_PERIOD * (numNearby / 100.0f);
     if (amountToAdd > 0.05)
       amountToAdd = 0.05;
     m_captureTimer += amountToAdd;
     m_captureTimer = min(m_captureTimer, CRATE_CAPTURE_TIME);
     int postIntCaptured = static_cast<int>(5.0 * m_captureTimer / CRATE_CAPTURE_TIME);
 
-    /*m_life += SERVER_ADVANCE_PERIOD;
-    m_life = min( 60.0, m_life );*/
-    m_life = 60.0;
+    m_life = 60.0f;
 
     if (postIntCaptured != prevIntCaptured)
     {
@@ -705,7 +702,7 @@ void Crate::AdvanceOnGround()
 #ifndef INCLUDE_CRATES_ADVANCED
             noAdvanced = true;
 #endif
-      if (m_rewardId != -1 || syncfrand(1.0) < 0.9 || noAdvanced)
+      if (m_rewardId != -1 || syncfrand(1.0f) < 0.9 || noAdvanced)
         CaptureCrate();
       else
         RunUncapturedCrate(m_id.GetTeamId());
@@ -729,14 +726,14 @@ void Crate::AdvanceOnGround()
   {
     int prevIntCaptured = static_cast<int>(5.0 * m_captureTimer / CRATE_CAPTURE_TIME);
     m_captureTimer -= SERVER_ADVANCE_PERIOD;
-    m_captureTimer = max(0.0, m_captureTimer);
+    m_captureTimer = max(0.0f, m_captureTimer);
     int postIntCaptured = static_cast<int>(5.0 * m_captureTimer / CRATE_CAPTURE_TIME);
 
     if (postIntCaptured != prevIntCaptured)
     {
       StopCaptureSounds();
       char newSound[256];
-      sprintf(newSound, "Capturing_%pc", postIntCaptured);
+      sprintf(newSound, "Capturing_%dpc", postIntCaptured);
       g_app->m_soundSystem->TriggerBuildingEvent(this, newSound);
     }
 
@@ -761,9 +758,9 @@ void Crate::AdvanceOnGround()
     {
       // if no one is trying to capture us, start to decay
       m_life -= SERVER_ADVANCE_PERIOD;
-      if (m_life <= 0.0)
+      if (m_life <= 0.0f)
       {
-        if (m_captureTimer <= 0.0)
+        if (m_captureTimer <= 0.0f)
         {
           //RunUncapturedCrate( g_app->m_location->GetMonsterTeamId() );
           m_destroyed = true;
@@ -849,7 +846,7 @@ int Crate::RecalculateOwnership(int& _num)
   }
 }
 
-double Crate::GetPercentCaptured()
+float Crate::GetPercentCaptured()
 {
   if (m_id.GetTeamId() == 255)
     return 0.0;
@@ -857,10 +854,10 @@ double Crate::GetPercentCaptured()
   return (m_captureTimer / CRATE_CAPTURE_TIME);
 }
 
-void Crate::Render(double _predictionTime)
+void Crate::Render(float _predictionTime)
 {
   Vector3 rotateAround = g_upVector;
-  rotateAround.RotateAroundX(g_gameTime * 1.0);
+  rotateAround.RotateAroundX(g_gameTime * 1.0f);
   rotateAround.RotateAroundZ(g_gameTime * 0.7);
   rotateAround.Normalise();
 
@@ -873,7 +870,7 @@ void Crate::Render(double _predictionTime)
   m_shape->Render(0.0, mat);
 }
 
-void Crate::RenderAlphas(double _predictionTime)
+void Crate::RenderAlphas(float _predictionTime)
 {
   Building::RenderAlphas(_predictionTime);
   if (m_onGround)
@@ -882,13 +879,13 @@ void Crate::RenderAlphas(double _predictionTime)
     RenderAlphasFloating(_predictionTime);
 }
 
-void Crate::RenderAlphasOnGround(double _predictionTime)
+void Crate::RenderAlphasOnGround(float _predictionTime)
 {
   RenderBubble(_predictionTime);
   RenderGlow(_predictionTime);
 }
 
-void Crate::RenderBubble(double _predictionTime)
+void Crate::RenderBubble(float _predictionTime)
 {
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/bubble.bmp"));
@@ -904,7 +901,7 @@ void Crate::RenderBubble(double _predictionTime)
 
   if (m_onGround)
   {
-    if (m_bubbleTimer > 0.0)
+    if (m_bubbleTimer > 0.0f)
     {
       Vector3 pos = m_pos + m_vel * _predictionTime;
       Vector3 up = g_app->m_camera->GetUp();
@@ -999,7 +996,7 @@ void Crate::RenderBubble(double _predictionTime)
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 }
 
-void Crate::RenderGlow(double _predictionTime)
+void Crate::RenderGlow(float _predictionTime)
 {
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
@@ -1104,14 +1101,14 @@ void Crate::RenderGlow(double _predictionTime)
   glDisable(GL_TEXTURE_2D);
 }
 
-void Crate::RenderAlphasFloating(double _predictionTime)
+void Crate::RenderAlphasFloating(float _predictionTime)
 {
   RenderBubble(_predictionTime);
   RenderGroundMarker(_predictionTime);
   RenderGlow(_predictionTime);
 }
 
-void Crate::RenderGroundMarker(double _predictionTime)
+void Crate::RenderGroundMarker(float _predictionTime)
 {
   glEnable(GL_TEXTURE_2D);
   glEnable(GL_BLEND);
@@ -1214,16 +1211,13 @@ Vector3 Crate::PushFromObstructions(Vector3 _pos)
   if (m_onGround)
     result.y = g_app->m_location->m_landscape.m_heightMap->GetValue(result.x, result.z);
 
-  //Matrix34 transform( m_front, g_upVector, result );    
-
   //
   // Push from buildings
 
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
+  auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
 
-  for (int b = 0; b < buildings->Size(); ++b)
+    for (const auto buildingId : buildings)
   {
-    int buildingId = buildings->GetData(b);
     Building* building = g_app->m_location->GetBuilding(buildingId);
     if (building)
     {
@@ -1238,32 +1232,31 @@ Vector3 Crate::PushFromObstructions(Vector3 _pos)
         Vector3 ourPos = result;
         bPos.y = 0.0;
         ourPos.y = 0.0;
-        Vector3 pushForce = (bPos - ourPos).SetLength(2.0);
+        Vector3 pushForce = (bPos - ourPos).SetLength(2.0f);
         while (building->DoesSphereHit(result, m_radius))
         {
           result -= pushForce;
-          //result.y = g_app->m_location->m_landscape.m_heightMap->GetValue( result.x, result.z );
         }
       }
     }
   }
 
-  if (g_app->m_location->m_landscape.m_heightMap->GetValue(result.x, result.z) <= 10.0)
+  if (g_app->m_location->m_landscape.m_heightMap->GetValue(result.x, result.z) <= 10.0f)
     result = _pos;
 
   return result;
 }
 
-bool Crate::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool Crate::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool Crate::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 
-bool Crate::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* norm)
+bool Crate::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
   return false;
 }
 
-char* Crate::GetName(int _type)
+const char* Crate::GetName(int _type)
 {
   // NOTE BY CHRIS
   // There cant be any spaces in these names
@@ -1424,8 +1417,8 @@ void Crate::GenerateTrees(Vector3 _pos)
     int id = g_app->m_location->m_buildings.PutData(newBuilding);
     treeTemplate.m_id.Set(255, UNIT_BUILDINGS, id, g_app->m_globalWorld->GenerateBuildingId());
     treeTemplate.m_pos = _pos;
-    treeTemplate.m_pos.x += syncsfrand(100.0);
-    treeTemplate.m_pos.z += syncsfrand(100.0);
+    treeTemplate.m_pos.x += syncsfrand(100.0f);
+    treeTemplate.m_pos.z += syncsfrand(100.0f);
     treeTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(treeTemplate.m_pos.x, treeTemplate.m_pos.z);
 
     newBuilding->Initialise(&treeTemplate);
@@ -1436,7 +1429,7 @@ void Crate::GenerateTrees(Vector3 _pos)
       newTree->m_height = 100;
     newTree->m_height = newTree->m_height * (1.2 - syncfrand(0.4));
     newTree->
-      SetFireAmount(-1.0); // this sets the tree to its min height, without actually being on fire and burning nearby darwinians
+      SetFireAmount(-1.0f); // this sets the tree to its min height, without actually being on fire and burning nearby darwinians
     newTree->m_spawnsRemaining = 2 + syncfrand(3);
     newTree->m_destroyable = true;
     newTree->m_spiritDropRate = 15 + syncfrand(15);
@@ -1488,8 +1481,8 @@ void Crate::GenerateEvilTrees(Vector3 _pos)
     Building* newBuilding = CreateBuilding(TypeTree);
     int id = g_app->m_location->m_buildings.PutData(newBuilding);
     Vector3 pos = _pos;
-    pos.x += syncsfrand(100.0);
-    pos.z += syncsfrand(100.0);
+    pos.x += syncsfrand(100.0f);
+    pos.z += syncsfrand(100.0f);
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     //        pos = PushFromObstructions( pos );
     if (b)
@@ -1506,7 +1499,7 @@ void Crate::GenerateEvilTrees(Vector3 _pos)
       newTree->m_height = 100;
     newTree->m_height = newTree->m_height * (1.2 - syncfrand(0.4));
     newTree->
-      SetFireAmount(-1.0); // this sets the tree to its min height, without actually being on fire and burning nearby darwinians
+      SetFireAmount(-1.0f); // this sets the tree to its min height, without actually being on fire and burning nearby darwinians
     newTree->m_spawnsRemaining = 2 + syncfrand(3);
     newTree->m_destroyable = true;
     newTree->m_evil = true;
@@ -1528,7 +1521,7 @@ WorldObjectId Crate::RunAirStrike(const Vector3& _pos, int _teamId, bool _specia
   for (int i = 0; i < numMarkers; ++i)
   {
     Vector3 targetPos = _pos;
-    targetPos += Vector3(SFRAND(100.0), 0.0, SFRAND(100.0));
+    targetPos += Vector3(SFRAND(100.0f), 0.0, SFRAND(100.0f));
     targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z);
     weaponId = g_app->m_location->ThrowWeapon(_pos, targetPos, EffectThrowableAirstrikeMarker, _teamId);
     auto marker = static_cast<AirStrikeMarker*>(g_app->m_location->m_effects[weaponId]);
@@ -1578,10 +1571,10 @@ void Crate::RunNuke(const Vector3& _pos, int _teamId)
   for (int i = 0; i < 10; ++i)
   {
     Vector3 pos(FRAND(worldX), 0.0, FRAND(worldZ));
-    while (g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) > 0.0)
+    while (g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) > 0.0f)
       pos.Set(FRAND(worldX), 0.0, FRAND(worldZ));
 
-    WorldObjectId id = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeNuke, 1, Vector3(), 0.0);
+    WorldObjectId id = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeNuke, 1, Vector3(), 0.0f);
 
     auto nuke = static_cast<Nuke*>(g_app->m_location->GetEntitySafe(id, Entity::TypeNuke));
     if (nuke)
@@ -1591,8 +1584,8 @@ void Crate::RunNuke(const Vector3& _pos, int _teamId)
         nuke->m_renderMarker = true;
       else
       {
-        targetPos.x += syncsfrand(300.0);
-        targetPos.z += syncsfrand(300.0);
+        targetPos.x += syncsfrand(300.0f);
+        targetPos.z += syncsfrand(300.0f);
       }
       targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z) - 5.0;
       nuke->m_targetPos = targetPos;
@@ -1709,7 +1702,7 @@ WorldObjectId Crate::RunGunTurret(const Vector3& _pos, int _teamId, int _turretT
   turretTemplate.m_pos = _pos;
   turretTemplate.m_state = _turretType;
 
-  auto turret = static_cast<GunTurret*>(Building::CreateBuilding(Building::TypeGunTurret));
+  auto turret = static_cast<GunTurret*>(CreateBuilding(TypeGunTurret));
   g_app->m_location->m_buildings.PutData(turret);
   turret->Initialise(&turretTemplate);
   int id = g_app->m_globalWorld->GenerateBuildingId();
@@ -1742,8 +1735,8 @@ void Crate::RunInfection(const Vector3& _pos, int _teamId)
   for (int i = 0; i < 100; ++i)
   {
     Vector3 vel = g_upVector;
-    vel += Vector3(SFRAND(1.0), FRAND(2.0), SFRAND(1.0));
-    vel.SetLength(100.0);
+    vel += Vector3(SFRAND(1.0f), FRAND(2.0f), SFRAND(1.0f));
+    vel.SetLength(100.0f);
 
     auto infection = new SpamInfection();
     infection->m_pos = _pos;
@@ -1818,13 +1811,13 @@ void Crate::RunAntNest(const Vector3& _pos, int _teamId)
   for (int i = 0; i < 2; ++i)
   {
     antHillTemplate.m_pos = _pos;
-    antHillTemplate.m_pos.x += syncsfrand(200.0);
-    antHillTemplate.m_pos.z += syncsfrand(200.0);
+    antHillTemplate.m_pos.x += syncsfrand(200.0f);
+    antHillTemplate.m_pos.z += syncsfrand(200.0f);
     antHillTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->
                                      GetValue(antHillTemplate.m_pos.x, antHillTemplate.m_pos.z);
 
-    antHillTemplate.m_front.x = syncsfrand(1.0);
-    antHillTemplate.m_front.z = syncsfrand(1.0);
+    antHillTemplate.m_front.x = syncsfrand(1.0f);
+    antHillTemplate.m_front.z = syncsfrand(1.0f);
     antHillTemplate.m_front.Normalise();
 
     antHillTemplate.m_numAntsInside = 75 - syncrand() % 25;
@@ -1836,11 +1829,11 @@ void Crate::RunAntNest(const Vector3& _pos, int _teamId)
     newBuilding->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
 
     Matrix34 mat(newBuilding->m_front, g_upVector, newBuilding->m_pos);
-    g_explosionManager.AddExplosion(newBuilding->m_shape, mat, 1.0);
+    g_explosionManager.AddExplosion(newBuilding->m_shape, mat, 1.0f);
   }
 
   // spawn a single ant to wake up the monster team, incase it hasnt been created yet
-  g_app->m_location->SpawnEntities(_pos, g_app->m_location->GetMonsterTeamId(), -1, Entity::TypeArmyAnt, 1, Vector3(), 0.0);
+  g_app->m_location->SpawnEntities(_pos, g_app->m_location->GetMonsterTeamId(), -1, Entity::TypeArmyAnt, 1, Vector3(), 0.0f);
 
   g_app->m_location->m_obstructionGrid->CalculateAll();
 
@@ -1901,9 +1894,9 @@ void Crate::RunEggs(const Vector3& _pos, int _teamId)
     Vector3 pos = _pos;
     pos.y += 20.0;
     Vector3 vel(SFRAND(1), 4.0, SFRAND(1));
-    vel.SetLength(50.0 + syncfrand(50.0));
+    vel.SetLength(50.0 + syncfrand(50.0f));
 
-    WorldObjectId eggId = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeTriffidEgg, 1, vel, 0.0);
+    WorldObjectId eggId = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeTriffidEgg, 1, vel, 0.0f);
     auto triffidEgg = static_cast<TriffidEgg*>(g_app->m_location->GetEntitySafe(eggId, Entity::TypeTriffidEgg));
     if (triffidEgg)
     {
@@ -1920,7 +1913,7 @@ void Crate::RunEggs(const Vector3& _pos, int _teamId)
 
       triffidEgg->m_spawnType = randomChance;
       triffidEgg->m_size = 1.0;
-      triffidEgg->SetTimer(4.0 + syncfrand(4.0));
+      triffidEgg->SetTimer(4.0 + syncfrand(4.0f));
       triffidEgg->m_spawnPoint = pos;
       triffidEgg->m_roamRange = 300.0;
     }
@@ -1952,10 +1945,10 @@ void Crate::RunMeteorShower(const Vector3& _pos, int _teamId)
 {
 #ifdef INCLUDE_CRATES_ADVANCED
   int numMeteors = 5 + syncrand() % 5;
-  double area = POWERUP_EFFECT_RANGE * 6.0;
+  float area = POWERUP_EFFECT_RANGE * 6.0;
 
-  double worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-  double worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+  float worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+  float worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
 
   for (int i = 0; i < numMeteors; ++i)
   {
@@ -1971,8 +1964,8 @@ void Crate::RunMeteorShower(const Vector3& _pos, int _teamId)
     targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(targetPos.x, targetPos.z) - 10.0;
 
     Vector3 pos(FRAND(worldSizeX), 1500.0, FRAND(worldSizeZ));
-    pos.y += syncfrand(500.0);
-    WorldObjectId id = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeMeteor, 1, g_zeroVector, 0.0);
+    pos.y += syncfrand(500.0f);
+    WorldObjectId id = g_app->m_location->SpawnEntities(pos, _teamId, -1, Entity::TypeMeteor, 1, g_zeroVector, 0.0f);
     auto m = static_cast<Meteor*>(g_app->m_location->GetEntitySafe(id, Entity::TypeMeteor));
     if (m)
       m->m_targetPos = targetPos;
@@ -1999,8 +1992,8 @@ void Crate::RunDarwinians(const Vector3& _pos, int _teamId)
   for (int i = 0; i < num; ++i)
   {
     Vector3 vel = g_upVector + Vector3(SFRAND(1), 0.0, SFRAND(1));
-    vel.SetLength(10.0 + syncfrand(20.0));
-    WorldObjectId id = g_app->m_location->SpawnEntities(_pos, _teamId, -1, Entity::TypeDarwinian, 1, vel, 0.0, 0.0);
+    vel.SetLength(10.0 + syncfrand(20.0f));
+    WorldObjectId id = g_app->m_location->SpawnEntities(_pos, _teamId, -1, Entity::TypeDarwinian, 1, vel, 0.0, 0.0f);
     Entity* entity = g_app->m_location->GetEntity(id);
     entity->m_front.y = 0.0;
     entity->m_front.Normalise();
@@ -2064,7 +2057,7 @@ void Crate::RunExtinguisher(const Vector3& _pos, int _teamId)
       auto tree = static_cast<Tree*>(g_app->m_location->m_buildings[i]);
       if (tree->m_type == TypeTree)
       {
-        if ((tree->m_pos - _pos).Mag() <= POWERUP_EFFECT_RANGE * 2.0)
+        if ((tree->m_pos - _pos).Mag() <= POWERUP_EFFECT_RANGE * 2.0f)
         {
           if (tree->IsOnFire())
             tree->SetFireAmount(-tree->GetFireAmount());
@@ -2079,16 +2072,16 @@ void Crate::RunExtinguisher(const Vector3& _pos, int _teamId)
     if (i > 100)
       col.Set(255, 255, 255, 200);
     Vector3 pos = _pos;
-    pos.x += sfrand(POWERUP_EFFECT_RANGE * 4.0);
-    pos.z += sfrand(POWERUP_EFFECT_RANGE * 4.0);
-    while ((pos - _pos).Mag() > POWERUP_EFFECT_RANGE * 2.0)
+    pos.x += sfrand(POWERUP_EFFECT_RANGE * 4.0f);
+    pos.z += sfrand(POWERUP_EFFECT_RANGE * 4.0f);
+    while ((pos - _pos).Mag() > POWERUP_EFFECT_RANGE * 2.0f)
     {
       pos = _pos;
-      pos.x += sfrand(POWERUP_EFFECT_RANGE * 4.0);
-      pos.z += sfrand(POWERUP_EFFECT_RANGE * 4.0);
+      pos.x += sfrand(POWERUP_EFFECT_RANGE * 4.0f);
+      pos.z += sfrand(POWERUP_EFFECT_RANGE * 4.0f);
     }
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
-    double size = 50.0 + frand(100.0);
+    float size = 50.0 + frand(100.0f);
     g_app->m_particleSystem->CreateParticle(pos, g_upVector * 10.0, Particle::TypeFire, size, col);
   }
 }
@@ -2210,11 +2203,11 @@ void Crate::RunSpaceShip()
   int worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
   int worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
 
-  while (g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) < 10.0)
+  while (g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) < 10.0f)
     pos.Set(FRAND(worldSizeX), 5000.0, FRAND(worldSizeZ));
 
   g_app->m_location->SpawnEntities(pos, g_app->m_location->GetFuturewinianTeamId(), -1, Entity::TypeSpaceShip, 1, g_zeroVector,
-                                   0.0);
+                                   0.0f);
 
   g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("crate_message_spaceship"));
 
@@ -2232,15 +2225,15 @@ void Crate::RunTriffids(const Vector3& _pos, int _teamId)
   {
     Triffid triffidTemplate;
     triffidTemplate.m_pos = _pos;
-    triffidTemplate.m_pos.x += syncsfrand(50.0);
-    triffidTemplate.m_pos.z += syncsfrand(50.0);
+    triffidTemplate.m_pos.x += syncsfrand(50.0f);
+    triffidTemplate.m_pos.z += syncsfrand(50.0f);
     triffidTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->
                                      GetValue(triffidTemplate.m_pos.x, triffidTemplate.m_pos.z);
 
     triffidTemplate.m_pitch = 0.6 + syncfrand(0.6);
-    triffidTemplate.m_force = 60.0 + syncfrand(60.0);
+    triffidTemplate.m_force = 60.0 + syncfrand(60.0f);
     triffidTemplate.m_variance = syncfrand(0.5);
-    triffidTemplate.m_reloadTime = 40.0 + syncfrand(60.0);
+    triffidTemplate.m_reloadTime = 40.0 + syncfrand(60.0f);
 
     triffidTemplate.m_front = (triffidTemplate.m_pos - _pos).Normalise();
 
@@ -2251,7 +2244,7 @@ void Crate::RunTriffids(const Vector3& _pos, int _teamId)
         triffidTemplate.m_spawn[s] = false;
     }
 
-    auto triffid = static_cast<Triffid*>(Building::CreateBuilding(Building::TypeTriffid));
+    auto triffid = static_cast<Triffid*>(CreateBuilding(TypeTriffid));
     triffid->Initialise(&triffidTemplate);
     int id = g_app->m_location->m_buildings.PutData(triffid);
     triffid->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
@@ -2278,8 +2271,8 @@ void Crate::RunSlowDownTime()
   if (g_app->m_multiwinia->GameOver())
     return;
 
-  double newSpeed = 0.2 + syncfrand(0.2);
-  g_gameTimer.RequestSpeedChange(newSpeed, 0.05, 15.0);
+  float newSpeed = 0.2 + syncfrand(0.2);
+  g_gameTimer.RequestSpeedChange(newSpeed, 0.05, 15.0f);
 
   g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("crate_message_slowdown"));
 #endif
@@ -2291,8 +2284,8 @@ void Crate::RunSpeedUpTime()
   if (g_app->m_multiwinia->GameOver())
     return;
 
-  double newSpeed = 1.3 + syncfrand(0.7);
-  g_gameTimer.RequestSpeedChange(newSpeed, 0.05, 15.0);
+  float newSpeed = 1.3 + syncfrand(0.7);
+  g_gameTimer.RequestSpeedChange(newSpeed, 0.05, 15.0f);
 
   g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("crate_message_speedup"));
 #endif
@@ -2303,7 +2296,7 @@ void Crate::RunTheBeast(const Vector3& _pos)
   Portal portalTemplate;
   portalTemplate.m_pos = _pos;
 
-  auto portal = static_cast<Portal*>(Building::CreateBuilding(Building::TypePortal));
+  auto portal = static_cast<Portal*>(CreateBuilding(TypePortal));
   portal->Initialise(&portalTemplate);
   int id = g_app->m_location->m_buildings.PutData(portal);
   portal->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
@@ -2312,29 +2305,9 @@ void Crate::RunTheBeast(const Vector3& _pos)
   g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("crate_message_thebeast"));
 }
 
-void Crate::ListSoundEvents(LList<char*>* _list)
-{
-  Building::ListSoundEvents(_list);
+char* HashDouble(float value, char* buffer);
 
-  _list->PutData("Falling");
-  _list->PutData("Land");
-  _list->PutData("BeginCapture");
-
-  for (int i = 0; i < 5; ++i)
-  {
-    char name[256];
-    sprintf(name, "Capturing_%dpc", i * 20);
-    _list->PutData(_strdup(name));
-  }
-
-  _list->PutData("Captured");
-  _list->PutData("LostCapture");
-  _list->PutData("Expired");
-}
-
-char* HashDouble(double value, char* buffer);
-
-char* Crate::LogState(char* _message)
+char* Crate::LogState(const char* _message)
 {
   static char s_result[1024];
 

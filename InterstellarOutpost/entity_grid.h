@@ -3,10 +3,8 @@
 
 #include "globals.h"
 
-
 class EntityGridCell;
 class WorldObjectId;
-
 
 // ****************************************************************************
 //  Class EntityGrid
@@ -14,64 +12,59 @@ class WorldObjectId;
 
 class EntityGrid
 {
-private:
-    std::vector<WorldObjectId> m_neighbours;
-	EntityGridCell      *m_cells[NUM_TEAMS];
-	
-    int                 m_numCellsX;
-	int                 m_numCellsZ;
-    double               m_cellSizeX;
-    double               m_cellSizeZ;
-    double               m_cellSizeXRecip; // 1/m_cellSizeX
-    double               m_cellSizeZRecip;
+  std::vector<WorldObjectId> m_neighbours;
+  EntityGridCell* m_cells[NUM_TEAMS];
 
-	EntityGridCell      *GetCell(double _worldX, double _worldZ, int _team);
-	EntityGridCell      *GetCell(int _indexX, int _indexZ, int _team);
+  int m_numCellsX;
+  int m_numCellsZ;
+  float m_cellSizeX;
+  float m_cellSizeZ;
+  float m_cellSizeXRecip; // 1/m_cellSizeX
+  float m_cellSizeZRecip;
 
-    void                EnsureMaxNeighbours( std::vector<WorldObjectId> &_neighbours, int _maxNeighbours );
-    
-public:
-	EntityGrid(double _cellSizeX, double _cellSizeZ);
-	~EntityGrid();
+  EntityGridCell* GetCell(float _worldX, float _worldZ, int _team);
+  EntityGridCell* GetCell(int _indexX, int _indexZ, int _team);
 
-	int GetGridIndexX   (double _worldX);
-    int GetGridIndexZ   (double _worldZ);
+  void EnsureMaxNeighbours(std::vector<WorldObjectId>& _neighbours, int _maxNeighbours);
 
-	int GetNumCellsX	();
-	int GetNumCellsZ	();
+  public:
+    EntityGrid(float _cellSizeX, float _cellSizeZ);
+    ~EntityGrid();
 
-    void AddObject      (WorldObjectId _objectID, double _worldX, double _worldZ, double _radius );
-    void RemoveObject   (WorldObjectId _objectID, double _worldX, double _worldZ, double _radius );
-    void UpdateObject   (WorldObjectId _objectId, double _oldWorldX, double _oldWorldZ,
-                                             double _newWorldX, double _newWorldZ,
-                                             double _radius );
+    int GetGridIndexX(float _worldX);
+    int GetGridIndexZ(float _worldZ);
 
-    void GetNeighbours          (std::vector<WorldObjectId> &_neighbours, double _worldX, double _worldZ, double _range, 
-								 int *_numFound, bool _includeTeam[NUM_TEAMS] );
+    int GetNumCellsX();
+    int GetNumCellsZ();
 
-    void GetNeighbours          (std::vector<WorldObjectId> &_neighbours, double _worldX, double _worldZ, double _range, 
-                                 int *_numFound);
+    void AddObject(WorldObjectId _objectID, float _worldX, float _worldZ, float _radius);
+    void RemoveObject(WorldObjectId _objectID, float _worldX, float _worldZ, float _radius);
+    void UpdateObject(WorldObjectId _objectId, float _oldWorldX, float _oldWorldZ, float _newWorldX, float _newWorldZ,
+                      float _radius);
 
-    void GetEnemies             (std::vector<WorldObjectId> &_neighbours, double _worldX, double _worldZ, double _range,
-                                 int *_numFound, unsigned char _myTeam);
+    void GetNeighbours(std::vector<WorldObjectId>& _neighbours, float _worldX, float _worldZ, float _range, int* _numFound,
+                       bool _includeTeam[NUM_TEAMS]);
 
-	WorldObjectId GetBestEnemy  (double _worldX, double _worldZ, 
-								 double _minRange, double _maxRange, unsigned char _myTeam);
+    void GetNeighbours(std::vector<WorldObjectId>& _neighbours, float _worldX, float _worldZ, float _range, int* _numFound);
 
-    void GetFriends             (std::vector<WorldObjectId> &_neighbours, double _worldX, double _worldZ, double _range,
-                                 int *_numFound, unsigned char _myTeam);
+    void GetEnemies(std::vector<WorldObjectId>& _neighbours, float _worldX, float _worldZ, float _range, int* _numFound,
+                    unsigned char _myTeam);
 
-    int GetNumNeighbours        (double _worldX, double _worldZ, double _range, bool _includeTeam[NUM_TEAMS] );    // fast
-    int GetNumEnemies           (double _worldX, double _worldZ, double _range, unsigned char _myTeam );           // fast
-    int GetNumFriends           (double _worldX, double _worldZ, double _range, unsigned char _myTeam );           // fast
-    
-    bool AreNeighboursPresent   (double _worldX, double _worldZ, double _range);                                   // very fast
-    bool AreNeighboursPresent   (double _worldX, double _worldZ, double _range, bool _includeTeam[NUM_TEAMS] );    // very fast
-    bool AreEnemiesPresent      (double _worldX, double _worldZ, double _range, unsigned char _myTeam );           // very fast
-    bool AreFriendsPresent      (double _worldX, double _worldZ, double _range, unsigned char _myTeam );           // very fast
+    WorldObjectId GetBestEnemy(float _worldX, float _worldZ, float _minRange, float _maxRange, unsigned char _myTeam);
 
-    void Render ();
+    void GetFriends(std::vector<WorldObjectId>& _neighbours, float _worldX, float _worldZ, float _range, int* _numFound,
+                    unsigned char _myTeam);
+
+    int GetNumNeighbours(float _worldX, float _worldZ, float _range, bool _includeTeam[NUM_TEAMS]);    // fast
+    int GetNumEnemies(float _worldX, float _worldZ, float _range, unsigned char _myTeam);           // fast
+    int GetNumFriends(float _worldX, float _worldZ, float _range, unsigned char _myTeam);           // fast
+
+    bool AreNeighboursPresent(float _worldX, float _worldZ, float _range);                                   // very fast
+    bool AreNeighboursPresent(float _worldX, float _worldZ, float _range, bool _includeTeam[NUM_TEAMS]);    // very fast
+    bool AreEnemiesPresent(float _worldX, float _worldZ, float _range, unsigned char _myTeam);           // very fast
+    bool AreFriendsPresent(float _worldX, float _worldZ, float _range, unsigned char _myTeam);           // very fast
+
+    void Render();
 };
-
 
 #endif

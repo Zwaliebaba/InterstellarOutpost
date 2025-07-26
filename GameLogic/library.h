@@ -1,4 +1,3 @@
-
 #ifndef _included_library_h
 #define _included_library_h
 
@@ -6,18 +5,14 @@
 
 #include "global_world.h"
 
-
-
 class Library : public Building
 {
-public:
+  public:
     bool m_scrollSpawned[GlobalResearch::NumResearchItems];
-    
-public:
+
     Library();
 
-    bool Advance();
+    bool Advance() override;
 };
-
 
 #endif

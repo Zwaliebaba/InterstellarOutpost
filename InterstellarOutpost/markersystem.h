@@ -25,9 +25,9 @@ class MarkerSystem
     void RenderCompass(float screenX, float screenY, float screenDX, float screenDY, float size, float alpha);
     void RenderCompassEmpty(float screenX, float screenY, float screenDX, float screenDY, float size, float alpha);
     void RenderColourCircle(float screenX, float screenY, float screenDX, float screenDY, float size, RGBAColour colour,
-                            float percent = 1.0);
-    void RenderIcon(float screenX, float screenY, float screenDX, float screenDY, float size, char* iconFilename, RGBAColour colour,
-                    float rotation = 0.0f);
+                            float percent = 1.0f);
+    void RenderIcon(float screenX, float screenY, float screenDX, float screenDY, float size, const char* iconFilename,
+                    const RGBAColour& colour, float rotation = 0.0f);
 
     void CalculateScreenBox(float screenX, float screenY, float screenDX, float screenDY, float size, float& minX, float& minY,
                             float& maxX, float& maxY);
@@ -80,8 +80,8 @@ class LocationMarker
     bool m_fromCrate;
     bool m_active;
     bool m_hasBeenSeen;
-    double m_onscreenTimer;
-    double m_birthTime;
+    float m_onscreenTimer;
+    float m_birthTime;
     float m_rotation;
 
     LocationMarker();

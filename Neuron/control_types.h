@@ -1,21 +1,18 @@
 #ifndef INCLUDED_CONTROL_TYPES_H
 #define INCLUDED_CONTROL_TYPES_H
 
-
-typedef int controltype_t;
-
+using controltype_t = int;
 
 // If you change this, you must also change the actions in control_bindings.cpp
-enum ControlType {
+enum ControlType
+{
+#define DEF_CONTROL_TYPE(x,y) Control##x,
+#include "control_types.inc"
+#undef DEF_CONTROL_TYPE
 
-	#define DEF_CONTROL_TYPE(x,y) Control##x,
-	#include "control_types.inc"
-	#undef DEF_CONTROL_TYPE
+  ControlNull,                              // This is never triggered
 
-	ControlNull,                              // This is never triggered
-
-	NumControlTypes
+  NumControlTypes
 };
-
 
 #endif // INCLUDED_CONTROL_TYPES_H

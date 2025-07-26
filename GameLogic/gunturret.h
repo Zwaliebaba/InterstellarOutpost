@@ -9,7 +9,7 @@
 #define GUNTURRET_NUMBARRELS        4
 #define GUNTURRET_OWNERSHIPTIMER    1.0
 
-#define GUNTURRET_MINRANGE          100.0 
+#define GUNTURRET_MINRANGE          100.0
 #define GUNTURRET_MAXRANGE          300.0
 #define FLAMETURRET_MINRANGE        10.0
 #define FLAMETURRET_MAXRANGE        150.0
@@ -22,120 +22,114 @@ class AITarget;
 
 class GunTurret : public Building
 {
-protected:
-    Shape           *m_turret;
-    Shape           *m_barrel;
-    ShapeMarker     *m_barrelMount;
-    ShapeMarker     *m_barrelEnd[GUNTURRET_NUMBARRELS];
-    ShapeMarker     *m_shellEject[GUNTURRET_NUMBARRELS];
-    ShapeMarker     *m_statusMarkers[GUNTURRET_NUMSTATUSMARKERS];
-    ShapeMarker     *m_scoreMarker;
+  protected:
+    Shape* m_turret;
+    Shape* m_barrel;
+    ShapeMarker* m_barrelMount;
+    ShapeMarker* m_barrelEnd[GUNTURRET_NUMBARRELS];
+    ShapeMarker* m_shellEject[GUNTURRET_NUMBARRELS];
+    ShapeMarker* m_statusMarkers[GUNTURRET_NUMSTATUSMARKERS];
+    ShapeMarker* m_scoreMarker;
 
-    Vector3         m_turretFront;
-    Vector3         m_barrelUp;
-    
-    bool            m_aiTargetCreated;
-    
-    Vector3         m_target;
-    WorldObjectId   m_targetId;
-    int             m_nextBarrel;
-    double          m_retargetTimer;
-    bool            m_targetCreated;
-    
-    double          m_health;
-    double          m_ownershipTimer;
-    double          m_hadTargetTimer;
-    double          m_stateSwitchTimer; // temp
+    Vector3 m_turretFront;
+    Vector3 m_barrelUp;
 
-    int             m_kills[NUM_TEAMS];
-    double          m_temperature;
-    double          m_overheatTimer;
+    bool m_aiTargetCreated;
 
-public:
-    int             m_state;
-    AITarget        *m_aiTarget;
+    Vector3 m_target;
+    WorldObjectId m_targetId;
+    int m_nextBarrel;
+    float m_retargetTimer;
+    bool m_targetCreated;
+
+    float m_health;
+    float m_ownershipTimer;
+    float m_hadTargetTimer;
+    float m_stateSwitchTimer; // temp
+
+    int m_kills[NUM_TEAMS];
+    float m_temperature;
+    float m_overheatTimer;
+
+  public:
+    int m_state;
+    AITarget* m_aiTarget;
 
     // used for the grenade turret
-    Vector3         m_targetPos;
-    double          m_targetRadius; 
-    double          m_targetForce;
-    double          m_targetAngle;
-    
-    bool            m_friendlyFireWarning;                      // True if firing = lots of friendly deaths
-    float           m_firedLastFrame;
-    double          m_fireTimer;
+    Vector3 m_targetPos;
+    float m_targetRadius;
+    float m_targetForce;
+    float m_targetAngle;
 
-    Vector3         m_actualTargetPos;                          // Where our barrels are actually aiming
+    bool m_friendlyFireWarning;                      // True if firing = lots of friendly deaths
+    float m_firedLastFrame;
+    float m_fireTimer;
+
+    Vector3 m_actualTargetPos;                          // Where our barrels are actually aiming
 
     enum
     {
-        GunTurretTypeStandard = 0,
-        GunTurretTypeRocket,
-        GunTurretTypeMortar,
-        GunTurretTypeFlame,
-        GunTurretTypeSubversion,
-        NumGunTurretTypes
+      GunTurretTypeStandard = 0,
+      GunTurretTypeRocket,
+      GunTurretTypeMortar,
+      GunTurretTypeFlame,
+      GunTurretTypeSubversion,
+      NumGunTurretTypes
     };
 
-protected:
+  protected:
     bool SearchForTargets();
     void SearchForRandomPos();
     void RecalculateOwnership();
 
-    bool ClearLOS( Vector3 const &_pos );
-    
-public:
+    bool ClearLOS(const Vector3& _pos);
+
+  public:
     GunTurret();
 
-    void Initialise     ( Building *_template );
-    void SetDetail      ( int _detail );
+    void Initialise(Building* _template) override;
+    void SetDetail(int _detail) override;
 
-    void ExplodeBody    ();
-    void Damage         ( double _damage );
-    bool Advance        ();
-    
-    Vector3 GetTarget   ();
+    void ExplodeBody();
+    void Damage(float _damage) override;
+    bool Advance() override;
 
-    bool IsInView       ();
-    void Render         ( double _predictionTime );
-    void RenderAlphas   ( double _predictionTime );
-    void RenderPorts    ();
+    Vector3 GetTarget();
 
-    bool DoesRayHit(Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                    double _rayLen, Vector3 *_pos, Vector3 *norm );
-    
-    void ListSoundEvents( LList<char *> *_list );
+    bool IsInView() override;
+    void Render(float _predictionTime) override;
+    void RenderAlphas(float _predictionTime) override;
+    void RenderPorts() override;
 
-    void SetTarget( Vector3 _target );
+    bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm) override;
+
+    void SetTarget(Vector3 _target);
     void PrimaryFire();
 
-    double GetReloadTime();
+    float GetReloadTime();
 
-    void RegisterKill( int killedTeamId, int numKills );
+    void RegisterKill(int killedTeamId, int numKills);
 
-    static char *GetTurretTypeName( int _type );
-    static char *GetTurretModelName( int _type );
+    static const char* GetTurretTypeName(int _type);
+    static const char* GetTurretModelName(int _type);
 
     static void SetupTeamShapes();
 
-    double GetMinRange();
-    double GetMaxRange();
+    float GetMinRange();
+    float GetMaxRange();
 
-    void Read   ( TextReader *_in, bool _dynamic );     
-    void Write  ( TextWriter *_out );	
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 };
-
 
 class GunTurretTarget : public WorldObject
 {
-public:
+  public:
     int m_buildingId;
 
-public:
-    GunTurretTarget ( int _buildingId );
-    bool Advance    ();
-    void Render     ( double _time );
+    GunTurretTarget(int _buildingId);
+    bool Advance() override;
+    void Render(float _time) override;
 };
-
 
 #endif

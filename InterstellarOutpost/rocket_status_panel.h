@@ -3,28 +3,25 @@
 
 class EscapeRocket;
 
-
-
 class RocketStatusPanel
 {
-public:
+  public:
     float m_x;
     float m_y;
     float m_w;
-    int   m_teamId;
-    
-protected:
-    double m_lastDamage;
-    double m_damageTimer;
-    double m_previousFuelLevel;
+    int m_teamId;
 
-public:
+  protected:
+    float m_lastDamage;
+    float m_damageTimer;
+    float m_previousFuelLevel;
+
+  public:
     RocketStatusPanel();
 
-    EscapeRocket *GetMyRocket();
+    EscapeRocket* GetMyRocket();
 
     void Render();
 };
-
 
 #endif

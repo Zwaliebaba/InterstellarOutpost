@@ -3,17 +3,15 @@
 
 class MultiwiniaVersusCpuButton : public GameMenuButton
 {
-public:
-	MultiwiniaVersusCpuButton() : GameMenuButton("")
-	{
+  public:
+    MultiwiniaVersusCpuButton()
+      : GameMenuButton("") {}
 
-	}
-
-    void MouseUp()
+    void MouseUp() override
     {
-        GameMenuWindow *parent = (GameMenuWindow *) m_parent;
-        parent->m_newPage = GameMenuWindow::PageGameSelect;
-        g_app->m_renderer->InitialiseMenuTransition(1.0f,1);
+      auto parent = static_cast<GameMenuWindow*>(m_parent);
+      parent->m_newPage = GameMenuWindow::PageGameSelect;
+      g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
     }
 };
 

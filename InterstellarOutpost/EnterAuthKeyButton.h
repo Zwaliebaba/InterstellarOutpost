@@ -3,26 +3,23 @@
 
 class EnterAuthkeyButton : public GameMenuButton
 {
-public:
+  public:
     EnterAuthkeyButton()
-    :   GameMenuButton( UnicodeString() )
-    {
-        m_transitionDirection = -1;
-    }
+      : GameMenuButton(UnicodeString()) { m_transitionDirection = -1; }
 
-    void MouseUp()
+    void MouseUp() override
     {
-        GameMenuButton::MouseUp();
-        GameMenuWindow *parent = (GameMenuWindow *)m_parent;
-        char authKey[256];
-        Authentication_GetKey( authKey );
-        int authStatus = Authentication_SimpleKeyCheck( authKey, METASERVER_GAMETYPE_MULTIWINIA );
+      GameMenuButton::MouseUp();
+      auto parent = static_cast<GameMenuWindow*>(m_parent);
+      char authKey[256];
+      Authentication_GetKey(authKey);
+      int authStatus = Authentication_SimpleKeyCheck(authKey, METASERVER_GAMETYPE_MULTIWINIA);
 
-        if( authStatus == AuthenticationAccepted )
-        {
-            parent->CheckNewAuthKeyStatus();
-            parent->m_newPage = GameMenuWindow::PageMain;
-        }
+      if (authStatus == AuthenticationAccepted)
+      {
+        parent->CheckNewAuthKeyStatus();
+        parent->m_newPage = GameMenuWindow::PageMain;
+      }
     }
 };
 

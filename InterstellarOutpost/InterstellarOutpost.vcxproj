@@ -1070,6 +1070,7 @@
     <ClInclude Include="AnyLevelSelectButton.h" />
     <ClInclude Include="app.h" />
     <ClInclude Include="ApplyNameButton.h" />
+    <ClInclude Include="GameTypes.h" />
     <None Include="Assets\Shaders\globals.h">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
@@ -1086,7 +1087,6 @@
     <ClInclude Include="clouds.h" />
     <ClInclude Include="ConnectButton.h" />
     <ClInclude Include="controllerunplugged_window.h" />
-    <ClInclude Include="credits_button.h" />
     <ClInclude Include="CSpectatorButton.h" />
     <ClInclude Include="DarwiniaModeButton.h" />
     <ClInclude Include="DarwiniaPlusMPButton.h" />
@@ -2786,6 +2786,9 @@
     <Media Include="Assets\Sounds\YesSir9.wav" />
     <Media Include="Assets\Sounds\YouLost2.wav" />
     <Media Include="Assets\Sounds\YouWon.wav" />
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Include="Strings\en-US\Strings.resw" />
   </ItemGroup>
   <!--
     Defining the "HasPackageAndPublishMenuAddedByProject" property here allows the Solution

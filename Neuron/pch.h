@@ -33,7 +33,6 @@
 #define APP_SYSTEM "Linux"
 #endif
 
-
 // === PICK ONE OF THESE TARGETS ===
 // === NOTE: These targets ALL refer to Multiwinia
 
@@ -63,7 +62,6 @@
 #endif
 
 // === PICK ONE OF THESE TARGETS ===
-
 
 #define    DEBUG_RENDER_ENABLED
 #define    FLOAT_NUMERICS
@@ -98,7 +96,6 @@
 
 #define     BLOCK_OLD_DARWINIA_OBJECTS
 #endif
-
 
 #ifdef TARGET_PC_PREVIEW
 #define     DARWINIA_GAMETYPE "pc-preview"
@@ -138,31 +135,31 @@
 #define    INCLUDEGAMEMODE_CAMPAIGN
 #define    INCLUDE_CRATES_BASIC
 #define    INCLUDE_CRATES_ADVANCED
-#define	   AUTHENTICATION_LEVEL	1	
+#define	   AUTHENTICATION_LEVEL	1
 
 #define    BLOCK_OLD_DARWINIA_OBJECTS
 
 //#define	   TESTBED_ENABLED
 //#define		SPECTATOR_ONLY
 //#define    RENDER_CURSOR_3D
-  //#define DUMP_DEBUG_LOG
+//#define DUMP_DEBUG_LOG
 #endif
 
 #define DARWINIA_VERSION_STRING DARWINIA_PLATFORM "-" DARWINIA_GAMETYPE "-" DARWINIA_VERSION
 
-#include <stdio.h>
 #include <math.h>
+#include <stdio.h>
 
 #define TEXTURE_EXTENSION "bmp"
 
 #if defined(TARGET_MSVC)
 #pragma warning( disable : 4244 4305 4800 4018 4996 )
 
-// Defines that will enable you to double click on a #pragma message
+// Defines that will enable you to float click on a #pragma message
 // in the Visual Studio output window.
 #define MESSAGE_LINENUMBERTOSTRING(linenumber)	#linenumber
 #define MESSAGE_LINENUMBER(linenumber)			MESSAGE_LINENUMBERTOSTRING(linenumber)
-#define MESSAGE(x) message (__FILE__ "(" MESSAGE_LINENUMBER(__LINE__) "): "x) 
+#define MESSAGE(x) message (__FILE__ "(" MESSAGE_LINENUMBER(__LINE__) "): "x)
 
 #include <crtdbg.h>
 #define snprintf _snprintf

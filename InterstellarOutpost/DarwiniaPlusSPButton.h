@@ -3,18 +3,16 @@
 
 class DarwiniaPlusSPButton : public GameMenuButton
 {
-public:
-    DarwiniaPlusSPButton( char *_iconName )
-    :   GameMenuButton( _iconName )
+  public:
+    DarwiniaPlusSPButton(char* _iconName)
+      : GameMenuButton(_iconName) {}
+
+    void MouseUp()
     {
-    }
+      GameMenuButton::MouseUp();
+      GameMenuWindow* p = static_cast<GameMenuWindow*>(m_parent);
 
-	void MouseUp()
-	{
-		GameMenuButton::MouseUp();
-		GameMenuWindow *p = (GameMenuWindow *) m_parent;
-
-		p->m_singlePlayer = true;
+      p->m_singlePlayer = true;
     }
 };
 

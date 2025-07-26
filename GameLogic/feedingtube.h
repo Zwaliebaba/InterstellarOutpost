@@ -1,46 +1,43 @@
 #ifndef _included_feedingtube_h
 #define _included_feedingtube_h
 
+#include "building.h"
 
 class FeedingTube : public Building
 {
-protected:	
-	ShapeMarker	  *m_focusMarker;
+  protected:
+    ShapeMarker* m_focusMarker;
 
-    int         m_receiverId;
-    double       m_range;
-    double       m_signal;
-    
-    Vector3     GetDishPos      ( double _predictionTime );      // Returns the position of the transmission point
-    Vector3     GetDishFront    ( double _predictionTime );      // Returns the front vector of the dish
-	Vector3		GetForwardsClippingDir( double _predictionTime, FeedingTube *_sender );// Returns a good clipping direction for signal
+    int m_receiverId;
+    float m_range;
+    float m_signal;
 
-    void RenderSignal   ( double _predictionTime, double _radius, double _alpha );
+    Vector3 GetDishPos(float _predictionTime);      // Returns the position of the transmission point
+    Vector3 GetDishFront(float _predictionTime);      // Returns the front vector of the dish
+    Vector3 GetForwardsClippingDir(float _predictionTime, FeedingTube* _sender);// Returns a good clipping direction for signal
 
+    void RenderSignal(float _predictionTime, float _radius, float _alpha);
 
-public:
+  public:
     FeedingTube();
 
-    void Initialise( Building *_template );
-    void Read( TextReader *_in, bool _dynamic );
-    void Write( TextWriter *_out );
+    void Initialise(Building* _template) override;
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 
-    bool Advance        ();
-    void Render         ( double _predictionTime );
-    void RenderAlphas   ( double _predictionTime );
+    bool Advance() override;
+    void Render(float _predictionTime) override;
+    void RenderAlphas(float _predictionTime) override;
 
-    Vector3 GetStartPoint   ();
-    Vector3 GetEndPoint     ();
+    Vector3 GetStartPoint();
+    Vector3 GetEndPoint();
 
-    int  GetBuildingLink();                 
-    void SetBuildingLink(int _buildingId);
+    int GetBuildingLink() override;
+    void SetBuildingLink(int _buildingId) override;
 
-    bool    DoesSphereHit   (Vector3 const &_pos, double _radius);
+    bool DoesSphereHit(const Vector3& _pos, float _radius) override;
 
-    void    ListSoundEvents ( LList<char *> *_list );
-    bool IsInView();
+    bool IsInView() override;
 };
-
-
 
 #endif

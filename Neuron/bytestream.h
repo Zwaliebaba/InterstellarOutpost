@@ -1,4 +1,3 @@
-
 /*
  * BYTE STREAM
  *
@@ -11,9 +10,6 @@
 #ifndef _included_bytestream_h
 #define _included_bytestream_h
 
-
-
-
 #define READ_INT(_stream)                   *((int*)_stream);                   _stream += sizeof(int);
 #define READ_FLOAT(_stream)                 *((float*)_stream);                 _stream += sizeof(float);
 #define READ_SIGNED_CHAR(_stream)			*((signed char*)_stream);           _stream += sizeof(signed char);
@@ -25,8 +21,5 @@
 #define WRITE_SIGNED_CHAR(_stream, _val)    *((signed char*)_stream) = _val;    _stream += sizeof(signed char);
 #define WRITE_UNSIGNED_CHAR(_stream, _val)  *((unsigned char*)_stream) = _val;  _stream += sizeof(unsigned char);
 #define WRITE_STRING(_stream, _val)         strcpy(_stream,_val);               _stream += strlen(_val);
-
-
-
 
 #endif

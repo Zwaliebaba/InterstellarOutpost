@@ -14,7 +14,7 @@ class Powerstation : public Building
     void Initialise(Building* _template) override;
 
     bool Advance() override;
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 
     int GetBuildingLink() override;
     void SetBuildingLink(int _buildingId) override;

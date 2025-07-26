@@ -6,13 +6,14 @@
 #include "resource.h"
 #include "text_renderer.h"
 
-#include "text_stream_readers.h"
 #include "text_file_writer.h"
+#include "text_stream_readers.h"
 
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
 #include "explosion.h"
+#include "landscape.h"
 #include "level_file.h"
 #include "location.h"
 #include "main.h"
@@ -21,467 +22,471 @@
 #include "renderer.h"
 #include "resource.h"
 #include "team.h"
-#include "landscape.h"
 #include "unit.h"
 
-#include "darwinian.h"
 #include "portal.h"
+#include "darwinian.h"
 #include "shaman.h"
 #include "tentacle.h"
 #include "triffid.h"
 
 Portal::Portal()
-:   Building(),
-    m_portalRadius(0.0),
-    //m_portalHeightModifier(0.0),
+  : Building(),
     m_finalSummonState(SummonStatePortalExpand),
-    m_explosionTimer(0.0)
+    //m_portalHeightModifier(0.0f),
+    m_portalRadius(0.0f),
+    m_explosionTimer(0.0f)
 {
-    m_type = Building::TypePortal;
-    //SetShape( g_app->m_resource->GetShape("portal.shp") );
+  m_type = TypePortal;
+  //SetShape( g_app->m_resource->GetShape("portal.shp") );
 
-//    memset( m_vunerable, false, sizeof(bool) * NUM_TEAMS );
- //   memset( m_summonType, Entity::TypeInvalid, sizeof(int) * NUM_TEAMS );
+  //    memset( m_vunerable, false, sizeof(bool) * NUM_TEAMS );
+  //   memset( m_summonType, Entity::TypeInvalid, sizeof(int) * NUM_TEAMS );
   //  memset( m_souls, 0, sizeof(int) * NUM_TEAMS );
 }
 
 bool Portal::Advance()
 {
-    if( m_finalSummonState > SummonStateInactive )
-    {
-        AdvanceFinalSummon();
-    }
+  if (m_finalSummonState > SummonStateInactive)
+    AdvanceFinalSummon();
 
-    bool dead = Building::Advance();
-    if( dead )
-    {
-        g_app->m_location->AddBurnPatch( m_pos, m_portalRadius * 2.0 );
-    }
+  bool dead = Building::Advance();
+  if (dead)
+    g_app->m_location->AddBurnPatch(m_pos, m_portalRadius * 2.0f);
 
-    return dead;
+  return dead;
 }
 
 void Portal::AdvanceFinalSummon()
 {
-    switch( m_finalSummonState )
-    {
-        case SummonStateLoweringPortal: AdvanceStateLowering();         break;
-        case SummonStatePortalExpand:   AdvanceStateExpanding();        break;
-        case SummonStateThrash:         AdvanceStateThrashing();        break;
-        case SummonStateExplode:        AdvanceStateExploding();        break;
-        case SummonStateCoolDown:       AdvanceStateCooldown();         break;
-    }
+  switch (m_finalSummonState)
+  {
+    case SummonStateLoweringPortal:
+      AdvanceStateLowering();
+      break;
+    case SummonStatePortalExpand:
+      AdvanceStateExpanding();
+      break;
+    case SummonStateThrash:
+      AdvanceStateThrashing();
+      break;
+    case SummonStateExplode:
+      AdvanceStateExploding();
+      break;
+    case SummonStateCoolDown:
+      AdvanceStateCooldown();
+      break;
+  }
 
-    if( m_finalSummonState > SummonStateLoweringPortal )
+  if (m_finalSummonState > SummonStateLoweringPortal)
+  {
+    Vector3 centre = GetPortalCenter();
+    int numFound;
+    g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, centre.x, centre.z, m_portalRadius, &numFound);
+    for (int i = 0; i < numFound; ++i)
     {
-        Vector3 centre = GetPortalCenter();
-        int numFound;
-        g_app->m_location->m_entityGrid->GetNeighbours( s_neighbours, centre.x, centre.z, m_portalRadius, &numFound );
-        for( int i = 0; i < numFound; ++i )
-        {
-            Darwinian *d = (Darwinian *)g_app->m_location->GetEntitySafe( s_neighbours[i], Entity::TypeDarwinian );
-            if( d )
-            {
-                d->SetFire();
-            }
-        }
+      auto d = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(s_neighbours[i], Entity::TypeDarwinian));
+      if (d)
+        d->SetFire();
     }
+  }
 }
 
 void Portal::AdvanceStateLowering()
 {
-/*    m_portalHeightModifier += 1.0;
-    if( m_portalHeightModifier >= 50.0 )
-    {
-        m_finalSummonState++;
-    }*/
+  /*    m_portalHeightModifier += 1.0;
+      if( m_portalHeightModifier >= 50.0 )
+      {
+          m_finalSummonState++;
+      }*/
 }
 
 void Portal::AdvanceStateExpanding()
 {
-    m_portalRadius += 1.0;
-    if( m_portalRadius >= 100.0 )
+  m_portalRadius += 1.0;
+  if (m_portalRadius >= 100.0)
+  {
+    m_finalSummonState++;
+    m_explosionTimer = 45.0;
+
+    float degreesPerTentacle = (2 * M_PI) / NUM_TENTACLES;
+    for (int i = 0; i < NUM_TENTACLES; ++i)
     {
-        m_finalSummonState++;
-        m_explosionTimer = 45.0;
+      float degrees = -(M_PI / 2.0f) + (i * degreesPerTentacle);
 
-        double degreesPerTentacle = (2 * M_PI) / NUM_TENTACLES;
-        for( int i = 0; i < NUM_TENTACLES; ++i )
+      Vector3 pos = GetPortalCenter();
+      pos.x += cos(degrees) * (m_portalRadius - 10.0f);
+      pos.z += sin(degrees) * (m_portalRadius - 10.0f);
+
+      int num = 12;
+
+      int unitId;
+      int teamId = g_app->m_location->GetMonsterTeamId();
+      Unit* unit = g_app->m_location->m_teams[teamId]->NewUnit(Entity::TypeTentacle, num, &unitId, pos);
+      g_app->m_location->SpawnEntities(pos, teamId, unitId, Entity::TypeTentacle, num, g_zeroVector, 10.0f);
+      for (int j = 0; j < unit->m_entities.Size(); ++j)
+      {
+        auto t = static_cast<Tentacle*>(unit->m_entities[j]);
+        if (t && t->m_type == Entity::TypeTentacle)
         {
-	        double degrees = -(M_PI/2.0) + ( i * degreesPerTentacle );
+          t->SetPortalId(m_id.GetUniqueId());
 
-            Vector3 pos = GetPortalCenter();
-	        pos.x += cos(degrees) * (m_portalRadius - 10.0);
-	        pos.z += sin(degrees) * (m_portalRadius - 10.0);
-
-            int num = 12;
-
-            int unitId;
-            int teamId = g_app->m_location->GetMonsterTeamId();
-            Unit *unit = g_app->m_location->m_teams[teamId]->NewUnit( Entity::TypeTentacle, num, &unitId, pos );
-            g_app->m_location->SpawnEntities( pos, teamId, unitId, Entity::TypeTentacle, num, g_zeroVector, 10.0);
-            for( int j = 0; j < unit->m_entities.Size(); ++j )
-            {
-                Tentacle *t = (Tentacle *)unit->m_entities[j];
-                if( t && t->m_type == Entity::TypeTentacle )
-                {
-                    t->SetPortalId( m_id.GetUniqueId() );
-
-                    Matrix34 mat( t->m_front, g_upVector, t->m_pos );
-                    g_explosionManager.AddExplosion( t->m_shape, mat, 3.0 );
-                }
-            }
+          Matrix34 mat(t->m_front, g_upVector, t->m_pos);
+          g_explosionManager.AddExplosion(t->m_shape, mat, 3.0f);
         }
+      }
     }
+  }
 }
 
 void Portal::AdvanceStateThrashing()
 {
-    m_explosionTimer -= SERVER_ADVANCE_PERIOD;
-    if( m_explosionTimer <= 0.0 )
-    {
-        m_finalSummonState++;
-        m_explosionTimer = 10.0;
-    }
+  m_explosionTimer -= SERVER_ADVANCE_PERIOD;
+  if (m_explosionTimer <= 0.0)
+  {
+    m_finalSummonState++;
+    m_explosionTimer = 10.0;
+  }
 }
 
 void Portal::AdvanceStateExploding()
 {
-    m_explosionTimer -= SERVER_ADVANCE_PERIOD;
-    if( m_explosionTimer <= 0.0 )
-    {
-        g_app->m_location->Bang( GetPortalCenter(), 200.0, 255.0, m_id.GetTeamId() );
-        m_finalSummonState++;
-        m_explosionTimer = 1.0;
-    }
+  m_explosionTimer -= SERVER_ADVANCE_PERIOD;
+  if (m_explosionTimer <= 0.0)
+  {
+    g_app->m_location->Bang(GetPortalCenter(), 200.0, 255.0, m_id.GetTeamId());
+    m_finalSummonState++;
+    m_explosionTimer = 1.0;
+  }
 }
 
 void Portal::AdvanceStateCooldown()
 {
-    m_explosionTimer -= SERVER_ADVANCE_PERIOD;
-    if( m_explosionTimer <= 0.0 )
-    {
-        m_destroyed = true;
-    }
+  m_explosionTimer -= SERVER_ADVANCE_PERIOD;
+  if (m_explosionTimer <= 0.0)
+    m_destroyed = true;
 }
 
 Vector3 Portal::GetPortalCenter()
 {
-    if( m_portalCentre != g_zeroVector ) return m_portalCentre;
+  if (m_portalCentre != g_zeroVector)
+    return m_portalCentre;
 
-    Vector3 portalPos = m_pos;
-    //portalPos.y += 50 - m_portalHeightModifier;
-    return portalPos;
+  Vector3 portalPos = m_pos;
+  //portalPos.y += 50 - m_portalHeightModifier;
+  return portalPos;
 }
 
-void Portal::RenderAlphas(double _predictionTime)
+void Portal::RenderAlphas(float _predictionTime)
 {
-    Building::RenderAlphas( _predictionTime );
-    if( g_app->m_editing )
+  Building::RenderAlphas(_predictionTime);
+  if (g_app->m_editing)
+    RenderSphere(m_pos, m_radius, RGBAColour(255, 255, 255, 255));
+
+  if (m_finalSummonState == SummonStateExplode)
+  {
+    RenderBeam();
+    RenderExplosionBuildup(_predictionTime);
+  }
+  else if (m_finalSummonState == SummonStateCoolDown)
+  {
+    glColor4f(1.0, 1.0, 1.0, 1.0f);
+    g_app->m_renderer->SetupMatricesFor2D(true);
+    int screenW = g_app->m_renderer->ScreenW();
+    int screenH = g_app->m_renderer->ScreenH();
+    glDisable(GL_CULL_FACE);
+    glBegin(GL_QUADS);
+    glVertex2i(0, 0);
+    glVertex2i(screenW, 0);
+    glVertex2i(screenW, screenH);
+    glVertex2i(0, screenH);
+    glEnd();
+    glEnable(GL_CULL_FACE);
+    g_app->m_renderer->SetupMatricesFor3D();
+
+    g_app->m_camera->CreateCameraShake(1.0f);
+  }
+
+  //    RenderLinks( _predictionTime );
+
+  Vector3 portalPos = GetPortalCenter();
+
+  Vector3 up = g_upVector;
+  Vector3 right = up ^ m_front;
+
+  float size = 5.0;
+  float circumference = (size + m_portalRadius) * 2 * M_PI;
+  float increment = circumference / (size);
+  float degreesPerStep = (2 * M_PI) / increment;
+  int steps = increment + 1;
+
+  for (int s = 0; s < steps; ++s)
+  {
+    if (rand() % 20 == 0)
     {
-        RenderSphere( m_pos, m_radius, RGBAColour(255,255,255,255) );
+      Vector3 centrePos = portalPos;
+      float d = degreesPerStep * s + g_gameTime;
+      centrePos += sin(d) * right * m_portalRadius;
+      centrePos += cos(d) * m_front * m_portalRadius;
+      centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
+
+      float size = frand(150.0f) + 150.0;
+      int type = Particle::TypePortalFire;
+      Vector3 vel = (centrePos - m_pos).SetLength(15.0f);
+      if (rand() % 4 == 0)
+      {
+        type = Particle::TypeMissileTrail;
+        vel.y += 10.0;
+      }
+      g_app->m_particleSystem->CreateParticle(centrePos, vel, type, size);
     }
+  }
 
-    if( m_finalSummonState == SummonStateExplode )
-    {
-        RenderBeam();
-        RenderExplosionBuildup( _predictionTime );
-    }
-    else if( m_finalSummonState == SummonStateCoolDown )
-    {
-        glColor4f(1.0,1.0,1.0,1.0);
-        g_app->m_renderer->SetupMatricesFor2D(true);
-        int screenW = g_app->m_renderer->ScreenW();
-        int screenH = g_app->m_renderer->ScreenH();
-        glDisable( GL_CULL_FACE );
-        glBegin( GL_QUADS );
-            glVertex2i( 0, 0 );
-            glVertex2i( screenW, 0 );
-            glVertex2i( screenW, screenH );
-            glVertex2i( 0, screenH );
-        glEnd();
-        glEnable( GL_CULL_FACE );
-        g_app->m_renderer->SetupMatricesFor3D(); 
+  for (int i = 0; i < 15; ++i)
+  {
+    Vector3 centrePos = portalPos;
+    float d = frand(g_gameTime);
+    centrePos += sin(d) * right * frand(m_portalRadius);
+    centrePos += cos(d) * m_front * frand(m_portalRadius);
+    centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
 
-        g_app->m_camera->CreateCameraShake( 1.0 );
-    }
-
-
-//    RenderLinks( _predictionTime );
-
-    Vector3 portalPos = GetPortalCenter();
-
-    Vector3 up = g_upVector;
-    Vector3 right = up ^ m_front;
-
-    double size = 5.0;
-    double circumference = (size + m_portalRadius ) * 2 * M_PI;
-    double increment = circumference / (size );
-    double degreesPerStep = (2 * M_PI ) / increment;
-    int steps = increment + 1;
-
-    for( int s = 0; s < steps; ++s )
-    {
-        if( rand() % 20 == 0 )
-        {
-            Vector3 centrePos = portalPos;
-            double d = degreesPerStep * s + g_gameTime;
-            centrePos += sin(d) * right * m_portalRadius;
-            centrePos += cos(d) * m_front * m_portalRadius;
-            centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( centrePos.x, centrePos.z );
-
-            double size = frand(150.0) + 150.0;
-            int type = Particle::TypePortalFire;
-            Vector3 vel = (centrePos - m_pos).SetLength(15.0);
-            if( rand() % 4 == 0 )
-            {
-                type = Particle::TypeMissileTrail;
-                vel.y += 10.0;
-            }
-            g_app->m_particleSystem->CreateParticle( centrePos, vel, type, size );
-        }
-    }
-
-    for( int i = 0; i < 15; ++i )
-    {
-        Vector3 centrePos = portalPos;
-        double d = frand(g_gameTime);
-        centrePos += sin(d) * right * frand(m_portalRadius);
-        centrePos += cos(d) * m_front * frand(m_portalRadius);
-        centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( centrePos.x, centrePos.z );
-
-        double size = frand(50.0) + 150.0;
-        int type = Particle::TypeHotFeet;
-        Vector3 vel = (centrePos - m_pos).SetLength(5.0);
-        if( rand() % 4 == 0 )
-        {
-            type = Particle::TypeMissileTrail;
-        }
-        g_app->m_particleSystem->CreateParticle( centrePos, vel, type, size );
-    }
+    float size = frand(50.0f) + 150.0;
+    int type = Particle::TypeHotFeet;
+    Vector3 vel = (centrePos - m_pos).SetLength(5.0f);
+    if (rand() % 4 == 0)
+      type = Particle::TypeMissileTrail;
+    g_app->m_particleSystem->CreateParticle(centrePos, vel, type, size);
+  }
 }
 
-void Portal::RenderExplosionBuildup(double _predictionTime)
+void Portal::RenderExplosionBuildup(float _predictionTime)
 {
-    Vector3 camUp = g_app->m_camera->GetUp();
-    Vector3 camRight = g_app->m_camera->GetRight();
-        
-    glDepthMask     ( false );
-    glEnable        ( GL_BLEND );
-    glBlendFunc     ( GL_SRC_ALPHA, GL_ONE );
-    glEnable        ( GL_TEXTURE_2D );
-    glBindTexture   ( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/cloudyglow.bmp" ) );
-    glDisable       ( GL_DEPTH_TEST );
+  Vector3 camUp = g_app->m_camera->GetUp();
+  Vector3 camRight = g_app->m_camera->GetRight();
 
-    double timeIndex = g_gameTime * 2;
+  glDepthMask(false);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+  glEnable(GL_TEXTURE_2D);
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/cloudyglow.bmp"));
+  glDisable(GL_DEPTH_TEST);
 
-    int buildingDetail = g_prefsManager->GetInt( "RenderBuildingDetail", 1 );
-    int maxBlobs = 50;
-    if( buildingDetail == 2 ) maxBlobs = 25;
-    if( buildingDetail == 3 ) maxBlobs = 10;
-    
+  float timeIndex = g_gameTime * 2;
 
-    //
-    // Calculate alpha value
+  int buildingDetail = g_prefsManager->GetInt("RenderBuildingDetail", 1);
+  int maxBlobs = 50;
+  if (buildingDetail == 2)
+    maxBlobs = 25;
+  if (buildingDetail == 3)
+    maxBlobs = 10;
 
-    double alpha = (10.0 - m_explosionTimer) * 0.1;
-    alpha = min( alpha, 1.0 );
-    
-    //
-    // Central glow effect
+  //
+  // Calculate alpha value
 
-    for( int i = 0; i < maxBlobs; ++i )
-    {        
-        Vector3 pos = GetPortalCenter();
+  float alpha = (10.0 - m_explosionTimer) * 0.1;
+  alpha = min(alpha, 1.0f);
 
-        pos.x += sin(timeIndex+i) * i * 1.7;
-        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
-        pos.z += cos(timeIndex+i) * i * 1.7;
+  //
+  // Central glow effect
 
-        double size = 20.0 * sin(timeIndex+i*13);
-        size *= ( (10.0 - m_explosionTimer) / 10.0 );
-        size = max( size, 5.0 );
-        
-        glColor4f( 0.1, 0.2, 0.6, alpha);        
-        glBegin( GL_QUADS );
-            glTexCoord2i(0,0);      glVertex3dv( (pos - camRight * size + camUp * size).GetData() );
-            glTexCoord2i(1,0);      glVertex3dv( (pos + camRight * size + camUp * size).GetData() );
-            glTexCoord2i(1,1);      glVertex3dv( (pos + camRight * size - camUp * size).GetData() );
-            glTexCoord2i(0,1);      glVertex3dv( (pos - camRight * size - camUp * size).GetData() );
-        glEnd();
-    }
+  for (int i = 0; i < maxBlobs; ++i)
+  {
+    Vector3 pos = GetPortalCenter();
 
-    
-    //
-    // Central starbursts
+    pos.x += sin(timeIndex + i) * i * 1.7;
+    pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
+    pos.z += cos(timeIndex + i) * i * 1.7;
 
-    glBindTexture   ( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/starburst.bmp" ) );
+    float size = 20.0 * sin(timeIndex + i * 13);
+    size *= ((10.0 - m_explosionTimer) / 10.0f);
+    size = max(size, 5.0f);
 
-    int numStars = 10;
-    if( buildingDetail == 2 ) numStars = 5;
-    if( buildingDetail == 3 ) numStars = 2;
-    
-    for( int i = 0; i < numStars; ++i )
-    {
-        Vector3 pos = GetPortalCenter();
-        pos.y += 50.0;
+    glColor4f(0.1, 0.2, 0.6, alpha);
+    glBegin(GL_QUADS);
+    glTexCoord2i(0, 0);
+    glVertex3dv((pos - camRight * size + camUp * size).GetData());
+    glTexCoord2i(1, 0);
+    glVertex3dv((pos + camRight * size + camUp * size).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((pos + camRight * size - camUp * size).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((pos - camRight * size - camUp * size).GetData());
+    glEnd();
+  }
 
-        pos.x += sin(timeIndex+i) * i * 1.7;
-        pos.y += abs(cos(timeIndex+i) * cos(i*20) * 64);
-        pos.z += cos(timeIndex+i) * i * 1.7;
+  //
+  // Central starbursts
 
-        double size = i * 30.0;
-        size *= ( (10.0 - m_explosionTimer) / 10.0 );
-        
-        glColor4f( 0.2, 0.4, 1.0, alpha );
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/starburst.bmp"));
 
-        glBegin( GL_QUADS );
-            glTexCoord2i(0,0);      glVertex3dv( (pos - camRight * size + camUp * size).GetData() );
-            glTexCoord2i(1,0);      glVertex3dv( (pos + camRight * size + camUp * size).GetData() );
-            glTexCoord2i(1,1);      glVertex3dv( (pos + camRight * size - camUp * size).GetData() );
-            glTexCoord2i(0,1);      glVertex3dv( (pos - camRight * size - camUp * size).GetData() );
-        glEnd();
-    }
+  int numStars = 10;
+  if (buildingDetail == 2)
+    numStars = 5;
+  if (buildingDetail == 3)
+    numStars = 2;
 
-    glEnable( GL_DEPTH_TEST );
-    glDisable( GL_TEXTURE_2D );
+  for (int i = 0; i < numStars; ++i)
+  {
+    Vector3 pos = GetPortalCenter();
+    pos.y += 50.0;
+
+    pos.x += sin(timeIndex + i) * i * 1.7;
+    pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
+    pos.z += cos(timeIndex + i) * i * 1.7;
+
+    float size = i * 30.0;
+    size *= ((10.0 - m_explosionTimer) / 10.0f);
+
+    glColor4f(0.2, 0.4, 1.0, alpha);
+
+    glBegin(GL_QUADS);
+    glTexCoord2i(0, 0);
+    glVertex3dv((pos - camRight * size + camUp * size).GetData());
+    glTexCoord2i(1, 0);
+    glVertex3dv((pos + camRight * size + camUp * size).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((pos + camRight * size - camUp * size).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((pos - camRight * size - camUp * size).GetData());
+    glEnd();
+  }
+
+  glEnable(GL_DEPTH_TEST);
+  glDisable(GL_TEXTURE_2D);
 }
 
 void Portal::RenderBeam()
 {
-    
-    if( m_finalSummonState == SummonStateThrash ||
-        m_finalSummonState == SummonStateExplode )
-    {
-        Vector3 from = m_pos;
-        from.y = g_app->m_location->m_landscape.m_heightMap->GetValue( from.x, from.z );
-        from.y -= 20.0;
+  if (m_finalSummonState == SummonStateThrash || m_finalSummonState == SummonStateExplode)
+  {
+    Vector3 from = m_pos;
+    from.y = g_app->m_location->m_landscape.m_heightMap->GetValue(from.x, from.z);
+    from.y -= 20.0;
 
-        Vector3 to = m_pos;
-        to.y += 100.0;
-        RenderBeam( from, to );
-    } 
+    Vector3 to = m_pos;
+    to.y += 100.0;
+    RenderBeam(from, to);
+  }
 }
 
-void Portal::RenderBeam( Vector3 _from, Vector3 _to )
+void Portal::RenderBeam(Vector3 _from, Vector3 _to)
 {
-    glEnable        ( GL_BLEND );
-    glBlendFunc     ( GL_SRC_ALPHA, GL_ONE );
-    glEnable        ( GL_TEXTURE_2D );
-    glDisable       ( GL_DEPTH_TEST );
-    glDepthMask     ( false );
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+  glEnable(GL_TEXTURE_2D);
+  glDisable(GL_DEPTH_TEST);
+  glDepthMask(false);
 
-    /*double nearPlaneStart = g_app->m_renderer->GetNearPlane();
-    g_app->m_camera->SetupProjectionMatrix(nearPlaneStart * 1.5,
-						 			       g_app->m_renderer->GetFarPlane());*/
+  /*float nearPlaneStart = g_app->m_renderer->GetNearPlane();
+  g_app->m_camera->SetupProjectionMatrix(nearPlaneStart * 1.5,
+                        g_app->m_renderer->GetFarPlane());*/
 
-    Vector3 ourPos = _from;
-    Vector3 theirPos = _to;
+  Vector3 ourPos = _from;
+  Vector3 theirPos = _to;
 
-    Vector3 camToTheirPos = g_app->m_camera->GetPos() - theirPos;
-    Vector3 lineTheirPos = camToTheirPos ^ ( ourPos - theirPos );
-    lineTheirPos.SetLength( 10.0 );
+  Vector3 camToTheirPos = g_app->m_camera->GetPos() - theirPos;
+  Vector3 lineTheirPos = camToTheirPos ^ (ourPos - theirPos);
+  lineTheirPos.SetLength(10.0f);
 
-    glBindTexture   ( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/beam.bmp" ) );
-        
-    for( int i = 0; i < 10; ++i )
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/beam.bmp"));
+
+  for (int i = 0; i < 10; ++i)
+  {
+    Vector3 pos = theirPos;
+    pos.x += sin(g_gameTime + i) * 10;
+    pos.z += cos(g_gameTime + i) * 10;
+
+    glColor4f(0.1, 0.2, 0.6, 0.65);
+
+    glBegin(GL_QUADS);
+    glTexCoord2i(1, 0);
+    glVertex3dv((ourPos - lineTheirPos).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((ourPos + lineTheirPos).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((pos + lineTheirPos).GetData());
+    glTexCoord2i(0, 0);
+    glVertex3dv((pos - lineTheirPos).GetData());
+    glEnd();
+  }
+
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/starburst.bmp"));
+
+  glColor4f(0.1, 0.2, 0.8, 0.05);
+
+  Vector3 camUp = g_app->m_camera->GetUp();
+  Vector3 camRight = g_app->m_camera->GetRight();
+  float timeIndex = g_gameTime * 2;
+
+  for (int i = 0; i < 3; ++i)
+  {
+    Vector3 pos = (theirPos + ourPos) / 2.0;
+    pos.x += sin(timeIndex + i) * i * 1.7;
+    pos.y += cos(timeIndex + i);
+    pos.z += cos(timeIndex + i) * i * 1.7;
+
+    float size = (theirPos - ourPos).Mag();
+    size = max(size, 5.0f);
+
+    glBegin(GL_QUADS);
+    glTexCoord2i(0, 0);
+    glVertex3dv((pos - camUp * size - camRight * size).GetData());
+    glTexCoord2i(1, 0);
+    glVertex3dv((pos + camUp * size - camRight * size).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((pos + camUp * size + camRight * size).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((pos - camUp * size + camRight * size).GetData());
+    glEnd();
+  }
+
+  /*g_app->m_camera->SetupProjectionMatrix(nearPlaneStart,
+                        g_app->m_renderer->GetFarPlane());*/
+
+  glDepthMask(true);
+  glEnable(GL_DEPTH_TEST);
+  glDisable(GL_TEXTURE_2D);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  glDisable(GL_BLEND);
+}
+
+void Portal::SpecialSummon(int _teamId)
+{
+  m_finalSummonState = SummonStatePortalExpand;
+  m_portalRadius = 0.0;
+
+  Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
+  for (int i = 0; i < team->m_specials.Size(); ++i)
+  {
+    auto e = static_cast<Shaman*>(g_app->m_location->GetEntitySafe(*team->m_specials.GetPointer(i), Entity::TypeShaman));
+    if (e)
     {
-        Vector3 pos = theirPos;
-        pos.x += sin( g_gameTime + i ) * 10;
-        pos.z += cos( g_gameTime + i ) * 10;
-
-
-        glColor4f( 0.1, 0.2, 0.6, 0.65 );                              
-
-        glBegin( GL_QUADS );
-            glTexCoord2i(1,0);      glVertex3dv( (ourPos - lineTheirPos).GetData() );
-            glTexCoord2i(1,1);      glVertex3dv( (ourPos + lineTheirPos).GetData() );
-            glTexCoord2i(0,1);      glVertex3dv( (pos + lineTheirPos).GetData() );
-            glTexCoord2i(0,0);      glVertex3dv( (pos - lineTheirPos).GetData() );
-        glEnd();
+      m_portalCentre = e->m_pos;
+      //            m_targetShaman = e->m_id;
+      e->Paralyze();
+      break;
     }
+  }
 
-    glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/starburst.bmp" ) );
+  // cancel all other final-summons in progress at this portal
+  /*for( int i = 0; i < NUM_TEAMS; ++i )
+  {
+      if( i == _teamId ) continue;
+      if( i == g_app->m_location->GetMonsterTeamId() ) continue;
+      if( g_app->m_location->m_teams[i]->m_teamType == TeamTypeUnused ) continue;
 
-    glColor4f( 0.1, 0.2, 0.8, 0.05);        
-
-    Vector3 camUp = g_app->m_camera->GetUp();
-    Vector3 camRight = g_app->m_camera->GetRight();
-    double timeIndex = g_gameTime * 2;
-
-    for( int i = 0; i < 3; ++i )
-    {
-        Vector3 pos = (theirPos + ourPos) / 2.0;
-        pos.x += sin(timeIndex+i) * i * 1.7;
-        pos.y += cos(timeIndex+i);
-        pos.z += cos(timeIndex+i) * i * 1.7;
-
-        double size = (theirPos - ourPos).Mag();
-        size = max( size, 5.0 );
-
-        glBegin( GL_QUADS );
-            glTexCoord2i(0,0);      glVertex3dv( (pos - camUp * size - camRight * size).GetData() );
-            glTexCoord2i(1,0);      glVertex3dv( (pos + camUp * size - camRight * size).GetData() );
-            glTexCoord2i(1,1);      glVertex3dv( (pos + camUp * size + camRight * size).GetData() );
-            glTexCoord2i(0,1);      glVertex3dv( (pos - camUp * size + camRight * size).GetData() );
-        glEnd();        
-    }
-
-    /*g_app->m_camera->SetupProjectionMatrix(nearPlaneStart,
-							 		       g_app->m_renderer->GetFarPlane());*/
-
-    glDepthMask     ( true );
-    glEnable        ( GL_DEPTH_TEST );
-    glDisable       ( GL_TEXTURE_2D );
-    glBlendFunc     ( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-    glDisable       ( GL_BLEND );  
+      ReleaseSpirits(i);
+      m_summonType[i] = 0;
+      m_spirits[i].Empty();
+      m_souls[i] = 0;
+  }*/
 }
 
-void Portal::SpecialSummon( int _teamId )
+bool Portal::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
+
+bool Portal::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
+
+bool Portal::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
-    m_finalSummonState = SummonStatePortalExpand;
-    m_portalRadius = 0.0;
-
-    Team *team = g_app->m_location->m_teams[m_id.GetTeamId()];
-    for( int i = 0; i < team->m_specials.Size(); ++i )
-    {
-        Shaman *e = (Shaman *)g_app->m_location->GetEntitySafe( *team->m_specials.GetPointer(i), Entity::TypeShaman );
-        if( e )
-        {
-            m_portalCentre = e->m_pos;
-//            m_targetShaman = e->m_id;
-            e->Paralyze();
-            break;
-        }
-    }
-
-    // cancel all other final-summons in progress at this portal
-    /*for( int i = 0; i < NUM_TEAMS; ++i )
-    {
-        if( i == _teamId ) continue;
-        if( i == g_app->m_location->GetMonsterTeamId() ) continue;
-        if( g_app->m_location->m_teams[i]->m_teamType == TeamTypeUnused ) continue;
-
-        ReleaseSpirits(i);
-        m_summonType[i] = 0;
-        m_spirits[i].Empty();
-        m_souls[i] = 0;
-    }*/
-}
-
-bool Portal::DoesSphereHit(Vector3 const &_pos, double _radius)
-{
-    return false;
-}
-
-
-bool Portal::DoesShapeHit(Shape *_shape, Matrix34 _transform)
-{
-    return false;
-}
-
-bool Portal::DoesRayHit(Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                          double _rayLen, Vector3 *_pos, Vector3 *norm )
-{
-    return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
+  return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
 }

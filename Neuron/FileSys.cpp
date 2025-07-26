@@ -12,7 +12,7 @@ IAsyncOperation<byte_buffer_t> BinaryFile::ReadFileAsync(const hstring _fileName
   {
     if (sm_folder == nullptr)
 #if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-      sm_folder = { co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory) };
+      sm_folder = {co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory)};
 #else
       sm_folder = {co_await StorageFolder::GetFolderFromPathAsync(sm_directory)};
 #endif
@@ -20,10 +20,7 @@ IAsyncOperation<byte_buffer_t> BinaryFile::ReadFileAsync(const hstring _fileName
     const auto file = co_await sm_folder.GetFileAsync(_fileName.data());
     co_return co_await FileIO::ReadBufferAsync(file);
   }
-  catch (const hresult_error& ex)
-  {
-    Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName);
-  }
+  catch (const hresult_error& ex) { Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName); }
 }
 
 IAsyncOperation<hstring> TextFile::ReadFileAsync(const hstring _fileName)
@@ -40,10 +37,7 @@ IAsyncOperation<hstring> TextFile::ReadFileAsync(const hstring _fileName)
     const auto file{co_await sm_folder.GetFileAsync(_fileName)};
     co_return co_await FileIO::ReadTextAsync(file);
   }
-  catch (const hresult_error& ex)
-  {
-    Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName);
-  }
+  catch (const hresult_error& ex) { Fatal(L"Read File Error {:s} on {:s}", ex.message(), _fileName); }
 }
 
 IAsyncAction TextFile::WriteFileAsync(hstring _fileName, const std::wstring& _data)
@@ -55,7 +49,7 @@ IAsyncAction TextFile::WriteFileAsync(hstring _fileName, const std::wstring& _da
   {
     if (sm_folder == nullptr)
 #if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
-    sm_folder = { co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory) };
+      sm_folder = {co_await Package::Current().InstalledLocation().GetFolderAsync(sm_directory)};
 #else
       sm_folder = {co_await StorageFolder::GetFolderFromPathAsync(sm_directory)};
 #endif
@@ -63,10 +57,7 @@ IAsyncAction TextFile::WriteFileAsync(hstring _fileName, const std::wstring& _da
     const auto file{co_await sm_folder.CreateFileAsync(_fileName, CreationCollisionOption::ReplaceExisting)};
     co_await FileIO::WriteTextAsync(file, data);
   }
-  catch (const hresult_error& ex)
-  {
-    Fatal(L"Write File Error {:s} on {:s}", ex.message(), _fileName);
-  }
+  catch (const hresult_error& ex) { Fatal(L"Write File Error {:s} on {:s}", ex.message(), _fileName); }
 }
 
 void FileSys::SetSubdirectory(const hstring& _subdir)

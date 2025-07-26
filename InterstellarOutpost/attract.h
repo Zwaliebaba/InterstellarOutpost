@@ -3,17 +3,15 @@
 
 class AttractMode
 {
-public:
-	char	m_userProfile[256];
-	bool	m_running;
+  public:
+    char m_userProfile[256];
+    bool m_running;
 
-public:
-	AttractMode();
+    AttractMode();
 
-	void Advance();
-	void StartAttractMode();
-	void EndAttractMode();
-
+    void Advance();
+    void StartAttractMode();
+    void EndAttractMode();
 };
 
 #endif

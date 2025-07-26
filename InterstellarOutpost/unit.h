@@ -12,7 +12,7 @@ class Unit
   protected:
     Vector3 m_wayPoint;
 
-    double m_aiTimer;
+    float m_aiTimer;
 
   public:
     int m_routeId;
@@ -24,13 +24,13 @@ class Unit
 
     Vector3 m_centrePos;
     Vector3 m_vel;
-    double m_radius;
+    float m_radius;
 
     Vector3 m_targetDir;
 
-    double m_attackAccumulator;                // Used to regulate fire rate
+    float m_attackAccumulator;                // Used to regulate fire rate
 
-    static double* s_offsets;
+    static float* s_offsets;
 
     enum
     {
@@ -46,7 +46,7 @@ class Unit
 
   protected:
     Vector3 m_accumulatedCentre;
-    double m_accumulatedRadiusSquared;
+    float m_accumulatedRadiusSquared;
     int m_numAccumulated;
 
   public:
@@ -57,7 +57,7 @@ class Unit
     virtual bool Advance(int _slice);
     virtual void Attack(Vector3 pos, bool withGrenade);
     virtual void AdvanceEntities(int _slice);
-    virtual void Render(double _predictionTime);
+    virtual void Render(float _predictionTime);
 
     virtual bool IsInView();
 
@@ -65,10 +65,10 @@ class Unit
 
     Entity* NewEntity(int* _index);
     int AddEntity(Entity* _entity);
-    void RemoveEntity(int _index, double _posX, double _posZ);
+    void RemoveEntity(int _index, float _posX, float _posZ);
     int NumEntities();
     int NumAliveEntities();                                 // Does not count entities still in the unit, but their m_dead=true
-    void UpdateEntityPosition(Vector3 pos, double _radius);
+    void UpdateEntityPosition(Vector3 pos, float _radius);
     void RecalculateOffsets();
 
     virtual bool IsSelectable();

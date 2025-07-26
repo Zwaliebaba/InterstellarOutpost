@@ -1,39 +1,34 @@
 #include "pch.h"
+#include "spawnpoint.h"
+#include "app.h"
+#include "camera.h"
+#include "darwinian.h"
 #include "debug_render.h"
+#include "entity_grid.h"
+#include "global_world.h"
 #include "hi_res_time.h"
 #include "language_table.h"
-#include "math_utils.h"
+#include "level_file.h"
+#include "location.h"
+#include "main.h"
+#include "multiwinia.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "random_number.h"
 #include "resource.h"
 #include "shape.h"
+#include "soundsystem.h"
+#include "team.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
-
-#include "soundsystem.h"
-
-#include "app.h"
-#include "camera.h"
-#include "entity_grid.h"
-#include "global_world.h"
-#include "level_file.h"
-#include "location.h"
-
-#include "main.h"
-#include "multiwinia.h"
-#include "team.h"
-
-#include "spawnpoint.h"
-#include "darwinian.h"
 #include "virii.h"
 
 int SpawnPoint::s_numSpawnPoints[NUM_TEAMS + 1];
 
 SpawnBuildingSpirit::SpawnBuildingSpirit()
   : m_targetBuildingId(-1),
-    m_currentProgress(0.0) {}
+    m_currentProgress(0.0f) {}
 
 SpawnBuildingLink::SpawnBuildingLink()
   : m_targetBuildingId(-1) {}
@@ -43,7 +38,7 @@ SpawnBuildingLink::~SpawnBuildingLink() { m_spirits.EmptyAndDelete(); }
 SpawnBuilding::SpawnBuilding()
   : Building(),
     m_spiritLink(nullptr),
-    m_visibilityRadius(0.0) {}
+    m_visibilityRadius(0.0f) {}
 
 SpawnBuilding::~SpawnBuilding()
 {
@@ -100,7 +95,7 @@ bool SpawnBuilding::IsInView()
       auto building = static_cast<SpawnBuilding*>(g_app->m_location->GetBuilding(link->m_targetBuildingId));
       if (building)
       {
-        double distance = (building->m_centrePos - m_visibilityMidpoint).Mag();
+        float distance = (building->m_centrePos - m_visibilityMidpoint).Mag();
         distance += building->m_radius / 2.0;
         m_visibilityRadius = max(m_visibilityRadius, distance);
       }
@@ -173,7 +168,7 @@ bool SpawnBuilding::IsSpawnBuilding(int _type)
   return (_type == TypeSpawnPoint || _type == TypeSpawnLink || _type == TypeSpawnPointMaster);
 }
 
-void SpawnBuilding::RenderAlphas(double _predictionTime)
+void SpawnBuilding::RenderAlphas(float _predictionTime)
 {
   Vector3 ourPos = GetSpiritLink();
 
@@ -209,7 +204,7 @@ void SpawnBuilding::RenderAlphas(double _predictionTime)
       Vector3 camToTheirPos = g_app->m_camera->GetPos() - theirPos;
       Vector3 theirPosRight = camToTheirPos ^ (theirPos - ourPos);
 
-      double size = 1.0;
+      float size = 1.0;
 
       theirPosRight.SetLength(size);
       ourPosRight.SetLength(size);
@@ -271,8 +266,8 @@ void SpawnBuilding::RenderAlphas(double _predictionTime)
       for (int j = 0; j < link->m_spirits.Size(); ++j)
       {
         SpawnBuildingSpirit* spirit = link->m_spirits[j];
-        double predictedProgress = spirit->m_currentProgress + _predictionTime;
-        if (predictedProgress >= 0.0 && predictedProgress <= 1.0)
+        float predictedProgress = spirit->m_currentProgress + _predictionTime;
+        if (predictedProgress >= 0.0 && predictedProgress <= 1.0f)
         {
           Vector3 position = ourPos + (theirPos - ourPos) * predictedProgress;
           int targetTeamId = 255;
@@ -365,8 +360,8 @@ Vector3 SpawnBuilding::GetSpiritLink()
 
     constexpr char spiritLinkName[] = "MarkerSpiritLink";
     m_spiritLink = m_shape->m_rootFragment->LookupMarker(spiritLinkName);
-    ASSERT_TEXT(m_spiritLink, "SpawnBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
-                     spiritLinkName, m_shape->m_name);
+    ASSERT_TEXT(m_spiritLink, "SpawnBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritLinkName,
+                m_shape->m_name);
   }
 
   Matrix34 mat(m_front, g_upVector, m_pos);
@@ -374,7 +369,7 @@ Vector3 SpawnBuilding::GetSpiritLink()
   return m_spiritLink->GetWorldMatrix(mat).pos;
 }
 
-void SpawnBuilding::TriggerSpirit(SpawnBuildingSpirit* _spirit, double progress)
+void SpawnBuilding::TriggerSpirit(SpawnBuildingSpirit* _spirit, float progress)
 {
   int numAdds = 0;
 
@@ -414,9 +409,9 @@ bool SpawnBuilding::Advance()
     {
       SpawnBuildingSpirit* spirit = link->m_spirits[j];
       spirit->m_currentProgress += SERVER_ADVANCE_PERIOD;
-      if (spirit->m_currentProgress >= 1.0)
+      if (spirit->m_currentProgress >= 1.0f)
       {
-        double progress = spirit->m_currentProgress - 1.0f;
+        float progress = spirit->m_currentProgress - 1.0f;
         link->m_spirits.RemoveData(j);
         --j;
         auto building = static_cast<SpawnBuilding*>(g_app->m_location->GetBuilding(link->m_targetBuildingId));
@@ -438,7 +433,7 @@ bool SpawnBuilding::Advance()
   return Building::Advance();
 }
 
-void SpawnBuilding::Render(double _predictionTime) { Building::Render(_predictionTime); }
+void SpawnBuilding::Render(float _predictionTime) { Building::Render(_predictionTime); }
 
 void SpawnBuilding::Read(TextReader* _in, bool _dynamic)
 {
@@ -512,11 +507,11 @@ bool MasterSpawnPoint::Advance()
   if (!m_exploreLinks)
   {
     m_exploreLinks = true;
-    double startTime = GetHighResTime();
+    float startTime = GetHighResTime();
     LList<int>* availableLinks = ExploreLinks();
     delete availableLinks;
-    double timeTaken = GetHighResTime() - startTime;
-    DebugTrace("Time to Explore all Spawn Point links : %d ms\n", static_cast<int>(timeTaken * 1000.0));
+    float timeTaken = GetHighResTime() - startTime;
+    DebugTrace("Time to Explore all Spawn Point links : %d ms\n", static_cast<int>(timeTaken * 1000.0f));
   }
 
   if (!g_app->Multiplayer())
@@ -555,13 +550,13 @@ bool MasterSpawnPoint::Advance()
   return SpawnBuilding::Advance();
 }
 
-void MasterSpawnPoint::Render(double _predictionTime)
+void MasterSpawnPoint::Render(float _predictionTime)
 {
   if (m_isGlobal || g_app->m_editing)
     SpawnBuilding::Render(_predictionTime);
 }
 
-void MasterSpawnPoint::RenderAlphas(double _predictionTime)
+void MasterSpawnPoint::RenderAlphas(float _predictionTime)
 {
   if (m_isGlobal || g_app->m_editing)
     SpawnBuilding::RenderAlphas(_predictionTime);
@@ -577,7 +572,8 @@ void MasterSpawnPoint::GetObjectiveCounter(UnicodeString& _dest)
     swprintf(result, sizeof(result) / sizeof(wchar_t), L"%ls : %d", LANGUAGEPHRASE("objective_redpopulation").m_unicodestring,
              numRed);
   }
-  else { swprintf(result, sizeof(result) / sizeof(wchar_t), L"%ls", LANGUAGEPHRASE("objective_redpopulation").m_unicodestring); }
+  else
+    swprintf(result, sizeof(result) / sizeof(wchar_t), L"%ls", LANGUAGEPHRASE("objective_redpopulation").m_unicodestring);
 
   _dest = UnicodeString(result);
 }
@@ -586,13 +582,13 @@ void MasterSpawnPoint::GetObjectiveCounter(UnicodeString& _dest)
 
 SpawnPoint::SpawnPoint()
   : SpawnBuilding(),
-    m_evaluateTimer(0.0),
-    m_spawnTimer(0.0),
+    m_evaluateTimer(0.0f),
+    m_spawnTimer(0.0f),
     m_populationLock(-1),
     m_numFriendsNearby(0),
     m_spawnCounter(0),
     m_numSpawned(0),
-    m_activationTimer(30.0)
+    m_activationTimer(30.0f)
 {
   m_type = TypeSpawnPoint;
 
@@ -604,10 +600,10 @@ SpawnPoint::SpawnPoint()
   constexpr char doorMarkerName[] = "MarkerDoor";
   m_doorMarker = m_shape->m_rootFragment->LookupMarker(doorMarkerName);
   ASSERT_TEXT(m_doorMarker, "SpawnPoint: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", doorMarkerName,
-                   m_shape->m_name);
+              m_shape->m_name);
 
-  m_evaluateTimer = syncfrand(2.0);
-  m_spawnTimer = 2.0 + syncfrand(2.0);
+  m_evaluateTimer = syncfrand(2.0f);
+  m_spawnTimer = 2.0 + syncfrand(2.0f);
 }
 
 void SpawnPoint::Initialise(Building* _template)
@@ -679,7 +675,7 @@ bool SpawnPoint::PopulationLocked()
         if (building && building->m_type == TypeSpawnPopulationLock)
         {
           auto lock = static_cast<SpawnPopulationLock*>(building);
-          double distance = (building->m_pos - m_pos).Mag();
+          float distance = (building->m_pos - m_pos).Mag();
           if (distance < lock->m_searchRadius)
           {
             m_populationLock = lock->m_id.GetUniqueId();
@@ -790,7 +786,7 @@ void SpawnPoint::RecalculateOwnership()
   }*/
 }
 
-void SpawnPoint::TriggerSpirit(SpawnBuildingSpirit* _spirit, double progress)
+void SpawnPoint::TriggerSpirit(SpawnBuildingSpirit* _spirit, float progress)
 {
   if (m_id.GetUniqueId() == _spirit->m_targetBuildingId)
   {
@@ -819,13 +815,13 @@ void SpawnPoint::SpawnDarwinian()
   {
     //exitPos.y += 20;
     exitVel = doorMat.f;
-    exitVel.x += syncsfrand(1.0);
-    exitVel.y += syncsfrand(1.0);
-    exitVel.z += syncsfrand(1.0);
+    exitVel.x += syncsfrand(1.0f);
+    exitVel.y += syncsfrand(1.0f);
+    exitVel.z += syncsfrand(1.0f);
     exitVel *= 10;
   }
 
-  WorldObjectId spawned = g_app->m_location->SpawnEntities(exitPos, m_id.GetTeamId(), -1, Entity::TypeDarwinian, 1, exitVel, 0.0);
+  WorldObjectId spawned = g_app->m_location->SpawnEntities(exitPos, m_id.GetTeamId(), -1, Entity::TypeDarwinian, 1, exitVel, 0.0f);
   auto darwinian = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(spawned, Entity::TypeDarwinian));
   if (darwinian)
     darwinian->m_onGround = false;
@@ -843,12 +839,12 @@ bool SpawnPoint::Advance()
   // Re-evalulate our situation
 
   m_evaluateTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_evaluateTimer <= 0.0)
+  if (m_evaluateTimer <= 0.0f)
   {
     START_PROFILE("Evaluate");
 
     RecalculateOwnership();
-    m_evaluateTimer = 2.0 + syncfrand(1.0);
+    m_evaluateTimer = 2.0 + syncfrand(1.0f);
 
     END_PROFILE("Evaluate");
   }
@@ -858,35 +854,33 @@ bool SpawnPoint::Advance()
     m_activationTimer -= SERVER_ADVANCE_PERIOD;
     if (s_numSpawnPoints[m_id.GetTeamId() + 1] ==
       1)   // this is our first (or last) spawn point, so dont bother with the initial delay
-      m_activationTimer = 0.0;
+      m_activationTimer = 0.0f;
 
-    m_activationTimer = max(0.0, m_activationTimer);
+    m_activationTimer = max(0.0f, m_activationTimer);
 
     if (!g_app->Multiplayer())
-      m_activationTimer = 0.0;
+      m_activationTimer = 0.0f;
 
     if (g_app->m_location->m_levelFile->m_levelOptions[LevelFile::LevelOptionInstantSpawnPointCapture] > 0)
-      m_activationTimer = 0.0;
+      m_activationTimer = 0.0f;
   }
 
   //
   // Time to request more spirits for our Darwinians?
 
-  if (m_activationTimer <= 0.0)
+  if (m_activationTimer <= 0.0f)
   {
     START_PROFILE("SpawnDarwinians");
     if (m_id.GetTeamId() != 255 && !PopulationLocked())
     {
       m_spawnTimer -= SERVER_ADVANCE_PERIOD;
-      if (m_spawnTimer <= 0.0 || g_app->m_location->m_spawnManiaTimer > 0.0)
+      if (m_spawnTimer <= 0.0 || g_app->m_location->m_spawnManiaTimer > 0.0f)
       {
         MasterSpawnPoint* masterSpawn = MasterSpawnPoint::GetMasterSpawnPoint();
         if (masterSpawn)
-        {
           masterSpawn->RequestSpirit(m_id.GetUniqueId());
-        }
 
-        double fractionOccupied = static_cast<double>(GetNumPortsOccupied()) / static_cast<double>(GetNumPorts());
+        float fractionOccupied = static_cast<float>(GetNumPortsOccupied()) / static_cast<float>(GetNumPorts());
 
         if (g_app->Multiplayer())
         {
@@ -905,10 +899,10 @@ bool SpawnPoint::Advance()
           m_spawnTimer = 2.0 + 5.0 * (1.0 - fractionOccupied);
           // Reds spawn a bit quicker
           if (m_id.GetTeamId() == 1)
-            m_spawnTimer -= 1.0 * (g_app->m_difficultyLevel / 10.0);
+            m_spawnTimer -= 1.0 * (g_app->m_difficultyLevel / 10.0f);
           else
-            m_spawnTimer -= 0.5 * (g_app->m_difficultyLevel / 10.0);
-          m_spawnTimer += syncfrand(1.0);
+            m_spawnTimer -= 0.5 * (g_app->m_difficultyLevel / 10.0f);
+          m_spawnTimer += syncfrand(1.0f);
         }
       }
     }
@@ -918,9 +912,9 @@ bool SpawnPoint::Advance()
   return SpawnBuilding::Advance();
 }
 
-void SpawnPoint::Render(double _predictionTime) { SpawnBuilding::Render(_predictionTime); }
+void SpawnPoint::Render(float _predictionTime) { SpawnBuilding::Render(_predictionTime); }
 
-void SpawnPoint::RenderAlphas(double _predictionTime)
+void SpawnPoint::RenderAlphas(float _predictionTime)
 {
   SpawnBuilding::RenderAlphas(_predictionTime);
 
@@ -934,7 +928,7 @@ void SpawnPoint::RenderAlphas(double _predictionTime)
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/cloudyglow.bmp"));
   glBegin(GL_QUADS);
 
-  double timeIndex = g_gameTimer.GetAccurateTime();
+  float timeIndex = g_gameTimer.GetAccurateTime();
   timeIndex += m_id.GetUniqueId() * 10.0;
 
   int buildingDetail = g_prefsManager->GetInt("RenderBuildingDetail", 1);
@@ -950,12 +944,12 @@ void SpawnPoint::RenderAlphas(double _predictionTime)
   {
     Vector3 pos = m_centrePos;
     pos += Vector3(0, 25, 0);
-    pos.x += sin(timeIndex+i) * i * 0.7;
-    pos.y += cos(timeIndex+i) * sin(i*10) * 12;
-    pos.z += cos(timeIndex+i) * i * 0.7;
+    pos.x += sin(timeIndex + i) * i * 0.7;
+    pos.y += cos(timeIndex + i) * sin(i * 10) * 12;
+    pos.z += cos(timeIndex + i) * i * 0.7;
 
-    double size = 10.0 + sin(timeIndex+i*10) * 10.0;
-    size = max(size, 5.0);
+    float size = 10.0 + sin(timeIndex + i * 10) * 10.0;
+    size = max(size, 5.0f);
 
     if (m_id.GetTeamId() != 255)
     {
@@ -963,8 +957,8 @@ void SpawnPoint::RenderAlphas(double _predictionTime)
       {
         Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
         RGBAColour colour = team->m_colour;
-        colour = ((m_activationTimer / 30.0) * RGBAColour(100, 100, 100, 200)) + (team->m_colour * (1 - (m_activationTimer /
-          30.0)));
+        colour = ((m_activationTimer / 30.0f) * RGBAColour(100, 100, 100, 200)) + (team->m_colour * (1 - (m_activationTimer /
+          30.0f)));
         colour.a *= alpha;
         glColor4ubv(colour.GetData());
       }
@@ -1009,7 +1003,7 @@ void SpawnPoint::RenderPorts()
     //
     // Render the status light
 
-    double size = 6.0;
+    float size = 6.0;
     Vector3 camR = g_app->m_camera->GetRight() * size;
     Vector3 camU = g_app->m_camera->GetUp() * size;
 
@@ -1044,7 +1038,7 @@ void SpawnPoint::RenderPorts()
   glEnable(GL_CULL_FACE);
 }
 
-double SpawnPoint::CalculateHandicap(int _teamId)
+float SpawnPoint::CalculateHandicap(int _teamId)
 {
   if (g_app->m_location->m_levelFile->m_levelOptions[LevelFile::LevelOptionNoHandicap] > 0)
     return 1.0;
@@ -1079,33 +1073,25 @@ double SpawnPoint::CalculateHandicap(int _teamId)
   if (numTeams == 0)
     return 1.0;        // dont bother with handicap if the player is by himself for whatever reason
 
-  double average = totalSpawnPoints / numTeams;
+  float average = totalSpawnPoints / numTeams;
 
   if (average > s_numSpawnPoints[_teamId + 1] * 1.5)
   {
-    double factor = 1 - ((s_numSpawnPoints[_teamId + 1] - 1) / total);
+    float factor = 1 - ((s_numSpawnPoints[_teamId + 1] - 1) / total);
     return (1.0 + (handicap / 100.0 * factor));
   }
 
   return 1.0;
 }
 
-void SpawnPoint::ListSoundEvents(LList<char*>* _list)
-{
-  SpawnBuilding::ListSoundEvents(_list);
-
-  _list->PutData("TurnOn");
-  _list->PutData("TurnOff");
-}
-
 // ============================================================================
 
-double SpawnPopulationLock::s_overpopulationTimer = 0.0;
+float SpawnPopulationLock::s_overpopulationTimer = 0.0;
 int SpawnPopulationLock::s_overpopulation = 0;
 
 SpawnPopulationLock::SpawnPopulationLock()
   : Building(),
-    m_searchRadius(500.0),
+    m_searchRadius(500.0f),
     m_maxPopulation(100),
     m_originalMaxPopulation(100),
     m_recountTeamId(-1)
@@ -1114,7 +1100,7 @@ SpawnPopulationLock::SpawnPopulationLock()
 
   memset(m_teamCount, 0, NUM_TEAMS * sizeof(int));
 
-  m_recountTimer = syncfrand(10.0);
+  m_recountTimer = syncfrand(10.0f);
   m_recountTeamId = 10;
 }
 
@@ -1174,9 +1160,9 @@ bool SpawnPopulationLock::Advance()
   // Recount the number of entities nearby
 
   m_recountTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_recountTimer <= 0.0)
+  if (m_recountTimer <= 0.0f)
   {
-    m_recountTimer = 10.0 + syncsfrand(2.0);
+    m_recountTimer = 10.0 + syncsfrand(2.0f);
     m_recountTeamId = 10;
   }
 
@@ -1191,16 +1177,16 @@ bool SpawnPopulationLock::Advance()
   return Building::Advance();
 }
 
-void SpawnPopulationLock::Render(double _predictionTime) {}
+void SpawnPopulationLock::Render(float _predictionTime) {}
 
-void SpawnPopulationLock::RenderAlphas(double _predictionTime)
+void SpawnPopulationLock::RenderAlphas(float _predictionTime)
 {
   if (g_app->m_editing)
   {
     RenderSphere(m_pos, 30.0, RGBAColour(255, 255, 255, 255));
 
     glDisable(GL_TEXTURE_2D);
-    glColor4f(1.0, 1.0, 1.0, 1.0);
+    glColor4f(1.0, 1.0, 1.0, 1.0f);
 
     Vector3 pos = m_pos + Vector3(0, 250, 0);
 
@@ -1211,12 +1197,16 @@ void SpawnPopulationLock::RenderAlphas(double _predictionTime)
     g_editorFont.DrawText3DCentre(pos + Vector3(0, 40, 0), 10, "Green = %d", m_teamCount[0]);
 
     if (m_teamCount[0] > m_originalMaxPopulation)
+    {
       g_editorFont.DrawText3DCentre(pos + Vector3(0, 30, 0), 10, "Green Overpopulated by %d",
                                     m_teamCount[0] - m_originalMaxPopulation);
+    }
 
     if (m_teamCount[1] > m_originalMaxPopulation)
+    {
       g_editorFont.DrawText3DCentre(pos + Vector3(0, 20, 0), 10, "Red Overpopulated by %d",
                                     m_teamCount[1] - m_originalMaxPopulation);
+    }
 
 #ifdef LOCATION_EDITOR
         if( g_app->m_editing &&
@@ -1244,7 +1234,7 @@ void SpawnPopulationLock::Write(TextWriter* _out)
   _out->printf("%-8.2f %-6d", m_searchRadius, m_maxPopulation);
 }
 
-bool SpawnPopulationLock::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool SpawnPopulationLock::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool SpawnPopulationLock::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 

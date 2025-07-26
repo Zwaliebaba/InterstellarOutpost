@@ -3,21 +3,18 @@
 
 class GameTypeAnyButton : public GameMenuButton
 {
-public:
+  public:
+    GameTypeAnyButton(const UnicodeString& _iconName)
+      : GameMenuButton(_iconName) {}
 
-	GameTypeAnyButton( const UnicodeString &_iconName )
-    :   GameMenuButton( _iconName )        
+    void MouseUp()
     {
-    }
+      GameMenuButton::MouseUp();
 
-	void MouseUp()
-	{
-		GameMenuButton::MouseUp();
-		
-		GameMenuWindow *main = (GameMenuWindow *) m_parent;
-		main->m_customGameType = -1;
-		main->m_newPage = GameMenuWindow::PageJoinGame;
-	}
+      GameMenuWindow* main = static_cast<GameMenuWindow*>(m_parent);
+      main->m_customGameType = -1;
+      main->m_newPage = GameMenuWindow::PageJoinGame;
+    }
 };
 
 #endif

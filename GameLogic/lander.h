@@ -3,31 +3,27 @@
 
 #include "entity.h"
 
-
-
 class Lander : public Entity
 {
-protected:
+  protected:
     enum
     {
-        StateSailing,
-        StateLanded
+      StateSailing,
+      StateLanded
     };
-    
-    int     m_state;
-    double   m_spawnTimer;
 
-public:
+    int m_state;
+    float m_spawnTimer;
+
+  public:
     Lander();
 
-    bool Advance        ( Unit *_unit );
-    bool AdvanceSailing ();
-    bool AdvanceLanded  ();
+    bool Advance(Unit* _unit) override;
+    bool AdvanceSailing();
+    bool AdvanceLanded();
 
-    void ChangeHealth   ( int amount );
-    void Render         ( double _predictionTime, int _teamId );
-
+    void ChangeHealth(int amount);
+    void Render(float _predictionTime, int _teamId);
 };
-
 
 #endif

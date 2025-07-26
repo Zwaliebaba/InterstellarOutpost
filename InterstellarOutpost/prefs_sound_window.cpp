@@ -1,21 +1,20 @@
 #include "pch.h"
+#include "language_table.h"
 #include "preferences.h"
-#include "text_renderer.h"
 #include "profiler.h"
 #include "system_info.h"
-#include "language_table.h"
+#include "text_renderer.h"
 
 #include "prefs_sound_window.h"
 #include "drop_down_menu.h"
 
-#include "soundsystem.h"
-#include "sound_library_3d.h"
 #include "sample_cache.h"
+#include "sound_library_3d.h"
+#include "soundsystem.h"
 
 #include "app.h"
-#include "renderer.h"
 #include "game_menu.h"
-
+#include "renderer.h"
 
 #define SOUND_LIBRARY       "SoundLibrary"
 #define SOUND_MIXFREQ       "SoundMixFreq"
@@ -25,32 +24,29 @@
 #define SOUND_DSPEFFECTS    "SoundDSP"
 #define SOUND_MEMORY        "SoundMemoryUsage"
 
-
-
 class RestartSoundButton : public GameMenuButton
 {
-public:
-
+  public:
     RestartSoundButton()
-    :   GameMenuButton( "dialog_apply" )
-    {
-    }
-    void MouseUp()
-    { 
-        if( m_inactive ) return;
+      : GameMenuButton("dialog_apply") {}
 
-        PrefsSoundWindow *parent = (PrefsSoundWindow *) m_parent;
+    void MouseUp() override
+    {
+      if (m_inactive)
+        return;
+
+      auto parent = static_cast<PrefsSoundWindow*>(m_parent);
 
 #ifdef USE_SOUND_MEMORY
         int oldMemoryUsage = g_prefsManager->GetInt( SOUND_MEMORY );
 #endif
 
-        g_prefsManager->SetInt( SOUND_MIXFREQ, parent->m_mixFreq );
-        g_prefsManager->SetInt( SOUND_CHANNELS, parent->m_numChannels );
+      g_prefsManager->SetInt(SOUND_MIXFREQ, parent->m_mixFreq);
+      g_prefsManager->SetInt(SOUND_CHANNELS, parent->m_numChannels);
 #ifdef USE_SOUND_HW3D
         g_prefsManager->SetInt( SOUND_HW3D, parent->m_useHardware3D );
 #endif
-        g_prefsManager->SetInt( SOUND_SWAPSTEREO, parent->m_swapStereo );
+      g_prefsManager->SetInt(SOUND_SWAPSTEREO, parent->m_swapStereo);
 #ifdef USE_SOUND_DSPEFFECTS
         g_prefsManager->SetInt( SOUND_DSPEFFECTS, parent->m_dspEffects );
 #endif
@@ -58,10 +54,12 @@ public:
         g_prefsManager->SetInt( SOUND_MEMORY, parent->m_memoryUsage );
 #endif
 
-        if( parent->m_soundLib == 0 ) g_prefsManager->SetString( SOUND_LIBRARY, "software" );
-        else                          g_prefsManager->SetString( SOUND_LIBRARY, "dsound" );
-        
-        g_app->m_soundSystem->RestartSoundLibrary();
+      if (parent->m_soundLib == 0)
+        g_prefsManager->SetString(SOUND_LIBRARY, "software");
+      else
+        g_prefsManager->SetString(SOUND_LIBRARY, "dsound");
+
+      g_app->m_soundSystem->RestartSoundLibrary();
 
 #ifdef USE_SOUND_MEMORY
         if( parent->m_memoryUsage != oldMemoryUsage )
@@ -101,78 +99,63 @@ public:
         }
 #endif
 
-
 #ifdef USE_SOUND_DSPEFFECTS
         if( parent->m_dspEffects )
 #else
-        if( g_prefsManager->GetInt( SOUND_DSPEFFECTS, 0 ) )
+      if (g_prefsManager->GetInt(SOUND_DSPEFFECTS, 0))
 #endif
-        {
-            g_app->m_soundSystem->PropagateBlueprints();
-            // Causes all sounds to reload their DSP effects from the blueprints
-        }
-        else
-        {
-            g_app->m_soundSystem->StopAllDSPEffects();
-        }
+      {
+        g_app->m_soundSystem->PropagateBlueprints();
+        // Causes all sounds to reload their DSP effects from the blueprints
+      }
+      else
+        g_app->m_soundSystem->StopAllDSPEffects();
 
-		g_prefsManager->Save();
+      g_prefsManager->Save();
 
-		parent->RefreshValues();
+      parent->RefreshValues();
     }
 
-    void Render( int realX, int realY, bool highlighted, bool clicked )
+    void Render(int realX, int realY, bool highlighted, bool clicked) override
     {
-        PrefsSoundWindow *parent = (PrefsSoundWindow *) m_parent;
+      auto parent = static_cast<PrefsSoundWindow*>(m_parent);
 
-        bool soundLibMatch = false;
+      bool soundLibMatch = false;
 
-        if( parent->m_soundLib == 0 )
-        {
-            const char *lib = g_prefsManager->GetString( SOUND_LIBRARY, NULL );
-            if( !lib ||
-                strcmp( lib, "software" ) == 0 )
-            {
-                soundLibMatch = true;
-            }
-        }
-        else
-        {
-            const char *lib = g_prefsManager->GetString( SOUND_LIBRARY, NULL );
-            if( !lib ||
-                strlen(lib) == 0 ||
-                strcmp( lib, "dsound" ) == 0 )
-            {
-                soundLibMatch = true;
-            }
-        }
+      if (parent->m_soundLib == 0)
+      {
+        const char* lib = g_prefsManager->GetString(SOUND_LIBRARY, nullptr);
+        if (!lib || strcmp(lib, "software") == 0)
+          soundLibMatch = true;
+      }
+      else
+      {
+        const char* lib = g_prefsManager->GetString(SOUND_LIBRARY, nullptr);
+        if (!lib || strlen(lib) == 0 || strcmp(lib, "dsound") == 0)
+          soundLibMatch = true;
+      }
 
-        int mixFreq = g_prefsManager->GetInt( SOUND_MIXFREQ );
-        if( parent->m_mixFreq == g_prefsManager->GetInt( SOUND_MIXFREQ, 22050 ) &&
-            parent->m_numChannels == g_prefsManager->GetInt( SOUND_CHANNELS, 16 ) &&
+      int mixFreq = g_prefsManager->GetInt(SOUND_MIXFREQ);
+      if (parent->m_mixFreq == g_prefsManager->GetInt(SOUND_MIXFREQ, 22050) && parent->m_numChannels == g_prefsManager->GetInt(
+          SOUND_CHANNELS, 16) &&
 #ifdef USE_SOUND_HW3D
             parent->m_useHardware3D == g_prefsManager->GetInt( SOUND_HW3D, 0 ) &&
 #endif
-            parent->m_swapStereo  == g_prefsManager->GetInt( SOUND_SWAPSTEREO, 0 ) &&
+        parent->m_swapStereo == g_prefsManager->GetInt(SOUND_SWAPSTEREO, 0) &&
 #ifdef USE_SOUND_DSPEFFECTS
             parent->m_dspEffects == g_prefsManager->GetInt( SOUND_DSPEFFECTS, 0 ) &&
 #endif
 #ifdef USE_SOUND_MEMORY
             parent->m_memoryUsage == g_prefsManager->GetInt( SOUND_MEMORY, 1 ) &&
 #endif
-            soundLibMatch )
-        {
-            m_inactive = true;
-        }
-        else
-        {
-            m_inactive = false;
-        }
+        soundLibMatch)
+        m_inactive = true;
+      else
+        m_inactive = false;
 
-        GameMenuButton::Render( realX, realY, highlighted, clicked );
+      GameMenuButton::Render(realX, realY, highlighted, clicked);
     }
 };
-
 
 #ifdef USE_SOUND_HW3D
 class HW3DDropDownMenu : public GameMenuCheckBox
@@ -211,12 +194,11 @@ public:
 };
 #endif
 
-
 PrefsSoundWindow::PrefsSoundWindow()
-:   GameOptionsWindow( "dialog_soundoptions" ),
-    m_menuSoundLib(NULL),
-    m_menuMixFreq(NULL),
-    m_menuNumChannels(NULL),
+  : GameOptionsWindow("dialog_soundoptions"),
+    m_menuSoundLib(nullptr),
+    m_menuMixFreq(nullptr),
+    m_menuNumChannels(nullptr),
 #ifdef USE_SOUND_MEMORY
     m_menuMemoryUsage(NULL),
 #endif
@@ -226,32 +208,30 @@ PrefsSoundWindow::PrefsSoundWindow()
 #ifdef USE_SOUND_DSPEFFECTS
     m_menuDspEffects(NULL),
 #endif
-    m_menuSwapStereo(NULL)
+    m_menuSwapStereo(nullptr)
 {
+  /*SetMenuSize( 380, 390 );
+  SetPosition( g_app->m_renderer->ScreenW()/2 - m_w/2, 
+               g_app->m_renderer->ScreenH()/2 - m_h/2 );*/
 
-    /*SetMenuSize( 380, 390 );
-    SetPosition( g_app->m_renderer->ScreenW()/2 - m_w/2, 
-                 g_app->m_renderer->ScreenH()/2 - m_h/2 );*/
+  int w = g_app->m_renderer->ScreenW();
+  int h = g_app->m_renderer->ScreenH();
+  SetMenuSize(w, h);
+  SetPosition(0, 0);
+  SetMovable(false);
+  m_resizable = false;
 
-    int w = g_app->m_renderer->ScreenW();
-    int h = g_app->m_renderer->ScreenH();
-    SetMenuSize( w, h );
-    SetPosition( 0, 0 );
-    SetMovable(false);
-	m_resizable = false;
-
-    ReadValues();
+  ReadValues();
 }
-
 
 void PrefsSoundWindow::ReadValues()
 {
-    m_mixFreq       = g_prefsManager->GetInt( SOUND_MIXFREQ, 22050 );
-    m_numChannels   = g_prefsManager->GetInt( SOUND_CHANNELS, 16 );
+  m_mixFreq = g_prefsManager->GetInt(SOUND_MIXFREQ, 22050);
+  m_numChannels = g_prefsManager->GetInt(SOUND_CHANNELS, 16);
 #ifdef USE_SOUND_HW3D
     m_useHardware3D = g_prefsManager->GetInt( SOUND_HW3D, 0 );
 #endif
-    m_swapStereo    = g_prefsManager->GetInt( SOUND_SWAPSTEREO, 0 );
+  m_swapStereo = g_prefsManager->GetInt(SOUND_SWAPSTEREO, 0);
 #ifdef USE_SOUND_DSPEFFECTS
     m_dspEffects    = g_prefsManager->GetInt( SOUND_DSPEFFECTS, 0 );
 #endif
@@ -259,99 +239,102 @@ void PrefsSoundWindow::ReadValues()
     m_memoryUsage   = g_prefsManager->GetInt( SOUND_MEMORY, 1 );
 #endif
 
-#ifdef TARGET_OS_MACOSX 
+#ifdef TARGET_OS_MACOSX
 	const char *defaultSoundLib = "software";
 #else
-	const char *defaultSoundLib = "dsound";
+  auto defaultSoundLib = "dsound";
 #endif
 
-    const char *soundLib  = g_prefsManager->GetString( SOUND_LIBRARY, defaultSoundLib );
-    
-    if( soundLib && stricmp( soundLib, "dsound" ) == 0 ) m_soundLib = 1;
-    else                                     m_soundLib = 0;
-}
+  const char* soundLib = g_prefsManager->GetString(SOUND_LIBRARY, defaultSoundLib);
 
+  if (soundLib && stricmp(soundLib, "dsound") == 0)
+    m_soundLib = 1;
+  else
+    m_soundLib = 0;
+}
 
 void PrefsSoundWindow::Create()
 {
-//    DarwiniaWindow::Create();
-    SetTitle( LANGUAGEPHRASE( "multiwinia_mainmenu_title" ) );
+  //    DarwiniaWindow::Create();
+  SetTitle(LANGUAGEPHRASE("multiwinia_mainmenu_title"));
 
-    int w = g_app->m_renderer->ScreenW();
-    int h = g_app->m_renderer->ScreenH();
+  int w = g_app->m_renderer->ScreenW();
+  int h = g_app->m_renderer->ScreenH();
 
-    float leftX, leftY, leftW, leftH;
-    float fontLarge, fontMed, fontSmall;
-    float buttonW, buttonH, gap;
-    GetPosition_LeftBox(leftX, leftY, leftW, leftH );
-    GetFontSizes( fontLarge, fontMed, fontSmall );
-    GetButtonSizes( buttonW, buttonH, gap );
+  float leftX, leftY, leftW, leftH;
+  float fontLarge, fontMed, fontSmall;
+  float buttonW, buttonH, gap;
+  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
+  GetFontSizes(fontLarge, fontMed, fontSmall);
+  GetButtonSizes(buttonW, buttonH, gap);
 
-    float x = leftX + (leftW-buttonW)/2.0;
-    float y = leftY;
-    float fontSize = fontSmall;
+  float x = leftX + (leftW - buttonW) / 2.0;
+  float y = leftY;
+  float fontSize = fontSmall;
 
-    y += buttonH * 0.5f;
-    GameMenuTitleButton *title = new GameMenuTitleButton();
-    title->SetShortProperties( "title", leftX+10, leftY+10, leftW-20, buttonH*1.5f, LANGUAGEPHRASE(m_name ) );
-    title->m_fontSize = fontMed;
-    RegisterButton( title );
-    y += buttonH*1.3f;
+  y += buttonH * 0.5f;
+  auto title = new GameMenuTitleButton();
+  title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f, LANGUAGEPHRASE(m_name));
+  title->m_fontSize = fontMed;
+  RegisterButton(title);
+  y += buttonH * 1.3f;
 
-    buttonH *= 0.65f;
-    float border = gap + buttonH;
-    
-    /*InvertedBox *box = new InvertedBox();
-    box->SetShortProperties( "invert", 10, y+=border, m_w - 20, GetClientRectY2() - h*3 - y );        
-    RegisterButton( box );*/
+  buttonH *= 0.65f;
+  float border = gap + buttonH;
 
-    m_menuSoundLib = new GameMenuDropDown();
-    m_menuSoundLib->SetShortProperties( "dialog_soundlibrary", x, y+=buttonH, buttonW, buttonH, LANGUAGEPHRASE("dialog_soundlibrary") );    
+  /*InvertedBox *box = new InvertedBox();
+  box->SetShortProperties( "invert", 10, y+=border, m_w - 20, GetClientRectY2() - h*3 - y );        
+  RegisterButton( box );*/
+
+  m_menuSoundLib = new GameMenuDropDown();
+  m_menuSoundLib->SetShortProperties("dialog_soundlibrary", x, y += buttonH, buttonW, buttonH,
+                                     LANGUAGEPHRASE("dialog_soundlibrary"));
 #ifdef HAVE_DSOUND
-    m_menuSoundLib->AddOption( "dialog_directsound", 1 );
+  m_menuSoundLib->AddOption("dialog_directsound", 1);
 #else
     m_menuSoundLib->AddOption( "dialog_softwaresound", 0 );
 #endif
-    m_menuSoundLib->RegisterInt( &m_soundLib );
-	m_menuSoundLib->m_fontSize = fontSize;
-    RegisterButton( m_menuSoundLib );
-	m_buttonOrder.PutData( m_menuSoundLib );
+  m_menuSoundLib->RegisterInt(&m_soundLib);
+  m_menuSoundLib->m_fontSize = fontSize;
+  RegisterButton(m_menuSoundLib);
+  m_buttonOrder.PutData(m_menuSoundLib);
 
-    m_menuMixFreq = new GameMenuDropDown();
-    m_menuMixFreq->SetShortProperties( "dialog_mixfrequency", x, y+=border, buttonW, buttonH, LANGUAGEPHRASE("dialog_mixfrequency") );
-    m_menuMixFreq->AddOption( "dialog_11khz", 11025 );
-    m_menuMixFreq->AddOption( "dialog_22khz", 22050 );
-    m_menuMixFreq->AddOption( "dialog_44khz", 44100 );
-    m_menuMixFreq->RegisterInt( &m_mixFreq );
-	m_menuMixFreq->m_fontSize = fontSize;
-    m_menuMixFreq->m_cycleMode = true;
-    RegisterButton( m_menuMixFreq );
-	m_buttonOrder.PutData( m_menuMixFreq );
+  m_menuMixFreq = new GameMenuDropDown();
+  m_menuMixFreq->SetShortProperties("dialog_mixfrequency", x, y += border, buttonW, buttonH, LANGUAGEPHRASE("dialog_mixfrequency"));
+  m_menuMixFreq->AddOption("dialog_11khz", 11025);
+  m_menuMixFreq->AddOption("dialog_22khz", 22050);
+  m_menuMixFreq->AddOption("dialog_44khz", 44100);
+  m_menuMixFreq->RegisterInt(&m_mixFreq);
+  m_menuMixFreq->m_fontSize = fontSize;
+  m_menuMixFreq->m_cycleMode = true;
+  RegisterButton(m_menuMixFreq);
+  m_buttonOrder.PutData(m_menuMixFreq);
 
-	m_menuVolume = new VolumeControl();
-	m_menuVolume->SetShortProperties( "volume", x, y+=border, buttonW, buttonH, "Master Volume" );
-	m_menuVolume->CalcDimensions();
-	m_menuVolume->m_fontSize = fontSize;
-	m_menuVolume->m_centered = true;
-	RegisterButton( m_menuVolume );
-	m_buttonOrder.PutData( m_menuVolume );
+  m_menuVolume = new VolumeControl();
+  m_menuVolume->SetShortProperties("volume", x, y += border, buttonW, buttonH, "Master Volume");
+  m_menuVolume->CalcDimensions();
+  m_menuVolume->m_fontSize = fontSize;
+  m_menuVolume->m_centered = true;
+  RegisterButton(m_menuVolume);
+  m_buttonOrder.PutData(m_menuVolume);
 
-    m_menuNumChannels = new GameMenuDropDown();
-    m_menuNumChannels->SetShortProperties( "dialog_numchannels", x, y+=border, buttonW, buttonH, LANGUAGEPHRASE("dialog_numchannels") );
-    m_menuNumChannels->AddOption( "dialog_8channels", 8 );
-    m_menuNumChannels->AddOption( "dialog_16channels", 16 );
-    m_menuNumChannels->AddOption( "dialog_32channels", 32 );
-//#if !(defined (TARGET_OS_MACOSX) || defined(TARGET_OS_LINUX))
-//	// Number of channels must be a power of 2 for the 
-//	// Software 3d library
-//    m_menuNumChannels->AddOption( "48 Channels", 48 );
-//#endif
-    m_menuNumChannels->AddOption( "dialog_64channels", 64 );
-    m_menuNumChannels->RegisterInt( &m_numChannels );
-	m_menuNumChannels->m_fontSize = fontSize;
-    m_menuNumChannels->m_cycleMode = true;
-    RegisterButton( m_menuNumChannels );
-	m_buttonOrder.PutData( m_menuNumChannels );
+  m_menuNumChannels = new GameMenuDropDown();
+  m_menuNumChannels->SetShortProperties("dialog_numchannels", x, y += border, buttonW, buttonH,
+                                        LANGUAGEPHRASE("dialog_numchannels"));
+  m_menuNumChannels->AddOption("dialog_8channels", 8);
+  m_menuNumChannels->AddOption("dialog_16channels", 16);
+  m_menuNumChannels->AddOption("dialog_32channels", 32);
+  //#if !(defined (TARGET_OS_MACOSX) || defined(TARGET_OS_LINUX))
+  //	// Number of channels must be a power of 2 for the 
+  //	// Software 3d library
+  //    m_menuNumChannels->AddOption( "48 Channels", 48 );
+  //#endif
+  m_menuNumChannels->AddOption("dialog_64channels", 64);
+  m_menuNumChannels->RegisterInt(&m_numChannels);
+  m_menuNumChannels->m_fontSize = fontSize;
+  m_menuNumChannels->m_cycleMode = true;
+  RegisterButton(m_menuNumChannels);
+  m_buttonOrder.PutData(m_menuNumChannels);
 
 #ifdef USE_SOUND_MEMORY
     m_menuMemoryUsage = new GameMenuDropDown();
@@ -366,12 +349,12 @@ void PrefsSoundWindow::Create()
 	m_buttonOrder.PutData( m_menuMemoryUsage );
 #endif
 
-    m_menuSwapStereo = new GameMenuCheckBox();
-    m_menuSwapStereo->SetShortProperties( "dialog_swapstereo", x, y+=border, buttonW, buttonH, LANGUAGEPHRASE("dialog_swapstereo") );
-    m_menuSwapStereo->RegisterInt( &m_swapStereo );
-	m_menuSwapStereo->m_fontSize = fontSize;
-    RegisterButton( m_menuSwapStereo );
-	m_buttonOrder.PutData( m_menuSwapStereo );
+  m_menuSwapStereo = new GameMenuCheckBox();
+  m_menuSwapStereo->SetShortProperties("dialog_swapstereo", x, y += border, buttonW, buttonH, LANGUAGEPHRASE("dialog_swapstereo"));
+  m_menuSwapStereo->RegisterInt(&m_swapStereo);
+  m_menuSwapStereo->m_fontSize = fontSize;
+  RegisterButton(m_menuSwapStereo);
+  m_buttonOrder.PutData(m_menuSwapStereo);
 
 #ifdef USE_SOUND_HW3D
     m_menuHw3d = new HW3DDropDownMenu();
@@ -391,37 +374,40 @@ void PrefsSoundWindow::Create()
 	m_buttonOrder.PutData( m_menuDspEffects );
 #endif
 
-    buttonH /= 0.65f;
-    int buttonY = leftY + leftH - buttonH * 3;
+  buttonH /= 0.65f;
+  int buttonY = leftY + leftH - buttonH * 3;
 
-    RestartSoundButton *apply = new RestartSoundButton();
-    apply->SetShortProperties( "dialog_apply", x, buttonY, buttonW, buttonH, LANGUAGEPHRASE("dialog_apply") );
-    apply->m_fontSize = fontMed;
-    //apply->m_centered = true;
-    RegisterButton( apply );
-	m_buttonOrder.PutData( apply );
+  auto apply = new RestartSoundButton();
+  apply->SetShortProperties("dialog_apply", x, buttonY, buttonW, buttonH, LANGUAGEPHRASE("dialog_apply"));
+  apply->m_fontSize = fontMed;
+  //apply->m_centered = true;
+  RegisterButton(apply);
+  m_buttonOrder.PutData(apply);
 
-    MenuCloseButton *cancel = new MenuCloseButton("dialog_close");
-    cancel->SetShortProperties( "dialog_close", x, buttonY + buttonH + 5, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back") );
-    cancel->m_fontSize = fontMed;
-    //cancel->m_centered = true;    
-    RegisterButton( cancel );
-	m_buttonOrder.PutData( cancel );
-	m_backButton = cancel;
+  auto cancel = new MenuCloseButton("dialog_close");
+  cancel->SetShortProperties("dialog_close", x, buttonY + buttonH + 5, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
+  cancel->m_fontSize = fontMed;
+  //cancel->m_centered = true;    
+  RegisterButton(cancel);
+  m_buttonOrder.PutData(cancel);
+  m_backButton = cancel;
 }
-
 
 void PrefsSoundWindow::RefreshValues()
 {
-    ReadValues();
+  ReadValues();
 
-    if( m_menuSoundLib ) m_menuSoundLib->SelectOption( m_soundLib );
-    if( m_menuMixFreq ) m_menuMixFreq->SelectOption( m_mixFreq );
-    if( m_menuNumChannels ) m_menuNumChannels->SelectOption( m_numChannels );
+  if (m_menuSoundLib)
+    m_menuSoundLib->SelectOption(m_soundLib);
+  if (m_menuMixFreq)
+    m_menuMixFreq->SelectOption(m_mixFreq);
+  if (m_menuNumChannels)
+    m_menuNumChannels->SelectOption(m_numChannels);
 #ifdef USE_SOUND_MEMORY
     if( m_menuMemoryUsage ) m_menuMemoryUsage->SelectOption( m_memoryUsage );
 #endif
-    if( m_menuSwapStereo ) m_menuSwapStereo->Set( m_swapStereo );
+  if (m_menuSwapStereo)
+    m_menuSwapStereo->Set(m_swapStereo);
 #ifdef USE_SOUND_HW3D
     if( m_menuHw3d ) m_menuHw3d->Set( m_useHardware3D );
 #endif
@@ -430,75 +416,68 @@ void PrefsSoundWindow::RefreshValues()
 #endif
 }
 
-
-void PrefsSoundWindow::Render( bool _hasFocus )
+void PrefsSoundWindow::Render(bool _hasFocus)
 {
-    GameOptionsWindow::Render( _hasFocus );
-    return;
+  GameOptionsWindow::Render(_hasFocus);
+  return;
 
-    DarwiniaWindow::Render( _hasFocus );
-    
-	unsigned int deviceId = g_systemInfo->m_audioInfo.m_preferredDevice;
-    char const *hwDescription = g_systemInfo->m_audioInfo.m_deviceNames[deviceId];
-    float fontSize = 1.2 * m_w / strlen(hwDescription);
-    g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + GetMenuSize(30), fontSize, hwDescription );
-    
-	int border = GetClientRectX1() + 10;
-    int x = m_x + 20;
-    int y = m_y + GetClientRectY1() + border * 2 + GetMenuSize(30);
-    int h = GetMenuSize(20) + border;
-    int size = GetMenuSize(13);
+  DarwiniaWindow::Render(_hasFocus);
 
-    g_editorFont.DrawText2D( x, y+=border, size, LANGUAGEPHRASE("dialog_soundlibrary") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_mixfrequency") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_numchannels") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_memoryusage") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_swapstereo") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_hw3dsound") );
-    g_editorFont.DrawText2D( x, y+=h, size, LANGUAGEPHRASE("dialog_realtimeeffects") );
+  unsigned int deviceId = g_systemInfo->m_audioInfo.m_preferredDevice;
+  const char* hwDescription = g_systemInfo->m_audioInfo.m_deviceNames[deviceId];
+  float fontSize = 1.2 * m_w / strlen(hwDescription);
+  g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + GetMenuSize(30), fontSize, hwDescription);
 
-//    if( g_app->m_soundSystem->IsInitialized() )
-//    {
-//        int numChannels = g_soundLibrary3d->m_numChannels;
-//        g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - 70, 12, "%d channels allocated", numChannels );
-//    }
+  int border = GetClientRectX1() + 10;
+  int x = m_x + 20;
+  int y = m_y + GetClientRectY1() + border * 2 + GetMenuSize(30);
+  int h = GetMenuSize(20) + border;
+  int size = GetMenuSize(13);
 
-    if( g_profiler )
+  g_editorFont.DrawText2D(x, y += border, size, LANGUAGEPHRASE("dialog_soundlibrary"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_mixfrequency"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_numchannels"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_memoryusage"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_swapstereo"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_hw3dsound"));
+  g_editorFont.DrawText2D(x, y += h, size, LANGUAGEPHRASE("dialog_realtimeeffects"));
+
+  //    if( g_app->m_soundSystem->IsInitialized() )
+  //    {
+  //        int numChannels = g_soundLibrary3d->m_numChannels;
+  //        g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - 70, 12, "%d channels allocated", numChannels );
+  //    }
+
+  if (g_profiler)
+  {
+    ProfiledElement* element = g_profiler->m_rootElement->m_children.GetData("Advance SoundSystem");
+    if (element->m_lastNumCalls > 0)
     {
-        ProfiledElement *element = g_profiler->m_rootElement->m_children.GetData( "Advance SoundSystem" );
-        if( element->m_lastNumCalls > 0 )
-        {
-            float occup = element->m_lastTotalTime * 100;
-            if( occup > 15 ) glColor4f( 1.0, 0.3, 0.3, 1.0 );
-			wchar_t temp[512];
-			swprintf(temp, sizeof(temp)/sizeof(wchar_t), L"%ls %d%%", LANGUAGEPHRASE("dialog_cpuusage").m_unicodestring, int(occup));
-            g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - GetMenuSize(50), GetMenuSize(17), UnicodeString(temp)  );
-        }
-        else
-        {
-            glColor4f( 1.0, 0.3, 0.3, 1.0 );
-            g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - GetMenuSize(50), size, LANGUAGEPHRASE("dialog_cpuusageunknown") );
-        }
+      float occup = element->m_lastTotalTime * 100;
+      if (occup > 15)
+        glColor4f(1.0, 0.3, 0.3, 1.0);
+      wchar_t temp[512];
+      swprintf(temp, sizeof(temp) / sizeof(wchar_t), L"%ls %d%%", LANGUAGEPHRASE("dialog_cpuusage").m_unicodestring,
+               static_cast<int>(occup));
+      g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), GetMenuSize(17), UnicodeString(temp));
     }
+    else
+    {
+      glColor4f(1.0, 0.3, 0.3, 1.0);
+      g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), size, LANGUAGEPHRASE("dialog_cpuusageunknown"));
+    }
+  }
 
-    glColor4f( 1.0, 1.0, 1.0, 1.0 );
+  glColor4f(1.0, 1.0, 1.0, 1.0);
 
-	unsigned totalMemoryUsage, unusedMemoryUsage;
-	g_cachedSampleManager.GetMemoryUsage( totalMemoryUsage, unusedMemoryUsage );
+  unsigned totalMemoryUsage, unusedMemoryUsage;
+  g_cachedSampleManager.GetMemoryUsage(totalMemoryUsage, unusedMemoryUsage);
 
-	const float MB = 1024.0f * 1024.0f;
-	
-	wchar_t tempString[512];
-	swprintf(tempString, sizeof(tempString)/sizeof(wchar_t), L"%ls %2.1f Mb (unused %2.1f)", 
-		LANGUAGEPHRASE("dialog_memoryusage").m_unicodestring, 
-		totalMemoryUsage / MB,
-		unusedMemoryUsage / MB );
+  constexpr float MB = 1024.0f * 1024.0f;
 
-    g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - GetMenuSize(70), size, UnicodeString(tempString) );
+  wchar_t tempString[512];
+  swprintf(tempString, sizeof(tempString) / sizeof(wchar_t), L"%ls %2.1f Mb (unused %2.1f)",
+           LANGUAGEPHRASE("dialog_memoryusage").m_unicodestring, totalMemoryUsage / MB, unusedMemoryUsage / MB);
+
+  g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(70), size, UnicodeString(tempString));
 }
-
-
-
-
-
-

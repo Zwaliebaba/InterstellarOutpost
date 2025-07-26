@@ -1,111 +1,104 @@
 #ifndef INCLUDED_INPUT_H
 #define INCLUDED_INPUT_H
 
-#include <vector>
 #include <string>
+#include <vector>
 
-#include "text_stream_readers.h"
-#include "input_types.h"
-#include "inputspec.h"
-#include "inputdriver.h"
-#include "control_types.h"
 #include "control_bindings.h"
+#include "control_types.h"
+#include "input_types.h"
+#include "inputdriver.h"
+#include "inputspec.h"
+#include "text_stream_readers.h"
 
+class InputManager
+{
+  std::vector<InputDriver*> drivers;
 
-class InputManager {
+  ControlBindings bindings;
 
-private:
-	std::vector<InputDriver *> drivers;
+  bool m_idle;
 
-	ControlBindings bindings;
+  InputMode m_inputMode;
 
-	bool m_idle;
+  // Does the work for controlEvent, below
+  bool controlEventA(ControlType type, InputDetails& details);
 
-	InputMode m_inputMode;
+  public:
+    InputManager();
 
-	// Does the work for controlEvent, below
-	bool controlEventA( ControlType type, InputDetails &details );
+    ~InputManager();
 
-public:
-	InputManager();
+    // Parse an input prefs file
+    void parseInputPrefs(TextReader& reader, bool replace = false);
 
-	~InputManager();
+    // Return true if a particular control action was triggered this time step
+    // and place any extra information into details.
+    bool controlEvent(ControlType type, InputDetails& details);
+    bool controlEvent(ControlType type); // Not interested in details
 
-	// Parse an input prefs file
-	void parseInputPrefs( TextReader &reader, bool replace = false );
+    const std::string& controlIcon(ControlType type) const;
 
-	// Return true if a particular control action was triggered this time step
-	// and place any extra information into details.
-	bool controlEvent( ControlType type, InputDetails &details );
-	bool controlEvent( ControlType type ); // Not interested in details
+    // Suppress an event for this frame
+    void suppressEvent(ControlType type);
 
-	const std::string &controlIcon( ControlType type ) const;
+    // This triggers a read from the input hardware and does message polling
+    void Advance();
 
-	// Suppress an event for this frame
-	void suppressEvent( ControlType type );
+    // Poll for system events that may require immediate, hard-coded action
+    // since this will be called more often than Advance()
+    void PollForEvents();
 
-	// This triggers a read from the input hardware and does message polling
-	void Advance();
+    // Add a new driver to the drivers collection. The driver will be deleted
+    // at the end of the life of this InputManager, so must have been created
+    // with "new". Never do this twice for the same driver.
+    void addDriver(InputDriver* driver);
 
-	// Poll for system events that may require immediate, hard-coded action
-	// since this will be called more often than Advance()
-	void PollForEvents();
+    // Returns a description of the first bound input of a control event
+    bool getBoundInputDescription(ControlType type, InputDescription& desc);
 
-	// Add a new driver to the drivers collection. The driver will be deleted
-	// at the end of the life of this InputManager, so must have been created
-	// with "new". Never do this twice for the same driver.
-	void addDriver( InputDriver *driver );
+    // Returns a description of the first bound input of a control event
+    bool getInputDescription(const InputSpec& spec, InputDescription& desc);
 
-	// Returns a description of the first bound input of a control event
-	bool getBoundInputDescription( ControlType type, InputDescription &desc );
+    // Get the ID corresponding to a control name
+    controltype_t getControlID(const std::string& control);
 
-	// Returns a description of the first bound input of a control event
-	bool getInputDescription( InputSpec const &spec, InputDescription &desc );
+    // Inverse of getControlID
+    void getControlString(ControlType type, std::string& name);
 
-	// Get the ID corresponding to a control name
-	controltype_t getControlID( std::string const &control );
+    // Check to see if this input spec has been triggered this time step
+    // Not for general use outside the input system
+    bool checkInput(const InputSpec& spec, InputDetails& details);
 
-	// Inverse of getControlID
-	void getControlString( ControlType type, std::string &name );
+    // Returns true if there was an "active" input event this frame. Fills spec with
+    // the details of the input. Active inputs are primarily things like button presses
+    // but not buttons held down or released or 2D analog events.
+    bool getFirstActiveInput(InputSpec& spec, bool instant = false);
 
-	// Check to see if this input spec has been triggered this time step
-	// Not for general use outside the input system
-	bool checkInput( InputSpec const &spec, InputDetails &details );
+    // Turn a prefs file string (right hand side) into an InputSpec, if
+    // one of the drivers can handle it. Not for general use outside
+    // of the input system
+    InputParserState parseInputSpecString(const std::string& description, InputSpec& spec, std::string& err);
 
-	// Returns true if there was an "active" input event this frame. Fills spec with
-	// the details of the input. Active inputs are primarily things like button presses
-	// but not buttons held down or released or 2D analog events.
-	bool getFirstActiveInput( InputSpec &spec, bool instant = false );
+    // Turn a set of tokens into an InputSpec. Not for general use outside of the input system
+    InputParserState parseInputSpecTokens(const InputSpecTokens& tokens, InputSpec& spec, std::string& err);
 
-	// Turn a prefs file string (right hand side) into an InputSpec, if
-	// one of the drivers can handle it. Not for general use outside
-	// of the input system
-	InputParserState parseInputSpecString( std::string const &description, InputSpec &spec,
-	                                       std::string &err );
+    // Replace primary binding with this one. Used when overriding default bindings
+    // with user specified ones
+    void replacePrimaryBinding(ControlType type, const std::string& prefString);
 
-	// Turn a set of tokens into an InputSpec. Not for general use outside of the input system
-	InputParserState parseInputSpecTokens( InputSpecTokens const &tokens, InputSpec &spec,
-	                                       std::string &err );
+    // Remove all bindings
+    void Clear();
 
-	// Replace primary binding with this one. Used when overriding default bindings
-	// with user specified ones
-	void replacePrimaryBinding( ControlType type, std::string const &prefString );
+    // Returns true if all of the InputDrivers report being idle
+    bool isIdle();
 
-	// Remove all bindings
-	void Clear();
+    // Returns the input mode (keyboad or gamepad) currently in use
+    InputMode getInputMode();
 
-	// Returns true if all of the InputDrivers report being idle
-	bool isIdle();
-
-	// Returns the input mode (keyboad or gamepad) currently in use
-	InputMode getInputMode();
-
-	void printNumBindings();
-
+    void printNumBindings();
 };
 
-
-extern InputManager *g_inputManager;
-
+extern InputManager* g_inputManager;
 
 #endif

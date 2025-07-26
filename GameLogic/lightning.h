@@ -1,22 +1,18 @@
-
 #ifndef _included_lightning_h
 #define _included_lightning_h
 
 #include "worldobject.h"
 
-
 class Lightning : public WorldObject
-{    
-public:
-
+{
+  public:
     bool m_striking;
-    double m_life;
+    float m_life;
 
     Lightning();
 
-    bool Advance();
-    void Render( double _predictionTime );
+    bool Advance() override;
+    void Render(float _predictionTime) override;
 };
-
 
 #endif

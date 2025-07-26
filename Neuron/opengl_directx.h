@@ -134,7 +134,6 @@
 #define GL_SCISSOR_TEST                   0x0C11
 #define GL_POINT_SMOOTH                   0x0B10
 
-
 // Blends
 #define GL_BLEND_DST                      0x0BE0
 #define GL_BLEND_SRC                      0x0BE1
@@ -216,157 +215,161 @@
 #define GL_COLOR_ARRAY                    0x8076
 #define GL_TEXTURE_COORD_ARRAY            0x8078
 
-
-
 // Type definitions
-typedef unsigned int GLenum;
-typedef unsigned char GLubyte;
-typedef int GLint;
-typedef unsigned int GLuint;
-typedef float GLfloat;
-typedef int GLsizei;
-typedef unsigned char GLboolean;
-typedef void GLvoid;
-typedef unsigned int GLbitfield;
-typedef double GLdouble;
-typedef float GLclampf;
+using GLenum = unsigned int;
+using GLubyte = unsigned char;
+using GLint = int;
+using GLuint = unsigned int;
+using GLfloat = float;
+using GLsizei = int;
+using GLboolean = unsigned char;
+using GLvoid = void;
+using GLbitfield = unsigned int;
+using GLdouble = float;
+using GLclampf = float;
 
-void glBegin ( GLenum mode );
-void glEnd ();
+void glBegin(GLenum mode);
+void glEnd();
 
-void glEnable ( GLenum cap );
-void glDisable ( GLenum cap );
-GLboolean glIsEnabled ( GLenum cap );
+void glEnable(GLenum cap);
+void glDisable(GLenum cap);
+GLboolean glIsEnabled(GLenum cap);
 
-GLenum glGetError ();
-const GLubyte * glGetString (GLenum name);
+GLenum glGetError();
+const GLubyte* glGetString(GLenum name);
 
-void glHint (GLenum target, GLenum mode);
+void glHint(GLenum target, GLenum mode);
 
-void glFrontFace (GLenum mode);
+void glFrontFace(GLenum mode);
 
-void glGetIntegerv (GLenum pname, GLint *params);
-void glGetFloatv (GLenum pname, GLfloat *params);
-void glGetDoublev (GLenum pname, GLdouble *params);
+void glGetIntegerv(GLenum pname, GLint* params);
+void glGetFloatv(GLenum pname, GLfloat* params);
+void glGetDoublev(GLenum pname, GLdouble* params);
 
-void glShadeModel ( GLenum mode );
+void glShadeModel(GLenum mode);
 
-void glBlendFunc ( GLenum sfactor, GLenum dfactor );
-void glAlphaFunc (GLenum func, GLclampf ref);
-void glDepthFunc (GLenum func);
+void glBlendFunc(GLenum sfactor, GLenum dfactor);
+void glAlphaFunc(GLenum func, GLclampf ref);
+void glDepthFunc(GLenum func);
 
-void glClipPlane (GLenum plane, const GLdouble *equation);
+void glClipPlane(GLenum plane, const GLdouble* equation);
 
-void glClear (GLbitfield mask);
+void glClear(GLbitfield mask);
 
-void glFinish ();
+void glFinish();
 
-void glColor3ub ( GLubyte red, GLubyte green, GLubyte blue );
-void glColor3ubv ( const GLubyte *v );
-void glColor3f ( GLfloat red, GLfloat green, GLfloat blue );
-void glColor4ub ( GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha );
-void glColor4ubv (const GLubyte *v);
-void glColor4f ( GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha );
+void glColor3ub(GLubyte red, GLubyte green, GLubyte blue);
+void glColor3ubv(const GLubyte* v);
+void glColor3f(GLfloat red, GLfloat green, GLfloat blue);
+void glColor4ub(GLubyte red, GLubyte green, GLubyte blue, GLubyte alpha);
+void glColor4ubv(const GLubyte* v);
+void glColor4f(GLfloat red, GLfloat green, GLfloat blue, GLfloat alpha);
 
-void glClearColor (GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha);
+void glClearColor(GLclampf red, GLclampf green, GLclampf blue, GLclampf alpha);
 
-void glVertex2i ( GLint x, GLint y );
-void glVertex2f ( GLfloat x, GLfloat y );
-void glVertex2fv (const GLfloat *v);
-void glVertex3d (GLdouble x, GLdouble y, GLdouble z);
-void glVertex3f (GLfloat x, GLfloat y, GLfloat z);
-void glVertex3fv (const GLfloat *v);
+void glVertex2i(GLint x, GLint y);
+void glVertex2f(GLfloat x, GLfloat y);
+void glVertex2fv(const GLfloat* v);
+void glVertex3d(GLdouble x, GLdouble y, GLdouble z);
+void glVertex3f(GLfloat x, GLfloat y, GLfloat z);
+void glVertex3fv(const GLfloat* v);
 
-void glDepthMask ( GLboolean flag );
-void glLineWidth ( GLfloat width );
+void glDepthMask(GLboolean flag);
+void glLineWidth(GLfloat width);
 
 // Lights
-void glLightfv (GLenum light, GLenum pname, const GLfloat *params);
-void glGetLightfv (GLenum light, GLenum pname, GLfloat *params);
-void glLightModelfv (GLenum pname, const GLfloat *params);
+void glLightfv(GLenum light, GLenum pname, const GLfloat* params);
+void glGetLightfv(GLenum light, GLenum pname, GLfloat* params);
+void glLightModelfv(GLenum pname, const GLfloat* params);
 
 // Fog
-void glFogfv (GLenum pname, const GLfloat *params);
-void glFogi (GLenum pname, GLint param);
-void glFogf (GLenum pname, GLfloat param);
+void glFogfv(GLenum pname, const GLfloat* params);
+void glFogi(GLenum pname, GLint param);
+void glFogf(GLenum pname, GLfloat param);
 
 // Textures
-void glBindTexture ( GLenum target, GLuint texture );
-void glTexImage2D (GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format, GLenum type, const GLvoid *pixels, bool _compressed = false);
-void glTexParameteri (GLenum target, GLenum pname, GLint param);
-void glTexParameterf ( GLenum target, GLenum pname, GLfloat param );
-void glTexCoord2i (GLint s, GLint t);
-void glTexCoord2f ( GLfloat s, GLfloat t );
-void glGenTextures (GLsizei n, GLuint *textures);
-void glDeleteTextures (GLsizei n, const GLuint *textures);
-void glCopyTexImage2D (GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width, GLsizei height, GLint border);
-void glReadPixels (GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid *pixels);
-void glGetTexParameteriv(GLenum target, GLenum pname, GLint *params);
+void glBindTexture(GLenum target, GLuint texture);
+void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format,
+                  GLenum type, const GLvoid* pixels, bool _compressed = false);
+void glTexParameteri(GLenum target, GLenum pname, GLint param);
+void glTexParameterf(GLenum target, GLenum pname, GLfloat param);
+void glTexCoord2i(GLint s, GLint t);
+void glTexCoord2f(GLfloat s, GLfloat t);
+void glGenTextures(GLsizei n, GLuint* textures);
+void glDeleteTextures(GLsizei n, const GLuint* textures);
+void glCopyTexImage2D(GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width, GLsizei height,
+                      GLint border);
+void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid* pixels);
+void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params);
 
 // Texture Env
-void glTexEnvf (GLenum target, GLenum pname, GLfloat param);
-void glTexEnvi (GLenum target, GLenum pname, GLint param);
-void glTexEnviv (GLenum target, GLenum pname, const GLint *params);
-void glGetTexEnviv (GLenum target, GLenum pname, GLint *params);
-void glGetTexLevelParameteriv( GLenum target, GLint level, GLenum	pname, GLint *params );
+void glTexEnvf(GLenum target, GLenum pname, GLfloat param);
+void glTexEnvi(GLenum target, GLenum pname, GLint param);
+void glTexEnviv(GLenum target, GLenum pname, const GLint* params);
+void glGetTexEnviv(GLenum target, GLenum pname, GLint* params);
+void glGetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params);
 
 // Display Lists
-GLuint glGenLists (GLsizei range);
-void glDeleteLists (GLuint list, GLsizei range);
-void glCallList (GLuint list);
-void glNewList (GLuint list, GLenum mode);
-void glEndList ();
+GLuint glGenLists(GLsizei range);
+void glDeleteLists(GLuint list, GLsizei range);
+void glCallList(GLuint list);
+void glNewList(GLuint list, GLenum mode);
+void glEndList();
 
 // Polygon Mode
-void glPolygonMode (GLenum face, GLenum mode);
-void glPolygonOffset ( GLfloat _factor, GLfloat _units );
+void glPolygonMode(GLenum face, GLenum mode);
+void glPolygonOffset(GLfloat _factor, GLfloat _units);
 
 // Matrices
-void glMatrixMode (GLenum mode);
-void glMultMatrixd(const GLdouble *m);
-void glPushMatrix ();
-void glPopMatrix ();
-void glLoadIdentity ();
-void glLoadMatrixd (const GLdouble *m);
-void glMultMatrixf (const GLfloat *m);
-void glTranslatef (GLfloat x, GLfloat y, GLfloat z);
-void glScalef (GLfloat x, GLfloat y, GLfloat z);
-void glFrustum (GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble zNear, GLdouble zFar);
+void glMatrixMode(GLenum mode);
+void glMultMatrixd(const GLdouble* m);
+void glPushMatrix();
+void glPopMatrix();
+void glLoadIdentity();
+void glLoadMatrixd(const GLdouble* m);
+void glMultMatrixf(const GLfloat* m);
+void glTranslatef(GLfloat x, GLfloat y, GLfloat z);
+void glScalef(GLfloat x, GLfloat y, GLfloat z);
+void glFrustum(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top, GLdouble zNear, GLdouble zFar);
 
 // Normals
-void glNormal3fv (const GLfloat *v);
-void glNormal3f (GLfloat nx, GLfloat ny, GLfloat nz);
+void glNormal3fv(const GLfloat* v);
+void glNormal3f(GLfloat nx, GLfloat ny, GLfloat nz);
 
 // Materials
-void glMaterialfv (GLenum face, GLenum pname, const GLfloat *params);
-void glGetMaterialfv (GLenum face, GLenum pname, GLfloat *params);
-void glColorMaterial (GLenum face, GLenum mode);
+void glMaterialfv(GLenum face, GLenum pname, const GLfloat* params);
+void glGetMaterialfv(GLenum face, GLenum pname, GLfloat* params);
+void glColorMaterial(GLenum face, GLenum mode);
 
 // Points
-void glPointSize (GLfloat size);
-void glRotatef (GLfloat angle, GLfloat x, GLfloat y, GLfloat z);
+void glPointSize(GLfloat size);
+void glRotatef(GLfloat angle, GLfloat x, GLfloat y, GLfloat z);
 
-void glViewport (GLint x, GLint y, GLsizei width, GLsizei height);
+void glViewport(GLint x, GLint y, GLsizei width, GLsizei height);
 
 // Client state
-void glEnableClientState (GLenum array);
-void glDisableClientState (GLenum array);
-void glVertexPointer (GLint size, GLenum type, GLsizei stride, const GLvoid *pointer);
-void glColorPointer (GLint size, GLenum type, GLsizei stride, const GLvoid *pointer);
-void glNormalPointer (GLenum type, GLsizei stride, const GLvoid *pointer);
-void glTexCoordPointer (GLint size, GLenum type, GLsizei stride, const GLvoid *pointer);
-void glDrawArrays (GLenum mode, GLint first, GLsizei count);
+void glEnableClientState(GLenum array);
+void glDisableClientState(GLenum array);
+void glVertexPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer);
+void glColorPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer);
+void glNormalPointer(GLenum type, GLsizei stride, const GLvoid* pointer);
+void glTexCoordPointer(GLint size, GLenum type, GLsizei stride, const GLvoid* pointer);
+void glDrawArrays(GLenum mode, GLint first, GLsizei count);
 
-void glScissor( GLint x, GLint y, GLsizei width, GLsizei height );
+void glScissor(GLint x, GLint y, GLsizei width, GLsizei height);
 
 // GLU functions
-void gluOrtho2D (GLdouble left, GLdouble right, GLdouble bottom, GLdouble top);
-void gluPerspective (GLdouble fovy, GLdouble aspect, GLdouble zNear, GLdouble zFar);
-void gluLookAt (GLdouble eyex, GLdouble eyey, GLdouble eyez, GLdouble centerx, GLdouble centery, GLdouble centerz, GLdouble upx, GLdouble upy, GLdouble upz);
-int gluBuild2DMipmaps (GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void *data, bool _compressed = false);
-const GLubyte* gluErrorString (GLenum errCode);
-int gluProject (GLdouble objx, GLdouble objy, GLdouble objz,  const GLdouble modelMatrix[16], const GLdouble  projMatrix[16], const GLint     viewport[4], GLdouble *winx, GLdouble *winy, GLdouble *winz);
-int gluUnProject (GLdouble winx, GLdouble winy, GLdouble winz, const GLdouble modelMatrix[16], const GLdouble projMatrix[16], const GLint    viewport[4], GLdouble *objx, GLdouble *objy, GLdouble *objz);
+void gluOrtho2D(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top);
+void gluPerspective(GLdouble fovy, GLdouble aspect, GLdouble zNear, GLdouble zFar);
+void gluLookAt(GLdouble eyex, GLdouble eyey, GLdouble eyez, GLdouble centerx, GLdouble centery, GLdouble centerz, GLdouble upx,
+               GLdouble upy, GLdouble upz);
+int gluBuild2DMipmaps(GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void* data,
+                      bool _compressed = false);
+const GLubyte* gluErrorString(GLenum errCode);
+int gluProject(GLdouble objx, GLdouble objy, GLdouble objz, const GLdouble modelMatrix[16], const GLdouble projMatrix[16],
+               const GLint viewport[4], GLdouble* winx, GLdouble* winy, GLdouble* winz);
+int gluUnProject(GLdouble winx, GLdouble winy, GLdouble winz, const GLdouble modelMatrix[16], const GLdouble projMatrix[16],
+                 const GLint viewport[4], GLdouble* objx, GLdouble* objy, GLdouble* objz);
 
 #include "opengl_directx_inline.h"
 

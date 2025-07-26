@@ -3,131 +3,128 @@
 
 class Directory;
 
-#include "llist.h"
 #include "hash_table.h"
+#include "llist.h"
 
-class FTP 
+class FTP
 {
-public:
-	FTP( const char *_filename, const char *_data, int _size );
-	~FTP();
+  public:
+    FTP(const char* _filename, const char* _data, int _size);
+    ~FTP();
 
-	const char *Name() const;
-	int Size() const;
-	
-	int NumBlocks() const;
-	int BlockSize( int _blockNumber ) const;
-	char *BlockData( int _blockNumber );
-	char *Data();
+    const char* Name() const;
+    int Size() const;
 
-	bool BlockDone( int _blockNumber ) const;
-	bool MarkBlockDone( int _blockNumber );
-	double GetBlockSendTime( int _blockNumber ) const;
+    int NumBlocks() const;
+    int BlockSize(int _blockNumber) const;
+    char* BlockData(int _blockNumber);
+    char* Data();
 
-	bool Complete() const;
+    bool BlockDone(int _blockNumber) const;
+    bool MarkBlockDone(int _blockNumber);
+    float GetBlockSendTime(int _blockNumber) const;
 
-	bool CanSendBlock( int _blockNumber ) const;
-	Directory *MakeBlockSendLetter( int _blockNumber );
-	int TimeOutBlocks( double _roundTripTime );
+    bool Complete() const;
 
-	
-private:
-	char *m_filename;
-	char *m_data;
-	
-	struct BlockInfo {
-		BlockInfo()
-			: m_sendTime( -1.0 ), m_done( false ), m_timedOut( true )
-		{
-		}
+    bool CanSendBlock(int _blockNumber) const;
+    Directory* MakeBlockSendLetter(int _blockNumber);
+    int TimeOutBlocks(float _roundTripTime);
 
-		double m_sendTime;
-		bool m_done;
-		bool m_timedOut;
-	};
+  private:
+    char* m_filename;
+    char* m_data;
 
-	BlockInfo *m_blockInfo;
-	int m_numBlocksRemaining;
-	int m_size;
-	int m_numBlocks;
+    struct BlockInfo
+    {
+      BlockInfo()
+        : m_sendTime(-1.0),
+          m_done(false),
+          m_timedOut(true) {}
+
+      float m_sendTime;
+      bool m_done;
+      bool m_timedOut;
+    };
+
+    BlockInfo* m_blockInfo;
+    int m_numBlocksRemaining;
+    int m_size;
+    int m_numBlocks;
 };
 
-class AckSet 
+class AckSet
 {
-public:
-	AckSet( const char *_filename );
-	~AckSet();
+  public:
+    AckSet(const char* _filename);
+    ~AckSet();
 
-	void MarkAckToSend( int _blockNumber );
-	int AckBlock( int _blockNumber, double &_receivedTime );
+    void MarkAckToSend(int _blockNumber);
+    int AckBlock(int _blockNumber, float& _receivedTime);
 
-	const char *Name() const;
-	int NumBlocks() const;
+    const char* Name() const;
+    int NumBlocks() const;
 
-	double LastActive() const;
+    float LastActive() const;
 
-private:
-	char *m_filename;
+  private:
+    char* m_filename;
 
-	struct BlockInfo {
-		BlockInfo()
-			: m_acksRemaining( 0 ), 
-			  m_timeReceived( 0.0 )
-		{
-		}
+    struct BlockInfo
+    {
+      BlockInfo()
+        : m_acksRemaining(0),
+          m_timeReceived(0.0) {}
 
-		int m_acksRemaining;
-		double m_timeReceived;
-	};
+      int m_acksRemaining;
+      float m_timeReceived;
+    };
 
-	BlockInfo *m_blockInfo;
-	int m_numBlocks;
-	double m_lastActive;
+    BlockInfo* m_blockInfo;
+    int m_numBlocks;
+    float m_lastActive;
 };
-
 
 class NetMutex;
 
-class FTPManager 
+class FTPManager
 {
-public:
-	FTPManager( const char *_name );
-	~FTPManager();
+  public:
+    FTPManager(const char* _name);
+    ~FTPManager();
 
-	void SendFile( const char *_filename, const char *_data, int _size );
-	bool ReceiveLetter( Directory *_letter );
-	int MakeSendLetters( LList<Directory *> &_lettersToSend );
-	
-	// Once a file is complete it may be retrieved.
-	FTP *Retrieve( const char *_filename );
-	void RetrieveAll( LList<FTP *> &_list );
+    void SendFile(const char* _filename, const char* _data, int _size);
+    bool ReceiveLetter(Directory* _letter);
+    int MakeSendLetters(LList<Directory*>& _lettersToSend);
 
-	// Cancel all transfers
-	void Reset();
+    // Once a file is complete it may be retrieved.
+    FTP* Retrieve(const char* _filename);
+    void RetrieveAll(LList<FTP*>& _list);
 
-	// For ThreadSaftey
-	void Lock();
-	void Unlock();
+    // Cancel all transfers
+    void Reset();
 
-private:
-	int MakeSendLettersData( FTP *_ftp, LList<Directory *> &_lettersToSend );
-	int MakeSendLettersAck( AckSet *_ftp, LList<Directory *> &_lettersToSend );
+    // For ThreadSaftey
+    void Lock();
+    void Unlock();
 
-	void ReceiveLetterData( Directory *_letter );
-	void ReceiveLetterAck( Directory *_letter );
+  private:
+    int MakeSendLettersData(FTP* _ftp, LList<Directory*>& _lettersToSend);
+    int MakeSendLettersAck(AckSet* _ftp, LList<Directory*>& _lettersToSend);
 
-private:
-	char *m_name;
-	int m_windowSize, m_windowUsed;
-	double m_roundTripTime;
-	double m_lastAckTime;
+    void ReceiveLetterData(Directory* _letter);
+    void ReceiveLetterAck(Directory* _letter);
 
-	HashTable<FTP *> m_sending;
-	HashTable<FTP *> m_receiving;
-	HashTable<AckSet *> m_ackSets;
-	HashTable<bool> m_finished;
+    char* m_name;
+    int m_windowSize, m_windowUsed;
+    float m_roundTripTime;
+    float m_lastAckTime;
 
-	NetMutex *m_mutex;
+    HashTable<FTP*> m_sending;
+    HashTable<FTP*> m_receiving;
+    HashTable<AckSet*> m_ackSets;
+    HashTable<bool> m_finished;
+
+    NetMutex* m_mutex;
 };
 
 #endif

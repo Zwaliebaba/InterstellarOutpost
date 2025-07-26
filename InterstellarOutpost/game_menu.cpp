@@ -179,10 +179,10 @@ void GameMenuButton::Render(int realX, int realY, bool highlighted, bool clicked
   auto parent = static_cast<DarwiniaWindow*>(m_parent);
 
   float realXf = static_cast<float>(realX);
-  double timeNow = GetHighResTime();
+  float timeNow = GetHighResTime();
   int numButtons = parent->m_buttonOrder.Size();
-  double showTime = m_birthTime + 0.6f * static_cast<float>(realY) / static_cast<float>(g_app->m_renderer->ScreenH());
-  double flashShowTime = m_birthTime + (5.0f / numButtons) * static_cast<float>(realY) / static_cast<float>(g_app->m_renderer->
+  float showTime = m_birthTime + 0.6f * static_cast<float>(realY) / static_cast<float>(g_app->m_renderer->ScreenH());
+  float flashShowTime = m_birthTime + (5.0f / numButtons) * static_cast<float>(realY) / static_cast<float>(g_app->m_renderer->
     ScreenH());
 
   if (m_birthTime > 0.0f && timeNow < flashShowTime)
@@ -1063,7 +1063,7 @@ void GameMenuInputField::Render(int realX, int realY, bool highlighted, bool cli
 
       if (m_parent->m_currentTextEdit && (strcmp(m_parent->m_currentTextEdit, m_name) == 0))
       {
-        if (fmod(GetHighResTime(), 1.0) < 0.5)
+        if (fmod(GetHighResTime(), 1.0f) < 0.5)
         {
           int cursorOffset = g_titleFont.GetTextWidthReal(m_buf, m_fontSize) / 2.0f;
           glLineWidth(3.0f);
@@ -1120,7 +1120,7 @@ void GameMenuInputField::Render(int realX, int realY, bool highlighted, bool cli
 
     if (m_parent->m_currentTextEdit && (strcmp(m_parent->m_currentTextEdit, m_name) == 0))
     {
-      if (fmod(GetHighResTime(), 1.0) < 0.5)
+      if (fmod(GetHighResTime(), 1.0f) < 0.5)
       {
         int cursorOffset = m_fontSize * 0.95f;//strlen(m_buf) * m_fontSize+2
         glLineWidth(5.0f);
@@ -1131,7 +1131,7 @@ void GameMenuInputField::Render(int realX, int realY, bool highlighted, bool cli
       }
     }
 
-    if (strcmp(m_parent->m_currentTextEdit, m_name) != 0 && fmod(GetHighResTime(), 1.0) < 0.5)
+    if (strcmp(m_parent->m_currentTextEdit, m_name) != 0 && fmod(GetHighResTime(), 1.0f) < 0.5)
     {
       if (m_value)
         m_value->ToUnicodeString(m_buf);

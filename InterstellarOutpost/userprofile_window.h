@@ -1,37 +1,33 @@
-
 #ifndef _included_userprofilewindow_h
 #define _included_userprofilewindow_h
 
 #include "darwinia_window.h"
 #include "mainmenus.h"
 
-
 class UserProfileWindow : public GameOptionsWindow
 {
-public:
+  public:
     UserProfileWindow();
 
-    void Render ( bool hasFocus );
-    void Create();    
+    void Render(bool hasFocus) override;
+    void Create() override;
 };
 
 class ResetProfileButton : public GameMenuButton
 {
-public:
+  public:
     ResetProfileButton();
 
-    void MouseUp();
+    void MouseUp() override;
 };
-
 
 class NewUserProfileWindow : public DarwiniaWindow
 {
-public:
+  public:
     static char s_profileName[256];
 
-public:
     NewUserProfileWindow();
-    void Create();
+    void Create() override;
 };
 
 #endif

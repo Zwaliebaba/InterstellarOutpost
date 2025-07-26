@@ -8,8 +8,8 @@ class ThrowableWeapon : public WorldObject
 {
   protected:
     Shape* m_shape;
-    double m_birthTime;
-    double m_force;
+    float m_birthTime;
+    float m_force;
     int m_numFlashes;
 
     Vector3 m_front;
@@ -17,20 +17,20 @@ class ThrowableWeapon : public WorldObject
 
     RGBAColour m_colour;
 
-    void TriggerSoundEvent(char* _event);
+    void TriggerSoundEvent(const char* _event);
 
   public:
-    ThrowableWeapon(int _type, const Vector3& _startPos, const Vector3& _front, double _force);
+    ThrowableWeapon(int _type, const Vector3& _startPos, const Vector3& _front, float _force);
 
     void Initialise();
     bool Advance() override;
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 
     void RemoveForce();
     void ResetForce();
 
-    static double GetMaxForce(int _researchLevel);
-    static double GetApproxMaxRange(double _maxForce);
+    static float GetMaxForce(int _researchLevel);
+    static float GetApproxMaxRange(float _maxForce);
 };
 
 // ****************************************************************************
@@ -40,13 +40,13 @@ class ThrowableWeapon : public WorldObject
 class Grenade : public ThrowableWeapon
 {
   public:
-    double m_life;
-    double m_power;
+    float m_life;
+    float m_power;
 
     bool m_explodeOnImpact;  // this grenade will not time out, but will explode as soon as it hits the ground
     bool m_collected;        // the grenade has been sucked up by a harvester
 
-    Grenade(const Vector3& _startPos, const Vector3& _front, double _force);
+    Grenade(const Vector3& _startPos, const Vector3& _front, float _force);
     bool Advance() override;
 };
 
@@ -60,7 +60,7 @@ class AirStrikeMarker : public ThrowableWeapon
     WorldObjectId m_airstrikeUnit;
     bool m_naplamBombers;
 
-    AirStrikeMarker(const Vector3& _startPos, const Vector3& _front, double _force);
+    AirStrikeMarker(const Vector3& _startPos, const Vector3& _front, float _force);
     bool Advance() override;
 };
 
@@ -73,7 +73,7 @@ class ControllerGrenade : public ThrowableWeapon
   public:
     int m_squadTaskId;
 
-    ControllerGrenade(const Vector3& _startPos, const Vector3& _front, double _force);
+    ControllerGrenade(const Vector3& _startPos, const Vector3& _front, float _force);
     bool Advance() override;
 };
 
@@ -87,8 +87,8 @@ class Rocket : public WorldObject
     unsigned char m_fromTeamId;
 
     Shape* m_shape;
-    double m_timer;
-    double m_lifeTime;
+    float m_timer;
+    float m_lifeTime;
     int m_fromBuildingId;
     bool m_firework;
 
@@ -99,7 +99,7 @@ class Rocket : public WorldObject
 
     void Initialise();
     bool Advance() override;
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 
     void Explode();
 };
@@ -115,16 +115,16 @@ class Laser : public WorldObject
     bool m_mindControl;
 
   protected:
-    double m_life;
+    float m_life;
     bool m_harmless;                 // becomes true after hitting someone
     bool m_bounced;
 
   public:
     Laser() {}
 
-    virtual void Initialise(double _lifeTime);
+    virtual void Initialise(float _lifeTime);
     bool Advance() override;
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 };
 
 // ****************************************************************************
@@ -134,17 +134,17 @@ class Laser : public WorldObject
 class TurretShell : public WorldObject
 {
   protected:
-    double m_age;
-    double m_life;
+    float m_age;
+    float m_life;
     bool m_stopRendering;
 
   public:
     int m_fromBuildingId;
 
-    TurretShell(double _life);
+    TurretShell(float _life);
 
     bool Advance() override;
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 
     void ExplodeShape(float fraction);
 };
@@ -158,14 +158,14 @@ class Shockwave : public WorldObject
   public:
     Shape* m_shape;
     int m_teamId;
-    double m_size;
-    double m_life;
+    float m_size;
+    float m_life;
     int m_fromBuildingId;
 
-    Shockwave(int _teamId, double _size);
+    Shockwave(int _teamId, float _size);
 
     bool Advance() override;
-    void Render(double predictionTime) override;
+    void Render(float predictionTime) override;
 };
 
 // ****************************************************************************
@@ -176,14 +176,14 @@ class MuzzleFlash : public WorldObject
 {
   public:
     Vector3 m_front;
-    double m_size;
-    double m_life;
+    float m_size;
+    float m_life;
 
     MuzzleFlash();
-    MuzzleFlash(const Vector3& _pos, const Vector3& _front, double _size, double _life);
+    MuzzleFlash(const Vector3& _pos, const Vector3& _front, float _size, float _life);
 
     bool Advance() override;
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 };
 
 // ****************************************************************************
@@ -193,7 +193,7 @@ class MuzzleFlash : public WorldObject
 class Missile : public WorldObject
 {
   protected:
-    double m_life;
+    float m_life;
     LList<Vector3> m_history;
     Shape* m_shape;
     ShapeMarker* m_booster;
@@ -210,14 +210,14 @@ class Missile : public WorldObject
     bool Advance() override;
     bool AdvanceToTargetPosition(const Vector3& _pos);
     void Explode();
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 };
 
 class Fireball : public WorldObject
 {
   public:
-    double m_life;
-    double m_radius;
+    float m_life;
+    float m_radius;
     bool m_createdParticles;
 
     int m_fromBuildingId;
@@ -234,13 +234,13 @@ class PulseWave : public WorldObject
   public:
     static PulseWave* s_pulseWave;
 
-    double m_radius;
-    double m_birthTime;
+    float m_radius;
+    float m_birthTime;
 
     PulseWave();
     ~PulseWave() override;
     bool Advance() override;
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 };
 
 class LandMine : public WorldObject
@@ -252,13 +252,13 @@ class LandMine : public WorldObject
 
     LandMine();
     bool Advance() override;
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 };
 
 class FlameGrenade : public Grenade
 {
   public:
-    FlameGrenade(const Vector3& _startPos, const Vector3& _front, double _force);
+    FlameGrenade(const Vector3& _startPos, const Vector3& _front, float _force);
     bool Advance() override;
 };
 
@@ -268,12 +268,12 @@ class TurretEmptyShell : public WorldObject
     Shape* m_shape;
     Vector3 m_front;
     Vector3 m_up;
-    double m_force;
+    float m_force;
 
     TurretEmptyShell(const Vector3& pos, const Vector3& front, const Vector3& vel);
 
     bool Advance() override;
-    void Render(double _predictionTime) override;
+    void Render(float _predictionTime) override;
 };
 
 #endif

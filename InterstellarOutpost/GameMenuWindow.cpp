@@ -1,41 +1,19 @@
 #include "pch.h"
-#include "app.h"
-#include "authentication.h"
-#include "clienttoserver.h"
-#include "metaserver_defines.h"
-#include "network_defines.h"
-#include "preferences.h"
-#include "renderer.h"
-#include "resource.h"
-#include "server.h"
-#include "servertoclient.h"
-#include "soundsystem.h"
-#include "unicode_text_stream_reader.h"
-#include "MapData.h"
-#include "location.h"
-#include "game_menu.h"
-#include "chatinput_window.h"
-#include "helpandoptions_windows.h"
 #include "GameMenuWindow.h"
-#include "CampaignButton.h"
-#include "DarwiniaModeButton.h"
-#include "FiltersPageButton.h"
-#include "GameServerButton.h"
-#include "NewOrJoinButton.h"
-#include "PrologueButton.h"
-#include "QuitButton.h"
-#include "ServerTitleInfoButton.h"
-#include "WaitingButton.h"
 #include "AchievementButton.h"
 #include "AdvancedOptionsModeButton.h"
 #include "AnyLevelSelectButton.h"
 #include "ApplyNameButton.h"
 #include "AuthInputField.h"
 #include "AuthStatusButton.h"
+#include "CampaignButton.h"
 #include "ConnectButton.h"
+#include "DarwiniaModeButton.h"
 #include "EnterAuthKeyButton.h"
 #include "FancyColourButton.h"
+#include "FiltersPageButton.h"
 #include "FinishMultiwiniaButton.h"
+#include "GameServerButton.h"
 #include "GameTypeButton.h"
 #include "GameTypeImageButton.h"
 #include "GameTypeInfoButton.h"
@@ -45,11 +23,13 @@
 #include "JoinGameButton.h"
 #include "KickPlayerButton.h"
 #include "LevelSelectButton.h"
+#include "MapData.h"
 #include "MapImageButton.h"
 #include "MapInfoButton.h"
 #include "MapListTitlesButton.h"
 #include "MapSelectModeButton.h"
 #include "MultiwiniaVersusCpuButton.h"
+#include "NewOrJoinButton.h"
 #include "NewServerButton.h"
 #include "NextHelpButton.h"
 #include "OptionDetailsButton.h"
@@ -57,12 +37,31 @@
 #include "PlayDemoAuthkeyButton.h"
 #include "PlayGameButton.h"
 #include "PrevHelpButton.h"
+#include "PrologueButton.h"
+#include "QuitButton.h"
+#include "ServerTitleInfoButton.h"
 #include "UnlockFullGameButton.h"
-#include "credits_button.h"
-#include "motdButton.h"
-#include "update_page_buttons.h"
+#include "WaitingButton.h"
+#include "app.h"
+#include "authentication.h"
+#include "chatinput_window.h"
+#include "clienttoserver.h"
+#include "game_menu.h"
+#include "helpandoptions_windows.h"
+#include "location.h"
 #include "mainmenus.h"
 #include "metaserver.h"
+#include "metaserver_defines.h"
+#include "motdButton.h"
+#include "network_defines.h"
+#include "preferences.h"
+#include "renderer.h"
+#include "resource.h"
+#include "server.h"
+#include "servertoclient.h"
+#include "soundsystem.h"
+#include "unicode_text_stream_reader.h"
+#include "update_page_buttons.h"
 
 #define NUM_FAKE_SERVER 100
 
@@ -146,9 +145,7 @@ class GameMenuChatButton : public DarwiniaButton
       glEnd();
 
       if (parent->m_chatMessages.Size() == 0)
-      {
         return;
-      }
 
       y -= (fontSize * 2.0f);
 
@@ -349,11 +346,13 @@ GameMenuWindow::GameMenuWindow()
     name = UnicodeString(prefsName);
 
   for (int i = 0; i < wcslen(name.m_unicodestring); ++i)
+  {
     if (name.m_unicodestring[i] == L'%')
       name.m_unicodestring[i] = L' ';
+  }
   m_teamName.Set(name);
 
-  static_assert(sizeof(s_pageNames)/sizeof(char *) == NumPages, "Mismatch between Page enum and static page names array");
+  static_assert(sizeof(s_pageNames) / sizeof(char*) == NumPages, "Mismatch between Page enum and static page names array");
 
   m_showDemosFilter = static_cast<bool>(g_prefsManager->GetInt("FilterShowDemos", 1));
   m_showIncompatibleGamesFilter = static_cast<bool>(g_prefsManager->GetInt("FilterShowIncompatible", 1));
@@ -492,8 +491,6 @@ void GameMenuWindow::Update()
 void GameMenuWindow::CreateErrorDialogue(UnicodeString _error, int _backPage)
 {
   m_errorMessage = _error;
-  //m_showingErrorDialogue = true;
-  //m_lockMenu = true;
   m_newPage = PageError;
   m_errorBackPage = _backPage;
   g_app->m_atLobby = false;
@@ -503,9 +500,7 @@ void GameMenuWindow::CreateErrorDialogue(UnicodeString _error, int _backPage)
 
 void GameMenuWindow::NewChatMessage(UnicodeString _msg, int _fromTeamId)
 {
-  //    if( _fromTeamId < 0 || _fromTeamId > 3 ) return;
-
-  auto message = new ChatMessage;
+  auto message = NEW ChatMessage;
   message->m_msg = _msg;
   message->m_clientId = _fromTeamId;
   message->m_recievedTime = GetHighResTime();
@@ -537,7 +532,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
   if (g_inputManager->controlEvent(ControlLobbyChat) && !EclIsTextEditing() && !m_chatToggledThisUpdate)
   {
     BeginTextEdit("chat_input");
-    auto input = static_cast<ChatInputField*>(GetButton("chat_input"));
+    auto input = dynamic_cast<ChatInputField*>(GetButton("chat_input"));
     input->m_buf = UnicodeString();
   }
 
@@ -588,13 +583,6 @@ void GameMenuWindow::UpdateMultiplayerPage()
         break;
       }
     }
-#ifdef TESTBED_ENABLED
-		if( g_app->GetTestBedMode() == TESTBED_ON )
-			notReady = !(g_app->GetTestBedState() == TESTBED_PLAY);
-#endif
-
-    if (IS_DEMO && DemoRestrictedMap())
-      notReady = true;
 
     if (!notReady)
     {
@@ -623,7 +611,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
       else
       {
         DebugTrace("Game Menu: Failed to start game due to invalid game type or map id (Game Type = %d, Map ID = %d)\n",
-                    static_cast<int>(m_gameType), static_cast<int>(m_requestedMapId));
+                   static_cast<int>(m_gameType), static_cast<int>(m_requestedMapId));
       }
     }
   }
@@ -649,48 +637,6 @@ void GameMenuWindow::UpdateGameConnectingPage()
 
     DebugTrace("------------------> Been disconnected\n");
   }
-  else
-  {
-#ifdef TESTBED_ENABLED
-		if(g_app->GetTestBedMode() == TESTBED_ON)
-		{
-			g_app->m_fTestBedDelay += GetHighResTime() - g_app->m_fTestBedLastTime;
-			g_app->m_fTestBedLastTime = GetHighResTime();
-
-			if(g_app->m_fTestBedDelay > 10.0f)
-			{
-				g_app->m_spectator = false;
-
-				FinishMultiwiniaButton* pButton = (FinishMultiwiniaButton*)GetButton("multiwinia_menu_back");
-
-				if(pButton)
-				{
-					pButton->MouseUp();
-				}
-
-				//g_app->ShutdownCurrentGame();
-				g_app->SetTestBedState(TESTBED_PICK_SERVER);
-			}
-		}
-#endif
-  }
-}
-
-bool GameMenuWindow::DemoRestrictedMap() const { return DemoRestrictedMap(m_gameType, m_requestedMapId); }
-
-bool GameMenuWindow::DemoRestrictedMap(int _mapId) const { return DemoRestrictedMap(m_gameType, _mapId); }
-
-bool GameMenuWindow::DemoRestrictedMap(int _gameType, int _mapId) const
-{
-  if (_gameType < 0 || _gameType >= MAX_GAME_TYPES || _mapId < 0)
-    return true;
-
-  DArray<MapData*>& maps = g_app->m_gameMenu->m_maps[_gameType];
-
-  if (!maps.ValidIndex(_mapId))
-    return true;
-
-  return !g_app->IsMapAvailableInDemo(_gameType, maps[_mapId]->m_mapId);
 }
 
 void GameMenuWindow::SetTeamNameAndColour()
@@ -1162,10 +1108,10 @@ void GameMenuWindow::JoinServerAsSpectator(int _serverNumber)
 
 void GameMenuWindow::UpdateQuickMatchGamePage()
 {
-  double now = GetHighResTime();
-  static double lastTimeUpdatedList = now;
+  float now = GetHighResTime();
+  static float lastTimeUpdatedList = now;
 
-  if (now > lastTimeUpdatedList + 1.0)
+  if (now > lastTimeUpdatedList + 1.0f)
   {
     lastTimeUpdatedList = now;
     /*
@@ -1195,8 +1141,8 @@ void GameMenuWindow::UpdateQuickMatchGamePage()
     }
   }
 
-  double updateInterval = 10.0;
-  static double lastTimeRequestedWAN = now - updateInterval - 1;
+  float updateInterval = 10.0;
+  static float lastTimeRequestedWAN = now - updateInterval - 1;
   if (now > lastTimeRequestedWAN + updateInterval)
   {
     lastTimeRequestedWAN = now;
@@ -1258,10 +1204,10 @@ void GameMenuWindow::UpdateAchievementsPage()
 
 void GameMenuWindow::UpdateJoinGamePage()
 {
-  static double lastTimeUpdatedList = 0.0f;
+  static float lastTimeUpdatedList = 0.0f;
   static int oldScrollValue = 0;
 
-  double now = GetHighResTime();
+  float now = GetHighResTime();
   bool updateNow = (now > lastTimeUpdatedList + 2.0f);
   bool receivedList = true;
 
@@ -1388,10 +1334,10 @@ void GameMenuWindow::UpdateJoinGamePage()
   }
 
   //
-  // Request the server listing every updateInterval (10.0) seconds
+  // Request the server listing every updateInterval (10.0f) seconds
 
-  double updateInterval = 10.0;
-  static double lastTimeRequestedWAN = 0.0f;
+  float updateInterval = 10.0;
+  static float lastTimeRequestedWAN = 0.0f;
 
   if (now > lastTimeRequestedWAN + updateInterval)
   {
@@ -1496,15 +1442,15 @@ void GameMenuWindow::RenderBigDarwinian()
   //
   // Switch to lower quality rendering if our fps is bad
 
-  static double s_smoothFps = 60.0f;
+  static float s_smoothFps = 60.0f;
   static bool s_renderHighDetail = true;
 
   if (g_app->m_multiwinia->GameInLobby())
   {
     // Only make the decision if we're in the lobby
     // since in-game, other factors may destroy our frame rate
-    double smoothFactor = g_advanceTime * 0.5f;
-    s_smoothFps = (s_smoothFps * (1 - smoothFactor)) + static_cast<float>(g_app->m_renderer->m_fps * smoothFactor);
+    float smoothFactor = g_advanceTime * 0.5f;
+    s_smoothFps = (s_smoothFps * (1 - smoothFactor)) + g_app->m_renderer->m_fps * smoothFactor;
     if (s_smoothFps < 20)
       s_renderHighDetail = false;
     if (s_smoothFps >= 60)
@@ -1923,7 +1869,7 @@ bool GameMenuWindow::ShowAuthBox()
 
   static int s_lastAuth = -1;
   static bool s_lastDemo = false;
-  static double s_lastTime = 0.0;
+  static float s_lastTime = 0.0;
 
   if (authResult != s_lastAuth || isDemoKey != s_lastDemo)
   {
@@ -2058,9 +2004,6 @@ void GameMenuWindow::SetupNewPage(int _page)
     case PageUpdateAvailable:
       SetupUpdatePage();
       break;
-    case PageCredits:
-      SetupCreditsPage();
-      break;
     case PageError:
       SetupErrorPage();
       break;
@@ -2090,9 +2033,6 @@ void GameMenuWindow::SetupMainPage()
 #endif
   m_settingUpCustomGame = false;
   m_localSelectedLevel = -1;
-
-  int w = g_app->m_renderer->ScreenW();
-  int h = g_app->m_renderer->ScreenH();
 
   float rightX, rightY, rightW, rightH;
   float leftX, leftY, leftW, leftH;
@@ -2178,14 +2118,6 @@ void GameMenuWindow::SetupMainPage()
     delete latestVersion;
   }
 
-  auto credits = new CreditsButton();
-  credits->SetShortProperties("credits_button", buttonX, yPos += buttonH + gap, buttonW, buttonH, LANGUAGEPHRASE("dialog_credits"));
-  credits->m_fontSize = fontSize;
-  RegisterButton(credits);
-  m_buttonOrder.PutData(credits);
-
-  yPos = leftY + leftH - buttonH * 2;
-
   // Quit
 
   button = new QuitButton();
@@ -2205,8 +2137,6 @@ void GameMenuWindow::SetupMainPage()
                                  rightW * 0.9f, (rightH * 0.2f) * 0.9f, UnicodeString());
   authStatus->m_fontSize = fontSize;
   RegisterButton(authStatus);
-
-  //g_app->m_gameMode = App::GameModeNone;
 }
 
 void GameMenuWindow::SetupDarwiniaPage()
@@ -2412,8 +2342,8 @@ void GameMenuWindow::SetupJoinGamePage()
   m_serverY = yPos;
 
   int scrollbarW = buttonH / 2.0f;
-  int scrollbarX = leftX + titleW - (scrollbarW + 10); 
-  int scrollbarY = m_serverY; 
+  int scrollbarX = leftX + titleW - (scrollbarW + 10);
+  int scrollbarY = m_serverY;
   int scrollbarH = m_serverGap * SERVERS_ON_SCREEN;
 
   m_scrollBar = new ScrollBar(this);
@@ -2602,36 +2532,8 @@ void GameMenuWindow::SetupGameSelectPage()
   RegisterButton(title);
   yPos += buttonH * 1.3f;
 
-  //
-  // Subtitle
-
-  /*MapListTitlesButton *titles = new MapListTitlesButton();
-  titles->SetShortProperties( "Titles", leftX+10, leftY+10+buttonH*1.6f, leftW-20, buttonH*0.5f, UnicodeString("Titles") );
-  titles->m_fontSize = fontSmall * 0.75;
-  titles->m_screenId = GameMenuWindow::PageGameSelect;
-  RegisterButton( titles );*/
-
-  //
-  // One button for each game mode
-
-  //if( m_singlePlayer )
-  //{
-  //    QuickStartButton *qsb = new QuickStartButton();
-  //    qsb->SetShortProperties( "multiwinia_menu_quickstart", xPos, yPos+=buttonH, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_quickstart") );
-  //    qsb->m_fontSize = fontSize;
-  //    RegisterButton( qsb );
-  //    m_buttonOrder.PutData( qsb );
-  //    yPos+=buttonH;
-  //    //buttonH *= 0.7f;
-  //    //fontSize *= 0.7f;
-  //}
-
   for (int i = 0; i < Multiwinia::s_gameBlueprints.Size(); ++i)
   {
-#if defined(HIDE_INVALID_GAMETYPES)
-        if( !g_app->IsGameModePermitted(i) ) continue;
-#endif
-
     auto button = new GameTypeButton(Multiwinia::s_gameBlueprints[i]->GetName(), i);
     button->SetShortProperties(Multiwinia::s_gameBlueprints[i]->GetName(), xPos, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE(Multiwinia::s_gameBlueprints[i]->GetName()));
@@ -2649,45 +2551,7 @@ void GameMenuWindow::SetupGameSelectPage()
 
     if (!g_app->IsGameModePermitted(i))
       button->m_inactive = true;
-
-    /*if( IS_DEMO )
-    {
-        if( g_app->m_gameMenu->m_numDemoMaps[i] == 0 )
-        {
-            button->m_inactive = true;
-        }
-        else
-        {
-            m_buttonOrder.PutData( button );
-        }
-    }
-    else
-    {
-        m_buttonOrder.PutData( button );
-    }
-    RegisterButton( button );*/
   }
-
-  //if( m_singlePlayer )
-  //{
-  //    yPos += buttonH;
-
-  //    PrologueButton *pb = new PrologueButton( "multiwinia_menu_prologue" );
-  //    pb->SetShortProperties("prologue", xPos, yPos+=(buttonH+gap), buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_prologue") );
-  //    pb->m_fontSize = fontSize;
-  //    pb->m_useEditorFont = true;
-  //    RegisterButton( pb );
-  //    m_buttonOrder.PutData( pb );
-
-  ////    CampaignButton *cb = new CampaignButton( "icons/menu_campaign.bmp" );
-  //    CampaignButton *cb = new CampaignButton( "multiwinia_menu_campaign" );
-  //    cb->SetShortProperties( "campaign", xPos, yPos+=(buttonH+gap), buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_campaign") );
-  //    cb->m_fontSize = fontSize;
-  //    cb->m_useEditorFont = true;
-  //    cb->m_inactive = true;
-  //    RegisterButton( cb );
-  //    //m_buttonOrder.PutData( cb);
-  //}
 
   yPos += buttonH + gap;
 
@@ -3025,8 +2889,8 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
   int gameType = _gameType;
 
   ASSERT_TEXT(0 <= gameType && gameType < MAX_GAME_TYPES && g_app->m_gameMenu->m_maps[gameType].ValidIndex( mapId ),
-                   "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
-                   gameType, mapId, g_app->m_requestedMap);
+              "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
+              gameType, mapId, g_app->m_requestedMap);
   MapData* md = g_app->m_gameMenu->m_maps[gameType][mapId];
 
   for (int i = 0; i < md->m_numPlayers; ++i)
@@ -3054,49 +2918,6 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
 
     yPos += buttonH * 1.5f;
   }
-
-#ifdef TESTBED
-	// TODO: The following code tests out spectator mode - uncomment it to get that mode back
-
-    GetButtonSizes( buttonW, buttonH, gap );
-    GetPosition_LeftBox(leftX, leftY, leftW, leftH );
-
-
-	// Add another row of buttons
-	buttonX = leftX + (leftW-buttonW)/2.0f;
-	buttonX += 280.0f;
-    yPos = leftY + buttonH * 6;
-    fontSize = fontSmall;
-    buttonH *= 0.75f;        
-    buttonW *= 0.45f;
-
-	gameType = _gameType;
-	mapId = m_localSelectedLevel;
-	if( mapId == -1 ) mapId = m_requestedMapId;
-
-	ASSERT_TEXT( 0 <= gameType && gameType < MAX_GAME_TYPES &&
-	                  g_app->m_gameMenu->m_maps[gameType].ValidIndex( mapId ), 
-	                  "Failed to get level due to invalid game type or map id (Game Type = %d, Map ID = %d), map name (may be inaccurate) = '%s'",
-	                  gameType, mapId, g_app->m_requestedMap );
-	md = g_app->m_gameMenu->m_maps[gameType][mapId];
-
-	for( int i = 0; i < md->m_numPlayers; ++i )
-	{
-		CSpectatorButton *pSpectator = new CSpectatorButton();
-		pSpectator->SetShortProperties( "tag", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("teamtype_2") ); // TeamTypeCPU
-		pSpectator->m_fontSize = fontSize;
-		pSpectator->m_teamId = i;
-		RegisterButton(pSpectator);
-		m_buttonOrder.PutData( pSpectator );
-
-		yPos+=buttonH*1.5f;
-	}
-
-
-
-	//m_buttonOrder.PutData( msmb );
-
-#endif
 
   m_buttonOrder.PutData(back);
 }
@@ -3165,7 +2986,6 @@ void GameMenuWindow::SetupMapSelectPage()
   DebugTrace("Starting rendering the loading screen - %f\n", GetHighResTime());
   g_loadingScreen->Render();
   DebugTrace("End Caching Thumbnails - %f\n", GetHighResTime());
-  //g_app->m_renderer->StartMenuTransition();
 
   if (m_clickGameType != -1 && m_gameType != m_clickGameType && !m_settingUpCustomGame)
     return;
@@ -3246,7 +3066,7 @@ void GameMenuWindow::SetupMapSelectPage()
     m_buttonOrder.PutData(lsb);
   }
 
-  float newButtonW = buttonW;    
+  float newButtonW = buttonW;
 
   for (int i = 0; i < maps.Size(); ++i)
   {
@@ -3285,8 +3105,6 @@ void GameMenuWindow::SetupMapSelectPage()
 
 void GameMenuWindow::SetupHelpMenuPage()
 {
-  //SetTitle( LANGUAGEPHRASE( "multiwinia_menu_help" ) );
-
   int w = g_app->m_renderer->ScreenW();
   int h = g_app->m_renderer->ScreenH();
 
@@ -3303,18 +3121,6 @@ void GameMenuWindow::SetupHelpMenuPage()
   float xPos = leftX + (leftW - buttonW) / 2.0f;
   float yPos = leftY + buttonH;
   float fontSize = fontMed;
-
-  /* for( int i = 1; i < NumHelpPages; ++i )
-   {
-       char name[512];
-       sprintf( name, "multiwinia_helppage_%d", i );
-       HelpSelectButton *hsb = new HelpSelectButton();
-       hsb->SetShortProperties( name, xPos, yPos+=buttonH+gap, buttonW, buttonH, LANGUAGEPHRASE(name) );
-       hsb->m_helpType = i;
-       hsb->m_fontSize = fontSize;
-       RegisterButton( hsb );
-       m_buttonOrder.PutData( hsb );
-   }*/
 
   auto back = new BackPageButton(m_currentPage);
   back->SetShortProperties("multiwinia_menu_back", xPos, yPos += buttonH + gap, buttonW, buttonH,
@@ -3549,7 +3355,6 @@ void GameMenuWindow::SetupSPDemoPage()
 #endif
 
 #ifdef INCLUDEGAMEMODE_CAMPAIGN
-  //    CampaignButton *cb = new CampaignButton( "icons/menu_campaign.bmp" );
   auto cb = new CampaignButton("Campaign");
   cb->SetShortProperties("campaign", xPos, yPos += (buttonH + gap), buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_campaign"));
   cb->m_fontSize = fontSize;
@@ -3604,8 +3409,6 @@ void GameMenuWindow::SetupBuyMePage()
   float buttonX = leftX + (leftW - buttonW) / 2.0f;
   float yPos = leftY + buttonH;
   float fontSize = fontMed;
-
-  //SetTitle( LANGUAGEPHRASE("multiwinia_menu_buyfullgame") );
 
   //
   // Title
@@ -3703,15 +3506,11 @@ void GameMenuWindow::PasteFromClipboard()
   *textClipboard = '\0';
 
   // Read key into clipboard
-#ifdef TARGET_MSVC
-  bool opened = OpenClipboard(nullptr);
-  if (opened)
+  if (OpenClipboard(nullptr))
   {
-    bool textAvailable = IsClipboardFormatAvailable(CF_TEXT);
-    if (textAvailable)
+    if (IsClipboardFormatAvailable(CF_TEXT))
     {
-      HANDLE clipTextHandle = GetClipboardData(CF_TEXT);
-      if (clipTextHandle)
+      if (HANDLE clipTextHandle = GetClipboardData(CF_TEXT))
       {
         auto text = static_cast<char*>(GlobalLock(clipTextHandle));
         if (clipTextHandle)
@@ -3726,45 +3525,6 @@ void GameMenuWindow::PasteFromClipboard()
     }
     CloseClipboard();
   }
-#elif TARGET_OS_MACOSX
-    PasteboardRef clipboard = NULL;
-    ItemCount numItems = 0;
-    CFDataRef clipboardData = NULL;
-    CFStringRef clipboardString;
-    
-    PasteboardCreate(kPasteboardClipboard, &clipboard);
-    if ( clipboard )
-    {
-        PasteboardGetItemCount(clipboard, &numItems);
-        
-        // Use the first item, if it exists. Multiple items are only for drag-and-drop, AFAIK
-        if ( numItems > 0 )
-        {
-            PasteboardItemID firstItem;
-            PasteboardGetItemIdentifier( clipboard, 1, &firstItem );
-            PasteboardCopyItemFlavorData( clipboard, firstItem,
-                                          CFSTR("public.utf16-plain-text"), &clipboardData);
-            if ( clipboardData )
-            {
-                clipboardString = CFStringCreateWithBytes(NULL, CFDataGetBytePtr(clipboardData),
-                                                          CFDataGetLength(clipboardData),
-                                                          kCFStringEncodingUnicode, false);
-                
-                // Convert to Latin 1 encoding, and copy as much as will fit
-                memset(textClipboard, 0, sizeof(textClipboard));
-                CFStringGetBytes(clipboardString, CFRangeMake(0, CFStringGetLength(clipboardString)),
-                                 kCFStringEncodingWindowsLatin1, 0, false,
-                                 (UInt8 *)textClipboard, AUTHENTICATION_KEYLEN-1, NULL);
-                gotClipboardText = true;
-                
-                CFRelease(clipboardString);
-                CFRelease(clipboardData);
-            }
-        }
-    }
-    
-    CFRelease( clipboard );
-#endif // platform specific
 
   // Cross-platform code, once we've gotten the clipboard contents into textClipboard
   //
@@ -3804,13 +3564,13 @@ void GameMenuWindow::SetupAuthKeyPage()
   float fontSize = fontMed;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f, LANGUAGEPHRASE("multiwinia_enterauthkey"));
   title->m_fontSize = fontMed;
   RegisterButton(title);
   yPos += buttonH * 1.3f;
 
-  auto auth = new AuthInputField();
+  auto auth = NEW AuthInputField();
   auth->SetShortProperties("auth_input", buttonX, yPos += buttonH + gap, buttonW, buttonH / 2.0f, UnicodeString());
   auth->RegisterString(m_authKey, AUTHENTICATION_KEYLEN + 1);
   auth->m_fontSize = buttonW / (AUTHENTICATION_KEYLEN - 1);
@@ -3827,7 +3587,7 @@ void GameMenuWindow::SetupAuthKeyPage()
 
   // Only show the paste button on platforms with a paste implementation
 #if defined(TARGET_MSVC) || defined(TARGET_OS_MACOSX)
-  auto paste = new PasteKeyButton();
+  auto paste = NEW PasteKeyButton();
   paste->SetProperties("paste", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_paste"),
                        LANGUAGEPHRASE("multiwinia_menu_paste_tooltip"));
   RegisterButton(paste);
@@ -3842,7 +3602,7 @@ void GameMenuWindow::SetupAuthKeyPage()
 
   yPos = leftY + leftH - buttonH * 3;
 
-  auto playDemo = new PlayDemoAuthkeyButton();
+  auto playDemo = NEW PlayDemoAuthkeyButton();
   playDemo->SetShortProperties("multiwinia_menu_play_demo", buttonX, yPos, buttonWBottom, buttonH,
                                LANGUAGEPHRASE("multiwinia_menu_play_demo"));
   RegisterButton(playDemo);
@@ -3852,26 +3612,12 @@ void GameMenuWindow::SetupAuthKeyPage()
 
   yPos = leftY + leftH - buttonH * 2;
 
-  auto done = new EnterAuthkeyButton();
+  auto done = NEW EnterAuthkeyButton();
 
   done->SetShortProperties("multiwinia_menu_done", buttonX, yPos, buttonWBottom, buttonH, LANGUAGEPHRASE("multiwinia_menu_done"));
   RegisterButton(done);
   done->m_fontSize = fontMed;
   m_buttonOrder.PutData(done);
-
-#if defined(TARGET_PC_HARDWARECOMPAT) || defined(TARGET_BETATEST_GROUP) || defined(TARGET_ASSAULT_STRESSTEST)
-    QuitAuthkeyButton *quit = new QuitAuthkeyButton();
-    quit->SetShortProperties( "multiwinia_menu_quit_auth_key", buttonX + buttonWBottom + gap, yPos, buttonWBottom, buttonH, LANGUAGEPHRASE("multiwinia_menu_quit") );
-    RegisterButton( quit );
-    quit->m_fontSize = fontMed;
-    m_buttonOrder.PutData( quit );
-#endif
-
-  /*BackPageButton *back = new BackPageButton( GameMenuWindow::PageMain );
-  back->SetShortProperties( "multiwinia_menu_back", buttonX, yPos+=buttonH+gap, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back") );
-  RegisterButton( back );
-  back->m_fontSize = fontMed;
-  m_buttonOrder.PutData( back );*/
 }
 
 void GameMenuWindow::SetupPlayerOptionsPage()
@@ -3893,7 +3639,7 @@ void GameMenuWindow::SetupPlayerOptionsPage()
   buttonH *= 0.65f;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f,
                             LANGUAGEPHRASE("multiwinia_playeroptions"));
   title->m_fontSize = fontSize;
@@ -3911,21 +3657,21 @@ void GameMenuWindow::SetupPlayerOptionsPage()
   FancyColourButton* button = nullptr;
   if (m_gameType == Multiwinia::GameTypeAssault)
   {
-    button = new FancyColourButton(-1);
+    button = NEW FancyColourButton(-1);
     button->SetShortProperties("multiwinia_random", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_option_0_7_0"));
     button->m_fontSize = fontSize;
     RegisterButton(button);
     m_buttonOrder.PutData(button);
 
-    button = new FancyColourButton(ASSAULT_ATTACKER_COLOURID);
+    button = NEW FancyColourButton(ASSAULT_ATTACKER_COLOURID);
     button->SetShortProperties("multiwinia_attackers", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_attackers"));
     button->m_fontSize = fontSize;
     RegisterButton(button);
     m_buttonOrder.PutData(button);
 
-    button = new FancyColourButton(ASSAULT_DEFENDER_COLOURID);
+    button = NEW FancyColourButton(ASSAULT_DEFENDER_COLOURID);
     button->SetShortProperties("multiwinia_defenders", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_defenders"));
     button->m_fontSize = fontSize;
@@ -3936,7 +3682,7 @@ void GameMenuWindow::SetupPlayerOptionsPage()
   {
     for (int i = 0; i < MULTIWINIA_NUM_TEAMCOLOURS; ++i)
     {
-      button = new FancyColourButton(i);
+      button = NEW FancyColourButton(i);
       button->SetShortProperties(GetColourNameChar(i), buttonX, yPos += buttonH + gap, buttonW, buttonH, GetColourName(i));
       button->m_fontSize = fontSize;
       RegisterButton(button);
@@ -3947,7 +3693,7 @@ void GameMenuWindow::SetupPlayerOptionsPage()
   buttonH /= 0.65f;
   yPos = leftY + leftH - buttonH * 2;
 
-  auto back = new ApplyNameButton(m_currentPage);
+  auto back = NEW ApplyNameButton(m_currentPage);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
   back->m_fontSize = fontMed;
   RegisterButton(back);
@@ -3971,7 +3717,7 @@ void GameMenuWindow::SetupFiltersPage()
   float fontSize = fontSmall;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f, LANGUAGEPHRASE("multiwinia_menu_filters"));
   title->m_fontSize = fontMed;
   RegisterButton(title);
@@ -3979,7 +3725,7 @@ void GameMenuWindow::SetupFiltersPage()
 
   buttonH *= 0.65f;
 
-  auto dropdown = new GameMenuDropDown(false);
+  auto dropdown = NEW GameMenuDropDown(false);
   dropdown->SetShortProperties("multiwinia_gametype", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_gametype"));
   dropdown->AddOption("multiwinia_gametype_any", -1);
@@ -4026,7 +3772,7 @@ void GameMenuWindow::SetupFiltersPage()
   RegisterButton(dropdown);
   m_buttonOrder.PutData(dropdown);
 
-  auto checkbox = new GameMenuCheckBox();
+  auto checkbox = NEW GameMenuCheckBox();
   checkbox->SetShortProperties("check_box", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_menu_showdemogames"));
   checkbox->RegisterBool(&m_showDemosFilter);
@@ -4034,7 +3780,7 @@ void GameMenuWindow::SetupFiltersPage()
   RegisterButton(checkbox);
   m_buttonOrder.PutData(checkbox);
 
-  checkbox = new GameMenuCheckBox();
+  checkbox = NEW GameMenuCheckBox();
   checkbox->SetShortProperties("check_box2", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_menu_showincompatible"));
   checkbox->RegisterBool(&m_showIncompatibleGamesFilter);
@@ -4042,7 +3788,7 @@ void GameMenuWindow::SetupFiltersPage()
   RegisterButton(checkbox);
   m_buttonOrder.PutData(checkbox);
 
-  checkbox = new GameMenuCheckBox();
+  checkbox = NEW GameMenuCheckBox();
   checkbox->SetShortProperties("check_box3", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_menu_showfull"));
   checkbox->RegisterBool(&m_showFullGamesFilter);
@@ -4050,7 +3796,7 @@ void GameMenuWindow::SetupFiltersPage()
   RegisterButton(checkbox);
   m_buttonOrder.PutData(checkbox);
 
-  checkbox = new GameMenuCheckBox();
+  checkbox = NEW GameMenuCheckBox();
   checkbox->SetShortProperties("check_box5", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                                LANGUAGEPHRASE("multiwinia_menu_showpasswords"));
   checkbox->RegisterBool(&m_showPasswordedFilter);
@@ -4061,7 +3807,7 @@ void GameMenuWindow::SetupFiltersPage()
   buttonH /= 0.65f;
   yPos = leftY + leftH - (buttonH * 2);
 
-  BackPageButton* back = new SaveFiltersButton(m_currentPage);
+  BackPageButton* back = NEW SaveFiltersButton(m_currentPage);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
   RegisterButton(back);
   back->m_fontSize = fontMed;
@@ -4085,26 +3831,22 @@ void GameMenuWindow::SetupUpdatePage()
   float fontSize = fontMed;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f,
                             LANGUAGEPHRASE("multiwinia_update_available"));
   title->m_fontSize = fontMed;
   RegisterButton(title);
   yPos += buttonH * 1.3f;
 
-#ifdef TARGET_OS_MACOSX
-	RunSparkleButton *updater = new RunSparkleButton();
-	updater->SetShortProperties( "multiwinia_menu_autopatch", buttonX, yPos+=buttonH+gap, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_autopatch") );
-#else
-  auto updater = new RunAutoPatcherButton();
+  auto updater = NEW RunAutoPatcherButton();
   // FIXME: localize
   updater->SetShortProperties("multiwinia_menu_autopatch", buttonX, yPos += buttonH + gap, buttonW, buttonH, "Update");
-#endif
+
   updater->m_fontSize = fontSize;
   RegisterButton(updater);
   m_buttonOrder.PutData(updater);
 
-  auto website = new VisitWebsiteButton();
+  auto website = NEW VisitWebsiteButton();
   website->SetShortProperties("dialog_visitwebsite", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                               LANGUAGEPHRASE("dialog_visitwebsite"));
   website->m_fontSize = fontSize;
@@ -4113,91 +3855,7 @@ void GameMenuWindow::SetupUpdatePage()
 
   yPos = leftY + leftH - (buttonH * 2);
 
-  auto back = new BackPageButton(m_currentPage);
-  back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
-  RegisterButton(back);
-  back->m_fontSize = fontMed;
-  m_buttonOrder.PutData(back);
-}
-
-static void ReadMultiwiniaBetaTesters(UnicodeString& _betaTesters)
-{
-  auto newLine = UnicodeString(" \n");
-  TextReader* reader = g_app->m_resource->GetTextReader("multiwinia_betatesters.txt");
-
-  while (reader && reader->ReadLine())
-  {
-    UnicodeString line = reader->GetRestOfUnicodeLine();
-    _betaTesters = _betaTesters + line + newLine;
-  }
-  delete reader;
-}
-
-static void ReadCredits(UnicodeString& _credits)
-{
-  UnicodeString betaTestersMacro = "*BETATESTERS";
-  UnicodeString betaTesters;
-  ReadMultiwiniaBetaTesters(betaTesters);
-
-  auto newLine = UnicodeString(" \n");
-
-  for (int counter = 1; ; counter++)
-  {
-    char key[64];
-    sprintf(key, "multiwinia_credits_%d", counter);
-
-    if (!ISLANGUAGEPHRASE(key))
-      break;
-
-    const UnicodeString& line = LANGUAGEPHRASE(key);
-
-    if (line.StrCmp(betaTestersMacro) == 0)
-      _credits = _credits + betaTesters + newLine;
-    else
-      _credits = _credits + line + newLine;
-  }
-}
-
-void GameMenuWindow::SetupCreditsPage()
-{
-  int w = g_app->m_renderer->ScreenW();
-  int h = g_app->m_renderer->ScreenH();
-
-  float leftX, leftY, leftW, leftH;
-  float fontLarge, fontMed, fontSmall;
-  float buttonW, buttonH, gap;
-  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
-  GetFontSizes(fontLarge, fontMed, fontSmall);
-  GetButtonSizes(buttonW, buttonH, gap);
-
-  float buttonX = leftX + (leftW - buttonW) / 2.0f;
-  float yPos = leftY;
-  float fontSize = fontMed;
-
-  yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
-  title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f, LANGUAGEPHRASE("dialog_credits"));
-  title->m_fontSize = fontMed;
-  RegisterButton(title);
-  yPos += buttonH * 1.3f;
-
-  float textH = leftH - buttonH * 1.5f;
-  textH -= buttonH * 1.3f;
-  textH -= buttonH + gap * 2.0f;
-
-  auto text = new ScrollingTextButton();
-  text->SetShortProperties("credits_box", buttonX, yPos, buttonW, textH, UnicodeString());
-  text->m_fontSize = fontSmall;
-  RegisterButton(text);
-
-  UnicodeString credits;
-  ReadCredits(credits);
-
-  text->m_string = credits;
-
-  yPos = leftY + leftH - (buttonH * 2);
-
-  auto back = new BackPageButton(m_currentPage);
+  auto back = NEW BackPageButton(m_currentPage);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
   RegisterButton(back);
   back->m_fontSize = fontMed;
@@ -4221,13 +3879,13 @@ void GameMenuWindow::SetupErrorPage()
   float fontSize = fontMed;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f, LANGUAGEPHRASE("error"));
   title->m_fontSize = fontMed;
   RegisterButton(title);
   yPos += buttonH * 2;
 
-  auto text = new TextButton(m_errorMessage);
+  auto text = NEW TextButton(m_errorMessage);
   text->SetShortProperties("error_text", buttonX, yPos, buttonW, buttonH, UnicodeString());
   text->m_fontSize = fontSmall;
   text->m_centered = true;
@@ -4235,7 +3893,7 @@ void GameMenuWindow::SetupErrorPage()
 
   yPos = leftY + leftH - (buttonH * 2);
 
-  auto back = new BackPageButton(m_errorBackPage);
+  auto back = NEW BackPageButton(m_errorBackPage);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
   RegisterButton(back);
   back->m_fontSize = fontMed;
@@ -4261,14 +3919,14 @@ void GameMenuWindow::SetupPageEnterPassword()
   float fontSize = fontMed;
 
   yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
+  auto title = NEW GameMenuTitleButton();
   title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f,
                             LANGUAGEPHRASE("multiwinia_enterpassword"));
   title->m_fontSize = fontMed;
   RegisterButton(title);
   yPos += buttonH * 2;
 
-  auto tb = new TextButton("multiwinia_passwordrequired");
+  auto tb = NEW TextButton("multiwinia_passwordrequired");
   tb->SetShortProperties("passrequired_text", buttonX, yPos, buttonW, buttonH, UnicodeString());
   tb->m_fontSize = fontSmall;
   tb->m_centered = true;
@@ -4290,14 +3948,14 @@ void GameMenuWindow::SetupPageEnterPassword()
 
   yPos = leftY + leftH - (buttonH * 3);
 
-  auto connect = new ServerConnectButton();
+  auto connect = NEW ServerConnectButton();
   connect->SetShortProperties("multiwinia_menu_connect", buttonX, yPos, buttonW, buttonH,
                               LANGUAGEPHRASE("multiwinia_menu_connect"));
   RegisterButton(connect);
   connect->m_fontSize = fontMed;
   m_buttonOrder.PutData(connect);
 
-  auto back = new BackPageButton(PageJoinGame);
+  auto back = NEW BackPageButton(PageJoinGame);
   back->SetShortProperties("multiwinia_menu_back", buttonX, yPos += buttonH + gap, buttonW, buttonH,
                            LANGUAGEPHRASE("multiwinia_menu_back"));
   RegisterButton(back);
@@ -4313,7 +3971,7 @@ GameMenuInputField* GameMenuWindow::CreateMenuControl(const char* name, int data
   if (w == -1)
     w = m_w - x * 2;
 
-  auto input = new GameMenuInputField();
+  auto input = NEW GameMenuInputField();
   input->SetShortProperties(name, x, y, w, 30, LANGUAGEPHRASE(name));
   input->SetCallback(callback);
   input->m_fontSize = fontSize;
@@ -4325,7 +3983,7 @@ GameMenuInputField* GameMenuWindow::CreateMenuControl(const char* name, int data
     float texY = y + fontSize / 2;
     char nameLeft[64];
     sprintf(nameLeft, "%s left", name);
-    auto left = new GameMenuInputScroller();
+    auto left = NEW GameMenuInputScroller();
     left->SetProperties(nameLeft, input->m_x + input->m_w - fontSize * 4.0f, texY, fontSize, fontSize, UnicodeString("<"),
                         UnicodeString("Value left"));
     left->m_inputField = input;
@@ -4335,7 +3993,7 @@ GameMenuInputField* GameMenuWindow::CreateMenuControl(const char* name, int data
 
     char nameRight[64];
     sprintf(nameRight, "%s right", name);
-    auto right = new GameMenuInputScroller();
+    auto right = NEW GameMenuInputScroller();
     right->SetProperties(nameRight, input->m_x + input->m_w - fontSize, texY, fontSize, fontSize, UnicodeString(">"),
                          UnicodeString("Value right"));
     right->m_inputField = input;

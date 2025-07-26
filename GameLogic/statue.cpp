@@ -15,7 +15,7 @@
 Statue::Statue()
   : CarryableBuilding(),
     m_aiTarget(nullptr),
-    m_waypointCheck(0.0),
+    m_waypointCheck(0.0f),
     m_renderSpecial(false)
 {
   m_type = TypeStatue;
@@ -78,7 +78,7 @@ bool Statue::Advance()
 
   if (!m_aiTarget && !m_destroyed)
   {
-    m_aiTarget = static_cast<AITarget*>(Building::CreateBuilding(Building::TypeAITarget));
+    m_aiTarget = static_cast<AITarget*>(CreateBuilding(TypeAITarget));
 
     Matrix34 mat(m_front, g_upVector, m_pos);
 
@@ -109,14 +109,14 @@ bool Statue::Advance()
   //
   // If we don't have a waypoint, try to pick one intelligently
 
-  double dist = (m_waypoint - m_pos).Mag();
+  float dist = (m_waypoint - m_pos).Mag();
 
   bool badWaypoint = (dist < 1.0 || m_waypoint == g_zeroVector);
 
   if (m_id.GetTeamId() != 255 && badWaypoint)
   {
     DebugTrace("Statue bad waypoint\n");
-    double timeNow = GetNetworkTime();
+    float timeNow = GetNetworkTime();
 
     if (timeNow >= m_waypointCheck)
     {
@@ -128,7 +128,7 @@ bool Statue::Advance()
         GetFuturewinianTeamId())
         requiredTeamId = 255;
 
-      double nearest = 999999.0;
+      float nearest = 999999.0;
       int nearestId = -1;
 
       for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -138,7 +138,7 @@ bool Statue::Advance()
           Building* building = g_app->m_location->m_buildings[i];
           if (building && building->m_type == TypeMultiwiniaZone && building->m_id.GetTeamId() == requiredTeamId)
           {
-            double distance = (building->m_pos - m_pos).Mag();
+            float distance = (building->m_pos - m_pos).Mag();
             if (distance < nearest)
             {
               nearest = distance;
@@ -177,7 +177,7 @@ bool Statue::Advance()
   return CarryableBuilding::Advance();
 }
 
-void Statue::Render(double _predictionTime)
+void Statue::Render(float _predictionTime)
 {
   g_app->m_location->SetupSpecialLights();
 
@@ -225,7 +225,7 @@ void Statue::Render(double _predictionTime)
 
 void Statue::Destroy()
 {
-  ExplodeShape(1.0);
+  ExplodeShape(1.0f);
 
   m_destroyed = true;
   if (m_aiTarget)
@@ -240,7 +240,7 @@ void Statue::Destroy()
   }
 }
 
-void Statue::ExplodeShape(double _fraction)
+void Statue::ExplodeShape(float _fraction)
 {
   Matrix34 transform(m_front, m_up, m_pos);
   transform.f *= m_scale;

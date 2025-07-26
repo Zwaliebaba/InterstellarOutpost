@@ -1,56 +1,52 @@
 #include "pch.h"
-#include "debug_render.h"
-#include "hi_res_time.h"
-#include "math_utils.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_renderer.h"
-#include "app.h"
-#include "camera.h"
-#include "entity_grid.h"
-#include "entity_grid_cache.h"
-#include "global_world.h"
-#include "level_file.h"
-#include "location.h"
-#include "main.h"
-#include "multiwinia.h"
-#include "obstruction_grid.h"
-#include "particle_system.h"
-#include "renderer.h"
-#include "routing_system.h"
-#include "taskmanager.h"
-#include "team.h"
-#include "unit.h"
-#include "soundsystem.h"
 #include "darwinian.h"
 #include "ai.h"
+#include "app.h"
 #include "armour.h"
 #include "armyant.h"
+#include "camera.h"
 #include "carryablebuilding.h"
 #include "crate.h"
 #include "dustball.h"
+#include "entity_grid.h"
+#include "entity_grid_cache.h"
+#include "global_world.h"
 #include "goddish.h"
 #include "insertion_squad.h"
-#include "jumppad.h"
 #include "laserfence.h"
+#include "level_file.h"
+#include "location.h"
+#include "main.h"
+#include "math_utils.h"
+#include "multiwinia.h"
 #include "multiwiniazone.h"
+#include "obstruction_grid.h"
 #include "officer.h"
+#include "particle_system.h"
 #include "portal.h"
+#include "preferences.h"
+#include "profiler.h"
+#include "random_number.h"
+#include "renderer.h"
+#include "resource.h"
 #include "rocket.h"
+#include "routing_system.h"
 #include "shaman.h"
+#include "shape.h"
 #include "souldestroyer.h"
+#include "soundsystem.h"
 #include "spaceship.h"
+#include "taskmanager.h"
+#include "team.h"
 #include "teleport.h"
 #include "tree.h"
+#include "unit.h"
 
 Darwinian::Darwinian()
   : Entity(),
     m_state(StateIdle),
     m_promoted(false),
-    m_retargetTimer(0.0),
+    m_retargetTimer(0.0f),
     m_spiritId(-1),
     m_buildingId(-1),
     m_portId(-1),
@@ -61,13 +57,13 @@ Darwinian::Darwinian()
     m_underPlayerControl(false),
     m_followingPlayerOrders(false),
     m_manuallyApproachingArmour(false),
-    m_idleTimer(0.0),
+    m_idleTimer(0.0f),
     m_ordersBuildingId(-1),
     m_ordersSet(false),
-    m_grenadeTimer(0.0),
-    m_officerTimer(0.0),
+    m_grenadeTimer(0.0f),
+    m_officerTimer(0.0f),
     m_shadowBuildingId(-1),
-    m_sacraficeTimer(0.0),
+    m_sacraficeTimer(0.0f),
     m_targetPortal(-1),
     m_burning(false),
     m_boosterTaskId(-1),
@@ -75,21 +71,21 @@ Darwinian::Darwinian()
     m_subversionTaskId(-1),
     m_rageTaskId(-1),
     m_infectionState(InfectionStateClean),
-    m_infectionTimer(0.0),
-    m_paralyzeTimer(-1.0),
+    m_infectionTimer(0.0f),
+    m_paralyzeTimer(-1.0f),
     m_insane(false),
     m_previousTeamId(-1),
-    m_colourTimer(-1.0),
-    m_fireDamage(0.0),
+    m_colourTimer(-1.0f),
+    m_fireDamage(0.0f),
     m_futurewinian(false),
     m_startedThreatSound(false),
     m_wallHits(0),
     m_closestAITarget(-1),
-    m_scaleFactor(1.0)
+    m_scaleFactor(1.0f)
 {
   SetType(TypeDarwinian);
-  m_grenadeTimer = syncfrand(5.0);
-  m_idleTimer = 60 + syncfrand(60.0);
+  m_grenadeTimer = syncfrand(5.0f);
+  m_idleTimer = 60 + syncfrand(60.0f);
 }
 
 void Darwinian::Begin()
@@ -150,7 +146,7 @@ void Darwinian::FireDamage(int _amount, int _teamId)
 {
   SyncRandLog("Darwinian::FireDamage: amount = %d, teamId = %d, m_fireDamage0 = %f\n", _amount, _teamId, m_fireDamage);
   m_fireDamage += _amount;
-  if (m_fireDamage >= 100.0)
+  if (m_fireDamage >= 100.0f)
   {
     SetFire();
 
@@ -230,8 +226,10 @@ bool Darwinian::SearchForNewTask()
 
     case StateOperatingPort:
       if (!g_app->Multiplayer())
+      {
         if (!newTargetFound)
           newTargetFound = SearchForThreats();
+      }
       break;
 
     case StateApproachingPort:
@@ -272,21 +270,21 @@ bool Darwinian::Advance(Unit* _unit)
     if (m_onGround)
     {
       m_retargetTimer -= SERVER_ADVANCE_PERIOD;
-      if (m_retargetTimer <= 0.0)
+      if (m_retargetTimer <= 0.0f)
       {
         bool newTaskFound = SearchForNewTask();
 
         if (m_state == StateIdle)
           bool victoryDance = BeginVictoryDance();
 
-        m_retargetTimer = 1.0 + syncfrand(1.0);
+        m_retargetTimer = 1.0 + syncfrand(1.0f);
       }
     }
 
     if (g_app->Multiplayer())//&& m_state != StateIdle )
     {
       // Keep our idle timer high when they are busy
-      m_idleTimer = 60.0;// + syncfrand(60.0);
+      m_idleTimer = 60.0;// + syncfrand(60.0f);
     }
 
     //
@@ -447,10 +445,10 @@ bool Darwinian::Advance(Unit* _unit)
     }
   }
 
-  if (m_paralyzeTimer > 0.0)
+  if (m_paralyzeTimer > 0.0f)
   {
     m_paralyzeTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_paralyzeTimer <= 0.0)
+    if (m_paralyzeTimer <= 0.0f)
       m_paralyzeTimer = -1.0;
   }
 
@@ -465,13 +463,13 @@ bool Darwinian::Advance(Unit* _unit)
           if (g_app->m_location->GetTeamPosition(PulseWave::s_pulseWave->m_id.GetTeamId()) == g_app->m_location->m_levelFile->
             m_levelOptions[LevelFile::LevelOptionFuturewinianTeam])
           {
-            g_app->m_location->SpawnEntities(m_pos, PulseWave::s_pulseWave->m_id.GetTeamId(), -1, TypeDarwinian, 1, m_vel, 0.0);
+            g_app->m_location->SpawnEntities(m_pos, PulseWave::s_pulseWave->m_id.GetTeamId(), -1, TypeDarwinian, 1, m_vel, 0.0f);
             amIDead = true;
             m_dead = true;
           }
           else
           {
-            m_vel = (m_pos - PulseWave::s_pulseWave->m_pos).SetLength(20.0);
+            m_vel = (m_pos - PulseWave::s_pulseWave->m_pos).SetLength(20.0f);
             ChangeHealth(-1000);
           }
         }
@@ -489,10 +487,10 @@ bool Darwinian::Advance(Unit* _unit)
   return amIDead;
 }
 
-int Darwinian::FindNearestUsefulBuilding(double& distance)
+int Darwinian::FindNearestUsefulBuilding(float& distance)
 {
   int nearest = -1;
-  double nearestDistance = 999999;
+  float nearestDistance = 999999;
 
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
   {
@@ -504,7 +502,7 @@ int Darwinian::FindNearestUsefulBuilding(double& distance)
         Building::TypeCrate || building->m_type == Building::TypeStatue || building->m_type == Building::TypeGunTurret || building->
         m_type == Building::TypeSolarPanel)
       {
-        double distance = (building->m_pos - m_pos).Mag();
+        float distance = (building->m_pos - m_pos).Mag();
         if (distance < nearestDistance)
         {
           nearest = building->m_id.GetUniqueId();
@@ -518,14 +516,14 @@ int Darwinian::FindNearestUsefulBuilding(double& distance)
   return nearest;
 }
 
-WorldObjectId Darwinian::FindNearestUsefulOfficer(double& distance)
+WorldObjectId Darwinian::FindNearestUsefulOfficer(float& distance)
 {
   Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
 
   //
   // Search for nearest walkable officer in GOTO mode
 
-  double nearestDistance = 999999;
+  float nearestDistance = 999999;
   WorldObjectId nearestId;
 
   for (int i = 0; i < team->m_specials.Size(); ++i)
@@ -538,7 +536,7 @@ WorldObjectId Darwinian::FindNearestUsefulOfficer(double& distance)
 
       if (officer->m_orders == Officer::OrderGoto || officer->m_orders == Officer::OrderFollow)
       {
-        double distance = (entity->m_pos - m_pos).Mag();
+        float distance = (entity->m_pos - m_pos).Mag();
 
         if (distance < nearestDistance)
         {
@@ -566,16 +564,16 @@ bool Darwinian::AdvanceIdle()
   if (g_app->Multiplayer())
   {
     m_idleTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_idleTimer <= 0.0)
+    if (m_idleTimer <= 0.0f)
     {
-      m_idleTimer = 60.0 + syncfrand(60.0);
+      m_idleTimer = 60.0 + syncfrand(60.0f);
       bool somethingNearby = false;
       bool newTargetFound = false;
 
       //
       // Look for a useful building nearby 
 
-      double distance;
+      float distance;
       int nearestBuildingId = FindNearestUsefulBuilding(distance);
 
       if (nearestBuildingId != -1 && distance < 500)
@@ -608,9 +606,9 @@ bool Darwinian::AdvanceIdle()
 
       if (newTargetFound)
       {
-        double positionError = 40.0;
-        double radius = syncfrand(positionError);
-        double theta = syncfrand(M_PI * 2);
+        float positionError = 40.0;
+        float radius = syncfrand(positionError);
+        float theta = syncfrand(M_PI * 2);
         m_wayPoint.x += radius * sin(theta);
         m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -645,9 +643,9 @@ bool Darwinian::AdvanceWatchingSpectacle()
   //
   // Face the spectacle
 
-  double amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
+  float amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
   Vector3 targetPos = building->m_centrePos;
-  targetPos += Vector3(sin(g_gameTime) * 30.0, cos(g_gameTime) * 20.0, sin(g_gameTime) * 25.0);
+  targetPos += Vector3(sin(g_gameTime) * 30.0, cos(g_gameTime) * 20.0, sin(g_gameTime) * 25.0f);
   Vector3 targetDir = (targetPos - m_pos).Normalise();
 
   //
@@ -656,7 +654,7 @@ bool Darwinian::AdvanceWatchingSpectacle()
   if (building->m_type == Building::TypeGodDish)
   {
     auto dish = static_cast<GodDish*>(building);
-    if (!dish->m_activated && dish->m_timer < 1.0)
+    if (!dish->m_activated && dish->m_timer < 1.0f)
     {
       m_state = StateIdle;
       return false;
@@ -678,15 +676,15 @@ bool Darwinian::AdvanceWatchingSpectacle()
       return false;
     }
 
-    double minDistance = 200.0;
+    float minDistance = 200.0;
     if (g_app->Multiplayer())
       minDistance = 100.0;
 
-    double distance = (building->m_pos - m_pos).Mag();
+    float distance = (building->m_pos - m_pos).Mag();
     if (distance < minDistance)
     {
       Vector3 moveVector = (m_pos - building->m_pos);
-      moveVector.SetLength(minDistance + syncfrand(minDistance/2.0));
+      moveVector.SetLength(minDistance + syncfrand(minDistance/2.0f));
       m_wayPoint = building->m_pos + moveVector;
     }
 
@@ -736,7 +734,7 @@ bool Darwinian::AdvanceApproachingCarriableBuilding()
   //
   // Walk towards the building if we are too far away
 
-  double distance = (carryable->m_pos - m_wayPoint).Mag();
+  float distance = (carryable->m_pos - m_wayPoint).Mag();
   if (distance > 60)
   {
     m_wayPoint = carryable->m_pos;
@@ -791,10 +789,10 @@ bool Darwinian::AdvanceCarryingBuilding()
 
   if (!lifting)
   {
-    double distance = (targetPos - m_pos).Mag();
-    double max = 20.0;
+    float distance = (targetPos - m_pos).Mag();
+    float max = 20.0;
     max *= g_gameTimer.GetGameSpeed();
-    max *= (static_cast<double>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed));
+    max *= (static_cast<float>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed));
     if (distance < max)
       lifting = true;
   }
@@ -803,10 +801,10 @@ bool Darwinian::AdvanceCarryingBuilding()
   {
     carryable->m_numLiftersThisFrame++;
 
-    double percentLifted = carryable->m_numLifters / static_cast<double>(carryable->m_maxLifters);
-    if (percentLifted > 1.0)
+    float percentLifted = carryable->m_numLifters / static_cast<float>(carryable->m_maxLifters);
+    if (percentLifted > 1.0f)
       percentLifted = 1.0;
-    int soundFrequency = 15 + static_cast<int>((1.0 - percentLifted) * 20.0);
+    int soundFrequency = 15 + static_cast<int>((1.0 - percentLifted) * 20.0f);
 
     if (g_lastProcessedSequenceId % soundFrequency == 0)
       g_app->m_soundSystem->TriggerEntityEvent(this, "LiftBuilding");
@@ -842,7 +840,7 @@ bool Darwinian::AdvanceApproachingArmour()
   Vector3 exitPos, exitDir;
   armour->GetEntrance(exitPos, exitDir);
 
-  double distance = (exitPos - m_pos).Mag();
+  float distance = (exitPos - m_pos).Mag();
   if (distance > DARWINIAN_SEARCHRANGE_ARMOUR && !m_manuallyApproachingArmour)
   {
     m_state = StateIdle;
@@ -858,7 +856,7 @@ bool Darwinian::AdvanceApproachingArmour()
   m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
 
   bool arrived = AdvanceToTargetPosition();
-  if (arrived || distance < 20.0)
+  if (arrived || distance < 20.0f)
   {
     armour->AddPassenger();
     m_state = StateInsideArmour;
@@ -884,14 +882,14 @@ bool Darwinian::AdvanceInsideArmour()
     m_armourId.SetInvalid();
 
     /*Vector3 pos = m_pos;
-  double radius = syncfrand(20.0);
-  double theta = syncfrand(M_PI * 2);
+  float radius = syncfrand(20.0f);
+  float theta = syncfrand(M_PI * 2);
   m_pos.x += radius * sin(theta);
   m_pos.z += radius * cos(theta);
     m_vel = ( pos - m_pos );
-    m_vel.SetLength( syncfrand(50.0) );*/
+    m_vel.SetLength( syncfrand(50.0f) );*/
     m_vel.Set(SFRAND(1), 1.0, SFRAND(1));
-    m_vel.SetLength(20.0 + syncfrand(20.0));
+    m_vel.SetLength(20.0 + syncfrand(20.0f));
     m_onGround = false;
     m_state = StateOnFire;
 
@@ -909,14 +907,14 @@ bool Darwinian::AdvanceInsideArmour()
   {
     Vector3 exitPos, exitDir;
     armour->GetEntrance(exitPos, exitDir);
-    double landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(exitPos.x, exitPos.z);
-    if (landHeight > 0.0)
+    float landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(exitPos.x, exitPos.z);
+    if (landHeight > 0.0f)
     {
       // JUMP!
       armour->RemovePassenger();
       exitDir.RotateAroundY(syncsfrand(M_PI * 0.5));
       m_vel = exitDir * 10.0;
-      m_vel.y = 5.0 + syncfrand(10.0);
+      m_vel.y = 5.0 + syncfrand(10.0f);
       m_pos = exitPos;
       m_onGround = false;
       m_ordersSet = false;
@@ -992,7 +990,7 @@ bool Darwinian::AdvanceCombat()
 
   if (!isEntity && threat && threat->m_type == EffectGunTurretTarget)
   {
-    double distance = (threat->m_pos - m_pos).Mag();
+    float distance = (threat->m_pos - m_pos).Mag();
     if (distance > DARWINIAN_SEARCHRANGE_GRENADES * 1.5)
     {
       if (m_officerId.IsValid())
@@ -1032,22 +1030,22 @@ bool Darwinian::AdvanceCombat()
   {
     if (soldier && !m_scared)
     {
-      double distance = (m_pos - threat->m_pos).Mag();
-      double heightDiff = (m_pos.y - threat->m_pos.y);
+      float distance = (m_pos - threat->m_pos).Mag();
+      float heightDiff = (m_pos.y - threat->m_pos.y);
       if (distance < DARWINIAN_FEARRANGE / 2.0 && m_controllerId == -1 && heightDiff > -25)
       {
         Vector3 moveAwayVector = (m_pos - threat->m_pos).Normalise() * 30.0;
-        double angle = syncsfrand(M_PI * 0.5);
+        float angle = syncsfrand(M_PI * 0.5);
         moveAwayVector.RotateAroundY(angle);
         m_wayPoint = m_pos + moveAwayVector;
       }
       else
       {
         Vector3 targetVector = (threat->m_pos - m_pos);
-        double angle = syncsfrand(M_PI * 0.5);
+        float angle = syncsfrand(M_PI * 0.5);
         targetVector.RotateAroundY(angle);
-        double distance = targetVector.Mag();
-        double ourDesiredRange = 20.0 + syncfrand(20.0);
+        float distance = targetVector.Mag();
+        float ourDesiredRange = 20.0 + syncfrand(20.0f);
         targetVector.SetLength(distance - ourDesiredRange);
         m_wayPoint = m_pos + targetVector;
       }
@@ -1057,7 +1055,7 @@ bool Darwinian::AdvanceCombat()
     }
     else
     {
-      double distance = (m_pos - threat->m_pos).Mag();
+      float distance = (m_pos - threat->m_pos).Mag();
       if (distance > DARWINIAN_FEARRANGE)
       {
         m_scared = false;
@@ -1065,7 +1063,7 @@ bool Darwinian::AdvanceCombat()
       }
 
       Vector3 moveAwayVector = (m_pos - threat->m_pos).Normalise() * 30.0;
-      double angle = syncsfrand(M_PI * 0.5);
+      float angle = syncsfrand(M_PI * 0.5);
       moveAwayVector.RotateAroundY(angle);
       m_wayPoint = m_pos + moveAwayVector;
       m_wayPoint = PushFromObstructions(m_wayPoint);
@@ -1084,7 +1082,7 @@ bool Darwinian::AdvanceCombat()
     //
     // Shoot at our enemy
 
-    double attackRate = 10;
+    float attackRate = 10;
     if (m_boosterTaskId != -1)
       attackRate = 7;
 
@@ -1104,12 +1102,12 @@ bool Darwinian::AdvanceCombat()
         attackRate = 0.0;
         int formationIndex = officer->GetFormationIndex(m_id.GetUniqueId());
         int formationSize = min(90, officer->m_formationEntities.Size());
-        double timeFactor = g_gameTimer.GetGameTime() * 10.0;
+        float timeFactor = g_gameTimer.GetGameTime() * 10.0;
 
-        if (static_cast<int>(fmodf(timeFactor + formationIndex, formationSize / 4.0)) == 0)
+        if (static_cast<int>(fmodf(timeFactor + formationIndex, formationSize / 4.0f)) == 0)
           fireInFormation = true;
 
-        if (HasRage() && static_cast<int>(fmod(timeFactor + formationIndex, formationSize / 16.0)) == 0)
+        if (HasRage() && static_cast<int>(fmod(timeFactor + formationIndex, formationSize / 16.0f)) == 0)
           fireInFormation = true;
       }
       else
@@ -1129,8 +1127,8 @@ bool Darwinian::AdvanceCombat()
 
           if (HasRage())
           {
-            pos.x += syncsfrand(60.0);
-            pos.z += syncsfrand(60.0);
+            pos.x += syncsfrand(60.0f);
+            pos.z += syncsfrand(60.0f);
           }
           Attack(pos);
           if (HasRage())
@@ -1160,13 +1158,12 @@ bool Darwinian::AdvanceCombat()
     {
       START_PROFILE("ThrowGrenade");
       m_grenadeTimer -= SERVER_ADVANCE_PERIOD;
-      if (m_grenadeTimer <= 0.0)
+      if (m_grenadeTimer <= 0.0f)
       {
-        m_grenadeTimer = 12.0 + syncfrand(8.0);
-        //m_grenadeTimer = 1.0;
-        double distanceToTarget = (threat->m_pos - m_pos).Mag();
+        m_grenadeTimer = 12.0 + syncfrand(8.0f);
+
+        float distanceToTarget = (threat->m_pos - m_pos).Mag();
         if (distanceToTarget > 75.0 || m_insane)
-        //if( distanceToTarget > 50.0 )
         {
           int numPlayers = 0;
           if (!g_app->Multiplayer() && m_id.GetTeamId() == 0)
@@ -1181,7 +1178,7 @@ bool Darwinian::AdvanceCombat()
             bool throwGrenade = false;
             Vector3 ourLandNormal = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
             Vector3 targetLandNormal = g_app->m_location->m_landscape.m_normalMap->GetValue(threat->m_pos.x, threat->m_pos.z);
-            double heightDiff = (m_pos.y - threat->m_pos.y);
+            float heightDiff = (m_pos.y - threat->m_pos.y);
 
             if (ourLandNormal.y > 0.7 && targetLandNormal.y > 0.7 && heightDiff > -50)
             {
@@ -1191,20 +1188,17 @@ bool Darwinian::AdvanceCombat()
 
               if (grenadeRequired)
               {
-                double targetHeight = entity->m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue(
+                float targetHeight = entity->m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue(
                   entity->m_pos.x, entity->m_pos.z);
-                if (targetHeight < 40.0)
+                if (targetHeight < 40.0f)
                   throwGrenade = true;
               }
               else
               {
-                int numFriends = g_app->m_location->m_entityGrid->GetNumFriends(
-                  threat->m_pos.x, threat->m_pos.z, 50.0, m_id.GetTeamId());
-                int numEnemies = g_app->m_location->m_entityGrid->GetNumEnemies(
-                  threat->m_pos.x, threat->m_pos.z, 50.0, m_id.GetTeamId());
+                int numFriends = g_app->m_location->m_entityGrid->GetNumFriends(threat->m_pos.x, threat->m_pos.z, 50.0, m_id.GetTeamId());
+                int numEnemies = g_app->m_location->m_entityGrid->GetNumEnemies(threat->m_pos.x, threat->m_pos.z, 50.0, m_id.GetTeamId());
                 if (numEnemies > 5 && numFriends < 2)
                   throwGrenade = true;
-                //if( numEnemies > 3 ) throwGrenade = true;
               }
             }
 
@@ -1288,13 +1282,13 @@ bool Darwinian::AdvanceWorshipSpirit()
   // Move to within range of our spirit
 
   Vector3 targetVector = (spirit->m_pos - m_pos);
-  double distance = targetVector.Mag();
-  double ourDesiredRange = 20 + (m_id.GetUniqueId() % 20);
+  float distance = targetVector.Mag();
+  float ourDesiredRange = 20 + (m_id.GetUniqueId() % 20);
   targetVector.SetLength(distance - ourDesiredRange);
   Vector3 newWaypoint = m_pos + targetVector;
   newWaypoint = PushFromObstructions(newWaypoint);
   newWaypoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(newWaypoint.x, newWaypoint.z);
-  if ((newWaypoint - m_wayPoint).Mag() > 10.0)
+  if ((newWaypoint - m_wayPoint).Mag() > 10.0f)
     m_wayPoint = newWaypoint;
 
   bool areWeThere = AdvanceToTargetPosition();
@@ -1315,8 +1309,8 @@ bool Darwinian::AdvanceWorshipSpirit()
         WorldObject* obj = g_app->m_location->m_effects[i];
         if (obj->m_id.GetUnitId() == UNIT_EFFECTS && obj->m_type == EffectBoxKite)
         {
-          double distanceSqd = (obj->m_pos - m_pos).MagSquared();
-          if (distanceSqd < 2500.0)
+          float distanceSqd = (obj->m_pos - m_pos).MagSquared();
+          if (distanceSqd < 2500.0f)
           {
             existingKiteFound = true;
             break;
@@ -1403,9 +1397,9 @@ bool Darwinian::AdvanceOperatingPort()
 
 Vector3 GetCrateOffset(int id)
 {
-  double timeIndex = g_gameTime + id;
+  float timeIndex = g_gameTime + id;
 
-  Vector3 result(sin(timeIndex*2.5) * 3, cos(timeIndex) * 6, sin(timeIndex*1.5) * 4);
+  Vector3 result(sin(timeIndex * 2.5) * 3, cos(timeIndex) * 6, sin(timeIndex * 1.5) * 4);
 
   return result;
 }
@@ -1436,7 +1430,7 @@ bool Darwinian::AdvanceOpeningCrate()
 
   //if( int( g_gameTimer.GetGameTime() * 10 ) % m_id.GetUniqueId() == 0 )
   {
-    double distance = (m_pos - building->m_pos).Mag();
+    float distance = (m_pos - building->m_pos).Mag();
     if (distance < CRATE_SCAN_RANGE * 1.1)
     {
       Vector3 offset = GetCrateOffset(m_id.GetUniqueId());
@@ -1450,12 +1444,12 @@ bool Darwinian::AdvanceOpeningCrate()
       vel.Normalise();
       //vel += Vector3( sfrand(0.3), sfrand(0.3), sfrand(0.3) );
 
-      double percentDone = static_cast<Crate*>(building)->GetPercentCaptured();
-      double length = 20 + 20 * percentDone;
+      float percentDone = static_cast<Crate*>(building)->GetPercentCaptured();
+      float length = 20 + 20 * percentDone;
       length *= (1.0 + offset.y / 6.0 * 0.5);
       vel.SetLength(length);
 
-      double size = 20.0 + frand(10);
+      float size = 20.0 + frand(10);
 
       RGBAColour col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
       g_app->m_particleSystem->CreateParticle(pos, vel, Particle::TypeBlueSpark, size, col);
@@ -1523,7 +1517,7 @@ bool Darwinian::AdvanceUnderControl()
   // Retarget him in case he moved a lot
 
   m_officerTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_officerTimer <= 0.0)
+  if (m_officerTimer <= 0.0f)
   {
     m_officerTimer = 0.5 + syncfrand(0.5);
 
@@ -1540,10 +1534,10 @@ bool Darwinian::AdvanceUnderControl()
       return false;
     }
     m_wayPoint = targetPos;
-    double positionError = controller->m_numControlled;
+    float positionError = controller->m_numControlled;
 
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -1589,8 +1583,8 @@ bool Darwinian::AdvanceFollowingOrders()
           Vector3 entrancePos, entranceFront;
           teleport->GetEntrance(entrancePos, entranceFront);
           m_wayPoint = entrancePos;
-          double radius = syncfrand(10.0);
-          double theta = syncfrand(M_PI * 2);
+          float radius = syncfrand(10.0f);
+          float theta = syncfrand(M_PI * 2);
           m_wayPoint.x += radius * sin(theta);
           m_wayPoint.z += radius * cos(theta);
           m_wayPoint = PushFromObstructions(m_wayPoint);
@@ -1628,7 +1622,7 @@ bool Darwinian::AdvanceFollowingShaman()
   // Retarget him in case he moved a lot
 
   m_officerTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_officerTimer <= 0.0)
+  if (m_officerTimer <= 0.0f)
   {
     m_officerTimer = 5.0;
     bool walkable = g_app->m_location->IsWalkable(m_pos, shaman->m_pos);
@@ -1639,9 +1633,9 @@ bool Darwinian::AdvanceFollowingShaman()
       return false;
     }
     m_wayPoint = shaman->m_pos;
-    double positionError = 10.0;
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float positionError = 10.0;
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -1654,12 +1648,12 @@ bool Darwinian::AdvanceFollowingShaman()
 
   if (arrived)
   {
-    double positionError = 0.0;
+    float positionError = 0.0;
     m_wayPoint = shaman->m_pos;
     positionError = 40.0;
 
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
     m_wayPoint = PushFromObstructions(m_wayPoint);
@@ -1695,7 +1689,7 @@ bool Darwinian::AdvanceFollowingOfficer()
   // Retarget him in case he moved a lot
 
   m_officerTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_officerTimer <= 0.0)
+  if (m_officerTimer <= 0.0f)
   {
     m_officerTimer = 5.0;
     bool walkable = g_app->m_location->IsWalkable(m_pos, officer->m_pos);
@@ -1732,9 +1726,9 @@ bool Darwinian::AdvanceFollowingOfficer()
     else
     {
       m_wayPoint = officer->m_pos;
-      double positionError = 40.0;
-      double radius = syncfrand(positionError);
-      double theta = syncfrand(M_PI * 2);
+      float positionError = 40.0;
+      float radius = syncfrand(positionError);
+      float theta = syncfrand(M_PI * 2);
       m_wayPoint.x += radius * sin(theta);
       m_wayPoint.z += radius * cos(theta);
       m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -1764,7 +1758,7 @@ bool Darwinian::AdvanceFollowingOfficer()
 
   if (arrived && !officer->m_formation)
   {
-    double positionError = 0.0;
+    float positionError = 0.0;
     if (m_ordersBuildingId != -1)
     {
       // We have arrived but are trying to enter a teleport
@@ -1788,8 +1782,8 @@ bool Darwinian::AdvanceFollowingOfficer()
       positionError = 40.0;
     }
 
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
     m_wayPoint = PushFromObstructions(m_wayPoint);
@@ -1878,16 +1872,16 @@ bool Darwinian::AdvanceAttackingBuilding()
   //
   // Run towards our building
 
-  double distance = (building->m_pos - m_pos).Mag();
+  float distance = (building->m_pos - m_pos).Mag();
   Vector3 moveVector = (m_pos - building->m_pos);
-  moveVector.SetLength(100 + syncfrand(50.0));
+  moveVector.SetLength(100 + syncfrand(50.0f));
   m_wayPoint = building->m_pos + moveVector;
   bool arrived = AdvanceToTargetPosition();
 
   //
   // Shoot at the building if we are in range
 
-  if (distance < 200.0)
+  if (distance < 200.0f)
   {
     Vector3 targetPos = building->m_pos;
     targetPos.y += 50.0;
@@ -1909,8 +1903,8 @@ bool Darwinian::SearchForRandomPosition()
 
   if (syncfrand(1) < 0.7)
   {
-    double distance = 20.0;
-    double angle = syncsfrand(2.0 * M_PI);
+    float distance = 20.0;
+    float angle = syncsfrand(2.0 * M_PI);
 
     m_wayPoint = m_pos + Vector3(sin(angle) * distance, 0.0, cos(angle) * distance);
 
@@ -1933,7 +1927,7 @@ bool Darwinian::SearchForCrates()
       Building* b = g_app->m_location->m_buildings[i];
       if (b && b->m_type == Building::TypeCrate && b->m_onGround)
       {
-        double distance = (b->m_pos - m_pos).Mag();
+        float distance = (b->m_pos - m_pos).Mag();
         if (distance < DARWINIAN_SEARCHRANGE_CRATES)
         {
           if (g_app->m_location->IsWalkable(m_pos, b->m_pos))
@@ -1947,14 +1941,14 @@ bool Darwinian::SearchForCrates()
             {
               m_wayPoint = b->m_pos;
 
-              double distance = CRATE_SCAN_RANGE / 3.0 + syncfrand(2.0*CRATE_SCAN_RANGE/3.0);
+              float distance = CRATE_SCAN_RANGE / 3.0 + syncfrand(2.0*CRATE_SCAN_RANGE/3.0f);
 
               Vector3 offset = (m_pos - m_wayPoint);
               offset.SetLength(distance);
               m_wayPoint += offset;
 
-              double angle = syncfrand(2.0 * M_PI);
-              offset.Set(syncfrand(CRATE_SCAN_RANGE/3.0), 0, 0);
+              float angle = syncfrand(2.0 * M_PI);
+              offset.Set(syncfrand(CRATE_SCAN_RANGE/3.0f), 0, 0);
               offset.RotateAroundY(angle);
               m_wayPoint += offset;
 
@@ -1984,7 +1978,7 @@ bool Darwinian::SearchForFlags()
         auto zone = static_cast<MultiwiniaZone*>(b);
         if (!zone->m_blitzkriegLocked)
         {
-          double distance = (b->m_pos - m_pos).Mag();
+          float distance = (b->m_pos - m_pos).Mag();
           if (distance < zone->m_size)
           {
             m_state = StateRaisingFlag;
@@ -2037,7 +2031,7 @@ bool Darwinian::SearchForArmour()
       if (entity && !entity->m_dead && entity->m_type == TypeArmour)
       {
         auto armour = static_cast<Armour*>(entity);
-        double range = (armour->m_pos - m_pos).Mag();
+        float range = (armour->m_pos - m_pos).Mag();
         if (range <= DARWINIAN_SEARCHRANGE_ARMOUR && armour->IsLoading())
           m_armour.PutData(id);
       }
@@ -2107,7 +2101,7 @@ void Darwinian::FollowRoute()
   }
   else
   {
-    double distToWaypoint = (m_pos - m_wayPoint).Mag();
+    float distToWaypoint = (m_pos - m_wayPoint).Mag();
     if (distToWaypoint < 20)
     {
       ++m_routeWayPointId;
@@ -2133,9 +2127,9 @@ void Darwinian::FollowRoute()
 
     m_wayPoint = waypoint->GetPos();
 
-    double positionError = 40.0;
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float positionError = 40.0;
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
 
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
@@ -2174,9 +2168,9 @@ bool Darwinian::SearchForOfficers()
       }
     }
 
-    double positionError = 20.0;
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float positionError = 20.0;
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
 
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
@@ -2202,7 +2196,7 @@ bool Darwinian::SearchForOfficers()
   if (team)
   {
     LList<WorldObjectId> officers;
-    double nearest = 99999.9;
+    float nearest = 99999.9;
     WorldObjectId nearestId;
 
     for (int i = 0; i < team->m_specials.Size(); ++i)
@@ -2212,7 +2206,7 @@ bool Darwinian::SearchForOfficers()
       if (entity && !entity->m_dead && entity->m_type == TypeOfficer)
       {
         auto officer = static_cast<Officer*>(entity);
-        double distance = (officer->m_pos - m_pos).Mag();
+        float distance = (officer->m_pos - m_pos).Mag();
         if (distance < DARWINIAN_SEARCHRANGE_OFFICERS && officer->m_orders == Officer::OrderGoto)
           officers.PutData(id);
         else if (officer->m_orders == Officer::OrderFollow && distance < DARWINIAN_SEARCHRANGE_OFFICERFOLLOW &&
@@ -2240,9 +2234,9 @@ bool Darwinian::SearchForOfficers()
       {
         m_wayPoint = officer->m_pos;
 
-        double positionError = 40.0;
-        double radius = syncfrand(positionError);
-        double theta = syncfrand(M_PI * 2);
+        float positionError = 40.0;
+        float radius = syncfrand(positionError);
+        float theta = syncfrand(M_PI * 2);
         m_wayPoint.x += radius * sin(theta);
         m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2271,9 +2265,9 @@ bool Darwinian::SearchForOfficers()
       m_ordersSet = true;
       m_followingPlayerOrders = false;
 
-      double positionError = 20.0;
-      double radius = syncfrand(positionError);
-      double theta = syncfrand(M_PI * 2);
+      float positionError = 20.0;
+      float radius = syncfrand(positionError);
+      float theta = syncfrand(M_PI * 2);
       m_wayPoint = m_orders;
       m_wayPoint.x += radius * sin(theta);
       m_wayPoint.z += radius * cos(theta);
@@ -2293,9 +2287,9 @@ bool Darwinian::SearchForOfficers()
       //    m_ordersBuildingId = officer->m_ordersBuildingId;
       //    m_ordersSet = true;
 
-      //    double positionError = 20.0;
-      //    double radius = syncfrand(positionError);
-      // double theta = syncfrand(M_PI * 2);
+      //    float positionError = 20.0;
+      //    float radius = syncfrand(positionError);
+      // float theta = syncfrand(M_PI * 2);
       //    m_wayPoint = m_orders;
       // m_wayPoint.x += radius * sin(theta);
       // m_wayPoint.z += radius * cos(theta);
@@ -2334,7 +2328,7 @@ bool Darwinian::SearchForShamans()
 
   if (team)
   {
-    double nearest = 99999.9;
+    float nearest = 99999.9;
     WorldObjectId nearestId;
 
     for (int i = 0; i < team->m_specials.Size(); ++i)
@@ -2344,7 +2338,7 @@ bool Darwinian::SearchForShamans()
       if (entity && !entity->m_dead && entity->m_type == TypeShaman)
       {
         auto shaman = static_cast<Shaman*>(entity);
-        double distance = (shaman->m_pos - m_pos).Mag();
+        float distance = (shaman->m_pos - m_pos).Mag();
         if (shaman->CallingDarwinians() && distance < DARWINIAN_SEARCHRANGE_OFFICERFOLLOW && distance < nearest)
         {
           nearest = distance;
@@ -2361,9 +2355,9 @@ bool Darwinian::SearchForShamans()
       {
         m_wayPoint = shaman->m_pos;
 
-        double positionError = 40.0;
-        double radius = syncfrand(positionError);
-        double theta = syncfrand(M_PI * 2);
+        float positionError = 40.0;
+        float radius = syncfrand(positionError);
+        float theta = syncfrand(M_PI * 2);
         m_wayPoint.x += radius * sin(theta);
         m_wayPoint.z += radius * cos(theta);
         m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2411,14 +2405,13 @@ void Darwinian::GiveOrders(const Vector3& _targetPos, int routeId)
 
   bool foundTeleport = false;
 
-  LList<int>* nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_orders.x, m_orders.z);
-  for (int i = 0; i < nearbyBuildings->Size(); ++i)
+  auto nearbyBuildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_orders.x, m_orders.z);
+  for (const auto buildingId : nearbyBuildings)
   {
-    int buildingId = nearbyBuildings->GetData(i);
     Building* building = g_app->m_location->GetBuilding(buildingId);
     if (building->m_type == Building::TypeRadarDish || building->m_type == Building::TypeBridge)
     {
-      double distance = (building->m_pos - m_orders).Mag();
+      float distance = (building->m_pos - m_orders).Mag();
       if (distance < 5)
       {
         auto teleport = static_cast<Teleport*>(building);
@@ -2436,9 +2429,9 @@ void Darwinian::GiveOrders(const Vector3& _targetPos, int routeId)
 
   if (!foundTeleport)
   {
-    double positionError = 20.0;
-    double radius = syncfrand(positionError);
-    double theta = syncfrand(M_PI * 2);
+    float positionError = 20.0;
+    float radius = syncfrand(positionError);
+    float theta = syncfrand(M_PI * 2);
     m_wayPoint.x += radius * sin(theta);
     m_wayPoint.z += radius * cos(theta);
     m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
@@ -2470,7 +2463,7 @@ bool Darwinian::SearchForSpirits()
 
   Spirit* found = nullptr;
   int spiritId = -1;
-  double closest = DARWINIAN_SEARCHRANGE_SPIRITS;
+  float closest = DARWINIAN_SEARCHRANGE_SPIRITS;
 
   if (syncrand() % 5 == 0)
   {
@@ -2479,7 +2472,7 @@ bool Darwinian::SearchForSpirits()
       if (g_app->m_location->m_spirits.ValidIndex(i))
       {
         Spirit* s = g_app->m_location->m_spirits.GetPointer(i);
-        double theDist = (s->m_pos - m_pos).Mag();
+        float theDist = (s->m_pos - m_pos).Mag();
 
         if (theDist < closest && (s->m_state == Spirit::StateBirth || s->m_state == Spirit::StateFloating))
         {
@@ -2508,7 +2501,7 @@ bool Darwinian::SearchForThreats()
   //
   // Allow our threat range to creep back up to the max
 
-  double threatRangeChange = SERVER_ADVANCE_PERIOD;
+  float threatRangeChange = SERVER_ADVANCE_PERIOD;
   m_threatRange = (DARWINIAN_SEARCHRANGE_THREATS * threatRangeChange) + (m_threatRange * (1.0 - threatRangeChange));
 
   Officer* formationOfficer = IsInFormation();
@@ -2542,11 +2535,11 @@ bool Darwinian::SearchForThreats()
   START_PROFILE("FindThreatObjects");
 
   int numEnemies = 0;
-  double nearestThreatSqd = FLT_MAX;
+  float nearestThreatSqd = FLT_MAX;
   WorldObjectId threatId;
   bool throwableWeaponFound = false;
 
-  double maxGrenadeRangeSqd = pow(DARWINIAN_SEARCHRANGE_GRENADES, 2);
+  float maxGrenadeRangeSqd = pow(DARWINIAN_SEARCHRANGE_GRENADES, 2);
 
   if (!HasRage())
   {
@@ -2559,7 +2552,7 @@ bool Darwinian::SearchForThreats()
           wobj->m_type == EffectGunTurretTarget && m_id.GetTeamId() != wobj->m_id.GetTeamId()) || (wobj->m_type ==
           EffectSpamInfection && m_id.GetTeamId() != wobj->m_id.GetTeamId()))
         {
-          double distanceSqd = (wobj->m_pos - m_pos).MagSquared();
+          float distanceSqd = (wobj->m_pos - m_pos).MagSquared();
 
           if (distanceSqd < maxGrenadeRangeSqd && distanceSqd < nearestThreatSqd)
           {
@@ -2603,10 +2596,10 @@ bool Darwinian::SearchForThreats()
       if (b && b->m_type == Building::TypeTree)
       {
         auto tree = static_cast<Tree*>(b);
-        double dist = (m_pos - b->m_pos).Mag();
+        float dist = (m_pos - b->m_pos).Mag();
         if (tree->IsOnFire())
         {
-          if (dist < tree->GetBurnRange() * 2.0)
+          if (dist < tree->GetBurnRange() * 2.0f)
           {
             m_state = StateCombat;
             m_threatId = b->m_id;
@@ -2632,27 +2625,28 @@ bool Darwinian::SearchForThreats()
 
   END_PROFILE("Trees");
 
-  double searchRange = m_threatRange;
+  float searchRange = m_threatRange;
 
   // search for nearby ants nests
   if (syncrand() % 500 == 0)
   {
     START_PROFILE("AntsNests");
-    double nearest = FLT_MAX;
+    float nearest = FLT_MAX;
     int id = -1;
-    LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
-    for (int i = 0; i < buildings->Size(); ++i)
+    auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
+
+    for (const auto buildingId : buildings)
     {
-      Building* b = g_app->m_location->GetBuilding(buildings->GetData(i));
+      Building* b = g_app->m_location->GetBuilding(buildingId);
       if (b)
       {
         if ((b->m_type == Building::TypeAntHill || b->m_type == Building::TypeTriffid) && b->m_id.GetTeamId() != m_id.GetTeamId())
         {
-          double dist = (m_pos - b->m_pos).Mag();
+          float dist = (m_pos - b->m_pos).Mag();
           if (dist < searchRange && dist < nearest)
           {
             nearest = dist;
-            id = i;
+            id = buildingId;
           }
         }
       }
@@ -2685,7 +2679,7 @@ bool Darwinian::SearchForThreats()
         if (building && building->m_type == Building::TypeAITarget)
         {
           auto target = static_cast<AITarget*>(building);
-          double range = (building->m_pos - m_pos).Mag();
+          float range = (building->m_pos - m_pos).Mag();
           if (range < target->GetRange())              // 100m
           {
             int numEnemiesNearby = target->m_enemyCount[m_id.GetTeamId()];
@@ -2731,8 +2725,8 @@ bool Darwinian::SearchForThreats()
     {
       Vector3 focusPos = static_cast<InsertionSquad*>(controller)->m_focusPos;
       Vector3 diff = (focusPos - m_pos);
-      if (diff.Mag() > DARWINIAN_SEARCHRANGE_THREATS / 3.0)
-        diff.SetLength(DARWINIAN_SEARCHRANGE_THREATS / 3.0);
+      if (diff.Mag() > DARWINIAN_SEARCHRANGE_THREATS / 3.0f)
+        diff.SetLength(DARWINIAN_SEARCHRANGE_THREATS / 3.0f);
       searchPos = m_pos + diff;
       searchRange = DARWINIAN_SEARCHRANGE_THREATS;
     }
@@ -2755,11 +2749,11 @@ bool Darwinian::SearchForThreats()
         bool beingSacraficed = entity->m_type == TypeDarwinian && static_cast<Darwinian*>(entity)->m_state == StateBeingSacraficed;
 
         if (!entity->m_dead && !onFire && !beingSacraficed && entity->m_type != TypeEgg && entity->m_type != TypeHarvester && entity
-          ->m_type != TypeEngineer && (entity->m_type != TypeArmour || static_cast<Armour*>(entity)->GetSpeed() < 15.0))
+          ->m_type != TypeEngineer && (entity->m_type != TypeArmour || static_cast<Armour*>(entity)->GetSpeed() < 15.0f))
         {
           ++numEnemies;
 
-          double distanceSqd = (entity->m_pos - m_pos).MagSquared();
+          float distanceSqd = (entity->m_pos - m_pos).MagSquared();
           if (distanceSqd < nearestThreatSqd)
           {
             nearestThreatSqd = distanceSqd;
@@ -2819,9 +2813,9 @@ bool Darwinian::SearchForThreats()
         if (!m_startedThreatSound)
           g_app->m_soundSystem->TriggerEntityEvent(this, "SeenThreatAttack");
 
-        static double lastAttackHorn = 0.0;
-        double gameTimeNow = g_gameTimer.GetGameTime();
-        if (frand(200) < 1.0 && !m_startedThreatSound && (gameTimeNow - lastAttackHorn) > 4.0)
+        static float lastAttackHorn = 0.0;
+        float gameTimeNow = g_gameTimer.GetGameTime();
+        if (frand(200) < 1.0 && !m_startedThreatSound && (gameTimeNow - lastAttackHorn) > 4.0f)
         {
           lastAttackHorn = gameTimeNow;
           g_app->m_soundSystem->TriggerEntityEvent(this, "SeenThreatAttackHorn");
@@ -2871,7 +2865,7 @@ bool Darwinian::SearchForPorts()
       if (building->GetNumPorts() == 0)
         continue;
 
-      double distanceToBuilding = (building->m_pos - m_pos).Mag();
+      float distanceToBuilding = (building->m_pos - m_pos).Mag();
       distanceToBuilding -= building->m_radius;
       if (distanceToBuilding < DARWINIAN_SEARCHRANGE_PORTS)
       {
@@ -2891,13 +2885,13 @@ bool Darwinian::SearchForPorts()
   // Select a random building
 
   int chosenBuildingIndex = syncrand() % availableBuildings.Size();
-  double distance = FLT_MAX;
+  float distance = FLT_MAX;
   for (int i = 0; i < availableBuildings.Size(); ++i)
   {
     Building* b = g_app->m_location->GetBuilding(availableBuildings[i]);
     if (b)
     {
-      double d = (m_pos - b->m_pos).Mag();
+      float d = (m_pos - b->m_pos).Mag();
       if (d < distance)
       {
         distance = d;
@@ -2970,7 +2964,7 @@ bool Darwinian::SearchForCarryableBuilding()
         if (building->m_id.GetTeamId() == m_id.GetTeamId() && carriable->m_numLifters >= carriable->m_maxLifters)
           continue;
 
-        double distanceToBuilding = (building->m_pos - m_pos).Mag();
+        float distanceToBuilding = (building->m_pos - m_pos).Mag();
         distanceToBuilding -= carriable->m_radius;
         if (distanceToBuilding < DARWINIAN_SEARCHRANGE_CARRYABLE)
           availableBuildings.PutData(building->m_id.GetUniqueId());
@@ -3003,7 +2997,7 @@ bool Darwinian::SearchForCarryableBuilding()
 
 bool Darwinian::BeginVictoryDance()
 {
-  if (m_onGround && m_id.GetTeamId() == 0 && syncfrand(5.0) < 1.0 && m_pos.y > 10.0)
+  if (m_onGround && m_id.GetTeamId() == 0 && syncfrand(5.0f) < 1.0 && m_pos.y > 10.0f)
   {
     LList<GlobalEventCondition*>* objectivesList = &g_app->m_location->m_levelFile->m_primaryObjectives;
 
@@ -3021,7 +3015,7 @@ bool Darwinian::BeginVictoryDance()
     if (victory)
     {
       // jump!
-      m_vel.y += 15.0 + syncfrand(15.0);
+      m_vel.y += 15.0 + syncfrand(15.0f);
       m_onGround = false;
       g_app->m_soundSystem->TriggerEntityEvent(this, "VictoryJump");
       return true;
@@ -3033,7 +3027,7 @@ bool Darwinian::BeginVictoryDance()
 
 bool Darwinian::AdvanceToTargetPosition()
 {
-  if (m_paralyzeTimer > 0.0)
+  if (m_paralyzeTimer > 0.0f)
     return false; // we're paralyzed, no moving!
   if (m_wayPoint == g_zeroVector)
     return false;
@@ -3058,14 +3052,14 @@ bool Darwinian::AdvanceToTargetPosition()
 
   Vector3 vectorRemaining = m_wayPoint - m_pos;
   vectorRemaining.y = 0;
-  double distance = vectorRemaining.Mag();
-  if (distance == 0.0)
+  float distance = vectorRemaining.Mag();
+  if (distance == 0.0f)
   {
     m_vel.Zero();
     END_PROFILE("AdvanceToTargetPos");
     return true;
   }
-  if (distance < 1.0)
+  if (distance < 1.0f)
   {
     m_pos = m_wayPoint;
     m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
@@ -3076,14 +3070,14 @@ bool Darwinian::AdvanceToTargetPosition()
   //
   // Work out where we want to be next
 
-  double speed = m_stats[StatSpeed];
+  float speed = m_stats[StatSpeed];
   if (m_state == StateIdle || m_state == StateWorshipSpirit)
     speed *= 0.2;
 
   if (m_state == StateUnderControl)
     speed *= 1.75;
 
-  double amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
+  float amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
   Vector3 targetDir = (m_wayPoint - m_pos).Normalise();
   Vector3 actualDir = m_front * (1.0 - amountToTurn) + targetDir * amountToTurn;
   actualDir.Normalise();
@@ -3094,21 +3088,21 @@ bool Darwinian::AdvanceToTargetPosition()
   // Slow us down if we're going up hill
   // Speed up if going down hill
 
-  double currentHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(oldPos.x, oldPos.z);
-  double nextHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
-  double factor = 1.0 - (currentHeight - nextHeight) / -3.0;
+  float currentHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(oldPos.x, oldPos.z);
+  float nextHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
+  float factor = 1.0 - (currentHeight - nextHeight) / -3.0;
   if (factor < 0.3)
     factor = 0.3;
-  if (factor > 2.0)
+  if (factor > 2.0f)
     factor = 2.0;
   speed *= factor;
 
   //
   // Slow us down if we're near our objective
 
-  if (distance < 10.0)
+  if (distance < 10.0f)
   {
-    double distanceFactor = distance / 10.0;
+    float distanceFactor = distance / 10.0;
     speed *= distanceFactor;
   }
 
@@ -3142,19 +3136,19 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
   //
   // Push from Water
 
-  if (result.y <= 1.0)
+  if (result.y <= 1.0f)
   {
     START_PROFILE("PushFromWater");
 
-    double pushAngle = syncsfrand(1.0);
-    double distance = 40.0;
-    while (distance < 100.0)
+    float pushAngle = syncsfrand(1.0f);
+    float distance = 40.0;
+    while (distance < 100.0f)
     {
-      double angle = distance * pushAngle * M_PI;
+      float angle = distance * pushAngle * M_PI;
       Vector3 offset(cos(angle) * distance, 0.0, sin(angle) * distance);
       Vector3 newPos = result + offset;
-      double height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
-      if (height > 1.0)
+      float height = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z);
+      if (height > 1.0f)
       {
         result = newPos;
         result.y = height;
@@ -3172,22 +3166,19 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
 
   START_PROFILE("PushFromBuildings");
 
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
+  auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(result.x, result.z);
 
-  int numHits = 0;
-  Vector3 hitPosTotal;
-  for (int b = 0; b < buildings->Size(); ++b)
+  for (auto buildingId : buildings)
   {
-    int buildingId = buildings->GetData(b);
     Building* building = g_app->m_location->GetBuilding(buildingId);
     if (building)
     {
-      if (building->m_type == Building::TypeLaserFence && static_cast<LaserFence*>(building)->IsEnabled())
+      if (building->m_type == Building::TypeLaserFence && dynamic_cast<LaserFence*>(building)->IsEnabled())
       {
         if (!g_app->m_location->IsFriend(building->m_id.GetTeamId(), m_id.GetTeamId()))
         {
-          double closest = 5.0 + m_id.GetUniqueId() % 10;
-          if (building->DoesSphereHit(m_pos, 1.0) && killem)
+          float closest = 5.0 + m_id.GetUniqueId() % 10;
+          if (building->DoesSphereHit(m_pos, 1.0f) && killem)
           {
             //ChangeHealth( -999 );
             SetFire();
@@ -3197,13 +3188,13 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
           {
             auto nextFence = static_cast<LaserFence*>(g_app->m_location->GetBuilding(
               static_cast<LaserFence*>(building)->GetBuildingLink()));
-            Vector3 pushForce = (building->m_centrePos - result).SetLength(1.0);
+            Vector3 pushForce = (building->m_centrePos - result).SetLength(1.0f);
             if (nextFence)
             {
               Vector3 fenceVector = nextFence->m_pos - building->m_pos;
               Vector3 rightAngle = fenceVector ^ g_upVector;
               rightAngle.SetLength((pushForce ^ fenceVector).y);
-              pushForce = rightAngle.SetLength(20.0);
+              pushForce = rightAngle.SetLength(20.0f);
             }
             while (building->DoesSphereHit(result, closest))
               result -= pushForce;
@@ -3217,17 +3208,17 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
       }
       else if (building->m_type == Building::TypeWall)
       {
-        if (building->DoesSphereHit(result, 4.0))
+        if (building->DoesSphereHit(result, 4.0f))
         {
           Vector3 toBuilding = building->m_pos - result;
 
-          double sign = -1.0;
+          float sign = -1.0;
           if (toBuilding * building->m_front >= 0)
             sign = 1.0;
 
           Vector3 pushForce = 5.0 * sign * building->m_front;
 
-          while (building->DoesSphereHit(result, 1.0))
+          while (building->DoesSphereHit(result, 1.0f))
             result -= pushForce;
 
           m_wallHits++;
@@ -3235,13 +3226,13 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
       }
       else
       {
-        if (building->DoesSphereHit(result, 30.0))
+        if (building->DoesSphereHit(result, 30.0f))
         {
-          Vector3 pushForce = (building->m_pos - result);//.SetLength(3.0);
+          Vector3 pushForce = (building->m_pos - result);//.SetLength(3.0f);
           pushForce.y = 0.0;
-          pushForce.SetLength(4.0);
+          pushForce.SetLength(4.0f);
           bool hit = false;
-          while (building->DoesSphereHit(result, 2.0))
+          while (building->DoesSphereHit(result, 2.0f))
           {
             result -= pushForce;
             hit = true;
@@ -3271,8 +3262,8 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
 
   if (m_avoidObstruction != g_zeroVector)
   {
-    double distance = (m_avoidObstruction - pos).Mag();
-    if (distance < 10.0)
+    float distance = (m_avoidObstruction - pos).Mag();
+    if (distance < 10.0f)
       m_avoidObstruction = g_zeroVector;
     else
       return m_avoidObstruction;
@@ -3296,7 +3287,7 @@ void Darwinian::TakeControl(int _controllerId)
     int numFlashes = 5 + AppRandom() % 5;
     for (int i = 0; i < numFlashes; ++i)
     {
-      Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+      Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
       g_app->m_particleSystem->CreateParticle(m_pos, vel, Particle::TypeControlFlash);
     }
 
@@ -3312,7 +3303,7 @@ void Darwinian::LoseControl()
   int numFlashes = 5 + AppRandom() % 5;
   for (int i = 0; i < numFlashes; ++i)
   {
-    Vector3 vel(sfrand(5.0), frand(15.0), sfrand(5.0));
+    Vector3 vel(sfrand(5.0f), frand(15.0f), sfrand(5.0f));
     g_app->m_particleSystem->CreateParticle(m_pos, vel, Particle::TypeControlFlash);
   }
 
@@ -3332,7 +3323,7 @@ bool Darwinian::AdvanceOnFire()
 {
   SyncRandLog("before waypoint calc: %s", LogState());
   m_wayPoint = m_pos;
-  m_wayPoint += Vector3(SFRAND(100.0), 0.0, SFRAND(100.0));
+  m_wayPoint += Vector3(SFRAND(100.0f), 0.0, SFRAND(100.0f));
   m_wayPoint.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_wayPoint.x, m_wayPoint.z);
   SyncRandLog("after waypoint calc: %s", LogState());
 
@@ -3345,7 +3336,7 @@ bool Darwinian::AdvanceOnFire()
   {
     Vector3 fireSpawn = m_pos + g_upVector * frand(5);
     //fireSpawn -= m_vel * 0.1;
-    double fireSize = 20 + frand(30.0);
+    float fireSize = 20 + frand(30.0f);
     Vector3 fireVel = m_vel * 0.3 + g_upVector * (3 + frand(3));
     int particleType = Particle::TypeDarwinianFire;
     if (i > 4)
@@ -3388,7 +3379,7 @@ bool Darwinian::AdvanceSacraficing()
     return true;
   }
 
-  if (m_sacraficeTimer < 5.0)
+  if (m_sacraficeTimer < 5.0f)
   {
     m_vel.y = 1.5;
     m_vel.x *= 0.5;
@@ -3407,7 +3398,7 @@ bool Darwinian::AdvanceSacraficing()
     {
       Vector3 fireSpawn = m_pos + g_upVector * frand(5);
       //fireSpawn -= m_vel * 0.1;
-      double fireSize = 20 + frand(30.0);
+      float fireSize = 20 + frand(30.0f);
       Vector3 fireVel = m_vel * 0.3 + g_upVector * (3 + frand(3));
       int particleType = Particle::TypeDarwinianFire;
       if (i > 4)
@@ -3421,7 +3412,7 @@ bool Darwinian::AdvanceSacraficing()
     m_sacraficeTimer += SERVER_ADVANCE_PERIOD;
   }
 
-  if (m_sacraficeTimer > 10.0)
+  if (m_sacraficeTimer > 10.0f)
   {
     auto p = static_cast<Portal*>(g_app->m_location->GetBuilding(m_targetPortal));
     if (p && p->m_type == Building::TypePortal)
@@ -3447,7 +3438,7 @@ bool Darwinian::AdvanceSacraficing()
       zombie->m_up.RotateAround(zombie->m_front * syncsfrand(1));
 
       Vector3 direction = (m_pos - p->GetPortalCenter()).Normalise();
-      zombie->m_vel = direction * (30.0 + syncfrand(20.0));
+      zombie->m_vel = direction * (30.0 + syncfrand(20.0f));
 
       int index = g_app->m_location->m_effects.PutData(zombie);
       zombie->m_id.Set(m_id.GetTeamId(), UNIT_EFFECTS, index, -1);
@@ -3464,19 +3455,19 @@ bool Darwinian::AdvanceInVortex()
 {
   if (DustBall::s_vortexPos != g_zeroVector)
   {
-    double speed = 100.0;
-    speed *= (m_pos.y / 1000.0);
-    speed = max(speed, 30.0);
+    float speed = 100.0;
+    speed *= (m_pos.y / 1000.0f);
+    speed = max(speed, 30.0f);
     Vector3 vortexPos = DustBall::s_vortexPos;
 
-    double timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
-    double radius = (300.0 * (m_pos.y / 1000.0));
+    float timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
+    float radius = (300.0 * (m_pos.y / 1000.0f));
 
     Vector3 targetPos = vortexPos;
     targetPos.x += cos(timeIndex) * radius;
     targetPos.z += sin(timeIndex) * radius;
     targetPos.y = m_pos.y + 50.0;
-    double maxHeight = 500.0 + (5.0 * (m_id.GetUniqueId() % 100));
+    float maxHeight = 500.0 + (5.0 * (m_id.GetUniqueId() % 100));
     targetPos.y = min(maxHeight, targetPos.y);
 
     Vector3 oldPos = m_pos;
@@ -3493,7 +3484,7 @@ bool Darwinian::AdvanceInVortex()
   else
   {
     m_state = StateIdle;
-    m_vel.SetLength(50.0);
+    m_vel.SetLength(50.0f);
   }
 
   return false;
@@ -3508,7 +3499,7 @@ bool Darwinian::AdvanceBeingAbducted()
     m_wayPoint = ship->m_pos;
 
     Vector3 targetVel = (m_wayPoint - m_pos).Normalise();
-    targetVel.SetLength(m_stats[StatSpeed] * 2.0);
+    targetVel.SetLength(m_stats[StatSpeed] * 2.0f);
 
     if (ship->m_vel.Mag() > 0)
     {
@@ -3521,11 +3512,11 @@ bool Darwinian::AdvanceBeingAbducted()
     rightAngle.HorizontalAndNormalise();
     targetVel += rightAngle * 50;
 
-    double timeFactor = SERVER_ADVANCE_PERIOD * 0.25 + fmodf(m_id.GetUniqueId(), 10) * 0.1 * SERVER_ADVANCE_PERIOD;
+    float timeFactor = SERVER_ADVANCE_PERIOD * 0.25 + fmodf(m_id.GetUniqueId(), 10) * 0.1 * SERVER_ADVANCE_PERIOD;
     m_vel = m_vel * (1 - timeFactor) + targetVel * timeFactor;
     m_pos += m_vel * SERVER_ADVANCE_PERIOD;
 
-    if (syncfrand(1.0) < 0.5)
+    if (syncfrand(1.0f) < 0.5)
       g_app->m_particleSystem->CreateParticle(m_pos, m_vel * -0.1, Particle::TypeBlueSpark, 30, RGBAColour(150, 150, 255, 155));
 
     if ((m_pos - ship->m_pos).Mag() < 20.0 || m_pos.y > ship->m_pos.y)
@@ -3547,21 +3538,21 @@ bool Darwinian::AdvanceBeingAbducted()
     {
         Vector3 oldPos = m_pos;
         Vector3 direction = (m_wayPoint - pad->m_pos).Normalise();
-        double totalDistance = (m_wayPoint - pad->m_pos).Mag();
-        double currentDistance = (m_wayPoint - oldPos).Mag();
-        double flightTime = 5.0;
+        float totalDistance = (m_wayPoint - pad->m_pos).Mag();
+        float currentDistance = (m_wayPoint - oldPos).Mag();
+        float flightTime = 5.0;
 
-        double radius = totalDistance / 2.0;
+        float radius = totalDistance / 2.0;
         Vector3 centrePoint = (pad->m_pos + m_wayPoint) / 2.0;
         centrePoint.y = 0.0;
         Vector3 to = (m_wayPoint - centrePoint).Normalise();
         Vector3 from = (centrePoint - pad->m_pos).Normalise();
-        //double startAngle = from * g_upVector;
-        double startAngle = from * to;
+        //float startAngle = from * g_upVector;
+        float startAngle = from * to;
 
         /*Vector3 fromPos = pad->m_pos;
         fromPos.y = 0.0;
-        double angleToGround = ((centrePoint - pad->m_pos).Normalise()) * ((fromPos - centrePoint).Normalise());
+        float angleToGround = ((centrePoint - pad->m_pos).Normalise()) * ((fromPos - centrePoint).Normalise());
         fromPos = m_wayPoint;
         fromPos.y = 0.0;
         angleToGround += ((centrePoint - m_wayPoint).Normalise()) * ((fromPos - centrePoint).Normalise());
@@ -3570,8 +3561,8 @@ bool Darwinian::AdvanceBeingAbducted()
 
         startAngle = -1.5;
 
-        double scale = (GetNetworkTime() - m_launchTime) / flightTime;
-        double angle = -startAngle + ((2.0 * M_PI * scale) / 5.0);
+        float scale = (GetNetworkTime() - m_launchTime) / flightTime;
+        float angle = -startAngle + ((2.0 * M_PI * scale) / 5.0f);
 
         Vector3 point = centrePoint;
         point += (cos(angle)) * (g_upVector * radius);
@@ -3603,7 +3594,7 @@ void Darwinian::AdvanceHotFeet()
     Vector3 fireSpawn = m_pos;
     fireSpawn.y = g_app->m_location->m_landscape.m_heightMap->GetValue(fireSpawn.x, fireSpawn.z);
     //fireSpawn -= m_vel * 0.1;
-    double fireSize = 20 + frand(30.0);
+    float fireSize = 20 + frand(30.0f);
     Vector3 fireVel = m_vel * 0.3;// + g_upVector * (3+frand(3));
     int particleType = Particle::TypeHotFeet;
     if (i > 4)
@@ -3611,17 +3602,15 @@ void Darwinian::AdvanceHotFeet()
     g_app->m_particleSystem->CreateParticle(fireSpawn, fireVel, particleType, fireSize);
   }
 
-  LList<int>* buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
-  for (int b = 0; b < buildings->Size(); ++b)
+ auto buildings = g_app->m_location->m_obstructionGrid->GetBuildings(m_pos.x, m_pos.z);
+  for (auto buildingId : buildings)
   {
-    int buildingId = buildings->GetData(b);
-    Building* building = g_app->m_location->GetBuilding(buildingId);
-    if (building)
+    if (Building* building = g_app->m_location->GetBuilding(buildingId))
     {
-      if (building->m_type == Building::TypeTree && building->DoesSphereHit(m_pos, 2.0))
+      if (building->m_type == Building::TypeTree && building->DoesSphereHit(m_pos, 2.0f))
       {
         auto tree = static_cast<Tree*>(building);
-        tree->Damage(-1.0);
+        tree->Damage(-1.0f);
       }
     }
   }
@@ -3632,11 +3621,11 @@ bool Darwinian::AdvanceInfection()
   if (rand() % 2 == 0)
   {
     Vector3 vel = m_vel;
-    vel.x += frand(1.0);
-    vel.z += frand(1.0);
-    vel.y += frand(3.0);
+    vel.x += frand(1.0f);
+    vel.z += frand(1.0f);
+    vel.y += frand(3.0f);
 
-    double size = 20.0 + frand(20.0);
+    float size = 20.0 + frand(20.0f);
 
     Vector3 pos = m_pos;
     pos.y += 4.0;
@@ -3645,9 +3634,9 @@ bool Darwinian::AdvanceInfection()
   }
 
   m_infectionTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_infectionTimer <= 0.0)
+  if (m_infectionTimer <= 0.0f)
   {
-    m_infectionTimer = syncfrand(5.0) + 5.0;
+    m_infectionTimer = syncfrand(5.0f) + 5.0;
 
     // can infect all Darwinians, regardless of team
     int numFound;
@@ -3697,7 +3686,7 @@ bool Darwinian::AdvanceInfection()
       case 3:
       {
         // the darwinian becomes paralyzed
-        m_paralyzeTimer = 5.0 + syncfrand(10.0);
+        m_paralyzeTimer = 5.0 + syncfrand(10.0f);
         m_vel.Zero();
         break;
       }
@@ -3726,7 +3715,7 @@ bool Darwinian::AdvanceInfection()
 
 void Darwinian::OrbitPortal()
 {
-  double timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
+  float timeIndex = GetNetworkTime() + m_id.GetUniqueId() * 20;
 
   auto portal = static_cast<Portal*>(g_app->m_location->GetBuilding(m_targetPortal));
 
@@ -3734,27 +3723,27 @@ void Darwinian::OrbitPortal()
     return;
 
   Vector3 vortexPos = portal->GetPortalCenter();
-  double radius = portal->m_portalRadius;
+  float radius = portal->m_portalRadius;
 
   Vector3 targetPos;
-  double speed = 70.0;
+  float speed = 70.0;
   if (m_burning)
     speed = 30.0;
 
-  double size = 3.0;
+  float size = 3.0;
   size *= (1.0 + 0.03 * ((m_id.GetIndex() * m_id.GetUniqueId()) % 10));
 
   targetPos = vortexPos;
   targetPos.x += cos(timeIndex) * radius;
   targetPos.z += sin(timeIndex) * radius;
   targetPos.y -= size;
-  targetPos.y += sin(timeIndex * 3.0) * 10.0;
+  targetPos.y += sin(timeIndex * 3.0f) * 10.0;
 
   m_wayPoint = targetPos;
 
   Vector3 oldPos = m_pos;
 
-  double amountToTurn = SERVER_ADVANCE_PERIOD * 8.0;
+  float amountToTurn = SERVER_ADVANCE_PERIOD * 8.0;
   Vector3 targetDir = (m_wayPoint - m_pos).Normalise();
   Vector3 actualDir = m_front * (1.0 - amountToTurn) + targetDir * amountToTurn;
   actualDir.Normalise();
@@ -3764,14 +3753,14 @@ void Darwinian::OrbitPortal()
   if (moved.Mag() > speed * SERVER_ADVANCE_PERIOD)
     moved.SetLength(speed * SERVER_ADVANCE_PERIOD);
   newPos = m_pos + moved;
-  if (newPos.y < g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z) + 5.0)
+  if (newPos.y < g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z) + 5.0f)
     newPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(newPos.x, newPos.z) + 5.0;
 
   m_pos = newPos;
   m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
   m_front = (newPos - oldPos).Normalise();
 
-  if ((m_pos - vortexPos).Mag() <= portal->m_portalRadius + 5.0)
+  if ((m_pos - vortexPos).Mag() <= portal->m_portalRadius + 5.0f)
     m_burning = true;
 }
 
@@ -3795,7 +3784,8 @@ void Darwinian::Abduct(WorldObjectId _shipId)
 
 bool Darwinian::IsInvincible(bool _againstExplosions)
 {
-  if (_againstExplosions) { return (m_state == StateInsideArmour || m_state == StateBeingSacraficed); }
+  if (_againstExplosions)
+    return (m_state == StateInsideArmour || m_state == StateBeingSacraficed);
   return (m_boosterTaskId != -1 || m_state == StateInsideArmour || m_state == StateBeingSacraficed);
 }
 
@@ -3825,7 +3815,7 @@ void SafeSetBlend(int src, int dst, bool depthmask = true)
   glBegin(GL_QUADS);
 }
 
-void Darwinian::Render(double _predictionTime, double _highDetail)
+void Darwinian::Render(float _predictionTime, float _highDetail)
 {
   if (m_destroyed)
     return;
@@ -3841,7 +3831,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
   if (m_id.GetTeamId() >= 0)
     colour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
 
-  if (m_colourTimer > 0.0)
+  if (m_colourTimer > 0.0f)
   {
     /*if((int)m_colourTimer % 2 == 0 )
     {
@@ -3884,7 +3874,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     if (m_id.GetUniqueId() % 2 == 0)
       entityUp.RotateAround(rotateAmount);
     else
-      entityUp.RotateAround(rotateAmount * -1.0);
+      entityUp.RotateAround(rotateAmount * -1.0f);
   }
 
   Vector3 entityRight(m_front ^ entityUp);
@@ -3910,21 +3900,21 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     predictedPos += Vector3(0, 4, 0);
   }
 
-  double size = 3.0;
+  float size = 3.0;
 
   float scaleFactor = m_scaleFactor; // g_prefsManager->GetFloat( "DarwinianScaleFactor" ); DEF: Optimization.
 
-  if (scaleFactor > 0.0)
+  if (scaleFactor > 0.0f)
   {
     if (camDist > 100)
       size *= 1.0 + scaleFactor * (camDist - 100) / 1000;
 
     if (camDist > 300)
     {
-      double factor = (camDist - 300) / 1000;
-      if (factor < 0.0)
+      float factor = (camDist - 300) / 1000;
+      if (factor < 0.0f)
         factor = 0.0;
-      if (factor > 1.0)
+      if (factor > 1.0f)
         factor = 1.0;
 
       entityUp = (entityUp * (1 - factor)) + (g_app->m_camera->GetUp() * factor);
@@ -3966,8 +3956,8 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
 
     Vector3 pos1 = predictedPos - entityRight;
     Vector3 pos2 = predictedPos + entityRight;
-    Vector3 pos4 = pos1 + Vector3(0.0, 0.0, size * 2.0);
-    Vector3 pos3 = pos2 + Vector3(0.0, 0.0, size * 2.0);
+    Vector3 pos4 = pos1 + Vector3(0.0, 0.0, size * 2.0f);
+    Vector3 pos3 = pos2 + Vector3(0.0, 0.0, size * 2.0f);
 
     pos1.y = 0.3 + g_app->m_location->m_landscape.m_heightMap->GetValue(pos1.x, pos1.z);
     pos2.y = 0.3 + g_app->m_location->m_landscape.m_heightMap->GetValue(pos2.x, pos2.z);
@@ -3975,15 +3965,15 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     pos4.y = 0.3 + g_app->m_location->m_landscape.m_heightMap->GetValue(pos4.x, pos4.z);
 
     glDepthMask(false);
-    glLineWidth(1.0);
+    glLineWidth(1.0f);
     glBegin(GL_QUADS);
-    glTexCoord2f(0.0, 0.0);
+    glTexCoord2f(0.0, 0.0f);
     glVertex3dv(pos1.GetData());
-    glTexCoord2f(1.0, 0.0);
+    glTexCoord2f(1.0, 0.0f);
     glVertex3dv(pos2.GetData());
-    glTexCoord2f(1.0, 1.0);
+    glTexCoord2f(1.0, 1.0f);
     glVertex3dv(pos3.GetData());
-    glTexCoord2f(0.0, 1.0);
+    glTexCoord2f(0.0, 1.0f);
     glVertex3dv(pos4.GetData());
     glEnd();
     glDepthMask(true);
@@ -3994,9 +3984,9 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     //
     // Draw our texture
 
-    double maxHealth = EntityBlueprint::GetStat(m_type, StatHealth);
-    double health = static_cast<double>(m_stats[StatHealth]) / maxHealth;
-    if (health > 1.0)
+    float maxHealth = EntityBlueprint::GetStat(m_type, StatHealth);
+    float health = static_cast<float>(m_stats[StatHealth]) / maxHealth;
+    if (health > 1.0f)
       health = 1.0;
     colour *= 0.3 + 0.7 * health;
     colour.a = 255;
@@ -4006,7 +3996,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     if (m_dead)
     {
       glEnable(GL_BLEND);
-      colour.a = 2.5 * static_cast<double>(m_stats[StatHealth]);
+      colour.a = 2.5 * static_cast<float>(m_stats[StatHealth]);
       colour.r *= 0.2;
       colour.g *= 0.2;
       colour.b *= 0.2;
@@ -4022,7 +4012,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       ouchUsed = true;
     }
 
-    if (m_paralyzeTimer > 0.0)
+    if (m_paralyzeTimer > 0.0f)
     {
       colour.r = 150;
       colour.g = 150;
@@ -4055,15 +4045,15 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
 
     if (future)
     {
-      double maxHealth = EntityBlueprint::GetStat(m_type, StatHealth);
-      double health = static_cast<double>(m_stats[StatHealth]) / maxHealth;
-      if (health > 1.0)
+      float maxHealth = EntityBlueprint::GetStat(m_type, StatHealth);
+      float health = static_cast<float>(m_stats[StatHealth]) / maxHealth;
+      if (health > 1.0f)
         health = 1.0;
-      double colourFactor = 0.3 + 0.7 * health;
+      float colourFactor = 0.3 + 0.7 * health;
 
       SetTexture("sprites/futurewinian.bmp");
-      glColor4f(0.5 * colourFactor, 0.5 * colourFactor, 0.5 * colourFactor, 1.0);
-      double factor = 1.3;
+      glColor4f(0.5 * colourFactor, 0.5 * colourFactor, 0.5 * colourFactor, 1.0f);
+      float factor = 1.3;
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
       glVertex3dv((predictedPos - entityRight * factor + entityUp * factor).GetData());
@@ -4080,18 +4070,18 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       glDisable(GL_DEPTH_TEST);
       glEnable(GL_BLEND);
 
-      double scale = 2.0;
+      float scale = 2.0;
       Vector3 up = g_app->m_camera->GetUp();
       Vector3 right = g_app->m_camera->GetRight();
       /*right.SetLength( entityRight.Mag() );
       up.SetLength( entityUp.Mag() );
       right *= scale;
       up *= scale;*/
-      double alpha = abs(sin(g_gameTime * 2.0)) * 0.3;
+      float alpha = abs(sin(g_gameTime * 2.0f)) * 0.3;
       RGBAColour col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
 
       Vector3 bubblePos = predictedPos;
-      double bubbleSize = size * 2.0;
+      float bubbleSize = size * 2.0;
       bubblePos.y += bubbleSize / 2.0;
 
       glColor4f(col.r, col.g, col.b, alpha);
@@ -4121,7 +4111,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
 
     if (m_id.GetTeamId() == g_app->m_globalWorld->m_myTeamId)
     {
-      double factor = 1.0;
+      float factor = 1.0;
       if (m_futurewinian)
       {
         SetTexture("sprites/futurewinian.bmp");
@@ -4132,7 +4122,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
         SetBlend(GL_SRC_ALPHA, GL_ONE);
         glEnable(GL_BLEND);
         glDisable(GL_DEPTH_TEST);
-        double alpha = abs(sin(g_gameTime * 5.0));
+        float alpha = abs(sin(g_gameTime * 5.0f));
         if (alpha < 0.3)
           alpha = 0.3;
         glColor4f(0.1, 0.1, 1.0, alpha);
@@ -4170,7 +4160,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       SetBlend(GL_SRC_ALPHA, GL_ONE);
       glEnable(GL_BLEND);
       glDisable(GL_DEPTH_TEST);
-      float alpha = fabs(sinf(g_gameTime * 2.0));
+      float alpha = fabs(sinf(g_gameTime * 2.0f));
       if (alpha < 0.3)
         alpha = 0.3;
       glColor4f(200, 200, 200, alpha);
@@ -4200,12 +4190,12 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       glEnable(GL_BLEND);
       //glDisable( GL_ALPHA_TEST );
 
-      double scale = 2.0;
+      float scale = 2.0;
       Vector3 up = g_app->m_camera->GetUp();
       Vector3 right = g_app->m_camera->GetRight();
 
-      double alpha = fabs(sinf(g_gameTime * 2.0)) * 0.8;
-      alpha = max(0.0, alpha) * 255.0;
+      float alpha = fabs(sinf(g_gameTime * 2.0f)) * 0.8;
+      alpha = max(0.0f, alpha) * 255.0;
 
       RGBAColour col(90, 130, 10, alpha);
 
@@ -4235,7 +4225,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       SetTexture("sprites/darwinian_ouch4.bmp");
       glEnable(GL_BLEND);
       glDisable(GL_ALPHA_TEST);
-      glColor4f(1.0, 1.0, 1.0, 1.0);
+      glColor4f(1.0, 1.0, 1.0, 1.0f);
       float factor = 1.5;
       glBegin(GL_QUADS);
       for (int i = 0; i < 2; ++i)
@@ -4262,18 +4252,14 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       SetBlend(GL_SRC_ALPHA, GL_ONE, false);
       glEnable(GL_BLEND);
       glDisable(GL_ALPHA_TEST);
-      double scale = 2.0;
+
       Vector3 up = g_app->m_camera->GetUp();
       Vector3 right = g_app->m_camera->GetRight();
-      /*right.SetLength( entityRight.Mag() );
-      up.SetLength( entityUp.Mag() );
-      right *= scale;
-      up *= scale;*/
-      double alpha = abs(sin(g_gameTime * 2.0)) * 0.5;
+      float alpha = abs(sin(g_gameTime * 2.0f)) * 0.5;
       RGBAColour col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
 
       Vector3 bubblePos = predictedPos;
-      double bubbleSize = size * 2.0;
+      float bubbleSize = size * 2.0;
       bubblePos.y += bubbleSize / 2.0;
 
       glColor4f(col.r, col.g, col.b, alpha);
@@ -4300,11 +4286,11 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
       Building* building = g_app->m_location->GetBuilding(m_shadowBuildingId);
       if (building)
       {
-        double alpha = 1.0;
+        float alpha = 1.0;
         if (building->m_type == Building::TypeGodDish)
         {
           auto dish = static_cast<GodDish*>(building);
-          if (!dish->m_activated && dish->m_timer < 1.0)
+          if (!dish->m_activated && dish->m_timer < 1.0f)
             m_shadowBuildingId = -1;
           alpha = dish->m_timer * 0.1;
         }
@@ -4318,18 +4304,18 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
             alpha = 1.0;
           else
           {
-            if (distance < 400.0)
+            if (distance < 400.0f)
               alpha = 1.0;
-            else if (distance < 700.0)
+            else if (distance < 700.0f)
               alpha = (700 - distance) / 300.0;
             else
               alpha = 0.0;
           }
         }
-        alpha = min(alpha, 1.0);
-        alpha = max(alpha, 0.0);
+        alpha = min(alpha, 1.0f);
+        alpha = max(alpha, 0.0f);
 
-        if (alpha > 0.0)
+        if (alpha > 0.0f)
         {
           Vector3 length = (predictedPos - building->m_pos).SetLength(size * 10);
 
@@ -4373,14 +4359,14 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
           //glDepthMask ( false );
           glBegin(GL_QUADS);
           glColor4f(0.0, 0.0, 0.0, alpha);
-          glTexCoord2f(0.0, 0.0);
+          glTexCoord2f(0.0, 0.0f);
           glVertex3dv(pos1.GetData());
-          glTexCoord2f(1.0, 0.0);
+          glTexCoord2f(1.0, 0.0f);
           glVertex3dv(pos2.GetData());
           glColor4f(0.0, 0.0, 0.0, 0.1 * alpha);
-          glTexCoord2f(1.0, 1.0);
+          glTexCoord2f(1.0, 1.0f);
           glVertex3dv(pos3.GetData());
-          glTexCoord2f(0.0, 1.0);
+          glTexCoord2f(0.0, 1.0f);
           glVertex3dv(pos4.GetData());
           glEnd();
           glShadeModel(GL_FLAT);
@@ -4399,14 +4385,14 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     frontH.HorizontalAndNormalise();
     camToPosH.HorizontalAndNormalise();
 
-    double crossProduct = (frontH ^ camToPosH).Mag();
+    float crossProduct = (frontH ^ camToPosH).Mag();
 
     if (crossProduct > 0.95)
     {
       SetTexture("sprites/darwinian_side.bmp");
 
-      double factor = 20.0 * (crossProduct - 0.95);
-      double alpha = 255 * factor;
+      float factor = 20.0 * (crossProduct - 0.95);
+      float alpha = 255 * factor;
       glColor4ub(colour.r, colour.g, colour.b, alpha);
 
       Vector3 camRight = g_app->m_camera->GetRight() * 0.25;
@@ -4432,7 +4418,7 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     if (m_id.GetUniqueId() % 3 == 0)
     {
       SetTexture("sprites/santahat.bmp");
-      glColor4f(1.0, 1.0, 1.0, 1.0);
+      glColor4f(1.0, 1.0, 1.0, 1.0f);
       predictedPos += entityUp * 0.95;
       predictedPos += m_front * 0.01;
       entityRight *= 0.65;
@@ -4452,21 +4438,21 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
   }
 
   // We have the mind control power, render the brainwaves
-  double oldA = colour.a;
+  float oldA = colour.a;
   if (m_subversionTaskId != -1 && !m_dead)
   {
     SetTexture("sprites/brainwaves.bmp");
     glDisable(GL_ALPHA_TEST);
     glDepthMask(false);
 
-    double baseSize = 2.8;
-    double waveSize = baseSize + ((g_gameTime) - static_cast<int>(g_gameTime));
+    float baseSize = 2.8;
+    float waveSize = baseSize + ((g_gameTime) - static_cast<int>(g_gameTime));
 
     colour.a = 255 * (1.0 - (waveSize - baseSize));
     glColor4ubv(colour.GetData());
     predictedPos -= entityUp * 0.4;
     predictedPos += m_front * 0.01;
-    entityRight -= entityRight * (waveSize / 2.0);
+    entityRight -= entityRight * (waveSize / 2.0f);
     entityRight *= waveSize;
     entityUp *= waveSize;
     glBegin(GL_QUADS);
@@ -4558,18 +4544,18 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
     entityUp *= size * 2.0;
     entityRight.Normalise();
     entityRight *= size;
-    unsigned char alpha = static_cast<double>(m_stats[StatHealth]) * 2.55;
+    unsigned char alpha = static_cast<float>(m_stats[StatHealth]) * 2.55;
 
     glColor4ub(0, 0, 0, alpha);
 
     entityRight *= 0.5;
     entityUp *= 0.5;
-    double predictedHealth = m_stats[StatHealth];
+    float predictedHealth = m_stats[StatHealth];
     if (m_onGround)
       predictedHealth -= 40 * _predictionTime;
     else
       predictedHealth -= 20 * _predictionTime;
-    double landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(predictedPos.x, predictedPos.z);
+    float landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(predictedPos.x, predictedPos.z);
 
     for (int i = 0; i < 3; ++i)
     {
@@ -4584,10 +4570,10 @@ void Darwinian::Render(double _predictionTime, double _highDetail)
         fragmentPos.x -= 10.0 - predictedHealth / 10.0;
       fragmentPos.y += (fragmentPos.y - landHeight) * i * 0.5;
 
-      double left = 0.0;
-      double right = 1.0;
-      double top = 1.0;
-      double bottom = 0.0;
+      float left = 0.0;
+      float right = 1.0;
+      float top = 1.0;
+      float bottom = 0.0;
 
       if (i == 0)
       {
@@ -4663,10 +4649,10 @@ void Darwinian::SetBooster(int _taskId)
   for (int i = 0; i < numParticles; ++i)
   {
     Vector3 pos = m_pos + g_upVector * frand(5);
-    double size = 20 + frand(30.0);
+    float size = 20 + frand(30.0f);
     Vector3 vel = m_vel * 0.3 + g_upVector * (3 + frand(3));
-    vel.x += sfrand(6.0);
-    vel.z += sfrand(6.0);
+    vel.x += sfrand(6.0f);
+    vel.z += sfrand(6.0f);
     int particleType = Particle::TypeDarwinianFire;
     g_app->m_particleSystem->CreateParticle(pos, vel, particleType, size, g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour);
   }
@@ -4677,7 +4663,7 @@ void Darwinian::GiveHotFeet(int _taskId)
   if (m_state == StateInsideArmour)
     return;
   m_hotFeetTaskId = _taskId;
-  double currentSpeedRatio = static_cast<double>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed);
+  float currentSpeedRatio = static_cast<float>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed);
   if (currentSpeedRatio < 3.5)
     m_stats[StatSpeed] *= 2.0;
 
@@ -4685,10 +4671,10 @@ void Darwinian::GiveHotFeet(int _taskId)
   for (int i = 0; i < numParticles; ++i)
   {
     Vector3 pos = m_pos + g_upVector * frand(5);
-    double size = 20 + frand(30.0);
+    float size = 20 + frand(30.0f);
     Vector3 vel = m_vel * 0.3 + g_upVector * (3 + frand(3));
-    vel.x += sfrand(6.0);
-    vel.z += sfrand(6.0);
+    vel.x += sfrand(6.0f);
+    vel.z += sfrand(6.0f);
     int particleType = Particle::TypeDarwinianFire;
     g_app->m_particleSystem->CreateParticle(pos, vel, particleType, size, g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour);
   }
@@ -4701,7 +4687,7 @@ void Darwinian::Infect()
   if (m_infectionState == InfectionStateClean)
   {
     m_infectionState = InfectionStateInfected;
-    m_infectionTimer = syncfrand(10.0);
+    m_infectionTimer = syncfrand(10.0f);
     m_stats[StatSpeed] *= 0.75;
   }
 }
@@ -4716,10 +4702,10 @@ void Darwinian::GiveMindControl(int _taskId)
   for (int i = 0; i < numParticles; ++i)
   {
     Vector3 pos = m_pos + g_upVector * frand(5);
-    double size = 20 + frand(30.0);
+    float size = 20 + frand(30.0f);
     Vector3 vel = m_vel * 0.3 + g_upVector * (3 + frand(3));
-    vel.x += sfrand(6.0);
-    vel.z += sfrand(6.0);
+    vel.x += sfrand(6.0f);
+    vel.z += sfrand(6.0f);
     int particleType = Particle::TypeDarwinianFire;
     g_app->m_particleSystem->CreateParticle(pos, vel, particleType, size, g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour);
   }
@@ -4730,18 +4716,18 @@ void Darwinian::GiveRage(int _taskId)
   if (m_state == StateInsideArmour)
     return;
   m_rageTaskId = _taskId;
-  double currentSpeedRatio = static_cast<double>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed);
-  if (currentSpeedRatio < 3.0)
+  float currentSpeedRatio = static_cast<float>(m_stats[StatSpeed]) / EntityBlueprint::GetStat(TypeDarwinian, StatSpeed);
+  if (currentSpeedRatio < 3.0f)
     m_stats[StatSpeed] *= 1.5;
 
   int numParticles = 20;
   for (int i = 0; i < numParticles; ++i)
   {
     Vector3 pos = m_pos + g_upVector * frand(5);
-    double size = 20 + frand(30.0);
+    float size = 20 + frand(30.0f);
     Vector3 vel = m_vel * 0.3 + g_upVector * (3 + frand(3));
-    vel.x += sfrand(6.0);
-    vel.z += sfrand(6.0);
+    vel.x += sfrand(6.0f);
+    vel.z += sfrand(6.0f);
     int particleType = Particle::TypeDarwinianFire;
     g_app->m_particleSystem->CreateParticle(pos, vel, particleType, size, g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour);
   }
@@ -4749,15 +4735,15 @@ void Darwinian::GiveRage(int _taskId)
 
 void Darwinian::FireSubversion(const Vector3& _pos)
 {
-  if (m_reloading == 0.0)
+  if (m_reloading == 0.0f)
   {
     Vector3 toPos = _pos;
-    toPos.x += syncsfrand(15.0);
-    toPos.z += syncsfrand(15.0);
+    toPos.x += syncsfrand(15.0f);
+    toPos.z += syncsfrand(15.0f);
 
     Vector3 fromPos = m_pos;
     fromPos.y += 2.0;
-    Vector3 velocity = (toPos - fromPos).SetLength(75.0);
+    Vector3 velocity = (toPos - fromPos).SetLength(75.0f);
     g_app->m_location->FireLaser(fromPos, velocity, m_id.GetTeamId(), true);
 
     m_reloading = m_stats[StatRate];
@@ -4767,9 +4753,9 @@ void Darwinian::FireSubversion(const Vector3& _pos)
   }
 }
 
-bool Darwinian::HasRage() { return (m_rageTaskId != -1 || g_app->m_location->m_bitzkreigTimer > 0.0); }
+bool Darwinian::HasRage() { return (m_rageTaskId != -1 || g_app->m_location->m_bitzkreigTimer > 0.0f); }
 
-char* HashDouble(double value, char* buffer);
+char* HashDouble(float value, char* buffer);
 
 char* Darwinian::LogState(char* _message)
 {
@@ -4786,34 +4772,16 @@ char* Darwinian::LogState(char* _message)
   return s_result;
 }
 
-void Darwinian::ListSoundEvents(LList<char*>* _list)
-{
-  Entity::ListSoundEvents(_list);
-
-  _list->PutData("SeenThreatAttack");
-  _list->PutData("SeenThreatAttackHorn");
-  _list->PutData("SeenThreatRunAway");
-  _list->PutData("TakenControl");
-  _list->PutData("EscapedControl");
-  _list->PutData("GivenOrders");
-  _list->PutData("GivenOrdersFromPlayer");
-  _list->PutData("VictoryJump");
-  _list->PutData("OnFire");
-  _list->PutData("LiftBuilding");
-}
-
-// ===========================================================================
-
 BoxKite::BoxKite()
   : WorldObject(),
     m_state(StateHeld),
-    m_birthTime(0.0),
-    m_deathTime(0.0)
+    m_birthTime(0.0f),
+    m_deathTime(0.0f)
 {
   m_shape = g_app->m_resource->GetShape("boxkite.shp");
   m_birthTime = GetNetworkTime();
 
-  m_size = 1.0 + syncsfrand(1.0);
+  m_size = 1.0 + syncsfrand(1.0f);
   m_type = EffectBoxKite;
 
   m_up = g_upVector;
@@ -4824,17 +4792,17 @@ bool BoxKite::Advance()
   if (m_state == StateReleased)
   {
     m_vel.Zero();
-    m_vel.y = 2.0 + syncfrand(2.0);
+    m_vel.y = 2.0 + syncfrand(2.0f);
 
-    double theTime = GetNetworkTime();
+    float theTime = GetNetworkTime();
 
     m_vel.x = sin(theTime + m_id.GetIndex());
     m_vel.z = sin(theTime + m_id.GetIndex());
 
     m_pos += m_vel * SERVER_ADVANCE_PERIOD;
 
-    double factor1 = SERVER_ADVANCE_PERIOD * 0.1;
-    double factor2 = 1.0 - factor1;
+    float factor1 = SERVER_ADVANCE_PERIOD * 0.1;
+    float factor2 = 1.0 - factor1;
     m_up = m_up * factor2 + g_upVector * factor1;
     m_front.y = m_front.y * factor2;
     m_front.Normalise();
@@ -4854,23 +4822,23 @@ void BoxKite::Release()
   m_deathTime = GetNetworkTime() + 180.0;
 }
 
-void BoxKite::Render(double _predictionTime)
+void BoxKite::Render(float _predictionTime)
 {
   glDisable(GL_BLEND);
   glDepthMask(true);
 
   Vector3 predictedPos = m_pos + m_vel * _predictionTime;
 
-  double theTime = GetNetworkTime() + _predictionTime;
+  float theTime = GetNetworkTime() + _predictionTime;
 
-  double scale = (theTime - m_birthTime) / 10.0;
+  float scale = (theTime - m_birthTime) / 10.0;
   if (scale > m_size)
     scale = m_size;
 
-  if (m_deathTime != 0.0 && theTime > m_deathTime - 20.0)
+  if (m_deathTime != 0.0 && theTime > m_deathTime - 20.0f)
   {
-    double deathScale = (m_deathTime - theTime) / 20.0;
-    if (deathScale < 0.0)
+    float deathScale = (m_deathTime - theTime) / 20.0;
+    if (deathScale < 0.0f)
       deathScale = 0.0;
     scale = deathScale * m_size;
   }

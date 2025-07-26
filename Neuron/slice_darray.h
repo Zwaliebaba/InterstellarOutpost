@@ -72,7 +72,7 @@ void SliceDArray<T>::GetNextSliceBounds(int _slice, int* _lower, int* _upper)
     *_upper = this->Size() - 1;
   else
   {
-    int numPerSlice = static_cast<int>(this->Size() / (float)totalNumSlices);
+    int numPerSlice = static_cast<int>(this->Size() / static_cast<float>(totalNumSlices));
     *_upper = *_lower + numPerSlice;
   }
 

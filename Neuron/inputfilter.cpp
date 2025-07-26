@@ -2,20 +2,11 @@
 
 #include "inputfilter.h"
 
+void InputFilter::setName(const std::string& name) { m_name = name; }
 
-void InputFilter::setName( std::string const &name )
+const std::string& InputFilter::getName() const { return m_name; }
+
+std::ostream& operator<<(std::ostream& stream, const InputFilter& filter)
 {
-	m_name = name;
-}
-
-
-const std::string &InputFilter::getName() const
-{
-	return m_name;
-}
-
-
-std::ostream &operator<<( std::ostream &stream, InputFilter const &filter )
-{
-	return stream << "InputFilter (" << filter.getName() << ")";
+  return stream << "InputFilter (" << filter.getName() << ")";
 }

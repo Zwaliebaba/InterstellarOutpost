@@ -1,64 +1,43 @@
 #include "pch.h"
 #include "runnable.h"
 
-Runnable::~Runnable()
-{
-}
+Runnable::~Runnable() {}
 
-Job::~Job()
-{
-}
+Job::~Job() {}
 
-void NoOp::Run() const
-{
-}
+void NoOp::Run() const {}
 
 void Job::Process()
 {
-	Run();
-	m_event.Signal();
+  Run();
+  m_event.Signal();
 }
 
-void Job::Wait()
-{
-	m_event.Wait( -1 );
-}
+void Job::Wait() { m_event.Wait(-1); }
 
-RunnableJob::RunnableJob( Runnable *_r )
-:	m_r( _r )
-{
-}
+RunnableJob::RunnableJob(Runnable* _r)
+  : m_r(_r) {}
 
-void RunnableJob::Run() 
-{
-	m_r->Run();
-}
+void RunnableJob::Run() { m_r->Run(); }
 
-DelayedJob::DelayedJob( Runnable *_runnable, int _counter )
-: m_runnable(_runnable), m_counter(_counter)
-{
-}
+DelayedJob::DelayedJob(Runnable* _runnable, int _counter)
+  : m_runnable(_runnable),
+    m_counter(_counter) {}
 
 DelayedJob::~DelayedJob()
-{ 
-	delete m_runnable;
-	m_runnable = NULL;
+{
+  delete m_runnable;
+  m_runnable = nullptr;
 };
 
 bool DelayedJob::ReadyToRun() // decrements counter
 {
-	if( m_counter > 0 )
-	{
-		m_counter--;
-		return false;
-	}
-	else
-	{
-		return true;
-	}
+  if (m_counter > 0)
+  {
+    m_counter--;
+    return false;
+  }
+  return true;
 }
 
-void DelayedJob::Run()
-{
-	m_runnable->Run();
-}
+void DelayedJob::Run() { m_runnable->Run(); }

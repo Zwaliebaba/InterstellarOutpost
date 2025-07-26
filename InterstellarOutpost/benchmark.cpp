@@ -311,7 +311,7 @@ void BenchMark::Advance()
         if( !m_recording ) return;
     }
 
-    double timeNow = GetHighResTime();
+    float timeNow = GetHighResTime();
     if( timeNow >= m_timer )
     {
         m_timer = timeNow + 1.0f;

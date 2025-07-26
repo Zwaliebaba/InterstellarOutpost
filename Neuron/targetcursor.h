@@ -1,41 +1,37 @@
 #ifndef INCLUDED_TARGETCURSOR_H
 #define INCLUDED_TARGETCURSOR_H
 
+class TargetCursor
+{
+  int m_screenCoords[3];
+  int m_velocity[3];
 
-class TargetCursor {
+  public:
+    TargetCursor();
 
-private:
-	int m_screenCoords[3];
-	int m_velocity[3];
+    // The next frame is nigh
+    void Advance();
 
-public:
-	TargetCursor();
+    // Set the absolute cursor position, without causing a
+    // velocity change
+    void SetMousePos(int x, int y);
 
-	// The next frame is nigh
-	void Advance();
+    // Simulate a cursor movement
+    void MoveCursor(int x, int y);
 
-	// Set the absolute cursor position, without causing a
-	// velocity change
-	void SetMousePos( int x, int y );
+    int X() const;
 
-	// Simulate a cursor movement
-	void MoveCursor( int x, int y );
+    int Y() const;
 
-	int X() const;
+    int Z() const;
 
-	int Y() const;
+    int dX() const;
 
-	int Z() const;
+    int dY() const;
 
-	int dX() const;
-
-	int dY() const;
-
-	int dZ() const;
-
+    int dZ() const;
 };
 
-extern TargetCursor *g_target;
-
+extern TargetCursor* g_target;
 
 #endif // INCLUDED_TARGETCURSOR_H

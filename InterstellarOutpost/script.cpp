@@ -20,7 +20,7 @@
 
 Script::Script()
   : m_in(nullptr),
-    m_waitUntil(-1.0),
+    m_waitUntil(-1.0f),
     m_waitForSpeech(false),
     m_waitForCamera(false),
     m_waitForFade(false),
@@ -33,10 +33,7 @@ Script::Script()
     m_waitForRocket(false),
     m_permitEscape(false) {}
 
-bool Script::IsRunningScript()
-{
-  return (m_in != nullptr);
-}
+bool Script::IsRunningScript() { return (m_in != nullptr); }
 
 void Script::RunCommand_CamCut(const char* _mountName)
 {
@@ -198,7 +195,7 @@ void Script::RunCommand_ShutUp()
 #endif
 }
 
-void Script::RunCommand_Wait(double _time) { m_waitUntil = max(m_waitUntil, GetHighResTime() + _time); }
+void Script::RunCommand_Wait(float _time) { m_waitUntil = max(m_waitUntil, GetHighResTime() + _time); }
 
 void Script::RunCommand_WaitSay() { m_waitForSpeech = true; }
 
@@ -214,18 +211,11 @@ void Script::RunCommand_WaitRocket(int _buildingId, char* _state, int _data)
   m_waitForRocket = true;
 }
 
-void Script::RunCommand_WaitPlayerNotBusy()
-{
-  m_waitForPlayerNotBusy = true;
-}
+void Script::RunCommand_WaitPlayerNotBusy() { m_waitForPlayerNotBusy = true; }
 
-void Script::RunCommand_Highlight(int _buildingId)
-{
-}
+void Script::RunCommand_Highlight(int _buildingId) {}
 
-void Script::RunCommand_ClearHighlights()
-{
-}
+void Script::RunCommand_ClearHighlights() {}
 
 void Script::RunCommand_TriggerSound(const char* _event)
 {
@@ -243,16 +233,14 @@ void Script::RunCommand_StopSound(const char* _event)
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), eventName);
 }
 
-void Script::RunCommand_DemoGesture(const char* _name)
-{
-}
+void Script::RunCommand_DemoGesture(const char* _name) {}
 
 void Script::RunCommand_GiveResearch(const char* _name)
 {
   if (stricmp(_name, "modsystem") == 0)
   {
     g_prefsManager->Save();
-    g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 999, 4.0);
+    g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 999, 4.0f);
   }
   else if (stricmp(_name, "accessallareas") == 0)
   {
@@ -267,7 +255,7 @@ void Script::RunCommand_GiveResearch(const char* _name)
     if (!success)
       DebugTrace("failed to create folder %s\n", folderName);
 
-    g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 998, 4.0);
+    g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, 998, 4.0f);
   }
   else
   {
@@ -275,7 +263,7 @@ void Script::RunCommand_GiveResearch(const char* _name)
     if (researchType != -1)
     {
       g_app->m_globalWorld->m_research->AddResearch(researchType);
-      g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, researchType, 4.0);
+      g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, researchType, 4.0f);
     }
   }
 }
@@ -369,9 +357,7 @@ void Script::RunCommand_PurityControl()
   auto allFiles = ListDirectory(saveDir, "*.*");
 
   for (auto filename : allFiles)
-  {
     DeleteThisFile(filename.c_str());
-  }
 
   //
   // Open up our store website
@@ -740,8 +726,7 @@ void Script::AdvanceScript()
       break;
     }
 
-    default:
-      DEBUG_ASSERT(false);
+    default: DEBUG_ASSERT(false);
       break;
   }
 }
@@ -798,7 +783,7 @@ void Script::TestScript(char *_filename)
 					break;
 				}
 				float duration = atof(m_in->GetNextToken());
-				if (duration < 0.01 || duration > 20.0)
+				if (duration < 0.01 || duration > 20.0f)
 				{
 					ReportError(levelFile, "CamMove called with invalid duration parameter: %f", duration);
 					break;
@@ -871,7 +856,7 @@ void Script::TestScript(char *_filename)
 				}
 				break;
 			case OpWait:
-				if (nextFloat < 0.01 || nextFloat > 20.0)
+				if (nextFloat < 0.01 || nextFloat > 20.0f)
 				{
 					ReportError(levelFile, "Wait called with invalid duration: %f", nextFloat);
 					break;

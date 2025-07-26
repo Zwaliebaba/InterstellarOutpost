@@ -1,7 +1,6 @@
 #ifndef INCLUDED_BOUNDED_ARRAY_H
 #define INCLUDED_BOUNDED_ARRAY_H
 
-
 // ****************************************************************************
 // Class BoundedArray
 // ****************************************************************************
@@ -9,122 +8,93 @@
 template <class T>
 class BoundedArray
 {
-protected:
-	T				*m_data;
-	unsigned int	m_numElements;
+  protected:
+    T* m_data;
+    unsigned int m_numElements;
 
-public:
-	BoundedArray    ();
-	BoundedArray    (BoundedArray &_otherArray);
-	BoundedArray    (unsigned int _numElements);
-	~BoundedArray   ();
-		
-	void Initialise (unsigned int _numElements);             // Only need to call Initialise if you used the default constructor
-    void Initialise (BoundedArray &_otherArray);
+  public:
+    BoundedArray();
+    BoundedArray(BoundedArray& _otherArray);
+    BoundedArray(unsigned int _numElements);
+    ~BoundedArray();
 
+    void Initialise(unsigned int _numElements);             // Only need to call Initialise if you used the default constructor
+    void Initialise(BoundedArray& _otherArray);
 
-    inline T        &operator [] (unsigned int _index);
-    inline const T  &operator [] (unsigned int _index) const;
+    T& operator [](unsigned int _index);
+    const T& operator [](unsigned int _index) const;
 
-    inline unsigned int Size() const;
-	
-	void SetAll(T const &_value);
+    unsigned int Size() const;
+
+    void SetAll(const T& _value);
 };
-
 
 #include "pch.h"
 #include "debug_utils.h"
 
 #include "bounded_array.h"
 
-
 // Constructor
 template <class T>
 BoundedArray<T>::BoundedArray()
-:	m_numElements(0),
-	m_data(NULL)
-{
-}
-
+  : m_data(nullptr),
+    m_numElements(0) {}
 
 // Constructor
 template <class T>
-BoundedArray<T>::BoundedArray(unsigned int _numElements)
-{
-	Initialise( _numElements );
-}
-
+BoundedArray<T>::BoundedArray(unsigned int _numElements) { Initialise(_numElements); }
 
 // Constructor
 template <class T>
-BoundedArray<T>::BoundedArray(BoundedArray &_otherArray)
-{
-    Initialise( _otherArray );
-}
-
+BoundedArray<T>::BoundedArray(BoundedArray& _otherArray) { Initialise(_otherArray); }
 
 // Destructor
 template <class T>
 BoundedArray<T>::~BoundedArray()
 {
-	delete [] m_data;
-	m_numElements = 0;
+  delete [] m_data;
+  m_numElements = 0;
 }
-
 
 template <class T>
 void BoundedArray<T>::Initialise(unsigned int _numElements)
 {
-	m_numElements = _numElements;
-	m_data = new T[m_numElements];
+  m_numElements = _numElements;
+  m_data = new T[m_numElements];
 }
 
-
 template <class T>
-void BoundedArray<T>::Initialise(BoundedArray &_otherArray)
+void BoundedArray<T>::Initialise(BoundedArray& _otherArray)
 {
-    m_numElements = _otherArray.m_numElements;
-    m_data = new T[m_numElements];
-	
-	for (unsigned int i = 0; i < m_numElements; ++i)
-	{
-		m_data[i] = _otherArray[i];
-	}
+  m_numElements = _otherArray.m_numElements;
+  m_data = new T[m_numElements];
+
+  for (unsigned int i = 0; i < m_numElements; ++i)
+    m_data[i] = _otherArray[i];
 }
 
-
-
 template <class T>
-T &BoundedArray<T>::operator [] (unsigned int _index)
+T& BoundedArray<T>::operator [](unsigned int _index)
 {
-	ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
-	return m_data[_index];
+  ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
+  return m_data[_index];
 }
 
-
 template <class T>
-T const &BoundedArray<T>::operator [] (unsigned int _index) const
+const T& BoundedArray<T>::operator [](unsigned int _index) const
 {
-	ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
-	return m_data[_index];
+  ASSERT_TEXT(_index < m_numElements && _index >= 0, "_index(%u), m_numElements(%u)", _index, m_numElements);
+  return m_data[_index];
 }
 
+template <class T>
+unsigned int BoundedArray<T>::Size() const { return m_numElements; }
 
 template <class T>
-unsigned int BoundedArray<T>::Size() const
-{ 
-	return m_numElements; 
-}
-
-
-template <class T>
-void BoundedArray<T>::SetAll(T const &_value)
+void BoundedArray<T>::SetAll(const T& _value)
 {
-	for (int i = 0; i < m_numElements; ++i) 
-	{
-		m_data[i] = _value;
-	}
+  for (int i = 0; i < m_numElements; ++i)
+    m_data[i] = _value;
 }
-
 
 #endif

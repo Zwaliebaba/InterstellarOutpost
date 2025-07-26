@@ -1,7 +1,5 @@
 #ifndef __GAMEMENUWINDOW__
 #define __GAMEMENUWINDOW__
-// ============================================================================
-// Game Menu Window
 
 #include "app.h"
 #include "game_menu.h"
@@ -154,22 +152,11 @@ class GameMenuWindow : public DarwiniaWindow
       PagePlayerOptions      = 24,
       PageSearchFilters      = 25,
       PageUpdateAvailable    = 31,
-      PageCredits            = 32,
       PageError              = 33,
       PageAchievements       = 34,
       PageEnterPassword      = 35,
       PageWaitForGameToStart = 36,
       NumPages               = 37
-    };
-
-    enum
-    {
-      HelpPageGeneral = 1,
-      HelpPageSkirmish,
-      HelpPageKoth,
-      HelpPageCts,
-      HelpPageRR,
-      NumHelpPages
     };
 
     ScrollBar* m_scrollBar;
@@ -197,17 +184,7 @@ class GameMenuWindow : public DarwiniaWindow
     void Update() override;
     void Render(bool _hasFocus) override;
 
-#ifdef TESTBED_ENABLED
-	void UpdateTestBed();
-	void ReadTestBedConfig();
-	void AdvanceTestBedGame();
-#endif
-
     static void PreloadTextures();
-
-    bool DemoRestrictedMap(int _gameType, int _mapId) const;
-    bool DemoRestrictedMap(int _mapId) const;
-    bool DemoRestrictedMap() const;
 
     void SetupNewPage(int _page);
 
@@ -234,7 +211,6 @@ class GameMenuWindow : public DarwiniaWindow
     void UpdateJoinGamePage();
     void UpdateAchievementsPage();
     void UpdateGameConnectingPage();
-    //void UpdateLeaderboardPage();
     void UpdatePageSinglePlayer();
     void UpdateMultiplayerPage();
     void UpdateQuickMatchGamePage();
@@ -267,7 +243,6 @@ class GameMenuWindow : public DarwiniaWindow
     void SetupPlayerOptionsPage();
     void SetupFiltersPage();
     void SetupUpdatePage();
-    void SetupCreditsPage();
     void SetupErrorPage();
     void SetupPageEnterPassword();
 

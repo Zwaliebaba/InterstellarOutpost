@@ -1,747 +1,625 @@
 #include "pch.h"
 
+#include "debug_render.h"
+#include "language_table.h"
 #include "resource.h"
 #include "shape.h"
-#include "text_stream_readers.h"
-#include "debug_render.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
-#include "language_table.h"
+#include "text_stream_readers.h"
 
 #include "blueprintstore.h"
 #include "darwinian.h"
 
 #include "app.h"
-#include "location.h"
-#include "renderer.h"
 #include "camera.h"
 #include "entity_grid.h"
-#include "main.h"
-#include "team.h"
 #include "global_world.h"
-
+#include "location.h"
+#include "main.h"
+#include "renderer.h"
+#include "team.h"
 
 BlueprintBuilding::BlueprintBuilding()
-:   Building(),
+  : Building(),
     m_buildingLink(-1),
-    m_infected(0.0),
+    m_infected(0.0f),
     m_segment(0),
-    m_marker(NULL)
+    m_marker(nullptr) { m_vel.Zero(); }
+
+void BlueprintBuilding::Initialise(Building* _template)
 {
-    m_vel.Zero();
+  Building::Initialise(_template);
+
+  constexpr char markerName[] = "MarkerBlueprint";
+  m_marker = m_shape->m_rootFragment->LookupMarker(markerName);
+  ASSERT_TEXT(m_marker, "BlueprintBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName,
+              m_shape->m_name);
+
+  auto blueprintBuilding = static_cast<BlueprintBuilding*>(_template);
+
+  m_buildingLink = blueprintBuilding->m_buildingLink;
+
+  if (m_id.GetTeamId() == 1)
+    m_infected = 100.0;
+  else
+    m_infected = 0.0;
 }
-
-
-void BlueprintBuilding::Initialise( Building *_template )
-{
-    Building::Initialise( _template );
-    
-    const char markerName[] = "MarkerBlueprint";
-    m_marker = m_shape->m_rootFragment->LookupMarker( markerName );
-    ASSERT_TEXT( m_marker, "BlueprintBuilding: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerName, m_shape->m_name );
-    
-    BlueprintBuilding *blueprintBuilding = (BlueprintBuilding *) _template;
-
-    m_buildingLink = blueprintBuilding->m_buildingLink;
-
-    if( m_id.GetTeamId() == 1 ) m_infected = 100.0;
-    else                        m_infected = 0.0;
-}
-
 
 bool BlueprintBuilding::Advance()
 {
-    BlueprintBuilding *blueprintBuilding = (BlueprintBuilding *) g_app->m_location->GetBuilding( m_buildingLink );
-    if( blueprintBuilding )
-    {
-        if( m_infected > 80.0 ) blueprintBuilding->SendBlueprint( m_segment, true );
-        if( m_infected < 20.0 ) blueprintBuilding->SendBlueprint( m_segment, false );
-    }
+  auto blueprintBuilding = static_cast<BlueprintBuilding*>(g_app->m_location->GetBuilding(m_buildingLink));
+  if (blueprintBuilding)
+  {
+    if (m_infected > 80.0)
+      blueprintBuilding->SendBlueprint(m_segment, true);
+    if (m_infected < 20.0)
+      blueprintBuilding->SendBlueprint(m_segment, false);
+  }
 
-    return Building::Advance();
+  return Building::Advance();
 }
 
-
-Matrix34 BlueprintBuilding::GetMarker( double _predictionTime )
+Matrix34 BlueprintBuilding::GetMarker(float _predictionTime)
 {
-    Vector3 pos = m_pos + m_vel * _predictionTime;
-    Matrix34 mat( m_front, g_upVector, pos );
+  Vector3 pos = m_pos + m_vel * _predictionTime;
+  Matrix34 mat(m_front, g_upVector, pos);
 
-    if( m_marker )
-    {    
-        Matrix34 markerMat = m_marker->GetWorldMatrix(mat);
-        return markerMat;
-    }
-    else
-    {
-        return mat;
-    }
+  if (m_marker)
+  {
+    Matrix34 markerMat = m_marker->GetWorldMatrix(mat);
+    return markerMat;
+  }
+  return mat;
 }
-
 
 bool BlueprintBuilding::IsInView()
 {
-    Building *link = g_app->m_location->GetBuilding( m_buildingLink );
+  Building* link = g_app->m_location->GetBuilding(m_buildingLink);
 
-    if( link )
-    {
-        Vector3 midPoint = ( link->m_centrePos + m_centrePos ) / 2.0;
-        double radius = ( link->m_centrePos - m_centrePos ).Mag();
-        radius += m_radius;
-        return( g_app->m_camera->SphereInViewFrustum( midPoint, radius ) );
-    }
+  if (link)
+  {
+    Vector3 midPoint = (link->m_centrePos + m_centrePos) / 2.0;
+    float radius = (link->m_centrePos - m_centrePos).Mag();
+    radius += m_radius;
+    return (g_app->m_camera->SphereInViewFrustum(midPoint, radius));
+  }
+  return Building::IsInView();
+}
+
+void BlueprintBuilding::Render(float _predictionTime)
+{
+  Vector3 pos = m_pos + m_vel * _predictionTime;
+  Matrix34 mat(m_front, g_upVector, pos);
+  m_shape->Render(_predictionTime, mat);
+}
+
+void BlueprintBuilding::RenderAlphas(float _predictionTime)
+{
+  Building::RenderAlphas(_predictionTime);
+
+  auto link = static_cast<BlueprintBuilding*>(g_app->m_location->GetBuilding(m_buildingLink));
+  if (link)
+  {
+    float infected = m_infected / 100.0;
+    float linkInfected = link->m_infected / 100.0;
+    float ourTime = g_gameTime + m_id.GetUniqueId() + m_id.GetIndex();
+    if (fabs(infected - linkInfected) < 0.01)
+      glColor4f(infected, 0.7 - infected * 0.7, 0.0, 0.1 + fabs(sin(ourTime)) * 0.2);
     else
-    {
-        return Building::IsInView();
-    }
+      glColor4f(infected, 0.7 - infected * 0.7, 0.0, 0.5 + fabs(sin(ourTime)) * 0.5);
+
+    Vector3 ourPos = GetMarker(_predictionTime).pos;
+    Vector3 theirPos = link->GetMarker(_predictionTime).pos;
+
+    Vector3 rightAngle = (g_app->m_camera->GetPos() - ourPos) ^ (theirPos - ourPos);
+    rightAngle.SetLength(20.0f);
+
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/laser.bmp"));
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glDepthMask(false);
+
+    glBegin(GL_QUADS);
+    glTexCoord2i(0, 0);
+    glVertex3dv((ourPos - rightAngle).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((ourPos + rightAngle).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((theirPos + rightAngle).GetData());
+    glTexCoord2i(1, 0);
+    glVertex3dv((theirPos - rightAngle).GetData());
+    glEnd();
+
+    glDepthMask(true);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_TEXTURE_2D);
+  }
+
+  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,50,0), 10.0, "%d Infected %2.2", m_segment, m_infected );
 }
 
-
-void BlueprintBuilding::Render( double _predictionTime )
+void BlueprintBuilding::SendBlueprint(int _segment, bool _infected)
 {
-    Vector3 pos = m_pos+m_vel*_predictionTime;
-	Matrix34 mat(m_front, g_upVector, pos);
-    m_shape->Render(_predictionTime, mat);
+  m_segment = _segment;
+
+  if (_infected)
+    m_infected += SERVER_ADVANCE_PERIOD * 10.0;
+  else
+    m_infected -= SERVER_ADVANCE_PERIOD * 10.0;
+
+  m_infected = max(m_infected, 0.0f);
+  m_infected = min(m_infected, 100.0f);
 }
 
-
-void BlueprintBuilding::RenderAlphas( double _predictionTime )
-{   
-    Building::RenderAlphas( _predictionTime );
-    
-    BlueprintBuilding *link = (BlueprintBuilding *) g_app->m_location->GetBuilding( m_buildingLink );
-    if( link )
-    {
-        double infected = m_infected / 100.0;
-        double linkInfected = link->m_infected / 100.0;
-        double ourTime = g_gameTime + m_id.GetUniqueId() + m_id.GetIndex();
-        if( fabs( infected - linkInfected ) < 0.01 )
-        {            
-            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.1+fabs(sin(ourTime))*0.2 );
-        }
-        else
-        {
-            glColor4f( infected, 0.7-infected*0.7, 0.0, 0.5+fabs(sin(ourTime))*0.5 );
-        }
-        
-        Vector3 ourPos = GetMarker(_predictionTime).pos;
-        Vector3 theirPos = link->GetMarker(_predictionTime).pos;
-
-        Vector3 rightAngle = ( g_app->m_camera->GetPos() - ourPos ) ^ ( theirPos - ourPos );
-        rightAngle.SetLength( 20.0 );
-
-        glDisable( GL_CULL_FACE );
-        glEnable( GL_TEXTURE_2D );
-        glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/laser.bmp" ) );
-
-        glEnable( GL_BLEND );
-        glBlendFunc( GL_SRC_ALPHA, GL_ONE );
-        glDepthMask( false );
-
-        glBegin( GL_QUADS );
-            glTexCoord2i(0,0);      glVertex3dv( (ourPos - rightAngle).GetData() );
-            glTexCoord2i(0,1);      glVertex3dv( (ourPos + rightAngle).GetData() );
-            glTexCoord2i(1,1);      glVertex3dv( (theirPos + rightAngle).GetData() );
-            glTexCoord2i(1,0);      glVertex3dv( (theirPos - rightAngle).GetData() );
-        glEnd();
-
-        glDepthMask( true );
-        glBlendFunc( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-        glDisable( GL_TEXTURE_2D );
-    }
-
-    //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,50,0), 10.0, "%d Infected %2.2", m_segment, m_infected );
-}
-
-
-void BlueprintBuilding::SendBlueprint( int _segment, bool _infected )
+void BlueprintBuilding::Read(TextReader* _in, bool _dynamic)
 {
-    m_segment = _segment;
+  Building::Read(_in, _dynamic);
 
-    if( _infected ) m_infected += SERVER_ADVANCE_PERIOD * 10.0;
-    else            m_infected -= SERVER_ADVANCE_PERIOD * 10.0;
-
-    m_infected = max( m_infected, 0.0 );
-    m_infected = min( m_infected, 100.0 );
+  m_buildingLink = atoi(_in->GetNextToken());
 }
 
-
-void BlueprintBuilding::Read( TextReader *_in, bool _dynamic )
+void BlueprintBuilding::Write(TextWriter* _out)
 {
-    Building::Read( _in, _dynamic );
+  Building::Write(_out);
 
-    m_buildingLink = atoi( _in->GetNextToken() );
+  _out->printf("%-8d", m_buildingLink);
 }
 
+int BlueprintBuilding::GetBuildingLink() { return m_buildingLink; }
 
-void BlueprintBuilding::Write( TextWriter *_out )
-{
-    Building::Write( _out );
-
-    _out->printf( "%-8d", m_buildingLink );
-}
-
-
-int BlueprintBuilding::GetBuildingLink()
-{
-    return m_buildingLink;
-}
-
-
-void BlueprintBuilding::SetBuildingLink( int _buildingId )
-{
-    m_buildingLink = _buildingId;
-}
-
+void BlueprintBuilding::SetBuildingLink(int _buildingId) { m_buildingLink = _buildingId; }
 
 // ============================================================================
 
-
 BlueprintStore::BlueprintStore()
-:   BlueprintBuilding()
+  : BlueprintBuilding()
 {
-    m_type = Building::TypeBlueprintStore;
+  m_type = TypeBlueprintStore;
 
-    SetShape( g_app->m_resource->GetShape( "blueprintstore.shp" ) );
+  SetShape(g_app->m_resource->GetShape("blueprintstore.shp"));
 }
-
 
 void BlueprintStore::GetObjectiveCounter(UnicodeString& _dest)
 {
-    static wchar_t result[256];
-    
-    double totalInfection = 0;
-    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-        totalInfection += m_segments[i];
+  static wchar_t result[256];
 
-	swprintf( result, sizeof(result)/sizeof(wchar_t), L"%ls %d%%", LANGUAGEPHRASE( "objective_totalinfection" ).m_unicodestring,
-                                int( 100.0 * totalInfection / double(BLUEPRINTSTORE_NUMSEGMENTS * 100.0) ) );
+  float totalInfection = 0;
+  for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+    totalInfection += m_segments[i];
 
-    _dest = UnicodeString(result);
+  swprintf(result, sizeof(result) / sizeof(wchar_t), L"%ls %d%%", LANGUAGEPHRASE("objective_totalinfection").m_unicodestring,
+           static_cast<int>(100.0 * totalInfection / static_cast<float>(BLUEPRINTSTORE_NUMSEGMENTS * 100.0f)));
+
+  _dest = UnicodeString(result);
 }
 
-
-void BlueprintStore::Initialise( Building *_template )
+void BlueprintStore::Initialise(Building* _template)
 {
-    BlueprintBuilding::Initialise( _template );
-    
-    if( m_id.GetTeamId() == 1 )
-    {
-        for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-        {
-            m_segments[i] = 100.0;
-        }
-    }
-    else
-    {
-        for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-        {
-            m_segments[i] = 0.0;
-        }
-    }
+  BlueprintBuilding::Initialise(_template);
+
+  if (m_id.GetTeamId() == 1)
+  {
+    for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+      m_segments[i] = 100.0;
+  }
+  else
+  {
+    for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+      m_segments[i] = 0.0;
+  }
 }
 
-
-void BlueprintStore::SendBlueprint( int _segment, bool _infected )
+void BlueprintStore::SendBlueprint(int _segment, bool _infected)
 {
-    double oldValue = m_segments[_segment];
-    
-    if( _infected ) oldValue += SERVER_ADVANCE_PERIOD * 1.0;
-    else            oldValue -= SERVER_ADVANCE_PERIOD * 1.0;
+  float oldValue = m_segments[_segment];
 
-    oldValue = max( oldValue, 0.0 );
-    oldValue = min( oldValue, 100.0 );
-    
-    m_segments[_segment] = oldValue;
+  if (_infected)
+    oldValue += SERVER_ADVANCE_PERIOD * 1.0f;
+  else
+    oldValue -= SERVER_ADVANCE_PERIOD * 1.0f;
+
+  oldValue = max(oldValue, 0.0f);
+  oldValue = min(oldValue, 100.0f);
+
+  m_segments[_segment] = oldValue;
 }
-
 
 bool BlueprintStore::Advance()
 {
-    int fullyInfected = 0;
-    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
+  int fullyInfected = 0;
+  for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+  {
+    if (m_segments[i] == 100.0)
+      fullyInfected++;
+  }
+  int clean = BLUEPRINTSTORE_NUMSEGMENTS - fullyInfected;
+
+  //
+  // Spread our existing infection
+
+  if (clean > 0)
+  {
+    float infectionChange = (fullyInfected * 0.9) / static_cast<float>(clean);
+
+    for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
     {
-        if( m_segments[i] == 100.0 )
-        {
-            fullyInfected++;
-        }
+      if (m_segments[i] < 100.0)
+      {
+        float oldValue = m_segments[i];
+        oldValue += SERVER_ADVANCE_PERIOD * infectionChange;
+        oldValue = max(oldValue, 0.0f);
+        oldValue = min(oldValue, 100.0f);
+        m_segments[i] = oldValue;
+      }
     }
-    int clean = BLUEPRINTSTORE_NUMSEGMENTS - fullyInfected;
+  }
 
+  //
+  // Are we clean?
 
-    //
-    // Spread our existing infection
-
-    if( clean > 0 )
+  bool totallyClean = true;
+  for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+  {
+    if (m_segments[i] > 0.0)
     {
-        double infectionChange = (fullyInfected * 0.9) / (double) clean;
-
-        for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-        {
-            if( m_segments[i] < 100.0 )
-            {
-                double oldValue = m_segments[i];   
-                oldValue += SERVER_ADVANCE_PERIOD * infectionChange;
-                oldValue = max( oldValue, 0.0 );
-                oldValue = min( oldValue, 100.0 );
-                m_segments[i] = oldValue;        
-            }
-        }
+      totallyClean = false;
+      break;
     }
+  }
 
-    
-    //
-    // Are we clean?
+  if (totallyClean)
+  {
+    GlobalBuilding* gb = g_app->m_globalWorld->GetBuilding(m_id.GetUniqueId(), g_app->m_locationId);
+    if (gb)
+      gb->m_online = true;
+  }
 
-    bool totallyClean = true;
-    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-    {
-        if( m_segments[i] > 0.0 )
-        {
-            totallyClean = false;
-            break;
-        }
-    }
-
-    if( totallyClean )
-    {
-        GlobalBuilding *gb = g_app->m_globalWorld->GetBuilding( m_id.GetUniqueId(), g_app->m_locationId );
-        if( gb ) gb->m_online = true;
-    }
-
-    return BlueprintBuilding::Advance();
+  return BlueprintBuilding::Advance();
 }
-
 
 int BlueprintStore::GetNumInfected()
 {
-    int result = 0;
-    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-    {
-        if( !(m_segments[i] < 100.0) )
-        {
-            ++result;
-        }
-    }
-    return result;
+  int result = 0;
+  for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+  {
+    if (!(m_segments[i] < 100.0f))
+      ++result;
+  }
+  return result;
 }
-
 
 int BlueprintStore::GetNumClean()
 {
-    int result = 0;
-    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-    {
-        if( !(m_segments[i] > 0.0 ) )
-        {
-            ++result;
-        }
-    }
-    return result;
+  int result = 0;
+  for (int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i)
+  {
+    if (!(m_segments[i] > 0.0))
+      ++result;
+  }
+  return result;
 }
 
-
-void BlueprintStore::GetDisplay( Vector3 &_pos, Vector3 &_right, Vector3 &_up, double &_size )
+void BlueprintStore::GetDisplay(Vector3& _pos, Vector3& _right, Vector3& _up, float& _size)
 {
-    _size = 50.0;
+  _size = 50.0f;
 
-    Vector3 front = m_front;
-    front.RotateAroundY( sin(g_gameTime) * 0.3 );
+  Vector3 front = m_front;
+  front.RotateAroundY(sin(g_gameTime) * 0.3);
 
-    Vector3 up = g_upVector;
-    up.RotateAround( m_front * cos(g_gameTime) * 0.1 );
+  Vector3 up = g_upVector;
+  up.RotateAround(m_front * cos(g_gameTime) * 0.1);
 
-    _pos = m_pos + up * 50.0 - front * _size;
-    _right = front;
-    _up = up;
+  _pos = m_pos + up * 50.0 - front * _size;
+  _right = front;
+  _up = up;
 }
 
-
-void BlueprintStore::Render( double _predictionTime )
+void BlueprintStore::Render(float _predictionTime)
 {
-    BlueprintBuilding::Render( _predictionTime );
-
-//    for( int i = 0; i < BLUEPRINTSTORE_NUMSEGMENTS; ++i )
-//    {
-//        g_editorFont.DrawText3DCentre( m_pos+Vector3(0,170+i*20,0), 20, "Segment %d : %2.2", i, m_segments[i] );
-//    }
+  BlueprintBuilding::Render(_predictionTime);
 }
 
-
-/*
-void BlueprintStore::RenderAlphas( double _predictionTime )
-{    
-    BlueprintBuilding::RenderAlphas( _predictionTime );
-
-    Vector3 screenPos, screenRight, screenUp;
-    double screenSize;
-    GetDisplay( screenPos, screenRight, screenUp, screenSize );
-    
-    glColor4f( 1.0, 1.0, 1.0, 0.75 );    
-    glDisable( GL_CULL_FACE );
-    glEnable( GL_BLEND );
-    glEnable( GL_TEXTURE_2D );
-    glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "sprites/darwinian.bmp" ) );
-    glDepthMask( false );
-
-    int numSteps = sqrt(BLUEPRINTSTORE_NUMSEGMENTS);
-
-    for( int x = 0; x < numSteps; ++x )
-    {
-        for( int y = 0; y < numSteps; ++y )
-        {
-            double tx = (double) x / (double) numSteps;
-            double ty = (double) y / (double) numSteps;
-            double size = 1.0 / (double) numSteps;
-            
-            Vector3 pos = screenPos + x * screenRight * screenSize
-                                    + y * screenUp * screenSize;
-            Vector3 width = screenRight * screenSize;
-            Vector3 height = screenUp * screenSize;
-
-            double infected = m_segments[y*numSteps+x] / 100.0;
-            glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-
-            glBegin( GL_QUADS );
-                glTexCoord2f(tx,ty);            glVertex3dv( pos.GetData() );
-                glTexCoord2f(tx+size,ty);       glVertex3dv( (pos+width).GetData() );
-                glTexCoord2f(tx+size,ty+size);  glVertex3dv( (pos+width+height).GetData() );
-                glTexCoord2f(tx,ty+size);       glVertex3dv( (pos+height).GetData() );
-            glEnd();
-        }
-    }
-
-    glDepthMask( true );
-    glDisable( GL_TEXTURE_2D );
-}*/
-
-
-void BlueprintStore::RenderAlphas( double _predictionTime )
+void BlueprintStore::RenderAlphas(float _predictionTime)
 {
-    BlueprintBuilding::RenderAlphas( _predictionTime );
+  BlueprintBuilding::RenderAlphas(_predictionTime);
 
-    Vector3 screenPos, screenRight, screenUp;
-    double screenSize;
-    GetDisplay( screenPos, screenRight, screenUp, screenSize );
-    
-    //
-    // Render main darwinian
+  Vector3 screenPos, screenRight, screenUp;
+  float screenSize;
+  GetDisplay(screenPos, screenRight, screenUp, screenSize);
 
-    glEnable( GL_TEXTURE_2D );
-    glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "sprites/darwinian.bmp" ) );
-    glDisable( GL_CULL_FACE );
-    glEnable( GL_BLEND );
-    glDepthMask( false );
-    
-    double texX = 0.0;
-    double texY = 0.0;
-    double texH = 1.0;
-    double texW = 1.0;
-    
-    glShadeModel( GL_SMOOTH );
+  //
+  // Render main darwinian
 
-    glBegin( GL_QUADS );
-        double infected = m_segments[0] / 100.0;
-        glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-        glTexCoord2f(texX,texY);            
-        glVertex3dv( screenPos.GetData() );
+  glEnable(GL_TEXTURE_2D);
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("sprites\\darwinian.bmp"));
+  glDisable(GL_CULL_FACE);
+  glEnable(GL_BLEND);
+  glDepthMask(false);
 
-        infected = m_segments[1] / 100.0;
-        glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-        glTexCoord2f(texX+texW,texY);       
-        glVertex3dv( (screenPos + screenRight * screenSize * 2).GetData() );
+  float texX = 0.0;
+  float texY = 0.0;
+  float texH = 1.0;
+  float texW = 1.0;
 
-        infected = m_segments[2] / 100.0;
-        glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-        glTexCoord2f(texX+texW,texY+texH);  
-        glVertex3dv( (screenPos + screenRight * screenSize * 2 + screenUp * screenSize * 2).GetData() );
+  glShadeModel(GL_SMOOTH);
 
-        infected = m_segments[3] / 100.0;
-        glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-        glTexCoord2f(texX,texY+texH);       
-        glVertex3dv( (screenPos + screenUp * screenSize * 2).GetData() );
+  glBegin(GL_QUADS);
+  float infected = m_segments[0] / 100.0;
+  glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+  glTexCoord2f(texX, texY);
+  glVertex3dv(screenPos.GetData());
+
+  infected = m_segments[1] / 100.0;
+  glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+  glTexCoord2f(texX + texW, texY);
+  glVertex3dv((screenPos + screenRight * screenSize * 2).GetData());
+
+  infected = m_segments[2] / 100.0;
+  glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+  glTexCoord2f(texX + texW, texY + texH);
+  glVertex3dv((screenPos + screenRight * screenSize * 2 + screenUp * screenSize * 2).GetData());
+
+  infected = m_segments[3] / 100.0;
+  glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+  glTexCoord2f(texX, texY + texH);
+  glVertex3dv((screenPos + screenUp * screenSize * 2).GetData());
+  glEnd();
+
+  //
+  // Render lines for over effect
+
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/interface_grey.bmp"));
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+  texX = 0.0;
+  texW = 3.0;
+  texY = g_gameTime * 0.01;
+  texH = 0.3;
+
+  for (int i = 0; i < 2; ++i)
+  {
+    glBegin(GL_QUADS);
+    float infected = m_segments[0] / 100.0;
+    glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+    glTexCoord2f(texX, texY);
+    glVertex3dv(screenPos.GetData());
+
+    infected = m_segments[1] / 100.0;
+    glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+    glTexCoord2f(texX + texW, texY);
+    glVertex3dv((screenPos + screenRight * screenSize * 2).GetData());
+
+    infected = m_segments[2] / 100.0;
+    glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+    glTexCoord2f(texX + texW, texY + texH);
+    glVertex3dv((screenPos + screenRight * screenSize * 2 + screenUp * screenSize * 2).GetData());
+
+    infected = m_segments[3] / 100.0;
+    glColor4f(infected * 0.8, 0.8 - infected * 0.8, 0.0, 1.0f);
+    glTexCoord2f(texX, texY + texH);
+    glVertex3dv((screenPos + screenUp * screenSize * 2).GetData());
     glEnd();
 
-    //
-    // Render lines for over effect
+    texY *= 1.5;
+    texH = 0.1;
+  }
 
-    glBindTexture( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/interface_grey.bmp" ) );
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT );
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT );
-    glBlendFunc( GL_SRC_ALPHA, GL_ONE );
+  glShadeModel(GL_FLAT);
 
-    texX = 0.0;
-    texW = 3.0;
-    texY = g_gameTime*0.01;
-    texH = 0.3;
-
-    for( int i = 0; i < 2; ++i )
-    {
-        glBegin( GL_QUADS );
-            double infected = m_segments[0] / 100.0;
-            glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-            glTexCoord2f(texX,texY);            
-            glVertex3dv( screenPos.GetData() );
-
-            infected = m_segments[1] / 100.0;
-            glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-            glTexCoord2f(texX+texW,texY);       
-            glVertex3dv( (screenPos + screenRight * screenSize * 2).GetData() );
-
-            infected = m_segments[2] / 100.0;
-            glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-            glTexCoord2f(texX+texW,texY+texH);  
-            glVertex3dv( (screenPos + screenRight * screenSize * 2 + screenUp * screenSize * 2).GetData() );
-
-            infected = m_segments[3] / 100.0;
-            glColor4f( infected*0.8, 0.8-infected*0.8, 0.0, 1.0 );
-            glTexCoord2f(texX,texY+texH);       
-            glVertex3dv( (screenPos + screenUp * screenSize * 2).GetData() );
-        glEnd();
-
-        texY *= 1.5;
-        texH = 0.1;
-    }
-
-    glShadeModel( GL_FLAT );
-
-    glDepthMask( true );
-    glDisable( GL_TEXTURE_2D );
+  glDepthMask(true);
+  glDisable(GL_TEXTURE_2D);
 }
-
 
 // ============================================================================
 
-
 BlueprintConsole::BlueprintConsole()
-:   BlueprintBuilding()
+  : BlueprintBuilding()
 {
-    m_type = Building::TypeBlueprintConsole;
+  m_type = TypeBlueprintConsole;
 
-    SetShape( g_app->m_resource->GetShape( "blueprintconsole.shp" ) );
+  SetShape(g_app->m_resource->GetShape("blueprintconsole.shp"));
 }
 
-
-void BlueprintConsole::Initialise( Building *_template )
+void BlueprintConsole::Initialise(Building* _template)
 {
-    BlueprintBuilding::Initialise( _template );
+  BlueprintBuilding::Initialise(_template);
 
-    BlueprintConsole *console = (BlueprintConsole *) _template;
-    m_segment = console->m_segment;
+  auto console = static_cast<BlueprintConsole*>(_template);
+  m_segment = console->m_segment;
 }
-
 
 void BlueprintConsole::RecalculateOwnership()
 {
-    int teamCount[NUM_TEAMS];
-    memset( teamCount, 0, NUM_TEAMS*sizeof(int));
+  int teamCount[NUM_TEAMS];
+  memset(teamCount, 0, NUM_TEAMS * sizeof(int));
 
-    for( int i = 0; i < GetNumPorts(); ++i )
-    {
-        WorldObjectId id = GetPortOccupant(i);
-        if( id.IsValid() )
-        {
-            teamCount[id.GetTeamId()] ++;
-        }
-    }
+  for (int i = 0; i < GetNumPorts(); ++i)
+  {
+    WorldObjectId id = GetPortOccupant(i);
+    if (id.IsValid())
+      teamCount[id.GetTeamId()]++;
+  }
 
-    int winningTeam = -1;
-    for( int i = 0; i < NUM_TEAMS; ++i )
-    {
-        if( teamCount[i] > 2 && 
-            winningTeam == -1 )
-        {
-            winningTeam = i;
-        }
-        else if( winningTeam != -1 && 
-                 teamCount[i] > 2 && 
-                 teamCount[i] > teamCount[winningTeam] )
-        {
-            winningTeam = i;
-        }
-    }
+  int winningTeam = -1;
+  for (int i = 0; i < NUM_TEAMS; ++i)
+  {
+    if (teamCount[i] > 2 && winningTeam == -1)
+      winningTeam = i;
+    else if (winningTeam != -1 && teamCount[i] > 2 && teamCount[i] > teamCount[winningTeam])
+      winningTeam = i;
+  }
 
-    if( winningTeam == -1 )
-    {
-        SetTeamId(255);
-    }
-    else
-    {
-        SetTeamId(winningTeam);
-    }
+  if (winningTeam == -1)
+    SetTeamId(255);
+  else
+    SetTeamId(winningTeam);
 }
 
-
-void BlueprintConsole::Read( TextReader *_in, bool _dynamic )
+void BlueprintConsole::Read(TextReader* _in, bool _dynamic)
 {
-    BlueprintBuilding::Read( _in, _dynamic );
+  BlueprintBuilding::Read(_in, _dynamic);
 
-    m_segment = atoi( _in->GetNextToken() );
+  m_segment = atoi(_in->GetNextToken());
 }
 
-
-void BlueprintConsole::Write( TextWriter *_out )
+void BlueprintConsole::Write(TextWriter* _out)
 {
-    BlueprintBuilding::Write( _out );
+  BlueprintBuilding::Write(_out);
 
-    _out->printf( "%-8d", m_segment );
+  _out->printf("%-8d", m_segment);
 }
-    
 
 bool BlueprintConsole::Advance()
 {
-    RecalculateOwnership();
-    
-    bool infected = ( m_id.GetTeamId() == 1 );
-    bool clean = ( m_id.GetTeamId() == 0 );
-    
-    if( infected )  SendBlueprint( m_segment, true );
-    if( clean )     SendBlueprint( m_segment, false );
+  RecalculateOwnership();
 
-    return BlueprintBuilding::Advance();
+  bool infected = (m_id.GetTeamId() == 1);
+  bool clean = (m_id.GetTeamId() == 0);
+
+  if (infected)
+    SendBlueprint(m_segment, true);
+  if (clean)
+    SendBlueprint(m_segment, false);
+
+  return BlueprintBuilding::Advance();
 }
 
-
-void BlueprintConsole::Render( double _predictionTime )
+void BlueprintConsole::Render(float _predictionTime)
 {
-    BlueprintBuilding::Render( _predictionTime );
-    
-    Matrix34 mat( m_front, g_upVector, m_pos );
-    m_shape->Render( 0.0, mat );
-}
+  BlueprintBuilding::Render(_predictionTime);
 
+  Matrix34 mat(m_front, g_upVector, m_pos);
+  m_shape->Render(0.0, mat);
+}
 
 void BlueprintConsole::RenderPorts()
 {
-    for( int i = 0; i < GetNumPorts(); ++i )
+  for (int i = 0; i < GetNumPorts(); ++i)
+  {
+    Vector3 portPos;
+    Vector3 portFront;
+    GetPortPosition(i, portPos, portFront);
+
+    Vector3 portUp = g_upVector;
+    Matrix34 mat(portFront, portUp, portPos);
+
+    //
+    // Render the status light
+
+    float size = 6.0;
+    Vector3 camR = g_app->m_camera->GetRight() * size;
+    Vector3 camU = g_app->m_camera->GetUp() * size;
+
+    Vector3 statusPos = s_controlPadStatus->GetWorldMatrix(mat).pos;
+    statusPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(statusPos.x, statusPos.z);
+    statusPos.y += 5.0;
+
+    WorldObjectId occupantId = GetPortOccupant(i);
+    if (!occupantId.IsValid())
+      glColor4ub(150, 150, 150, 255);
+    else
     {
-        Vector3 portPos;
-        Vector3 portFront;
-        GetPortPosition( i, portPos, portFront );
-
-        Vector3 portUp = g_upVector;
-        Matrix34 mat( portFront, portUp, portPos );
-         
-        //
-        // Render the status light
-
-        double size = 6.0;
-        Vector3 camR = g_app->m_camera->GetRight() * size;
-        Vector3 camU = g_app->m_camera->GetUp() * size;
-
-        Vector3 statusPos = s_controlPadStatus->GetWorldMatrix( mat ).pos;
-        statusPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(statusPos.x, statusPos.z);
-        statusPos.y += 5.0;
-        
-        WorldObjectId occupantId = GetPortOccupant(i);
-        if( !occupantId.IsValid() ) 
-        {
-            glColor4ub( 150, 150, 150, 255 );
-        }
-        else
-        {
-            RGBAColour teamColour = g_app->m_location->m_teams[occupantId.GetTeamId()]->m_colour;
-            glColor4ubv( teamColour.GetData() );
-        }
-
-        glDisable       ( GL_CULL_FACE );
-        glEnable        ( GL_TEXTURE_2D );
-        glBindTexture   ( GL_TEXTURE_2D, g_app->m_resource->GetTexture( "textures/starburst.bmp" ) );
-        glDepthMask     ( false );
-        glEnable        ( GL_BLEND );
-        glBlendFunc     ( GL_SRC_ALPHA, GL_ONE );
-        glBegin( GL_QUADS );
-            glTexCoord2i( 0, 0 );           glVertex3dv( (statusPos - camR - camU).GetData() );
-            glTexCoord2i( 1, 0 );           glVertex3dv( (statusPos + camR - camU).GetData() );
-            glTexCoord2i( 1, 1 );           glVertex3dv( (statusPos + camR + camU).GetData() );
-            glTexCoord2i( 0, 1 );           glVertex3dv( (statusPos - camR + camU).GetData() );
-        glEnd();
-        glBlendFunc     ( GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA );
-        glDisable       ( GL_BLEND );
-        glDepthMask     ( true );
-        glDisable       ( GL_TEXTURE_2D );
-        glEnable        ( GL_CULL_FACE );
-
+      RGBAColour teamColour = g_app->m_location->m_teams[occupantId.GetTeamId()]->m_colour;
+      glColor4ubv(teamColour.GetData());
     }
-}
 
+    glDisable(GL_CULL_FACE);
+    glEnable(GL_TEXTURE_2D);
+    glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/starburst.bmp"));
+    glDepthMask(false);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+    glBegin(GL_QUADS);
+    glTexCoord2i(0, 0);
+    glVertex3dv((statusPos - camR - camU).GetData());
+    glTexCoord2i(1, 0);
+    glVertex3dv((statusPos + camR - camU).GetData());
+    glTexCoord2i(1, 1);
+    glVertex3dv((statusPos + camR + camU).GetData());
+    glTexCoord2i(0, 1);
+    glVertex3dv((statusPos - camR + camU).GetData());
+    glEnd();
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDisable(GL_BLEND);
+    glDepthMask(true);
+    glDisable(GL_TEXTURE_2D);
+    glEnable(GL_CULL_FACE);
+  }
+}
 
 // ============================================================================
 
-
 BlueprintRelay::BlueprintRelay()
-:   BlueprintBuilding(),
-    m_altitude(400.0)
+  : BlueprintBuilding(),
+    m_altitude(400.0f)
 {
-    m_type = Building::TypeBlueprintRelay;
+  m_type = TypeBlueprintRelay;
 
-    SetShape( g_app->m_resource->GetShape( "blueprintrelay.shp" ) );
+  SetShape(g_app->m_resource->GetShape("blueprintrelay.shp"));
 }
 
-
-void BlueprintRelay::Initialise( Building *_template )
+void BlueprintRelay::Initialise(Building* _template)
 {
-    BlueprintBuilding::Initialise( _template );
+  BlueprintBuilding::Initialise(_template);
 
-    BlueprintRelay *blueprintRelay = (BlueprintRelay *) _template;
-    m_altitude = blueprintRelay->m_altitude;
+  auto blueprintRelay = static_cast<BlueprintRelay*>(_template);
+  m_altitude = blueprintRelay->m_altitude;
 
-    m_pos.y = m_altitude;    
-    Matrix34 mat( m_front, m_up, m_pos );
-    m_centrePos = m_shape->CalculateCentre( mat );        
+  m_pos.y = m_altitude;
+  Matrix34 mat(m_front, m_up, m_pos);
+  m_centrePos = m_shape->CalculateCentre(mat);
 }
 
-
-void BlueprintRelay::SetDetail( int _detail )
+void BlueprintRelay::SetDetail(int _detail)
 {
-    m_pos.y = m_altitude;
+  m_pos.y = m_altitude;
 
-    Matrix34 mat( m_front, m_up, m_pos );
-    m_centrePos = m_shape->CalculateCentre( mat );        
-    m_radius = m_shape->CalculateRadius( mat, m_centrePos );
+  Matrix34 mat(m_front, m_up, m_pos);
+  m_centrePos = m_shape->CalculateCentre(mat);
+  m_radius = m_shape->CalculateRadius(mat, m_centrePos);
 }
-
 
 bool BlueprintRelay::Advance()
 {
-    double ourTime = g_gameTime + m_id.GetUniqueId() + m_id.GetIndex();
+  float ourTime = g_gameTime + m_id.GetUniqueId() + m_id.GetIndex();
 
-    Vector3 oldPos = m_pos;
+  Vector3 oldPos = m_pos;
 
-    m_pos.x += sin( ourTime/1.5 ) * 1.0;
-    m_pos.y += sin( ourTime/1.3 ) * 1.0;
-    m_pos.z += cos( ourTime/1.7 ) * 1.0;
+  m_pos.x += sin(ourTime / 1.5) * 1.0;
+  m_pos.y += sin(ourTime / 1.3) * 1.0;
+  m_pos.z += cos(ourTime / 1.7) * 1.0;
 
-    m_vel = ( m_pos - oldPos ) / SERVER_ADVANCE_PERIOD;
+  m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
 
-    m_centrePos = m_pos;
-    
-    return BlueprintBuilding::Advance();
+  m_centrePos = m_pos;
+
+  return BlueprintBuilding::Advance();
 }
 
-
-void BlueprintRelay::Render( double _predictionTime )
+void BlueprintRelay::Render(float _predictionTime)
 {
-    BlueprintBuilding::Render( _predictionTime );
+  BlueprintBuilding::Render(_predictionTime);
 
-    if( g_app->m_editing )
-    {
-        m_pos.y = m_altitude;    
-    }
+  if (g_app->m_editing)
+    m_pos.y = m_altitude;
 }
 
-
-void BlueprintRelay::Read( TextReader *_in, bool _dynamic )
+void BlueprintRelay::Read(TextReader* _in, bool _dynamic)
 {
-    BlueprintBuilding::Read( _in, _dynamic );
+  BlueprintBuilding::Read(_in, _dynamic);
 
-    m_altitude = atof( _in->GetNextToken() );
+  m_altitude = atof(_in->GetNextToken());
 }
 
-
-void BlueprintRelay::Write( TextWriter *_out )
+void BlueprintRelay::Write(TextWriter* _out)
 {
-    BlueprintBuilding::Write( _out );
+  BlueprintBuilding::Write(_out);
 
-    _out->printf( "%-2.2f", m_altitude );
+  _out->printf("%-2.2f", m_altitude);
 }

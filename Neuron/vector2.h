@@ -5,53 +5,47 @@ class Vector3;
 
 class Vector2
 {
-private:
-	bool Compare(Vector2 const &b) const;
+  bool Compare(const Vector2& b) const;
 
-public:
-	double x, y;
+  public:
+    float x, y;
 
-	Vector2();
-	Vector2(Vector3 const &);
-	Vector2(double _x, double _y);
+    Vector2();
+    Vector2(const Vector3&);
+    Vector2(float _x, float _y);
 
-	void	Zero();
-    void	Set	(double _x, double _y);
+    void Zero();
+    void Set(float _x, float _y);
 
-	double	operator ^ (Vector2 const &b) const;	// Cross product
-	double   operator * (Vector2 const &b) const;	// Dot product
+    float operator ^(const Vector2& b) const;	// Cross product
+    float operator *(const Vector2& b) const;	// Dot product
 
-	Vector2 operator - () const;					// Negate
-	Vector2 operator + (Vector2 const &b) const;
-	Vector2 operator - (Vector2 const &b) const;
-	Vector2 operator * (double const b) const;		// Scale
-	Vector2 operator / (double const b) const;
+    Vector2 operator -() const;					// Negate
+    Vector2 operator +(const Vector2& b) const;
+    Vector2 operator -(const Vector2& b) const;
+    Vector2 operator *(float b) const;		// Scale
+    Vector2 operator /(float b) const;
 
-    void	operator = (Vector2 const &b);
-    void	operator = (Vector3 const &b);
-	void	operator *= (double const b);
-	void	operator /= (double const b);
-	void	operator += (Vector2 const &b);
-	void	operator -= (Vector2 const &b);
+    void operator =(const Vector2& b);
+    void operator =(const Vector3& b);
+    void operator *=(float b);
+    void operator /=(float b);
+    void operator +=(const Vector2& b);
+    void operator -=(const Vector2& b);
 
-	bool operator == (Vector2 const &b) const;		// Uses FLT_EPSILON
-	bool operator != (Vector2 const &b) const;		// Uses FLT_EPSILON
+    bool operator ==(const Vector2& b) const;		// Uses FLT_EPSILON
+    bool operator !=(const Vector2& b) const;		// Uses FLT_EPSILON
 
-	Vector2 const &Normalise();
-	void	SetLength		(double _len);
-	
-    double	Mag				() const;
-	double	MagSquared		() const;
+    const Vector2& Normalise();
+    void SetLength(float _len);
 
-	double  *GetData			();
+    float Mag() const;
+    float MagSquared() const;
+
+    float* GetData();
 };
 
-
-// Operator * between double and Vector2
-inline Vector2 operator * (	double _scale, Vector2 const &_v )
-{
-	return _v * _scale;
-}
-
+// Operator * between float and Vector2
+inline Vector2 operator *(float _scale, const Vector2& _v) { return _v * _scale; }
 
 #endif

@@ -1,10 +1,8 @@
 #ifndef _included_mapcrc_h
 #define _included_mapcrc_h
 
-
 // Auto-generated IDs for each map.
 // DO NOT MODIFY
-
 
 #define   MAPID_LEVEL_ENUM                               0x95ed5f58
 #define   MAPID_MAP_BIOSPHERE                            0x8c305f50
@@ -93,6 +91,5 @@
 #define   MAPID_MP_TANKBATTLE_2P                         0x840ab50d
 #define   MAPID_MP_TANKBATTLE_3P                         0x2b3a6c4c
 #define   MAPID_MP_TANKBATTLE_4P                         0x43fa87ed
-
 
 #endif

@@ -1,33 +1,30 @@
-
 #ifndef _included_clonelab_h
 #define _included_clonelab_h
 
+#include "ai.h"
 #include "building.h"
 #include "incubator.h"
-#include "ai.h"
 
-class CloneLab: public Incubator
+class CloneLab : public Incubator
 {
-public:
-    AITarget    *m_aiTarget;
-    int         m_startingSpirits;
-    
-public:
+  public:
+    AITarget* m_aiTarget;
+    int m_startingSpirits;
+
     CloneLab();
-    ~CloneLab();
+    ~CloneLab() override;
 
-    void Initialise     ( Building *_template );
+    void Initialise(Building* _template) override;
     void InitialiseAITarget();
-    
-    bool Advance        ();
-    
-    void RenderPorts    ();
 
-    void Read           ( TextReader *_in, bool _dynamic );     
-    void Write          ( TextWriter *_out );
+    bool Advance() override;
+
+    void RenderPorts() override;
+
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 
     void RecalculateOwnership();
 };
-
 
 #endif

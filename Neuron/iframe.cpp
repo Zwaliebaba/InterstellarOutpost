@@ -90,11 +90,11 @@ class IFrameEntity
 {
   public:
     Vector3 m_pos, m_vel, m_front, m_up, m_centre;
-    double m_radius;
+    float m_radius;
     WorldObjectId m_id;
 
     IFrameEntity()
-      : m_radius(0.0) {}
+      : m_radius(0.0f) {}
 };
 
 struct IFrameUnit
@@ -121,10 +121,10 @@ struct IFrameTeam
 struct IFrameWorld
 {
   int m_sequenceId;
-  double m_networkTime;
+  float m_networkTime;
   IFrameTeam m_team[NUM_TEAMS];
   DArray<IFrameEntity*> m_lasers, m_effects, m_buildings;
-  double m_syncRand;
+  float m_syncRand;
 };
 
 bool Different(const IFrameEntity& _a, const IFrameEntity& _b)
@@ -321,7 +321,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
   // Random value
   ReadTag(_input, "RandValue");
 
-  double syncRand;
+  float syncRand;
   ReadNetworkValue(_input, syncRand);
   _world.m_syncRand = syncRand;
 }

@@ -14,12 +14,10 @@
  *	    Basic Stuff
  */
 
-
 #define     PREFS_NETWORKCLIENTPORT                 "NetworkClientPort"
 #define     PREFS_NETWORKSERVERPORT                 "NetworkServerPort"
 #define     PREFS_NETWORKUSEPORTFORWARDING          "NetworkUsePortForwarding"
 #define     PREFS_NETWORKTRACKSYNCRAND              "NetworkTrackSynchronisation"
-
 
 /*
  *      All DARWINIA network messages should 
@@ -28,18 +26,14 @@
  *
  */
 
-
 #define     NET_DARWINIA_MESSAGE                      "ba"
 #define     NET_DARWINIA_COMMAND                      "bb"
-
-
 
 /*
  *      CLIENT TO SERVER
  *      Commands
  *
  */
-
 
 #define     NET_DARWINIA_CLIENT_JOIN					"ca"
 #define     NET_DARWINIA_CLIENT_LEAVE					"cb"
@@ -144,7 +138,6 @@
 #define     NET_DARWINIA_PREVUPDATE						"en"
 #define     NET_DARWINIA_NUMEMPTYUPDATES				"eo"
 
-
 #define     NET_DARWINIA_SEQID							"ep"
 #define     NET_DARWINIA_LASTSEQID						"eq"
 #define		NET_DARWINIA_XUID							"er"
@@ -157,7 +150,6 @@
 
 #define    NET_DARWINIA_SET_PLAYERACHIEVEMENTS			"ey"
 #define	   NET_DARWINIA_PLAYERACHIEVEMENTS				"ez"
-
 
 /*
  *		FTP MANAGER
@@ -194,7 +186,6 @@
 #define		NET_DARWINIA_GAMEOPTION_VERSION				"hi"
 #define		NET_DARWINIA_GAMEOPTION_PDLC_BITMASK		"hj"
 #define     NET_DARWINIA_JOIN_VIA_INVITE                "hk"
-
 
 #define		GAMEOPTION_GAME_TYPE						0
 #define		GAMEOPTION_GAME_PARAM						1

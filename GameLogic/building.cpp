@@ -1,81 +1,71 @@
 #include "pch.h"
-
-#include <math.h>
-
-#include "debug_render.h"
-#include "debug_utils.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "matrix34.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_file_writer.h"
-#include "text_renderer.h"
-#include "text_stream_readers.h"
-
-#include "app.h"
-#include "camera.h"
-#include "entity_grid.h"
-#include "explosion.h"
-#include "globals.h"
-#include "location.h"
-#include "obstruction_grid.h"
-#include "particle_system.h"
-#include "renderer.h"
-#include "team.h"
-#include "unit.h"
-
-#include "soundsystem.h"
-
-#include "clienttoserver.h"
-
 #include "building.h"
 #include "ai.h"
 #include "aiobjective.h"
 #include "anthill.h"
+#include "app.h"
 #include "blueprintstore.h"
 #include "bridge.h"
-#include "carryablebuilding.h"
+#include "camera.h"
 #include "cave.h"
 #include "chess.h"
+#include "clienttoserver.h"
 #include "clonelab.h"
 #include "constructionyard.h"
 #include "controlstation.h"
 #include "controltower.h"
 #include "crate.h"
 #include "darwinian.h"
+#include "debug_render.h"
+#include "debug_utils.h"
+#include "entity_grid.h"
 #include "eruptionmarker.h"
+#include "explosion.h"
 #include "factory.h"
 #include "feedingtube.h"
 #include "generator.h"
 #include "generichub.h"
+#include "globals.h"
 #include "goddish.h"
 #include "gunturret.h"
 #include "incubator.h"
 #include "jumppad.h"
+#include "language_table.h"
 #include "laserfence.h"
 #include "library.h"
+#include "location.h"
+#include "math_utils.h"
+#include "matrix34.h"
 #include "mine.h"
 #include "multiwiniazone.h"
+#include "obstruction_grid.h"
+#include "particle_system.h"
 #include "portal.h"
 #include "powerstation.h"
+#include "preferences.h"
+#include "profiler.h"
 #include "pulsebomb.h"
 #include "radardish.h"
+#include "random_number.h"
+#include "renderer.h"
 #include "researchitem.h"
+#include "resource.h"
 #include "restrictionzone.h"
 #include "rocket.h"
 #include "safearea.h"
 #include "scripttrigger.h"
+#include "shape.h"
 #include "smokemarker.h"
+#include "soundsystem.h"
 #include "spam.h"
 #include "spawnpoint.h"
 #include "spiritreceiver.h"
 #include "staticshape.h"
 #include "statue.h"
 #include "switch.h"
+#include "team.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
 #include "tree.h"
 #include "triffid.h"
 #include "trunkport.h"
@@ -90,10 +80,10 @@ std::vector<WorldObjectId> Building::s_neighbours;
 
 Building::Building()
   : m_front(1, 0, 0),
-    m_timeOfDeath(-1.0),
+    m_timeOfDeath(-1.0f),
     m_dynamic(false),
     m_isGlobal(false),
-    m_radius(13.0),
+    m_radius(13.0f),
     m_destroyed(false),
     m_shape(nullptr)
 {
@@ -105,7 +95,7 @@ Building::Building()
     constexpr char controlPadStatusName[] = "MarkerStatus";
     s_controlPadStatus = s_controlPad->m_rootFragment->LookupMarker(controlPadStatusName);
     ASSERT_TEXT(s_controlPadStatus, "Building: Can't get Marker(%s) from shape(%s), probably a corrupted file\n",
-                     controlPadStatusName, s_controlPad->m_name);
+                controlPadStatusName, s_controlPad->m_name);
   }
 
   if (g_app->IsSinglePlayer())
@@ -223,7 +213,7 @@ void Building::SetShapePorts(ShapeFragment* _fragment)
       auto port = NEW BuildingPort();
       port->m_marker = marker;
       port->m_mat = marker->GetWorldMatrix(buildingMat);
-      port->m_mat.pos = PushFromBuilding(port->m_mat.pos, 5.0);
+      port->m_mat.pos = PushFromBuilding(port->m_mat.pos, 5.0f);
       port->m_mat.pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(port->m_mat.pos.x, port->m_mat.pos.z);
 
       for (int t = 0; t < NUM_TEAMS; ++t)
@@ -243,7 +233,7 @@ void Building::SetShapePorts(ShapeFragment* _fragment)
   }
 }
 
-void Building::Reprogram(double _complete) {}
+void Building::Reprogram(float _complete) {}
 
 void Building::ReprogramComplete()
 {
@@ -270,7 +260,7 @@ void Building::SetTeamId(int _teamId)
   }
 }
 
-Vector3 Building::PushFromBuilding(const Vector3& pos, double _radius)
+Vector3 Building::PushFromBuilding(const Vector3& pos, float _radius)
 {
   START_PROFILE("PushFromBuilding");
 
@@ -282,7 +272,7 @@ Vector3 Building::PushFromBuilding(const Vector3& pos, double _radius)
 
   if (hit)
   {
-    Vector3 pushForce = (m_pos - result).SetLength(2.0);
+    Vector3 pushForce = (m_pos - result).SetLength(2.0f);
     while (DoesSphereHit(result, _radius))
       result -= pushForce;
   }
@@ -296,14 +286,14 @@ bool Building::IsInView() { return (g_app->m_camera->SphereInViewFrustum(m_centr
 
 bool Building::PerformDepthSort(Vector3& _centrePos) { return false; }
 
-void Building::Render(double predictionTime)
+void Building::Render(float predictionTime)
 {
 #ifdef DEBUG_RENDER_ENABLED
   if (g_app->m_editing)
   {
     Vector3 pos(m_pos);
     pos.y += 5.0;
-    RenderArrow(pos, pos + m_front * 20.0, 4.0);
+    RenderArrow(pos, pos + m_front * 20.0, 4.0f);
   }
 #endif
 
@@ -316,7 +306,7 @@ void Building::Render(double predictionTime)
   }
 }
 
-void Building::RenderAlphas(double predictionTime)
+void Building::RenderAlphas(float predictionTime)
 {
   RenderLights();
   RenderPorts();
@@ -344,7 +334,7 @@ void Building::RenderLights()
         Matrix34 worldMat = marker->GetWorldMatrix(rootMat);
         Vector3 lightPos = worldMat.pos;
 
-        double signalSize = 6.0;
+        float signalSize = 6.0;
         Vector3 camR = g_app->m_camera->GetRight();
         Vector3 camU = g_app->m_camera->GetUp();
 
@@ -365,15 +355,15 @@ void Building::RenderLights()
 
         for (int i = 0; i < 10; ++i)
         {
-          double size = signalSize * static_cast<double>(i) / 10.0;
+          float size = signalSize * static_cast<float>(i) / 10.0;
           glBegin(GL_QUADS);
-          glTexCoord2f(0.0, 0.0);
+          glTexCoord2f(0.0, 0.0f);
           glVertex3dv((lightPos - camR * size - camU * size).GetData());
-          glTexCoord2f(1.0, 0.0);
+          glTexCoord2f(1.0, 0.0f);
           glVertex3dv((lightPos + camR * size - camU * size).GetData());
-          glTexCoord2f(1.0, 1.0);
+          glTexCoord2f(1.0, 1.0f);
           glVertex3dv((lightPos + camR * size + camU * size).GetData());
-          glTexCoord2f(0.0, 1.0);
+          glTexCoord2f(0.0, 1.0f);
           glVertex3dv((lightPos - camR * size + camU * size).GetData());
           glEnd();
         }
@@ -465,7 +455,7 @@ void Building::RenderPorts()
     //
     // Render the status light
 
-    double size = 6.0;
+    float size = 6.0;
 
     Vector3 camR = g_app->m_camera->GetRight() * size;
     Vector3 camU = g_app->m_camera->GetUp() * size;
@@ -473,9 +463,9 @@ void Building::RenderPorts()
     Vector3 statusPos = s_controlPadStatus->GetWorldMatrix(mat).pos;
 
     if (GetPortOccupant(i).IsValid())
-      glColor4f(0.3, 1.0, 0.3, 1.0);
+      glColor4f(0.3, 1.0, 0.3, 1.0f);
     else
-      glColor4f(1.0, 0.3, 0.3, 1.0);
+      glColor4f(1.0, 0.3, 0.3, 1.0f);
 
     glDisable(GL_CULL_FACE);
     glEnable(GL_TEXTURE_2D);
@@ -535,9 +525,9 @@ void Building::RenderLink()
 #endif
 }
 
-void Building::Damage(double _damage) { g_app->m_soundSystem->TriggerBuildingEvent(this, "Damage"); }
+void Building::Damage(float _damage) { g_app->m_soundSystem->TriggerBuildingEvent(this, "Damage"); }
 
-void Building::Destroy(double _intensity)
+void Building::Destroy(float _intensity)
 {
   m_destroyed = true;
 
@@ -545,21 +535,21 @@ void Building::Destroy(double _intensity)
   for (int i = 0; i < 3; ++i)
     g_explosionManager.AddExplosion(m_shape, mat);
 
-  g_app->m_location->Bang(m_pos, _intensity, _intensity / 4.0);
+  g_app->m_location->Bang(m_pos, _intensity, _intensity / 4.0f);
 
   g_app->m_soundSystem->TriggerBuildingEvent(this, "Explode");
 
-  for (int i = 0; i < static_cast<int>(_intensity / 4.0); ++i)
+  for (int i = 0; i < static_cast<int>(_intensity / 4.0f); ++i)
   {
-    Vector3 vel(0.0, 0.0, 0.0);
-    vel.x += syncsfrand(100.0);
-    vel.y += syncsfrand(100.0);
-    vel.z += syncsfrand(100.0);
-    g_app->m_particleSystem->CreateParticle(m_pos, vel, Particle::TypeExplosionCore, 100.0);
+    Vector3 vel(0.0, 0.0, 0.0f);
+    vel.x += syncsfrand(100.0f);
+    vel.y += syncsfrand(100.0f);
+    vel.z += syncsfrand(100.0f);
+    g_app->m_particleSystem->CreateParticle(m_pos, vel, Particle::TypeExplosionCore, 100.0f);
   }
 }
 
-bool Building::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* norm)
+bool Building::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
   if (m_shape)
   {
@@ -570,7 +560,7 @@ bool Building::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, doub
   return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
 }
 
-bool Building::DoesSphereHit(const Vector3& _pos, double _radius)
+bool Building::DoesSphereHit(const Vector3& _pos, float _radius)
 {
   if (m_shape)
   {
@@ -578,7 +568,7 @@ bool Building::DoesSphereHit(const Vector3& _pos, double _radius)
     Matrix34 transform(m_front, m_up, m_pos);
     return m_shape->SphereHit(&sphere, transform);
   }
-  double distance = (_pos - m_pos).Mag();
+  float distance = (_pos - m_pos).Mag();
   return (distance <= _radius + m_radius);
 }
 
@@ -604,8 +594,10 @@ int Building::GetNumPortsOccupied()
 {
   int result = 0;
   for (int i = 0; i < GetNumPorts(); ++i)
+  {
     if (GetPortOccupant(i).IsValid())
       result++;
+  }
   return result;
 }
 
@@ -1077,15 +1069,6 @@ void Building::GetTypeNameTranslated(int _type, UnicodeString& _dest)
     _dest = LANGUAGEPHRASE(stringId);
   else
     _dest = UnicodeString(typeName);
-}
-
-void Building::ListSoundEvents(LList<char*>* _list)
-{
-  _list->PutData("Create");
-  _list->PutData("Reprogramming");              // Remove me
-  _list->PutData("ReprogramComplete");
-  _list->PutData("ChangeTeam");
-  _list->PutData("Damage");
 }
 
 char* Building::LogState(const char* _message)

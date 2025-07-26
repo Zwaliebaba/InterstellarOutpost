@@ -104,7 +104,7 @@ class TaskSource
 {
   public:
     int m_taskId;
-    double m_timer;
+    float m_timer;
     int m_source;               // 0=crate, 1=reinforcement, 2=retribution
     float m_rotation;
 
@@ -126,7 +126,7 @@ class TaskManager
     bool m_verifyTargetting;
 
     int m_mostRecentTaskId;
-    double m_mostRecentTaskIdTimer;
+    float m_mostRecentTaskIdTimer;
     bool m_blockMostRecentPopup;
 
     DArray<TaskSource*> m_recentTasks;

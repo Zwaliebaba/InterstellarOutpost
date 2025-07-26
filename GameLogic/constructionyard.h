@@ -1,9 +1,7 @@
-
 #ifndef _included_constructionyard_h
 #define _included_constructionyard_h
 
 #include "building.h"
-
 
 // ****************************************************************************
 // Class ConstructionYard
@@ -14,29 +12,29 @@
 
 class ConstructionYard : public Building
 {
-protected:   
-    Shape           *m_rung;
-    Shape           *m_primitive;
-    ShapeMarker     *m_primitives[YARD_NUMPRIMITIVES];
-    ShapeMarker     *m_rungSpikes[YARD_NUMRUNGSPIKES];
+  protected:
+    Shape* m_rung;
+    Shape* m_primitive;
+    ShapeMarker* m_primitives[YARD_NUMPRIMITIVES];
+    ShapeMarker* m_rungSpikes[YARD_NUMRUNGSPIKES];
 
-    int     m_numPrimitives;
-    int     m_numSurges;
-    int     m_numTanksProduced;
-    double   m_fractionPopulated;
-    double   m_timer;
-    
-    double   m_alpha;
+    int m_numPrimitives;
+    int m_numSurges;
+    int m_numTanksProduced;
+    float m_fractionPopulated;
+    float m_timer;
 
-    bool    IsPopulationLocked();                       // Are there too many tanks already
-    
-public:
+    float m_alpha;
+
+    bool IsPopulationLocked();                       // Are there too many tanks already
+
+  public:
     ConstructionYard();
 
-    bool Advance();
-    
-    void Render         ( double _predictionTime );
-    void RenderAlphas   ( double _predictionTime );
+    bool Advance() override;
+
+    void Render(float _predictionTime) override;
+    void RenderAlphas(float _predictionTime) override;
 
     Matrix34 GetRungMatrix1();
     Matrix34 GetRungMatrix2();
@@ -44,8 +42,6 @@ public:
     bool AddPrimitive();
     void AddPowerSurge();
 };
-
-
 
 // ****************************************************************************
 // Class DisplayScreen
@@ -55,16 +51,14 @@ public:
 
 class DisplayScreen : public Building
 {
-protected:    
-    Shape       *m_armour;
-    ShapeMarker *m_rays[DISPLAYSCREEN_NUMRAYS];    
+  protected:
+    Shape* m_armour;
+    ShapeMarker* m_rays[DISPLAYSCREEN_NUMRAYS];
 
-public:
+  public:
     DisplayScreen();
 
-    void RenderAlphas       ( double _predictionTime );	
-
+    void RenderAlphas(float _predictionTime) override;
 };
-
 
 #endif

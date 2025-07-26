@@ -3,19 +3,17 @@
 
 class MultiwiniaModeButton : public GameMenuButton
 {
-public:
-    MultiwiniaModeButton( char *_iconName )
-    :   GameMenuButton( _iconName )
-    {
-    }
+  public:
+    MultiwiniaModeButton(char* _iconName)
+      : GameMenuButton(_iconName) {}
 
     void MouseUp()
     {
-        GameMenuButton::MouseUp();
+      GameMenuButton::MouseUp();
 
-        ((GameMenuWindow *) m_parent)->m_newPage = GameMenuWindow::PageGameSelect;
-		g_app->StartMultiPlayerServer();	// TODO Remove me
-        ((GameMenuWindow *) m_parent)->m_singlePlayer = false;
+      static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageGameSelect;
+      g_app->StartMultiPlayerServer();	// TODO Remove me
+      static_cast<GameMenuWindow*>(m_parent)->m_singlePlayer = false;
     }
 };
 

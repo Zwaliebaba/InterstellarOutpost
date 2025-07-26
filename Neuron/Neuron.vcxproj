@@ -30,7 +30,7 @@
     <ClCompile Include="debug_utils.cpp" />
     <ClCompile Include="directory.cpp" />
     <ClCompile Include="eclbutton.cpp" />
-    <ClCompile Include="eclipse.cpp" />
+    <ClCompile Include="Canvas.cpp" />
     <ClCompile Include="eclwindow.cpp" />
     <ClCompile Include="eventhandler.cpp" />
     <ClCompile Include="filecrc.cpp" />
@@ -57,10 +57,8 @@
     <ClCompile Include="inputfilter.cpp" />
     <ClCompile Include="inputfiltermanager.cpp" />
     <ClCompile Include="inputfilterspec.cpp" />
-    <ClCompile Include="inputfilter_withdelta.cpp" />
     <ClCompile Include="inputspec.cpp" />
     <ClCompile Include="input_types.cpp" />
-    <ClCompile Include="invert_matrix.cpp" />
     <ClCompile Include="keynames.cpp" />
     <ClCompile Include="language_table.cpp" />
     <ClCompile Include="matchmaker.cpp" />
@@ -95,7 +93,6 @@
     <ClCompile Include="preferences.cpp" />
     <ClCompile Include="profiler.cpp" />
     <ClCompile Include="random_number.cpp" />
-    <ClCompile Include="render_utils.cpp" />
     <ClCompile Include="resource.cpp" />
     <ClCompile Include="rgb_colour.cpp" />
     <ClCompile Include="runnable.cpp" />
@@ -167,7 +164,7 @@
     <ClInclude Include="directory.h" />
     <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="eclbutton.h" />
-    <ClInclude Include="eclipse.h" />
+    <ClInclude Include="Canvas.h" />
     <ClInclude Include="eclwindow.h" />
     <ClInclude Include="eventhandler.h" />
     <ClInclude Include="fast_darray.h" />
@@ -176,7 +173,6 @@
     <ClInclude Include="filesys_utils.h" />
     <ClInclude Include="file_paths.h" />
     <ClInclude Include="FixedPipeline.h" />
-    <ClInclude Include="float_vector3.h" />
     <ClInclude Include="ftp_manager.h" />
     <ClInclude Include="generic.h" />
     <ClInclude Include="hash.h" />
@@ -199,11 +195,9 @@
     <ClInclude Include="inputfilter.h" />
     <ClInclude Include="inputfiltermanager.h" />
     <ClInclude Include="inputfilterspec.h" />
-    <ClInclude Include="inputfilter_withdelta.h" />
     <ClInclude Include="inputspec.h" />
     <ClInclude Include="inputspeclist.h" />
     <ClInclude Include="input_types.h" />
-    <ClInclude Include="invert_matrix.h" />
     <ClInclude Include="keydefs.h" />
     <ClInclude Include="keynames.h" />
     <ClInclude Include="language_table.h" />
@@ -248,7 +242,6 @@
     <ClInclude Include="presized_array.h" />
     <ClInclude Include="profiler.h" />
     <ClInclude Include="random_number.h" />
-    <ClInclude Include="render_utils.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="rgb_colour.h" />
     <ClInclude Include="runnable.h" />

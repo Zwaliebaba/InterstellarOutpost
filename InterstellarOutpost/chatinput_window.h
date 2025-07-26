@@ -4,18 +4,16 @@
 #include "darwinia_window.h"
 #include "input_field.h"
 
-
 class ChatInputWindow : public DarwiniaWindow
 {
-public:
-    char    m_currentChatMessage[256];
+  public:
+    char m_currentChatMessage[256];
 
-public:
     ChatInputWindow();
 
-    void Create();
-    void Render(bool _hasFocus );
-    void Update();
+    void Create() override;
+    void Render(bool _hasFocus) override;
+    void Update() override;
 
     static bool IsChatVisible();
     static void CloseChat();
@@ -23,15 +21,13 @@ public:
 
 class ChatInputField : public InputField
 {
-public:
+  public:
     ChatInputField()
-    :   InputField()
-    {
-    }
+      : InputField() {}
 
-    void MouseUp();
-    void Render( int _realX, int _realY, bool highlighted, bool clicked );
-    void Keypress( int _keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii );
+    void MouseUp() override;
+    void Render(int _realX, int _realY, bool highlighted, bool clicked) override;
+    void Keypress(int _keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii) override;
 };
 
 #endif

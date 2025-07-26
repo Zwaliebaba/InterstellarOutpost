@@ -1,4 +1,3 @@
-
 #ifndef _included_sporegenerator_h
 #define _included_sporegenerator_h
 
@@ -6,52 +5,47 @@
 
 #define SPOREGENERATOR_NUMTAILS 4
 
-
 class SporeGenerator : public Entity
 {
-public:    
-    double       m_retargetTimer;
-    double       m_eggTimer;
-    Vector3     m_targetPos;
-    int         m_spiritId;
-    
-protected:    
-    bool    SearchForRandomPos      ();
-    bool    SearchForSpirits        ();
+  public:
+    float m_retargetTimer;
+    float m_eggTimer;
+    Vector3 m_targetPos;
+    int m_spiritId;
 
-    bool    AdvanceToTargetPosition ();                
-    bool    AdvanceIdle             ();
-    bool    AdvanceEggLaying        ();
-    bool    AdvancePanic            ();
-    
-    void    RenderTail( Vector3 const &_from, Vector3 const &_to, double _size );
+  protected:
+    bool SearchForRandomPos();
+    bool SearchForSpirits();
 
-protected:    
-    ShapeMarker     *m_eggMarker;
-    ShapeMarker     *m_tail[SPOREGENERATOR_NUMTAILS];
+    bool AdvanceToTargetPosition();
+    bool AdvanceIdle();
+    bool AdvanceEggLaying();
+    bool AdvancePanic();
+
+    void RenderTail(const Vector3& _from, const Vector3& _to, float _size);
+
+    ShapeMarker* m_eggMarker;
+    ShapeMarker* m_tail[SPOREGENERATOR_NUMTAILS];
 
     enum
     {
-        StateIdle,
-        StateEggLaying,
-        StatePanic
+      StateIdle,
+      StateEggLaying,
+      StatePanic
     };
+
     int m_state;
 
-public:
+  public:
     SporeGenerator();
 
-    void Begin          ();
-    bool Advance        ( Unit *_unit );
-    bool ChangeHealth   ( int _amount, int _damageType );
+    void Begin() override;
+    bool Advance(Unit* _unit) override;
+    bool ChangeHealth(int _amount, int _damageType) override;
 
-    bool IsInView           ();
-    void Render             ( double _predictionTime );
-    bool RenderPixelEffect  ( double _predictionTime );
-
-    void ListSoundEvents    ( LList<char *> *_list );
+    bool IsInView() override;
+    void Render(float _predictionTime) override;
+    bool RenderPixelEffect(float _predictionTime) override;
 };
-
-
 
 #endif

@@ -17,9 +17,9 @@
 
 JumpPad::JumpPad()
   : Building(),
-    m_force(0.0),
-    m_angle(0.0),
-    m_launchTimer(0.0) { m_type = TypeJumpPad; }
+    m_force(0.0f),
+    m_angle(0.0f),
+    m_launchTimer(0.0f) { m_type = TypeJumpPad; }
 
 void JumpPad::Initialise(Building* _template)
 {
@@ -32,7 +32,7 @@ void JumpPad::Initialise(Building* _template)
 bool JumpPad::Advance()
 {
   m_launchTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_launchTimer <= 0.0)
+  if (m_launchTimer <= 0.0f)
   {
     m_launchTimer = 0.3;
 
@@ -60,9 +60,9 @@ bool JumpPad::Advance()
   return false;
 }
 
-void JumpPad::Render(double _predictionTime) {}
+void JumpPad::Render(float _predictionTime) {}
 
-void JumpPad::RenderAlphas(double _predictionTime)
+void JumpPad::RenderAlphas(float _predictionTime)
 {
   float c = 255.0f * (0.3f + abs(sinf(g_gameTime) * 0.7f));
   RGBAColour col(c, c, c, 1.0f);
@@ -70,19 +70,19 @@ void JumpPad::RenderAlphas(double _predictionTime)
   glEnable(GL_BLEND);
   glDisable(GL_DEPTH_TEST);
 
-  double stepSize = 5.0;
+  float stepSize = 5.0;
 
   Vector3 from = m_pos - m_front * JUMPPAD_RADIUS;
   Vector3 to = m_pos + m_front * JUMPPAD_RADIUS;
 
   Vector3 rightAngle = (from - to) ^ g_upVector;
   rightAngle.y = 0;
-  rightAngle.SetLength(20.0);
+  rightAngle.SetLength(20.0f);
 
-  double distance = (from - to).Mag();
+  float distance = (from - to).Mag();
   int numSteps = 2;
 
-  double timeNow = GetHighResTime() * 5.0;
+  float timeNow = GetHighResTime() * 5.0;
 
   glDisable(GL_CULL_FACE);
   glEnable(GL_TEXTURE_2D);
@@ -94,11 +94,11 @@ void JumpPad::RenderAlphas(double _predictionTime)
   glShadeModel(GL_SMOOTH);
   glBegin(GL_QUAD_STRIP);
 
-  double halfNumSteps = numSteps / 2.0;
+  float halfNumSteps = numSteps / 2.0;
 
   for (int i = 0; i <= numSteps; ++i)
   {
-    double alpha = i / halfNumSteps;
+    float alpha = i / halfNumSteps;
     if (i >= halfNumSteps)
       alpha = 1.0 - (i - halfNumSteps) / halfNumSteps;
     //alpha *= 0.5;
@@ -111,7 +111,7 @@ void JumpPad::RenderAlphas(double _predictionTime)
     col.a = alpha;
     glColor4ubv(col.GetData());
 
-    Vector3 thisPos = from + (to - from) * (i / static_cast<double>(numSteps));
+    Vector3 thisPos = from + (to - from) * (i / static_cast<float>(numSteps));
 
     Vector3 right = thisPos + rightAngle;
     Vector3 left = thisPos - rightAngle;
@@ -129,7 +129,7 @@ void JumpPad::RenderAlphas(double _predictionTime)
   glShadeModel(GL_FLAT);
   glDisable(GL_TEXTURE_2D);
 
-  glLineWidth(1.0);
+  glLineWidth(1.0f);
   glDisable(GL_POLYGON_OFFSET_FILL);
   glEnable(GL_DEPTH_TEST);
 }
@@ -148,11 +148,11 @@ void JumpPad::Read(TextReader* _in, bool _dynamic)
   m_angle = atof(_in->GetNextToken());
 }
 
-bool JumpPad::DoesSphereHit(const Vector3& _pos, double _radius) { return false; }
+bool JumpPad::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 
 bool JumpPad::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return false; }
 
-bool JumpPad::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, double _rayLen, Vector3* _pos, Vector3* norm)
+bool JumpPad::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
   return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
 }

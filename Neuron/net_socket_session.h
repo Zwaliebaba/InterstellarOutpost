@@ -12,16 +12,17 @@
 
 class NetSocketListener;
 
-class NetSocketSession {
-public:
-	NetSocketSession(NetSocketListener &_l, const char *_host, unsigned _port);
-	NetSocketSession(NetSocketListener &_l, NetIpAddress _to);
-	
-	NetRetCode WriteData(const void *_buf, int _bufLen, int *_numActualBytes = 0);
+class NetSocketSession
+{
+  public:
+    NetSocketSession(NetSocketListener& _l, const char* _host, unsigned _port);
+    NetSocketSession(NetSocketListener& _l, NetIpAddress _to);
 
-protected:
-	NetSocketHandle		m_sockfd;
-	NetIpAddress		m_to;
+    NetRetCode WriteData(const void* _buf, int _bufLen, int* _numActualBytes = nullptr);
+
+  protected:
+    NetSocketHandle m_sockfd;
+    NetIpAddress m_to;
 };
 
 #endif // INCLUDED_NET_SOCKET_SESSION_H

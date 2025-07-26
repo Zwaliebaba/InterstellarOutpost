@@ -11,79 +11,78 @@
 // Class UnicodeTextReader
 //*****************************************************************************
 
-class UnicodeTextReader: public TextReader
+class UnicodeTextReader : public TextReader
 {
-protected:
-	UnicodeString	m_unicodeline;
-	UnicodeString	m_restOfUnicodeLine;
-	UnicodeString	m_unicodeToken;
-	WCHAR			m_seperatorWchars[16];
+  protected:
+    UnicodeString m_unicodeline;
+    UnicodeString m_restOfUnicodeLine;
+    UnicodeString m_unicodeToken;
+    WCHAR m_seperatorWchars[16];
 
-	virtual void		DoubleMaxLineLen();
-	virtual wchar_t*	ReadUnicodeLine	(wchar_t *ws, size_t n);
-	virtual WCHAR		ReadUnicodeChar	();
+    virtual void DoubleMaxLineLen();
+    virtual wchar_t* ReadUnicodeLine(wchar_t* ws, size_t n);
+    virtual WCHAR ReadUnicodeChar();
 
-public:
-	UnicodeTextReader					();
-	~UnicodeTextReader					();
+  public:
+    UnicodeTextReader();
+    ~UnicodeTextReader() override;
 
-	virtual bool IsOpen					() const;
-	virtual bool ReadLine				();
-	virtual bool TokenAvailable			();
+    bool IsOpen() const override;
+    bool ReadLine() override;
+    bool TokenAvailable() override;
 
-	const UnicodeString&	GetNextUnicodeToken		();
-    const UnicodeString&	GetRestOfUnicodeLine	();
+    const UnicodeString& GetNextUnicodeToken() override;
+    const UnicodeString& GetRestOfUnicodeLine() override;
 
-	void		SetSeperatorChars		(char const *_seperatorChars);
-	void		SetDefaultSeperatorChars();
+    void SetSeperatorChars(const char* _seperatorChars) override;
+    void SetDefaultSeperatorChars() override;
 
-	void		CleanLine				();
+    void CleanLine() override;
 
-	NO_COPY(UnicodeTextReader)
+    NO_COPY(UnicodeTextReader)
 };
-
 
 //*****************************************************************************
 // Class UnicodeTextFileReader
 //*****************************************************************************
 
-class UnicodeTextFileReader: public UnicodeTextReader
+class UnicodeTextFileReader : public UnicodeTextReader
 {
-protected:
-	FILE			*m_file;
-	wchar_t*		ReadUnicodeLine	(wchar_t *ws, size_t n);
-	WCHAR			ReadUnicodeChar	();
+  protected:
+    FILE* m_file;
+    wchar_t* ReadUnicodeLine(wchar_t* ws, size_t n) override;
+    WCHAR ReadUnicodeChar() override;
 
-public:
-	UnicodeTextFileReader			(char const *_filename);
-	~UnicodeTextFileReader			();
+  public:
+    UnicodeTextFileReader(const char* _filename);
+    ~UnicodeTextFileReader() override;
 
-    bool IsOpen						() const;
-	bool ReadLine					();
+    bool IsOpen() const override;
+    bool ReadLine() override;
 
-	NO_COPY(UnicodeTextFileReader)
+    NO_COPY(UnicodeTextFileReader)
 };
 
 //*****************************************************************************
 // Class UnicodeTextDataReader
 //*****************************************************************************
 
-class UnicodeTextDataReader: public UnicodeTextReader
+class UnicodeTextDataReader : public UnicodeTextReader
 {
-protected:
-	char const			*m_data;
-	unsigned int		m_dataSize;
-	unsigned int		m_offset;
-	wchar_t*	ReadUnicodeLine	(wchar_t *ws, size_t n);
-	WCHAR		ReadUnicodeChar	();
+  protected:
+    const char* m_data;
+    unsigned int m_dataSize;
+    unsigned int m_offset;
+    wchar_t* ReadUnicodeLine(wchar_t* ws, size_t n) override;
+    WCHAR ReadUnicodeChar() override;
 
-public:
-	UnicodeTextDataReader		(char const *_data, unsigned int _dataSize, char const *_filename);
+  public:
+    UnicodeTextDataReader(const char* _data, unsigned int _dataSize, const char* _filename);
 
-    bool IsOpen                 () const;
-	bool ReadLine				();
+    bool IsOpen() const override;
+    bool ReadLine() override;
 
-	NO_COPY(UnicodeTextDataReader)
+    NO_COPY(UnicodeTextDataReader)
 };
 
 #endif

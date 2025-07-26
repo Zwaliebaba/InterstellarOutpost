@@ -3,17 +3,16 @@
 
 #include <string>
 
-class InputPrefs {
+class InputPrefs
+{
+  InputPrefs(); // Don't instantiate
+  public:
+    static const std::string& GetSystemPrefsPath();
+    static const std::string& GetLocalePrefsPath();
+    static const std::string& GetUserPrefsPath();
 
-private:
-	InputPrefs(); // Don't instantiate
-public:
-	static const std::string & GetSystemPrefsPath();
-	static const std::string & GetLocalePrefsPath();
-	static const std::string & GetUserPrefsPath();
-
-	static bool IsKeyboardFrenchLocale();
-	static std::string GetKeyboardLayout();
+    static bool IsKeyboardFrenchLocale();
+    static std::string GetKeyboardLayout();
 };
 
 #endif // INCLUDED_INPUT_FILE_PATHS_H

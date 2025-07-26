@@ -1,58 +1,58 @@
 #include "pch.h"
-#include "input.h"
-#include "language_table.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "text_renderer.h"
-#include "text_stream_readers.h"
 #include "multiwinia.h"
+#include "GameMenuWindow.h"
+#include "achievement_tracker.h"
 #include "app.h"
+#include "clienttoserver.h"
+#include "darwinian.h"
+#include "game_menu.h"
 #include "global_world.h"
 #include "globals.h"
+#include "iframe.h"
+#include "input.h"
+#include "language_table.h"
 #include "level_file.h"
 #include "location.h"
 #include "main.h"
 #include "markersystem.h"
-#include "renderer.h"
-#include "team.h"
-#include "achievement_tracker.h"
-#include "game_menu.h"
-#include "rocket_status_panel.h"
-#include "unit.h"
-#include "clienttoserver.h"
-#include "iframe.h"
-#include "servertoclient.h"
-#include "syncdiff.h"
-#include "soundsystem.h"
-#include "darwinian.h"
 #include "multiwiniazone.h"
+#include "profiler.h"
 #include "pulsebomb.h"
+#include "random_number.h"
+#include "renderer.h"
+#include "resource.h"
 #include "rocket.h"
+#include "rocket_status_panel.h"
+#include "servertoclient.h"
+#include "soundsystem.h"
 #include "spawnpoint.h"
 #include "statue.h"
+#include "syncdiff.h"
+#include "team.h"
+#include "text_renderer.h"
+#include "text_stream_readers.h"
 #include "trunkport.h"
-#include "GameMenuWindow.h"
+#include "unit.h"
 
 DArray<MultiwiniaGameBlueprint*> Multiwinia::s_gameBlueprints;
 
 static int s_numMultiwiniaZones = 0;
 
 Multiwinia::Multiwinia()
-  : m_timer(0.0),
+  : m_timer(0.0f),
     m_gameType(-1),
     m_winner(-1),
-    m_statueSpawner(-1.0),
-    m_reinforcementTimer(0.0),
+    m_statueSpawner(-1.0f),
+    m_reinforcementTimer(0.0f),
     m_reinforcementCountdown(0),
     m_turretTimer(0),
-    m_positionTimer(0.0),
+    m_positionTimer(0.0f),
     m_initialised(false),
-    m_startTime(0.0),
-    m_victoryTimer(-1.0),
+    m_startTime(0.0f),
+    m_victoryTimer(-1.0f),
     m_aiType(AITypeStandard),
     m_resetLevel(false),
-    m_pulseTimer(-1.0),
+    m_pulseTimer(-1.0f),
     m_numRotations(0),
     m_pulseDetonated(false),
     m_gracePeriodTimer(GRACE_TIME),
@@ -378,7 +378,7 @@ void Multiwinia::AdvanceSkirmish()
 #ifdef INCLUDEGAMEMODE_DOMINATION
 
   m_timer -= SERVER_ADVANCE_PERIOD;
-  if (m_timer <= 0.0)
+  if (m_timer <= 0.0f)
   {
     if (m_timeRemaining > 0)
       m_timeRemaining--;
@@ -426,7 +426,7 @@ void Multiwinia::AdvanceSkirmish()
       notEliminated = t;
 
       m_teams[t].m_score += SpawnPoint::s_numSpawnPoints[t + 1];
-      if (GetNetworkTime() > m_startTime + 30.0)
+      if (GetNetworkTime() > m_startTime + 30.0f)
       {
         if (SpawnPoint::s_numSpawnPoints[t + 1] == 0 && !specialTeam)
         {
@@ -500,8 +500,10 @@ void Multiwinia::AdvanceSkirmish()
       for (int i = 0; i < totalTeams; ++i)
       {
         if (i == g_app->m_location->GetFuturewinianTeamId() || i == g_app->m_location->GetMonsterTeamId())
+        {
           if (g_app->m_location->m_teams[i]->NumEntities(255) <= 1)
             continue;
+        }
 
         if (!m_eliminated[i] && !g_app->m_location->IsFriend(i, notEliminated))
         {
@@ -826,7 +828,7 @@ void Multiwinia::AdvanceRocketRiot()
 
       if (rocket && rocket->m_type == Building::TypeEscapeRocket)
       {
-        double groundHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(rocket->m_pos.x, rocket->m_pos.z);
+        float groundHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(rocket->m_pos.x, rocket->m_pos.z);
 
         lobbyTeam->m_score = rocket->m_fuel;
         lobbyTeam->m_score += rocket->m_passengers;
@@ -878,15 +880,15 @@ void Multiwinia::AdvanceTrunkPorts()
 {
 #ifndef MULTIWINIA_DEMOONLY
   m_reinforcementTimer -= SERVER_ADVANCE_PERIOD;
-  if (m_reinforcementTimer <= 0.0)
+  if (m_reinforcementTimer <= 0.0f)
   {
     m_reinforcementTimer = 1.0;
     m_reinforcementCountdown--;
   }
   if (m_reinforcementCountdown <= 0)
   {
-    double timer = GetGameOption("ReinforcementTimer");
-    if (timer < 0.0)
+    float timer = GetGameOption("ReinforcementTimer");
+    if (timer < 0.0f)
       timer = 60.0;
     m_reinforcementCountdown = timer;
     if (m_firstReinforcements)
@@ -1216,7 +1218,7 @@ void Multiwinia::EnsureStartingStatue()
 
     Statue carryTemplate;
     carryTemplate.m_pos = spawner->m_pos;
-    carryTemplate.m_front = Vector3(SFRAND(1.0), 0.0,SFRAND(1.0)).Normalise();
+    carryTemplate.m_front = Vector3(SFRAND(1.0f), 0.0,SFRAND(1.0f)).Normalise();
 
     auto building = static_cast<Statue*>(Building::CreateBuilding(Building::TypeStatue));
     g_app->m_location->m_buildings.PutData(building);
@@ -1445,11 +1447,11 @@ void Multiwinia::AdvanceCaptureStatue()
 
     if (statues.Size() < statueSpawns.Size())
     {
-      if (m_statueSpawner == -1.0)
+      if (m_statueSpawner == -1.0f)
       {
-        double maxSpawnTime = 60.0 * statues.Size() / static_cast<double>(statueSpawns.Size());
-        m_statueSpawner = maxSpawnTime / 2.0 + syncfrand(maxSpawnTime/2.0);
-        if (m_statueSpawner < 10.0)
+        float maxSpawnTime = 60.0 * statues.Size() / static_cast<float>(statueSpawns.Size());
+        m_statueSpawner = maxSpawnTime / 2.0 + syncfrand(maxSpawnTime/2.0f);
+        if (m_statueSpawner < 10.0f)
           m_statueSpawner = 10.0;
 
         DebugTrace("Statue Spawn timer = %d secs\n", static_cast<int>(m_statueSpawner));
@@ -1472,18 +1474,18 @@ void Multiwinia::AdvanceCaptureStatue()
         }
         else
         {
-          double largestSpawnerDistance = 0.0;
+          float largestSpawnerDistance = 0.0;
 
           for (int i = 0; i < statueSpawns.Size(); ++i)
           {
             Building* spawner = g_app->m_location->GetBuilding(statueSpawns[i]);
-            double thisNearest = 99999.9;
+            float thisNearest = 99999.9;
 
             for (int j = 0; j < statues.Size(); ++j)
             {
               Building* statue = g_app->m_location->GetBuilding(statues[j]);
 
-              double distance = (statue->m_pos - spawner->m_pos).Mag();
+              float distance = (statue->m_pos - spawner->m_pos).Mag();
               if (distance < thisNearest)
                 thisNearest = distance;
             }
@@ -1502,7 +1504,7 @@ void Multiwinia::AdvanceCaptureStatue()
 
           Statue carryTemplate;
           carryTemplate.m_pos = spawner->m_pos;
-          carryTemplate.m_front = Vector3(SFRAND(1.0), 0.0,SFRAND(1.0)).Normalise();
+          carryTemplate.m_front = Vector3(SFRAND(1.0f), 0.0,SFRAND(1.0f)).Normalise();
 
           auto building = static_cast<Statue*>(Building::CreateBuilding(Building::TypeStatue));
           g_app->m_location->m_buildings.PutData(building);
@@ -2237,7 +2239,7 @@ void Multiwinia::AdvanceGracePeriod()
     // The follow code is a check as the change from float to doubles has caused the check
     // for fabs((int)m_gracePeriodTimer - m_gracePeriodTimer) would cause a difference of
     // 0.99999999991. Which meant the sounds weren't getting triggered.
-    static double difference;
+    static float difference;
     static bool nextTick = false;
     difference = abs(static_cast<int>(m_gracePeriodTimer) - m_gracePeriodTimer);
 
@@ -2253,7 +2255,7 @@ void Multiwinia::AdvanceGracePeriod()
   else
     m_gracePeriodTimer = GRACE_TIME;
 
-  if (m_gracePeriodTimer <= 0.0)
+  if (m_gracePeriodTimer <= 0.0f)
   {
     g_app->m_soundSystem->TriggerOtherEvent(nullptr, "CountdownZeroTick", SoundSourceBlueprint::TypeMultiwiniaInterface);
     m_gracePeriodTimer = -1.0f;
@@ -2284,13 +2286,13 @@ void Multiwinia::Advance()
   if (g_app->GamePaused())
     return;
 
-  if (m_startTime == 0.0)
+  if (m_startTime == 0.0f)
   {
     m_startTime = GetNetworkTime();
     if (m_timeRemaining <= 0)
       m_unlimitedTime = true;
   }
-  if (m_victoryTimer > 0.0)
+  if (m_victoryTimer > 0.0f)
     m_victoryTimer -= SERVER_ADVANCE_PERIOD;
 
   switch (m_gameType)
@@ -2336,7 +2338,7 @@ void Multiwinia::Advance()
   if (m_gameType != GameTypeAssault && m_gameType != GameTypeBlitzkreig)
   {
     m_positionTimer -= SERVER_ADVANCE_PERIOD;
-    if (m_positionTimer <= 0.0)
+    if (m_positionTimer <= 0.0f)
     {
       m_positionTimer = 1.0;
       LList<int> orderedList;
@@ -2436,7 +2438,7 @@ void Multiwinia::Advance()
   }
 }
 
-double Multiwinia::GetPreciseTimeRemaining() { return m_timeRemaining - (1.0 - m_timer); }
+float Multiwinia::GetPreciseTimeRemaining() { return m_timeRemaining - (1.0 - m_timer); }
 
 bool Multiwinia::GameOver()
 {
@@ -2634,13 +2636,12 @@ bool Multiwinia::IsEliminated(int _teamId)
   return false;
 }
 
-void Multiwinia::RecordDefenseTime(double _time, int _teamId)
+void Multiwinia::RecordDefenseTime(float _time, int _teamId)
 {
   if (m_pulseTimer == -1.0f)
     m_pulseTimer = _time;
-  else
-    if (_time < m_pulseTimer)
-      m_pulseTimer = _time;
+  else if (_time < m_pulseTimer)
+    m_pulseTimer = _time;
   m_pulseDetonated = true;
   if (!m_assaultSingleRound)
     m_victoryTimer = 15.0f;
@@ -2667,7 +2668,7 @@ bool Multiwinia::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBy
   Team* team = g_app->m_location->m_teams[teamIndex];
   LobbyTeam* lobbyTeam = &m_teams[teamIndex];
   char* teamType = Team::GetTeamType(team->m_teamType);
-  double h = 14;
+  float h = 14;
 
   int currentScore = m_teams[teamIndex].m_score;
   if (g_app->m_location->m_teams[teamIndex]->m_monsterTeam || g_app->m_location->m_teams[teamIndex]->m_futurewinianTeam)
@@ -2736,11 +2737,11 @@ bool Multiwinia::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBy
   else if (m_gameType == GameTypeRocketRiot)
   {
     // Rocket riot
-    double fuel = 0;
+    float fuel = 0;
     int passengers = 0;
     int damage = 0;
     int countdown = -1;
-    double fuelPressure = 0;
+    float fuelPressure = 0;
 
     auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
     if (rocket && rocket->m_type == Building::TypeEscapeRocket)
@@ -2763,11 +2764,15 @@ bool Multiwinia::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBy
     fuelLine[0] = L'\x0';
 
     if (passengers > 0)
+    {
       swprintf(passengersLine, sizeof(passengersLine) / sizeof(wchar_t), L"%ls %3d/100",
                LANGUAGEPHRASE("multiwinia_rr_passengers").m_unicodestring, passengers);
+    }
     if (damage > 0)
+    {
       swprintf(damageLine, sizeof(damageLine) / sizeof(wchar_t), L"%ls %3d%%",
                LANGUAGEPHRASE("multiwinia_rr_damage").m_unicodestring, damage);
+    }
 
     if (static_cast<int>(fuelPressure) > 0)
       swprintf(fuelLine, sizeof(fuelLine) / sizeof(wchar_t), L"(+%dpsi)", static_cast<int>(fuelPressure));
@@ -2956,8 +2961,10 @@ void Multiwinia::Render()
     //if( g_app->m_location->m_teams[t]->m_futurewinianTeam ) continue;
     Team* team = g_app->m_location->m_teams[t];
     if (g_app->m_location->m_teams[t]->m_monsterTeam || g_app->m_location->m_teams[t]->m_futurewinianTeam)
+    {
       if (m_teams[t].m_score == 0)
         continue;
+    }
 
     if (team->m_teamType != TeamTypeUnused)
     {
@@ -4104,9 +4111,8 @@ void Multiwinia::SetTeamColour(int _teamId, int _colourId)
         {
           if (_colourId == 0 && num > 0)
             taken = true;
-          else
-            if (_colourId == 1 && num == 2)
-              taken = true;
+          else if (_colourId == 1 && num == 2)
+            taken = true;
         }
         else
         {
@@ -4155,8 +4161,10 @@ int Multiwinia::GetCPUColour()
 int Multiwinia::GetNextAvailableColour()
 {
   for (int i = 0; i < MULTIWINIA_NUM_TEAMCOLOURS; ++i)
+  {
     if (!IsColourTaken(i))
       return i;
+  }
 
   return -1;
 }

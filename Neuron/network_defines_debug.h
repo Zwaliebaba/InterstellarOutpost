@@ -1,7 +1,6 @@
 #ifndef _included_networkdefinesdebug_h
 #define _included_networkdefinesdebug_h
 
-
 /*
  *	    Put this define in place if you want the optimised network symbols
  *      to be replaced with human readable symbols 
@@ -13,12 +12,10 @@
  *	    Basic Stuff
  */
 
-
 #define     PREFS_NETWORKCLIENTPORT                 "NetworkClientPort"
 #define     PREFS_NETWORKSERVERPORT                 "NetworkServerPort"
 #define     PREFS_NETWORKUSEPORTFORWARDING          "NetworkUsePortForwarding"
 #define     PREFS_NETWORKTRACKSYNCRAND              "NetworkTrackSynchronisation"
-
 
 /*
  *      All DARWINIA network messages should 
@@ -27,18 +24,14 @@
  *
  */
 
-
 #define     NET_DARWINIA_MESSAGE                      "DARWINIA"
 #define     NET_DARWINIA_COMMAND                      "CMD"
-
-
 
 /*
  *      CLIENT TO SERVER
  *      Commands
  *
  */
-
 
 #define     NET_DARWINIA_CLIENT_JOIN					"ClientJoin"
 #define     NET_DARWINIA_CLIENT_LEAVE					"ClientLeave"
@@ -68,7 +61,6 @@
 #define		NET_DARWINIA_GAMEPARAMS						"GameParams"
 #define		NET_DARWINIA_RESEARCHLEVEL					"ResearchLevel"
 
-
 /*
  *	    CLIENT TO SERVER
  *      Data fields
@@ -85,7 +77,7 @@
 #define     NET_DARWINIA_POSITION						"Position"
 #define		NET_DARWINIA_X								"X"
 #define		NET_DARWINIA_Y								"Y"
-#define     NET_DARWINIA_Z								"Z"	
+#define     NET_DARWINIA_Z								"Z"
 #define     NET_DARWINIA_ALIVE_FLAGS					"Flags"
 #define     NET_DARWINIA_ALIVE_DIRECTUNITMOVEDX			"DUMoveDX"
 #define		NET_DARWINIA_ALIVE_DIRECTUNITMOVEDY			"DUMoveDY"
@@ -127,7 +119,6 @@
 //
 #define     NET_DARWINIA_SEQID							"SeqId"
 #define     NET_DARWINIA_LASTSEQID						"LastSeqId"
-
 
 /*
  *		FTP MANAGER

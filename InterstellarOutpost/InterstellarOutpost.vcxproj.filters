@@ -1518,6 +1518,12 @@
     <Filter Include="Assets\Textures\unicode">
       <UniqueIdentifier>{27bb9c46-7a83-4fef-a521-5656c86a332f}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Strings">
+      <UniqueIdentifier>{6c455e02-b298-41bc-a3ab-91adc2ec089f}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Strings\en-US">
+      <UniqueIdentifier>{5f1b99d7-d67f-4a26-8c64-0ba0ddabeb80}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="app.manifest">
@@ -2039,9 +2045,6 @@
     <ClInclude Include="ConnectButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="credits_button.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="CSpectatorButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2336,6 +2339,7 @@
     <ClInclude Include="user_input.h" />
     <ClInclude Include="water.h" />
     <ClInclude Include="water_reflection.h" />
+    <ClInclude Include="GameTypes.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ErrorDialog.cpp">
@@ -6943,5 +6947,10 @@
     <Media Include="Assets\Sounds\YouWon.wav">
       <Filter>Assets\Sounds</Filter>
     </Media>
+  </ItemGroup>
+  <ItemGroup>
+    <PRIResource Include="Strings\en-US\Strings.resw">
+      <Filter>Strings\en-US</Filter>
+    </PRIResource>
   </ItemGroup>
 </Project>

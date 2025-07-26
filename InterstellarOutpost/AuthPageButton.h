@@ -5,20 +5,17 @@
 
 class AuthPageButton : public GameMenuButton
 {
-public:
+  public:
     AuthPageButton()
-    :   GameMenuButton( UnicodeString() )
-    {}
+      : GameMenuButton(UnicodeString()) {}
 
-    void MouseUp()
+    void MouseUp() override
     {
-        GameMenuButton::MouseUp();
-        GameMenuWindow *gmw = (GameMenuWindow *)EclGetWindow( "multiwinia_mainmenu_title" );
-        if( gmw )
-        {
-            gmw->m_newPage = GameMenuWindow::PageAuthKeyEntry;
-        }
-        EclRemoveWindow( m_parent->m_name );
+      GameMenuButton::MouseUp();
+      auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
+      if (gmw)
+        gmw->m_newPage = GameMenuWindow::PageAuthKeyEntry;
+      EclRemoveWindow(m_parent->m_name);
     }
 };
 

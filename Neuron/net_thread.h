@@ -7,9 +7,7 @@
 
 #include "net_lib.h"
 
-
 NetThreadId NetGetCurrentThreadId();
-NetRetCode NetStartThread(NetThreadFunc functionPointer, void *arg=NULL );
-	
+NetRetCode NetStartThread(NetThreadFunc functionPointer, void* arg = nullptr);
 
 #endif

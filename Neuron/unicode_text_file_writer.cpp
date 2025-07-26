@@ -6,8 +6,7 @@
 static unsigned int s_offsets[] = {31, 7, 9, 1, 11, 2, 5, 5, 3, 17, 40, 12, 35, 22, 27, 2};
 
 UnicodeTextFileWriter::UnicodeTextFileWriter(char* _filename, bool _encrypt, bool _assertOnFail)
-  : TextFileWriter(_filename, false,
-                   _assertOnFail)	
+  : TextFileWriter(_filename, false, _assertOnFail)
 {
   if (!m_canWrite)
     return;

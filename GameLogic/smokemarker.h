@@ -5,18 +5,16 @@
 
 class SmokeMarker : public Building
 {
-public:
-
+  public:
     SmokeMarker();
 
-    bool Advance();
-    void RenderAlphas( float _predictionTime );
+    bool Advance() override;
+    void RenderAlphas(float _predictionTime) override;
 
-    bool DoesSphereHit          (Vector3 const &_pos, float _radius);
-    bool DoesShapeHit           (Shape *_shape, Matrix34 _transform);
-    bool DoesRayHit             (Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                                 float _rayLen=1e10, Vector3 *_pos=NULL, Vector3 *_norm=NULL);
-
+    bool DoesSphereHit(const Vector3& _pos, float _radius) override;
+    bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;
+    bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen = 1e10, Vector3* _pos = nullptr,
+                    Vector3* _norm = nullptr) override;
 };
 
 #endif

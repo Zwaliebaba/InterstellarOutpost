@@ -4,8 +4,8 @@
 #include <map>
 #include <string>
 
-#include "llist.h"
 #include "hash_table.h"
+#include "llist.h"
 
 #include "app.h"
 
@@ -17,52 +17,52 @@
 
 class AchievementTracker
 {
-public:
-	typedef std::map<int, std::string> LevelListReverseMap;
+  public:
+    using LevelListReverseMap = std::map<int, std::string>;
 
-    HashTable<int>			m_levelList;
-    LevelListReverseMap		m_levelListReverse;
+    HashTable<int> m_levelList;
+    LevelListReverseMap m_levelListReverse;
 
-    unsigned char			m_visited[8];
-    unsigned char			m_won[8];
+    unsigned char m_visited[8];
+    unsigned char m_won[8];
 
-	bool					m_isMasterPlayer;
-	bool					m_hasLoaded;
+    bool m_isMasterPlayer;
+    bool m_hasLoaded;
 
-protected:
-    int	m_numOfficialLevels;
-	int	m_totalKills;
+  protected:
+    int m_numOfficialLevels;
+    int m_totalKills;
 
-public:
+  public:
     AchievementTracker();
 
-    void AddVisitedLevel( char *_mapName );
-    void AddVictoryOnLevel( char *_mapName );
+    void AddVisitedLevel(char* _mapName);
+    void AddVictoryOnLevel(char* _mapName);
 
-    bool AlreadyWonLevel( char *_mapName );
-    bool AlreadyVisitedLevel( char *_mapName );
+    bool AlreadyWonLevel(char* _mapName);
+    bool AlreadyVisitedLevel(char* _mapName);
 
-    unsigned char *GetWonLevels();
-    unsigned char *GetVisitedLevels();
+    unsigned char* GetWonLevels();
+    unsigned char* GetVisitedLevels();
 
     int NumWonLevels();
     int NumVisitedLevels();
-	int GetCurrentLevelId();
-	const char *GetLevelName( int _id ) const;
-	int GetLevelId( const char *_mapFilename );
+    int GetCurrentLevelId();
+    const char* GetLevelName(int _id) const;
+    int GetLevelId(const char* _mapFilename);
 
-    void SetNumLevels( int _numLevels );
+    void SetNumLevels(int _numLevels);
 
     void Load();
     void Save();
 
-	void AddToTotalKills(int kills);
+    void AddToTotalKills(int kills);
 
-	unsigned char GetViralAchievementMask();
+    unsigned char GetViralAchievementMask();
 
-	bool HasLoaded();
+    bool HasLoaded();
 
-	int GetTotalKills();
+    int GetTotalKills();
 };
 
 #endif

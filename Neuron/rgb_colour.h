@@ -5,59 +5,55 @@
 
 class RGBAColour
 {
-public:
-	unsigned char r, g, b, a; // formatted for most widely supported GL_RGBA
+  public:
+    unsigned char r, g, b, a; // formatted for most widely supported GL_RGBA
 
-	RGBAColour() {};
-	RGBAColour(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255);
+    RGBAColour() {};
+    RGBAColour(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255);
     RGBAColour(int _col);
 
-	void Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255);
+    void Set(unsigned char r, unsigned char g, unsigned char b, unsigned char a = 255);
     void Set(int _col_rgba); // r in highest bits, a in lowest bits
 
-	RGBAColour operator + (RGBAColour const &b) const;
-	RGBAColour operator - (RGBAColour const &b) const;
-	RGBAColour operator * (float const b) const;
-	RGBAColour operator / (float const b) const;
+    RGBAColour operator +(const RGBAColour& b) const;
+    RGBAColour operator -(const RGBAColour& b) const;
+    RGBAColour operator *(float b) const;
+    RGBAColour operator /(float b) const;
 
-    RGBAColour const &operator = (RGBAColour const &_b)
-	{
-		// only this one is inlined, because only this inline has visible effect on fps (1%)
-		// clean code:
-		//r = _b.r;
-		//g = _b.g;
-		//b = _b.b;
-		//a = _b.a;
-		// faster code:
-		//  but not completely safe (c++ aliasing rules)
-		DEBUG_ASSERT(sizeof(int)==4);
-		*(int*)this = *(int*)&_b;
-		return *this;
-	}
-	RGBAColour const &operator *= (float const b);
-	RGBAColour const &operator /= (float const b);
-	RGBAColour const &operator += (RGBAColour const &b);
-	RGBAColour const &operator -= (RGBAColour const &b);
-	RGBAColour const &operator |= (RGBAColour const &b);
+    const RGBAColour& operator =(const RGBAColour& _b)
+    {
+      // only this one is inlined, because only this inline has visible effect on fps (1%)
+      // clean code:
+      //r = _b.r;
+      //g = _b.g;
+      //b = _b.b;
+      //a = _b.a;
+      // faster code:
+      //  but not completely safe (c++ aliasing rules)
+      DEBUG_ASSERT(sizeof(int)==4);
+      *(int*)this = *(int*)&_b;
+      return *this;
+    }
 
-	bool operator == (RGBAColour const &b) const;
-	bool operator != (RGBAColour const &b) const;
+    const RGBAColour& operator *=(float b);
+    const RGBAColour& operator /=(float b);
+    const RGBAColour& operator +=(const RGBAColour& b);
+    const RGBAColour& operator -=(const RGBAColour& b);
+    const RGBAColour& operator |=(const RGBAColour& b);
 
-	unsigned char const *GetData() const; // r,g,b,a on intel, a,b,g,r on ppc
+    bool operator ==(const RGBAColour& b) const;
+    bool operator !=(const RGBAColour& b) const;
 
-    void AddWithClamp( RGBAColour const &b);
-	void MultiplyWithClamp(float _scale);
+    const unsigned char* GetData() const; // r,g,b,a on intel, a,b,g,r on ppc
+
+    void AddWithClamp(const RGBAColour& b);
+    void MultiplyWithClamp(float _scale);
 };
 
 // Operator * between float and RGBAColour
-inline RGBAColour operator * ( float _scale, RGBAColour const &_v )
-{
-	return _v * _scale;
-}
-
+inline RGBAColour operator *(float _scale, const RGBAColour& _v) { return _v * _scale; }
 
 extern RGBAColour g_colourBlack;
 extern RGBAColour g_colourWhite;
-
 
 #endif

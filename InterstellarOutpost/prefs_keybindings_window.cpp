@@ -176,7 +176,7 @@ class ChangeKeybindingButton : public DarwiniaButton
         }
       }
 
-      int time = static_cast<int>(g_gameTime * 3.0);
+      int time = static_cast<int>(g_gameTime * 3.0f);
       if (!m_listening || time & 1)
       {
         const char* keyName = parent->m_bindings[m_id]->noun.c_str();

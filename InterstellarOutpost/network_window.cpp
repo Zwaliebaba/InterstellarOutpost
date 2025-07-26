@@ -24,7 +24,7 @@ static void RectFill(float x, float y, float w, float h, const RGBAColour& col)
   glEnd();
 }
 
-static void Rect(float x, float y, float w, float h, const RGBAColour& col, float lineWidth = 1.0)
+static void Rect(float x, float y, float w, float h, const RGBAColour& col, float lineWidth = 1.0f)
 {
   glLineWidth(lineWidth);
   glColor4ubv(col.GetData());
@@ -83,8 +83,9 @@ void NetworkWindow::Render(bool hasFocus)
     glColor4ubv(g_colourWhite.GetData());
 
     f.DrawText2D(m_x + 10, y += h, 12, "Server SeqID       %d", g_app->m_server->m_sequenceId);
-    f.DrawText2D(m_x + 10, y += h, 12, "Server Send        %2.1 Kb/sec", static_cast<int>(g_app->m_server->m_sendRate) / 1024.0);
-    f.DrawText2D(m_x + 10, y += h, 12, "Server Receive     %2.1 Kb/sec", static_cast<int>(g_app->m_server->m_receiveRate) / 1024.0);
+    f.DrawText2D(m_x + 10, y += h, 12, "Server Send        %2.1 Kb/sec", static_cast<int>(g_app->m_server->m_sendRate) / 1024.0f);
+    f.DrawText2D(m_x + 10, y += h, 12, "Server Receive     %2.1 Kb/sec",
+                 static_cast<int>(g_app->m_server->m_receiveRate) / 1024.0f);
 
     Line(m_x + 10, y + 20, m_x + m_w - 10, y + 20, g_colourWhite, 1);
 
@@ -116,11 +117,11 @@ void NetworkWindow::Render(bool hasFocus)
         char netLocation[256];
         sprintf(netLocation, "%s:%d", sToC->m_ip, sToC->m_port);
 
-        double timeBehind = GetHighResTime() - sToC->m_lastMessageReceived;
+        float timeBehind = GetHighResTime() - sToC->m_lastMessageReceived;
         char caption[256];
         RGBAColour col;
 
-        if (timeBehind > 2.0)
+        if (timeBehind > 2.0f)
         {
           col.Set(255, 0, 0, 255);
           sprintf(caption, "Lost Con...%ds", static_cast<int>(timeBehind));
@@ -245,8 +246,8 @@ void NetworkWindow::Render(bool hasFocus)
     y = m_y + 15;
     f.DrawText2D(m_x + 250, y += h, 12, "Client SEQID       %d", g_app->m_clientToServer->m_lastValidSequenceIdFromServer);
     f.DrawText2D(m_x + 250, y += h, 12, "Client Send        %2.1 Kb/sec",
-                 static_cast<int>(g_app->m_clientToServer->m_sendRate) / 1024.0);
+                 static_cast<int>(g_app->m_clientToServer->m_sendRate) / 1024.0f);
     f.DrawText2D(m_x + 250, y += h, 12, "Client Receive     %2.1 Kb/sec",
-                 static_cast<int>(g_app->m_clientToServer->m_receiveRate) / 1024.0);
+                 static_cast<int>(g_app->m_clientToServer->m_receiveRate) / 1024.0f);
   }
 }

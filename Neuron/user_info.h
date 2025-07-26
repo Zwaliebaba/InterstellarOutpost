@@ -1,8 +1,6 @@
 #ifndef _included_userinfo_h
 #define _included_userinfo_h
 
-
-bool GetUserInfoData( char const *_userInfoFilename, char const **_username, char const **_email );
-
+bool GetUserInfoData(const char* _userInfoFilename, const char** _username, const char** _email);
 
 #endif

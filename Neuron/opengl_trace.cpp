@@ -491,7 +491,7 @@ const char* glArrayToString(const GLubyte* x, int length)
   return rotatingStaticString(s.str().c_str());
 }
 
-template const char* glArrayToString<double>(const double* x, int length);
+template const char* glArrayToString<float>(const float* x, int length);
 template const char* glArrayToString<float>(const float* x, int length);
 template const char* glArrayToString<int>(const int* x, int length);
 

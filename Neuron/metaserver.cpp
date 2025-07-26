@@ -1,13 +1,13 @@
 #include "pch.h"
+#include "metaserver.h"
+#include "authentication.h"
 #include "debug_utils.h"
 #include "directory.h"
 #include "hi_res_time.h"
 #include "language_table.h"
+#include "metaserver_defines.h"
 #include "net_lib.h"
 #include "random_number.h"
-#include "metaserver.h"
-#include "authentication.h"
-#include "metaserver_defines.h"
 
 using namespace std;
 
@@ -17,7 +17,7 @@ using namespace std;
 struct GameServer
 {
   char m_identity[256];                // usually IP:port
-  double m_updateTime;
+  float m_updateTime;
   int m_authResult;
   bool m_receivedWan;
   bool m_receivedLan;
@@ -66,7 +66,7 @@ struct MetaServerData
 {
   char m_dataType[256];
   Directory* m_data;
-  double m_timeOfExpire;                 // < 0 = never expires
+  float m_timeOfExpire;                 // < 0 = never expires
   int m_retries;
 
   MetaServerData()
@@ -589,7 +589,7 @@ static NetCallBackRetType ServerRegisterWANThread(void* ignored)
 
     float timeToSleep = MetaServer_GetServerTTL();
     timeToSleep /= 3.0f;
-    timeToSleep += sfrand(3.0);
+    timeToSleep += sfrand(3.0f);
     timeToSleep *= 1000.0f;
 
     s_wanRegisterEvent.Wait(timeToSleep);
@@ -968,7 +968,7 @@ Directory* MetaServer_GetServer(char* _ip, int _port, bool _authRequired)
 
 void MetaServer_PurgeServerList()
 {
-  double discardTime = GetHighResTime() - s_serverTTL;
+  float discardTime = GetHighResTime() - s_serverTTL;
 
   s_serverListMutex.Lock();
 

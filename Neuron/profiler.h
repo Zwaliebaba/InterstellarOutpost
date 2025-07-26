@@ -18,9 +18,9 @@ class Profiler
     ProfiledElement* m_currentElement;		                    // Stores the currently active profiled element
     ProfiledElement* m_rootElement;
     bool m_doGlFinish;
-    double m_endOfSecond;
-    double m_lengthOfLastSecond;	                    // Will be somewhere between 1.0 and (1.0 + g_advanceTime)
-    double m_lastFrameStart;
+    float m_endOfSecond;
+    float m_lengthOfLastSecond;	                    // Will be somewhere between 1.0 and (1.0 + g_advanceTime)
+    float m_lastFrameStart;
     float m_maxFound;
 
     LList<int> m_frameTimes;
@@ -61,16 +61,16 @@ extern Profiler* g_profiler;
 class ProfiledElement
 {
   public:
-    double m_currentTotalTime;		                    // Values used for accumulating the profile for the current second
+    float m_currentTotalTime;		                    // Values used for accumulating the profile for the current second
     int m_currentNumCalls;                          // In seconds
-    double m_lastTotalTime;		                    // Values used for storing the profile for the previous second
+    float m_lastTotalTime;		                    // Values used for storing the profile for the previous second
     int m_lastNumCalls;                             // In seconds		
-    double m_historyTotalTime;		                    // Values used for storing history data (accumulation of all m_lastTotalTime
-    double m_historyNumSeconds;                        // and m_lastNumCalls values since last reset)
+    float m_historyTotalTime;		                    // Values used for storing history data (accumulation of all m_lastTotalTime
+    float m_historyNumSeconds;                        // and m_lastNumCalls values since last reset)
     int m_historyNumCalls;                          // In seconds
-    double m_shortest;                                 // Values used for storing the longest and shortest duration spent inside
-    double m_longest;                                  // this elements profile. These values are reset when the history is reset
-    double m_callStartTime;
+    float m_shortest;                                 // Values used for storing the longest and shortest duration spent inside
+    float m_longest;                                  // this elements profile. These values are reset when the history is reset
+    float m_callStartTime;
     bool m_isExpanded;			                    // Bit of data that a tree view display can use
     bool m_wasExpanded;
     char* m_name;
@@ -87,7 +87,7 @@ class ProfiledElement
     void ResetHistory();
     void ResetTotalTime();
 
-    double GetMaxChildTime();
+    float GetMaxChildTime();
 };
 
 #endif

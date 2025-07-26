@@ -47,10 +47,7 @@ LangPhrase::LangPhrase()
   : m_key(nullptr),
     m_string() {}
 
-LangPhrase::~LangPhrase()
-{
-  free(m_key);
-}
+LangPhrase::~LangPhrase() { free(m_key); }
 
 LangTable::LangTable(const char* _filename)
 {
@@ -104,7 +101,7 @@ void LangTable::ParseLanguageFile(const char* _filename)
 
   unsigned int i = 0;
 
-  double startTime = GetHighResTime();
+  float startTime = GetHighResTime();
   int counter = 0;
   // Read all the phrases from the language file
   while (in->ReadLine())
@@ -246,9 +243,8 @@ bool printTable(const HashTable<int>* keys, const UnicodeString* table, std::ost
   if (keys && table && out.good())
   {
     for (int i = 0; i < keys->Size(); ++i)
-    {
-      if (keys->ValidIndex(i)) { out << keys->GetName(i) << '\t' << (table + keys->GetData(i)) << std::endl; }
-    }
+      if (keys->ValidIndex(i))
+        out << keys->GetName(i) << '\t' << (table + keys->GetData(i)) << std::endl;
     return true;
   }
   return false;
@@ -659,7 +655,7 @@ const UnicodeString& LangTable::RawLookupPhrase(const char* _key, InputMode _moo
 
   if (!_key)
   {
-    const char* text = "ERROR (null)";
+    auto text = "ERROR (null)";
     m_notFound.m_string = UnicodeString(text);
     phrase = &m_notFound;
   }

@@ -1,105 +1,97 @@
 #include "pch.h"
-#include "hi_res_time.h"
-#include "debug_render.h"
 #include "3d_sprite.h"
 #include "resource.h"
-
-#undef TRACK_SYNC_RAND
 #include "random_number.h"
-
 #include "snow.h"
-
-#include "main.h"
-#include "globals.h"
 #include "app.h"
 #include "location.h"
+#include "main.h"
 
-
-// ****************************************************************************
-// Class Snow
-// ****************************************************************************
-  
 Snow::Snow()
-:   WorldObject()
-{    
-    m_positionOffset = syncfrand(10.0);
-    m_xaxisRate = syncfrand(2.0);
-    m_yaxisRate = syncfrand(2.0);
-    m_zaxisRate = syncfrand(2.0);
+  : WorldObject()
+{
+  m_positionOffset = syncfrand(10.0f);
+  m_xaxisRate = syncfrand(2.0f);
+  m_yaxisRate = syncfrand(2.0f);
+  m_zaxisRate = syncfrand(2.0f);
 
-    m_timeSync = GetNetworkTime();
-    m_type = EffectSnow;
+  m_timeSync = GetNetworkTime();
+  m_type = EffectSnow;
 }
-    
 
 bool Snow::Advance()
 {
-    m_vel *= 0.9;
+  m_vel *= 0.9;
 
-    //
-    // Make me double around slowly
+  //
+  // Make me float around slowly
 
-    m_positionOffset += SERVER_ADVANCE_PERIOD;
-    m_xaxisRate += syncsfrand(1.0);
-    m_yaxisRate += syncsfrand(1.0);
-    m_zaxisRate += syncsfrand(1.0);
-    if( m_xaxisRate > 2.0 ) m_xaxisRate = 2.0;
-    if( m_xaxisRate < 0.0 ) m_xaxisRate = 0.0;
-    if( m_yaxisRate > 2.0 ) m_yaxisRate = 2.0;
-    if( m_yaxisRate < 0.0 ) m_yaxisRate = 0.0;
-    if( m_zaxisRate > 2.0 ) m_zaxisRate = 2.0;
-    if( m_zaxisRate < 0.0 ) m_zaxisRate = 0.0;
-    m_hover.x = sin( m_positionOffset ) * m_xaxisRate;
-    m_hover.y = sin( m_positionOffset ) * m_yaxisRate;
-    m_hover.z = sin( m_positionOffset ) * m_zaxisRate;            
+  m_positionOffset += SERVER_ADVANCE_PERIOD;
+  m_xaxisRate += syncsfrand(1.0f);
+  m_yaxisRate += syncsfrand(1.0f);
+  m_zaxisRate += syncsfrand(1.0f);
+  if (m_xaxisRate > 2.0)
+    m_xaxisRate = 2.0;
+  if (m_xaxisRate < 0.0)
+    m_xaxisRate = 0.0;
+  if (m_yaxisRate > 2.0)
+    m_yaxisRate = 2.0;
+  if (m_yaxisRate < 0.0)
+    m_yaxisRate = 0.0;
+  if (m_zaxisRate > 2.0)
+    m_zaxisRate = 2.0;
+  if (m_zaxisRate < 0.0)
+    m_zaxisRate = 0.0;
+  m_hover.x = sin(m_positionOffset) * m_xaxisRate;
+  m_hover.y = sin(m_positionOffset) * m_yaxisRate;
+  m_hover.z = sin(m_positionOffset) * m_zaxisRate;
 
-    double heightAboveGround = m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue( m_pos.x, m_pos.z );
-    if( heightAboveGround > -10.0 )
-    {
-        double fractionAboveGround = heightAboveGround / 100.0;                    
-        fractionAboveGround = min( fractionAboveGround, 1.0 );
-        fractionAboveGround = max( fractionAboveGround, 0.2 );
-        m_hover.y = (-20.0 - syncfrand(20.0)) * fractionAboveGround;
-    }
-    else
-    {
-        return true;
-    }
-    
-    Vector3 oldPos = m_pos;
+  float heightAboveGround = m_pos.y - g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
+  if (heightAboveGround > -10.0)
+  {
+    float fractionAboveGround = heightAboveGround / 100.0f;
+    fractionAboveGround = min(fractionAboveGround, 1.0f);
+    fractionAboveGround = max(fractionAboveGround, 0.2f);
+    m_hover.y = (-20.0 - syncfrand(20.0f)) * fractionAboveGround;
+  }
+  else
+    return true;
 
-    m_pos += m_vel * SERVER_ADVANCE_PERIOD;
-    m_pos += m_hover * SERVER_ADVANCE_PERIOD;
-    double worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
-    double worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
-    if( m_pos.x < 0.0 ) m_pos.x = 0.0;
-    if( m_pos.z < 0.0 ) m_pos.z = 0.0;
-    if( m_pos.x >= worldSizeX ) m_pos.x = worldSizeX;
-    if( m_pos.z >= worldSizeZ ) m_pos.z = worldSizeZ;
+  Vector3 oldPos = m_pos;
 
-    return false;
+  m_pos += m_vel * SERVER_ADVANCE_PERIOD;
+  m_pos += m_hover * SERVER_ADVANCE_PERIOD;
+  float worldSizeX = g_app->m_location->m_landscape.GetWorldSizeX();
+  float worldSizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
+  if (m_pos.x < 0.0)
+    m_pos.x = 0.0;
+  if (m_pos.z < 0.0)
+    m_pos.z = 0.0;
+  if (m_pos.x >= worldSizeX)
+    m_pos.x = worldSizeX;
+  if (m_pos.z >= worldSizeZ)
+    m_pos.z = worldSizeZ;
+
+  return false;
 }
 
-
-double Snow::GetLife()
+float Snow::GetLife()
 {
-    double timePassed = GetNetworkTime() - m_timeSync;
-    double life = timePassed / 10.0;
-    life = min( life, 1.0 );
-    return life;
+  float timePassed = GetNetworkTime() - m_timeSync;
+  float life = timePassed / 10.0;
+  life = min(life, 1.0f);
+  return life;
 }
 
-
-void Snow::Render( double _predictionTime )
+void Snow::Render(float _predictionTime)
 {
-    _predictionTime -= SERVER_ADVANCE_PERIOD;
-    
-    Vector3 predictedPos = m_pos + m_vel * _predictionTime;
-    predictedPos += m_hover * _predictionTime;
-    
-    double size = 20.0;
+  _predictionTime -= SERVER_ADVANCE_PERIOD;
 
-    glColor4f( 1.0, 1.0, 1.0, 1.0 );
-    Render3DSprite( predictedPos, size, size, g_app->m_resource->GetTexture( "textures/starburst.bmp" ) );
+  Vector3 predictedPos = m_pos + m_vel * _predictionTime;
+  predictedPos += m_hover * _predictionTime;
+
+  float size = 20.0;
+
+  glColor4f(1.0, 1.0, 1.0, 1.0f);
+  Render3DSprite(predictedPos, size, size, g_app->m_resource->GetTexture("textures/starburst.bmp"));
 }
-

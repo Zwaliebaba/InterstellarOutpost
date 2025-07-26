@@ -14,7 +14,7 @@ class CachedSample
     char* m_name;
 
     int m_lockedCount;
-    double m_lastUsedTime;
+    float m_lastUsedTime;
     std::string m_sampleName;
 
   public:
@@ -22,7 +22,7 @@ class CachedSample
     void Unlock();						// Decreases usage count
 
     bool Locked() const;
-    double LastUsedTime() const;
+    float LastUsedTime() const;
 
     unsigned GetMemoryUsage() const;
 
@@ -54,7 +54,6 @@ class CachedSampleHandle
 class CachedSampleManager
 {
   protected:
-
     using CSHashTable = std::unordered_map<std::string, CachedSample*>;
     CSHashTable m_cache;
     NetMutex m_lock;

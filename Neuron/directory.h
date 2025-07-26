@@ -168,7 +168,7 @@ class DirectoryData
 
 #ifdef USE_FIXED
 #ifdef FLOAT_NUMERICS
-	double  m_fixed;                // type 7 (stored as raw double to guarantee memory representation)
+	float  m_fixed;                // type 7 (stored as raw float to guarantee memory representation)
 #elif defined(FIXED64_NUMERICS)
 	long long m_fixed;
 #endif

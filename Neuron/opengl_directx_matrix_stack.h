@@ -1,83 +1,80 @@
 #ifndef __OPENGL_DIRECTX_MATRIX_STACK
 #define __OPENGL_DIRECTX_MATRIX_STACK
 
-namespace OpenGLD3D {
+namespace OpenGLD3D
+{
+  class MatrixStack
+  {
+    public:
+      MatrixStack(D3DTRANSFORMSTATETYPE _transformType);
+      virtual ~MatrixStack();
 
-	class MatrixStack {
-	public:
-		MatrixStack( D3DTRANSFORMSTATETYPE _transformType );
-		virtual ~MatrixStack();
+      virtual void Load(const D3DXMATRIX& _m) = 0;
+      virtual void Multiply(const D3DXMATRIX& _m) = 0;
+      virtual void Push() = 0;
+      virtual void Pop() = 0;
 
-		virtual void Load( D3DXMATRIX const &_m ) = 0;
-		virtual void Multiply( D3DXMATRIX const &_m ) = 0;
-		virtual void Push() = 0;
-		virtual void Pop() = 0;
+      virtual void SetTransform() = 0;
+      virtual const D3DXMATRIX& GetTransform() const = 0;
 
-		virtual void SetTransform() = 0;
-		virtual D3DXMATRIX const &GetTransform() const = 0;
-		
-		void FastSetTransform();
-		bool Modified() const;
+      void FastSetTransform();
+      bool Modified() const;
 
-	public:
-		D3DTRANSFORMSTATETYPE m_transformType;
-		bool m_modified;
-	};
+      D3DTRANSFORMSTATETYPE m_transformType;
+      bool m_modified;
+  };
 
+  class MatrixStackActual : public MatrixStack
+  {
+    public:
+      MatrixStackActual(D3DTRANSFORMSTATETYPE _transformType);
+      ~MatrixStackActual() override;
 
-	class MatrixStackActual : public MatrixStack {
-	public:
-		MatrixStackActual( D3DTRANSFORMSTATETYPE _transformType );
-		~MatrixStackActual();
+      void Load(const D3DXMATRIX& _m) override;
+      void Multiply(const D3DXMATRIX& _m) override;
+      void Push() override;
+      void Pop() override;
 
-		void Load( D3DXMATRIX const &_m );
-		void Multiply( D3DXMATRIX const &_m );
-		void Push();
-		void Pop();
+      void SetTransform() override;
+      bool Modified() const;
+      const D3DXMATRIX& GetTransform() const override;
 
-		void SetTransform();
-		bool Modified() const;
-		D3DXMATRIX const &GetTransform() const;
+    private:
+      LPD3DXMATRIXSTACK m_matrixStack;
+  };
 
-	private:
-		LPD3DXMATRIXSTACK m_matrixStack;
-	};
+  class DisplayListDevice;
 
-	class DisplayListDevice;
+  class MatrixStackDisplayList : public MatrixStack
+  {
+    public:
+      MatrixStackDisplayList(D3DTRANSFORMSTATETYPE _transformType, DisplayListDevice* _device, MatrixStack* _actual);
+      ~MatrixStackDisplayList() override;
 
-	class MatrixStackDisplayList : public MatrixStack {
-	public:
-		MatrixStackDisplayList( D3DTRANSFORMSTATETYPE _transformType, DisplayListDevice *_device, MatrixStack *_actual );
-		~MatrixStackDisplayList();
+      void Load(const D3DXMATRIX& _m) override;
+      void Multiply(const D3DXMATRIX& _m) override;
+      void Push() override;
+      void Pop() override;
 
-		void Load( D3DXMATRIX const &_m );
-		void Multiply( D3DXMATRIX const &_m );
-		void Push();
-		void Pop();
+      void SetTransform() override;
+      bool Modified() const;
+      const D3DXMATRIX& GetTransform() const override;
 
-		void SetTransform();
-		bool Modified() const;
-		D3DXMATRIX const &GetTransform() const;
+    private:
+      LPD3DXMATRIXSTACK m_matrixStack;
+      DisplayListDevice* m_device;
+      MatrixStack* m_actual;
+  };
 
-	private:
-		LPD3DXMATRIXSTACK m_matrixStack;
-		DisplayListDevice *m_device;
-		MatrixStack *m_actual;
-	};
+  // Inlines
 
-	// Inlines
+  inline bool MatrixStack::Modified() const { return m_modified; }
 
-	inline bool MatrixStack::Modified() const 
-	{
-		return m_modified;
-	}
-
-	inline void MatrixStack::FastSetTransform() 
-	{
-		if (m_modified)
-			SetTransform();
-	}
-
+  inline void MatrixStack::FastSetTransform()
+  {
+    if (m_modified)
+      SetTransform();
+  }
 };
 
 #endif // __OPENGL_DIRECTX_MATRIX_STACK

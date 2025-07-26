@@ -16,7 +16,7 @@ class Flag
     Vector3 m_front;
     Vector3 m_up;
     bool m_viewFlipped;
-    double m_size;
+    float m_size;
 
     Vector3 m_centre;
     float m_radius;
@@ -33,7 +33,7 @@ class Flag
     void SetPosition(const Vector3& _pos);
     void SetTarget(const Vector3& _pos);
     void SetOrientation(const Vector3& _front, const Vector3& _up);
-    void SetSize(double _size);
+    void SetSize(float _size);
     void SetViewFlipped(bool _flipped);
 
     void Render(int _teamId = -1, const char* _fileName = nullptr);

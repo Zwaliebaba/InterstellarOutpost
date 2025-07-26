@@ -1,8 +1,8 @@
 #include "pch.h"
-#include "vector3.h"
+#include "network_stream.h"
 #include "directory.h"
 #include "string_utils.h"
-#include "network_stream.h"
+#include "vector3.h"
 
 #include <ios>
 
@@ -15,63 +15,50 @@
 #include <iconv.h>
 #endif
 
-char *ReadDynamicString ( std::istream &input, int maxStringLength, const char *safeString )
+char* ReadDynamicString(std::istream& input, int maxStringLength, const char* safeString)
 {
-	int size = ReadPackedInt(input);
+  int size = ReadPackedInt(input);
 
-	char *string;
+  char* string;
 
-	if ( size == -1 ) 
-    {
-		string = NULL;
-	}
-    else if ( size < 0 ||
-              size > maxStringLength )
-    {        
-        string = newStr(safeString);        
-    }    
-	else 
-    {
-		string = new char [size+1];
-		input.read( string, size );
-		string[size] = '\x0';
-	}
+  if (size == -1)
+    string = nullptr;
+  else if (size < 0 || size > maxStringLength)
+    string = newStr(safeString);
+  else
+  {
+    string = new char [size + 1];
+    input.read(string, size);
+    string[size] = '\x0';
+  }
 
-	return string;
+  return string;
 }
 
-
-void WriteDynamicString ( std::ostream &output, const char *string )
+void WriteDynamicString(std::ostream& output, const char* string)
 {
-	if ( string ) 
-    {
-		int size = strlen(string);
-		WritePackedInt(output, size);
-        output.write( string, size );
-	}
-	else 
-    {
-		int size = -1;
-		WritePackedInt(output, size);
-	}
+  if (string)
+  {
+    int size = strlen(string);
+    WritePackedInt(output, size);
+    output.write(string, size);
+  }
+  else
+  {
+    int size = -1;
+    WritePackedInt(output, size);
+  }
 }
 
 // Reads a length field + UTF-16 stream into a wchar_t
-wchar_t *ReadUnicodeString( std::istream &input, int maxLength, const wchar_t *safeString )
+wchar_t* ReadUnicodeString(std::istream& input, int maxLength, const wchar_t* safeString)
 {
-	int size = ReadPackedInt(input);
+  int size = ReadPackedInt(input);
 
-	if ( size == -1 ) 
-    {
-		return NULL;
-	}
-    else if ( size < 0 ||
-              size > maxLength )
-    {        
-        return newStr(safeString);        
-    }    
-	else 
-    {
+  if (size == -1)
+    return nullptr;
+  if (size < 0 || size > maxLength)
+    return newStr(safeString);
 #ifdef TARGET_OS_MACOSX
 		UniChar *unichars = new UniChar[size];
 		wchar_t *wchars = new wchar_t[size+1];
@@ -125,20 +112,19 @@ wchar_t *ReadUnicodeString( std::istream &input, int maxLength, const wchar_t *s
 		buf[size] = L'\x0';
 		return (wchar_t *) buf;
 #else
-		wchar_t *string = new wchar_t [size+1];
-		for(int i = 0; i < size; i++)
-			ReadNetworkValue( input, string[i] );
-		string[size] = '\x0';
-		return string;
+  auto string = new wchar_t [size + 1];
+  for (int i = 0; i < size; i++)
+    ReadNetworkValue(input, string[i]);
+  string[size] = '\x0';
+  return string;
 #endif
-	}
 }
 
 // Writes a wchar_t out as length field + UTF-16 stream
-void WriteUnicodeString ( std::ostream &output, const wchar_t *unicode )
+void WriteUnicodeString(std::ostream& output, const wchar_t* unicode)
 {
-	if ( unicode ) 
-    {
+  if (unicode)
+  {
 #ifdef TARGET_OS_MACOSX
 		// wchar_t = UTF-32, so we need to convert
 		CFStringRef utf16 = CFStringCreateWithBytes(NULL, (UInt8 *)unicode, wcslen(unicode)*sizeof(wchar_t),
@@ -184,91 +170,80 @@ void WriteUnicodeString ( std::ostream &output, const wchar_t *unicode )
 		output.write( buf, bytesConverted );
 		delete[] buf;
 #else
-		// assume Windows and wchar_t = UTF-16
-		int size = wcslen(unicode);
-		WritePackedInt(output, size);
-        for(int i = 0; i < size; ++ i)
-        {
-			WriteNetworkValue( output, unicode[i] );
-        }
+    // assume Windows and wchar_t = UTF-16
+    int size = wcslen(unicode);
+    WritePackedInt(output, size);
+    for (int i = 0; i < size; ++i)
+      WriteNetworkValue(output, unicode[i]);
 #endif
-	}
-	else 
-    {
-		int size = -1;
-		WritePackedInt(output, size);
-	}
+  }
+  else
+  {
+    int size = -1;
+    WritePackedInt(output, size);
+  }
 }
 
-
-void WritePackedInt( std::ostream &output, int _value )
+void WritePackedInt(std::ostream& output, int _value)
 {
-    // The first byte can be either:
-    // 0 - 254 inclusive : that value           OR    
-    // 255 : int follows (4 bytes)
+  // The first byte can be either:
+  // 0 - 254 inclusive : that value           OR    
+  // 255 : int follows (4 bytes)
 
-    if( _value >= 0 && _value < 255 )
-    {
-        unsigned char byteValue = (unsigned char)_value;
-        output.write( (char *) &byteValue, sizeof(byteValue) );
-    }
-    else
-    {
-        unsigned char code = 255;
-        output.write( (char *) &code, sizeof(code) );
-		WriteNetworkValue(output,_value);
-    }    
+  if (_value >= 0 && _value < 255)
+  {
+    unsigned char byteValue = static_cast<unsigned char>(_value);
+    output.write((char*)&byteValue, sizeof(byteValue));
+  }
+  else
+  {
+    unsigned char code = 255;
+    output.write((char*)&code, sizeof(code));
+    WriteNetworkValue(output, _value);
+  }
 }
 
-
-int ReadPackedInt( std::istream &input )
+int ReadPackedInt(std::istream& input)
 {
-    unsigned char code;
-    input.read( (char *) &code, sizeof(code) );
+  unsigned char code;
+  input.read((char*)&code, sizeof(code));
 
-    if( code == 255 )
-    {
-        // The next 4 bytes are a full int
-        int fullValue;
-		ReadNetworkValue( input, fullValue );
-        return fullValue;
-    }
-    else
-    {
-        // This is the value
-        return (int)code;
-    }
+  if (code == 255)
+  {
+    // The next 4 bytes are a full int
+    int fullValue;
+    ReadNetworkValue(input, fullValue);
+    return fullValue;
+  }
+  // This is the value
+  return code;
 }
 
-
-void WriteVoidData( std::ostream &output, const void *data, int dataLen )
+void WriteVoidData(std::ostream& output, const void* data, int dataLen)
 {
-    WriteNetworkValue( output, dataLen );
-    output.write( (const char *)data, dataLen );    
+  WriteNetworkValue(output, dataLen);
+  output.write(static_cast<const char*>(data), dataLen);
 }
 
-
-void *ReadVoidData( std::istream &input, int *dataLen )
+void* ReadVoidData(std::istream& input, int* dataLen)
 {
-    ReadNetworkValue( input, *dataLen );    
-    void *data = new char[*dataLen];
-    input.read( (char *)data, *dataLen );
+  ReadNetworkValue(input, *dataLen);
+  void* data = new char[*dataLen];
+  input.read(static_cast<char*>(data), *dataLen);
 
-    return data;
+  return data;
 }
 
-
-std::istream &ReadNetworkValue( std::istream &input, Vector3 &v )
+std::istream& ReadNetworkValue(std::istream& input, Vector3& v)
 {
-	ReadNetworkValue(input, v.x);
-	ReadNetworkValue(input, v.y);
-	return ReadNetworkValue(input, v.z);
+  ReadNetworkValue(input, v.x);
+  ReadNetworkValue(input, v.y);
+  return ReadNetworkValue(input, v.z);
 }
 
-
-std::ostream &WriteNetworkValue( std::ostream &output, const Vector3 &v )
+std::ostream& WriteNetworkValue(std::ostream& output, const Vector3& v)
 {
-	WriteNetworkValue(output, v.x);
-	WriteNetworkValue(output, v.y);
-	return WriteNetworkValue(output, v.z);
+  WriteNetworkValue(output, v.x);
+  WriteNetworkValue(output, v.y);
+  return WriteNetworkValue(output, v.z);
 }

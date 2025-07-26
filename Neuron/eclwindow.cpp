@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "eclwindow.h"
 #include <string.h>
-#include "eclipse.h"
+#include "Canvas.h"
 
 EclWindow::EclWindow(char* _name)
   : m_x(0),

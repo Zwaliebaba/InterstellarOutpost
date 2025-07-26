@@ -1,7 +1,6 @@
 #ifndef _included_darray_h
 #define _included_darray_h
 
-
 //=================================================================
 // Dynamic array template class
 // Use : A dynamically sized list of data
@@ -10,359 +9,309 @@
 // elements that are not in use will cause an assert.
 //=================================================================
 
-
 template <class T>
 class DArray
 {
-protected:
-    int         m_stepSize;								                // -1 means each step doubles the array size
-    int         m_arraySize;
-    T           *array;
-    char        *shadow;								                // 0=not used, 1=used
-    
-	void        Grow();
+  protected:
+    int m_stepSize;								                // -1 means each step doubles the array size
+    int m_arraySize;
+    T* array;
+    char* shadow;								                // 0=not used, 1=used
 
-public:
-    DArray      ();
-    DArray      ( int newstepsize );
-    ~DArray     ();
+    void Grow();
 
-    void        SetSize		    ( int newsize );
-	void        SetStepSize	    ( int newstepsize );
-	void        SetStepDouble	();						                // Switches to array size doubling when growing, rather than incrementing by m_stepSize
+  public:
+    DArray();
+    DArray(int newstepsize);
+    ~DArray();
 
-	inline T    GetData	    ( int index ) const;
-	inline T    *GetPointer ( int index ) const;
+    void SetSize(int newsize);
+    void SetStepSize(int newstepsize);
+    void
+    SetStepDouble();						                // Switches to array size doubling when growing, rather than incrementing by m_stepSize
 
-    int         PutData		( const T &newdata );	                    // Returns index used
-    inline void PutData	    ( const T &newdata, int index );
-    
-    void        RemoveData 	( int index );    
-	void        MarkUsed    ( int index );
-	int         FindData	( const T &data ) const;                    // -1 means 'not found'
-    
-    int         NumUsed		() const;				                    // Returns the number of used entries
-    inline int  Size		() const;				                    // Returns the total size of the array
-    
-    inline bool ValidIndex ( int index ) const;	                        // Returns true if the index contains used data
-    
-    void Empty			();						                        // Resets the array to empty    
-	void EmptyAndDelete ();						                        // Same as Empty() but deletes the elements that are pointed to as well
-    
-    T& operator         [] (int index);
-	const T& operator   [] (int index) const;
+    T GetData(int index) const;
+    T* GetPointer(int index) const;
+
+    int PutData(const T& newdata);	                    // Returns index used
+    void PutData(const T& newdata, int index);
+
+    void RemoveData(int index);
+    void MarkUsed(int index);
+    int FindData(const T& data) const;                    // -1 means 'not found'
+
+    int NumUsed() const;				                    // Returns the number of used entries
+    int Size() const;				                    // Returns the total size of the array
+
+    bool ValidIndex(int index) const;	                        // Returns true if the index contains used data
+
+    void Empty();						                        // Resets the array to empty    
+    void EmptyAndDelete();						                        // Same as Empty() but deletes the elements that are pointed to as well
+
+    T& operator [](int index);
+    const T& operator [](int index) const;
 };
 
 //  ===================================================================
 
 #include <stdlib.h>
 
-#include "debug_utils.h"
 #include "darray.h"
-
+#include "debug_utils.h"
 
 template <class T>
 DArray<T>::DArray()
 {
-    m_stepSize = 1;
-    m_arraySize = 0;
-    array = NULL;
-    shadow = NULL;
+  m_stepSize = 1;
+  m_arraySize = 0;
+  array = NULL;
+  shadow = nullptr;
 }
-
 
 template <class T>
-DArray<T>::DArray( int newstepsize )
+DArray<T>::DArray(int newstepsize)
 {
-    m_stepSize = newstepsize;
-    m_arraySize = 0;
-    array = NULL;
-    shadow = NULL;
+  m_stepSize = newstepsize;
+  m_arraySize = 0;
+  array = NULL;
+  shadow = nullptr;
 }
-
 
 template <class T>
-DArray<T>::~DArray()
-{
-    Empty();
-}
-
+DArray<T>::~DArray() { Empty(); }
 
 template <class T>
-void DArray<T>::SetSize( int newsize )
+void DArray<T>::SetSize(int newsize)
 {
-	if ( newsize > m_arraySize ) 
-	{
-		int oldarraysize = m_arraySize;
+  if (newsize > m_arraySize)
+  {
+    int oldarraysize = m_arraySize;
 
-		m_arraySize = newsize;
-		T *temparray = new T[ m_arraySize ];
-		char *tempshadow = new char[ m_arraySize ];
-		
-		int a;
+    m_arraySize = newsize;
+    T* temparray = new T[m_arraySize];
+    auto tempshadow = new char[m_arraySize];
 
-		for ( a = 0; a < oldarraysize; ++a ) 
-		{
-			temparray[a] = array[a];
-			tempshadow[a] = shadow[a];
-		}
-		
-		for ( a = oldarraysize; a < m_arraySize; ++a ) 
-		{
-			tempshadow[a] = 0;
-		}
-		
-		delete [] array;
-		delete [] shadow;
-		
-		array = temparray;
-		shadow = tempshadow;
-	}
-	else if ( newsize < m_arraySize ) 
-	{
-		m_arraySize = newsize;
-		T *temparray = new T[m_arraySize];
-		char *tempshadow = new char[m_arraySize];
+    int a;
 
-		for ( int a = 0; a < m_arraySize; ++a ) 
-		{
-			temparray[a] = array[a];
-			tempshadow[a] = shadow[a];
-		}
+    for (a = 0; a < oldarraysize; ++a)
+    {
+      temparray[a] = array[a];
+      tempshadow[a] = shadow[a];
+    }
 
-		delete [] array;
-		delete [] shadow;
-		
-		array = temparray;
-		shadow = tempshadow;
-	}
-	else if ( newsize == m_arraySize ) 
-	{
-		// Do nothing
-	}
+    for (a = oldarraysize; a < m_arraySize; ++a)
+      tempshadow[a] = 0;
+
+    delete [] array;
+    delete [] shadow;
+
+    array = temparray;
+    shadow = tempshadow;
+  }
+  else if (newsize < m_arraySize)
+  {
+    m_arraySize = newsize;
+    T* temparray = new T[m_arraySize];
+    auto tempshadow = new char[m_arraySize];
+
+    for (int a = 0; a < m_arraySize; ++a)
+    {
+      temparray[a] = array[a];
+      tempshadow[a] = shadow[a];
+    }
+
+    delete [] array;
+    delete [] shadow;
+
+    array = temparray;
+    shadow = tempshadow;
+  }
+  else if (newsize == m_arraySize)
+  {
+    // Do nothing
+  }
 }
-
 
 template <class T>
 void DArray<T>::Grow()
 {
-	if (m_stepSize == -1)
-	{
-		// Double array size
-		if (m_arraySize == 0)
-		{
-			SetSize(1);
-		}
-		else
-		{
-			SetSize( m_arraySize * 2 );
-		}
-	}
-	else
-	{
-		// Increase array size by fixed amount
-		SetSize( m_arraySize + m_stepSize );
-	}
+  if (m_stepSize == -1)
+  {
+    // Double array size
+    if (m_arraySize == 0)
+      SetSize(1);
+    else
+      SetSize(m_arraySize * 2);
+  }
+  else
+  {
+    // Increase array size by fixed amount
+    SetSize(m_arraySize + m_stepSize);
+  }
 }
 
+template <class T>
+void DArray<T>::SetStepSize(int newstepsize) { m_stepSize = newstepsize; }
 
 template <class T>
-void DArray<T>::SetStepSize( int newstepsize )
-{
-	m_stepSize = newstepsize;
-}
-
+void DArray<T>::SetStepDouble() { m_stepSize = -1; }
 
 template <class T>
-void DArray<T>::SetStepDouble()
+int DArray<T>::PutData(const T& newdata)
 {
-	m_stepSize = -1;
-}
+  int freeslot = -1;				 // Find a free space
 
-
-template <class T>
-int DArray<T>::PutData( const T &newdata )
-{
-    int freeslot = -1;				 // Find a free space
-    
-    for ( int a = 0; a < m_arraySize; ++a ) 
-	{
-		if ( shadow[a] == 0 ) 
-		{
-			freeslot = a;
-			break;
-		}
-    }
-    
-    if ( freeslot == -1 )			// Must resize the array
-	{			 
-		freeslot = m_arraySize;
-		Grow();
-    }
-	    
-    array[freeslot] = newdata;
-    shadow[freeslot] = 1;
-    
-    return freeslot;
-}
-
-
-template <class T>
-void DArray<T>::PutData( const T &newdata, int index )
-{
-    ASSERT_TEXT( index >= 0, "index(%d)", index );
-
-    while( index >= m_arraySize )
+  for (int a = 0; a < m_arraySize; ++a)
+  {
+    if (shadow[a] == 0)
     {
-        Grow();
+      freeslot = a;
+      break;
     }
+  }
 
-    array[index] = newdata;
-    shadow[index] = 1;
+  if (freeslot == -1)			// Must resize the array
+  {
+    freeslot = m_arraySize;
+    Grow();
+  }
+
+  array[freeslot] = newdata;
+  shadow[freeslot] = 1;
+
+  return freeslot;
 }
 
+template <class T>
+void DArray<T>::PutData(const T& newdata, int index)
+{
+  ASSERT_TEXT(index >= 0, "index(%d)", index);
+
+  while (index >= m_arraySize)
+    Grow();
+
+  array[index] = newdata;
+  shadow[index] = 1;
+}
 
 template <class T>
 void DArray<T>::Empty()
 {
-    delete [] array;
-    delete [] shadow;
-    
-    array = NULL;
-    shadow = NULL;
-    
-    m_arraySize = 0;
-}
+  delete [] array;
+  delete [] shadow;
 
+  array = NULL;
+  shadow = nullptr;
+
+  m_arraySize = 0;
+}
 
 template <class T>
 void DArray<T>::EmptyAndDelete()
 {
-	for (int i = 0; i < m_arraySize; ++i)
-	{
-		if (ValidIndex(i))
-		{
-			delete array[i];
-		}
-	}
+  for (int i = 0; i < m_arraySize; ++i)
+  {
+    if (ValidIndex(i))
+      delete array[i];
+  }
 
-	Empty();
+  Empty();
 }
-
 
 template <class T>
-T DArray<T>::GetData( int index ) const
+T DArray<T>::GetData(int index) const
 {
-	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
-	
-	return array[index];
-}
+  ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+  ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 
+  return array[index];
+}
 
 template <class T>
-T *DArray<T>::GetPointer( int index ) const
+T* DArray<T>::GetPointer(int index) const
 {
-	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
+  ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+  ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 
-    return &( array[index] );
+  return &(array[index]);
 }
-
 
 template <class T>
-inline T& DArray<T>::operator [] (int index)
+T& DArray<T>::operator [](int index)
 {
-    // assert used instead of SnlAssert
-    // because this is inline
-	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
-    
-    return array[index];    
-}
+  // assert used instead of SnlAssert
+  // because this is inline
+  ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+  ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 
+  return array[index];
+}
 
 template <class T>
-inline const T& DArray<T>::operator [] (int _index) const
+const T& DArray<T>::operator [](int _index) const
 {
-	ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
-	ASSERT_TEXT(shadow[_index] != 0, "_index(%d)", _index);
-    
-    return array[_index];    
-}
+  ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
+  ASSERT_TEXT(shadow[_index] != 0, "_index(%d)", _index);
 
+  return array[_index];
+}
 
 template <class T>
-void DArray<T>::MarkUsed( int _index )
+void DArray<T>::MarkUsed(int _index)
 {
-	ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
-	ASSERT_TEXT(shadow[_index] == 0, "_index(%d)", _index);
-    
-    shadow[_index] = 1;
-}
+  ASSERT_TEXT(_index < m_arraySize && _index >= 0, "_index(%d), m_arraySize(%d)", _index, m_arraySize);
+  ASSERT_TEXT(shadow[_index] == 0, "_index(%d)", _index);
 
+  shadow[_index] = 1;
+}
 
 template <class T>
-void DArray<T>::RemoveData( int index )
+void DArray<T>::RemoveData(int index)
 {
-	ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
-	ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
-    
-    shadow[index] = 0;
-}
+  ASSERT_TEXT(index < m_arraySize && index >= 0, "index(%d), m_arraySize(%d)", index, m_arraySize);
+  ASSERT_TEXT(shadow[index] != 0, "index(%d)", index);
 
+  shadow[index] = 0;
+}
 
 template <class T>
 int DArray<T>::NumUsed() const
 {
-    int count = 0;
-    
-    for ( int a = 0; a < m_arraySize; ++a )
-	{
-		if ( shadow[a] == 1 )	++count;
-	}
-		
-    return count;
+  int count = 0;
+
+  for (int a = 0; a < m_arraySize; ++a)
+    if (shadow[a] == 1)
+      ++count;
+
+  return count;
 }
 
+template <class T>
+int DArray<T>::Size() const { return m_arraySize; }
 
 template <class T>
-int DArray<T>::Size() const
+bool DArray<T>::ValidIndex(int index) const
 {
-    return m_arraySize;
+  if (index >= m_arraySize || index < 0)
+    return false;
+
+  if (!shadow[index])
+    return false;
+
+  return true;
 }
 
-
 template <class T>
-bool DArray<T>::ValidIndex( int index ) const
+int DArray<T>::FindData(const T& newdata) const
 {
-    if (index >= m_arraySize || index < 0 )
-	{
-		return false;
-	}
-    
-    if (!shadow [index])
-	{
-		return false;
-	}
-    
-    return true;
-}
+  for (int a = 0; a < m_arraySize; ++a)
+  {
+    if (shadow[a])
+      if (array[a] == newdata)
+        return a;
+  }
 
-
-template <class T>
-int DArray<T>::FindData( const T &newdata ) const
-{
-    for ( int a = 0; a < m_arraySize; ++a )
-	{
-		if ( shadow [a] )
-		{
-		    if ( array [a] == newdata )	return a;
-		}
-	}
-    
-    return -1;    
+  return -1;
 }
 
 #endif
-

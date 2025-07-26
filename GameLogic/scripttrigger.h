@@ -1,4 +1,3 @@
-
 #ifndef _included_scripttrigger_h
 #define _included_scripttrigger_h
 
@@ -9,39 +8,37 @@
 #define SCRIPTRIGGER_RUNCAMENTER            997
 #define SCRIPTRIGGER_RUNCAMVIEW             996
 
-
 class ScriptTrigger : public Building
 {
-public:
-    char    m_scriptFilename[256];
-    double   m_range;
-    int     m_entityType;
-    int     m_linkId;
-    
-protected:
-    int     m_triggered;
-    double   m_timer;
-    
-public:
+  public:
+    char m_scriptFilename[256];
+    float m_range;
+    int m_entityType;
+    int m_linkId;
+
+  protected:
+    int m_triggered;
+    float m_timer;
+
+  public:
     ScriptTrigger();
 
-    void Initialise     ( Building *_template );
-    bool Advance        ();
-    void RenderAlphas   ( double predictionTime );        
+    void Initialise(Building* _template) override;
+    bool Advance() override;
+    void RenderAlphas(float predictionTime) override;
 
     void Trigger();
 
-    bool DoesSphereHit          (Vector3 const &_pos, double _radius);
-    bool DoesShapeHit           (Shape *_shape, Matrix34 _transform);
-    bool DoesRayHit             (Vector3 const &_rayStart, Vector3 const &_rayDir, 
-                                 double _rayLen=1e10, Vector3 *_pos=NULL, Vector3 *_norm=NULL);
+    bool DoesSphereHit(const Vector3& _pos, float _radius) override;
+    bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;
+    bool DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen = 1e10, Vector3* _pos = nullptr,
+                    Vector3* _norm = nullptr) override;
 
-    int  GetBuildingLink();                             
-    void SetBuildingLink( int _buildingId );            
+    int GetBuildingLink() override;
+    void SetBuildingLink(int _buildingId) override;
 
-    void Read       ( TextReader *_in, bool _dynamic );     
-    void Write      ( TextWriter *_out );							    
+    void Read(TextReader* _in, bool _dynamic) override;
+    void Write(TextWriter* _out) override;
 };
-
 
 #endif

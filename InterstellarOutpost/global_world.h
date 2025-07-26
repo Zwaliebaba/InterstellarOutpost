@@ -178,7 +178,7 @@ class GlobalResearch
     int m_researchProgress[NumResearchItems];
     int m_currentResearch;
     int m_researchPoints;
-    double m_researchTimer;
+    float m_researchTimer;
 
     GlobalResearch();
 
@@ -220,7 +220,7 @@ class SphereWorld
     Shape* m_shapeInner;
 
     int m_numLocations;
-    LList<double>* m_spirits;    // An array with one LList<double> per location
+    LList<float>* m_spirits;    // An array with one LList<float> per location
 
     SphereWorld();
 
@@ -287,7 +287,7 @@ class GlobalWorld
     void Advance();
     void Render();
 
-    int LocationHit(const Vector3& _pos, const Vector3& _dir, double locationRadius = 5000.0);
+    int LocationHit(const Vector3& _pos, const Vector3& _dir, float locationRadius = 5000.0f);
 
     void AddLocation(GlobalLocation* location);
     void AddBuilding(GlobalBuilding* building);
@@ -316,7 +316,7 @@ class GlobalWorld
     void SetupLights();
     void SetupFog();
 
-    double GetSize();
+    float GetSize();
 };
 
 #endif

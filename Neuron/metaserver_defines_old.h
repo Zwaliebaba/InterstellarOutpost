@@ -1,7 +1,6 @@
 #ifndef _included_metaserverdefines_h
 #define _included_metaserverdefines_h
 
-
 #define     PREFS_NETWORKMETASERVER             "NetworkMetaServerPort"
 #define     PORT_METASERVER_LISTEN              5008
 #define     PORT_METASERVER_CLIENT_LISTEN       5009
@@ -9,14 +8,11 @@
 #define     NET_METASERVER_MESSAGE              "METASERVER"
 #define     NET_METASERVER_COMMAND              "CMD"
 
-
 #define     SECONDS                             * 1000
 #define     PERIOD_SERVER_REGISTER_LAN          2 SECONDS
 #define     PERIOD_SERVER_REGISTER_WAN          10 SECONDS
 #define     PERIOD_SERVER_DISCARD               20 SECONDS
 #define     PERIOD_AUTHENTICATION_RETRY         2 SECONDS
-
-
 
 /*
  *	MetaServer command messages
@@ -30,12 +26,9 @@
 #define     NET_METASERVER_AUTHRESULT           "AuthResult"
 #define     NET_METASERVER_REQUEST_DATA         "ReqData"
 
-
-
 /*
  *	MatchMaker commands and data
  */
-
 
 #define     NET_MATCHMAKER_MESSAGE              "MATCHMAKER"
 #define     NET_MATCHMAKER_REQUEST_IDENTITY     "ReqIdentity"
@@ -52,16 +45,16 @@
 #define     PERIOD_MATCHMAKER_REQUESTID             10 SECONDS
 #define     PERIOD_MATCHMAKER_REQUESTCONNECTION     3 SECONDS
 
-
 /*
  *	MetaServer data fields
  *
  */
 
-#define     NET_METASERVER_IP                   "IP"            
+#define     NET_METASERVER_IP                   "IP"
 #define     NET_METASERVER_PORT                 "Port"
 #define     NET_METASERVER_FROMIP               "FromIP"                                        // Where the UDP data came from (IP)
 #define     NET_METASERVER_FROMPORT             "FromPort"                                      // Where the UDP data came from (Port)
+
 #define     NET_METASERVER_LOCALIP              "LocalIP"                                       // Your IP on your local LAN
 #define     NET_METASERVER_LOCALPORT            "LocalPort"                                     // Your port on the local system
 
@@ -89,7 +82,6 @@
 #define     NET_METASERVER_DEMORESTRICTED       "DemoRestr"
 #define     NET_METASERVER_PLAYERNAME           "P"
 
-
 /*
  *  MetaServer data request types
  *
@@ -111,8 +103,6 @@
 #define     NET_METASERVER_MAXDEMOPLAYERS       "MaxDemoPlayers"
 #define     NET_METASERVER_ALLOWDEMOSERVERS     "AllowDemoServers"
 
-
-
 /*
  *  MetaServer Steam data
  *
@@ -127,6 +117,5 @@
 #define     NET_METASERVER_STEAM3KEY                   "Steam3Key"
 #define     NET_METASERVER_STEAM_AUTHRESULT            "SteamAuthResult"
 #define     NET_METASERVER_STEAM_AUTHRESULTMESSAGE     "SteamAuthResultMessage"
-
 
 #endif

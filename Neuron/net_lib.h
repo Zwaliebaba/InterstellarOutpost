@@ -7,16 +7,15 @@
 #ifndef INCLUDED_NET_LIB_H
 #define INCLUDED_NET_LIB_H
 
-
 #ifdef __APPLE__
  #include "net_lib_apple.h"
 #endif
 
 #ifdef WIN32
- #include "net_lib_win32.h"
+#include "net_lib_win32.h"
 #endif
 
-#if (defined __linux__) 
+#if (defined __linux__)
  #include "net_lib_linux.h"
 #endif
 
@@ -31,21 +30,18 @@
 #define MAX_HOSTNAME_LEN   	256
 #define MAX_PACKET_SIZE  	1500
 
-
-typedef struct sockaddr_in NetIpAddress;
-
+using NetIpAddress = struct sockaddr_in;
 
 enum NetRetCode
 {
-   NetFailed = -1,
-   NetOk,
-   NetTimedout,
-   NetBadArgs,
-   NetMoreData,
-   NetClientDisconnect,
-   NetNotSupported
+  NetFailed = -1,
+  NetOk,
+  NetTimedout,
+  NetBadArgs,
+  NetMoreData,
+  NetClientDisconnect,
+  NetNotSupported
 };
-
 
 #include "net_mutex.h"
 #include "net_socket.h"
@@ -54,21 +50,19 @@ enum NetRetCode
 #include "net_thread.h"
 #include "net_udp_packet.h"
 
-
 class NetLib
 {
-public:
-	NetLib();
-	~NetLib();
+  public:
+    NetLib();
+    ~NetLib();
 
-	bool Initialise(); // Returns false on failure
+    bool Initialise(); // Returns false on failure
 };
 
+int GetLocalHost();
 
-int GetLocalHost        ();
-
-void GetLocalHostIP     ( char *str, int len );
-void IpAddressToStr     ( const in_addr &address, char *str);
-int  StrToIpAddress     ( const char *str );
+void GetLocalHostIP(char* str, int len);
+void IpAddressToStr(const in_addr& address, char* str);
+int StrToIpAddress(const char* str);
 
 #endif
