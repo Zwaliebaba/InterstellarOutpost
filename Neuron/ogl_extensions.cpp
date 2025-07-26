@@ -29,7 +29,7 @@ static char s_glVersion[256];
 static char s_glExtensions[4096];
 
 
-void InitialiseOGLExtensions()
+void InitializeOGLExtensions()
 {
 //	char const *extensions = (char const *)glGetString(GL_EXTENSIONS);
 //	int len = strlen(extensions);

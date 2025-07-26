@@ -22,7 +22,7 @@ class Statue : public CarryableBuilding
   public:
     Statue();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void Render(float _predictionTime) override;

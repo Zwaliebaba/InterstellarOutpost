@@ -21,7 +21,7 @@ class FeedingTube : public Building
   public:
     FeedingTube();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;
 

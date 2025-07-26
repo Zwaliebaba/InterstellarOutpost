@@ -63,9 +63,9 @@ Crate::~Crate()
   SyncRandLog("Static crate count = %d", s_crates);
 }
 
-void Crate::Initialise(Building* _template)
+void Crate::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_pos.y = _template->m_pos.y;
   m_onGround = false;
@@ -658,7 +658,7 @@ void Crate::AdvanceOnGround()
     targetTemplate.m_pos = m_pos;
     targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-    m_aiTarget->Initialise(&targetTemplate);
+    m_aiTarget->Initialize(&targetTemplate);
     m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
     m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());
     m_aiTarget->m_priorityModifier = 0.5;
@@ -1421,7 +1421,7 @@ void Crate::GenerateTrees(Vector3 _pos)
     treeTemplate.m_pos.z += syncsfrand(100.0f);
     treeTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(treeTemplate.m_pos.x, treeTemplate.m_pos.z);
 
-    newBuilding->Initialise(&treeTemplate);
+    newBuilding->Initialize(&treeTemplate);
 
     auto newTree = static_cast<Tree*>(newBuilding);
     newTree->m_seed = static_cast<int>(syncfrand(99999));
@@ -1486,9 +1486,9 @@ void Crate::GenerateEvilTrees(Vector3 _pos)
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z);
     //        pos = PushFromObstructions( pos );
     if (b)
-      newBuilding->Initialise(b);
+      newBuilding->Initialize(b);
     else
-      newBuilding->Initialise(&treeTemplate);
+      newBuilding->Initialize(&treeTemplate);
 
     newBuilding->m_id.Set(255, UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
 
@@ -1704,7 +1704,7 @@ WorldObjectId Crate::RunGunTurret(const Vector3& _pos, int _teamId, int _turretT
 
   auto turret = static_cast<GunTurret*>(CreateBuilding(TypeGunTurret));
   g_app->m_location->m_buildings.PutData(turret);
-  turret->Initialise(&turretTemplate);
+  turret->Initialize(&turretTemplate);
   int id = g_app->m_globalWorld->GenerateBuildingId();
   turret->m_id.SetUnitId(UNIT_BUILDINGS);
   turret->m_id.SetUniqueId(id);
@@ -1824,7 +1824,7 @@ void Crate::RunAntNest(const Vector3& _pos, int _teamId)
 
     Building* newBuilding = CreateBuilding(TypeAntHill);
     int id = g_app->m_location->m_buildings.PutData(newBuilding);
-    newBuilding->Initialise(&antHillTemplate);
+    newBuilding->Initialize(&antHillTemplate);
     newBuilding->SetDetail(1);
     newBuilding->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
 
@@ -2245,7 +2245,7 @@ void Crate::RunTriffids(const Vector3& _pos, int _teamId)
     }
 
     auto triffid = static_cast<Triffid*>(CreateBuilding(TypeTriffid));
-    triffid->Initialise(&triffidTemplate);
+    triffid->Initialize(&triffidTemplate);
     int id = g_app->m_location->m_buildings.PutData(triffid);
     triffid->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
 
@@ -2297,7 +2297,7 @@ void Crate::RunTheBeast(const Vector3& _pos)
   portalTemplate.m_pos = _pos;
 
   auto portal = static_cast<Portal*>(CreateBuilding(TypePortal));
-  portal->Initialise(&portalTemplate);
+  portal->Initialize(&portalTemplate);
   int id = g_app->m_location->m_buildings.PutData(portal);
   portal->m_id.Set(g_app->m_location->GetMonsterTeamId(), UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
   portal->SetDetail(1);

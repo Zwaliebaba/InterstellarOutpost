@@ -88,7 +88,7 @@ Location::Location()
     m_spawnManiaTimer(0.0f),
     m_bitzkreigTimer(0.0f),
     m_allowMonsterTeam(true),
-    m_teamsInitialised(false),
+    m_teamsInitialized(false),
     m_messageTimer(0.0f),
     m_message(UnicodeString()),
     m_messageTeam(-1),
@@ -143,7 +143,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
   GlobalWorld::s_nextUniqueBuildingId = 0;
   Crate::s_crates = 0;
   Crate::s_spaceShipUsed = false;
-  AIObjective::s_objectivesInitialised = false;
+  AIObjective::s_objectivesInitialized = false;
   Armour::s_armourObjectives.Empty();
   Engineer::s_buildingIds.EmptyAndDelete();
   Engineer::s_researchIds.EmptyAndDelete();
@@ -216,8 +216,8 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
 
     m_clouds = new Clouds();
 
-    m_routingSystem.Initialise();
-    m_seaRoutingSystem.Initialise();
+    m_routingSystem.Initialize();
+    m_seaRoutingSystem.Initialize();
   }
   else
   {
@@ -345,7 +345,7 @@ void Location::Empty()
     m_clouds = nullptr;
   }
 
-  AIObjective::s_objectivesInitialised = false;
+  AIObjective::s_objectivesInitialized = false;
   Armour::s_armourObjectives.Empty();
 
   Engineer::s_buildingIds.EmptyAndDelete();
@@ -408,7 +408,7 @@ void Location::InitBuildings()
     if (building->m_id.GetTeamId() != 255 && building->m_id.GetTeamId() != -1)
       building->SetTeamId(GetTeamFromPosition(building->m_id.GetTeamId()));
 
-    newBuilding->Initialise(building);
+    newBuilding->Initialize(building);
     newBuilding->SetDetail(1);
     if (building->m_id.GetUniqueId() > highestId)
       highestId = building->m_id.GetUniqueId();
@@ -468,9 +468,9 @@ void Location::InitTeams()
     m_teams[i] = new Team(lobbyTeam);
 
     if (lobbyTeam.m_teamType != TeamTypeUnused)
-      InitialiseTeam(i);
+      InitializeTeam(i);
   }
-  m_teamsInitialised = true;
+  m_teamsInitialized = true;
 }
 
 // *** SpawnEntities
@@ -552,7 +552,7 @@ void Location::InitMonsterTeam(int _teamId)
   if (m_teams[_teamId]->m_teamType == TeamTypeUnused)
   {
     m_teams[_teamId]->m_monsterTeam = true;
-    g_app->m_multiwinia->InitialiseTeam(_teamId, TeamTypeCPU, -1);
+    g_app->m_multiwinia->InitializeTeam(_teamId, TeamTypeCPU, -1);
     m_teams[_teamId]->m_colour.Set(10, 10, 10, 255);
     m_teams[_teamId]->m_lobbyTeam->m_colourId = MULTIWINIA_NUM_TEAMCOLOURS;
   }
@@ -563,7 +563,7 @@ void Location::InitFuturewinianTeam(int _teamId)
   if (m_teams[_teamId]->m_teamType == TeamTypeUnused)
   {
     m_teams[_teamId]->m_futurewinianTeam = true;
-    g_app->m_multiwinia->InitialiseTeam(_teamId, TeamTypeCPU, -1);
+    g_app->m_multiwinia->InitializeTeam(_teamId, TeamTypeCPU, -1);
     m_teams[_teamId]->m_colour.Set(200, 200, 200, 255);
     m_teams[_teamId]->m_lobbyTeam->m_colourId = MULTIWINIA_NUM_TEAMCOLOURS + 1;
   }
@@ -1591,7 +1591,7 @@ void Location::CreateRandomCrate()
 
     Building* newBuilding = Building::CreateBuilding(Building::TypeCrate);
     int id = m_buildings.PutData(newBuilding);
-    newBuilding->Initialise(&crateTemplate);
+    newBuilding->Initialize(&crateTemplate);
     newBuilding->SetDetail(1);
 
     g_app->m_markerSystem->RegisterMarker_Crate(newBuilding->m_id);
@@ -3042,7 +3042,7 @@ void Location::SetupCoop(int _teamId)
     g_app->m_clientToServer->ReliableSetTeamColour(g_app->m_multiwinia->m_teams[_teamId].m_colourId);
 }
 
-void Location::InitialiseTeam(unsigned char _teamId)
+void Location::InitializeTeam(unsigned char _teamId)
 {
   if (_teamId < 0 || _teamId >= NUM_TEAMS)
     return;
@@ -3050,7 +3050,7 @@ void Location::InitialiseTeam(unsigned char _teamId)
   Team* team = m_teams[_teamId];
   int _teamType = team->m_teamType;
 
-  team->Initialise();
+  team->Initialize();
 
   if (g_app->m_gameMode == App::GameModeMultiwinia)
   {
@@ -4021,7 +4021,7 @@ int Location::ThrowWeapon(const Vector3& _pos, const Vector3& _target, int _type
   int weaponId = m_effects.PutData(weapon);
   weapon->m_id.Set(_fromTeamId, UNIT_EFFECTS, weaponId, -1);
   weapon->m_id.GenerateUniqueId();
-  weapon->Initialise();
+  weapon->Initialize();
 
   if (_type == WorldObject::EffectThrowableGrenade && _lifeTime != 0.0f)
     static_cast<Grenade*>(weapon)->m_life = _lifeTime;
@@ -4049,7 +4049,7 @@ void Location::FireRocket(const Vector3& _pos, const Vector3& _target, unsigned 
   int weaponId = m_effects.PutData(r);
   r->m_id.Set(_teamId, UNIT_EFFECTS, weaponId, -1);
   r->m_id.GenerateUniqueId();
-  r->Initialise();
+  r->Initialize();
 
   if (_lifeTime != -1.0f)
     r->m_lifeTime = _lifeTime;
@@ -4158,7 +4158,7 @@ void Location::FireLaser(const Vector3& _pos, const Vector3& _vel, unsigned char
   l->m_vel = _vel;
   l->m_fromTeamId = _teamId;
   l->m_mindControl = _mindControl;
-  l->Initialise(lifetime);
+  l->Initialize(lifetime);
 
   //
   // Create muzzle flash

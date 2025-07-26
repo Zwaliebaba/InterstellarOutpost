@@ -81,9 +81,9 @@ MineBuilding::MineBuilding()
   }
 }
 
-void MineBuilding::Initialise(Building* _template)
+void MineBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_trackLink = static_cast<MineBuilding*>(_template)->m_trackLink;
 
   float cart = 0.0;
@@ -526,9 +526,9 @@ TrackJunction::TrackJunction()
   SetShape(g_app->m_resource->GetShape("tracklink.shp"));
 }
 
-void TrackJunction::Initialise(Building* _template)
+void TrackJunction::Initialize(Building* _template)
 {
-  MineBuilding::Initialise(_template);
+  MineBuilding::Initialize(_template);
 
   auto trackJunction = static_cast<TrackJunction*>(_template);
   for (int i = 0; i < trackJunction->m_trackLinks.Size(); ++i)
@@ -588,9 +588,9 @@ TrackStart::TrackStart()
   SetShape(g_app->m_resource->GetShape("tracklink.shp"));
 }
 
-void TrackStart::Initialise(Building* _template)
+void TrackStart::Initialize(Building* _template)
 {
-  MineBuilding::Initialise(_template);
+  MineBuilding::Initialize(_template);
 
   m_reqBuildingId = static_cast<TrackStart*>(_template)->m_reqBuildingId;
 }
@@ -673,9 +673,9 @@ TrackEnd::TrackEnd()
   SetShape(g_app->m_resource->GetShape("trackLink.shp"));
 }
 
-void TrackEnd::Initialise(Building* _template)
+void TrackEnd::Initialize(Building* _template)
 {
-  MineBuilding::Initialise(_template);
+  MineBuilding::Initialize(_template);
 
   m_reqBuildingId = static_cast<TrackEnd*>(_template)->m_reqBuildingId;
 }

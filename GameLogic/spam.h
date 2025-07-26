@@ -19,7 +19,7 @@ class Spam : public Building
   public:
     Spam();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
     void Damage(float _damage) override;
     void Destroy(float _intensity) override;

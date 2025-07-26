@@ -11,7 +11,7 @@ class Powerstation : public Building
   public:
     Powerstation();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void Render(float predictionTime) override;

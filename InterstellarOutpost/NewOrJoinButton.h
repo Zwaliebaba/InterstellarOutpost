@@ -15,9 +15,7 @@ class NewOrJoinButton : public GameMenuButton
 
       GameMenuButton::MouseUp();
 
-      if (m_inactive)
-        static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageBuyMeNow;
-      else
+      if (!m_inactive)
         static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageNewOrJoin;
 
       LockController();

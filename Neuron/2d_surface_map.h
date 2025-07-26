@@ -28,7 +28,7 @@ class SurfaceMap2D : public Array2D<T>
     SurfaceMap2D(float _width, float _height, float _x0, float _y0, float _cellSizeX, float _cellSizeY, T _outsideValue);
     ~SurfaceMap2D();
 
-    void Initialise(float _width, float _height, float _x0, float _y0, float _cellSizeX, float _cellSizeY, T _outsideValue);
+    void Initialize(float _width, float _height, float _x0, float _y0, float _cellSizeX, float _cellSizeY, T _outsideValue);
 
     T GetValue(float _x, float _y) const;
     const T& GetValueNearest(float _x, float _y) const; // Like GetValue but without interpolation
@@ -76,10 +76,10 @@ SurfaceMap2D<T>::~SurfaceMap2D()
 }
 
 template <class T>
-void SurfaceMap2D<T>::Initialise(float _width, float _height, float _x0, float _y0, float _cellSizeX, float _cellSizeY,
+void SurfaceMap2D<T>::Initialize(float _width, float _height, float _x0, float _y0, float _cellSizeX, float _cellSizeY,
                                  T _outsideValue)
 {
-  Array2D<T>::Initialise(ceil(_width / _cellSizeX), ceil(_height / _cellSizeY), _outsideValue);
+  Array2D<T>::Initialize(ceil(_width / _cellSizeX), ceil(_height / _cellSizeY), _outsideValue);
   m_x0 = _x0;
   m_y0 = _y0;
   m_cellSizeX = _cellSizeX;

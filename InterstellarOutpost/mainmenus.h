@@ -99,7 +99,7 @@ class MenuCloseButton : public GameMenuButton
     void MouseUp() override
     {
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuCancel", SoundSourceBlueprint::TypeMultiwiniaInterface);
-      g_app->m_renderer->InitialiseMenuTransition(1.0f, -1);
+      g_app->m_renderer->InitializeMenuTransition(1.0f, -1);
       DebugTrace("Removing window %s\n", m_parent->m_name);
       EclRemoveWindow(m_parent->m_name);
       g_app->m_doMenuTransition = true;

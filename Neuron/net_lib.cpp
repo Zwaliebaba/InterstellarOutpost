@@ -15,7 +15,7 @@ NetLib::~NetLib()
 #endif
 }
 
-bool NetLib::Initialise()
+bool NetLib::Initialize()
 {
 #ifdef WIN32
   WORD versionRequested;

@@ -7,8 +7,8 @@ static float g_timeShift = 0.0;
 static bool g_usingFakeTimeMode = false;
 static float g_fakeTime;
 
-// *** InitialiseHighResTime
-void InitialiseHighResTime()
+// *** InitializeHighResTime
+void InitializeHighResTime()
 {
   // Start be getting the frequency the Performance Counter uses.
   // We need to use the Performance Counter to calibrate the Pentium

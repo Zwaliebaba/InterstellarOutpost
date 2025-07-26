@@ -81,7 +81,7 @@ SoundLibrary2dWin32::SoundLibrary2dWin32()
   m_samplesPerBuffer = g_prefsManager->GetInt("SoundBufferSize", 2000);
 
   //
-  // Initialise the output device
+  // Initialize the output device
 
   WAVEFORMATEX format = {};
   format.wFormatTag = WAVE_FORMAT_PCM;

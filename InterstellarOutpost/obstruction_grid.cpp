@@ -10,7 +10,7 @@ ObstructionGrid::ObstructionGrid(float _cellSizeX, float _cellSizeZ)
   float sizeZ = g_app->m_location->m_landscape.GetWorldSizeZ();
 
   ObstructionGridCell outSideValue;
-  m_cells.Initialise(sizeX, sizeZ, 0.0, 0.0, _cellSizeX, _cellSizeZ, outSideValue);
+  m_cells.Initialize(sizeX, sizeZ, 0.0, 0.0, _cellSizeX, _cellSizeZ, outSideValue);
 
   CalculateAll();
 }

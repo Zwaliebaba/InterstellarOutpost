@@ -36,9 +36,9 @@ Wall::Wall()
   SetShape(g_app->m_resource->GetShape("wall.shp"));
 }
 
-void Wall::Initialise(Building* _template)
+void Wall::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_objectiveLink = static_cast<Wall*>(_template)->m_objectiveLink;
 }

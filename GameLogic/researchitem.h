@@ -18,7 +18,7 @@ class ResearchItem : public Building
 
     ResearchItem();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     bool Advance() override;

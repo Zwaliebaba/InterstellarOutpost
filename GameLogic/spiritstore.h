@@ -20,7 +20,7 @@ class SpiritStore
   public:
     SpiritStore();
 
-    void Initialise(int _initialCapacity, int _maxCapacity, Vector3 _pos, float _sizeX, float _sizeY,
+    void Initialize(int _initialCapacity, int _maxCapacity, Vector3 _pos, float _sizeX, float _sizeY,
                     float _sizeZ);            // Capacity isn't enforced, just provide a "best guess"
 
     void Advance();

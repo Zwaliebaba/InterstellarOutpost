@@ -201,7 +201,7 @@ SoundSystem::~SoundSystem()
   delete m_initializedEvent;
 }
 
-void SoundSystem::Initialise()
+void SoundSystem::Initialize()
 {
 #ifndef TARGET_OS_MACOSX
   LoadEffects();
@@ -219,7 +219,7 @@ void SoundSystem::Initialise()
 void SoundSystem::RestartSoundLibrary()
 {
   //
-  // Don't restart the Sound Library if it isn't started is the first place (SoundSystem::Initialise need to be done)
+  // Don't restart the Sound Library if it isn't started is the first place (SoundSystem::Initialize need to be done)
 
 #ifdef INVOKE_CALLBACK_FROM_SOUND_THREAD
     NetLockMutex lock( m_mutex );
@@ -283,7 +283,7 @@ void SoundSystem::RestartSoundLibraryInternal()
 #endif
 
   g_soundLibrary3d->SetMasterVolume(volume);
-  bool success = g_soundLibrary3d->Initialise(mixrate, m_numChannels, hw3d, bufSize, bufSize * 10);
+  bool success = g_soundLibrary3d->Initialize(mixrate, m_numChannels, hw3d, bufSize, bufSize * 10);
   if (!success && hw3d)
   {
     DebugTrace("Failed to set requested sound settings\n");
@@ -929,7 +929,7 @@ void SoundSystem::WriteSampleGroup(TextFileWriter* _file, SampleGroup* _group)
   }
 }
 
-bool SoundSystem::InitialiseSound(SoundInstance* _instance)
+bool SoundSystem::InitializeSound(SoundInstance* _instance)
 {
   bool createNewSound = true;
 
@@ -1065,7 +1065,7 @@ void SoundSystem::TriggerEntityEvent(Entity* _entity, const char* _eventName)
         instance->m_objIds.PutData(new WorldObjectId(objId));
         instance->m_pos = _entity->m_pos;
         instance->m_vel = _entity->m_vel;
-        bool success = InitialiseSound(instance);
+        bool success = InitializeSound(instance);
         if (!success)
           ShutdownSound(instance);
       }
@@ -1277,7 +1277,7 @@ void SoundSystem::TriggerBuildingEvent(const Building* _building, const char* _e
         instance->Copy(seb->m_instance);
         instance->m_objIds.PutData(new WorldObjectId(_building->m_id));
         instance->m_pos = _building->m_pos;
-        bool success = InitialiseSound(instance);
+        bool success = InitializeSound(instance);
         if (!success)
           ShutdownSound(instance);
       }
@@ -1337,7 +1337,7 @@ void SoundSystem::TriggerOtherEvent(const WorldObject* _other, const char* _even
             instance->m_pos = _other->m_pos;
             instance->m_objIds.PutData(new WorldObjectId(_other->m_id));
           }
-          bool success = InitialiseSound(instance);
+          bool success = InitializeSound(instance);
           if (!success)
             ShutdownSound(instance);
         }
@@ -1372,7 +1372,7 @@ void SoundSystem::TriggerOtherEvent(const Vector3& pos, const char* _eventName, 
         instance->Copy(seb->m_instance);
         instance->m_pos = pos;
 
-        bool success = InitialiseSound(instance);
+        bool success = InitializeSound(instance);
         if (!success)
           ShutdownSound(instance);
       }
@@ -1399,7 +1399,7 @@ void SoundSystem::TriggerDuplicateSound(SoundInstance* _instance)
     newInstance->m_objIds.PutData(new WorldObjectId(*id));
   }
 
-  bool success = InitialiseSound(newInstance);
+  bool success = InitializeSound(newInstance);
   if (success && newInstance->m_positionType == SoundInstance::TypeInEditor)
     m_editorInstanceId = newInstance->m_id;
   else if (!success)

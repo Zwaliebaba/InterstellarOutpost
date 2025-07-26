@@ -125,12 +125,12 @@ bool MetaServer_SendToMetaServer(Directory* _directory)
   return false;
 }
 
-void MetaServer_Initialise()
+void MetaServer_Initialize()
 {
   if (!s_netLib)
   {
     s_netLib = new NetLib();
-    bool result = s_netLib->Initialise();
+    bool result = s_netLib->Initialize();
     DEBUG_ASSERT(result);
   }
 }
@@ -833,8 +833,6 @@ void MetaServer_UpdateServerList(const char* _ip, int _port, bool _lanOrWan, Dir
   char serverIdentity[512];
   sprintf(serverIdentity, "%s:%d", _ip, _port);
 
-  bool demoRestricted = _server->HasData(NET_METASERVER_DEMORESTRICTED);
-
   const char* authKey = nullptr;
 
   if (_server->HasData(NET_METASERVER_AUTHKEY))
@@ -856,7 +854,7 @@ void MetaServer_UpdateServerList(const char* _ip, int _port, bool _lanOrWan, Dir
     {
       const char* thisAuthKey = thisServer->m_data->GetDataString(NET_METASERVER_AUTHKEY);
 
-      authKeyMatch = (!demoRestricted && authKey && thisAuthKey && strcmp(thisAuthKey, authKey) == 0);
+      authKeyMatch = (authKey && thisAuthKey && strcmp(thisAuthKey, authKey) == 0);
     }
 
     if (strcmp(thisServer->m_identity, serverIdentity) == 0 || authKeyMatch)

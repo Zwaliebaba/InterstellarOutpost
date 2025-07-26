@@ -11,7 +11,7 @@ class StaticShape : public Building
 
     StaticShape();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     void SetShapeName(char* _shapeName);

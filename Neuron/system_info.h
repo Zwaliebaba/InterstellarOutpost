@@ -1,10 +1,6 @@
 #ifndef INCLUDED_SYSTEM_INFO_H
 #define INCLUDED_SYSTEM_INFO_H
 
-//*****************************************************************************
-// Class LocaleInfo
-//*****************************************************************************
-
 class LocaleInfo
 {
   public:
@@ -21,10 +17,6 @@ class LocaleInfo
       delete [] m_country;
     }
 };
-
-//*****************************************************************************
-// Class AudioInfo
-//*****************************************************************************
 
 class AudioInfo
 {
@@ -45,23 +37,16 @@ class AudioInfo
     }
 };
 
-//*****************************************************************************
-// Class SystemInfo
-//*****************************************************************************
-
 class SystemInfo
 {
   void GetLocaleDetails();
   void GetAudioDetails();
-  void GetDirectXVersion();
 
   public:
     LocaleInfo m_localeInfo;
     AudioInfo m_audioInfo;
-    int m_directXVersion;
 
     SystemInfo();
-    ~SystemInfo();
 };
 
 extern SystemInfo* g_systemInfo;

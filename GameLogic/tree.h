@@ -49,15 +49,14 @@ class Tree : public Building
     Tree();
     ~Tree() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
-    void Clone(Tree* tree);
+    void Clone(const Tree* tree);
 
     bool Advance() override;
 
     void DeleteDisplayLists();
     void Generate();
-    void Render(float _predictionTime) override;
     void RenderAlphas(float _predictionTime) override;
 
     bool PerformDepthSort(Vector3& _CenterPos) override;

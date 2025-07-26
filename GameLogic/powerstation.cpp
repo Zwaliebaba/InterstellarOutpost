@@ -29,10 +29,10 @@ Powerstation::Powerstation()
   SetShape(g_app->m_resource->GetShape("powerstation.shp"));
 }
 
-// *** Initialise
-void Powerstation::Initialise(Building* _template)
+// *** Initialize
+void Powerstation::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   DEBUG_ASSERT(_template->m_type == Building::TypePowerstation);
   m_linkedBuildingId = static_cast<Powerstation*>(_template)->m_linkedBuildingId;
 }

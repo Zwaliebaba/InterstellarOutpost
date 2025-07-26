@@ -20,9 +20,9 @@ BlueprintBuilding::BlueprintBuilding()
     m_segment(0),
     m_marker(nullptr) { m_vel.Zero(); }
 
-void BlueprintBuilding::Initialise(Building* _template)
+void BlueprintBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   constexpr char markerName[] = "MarkerBlueprint";
   m_marker = m_shape->m_rootFragment->LookupMarker(markerName);
@@ -188,9 +188,9 @@ void BlueprintStore::GetObjectiveCounter(UnicodeString& _dest)
   _dest = UnicodeString(result);
 }
 
-void BlueprintStore::Initialise(Building* _template)
+void BlueprintStore::Initialize(Building* _template)
 {
-  BlueprintBuilding::Initialise(_template);
+  BlueprintBuilding::Initialize(_template);
 
   if (m_id.GetTeamId() == 1)
   {
@@ -417,9 +417,9 @@ BlueprintConsole::BlueprintConsole()
   SetShape(g_app->m_resource->GetShape("blueprintconsole.shp"));
 }
 
-void BlueprintConsole::Initialise(Building* _template)
+void BlueprintConsole::Initialize(Building* _template)
 {
-  BlueprintBuilding::Initialise(_template);
+  BlueprintBuilding::Initialize(_template);
 
   auto console = static_cast<BlueprintConsole*>(_template);
   m_segment = console->m_segment;
@@ -555,9 +555,9 @@ BlueprintRelay::BlueprintRelay()
   SetShape(g_app->m_resource->GetShape("blueprintrelay.shp"));
 }
 
-void BlueprintRelay::Initialise(Building* _template)
+void BlueprintRelay::Initialize(Building* _template)
 {
-  BlueprintBuilding::Initialise(_template);
+  BlueprintBuilding::Initialize(_template);
 
   auto blueprintRelay = static_cast<BlueprintRelay*>(_template);
   m_altitude = blueprintRelay->m_altitude;

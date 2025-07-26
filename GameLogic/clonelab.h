@@ -14,8 +14,8 @@ class CloneLab : public Incubator
     CloneLab();
     ~CloneLab() override;
 
-    void Initialise(Building* _template) override;
-    void InitialiseAITarget();
+    void Initialize(Building* _template) override;
+    void InitializeAITarget();
 
     bool Advance() override;
 

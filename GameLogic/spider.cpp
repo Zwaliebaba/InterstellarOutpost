@@ -97,7 +97,7 @@ void Spider::Begin()
   m_eggLay = m_shape->m_rootFragment->LookupMarker(eggLayName);
   ASSERT_TEXT(m_eggLay, "Spider: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", eggLayName, m_shape->m_name);
 
-  // Initialise legs
+  // Initialize legs
   for (int i = 0; i < SPIDER_NUM_LEGS; ++i)
   {
     char markerName[] = "MarkerLegX";

@@ -35,7 +35,7 @@ class Factory : public Building
 
     Factory();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void Render(float predictionTime) override;
     void RenderAlphas(float predictionTime) override;

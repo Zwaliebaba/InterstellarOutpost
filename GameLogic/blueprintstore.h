@@ -17,7 +17,7 @@ class BlueprintBuilding : public Building
   public:
     BlueprintBuilding();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     bool IsInView() override;
     void Render(float _predictionTime) override;
@@ -47,7 +47,7 @@ class BlueprintStore : public BlueprintBuilding
 
     void GetDisplay(Vector3& _pos, Vector3& _right, Vector3& _up, float& _size);
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
     void RenderAlphas(float _predictionTime) override;
@@ -66,7 +66,7 @@ class BlueprintConsole : public BlueprintBuilding
   public:
     BlueprintConsole();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void RecalculateOwnership();
     bool Advance() override;
@@ -86,7 +86,7 @@ class BlueprintRelay : public BlueprintBuilding
 
     BlueprintRelay();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     bool Advance() override;

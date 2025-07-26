@@ -21,7 +21,7 @@ class TrunkPort : public Building
     TrunkPort();
     ~TrunkPort() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
     bool Advance() override;
     void Render(float predictionTime) override;

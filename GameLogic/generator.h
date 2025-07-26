@@ -23,7 +23,7 @@ class PowerBuilding : public Building
     PowerBuilding();
     ~PowerBuilding() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
     void RenderAlphas(float _predictionTime) override;
@@ -78,7 +78,7 @@ class PylonStart : public PowerBuilding
 
     PylonStart();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void RenderAlphas(float _predictionTime) override;
 
@@ -114,7 +114,7 @@ class SolarPanel : public PowerBuilding
   public:
     SolarPanel();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void RecalculateOwnership();
@@ -137,7 +137,7 @@ class PowerSplitter : public PowerBuilding
 
     PowerSplitter();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void TriggerSurge(float _initValue, int teamId = 255) override;
 

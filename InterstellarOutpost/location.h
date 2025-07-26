@@ -124,7 +124,7 @@ class Location
     float m_bitzkreigTimer;
 
     bool m_allowMonsterTeam;
-    bool m_teamsInitialised;
+    bool m_teamsInitialized;
 
     float m_messageTimer;     // this message crap might need moving once the new task interface is done
     UnicodeString m_message;
@@ -173,7 +173,7 @@ class Location
     void Render(bool renderWaterAndClouds = true);
     void RenderChatMessages();
 
-    void InitialiseTeam(unsigned char _teamId);
+    void InitializeTeam(unsigned char _teamId);
     int GetTeamPosition(unsigned char _teamId);
     int GetTeamFromPosition(int _positionId);
     void RotatePositions();

@@ -85,9 +85,9 @@ RadarDish::~RadarDish()
   }
 }
 
-void RadarDish::Initialise(Building* _template)
+void RadarDish::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   auto r = static_cast<RadarDish*>(_template);
   for (int i = 0; i < r->m_validLinkList.Size(); ++i)
     SetBuildingLink(r->m_validLinkList[i]);
@@ -695,7 +695,7 @@ void RadarDish::AdvanceAITarget()
       targetTemplate.m_pos = m_entrancePos;
       targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-      m_aiTarget->Initialise(&targetTemplate);
+      m_aiTarget->Initialize(&targetTemplate);
       m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
       m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());
       m_aiTarget->m_radarTarget = true;

@@ -15,7 +15,7 @@
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
 
-bool AIObjective::s_objectivesInitialised = false;
+bool AIObjective::s_objectivesInitialized = false;
 
 AIObjective::AIObjective()
   : Building(),
@@ -26,17 +26,17 @@ AIObjective::AIObjective()
     m_armourMarker(-1),
     m_wallTarget(-1) { m_type = TypeAIObjective; }
 
-void AIObjective::Initialise(Building* _template)
+void AIObjective::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_nextObjective = static_cast<AIObjective*>(_template)->m_nextObjective;
 }
 
 bool AIObjective::Advance()
 {
-  if (!s_objectivesInitialised)
-    InitialiseObjectives();
+  if (!s_objectivesInitialized)
+    InitializeObjectives();
 
   m_timer -= SERVER_ADVANCE_PERIOD;
   if (m_timer > 0.0)
@@ -130,7 +130,7 @@ void AIObjective::AdvanceStandard()
   }
 }
 
-void AIObjective::InitialiseObjectives()
+void AIObjective::InitializeObjectives()
 {
   Armour::s_armourObjectives.Empty();
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -153,7 +153,7 @@ void AIObjective::InitialiseObjectives()
       }
     }
   }
-  s_objectivesInitialised = true;
+  s_objectivesInitialized = true;
 }
 
 void AIObjective::RenderAlphas(float _predictionTime) {}
@@ -210,9 +210,9 @@ AIObjectiveMarker::AIObjectiveMarker()
   m_timer = syncfrand(1.0f);
 }
 
-void AIObjectiveMarker::Initialise(Building* _template)
+void AIObjectiveMarker::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_scanRange = static_cast<AIObjectiveMarker*>(_template)->m_scanRange;
   m_objectiveId = static_cast<AIObjectiveMarker*>(_template)->m_objectiveId;
@@ -222,7 +222,7 @@ void AIObjectiveMarker::Initialise(Building* _template)
 
 bool AIObjectiveMarker::Advance()
 {
-  if (!AIObjective::s_objectivesInitialised && g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (!AIObjective::s_objectivesInitialized && g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
     return false;
 
   if (!m_registered && m_objectiveId != -1)

@@ -33,9 +33,9 @@ class BitmapRGBA
     BitmapRGBA(BinaryReader* _reader, const char* _type);
     ~BitmapRGBA();
 
-    void Initialise(int _width, int _height);
-    void Initialise(const char* _filename);
-    void Initialise(BinaryReader* _reader, const char* _type);
+    void Initialize(int _width, int _height);
+    void Initialize(const char* _filename);
+    void Initialize(BinaryReader* _reader, const char* _type);
 
     void Clear(const RGBAColour& colour);
 

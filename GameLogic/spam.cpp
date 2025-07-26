@@ -35,7 +35,7 @@ Spam::Spam()
   SetShape(g_app->m_resource->GetShape("researchitem.shp"));
 }
 
-void Spam::Initialise(Building* _template) { Building::Initialise(_template); }
+void Spam::Initialize(Building* _template) { Building::Initialize(_template); }
 
 void Spam::SetDetail(int _detail)
 {

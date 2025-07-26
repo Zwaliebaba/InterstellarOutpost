@@ -106,7 +106,7 @@ void NetworkFloat::ToUnicodeString(UnicodeString& _to)
 void NetworkFloat::FromUnicodeString(const UnicodeString& _from)
 {
   float value;
-  if (swscanf(_from.m_unicodestring, L"%lf", &value) == 1)
+  if (swscanf(_from.m_unicodestring, L"%f", &value) == 1)
     Set(value);
 }
 
@@ -120,7 +120,7 @@ void NetworkDouble::ToUnicodeString(UnicodeString& _to)
 void NetworkDouble::FromUnicodeString(const UnicodeString& _from)
 {
   float value;
-  if (swscanf(_from.m_unicodestring, L"%lf", &value) == 1)
+  if (swscanf(_from.m_unicodestring, L"%f", &value) == 1)
     Set(value);
 }
 

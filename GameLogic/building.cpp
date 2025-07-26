@@ -108,7 +108,7 @@ Building::Building()
 
 Building::~Building() { m_ports.EmptyAndDelete(); }
 
-void Building::Initialise(Building* _template)
+void Building::Initialize(Building* _template)
 {
   m_id = _template->m_id;
   m_pos = _template->m_pos;

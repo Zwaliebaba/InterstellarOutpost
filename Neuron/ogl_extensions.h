@@ -124,7 +124,7 @@ extern ChoosePixelFormatARB gglChoosePixelFormatARB;
 #define WGL_DEPTH_BITS_EXT             0x2022
 #define WGL_STENCIL_BITS_EXT           0x2023
 
-void InitialiseOGLExtensions();
+void InitializeOGLExtensions();
 int IsOGLExtensionSupported(const char* extension);
 int IsOGLExtensionPerfectlySupported(const char* extension);
 

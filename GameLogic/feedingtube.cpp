@@ -28,10 +28,10 @@ FeedingTube::FeedingTube()
               m_shape->m_name);
 }
 
-// *** Initialise
-void FeedingTube::Initialise(Building* _template)
+// *** Initialize
+void FeedingTube::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   DEBUG_ASSERT(_template->m_type == Building::TypeFeedingTube);
   m_receiverId = static_cast<FeedingTube*>(_template)->m_receiverId;
 }

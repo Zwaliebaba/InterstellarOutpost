@@ -116,7 +116,7 @@ class SelectMapButton : public GameMenuButton
     void MouseUp() override
     {
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-      g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+      g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
       auto fileDialog = new MultiwiniaFileDialog("Select File", m_parent->m_name, m_path, m_filter, false);
       EclRegisterWindow(fileDialog);
       g_app->m_doMenuTransition = true;
@@ -132,7 +132,7 @@ class NewMapWindowButton : public GameMenuButton
     void MouseUp() override
     {
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-      g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+      g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
       EclRegisterWindow(new NewMapWindow());
       g_app->m_doMenuTransition = true;
     }

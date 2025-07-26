@@ -53,7 +53,7 @@ char* EntityBlueprint::m_names[Entity::NumEntityTypes];
 float EntityBlueprint::m_stats[Entity::NumEntityTypes][Entity::NumStats];
 int Entity::s_entityPopulation = 0;
 
-void EntityBlueprint::Initialise()
+void EntityBlueprint::Initialize()
 {
   TextReader* theFile = g_app->m_resource->GetTextReader("stats.txt");
   ASSERT_TEXT(theFile && theFile->IsOpen(), "Couldn't open stats.txt");

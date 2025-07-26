@@ -18,9 +18,9 @@ DynamicBase::DynamicBase()
   : Building(),
     m_buildingLink(-1) { strcpy(m_shapeName, "none"); }
 
-void DynamicBase::Initialise(Building* _template)
+void DynamicBase::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_buildingLink = static_cast<DynamicBase*>(_template)->m_buildingLink;
   SetShapeName(static_cast<DynamicBase*>(_template)->m_shapeName);
 }
@@ -89,9 +89,9 @@ DynamicHub::DynamicHub()
   //SetShape( g_app->m_resource->GetShape( "generator.shp" ) );
 }
 
-void DynamicHub::Initialise(Building* _template)
+void DynamicHub::Initialize(Building* _template)
 {
-  DynamicBase::Initialise(_template);
+  DynamicBase::Initialize(_template);
   auto hubCopy = static_cast<DynamicHub*>(_template);
   m_requiredScore = hubCopy->m_requiredScore;
   m_currentScore = hubCopy->m_currentScore;
@@ -254,9 +254,9 @@ DynamicNode::DynamicNode()
   //SetShape( g_app->m_resource->GetShape( "solarpanel.shp" ) );
 }
 
-void DynamicNode::Initialise(Building* _template)
+void DynamicNode::Initialize(Building* _template)
 {
-  DynamicBase::Initialise(_template);
+  DynamicBase::Initialize(_template);
   auto nodeCopy = static_cast<DynamicNode*>(_template);
   m_scoreValue = nodeCopy->m_scoreValue;
   m_scoreSupplied = nodeCopy->m_scoreSupplied;

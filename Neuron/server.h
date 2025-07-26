@@ -90,7 +90,7 @@ class Server
     Server();
     ~Server();
 
-    void Initialise();
+    void Initialize();
 
     Directory* GetNextLetter();
 

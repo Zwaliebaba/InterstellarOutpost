@@ -56,7 +56,7 @@ class NetLib
     NetLib();
     ~NetLib();
 
-    bool Initialise(); // Returns false on failure
+    bool Initialize(); // Returns false on failure
 };
 
 int GetLocalHost();

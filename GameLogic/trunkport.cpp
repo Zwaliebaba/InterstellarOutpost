@@ -116,9 +116,9 @@ bool TrunkPort::Advance()
   return Building::Advance();
 }
 
-void TrunkPort::Initialise(Building* _template)
+void TrunkPort::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_targetLocationId = static_cast<TrunkPort*>(_template)->m_targetLocationId;
 }

@@ -697,7 +697,7 @@ void AI::AdvanceAssaultAI()
 {
   if (g_app->m_multiwinia->m_aiType != Multiwinia::AITypeHard)
     m_timer = 3.0;
-  if (!AIObjective::s_objectivesInitialised)
+  if (!AIObjective::s_objectivesInitialized)
     return;
 
   bool attacking = g_app->m_location->IsAttacking(m_id.GetTeamId());
@@ -2177,9 +2177,9 @@ AITarget::AITarget()
 
 AITarget::~AITarget() { m_neighbours.EmptyAndDelete(); }
 
-void AITarget::Initialise(Building* _template)
+void AITarget::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_linkId = static_cast<AITarget*>(_template)->m_linkId;
   m_priorityModifier = static_cast<AITarget*>(_template)->m_priorityModifier;
   m_checkCliffs = static_cast<AITarget*>(_template)->m_checkCliffs;
@@ -2896,9 +2896,9 @@ AISpawnPoint::AISpawnPoint()
     m_spawnLimit(-1),
     m_routeId(-1) { m_type = TypeAISpawnPoint; }
 
-void AISpawnPoint::Initialise(Building* _template)
+void AISpawnPoint::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto spawnPoint = static_cast<AISpawnPoint*>(_template);
 

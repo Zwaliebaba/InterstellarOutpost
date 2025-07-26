@@ -26,8 +26,8 @@ ProfiledElement::ProfiledElement(const char* _name, ProfiledElement* _parent)
     m_historyTotalTime(0.0f),
     m_historyNumSeconds(0.0f),
     m_historyNumCalls(0),
-    m_shortest(DBL_MAX),
-    m_longest(DBL_MIN),
+    m_shortest(FLT_MAX),
+    m_longest(FLT_MIN),
     m_callStartTime(0.0f),
     m_isExpanded(false),
     m_parent(_parent) { m_name = _strdup(_name); }
@@ -80,8 +80,8 @@ void ProfiledElement::ResetHistory()
   m_historyTotalTime = 0.0;
   m_historyNumSeconds = 0.0;
   m_historyNumCalls = 0;
-  m_longest = DBL_MIN;
-  m_shortest = DBL_MAX;
+  m_longest = FLT_MIN;
+  m_shortest = FLT_MAX;
 
   for (unsigned int i = 0; i < m_children.Size(); ++i)
   {

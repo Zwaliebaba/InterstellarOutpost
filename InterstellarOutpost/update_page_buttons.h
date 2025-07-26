@@ -1,5 +1,4 @@
-#ifndef _included_update_page_buttons_h
-#define _included_update_page_buttons_h
+#pragma once
 
 class UpdatePageButton : public GameMenuButton
 {
@@ -37,35 +36,3 @@ class RunAutoPatcherButton : public GameMenuButton
     }
 #endif
 };
-
-class VisitWebsiteButton : public GameMenuButton
-{
-  public:
-    char* m_url;
-
-    VisitWebsiteButton()
-      : GameMenuButton(UnicodeString()),
-        m_url(nullptr) {}
-
-    void MouseUp() override
-    {
-      if (m_url)
-        g_windowManager->OpenWebsite(m_url);
-    }
-
-    void Render(int realX, int realY, bool highlighted, bool clicked) override
-    {
-      if (!m_url)
-      {
-        Directory* updateUrlDir = MetaServer_RequestData(NET_METASERVER_DATA_UPDATEURL);
-        if (updateUrlDir)
-        {
-          m_url = _strdup(updateUrlDir->GetDataString( NET_METASERVER_DATA_UPDATEURL ));
-          delete updateUrlDir;
-        }
-      }
-      GameMenuButton::Render(realX, realY, highlighted, clicked);
-    }
-};
-
-#endif

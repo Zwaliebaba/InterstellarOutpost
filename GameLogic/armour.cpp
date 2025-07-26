@@ -136,7 +136,7 @@ void Armour::Begin()
   m_flag.SetPosition(m_pos);
   m_flag.SetOrientation(m_front, m_up);
   m_flag.SetSize(20.0f);
-  m_flag.Initialise();
+  m_flag.Initialize();
 }
 
 bool Armour::ChangeHealth(int _amount, int _damageType)
@@ -213,7 +213,7 @@ void Armour::ConvertToGunTurret()
 
   auto turret = static_cast<GunTurret*>(Building::CreateBuilding(Building::TypeGunTurret));
   g_app->m_location->m_buildings.PutData(turret);
-  turret->Initialise(&turretTemplate);
+  turret->Initialize(&turretTemplate);
   int id = g_app->m_globalWorld->GenerateBuildingId();
   turret->m_id.SetUnitId(UNIT_BUILDINGS);
   turret->m_id.SetUniqueId(id);

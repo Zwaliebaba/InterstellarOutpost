@@ -13,7 +13,7 @@ class AnyLevelSelectButton : public LevelSelectButtonBase
 
   void MouseUp() override
   {
-    g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+    g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
     auto main = static_cast<GameMenuWindow*>(m_parent);
 
     main->m_customMapId = -1;

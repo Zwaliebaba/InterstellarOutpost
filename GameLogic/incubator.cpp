@@ -58,9 +58,9 @@ Incubator::Incubator()
 
 Incubator::~Incubator() {}
 
-void Incubator::Initialise(Building* _template)
+void Incubator::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   Matrix34 mat(m_front, g_upVector, m_pos);
   Vector3 spiritCenter = m_spiritCenter->GetWorldMatrix(mat).pos;

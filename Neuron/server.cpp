@@ -140,7 +140,7 @@ static int GenSyncRandSeed(float _startTime, unsigned _random)
   return static_cast<int>(hash[0]);
 }
 
-void Server::Initialise()
+void Server::Initialize()
 {
   m_iClientCount = 0;
 

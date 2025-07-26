@@ -1,7 +1,5 @@
 #include "pch.h"
 #include "system_info.h"
-#include <mmsystem.h>
-#include "debug_utils.h"
 
 SystemInfo* g_systemInfo = nullptr;
 
@@ -9,10 +7,7 @@ SystemInfo::SystemInfo()
 {
   GetLocaleDetails();
   GetAudioDetails();
-  GetDirectXVersion();
 }
-
-SystemInfo::~SystemInfo() {}
 
 void SystemInfo::GetLocaleDetails()
 {
@@ -88,33 +83,4 @@ void SystemInfo::GetAudioDetails()
     if (score > bestScore)
       m_audioInfo.m_preferredDevice = i;
   }
-
-  //ASSERT_TEXT(m_audioInfo.m_preferredDevice != -1, "No suitable audio hardware found");
-}
-
-void SystemInfo::GetDirectXVersion()
-{
-  HKEY hkey;
-  long errCode;
-  unsigned long bufLen = 256;
-  unsigned char buf[256];
-
-  m_directXVersion = -1;
-
-  errCode = RegOpenKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\Microsoft\\DirectX", 0, KEY_READ, &hkey);
-  ASSERT_TEXT(errCode == ERROR_SUCCESS, "Failed to get DirectX Version");
-  errCode = RegQueryValueExA(hkey, "InstalledVersion", nullptr, nullptr, buf, &bufLen);
-
-  if (errCode == ERROR_SUCCESS)
-    m_directXVersion = buf[3];
-  else
-  {
-    // NOTE by Chris : This value doesn't exist on Windows98
-    // However the key "Version" does exist
-    errCode = RegQueryValueExA(hkey, "Version", nullptr, nullptr, buf, &bufLen);
-    if (errCode == ERROR_SUCCESS)
-      m_directXVersion = buf[3];
-  }
-
-  RegCloseKey(hkey);
 }

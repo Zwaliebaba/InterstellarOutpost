@@ -81,7 +81,7 @@ void Renderer::SetScreenGamma(float _gamma)
 }
 #endif
 
-void Renderer::Initialise()
+void Renderer::Initialize()
 {
   m_screenW = g_prefsManager->GetInt("ScreenWidth", 0);
   m_screenH = g_prefsManager->GetInt("ScreenHeight", 0);
@@ -166,7 +166,7 @@ void Renderer::Initialise()
   g_prefsManager->SetInt("ScreenOverscan", overscan);
   g_prefsManager->Save();
 
-  InitialiseOGLExtensions();
+  InitializeOGLExtensions();
   BuildOpenGlState();
 }
 
@@ -1532,7 +1532,7 @@ void Renderer::StartMenuTransition()
   }
 }
 
-void Renderer::InitialiseMenuTransition(float _delay, int direction)
+void Renderer::InitializeMenuTransition(float _delay, int direction)
 {
   if (RequirePowerOfTwoTextures())
   {

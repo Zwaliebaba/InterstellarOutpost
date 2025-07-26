@@ -34,7 +34,7 @@ Teleport::Teleport()
     m_sendPeriod(1.0f),
     m_entrance(nullptr) {}
 
-// *** Initialise
+// *** Initialize
 void Teleport::SetShape(Shape* _shape)
 {
   Building::SetShape(_shape);

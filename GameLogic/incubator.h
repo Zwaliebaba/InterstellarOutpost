@@ -38,7 +38,7 @@ class Incubator : public Building
     Incubator();
     ~Incubator() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void SpawnEntity();

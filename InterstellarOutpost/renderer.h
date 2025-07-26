@@ -77,7 +77,7 @@ class Renderer
   public:
     Renderer();
 
-    void Initialise();
+    void Initialize();
     void Restart();
 
     void Render();
@@ -115,7 +115,7 @@ class Renderer
     void StartFadeOut();
     void StartFadeIn(float _delay);
 
-    void InitialiseMenuTransition(float _delay, int direction);
+    void InitializeMenuTransition(float _delay, int direction);
     void StartMenuTransition();
     bool IsMenuTransitionComplete() const;
 

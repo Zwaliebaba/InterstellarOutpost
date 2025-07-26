@@ -39,7 +39,7 @@ class SpawnBuilding : public Building
     SpawnBuilding();
     ~SpawnBuilding() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     virtual void TriggerSpirit(SpawnBuildingSpirit* _spirit, float progress = 0.0f);
@@ -110,7 +110,7 @@ class SpawnPoint : public SpawnBuilding
     SpawnPoint();
 
     bool Advance() override;
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool PerformDepthSort(Vector3& _CenterPos) override;
 
@@ -148,7 +148,7 @@ class SpawnPopulationLock : public Building
   public:
     SpawnPopulationLock();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
 

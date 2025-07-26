@@ -16,7 +16,7 @@ class SoundLibrary3dXAudio : public SoundLibrary3d
     SoundLibrary3dXAudio();
     ~SoundLibrary3dXAudio() override;
 
-    bool Initialise(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override;
+    bool Initialize(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override;
 
     bool Hardware3DSupport() override;
     int GetMaxChannels() override;

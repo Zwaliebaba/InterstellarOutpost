@@ -63,9 +63,9 @@ LaserFence::LaserFence()
               m_shape->m_name);
 }
 
-void LaserFence::Initialise(Building* _template)
+void LaserFence::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   DEBUG_ASSERT(_template->m_type == Building::TypeLaserFence);
 
   m_nextLaserFenceId = static_cast<LaserFence*>(_template)->m_nextLaserFenceId;

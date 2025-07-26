@@ -23,7 +23,7 @@ GodDish::GodDish()
   SetShape(g_app->m_resource->GetShape("goddish.shp"));
 }
 
-void GodDish::Initialise(Building* _template) { Building::Initialise(_template); }
+void GodDish::Initialize(Building* _template) { Building::Initialize(_template); }
 
 bool GodDish::Advance()
 {
@@ -181,7 +181,7 @@ void GodDish::SpawnSpam(bool _isResearch)
   spamTemplate.m_id.SetUnitId(UNIT_BUILDINGS);
 
   auto spam = static_cast<Spam*>(CreateBuilding(TypeSpam));
-  spam->Initialise(&spamTemplate);
+  spam->Initialize(&spamTemplate);
   g_app->m_location->m_buildings.PutData(spam);
 
   spam->SendFromHeaven();

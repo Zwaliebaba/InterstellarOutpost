@@ -99,7 +99,7 @@ void __stdcall glBufferDataD3D(GLenum _target, GLsizeiptrARB _size, const GLvoid
   buffer->Unlock();
 }
 
-void InitialiseOGLExtensions()
+void InitializeOGLExtensions()
 {
   // GL_ARB_multitexture
   gglMultiTexCoord2fARB = glMultiTexCoord2fD3D;

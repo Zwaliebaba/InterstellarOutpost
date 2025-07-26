@@ -23,7 +23,7 @@ class FenceSwitch : public Building
 
     FenceSwitch();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     bool Advance() override;

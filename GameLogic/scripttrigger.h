@@ -23,7 +23,7 @@ class ScriptTrigger : public Building
   public:
     ScriptTrigger();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void Trigger();

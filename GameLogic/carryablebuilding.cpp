@@ -24,7 +24,7 @@ CarryableBuilding::CarryableBuilding()
     m_requestedRouteId(-1),
     m_numRequests(0) {}
 
-void CarryableBuilding::Initialise(Building* _template) { Building::Initialise(_template); }
+void CarryableBuilding::Initialize(Building* _template) { Building::Initialize(_template); }
 
 void CarryableBuilding::SetShape(Shape* _shape) { Building::SetShape(_shape); }
 

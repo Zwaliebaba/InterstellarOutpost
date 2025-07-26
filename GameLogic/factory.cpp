@@ -36,13 +36,13 @@ Factory::Factory()
   SetShape(g_app->m_resource->GetShape("factory.shp"));
 }
 
-void Factory::Initialise(Building* _template)
+void Factory::Initialize(Building* _template)
 {
   DEBUG_ASSERT(_template->m_type == Building::TypeFactory);
   auto factory = static_cast<Factory*>(_template);
   m_initialCapacity = factory->m_initialCapacity;
 
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   constexpr char markerSpiritStoreName[] = "MarkerSpiritStore";
   ShapeMarker* markerSpiritStore = m_shape->m_rootFragment->LookupMarker(markerSpiritStoreName);
@@ -53,7 +53,7 @@ void Factory::Initialise(Building* _template)
   const Matrix34& storeMat = markerSpiritStore->GetWorldMatrix(rootTransform);
 
   Vector3 spiritStorePos = storeMat.pos + Vector3(0, 11.0, 0);
-  m_spiritStore.Initialise(m_initialCapacity, 200, spiritStorePos, 5.0, 10.0, 5.0f);
+  m_spiritStore.Initialize(m_initialCapacity, 200, spiritStorePos, 5.0, 10.0, 5.0f);
 }
 
 void Factory::Render(float predictionTime)

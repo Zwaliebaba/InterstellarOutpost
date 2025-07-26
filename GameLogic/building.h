@@ -120,7 +120,7 @@ class Building : public WorldObject
     Building();
     ~Building() override;
 
-    virtual void Initialise(Building* _template);
+    virtual void Initialize(Building* _template);
     bool Advance() override;
 
     virtual void SetShape(Shape* _shape);

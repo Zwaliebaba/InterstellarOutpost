@@ -44,7 +44,7 @@ class RadarDish : public Teleport
     ~RadarDish() override;
 
     void SetDetail(int _detail) override;
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void Render(float _predictionTime) override;

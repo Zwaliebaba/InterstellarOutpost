@@ -27,7 +27,7 @@ class Flag
 
     Flag();
 
-    void Initialise();
+    void Initialize();
 
     void SetTexture(int _textureId);
     void SetPosition(const Vector3& _pos);

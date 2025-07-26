@@ -34,7 +34,7 @@ class SoundLibrary3dSoftware : public SoundLibrary3d
     SoundLibrary3dSoftware();
     ~SoundLibrary3dSoftware() override;
 
-    bool Initialise(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override;
+    bool Initialize(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override;
 
     void Advance() override;
     void Callback(StereoSample* _buf, unsigned int _numSamples); // Called from SoundLibrary2d

@@ -15,7 +15,7 @@ SpiritStore::SpiritStore()
     m_sizeY(0.0f),
     m_sizeZ(0.0f) {}
 
-void SpiritStore::Initialise(int _initialCapacity, int _maxCapacity, Vector3 _pos, float _sizeX, float _sizeY, float _sizeZ)
+void SpiritStore::Initialize(int _initialCapacity, int _maxCapacity, Vector3 _pos, float _sizeX, float _sizeY, float _sizeZ)
 {
   m_spirits.SetSize(_maxCapacity);
   m_spirits.SetStepSize(_maxCapacity / 2);

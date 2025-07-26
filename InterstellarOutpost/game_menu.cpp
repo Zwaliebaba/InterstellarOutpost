@@ -169,7 +169,7 @@ void GameMenuButton::MouseUp()
     g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
   else
     g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuCancel", SoundSourceBlueprint::TypeMultiwiniaInterface);
-  g_app->m_renderer->InitialiseMenuTransition(1.0f, m_transitionDirection);
+  g_app->m_renderer->InitializeMenuTransition(1.0f, m_transitionDirection);
 }
 
 void GameMenuButton::LockController() {}
@@ -293,7 +293,7 @@ void BackPageButton::MouseUp()
 {
   GameMenuButton::MouseUp();
   g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuCancel", SoundSourceBlueprint::TypeMultiwiniaInterface);
-  g_app->m_renderer->InitialiseMenuTransition(1.0f, -1);
+  g_app->m_renderer->InitializeMenuTransition(1.0f, -1);
 
   static_cast<GameMenuWindow*>(m_parent)->m_newPage = m_pageId;
 }
@@ -1376,7 +1376,7 @@ void GameMenuDropDown::MouseUp()
   }
   else
   {
-    g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+    g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
     g_app->m_doMenuTransition = true;
     DropDownMenu::MouseUp();
   }
@@ -1523,7 +1523,7 @@ GameMenuDropDownMenuOption::GameMenuDropDownMenuOption()
 
 void GameMenuDropDownMenuOption::MouseUp()
 {
-  g_app->m_renderer->InitialiseMenuTransition(1.0f, -1);
+  g_app->m_renderer->InitializeMenuTransition(1.0f, -1);
   g_app->m_doMenuTransition = true;
   DropDownMenuOption::MouseUp();
 }

@@ -32,9 +32,9 @@ RestrictionZone::~RestrictionZone()
     s_restrictionZones.RemoveData(index);
 }
 
-void RestrictionZone::Initialise(Building* _template)
+void RestrictionZone::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_size = static_cast<RestrictionZone*>(_template)->m_size;
   m_blockPowerups = static_cast<RestrictionZone*>(_template)->m_blockPowerups;
 

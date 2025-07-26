@@ -18,7 +18,7 @@ class FuelBuilding : public Building
 
     FuelBuilding();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     virtual void ProvideFuel(float _level);
 
@@ -163,7 +163,7 @@ class EscapeRocket : public FuelBuilding
     EscapeRocket();
     ~EscapeRocket() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void ProvideFuel(float _level) override;

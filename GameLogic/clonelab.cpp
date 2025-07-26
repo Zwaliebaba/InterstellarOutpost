@@ -40,9 +40,9 @@ CloneLab::~CloneLab()
   }
 }
 
-void CloneLab::Initialise(Building* _template) { Incubator::Initialise(_template); }
+void CloneLab::Initialize(Building* _template) { Incubator::Initialize(_template); }
 
-void CloneLab::InitialiseAITarget()
+void CloneLab::InitializeAITarget()
 {
   m_aiTarget = static_cast<AITarget*>(CreateBuilding(TypeAITarget));
 
@@ -52,7 +52,7 @@ void CloneLab::InitialiseAITarget()
   targetTemplate.m_pos = m_exit->GetWorldMatrix(mat).pos;
   targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-  m_aiTarget->Initialise(&targetTemplate);
+  m_aiTarget->Initialize(&targetTemplate);
   m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
   m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());
   //m_aiTarget->m_priorityModifier = 0.1;
@@ -65,7 +65,7 @@ void CloneLab::InitialiseAITarget()
 bool CloneLab::Advance()
 {
   if (!m_aiTarget && NumSpiritsInside() > 0)
-    InitialiseAITarget();
+    InitializeAITarget();
 
   if (m_startingSpirits == -1)
     m_startingSpirits = NumSpiritsInside();

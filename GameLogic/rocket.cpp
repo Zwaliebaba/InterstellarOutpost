@@ -42,9 +42,9 @@ FuelBuilding::FuelBuilding()
   }
 }
 
-void FuelBuilding::Initialise(Building* _template)
+void FuelBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_fuelLink = static_cast<FuelBuilding*>(_template)->m_fuelLink;
 }
@@ -449,7 +449,7 @@ bool FuelStation::Advance()
         targetTemplate.m_pos = m_pos;
         targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-        m_aiTarget->Initialise(&targetTemplate);
+        m_aiTarget->Initialize(&targetTemplate);
         m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
         m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());
         m_aiTarget->m_priorityModifier = 1.0f;
@@ -852,9 +852,9 @@ void EscapeRocket::SetupSounds()
   }
 }
 
-void EscapeRocket::Initialise(Building* _template)
+void EscapeRocket::Initialize(Building* _template)
 {
-  FuelBuilding::Initialise(_template);
+  FuelBuilding::Initialize(_template);
 
   m_fuel = static_cast<EscapeRocket*>(_template)->m_fuel;
   m_passengers = static_cast<EscapeRocket*>(_template)->m_passengers;

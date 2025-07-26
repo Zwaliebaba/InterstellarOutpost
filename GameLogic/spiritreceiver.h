@@ -21,7 +21,7 @@ class ReceiverBuilding : public Building
   public:
     ReceiverBuilding();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
     void RenderAlphas(float _predictionTime) override;
@@ -66,7 +66,7 @@ class SpiritProcessor : public ReceiverBuilding
 
     void GetObjectiveCounter(UnicodeString& _dest) override;
 
-    void Initialise(Building* _building) override;
+    void Initialize(Building* _building) override;
     bool Advance() override;
     bool IsInView() override;
     void Render(float _predictionTime) override;
@@ -114,7 +114,7 @@ class SpiritReceiver : public ReceiverBuilding
 
     Vector3 GetSpiritLocation() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
     void RenderPorts() override;

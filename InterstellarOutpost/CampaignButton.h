@@ -25,9 +25,6 @@ class CampaignButton : public GameMenuButton
 
     void MouseUp() override
     {
-      if (IS_DEMO)
-        return;
-
       GameMenuButton::MouseUp();
 
       g_app->m_loadingLocation = true;
@@ -46,9 +43,7 @@ class CampaignButton : public GameMenuButton
         auto parent = static_cast<GameMenuWindow*>(m_parent);
         parent->m_highlightedGameType = GAMETYPE_CAMPAIGN;
       }
-
-      if (!IS_DEMO)
-        m_inactive = false;
+      m_inactive = false;
     }
 };
 

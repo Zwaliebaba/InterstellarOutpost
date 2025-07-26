@@ -743,7 +743,7 @@ float Route::GetWalkingDistance()
 LandRoutingSystem::LandRoutingSystem()
   : RoutingSystem() {}
 
-void LandRoutingSystem::Initialise()
+void LandRoutingSystem::Initialize()
 {
   float startTime = GetHighResTime();
 
@@ -843,7 +843,7 @@ void LandRoutingSystem::Initialise()
 SeaRoutingSystem::SeaRoutingSystem()
   : RoutingSystem() {}
 
-void SeaRoutingSystem::Initialise()
+void SeaRoutingSystem::Initialize()
 {
   float startTime = GetHighResTime();
 

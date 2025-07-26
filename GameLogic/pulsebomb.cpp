@@ -50,9 +50,9 @@ PulseBomb::~PulseBomb()
   }
 }
 
-void PulseBomb::Initialise(Building* _template)
+void PulseBomb::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_startTime = static_cast<PulseBomb*>(_template)->m_startTime;
   s_pulseBombs[m_id.GetTeamId()] = m_id.GetUniqueId();
   for (int i = 0; i < static_cast<PulseBomb*>(_template)->m_links.Size(); ++i)

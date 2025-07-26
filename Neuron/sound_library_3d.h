@@ -68,7 +68,7 @@ class SoundLibrary3d
     SoundLibrary3d();
     virtual ~SoundLibrary3d();
 
-    virtual bool Initialise(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) = 0;
+    virtual bool Initialize(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) = 0;
     void SetMainCallback(bool (*_callback)(unsigned int, signed short*, int, unsigned int, int*));
     void SetMusicCallback(bool (*_callback)(signed short*, int, unsigned int, int*));
     void SetMasterVolume(int _volume);
@@ -111,7 +111,7 @@ class SoundLibrary3dNoSound : public SoundLibrary3d
 
     ~SoundLibrary3dNoSound() override {}
 
-    bool Initialise(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override
+    bool Initialize(int _mixFreq, int _numChannels, bool hw3d, int _mainBufNumSamples, int _musicBufNumSamples) override
     {
       return true;
     };

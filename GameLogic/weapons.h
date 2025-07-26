@@ -22,7 +22,7 @@ class ThrowableWeapon : public WorldObject
   public:
     ThrowableWeapon(int _type, const Vector3& _startPos, const Vector3& _front, float _force);
 
-    void Initialise();
+    void Initialize();
     bool Advance() override;
     void Render(float _predictionTime) override;
 
@@ -97,7 +97,7 @@ class Rocket : public WorldObject
     Rocket() {}
     Rocket(Vector3 _startPos, Vector3 _targetPos);
 
-    void Initialise();
+    void Initialize();
     bool Advance() override;
     void Render(float predictionTime) override;
 
@@ -122,7 +122,7 @@ class Laser : public WorldObject
   public:
     Laser() {}
 
-    virtual void Initialise(float _lifeTime);
+    virtual void Initialize(float _lifeTime);
     bool Advance() override;
     void Render(float predictionTime) override;
 };

@@ -28,9 +28,9 @@ WallBuster::WallBuster()
   m_scale = 10.0;
 }
 
-void WallBuster::Initialise(Building* _template)
+void WallBuster::Initialize(Building* _template)
 {
-  CarryableBuilding::Initialise(_template);
+  CarryableBuilding::Initialize(_template);
 
   m_carryRadius = 13.0;
   m_radius = m_carryRadius;

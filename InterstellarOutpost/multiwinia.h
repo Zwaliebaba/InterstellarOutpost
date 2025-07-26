@@ -139,7 +139,7 @@ class Multiwinia
     void Reset();
     void ResetLocation();   // used to reload the level in assault mode
 
-    void InitialiseTeam(unsigned char _teamId, unsigned char _teamType, int _clientId);
+    void InitializeTeam(unsigned char _teamId, unsigned char _teamType, int _clientId);
     void RemoveTeams(int _clientId/*, int _reason */);
     void SetGameResearch(int* _research);
     bool ValidGameOption(int _optionIndex);

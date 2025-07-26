@@ -147,7 +147,7 @@ void GunTurret::SetupTeamShapes()
   }
 }
 
-void GunTurret::Initialise(Building* _template)
+void GunTurret::Initialize(Building* _template)
 {
   //_template->m_up = g_app->m_location->m_landscape.m_normalMap->GetValue( _template->m_pos.x, _template->m_pos.z );
   _template->m_up = g_upVector;
@@ -159,7 +159,7 @@ void GunTurret::Initialise(Building* _template)
   m_targetRadius = static_cast<GunTurret*>(_template)->m_targetRadius;
   m_targetForce = static_cast<GunTurret*>(_template)->m_targetForce;
 
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_turretFront = m_front;
   m_barrelUp = g_upVector;
@@ -631,7 +631,7 @@ bool GunTurret::Advance()
     targetTemplate.m_pos = m_pos;
     targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-    m_aiTarget->Initialise(&targetTemplate);
+    m_aiTarget->Initialize(&targetTemplate);
     m_aiTarget->m_turretTarget = true;
     m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
     m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());

@@ -17,9 +17,9 @@ SafeArea::SafeArea()
     m_recountTimer(0.0f),
     m_entitiesCounted(0) { m_type = TypeSafeArea; }
 
-void SafeArea::Initialise(Building* _template)
+void SafeArea::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_size = static_cast<SafeArea*>(_template)->m_size;
   m_entitiesRequired = static_cast<SafeArea*>(_template)->m_entitiesRequired;

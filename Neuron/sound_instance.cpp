@@ -32,7 +32,7 @@ void DspHandle::Copy(DspHandle* _copyMe)
   }
 }
 
-void DspHandle::Initialise(SoundInstance* _parent) { m_parent = _parent; }
+void DspHandle::Initialize(SoundInstance* _parent) { m_parent = _parent; }
 
 void DspHandle::Advance()
 {
@@ -626,7 +626,7 @@ bool SoundInstance::StartPlaying(int _channelIndex)
   for (int i = 0; i < m_dspFX.Size(); ++i)
   {
     DspHandle* effect = m_dspFX[i];
-    effect->Initialise(this);
+    effect->Initialize(this);
     filterTypes[numActiveFilters] = effect->m_type;
     ++numActiveFilters;
   }

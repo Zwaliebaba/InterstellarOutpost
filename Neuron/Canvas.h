@@ -16,7 +16,7 @@
 // ============================================================================
 // High level management
 
-void EclInitialise(int screenW, int screenH);
+void EclInitialize(int screenW, int screenH);
 
 void EclUpdateMouse(int mouseX, int mouseY, bool lmb, bool rmb);
 void EclUpdateKeyboard(int keyCode, bool shift, bool ctrl, bool alt, unsigned char ascii);

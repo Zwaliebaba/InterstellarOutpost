@@ -30,9 +30,9 @@ ControlStation::ControlStation()
   SetShape(g_app->m_resource->GetShape("controlstation.shp"));
 }
 
-void ControlStation::Initialise(Building* _template)
+void ControlStation::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_controlBuildingId = static_cast<ControlStation*>(_template)->m_controlBuildingId;
 }
@@ -46,7 +46,7 @@ void ControlStation::LinkToPulseBomb(int buildingId)
 
     m_lights.Empty();
     m_ports.Empty();
-    Building::Initialise(this);
+    Building::Initialize(this);
   }
 }
 

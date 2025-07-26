@@ -72,7 +72,7 @@ class FancyColourButton : public GameMenuButton
           g_prefsManager->Save();
         }
 
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, -1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, -1);
         static_cast<GameMenuWindow*>(m_parent)->m_newPage = GameMenuWindow::PageGameSetup;
       }
     }

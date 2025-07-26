@@ -278,12 +278,11 @@ IDirectSoundBuffer* SoundLibrary3dDirectSound::CreateSecondaryBuffer(int _numSam
   return buffer;
 }
 
-bool SoundLibrary3dDirectSound::Initialise(int _mixFreq, int _numChannels, bool _hw3d, int _mainBufNumSamples,
+bool SoundLibrary3dDirectSound::Initialize(int _mixFreq, int _numChannels, bool _hw3d, int _mainBufNumSamples,
                                            int _musicBufNumSamples)
 {
   int errCode;
 
-  ASSERT_TEXT(g_systemInfo->m_directXVersion >= 9.0f, APP_NAME " requires DirectX9 or Greater");
   ASSERT_TEXT(_numChannels > 0, "SoundLibrary3d asked to create too few channels");
 
   //

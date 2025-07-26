@@ -333,7 +333,7 @@ class CrateCreateButton : public DarwiniaButton
 
         Building* newBuilding = Building::CreateBuilding(Building::TypeCrate);
         int id = g_app->m_location->m_buildings.PutData(newBuilding);
-        newBuilding->Initialise(&crateTemplate);
+        newBuilding->Initialize(&crateTemplate);
         newBuilding->SetDetail(1);
         newBuilding->m_id.Set(255, UNIT_BUILDINGS, -1, g_app->m_globalWorld->GenerateBuildingId());
         static_cast<Crate*>(newBuilding)->m_rewardId = m_reward;

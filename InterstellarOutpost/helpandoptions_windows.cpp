@@ -23,7 +23,7 @@ class OptionsButton : public GameMenuButton
       if (!EclGetWindow("dialog_options"))
       {
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
         EclRegisterWindow(new OptionsMenuWindow(), m_parent);
         g_app->m_doMenuTransition = true;
       }

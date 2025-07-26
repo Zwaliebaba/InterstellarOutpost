@@ -192,21 +192,12 @@ class App
     bool GamePaused() const;
 
     bool EarnedAchievement(int _achievementId);
-    void
-    CheckMasterAchievement();  // check to see if the signed in player is on the master list, and give the acheivement if they are
+
+    // check to see if the signed in player is on the master list, and give the acheivement if they are
+    void CheckMasterAchievement();  
     void GiveAchievement(int _achievementId);
 
-    bool IsFullVersion();
-
-    bool MultiplayerPermitted();
-    bool HostGamePermitted();
-    bool IsMapAvailableInDemo(int gameMode, int mapId);
-    bool IsGameModePermitted(int gameMode);
-    bool IsMapPermitted(int gameMode, int mapId);
-    bool IsMapPermitted(int mapId);
     int GetMapID(int gameMode, int mapCrcId);
-
-    const char* GetBuyNowURL() const;
 
     void CheckSounds();
 
@@ -218,7 +209,7 @@ class App
 
     LList<DelayedJob*> m_delayedJobs;
 
-    void Initialise();
+    void Initialize();
     void LoadSounds();
 
     LangTable* m_oldLangTable;

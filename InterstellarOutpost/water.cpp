@@ -209,7 +209,7 @@ void Water::GenerateLightMap()
   // Generate basic mask image data
 
   Array2D<float> landData;
-  landData.Initialise(MASK_SIZE, MASK_SIZE, 0.0f);
+  landData.Initialize(MASK_SIZE, MASK_SIZE, 0.0f);
   landData.SetAll(0.0f);
 
   for (int z = low; z < high; ++z)
@@ -233,7 +233,7 @@ void Water::GenerateLightMap()
     m[i] /= 5.4;
 
   Array2D<float> tempData;
-  tempData.Initialise(MASK_SIZE, MASK_SIZE, 0.0f);
+  tempData.Initialize(MASK_SIZE, MASK_SIZE, 0.0f);
   tempData.SetAll(0.0f);
   for (int z = 0; z < MASK_SIZE; ++z)
   {

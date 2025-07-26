@@ -15,7 +15,6 @@
 #include "level_file.h"
 #include "location.h"
 #include "location_input.h"
-#include "main.h"
 #include "markersystem.h"
 #include "matchmaker.h"
 #include "metaserver.h"
@@ -44,8 +43,6 @@
 #include "loading_screen.h"
 #include "mapdata.h"
 #include "team.h"
-
-void SetPreferenceOverrides(); // See main.cpp
 
 App* g_app = nullptr;
 
@@ -113,22 +110,21 @@ App::App()
   g_app = this;
 
   m_netLib = new NetLib();
-  m_netLib->Initialise();
+  m_netLib->Initialize();
 
   m_resource = new Resource();
 
   g_prefsManager = new PrefsManager(GetPreferencesPath());
-  SetPreferenceOverrides();
 
   m_renderer = new Renderer();
-  m_renderer->Initialise();
+  m_renderer->Initialize();
   m_renderer->SetOpenGLState();
 
 #ifdef SPECTATOR_ONLY
     m_spectator = true;
 #endif
 
-  g_loadingScreen->m_workQueue->Add(&App::Initialise, this);
+  g_loadingScreen->m_workQueue->Add(&App::Initialize, this);
 
   // Need to serialise the loading of the sounds on PC 
   // Can't unrar too files at once (unrar not thread safe, regrettably)
@@ -183,7 +179,7 @@ void App::InitLanguage()
     .end(), "Failed to load language file");
 }
 
-void App::Initialise()
+void App::Initialize()
 {
   strcpy(m_requestedMission, "null");
   strcpy(m_requestedMap, "null");
@@ -288,7 +284,7 @@ void App::InitMetaServer()
   Authentication_RequestStatus(key, METASERVER_GAMETYPE_MULTIWINIA);
   auto metaServerLocation = "metaserver-mwdev.introversion.co.uk";
 
-  MetaServer_Initialise();
+  MetaServer_Initialize();
   MetaServer_Connect(metaServerLocation, PORT_METASERVER_CLIENT_LISTEN);
   MatchMaker_LocateService(metaServerLocation, PORT_METASERVER_LISTEN);
 }
@@ -313,13 +309,11 @@ void App::LoadSounds()
 void App::CheckSounds()
 {
   if (!m_soundSystem->IsInitialized())
-    m_soundSystem->Initialise();
+    m_soundSystem->Initialize();
 
   if (m_soundSystem->IsInitialized())
     g_cachedSampleManager.CleanUp();
 }
-
-bool App::IsGameModePermitted(int gameMode) { return true; }
 
 App::~App()
 {
@@ -407,9 +401,9 @@ void App::SetLanguage(const char* _language, bool _test)
   static bool initedFonts = false;
   if (!initedFonts)
   {
-    g_gameFont.Initialise("speccy");
-    g_editorFont.Initialise("editor");
-    g_titleFont.Initialise("square");
+    g_gameFont.Initialize("speccy");
+    g_editorFont.Initialize("editor");
+    g_titleFont.Initialize("square");
 
     g_editorFont.SetHorizSpacingFactor(0.91f);
     g_titleFont.SetHorizSpacingFactor(1.03f);
@@ -644,12 +638,8 @@ const char* App::GetMapDirectory()
 bool App::LoadProfile()
 {
   bool newProfile = m_globalWorld->m_loadingNewProfile;
-  if (IsFullVersion() && strncmp(m_gameDataFile, "game_demo", 9) != 0 && stricmp(m_userProfileName, "AccessAllAreas") == 0 ||
-    stricmp(m_userProfileName, "AttractMode") == 0)
+  if (stricmp(m_userProfileName, "AccessAllAreas") == 0)
   {
-    // Cheat username that opens all locations
-    // aimed at beta testers who've completed the game already
-
     if (m_globalWorld)
     {
       delete m_globalWorld;
@@ -690,9 +680,7 @@ bool App::LoadProfile()
 
 bool App::SaveProfile(bool _global, bool _local)
 {
-  if (!IsFullVersion() || !g_app->IsSinglePlayer() || stricmp(m_userProfileName, "none") == 0 ||
-    stricmp(m_userProfileName, "AccessAllAreas") == 0 || stricmp(m_userProfileName, "AttractMode") == 0 /*||
-		strnicmp( m_gameDataFile, "game_demo", 9 ) == 0 */)
+  if (!g_app->IsSinglePlayer() || stricmp(m_userProfileName, "none") == 0 || stricmp(m_userProfileName, "AccessAllAreas") == 0)
   {
     DebugTrace("Returning false from saving profile\n");
     return false;
@@ -716,13 +704,6 @@ bool App::SaveProfile(bool _global, bool _local)
     DebugTrace("failed to create folder %s\n", folderName);
     return false;
   }
-
-#ifdef TARGET_OS_VISTA
-	if( _global )
-	{
-		SaveRichHeader();
-	}
-#endif
 
   if (canWrite && _global)
     m_globalWorld->SaveGame(m_gameDataFile);
@@ -758,7 +739,7 @@ void App::StartNetwork(bool _iAmAServer, const char* _serverIp, int _serverPort)
     {
       delete m_server;
       m_server = new Server();
-      m_server->Initialise();
+      m_server->Initialize();
       m_server->m_noAdvertise = true;
 
       if (_serverPort != -1)
@@ -930,34 +911,6 @@ void App::GiveAchievement(int _achievementId)
     return;
 }
 
-bool App::IsFullVersion()
-{
-#ifdef MULTIWINIA_DEMOONLY
-    return false;
-#endif
-
-#ifdef GIVE_ALL_LEVELS
-	return true;
-#else
-  // this needs to be updated once metaserver fullgame checks are implemented for the PC version
-  // It's the full game if we're not a demo key
-
-  char authKey[256];
-  Authentication_GetKey(authKey);
-  return !Authentication_IsDemoKey(authKey);
-#endif
-}
-
-bool App::MultiplayerPermitted() { return true; }
-
-bool App::HostGamePermitted() { return true; }
-
-bool App::IsMapAvailableInDemo(int gameMode, int mapId) { return true; }
-
-bool App::IsMapPermitted(int gameMode, int mapId) { return true; }
-
-bool App::IsMapPermitted(int mapId) { return true; }
-
 int App::GetMapID(int gameMode, int mapCrcId)
 {
   if (gameMode < 0 || gameMode >= MAX_GAME_TYPES)
@@ -976,10 +929,6 @@ int App::GetMapID(int gameMode, int mapCrcId)
 
 bool App::UseChristmasMode()
 {
-#ifdef DEMOBUILD
-    return false;
-#endif
-
   if (g_app->m_editing)
     return false;
 
@@ -989,103 +938,14 @@ bool App::UseChristmasMode()
   time_t now = time(nullptr);
   tm* theTime = localtime(&now);
 
-#ifdef CHRISTMAS_DEMO
-    if( theTime->tm_mon == 10 && theTime->tm_mday >= 27 ) return true;
-    if( theTime->tm_mon == 11 ) return true;
-#else
   if (theTime->tm_mon == 11)
   {
     if (theTime->tm_mday == 24 || theTime->tm_mday == 25 || theTime->tm_mday == 26)
       return true;
   }
-#endif
 
   return false;
 }
-
-#ifdef TARGET_OS_VISTA
-void App::SaveRichHeader()
-{
-	if( g_app->m_editing ) return;
-	if( !m_thumbnailScreenshot ) return;
-
-	char _filename[256];
-	sprintf( _filename, "%s.dsg", m_userProfileName );
-
-	char fullFilename[256];
-    sprintf( fullFilename, "%susers/%s", g_app->GetProfileDirectory(), _filename );        
-
-	RICH_GAME_MEDIA_HEADER header;
-	ZeroMemory( &header, sizeof(RICH_GAME_MEDIA_HEADER) );
-	header.dwMagicNumber = RM_MAGICNUMBER;
-	header.dwHeaderVersion = 1;
-	header.dwHeaderSize = sizeof(RICH_GAME_MEDIA_HEADER);
-	header.liThumbnailOffset.QuadPart = 0;
-	if( m_thumbnailScreenshot )
-	{
-		unsigned int size = (m_thumbnailScreenshot->m_height * m_thumbnailScreenshot->m_width * 3 ) + 54;
-		header.dwThumbnailSize = size;
-	}
-	else
-	{
-		header.dwThumbnailSize = 0;
-	}
-
-	header.guidGameId.Data1 = 0xF58175C7;
-	header.guidGameId.Data2 = 0xE99C;
-	header.guidGameId.Data3 = 0x4151;
-
-	header.guidGameId.Data4[0] = 0x80;
-	header.guidGameId.Data4[1] = 0x0D;
-	header.guidGameId.Data4[2] = 0x7B;
-	header.guidGameId.Data4[3] = 0xB5;
-	header.guidGameId.Data4[4] = 0xE8;
-	header.guidGameId.Data4[5] = 0x9E;
-	header.guidGameId.Data4[6] = 0x49;
-	header.guidGameId.Data4[7] = 0x60;
-
-	WCHAR saveName[256];
-	char filePath[256];
-	sprintf( filePath, "%susers\\%s.dsg", GetProfileDirectory(), m_userProfileName );
-
-	mbstowcs( saveName, filePath, 256 );
-
-	wcscpy(header.szGameName,  L"Darwinia");
-	wcscpy(header.szSaveName, saveName );
-	wcscpy(header.szLevelName, L"");
-	wcscpy(header.szComments, L"");
-
-	FILE *file = fopen(fullFilename, "wb");
-	fwrite( &header, sizeof(RICH_GAME_MEDIA_HEADER), 1, file );
-
-	m_thumbnailScreenshot->WritePng( file );
-	// m_thumbnailScreenshot->SavePng( "ss.bmp" );
-	delete m_thumbnailScreenshot;
-	m_thumbnailScreenshot = NULL;
-
-	fclose(file);
-
-}
-
-void App::SaveThumbnailScreenshot()
-{
-	PosterMaker pm(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH());
-	pm.AddFrame();
-
-	float newWidth = 256.0f;
-	float newHeight = 192.0f;
-
-	BitmapRGBA scaled(newWidth, newHeight );
-
-	scaled.Blit(0, 0, pm.GetBitmap()->m_width, pm.GetBitmap()->m_height, pm.GetBitmap(), 
-							   0, 0, newWidth, newHeight, true);
-
-	m_thumbnailScreenshot = new BitmapRGBA( scaled );
-
-	m_saveThumbnail = false;
-}
-
-#endif
 
 int App::GetMaxNumberofPlayers()
 {
@@ -1109,200 +969,3 @@ int App::GetMaxNumberofPlayers()
 
   return 0;
 }
-
-const char* App::GetBuyNowURL() const { return "http://store.introversion.co.uk"; }
-
-#ifdef TESTBED_ENABLED
-//
-// Testbed functions
-//
-
-TESTBED_MODE App::GetTestBedMode() 
-{
-	return m_eTestBedMode; 
-}
-
-void App::SetTestBedMode(TESTBED_MODE eMode) 
-{
-	m_eTestBedMode = eMode; 
-}
-
-const UnicodeString &App::GetTestBedServerName()
-{
-	return m_testbedServerName;
-}
-
-TESTBED_TYPE App::GetTestBedType() 
-{ 
-	return m_eTestBedType; 
-}
-
-void App::SetTestBedType(TESTBED_TYPE eType) 
-{ 
-	m_eTestBedType = eType; 
-}
-
-TESTBED_STATE App::GetTestBedState() 
-{ 
-	return m_eTestBedState; 
-}
-
-void App::SetTestBedState(TESTBED_STATE eState) 
-{ 
-	m_eTestBedState = eState; 
-}
-
-int App::GetTestBedGameMode() 
-{ 
-	return m_iGameMode; 
-}
-
-void App::SetTestBedGameMode(int iGameMode) 
-{ 
-	m_iGameMode = iGameMode; 
-}
-
-int App::GetTestBedGameMap() 
-{ 
-	return m_iGameMap; 
-}
-
-void App::SetTestBedGameMap(int iGameMap) 
-{ 
-	m_iGameMap = iGameMap; 
-}
-
-int App::GetTestBedGameCount() 
-{ 
-	return m_iGameCount; 
-}
-
-void App::IncrementGameCount() 
-{ 
-	m_iGameCount++; 
-}
-
-void App::ResetGameCount() 
-{ 
-	m_iGameCount = 0; 
-}
-
-int App::GetTestBedNumSyncErrors() 
-{ 
-	return m_iNumSyncErrors; 
-}
-
-void App::IncremementNumSyncErrors() 
-{ 
-	m_iNumSyncErrors++; 
-}
-
-void App::ResetNumSyncErrors() 
-{ 
-	m_iNumSyncErrors = 0; 
-}
-
-void App::SetTestBedClientRandomSeed(int iRandomSeed) 
-{ 
-	m_iClientRandomSeed = iRandomSeed; 
-}
-
-int App::GetTestBedClientRandomSeed() 
-{ 
-	return m_iClientRandomSeed; 
-}
-
-void App::SetSequenceIDDelay(int iSequenceID, TESTBED_STATE eNextState) 
-{
-	m_iDesiredSequenceID = iSequenceID; 
-	m_eNextState = eNextState;
-	SetTestBedState(TESTBED_SEQUENCEID_DELAY);
-}
-
-void App::ToggleTestBedRendering()
-{
-	m_bRenderOn = !m_bRenderOn;
-}
-
-void App::SetTestBedRenderOn()
-{
-	m_bRenderOn = true;
-}
-
-void App::SetTestBedRenderOff()
-{
-	m_bRenderOn = false;
-}
-
-bool App::GetTestBedRendering()
-{
-	return m_bRenderOn;
-}
-
-static 
-std::string Chop( const std::string &_src )
-{
-	return _src.substr( 0, _src.length() - 1 );
-}
-
-static 
-std::string StripPrefix( const std::string &_src )
-{
-	return _src.substr( 2 );
-}
-
-void App::TestBedLogWrite()
-{
-	char logFile[1500];
-	
-	// On OS X, we don't want to use the current directory, since that's inside the app
-	snprintf(logFile, sizeof(logFile), "%sTestBedLog.txt",
-#ifdef TARGET_OS_MACOSX
-			GetProfileDirectory());
-#else
-			"");
-#endif
-	bool writeHeaders = !DoesFileExist( logFile );
-
-	std::ofstream out( logFile, std::ios::app );
-	if( !out )
-		return;
-
-	// Write out the log
-	time_t now = time( NULL );				
-
-	std::map< std::string, std::string > fields;
-	fields["0 Date"] = Chop( asctime( localtime(&now) ) );
-	fields["1 NumSyncErrors"] = ToString( m_iNumSyncErrors );
-	fields["2 GameMode"] = m_cGameMode;
-	fields["3 GameMap"] = m_cGameMap;
-	fields["4 GameIndex" ] = ToString( m_iGameIndex );
-	fields["5 ClientRandomSeed" ] = ToString( m_iClientRandomSeed );
-	fields["6 LastGameIndex" ] = ToString( m_iLastGameIndex );
-	fields["7 GameTimer" ] = ToString( g_gameTimer.GetGameTime() );
-	fields["8 SyncSeqId" ] = ToString( m_clientToServer->m_syncErrorSeqId );
-
-	if( writeHeaders )
-	{
-		std::vector< std::string > keys = Keys( fields );
-		std::transform( keys.begin(), keys.end(), keys.begin(), StripPrefix );
-		out << Join( keys, ", " ) << "\n";
-	}
-
-	out << Join( Values( fields ), ", " ) << "\n";
-	out.close();
-}
-
-int App::GetTestBedGameIndex()
-{
-	return m_iGameIndex;
-}
-
-void App::SetTestBedGameIndex(int iGameIndex)
-{
-	m_iLastGameIndex = m_iGameIndex;
-	m_iGameIndex = iGameIndex;
-}
-
-
-#endif

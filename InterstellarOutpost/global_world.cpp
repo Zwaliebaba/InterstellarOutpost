@@ -744,7 +744,7 @@ SphereWorld::SphereWorld()
 
 void SphereWorld::AddLocation(int _locationId)
 {
-  // Initialise the sphere world to 
+  // Initialize the sphere world to 
   if (_locationId < m_numLocations)
     return;
 
@@ -752,7 +752,7 @@ void SphereWorld::AddLocation(int _locationId)
   m_numLocations = _locationId + 1;
   auto newSpirits = new LList<float>[m_numLocations];
 
-  // Initialise the spirits for the new worlds.
+  // Initialize the spirits for the new worlds.
   for (int locationId = 0; locationId < m_numLocations; ++locationId)
   {
     if (locationId < oldNumLocations)

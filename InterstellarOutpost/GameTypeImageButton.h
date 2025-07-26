@@ -77,18 +77,6 @@ class GameTypeImageButton : public DarwiniaButton
         glDisable(GL_TEXTURE_2D);
       }
 
-      if (IS_DEMO && !g_app->IsGameModePermitted(gameType))
-      {
-        int x = g_gameFont.GetTextWidth(LANGUAGEPHRASE("dialog_fullonly").Length(), m_w / 10);
-        x = realX + ((m_w - x) / 2);
-        g_gameFont.SetRenderOutline(true);
-        glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_gameFont.DrawText2D(x, realY + m_h / 2.0f, m_w / 10, LANGUAGEPHRASE("dialog_fullonly"));
-        g_gameFont.SetRenderOutline(false);
-        glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-        g_gameFont.DrawText2D(x, realY + m_h / 2.0f, m_w / 10, LANGUAGEPHRASE("dialog_fullonly"));
-      }
-
       glColor4f(1.0f, 1.0f, 1.0f, 0.5f);
 
       glBegin(GL_LINE_LOOP);

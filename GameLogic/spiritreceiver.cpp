@@ -25,9 +25,9 @@ ReceiverBuilding::ReceiverBuilding()
     m_spiritLink(-1),
     m_spiritLocation(nullptr) {}
 
-void ReceiverBuilding::Initialise(Building* _template)
+void ReceiverBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_spiritLink = static_cast<ReceiverBuilding*>(_template)->m_spiritLink;
 }
@@ -431,9 +431,9 @@ SpiritProcessor::SpiritProcessor()
   SetShape(g_app->m_resource->GetShape("spiritprocessor.shp"));
 }
 
-void SpiritProcessor::Initialise(Building* _building)
+void SpiritProcessor::Initialize(Building* _building)
 {
-  ReceiverBuilding::Initialise(_building);
+  ReceiverBuilding::Initialize(_building);
 
   //
   // Spawn some unprocessed spirits
@@ -661,13 +661,13 @@ SpiritReceiver::SpiritReceiver()
               m_headShape->m_name);
 }
 
-void SpiritReceiver::Initialise(Building* _template)
+void SpiritReceiver::Initialize(Building* _template)
 {
   _template->m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(_template->m_pos.x, _template->m_pos.z);
   auto right = Vector3(1, 0, 0);
   _template->m_front = right ^ _template->m_up;
 
-  ReceiverBuilding::Initialise(_template);
+  ReceiverBuilding::Initialize(_template);
 }
 
 bool SpiritReceiver::Advance()

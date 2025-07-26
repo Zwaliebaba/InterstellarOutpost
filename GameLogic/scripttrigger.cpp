@@ -21,9 +21,9 @@ ScriptTrigger::ScriptTrigger()
   sprintf(m_scriptFilename, "NewScript");
 }
 
-void ScriptTrigger::Initialise(Building* _template)
+void ScriptTrigger::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto trigger = static_cast<ScriptTrigger*>(_template);
   strcpy(m_scriptFilename, trigger->m_scriptFilename);

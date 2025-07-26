@@ -45,10 +45,10 @@ FenceSwitch::FenceSwitch()
   strcpy(m_script, "none");
 }
 
-// *** Initialise
-void FenceSwitch::Initialise(Building* _template)
+// *** Initialize
+void FenceSwitch::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   DEBUG_ASSERT(_template->m_type == Building::TypeFenceSwitch);
   m_linkedBuildingId = static_cast<FenceSwitch*>(_template)->m_linkedBuildingId;
   m_linkedBuildingId2 = static_cast<FenceSwitch*>(_template)->m_linkedBuildingId2;

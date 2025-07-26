@@ -66,7 +66,7 @@ Tripod::Tripod()
   //m_shape = g_app->m_resource->GetShape("tripod.shp");
   m_modeStartTime = 0.0;
 
-  // Initialise legs
+  // Initialize legs
   /*for (int i = 0; i < 3; ++i)
   {
     char markerName[] = "MarkerLegX";
@@ -88,7 +88,7 @@ Tripod::~Tripod()
 void Tripod::Begin()
 {
   SetShape("tripod.shp");
-  // Initialise legs
+  // Initialize legs
   for (int i = 0; i < 3; ++i)
   {
     char markerName[] = "MarkerLegX";

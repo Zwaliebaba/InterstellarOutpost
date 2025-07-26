@@ -51,9 +51,9 @@ ResearchItem::ResearchItem()
   ASSERT_TEXT(m_end2, "ResearchItem: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", end2Name, m_shape->m_name);
 }
 
-void ResearchItem::Initialise(Building* _template)
+void ResearchItem::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_researchType = static_cast<ResearchItem*>(_template)->m_researchType;
   m_level = static_cast<ResearchItem*>(_template)->m_level;

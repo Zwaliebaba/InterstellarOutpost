@@ -26,7 +26,7 @@ class NetSocketSession;
  *  Basic stuff
  */
 
-void MetaServer_Initialise();
+void MetaServer_Initialize();
 bool MetaServer_SendDirectory(Directory* _directory, NetSocket* _socket);
 bool MetaServer_SendDirectory(Directory* _directory, NetSocketSession* _socket);
 bool MetaServer_SendToMetaServer(Directory* _directory);

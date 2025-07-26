@@ -168,7 +168,7 @@ class EntityBlueprint
     static float m_stats[Entity::NumEntityTypes][Entity::NumStats];
 
   public:
-    static void Initialise();
+    static void Initialize();
 
     static char* GetName(unsigned char _type);
     static float GetStat(unsigned char _type, int _stat);

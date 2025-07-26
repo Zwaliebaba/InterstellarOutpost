@@ -61,9 +61,9 @@ ControlTower::ControlTower()
     s_dishShape = g_app->m_resource->GetShape("controltowerdish.shp");
 }
 
-void ControlTower::Initialise(Building* _template)
+void ControlTower::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_controlBuildingId = static_cast<ControlTower*>(_template)->m_controlBuildingId;
 }

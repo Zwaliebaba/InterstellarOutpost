@@ -86,7 +86,7 @@ static void AdjustWindowPositions(int _newWidth, int _newHeight, int _oldWidth, 
   if (_newWidth != _oldWidth || _newHeight != _oldHeight)
   {
     // Resolution has changed, adjust the window positions accordingly
-    EclInitialise(_newWidth, _newHeight);
+    EclInitialize(_newWidth, _newHeight);
 
     LList<EclWindow*>* windows = EclGetWindows();
     for (int i = 0; i < windows->Size(); i++)
@@ -142,7 +142,7 @@ void RestartWindowManagerAndRenderer()
     g_prefsManager->SetInt("ScreenWidth", 640);
     g_prefsManager->SetInt("ScreenHeight", 480);
     g_app->m_renderer = new Renderer();
-    g_app->m_renderer->Initialise();
+    g_app->m_renderer->Initialize();
     g_windowManager->DestroyWin();
     delete g_app->m_renderer;
     g_prefsManager->SetInt("ScreenWidth", oldW);
@@ -152,7 +152,7 @@ void RestartWindowManagerAndRenderer()
 
   // start new window
   g_app->m_renderer = new Renderer();
-  g_app->m_renderer->Initialise();
+  g_app->m_renderer->Initialize();
   g_app->m_resource->FlushOpenGlState();
   g_app->m_resource->RegenerateOpenGlState();
 

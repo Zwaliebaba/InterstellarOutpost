@@ -33,9 +33,9 @@ PowerBuilding::PowerBuilding()
 
 PowerBuilding::~PowerBuilding() { m_surges.EmptyAndDelete(); }
 
-void PowerBuilding::Initialise(Building* _template)
+void PowerBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_powerLink = static_cast<PowerBuilding*>(_template)->m_powerLink;
 }
 
@@ -468,9 +468,9 @@ PylonStart::PylonStart()
   SetShape(g_app->m_resource->GetShape("pylon.shp"));
 };
 
-void PylonStart::Initialise(Building* _template)
+void PylonStart::Initialize(Building* _template)
 {
-  PowerBuilding::Initialise(_template);
+  PowerBuilding::Initialize(_template);
 
   m_reqBuildingId = static_cast<PylonStart*>(_template)->m_reqBuildingId;
 }
@@ -614,13 +614,13 @@ SolarPanel::SolarPanel()
 
 bool SolarPanel::IsOperating() { return m_operating; }
 
-void SolarPanel::Initialise(Building* _template)
+void SolarPanel::Initialize(Building* _template)
 {
   _template->m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(_template->m_pos.x, _template->m_pos.z);
   auto right = Vector3(1, 0, 0);
   _template->m_front = right ^ _template->m_up;
 
-  PowerBuilding::Initialise(_template);
+  PowerBuilding::Initialize(_template);
 
   if (m_id.GetTeamId() != 255)
     m_startingTeam = m_id.GetTeamId();
@@ -846,9 +846,9 @@ PowerSplitter::PowerSplitter()
   SetShape(g_app->m_resource->GetShape("pylon.shp"));
 }
 
-void PowerSplitter::Initialise(Building* _template)
+void PowerSplitter::Initialize(Building* _template)
 {
-  PowerBuilding::Initialise(_template);
+  PowerBuilding::Initialize(_template);
 
   auto splitter = static_cast<PowerSplitter*>(_template);
 

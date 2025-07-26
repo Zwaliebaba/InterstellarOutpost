@@ -1,5 +1,4 @@
-#ifndef __GAMESERVERBUTTON__
-#define __GAMESERVERBUTTON__
+#pragma once
 
 #include "app.h"
 #include "directory.h"
@@ -30,8 +29,6 @@ class GameServerButton : public GameMenuButton
 
     bool IsLanGame(Directory* server) { return (server->HasData(NET_METASERVER_LANGAME)); }
 
-    bool IsDemoRestricted(Directory* server) { return (server->HasData(NET_METASERVER_DEMORESTRICTED)); }
-
     void MouseUp() override
     {
       GameMenuButton::MouseUp();
@@ -48,13 +45,7 @@ class GameServerButton : public GameMenuButton
 
       if (!IsProtocolMatch(server))
         parent->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_incompatible"), GameMenuWindow::PageJoinGame);
-      else if (server->HasData(NET_METASERVER_DEMORESTRICTED))
-        parent->m_newPage = GameMenuWindow::PageBuyMeNow;
-#ifdef TESTBED_ENABLED
-		else if( IsServerFull( server ) && !g_app->GetTestBedMode() == TESTBED_ON )
-#else
       else if (IsServerFull(server))
-#endif
         parent->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_serverfull"), GameMenuWindow::PageJoinGame);
       else if (mapIndex == -1)
         parent->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_missingmap"), GameMenuWindow::PageJoinGame);
@@ -104,7 +95,6 @@ class GameServerButton : public GameMenuButton
       bool isFull = IsServerFull(server);
       bool isProtocolMatch = IsProtocolMatch(server);
       bool isLan = IsLanGame(server);
-      bool demoRestricted = IsDemoRestricted(server);
 
       if (!m_mouseHighlightMode)
         highlighted = false;
@@ -144,21 +134,7 @@ class GameServerButton : public GameMenuButton
       if (mapName)
         sprintf(mapNameString, LANGUAGEPHRASE(mapName));
       else
-      {
-#ifdef LOCATION_EDITOR
-            if( server->HasData( NET_METASERVER_CUSTOMMAPNAME ) )
-            {
-                sprintf( mapNameString, server->GetDataString( NET_METASERVER_CUSTOMMAPNAME ) );
-            }
-            else
-#endif
-        {
-          sprintf(mapNameString, LANGUAGEPHRASE("multiwinia_error_unknownmap"));
-        }
-      }
-
-      if (demoRestricted)
-        sprintf(mapNameString, LANGUAGEPHRASE("authentication_demorestricted"));
+        sprintf(mapNameString, LANGUAGEPHRASE("multiwinia_error_unknownmap"));
 
       if (!isProtocolMatch)
       {
@@ -196,8 +172,6 @@ class GameServerButton : public GameMenuButton
           col.Set(255 * 0.5f, 255 * 0.0f, 255 * 0.0f, 255 * 1.0f);
         else if (isLan)
           col.Set(150, 150, 255, 255);
-        else if (demoRestricted)
-          col.Set(255 * 1.0f, 255 * 1.0f, 255 * 0.4f, 255 * 1.0f);
         else if (!isFull)
           col.Set(255 * 0.6f, 255 * 1.0f, 255 * 0.4f, 255 * 1.0f);
         else if (mapIndex == -1)
@@ -359,5 +333,3 @@ class GameServerButton : public GameMenuButton
     int m_maxPlayers;
     int m_numHumanPlayers;
 };
-
-#endif

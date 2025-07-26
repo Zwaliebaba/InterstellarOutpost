@@ -28,9 +28,9 @@ Bridge::Bridge()
   SetBridgeType(BridgeTypeTower);
 }
 
-void Bridge::Initialise(Building* _template)
+void Bridge::Initialize(Building* _template)
 {
-  Teleport::Initialise(_template);
+  Teleport::Initialize(_template);
 
   m_nextBridgeId = static_cast<Bridge*>(_template)->m_nextBridgeId;
   m_status = static_cast<Bridge*>(_template)->m_status;

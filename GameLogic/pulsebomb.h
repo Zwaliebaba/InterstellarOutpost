@@ -27,7 +27,7 @@ class PulseBomb : public Building
     void RenderAlphas(float _predictionTime) override;
     void RenderCountdown(float _predictionTime);
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     void Destroy();

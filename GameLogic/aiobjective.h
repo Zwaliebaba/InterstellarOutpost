@@ -29,10 +29,10 @@ class AIObjective : public Building
     int m_armourMarker;
     int m_wallTarget;
 
-    static bool s_objectivesInitialised;
+    static bool s_objectivesInitialized;
 
     AIObjective();
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
 
@@ -49,7 +49,7 @@ class AIObjective : public Building
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;
 
-    static void InitialiseObjectives();
+    static void InitializeObjectives();
 
     bool DoesSphereHit(const Vector3& _pos, float _radius) override;
     bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;
@@ -74,7 +74,7 @@ class AIObjectiveMarker : public Building
     int m_defaultTeam;
 
     AIObjectiveMarker();
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void AdvanceStandard();

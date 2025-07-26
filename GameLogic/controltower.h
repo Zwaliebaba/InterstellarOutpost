@@ -27,7 +27,7 @@ class ControlTower : public Building
   public:
     ControlTower();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
 

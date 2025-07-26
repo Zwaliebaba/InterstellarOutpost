@@ -26,9 +26,9 @@ ChessBase::ChessBase()
   m_type = TypeChessBase;
 }
 
-void ChessBase::Initialise(Building* _template)
+void ChessBase::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_width = static_cast<ChessBase*>(_template)->m_width;
   m_depth = static_cast<ChessBase*>(_template)->m_depth;
@@ -136,7 +136,7 @@ void ChessBase::SpawnPiece(float _scale)
   g_app->m_location->m_buildings.PutData(building);
   building->m_scale = _scale;
   building->m_chessBaseId = m_id.GetUniqueId();
-  building->Initialise(&carryTemplate);
+  building->Initialize(&carryTemplate);
   int id = g_app->m_globalWorld->GenerateBuildingId();
   building->m_id.SetTeamId(m_id.GetTeamId());
   building->m_id.SetUnitId(UNIT_BUILDINGS);
@@ -199,9 +199,9 @@ ChessPiece::ChessPiece()
   SetShape(g_app->m_resource->GetShape("chesspiece.shp"));
 }
 
-void ChessPiece::Initialise(Building* _template)
+void ChessPiece::Initialize(Building* _template)
 {
-  CarryableBuilding::Initialise(_template);
+  CarryableBuilding::Initialize(_template);
 
   ExplodeShape(0.5);
 

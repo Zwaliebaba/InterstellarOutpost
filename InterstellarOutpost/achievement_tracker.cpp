@@ -73,8 +73,6 @@ void AchievementTracker::AddToTotalKills(int kills)
 
 void AchievementTracker::Save()
 {
-  if (!g_app->IsFullVersion())
-    return;
 }
 
 void AchievementTracker::AddVictoryOnLevel(char* _mapName)

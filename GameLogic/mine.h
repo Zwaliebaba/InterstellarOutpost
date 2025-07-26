@@ -40,7 +40,7 @@ class MineBuilding : public Building
   public:
     MineBuilding();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     bool IsInView() override;
@@ -95,7 +95,7 @@ class TrackJunction : public MineBuilding
 
     TrackJunction();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void Render(float _predictionTime) override;
     void TriggerCart(MineCart* _cart, float _initValue) override;
@@ -117,7 +117,7 @@ class TrackStart : public MineBuilding
 
     TrackStart();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void RenderAlphas(float _predictionTime) override;
 
@@ -136,7 +136,7 @@ class TrackEnd : public MineBuilding
 
     TrackEnd();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void RenderAlphas(float _predictionTime) override;

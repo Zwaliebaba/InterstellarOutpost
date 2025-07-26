@@ -19,7 +19,7 @@ class DynamicBase : public Building
 
     DynamicBase();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
 
@@ -55,7 +55,7 @@ class DynamicHub : public DynamicBase
 
     DynamicHub();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void ReprogramComplete() override;
     void GetObjectiveCounter(UnicodeString& _dest) override;
@@ -91,7 +91,7 @@ class DynamicNode : public DynamicBase
 
     DynamicNode();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void Render(float _predictionTime) override;

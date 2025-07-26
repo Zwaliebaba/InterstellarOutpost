@@ -21,7 +21,7 @@ class RoutingSystem
     RoutingSystem();
     ~RoutingSystem();
 
-    virtual void Initialise() = 0;
+    virtual void Initialize() = 0;
     void Render();
 
     int GetNearestNode(const Vector3& pos, bool requireWalkable);
@@ -41,14 +41,14 @@ class LandRoutingSystem : public RoutingSystem
 {
   public:
     LandRoutingSystem();
-    void Initialise() override;
+    void Initialize() override;
 };
 
 class SeaRoutingSystem : public RoutingSystem
 {
   public:
     SeaRoutingSystem();
-    void Initialise() override;
+    void Initialize() override;
 };
 
 class WayPoint

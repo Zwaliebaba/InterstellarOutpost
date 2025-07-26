@@ -16,7 +16,7 @@ class Wall : public Building
 
   public:
     Wall();
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void Damage(float _damage) override;

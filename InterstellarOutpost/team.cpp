@@ -94,7 +94,7 @@ Team::~Team()
   m_taskManager = nullptr;
 }
 
-void Team::Initialise()
+void Team::Initialize()
 {
   m_taskManager = new TaskManager(m_teamId);
 

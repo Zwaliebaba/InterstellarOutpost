@@ -22,8 +22,8 @@ class Array2D
     Array2D(unsigned short _numColumns, unsigned short _numRows, T _outsideValue);
     ~Array2D();
 
-    // Only need to call Initialise if you used the default constructor
-    void Initialise(unsigned short _numCols, unsigned short _numRows, T _outsideValue);
+    // Only need to call Initialize if you used the default constructor
+    void Initialize(unsigned short _numCols, unsigned short _numRows, T _outsideValue);
 
     const T& GetData(unsigned short _x, unsigned short _y) const;
     T* GetPointer(unsigned short _x, unsigned short _y);
@@ -61,7 +61,7 @@ Array2D<T>::~Array2D()
 }
 
 template <class T>
-void Array2D<T>::Initialise(unsigned short _numColumns, unsigned short _numRows, T _outsideValue)
+void Array2D<T>::Initialize(unsigned short _numColumns, unsigned short _numRows, T _outsideValue)
 {
   DEBUG_ASSERT(m_numColumns == 0 && m_numRows == 0);
   m_numColumns = _numColumns;

@@ -57,7 +57,7 @@ class TextRenderer
     BitmapRGBA* GetScaledUp(BitmapRGBA* _bmp);
 
   public:
-    void Initialise(const char* _filename);
+    void Initialize(const char* _filename);
     void Shutdown();
 
     void SetHorizSpacingFactor(float factor = 1.0f);

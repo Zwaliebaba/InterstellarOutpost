@@ -24,9 +24,9 @@ Statue::Statue()
   m_maxLifters = 50;
 }
 
-void Statue::Initialise(Building* _template)
+void Statue::Initialize(Building* _template)
 {
-  CarryableBuilding::Initialise(_template);
+  CarryableBuilding::Initialize(_template);
 
   int randomShape = syncrand() % 8;
 
@@ -86,7 +86,7 @@ bool Statue::Advance()
     targetTemplate.m_pos = m_pos;
     targetTemplate.m_pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
 
-    m_aiTarget->Initialise(&targetTemplate);
+    m_aiTarget->Initialize(&targetTemplate);
     m_aiTarget->m_id.SetUnitId(UNIT_BUILDINGS);
     m_aiTarget->m_id.SetUniqueId(g_app->m_globalWorld->GenerateBuildingId());
     m_aiTarget->m_priorityModifier = 1.0;

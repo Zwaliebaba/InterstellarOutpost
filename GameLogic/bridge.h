@@ -29,7 +29,7 @@ class Bridge : public Teleport
   public:
     Bridge();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetBridgeType(int _type);
 
     void Render(float predictionTime) override;

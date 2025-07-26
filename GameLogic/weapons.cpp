@@ -46,7 +46,7 @@ ThrowableWeapon::ThrowableWeapon(int _type, const Vector3& _startPos, const Vect
   m_type = _type;
 }
 
-void ThrowableWeapon::Initialise() { TriggerSoundEvent("Create"); }
+void ThrowableWeapon::Initialize() { TriggerSoundEvent("Create"); }
 
 void ThrowableWeapon::TriggerSoundEvent(const char* _event)
 {
@@ -378,7 +378,7 @@ Rocket::Rocket(Vector3 _startPos, Vector3 _targetPos)
   m_type = EffectRocket;
 }
 
-void Rocket::Initialise() { g_app->m_soundSystem->TriggerOtherEvent(this, "Create", SoundSourceBlueprint::TypeRocket); }
+void Rocket::Initialize() { g_app->m_soundSystem->TriggerOtherEvent(this, "Create", SoundSourceBlueprint::TypeRocket); }
 
 bool Rocket::Advance()
 {
@@ -543,7 +543,7 @@ void Rocket::Render(float predictionTime)
 //  Class Laser
 // ****************************************************************************
 
-void Laser::Initialise(float _lifeTime)
+void Laser::Initialize(float _lifeTime)
 {
   m_life = _lifeTime;
   m_harmless = false;

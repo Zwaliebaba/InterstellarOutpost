@@ -127,7 +127,7 @@ class AITarget : public Building
     AITarget();
     ~AITarget() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void Render(float _predictionTime) override;
@@ -178,7 +178,7 @@ class AISpawnPoint : public Building
 
     AISpawnPoint();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
 
     void Read(TextReader* _in, bool _dynamic) override;

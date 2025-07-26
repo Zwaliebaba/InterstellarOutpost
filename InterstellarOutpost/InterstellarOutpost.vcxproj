@@ -94,31 +94,6 @@
     <Manifest Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
-    <Image Include="Assets\Animations\armour.bmp" />
-    <Image Include="Assets\Animations\cloudyglow.bmp" />
-    <Image Include="Assets\Animations\darwinian.bmp" />
-    <Image Include="Assets\Animations\darwinian_ouch4.bmp" />
-    <Image Include="Assets\Animations\flag.bmp" />
-    <Image Include="Assets\Animations\flag_down.bmp" />
-    <Image Include="Assets\Animations\flag_locked.bmp" />
-    <Image Include="Assets\Animations\flag_up.bmp" />
-    <Image Include="Assets\Animations\fuelpump.bmp" />
-    <Image Include="Assets\Animations\fuelpumper.bmp" />
-    <Image Include="Assets\Animations\island.bmp" />
-    <Image Include="Assets\Animations\laser.bmp" />
-    <Image Include="Assets\Animations\muzzleflash.bmp" />
-    <Image Include="Assets\Animations\plusone.bmp" />
-    <Image Include="Assets\Animations\rocket.bmp" />
-    <Image Include="Assets\Animations\solarpanel.bmp" />
-    <Image Include="Assets\Animations\spawnpoint.bmp" />
-    <Image Include="Assets\Animations\statue.bmp" />
-    <Image Include="Assets\Animations\trunkport.bmp" />
-    <Image Include="Assets\Animations\turretbarrel.bmp" />
-    <Image Include="Assets\Animations\turretbase.bmp" />
-    <Image Include="Assets\Animations\water.bmp" />
-    <Image Include="Assets\Animations\wmd.bmp" />
-    <Image Include="Assets\Animations\zone-back.bmp" />
-    <Image Include="Assets\Animations\zone-front.bmp" />
     <Image Include="Assets\icons\arrow.bmp" />
     <Image Include="Assets\icons\arrows_load.bmp" />
     <Image Include="Assets\icons\arrows_moving.bmp" />
@@ -586,24 +561,6 @@
     <ProjectCapability Include="Msix" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="Assets\Animations\assault_defend.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Animations\blitz.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Animations\cts.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Animations\domination.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Animations\koth.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Animations\rocket.anim">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
-    </None>
     <None Include="Assets\Shaders\deform.vs">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</DeploymentContent>
     </None>
@@ -1196,7 +1153,6 @@
     <ClInclude Include="team.h" />
     <ClInclude Include="TestBedButtons.h" />
     <ClInclude Include="unit.h" />
-    <ClInclude Include="UnlockFullGameButton.h" />
     <ClInclude Include="updateavailable_window.h" />
     <ClInclude Include="update_page_buttons.h" />
     <ClInclude Include="userprofile_window.h" />

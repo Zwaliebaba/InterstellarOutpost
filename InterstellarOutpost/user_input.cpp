@@ -20,7 +20,7 @@
 UserInput::UserInput()
   : m_removeTopLevelMenu(false)
 {
-  EclInitialise(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH());
+  EclInitialize(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH());
 }
 
 extern signed char g_keyDeltas[KEY_MAX];

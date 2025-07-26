@@ -80,20 +80,13 @@ class GameTypeButton : public GameMenuButton
         glDisable(GL_TEXTURE_2D);
 
         if (highlighted)
-          static_cast<GameMenuWindow*>(m_parent)->m_highlightedGameType = m_gameType;
+          dynamic_cast<GameMenuWindow*>(m_parent)->m_highlightedGameType = m_gameType;
       }
     }
 
     void MouseUp() override
     {
-      auto main = static_cast<GameMenuWindow*>(EclGetWindow(/*"GameMenu"*/"multiwinia_mainmenu_title"));
-
-      if (main && IS_DEMO && !g_app->IsGameModePermitted(m_gameType))
-      {
-        GameMenuButton::MouseUp();
-        main->m_newPage = GameMenuWindow::PageBuyMeNow;
-        return;
-      }
+      auto main = dynamic_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
 
       if (m_inactive)
         return;
@@ -102,11 +95,6 @@ class GameTypeButton : public GameMenuButton
 
       if (g_app->m_globalWorld->m_myTeamId != 255 || g_app->m_spectator || main->m_settingUpCustomGame)
       {
-        /*if( IS_DEMO )
-        {
-            if( g_app->m_gameMenu->m_numDemoMaps[m_gameType] == 0 ) return;
-        }*/
-
         main->m_newPage = GameMenuWindow::PageMapSelect;
         if (main->m_settingUpCustomGame)
           main->m_customGameType = m_gameType;

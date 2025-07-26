@@ -14,7 +14,7 @@ class ChessBase : public Building
 
     ChessBase();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     void SpawnPiece(float _scale);
 
@@ -33,7 +33,7 @@ class ChessPiece : public CarryableBuilding
 
     ChessPiece();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
 

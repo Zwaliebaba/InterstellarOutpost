@@ -1,10 +1,11 @@
 #include "pch.h"
 #include "tree.h"
+
+#include <algorithm>
 #include "anthill.h"
 #include "app.h"
 #include "camera.h"
 #include "darwinian.h"
-#include "debug_render.h"
 #include "debug_utils.h"
 #include "entity_grid.h"
 #include "global_world.h"
@@ -23,12 +24,6 @@
 #include "soundsystem.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
-
-#ifdef USE_DIRECT3D
-#include "opengl_directx_internals.h"
-#endif
-
-char* HashDouble(float value, char* buffer);
 
 #define USE_DISPLAY_LISTS
 
@@ -59,12 +54,12 @@ Tree::Tree()
 
 Tree::~Tree() { DeleteDisplayLists(); }
 
-void Tree::Initialise(Building* _template)
+void Tree::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   DEBUG_ASSERT(_template->m_type == TypeTree);
-  auto tree = static_cast<Tree*>(_template);
+  auto tree = dynamic_cast<Tree*>(_template);
 
   m_height = tree->m_height;
   m_iterations = tree->m_iterations;
@@ -90,7 +85,7 @@ void Tree::Initialise(Building* _template)
     g_app->m_soundSystem->TriggerBuildingEvent(this, "CreateNormal");
 }
 
-void Tree::Clone(Tree* tree)
+void Tree::Clone(const Tree* tree)
 {
   m_height = tree->m_height;
   m_iterations = tree->m_iterations;
@@ -132,10 +127,8 @@ void Tree::SetDetail(int _detail)
 bool Tree::Advance()
 {
   m_fireDamage -= SERVER_ADVANCE_PERIOD;
-  if (m_fireDamage < 0.0)
-    m_fireDamage = 0.0;
-  if (m_fireDamage > 100.0)
-    m_fireDamage = 100.0;
+  m_fireDamage = std::max(m_fireDamage, 0.0f);
+  m_fireDamage = std::min(m_fireDamage, 100.0f);
 
   if (m_onFire > 0.0)
   {
@@ -249,8 +242,7 @@ bool Tree::Advance()
       regrowAmount = 0.05;
 
     m_onFire += SERVER_ADVANCE_PERIOD * regrowAmount;
-    if (m_onFire > 0.0)
-      m_onFire = 0.0;
+    m_onFire = std::min<double>(m_onFire, 0.0);
   }
 
   if (m_onFire > -0.3 && m_onFire <= 0.0)
@@ -489,7 +481,7 @@ void Tree::CreateAnotherTree()
 
   auto newTree = static_cast<Tree*>(newBuilding);
 
-  newBuilding->Initialise(&treeTemplate);
+  newBuilding->Initialize(&treeTemplate);
 
   newTree->m_seed = static_cast<int>(syncfrand(99999));
   // Order of evaluation is important to avoid different rounding errors
@@ -519,8 +511,7 @@ float Tree::GetActualHeight(float _predictionTime)
   }
 
   float actualHeight = m_height * (1.0 - abs(predictedOnFire));
-  if (actualHeight < m_height * 0.01)
-    actualHeight = m_height * 0.01;
+  actualHeight = std::max<double>(actualHeight, m_height * 0.01);
 
   return actualHeight;
 }
@@ -578,8 +569,6 @@ void Tree::GenerateLeaves()
 
 void Tree::Generate()
 {
-  float timeNow = GetHighResTime();
-
   m_hitcheckCenter.Zero();
   m_hitcheckRadius = 0.0;
   m_numLeafs = 0;
@@ -612,14 +601,6 @@ void Tree::Generate()
   AppSeedRandom(m_seed);
   RenderBranch(g_zeroVector, g_upVector, m_iterations, true, false, false);
   m_hitcheckRadius *= 0.8;
-
-  float totalTime = GetHighResTime() - timeNow;
-  DebugTrace("Tree generated in %dms\n", static_cast<int>(totalTime * 1000.0f));
-}
-
-void Tree::Render(float _predictionTime)
-{
-  //RenderHitCheck();
 }
 
 bool Tree::PerformDepthSort(Vector3& _CenterPos)
@@ -633,11 +614,8 @@ void Tree::RenderAlphas(float _predictionTime)
   if (m_branchDisplayListId == -1 || m_leafDisplayListId == -1)
     Generate();
 
-  //if( g_app->m_editing )
-  {
-    intToArray(m_branchColour, m_branchColourArray);
-    intToArray(m_leafColour, m_leafColourArray);
-  }
+  intToArray(m_branchColour, m_branchColourArray);
+  intToArray(m_leafColour, m_leafColourArray);
 
   float actualHeight = GetActualHeight(_predictionTime);
 
@@ -681,10 +659,8 @@ void Tree::RenderAlphas(float _predictionTime)
     float value = m_leafColourArray[2];
     float factor = abs(sin(GetHighResTime() + m_id.GetUniqueId() * 10));
     value = value * factor + 255 * (1 - factor);
-    if (value < 0)
-      value = 0;
-    if (value > 255)
-      value = 255;
+    value = std::max<float>(value, 0);
+    value = std::min<float>(value, 255);
 
     m_leafColourArray[2] = value;
   }
@@ -893,8 +869,7 @@ void Tree::RenderBranch(Vector3 _from, Vector3 _to, int _iterations, bool _calcR
     if (_calcRadius)
     {
       float distToCenter = (_to - m_hitcheckCenter).Mag();
-      if (distToCenter > m_hitcheckRadius)
-        m_hitcheckRadius = distToCenter;
+      m_hitcheckRadius = std::max(distToCenter, m_hitcheckRadius);
     }
     else if (_renderLeaf)
     {

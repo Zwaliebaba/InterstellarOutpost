@@ -70,7 +70,7 @@ class Particle
 
     Particle();
 
-    void Initialise(const Vector3& _pos, const Vector3& _vel, int _type, float _size = -1.0f);
+    void Initialize(const Vector3& _pos, const Vector3& _vel, int _type, float _size = -1.0f);
     bool Advance();
     void Render(float _predictionTime);
 

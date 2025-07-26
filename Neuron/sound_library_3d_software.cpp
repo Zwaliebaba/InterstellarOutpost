@@ -119,7 +119,7 @@ SoundLibrary3dSoftware::~SoundLibrary3dSoftware()
   m_right = nullptr;
 }
 
-bool SoundLibrary3dSoftware::Initialise(int _mixFreq, int _numChannels, bool _hw3d, int _mainBufNumSamples, int _musicBufNumSamples)
+bool SoundLibrary3dSoftware::Initialize(int _mixFreq, int _numChannels, bool _hw3d, int _mainBufNumSamples, int _musicBufNumSamples)
 {
   m_sampleRate = _mixFreq;
   m_musicChannelId = _numChannels - 1;
@@ -130,7 +130,7 @@ bool SoundLibrary3dSoftware::Initialise(int _mixFreq, int _numChannels, bool _hw
 
   m_channels = new SoftwareChannel[m_numChannels];
 
-  // Initialise music channel
+  // Initialize music channel
   SetChannel3DMode(m_musicChannelId, 2);
   SetChannelVolume(m_musicChannelId, 10.0f);
 

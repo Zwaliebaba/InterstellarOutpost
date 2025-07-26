@@ -13,7 +13,7 @@ class LevelSelectButton : public LevelSelectButtonBase
     {
       auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
 
-      g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+      g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
       auto main = static_cast<GameMenuWindow*>(m_parent);
 
       if (main->m_gameType < 0 || main->m_gameType >= MAX_GAME_TYPES || !g_app->m_gameMenu->m_maps[main->m_gameType].

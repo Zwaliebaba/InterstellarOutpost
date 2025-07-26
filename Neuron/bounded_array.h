@@ -18,8 +18,8 @@ class BoundedArray
     BoundedArray(unsigned int _numElements);
     ~BoundedArray();
 
-    void Initialise(unsigned int _numElements);             // Only need to call Initialise if you used the default constructor
-    void Initialise(BoundedArray& _otherArray);
+    void Initialize(unsigned int _numElements);             // Only need to call Initialize if you used the default constructor
+    void Initialize(BoundedArray& _otherArray);
 
     T& operator [](unsigned int _index);
     const T& operator [](unsigned int _index) const;
@@ -42,11 +42,11 @@ BoundedArray<T>::BoundedArray()
 
 // Constructor
 template <class T>
-BoundedArray<T>::BoundedArray(unsigned int _numElements) { Initialise(_numElements); }
+BoundedArray<T>::BoundedArray(unsigned int _numElements) { Initialize(_numElements); }
 
 // Constructor
 template <class T>
-BoundedArray<T>::BoundedArray(BoundedArray& _otherArray) { Initialise(_otherArray); }
+BoundedArray<T>::BoundedArray(BoundedArray& _otherArray) { Initialize(_otherArray); }
 
 // Destructor
 template <class T>
@@ -57,14 +57,14 @@ BoundedArray<T>::~BoundedArray()
 }
 
 template <class T>
-void BoundedArray<T>::Initialise(unsigned int _numElements)
+void BoundedArray<T>::Initialize(unsigned int _numElements)
 {
   m_numElements = _numElements;
   m_data = new T[m_numElements];
 }
 
 template <class T>
-void BoundedArray<T>::Initialise(BoundedArray& _otherArray)
+void BoundedArray<T>::Initialize(BoundedArray& _otherArray)
 {
   m_numElements = _otherArray.m_numElements;
   m_data = new T[m_numElements];

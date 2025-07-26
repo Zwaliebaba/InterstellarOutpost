@@ -119,7 +119,7 @@ class Team
     Team(LobbyTeam& _lobbyTeam);
     ~Team();
 
-    void Initialise();								// Call when this team enters the game
+    void Initialize();								// Call when this team enters the game
     void SetTeamType(int _teamType);
 
     void SelectUnit(int _unitId, int _entityId, int _buildingId);

@@ -91,7 +91,6 @@ class GameMenuWindow : public DarwiniaWindow
     bool m_quickStart;
     bool m_singlePlayer;
 
-    bool m_demoUpgradeCheck;
     bool m_clickedCampaign;
     bool m_clickedPrologue;
     bool m_showingDeviceSelector;
@@ -140,12 +139,8 @@ class GameMenuWindow : public DarwiniaWindow
       PageGameConnecting     = 7,
       PageResearch           = 8,
       PageMapSelect          = 9,
-      PageHelpMenu           = 10,
-      PageHelp               = 11,
       PageAdvancedOptions    = 12,
       PageXBLASignIn         = 14,
-      PageDemoSinglePlayer   = 15,
-      PageBuyMeNow           = 16,
       PageLeaderBoardSelect  = 17,
       PageLeaderBoard        = 18,
       PageAuthKeyEntry       = 23,
@@ -211,7 +206,6 @@ class GameMenuWindow : public DarwiniaWindow
     void UpdateJoinGamePage();
     void UpdateAchievementsPage();
     void UpdateGameConnectingPage();
-    void UpdatePageSinglePlayer();
     void UpdateMultiplayerPage();
     void UpdateQuickMatchGamePage();
     void UpdateAdvancedOptionsPage();
@@ -231,11 +225,7 @@ class GameMenuWindow : public DarwiniaWindow
     void SetupGameConnectingPage();
     void SetupResearchPage();
     void SetupMapSelectPage();
-    void SetupHelpMenuPage();
-    void SetupHelpPage();
     void SetupAdvancedOptionsPage();
-    void SetupSPDemoPage();
-    void SetupBuyMePage();
     void SetupLeaderboardPage();
     void SetupLeaderBoardSelectPage();
     void SetupQuickMatchGamePage();

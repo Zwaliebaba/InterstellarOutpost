@@ -39,9 +39,9 @@ AntHill::AntHill()
 
 AntHill::~AntHill() { m_objectives.EmptyAndDelete(); }
 
-void AntHill::Initialise(Building* _template)
+void AntHill::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   m_numAntsInside = static_cast<AntHill*>(_template)->m_numAntsInside;
 

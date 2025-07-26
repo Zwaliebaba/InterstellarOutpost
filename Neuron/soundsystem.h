@@ -188,7 +188,7 @@ class SoundSystem
     SoundSystem();
     ~SoundSystem();
 
-    void Initialise();
+    void Initialize();
     void RestartSoundLibrary();
     bool IsInitialized();
 
@@ -202,7 +202,7 @@ class SoundSystem
 
     void Advance();
 
-    bool InitialiseSound(SoundInstance* _instance);                   // Sets up sound, adds to instance list
+    bool InitializeSound(SoundInstance* _instance);                   // Sets up sound, adds to instance list
     void ShutdownSound(SoundInstance* _instance);                   // Stops / deletes sound + removes refs
 
     int IsSoundPlaying(SoundInstanceId _id);

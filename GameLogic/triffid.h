@@ -47,7 +47,7 @@ class Triffid : public Building
 
     Triffid();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     bool Advance() override;
     void Launch();
     void Render(float _predictionTime) override;

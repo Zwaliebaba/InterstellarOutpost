@@ -76,7 +76,7 @@ class LandscapeRenderer
 
     void BuildOpenGlState(SurfaceMap2D<float>* _heightMap);
 
-    void Initialise();
+    void Initialize();
 
     void RenderMainSlow();
     void RenderOverlaySlow();

@@ -220,7 +220,7 @@ static void SetWorkingThreadProcessor()
 #endif
 }
 
-static void InitialiseData()
+static void InitializeData()
 {
   D3DXMATRIX m;
 
@@ -471,7 +471,7 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
 
   g_pd3dDeviceActual = g_pd3dDevice;
 
-  InitialiseData();
+  InitializeData();
 
   g_pd3dDevice->BeginScene();
   g_pd3dDevice->SetVertexDeclaration(s_pCustomVertexDecl);

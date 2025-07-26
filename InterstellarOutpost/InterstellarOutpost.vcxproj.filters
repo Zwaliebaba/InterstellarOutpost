@@ -22,81 +22,6 @@
     <Image Include="Assets\LockScreenLogo.scale-200.png">
       <Filter>Assets</Filter>
     </Image>
-    <Image Include="Assets\Animations\armour.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\cloudyglow.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\darwinian.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\darwinian_ouch4.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\flag.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\flag_down.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\flag_locked.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\flag_up.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\fuelpump.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\fuelpumper.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\island.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\laser.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\muzzleflash.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\plusone.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\rocket.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\solarpanel.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\spawnpoint.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\statue.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\trunkport.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\turretbarrel.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\turretbase.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\water.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\wmd.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\zone-back.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
-    <Image Include="Assets\Animations\zone-front.bmp">
-      <Filter>Assets\Animations</Filter>
-    </Image>
     <Image Include="Assets\icons\arrow.bmp">
       <Filter>Assets\icons</Filter>
     </Image>
@@ -1461,9 +1386,6 @@
     <Filter Include="Interface">
       <UniqueIdentifier>{569e278c-299a-434d-9ab7-837ad9063830}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Assets\Animations">
-      <UniqueIdentifier>{f2dc4fc4-e1c5-43f9-9c60-584b0299ce69}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Assets\icons">
       <UniqueIdentifier>{9c188c52-535e-434d-841c-6ac5a71ee0a6}</UniqueIdentifier>
     </Filter>
@@ -1532,24 +1454,6 @@
   <ItemGroup>
     <None Include="packages.config">
       <Filter>Project Files</Filter>
-    </None>
-    <None Include="Assets\Animations\assault_defend.anim">
-      <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\Animations\blitz.anim">
-      <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\Animations\cts.anim">
-      <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\Animations\domination.anim">
-      <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\Animations\koth.anim">
-      <Filter>Assets\Animations</Filter>
-    </None>
-    <None Include="Assets\Animations\rocket.anim">
-      <Filter>Assets\Animations</Filter>
     </None>
     <None Include="Assets\Shapes\aitarget.shp">
       <Filter>Assets\Shapes</Filter>
@@ -2199,9 +2103,6 @@
       <Filter>GameMenu</Filter>
     </ClInclude>
     <ClInclude Include="TestBedButtons.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
-    <ClInclude Include="UnlockFullGameButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
     <ClInclude Include="update_page_buttons.h">

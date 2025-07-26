@@ -101,7 +101,7 @@ void Officer::Begin()
   m_flag.SetPosition(m_pos);
   m_flag.SetOrientation(m_front, g_upVector);
   m_flag.SetSize(20.0f);
-  m_flag.Initialise();
+  m_flag.Initialize();
 
   if (m_id.GetTeamId() != 255)
   {

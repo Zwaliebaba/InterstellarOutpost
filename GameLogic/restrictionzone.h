@@ -14,7 +14,7 @@ class RestrictionZone : public Building
     RestrictionZone();
     ~RestrictionZone() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     bool Advance() override;
     void RenderAlphas(float _predictionTime) override;

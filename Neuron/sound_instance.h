@@ -26,7 +26,7 @@ class DspHandle
     DspHandle();
 
     void Copy(DspHandle* _copyMe);
-    void Initialise(SoundInstance* _parent);
+    void Initialize(SoundInstance* _parent);
     void Advance();
 };
 

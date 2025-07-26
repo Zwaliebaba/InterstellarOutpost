@@ -371,7 +371,7 @@ WorldObjectId EntityGrid::GetBestEnemy(float _worldX, float _worldZ, float _minR
   GetEnemies(m_neighbours, _worldX, _worldZ, _maxRange, &numFound, _myTeam);
 
   WorldObjectId targetId;
-  float bestDistanceSqrd = DBL_MAX;
+  float bestDistanceSqrd = FLT_MAX;
   float minRangeSqrd = _minRange * _minRange;
 
   for (int i = 0; i < numFound; ++i)

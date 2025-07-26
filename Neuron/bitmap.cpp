@@ -216,7 +216,7 @@ void BitmapRGBA::LoadBmp(BinaryReader* _in)
   else
     DEBUG_ASSERT(false);
 
-  Initialise(infoheader.biWidth, infoheader.biHeight);
+  Initialize(infoheader.biWidth, infoheader.biHeight);
   DEBUG_ASSERT(infoheader.biCompression == BMP_RGB);
   DEBUG_ASSERT(!_in->m_eof);
 
@@ -260,7 +260,7 @@ BitmapRGBA::BitmapRGBA()
 
 BitmapRGBA::BitmapRGBA(const BitmapRGBA& _other)
 {
-  Initialise(_other.m_width, _other.m_height);
+  Initialize(_other.m_width, _other.m_height);
   memcpy(m_pixels, _other.m_pixels, m_width * m_height * sizeof(RGBAColour));
 }
 
@@ -268,21 +268,21 @@ BitmapRGBA::BitmapRGBA(int width, int height)
   : m_width(-1),
     m_height(-1),
     m_pixels(nullptr),
-    m_lines(nullptr) { Initialise(width, height); }
+    m_lines(nullptr) { Initialize(width, height); }
 
 // *** Constructor: Load from file
 BitmapRGBA::BitmapRGBA(const char* _filename)
   : m_width(-1),
     m_height(-1),
     m_pixels(nullptr),
-    m_lines(nullptr) { Initialise(_filename); }
+    m_lines(nullptr) { Initialize(_filename); }
 
 // *** Constructor: Load from a BinaryReader
 BitmapRGBA::BitmapRGBA(BinaryReader* _reader, const char* _type)
   : m_width(-1),
     m_height(-1),
     m_pixels(nullptr),
-    m_lines(nullptr) { Initialise(_reader, _type); }
+    m_lines(nullptr) { Initialize(_reader, _type); }
 
 
 BitmapRGBA::~BitmapRGBA()
@@ -295,8 +295,8 @@ BitmapRGBA::~BitmapRGBA()
   m_lines = nullptr;
 }
 
-// *** Initialise
-void BitmapRGBA::Initialise(int width, int height)
+// *** Initialize
+void BitmapRGBA::Initialize(int width, int height)
 {
   m_width = width;
   m_height = height;
@@ -309,7 +309,7 @@ void BitmapRGBA::Initialise(int width, int height)
     m_lines[y] = &m_pixels[y * width];
 }
 
-void BitmapRGBA::Initialise(const char* _filename)
+void BitmapRGBA::Initialize(const char* _filename)
 {
   BinaryFileReader in(_filename);
 
@@ -318,7 +318,7 @@ void BitmapRGBA::Initialise(const char* _filename)
   LoadBmp(&in);
 }
 
-void BitmapRGBA::Initialise(BinaryReader* _reader, const char* _type)
+void BitmapRGBA::Initialize(BinaryReader* _reader, const char* _type)
 {
   DEBUG_ASSERT(stricmp(_type, "bmp") == 0);
   LoadBmp(_reader);

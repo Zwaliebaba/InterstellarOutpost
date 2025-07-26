@@ -324,9 +324,9 @@ void Triffid::Launch()
   g_app->m_soundSystem->TriggerBuildingEvent(this, "LaunchEgg");
 }
 
-void Triffid::Initialise(Building* _template)
+void Triffid::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto triffid = static_cast<Triffid*>(_template);
 

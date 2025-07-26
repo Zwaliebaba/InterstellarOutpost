@@ -29,7 +29,7 @@ EntityGridCache::~EntityGridCache() { m_cache.EmptyAndDelete(); }
 int EntityGridCache::FindCacheHit(float worldX, float worldZ, float range, unsigned char teamId)
 {
   int bestIndex = -1;
-  float bestDistSqd = DBL_MAX;
+  float bestDistSqd = FLT_MAX;
   int entityCacheSize = m_cache.Size();
 
   for (int i = 0; i < entityCacheSize; ++i)

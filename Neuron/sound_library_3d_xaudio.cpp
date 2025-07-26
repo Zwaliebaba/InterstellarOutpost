@@ -56,7 +56,7 @@ public:
 		m_packet = NULL;
 	}
 
-	bool Initialise( int _id, unsigned _mixFreq, float _packetDuration, unsigned _numPackets )
+	bool Initialize( int _id, unsigned _mixFreq, float _packetDuration, unsigned _numPackets )
 	{
 		m_id = _id;
 		m_requestedFreq = m_setFreq = m_baseFreq = _mixFreq;
@@ -99,7 +99,7 @@ public:
 		// Create the voice
 		HRESULT hr = XAudioCreateSourceVoice( &sourceVoiceInit, &m_pSourceVoice );
 		if( FAILED( hr ) )
-			DebugTrace("XAudioChannel::Initialise - Failed to create xaudio voice. Error code = %#X\n", hr );
+			DebugTrace("XAudioChannel::Initialize - Failed to create xaudio voice. Error code = %#X\n", hr );
 
 		m_packet = new XAUDIOPACKET[_numPackets];
 		ZeroMemory( m_packet, sizeof(XAUDIOPACKET) * _numPackets );
@@ -510,7 +510,7 @@ SoundLibrary3dXAudio::~SoundLibrary3dXAudio()
 	delete[] m_channels;
 }
 
-bool SoundLibrary3dXAudio::Initialise(int _mixFreq, int _numChannels, bool _hw3d, 
+bool SoundLibrary3dXAudio::Initialize(int _mixFreq, int _numChannels, bool _hw3d, 
 									  int _mainBufNumSamples, int _musicBufNumSamples )
 {    
 	// The sound system is updated with a frequency of approx 20Hz
@@ -530,11 +530,11 @@ bool SoundLibrary3dXAudio::Initialise(int _mixFreq, int _numChannels, bool _hw3d
 	for( int i = 0; i < m_numChannels; i++ )
 	{
 		int numPackets = 3;
-		m_channels[i].Initialise( i, _mixFreq, 1.0 / assumedUpdateFreq / numPackets, numPackets );
+		m_channels[i].Initialize( i, _mixFreq, 1.0 / assumedUpdateFreq / numPackets, numPackets );
 	}
 
 	m_musicChannelId = m_numChannels;
-	m_channels[m_musicChannelId].Initialise( m_musicChannelId, 44100, 10.0 / assumedUpdateFreq, 3 );
+	m_channels[m_musicChannelId].Initialize( m_musicChannelId, 44100, 10.0 / assumedUpdateFreq, 3 );
 
 	for( int i = 0; i <= m_numChannels; i++ )
 	{

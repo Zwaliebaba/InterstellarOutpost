@@ -235,7 +235,7 @@ void LandscapeTile::Generate(LandscapeDef* _def)
     }
   }
 
-  // Initialise value of all height samples
+  // Initialize value of all height samples
   m_heightMap->SetAll(m_outsideHeight);
 
   // Populate the top level height samples with data from the guide grid
@@ -420,7 +420,7 @@ void Landscape::MergeTileIntoLandscape(const LandscapeTile* _tile)
 // *** GenerateHeightMap
 void Landscape::GenerateHeightMap(LandscapeDef* _def)
 {
-  // Initialise value of all height samples
+  // Initialize value of all height samples
   m_heightMap->SetAll(m_outsideHeight);
 
   // Join the tiles together to form the whole level

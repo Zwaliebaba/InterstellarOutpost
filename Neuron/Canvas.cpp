@@ -60,7 +60,7 @@ DirtyRect::DirtyRect(int newx, int newy, int newwidth, int newheight)
     m_width(newwidth),
     m_height(newheight) {}
 
-void EclInitialise(int _screenW, int _screenH)
+void EclInitialize(int _screenW, int _screenH)
 {
   screenW = _screenW;
   screenH = _screenH;

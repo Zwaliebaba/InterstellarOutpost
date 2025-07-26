@@ -31,7 +31,7 @@ TextRenderer g_titleFont;
 //  Class TextRenderer
 // ****************************************************************************
 
-void TextRenderer::Initialise(const char* _filename)
+void TextRenderer::Initialize(const char* _filename)
 {
   // If it's a filename, use the old code
   m_filename = _strdup(_filename);

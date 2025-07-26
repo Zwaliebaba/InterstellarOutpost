@@ -27,7 +27,7 @@ class CarryableBuilding : public Building
 
     CarryableBuilding();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetShape(Shape* _shape) override;
 
     bool Advance() override;

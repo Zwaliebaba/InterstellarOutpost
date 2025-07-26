@@ -15,7 +15,7 @@ class ControlStation : public Building
     ControlStation();
     bool Advance() override;
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
 
     int GetBuildingLink() override;
     void SetBuildingLink(int _buildingId) override;

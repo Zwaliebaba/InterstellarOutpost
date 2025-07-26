@@ -11,7 +11,6 @@
 #include "multiwinia.h"
 #include "networkvalue.h"
 
-#define IS_DEMO !g_app->IsFullVersion()
 #define SERVERS_ON_SCREEN 13
 
 class GlobalInternet;

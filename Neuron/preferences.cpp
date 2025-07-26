@@ -232,29 +232,9 @@ int GetDefaultSoundDSP()
 #endif
 }
 
-int GetDefaultSoundChannels()
-{
-#ifdef TARGET_OS_MACOSX
-	if (MacOSXSlowCPU())
-		return 16;
-	else
-		return 32;
-#else
-  return 32;
-#endif
-}
-
 int GetDefaultPixelShader()
 {
-#ifdef TARGET_OS_MACOSX
-	// Add call to graphics card check here
-	if (MacOSXGraphicsNoAcceleration() || MacOSXGraphicsLowMemory())
-		return 0;
-	else
-		return 1;
-#else
   return 1;
-#endif
 }
 
 int GetDefaultGraphicsDetail() { return 1; }
@@ -273,22 +253,13 @@ void PrefsManager::CreateDefaultValues()
 
   AddLine("TextSpeed = 15");
 
-  sprintf(line, "HelpEnabled = %d", GetDefaultHelpEnabled());
-  AddLine(line);
-
-  AddLine("\n");
 
   sprintf(line, "SoundLibrary = %s", GetDefaultSoundLibrary());
   AddLine(line);
 
-#ifdef TARGET_OS_MACOSX
-    AddLine( "SoundMixFreq = 44100" );
-#else
   AddLine("SoundMixFreq = 22050");
-#endif
   AddLine("SoundMasterVolume = 255");
-  sprintf(line, "SoundChannels = %d", GetDefaultSoundChannels());
-  AddLine(line);
+  AddLine("SoundChannels = 32");
   AddLine("SoundHW3D = 0");
   AddLine("SoundSwapStereo = 0");
   AddLine("SoundMemoryUsage = 1");
@@ -316,35 +287,15 @@ void PrefsManager::CreateDefaultValues()
 
   AddLine("DarwinianScaleFactor = 2.00");
 
-#ifdef TARGET_OS_MACOSX
-    AddLine( "ControlMouseButtons = 1" );
-#else
   AddLine("ControlMouseButtons = 3");
-#endif
   AddLine("ControlMethod = 1");
   AddLine("MultiwiniaControlMethod = 1");
 
-#if defined(TARGET_OS_LINUX) || defined(TARGET_OS_MACOSX)
-	AddLine( "RenderLandscapeMode = 2" );
-	AddLine( "ManuallyScaleTextures = 0" );
-#endif
-
-#ifdef DEMOBUILD
-#ifndef DEMO2
-        AddLine( "StartMap = mine" );
-        AddLine( "RenderSpecialLighting = 0" );
-#else
-        AddLine( "UserProfile = DemoUser" );
-        AddLine( "RenderSpecialLighting = 1" );
-        AddLine( "StartMap = launchpad" );
-#endif
-#else
   AddLine("BootLoader = firsttime");
   AddLine("UserProfile = AccessAllAreas");
   AddLine("ScreenOverscan = 0");
   AddLine("RenderSpecialLighting = 0");
   AddLine(OTHER_DIFFICULTY " = 1");
-#endif
 
   // Override the defaults above with stuff from a default preferences file
   if (g_app && g_app->m_resource)

@@ -43,9 +43,9 @@ SpawnBuilding::~SpawnBuilding()
   //SAFE_DELETE(m_spiritLink); probably not necessary
 }
 
-void SpawnBuilding::Initialise(Building* _template)
+void SpawnBuilding::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto spawn = static_cast<SpawnBuilding*>(_template);
   for (int i = 0; i < spawn->m_links.Size(); ++i)
@@ -603,9 +603,9 @@ SpawnPoint::SpawnPoint()
   m_spawnTimer = 2.0 + syncfrand(2.0f);
 }
 
-void SpawnPoint::Initialise(Building* _template)
+void SpawnPoint::Initialize(Building* _template)
 {
-  SpawnBuilding::Initialise(_template);
+  SpawnBuilding::Initialize(_template);
 
   int teamId = m_id.GetTeamId() + 1;
   if (teamId > NUM_TEAMS + 1)
@@ -1101,9 +1101,9 @@ SpawnPopulationLock::SpawnPopulationLock()
   m_recountTeamId = 10;
 }
 
-void SpawnPopulationLock::Initialise(Building* _template)
+void SpawnPopulationLock::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto lock = static_cast<SpawnPopulationLock*>(_template);
   m_searchRadius = lock->m_searchRadius;

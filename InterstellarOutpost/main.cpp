@@ -438,29 +438,7 @@ void GlobalWorldGameLoop()
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "Ambience EnterGlobalWorld");
 }
 
-void TestHarnessLoop()
-{
-#ifdef TEST_HARNESS_ENABLED
-    g_app->m_testHarness->RunTest();
-#endif
-}
-
-void SetPreferenceOverrides()
-{
-  // Fog can be an issue on certain drivers (e.g. Mac OS X - can causes FIFO hangs)
-
-#ifdef FOG_LOGGING
-	extern bool g_fogLogging;
-	g_fogLogging = g_prefsManager->GetInt("RenderFog", 1) == 2;
-#endif
-
-#ifdef FOG_PREFERENCE
-	extern bool g_fogEnabled;
-	g_fogEnabled = g_prefsManager->GetInt("RenderFog", 1);
-#endif
-}
-
-void InitialiseInputManager()
+void InitializeInputManager()
 {
   g_inputManager = new InputManager;
   g_inputManager->addDriver(new ConjoinInputDriver());
@@ -479,7 +457,7 @@ void ReadInputPreferences()
   TextReader* inputPrefsReader = g_app->m_resource->GetTextReader(InputPrefs::GetSystemPrefsPath());
   if (inputPrefsReader)
   {
-    ASSERT_TEXT(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: %s\n", InputPrefs::GetSystemPrefsPath().c_str());
+    ASSERT_TEXT(inputPrefsReader->IsOpen(), "Couldn't open input preferences file: {}\n", InputPrefs::GetSystemPrefsPath().c_str());
     g_inputManager->parseInputPrefs(*inputPrefsReader);
     delete inputPrefsReader;
   }
@@ -510,32 +488,28 @@ void ReadInputPreferences()
   }
 }
 
-void Initialise()
+void Initialize()
 {
-  const char* profileDir = g_app->GetProfileDirectory();
-  if (profileDir[0] != '\0')
-    CreateDirectoryRecursively(profileDir);
-
-  DebugTrace("%s %s built %s\n", APP_NAME, APP_VERSION, __DATE__);
+  DebugTrace("{} {} built {}\n", APP_NAME, APP_VERSION, __DATE__);
 
   //
-  // Initialise all our basic objects
+  // Initialize all our basic objects
 
   g_systemInfo = new SystemInfo;
-  InitialiseHighResTime();
+  InitializeHighResTime();
 
   float startInit = GetHighResTime();
 
   g_eventHandler = new W32EventHandler();
   g_loadingScreen = new LoadingScreen();
 
-  InitialiseInputManager();
+  InitializeInputManager();
   g_app = new App();
 
   ReadInputPreferences();
 
   g_target = new TargetCursor();
-  EntityBlueprint::Initialise();
+  EntityBlueprint::Initialize();
   g_windowManager->HideMousePointer();
 
   //
@@ -754,7 +728,7 @@ void MainMenuLoop()
 
 void AppMain()
 {
-  Initialise();
+  Initialize();
 
   // 
   // Do whatever mode was requested

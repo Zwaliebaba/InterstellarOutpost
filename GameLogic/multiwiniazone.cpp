@@ -66,9 +66,9 @@ MultiwiniaZone::~MultiwiniaZone()
   m_blitzkriegFlag = nullptr;
 }
 
-void MultiwiniaZone::Initialise(Building* _template)
+void MultiwiniaZone::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   m_size = static_cast<MultiwiniaZone*>(_template)->m_size;
   m_CenterPos = m_pos + Vector3(0, m_radius / 2, 0);
 
@@ -724,7 +724,7 @@ void MultiwiniaZone::RenderBlitzkrieg()
     m_blitzkriegFlag = new Flag();
     m_blitzkriegFlag->SetOrientation(m_front, g_upVector);
     m_blitzkriegFlag->SetSize(50);
-    m_blitzkriegFlag->Initialise();
+    m_blitzkriegFlag->Initialize();
   }
 
   Vector3 flagPos = m_pos + up * 50;

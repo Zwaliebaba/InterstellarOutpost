@@ -17,9 +17,9 @@ StaticShape::StaticShape()
   strcpy(m_shapeName, "none");
 }
 
-void StaticShape::Initialise(Building* _template)
+void StaticShape::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
 
   auto staticShape = static_cast<StaticShape*>(_template);
 

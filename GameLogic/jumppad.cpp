@@ -21,9 +21,9 @@ JumpPad::JumpPad()
     m_angle(0.0f),
     m_launchTimer(0.0f) { m_type = TypeJumpPad; }
 
-void JumpPad::Initialise(Building* _template)
+void JumpPad::Initialize(Building* _template)
 {
-  Building::Initialise(_template);
+  Building::Initialize(_template);
   auto pad = static_cast<JumpPad*>(_template);
   m_force = pad->m_force;
   m_angle = pad->m_angle;

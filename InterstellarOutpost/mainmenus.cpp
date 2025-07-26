@@ -323,7 +323,7 @@ class ScreenOptionsButton : public GameMenuButton
       if (!EclGetWindow("dialog_screenoptions"))
       {
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
         EclRegisterWindow(new PrefsScreenWindow(), m_parent);
         g_app->m_doMenuTransition = true;
       }
@@ -341,7 +341,7 @@ class GraphicsOptionsButton : public GameMenuButton
       if (!EclGetWindow("dialog_graphicsoptions"))
       {
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
         EclRegisterWindow(new PrefsGraphicsWindow(), m_parent);
         g_app->m_doMenuTransition = true;
       }
@@ -359,7 +359,7 @@ class SoundOptionsButton : public GameMenuButton
       if (!EclGetWindow("dialog_soundoptions"))
       {
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
         EclRegisterWindow(new PrefsSoundWindow(), m_parent);
         g_app->m_doMenuTransition = true;
       }
@@ -377,7 +377,7 @@ class OtherOptionsButton : public GameMenuButton
       if (!EclGetWindow("dialog_otheroptions"))
       {
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-        g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+        g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
         EclRegisterWindow(new PrefsOtherWindow(), m_parent);
         g_app->m_doMenuTransition = true;
       }
@@ -584,7 +584,7 @@ class WebsiteButton : public GameMenuButton
         g_windowManager->DestroyWin();
         delete g_app->m_renderer;
         g_app->m_renderer = new Renderer();
-        g_app->m_renderer->Initialise();
+        g_app->m_renderer->Initialize();
 #ifdef WIN32
         getW32EventHandler()->ResetWindowHandle();
 #endif
@@ -593,7 +593,7 @@ class WebsiteButton : public GameMenuButton
 
         g_prefsManager->Save();
 
-        EclInitialise(800, 600);
+        EclInitialize(800, 600);
 
         m_parent->SetPosition(g_app->m_renderer->ScreenW() / 2 - m_parent->m_w / 2,
                               g_app->m_renderer->ScreenH() / 2 - m_parent->m_h / 2);
@@ -663,7 +663,7 @@ class ConfirmExitButton : public GameMenuButton
     void MouseUp() override
     {
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "MenuSelect", SoundSourceBlueprint::TypeMultiwiniaInterface);
-      g_app->m_renderer->InitialiseMenuTransition(1.0f, 1);
+      g_app->m_renderer->InitializeMenuTransition(1.0f, 1);
       EclRegisterWindow(new ConfirmExitWindow(), m_parent);
       g_app->m_doMenuTransition = true;
     }

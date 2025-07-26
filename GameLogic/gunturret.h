@@ -87,7 +87,7 @@ class GunTurret : public Building
   public:
     GunTurret();
 
-    void Initialise(Building* _template) override;
+    void Initialize(Building* _template) override;
     void SetDetail(int _detail) override;
 
     void ExplodeBody();

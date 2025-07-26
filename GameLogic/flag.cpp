@@ -23,7 +23,7 @@ Flag::Flag()
     m_isSelected(false),
     m_isHighlighted(false) {}
 
-void Flag::Initialise()
+void Flag::Initialize()
 {
   for (int x = 0; x < FLAG_RESOLUTION; ++x)
   {

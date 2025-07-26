@@ -2050,7 +2050,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
         teamType = TeamTypeRemotePlayer;
     }
 
-    g_app->m_multiwinia->InitialiseTeam(teamId, teamType, clientId);
+    g_app->m_multiwinia->InitializeTeam(teamId, teamType, clientId);
 
     if (letter->HasData(NET_DARWINIA_CLIENTISDEMO))
     {

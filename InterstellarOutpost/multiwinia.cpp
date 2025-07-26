@@ -217,7 +217,7 @@ void Multiwinia::ResetLocation()
   m_gracePeriodTimer = GRACE_TIME;
 }
 
-void Multiwinia::InitialiseTeam(unsigned char _teamId, unsigned char _teamType, int _clientId)
+void Multiwinia::InitializeTeam(unsigned char _teamId, unsigned char _teamType, int _clientId)
 {
   // One of these asserts fails for testbed games, but it seems harmless to ignore it
 #ifndef TESTBED_ENABLED
@@ -252,8 +252,8 @@ void Multiwinia::InitialiseTeam(unsigned char _teamId, unsigned char _teamType, 
     team->m_disconnected = false;
 
   // If the game is already in progress then initialise the team
-  if (g_app->m_location && g_app->m_location->m_teamsInitialised)
-    g_app->m_location->InitialiseTeam(_teamId);
+  if (g_app->m_location && g_app->m_location->m_teamsInitialized)
+    g_app->m_location->InitializeTeam(_teamId);
 
   /*if( g_app->m_atMainMenu )
   {
@@ -697,7 +697,7 @@ void Multiwinia::AdvanceKingOfTheHill()
     //            {
     //                MultiwiniaZone *zone = (MultiwiniaZone *) Building::CreateBuilding( Building::TypeMultiwiniaZone );
     //                g_app->m_location->m_buildings.PutData( zone );
-    //                zone->Initialise((Building *)&zoneTemplate);
+    //                zone->Initialize((Building *)&zoneTemplate);
     //                int id = g_app->m_globalWorld->GenerateBuildingId();
     //                zone->m_id.SetUnitId( UNIT_BUILDINGS );
     //                zone->m_id.SetUniqueId( id );   
@@ -1222,7 +1222,7 @@ void Multiwinia::EnsureStartingStatue()
 
     auto building = static_cast<Statue*>(Building::CreateBuilding(Building::TypeStatue));
     g_app->m_location->m_buildings.PutData(building);
-    building->Initialise(&carryTemplate);
+    building->Initialize(&carryTemplate);
     int id = g_app->m_globalWorld->GenerateBuildingId();
     building->m_id.SetUnitId(UNIT_BUILDINGS);
     building->m_id.SetUniqueId(id);
@@ -1508,7 +1508,7 @@ void Multiwinia::AdvanceCaptureStatue()
 
           auto building = static_cast<Statue*>(Building::CreateBuilding(Building::TypeStatue));
           g_app->m_location->m_buildings.PutData(building);
-          building->Initialise(&carryTemplate);
+          building->Initialize(&carryTemplate);
           int id = g_app->m_globalWorld->GenerateBuildingId();
           building->m_id.SetUnitId(UNIT_BUILDINGS);
           building->m_id.SetUniqueId(id);
@@ -2027,7 +2027,7 @@ void Multiwinia::AdvanceBlitkrieg()
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_BLITZ
   //
-  // Initialise multiwinia zones if first time through
+  // Initialize multiwinia zones if first time through
 
   if (!m_initialised)
   {

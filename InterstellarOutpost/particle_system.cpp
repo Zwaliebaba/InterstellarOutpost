@@ -40,8 +40,8 @@ ParticleType Particle::m_types[TypeNumTypes];
 // *** Constructor
 Particle::Particle() {}
 
-// *** Initialise
-void Particle::Initialise(const Vector3& _pos, const Vector3& _vel, int _typeId, float _size)
+// *** Initialize
+void Particle::Initialize(const Vector3& _pos, const Vector3& _vel, int _typeId, float _size)
 {
   DEBUG_ASSERT(_typeId < Particle::TypeNumTypes);
 
@@ -339,7 +339,7 @@ void ParticleSystem::CreateParticle(const Vector3& _pos, const Vector3& _vel, in
     return;
 
   Particle* aParticle = m_particles.GetPointer();
-  aParticle->Initialise(_pos, _vel, _typeId, _size);
+  aParticle->Initialize(_pos, _vel, _typeId, _size);
   if (col != NULL)
     aParticle->m_colour = col;
 }

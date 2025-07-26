@@ -16,7 +16,6 @@
 #include "soundsystem.h"
 #include "taskmanager_interface.h"
 #include "text_stream_readers.h"
-#include "window_manager.h"
 
 Script::Script()
   : m_in(nullptr),
@@ -358,9 +357,6 @@ void Script::RunCommand_ActivateTrunkPort(int _buildingId, bool _fullActivation)
 // Script::Advance gets called
 void Script::RunScript(const char* _filename)
 {
-  if (!g_app->IsFullVersion() && strnicmp(_filename, "launchpad_purpose", 17) == 0)
-    return;
-
   if (strstr(_filename, ".txt"))
   {
     // Run a script, speficied by filename
