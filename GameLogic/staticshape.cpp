@@ -2,8 +2,6 @@
 #include "staticshape.h"
 #include "app.h"
 #include "camera.h"
-#include "debug_render.h"
-#include "language_table.h"
 #include "location.h"
 #include "resource.h"
 #include "shape.h"
@@ -40,8 +38,8 @@ void StaticShape::SetDetail(int _detail)
     mat.r *= m_scale;
     mat.f *= m_scale;
 
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
   }
 }
 
@@ -58,8 +56,8 @@ void StaticShape::SetShapeName(char* _shapeName)
     mat.r *= m_scale;
     mat.f *= m_scale;
 
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
   }
 }
 
@@ -121,8 +119,6 @@ void StaticShape::Render(float _predictionTime)
     m_shape->Render(_predictionTime, mat);
     glDisable(GL_NORMALIZE);
   }
-  else
-    RenderSphere(m_pos, 40.0f);
 }
 
 bool StaticShape::Advance() { return Building::Advance(); }

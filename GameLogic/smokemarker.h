@@ -9,7 +9,6 @@ class SmokeMarker : public Building
     SmokeMarker();
 
     bool Advance() override;
-    void RenderAlphas(float _predictionTime) override;
 
     bool DoesSphereHit(const Vector3& _pos, float _radius) override;
     bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;

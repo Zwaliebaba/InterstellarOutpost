@@ -14,7 +14,7 @@ class ResearchItem : public Building
     int m_researchType;                             // indexes into GlobalResearch::m_type
     int m_level;
     bool m_inLibrary;
-    float m_percentResearchedSmooth;
+    float m_perCentersearchedSmooth;
 
     ResearchItem();
 

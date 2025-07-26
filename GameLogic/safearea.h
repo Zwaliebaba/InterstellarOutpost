@@ -17,7 +17,6 @@ class SafeArea : public Building
 
     void Initialise(Building* _template) override;
     bool Advance() override;
-    void Render(float predictionTime) override;
 
     bool DoesSphereHit(const Vector3& _pos, float _radius) override;
     bool DoesShapeHit(Shape* _shape, Matrix34 _transform) override;

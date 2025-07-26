@@ -752,7 +752,7 @@ void MainMenuLoop()
   CHECK_OPENGL_STATE();
 }
 
-void RunTheGame(const char* _cmdLine)
+void AppMain()
 {
   Initialise();
 
@@ -773,24 +773,3 @@ void RunTheGame(const char* _cmdLine)
     g_inputManager->Advance();
   }
 }
-
-#ifdef TARGET_DEBUG
-float ToDouble(unsigned long long rep)
-{
-  union
-  {
-    unsigned long long word;
-    char data[16];
-    float d;
-  } x;
-
-  x.word = rep;
-  for (int i = 0; i < 8; i++)
-    std::swap(x.data[i], x.data[15 - i]);
-
-  return x.d;
-}
-#endif
-
-// Main Function
-void AppMain(const char* _cmdLine) { RunTheGame(_cmdLine); }

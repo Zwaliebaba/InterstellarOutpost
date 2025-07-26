@@ -163,7 +163,7 @@ void GunTurret::Initialise(Building* _template)
 
   m_turretFront = m_front;
   m_barrelUp = g_upVector;
-  m_centrePos = m_pos;
+  m_CenterPos = m_pos;
   m_radius = 30.0;
 
   SearchForRandomPos();
@@ -189,7 +189,7 @@ void GunTurret::SetDetail(int _detail)
 {
   Building::SetDetail(_detail);
 
-  m_centrePos = m_pos;
+  m_CenterPos = m_pos;
   m_radius = 30.0;
 }
 
@@ -925,7 +925,7 @@ void GunTurret::Render(float _predictionTime)
   Matrix34 barrelMat(barrelFront, predictedBarrelUp, barrelPos);
   m_barrel->Render(_predictionTime, barrelMat);
 
-  //RenderSphere( m_centrePos, m_radius * 0.75f );
+  //RenderSphere( m_CenterPos, m_radius * 0.75f );
 
   //
   // Render laser targets for easier aiming

@@ -586,7 +586,7 @@ Vector3 Task::GetPosition()
   Entity* entity = g_app->m_location->GetEntity(m_objId);
 
   if (unit)
-    return unit->m_centrePos;
+    return unit->m_CenterPos;
   if (entity)
     return entity->m_pos;
 
@@ -1082,7 +1082,7 @@ bool TaskManager::RunTask(int _type)
     //                controller->m_type = _type;
     //                controller->m_objId = WorldObjectId( squad->m_teamId, squad->m_unitId, -1, -1 );
     //                controller->m_route = new Route(-1);
-    //                controller->m_route->AddWayPoint( squad->m_centrePos );
+    //                controller->m_route->AddWayPoint( squad->m_CenterPos );
     //                bool success = RunTask( controller );
     //                if( success )
     //                {
@@ -1628,9 +1628,9 @@ bool TaskManager::IsValidTargetArea(int _id, const Vector3& _pos)
     for (int i = 0; i < targetAreas->Size(); ++i)
     {
       TaskTargetArea* targetArea = targetAreas->GetPointer(i);
-      if ((_pos - targetArea->m_centre).Mag() <= targetArea->m_radius)
+      if ((_pos - targetArea->m_Center).Mag() <= targetArea->m_radius)
       {
-        if (targetArea->m_centre == Vector3(0, 0, 0))
+        if (targetArea->m_Center == Vector3(0, 0, 0))
         {
           if (RestrictionZone::IsRestricted(_pos, true))
             continue;
@@ -1683,7 +1683,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
             if (unit->m_troopType == Entity::TypeInsertionSquadie || unit->m_troopType == Entity::TypeEngineer)
             {
               TaskTargetArea tta;
-              tta.m_centre = unit->m_centrePos;
+              tta.m_Center = unit->m_CenterPos;
               tta.m_radius = 100.0;
               tta.m_stationary = false;
               result->PutData(tta);
@@ -1703,7 +1703,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
                 if (building->m_type == Building::TypeControlTower)
                 {
                   TaskTargetArea tta;
-                  tta.m_centre = building->m_pos;
+                  tta.m_Center = building->m_pos;
                   tta.m_radius = 75.0;
                   tta.m_stationary = true;
                   result->PutData(tta);
@@ -1728,7 +1728,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
               if (building && building->m_type == Building::TypeTrunkPort && static_cast<TrunkPort*>(building)->m_openTimer > 0.0f)
               {
                 TaskTargetArea tta;
-                tta.m_centre = building->m_pos;
+                tta.m_Center = building->m_pos;
                 tta.m_radius = 120.0;
                 tta.m_stationary = true;
                 result->PutData(tta);
@@ -1766,7 +1766,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
               if (match)
               {
                 TaskTargetArea tta;
-                tta.m_centre = building->m_pos;
+                tta.m_Center = building->m_pos;
                 tta.m_radius = 75.0;
                 tta.m_stationary = true;
                 result->PutData(tta);
@@ -1796,7 +1796,7 @@ LList<TaskTargetArea>* TaskManager::GetTargetArea(int _id)
       case GlobalResearch::TypeDropShip:
       {
         TaskTargetArea tta;
-        tta.m_centre.Set(0, 0, 0);
+        tta.m_Center.Set(0, 0, 0);
         tta.m_radius = 99999.9;
         result->PutData(tta);
         break;

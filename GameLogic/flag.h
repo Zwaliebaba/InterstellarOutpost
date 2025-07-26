@@ -18,7 +18,7 @@ class Flag
     bool m_viewFlipped;
     float m_size;
 
-    Vector3 m_centre;
+    Vector3 m_Center;
     float m_radius;
 
   public:

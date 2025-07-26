@@ -3,7 +3,7 @@
 #include "input.h"
 #include "text_renderer.h"
 
-#include "gametimer.h"
+
 #include "app.h"
 #include "main.h"
 

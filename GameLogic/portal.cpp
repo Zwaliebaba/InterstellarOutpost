@@ -80,9 +80,9 @@ void Portal::AdvanceFinalSummon()
 
   if (m_finalSummonState > SummonStateLoweringPortal)
   {
-    Vector3 centre = GetPortalCenter();
+    Vector3 Center = GetPortalCenter();
     int numFound;
-    g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, centre.x, centre.z, m_portalRadius, &numFound);
+    g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, Center.x, Center.z, m_portalRadius, &numFound);
     for (int i = 0; i < numFound; ++i)
     {
       auto d = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(s_neighbours[i], Entity::TypeDarwinian));
@@ -169,8 +169,8 @@ void Portal::AdvanceStateCooldown()
 
 Vector3 Portal::GetPortalCenter()
 {
-  if (m_portalCentre != g_zeroVector)
-    return m_portalCentre;
+  if (m_portalCenter != g_zeroVector)
+    return m_portalCenter;
 
   Vector3 portalPos = m_pos;
   //portalPos.y += 50 - m_portalHeightModifier;
@@ -180,8 +180,6 @@ Vector3 Portal::GetPortalCenter()
 void Portal::RenderAlphas(float _predictionTime)
 {
   Building::RenderAlphas(_predictionTime);
-  if (g_app->m_editing)
-    RenderSphere(m_pos, m_radius, RGBAColour(255, 255, 255, 255));
 
   if (m_finalSummonState == SummonStateExplode)
   {
@@ -224,38 +222,38 @@ void Portal::RenderAlphas(float _predictionTime)
   {
     if (rand() % 20 == 0)
     {
-      Vector3 centrePos = portalPos;
+      Vector3 CenterPos = portalPos;
       float d = degreesPerStep * s + g_gameTime;
-      centrePos += sin(d) * right * m_portalRadius;
-      centrePos += cos(d) * m_front * m_portalRadius;
-      centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
+      CenterPos += sin(d) * right * m_portalRadius;
+      CenterPos += cos(d) * m_front * m_portalRadius;
+      CenterPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(CenterPos.x, CenterPos.z);
 
       float size = frand(150.0f) + 150.0;
       int type = Particle::TypePortalFire;
-      Vector3 vel = (centrePos - m_pos).SetLength(15.0f);
+      Vector3 vel = (CenterPos - m_pos).SetLength(15.0f);
       if (rand() % 4 == 0)
       {
         type = Particle::TypeMissileTrail;
         vel.y += 10.0;
       }
-      g_app->m_particleSystem->CreateParticle(centrePos, vel, type, size);
+      g_app->m_particleSystem->CreateParticle(CenterPos, vel, type, size);
     }
   }
 
   for (int i = 0; i < 15; ++i)
   {
-    Vector3 centrePos = portalPos;
+    Vector3 CenterPos = portalPos;
     float d = frand(g_gameTime);
-    centrePos += sin(d) * right * frand(m_portalRadius);
-    centrePos += cos(d) * m_front * frand(m_portalRadius);
-    centrePos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
+    CenterPos += sin(d) * right * frand(m_portalRadius);
+    CenterPos += cos(d) * m_front * frand(m_portalRadius);
+    CenterPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(CenterPos.x, CenterPos.z);
 
     float size = frand(50.0f) + 150.0;
     int type = Particle::TypeHotFeet;
-    Vector3 vel = (centrePos - m_pos).SetLength(5.0f);
+    Vector3 vel = (CenterPos - m_pos).SetLength(5.0f);
     if (rand() % 4 == 0)
       type = Particle::TypeMissileTrail;
-    g_app->m_particleSystem->CreateParticle(centrePos, vel, type, size);
+    g_app->m_particleSystem->CreateParticle(CenterPos, vel, type, size);
   }
 }
 
@@ -461,7 +459,7 @@ void Portal::SpecialSummon(int _teamId)
     auto e = static_cast<Shaman*>(g_app->m_location->GetEntitySafe(*team->m_specials.GetPointer(i), Entity::TypeShaman));
     if (e)
     {
-      m_portalCentre = e->m_pos;
+      m_portalCenter = e->m_pos;
       //            m_targetShaman = e->m_id;
       e->Paralyze();
       break;

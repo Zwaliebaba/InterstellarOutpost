@@ -93,8 +93,8 @@ void UserProfileWindow::Render(bool hasFocus)
   //DarwiniaWindow::Render( hasFocus );
 
   /*glColor4f( 1.0, 1.0, 1.0, 1.0 );
-  g_editorFont.DrawText2DCentre( m_x+m_w/2, m_y+GetMenuSize(30), GetMenuSize(12), LANGUAGEPHRASE("dialog_currentprofilename") );
-  g_editorFont.DrawText2DCentre( m_x+m_w/2, m_y+GetMenuSize(45), GetMenuSize(16), g_app->m_userProfileName );*/
+  g_editorFont.DrawText2DCenter( m_x+m_w/2, m_y+GetMenuSize(30), GetMenuSize(12), LANGUAGEPHRASE("dialog_currentprofilename") );
+  g_editorFont.DrawText2DCenter( m_x+m_w/2, m_y+GetMenuSize(45), GetMenuSize(16), g_app->m_userProfileName );*/
 }
 
 void UserProfileWindow::Create()

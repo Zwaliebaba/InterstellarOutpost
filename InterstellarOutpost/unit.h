@@ -22,7 +22,7 @@ class Unit
     int m_troopType;
     SliceDArray<Entity*> m_entities;
 
-    Vector3 m_centrePos;
+    Vector3 m_CenterPos;
     Vector3 m_vel;
     float m_radius;
 
@@ -45,7 +45,7 @@ class Unit
     Vector3 GetOffset(int _formation, int _index);  // Takes into account formation AND obstructions
 
   protected:
-    Vector3 m_accumulatedCentre;
+    Vector3 m_accumulatedCenter;
     float m_accumulatedRadiusSquared;
     int m_numAccumulated;
 

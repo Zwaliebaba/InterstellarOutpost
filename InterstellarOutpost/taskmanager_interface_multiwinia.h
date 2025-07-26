@@ -66,7 +66,7 @@ class TaskManagerInterfaceMultiwinia : public TaskManagerInterface
     bool AdviseCloseControlHelp() override;
     bool AdviseOverSelectableZone() override;
 
-    void RenderExtraTaskInfo(Task* task, Vector2 iconCentre, float iconSize, float alpha, bool targetOrders = false,
+    void RenderExtraTaskInfo(Task* task, Vector2 iconCenter, float iconSize, float alpha, bool targetOrders = false,
                              bool taskManager = false);
 };
 

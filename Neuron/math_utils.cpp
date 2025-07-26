@@ -216,11 +216,11 @@ void GetPlaneMatrix(const Vector3& t1, const Vector3& t2, const Vector3& t3, Mat
 // result
 float ProjectPointOntoPlane(const Vector3& point, const Matrix34& planeMat, Vector3* result)
 {
-  Vector3 posToCentre = point - planeMat.pos;
-  float distFromCentreToPlane = posToCentre * planeMat.u;
+  Vector3 posToCenter = point - planeMat.pos;
+  float distFromCenterToPlane = posToCenter * planeMat.u;
 
-  *result = point - planeMat.u * distFromCentreToPlane;
-  return distFromCentreToPlane;
+  *result = point - planeMat.u * distFromCenterToPlane;
+  return distFromCenterToPlane;
 }
 
 // Imagine that the plane is a 2D co-ordinate system embedded in a 3D co-ordinate system.
@@ -460,13 +460,13 @@ bool RaySphereIntersection(const Vector3& rayStart, const Vector3& rayDir, const
 {
   Vector3 l = spherePos - rayStart;
 
-  // Find tca the distance along ray of point nearest to sphere centre.
+  // Find tca the distance along ray of point nearest to sphere Center.
   // We'll call this point P
   float tca = l * rayDir;
   if (tca < 0.0f)
     return false;
 
-  // Use Pythagoras now to find dist from P to sphere centre. Actually
+  // Use Pythagoras now to find dist from P to sphere Center. Actually
   // cheaper to calc dist sqrd and compare to radius sqrd
   float radiusSqrd = sphereRadius * sphereRadius;
   float lMagSqrd = l.MagSquared();
@@ -565,14 +565,14 @@ bool SphereSphereIntersection(const Vector3& _sphere1Pos, float _sphere1Radius, 
   return (distanceSqrd <= radiiSummed * radiiSummed);
 }
 
-bool SphereTriangleIntersection(const Vector3& sphereCentre, float sphereRadius, const Vector3& t1, const Vector3& t2,
+bool SphereTriangleIntersection(const Vector3& sphereCenter, float sphereRadius, const Vector3& t1, const Vector3& t2,
                                 const Vector3& t3)
 {
   Matrix34 planeMat;
   GetPlaneMatrix(t1, t2, t3, &planeMat);
 
   Vector3 result;
-  float dist = ProjectPointOntoPlane(sphereCentre, planeMat, &result);
+  float dist = ProjectPointOntoPlane(sphereCenter, planeMat, &result);
   if (dist > sphereRadius)
     return false;
 
@@ -614,8 +614,8 @@ bool SphereTriangleIntersection(const Vector3& sphereCentre, float sphereRadius,
     ConvertPlaneSpaceIntoWorldSpace(pointInTriangle, planeMat, &result);
   }
 
-  Vector3 centreToNearestPointInPlane = sphereCentre - result;
-  if (centreToNearestPointInPlane.MagSquared() > sphereRadius * sphereRadius)
+  Vector3 CenterToNearestPointInPlane = sphereCenter - result;
+  if (CenterToNearestPointInPlane.MagSquared() > sphereRadius * sphereRadius)
     return false;
 
   return true;

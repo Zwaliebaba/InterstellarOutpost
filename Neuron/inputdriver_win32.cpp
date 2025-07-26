@@ -1,21 +1,12 @@
 #include "pch.h"
-
-#include <string>
-#include <windows.h>
-
 #include "Canvas.h"
-
 #include "inputdriver_win32.h"
-#include "control_bindings.h"
 #include "input_types.h"
 #include "keynames.h"
 #include "win32_eventhandler.h"
-
 #include "app.h"
-#include "debug_utils.h"
 #include "language_table.h"
 #include "window_manager.h"
-#include "window_manager_win32.h"
 
 using namespace std;
 

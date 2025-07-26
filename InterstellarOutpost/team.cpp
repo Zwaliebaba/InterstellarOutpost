@@ -398,10 +398,10 @@ void Team::Advance(int _slice)
     if (_slice == 0)
     {
       m_numDarwiniansSelected = m_newNumDarwiniansSelected;
-      m_selectedDarwinianCentre = m_newSelectedDarwinianCentre / m_numDarwiniansSelected;
+      m_selectedDarwinianCenter = m_newSelectedDarwinianCenter / m_numDarwiniansSelected;
 
       m_newNumDarwiniansSelected = 0;
-      m_newSelectedDarwinianCentre.Zero();
+      m_newSelectedDarwinianCenter.Zero();
     }
 
     START_PROFILE("Advance Others");
@@ -437,7 +437,7 @@ void Team::Advance(int _slice)
             m_underPlayerControl)
           {
             m_newNumDarwiniansSelected++;
-            m_newSelectedDarwinianCentre += ent->m_pos;
+            m_newSelectedDarwinianCenter += ent->m_pos;
           }
 
           if (amIdead)

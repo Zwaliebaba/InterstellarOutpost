@@ -19,6 +19,7 @@
 #include "darwinian.h"
 #include "entity_grid.h"
 #include "explosion.h"
+
 #include "global_world.h"
 #include "gunturret.h"
 #include "laserfence.h"
@@ -119,8 +120,8 @@ void Armour::Begin()
     ASSERT_TEXT( m_markerFlag, "Armour: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerFlagName, m_shape->m_name );
   */
 
-  m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
-  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(g_identityMatrix34);
+  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_CenterPos);
 
   Entity::Begin();
 

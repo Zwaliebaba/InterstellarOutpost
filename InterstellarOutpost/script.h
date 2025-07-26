@@ -33,22 +33,16 @@ class Script
       OpClearHighlights,
       OpTriggerSound,
       OpStopSound,
-      OpDemoGesture,
       OpGiveResearch,
       OpSetMission,
-      OpGameOver,
       OpResetResearch,                        // Currently only affects darwinians
       OpRestoreResearch,                      // Currently only affects darwinians
-      OpRunCredits,
       OpSetCutsceneMode,
       OpGodDishActivate,
       OpGodDishDeactivate,
       OpGodDishSpawnSpam,
       OpGodDishSpawnResearch,
       OpTriggerSpam,
-      OpPurityControl,
-      OpShowDarwinLogo,
-      OpShowDemoEndSequence,
       OpPermitEscape,
       OpDestroyBuilding,
       OpActivateTrunkPort,
@@ -73,8 +67,6 @@ class Script
     bool m_permitEscape;
 
   protected:
-    void ReportError(const LevelFile* _levelFile, char* _fmt, ...);
-
     void RunCommand_CamCut(const char* _mountName);
     void RunCommand_CamMove(const char* _mountName, float _duration);
     void RunCommand_CamAnim(const char* _animName);
@@ -104,25 +96,16 @@ class Script
     void RunCommand_TriggerSound(const char* _event);
     void RunCommand_StopSound(const char* _event);
 
-    void RunCommand_DemoGesture(const char* _name);
     void RunCommand_GiveResearch(const char* _name);
 
     void RunCommand_ResetResearch();
     void RunCommand_RestoreResearch();
-
-    void RunCommand_GameOver();
-    void RunCommand_RunCredits();
 
     void RunCommand_GodDishActivate();
     void RunCommand_GodDishDeactivate();
     void RunCommand_GodDishSpawnSpam();
     void RunCommand_GodDishSpawnResearch();
     void RunCommand_SpamTrigger();
-
-    void RunCommand_PurityControl();
-
-    void RunCommand_ShowDarwinLogo();
-    void RunCommand_ShowDemoEndSequence();
 
     void RunCommand_PermitEscape();
 

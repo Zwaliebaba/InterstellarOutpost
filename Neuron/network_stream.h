@@ -1,7 +1,6 @@
 #ifndef __NETWORK_STREAM_H
 #define __NETWORK_STREAM_H
 
-#include <iostream>
 #include "vector3.h"
 
 // Used for ints, floats and doubles, taking into account endianness

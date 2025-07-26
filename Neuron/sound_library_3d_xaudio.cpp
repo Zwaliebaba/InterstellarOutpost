@@ -76,7 +76,7 @@ public:
 		XAUDIOCHANNELMAPENTRY ChannelMapEntry[] = {
 						{ 0, 0, 1.0f },		// Left
 						{ 0, 1, 1.0f },		// Right
-						{ 0, 2, 1.0f },		// Centre
+						{ 0, 2, 1.0f },		// Center
 						{ 0, 3, 0.0f },
 						{ 0, 4, 0.0f },
 						{ 0, 5, 0.0f },

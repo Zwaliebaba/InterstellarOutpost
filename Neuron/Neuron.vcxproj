@@ -88,7 +88,6 @@
     <ClCompile Include="opengl_directx_matrix_stack.cpp" />
     <ClCompile Include="opengl_directx_stubs.cpp" />
     <ClCompile Include="opengl_trace.cpp" />
-    <ClCompile Include="persisting_debug_render.cpp" />
     <ClCompile Include="plane.cpp" />
     <ClCompile Include="preferences.cpp" />
     <ClCompile Include="profiler.cpp" />
@@ -124,7 +123,6 @@
     <ClCompile Include="text_renderer.cpp" />
     <ClCompile Include="text_stream_readers.cpp" />
     <ClCompile Include="transform.cpp" />
-    <ClCompile Include="tri_tri.cpp" />
     <ClCompile Include="unicode_string.cpp" />
     <ClCompile Include="unicode_text_file_writer.cpp" />
     <ClCompile Include="unicode_text_stream_reader.cpp" />
@@ -137,7 +135,6 @@
     <ClCompile Include="win32_eventhandler.cpp" />
     <ClCompile Include="window_manager.cpp" />
     <ClCompile Include="window_manager_directx.cpp" />
-    <ClCompile Include="window_manager_win32.cpp" />
     <ClCompile Include="work_queue.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -207,7 +204,7 @@
     <ClInclude Include="math_utils.h" />
     <ClInclude Include="matrix33.h" />
     <ClInclude Include="matrix34.h" />
-    <ClInclude Include="matrix_cache.h" />
+    <ClInclude Include="MatrixCache.h" />
     <ClInclude Include="metaserver.h" />
     <ClInclude Include="metaserver_defines.h" />
     <ClInclude Include="metaserver_defines_old.h" />
@@ -235,7 +232,6 @@
     <ClInclude Include="opengl_directx_internals.h" />
     <ClInclude Include="opengl_directx_matrix_stack.h" />
     <ClInclude Include="opengl_trace.h" />
-    <ClInclude Include="persisting_debug_render.h" />
     <ClInclude Include="plane.h" />
     <ClInclude Include="preferences.h" />
     <ClInclude Include="preference_names.h" />
@@ -287,7 +283,6 @@
     <ClInclude Include="win32_eventproc.h" />
     <ClInclude Include="window_manager.h" />
     <ClInclude Include="window_manager_directx.h" />
-    <ClInclude Include="window_manager_win32.h" />
     <ClInclude Include="work_queue.h" />
   </ItemGroup>
   <ItemGroup>

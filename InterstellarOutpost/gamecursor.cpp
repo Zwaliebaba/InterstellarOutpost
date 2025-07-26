@@ -109,7 +109,7 @@ GameCursor::~GameCursor()
 
 Vector3 GetPredictedPosition(Entity* entity)
 {
-  Vector3 pos = entity->m_pos + entity->m_centrePos;
+  Vector3 pos = entity->m_pos + entity->m_CenterPos;
 
   Team* team = g_app->m_location->m_teams[entity->m_id.GetTeamId()];
   int lastUpdated = team->m_others.GetLastUpdated();
@@ -148,7 +148,7 @@ bool GameCursor::GetSelectedObject(WorldObjectId& _id, Vector3& _pos, float& _ra
       Building* building = g_app->m_location->GetBuilding(team->m_currentBuildingId);
       if (building)
       {
-        _pos = building->m_centrePos;
+        _pos = building->m_CenterPos;
         _id = building->m_id;
         _radius = building->m_radius;
         return true;
@@ -159,17 +159,17 @@ bool GameCursor::GetSelectedObject(WorldObjectId& _id, Vector3& _pos, float& _ra
       Unit* selected = team->GetMyUnit();
       if (selected)
       {
-        _pos = selected->m_centrePos + selected->m_vel * g_predictionTime;
+        _pos = selected->m_CenterPos + selected->m_vel * g_predictionTime;
         _id.Set(selected->m_teamId, selected->m_unitId, -1, -1);
         _radius = selected->m_radius;
 
-        // Add the centre pos
+        // Add the Center pos
         for (int i = 0; i < selected->m_entities.Size(); ++i)
         {
           if (selected->m_entities.ValidIndex(i))
           {
             Entity* ent = selected->m_entities[i];
-            _pos += ent->m_centrePos;
+            _pos += ent->m_CenterPos;
             break;
           }
         }
@@ -218,7 +218,7 @@ bool GameCursor::GetHighlightedObject(WorldObjectId& _id, Vector3& _pos, float& 
       //building->m_id.GetTeamId() == team->m_teamId )
       {
         _id = id;
-        _pos = building->m_centrePos;
+        _pos = building->m_CenterPos;
         _radius = building->m_radius * 0.8f;
         found = true;
         if (building->m_type == Building::TypeGunTurret)
@@ -232,17 +232,17 @@ bool GameCursor::GetHighlightedObject(WorldObjectId& _id, Vector3& _pos, float& 
       if (unit && unit->IsSelectable())
       {
         _id = id;
-        _pos = unit->m_centrePos + unit->m_vel * g_predictionTime;
+        _pos = unit->m_CenterPos + unit->m_vel * g_predictionTime;
         _radius = unit->m_radius;
         found = true;
 
-        // Add the centre pos
+        // Add the Center pos
         for (int i = 0; i < unit->m_entities.Size(); ++i)
         {
           if (unit->m_entities.ValidIndex(i))
           {
             Entity* ent = unit->m_entities[i];
-            _pos += ent->m_centrePos;
+            _pos += ent->m_CenterPos;
             break;
           }
         }
@@ -335,14 +335,14 @@ void GameCursor::RenderSelectionCircle()
 {
   Team* team = g_app->m_location->GetMyTeam();
 
-  if (g_app->m_location && team && team->m_selectionCircleCentre != g_zeroVector)
+  if (g_app->m_location && team && team->m_selectionCircleCenter != g_zeroVector)
   {
     for (int i = 0; i < 30; ++i)
     {
       float thisAngle = i / 30.0f * 2.0f * M_PI;
       float predictedCircleRadius = team->m_selectionCircleRadius;
       thisAngle += GetHighResTime() * 0.5f;
-      Vector3 pos = team->m_selectionCircleCentre;
+      Vector3 pos = team->m_selectionCircleCenter;
       Vector3 angle(cosf(thisAngle) * predictedCircleRadius, 0, sinf(thisAngle) * predictedCircleRadius);
 
       Vector3 movement = angle ^ g_upVector;
@@ -381,7 +381,7 @@ void GameCursor::RenderSelectedIcon(const char* filename)
                                     RGBAColour(255, 255, 255, 255));
 }
 
-void CalculateCentreOfSelectionIcon(float& centreX, float& centreY)
+void CalculateCenterOfSelectionIcon(float& CenterX, float& CenterY)
 {
   int screenX = g_target->X();
   int screenY = g_target->Y();
@@ -397,8 +397,8 @@ void CalculateCentreOfSelectionIcon(float& centreX, float& centreY)
   Vector2 gradient(lineNormal.x, lineNormal.y);
   pos += gradient * 50;
 
-  centreX = pos.x;
-  centreY = pos.y;
+  CenterX = pos.x;
+  CenterY = pos.y;
 }
 
 void GameCursor::RenderSelectedUnitIcon(Entity* entity)
@@ -415,9 +415,9 @@ void GameCursor::RenderSelectedUnitIcon(Entity* entity)
 
 void RenderSprite(const char* filename, float scaleFactor)
 {
-  float centreX, centreY;
+  float CenterX, CenterY;
   float iconSize = scaleFactor * 0.5f * g_app->m_renderer->ScreenH() / 24.0f;
-  CalculateCentreOfSelectionIcon(centreX, centreY);
+  CalculateCenterOfSelectionIcon(CenterX, CenterY);
 
   int texId = g_app->m_resource->GetTexture(filename);
   glBindTexture(GL_TEXTURE_2D, texId);
@@ -427,13 +427,13 @@ void RenderSprite(const char* filename, float scaleFactor)
 
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(centreX - iconSize, centreY - iconSize);
+  glVertex2f(CenterX - iconSize, CenterY - iconSize);
   glTexCoord2i(1, 1);
-  glVertex2f(centreX + iconSize, centreY - iconSize);
+  glVertex2f(CenterX + iconSize, CenterY - iconSize);
   glTexCoord2i(1, 0);
-  glVertex2f(centreX + iconSize, centreY + iconSize);
+  glVertex2f(CenterX + iconSize, CenterY + iconSize);
   glTexCoord2i(0, 0);
-  glVertex2f(centreX - iconSize, centreY + iconSize);
+  glVertex2f(CenterX - iconSize, CenterY + iconSize);
   glEnd();
 
   glDisable(GL_TEXTURE_2D);
@@ -548,7 +548,7 @@ bool GameCursor::RenderCrosshair()
   {
     if (building->m_type == Building::TypeGunTurret)
       crosshairSize = g_app->m_renderer->ScreenH() / 10.0f;
-    else if (building->m_type = Building::TypeRadarDish)
+    else if (building->m_type == Building::TypeRadarDish)
       crosshairSize = g_app->m_renderer->ScreenH() / 10.0f;
   }
   else if (unit)
@@ -688,12 +688,12 @@ void GameCursor::RenderSelectedDGsIcon(int count)
     return;
   RenderSelectedIcon("icons/icon_darwinian.bmp");
 
-  float centreX, centreY;
-  CalculateCentreOfSelectionIcon(centreX, centreY);
+  float CenterX, CenterY;
+  CalculateCenterOfSelectionIcon(CenterX, CenterY);
 
   float iconSize = g_app->m_renderer->ScreenH() / 24.0f;
-  centreX += 2;
-  centreY += iconSize * 0.4f;
+  CenterX += 2;
+  CenterY += iconSize * 0.4f;
 
   glDisable(GL_CULL_FACE);
 
@@ -701,11 +701,11 @@ void GameCursor::RenderSelectedDGsIcon(int count)
   {
     g_gameFont.SetRenderOutline(true);
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-    g_gameFont.DrawText2DCentre(centreX, centreY, 15, "%d", count);
+    g_gameFont.DrawText2DCenter(CenterX, CenterY, 15, "%d", count);
 
     g_gameFont.SetRenderOutline(false);
     glColor4f(1.0f, 1.0f, 1.0f, 0.9f);
-    g_gameFont.DrawText2DCentre(centreX, centreY, 15, "%d", count);
+    g_gameFont.DrawText2DCenter(CenterX, CenterY, 15, "%d", count);
   }
   else
   {
@@ -856,7 +856,7 @@ void GameCursor::RenderMultiwinia()
     Vector3 mousePos = g_app->m_userInput->GetMousePos3d();
     WorldObjectId darwinianId = Task::FindDarwinian(mousePos, g_app->m_globalWorld->m_myTeamId);
 
-    if (darwinianId.IsValid() && myTeam->m_numDarwiniansSelected == 0 && myTeam->m_selectionCircleCentre == g_zeroVector)
+    if (darwinianId.IsValid() && myTeam->m_numDarwiniansSelected == 0 && myTeam->m_selectionCircleCenter == g_zeroVector)
     {
       // Highlighting a darwinian, ready to promote
       Entity* entity = g_app->m_location->GetEntity(darwinianId);
@@ -897,12 +897,12 @@ void GameCursor::RenderMultiwinia()
   }
 }
 
-void GameCursor::RenderRing(const Vector3& centrePos, float innerRadius, float outerRadius, int numSteps, bool forceAttachToGround)
+void GameCursor::RenderRing(const Vector3& CenterPos, float innerRadius, float outerRadius, int numSteps, bool forceAttachToGround)
 {
-  Vector3 groundPos = centrePos;
-  groundPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
+  Vector3 groundPos = CenterPos;
+  groundPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(CenterPos.x, CenterPos.z);
 
-  Vector3 normal = g_app->m_location->m_landscape.m_normalMap->GetValue(centrePos.x, centrePos.z);
+  Vector3 normal = g_app->m_location->m_landscape.m_normalMap->GetValue(CenterPos.x, CenterPos.z);
 
   Vector3 offset1 = normal ^ Vector3(1, 0, 0);
   Vector3 offset2 = normal ^ Vector3(1, 0, 0);
@@ -911,7 +911,7 @@ void GameCursor::RenderRing(const Vector3& centrePos, float innerRadius, float o
 
   float rotation = 2.0f * M_PI * 1.0f / static_cast<float>(numSteps);
 
-  float amountToFollowLand = 75.0f / (centrePos - g_app->m_camera->GetPos()).Mag();
+  float amountToFollowLand = 75.0f / (CenterPos - g_app->m_camera->GetPos()).Mag();
   amountToFollowLand = min(amountToFollowLand, 1.0f);
   if (forceAttachToGround)
     amountToFollowLand = 1.0f;
@@ -956,15 +956,15 @@ void GameCursor::RenderRing(const Vector3& centrePos, float innerRadius, float o
   glEnd();
 }
 
-void GameCursor::RenderCyliner(const Vector3& centrePos, float radius, float height, int numSteps, RGBAColour colour,
+void GameCursor::RenderCyliner(const Vector3& CenterPos, float radius, float height, int numSteps, RGBAColour colour,
                                bool forceAttachToGround)
 {
   if (g_app->m_multiwinia->GameOver())
     return;
-  Vector3 groundPos = centrePos;
-  groundPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(centrePos.x, centrePos.z);
+  Vector3 groundPos = CenterPos;
+  groundPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(CenterPos.x, CenterPos.z);
 
-  Vector3 normal = g_app->m_location->m_landscape.m_normalMap->GetValue(centrePos.x, centrePos.z);
+  Vector3 normal = g_app->m_location->m_landscape.m_normalMap->GetValue(CenterPos.x, CenterPos.z);
   if (forceAttachToGround)
     normal = g_upVector;
 
@@ -973,7 +973,7 @@ void GameCursor::RenderCyliner(const Vector3& centrePos, float radius, float hei
 
   float rotation = 2.0f * M_PI * 1.0f / static_cast<float>(numSteps);
 
-  float amountToFollowLand = 75.0f / (centrePos - g_app->m_camera->GetPos()).Mag();
+  float amountToFollowLand = 75.0f / (CenterPos - g_app->m_camera->GetPos()).Mag();
   amountToFollowLand = min(amountToFollowLand, 1.0f);
   if (forceAttachToGround)
     amountToFollowLand = 1.0f;
@@ -1539,14 +1539,14 @@ void GameCursor::Render()
           Vector3 mousePos = g_app->m_userInput->GetMousePos3d();
           WorldObjectId darwinianId = Task::FindDarwinian(mousePos, g_app->m_globalWorld->m_myTeamId);
 
-          if (darwinianId.IsValid() && team->m_numDarwiniansSelected == 0 && team->m_selectionCircleCentre == g_zeroVector)
+          if (darwinianId.IsValid() && team->m_numDarwiniansSelected == 0 && team->m_selectionCircleCenter == g_zeroVector)
           {
             // Highlighting a darwinian, ready to promote
             Entity* entity = g_app->m_location->GetEntity(darwinianId);
             if (entity->IsSelectable() || (task && task->m_state == Task::StateStarted && task->m_type ==
               GlobalResearch::TypeOfficer))
             {
-              highlightedWorldPos = entity->m_pos + entity->m_vel * g_predictionTime + entity->m_centrePos;
+              highlightedWorldPos = entity->m_pos + entity->m_vel * g_predictionTime + entity->m_CenterPos;
               highlightedRadius = entity->m_radius * 2.0f;
 
               float camDist = (g_app->m_camera->GetPos() - entity->m_pos).Mag();
@@ -1589,12 +1589,12 @@ void GameCursor::Render()
 
           else if (team->m_numDarwiniansSelected > 0)
           {
-            RenderSelectionArrows(WorldObjectId(), team->m_selectedDarwinianCentre, true);
+            RenderSelectionArrows(WorldObjectId(), team->m_selectedDarwinianCenter, true);
 
             // Group of darwinians selected
             Vector3 landNormal = g_app->m_location->m_landscape.m_normalMap->GetValue(mousePos.x, mousePos.z);
 #ifdef RENDER_CURSOR_3D
-                        Vector3 targetFront = (mousePos - team->m_selectedDarwinianCentre).Normalise();
+                        Vector3 targetFront = (mousePos - team->m_selectedDarwinianCenter).Normalise();
                         Vector3 targetRight = (targetFront ^ landNormal).Normalise();
                         targetFront = (targetRight ^ landNormal).Normalise();
                         m_cursorMoveHere->SetSize( 30.0f );
@@ -1602,7 +1602,7 @@ void GameCursor::Render()
 #else
             float posX, posY, pointAtX, pointAtY;
             g_app->m_camera->Get2DScreenPos(mousePos, &posX, &posY);
-            g_app->m_camera->Get2DScreenPos(team->m_selectedDarwinianCentre, &pointAtX, &pointAtY);
+            g_app->m_camera->Get2DScreenPos(team->m_selectedDarwinianCenter, &pointAtX, &pointAtY);
             g_app->m_renderer->SetupMatricesFor2D();
             m_cursorMoveHere->SetSize(30.0f);
             float rotationAngle = (atanf((posX - pointAtX) / (posY - pointAtY))) * (180 / M_PI);
@@ -1699,7 +1699,7 @@ void GameCursor::Render()
   //
   // Particle effect for selection circle
 
-  if (g_app->m_location && g_app->m_location->GetMyTeam() && g_app->m_location->GetMyTeam()->m_selectionCircleCentre !=
+  if (g_app->m_location && g_app->m_location->GetMyTeam() && g_app->m_location->GetMyTeam()->m_selectionCircleCenter !=
     g_zeroVector)
   {
     Team* team = g_app->m_location->GetMyTeam();
@@ -1709,7 +1709,7 @@ void GameCursor::Render()
       float thisAngle = i / 30.0f * 2.0f * M_PI;
       float predictedCircleRadius = team->m_selectionCircleRadius;
       thisAngle += GetHighResTime() * 0.5f;
-      Vector3 pos = team->m_selectionCircleCentre;
+      Vector3 pos = team->m_selectionCircleCenter;
       Vector3 angle(cosf(thisAngle) * predictedCircleRadius, 0, sinf(thisAngle) * predictedCircleRadius);
 
       Vector3 movement = angle ^ g_upVector;

@@ -35,12 +35,12 @@ Unit::Unit(int troopType, int teamId, int unitId, int numEntities, const Vector3
     m_teamId(teamId),
     m_unitId(unitId),
     m_troopType(troopType),
-    m_centrePos(_pos),
+    m_CenterPos(_pos),
     m_vel(0, 0, 0),
     m_radius(0.0f),
     m_targetDir(1, 0, 0),
     m_attackAccumulator(0.0f),
-    m_accumulatedCentre(0, 0, 0),
+    m_accumulatedCenter(0, 0, 0),
     m_accumulatedRadiusSquared(0.0f),
     m_numAccumulated(0)
 {
@@ -124,7 +124,7 @@ void Unit::AdvanceEntities(int _slice)
   }
 }
 
-bool Unit::IsInView() { return (g_app->m_camera->SphereInViewFrustum(m_centrePos, m_radius)); }
+bool Unit::IsInView() { return (g_app->m_camera->SphereInViewFrustum(m_CenterPos, m_radius)); }
 
 void Unit::Render(float _predictionTime)
 {
@@ -158,13 +158,13 @@ void Unit::Render(float _predictionTime)
 bool Unit::Advance(int _slice)
 {
   //
-  // Maintain our centre and radius values
+  // Maintain our Center and radius values
 
-  Vector3 oldPos = m_centrePos;
-  m_centrePos = m_accumulatedCentre;
+  Vector3 oldPos = m_CenterPos;
+  m_CenterPos = m_accumulatedCenter;
   if (m_numAccumulated != 0)
-    m_centrePos /= m_numAccumulated;
-  m_vel = (m_centrePos - oldPos) / SERVER_ADVANCE_PERIOD;
+    m_CenterPos /= m_numAccumulated;
+  m_vel = (m_CenterPos - oldPos) / SERVER_ADVANCE_PERIOD;
   m_radius = sqrt(m_accumulatedRadiusSquared);
 
   if (m_entities.NumUsed() == 0)
@@ -173,7 +173,7 @@ bool Unit::Advance(int _slice)
     return true;
   }
 
-  m_accumulatedCentre.Zero();
+  m_accumulatedCenter.Zero();
   m_accumulatedRadiusSquared = 0.0;
   m_numAccumulated = 0;
 
@@ -317,15 +317,15 @@ void Unit::Attack(Vector3 pos, bool _withGrenade)
 
 void Unit::UpdateEntityPosition(Vector3 pos, float _radius)
 {
-  m_accumulatedCentre += pos;
+  m_accumulatedCenter += pos;
   ++m_numAccumulated;
 
-  float distanceFromCentre = (pos - m_centrePos).Mag();
-  distanceFromCentre += _radius;
-  float distanceFromCentreSquared = distanceFromCentre * distanceFromCentre;
+  float distanceFromCenter = (pos - m_CenterPos).Mag();
+  distanceFromCenter += _radius;
+  float distanceFromCenterSquared = distanceFromCenter * distanceFromCenter;
 
-  if (distanceFromCentreSquared > m_accumulatedRadiusSquared)
-    m_accumulatedRadiusSquared = distanceFromCentreSquared;
+  if (distanceFromCenterSquared > m_accumulatedRadiusSquared)
+    m_accumulatedRadiusSquared = distanceFromCenterSquared;
 }
 
 Vector3 Unit::GetWayPoint() { return m_wayPoint; }
@@ -456,7 +456,7 @@ void Unit::FollowRoute()
 
   WayPoint* waypoint = route->m_wayPoints.GetData(m_routeWayPointId);
   m_wayPoint = waypoint->GetPos();
-  Vector3 targetVect = m_wayPoint - m_centrePos;
+  Vector3 targetVect = m_wayPoint - m_CenterPos;
 
   if (waypoint->m_type != WayPoint::TypeBuilding && targetVect.Mag() < 10.0f)
   {

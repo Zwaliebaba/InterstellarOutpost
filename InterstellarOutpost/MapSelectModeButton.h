@@ -39,7 +39,7 @@ class MapSelectModeButton : public GameMenuButton
 
         g_editorFont.SetRenderOutline(true);
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_editorFont.DrawText2DCentre(realX + m_w / 2, texY, fontSize, LANGUAGEPHRASE(name));
+        g_editorFont.DrawText2DCenter(realX + m_w / 2, texY, fontSize, LANGUAGEPHRASE(name));
 
         g_editorFont.SetRenderOutline(false);
         /* if( highlighted )
@@ -50,7 +50,7 @@ class MapSelectModeButton : public GameMenuButton
         {
           glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         }
-        g_editorFont.DrawText2DCentre(realX + m_w / 2, texY, fontSize, LANGUAGEPHRASE(name));
+        g_editorFont.DrawText2DCenter(realX + m_w / 2, texY, fontSize, LANGUAGEPHRASE(name));
       }
     }
 };

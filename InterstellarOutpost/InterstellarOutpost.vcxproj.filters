@@ -1,9 +1,6 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup>
-    <Midl Include="MainWindow.idl" />
-  </ItemGroup>
-  <ItemGroup>
     <Image Include="Assets\Wide310x150Logo.scale-200.png">
       <Filter>Assets</Filter>
     </Image>
@@ -1485,9 +1482,6 @@
     <Filter Include="Assets\input\keyboards">
       <UniqueIdentifier>{e5023f18-01ff-4e65-9ee9-069afced62f1}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Assets\Purity">
-      <UniqueIdentifier>{c64bb977-14c2-43af-991c-18d121cacb50}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Assets\Scripts">
       <UniqueIdentifier>{d2bf77b4-5277-44e8-8e3c-f3ce67d382d1}</UniqueIdentifier>
     </Filter>
@@ -2478,9 +2472,6 @@
     <ClCompile Include="pch.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assets\betatesters.txt">
-      <Filter>Assets</Filter>
-    </Text>
     <Text Include="Assets\default_preferences.txt">
       <Filter>Assets</Filter>
     </Text>
@@ -2497,12 +2488,6 @@
       <Filter>Assets</Filter>
     </Text>
     <Text Include="Assets\multiwinia.txt">
-      <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\multiwinia_betatesters.txt">
-      <Filter>Assets</Filter>
-    </Text>
-    <Text Include="Assets\multiwinia-testbed.txt">
       <Filter>Assets</Filter>
     </Text>
     <Text Include="Assets\sounds.txt">
@@ -2939,15 +2924,6 @@
     </Text>
     <Text Include="Assets\Scripts\yard_primary3.txt">
       <Filter>Assets\Scripts</Filter>
-    </Text>
-    <Text Include="Assets\Purity\game.txt">
-      <Filter>Assets\Purity</Filter>
-    </Text>
-    <Text Include="Assets\Purity\map_mine.txt">
-      <Filter>Assets\Purity</Filter>
-    </Text>
-    <Text Include="Assets\Purity\mission_mine_enable.txt">
-      <Filter>Assets\Purity</Filter>
     </Text>
   </ItemGroup>
   <ItemGroup>

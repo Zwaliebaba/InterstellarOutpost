@@ -27,7 +27,7 @@ class TrunkPort : public Building
     void Render(float predictionTime) override;
     void RenderAlphas(float predictionTime) override;
 
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
 
     void ReprogramComplete() override;
     bool PopulationLocked();

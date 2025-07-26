@@ -368,11 +368,11 @@ void RocketStatusPanel::Render()
 
       glColor4ub(captionColour.a, captionColour.a, captionColour.a, 0);
       g_titleFont.SetRenderOutline(true);
-      g_titleFont.DrawText2DCentre(m_x + m_w / 2, mainCaptionY, mainCaptionH, *thisString);
+      g_titleFont.DrawText2DCenter(m_x + m_w / 2, mainCaptionY, mainCaptionH, *thisString);
 
       glColor4ubv(captionColour.GetData());
       g_titleFont.SetRenderOutline(false);
-      g_titleFont.DrawText2DCentre(m_x + m_w / 2, mainCaptionY, mainCaptionH, *thisString);
+      g_titleFont.DrawText2DCenter(m_x + m_w / 2, mainCaptionY, mainCaptionH, *thisString);
 
       mainCaptionY += mainCaptionH;
       mainCaptionY += mainCaptionG;

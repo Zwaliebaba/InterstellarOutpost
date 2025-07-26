@@ -328,7 +328,7 @@ void SporeGenerator::Render(float _predictionTime)
 
   //    RenderArrow( m_pos, m_pos+m_front*20.0, 1.0 );
   //    RenderArrow( m_pos, m_targetPos, 2.0 );
-  //    g_editorFont.DrawText3DCentre( m_pos+Vector3(0,50,0), 10.0, "%d", (int) m_stats[StatHealth] );
+  //    g_editorFont.DrawText3DCenter( m_pos+Vector3(0,50,0), 10.0, "%d", (int) m_stats[StatHealth] );
 
   auto entityFront = Vector3(0, 0, 1);
   Vector3 entityUp = g_upVector;
@@ -422,7 +422,7 @@ void SporeGenerator::Render(float _predictionTime)
   EndRenderShadow();
 }
 
-bool SporeGenerator::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_centrePos, m_radius); }
+bool SporeGenerator::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_CenterPos, m_radius); }
 
 bool SporeGenerator::RenderPixelEffect(float _predictionTime)
 {

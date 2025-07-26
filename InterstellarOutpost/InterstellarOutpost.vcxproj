@@ -1284,7 +1284,6 @@
     <ClCompile Include="water_reflection.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assets\betatesters.txt" />
     <Text Include="Assets\default_preferences.txt" />
     <Text Include="Assets\effects.txt" />
     <Text Include="Assets\game.txt" />
@@ -1391,12 +1390,7 @@
     <Text Include="Assets\levels\mp_tankbattle_3P.txt" />
     <Text Include="Assets\levels\mp_tankbattle_4P.txt" />
     <Text Include="Assets\locations.txt" />
-    <Text Include="Assets\multiwinia-testbed.txt" />
     <Text Include="Assets\multiwinia.txt" />
-    <Text Include="Assets\multiwinia_betatesters.txt" />
-    <Text Include="Assets\Purity\game.txt" />
-    <Text Include="Assets\Purity\map_mine.txt" />
-    <Text Include="Assets\Purity\mission_mine_enable.txt" />
     <Text Include="Assets\Scripts\attractmode.txt" />
     <Text Include="Assets\Scripts\biospherealpha_primary.txt" />
     <Text Include="Assets\Scripts\biosphere_intro.txt" />

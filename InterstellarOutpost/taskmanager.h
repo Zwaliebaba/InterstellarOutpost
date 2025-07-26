@@ -92,7 +92,7 @@ class Task
 class TaskTargetArea
 {
   public:
-    Vector3 m_centre;
+    Vector3 m_Center;
     float m_radius;
     bool m_stationary;
 };

@@ -33,7 +33,7 @@ ResearchItem::ResearchItem()
     m_researchType(-1),
     m_level(1),
     m_inLibrary(false),
-    m_percentResearchedSmooth(0.0f)
+    m_perCentersearchedSmooth(0.0f)
 {
   m_type = TypeResearchItem;
   m_researchType = GlobalResearch::TypeEngineer;
@@ -65,8 +65,8 @@ void ResearchItem::SetDetail(int _detail)
   m_pos.y += 20.0;
 
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
-  m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(mat);
+  m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 }
 
 bool ResearchItem::Advance()
@@ -78,7 +78,7 @@ bool ResearchItem::Advance()
     m_vel *= (1.0 - SERVER_ADVANCE_PERIOD * 0.5);
 
     Matrix34 mat(m_front, g_upVector, m_pos);
-    m_centrePos = m_shape->CalculateCentre(mat);
+    m_CenterPos = m_shape->CalculateCenter(mat);
   }
   else
     m_vel.Zero();
@@ -149,8 +149,8 @@ void ResearchItem::Render(float _predictionTime)
 
   if (g_app->m_editing && m_researchType != -1)
   {
-    g_gameFont.DrawText3DCentre(predictedPos + Vector3(0, 25, 0), 5, GlobalResearch::GetTypeName(m_researchType));
-    g_gameFont.DrawText3DCentre(predictedPos + Vector3(0, 20, 0), 5, "%2.2", m_reprogrammed);
+    g_gameFont.DrawText3DCenter(predictedPos + Vector3(0, 25, 0), 5, GlobalResearch::GetTypeName(m_researchType));
+    g_gameFont.DrawText3DCenter(predictedPos + Vector3(0, 20, 0), 5, "%2.2", m_reprogrammed);
   }
 }
 
@@ -180,7 +180,7 @@ void ResearchItem::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos.x += sin(timeIndex + i) * i * 0.3;
     pos.y += cos(timeIndex + i) * sin(i * 10) * 5;
     pos.z += cos(timeIndex + i) * i * 0.3;
@@ -221,7 +221,7 @@ void ResearchItem::RenderAlphas(float _predictionTime)
 
     for (int i = 0; i < numStars; ++i)
     {
-      Vector3 pos = m_centrePos;
+      Vector3 pos = m_CenterPos;
       pos.x += sin(timeIndex + i) * i * 0.3;
       pos.y += (cos(timeIndex + i) * cos(i * 10) * 2);
       pos.z += cos(timeIndex + i) * i * 0.3;

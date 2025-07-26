@@ -122,15 +122,15 @@ void Building::Initialise(Building* _template)
   if (m_shape)
   {
     Matrix34 mat(m_front, m_up, m_pos);
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 
     SetShapeLights(m_shape->m_rootFragment);
     SetShapePorts(m_shape->m_rootFragment);
   }
   else
   {
-    m_centrePos = m_pos;
+    m_CenterPos = m_pos;
     m_radius = 13.0;
   }
 
@@ -148,15 +148,15 @@ void Building::SetDetail(int _detail)
   if (m_shape)
   {
     Matrix34 mat(m_front, m_up, m_pos);
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 
     m_ports.EmptyAndDelete();
     SetShapePorts(m_shape->m_rootFragment);
   }
   else
   {
-    m_centrePos = m_pos;
+    m_CenterPos = m_pos;
     m_radius = 13.0;
   }
 }
@@ -282,9 +282,9 @@ Vector3 Building::PushFromBuilding(const Vector3& pos, float _radius)
   return result;
 }
 
-bool Building::IsInView() { return (g_app->m_camera->SphereInViewFrustum(m_centrePos, m_radius)); }
+bool Building::IsInView() { return (g_app->m_camera->SphereInViewFrustum(m_CenterPos, m_radius)); }
 
-bool Building::PerformDepthSort(Vector3& _centrePos) { return false; }
+bool Building::PerformDepthSort(Vector3& _CenterPos) { return false; }
 
 void Building::Render(float predictionTime)
 {
@@ -310,15 +310,6 @@ void Building::RenderAlphas(float predictionTime)
 {
   RenderLights();
   RenderPorts();
-
-  //RenderHitCheck();
-  //RenderSphere(m_pos, 300);		
-
-  //	if (m_shape)
-  //	{
-  //		Matrix34 mat(m_front, g_upVector, m_pos);
-  //		m_shape->RenderMarkers(mat);
-  //	}
 }
 
 void Building::RenderLights()
@@ -384,7 +375,6 @@ void Building::EvaluatePorts()
   for (int i = 0; i < GetNumPorts(); ++i)
   {
     BuildingPort* port = m_ports[i];
-    //port->m_mat = port->m_marker->GetWorldMatrix(buildingMat);
     port->m_occupant.SetInvalid();
 
     //
@@ -491,38 +481,6 @@ void Building::RenderPorts()
   }
 
   END_PROFILE("RenderPorts");
-}
-
-void Building::RenderHitCheck()
-{
-#ifdef DEBUG_RENDER_ENABLED
-  if (m_shape)
-  {
-    Matrix34 mat(m_front, m_up, m_pos);
-    m_shape->RenderHitCheck(mat);
-  }
-  else
-    RenderSphere(m_pos, m_radius);
-#endif
-}
-
-void Building::RenderLink()
-{
-#ifdef DEBUG_RENDER_ENABLED
-  int buildingId = GetBuildingLink();
-  if (buildingId != -1)
-  {
-    Building* linkBuilding = g_app->m_location->GetBuilding(buildingId);
-    if (linkBuilding)
-    {
-      Vector3 start = m_pos;
-      start.y += 10.0;
-      Vector3 end = linkBuilding->m_pos;
-      end.y += 10.0;
-      RenderArrow(start, end, 6.0, RGBAColour(255, 0, 255));
-    }
-  }
-#endif
 }
 
 void Building::Damage(float _damage) { g_app->m_soundSystem->TriggerBuildingEvent(this, "Damage"); }
@@ -1077,10 +1035,10 @@ char* Building::LogState(const char* _message)
 
   static char buf1[32], buf2[32], buf3[32], buf4[32], buf5[32], buf6[32], buf7[32];
 
-  sprintf(s_result, "%sBUILDING Type[%s] Id[%d] pos[%s,%s,%s], vel[%s] front[%s] centre[%s], radius[%s]",
+  sprintf(s_result, "%sBUILDING Type[%s] Id[%d] pos[%s,%s,%s], vel[%s] front[%s] Center[%s], radius[%s]",
           (_message) ? _message : "", GetTypeName(m_type), m_id.GetUniqueId(), HashDouble(m_pos.x, buf1), HashDouble(m_pos.y, buf2),
           HashDouble(m_pos.z, buf3), HashDouble(m_vel.x + m_vel.y + m_vel.z, buf4),
-          HashDouble(m_front.x + m_front.y + m_front.z, buf5), HashDouble(m_centrePos.x + m_centrePos.y + m_centrePos.z, buf6),
+          HashDouble(m_front.x + m_front.y + m_front.z, buf5), HashDouble(m_CenterPos.x + m_CenterPos.y + m_CenterPos.z, buf6),
           HashDouble(m_radius, buf7));
 
   return s_result;

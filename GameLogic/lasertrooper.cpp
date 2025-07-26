@@ -6,7 +6,7 @@
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
-#include "gametimer.h"
+
 #include "location.h"
 #include "team.h"
 #include "unit.h"

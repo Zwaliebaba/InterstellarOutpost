@@ -119,7 +119,7 @@ class MenuCloseButton : public GameMenuButton
         if (m_centered)
           xPos += m_w / 2.0f;
 
-        auto iconCentre = Vector2(xPos, yPos);
+        auto iconCenter = Vector2(xPos, yPos);
 
         // Render the icon
 
@@ -133,13 +133,13 @@ class MenuCloseButton : public GameMenuButton
 
         glBegin(GL_QUADS);
         glTexCoord2i(0, 1);
-        glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+        glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
         glTexCoord2i(1, 1);
-        glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+        glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
         glTexCoord2i(1, 0);
-        glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+        glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
         glTexCoord2i(0, 0);
-        glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+        glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
         glEnd();
 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

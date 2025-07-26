@@ -631,7 +631,7 @@ void TextRenderer::DrawText2DSimple(float _x, float _y, float _size, const Unico
 
 // Draw the text, justified depending on the _xJustification parameter. 
 //		_xJustification < 0		Right justified text
-//	    _xJustification == 0	Centred text
+//	    _xJustification == 0	Centerd text
 //		_xJustification > 0		Left justified text
 void TextRenderer::DrawText2DJustified(float _x, float _y, float _size, int _xJustification, const char* _text, ...)
 {
@@ -651,7 +651,7 @@ void TextRenderer::DrawText2DJustified(float _x, float _y, float _size, int _xJu
     if (_xJustification < 0)
       DrawText2DSimple(_x - width, _y, _size, u);	// Right Justification
     else
-      DrawText2DSimple(_x - width / 2, _y, _size, u);	// Centre
+      DrawText2DSimple(_x - width / 2, _y, _size, u);	// Center
   }
 }
 
@@ -666,7 +666,7 @@ void TextRenderer::DrawText2DJustified(float _x, float _y, float _size, int _xJu
     if (_xJustification < 0)
       DrawText2DSimple(_x - width, _y, _size, _text);	// Right Justification
     else
-      DrawText2DSimple(_x - width / 2, _y, _size, _text);	// Centre
+      DrawText2DSimple(_x - width / 2, _y, _size, _text);	// Center
   }
 }
 
@@ -705,7 +705,7 @@ void TextRenderer::DrawText2DRight(float _x, float _y, float _size, const Unicod
   DrawText2DSimple(_x - width, _y, _size, _text);
 }
 
-void TextRenderer::DrawText2DCentre(float _x, float _y, float _size, const char* _text, ...)
+void TextRenderer::DrawText2DCenter(float _x, float _y, float _size, const char* _text, ...)
 {
   char buf[512];
   va_list ap;
@@ -718,7 +718,7 @@ void TextRenderer::DrawText2DCentre(float _x, float _y, float _size, const char*
   DrawText2DSimple(_x - width / 2, _y, _size, u);
 }
 
-void TextRenderer::DrawText2DCentre(float _x, float _y, float _size, const UnicodeString& _text)
+void TextRenderer::DrawText2DCenter(float _x, float _y, float _size, const UnicodeString& _text)
 {
   float width = GetTextWidthReal(_text, _size);
 
@@ -949,7 +949,7 @@ void TextRenderer::DrawText3D(const Vector3& _pos, float _size, const UnicodeStr
   DrawText3DSimple(_pos, _size, _text);
 }
 
-void TextRenderer::DrawText3DCentre(const Vector3& _pos, float _size, const char* _text, ...)
+void TextRenderer::DrawText3DCenter(const Vector3& _pos, float _size, const char* _text, ...)
 {
   char buf[512];
   va_list ap;
@@ -972,7 +972,7 @@ void TextRenderer::DrawText3DCentre(const Vector3& _pos, float _size, const char
   DrawText3DSimple(pos, _size, u);
 }
 
-void TextRenderer::DrawText3DCentre(const Vector3& _pos, float _size, const UnicodeString& _text)
+void TextRenderer::DrawText3DCenter(const Vector3& _pos, float _size, const UnicodeString& _text)
 {
   WCHAR buf[512];
   swprintf(buf, sizeof(buf) / sizeof(WCHAR), _text.m_unicodestring);

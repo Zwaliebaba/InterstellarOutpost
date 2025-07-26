@@ -73,8 +73,6 @@ class AI : public Entity
     static int FindNearestTarget(const Vector3& _fromPos, bool _evaluateCliffs = true, bool _allowSteepDownhill = false);
     int FindTargetBuilding(int _fromTargetId, int _fromTeamId);
 
-    void Render(float _predictionTime) override;
-
     int SearchForOfficers(Vector3 _pos, float _range, bool _ignoreGotoOfficers = false, bool _gotoOnly = false);
 
     static AI* s_ai[NUM_TEAMS];
@@ -182,7 +180,6 @@ class AISpawnPoint : public Building
 
     void Initialise(Building* _template) override;
     bool Advance() override;
-    void RenderAlphas(float _predictionTime) override;
 
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;

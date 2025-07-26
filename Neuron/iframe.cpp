@@ -89,7 +89,7 @@ void WriteTag(std::ostream& _output, const char* _tag) { _output.write(_tag, str
 class IFrameEntity
 {
   public:
-    Vector3 m_pos, m_vel, m_front, m_up, m_centre;
+    Vector3 m_pos, m_vel, m_front, m_up, m_Center;
     float m_radius;
     WorldObjectId m_id;
 
@@ -102,7 +102,7 @@ struct IFrameUnit
   ~IFrameUnit() { m_entities.EmptyAndDelete(); }
 
   WorldObjectId m_id;
-  Vector3 m_centrePos;
+  Vector3 m_CenterPos;
   DArray<IFrameEntity*> m_entities;
 };
 
@@ -129,13 +129,13 @@ struct IFrameWorld
 
 bool Different(const IFrameEntity& _a, const IFrameEntity& _b)
 {
-  return !(_a.m_pos == _b.m_pos && _a.m_vel == _b.m_vel && _a.m_front == _b.m_front && _a.m_up == _b.m_up && _a.m_centre == _b.
-    m_centre && _a.m_radius == _b.m_radius);
+  return !(_a.m_pos == _b.m_pos && _a.m_vel == _b.m_vel && _a.m_front == _b.m_front && _a.m_up == _b.m_up && _a.m_Center == _b.
+    m_Center && _a.m_radius == _b.m_radius);
 }
 
 bool Different(const IFrameUnit& _a, const IFrameUnit& _b)
 {
-  if (!(_a.m_centrePos == _b.m_centrePos && _a.m_entities.Size() == _b.m_entities.Size()))
+  if (!(_a.m_CenterPos == _b.m_CenterPos && _a.m_entities.Size() == _b.m_entities.Size()))
     return true;
 
   int entitiesSize = _a.m_entities.Size();
@@ -187,7 +187,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
           auto unit = new IFrameUnit;
           units.PutData(unit, u);
 
-          ReadNetworkValue(_input, unit->m_centrePos);
+          ReadNetworkValue(_input, unit->m_CenterPos);
 
           int entitiesSize;
           ReadNetworkValue(_input, entitiesSize);
@@ -314,7 +314,7 @@ void ReadIFrameData(std::istream& _input, IFrameWorld& _world)
 
       ReadNetworkValue(_input, building->m_front);
       ReadNetworkValue(_input, building->m_up);
-      ReadNetworkValue(_input, building->m_centre);
+      ReadNetworkValue(_input, building->m_Center);
     }
   }
 
@@ -374,12 +374,12 @@ void CompareEntities(IFrameEntity* _a, IFrameEntity* _b, char* _description)
 {
   sprintf(_description, "%s%s%s%s%s%s", (_a->m_pos != _b->m_pos ? "[POS]" : ""), (_a->m_vel != _b->m_vel ? "[VEL]" : ""),
           (_a->m_front != _b->m_front ? "[FRONT]" : ""), (_a->m_up != _b->m_up ? "[UP]" : ""),
-          (_a->m_centre != _b->m_centre ? "[CENTRE]" : ""), (_a->m_radius != _b->m_radius ? "[RADIUS]" : ""));
+          (_a->m_Center != _b->m_Center ? "[Center]" : ""), (_a->m_radius != _b->m_radius ? "[RADIUS]" : ""));
 }
 
 void CompareUnits(IFrameUnit* _a, IFrameUnit* _b, int _numEntityDiffs, char* _description)
 {
-  int n = sprintf(_description, "%s", (_a->m_centrePos != _b->m_centrePos ? "[CENTREPOS]" : ""));
+  int n = sprintf(_description, "%s", (_a->m_CenterPos != _b->m_CenterPos ? "[CenterPOS]" : ""));
 
   if (n != -1)
     _description += n;
@@ -431,13 +431,13 @@ int DiffUnits(const char* _name, DArray<IFrameUnit*>& _a, DArray<IFrameUnit*>& _
   for (int u = 0; u < onlyInA.Size(); u++)
   {
     IFrameUnit* unit = _a[onlyInA.GetData(u)];
-    _differences.PutDataAtEnd(new SyncDiff(unit->m_id, unit->m_centrePos, _colour, _name, "Local only"));
+    _differences.PutDataAtEnd(new SyncDiff(unit->m_id, unit->m_CenterPos, _colour, _name, "Local only"));
   }
 
   for (int u = 0; u < onlyInB.Size(); u++)
   {
     IFrameUnit* unit = _b[onlyInB.GetData(u)];
-    _differences.PutDataAtEnd(new SyncDiff(unit->m_id, unit->m_centrePos, _colour, _name, "Remote only"));
+    _differences.PutDataAtEnd(new SyncDiff(unit->m_id, unit->m_CenterPos, _colour, _name, "Remote only"));
   }
 
   for (int e = 0; e < different.Size(); e++)
@@ -451,7 +451,7 @@ int DiffUnits(const char* _name, DArray<IFrameUnit*>& _a, DArray<IFrameUnit*>& _
 
     char description[1024];
     CompareUnits(unitA, unitB, numEntityDiffs, description);
-    _differences.PutDataAtEnd(new SyncDiff(unitA->m_id, unitA->m_centrePos, _colour, _name, description));
+    _differences.PutDataAtEnd(new SyncDiff(unitA->m_id, unitA->m_CenterPos, _colour, _name, description));
   }
 
   return numDiffs;

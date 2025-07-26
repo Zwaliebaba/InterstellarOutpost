@@ -159,12 +159,12 @@ void ControlStation::RenderPorts()
   glEnable(GL_CULL_FACE);
 }
 
-bool ControlStation::PerformDepthSort(Vector3& _centrePos)
+bool ControlStation::PerformDepthSort(Vector3& _CenterPos)
 {
   if (m_pulseBombId != -1)
     return false;
 
-  _centrePos = m_centrePos;
+  _CenterPos = m_CenterPos;
   return true;
 }
 
@@ -183,7 +183,7 @@ void ControlStation::RenderAlphas(float _predictionTime)
     Matrix34 mat(m_front, m_up, m_pos);
     Vector3 fromPos = marker->GetWorldMatrix(mat).pos;
 
-    Vector3 targetPos = target->m_centrePos + g_upVector * 100;
+    Vector3 targetPos = target->m_CenterPos + g_upVector * 100;
 
     RGBAColour teamColour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
     glColor4ubv(teamColour.GetData());

@@ -14,7 +14,7 @@
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
-#include "gametimer.h"
+
 #include "globals.h"
 #include "location.h"
 #include "particle_system.h"
@@ -35,7 +35,7 @@ bool ViriiUnit::Advance(int _slice)
 {
   float searchRadius = m_radius + VIRII_MAXSEARCHRANGE;
 
-  m_enemiesFound = g_app->m_location->m_entityGrid->AreEnemiesPresent(m_centrePos.x, m_centrePos.z, searchRadius, m_teamId);
+  m_enemiesFound = g_app->m_location->m_entityGrid->AreEnemiesPresent(m_CenterPos.x, m_CenterPos.z, searchRadius, m_teamId);
 
   return Unit::Advance(_slice);
 }
@@ -68,7 +68,7 @@ void ViriiUnit::Render(float _predictionTime)
     viriiDetail = 4;
   else
   {
-    float rangeToCam = (m_centrePos - g_app->m_camera->GetPos()).Mag();
+    float rangeToCam = (m_CenterPos - g_app->m_camera->GetPos()).Mag();
     if (entityDetail == 1 && rangeToCam > 1000.0)
       viriiDetail = 2;
     else if (entityDetail == 2 && rangeToCam > 1000.0)
@@ -787,19 +787,19 @@ bool Virii::AdvanceDead()
 
 bool Virii::IsInView()
 {
-  Vector3 centrePos = m_pos;
+  Vector3 CenterPos = m_pos;
   float radiusSqd = 0.0;
 
   for (int i = 0; i < m_positionHistory.Size(); ++i)
   {
     Vector3 pos = m_positionHistory[i]->m_pos;
-    float distance = (pos - centrePos).MagSquared();
+    float distance = (pos - CenterPos).MagSquared();
     if (distance > radiusSqd)
       radiusSqd = distance;
   }
 
   float radius = sqrt(radiusSqd);
-  return g_app->m_camera->SphereInViewFrustum(centrePos, radius);
+  return g_app->m_camera->SphereInViewFrustum(CenterPos, radius);
 }
 
 void Virii::Render(float predictionTime, int teamId, int _detail)

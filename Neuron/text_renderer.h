@@ -80,8 +80,8 @@ class TextRenderer
     void DrawText2DRight(float _x, float _y, float _size, const char* _text, ...);	// Like above but with right justify
     void DrawText2DRight(float _x, float _y, float _size, const UnicodeString& _text);
 
-    void DrawText2DCentre(float _x, float _y, float _size, const char* _text, ...);	// Like above but with centre justify
-    void DrawText2DCentre(float _x, float _y, float _size, const UnicodeString& _text);
+    void DrawText2DCenter(float _x, float _y, float _size, const char* _text, ...);	// Like above but with Center justify
+    void DrawText2DCenter(float _x, float _y, float _size, const UnicodeString& _text);
 
     void DrawText2DJustified(float _x, float _y, float _size, int _xJustification, const char* _text,
                              ...);	// Like above but with variable justification
@@ -99,8 +99,8 @@ class TextRenderer
     void DrawText3D(const Vector3& _pos, float _size, const char* _text, ...);
     void DrawText3D(const Vector3& _pos, float _size, const UnicodeString& _text);
 
-    void DrawText3DCentre(const Vector3& _pos, float _size, const char* _text, ...);
-    void DrawText3DCentre(const Vector3& _pos, float _size, const UnicodeString& _text);
+    void DrawText3DCenter(const Vector3& _pos, float _size, const char* _text, ...);
+    void DrawText3DCenter(const Vector3& _pos, float _size, const UnicodeString& _text);
 
     void DrawText3DRight(const Vector3& _pos, float _size, const char* _text, ...);
     void DrawText3DRight(const Vector3& _pos, float _size, const UnicodeString& _text);

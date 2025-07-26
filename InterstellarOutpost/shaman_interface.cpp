@@ -134,11 +134,11 @@ void ShamanInterface::Render()
 
     glColor4f( 1.0, 1.0, 1.0, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre( x, y, 20.0, time );
+    g_gameFont.DrawText2DCenter( x, y, 20.0, time );
     
     g_gameFont.SetRenderOutline(false);
     glColor4f( 1.0, 1.0, 1.0, 1.0 );
-    g_gameFont.DrawText2DCentre( x, y, 20.0, time );
+    g_gameFont.DrawText2DCenter( x, y, 20.0, time );
   }*/
 
   g_gameFont.EndText2D();
@@ -209,7 +209,7 @@ void ShamanInterface::RenderEggs()
   int queueId = -1;
   bool renderedCurrentSummon = false;
 
-  auto iconCentre = Vector2(x, y);
+  auto iconCenter = Vector2(x, y);
 
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/shaman_shadow.bmp"));
@@ -218,13 +218,13 @@ void ShamanInterface::RenderEggs()
   glColor4f(m_alpha, m_alpha, m_alpha, 0.0);
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y + shadowSize / 2);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y + shadowSize / 2);
   glEnd();
 
   int entityId = shaman->GetSummonType();
@@ -241,13 +241,13 @@ void ShamanInterface::RenderEggs()
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
     glEnd();
   }
 
@@ -259,7 +259,7 @@ void ShamanInterface::RenderSelectionIcon()
 {
   int x, y;
   GetIconPos(0, &x, &y, false);
-  Vector2 iconCentre(x, y);
+  Vector2 iconCenter(x, y);
 
   int iconSize = 130;
   float shadowSize = iconSize;
@@ -274,13 +274,13 @@ void ShamanInterface::RenderSelectionIcon()
   glColor4f(m_alpha, m_alpha, m_alpha, 0.0);
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y + shadowSize / 2);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y + shadowSize / 2);
   glEnd();
 
   char bmpFilename[256];
@@ -295,13 +295,13 @@ void ShamanInterface::RenderSelectionIcon()
 
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+  glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+  glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+  glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+  glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
   glEnd();
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -478,8 +478,8 @@ void ShamanIcon::Render(float _alpha)
 
   int x, y;
   g_app->m_shamanInterface->GetIconPos(m_iconId, &x, &y);
-  auto iconCentre = Vector2(x, y);
-  //    Vector2 iconCentre = Vector2(m_screenPos.x, m_screenPos.y);
+  auto iconCenter = Vector2(x, y);
+  //    Vector2 iconCenter = Vector2(m_screenPos.x, m_screenPos.y);
 
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/shaman_shadow.bmp"));
@@ -488,13 +488,13 @@ void ShamanIcon::Render(float _alpha)
   glColor4f(_alpha, _alpha, _alpha, 0.0);
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y - shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y - shadowSize / 2);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x + shadowSize / 2, iconCenter.y + shadowSize / 2);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - shadowSize / 2, iconCentre.y + shadowSize / 2);
+  glVertex2f(iconCenter.x - shadowSize / 2, iconCenter.y + shadowSize / 2);
   glEnd();
 
   char bmpFilename[256];
@@ -514,13 +514,13 @@ void ShamanIcon::Render(float _alpha)
 
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+  glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+  glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+  glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+  glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
   glEnd();
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

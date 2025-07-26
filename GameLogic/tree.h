@@ -13,7 +13,7 @@ class Tree : public Building
     void GenerateLeaves();
     void GenerateBranches();
 
-    Vector3 m_hitcheckCentre;
+    Vector3 m_hitcheckCenter;
     float m_hitcheckRadius;
     int m_numLeafs;
 
@@ -59,9 +59,8 @@ class Tree : public Building
     void Generate();
     void Render(float _predictionTime) override;
     void RenderAlphas(float _predictionTime) override;
-    void RenderHitCheck() override;
 
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
 
     void Damage(float _damage) override;
     void SetFireAmount(float _amount);

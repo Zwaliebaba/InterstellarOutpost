@@ -23,7 +23,6 @@
 #include "multiwinia.h"
 #include "ogl_extensions.h"
 #include "particle_system.h"
-#include "persisting_debug_render.h"
 #include "preferences.h"
 #include "profiler.h"
 #include "resource.h"
@@ -380,12 +379,12 @@ void Renderer::RenderPaused()
   // Black Background
   font.SetRenderOutline(true);
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-  font.DrawText2DCentre(x, y, 80, msg);
+  font.DrawText2DCenter(x, y, 80, msg);
 
   // White Foreground
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   font.SetRenderOutline(false);
-  font.DrawText2DCentre(x, y, 80, msg);
+  font.DrawText2DCenter(x, y, 80, msg);
 
   font.EndText2D();
 }
@@ -457,10 +456,6 @@ void Renderer::RenderFrame(bool withFlip)
   g_app->m_camera->Render();
   g_app->m_taskManagerInterface->Render();
 
-#ifdef DEBUG_RENDER_ENABLED
-  g_debugRenderer.Render();
-#endif
-
   g_editorFont.BeginText2D();
 
   if (!IsFirsttimeSequencing())
@@ -527,8 +522,8 @@ void Renderer::RenderFrame(bool withFlip)
 
   if (g_app->m_editing)
   {
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 10, 17, "= EDITOR ENABLED =");
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 27, 11, "BaseDir : %s", g_app->m_resource->GetBaseDirectory());
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 10, 17, "= EDITOR ENABLED =");
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 27, 11, "BaseDir : %s", g_app->m_resource->GetBaseDirectory());
 
     if (g_app->m_locationId != -1)
     {
@@ -546,11 +541,11 @@ void Renderer::RenderFrame(bool withFlip)
   {
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 130, 30, LANGUAGEPHRASE("multiwinia_error_syncerror"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 130, 30, LANGUAGEPHRASE("multiwinia_error_syncerror"));
 
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
     g_gameFont.SetRenderOutline(false);
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 130, 30, LANGUAGEPHRASE("multiwinia_error_syncerror"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 130, 30, LANGUAGEPHRASE("multiwinia_error_syncerror"));
   }
 
   if ((g_app->m_location || g_app->m_atLobby) && !g_app->m_editing && !g_app->IsSinglePlayer() && g_app->m_clientToServer->
@@ -561,11 +556,11 @@ void Renderer::RenderFrame(bool withFlip)
 
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 170, 30, LANGUAGEPHRASE("multiwinia_error_lostconnection"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 170, 30, LANGUAGEPHRASE("multiwinia_error_lostconnection"));
 
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
     g_gameFont.SetRenderOutline(false);
-    g_gameFont.DrawText2DCentre(m_screenW / 2, 170, 30, LANGUAGEPHRASE("multiwinia_error_lostconnection"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, 170, 30, LANGUAGEPHRASE("multiwinia_error_lostconnection"));
   }
 
   if (g_app->m_startSequence)
@@ -643,10 +638,10 @@ void Renderer::RenderFrame(bool withFlip)
     g_gameFont.SetRenderOutline(true);
     glColor4f(alpha, alpha, alpha, 0.0f);
 
-    g_gameFont.DrawText2DCentre(m_screenW / 2, m_screenH * 0.8f, textSize, LANGUAGEPHRASE("launchpad_logo_1"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, m_screenH * 0.8f, textSize, LANGUAGEPHRASE("launchpad_logo_1"));
     g_gameFont.SetRenderOutline(false);
     glColor4f(1.0f, 1.0f, 1.0f, alpha);
-    g_gameFont.DrawText2DCentre(m_screenW / 2, m_screenH * 0.8f, textSize, LANGUAGEPHRASE("launchpad_logo_1"));
+    g_gameFont.DrawText2DCenter(m_screenW / 2, m_screenH * 0.8f, textSize, LANGUAGEPHRASE("launchpad_logo_1"));
   }
 
   g_editorFont.EndText2D();
@@ -1052,7 +1047,7 @@ void Renderer::PreRenderPixelEffect()
           {
             if (unit->IsInView())
             {
-              float distance = (unit->m_centrePos - camPos).Mag();
+              float distance = (unit->m_CenterPos - camPos).Mag();
               if (distance < cutoff)
               {
                 for (int j = 0; j < unit->m_entities.Size(); ++j)
@@ -1115,7 +1110,7 @@ void Renderer::PreRenderPixelEffect()
     if (g_app->m_location->m_buildings.ValidIndex(i))
     {
       Building* building = g_app->m_location->m_buildings[i];
-      float distance = (building->m_centrePos - camPos).Mag();
+      float distance = (building->m_CenterPos - camPos).Mag();
       if (distance < cutoff)
       {
         bool rendered = building->RenderPixelEffect(g_predictionTime);
@@ -1356,7 +1351,7 @@ void Renderer::ApplyPixelEffect()
         const float dist = m_pixelEffectGrid[x][blah];
         if (dist < 1e9)
         {
-          g_editorFont.DrawText2DCentre(static_cast<float>(x) * scaleX + offsetX, static_cast<float>(y) * scaleY + offsetY, 12,
+          g_editorFont.DrawText2DCenter(static_cast<float>(x) * scaleX + offsetX, static_cast<float>(y) * scaleY + offsetY, 12,
                                         "%.0f", dist);
         }
       }
@@ -1448,11 +1443,11 @@ void Renderer::RasteriseSphere(const Vector3& _pos, float _radius)
 {
   const float screenToGridFactor = static_cast<float>(PIXEL_EFFECT_GRID_RES) / static_cast<float>(m_screenW);
   Camera* cam = g_app->m_camera;
-  Vector3 centre;
+  Vector3 Center;
   Vector3 topLeft;
   Vector3 bottomRight;
   const Vector3 camUpRight = (cam->GetRight() + cam->GetUp()) * _radius;
-  Get2DScreenPos(_pos, &centre);
+  Get2DScreenPos(_pos, &Center);
   Get2DScreenPos(_pos + camUpRight, &topLeft);
   Get2DScreenPos(_pos - camUpRight, &bottomRight);
 
@@ -1466,7 +1461,7 @@ void Renderer::RasteriseSphere(const Vector3& _pos, float _radius)
   clamp(y1, 0, PIXEL_EFFECT_GRID_RES);
   clamp(y2, 0, PIXEL_EFFECT_GRID_RES);
 
-  const float nearestZ = centre.z - _radius;
+  const float nearestZ = Center.z - _radius;
 
   for (int y = y1; y < y2; ++y)
   {
@@ -1482,7 +1477,7 @@ void Renderer::MarkUsedCells(const ShapeFragment* _frag, const Matrix34& _transf
 {
 #if USE_PIXEL_EFFECT_GRID_OPTIMISATION
   Matrix34 total = _frag->m_transform * _transform;
-  Vector3 worldPos = _frag->m_centre * total;
+  Vector3 worldPos = _frag->m_Center * total;
 
   // Return early if this shape fragment isn't on the screen
   {

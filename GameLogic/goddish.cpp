@@ -79,7 +79,7 @@ void GodDish::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos.x += sin(timeIndex + i) * i * 1.7;
     pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
     pos.z += cos(timeIndex + i) * i * 1.7;
@@ -113,7 +113,7 @@ void GodDish::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < numStars; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos.x += sin(timeIndex + i) * i * 1.7;
     pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
     pos.z += cos(timeIndex + i) * i * 1.7;

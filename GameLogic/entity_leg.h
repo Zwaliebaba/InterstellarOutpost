@@ -1,6 +1,7 @@
 #ifndef INCLUDED_ENTITY_LEG_H
 #define INCLUDED_ENTITY_LEG_H
 
+#include "shape.h"
 #include "vector3.h"
 
 class Entity;
@@ -52,7 +53,7 @@ class EntityLeg
     Vector3 GetLegRootPos();
     Vector3 CalcFootHomePos(float _targetHoverHeight);
     Vector3 CalcDesiredFootPos(float _targetHoverHeight);
-    Vector3 CalcKneePos(const Vector3& _footPos, const Vector3& _rootPos, const Vector3& _centrePos);
+    Vector3 CalcKneePos(const Vector3& _footPos, const Vector3& _rootPos, const Vector3& _CenterPos);
     Vector3 GetIdealSwingingFootPos(float _fractionComplete);
 
   public:

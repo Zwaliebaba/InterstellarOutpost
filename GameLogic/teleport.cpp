@@ -11,7 +11,7 @@
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
-#include "gametimer.h"
+
 #include "global_world.h"
 #include "globals.h"
 #include "location.h"

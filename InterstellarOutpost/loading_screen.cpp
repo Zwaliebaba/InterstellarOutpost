@@ -131,7 +131,7 @@ void LoadingScreen::RenderIVLogo(float _alpha)
     y = screenH * 0.95f;
     float fontSize = screenH * 0.02f;
     glColor4f(1.0f, 1.0f, 1.0f, _alpha - 0.5f);
-    g_editorFont.DrawText2DCentre(x, y, fontSize, LANGUAGEPHRASE("esrb_warning"));
+    g_editorFont.DrawText2DCenter(x, y, fontSize, LANGUAGEPHRASE("esrb_warning"));
   }
 #endif
 }

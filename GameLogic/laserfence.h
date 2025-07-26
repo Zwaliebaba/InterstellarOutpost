@@ -50,7 +50,7 @@ class LaserFence : public Building
     void RenderAlphas(float predictionTime) override;
     void RenderLights() override;
 
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
     bool IsInView() override;
 
     void Read(TextReader* _in, bool _dynamic) override;

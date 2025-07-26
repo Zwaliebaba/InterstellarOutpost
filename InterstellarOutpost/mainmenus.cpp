@@ -85,17 +85,17 @@ void GameOptionsWindow::Render(bool _hasFocus)
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
+  g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
+  g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
 
   //
   // Darwinian logo
@@ -203,7 +203,7 @@ void GameOptionsWindow::RenderErrorDialogue()
     header = LANGUAGEPHRASE("multiwinia_editor_success");
   else
     header = LANGUAGEPHRASE("error");
-  g_titleFont.DrawText2DCentre(xPos, yPos, fontMed, header);
+  g_titleFont.DrawText2DCenter(xPos, yPos, fontMed, header);
 
   yPos += fontMed * 1.5f;
 
@@ -212,7 +212,7 @@ void GameOptionsWindow::RenderErrorDialogue()
   for (int i = 0; i < wrapped->Size(); ++i)
   {
     UnicodeString thisLine(*(wrapped->GetData(i)));
-    g_titleFont.DrawText2DCentre(xPos, yPos += fontSmall * 1.1f, fontSmall, thisLine);
+    g_titleFont.DrawText2DCenter(xPos, yPos += fontSmall * 1.1f, fontSmall, thisLine);
   }
   wrapped->EmptyAndDelete();
   delete wrapped;
@@ -1080,9 +1080,9 @@ void AboutDarwiniaWindow::Render(bool _hasFocus)
   UnicodeString tempUString = LANGUAGEPHRASE("bootloader_credits_4") + LANGUAGEPHRASE("bootloader_credits_5");
 
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-  g_gameFont.DrawText2DCentre(m_x + m_w / 2, y += h, fontSize, APP_NAME " " DARWINIA_VERSION);
-  g_gameFont.DrawText2DCentre(m_x + m_w / 2, y += 2 * h, fontSize, tempUString);
-  g_gameFont.DrawText2DCentre(m_x + m_w / 2, y += h, fontSize, "http://www.introversion.co.uk");
+  g_gameFont.DrawText2DCenter(m_x + m_w / 2, y += h, fontSize, APP_NAME " " DARWINIA_VERSION);
+  g_gameFont.DrawText2DCenter(m_x + m_w / 2, y += 2 * h, fontSize, tempUString);
+  g_gameFont.DrawText2DCenter(m_x + m_w / 2, y += h, fontSize, "http://www.introversion.co.uk");
 
   /*glColor4f( 0.3f, 1.0f, 0.3f, 1.0f );
   glBegin( GL_QUADS );

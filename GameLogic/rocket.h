@@ -97,7 +97,7 @@ class FuelStation : public FuelBuilding
     bool IsLoading();
     bool BoardRocket(WorldObjectId id);
 
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
 };
 
 // ============================================================================

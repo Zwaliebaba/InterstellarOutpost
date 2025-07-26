@@ -97,19 +97,12 @@ bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& 
                         float _rayLen = 1e10, Vector3* result = nullptr);
 
 int RayPlaneIntersection(const Vector3& pOnLine, const Vector3& lineDir, const Plane& plane, Vector3* intersectionPoint = nullptr);
-//bool RayPlaneIntersection       (Vector3 const &rayStart, Vector3 const &rayDir,
-//                                  Vector3 const &planePos, Vector3 const &planeNormal,
-//						         float _rayLen=1e10, Vector3 *pos=NULL );
 
 bool RaySphereIntersection(const Vector3& rayStart, const Vector3& rayDir, const Vector3& spherePos, float sphereRadius,
                            float _rayLen = 1e10, Vector3* pos = nullptr, Vector3* normal = nullptr);
 
 bool SphereSphereIntersection(const Vector3& _sphere1Pos, float _sphere1Radius, const Vector3& _sphere2Pos, float _sphere2Radius);
 
-bool SphereTriangleIntersection(const Vector3& sphereCentre, float sphereRadius, const Vector3& t1, const Vector3& t2,
+bool SphereTriangleIntersection(const Vector3& sphereCenter, float sphereRadius, const Vector3& t1, const Vector3& t2,
                                 const Vector3& t3);
-
-bool TriTriIntersection(const Vector3& v0, const Vector3& v1, const Vector3& v2, const Vector3& u0, const Vector3& u1,
-                        const Vector3& u2);
-
 #endif

@@ -149,7 +149,6 @@
     <ClCompile Include="opengl_directx_matrix_stack.cpp" />
     <ClCompile Include="opengl_directx_stubs.cpp" />
     <ClCompile Include="opengl_trace.cpp" />
-    <ClCompile Include="persisting_debug_render.cpp" />
     <ClCompile Include="plane.cpp" />
     <ClCompile Include="preferences.cpp" />
     <ClCompile Include="resource.cpp" />
@@ -164,14 +163,12 @@
     <ClCompile Include="text_renderer.cpp" />
     <ClCompile Include="texture.cpp" />
     <ClCompile Include="texture_uv.cpp" />
-    <ClCompile Include="tri_tri.cpp" />
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="user_info.cpp" />
     <ClCompile Include="vector2.cpp" />
     <ClCompile Include="vector3.cpp" />
     <ClCompile Include="window_manager.cpp" />
     <ClCompile Include="window_manager_directx.cpp" />
-    <ClCompile Include="window_manager_win32.cpp" />
     <ClCompile Include="work_queue.cpp" />
     <ClCompile Include="control_bindings.cpp">
       <Filter>Input</Filter>
@@ -412,7 +409,7 @@
     <ClInclude Include="hi_res_time.h" />
     <ClInclude Include="language_table.h" />
     <ClInclude Include="math_utils.h" />
-    <ClInclude Include="matrix_cache.h" />
+    <ClInclude Include="MatrixCache.h" />
     <ClInclude Include="matrix33.h" />
     <ClInclude Include="matrix34.h" />
     <ClInclude Include="ogl_extensions.h" />
@@ -423,7 +420,6 @@
     <ClInclude Include="opengl_directx_internals.h" />
     <ClInclude Include="opengl_directx_matrix_stack.h" />
     <ClInclude Include="opengl_trace.h" />
-    <ClInclude Include="persisting_debug_render.h" />
     <ClInclude Include="plane.h" />
     <ClInclude Include="preference_names.h" />
     <ClInclude Include="preferences.h" />
@@ -446,7 +442,6 @@
     <ClInclude Include="vector3.h" />
     <ClInclude Include="window_manager.h" />
     <ClInclude Include="window_manager_directx.h" />
-    <ClInclude Include="window_manager_win32.h" />
     <ClInclude Include="work_queue.h" />
     <ClInclude Include="control_bindings.h">
       <Filter>Input</Filter>

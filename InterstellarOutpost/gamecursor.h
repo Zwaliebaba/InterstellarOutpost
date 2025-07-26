@@ -70,8 +70,8 @@ class GameCursor
     void RenderSelectionCircle();
     void RenderFormation(const Vector3& pos, const Vector3& front);
     void RenderUnitHighlightEffect(const Vector3& pos, float radius, RGBAColour colour);
-    void RenderRing(const Vector3& centrePos, float innerRadius, float outerRadius, int numSteps, bool forceAttachToGround = false);
-    void RenderCyliner(const Vector3& centrePos, float radius, float height, int numSteps, RGBAColour colour,
+    void RenderRing(const Vector3& CenterPos, float innerRadius, float outerRadius, int numSteps, bool forceAttachToGround = false);
+    void RenderCyliner(const Vector3& CenterPos, float radius, float height, int numSteps, RGBAColour colour,
                        bool forceAttachToGround = false);
 
     void RenderStandardCursor(float _screenX, float _screenY);

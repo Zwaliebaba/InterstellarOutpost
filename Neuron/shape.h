@@ -133,7 +133,7 @@ class ShapeFragment
     Vector3 m_vel;
 
     bool m_useCylinder;	// If true then use cylinder hit check instead of sphere
-    Vector3 m_centre;
+    Vector3 m_Center;
     float m_radius;
     float m_mostPositiveY;
     float m_mostNegativeY;
@@ -157,14 +157,12 @@ class ShapeFragment
 
     void Render(float _predictionTime);// Uses display list
     void RenderSlow();						// Doesn't use display list
-    void RenderHitCheck(const Matrix34& _transform);
-    void RenderMarkers(const Matrix34& _transform);
 
     ShapeFragment* LookupFragment(const char* _name);	// Recurses into child fragments
     ShapeMarker* LookupMarker(const char* _name);	// Recurses into child fragments
 
-    void CalculateCentre(const Matrix34& _transform, Vector3& _centre, int& _numFragments);       // Recursive
-    void CalculateRadius(const Matrix34& _transform, const Vector3& _centre, float& _radius);     // Recursive
+    void CalculateCenter(const Matrix34& _transform, Vector3& _Center, int& _numFragments);       // Recursive
+    void CalculateRadius(const Matrix34& _transform, const Vector3& _Center, float& _radius);     // Recursive
 
     void ScaleRadius(float _scale);
 
@@ -203,8 +201,6 @@ class Shape
     void WriteToFile(FILE* _out) const;
 
     void Render(float _predictionTime, const Matrix34& _transform);
-    void RenderHitCheck(const Matrix34& _transform);
-    void RenderMarkers(const Matrix34& _transform);
 
     bool RayHit(RayPackage* _package, const Matrix34& _transform, bool _accurate = false);
     bool SphereHit(SpherePackage* _package, const Matrix34& _transform, bool _accurate = false);
@@ -212,8 +208,8 @@ class Shape
                   const Matrix34& _ourTransform,              // Transform of this
                   bool _accurate = false);
 
-    Vector3 CalculateCentre(const Matrix34& _transform);
-    float CalculateRadius(const Matrix34& _transform, const Vector3& _centre);
+    Vector3 CalculateCenter(const Matrix34& _transform);
+    float CalculateRadius(const Matrix34& _transform, const Vector3& _Center);
 
     void ScaleRadius(float _scale);
 };

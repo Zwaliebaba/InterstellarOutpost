@@ -179,7 +179,7 @@ class Camera
     void SetupModelviewMatrix();
 
     bool PosInViewFrustum(const Vector3& _pos);
-    bool SphereInViewFrustum(const Vector3& _centre, float _radius);
+    bool SphereInViewFrustum(const Vector3& _Center, float _radius);
 
     Building* GetBestBuildingInView();  // Is the player currently looking at a building?
 

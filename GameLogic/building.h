@@ -101,7 +101,7 @@ class Building : public WorldObject
     float m_timeOfDeath;
     bool m_dynamic;								// Only appears on this level, not all levels for this map
     bool m_isGlobal;
-    Vector3 m_centrePos;
+    Vector3 m_CenterPos;
     float m_radius;
 
     bool m_destroyed;							// Building has been destroyed using the script command DestroyBuilding, remove it next Advance
@@ -135,10 +135,8 @@ class Building : public WorldObject
     virtual void RenderAlphas(float predictionTime);
     virtual void RenderLights();
     virtual void RenderPorts();
-    virtual void RenderHitCheck();
-    virtual void RenderLink();                             // ie link to another building
 
-    virtual bool PerformDepthSort(Vector3& _centrePos);       // Return true if you plan to use transparencies
+    virtual bool PerformDepthSort(Vector3& _CenterPos);       // Return true if you plan to use transparencies
 
     virtual void SetTeamId(int _teamId);
     virtual void Reprogram(float _complete);

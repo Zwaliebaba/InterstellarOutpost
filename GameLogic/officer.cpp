@@ -50,8 +50,8 @@ Officer::Officer()
   m_flagMarker = m_shape->m_rootFragment->LookupMarker( flagMarkerName );
   ASSERT_TEXT( m_flagMarker, "Officer: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", flagMarkerName, m_shape->m_name );
 
-  m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
-  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);*/
+  m_CenterPos = m_shape->CalculateCenter(g_identityMatrix34);
+  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_CenterPos);*/
 }
 
 Officer::~Officer()
@@ -93,7 +93,7 @@ void Officer::Begin()
 
   Entity::Begin();
 
-  m_centrePos += g_upVector * 1;
+  m_CenterPos += g_upVector * 1;
   m_radius *= 2.0f;
 
   m_wayPoint = m_pos;
@@ -357,9 +357,9 @@ bool Officer::RenderPixelEffect(float _predictionTime)
   return RenderShape(_predictionTime);
 }
 
-void Officer::CalculateBoundingSphere(Vector3& centre, float& radius)
+void Officer::CalculateBoundingSphere(Vector3& Center, float& radius)
 {
-  centre = m_pos + Vector3(0, 4, 0);
+  Center = m_pos + Vector3(0, 4, 0);
   radius = 8;
 
   float amountToScaleBy = 1.0;
@@ -374,7 +374,7 @@ void Officer::CalculateBoundingSphere(Vector3& centre, float& radius)
 
   float changeInRadius = (radius * amountToScaleBy) - radius;
   radius *= amountToScaleBy;
-  centre.y += changeInRadius * 0.5;
+  Center.y += changeInRadius * 0.5;
 }
 
 bool Officer::RenderShape(float _predictionTime)

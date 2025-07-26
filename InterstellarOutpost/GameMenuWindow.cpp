@@ -1460,7 +1460,7 @@ void GameMenuWindow::RenderBigDarwinian()
   //
   // Draw a big fucking darwinian
 
-  Vector3 centrePos(x + w * 0.75f, 0, y + h * 0.7f);
+  Vector3 CenterPos(x + w * 0.75f, 0, y + h * 0.7f);
   Vector3 up(0, 0, 1);
   Vector3 right(1, 0, 0);
   float size = w * 0.3f;
@@ -1470,10 +1470,10 @@ void GameMenuWindow::RenderBigDarwinian()
   up.RotateAroundY(0.2f);
   right.RotateAroundY(0.2f);
 
-  Vector3 pos1 = centrePos - up * size - right * size;
-  Vector3 pos2 = centrePos - up * size + right * size;
-  Vector3 pos3 = centrePos + up * size + right * size;
-  Vector3 pos4 = centrePos + up * size - right * size;
+  Vector3 pos1 = CenterPos - up * size - right * size;
+  Vector3 pos2 = CenterPos - up * size + right * size;
+  Vector3 pos3 = CenterPos + up * size + right * size;
+  Vector3 pos4 = CenterPos + up * size - right * size;
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable(GL_TEXTURE_2D);
@@ -1500,11 +1500,11 @@ void GameMenuWindow::RenderBigDarwinian()
   for (int i = 0; i < numIterations; ++i)
   {
     size *= 1.02f;
-    centrePos -= Vector3(6, 0, 6);
-    pos1 = centrePos - up * size - right * size;
-    pos2 = centrePos - up * size + right * size;
-    pos3 = centrePos + up * size + right * size;
-    pos4 = centrePos + up * size - right * size;
+    CenterPos -= Vector3(6, 0, 6);
+    pos1 = CenterPos - up * size - right * size;
+    pos2 = CenterPos - up * size + right * size;
+    pos3 = CenterPos + up * size + right * size;
+    pos4 = CenterPos + up * size - right * size;
 
     float alpha = 0.2f * (1 - i / static_cast<float>(numIterations));
     glColor4f(1.0f, 0.2f, 0.2f, alpha);
@@ -1587,7 +1587,7 @@ void RenderLoadingAchievementsEffect()
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_editorFont.SetRenderOutline(true);
-  g_editorFont.DrawText2DCentre(screenX, screenY, Small, caption);
+  g_editorFont.DrawText2DCenter(screenX, screenY, Small, caption);
 
   if (fmodf(GetHighResTime(), 1.0f) < 0.5f)
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1595,7 +1595,7 @@ void RenderLoadingAchievementsEffect()
     glColor4f(1.0f, 1.0f, 1.0f, 0.5f);
 
   g_editorFont.SetRenderOutline(false);
-  g_editorFont.DrawText2DCentre(screenX, screenY, Small, caption);
+  g_editorFont.DrawText2DCenter(screenX, screenY, Small, caption);
 }
 
 void RenderRequestingEffect()
@@ -1614,7 +1614,7 @@ void RenderRequestingEffect()
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_editorFont.SetRenderOutline(true);
-  g_editorFont.DrawText2DCentre(screenX, screenY, Small, caption);
+  g_editorFont.DrawText2DCenter(screenX, screenY, Small, caption);
 
   if (fmodf(GetHighResTime(), 1.0f) < 0.5f)
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
@@ -1622,7 +1622,7 @@ void RenderRequestingEffect()
     glColor4f(1.0f, 1.0f, 1.0f, 0.5f);
 
   g_editorFont.SetRenderOutline(false);
-  g_editorFont.DrawText2DCentre(screenX, screenY, Small, caption);
+  g_editorFont.DrawText2DCenter(screenX, screenY, Small, caption);
 }
 
 void GameMenuWindow::Render(bool _hasFocus)
@@ -1682,11 +1682,11 @@ void GameMenuWindow::Render(bool _hasFocus)
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_titleFont.SetRenderOutline(true);
     for (int i = 0; i < 3; ++i)
-      g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, titleCaption);
+      g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, titleCaption);
 
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     g_titleFont.SetRenderOutline(false);
-    g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, titleCaption);
+    g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, titleCaption);
   }
 
   //
@@ -1694,10 +1694,10 @@ void GameMenuWindow::Render(bool _hasFocus)
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(fontX + 5, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX + 5, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(fontX + 5, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX + 5, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
 
   //
   // Darwinian logo
@@ -1910,7 +1910,7 @@ void GameMenuWindow::RenderErrorDialogue()
   int xPos = screenW / 2.0f;
 
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-  g_titleFont.DrawText2DCentre(xPos, yPos, fontMed, LANGUAGEPHRASE("error"));
+  g_titleFont.DrawText2DCenter(xPos, yPos, fontMed, LANGUAGEPHRASE("error"));
 
   yPos += fontMed * 1.5f;
 
@@ -1919,7 +1919,7 @@ void GameMenuWindow::RenderErrorDialogue()
   for (int i = 0; i < wrapped->Size(); ++i)
   {
     UnicodeString thisLine(*(wrapped->GetData(i)));
-    g_titleFont.DrawText2DCentre(xPos, yPos += fontSmall * 1.1f, fontSmall, thisLine);
+    g_titleFont.DrawText2DCenter(xPos, yPos += fontSmall * 1.1f, fontSmall, thisLine);
   }
   wrapped->EmptyAndDelete();
   delete wrapped;

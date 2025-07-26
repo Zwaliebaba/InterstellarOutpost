@@ -239,7 +239,7 @@ void NetworkWindow::Render(bool hasFocus)
     {
       f.DrawText2D(m_x + 10, y += h, 12, "Server Known     SeqID   %d", g_app->m_clientToServer->m_serverSequenceId);
       f.DrawText2D(m_x + 10, y += h, 12, "Server Estimated SeqID   %d", g_app->m_clientToServer->GetEstimatedServerSeqId());
-      f.DrawText2DCentre(m_x + m_w / 2, y + 40, 15, "Estimated Latency : %2.1 secs",
+      f.DrawText2DCenter(m_x + m_w / 2, y + 40, 15, "Estimated Latency : %2.1 secs",
                          g_app->m_clientToServer->GetEstimatedLatency());
     }
 

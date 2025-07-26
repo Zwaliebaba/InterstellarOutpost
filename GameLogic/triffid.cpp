@@ -258,7 +258,7 @@ void Triffid::RenderAlphas(float _predictionTime)
                 }
                 glEnd();
 
-                g_editorFont.DrawText3DCentre( triggerPos+Vector3(0,50,0), 10.0, "UseTrigger: %d", m_useTrigger );
+                g_editorFont.DrawText3DCenter( triggerPos+Vector3(0,50,0), 10.0, "UseTrigger: %d", m_useTrigger );
             }
         }
 #endif

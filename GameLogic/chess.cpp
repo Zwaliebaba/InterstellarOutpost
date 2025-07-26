@@ -9,7 +9,7 @@
 
 #include "app.h"
 #include "explosion.h"
-#include "gametimer.h"
+
 #include "global_world.h"
 #include "location.h"
 #include "multiwinia.h"

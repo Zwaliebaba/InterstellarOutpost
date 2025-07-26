@@ -116,7 +116,7 @@ class Landscape
 
     bool RayHit(const Vector3& _rayStart, const Vector3& _rayDir, Vector3* _result) const;
     bool RayHitCell(int x0, int z0, const Vector3& _rayStart, const Vector3& _rayDir, Vector3* _result) const;
-    float SphereHit(const Vector3& _centre, float _radius) const;
+    float SphereHit(const Vector3& _Center, float _radius) const;
 };
 
 #endif

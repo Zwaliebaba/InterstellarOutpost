@@ -1,22 +1,14 @@
 #include "pch.h"
-
-#include "debug_render.h"
-#include "debug_utils.h"
-#include "math_utils.h"
-#include "persisting_debug_render.h"
-#include "resource.h"
-#include "shape.h"
-
 #include "entity_leg.h"
-#include "entity.h"
-
 #include "app.h"
 #include "camera.h"
+#include "entity.h"
 #include "location.h"
 #include "main.h"
+#include "math_utils.h"
 #include "renderer.h"
-//#include "deform.h"
-//#include "spider.h"
+#include "resource.h"
+#include "shape.h"
 
 EntityLeg::EntityLeg(int _legNum, Entity* _parent, const char* _shapeNameUpper, const char* _shapeNameLower,
                      const char* _rootMarkerName)
@@ -62,14 +54,14 @@ Vector3 EntityLeg::CalcFootHomePos(float _targetHoverHeight)
 {
   Vector3 rootWorldPos = GetLegRootPos();
 
-  Vector3 fromCentreToRoot = rootWorldPos - m_parent->m_pos;
-  fromCentreToRoot.HorizontalAndNormalise();
+  Vector3 fromCenterToRoot = rootWorldPos - m_parent->m_pos;
+  fromCenterToRoot.HorizontalAndNormalise();
 
   Vector3 groundNormal = g_app->m_location->m_landscape.m_normalMap->GetValue(m_parent->m_pos.x, m_parent->m_pos.z);
-  fromCentreToRoot *= groundNormal.y;
+  fromCenterToRoot *= groundNormal.y;
 
   Vector3 returnVal = rootWorldPos;
-  returnVal += fromCentreToRoot * (m_idealLegSlope * _targetHoverHeight);
+  returnVal += fromCenterToRoot * (m_idealLegSlope * _targetHoverHeight);
   returnVal.y -= _targetHoverHeight;
 
   return returnVal;
@@ -107,16 +99,16 @@ Vector3 EntityLeg::CalcDesiredFootPos(float _targetHoverHeight)
   return rv;
 }
 
-Vector3 EntityLeg::CalcKneePos(const Vector3& _footPos, const Vector3& _rootPos, const Vector3& _centrePos)
+Vector3 EntityLeg::CalcKneePos(const Vector3& _footPos, const Vector3& _rootPos, const Vector3& _CenterPos)
 {
   Vector3 rootToFoot(_footPos - _rootPos);
   float rootToFootLen = rootToFoot.Mag();
 
   Vector3 rootToFootHoriNorm(rootToFoot);
   rootToFootHoriNorm.HorizontalAndNormalise();
-  Vector3 centreToRoot(_rootPos - _centrePos);
-  centreToRoot.HorizontalAndNormalise();
-  Vector3 axis((centreToRoot ^ g_upVector).Normalise());
+  Vector3 CenterToRoot(_rootPos - _CenterPos);
+  CenterToRoot.HorizontalAndNormalise();
+  Vector3 axis((CenterToRoot ^ g_upVector).Normalise());
   float cosTheta = (rootToFootLen * 0.4) / m_thighLen;
   // FIXME
   // cosTheta should never be greater than one, yet sometimes it is

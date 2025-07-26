@@ -1,24 +1,17 @@
 #include "pch.h"
-
-#include "debug_render.h"
-#include "language_table.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_file_writer.h"
-#include "text_renderer.h"
-#include "text_stream_readers.h"
-
 #include "blueprintstore.h"
-#include "darwinian.h"
-
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
 #include "global_world.h"
+#include "language_table.h"
 #include "location.h"
 #include "main.h"
-#include "renderer.h"
+#include "resource.h"
+#include "shape.h"
 #include "team.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
 
 BlueprintBuilding::BlueprintBuilding()
   : Building(),
@@ -79,8 +72,8 @@ bool BlueprintBuilding::IsInView()
 
   if (link)
   {
-    Vector3 midPoint = (link->m_centrePos + m_centrePos) / 2.0;
-    float radius = (link->m_centrePos - m_centrePos).Mag();
+    Vector3 midPoint = (link->m_CenterPos + m_CenterPos) / 2.0;
+    float radius = (link->m_CenterPos - m_CenterPos).Mag();
     radius += m_radius;
     return (g_app->m_camera->SphereInViewFrustum(midPoint, radius));
   }
@@ -138,8 +131,6 @@ void BlueprintBuilding::RenderAlphas(float _predictionTime)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
     glDisable(GL_TEXTURE_2D);
   }
-
-  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,50,0), 10.0, "%d Infected %2.2", m_segment, m_infected );
 }
 
 void BlueprintBuilding::SendBlueprint(int _segment, bool _infected)
@@ -573,7 +564,7 @@ void BlueprintRelay::Initialise(Building* _template)
 
   m_pos.y = m_altitude;
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
+  m_CenterPos = m_shape->CalculateCenter(mat);
 }
 
 void BlueprintRelay::SetDetail(int _detail)
@@ -581,8 +572,8 @@ void BlueprintRelay::SetDetail(int _detail)
   m_pos.y = m_altitude;
 
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
-  m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(mat);
+  m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 }
 
 bool BlueprintRelay::Advance()
@@ -597,7 +588,7 @@ bool BlueprintRelay::Advance()
 
   m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
 
-  m_centrePos = m_pos;
+  m_CenterPos = m_pos;
 
   return BlueprintBuilding::Advance();
 }

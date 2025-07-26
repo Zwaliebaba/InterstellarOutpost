@@ -437,7 +437,7 @@ void Tentacle::Render(float _predictionTime)
   }
 }
 
-bool Tentacle::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_centrePos, m_radius * 2.0f); }
+bool Tentacle::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_CenterPos, m_radius * 2.0f); }
 
 bool Tentacle::RenderPixelEffect(float _predictionTime)
 {

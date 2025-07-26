@@ -5,11 +5,9 @@
 #include "entity_grid.h"
 #include "input.h"
 #include "location.h"
-#include "main.h"
 #include "shape.h"
 #include "soundsystem.h"
 #include "team.h"
-#include "text_renderer.h"
 
 CarryableBuilding::CarryableBuilding()
   : Building(),
@@ -243,7 +241,7 @@ bool CarryableBuilding::Advance()
   {
     m_vel = desiredVel;
     m_pos = desiredPos;
-    m_centrePos = m_pos;
+    m_CenterPos = m_pos;
 
     m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
     m_up.y *= 1.5;

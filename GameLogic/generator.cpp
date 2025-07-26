@@ -60,8 +60,8 @@ bool PowerBuilding::IsInView()
 
   if (powerLink)
   {
-    Vector3 midPoint = (powerLink->m_centrePos + m_centrePos) / 2.0;
-    float radius = (powerLink->m_centrePos - m_centrePos).Mag() / 2.0;
+    Vector3 midPoint = (powerLink->m_CenterPos + m_CenterPos) / 2.0;
+    float radius = (powerLink->m_CenterPos - m_CenterPos).Mag() / 2.0;
     radius += m_radius;
 
     return (g_app->m_camera->SphereInViewFrustum(midPoint, radius));
@@ -424,10 +424,10 @@ void Generator::Render(float _predictionTime)
 {
   PowerBuilding::Render(_predictionTime);
 
-  //g_gameFont.DrawText3DCentre( m_pos + Vector3(0,215,0), 10.0, "NumThisSecond : %d", m_numThisSecond );    
+  //g_gameFont.DrawText3DCenter( m_pos + Vector3(0,215,0), 10.0, "NumThisSecond : %d", m_numThisSecond );    
 
-  //if( m_enabled ) g_gameFont.DrawText3DCentre( m_pos + Vector3(0,180,0), 10.0, "Enabled" );
-  //g_gameFont.DrawText3DCentre( m_pos + Vector3(0,170,0), 10.0, "Output : %d Gq/s", int(m_throughput*10.0f) );    
+  //if( m_enabled ) g_gameFont.DrawText3DCenter( m_pos + Vector3(0,180,0), 10.0, "Enabled" );
+  //g_gameFont.DrawText3DCenter( m_pos + Vector3(0,170,0), 10.0, "Output : %d Gq/s", int(m_throughput*10.0f) );    
 
   Matrix34 generatorMat(m_front, g_upVector, m_pos);
   Matrix34 counterMat = m_counter->GetWorldMatrix(generatorMat);

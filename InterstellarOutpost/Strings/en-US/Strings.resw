@@ -1,5 +1,4 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-
 <root>
   <!-- 
     Microsoft ResX Schema 
@@ -60,8 +59,7 @@
             : using a System.ComponentModel.TypeConverter
             : and then encoded with base64 encoding.
     -->
-  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-              xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
     <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
     <xsd:element name="root" msdata:IsDataSet="true">
       <xsd:complexType>
@@ -124,9 +122,6 @@
   </data>
   <data name="armour_cantconvert" xml:space="preserve">
     <value>The ground there is too steep...you can only set up a Battle Cannon on flat ground.</value>
-  </data>
-  <data name="authentication_demorestricted" xml:space="preserve">
-    <value>DEMO RESTRICTED - BUY TO PLAY</value>
   </data>
   <data name="authentication_result" xml:space="preserve">
     <value>AUTHENTICATION : *S</value>
@@ -411,7 +406,7 @@
     <value>This is the Generator. Here the Energy that drives Darwinia is produced and regulated.</value>
   </data>
   <data name="containmentend_generator1b" xml:space="preserve">
-    <value>The Solar Panels dotted around this location harness the energy radiated out by the Soul Repository at the centre of Darwinia.</value>
+    <value>The Solar Panels dotted around this location harness the energy radiated out by the Soul Repository at the Center of Darwinia.</value>
   </data>
   <data name="containmentend_generator2" xml:space="preserve">
     <value>Like most buildings in Darwinia, these Solar Panels require Darwinians at their control pads in order to operate.</value>
@@ -1707,7 +1702,7 @@
     <value>There are three groups of Solar Panels dotted around the landscape. Like most of the buildings in this world, they require Darwinians manning them in order to operate.</value>
   </data>
   <data name="generator_panels_2" xml:space="preserve">
-    <value>Once they're online, they will harness the energy radiated out from the Soul Repository at the centre of Darwinia.</value>
+    <value>Once they're online, they will harness the energy radiated out from the Soul Repository at the Center of Darwinia.</value>
   </data>
   <data name="generator_panels_3" xml:space="preserve">
     <value>That energy is then transferred through pylons to the primary Generator, where it is modulated into a form that can be used by buildings all around the world.</value>
@@ -1962,7 +1957,7 @@
     <value>Once the Rocket is fully refuelled we will be able to attempt another launch.</value>
   </data>
   <data name="launchpad_reprogram2_1" xml:space="preserve">
-    <value>Align this Radar dish to the centre island.</value>
+    <value>Align this Radar dish to the Center island.</value>
   </data>
   <data name="launchpad_reprogram2_2" xml:space="preserve">
     <value>You can then guide Darwinians through the link using an Officer. Simply give the Officer a GOTO order while the Radar Dish is highlighted.</value>
@@ -3954,7 +3949,7 @@
     <value>There are four underground mines built into the side of the landscape. Each one pulls raw Polygons from the mountainside.</value>
   </data>
   <data name="pixelmines_refinery_1" xml:space="preserve">
-    <value>This building at the centre of the facility is the Refinery. It converts mined Polygons into Primitives which can be used later to build things.</value>
+    <value>This building at the Center of the facility is the Refinery. It converts mined Polygons into Primitives which can be used later to build things.</value>
   </data>
   <data name="pixelmines_refinery_1b" xml:space="preserve">
     <value>It also drives the motor system that moves the carts around the track.</value>
@@ -4008,28 +4003,10 @@
     <value>Objective 4: Activate solar panels on fourth island</value>
   </data>
   <data name="prologue_objective_5" xml:space="preserve">
-    <value>Objective 5: Recapture centre island</value>
+    <value>Objective 5: Recapture Center island</value>
   </data>
   <data name="prologue_objective_complete" xml:space="preserve">
     <value>PROGRESS OBJECTIVES COMPLETE</value>
-  </data>
-  <data name="puritycontrol_1" xml:space="preserve">
-    <value>Ok, it's time for us to come clean. We know you didn't actually pay for this game and that you downloaded it from the Internet instead.</value>
-  </data>
-  <data name="puritycontrol_2" xml:space="preserve">
-    <value>Fair enough, we're not going to judge you for that, and we know that it's not the same thing as actually stealing something from a shop.</value>
-  </data>
-  <data name="puritycontrol_3" xml:space="preserve">
-    <value>But this game was made by a tiny team of independent developers, who worked for 3 years to bring the game to completion.</value>
-  </data>
-  <data name="puritycontrol_4" xml:space="preserve">
-    <value>Introversion Software will not survive and we won't be able to make more games like Darwinia and Uplink if everybody pirates our games instead of buying them.</value>
-  </data>
-  <data name="puritycontrol_5" xml:space="preserve">
-    <value>If you've enjoyed playing the game so far, we'd like to request that you now visit our website and buy the full game.</value>
-  </data>
-  <data name="puritycontrol_6" xml:space="preserve">
-    <value>Thank you very much for playing Darwinia, and we really do hope that you choose to do the right thing.</value>
   </data>
   <data name="receiver_objective1" xml:space="preserve">
     <value>Collect 50 Souls per minute</value>
@@ -4494,7 +4471,7 @@
     <value>It never occurred to me that one day they might actually succeed.</value>
   </data>
   <data name="temple_intro_3" xml:space="preserve">
-    <value>It's really quite ingenious. They found a way to align one of the Trunk Ports with what they believed was Heaven...the Soul Repository at the centre of Darwinia.</value>
+    <value>It's really quite ingenious. They found a way to align one of the Trunk Ports with what they believed was Heaven...the Soul Repository at the Center of Darwinia.</value>
   </data>
   <data name="temple_intro_4" xml:space="preserve">
     <value>Thinking they were talking to God, they'd managed to open up a data stream and began downloading files from my computer.</value>
@@ -4563,7 +4540,7 @@
     <value>We need to make a concerted effort to rebuild the Darwinian population to its former strength, and wipe out the Viral Infection once and for all.</value>
   </data>
   <data name="yardend_3" xml:space="preserve">
-    <value>The Soul Repository at the centre of Darwinia is the key to the Evolution and Rebirth system for the Darwinians.</value>
+    <value>The Soul Repository at the Center of Darwinia is the key to the Evolution and Rebirth system for the Darwinians.</value>
   </data>
   <data name="yardend_3b" xml:space="preserve">
     <value>The Souls of all the dead creatures eventually rise up and merge into the Repository, adding their experiences and wisdom to the group.</value>

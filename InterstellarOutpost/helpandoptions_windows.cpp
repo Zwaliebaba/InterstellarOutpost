@@ -79,12 +79,12 @@ void TextButton::Render(int realX, int realY, bool highlighted, bool clicked)
       {
         g_editorFont.SetRenderOutline(true);
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_editorFont.DrawText2DCentre(x, y, m_fontSize, *wrapped->GetData(i));
+        g_editorFont.DrawText2DCenter(x, y, m_fontSize, *wrapped->GetData(i));
         g_editorFont.SetRenderOutline(false);
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       }
 
-      g_editorFont.DrawText2DCentre(x, y, m_fontSize, *wrapped->GetData(i));
+      g_editorFont.DrawText2DCenter(x, y, m_fontSize, *wrapped->GetData(i));
     }
     else if (m_rightAligned)
       g_editorFont.DrawText2DRight(x, y, m_fontSize, *wrapped->GetData(i));
@@ -257,7 +257,7 @@ void CrateButton::Render(int realX, int realY, bool highlighted, bool clicked)
   glVertex2f(realX - m_imageWidth / 10, realY + m_imageHeight * 1.2f);
   glEnd();
 
-  Vector2 iconCentre(realX + m_imageWidth / 2, realY + m_imageHeight / 2);
+  Vector2 iconCenter(realX + m_imageWidth / 2, realY + m_imageHeight / 2);
   float delta = m_imageWidth / 2;
 
   glEnable(GL_TEXTURE_2D);
@@ -268,13 +268,13 @@ void CrateButton::Render(int realX, int realY, bool highlighted, bool clicked)
 
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - delta, iconCentre.y - delta);
+  glVertex2f(iconCenter.x - delta, iconCenter.y - delta);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + delta, iconCentre.y - delta);
+  glVertex2f(iconCenter.x + delta, iconCenter.y - delta);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + delta, iconCentre.y + delta);
+  glVertex2f(iconCenter.x + delta, iconCenter.y + delta);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - delta, iconCentre.y + delta);
+  glVertex2f(iconCenter.x - delta, iconCenter.y + delta);
   glEnd();
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -290,13 +290,13 @@ void CrateButton::Render(int realX, int realY, bool highlighted, bool clicked)
 
   glBegin(GL_QUADS);
   glTexCoord2i(0, 1);
-  glVertex2f(iconCentre.x - delta, iconCentre.y - delta);
+  glVertex2f(iconCenter.x - delta, iconCenter.y - delta);
   glTexCoord2i(1, 1);
-  glVertex2f(iconCentre.x + delta, iconCentre.y - delta);
+  glVertex2f(iconCenter.x + delta, iconCenter.y - delta);
   glTexCoord2i(1, 0);
-  glVertex2f(iconCentre.x + delta, iconCentre.y + delta);
+  glVertex2f(iconCenter.x + delta, iconCenter.y + delta);
   glTexCoord2i(0, 0);
-  glVertex2f(iconCentre.x - delta, iconCentre.y + delta);
+  glVertex2f(iconCenter.x - delta, iconCenter.y + delta);
   glEnd();
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

@@ -243,7 +243,7 @@ bool RadarDish::Advance()
 
     // Does our "ray" hit their dish
     auto otherDish = static_cast<RadarDish*>(building);
-    bool hit = RaySphereIntersection(dishPos, dishFront, otherDish->m_centrePos, otherDish->m_radius, 1e9);
+    bool hit = RaySphereIntersection(dishPos, dishFront, otherDish->m_CenterPos, otherDish->m_radius, 1e9);
     if (hit)
     {
       // Make sure we aren't hitting the back of the receiving dish
@@ -347,7 +347,7 @@ void RadarDish::Aim(Vector3 _worldPos)
 
       // Does our "ray" hit their dish
       auto otherDish = static_cast<RadarDish*>(building);
-      bool hit = RaySphereIntersection(dishPos, direction, otherDish->m_centrePos, otherDish->m_radius, 1e9);
+      bool hit = RaySphereIntersection(dishPos, direction, otherDish->m_CenterPos, otherDish->m_radius, 1e9);
       if (hit)
       {
         if (g_app->m_location->IsVisible(dishPos, otherDish->GetDishPos(0.0f)))

@@ -1,9 +1,6 @@
 #ifndef __MAP_UTILS_H
 #define __MAP_UTILS_H
 
-#include <map>
-#include <vector>
-
 template <class K, class V>
 K fst(const std::pair<K, V>& _pair) { return _pair.first; }
 

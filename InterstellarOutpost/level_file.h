@@ -116,7 +116,7 @@ class LandscapeFlattenArea
         m_heightThreshold(40.0f),
         m_flattenType(FlattenTypeAbsolute) {}
 
-    Vector3 m_centre;
+    Vector3 m_Center;
     float m_size;
     float m_heightThreshold;
     int m_flattenType;
@@ -171,7 +171,6 @@ class LevelFile
   void ParseMissionFile(const char* _filename);
   void ParseMapFile(const char* _filename);
   void ParseMapFile(TextReader* _in);
-  void ParseMWMFile(const char* _filename);
 
   void ParseCameraMounts(TextReader* _in);
   void ParseCameraAnims(TextReader* _in);
@@ -290,7 +289,7 @@ class LevelFile
     LandscapeDef m_landscape;
 
     LevelFile();
-    LevelFile(const char* _missionFilename, const char* _mapFilename, bool _textFileLevel = true);
+    LevelFile(const char* _missionFilename, const char* _mapFilename);
     ~LevelFile();
 
     void Save();

@@ -608,7 +608,7 @@ void SoulDestroyer::Render(float _predictionTime)
     glEnable(GL_DEPTH_TEST);
 
     //glColor4f( 1.0, 1.0, 1.0, 1.0 );
-    //g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,50,0), 20, "%2.2", m_panic );
+    //g_editorFont.DrawText3DCenter( predictedPos+Vector3(0,50,0), 20, "%2.2", m_panic );
   }
 }
 

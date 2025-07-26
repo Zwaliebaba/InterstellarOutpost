@@ -192,8 +192,8 @@ void ScrollBarButton::MouseDown()
     DEBUG_ASSERT(m_scrollBar);
     int pixelsInside = g_target->Y() - (m_parent->m_y + m_y);
     float fractionInside = static_cast<float>(pixelsInside) / static_cast<float>(m_h);
-    int centreVal = fractionInside * m_scrollBar->m_numRows;
-    int desiredVal = centreVal - m_grabOffset;
+    int CenterVal = fractionInside * m_scrollBar->m_numRows;
+    int desiredVal = CenterVal - m_grabOffset;
     m_scrollBar->SetCurrentValue(desiredVal);
   }
   else

@@ -205,7 +205,7 @@ void FuelBuilding::RenderAlphas(float _predictionTime)
   }
 
   //    glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-  //    g_editorFont.DrawText3DCentre( m_pos+Vector3(0,70,0), 5, "Fuel Pressure : %2.2f", m_currentLevel );
+  //    g_editorFont.DrawText3DCenter( m_pos+Vector3(0,70,0), 5, "Fuel Pressure : %2.2f", m_currentLevel );
 }
 
 void FuelBuilding::Read(TextReader* _in, bool _dynamic)
@@ -369,7 +369,7 @@ void FuelGenerator::RenderAlphas(float _predictionTime)
   FuelBuilding::RenderAlphas(_predictionTime);
 
   //    glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
-  //    g_editorFont.DrawText3DCentre( m_pos+Vector3(0,90,0), 10, "Surges : %2.2f", m_surges );
+  //    g_editorFont.DrawText3DCenter( m_pos+Vector3(0,90,0), 10, "Surges : %2.2f", m_surges );
 }
 
 void FuelGenerator::GetObjectiveCounter(UnicodeString& _dest)
@@ -684,9 +684,9 @@ void FuelStation::RenderAlphas(float _predictionTime)
   }
 }
 
-bool FuelStation::PerformDepthSort(Vector3& _centrePos)
+bool FuelStation::PerformDepthSort(Vector3& _CenterPos)
 {
-  _centrePos = m_centrePos;
+  _CenterPos = m_CenterPos;
   return true;
 }
 
@@ -1128,7 +1128,7 @@ void EscapeRocket::AdvanceFlight()
   m_vel.Set(0, thrust, 0);
 
   m_pos += m_vel * SERVER_ADVANCE_PERIOD;
-  m_centrePos += m_vel * SERVER_ADVANCE_PERIOD;
+  m_CenterPos += m_vel * SERVER_ADVANCE_PERIOD;
 
   SetupSpectacle();
 }
@@ -1488,30 +1488,9 @@ void EscapeRocket::RenderAlphas(float _predictionTime)
 {
   FuelBuilding::RenderAlphas(_predictionTime);
 
-  if (g_app->m_editing)
-  {
-    Building* spawnBuilding = g_app->m_location->GetBuilding(m_spawnBuildingId);
-    if (spawnBuilding)
-      RenderArrow(m_pos, spawnBuilding->m_pos, 1.0f);
-
-    RenderSphere(m_pos, m_radius, RGBAColour(255, 255, 255, 255));
-
-    return;
-  }
-
   Vector3 predictedPos = m_pos + m_vel * _predictionTime;
 
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-  //    g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,120,0), 10, "Fuel : %2.2f", m_fuel );
-  //    g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,130,0), 10, "Passengers : %d", m_passengers );
-  //    g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,140,0), 10, "Damage : %2.2f", m_damage );
-  //    g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,150,0), 10, "Timer : %2.2f", m_countdown );
-
-  //    if( m_state == StateCountdown && m_countdown <= 10.0f )
-  //    {
-  //        g_editorFont.DrawText3DCentre( predictedPos+Vector3(0,200,0), 100, "%d", int(m_countdown) );
-  //    }
-
   //
   // Render rocket glow
   // Calculate alpha value
@@ -1530,7 +1509,6 @@ void EscapeRocket::RenderAlphas(float _predictionTime)
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/starburst.bmp"));
-    //glDisable       ( GL_DEPTH_TEST );
 
     float timeIndex = g_gameTime * 2;
 

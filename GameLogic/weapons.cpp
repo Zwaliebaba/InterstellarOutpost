@@ -1292,10 +1292,10 @@ bool TurretShell::Advance()
   //
   // Did we hit anyone?
 
-  Vector3 centrePos = (m_pos + oldPos) / 2.0;
+  Vector3 CenterPos = (m_pos + oldPos) / 2.0;
   float radius = (m_pos - oldPos).Mag() / 1.0;
   int numFound;
-  g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, centrePos.x, centrePos.z, radius, &numFound, m_id.GetTeamId());
+  g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, CenterPos.x, CenterPos.z, radius, &numFound, m_id.GetTeamId());
 
   for (int i = 0; i < numFound; ++i)
   {
@@ -1370,7 +1370,7 @@ bool TurretShell::Advance()
         {
           for (int p = 0; p < 3; ++p)
           {
-            Vector3 vel = (m_pos - building->m_centrePos).Normalise();
+            Vector3 vel = (m_pos - building->m_CenterPos).Normalise();
             vel *= 50.0f;
             vel.x += sfrand(10.0f);
             vel.y += frand(10.0f);

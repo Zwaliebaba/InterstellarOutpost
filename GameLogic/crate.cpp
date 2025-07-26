@@ -80,8 +80,8 @@ void Crate::SetDetail(int _detail)
   m_pos = pos;
 
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
-  m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(mat);
+  m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 }
 
 bool Crate::Advance()
@@ -141,7 +141,7 @@ void Crate::AdvanceFloating()
   m_vel = (m_pos - oldPos) / SERVER_ADVANCE_PERIOD;
 
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
+  m_CenterPos = m_shape->CalculateCenter(mat);
 }
 
 static void colourToInt(unsigned _r, unsigned _g, unsigned _b, unsigned _a, unsigned* _colour)
@@ -1079,7 +1079,7 @@ void Crate::RenderGlow(float _predictionTime)
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = m_centrePos + m_vel * _predictionTime;
+    Vector3 pos = m_CenterPos + m_vel * _predictionTime;
     pos.x += sinf(timeIndex + i) * i * 0.3f;
     pos.y += cosf(timeIndex + i) * sinf(i * 10) * 5;
     pos.z += cosf(timeIndex + i) * i * 0.3f;

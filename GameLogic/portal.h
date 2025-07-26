@@ -25,7 +25,7 @@ class Portal : public Building
 
   protected:
     float m_explosionTimer;
-    Vector3 m_portalCentre;
+    Vector3 m_portalCenter;
 
     void AdvanceFinalSummon();
 

@@ -46,8 +46,8 @@ void Spam::SetDetail(int _detail)
   }
 
   Matrix34 mat(m_front, m_up, m_pos);
-  m_centrePos = m_shape->CalculateCentre(mat);
-  m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(mat);
+  m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
 }
 
 void Spam::Damage(float _damage)
@@ -102,8 +102,8 @@ void Spam::Render(float _predictionTime)
 
 void Spam::RenderAlphas(float _predictionTime)
 {
-  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,100,0), 10.0, "timer %d", (int) m_timer );
-  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,90,0), 10.0, "Damage %d", (int) m_damage );
+  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,100,0), 10.0, "timer %d", (int) m_timer );
+  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,90,0), 10.0, "Damage %d", (int) m_damage );
 
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
@@ -126,11 +126,11 @@ void Spam::RenderAlphas(float _predictionTime)
   float alpha = 1.0;
 
   Vector3 predictedPos = m_pos + m_vel * _predictionTime;
-  Vector3 centreToMpos = m_pos - m_centrePos;
+  Vector3 CenterToMpos = m_pos - m_CenterPos;
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = predictedPos + centreToMpos;
+    Vector3 pos = predictedPos + CenterToMpos;
     pos.x += sin(timeIndex + i) * i * 0.3;
     pos.y += cos(timeIndex + i) * sin(i * 10) * 5;
     pos.z += cos(timeIndex + i) * i * 0.3;
@@ -171,7 +171,7 @@ void Spam::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < numStars; ++i)
   {
-    Vector3 pos = predictedPos + centreToMpos;
+    Vector3 pos = predictedPos + CenterToMpos;
     pos.x += sin(timeIndex + i) * i * 0.3f;
     pos.y += (cos(timeIndex + i) * cos(i * 10) * 2);
     pos.z += cos(timeIndex + i) * i * 0.3f;
@@ -246,7 +246,7 @@ bool Spam::Advance()
     }
 
     Matrix34 mat(m_front, m_up, m_pos);
-    m_centrePos = m_shape->CalculateCentre(mat);
+    m_CenterPos = m_shape->CalculateCenter(mat);
   }
   else if (m_onGround)
   {
@@ -258,7 +258,7 @@ bool Spam::Advance()
       m_pos.y = landHeight + 20.0;
 
       Matrix34 mat(m_front, m_up, m_pos);
-      m_centrePos = m_shape->CalculateCentre(mat);
+      m_CenterPos = m_shape->CalculateCenter(mat);
     }
     else
       m_vel.Zero();
@@ -273,7 +273,7 @@ bool Spam::Advance()
         Building* b = g_app->m_location->m_buildings[i];
         if (b && b->m_type == TypeSpam)
         {
-          bool intersect = SphereSphereIntersection(m_centrePos, m_radius, b->m_centrePos, b->m_radius);
+          bool intersect = SphereSphereIntersection(m_CenterPos, m_radius, b->m_CenterPos, b->m_radius);
           if (intersect)
           {
             Vector3 dir = (m_pos - b->m_pos);

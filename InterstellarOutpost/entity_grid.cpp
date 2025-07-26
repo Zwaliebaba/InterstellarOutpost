@@ -674,7 +674,7 @@ void EntityGrid::Render()
           glVertex3f(worldX, worldY, worldZ + cellSizeZ);
           glEnd();
 
-          g_editorFont.DrawText3DCentre(Vector3(worldX, worldY, worldZ), 5.0, "%d", numEntities);
+          g_editorFont.DrawText3DCenter(Vector3(worldX, worldY, worldZ), 5.0, "%d", numEntities);
         }
       }
     }

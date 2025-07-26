@@ -40,8 +40,8 @@ Shaman::Shaman()
 {
   m_type = TypeShaman;
   m_shape = g_app->m_resource->GetShape("officer.shp");
-  m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
-  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(g_identityMatrix34);
+  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_CenterPos);
 }
 
 Shaman::~Shaman()
@@ -267,7 +267,7 @@ void Shaman::Render(float predictionTime)
 
     Vector3 pos = m_pos;
     pos.y += 50.0;
-    g_gameFont.DrawText3DCentre(pos, 10.0, msg);
+    g_gameFont.DrawText3DCenter(pos, 10.0, msg);
   }
 
   if (m_renderTeleportTargets)

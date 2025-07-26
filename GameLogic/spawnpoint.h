@@ -112,7 +112,7 @@ class SpawnPoint : public SpawnBuilding
     bool Advance() override;
     void Initialise(Building* _template) override;
 
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
 
     void TriggerSpirit(SpawnBuildingSpirit* _spirit, float progress = 0.0f) override;
     void SpawnDarwinian();
@@ -151,7 +151,6 @@ class SpawnPopulationLock : public Building
     void Initialise(Building* _template) override;
     bool Advance() override;
     void Render(float _predictionTime) override;
-    void RenderAlphas(float _predictionTime) override;
 
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;

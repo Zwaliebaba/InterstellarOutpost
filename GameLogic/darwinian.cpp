@@ -93,7 +93,7 @@ void Darwinian::Begin()
   Entity::Begin();
   m_onGround = true;
   m_wayPoint = m_pos;
-  m_centrePos.Set(0, 2, 0);
+  m_CenterPos.Set(0, 2, 0);
   m_radius = 4.0;
 
   m_scaleFactor = g_prefsManager->GetFloat("DarwinianScaleFactor");	// DEF: Optimization
@@ -644,7 +644,7 @@ bool Darwinian::AdvanceWatchingSpectacle()
   // Face the spectacle
 
   float amountToTurn = SERVER_ADVANCE_PERIOD * 4.0;
-  Vector3 targetPos = building->m_centrePos;
+  Vector3 targetPos = building->m_CenterPos;
   targetPos += Vector3(sin(g_gameTime) * 30.0, cos(g_gameTime) * 20.0, sin(g_gameTime) * 25.0f);
   Vector3 targetDir = (targetPos - m_pos).Normalise();
 
@@ -1522,10 +1522,10 @@ bool Darwinian::AdvanceUnderControl()
     m_officerTimer = 0.5 + syncfrand(0.5);
 
     Vector3 focusPos = controller->m_focusPos;
-    Vector3 diff = (focusPos - controller->m_centrePos);
+    Vector3 diff = (focusPos - controller->m_CenterPos);
     if (diff.Mag() > DARWINIAN_UNDERCONTROL_MAXPUSHRANGE)
       diff.SetLength(DARWINIAN_UNDERCONTROL_MAXPUSHRANGE);
-    Vector3 targetPos = controller->m_centrePos + diff;
+    Vector3 targetPos = controller->m_CenterPos + diff;
 
     bool walkable = g_app->m_location->IsWalkable(m_pos, targetPos);
     if (!walkable)
@@ -3188,7 +3188,7 @@ Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
           {
             auto nextFence = static_cast<LaserFence*>(g_app->m_location->GetBuilding(
               static_cast<LaserFence*>(building)->GetBuildingLink()));
-            Vector3 pushForce = (building->m_centrePos - result).SetLength(1.0f);
+            Vector3 pushForce = (building->m_CenterPos - result).SetLength(1.0f);
             if (nextFence)
             {
               Vector3 fenceVector = nextFence->m_pos - building->m_pos;
@@ -3543,19 +3543,19 @@ bool Darwinian::AdvanceBeingAbducted()
         float flightTime = 5.0;
 
         float radius = totalDistance / 2.0;
-        Vector3 centrePoint = (pad->m_pos + m_wayPoint) / 2.0;
-        centrePoint.y = 0.0;
-        Vector3 to = (m_wayPoint - centrePoint).Normalise();
-        Vector3 from = (centrePoint - pad->m_pos).Normalise();
+        Vector3 CenterPoint = (pad->m_pos + m_wayPoint) / 2.0;
+        CenterPoint.y = 0.0;
+        Vector3 to = (m_wayPoint - CenterPoint).Normalise();
+        Vector3 from = (CenterPoint - pad->m_pos).Normalise();
         //float startAngle = from * g_upVector;
         float startAngle = from * to;
 
         /*Vector3 fromPos = pad->m_pos;
         fromPos.y = 0.0;
-        float angleToGround = ((centrePoint - pad->m_pos).Normalise()) * ((fromPos - centrePoint).Normalise());
+        float angleToGround = ((CenterPoint - pad->m_pos).Normalise()) * ((fromPos - CenterPoint).Normalise());
         fromPos = m_wayPoint;
         fromPos.y = 0.0;
-        angleToGround += ((centrePoint - m_wayPoint).Normalise()) * ((fromPos - centrePoint).Normalise());
+        angleToGround += ((CenterPoint - m_wayPoint).Normalise()) * ((fromPos - CenterPoint).Normalise());
 
         startAngle += angleToGround;
 
@@ -3564,7 +3564,7 @@ bool Darwinian::AdvanceBeingAbducted()
         float scale = (GetNetworkTime() - m_launchTime) / flightTime;
         float angle = -startAngle + ((2.0 * M_PI * scale) / 5.0f);
 
-        Vector3 point = centrePoint;
+        Vector3 point = CenterPoint;
         point += (cos(angle)) * (g_upVector * radius);
         point += (sin(angle)) * (direction * radius);
 
@@ -4616,7 +4616,7 @@ void Darwinian::Render(float _predictionTime, float _highDetail)
   //    {
   //        glEnd       ();
 
-  //        g_editorFont.DrawText3DCentre( predictedPos + g_upVector * 12, 4, "%d", elimTimer );
+  //        g_editorFont.DrawText3DCenter( predictedPos + g_upVector * 12, 4, "%d", elimTimer );
 
   //        SetTexture( "sprites/darwinian.bmp" );
   //        glBegin( GL_QUADS );

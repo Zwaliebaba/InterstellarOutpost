@@ -105,8 +105,8 @@ void Tank::Begin()
   ASSERT_TEXT(m_markerBarrelEnd, "Tank: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", markerBarrelEndName,
               m_shapeTurret->m_name);
 
-  m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
-  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(g_identityMatrix34);
+  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_CenterPos);
 
   Entity::Begin();
 
@@ -314,7 +314,7 @@ void Tank::SetMissileTarget(const Vector3& _startRay, const Vector3& _rayDir)
   Entity* entity = g_app->m_location->GetEntity(id);
   if (entity)
   {
-    m_missileTarget = entity->m_pos + entity->m_centrePos;
+    m_missileTarget = entity->m_pos + entity->m_CenterPos;
     return;
   }
 

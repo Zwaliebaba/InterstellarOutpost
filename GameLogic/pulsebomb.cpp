@@ -80,8 +80,8 @@ void PulseBomb::SetDetail(int _detail)
     mat.r *= m_scale;
     mat.f *= m_scale;
 
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
   }
 }
 

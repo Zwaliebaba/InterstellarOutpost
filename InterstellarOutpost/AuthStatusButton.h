@@ -32,20 +32,20 @@ class AuthStatusButton : public GameMenuButton
 
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
       g_titleFont.SetRenderOutline(true);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2, realY, fontSmall, authTitle);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2, realY, fontSmall, authTitle);
       glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       g_titleFont.SetRenderOutline(false);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2, realY, fontSmall, authTitle);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2, realY, fontSmall, authTitle);
 
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
       g_titleFont.SetRenderOutline(true);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2, realY + fontSmall * 1.5f, fontMed, authString);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2, realY + fontSmall * 1.5f, fontMed, authString);
       if (authResult == AuthenticationUnknown)
         glColor4f(1.0f, 1.0f, 1.0f, 0.66f);
       else
         glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       g_titleFont.SetRenderOutline(false);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2, realY + fontSmall * 1.5f, fontMed, authString);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2, realY + fontSmall * 1.5f, fontMed, authString);
     }
 
     void MouseUp() override {}

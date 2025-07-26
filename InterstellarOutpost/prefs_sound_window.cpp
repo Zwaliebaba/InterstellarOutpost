@@ -426,7 +426,7 @@ void PrefsSoundWindow::Render(bool _hasFocus)
   unsigned int deviceId = g_systemInfo->m_audioInfo.m_preferredDevice;
   const char* hwDescription = g_systemInfo->m_audioInfo.m_deviceNames[deviceId];
   float fontSize = 1.2 * m_w / strlen(hwDescription);
-  g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + GetMenuSize(30), fontSize, hwDescription);
+  g_editorFont.DrawText2DCenter(m_x + m_w / 2, m_y + GetMenuSize(30), fontSize, hwDescription);
 
   int border = GetClientRectX1() + 10;
   int x = m_x + 20;
@@ -445,7 +445,7 @@ void PrefsSoundWindow::Render(bool _hasFocus)
   //    if( g_app->m_soundSystem->IsInitialized() )
   //    {
   //        int numChannels = g_soundLibrary3d->m_numChannels;
-  //        g_editorFont.DrawText2DCentre( m_x + m_w/2, m_y + m_h - 70, 12, "%d channels allocated", numChannels );
+  //        g_editorFont.DrawText2DCenter( m_x + m_w/2, m_y + m_h - 70, 12, "%d channels allocated", numChannels );
   //    }
 
   if (g_profiler)
@@ -459,12 +459,12 @@ void PrefsSoundWindow::Render(bool _hasFocus)
       wchar_t temp[512];
       swprintf(temp, sizeof(temp) / sizeof(wchar_t), L"%ls %d%%", LANGUAGEPHRASE("dialog_cpuusage").m_unicodestring,
                static_cast<int>(occup));
-      g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), GetMenuSize(17), UnicodeString(temp));
+      g_editorFont.DrawText2DCenter(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), GetMenuSize(17), UnicodeString(temp));
     }
     else
     {
       glColor4f(1.0, 0.3, 0.3, 1.0);
-      g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), size, LANGUAGEPHRASE("dialog_cpuusageunknown"));
+      g_editorFont.DrawText2DCenter(m_x + m_w / 2, m_y + m_h - GetMenuSize(50), size, LANGUAGEPHRASE("dialog_cpuusageunknown"));
     }
   }
 
@@ -479,5 +479,5 @@ void PrefsSoundWindow::Render(bool _hasFocus)
   swprintf(tempString, sizeof(tempString) / sizeof(wchar_t), L"%ls %2.1f Mb (unused %2.1f)",
            LANGUAGEPHRASE("dialog_memoryusage").m_unicodestring, totalMemoryUsage / MB, unusedMemoryUsage / MB);
 
-  g_editorFont.DrawText2DCentre(m_x + m_w / 2, m_y + m_h - GetMenuSize(70), size, UnicodeString(tempString));
+  g_editorFont.DrawText2DCenter(m_x + m_w / 2, m_y + m_h - GetMenuSize(70), size, UnicodeString(tempString));
 }

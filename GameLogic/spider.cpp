@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "debug_render.h"
-#include "persisting_debug_render.h"
 #include "profiler.h"
 #include "random_number.h"
 #include "resource.h"
@@ -742,4 +741,4 @@ bool Spider::RenderPixelEffect(float _predictionTime)
   return true;
 }
 
-bool Spider::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_centrePos, m_radius); }
+bool Spider::IsInView() { return g_app->m_camera->SphereInViewFrustum(m_pos + m_CenterPos, m_radius); }

@@ -3058,9 +3058,9 @@ void Multiwinia::Render()
 
     if (GameOver())
     {
-      float screenCentre = g_app->m_renderer->ScreenW() / 2;
+      float screenCenter = g_app->m_renderer->ScreenW() / 2;
       boxW *= scale;
-      boxX = screenCentre - boxW / 2.0f;
+      boxX = screenCenter - boxW / 2.0f;
       boxY = g_app->m_renderer->ScreenH() * 0.73f;
       boxH *= 1.3f * scale;
     }
@@ -3335,7 +3335,7 @@ void Multiwinia::Render()
       GameTypeBlitzkreig)
     {
       // Scores at game over 
-      float screenCentre = g_app->m_renderer->ScreenW() / 2;
+      float screenCenter = g_app->m_renderer->ScreenW() / 2;
       int y = g_app->m_renderer->ScreenH() * 0.73f;
       y += 15 * scale;
       float fontSize = 30.0f * scale;
@@ -3457,11 +3457,11 @@ void Multiwinia::Render()
 
         glColor4f(0.75f, 0.75f, 0.75f, 0.0f);
         g_editorFont.SetRenderOutline(true);
-        g_editorFont.DrawText2DCentre(screenCentre, y, fontSize, scoreString);
+        g_editorFont.DrawText2DCenter(screenCenter, y, fontSize, scoreString);
 
         glColor4ubv(col.GetData());
         g_editorFont.SetRenderOutline(false);
-        g_editorFont.DrawText2DCentre(screenCentre, y, fontSize, scoreString);
+        g_editorFont.DrawText2DCenter(screenCenter, y, fontSize, scoreString);
 
         y += fontSize * 1.2f;
       }
@@ -3538,14 +3538,14 @@ void Multiwinia::Render()
 
     glColor4f(0.75f, 0.75f, 0.75f, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre(x, y - 1, fontSize, caption);
+    g_gameFont.DrawText2DCenter(x, y - 1, fontSize, caption);
 
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     if (m_timeRemaining <= 10)
       glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
 
     g_gameFont.SetRenderOutline(false);
-    g_gameFont.DrawText2DCentre(x, y - 1, fontSize, caption);
+    g_gameFont.DrawText2DCenter(x, y - 1, fontSize, caption);
   }
 
   bool eliminated = g_app->m_globalWorld->m_myTeamId >= 0 && g_app->m_globalWorld->m_myTeamId < NUM_TEAMS && IsEliminated(
@@ -3607,14 +3607,14 @@ void Multiwinia::Render()
 
     glColor4f(0.75f, 0.75f, 0.75f, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre(x, y, 50 * scale, msg);
+    g_gameFont.DrawText2DCenter(x, y, 50 * scale, msg);
 
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     if (g_app->m_location->m_spawnManiaTimer < 2)
       glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
 
     g_gameFont.SetRenderOutline(false);
-    g_gameFont.DrawText2DCentre(x, y, 50 * scale, msg);
+    g_gameFont.DrawText2DCenter(x, y, 50 * scale, msg);
 
     y += 50 * scale;
   }
@@ -3630,14 +3630,14 @@ void Multiwinia::Render()
 
     glColor4f(0.75f, 0.75f, 0.75f, 0.0f);
     g_gameFont.SetRenderOutline(true);
-    g_gameFont.DrawText2DCentre(x, y, 50 * scale, msg);
+    g_gameFont.DrawText2DCenter(x, y, 50 * scale, msg);
 
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     if (g_app->m_location->m_bitzkreigTimer < 2)
       glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
 
     g_gameFont.SetRenderOutline(false);
-    g_gameFont.DrawText2DCentre(x, y, 50 * scale, msg);
+    g_gameFont.DrawText2DCenter(x, y, 50 * scale, msg);
   }
 
   //
@@ -3669,7 +3669,7 @@ void Multiwinia::Render()
           minutesRemaining = max(minutesRemaining, 0);
           secondsRemaining = max(secondsRemaining, 0);
 
-          float screenCentre = g_app->m_renderer->ScreenW() / 2;
+          float screenCenter = g_app->m_renderer->ScreenW() / 2;
 
           char timeString[32];
           sprintf(timeString, "%d:%02d", minutesRemaining, secondsRemaining);
@@ -3679,12 +3679,12 @@ void Multiwinia::Render()
 
           glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
           g_gameFont.SetRenderOutline(true);
-          g_gameFont.DrawText2DCentre(screenCentre, 200, 50, defended);
+          g_gameFont.DrawText2DCenter(screenCenter, 200, 50, defended);
 
           RGBAColour col = m_teams[defender].m_colour;
           glColor4ubv(col.GetData());
           g_gameFont.SetRenderOutline(false);
-          g_gameFont.DrawText2DCentre(screenCentre, 200, 50, defended);
+          g_gameFont.DrawText2DCenter(screenCenter, 200, 50, defended);
 
           if (m_victoryTimer < 11.0f)
           {
@@ -3695,17 +3695,17 @@ void Multiwinia::Render()
 
             glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
             g_gameFont.SetRenderOutline(true);
-            g_gameFont.DrawText2DCentre(screenCentre, 400, 100, msg);
+            g_gameFont.DrawText2DCenter(screenCenter, 400, 100, msg);
 
             glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             g_gameFont.SetRenderOutline(false);
-            g_gameFont.DrawText2DCentre(screenCentre, 400, 100, msg);
+            g_gameFont.DrawText2DCenter(screenCenter, 400, 100, msg);
           }
         }
       }
       else if (m_winner != -1)
       {
-        float screenCentre = g_app->m_renderer->ScreenW() / 2;
+        float screenCenter = g_app->m_renderer->ScreenW() / 2;
         int y = 300 * scale;
         float fontSize = 50.0f * scale;
 
@@ -3726,11 +3726,11 @@ void Multiwinia::Render()
 
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
         g_gameFont.SetRenderOutline(true);
-        g_gameFont.DrawText2DCentre(screenCentre, y, fontSize, statusString);
+        g_gameFont.DrawText2DCenter(screenCenter, y, fontSize, statusString);
 
         glColor4ubv(GetColour(m_teams[m_winner].m_colourId).GetData());
         g_gameFont.SetRenderOutline(false);
-        g_gameFont.DrawText2DCentre(screenCentre, y, fontSize, statusString);
+        g_gameFont.DrawText2DCenter(screenCenter, y, fontSize, statusString);
       }
     }
   }
@@ -3746,18 +3746,18 @@ void Multiwinia::Render()
 
   if (GameOver())
   {
-    float screenCentre = g_app->m_renderer->ScreenW() / 2;
+    float screenCenter = g_app->m_renderer->ScreenW() / 2;
 
     float yPos = 180 * scale;
     float fontSize = 70 * scale;
 
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_titleFont.SetRenderOutline(true);
-    g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, LANGUAGEPHRASE("multiwinia_gameover"));
+    g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, LANGUAGEPHRASE("multiwinia_gameover"));
 
     glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     g_titleFont.SetRenderOutline(false);
-    g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, LANGUAGEPHRASE("multiwinia_gameover"));
+    g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, LANGUAGEPHRASE("multiwinia_gameover"));
 
     yPos = 250 * scale;
     fontSize = 35 * scale;
@@ -3826,7 +3826,7 @@ void Multiwinia::Render()
 
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
         g_titleFont.SetRenderOutline(true);
-        g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, msg);
+        g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, msg);
 
         if (winner < 3)
           glColor4ubv(GetColour(g_app->m_location->m_groupColourId[winner - 1]).GetData());
@@ -3836,7 +3836,7 @@ void Multiwinia::Render()
           glColor4ubv(m_teams[g_app->m_location->GetFuturewinianTeamId()].m_colour.GetData());
 
         g_titleFont.SetRenderOutline(false);
-        g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, msg);
+        g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, msg);
       }
       else
       {
@@ -3846,11 +3846,11 @@ void Multiwinia::Render()
           {
             glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
             g_titleFont.SetRenderOutline(true);
-            g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, LANGUAGEPHRASE("multiwinia_tiegame"));
+            g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, LANGUAGEPHRASE("multiwinia_tiegame"));
 
             glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
             g_titleFont.SetRenderOutline(false);
-            g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, LANGUAGEPHRASE("multiwinia_tiegame"));
+            g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, LANGUAGEPHRASE("multiwinia_tiegame"));
           }
           else
           {
@@ -3860,12 +3860,12 @@ void Multiwinia::Render()
             msg.ReplaceStringFlag(L'T', team->GetTeamName());
             glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
             g_titleFont.SetRenderOutline(true);
-            g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, msg);
+            g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, msg);
 
             RGBAColour col = m_teams[m_winner].m_colour;
             glColor4ubv(col.GetData());
             g_titleFont.SetRenderOutline(false);
-            g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, msg);
+            g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, msg);
           }
         }
       }
@@ -3879,12 +3879,12 @@ void Multiwinia::Render()
     yPos = g_app->m_renderer->ScreenH() - fontSize * 1.2f;
     glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
     g_titleFont.SetRenderOutline(true);
-    g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, exitString);
+    g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, exitString);
 
     float alpha = (fmodf(GetHighResTime(), 1) < 0.3f ? 1.0f : 0.2f);
     glColor4f(1.0f, 1.0f, 1.0f, alpha);
     g_titleFont.SetRenderOutline(false);
-    g_titleFont.DrawText2DCentre(screenCentre, yPos, fontSize, exitString);
+    g_titleFont.DrawText2DCenter(screenCenter, yPos, fontSize, exitString);
   }
 
   if (m_gameType == GameTypeRocketRiot)
@@ -3909,11 +3909,11 @@ void Multiwinia::RenderOverlay_GracePeriod()
 {
   //glColor4f( 1.0f, 1.0f, 1.0f, 0.0f );
   //g_gameFont.SetRenderOutline(true);
-  //g_gameFont.DrawText2DCentre( g_app->m_renderer->ScreenW()/2, yPos, fontSize, "GAME PAUSED" );
+  //g_gameFont.DrawText2DCenter( g_app->m_renderer->ScreenW()/2, yPos, fontSize, "GAME PAUSED" );
   //
   //glColor4f( 1.0f, 1.0f, 1.0f, 1.0f );
   //g_gameFont.SetRenderOutline(false);
-  //g_gameFont.DrawText2DCentre( g_app->m_renderer->ScreenW()/2, yPos, fontSize, "GAME PAUSED" );
+  //g_gameFont.DrawText2DCenter( g_app->m_renderer->ScreenW()/2, yPos, fontSize, "GAME PAUSED" );
 
   float xPos = g_app->m_renderer->ScreenW() / 2.0f;
   float yPos = 20;
@@ -3974,11 +3974,11 @@ void Multiwinia::RenderOverlay_GracePeriod()
 
   glColor4f(alpha, alpha, alpha, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(xPos, yPos, fontSize, statusMsg);
+  g_titleFont.DrawText2DCenter(xPos, yPos, fontSize, statusMsg);
 
   glColor4f(1.0f, 0.0f, 0.0f, alpha);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(xPos, yPos, fontSize, statusMsg);
+  g_titleFont.DrawText2DCenter(xPos, yPos, fontSize, statusMsg);
 }
 
 int Multiwinia::GetNumHumanTeams() const

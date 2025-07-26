@@ -22,7 +22,7 @@ class ScrollBar;
 #define GAMETYPE_PROLOGUE   254
 #define GAMETYPE_CAMPAIGN   255
 
-void RenderHighlightBeam(float x, float centreY, float w, float h);
+void RenderHighlightBeam(float x, float CenterY, float w, float h);
 void GetFontSizes(float& _large, float& _med, float& _small);
 void GetPosition_LeftBox(float& x, float& y, float& w, float& h);
 void GetPosition_RightBox(float& x, float& y, float& w, float& h);

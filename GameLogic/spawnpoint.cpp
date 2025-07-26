@@ -3,14 +3,12 @@
 #include "app.h"
 #include "camera.h"
 #include "darwinian.h"
-#include "debug_render.h"
 #include "entity_grid.h"
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "language_table.h"
 #include "level_file.h"
 #include "location.h"
-#include "main.h"
 #include "multiwinia.h"
 #include "preferences.h"
 #include "profiler.h"
@@ -20,7 +18,6 @@
 #include "soundsystem.h"
 #include "team.h"
 #include "text_file_writer.h"
-#include "text_renderer.h"
 #include "text_stream_readers.h"
 #include "virii.h"
 
@@ -65,10 +62,10 @@ bool SpawnBuilding::IsInView()
     if (m_links.Size() == 0)
     {
       m_visibilityRadius = m_radius;
-      m_visibilityMidpoint = m_centrePos;
+      m_visibilityMidpoint = m_CenterPos;
       return Building::IsInView();
     }
-    m_visibilityMidpoint = m_centrePos;
+    m_visibilityMidpoint = m_CenterPos;
     int numLinks = 1;
     m_visibilityRadius = 0.0;
 
@@ -80,7 +77,7 @@ bool SpawnBuilding::IsInView()
       auto building = static_cast<SpawnBuilding*>(g_app->m_location->GetBuilding(link->m_targetBuildingId));
       if (building)
       {
-        m_visibilityMidpoint += building->m_centrePos;
+        m_visibilityMidpoint += building->m_CenterPos;
         ++numLinks;
       }
     }
@@ -95,7 +92,7 @@ bool SpawnBuilding::IsInView()
       auto building = static_cast<SpawnBuilding*>(g_app->m_location->GetBuilding(link->m_targetBuildingId));
       if (building)
       {
-        float distance = (building->m_centrePos - m_visibilityMidpoint).Mag();
+        float distance = (building->m_CenterPos - m_visibilityMidpoint).Mag();
         distance += building->m_radius / 2.0;
         m_visibilityRadius = max(m_visibilityRadius, distance);
       }
@@ -827,9 +824,9 @@ void SpawnPoint::SpawnDarwinian()
     darwinian->m_onGround = false;
 }
 
-bool SpawnPoint::PerformDepthSort(Vector3& _centrePos)
+bool SpawnPoint::PerformDepthSort(Vector3& _CenterPos)
 {
-  _centrePos = m_centrePos;
+  _CenterPos = m_CenterPos;
   return true;
 }
 
@@ -942,7 +939,7 @@ void SpawnPoint::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos += Vector3(0, 25, 0);
     pos.x += sin(timeIndex + i) * i * 0.7;
     pos.y += cos(timeIndex + i) * sin(i * 10) * 12;
@@ -1178,46 +1175,6 @@ bool SpawnPopulationLock::Advance()
 }
 
 void SpawnPopulationLock::Render(float _predictionTime) {}
-
-void SpawnPopulationLock::RenderAlphas(float _predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    RenderSphere(m_pos, 30.0, RGBAColour(255, 255, 255, 255));
-
-    glDisable(GL_TEXTURE_2D);
-    glColor4f(1.0, 1.0, 1.0, 1.0f);
-
-    Vector3 pos = m_pos + Vector3(0, 250, 0);
-
-    g_editorFont.DrawText3DCentre(pos + Vector3(0, 80, 0), 10, "SpawnPopulationLock");
-    g_editorFont.DrawText3DCentre(pos + Vector3(0, 70, 0), 10, "OriginalMaxPopulation = %d", m_originalMaxPopulation);
-    g_editorFont.DrawText3DCentre(pos + Vector3(0, 60, 0), 10, "CurrentMaxPopulation = %d", m_maxPopulation);
-    g_editorFont.DrawText3DCentre(pos + Vector3(0, 50, 0), 10, "Red = %d", m_teamCount[1]);
-    g_editorFont.DrawText3DCentre(pos + Vector3(0, 40, 0), 10, "Green = %d", m_teamCount[0]);
-
-    if (m_teamCount[0] > m_originalMaxPopulation)
-    {
-      g_editorFont.DrawText3DCentre(pos + Vector3(0, 30, 0), 10, "Green Overpopulated by %d",
-                                    m_teamCount[0] - m_originalMaxPopulation);
-    }
-
-    if (m_teamCount[1] > m_originalMaxPopulation)
-    {
-      g_editorFont.DrawText3DCentre(pos + Vector3(0, 20, 0), 10, "Red Overpopulated by %d",
-                                    m_teamCount[1] - m_originalMaxPopulation);
-    }
-
-#ifdef LOCATION_EDITOR
-        if( g_app->m_editing &&
-            g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            RenderSphere( m_pos, m_searchRadius, RGBAColour(255,255,255,100) );
-        }
-#endif
-  }
-}
 
 void SpawnPopulationLock::Read(TextReader* _in, bool _dynamic)
 {

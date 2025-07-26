@@ -4,7 +4,7 @@
 #include "binary_stream_readers.h"
 #include "camera.h"
 #include "debug_utils.h"
-#include "gametimer.h"
+
 #include "hi_res_time.h"
 #include "location.h"
 #include "multiwinia.h"
@@ -724,7 +724,7 @@ bool SoundInstance::Update3DPosition()
       m_vel = obj->m_vel;
 
       if (obj->m_id.GetUnitId() == UNIT_BUILDINGS)
-        m_pos = static_cast<Building*>(obj)->m_centrePos;
+        m_pos = static_cast<Building*>(obj)->m_CenterPos;
 
       g_soundLibrary3d->SetChannelPosition(m_channelIndex, m_pos, m_vel);
       return false;

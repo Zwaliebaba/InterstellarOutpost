@@ -100,7 +100,6 @@ class TrackJunction : public MineBuilding
     void Render(float _predictionTime) override;
     void TriggerCart(MineCart* _cart, float _initValue) override;
 
-    void RenderLink() override;
     void SetBuildingLink(int _buildingId) override;
 
     void Read(TextReader* _in, bool _dynamic) override;

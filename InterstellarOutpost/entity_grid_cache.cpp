@@ -3,7 +3,7 @@
 #include "entity_grid_cache.h"
 #include "app.h"
 #include "entity_grid.h"
-#include "gametimer.h"
+
 #include "location.h"
 #include "team.h"
 

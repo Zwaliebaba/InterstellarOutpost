@@ -124,7 +124,7 @@ class Officer : public Entity
 
     static const char* GetOrderType(int _orderType);
 
-    void CalculateBoundingSphere(Vector3& centre, float& radius);
+    void CalculateBoundingSphere(Vector3& Center, float& radius);
     char* LogState(const char* _message = nullptr);
 };
 

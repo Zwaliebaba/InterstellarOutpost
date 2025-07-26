@@ -1,22 +1,13 @@
 #include "pch.h"
-
-#include "debug_render.h"
-#include "hi_res_time.h"
-#include "language_table.h"
-#include "math_utils.h"
-#include "text_file_writer.h"
-#include "text_renderer.h"
-#include "text_stream_readers.h"
-
 #include "safearea.h"
-
 #include "app.h"
 #include "entity_grid.h"
 #include "global_world.h"
+#include "language_table.h"
 #include "location.h"
-#include "main.h"
-#include "particle_system.h"
 #include "team.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
 
 SafeArea::SafeArea()
   : Building(),
@@ -35,7 +26,7 @@ void SafeArea::Initialise(Building* _template)
   m_entityTypeRequired = static_cast<SafeArea*>(_template)->m_entityTypeRequired;
 
   m_radius = m_size;
-  m_centrePos = m_pos + Vector3(0, m_radius / 2, 0);
+  m_CenterPos = m_pos + Vector3(0, m_radius / 2, 0);
 }
 
 bool SafeArea::Advance()
@@ -79,58 +70,6 @@ bool SafeArea::Advance()
   }
 
   return false;
-}
-
-void SafeArea::Render(float predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    RGBAColour colour;
-
-    if (m_id.GetTeamId() != 255)
-      colour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-    colour.a = 255;
-
-#ifdef DEBUG_RENDER_ENABLED
-    RenderSphere(m_pos, 20.0, colour);
-#endif
-    int numSteps = 30;
-    float angle = 0.0;
-
-    glColor4ubv(colour.GetData());
-    glLineWidth(2.0f);
-    glBegin(GL_LINE_LOOP);
-    for (int i = 0; i <= numSteps; ++i)
-    {
-      float xDiff = m_size * sin(angle);
-      float zDiff = m_size * cos(angle);
-      Vector3 pos = m_pos + Vector3(xDiff, 5, zDiff);
-      pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 10.0;
-      if (pos.y < 2)
-        pos.y = 2;
-      glVertex3dv(pos.GetData());
-      angle += 2.0 * M_PI / static_cast<float>(numSteps);
-    }
-    glEnd();
-  }
-  else
-  {
-    /*
-            float angle = g_gameTime * 2.0;
-            Vector3 dif( m_size * sin(angle), 0.0, m_size * cos(angle) );
-            
-            Vector3 pos = m_pos + dif;
-            pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( pos.x, pos.z ) + 5.0;
-            g_app->m_particleSystem->CreateParticle( pos, g_upVector*2 + dif/30, Particle::TypeMuzzleFlash, 100.0 );
-    
-            pos = m_pos - dif;
-            pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( pos.x, pos.z ) + 5.0;
-            g_app->m_particleSystem->CreateParticle( pos, g_upVector*2 - dif/30, Particle::TypeMuzzleFlash, 100.0 );
-    */
-  }
-
-  //char *entityTypeRequired = Entity::GetTypeName( m_entityTypeRequired );
-  //g_editorFont.DrawText3DCentre( m_pos + Vector3(0,m_size/2,0), 10.0, "%d / %d %ss", m_entitiesCounted, m_entitiesRequired, entityTypeRequired );
 }
 
 bool SafeArea::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }

@@ -1103,7 +1103,7 @@ void SphereWorld::RenderHeaven()
     {        
       GlobalLocation *loc = g_app->m_globalWorld->m_locations.GetData(i);
           Vector3 islandPos = g_app->m_globalWorld->GetLocationPosition(loc->m_id );
-          Vector3 centrePos = g_zeroVector;
+          Vector3 CenterPos = g_zeroVector;
   
           for( int j = 0; j < 6; ++j )
           {
@@ -1113,17 +1113,17 @@ void SphereWorld::RenderHeaven()
               godRayPos.y += sin( g_gameTime + i + j/2 ) * 1000;
               godRayPos.z += cos( g_gameTime + i + j/2 ) * 1000;
   
-              Vector3 camToCentre = g_app->m_camera->GetPos() - centrePos;
-              Vector3 lineToCentre = camToCentre ^ ( centrePos - godRayPos );
-              lineToCentre.Normalise();
+              Vector3 camToCenter = g_app->m_camera->GetPos() - CenterPos;
+              Vector3 lineToCenter = camToCenter ^ ( CenterPos - godRayPos );
+              lineToCenter.Normalise();
   
               glColor4f( 0.6, 0.2, 0.1, 0.8);
               
               glBegin( GL_QUADS );
-                  glTexCoord2f(0.75,0);      glVertex3dv( (centrePos - lineToCentre * 1000).GetData() );
-                  glTexCoord2f(0.75,1);      glVertex3dv( (centrePos + lineToCentre * 1000).GetData() );
-                  glTexCoord2f(0.05,1);      glVertex3dv( (godRayPos + lineToCentre * 1000).GetData() );
-                  glTexCoord2f(0.05,0);      glVertex3dv( (godRayPos - lineToCentre * 1000).GetData() );
+                  glTexCoord2f(0.75,0);      glVertex3dv( (CenterPos - lineToCenter * 1000).GetData() );
+                  glTexCoord2f(0.75,1);      glVertex3dv( (CenterPos + lineToCenter * 1000).GetData() );
+                  glTexCoord2f(0.05,1);      glVertex3dv( (godRayPos + lineToCenter * 1000).GetData() );
+                  glTexCoord2f(0.05,0);      glVertex3dv( (godRayPos - lineToCenter * 1000).GetData() );
               glEnd();
           }
       }
@@ -1220,12 +1220,12 @@ void SphereWorld::RenderIslands()
 
       g_gameFont.SetRenderShadow(true);
       glColor4f(0.7, 0.7, 0.7, 0.0f);
-      g_gameFont.DrawText3DCentre(islandPos + camUp * size * 1.5, size * 3.0, islandName);
+      g_gameFont.DrawText3DCenter(islandPos + camUp * size * 1.5, size * 3.0, islandName);
 
       if (g_app->m_editing)
       {
-        g_gameFont.DrawText3DCentre(islandPos, size, loc->m_mapFilename);
-        g_gameFont.DrawText3DCentre(islandPos - camUp * size, size, loc->m_missionFilename);
+        g_gameFont.DrawText3DCenter(islandPos, size, loc->m_mapFilename);
+        g_gameFont.DrawText3DCenter(islandPos - camUp * size, size, loc->m_missionFilename);
       }
 
       islandPos += camUp * size * 0.3;
@@ -1236,12 +1236,12 @@ void SphereWorld::RenderIslands()
       if (stricmp(loc->m_missionFilename, "null") == 0)
         glColor4f(0.5, 0.5, 0.5, 1.0f);
 
-      g_gameFont.DrawText3DCentre(islandPos + camUp * size * 1.5, size * 3.0, islandName);
+      g_gameFont.DrawText3DCenter(islandPos + camUp * size * 1.5, size * 3.0, islandName);
 
       if (g_app->m_editing)
       {
-        g_gameFont.DrawText3DCentre(islandPos, size, loc->m_mapFilename);
-        g_gameFont.DrawText3DCentre(islandPos - camUp * size, size, loc->m_missionFilename);
+        g_gameFont.DrawText3DCenter(islandPos, size, loc->m_mapFilename);
+        g_gameFont.DrawText3DCenter(islandPos - camUp * size, size, loc->m_missionFilename);
       }
     }
   }

@@ -210,15 +210,15 @@ void LandscapeRenderer::BuildColourArray()
       const Vector3& v1 = m_verts[strip->m_firstVertIndex + j].m_pos;
       const Vector3& v2 = m_verts[strip->m_firstVertIndex + j + 1].m_pos;
       const Vector3& v3 = m_verts[strip->m_firstVertIndex + j + 2].m_pos;
-      Vector3 centre = (v1 + v2 + v3) * 0.33333;
+      Vector3 Center = (v1 + v2 + v3) * 0.33333;
       const Vector3& norm = m_verts[strip->m_firstVertIndex + j + 2].m_norm;
       RGBAColour col;
-      GetLandscapeColour(centre.y, norm.y, static_cast<unsigned int>(centre.x), static_cast<unsigned int>(centre.z), &col);
+      GetLandscapeColour(Center.y, norm.y, static_cast<unsigned int>(Center.x), static_cast<unsigned int>(Center.z), &col);
 
       for (int i = 0; i < g_app->m_location->m_burnPatches.Size(); ++i)
       {
         BurnPatch* patch = g_app->m_location->m_burnPatches.GetPointer(i);
-        float dist = (centre - patch->m_pos).Mag();
+        float dist = (Center - patch->m_pos).Mag();
         if (dist < patch->m_radius * 1.5f)
         {
           RGBAColour burnCol(20, 20, 20);

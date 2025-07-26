@@ -14,7 +14,7 @@
 
 #include "app.h"
 #include "camera.h"
-#include "gametimer.h"
+
 #include "global_world.h"
 #include "location.h"
 #include "script.h"
@@ -323,28 +323,6 @@ void FenceSwitch::Write(TextWriter* _out)
 
   int locked = m_locked ? 1 : 0;
   _out->printf("%-3d", locked);
-}
-
-void FenceSwitch::RenderLink()
-{
-#ifdef DEBUG_RENDER_ENABLED
-
-  Building::RenderLink();
-
-  int buildingId = m_linkedBuildingId2;
-  if (buildingId != -1)
-  {
-    Building* linkBuilding = g_app->m_location->GetBuilding(buildingId);
-    if (linkBuilding)
-    {
-      Vector3 start = m_pos;
-      start.y += 10.0;
-      Vector3 end = linkBuilding->m_pos;
-      end.y += 10.0;
-      RenderArrow(start, end, 6.0, RGBAColour(255, 0, 0));
-    }
-  }
-#endif
 }
 
 void FenceSwitch::Switch()

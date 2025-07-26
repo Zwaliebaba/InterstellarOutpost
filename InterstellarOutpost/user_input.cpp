@@ -7,7 +7,7 @@
 #include "debugmenu.h"
 #include "global_world.h"
 #include "input.h"
-#include "language_table.h"
+#include "keydefs.h"
 #include "location.h"
 #include "math_utils.h"
 #include "preferences.h"
@@ -16,23 +16,20 @@
 #include "resource.h"
 #include "targetcursor.h"
 #include "text_renderer.h"
-#include "worldobject.h"
 
-// *** Constructor
 UserInput::UserInput()
   : m_removeTopLevelMenu(false)
 {
-  const int screenH = g_app->m_renderer->ScreenH();
-  const int screenW = g_app->m_renderer->ScreenW();
-
   EclInitialise(g_app->m_renderer->ScreenW(), g_app->m_renderer->ScreenH());
 }
+
+extern signed char g_keyDeltas[KEY_MAX];
 
 // *** AdvanceMenus
 void UserInput::AdvanceMenus()
 {
-  //	if ( g_keyDeltas[KEY_F1] )
-  //		DebugKeyBindings::DebugMenu();
+  	if ( g_keyDeltas[KEY_F1] )
+  		DebugKeyBindings::DebugMenu();
 
   InputManager* im = g_inputManager;
   int mouseX = g_target->X();
@@ -68,48 +65,19 @@ void UserInput::Advance()
 
   AdvanceMenus();
 
-#ifdef USE_DARWINIA_MOD_SYSTEM
-    bool modsEnabled = g_prefsManager->GetInt( "ModSystemEnabled", 0 ) != 0;
-#else
-  bool modsEnabled = false;
-#endif
-
   if (g_inputManager->controlEvent(ControlGamePause))
     g_app->ToggleGamePaused();
 
-  //    if (g_keyDeltas[KEY_F2]) DebugKeyBindings::DebugCameraButton();
-#ifdef LOCATION_EDITOR
-  /*if( modsEnabled )
-  {   
-      if ( g_inputManager->controlEvent( ControlToggleEditor ) ) DebugKeyBindings::EditorButton();
-  }*/
-#endif
-  //
 #ifdef CHEATMENU_ENABLED
   if (EclGetWindows()->Size() == 0)
     if (g_inputManager->controlEvent(ControlToggleCheatMenu))
       DebugKeyBindings::CheatButton();
 #endif
 
-  //
-  //    if (g_keyDeltas[KEY_F5]) DebugKeyBindings::FPSButton();
-  //#ifdef PROFILER_ENABLED
-  //	if (g_keyDeltas[KEY_F10]) DebugKeyBindings::ProfileButton();
-  //#endif // PROFILER_ENABLED
-
 #ifdef NETWORK_STATS_ENABLED
   if (g_inputManager->controlEvent(ControlToggleNetworkStats))
     DebugKeyBindings::NetworkButton();
 #endif
-
-#ifdef SOUND_EDITOR
-    if( modsEnabled )
-    {
-//        if (g_keyDeltas[KEY_F7]) DebugKeyBindings::SoundStatsButton();
-//        if (g_keyDeltas[KEY_F11]) DebugKeyBindings::SoundEditorButton();
-//        if (g_keyDeltas[KEY_F9]) DebugKeyBindings::SoundProfileButton();
-    }
-#endif // SOUND_EDITOR
 
   END_PROFILE("Advance UserInput");
 }
@@ -195,12 +163,12 @@ void UserInput::RecalcMousePos3d()
     // We are in the global world
     // So hit against the outer sphere
 
-    Vector3 sphereCentre(0, 0, 0);
+    Vector3 sphereCenter(0, 0, 0);
     float sphereRadius = 36000.0;
 
     rayStart += rayDir * (sphereRadius * 4.0f);
     rayDir = -rayDir;
-    landscapeHit = RaySphereIntersection(rayStart, rayDir, sphereCentre, sphereRadius, 1e10, &m_mousePos3d);
+    landscapeHit = RaySphereIntersection(rayStart, rayDir, sphereCenter, sphereRadius, 1e10, &m_mousePos3d);
     return;
   }
 
@@ -208,19 +176,15 @@ void UserInput::RecalcMousePos3d()
   {
     // OK, we didn't hit against the landscape mesh, so hit against a sphere that 
     // encloses the whole world
-    Vector3 sphereCentre;
-    sphereCentre.x = g_app->m_globalWorld->GetSize() * 0.5;
-    sphereCentre.y = 0.0;
-    sphereCentre.z = g_app->m_globalWorld->GetSize() * 0.5;
+    Vector3 sphereCenter;
+    sphereCenter.x = g_app->m_globalWorld->GetSize() * 0.5;
+    sphereCenter.y = 0.0;
+    sphereCenter.z = g_app->m_globalWorld->GetSize() * 0.5;
 
     float sphereRadius = g_app->m_globalWorld->GetSize() * 40.0;
 
-    float dist = (rayStart - sphereCentre).Mag();
-    //DEBUG_ASSERT(dist < sphereRadius);
-
     rayStart += rayDir * (sphereRadius * 4.0f);
     rayDir = -rayDir;
-    landscapeHit = RaySphereIntersection(rayStart, rayDir, sphereCentre, sphereRadius, 1e10, &m_mousePos3d);
-    //DEBUG_ASSERT(landscapeHit);
+    landscapeHit = RaySphereIntersection(rayStart, rayDir, sphereCenter, sphereRadius, 1e10, &m_mousePos3d);
   }
 }

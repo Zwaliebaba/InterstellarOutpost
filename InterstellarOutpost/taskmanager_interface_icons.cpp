@@ -702,10 +702,10 @@ void TaskManagerInterfaceIcons::RenderProgressBar()
                                                              : currentObjective);
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(screenW / 2, oldYPos + (boxSize * 1.5), m_progressBarFontSize, objective);
+  g_titleFont.DrawText2DCenter(screenW / 2, oldYPos + (boxSize * 1.5), m_progressBarFontSize, objective);
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(screenW / 2, oldYPos + (boxSize * 1.5), m_progressBarFontSize, objective);
+  g_titleFont.DrawText2DCenter(screenW / 2, oldYPos + (boxSize * 1.5), m_progressBarFontSize, objective);
 
   //
   // Ticks
@@ -1467,11 +1467,11 @@ void TaskManagerInterfaceIcons::RenderMessages()
 
     g_gameFont.SetRenderOutline(true);
     glColor4f(outlineAlpha, outlineAlpha, outlineAlpha, 0.0f);
-    g_gameFont.DrawText2DCentre(m_screenW / 2.0f, 370.0f, size, UnicodeString(fullMessage));
+    g_gameFont.DrawText2DCenter(m_screenW / 2.0f, 370.0f, size, UnicodeString(fullMessage));
 
     g_gameFont.SetRenderOutline(false);
     glColor4f(1.0f, 1.0f, 1.0f, alpha);
-    g_gameFont.DrawText2DCentre(m_screenW / 2.0f, 370.0f, size, UnicodeString(fullMessage));
+    g_gameFont.DrawText2DCenter(m_screenW / 2.0f, 370.0f, size, UnicodeString(fullMessage));
   }
 }
 
@@ -1487,7 +1487,7 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
     LList<TaskTargetArea>* targetAreas = g_app->m_location->GetMyTeam()->m_taskManager->GetTargetArea(task->m_id);
     RGBAColour* colour = &g_app->m_location->GetMyTeam()->m_colour;
 
-    if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_centre == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
+    if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_Center == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
       9999)
     {
       delete targetAreas;
@@ -1501,18 +1501,18 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
       if (tta->m_stationary)
       {
 #ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_sepulveda->HighlightPosition( tta->m_centre, tta->m_radius, "TaskTargetAreas" );
+                g_app->m_sepulveda->HighlightPosition( tta->m_Center, tta->m_radius, "TaskTargetAreas" );
 #endif
       }
 
       float angle = g_gameTime * 3.0f;
       Vector3 dif(tta->m_radius * sin(angle), 0.0f, tta->m_radius * cos(angle));
 
-      Vector3 pos = tta->m_centre + dif;
+      Vector3 pos = tta->m_Center + dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
       g_app->m_particleSystem->CreateParticle(pos, g_zeroVector, Particle::TypeMuzzleFlash, 60.0f);
 
-      pos = tta->m_centre - dif;
+      pos = tta->m_Center - dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
       g_app->m_particleSystem->CreateParticle(pos, g_zeroVector, Particle::TypeMuzzleFlash, 60.0f);
     }
@@ -1676,8 +1676,8 @@ void TaskManagerInterfaceIcons::RenderCreateTaskMenu()
 
   g_gameFont.SetRenderShadow(true);
   glColor4ub(255, 255, 150, 30);
-  g_gameFont.DrawText2DCentre(x + w / 2.0f, y - titleHeight / 2 + 1, 13, LANGUAGEPHRASE("newcontrols_createnewtask"));
-  g_gameFont.DrawText2DCentre(x + w / 2.0f, y - titleHeight / 2 + 1, 13, LANGUAGEPHRASE("newcontrols_createnewtask"));
+  g_gameFont.DrawText2DCenter(x + w / 2.0f, y - titleHeight / 2 + 1, 13, LANGUAGEPHRASE("newcontrols_createnewtask"));
+  g_gameFont.DrawText2DCenter(x + w / 2.0f, y - titleHeight / 2 + 1, 13, LANGUAGEPHRASE("newcontrols_createnewtask"));
   g_gameFont.SetRenderShadow(false);
 
   // 
@@ -1899,17 +1899,17 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
   for (int i = 0; i < numSlots; ++i)
   {
-    Vector2 iconCentre(iconX, iconY);
+    Vector2 iconCenter(iconX, iconY);
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - shadowSize / 2 + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2 + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + shadowSize / 2 + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2 + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + shadowSize / 2 + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2 + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - shadowSize / 2 + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2 + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
     glEnd();
 
     iconY += iconSize;
@@ -1948,7 +1948,7 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
     bool invisible = (task->m_state == Task::StateStarted && fmod(g_gameTime, 1.0f) < 0.4);
 
-    Vector2 iconCentre(iconX, iconY);
+    Vector2 iconCenter(iconX, iconY);
 
     if (!invisible)
     {
@@ -1963,13 +1963,13 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
       glEnd();
 
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1984,13 +1984,13 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
           g_gameFont.SetRenderShadow(true);
           glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 25, 7, LANGUAGEPHRASE(state));
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%d", numSpirits);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 25, 7, LANGUAGEPHRASE(state));
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%d", numSpirits);
 
           g_gameFont.SetRenderShadow(false);
           glColor4f(1.0f, 1.0f, 1.0f, 0.9f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 25, 7, LANGUAGEPHRASE(state));
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%d", numSpirits);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 25, 7, LANGUAGEPHRASE(state));
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%d", numSpirits);
         }
       }
       else if (task->m_type == GlobalResearch::TypeSquad)
@@ -2002,22 +2002,22 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
           glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
           g_gameFont.SetRenderShadow(true);
-          g_gameFont.DrawText2D(iconCentre.x + 11, iconCentre.y + 5, 10, "x%d", numSquaddies);
+          g_gameFont.DrawText2D(iconCenter.x + 11, iconCenter.y + 5, 10, "x%d", numSquaddies);
 
           glColor4f(1.0f, 1.0f, 1.0f, 0.9f);
           g_gameFont.SetRenderShadow(false);
-          g_gameFont.DrawText2D(iconCentre.x + 11, iconCentre.y + 5, 10, "x%d", numSquaddies);
+          g_gameFont.DrawText2D(iconCenter.x + 11, iconCenter.y + 5, 10, "x%d", numSquaddies);
         }
       }
       else if (task->m_type == GlobalResearch::TypeBooster && task->m_state == Task::StateRunning)
       {
         g_gameFont.SetRenderShadow(true);
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%2.0f", task->m_lifeTimer);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%2.0f", task->m_lifeTimer);
 
         g_gameFont.SetRenderShadow(false);
         glColor4f(1.0f, 1.0f, 1.0f, 0.9f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%2.0f", task->m_lifeTimer);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%2.0f", task->m_lifeTimer);
       }
 
       //
@@ -2029,14 +2029,14 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
       Unit* unit = g_app->m_location->GetUnit(task->m_objId);
       Entity* entity = g_app->m_location->GetEntity(task->m_objId);
       if (unit)
-        taskWorldPos = unit->m_centrePos;
+        taskWorldPos = unit->m_CenterPos;
       if (entity)
         taskWorldPos = entity->m_pos;
       float compassSize = iconSize * 0.75f;
 
       if (taskWorldPos != g_zeroVector)
       {
-        RenderCompass(iconCentre.x, iconCentre.y, taskWorldPos,
+        RenderCompass(iconCenter.x, iconCenter.y, taskWorldPos,
                       task->m_id == g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId, compassSize);
       }
 
@@ -2062,8 +2062,8 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
           float weaponSize = iconSize * 0.5f;
           float weaponGap = weaponSize * 0.15f;
-          float weaponX = iconCentre.x + iconSize / 1.2f;
-          float weaponY = iconCentre.y + iconSize / 5;
+          float weaponX = iconCenter.x + iconSize / 1.2f;
+          float weaponY = iconCenter.y + iconSize / 5;
 
           glEnable(GL_TEXTURE_2D);
 
@@ -2130,8 +2130,8 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
 
     if (m_visible)
     {
-      float deleteX = iconCentre.x - iconSize / 1.7f;
-      float deleteY = iconCentre.y - iconSize / 1.7f;
+      float deleteX = iconCenter.x - iconSize / 1.7f;
+      float deleteY = iconCenter.y - iconSize / 1.7f;
       float deleteSize = iconSize * 0.4f;
 
       glEnable(GL_TEXTURE_2D);
@@ -2285,13 +2285,13 @@ void TaskManagerInterfaceIcons::RenderOverview()
   float boxX = (m_screenW / 2.0f) - (boxW / 2) + (m_screenY * boxW);
   float boxY = 95;
   float boxH = 16;
-  float screenCentre = m_screenW / 2.0f;
+  float screenCenter = m_screenW / 2.0f;
 
   g_gameFont.SetRenderShadow(true);
   glColor4ub(255, 255, 150, 30);
-  g_gameFont.DrawText2DCentre(screenCentre - boxW, 105, 12, LANGUAGEPHRASE("taskmanager_research"));
-  g_gameFont.DrawText2DCentre(screenCentre, 105, 12, LANGUAGEPHRASE("taskmanager_taskmanager"));
-  g_gameFont.DrawText2DCentre(screenCentre + boxW, 105, 12, LANGUAGEPHRASE("taskmanager_objectives"));
+  g_gameFont.DrawText2DCenter(screenCenter - boxW, 105, 12, LANGUAGEPHRASE("taskmanager_research"));
+  g_gameFont.DrawText2DCenter(screenCenter, 105, 12, LANGUAGEPHRASE("taskmanager_taskmanager"));
+  g_gameFont.DrawText2DCenter(screenCenter + boxW, 105, 12, LANGUAGEPHRASE("taskmanager_objectives"));
   g_gameFont.SetRenderShadow(false);
 
   glColor4f(0.0f, 0.0f, 0.5f, 0.6f);
@@ -2382,8 +2382,8 @@ void TaskManagerInterfaceIcons::RenderObjectives()
     g_gameFont.SetRenderShadow(true);
     glColor4ub(255, 255, 150, 30);
     const UnicodeString theString = (o == 0 ? LANGUAGEPHRASE("taskmanager_primarys") : LANGUAGEPHRASE("taskmanager_secondarys"));
-    g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
-    g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
+    g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
+    g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
     g_gameFont.SetRenderShadow(false);
 
     // 
@@ -2493,8 +2493,8 @@ void TaskManagerInterfaceIcons::RenderObjectives()
   g_gameFont.SetRenderShadow(true);
   glColor4ub(255, 255, 150, 30);
   const UnicodeString theString = LANGUAGEPHRASE("taskmanager_statistics");
-  g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
-  g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
+  g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
+  g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - titleHeight / 2 + 1, 13, theString);
   g_gameFont.SetRenderShadow(false);
 
   glEnable(GL_TEXTURE_2D);
@@ -2645,7 +2645,7 @@ void TaskManagerInterfaceIcons::RenderResearch()
   g_gameFont.SetRenderOutline(false);
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_gameFont.DrawText2D(m_screenW / 2.0f - textLen, 30, 50, str);
-  //g_gameFont.DrawText2DCentre( m_screenW/2.0f, 80, 20, "ResearchPoints : %d", g_app->m_globalWorld->m_research->m_researchPoints );
+  //g_gameFont.DrawText2DCenter( m_screenW/2.0f, 80, 20, "ResearchPoints : %d", g_app->m_globalWorld->m_research->m_researchPoints );
 
   float mouseX = g_target->X();
   float mouseY = g_target->Y();
@@ -2684,8 +2684,8 @@ void TaskManagerInterfaceIcons::RenderResearch()
   g_gameFont.SetRenderShadow(true);
   glColor4ub(255, 255, 150, 30);
   const UnicodeString theString(LANGUAGEPHRASE("taskmanager_research"));
-  g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - (titleHeight / 2), 13, theString);
-  g_gameFont.DrawText2DCentre(boxX + boxW / 2.0f, boxY - (titleHeight / 2), 13, theString);
+  g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - (titleHeight / 2), 13, theString);
+  g_gameFont.DrawText2DCenter(boxX + boxW / 2.0f, boxY - (titleHeight / 2), 13, theString);
   g_gameFont.SetRenderShadow(false);
 
   // 

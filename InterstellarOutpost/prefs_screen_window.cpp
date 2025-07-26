@@ -1,29 +1,18 @@
 #include "pch.h"
-//#include "input.h"
-#include "input.h"
+#include "prefs_screen_window.h"
+#include "app.h"
+#include "drop_down_menu.h"
+#include "game_menu.h"
 #include "language_table.h"
+#include "message_dialog.h"
 #include "preference_names.h"
 #include "preferences.h"
+#include "renderer.h"
 #include "resource.h"
 #include "text_renderer.h"
 #include "window_manager.h"
 
-#include "prefs_screen_window.h"
-#include "drop_down_menu.h"
-#include "message_dialog.h"
-
-#include "app.h"
-#include "game_menu.h"
-#include "renderer.h"
-
-#ifdef TARGET_MSVC
-#include "win32_eventhandler.h"
-#include "window_manager_win32.h"
-#endif
-
-#ifdef TARGET_MSVC
 #define HAVE_REFRESH_RATES
-#endif
 
 class ScreenResDropDownMenu : public GameMenuDropDown
 {
@@ -104,18 +93,18 @@ static void AdjustWindowPositions(int _newWidth, int _newHeight, int _oldWidth, 
     {
       EclWindow* w = windows->GetData(i);
 
-      // We attempt to keep the centre of the window in the same place
+      // We attempt to keep the Center of the window in the same place
 
       float halfWidth = w->m_w / 2.0;
       float halfHeight = w->m_h / 2.0;
 
-      float oldCentreX = w->m_x + halfWidth;
-      float oldCentreY = w->m_y + halfHeight;
+      float oldCenterX = w->m_x + halfWidth;
+      float oldCenterY = w->m_y + halfHeight;
 
-      float newCentreX = oldCentreX * _newWidth / _oldWidth;
-      float newCentreY = oldCentreY * _newHeight / _oldHeight;
+      float newCenterX = oldCenterX * _newWidth / _oldWidth;
+      float newCenterY = oldCenterY * _newHeight / _oldHeight;
 
-      w->SetPosition(static_cast<int>(newCentreX - halfWidth), static_cast<int>(newCentreY - halfHeight));
+      w->SetPosition(static_cast<int>(newCenterX - halfWidth), static_cast<int>(newCenterY - halfHeight));
     }
   }
 }

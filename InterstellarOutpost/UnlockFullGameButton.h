@@ -58,10 +58,10 @@ class UnlockFullGameButton : public GameMenuButton
       float fontH = m_h * 0.13f;
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
       g_editorFont.SetRenderOutline(true);
-      g_editorFont.DrawText2DCentre(realX + m_w / 2, realY + m_h - fontH, fontH, m_url);
+      g_editorFont.DrawText2DCenter(realX + m_w / 2, realY + m_h - fontH, fontH, m_url);
       glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       g_editorFont.SetRenderOutline(false);
-      g_editorFont.DrawText2DCentre(realX + m_w / 2, realY + m_h - fontH, fontH, m_url);
+      g_editorFont.DrawText2DCenter(realX + m_w / 2, realY + m_h - fontH, fontH, m_url);
 
       //
       // Joypad stuff
@@ -77,7 +77,7 @@ class UnlockFullGameButton : public GameMenuButton
         if (m_centered)
           xPos += m_w / 2.0f;
 
-        auto iconCentre = Vector2(xPos, yPos);
+        auto iconCenter = Vector2(xPos, yPos);
 
         // Render the icon
 
@@ -91,13 +91,13 @@ class UnlockFullGameButton : public GameMenuButton
 
         glBegin(GL_QUADS);
         glTexCoord2i(0, 1);
-        glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+        glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
         glTexCoord2i(1, 1);
-        glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+        glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
         glTexCoord2i(1, 0);
-        glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+        glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
         glTexCoord2i(0, 0);
-        glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+        glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
         glEnd();
 
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

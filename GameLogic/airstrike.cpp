@@ -4,7 +4,7 @@
 #include "camera.h"
 #include "debug_render.h"
 #include "explosion.h"
-#include "gametimer.h"
+
 #include "hi_res_time.h"
 #include "location.h"
 #include "particle_system.h"
@@ -85,8 +85,8 @@ void AirstrikeUnit::Begin()
   m_enterPosition = startPositions[enterIndex];
   m_exitPosition = startPositions[exitIndex];
 
-  Vector3 centre(landSizeX / 2.0, 0.0, landSizeZ / 2.0f);
-  Vector3 front = (centre - m_enterPosition).Normalise();
+  Vector3 Center(landSizeX / 2.0, 0.0, landSizeZ / 2.0f);
+  Vector3 front = (Center - m_enterPosition).Normalise();
 
   m_wayPoint = m_enterPosition;
   m_front = front;

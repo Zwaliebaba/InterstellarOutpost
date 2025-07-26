@@ -82,7 +82,7 @@ class Entity : public WorldObject
     Vector3 m_angVel;
 
     Shape* m_shape;                   // Might be NULL
-    Vector3 m_centrePos;
+    Vector3 m_CenterPos;
     float m_radius;                   // Can be Zero, which means its a sprite
 
     bool m_renderDamaged;

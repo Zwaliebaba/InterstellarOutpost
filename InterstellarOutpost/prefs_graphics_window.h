@@ -18,7 +18,6 @@ class PrefsGraphicsWindow : public GameOptionsWindow
     ~PrefsGraphicsWindow() override;
 
     void Create() override;
-    void Render(bool _hasFocus) override;
 };
 
 #endif

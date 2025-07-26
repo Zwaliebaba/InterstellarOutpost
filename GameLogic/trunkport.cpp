@@ -168,9 +168,9 @@ void TrunkPort::Render(float predictionTime)
   }
 }
 
-bool TrunkPort::PerformDepthSort(Vector3& _centrePos)
+bool TrunkPort::PerformDepthSort(Vector3& _CenterPos)
 {
-  _centrePos = m_centrePos;
+  _CenterPos = m_CenterPos;
 
   return true;
 }
@@ -205,13 +205,13 @@ void TrunkPort::RenderAlphas(float predictionTime)
     {
       for (int z = 0; z < m_heightMapSize; ++z)
       {
-        float centreDif = (m_heightMap[z * m_heightMapSize + x] - markerPos).Mag();
-        float fractionOut = centreDif / maxDistance;
+        float CenterDif = (m_heightMap[z * m_heightMapSize + x] - markerPos).Mag();
+        float fractionOut = CenterDif / maxDistance;
         if (fractionOut > 1.0)
           fractionOut = 1.0;
 
-        float wave1 = cos(centreDif * 0.15);
-        float wave2 = cos(centreDif * 0.05);
+        float wave1 = cos(CenterDif * 0.15);
+        float wave2 = cos(CenterDif * 0.05);
 
         Vector3 thisDif = m_front * sin(g_gameTime * 2) * wave1 * (1.0 - fractionOut) * 15 * timeScale;
         thisDif += m_front * sin(g_gameTime * 2.5) * wave2 * (1.0 - fractionOut) * 15 * timeScale;

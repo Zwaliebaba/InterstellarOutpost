@@ -99,7 +99,7 @@ void Script::RunCommand_CamBuildingApproach(int _buildingId, float _range, float
 
   if (building)
   {
-    g_app->m_camera->SetTarget(building->m_centrePos, _range, _height);
+    g_app->m_camera->SetTarget(building->m_CenterPos, _range, _height);
     g_app->m_camera->SetMoveDuration(_duration);
     g_app->m_camera->RequestMode(Camera::ModeMoveToTarget);
   }
@@ -233,8 +233,6 @@ void Script::RunCommand_StopSound(const char* _event)
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), eventName);
 }
 
-void Script::RunCommand_DemoGesture(const char* _name) {}
-
 void Script::RunCommand_GiveResearch(const char* _name)
 {
   if (stricmp(_name, "modsystem") == 0)
@@ -245,7 +243,7 @@ void Script::RunCommand_GiveResearch(const char* _name)
   else if (stricmp(_name, "accessallareas") == 0)
   {
     char folderName[512];
-    sprintf(folderName, "%susers/", g_app->GetProfileDirectory());
+    sprintf(folderName, "%susers/", App::GetProfileDirectory());
     bool success = CreateDirectory(folderName);
     if (!success)
       DebugTrace("failed to create folder %s\n", folderName);
@@ -266,21 +264,6 @@ void Script::RunCommand_GiveResearch(const char* _name)
       g_app->m_taskManagerInterface->SetCurrentMessage(TaskManagerInterface::MessageResearch, researchType, 4.0f);
     }
   }
-}
-
-void Script::RunCommand_RunCredits() {}
-
-void Script::RunCommand_GameOver()
-{
-  //
-  // Go into the outro camera mode
-
-  g_app->m_camera->RequestMode(Camera::ModeSphereWorldOutro);
-
-  //
-  // Kill global world ambiences
-
-  g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "Ambience EnterGlobalWorld");
 }
 
 void Script::RunCommand_ResetResearch()
@@ -347,42 +330,6 @@ void Script::RunCommand_SpamTrigger()
     dish->TriggerSpam();
 }
 
-void Script::RunCommand_PurityControl()
-{
-  //
-  // Delete the save game
-
-  char saveDir[256];
-  sprintf(saveDir, "users/%s/", g_app->m_userProfileName);
-  auto allFiles = ListDirectory(saveDir, "*.*");
-
-  for (auto filename : allFiles)
-    DeleteThisFile(filename.c_str());
-
-  //
-  // Open up our store website
-
-  g_windowManager->OpenWebsite(g_app->GetBuyNowURL());
-
-  //
-  // Shut down
-
-  exit(0);
-}
-
-void Script::RunCommand_ShowDarwinLogo()
-{
-  g_app->m_renderer->m_renderDarwinLogo = GetHighResTime();
-  g_app->m_soundSystem->TriggerOtherEvent(nullptr, "ShowLogo", SoundSourceBlueprint::TypeInterface);
-}
-
-void Script::RunCommand_ShowDemoEndSequence()
-{
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-    g_app->m_demoEndSequence = new DemoEndSequence();
-#endif
-}
-
 void Script::RunCommand_PermitEscape() { m_permitEscape = true; }
 
 void Script::RunCommand_DestroyBuilding(int _buildingId, float _intensity)
@@ -416,33 +363,11 @@ void Script::RunScript(const char* _filename)
 
   if (strstr(_filename, ".txt"))
   {
-#ifdef SCRIPT_TEST_ENABLED
-        TestScript(_filename);
-#endif
-
     // Run a script, speficied by filename
     char fullFilename[256] = "scripts\\";
     strcat(fullFilename, _filename);
     m_in = g_app->m_resource->GetTextReader(fullFilename);
     DEBUG_ASSERT(m_in);
-  }
-  else
-  {
-    // This script is specified as a string id, eg "cutscenealpha"
-    // Meaning we want to say all strings like "cutscenealpha_1", "cutscenealpha_2" etc
-    // Simply dump all matching strings into Sepulveda's queue
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        int stringIndex = 1;
-        while( true )
-        {
-            char stringName[256];
-            sprintf( stringName, "%s_%d", _filename, stringIndex );
-            if( !ISLANGUAGEPHRASE_ANY(stringName) ) break;
-            
-            g_app->m_sepulveda->Say( stringName );
-            ++stringIndex;
-        }
-#endif
   }
 }
 
@@ -461,9 +386,6 @@ void Script::Advance()
       // Quick exit the entire cutscene
       delete m_in;
       m_in = nullptr;
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_sepulveda->ShutUp();
-#endif
       g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "Music");
       m_permitEscape = false;
       if (g_app->m_location)
@@ -483,7 +405,7 @@ void Script::Advance()
 
   if (m_waitForRocket)
   {
-    auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(m_rocketId));
+    auto rocket = dynamic_cast<EscapeRocket*>(g_app->m_location->GetBuilding(m_rocketId));
     if (!rocket || rocket->m_type != Building::TypeEscapeRocket)
     {
       m_waitForRocket = false;
@@ -644,10 +566,6 @@ void Script::AdvanceScript()
     case OpStopSound:
       RunCommand_StopSound(nextWord);
       break;
-
-    case OpDemoGesture:
-      RunCommand_DemoGesture(nextWord);
-      break;
     case OpGiveResearch:
       RunCommand_GiveResearch(nextWord);
       break;
@@ -666,19 +584,9 @@ void Script::AdvanceScript()
       RunCommand_RestoreResearch();
       break;
 
-    case OpGameOver:
-      RunCommand_GameOver();
-      break;
-    case OpRunCredits:
-      RunCommand_RunCredits();
-      break;
-
     case OpSetCutsceneMode:
     {
       int cutsceneMode = atoi(nextWord);
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-            g_app->m_sepulveda->SetCutsceneMode( cutsceneMode );
-#endif
       break;
     }
 
@@ -696,16 +604,6 @@ void Script::AdvanceScript()
       break;
     case OpTriggerSpam:
       RunCommand_SpamTrigger();
-      break;
-    case OpPurityControl:
-      RunCommand_PurityControl();
-      break;
-
-    case OpShowDarwinLogo:
-      RunCommand_ShowDarwinLogo();
-      break;
-    case OpShowDemoEndSequence:
-      RunCommand_ShowDemoEndSequence();
       break;
 
     case OpPermitEscape:
@@ -731,159 +629,6 @@ void Script::AdvanceScript()
   }
 }
 
-#ifdef SCRIPT_TEST_ENABLED
-void Script::TestScript(char *_filename)
-{
-	char fullFilename[256] = "scripts/";
-    strcat(fullFilename, _filename);
-    m_in = g_app->m_resource->GetTextReader(fullFilename);
-    if (!m_in)
-	{
-		ReportError(NULL, "Script file not found");
-	}
-
-	LevelFile *levelFile = NULL;
-	
-	while (m_in->ReadLine())
-	{
-		if (!m_in->TokenAvailable()) continue;
-
-		char *firstWord = m_in->GetNextToken();
-		int opCode = GetOpCode(firstWord);
-		char *nextWord = NULL;
-		float nextFloat = 0.0;
-		if (m_in->TokenAvailable()) 
-		{
-			nextWord = m_in->GetNextToken();
-			nextFloat = atof(nextWord);
-		}
-		
-		switch (opCode)
-		{
-			case OpCamMove:
-			{
-				if (!nextWord) 
-				{
-					ReportError(levelFile, "CamMove called with no mount specified");
-					break;
-				}
-				if (!levelFile)
-				{
-					ReportError(levelFile, "CamMove called when not in a location");
-					break;
-				}
-				if (!levelFile->GetCameraMount(nextWord))
-				{
-					ReportError(levelFile, "CamMove called with invalid mount name: %s", nextWord);
-					break;
-				}
-				if (!m_in->TokenAvailable())
-				{
-					ReportError(levelFile, "CamMove called with no duration parameter");
-					break;
-				}
-				float duration = atof(m_in->GetNextToken());
-				if (duration < 0.01 || duration > 20.0f)
-				{
-					ReportError(levelFile, "CamMove called with invalid duration parameter: %f", duration);
-					break;
-				}
-				break;
-			}
-			case OpCamCut:
-				if (!nextWord) 
-				{
-					ReportError(levelFile, "CamCut called with no mount specified");
-					break;
-				}
-				if (!levelFile)
-				{
-					ReportError(levelFile, "CamCut called when not in a location");
-					break;
-				}
-				if (!levelFile->GetCameraMount(nextWord))
-				{
-					ReportError(levelFile, "CamCut called with invalid mount name: %s", nextWord);
-					break;
-				}
-				break;
-			case OpCamAnim:
-				if (!nextWord)
-				{
-					ReportError(levelFile, "CamAnim called with no anim name specified");
-					break;
-				}
-				if (g_app->m_location->m_levelFile->GetCameraAnimId(nextWord) == -1)
-				{
-					ReportError(levelFile, "CamAnim called with bad anim name specified");
-					break;
-				}
-				break;
-			case OpEnterLocation:
-			{
-				if (!nextWord)
-				{
-					ReportError(levelFile, "EnterLocation called with no location name specified");
-					break;
-				}
-				GlobalLocation *globalLoc = g_app->m_globalWorld->GetLocation(nextWord);
-				if (!globalLoc)
-				{
-					ReportError(levelFile, "EnterLocation called with an invalid location name: %s", nextWord);
-					break;
-				}
-				delete levelFile;
-				levelFile = new LevelFile(globalLoc->m_missionFilename, globalLoc->m_mapFilename);
-				break;
-			}
-			case OpExitLocation:
-				delete levelFile;
-				levelFile = NULL;
-				break;
-			case OpWaitSay:
-			case OpWaitCam:
-				break;
-			case OpSay:				
-				if (!nextWord)
-				{
-					ReportError(levelFile, "Say called with no language symbol specified");
-					break;
-				}
-				if (!ISLANGUAGEPHRASE_ANY(nextWord))
-				{
-					ReportError(levelFile, "Say called with an invalid language symbol: %s", nextWord);
-					break;
-				}
-				break;
-			case OpWait:
-				if (nextFloat < 0.01 || nextFloat > 20.0f)
-				{
-					ReportError(levelFile, "Wait called with invalid duration: %f", nextFloat);
-					break;
-				}
-				break;
-
-            case OpHighlight:
-                if( !g_app->m_location->GetBuilding( (int) nextFloat ) )
-                {
-                    ReportError(levelFile, "HighlightBuilding called with invalid buildingId: %d", (int) nextFloat );
-                }
-                break;
-
-            case OpClearHighlights:
-                break;
-
-			default:
-				ReportError(levelFile, "Invalid script command: %s", firstWord);
-				break;
-		}
-	}
-
-	delete m_in;
-	m_in = NULL;
-}
-#endif // SCRIPT_TEST_ENABLED
-
 static const char* g_opCodeNames[] = {
   "CamCut",
   "CamMove",
@@ -908,27 +653,22 @@ static const char* g_opCodeNames[] = {
   "ClearHighlights",
   "TriggerSound",
   "StopSound",
-  "DemoGesture",
   "GiveResearch",
   "SetMission",
-  "GameOver",
   "ResetResearch",
   "RestoreResearch",
-  "RunCredits",
   "SetCutsceneMode",
   "GodDishActivate",
   "GodDishDeactivate",
   "GodDishSpawnSpam",
   "GodDishSpawnResearch",
   "TriggerSpam",
-  "PurityControl",
-  "ShowDarwinLogo",
-  "ShowDemoEndSequence",
   "PermitEscape",
   "DestroyBuilding",
   "ActivateTrunkPort",
   "ActivateTrunkPortFull"
 };
+static_assert(sizeof(g_opCodeNames) / sizeof(char*) == Script::OpNumOps);
 
 int Script::GetOpCode(const char* _word)
 {
@@ -940,5 +680,7 @@ int Script::GetOpCode(const char* _word)
       return i;
   }
 
+  DebugTrace("Unknown script opcode {}\n", _word);
+  __debugbreak();
   return -1;
 }

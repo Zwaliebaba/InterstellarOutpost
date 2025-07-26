@@ -3,7 +3,7 @@
 #include "app.h"
 #include "camera.h"
 #include "darwinian.h"
-#include "gametimer.h"
+
 #include "globals.h"
 #include "location.h"
 #include "particle_system.h"
@@ -16,7 +16,7 @@
 
 Incubator::Incubator()
   : Building(),
-    m_spiritCentre(nullptr),
+    m_spiritCenter(nullptr),
     m_troopType(Entity::TypeDarwinian),
     m_timer(INCUBATOR_PROCESSTIME),
     m_numStartingSpirits(0)
@@ -25,9 +25,9 @@ Incubator::Incubator()
 
   SetShape(g_app->m_resource->GetShape("incubator.shp"));
 
-  constexpr char spiritCentreName[] = "MarkerSpirits";
-  m_spiritCentre = m_shape->m_rootFragment->LookupMarker(spiritCentreName);
-  ASSERT_TEXT(m_spiritCentre, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritCentreName,
+  constexpr char spiritCenterName[] = "MarkerSpirits";
+  m_spiritCenter = m_shape->m_rootFragment->LookupMarker(spiritCenterName);
+  ASSERT_TEXT(m_spiritCenter, "Incubator: Can't get Marker(%s) from shape(%s), probably a corrupted file\n", spiritCenterName,
               m_shape->m_name);
 
   constexpr char exitName[] = "MarkerExit";
@@ -63,14 +63,14 @@ void Incubator::Initialise(Building* _template)
   Building::Initialise(_template);
 
   Matrix34 mat(m_front, g_upVector, m_pos);
-  Vector3 spiritCentre = m_spiritCentre->GetWorldMatrix(mat).pos;
+  Vector3 spiritCenter = m_spiritCenter->GetWorldMatrix(mat).pos;
 
   m_numStartingSpirits = static_cast<Incubator*>(_template)->m_numStartingSpirits;
 
   for (int i = 0; i < m_numStartingSpirits; ++i)
   {
     Spirit* s = m_spirits.GetPointer();
-    s->m_pos = spiritCentre + Vector3(SFRAND(20.0f), SFRAND(20.0f), SFRAND(20.0f));
+    s->m_pos = spiritCenter + Vector3(SFRAND(20.0f), SFRAND(20.0f), SFRAND(20.0f));
     if (m_id.GetTeamId() == 255)
       s->m_teamId = syncfrand(NUM_TEAMS);
     else
@@ -219,10 +219,10 @@ void Incubator::SpawnEntity()
 void Incubator::AddSpirit(Spirit* _spirit)
 {
   Matrix34 mat(m_front, g_upVector, m_pos);
-  Vector3 spiritCentre = m_spiritCentre->GetWorldMatrix(mat).pos;
+  Vector3 spiritCenter = m_spiritCenter->GetWorldMatrix(mat).pos;
 
   Spirit* s = m_spirits.GetPointer();
-  s->m_pos = spiritCentre + Vector3(SFRAND(20.0f), SFRAND(20.0f), SFRAND(20.0f));
+  s->m_pos = spiritCenter + Vector3(SFRAND(20.0f), SFRAND(20.0f), SFRAND(20.0f));
   s->m_teamId = _spirit->m_teamId;
   s->m_state = Spirit::StateInStore;
 

@@ -24,7 +24,7 @@ class ControlStation : public Building
 
     void RenderPorts() override;
     void RenderAlphas(float _predictionTime) override;
-    bool PerformDepthSort(Vector3& _centrePos) override;
+    bool PerformDepthSort(Vector3& _CenterPos) override;
 
     void LinkToPulseBomb(int buildingId);
 

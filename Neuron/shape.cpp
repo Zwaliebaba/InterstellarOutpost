@@ -152,7 +152,7 @@ ShapeFragment::ShapeFragment(TextReader* _in, const char* _name)
     m_angVel(0, 0, 0),
     m_vel(0, 0, 0),
     m_useCylinder(false),
-    m_centre(0.0, 0.0, 0.0f),
+    m_Center(0.0, 0.0, 0.0f),
     m_radius(-1.0f),
     m_mostPositiveY(0.0f),
     m_mostNegativeY(0.0f)
@@ -259,7 +259,7 @@ ShapeFragment::ShapeFragment(const char* _name, const char* _parentName)
     m_maxTriangles(0),
     m_triangles(nullptr),
     m_useCylinder(false),
-    m_centre(0.0, 0.0, 0.0f),
+    m_Center(0.0, 0.0, 0.0f),
     m_radius(-1.0f),
     m_mostPositiveY(0.0f),
     m_mostNegativeY(0.0f)
@@ -706,7 +706,7 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
 
   // Calculate bounding sphere
   {
-    // Find the centre of the fragment
+    // Find the Center of the fragment
     {
       float minX = FLT_MAX;
       float maxX = -FLT_MAX;
@@ -729,16 +729,16 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
         if (m_positions[i].z > maxZ)
           maxZ = m_positions[i].z;
       }
-      m_centre.x = (maxX + minX) / 2;
-      m_centre.y = (maxY + minY) / 2;
-      m_centre.z = (maxZ + minZ) / 2;
+      m_Center.x = (maxX + minX) / 2;
+      m_Center.y = (maxY + minY) / 2;
+      m_Center.z = (maxZ + minZ) / 2;
     }
 
-    // Find the point furthest from the centre
+    // Find the point furthest from the Center
     float radiusSquared = 0.0;
     for (i = 0; i < m_numPositions; ++i)
     {
-      Vector3 delta = m_centre - m_positions[i];
+      Vector3 delta = m_Center - m_positions[i];
       float magSquared = delta.MagSquared();
       if (magSquared > radiusSquared)
         radiusSquared = magSquared;
@@ -759,7 +759,7 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
         m_mostPositiveY = m_positions[i].y;
       if (m_positions[i].y < m_mostNegativeY)
         m_mostNegativeY = m_positions[i].y;
-      Vector3 delta = m_centre - m_positions[i];
+      Vector3 delta = m_Center - m_positions[i];
       delta.y = 0.0;
       float magSquared = delta.MagSquared();
       if (magSquared > radiusSquared)
@@ -930,91 +930,17 @@ ShapeMarker* ShapeFragment::LookupMarker(const char* _name)
   return nullptr;
 }
 
-// *** RenderHitCheck
-void ShapeFragment::RenderHitCheck(const Matrix34& _transform)
-{
-#ifndef EXPORTER_BUILD
-#ifdef DEBUG_RENDER_ENABLED
-  Matrix34 totalMatrix = m_transform * _transform;
-
-  if (m_useCylinder)
-  {
-    Vector3 centreTop = m_centre;
-    centreTop.y = m_mostPositiveY;
-    centreTop = totalMatrix * centreTop;
-    Vector3 centreBase = m_centre;
-    centreBase.y = m_mostNegativeY;
-    centreBase = totalMatrix * centreBase;
-    Vector3 verticalAxis = centreTop - centreBase;
-    RenderVerticalCylinder(centreBase, verticalAxis, verticalAxis.Mag(), m_radius);
-  }
-  else
-  {
-    // Get world space version of m_centre
-    Vector3 centre = totalMatrix * m_centre;
-    RenderSphere(centre, m_radius);
-  }
-
-  int numChildren = m_childFragments.Size();
-  for (int i = 0; i < numChildren; ++i)
-    m_childFragments.GetData(i)->RenderHitCheck(totalMatrix);
-#endif
-#endif
-}
-
-// *** RenderMarkers
-void ShapeFragment::RenderMarkers(const Matrix34& _rootTransform)
-{
-#ifndef EXPORTER_BUILD
-#ifdef DEBUG_RENDER_ENABLED
-  int i;
-
-  glDisable(GL_DEPTH_TEST);
-
-  int numMarkers = m_childMarkers.Size();
-  for (i = 0; i < numMarkers; ++i)
-  {
-    ShapeMarker* marker = m_childMarkers.GetData(i);
-    Matrix34 mat = marker->GetWorldMatrix(_rootTransform);
-    RenderArrow(mat.pos, mat.pos + mat.f * 20.0, 2.0f);
-    RenderArrow(mat.pos, mat.pos + mat.u * 10.0, 2.0f);
-    //		glLineWidth(2.0f);
-    //		glColor3f(1,0,0);
-    //        glBegin(GL_LINES);
-    //			glVertex3dv(mat.pos.GetData());
-    //			glVertex3dv((mat.pos + mat.f * 20.0f).GetData());
-    //		glEnd();
-    //		glColor3f(0,1,0);
-    //		glBegin(GL_LINES);
-    //			glVertex3dv(mat.pos.GetData());
-    //			glVertex3dv((mat.pos + mat.u * 10.0f).GetData());
-    //		glEnd();
-  }
-
-  glEnable(GL_DEPTH_TEST);
-
-  int numChildren = m_childFragments.Size();
-  for (i = 0; i < numChildren; ++i)
-    m_childFragments.GetData(i)->RenderMarkers(_rootTransform);
-#endif
-#endif
-}
-
 // *** RayHit
 bool ShapeFragment::RayHit(RayPackage* _package, const Matrix34& _transform, bool _accurate)
 {
 #ifndef EXPORTER_BUILD
   Matrix34 totalMatrix = m_transform * _transform;
-  Vector3 centre = totalMatrix * m_centre;
-
-  //	Vector3 rayStart = m_transform.InverseMultiplyVector(_package->m_rayStart);
-  //	Vector3 rayDir = m_transform.GetOr().InverseMultiplyVector(_package->m_rayDir);
-  //	RayPackage package(rayStart, rayDir);
+  Vector3 Center = totalMatrix * m_Center;
 
   // First do bounding sphere check
-  if (m_radius > 0.0 && RaySphereIntersection(_package->m_rayStart, _package->m_rayDir, centre, m_radius, _package->m_rayLen))
+  if (m_radius > 0.0 && RaySphereIntersection(_package->m_rayStart, _package->m_rayDir, Center, m_radius, _package->m_rayLen))
   //		RaySphereIntersection(package.m_rayStart, package.m_rayDir,
-  //							  m_centre, m_radius, package.m_rayLen))
+  //							  m_Center, m_radius, package.m_rayLen))
   {
     // Exit early to save loads of work if we don't care about accuracy too much
     if (_accurate == false)
@@ -1055,9 +981,9 @@ bool ShapeFragment::SphereHit(SpherePackage* _package, const Matrix34& _transfor
 {
 #ifndef EXPORTER_BUILD
   Matrix34 totalMatrix = m_transform * _transform;
-  Vector3 centre = totalMatrix * m_centre;
+  Vector3 Center = totalMatrix * m_Center;
 
-  if (m_radius > 0.0 && SphereSphereIntersection(_package->m_pos, _package->m_radius, centre, m_radius))
+  if (m_radius > 0.0 && SphereSphereIntersection(_package->m_pos, _package->m_radius, Center, m_radius))
   {
     // Exit early to save loads of work if we don't care about accuracy too much
     if (_accurate == false)
@@ -1098,11 +1024,11 @@ bool ShapeFragment::ShapeHit(Shape* _shape, const Matrix34& _theTransform, const
 #ifndef EXPORTER_BUILD
 
   Matrix34 totalMatrix = m_transform * _ourTransform;
-  Vector3 centre = totalMatrix * m_centre;
+  Vector3 Center = totalMatrix * m_Center;
 
   if (m_radius > 0.0f)
   {
-    SpherePackage package(centre, m_radius);
+    SpherePackage package(Center, m_radius);
     if (_shape->SphereHit(&package, _theTransform, _accurate))
       return true;
   }
@@ -1122,28 +1048,28 @@ bool ShapeFragment::ShapeHit(Shape* _shape, const Matrix34& _theTransform, const
   return false;
 }
 
-void ShapeFragment::CalculateCentre(const Matrix34& _transform, Vector3& _centre, int& _numFragments)
+void ShapeFragment::CalculateCenter(const Matrix34& _transform, Vector3& _Center, int& _numFragments)
 {
   Matrix34 totalMatrix = m_transform * _transform;
-  Vector3 centre = totalMatrix * m_centre;
+  Vector3 Center = totalMatrix * m_Center;
 
-  _centre += centre;
+  _Center += Center;
   _numFragments++;
 
   int numFragments = m_childFragments.Size();
   for (int i = 0; i < numFragments; ++i)
   {
     ShapeFragment* frag = m_childFragments.GetData(i);
-    frag->CalculateCentre(totalMatrix, _centre, _numFragments);
+    frag->CalculateCenter(totalMatrix, _Center, _numFragments);
   }
 }
 
-void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _centre, float& _radius)
+void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _Center, float& _radius)
 {
   Matrix34 totalMatrix = m_transform * _transform;
-  Vector3 centre = totalMatrix * m_centre;
+  Vector3 Center = totalMatrix * m_Center;
 
-  float distance = (centre - _centre).Mag();
+  float distance = (Center - _Center).Mag();
   if (distance + m_radius > _radius)
     _radius = distance + m_radius;
 
@@ -1151,7 +1077,7 @@ void ShapeFragment::CalculateRadius(const Matrix34& _transform, const Vector3& _
   for (int i = 0; i < numFragments; ++i)
   {
     ShapeFragment* frag = m_childFragments.GetData(i);
-    frag->CalculateRadius(totalMatrix, _centre, _radius);
+    frag->CalculateRadius(totalMatrix, _Center, _radius);
   }
 }
 
@@ -1343,10 +1269,6 @@ void Shape::Render(float _predictionTime, const Matrix34& _transform)
 #endif
 }
 
-void Shape::RenderHitCheck(const Matrix34& _transform) { m_rootFragment->RenderHitCheck(_transform); }
-
-void Shape::RenderMarkers(const Matrix34& _transform) { m_rootFragment->RenderMarkers(_transform); }
-
 bool Shape::RayHit(RayPackage* _package, const Matrix34& _transform, bool _accurate)
 {
   bool rv = m_rootFragment->RayHit(_package, _transform, _accurate);
@@ -1365,23 +1287,23 @@ bool Shape::ShapeHit(Shape* _shape, const Matrix34& _theTransform, const Matrix3
   return hit;
 }
 
-Vector3 Shape::CalculateCentre(const Matrix34& _transform)
+Vector3 Shape::CalculateCenter(const Matrix34& _transform)
 {
-  Vector3 centre;
+  Vector3 Center;
   int numFragments = 0;
 
-  m_rootFragment->CalculateCentre(_transform, centre, numFragments);
+  m_rootFragment->CalculateCenter(_transform, Center, numFragments);
 
-  centre /= numFragments;
+  Center /= numFragments;
 
-  return centre;
+  return Center;
 }
 
-float Shape::CalculateRadius(const Matrix34& _transform, const Vector3& _centre)
+float Shape::CalculateRadius(const Matrix34& _transform, const Vector3& _Center)
 {
   float radius = 0.0;
 
-  m_rootFragment->CalculateRadius(_transform, _centre, radius);
+  m_rootFragment->CalculateRadius(_transform, _Center, radius);
 
   return radius;
 }

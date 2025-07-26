@@ -113,24 +113,24 @@ void Flag::Render(int _teamId, const char* _fileName)
   }
 
   //
-  // Calculate our centre and radius values
+  // Calculate our Center and radius values
 
-  m_centre.Zero();
+  m_Center.Zero();
   for (int x = 0; x < FLAG_RESOLUTION; ++x)
   {
     for (int y = 0; y < FLAG_RESOLUTION; ++y)
-      m_centre += m_flag[x][y];
+      m_Center += m_flag[x][y];
   }
-  m_centre /= pow(FLAG_RESOLUTION, 2.0f);
+  m_Center /= pow(FLAG_RESOLUTION, 2.0f);
 
   m_radius = 0.0f;
   for (int x = 0; x < FLAG_RESOLUTION; ++x)
   {
     for (int y = 0; y < FLAG_RESOLUTION; ++y)
     {
-      float distToCentre = (m_flag[x][y] - m_centre).Mag();
-      if (distToCentre > m_radius)
-        m_radius = distToCentre;
+      float distToCenter = (m_flag[x][y] - m_Center).Mag();
+      if (distToCenter > m_radius)
+        m_radius = distToCenter;
     }
   }
 
@@ -341,7 +341,7 @@ bool Flag::RayHit(const Vector3& rayStart, const Vector3& rayDir)
   //
   // Fast test via sphere hit check
 
-  if (!RaySphereIntersection(rayStart, rayDir, m_centre, m_radius))
+  if (!RaySphereIntersection(rayStart, rayDir, m_Center, m_radius))
     return false;
 
   //

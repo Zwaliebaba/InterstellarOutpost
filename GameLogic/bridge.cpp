@@ -1,21 +1,13 @@
 #include "pch.h"
-
-#include "debug_utils.h"
-#include "math_utils.h"
-#include "random_number.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_file_writer.h"
-#include "text_stream_readers.h"
-
+#include "bridge.h"
 #include "app.h"
 #include "entity_grid.h"
 #include "location.h"
-#include "main.h"
-#include "renderer.h"
+#include "resource.h"
+#include "shape.h"
 #include "team.h"
-
-#include "bridge.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
 
 Bridge::Bridge()
   : Teleport(),

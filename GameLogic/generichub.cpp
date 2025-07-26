@@ -29,8 +29,6 @@ void DynamicBase::Render(float _predictionTime)
 {
   if (m_shape)
     Building::Render(_predictionTime);
-  else
-    RenderSphere(m_pos, 40.0f);
 }
 
 bool DynamicBase::Advance() { return Building::Advance(); }
@@ -68,8 +66,8 @@ void DynamicBase::SetShapeName(char* _shapeName)
 
     Matrix34 mat(m_front, m_up, m_pos);
 
-    m_centrePos = m_shape->CalculateCentre(mat);
-    m_radius = m_shape->CalculateRadius(mat, m_centrePos);
+    m_CenterPos = m_shape->CalculateCenter(mat);
+    m_radius = m_shape->CalculateRadius(mat, m_CenterPos);
   }
 }
 

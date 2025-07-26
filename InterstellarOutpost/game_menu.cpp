@@ -231,7 +231,7 @@ void GameMenuButton::Render(int realX, int realY, bool highlighted, bool clicked
   //if( m_useEditorFont ) font = &g_editorFont;
 
   if (m_centered)
-    font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+    font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
   else
     font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
 
@@ -249,7 +249,7 @@ void GameMenuButton::Render(int realX, int realY, bool highlighted, bool clicked
   g_titleFont.SetRenderOutline(false);
 
   if (m_centered)
-    font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+    font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
   else
     font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
 
@@ -265,7 +265,7 @@ void GameMenuButton::Render(int realX, int realY, bool highlighted, bool clicked
 
     glColor4f(1.0f, 1.0f, 1.0f, max(0.0f, 1.0f - timePassed / fxLen));
     if (m_centered)
-      font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+      font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
     else
     {
       font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
@@ -313,7 +313,7 @@ void BackPageButton::Render(int realX, int realY, bool highlighted, bool clicked
     if (m_centered)
       xPos += m_w / 2.0f;
 
-    auto iconCentre = Vector2(xPos, yPos);
+    auto iconCenter = Vector2(xPos, yPos);
 
     // Render the icon
 
@@ -327,13 +327,13 @@ void BackPageButton::Render(int realX, int realY, bool highlighted, bool clicked
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
     glEnd();
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -368,12 +368,12 @@ void GameMenuTitleButton::Render(int realX, int realY, bool highlighted, bool cl
 
   g_titleFont.SetRenderOutline(true);
   glColor4f(0.75f, 1.0f, 0.45f, 1.0f);
-  g_titleFont.DrawText2DCentre(realX + m_w * 0.5f, texY, fontSize, caption);
+  g_titleFont.DrawText2DCenter(realX + m_w * 0.5f, texY, fontSize, caption);
 
   g_titleFont.SetRenderOutline(false);
   g_titleFont.SetRenderShadow(true);
   glColor4f(1.0f, 0.9f, 0.9f, 0.0f);
-  g_titleFont.DrawText2DCentre(realX + m_w * 0.5f, texY, fontSize, caption);
+  g_titleFont.DrawText2DCenter(realX + m_w * 0.5f, texY, fontSize, caption);
 
   g_titleFont.SetRenderShadow(false);
 }
@@ -648,25 +648,6 @@ void GameMenu::CreateMapList()
       }
     }
   }
-
-#ifdef LOCATION_EDITOR
-    // load player-made custom maps from .mwm files
-    char dir[512];
-    sprintf( dir, "%s", g_app->GetMapDirectory() );
-    levels = ListDirectory( dir, "*.mwm", false );
-    for( int i = 0; i < levels->Size(); ++i )
-    {
-        char filename[512];
-        sprintf( filename, "%s%s", dir, levels->GetData(i) );
-        MapFile *mapFile = new MapFile( filename );
-        TextReader *in = mapFile->GetTextReader();
-        AddMap( in, levels->GetData(i) );
-        delete in;
-    }
-    levels->EmptyAndDelete();
-    delete levels;
-    levels = NULL;
-#endif
 }
 
 int GameMenu::GetNumPlayers()
@@ -1076,10 +1057,10 @@ void GameMenuInputField::Render(int realX, int realY, bool highlighted, bool cli
 
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
       g_titleFont.SetRenderOutline(true);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2.0f, texY, m_fontSize, m_buf);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2.0f, texY, m_fontSize, m_buf);
       glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       g_titleFont.SetRenderOutline(false);
-      g_titleFont.DrawText2DCentre(realX + m_w / 2.0f, texY, m_fontSize, m_buf);
+      g_titleFont.DrawText2DCenter(realX + m_w / 2.0f, texY, m_fontSize, m_buf);
     }
   }
   else
@@ -1300,17 +1281,17 @@ void GameMenuDropDownWindow::Render(bool hasFocus)
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
+  g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
+  g_titleFont.DrawText2DCenter(fontX, fontY, fontLarge, LANGUAGEPHRASE("multiwinia_mainmenu_title"));
 
   glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
   g_titleFont.SetRenderOutline(true);
-  g_titleFont.DrawText2DCentre(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
   g_titleFont.SetRenderOutline(false);
-  g_titleFont.DrawText2DCentre(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
+  g_titleFont.DrawText2DCenter(fontX, fontY + fontLarge, fontMed, LANGUAGEPHRASE("multiwinia_mainmenu_subtitle"));
 
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable(GL_TEXTURE_2D);
@@ -1590,7 +1571,7 @@ void GameMenuDropDownMenuOption::Render(int realX, int realY, bool highlighted, 
   g_titleFont.DrawText2D(textX, textY, m_fontSize, m_caption);
 }
 
-void RenderHighlightBeam(float x, float centreY, float w, float h)
+void RenderHighlightBeam(float x, float CenterY, float w, float h)
 {
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   glEnable(GL_TEXTURE_2D);
@@ -1607,15 +1588,15 @@ void RenderHighlightBeam(float x, float centreY, float w, float h)
   {
     glColor4f(0.6f, 1.0f, 0.4f, 0.8f);
     glTexCoord2f(0, 0);
-    glVertex2f(x, centreY - h / 2.0f);
+    glVertex2f(x, CenterY - h / 2.0f);
     glTexCoord2f(1, 0);
-    glVertex2f(x + w, centreY - h / 2.0f);
+    glVertex2f(x + w, CenterY - h / 2.0f);
 
     glColor4f(0.3f, 0.5f, 0.2f, 0.7f);
     glTexCoord2f(1, 1);
-    glVertex2f(x + w, centreY + h / 2.0f);
+    glVertex2f(x + w, CenterY + h / 2.0f);
     glTexCoord2f(0, 1);
-    glVertex2f(x, centreY + h / 2.0f);
+    glVertex2f(x, CenterY + h / 2.0f);
   }
   glEnd();
 
@@ -1626,10 +1607,10 @@ void RenderHighlightBeam(float x, float centreY, float w, float h)
 
   glBegin(GL_LINE_LOOP);
   {
-    glVertex2f(x, centreY - h / 2.0f);
-    glVertex2f(x + w, centreY - h / 2.0f);
-    glVertex2f(x + w, centreY + h / 2.0f);
-    glVertex2f(x, centreY + h / 2.0f);
+    glVertex2f(x, CenterY - h / 2.0f);
+    glVertex2f(x + w, CenterY - h / 2.0f);
+    glVertex2f(x + w, CenterY + h / 2.0f);
+    glVertex2f(x, CenterY + h / 2.0f);
   }
   glEnd();
 }

@@ -70,7 +70,7 @@ void MultiwiniaZone::Initialise(Building* _template)
 {
   Building::Initialise(_template);
   m_size = static_cast<MultiwiniaZone*>(_template)->m_size;
-  m_centrePos = m_pos + Vector3(0, m_radius / 2, 0);
+  m_CenterPos = m_pos + Vector3(0, m_radius / 2, 0);
 
   auto zone = static_cast<MultiwiniaZone*>(_template);
   for (int i = 0; i < zone->m_blitzkriegLinks.Size(); ++i)
@@ -443,13 +443,6 @@ bool MultiwiniaZone::Advance()
 
 void MultiwiniaZone::Render(float predictionTime)
 {
-  if (g_app->m_editing)
-  {
-#ifdef DEBUG_RENDER_ENABLED
-    RenderSphere(m_pos, 20.0, RGBAColour(255, 255, 255, 255));
-#endif
-  }
-
   if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
   {
     glDisable(GL_LIGHTING);

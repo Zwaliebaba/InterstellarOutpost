@@ -1,57 +1,38 @@
 #include "pch.h"
-
-#include <ctype.h>
-#include <fstream>
-#include <stdio.h>
-#include <string.h>
-
-#include "directory.h"
-#include "unicode_text_stream_reader.h"
-
-#include "binary_stream_readers.h"
-#include "debug_utils.h"
-#include "filecrc.h"
-#include "filesys_utils.h"
-#include "preferences.h"
-#include "random_number.h"
-#include "resource.h"
-#include "text_file_writer.h"
-#include "text_stream_readers.h"
-
-#include "prefs_other_window.h"
-
+#include "level_file.h"
 #include "ai.h"
 #include "anthill.h"
+#include "app.h"
 #include "armour.h"
+#include "binary_stream_readers.h"
+#include "camera.h"
 #include "darwinian.h"
 #include "engineer.h"
+#include "filecrc.h"
+#include "filesys_utils.h"
 #include "generichub.h"
+#include "global_world.h"
 #include "incubator.h"
 #include "insertion_squad.h"
 #include "laserfence.h"
+#include "location.h"
 #include "officer.h"
+#include "prefs_other_window.h"
 #include "radardish.h"
+#include "random_number.h"
 #include "researchitem.h"
+#include "resource.h"
 #include "rocket.h"
+#include "routing_system.h"
 #include "spawnpoint.h"
 #include "switch.h"
-#include "triffid.h"
-
-#include "level_file.h"
-#include "app.h"
-#include "camera.h"
-#include "gametimer.h"
-#include "global_world.h"
-#include "location.h"
-#include "mapfile.h"
-#include "routing_system.h"
 #include "taskmanager.h"
 #include "team.h"
+#include "text_file_writer.h"
+#include "text_stream_readers.h"
+#include "triffid.h"
+#include "unicode_text_stream_reader.h"
 #include "unit.h"
-
-//*****************************************************************************
-// Class CamAnimNode
-//*****************************************************************************
 
 static const char* g_transitionModeNames[] = {"Move", "Cut"};
 
@@ -142,20 +123,6 @@ void LevelFile::ParseMissionFile(const char* _filename)
   }
 
   delete in;
-}
-
-void LevelFile::ParseMWMFile(const char* _filename)
-{
-  char fullfilename[512];
-  sprintf(fullfilename, "%s%s", g_app->GetMapDirectory(), _filename);
-
-  auto mapFile = new MapFile(fullfilename, true);
-  TextReader* in = mapFile->GetTextReader();
-
-  ParseMapFile(in);
-
-  delete in;
-  delete mapFile;
 }
 
 void LevelFile::ParseMapFile(TextReader* in)
@@ -291,9 +258,7 @@ void LevelFile::ParseCameraAnims(TextReader* _in)
       word = _in->GetNextToken();
       node->m_mountName = _strdup(word);
       if (stricmp(node->m_mountName, MAGIC_MOUNT_NAME_START_POS))
-      {
         ASSERT_TEXT(GetCameraMount(node->m_mountName), "Bad camera animation mount name in level file %s", m_missionFilename);
-      }
 
       // Read time
       word = _in->GetNextToken();
@@ -505,16 +470,12 @@ void LevelFile::ParseBuildings(TextReader* _in, bool _dynamic)
       int uniqueId = building->m_id.GetUniqueId();
       Building* existingBuilding = GetBuilding(uniqueId);
       if (existingBuilding)
-      {
         ASSERT_TEXT(0, "%s UniqueId was not unique in %s", Building::GetTypeName(existingBuilding->m_type), _in->GetFilename());
-      }
 
       // Make sure that it's global if it needs to be
       if (building->m_type == Building::TypeTrunkPort || building->m_type == Building::TypeControlTower || building->m_type ==
         Building::TypeRadarDish || building->m_type == Building::TypeIncubator || building->m_type == Building::TypeFenceSwitch)
-      {
         ASSERT_TEXT(building->m_isGlobal, "Non-global %s found in %s", Building::GetTypeName(building->m_type), _in->GetFilename());
-      }
 
       // Increase the difficulty by raising the population limits for the opposing forces
       if (building->m_id.GetTeamId() == 1)
@@ -746,13 +707,13 @@ void LevelFile::ParseLandFlattenAreas(TextReader* _in)
     auto def = new LandscapeFlattenArea();
     m_landscape.m_flattenAreas.PutDataAtEnd(def);
 
-    def->m_centre.x = static_cast<float>(atof(word));
+    def->m_Center.x = static_cast<float>(atof(word));
 
     word = _in->GetNextToken();
-    def->m_centre.y = static_cast<float>(atof(word));
+    def->m_Center.y = static_cast<float>(atof(word));
 
     word = _in->GetNextToken();
-    def->m_centre.z = static_cast<float>(atof(word));
+    def->m_Center.z = static_cast<float>(atof(word));
 
     word = _in->GetNextToken();
     def->m_size = static_cast<float>(atof(word));
@@ -1176,7 +1137,7 @@ void LevelFile::WriteLandFlattenAreas(TextWriter* _out)
   for (int i = 0; i < m_landscape.m_flattenAreas.Size(); ++i)
   {
     LandscapeFlattenArea* area = m_landscape.m_flattenAreas.GetData(i);
-    _out->printf("\t%6.1f %6.1f %6.1f %6.1f %6d %6.1f\n", area->m_centre.x, area->m_centre.y, area->m_centre.z, area->m_size,
+    _out->printf("\t%6.1f %6.1f %6.1f %6.1f %6d %6.1f\n", area->m_Center.x, area->m_Center.y, area->m_Center.z, area->m_size,
                  area->m_flattenType, area->m_heightThreshold);
   }
   _out->printf("LandFlattenAreas_EndDefinition\n\n");
@@ -1275,7 +1236,7 @@ LevelFile::LevelFile()
   m_levelOptions[LevelOptionNoRadarControl] = 0;
 }
 
-LevelFile::LevelFile(const char* _missionFilename, const char* _mapFilename, bool _textFileLevel)
+LevelFile::LevelFile(const char* _missionFilename, const char* _mapFilename)
 {
   sprintf(m_mapFilename, "%s", _mapFilename);
   sprintf(m_missionFilename, "%s", _missionFilename);
@@ -1320,14 +1281,9 @@ LevelFile::LevelFile(const char* _missionFilename, const char* _mapFilename, boo
   // level to what the preferences say).	
   g_app->UpdateDifficultyFromPreferences();
 
-  if (_textFileLevel)
-  {
-    if (stricmp(_missionFilename, "null") != 0)
-      ParseMissionFile(m_missionFilename);
-    ParseMapFile(m_mapFilename);
-  }
-  else
-    ParseMWMFile(m_mapFilename);
+  if (stricmp(_missionFilename, "null") != 0)
+    ParseMissionFile(m_missionFilename);
+  ParseMapFile(m_mapFilename);
 
   GenerateAutomaticObjectives();
 }
@@ -1357,7 +1313,7 @@ void LevelFile::Save()
   if (strstr(m_mapFilename, "null") == nullptr)
   {
 #ifdef TARGET_DEBUG
-    sprintf(fullFilename, "levels/%s", m_mapFilename);
+    sprintf(fullFilename, "levels\\%s", m_mapFilename);
     out = g_app->m_resource->GetTextFileWriter(fullFilename, false);
 #else
         sprintf( fullFilename, "%s%s", g_app->GetMapDirectory(), m_mapFilename );
@@ -1392,10 +1348,7 @@ void LevelFile::SaveMapFile(TextWriter* _out)
   if (g_app->m_multiwinia)
   {
     WriteCameraMounts(_out);
-    //WriteCameraAnims(_out);
-    //WriteBuildings(_out, true);
     WriteInstantUnits(_out);
-    //WritePrimaryObjectives(_out);
   }
 }
 
@@ -1404,20 +1357,17 @@ void LevelFile::SaveMissionFile(const char* _filename)
   TextFileWriter* out = nullptr;
   char fullFilename[256];
 
-  if (!g_app->m_editing)
-  {
-    sprintf(fullFilename, "%susers/%s/%s", g_app->GetProfileDirectory(), g_app->m_userProfileName, _filename);
+  sprintf(fullFilename, "%susers/%s/%s", App::GetProfileDirectory(), g_app->m_userProfileName, _filename);
 
 #if defined(TARGET_DEBUG)
-    out = new TextFileWriter(fullFilename, false);
+  out = new TextFileWriter(fullFilename, false);
 #else
         out = new TextFileWriter( fullFilename, true );
 #endif
-  }
 
   if (!out)
   {
-    sprintf(fullFilename, "levels/%s", _filename);
+    sprintf(fullFilename, "levels\\%s", _filename);
     out = g_app->m_resource->GetTextFileWriter(fullFilename, false);
   }
 
@@ -1536,7 +1486,7 @@ void LevelFile::GenerateInstantUnits()
         {
           Unit* unit = team->m_units[u];
 
-          Vector3 centrePos;
+          Vector3 CenterPos;
           float roamRange = 0;
           int numFound = 0;
           for (int i = 0; i < unit->m_entities.Size(); ++i)
@@ -1544,20 +1494,20 @@ void LevelFile::GenerateInstantUnits()
             if (unit->m_entities.ValidIndex(i))
             {
               Entity* entity = unit->m_entities[i];
-              centrePos += entity->m_spawnPoint;
+              CenterPos += entity->m_spawnPoint;
               roamRange += entity->m_roamRange;
               numFound++;
             }
           }
 
-          centrePos /= static_cast<float>(numFound);
+          CenterPos /= static_cast<float>(numFound);
           roamRange /= static_cast<float>(numFound);
 
           auto instant = new InstantUnit();
           instant->m_type = unit->m_troopType;
           instant->m_teamId = unit->m_teamId;
-          instant->m_posX = centrePos.x;
-          instant->m_posZ = centrePos.z;
+          instant->m_posX = CenterPos.x;
+          instant->m_posZ = CenterPos.z;
           instant->m_number = numFound;
           instant->m_inAUnit = true;
           instant->m_spread = roamRange;

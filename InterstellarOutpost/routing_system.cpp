@@ -14,7 +14,7 @@
 #include "particle_system.h"
 #include "team.h"
 #include "armour.h"
-#include "matrix_cache.h"
+#include "MatrixCache.h"
 #include "radardish.h"
 
 RoutingSystem::RoutingSystem() { m_walkableRoute = false; }
@@ -335,54 +335,10 @@ void RoutingSystem::HighlightRoute(int routeId, int teamId)
   }
 }
 
-void RoutingSystem::RenderNodes()
-{
-  for (int i = 0; i < m_nodes.Size(); ++i)
-  {
-    if (m_nodes.ValidIndex(i))
-    {
-      RouteNode* fromNode = m_nodes[i];
-
-      RenderSphere(fromNode->m_waypoint.GetPos(), 10);
-
-      g_editorFont.DrawText3DCentre(fromNode->m_waypoint.GetPos() + g_upVector * 20, 10, "%d", fromNode->m_routeTable.Size());
-      g_editorFont.DrawText3DCentre(fromNode->m_waypoint.GetPos() + g_upVector * 40, 10, "%d", i);
-
-      for (int j = 0; j < fromNode->m_routeTable.Size(); ++j)
-      {
-        RoutingTableEntry* entry = fromNode->m_routeTable[j];
-
-        if (entry->m_nextNode == entry->m_targetNode && m_nodes.ValidIndex(entry->m_targetNode))
-        {
-          RouteNode* toNode = m_nodes[entry->m_targetNode];
-
-          float stepSize = 40.0;
-          float totalDistance = (fromNode->m_waypoint.GetPos() - toNode->m_waypoint.GetPos()).Mag();
-          int numSteps = totalDistance / stepSize;
-
-          glColor4f(1.0, 0.0, 0.0, 0.5);
-
-          glBegin(GL_LINE_STRIP);
-          for (int i = 0; i <= numSteps; ++i)
-          {
-            Vector3 position = fromNode->m_waypoint.GetPos() + (toNode->m_waypoint.GetPos() - fromNode->m_waypoint.GetPos()) * (i /
-              static_cast<float>(numSteps));
-            position.y = g_app->m_location->m_landscape.m_heightMap->GetValue(position.x, position.z);
-            glVertex3dv(position.GetData());
-          }
-          glEnd();
-        }
-      }
-    }
-  }
-}
-
 void RoutingSystem::Render()
 {
   glDisable(GL_DEPTH_TEST);
   glEnable(GL_BLEND);
-
-  //RenderNodes();    
 
   //
   // Render all routes

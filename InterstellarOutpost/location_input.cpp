@@ -8,7 +8,7 @@
 #include "chatinput_window.h"
 #include "clienttoserver.h"
 #include "darwinian.h"
-#include "gametimer.h"
+
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "input.h"
@@ -522,7 +522,7 @@ void LocationInput::AdvanceTeamControl()
   if (!g_app->IsSinglePlayer() && !g_app->m_taskManagerInterface->IsVisible() && !taskStarted && team->m_currentUnitId == -1 && team
     ->m_currentEntityId == -1 && team->m_currentBuildingId == -1)
   {
-    if (team->m_numDarwiniansSelected > 0 && team->m_selectionCircleCentre == g_zeroVector)
+    if (team->m_numDarwiniansSelected > 0 && team->m_selectionCircleCenter == g_zeroVector)
     {
       // Some darwinians are selected, but we're not expanding the selection circle
       // They are ready for our orders
@@ -554,12 +554,12 @@ void LocationInput::AdvanceTeamControl()
     }
     else
     {
-      if (g_inputManager->controlEvent(ControlBeginSelectionCircle) && team->m_selectionCircleCentre == g_zeroVector && !
+      if (g_inputManager->controlEvent(ControlBeginSelectionCircle) && team->m_selectionCircleCenter == g_zeroVector && !
         officerUndermouse && !g_app->m_multiwinia->GameInGracePeriod() && !circleBlocked)
       {
         // Begin new selection circle
         increasingSelectionCircle = true;
-        team->m_selectionCircleCentre = g_app->m_userInput->GetMousePos3d();
+        team->m_selectionCircleCenter = g_app->m_userInput->GetMousePos3d();
         team->m_selectionCircleRadius = 0.0;
         g_app->m_soundSystem->TriggerOtherEvent(nullptr, "SelectionCircle", SoundSourceBlueprint::TypeMultiwiniaInterface);
       }
@@ -578,7 +578,7 @@ void LocationInput::AdvanceTeamControl()
         if (timeNow > team->m_lastOrdersSet)
         {
           team->m_lastOrdersSet = timeNow;
-          g_app->m_clientToServer->RequestSelectDarwinians(g_app->m_globalWorld->m_myTeamId, team->m_selectionCircleCentre,
+          g_app->m_clientToServer->RequestSelectDarwinians(g_app->m_globalWorld->m_myTeamId, team->m_selectionCircleCenter,
                                                            team->m_selectionCircleRadius);
         }
 
@@ -604,7 +604,7 @@ void LocationInput::AdvanceTeamControl()
   if (g_inputManager->controlEvent(ControlUnitSecondaryFireDirected))
   {
     if (!g_app->m_taskManagerInterface->IsVisible() && !taskStarted && team->m_numDarwiniansSelected > 0 && team->
-      m_selectionCircleCentre == g_zeroVector)
+      m_selectionCircleCenter == g_zeroVector)
     {
       // Issue orders to selected darwinians
       float timeNow = GetNetworkTime();
@@ -618,7 +618,7 @@ void LocationInput::AdvanceTeamControl()
 
   if (g_inputManager->controlEvent(ControlEndSelectionCircle))
   {
-    team->m_selectionCircleCentre.Zero();
+    team->m_selectionCircleCenter.Zero();
     team->m_lastOrdersSet = 0.0;
   }
 
@@ -689,7 +689,7 @@ void LocationInput::AdvanceTeamControl()
             directRoute = true;
           }
 
-          m_routeId = g_app->m_location->m_routingSystem.GenerateRoute(team->m_selectedDarwinianCentre, highlightedObjectPos,
+          m_routeId = g_app->m_location->m_routingSystem.GenerateRoute(team->m_selectedDarwinianCenter, highlightedObjectPos,
                                                                        directRoute);
           DebugTrace("Generated route - %d\n", m_routeId);
           g_app->m_location->m_routingSystem.SetRouteIntensity(m_routeId, 1.0f);

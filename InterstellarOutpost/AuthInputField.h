@@ -114,11 +114,11 @@ class AuthInputField : public InputField
 
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
         g_titleFont.SetRenderOutline(true);
-        g_titleFont.DrawText2DCentre(realX + m_w / 2, realY + m_h * 6.0f, fontSize * 1.5f, wholeString);
+        g_titleFont.DrawText2DCenter(realX + m_w / 2, realY + m_h * 6.0f, fontSize * 1.5f, wholeString);
         glColor4f(0.6f, 1.0f, 0.4f, 1.0f);
         g_titleFont.SetRenderOutline(false);
-        g_titleFont.DrawText2DCentre(realX + m_w / 2, realY + m_h * 6.0f, fontSize * 1.5f, wholeString);
-        //g_titleFont.DrawText2DCentre( realX + m_w/2, realY + m_h * 3.0f, fontSize*1.5f, authString );
+        g_titleFont.DrawText2DCenter(realX + m_w / 2, realY + m_h * 6.0f, fontSize * 1.5f, wholeString);
+        //g_titleFont.DrawText2DCenter( realX + m_w/2, realY + m_h * 3.0f, fontSize*1.5f, authString );
       }
     }
 

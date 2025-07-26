@@ -297,7 +297,7 @@ void InsertionSquad::Attack(Vector3 pos, bool withGrenade)
 
 void InsertionSquad::DirectControl(const TeamControls& _teamControls)
 {
-  m_focusPos = m_centrePos;
+  m_focusPos = m_CenterPos;
 
   if (!_teamControls.m_cameraEntityTracking && !g_app->m_camera->m_camLookAround)
     return;
@@ -372,7 +372,7 @@ void InsertionSquad::RunAI(AI* _ai)
     // it not, it should find the highest priority node it can find, and head towards it until it gets into range of any enemies
 
     int numFound;
-    g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, m_centrePos.x, m_centrePos.z, 500.0, &numFound, m_teamId);
+    g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, m_CenterPos.x, m_CenterPos.z, 500.0, &numFound, m_teamId);
 
     Vector3 pos;
     float dist = FLT_MAX;
@@ -381,9 +381,9 @@ void InsertionSquad::RunAI(AI* _ai)
       Entity* e = g_app->m_location->GetEntity(s_neighbours[i]);
       if (e)
       {
-        if ((e->m_pos - m_centrePos).Mag() < dist)
+        if ((e->m_pos - m_CenterPos).Mag() < dist)
         {
-          dist = (e->m_pos - m_centrePos).Mag();
+          dist = (e->m_pos - m_CenterPos).Mag();
           int localnumfound = g_app->m_location->m_entityGrid->GetNumEnemies(e->m_pos.x, e->m_pos.z, 75.0, m_teamId);
           if (localnumfound >= 20)
           {
@@ -397,7 +397,7 @@ void InsertionSquad::RunAI(AI* _ai)
 
     if (pos != g_zeroVector)
     {
-      Vector3 dir = (pos - m_centrePos).Normalise();
+      Vector3 dir = (pos - m_CenterPos).Normalise();
 
       Vector3 targetPos = pos - (0.8 * (dir * maxRange));
       SetWayPoint(targetPos);
@@ -405,7 +405,7 @@ void InsertionSquad::RunAI(AI* _ai)
     else
     {
       // no targets nearby, so query the ai grid and find the best place to go
-      auto t = static_cast<AITarget*>(g_app->m_location->GetBuilding(_ai->FindNearestTarget(m_centrePos)));
+      auto t = static_cast<AITarget*>(g_app->m_location->GetBuilding(_ai->FindNearestTarget(m_CenterPos)));
       if (t && t->m_type == Building::TypeAITarget)
       {
         float priority = 0.0;
@@ -415,7 +415,7 @@ void InsertionSquad::RunAI(AI* _ai)
           auto target = static_cast<AITarget*>(g_app->m_location->GetBuilding(t->m_neighbours[i]->m_neighbourId));
           if (target)
           {
-            if (g_app->m_location->IsWalkable(m_centrePos, target->m_pos, true))
+            if (g_app->m_location->IsWalkable(m_CenterPos, target->m_pos, true))
             {
               if (target->m_priority[m_teamId] > priority)
               {
@@ -441,7 +441,7 @@ void InsertionSquad::RunAI(AI* _ai)
   }
 
   int numFound;
-  g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, m_centrePos.x, m_centrePos.z, maxRange, &numFound, m_teamId);
+  g_app->m_location->m_entityGrid->GetEnemies(s_neighbours, m_CenterPos.x, m_CenterPos.z, maxRange, &numFound, m_teamId);
 
   if (numFound > 0)
   {
@@ -455,7 +455,7 @@ void InsertionSquad::RunAI(AI* _ai)
     pos /= numFound;
     pos.x += syncsfrand(30.0f);
     pos.z += syncsfrand(30.0f);
-    if ((m_centrePos - pos).Mag() <= maxRange)
+    if ((m_CenterPos - pos).Mag() <= maxRange)
       Attack(pos, syncrand() % 5 == 0);
   }
 }
@@ -473,8 +473,8 @@ Squadie::Squadie()
   m_shape = g_app->m_resource->GetShape("squad.shp");
   DEBUG_ASSERT(m_shape);
 
-  m_centrePos = m_shape->CalculateCentre(g_identityMatrix34);
-  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_centrePos);
+  m_CenterPos = m_shape->CalculateCenter(g_identityMatrix34);
+  m_radius = m_shape->CalculateRadius(g_identityMatrix34, m_CenterPos);
 
   constexpr char laserName[] = "MarkerLaser";
   m_laser = m_shape->m_rootFragment->LookupMarker(laserName);
@@ -717,7 +717,7 @@ void Squadie::Render(float _predictionTime)
     // in Darwinia, IT GOES!
         if( squad->GetPointMan() == this )
         {
-            g_gameFont.DrawText3DCentre( predictedPos + g_upVector * 100, 10, "%d", squad->m_numControlled );
+            g_gameFont.DrawText3DCenter( predictedPos + g_upVector * 100, 10, "%d", squad->m_numControlled );
         }
     */
   }

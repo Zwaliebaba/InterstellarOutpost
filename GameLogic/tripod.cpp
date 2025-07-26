@@ -1,19 +1,13 @@
 #include "pch.h"
-
-#include <float.h>
-
 #include "hi_res_time.h"
 #include "math_utils.h"
-#include "persisting_debug_render.h"
 #include "profiler.h"
 #include "random_number.h"
 #include "resource.h"
 #include "shape.h"
 #include "vector2.h"
-
 #include "tripod.h"
 #include "entity_leg.h"
-
 #include "app.h"
 #include "entity_grid.h"
 #include "explosion.h"
@@ -190,7 +184,7 @@ void Tripod::DoFallForTwoLegs()
     RayRayDist(m_legs[0]->m_foot.m_pos, footToFoot, m_pos, g_upVector, &pointBetweenFeet, &pointUnderBody);
   }
 
-  // Calc moment due to centre of gravity and the contact point on the ground not being vertically aligned
+  // Calc moment due to Center of gravity and the contact point on the ground not being vertically aligned
   Vector3 lever(pointBetweenFeet - pointUnderBody);
   float momentPerUnitMass = lever.Mag() * GRAVITY;
 

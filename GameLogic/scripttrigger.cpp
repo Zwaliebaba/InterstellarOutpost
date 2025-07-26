@@ -2,16 +2,10 @@
 #include "scripttrigger.h"
 #include "app.h"
 #include "camera.h"
-#include "debug_render.h"
 #include "entity_grid.h"
-#include "gametimer.h"
-#include "globals.h"
-#include "language_table.h"
 #include "location.h"
 #include "script.h"
-#include "team.h"
 #include "text_file_writer.h"
-#include "text_renderer.h"
 #include "text_stream_readers.h"
 
 ScriptTrigger::ScriptTrigger()
@@ -124,24 +118,6 @@ bool ScriptTrigger::Advance()
 
   return Building::Advance();
 }
-
-void ScriptTrigger::RenderAlphas(float predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    RGBAColour colour;
-    if (m_id.GetTeamId() == 255)
-      colour.Set(100, 100, 100);
-    else
-      colour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-
-    RenderSphere(m_pos, m_range, colour);
-    RenderSphere(m_pos, m_range, colour);
-
-    g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 30, 0), 10, "%s", m_scriptFilename);
-    g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 20, 0), 10, "%d", m_triggered);
-  }
-};
 
 bool ScriptTrigger::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }
 

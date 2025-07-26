@@ -66,7 +66,7 @@ Explosion::Explosion(ShapeFragment* _frag, const Matrix34& _transform, float _fr
   FastDArray<ExplodingTri> triangles;
 
   Matrix34 totalTransform = _frag->m_transform * _transform;
-  Vector3 transformedFragCentre = totalTransform * _frag->m_centre;
+  Vector3 transformedFragCenter = totalTransform * _frag->m_Center;
 
   for (int j = 0; j < _frag->m_numTriangles; ++j)
   {
@@ -95,11 +95,11 @@ Explosion::Explosion(ShapeFragment* _frag, const Matrix34& _transform, float _fr
       continue;
     }
 
-    Vector3 centre = (tri.m_v1 + tri.m_v2 + tri.m_v3) * 0.3333;
+    Vector3 Center = (tri.m_v1 + tri.m_v2 + tri.m_v3) * 0.3333;
 
-    tri.m_v1 -= centre;
-    tri.m_v2 -= centre;
-    tri.m_v3 -= centre;
+    tri.m_v1 -= Center;
+    tri.m_v2 -= Center;
+    tri.m_v3 -= Center;
 
     Vector3 a = tri.m_v1 - tri.m_v2;
     Vector3 b = tri.m_v2 - tri.m_v3;
@@ -107,9 +107,9 @@ Explosion::Explosion(ShapeFragment* _frag, const Matrix34& _transform, float _fr
     if (j & 1)
       tri.m_norm = -tri.m_norm;
 
-    tri.m_vel = (centre - transformedFragCentre) * (MAX_INITIAL_SPEED);
+    tri.m_vel = (Center - transformedFragCenter) * (MAX_INITIAL_SPEED);
     tri.m_vel.y += INITIAL_VERTICAL_SPEED;
-    tri.m_pos = centre;
+    tri.m_pos = Center;
     tri.m_tumbler = &m_tumblers[AppRandom() % NUM_TUMBLERS];
     constexpr float minFragLife = EXPLOSION_LIFETIME * MIN_FRAG_LIFE;
     //tri.m_timeToDie = frand(EXPLOSION_LIFETIME - minFragLife) + g_gameTime + minFragLife;

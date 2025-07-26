@@ -10,10 +10,6 @@ class WayPoint;
 class RouteNode;
 struct RoutingTableEntry;
 
-// ****************************************************************************
-// Class RoutingSystem
-// ****************************************************************************
-
 class RoutingSystem
 {
   public:
@@ -27,7 +23,6 @@ class RoutingSystem
 
     virtual void Initialise() = 0;
     void Render();
-    void RenderNodes();
 
     int GetNearestNode(const Vector3& pos, bool requireWalkable);
 
@@ -55,10 +50,6 @@ class SeaRoutingSystem : public RoutingSystem
     SeaRoutingSystem();
     void Initialise() override;
 };
-
-// ****************************************************************************
-// Class WayPoint
-// ****************************************************************************
 
 class WayPoint
 {
@@ -103,12 +94,8 @@ struct RoutingTableEntry
   float m_totalDistance;            // This is the total remaining distance
 };
 
-// ****************************************************************************
-// Class Route
-// ****************************************************************************
-
 #define ROUTE_OK               1
-#define ROUTEID_FAILURE        -1
+#define ROUTEID_FAILURE        (-1)
 
 class Route
 {
@@ -132,8 +119,6 @@ class Route
     float GetWalkingDistance();
 
     Vector3 GetEndPoint();
-
-    void Render();
 };
 
 #endif

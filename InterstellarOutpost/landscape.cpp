@@ -1,38 +1,16 @@
 #include "pch.h"
-
-#include <float.h>
-#include <math.h>
-
-#include "binary_stream_readers.h"
-#include "bitmap.h"
-#include "debug_render.h"
-#include "debug_utils.h"
-#include "hi_res_time.h"
-#include "math_utils.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "random_number.h"
-#include "resource.h"
-#include "rgb_colour.h"
-#include "vector2.h"
-#include "vector3.h"
-
 #include "landscape.h"
 #include "app.h"
-#include "camera.h"
-#include "global_world.h"
+#include "hi_res_time.h"
 #include "landscape_renderer.h"
 #include "level_file.h"
 #include "location.h"
-#include "renderer.h"
+#include "math_utils.h"
+#include "random_number.h"
+#include "vector2.h"
+#include "vector3.h"
 #include "water.h"
 
-// ****************************************************************************
-// Class LandscapeTile
-// ****************************************************************************
-
-// *** Constructor
-// Called from Landscape constructor
 LandscapeTile::LandscapeTile()
   : m_fractalDimension(1.2),
     m_heightScale(1.0f),
@@ -40,13 +18,16 @@ LandscapeTile::LandscapeTile()
     m_generationMethod(1),
     m_randomSeed(1),
     m_lowlandSmoothingFactor(1.0f),
+    m_posX(0),
+    m_posY(0),
+    m_posZ(0),
     m_outsideHeight(0.0f),
     m_guideGridPower(0),
     m_size(256),
     m_guideGrid(nullptr),
     m_heightMap(nullptr),
+    m_compensatedHeightScale(0),
     m_holdrand(1L) {}
-
 
 LandscapeTile::~LandscapeTile()
 {
@@ -54,10 +35,8 @@ LandscapeTile::~LandscapeTile()
   delete m_guideGrid;
 }
 
-// *** GetPowerOfTwo
 int LandscapeTile::GetPowerOfTwo(int x) { return static_cast<int>(ceil(Log2(x))); }
 
-// *** GuideGridSetPower
 void LandscapeTile::GuideGridSetPower(int _power)
 {
   if (_power != m_guideGridPower)
@@ -79,10 +58,8 @@ void LandscapeTile::GuideGridSetPower(int _power)
   }
 }
 
-// *** GuideGridGetPower
 int LandscapeTile::GuideGridGetPower() { return m_guideGridPower; }
 
-// *** GuideGridToString
 char* LandscapeTile::GuideGridToString()
 {
   static char* result = nullptr;
@@ -117,7 +94,6 @@ char* LandscapeTile::GuideGridToString()
   return result;
 }
 
-// *** GuideGridFromString
 void LandscapeTile::GuideGridFromString(char* _hex)
 {
   GuideGridSetPower(m_guideGridPower);
@@ -140,7 +116,6 @@ void LandscapeTile::GuideGridFromString(char* _hex)
   }
 }
 
-// *** GenerateNoise
 float LandscapeTile::GenerateNoise(float _halfSize, float _height)
 {
   float length = 256.0 * _halfSize / m_heightMap->GetNumColumns();
@@ -150,10 +125,9 @@ float LandscapeTile::GenerateNoise(float _halfSize, float _height)
   return val;
 }
 
-// *** GenerateDiamondMidpoint
 void LandscapeTile::GenerateDiamondMidpoint(int _x, int _z, int _halfSize)
 {
-  float newHeight;
+  float newHeight = 0;
 
   switch (m_generationMethod)
   {
@@ -164,10 +138,9 @@ void LandscapeTile::GenerateDiamondMidpoint(int _x, int _z, int _halfSize)
       break;
     case 1:
       if (LandscapeAppRandom() & 1)
-      {
         newHeight = m_heightMap->GetData(_x - _halfSize, _z) + m_heightMap->GetData(_x + _halfSize, _z);
-      }
-      else { newHeight = m_heightMap->GetData(_x, _z + _halfSize) + m_heightMap->GetData(_x, _z - _halfSize); }
+      else
+        newHeight = m_heightMap->GetData(_x, _z + _halfSize) + m_heightMap->GetData(_x, _z - _halfSize);
       newHeight *= 0.5;
       break;
     case 2:
@@ -192,7 +165,7 @@ void LandscapeTile::GenerateDiamondMidpoint(int _x, int _z, int _halfSize)
 // *** GenerateSquareMidpoint
 void LandscapeTile::GenerateSquareMidpoint(int _x, int _z, int _halfSize)
 {
-  float newHeight;
+  float newHeight = 0;
 
   switch (m_generationMethod)
   {
@@ -203,13 +176,9 @@ void LandscapeTile::GenerateSquareMidpoint(int _x, int _z, int _halfSize)
       break;
     case 1:
       if (LandscapeAppRandom() & 1)
-      {
         newHeight = m_heightMap->GetData(_x - _halfSize, _z - _halfSize) + m_heightMap->GetData(_x + _halfSize, _z + _halfSize);
-      }
       else
-      {
         newHeight = m_heightMap->GetData(_x - _halfSize, _z + _halfSize) + m_heightMap->GetData(_x + _halfSize, _z - _halfSize);
-      }
       newHeight *= 0.5;
       break;
     case 2:
@@ -238,7 +207,7 @@ void LandscapeTile::GenerateMidpoints(int _x1, int _z1, int _x2, int _z2)
   int midX = _x1 + halfSize;
   int midZ = _z1 + halfSize;
 
-  // Create a new point in the centre of the parent square
+  // Create a new point in the Center of the parent square
   GenerateSquareMidpoint(midX, midZ, halfSize);
 
   // Create a new point at the mid point of the top edge of the parent square
@@ -337,10 +306,10 @@ float LandscapeTile::Landscapesfrand(float range)
 
 void Landscape::FlattenArea(const LandscapeFlattenArea* _area)
 {
-  int x1 = m_heightMap->GetMapIndexX(_area->m_centre.x - _area->m_size) + 1;
-  int x2 = m_heightMap->GetMapIndexX(_area->m_centre.x + _area->m_size) + 1;
-  int z1 = m_heightMap->GetMapIndexY(_area->m_centre.z - _area->m_size) + 1;
-  int z2 = m_heightMap->GetMapIndexY(_area->m_centre.z + _area->m_size) + 1;
+  int x1 = m_heightMap->GetMapIndexX(_area->m_Center.x - _area->m_size) + 1;
+  int x2 = m_heightMap->GetMapIndexX(_area->m_Center.x + _area->m_size) + 1;
+  int z1 = m_heightMap->GetMapIndexY(_area->m_Center.z - _area->m_size) + 1;
+  int z2 = m_heightMap->GetMapIndexY(_area->m_Center.z + _area->m_size) + 1;
 
   bool loop = false;
 
@@ -353,7 +322,7 @@ void Landscape::FlattenArea(const LandscapeFlattenArea* _area)
     {
       for (int x = x1; x < x2; ++x)
       {
-        float height = _area->m_centre.y;
+        float height = _area->m_Center.y;
         if (_area->m_flattenType == LandscapeFlattenArea::FlattenTypeAdd)
           height += m_heightMap->GetData(x, z);
         else if (_area->m_flattenType == LandscapeFlattenArea::FlattenTypeSubtract)
@@ -386,7 +355,7 @@ void Landscape::FlattenArea(const LandscapeFlattenArea* _area)
 
             /*if( loop )
             {
-                float scale = _area->m_centre.y / m_heightMap->GetData( x, z );
+                float scale = _area->m_Center.y / m_heightMap->GetData( x, z );
                 height *= scale;
             }*/
           }
@@ -504,12 +473,12 @@ void Landscape::GenerateNormals()
         continue;
       }
 
-      float heightCentre = m_heightMap->GetData(x, z);
+      float heightCenter = m_heightMap->GetData(x, z);
 
-      Vector3 vectN(0.0, heightCentre - heightN, m_heightMap->m_cellSizeY);
-      Vector3 vectW(-m_heightMap->m_cellSizeX, heightCentre - heightW, 0.0);
-      Vector3 vectS(0.0, heightCentre - heightS, -m_heightMap->m_cellSizeY);
-      Vector3 vectE(m_heightMap->m_cellSizeX, heightCentre - heightE, 0.0);
+      Vector3 vectN(0.0, heightCenter - heightN, m_heightMap->m_cellSizeY);
+      Vector3 vectW(-m_heightMap->m_cellSizeX, heightCenter - heightW, 0.0);
+      Vector3 vectS(0.0, heightCenter - heightS, -m_heightMap->m_cellSizeY);
+      Vector3 vectE(m_heightMap->m_cellSizeX, heightCenter - heightE, 0.0);
 
       Vector3 normA = (vectW ^ vectN).Normalise();
       Vector3 normB = (vectE ^ vectS).Normalise();
@@ -550,7 +519,6 @@ Landscape::Landscape()
     m_outsideHeight(-20),
     m_renderer(nullptr),
     m_artificalMaxHeight(0.0f) {}
-
 
 Landscape::~Landscape() { Empty(); }
 
@@ -922,16 +890,16 @@ bool Landscape::RayHitCell(int x0, int z0, const Vector3& _rayStart, const Vecto
 
 // Returns the distance to the nearest point on the landscape if it is
 // within the specified radius. Otherwise returns -1.0.
-float Landscape::SphereHit(const Vector3& _centre, float _radius) const
+float Landscape::SphereHit(const Vector3& _Center, float _radius) const
 {
   // Make sure the specified radius is +ve and not so large to cause
   // major efficiency problems
   DEBUG_ASSERT(_radius > 0.0 && _radius < 200.0f);
 
-  int x1 = m_heightMap->GetMapIndexX(_centre.x - _radius);
-  int x2 = m_heightMap->GetMapIndexX(_centre.x + _radius);
-  int y1 = m_heightMap->GetMapIndexY(_centre.z - _radius);
-  int y2 = m_heightMap->GetMapIndexY(_centre.z + _radius);
+  int x1 = m_heightMap->GetMapIndexX(_Center.x - _radius);
+  int x2 = m_heightMap->GetMapIndexX(_Center.x + _radius);
+  int y1 = m_heightMap->GetMapIndexY(_Center.z - _radius);
+  int y2 = m_heightMap->GetMapIndexY(_Center.z + _radius);
 
   clamp(x1, 0, m_heightMap->GetNumColumns());
   clamp(x2, 0, m_heightMap->GetNumColumns());
@@ -948,7 +916,7 @@ float Landscape::SphereHit(const Vector3& _centre, float _radius) const
     {
       pos.x = m_heightMap->GetRealX(x);
       pos.y = m_heightMap->GetData(x, y);
-      float distSqrd = (_centre - pos).MagSquared();
+      float distSqrd = (_Center - pos).MagSquared();
       if (distSqrd < nearestSqrd)
         nearestSqrd = distSqrd;
     }

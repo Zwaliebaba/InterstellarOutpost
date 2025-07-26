@@ -410,11 +410,11 @@ void TaskManagerInterfaceMultiwinia::RenderCurrentCrateHelp()
 
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
       g_editorFont.SetRenderOutline(true);
-      g_editorFont.DrawText2DCentre(fontX, fontY, fontH, *thisLine);
+      g_editorFont.DrawText2DCenter(fontX, fontY, fontH, *thisLine);
 
       glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
       g_editorFont.SetRenderOutline(false);
-      g_editorFont.DrawText2DCentre(fontX, fontY, fontH, *thisLine);
+      g_editorFont.DrawText2DCenter(fontX, fontY, fontH, *thisLine);
 
       fontY += fontH;
       fontY += fontG;
@@ -1091,11 +1091,11 @@ void TaskManagerInterfaceMultiwinia::RenderMessages()
 
     g_titleFont.SetRenderOutline(true);
     glColor4f(outlineAlpha, outlineAlpha, outlineAlpha, 0.0f);
-    g_titleFont.DrawText2DCentre(m_screenW / 2.0f, 370.0f, size, fullMessage);
+    g_titleFont.DrawText2DCenter(m_screenW / 2.0f, 370.0f, size, fullMessage);
 
     g_titleFont.SetRenderOutline(false);
     glColor4f(1.0f, 1.0f, 1.0f, alpha);
-    g_titleFont.DrawText2DCentre(m_screenW / 2.0f, 370.0f, size, fullMessage);
+    g_titleFont.DrawText2DCenter(m_screenW / 2.0f, 370.0f, size, fullMessage);
   }
 }
 
@@ -1111,7 +1111,7 @@ void TaskManagerInterfaceMultiwinia::RenderTargetAreas()
     LList<TaskTargetArea>* targetAreas = g_app->m_location->GetMyTeam()->m_taskManager->GetTargetArea(task->m_id);
     RGBAColour* colour = &g_app->m_location->GetMyTeam()->m_colour;
 
-    if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_centre == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
+    if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_Center == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
       9999)
     {
       delete targetAreas;
@@ -1125,18 +1125,18 @@ void TaskManagerInterfaceMultiwinia::RenderTargetAreas()
       if (tta->m_stationary)
       {
 #ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        //g_app->m_sepulveda->HighlightPosition( tta->m_centre, tta->m_radius, "TaskTargetAreas" );
+        //g_app->m_sepulveda->HighlightPosition( tta->m_Center, tta->m_radius, "TaskTargetAreas" );
 #endif
       }
 
       float angle = g_gameTime * 3.0f;
       Vector3 dif(tta->m_radius * sin(angle), 0.0f, tta->m_radius * cos(angle));
 
-      Vector3 pos = tta->m_centre + dif;
+      Vector3 pos = tta->m_Center + dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
       g_app->m_particleSystem->CreateParticle(pos, g_zeroVector, Particle::TypeMuzzleFlash, 60.0f);
 
-      pos = tta->m_centre - dif;
+      pos = tta->m_Center - dif;
       pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(pos.x, pos.z) + 5.0f;
       g_app->m_particleSystem->CreateParticle(pos, g_zeroVector, Particle::TypeMuzzleFlash, 60.0f);
     }
@@ -1188,7 +1188,7 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
           float scaleFactor = min(timePassed * 3.0f, 1.0f);
           float thisAlpha = min(timePassed * 2.0f, 1.0f);
 
-          Vector2 iconCentre(m_screenW / 2.0f, m_screenH * 1 / 4.1f);
+          Vector2 iconCenter(m_screenW / 2.0f, m_screenH * 1 / 4.1f);
           float iconSize = scaleFactor * m_screenH / 5.0f * overallScale;
 
           //float boxW = scaleFactor * m_screenH/1.3f * overallScale;                
@@ -1201,13 +1201,13 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
           float crateSize = iconSize * 1.1f;
           float fontH = boxH * 0.3f;
 
-          iconCentre.y += (boxH * 1.1f * i);
+          iconCenter.y += (boxH * 1.1f * i);
           previousTaskType = task->m_type;
 
-          float fontY = iconCentre.y - fontH * 0.4f;
+          float fontY = iconCenter.y - fontH * 0.4f;
 
-          Vector2 boxPos = iconCentre;
-          iconCentre.x = boxPos.x - boxW / 2.0f + iconSize / 1.5f;
+          Vector2 boxPos = iconCenter;
+          iconCenter.x = boxPos.x - boxW / 2.0f + iconSize / 1.5f;
 
           UnicodeString specialCaption;
           if (!minimising)
@@ -1270,7 +1270,7 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
             if (biggerW + iconSize > boxW)
             {
               boxW = biggerW + iconSize * 1.5f;
-              iconCentre.x = boxPos.x - boxW / 2.0f + iconSize / 1.5f;
+              iconCenter.x = boxPos.x - boxW / 2.0f + iconSize / 1.5f;
             }
 
             //
@@ -1308,13 +1308,13 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
             /*glColor4f( 1.0f, 1.0f, 1.0f, 0.0f );
             g_editorFont.SetRenderOutline(true);
-            g_editorFont.DrawText2DCentre( iconCentre.x, fontY+fontH, fontH*0.4f, LANGUAGEPHRASE("multiwinia_cratepowerupfound") );
+            g_editorFont.DrawText2DCenter( iconCenter.x, fontY+fontH, fontH*0.4f, LANGUAGEPHRASE("multiwinia_cratepowerupfound") );
 
             glColor4f( 1.0f, 1.0f, 1.0f, 0.75f );
             g_editorFont.SetRenderOutline(false);
-            g_editorFont.DrawText2DCentre( iconCentre.x, fontY+fontH, fontH*0.4f, LANGUAGEPHRASE("multiwinia_cratepowerupfound") );*/
+            g_editorFont.DrawText2DCenter( iconCenter.x, fontY+fontH, fontH*0.4f, LANGUAGEPHRASE("multiwinia_cratepowerupfound") );*/
 
-            float fontX = iconCentre.x + iconSize / 1.5f;
+            float fontX = iconCenter.x + iconSize / 1.5f;
 
             glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
             g_titleFont.SetRenderOutline(true);
@@ -1340,9 +1340,9 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
           if (minimising)
           {
-            Vector2 posDiff = Vector2(task->m_screenX, task->m_screenY) - iconCentre;
+            Vector2 posDiff = Vector2(task->m_screenX, task->m_screenY) - iconCenter;
             posDiff *= min(timePassed * 2.0f, 1.0f);
-            iconCentre += posDiff;
+            iconCenter += posDiff;
 
             iconSize = m_screenH / 6.0f;
             float sizeDif = task->m_screenH - iconSize;
@@ -1362,13 +1362,13 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
           glBegin(GL_QUADS);
           glTexCoord2i(0, 1);
-          glVertex2f(iconCentre.x - shadowSize / 2 + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x - shadowSize / 2 + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
           glTexCoord2i(1, 1);
-          glVertex2f(iconCentre.x + shadowSize / 2 + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x + shadowSize / 2 + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
           glTexCoord2i(1, 0);
-          glVertex2f(iconCentre.x + shadowSize / 2 + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x + shadowSize / 2 + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
           glTexCoord2i(0, 0);
-          glVertex2f(iconCentre.x - shadowSize / 2 + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x - shadowSize / 2 + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
           glEnd();
 
           //
@@ -1385,13 +1385,13 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
           glBegin(GL_QUADS);
           glTexCoord2i(0, 1);
-          glVertex2f(iconCentre.x - colourSize / 2 + shadowOffset, iconCentre.y - colourSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x - colourSize / 2 + shadowOffset, iconCenter.y - colourSize / 2 + shadowOffset);
           glTexCoord2i(1, 1);
-          glVertex2f(iconCentre.x + colourSize / 2 + shadowOffset, iconCentre.y - colourSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x + colourSize / 2 + shadowOffset, iconCenter.y - colourSize / 2 + shadowOffset);
           glTexCoord2i(1, 0);
-          glVertex2f(iconCentre.x + colourSize / 2 + shadowOffset, iconCentre.y + colourSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x + colourSize / 2 + shadowOffset, iconCenter.y + colourSize / 2 + shadowOffset);
           glTexCoord2i(0, 0);
-          glVertex2f(iconCentre.x - colourSize / 2 + shadowOffset, iconCentre.y + colourSize / 2 + shadowOffset);
+          glVertex2f(iconCenter.x - colourSize / 2 + shadowOffset, iconCenter.y + colourSize / 2 + shadowOffset);
           glEnd();
 
           //
@@ -1412,16 +1412,16 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
             glBegin(GL_QUADS);
             glTexCoord2i(0, 1);
-            glVertex2dv((iconCentre + offset).GetData());
+            glVertex2dv((iconCenter + offset).GetData());
             offset.RotateAroundY(0.5f * M_PI);
             glTexCoord2i(1, 1);
-            glVertex2dv((iconCentre + offset).GetData());
+            glVertex2dv((iconCenter + offset).GetData());
             offset.RotateAroundY(0.5f * M_PI);
             glTexCoord2i(1, 0);
-            glVertex2dv((iconCentre + offset).GetData());
+            glVertex2dv((iconCenter + offset).GetData());
             offset.RotateAroundY(0.5f * M_PI);
             glTexCoord2i(0, 0);
-            glVertex2dv((iconCentre + offset).GetData());
+            glVertex2dv((iconCenter + offset).GetData());
             glEnd();
 
             g_app->m_renderer->EndClip();
@@ -1432,10 +1432,10 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
           offset.RotateAroundY( g_gameTimer.GetAccurateTime() * -0.3f );
 
           glBegin( GL_QUADS );
-              glTexCoord2i( 0, 1 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-              glTexCoord2i( 1, 1 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-              glTexCoord2i( 1, 0 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-              glTexCoord2i( 0, 0 );           glVertex2dv( (iconCentre + offset).GetData() );
+              glTexCoord2i( 0, 1 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+              glTexCoord2i( 1, 1 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+              glTexCoord2i( 1, 0 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+              glTexCoord2i( 0, 0 );           glVertex2dv( (iconCenter + offset).GetData() );
           glEnd();*/
 
           //
@@ -1449,13 +1449,13 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
 
           glBegin(GL_QUADS);
           glTexCoord2i(0, 1);
-          glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+          glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
           glTexCoord2i(1, 1);
-          glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+          glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
           glTexCoord2i(1, 0);
-          glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+          glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
           glTexCoord2i(0, 0);
-          glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+          glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
           glEnd();
 
           glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1570,7 +1570,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     float tabSize = iconSize * 0.4f;
     float tabShadowSize = tabSize + 1;
-    Vector2 iconCentre(iconX - iconSize * 1.2f, iconY + iconSize / 2.0f - tabSize / 2.0f);
+    Vector2 iconCenter(iconX - iconSize * 1.2f, iconY + iconSize / 2.0f - tabSize / 2.0f);
 
     if (g_inputManager->getInputMode() == INPUT_MODE_KEYBOARD)
       glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/button_tab.bmp"));
@@ -1579,26 +1579,26 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - tabShadowSize, iconCentre.y - tabShadowSize);
+    glVertex2f(iconCenter.x - tabShadowSize, iconCenter.y - tabShadowSize);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + tabShadowSize, iconCentre.y - tabShadowSize);
+    glVertex2f(iconCenter.x + tabShadowSize, iconCenter.y - tabShadowSize);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + tabShadowSize, iconCentre.y + tabShadowSize);
+    glVertex2f(iconCenter.x + tabShadowSize, iconCenter.y + tabShadowSize);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - tabShadowSize, iconCentre.y + tabShadowSize);
+    glVertex2f(iconCenter.x - tabShadowSize, iconCenter.y + tabShadowSize);
     glEnd();
 
     glColor4f(1.0f, 1.0f, 1.0f, 0.75f);
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - tabSize, iconCentre.y - tabSize);
+    glVertex2f(iconCenter.x - tabSize, iconCenter.y - tabSize);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + tabSize, iconCentre.y - tabSize);
+    glVertex2f(iconCenter.x + tabSize, iconCenter.y - tabSize);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + tabSize, iconCentre.y + tabSize);
+    glVertex2f(iconCenter.x + tabSize, iconCenter.y + tabSize);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - tabSize, iconCentre.y + tabSize);
+    glVertex2f(iconCenter.x - tabSize, iconCenter.y + tabSize);
     glEnd();
   }
 
@@ -1613,7 +1613,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
   for (int i = 0; i < numTasks; ++i)
   {
-    Vector2 iconCentre(iconX, iconY);
+    Vector2 iconCenter(iconX, iconY);
 
     if (i == currentTaskId)
       shadowSize *= sizeChangeIfSelected;
@@ -1622,13 +1622,13 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - shadowSize / 2.2f + shadowOffset, iconCentre.y - shadowSize / 2.2f + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2.2f + shadowOffset, iconCenter.y - shadowSize / 2.2f + shadowOffset);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + shadowSize / 2.2f + shadowOffset, iconCentre.y - shadowSize / 2.2f + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2.2f + shadowOffset, iconCenter.y - shadowSize / 2.2f + shadowOffset);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + shadowSize / 2.2f + shadowOffset, iconCentre.y + shadowSize / 2.2f + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2.2f + shadowOffset, iconCenter.y + shadowSize / 2.2f + shadowOffset);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - shadowSize / 2.2f + shadowOffset, iconCentre.y + shadowSize / 2.2f + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2.2f + shadowOffset, iconCenter.y + shadowSize / 2.2f + shadowOffset);
     glEnd();
 
     if (i == currentTaskId)
@@ -1695,7 +1695,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     glColor4ubv(colour.GetData());
 
-    Vector2 iconCentre(iconX, iconY);
+    Vector2 iconCenter(iconX, iconY);
 
     if (i == currentTaskId)
       shadowSize *= sizeChangeIfSelected;
@@ -1704,13 +1704,13 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - shadowSize / 2.4f + shadowOffset, iconCentre.y - shadowSize / 2.4f + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2.4f + shadowOffset, iconCenter.y - shadowSize / 2.4f + shadowOffset);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + shadowSize / 2.4f + shadowOffset, iconCentre.y - shadowSize / 2.4f + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2.4f + shadowOffset, iconCenter.y - shadowSize / 2.4f + shadowOffset);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + shadowSize / 2.4f + shadowOffset, iconCentre.y + shadowSize / 2.4f + shadowOffset);
+    glVertex2f(iconCenter.x + shadowSize / 2.4f + shadowOffset, iconCenter.y + shadowSize / 2.4f + shadowOffset);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - shadowSize / 2.4f + shadowOffset, iconCentre.y + shadowSize / 2.4f + shadowOffset);
+    glVertex2f(iconCenter.x - shadowSize / 2.4f + shadowOffset, iconCenter.y + shadowSize / 2.4f + shadowOffset);
     glEnd();
 
     if (i == currentTaskId)
@@ -1742,7 +1742,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   //        glDepthMask     ( false );
   //        glColor4f       ( 1.0f, 1.0f, 1.0f, 0.1f );           
 
-  //        Vector2 iconCentre( iconX, iconY );        
+  //        Vector2 iconCenter( iconX, iconY );        
   //        float crateSize = iconSize * 1.0f;
 
   //        if( i == currentTaskId )        crateSize *= sizeChangeIfSelected;
@@ -1756,10 +1756,10 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   //        if( task && task->m_state == Task::StateStarted )
   //        {
   //            glBegin( GL_QUADS );
-  //                glTexCoord2i( 0, 1 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-  //                glTexCoord2i( 1, 1 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-  //                glTexCoord2i( 1, 0 );           glVertex2dv( (iconCentre + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
-  //                glTexCoord2i( 0, 0 );           glVertex2dv( (iconCentre + offset).GetData() );
+  //                glTexCoord2i( 0, 1 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+  //                glTexCoord2i( 1, 1 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+  //                glTexCoord2i( 1, 0 );           glVertex2dv( (iconCenter + offset).GetData() );     offset.RotateAroundY(0.5f*M_PI);
+  //                glTexCoord2i( 0, 0 );           glVertex2dv( (iconCenter + offset).GetData() );
   //            glEnd();
   //        }
 
@@ -1834,7 +1834,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
       task->m_screenH = iconSize;
     }
 
-    Vector2 iconCentre(iconX, iconY);
+    Vector2 iconCenter(iconX, iconY);
 
     glEnable(GL_TEXTURE_2D);
     glBindTexture(GL_TEXTURE_2D, texId);
@@ -1850,13 +1850,13 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     glBegin(GL_QUADS);
     glTexCoord2i(0, 1);
-    glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 1);
-    glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y - iconSize / 2);
+    glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y - iconSize / 2);
     glTexCoord2i(1, 0);
-    glVertex2f(iconCentre.x + iconSize / 2, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x + iconSize / 2, iconCenter.y + iconSize / 2);
     glTexCoord2i(0, 0);
-    glVertex2f(iconCentre.x - iconSize / 2, iconCentre.y + iconSize / 2);
+    glVertex2f(iconCenter.x - iconSize / 2, iconCenter.y + iconSize / 2);
     glEnd();
 
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -1864,8 +1864,8 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
     if (task && task->m_id == myTeam->m_taskManager->m_currentTaskId && task->m_state != Task::StateRunning)
     {
-      float x = iconCentre.x - iconSize / 2.0f - 5;
-      float y = iconCentre.y - iconSize / 2.0f - 5;
+      float x = iconCenter.x - iconSize / 2.0f - 5;
+      float y = iconCenter.y - iconSize / 2.0f - 5;
       float w = iconSize + 10;
       float h = iconSize + 10;
 
@@ -1883,15 +1883,15 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
         g_gameFont.SetRenderOutline(true);
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 19, 12, "%d", numDarwinians);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 19, 12, "%d", numDarwinians);
 
         g_gameFont.SetRenderOutline(false);
         glColor4f(1.0f, 1.0f, 1.0f, 0.9f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 19, 12, "%d", numDarwinians);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 19, 12, "%d", numDarwinians);
       }
     }
 
-    RenderExtraTaskInfo(task, iconCentre, iconSize, 1.0f, false, true);
+    RenderExtraTaskInfo(task, iconCenter, iconSize, 1.0f, false, true);
 
     //
     // Render compass if we are an object
@@ -1903,10 +1903,10 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
       if (specialEntity)
         taskWorldPos = specialEntity->m_pos;
       else if (specialTaskType == Entity::TypeDarwinian)
-        taskWorldPos = myTeam->m_selectedDarwinianCentre;
+        taskWorldPos = myTeam->m_selectedDarwinianCenter;
 
       if (taskWorldPos != g_zeroVector)
-        RenderCompass(iconCentre.x, iconCentre.y, taskWorldPos, true, compassSize);
+        RenderCompass(iconCenter.x, iconCenter.y, taskWorldPos, true, compassSize);
     }
 
     if (task)
@@ -1915,7 +1915,7 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
       if (taskWorldPos != g_zeroVector)
       {
-        RenderCompass(iconCentre.x, iconCentre.y, taskWorldPos,
+        RenderCompass(iconCenter.x, iconCenter.y, taskWorldPos,
                       task->m_id == g_app->m_location->GetMyTeam()->m_taskManager->m_currentTaskId, compassSize);
       }
 
@@ -1924,8 +1924,8 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
 
       if (m_visible)
       {
-        float deleteX = iconCentre.x;
-        float deleteY = iconCentre.y + iconSize * 0.6f;
+        float deleteX = iconCenter.x;
+        float deleteY = iconCenter.y + iconSize * 0.6f;
         float deleteSize = iconSize * 0.4f;
 
         glEnable(GL_TEXTURE_2D);
@@ -1987,15 +1987,15 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   }
 }
 
-void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 iconCentre, float iconSize, float alpha,
+void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 iconCenter, float iconSize, float alpha,
                                                          bool targetOrders, bool taskManager)
 {
   //glColor4f( 1.0f, 1.0f, 1.0f, alpha );
   //glBegin( GL_LINE_LOOP );
-  //    glVertex2f( iconCentre.x - iconSize/2.0f, iconCentre.y - iconSize/2.0f );
-  //    glVertex2f( iconCentre.x + iconSize/2.0f, iconCentre.y - iconSize/2.0f );
-  //    glVertex2f( iconCentre.x + iconSize/2.0f, iconCentre.y + iconSize/2.0f );
-  //    glVertex2f( iconCentre.x - iconSize/2.0f, iconCentre.y + iconSize/2.0f );
+  //    glVertex2f( iconCenter.x - iconSize/2.0f, iconCenter.y - iconSize/2.0f );
+  //    glVertex2f( iconCenter.x + iconSize/2.0f, iconCenter.y - iconSize/2.0f );
+  //    glVertex2f( iconCenter.x + iconSize/2.0f, iconCenter.y + iconSize/2.0f );
+  //    glVertex2f( iconCenter.x - iconSize/2.0f, iconCenter.y + iconSize/2.0f );
   //glEnd();
 
   glDisable(GL_CULL_FACE);
@@ -2008,11 +2008,11 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
     {
       g_gameFont.SetRenderShadow(true);
       glColor4f(alpha, alpha, alpha, 0.0f);
-      g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%2.0", task->m_startTimer);
+      g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%2.0", task->m_startTimer);
 
       g_gameFont.SetRenderShadow(false);
       glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
-      g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%2.0f", task->m_startTimer);
+      g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%2.0f", task->m_startTimer);
     }
     else if (task->m_type == GlobalResearch::TypeEngineer)
     {
@@ -2024,13 +2024,13 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
         g_gameFont.SetRenderOutline(true);
         glColor4f(alpha, alpha, alpha, 0.0f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 25, 7, LANGUAGEPHRASE(state));
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%d", numSpirits);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 25, 7, LANGUAGEPHRASE(state));
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%d", numSpirits);
 
         g_gameFont.SetRenderOutline(false);
         glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 25, 7, LANGUAGEPHRASE(state));
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 2, 12, "%d", numSpirits);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 25, 7, LANGUAGEPHRASE(state));
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 2, 12, "%d", numSpirits);
       }
     }
     else if (task->m_type == GlobalResearch::TypeHarvester)
@@ -2042,11 +2042,11 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
         g_gameFont.SetRenderOutline(true);
         glColor4f(alpha, alpha, alpha, 0.0f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 19, 12, "%d", numSpirits);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 19, 12, "%d", numSpirits);
 
         g_gameFont.SetRenderOutline(false);
         glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
-        g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + 19, 12, "%d", numSpirits);
+        g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + 19, 12, "%d", numSpirits);
       }
     }
     else if (task->m_type == GlobalResearch::TypeSquad)
@@ -2058,10 +2058,10 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
         glColor4f(alpha, alpha, alpha, 0.0f);
         g_gameFont.SetRenderOutline(true);
-        g_gameFont.DrawText2D(iconCentre.x + 11, iconCentre.y + 5, 10, "x%d", numSquaddies);
+        g_gameFont.DrawText2D(iconCenter.x + 11, iconCenter.y + 5, 10, "x%d", numSquaddies);
         if (task->m_lifeTimer > 0.0f)
         {
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
 
           if (task->m_lifeTimer <= 10)
             glColor4f(1.0f, 0.0f, 0.0f, alpha * 0.9f);
@@ -2071,9 +2071,9 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
         else
           glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
         g_gameFont.SetRenderOutline(false);
-        g_gameFont.DrawText2D(iconCentre.x + 11, iconCentre.y + 5, 10, "x%d", numSquaddies);
+        g_gameFont.DrawText2D(iconCenter.x + 11, iconCenter.y + 5, 10, "x%d", numSquaddies);
         if (task->m_lifeTimer > 0.0f)
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
       }
     }
     else if (task->m_type == GlobalResearch::TypeBooster || task->m_type == GlobalResearch::TypeHotFeet || task->m_type ==
@@ -2086,14 +2086,14 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
         {
           g_gameFont.SetRenderOutline(true);
           glColor4f(alpha, alpha, alpha, 0.0f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
 
           g_gameFont.SetRenderOutline(false);
           if (task->m_lifeTimer <= 10)
             glColor4f(1.0f, 0.0f, 0.0f, alpha * 0.9f);
           else
             glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + (iconSize * 0.4), 12, "%1.0f", task->m_lifeTimer);
         }
       }
     }
@@ -2108,11 +2108,11 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
           g_gameFont.SetRenderOutline(true);
           glColor4f(alpha, alpha, alpha, 0.0f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + iconSize * 0.33f, fontSize, "%d", numDarwinians);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + iconSize * 0.33f, fontSize, "%d", numDarwinians);
 
           g_gameFont.SetRenderOutline(false);
           glColor4f(1.0f, 1.0f, 1.0f, alpha * 0.9f);
-          g_gameFont.DrawText2DCentre(iconCentre.x + 3, iconCentre.y + iconSize * 0.33f, fontSize, "%d", numDarwinians);
+          g_gameFont.DrawText2DCenter(iconCenter.x + 3, iconCenter.y + iconSize * 0.33f, fontSize, "%d", numDarwinians);
         }
 
         bool draw = false;
@@ -2141,13 +2141,13 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
           glBegin(GL_QUADS);
           glTexCoord2i(0, 1);
-          glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+          glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
           glTexCoord2i(1, 1);
-          glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+          glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
           glTexCoord2i(1, 0);
-          glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+          glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
           glTexCoord2i(0, 0);
-          glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+          glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
           glEnd();
 
           glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -2155,13 +2155,13 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
           glBegin(GL_QUADS);
           glTexCoord2i(0, 1);
-          glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+          glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
           glTexCoord2i(1, 1);
-          glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+          glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
           glTexCoord2i(1, 0);
-          glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+          glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
           glTexCoord2i(0, 0);
-          glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+          glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
           glEnd();
 
           glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -2186,13 +2186,13 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
             glBegin(GL_QUADS);
             glTexCoord2i(0, 1);
-            glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+            glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
             glTexCoord2i(1, 1);
-            glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+            glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
             glTexCoord2i(1, 0);
-            glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+            glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
             glTexCoord2i(0, 0);
-            glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+            glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
             glEnd();
 
             glBlendFunc(GL_SRC_ALPHA, GL_ONE);
@@ -2200,13 +2200,13 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
 
             glBegin(GL_QUADS);
             glTexCoord2i(0, 1);
-            glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+            glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
             glTexCoord2i(1, 1);
-            glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y - iconSize / 2.2f);
+            glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y - iconSize / 2.2f);
             glTexCoord2i(1, 0);
-            glVertex2f(iconCentre.x + iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+            glVertex2f(iconCenter.x + iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
             glTexCoord2i(0, 0);
-            glVertex2f(iconCentre.x - iconSize / 2.2f, iconCentre.y + iconSize / 2.2f);
+            glVertex2f(iconCenter.x - iconSize / 2.2f, iconCenter.y + iconSize / 2.2f);
             glEnd();
 
             glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

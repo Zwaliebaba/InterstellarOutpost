@@ -370,9 +370,9 @@ int WINAPI WinMain(HINSTANCE _hInstance, HINSTANCE _hPrevInstance, LPSTR _cmdLin
 
   g_hInstance = _hInstance;
 
-  g_windowManager = new WindowManagerDirectX();
+  g_windowManager = NEW WindowManagerDirectX();
 
-  AppMain(_cmdLine);
+  AppMain();
 
   return WM_QUIT;
 }

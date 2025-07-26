@@ -760,14 +760,14 @@ void MarkerSystem::Render()
         minAlpha = (camDist - 350) / 500.0f;
 
       //
-      // Raise the alpha if we're near the centre of the screen
+      // Raise the alpha if we're near the Center of the screen
 
-      float toScreenCentre = sqrtf(
+      float toScreenCenter = sqrtf(
         pow(screenX - g_app->m_renderer->ScreenW() / 2.0f, 2) + pow(screenY - g_app->m_renderer->ScreenH() / 2.0f, 2));
 
-      toScreenCentre /= (static_cast<float>(g_app->m_renderer->ScreenH()) * 0.5f);
-      if (toScreenCentre < 1.0f)
-        minAlpha = max(minAlpha, 1.0f - toScreenCentre);
+      toScreenCenter /= (static_cast<float>(g_app->m_renderer->ScreenH()) * 0.5f);
+      if (toScreenCenter < 1.0f)
+        minAlpha = max(minAlpha, 1.0f - toScreenCenter);
 
       if (alpha < minAlpha)
         alpha = minAlpha;
@@ -919,8 +919,8 @@ void MarkerSystem::Render()
 
           colour.a *= alpha;
 
-          research->m_percentResearchedSmooth = (research->m_percentResearchedSmooth * 0.95f) + percent * 0.05f;
-          float rotation = research->m_percentResearchedSmooth * M_PI * -10.0f;
+          research->m_perCentersearchedSmooth = (research->m_perCentersearchedSmooth * 0.95f) + percent * 0.05f;
+          float rotation = research->m_perCentersearchedSmooth * M_PI * -10.0f;
 
           RenderShadow(screenX, screenY, lineNormal.x, lineNormal.y, shadowSize, 0.9f * alpha);
           RenderCompass(screenX, screenY, lineNormal.x, lineNormal.y, compassSize, 1.0f * alpha);

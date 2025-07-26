@@ -21,7 +21,6 @@
 #include "entity_grid.h"
 #include "entity_grid_cache.h"
 #include "factory.h"
-#include "filesys_utils.h"
 #include "gamecursor.h"
 #include "generator.h"
 #include "global_world.h"
@@ -355,7 +354,7 @@ void Location::Empty()
 
 void Location::LoadLevel(const char* missionFilename, const char* mapFilename)
 {
-  m_levelFile = new LevelFile(missionFilename, mapFilename, (strcmp(GetExtensionPart(mapFilename), "txt") == 0));
+  m_levelFile = new LevelFile(missionFilename, mapFilename);
 
   //
   // Are the objectives already completed on entry?
@@ -1888,8 +1887,8 @@ void Location::RenderBuildingAlphas()
       Building* building = m_buildings.GetData(i);
       if (building->IsInView())
       {
-        Vector3 centrePos;
-        if (building->PerformDepthSort(centrePos))
+        Vector3 CenterPos;
+        if (building->PerformDepthSort(CenterPos))
         {
           if (nextSortedBuilding >= m_sizeSortedBuildingsAlphas)
           {
@@ -1905,7 +1904,7 @@ void Location::RenderBuildingAlphas()
             }
           }
 
-          float distance = (centrePos - g_app->m_camera->GetPos()).MagSquared();
+          float distance = (CenterPos - g_app->m_camera->GetPos()).MagSquared();
           m_sortedBuildingsAlphas[nextSortedBuilding].m_buildingIndex = i;
           m_sortedBuildingsAlphas[nextSortedBuilding].m_distance = distance;
           nextSortedBuilding++;
@@ -2086,7 +2085,7 @@ void Location::RenderCurrentMessage()
 
     g_gameFont.SetRenderOutline(true);
     glColor4f(outlineAlpha, outlineAlpha, outlineAlpha, 0.0f);
-    g_gameFont.DrawText2DCentre(screenW / 2.0, 370.0 * scale, size, m_message);
+    g_gameFont.DrawText2DCenter(screenW / 2.0, 370.0 * scale, size, m_message);
 
     g_gameFont.SetRenderOutline(false);
     if (m_messageTeam != 255)
@@ -2102,7 +2101,7 @@ void Location::RenderCurrentMessage()
     }
     else
       glColor4f(1.0, 1.0, 1.0, alpha);
-    g_gameFont.DrawText2DCentre(screenW / 2.0, 370.0 * scale, size, m_message);
+    g_gameFont.DrawText2DCenter(screenW / 2.0, 370.0 * scale, size, m_message);
 
     g_gameFont.EndText2D();
   }
@@ -3412,9 +3411,9 @@ void Location::IssueDarwinianOrders(unsigned char teamId, const Vector3& pos, bo
   }
 
   //
-  // Find centre position
+  // Find Center position
 
-  Vector3 centrePos;
+  Vector3 CenterPos;
   int numFound = 0;
 
   for (int i = 0; i < team->m_others.Size(); ++i)
@@ -3427,19 +3426,19 @@ void Location::IssueDarwinianOrders(unsigned char teamId, const Vector3& pos, bo
         auto darwinian = static_cast<Darwinian*>(entity);
         if (darwinian->m_underPlayerControl)
         {
-          centrePos += darwinian->m_pos;
+          CenterPos += darwinian->m_pos;
           numFound++;
         }
       }
     }
   }
 
-  centrePos /= numFound;
+  CenterPos /= numFound;
 
   //
   // Build a route
 
-  int routeId = m_routingSystem.GenerateRoute(centrePos, pos, directRoute);
+  int routeId = m_routingSystem.GenerateRoute(CenterPos, pos, directRoute);
   if (teamId == g_app->m_globalWorld->m_myTeamId)
   {
     //g_app->m_location->m_routingSystem.SetRouteIntensity( routeId, 1.0 );
@@ -3502,7 +3501,7 @@ void Location::IssueDarwinianOrders(unsigned char teamId, const Vector3& pos, bo
   if (teamId == g_app->m_globalWorld->m_myTeamId && g_app->IsSinglePlayer())
   {
     OfficerOrders orders;
-    orders.m_pos = centrePos;
+    orders.m_pos = CenterPos;
     orders.m_wayPoint = targetPos;
     if (teleportEntrance != g_zeroVector)
       orders.m_wayPoint = teleportEntrance;
@@ -3575,7 +3574,7 @@ void Location::UpdateTeam(unsigned char teamId, const TeamControls& teamControls
     if (unitMove)
     {
       unit->SetWayPoint(teamControls.m_mousePos);
-      unit->m_targetDir = (teamControls.m_mousePos - unit->m_centrePos).Normalise();
+      unit->m_targetDir = (teamControls.m_mousePos - unit->m_CenterPos).Normalise();
       unit->RecalculateOffsets();
 
       //
@@ -3776,7 +3775,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
 
   //
   // Perform quick preselection by doing ray-sphere intersection tests
-  // against the units centrepos and radius.  However we do then need to
+  // against the units Centerpos and radius.  However we do then need to
   // zoom in and perform ray-sphere checks against each entity, because a unit
   // can become seperated so its bounding sphere covers a very large area.
 
@@ -3785,7 +3784,7 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
     if (m_teams[team]->m_units.ValidIndex(unit))
     {
       Unit* theUnit = m_teams[team]->m_units.GetData(unit);
-      bool rayHit = RaySphereIntersection(startRay, direction, theUnit->m_centrePos, theUnit->m_radius * 1.5);
+      bool rayHit = RaySphereIntersection(startRay, direction, theUnit->m_CenterPos, theUnit->m_radius * 1.5);
       if (rayHit && theUnit->NumAliveEntities() > 0)
       {
         for (int i = 0; i < theUnit->m_entities.Size(); ++i)
@@ -3793,18 +3792,18 @@ int Location::GetUnitId(const Vector3& startRay, const Vector3& direction, unsig
           if (theUnit->m_entities.ValidIndex(i))
           {
             Entity* entity = theUnit->m_entities[i];
-            Vector3 spherePos = entity->m_pos + entity->m_centrePos;
+            Vector3 spherePos = entity->m_pos + entity->m_CenterPos;
             float sphereRadius = entity->m_radius * 1.5;
             Vector3 hitPos;
 
             bool entityHit = RaySphereIntersection(startRay, direction, spherePos, sphereRadius, 1e10, &hitPos);
             if (entityHit && !entity->m_dead)
             {
-              float centrePosX, centrePosY, rayHitX, rayHitY;
-              g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
+              float CenterPosX, CenterPosY, rayHitX, rayHitY;
+              g_app->m_camera->Get2DScreenPos(spherePos, &CenterPosX, &CenterPosY);
               g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-              float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+              float rangeSqd = pow(CenterPosX - rayHitX, 2) + pow(CenterPosY - rayHitY, 2);
               if (rangeSqd < closestRangeSqd)
               {
                 closestRangeSqd = rangeSqd;
@@ -3856,11 +3855,11 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
           bool rayHit = RaySphereIntersection(startRay, direction, spherePos, sphereRadius, 1e10, &hitPos);
           if (rayHit)
           {
-            float centrePosX, centrePosY, rayHitX, rayHitY;
-            g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
+            float CenterPosX, CenterPosY, rayHitX, rayHitY;
+            g_app->m_camera->Get2DScreenPos(spherePos, &CenterPosX, &CenterPosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+            float rangeSqd = pow(CenterPosX - rayHitX, 2) + pow(CenterPosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3884,18 +3883,18 @@ WorldObjectId Location::GetEntityId(const Vector3& startRay, const Vector3& dire
         }
         else
         {
-          Vector3 spherePos = ent->m_pos + ent->m_centrePos;
+          Vector3 spherePos = ent->m_pos + ent->m_CenterPos;
           float sphereRadius = ent->m_radius * 1.0;
           Vector3 hitPos;
 
           bool rayHit = RaySphereIntersection(startRay, direction, spherePos, sphereRadius, 1e10, &hitPos);
           if (rayHit)
           {
-            float centrePosX, centrePosY, rayHitX, rayHitY;
-            g_app->m_camera->Get2DScreenPos(spherePos, &centrePosX, &centrePosY);
+            float CenterPosX, CenterPosY, rayHitX, rayHitY;
+            g_app->m_camera->Get2DScreenPos(spherePos, &CenterPosX, &CenterPosY);
             g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-            float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+            float rangeSqd = pow(CenterPosX - rayHitX, 2) + pow(CenterPosY - rayHitY, 2);
             if (rangeSqd < closestRangeSqd)
             {
               closestRangeSqd = rangeSqd;
@@ -3937,7 +3936,7 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
 
           if (rayHit)
           {
-            RaySphereIntersection(rayStart, rayDir, building->m_centrePos, building->m_radius, _maxDistance, &hitPos);
+            RaySphereIntersection(rayStart, rayDir, building->m_CenterPos, building->m_radius, _maxDistance, &hitPos);
 
             if (_range)
               *_range = 0.0f;
@@ -3946,15 +3945,15 @@ int Location::GetBuildingId(const Vector3& rayStart, const Vector3& rayDir, unsi
           }
         }
         else
-          rayHit = RaySphereIntersection(rayStart, rayDir, building->m_centrePos, building->m_radius * 0.75, _maxDistance, &hitPos);
+          rayHit = RaySphereIntersection(rayStart, rayDir, building->m_CenterPos, building->m_radius * 0.75, _maxDistance, &hitPos);
 
         if (rayHit)
         {
-          float centrePosX, centrePosY, rayHitX, rayHitY;
-          g_app->m_camera->Get2DScreenPos(building->m_centrePos, &centrePosX, &centrePosY);
+          float CenterPosX, CenterPosY, rayHitX, rayHitY;
+          g_app->m_camera->Get2DScreenPos(building->m_CenterPos, &CenterPosX, &CenterPosY);
           g_app->m_camera->Get2DScreenPos(hitPos, &rayHitX, &rayHitY);
 
-          float rangeSqd = pow(centrePosX - rayHitX, 2) + pow(centrePosY - rayHitY, 2);
+          float rangeSqd = pow(CenterPosX - rayHitX, 2) + pow(CenterPosY - rayHitY, 2);
           if (rangeSqd < closestRangeSqd)
           {
             buildingId = building->m_id.GetUniqueId();

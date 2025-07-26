@@ -106,8 +106,8 @@ bool MineBuilding::IsInView()
   Building* trackLink = g_app->m_location->GetBuilding(m_trackLink);
   if (trackLink)
   {
-    Vector3 midPoint = (trackLink->m_centrePos + m_centrePos) / 2.0;
-    float radius = (trackLink->m_centrePos - m_centrePos).Mag() / 2.0;
+    Vector3 midPoint = (trackLink->m_CenterPos + m_CenterPos) / 2.0;
+    float radius = (trackLink->m_CenterPos - m_CenterPos).Mag() / 2.0;
     radius += m_radius;
 
     if (g_app->m_camera->SphereInViewFrustum(midPoint, radius))
@@ -539,28 +539,6 @@ void TrackJunction::Initialise(Building* _template)
 }
 
 void TrackJunction::Render(float _predictionTime) { Building::Render(_predictionTime); }
-
-void TrackJunction::RenderLink()
-{
-#ifdef DEBUG_RENDER_ENABLED
-  for (int i = 0; i < m_trackLinks.Size(); ++i)
-  {
-    int buildingId = m_trackLinks[i];
-    if (buildingId != -1)
-    {
-      Building* linkBuilding = g_app->m_location->GetBuilding(buildingId);
-      if (linkBuilding)
-      {
-        Vector3 start = m_pos;
-        start.y += 10.0;
-        Vector3 end = linkBuilding->m_pos;
-        end.y += 10.0;
-        RenderArrow(start, end, 6.0, RGBAColour(255, 0, 255));
-      }
-    }
-  }
-#endif
-}
 
 void TrackJunction::TriggerCart(MineCart* _cart, float _initValue)
 {

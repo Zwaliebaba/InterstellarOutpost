@@ -8,7 +8,7 @@
 
 #include "app.h"
 #include "camera.h"
-#include "gametimer.h"
+
 #include "location.h"
 #include "particle_system.h"
 #include "renderer.h"

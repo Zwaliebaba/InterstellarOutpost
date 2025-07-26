@@ -53,8 +53,8 @@ bool ReceiverBuilding::IsInView()
 
   if (spiritLink)
   {
-    Vector3 midPoint = (spiritLink->m_centrePos + m_centrePos) / 2.0;
-    float radius = (spiritLink->m_centrePos - m_centrePos).Mag() / 2.0;
+    Vector3 midPoint = (spiritLink->m_CenterPos + m_CenterPos) / 2.0;
+    float radius = (spiritLink->m_CenterPos - m_CenterPos).Mag() / 2.0;
     radius += m_radius;
     return (g_app->m_camera->SphereInViewFrustum(midPoint, radius));
   }
@@ -532,8 +532,8 @@ void SpiritProcessor::Render(float _predictionTime)
 {
   ReceiverBuilding::Render(_predictionTime);
 
-  //g_gameFont.DrawText3DCentre( m_pos + Vector3(0,215,0), 10.0, "NumThisSecond : %d", m_numThisSecond );    
-  //g_gameFont.DrawText3DCentre( m_pos + Vector3(0,200,0), 10.0, "Throughput    : %2.2", m_throughput );    
+  //g_gameFont.DrawText3DCenter( m_pos + Vector3(0,215,0), 10.0, "NumThisSecond : %d", m_numThisSecond );    
+  //g_gameFont.DrawText3DCenter( m_pos + Vector3(0,200,0), 10.0, "Throughput    : %2.2", m_throughput );    
 }
 
 void SpiritProcessor::RenderAlphas(float _predictionTime)

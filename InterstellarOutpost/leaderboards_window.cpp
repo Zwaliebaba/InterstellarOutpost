@@ -75,7 +75,7 @@ class LeaderboardSmallFontRenderingButton : public GameMenuButton
       //if( m_useEditorFont ) font = &g_editorFont;
 
       if (m_centered)
-        font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+        font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
       else
         font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
 
@@ -93,7 +93,7 @@ class LeaderboardSmallFontRenderingButton : public GameMenuButton
       g_editorFont.SetRenderOutline(false);
 
       if (m_centered)
-        font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+        font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
       else
         font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
 
@@ -109,7 +109,7 @@ class LeaderboardSmallFontRenderingButton : public GameMenuButton
 
         glColor4f(1.0f, 1.0f, 1.0f, max(0.0, 1.0 - timePassed / fxLen));
         if (m_centered)
-          font->DrawText2DCentre(realXf + m_w / 2, texY, m_fontSize, m_caption);
+          font->DrawText2DCenter(realXf + m_w / 2, texY, m_fontSize, m_caption);
         else
         {
           font->DrawText2D(realXf + m_w * 0.05f, texY, m_fontSize, m_caption);
@@ -334,7 +334,7 @@ class LeaderBoardWeeklyButton : public LeaderBoardMessageButton
       int xPos = realX + m_w - (iconSize * 2);
       int yPos = realY + m_fontSize / 2.0f;// + (iconSize/2);
 
-      auto iconCentre = Vector2(xPos, yPos);
+      auto iconCenter = Vector2(xPos, yPos);
 
       // Render the shadows
       glEnable(GL_TEXTURE_2D);
@@ -346,13 +346,13 @@ class LeaderBoardWeeklyButton : public LeaderBoardMessageButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
       // Render the icons
@@ -366,13 +366,13 @@ class LeaderBoardWeeklyButton : public LeaderBoardMessageButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -511,13 +511,13 @@ class LeaderBoardListButton : public GameMenuButton
         g_titleFont.SetRenderOutline(true);
         glColor4f(0.75f, 1.0f, 0.45f, m_moveTextAlpha/*1.0f*/);
         int modifier = m_moveTextOffset < 0 ? -1 : 1;
-        g_titleFont.DrawText2DCentre(realX + m_w * 0.5f + (m_moveTextOffset * m_moveTextOffset * m_moveTextOffset * 0.5f), texY,
+        g_titleFont.DrawText2DCenter(realX + m_w * 0.5f + (m_moveTextOffset * m_moveTextOffset * m_moveTextOffset * 0.5f), texY,
                                      fontSize, caption);
 
         g_titleFont.SetRenderOutline(false);
         g_titleFont.SetRenderShadow(true);
         glColor4f(m_moveTextAlpha, m_moveTextAlpha * 0.9f, m_moveTextAlpha * 0.9f, 0.0f);
-        g_titleFont.DrawText2DCentre(realX + m_w * 0.5f + (m_moveTextOffset * m_moveTextOffset * m_moveTextOffset * 0.5f), texY,
+        g_titleFont.DrawText2DCenter(realX + m_w * 0.5f + (m_moveTextOffset * m_moveTextOffset * m_moveTextOffset * 0.5f), texY,
                                      fontSize, caption);
 
         g_titleFont.SetRenderShadow(false);
@@ -548,7 +548,7 @@ class LeaderBoardListButton : public GameMenuButton
           }
 
           if (!(i == 0 && m_movingText))
-            g_titleFont.DrawText2DCentre(realX + m_w * 0.5f + m_moveTextOffset, texY, m_fontSize, m_caption);
+            g_titleFont.DrawText2DCenter(realX + m_w * 0.5f + m_moveTextOffset, texY, m_fontSize, m_caption);
         }
       }
 
@@ -579,7 +579,7 @@ class LeaderBoardListButton : public GameMenuButton
       int xPos = realX + iconSize;
       int yPos = realY + m_h / 2;
 
-      auto iconCentre = Vector2(xPos + iconSize, yPos);
+      auto iconCenter = Vector2(xPos + iconSize, yPos);
 
       float shadowX = shadowSize / 2;
 
@@ -596,16 +596,16 @@ class LeaderBoardListButton : public GameMenuButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
-      iconCentre = Vector2(realX + m_w - (iconSize * 2), yPos);
+      iconCenter = Vector2(realX + m_w - (iconSize * 2), yPos);
 
       if (m_inputEnumUp == ControlXBoxMenuCycleUp)
         glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/button_rb_shadow.bmp"));
@@ -614,17 +614,17 @@ class LeaderBoardListButton : public GameMenuButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
       // Render the icons
-      iconCentre = Vector2(xPos + iconSize, yPos);
+      iconCenter = Vector2(xPos + iconSize, yPos);
 
       glEnable(GL_TEXTURE_2D);
       if (m_inputEnumUp == ControlXBoxMenuCycleUp)
@@ -640,29 +640,29 @@ class LeaderBoardListButton : public GameMenuButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
-      iconCentre = Vector2(realX + m_w - (iconSize * 2), yPos);
+      iconCenter = Vector2(realX + m_w - (iconSize * 2), yPos);
       if (m_inputEnumUp == ControlXBoxMenuCycleUp)
         glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/button_rb.bmp"));
       else
         glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/button_rt.bmp"));
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
       // Arrows
@@ -671,33 +671,33 @@ class LeaderBoardListButton : public GameMenuButton
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR);
       glDepthMask(false);
       glColor4f(iconAlpha, iconAlpha, iconAlpha, 0.0f);
-      iconCentre = Vector2(xPos, yPos);
+      iconCenter = Vector2(xPos, yPos);
 
       glBegin(GL_QUADS);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
-      iconCentre = Vector2(realX + m_w - iconSize, yPos);
+      iconCenter = Vector2(realX + m_w - iconSize, yPos);
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
-      iconCentre = Vector2(xPos, yPos);
+      iconCenter = Vector2(xPos, yPos);
 
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
@@ -705,26 +705,26 @@ class LeaderBoardListButton : public GameMenuButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
-      iconCentre = Vector2(realX + m_w - iconSize, yPos);
+      iconCenter = Vector2(realX + m_w - iconSize, yPos);
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -759,7 +759,7 @@ class LeaderBoardMiniListButton : public LeaderBoardListButton
       int xPos = realX - (iconSize / 2);
       int yPos = realY + m_fontSize / 2.0f;// + (iconSize/2);
 
-      auto iconCentre = Vector2(xPos, yPos);
+      auto iconCenter = Vector2(xPos, yPos);
 
       // Render the shadows
       glEnable(GL_TEXTURE_2D);
@@ -771,13 +771,13 @@ class LeaderBoardMiniListButton : public LeaderBoardListButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y - shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y - shadowSize / 2 + shadowOffset);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x + shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - shadowX + shadowOffset, iconCentre.y + shadowSize / 2 + shadowOffset);
+      glVertex2f(iconCenter.x - shadowX + shadowOffset, iconCenter.y + shadowSize / 2 + shadowOffset);
       glEnd();
 
       // Render the icons
@@ -791,13 +791,13 @@ class LeaderBoardMiniListButton : public LeaderBoardListButton
 
       glBegin(GL_QUADS);
       glTexCoord2i(0, 1);
-      glVertex2f(iconCentre.x - x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 1);
-      glVertex2f(iconCentre.x + x, iconCentre.y - iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y - iconSize / 2);
       glTexCoord2i(1, 0);
-      glVertex2f(iconCentre.x + x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x + x, iconCenter.y + iconSize / 2);
       glTexCoord2i(0, 0);
-      glVertex2f(iconCentre.x - x, iconCentre.y + iconSize / 2);
+      glVertex2f(iconCenter.x - x, iconCenter.y + iconSize / 2);
       glEnd();
 
       glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

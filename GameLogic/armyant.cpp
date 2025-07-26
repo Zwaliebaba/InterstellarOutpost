@@ -14,7 +14,7 @@
 #include "camera.h"
 #include "entity_grid.h"
 #include "explosion.h"
-#include "gametimer.h"
+
 #include "landscape.h"
 #include "location.h"
 #include "particle_system.h"

@@ -25,7 +25,6 @@ class ScriptTrigger : public Building
 
     void Initialise(Building* _template) override;
     bool Advance() override;
-    void RenderAlphas(float predictionTime) override;
 
     void Trigger();
 

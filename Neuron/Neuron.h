@@ -90,6 +90,7 @@ using namespace winrt;
 
 #include "Debug.h"
 #include "FileSys.h"
+#include "gametimer.h"
 
 using namespace Neuron;
 

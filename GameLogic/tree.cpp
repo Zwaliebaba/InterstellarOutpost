@@ -110,7 +110,7 @@ void Tree::Clone(Tree* tree)
 void Tree::SetDetail(int _detail)
 {
   ASSERT(_detail == 1);
-  // Detail must be 1, otherwise we get different centre/radius values
+  // Detail must be 1, otherwise we get different Center/radius values
   // which causes a sync error
 
   Building::SetDetail(_detail);
@@ -125,7 +125,7 @@ void Tree::SetDetail(int _detail)
   Generate();
 
   m_iterations = oldIterations;
-  m_centrePos = m_pos + m_hitcheckCentre * m_height;
+  m_CenterPos = m_pos + m_hitcheckCenter * m_height;
   m_radius = m_hitcheckRadius * m_height * 1.5;
 }
 
@@ -187,7 +187,7 @@ bool Tree::Advance()
     // Spread to nearby trees
     // Also burn other burnable buildings down
 
-    Vector3 hitCentre = m_pos + m_hitcheckCentre * actualHeight;
+    Vector3 hitCenter = m_pos + m_hitcheckCenter * actualHeight;
     float hitRadius = m_hitcheckRadius * actualHeight;
 
     for (int b = 0; b < g_app->m_location->m_buildings.Size(); ++b)
@@ -580,7 +580,7 @@ void Tree::Generate()
 {
   float timeNow = GetHighResTime();
 
-  m_hitcheckCentre.Zero();
+  m_hitcheckCenter.Zero();
   m_hitcheckRadius = 0.0;
   m_numLeafs = 0;
 
@@ -605,10 +605,10 @@ void Tree::Generate()
 #endif
 
   //
-  // We now have all the leaf positions accumulated in m_hitcheckCentre
-  // So we can calculate the actual centre position, then the radius
+  // We now have all the leaf positions accumulated in m_hitcheckCenter
+  // So we can calculate the actual Center position, then the radius
 
-  m_hitcheckCentre /= static_cast<float>(m_numLeafs);
+  m_hitcheckCenter /= static_cast<float>(m_numLeafs);
   AppSeedRandom(m_seed);
   RenderBranch(g_zeroVector, g_upVector, m_iterations, true, false, false);
   m_hitcheckRadius *= 0.8;
@@ -622,9 +622,9 @@ void Tree::Render(float _predictionTime)
   //RenderHitCheck();
 }
 
-bool Tree::PerformDepthSort(Vector3& _centrePos)
+bool Tree::PerformDepthSort(Vector3& _CenterPos)
 {
-  _centrePos = m_pos + m_hitcheckCentre * m_height;
+  _CenterPos = m_pos + m_hitcheckCenter * m_height;
   return true;
 }
 
@@ -816,16 +816,6 @@ void Tree::RenderAlphas(float _predictionTime)
     RenderAlphas(_predictionTime);
 }
 
-void Tree::RenderHitCheck()
-{
-#ifdef DEBUG_RENDER_ENABLED
-  float actualHeight = GetActualHeight(0.0f);
-
-  RenderSphere(m_pos, 10.0f);
-  RenderSphere(m_pos + m_hitcheckCentre * actualHeight, m_hitcheckRadius * actualHeight);
-#endif
-}
-
 void Tree::Damage(float _damage)
 {
   Building::Damage(_damage);
@@ -857,7 +847,7 @@ bool Tree::DoesSphereHit(const Vector3& _pos, float _radius)
 
   float actualHeight = GetActualHeight(0.0f);
 
-  if (SphereSphereIntersection(m_pos + m_hitcheckCentre * actualHeight, m_hitcheckRadius * actualHeight, _pos, _radius))
+  if (SphereSphereIntersection(m_pos + m_hitcheckCenter * actualHeight, m_hitcheckRadius * actualHeight, _pos, _radius))
     return true;
 
   return false;
@@ -871,7 +861,7 @@ bool Tree::DoesShapeHit(Shape* _shape, Matrix34 _transform)
 
   float actualHeight = GetActualHeight(0.0f);
 
-  SpherePackage packageB(m_pos + m_hitcheckCentre * actualHeight, m_hitcheckRadius * actualHeight);
+  SpherePackage packageB(m_pos + m_hitcheckCenter * actualHeight, m_hitcheckRadius * actualHeight);
   if (_shape->SphereHit(&packageB, _transform))
     return true;
 
@@ -885,7 +875,7 @@ bool Tree::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _r
 
   float actualHeight = GetActualHeight(0.0f);
 
-  if (RaySphereIntersection(_rayStart, _rayDir, m_pos + m_hitcheckCentre * actualHeight, m_hitcheckRadius * actualHeight, _rayLen,
+  if (RaySphereIntersection(_rayStart, _rayDir, m_pos + m_hitcheckCenter * actualHeight, m_hitcheckRadius * actualHeight, _rayLen,
                             _pos, _norm))
     return true;
 
@@ -902,13 +892,13 @@ void Tree::RenderBranch(Vector3 _from, Vector3 _to, int _iterations, bool _calcR
   {
     if (_calcRadius)
     {
-      float distToCentre = (_to - m_hitcheckCentre).Mag();
-      if (distToCentre > m_hitcheckRadius)
-        m_hitcheckRadius = distToCentre;
+      float distToCenter = (_to - m_hitcheckCenter).Mag();
+      if (distToCenter > m_hitcheckRadius)
+        m_hitcheckRadius = distToCenter;
     }
     else if (_renderLeaf)
     {
-      m_hitcheckCentre += _to;
+      m_hitcheckCenter += _to;
       m_numLeafs++;
     }
   }
@@ -1035,12 +1025,12 @@ char* Tree::LogState(char* message)
   static char buf1[32], buf2[32], buf3[32], buf4[32], buf5[32], buf6[32], buf7[32], buf7b[32], buf8[32], buf9[32];
 
   sprintf(s_result,
-          "%sTREE Id[%d] pos[%s,%s,%s], vel[%s] front[%s] centre[%s] radius[%s] height[%s] hitcheckCentre[%s] hitcheckRadius[%s]",
+          "%sTREE Id[%d] pos[%s,%s,%s], vel[%s] front[%s] Center[%s] radius[%s] height[%s] hitcheckCenter[%s] hitcheckRadius[%s]",
           (message) ? message : "", m_id.GetUniqueId(), HashDouble(m_pos.x, buf1), HashDouble(m_pos.y, buf2),
           HashDouble(m_pos.z, buf3), HashDouble(m_vel.x + m_vel.y + m_vel.z, buf4),
-          HashDouble(m_front.x + m_front.y + m_front.z, buf5), HashDouble(m_centrePos.x + m_centrePos.y + m_centrePos.z, buf6),
+          HashDouble(m_front.x + m_front.y + m_front.z, buf5), HashDouble(m_CenterPos.x + m_CenterPos.y + m_CenterPos.z, buf6),
           HashDouble(m_radius, buf7), HashDouble(m_height, buf7b), // radius is a function of hitCheckRadius and height
-          HashDouble(m_hitcheckCentre.x + m_hitcheckCentre.y + m_hitcheckCentre.z, buf8), HashDouble(m_hitcheckRadius, buf9));
+          HashDouble(m_hitcheckCenter.x + m_hitcheckCenter.y + m_hitcheckCenter.z, buf8), HashDouble(m_hitcheckRadius, buf9));
 
   return s_result;
 }

@@ -571,7 +571,7 @@ void BitmapRGBA::ApplyDilateFilter()
   {
     for (int y = 1; y < m_height - 1; ++y)
     {
-      float adjacentRed = 0.0f;
+      float adjaCenterd = 0.0f;
       float adjacentGreen = 0.0f;
       float adjacentBlue = 0.0f;
       for (int i = -1; i <= 1; ++i)
@@ -581,17 +581,17 @@ void BitmapRGBA::ApplyDilateFilter()
           if (i != 0 || j != 0)
           {
             RGBAColour col = temp[(y + j) * m_width + (x + i)];
-            adjacentRed += col.r;
+            adjaCenterd += col.r;
             adjacentGreen += col.g;
             adjacentBlue += col.b;
           }
         }
       }
-      adjacentRed /= 8.0f;
+      adjaCenterd /= 8.0f;
       adjacentGreen /= 8.0f;
       adjacentBlue /= 8.0f;
 
-      m_pixels[y * m_width + x].Set(adjacentRed, adjacentGreen, adjacentBlue);
+      m_pixels[y * m_width + x].Set(adjaCenterd, adjacentGreen, adjacentBlue);
     }
   }
   delete[] temp;

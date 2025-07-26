@@ -93,12 +93,12 @@ class Team
     bool m_futurewinianTeam;                 // Team for the futurewinians
 
     int m_numDarwiniansSelected;
-    Vector3 m_selectedDarwinianCentre;
+    Vector3 m_selectedDarwinianCenter;
 
     int m_newNumDarwiniansSelected;
-    Vector3 m_newSelectedDarwinianCentre;
+    Vector3 m_newSelectedDarwinianCenter;
 
-    Vector3 m_selectionCircleCentre;
+    Vector3 m_selectionCircleCenter;
     float m_selectionCircleRadius;
     float m_lastOrdersSet;
 

@@ -81,7 +81,7 @@ bool ControlTower::Advance()
     {
       Matrix34 mat(m_front, g_upVector, m_pos);
       Vector3 dishPos = m_dishPos->GetWorldMatrix(mat).pos;
-      Vector3 dishFront = (dishPos - targetBuilding->m_centrePos).Normalise();
+      Vector3 dishFront = (dishPos - targetBuilding->m_CenterPos).Normalise();
       Vector3 dishRight = dishFront ^ g_upVector;
       Vector3 dishUp = dishRight ^ dishFront;
       m_dishMatrix = Matrix34(dishFront, dishUp, dishPos);

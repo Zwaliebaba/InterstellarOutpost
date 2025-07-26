@@ -5,7 +5,7 @@
 #include "bitmap.h"
 #include "camera.h"
 #include "debug_utils.h"
-#include "gametimer.h"
+
 #include "language_table.h"
 #include "location.h"
 #include "math_utils.h"
@@ -379,11 +379,11 @@ void Nuke::RenderDeaths()
 
   g_gameFont.SetRenderOutline(true);
   glColor4f(0.75f, 0.75f, 0.75f, 0.0f);
-  g_gameFont.DrawText3DCentre(pos, fontSize, msg);
+  g_gameFont.DrawText3DCenter(pos, fontSize, msg);
 
   g_gameFont.SetRenderOutline(false);
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-  g_gameFont.DrawText3DCentre(pos, fontSize, msg);
+  g_gameFont.DrawText3DCenter(pos, fontSize, msg);
 }
 
 void Nuke::RenderSub(float _predictionTime)

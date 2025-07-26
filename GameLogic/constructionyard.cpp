@@ -1,25 +1,15 @@
 #include "pch.h"
-#include "3d_sprite.h"
-#include "debug_render.h"
-#include "math_utils.h"
-#include "preferences.h"
-#include "profiler.h"
-#include "resource.h"
-#include "shape.h"
-#include "text_renderer.h"
-
 #include "constructionyard.h"
-#include "armour.h"
-#include "researchitem.h"
-
 #include "app.h"
+#include "armour.h"
 #include "camera.h"
-#include "explosion.h"
 #include "global_world.h"
 #include "location.h"
 #include "main.h"
-#include "particle_system.h"
+#include "preferences.h"
 #include "renderer.h"
+#include "resource.h"
+#include "shape.h"
 #include "team.h"
 
 ConstructionYard::ConstructionYard()
@@ -205,7 +195,7 @@ void ConstructionYard::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < maxBlobs; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos.x += sin(timeIndex + i) * i * 1.7f;
     pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
     pos.z += cos(timeIndex + i) * i * 1.7;
@@ -241,7 +231,7 @@ void ConstructionYard::RenderAlphas(float _predictionTime)
 
   for (int i = 0; i < numStars; ++i)
   {
-    Vector3 pos = m_centrePos;
+    Vector3 pos = m_CenterPos;
     pos.x += sin(timeIndex + i) * i * 1.7;
     pos.y += abs(cos(timeIndex + i) * cos(i * 20) * 64);
     pos.z += cos(timeIndex + i) * i * 1.7;
@@ -308,10 +298,10 @@ void ConstructionYard::RenderAlphas(float _predictionTime)
   glDepthMask(true);
 
   //    glColor4f( 1.0, 1.0, 1.0, 1.0 );
-  //    g_gameFont.DrawText3DCentre( m_pos+Vector3(0,300,0), 20.0, "Surges : %d", m_numSurges );
-  //    g_gameFont.DrawText3DCentre( m_pos+Vector3(0,270,0), 20.0, "Primitives : %d", m_numPrimitives );
-  //    g_gameFont.DrawText3DCentre( m_pos+Vector3(0,240,0), 20.0, "Timer : %2.2", m_timer );
-  //    g_gameFont.DrawText3DCentre( m_pos+Vector3(0,210,0), 20.0, "Armour : %d", m_numTanksProduced );
+  //    g_gameFont.DrawText3DCenter( m_pos+Vector3(0,300,0), 20.0, "Surges : %d", m_numSurges );
+  //    g_gameFont.DrawText3DCenter( m_pos+Vector3(0,270,0), 20.0, "Primitives : %d", m_numPrimitives );
+  //    g_gameFont.DrawText3DCenter( m_pos+Vector3(0,240,0), 20.0, "Timer : %2.2", m_timer );
+  //    g_gameFont.DrawText3DCenter( m_pos+Vector3(0,210,0), 20.0, "Armour : %d", m_numTanksProduced );
 }
 
 bool ConstructionYard::IsPopulationLocked()
@@ -367,7 +357,7 @@ void DisplayScreen::RenderAlphas(float _predictionTime)
 {
   Building::RenderAlphas(_predictionTime);
 
-  Vector3 armourPos = m_centrePos + Vector3(0, 75, 0);
+  Vector3 armourPos = m_CenterPos + Vector3(0, 75, 0);
   Vector3 armourFront(0, 0, 1);
   armourFront.RotateAroundY(g_gameTime * -0.75);
 

@@ -1,13 +1,8 @@
 #include "pch.h"
-
-#include "debug_render.h"
-#include "random_number.h"
-
-#include "app.h"
-#include "main.h"
-#include "particle_system.h"
-
 #include "smokemarker.h"
+#include "app.h"
+#include "particle_system.h"
+#include "random_number.h"
 
 SmokeMarker::SmokeMarker()
   : Building() { m_type = TypeSmokeMarker; }
@@ -27,23 +22,6 @@ bool SmokeMarker::Advance()
   }
 
   return false;
-}
-
-void SmokeMarker::RenderAlphas(float _predictionTime)
-{
-  if (g_app->m_editing)
-  {
-#ifdef LOCATION_EDITOR
-        Building::RenderAlphas( _predictionTime );
-        RenderSphere( m_pos, 30.0f );
-        if( g_app->m_editing &&
-            g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            RenderSphere( m_pos, 35.0f );
-        }
-#endif
-  }
 }
 
 bool SmokeMarker::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }

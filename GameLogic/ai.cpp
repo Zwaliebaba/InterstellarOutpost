@@ -7,7 +7,7 @@
 #include "darwinian.h"
 #include "debug_render.h"
 #include "entity_grid.h"
-#include "gametimer.h"
+
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "laserfence.h"
@@ -814,25 +814,6 @@ void AI::AdvanceAssaultAI()
   }
 }
 
-void AI::Render(float _predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    RGBAColour teamCol = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-
-    Vector3 pos = m_pos;
-    pos.y = 400.0;
-    RenderSphere(pos, 20.0, teamCol);
-
-    int numGreen = g_app->m_location->m_teams[0]->m_others.NumUsed();
-    int numRed = g_app->m_location->m_teams[1]->m_others.NumUsed();
-
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    g_editorFont.DrawText3DCentre(pos - Vector3(0, 30, 0), 25, "Green : %d", numGreen);
-    g_editorFont.DrawText3DCentre(pos - Vector3(0, 60, 0), 25, "Red  : %d", numRed);
-  }
-}
-
 void AI::AdvanceRadarDishAI()
 {
   if (g_app->m_location->m_levelFile->m_levelOptions[LevelFile::LevelOptionNoRadarControl] == 1)
@@ -1294,9 +1275,9 @@ void AI::RunSquad(int _taskId)
     for (int i = 0; i < validAreas->Size(); ++i)
     {
       TaskTargetArea* area = validAreas->GetPointer(i);
-      if ((target->m_pos - area->m_centre).Mag() < dist)
+      if ((target->m_pos - area->m_Center).Mag() < dist)
       {
-        dist = (target->m_pos - area->m_centre).Mag();
+        dist = (target->m_pos - area->m_Center).Mag();
         areaId = i;
       }
     }
@@ -1304,10 +1285,10 @@ void AI::RunSquad(int _taskId)
     if (areaId != -1)
     {
       TaskTargetArea* area = validAreas->GetPointer(areaId);
-      Vector3 pos = area->m_centre;
+      Vector3 pos = area->m_Center;
       while (!team->m_taskManager->IsValidTargetArea(_taskId, pos))
       {
-        pos = area->m_centre;
+        pos = area->m_Center;
         pos.x += syncsfrand(area->m_radius);
         pos.z += syncsfrand(area->m_radius);
       }
@@ -1333,13 +1314,13 @@ void AI::RunArmour(int _taskId)
   TaskTargetArea* area = validAreas->GetPointer(id);
   if (area)
   {
-    Vector3 pos = area->m_centre;
+    Vector3 pos = area->m_Center;
     pos.x += syncsfrand(area->m_radius);
     pos.z += syncsfrand(area->m_radius);
     pos = PushFromObstructions(pos);
     while (!g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->IsValidTargetArea(_taskId, pos))
     {
-      pos = area->m_centre;
+      pos = area->m_Center;
       pos.x += syncsfrand(area->m_radius);
       pos.z += syncsfrand(area->m_radius);
       pos = PushFromObstructions(pos);
@@ -1363,10 +1344,10 @@ void AI::RunHarvester(int _taskId)
   TaskTargetArea* area = validAreas->GetPointer(id);
   if (area)
   {
-    Vector3 pos = area->m_centre;
+    Vector3 pos = area->m_Center;
     while (!g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->IsValidTargetArea(_taskId, pos))
     {
-      pos = area->m_centre;
+      pos = area->m_Center;
       pos.x += syncsfrand(area->m_radius);
       pos.z += syncsfrand(area->m_radius);
     }
@@ -1388,10 +1369,10 @@ void AI::RunEngineer(int _taskId)
   TaskTargetArea* area = validAreas->GetPointer(id);
   if (area)
   {
-    Vector3 pos = area->m_centre;
+    Vector3 pos = area->m_Center;
     while (!g_app->m_location->m_teams[m_id.GetTeamId()]->m_taskManager->IsValidTargetArea(_taskId, pos))
     {
-      pos = area->m_centre;
+      pos = area->m_Center;
       pos.x += syncsfrand(area->m_radius);
       pos.z += syncsfrand(area->m_radius);
     }
@@ -1494,9 +1475,9 @@ void AI::RunTank(int _taskId)
     for (int i = 0; i < validAreas->Size(); ++i)
     {
       TaskTargetArea* area = validAreas->GetPointer(i);
-      if ((target->m_pos - area->m_centre).Mag() < dist)
+      if ((target->m_pos - area->m_Center).Mag() < dist)
       {
-        dist = (target->m_pos - area->m_centre).Mag();
+        dist = (target->m_pos - area->m_Center).Mag();
         areaId = i;
       }
     }
@@ -1504,10 +1485,10 @@ void AI::RunTank(int _taskId)
     if (areaId != -1)
     {
       TaskTargetArea* area = validAreas->GetPointer(areaId);
-      Vector3 pos = area->m_centre;
+      Vector3 pos = area->m_Center;
       while (!team->m_taskManager->IsValidTargetArea(_taskId, pos))
       {
-        pos = area->m_centre;
+        pos = area->m_Center;
         pos.x += syncsfrand(area->m_radius);
         pos.z += syncsfrand(area->m_radius);
       }
@@ -2796,8 +2777,8 @@ void AITarget::Render(float _predictionTime)
     RecalculateNeighbours();
   }
 
-  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,80,0), 10.0, "Green  : f%d e%d i%d", m_friendCount[0], m_enemyCount[0], m_idleCount[0] );
-  //g_editorFont.DrawText3DCentre( m_pos+Vector3(0,70,0), 10.0, "Red    : f%d e%d i%d", m_friendCount[1], m_enemyCount[1], m_idleCount[1] );
+  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,80,0), 10.0, "Green  : f%d e%d i%d", m_friendCount[0], m_enemyCount[0], m_idleCount[0] );
+  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,70,0), 10.0, "Red    : f%d e%d i%d", m_friendCount[1], m_enemyCount[1], m_idleCount[1] );
 
   //    for( int t = 0; t < NUM_TEAMS; ++t )
   //    {
@@ -2805,7 +2786,7 @@ void AITarget::Render(float _predictionTime)
   //        if( team->m_teamType != TeamTypeUnused )
   //        {            
   //            glColor3ubv( team->m_colour.GetData() );
-  //            g_editorFont.DrawText3DCentre( m_pos+Vector3(0,60+t*15,0), 10.0, "%2.2f", m_priority[t] );
+  //            g_editorFont.DrawText3DCenter( m_pos+Vector3(0,60+t*15,0), 10.0, "%2.2f", m_priority[t] );
   //        }
   //    }
 
@@ -2819,15 +2800,15 @@ void AITarget::Render(float _predictionTime)
       {
         glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
         g_editorFont.SetRenderOutline(true);
-        g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
+        g_editorFont.DrawText3DCenter(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
         RGBAColour col = team->m_colour;
         col.a = 255;
         glColor3ubv(col.GetData());
         g_editorFont.SetRenderOutline(false);
-        g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
+        g_editorFont.DrawText3DCenter(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
       }
     }
-    //g_editorFont.DrawText3DCentre( m_pos + Vector3( 0,110, 0 ), 10.0f, "Neighbours: %d", m_neighbours.Size() );
+    //g_editorFont.DrawText3DCenter( m_pos + Vector3( 0,110, 0 ), 10.0f, "Neighbours: %d", m_neighbours.Size() );
   }
 }
 
@@ -3057,25 +3038,6 @@ bool AISpawnPoint::Advance()
   }
 
   return false;
-}
-
-void AISpawnPoint::RenderAlphas(float _predictionTime)
-{
-  //if( g_app->m_editing )
-  {
-    RGBAColour colour;
-    if (m_id.GetTeamId() == 255)
-      colour.Set(100, 100, 100, 255);
-    else
-      colour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-
-    RenderSphere(m_pos, 10.0, colour);
-
-    glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 30, 0), 5.0, "Spawn %d %s's", m_count, Entity::GetTypeName(m_entityType));
-    g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 25, 0), 5.0, "Every %d seconds", m_period);
-    g_editorFont.DrawText3DCentre(m_pos + Vector3(0, 20, 0), 5.0, "Next spawn in %d seconds", static_cast<int>(m_timer));
-  }
 }
 
 int AISpawnPoint::GetBuildingLink() { return m_activatorId; }
