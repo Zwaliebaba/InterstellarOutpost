@@ -80,22 +80,6 @@ static NetMutex s_metaServerDataMutex;
 
 // ============================================================================
 
-bool MetaServer_SendDirectory(Directory* _directory, NetSocket* _socket)
-{
-  int byteStreamLen = 0;
-  char* byteStream = _directory->Write(byteStreamLen);
-
-  int numActualBytes = 0;
-  NetRetCode result = _socket->WriteData(byteStream, byteStreamLen, &numActualBytes);
-
-  s_bytesSent += byteStreamLen;
-  s_bytesSent += UDP_HEADER_SIZE;
-
-  delete[] byteStream;
-
-  return (result == NetOk && numActualBytes == byteStreamLen);
-}
-
 bool MetaServer_SendDirectory(Directory* _directory, NetSocketSession* _socket)
 {
   if (!_socket)
@@ -750,66 +734,7 @@ void MetaServer_RequestServerListWAN(int _gameType)
 #endif
 }
 
-void MetaServer_RequestServerDetails(char* _ip, int _port)
-{
-#ifdef WAN_PLAY_ENABLED
-  if (!s_connectedToWAN)
-    return;
-
-  if (!s_clientProperties)
-  {
-    DebugTrace("MetaServer failed to RequestServerDetails over WAN : client properties not set\n");
-    return;
-  }
-
-  s_clientPropertiesMutex.Lock();
-
-  s_clientProperties->SetName(NET_METASERVER_MESSAGE);
-  s_clientProperties->CreateData(NET_METASERVER_COMMAND, NET_METASERVER_REQUESTSERVERDETAILS);
-  s_clientProperties->CreateData(NET_METASERVER_IP, _ip);
-  s_clientProperties->CreateData(NET_METASERVER_PORT, _port);
-
-  MetaServer_SendDirectory(s_clientProperties, s_socketToWAN);
-
-  s_clientPropertiesMutex.Unlock();
-#endif
-}
-
 bool MetaServer_HasReceivedListWAN() { return !s_awaitingServerListWAN; }
-
-int MetaServer_GetNumServers(bool _wanServers, bool _lanServers)
-{
-  int result = 0;
-
-  s_serverListMutex.Lock();
-
-  if (_wanServers && _lanServers)
-    result = s_serverList.Size();
-  else
-  {
-    for (int i = 0; i < s_serverList.Size(); ++i)
-    {
-      GameServer* server = s_serverList[i];
-
-      bool lanMatch = (server->m_receivedLan && _lanServers);
-      bool wanMatch = (server->m_receivedWan && _wanServers);
-
-      if (lanMatch || wanMatch)
-        ++result;
-    }
-  }
-
-  s_serverListMutex.Unlock();
-
-  return result;
-}
-
-void MetaServer_ClearServerList()
-{
-  s_serverListMutex.Lock();
-  s_serverList.EmptyAndDelete();
-  s_serverListMutex.Unlock();
-}
 
 void MetaServer_UpdateServerList(const char* _ip, int _port, bool _lanOrWan, Directory* _server)
 {
@@ -918,35 +843,6 @@ void MetaServer_DelistServer(const char* _ip, int _port, Directory* _server)
   delete _server;
 }
 
-void MetaServer_SetServerTTL(int _seconds) { s_serverTTL = _seconds; }
-
-Directory* MetaServer_GetServer(char* _ip, int _port, bool _authRequired)
-{
-  char serverIdentity[512];
-  sprintf(serverIdentity, "%s:%d", _ip, _port);
-
-  Directory* result = nullptr;
-
-  s_serverListMutex.Lock();
-
-  for (int i = 0; i < s_serverList.Size(); ++i)
-  {
-    GameServer* server = s_serverList[i];
-    bool authOk = !_authRequired || server->m_authResult == AuthenticationAccepted;
-
-    if (authOk && stricmp(server->m_identity, serverIdentity) == 0)
-    {
-      result = new Directory();
-      result->CopyData(server->m_data);
-      break;
-    }
-  }
-
-  s_serverListMutex.Unlock();
-
-  return result;
-}
-
 void MetaServer_PurgeServerList()
 {
   float discardTime = GetHighResTime() - s_serverTTL;
@@ -1016,26 +912,6 @@ LList<Directory*>* MetaServer_GetServerList(bool _authRequired, bool _wanServers
   s_serverListMutex.Unlock();
 
   return copyServerList;
-}
-
-void MetaServer_SetAuthenticationStatus(char* _ip, int _port, int _status)
-{
-  char serverIdentity[512];
-  sprintf(serverIdentity, "%s:%d", _ip, _port);
-
-  s_serverListMutex.Lock();
-
-  for (int i = 0; i < s_serverList.Size(); ++i)
-  {
-    GameServer* server = s_serverList[i];
-    if (stricmp(server->m_identity, serverIdentity) == 0)
-    {
-      server->m_authResult = _status;
-      break;
-    }
-  }
-
-  s_serverListMutex.Unlock();
 }
 
 Directory* MetaServer_RequestData(const char* _dataType, const char* _lang)
@@ -1165,13 +1041,6 @@ int MetaServer_GetServerTTL()
   return serverTTL;
 }
 
-int MetaServer_BytesSent()
-{
-  int result = s_bytesSent;
-  s_bytesSent = 0;
-  return result;
-}
-
 int GetServerSortScore(GameServer* server)
 {
   int inProgress = server->m_data->GetDataUChar(NET_METASERVER_GAMEINPROGRESS);
@@ -1209,58 +1078,3 @@ int GetServerSortScore(GameServer* server)
   return 50;
 }
 
-void MetaServer_GraduallySortList()
-{
-  s_serverListMutex.Lock();
-
-  if (s_serverList.Size())
-  {
-    GameServer* prevServer = s_serverList[0];
-    int prevScore = GetServerSortScore(prevServer);
-
-    for (int i = 1; i < s_serverList.Size(); ++i)
-    {
-      GameServer* nextServer = s_serverList[i];
-      int thisScore = GetServerSortScore(nextServer);
-
-      if (prevScore > thisScore)
-      {
-        // These two are the wrong way around, so swap
-        s_serverList.RemoveData(i);
-        s_serverList.PutDataAtIndex(nextServer, i - 1);
-      }
-      else
-      {
-        // These two are fine, move on
-        prevServer = nextServer;
-        prevScore = thisScore;
-      }
-    }
-  }
-
-  s_serverListMutex.Unlock();
-}
-
-void MetaServer_DelistServers(const char* _authKey)
-{
-  s_serverListMutex.Lock();
-
-  for (int i = 0; i < s_serverList.Size(); ++i)
-  {
-    GameServer* server = s_serverList[i];
-    if (server->m_data)
-    {
-      auto thisAuthKey = server->m_data->GetDataString(NET_METASERVER_AUTHKEY);
-
-      if (stricmp(thisAuthKey, _authKey) == 0)
-      {
-        s_serverList.RemoveData(i);
-        delete server->m_data;
-        delete server;
-        --i;
-      }
-    }
-  }
-
-  s_serverListMutex.Unlock();
-}

@@ -11,8 +11,6 @@ int Movement2D::velX() { return vX; }
 
 int Movement2D::velY() { return vY; }
 
-int Movement3D::velZ() { return vZ; }
-
 int Movement2D::signX()
 {
   if (vX > 0)
@@ -40,16 +38,6 @@ int Movement3D::signZ()
   return 0;
 }
 
-DPadMovement::DPadMovement(ControlType _north, ControlType _south, ControlType _east, ControlType _west, int _sensitivity)
-  : Movement3D(),
-    north(_north),
-    south(_south),
-    east(_east),
-    west(_west),
-    up(ControlNull),
-    down(ControlNull),
-    sensitivity(_sensitivity) {}
-
 DPadMovement::DPadMovement(ControlType _north, ControlType _south, ControlType _east, ControlType _west, ControlType _up,
                            ControlType _down, int _sensitivity)
   : Movement3D(),
@@ -75,11 +63,6 @@ void DPadMovement::Advance()
   vZ = (u - d) * sensitivity;
 }
 
-AnalogMovement2D::AnalogMovement2D(ControlType _move, int _sensitivity)
-  : Movement2D(),
-    move(_move),
-    sensitivity(_sensitivity) {}
-
 void AnalogMovement2D::Advance()
 {
   InputDetails details;
@@ -91,10 +74,6 @@ void AnalogMovement2D::Advance()
   else
     vX = vY = 0;
 }
-
-PriorityMovement2D::PriorityMovement2D(std::unique_ptr<Movement2D> _first, std::unique_ptr<Movement2D> _second)
-  : first(std::move(_first)),
-    second(std::move(_second)) {}
 
 void PriorityMovement2D::Advance()
 {

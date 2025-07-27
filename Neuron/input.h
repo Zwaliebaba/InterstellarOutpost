@@ -37,8 +37,6 @@ class InputManager
     bool controlEvent(ControlType type, InputDetails& details);
     bool controlEvent(ControlType type); // Not interested in details
 
-    const std::string& controlIcon(ControlType type) const;
-
     // Suppress an event for this frame
     void suppressEvent(ControlType type);
 
@@ -96,7 +94,6 @@ class InputManager
     // Returns the input mode (keyboad or gamepad) currently in use
     InputMode getInputMode();
 
-    void printNumBindings();
 };
 
 extern InputManager* g_inputManager;

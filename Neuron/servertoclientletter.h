@@ -15,12 +15,10 @@ class ServerToClientLetter
 {
   public:
     int m_receiverId;
-    bool m_clientDisconnected;
     Directory* m_data;
 
     ServerToClientLetter()
       : m_receiverId(-1),
-        m_clientDisconnected(false),
         m_data(nullptr) {}
 
     ~ServerToClientLetter() { delete m_data; }

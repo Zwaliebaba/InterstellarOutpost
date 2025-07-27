@@ -30,10 +30,3 @@ void HashData(char* _data, char* _result)
   sprintf(_result, "hsh%04x%04x%04x%04x%04x", hash[0], hash[1], hash[2], hash[3], hash[4]);
 }
 
-void HashDataVoid(void* _data, int _dataLength, unsigned* _hash /* Array of 5 unsigned ints */)
-{
-  hash_context c;
-  hash_initial(&c);
-  hash_process(&c, static_cast<unsigned char*>(_data), _dataLength);
-  hash_final(&c, _hash);
-}

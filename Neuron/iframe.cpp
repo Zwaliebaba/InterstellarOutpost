@@ -84,8 +84,6 @@ void ReadTag(std::istream& _input, const char* _tag)
 #endif
 }
 
-void WriteTag(std::ostream& _output, const char* _tag) { _output.write(_tag, strlen(_tag)); }
-
 class IFrameEntity
 {
   public:

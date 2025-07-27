@@ -118,7 +118,7 @@ class ShapeFragment
     Vector3 m_angVel;
     Vector3 m_vel;
 
-    bool m_useCylinder;	// If true then use cylinder hit check instead of sphere
+    // If true then use cylinder hit check instead of sphere
     Vector3 m_Center;
     float m_radius;
     float m_mostPositiveY;
@@ -131,13 +131,9 @@ class ShapeFragment
     ShapeFragment(const char* _name, const char* _parentName);
     ~ShapeFragment();
 
-    void BuildDisplayList();
-
     void RegisterPositions(Vector3* positions, unsigned int numPositions);
-    void RegisterNormals(Vector3* norms, unsigned int numNorms);
+
     void RegisterColours(RGBAColour* colours, unsigned int numColours);
-    void RegisterVertices(VertexPosCol* verts, unsigned int numVerts);
-    void RegisterTriangles(ShapeTriangle* tris, unsigned int numTris);
 
     void Render(float _predictionTime);// Uses display list
     void RenderSlow();						// Doesn't use display list

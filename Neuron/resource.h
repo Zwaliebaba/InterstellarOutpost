@@ -47,7 +47,6 @@ class Resource
     TextReader* GetTextReader(const char* _filename);        // Caller must delete the TextReader when done
     BinaryReader* GetBinaryReader(const char* _filename);    // Caller must delete the BinaryReader when done
     TextFileWriter* GetTextFileWriter(const char* _filename, bool _encrypt);
-    char* GetBaseDirectory();
 
     // *** Shapes ****
     void AddShape(Shape* _shape, const char* _name);
@@ -109,6 +108,5 @@ class Resource
 
     HashTable<Shape*> m_shapes;
 
-    int WildCmp(const char* _wild, const char* _string);
     TextureInfo* ProcessBmp(BitmapRGBA& _bmp, int _flags);
 };

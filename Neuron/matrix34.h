@@ -49,8 +49,6 @@ class Matrix34
       RotateAroundY(_yaw);
     }
 
-    void OrientRU(const Vector3& _r, const Vector3& _u);
-    void OrientRF(const Vector3& _r, const Vector3& _f);
     void OrientUF(const Vector3& _u, const Vector3& _f);
     void OrientUR(const Vector3& _u, const Vector3& _r);
     void OrientFR(const Vector3& _f, const Vector3& _r);
@@ -72,7 +70,6 @@ class Matrix34
     void DecomposeToYDR(float* _y, float* _d, float* _r) const;
     void SetToIdentity();
 
-    bool IsNormalised();
     void Normalise();
 
     float* ConvertToOpenGLFormat() const
@@ -97,9 +94,6 @@ class Matrix34
       return m_openGLFormat;
     }
 
-    Matrix33 GetOr() const { return Matrix33(r, u, f); }
-
-    Vector3 InverseMultiplyVector(const Vector3&) const;
     void WriteToDebugStream();
 
     void Test();

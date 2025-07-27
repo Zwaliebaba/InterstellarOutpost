@@ -36,8 +36,6 @@ class Movement3D : public Movement2D
       : Movement2D(),
         vZ(0) {}
 
-    virtual int velZ();
-
     int signZ();
 };
 
@@ -47,8 +45,6 @@ class DPadMovement : public Movement3D
   int sensitivity;
 
   public:
-    // These all have to be INPUT_TYPE_BOOL inputs
-    DPadMovement(ControlType north, ControlType south, ControlType east, ControlType west, int sensitivity);
 
     DPadMovement(ControlType north, ControlType south, ControlType east, ControlType west, ControlType up, ControlType down,
                  int sensitivity);
@@ -62,8 +58,6 @@ class AnalogMovement2D : public Movement2D
   int sensitivity;
 
   public:
-    // This has to be an INPUT_TYPE_2D input
-    AnalogMovement2D(ControlType _move, int sensitivity);
 
     void Advance() override;
 };
@@ -73,7 +67,6 @@ class PriorityMovement2D : public Movement2D
   std::unique_ptr<Movement2D> first, second;
 
   public:
-    PriorityMovement2D(std::unique_ptr<Movement2D> _first, std::unique_ptr<Movement2D> _second);
 
     void Advance() override;
 };

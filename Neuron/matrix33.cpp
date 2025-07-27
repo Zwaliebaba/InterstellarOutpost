@@ -299,21 +299,6 @@ const Matrix33& Matrix33::RotateAround(const Vector3& _onorm, float _angle)
   return *this;
 }
 
-const Matrix33& Matrix33::Transpose()
-{
-  float t = r.y;
-  r.y = u.x;
-  u.x = t;
-  t = r.z;
-  r.z = f.x;
-  f.x = t;
-  t = u.z;
-  u.z = f.y;
-  f.y = t;
-
-  return *this;
-}
-
 const Matrix33& Matrix33::Invert()
 {
   // pick up values
@@ -361,14 +346,6 @@ const Matrix33& Matrix33::Invert()
   return *this;
 }
 
-Vector3 Matrix33::DecomposeToYDR() const
-{
-  //x = dive, y = yaw, z = roll
-  float x, y, z;
-  DecomposeToYDR(&x, &y, &z);
-  return Vector3(x, y, z);
-}
-
 void Matrix33::DecomposeToYDR(float* _y, float* _d, float* _r) const
 {
   //work with a copy..
@@ -404,51 +381,6 @@ void Matrix33::Normalise()
   r = u ^ f;
   r.Normalise();
   u = f ^ r;
-}
-
-Vector3 Matrix33::InverseMultiplyVector(const Vector3& s) const
-{
-  const Vector3& v = s;
-  return Vector3(r.x * v.x + u.x * v.y + f.x * v.z, r.y * v.x + u.y * v.y + f.y * v.z, r.z * v.x + u.z * v.y + f.z * v.z);
-}
-
-void Matrix33::OutputToDebugStream()
-{
-  DebugTrace("%4.1 %4.1 %4.1\n", r.x, r.y, r.z);
-  DebugTrace("%4.1 %4.1 %4.1\n", f.x, f.y, f.z);
-  DebugTrace("%4.1 %4.1 %4.1\n", u.x, u.y, u.z);
-}
-
-float* Matrix33::ConvertToOpenGLFormat(const Vector3* _pos)
-{
-  m_openGLFormat[0] = r.x;
-  m_openGLFormat[1] = r.y;
-  m_openGLFormat[2] = r.z;
-  m_openGLFormat[3] = 0.0;
-  m_openGLFormat[4] = u.x;
-  m_openGLFormat[5] = u.y;
-  m_openGLFormat[6] = u.z;
-  m_openGLFormat[7] = 0.0;
-  m_openGLFormat[8] = f.x;
-  m_openGLFormat[9] = f.y;
-  m_openGLFormat[10] = f.z;
-  m_openGLFormat[11] = 0.0;
-
-  if (_pos)
-  {
-    m_openGLFormat[12] = _pos->x;
-    m_openGLFormat[13] = _pos->y;
-    m_openGLFormat[14] = _pos->z;
-  }
-  else
-  {
-    m_openGLFormat[12] = 0.0;
-    m_openGLFormat[13] = 0.0;
-    m_openGLFormat[14] = 0.0;
-  }
-  m_openGLFormat[15] = 1.0;
-
-  return m_openGLFormat;
 }
 
 // ****************************************************************************

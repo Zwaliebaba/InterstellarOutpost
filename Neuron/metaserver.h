@@ -27,7 +27,7 @@ class NetSocketSession;
  */
 
 void MetaServer_Initialize();
-bool MetaServer_SendDirectory(Directory* _directory, NetSocket* _socket);
+
 bool MetaServer_SendDirectory(Directory* _directory, NetSocketSession* _socket);
 bool MetaServer_SendToMetaServer(Directory* _directory);
 
@@ -63,8 +63,6 @@ Directory* MetaServer_GetClientProperties();                                    
 void MetaServer_RequestServerListWAN(int _gameType);
 bool MetaServer_HasReceivedListWAN();
 
-void MetaServer_RequestServerDetails(char* _ip, int _port);
-
 /*
  *  Client commands for retrieving bits of Data from a MetaServer
  *  Eg TheTime, Latest Version, MOTD etc.
@@ -76,34 +74,18 @@ Directory* MetaServer_RequestData(const char* _dataType, const char* _lang = nul
 
 int MetaServer_GetServerTTL();
 
-/*
- *  Functions to maintain a list of known servers
- *  Removing old servers when they don't register for a while
- */
-
-void MetaServer_ClearServerList();
-void MetaServer_DelistServers(const char* _authKey);
 void MetaServer_UpdateServerList(const char* _ip, int _port, bool _lanOrWan, Directory* _server);
 void MetaServer_DelistServer(const char* _ip, int _port, Directory* _server);
 
-void MetaServer_SetAuthenticationStatus(char* _ip, int _port, int _status);
 void MetaServer_PurgeServerList();
-int MetaServer_GetNumServers(bool wanServers = true, bool lanServers = true);
-void MetaServer_SetServerTTL(int _seconds);
 
-Directory* MetaServer_GetServer(char* _ip, int _port, bool _authRequired);                     // A copy is created and returned
+// A copy is created and returned
 
 LList<Directory*>* MetaServer_GetServerList(bool authRequired = false, bool wanServers = true, bool lanServers = true,
                                             int maxListSize = -1);                     // A copy is created and returned
 
-/*
- *  Misc stuff
- *
- */
+// Reports bytes sent since last call
 
-int MetaServer_BytesSent();                             // Reports bytes sent since last call
-
-void
-MetaServer_GraduallySortList();                     // Performs one iteration of a bubble-sort (into joinability order)                                                            
+// Performs one iteration of a bubble-sort (into joinability order)
 
 #endif

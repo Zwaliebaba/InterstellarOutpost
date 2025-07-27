@@ -23,8 +23,6 @@ class BTree
     BTree* ltree;
     BTree* rtree;
 
-    bool m_caseSensitive;
-
     void RecursiveConvertToDArray(DArray<T>* darray, BTree<T>* btree);
     void RecursiveConvertIndexToDArray(DArray<char*>* darray, BTree<T>* btree);
 
@@ -57,7 +55,6 @@ class BTree
     BTree* Right() const;
 
     DArray<T>* ConvertToDArray();
-    DArray<char*>* ConvertIndexToDArray();
 };
 
 //  ===================================================================
@@ -312,16 +309,6 @@ DArray<T>* BTree<T>::ConvertToDArray()
   DArray<T>* darray = new DArray<T>;
   darray->SetSize(Size());
   RecursiveConvertToDArray(darray, this);
-
-  return darray;
-}
-
-template <class T>
-DArray<char*>* BTree<T>::ConvertIndexToDArray()
-{
-  auto darray = new DArray<char*>;
-  darray->SetSize(Size());
-  RecursiveConvertIndexToDArray(darray, this);
 
   return darray;
 }

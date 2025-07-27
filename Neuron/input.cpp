@@ -155,8 +155,6 @@ bool InputManager::controlEvent(ControlType type)
   return controlEvent(type, details);
 }
 
-const std::string& InputManager::controlIcon(ControlType type) const { return bindings.getIcon(type); }
-
 void InputManager::Advance()
 {
   bindings.Advance();
@@ -275,11 +273,3 @@ bool InputManager::isIdle() { return m_idle; }
 
 InputMode InputManager::getInputMode() { return m_inputMode; }
 
-void InputManager::printNumBindings()
-{
-  for (controltype_t i = 0; i < NumControlTypes; ++i)
-  {
-    const InputSpecList& specs = bindings[i];
-    cout << "There are " << specs.size() << " binding for type " << i << endl;
-  }
-}

@@ -27,7 +27,6 @@ class Array2D
 
     const T& GetData(unsigned short _x, unsigned short _y) const;
     T* GetPointer(unsigned short _x, unsigned short _y);
-    const T* GetConstPointer(unsigned short _x, unsigned short _y) const;
 
     void PutData(unsigned short _x, unsigned short _y, const T& _value);
     void AddToData(unsigned short _x, unsigned short _y, const T& _value);
@@ -80,14 +79,6 @@ const T& Array2D<T>::GetData(unsigned short _x, unsigned short _y) const
 
 template <class T>
 T* Array2D<T>::GetPointer(unsigned short _x, unsigned short _y)
-{
-  if (_x >= m_numColumns || _y >= m_numRows)
-    return &m_outsideValue;
-  return &(m_data[_y * m_numColumns + _x]);
-}
-
-template <class T>
-const T* Array2D<T>::GetConstPointer(unsigned short _x, unsigned short _y) const
 {
   if (_x >= m_numColumns || _y >= m_numRows)
     return &m_outsideValue;

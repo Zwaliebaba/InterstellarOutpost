@@ -38,9 +38,6 @@ class ToggleInputTransform : public InputTransform
   void Advance();
 
   public:
-    ToggleInputTransform(ControlType _on, ControlType _off);
-
-    ToggleInputTransform(std::unique_ptr<InputTransform> _on, std::unique_ptr<InputTransform> _off);
 
     bool operator()() override;
 

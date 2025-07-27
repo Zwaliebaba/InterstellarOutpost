@@ -2,7 +2,6 @@
 #include "server.h"
 #include <fstream>
 #include "MapData.h"
-#include "achievement_tracker.h"
 #include "app.h"
 #include "authentication.h"
 #include "clienttoserver.h"
@@ -1599,9 +1598,8 @@ bool Server::HandleDisconnectedClient(Directory* _message)
   letter->m_data->CreateData(NET_DARWINIA_DISCONNECT, sToC->m_disconnected);
   letter->m_receiverId = sToC->m_clientId;
   letter->m_data->CreateData(NET_DARWINIA_SEQID, -1);
-  letter->m_clientDisconnected = true;
 
-  m_outbox.PutDataAtEnd(letter);
+    m_outbox.PutDataAtEnd(letter);
 
   sToC->m_lastMessageReceived = GetHighResTime();
 

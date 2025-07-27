@@ -15,26 +15,6 @@ const Matrix34 g_identityMatrix34(0);
 // Functions
 // ****************************************************************************
 
-void Matrix34::OrientRU(const Vector3& _r, const Vector3& _u)
-{
-  Vector3 tr = _r;
-  tr.Normalise();
-  f = tr ^ _u;
-  r = tr;
-  f.Normalise();
-  u = f ^ r;
-}
-
-void Matrix34::OrientRF(const Vector3& _r, const Vector3& _f)
-{
-  Vector3 tr = _r;
-  tr.Normalise();
-  u = _f ^ tr;
-  r = tr;
-  u.Normalise();
-  f = r ^ u;
-}
-
 void Matrix34::OrientUF(const Vector3& _u, const Vector3& _f)
 {
   Vector3 tu = _u;
@@ -328,40 +308,12 @@ void Matrix34::SetToIdentity()
   f.z = 1.0;
 }
 
-bool Matrix34::IsNormalised()
-{
-  float lenR = r.MagSquared();
-  if (lenR < 0.999 || lenR > 1.001)
-    return false;
-  float lenU = u.MagSquared();
-  if (lenU < 0.999 || lenU > 1.001)
-    return false;
-  float lenF = f.MagSquared();
-  if (lenF < 0.999 || lenF > 1.001)
-    return false;
-
-  if (fabsf(r * u) > 0.001)
-    return false;
-  if (fabsf(r * f) > 0.001)
-    return false;
-  if (fabsf(f * u) > 0.001)
-    return false;
-
-  return true;
-}
-
 void Matrix34::Normalise()
 {
   f.Normalise();
   r = u ^ f;
   r.Normalise();
   u = f ^ r;
-}
-
-Vector3 Matrix34::InverseMultiplyVector(const Vector3& s) const
-{
-  Vector3 v = s - pos;
-  return Vector3(r.x * v.x + u.x * v.y + f.x * v.z, r.y * v.x + u.y * v.y + f.y * v.z, r.z * v.x + u.z * v.y + f.z * v.z);
 }
 
 void Matrix34::WriteToDebugStream()

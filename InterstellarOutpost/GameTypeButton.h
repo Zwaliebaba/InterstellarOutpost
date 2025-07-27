@@ -28,7 +28,7 @@ class GameTypeButton : public GameMenuButton
         else
           highlighted = false;
 
-        char* difficulty = MultiwiniaGameBlueprint::GetDifficulty(m_gameType);
+        auto difficulty = MultiwiniaGameBlueprint::GetDifficulty(m_gameType);
 
         int w = m_w * 0.1f;
         int h = w * 0.5f;

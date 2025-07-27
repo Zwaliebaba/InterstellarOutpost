@@ -2,7 +2,6 @@
 #include "unicode_string.h"
 #include <stdarg.h>
 #include <string.h>
-#include "debug_utils.h"
 #include "string_utils.h"
 
 #ifdef TARGET_OS_MACOSX
@@ -364,8 +363,6 @@ void UnicodeString::CopyUnicodeToCharArray()
 int UnicodeString::Length() const { return m_linelength - 1; }
 
 int UnicodeString::WcsLen() const { return wcslen(m_unicodestring); }
-
-const char* UnicodeString::GetCharArray() { return m_charstring; }
 
 void UnicodeString::Truncate(int _maxLength)
 {

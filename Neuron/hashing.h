@@ -12,6 +12,6 @@ void HashData(const char* _data, int _hashToken, char* _result);                
 
 void HashData(char* _data, char* _result);                                        // Any amount of data is Ok (trashes data)
 
-void HashDataVoid(void* _data, int _dataLength, unsigned* hash /* Array of 5 unsigned ints */); // (trashes data)
+// (trashes data)
 
 #endif

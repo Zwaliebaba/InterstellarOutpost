@@ -64,7 +64,7 @@ class UnicodeString
     int FirstPositionOf(wchar_t _character);
     int LastPositionOf(wchar_t _character);
     int LastHanCharacter();
-    const char* GetCharArray();
+
     void Resize(int _newSize);
     void Truncate(int _maxLength);
     void Trim();

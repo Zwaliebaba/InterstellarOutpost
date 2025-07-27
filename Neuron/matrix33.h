@@ -34,17 +34,12 @@ class Matrix33
     const Matrix33& RotateAround(const Vector3& _rotationAxis);
     const Matrix33& RotateAround(const Vector3& _norm, float _angle);
     const Matrix33& FastRotateAround(const Vector3& _norm, float _angle);
-    const Matrix33& Transpose();
+
     const Matrix33& Invert();
-    Vector3 DecomposeToYDR() const;	//x = dive, y = yaw, z = roll
+    //x = dive, y = yaw, z = roll
     void DecomposeToYDR(float* _y, float* _d, float* _r) const;
     void SetToIdentity();
     void Normalise();
-
-    Vector3 InverseMultiplyVector(const Vector3&) const;
-
-    void OutputToDebugStream();
-    float* ConvertToOpenGLFormat(const Vector3* _pos = nullptr);
 
     // Operators
     const Matrix33& operator =(const Matrix33& _o);

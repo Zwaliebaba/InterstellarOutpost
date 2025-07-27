@@ -21,14 +21,9 @@ void
 MatchMaker_StartRequestingIdentity(
   NetSocketListener* _listener);                   // Identifies the public IP and port of this listener
 void MatchMaker_StopRequestingIdentity(NetSocketListener* _listener);
-bool MatchMaker_IsRequestingIdentity(NetSocketListener* _listener);
 
-bool MatchMaker_IsIdentityKnown(NetSocketListener* _listener);
 bool MatchMaker_GetIdentity(NetSocketListener* _listener, char* _ip,
                             int* _port);                          // ip and port are written into
-
-void MatchMaker_RequestConnection(char* _targetIp, int _targetPort,                 // Relays the request via our matchmaker
-                                  Directory* _myDetails);
 
 bool MatchMaker_ReceiveMessage(
   NetSocketListener* _listener,                     // Whoever owns the listener should pass replies in to here

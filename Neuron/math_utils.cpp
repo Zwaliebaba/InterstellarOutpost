@@ -32,26 +32,6 @@ float RampUpAndDown(float _startTime, float _duration, float _timeNow)
   return t;
 }
 
-bool RequireSquareTextures()
-{
-#ifdef USE_DIRECT3D
-  return false;
-#endif
-
-  static bool requiresSquareTextures;
-  static bool initted = false;
-
-  if (!initted)
-  {
-    auto extensions = (const char*)glGetString(GL_EXTENSIONS);
-    bool supportsRectangleTextures = strstr(extensions, "GL_ARB_texture_rectangle") != nullptr;
-    requiresSquareTextures = !supportsRectangleTextures;
-    initted = true;
-  }
-
-  return requiresSquareTextures;
-}
-
 bool RequirePowerOfTwoTextures()
 {
 #ifdef USE_DIRECT3D
@@ -372,36 +352,6 @@ float RayRayDist(const Vector3& a, const Vector3& aDir, const Vector3& b, const 
   float dist = ((*posOnA) - (*posOnB)).Mag();
 
   return dist;
-}
-
-// Returns the distance between an infinite 3D line and a 3D line segment.
-// Store the points of closest approach in posOnRay and posInSeg
-float RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vector3& segStart, const Vector3& segEnd,
-                 Vector3* posOnRay, Vector3* posInSeg)
-{
-  Vector3 segDir = segEnd - segStart;
-
-  Vector3 temp1, temp2;
-  if (!posOnRay)
-    posOnRay = &temp1;
-  if (!posInSeg)
-    posInSeg = &temp2;
-
-  float dist = RayRayDist(pointOnLine, lineDir, segStart, segDir, posOnRay, posInSeg);
-
-  float t = 0.0;
-
-  if (segDir.x > 0.0001)
-    t = (posInSeg->x - segStart.x) / segDir.x;
-  else if (segDir.y > 0.0001)
-    t = (posInSeg->y - segStart.y) / segDir.y;
-  else
-    t = (posInSeg->z - segStart.z) / segDir.z;
-
-  if (t > 0.0 && t < 1.0f)
-    return dist;
-
-  return dist * 100000.0;
 }
 
 bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& vert0, const Vector3& vert1, const Vector3& vert2,

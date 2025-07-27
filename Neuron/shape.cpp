@@ -138,7 +138,6 @@ ShapeFragment::ShapeFragment(TextReader* _in, const char* _name)
     m_transform(1),
     m_angVel(0, 0, 0),
     m_vel(0, 0, 0),
-    m_useCylinder(false),
     m_Center(0.0, 0.0, 0.0f),
     m_radius(-1.0f),
     m_mostPositiveY(0.0f),
@@ -245,7 +244,6 @@ ShapeFragment::ShapeFragment(const char* _name, const char* _parentName)
     m_numTriangles(0),
     m_maxTriangles(0),
     m_triangles(nullptr),
-    m_useCylinder(false),
     m_Center(0.0, 0.0, 0.0f),
     m_radius(-1.0f),
     m_mostPositiveY(0.0f),
@@ -308,13 +306,6 @@ ShapeFragment::~ShapeFragment()
   delete [] m_displayListName;
   m_displayListName = nullptr;
 #endif
-}
-
-void ShapeFragment::BuildDisplayList()
-{
-  DEBUG_ASSERT(m_displayListName == nullptr);
-  m_displayListName = g_app->m_resource->GenerateName();
-  g_app->m_resource->CreateDisplayListAsync(m_displayListName, Method<ShapeFragment>(&ShapeFragment::RenderSlow, this));
 }
 
 void ShapeFragment::ParsePositionBlock(TextReader* _in, unsigned int _numPositions)
@@ -703,32 +694,11 @@ void ShapeFragment::RegisterPositions(Vector3* _positions, unsigned int _numPosi
   }
 }
 
-void ShapeFragment::RegisterNormals(Vector3* _norms, unsigned int _numNorms)
-{
-  delete [] m_normals;
-  m_normals = _norms;
-  m_numNormals = _numNorms;
-}
-
 void ShapeFragment::RegisterColours(RGBAColour* _colours, unsigned int _numColours)
 {
   delete [] m_colours;
   m_colours = _colours;
   m_numColours = _numColours;
-}
-
-void ShapeFragment::RegisterVertices(VertexPosCol* _verts, unsigned int _numVerts)
-{
-  delete [] m_vertices;
-  m_vertices = _verts;
-  m_numVertices = _numVerts;
-}
-
-void ShapeFragment::RegisterTriangles(ShapeTriangle* _tris, unsigned int _numTris)
-{
-  delete [] m_triangles;
-  m_triangles = _tris;
-  m_numTriangles = _numTris;
 }
 
 void ShapeFragment::Render(float _predictionTime)

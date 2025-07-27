@@ -183,12 +183,6 @@ static bool IsRequestingIdentity(NetSocketListener* _listener, NetLockMutex& _lo
   return true;
 }
 
-bool MatchMaker_IsRequestingIdentity(NetSocketListener* _listener)
-{
-  NetLockMutex lock(s_listenersMutex);
-  return IsRequestingIdentity(_listener, lock);
-}
-
 void MatchMaker_StartRequestingIdentity(NetSocketListener* _listener)
 {
   NetLockMutex lock(s_listenersMutex);
@@ -222,18 +216,6 @@ void MatchMaker_StopRequestingIdentity(NetSocketListener* _listener)
     listener->m_shutDown = true;
     RemoveListener(listener, lock);
   }
-}
-
-bool MatchMaker_IsIdentityKnown(NetSocketListener* _listener)
-{
-  NetLockMutex lock(s_listenersMutex);
-
-  MatchMakerListener* listener = GetListener(_listener, lock);
-
-  if (!listener)
-    return false;
-
-  return (listener->m_identified);
 }
 
 bool MatchMaker_GetIdentity(NetSocketListener* _listener, char* _ip, int* _port)

@@ -360,45 +360,6 @@ SoundStreamDecoder* Resource::GetSoundStreamDecoder(const char* _filename)
   return ssd;
 }
 
-int Resource::WildCmp(const char* wild, const char* string)
-{
-  const char* cp = nullptr;
-  const char* mp = nullptr;
-
-  while ((*string) && (*wild != '*'))
-  {
-    if ((*wild != *string) && (*wild != '?'))
-      return 0;
-    wild++;
-    string++;
-  }
-
-  while (*string)
-  {
-    if (*wild == '*')
-    {
-      if (!*++wild)
-        return 1;
-      mp = wild;
-      cp = string + 1;
-    }
-    else if ((*wild == *string) || (*wild == '?'))
-    {
-      wild++;
-      string++;
-    }
-    else
-    {
-      wild = mp;
-      string = cp++;
-    }
-  }
-
-  while (*wild == '*')
-    wild++;
-  return !*wild;
-}
-
 int Resource::CreateDisplayList(const char* _name)
 {
   unsigned int id = glGenLists(1);
@@ -651,13 +612,6 @@ char* Resource::GenerateName()
   return name;
 }
 
-char* Resource::GetBaseDirectory()
-{
-  static char result[256];
-  sprintf(result, "");
-  return result;
-}
-
 TextFileWriter* Resource::GetTextFileWriter(const char* _filename, bool _encrypt)
 {
   char fullFilename[256];
@@ -676,8 +630,6 @@ bool Resource::FileExists(const char* _file)
   delete r;
   return true;
 }
-
-void OrderedInsert(LList<char*>* _llist, const char* _newString);
 
 std::vector<std::string> Resource::ListResources(const char* _dir, const char* _filter, bool _longResults /* = true */)
 {

@@ -16,8 +16,6 @@ inline void Hash(hash_context& c, uint32_t i)
   hash_process(&c, syncBuffer, 4);
 }
 
-inline void Hash(hash_context& c, int i) { Hash(c, static_cast<unsigned>(i)); }
-
 inline void Hash(hash_context& c, float f)
 {
   union
@@ -28,13 +26,6 @@ inline void Hash(hash_context& c, float f)
 
   value.floatPart = f;
   Hash(c, value.intPart);
-}
-
-inline void Hash(hash_context& c, const Vector3& v)
-{
-  Hash(c, v.x);
-  Hash(c, v.y);
-  Hash(c, v.z);
 }
 
 #endif

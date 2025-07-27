@@ -4,8 +4,4 @@
 void InitializeHighResTime();
 float GetHighResTime();        // Return value in seconds
 
-void SetFakeTimeMode();
-void SetRealTimeMode();
-void IncrementFakeTime(float _increment);
-
 #endif

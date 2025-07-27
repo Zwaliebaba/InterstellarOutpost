@@ -59,7 +59,7 @@ float RampUpAndDown(float _startTime, float _duration, float _timeNow);
 // nearestPowerOfTwo used for backwards compat. with older g-cards that don't
 // support non-power-of-two textures.
 bool RequirePowerOfTwoTextures();
-bool RequireSquareTextures();
+
 unsigned nearestPowerOfTwo(unsigned _x);
 
 // **********************
@@ -89,9 +89,6 @@ bool SegRayIntersection2D(const Vector2& _lineStart, const Vector2& _lineEnd, co
 
 float RayRayDist(const Vector3& a, const Vector3& aDir, const Vector3& b, const Vector3& bDir, Vector3* posOnA = nullptr,
                  Vector3* posOnB = nullptr);
-
-float RaySegDist(const Vector3& pointOnLine, const Vector3& lineDir, const Vector3& segStart, const Vector3& segEnd,
-                 Vector3* posOnRay = nullptr, Vector3* posInSeg = nullptr);
 
 bool RayTriIntersection(const Vector3& orig, const Vector3& dir, const Vector3& vert0, const Vector3& vert1, const Vector3& vert2,
                         float _rayLen = 1e10, Vector3* result = nullptr);

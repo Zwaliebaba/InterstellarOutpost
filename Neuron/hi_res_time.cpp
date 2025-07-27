@@ -2,7 +2,6 @@
 #include "hi_res_time.h"
 
 static float g_tickInterval = 1.0;
-static float g_lastGetHighResTime = 0.0;
 static float g_timeShift = 0.0;
 static bool g_usingFakeTimeMode = false;
 static float g_fakeTime;
@@ -40,28 +39,12 @@ float GetHighResTime()
 {
   if (g_usingFakeTimeMode)
   {
-    g_lastGetHighResTime = g_fakeTime;
-    return g_fakeTime;
+      return g_fakeTime;
   }
 
   float timeNow = GetLowLevelTime();
   timeNow -= g_timeShift;
 
-  g_lastGetHighResTime = timeNow;
-  return timeNow;
+    return timeNow;
 }
 
-void SetFakeTimeMode()
-{
-  g_fakeTime = GetHighResTime();
-  g_usingFakeTimeMode = true;
-}
-
-void SetRealTimeMode()
-{
-  g_usingFakeTimeMode = false;
-  float realTime = GetLowLevelTime();
-  g_timeShift = realTime - g_fakeTime;
-}
-
-void IncrementFakeTime(float _increment) { g_fakeTime += _increment; }
