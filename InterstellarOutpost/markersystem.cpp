@@ -1240,7 +1240,7 @@ bool LocationMarker::ShouldFlashAlert()
   // eg : received new armour unit
   //      enemy placed crate powerup
 
-  if (g_app->m_multiwinia->GameInGracePeriod())
+  if (g_app->m_universe->GameInGracePeriod())
     return false;
 
   if (m_type == TypeAttachedToTask && m_teamId == g_app->m_globalWorld->m_myTeamId)

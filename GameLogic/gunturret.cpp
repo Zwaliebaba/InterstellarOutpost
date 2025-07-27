@@ -118,9 +118,9 @@ void GunTurret::SetupTeamShapes()
         sprintf(filename, "battlecannonturret.shp_%d_%d", i, k);
         Shape* shape = g_app->m_resource->GetShape(filename, false);
 
-        RGBAColour colour = g_app->m_multiwinia->GetColour(i);
+        RGBAColour colour = g_app->m_universe->GetColour(i);
         if (k > 0 && i < MULTIWINIA_NUM_TEAMCOLOURS)
-          colour = g_app->m_multiwinia->GetGroupColour(k - 1, i);
+          colour = g_app->m_universe->GetGroupColour(k - 1, i);
         if (!shape)
         {
           shape = g_app->m_resource->GetShapeCopy("battlecannonturret.shp", false, false);

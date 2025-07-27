@@ -65,7 +65,7 @@ void Statue::Initialize(Building* _template)
   m_carryRadius = 33.0;
   m_radius = m_carryRadius;
 
-  if (!g_app->m_multiwinia->GameInGracePeriod())
+  if (!g_app->m_universe->GameInGracePeriod())
     ExplodeShape(0.5);
 }
 

@@ -191,7 +191,7 @@ NetworkInt& NetworkIntArray::operator [](int _index) { return *m_array[_index]; 
 
 // NetworkGameParam
 
-int NetworkGameParam::Get() const { return g_app->m_multiwinia->m_params[m_index]; }
+int NetworkGameParam::Get() const { return g_app->m_universe->m_params[m_index]; }
 
 void NetworkGameParam::Set(int _value)
 {
@@ -218,7 +218,7 @@ void NetworkGameOptionString::Set(const char* _value) { g_app->m_clientToServer-
 /*
 int NetworkGameType::Get() const
 {
-	return g_app->m_multiwinia->m_gameType;
+	return g_app->m_universe->m_gameType;
 }
 
 void NetworkGameType::Set( int _value )
@@ -266,6 +266,6 @@ void SetMapId(int _value, int _gameType)
 
 // NetworkGameOptionMapId
 
-int NetworkGameOptionMapId::Get() const { return GetMapId(g_app->m_requestedMap, g_app->m_multiwinia->m_gameType); }
+int NetworkGameOptionMapId::Get() const { return GetMapId(g_app->m_requestedMap, g_app->m_universe->m_gameType); }
 
-void NetworkGameOptionMapId::Set(int _value) { SetMapId(_value, g_app->m_multiwinia->m_gameType); }
+void NetworkGameOptionMapId::Set(int _value) { SetMapId(_value, g_app->m_universe->m_gameType); }

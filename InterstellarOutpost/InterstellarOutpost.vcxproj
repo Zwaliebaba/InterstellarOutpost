@@ -1035,7 +1035,6 @@
     <ClInclude Include="AuthStatusButton.h" />
     <ClInclude Include="benchmark.h" />
     <ClInclude Include="camera.h" />
-    <ClInclude Include="CampaignButton.h" />
     <ClInclude Include="chatinput_window.h" />
     <ClInclude Include="cheat_window.h" />
     <ClInclude Include="checkbox.h" />
@@ -1082,7 +1081,6 @@
     <ClInclude Include="KickPlayerButton.h" />
     <ClInclude Include="landscape.h" />
     <ClInclude Include="landscape_renderer.h" />
-    <ClInclude Include="leaderboards_window.h" />
     <ClInclude Include="LevelSelectButton.h" />
     <ClInclude Include="LevelSelectButtonBase.h" />
     <ClInclude Include="level_file.h" />
@@ -1115,7 +1113,6 @@
     <ClInclude Include="OptionDetailsButton.h" />
     <ClInclude Include="particle_system.h" />
     <ClInclude Include="PasteKeyButton.h" />
-    <ClInclude Include="PlayDemoAuthkeyButton.h" />
     <ClInclude Include="PlayGameButton.h" />
     <ClInclude Include="prefs_graphics_window.h" />
     <ClInclude Include="prefs_keybindings_window.h" />
@@ -1124,8 +1121,6 @@
     <ClInclude Include="prefs_sound_window.h" />
     <ClInclude Include="PrevHelpButton.h" />
     <ClInclude Include="profilewindow.h" />
-    <ClInclude Include="PrologueButton.h" />
-    <ClInclude Include="QuickMatchButton.h" />
     <ClInclude Include="QuickStartButton.h" />
     <ClInclude Include="QuitAuthKeyButton.h" />
     <ClInclude Include="QuitButton.h" />
@@ -1189,7 +1184,6 @@
     <ClCompile Include="input_field.cpp" />
     <ClCompile Include="landscape.cpp" />
     <ClCompile Include="landscape_renderer.cpp" />
-    <ClCompile Include="leaderboards_window.cpp" />
     <ClCompile Include="level_file.cpp" />
     <ClCompile Include="loading_screen.cpp" />
     <ClCompile Include="location.cpp" />

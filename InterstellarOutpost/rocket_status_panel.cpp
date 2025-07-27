@@ -25,7 +25,7 @@ EscapeRocket* RocketStatusPanel::GetMyRocket()
 {
   if (m_teamId >= 0 && m_teamId < NUM_TEAMS)
   {
-    LobbyTeam* team = &g_app->m_multiwinia->m_teams[m_teamId];
+    LobbyTeam* team = &g_app->m_universe->m_teams[m_teamId];
 
     Building* building = g_app->m_location->GetBuilding(team->m_rocketId);
 

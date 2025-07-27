@@ -244,14 +244,6 @@ void BitmapRGBA::LoadBmp(BinaryReader* _in)
   }
 }
 
-// Little endian output functions
-static void writeShort(unsigned short _x, FILE* _out)
-{
-  fputc(_x & 0xFF, _out);
-  _x >>= 8;
-  fputc(_x & 0xFF, _out);
-}
-
 BitmapRGBA::BitmapRGBA()
   : m_width(-1),
     m_height(-1),
@@ -747,9 +739,8 @@ void BitmapRGBA::SwapRB()
 class TextureToConvert : public Job
 {
   public:
-    TextureToConvert(const BitmapRGBA& _bitmap, bool _mipmapping, bool _compressed)
+    TextureToConvert(const BitmapRGBA& _bitmap, bool _compressed)
       : m_bitmap(_bitmap),
-        m_mipmapping(_mipmapping),
         m_texId(-1),
         m_compressed(_compressed) {}
 
@@ -762,31 +753,28 @@ class TextureToConvert : public Job
   protected:
     void Run() override
     {
-      //DebugTrace( "Converting Texture in Loading Thread\n" );
-      m_texId = m_bitmap.ConvertToTexture(m_mipmapping, m_compressed);
+      m_texId = m_bitmap.ConvertToTexture(m_compressed);
     }
 
   private:
     const BitmapRGBA& m_bitmap;
-    bool m_mipmapping;
     int m_texId;
     bool m_compressed;
 };
 
-int BitmapRGBA::ConvertToTextureAsync(bool _mipmapping, bool _compressed) const
+int BitmapRGBA::ConvertToTextureAsync(bool _compressed) const
 {
   if (NetGetCurrentThreadId() == g_app->m_mainThreadId)
-    return ConvertToTexture(_mipmapping, _compressed);
-  TextureToConvert t(*this, _mipmapping, _compressed);
+    return ConvertToTexture(_compressed);
+  TextureToConvert t(*this, _compressed);
   g_loadingScreen->QueueJob(&t);
   return t.WaitTexId();
 }
 
-int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
+int BitmapRGBA::ConvertToTexture(bool _compressed) const
 {
   bool requireScale = false;
   bool requirePowerOfTwo = true;
-  bool requireSquare = false;
 
   int maxTextureSize = GetMaxTextureSize();
   if (maxTextureSize != 0)
@@ -799,7 +787,7 @@ int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
 
     if (maxTextureSize != 0)
     {
-      float scaleRatio = 1.0;
+      float scaleRatio;
       float widthRatio = 1.0;
       float heightRatio = 1.0;
 
@@ -830,15 +818,12 @@ int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
       newHeight = nearestPowerOfTwo(m_height);
     }
 
-    if (requireSquare)
-      newWidth = newHeight = max(newWidth, newHeight);
-
     if (m_width != newWidth || m_height != newHeight)
     {
       BitmapRGBA scaled(newWidth, newHeight);
       scaled.Blit(0, 0, m_width, m_height, this, 0, 0, newWidth, newHeight, true);
 
-      return scaled.ConvertToTexture(_mipmapping, _compressed);
+      return scaled.ConvertToTexture(_compressed);
     }
   }
 
@@ -851,16 +836,7 @@ int BitmapRGBA::ConvertToTexture(bool _mipmapping, bool _compressed) const
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
 
-#ifdef USE_DIRECT3D
-#define PASS_COMPRESSED , _compressed
-#else
-#define PASS_COMPRESSED 
-#endif
-
-  if (_mipmapping)
-    gluBuild2DMipmaps(GL_TEXTURE_2D, GL_RGBA, m_width, m_height, GL_RGBA, GL_UNSIGNED_BYTE, m_pixels PASS_COMPRESSED);
-  else
-    glTexImage2D(GL_TEXTURE_2D, 0, 4, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, m_pixels PASS_COMPRESSED);
+  glTexImage2D(GL_TEXTURE_2D, 0, 4, m_width, m_height, 0, GL_RGBA, GL_UNSIGNED_BYTE, m_pixels , _compressed);
 
   this->CheckGLError();
   return static_cast<int>(texId);

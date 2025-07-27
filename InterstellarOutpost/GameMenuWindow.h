@@ -58,7 +58,7 @@ class GameMenuWindow : public DarwiniaWindow
 
     int m_screenTexture;
 
-    // Multiwinia options
+    // Universe options
     NetworkGameOptionInt m_gameType;
     NetworkGameOptionMapId m_requestedMapId;
     NetworkGameOptionInt m_aiMode;
@@ -129,19 +129,15 @@ class GameMenuWindow : public DarwiniaWindow
     enum
     {
       PageMain               = 0,
-      PageDarwinia           = 1,
       PageGameSelect         = 2,
       PageNewOrJoin          = 3,
       PageJoinGame           = 4,
-      PageQuickMatchGame     = 5,
       PageGameSetup          = 6,
       PageGameConnecting     = 7,
       PageResearch           = 8,
       PageMapSelect          = 9,
       PageAdvancedOptions    = 12,
       PageXBLASignIn         = 14,
-      PageLeaderBoardSelect  = 17,
-      PageLeaderBoard        = 18,
       PageAuthKeyEntry       = 23,
       PagePlayerOptions      = 24,
       PageSearchFilters      = 25,
@@ -204,7 +200,6 @@ class GameMenuWindow : public DarwiniaWindow
     void UpdateJoinGamePage();
     void UpdateGameConnectingPage();
     void UpdateMultiplayerPage();
-    void UpdateQuickMatchGamePage();
     void UpdateAdvancedOptionsPage();
     void UpdateMapSelectPage();
 
@@ -213,16 +208,12 @@ class GameMenuWindow : public DarwiniaWindow
     void SetupMainPage();
     void SetupNewOrJoinPage();
     void SetupJoinGamePage();
-    void SetupDarwiniaPage();
     void SetupGameSelectPage();
     void SetupMultiplayerPage(int _gameType);
     void SetupGameConnectingPage();
     void SetupResearchPage();
     void SetupMapSelectPage();
     void SetupAdvancedOptionsPage();
-    void SetupLeaderboardPage();
-    void SetupLeaderBoardSelectPage();
-    void SetupQuickMatchGamePage();
     void SetupAuthKeyPage();
     void SetupPlayerOptionsPage();
     void SetupFiltersPage();

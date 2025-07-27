@@ -1,12 +1,9 @@
 #ifndef _included_metaserverdefines_h
 #define _included_metaserverdefines_h
 
-#define		METASERVER_GAMETYPE_DEFCON			2
 #define		METASERVER_GAMETYPE_MULTIWINIA		4
 
-#define     PREFS_NETWORKMETASERVER             "NetworkMetaServerPort"
 #define     PORT_METASERVER_LISTEN              5113
-#define     PORT_DEFCON_METASERVER_LISTEN       5008
 #define     PORT_METASERVER_CLIENT_LISTEN       5009
 
 #define     NET_METASERVER_MESSAGE              "m"
@@ -28,7 +25,6 @@
 #define     NET_METASERVER_AUTHRESULT           "me"
 #define     NET_METASERVER_REQUEST_DATA         "mf"
 #define     NET_METASERVER_LISTRESULT_ENVELOPE  "mg"
-#define     NET_METASERVER_REQUESTSERVERDETAILS "mh"
 #define     NET_METASERVER_UNREGISTER           "mi"
 
 /*
@@ -48,7 +44,6 @@
 #define     NET_MATCHMAKER_TARGETPORT           "ai"
 
 #define     PERIOD_MATCHMAKER_REQUESTID             10 SECONDS
-#define     PERIOD_MATCHMAKER_REQUESTCONNECTION     3 SECONDS
 
 /*
  *	MetaServer data fields

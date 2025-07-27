@@ -481,15 +481,15 @@ bool Armour::Advance(Unit* _unit)
 
 void Armour::RunAI(AI* _ai)
 {
-  switch (g_app->m_multiwinia->m_gameType)
+  switch (g_app->m_universe->m_gameType)
   {
-    case Multiwinia::GameTypeRocketRiot:
+    case Universe::GameTypeRocketRiot:
       RunRocketRiotAI(_ai);
       break;
-    case Multiwinia::GameTypeAssault:
+    case Universe::GameTypeAssault:
       RunAssaultAI(_ai);
       break;
-    case Multiwinia::GameTypeBlitzkreig:
+    case Universe::GameTypeBlitzkreig:
       RunBlitzkriegAI(_ai);
       break;
 
@@ -534,12 +534,12 @@ void Armour::RunBlitzkriegAI(AI* _ai)
   if (m_aiTimer > 0.0f)
     return;
   m_aiTimer = 1.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
     m_aiTimer = 20.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+  if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
     m_aiTimer = 10.0;
 
-  int aiType = g_app->m_multiwinia->m_aiType;
+  int aiType = g_app->m_universe->m_aiType;
 
   int numPassengers = GetNumPassengers();
   if (numPassengers == 0)
@@ -595,7 +595,7 @@ void Armour::RunBlitzkriegAI(AI* _ai)
                   int teamId = linkedZone->GetBaseTeamId();
                   if (teamId != -1 && linkedZone->m_id.GetTeamId() != m_id.GetTeamId())
                   {
-                    if (!g_app->m_multiwinia->m_eliminated[teamId])
+                    if (!g_app->m_universe->m_eliminated[teamId])
                     {
                       validZones.Empty();
                       validZones.PutData(linkedZone->m_id.GetUniqueId());
@@ -612,12 +612,12 @@ void Armour::RunBlitzkriegAI(AI* _ai)
         }
       }
 
-      if (!stop && g_app->m_multiwinia->m_teams[m_id.GetTeamId()].m_score == BLITZKRIEGSCORE_UNDERTHREAT)
+      if (!stop && g_app->m_universe->m_teams[m_id.GetTeamId()].m_score == BLITZKRIEGSCORE_UNDERTHREAT)
       {
         bool doIt = false;
-        if (aiType == Multiwinia::AITypeEasy)
+        if (aiType == Universe::AITypeEasy)
           doIt = true;
-        if (aiType == Multiwinia::AITypeStandard)
+        if (aiType == Universe::AITypeStandard)
           doIt = (syncfrand(1.0f) < 0.5);
         if (doIt)
         {
@@ -643,9 +643,9 @@ void Armour::RunBlitzkriegAI(AI* _ai)
       if (validZones.Size() > 0)
       {
         bool random = false;
-        if (aiType == Multiwinia::AITypeEasy)
+        if (aiType == Universe::AITypeEasy)
           random = true;
-        if (aiType == Multiwinia::AITypeStandard)
+        if (aiType == Universe::AITypeStandard)
           random = syncfrand(1) < 0.5;
 
         targetId = validZones[syncrand() % validZones.Size()];
@@ -654,7 +654,7 @@ void Armour::RunBlitzkriegAI(AI* _ai)
       Building* target = g_app->m_location->GetBuilding(targetId);
       if (target)
       {
-        if (aiType == Multiwinia::AITypeEasy)
+        if (aiType == Universe::AITypeEasy)
           AISetConversionPoint(target->m_pos);
         else
           GetBlitzkriegDropPoint(target);
@@ -812,9 +812,9 @@ void Armour::RunAssaultAI(AI* _ai)
   if (m_aiTimer > 0.0f)
     return;
   m_aiTimer = 1.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
     m_aiTimer = 10.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+  if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
     m_aiTimer = 5.0;
 
   //if( _ai->m_currentObjective == -1 ) return;
@@ -923,9 +923,9 @@ void Armour::RunStandardAI(AI* _ai)
   if (m_aiTimer > 0.0f)
     return;
   m_aiTimer = 1.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
     m_aiTimer = 20.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+  if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
     m_aiTimer = 10.0;
 
   if (m_suicideBuildingId != -1)
@@ -1100,7 +1100,7 @@ bool Armour::RRValidPickupPoint(const Vector3& _pos)
 
 void Armour::FindIdleDarwinians()
 {
-  LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_id.GetTeamId()];
+  LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_id.GetTeamId()];
   auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
   Vector3 pos;
@@ -1136,7 +1136,7 @@ void Armour::FindIdleDarwinians()
 
 void Armour::RRFindPickupPoint()
 {
-  LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_id.GetTeamId()];
+  LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_id.GetTeamId()];
   auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -1166,7 +1166,7 @@ void Armour::RRFindDropoffPoint(AI* _ai)
   int buildingId = -1;
   bool pointSet = false;
 
-  LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_id.GetTeamId()];
+  LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_id.GetTeamId()];
   auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
   for (int i = 0; i < NUM_TEAMS; ++i)
@@ -1174,7 +1174,7 @@ void Armour::RRFindDropoffPoint(AI* _ai)
     if (i == m_id.GetTeamId())
       continue;
     // check each enemy teams rocket to make sure they arent close to launch
-    auto theirRocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(g_app->m_multiwinia->m_teams[i].m_rocketId));
+    auto theirRocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(g_app->m_universe->m_teams[i].m_rocketId));
     if (theirRocket)
     {
       if (theirRocket->m_fuel >= 75.0 && theirRocket->m_fuel > rocket->m_fuel)
@@ -1245,7 +1245,7 @@ void Armour::RRFindDropoffPoint(AI* _ai)
     if (b)
     {
       Vector3 pos = b->m_pos;
-      if (g_app->m_multiwinia->m_aiType > Multiwinia::AITypeEasy)
+      if (g_app->m_universe->m_aiType > Universe::AITypeEasy)
       {
         pos.x += cos(syncfrand(M_PI*2.0f)) * 100.0;
         pos.z += sin(syncfrand(M_PI*2.0f)) * 100.0;
@@ -1269,12 +1269,12 @@ void Armour::RunRocketRiotAI(AI* _ai)
   if (m_aiTimer > 0.0f)
     return;
   m_aiTimer = 1.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
     m_aiTimer = 20.0;
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+  if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
     m_aiTimer = 10.0;
 
-  LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_id.GetTeamId()];
+  LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_id.GetTeamId()];
   auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
   bool findIdleDarwinians = false; // if true, the armour should collect as many darwinians as possible and bring them tot he rocket
@@ -1306,7 +1306,7 @@ void Armour::RunRocketRiotAI(AI* _ai)
       if (numApproaching == 0)
       {
         Vector3 pos = rocket->m_pos;
-        if (g_app->m_multiwinia->m_aiType > Multiwinia::AITypeEasy)
+        if (g_app->m_universe->m_aiType > Universe::AITypeEasy)
         {
           pos.x += cos(syncfrand(M_PI*2.0f)) * 100.0;
           pos.z += sin(syncfrand(M_PI*2.0f)) * 100.0;

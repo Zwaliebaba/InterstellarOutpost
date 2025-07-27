@@ -4,7 +4,6 @@
 #include "binary_stream_readers.h"
 #include "bitmap.h"
 #include "camera.h"
-#include "debug_utils.h"
 #include "filesys_utils.h"
 #include "resource.h"
 #include "unicode_string.h"
@@ -16,9 +15,6 @@ TextRenderer g_oldGameFont;
 TextRenderer g_oldEditorFont;
 TextRenderer g_titleFont;
 
-// Horizontal size as a proportion of vertical size
-//#define HORIZONTAL_SIZE		0.6f
-
 #define TEX_MARGIN			0.003f
 #define TEX_STRETCH			(1.0f - (26.0f * TEX_MARGIN))
 
@@ -26,10 +22,6 @@ TextRenderer g_titleFont;
 #define TEX_HEIGHT			((1.0f / 14.0f) * TEX_STRETCH)
 
 #define STARTING_FONT_ARRAY_SIZE	8
-
-// ****************************************************************************
-//  Class TextRenderer
-// ****************************************************************************
 
 void TextRenderer::Initialize(const char* _filename)
 {
@@ -119,10 +111,6 @@ void TextRenderer::AddUnicodeBitmapInfo(int lower, int upper, const char* _name,
   m_bmpnum++;
   m_textureID = id;
 }
-
-#ifdef USE_DIRECT3D
-bool GeneratingMipmaps();
-#endif
 
 void TextRenderer::BuildUnicodeArray()
 {

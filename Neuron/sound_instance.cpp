@@ -547,7 +547,7 @@ float GetFrequencyModifier(int positionType)
 {
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->GameInGracePeriod())
+    if (g_app->m_universe->GameInGracePeriod())
       return 1.0f;
 
     if (positionType == SoundInstance::Type2D)

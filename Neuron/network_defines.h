@@ -17,7 +17,6 @@
 #define     PREFS_NETWORKCLIENTPORT                 "NetworkClientPort"
 #define     PREFS_NETWORKSERVERPORT                 "NetworkServerPort"
 #define     PREFS_NETWORKUSEPORTFORWARDING          "NetworkUsePortForwarding"
-#define     PREFS_NETWORKTRACKSYNCRAND              "NetworkTrackSynchronisation"
 
 /*
  *      All DARWINIA network messages should 
@@ -65,10 +64,6 @@
 #define     NET_DARWINIA_PING							"cr"
 
 #define     NET_DARWINIA_START_GAME						"cs"
-#define		NET_DARWINIA_MAPNAME						"ct"
-#define		NET_DARWINIA_GAMETYPE						"cu"
-#define		NET_DARWINIA_GAMEPARAMS						"cv"
-#define		NET_DARWINIA_RESEARCHLEVEL					"cw"
 
 #define    NET_DARWINIA_NEXTWEAPON                     "cx"
 #define    NET_DARWINIA_PREVWEAPON                     "cy"
@@ -111,7 +106,6 @@
 #define     NET_DARWINIA_TEAMNAME                       "ds"
 #define     NET_DARWINIA_COLOURID                       "dt"
 #define     NET_DARWINIA_UNICODEMESSAGE                 "dw"
-#define		NET_DARWINIA_ENCRYPTION_PADDING_CTS			"dx"
 
 #define     NET_DARWINIA_SERVER_PASSWORD                "dy"
 #define     NET_DARWINIA_CHRISTMASMODE                  "dz"
@@ -140,9 +134,7 @@
 
 #define     NET_DARWINIA_SEQID							"ep"
 #define     NET_DARWINIA_LASTSEQID						"eq"
-#define		NET_DARWINIA_XUID							"er"
 #define		NET_DARWINIA_ASSIGN_SPECTATOR				"es"
-#define		NET_DARWINIA_ENCRYPTION_PADDING_STC			"eu"
 #define		NET_DARWINIA_SERVER_FULL					"ev"
 #define		NET_DARWINIA_MAKE_SPECTATOR					"ew"
 #define     NET_DARWINIA_SPECTATORASSIGN				"ex"
@@ -169,8 +161,6 @@
 #define     NET_DARWINIA_FROMIP							"ga"
 #define     NET_DARWINIA_FROMPORT						"gb"
 
-#define		NET_DARWINIA_FROMPLAYER						"gc"
-
 /*
  *		LOBBY GAME OPTIONS
  */
@@ -183,8 +173,6 @@
 #define		NET_DARWINIA_GAMEOPTION_INDEX				"hf"
 #define		NET_DARWINIA_GAMEOPTION_VALUE				"hg"
 #define		NET_DARWINIA_GAMEOPTION_VERSION				"hi"
-#define		NET_DARWINIA_GAMEOPTION_PDLC_BITMASK		"hj"
-#define     NET_DARWINIA_JOIN_VIA_INVITE                "hk"
 
 #define		GAMEOPTION_GAME_TYPE						0
 #define		GAMEOPTION_GAME_PARAM						1

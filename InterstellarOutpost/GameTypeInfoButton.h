@@ -14,8 +14,8 @@ class GameTypeInfoButton : public ScrollingTextButton
       auto main = static_cast<GameMenuWindow*>(m_parent);
       int gameType = main->m_highlightedGameType;
       char stringId[256];
-      if (Multiwinia::s_gameBlueprints.ValidIndex(gameType))
-        sprintf(stringId, "multiwinia_help_%s", Multiwinia::s_gameBlueprints[gameType]->m_name);
+      if (Universe::s_gameBlueprints.ValidIndex(gameType))
+        sprintf(stringId, "multiwinia_help_%s", Universe::s_gameBlueprints[gameType]->m_name);
       else if (gameType == GAMETYPE_PROLOGUE)
         sprintf(stringId, "multiwinia_help_prologue");
       else if (gameType == GAMETYPE_CAMPAIGN)

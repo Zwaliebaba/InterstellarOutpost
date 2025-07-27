@@ -12,8 +12,6 @@ extern bool IsRunningAtLeast2k();
 void AppMain();
 void UpdateAdvanceTime();
 
-void RequestBootloaderSequence();
-
 bool IsFirsttimeSequencing();
 void RemoveAllWindows();
 

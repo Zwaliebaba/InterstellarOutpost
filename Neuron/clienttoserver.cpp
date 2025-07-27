@@ -121,13 +121,8 @@ void ClientToServer::OpenConnections()
   if (m_listener)
   {
     m_listener->StopListening();
-    //delete m_listener;
     m_listener = nullptr;
   }
-
-  // Don't listen if you're going to be communicating directly
-  /*if( g_app->m_server )
-    return;*/
 
   //
   // Try the requested port number
@@ -141,7 +136,7 @@ void ClientToServer::OpenConnections()
 
   if (result != NetOk && port != 0)
   {
-    DebugTrace("Client failed to bind to port %d\n", port);
+    DebugTrace("Client failed to bind to port {}\n", port);
     DebugTrace("Client looking for any available port number...\n");
     delete m_listener;
 
@@ -168,7 +163,7 @@ void ClientToServer::OpenConnections()
     m_listenThread = new WorkQueue;
   m_listenThread->Add(&ListenThread);
 
-  DebugTrace("Client listening on port %d\n", GetLocalPort());
+  DebugTrace("Client listening on port {}\n", GetLocalPort());
 }
 
 ClientToServer::~ClientToServer()
@@ -445,18 +440,9 @@ void ClientToServer::Advance()
 
 #endif
     m_connectionAttempts++;
-
-    //if(m_connectionAttempts >= CTOS_MAX_CONNECTION_ATTEMPTS)
-    //{
-    //	DebugTrace("CLIENT has exceeded maximum connection attempts.\n" );
-    //	m_connectionState = StateDisconnected;
-    //	return;
-
-    //}
   }
 
-  if (m_connectionState == StateConnected && g_app->m_gameMode != App::GameModeCampaign && g_app->m_gameMode !=
-    App::GameModePrologue && (timeNow > m_retryTimerFast || timeNow > m_retryTimer || timeNow > m_retryTimerSlow) && !g_app->
+  if (m_connectionState == StateConnected && g_app->m_gameMode != App::GameModeCampaign && (timeNow > m_retryTimerFast || timeNow > m_retryTimer || timeNow > m_retryTimerSlow) && !g_app->
     m_spectator)
   {
     int teamId = g_app->m_globalWorld->m_myTeamId;
@@ -470,7 +456,7 @@ void ClientToServer::Advance()
     else
     {
       // Set the team names and colours
-      LobbyTeam& lobbyTeam = g_app->m_multiwinia->m_teams[teamId];
+      LobbyTeam& lobbyTeam = g_app->m_universe->m_teams[teamId];
 
       if (lobbyTeam.m_teamName != m_requestedTeamDetails.m_name)
       {
@@ -481,7 +467,7 @@ void ClientToServer::Advance()
 
       if (lobbyTeam.m_colourId != m_requestedTeamDetails.m_colourId)
       {
-        if ((!g_app->m_multiwinia->m_coopMode && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault) || (g_app->
+        if ((!g_app->m_universe->m_coopMode && g_app->m_universe->m_gameType != Universe::GameTypeAssault) || (g_app->
           m_atMainMenu && !g_app->m_location))
           RequestTeamColour(m_requestedTeamDetails.m_colourId, teamId);
       }
@@ -512,7 +498,7 @@ void ClientToServer::Advance()
   {
     for (int i = 0; i < NUM_TEAMS; i++)
     {
-      LobbyTeam& lobbyTeam = g_app->m_multiwinia->m_teams[i];
+      LobbyTeam& lobbyTeam = g_app->m_universe->m_teams[i];
 
       if (lobbyTeam.m_clientId != m_clientId)
       {
@@ -521,7 +507,7 @@ void ClientToServer::Advance()
 
         if (FTP* ftp = m_ftpManager->Retrieve(filename))
         {
-          g_app->m_multiwinia->SaveIFrame(lobbyTeam.m_clientId, new IFrame(ftp->Data(), ftp->Size()));
+          g_app->m_universe->SaveIFrame(lobbyTeam.m_clientId, new IFrame(ftp->Data(), ftp->Size()));
 
           delete ftp;
         }
@@ -924,7 +910,7 @@ void ClientToServer::SendTeamScores(int _winnerId)
 
   int teamScores[NUM_TEAMS];
   for (int i = 0; i < NUM_TEAMS; i++)
-    teamScores[i] = g_app->m_multiwinia->m_teams[i].m_score;
+    teamScores[i] = g_app->m_universe->m_teams[i].m_score;
 
   letter->CreateData(NET_DARWINIA_TEAM_SCORES, teamScores, NUM_TEAMS);
   letter->CreateData(NET_DARWINIA_TEAMID, static_cast<unsigned char>(_winnerId));
@@ -1825,9 +1811,9 @@ void ClientToServer::ProcessAllServerLetters(bool catchUp)
         {
 #ifdef TRACK_SYNC_RAND
           if (debug)
-            SyncRandLog("Advance Multiwinia");
+            SyncRandLog("Advance Universe");
 #endif
-          g_app->m_multiwinia->Advance();
+          g_app->m_universe->Advance();
         }
       }
 
@@ -1882,7 +1868,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
       m_connectionState = StateConnected;
       DebugTrace("CLIENT : Received HelloClient from Server\n");
 
-      if (g_app->m_gameMode == App::GameModeCampaign || g_app->m_gameMode == App::GameModePrologue)
+      if (g_app->m_gameMode == App::GameModeCampaign)
       {
         g_app->m_clientToServer->RequestTeam(TeamTypeCPU, -1);
         g_app->m_clientToServer->RequestTeam(TeamTypeCPU, -1);
@@ -1946,9 +1932,9 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
     DebugTrace("CLIENT : Client %d left the game\n", clientId);
 
-    if (g_app->m_multiwinia)
+    if (g_app->m_universe)
     {
-      g_app->m_multiwinia->RemoveTeams(clientId);
+      g_app->m_universe->RemoveTeams(clientId);
 
       if (clientId == m_clientId)
         m_bSpectator = false;
@@ -2012,7 +1998,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     syncrandseed(randomSeed);
 
-    g_app->m_multiwinia->Reset();
+    g_app->m_universe->Reset();
     ResetGameOptionVersions();
     return true;
   }
@@ -2028,7 +2014,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
         teamType = TeamTypeRemotePlayer;
     }
 
-    g_app->m_multiwinia->InitializeTeam(teamId, teamType, clientId);
+    g_app->m_universe->InitializeTeam(teamId, teamType, clientId);
 
     return true;
   }
@@ -2088,7 +2074,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
   {
     int clientId = letter->GetDataInt(NET_DARWINIA_CLIENTID);
 
-    g_app->m_multiwinia->RemoveTeams(clientId);
+    g_app->m_universe->RemoveTeams(clientId);
 
     if (clientId == m_clientId)
     {
@@ -2188,7 +2174,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         if (teamId >= 0 && teamId < NUM_TEAMS)
         {
           DebugTrace("Setting achievement mask to %d for team id %d\n", achievementMask, teamId);
-          g_app->m_multiwinia->m_teams[teamId].m_achievementMask = achievementMask;
+          g_app->m_universe->m_teams[teamId].m_achievementMask = achievementMask;
         }
       }
       else if (strcmp(cmd, NET_DARWINIA_TEAM_SCORES) == 0)
@@ -2209,10 +2195,10 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           switch (gameOption)
           {
             case GAMEOPTION_GAME_PARAM:
-              if (!g_app->m_multiwinia->ValidGameOption(index))
+              if (!g_app->m_universe->ValidGameOption(index))
                 DebugTrace("Warning: Invalid game param %d\n", index);
               else
-                g_app->m_multiwinia->SetGameOption(index, value);
+                g_app->m_universe->SetGameOption(index, value);
               break;
 
             case GAMEOPTION_GAME_RESEARCH_LEVEL:
@@ -2240,12 +2226,12 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
           SetGameOptionVersion(gameOption, -1, version);
 
           if (GAMEOPTION_TEAMSSTATUS_LBOUND <= gameOption && gameOption <= GAMEOPTION_TEAMSSTATUS_UBOUND)
-            g_app->m_multiwinia->m_teamsStatus[gameOption - GAMEOPTION_TEAMSSTATUS_LBOUND] = value;
+            g_app->m_universe->m_teamsStatus[gameOption - GAMEOPTION_TEAMSSTATUS_LBOUND] = value;
 
           switch (gameOption)
           {
             case GAMEOPTION_GAME_TYPE:
-              if (value < 0 || value >= Multiwinia::NumGameTypes)
+              if (value < 0 || value >= Universe::NumGameTypes)
                 DebugTrace("Warning: Game type %d is outside of allowed range\n", value);
               else
               {
@@ -2256,28 +2242,28 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
                 memset(gameParams, 0, sizeof(gameParams));
                 memset(researchLevel, 0, sizeof(researchLevel));
 
-                g_app->m_multiwinia->SetGameResearch(researchLevel);
-                g_app->m_multiwinia->SetGameOptions(value, gameParams);
+                g_app->m_universe->SetGameResearch(researchLevel);
+                g_app->m_universe->SetGameOptions(value, gameParams);
               }
               break;
 
             case GAMEOPTION_AIMODE:
             {
-              if (value < 0 || value > Multiwinia::NumAITypes)
+              if (value < 0 || value > Universe::NumAITypes)
                 DebugTrace("Warning: AI Mode %d is outside of allowed range\n", value);
               else
-                g_app->m_multiwinia->m_aiType = value;
+                g_app->m_universe->m_aiType = value;
             }
             break;
 
             case GAMEOPTION_COOPMODE:
             {
-              g_app->m_multiwinia->m_coopMode = value;
-              if (g_app->m_multiwinia->m_coopMode)
+              g_app->m_universe->m_coopMode = value;
+              if (g_app->m_universe->m_coopMode)
               {
                 m_requestedTeamDetails.m_colourId = -1;
                 for (int i = 0; i < NUM_TEAMS; ++i)
-                  g_app->m_multiwinia->SetTeamColour(i, -1);
+                  g_app->m_universe->SetTeamColour(i, -1);
                 auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
                 gmw->m_previousRequestedColour = gmw->m_currentRequestedColour;
                 gmw->m_currentRequestedColour = -1;
@@ -2290,10 +2276,10 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
             }
             break;
 
-            case GAMEOPTION_BASICCRATES: { g_app->m_multiwinia->m_basicCratesOnly = value; }
+            case GAMEOPTION_BASICCRATES: { g_app->m_universe->m_basicCratesOnly = value; }
             break;
 
-            case GAMEOPTION_SINGLEASSAULT: { g_app->m_multiwinia->m_assaultSingleRound = value; }
+            case GAMEOPTION_SINGLEASSAULT: { g_app->m_universe->m_assaultSingleRound = value; }
             break;
 
             default:
@@ -2314,11 +2300,11 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         switch (gameOption)
         {
           case GAMEOPTION_GAME_PARAM:
-            g_app->m_multiwinia->SetGameOptions(g_app->m_multiwinia->m_gameType, values);
+            g_app->m_universe->SetGameOptions(g_app->m_universe->m_gameType, values);
             break;
 
           case GAMEOPTION_GAME_RESEARCH_LEVEL:
-            g_app->m_multiwinia->SetGameResearch(values);
+            g_app->m_universe->SetGameResearch(values);
             break;
 
           default:
@@ -2395,7 +2381,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         unsigned char teamId = update->GetDataUChar(NET_DARWINIA_TEAMID);
 
         if (g_app->m_atMainMenu)
-          g_app->m_multiwinia->m_teams[teamId].m_ready = !g_app->m_multiwinia->m_teams[teamId].m_ready;
+          g_app->m_universe->m_teams[teamId].m_ready = !g_app->m_universe->m_teams[teamId].m_ready;
         else
         {
           Team* team = loc->m_teams[teamId];
@@ -2682,7 +2668,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
       else if (strcmp(cmd, NET_DARWINIA_REQUEST_TEAMNAME) == 0)
       {
         unsigned char teamId = update->GetDataUChar(NET_DARWINIA_TEAMID);
-        UnicodeString& teamName = g_app->m_multiwinia->m_teams[teamId].m_teamName;
+        UnicodeString& teamName = g_app->m_universe->m_teams[teamId].m_teamName;
 
         bool showmsg = false;
         if (teamName.Length() == 0)
@@ -2699,7 +2685,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
             if (gmw)
             {
               UnicodeString msg("PLAYERJOIN");
-              gmw->NewChatMessage(msg, g_app->m_multiwinia->m_teams[teamId].m_clientId);
+              gmw->NewChatMessage(msg, g_app->m_universe->m_teams[teamId].m_clientId);
             }
           }
         }
@@ -2710,7 +2696,7 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         int colourId = update->GetDataInt(NET_DARWINIA_COLOURID);
 
         if (colourId < MULTIWINIA_NUM_TEAMCOLOURS)
-          g_app->m_multiwinia->SetTeamColour(teamId, colourId);
+          g_app->m_universe->SetTeamColour(teamId, colourId);
       }
       else if (strcmp(cmd, NET_DARWINIA_SEND_CHATMESSAGE) == 0)
       {
@@ -2737,8 +2723,8 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         unsigned char teamId = update->GetDataUChar(NET_DARWINIA_TEAMID);
         unsigned char clientID = update->GetDataUChar(NET_DARWINIA_CLIENTID);
 
-        if (g_app->m_multiwinia)
-          g_app->m_multiwinia->RemoveTeams(clientID);
+        if (g_app->m_universe)
+          g_app->m_universe->RemoveTeams(clientID);
 
         if (g_app->m_globalWorld->m_myTeamId == teamId)
         {
@@ -2784,7 +2770,7 @@ void ClientToServer::SendIFrame(int _seqId)
       sprintf(filename, "IFrame %d %d", m_clientId, _seqId);
 
       m_ftpManager->SendFile(filename, frame->Data(), frame->Length());
-      g_app->m_multiwinia->SaveIFrame(m_clientId, new IFrame(*frame));
+      g_app->m_universe->SaveIFrame(m_clientId, new IFrame(*frame));
     }
   }
 }

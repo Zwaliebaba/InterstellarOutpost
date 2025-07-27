@@ -346,27 +346,6 @@ const Matrix33& Matrix33::Invert()
   return *this;
 }
 
-void Matrix33::DecomposeToYDR(float* _y, float* _d, float* _r) const
-{
-  //work with a copy..
-  Matrix33 workingMat(*this);
-
-  //get the yaw
-  *_y = -atan2(workingMat.f.x, workingMat.f.z);
-
-  //get the dive
-  //	can't use asin( workingMat.f.y ) 'cos occasionally we get
-  //	blasted precision problems. this sorts us out..
-  *_d = atan2(workingMat.f.y, workingMat.u.y);
-
-  //rotate the matrix back by -yaw and -dive (one at a time)
-  workingMat.RotateAroundY(-*_y);
-  workingMat.RotateAroundX(-*_d);
-
-  //now the roll
-  *_r = -atan2(workingMat.r.y, workingMat.r.x);
-}
-
 void Matrix33::SetToIdentity()
 {
   memset(this, 0, sizeof(Matrix33));

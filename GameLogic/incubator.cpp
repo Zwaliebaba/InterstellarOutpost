@@ -143,7 +143,7 @@ void Incubator::SpawnEntity()
 {
   int teamId = m_id.GetTeamId();
 
-  if (teamId == 2 && g_app->IsSinglePlayer())//!g_app->m_multiwinia )
+  if (teamId == 2 && g_app->IsSinglePlayer())//!g_app->m_universe )
   {
     // Yellow owned incubators spawn green Darwinians
     // when in Single Player mode

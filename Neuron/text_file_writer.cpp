@@ -77,22 +77,3 @@ int TextFileWriter::printf(const char* _fmt, ...)
 
 // TextMemoryWriter ===============================================================
 
-TextMemoryWriter::TextMemoryWriter()
-  : TextWriter() {}
-
-TextMemoryWriter::operator bool() const { return m_stringStream.good(); }
-
-int TextMemoryWriter::printf(const char* _fmt, ...)
-{
-  char buf[10240];
-  va_list ap;
-  va_start(ap, _fmt);
-
-  int len = vsprintf(buf, _fmt, ap);
-
-  m_stringStream.write(buf, len);
-
-  return 1;
-}
-
-std::ostringstream* TextMemoryWriter::GetStream() { return &m_stringStream; }

@@ -335,9 +335,9 @@ void LevelFile::ParseMultiwiniaOptions(TextReader* _in)
     else if (stricmp("GameTypes", word) == 0)
     {
       char* type = _in->GetNextToken();
-      for (int i = 0; i < g_app->m_multiwinia->s_gameBlueprints.Size(); ++i)
+      for (int i = 0; i < g_app->m_universe->s_gameBlueprints.Size(); ++i)
       {
-        if (strcmp(g_app->m_multiwinia->s_gameBlueprints[i]->m_name, type) == 0)
+        if (strcmp(g_app->m_universe->s_gameBlueprints[i]->m_name, type) == 0)
         {
           m_gameTypes = i;
           break;
@@ -1312,7 +1312,7 @@ void LevelFile::Save(TextWriter* _out)
 
 void LevelFile::SaveMapFile(TextWriter* _out)
 {
-  if (g_app->m_multiwinia)
+  if (g_app->m_universe)
   {
     // options should be at the top to reduce the amount of time taken for the menu to compile the level list
     WriteMultiwiniaOptions(_out);
@@ -1324,7 +1324,7 @@ void LevelFile::SaveMapFile(TextWriter* _out)
   WriteLights(_out);
   WriteBuildings(_out, false);
 
-  if (g_app->m_multiwinia)
+  if (g_app->m_universe)
   {
     WriteCameraMounts(_out);
     WriteInstantUnits(_out);
@@ -1903,7 +1903,7 @@ void LevelFile::WriteMultiwiniaOptions(TextWriter* _out)
   if (m_gameTypes != -1)
   {
     _out->printf("\tGameTypes\t");
-    _out->printf("%s ", g_app->m_multiwinia->s_gameBlueprints[m_gameTypes]->m_name);
+    _out->printf("%s ", g_app->m_universe->s_gameBlueprints[m_gameTypes]->m_name);
     _out->printf("\n");
   }
   /*  else

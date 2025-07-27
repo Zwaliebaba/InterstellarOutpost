@@ -8,8 +8,6 @@
 	#include <CoreFoundation/CoreFoundation.h>
 #endif
 
-#define MAX_UNICODE_LINE_LENGTH = 65536
-
 #ifdef TARGET_OS_MACOSX
 // convenience functions for converting between wchar_t and system-native CFStrings
 static CFStringRef WideCharsToCFString(const wchar_t *_wideChars)

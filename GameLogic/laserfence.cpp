@@ -223,7 +223,7 @@ float LaserFence::GetFenceFullHeight()
 
 bool LaserFence::IsInView()
 {
-  if (g_app->m_multiwinia->GameInGracePeriod())
+  if (g_app->m_universe->GameInGracePeriod())
     return true;
 
   return Building::IsInView();

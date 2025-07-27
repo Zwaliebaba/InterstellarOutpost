@@ -358,7 +358,7 @@ void GameCursor::RenderSelectionCircle()
 
 void GameCursor::RenderSelectedIcon(const char* filename)
 {
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
   int screenX = g_target->X();
   int screenY = g_target->Y();
@@ -403,7 +403,7 @@ void CalculateCenterOfSelectionIcon(float& CenterX, float& CenterY)
 
 void GameCursor::RenderSelectedUnitIcon(Entity* entity)
 {
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
   switch (entity->m_type)
   {
@@ -441,7 +441,7 @@ void RenderSprite(const char* filename, float scaleFactor)
 
 void GameCursor::RenderSelectedTaskIcon(Task* task)
 {
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
   char bmpFilename[256];
   sprintf(bmpFilename, "icons\\icon_%s.bmp", Task::GetTaskName(task->m_type));
@@ -684,7 +684,7 @@ void GameCursor::RenderTryingToEnterEffect()
 
 void GameCursor::RenderSelectedDGsIcon(int count)
 {
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
   RenderSelectedIcon("icons/icon_darwinian.bmp");
 
@@ -959,7 +959,7 @@ void GameCursor::RenderRing(const Vector3& CenterPos, float innerRadius, float o
 void GameCursor::RenderCyliner(const Vector3& CenterPos, float radius, float height, int numSteps, RGBAColour colour,
                                bool forceAttachToGround)
 {
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
   Vector3 groundPos = CenterPos;
   groundPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(CenterPos.x, CenterPos.z);

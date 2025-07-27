@@ -52,23 +52,4 @@ class DPadMovement : public Movement3D
     void Advance() override;
 };
 
-class AnalogMovement2D : public Movement2D
-{
-  ControlType move;
-  int sensitivity;
-
-  public:
-
-    void Advance() override;
-};
-
-class PriorityMovement2D : public Movement2D
-{
-  std::unique_ptr<Movement2D> first, second;
-
-  public:
-
-    void Advance() override;
-};
-
 #endif // INCLUDED_MOVEMENT2D_H

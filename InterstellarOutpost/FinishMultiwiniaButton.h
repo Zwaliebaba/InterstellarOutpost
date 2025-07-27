@@ -19,7 +19,7 @@ class FinishMultiwiniaButton : public BackPageButton
         int teamId = g_app->m_globalWorld->m_myTeamId;
         if (teamId != 255 && !lagged)
         {
-          if (g_app->m_multiwinia->m_teams[teamId].m_ready)
+          if (g_app->m_universe->m_teams[teamId].m_ready)
           {
             static_cast<GameMenuWindow*>(m_parent)->m_disconnectFromGame = true;
             g_app->m_clientToServer->RequestToggleReady(teamId);
@@ -47,11 +47,11 @@ class FinishSinglePlayerButton : public BackPageButton
 
     void MouseUp() override
     {
-      g_app->m_multiwinia->m_coopMode = false;
-      g_app->m_multiwinia->m_basicCratesOnly = false;
+      g_app->m_universe->m_coopMode = false;
+      g_app->m_universe->m_basicCratesOnly = false;
       g_app->m_clientToServer->ReliableSetTeamColour(-1);
       for (int i = 0; i < NUM_TEAMS; ++i)
-        g_app->m_multiwinia->m_teams[i].m_colourId = -1;
+        g_app->m_universe->m_teams[i].m_colourId = -1;
       BackPageButton::MouseUp();
 
       static_cast<GameMenuWindow*>(m_parent)->m_chatMessages.EmptyAndDelete();

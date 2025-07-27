@@ -15,7 +15,7 @@ class MapInfoButton : public ScrollingTextButton
       if (gameType == -1)
         gameType = static_cast<GameMenuWindow*>(m_parent)->m_highlightedGameType;
 
-      if (gameType >= 0 && gameType < Multiwinia::NumGameTypes)
+      if (gameType >= 0 && gameType < Universe::NumGameTypes)
       {
         if (!g_app->m_gameMenu->m_maps[gameType].ValidIndex(mapId))
           mapId = static_cast<GameMenuWindow*>(m_parent)->m_requestedMapId;

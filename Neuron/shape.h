@@ -82,9 +82,8 @@ class ShapeTriangle
 
 class ShapeFragment
 {
-  friend class ShapeExporter;
 
-  protected:
+protected:
     char* m_displayListName;
 
     void ParsePositionBlock(TextReader* in, unsigned int numPositions);

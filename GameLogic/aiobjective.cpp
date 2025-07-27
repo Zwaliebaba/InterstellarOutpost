@@ -219,7 +219,7 @@ void AIObjectiveMarker::Initialize(Building* _template)
 
 bool AIObjectiveMarker::Advance()
 {
-  if (!AIObjective::s_objectivesInitialized && g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (!AIObjective::s_objectivesInitialized && g_app->m_universe->m_gameType == Universe::GameTypeAssault)
     return false;
 
   if (!m_registered && m_objectiveId != -1)
@@ -262,7 +262,7 @@ bool AIObjectiveMarker::Advance()
 
   m_timer = 2.0;
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeRocketRiot)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeRocketRiot)
     AdvanceRocketRiot();
   else if (m_defenseMarker)
     AdvanceDefensive();
@@ -381,7 +381,7 @@ void AIObjectiveMarker::AdvanceRocketRiot()
     int teamId = m_id.GetTeamId();
     if (teamId == 255)
       return;
-    LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[teamId];
+    LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[teamId];
     auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
     if (rocket && rocket->m_state != EscapeRocket::StateLoading && target->m_id.GetTeamId() != teamId)

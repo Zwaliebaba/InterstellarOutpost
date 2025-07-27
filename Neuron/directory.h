@@ -166,13 +166,6 @@ class DirectoryData
     bool m_bool;                 // type 5
     char* m_void;                // type 6  
 
-#ifdef USE_FIXED
-#ifdef FLOAT_NUMERICS
-	float  m_fixed;                // type 7 (stored as raw float to guarantee memory representation)
-#elif defined(FIXED64_NUMERICS)
-	long long m_fixed;
-#endif
-#endif
     int m_voidLen;
 
     int* m_ints;				// type 8

@@ -1,25 +1,17 @@
 #include "pch.h"
-
 #include "shaman_interface.h"
+#include "ClientToServer.h"
 #include "app.h"
-#include "global_world.h"
+#include "entity.h"
+#include "input.h"
 #include "location.h"
 #include "renderer.h"
-#include "team.h"
-
-#include "ClientToServer.h"
-
-#include "input.h"
 #include "resource.h"
-#include "targetcursor.h"
-#include "text_renderer.h"
-
-#include "soundsystem.h"
-
-#include "entity.h"
-#include "portal.h"
 #include "shaman.h"
-#include "triffid.h"
+#include "soundsystem.h"
+#include "targetcursor.h"
+#include "team.h"
+#include "text_renderer.h"
 
 ShamanInterface::ShamanInterface()
   : m_visible(false),
@@ -205,9 +197,6 @@ void ShamanInterface::RenderEggs()
 
   int x = (g_app->m_renderer->ScreenW() / 2);
   int y = g_app->m_renderer->ScreenH() / 2;
-
-  int queueId = -1;
-  bool renderedCurrentSummon = false;
 
   auto iconCenter = Vector2(x, y);
 
@@ -417,7 +406,7 @@ int ShamanInterface::GetNumIcons() { return m_icons.Size(); }
 
 WorldObjectId ShamanInterface::GetShamanId() { return m_currentShamanId; }
 
-char* ShamanInterface::GetIconFileName(int _type)
+const char* ShamanInterface::GetIconFileName(int _type)
 {
   if (_type == -1 || _type == 255)
     return "shaman_special.bmp";
@@ -448,8 +437,6 @@ char* ShamanInterface::GetIconFileName(int _type)
   }
 }
 
-// ======================================================
-
 ShamanIcon::ShamanIcon(int _type)
   : m_iconId(-1),
     m_type(_type)
@@ -466,7 +453,7 @@ void ShamanIcon::SetPos(int _x, int _y)
 
 void ShamanIcon::Render(float _alpha)
 {
-  auto shaman = static_cast<Shaman*>(g_app->m_location->GetEntitySafe(g_app->m_shamanInterface->GetShamanId(), Entity::TypeShaman));
+  auto shaman = dynamic_cast<Shaman*>(g_app->m_location->GetEntitySafe(g_app->m_shamanInterface->GetShamanId(), Entity::TypeShaman));
   if (!shaman)
     return;
 
@@ -479,7 +466,6 @@ void ShamanIcon::Render(float _alpha)
   int x, y;
   g_app->m_shamanInterface->GetIconPos(m_iconId, &x, &y);
   auto iconCenter = Vector2(x, y);
-  //    Vector2 iconCenter = Vector2(m_screenPos.x, m_screenPos.y);
 
   glEnable(GL_TEXTURE_2D);
   glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("icons/shaman_shadow.bmp"));

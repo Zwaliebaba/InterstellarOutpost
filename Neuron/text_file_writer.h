@@ -39,17 +39,4 @@ class TextFileWriter : public TextWriter
     int printf(const char* fmt, ...) override;
 };
 
-class TextMemoryWriter : public TextWriter
-{
-  std::ostringstream m_stringStream;
-
-  public:
-    TextMemoryWriter();
-
-    operator bool() const override;
-    int printf(const char* _fmt, ...) override;
-
-    std::ostringstream* GetStream();
-};
-
 #endif

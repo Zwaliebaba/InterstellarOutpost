@@ -621,7 +621,7 @@ bool SpawnPoint::PopulationLocked()
 
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+    if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
     {
       if (g_app->m_location->m_levelFile->m_defenderPopulationCap != -1)
       {
@@ -1039,7 +1039,7 @@ float SpawnPoint::CalculateHandicap(int _teamId)
   if (s_numSpawnPoints[0] > 0)
     return 1.0;  // There are still some unoccupied spawn points on the level - no handicap
 
-  int handicap = g_app->m_multiwinia->GetGameOption("Handicap");
+  int handicap = g_app->m_universe->GetGameOption("Handicap");
   if (handicap == 0 || handicap == -1)
     return 1.0;
 
@@ -1110,7 +1110,7 @@ void SpawnPopulationLock::Initialize(Building* _template)
 bool SpawnPopulationLock::Advance()
 {
   //
-  // If this is Multiwinia and the map has specified a population cap,
+  // If this is Universe and the map has specified a population cap,
   // Dont bother updating and use that population cap instead.
 
   if (g_app->Multiplayer() && g_app->m_location->m_levelFile->m_populationCap != -1)

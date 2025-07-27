@@ -115,7 +115,7 @@ void Tank::Begin()
 
   team->RegisterSpecial(m_id);
 
-  if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle)
+  if (g_app->m_universe->m_gameType != Universe::GameTypeTankBattle)
     m_missileFired = true;
 }
 
@@ -379,7 +379,7 @@ void Tank::PrimaryFire()
 
     g_app->m_location->FireRocket(barrelEndPos - Vector3(0, 2, 0), target, m_id.GetTeamId(), 2.0f);
     m_attackTimer = m_stats[StatRate];
-    if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle)
+    if (g_app->m_universe->m_gameType != Universe::GameTypeTankBattle)
       m_attackTimer /= 4.0;
   }
 }
@@ -399,7 +399,7 @@ void Tank::DropMine()
 
     m_mineTimer = 1.0;
     m_attackTimer = m_stats[StatRate];
-    if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle)
+    if (g_app->m_universe->m_gameType != Universe::GameTypeTankBattle)
       m_attackTimer /= 4.0;
   }
 }
@@ -508,7 +508,7 @@ bool Tank::IsSelectable() { return true; }
 
 void Tank::RunAI(AI* _ai)
 {
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeTankBattle)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeTankBattle)
     RunTankBattleAI(_ai);
   else
     RunStandardAI(_ai);

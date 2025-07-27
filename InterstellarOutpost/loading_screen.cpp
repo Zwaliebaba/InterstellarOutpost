@@ -39,10 +39,6 @@ LoadingScreen::LoadingScreen()
   m_workQueue->Add(SetWorkingThreadProcessor);
 }
 
-#ifdef USE_DIRECT3D
-bool GeneratingMipmaps();
-#endif
-
 void LoadingScreen::RunJobs()
 {
   while (Job* j = TryDequeueJob())
@@ -250,20 +246,13 @@ void LoadingScreen::Render()
 {
   m_rendering = true;
 
-  bool transition = false;
-  //m_startTime = GetHighResTime();
-
   m_fadeOutLogo = false;
   if (m_initialLoad)
     m_fadeOutLogo = true;
 
   m_startFadeOutTime = 0.0;
 
-  while (!m_workQueue->Empty() || JobsToDo() || (g_app->m_requireSoundsLoaded && !g_app->m_soundsLoaded) || m_fadeOutLogo
-#ifdef USE_DIRECT3D
-    || GeneratingMipmaps()
-#endif
-  )
+  while (!m_workQueue->Empty() || JobsToDo() || (g_app->m_requireSoundsLoaded && !g_app->m_soundsLoaded) || m_fadeOutLogo)
   {
     UpdateAdvanceTime();
     float frameStartTime = GetHighResTime();

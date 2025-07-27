@@ -105,7 +105,7 @@ class GameTypeButton : public GameMenuButton
           main->m_clickGameType = m_gameType;
         }
 
-        MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[m_gameType];
+        MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[m_gameType];
         for (int i = 0; i < blueprint->m_params.Size(); ++i)
         {
           MultiwiniaGameParameter* param = blueprint->m_params[i];

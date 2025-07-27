@@ -701,7 +701,7 @@ UnicodeString Team::GetTeamName()
 
     if (m_teamType == TeamTypeCPU)
     {
-      if (g_app->m_multiwinia->GameOver())
+      if (g_app->m_universe->GameOver())
       {
         UnicodeString left = LANGUAGEPHRASE("teamtype_left");
         left.Trim();

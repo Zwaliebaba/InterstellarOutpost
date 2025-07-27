@@ -661,7 +661,7 @@ bool SolarPanel::Advance()
     fractionOccupied = static_cast<float>(GetNumPortsOccupied()) / static_cast<float>(GetNumPorts());
 
   if (m_startingTeam != 255 && m_id.GetTeamId() != 255 && m_startingTeam != m_id.GetTeamId() && GetNumPorts() > 0 && g_app->
-    m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+    m_universe->m_gameType == Universe::GameTypeAssault)
     m_ports.EmptyAndDelete();
 
   if (syncfrand(20.0f) <= fractionOccupied)

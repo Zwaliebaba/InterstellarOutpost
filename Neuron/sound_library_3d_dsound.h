@@ -25,9 +25,8 @@ class SoundLibrary3dDirectSound : public SoundLibrary3d
     void CommitChanges();					// Commits all pos/or/vel etc changes
     void AdvanceChannel(int _channel, int _frameNum);
     int GetNumFilters(int _channel);
-    void Verify();
 
-  public:
+public:
     SoundLibrary3dDirectSound();
     ~SoundLibrary3dDirectSound() override;
 

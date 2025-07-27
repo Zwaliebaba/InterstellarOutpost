@@ -73,7 +73,7 @@ void Authentication_LoadKey(char* _key, const char* _filename)
   }
   else
   {
-    DebugTrace("Failed to load AuthKey : '%s'\n", _filename);
+    DebugTrace("Failed to load AuthKey : '{}'\n", _filename);
     sprintf(_key, "authkey not found");
   }
 }
@@ -93,8 +93,7 @@ void Authentication_SetKey(const char* _key)
     s_authKey[i] = '\x0';
   }
 
-  DebugTrace("Authentication key set : ");
-  DebugTrace("'%s'\n", s_authKey);
+  DebugTrace("Authentication key set : '{}'\n", s_authKey);
 }
 
 bool Authentication_IsKeyFound()
@@ -113,7 +112,7 @@ void Authentication_GetKey(char* _key)
 void Authentication_SetHashToken(int _hashToken)
 {
   if (_hashToken != s_hashToken)
-    DebugTrace("Authentication HashToken set to %d\n", _hashToken);
+    DebugTrace("Authentication HashToken set to {}\n", _hashToken);
 
   s_hashToken = _hashToken;
 }
@@ -151,91 +150,6 @@ bool Authentication_IsDemoKey(const char* _key)
   return (strncmp(_key, "DEMO", 4) == 0);
 }
 
-static NetCallBackRetType AuthenticationThread(void* _args)
-{
-  int gameType = reinterpret_cast<int>(_args);
-
-#ifdef WAN_PLAY_ENABLED
-  //
-  // Every few seconds request the next key to be authenticated
-
-  while (true)
-  {
-    NetSleep(PERIOD_AUTHENTICATION_RETRY);
-
-    if (MetaServer_IsConnected())
-    {
-      char unknownKey[256];
-      char clientIp[256];
-      int keyId = -1;
-      bool unknownKeyFound = false;
-
-      //
-      // Look for a key that isnt yet authenticated
-
-      s_authResultsMutex.Lock();
-      for (int i = 0; i < s_authResults.Size(); ++i)
-      {
-        AuthenticationResult* authResult = s_authResults[i];
-        if (authResult->m_authResult == AuthenticationUnknown && authResult->m_numTries < 5)
-        {
-          strcpy(unknownKey, authResult->m_authKey);
-          strcpy(clientIp, authResult->m_ip);
-          keyId = authResult->m_keyId;
-          authResult->m_numTries++;
-          unknownKeyFound = true;
-          break;
-        }
-      }
-      s_authResultsMutex.Unlock();
-
-      //
-      // Check the key out
-
-      if (unknownKeyFound)
-      {
-        int basicResult = Authentication_SimpleKeyCheck(unknownKey, gameType);
-        if (basicResult < 0)
-        {
-          // The key is in the wrong format
-          Authentication_SetStatus(unknownKey, keyId, basicResult);
-          const char* resultString = Authentication_GetStatusString(basicResult);
-          DebugTrace("Key failed basic check : %s (result=%s)\n", unknownKey, resultString);
-        }
-        else if (Authentication_IsDemoKey(unknownKey))
-        {
-          // This is a demo key, and has passed the simple check
-          // Assume its valid from now on
-          Authentication_SetStatus(unknownKey, -1, AuthenticationAccepted);
-          DebugTrace("Auth Key accepted as DEMOKEY : %s\n", unknownKey);
-        }
-        else
-        {
-          // Request a proper auth check from the metaserver
-          Directory directory;
-          directory.SetName(NET_METASERVER_MESSAGE);
-          directory.CreateData(NET_METASERVER_COMMAND, NET_METASERVER_REQUEST_AUTH);
-          directory.CreateData(NET_METASERVER_AUTHKEY, unknownKey);
-          directory.CreateData(NET_METASERVER_AUTHKEYID, keyId);
-          directory.CreateData(NET_METASERVER_GAMENAME, APP_NAME);
-          directory.CreateData(NET_METASERVER_GAMEVERSION, APP_VERSION);
-
-          if (strcmp(clientIp, "unknown") != 0)
-            directory.CreateData(NET_METASERVER_IP, clientIp);
-
-          MetaServer_SendToMetaServer(&directory);
-
-          DebugTrace("Requesting authentication of key %s\n", unknownKey);
-        }
-      }
-    }
-  }
-
-#endif
-
-  return 0;
-}
-
 int Authentication_GetKeyId(const char* _key)
 {
   int result = 0;
@@ -255,53 +169,6 @@ int Authentication_GetKeyId(const char* _key)
   s_authResultsMutex.Unlock();
 
   return result;
-}
-
-void Authentication_RequestStatus(const char* _key, int _gameType, int _keyId, const char* _ip)
-{
-  //
-  // Does the key already exist in our list?
-
-  s_authResultsMutex.Lock();
-
-  AuthenticationResult* result = nullptr;
-
-  for (int i = 0; i < s_authResults.Size(); ++i)
-  {
-    AuthenticationResult* authResult = s_authResults[i];
-    if (strcmp(authResult->m_authKey, _key) == 0)
-    {
-      result = authResult;
-      break;
-    }
-  }
-
-  //
-  // Add the key to our list if required
-
-  if (!result)
-  {
-    result = new AuthenticationResult();
-    strcpy(result->m_authKey, _key);
-    result->m_keyId = _keyId;
-    if (_ip)
-      strcpy(result->m_ip, _ip);
-    else
-      strcpy(result->m_ip, "unknown");
-
-    s_authResults.PutData(result);
-  }
-
-  s_authResultsMutex.Unlock();
-
-  //
-  // Start the authorisation thread if required
-
-  if (!s_authThreadRunning)
-  {
-    s_authThreadRunning = true;
-    NetStartThread(AuthenticationThread, (void*)_gameType);
-  }
 }
 
 int Authentication_GetStatus(const char* _key)

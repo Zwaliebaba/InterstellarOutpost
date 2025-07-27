@@ -31,11 +31,11 @@
 #include "text_stream_readers.h"
 #include "trunkport.h"
 
-DArray<MultiwiniaGameBlueprint*> Multiwinia::s_gameBlueprints;
+DArray<MultiwiniaGameBlueprint*> Universe::s_gameBlueprints;
 
 static int s_numMultiwiniaZones = 0;
 
-Multiwinia::Multiwinia()
+Universe::Universe()
   : m_timer(0.0f),
     m_gameType(-1),
     m_winner(-1),
@@ -70,7 +70,7 @@ Multiwinia::Multiwinia()
   Reset();
 }
 
-Multiwinia::~Multiwinia() { s_gameBlueprints.EmptyAndDelete(); }
+Universe::~Universe() { s_gameBlueprints.EmptyAndDelete(); }
 
 static RGBAColour defaultColour[] = {
   RGBAColour(100, 255, 100), 	// Normally Green AI
@@ -121,7 +121,7 @@ static RGBAColour groupColours2[] = {
   RGBAColour(200, 200, 20)
 };
 
-void Multiwinia::Reset()
+void Universe::Reset()
 {
   for (int i = 0; i < NUM_TEAMS; i++)
   {
@@ -183,7 +183,7 @@ void Multiwinia::Reset()
   m_rocketStatusPanel = nullptr;
 }
 
-void Multiwinia::ResetLocation()
+void Universe::ResetLocation()
 {
   for (int i = 0; i < NUM_TEAMS; ++i)
     m_teams[i].m_colourId = -1;
@@ -214,7 +214,7 @@ void Multiwinia::ResetLocation()
   m_gracePeriodTimer = GRACE_TIME;
 }
 
-void Multiwinia::InitializeTeam(unsigned char _teamId, unsigned char _teamType, int _clientId)
+void Universe::InitializeTeam(unsigned char _teamId, unsigned char _teamType, int _clientId)
 {
   // One of these asserts fails for testbed games, but it seems harmless to ignore it
 #ifndef TESTBED_ENABLED
@@ -263,7 +263,7 @@ void Multiwinia::InitializeTeam(unsigned char _teamId, unsigned char _teamType, 
   }*/
 }
 
-void Multiwinia::LoadBlueprints()
+void Universe::LoadBlueprints()
 {
   //
   // Load game option blueprints
@@ -307,11 +307,11 @@ void Multiwinia::LoadBlueprints()
   delete in;
 }
 
-bool Multiwinia::GameInLobby() { return g_app->m_atMainMenu; }
+bool Universe::GameInLobby() { return g_app->m_atMainMenu; }
 
-bool Multiwinia::GameRunning() { return (!GameInLobby() && m_gameType != -1 && g_app->m_location); }
+bool Universe::GameRunning() { return (!GameInLobby() && m_gameType != -1 && g_app->m_location); }
 
-void Multiwinia::SetGameOptions(int _gameType, int* _params)
+void Universe::SetGameOptions(int _gameType, int* _params)
 {
   m_gameType = _gameType;
 
@@ -323,12 +323,12 @@ void Multiwinia::SetGameOptions(int _gameType, int* _params)
   GameOptionsChanged();
 }
 
-bool Multiwinia::ValidGameOption(int _optionIndex)
+bool Universe::ValidGameOption(int _optionIndex)
 {
   return s_gameBlueprints.ValidIndex(m_gameType) && s_gameBlueprints[m_gameType]->m_params.ValidIndex(_optionIndex);
 }
 
-void Multiwinia::SetGameOption(int _optionIndex, int _value)
+void Universe::SetGameOption(int _optionIndex, int _value)
 {
   ASSERT_TEXT(ValidGameOption( _optionIndex ), "Invalid game option %d for game type: %d\n", _optionIndex, m_gameType);
   m_params[_optionIndex] = _value;
@@ -336,7 +336,7 @@ void Multiwinia::SetGameOption(int _optionIndex, int _value)
   GameOptionsChanged();
 }
 
-void Multiwinia::GameOptionsChanged()
+void Universe::GameOptionsChanged()
 {
   int timeLimit = GetGameOption("TimeLimit");
   m_timeRemaining = -1;
@@ -344,7 +344,7 @@ void Multiwinia::GameOptionsChanged()
     m_timeRemaining = timeLimit * 60;
 }
 
-int Multiwinia::GetGameOption(const char* _name)
+int Universe::GetGameOption(const char* _name)
 {
   MultiwiniaGameBlueprint* blueprint = s_gameBlueprints[m_gameType];
   for (int i = 0; i < blueprint->m_params.Size(); ++i)
@@ -356,20 +356,20 @@ int Multiwinia::GetGameOption(const char* _name)
   return -1;
 }
 
-void Multiwinia::SetGameResearch(int* _research)
+void Universe::SetGameResearch(int* _research)
 {
   memcpy(g_app->m_globalWorld->m_research->m_researchLevel, _research, GlobalResearch::NumResearchItems * sizeof(int));
 
   memset(g_app->m_globalWorld->m_research->m_researchProgress, 0, GlobalResearch::NumResearchItems * sizeof(int));
 }
 
-void Multiwinia::AwardPoints(int _teamId, int _points)
+void Universe::AwardPoints(int _teamId, int _points)
 {
   if (!GameOver())
     m_teams[_teamId].m_score += _points;
 }
 
-void Multiwinia::AdvanceSkirmish()
+void Universe::AdvanceSkirmish()
 {
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_DOMINATION
@@ -527,7 +527,7 @@ void Multiwinia::AdvanceSkirmish()
 #endif
 }
 
-void Multiwinia::AdvanceKingOfTheHill()
+void Universe::AdvanceKingOfTheHill()
 {
 #ifdef INCLUDEGAMEMODE_KOTH
 
@@ -710,7 +710,7 @@ void Multiwinia::AdvanceKingOfTheHill()
 #endif
 }
 
-void Multiwinia::AdvanceChess()
+void Universe::AdvanceChess()
 {
   m_timer -= SERVER_ADVANCE_PERIOD;
   if (m_timer <= 0.0f)
@@ -723,7 +723,7 @@ void Multiwinia::AdvanceChess()
   }
 }
 
-void Multiwinia::AdvanceShaman()
+void Universe::AdvanceShaman()
 {
   if (!m_initialised)
   {
@@ -765,7 +765,7 @@ void Multiwinia::AdvanceShaman()
   }*/
 }
 
-void Multiwinia::AdvanceRocketRiot()
+void Universe::AdvanceRocketRiot()
 {
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_ROCKET
@@ -873,7 +873,7 @@ void Multiwinia::AdvanceRocketRiot()
 #endif
 }
 
-void Multiwinia::AdvanceTrunkPorts()
+void Universe::AdvanceTrunkPorts()
 {
 #ifndef MULTIWINIA_DEMOONLY
   m_reinforcementTimer -= SERVER_ADVANCE_PERIOD;
@@ -1094,7 +1094,7 @@ void Multiwinia::AdvanceTrunkPorts()
 #endif
 }
 
-void Multiwinia::AdvanceRetribution()
+void Universe::AdvanceRetribution()
 {
   for (int t = 0; t < NUM_TEAMS; ++t)
   {
@@ -1178,7 +1178,7 @@ void Multiwinia::AdvanceRetribution()
 
     */
 
-void Multiwinia::EnsureStartingStatue()
+void Universe::EnsureStartingStatue()
 {
   //
   // Count statues and statue spawn zones
@@ -1229,7 +1229,7 @@ void Multiwinia::EnsureStartingStatue()
   }
 }
 
-void Multiwinia::AdvanceCaptureStatue()
+void Universe::AdvanceCaptureStatue()
 {
 #ifdef INCLUDEGAMEMODE_CTS
 
@@ -1521,7 +1521,7 @@ void Multiwinia::AdvanceCaptureStatue()
 #endif
 }
 
-void Multiwinia::AdvanceTankBattle()
+void Universe::AdvanceTankBattle()
 {
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_TANKBATTLE
@@ -1599,7 +1599,7 @@ void Multiwinia::AdvanceTankBattle()
 #endif
 }
 
-void Multiwinia::AdvanceAssault()
+void Universe::AdvanceAssault()
 {
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_ASSAULT
@@ -1746,7 +1746,7 @@ void Multiwinia::AdvanceAssault()
 #endif
 }
 
-//void Multiwinia::AdvanceBlitkrieg()
+//void Universe::AdvanceBlitkrieg()
 //{
 //#ifndef MULTIWINIA_DEMOONLY
 //#ifdef INCLUDEGAMEMODE_BLITZ
@@ -2019,7 +2019,7 @@ bool DoesBlitzkriegRouteExist(int fromZoneId, int attackingTeamId, LList<int>& z
   return false;
 }
 
-void Multiwinia::AdvanceBlitkrieg()
+void Universe::AdvanceBlitkrieg()
 {
 #ifndef MULTIWINIA_DEMOONLY
 #ifdef INCLUDEGAMEMODE_BLITZ
@@ -2206,7 +2206,7 @@ void Multiwinia::AdvanceBlitkrieg()
 #endif
 }
 
-void Multiwinia::AdvanceGracePeriod()
+void Universe::AdvanceGracePeriod()
 {
   // If everyone is ready decrease the game timer
   // until we are out of the grace period
@@ -2267,7 +2267,7 @@ void Multiwinia::AdvanceGracePeriod()
     EnsureStartingStatue();
 }
 
-void Multiwinia::Advance()
+void Universe::Advance()
 {
   if (GameOver())
     return;
@@ -2433,9 +2433,9 @@ void Multiwinia::Advance()
   }
 }
 
-float Multiwinia::GetPreciseTimeRemaining() { return m_timeRemaining - (1.0 - m_timer); }
+float Universe::GetPreciseTimeRemaining() { return m_timeRemaining - (1.0 - m_timer); }
 
-bool Multiwinia::GameOver()
+bool Universe::GameOver()
 {
   if (!g_app->m_location)
     return false;
@@ -2450,7 +2450,7 @@ bool Multiwinia::GameOver()
       return false;
   }
 
-  if ( //m_gameType == Multiwinia::GameTypeShaman ||
+  if ( //m_gameType == Universe::GameTypeShaman ||
     m_gameType == GameTypeSkirmish || m_gameType == GameTypeTankBattle)
   {
     if (m_winner != -1)
@@ -2517,7 +2517,7 @@ bool Multiwinia::GameOver()
   return false;
 }
 
-void Multiwinia::RemoveTeams(int _clientId/*, int _reason */)
+void Universe::RemoveTeams(int _clientId/*, int _reason */)
 {
   for (int i = 0; i < NUM_TEAMS; ++i)
   {
@@ -2565,7 +2565,7 @@ void Multiwinia::RemoveTeams(int _clientId/*, int _reason */)
   }
 }
 
-void Multiwinia::EliminateTeam(int _teamId)
+void Universe::EliminateTeam(int _teamId)
 {
   m_eliminated[_teamId] = true;
   m_timeEliminated[_teamId] = GetNetworkTime();
@@ -2580,7 +2580,7 @@ void Multiwinia::EliminateTeam(int _teamId)
   g_app->m_location->SetCurrentMessage(msg);
 }
 
-int Multiwinia::CountDarwinians(int _teamId)
+int Universe::CountDarwinians(int _teamId)
 {
   Team* team = g_app->m_location->m_teams[_teamId];
 
@@ -2608,7 +2608,7 @@ int CountSpawnPoints()
   return totalSpawnPoints;
 }
 
-bool Multiwinia::IsEliminated(int _teamId)
+bool Universe::IsEliminated(int _teamId)
 {
   Team* team = g_app->m_location->m_teams[_teamId];
 
@@ -2631,7 +2631,7 @@ bool Multiwinia::IsEliminated(int _teamId)
   return false;
 }
 
-void Multiwinia::RecordDefenseTime(float _time, int _teamId)
+void Universe::RecordDefenseTime(float _time, int _teamId)
 {
   if (m_pulseTimer == -1.0f)
     m_pulseTimer = _time;
@@ -2645,7 +2645,7 @@ void Multiwinia::RecordDefenseTime(float _time, int _teamId)
   m_timeRecords[_teamId] = _time;
 }
 
-int Multiwinia::GetMaxPointsAvail()
+int Universe::GetMaxPointsAvail()
 {
   switch (m_gameType)
   {
@@ -2656,7 +2656,7 @@ int Multiwinia::GetMaxPointsAvail()
   return 0;
 }
 
-bool Multiwinia::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBytes)
+bool Universe::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBytes)
 {
   size_t bufferWChars = bufferBytes / sizeof(wchar_t);
   int teamIndex = _teamId;
@@ -2930,9 +2930,9 @@ bool Multiwinia::GetScoreLine(int _teamId, wchar_t* _statusLine, size_t bufferBy
   return true;
 }
 
-bool Multiwinia::GameInGracePeriod() { return (m_gracePeriodTimer > 0.0f); }
+bool Universe::GameInGracePeriod() { return (m_gracePeriodTimer > 0.0f); }
 
-void Multiwinia::Render()
+void Universe::Render()
 {
   if (g_app->m_hideInterface)
     return;
@@ -3466,7 +3466,7 @@ void Multiwinia::Render()
   //
   // Render time limit if applicable
 
-  if (m_timeRemaining > 0 && !g_app->m_multiwinia->GameInGracePeriod())
+  if (m_timeRemaining > 0 && !g_app->m_universe->GameInGracePeriod())
   {
     int minutesRemaining = m_timeRemaining / 60;
     int secondsRemaining = m_timeRemaining % 60;
@@ -3888,7 +3888,7 @@ void Multiwinia::Render()
   END_PROFILE("Multiawinia::Render");
 }
 
-void Multiwinia::RenderRocketStatusPanel()
+void Universe::RenderRocketStatusPanel()
 {
   if (!m_rocketStatusPanel)
     m_rocketStatusPanel = new RocketStatusPanel();
@@ -3900,7 +3900,7 @@ void Multiwinia::RenderRocketStatusPanel()
   m_rocketStatusPanel->Render();
 }
 
-void Multiwinia::RenderOverlay_GracePeriod()
+void Universe::RenderOverlay_GracePeriod()
 {
   //glColor4f( 1.0f, 1.0f, 1.0f, 0.0f );
   //g_gameFont.SetRenderOutline(true);
@@ -3976,7 +3976,7 @@ void Multiwinia::RenderOverlay_GracePeriod()
   g_titleFont.DrawText2DCenter(xPos, yPos, fontSize, statusMsg);
 }
 
-int Multiwinia::GetNumHumanTeams() const
+int Universe::GetNumHumanTeams() const
 {
   int result = 0;
   for (int i = 0; i < NUM_TEAMS; i++)
@@ -3987,7 +3987,7 @@ int Multiwinia::GetNumHumanTeams() const
   return result;
 }
 
-int Multiwinia::GetNumCpuTeams() const
+int Universe::GetNumCpuTeams() const
 {
   int result = 0;
   for (int i = 0; i < NUM_TEAMS; i++)
@@ -3998,14 +3998,14 @@ int Multiwinia::GetNumCpuTeams() const
   return result;
 }
 
-std::string Multiwinia::GameTypeString(int _gameType)
+std::string Universe::GameTypeString(int _gameType)
 {
   if (s_gameBlueprints.ValidIndex(_gameType))
     return s_gameBlueprints[_gameType]->GetName();
   return "multiwinia_gametype_unknown";
 }
 
-void Multiwinia::DeclareWinner(int _teamId)
+void Universe::DeclareWinner(int _teamId)
 {
   g_app->m_clientToServer->SendTeamScores(_teamId);
 
@@ -4031,19 +4031,19 @@ void Multiwinia::DeclareWinner(int _teamId)
   }
 }
 
-void Multiwinia::ZeroScores()
+void Universe::ZeroScores()
 {
   for (int i = 0; i < NUM_TEAMS; i++)
     m_teams[i].m_score = 0;
 }
 
-void Multiwinia::BackupScores()
+void Universe::BackupScores()
 {
   for (int i = 0; i < NUM_TEAMS; i++)
     m_teams[i].m_prevScore = m_teams[i].m_score;
 }
 
-void Multiwinia::SetTeamColour(int _teamId, int _colourId)
+void Universe::SetTeamColour(int _teamId, int _colourId)
 {
   bool taken = false;
   if (_colourId == -1)
@@ -4095,15 +4095,15 @@ void Multiwinia::SetTeamColour(int _teamId, int _colourId)
     m_teams[_teamId].m_colourId = _colourId;
 }
 
-int Multiwinia::GetCPUColour()
+int Universe::GetCPUColour()
 {
   bool taken[MULTIWINIA_NUM_TEAMCOLOURS / 2];
   memset(taken, false, sizeof(bool) * MULTIWINIA_NUM_TEAMCOLOURS / 2);
   for (int i = 0; i < NUM_TEAMS; ++i)
   {
-    if (g_app->m_multiwinia->m_teams[i].m_colourId != -1 && g_app->m_multiwinia->m_teams[i].m_colourId < MULTIWINIA_NUM_TEAMCOLOURS
+    if (g_app->m_universe->m_teams[i].m_colourId != -1 && g_app->m_universe->m_teams[i].m_colourId < MULTIWINIA_NUM_TEAMCOLOURS
       / 2)
-      taken[g_app->m_multiwinia->m_teams[i].m_colourId] = true;
+      taken[g_app->m_universe->m_teams[i].m_colourId] = true;
   }
 
   int id = syncrand() % (MULTIWINIA_NUM_TEAMCOLOURS / 2);
@@ -4113,7 +4113,7 @@ int Multiwinia::GetCPUColour()
   return id;
 }
 
-int Multiwinia::GetNextAvailableColour()
+int Universe::GetNextAvailableColour()
 {
   for (int i = 0; i < MULTIWINIA_NUM_TEAMCOLOURS; ++i)
   {
@@ -4124,7 +4124,7 @@ int Multiwinia::GetNextAvailableColour()
   return -1;
 }
 
-int Multiwinia::IsColourTaken(int _colourId)
+int Universe::IsColourTaken(int _colourId)
 {
   int numTeams = 0;
   for (int i = 0; i < NUM_TEAMS; ++i)
@@ -4138,7 +4138,7 @@ int Multiwinia::IsColourTaken(int _colourId)
   return numTeams;
 }
 
-bool Multiwinia::IsValidCoopColour(int _colourId)
+bool Universe::IsValidCoopColour(int _colourId)
 {
   int numColoursTaken = 0;
   int numOnThisColour = 0;
@@ -4159,11 +4159,11 @@ bool Multiwinia::IsValidCoopColour(int _colourId)
   return true;
 }
 
-RGBAColour Multiwinia::GetDefaultTeamColour(int _teamId) { return defaultColour[_teamId]; }
+RGBAColour Universe::GetDefaultTeamColour(int _teamId) { return defaultColour[_teamId]; }
 
-RGBAColour Multiwinia::GetColour(int _colourId) { return teamColours[_colourId]; }
+RGBAColour Universe::GetColour(int _colourId) { return teamColours[_colourId]; }
 
-RGBAColour Multiwinia::GetGroupColour(int _memberId, int _colourId)
+RGBAColour Universe::GetGroupColour(int _memberId, int _colourId)
 {
   if (_colourId == -1)
     return RGBAColour(0.6f, 0.6f, 0.6f, 1.0f);
@@ -4172,13 +4172,13 @@ RGBAColour Multiwinia::GetGroupColour(int _memberId, int _colourId)
   return groupColours2[_colourId];
 }
 
-void Multiwinia::SaveIFrame(int _clientId, IFrame* _iframe)
+void Universe::SaveIFrame(int _clientId, IFrame* _iframe)
 {
   for (int i = 0; i < NUM_TEAMS; i++)
   {
     if (m_teams[i].m_clientId == _clientId)
     {
-      DebugTrace("Multiwinia: Captured IFrame from client %d\n", _clientId);
+      DebugTrace("Universe: Captured IFrame from client %d\n", _clientId);
       m_teams[i].m_iframe = _iframe;
       break;
     }
@@ -4226,17 +4226,17 @@ const char* MultiwiniaGameBlueprint::GetDifficulty(int _type)
 {
   switch (_type)
   {
-    case Multiwinia::GameTypeSkirmish:
-    case Multiwinia::GameTypeKingOfTheHill:
+    case Universe::GameTypeSkirmish:
+    case Universe::GameTypeKingOfTheHill:
       return "multiwinia_complexity_basic";
 
-    case Multiwinia::GameTypeCaptureTheStatue:
-    case Multiwinia::GameTypeTankBattle:
-    case Multiwinia::GameTypeAssault:
+    case Universe::GameTypeCaptureTheStatue:
+    case Universe::GameTypeTankBattle:
+    case Universe::GameTypeAssault:
       return "multiwinia_complexity_intermediate";
 
-    case Multiwinia::GameTypeRocketRiot:
-    case Multiwinia::GameTypeBlitzkreig:
+    case Universe::GameTypeRocketRiot:
+    case Universe::GameTypeBlitzkreig:
       return "multiwinia_complexity_advanced";
   }
   return "multiwinia_complexity_basic";

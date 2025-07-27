@@ -59,20 +59,3 @@ bool NetEvent::Wait(float _timeToWait /* milliseconds */)
 
 // --- NetSemaphore
 
-NetSemaphore::NetSemaphore(int _initialValue) { m_semaphore = CreateSemaphore(nullptr, _initialValue, MAXLONG, nullptr); }
-
-NetSemaphore::~NetSemaphore() { CloseHandle(m_semaphore); }
-
-void NetSemaphore::Signal() { ReleaseSemaphore(m_semaphore, 1, nullptr); }
-
-bool NetSemaphore::Wait(float _timeToWait /* milliseconds */)
-{
-  DWORD waitTime;
-
-  if (_timeToWait < 0.0)
-    waitTime = INFINITE;
-  else
-    waitTime = _timeToWait;
-
-  return WaitForSingleObject(m_semaphore, waitTime) == WAIT_OBJECT_0;
-}

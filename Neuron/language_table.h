@@ -92,7 +92,6 @@ LList<UnicodeString*>* WordWrapText(const UnicodeString& _string, float _linewid
 
 #define LANGUAGEPHRASE(x)       g_app->m_langTable->LookupPhrase(x)
 #define ISLANGUAGEPHRASE(x)     g_app->m_langTable->DoesPhraseExist(x)
-#define ISLANGUAGEPHRASE_ANY(x) g_app->m_langTable->DoesPhraseExist(x)
 
 #define RAWLANGUAGEPHRASE(x)           g_app->m_langTable->RawLookupPhrase(x)
 //#define MOODYLANGUAGEPHRASE(x,y)       g_app->m_langTable->RawLookupPhrase((x),(y))

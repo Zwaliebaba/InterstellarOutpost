@@ -11,7 +11,6 @@
 #include "shape.h"
 #include "sound_stream_decoder.h"
 #include "soundsystem.h"
-#include "Triangle.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
@@ -129,10 +128,9 @@ Resource::TextureInfo* Resource::ProcessBmp(BitmapRGBA& _bmp, int _flags)
   if (_flags & WithAlpha)
     _bmp.ConvertColourToAlpha();
 
-  bool withMipmaps = (_flags & WithMipmaps) != 0;
   bool withCompression = (_flags & WithCompression) != 0;
 
-  return new TextureInfo(_bmp.ConvertToTextureAsync(withMipmaps, withCompression), _bmp.m_width, _bmp.m_height);
+  return new TextureInfo(_bmp.ConvertToTextureAsync(withCompression), _bmp.m_width, _bmp.m_height);
 }
 
 int Resource::GetTextureWithFlags(const char* _name, int _flags)
@@ -192,11 +190,10 @@ int Resource::GetTextureWithFlags(const char* _name, int _flags)
 
 int Resource::GetTexture(const char* _name, bool _mipMapping, bool _masked, bool _compressed)
 {
-  return GetTextureWithFlags(
-    _name, (_mipMapping ? WithMipmaps : 0) | (_masked ? WithMask : 0) | (_compressed ? WithCompression : 0));
+  return GetTextureWithFlags(_name, (_masked ? WithMask : 0) | (_compressed ? WithCompression : 0));
 }
 
-int Resource::GetTextureWithAlpha(const char* _name) { return GetTextureWithFlags(_name, WithAlpha | WithMipmaps); }
+int Resource::GetTextureWithAlpha(const char* _name) { return GetTextureWithFlags(_name, WithAlpha); }
 
 bool Resource::GetTextureInfo(const char* _name, int& _width, int& _height)
 {
@@ -530,7 +527,6 @@ void Resource::DeleteDisplayList(const char* _name)
 
 void Resource::FlushOpenGlState()
 {
-#if 1 // Try to catch crash on shutdown bug
   // Tell OpenGL to delete the textures
   for (auto i = m_textures.begin(); i != m_textures.end(); ++i)
   {
@@ -541,8 +537,6 @@ void Resource::FlushOpenGlState()
   }
 
   m_textures.clear();
-
-#endif
 
   // Tell all the shapes to delete the display list
   for (int i = 0; i < m_shapes.Size(); ++i)

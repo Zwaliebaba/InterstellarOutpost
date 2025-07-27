@@ -1,13 +1,10 @@
-/* Represents one connection to one client. Server is expected to have a list of these. */
+#pragma once
 
-#ifndef _SERVERTOCLIENT_H
-#define _SERVERTOCLIENT_H
 #include "unicode_string.h"
 
 class NetSocketSession;
 class NetSocketListener;
 class FTPManager;
-class IQNetPlayer;
 class Directory;
 
 #include "darray.h"
@@ -51,5 +48,3 @@ class ServerToClient
 
     FTPManager* GetFTPManager();
 };
-
-#endif

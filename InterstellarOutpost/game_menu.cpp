@@ -110,16 +110,16 @@ void PlayerNameString::Set(const UnicodeString& _x)
 
 void GameTypeToCaption(int _gameType, char* _dest)
 {
-  if (Multiwinia::s_gameBlueprints.ValidIndex(_gameType))
-    sprintf(_dest, Multiwinia::s_gameBlueprints[_gameType]->GetName());
+  if (Universe::s_gameBlueprints.ValidIndex(_gameType))
+    sprintf(_dest, Universe::s_gameBlueprints[_gameType]->GetName());
   else
     sprintf(_dest, "");
 }
 
 void GameTypeToShortCaption(int _gameType, char* _dest)
 {
-  if (Multiwinia::s_gameBlueprints.ValidIndex(_gameType))
-    sprintf(_dest, "multiwinia_gametypeshort_%s", Multiwinia::s_gameBlueprints[_gameType]->m_name);
+  if (Universe::s_gameBlueprints.ValidIndex(_gameType))
+    sprintf(_dest, "multiwinia_gametypeshort_%s", Universe::s_gameBlueprints[_gameType]->m_name);
   else
     GameTypeToCaption(_gameType, _dest);
 }
@@ -382,7 +382,7 @@ int GetTimeOption()
   int gameType = main->m_gameType;
   if (main->m_settingUpCustomGame)
     gameType = main->m_customGameType;
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[gameType];
+  MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[gameType];
   for (int i = 0; i < blueprint->m_params.Size(); ++i)
   {
     if (stricmp(blueprint->m_params[i]->m_name, "TimeLimit") == 0)
@@ -473,7 +473,7 @@ void GameMenu::CreateMenu()
   RemoveAllWindows();
 
   // create the actual menu window
-  g_app->m_multiwinia->Reset();
+  g_app->m_universe->Reset();
   EclRegisterWindow(new GameMenuWindow());
 
   // set the camera to a position with a good view of the internet
@@ -516,9 +516,9 @@ bool GameMenu::AddMap(TextReader* _in, const char* _filename)
         while (_in->TokenAvailable())
         {
           char* type = _in->GetNextToken();
-          for (int j = 0; j < Multiwinia::s_gameBlueprints.Size(); ++j)
+          for (int j = 0; j < Universe::s_gameBlueprints.Size(); ++j)
           {
-            if (strcmp(type, Multiwinia::s_gameBlueprints[j]->m_name) == 0)
+            if (strcmp(type, Universe::s_gameBlueprints[j]->m_name) == 0)
             {
               m_maps[j].PutData(md);
               md->m_gameTypes[j] = true;
@@ -593,7 +593,7 @@ void GameMenu::CreateMapList()
   // bubble sort maps into order
   // Num players first, then difficulty
 
-  for (int gameType = 0; gameType < Multiwinia::s_gameBlueprints.Size(); ++gameType)
+  for (int gameType = 0; gameType < Universe::s_gameBlueprints.Size(); ++gameType)
   {
     for (int n = 0; n < m_maps[gameType].Size(); ++n)
     {

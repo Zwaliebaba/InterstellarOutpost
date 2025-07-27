@@ -65,7 +65,7 @@
 
 #define TARGET_FRAME_RATE_INCREMENT 0.25
 
-static void Finalise();
+static void Finalize();
 
 float g_gameTime = 0.0;
 float g_advanceTime;
@@ -139,7 +139,7 @@ bool HandleCommonConditions()
 
   if (g_app->m_requestQuit)
   {
-    Finalise();
+    Finalize();
     exit(0);
   }
 
@@ -193,7 +193,6 @@ void LocationGameLoop()
   bool iAmAServer = (g_app->m_server != nullptr);
 
   float nextIAmAliveMessage = GetHighResTime();
-  float lastRenderTime = GetHighResTime();
 
   TeamControls teamControls;
 
@@ -289,9 +288,9 @@ void LocationGameLoop()
 
       g_app->m_clientToServer->AdvanceAndCatchUp();
 
-      if (g_app->m_multiwinia->m_resetLevel)
+      if (g_app->m_universe->m_resetLevel)
       {
-        g_app->m_multiwinia->ResetLocation();
+        g_app->m_universe->ResetLocation();
         multiwiniaCam = false;
       }
 
@@ -485,8 +484,6 @@ void Initialize()
   g_systemInfo = new SystemInfo;
   InitializeHighResTime();
 
-  float startInit = GetHighResTime();
-
   g_eventHandler = new W32EventHandler();
   g_loadingScreen = new LoadingScreen();
 
@@ -499,23 +496,10 @@ void Initialize()
   EntityBlueprint::Initialize();
   g_windowManager->HideMousePointer();
 
-  //
-  // Start on a specific level if the prefs file tells us to
-
-  const char* startMap = g_prefsManager->GetString("StartMap");
-  if (startMap)
-  {
-    g_app->m_requestedLocationId = g_app->m_globalWorld->GetLocationId(startMap);
-    GlobalLocation* gloc = g_app->m_globalWorld->GetLocation(g_app->m_requestedLocationId);
-    ASSERT_TEXT(gloc, "Couldn't find location %s", startMap);
-    strcpy(g_app->m_requestedMap, gloc->m_mapFilename);
-    strcpy(g_app->m_requestedMission, gloc->m_missionFilename);
-  }
-
   g_app->m_renderer->SetOpenGLState();
 }
 
-void Finalise()
+void Finalize()
 {
   if (g_app->m_clientToServer)
     g_app->m_clientToServer->ClientLeave();
@@ -568,26 +552,20 @@ void Finalise()
 
 bool IsFirsttimeSequencing() { return g_RenderingFirstTimeBL; }
 
-void RequestBootloaderSequence() { g_RenderingFirstTimeBL = true; }
-
 static void DoEnterLocation()
 {
   // If we're in Darwinia mode, we should start the network now.
-  // In Multiwinia mode, we have already started the network much earlier than this.
+  // In Universe mode, we have already started the network much earlier than this.
   if (!g_app->Multiplayer())
   {
     if (!g_app->StartSinglePlayerServer())
       return;
   }
 
-  bool iAmAServer = g_app->m_server != nullptr;
-
   //
   // Start new task manager
 
   TaskManagerInterface::CreateTaskManager();
-
-  float t = GetHighResTime();
 
   WorldObjectId::ResetUniqueIdSeed();
   bool loadingNew = true;
@@ -595,14 +573,8 @@ static void DoEnterLocation()
 
   g_app->m_locationInput = new LocationInput();
 
-#if defined(PERMITTED_MAPS)
-    bool mapPermitted = g_app->IsMapPermitted( LevelFile::CalculeCRC( g_app->m_requestedMap ) );
-#endif
-
   if (loadingNew)
     g_app->m_location->Init(g_app->m_requestedMission, g_app->m_requestedMap);
-
-  DebugTrace("Location Init: %f seconds\n", GetHighResTime() - t);
 
   GunTurret::SetupTeamShapes();
 
@@ -646,12 +618,6 @@ void EnterLocation()
 
 void EnterGlobalWorld()
 {
-  if (g_app->m_gameMode == App::GameModePrologue && !g_app->m_script->IsRunningScript())
-  {
-    // the only time you should see the world in prologue is during the cutscene
-    g_app->m_atMainMenu = true;
-  }
-
   // Put the camera in a sensible place
   g_app->m_camera->SetDebugMode(Camera::DebugModeAuto);
   g_app->m_camera->RequestMode(Camera::ModeSphereWorld);
@@ -668,9 +634,10 @@ void MainMenuLoop()
 
     g_app->m_renderer->Render();
     g_app->m_userInput->Advance();
-    //g_app->m_camera->Advance();  
+
     if (g_app->m_soundSystem->IsInitialized())
       g_app->m_soundSystem->Advance();
+
     HandleCommonConditions();
 
     if (!g_app->m_gameMenu->m_menuCreated)
@@ -690,7 +657,6 @@ void MainMenuLoop()
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "MultiwiniaInterface LobbyAmbience");
   g_app->m_gameMenu->DestroyMenu();
   g_app->m_requireSoundsLoaded = true;
-  CHECK_OPENGL_STATE();
 }
 
 void AppMain()
@@ -708,7 +674,7 @@ void AppMain()
       MainMenuLoop();
     else if (g_app->m_requestedLocationId != -1)
       EnterLocation();
-    else // Not in location
+    else 
       EnterGlobalWorld();
 
     g_inputManager->Advance();

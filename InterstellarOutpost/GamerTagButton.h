@@ -40,7 +40,7 @@ class GamertagButton : public GameMenuButton
         highlighted = true;
 
       UpdateButtonHighlight();
-      LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_teamId];
+      LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_teamId];
       if (lobbyTeam->m_teamName != UnicodeString())
       {
         m_caption = lobbyTeam->m_teamName;
@@ -93,7 +93,7 @@ class GamertagButton : public GameMenuButton
 
       RGBAColour white(255, 255, 255, 255);
       RGBAColour col = lobbyTeam->m_colour;
-      if ( /*(g_app->m_multiwinia->m_coopMode || gmw->m_gameType == Multiwinia::GameTypeAssault ) &&*/
+      if ( /*(g_app->m_universe->m_coopMode || gmw->m_gameType == Universe::GameTypeAssault ) &&*/
         lobbyTeam->m_colourId == -1)
         glColor4f(0.7f, 0.7f, 0.7f, 1.0f);
       else

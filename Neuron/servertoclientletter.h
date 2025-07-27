@@ -5,8 +5,6 @@
 #include "vector3.h"
 #include "worldobject.h"
 
-#define SERVERTOCLIENTLETTER_BYTESTREAMSIZE	1024
-
 // ****************************************************************************
 //  Class ServerToClientLetter
 // ****************************************************************************

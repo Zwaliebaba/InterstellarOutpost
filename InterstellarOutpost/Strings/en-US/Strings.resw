@@ -1243,7 +1243,7 @@
     <value>(multiple files selected)</value>
   </data>
   <data name="dialog_multiwinia" xml:space="preserve">
-    <value>Multiwinia</value>
+    <value>Universe</value>
   </data>
   <data name="dialog_name" xml:space="preserve">
     <value>Name:</value>
@@ -2038,7 +2038,7 @@
     <value>Survival of the flattest</value>
   </data>
   <data name="logitech_logo" xml:space="preserve">
-    <value>Multiwinia</value>
+    <value>Universe</value>
   </data>
   <data name="logitech_num_DG" xml:space="preserve">
     <value>Multiwinians selected:</value>
@@ -2158,7 +2158,7 @@
     <value>The Bloody Shrine</value>
   </data>
   <data name="mp_cts_2p_3_description" xml:space="preserve">
-    <value>This entire meadow was once filled with trees, until they were destroyed by the war, a scene repeated numerous times all over Multiwinia</value>
+    <value>This entire meadow was once filled with trees, until they were destroyed by the war, a scene repeated numerous times all over Universe</value>
   </data>
   <data name="mp_cts_2p_3_name" xml:space="preserve">
     <value>Price of War</value>
@@ -2176,7 +2176,7 @@
     <value>Melting Pot</value>
   </data>
   <data name="mp_cts_3P_2_description" xml:space="preserve">
-    <value>When the Virus infected the very trees of Multiwinia, they became twisted and dangerous things, filled with the same thirst for souls that consumes the Soul Destroyers</value>
+    <value>When the Virus infected the very trees of Universe, they became twisted and dangerous things, filled with the same thirst for souls that consumes the Soul Destroyers</value>
   </data>
   <data name="mp_cts_3P_2_name" xml:space="preserve">
     <value>The Tortured Expanse</value>
@@ -2830,13 +2830,13 @@
     <value>*A CPUs beaten</value>
   </data>
   <data name="multiwinia_leaderboards_cpu_title" xml:space="preserve">
-    <value>Multiwinia (CPU)</value>
+    <value>Universe (CPU)</value>
   </data>
   <data name="multiwinia_leaderboards_mpn_title" xml:space="preserve">
-    <value>Multiwinia (standard)</value>
+    <value>Universe (standard)</value>
   </data>
   <data name="multiwinia_leaderboards_mpr_title" xml:space="preserve">
-    <value>Multiwinia (ranked)</value>
+    <value>Universe (ranked)</value>
   </data>
   <data name="multiwinia_leaderboards_mp_extra0" xml:space="preserve">
     <value>Kills: *K</value>
@@ -3172,7 +3172,7 @@
     <value>Unlock Full Game</value>
   </data>
   <data name="multiwinia_menu_versuscpu" xml:space="preserve">
-    <value>Multiwinia Versus CPU</value>
+    <value>Universe Versus CPU</value>
   </data>
   <data name="multiwinia_menu_views" xml:space="preserve">
     <value>View</value>

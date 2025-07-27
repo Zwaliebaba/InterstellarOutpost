@@ -36,8 +36,7 @@ class Matrix33
     const Matrix33& FastRotateAround(const Vector3& _norm, float _angle);
 
     const Matrix33& Invert();
-    //x = dive, y = yaw, z = roll
-    void DecomposeToYDR(float* _y, float* _d, float* _r) const;
+
     void SetToIdentity();
     void Normalise();
 

@@ -794,15 +794,6 @@ int SoundLibrary3dDirectSound::GetNumFilters(int _channel)
   return numFilters;
 }
 
-void SoundLibrary3dDirectSound::Verify()
-{
-  for (int i = 0; i < m_numChannels; ++i)
-  {
-    int numFilters = GetNumFilters(i);
-    DEBUG_ASSERT(numFilters <= 1);
-  }
-}
-
 void SoundLibrary3dDirectSound::Advance()
 {
   //	Verify();

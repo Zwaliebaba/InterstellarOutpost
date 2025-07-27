@@ -14,9 +14,9 @@ class GameTypeImageButton : public DarwiniaButton
         gameType = parent->m_highlightedGameType;
 
       char filename[256];
-      if (Multiwinia::s_gameBlueprints.ValidIndex(gameType))
+      if (Universe::s_gameBlueprints.ValidIndex(gameType))
       {
-        sprintf(filename, "mwhelp/mode_%s." TEXTURE_EXTENSION, Multiwinia::s_gameBlueprints[gameType]->m_name);
+        sprintf(filename, "mwhelp/mode_%s." TEXTURE_EXTENSION, Universe::s_gameBlueprints[gameType]->m_name);
         strlwr(filename);
       }
       else if (gameType == GAMETYPE_PROLOGUE)

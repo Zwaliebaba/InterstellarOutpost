@@ -188,7 +188,7 @@ bool Darwinian::SearchForNewTask()
         newTargetFound = SearchForCrates();
       if (!newTargetFound)
         newTargetFound = SearchForArmour();
-      if (!newTargetFound && g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+      if (!newTargetFound && g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
         newTargetFound = SearchForFlags();
       if (!newTargetFound)
         newTargetFound = SearchForOfficers();
@@ -452,7 +452,7 @@ bool Darwinian::Advance(Unit* _unit)
       m_paralyzeTimer = -1.0;
   }
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault && !m_dead)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault && !m_dead)
   {
     if (PulseWave::s_pulseWave)
     {
@@ -559,7 +559,7 @@ bool Darwinian::AdvanceIdle()
   //
   // Count down a seperate idle timer.
   // If that timer hits zero, start looking for something
-  // useful to do. (Only in Multiwinia)
+  // useful to do. (Only in Universe)
 
   if (g_app->Multiplayer())
   {
@@ -4608,7 +4608,7 @@ void Darwinian::Render(float _predictionTime, float _highDetail)
   //if( m_id.GetTeamId() >= 0 &&
   //    m_id.GetTeamId() < NUM_TEAMS ) 
   //{
-  //    int elimTimer = g_app->m_multiwinia->m_eliminationTimer[ m_id.GetTeamId() ];
+  //    int elimTimer = g_app->m_universe->m_eliminationTimer[ m_id.GetTeamId() ];
   //
   //    if( elimTimer != -1 && elimTimer < 30 )
   //    {

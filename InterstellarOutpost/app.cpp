@@ -1,7 +1,5 @@
 #include "pch.h"
 #include "app.h"
-
-#include <algorithm>
 #include "attract.h"
 #include "authentication.h"
 #include "camera.h"
@@ -16,9 +14,6 @@
 #include "location.h"
 #include "location_input.h"
 #include "markersystem.h"
-#include "matchmaker.h"
-#include "metaserver.h"
-#include "metaserver_defines.h"
 #include "multiwinia.h"
 #include "net_lib.h"
 #include "particle_system.h"
@@ -86,7 +81,7 @@ App::App()
     m_atMainMenu(true),
     m_gameMenu(nullptr),
     m_gameMode(GameModeNone),
-    m_multiwinia(nullptr),
+    m_universe(nullptr),
     m_shamanInterface(nullptr),
     m_hideInterface(false),
 #ifdef BENCHMARK_AND_FTP
@@ -120,7 +115,8 @@ App::App()
     m_spectator = true;
 #endif
 
-  g_loadingScreen->m_workQueue->Add(&App::Initialize, this);
+  Initialize();
+  //g_loadingScreen->m_workQueue->Add(&App::Initialize, this);
 
   // Need to serialise the loading of the sounds on PC 
   // Can't unrar too files at once (unrar not thread safe, regrettably)
@@ -133,7 +129,7 @@ const char* App::GetDefaultLanguage() { return g_systemInfo->m_localeInfo.m_lang
 
 std::string App::GetFirstAvailableLanguage()
 {
-  auto files = g_app->m_resource->ListResources("language/", "*.*", false);
+  auto files = g_app->m_resource->ListResources("language\\", "*.*", false);
   if (!files.empty())
   {
     std::string first = files[0];
@@ -211,7 +207,7 @@ void App::Initialize()
   if (menuOption == 2) // (todo) or is running in media center and tenFootMode == -1
     m_largeMenus = true;
 
-  m_multiwinia = new Multiwinia();
+  m_universe = new Universe();
   m_gameMenu = new GameMenu();
 
 #ifdef BENCHMARK_AND_FTP
@@ -233,18 +229,10 @@ void App::InitMetaServer()
   char key[256], path[512];
 
   strcpy(path, GetProfileDirectory());
-  char fullFileName[512];
-  sprintf(fullFileName, "%sauthkey.dev", path);
+  std::string fullFileName = to_string(FileSys::GetSubDirectoryA()) + "authkey.dev";
 
-  Authentication_LoadKey(key, fullFileName);
+  Authentication_LoadKey(key, fullFileName.c_str());
   Authentication_SetKey(key);
-
-  Authentication_RequestStatus(key, METASERVER_GAMETYPE_MULTIWINIA);
-  auto metaServerLocation = "metaserver-mwdev.introversion.co.uk";
-
-  MetaServer_Initialize();
-  MetaServer_Connect(metaServerLocation, PORT_METASERVER_CLIENT_LISTEN);
-  MatchMaker_LocateService(metaServerLocation, PORT_METASERVER_LISTEN);
 }
 
 void App::DeleteOldLangTable()
@@ -279,7 +267,7 @@ App::~App()
 	SAFE_DELETE(m_benchMark);
 #endif
   SAFE_DELETE(m_gameMenu);
-  SAFE_DELETE(m_multiwinia);
+  SAFE_DELETE(m_universe);
   SAFE_DELETE(m_globalWorld);
   SAFE_DELETE(m_langTable);
   SAFE_DELETE(m_taskManagerInterface);
@@ -388,7 +376,7 @@ void App::SetLanguage(const char* _language, bool _test)
   if (g_inputManager)
     newLangTable->RebuildTables();
 
-  // Delete the old table, if it exists (which it doesn't when Multiwinia is first run)
+  // Delete the old table, if it exists (which it doesn't when Universe is first run)
   if (m_langTable != nullptr)
   {
     m_oldLangTable = m_langTable;
@@ -495,7 +483,7 @@ const char* App::GetProfileDirectory()
     strncat(userdir, subdir, sizeof(userdir));
     CreateDirectory(userdir);
 
-    strncat(userdir, "Multiwinia\\", sizeof(userdir));
+    strncat(userdir, "Universe\\", sizeof(userdir));
     CreateDirectory(userdir);
 
     return userdir;
@@ -652,7 +640,7 @@ void App::StartNetwork(bool _iAmAServer, const char* _serverIp, int _serverPort)
 bool App::StartSinglePlayerServer()
 {
   DebugTrace("Starting single player server.\n");
-  m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
+  m_universe->m_aiType = Universe::AITypeStandard;
   g_gameTimer.Reset();
   NetLockMutex lock(m_networkMutex);
   g_app->StartNetwork(true, nullptr, -1);
@@ -663,7 +651,7 @@ bool App::StartSinglePlayerServer()
 HRESULT App::StartMultiPlayerServer()
 {
   DebugTrace("Starting multi-player server.\n");
-  m_multiwinia->m_aiType = Multiwinia::AITypeStandard;
+  m_universe->m_aiType = Universe::AITypeStandard;
   g_app->StartNetwork(true, nullptr, NULL);
   return 0; // = S_OK = success
 }
@@ -696,7 +684,7 @@ void App::ShutdownCurrentGame()
   delete m_server;
   m_server = nullptr;
 
-  m_multiwinia->Reset();
+  m_universe->Reset();
 
   m_globalWorld->m_myTeamId = 255;
   m_globalWorld->EvaluateEvents();
@@ -711,13 +699,13 @@ bool App::ToggleGamePaused()
   bool allowPause = true;
   for (int i = 0; i < NUM_TEAMS; ++i)
   {
-    if (m_multiwinia->m_teams[i].m_teamType == TeamTypeRemotePlayer)
+    if (m_universe->m_teams[i].m_teamType == TeamTypeRemotePlayer)
     {
       allowPause = false;
       break;
     }
   }
-  if (m_multiwinia->GameInGracePeriod() || m_multiwinia->GameOver())
+  if (m_universe->GameInGracePeriod() || m_universe->GameOver())
     allowPause = false;
   if (allowPause)
     m_clientToServer->RequestPause();
@@ -772,7 +760,7 @@ void App::ResetLevel(bool _global)
   }
 }
 
-bool App::IsSinglePlayer() { return (g_app->m_gameMode == GameModeCampaign || g_app->m_gameMode == GameModePrologue); }
+bool App::IsSinglePlayer() { return g_app->m_gameMode == GameModeCampaign; }
 
 bool App::Multiplayer() { return g_app->m_gameMode == GameModeMultiwinia; }
 
@@ -788,7 +776,7 @@ void App::GiveAchievement(int _achievementId)
   {
     for (int i = 0; i < g_app->m_location->m_levelFile->m_numPlayers; ++i)
     {
-      if (m_multiwinia->m_teams[i].m_teamType == TeamTypeCPU)
+      if (m_universe->m_teams[i].m_teamType == TeamTypeCPU)
         return;
     }
   }
@@ -832,7 +820,7 @@ bool App::UseChristmasMode()
 
 int App::GetMaxNumberofPlayers()
 {
-  int gameType = m_multiwinia->m_gameType;
+  int gameType = m_universe->m_gameType;
 
   // Determine how many players can join this game
   if (gameType != -1 && m_requestedMap)

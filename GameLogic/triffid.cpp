@@ -470,7 +470,7 @@ void TriffidEgg::Spawn()
   {
     case Triffid::SpawnSoulDestroyer:
     {
-      if ((g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault && SoulDestroyer::s_numSoulDestroyers < 2) || g_app->
+      if ((g_app->m_universe->m_gameType != Universe::GameTypeAssault && SoulDestroyer::s_numSoulDestroyers < 2) || g_app->
         IsSinglePlayer())
       {
         if (g_app->Multiplayer())
@@ -554,7 +554,7 @@ void TriffidEgg::Spawn()
             {
               if (egg->m_spawnType == Triffid::SpawnSoulDestroyer)
               {
-                if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault || SoulDestroyer::s_numSoulDestroyers >= 2)
+                if (g_app->m_universe->m_gameType == Universe::GameTypeAssault || SoulDestroyer::s_numSoulDestroyers >= 2)
                   continue;
               }
             }

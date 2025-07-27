@@ -25,7 +25,7 @@ class PlayGameButton : public GameMenuButton
           // fill up any empty player slots with AI teams before starting the game
           for (int i = 0; i < NUM_TEAMS; ++i)
           {
-            if (i < g_app->m_gameMenu->m_maps[parent->m_gameType][parent->m_requestedMapId]->m_numPlayers && g_app->m_multiwinia->
+            if (i < g_app->m_gameMenu->m_maps[parent->m_gameType][parent->m_requestedMapId]->m_numPlayers && g_app->m_universe->
               m_teams[i].m_teamType == TeamTypeUnused)
               g_app->m_clientToServer->RequestTeam(TeamTypeCPU, -1);
           }

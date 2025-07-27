@@ -351,7 +351,7 @@ bool TrunkPort::PopulationLocked()
 
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+    if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
     {
       if (g_app->m_location->m_levelFile->m_defenderPopulationCap != -1)
       {

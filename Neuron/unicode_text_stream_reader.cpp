@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "unicode_text_stream_reader.h"
-#include "debug_utils.h"
 
 #define DEFAULT_SEPERATOR_CHARS " \f\t\n\r:,"
 #define DEFAULT_SEPERATOR_WCHARS L" \f\t\n\r:,"
@@ -357,38 +356,6 @@ WCHAR UnicodeTextFileReader::ReadUnicodeChar()
 //*****************************************************************************
 // Class UnicodeTextDataReader
 //*****************************************************************************
-
-UnicodeTextDataReader::UnicodeTextDataReader(const char* _data, unsigned int _dataSize, const char* _filename)
-  : UnicodeTextReader(),
-    m_data(_data),
-    m_dataSize(_dataSize),
-    m_offset(0)
-{
-  m_filename = _filename;
-
-  //
-  // Read in the Byte-Order Marker.
-  // If it doesn't contain this, we just fail.
-  if (static_cast<unsigned char>(m_data[0]) == 0xFF && static_cast<unsigned char>(m_data[1]) == 0xFE)
-  {
-    // Little Endian
-    m_unicodeline.m_isBigEndian = false;
-    m_isunicode = true;
-    m_offset = 2;
-  }
-  else if (static_cast<unsigned char>(m_data[0]) == 0xFE && static_cast<unsigned char>(m_data[1]) == 0xFF)
-  {
-    // Big Endian
-    m_unicodeline.m_isBigEndian = true;
-    m_isunicode = true;
-    m_offset = 2;
-  }
-  else
-  {
-    // This isn't a unicodefile, so tell someone.
-    m_isunicode = false;
-  }
-}
 
 bool UnicodeTextDataReader::IsOpen() const { return m_data != nullptr; }
 

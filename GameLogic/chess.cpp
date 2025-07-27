@@ -20,7 +20,7 @@ ChessBase::ChessBase()
     m_width(100.0f),
     m_depth(30.0f)
 {
-  m_sparePoints = g_app->m_multiwinia->GetGameOption("TotalSize");
+  m_sparePoints = g_app->m_universe->GetGameOption("TotalSize");
   m_timer = 1.0;
 
   m_type = TypeChessBase;
@@ -46,7 +46,7 @@ bool ChessBase::Advance()
 
     if (m_sparePoints > 0.3)
     {
-      float scaleVariance = g_app->m_multiwinia->GetGameOption("SizeVariance");
+      float scaleVariance = g_app->m_universe->GetGameOption("SizeVariance");
       scaleVariance /= 100.0;
       float thisScale = 1.0 + syncsfrand(scaleVariance);
       if (thisScale > m_sparePoints)
@@ -261,7 +261,7 @@ void ChessPiece::HandleSuccess()
   //
   // Score points
 
-  g_app->m_multiwinia->AwardPoints(m_id.GetTeamId(), static_cast<int>(10 * m_scale));
+  g_app->m_universe->AwardPoints(m_id.GetTeamId(), static_cast<int>(10 * m_scale));
 
   //
   // Ensure we die

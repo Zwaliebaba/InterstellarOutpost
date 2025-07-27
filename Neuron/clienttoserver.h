@@ -13,10 +13,10 @@ class NetMutex;
 class NetSocketListener;
 class NetSocketSession;
 class ServerToClientLetter;
-class NetworkUpdate;
+
 class IFrame;
 class FTPManager;
-class IQNetPlayer;
+
 class WorkQueue;
 
 #define CTOS_MAX_CONNECTION_ATTEMPTS 50

@@ -65,8 +65,6 @@ bool Authentication_IsHashKey(const char* _key);
  *
  */
 
-void Authentication_RequestStatus(const char* _key, int _gameType, int _keyId = -1,
-                                  const char* _ip = nullptr);                     // The IP is used ONLY for logging
 int Authentication_GetStatus(const char* _key);
 void Authentication_SetStatus(const char* _key, int _keyId, int _status);
 

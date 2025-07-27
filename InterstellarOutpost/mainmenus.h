@@ -175,13 +175,6 @@ class AchievementsButton : public GameMenuButton
       : GameMenuButton("multiwinia_menu_achievements") {}
 };
 
-class LeaderBoardButton : public GameMenuButton
-{
-  public:
-    LeaderBoardButton(const char* _iconName);
-    void MouseUp() override;
-};
-
 class ConfirmResetButton : public GameMenuButton
 {
   public:

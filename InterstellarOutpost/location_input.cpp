@@ -398,7 +398,7 @@ void LocationInput::AdvanceTeamControl()
   // This should toggle orders
 
   if (controlUnitToggle && !g_app->m_taskManagerInterface->IsVisible() && !taskStarted && team->m_numDarwiniansSelected == 0 && !
-    g_app->m_multiwinia->GameInGracePeriod() && !g_app->m_multiwinia->GameOver() && !g_app->GamePaused())
+    g_app->m_universe->GameInGracePeriod() && !g_app->m_universe->GameOver() && !g_app->GamePaused())
   {
     if (entityUnderMouse)
     {
@@ -440,8 +440,8 @@ void LocationInput::AdvanceTeamControl()
 
   bool controlDarwinianPromote = g_inputManager->controlEvent(ControlDarwinianPromote);
 
-  if (controlDarwinianPromote && !taskStarted && ((team->m_numDarwiniansSelected == 0 && !g_app->m_multiwinia->GameInGracePeriod()
-    && !g_app->m_multiwinia->GameOver() && !g_app->GamePaused()) || g_app->IsSinglePlayer()))
+  if (controlDarwinianPromote && !taskStarted && ((team->m_numDarwiniansSelected == 0 && !g_app->m_universe->GameInGracePeriod()
+    && !g_app->m_universe->GameOver() && !g_app->GamePaused()) || g_app->IsSinglePlayer()))
   {
     if (team->m_currentUnitId == -1 && team->m_currentEntityId == -1 && team->m_currentBuildingId == -1)
     {
@@ -555,7 +555,7 @@ void LocationInput::AdvanceTeamControl()
     else
     {
       if (g_inputManager->controlEvent(ControlBeginSelectionCircle) && team->m_selectionCircleCenter == g_zeroVector && !
-        officerUndermouse && !g_app->m_multiwinia->GameInGracePeriod() && !circleBlocked)
+        officerUndermouse && !g_app->m_universe->GameInGracePeriod() && !circleBlocked)
       {
         // Begin new selection circle
         increasingSelectionCircle = true;
@@ -638,7 +638,7 @@ void LocationInput::AdvanceTeamControl()
 
   if (taskStarted && !g_app->m_taskManagerInterface->IsVisible())
   {
-    if (g_app->IsSinglePlayer() || (!g_app->m_multiwinia->GameInGracePeriod() && !g_app->m_multiwinia->GameOver() && !g_app->
+    if (g_app->IsSinglePlayer() || (!g_app->m_universe->GameInGracePeriod() && !g_app->m_universe->GameOver() && !g_app->
       GamePaused()))
     {
       if (g_inputManager->controlEvent(ControlUnitCreate))
@@ -969,90 +969,9 @@ void LocationInput::Advance()
 
   if (g_app->Multiplayer())
   {
-#ifndef TESTBED_ENABLED
-    if (g_app->m_multiwinia->GameInGracePeriod() && g_inputManager->controlEvent(ControlToggleReady) && EclGetWindows()->Size() ==
+    if (g_app->m_universe->GameInGracePeriod() && g_inputManager->controlEvent(ControlToggleReady) && EclGetWindows()->Size() ==
       0)
       g_app->m_clientToServer->RequestToggleReady(g_app->m_globalWorld->m_myTeamId);
-#else
-        if( g_app->m_multiwinia->GameInGracePeriod() && EclGetWindows()->Size() == 0 )
-        {
-            g_app->m_clientToServer->RequestSetTeamReady( g_app->m_globalWorld->m_myTeamId );
-        }
-#endif
-
-#ifdef TESTBED_ENABLED
-		// Have we hit a sync error
-		if( g_app->m_clientToServer->m_outOfSyncClients.Size() )
-		{
-			if(g_app->GetTestBedMode() == TESTBED_ON)
-			{
-				g_app->m_requestedLocationId = -1;
-				g_app->m_atMainMenu = true;
-				g_app->m_fTestBedLastTime = 0.0f;
-				
-				if(g_app->GetTestBedState() != TESTBED_GAME_OVER_DELAY)
-				{				
-					g_app->m_iNumSyncErrors++;
-					g_app->TestBedLogWrite();
-				}
-
-				g_app->SetTestBedState(TESTBED_GAME_OVER_DELAY);
-			}
-
-		}
-#endif
-
-#ifdef TESTBED_ENABLED
-		if(g_app->GetTestBedMode() == TESTBED_ON)
-		{
-
-			if(g_app->m_iTerminationSequenceID != 0)
-			{
-				if(g_app->m_iTerminationSequenceID <= g_lastProcessedSequenceId)
-				{
-					g_app->m_requestedLocationId = -1;
-					g_app->m_atMainMenu = true;
-					g_app->m_fTestBedLastTime = 0.0f;
-					g_app->SetTestBedState(TESTBED_GAME_OVER_DELAY);
-
-					g_app->TestBedLogWrite();
-				}
-			}
-		}
-#endif
-
-    if (g_app->m_multiwinia->GameOver())
-    {
-#ifdef TESTBED_ENABLED
-			if(g_app->GetTestBedMode() == TESTBED_ON)
-			{
-				if(EclGetWindows()->Size() == 0)
-				{
-					g_app->m_requestedLocationId = -1;
-					g_app->m_atMainMenu = true;
-					g_app->m_fTestBedLastTime = 0.0f;
-
-					if(g_app->GetTestBedState() != TESTBED_GAME_OVER_DELAY)
-					{
-						g_app->TestBedLogWrite();
-					}
-
-					g_app->SetTestBedState(TESTBED_GAME_OVER_DELAY);
-				}
-			}
-			else
-			{
-				if( g_inputManager->controlEvent( ControlToggleReady ) &&
-					EclGetWindows()->Size() == 0 )
-				{
-					g_app->m_requestedLocationId = -1;
-					g_app->m_atMainMenu = true;
-				}
-			}
-
-#else
-#endif
-    }
 
     if (ChatInputWindow::IsChatVisible() && g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD)
       ChatInputWindow::CloseChat();
@@ -1077,7 +996,6 @@ void LocationInput::Render()
   if (g_app->m_location->GetMyTeam())
   {
     glColor4ubv(g_app->m_location->GetMyTeam()->m_colour.GetData());
-    //		glColor4f( 1.0, 1.0, 1.0, 1.0 );
     g_editorFont.DrawText2D(12, 19, DEF_FONT_SIZE, "You are TEAM %d", g_app->m_globalWorld->m_myTeamId);
   }
 

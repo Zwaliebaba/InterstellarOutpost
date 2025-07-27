@@ -276,7 +276,6 @@ void Renderer::RenderLogo()
 void Renderer::Render()
 {
   START_PROFILE("Render");
-  CHECK_OPENGL_STATE();
   if (g_profiler)
     g_profiler->RenderStarted();
 
@@ -284,7 +283,6 @@ void Renderer::Render()
 
   if (g_profiler)
     g_profiler->RenderEnded();
-  CHECK_OPENGL_STATE();
   END_PROFILE("Render");
 }
 
@@ -445,8 +443,10 @@ void Renderer::RenderFrame(bool withFlip)
   g_app->m_userInput->Render();
   g_app->m_gameCursor->Render();
   g_app->m_gameCursor->RenderBasicCursorAlwaysOnTop();
+
   if (renderChat)
     g_app->m_location->RenderChatMessages();
+
   g_app->m_camera->Render();
   g_app->m_taskManagerInterface->Render();
 
@@ -455,9 +455,8 @@ void Renderer::RenderFrame(bool withFlip)
   if (!IsFirsttimeSequencing())
     RenderFadeOut();
 
-  if (g_app->m_location && !g_app->m_atMainMenu && g_app->m_multiwinia && g_app->m_gameMode ==
-    App::GameModeMultiwinia)
-    g_app->m_multiwinia->Render();
+  if (g_app->m_location && !g_app->m_atMainMenu && g_app->m_universe && g_app->m_gameMode == App::GameModeMultiwinia)
+    g_app->m_universe->Render();
 
   if (m_displayFPS && !g_app->m_hideInterface)
   {
@@ -474,12 +473,6 @@ void Renderer::RenderFrame(bool withFlip)
   if (!g_app->m_hideInterface)
   {
     bool showVersion = true;
-
-#ifdef TARGET_PC_FULLGAME
-    // In the full game don't show the version number in the location
-    if (g_app->m_location)
-      showVersion = false;
-#endif
 
     if (showVersion)
       g_editorFont.DrawText2DRight(m_screenW - 10, m_screenH - 20, DEF_FONT_SIZE, DARWINIA_VERSION_STRING);
@@ -965,9 +958,6 @@ void Renderer::PreRenderPixelEffect()
     for (int x = 0; x < PIXEL_EFFECT_GRID_RES; ++x)
       m_pixelEffectGrid[y][x] = 1e9;
   }
-  // memset(m_pixelEffectGrid, 0, sizeof(m_pixelEffectGrid));
-
-  float timeSinceAdvance = g_predictionTime;
 
   //
   // Blend our old glow texture into place
@@ -985,23 +975,13 @@ void Renderer::PreRenderPixelEffect()
 
   g_editorFont.BeginText2D();
 
-  float upSpeed = 2.0f;
   glColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-  glDisable(GL_TEXTURE_2D); // *
+  glDisable(GL_TEXTURE_2D);  
   glEnable(GL_BLEND);
-  //glDisable( GL_BLEND ); // *
-  glDisable(GL_CULL_FACE); // *
-  //glBegin( GL_QUADS );
-  //    glTexCoord2f( 0.0f, 1.0f );     glVertex2f( 0, m_screenH-upSpeed );
-  //    glTexCoord2f( 1.0f, 1.0f );     glVertex2f( m_pixelSize, m_screenH-upSpeed);
-  //    glTexCoord2f( 1.0f, 0.0f );     glVertex2f( m_pixelSize, m_screenH - m_pixelSize -upSpeed );
-  //    glTexCoord2f( 0.0f, 0.0f );     glVertex2f( 0, m_screenH - m_pixelSize - upSpeed);
-  //glEnd();
+  glDisable(GL_CULL_FACE);  
   g_editorFont.EndText2D();
-  glEnable(GL_TEXTURE_2D); // *
+  glEnable(GL_TEXTURE_2D);  
   END_PROFILE("blend old");
-
-  //glDisable           (GL_TEXTURE_2D);
 
   //
   // Draw all pixelated objects to the screen
@@ -1691,8 +1671,6 @@ void CheckGLError()
 void Renderer::CaptureFrameBuffer()
 {
   // Also, we need to test this (by rendering it somehow?)
-
-  float timeNow = GetHighResTime();
 
   if (m_lastFrameBufferTexture == -1)
   {

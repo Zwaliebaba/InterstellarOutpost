@@ -703,7 +703,7 @@ void RadarDish::AdvanceAITarget()
     }
     /*for( int i = 0; i < NUM_TEAMS; ++i )
     {
-            if( g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault )
+            if( g_app->m_universe->m_gameType != Universe::GameTypeAssault )
             {
                 // priority needs to be higher than idle targets but lower than important things (enemy controlled, under attack/attacking, etc)
                 m_aiTarget->m_priority[i] = 0.5f;

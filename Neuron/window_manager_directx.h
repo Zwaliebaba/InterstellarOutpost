@@ -31,13 +31,13 @@ class WindowManagerDirectX : public WindowManager
     void NastyPollForMessages() override;
     void NastySetMousePos(int x, int y) override;
     void NastyMoveMouse(int x, int y) override;
-    bool Captured();
+
     void CaptureMouse() override;
     void UncaptureMouse() override;
     void EnsureMouseCaptured() override;
     void EnsureMouseUncaptured() override;
     void HideMousePointer() override;
-    void UnhideMousePointer() override;
+
     void WindowMoved();
     void OpenWebsite(const char* _url) override;
 };

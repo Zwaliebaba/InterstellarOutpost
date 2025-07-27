@@ -13,7 +13,7 @@ class ShamanIcon
     int m_type;
     Vector2 m_screenPos;
 
-    char* m_iconFilename;
+    const char* m_iconFilename;
 
     ShamanIcon(int _type);
 
@@ -58,7 +58,7 @@ class ShamanInterface
     void GetIconPos(int _iconNumber, int* _x, int* _y, bool _useOffset = true);
     int GetNumIcons();
 
-    static char* GetIconFileName(int _type);
+    static const char* GetIconFileName(int _type);
 };
 
 #endif

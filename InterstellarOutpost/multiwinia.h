@@ -10,7 +10,7 @@ class MultiwiniaGameParameter;
 class RocketStatusPanel;
 
 // ============================================================================
-// class Multiwinia
+// class Universe
 
 #define     MULTIWINIA_MAXPARAMS    64
 #define     MULTIWINIA_NUM_TEAMCOLOURS 8
@@ -26,7 +26,7 @@ class RocketStatusPanel;
 #define     BLITZKRIEGSCORE_UNDERTHREAT     10004      // home zone held but under threat
 #define     BLITZKRIEGSCORE_SAFE            10005      // home zone held and locked
 
-class Multiwinia
+class Universe
 {
   protected:
     float m_timer;
@@ -130,8 +130,8 @@ class Multiwinia
       NumGameTypes
     };
 
-    Multiwinia();
-    ~Multiwinia();
+    Universe();
+    ~Universe();
 
     void Reset();
     void ResetLocation();   // used to reload the level in assault mode

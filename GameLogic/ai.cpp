@@ -44,9 +44,9 @@ AI::AI()
   m_radarReposTimer = syncfrand(10.0f); // stop the ai from all moving radars at the same time    
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+    if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
       m_timer = syncfrand(20.0f);
-    else if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+    else if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
       m_timer = syncfrand(10.0f);
     else
       m_timer = syncfrand(1.0f);
@@ -93,22 +93,19 @@ int AI::FindTargetBuilding(int _fromTargetId, int _fromTeamId)
 
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+    if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
       randomMovement = true;
-    else if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+    else if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
       randomMovement = syncfrand(1) < 0.5;
     else
       randomMovement = false;
 
-    if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault || g_app->m_multiwinia->m_gameType ==
-      Multiwinia::GameTypeRocketRiot)
+    if (g_app->m_universe->m_gameType == Universe::GameTypeAssault || g_app->m_universe->m_gameType ==
+      Universe::GameTypeRocketRiot)
       randomMovement = false;
   }
   else
     randomMovement = syncfrand(1) < 0.25;
-
-  if (g_app->m_gameMode == App::GameModePrologue)
-    randomMovement = false;
 
   if (randomMovement)
   {
@@ -286,14 +283,14 @@ bool AI::Advance(Unit* _unit)
           {
             float distance = (nearestTarget->m_pos - darwinian->m_pos).Mag();
             float minDistance = 70.0;
-            if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+            if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
               minDistance = 20.0;
             if (distance > 70.0f)
             {
               Vector3 targetPos = nearestTarget->m_pos;
               float positionError = 20.0;
               float range = 20.0;
-              if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+              if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
                 range = 0.0;
               float radius = range + syncfrand(positionError);
               float theta = syncfrand(M_PI * 2);
@@ -424,9 +421,9 @@ void AI::AdvanceSinglePlayerAI()
 void AI::AdvanceMultiwiniaAI()
 {
   Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
     m_timer = 20.0;
-  else if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+  else if (g_app->m_universe->m_aiType == Universe::AITypeStandard)
     m_timer = 10.0;
 
   AdvanceOfficerAI();
@@ -434,7 +431,7 @@ void AI::AdvanceMultiwiniaAI()
   AdvanceCaptureTheStatueAI();
   AdvanceRocketRiotAI();
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
   {
     AdvanceAssaultAI();
     //return;
@@ -476,8 +473,8 @@ void AI::AdvanceMultiwiniaAI()
         }
 
         bool noAttack = enemyCount < friendCount * 0.33;
-        if (g_app->m_multiwinia->m_aiType != Multiwinia::AITypeEasy && g_app->m_multiwinia->m_gameType !=
-          Multiwinia::GameTypeAssault)
+        if (g_app->m_universe->m_aiType != Universe::AITypeEasy && g_app->m_universe->m_gameType !=
+          Universe::GameTypeAssault)
         {
           if (enemyCount > 0)
           {
@@ -486,7 +483,7 @@ void AI::AdvanceMultiwiniaAI()
           }
         }
 
-        if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault && target->m_radarTarget && g_app->m_location->
+        if (g_app->m_universe->m_gameType == Universe::GameTypeAssault && target->m_radarTarget && g_app->m_location->
           IsAttacking(m_id.GetTeamId()))
           limit *= 3;
 
@@ -556,7 +553,7 @@ void AI::AdvanceMultiwiniaAI()
       sendChance = max(sendChance, 0.6f);
       sendChance = min(sendChance, 1.0f);
 
-      if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+      if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
       {
         if (g_app->m_location->IsAttacking(m_id.GetTeamId()))
           sendChance = 1.1;
@@ -644,7 +641,7 @@ void AI::AdvanceMultiwiniaAI()
         }
         for (int j = 0; j < numFound; ++j)
         {
-          if (g_app->m_multiwinia->m_aiType != Multiwinia::AITypeEasy && target->m_scoreZone != -1 && target->m_friendCount[m_id.
+          if (g_app->m_universe->m_aiType != Universe::AITypeEasy && target->m_scoreZone != -1 && target->m_friendCount[m_id.
             GetTeamId()] - numSent < limit)
           {
             // make sure we dont leave a score zone we are occupying empty
@@ -692,7 +689,7 @@ void AI::AdvanceMultiwiniaAI()
 
 void AI::AdvanceAssaultAI()
 {
-  if (g_app->m_multiwinia->m_aiType != Multiwinia::AITypeHard)
+  if (g_app->m_universe->m_aiType != Universe::AITypeHard)
     m_timer = 3.0;
   if (!AIObjective::s_objectivesInitialized)
     return;
@@ -930,15 +927,15 @@ int AI::SearchForOfficers(Vector3 _pos, float _range, bool _ignoreGotoOfficers, 
 void AI::AdvanceOfficerAI()
 {
   Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeRocketRiot || g_app->m_multiwinia->m_gameType ==
-    Multiwinia::GameTypeAssault || g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeRocketRiot || g_app->m_universe->m_gameType ==
+    Universe::GameTypeAssault || g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
     return; // no officers in rocket riot or assault
   if (team->m_futurewinianTeam)
     return;
 
   // Check to see if there's anywhere we need to make a new officer
   int limit = 70;
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeCaptureTheStatue)
     limit = 150;
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
   {
@@ -950,7 +947,7 @@ void AI::AdvanceOfficerAI()
         auto target = static_cast<AITarget*>(building);
         bool needsDefending = target->NeedsDefending(m_id.GetTeamId());
         int friendCount = target->m_friendCount[m_id.GetTeamId()];
-        if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
+        if (g_app->m_universe->m_gameType == Universe::GameTypeCaptureTheStatue)
           friendCount = target->m_idleCount[m_id.GetTeamId()];
         int numOfficers = SearchForOfficers(target->m_pos, 300.0, true);
         if ( //target->IsImportant() &&
@@ -1109,7 +1106,7 @@ int CountPanels(const Vector3& _pos, const float _range)
 
 void AI::AdvanceRocketRiotAI()
 {
-  if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeRocketRiot)
+  if (g_app->m_universe->m_gameType != Universe::GameTypeRocketRiot)
     return;
 
   if (m_rrObjectiveList.Size() == 0)
@@ -1137,7 +1134,7 @@ void AI::AdvanceRocketRiotAI()
 
 void AI::AdvanceCaptureTheStatueAI()
 {
-  if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeCaptureTheStatue)
+  if (g_app->m_universe->m_gameType != Universe::GameTypeCaptureTheStatue)
     return;
 
   for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
@@ -1558,7 +1555,7 @@ void AI::RunPowerup(Vector3 _pos)
 
 void AI::RunGunTurretRocketRiot(int _taskId)
 {
-  LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[m_id.GetTeamId()];
+  LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[m_id.GetTeamId()];
   auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
 
   if (!rocket)
@@ -1676,7 +1673,7 @@ Vector3 PushFromTurrets(Vector3 pos)
 
 void AI::RunGunTurret(int _taskId)
 {
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
   {
     if (g_app->m_location->IsAttacking(m_id.GetTeamId()))
     {
@@ -1686,13 +1683,13 @@ void AI::RunGunTurret(int _taskId)
       return;
     }
   }
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
   {
     RunGunTurretBlitzkrieg(_taskId);
     return;
   }
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeRocketRiot && g_app->m_multiwinia->m_aiType > Multiwinia::AITypeEasy)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeRocketRiot && g_app->m_universe->m_aiType > Universe::AITypeEasy)
   {
     RunGunTurretRocketRiot(_taskId);
     return;
@@ -1811,7 +1808,7 @@ void AI::RunGunTurretBlitzkrieg(int _taskId)
     Vector3 pos;
 
     int turretLimit = 2;
-    if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy)
+    if (g_app->m_universe->m_aiType == Universe::AITypeEasy)
       turretLimit = 1;
     if (numTurrets < turretLimit)
     {
@@ -2228,7 +2225,7 @@ void AITarget::RecalculateNeighbours()
       {
         if ((m_pos - building->m_pos).Mag() <= building->m_radius)
         {
-          if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
+          if (g_app->m_universe->m_gameType == Universe::GameTypeCaptureTheStatue)
           {
             if (building->m_id.GetTeamId() == 255)
             {
@@ -2236,7 +2233,7 @@ void AITarget::RecalculateNeighbours()
               m_scoreZone = building->m_id.GetUniqueId();
             }
           }
-          else if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeKingOfTheHill)
+          else if (g_app->m_universe->m_gameType == Universe::GameTypeKingOfTheHill)
           {
             if (building->m_id.GetTeamId() == 255)
             {
@@ -2368,9 +2365,9 @@ bool AITarget::IsImportant(int& _buildingId)
     if (g_app->m_location->m_buildings.ValidIndex(i))
     {
       Building* b = g_app->m_location->m_buildings[i];
-      if (b->m_ports.Size() > 0 || b->m_type == TypeCrate || b->m_type == TypeRadarDish || (g_app->m_multiwinia->m_gameType ==
-        Multiwinia::GameTypeRocketRiot && b->m_type == TypeTrunkPort) || (g_app->m_multiwinia->m_gameType !=
-        Multiwinia::GameTypeCaptureTheStatue && b->m_type == TypeMultiwiniaZone))
+      if (b->m_ports.Size() > 0 || b->m_type == TypeCrate || b->m_type == TypeRadarDish || (g_app->m_universe->m_gameType ==
+        Universe::GameTypeRocketRiot && b->m_type == TypeTrunkPort) || (g_app->m_universe->m_gameType !=
+        Universe::GameTypeCaptureTheStatue && b->m_type == TypeMultiwiniaZone))
       {
         if ((m_pos - b->m_pos).Mag() < 100.0f)
         {
@@ -2389,7 +2386,7 @@ bool AITarget::NeedsDefending(int _teamId)
     return false;
 
   int numOfficers = AI::s_ai[_teamId]->SearchForOfficers(m_pos, 300.0f);
-  if (m_scoreZone != -1 && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeCaptureTheStatue)
+  if (m_scoreZone != -1 && g_app->m_universe->m_gameType != Universe::GameTypeCaptureTheStatue)
     return true;
 
   for (int i = 0; i < m_neighbours.Size(); ++i)
@@ -2628,7 +2625,7 @@ void AITarget::RecalculatePriorityStandard()
         auto b = static_cast<MultiwiniaZone*>(g_app->m_location->GetBuilding(m_scoreZone));
         if (b)
         {
-          if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeKingOfTheHill)
+          if (g_app->m_universe->m_gameType == Universe::GameTypeKingOfTheHill)
           {
             // koth zones are normally large enough that we could own the target but not the zone, so check for zone control
             if (b->m_id.GetTeamId() != t || b->m_totalCount - b->m_teamCount[t] > 10)
@@ -2658,12 +2655,12 @@ void AITarget::RecalculatePriorityRocketRiot()
       if (importantBuilding->m_id.GetTeamId() != t && importantBuilding->m_type != TypeTrunkPort)
         grabIt = true;
 
-      if (importantBuilding->m_type == TypeTrunkPort && g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeRocketRiot &&
+      if (importantBuilding->m_type == TypeTrunkPort && g_app->m_universe->m_gameType == Universe::GameTypeRocketRiot &&
         importantBuilding->m_id.GetTeamId() == t)
       {
         // in rocket riot, we want to get all our darwinians to gather at our trunkport if 
         // our rocket is loading passengers, so that the armours can collect them easily
-        LobbyTeam* lobbyTeam = &g_app->m_multiwinia->m_teams[t];
+        LobbyTeam* lobbyTeam = &g_app->m_universe->m_teams[t];
         auto rocket = static_cast<EscapeRocket*>(g_app->m_location->GetBuilding(lobbyTeam->m_rocketId));
         if (rocket)
         {
@@ -2714,21 +2711,21 @@ void AITarget::RecalculatePriorityRocketRiot()
 
 void AITarget::RecalculatePriority()
 {
-  if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeEasy && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault)
+  if (g_app->m_universe->m_aiType == Universe::AITypeEasy && g_app->m_universe->m_gameType != Universe::GameTypeAssault)
     return;
 
-  switch (g_app->m_multiwinia->m_gameType)
+  switch (g_app->m_universe->m_gameType)
   {
-    case Multiwinia::GameTypeAssault:
-    case Multiwinia::GameTypeBlitzkreig:
+    case Universe::GameTypeAssault:
+    case Universe::GameTypeBlitzkreig:
       RecalculatePriorityAssault();
       break;
 
-    case Multiwinia::GameTypeCaptureTheStatue:
+    case Universe::GameTypeCaptureTheStatue:
       RecalculatePriorityCTS();
       break;
 
-    case Multiwinia::GameTypeRocketRiot:
+    case Universe::GameTypeRocketRiot:
       RecalculatePriorityRocketRiot();
       break;
 

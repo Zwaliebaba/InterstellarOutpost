@@ -10,7 +10,7 @@ class KickPlayerButton : public DarwiniaButton
       : DarwiniaButton(),
         m_teamId(-1) {}
 
-    bool TeamExists() { return g_app->m_multiwinia->m_teams[m_teamId].m_teamType == TeamTypeRemotePlayer; }
+    bool TeamExists() { return g_app->m_universe->m_teams[m_teamId].m_teamType == TeamTypeRemotePlayer; }
 
     void MouseUp() override
     {
@@ -19,7 +19,7 @@ class KickPlayerButton : public DarwiniaButton
       if (!g_app->m_server)
         return;
 
-      LobbyTeam* team = &g_app->m_multiwinia->m_teams[m_teamId];
+      LobbyTeam* team = &g_app->m_universe->m_teams[m_teamId];
       if (team->m_disconnected)
         return;
 

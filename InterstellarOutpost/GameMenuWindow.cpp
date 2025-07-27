@@ -5,7 +5,6 @@
 #include "ApplyNameButton.h"
 #include "AuthInputField.h"
 #include "AuthStatusButton.h"
-#include "CampaignButton.h"
 #include "ConnectButton.h"
 #include "DarwiniaModeButton.h"
 #include "EnterAuthKeyButton.h"
@@ -29,9 +28,7 @@
 #include "NewServerButton.h"
 #include "OptionDetailsButton.h"
 #include "PasteKeyButton.h"
-#include "PlayDemoAuthkeyButton.h"
 #include "PlayGameButton.h"
-#include "PrologueButton.h"
 #include "QuitButton.h"
 #include "ServerTitleInfoButton.h"
 #include "WaitingButton.h"
@@ -41,7 +38,9 @@
 #include "clienttoserver.h"
 #include "game_menu.h"
 #include "helpandoptions_windows.h"
+#include "loading_screen.h"
 #include "location.h"
+#include "main.h"
 #include "mainmenus.h"
 #include "metaserver.h"
 #include "metaserver_defines.h"
@@ -160,7 +159,7 @@ class GameMenuChatButton : public DarwiniaButton
           int teamId = -1;
           for (int j = 0; j < NUM_TEAMS; ++j)
           {
-            if (g_app->m_multiwinia->m_teams[j].m_clientId == parent->m_chatMessages[i]->m_clientId && !g_app->m_multiwinia->m_teams
+            if (g_app->m_universe->m_teams[j].m_clientId == parent->m_chatMessages[i]->m_clientId && !g_app->m_universe->m_teams
               [j].m_disconnected)
             {
               teamId = j;
@@ -174,8 +173,8 @@ class GameMenuChatButton : public DarwiniaButton
             teamName = parent->m_chatMessages[i]->m_senderName;
           else
           {
-            teamName = g_app->m_multiwinia->m_teams[teamId].m_teamName;
-            parent->m_chatMessages[i]->m_colour = g_app->m_multiwinia->m_teams[teamId].m_colour;
+            teamName = g_app->m_universe->m_teams[teamId].m_teamName;
+            parent->m_chatMessages[i]->m_colour = g_app->m_universe->m_teams[teamId].m_colour;
             parent->m_chatMessages[i]->m_senderName = teamName;
           }
           if (teamName.Length() == 0)
@@ -218,7 +217,7 @@ class GameMenuChatButton : public DarwiniaButton
                 col = parent->m_chatMessages[i]->m_colour;
               else
               {
-                col = g_app->m_multiwinia->m_teams[teamId].m_colour;
+                col = g_app->m_universe->m_teams[teamId].m_colour;
                 parent->m_chatMessages[i]->m_colour = col;
               }
               col.a = alpha;
@@ -261,11 +260,11 @@ GameMenuWindow::GameMenuWindow()
     m_currentRequestedColour(-1),
     m_highlightedGameType(0),
     m_uiGameType(-1),
-    m_gameType(GAMEOPTION_GAME_TYPE, g_app->m_multiwinia->m_gameType),
-    m_aiMode(GAMEOPTION_AIMODE, g_app->m_multiwinia->m_aiType),
-    m_coopMode(GAMEOPTION_COOPMODE, g_app->m_multiwinia->m_coopMode),
-    m_singleAssaultRound(GAMEOPTION_SINGLEASSAULT, g_app->m_multiwinia->m_assaultSingleRound),
-    m_basicCrates(GAMEOPTION_BASICCRATES, g_app->m_multiwinia->m_basicCratesOnly),
+    m_gameType(GAMEOPTION_GAME_TYPE, g_app->m_universe->m_gameType),
+    m_aiMode(GAMEOPTION_AIMODE, g_app->m_universe->m_aiType),
+    m_coopMode(GAMEOPTION_COOPMODE, g_app->m_universe->m_coopMode),
+    m_singleAssaultRound(GAMEOPTION_SINGLEASSAULT, g_app->m_universe->m_assaultSingleRound),
+    m_basicCrates(GAMEOPTION_BASICCRATES, g_app->m_universe->m_basicCratesOnly),
     m_params(MULTIWINIA_MAXPARAMS, NetworkGameParamFactory()),
     m_researchLevel(GlobalResearch::NumResearchItems, NetworkGameResearchLevelFactory()),
     m_serverList(nullptr),
@@ -317,7 +316,6 @@ GameMenuWindow::GameMenuWindow()
   SetMovable(false);
   m_closeable = false;
 
-#ifndef MULTIWINIA_DEMOONLY
   Authentication_GetKey(m_authKey);
   int authResult = Authentication_SimpleKeyCheck(m_authKey, METASERVER_GAMETYPE_MULTIWINIA);
   if (authResult != AuthenticationAccepted)
@@ -327,7 +325,6 @@ GameMenuWindow::GameMenuWindow()
 
     m_newPage = PageAuthKeyEntry;
   }
-#endif // MULTIWINIA_DEMOONLY
 
   UnicodeString name;
   UnicodeString prefsName = g_prefsManager->GetUnicodeString("PlayerName", "multiwina_playername_default");
@@ -430,10 +427,6 @@ void GameMenuWindow::Update()
       UpdateJoinGamePage();
       break;
 
-    case PageQuickMatchGame:
-      UpdateQuickMatchGamePage();
-      break;
-
     case PageGameConnecting:
       UpdateGameOptions(false);
       UpdateGameConnectingPage();
@@ -479,10 +472,10 @@ void GameMenuWindow::NewChatMessage(UnicodeString _msg, int _fromTeamId)
 
   for (int i = 0; i < NUM_TEAMS; ++i)
   {
-    if (g_app->m_multiwinia->m_teams[i].m_clientId == _fromTeamId)
+    if (g_app->m_universe->m_teams[i].m_clientId == _fromTeamId)
     {
-      message->m_senderName = g_app->m_multiwinia->m_teams[i].m_teamName;
-      message->m_colour = g_app->m_multiwinia->m_teams[i].m_colour;
+      message->m_senderName = g_app->m_universe->m_teams[i].m_teamName;
+      message->m_colour = g_app->m_universe->m_teams[i].m_colour;
       break;
     }
   }
@@ -509,7 +502,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
     bool go = false;
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
-      if (g_app->m_multiwinia->m_teams[i].m_teamType != TeamTypeUnused && !g_app->m_multiwinia->m_teams[i].m_ready)
+      if (g_app->m_universe->m_teams[i].m_teamType != TeamTypeUnused && !g_app->m_universe->m_teams[i].m_ready)
       {
         go = true;
         break;
@@ -518,7 +511,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
     int teamId = g_app->m_globalWorld->m_myTeamId;
     if (teamId != 255 && go)
     {
-      if (!g_app->m_multiwinia->m_teams[teamId].m_ready)
+      if (!g_app->m_universe->m_teams[teamId].m_ready)
       {
         g_app->ShutdownCurrentGame();
         g_app->m_atLobby = false;
@@ -538,7 +531,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
     bool notReady = false;
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
-      LobbyTeam* team = &g_app->m_multiwinia->m_teams[i];
+      LobbyTeam* team = &g_app->m_universe->m_teams[i];
       if (team->m_teamType == TeamTypeUnused || team->m_teamType == TeamTypeCPU)
         continue;
       if (!team->m_ready)
@@ -560,7 +553,7 @@ void GameMenuWindow::UpdateMultiplayerPage()
         // fill up any empty player slots with AI teams before starting the game
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (i < g_app->m_gameMenu->m_maps[m_gameType][m_requestedMapId]->m_numPlayers && g_app->m_multiwinia->m_teams[i].
+          if (i < g_app->m_gameMenu->m_maps[m_gameType][m_requestedMapId]->m_numPlayers && g_app->m_universe->m_teams[i].
             m_teamType == TeamTypeUnused)
             g_app->m_clientToServer->RequestTeam(TeamTypeCPU, -1);
         }
@@ -610,20 +603,20 @@ void GameMenuWindow::SetTeamNameAndColour()
   if (cToS)
   {
     int myTeam = g_app->m_globalWorld->m_myTeamId;
-    if (myTeam != -1 && myTeam != 255 && m_currentRequestedColour != -1 && g_app->m_multiwinia->m_teams[myTeam].m_colourId !=
-      m_currentRequestedColour && g_app->m_multiwinia->IsColourTaken(m_currentRequestedColour) && !m_coopMode && m_gameType !=
-      Multiwinia::GameTypeAssault)
+    if (myTeam != -1 && myTeam != 255 && m_currentRequestedColour != -1 && g_app->m_universe->m_teams[myTeam].m_colourId !=
+      m_currentRequestedColour && g_app->m_universe->IsColourTaken(m_currentRequestedColour) && !m_coopMode && m_gameType !=
+      Universe::GameTypeAssault)
     {
       int preferedColour = g_prefsManager->GetInt("PlayerPreferedColour", -1);
-      if (preferedColour != -1 && !g_app->m_multiwinia->IsColourTaken(preferedColour))
+      if (preferedColour != -1 && !g_app->m_universe->IsColourTaken(preferedColour))
         m_currentRequestedColour = preferedColour;
       else
-        m_currentRequestedColour = g_app->m_multiwinia->GetNextAvailableColour();
+        m_currentRequestedColour = g_app->m_universe->GetNextAvailableColour();
     }
 
     if (m_currentPage == PageGameSetup || m_currentPage == PagePlayerOptions)
     {
-      if (m_currentRequestedColour != -1 || m_coopMode || m_gameType == Multiwinia::GameTypeAssault)
+      if (m_currentRequestedColour != -1 || m_coopMode || m_gameType == Universe::GameTypeAssault)
         cToS->ReliableSetTeamColour(m_currentRequestedColour);
     }
 
@@ -636,10 +629,10 @@ void GameMenuWindow::UpdateGameOptions(bool _checkUserInterface)
 {
   // Check to see if the user interface has updated any options
   ClientToServer* cToS = g_app->m_clientToServer;
-  Multiwinia* mw = g_app->m_multiwinia;
+  Universe* mw = g_app->m_universe;
   int teamId = g_app->m_globalWorld->m_myTeamId;
 
-  //g_app->m_multiwinia->RemoveTeams(teamId);
+  //g_app->m_universe->RemoveTeams(teamId);
   //g_app->m_clientToServer->RequestTeam(TeamTypeUnused,teamId);
   //g_app->m_spectator = true;
 
@@ -1000,8 +993,7 @@ void GameMenuWindow::JoinServer(int _serverNumber)
 
   Directory* server = m_serverList->GetData(_serverNumber);
 
-  if (m_joinServer)
-    delete m_joinServer;
+  delete m_joinServer;
   m_joinServer = new Directory(*server);
 
   char localIp[256];
@@ -1070,50 +1062,6 @@ void GameMenuWindow::JoinServerAsSpectator(int _serverNumber)
   m_newPage = PageGameConnecting;
 }
 
-void GameMenuWindow::UpdateQuickMatchGamePage()
-{
-  float now = GetHighResTime();
-  static float lastTimeUpdatedList = now;
-
-  if (now > lastTimeUpdatedList + 1.0f)
-  {
-    lastTimeUpdatedList = now;
-    /*
-    *
-    * Check the metaserver for some games
-    *
-    */
-
-    UpdateServerList();
-  }
-
-  if (m_serverList && m_serverList->Size() > 0)
-  {
-    // Found a game, let's try to join it
-    for (int i = 0; i < m_serverList->Size(); i++)
-    {
-      if (m_serverList->ValidIndex(i))
-      {
-        Directory* d = m_serverList->GetData(i);
-
-        if (!IsProtocolMatch(d) || IsServerFull(d))
-          continue;
-
-        JoinServer(i);
-        break;
-      }
-    }
-  }
-
-  float updateInterval = 10.0;
-  static float lastTimeRequestedWAN = now - updateInterval - 1;
-  if (now > lastTimeRequestedWAN + updateInterval)
-  {
-    lastTimeRequestedWAN = now;
-    MetaServer_RequestServerListWAN(METASERVER_GAMETYPE_MULTIWINIA);
-  }
-}
-
 void GameMenuWindow::UpdateMapSelectPage()
 {
   if (m_clickGameType != -1)
@@ -1126,10 +1074,10 @@ void GameMenuWindow::UpdateMapSelectPage()
 void GameMenuWindow::UpdateAdvancedOptionsPage()
 {
   bool inactive = false;
-  if (g_app->m_multiwinia->GetGameOption("TimeLimit") == 0)
+  if (g_app->m_universe->GetGameOption("TimeLimit") == 0)
     inactive = true;
 
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[m_gameType];
+  MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[m_gameType];
   for (int i = 0; i < blueprint->m_params.Size(); ++i)
   {
     MultiwiniaGameParameter* param = blueprint->m_params[i];
@@ -1206,7 +1154,7 @@ void GameMenuWindow::UpdateJoinGamePage()
       /*if( numItems > 0 && numItems < 3 )
         sprintf( serverName, "%s:%d", serverHost, serverPort );*/
 
-      int gameMode = i % (Multiwinia::NumGameTypes - 1);
+      int gameMode = i % (Universe::NumGameTypes - 1);
       auto d = new Directory;
       d->CreateData(NET_METASERVER_SERVERNAME, serverName);
       d->CreateData(NET_METASERVER_NUMTEAMS, static_cast<unsigned char>(0));
@@ -1402,7 +1350,7 @@ void GameMenuWindow::RenderBigDarwinian()
   static float s_smoothFps = 60.0f;
   static bool s_renderHighDetail = true;
 
-  if (g_app->m_multiwinia->GameInLobby())
+  if (g_app->m_universe->GameInLobby())
   {
     // Only make the decision if we're in the lobby
     // since in-game, other factors may destroy our frame rate
@@ -1745,7 +1693,6 @@ void GameMenuWindow::Render(bool _hasFocus)
 
     case PageGameSelect:
     case PageMapSelect:
-    case PageLeaderBoardSelect:
     case PageAdvancedOptions:
       DrawFillBox(leftX, leftY, leftW, leftH);
       DrawFillBox(rightX, rightY, rightW, rightH);
@@ -1875,9 +1822,6 @@ void GameMenuWindow::SetupNewPage(int _page)
     case PageMain:
       SetupMainPage();
       break;
-    case PageDarwinia:
-      SetupDarwiniaPage();
-      break;
     case PageNewOrJoin:
       SetupNewOrJoinPage();
       break;
@@ -1899,18 +1843,8 @@ void GameMenuWindow::SetupNewPage(int _page)
     case PageMapSelect:
       SetupMapSelectPage();
       break;
-      break;
     case PageAdvancedOptions:
       SetupAdvancedOptionsPage();
-      break;
-    case PageLeaderBoardSelect:
-      SetupLeaderBoardSelectPage();
-      break;
-    case PageLeaderBoard:
-      SetupLeaderboardPage();
-      break;
-    case PageQuickMatchGame:
-      SetupQuickMatchGamePage();
       break;
     case PageAuthKeyEntry:
       SetupAuthKeyPage();
@@ -2041,95 +1975,6 @@ void GameMenuWindow::SetupMainPage()
                                  rightW * 0.9f, (rightH * 0.2f) * 0.9f, UnicodeString());
   authStatus->m_fontSize = fontSize;
   RegisterButton(authStatus);
-}
-
-void GameMenuWindow::SetupDarwiniaPage()
-{
-  int w = g_app->m_renderer->ScreenW();
-  int h = g_app->m_renderer->ScreenH();
-
-  float leftX, leftY, leftW, leftH;
-  float fontLarge, fontMed, fontSmall;
-  float buttonW, buttonH, gap;
-  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
-  GetFontSizes(fontLarge, fontMed, fontSmall);
-  GetButtonSizes(buttonW, buttonH, gap);
-
-  float x = leftX + (leftW - buttonW) / 2.0f;
-  float y = leftY + buttonH;
-  float fontSize = fontMed;
-
-  //    PrologueButton *pb = new PrologueButton( "icons/menu_prologue.bmp" );
-  auto pb = new PrologueButton("Prologue");
-  pb->SetShortProperties("prologue", x, y, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_prologue"));
-  pb->m_fontSize = fontSize;
-  RegisterButton(pb);
-  m_buttonOrder.PutData(pb);
-
-  auto cb = new CampaignButton("Campaign");
-  cb->SetShortProperties("campaign", x, y += gap + buttonH, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_campaign"));
-  RegisterButton(cb);
-  cb->m_fontSize = fontSize;
-  m_buttonOrder.PutData(cb);
-
-  y = leftY + leftH - (buttonH * 2);
-
-  auto back = new BackPageButton(PageMain);
-  back->SetShortProperties("multiwinia_menu_back", x, y, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
-  RegisterButton(back);
-  back->m_fontSize = fontSize;
-  m_buttonOrder.PutData(back);
-}
-
-void GameMenuWindow::SetupQuickMatchGamePage()
-{
-  g_app->m_clientToServer->StartIdentifying();
-
-  float leftX, leftY, leftW, leftH;
-  float rightX, rightY, rightW, rightH;
-  float fontLarge, fontMed, fontSmall;
-  float buttonW, buttonH, gap;
-  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
-  GetPosition_RightBox(rightX, rightY, rightW, rightH);
-  GetFontSizes(fontLarge, fontMed, fontSmall);
-  GetButtonSizes(buttonW, buttonH, gap);
-
-  float x = leftX + (leftW - buttonW) / 2.0f;
-  float y = leftY;
-  float fontSize = fontMed;
-
-  float buttonX = x;
-
-  y += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
-  title->SetShortProperties("title", leftX + 10, leftY + 10, leftW - 20, buttonH * 1.5f,
-                            LANGUAGEPHRASE("multiwinia_setup_quick_match"));
-  title->m_fontSize = fontMed;
-  RegisterButton(title);
-  y += buttonH * 1.3f;
-
-  auto text = new WaitingButton("multiwinia_menu_searching");
-  text->SetShortProperties("text", buttonX, y += buttonH + gap, buttonW, buttonH, UnicodeString());
-  text->m_fontSize = fontSize;
-  RegisterButton(text);
-
-  m_serverX = buttonX;
-  m_serverY = y;
-  m_serverW = buttonW;
-  m_serverH = buttonH * 0.6f;
-  m_serverFontSize = fontSmall;
-  m_serverGap = m_serverH;
-  m_serverButtonOrderStartIndex = m_buttonOrder.Size();
-
-  float yPos = leftY + leftH - buttonH * 2;
-
-  //SetTitle( LANGUAGEPHRASE( "multiwinia_setup_quick_match" ) );
-
-  GameMenuButton* button = new BackPageButton(PageNewOrJoin);
-  button->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
-  button->m_fontSize = fontSize;
-  RegisterButton(button);
-  m_buttonOrder.PutData(button);
 }
 
 void GameMenuWindow::SetupJoinGamePage()
@@ -2359,11 +2204,11 @@ void GameMenuWindow::SetupGameSelectPage()
   RegisterButton(title);
   yPos += buttonH * 1.3f;
 
-  for (int i = 0; i < Multiwinia::s_gameBlueprints.Size(); ++i)
+  for (int i = 0; i < Universe::s_gameBlueprints.Size(); ++i)
   {
-    auto button = new GameTypeButton(Multiwinia::s_gameBlueprints[i]->GetName(), i);
-    button->SetShortProperties(Multiwinia::s_gameBlueprints[i]->GetName(), xPos, yPos += buttonH + gap, buttonW, buttonH,
-                               LANGUAGEPHRASE(Multiwinia::s_gameBlueprints[i]->GetName()));
+    auto button = new GameTypeButton(Universe::s_gameBlueprints[i]->GetName(), i);
+    button->SetShortProperties(Universe::s_gameBlueprints[i]->GetName(), xPos, yPos += buttonH + gap, buttonW, buttonH,
+                               LANGUAGEPHRASE(Universe::s_gameBlueprints[i]->GetName()));
     button->m_fontSize = fontSize;
     if (strcmp(button->m_name, "TankBattle") == 0)
       button->m_inactive = true;
@@ -2502,14 +2347,14 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
 
   g_app->m_atLobby = true;
 
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[_gameType];
+  MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[_gameType];
 
   if (m_currentPage == PagePlayerOptions && m_teamName.Get().WcsLen() == 0)
     m_teamName.Set(LANGUAGEPHRASE("multiwina_playername_default"));
 
   if (m_currentPage != PagePlayerOptions && m_currentPage != PageAdvancedOptions)
   {
-    if (_gameType == Multiwinia::GameTypeAssault || m_coopMode)
+    if (_gameType == Universe::GameTypeAssault || m_coopMode)
     {
       m_previousRequestedColour = m_currentRequestedColour;
       m_currentRequestedColour = -1;
@@ -2517,10 +2362,10 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
     else
     {
       int preferedColour = g_prefsManager->GetInt("PlayerPreferedColour", -1);
-      if (preferedColour != -1 && !g_app->m_multiwinia->IsColourTaken(preferedColour))
+      if (preferedColour != -1 && !g_app->m_universe->IsColourTaken(preferedColour))
         m_currentRequestedColour = preferedColour;
       else
-        m_currentRequestedColour = g_app->m_multiwinia->GetNextAvailableColour();
+        m_currentRequestedColour = g_app->m_universe->GetNextAvailableColour();
     }
   }
 
@@ -2640,9 +2485,9 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
     auto menu = new GameMenuDropDown();
     menu->SetShortProperties("multiwinia_menu_aimode", xPos, yPos, buttonW, buttonH * 0.66f,
                              LANGUAGEPHRASE("multiwinia_menu_aimode"));
-    menu->AddOption("dialog_easy_difficulty", Multiwinia::AITypeEasy);
-    menu->AddOption("multiwinia_menu_normal", Multiwinia::AITypeStandard);
-    menu->AddOption("multiwinia_menu_hard", Multiwinia::AITypeHard);
+    menu->AddOption("dialog_easy_difficulty", Universe::AITypeEasy);
+    menu->AddOption("multiwinia_menu_normal", Universe::AITypeStandard);
+    menu->AddOption("multiwinia_menu_hard", Universe::AITypeHard);
     RegisterButton(menu);
     menu->RegisterNetworkInt(&(m_aiMode));
     menu->m_fontSize = fontSize;
@@ -2814,7 +2659,7 @@ void GameMenuWindow::SetupMapSelectPage()
   m_localSelectedLevel = -1;
   m_clickGameType = -1;
 
-  MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[gameType];
+  MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[gameType];
 
   int w = g_app->m_renderer->ScreenW();
   int h = g_app->m_renderer->ScreenH();
@@ -2952,7 +2797,7 @@ void GameMenuWindow::SetupAdvancedOptionsPage()
 
   if (m_gameType != -1)
   {
-    MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[m_gameType];
+    MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[m_gameType];
     for (int i = 0; i < blueprint->m_params.Size(); ++i)
     {
       MultiwiniaGameParameter* param = blueprint->m_params[i];
@@ -3062,10 +2907,6 @@ void GameMenuWindow::SetupAdvancedOptionsPage()
   RegisterButton(details);
 }
 
-void GameMenuWindow::SetupLeaderBoardSelectPage() {}
-
-void GameMenuWindow::SetupLeaderboardPage() {}
-
 bool GameMenuWindow::CheckNewAuthKeyStatus()
 {
   // This function only does a basic check, and requests the metaserver
@@ -3077,9 +2918,6 @@ bool GameMenuWindow::CheckNewAuthKeyStatus()
 
   if (authStatus == AuthenticationAccepted)
   {
-    // Trigger a check of the auth key
-    Authentication_RequestStatus(authKey, METASERVER_GAMETYPE_MULTIWINIA);
-
     return true;
   }
 
@@ -3182,26 +3020,11 @@ void GameMenuWindow::SetupAuthKeyPage()
   m_buttonOrder.PutData(paste);
 #endif
 
-#if defined(TARGET_PC_HARDWARECOMPAT) || defined(TARGET_BETATEST_GROUP) || defined(TARGET_ASSAULT_STRESSTEST)
-    float buttonWBottom = (buttonW-gap)/2.0f;
-#else
-  float buttonWBottom = buttonW;
-
-  yPos = leftY + leftH - buttonH * 3;
-
-  auto playDemo = NEW PlayDemoAuthkeyButton();
-  playDemo->SetShortProperties("multiwinia_menu_play_demo", buttonX, yPos, buttonWBottom, buttonH,
-                               LANGUAGEPHRASE("multiwinia_menu_play_demo"));
-  RegisterButton(playDemo);
-  playDemo->m_fontSize = fontMed;
-  m_buttonOrder.PutData(playDemo);
-#endif
-
   yPos = leftY + leftH - buttonH * 2;
 
   auto done = NEW EnterAuthkeyButton();
 
-  done->SetShortProperties("multiwinia_menu_done", buttonX, yPos, buttonWBottom, buttonH, LANGUAGEPHRASE("multiwinia_menu_done"));
+  done->SetShortProperties("multiwinia_menu_done", buttonX, yPos, (buttonW-gap)/2.0f, buttonH, LANGUAGEPHRASE("multiwinia_menu_done"));
   RegisterButton(done);
   done->m_fontSize = fontMed;
   m_buttonOrder.PutData(done);
@@ -3242,7 +3065,7 @@ void GameMenuWindow::SetupPlayerOptionsPage()
   yPos += buttonH;
 
   FancyColourButton* button = nullptr;
-  if (m_gameType == Multiwinia::GameTypeAssault)
+  if (m_gameType == Universe::GameTypeAssault)
   {
     button = NEW FancyColourButton(-1);
     button->SetShortProperties("multiwinia_random", buttonX, yPos += buttonH + gap, buttonW, buttonH,
@@ -3317,40 +3140,40 @@ void GameMenuWindow::SetupFiltersPage()
                                LANGUAGEPHRASE("multiwinia_gametype"));
   dropdown->AddOption("multiwinia_gametype_any", -1);
 #if defined(HIDE_INVALID_GAMETYPES)
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeSkirmish ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeSkirmish ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_domination", Multiwinia::GameTypeSkirmish);
+  dropdown->AddOption("multiwinia_gametype_domination", Universe::GameTypeSkirmish);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeKingOfTheHill ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeKingOfTheHill ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_kingofthehill", Multiwinia::GameTypeKingOfTheHill);
+  dropdown->AddOption("multiwinia_gametype_kingofthehill", Universe::GameTypeKingOfTheHill);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeCaptureTheStatue ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeCaptureTheStatue ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_capturethestatue", Multiwinia::GameTypeCaptureTheStatue);
+  dropdown->AddOption("multiwinia_gametype_capturethestatue", Universe::GameTypeCaptureTheStatue);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeAssault ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeAssault ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_assault", Multiwinia::GameTypeAssault);
+  dropdown->AddOption("multiwinia_gametype_assault", Universe::GameTypeAssault);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeRocketRiot ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeRocketRiot ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_rocketriot", Multiwinia::GameTypeRocketRiot);
+  dropdown->AddOption("multiwinia_gametype_rocketriot", Universe::GameTypeRocketRiot);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
-    if( g_app->IsGameModePermitted( Multiwinia::GameTypeBlitzkreig ) )
+    if( g_app->IsGameModePermitted( Universe::GameTypeBlitzkreig ) )
     {
 #endif
-  dropdown->AddOption("multiwinia_gametype_blitzkrieg", Multiwinia::GameTypeBlitzkreig);
+  dropdown->AddOption("multiwinia_gametype_blitzkrieg", Universe::GameTypeBlitzkreig);
 #if defined(HIDE_INVALID_GAMETYPES)
     }
 #endif
@@ -3494,7 +3317,6 @@ void GameMenuWindow::SetupPageEnterPassword()
 
   float buttonX = leftX + (leftW - buttonW) / 2.0f;
   float yPos = leftY;
-  float fontSize = fontMed;
 
   yPos += buttonH * 0.5f;
   auto title = NEW GameMenuTitleButton();
@@ -3592,7 +3414,6 @@ void GameMenuWindow::GetDefaultPositions(int* _x, int* _y, int* _gap)
   switch (m_newPage)
   {
     case PageMain:
-    case PageDarwinia:
       *_y = h / 864.0f * 200.0f;
       *_gap = *_y;
       break;

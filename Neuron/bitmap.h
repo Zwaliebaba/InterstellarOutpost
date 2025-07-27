@@ -2,7 +2,7 @@
 #define INCLUDED_BITMAP_H
 
 class RGBAColour;
-class jpeg_decoder;
+
 class BitmapFileHeader;
 class BitmapInfoHeader;
 class BinaryReader;
@@ -63,14 +63,16 @@ class BitmapRGBA
     void ConvertColourToAlpha();	// Luminance of rgb data is copied into the alpha channel and the rgb data is set to 255,255,255
 
     void ConvertToGreyScale();		// Colour is averaged out
+
+    // any colour in the image is replaced - white is left white and black is totally replaced
     void ConvertToColour(RGBAColour _col,
                          int _threshold =
-                           0);    // any colour in the image is replaced - white is left white and black is totally replaced
+                           0);    
     void ConvertColour(RGBAColour oldColour, RGBAColour newColour);
     void ConvertRedChannel(RGBAColour newColour);
     void SwapRB();
-    int ConvertToTexture(bool _mipmapping = true, bool _compressed = false) const;
-    int ConvertToTextureAsync(bool _mipmapping = true, bool _compressed = false) const;
+    int ConvertToTexture(bool _compressed = false) const;
+    int ConvertToTextureAsync(bool _compressed = false) const;
 
     static void SetMaxTextureSize(int size);
     static int GetMaxTextureSize(void);

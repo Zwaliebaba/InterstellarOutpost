@@ -7,8 +7,6 @@
 #include "unicode_string.h"
 #include "unicode_text_stream_reader.h"
 
-#define DEBUG_PRINT_LANGTABLE 0
-
 #ifdef TARGET_MSVC
 #define snprintf _snprintf
 #endif
@@ -236,19 +234,6 @@ bool LangTable::specific_key_exists(const char* _key, InputMode _mood)
 }
 
 bool buildCaption(const UnicodeString& _baseString, UnicodeString& _dest, InputMode _mood); // see sepulveda_strings.cpp
-
-// Only used for debugging
-bool printTable(const HashTable<int>* keys, const UnicodeString* table, std::ostream& out)
-{
-  if (keys && table && out.good())
-  {
-    for (int i = 0; i < keys->Size(); ++i)
-      if (keys->ValidIndex(i))
-        out << keys->GetName(i) << '\t' << (table + keys->GetData(i)) << std::endl;
-    return true;
-  }
-  return false;
-}
 
 bool LangTable::ReadUnicode() { return m_loadedUnicodeFile; }
 

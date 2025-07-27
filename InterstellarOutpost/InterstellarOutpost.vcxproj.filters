@@ -1934,9 +1934,6 @@
     <ClInclude Include="AuthStatusButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="CampaignButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="ConnectButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2057,19 +2054,10 @@
     <ClInclude Include="PasteKeyButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
-    <ClInclude Include="PlayDemoAuthkeyButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="PlayGameButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
     <ClInclude Include="PrevHelpButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
-    <ClInclude Include="PrologueButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
-    <ClInclude Include="QuickMatchButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
     <ClInclude Include="QuickStartButton.h">
@@ -2133,9 +2121,6 @@
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="input_field.h">
-      <Filter>Interface</Filter>
-    </ClInclude>
-    <ClInclude Include="leaderboards_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
     <ClInclude Include="mainmenus.h">
@@ -2270,9 +2255,6 @@
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="input_field.cpp">
-      <Filter>Interface</Filter>
-    </ClCompile>
-    <ClCompile Include="leaderboards_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
     <ClCompile Include="mainmenus.cpp">

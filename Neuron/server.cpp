@@ -186,8 +186,6 @@ ServerToClient* Server::GetClient(int _id)
   return nullptr;
 }
 
-bool Server::CheckPlayerCanJoin(Directory* _incoming) { return true; }
-
 int Server::GetClientId(const char* _ip, int _port)
 {
   for (int i = 0; i < m_clients.Size(); ++i)
@@ -224,14 +222,6 @@ int Server::ConvertIPToInt(const char* _ip)
   return result;
 }
 
-char* Server::ConvertIntToIP(const int _ip)
-{
-  static char result[16];
-  sprintf(result, "%d.%d.%d.%d", (_ip & 0x000000ff), (_ip & 0x0000ff00) >> 8, (_ip & 0x00ff0000) >> 16, (_ip & 0xff000000) >> 24);
-
-  return result;
-}
-
 int Server::RegisterNewClient(Directory* _client, int _clientId)
 {
   auto ip = _client->GetDataString(NET_DARWINIA_FROMIP);
@@ -256,11 +246,6 @@ int Server::RegisterNewClient(Directory* _client, int _clientId)
     sToC->m_password = _client->GetDataUnicode(NET_DARWINIA_SERVER_PASSWORD);
 
   m_clients.PutData(sToC);
-
-  //
-  // Try to authenticate this person
-
-  Authentication_RequestStatus(sToC->m_authKey, METASERVER_GAMETYPE_MULTIWINIA, sToC->m_authKeyId, ip);
 
   //
   // Tell all clients about it
@@ -418,7 +403,7 @@ void Server::RemoveClient(int _clientId, int _reason)
         //
         // Remove his teams if we're in the lobby
 
-        if (g_app->m_multiwinia->GameInLobby())
+        if (g_app->m_universe->GameInLobby())
         {
           for (int j = 0; j < m_teams.Size(); j++)
           {
@@ -596,9 +581,6 @@ void Server::SendLetter(ServerToClientLetter* letter)
   }
 }
 
-// To handle waking from sleep for instance
-void Server::SkipToTime(float _timeNow) { m_nextServerAdvanceTime = _timeNow; }
-
 void Server::AdvanceIfNecessary(float _timeNow)
 {
   if (_timeNow > m_nextServerAdvanceTime)
@@ -744,18 +726,6 @@ void Server::NotifyNetSyncError(int _clientId, int _sequenceId)
 
   DebugTrace("SYNCERROR Server: Notified all clients they are out of sync\n");
   // DebugTrace( "SYNCERROR Server: Notified client %d he is out of sync\n", _clientId );
-}
-
-void Server::NotifyNetSyncFixed(int _clientId)
-{
-  auto letter = new ServerToClientLetter();
-  letter->m_data = new Directory();
-  letter->m_data->SetName(NET_DARWINIA_MESSAGE);
-  letter->m_data->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_NETSYNCFIXED);
-  letter->m_data->CreateData(NET_DARWINIA_CLIENTID, _clientId);
-  SendLetter(letter);
-
-  DebugTrace("SYNCFIXED Server: Notified client %d his Sync Error is now corrected\n", _clientId);
 }
 
 static bool SaveLast(const char* _incomingCmd, const char* _cmd, Directory*& _last, Directory*& _incoming)
@@ -1525,45 +1495,6 @@ void Server::HandleSyncMessage(Directory* incoming, int _clientId)
   }
 }
 
-void Server::LoadHistory(const char* _filename)
-{
-  std::ifstream input(_filename, std::ios::in | std::ios::binary);
-
-  m_history.EmptyAndDelete();
-
-  int historySize;
-  input.read((char*)&historySize, sizeof(historySize));
-
-  for (int i = 0; i < historySize; ++i)
-  {
-    auto letter = new ServerToClientLetter;
-    letter->m_data = new Directory;
-    letter->m_data->Read(input);
-
-    m_history.PutData(letter);
-
-    int seqId = letter->m_data->GetDataInt(NET_DARWINIA_SEQID);
-
-    if (seqId > m_sequenceId)
-      m_sequenceId = seqId + 1;
-  }
-
-  input.close();
-}
-
-void Server::SaveHistory(const char* _filename)
-{
-  std::ofstream output(_filename, std::ios::binary | std::ios::out);
-
-  int historySize = m_history.Size();
-  output.write((const char*)&historySize, sizeof(historySize));
-
-  for (int i = 0; i < historySize; ++i)
-    m_history[i]->m_data->Write(output);
-
-  output.close();
-}
-
 bool Server::IsDisconnectedClient(const char* _ip, int _port)
 {
   for (int i = 0; i < m_disconnectedClients.Size(); ++i)
@@ -1678,11 +1609,11 @@ void Server::Advertise()
 
   if (advertiseOnWan || advertiseOnLan)
   {
-    // Multiwinia is a game property
+    // Universe is a game property
 
     const char* defaultServerName = g_prefsManager->GetString("PlayerName", "NewServer");//getenv("USERNAME");
     if (!defaultServerName)
-      defaultServerName = "Multiwinia";
+      defaultServerName = "Universe";
 
     const char* serverName = g_prefsManager->GetString("ServerName", defaultServerName);
 
@@ -1721,7 +1652,7 @@ void Server::Advertise()
     //
     // Game properties
 
-    int gameType = g_app->m_multiwinia->m_gameType;
+    int gameType = g_app->m_universe->m_gameType;
     int maxTeams = 1;
     int mapCRC = 0;
 
@@ -1766,7 +1697,7 @@ void Server::Advertise()
     serverProperties.CreateData(NET_METASERVER_NUMHUMANTEAMS, static_cast<unsigned char>(currentHumanTeams));
     serverProperties.CreateData(NET_METASERVER_NUMSPECTATORS, static_cast<unsigned char>(0));
     serverProperties.CreateData(NET_METASERVER_MAXSPECTATORS, static_cast<unsigned char>(0));
-    serverProperties.CreateData(NET_METASERVER_GAMEINPROGRESS, static_cast<unsigned char>(g_app->m_multiwinia->GameRunning()));
+    serverProperties.CreateData(NET_METASERVER_GAMEINPROGRESS, static_cast<unsigned char>(g_app->m_universe->GameRunning()));
     serverProperties.CreateData(NET_METASERVER_GAMEMODE, static_cast<unsigned char>(gameType));
 
     if (m_serverPassword.Length() > 0)
@@ -1819,28 +1750,15 @@ void Server::Advertise()
 
   bool singlePlayer = g_app->m_clientToServer->GetServerPort() == -1;
 
-  bool permittedToAdvertise = g_app->m_multiwinia->m_gameType != -1 && authResult >= 0 && !singlePlayer;
+  bool permittedToAdvertise = g_app->m_universe->m_gameType != -1 && authResult >= 0 && !singlePlayer;
 
   bool shouldAdvertiseOnLan = permittedToAdvertise && advertiseOnLan;
-  bool shouldAdvertiseOnWan = permittedToAdvertise && advertiseOnWan;
 
   // LAN Advertising
   if (shouldAdvertiseOnLan && !MetaServer_IsRegisteringOverLAN())
     MetaServer_StartRegisteringOverLAN();
   else if (MetaServer_IsRegisteringOverLAN() && !shouldAdvertiseOnLan)
     MetaServer_StopRegisteringOverLAN();
-
-  // WAN Advertising
-  if (shouldAdvertiseOnWan && !MetaServer_IsRegisteringOverWAN())
-  {
-    MatchMaker_StartRequestingIdentity(m_listener);
-    MetaServer_StartRegisteringOverWAN();
-  }
-  else if (MetaServer_IsRegisteringOverWAN() && !shouldAdvertiseOnWan)
-  {
-    MetaServer_StopRegisteringOverWAN();
-    MatchMaker_StopRequestingIdentity(m_listener);
-  }
 }
 
 bool Server::GetIdentity(char* _ip, int* _port) { return MatchMaker_GetIdentity(m_listener, _ip, _port); }

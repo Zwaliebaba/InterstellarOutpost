@@ -1485,7 +1485,6 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
   if (task && task->m_state == Task::StateStarted)
   {
     LList<TaskTargetArea>* targetAreas = g_app->m_location->GetMyTeam()->m_taskManager->GetTargetArea(task->m_id);
-    RGBAColour* colour = &g_app->m_location->GetMyTeam()->m_colour;
 
     if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_Center == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
       9999)
@@ -1497,13 +1496,6 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
     for (int i = 0; i < targetAreas->Size(); ++i)
     {
       TaskTargetArea* tta = targetAreas->GetPointer(i);
-
-      if (tta->m_stationary)
-      {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-                g_app->m_sepulveda->HighlightPosition( tta->m_Center, tta->m_radius, "TaskTargetAreas" );
-#endif
-      }
 
       float angle = g_gameTime * 3.0f;
       Vector3 dif(tta->m_radius * sin(angle), 0.0f, tta->m_radius * cos(angle));
@@ -1519,51 +1511,6 @@ void TaskManagerInterfaceIcons::RenderTargetAreas()
 
     delete targetAreas;
   }
-  else
-  {
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-        g_app->m_sepulveda->ClearHighlights( "TaskTargetAreas" );
-#endif
-  }
-}
-
-static void RenderIcon(const char* _foreground, const char* _background, int _x, int _y, float _iconSize, unsigned _alpha)
-{
-  // Render the shadow
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture(_background));
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_COLOR);
-  glDepthMask(false);
-  glColor4ub(_alpha, _alpha, _alpha, 0.0f);
-
-  glBegin(GL_QUADS);
-  glTexCoord2i(0, 1);
-  glVertex2f(_x, _y);
-  glTexCoord2i(1, 1);
-  glVertex2f(_x + _iconSize, _y);
-  glTexCoord2i(1, 0);
-  glVertex2f(_x + _iconSize, _y + _iconSize);
-  glTexCoord2i(0, 0);
-  glVertex2f(_x, _y + _iconSize);
-  glEnd();
-
-  // Render the icon
-  glEnable(GL_TEXTURE_2D);
-  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture(_foreground));
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-
-  glColor4ub(255, 255, 255, _alpha);
-
-  glBegin(GL_QUADS);
-  glTexCoord2i(0, 1);
-  glVertex2f(_x, _y);
-  glTexCoord2i(1, 1);
-  glVertex2f(_x + _iconSize, _y);
-  glTexCoord2i(1, 0);
-  glVertex2f(_x + _iconSize, _y + _iconSize);
-  glTexCoord2i(0, 0);
-  glVertex2f(_x, _y + _iconSize);
-  glEnd();
 }
 
 void TaskManagerInterfaceIcons::RenderTaskManager()
@@ -1871,7 +1818,6 @@ void TaskManagerInterfaceIcons::RenderRunningTasks()
   float iconGap = 10;
   float shadowOffset = 0;
   float shadowSize = iconSize + 10;
-  float totalWidth = (numSlots - 1) * (iconSize + iconGap);
 
   float iconAlpha = 0.9f;
 

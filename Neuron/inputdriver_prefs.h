@@ -35,8 +35,6 @@ class PrefsInputDriver : public InputDriver
     // Fill out a description of the input defined by spec
     bool getInputDescription(const InputSpec& spec, InputDescription& desc) override;
 
-    // Get the name of the driver (debuggung purposes)
-    const std::string& getName();
 };
 
 #endif // INCLUDED_INPUTDRIVER_PREFS_H

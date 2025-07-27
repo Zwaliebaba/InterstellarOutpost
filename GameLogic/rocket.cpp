@@ -867,8 +867,8 @@ void EscapeRocket::Initialize(Building* _template)
     if (m_id.GetTeamId() >= 0 && m_id.GetTeamId() < NUM_TEAMS)
     {
       //Team *team = g_app->m_location->m_teams[m_id.GetTeamId()];
-      int colourId = g_app->m_multiwinia->m_teams[m_id.GetTeamId()].m_colourId;
-      RGBAColour colour = g_app->m_multiwinia->GetColour(colourId);
+      int colourId = g_app->m_universe->m_teams[m_id.GetTeamId()].m_colourId;
+      RGBAColour colour = g_app->m_universe->GetColour(colourId);
 
       ConvertFragmentColours(m_shape->m_rootFragment, colour);
       m_shape->BuildDisplayList();

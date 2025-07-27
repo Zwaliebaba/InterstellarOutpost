@@ -51,18 +51,6 @@ class NetEvent
 };
 
 #ifndef TARGET_OS_MACOSX  // FIXME: sem_timedwait() doesn't exist on OS X
-class NetSemaphore
-{
-  public:
-    NetSemaphore(int _initialValue);
-    ~NetSemaphore();
-
-    void Signal();
-    bool Wait(float _timeToWait /* milliseconds */);
-
-  private:
-    NetSemaphoreHandle m_semaphore;
-};
 #endif
 
 #endif

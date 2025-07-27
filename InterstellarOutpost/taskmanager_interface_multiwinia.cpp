@@ -266,7 +266,7 @@ void TaskManagerInterfaceMultiwinia::Render()
   if (!g_app->m_location || EclGetWindows()->Size() || g_app->m_hideInterface)
     return;
 
-  if (g_app->m_multiwinia->GameInGracePeriod() || g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameInGracePeriod() || g_app->m_universe->GameOver())
     return;
 
   Team* myTeam = g_app->m_location->GetMyTeam();
@@ -1109,7 +1109,6 @@ void TaskManagerInterfaceMultiwinia::RenderTargetAreas()
   if (task && task->m_state == Task::StateStarted)
   {
     LList<TaskTargetArea>* targetAreas = g_app->m_location->GetMyTeam()->m_taskManager->GetTargetArea(task->m_id);
-    RGBAColour* colour = &g_app->m_location->GetMyTeam()->m_colour;
 
     if (targetAreas->Size() == 1 && targetAreas->GetPointer(0)->m_Center == g_zeroVector && targetAreas->GetPointer(0)->m_radius >
       9999)
@@ -1156,7 +1155,7 @@ void TaskManagerInterfaceMultiwinia::RenderRecentRunTask()
   m_showingRecentTask = false;
   if (!g_app->m_location->GetMyTeam())
     return;
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
 
   TaskManager* manager = g_app->m_location->GetMyTaskManager();
@@ -1472,40 +1471,10 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   if (!myTeam)
     return;
 
-  int numSlots = myTeam->m_taskManager->Capacity();
   int numTasks = myTeam->m_taskManager->m_tasks.Size();
 
   int specialTaskId = -1;
   int specialTaskType = -1;
-  /*if( myTeam->m_numDarwiniansSelected > 0 )
-  {
-    bool specialDarwinianSelection = false;
-    Task *task = myTeam->m_taskManager->GetCurrentTask();
-    if( task )
-    {
-      if( task->m_type == GlobalResearch::TypeSubversion ||
-        task->m_type == GlobalResearch::TypeHotFeet ||
-        task->m_type == GlobalResearch::TypeBooster )
-      {
-        specialDarwinianSelection = true;
-      }
-    }
-
-    if( !specialDarwinianSelection )
-    {
-      specialTaskType = Entity::TypeDarwinian;
-      numTasks ++;
-      specialTaskId = myTeam->m_taskManager->m_tasks.Size();
-    }
-  }
-     
-  Entity *specialEntity = myTeam->GetMyEntity();
-  if( specialEntity && specialEntity->m_type == Entity::TypeOfficer )
-  {
-    specialTaskType = Entity::TypeOfficer;
-    numTasks++;
-    specialTaskId = myTeam->m_taskManager->m_tasks.Size();
-  }*/
 
   Entity* specialEntity = nullptr;
 
@@ -1538,26 +1507,20 @@ void TaskManagerInterfaceMultiwinia::RenderRunningTasks()
   //
   // Render the multiwinia help 
 
-  if (specialTaskType != -1)
+  if (specialTaskType == -1)
   {
-    float helpX = s_iconX + (iconSize + s_iconGap) * myTeam->m_taskManager->m_tasks.Size();
-    float helpY = s_iconY;
-    //g_app->m_multiwiniaHelp->RenderCurrentUnitHelp( helpX, helpY, iconSize, specialTaskType );
-  }
-  else if (myTeam->m_taskManager->m_currentTaskId != -1)
-  {
-    int taskIndex = -1;
-    for (int i = 0; i < myTeam->m_taskManager->m_tasks.Size(); ++i)
+    if (myTeam->m_taskManager->m_currentTaskId != -1)
     {
-      if (myTeam->m_taskManager->m_tasks[i]->m_id == myTeam->m_taskManager->m_currentTaskId)
+      int taskIndex = -1;
+      for (int i = 0; i < myTeam->m_taskManager->m_tasks.Size(); ++i)
       {
-        taskIndex = i;
-        break;
+        if (myTeam->m_taskManager->m_tasks[i]->m_id == myTeam->m_taskManager->m_currentTaskId)
+        {
+          taskIndex = i;
+          break;
+        }
       }
     }
-    float helpX = s_iconX + (iconSize + s_iconGap) * taskIndex;
-    float helpY = s_iconY;
-    //g_app->m_multiwiniaHelp->RenderCurrentTaskHelp( helpX, helpY, iconSize, myTeam->m_taskManager->m_currentTaskId );
   }
 
   if (g_app->m_location->GetMyTeam() && g_app->m_location->GetMyTeam()->m_taskManager->m_tasks.Size())
@@ -2078,7 +2041,7 @@ void TaskManagerInterfaceMultiwinia::RenderExtraTaskInfo(Task* task, Vector2 ico
     }
     else if (task->m_type == GlobalResearch::TypeBooster || task->m_type == GlobalResearch::TypeHotFeet || task->m_type ==
       GlobalResearch::TypeSubversion || task->m_type == GlobalResearch::TypeRage || (task->m_type == GlobalResearch::TypeTank &&
-        g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle))
+        g_app->m_universe->m_gameType != Universe::GameTypeTankBattle))
     {
       if (task->m_state == Task::StateRunning)
       {

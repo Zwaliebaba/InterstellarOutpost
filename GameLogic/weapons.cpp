@@ -790,7 +790,7 @@ void Laser::Render(float predictionTime)
   }
   //glEnd();
 
-  if (!g_app->m_multiwinia->GameOver() && !g_app->GamePaused())
+  if (!g_app->m_universe->GameOver() && !g_app->GamePaused())
   {
     if (camDistSqd < 200.0)
       g_app->m_camera->CreateCameraShake(0.5);
@@ -920,7 +920,7 @@ void Shockwave::Render(float predictionTime)
   //  
   // Render screen flash if we are new
 
-  if (m_size - predictedLife < 0.1 && !g_app->m_multiwinia->GameOver() && !g_app->GamePaused())
+  if (m_size - predictedLife < 0.1 && !g_app->m_universe->GameOver() && !g_app->GamePaused())
   {
     if (g_app->m_camera->PosInViewFrustum(m_pos))
     {
@@ -1590,7 +1590,7 @@ bool PulseWave::Advance()
 
 void PulseWave::Render(float _predictionTime)
 {
-  if (g_gameTime - m_birthTime < 0.3 && !g_app->m_multiwinia->GameOver())
+  if (g_gameTime - m_birthTime < 0.3 && !g_app->m_universe->GameOver())
   {
     float distance = (g_app->m_camera->GetPos() - m_pos).Mag();
     float distanceFactor = 1.0 - (distance / 500.0f);

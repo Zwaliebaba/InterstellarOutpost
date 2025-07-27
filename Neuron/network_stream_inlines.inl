@@ -1,12 +1,5 @@
 // Used for ints, floats and doubles, taking into account endianness
 
-inline void reverseCopy(char* _dest, const char* _src, size_t count)
-{
-  _src += count;
-  while (count--)
-    *(_dest++) = *(--_src);
-}
-
 template <class T>
 std::istream& ReadNetworkValue(std::istream& input, T& v)
 {

@@ -4,6 +4,7 @@
 class EventHandler
 {
   public:
+    virtual ~EventHandler() = default;
     virtual bool WindowHasFocus() = 0;
 };
 

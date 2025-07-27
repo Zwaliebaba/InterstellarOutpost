@@ -27,22 +27,3 @@ char* HashDouble(float value, char* buffer)
   return buffer;
 };
 
-// Requires 53 bytes (with NUL)
-char* HashVector3(const Vector3& value, char* buffer)
-{
-  char* s = buffer;
-
-  *s++ = '(';
-  HashDouble(value.x, s);
-  s += 16;
-  *s++ = ',';
-  HashDouble(value.y, s);
-  s += 16;
-  *s++ = ',';
-  HashDouble(value.z, s);
-  s += 16;
-  *s++ = ')';
-  *s++ = '\0';
-
-  return buffer;
-}

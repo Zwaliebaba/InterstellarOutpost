@@ -126,24 +126,8 @@ static CustomVertex* s_currentVertex = nullptr;
 static unsigned s_allocatedVertices = 0;
 static unsigned s_currentVertexNumber = 0;
 
-struct MipMapTask
-{
-  MipMapTask(LPDIRECT3DTEXTURE9 _pTexture, int _texId);
-  ~MipMapTask();
-
-  void GenerateMipmaps();
-
-  bool m_complete;
-  int m_levels;
-  std::vector<IDirect3DSurface9*> m_pSurface;
-  LPDIRECT3DTEXTURE9 m_pTexture;
-  int m_texId;
-};
-
 // Textures
 static std::vector<LPDIRECT3DTEXTURE9> s_textureIds;
-static NetMutex s_texturesToMipmapMutex;
-static std::list<MipMapTask*> s_texturesToMipmap;
 static WorkQueue* s_workQueue = nullptr;
 
 // Texture Samplers
@@ -192,9 +176,6 @@ class Attributes
     CurrentAttributes m_currentAttribs;
     IDirect3DStateBlock9* m_d3dState;
 };
-
-static std::stack<Attributes> s_attributeStack;
-bool GenerateMipmaps();
 
 // --- Attributes -----------------------------------------------------------------
 
@@ -457,17 +438,10 @@ bool Direct3DInit(HWND _hWnd, bool _windowed, int _width, int _height, int _colo
   }
 
   // Create the D3DDevice
-  if (FAILED(g_pD3D->CreateDevice(
-    // NVPerfHud adapter
-    //g_pD3D->GetAdapterCount()-1, D3DDEVTYPE_REF,
-    // standard adapter
-    D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, _hWnd, g_supportsHwVertexProcessing?D3DCREATE_HARDWARE_VERTEXPROCESSING:
-    D3DCREATE_SOFTWARE_VERTEXPROCESSING,&g_d3dpp, &g_pd3dDevice )))
-  {
-    // non fatal end, res change can help
-    //ASSERT_TEXT( 0, "Failed to set screen mode" );
+  if (FAILED(
+    g_pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, _hWnd, D3DCREATE_MULTITHREADED | D3DCREATE_HARDWARE_VERTEXPROCESSING, &
+      g_d3dpp, &g_pd3dDevice )))
     return false;
-  }
 
   g_pd3dDeviceActual = g_pd3dDevice;
 
@@ -513,9 +487,6 @@ void WaitAndResetDevice()
     g_inputManager->PollForEvents();
   }
 
-  //delete g_app->m_renderer;
-  //g_app->m_renderer = new Renderer();
-  //g_app->m_renderer->Restart();
   g_app->m_resource->FlushOpenGlState();
   CreateD3dPoolDefaultResources();
   g_app->m_resource->RegenerateOpenGlState();
@@ -524,8 +495,6 @@ void WaitAndResetDevice()
 
 void Direct3DSwapBuffers()
 {
-  GenerateMipmaps();
-
   g_pd3dDevice->EndScene();
 
   if (g_pd3dDevice->Present(nullptr, nullptr, nullptr, nullptr) == D3DERR_DEVICELOST)
@@ -1130,110 +1099,6 @@ void glCopyTexImage2D(GLenum target, GLint level, GLenum internalFormat, GLint x
   backbuffer->Release();
 }
 
-void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid* pixels)
-{
-  if (format != GL_RGB)
-    return;
-
-  // from any format to BGRA
-  Texture* screenTexture = Texture::Create(TextureParams(width, height, D3DFMT_A8R8G8B8, TF_RENDERTARGET));
-  if (screenTexture)
-  {
-    IDirect3DSurface9* renderTarget;
-    if (SUCCEEDED(OpenGLD3D::g_pd3dDevice->GetRenderTarget(0,&renderTarget)))
-    {
-      RECT rect = {0, 0, width, height};
-      if (SUCCEEDED(OpenGLD3D::g_pd3dDevice->StretchRect(renderTarget,&rect,screenTexture->GetRenderTarget(),&rect,D3DTEXF_POINT)))
-      {
-        // from video to system memory
-        IDirect3DSurface9* memsurface;
-        if (SUCCEEDED(g_pd3dDevice->CreateOffscreenPlainSurface(width,height,D3DFMT_A8R8G8B8,D3DPOOL_SYSTEMMEM,&memsurface,NULL)))
-        {
-          if (SUCCEEDED(g_pd3dDevice->GetRenderTargetData(screenTexture->GetRenderTarget(), memsurface)))
-          {
-            D3DLOCKED_RECT lrect;
-            if (SUCCEEDED(memsurface->LockRect(&lrect,NULL,D3DLOCK_READONLY)))
-            {
-              // from BGRA to RGB up-down inverted
-              auto dst = static_cast<char*>(pixels);
-              auto src = static_cast<char*>(lrect.pBits);
-              for (unsigned y = 0; y < height; y++)
-              {
-                for (unsigned x = 0; x < width; x++)
-                {
-                  *dst++ = src[width * 4 * (height - 1 - y) + 4 * x + 2];
-                  *dst++ = src[width * 4 * (height - 1 - y) + 4 * x + 1];
-                  *dst++ = src[width * 4 * (height - 1 - y) + 4 * x + 0];
-                }
-              }
-              memsurface->UnlockRect();
-            }
-          }
-          memsurface->Release();
-        }
-      }
-      renderTarget->Release();
-    }
-    delete screenTexture;
-  }
-}
-
-MipMapTask::MipMapTask(LPDIRECT3DTEXTURE9 _pTexture, int _texId)
-  : m_complete(false),
-    m_levels(_pTexture->GetLevelCount()),
-    m_pSurface(_pTexture->GetLevelCount()),
-    m_pTexture(_pTexture),
-    m_texId(_texId)
-{
-  for (int i = 0; i < m_levels; i++)
-    _pTexture->GetSurfaceLevel(i, &m_pSurface[i]);
-}
-
-MipMapTask::~MipMapTask()
-{
-  for (int i = 0; i < m_levels; i++)
-    m_pSurface[i]->Release();
-
-  s_textureIds[m_texId] = m_pTexture;
-}
-
-void MipMapTask::GenerateMipmaps()
-{
-  for (int i = 1; i < m_levels; i++)
-    D3DXLoadSurfaceFromSurface(m_pSurface[i], nullptr, nullptr, m_pSurface[0], nullptr, nullptr, D3DX_FILTER_TRIANGLE, 0);
-
-  m_complete = true;
-}
-
-bool GenerateMipmaps()
-{
-  NetLockMutex lock(s_texturesToMipmapMutex);
-
-  // Generate one mipmap at a time
-  std::list<MipMapTask*>::iterator i;
-
-  for (i = s_texturesToMipmap.begin(); i != s_texturesToMipmap.end();)
-  {
-    MipMapTask* task = *i;
-
-    if (task->m_complete)
-    {
-      i = s_texturesToMipmap.erase(i);
-      delete task;
-    }
-    else
-      ++i;
-  }
-
-  return !s_texturesToMipmap.empty();
-}
-
-bool GeneratingMipmaps()
-{
-  NetLockMutex lock(s_texturesToMipmapMutex);
-  return !s_texturesToMipmap.empty();
-}
-
 int OpenGLRegisterD3DTexture(LPDIRECT3DTEXTURE9 _texture)
 {
   GLuint id;
@@ -1244,7 +1109,7 @@ int OpenGLRegisterD3DTexture(LPDIRECT3DTEXTURE9 _texture)
 }
 
 static int d3dCreateTexture(GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type,
-                            const void* data, bool mipmapping, bool _compressed = false)
+                            const void* data, bool _compressed = false)
 {
   LPDIRECT3DTEXTURE9& pTexture = s_textureIds[s_activeTextureState->target];
 
@@ -1259,9 +1124,8 @@ static int d3dCreateTexture(GLenum target, GLint components, GLint width, GLint 
   DEBUG_ASSERT(format == GL_RGBA);
   DEBUG_ASSERT(type == GL_UNSIGNED_BYTE);
 
-  HRESULT rc = g_pd3dDevice->CreateTexture(width, height, mipmapping ? 0 : 1,
-                                           D3DUSAGE_AUTOGENMIPMAP, // autogenmipmap ignored by xbox
-                                           _compressed ? D3DFMT_DXT1 : D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &pTexture, nullptr);
+  HRESULT rc = g_pd3dDevice->CreateTexture(width, height, 1, 0, _compressed ? D3DFMT_DXT1 : D3DFMT_A8R8G8B8, D3DPOOL_MANAGED,
+                                           &pTexture, nullptr);
   DEBUG_ASSERT(rc != D3DERR_INVALIDCALL);
   DEBUG_ASSERT(rc != D3DXERR_INVALIDDATA);
 
@@ -1273,31 +1137,10 @@ static int d3dCreateTexture(GLenum target, GLint components, GLint width, GLint 
   D3DXLoadSurfaceFromMemory(pTopSurface, nullptr, nullptr, data, D3DFMT_A8B8G8R8, width * 4, nullptr, &rect, D3DX_FILTER_NONE, 0);
   pTopSurface->Release();
 
-  if (mipmapping)
-  {
-    auto task = new MipMapTask(pTexture, s_activeTextureState->target);
-
-    pTexture = nullptr;
-
-    s_workQueue->Add(&MipMapTask::GenerateMipmaps, task);
-
-    NetLockMutex lock(s_texturesToMipmapMutex);
-    s_texturesToMipmap.push_back(task);
-  }
-
   if (s_currentAttribs.texturingEnabled)
     setupTexturing();
 
   return 0;
-}
-
-// This function is basically the same as glTexImage2D, except that this function is
-// supposed to produce mipmapped textures
-
-int gluBuild2DMipmaps(GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void* data,
-                      bool _compressed)
-{
-  return d3dCreateTexture(target, components, width, height, format, type, data, true, _compressed);
 }
 
 void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei width, GLsizei height, GLint border, GLenum format,
@@ -1308,7 +1151,7 @@ void glTexImage2D(GLenum target, GLint level, GLint internalformat, GLsizei widt
   DEBUG_ASSERT(internalformat == 4);
   DEBUG_ASSERT(format == GL_RGBA);
 
-  d3dCreateTexture(target, 4, width, height, format, type, pixels, false, _compressed);
+  d3dCreateTexture(target, 4, width, height, format, type, pixels, _compressed);
 }
 
 void glTexCoord2f_impl(GLfloat u, GLfloat v)
@@ -2293,37 +2136,6 @@ GLboolean glIsEnabled(GLenum cap)
       break;
   }
   return 0;
-}
-
-void glPointSize(GLfloat size)
-{
-  GL_TRACE_IMP(" glPointSize(%10.4g)", (float) size);
-
-  g_pd3dDevice->SetRenderState(D3DRS_POINTSIZE, *(DWORD*)&size);
-}
-
-void glGetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params)
-{
-  DEBUG_ASSERT(target == GL_TEXTURE_2D);
-
-  IDirect3DBaseTexture9* baseTexture = nullptr;
-  g_pd3dDevice->GetTexture(s_activeTexture, &baseTexture);
-
-  auto texture = static_cast<IDirect3DTexture9*>(baseTexture);
-
-  D3DSURFACE_DESC surfaceDesc;
-  texture->GetLevelDesc(level, &surfaceDesc);
-
-  switch (pname)
-  {
-    case GL_TEXTURE_WIDTH:
-      *params = surfaceDesc.Width;
-      break;
-
-    case GL_TEXTURE_HEIGHT:
-      *params = surfaceDesc.Height;
-      break;
-  }
 }
 
 void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params)

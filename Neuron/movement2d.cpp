@@ -63,27 +63,3 @@ void DPadMovement::Advance()
   vZ = (u - d) * sensitivity;
 }
 
-void AnalogMovement2D::Advance()
-{
-  InputDetails details;
-  if (g_inputManager->controlEvent(move, details) && INPUT_TYPE_2D == details.type)
-  {
-    vX = details.x * sensitivity;
-    vY = details.y * sensitivity;
-  }
-  else
-    vX = vY = 0;
-}
-
-void PriorityMovement2D::Advance()
-{
-  first->Advance();
-  second->Advance();
-  vX = first->velX();
-  vY = first->velY();
-  if (vX == 0 && vY == 0)
-  {
-    vX = second->velX();
-    vY = second->velY();
-  }
-}

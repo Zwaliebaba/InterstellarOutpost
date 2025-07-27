@@ -2,7 +2,6 @@
 #include "sound_library_2d_win32.h"
 #include <MMSYSTEM.H>
 #include "app.h"
-#include "debug_utils.h"
 #include "hi_res_time.h"
 #include "preferences.h"
 #include "system_info.h"
@@ -175,7 +174,7 @@ void SoundLibrary2dWin32::TopupBuffer()
 
 void SoundLibrary2dWin32::Stop()
 {
-  //	#warning "WARNING: Write me, called in Finalise()"
+  //	#warning "WARNING: Write me, called in Finalize()"
   // this is suppose to stop the callback from being invoked.
   // (important on mac and linux where the sound is in a separate thread).
 }

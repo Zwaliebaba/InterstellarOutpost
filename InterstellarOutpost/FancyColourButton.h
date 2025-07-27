@@ -19,12 +19,12 @@ class FancyColourButton : public GameMenuButton
       auto parent = dynamic_cast<GameMenuWindow*>(m_parent);
 
       bool taken = false;
-      if (parent->m_gameType == Multiwinia::GameTypeAssault)
+      if (parent->m_gameType == Universe::GameTypeAssault)
       {
         int num = 0;
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex)
+          if (g_app->m_universe->m_teams[i].m_colourId == m_colourIndex)
             num++;
         }
 
@@ -47,16 +47,16 @@ class FancyColourButton : public GameMenuButton
           }
         }
       }
-      else if (g_app->m_multiwinia->m_coopMode)
+      else if (g_app->m_universe->m_coopMode)
       {
-        if (!g_app->m_multiwinia->IsValidCoopColour(m_colourIndex))
+        if (!g_app->m_universe->IsValidCoopColour(m_colourIndex))
           taken = true;
       }
       else
       {
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex)
+          if (g_app->m_universe->m_teams[i].m_colourId == m_colourIndex)
             taken = true;
         }
       }
@@ -66,7 +66,7 @@ class FancyColourButton : public GameMenuButton
       if (!taken)
       {
         parent->m_currentRequestedColour = m_colourIndex;
-        if (parent->m_gameType != Multiwinia::GameTypeAssault && !g_app->m_multiwinia->m_coopMode)
+        if (parent->m_gameType != Universe::GameTypeAssault && !g_app->m_universe->m_coopMode)
         {
           g_prefsManager->SetInt("PlayerPreferedColour", m_colourIndex);
           g_prefsManager->Save();
@@ -82,18 +82,18 @@ class FancyColourButton : public GameMenuButton
       auto parent = static_cast<GameMenuWindow*>(m_parent);
 
       bool taken = false;
-      if (parent->m_gameType == Multiwinia::GameTypeAssault)
+      if (parent->m_gameType == Universe::GameTypeAssault)
       {
         int num = 0;
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeUnused)
+          if (g_app->m_universe->m_teams[i].m_teamType == TeamTypeUnused)
             continue;
 
-          if (g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex && g_app->m_globalWorld->m_myTeamId != i)
+          if (g_app->m_universe->m_teams[i].m_colourId == m_colourIndex && g_app->m_globalWorld->m_myTeamId != i)
             num++;
 
-          if (i == g_app->m_globalWorld->m_myTeamId && g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex)
+          if (i == g_app->m_globalWorld->m_myTeamId && g_app->m_universe->m_teams[i].m_colourId == m_colourIndex)
             clicked = true;
         }
 
@@ -116,25 +116,25 @@ class FancyColourButton : public GameMenuButton
           }
         }
       }
-      else if (g_app->m_multiwinia->m_coopMode)
+      else if (g_app->m_universe->m_coopMode)
       {
-        if (!g_app->m_multiwinia->IsValidCoopColour(m_colourIndex))
+        if (!g_app->m_universe->IsValidCoopColour(m_colourIndex))
           taken = true;
 
-        if (g_app->m_multiwinia->m_teams[g_app->m_globalWorld->m_myTeamId].m_colourId == m_colourIndex)
+        if (g_app->m_universe->m_teams[g_app->m_globalWorld->m_myTeamId].m_colourId == m_colourIndex)
           clicked = true;
       }
       else
       {
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeUnused)
+          if (g_app->m_universe->m_teams[i].m_teamType == TeamTypeUnused)
             continue;
 
-          if (g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex && g_app->m_globalWorld->m_myTeamId != i)
+          if (g_app->m_universe->m_teams[i].m_colourId == m_colourIndex && g_app->m_globalWorld->m_myTeamId != i)
             taken = true;
 
-          if (i == g_app->m_globalWorld->m_myTeamId && g_app->m_multiwinia->m_teams[i].m_colourId == m_colourIndex)
+          if (i == g_app->m_globalWorld->m_myTeamId && g_app->m_universe->m_teams[i].m_colourId == m_colourIndex)
             clicked = true;
         }
       }
@@ -183,7 +183,7 @@ class FancyColourButton : public GameMenuButton
       else if (taken)
         glColor4f(0.5f, 0.5f, 0.5f, 1.0f);
       else
-        glColor4ubv(g_app->m_multiwinia->GetColour(m_colourIndex).GetData());
+        glColor4ubv(g_app->m_universe->GetColour(m_colourIndex).GetData());
 
       int boxX = realX + m_w - (m_w / 4);
       int boxW = (m_w / 4) * 0.95f;

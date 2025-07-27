@@ -259,7 +259,6 @@ void SoundSystem::RestartSoundLibraryInternal()
   g_soundLibrary2d = nullptr;
   g_soundLibrary3d = nullptr;
 
-#if defined( TARGET_MSVC )
   if (g_systemInfo->m_audioInfo.m_preferredDevice == -1 || stricmp(libName, "none") == 0)
   {
     g_soundLibrary2d = new SoundLibrary2dNoSound;
@@ -277,10 +276,6 @@ void SoundSystem::RestartSoundLibraryInternal()
     if (!g_soundLibrary3d)
       g_soundLibrary3d = new SoundLibrary3dSoftware();
   }
-#else
-	g_soundLibrary2d = new SoundLibrary2dSDL;
-	g_soundLibrary3d = new SoundLibrary3dSoftware();
-#endif
 
   g_soundLibrary3d->SetMasterVolume(volume);
   bool success = g_soundLibrary3d->Initialize(mixrate, m_numChannels, hw3d, bufSize, bufSize * 10);
@@ -325,17 +320,11 @@ void SoundSystem::WaitIsInitialized()
 
 void SoundSystem::TriggerInitialize()
 {
-#ifdef INVOKE_CALLBACK_FROM_SOUND_THREAD
-	NetLockMutex lock( m_mutex );
-#endif
   m_initializedEvent->Signal();
 }
 
 void SoundSystem::StopAllDSPEffects()
 {
-#ifdef INVOKE_CALLBACK_FROM_SOUND_THREAD
-	NetLockMutex lock( m_mutex );
-#endif
   for (int i = 0; i < m_sounds.Size(); ++i)
   {
     if (m_sounds.ValidIndex(i))

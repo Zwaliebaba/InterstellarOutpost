@@ -299,7 +299,7 @@ void glGenTextures(GLsizei n, GLuint* textures);
 void glDeleteTextures(GLsizei n, const GLuint* textures);
 void glCopyTexImage2D(GLenum target, GLint level, GLenum internalFormat, GLint x, GLint y, GLsizei width, GLsizei height,
                       GLint border);
-void glReadPixels(GLint x, GLint y, GLsizei width, GLsizei height, GLenum format, GLenum type, GLvoid* pixels);
+
 void glGetTexParameteriv(GLenum target, GLenum pname, GLint* params);
 
 // Texture Env
@@ -307,7 +307,6 @@ void glTexEnvf(GLenum target, GLenum pname, GLfloat param);
 void glTexEnvi(GLenum target, GLenum pname, GLint param);
 void glTexEnviv(GLenum target, GLenum pname, const GLint* params);
 void glGetTexEnviv(GLenum target, GLenum pname, GLint* params);
-void glGetTexLevelParameteriv(GLenum target, GLint level, GLenum pname, GLint* params);
 
 // Display Lists
 GLuint glGenLists(GLsizei range);
@@ -341,8 +340,6 @@ void glMaterialfv(GLenum face, GLenum pname, const GLfloat* params);
 void glGetMaterialfv(GLenum face, GLenum pname, GLfloat* params);
 void glColorMaterial(GLenum face, GLenum mode);
 
-// Points
-void glPointSize(GLfloat size);
 void glRotatef(GLfloat angle, GLfloat x, GLfloat y, GLfloat z);
 
 void glViewport(GLint x, GLint y, GLsizei width, GLsizei height);
@@ -363,8 +360,6 @@ void gluOrtho2D(GLdouble left, GLdouble right, GLdouble bottom, GLdouble top);
 void gluPerspective(GLdouble fovy, GLdouble aspect, GLdouble zNear, GLdouble zFar);
 void gluLookAt(GLdouble eyex, GLdouble eyey, GLdouble eyez, GLdouble centerx, GLdouble centery, GLdouble centerz, GLdouble upx,
                GLdouble upy, GLdouble upz);
-int gluBuild2DMipmaps(GLenum target, GLint components, GLint width, GLint height, GLenum format, GLenum type, const void* data,
-                      bool _compressed = false);
 const GLubyte* gluErrorString(GLenum errCode);
 int gluProject(GLdouble objx, GLdouble objy, GLdouble objz, const GLdouble modelMatrix[16], const GLdouble projMatrix[16],
                const GLint viewport[4], GLdouble* winx, GLdouble* winy, GLdouble* winz);

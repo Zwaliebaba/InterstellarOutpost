@@ -33,23 +33,3 @@ string ControlEventFunctor::noun()
 
 // ==================== class ToggleInputTransform ====================
 
-void ToggleInputTransform::Advance()
-{
-  bool On = (*m_on)(), Off = (*m_off)();
-  m_state = (m_state && !Off) || (!m_state && On);
-  m_change = On || Off;
-}
-
-bool ToggleInputTransform::operator()() { return on(); }
-
-bool ToggleInputTransform::on()
-{
-  Advance();
-  return m_state;
-}
-
-bool ToggleInputTransform::changed()
-{
-  Advance();
-  return m_change;
-}

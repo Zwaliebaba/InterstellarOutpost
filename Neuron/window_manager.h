@@ -79,10 +79,9 @@ class WindowManager
     virtual void UncaptureMouse() = 0;
 
     virtual void HideMousePointer() = 0;
-    virtual void UnhideMousePointer() = 0;
 
     bool Windowed();
-    bool Captured();
+
     virtual void OpenWebsite(const char* _url) = 0;
 
     void WindowMoved();

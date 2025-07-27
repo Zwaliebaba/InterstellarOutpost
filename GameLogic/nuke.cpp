@@ -165,7 +165,7 @@ bool Nuke::AdvanceToTarget()
     Vector3 pos = m_pos;
     pos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_targetPos.x, m_targetPos.z);
 
-    if (g_app->m_multiwinia->m_coopMode && m_id.GetTeamId() == g_app->m_globalWorld->m_myTeamId)
+    if (g_app->m_universe->m_coopMode && m_id.GetTeamId() == g_app->m_globalWorld->m_myTeamId)
     {
       // Wrong Game Achievement check
       for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)

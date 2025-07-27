@@ -28,7 +28,6 @@ class Resource
     // *** Textures ***
     enum
     {
-      WithMipmaps     = 0x1,
       WithMask        = 0x2,
       WithAlpha       = 0x4,
       WithCompression = 0x8

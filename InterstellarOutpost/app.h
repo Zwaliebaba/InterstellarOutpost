@@ -24,7 +24,7 @@ class GameMenu;
 class StartSequence;
 class AttractMode;
 class BitmapRGBA;
-class Multiwinia;
+class Universe;
 class ShamanInterface;
 class MarkerSystem;
 class QNetManager;
@@ -74,7 +74,7 @@ class App
     StartSequence* m_startSequence;
     AttractMode* m_attractMode;
     GameMenu* m_gameMenu;
-    Multiwinia* m_multiwinia;
+    Universe* m_universe;
     ShamanInterface* m_shamanInterface;
     MarkerSystem* m_markerSystem;
 #ifdef BENCHMARK_AND_FTP
@@ -133,15 +133,9 @@ class App
       NumAchievements
     };
 
-#ifdef TARGET_OS_VISTA
-	BitmapRGBA			*m_thumbnailScreenshot;
-	bool				m_saveThumbnail;
-#endif
-
     enum
     {
       GameModeNone,
-      GameModePrologue,
       GameModeCampaign,
       GameModeMultiwinia,
       NumGameModes

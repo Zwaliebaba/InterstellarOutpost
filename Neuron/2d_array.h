@@ -23,7 +23,7 @@ class Array2D
     ~Array2D();
 
     // Only need to call Initialize if you used the default constructor
-    void Initialize(unsigned short _numCols, unsigned short _numRows, T _outsideValue);
+    void Initialize(unsigned short _numColumns, unsigned short _numRows, T _outsideValue);
 
     const T& GetData(unsigned short _x, unsigned short _y) const;
     T* GetPointer(unsigned short _x, unsigned short _y);

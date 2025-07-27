@@ -78,7 +78,7 @@ void Task::Start()
       break;
 
     case GlobalResearch::TypeTank:
-      if (g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle)
+      if (g_app->m_universe->m_gameType != Universe::GameTypeTankBattle)
         m_lifeTimer = 30.0;
       break;
   }
@@ -474,7 +474,7 @@ void Task::TargetGunTurret(const Vector3& _pos)
   m_pos = _pos;
   Team* team = g_app->m_location->m_teams[m_teamId];
 
-  if (g_app->m_multiwinia->GetGameOption("MaxTurrets") == -1)
+  if (g_app->m_universe->GetGameOption("MaxTurrets") == -1)
     team->m_taskManager->TerminateTask(m_id, false);
   else
   {
@@ -631,7 +631,7 @@ bool Task::Advance()
       }
 
       case GlobalResearch::TypeTank:
-        if (g_app->Multiplayer() && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeTankBattle)
+        if (g_app->Multiplayer() && g_app->m_universe->m_gameType != Universe::GameTypeTankBattle)
         {
           if (m_lifeTimer > 0.0f)
           {
@@ -1209,7 +1209,7 @@ bool TaskManager::TerminateTask(int _id, bool _showMessage)
 
       if (task->m_type == GlobalResearch::TypeGunTurret)
       {
-        if (g_app->m_multiwinia->GetGameOption("MaxTurrets") != -1)
+        if (g_app->m_universe->GetGameOption("MaxTurrets") != -1)
         {
           Building* b = g_app->m_location->GetBuilding(task->m_objId.GetUniqueId());
           if (b && b->m_id.GetTeamId() != m_teamId)
@@ -1259,7 +1259,7 @@ int TaskManager::Capacity()
 
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->IsEliminated(m_teamId))
+    if (g_app->m_universe->IsEliminated(m_teamId))
       capacity = 2;
     else
       capacity = 6;
@@ -1574,7 +1574,7 @@ bool TaskManager::IsValidTargetArea(int _id, const Vector3& _pos)
       return foundDarwinian;
     }
     if (task->m_type == GlobalResearch::TypeGunTurret)
-    //g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig )
+    //g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig )
     {
       if (RestrictionZone::IsRestricted(_pos, true))
         return false;

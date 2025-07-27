@@ -54,13 +54,13 @@ void PulseBomb::Initialize(Building* _template)
   for (int i = 0; i < static_cast<PulseBomb*>(_template)->m_links.Size(); ++i)
     SetBuildingLink(static_cast<PulseBomb*>(_template)->m_links[i]);
 
-  if (g_app->m_multiwinia->m_pulseTimer > 0.0)
-    m_startTime = g_app->m_multiwinia->m_pulseTimer;
+  if (g_app->m_universe->m_pulseTimer > 0.0)
+    m_startTime = g_app->m_universe->m_pulseTimer;
 
   if (s_defaultTime == 0.0)
     s_defaultTime = m_startTime;
 
-  g_app->m_multiwinia->m_timeRemaining = static_cast<int>(m_startTime);
+  g_app->m_universe->m_timeRemaining = static_cast<int>(m_startTime);
 }
 
 void PulseBomb::SetDetail(int _detail)
@@ -110,19 +110,19 @@ bool PulseBomb::Advance()
   if (allStationsCaptured)
   {
     Destroy();
-    g_app->m_multiwinia->RecordDefenseTime(m_startTime - g_app->m_multiwinia->GetPreciseTimeRemaining(), m_id.GetTeamId());
+    g_app->m_universe->RecordDefenseTime(m_startTime - g_app->m_universe->GetPreciseTimeRemaining(), m_id.GetTeamId());
     return false;
   }
 
-  if (g_app->m_multiwinia->m_timeRemaining <= 60 && !m_oneMinuteWarning)
+  if (g_app->m_universe->m_timeRemaining <= 60 && !m_oneMinuteWarning)
   {
     m_oneMinuteWarning = true;
     g_app->m_location->SetCurrentMessage(LANGUAGEPHRASE("dialog_oneminutewarning"));
   }
 
-  if (g_app->m_multiwinia->m_timeRemaining <= 0 && m_detonateTime == 0.0)
+  if (g_app->m_universe->m_timeRemaining <= 0 && m_detonateTime == 0.0)
   {
-    g_app->m_multiwinia->RecordDefenseTime(m_startTime, m_id.GetTeamId());
+    g_app->m_universe->RecordDefenseTime(m_startTime, m_id.GetTeamId());
     m_detonateTime = GetNetworkTime();
     // fully counted down, explode and wipe out the target team
     auto pulse = new PulseWave();
@@ -172,7 +172,7 @@ void PulseBomb::RenderAlphas(float _predictionTime)
 
   Vector3 thisPos = m_pos;
   thisPos.y += m_radius * 1.3;
-  thisPos.y += 200.0 * (1.0 - (g_app->m_multiwinia->GetPreciseTimeRemaining() / m_startTime));
+  thisPos.y += 200.0 * (1.0 - (g_app->m_universe->GetPreciseTimeRemaining() / m_startTime));
 
   Vector3 camUp = g_app->m_camera->GetUp();
   Vector3 camRight = g_app->m_camera->GetRight();
@@ -204,8 +204,8 @@ void PulseBomb::RenderAlphas(float _predictionTime)
 
     float size = 2.0;
     float factor = 200.0;
-    if (g_app->m_multiwinia->GetPreciseTimeRemaining() >= 0.0)
-      size += sin(timeIndex + i * 10) * factor * (1.0 - (g_app->m_multiwinia->GetPreciseTimeRemaining() / m_startTime));
+    if (g_app->m_universe->GetPreciseTimeRemaining() >= 0.0)
+      size += sin(timeIndex + i * 10) * factor * (1.0 - (g_app->m_universe->GetPreciseTimeRemaining() / m_startTime));
     size = max(size, 2.0f);
 
     if (m_id.GetTeamId() != 255)
@@ -236,7 +236,7 @@ void PulseBomb::RenderAlphas(float _predictionTime)
 
 void PulseBomb::RenderCountdown(float _predictionTime)
 {
-  if (g_app->m_multiwinia->m_timeRemaining <= 10 && !m_destroyed)
+  if (g_app->m_universe->m_timeRemaining <= 10 && !m_destroyed)
   {
     float screenSize = 60.0;
     Vector3 screenFront = m_front;
@@ -306,8 +306,8 @@ void PulseBomb::RenderCountdown(float _predictionTime)
     glColor4f(1.0, 1.0, 1.0, 1.0f);
     Vector3 textPos = screenPos + screenRight * screenSize * 0.5 + screenUp * screenSize * 0.5;
 
-    if (g_app->m_multiwinia->m_timeRemaining > 0.0)
-      g_gameFont.DrawText3D(textPos, screenFront, g_upVector, 50, "%d", g_app->m_multiwinia->m_timeRemaining);
+    if (g_app->m_universe->m_timeRemaining > 0.0)
+      g_gameFont.DrawText3D(textPos, screenFront, g_upVector, 50, "%d", g_app->m_universe->m_timeRemaining);
     else
     {
       if (fmod(g_gameTime, 2) < 1)

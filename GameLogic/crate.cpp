@@ -187,7 +187,7 @@ bool Crate::IsValid(int _type)
     }
 #endif
 
-  if (g_app->m_multiwinia->m_basicCratesOnly && IsAdvancedCrate(_type))
+  if (g_app->m_universe->m_basicCratesOnly && IsAdvancedCrate(_type))
     return false;
 
   if (_type == CrateRewardHarvester || _type == CrateRewardEngineer || _type == CrateRewardSpawnMania)
@@ -200,7 +200,7 @@ bool Crate::IsValid(int _type)
       return false;
   }
 
-  bool armourReinforcements = (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeRocketRiot || g_app->m_location->m_levelFile->
+  bool armourReinforcements = (g_app->m_universe->m_gameType == Universe::GameTypeRocketRiot || g_app->m_location->m_levelFile->
     m_levelOptions[LevelFile::LevelOptionTrunkPortArmour] > 0);
 
   if (armourReinforcements && _type == CrateRewardArmour)
@@ -209,7 +209,7 @@ bool Crate::IsValid(int _type)
   /*    if( !armourReinforcements && _type == CrateRewardExtinguisher )
           return false;*/
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
   {
     if (_type == CrateRewardRocketTurret || _type == CrateRewardSpaceShip)
       return false;
@@ -552,7 +552,7 @@ void Crate::RunUncapturedCrate(int _teamId)
     // So bail immediately.
     return;
 #endif
-  if (g_app->m_multiwinia->m_basicCratesOnly)
+  if (g_app->m_universe->m_basicCratesOnly)
     return;
 
   int rewardId = 0;
@@ -570,7 +570,7 @@ void Crate::RunUncapturedCrate(int _teamId)
 #ifdef INCLUDE_THEBEAST
     acceptableCrates.PutData(CrateRewardTheBeast);
 #endif
-    if (!s_spaceShipUsed && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault)
+    if (!s_spaceShipUsed && g_app->m_universe->m_gameType != Universe::GameTypeAssault)
       acceptableCrates.PutData(CrateRewardSpaceShip);
 
     acceptableCrates.PutData(CrateRewardAntNest);
@@ -698,7 +698,7 @@ void Crate::AdvanceOnGround()
     if (m_captureTimer >= CRATE_CAPTURE_TIME)
     {
       // team has captured the crate
-      bool noAdvanced = g_app->m_multiwinia->m_basicCratesOnly;
+      bool noAdvanced = g_app->m_universe->m_basicCratesOnly;
 #ifndef INCLUDE_CRATES_ADVANCED
             noAdvanced = true;
 #endif
@@ -2268,7 +2268,7 @@ void Crate::RunTriffids(const Vector3& _pos, int _teamId)
 void Crate::RunSlowDownTime()
 {
 #ifdef INCLUDE_CRATES_ADVANCED
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
 
   float newSpeed = 0.2 + syncfrand(0.2);
@@ -2281,7 +2281,7 @@ void Crate::RunSlowDownTime()
 void Crate::RunSpeedUpTime()
 {
 #ifdef INCLUDE_CRATES_ADVANCED
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
     return;
 
   float newSpeed = 1.3 + syncfrand(0.7);

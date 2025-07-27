@@ -46,8 +46,6 @@ Resolution* WindowManager::GetResolution(int _id)
 
 bool WindowManager::Windowed() { return m_windowed; }
 
-bool WindowManager::Captured() { return m_mouseCaptured; }
-
 void WindowManager::WindowMoved() { m_mouseOffsetX = INT_MAX; }
 
 void WindowManager::EnsureMouseCaptured()

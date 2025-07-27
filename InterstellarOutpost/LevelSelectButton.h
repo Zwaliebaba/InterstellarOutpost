@@ -54,7 +54,7 @@ class LevelSelectButton : public LevelSelectButtonBase
           main->m_params[id] = playTime;
         else
         {
-          MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[main->m_gameType];
+          MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[main->m_gameType];
           main->m_params[id] = blueprint->m_params[id]->m_default;
         }
       }
@@ -121,7 +121,7 @@ class LevelSelectButton : public LevelSelectButtonBase
 
         if (id != -1)
         {
-          MultiwiniaGameBlueprint* blueprint = Multiwinia::s_gameBlueprints[gameType];
+          MultiwiniaGameBlueprint* blueprint = Universe::s_gameBlueprints[gameType];
           playTime = blueprint->m_params[id]->m_default;
         }
       }
@@ -183,13 +183,13 @@ class LevelSelectButton : public LevelSelectButtonBase
             pos3 += Vector3(x, 0, y);
             pos4 += Vector3(x, 0, y);
 
-            RGBAColour teamCol = g_app->m_multiwinia->GetColour(i);
+            RGBAColour teamCol = g_app->m_universe->GetColour(i);
             if (mapData->m_forceCoop)
             {
               int index = static_cast<int>(i / 2);
               if (numPlayers == 3 && i == 1)
                 index = 1;
-              teamCol = g_app->m_multiwinia->GetColour(index);
+              teamCol = g_app->m_universe->GetColour(index);
             }
 
             glColor4ubv(teamCol.GetData());

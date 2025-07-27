@@ -149,7 +149,7 @@ void NetworkWindow::Render(bool hasFocus)
 
         for (int j = 0; j < NUM_TEAMS; ++j)
         {
-          LobbyTeam& thisTeam = g_app->m_multiwinia->m_teams[j];
+          LobbyTeam& thisTeam = g_app->m_universe->m_teams[j];
 
           if (thisTeam.m_clientId == sToC->m_clientId)
           {

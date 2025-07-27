@@ -77,7 +77,6 @@ class UnicodeTextDataReader : public UnicodeTextReader
     WCHAR ReadUnicodeChar() override;
 
   public:
-    UnicodeTextDataReader(const char* _data, unsigned int _dataSize, const char* _filename);
 
     bool IsOpen() const override;
     bool ReadLine() override;

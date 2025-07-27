@@ -71,7 +71,7 @@ void MultiwiniaZone::Initialize(Building* _template)
 
   m_numStandardLinks = m_blitzkriegLinks.Size();
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
   {
     if (m_id.GetTeamId() != 255)
     {
@@ -253,7 +253,7 @@ void MultiwiniaZone::Advance_Blitzkrieg()
     if (m_blitzkriegUnderAttackMessageTimer > 0.0f)
       m_blitzkriegUnderAttackMessageTimer -= SERVER_ADVANCE_PERIOD;
     int baseTeam = GetBaseTeamId();
-    if (baseTeam != -1 && m_blitzkriegUnderAttackMessageTimer <= 0.0 && !g_app->m_multiwinia->m_eliminated[baseTeam])
+    if (baseTeam != -1 && m_blitzkriegUnderAttackMessageTimer <= 0.0 && !g_app->m_universe->m_eliminated[baseTeam])
     {
       if (baseTeam == m_id.GetTeamId() && m_id.GetTeamId() == g_app->m_globalWorld->m_myTeamId && g_app->m_location->m_entityGrid->
         GetNumEnemies(m_pos.x, m_pos.z, m_size, m_id.GetTeamId()) > 0)
@@ -269,7 +269,7 @@ void MultiwiniaZone::Advance_Blitzkrieg()
       for (int i = 0; i < NUM_TEAMS; ++i)
       {
         float p = 1.0;
-        if (g_app->m_multiwinia->m_aiType == Multiwinia::AITypeHard || g_app->m_multiwinia->m_aiType == Multiwinia::AITypeStandard)
+        if (g_app->m_universe->m_aiType == Universe::AITypeHard || g_app->m_universe->m_aiType == Universe::AITypeStandard)
           p = GetBlitzkriegPriority(m_id.GetUniqueId(), i);
 
         t->m_priority[i] = p;
@@ -298,7 +298,7 @@ int MultiwiniaZone::GetBaseTeamId()
 
 float MultiwiniaZone::GetBlitzkriegPriority(int _zoneId, int _teamId)
 {
-  int score = g_app->m_multiwinia->m_teams[_teamId].m_score;
+  int score = g_app->m_universe->m_teams[_teamId].m_score;
   float priority = 0.0;
   auto zone = static_cast<MultiwiniaZone*>(g_app->m_location->GetBuilding(_zoneId));
 
@@ -319,7 +319,7 @@ float MultiwiniaZone::GetBlitzkriegPriority(int _zoneId, int _teamId)
       {
         if (zone->IsBlitzkriegBaseZone())
         {
-          if (zone->m_id.GetTeamId() != 255 && !g_app->m_multiwinia->m_eliminated[zone->m_id.GetTeamId()])
+          if (zone->m_id.GetTeamId() != 255 && !g_app->m_universe->m_eliminated[zone->m_id.GetTeamId()])
             priority = 1.0;
         }
         break;
@@ -365,7 +365,7 @@ void MultiwiniaZone::Advance_CaptureTheStatue()
             {
               static_cast<Statue*>(building)->Destroy();
 
-              g_app->m_multiwinia->AwardPoints(m_id.GetTeamId(), 1);
+              g_app->m_universe->AwardPoints(m_id.GetTeamId(), 1);
 
               Team* team = g_app->m_location->m_teams[m_id.GetTeamId()];
 
@@ -408,15 +408,15 @@ bool MultiwiniaZone::Advance()
     }
   }
 
-  switch (g_app->m_multiwinia->m_gameType)
+  switch (g_app->m_universe->m_gameType)
   {
-    case Multiwinia::GameTypeKingOfTheHill:
+    case Universe::GameTypeKingOfTheHill:
       Advance_KingOfTheHill();
       break;
-    case Multiwinia::GameTypeCaptureTheStatue:
+    case Universe::GameTypeCaptureTheStatue:
       Advance_CaptureTheStatue();
       break;
-    case Multiwinia::GameTypeBlitzkreig:
+    case Universe::GameTypeBlitzkreig:
       Advance_Blitzkrieg();
       break;
   }
@@ -436,7 +436,7 @@ bool MultiwiniaZone::Advance()
 
 void MultiwiniaZone::Render(float predictionTime)
 {
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
   {
     glDisable(GL_LIGHTING);
     RenderBlitzkrieg();
@@ -574,7 +574,7 @@ void MultiwiniaZone::RenderAlphas(float predictionTime)
   if (alphaFactor < 0.4)
     alphaFactor = 0.4;
 
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeKingOfTheHill)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeKingOfTheHill)
   {
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
@@ -602,7 +602,7 @@ void MultiwiniaZone::RenderAlphas(float predictionTime)
       RenderZoneEdge(angle + timeFactor, remainder, colour, false);
     }
   }
-  else if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
+  else if (g_app->m_universe->m_gameType == Universe::GameTypeCaptureTheStatue)
   {
     // Capture statue
     RGBAColour colour(128, 128, 128, 255);
@@ -614,7 +614,7 @@ void MultiwiniaZone::RenderAlphas(float predictionTime)
 
     RenderZoneEdge(0, 2.0 * M_PI, colour, true);
   }
-  else if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeBlitzkreig)
+  else if (g_app->m_universe->m_gameType == Universe::GameTypeBlitzkreig)
   {
     //
     // Render zone

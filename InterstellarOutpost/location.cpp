@@ -170,9 +170,9 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
   m_water = new Water();
 
   // if we're in coop mode, set up our team positions, colours, allies etc
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault)
     SetupAssault();
-  else if (g_app->m_multiwinia->m_coopMode)
+  else if (g_app->m_universe->m_coopMode)
   {
     for (int i = 0; i < m_levelFile->m_numPlayers; ++i)
     {
@@ -183,16 +183,16 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
   else
   {
     // set up the cpu team colours now
-    if (!g_app->m_multiwinia->m_coopMode && g_app->m_multiwinia->m_gameType != Multiwinia::GameTypeAssault)
+    if (!g_app->m_universe->m_coopMode && g_app->m_universe->m_gameType != Universe::GameTypeAssault)
     {
       for (int i = 0; i < m_levelFile->m_numPlayers; ++i)
       {
-        if (i != GetMonsterTeamId() && i != GetFuturewinianTeamId() && g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeCPU)
+        if (i != GetMonsterTeamId() && i != GetFuturewinianTeamId() && g_app->m_universe->m_teams[i].m_teamType == TeamTypeCPU)
         {
-          g_app->m_multiwinia->m_teams[i].m_colourId = -1;
-          int colId = g_app->m_multiwinia->GetCPUColour();
-          g_app->m_multiwinia->m_teams[i].m_colourId = colId;
-          g_app->m_multiwinia->m_teams[i].m_colour = g_app->m_multiwinia->GetColour(colId);
+          g_app->m_universe->m_teams[i].m_colourId = -1;
+          int colId = g_app->m_universe->GetCPUColour();
+          g_app->m_universe->m_teams[i].m_colourId = colId;
+          g_app->m_universe->m_teams[i].m_colour = g_app->m_universe->GetColour(colId);
         }
       }
     }
@@ -242,7 +242,7 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
 
           if (!used)
           {
-            m_teams[i]->m_colour = g_app->m_multiwinia->GetColour(id);
+            m_teams[i]->m_colour = g_app->m_universe->GetColour(id);
             break;
           }
           id = syncrand() % MULTIWINIA_NUM_TEAMCOLOURS / 2;
@@ -395,7 +395,7 @@ void Location::InitBuildings()
   }
 
   // Set up control station dishes for assault
-  if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeAssault && pulseBomb.GetUniqueId() != -1)
+  if (g_app->m_universe->m_gameType == Universe::GameTypeAssault && pulseBomb.GetUniqueId() != -1)
   {
     Building* pb = GetBuilding(pulseBomb.GetUniqueId());
     if (pb && pb->m_type == Building::TypePulseBomb)
@@ -432,12 +432,12 @@ void Location::InitTeams()
 {
   for (int i = 0; i < NUM_TEAMS; i++)
   {
-    LobbyTeam& lobbyTeam = g_app->m_multiwinia->m_teams[i];
+    LobbyTeam& lobbyTeam = g_app->m_universe->m_teams[i];
     if (lobbyTeam.m_colourId == -1)
     {
       // this is a failsafe condition to prevent teams without valid colour ids
-      lobbyTeam.m_colourId = g_app->m_multiwinia->GetNextAvailableColour();
-      lobbyTeam.m_colour = g_app->m_multiwinia->GetColour(lobbyTeam.m_colourId);
+      lobbyTeam.m_colourId = g_app->m_universe->GetNextAvailableColour();
+      lobbyTeam.m_colour = g_app->m_universe->GetColour(lobbyTeam.m_colourId);
     }
 
     m_teams[i] = new Team(lobbyTeam);
@@ -527,7 +527,7 @@ void Location::InitMonsterTeam(int _teamId)
   if (m_teams[_teamId]->m_teamType == TeamTypeUnused)
   {
     m_teams[_teamId]->m_monsterTeam = true;
-    g_app->m_multiwinia->InitializeTeam(_teamId, TeamTypeCPU, -1);
+    g_app->m_universe->InitializeTeam(_teamId, TeamTypeCPU, -1);
     m_teams[_teamId]->m_colour.Set(10, 10, 10, 255);
     m_teams[_teamId]->m_lobbyTeam->m_colourId = MULTIWINIA_NUM_TEAMCOLOURS;
   }
@@ -538,7 +538,7 @@ void Location::InitFuturewinianTeam(int _teamId)
   if (m_teams[_teamId]->m_teamType == TeamTypeUnused)
   {
     m_teams[_teamId]->m_futurewinianTeam = true;
-    g_app->m_multiwinia->InitializeTeam(_teamId, TeamTypeCPU, -1);
+    g_app->m_universe->InitializeTeam(_teamId, TeamTypeCPU, -1);
     m_teams[_teamId]->m_colour.Set(200, 200, 200, 255);
     m_teams[_teamId]->m_lobbyTeam->m_colourId = MULTIWINIA_NUM_TEAMCOLOURS + 1;
   }
@@ -1405,7 +1405,7 @@ void Location::CreateRandomCrate()
 #ifdef INCLUDE_CRATES_BASIC
   Crate crateTemplate;
 
-  int dropMode = g_app->m_multiwinia->GetGameOption("CrateDropMode");
+  int dropMode = g_app->m_universe->GetGameOption("CrateDropMode");
   bool random = (dropMode == 0 || dropMode == -1);
   if (dropMode == 1)
   {
@@ -1417,10 +1417,10 @@ void Location::CreateRandomCrate()
     memset(teamScores, -1, sizeof(teamScores));
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
-      if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId() || g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeUnused)
+      if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId() || g_app->m_universe->m_teams[i].m_teamType == TeamTypeUnused)
         continue;
 
-      int score = g_app->m_multiwinia->m_teams[i].m_score;
+      int score = g_app->m_universe->m_teams[i].m_score;
       totalScore += score;
       if (score > highScore)
         highScore = score;
@@ -1586,7 +1586,7 @@ void Location::AdvanceCrates()
   if (Crate::s_crates >= maxCrates)
     return;
 
-  float crateTime = g_app->m_multiwinia->GetGameOption("CrateDropRate");
+  float crateTime = g_app->m_universe->GetGameOption("CrateDropRate");
   if (crateTime == 0.0 || crateTime == -1)
     return;
 
@@ -1694,40 +1694,25 @@ void Location::RenderWater()
 // *** Render
 void Location::Render(bool renderWaterAndClouds)
 {
-#ifdef TESTBED_ENABLED
-	if( g_app->GetTestBedMode() == TESTBED_ON )
-	{
-		if( !g_app->GetTestBedRendering() )
-			return;
-	}
-#endif
-
   //
   // Render all solid objects
 
   if (renderWaterAndClouds)
     RenderClouds();
-  CHECK_OPENGL_STATE();
 
   RenderLandscape();
 
-  CHECK_OPENGL_STATE();
   if (renderWaterAndClouds)
     RenderWater();
-#ifdef USE_DIRECT3D
   else
     glDisable(GL_CLIP_PLANE2);
-#endif
-  CHECK_OPENGL_STATE();
 
   RenderBuildings();
-  CHECK_OPENGL_STATE();
 
   // good up to here
   if (m_teams)
   {
     RenderTeams();	// must be u
-    CHECK_OPENGL_STATE();
   }
 
   //
@@ -1767,9 +1752,8 @@ void Location::RenderBuildings()
   //
   // Special lighting mode used for Demo2
 
-  if (g_prefsManager->GetInt("RenderSpecialLighting") == 1 || (g_app->Multiplayer() && g_app->m_multiwinia->m_gameType ==
-      Multiwinia::GameTypeRocketRiot) || m_levelFile->m_effects[LevelFile::LevelEffectSpecialLighting] || g_app->m_gameMode ==
-    App::GameModePrologue)
+  if (g_prefsManager->GetInt("RenderSpecialLighting") == 1 || (g_app->Multiplayer() && g_app->m_universe->m_gameType ==
+      Universe::GameTypeRocketRiot) || m_levelFile->m_effects[LevelFile::LevelEffectSpecialLighting])
     SetupSpecialLights();
 
 #ifdef CHEATMENU_ENABLED
@@ -2302,10 +2286,10 @@ RGBAColour Location::GetGroupColour(int _groupId)
     if (m_coopGroupColourTaken[_groupId - 1][0])
     {
       m_coopGroupColourTaken[_groupId - 1][1] = true;
-      return g_app->m_multiwinia->GetGroupColour(1, m_groupColourId[_groupId - 1]);
+      return g_app->m_universe->GetGroupColour(1, m_groupColourId[_groupId - 1]);
     }
     m_coopGroupColourTaken[_groupId - 1][0] = true;
-    return g_app->m_multiwinia->GetGroupColour(0, m_groupColourId[_groupId - 1]);
+    return g_app->m_universe->GetGroupColour(0, m_groupColourId[_groupId - 1]);
   }
   return RGBAColour(255, 255, 255);
 }
@@ -2334,16 +2318,16 @@ bool Location::IsDefending(int _teamId)
 void Location::SetSoloTeam(int _teamId, int _groupId)
 {
   // Team *team = m_teams[_teamId];
-  int colourId = g_app->m_multiwinia->m_teams[_teamId].m_colourId;
+  int colourId = g_app->m_universe->m_teams[_teamId].m_colourId;
   if (colourId == -1)
   {
     LList<int> used;
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
-      if (g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeUnused)
+      if (g_app->m_universe->m_teams[i].m_teamType == TeamTypeUnused)
         continue;
-      if (g_app->m_multiwinia->m_teams[i].m_colourId != -1)
-        used.PutData(g_app->m_multiwinia->m_teams[i].m_colourId);
+      if (g_app->m_universe->m_teams[i].m_colourId != -1)
+        used.PutData(g_app->m_universe->m_teams[i].m_colourId);
     }
 
     while (colourId == -1)
@@ -2367,8 +2351,8 @@ void Location::SetSoloTeam(int _teamId, int _groupId)
 
   m_coopGroups[_teamId] = _groupId;
   SetGroupColourId(_groupId, colourId);
-  g_app->m_multiwinia->m_teams[_teamId].m_colourId = colourId;
-  g_app->m_multiwinia->m_teams[_teamId].m_colour = g_app->m_multiwinia->GetColour(colourId);
+  g_app->m_universe->m_teams[_teamId].m_colourId = colourId;
+  g_app->m_universe->m_teams[_teamId].m_colour = g_app->m_universe->GetColour(colourId);
   //GetGroupColour( setGroup );
 
   if (_groupId == 1)
@@ -2376,7 +2360,7 @@ void Location::SetSoloTeam(int _teamId, int _groupId)
   else if (_groupId == 2)
     m_teamPosition[_teamId] = m_levelFile->m_coopGroup2Positions[0];
 
-  g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 0;
+  g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 0;
 }
 
 void Location::SetCoopTeam(int _teamId)
@@ -2393,7 +2377,7 @@ void Location::SetCoopTeam(int _teamId)
   }
 
   bool findUnassignedTeam = true;
-  if (g_app->m_multiwinia->m_teams[_teamId].m_colourId != -1)
+  if (g_app->m_universe->m_teams[_teamId].m_colourId != -1)
   {
     if (m_coopGroups[_teamId] != 0)
     {
@@ -2410,7 +2394,7 @@ void Location::SetCoopTeam(int _teamId)
           continue;
         if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId())
           continue;
-        if (g_app->m_multiwinia->m_teams[i].m_colourId == g_app->m_multiwinia->m_teams[_teamId].m_colourId)
+        if (g_app->m_universe->m_teams[i].m_colourId == g_app->m_universe->m_teams[_teamId].m_colourId)
         {
           // found a match
           if (m_coopGroups[i] != 0)
@@ -2430,11 +2414,11 @@ void Location::SetCoopTeam(int _teamId)
             m_coopGroups[i] = 2;
           }
 
-          SetGroupColourId(m_coopGroups[_teamId], g_app->m_multiwinia->m_teams[_teamId].m_colourId);
-          g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-          g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
-          g_app->m_multiwinia->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-          g_app->m_multiwinia->m_teams[i].m_coopGroupPosition = 2;
+          SetGroupColourId(m_coopGroups[_teamId], g_app->m_universe->m_teams[_teamId].m_colourId);
+          g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+          g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
+          g_app->m_universe->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+          g_app->m_universe->m_teams[i].m_coopGroupPosition = 2;
 
           findUnassignedTeam = false;
           break;
@@ -2451,7 +2435,7 @@ void Location::SetCoopTeam(int _teamId)
         continue;
       if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId())
         continue;
-      if (g_app->m_multiwinia->m_teams[i].m_colourId == -1)
+      if (g_app->m_universe->m_teams[i].m_colourId == -1)
       {
         // this team didnt pick a colour either so just team up with them
         if (totalTeam1Players == 0)
@@ -2474,13 +2458,13 @@ void Location::SetCoopTeam(int _teamId)
         memset(taken, false, sizeof(bool) * MULTIWINIA_NUM_TEAMCOLOURS);
         for (int t = 0; t < NUM_TEAMS; ++t)
         {
-          if (g_app->m_multiwinia->m_teams[t].m_colourId != -1)
-            taken[g_app->m_multiwinia->m_teams[t].m_colourId] = true;
+          if (g_app->m_universe->m_teams[t].m_colourId != -1)
+            taken[g_app->m_universe->m_teams[t].m_colourId] = true;
         }
 
         int colourId = 0;
-        if (g_app->m_multiwinia->m_teams[_teamId].m_colourId != -1)
-          colourId = g_app->m_multiwinia->m_teams[_teamId].m_colourId;
+        if (g_app->m_universe->m_teams[_teamId].m_colourId != -1)
+          colourId = g_app->m_universe->m_teams[_teamId].m_colourId;
         else
         {
           while (taken[colourId])
@@ -2488,15 +2472,15 @@ void Location::SetCoopTeam(int _teamId)
         }
 
         SetGroupColourId(m_coopGroups[_teamId], colourId);
-        g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-        g_app->m_multiwinia->m_teams[_teamId].m_colourId = colourId;
-        g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
-        g_app->m_multiwinia->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-        g_app->m_multiwinia->m_teams[i].m_colourId = colourId;
-        g_app->m_multiwinia->m_teams[i].m_coopGroupPosition = 2;
+        g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+        g_app->m_universe->m_teams[_teamId].m_colourId = colourId;
+        g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
+        g_app->m_universe->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+        g_app->m_universe->m_teams[i].m_colourId = colourId;
+        g_app->m_universe->m_teams[i].m_coopGroupPosition = 2;
         break;
       }
-      if (g_app->m_multiwinia->m_teams[_teamId].m_colourId == -1)
+      if (g_app->m_universe->m_teams[_teamId].m_colourId == -1)
       {
         bool partnerFound = false;
         // this team has a colour, so check to see if another team is paired with them
@@ -2506,7 +2490,7 @@ void Location::SetCoopTeam(int _teamId)
             continue;
           if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId())
             continue;
-          if (g_app->m_multiwinia->m_teams[t].m_colourId == g_app->m_multiwinia->m_teams[i].m_colourId)
+          if (g_app->m_universe->m_teams[t].m_colourId == g_app->m_universe->m_teams[i].m_colourId)
           {
             partnerFound = true;
             break;
@@ -2530,18 +2514,18 @@ void Location::SetCoopTeam(int _teamId)
               m_coopGroups[i] = 2;
             }
 
-            SetGroupColourId(m_coopGroups[_teamId], g_app->m_multiwinia->m_teams[i].m_colourId);
-            g_app->m_multiwinia->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-            g_app->m_multiwinia->m_teams[i].m_coopGroupPosition = 1;
+            SetGroupColourId(m_coopGroups[_teamId], g_app->m_universe->m_teams[i].m_colourId);
+            g_app->m_universe->m_teams[i].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+            g_app->m_universe->m_teams[i].m_coopGroupPosition = 1;
 
-            g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-            g_app->m_multiwinia->m_teams[_teamId].m_colourId = g_app->m_multiwinia->m_teams[i].m_colourId;
-            g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 2;
+            g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+            g_app->m_universe->m_teams[_teamId].m_colourId = g_app->m_universe->m_teams[i].m_colourId;
+            g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 2;
           }
           else
           {
             m_coopGroups[_teamId] = m_coopGroups[i];
-            g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[i]);
+            g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[i]);
           }
         }
       }
@@ -2567,7 +2551,7 @@ void Location::SetCoopTeam(int _teamId)
             continue;
           if (i == GetMonsterTeamId() || i == GetFuturewinianTeamId())
             continue;
-          if (g_app->m_multiwinia->m_teams[t].m_colourId == g_app->m_multiwinia->m_teams[i].m_colourId)
+          if (g_app->m_universe->m_teams[t].m_colourId == g_app->m_universe->m_teams[i].m_colourId)
           {
             paired = true;
             break;
@@ -2595,8 +2579,8 @@ void Location::SetCoopTeam(int _teamId)
           memset(taken, false, sizeof(bool) * MULTIWINIA_NUM_TEAMCOLOURS);
           for (int i = 0; i < NUM_TEAMS; ++i)
           {
-            if (g_app->m_multiwinia->m_teams[i].m_colourId != -1)
-              taken[g_app->m_multiwinia->m_teams[i].m_colourId] = true;
+            if (g_app->m_universe->m_teams[i].m_colourId != -1)
+              taken[g_app->m_universe->m_teams[i].m_colourId] = true;
           }
 
           int colourId = 0;
@@ -2604,12 +2588,12 @@ void Location::SetCoopTeam(int _teamId)
             colourId = syncrand() % MULTIWINIA_NUM_TEAMCOLOURS / 2;
 
           SetGroupColourId(m_coopGroups[_teamId], colourId);
-          g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-          g_app->m_multiwinia->m_teams[_teamId].m_colourId = colourId;
-          g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
-          g_app->m_multiwinia->m_teams[t].m_colour = GetGroupColour(m_coopGroups[_teamId]);
-          g_app->m_multiwinia->m_teams[t].m_colourId = colourId;
-          g_app->m_multiwinia->m_teams[t].m_coopGroupPosition = 2;
+          g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+          g_app->m_universe->m_teams[_teamId].m_colourId = colourId;
+          g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
+          g_app->m_universe->m_teams[t].m_colour = GetGroupColour(m_coopGroups[_teamId]);
+          g_app->m_universe->m_teams[t].m_colourId = colourId;
+          g_app->m_universe->m_teams[t].m_coopGroupPosition = 2;
 
           break;
         }
@@ -2641,25 +2625,25 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
       position2 = m_levelFile->m_coopGroup2Positions[0];
   }
 
-  if (g_app->m_multiwinia->m_teams[_teamId].m_colourId != -1)
+  if (g_app->m_universe->m_teams[_teamId].m_colourId != -1)
   {
-    SetGroupColourId(setGroup, g_app->m_multiwinia->m_teams[_teamId].m_colourId);
+    SetGroupColourId(setGroup, g_app->m_universe->m_teams[_teamId].m_colourId);
     bool matchFound = false;
     int unassignedTeam = -1;
     for (int i = 0; i < NUM_TEAMS; ++i)
     {
       if (i == _teamId)
         continue;
-      if (g_app->m_multiwinia->m_teams[i].m_teamType == TeamTypeUnused)
+      if (g_app->m_universe->m_teams[i].m_teamType == TeamTypeUnused)
         continue;
 
-      if (g_app->m_multiwinia->m_teams[i].m_colourId == g_app->m_multiwinia->m_teams[_teamId].m_colourId)
+      if (g_app->m_universe->m_teams[i].m_colourId == g_app->m_universe->m_teams[_teamId].m_colourId)
       {
-        g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
-        g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
+        g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
 
-        g_app->m_multiwinia->m_teams[i].m_coopGroupPosition = 2;
-        g_app->m_multiwinia->m_teams[i].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[i].m_coopGroupPosition = 2;
+        g_app->m_universe->m_teams[i].m_colour = GetGroupColour(setGroup);
 
         m_coopGroups[i] = setGroup;
 
@@ -2667,19 +2651,19 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
         matchFound = true;
         break;
       }
-      if (g_app->m_multiwinia->m_teams[i].m_colourId == -1)
+      if (g_app->m_universe->m_teams[i].m_colourId == -1)
         unassignedTeam = i;
     }
     if (!matchFound && unassignedTeam != -1)
     {
       // we picked a colour but no one else joined us
 
-      g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
-      g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
+      g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
+      g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
 
-      g_app->m_multiwinia->m_teams[unassignedTeam].m_coopGroupPosition = 2;
-      g_app->m_multiwinia->m_teams[unassignedTeam].m_colour = GetGroupColour(setGroup);
-      g_app->m_multiwinia->m_teams[unassignedTeam].m_colourId = g_app->m_multiwinia->m_teams[_teamId].m_colourId;
+      g_app->m_universe->m_teams[unassignedTeam].m_coopGroupPosition = 2;
+      g_app->m_universe->m_teams[unassignedTeam].m_colour = GetGroupColour(setGroup);
+      g_app->m_universe->m_teams[unassignedTeam].m_colourId = g_app->m_universe->m_teams[_teamId].m_colourId;
 
       m_coopGroups[unassignedTeam] = setGroup;
 
@@ -2693,10 +2677,10 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
     {
       if (t == _teamId)
         continue;
-      if (g_app->m_multiwinia->m_teams[t].m_teamType == TeamTypeUnused)
+      if (g_app->m_universe->m_teams[t].m_teamType == TeamTypeUnused)
         continue;
 
-      if (g_app->m_multiwinia->m_teams[t].m_colourId == -1)
+      if (g_app->m_universe->m_teams[t].m_colourId == -1)
       {
         // find us a random colour for our team
         int colourId = -1;
@@ -2705,8 +2689,8 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
 
         for (int i = 0; i < NUM_TEAMS; ++i)
         {
-          if (g_app->m_multiwinia->m_teams[i].m_colourId != -1)
-            taken[g_app->m_multiwinia->m_teams[i].m_colourId] = true;
+          if (g_app->m_universe->m_teams[i].m_colourId != -1)
+            taken[g_app->m_universe->m_teams[i].m_colourId] = true;
         }
 
         colourId = syncrand() % MULTIWINIA_NUM_TEAMCOLOURS / 2;
@@ -2714,16 +2698,16 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
           colourId = syncrand() % MULTIWINIA_NUM_TEAMCOLOURS / 2;
 
         m_teamPosition[t] = position2;
-        g_app->m_multiwinia->m_teams[_teamId].m_colourId = colourId;
-        g_app->m_multiwinia->m_teams[t].m_colourId = colourId;
+        g_app->m_universe->m_teams[_teamId].m_colourId = colourId;
+        g_app->m_universe->m_teams[t].m_colourId = colourId;
         m_coopGroups[t] = setGroup;
         SetGroupColourId(setGroup, colourId);
 
-        g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
-        g_app->m_multiwinia->m_teams[t].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[t].m_colour = GetGroupColour(setGroup);
 
-        g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 1;
-        g_app->m_multiwinia->m_teams[t].m_coopGroupPosition = 2;
+        g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 1;
+        g_app->m_universe->m_teams[t].m_coopGroupPosition = 2;
         break;
       }
       bool matchFound = false;
@@ -2735,7 +2719,7 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
         else if (m_coopGroups[i] == 2 && m_levelFile->m_coopGroup2Positions.Size() == 1)
           notLoner = false;
 
-        if (g_app->m_multiwinia->m_teams[t].m_colourId == g_app->m_multiwinia->m_teams[i].m_colourId || !notLoner)
+        if (g_app->m_universe->m_teams[t].m_colourId == g_app->m_universe->m_teams[i].m_colourId || !notLoner)
         {
           matchFound = true;
           break;
@@ -2744,18 +2728,18 @@ void Location::SetCoopTeam(int _teamId, int _groupId)
 
       if (!matchFound)
       {
-        int colourId = g_app->m_multiwinia->m_teams[t].m_colourId;
+        int colourId = g_app->m_universe->m_teams[t].m_colourId;
 
         m_teamPosition[t] = position2;
-        g_app->m_multiwinia->m_teams[_teamId].m_colourId = colourId;
+        g_app->m_universe->m_teams[_teamId].m_colourId = colourId;
         m_coopGroups[t] = setGroup;
         SetGroupColourId(setGroup, colourId);
 
-        g_app->m_multiwinia->m_teams[t].m_colour = GetGroupColour(setGroup);
-        g_app->m_multiwinia->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[t].m_colour = GetGroupColour(setGroup);
+        g_app->m_universe->m_teams[_teamId].m_colour = GetGroupColour(setGroup);
 
-        g_app->m_multiwinia->m_teams[t].m_coopGroupPosition = 1;
-        g_app->m_multiwinia->m_teams[_teamId].m_coopGroupPosition = 2;
+        g_app->m_universe->m_teams[t].m_coopGroupPosition = 1;
+        g_app->m_universe->m_teams[_teamId].m_coopGroupPosition = 2;
         break;
       }
     }
@@ -2780,12 +2764,12 @@ void Location::GetCurrentTeamSpread(int& _attackers, int& _defenders)
   {
     if (m_teamPosition[i] != -1 && m_levelFile->m_attacking[m_teamPosition[i]])
       _attackers++;
-    else if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_ATTACKER_COLOURID)
+    else if (g_app->m_universe->m_teams[i].m_colourId == ASSAULT_ATTACKER_COLOURID)
       _attackers++;
 
     if (m_teamPosition[i] != -1 && !m_levelFile->m_attacking[m_teamPosition[i]])
       _defenders++;
-    else if (g_app->m_multiwinia->m_teams[i].m_colourId == ASSAULT_DEFENDER_COLOURID)
+    else if (g_app->m_universe->m_teams[i].m_colourId == ASSAULT_DEFENDER_COLOURID)
       _defenders++;
   }
 }
@@ -2801,7 +2785,7 @@ void Location::SetupAssault()
   {
     int numAttackers = 0, numDefenders = 0;
     GetCurrentTeamSpread(numAttackers, numDefenders);
-    LobbyTeam* team = &g_app->m_multiwinia->m_teams[i];
+    LobbyTeam* team = &g_app->m_universe->m_teams[i];
     if (team->m_colourId == -1)
     {
       if (numAttackers == totalAttackers)
@@ -2818,9 +2802,9 @@ void Location::SetupAssault()
       m_teamPosition[i] = GetFreeAttackerPosition();
 
     int colourId = team->m_colourId;
-    team->m_colour = g_app->m_multiwinia->GetColour(colourId);
+    team->m_colour = g_app->m_universe->GetColour(colourId);
 
-    if (g_app->m_multiwinia->m_coopMode)
+    if (g_app->m_universe->m_coopMode)
     {
       int group = -1;
       if (m_levelFile->m_coopGroup1Positions.FindData(m_teamPosition[i]) != -1)
@@ -2996,7 +2980,7 @@ void Location::SetupCoop(int _teamId)
   }
 
   if (g_app->m_globalWorld->m_myTeamId == _teamId)
-    g_app->m_clientToServer->ReliableSetTeamColour(g_app->m_multiwinia->m_teams[_teamId].m_colourId);
+    g_app->m_clientToServer->ReliableSetTeamColour(g_app->m_universe->m_teams[_teamId].m_colourId);
 }
 
 void Location::InitializeTeam(unsigned char _teamId)
@@ -3014,7 +2998,7 @@ void Location::InitializeTeam(unsigned char _teamId)
     if (_teamType == TeamTypeCPU)
       SpawnEntities(Vector3(-100, 0, -100), _teamId, -1, Entity::TypeAI, 1, g_zeroVector, 0);
 
-    /*if( g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeShaman )
+    /*if( g_app->m_universe->m_gameType == Universe::GameTypeShaman )
         {
             if( Portal::s_masterPortals[_teamId] )
             {
@@ -3030,7 +3014,7 @@ void Location::InitializeTeam(unsigned char _teamId)
             }
         }*/
 
-    int numPowerups = g_app->m_multiwinia->GetGameOption("StartingPowerups");
+    int numPowerups = g_app->m_universe->GetGameOption("StartingPowerups");
     if (_teamId == GetFuturewinianTeamId() || _teamId == GetMonsterTeamId())
       numPowerups = 0;
     if (numPowerups > 0)
@@ -3501,7 +3485,7 @@ void Location::UpdateTeam(unsigned char teamId, const TeamControls& teamControls
 {
   if (g_app->Multiplayer())
   {
-    if (g_app->GamePaused() || g_app->m_multiwinia->GameOver())
+    if (g_app->GamePaused() || g_app->m_universe->GameOver())
       return;
   }
   Team* team = m_teams[teamId];
@@ -4473,7 +4457,7 @@ bool Location::IsFriend(unsigned char _teamId1, unsigned char _teamId2)
 
   if (g_app->Multiplayer())
   {
-    if (g_app->m_multiwinia->m_coopMode)
+    if (g_app->m_universe->m_coopMode)
       return (m_coopGroups[_teamId1] == m_coopGroups[_teamId2]);
     return (_teamId1 == _teamId2);
   }

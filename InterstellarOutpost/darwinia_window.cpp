@@ -633,7 +633,6 @@ void DarwiniaWindow::Update()
           while (num <= m_buttonOrder.Size())
           {
             m_currentButton--;
-            //m_currentButton = max(0, m_currentButton);
             if (m_currentButton < 0)
               m_currentButton = m_buttonOrder.Size() - 1;
             if (!m_buttonOrder[m_currentButton]->m_inactive)
@@ -683,7 +682,6 @@ void DarwiniaWindow::SetCurrentButton(EclButton* button)
 
 void GameExitButton::MouseUp()
 {
-  //g_app->m_requestQuit = true;
   g_app->m_atMainMenu = true;
   g_app->m_renderer->StartFadeOut();
 }

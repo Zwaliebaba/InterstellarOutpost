@@ -11,11 +11,9 @@
 #define USE_DIRECT3D
 
 #define DARWINIA_VERSION "dev"			// Development
-#define DARWINIA_EXE_VERSION 6,0,0,0				// Gold Master
-#define STR_DARWINIA_EXE_VERSION "6, 0, 0, 0\0"	// Gold Master
 
-#define APP_NAME        "Multiwinia"
-#define APP_NAME_W      L"Multiwinia"
+#define APP_NAME        "Universe"
+#define APP_NAME_W      L"Universe"
 
 #define APP_VERSION     DARWINIA_VERSION
 
@@ -34,7 +32,7 @@
 #endif
 
 // === PICK ONE OF THESE TARGETS ===
-// === NOTE: These targets ALL refer to Multiwinia
+// === NOTE: These targets ALL refer to Universe
 
 #define    TARGET_DEBUG				1
 //#define    TARGET_PC_HARDWARECOMPAT	1
@@ -65,8 +63,6 @@
 
 #define    DEBUG_RENDER_ENABLED
 #define    FLOAT_NUMERICS
-
-#define    USE_CRASHREPORTING
 
 //#define    USE_SOUND_DSPEFFECTS
 //#define    USE_SOUND_HW3D
@@ -131,8 +127,6 @@
 #define    INCLUDEGAMEMODE_ASSAULT
 #define    INCLUDEGAMEMODE_BLITZ
 #define	   INCLUDEGAMEMODE_TANKBATTLE
-#define    INCLUDEGAMEMODE_PROLOGUE
-#define    INCLUDEGAMEMODE_CAMPAIGN
 #define    INCLUDE_CRATES_BASIC
 #define    INCLUDE_CRATES_ADVANCED
 #define	   AUTHENTICATION_LEVEL	1
@@ -159,7 +153,6 @@
 // in the Visual Studio output window.
 #define MESSAGE_LINENUMBERTOSTRING(linenumber)	#linenumber
 #define MESSAGE_LINENUMBER(linenumber)			MESSAGE_LINENUMBERTOSTRING(linenumber)
-#define MESSAGE(x) message (__FILE__ "(" MESSAGE_LINENUMBER(__LINE__) "): "x)
 
 #include <crtdbg.h>
 #define snprintf _snprintf
@@ -172,12 +165,10 @@
 #define strlwr _strlwr
 
 #include <stdlib.h>
-#define itoa _itoa
 
 #define DARWINIA_PLATFORM "win32"
 
 // Use STL min() and max(), to avoid problems with macro expansion
-#define NOMINMAX
 #include <algorithm>
 using std::min;
 using std::max;
@@ -205,7 +196,5 @@ using std::max;
 #define SAFE_DELETE(x)       {delete x;x=NULL;}
 #define SAFE_DELETE_ARRAY(x) {delete[] x;x=NULL;}
 #define SAFE_RELEASE(x)      {if(x){(x)->Release();x=NULL;}}
-
-#define GL_DEBUG()			do{ while(int glError = glGetError()){	printf("glError: %d LINE: %d\n", glError, __LINE__); } while(0)
 
 #endif

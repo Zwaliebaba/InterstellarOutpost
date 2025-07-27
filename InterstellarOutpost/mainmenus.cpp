@@ -7,7 +7,6 @@
 #include "helpandoptions_windows.h"
 #include "input.h"
 #include "language_table.h"
-#include "leaderboards_window.h"
 #include "main.h"
 #include "multiwinia_window.h"
 #include "preferences.h"
@@ -35,10 +34,6 @@ GameOptionsWindow::GameOptionsWindow(const char* _name)
 {
   int screenW = g_app->m_renderer->ScreenW();
   int screenH = g_app->m_renderer->ScreenH();
-
-  //SetMenuSize( 200, 230 );
-  //    SetPosition( screenW/2.0f - m_w/2.0f,
-  //                 screenH/2.0f - m_h/2.0f );
 
   SetMenuSize(screenW, screenH);
   SetPosition(0, 0);
@@ -774,7 +769,7 @@ void LocationWindow::Create()
   RegisterButton(options);
   m_buttonOrder.PutData(options);
 
-  if (g_app->m_multiwinia->GameOver())
+  if (g_app->m_universe->GameOver())
   {
     auto exitLevel = new ExitLevelButton();
     exitLevel->SetShortProperties("multiwinia_menu_quit", x, y += buttonH + gap, buttonW, buttonH,
@@ -967,17 +962,8 @@ void MainMenuWindow::Create()
   options->SetShortProperties("dialog_options", x, y += buttonH + gap, buttonW, buttonH,
                               LANGUAGEPHRASE("multiwinia_menu_helpandoptions"));
   options->m_fontSize = fontSize;
-  //options->m_centered = true;
   RegisterButton(options);
   m_buttonOrder.PutData(options);
-
-  auto button = new LeaderBoardButton("multiwinia_menu_leaderboards");
-  button->SetShortProperties("multiwinia_menu_leaderboards", x, y += buttonH + gap, buttonW, buttonH,
-                             LANGUAGEPHRASE("multiwinia_menu_leaderboards"));
-  button->m_fontSize = fontSize;
-  RegisterButton(button);
-  button->m_inactive = true;
-  m_buttonOrder.PutData(button);
 
   auto achievements = new AchievementsButton();
   achievements->SetShortProperties("achievements", x, y += buttonH + gap, buttonW, buttonH,
@@ -986,41 +972,24 @@ void MainMenuWindow::Create()
   RegisterButton(achievements);
   m_buttonOrder.PutData(achievements);
 
-#ifdef OBERONBUILD
-    AboutDarwiniaButton *adb = new AboutDarwiniaButton();
-    adb->SetShortProperties( "about_darwinia", x, y+=gap+buttonH, buttonW, buttonH, LANGUAGEPHRASE("about_darwinia") );
-    adb->m_fontSize = fontSize;
-    //adb->m_centered = true;
-    RegisterButton( adb );
-	m_buttonOrder.PutData(adb);
-#else
   auto website = new WebsiteButton();
   website->SetShortProperties("dialog_visitwebsite", x, y += gap + buttonH, buttonW, buttonH,
                               LANGUAGEPHRASE("dialog_visitwebsite"));
   website->m_fontSize = fontSize;
   // website->m_centered = true;
-#ifdef EGAMESBUILD
-    strcpy( website->m_website, "http://www.savedarwinia.com" );
-#else
   strcpy(website->m_website, "http://www.multiwinia.co.uk/");
-#endif
   RegisterButton(website);
   m_buttonOrder.PutData(website);
 
   auto multiwinia = new MultiwiniaButton();
   multiwinia->SetShortProperties("dialog_multiwinia", x, y += gap + buttonH, buttonW, buttonH, LANGUAGEPHRASE("dialog_multiwinia"));
   multiwinia->m_fontSize = fontSize;
-  //multiwinia->m_centered = true;
   RegisterButton(multiwinia);
   m_buttonOrder.PutData(multiwinia);
-#endif
-
-  // int buttonY = (leftY + leftH) - (buttonH * 2.0f) - buttonH * 0.3f;
 
   auto exit = new MenuGameExitButton();
   exit->SetShortProperties("dialog_leavedarwinia", x, y += gap + buttonH, buttonW, buttonH, LANGUAGEPHRASE("dialog_leavedarwinia"));
   exit->m_fontSize = fontSize;
-  //exit->m_centered = true;
   RegisterButton(exit);
   m_buttonOrder.PutData(exit);
 }
@@ -1113,19 +1082,5 @@ void HelpAndOptionsButton::MouseUp()
 {
   GameMenuButton::MouseUp();
   EclRegisterWindow(new OptionsWindow(), m_parent);
-  g_app->m_doMenuTransition = true;
-}
-
-LeaderBoardButton::LeaderBoardButton(const char* _iconName)
-  : GameMenuButton(_iconName) {}
-
-void LeaderBoardButton::MouseUp()
-{
-  if (m_inactive)
-    return;
-
-  GameMenuButton::MouseUp();
-
-  EclRegisterWindow(new LeaderboardSelectionWindow(), m_parent);
   g_app->m_doMenuTransition = true;
 }

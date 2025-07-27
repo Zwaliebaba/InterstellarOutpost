@@ -617,24 +617,6 @@ void EclDirtyRectangle(int x, int y, int w, int h)
   }
 }
 
-void EclResetDirtyRectangles()
-{
-  while (dirtyrects.GetData(0))
-  {
-    DirtyRect* dr = dirtyrects.GetData(0);
-    delete dr;
-    dirtyrects.RemoveData(0);
-  }
-
-  for (int i = 0; i < windows.Size(); ++i)
-  {
-    EclWindow* window = windows.GetData(i);
-    window->m_dirty = false;
-  }
-}
-
-LList<DirtyRect*>* EclGetDirtyRects() { return &dirtyrects; }
-
 bool EclRectangleOverlap(int x1, int y1, int w1, int h1, int x2, int y2, int w2, int h2)
 {
   int maxleft = x1 > x2 ? x1 : x2;

@@ -90,8 +90,8 @@ class PlayMapButton : public DarwiniaButton
 
     g_app->m_requestedLocationId = 999;
 
-    g_app->m_multiwinia->SetGameResearch(parent->m_researchLevel);
-    g_app->m_multiwinia->SetGameOptions(parent->m_gameType, parent->m_params);
+    g_app->m_universe->SetGameResearch(parent->m_researchLevel);
+    g_app->m_universe->SetGameOptions(parent->m_gameType, parent->m_params);
 
     EclRemoveWindow("dialog_mainmenu");
     EclRemoveWindow("dialog_multiwinia");

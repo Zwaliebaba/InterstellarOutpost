@@ -11,7 +11,6 @@ class NetSocketListener;
 class ServerToClient;
 class ServerToClientLetter;
 class Directory;
-class IQNetPlayer;
 
 #define UDP_HEADER_SIZE     32           // 12 bytes for UDP header, 20 bytes for IP header
 
@@ -116,26 +115,16 @@ class Server
     bool HandleDisconnectedClient(Directory* _message);
 
     void NotifyNetSyncError(int _clientId, int _sequenceId);
-    void NotifyNetSyncFixed(int _clientId);
 
-    void SkipToTime(float _timeNow);
     void AdvanceIfNecessary(float _timeNow);
-
-    bool CheckPlayerCanJoin(Directory* _incoming);
 
     void AdvanceSender();
     void Advance();
     void UpdateClients();
 
-    void LoadHistory(const char* _filename);
-    void SaveHistory(const char* _filename);
-
     static int ConvertIPToInt(const char* _ip);
-    static char* ConvertIntToIP(int _ip);
 
     void Advertise();
-
-    unsigned int GetRandom() { return m_random; }
 
     void KickClient(int _clientId);
     UnicodeString& GetPassword();

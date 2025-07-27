@@ -30,20 +30,4 @@ class ControlEventFunctor : public InputTransform
 
 // ==================== class ToggleInputTransform ====================
 
-class ToggleInputTransform : public InputTransform
-{
-  std::unique_ptr<InputTransform> m_on, m_off;
-  bool m_state, m_change;
-
-  void Advance();
-
-  public:
-
-    bool operator()() override;
-
-    bool on();
-
-    bool changed();
-};
-
 #endif // INCLUDED_INPUTTRANSFORM_H
