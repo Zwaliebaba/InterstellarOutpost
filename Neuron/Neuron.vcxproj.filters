@@ -22,9 +22,6 @@
     <Filter Include="File">
       <UniqueIdentifier>{3dfcf384-af6f-4d36-af89-6e12d5b1d0d4}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Math">
-      <UniqueIdentifier>{30a743e8-c659-4fed-92f5-31bd148b63e2}</UniqueIdentifier>
-    </Filter>
     <Filter Include="MetaServer">
       <UniqueIdentifier>{0ae46135-b282-44eb-b070-99044118ae6f}</UniqueIdentifier>
     </Filter>
@@ -40,6 +37,12 @@
     <Filter Include="Core">
       <UniqueIdentifier>{074e5793-7e8f-4b6d-af93-b17744907b5b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="GameMath">
+      <UniqueIdentifier>{30a743e8-c659-4fed-92f5-31bd148b63e2}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="GameMath\Legacy">
+      <UniqueIdentifier>{9224e74f-be83-4f39-9bc3-24a8973f0cf3}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config">
@@ -54,7 +57,9 @@
     <None Include="inputdriver_values.inc">
       <Filter>Input</Filter>
     </None>
-    <None Include="network_stream_inlines.inl" />
+    <None Include="network_stream_inlines.inl">
+      <Filter>Network</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="eclbutton.cpp">
@@ -134,13 +139,10 @@
     </ClCompile>
     <ClCompile Include="3d_sprite.cpp" />
     <ClCompile Include="bitmap.cpp" />
-    <ClCompile Include="debug_render.cpp" />
     <ClCompile Include="FixedPipeline.cpp" />
     <ClCompile Include="hi_res_time.cpp" />
     <ClCompile Include="language_table.cpp" />
     <ClCompile Include="math_utils.cpp" />
-    <ClCompile Include="matrix33.cpp" />
-    <ClCompile Include="matrix34.cpp" />
     <ClCompile Include="ogl_extensions.cpp" />
     <ClCompile Include="ogl_extensions_directx.cpp" />
     <ClCompile Include="opengl_directx.cpp" />
@@ -157,7 +159,6 @@
     <ClCompile Include="safegl.cpp" />
     <ClCompile Include="shader.cpp" />
     <ClCompile Include="shape.cpp" />
-    <ClCompile Include="sphere_renderer.cpp" />
     <ClCompile Include="system_info.cpp" />
     <ClCompile Include="targetcursor.cpp" />
     <ClCompile Include="text_renderer.cpp" />
@@ -165,8 +166,6 @@
     <ClCompile Include="texture_uv.cpp" />
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="user_info.cpp" />
-    <ClCompile Include="vector2.cpp" />
-    <ClCompile Include="vector3.cpp" />
     <ClCompile Include="window_manager.cpp" />
     <ClCompile Include="window_manager_directx.cpp" />
     <ClCompile Include="work_queue.cpp" />
@@ -260,15 +259,6 @@
     <ClCompile Include="text_stream_readers.cpp">
       <Filter>File</Filter>
     </ClCompile>
-    <ClCompile Include="filecrc.cpp">
-      <Filter>Math</Filter>
-    </ClCompile>
-    <ClCompile Include="hashing.cpp">
-      <Filter>Math</Filter>
-    </ClCompile>
-    <ClCompile Include="random_number.cpp">
-      <Filter>Math</Filter>
-    </ClCompile>
     <ClCompile Include="authentication.cpp">
       <Filter>MetaServer</Filter>
     </ClCompile>
@@ -285,7 +275,6 @@
       <Filter>unicode</Filter>
     </ClCompile>
     <ClCompile Include="debug_utils.cpp" />
-    <ClCompile Include="network_stream.cpp" />
     <ClCompile Include="profiler.cpp" />
     <ClCompile Include="string_utils.cpp" />
     <ClCompile Include="net_lib.cpp">
@@ -311,6 +300,30 @@
     </ClCompile>
     <ClCompile Include="FileSys.cpp">
       <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="filecrc.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="hashing.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="random_number.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="matrix33.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="matrix34.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="vector2.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="vector3.cpp">
+      <Filter>GameMath\Legacy</Filter>
+    </ClCompile>
+    <ClCompile Include="network_stream.cpp">
+      <Filter>Network</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -404,14 +417,11 @@
     <ClInclude Include="3d_sprite.h" />
     <ClInclude Include="auto_vector.h" />
     <ClInclude Include="bitmap.h" />
-    <ClInclude Include="debug_render.h" />
     <ClInclude Include="FixedPipeline.h" />
     <ClInclude Include="hi_res_time.h" />
     <ClInclude Include="language_table.h" />
     <ClInclude Include="math_utils.h" />
     <ClInclude Include="MatrixCache.h" />
-    <ClInclude Include="matrix33.h" />
-    <ClInclude Include="matrix34.h" />
     <ClInclude Include="ogl_extensions.h" />
     <ClInclude Include="opengl_directx.h" />
     <ClInclude Include="opengl_directx_dlist.h" />
@@ -423,14 +433,13 @@
     <ClInclude Include="plane.h" />
     <ClInclude Include="preference_names.h" />
     <ClInclude Include="preferences.h" />
-    <ClInclude Include="presized_array.h" />
     <ClInclude Include="resource.h" />
     <ClInclude Include="rgb_colour.h" />
     <ClInclude Include="runnable.h" />
     <ClInclude Include="safegl.h" />
     <ClInclude Include="shader.h" />
     <ClInclude Include="shape.h" />
-    <ClInclude Include="sphere_renderer.h" />
+    <ClInclude Include="Triangle.h" />
     <ClInclude Include="system_info.h" />
     <ClInclude Include="targetcursor.h" />
     <ClInclude Include="text_renderer.h" />
@@ -438,8 +447,6 @@
     <ClInclude Include="texture_uv.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="user_info.h" />
-    <ClInclude Include="vector2.h" />
-    <ClInclude Include="vector3.h" />
     <ClInclude Include="window_manager.h" />
     <ClInclude Include="window_manager_directx.h" />
     <ClInclude Include="work_queue.h" />
@@ -572,15 +579,6 @@
     <ClInclude Include="text_stream_readers.h">
       <Filter>File</Filter>
     </ClInclude>
-    <ClInclude Include="filecrc.h">
-      <Filter>Math</Filter>
-    </ClInclude>
-    <ClInclude Include="hashing.h">
-      <Filter>Math</Filter>
-    </ClInclude>
-    <ClInclude Include="random_number.h">
-      <Filter>Math</Filter>
-    </ClInclude>
     <ClInclude Include="authentication.h">
       <Filter>MetaServer</Filter>
     </ClInclude>
@@ -605,7 +603,6 @@
     <ClInclude Include="debug_utils.h" />
     <ClInclude Include="hash.h" />
     <ClInclude Include="map_utils.h" />
-    <ClInclude Include="network_stream.h" />
     <ClInclude Include="profiler.h" />
     <ClInclude Include="string_utils.h" />
     <ClInclude Include="slice_darray.h">
@@ -652,5 +649,29 @@
       <Filter>Core</Filter>
     </ClInclude>
     <ClInclude Include="Debug.h" />
+    <ClInclude Include="filecrc.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="hashing.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="random_number.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="matrix33.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="matrix34.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="vector2.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="vector3.h">
+      <Filter>GameMath\Legacy</Filter>
+    </ClInclude>
+    <ClInclude Include="network_stream.h">
+      <Filter>Network</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

@@ -38,17 +38,7 @@ void Authentication_SetKey(const char* _key);
 void Authentication_GetKey(char* _key);
 bool Authentication_IsKeyFound();
 void Authentication_GetKeyHash(char* _key);
-int Authentication_GetKeyId(char* _key);
-
-/*
- *  Special key type stuff ( eg Demo Key / Ambrosia key etc )
- *
- */
-
-bool Authentication_IsDemoKey(const char* _key);
-void Anthentication_EnforceDemo();                             // If set, will not allow full keys to be used
-
-bool Authentication_IsAmbrosiaKey(const char* _key);
+int Authentication_GetKeyId(const char* _key);
 
 /*
  *	Simple key authentication

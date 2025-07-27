@@ -125,8 +125,6 @@ bool ScriptTrigger::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return fa
 
 bool ScriptTrigger::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (g_app->m_editing)
-    return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
   return false;
 }
 

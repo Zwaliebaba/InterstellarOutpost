@@ -263,7 +263,7 @@ void TaskManagerInterfaceMultiwinia::RestoreRenderMatrices() { g_app->m_renderer
 
 void TaskManagerInterfaceMultiwinia::Render()
 {
-  if (g_app->m_editing || !g_app->m_location || EclGetWindows()->Size() || g_app->m_hideInterface)
+  if (!g_app->m_location || EclGetWindows()->Size() || g_app->m_hideInterface)
     return;
 
   if (g_app->m_multiwinia->GameInGracePeriod() || g_app->m_multiwinia->GameOver())

@@ -52,9 +52,6 @@ class Multiwinia
     void RenderOverlay_GracePeriod();
     void RenderRocketStatusPanel();
 
-    void CheckMasterAchievement();
-    void CheckMentorAchievement();
-
   public:
     int m_gameType;
     int m_params[MULTIWINIA_MAXPARAMS];
@@ -212,7 +209,7 @@ class MultiwiniaGameBlueprint
 
     char* GetName();
 
-    static char* GetDifficulty(int _type);
+    static const char* GetDifficulty(int _type);
 };
 
 // ============================================================================

@@ -7,7 +7,6 @@
 #include "entity_grid.h"
 #include "level_file.h"
 #include "location.h"
-#include "main.h"
 #include "multiwinia.h"
 #include "random_number.h"
 #include "rocket.h"
@@ -187,8 +186,6 @@ bool AIObjective::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return fals
 
 bool AIObjective::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (g_app->m_editing)
-    return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
   return false;
 }
 
@@ -509,7 +506,5 @@ bool AIObjectiveMarker::DoesShapeHit(Shape* _shape, Matrix34 _transform) { retur
 
 bool AIObjectiveMarker::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (g_app->m_editing)
-    return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
   return false;
 }

@@ -4,7 +4,6 @@
 #include "armour.h"
 #include "camera.h"
 #include "crate.h"
-#include "debug_render.h"
 #include "gamecursor.h"
 #include "global_world.h"
 #include "location.h"
@@ -685,8 +684,6 @@ void MarkerSystem::Advance()
 void MarkerSystem::Render()
 {
   if (!g_app->m_location)
-    return;
-  if (g_app->m_editing)
     return;
   if (g_app->m_hideInterface)
     return;

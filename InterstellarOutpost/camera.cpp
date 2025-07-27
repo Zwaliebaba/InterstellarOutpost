@@ -5,7 +5,6 @@
 #include "clienttoserver.h"
 #include "debug_utils.h"
 #include "entity_grid.h"
-#include "gamecursor.h"
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "input.h"
@@ -44,11 +43,6 @@ std::vector<WorldObjectId> Camera::s_neighbours;
 
 void Camera::AdvanceDebugMode()
 {
-  //if( strcmp( EclGetCurrentFocus(), "none" ) != 0 && !g_app->m_editing ) return;
-
-  if (g_app->m_editing)
-    m_targetFov = 60.0f;
-
   float advanceTime = g_advanceTime;
   Vector3 right = m_front ^ m_up;
 
@@ -73,7 +67,7 @@ void Camera::AdvanceDebugMode()
 
   //speedForwards *= 20.0f;
   // TODO: Support mouse/joystick
-  if (EclGetWindows()->Size() == 0 || g_app->m_editing)
+  if (EclGetWindows()->Size() == 0)
   {
     static DPadMovement cam_slide(ControlCameraForwards, ControlCameraBackwards, ControlCameraLeft, ControlCameraRight,
                                   ControlCameraUp, ControlCameraDown, 1);

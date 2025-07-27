@@ -1,19 +1,16 @@
 #include "pch.h"
-#include "debug_render.h"
+
 #include "language_table.h"
 #include "math_utils.h"
 #include "preferences.h"
 #include "profiler.h"
-#include "random_number.h"
 #include "resource.h"
 #include "shape.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
-
 #include "pulsebomb.h"
 #include "controlstation.h"
-
 #include "app.h"
 #include "camera.h"
 #include "explosion.h"
@@ -22,7 +19,6 @@
 #include "main.h"
 #include "multiwinia.h"
 #include "particle_system.h"
-#include "renderer.h"
 #include "team.h"
 
 int PulseBomb::s_pulseBombs[NUM_TEAMS];
@@ -154,14 +150,6 @@ void PulseBomb::Render(float _predictionTime)
 {
   if (m_destroyed)
     return;
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Vector3 pos(m_pos);
-    pos.y += 5.0;
-    RenderArrow(pos, pos + m_front * 20.0, 4.0f);
-  }
-#endif
 
   Vector3 predictedPos = m_pos;
   Matrix34 mat(m_front, g_upVector, predictedPos);
@@ -178,18 +166,6 @@ void PulseBomb::RenderAlphas(float _predictionTime)
     return;
 
   Building::RenderAlphas(_predictionTime);
-
-  if (g_app->m_editing)
-  {
-    Vector3 pos = m_pos;
-    pos.y += 50.0;
-    for (int i = 0; i < m_links.Size(); ++i)
-    {
-      Building* b = g_app->m_location->GetBuilding(m_links[i]);
-      if (b)
-        RenderArrow(pos, b->m_pos, 5.0f);
-    }
-  }
 
   if (m_detonateTime > 0.0f)
     return;
@@ -260,9 +236,6 @@ void PulseBomb::RenderAlphas(float _predictionTime)
 
 void PulseBomb::RenderCountdown(float _predictionTime)
 {
-  if (g_app->m_editing)
-    return;
-
   if (g_app->m_multiwinia->m_timeRemaining <= 10 && !m_destroyed)
   {
     float screenSize = 60.0;

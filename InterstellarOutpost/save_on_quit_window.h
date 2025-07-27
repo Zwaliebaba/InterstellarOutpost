@@ -6,7 +6,7 @@
 class SaveOnQuitWindow : public DarwiniaWindow
 {
   public:
-    SaveOnQuitWindow(char* _name);
+    SaveOnQuitWindow(const char* _name);
 
     void Create() override;
     void Render(bool hasFocus) override;

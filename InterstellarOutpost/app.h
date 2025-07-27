@@ -29,7 +29,6 @@ class ShamanInterface;
 class MarkerSystem;
 class QNetManager;
 class NetLib;
-class AchievementTracker;
 class WorkQueue;
 class DelayedJob;
 class TextFileWriter;
@@ -82,9 +81,6 @@ class App
     BenchMark           *m_benchMark;
 #endif
 
-    AchievementTracker* m_achievementTracker;
-
-    int m_difficultyLevel;			// Cached from preferences
     bool m_largeMenus;
 
     bool m_usingFontCopies;
@@ -93,11 +89,9 @@ class App
     // State flags
     bool m_userRequestsPause;
     bool m_lostFocusPause;
-    bool m_editing;
 
     // Requested state flags
     int m_requestedLocationId;		// -1 for global world
-    bool m_requestToggleEditing;
     bool m_requestQuit;
 
     char m_userProfileName[256];
@@ -183,10 +177,7 @@ class App
     static void UseProfileDirectory(bool _profileDirectory);
     static const char* GetProfileDirectory();
     static const char* GetPreferencesPath();
-    static const char* GetScreenshotDirectory();
     static const char* GetMapDirectory();
-
-    void UpdateDifficultyFromPreferences();
 
     bool ToggleGamePaused();
     bool GamePaused() const;

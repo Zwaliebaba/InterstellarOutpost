@@ -546,23 +546,6 @@ static NetCallBackRetType ServerRegisterWANThread(void* ignored)
     bool registrationPermitted = true;
 
     //
-    // If we're a Demo user, make sure we are permitted to advertise
-
-    char authKey[256];
-    Authentication_GetKey(authKey);
-    if (Authentication_IsDemoKey(authKey))
-    {
-      Directory* limits = MetaServer_RequestData(NET_METASERVER_DATA_DEMO2LIMITS);
-      if (limits && limits->HasData(NET_METASERVER_ALLOWDEMOSERVERS, DIRECTORY_TYPE_BOOL))
-      {
-        bool allowDemoServers = limits->GetDataBool(NET_METASERVER_ALLOWDEMOSERVERS);
-        registrationPermitted = allowDemoServers;
-      }
-      delete limits;
-      limits = nullptr;
-    }
-
-    //
     // Send our Registration
 
     if (registrationPermitted)

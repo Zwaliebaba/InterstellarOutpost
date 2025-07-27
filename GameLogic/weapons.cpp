@@ -67,16 +67,13 @@ void ThrowableWeapon::TriggerSoundEvent(const char* _event)
 
 bool ThrowableWeapon::Advance()
 {
-  if (!g_app->m_editing)
+  if (m_type != EffectThrowableAirstrikeMarker && syncfrand(1) > 0.1 / g_gameTimer.GetGameSpeed())
   {
-    if (m_type != EffectThrowableAirstrikeMarker && syncfrand(1) > 0.1 / g_gameTimer.GetGameSpeed())
-    {
-      Vector3 vel(m_vel / 4.0f);
-      vel.x += syncsfrand(5.0f);
-      vel.y += syncsfrand(5.0f);
-      vel.z += syncsfrand(5.0f);
-      g_app->m_particleSystem->CreateParticle(m_pos - m_vel * SERVER_ADVANCE_PERIOD, vel, Particle::TypeMissileTrail, 60.0f);
-    }
+    Vector3 vel(m_vel / 4.0f);
+    vel.x += syncsfrand(5.0f);
+    vel.y += syncsfrand(5.0f);
+    vel.z += syncsfrand(5.0f);
+    g_app->m_particleSystem->CreateParticle(m_pos - m_vel * SERVER_ADVANCE_PERIOD, vel, Particle::TypeMissileTrail, 60.0f);
   }
 
   if (m_force > 0.1)
@@ -223,11 +220,8 @@ bool Grenade::Advance()
 
   if (explode)
   {
-    if (!g_app->m_editing)
-    {
-      TriggerSoundEvent("Explode");
-      g_app->m_location->Bang(m_pos, m_power / 2.0, m_power * 2.0, m_id.GetTeamId());
-    }
+    TriggerSoundEvent("Explode");
+    g_app->m_location->Bang(m_pos, m_power / 2.0, m_power * 2.0, m_id.GetTeamId());
     return true;
   }
 
@@ -1789,59 +1783,55 @@ bool FlameGrenade::Advance()
 
   if (explode)
   {
-    if (!g_app->m_editing)
+    TriggerSoundEvent("Explode");
+
+    int numFound;
+    bool include[NUM_TEAMS];
+    memset(include, true, sizeof(include));
+    g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, m_pos.x, m_pos.z, m_power * 1.25, &numFound, include);
+    for (int i = 0; i < numFound; ++i)
     {
-      TriggerSoundEvent("Explode");
+      auto d = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(s_neighbours[i], Entity::TypeDarwinian));
+      if (d)
+        d->SetFire();
+    }
 
-      //g_app->m_location->Bang( m_pos, m_power/2.0f, m_power*2.0f, m_id.GetTeamId());
-      int numFound;
-      bool include[NUM_TEAMS];
-      memset(include, true, sizeof(include));
-      g_app->m_location->m_entityGrid->GetNeighbours(s_neighbours, m_pos.x, m_pos.z, m_power * 1.25, &numFound, include);
-      for (int i = 0; i < numFound; ++i)
+    for (int i = 0; i < 80; ++i)
+    {
+      Vector3 vel(sfrand(50.0f), sfrand(20.0f), sfrand(50.0f));
+      int particleType = Particle::TypeFireball;
+      if (i > 50)
       {
-        auto d = static_cast<Darwinian*>(g_app->m_location->GetEntitySafe(s_neighbours[i], Entity::TypeDarwinian));
-        if (d)
-          d->SetFire();
+        particleType = Particle::TypeFire;
+        vel = Vector3(sfrand(50.0f), 0.0f, sfrand(50.0f));
       }
 
-      for (int i = 0; i < 80; ++i)
+      if (i > 70)
+        particleType = Particle::TypeMissileTrail;
+
+      float size = 150.0f + frand(100.0f);
+
+      g_app->m_particleSystem->CreateParticle(m_pos + frand(0.2f) * vel, vel, particleType, size);
+    }
+
+    // Set flammable buildings on fire
+    float maxBuildingRange = m_power * 2.0;
+    for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
+    {
+      if (g_app->m_location->m_buildings.ValidIndex(i))
       {
-        Vector3 vel(sfrand(50.0f), sfrand(20.0f), sfrand(50.0f));
-        int particleType = Particle::TypeFireball;
-        if (i > 50)
+        Building* building = g_app->m_location->m_buildings[i];
+        if (building->m_type != Building::TypeTree && building->m_type != Building::TypeTriffid)
+          continue;
+
+        float dist = (m_pos - building->m_pos).Mag();
+
+        if (dist < maxBuildingRange)
         {
-          particleType = Particle::TypeFire;
-          vel = Vector3(sfrand(50.0f), 0.0f, sfrand(50.0f));
-        }
-
-        if (i > 70)
-          particleType = Particle::TypeMissileTrail;
-
-        float size = 150.0f + frand(100.0f);
-
-        g_app->m_particleSystem->CreateParticle(m_pos + frand(0.2f) * vel, vel, particleType, size);
-      }
-
-      // Set flammable buildings on fire
-      float maxBuildingRange = m_power * 2.0;
-      for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
-      {
-        if (g_app->m_location->m_buildings.ValidIndex(i))
-        {
-          Building* building = g_app->m_location->m_buildings[i];
-          if (building->m_type != Building::TypeTree && building->m_type != Building::TypeTriffid)
-            continue;
-
-          float dist = (m_pos - building->m_pos).Mag();
-
-          if (dist < maxBuildingRange)
-          {
-            float fraction = 1.0f - dist / maxBuildingRange;
-            fraction = max(0.0f, fraction);
-            fraction = min(1.0f, fraction);
-            building->Damage(m_power * -4.0f);
-          }
+          float fraction = 1.0f - dist / maxBuildingRange;
+          fraction = max(0.0f, fraction);
+          fraction = min(1.0f, fraction);
+          building->Damage(m_power * -4.0f);
         }
       }
     }

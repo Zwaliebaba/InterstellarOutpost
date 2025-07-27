@@ -55,7 +55,6 @@
 #ifdef BENCHMARK_AND_FTP
     #include "benchmark.h"
 #endif
-#include "achievement_tracker.h"
 #include "clienttoserver.h"
 #include "gunturret.h"
 #include "loading_screen.h"
@@ -377,7 +376,7 @@ void GlobalWorldGameLoop()
 
   g_app->m_hideInterface = false;
   g_app->m_atMainMenu = true;
-  while (g_app->m_requestedLocationId == -1 && !g_app->m_requestToggleEditing)
+  while (g_app->m_requestedLocationId == -1)
   {
     if (g_app->m_atMainMenu)
       break;
@@ -409,30 +408,18 @@ void GlobalWorldGameLoop()
       g_app->m_server->AdvanceIfNecessary(timeNow);
     g_app->m_clientToServer->AdvanceAndCatchUp();
     g_app->m_script->Advance();
-#ifdef USE_SEPULVEDA_HELP_TUTORIAL
-		g_app->m_sepulveda->Advance();
-#endif
     g_app->m_globalWorld->Advance();
     g_app->m_userInput->Advance();
     g_app->m_camera->Advance();
     if (g_app->m_soundSystem->IsInitialized())
       g_app->m_soundSystem->Advance();
 
-#ifdef ATTRACTMODE_ENABLED
-		g_app->m_attractMode->Advance();
-#endif
     if (g_profiler)
       g_profiler->Advance();
 
     g_app->m_globalWorld->EvaluateEvents();
 
     g_app->m_renderer->Render();
-  }
-
-  if (g_app->m_requestToggleEditing)
-  {
-    g_app->m_editing = true;
-    g_app->m_requestToggleEditing = false;
   }
 
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "Ambience EnterGlobalWorld");
@@ -623,15 +610,6 @@ static void DoEnterLocation()
 
   g_app->m_camera->UpdateEntityTrackingMode();
 
-  if (!g_app->m_editing)
-  {
-    if (g_prefsManager->GetInt("RecordDemo") == 2)
-    {
-      if (g_app->m_server)
-        g_app->m_server->LoadHistory("ServerHistory.dat");
-    }
-  }
-
   constexpr float borderSize = 200.0;
   float minX = -borderSize;
   float maxX = g_app->m_location->m_landscape.GetWorldSizeX() + borderSize;
@@ -684,20 +662,16 @@ void EnterGlobalWorld()
 
 void MainMenuLoop()
 {
-  while (g_app->m_atMainMenu && !g_app->m_requestToggleEditing)
+  while (g_app->m_atMainMenu)
   {
-    CHECK_OPENGL_STATE();
     UpdateAdvanceTime();
-    CHECK_OPENGL_STATE();
+
     g_app->m_renderer->Render();
     g_app->m_userInput->Advance();
     //g_app->m_camera->Advance();  
     if (g_app->m_soundSystem->IsInitialized())
       g_app->m_soundSystem->Advance();
     HandleCommonConditions();
-
-    if (g_app->m_achievementTracker && !g_app->m_achievementTracker->HasLoaded())
-      g_app->m_achievementTracker->Load();
 
     if (!g_app->m_gameMenu->m_menuCreated)
     {
@@ -711,13 +685,6 @@ void MainMenuLoop()
       g_app->m_server->AdvanceIfNecessary(GetHighResTime());
 
     g_app->m_clientToServer->AdvanceAndCatchUp();
-  }
-
-  if (g_app->m_requestToggleEditing)
-  {
-    g_app->m_editing = true;
-    g_app->m_requestToggleEditing = false;
-    g_app->m_atMainMenu = false;
   }
 
   g_app->m_soundSystem->StopAllSounds(WorldObjectId(), "MultiwiniaInterface LobbyAmbience");

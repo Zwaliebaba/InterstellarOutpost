@@ -71,7 +71,6 @@ class GameMenuWindow : public DarwiniaWindow
     // Some parameters for the server browser
     LList<Directory*>* m_serverList;
     LList<GameServerButton*> m_serverButtons;
-    LList<AchievementButton*> m_achievementButtons;
     float m_serverX;
     float m_serverY;
     float m_serverW;
@@ -148,7 +147,6 @@ class GameMenuWindow : public DarwiniaWindow
       PageSearchFilters      = 25,
       PageUpdateAvailable    = 31,
       PageError              = 33,
-      PageAchievements       = 34,
       PageEnterPassword      = 35,
       PageWaitForGameToStart = 36,
       NumPages               = 37
@@ -204,21 +202,17 @@ class GameMenuWindow : public DarwiniaWindow
     void UpdateMainPage();
     void UpdateGameOptions(bool _checkUserInterface);
     void UpdateJoinGamePage();
-    void UpdateAchievementsPage();
     void UpdateGameConnectingPage();
     void UpdateMultiplayerPage();
     void UpdateQuickMatchGamePage();
     void UpdateAdvancedOptionsPage();
     void UpdateMapSelectPage();
 
-    void UpdateMasterAchievementCheck();
-
     void RenderErrorDialogue();
 
     void SetupMainPage();
     void SetupNewOrJoinPage();
     void SetupJoinGamePage();
-    void SetupAchievementsPage();
     void SetupDarwiniaPage();
     void SetupGameSelectPage();
     void SetupMultiplayerPage(int _gameType);
@@ -239,7 +233,6 @@ class GameMenuWindow : public DarwiniaWindow
     void ShutdownPage(int _page);
     void ShutdownJoinGamePage();
     void ShutdownGameConnectingPage();
-    void ShutdownAchievementsPage();
 
     void JoinServer(int _serverNumber);
     void JoinServerAsSpectator(int _serverNumber);

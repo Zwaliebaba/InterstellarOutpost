@@ -1916,9 +1916,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AchievementButton.h">
-      <Filter>GameMenu</Filter>
-    </ClInclude>
     <ClInclude Include="AdvancedOptionsModeButton.h">
       <Filter>GameMenu</Filter>
     </ClInclude>
@@ -2189,7 +2186,6 @@
     <ClInclude Include="userprofile_window.h">
       <Filter>Interface</Filter>
     </ClInclude>
-    <ClInclude Include="achievement_tracker.h" />
     <ClInclude Include="animatedpanel.h" />
     <ClInclude Include="app.h" />
     <ClInclude Include="attract.h" />
@@ -2327,7 +2323,6 @@
     <ClCompile Include="userprofile_window.cpp">
       <Filter>Interface</Filter>
     </ClCompile>
-    <ClCompile Include="achievement_tracker.cpp" />
     <ClCompile Include="animatedpanel.cpp" />
     <ClCompile Include="app.cpp" />
     <ClCompile Include="attract.cpp" />

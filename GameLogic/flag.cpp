@@ -4,7 +4,7 @@
 #include "binary_stream_readers.h"
 #include "bitmap.h"
 #include "camera.h"
-#include "debug_render.h"
+
 #include "location.h"
 #include "main.h"
 #include "markersystem.h"

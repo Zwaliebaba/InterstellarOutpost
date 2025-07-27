@@ -5,9 +5,7 @@
 #include "armour.h"
 #include "blueprintstore.h"
 #include "darwinian.h"
-#include "debug_render.h"
 #include "entity_grid.h"
-
 #include "global_world.h"
 #include "hi_res_time.h"
 #include "laserfence.h"
@@ -28,7 +26,6 @@
 #include "taskmanager.h"
 #include "team.h"
 #include "text_file_writer.h"
-#include "text_renderer.h"
 #include "text_stream_readers.h"
 #include "unit.h"
 #include "wallbuster.h"
@@ -2201,78 +2198,50 @@ void AITarget::RecalculateNeighbours()
   if (m_pos.y <= 0.0f)
     m_waterTarget = true;
 
-  if (g_app->m_editing)
+  for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
   {
-    for (int i = 0; i < g_app->m_location->m_levelFile->m_buildings.Size(); ++i)
+    if (g_app->m_location->m_buildings.ValidIndex(i))
     {
-      if (g_app->m_location->m_levelFile->m_buildings.ValidIndex(i))
+      Building* building = g_app->m_location->m_buildings[i];
+      if (building->m_type == TypeAITarget && building != this && !building->m_destroyed)
       {
-        Building* building = g_app->m_location->m_levelFile->m_buildings[i];
-
-        if (building->m_type == TypeAITarget && building != this)
+        float distance = (building->m_pos - m_pos).Mag();
+        if ((distance <= AITARGET_LINKRANGE || m_linkId == building->m_id.GetUniqueId()))
         {
-          float distance = (building->m_pos - m_pos).Mag();
           bool checkCliffs = (m_checkCliffs && static_cast<AITarget*>(building)->m_checkCliffs);
-          bool isWalkable = g_app->m_location->IsWalkable(m_pos, building->m_pos, checkCliffs);
-          if ((distance <= AITARGET_LINKRANGE || m_linkId == building->m_id.GetUniqueId()) && (isWalkable || m_waterTarget ||
-            static_cast<AITarget*>(building)->m_waterTarget))
+          if (m_linkId == building->m_id.GetUniqueId())
+            checkCliffs = false;
+          int fenceId = -1;
+          bool radar = m_radarTarget && static_cast<AITarget*>(building)->m_radarTarget;
+          if (g_app->m_location->IsWalkable(m_pos, building->m_pos, checkCliffs, false, &fenceId) || radar || m_waterTarget ||
+            static_cast<AITarget*>(building)->m_waterTarget)
           {
             auto ni = new NeighbourInfo;
             ni->m_neighbourId = building->m_id.GetUniqueId();
-            ni->m_laserFenceId = -1;
+            ni->m_laserFenceId = fenceId;
             m_neighbours.PutData(ni);
           }
         }
       }
-    }
-  }
-  else
-  {
-    for (int i = 0; i < g_app->m_location->m_buildings.Size(); ++i)
-    {
-      if (g_app->m_location->m_buildings.ValidIndex(i))
+
+      if (building->m_type == TypeMultiwiniaZone)
       {
-        Building* building = g_app->m_location->m_buildings[i];
-        if (building->m_type == TypeAITarget && building != this && !building->m_destroyed)
+        if ((m_pos - building->m_pos).Mag() <= building->m_radius)
         {
-          float distance = (building->m_pos - m_pos).Mag();
-          if ((distance <= AITARGET_LINKRANGE || m_linkId == building->m_id.GetUniqueId()))
+          if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
           {
-            bool checkCliffs = (m_checkCliffs && static_cast<AITarget*>(building)->m_checkCliffs);
-            if (m_linkId == building->m_id.GetUniqueId())
-              checkCliffs = false;
-            int fenceId = -1;
-            bool radar = m_radarTarget && static_cast<AITarget*>(building)->m_radarTarget;
-            if (g_app->m_location->IsWalkable(m_pos, building->m_pos, checkCliffs, false, &fenceId) || radar || m_waterTarget ||
-              static_cast<AITarget*>(building)->m_waterTarget)
+            if (building->m_id.GetTeamId() == 255)
             {
-              auto ni = new NeighbourInfo;
-              ni->m_neighbourId = building->m_id.GetUniqueId();
-              ni->m_laserFenceId = fenceId;
-              m_neighbours.PutData(ni);
+              // this is a cts statue spawn zone
+              m_scoreZone = building->m_id.GetUniqueId();
             }
           }
-        }
-
-        if (building->m_type == TypeMultiwiniaZone)
-        {
-          if ((m_pos - building->m_pos).Mag() <= building->m_radius)
+          else if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeKingOfTheHill)
           {
-            if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeCaptureTheStatue)
+            if (building->m_id.GetTeamId() == 255)
             {
-              if (building->m_id.GetTeamId() == 255)
-              {
-                // this is a cts statue spawn zone
-                m_scoreZone = building->m_id.GetUniqueId();
-              }
-            }
-            else if (g_app->m_multiwinia->m_gameType == Multiwinia::GameTypeKingOfTheHill)
-            {
-              if (building->m_id.GetTeamId() == 255)
-              {
-                // this is a koth score zone
-                m_scoreZone = building->m_id.GetUniqueId();
-              }
+              // this is a koth score zone
+              m_scoreZone = building->m_id.GetUniqueId();
             }
           }
         }
@@ -2767,89 +2736,6 @@ void AITarget::RecalculatePriority()
       RecalculatePriorityStandard();
       break;
   }
-}
-
-void AITarget::Render(float _predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    Building::Render(_predictionTime);
-    RecalculateNeighbours();
-  }
-
-  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,80,0), 10.0, "Green  : f%d e%d i%d", m_friendCount[0], m_enemyCount[0], m_idleCount[0] );
-  //g_editorFont.DrawText3DCenter( m_pos+Vector3(0,70,0), 10.0, "Red    : f%d e%d i%d", m_friendCount[1], m_enemyCount[1], m_idleCount[1] );
-
-  //    for( int t = 0; t < NUM_TEAMS; ++t )
-  //    {
-  //        Team *team = g_app->m_location->m_teams[t];
-  //        if( team->m_teamType != TeamTypeUnused )
-  //        {            
-  //            glColor3ubv( team->m_colour.GetData() );
-  //            g_editorFont.DrawText3DCenter( m_pos+Vector3(0,60+t*15,0), 10.0, "%2.2f", m_priority[t] );
-  //        }
-  //    }
-
-  if (g_prefsManager->GetInt("RenderAIInfo", 0) == 1 && g_app->m_location && g_app->m_location)
-  {
-    int t = g_app->m_location->GetTeamFromPosition(g_prefsManager->GetInt("AIInfoTeam", 1));
-    if (t != 255)
-    {
-      Team* team = g_app->m_location->m_teams[t];
-      if (team->m_teamType != TeamTypeUnused)
-      {
-        glColor4f(1.0f, 1.0f, 1.0f, 0.0f);
-        g_editorFont.SetRenderOutline(true);
-        g_editorFont.DrawText3DCenter(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
-        RGBAColour col = team->m_colour;
-        col.a = 255;
-        glColor3ubv(col.GetData());
-        g_editorFont.SetRenderOutline(false);
-        g_editorFont.DrawText3DCenter(m_pos + Vector3(0, 60 + t * 15, 0), 10.0, "%2.2f", m_priority[t]);
-      }
-    }
-    //g_editorFont.DrawText3DCenter( m_pos + Vector3( 0,110, 0 ), 10.0f, "Neighbours: %d", m_neighbours.Size() );
-  }
-}
-
-void AITarget::RenderAlphas(float _predictionTime)
-{
-  //Building::RenderAlphas( _predictionTime );
-  //if( !g_app->m_editing ) return;
-  if (!g_app->m_editing && !g_prefsManager->GetInt("RenderAIInfo", 0))
-    return;
-
-  //g_gameFont.DrawText3D( m_pos, 30.0, "Priority: %2.1f", m_priority[1] );
-
-  Vector3 height(0, 20, 0);
-  glLineWidth(2.0f);
-  glShadeModel(GL_SMOOTH);
-  glEnable(GL_BLEND);
-
-  for (int i = 0; i < m_neighbours.Size(); ++i)
-  {
-    int buildingId = m_neighbours[i]->m_neighbourId;
-    Building* building = g_app->m_location->GetBuilding(buildingId);
-    if (building && building->m_type == TypeAITarget)
-    {
-      RGBAColour col;
-      if (g_app->m_editing)
-        col.Set(255, 0, 0, 255);
-      else if (m_id.GetTeamId() == 255)
-        col.Set(128, 128, 128, 255);
-      else
-      {
-        col = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-        //glColor4ub( col.r, col.g, col.b, 255 );
-      }
-      Vector3 pos = m_pos;
-      pos.y += 30.0;
-      Vector3 dir = (building->m_pos - m_pos).Normalise();
-      RenderArrow(pos, pos + dir * (m_pos - building->m_pos).Mag() / 2.0, 3.0, col);
-    }
-  }
-
-  glShadeModel(GL_FLAT);
 }
 
 bool AITarget::DoesSphereHit(const Vector3& _pos, float _radius) { return false; }

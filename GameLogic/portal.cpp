@@ -1,6 +1,6 @@
 #include "pch.h"
 
-#include "debug_render.h"
+
 #include "preferences.h"
 #include "random_number.h"
 #include "resource.h"

@@ -593,24 +593,9 @@ bool BlueprintRelay::Advance()
   return BlueprintBuilding::Advance();
 }
 
-void BlueprintRelay::Render(float _predictionTime)
-{
-  BlueprintBuilding::Render(_predictionTime);
-
-  if (g_app->m_editing)
-    m_pos.y = m_altitude;
-}
-
 void BlueprintRelay::Read(TextReader* _in, bool _dynamic)
 {
   BlueprintBuilding::Read(_in, _dynamic);
 
   m_altitude = atof(_in->GetNextToken());
-}
-
-void BlueprintRelay::Write(TextWriter* _out)
-{
-  BlueprintBuilding::Write(_out);
-
-  _out->printf("%-2.2f", m_altitude);
 }

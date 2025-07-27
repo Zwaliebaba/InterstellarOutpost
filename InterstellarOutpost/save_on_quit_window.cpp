@@ -1,11 +1,8 @@
 #include "pch.h"
 #include "language_table.h"
 #include "text_renderer.h"
-
 #include "soundsystem.h"
-
 #include "save_on_quit_window.h"
-
 #include "app.h"
 #include "renderer.h"
 
@@ -13,7 +10,6 @@ class YesButton : public DarwiniaButton
 {
   void MouseUp() override
   {
-    g_app->m_soundSystem->SaveBlueprints();
     g_app->m_requestQuit = true;
   }
 };
@@ -32,7 +28,7 @@ class CancelButton : public DarwiniaButton
   void MouseUp() override { EclRemoveWindow("editor_savesettings"); }
 };
 
-SaveOnQuitWindow::SaveOnQuitWindow(char* _name)
+SaveOnQuitWindow::SaveOnQuitWindow(const char* _name)
   : DarwiniaWindow(_name)
 {
   m_w = 200;

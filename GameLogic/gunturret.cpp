@@ -872,9 +872,6 @@ bool GunTurret::IsInView()
 
 void GunTurret::Render(float _predictionTime)
 {
-  if (g_app->m_editing)
-    m_turretFront = m_front;
-
   //
   // Calculate our predicted orientation
 
@@ -1087,8 +1084,6 @@ void GunTurret::RenderPorts()
 
 bool GunTurret::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* norm)
 {
-  if (g_app->m_editing)
-    return RaySphereIntersection(_rayStart, _rayDir, m_pos, m_radius, _rayLen);
   //
   // Do we hit the main turret?
 

@@ -711,14 +711,14 @@ void GameCursor::RenderSelectedDGsIcon(int count)
   {
     glColor4f(1.0f, 0.0f, 0.0f, 1.0f);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    RenderSprite("icons/mouse_disabled.bmp", 1.2f);
+    RenderSprite("icons\\mouse_disabled.bmp", 1.2f);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE);
   }
 }
 
 void GameCursor::RenderMultiwinia()
 {
-  if (!g_app->m_atMainMenu && g_app->m_location && !g_app->m_location->GetMyTeam() && !g_app->m_editing)
+  if (!g_app->m_atMainMenu && g_app->m_location && !g_app->m_location->GetMyTeam())
   {
     // Teams have not been set up yet, most likely due to Darwinia having
     // not created a Team before this is called. Avoid crashes, return now!
@@ -1173,7 +1173,7 @@ void GameCursor::Render()
 {
   if (g_app->m_hideInterface && EclGetWindows()->Size() == 0)
     return;
-  if (!g_app->m_atMainMenu && g_app->m_location && !g_app->m_location->GetMyTeam() && !g_app->m_editing)
+  if (!g_app->m_atMainMenu && g_app->m_location && !g_app->m_location->GetMyTeam())
   {
     // Teams have not been set up yet, most likely due to Darwinia having
     // not created a Team before this is called. Avoid crashes, return now!
@@ -1208,7 +1208,7 @@ void GameCursor::Render()
   m_validPlacementOpportunity = false;
   m_moveableEntitySelected = false;
 
-  if (g_app->m_editing || EclGetWindows()->Size() > 0)
+  if (EclGetWindows()->Size() > 0)
   {
     // Editing
   }
@@ -1371,18 +1371,6 @@ void GameCursor::Render()
     else if (g_app->m_camera->IsInMode(Camera::ModeEntityTrack))
     {
       static float startTime = GetHighResTime();
-      bool done = GetHighResTime() - startTime > 5;
-      /*if( g_app->m_camera->m_targettingEntity )
-      {
-        m_cursorPlacement->SetAnimation( true );
-        float posX, posY;
-        g_app->m_camera->Get2DScreenPos( g_app->m_camera->m_targettingEntity->m_pos, &posX, &posY );
-        g_app->m_renderer->SetupMatricesFor2D();
-        m_cursorPlacement->SetSize( 40.0f );
-        m_cursorPlacement->Render( posX, g_app->m_renderer->ScreenH() - posY );   
-        g_app->m_renderer->SetupMatricesFor3D();
-      }
-      else*/
       if (g_app->m_camera->m_trackingEntity && g_inputManager->controlEvent(ControlUnitPrimaryFireTarget))
       {
         float posX, posY;

@@ -4,17 +4,14 @@
 #include "app.h"
 #include "camera.h"
 #include "constructionyard.h"
-#include "debug_render.h"
 #include "debug_utils.h"
 #include "global_world.h"
-#include "hi_res_time.h"
 #include "input.h"
 #include "language_table.h"
 #include "location.h"
 #include "main.h"
 #include "particle_system.h"
 #include "preferences.h"
-#include "profiler.h"
 #include "random_number.h"
 #include "renderer.h"
 #include "resource.h"
@@ -367,7 +364,7 @@ void MineBuilding::TriggerCart(MineCart* _cart, float _initValue)
 
 Vector3 MineBuilding::GetTrackMarker1()
 {
-  if (!m_trackMarker1 || g_app->m_editing)
+  if (!m_trackMarker1)
   {
     constexpr char trackMarker1Name[] = "MarkerTrack1";
     m_trackMarker1 = m_shape->m_rootFragment->LookupMarker(trackMarker1Name);
@@ -382,7 +379,7 @@ Vector3 MineBuilding::GetTrackMarker1()
 
 Vector3 MineBuilding::GetTrackMarker2()
 {
-  if (!m_trackMarker2 || g_app->m_editing)
+  if (!m_trackMarker2)
   {
     constexpr char trackMarker2Name[] = "MarkerTrack2";
     m_trackMarker2 = m_shape->m_rootFragment->LookupMarker(trackMarker2Name);
@@ -633,20 +630,6 @@ bool TrackStart::Advance()
   return MineBuilding::Advance();
 }
 
-void TrackStart::RenderAlphas(float _predictionTime)
-{
-  MineBuilding::RenderAlphas(_predictionTime);
-
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Building* req = g_app->m_location->GetBuilding(m_reqBuildingId);
-    if (req)
-      RenderArrow(m_pos + Vector3(0, 50, 0), req->m_pos + Vector3(0, 50, 0), 2.0, RGBAColour(255, 0, 0));
-  }
-#endif
-}
-
 void TrackStart::Read(TextReader* _in, bool _dynamic)
 {
   MineBuilding::Read(_in, _dynamic);
@@ -730,20 +713,6 @@ bool TrackEnd::Advance()
   return MineBuilding::Advance();
 }
 
-void TrackEnd::RenderAlphas(float _predictionTime)
-{
-  MineBuilding::RenderAlphas(_predictionTime);
-
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Building* req = g_app->m_location->GetBuilding(m_reqBuildingId);
-    if (req)
-      RenderArrow(m_pos + Vector3(0, 50, 0), req->m_pos + Vector3(0, 50, 0), 2.0, RGBAColour(255, 0, 0));
-  }
-#endif
-}
-
 void TrackEnd::Read(TextReader* _in, bool _dynamic)
 {
   MineBuilding::Read(_in, _dynamic);
@@ -757,10 +726,6 @@ void TrackEnd::Write(TextWriter* _out)
 
   _out->printf("%-8d", m_reqBuildingId);
 }
-
-// ****************************************************************************
-// Class Refinery
-// ****************************************************************************
 
 Refinery::Refinery()
   : MineBuilding(),

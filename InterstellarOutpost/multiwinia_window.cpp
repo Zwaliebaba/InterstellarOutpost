@@ -71,7 +71,6 @@ class EditMapButton : public GameMenuButton
         strcpy(g_app->m_requestedMap, parent->m_mapFilename.Get());
         strcpy(g_app->m_requestedMission, "null");
 
-        g_app->m_requestToggleEditing = true;
         g_app->m_requestedLocationId = 999;
 
         EclRemoveWindow("dialog_mainmenu");
@@ -89,7 +88,6 @@ class PlayMapButton : public DarwiniaButton
     strcpy(g_app->m_requestedMap, parent->m_mapFilename.Get());
     strcpy(g_app->m_requestedMission, "null");
 
-    g_app->m_requestToggleEditing = false;
     g_app->m_requestedLocationId = 999;
 
     g_app->m_multiwinia->SetGameResearch(parent->m_researchLevel);
@@ -292,7 +290,6 @@ void MultiwiniaWindow::Update()
       strcpy(g_app->m_requestedMap, m_mapFilename.Get());
       strcpy(g_app->m_requestedMission, "null");
 
-      g_app->m_requestToggleEditing = true;
       g_app->m_requestedLocationId = 999;
 
       RemoveAllWindows();

@@ -1,9 +1,4 @@
 #include "pch.h"
-
-#include <math.h>
-
-#include "debug_render.h"
-#include "debug_utils.h"
 #include "math_utils.h"
 #include "matrix33.h"
 #include "ogl_extensions.h"
@@ -14,22 +9,14 @@
 #include "shape.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
-
 #include "app.h"
 #include "camera.h"
-#include "level_file.h"
 #include "location.h"
 #include "main.h"
 #include "multiwinia.h"
-#include "obstruction_grid.h"
 #include "particle_system.h"
-#include "renderer.h"
 #include "team.h"
-
-#include "clienttoserver.h"
-
 #include "soundsystem.h"
-
 #include "laserfence.h"
 #include "building.h"
 
@@ -316,8 +303,6 @@ void LaserFence::RenderAlphas(float predictionTime)
         predictedStatus -= LASERFENCE_RAISESPEED * predictionTime;
       if (m_mode == ModeEnabling)
         predictedStatus += LASERFENCE_RAISESPEED * predictionTime;
-      if (g_app->m_editing)
-        predictedStatus = 1.0;
 
       float ourFenceHeight = ourFenceMaxHeight * predictedStatus;
       float theirFenceHeight = theirFenceMaxHeight * predictedStatus;
@@ -526,7 +511,7 @@ void LaserFence::Electrocute(const Vector3& _pos) { g_app->m_soundSystem->Trigge
 
 bool LaserFence::DoesSphereHit(const Vector3& _pos, float _radius)
 {
-  if (m_mode == ModeDisabled || g_app->m_editing)
+  if (m_mode == ModeDisabled)
   {
     SpherePackage sphere(_pos, _radius);
     Matrix34 transform(m_front, m_up, m_pos);
@@ -566,7 +551,7 @@ bool LaserFence::DoesSphereHit(const Vector3& _pos, float _radius)
 
 bool LaserFence::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (m_mode == ModeDisabled || g_app->m_editing)
+  if (m_mode == ModeDisabled)
   {
     RayPackage ray(_rayStart, _rayDir, _rayLen);
     Matrix34 transform(m_front, m_up, m_pos);

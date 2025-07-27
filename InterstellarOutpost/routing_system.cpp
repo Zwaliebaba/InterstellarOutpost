@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "debug_render.h"
+
 #include "hi_res_time.h"
 #include "math_utils.h"
 #include "resource.h"

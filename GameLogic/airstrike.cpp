@@ -2,7 +2,7 @@
 #include "airstrike.h"
 #include "app.h"
 #include "camera.h"
-#include "debug_render.h"
+
 #include "explosion.h"
 
 #include "hi_res_time.h"

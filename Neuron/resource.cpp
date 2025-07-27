@@ -11,7 +11,7 @@
 #include "shape.h"
 #include "sound_stream_decoder.h"
 #include "soundsystem.h"
-#include "sphere_renderer.h"
+#include "Triangle.h"
 #include "text_file_writer.h"
 #include "text_renderer.h"
 #include "text_stream_readers.h"
@@ -639,8 +639,6 @@ void Resource::RegenerateOpenGlState()
 
   // Get the loading screen Darwinian sprite texture id
   g_loadingScreen->m_texId = GetTexture("sprites\\darwinian.bmp");
-
-  Sphere::s_regenerateDisplayList = true;
 }
 
 char* Resource::GenerateName()

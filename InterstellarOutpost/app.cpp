@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "app.h"
-#include <shlobj.h>
+
+#include <algorithm>
 #include "attract.h"
 #include "authentication.h"
 #include "camera.h"
@@ -10,7 +11,6 @@
 #include "game_menu.h"
 #include "gamecursor.h"
 #include "global_world.h"
-#include "hi_res_time.h"
 #include "language_table.h"
 #include "level_file.h"
 #include "location.h"
@@ -39,7 +39,6 @@
     #include "benchmark.h"
 #endif
 #include "GameMenuWindow.h"
-#include "achievement_tracker.h"
 #include "loading_screen.h"
 #include "mapdata.h"
 #include "team.h"
@@ -75,11 +74,8 @@ App::App()
     m_script(nullptr),
     m_userRequestsPause(false),
     m_lostFocusPause(false),
-    m_editing(false),
     m_requestedLocationId(-1),
-    m_requestToggleEditing(false),
     m_requestQuit(false),
-    m_difficultyLevel(0),
     m_levelReset(false),
     m_langTable(nullptr),
     m_startSequence(nullptr),
@@ -116,7 +112,7 @@ App::App()
 
   g_prefsManager = new PrefsManager(GetPreferencesPath());
 
-  m_renderer = new Renderer();
+  m_renderer = NEW Renderer();
   m_renderer->Initialize();
   m_renderer->SetOpenGLState();
 
@@ -186,88 +182,50 @@ void App::Initialize()
 
   // Load resources
 
-  float start = GetHighResTime();
-
   InitLanguage();
 
   m_backgroundColour.Set(0, 0, 0, 0);
 
-  UpdateDifficultyFromPreferences();
-
-  m_gameCursor = new GameCursor();
-  m_markerSystem = new MarkerSystem();
-  m_soundSystem = new SoundSystem();
-  m_clientToServer = new ClientToServer();
-
-  DebugTrace("Inits 1: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
+  m_gameCursor = NEW GameCursor();
+  m_markerSystem = NEW MarkerSystem();
+  m_soundSystem = NEW SoundSystem();
+  m_clientToServer = NEW ClientToServer();
 
   InitMetaServer();
-  DebugTrace("Inits 2: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
 
   m_clientToServer->OpenConnections();
 
-  m_userInput = new UserInput();
-  m_camera = new Camera();
+  m_userInput = NEW UserInput();
+  m_camera = NEW Camera();
 
   strcpy(m_gameDataFile, "game.txt");
 
-  DebugTrace("Inits 3: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
-
   SetProfileName(g_prefsManager->GetString("UserProfile", "none"));
 
-  m_particleSystem = new ParticleSystem();
+  m_particleSystem = NEW ParticleSystem();
 
-  m_script = new Script();
-  m_shamanInterface = new ShamanInterface();
-#ifdef ATTRACTMODE_ENABLED
-	m_attractMode		= new AttractMode();
-#endif
-
-  DebugTrace("Inits 4: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
+  m_script = NEW Script();
+  m_shamanInterface = NEW ShamanInterface();
 
   int menuOption = g_prefsManager->GetInt(OTHER_LARGEMENUS, 0);
   if (menuOption == 2) // (todo) or is running in media center and tenFootMode == -1
     m_largeMenus = true;
 
-  DebugTrace("Inits 5: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
-
-  m_achievementTracker = new AchievementTracker();
   m_multiwinia = new Multiwinia();
   m_gameMenu = new GameMenu();
-
-  DebugTrace("Inits 6: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
 
 #ifdef BENCHMARK_AND_FTP
     m_benchMark  = new BenchMark();
     m_benchMark->RequestDXDiag();
 #endif
 
-  DebugTrace("Inits 7: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
-
   //
   // Load save games
 
-  m_globalWorld = new GlobalWorld;
-
-  DebugTrace("Inits 10: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
+  m_globalWorld = NEW GlobalWorld;
 
   TaskManagerInterface::CreateTaskManager();
-
-  DebugTrace("Inits 11: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
-
   GameMenuWindow::PreloadTextures();
-
-  DebugTrace("Inits 11b: %f\n", GetHighResTime() - start);
-  start = GetHighResTime();
 }
 
 void App::InitMetaServer()
@@ -342,19 +300,6 @@ App::~App()
   SAFE_DELETE(m_soundsWorkQueue);
   SAFE_DELETE(m_resource);
   SAFE_DELETE(m_netLib);
-  SAFE_DELETE(m_achievementTracker);
-}
-
-void App::UpdateDifficultyFromPreferences()
-{
-  // This method is called to make sure that the difficulty setting
-  // used to control the game play (g_app->m_difficultyLevel) is 
-  // consistent with the user preferences. 
-
-  // Preferences value is 1-based, m_difficultyLevel is 0-based.
-  m_difficultyLevel = 0;//g_prefsManager->GetInt(OTHER_DIFFICULTY, 1) - 1;
-  if (m_difficultyLevel < 0)
-    m_difficultyLevel = 0;
 }
 
 void App::SetLanguage(const char* _language, bool _test)
@@ -365,13 +310,9 @@ void App::SetLanguage(const char* _language, bool _test)
   // Load the language text file
 
   char langFilename[256];
-#if defined(TARGET_OS_LINUX) && defined(TARGET_DEMOGAME)
-	sprintf( langFilename, "language/%s_demo.txt", _language );
-#else
-  sprintf(langFilename, "language/%s.txt", _language);
-#endif
+  sprintf(langFilename, "language\\%s.txt", _language);
 
-  auto newLangTable = new LangTable(langFilename);
+  auto newLangTable = NEW LangTable(langFilename);
 
   if (_test)
     newLangTable->TestAgainstEnglish();
@@ -451,8 +392,8 @@ void App::SetLanguage(const char* _language, bool _test)
   if (m_langTable != nullptr)
   {
     m_oldLangTable = m_langTable;
-    auto m = new Method<App>(&App::DeleteOldLangTable, this);
-    auto dJob = new DelayedJob(m, 5);
+    auto m = NEW Method<App>(&App::DeleteOldLangTable, this);
+    auto dJob = NEW DelayedJob(m, 5);
     AddDelayedJob(dJob);
   }
 
@@ -569,57 +510,12 @@ const char* App::GetPreferencesPath()
   static char* path = nullptr;
   if (path == nullptr)
   {
-#if defined(TARGET_OS_MACOSX)
-		const char *home = getenv("HOME");
-		if (home != NULL)
-		{
-			path = new char[strlen(home) + 256];
-			sprintf(path, "%s/Library/Preferences/uk.co.introversion.%s.txt", home, APP_NAME);
-		}
-#else
     const char* profileDir = GetProfileDirectory();
     path = new char[strlen(profileDir) + 32];
     sprintf(path, "%spreferences.txt", profileDir);
-#endif
   }
 
   return path;
-}
-
-const char* App::GetScreenshotDirectory()
-{
-#if defined(TARGET_OS_VISTA)
-    static char dir[MAX_PATH];
-    SHGetFolderPath( NULL, CSIDL_DESKTOP, NULL, SHGFP_TYPE_CURRENT, dir );
-    sprintf( dir, "%s\\", dir );
-    return dir;
-#elif defined(TARGET_OS_MACOSX)
-	FSRef ref;
-	static char dir[1024] = "";
-	
-	if (strlen(dir) == 0)
-	{
-		if (FSFindFolder(kUserDomain, kPictureDocumentsFolderType, kCreateFolder, &ref) != noErr)
-			return NULL;
-		if (FSRefMakePath(&ref, (UInt8 *)dir, sizeof(dir)-32) != noErr)
-			return NULL;
-		strcat(dir, "/Multiwinia/");
-		// note that it's okay for the directory to not exist yet
-	}
-		
-	return dir;
-#else
-  static char* path = nullptr;
-
-  if (path == nullptr)
-  {
-    const char* profileDir = GetProfileDirectory();
-    path = new char[strlen(profileDir) + 32];
-    sprintf(path, "%sscreenshots/", profileDir);
-  }
-
-  return path;
-#endif
 }
 
 const char* App::GetMapDirectory()
@@ -731,29 +627,26 @@ bool App::SaveProfile(bool _global, bool _local)
 
 void App::StartNetwork(bool _iAmAServer, const char* _serverIp, int _serverPort)
 {
-  if (!g_app->m_editing)
+  char serverIp[16];
+
+  if (_iAmAServer)
   {
-    char serverIp[16];
+    delete m_server;
+    m_server = new Server();
+    m_server->Initialize();
+    m_server->m_noAdvertise = true;
 
-    if (_iAmAServer)
+    if (_serverPort != -1)
     {
-      delete m_server;
-      m_server = new Server();
-      m_server->Initialize();
-      m_server->m_noAdvertise = true;
-
-      if (_serverPort != -1)
-      {
-        GetLocalHostIP(serverIp, sizeof(serverIp));
-        _serverIp = serverIp;
-        _serverPort = g_app->m_server->m_listener->GetPort();
-      }
-      else
-        _serverIp = "127.0.0.1";
+      GetLocalHostIP(serverIp, sizeof(serverIp));
+      _serverIp = serverIp;
+      _serverPort = g_app->m_server->m_listener->GetPort();
     }
-
-    m_clientToServer->ClientJoin(_serverIp, _serverPort);
+    else
+      _serverIp = "127.0.0.1";
   }
+
+  m_clientToServer->ClientJoin(_serverIp, _serverPort);
 }
 
 bool App::StartSinglePlayerServer()
@@ -778,13 +671,6 @@ HRESULT App::StartMultiPlayerServer()
 void App::ShutdownCurrentGame()
 {
   SaveProfile(false, true);
-
-  if (g_prefsManager->GetInt("RecordDemo") == 1)
-  {
-    if (m_server)
-      m_server->SaveHistory("serverHistory.dat");
-    //g_inputManager->StopLogging( "inputLog.dat" );
-  }
 
   g_explosionManager.Reset();
 
@@ -929,9 +815,6 @@ int App::GetMapID(int gameMode, int mapCrcId)
 
 bool App::UseChristmasMode()
 {
-  if (g_app->m_editing)
-    return false;
-
   // Last 2 weeks in December only
   // Also allow user to disable if he wishes
 

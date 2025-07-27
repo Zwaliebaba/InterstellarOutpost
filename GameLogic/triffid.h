@@ -51,7 +51,6 @@ class Triffid : public Building
     bool Advance() override;
     void Launch();
     void Render(float _predictionTime) override;
-    void RenderAlphas(float _predictionTime) override;
 
     void Damage(float _damage) override;
 

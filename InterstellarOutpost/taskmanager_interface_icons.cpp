@@ -451,7 +451,7 @@ void TaskManagerInterfaceIcons::RestoreRenderMatrices() { g_app->m_renderer->Set
 void TaskManagerInterfaceIcons::Render()
 {
   static bool shown = false;
-  if (g_app->m_editing || !g_app->m_location || EclGetWindows()->Size())
+  if (!g_app->m_location || EclGetWindows()->Size())
     return;
 
   START_PROFILE("Render Taskman");
@@ -1594,36 +1594,23 @@ void TaskManagerInterfaceIcons::RenderTaskManager()
 
   if (abs(m_screenY) < 0.1f)
   {
-    bool render360Controls = g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD && g_prefsManager->GetInt(
-      OTHER_CONTROLHELPENABLED, 1);
-
     unsigned alpha = (fmodf(g_gameTime, 2.0f) < 1.0f ? 155 : 255);
 
-    if (render360Controls)
-    {
-      RenderIcon("icons/button_lb.bmp", "icons/button_lb_shadow.bmp", 0, 10, 40, alpha);
-      RenderIcon("icons/button_rb.bmp", "icons/button_rb_shadow.bmp", m_screenW - 60, 10, 40, alpha);
-    }
-    else
-    {
-      glColor4ub(199, 214, 220, alpha);
+    glColor4ub(199, 214, 220, alpha);
 
-      glBegin(GL_TRIANGLES);
-      glVertex2f(m_screenW - 40, 10);
-      glVertex2f(m_screenW - 20, 30);
-      glVertex2f(m_screenW - 60, 30);
+    glBegin(GL_TRIANGLES);
+    glVertex2f(m_screenW - 40, 10);
+    glVertex2f(m_screenW - 20, 30);
+    glVertex2f(m_screenW - 60, 30);
 
-      glVertex2f(m_screenW - 40, m_screenH - 30);
-      glVertex2f(m_screenW - 20, m_screenH - 50);
-      glVertex2f(m_screenW - 60, m_screenH - 50);
-      glEnd();
-    }
+    glVertex2f(m_screenW - 40, m_screenH - 30);
+    glVertex2f(m_screenW - 20, m_screenH - 50);
+    glVertex2f(m_screenW - 60, m_screenH - 50);
+    glEnd();
 
     auto zoneLeft = new ScreenZone("ScreenUp", "newcontrols_showresearch", 10, m_screenH - 60, 20, 40, -1);
     auto zoneRight = new ScreenZone("ScreenDown", "newcontrols_showobjectives", m_screenW - 50, m_screenH - 60, 20, 40, -1);
-    /*ScreenZone *zoneLeft        = new ScreenZone( "ScreenUp", "newcontrols_showresearch",    m_screenW-60, 10, 40, 20, -1 );
-    ScreenZone *zoneRight       = new ScreenZone( "ScreenDown", "newcontrols_showobjectives",  m_screenW-60, m_screenH-50, 40, 20, -1 );
-    */
+
     m_newScreenZones.PutData(zoneLeft);
     m_newScreenZones.PutData(zoneRight);
   }
@@ -2605,26 +2592,17 @@ void TaskManagerInterfaceIcons::RenderObjectives()
 
   if (m_screenY > 0.9f)
   {
-    bool render360Controls = g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD && g_prefsManager->GetInt(
-      OTHER_CONTROLHELPENABLED, 1);
-
     unsigned alpha = (fmodf(g_gameTime, 2.0f) < 1.0f ? 155 : 255);
 
-    if (render360Controls)
-      RenderIcon("icons/button_lb.bmp", "icons/button_lb_shadow.bmp", m_screenW - 60, 10, 40, alpha);
-    else
-    {
-      glColor4ub(199, 214, 220, alpha);
+    glColor4ub(199, 214, 220, alpha);
 
-      glBegin(GL_TRIANGLES);
-      glVertex2f(m_screenW - 40, 10);
-      glVertex2f(m_screenW - 20, 30);
-      glVertex2f(m_screenW - 60, 30);
-      glEnd();
-    }
+    glBegin(GL_TRIANGLES);
+    glVertex2f(m_screenW - 40, 10);
+    glVertex2f(m_screenW - 20, 30);
+    glVertex2f(m_screenW - 60, 30);
+    glEnd();
 
     auto zoneLeft = new ScreenZone("ScreenUp", "newcontrols_showtaskmanager", m_screenW + 10, m_screenH - 60, 20, 40, -1);
-    //ScreenZone *zoneLeft = new ScreenZone( "ScreenUp", "newcontrols_showtaskmanager",    m_screenW-60, m_screenH+10, 40, 20, -1 );
 
     m_newScreenZones.PutData(zoneLeft);
   }
@@ -2960,26 +2938,18 @@ void TaskManagerInterfaceIcons::RenderResearch()
 
   if (m_screenY < 0.1f)
   {
-    bool render360Controls = g_inputManager->getInputMode() == INPUT_MODE_GAMEPAD && g_prefsManager->GetInt(
-      OTHER_CONTROLHELPENABLED, 1);
-
     unsigned alpha = (fmodf(g_gameTime, 2.0f) < 1.0f ? 155 : 255);
 
-    if (render360Controls)
-      RenderIcon("icons/button_rb.bmp", "icons/button_rb_shadow.bmp", m_screenW - 60, m_screenH - 70, 40, alpha);
-    else
-    {
-      glColor4ub(199, 214, 220, alpha);
+    glColor4ub(199, 214, 220, alpha);
 
-      glBegin(GL_TRIANGLES);
-      glVertex2f(m_screenW - 40, m_screenH - 30);
-      glVertex2f(m_screenW - 20, m_screenH - 50);
-      glVertex2f(m_screenW - 60, m_screenH - 50);
-      glEnd();
-    }
+    glBegin(GL_TRIANGLES);
+    glVertex2f(m_screenW - 40, m_screenH - 30);
+    glVertex2f(m_screenW - 20, m_screenH - 50);
+    glVertex2f(m_screenW - 60, m_screenH - 50);
+    glEnd();
 
     auto zoneRight = new ScreenZone("ScreenDown", "newcontrols_showtaskmanager", -50, m_screenH - 60, 20, 40, -1);
-    //ScreenZone *zoneRight = new ScreenZone( "ScreenDown", "newcontrols_showtaskmanager",  m_screenW-60, -50, 40, 20, -1 );
+
     zoneRight->m_scrollZone = -1;
     m_newScreenZones.PutData(zoneRight);
   }

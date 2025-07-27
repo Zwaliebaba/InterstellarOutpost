@@ -24,7 +24,7 @@ consteval uint32_t FIXED_MSG(const char* _msg)
     static_cast<uint32_t>(_msg[3]);
 }
 
-// using namespace DirectX;
+using namespace DirectX;
 
 //********************************************************
 #include <C:/Program Files (x86)/Microsoft DirectX SDK (June 2010)/Include/d3dx9.h>

@@ -3,7 +3,6 @@
 #include <fstream>
 #include "GameMenuWindow.h"
 #include "MapData.h"
-#include "achievement_tracker.h"
 #include "app.h"
 #include "camera.h"
 #include "checkbox.h"
@@ -11,7 +10,6 @@
 #include "clouds.h"
 #include "drop_down_menu.h"
 #include "filesys_utils.h"
-#include "helpandoptions_windows.h"
 #include "hi_res_time.h"
 #include "input.h"
 #include "input_field.h"
@@ -493,7 +491,6 @@ void GameMenu::DestroyMenu()
 {
   m_menuCreated = false;
   EclRemoveWindow(/*"GameMenu"*/"multiwinia_mainmenu_title");
-  if (!g_app->m_editing)
     g_app->m_renderer->StartFadeOut();
 }
 
@@ -591,8 +588,6 @@ void GameMenu::CreateMapList()
       numOfficialLevels++;
     delete file;
   }
-
-  g_app->m_achievementTracker->SetNumLevels(numOfficialLevels);
 
   //
   // bubble sort maps into order

@@ -64,8 +64,6 @@ Matrix34 Triffid::GetHead(float _predictionTime)
   Vector3 _up = g_upVector;
 
   float timeNow = GetNetworkTime();
-  if (g_app->m_editing)
-    timeNow = GetHighResTime();
   float timer = timeNow + _predictionTime + m_id.GetUniqueId() * 10.0;
 
   if (m_damage > 0.0)
@@ -144,7 +142,7 @@ void Triffid::Render(float _predictionTime)
   //
   // If we are damaged, flicked in and out based on our health
 
-  if (m_renderDamaged && !g_app->m_editing && m_damage > 0.0)
+  if (m_renderDamaged && m_damage > 0.0)
   {
     float timeIndex = g_gameTime + m_id.GetUniqueId() * 10;
     float thefrand = frand();
@@ -177,92 +175,6 @@ void Triffid::Render(float _predictionTime)
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 
   glDisable(GL_NORMALIZE);
-}
-
-void Triffid::RenderAlphas(float _predictionTime)
-{
-  if (g_app->m_editing)
-  {
-    glColor4f(1.0, 0.0, 0.0, 1.0f);
-    glLineWidth(1.0f);
-
-    Matrix34 headMat = GetHead(_predictionTime);
-    Matrix34 mat(m_front, g_upVector, headMat.pos);
-    Matrix34 launchMat = m_launchPoint->GetWorldMatrix(mat);
-
-    Vector3 point1 = launchMat.pos;
-
-    Vector3 angle = launchMat.f;
-    angle.HorizontalAndNormalise();
-    angle.RotateAroundY(m_variance * 0.5);
-    Vector3 right = angle ^ g_upVector;
-    angle.RotateAround(right * m_pitch * 0.5);
-    Vector3 point2 = point1 + angle * m_force * 3.0;
-
-    angle = launchMat.f;
-    angle.HorizontalAndNormalise();
-    angle.RotateAroundY(m_variance * -0.5);
-    right = angle ^ g_upVector;
-    angle.RotateAround(right * m_pitch * 0.5);
-    Vector3 point3 = point1 + angle * m_force * 3.0;
-
-    glBegin(GL_LINE_LOOP);
-    glVertex3dv(point1.GetData());
-    glVertex3dv(point2.GetData());
-    glVertex3dv(point3.GetData());
-    glEnd();
-
-    //
-    // Create a fake egg and plot its course
-    // Render our trigger location
-
-#ifdef LOCATION_EDITOR
-        if( g_app->m_locationEditor->m_mode == LocationEditor::ModeBuilding &&
-            g_app->m_locationEditor->m_selectionId == m_id.GetUniqueId() )
-        {
-            Vector3 velocity = headMat.f;
-            velocity.SetLength( m_force * m_size );
-            TriffidEgg egg;
-            egg.m_pos = headMat.pos;
-            egg.m_vel = velocity;
-            egg.m_front = headMat.f;
-        
-            glColor4f( 1.0, 1.0, 1.0, 1.0 );
-            glLineWidth( 2.0 );
-            glBegin( GL_LINES );
-            while( true )
-            {
-                glVertex3dv( egg.m_pos.GetData() );
-                egg.Advance( NULL );
-                glVertex3dv( egg.m_pos.GetData() );
-            
-                if( egg.m_vel.Mag() < 20.0 ) break;
-            }
-            glEnd();
-
-            if( m_useTrigger )
-            {
-                Vector3 triggerPos = m_pos + m_triggerLocation;
-                int numSteps = 20;
-                glBegin( GL_LINE_LOOP );
-                glLineWidth( 1.0 );
-                glColor4f( 1.0, 0.0, 0.0, 1.0 );
-                for( int i = 0; i < numSteps; ++i )
-                {
-                    float angle = 2.0 * M_PI * (float)i / (float) numSteps;
-                    Vector3 thisPos = triggerPos + Vector3( sin(angle)*m_triggerRadius, 0.0,
-                                                            cos(angle)*m_triggerRadius );
-                    thisPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue( thisPos.x, thisPos.z );
-                    thisPos.y += 10.0;
-                    glVertex3dv( thisPos.GetData() );
-                }
-                glEnd();
-
-                g_editorFont.DrawText3DCenter( triggerPos+Vector3(0,50,0), 10.0, "UseTrigger: %d", m_useTrigger );
-            }
-        }
-#endif
-  }
 }
 
 void Triffid::Damage(float _damage)
@@ -733,16 +645,16 @@ bool TriffidEgg::Advance(Unit* _unit)
   m_front.Normalise();
 
   float landHeight = g_app->m_location->m_landscape.m_heightMap->GetValue(m_pos.x, m_pos.z);
-  if (m_pos.y < landHeight + 3.0)
+  if (m_pos.y < landHeight + 3.0f)
   {
     BounceOffLandscape();
 
     m_force *= TRIFFIDEGG_BOUNCEFRICTION;
     m_vel *= m_force;
 
-    if (m_pos.y < landHeight + 3.0)
-      m_pos.y = landHeight + 3.0;
-    if (m_force > 0.1 && !g_app->m_editing)
+    if (m_pos.y < landHeight + 3.0f)
+      m_pos.y = landHeight + 3.0f;
+    if (m_force > 0.1)
       g_app->m_soundSystem->TriggerEntityEvent(this, "Bounce");
   }
 

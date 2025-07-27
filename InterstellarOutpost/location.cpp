@@ -1,7 +1,5 @@
 #include "pch.h"
-#ifdef USE_DIRECT3D
 #include "FixedPipeline.h"
-#endif
 #include "location.h"
 #include "ai.h"
 #include "aiobjective.h"
@@ -34,7 +32,6 @@
 #include "laserfence.h"
 #include "level_file.h"
 #include "lightning.h"
-#include "main.h"
 #include "markersystem.h"
 #include "math_utils.h"
 #include "multiwinia.h"
@@ -201,8 +198,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
     }
   }
 
-  if (!g_app->m_editing)
-  {
     InitBuildings();
     RecalculateAITargets();
 
@@ -218,15 +213,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
 
     m_routingSystem.Initialize();
     m_seaRoutingSystem.Initialize();
-  }
-  else
-  {
-    for (int i = 0; i < m_levelFile->m_buildings.Size(); i++)
-    {
-      Building* building = m_levelFile->m_buildings.GetData(i);
-      building->m_pos.y = m_landscape.m_heightMap->GetValue(building->m_pos.x, building->m_pos.z);
-    }
-  }
 
   InitTeams();
 
@@ -263,17 +249,6 @@ void Location::Init(const char* _missionFilename, const char* _mapFilename)
         }
       }
     }
-  }
-
-  if (m_levelFile->m_levelDifficulty == -1)
-  {
-    // Remember the difficulty factor that this with which this level was created.
-    m_levelFile->m_levelDifficulty = g_app->m_difficultyLevel;
-  }
-  else
-  {
-    // Set difficulty level to the created level difficulty
-    g_app->m_difficultyLevel = m_levelFile->m_levelDifficulty;
   }
 
   m_allowMonsterTeam = true;
@@ -760,8 +735,6 @@ Building* Location::GetBuilding(int _id)
   if (_id == -1)
     return nullptr;
 
-  if (g_app->m_editing)
-    return m_levelFile->GetBuilding(_id);
   for (int i = 0; i < m_buildings.Size(); ++i)
   {
     if (m_buildings.ValidIndex(i))
@@ -1751,34 +1724,20 @@ void Location::Render(bool renderWaterAndClouds)
   CHECK_OPENGL_STATE();
 
   // good up to here
-  if (!g_app->m_editing && m_teams)
+  if (m_teams)
   {
     RenderTeams();	// must be u
     CHECK_OPENGL_STATE();
   }
 
-  // good after here
-
-  //if( m_entityGrid ) m_entityGrid->Render();
-  //if( m_entityGridCache ) m_entityGridCache->Render();
-  //if( m_obstructionGrid ) m_obstructionGrid->Render();
-
   //
   // Render all alpha'd objects
 
   RenderBuildingAlphas();
-  CHECK_OPENGL_STATE();
 
-  if (!g_app->m_editing)
-  {
-    CHECK_OPENGL_STATE();
-    RenderParticles();
-    CHECK_OPENGL_STATE();
-    RenderWeapons();
-    CHECK_OPENGL_STATE();
-    RenderSpirits();
-    CHECK_OPENGL_STATE();
-  }
+  RenderParticles();
+  RenderWeapons();
+  RenderSpirits();
 
   START_PROFILE("Render Routing System");
   m_routingSystem.Render();
@@ -2110,8 +2069,6 @@ void Location::RenderCurrentMessage()
 void Location::RenderChatMessages()
 {
   if (g_app->m_hideInterface)
-    return;
-  if (g_app->m_editing)
     return;
 
   static float boxHeight = 0.0f;

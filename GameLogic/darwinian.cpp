@@ -3125,8 +3125,6 @@ bool Darwinian::AdvanceToTargetPosition()
 
 Vector3 Darwinian::PushFromObstructions(const Vector3& pos, bool killem)
 {
-  if (g_app->m_editing)
-    return pos;
   Vector3 result = pos;
   if (m_onGround)
     result.y = g_app->m_location->m_landscape.m_heightMap->GetValue(result.x, result.z);

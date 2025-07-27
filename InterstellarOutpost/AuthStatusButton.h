@@ -1,8 +1,6 @@
 #ifndef _included_auth_status_button_h
 #define _included_auth_status_button_h
 
-#include "metaserver.h"
-
 class AuthStatusButton : public GameMenuButton
 {
   public:
@@ -20,14 +18,9 @@ class AuthStatusButton : public GameMenuButton
 
       char authKey[256];
       Authentication_GetKey(authKey);
-      bool isDemoKey = Authentication_IsDemoKey(authKey);
       int authResult = Authentication_GetStatus(authKey);
 
-      UnicodeString authString;
-      if (isDemoKey && authResult >= AuthenticationUnknown)
-        authString = LANGUAGEPHRASE("dialog_auth_status_demo_user");
-      else
-        authString = LANGUAGEPHRASE(Authentication_GetStatusStringLanguagePhrase( authResult ));
+      UnicodeString authString = LANGUAGEPHRASE(Authentication_GetStatusStringLanguagePhrase( authResult ));
       UnicodeString authTitle = LANGUAGEPHRASE("dialog_auth_status");
 
       glColor4f(1.0f, 1.0f, 1.0f, 0.0f);

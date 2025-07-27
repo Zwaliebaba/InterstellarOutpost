@@ -6,7 +6,6 @@
 #include "binary_stream_readers.h"
 #include "bitmap.h"
 #include "camera.h"
-#include "clienttoserver.h"
 #include "darwinian.h"
 #include "debug_utils.h"
 #include "entity.h"
@@ -14,12 +13,10 @@
 #include "gamecursor.h"
 #include "global_world.h"
 #include "gunturret.h"
-#include "hi_res_time.h"
 #include "insertion_squad.h"
 #include "language_table.h"
 #include "level_file.h"
 #include "location.h"
-#include "main.h"
 #include "multiwinia.h"
 #include "network_stream.h"
 #include "preferences.h"
@@ -522,28 +519,6 @@ void Team::Render()
   RenderDarwinians(timeSinceAdvance);
   END_PROFILE("Render Darwinians");
   CHECK_OPENGL_STATE();
-
-  //
-  // Render Sync Errors
-  CHECK_OPENGL_STATE();
-  START_PROFILE("Render Sync Errors");
-  RenderSyncErrors();
-  END_PROFILE("Render Sync Errors");
-  CHECK_OPENGL_STATE();
-}
-
-void Team::RenderSyncErrors()
-{
-  if (g_app->m_hideInterface)
-    return;
-  LList<SyncDiff*>& syncDiffs = m_lobbyTeam->m_syncDifferences;
-  int syncDiffsSize = syncDiffs.Size();
-
-  for (int i = 0; i < syncDiffsSize; i++)
-  {
-    SyncDiff* syncDiff = syncDiffs.GetData(i);
-    syncDiff->Render();
-  }
 }
 
 void Team::RenderVirii(float _predictionTime)

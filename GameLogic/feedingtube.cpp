@@ -108,9 +108,6 @@ void FeedingTube::Render(float _predictionTime) { Building::Render(_predictionTi
 
 void FeedingTube::RenderAlphas(float _predictionTime)
 {
-  if (g_app->m_editing)
-    return;
-
   if (m_receiverId != -1)
   {
     RenderSignal(_predictionTime, 10.0, 0.4);

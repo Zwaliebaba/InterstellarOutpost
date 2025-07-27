@@ -367,7 +367,7 @@ bool AntHill::Advance()
       objective->m_pos = targetPos;
       objective->m_targetId = targetId;
 
-      objective->m_numToSend = 5 + 5 * (g_app->m_difficultyLevel / 10.0f);
+      objective->m_numToSend = 5;
       if (g_app->Multiplayer())
       {
         objective->m_numToSend = 5 + syncfrand(5);
@@ -397,7 +397,7 @@ bool AntHill::Advance()
       m_objectives.RemoveData(chosenIndex);
     }
 
-    m_spawnTimer = GetNetworkTime() + 0.2 - (0.2 * g_app->m_difficultyLevel / 10.0f);
+    m_spawnTimer = GetNetworkTime() + 0.2;
 
     if (g_app->Multiplayer())
       m_spawnTimer = GetNetworkTime() + 0.2;

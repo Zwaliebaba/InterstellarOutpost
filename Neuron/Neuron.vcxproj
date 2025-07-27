@@ -26,7 +26,6 @@
     <ClCompile Include="clienttoserver.cpp" />
     <ClCompile Include="control_bindings.cpp" />
     <ClCompile Include="control_types.cpp" />
-    <ClCompile Include="debug_render.cpp" />
     <ClCompile Include="debug_utils.cpp" />
     <ClCompile Include="directory.cpp" />
     <ClCompile Include="eclbutton.cpp" />
@@ -112,7 +111,6 @@
     <ClCompile Include="sound_library_3d_xaudio.cpp" />
     <ClCompile Include="sound_parameter.cpp" />
     <ClCompile Include="sound_stream_decoder.cpp" />
-    <ClCompile Include="sphere_renderer.cpp" />
     <ClCompile Include="string_utils.cpp" />
     <ClCompile Include="syncdiff.cpp" />
     <ClCompile Include="system_info.cpp" />
@@ -155,7 +153,6 @@
     <ClInclude Include="control_types.h" />
     <ClInclude Include="darray.h" />
     <ClInclude Include="Debug.h" />
-    <ClInclude Include="debug_render.h" />
     <ClInclude Include="debug_utils.h" />
     <ClInclude Include="DeviceNotify.h" />
     <ClInclude Include="directory.h" />
@@ -235,7 +232,6 @@
     <ClInclude Include="plane.h" />
     <ClInclude Include="preferences.h" />
     <ClInclude Include="preference_names.h" />
-    <ClInclude Include="presized_array.h" />
     <ClInclude Include="profiler.h" />
     <ClInclude Include="random_number.h" />
     <ClInclude Include="resource.h" />
@@ -261,7 +257,7 @@
     <ClInclude Include="sound_library_3d_xaudio.h" />
     <ClInclude Include="sound_parameter.h" />
     <ClInclude Include="sound_stream_decoder.h" />
-    <ClInclude Include="sphere_renderer.h" />
+    <ClInclude Include="Triangle.h" />
     <ClInclude Include="string_utils.h" />
     <ClInclude Include="syncdiff.h" />
     <ClInclude Include="system_info.h" />

@@ -16,7 +16,6 @@
 #include "controltower.h"
 #include "crate.h"
 #include "darwinian.h"
-#include "debug_render.h"
 #include "debug_utils.h"
 #include "entity_grid.h"
 #include "eruptionmarker.h"
@@ -288,21 +287,10 @@ bool Building::PerformDepthSort(Vector3& _CenterPos) { return false; }
 
 void Building::Render(float predictionTime)
 {
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Vector3 pos(m_pos);
-    pos.y += 5.0;
-    RenderArrow(pos, pos + m_front * 20.0, 4.0f);
-  }
-#endif
-
   if (m_shape)
   {
     Matrix34 mat(m_front, m_up, m_pos);
     m_shape->Render(predictionTime, mat);
-
-    //m_shape->RenderMarkers(mat);
   }
 }
 
@@ -316,7 +304,7 @@ void Building::RenderLights()
 {
   if (m_id.GetTeamId() != 255 && m_lights.Size() > 0)
   {
-    if ((g_app->m_clientToServer->m_lastValidSequenceIdFromServer % 10) / 2 == m_id.GetTeamId() || g_app->m_editing)
+    if ((g_app->m_clientToServer->m_lastValidSequenceIdFromServer % 10) / 2 == m_id.GetTeamId())
     {
       for (int i = 0; i < m_lights.Size(); ++i)
       {

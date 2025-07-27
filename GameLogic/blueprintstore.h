@@ -91,10 +91,7 @@ class BlueprintRelay : public BlueprintBuilding
 
     bool Advance() override;
 
-    void Render(float _predictionTime) override;
-
     void Read(TextReader* _in, bool _dynamic) override;
-    void Write(TextWriter* _out) override;
 };
 
 #endif

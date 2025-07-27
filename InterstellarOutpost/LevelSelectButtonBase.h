@@ -1,5 +1,6 @@
 #ifndef __LEVELSELECTBUTTONBASE__
 #define __LEVELSELECTBUTTONBASE__
+#include "text_renderer.h"
 
 class LevelSelectButtonBase : public DarwiniaButton
 {

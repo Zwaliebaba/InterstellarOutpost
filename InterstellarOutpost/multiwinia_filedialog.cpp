@@ -12,10 +12,6 @@
 #include "scrollbar.h"
 #include "text_renderer.h"
 
-//*****************************************************************************
-// Class FileOKButton
-//*****************************************************************************
-
 class MultiwiniaFileOKButton : public GameMenuButton
 {
   public:
@@ -122,7 +118,7 @@ class MultiwiniaFileButton : public DarwiniaButton
     }
 };
 
-MultiwiniaFileDialog::MultiwiniaFileDialog(char* name, const char* parent, const char* path, const char* filter,
+MultiwiniaFileDialog::MultiwiniaFileDialog(const char* name, const char* parent, const char* path, const char* filter,
                                            bool allowMultiSelect)
   : GameOptionsWindow(name),
     m_path(nullptr),

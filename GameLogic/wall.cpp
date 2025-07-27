@@ -1,23 +1,14 @@
 #include "pch.h"
-#include "debug_render.h"
 #include "math_utils.h"
-#include "profiler.h"
-#include "random_number.h"
 #include "resource.h"
 #include "shape.h"
 #include "text_file_writer.h"
-
 #include "text_stream_readers.h"
-
 #include "wall.h"
 #include "aiobjective.h"
-
 #include "app.h"
 #include "explosion.h"
 #include "location.h"
-#include "main.h"
-#include "particle_system.h"
-#include "renderer.h"
 
 #define WALL_LENGTH 100.0
 #define WALL_DEPTH  20.0
@@ -135,14 +126,6 @@ void Wall::Render(float _predictionTime)
 {
   if (m_destroyed)
     return;
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Vector3 pos(m_pos);
-    pos.y += 5.0;
-    RenderArrow(pos, pos + m_front * 20.0, 4.0f);
-  }
-#endif
 
   Vector3 predictedPos = m_pos - Vector3(0, m_fallSpeed, 0) * _predictionTime;
   Matrix34 mat(m_front, g_upVector, predictedPos);

@@ -974,73 +974,27 @@ void Water::Render()
 {
   m_renderWaterEffect = g_prefsManager->GetInt("RenderWaterEffect", 1) > 0 && g_prefsManager->GetInt("RenderPixelShader", 1) > 0;
 
-  if (g_app->m_editing)
+  if (RENDER_WATER_DETAIL > 0)
   {
+    //Advance();
     START_PROFILE("Render Water");
-
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/triangleOutline.bmp", true, false));
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
-    Landscape* land = &g_app->m_location->m_landscape;
-    glEnable(GL_BLEND);
-    glColor4ub(250, 250, 250, 100);
-    float size = 100.0;
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0, 0.0f);
-    glVertex3f(0, -10.0, 0);
-    glTexCoord2f(size, 0.0f);
-    glVertex3f(0, -10.0, land->GetWorldSizeZ());
-    glTexCoord2f(size, size);
-    glVertex3f(land->GetWorldSizeX(), -10.0, land->GetWorldSizeZ());
-    glTexCoord2f(0.0, size);
-    glVertex3f(land->GetWorldSizeX(), -10.0, 0);
-    glEnd();
-    glDisable(GL_TEXTURE_2D);
-    glColor4ub(250, 250, 250, 30);
-    glBegin(GL_QUADS);
-    glTexCoord2f(0.0, 0.0f);
-    glVertex3f(0, -10.0, 0);
-    glTexCoord2f(size, 0.0f);
-    glVertex3f(0, -10.0, land->GetWorldSizeZ());
-    glTexCoord2f(size, size);
-    glVertex3f(land->GetWorldSizeX(), -10.0, land->GetWorldSizeZ());
-    glTexCoord2f(0.0, size);
-    glVertex3f(land->GetWorldSizeX(), -10.0, 0);
-    glEnd();
-    glDisable(GL_BLEND);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
-
+    RenderFlatWater();
+#ifdef USE_DIRECT3D
+    if (OpenGLD3D::g_supportsHwVertexProcessing)
+#endif
+      RenderDynamicWater();
     END_PROFILE("Render Water");
   }
-  //else
+  else
   {
-    if (RENDER_WATER_DETAIL > 0)
-    {
-      //Advance();
-      START_PROFILE("Render Water");
-      RenderFlatWater();
-#ifdef USE_DIRECT3D
-      if (OpenGLD3D::g_supportsHwVertexProcessing)
-#endif
-        RenderDynamicWater();
-      END_PROFILE("Render Water");
-    }
-    else
-    {
-      START_PROFILE("Render Water");
-      RenderFlatWater();
-      END_PROFILE("Render Water");
-    }
+    START_PROFILE("Render Water");
+    RenderFlatWater();
+    END_PROFILE("Render Water");
   }
 
   g_app->m_location->SetupFog();
 }
 
-#ifdef USE_DIRECT3D
 DWORD WINAPI Water::UpdateWaterThread(void* _self)
 {
   auto self = static_cast<Water*>(_self);
@@ -1050,7 +1004,6 @@ DWORD WINAPI Water::UpdateWaterThread(void* _self)
 
   return 0;
 }
-#endif
 
 void Water::Advance()
 {

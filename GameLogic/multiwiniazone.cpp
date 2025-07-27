@@ -1,6 +1,5 @@
 #include "pch.h"
 
-#include "debug_render.h"
 #include "hi_res_time.h"
 #include "language_table.h"
 #include "math_utils.h"
@@ -8,27 +7,21 @@
 #include "random_number.h"
 #include "resource.h"
 #include "text_file_writer.h"
-#include "text_renderer.h"
 #include "text_stream_readers.h"
-
 #include "soundsystem.h"
-
 #include "multiwiniazone.h"
 #include "ai.h"
 #include "darwinian.h"
 #include "flag.h"
 #include "statue.h"
-
 #include "app.h"
 #include "camera.h"
 #include "entity_grid.h"
 #include "global_world.h"
 #include "location.h"
-#include "main.h"
 #include "multiwinia.h"
 #include "particle_system.h"
 #include "team.h"
-
 #include "level_file.h"
 
 int MultiwiniaZone::s_blitzkriegBaseZone[NUM_TEAMS];
@@ -644,25 +637,6 @@ void MultiwiniaZone::RenderAlphas(float predictionTime)
     RenderZoneEdge(0, ownedAngle, colour, true);
     RenderZoneEdge(ownedAngle, unclaimedAngle, RGBAColour(128, 128, 128, 255), true);
   }
-  else if (g_app->m_editing)
-  {
-    // Capture statue
-    RGBAColour colour(128, 128, 128, 255);
-    if (m_id.GetTeamId() != 255)
-    {
-      colour = g_app->m_location->m_teams[m_id.GetTeamId()]->m_colour;
-      colour.a = 100;
-    }
-
-    RenderZoneEdge(0, 2.0 * M_PI, colour, true);
-
-    for (int i = 0; i < m_blitzkriegLinks.Size(); ++i)
-    {
-      Building* link = g_app->m_location->GetBuilding(m_blitzkriegLinks[i]);
-      if (link)
-        RenderArrow(m_pos, link->m_pos, 5.0f);
-    }
-  }
 
   glEnable(GL_CULL_FACE);
   glShadeModel(GL_FLAT);
@@ -775,8 +749,6 @@ bool MultiwiniaZone::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return f
 
 bool MultiwiniaZone::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (g_app->m_editing)
-    return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
   return false;
 }
 

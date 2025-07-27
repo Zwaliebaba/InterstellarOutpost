@@ -119,7 +119,6 @@ class TrackStart : public MineBuilding
 
     void Initialize(Building* _template) override;
     bool Advance() override;
-    void RenderAlphas(float _predictionTime) override;
 
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;
@@ -138,8 +137,6 @@ class TrackEnd : public MineBuilding
 
     void Initialize(Building* _template) override;
     bool Advance() override;
-
-    void RenderAlphas(float _predictionTime) override;
 
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;

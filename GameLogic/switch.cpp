@@ -2,7 +2,7 @@
 
 #include <math.h>
 
-#include "debug_render.h"
+
 #include "debug_utils.h"
 #include "profiler.h"
 #include "resource.h"
@@ -351,7 +351,7 @@ void FenceSwitch::RenderLights()
 {
   if (m_id.GetTeamId() != 255 && m_lights.Size() > 0)
   {
-    if ((g_app->m_clientToServer->m_lastValidSequenceIdFromServer % 10) / 2 == m_id.GetTeamId() || g_app->m_editing)
+    if ((g_app->m_clientToServer->m_lastValidSequenceIdFromServer % 10) / 2 == m_id.GetTeamId())
     {
       for (int i = 0; i < m_lights.Size(); ++i)
       {

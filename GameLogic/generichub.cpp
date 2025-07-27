@@ -3,10 +3,8 @@
 #include "app.h"
 #include "camera.h"
 #include "controltower.h"
-#include "debug_render.h"
 #include "global_world.h"
 #include "location.h"
-#include "main.h"
 #include "particle_system.h"
 #include "resource.h"
 #include "shape.h"
@@ -335,13 +333,6 @@ void DynamicNode::RenderPorts() { Building::RenderPorts(); }
 
 void DynamicNode::Render(float _predictionTime)
 {
-  if (g_app->m_editing)
-  {
-    m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
-    Vector3 right(1, 0, 0);
-    m_front = right ^ m_up;
-  }
-
   glShadeModel(GL_SMOOTH);
   DynamicBase::Render(_predictionTime);
   glShadeModel(GL_FLAT);

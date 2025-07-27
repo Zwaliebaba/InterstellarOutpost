@@ -318,74 +318,70 @@ void ControlTower::RenderAlphas(float _predictionTime)
   //
   // Draw control line to heaven
 
-  if (!g_app->m_editing)
+  Vector3 controlUp(0, 50.0 + (m_id.GetUniqueId() % 50), 0);
+
+  glDisable(GL_CULL_FACE);
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+  glShadeModel(GL_SMOOTH);
+  glDepthMask(false);
+
+  glEnable(GL_TEXTURE_2D);
+  glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/laser.bmp"));
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+
+  float w = (lightPos - g_app->m_camera->GetPos()).Mag() * 0.002;
+  w = max(0.5f, w);
+
+  for (int i = 0; i < 10; ++i)
   {
-    Vector3 controlUp(0, 50.0 + (m_id.GetUniqueId() % 50), 0);
+    Vector3 thisUp1 = Vector3(0, -20, 0) + controlUp * static_cast<float>(i);
+    Vector3 thisUp2 = Vector3(0, -20, 0) + controlUp * static_cast<float>(i + 1);
 
-    glDisable(GL_CULL_FACE);
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE);
-    glShadeModel(GL_SMOOTH);
-    glDepthMask(false);
+    int alpha = 255 - 255 * static_cast<float>(i) / 10.0;
+    int alpha2 = 255 - 255 * static_cast<float>(i + 1) / 10.0;
 
-    glEnable(GL_TEXTURE_2D);
-    glBindTexture(GL_TEXTURE_2D, g_app->m_resource->GetTexture("textures/laser.bmp"));
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    alpha *= abs(sin(g_gameTime * 2 + static_cast<float>(i) / 5.0f));
+    alpha2 *= abs(sin(g_gameTime * 2 + static_cast<float>(i + 1) / 5.0f));
 
-    float w = (lightPos - g_app->m_camera->GetPos()).Mag() * 0.002;
-    w = max(0.5f, w);
+    alpha *= s_distanceScale;
+    alpha2 *= s_distanceScale;
 
-    for (int i = 0; i < 10; ++i)
-    {
-      Vector3 thisUp1 = Vector3(0, -20, 0) + controlUp * static_cast<float>(i);
-      Vector3 thisUp2 = Vector3(0, -20, 0) + controlUp * static_cast<float>(i + 1);
+    float y = static_cast<float>(i) / 10.0;
+    float h = 1.0 / 10.0;
 
-      int alpha = 255 - 255 * static_cast<float>(i) / 10.0;
-      int alpha2 = 255 - 255 * static_cast<float>(i + 1) / 10.0;
+    glBegin(GL_QUADS);
+    glColor4ub(colour.r, colour.g, colour.b, alpha);
 
-      alpha *= abs(sin(g_gameTime * 2 + static_cast<float>(i) / 5.0f));
-      alpha2 *= abs(sin(g_gameTime * 2 + static_cast<float>(i + 1) / 5.0f));
+    glTexCoord2f(y, 0);
+    glVertex3dv((lightPos - camR * w + thisUp1).GetData());
+    glTexCoord2f(y, 1);
+    glVertex3dv((lightPos + camR * w + thisUp1).GetData());
 
-      alpha *= s_distanceScale;
-      alpha2 *= s_distanceScale;
+    glColor4ub(colour.r, colour.g, colour.b, alpha2);
 
-      float y = static_cast<float>(i) / 10.0;
-      float h = 1.0 / 10.0;
-
-      glBegin(GL_QUADS);
-      glColor4ub(colour.r, colour.g, colour.b, alpha);
-
-      glTexCoord2f(y, 0);
-      glVertex3dv((lightPos - camR * w + thisUp1).GetData());
-      glTexCoord2f(y, 1);
-      glVertex3dv((lightPos + camR * w + thisUp1).GetData());
-
-      glColor4ub(colour.r, colour.g, colour.b, alpha2);
-
-      glTexCoord2f(y + h, 1);
-      glVertex3dv((lightPos + camR * w + thisUp2).GetData());
-      glTexCoord2f(y + h, 0);
-      glVertex3dv((lightPos - camR * w + thisUp2).GetData());
-      glEnd();
-    }
-
-    glDisable(GL_TEXTURE_2D);
-
-    glDepthMask(true);
-    glShadeModel(GL_FLAT);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    glDisable(GL_BLEND);
-    glEnable(GL_CULL_FACE);
+    glTexCoord2f(y + h, 1);
+    glVertex3dv((lightPos + camR * w + thisUp2).GetData());
+    glTexCoord2f(y + h, 0);
+    glVertex3dv((lightPos - camR * w + thisUp2).GetData());
+    glEnd();
   }
+
+  glDisable(GL_TEXTURE_2D);
+
+  glDepthMask(true);
+  glShadeModel(GL_FLAT);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  glDisable(GL_BLEND);
+  glEnable(GL_CULL_FACE);
 
   //
   // Draw our signal flash
 
   int lastSeqId = g_app->m_clientToServer->m_lastValidSequenceIdFromServer;
 
-  if ((m_id.GetTeamId() != 255 && (lastSeqId % 10) / 2 == m_id.GetTeamId()) || m_beingReprogrammed[lastSeqId % 3] || g_app->
-    m_editing)
+  if ((m_id.GetTeamId() != 255 && (lastSeqId % 10) / 2 == m_id.GetTeamId()) || m_beingReprogrammed[lastSeqId % 3])
   {
     Matrix34 rootMat(m_front, g_upVector, m_pos);
     Matrix34 worldMat = m_lightPos->GetWorldMatrix(rootMat);

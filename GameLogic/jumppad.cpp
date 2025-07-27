@@ -2,7 +2,7 @@
 #include "jumppad.h"
 #include "app.h"
 #include "darwinian.h"
-#include "debug_render.h"
+
 #include "entity_grid.h"
 #include "location.h"
 #include "main.h"

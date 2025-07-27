@@ -4,18 +4,15 @@
 #include "camera.h"
 #include "constructionyard.h"
 #include "controltower.h"
-#include "debug_render.h"
 #include "debug_utils.h"
 #include "entity_grid.h"
 #include "global_world.h"
-#include "hi_res_time.h"
 #include "language_table.h"
 #include "laserfence.h"
 #include "location.h"
 #include "main.h"
 #include "multiwinia.h"
 #include "particle_system.h"
-#include "profiler.h"
 #include "random_number.h"
 #include "resource.h"
 #include "rocket.h"
@@ -512,20 +509,6 @@ bool PylonStart::Advance()
   return PowerBuilding::Advance();
 }
 
-void PylonStart::RenderAlphas(float _predictionTime)
-{
-  PowerBuilding::RenderAlphas(_predictionTime);
-
-#ifdef DEBUG_RENDER_ENABLED
-  if (g_app->m_editing)
-  {
-    Building* req = g_app->m_location->GetBuilding(m_reqBuildingId);
-    if (req)
-      RenderArrow(m_pos + Vector3(0, 50, 0), req->m_pos + Vector3(0, 50, 0), 2.0, RGBAColour(255, 0, 0));
-  }
-#endif
-}
-
 void PylonStart::Read(TextReader* _in, bool _dynamic)
 {
   PowerBuilding::Read(_in, _dynamic);
@@ -754,13 +737,6 @@ void SolarPanel::RenderPorts()
 
 void SolarPanel::Render(float _predictionTime)
 {
-  if (g_app->m_editing)
-  {
-    m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
-    Vector3 right(1, 0, 0);
-    m_front = right ^ m_up;
-  }
-
   glShadeModel(GL_SMOOTH);
   PowerBuilding::Render(_predictionTime);
   glShadeModel(GL_FLAT);
@@ -865,27 +841,6 @@ void PowerSplitter::TriggerSurge(float _initValue, int teamId)
     {
       static_cast<PowerBuilding*>(building)->TriggerSurge(_initValue, teamId);
       break;
-    }
-  }
-}
-
-void PowerSplitter::Render(float _predictionTime)
-{
-  if (g_app->m_editing)
-    PowerBuilding::Render(_predictionTime);
-}
-
-void PowerSplitter::RenderAlphas(float _predictionTime)
-{
-  PowerBuilding::RenderAlphas(_predictionTime);
-
-  if (g_app->m_editing)
-  {
-    for (int i = 0; i < m_links.Size(); ++i)
-    {
-      Building* building = g_app->m_location->GetBuilding(m_links[i]);
-      if (building)
-        RenderArrow(m_pos + g_upVector * 50, building->m_pos + g_upVector * 50, 1, RGBAColour(255, 0, 0, 255));
     }
   }
 }

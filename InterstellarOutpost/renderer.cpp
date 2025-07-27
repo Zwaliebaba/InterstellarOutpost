@@ -33,7 +33,6 @@
 #include "text_renderer.h"
 #include "unit.h"
 #include "user_input.h"
-#include "virii.h"
 #include "window_manager.h"
 
 #define USE_PIXEL_EFFECT_GRID_OPTIMISATION	1
@@ -422,11 +421,6 @@ void Renderer::RenderFrame(bool withFlip)
 
   if (g_app->m_atMainMenu && g_app->m_gameMenu->m_menuCreated)
     g_app->m_gameMenu->Render();
-  else if (g_app->m_editing)
-  {
-    if (g_app->m_locationId == -1)
-      g_app->m_globalWorld->Render();
-  }
   else
   {
     if (g_app->m_locationId != -1)
@@ -461,7 +455,7 @@ void Renderer::RenderFrame(bool withFlip)
   if (!IsFirsttimeSequencing())
     RenderFadeOut();
 
-  if (g_app->m_location && !g_app->m_editing && !g_app->m_atMainMenu && g_app->m_multiwinia && g_app->m_gameMode ==
+  if (g_app->m_location && !g_app->m_atMainMenu && g_app->m_multiwinia && g_app->m_gameMode ==
     App::GameModeMultiwinia)
     g_app->m_multiwinia->Render();
 
@@ -520,20 +514,6 @@ void Renderer::RenderFrame(bool withFlip)
     g_editorFont.DrawText2D(84, 10, DEF_FONT_SIZE, "InputMode: %s", inmode.c_str());
   }
 
-  if (g_app->m_editing)
-  {
-    g_gameFont.DrawText2DCenter(m_screenW / 2, 10, 17, "= EDITOR ENABLED =");
-    g_gameFont.DrawText2DCenter(m_screenW / 2, 27, 11, "BaseDir : %s", g_app->m_resource->GetBaseDirectory());
-
-    if (g_app->m_locationId != -1)
-    {
-      g_editorFont.DrawText2D(m_screenW - 300, m_screenH - 40, DEF_FONT_SIZE, "Triangles : %d",
-                              g_app->m_location->m_landscape.m_renderer->m_numTriangles);
-      g_editorFont.DrawText2D(m_screenW - 300, m_screenH - 25, DEF_FONT_SIZE, "Mission   : %s", g_app->m_requestedMission);
-      g_editorFont.DrawText2D(m_screenW - 300, m_screenH - 10, DEF_FONT_SIZE, "Map       : %s", g_app->m_requestedMap);
-    }
-  }
-
   //
   // Network stuff
 
@@ -548,7 +528,7 @@ void Renderer::RenderFrame(bool withFlip)
     g_gameFont.DrawText2DCenter(m_screenW / 2, 130, 30, LANGUAGEPHRASE("multiwinia_error_syncerror"));
   }
 
-  if ((g_app->m_location || g_app->m_atLobby) && !g_app->m_editing && !g_app->IsSinglePlayer() && g_app->m_clientToServer->
+  if ((g_app->m_location || g_app->m_atLobby) && !g_app->IsSinglePlayer() && g_app->m_clientToServer->
     m_lastServerLetterReceivedTime > 0.0f && GetHighResTime() > g_app->m_clientToServer->m_lastServerLetterReceivedTime + 5.0f && !
     g_app->m_hideInterface)
   {

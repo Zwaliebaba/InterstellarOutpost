@@ -12,8 +12,6 @@ class SyncDiff
     SyncDiff(const WorldObjectId& _id, const Vector3& _pos, const RGBAColour& _colour, const char* _name, const char* _description);
     ~SyncDiff();
 
-    void Render();
-
     void Print(std::ostream& _o);
 
   private:

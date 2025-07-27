@@ -1,25 +1,14 @@
 #include "pch.h"
-
-#include "debug_utils.h"
-#include "math_utils.h"
-#include "profiler.h"
+#include "factory.h"
+#include "app.h"
+#include "location.h"
 #include "random_number.h"
 #include "resource.h"
 #include "shape.h"
+#include "team.h"
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
-
-#include "app.h"
-#include "globals.h"
-#include "location.h"
-#include "main.h"
-#include "renderer.h"
-#include "soundsystem.h"
-#include "team.h"
 #include "unit.h"
-
-#include "factory.h"
-#include "insertion_squad.h"
 
 Factory::Factory()
   : Building(),
@@ -80,11 +69,7 @@ void Factory::Render(float predictionTime)
   }
 }
 
-void Factory::RenderAlphas(float predictionTime)
-{
-  if (!g_app->m_editing)
-    m_spiritStore.Render(predictionTime);
-}
+void Factory::RenderAlphas(float predictionTime) { m_spiritStore.Render(predictionTime); }
 
 void Factory::RequestUnit(unsigned char _troopType, int _numToCreate)
 {

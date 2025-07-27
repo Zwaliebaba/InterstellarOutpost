@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "authentication.h"
-#include "debug_utils.h"
 #include "directory.h"
 #include "hashing.h"
 #include "llist.h"
@@ -32,7 +31,6 @@ static NetMutex s_authResultsMutex;
 
 static bool s_authThreadRunning = false;
 static int s_hashToken = 0;
-static bool s_enforceDemo = false;
 
 void Authentication_GenerateKey(char* _key, int _gameType /* 2 = Defcon, 4 = Multiwinia, ... */, bool _demoKey, bool _steamKey)
 {
@@ -78,9 +76,6 @@ void Authentication_LoadKey(char* _key, const char* _filename)
     DebugTrace("Failed to load AuthKey : '%s'\n", _filename);
     sprintf(_key, "authkey not found");
   }
-
-  if (s_enforceDemo && !Authentication_IsDemoKey(_key))
-    strcpy(_key, "authkey not found");
 }
 
 void Authentication_SetKey(const char* _key)
@@ -98,18 +93,12 @@ void Authentication_SetKey(const char* _key)
     s_authKey[i] = '\x0';
   }
 
-  if (s_enforceDemo && !Authentication_IsDemoKey(s_authKey))
-    strcpy(s_authKey, "authkey not found");
-
   DebugTrace("Authentication key set : ");
   DebugTrace("'%s'\n", s_authKey);
 }
 
 bool Authentication_IsKeyFound()
 {
-  if (s_enforceDemo && !Authentication_IsDemoKey(s_authKey))
-    return false;
-
   return true;
 }
 
@@ -160,19 +149,6 @@ bool Authentication_IsDemoKey(const char* _key)
   }
 
   return (strncmp(_key, "DEMO", 4) == 0);
-}
-
-void Anthentication_EnforceDemo() { s_enforceDemo = true; }
-
-bool Authentication_IsAmbrosiaKey(const char* _key)
-{
-  if (Authentication_IsHashKey(_key))
-  {
-    // We can't tell in this case
-    return false;
-  }
-
-  return (strncmp(_key, "AMBR", 4) == 0);
 }
 
 static NetCallBackRetType AuthenticationThread(void* _args)
@@ -260,7 +236,7 @@ static NetCallBackRetType AuthenticationThread(void* _args)
   return 0;
 }
 
-int Authentication_GetKeyId(char* _key)
+int Authentication_GetKeyId(const char* _key)
 {
   int result = 0;
 

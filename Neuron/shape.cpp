@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "shape.h"
 #include "app.h"
-#include "debug_render.h"
-#include "debug_utils.h"
 #include "math_utils.h"
 #include "matrix34.h"
 #include "resource.h"
@@ -118,17 +116,6 @@ Matrix34 ShapeMarker::GetWorldMatrix(const Matrix34& _rootTransform)
   mat = m_transform * mat;
 
   return mat;
-}
-
-void ShapeMarker::WriteToFile(FILE* _out) const
-{
-  fprintf(_out, "Marker: %s\n", m_name);
-  fprintf(_out, "\tParentName: %s\n", m_parentName);
-  fprintf(_out, "\tDepth: %d\n", m_depth);
-  fprintf(_out, "\tUp:    %5.2f %5.2f %5.2f\n", m_transform.u.x, m_transform.u.y, m_transform.u.z);
-  fprintf(_out, "\tFront: %5.2f %5.2f %5.2f\n", m_transform.f.x, m_transform.f.y, m_transform.f.z);
-  fprintf(_out, "\tPos:   %5.2f %5.2f %5.2f\n", m_transform.pos.x, m_transform.pos.y, m_transform.pos.z);
-  fprintf(_out, "\tMarkerEnd\n\n\n");
 }
 
 // This constructor is used to load a shape from a file.
@@ -330,68 +317,6 @@ void ShapeFragment::BuildDisplayList()
   g_app->m_resource->CreateDisplayListAsync(m_displayListName, Method<ShapeFragment>(&ShapeFragment::RenderSlow, this));
 }
 
-void ShapeFragment::WriteToFile(FILE* _out) const
-{
-  int i;
-
-  if (stricmp(m_name, "SceneRoot") != 0)
-  {
-    fprintf(_out, "Fragment: %s\n", m_name);
-    fprintf(_out, "\tParentName: %s\n", m_parentName);
-    fprintf(_out, "\tup:    %5.2 %5.2 %5.2\n", m_transform.u.x, m_transform.u.y, m_transform.u.z);
-    fprintf(_out, "\tfront: %5.2 %5.2 %5.2\n", m_transform.f.x, m_transform.f.y, m_transform.f.z);
-    fprintf(_out, "\tpos: %.2f %.2f %.2f\n", m_transform.pos.x, m_transform.pos.y, m_transform.pos.z);
-
-    // Write out the positions
-    fprintf(_out, "\tPositions: %d\n", m_numPositions);
-    for (i = 0; i < m_numPositions; i++)
-    {
-      const Vector3& v = m_positions[i];
-      fprintf(_out, "\t\t%d: %7.3 %7.3 %7.3\n", i, v.x, v.y, v.z);
-    }
-
-    // Write out the normals
-    fprintf(_out, "\tNormals: %d\n", m_numNormals);
-    for (i = 0; i < m_numNormals; i++)
-    {
-      const Vector3& n = m_normals[i];
-      fprintf(_out, "\t\t%d: %6.3 %6.3 %6.3\n", i, n.x, n.y, n.z);
-    }
-
-    // Write out the colours
-    fprintf(_out, "\tColours: %d\n", m_numColours);
-    for (i = 0; i < m_numColours; i++)
-    {
-      const RGBAColour& c = m_colours[i];
-      fprintf(_out, "\t\t%d: %d %d %d\n", i, c.r, c.g, c.b);
-    }
-
-    // Write out the vertices
-    fprintf(_out, "\tVertices: %d    # Position ID then Colour ID\n", m_numVertices);
-    for (i = 0; i < m_numVertices; i++)
-    {
-      const VertexPosCol& v = m_vertices[i];
-      fprintf(_out, "\t\t%d: %3d %3d\n", i, v.m_posId, v.m_colId);
-    }
-
-    // Write out the triangles
-    fprintf(_out, "\tTriangles: %d\n", m_numTriangles);
-    for (i = 0; i < m_numTriangles; ++i)
-      fprintf(_out, "\t\t%d,%d,%d\n", m_triangles[i].v1, m_triangles[i].v2, m_triangles[i].v3);
-
-    fprintf(_out, "\n");
-  }
-
-  // Write out all the child fragments
-  for (i = 0; i < m_childFragments.Size(); ++i)
-    m_childFragments.GetData(i)->WriteToFile(_out);
-
-  // Write out all the child markers
-  for (i = 0; i < m_childMarkers.Size(); ++i)
-    m_childMarkers.GetData(i)->WriteToFile(_out);
-}
-
-// *** ParsePositionBlock
 void ShapeFragment::ParsePositionBlock(TextReader* _in, unsigned int _numPositions)
 {
   auto positions = new Vector3[_numPositions];
@@ -1241,8 +1166,6 @@ void Shape::Load(TextReader* _in)
     DEBUG_ASSERT(depth == -1);
   }
 }
-
-void Shape::WriteToFile(FILE* _out) const { m_rootFragment->WriteToFile(_out); }
 
 void Shape::Render(float _predictionTime, const Matrix34& _transform)
 {

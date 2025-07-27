@@ -5,7 +5,6 @@
 #include "llist.h"
 #include "rgb_colour.h"
 #include "slice_darray.h"
-
 #include "entity.h"
 #include "worldobject.h"
 
@@ -143,7 +142,6 @@ class Team
     void RenderVirii(float _predictionTime);
     void RenderDarwinians(float _predictionTime);
     void RenderOthers(float _predictionTime);
-    void RenderSyncErrors();
 
     static char* GetTeamType(int _teamType);
 

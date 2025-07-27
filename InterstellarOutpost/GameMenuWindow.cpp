@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "GameMenuWindow.h"
-#include "AchievementButton.h"
 #include "AdvancedOptionsModeButton.h"
 #include "AnyLevelSelectButton.h"
 #include "ApplyNameButton.h"
@@ -429,10 +428,6 @@ void GameMenuWindow::Update()
 
     case PageJoinGame:
       UpdateJoinGamePage();
-      break;
-
-    case PageAchievements:
-      UpdateAchievementsPage();
       break;
 
     case PageQuickMatchGame:
@@ -1164,13 +1159,6 @@ void GameMenuWindow::UpdateAdvancedOptionsPage()
 
 static bool s_gotListFromMetaserver = false;
 
-void GameMenuWindow::UpdateAchievementsPage()
-{
-  m_y = 0;
-  if (g_app->m_achievementTracker->HasLoaded() && !m_setupAchievementsPage)
-    m_setupAchievementsPage = true;
-}
-
 void GameMenuWindow::UpdateJoinGamePage()
 {
   static float lastTimeUpdatedList = 0.0f;
@@ -1747,14 +1735,6 @@ void GameMenuWindow::Render(bool _hasFocus)
         RenderRequestingEffect();
       break;
 
-    case PageAchievements:
-      DrawFillBox(leftX, leftY, titleW, leftH);
-      for (int i = 0; i < m_achievementButtons.Size(); i++)
-        loadedAchievementImaged &= m_achievementButtons.GetData(i)->HasLoadedImage();
-      if (!g_app->m_achievementTracker->HasLoaded() || !loadedAchievementImaged)
-        RenderLoadingAchievementsEffect();
-      break;
-
     case PageGameConnecting:
 #ifdef TARGET_DEBUG
       RenderNetworkStatus();
@@ -1815,18 +1795,8 @@ void GameMenuWindow::Render(bool _hasFocus)
 
 bool GameMenuWindow::ShowAuthBox()
 {
-#ifdef MULTIWINIA_DEMOONLY
-    return false;
-#endif
-
-  //if( !g_app->IsFullVersion() ) return false;
-  // Called from both GameMenuWindow::Render() for the border
-  // and AuthStatusButton::Render() to determine whether the 
-  // auth status should be rendered or not.
-
   char authKey[256];
   Authentication_GetKey(authKey);
-  bool isDemoKey = Authentication_IsDemoKey(authKey);
 
   int authResult = Authentication_GetStatus(authKey);
 
@@ -1835,13 +1805,11 @@ bool GameMenuWindow::ShowAuthBox()
   // in the last couple of seconds
 
   static int s_lastAuth = -1;
-  static bool s_lastDemo = false;
   static float s_lastTime = 0.0;
 
-  if (authResult != s_lastAuth || isDemoKey != s_lastDemo)
+  if (authResult != s_lastAuth)
   {
     s_lastAuth = authResult;
-    s_lastDemo = isDemoKey;
     s_lastTime = GetHighResTime();
   }
 
@@ -1849,10 +1817,9 @@ bool GameMenuWindow::ShowAuthBox()
     return true;
 
   //
-  // Always show demo status
-  // And bad status
+  // Always show bad status
 
-  if (authResult != AuthenticationAccepted || isDemoKey)
+  if (authResult != AuthenticationAccepted)
     return true;
 
   return false;
@@ -1916,9 +1883,6 @@ void GameMenuWindow::SetupNewPage(int _page)
       break;
     case PageJoinGame:
       SetupJoinGamePage();
-      break;
-    case PageAchievements:
-      SetupAchievementsPage();
       break;
     case PageGameSelect:
       SetupGameSelectPage();
@@ -2168,66 +2132,6 @@ void GameMenuWindow::SetupQuickMatchGamePage()
   m_buttonOrder.PutData(button);
 }
 
-void GameMenuWindow::SetupAchievementsPage()
-{
-  float leftX, leftY, leftW, leftH;
-  float rightX, rightY, rightW, rightH;
-  float titleX, titleY, titleW, titleH;
-  float fontLarge, fontMed, fontSmall;
-  float buttonW, buttonH, gap;
-  GetPosition_LeftBox(leftX, leftY, leftW, leftH);
-  GetPosition_RightBox(rightX, rightY, rightW, rightH);
-  GetPosition_TitleBar(titleX, titleY, titleW, titleH);
-  GetFontSizes(fontLarge, fontMed, fontSmall);
-  GetButtonSizes(buttonW, buttonH, gap);
-
-  float x = leftX + (leftW - buttonW) / 2.0f;
-  float y = leftY + buttonH;
-  float fontSize = fontMed;
-
-  float buttonX = x;
-
-  buttonW = (titleW / 2.0f) * 0.9f;
-
-  m_serverX = buttonX;
-  m_serverY = y;
-  m_serverW = titleW * 0.9f;
-  m_serverH = (g_app->m_renderer->ScreenH() / 16) * 1.6f; // 64 pixels is height of achievement images
-  m_serverFontSize = fontSmall;
-  m_serverGap = m_serverH;
-  m_serverButtonOrderStartIndex = m_buttonOrder.Size();
-
-  float yPos = leftY;
-
-  yPos += buttonH * 0.5f;
-  auto title = new GameMenuTitleButton();
-  title->SetShortProperties("title", leftX + 10, leftY + 10, titleW - 20, buttonH * 1.5f,
-                            LANGUAGEPHRASE("multiwinia_menu_achievements"));
-  title->m_fontSize = fontMed;
-  RegisterButton(title);
-  yPos += buttonH * 1.5f;
-
-  m_serverY = yPos;
-
-  int scrollbarW = buttonH / 2.0f;
-  int scrollbarX = leftX + titleW - (scrollbarW + 10);// 10 + buttonW;
-  int scrollbarY = m_serverY;//leftY+10+buttonH*1.6f;
-  int scrollbarH = (leftY + leftH - buttonH * 2) - scrollbarY;
-
-  m_scrollBar = new ScrollBar(this);
-  m_scrollBar->Create("scrollBar", scrollbarX, scrollbarY, scrollbarW, scrollbarH, 0, 10);
-
-  yPos = leftY + leftH - buttonH * 2;
-
-  GameMenuButton* button = new BackPageButton(PageMain);
-  button->SetShortProperties("multiwinia_menu_back", buttonX, yPos, buttonW, buttonH, LANGUAGEPHRASE("multiwinia_menu_back"));
-  button->m_fontSize = fontSize;
-  RegisterButton(button);
-  m_buttonOrder.PutData(button);
-
-  m_setupAchievementsPage = false;
-}
-
 void GameMenuWindow::SetupJoinGamePage()
 {
   g_app->m_clientToServer->StartIdentifying();
@@ -2316,14 +2220,8 @@ void GameMenuWindow::ShutdownPage(int _page)
     case PageGameConnecting:
       ShutdownGameConnectingPage();
       break;
-
-    case PageAchievements:
-      ShutdownAchievementsPage();
-      break;
   }
 }
-
-void GameMenuWindow::ShutdownAchievementsPage() { m_achievementButtons.Empty(); }
 
 void GameMenuWindow::ShutdownJoinGamePage()
 {
@@ -2754,15 +2652,7 @@ void GameMenuWindow::SetupMultiplayerPage(int _gameType)
 
     char authKey[256];
     Authentication_GetKey(authKey);
-    bool demoKey = Authentication_IsDemoKey(authKey);
 
-    if (demoKey)
-    {
-      aomb->m_disabled = true;
-      aomb->m_inactive = true;
-      menu->m_disabled = true;
-      menu->m_inactive = true;
-    }
 #endif
   }
   else
@@ -3187,11 +3077,8 @@ bool GameMenuWindow::CheckNewAuthKeyStatus()
 
   if (authStatus == AuthenticationAccepted)
   {
-    if (!Authentication_IsDemoKey(authKey))
-    {
-      // Trigger a check of the auth key
-      Authentication_RequestStatus(authKey, METASERVER_GAMETYPE_MULTIWINIA);
-    }
+    // Trigger a check of the auth key
+    Authentication_RequestStatus(authKey, METASERVER_GAMETYPE_MULTIWINIA);
 
     return true;
   }

@@ -274,9 +274,6 @@ int Server::RegisterNewClient(Directory* _client, int _clientId)
   data->CreateData(NET_METASERVER_STARTTIME, static_cast<unsigned long long>(m_startTimeActual));
   data->CreateData(NET_METASERVER_RANDOM, static_cast<int>(m_random));
 
-  if (Authentication_IsDemoKey(sToC->m_authKey))
-    data->CreateData(NET_DARWINIA_CLIENTISDEMO, true);
-
   auto letter = new ServerToClientLetter();
   letter->m_data = data;
   SendLetter(letter);
@@ -455,98 +452,39 @@ void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
   if (sToC->m_spectator)
     return;
 
-  /*
-  // TODO: Remove desiredTeamId code
-    if( _desiredTeamId != -1 )                              // Specified Team ID - An AI
-    {                                                       
-        if( !m_teams.ValidIndex(_desiredTeamId) )
-        {
-            ServerTeam *team = new ServerTeam( _clientId, _teamType );
-      
-      if (m_teams.Size() <= _desiredTeamId)
-      {
-        m_teams.SetSize(_desiredTeamId+1);
-      }
+  //
+  // If we already have a local team do something different
 
-      m_teams.PutData(team, _desiredTeamId);
-        }
-    }
-    else
-  */
+  if (_teamType == TeamTypeLocalPlayer)
   {
-    //
-    // If we already have a local team do something different
-
-    if (_teamType == TeamTypeLocalPlayer)
+    for (int i = 0; i < m_teams.Size(); ++i)
     {
-      for (int i = 0; i < m_teams.Size(); ++i)
+      if (m_teams.ValidIndex(i))
       {
-        if (m_teams.ValidIndex(i))
+        ServerTeam* team = m_teams[i];
+        if (team->m_clientId == _clientId && team->m_teamType == TeamTypeLocalPlayer)
         {
-          ServerTeam* team = m_teams[i];
-          if (team->m_clientId == _clientId && team->m_teamType == TeamTypeLocalPlayer)
-          {
-            DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
-            return;
-          }
-        }
-      }
-
-      // Single player
-      if (g_app->m_clientToServer->GetServerPort() == -1)
-      {
-        int nbPlayerTeams = 0;
-        for (int i = 0; i < m_teams.Size(); ++i)
-        {
-          if (m_teams.ValidIndex(i))
-          {
-            ServerTeam* team = m_teams[i];
-            if (team->m_teamType == TeamTypeLocalPlayer || team->m_teamType == TeamTypeRemotePlayer)
-              nbPlayerTeams++;
-          }
-        }
-
-        if (nbPlayerTeams > 0)
-        {
-          // Remove the client
-          RemoveClient(_clientId, Disconnect_ServerFull);
+          DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
           return;
         }
       }
+    }
 
-      if (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers() && (g_app->GetMaxNumberofPlayers() != 0))
-      {
-        // Remove the client
-        RemoveClient(_clientId, Disconnect_ServerFull);
-        return;
-      }
-    }
-    else if (_teamType == TeamTypeCPU)
+    // Single player
+    if (g_app->m_clientToServer->GetServerPort() == -1)
     {
-      // If the server is full then reject
-      if (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers())
-        return;
-    }
-    else
-    {
-      // Check if this player is already here
+      int nbPlayerTeams = 0;
       for (int i = 0; i < m_teams.Size(); ++i)
       {
         if (m_teams.ValidIndex(i))
         {
           ServerTeam* team = m_teams[i];
-
-          if (team->m_clientId == _clientId)
-          {
-            DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
-            return;
-          }
+          if (team->m_teamType == TeamTypeLocalPlayer || team->m_teamType == TeamTypeRemotePlayer)
+            nbPlayerTeams++;
         }
       }
 
-      // If single player or the server is full then reject
-      if (g_app->m_clientToServer->GetServerPort() == -1 || (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers() && (g_app->
-        GetMaxNumberofPlayers() != 0)))
+      if (nbPlayerTeams > 0)
       {
         // Remove the client
         RemoveClient(_clientId, Disconnect_ServerFull);
@@ -554,28 +492,60 @@ void Server::RegisterNewTeam(int _clientId, int _teamType, int _desiredTeamId)
       }
     }
 
-    DEBUG_ASSERT(m_teams.NumUsed() < NUM_TEAMS);
-    auto team = new ServerTeam(_clientId, _teamType);
-    int teamId = m_teams.PutData(team);
-
-    auto letter = new ServerToClientLetter();
-
-    letter->m_data = new Directory();
-    letter->m_data->SetName(NET_DARWINIA_MESSAGE);
-    letter->m_data->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_TEAMASSIGN);
-    letter->m_data->CreateData(NET_DARWINIA_TEAMID, teamId);
-    letter->m_data->CreateData(NET_DARWINIA_TEAMTYPE, _teamType);
-    letter->m_data->CreateData(NET_DARWINIA_CLIENTID, _clientId);
-
-    if (m_clients.ValidIndex(_clientId))
+    if (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers() && (g_app->GetMaxNumberofPlayers() != 0))
     {
-      ServerToClient* client = m_clients[_clientId];
-      if (Authentication_IsDemoKey(client->m_authKey))
-        letter->m_data->CreateData(NET_DARWINIA_CLIENTISDEMO, true);
+      // Remove the client
+      RemoveClient(_clientId, Disconnect_ServerFull);
+      return;
+    }
+  }
+  else if (_teamType == TeamTypeCPU)
+  {
+    // If the server is full then reject
+    if (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers())
+      return;
+  }
+  else
+  {
+    // Check if this player is already here
+    for (int i = 0; i < m_teams.Size(); ++i)
+    {
+      if (m_teams.ValidIndex(i))
+      {
+        ServerTeam* team = m_teams[i];
+
+        if (team->m_clientId == _clientId)
+        {
+          DebugTrace("SERVER: Failed to create new team - this client already has a Team\n");
+          return;
+        }
+      }
     }
 
-    SendLetter(letter);
+    // If single player or the server is full then reject
+    if (g_app->m_clientToServer->GetServerPort() == -1 || (m_teams.NumUsed() >= g_app->GetMaxNumberofPlayers() && (g_app->
+      GetMaxNumberofPlayers() != 0)))
+    {
+      // Remove the client
+      RemoveClient(_clientId, Disconnect_ServerFull);
+      return;
+    }
   }
+
+  DEBUG_ASSERT(m_teams.NumUsed() < NUM_TEAMS);
+  auto team = new ServerTeam(_clientId, _teamType);
+  int teamId = m_teams.PutData(team);
+
+  auto letter = new ServerToClientLetter();
+
+  letter->m_data = new Directory();
+  letter->m_data->SetName(NET_DARWINIA_MESSAGE);
+  letter->m_data->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_TEAMASSIGN);
+  letter->m_data->CreateData(NET_DARWINIA_TEAMID, teamId);
+  letter->m_data->CreateData(NET_DARWINIA_TEAMTYPE, _teamType);
+  letter->m_data->CreateData(NET_DARWINIA_CLIENTID, _clientId);
+
+  SendLetter(letter);
 }
 
 Directory* Server::GetNextLetter()

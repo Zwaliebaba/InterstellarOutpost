@@ -534,14 +534,6 @@ void SoundSystem::LoadEffects()
   delete in;
 }
 
-bool SoundSystem::AreBlueprintsModified()
-{
-  // Currently broken due to mod support
-  // ie sounds_new.txt and sounds.txt coule be anywhere,
-  // you just don't know anymore :)
-  return false;
-}
-
 void SoundSystem::LoadBlueprints()
 {
 #ifdef INVOKE_CALLBACK_FROM_SOUND_THREAD
@@ -662,96 +654,6 @@ void SoundSystem::LoadBlueprints()
   delete in;
 }
 
-void SoundSystem::SaveBlueprints() { SaveBlueprints("sounds.txt"); }
-
-void SoundSystem::SaveBlueprints(const char* _filename)
-{
-#ifdef INVOKE_CALLBACK_FROM_SOUND_THREAD
-	NetLockMutex lock( m_mutex );
-#endif
-  TextFileWriter* file = g_app->m_resource->GetTextFileWriter(_filename, false);
-  // Not always possible - this may be a release version with a data.dat
-  if (!file)
-    return;
-
-  for (int i = 0; i < m_entityBlueprints.Size(); ++i)
-  {
-    DEBUG_ASSERT(m_entityBlueprints.ValidIndex(i));
-    SoundSourceBlueprint* ssb = m_entityBlueprints[i];
-
-    if (ssb->m_events.Size() > 0)
-    {
-      file->printf("# =========================================================\n");
-      file->printf("ENTITY %s\n", Entity::GetTypeName(i));
-
-      for (int j = 0; j < ssb->m_events.Size(); ++j)
-      {
-        SoundEventBlueprint* seb = ssb->m_events[j];
-        WriteSoundEvent(file, seb);
-      }
-
-      file->printf("END\n\n\n");
-    }
-  }
-
-  for (int i = 0; i < m_buildingBlueprints.Size(); ++i)
-  {
-    DEBUG_ASSERT(m_buildingBlueprints.ValidIndex(i));
-    SoundSourceBlueprint* ssb = m_buildingBlueprints[i];
-
-    if (ssb->m_events.Size() > 0)
-    {
-      file->printf("# =========================================================\n");
-      file->printf("BUILDING %s\n", Building::GetTypeName(i));
-
-      for (int j = 0; j < ssb->m_events.Size(); ++j)
-      {
-        SoundEventBlueprint* seb = ssb->m_events[j];
-        WriteSoundEvent(file, seb);
-      }
-
-      file->printf("END\n\n\n");
-    }
-  }
-
-  for (int i = 0; i < m_otherBlueprints.Size(); ++i)
-  {
-    DEBUG_ASSERT(m_otherBlueprints.ValidIndex(i));
-    SoundSourceBlueprint* ssb = m_otherBlueprints[i];
-
-    if (ssb->m_events.Size() > 0)
-    {
-      file->printf("# =========================================================\n");
-      file->printf("OTHER %s\n", SoundSourceBlueprint::GetSoundSourceName(i));
-
-      for (int j = 0; j < ssb->m_events.Size(); ++j)
-      {
-        SoundEventBlueprint* seb = ssb->m_events[j];
-        WriteSoundEvent(file, seb);
-      }
-
-      file->printf("END\n\n\n");
-    }
-  }
-
-  for (int i = 0; i < m_sampleGroups.Size(); ++i)
-  {
-    if (m_sampleGroups.ValidIndex(i))
-    {
-      SampleGroup* group = m_sampleGroups[i];
-
-      file->printf("# =========================================================\n");
-      file->printf("SAMPLEGROUP %s\n", group->m_name);
-
-      WriteSampleGroup(file, group);
-
-      file->printf("END\n\n\n");
-    }
-  }
-
-  delete file;
-}
-
 void SoundSystem::ParseSoundEvent(TextReader* _in, SoundSourceBlueprint* _source, const char* _entityName)
 {
   DebugTrace("BEGIN ParseSoundEvent: %s\n", _entityName);
@@ -855,7 +757,7 @@ void SoundSystem::ParseSoundEffect(TextReader* _in, SoundEventBlueprint* _bluepr
 
 void SoundSystem::ParseSampleGroup(TextReader* _in, SampleGroup* _group)
 {
-  DebugTrace("BEGIN ParseSampleGroup: %s\n", _group->m_name);
+  DebugTrace("BEGIN ParseSampleGroup: {}\n", _group->m_name);
   while (true)
   {
     _in->ReadLine();
@@ -867,66 +769,9 @@ void SoundSystem::ParseSampleGroup(TextReader* _in, SampleGroup* _group)
     StrToLower(sample);
     auto extensionRemoved = RemoveExtension(sample);
     _group->AddSample(extensionRemoved);
-    DebugTrace("AddSample: %s\n", extensionRemoved);
+    DebugTrace("AddSample: {}\n", extensionRemoved);
   }
-  DebugTrace("END ParseSampleGroup: %s\n", _group->m_name);
-}
-
-void SoundSystem::WriteSoundEvent(TextFileWriter* _file, SoundEventBlueprint* _event)
-{
-  DEBUG_ASSERT(_event);
-  DEBUG_ASSERT(_event->m_instance);
-
-  _file->printf(
-    "\tEVENT %-20s\n" "\t\tSOUNDNAME          %s\n" "\t\tSOURCETYPE         %d\n" "\t\tPOSITIONTYPE       %d\n"
-    "\t\tINSTANCETYPE       %d\n" "\t\tLOOPTYPE           %d\n" "\t\tTEAMMATCHTYPE      %d\n" "\t\tMINDISTANCE        %2.2f\n",
-    _event->m_eventName, _event->m_instance->m_soundName, _event->m_instance->m_sourceType, _event->m_instance->m_positionType,
-    _event->m_instance->m_instanceType, _event->m_instance->m_loopType, _event->m_instance->m_teamMatchType,
-    _event->m_instance->m_minDistance);
-
-  _event->m_instance->m_volume.Write(_file, "VOLUME", 2);
-
-  if (!_event->m_instance->m_freq.IsFixedValue(1.0f))
-    _event->m_instance->m_freq.Write(_file, "FREQUENCY", 2);
-  if (!_event->m_instance->m_attack.IsFixedValue(0.0f))
-    _event->m_instance->m_attack.Write(_file, "ATTACK", 2);
-  if (!_event->m_instance->m_sustain.IsFixedValue(0.0f))
-    _event->m_instance->m_sustain.Write(_file, "SUSTAIN", 2);
-  if (!_event->m_instance->m_release.IsFixedValue(0.0f))
-    _event->m_instance->m_release.Write(_file, "RELEASE", 2);
-  if (!_event->m_instance->m_loopDelay.IsFixedValue(0.0f))
-    _event->m_instance->m_loopDelay.Write(_file, "LOOPDELAY", 2);
-
-  for (int i = 0; i < _event->m_instance->m_dspFX.Size(); ++i)
-  {
-    DspHandle* effect = _event->m_instance->m_dspFX[i];
-    DspBlueprint* blueprint = m_filterBlueprints[effect->m_type];
-
-    _file->printf("\t\tEFFECT             %s\n", blueprint->m_name);
-    int paramIndex = 0;
-    while (true)
-    {
-      char* paramName = blueprint->GetParameter(paramIndex);
-      if (!paramName)
-        break;
-      SoundParameter* param = &effect->m_params[paramIndex];
-      param->Write(_file, paramName, 3);
-      ++paramIndex;
-    }
-    _file->printf("\t\tEND\n");
-  }
-
-  _file->printf("\tEND");
-  _file->printf("\n");
-}
-
-void SoundSystem::WriteSampleGroup(TextFileWriter* _file, SampleGroup* _group)
-{
-  for (int i = 0; i < _group->m_samples.Size(); ++i)
-  {
-    char* sample = _group->m_samples[i];
-    _file->printf("\tSAMPLE  %s\n", sample);
-  }
+  DebugTrace("END ParseSampleGroup: {}\n", _group->m_name);
 }
 
 bool SoundSystem::InitializeSound(SoundInstance* _instance)
@@ -1522,12 +1367,6 @@ int SoundInstanceCompare(const void* elem1, const void* elem2)
 
 void SoundSystem::Advance()
 {
-  if (g_app->m_requestQuit && !m_quitWithoutSave)
-  {
-    if (AreBlueprintsModified())
-      g_app->m_requestQuit = false;
-  }
-
   if (!m_channels || g_systemInfo->m_audioInfo.m_preferredDevice == -1)
     return;
 

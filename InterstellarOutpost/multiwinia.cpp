@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "multiwinia.h"
 #include "GameMenuWindow.h"
-#include "achievement_tracker.h"
 #include "app.h"
 #include "clienttoserver.h"
 #include "darwinian.h"
@@ -13,7 +12,6 @@
 #include "language_table.h"
 #include "level_file.h"
 #include "location.h"
-#include "main.h"
 #include "markersystem.h"
 #include "multiwiniazone.h"
 #include "profiler.h"
@@ -32,7 +30,6 @@
 #include "text_renderer.h"
 #include "text_stream_readers.h"
 #include "trunkport.h"
-#include "unit.h"
 
 DArray<MultiwiniaGameBlueprint*> Multiwinia::s_gameBlueprints;
 
@@ -2260,8 +2257,6 @@ void Multiwinia::AdvanceGracePeriod()
     g_app->m_soundSystem->TriggerOtherEvent(nullptr, "CountdownZeroTick", SoundSourceBlueprint::TypeMultiwiniaInterface);
     m_gracePeriodTimer = -1.0f;
     g_gameTimer.RequestSpeedChange(1.0f, 1.0f, -1.0f);
-
-    g_app->m_achievementTracker->AddVisitedLevel(g_app->m_location->m_levelFile->m_mapFilename);
   }
 
   //
@@ -4012,10 +4007,6 @@ std::string Multiwinia::GameTypeString(int _gameType)
 
 void Multiwinia::DeclareWinner(int _teamId)
 {
-  Team* t = g_app->m_location->GetMyTeam();
-  if (t)
-    g_app->m_achievementTracker->AddToTotalKills(t->m_teamKills);
-
   g_app->m_clientToServer->SendTeamScores(_teamId);
 
   if (m_winner != _teamId)
@@ -4037,43 +4028,7 @@ void Multiwinia::DeclareWinner(int _teamId)
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "YouWon", SoundSourceBlueprint::TypeMultiwiniaInterface);
     else
       g_app->m_soundSystem->TriggerOtherEvent(nullptr, "YouLost", SoundSourceBlueprint::TypeMultiwiniaInterface);
-
-    if (_teamId == g_app->m_globalWorld->m_myTeamId)
-    {
-      g_app->m_achievementTracker->AddVictoryOnLevel(g_app->m_location->m_levelFile->m_mapFilename);
-
-      CheckMasterAchievement();
-    }
   }
-}
-
-void Multiwinia::CheckMasterAchievement()
-{
-  DebugTrace("Checking master achievement\n");
-  if (!g_app->EarnedAchievement(App::DarwiniaAchievementMasterPlayer))
-  {
-    DebugTrace("Player has not yet earned MasterPlayer achievement\n");
-    if (!m_coopMode && m_winner == g_app->m_location->GetMyTeam()->m_teamId)
-    {
-      for (int i = 0; i < NUM_TEAMS; i++)
-      {
-        if (m_teams[i].m_teamType != TeamTypeCPU && m_teams[i].m_teamType != TeamTypeUnused && m_teams[i].m_teamId != g_app->
-          m_location->GetMyTeam()->m_teamId &&		// This is not us
-          (m_teams[i].m_achievementMask & VIRAL_MASTER_ACHIEVEMENT_MASK))		// This is master player
-        {
-          g_app->GiveAchievement(App::DarwiniaAchievementMasterPlayer);
-          g_app->m_achievementTracker->m_isMasterPlayer = true;
-          break;
-        }
-      }
-    }
-  }
-}
-
-void Multiwinia::CheckMentorAchievement()
-{
-  if (!g_app->m_server)
-    return;
 }
 
 void Multiwinia::ZeroScores()
@@ -4267,7 +4222,7 @@ char* MultiwiniaGameBlueprint::GetName()
   return m_name;
 }
 
-char* MultiwiniaGameBlueprint::GetDifficulty(int _type)
+const char* MultiwiniaGameBlueprint::GetDifficulty(int _type)
 {
   switch (_type)
   {

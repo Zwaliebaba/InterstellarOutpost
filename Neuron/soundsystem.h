@@ -171,11 +171,6 @@ class SoundSystem
     void ParseSoundEffect(TextReader* _in, SoundEventBlueprint* _blueprint);
     void ParseSampleGroup(TextReader* _in, SampleGroup* _group);
 
-    void WriteSoundEvent(TextFileWriter* _file, SoundEventBlueprint* _event);
-    void WriteSampleGroup(TextFileWriter* _file, SampleGroup* _group);
-
-    void SaveBlueprints(const char* _filename);
-
     int FindBestAvailableChannel();
 
     static bool SoundLibraryMainCallback(unsigned int _channel, signed short* _data, int _dataCapacity, unsigned int _numSamples,
@@ -197,8 +192,6 @@ class SoundSystem
 
     void LoadEffects();
     void LoadBlueprints();
-    void SaveBlueprints();
-    bool AreBlueprintsModified();
 
     void Advance();
 

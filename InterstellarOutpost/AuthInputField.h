@@ -104,11 +104,8 @@ class AuthInputField : public InputField
       if (strlen(authKey) >= AUTHENTICATION_KEYLEN - 1)
       {
         int authResult = Authentication_SimpleKeyCheck(authKey, METASERVER_GAMETYPE_MULTIWINIA);
-        bool demoUser = Authentication_IsDemoKey(authKey);
 
         UnicodeString authString = LANGUAGEPHRASE(Authentication_GetStatusStringLanguagePhrase(authResult));
-        if (demoUser)
-          authString = LANGUAGEPHRASE("dialog_auth_status_demo_user");
         UnicodeString wholeString = LANGUAGEPHRASE("authentication_result");
         wholeString.ReplaceStringFlag(L'S', authString);
 

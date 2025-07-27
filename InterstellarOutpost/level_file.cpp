@@ -53,31 +53,20 @@ const char* CamAnimNode::GetTransitModeName(int _modeId)
   return g_transitionModeNames[_modeId];
 }
 
-//*****************************************************************************
-// Class LevelFile
-//*****************************************************************************
-
-// ***************
-// Private Methods
-// ***************
-
 void LevelFile::ParseMissionFile(const char* _filename)
 {
   TextReader* in = nullptr;
   char fullFilename[256];
 
-  if (!g_app->m_editing)
-  {
-    // Try to load a save game first
-    sprintf(fullFilename, "%susers/%s/%s", g_app->GetProfileDirectory(), g_app->m_userProfileName, _filename);
-    if (DoesFileExist(fullFilename))
-      in = new UnicodeTextFileReader(fullFilename);
+  // Try to load a save game first
+  sprintf(fullFilename, "%susers/%s/%s", g_app->GetProfileDirectory(), g_app->m_userProfileName, _filename);
+  if (DoesFileExist(fullFilename))
+    in = new UnicodeTextFileReader(fullFilename);
 
-    if (in && !in->IsUnicode())
-    {
-      delete in;
-      in = new TextFileReader(fullFilename);
-    }
+  if (in && !in->IsUnicode())
+  {
+    delete in;
+    in = new TextFileReader(fullFilename);
   }
 
   if (!in)
@@ -449,8 +438,6 @@ void LevelFile::ParseMultiwiniaOptions(TextReader* _in)
 void LevelFile::ParseBuildings(TextReader* _in, bool _dynamic)
 {
   float loadDifficultyFactor = 1.0;
-  if (m_levelDifficulty < 0)
-    loadDifficultyFactor = 1.0 + static_cast<float>(g_app->m_difficultyLevel) / 5.0;
 
   while (_in->ReadLine())
   {
@@ -520,8 +507,6 @@ void LevelFile::ParseBuildings(TextReader* _in, bool _dynamic)
 void LevelFile::ParseInstantUnits(TextReader* _in)
 {
   float loadDifficultyFactor = 1.0;
-  if (m_levelDifficulty < 0)
-    loadDifficultyFactor = 1.0 + static_cast<float>(g_app->m_difficultyLevel) / 5.0;
 
   while (_in->ReadLine())
   {
@@ -588,7 +573,7 @@ void LevelFile::ParseInstantUnits(TextReader* _in)
       else
       {
         if (loadDifficultyFactor > 1.0)
-          iu->m_spread *= pow(1.2, g_app->m_difficultyLevel / 5.0f);
+          iu->m_spread *= pow(1.2,0.0f);
       }
     }
 
@@ -1275,12 +1260,6 @@ LevelFile::LevelFile(const char* _missionFilename, const char* _mapFilename)
   m_levelOptions[LevelOptionForceRadarTeamMatch] = 0;
   m_levelOptions[LevelOptionNoRadarControl] = 0;
 
-  // Make sure that the current game difficulty setting
-  // is consistent with the preferences (it can become inconsistent
-  // when a level is loaded that was saved with a different difficulty
-  // level to what the preferences say).	
-  g_app->UpdateDifficultyFromPreferences();
-
   if (stricmp(_missionFilename, "null") != 0)
     ParseMissionFile(m_missionFilename);
   ParseMapFile(m_mapFilename);
@@ -1788,60 +1767,56 @@ void LevelFile::ParseRunningPrograms(TextReader* _in)
 
 void LevelFile::WriteRunningPrograms(TextWriter* _out)
 {
-  if (!g_app->m_editing)
+  Team* team = g_app->m_location->GetMyTeam();
+
+  _out->printf("\nRunningPrograms_StartDefinition\n");
+  _out->printf("\t# ==========================\n");
+
+  //
+  // Engineer     count   state   numSpirits  waypointX waypointZ    (positionX positionZ health)
+  // Squaddie     count   state   weaponType  waypointX waypointZ    (positionX positionZ health)
+
+  for (int t = 0; t < team->m_taskManager->m_tasks.Size(); ++t)
   {
-    Team* team = g_app->m_location->GetMyTeam();
-
-    _out->printf("\nRunningPrograms_StartDefinition\n");
-    //_out->printf( "\t# x      y       z      size\n");
-    _out->printf("\t# ==========================\n");
-
-    //
-    // Engineer     count   state   numSpirits  waypointX waypointZ    (positionX positionZ health)
-    // Squaddie     count   state   weaponType  waypointX waypointZ    (positionX positionZ health)
-
-    for (int t = 0; t < team->m_taskManager->m_tasks.Size(); ++t)
+    Task* task = team->m_taskManager->m_tasks[t];
+    if (task->m_state == Task::StateRunning)
     {
-      Task* task = team->m_taskManager->m_tasks[t];
-      if (task->m_state == Task::StateRunning)
+      if (task->m_type == GlobalResearch::TypeEngineer)
       {
-        if (task->m_type == GlobalResearch::TypeEngineer)
+        auto engineer = static_cast<Engineer*>(g_app->m_location->GetEntitySafe(task->m_objId, Entity::TypeEngineer));
+        if (engineer)
         {
-          auto engineer = static_cast<Engineer*>(g_app->m_location->GetEntitySafe(task->m_objId, Entity::TypeEngineer));
-          if (engineer)
-          {
-            _out->printf("\t%-15s %6d %6d %6d %8.2f %8.2f %8.2f %8.2f %d\n", Entity::GetTypeName(Entity::TypeEngineer), 1,
-                         engineer->m_state, engineer->GetNumSpirits(), engineer->m_wayPoint.x, engineer->m_wayPoint.z,
-                         engineer->m_pos.x, engineer->m_pos.z, engineer->m_stats[Entity::StatHealth]);
-          }
+          _out->printf("\t%-15s %6d %6d %6d %8.2f %8.2f %8.2f %8.2f %d\n", Entity::GetTypeName(Entity::TypeEngineer), 1,
+                       engineer->m_state, engineer->GetNumSpirits(), engineer->m_wayPoint.x, engineer->m_wayPoint.z,
+                       engineer->m_pos.x, engineer->m_pos.z, engineer->m_stats[Entity::StatHealth]);
         }
+      }
 
-        if (task->m_type == GlobalResearch::TypeSquad)
+      if (task->m_type == GlobalResearch::TypeSquad)
+      {
+        auto squad = static_cast<InsertionSquad*>(g_app->m_location->GetUnit(task->m_objId));
+        if (squad && squad->m_troopType == Entity::TypeInsertionSquadie)
         {
-          auto squad = static_cast<InsertionSquad*>(g_app->m_location->GetUnit(task->m_objId));
-          if (squad && squad->m_troopType == Entity::TypeInsertionSquadie)
+          _out->printf("\t%-15s %6d %6d %6d %8.2 %8.2", Entity::GetTypeName(Entity::TypeInsertionSquadie),
+                       squad->m_entities.NumUsed(), 0, squad->m_weaponType, squad->GetWayPoint().x, squad->GetWayPoint().z);
+
+          for (int e = 0; e < squad->m_entities.Size(); ++e)
           {
-            _out->printf("\t%-15s %6d %6d %6d %8.2 %8.2", Entity::GetTypeName(Entity::TypeInsertionSquadie),
-                         squad->m_entities.NumUsed(), 0, squad->m_weaponType, squad->GetWayPoint().x, squad->GetWayPoint().z);
-
-            for (int e = 0; e < squad->m_entities.Size(); ++e)
+            if (squad->m_entities.ValidIndex(e))
             {
-              if (squad->m_entities.ValidIndex(e))
-              {
-                Entity* entity = squad->m_entities[e];
+              Entity* entity = squad->m_entities[e];
 
-                _out->printf(" %8.2 %8.2 %6d", entity->m_pos.x, entity->m_pos.z, entity->m_stats[Entity::StatHealth]);
-              }
+              _out->printf(" %8.2 %8.2 %6d", entity->m_pos.x, entity->m_pos.z, entity->m_stats[Entity::StatHealth]);
             }
-
-            _out->printf("\n");
           }
+
+          _out->printf("\n");
         }
       }
     }
-
-    _out->printf("RunningPrograms_EndDefinition\n");
   }
+
+  _out->printf("RunningPrograms_EndDefinition\n");
 }
 
 void LevelFile::ParseDifficulty(TextReader* _in)

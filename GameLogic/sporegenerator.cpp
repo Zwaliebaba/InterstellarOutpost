@@ -113,7 +113,7 @@ bool SporeGenerator::SearchForRandomPos()
   //
   // Give us a random chance we will lay some eggs anyway
 
-  if (syncfrand(100.0f) < 10.0 + 20.0 * g_app->m_difficultyLevel / 10.0)
+  if (syncfrand(100.0f) < 10.0)
   {
     m_state = StateEggLaying;
     m_targetPos.y = g_app->m_location->m_landscape.m_heightMap->GetValue(m_targetPos.x, m_targetPos.z);
@@ -268,7 +268,7 @@ bool SporeGenerator::AdvanceEggLaying()
     m_eggTimer -= SERVER_ADVANCE_PERIOD;
     if (m_eggTimer <= 0.0)
     {
-      m_eggTimer = 2.0 + syncfrand(2.0f) - 1.0 * static_cast<float>(g_app->m_difficultyLevel) / 10.0;
+      m_eggTimer = 2.0 + syncfrand(2.0f);
       Matrix34 mat(m_front, g_upVector, m_pos);
       Matrix34 eggLayMat = m_eggMarker->GetWorldMatrix(mat);
       WorldObjectId id = g_app->m_location->SpawnEntities(eggLayMat.pos, m_id.GetTeamId(), -1, TypeEgg, 1, m_vel, 0.0f);

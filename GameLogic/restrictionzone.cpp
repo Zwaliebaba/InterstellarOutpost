@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "debug_render.h"
+
 #include "text_file_writer.h"
 #include "text_stream_readers.h"
 
@@ -86,7 +86,5 @@ bool RestrictionZone::DoesShapeHit(Shape* _shape, Matrix34 _transform) { return 
 
 bool RestrictionZone::DoesRayHit(const Vector3& _rayStart, const Vector3& _rayDir, float _rayLen, Vector3* _pos, Vector3* _norm)
 {
-  if (g_app->m_editing)
-    return Building::DoesRayHit(_rayStart, _rayDir, _rayLen, _pos, _norm);
   return false;
 }

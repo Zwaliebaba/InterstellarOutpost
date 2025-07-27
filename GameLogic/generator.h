@@ -80,7 +80,6 @@ class PylonStart : public PowerBuilding
 
     void Initialize(Building* _template) override;
     bool Advance() override;
-    void RenderAlphas(float _predictionTime) override;
 
     void Read(TextReader* _in, bool _dynamic) override;
     void Write(TextWriter* _out) override;
@@ -140,9 +139,6 @@ class PowerSplitter : public PowerBuilding
     void Initialize(Building* _template) override;
 
     void TriggerSurge(float _initValue, int teamId = 255) override;
-
-    void Render(float _predictionTime) override;
-    void RenderAlphas(float _predictionTime) override;
 
     void SetBuildingLink(int _buildingId) override;
 

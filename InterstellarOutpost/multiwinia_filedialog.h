@@ -19,7 +19,7 @@ class MultiwiniaFileDialog : public GameOptionsWindow
 
     ScrollBar* m_scrollBar;
 
-    MultiwiniaFileDialog(char* name, const char* parent, const char* path = nullptr, const char* filter = nullptr,
+    MultiwiniaFileDialog(const char* name, const char* parent, const char* path = nullptr, const char* filter = nullptr,
                          bool allowMultiSelect = false);
     ~MultiwiniaFileDialog() override;
 

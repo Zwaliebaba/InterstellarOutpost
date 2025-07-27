@@ -92,6 +92,11 @@ class Vector3
       z = FromRand(_z);
     }
 
+    Vector3(XMVECTOR _v)
+      : x(XMVectorGetX(_v)),
+        y(XMVectorGetY(_v)),
+        z(XMVectorGetZ(_v)) {}
+
     void Zero() { x = y = z = 0.0; }
 
     void Set(float _x, float _y, float _z)
@@ -203,6 +208,8 @@ class Vector3
       *this *= scaler;
       return *this;
     }
+
+    XM_CALLCONV operator XMVECTOR() const { return XMVectorSet(x, y, z, 0.0f); }
 
     bool operator ==(const Vector3& b) const;		// Uses FLT_EPSILON
     bool operator !=(const Vector3& b) const;		// Uses FLT_EPSILON

@@ -57,7 +57,7 @@ void SpawnBuilding::Initialize(Building* _template)
 
 bool SpawnBuilding::IsInView()
 {
-  if (m_visibilityRadius == 0.0 || g_app->m_editing)
+  if (m_visibilityRadius == 0.0)
   {
     if (m_links.Size() == 0)
     {
@@ -549,13 +549,13 @@ bool MasterSpawnPoint::Advance()
 
 void MasterSpawnPoint::Render(float _predictionTime)
 {
-  if (m_isGlobal || g_app->m_editing)
+  if (m_isGlobal)
     SpawnBuilding::Render(_predictionTime);
 }
 
 void MasterSpawnPoint::RenderAlphas(float _predictionTime)
 {
-  if (m_isGlobal || g_app->m_editing)
+  if (m_isGlobal)
     SpawnBuilding::RenderAlphas(_predictionTime);
 }
 
@@ -894,11 +894,6 @@ bool SpawnPoint::Advance()
         else
         {
           m_spawnTimer = 2.0 + 5.0 * (1.0 - fractionOccupied);
-          // Reds spawn a bit quicker
-          if (m_id.GetTeamId() == 1)
-            m_spawnTimer -= 1.0 * (g_app->m_difficultyLevel / 10.0f);
-          else
-            m_spawnTimer -= 0.5 * (g_app->m_difficultyLevel / 10.0f);
           m_spawnTimer += syncfrand(1.0f);
         }
       }

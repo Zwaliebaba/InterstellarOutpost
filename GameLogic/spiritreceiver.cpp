@@ -719,13 +719,6 @@ bool SpiritReceiver::Advance()
 
 void SpiritReceiver::Render(float _predictionTime)
 {
-  if (g_app->m_editing)
-  {
-    m_up = g_app->m_location->m_landscape.m_normalMap->GetValue(m_pos.x, m_pos.z);
-    Vector3 right(1, 0, 0);
-    m_front = right ^ m_up;
-  }
-
   ReceiverBuilding::Render(_predictionTime);
 
   Matrix34 mat(m_front, m_up, m_pos);

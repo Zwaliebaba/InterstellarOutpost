@@ -291,11 +291,9 @@ void PrefsManager::CreateDefaultValues()
   AddLine("ControlMethod = 1");
   AddLine("MultiwiniaControlMethod = 1");
 
-  AddLine("BootLoader = firsttime");
   AddLine("UserProfile = AccessAllAreas");
   AddLine("ScreenOverscan = 0");
   AddLine("RenderSpecialLighting = 0");
-  AddLine(OTHER_DIFFICULTY " = 1");
 
   // Override the defaults above with stuff from a default preferences file
   if (g_app && g_app->m_resource)

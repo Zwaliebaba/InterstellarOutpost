@@ -26,25 +26,6 @@ class ApplyOtherButton : public GameMenuButton
 
       auto parent = static_cast<PrefsOtherWindow*>(m_parent);
 
-      g_prefsManager->SetInt(OTHER_HELPENABLED, parent->m_helpEnabled);
-
-      g_prefsManager->SetInt(OTHER_CONTROLHELPENABLED, parent->m_controlHelpEnabled);
-
-      if (g_app->m_locationId == -1)
-      {
-        // Only set the difficulty from the top level
-        // Preferences value is 1-based, m_difficultyLevel is 0-based.			
-        g_prefsManager->SetInt(OTHER_DIFFICULTY, parent->m_difficulty + 1);
-        g_app->m_difficultyLevel = parent->m_difficulty;
-      }
-
-      if (parent->m_bootLoader == 0)
-        g_prefsManager->SetString(OTHER_BOOTLOADER, "none");
-      else if (parent->m_bootLoader == 1)
-        g_prefsManager->SetString(OTHER_BOOTLOADER, "random");
-      else if (parent->m_bootLoader == 2)
-        g_prefsManager->SetString(OTHER_BOOTLOADER, "firsttime");
-
       if (g_app->m_location)
       {
         LandscapeDef* def = &g_app->m_location->m_levelFile->m_landscape;
@@ -122,9 +103,9 @@ class ApplyOtherButton : public GameMenuButton
         }
       }
 
-      if (parent->m_helpEnabled == g_prefsManager->GetInt(OTHER_HELPENABLED) && langMatch && g_prefsManager->
-        GetInt(OTHER_USEPORTFORWARDING) == parent->m_usePortForwarding && g_prefsManager->GetInt(OTHER_SERVERPORT) == parent->
-        m_serverPort && g_prefsManager->GetInt(OTHER_CLIENTPORT) == parent->m_clientPort)
+      if (langMatch && g_prefsManager->GetInt(OTHER_USEPORTFORWARDING) == parent->m_usePortForwarding && 
+        g_prefsManager->GetInt(OTHER_SERVERPORT) == parent->m_serverPort && 
+        g_prefsManager->GetInt(OTHER_CLIENTPORT) == parent->m_clientPort)
         m_inactive = true;
       else
         m_inactive = false;
@@ -143,29 +124,11 @@ PrefsOtherWindow::PrefsOtherWindow()
   SetMovable(false);
   m_resizable = false;
 
-  m_helpEnabled = g_prefsManager->GetInt(OTHER_HELPENABLED, 1);
-  m_controlHelpEnabled = g_prefsManager->GetInt(OTHER_CONTROLHELPENABLED, 1);
   m_usePortForwarding = g_prefsManager->GetInt(OTHER_USEPORTFORWARDING, 0);
   m_serverPort = g_prefsManager->GetInt(OTHER_SERVERPORT, 4000);
   m_clientPort = g_prefsManager->GetInt(OTHER_CLIENTPORT, 4001);
 
-  const char* bootloader = g_prefsManager->GetString(OTHER_BOOTLOADER, "random");
-  if (stricmp(bootloader, "none") == 0)
-    m_bootLoader = 0;
-  else if (stricmp(bootloader, "random") == 0)
-    m_bootLoader = 1;
-  else
-    m_bootLoader = 2;
-
   m_christmas = g_prefsManager->GetInt(OTHER_CHRISTMASENABLED, 1);
-  if (g_app->m_locationId == -1)
-  {
-    m_difficulty = g_prefsManager->GetInt(OTHER_DIFFICULTY, 1) - 1;
-    if (m_difficulty < 0)
-      m_difficulty = 0;
-  }
-  else
-    m_difficulty = g_app->m_difficultyLevel;
 
   m_largeMenus = g_prefsManager->GetInt(OTHER_LARGEMENUS, 0);
   m_automaticCamera = g_prefsManager->GetInt(OTHER_AUTOMATICCAM, 0);
@@ -183,7 +146,7 @@ void PrefsOtherWindow::ListAvailableLanguages()
 {
   m_languages.EmptyAndDelete();
 
-  auto fileList = g_app->m_resource->ListResources("language/", "*.*", false);
+  auto fileList = g_app->m_resource->ListResources("language\\", "*.*", false);
   for (auto lang : fileList)
   {
     auto dot = (char*)strrchr(lang.c_str(), '.');
@@ -228,13 +191,6 @@ void PrefsOtherWindow::Create()
   border = static_cast<int>(border);
   buttonH = static_cast<int>(buttonH);
 
-  auto helpEnabled = new GameMenuCheckBox();
-  helpEnabled->SetShortProperties("dialog_helpsystem", x, y += border, buttonW, buttonH, LANGUAGEPHRASE("dialog_helpsystem"));
-  helpEnabled->RegisterInt(&m_helpEnabled);
-  helpEnabled->m_fontSize = fontSize;
-  RegisterButton(helpEnabled);
-  m_buttonOrder.PutData(helpEnabled);
-
   bool networkingOptionDisabled = g_app->m_server != nullptr;
 
   auto usePortforwarding = new GameMenuCheckBox();
@@ -266,8 +222,6 @@ void PrefsOtherWindow::Create()
   RegisterButton(clientPort);
   m_buttonOrder.PutData(clientPort);
 
-  // On OS X we get the language setting directly from the OS
-#ifndef TARGET_OS_MACOSX
   auto language = new GameMenuDropDown();
   language->SetShortProperties("dialog_language", x, y += border, buttonW, buttonH, LANGUAGEPHRASE("dialog_language"));
   for (int i = 0; i < m_languages.Size(); ++i)
@@ -284,7 +238,6 @@ void PrefsOtherWindow::Create()
   language->m_fontSize = fontSize;
   RegisterButton(language);
   m_buttonOrder.PutData(language);
-#endif
 
   buttonH /= 0.65f;
   int buttonY = leftY + leftH - buttonH * 3;

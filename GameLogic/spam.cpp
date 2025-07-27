@@ -14,10 +14,9 @@
 #include "random_number.h"
 #include "resource.h"
 #include "soundsystem.h"
-#include "team.h"
 #include "virii.h"
 
-static inline float SpamReloadTime() { return SPAM_RELOADTIME - (SPAM_RELOADTIME / 2.0f) * g_app->m_difficultyLevel / 10.0; }
+static inline float SpamReloadTime() { return SPAM_RELOADTIME; }
 
 Spam::Spam()
   : Building(),

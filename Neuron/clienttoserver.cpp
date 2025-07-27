@@ -2,14 +2,12 @@
 #include "clienttoserver.h"
 #include <strstream>
 #include "GameMenuWindow.h"
-#include "achievement_tracker.h"
 #include "app.h"
 #include "armour.h"
 #include "authentication.h"
 #include "debug_utils.h"
 #include "ftp_manager.h"
 #include "game_menu.h"
-
 #include "generic.h"
 #include "global_world.h"
 #include "hi_res_time.h"
@@ -336,8 +334,6 @@ void ClientToServer::Advance()
   char authKey[256];
   Authentication_GetKey(authKey);
 
-  bool demoKey = Authentication_IsDemoKey(authKey);
-
   Directory clientProperties;
   clientProperties.CreateData(NET_METASERVER_AUTHKEY, authKey);
   clientProperties.CreateData(NET_METASERVER_GAMENAME, APP_NAME);
@@ -406,7 +402,7 @@ void ClientToServer::Advance()
     letter->CreateData(NET_METASERVER_GAMEVERSION, APP_VERSION);
     letter->CreateData(NET_DARWINIA_SYSTEMTYPE, APP_SYSTEM);
     // Add in authentication information
-    if (g_app->m_server || demoKey)
+    if (g_app->m_server)
     {
       // If it's local, let's just send the whole key
       letter->CreateData(NET_METASERVER_AUTHKEY, authKey);
@@ -1138,10 +1134,8 @@ void ClientToServer::RequestSendViralPlayerAchievements(unsigned char _teamId)
 {
   auto letter = new Directory();
 
-  unsigned char achievements = g_app->m_achievementTracker->GetViralAchievementMask();
-
   letter->CreateData(NET_DARWINIA_COMMAND, NET_DARWINIA_SET_PLAYERACHIEVEMENTS);
-  letter->CreateData(NET_DARWINIA_PLAYERACHIEVEMENTS, achievements);
+  letter->CreateData(NET_DARWINIA_PLAYERACHIEVEMENTS, 0);
   letter->CreateData(NET_DARWINIA_TEAMID, _teamId);
 
   SendLetter(letter);
@@ -1909,7 +1903,7 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
     int reason = letter->GetDataInt(NET_DARWINIA_DISCONNECT);
 
     DebugTrace("Received the disconnect message! Showing upsell\n");
-    auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
+    auto gmw = dynamic_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
 
     ClientLeave();
 
@@ -1944,16 +1938,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
       else
         gmw->m_newPage = GameMenuWindow::PageMain;
-
-#ifdef TESTBED_ENABLED
-			// We got booted out from the game so set the testbed back to main menu
-			if(g_app->GetTestBedMode() == TESTBED_ON)
-			{
-				//g_app->TestBedLogWrite("Client got a disconnected\n");
-
-				g_app->SetTestBedState(TESTBED_MAINMENU);
-			}
-#endif
     }
     return true;
   }
@@ -1970,7 +1954,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
         m_bSpectator = false;
     }
 
-    //g_app->m_location->RemoveTeam( letter->m_teamId );
     SetSyncState(clientId, true);
     return true;
   }
@@ -2007,7 +1990,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
         if (gmw)
         {
-          //gmw->m_newPage = GameMenuWindow::PageJoinGame;
           gmw->CreateErrorDialogue(LANGUAGEPHRASE("multiwinia_error_serverfull"), GameMenuWindow::PageJoinGame);
 
           return true;
@@ -2030,10 +2012,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     syncrandseed(randomSeed);
 
-#ifdef TESTBED_ENABLED
-		g_app->m_iClientRandomSeed = randomSeed;
-#endif
-
     g_app->m_multiwinia->Reset();
     ResetGameOptionVersions();
     return true;
@@ -2052,12 +2030,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     g_app->m_multiwinia->InitializeTeam(teamId, teamType, clientId);
 
-    if (letter->HasData(NET_DARWINIA_CLIENTISDEMO))
-    {
-      g_app->m_multiwinia->m_teams[teamId].m_demoPlayer = true;
-      DebugTrace("Team %d with Client %d is DEMO PLAYER\n", teamId, clientId);
-    }
-
     return true;
   }
   if (strcmp(cmd, NET_DARWINIA_SERVER_FULL) == 0)
@@ -2066,8 +2038,6 @@ bool ClientToServer::ProcessServerLetters(Directory* letter)
 
     if (clientId == m_clientId)
     {
-      //m_connectionState = StateDisconnected;
-
       auto gmw = static_cast<GameMenuWindow*>(EclGetWindow("multiwinia_mainmenu_title"));
 
       ClientLeave();
@@ -2397,7 +2367,6 @@ bool ClientToServer::ProcessServerUpdates(Directory* letter)
         // Prevent updates from being processed while the game is being loaded
         g_app->m_loadingLocation = true;
 
-        g_app->m_requestToggleEditing = false;
         g_app->m_requestedLocationId = 999;
         g_app->m_gameMode = App::GameModeMultiwinia;
         strcpy(g_app->m_requestedMission, "null");

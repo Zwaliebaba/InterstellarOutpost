@@ -11,10 +11,6 @@ class ShapeFragment;
 class Matrix34;
 class Shape;
 
-// ****************
-// Class RayPackage
-// ****************
-
 class RayPackage
 {
   public:
@@ -32,10 +28,6 @@ class RayPackage
     }
 };
 
-// *******************
-// Class SpherePackage
-// *******************
-
 class SpherePackage
 {
   public:
@@ -46,10 +38,6 @@ class SpherePackage
       : m_pos(_pos),
         m_radius(_radius) {}
 };
-
-// *****************
-// Class ShapeMarker
-// *****************
 
 class ShapeMarker
 {
@@ -65,8 +53,6 @@ class ShapeMarker
     ~ShapeMarker();
 
     Matrix34 GetWorldMatrix(const Matrix34& _rootTransform);
-
-    void WriteToFile(FILE* _out) const;
 };
 
 // ******************
@@ -153,8 +139,6 @@ class ShapeFragment
     void RegisterVertices(VertexPosCol* verts, unsigned int numVerts);
     void RegisterTriangles(ShapeTriangle* tris, unsigned int numTris);
 
-    void WriteToFile(FILE* _out) const;
-
     void Render(float _predictionTime);// Uses display list
     void RenderSlow();						// Doesn't use display list
 
@@ -197,8 +181,6 @@ class Shape
 
     void BuildDisplayList();
     void FlushDisplayList();
-
-    void WriteToFile(FILE* _out) const;
 
     void Render(float _predictionTime, const Matrix34& _transform);
 

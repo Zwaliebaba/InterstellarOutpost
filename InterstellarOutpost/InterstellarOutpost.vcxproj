@@ -1020,8 +1020,6 @@
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AchievementButton.h" />
-    <ClInclude Include="achievement_tracker.h" />
     <ClInclude Include="AdvancedOptionsModeButton.h" />
     <ClInclude Include="animatedpanel.h" />
     <ClInclude Include="AnyLevelSelectButton.h" />
@@ -1162,7 +1160,6 @@
     <ClInclude Include="water_reflection.h" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="achievement_tracker.cpp" />
     <ClCompile Include="animatedpanel.cpp" />
     <ClCompile Include="app.cpp" />
     <ClCompile Include="attract.cpp" />
