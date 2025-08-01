@@ -1,0 +1,688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Framework">
+      <UniqueIdentifier>{e9aacee0-2a64-4f12-b8ca-6d80f2150c1b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Gamelib">
+      <UniqueIdentifier>{4a349670-4957-47ba-bf79-20efd91d79e6}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ivis02">
+      <UniqueIdentifier>{b514f34b-224b-496b-bb5f-616b11e798b4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="netplay">
+      <UniqueIdentifier>{13e432d2-8034-4a30-a08d-3d6a6bf0ebcf}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="script">
+      <UniqueIdentifier>{f7f0d856-8ce7-4801-acda-8d34f757d2f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="sequence">
+      <UniqueIdentifier>{31741288-57bc-45d9-b473-22179c6f0367}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Sound">
+      <UniqueIdentifier>{25c9ff53-cd9d-444e-b9dc-0f4027998c4b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="widget">
+      <UniqueIdentifier>{b72bf4b6-dab5-4ea9-8880-756f57304f9f}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Bar.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Button.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="EditBox.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Form.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Label.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Slider.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Tip.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="Widget.c">
+      <Filter>widget</Filter>
+    </ClCompile>
+    <ClCompile Include="audio.c">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="mixer.c">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="qstrack.c">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="track.c">
+      <Filter>Sound</Filter>
+    </ClCompile>
+    <ClCompile Include="Sequence.c">
+      <Filter>sequence</Filter>
+    </ClCompile>
+    <ClCompile Include="CodePrint.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Event.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="EvntSave.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Interp.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Script.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Script_l.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Script_y.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="Stack.c">
+      <Filter>script</Filter>
+    </ClCompile>
+    <ClCompile Include="netAudio.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netcrypt.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netjoin.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netlobby.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netplay.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netprov.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netsupp.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="netusers.c">
+      <Filter>netplay</Filter>
+    </ClCompile>
+    <ClCompile Include="3dfxdyn.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="3dfxFunc.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="3dfxmode.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="3dfxtext.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="BitImage.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="bspimd.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Bug.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="d3dmode.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="d3drender.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="dx6TexMan.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Fbf.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="getdxver.cpp">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Imd.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="imdload.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Ivi.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Pcx.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieBlitFunc.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieClip.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="piedraw.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="piefunc.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieMatrix.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieMode.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="piePalette.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieState.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="pieTexture.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="rendfunc.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="rendmode.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Tex.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="texd3d.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="TextDraw.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="V4101.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="Vsr.c">
+      <Filter>ivis02</Filter>
+    </ClCompile>
+    <ClCompile Include="anim.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="animobj.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="GTime.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="hashtabl.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="parser_l.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="parser_y.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="pqueue.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="ptrlist.c">
+      <Filter>Gamelib</Filter>
+    </ClCompile>
+    <ClCompile Include="Block.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Cursor.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Dderror.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Debug.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="DXInput.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Font.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Frame.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="FrameResource.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Heap.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Image.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Input.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Mem.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Mono.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="multiWDG.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Resource.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="resource_l.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="resource_y.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Screen.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="StrRes.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="StrRes_l.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="StrRes_y.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Surface.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Treap.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="Trig.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="W95trace.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+    <ClCompile Include="wdg.c">
+      <Filter>Framework</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Bar.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Button.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="EditBox.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Form.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Label.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Slider.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Tip.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="WidgBase.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="Widget.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="WidgInt.h">
+      <Filter>widget</Filter>
+    </ClInclude>
+    <ClInclude Include="aud.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="audio.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="EAX.H">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="mixer.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="QMIXER.H">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="track.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="tracklib.h">
+      <Filter>Sound</Filter>
+    </ClInclude>
+    <ClInclude Include="sequence.h">
+      <Filter>sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="STREAMER.H">
+      <Filter>sequence</Filter>
+    </ClInclude>
+    <ClInclude Include="CodePrint.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="Event.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="EvntSave.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="Interp.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="Parse.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="Script.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="Script_y.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="stack.h">
+      <Filter>script</Filter>
+    </ClInclude>
+    <ClInclude Include="netlobby.h">
+      <Filter>netplay</Filter>
+    </ClInclude>
+    <ClInclude Include="Netplay.h">
+      <Filter>netplay</Filter>
+    </ClInclude>
+    <ClInclude Include="netprov.h">
+      <Filter>netplay</Filter>
+    </ClInclude>
+    <ClInclude Include="netsupp.h">
+      <Filter>netplay</Filter>
+    </ClInclude>
+    <ClInclude Include="3dfxFunc.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="3dfxmode.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="3dfxText.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="amd3d.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="BitImage.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="bspfunc.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="bspimd.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="bug.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dmode.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="d3drender.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="Dglide.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="dx6TexMan.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="fbf.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="geo.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="imd.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="ivi.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="ivisdef.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="ivispatch.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pcx.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieBlitFunc.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieclip.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="piedef.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="piefunc.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieMatrix.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieMode.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="piePalette.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieState.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieTexture.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="pieTypes.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="rendfunc.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="rendmode.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="tex.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="texd3d.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="TextDraw.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="v4101.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="vid.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="vsr.h">
+      <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="ani.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="anim.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="animobj.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="GTime.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="hashtabl.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="maxpidef.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="parser.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="parser_y.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="pqueue.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="priority.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="ptrlist.h">
+      <Filter>Gamelib</Filter>
+    </ClInclude>
+    <ClInclude Include="Block.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Cursor.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Dderror.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Debug.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="DXInput.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Font.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="fractions.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Frame.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="FrameInt.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="FrameResource.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Heap.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Image.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Input.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="ListMacs.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Mem.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="MemInt.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Mono.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="multiWDG.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="ResLY.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="resource_y.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Screen.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="StrRes.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="StrRes_y.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="StrResLY.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Surface.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Treap.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="TreapInt.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="Trig.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="types.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="w95trace.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+    <ClInclude Include="wdg.h">
+      <Filter>Framework</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="QMixer.lib">
+      <Filter>Sound</Filter>
+    </Library>
+    <Library Include="WINSTR.LIB">
+      <Filter>sequence</Filter>
+    </Library>
+    <Library Include="Mplayer.lib">
+      <Filter>netplay</Filter>
+    </Library>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="script.l">
+      <Filter>script</Filter>
+    </None>
+    <None Include="script.y">
+      <Filter>script</Filter>
+    </None>
+    <None Include="parser.l">
+      <Filter>Gamelib</Filter>
+    </None>
+    <None Include="parser.y">
+      <Filter>Gamelib</Filter>
+    </None>
+    <None Include="Resource.y">
+      <Filter>Framework</Filter>
+    </None>
+    <None Include="StrRes.y">
+      <Filter>Framework</Filter>
+    </None>
+    <None Include="Resource.l">
+      <Filter>Framework</Filter>
+    </None>
+    <None Include="StrRes.l">
+      <Filter>Framework</Filter>
+    </None>
+  </ItemGroup>
+</Project>
