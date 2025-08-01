@@ -1,12 +1,4 @@
-/*	
-	Temporary Warzone file for the E3 Demo.
-	Bounces the camera around and attempts to track
-	interesting stuff.
-	Alex McLean, Pumpkin Studios, EIDOS Interactive.
-	Will be called from a DEBUG key-mapping.
-*/
-// -------------------------------------------------------------------------
-
+#include "pch.h"
 #include "Frame.h"
 
 // -------------------------------------------------------------------------

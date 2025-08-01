@@ -1,3 +1,5 @@
+#include "pch.h"
+
 /*
 
 	BSP Draw routines for iVis02

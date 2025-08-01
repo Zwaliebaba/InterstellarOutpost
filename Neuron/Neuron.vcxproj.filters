@@ -114,18 +114,6 @@
     <ClCompile Include="netusers.c">
       <Filter>netplay</Filter>
     </ClCompile>
-    <ClCompile Include="3dfxdyn.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="3dfxFunc.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="3dfxmode.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="3dfxtext.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="BitImage.c">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -145,9 +133,6 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Fbf.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="getdxver.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="Imd.c">
@@ -276,9 +261,6 @@
     <ClCompile Include="multiWDG.c">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Resource.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="resource_l.c">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -306,12 +288,10 @@
     <ClCompile Include="Trig.c">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="W95trace.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="wdg.c">
       <Filter>Framework</Filter>
     </ClCompile>
+    <ClCompile Include="pch.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bar.h">
@@ -407,15 +387,6 @@
     <ClInclude Include="netsupp.h">
       <Filter>netplay</Filter>
     </ClInclude>
-    <ClInclude Include="3dfxFunc.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="3dfxmode.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="3dfxText.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="amd3d.h">
       <Filter>ivis02</Filter>
     </ClInclude>
@@ -435,9 +406,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="d3drender.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="Dglide.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="dx6TexMan.h">
@@ -641,12 +609,12 @@
     <ClInclude Include="types.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="w95trace.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="wdg.h">
       <Filter>Framework</Filter>
     </ClInclude>
+    <ClInclude Include="pch.h" />
+    <ClInclude Include="Neuron.h" />
+    <ClInclude Include="DirectXHelper.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="QMixer.lib">

@@ -1,10 +1,4 @@
-/*
- * multiWDG.c
- *
- * Handle multiple wdg files
- *
- */
-
+#include "pch.h"
 #include "Frame.h"
 #include "wdg.h"
 #include "multiWDG.h"

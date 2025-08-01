@@ -1,8 +1,4 @@
-/* 
- * netusers.c
- * functions regarding specific players
- */
-
+#include "pch.h"
 #include "frame.h"
 #include "netplay.h"
 

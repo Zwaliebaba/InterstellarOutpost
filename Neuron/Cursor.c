@@ -1,27 +1,8 @@
-/*
- * Cursor.c
- *
- * A thread based cursor implementation that allows a cursor to update faster
- * than the program framerate.
- *
- */
-
-#pragma warning (disable : 4201 4214 4115 4514)
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#include <windows.h>
-#include <ddraw.h>
-#pragma warning (default : 4201 4214 4115)
-
-/* Allow frame header files to be singly included */
-#define FRAME_LIB_INCLUDE
-
-#include "Types.h"
+#include "pch.h"
 #include "Debug.h"
 #include "Mem.h"
 #include "Surface.h"
 #include "Screen.h"
-#include "Input.h"
 #include "DDError.h"
 #include "DXInput.h"
 #include "FrameInt.h"

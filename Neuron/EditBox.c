@@ -1,18 +1,9 @@
-/*
- * EditBox.c
- *
- * Functions for the edit box widget.
- */
-
+#include "pch.h"
 #include "Frame.h"
 #include "Widget.h"
 #include "WidgInt.h"
 #include "EditBox.h"
-#include "Form.h"
 #include "Vid.h"
-#ifdef PSX
-#include "Primatives.h"
-#endif
 
 /* Pixel gap between edge of edit box and text */
 #define WEDB_XGAP	4

@@ -1,10 +1,5 @@
-/***************************************************************************/
-
-#include <limits.h>
-#include <memory.h>
-
+#include "pch.h"
 #include "frame.h"
-
 #include "hashtabl.h"
 
 extern void *	g_ElementToBeRemoved;

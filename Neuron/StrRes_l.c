@@ -1,3 +1,5 @@
+#include "pch.h"
+
 /* lex -a -p strres_ -o strres_l.c StrRes.l */
 #define YYNEWLINE 10
 #define INITIAL 0

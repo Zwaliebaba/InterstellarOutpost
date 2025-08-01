@@ -1,37 +1,7 @@
-
-
- /*******************************************************************
- *
- *    DESCRIPTION:	 Routines to handle format 4 .WDG files for PSX & PC
- *
- *    AUTHOR:		 Tim ... at first
- *
- *    HISTORY:       
- *
- *******************************************************************/
-
-/** include files **/
-
-#include <assert.h>
-
-#include "Frame.h"
+#include "pch.h"
 #include "wdg.h"
+#include "Frame.h"
 #include "MultiWDG.h"
-
-#ifdef PSX
-#include "cdpsx.h"
-#include "file_psx.h"
-#endif
-
-/** local definitions **/
-
-#ifdef PSX
-//#define	PRIMCATALOG		// define this if we want to use the primative buffer to store the wdg catalogs - frees up 29k (!)
-#else
-//#define	PRIMCATALOG		// define this if we want to use the primative buffer to store the wdg catalogs - frees up 29k (!)
-#endif
-
-
 
 #ifndef PSX_USECD
 
@@ -166,10 +136,9 @@ void WDG_GetCurrentWFRFileCatalog(UDWORD *pCatOffset, WRFINFO **ppsFileCatalog)
  */
 BOOL WDG_SetCurrentWDG(char *filename)
 {
-	DISK_FILE *pFileHandle;
-	WDG_HEADER		NewHeader;
+  WDG_HEADER		NewHeader;
 	WDG_HEADER_V5	HeaderV5;
-	UDWORD BytesRead, headersize, size;
+	UDWORD headersize, size;
 
 	if (filename==NULL)
 	{
@@ -177,7 +146,7 @@ BOOL WDG_SetCurrentWDG(char *filename)
 		CurrentWDGname[0]=0;
 		return TRUE;
 	}
-	pFileHandle=DISK_OpenFile(filename);	// tries to open the WDG on the HD (pc) or CD  (psx)
+	DISK_FILE* pFileHandle = DISK_OpenFile(filename);	// tries to open the WDG on the HD (pc) or CD  (psx)
 	if (pFileHandle==NULL)
 	{
 		DBPRINTF(("WDG_SetCurrentWDG unable to open %s\n",filename));
@@ -185,7 +154,7 @@ BOOL WDG_SetCurrentWDG(char *filename)
 	}
 
 	// okay, the file exsists (because we succsesfully opened it), now read in the WDG header
-	BytesRead=DISK_ReadPos(0,(UBYTE *)&NewHeader,sizeof(WDG_HEADER),pFileHandle);
+	UDWORD BytesRead = DISK_ReadPos(0, (UBYTE *)&NewHeader, sizeof(WDG_HEADER), pFileHandle);
 	if (BytesRead!=sizeof(WDG_HEADER))
 	{
 		DBPRINTF(("WDG_SetCurrentWDG unable to read from %s\n",filename));
@@ -260,9 +229,8 @@ static BOOL CheckCurrentWDGforWRF(char *wrfname,WDGINFO ** WRFentry)
 {
 	BOOL		FoundWRF;
 	WDGINFO		*CurrentWRF;	// Pointer to the current WRF file in the WDG
-	UDWORD		WRFHash,WRF;
 
-	WRFHash=HashStringIgnoreCase(wrfname);
+  UDWORD WRFHash = HashStringIgnoreCase(wrfname);
 
 #ifdef PRIMCATALOG
 	assert(PrimBufferCatalog);	// make sure the cache is valid
@@ -276,7 +244,7 @@ static BOOL CheckCurrentWDGforWRF(char *wrfname,WDGINFO ** WRFentry)
 	FoundWRF=FALSE;
 
 
-	for (WRF=0;WRF<NumberOfWRFfiles;WRF++)
+	for (UDWORD WRF = 0;WRF<NumberOfWRFfiles;WRF++)
 	{
 //		char t[256];
 //		sprintf(t,"wrf %d) %s %x - %x\n",WRF,wrfname,WRFHash,CurrentWRF->WRFname);
@@ -367,14 +335,12 @@ BOOL LoadWRFCatalog(WDGINFO *CurrentWRF, FILE *pFileHandle)
 
 BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 {
-	WDGINFO *CurrentWRF;	// Pointer to the current WRF file in the WDG
+  // Pointer to the current WRF file in the WDG
 //	BOOL FoundWRF;			// Have we had a match for the WRF
 	BOOL CatalogLoadedOK;
 	FILE *pFileHandle;
 	WRFINFO	*CurrentFile;  //=WRFfilesCatalog;
-	UDWORD File;
-	UDWORD pos;
-	UDWORD CurrentWRF_HeaderSize;
+  UDWORD CurrentWRF_HeaderSize;
 	char wrfentryname[32];
 	WDG_FINDWRF	sFindWRF;
 
@@ -390,7 +356,7 @@ BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 	}
 
 	// remove any preceeded directory stuff
-	pos=strlen(WRFname);
+	UDWORD pos = strlen(WRFname);
 	while (pos>0)
 	{
 		if (WRFname[pos]=='\\')
@@ -411,7 +377,7 @@ BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 		return FALSE;
 	}
 	wdgSetCurrentWDGFromFind(&sFindWRF);
-	CurrentWRF = WRFCatalog + sFindWRF.currWRFIndex;
+	WDGINFO* CurrentWRF = WRFCatalog + sFindWRF.currWRFIndex;
 
 	// if the cache has become invalid then reload it
 	//
@@ -483,7 +449,7 @@ BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 
 
 */
-	for (File=0;File<CurrentWRF->filecount;File++)
+	for (UDWORD File = 0;File<CurrentWRF->filecount;File++)
 	{
 		UDWORD FileOffset;
 
@@ -659,31 +625,15 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
 
 		return TRUE;
 	}
-	else if (CacheSize==0)
-	{
-#ifdef PSX
-		UDWORD BufferUsed;
-#endif
 
-		UBYTE *CacheStart;
-		UDWORD CacheSize;
+  if (CacheSize==0)
+  {
+    UBYTE *CacheStart = 0;
+    UDWORD CacheSize = 0;
 
-		Cache.IsCacheDataMalloced=FALSE;
+    Cache.IsCacheDataMalloced=FALSE;
 
-#ifdef PSX
-
-	// Calculate where the cache is on the playstation
-		BufferUsed=GetPrimBufferAllocatedSize();
-		DBPRINTF(("InitialiseCache - %d bytes already allocated in the primative buffer\n",BufferUsed));
-
-
-		GetPrimBufferMem(&CacheStart, &CacheSize);
-		// adjust the values by the amount allocated
-		CacheStart+=BufferUsed;
-		CacheSize-=BufferUsed;
-#endif
-
-// if we are loading the catalog data from the primative buffer add in the size and setup the pointers now
+    // if we are loading the catalog data from the primative buffer add in the size and setup the pointers now
 #ifdef	PRIMCATALOG
 
 		PrimBufferCatalog=CacheStart;
@@ -701,18 +651,18 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
 		DBPRINTF(("Catalog address = %p\n",PrimBufferCatalog));
 #endif
 
-	DBPRINTF(("\n\n\n\n\n\n\nold cache = %d\n\n\n\n",Cache.BufferSize));
-		DBPRINTF(("adjusted to %p size=%d\n",CacheStart,CacheSize));
+    DBPRINTF(("\n\n\n\n\n\n\nold cache = %d\n\n\n\n",Cache.BufferSize));
+    DBPRINTF(("adjusted to %p size=%d\n",CacheStart,CacheSize));
 
-		Cache.pBufferStart=CacheStart;
-		Cache.BufferSize=CacheSize;
-		Cache.OffsetInWDG=0;
-		Cache.IsCacheDataValid=FALSE;	// data not yet loaded
+    Cache.pBufferStart=CacheStart;
+    Cache.BufferSize=CacheSize;
+    Cache.OffsetInWDG=0;
+    Cache.IsCacheDataValid=FALSE;	// data not yet loaded
 
-		return TRUE;
-	}
+    return TRUE;
+  }
 
-	blockSuspendUsage();
+  blockSuspendUsage();
 #ifdef	PRIMCATALOG
 	if (PrimBufferCatalog==NULL)
 	{
@@ -754,8 +704,7 @@ SDWORD FILE_AmountPending(void)
 // Get a pointer to a file in the cache ... if its not in the cache then fill up the cache
 UBYTE *FILE_Retrieve(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
 {
-	UDWORD BytesRead;
-	// Check to see if the file we want is in the cache 
+  // Check to see if the file we want is in the cache 
 
 //DBPRINTF(("\n\n\n\n\n\n\nfile_ret  - cache size = %d\n\n\n\n\n\n\n\n",Cache.BufferSize));
 
@@ -784,7 +733,7 @@ UBYTE *FILE_Retrieve(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
 //		assert(filesize<=Cache.BufferSize);	// make sure that the file will fit the the cache !!!!
 
 
-		BytesRead=DISK_ReadPos(offsetInWDG,Cache.pBufferStart,Cache.BufferSize,pFileHandle);
+		UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
 
 
 		DataPendingSize=0;
@@ -814,9 +763,7 @@ UBYTE *FILE_Retrieve(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
 // load a single file into the cache buffer.  NB - this invalidates the cache
 UBYTE *FILE_RetrieveSingle(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
 {
-	UDWORD BytesRead;
-
-	BytesRead=DISK_ReadPos(offsetInWDG,Cache.pBufferStart,filesize,pFileHandle);
+  UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, filesize, pFileHandle);
 
 	if (BytesRead != filesize)
 	{
@@ -833,10 +780,7 @@ UBYTE *FILE_RetrieveSingle(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesiz
 // Get any 
 UBYTE *FILE_RetreivePending( UDWORD *SizeLoaded)
 {
-	UDWORD BytesRead;
-	FILE *pFileHandle;
-
-	*SizeLoaded=0;
+  *SizeLoaded=0;
 	if (DataPendingSize<=0) return NULL;		// nothing to do
 
 	if ((UDWORD)DataPendingSize>Cache.BufferSize)
@@ -850,14 +794,14 @@ UBYTE *FILE_RetreivePending( UDWORD *SizeLoaded)
 
 	// Now read in the catalog for the MISCDATA section
 	// If it's already loaded then we shouldn't really re-load it  ... but what the fuck it's saturday
-	pFileHandle=DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
+	FILE* pFileHandle = DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
 	if (pFileHandle==NULL)
 	{
 		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
 		return FALSE;	
 	}
 
-	BytesRead=DISK_ReadPos(DataPendingOffset,Cache.pBufferStart,Cache.BufferSize,pFileHandle);
+	UDWORD BytesRead = DISK_ReadPos(DataPendingOffset, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
 
 	DISK_Close(pFileHandle);
 
@@ -919,10 +863,9 @@ void ScanString(char *InString, UBYTE * pSoftwareFlag,SBYTE * pTexturePage)
 
 	if (strncmp(String, "page-", 5) == 0)
 	{
-		UDWORD i;
-		UDWORD Value=0;
+    UDWORD Value=0;
 
-		for(i=5; i<(SDWORD)strlen(String); i++)
+		for(UDWORD i = 5; i<(SDWORD)strlen(String); i++)
 		{
 			if (isdigit(String[i]))
 			{
@@ -1003,119 +946,25 @@ MemAllocationMode can be ...
 //BOOL loadFileFromWDG(STRING *pFileName, UBYTE **ppFileData, UDWORD *pFileSize, BOOL AllocateMem)
 BOOL loadFileFromWDGCache(WDG_FINDFILE *psFindFile, UBYTE **ppFileData, UDWORD *pFileSize, UBYTE MemAllocationMode)
 {
-	WDGINFO *CurrentWRF;
-//	BOOL FoundWRF;
-//	BOOL CatalogLoadedOK;
-//	BOOL FoundFileInWRF;
-	WRFINFO	*CurrentFile;  //=WRFfilesCatalog;
-	FILE *pFileHandle;
-//	UDWORD RequiredFileHash,File;
-	UDWORD FileOffset;
-	UBYTE *pRetreivedFile;
-	UDWORD CurrentWRF_HeaderSize;
-//	char name[32];
-//	UDWORD pos;
-
-/*	THIS IS ALL DONE BY THE MULTIWDG STUFF NOW - JOHN
-
-	if (CurrentWDGname[0]==0) return FALSE;			// no wdg open
-
-	DBPRINTF(("loadfilefromwdg = %s %d\n",pFileName,MemAllocationMode));
-
-//	prnt(1,pFileName,0,0);
-
-	// if the cache has become invalid then reload it
-	//
-	// The cache also holds the wrf/wdg catalog infomation ... this needs to be reloaded before we can continue to load a wrf
-	if ( FILE_IsCatalogValid()==FALSE)
-	{
-////#ifdef PSX
-//		prnt(1,"RELOADING CATALOG INFOMATION !! \n",0,0);
-//#endif
-		FILE_RestoreCache();
-	}
-
-
-	FoundWRF=CheckCurrentWDGforWRF("MISCDATA",&CurrentWRF);
-
-	if (FoundWRF==FALSE)
-	{
-	
-		// There is no MISCDATA section in the current WDG
-		return FALSE;
-	}
-
-
-	// Now read in the catalog for the MISCDATA section
-	// If it's already loaded then we shouldn't really re-load it  ... but what the fuck it's saturday
-	pFileHandle=DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
-	if (pFileHandle==NULL)
-	{
-		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
-		return FALSE;	
-	}
-
-	CatalogLoadedOK=LoadWRFCatalog(CurrentWRF,pFileHandle);
-	if (CatalogLoadedOK==FALSE)
-	{
-		DISK_Close(pFileHandle);
-		return FALSE;			// error ... problem loading WRF catalog
-	}
-
-
-	
-	// Generate the Hash value for the required file
-	RequiredFileHash=HashStringIgnoreCase(pFileName);
-	
-	// Now we'll just go through all the files in the MISCDATA section looking for the required file
-	FoundFileInWRF=FALSE;
-#ifdef PRIMCATALOG
-	assert(PrimBufferCatalog);	// make sure the cache is valid
-	assert(PrimBufferCatalog->Check1==CHECK1);
-	assert(PrimBufferCatalog->Check2==CHECK2);
-	CurrentFile=PrimBufferCatalog->primWRFfilesCatalog;	// Start at the begining of the catalog
-#else
-	CurrentFile=WRFfilesCatalog;	// Start at the begining of the catalog
-#endif
-
-	for (File=0;File<CurrentWRF->filecount;File++)
-	{
-		if (CurrentFile->name==RequiredFileHash)
-		{
-			FoundFileInWRF=TRUE;
-			break;
-		}
-
-		CurrentFile++;		
-	}
-
-	if (FoundFileInWRF==FALSE)
-	{
-		// The file we want is not stored in the MISCDATA section of the WDG
-		DISK_Close(pFileHandle);
-		return FALSE;
-	}
-	THIS IS ALL DONE BY THE MULTIWDG STUFF NOW - JOHN */
-
-	// get the file offset from the find file structure
-	CurrentWRF = psFindFile->psCurrCache->asWRFCatalog + psFindFile->currWRFIndex;
-	CurrentFile = psFindFile->psCurrCache->apsWRFFileCatalog[ psFindFile->currWRFIndex ] + psFindFile->currFileIndex ;
+  // get the file offset from the find file structure
+	WDGINFO* CurrentWRF = psFindFile->psCurrCache->asWRFCatalog + psFindFile->currWRFIndex;
+	WRFINFO* CurrentFile = psFindFile->psCurrCache->apsWRFFileCatalog[psFindFile->currWRFIndex] + psFindFile->currFileIndex;
 
 	// This is the size of the WRF headers the data starts directly after this
-	CurrentWRF_HeaderSize=(sizeof(WRFINFO)*CurrentWRF->filecount);
+	UDWORD CurrentWRF_HeaderSize = (sizeof(WRFINFO) * CurrentWRF->filecount);
 
-	FileOffset=CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
+	UDWORD FileOffset = CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
 
 	FILE_InvalidateCache();
 
-	pFileHandle=DISK_OpenFile(psFindFile->psCurrCache->aFileName);	// tries to open the WDG on the HD (pc) or CD  (psx)
+	FILE* pFileHandle = DISK_OpenFile(psFindFile->psCurrCache->aFileName);	// tries to open the WDG on the HD (pc) or CD  (psx)
 	if (pFileHandle==NULL)
 	{
 		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
 		return FALSE;	
 	}
 
-	pRetreivedFile=FILE_Retrieve(pFileHandle,FileOffset,CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
+	UBYTE* pRetreivedFile = FILE_Retrieve(pFileHandle, FileOffset, CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
 	
 	if (pRetreivedFile==NULL)
 	{

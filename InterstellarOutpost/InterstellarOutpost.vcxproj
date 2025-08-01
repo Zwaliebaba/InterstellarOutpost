@@ -30,7 +30,6 @@
     <ClCompile Include="audio_id.c" />
     <ClCompile Include="Bridge.c" />
     <ClCompile Include="bucket3d.c" />
-    <ClCompile Include="BuildPos.c" />
     <ClCompile Include="cdaudio.c" />
     <ClCompile Include="CDSpan.c" />
     <ClCompile Include="Cheat.c" />
@@ -45,13 +44,11 @@
     <ClCompile Include="Data.c" />
     <ClCompile Include="Design.c" />
     <ClCompile Include="Difficulty.c" />
-    <ClCompile Include="Disp2D.c" />
     <ClCompile Include="Display.c" />
     <ClCompile Include="display3d.c" />
     <ClCompile Include="drive.c" />
     <ClCompile Include="Droid.c" />
     <ClCompile Include="E3Demo.c" />
-    <ClCompile Include="Edit2D.c" />
     <ClCompile Include="Edit3D.c" />
     <ClCompile Include="Effects.c" />
     <ClCompile Include="Environ.c" />
@@ -109,6 +106,9 @@
     <ClCompile Include="oPrint.c" />
     <ClCompile Include="OptimisePath.c" />
     <ClCompile Include="Order.c" />
+    <ClCompile Include="pch.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Player.c" />
     <ClCompile Include="power.c" />
     <ClCompile Include="PowerCrypt.c" />
@@ -138,7 +138,6 @@
     <ClCompile Include="Visibility.c" />
     <ClCompile Include="WarCAM.c" />
     <ClCompile Include="warzoneConfig.c" />
-    <ClCompile Include="Water.c" />
     <ClCompile Include="WinMain.c" />
     <ClCompile Include="Wrappers.c" />
   </ItemGroup>
@@ -275,6 +274,7 @@
     <ClInclude Include="OptimisePath.h" />
     <ClInclude Include="Order.h" />
     <ClInclude Include="orderdef.h" />
+    <ClInclude Include="pch.h" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="power.h" />
     <ClInclude Include="powercrypt.h" />
@@ -328,7 +328,7 @@
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
@@ -378,11 +378,15 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
+      <AdditionalIncludeDirectories>$(SolutionDir)Neuron;$(SolutionDir)DX8\Include</AdditionalIncludeDirectories>
+      <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
     </ClCompile>
     <Link>
-      <SubSystem>Console</SubSystem>
+      <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
   </ItemDefinitionGroup>

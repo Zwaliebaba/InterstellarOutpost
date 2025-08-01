@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Order.c
  *
@@ -3518,7 +3519,7 @@ BOOL secondaryGetState(DROID *psDroid, SECONDARY_ORDER sec, SECONDARY_STATE *pSt
 }
 
 
-#ifdef DEBUG
+#ifdef _DEBUG
 STRING *secondaryPrintFactories(UDWORD state)
 {
 	SDWORD		i;

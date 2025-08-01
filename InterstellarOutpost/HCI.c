@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * HCI.c		(Human Computer Interface - thanks to Alex for the file name).
  *
@@ -2885,7 +2886,7 @@ static void intProcessOptions(UDWORD id)
 			break;
 		case IDOPT_SAVEGAME:
 			/* NO LONGER AVAILABLE HERE - 14/04/98 AB*/
-//#ifdef DEBUG	// We need this so that Keith can save maps to import into the editor. PD 13/05/98.
+//#ifdef _DEBUG	// We need this so that Keith can save maps to import into the editor. PD 13/05/98.
 //			if (saveGame())
 //			{
 //				intRemoveOptions();
@@ -6966,7 +6967,7 @@ static void _intSetStats(UDWORD id, BASE_STATS *psStats)
 }
 
 
-void intUpdateManufactureLimits(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateManufactureLimits(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_LABEL		*Label = (W_LABEL*)psWidget;
 	UDWORD MaxDroids = getMaxDroids(selectedPlayer);

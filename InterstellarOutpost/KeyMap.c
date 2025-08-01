@@ -1,3 +1,4 @@
+#include "pch.h"
 #include "Frame.h"
 #include "GTime.h"
 #include "text.h"
@@ -100,7 +101,7 @@ static BOOL	bKeyProcessing = TRUE;
 
 // ----------------------------------------------------------------------------------
 // Adding a mapped function ? add a save pointer! Thank AlexL.
-// don't bugger around with the order either. new ones go at the end! DEBUG in debug section..
+// don't bugger around with the order either. new ones go at the end! _DEBUG in debug section..
 #ifdef _WIN32
 //typedef void (*_keymapsave)(void);
 _keymapsave keyMapSaveTable[] =
@@ -192,7 +193,7 @@ _keymapsave keyMapSaveTable[] =
 	kf_SensorDisplayOn,
 	kf_SensorDisplayOff,
 
-//#ifdef DEBUG	// debug mappings only
+//#ifdef _DEBUG	// debug mappings only
 	kf_AllAvailable,
 	kf_ToggleDebugMappings,
 	kf_NewPlayerPower,
@@ -386,14 +387,14 @@ void	keyInitMappings( BOOL bForceDefaults )
 	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_LCTRL,KEY_Z,KEYMAP_PRESSED,kf_SelectAllSameType,		strresGetString(psStringRes,STR_BIND_ASIMIL));
 	//                                **********************************
 	//                                **********************************
-	//									SELECT PLAYERS - DEBUG ONLY
+	//									SELECT PLAYERS - _DEBUG ONLY
  	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE,KEY_MAXSCAN,KEYMAP_PRESSED,kf_SelectNextFactory,strresGetString(psStringRes,STR_BIND_SELFACTORY));
 	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE,KEY_MAXSCAN,KEYMAP_PRESSED,kf_SelectNextResearch,strresGetString(psStringRes,STR_BIND_SELRESEARCH));
 	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE,KEY_MAXSCAN,KEYMAP_PRESSED,kf_SelectNextPowerStation,strresGetString(psStringRes,STR_BIND_SELPOWER));
 	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE,KEY_MAXSCAN,KEYMAP_PRESSED,kf_SelectNextCyborgFactory,strresGetString(psStringRes,STR_BIND_SELCYBORG));
 	keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE,KEY_MAXSCAN,KEYMAP_PRESSED,kf_ToggleReopenBuildMenu,strresGetString(psStringRes,STR_BIND_REOPEN_BUILD));
 
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bAllowDebugMode)
 {
 #endif
@@ -431,7 +432,7 @@ if(bAllowDebugMode)
 	keyAddMapping(KEYMAP__DEBUG,KEY_LALT,KEY_F6,KEYMAP_PRESSED,kf_SelectPlayer,					"Select player  5");
 	keyAddMapping(KEYMAP__DEBUG,KEY_LALT,KEY_F7,KEYMAP_PRESSED,kf_SelectPlayer,					"Select player  6");
 	keyAddMapping(KEYMAP__DEBUG,KEY_LALT,KEY_F8,KEYMAP_PRESSED,kf_SelectPlayer,					"Select player  7");
-#ifndef DEBUG
+#ifndef _DEBUG
 }
 #endif
 		
@@ -818,7 +819,7 @@ BOOL		bKeyProcessed;
 		{
 			if(keyToProcess->status==KEYMAP__DEBUG AND bDoingDebugMappings)
 			{
-				CONPRINTF(ConsoleString,(ConsoleString,"DEBUG MAPPING : %s",keyToProcess->pName));
+				CONPRINTF(ConsoleString,(ConsoleString,"_DEBUG MAPPING : %s",keyToProcess->pName));
 			}
 		}
 	}

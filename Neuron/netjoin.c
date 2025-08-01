@@ -1,8 +1,4 @@
-/*
- * Net join.
- * join related stuff
- */ 
-
+#include "pch.h"
 #include "frame.h"
 #include "netplay.h"
 #include "netsupp.h"

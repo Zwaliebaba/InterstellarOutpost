@@ -1,13 +1,4 @@
-/*
- * Data.c
- *
- * Data loading functions used by the framework resource module
- *
- */
-
-#include <assert.h>
-
-
+#include "pch.h"
 #include "Frame.h"
 //render library
 #include "piedef.h"
@@ -873,7 +864,7 @@ BOOL dataIMDBufferLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
 #ifdef PSX
 //#define WARN_TEXT
 //#ifdef WARN_TEXT
-#ifdef DEBUG
+#ifdef _DEBUG
 		DBPRINTF(("Processing text PIE [%s]\n", GetLastResourceFilename() ));
 #endif
 //#endif
@@ -1557,7 +1548,7 @@ BOOL bufferTexPageLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
 //Hack mar8 to load	textures in order	
 /*	for(i=0;i<_TEX_INDEX;i++)
 	{	
-		if (stricmp(texfile,_TEX_PAGE[i].name) != 0)
+		if (_stricmp(texfile,_TEX_PAGE[i].name) != 0)
 		{
 			bFound = TRUE;
 			break;
@@ -1927,7 +1918,7 @@ BOOL dataScriptLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
 	// Check for binary version of script
 	if (*(UDWORD *)pBuffer=='edoc')
 	{
-#ifdef DEBUG
+#ifdef _DEBUG
 		DBPRINTF(("COMPILED SCRIPT FOUND\n"));
 #endif
 		return(dataBinaryScriptLoad(pBuffer,size,ppData));

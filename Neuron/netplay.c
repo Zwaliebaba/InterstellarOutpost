@@ -1,11 +1,4 @@
-/*
- * Netplay.c
- *
- * Alex Lee sep97-> june98
- */
-
-// ////////////////////////////////////////////////////////////////////////
-// includes
+#include "pch.h"
 #include "frame.h"
 #include "netplay.h"
 #include "netsupp.h"

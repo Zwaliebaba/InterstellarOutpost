@@ -1,11 +1,4 @@
-/*
- * Stack.c
- *
- * A stack for the script interpreter.
- */
-
-#include <stdarg.h>
-
+#include "pch.h"
 #include "Frame.h"
 #include "Interp.h"
 #include "Stack.h"

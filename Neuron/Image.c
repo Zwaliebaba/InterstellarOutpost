@@ -1,9 +1,4 @@
-/*
- * Image.c
- *
- * Routines to parse different image formats
- *
- */
+#include "pch.h"
 
 #ifdef _WIN32
 

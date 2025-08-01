@@ -1,10 +1,5 @@
-/*
- * NetAudio.c
- *
- * intra/internet audio
- */
-
-#include "dsound.h"
+#include "pch.h"
+#include <dsound.h>
 #include "frame.h"
 #include "netplay.h"
 

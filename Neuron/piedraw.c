@@ -1,12 +1,4 @@
-/***************************************************************************/
-/*
- * piedraw.c
- *
- * updated render routines for 3D coloured shaded transparency rendering
- *
- */
-/***************************************************************************/
-
+#include "pch.h"
 #include "frame.h"
 
 #include "ivisdef.h"

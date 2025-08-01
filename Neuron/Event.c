@@ -1,15 +1,8 @@
-/*
- * Event.c
- *
- * The event management system.
- */
-
-#include <stdio.h>
+#include "pch.h"
 
 // event tracing printf's
 #define DEBUG_GROUP0
 // display tested triggers
-//#define DEBUG_GROUP1
 #include "Frame.h"
 #include "Interp.h"
 #include "Script.h"
@@ -48,7 +41,7 @@ SCRIPT_CONTEXT	*psContList;
 static SDWORD			eventTraceLevel=3;
 
 // print info on trigger
-#ifdef DEBUG
+#ifdef _DEBUG
 #define DB_TRIGINF(psTrigger, level)\
 	if (eventTraceLevel >= (level)) \
 		eventPrintTriggerInfo(psTrigger)
@@ -57,7 +50,7 @@ static SDWORD			eventTraceLevel=3;
 #endif
 
 // event tracing printf
-#ifdef DEBUG
+#ifdef _DEBUG
 #define DB_TRACE(x, level) \
 	if (eventTraceLevel >= (level)) \
 		DBPRINTF(x)
@@ -115,7 +108,7 @@ BOOL eventInitialise(EVENT_INIT *psInit)
 void eventReset(void)
 {
 	ACTIVE_TRIGGER	*psCurr;
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD			count=0;
 #endif
 
@@ -124,7 +117,7 @@ void eventReset(void)
 	{
 		psCurr = psTrigList;
 		psTrigList = psTrigList->psNext;
-#ifdef DEBUG
+#ifdef _DEBUG
 		if (!psCurr->psContext->release)
 		{
 			count += 1;
@@ -138,7 +131,7 @@ void eventReset(void)
 	{
 		psCurr = psCallbackList;
 		psCallbackList = psCallbackList->psNext;
-#ifdef DEBUG
+#ifdef _DEBUG
 		if (!psCurr->psContext->release)
 		{
 			count += 1;
@@ -151,7 +144,7 @@ void eventReset(void)
 	// Now free any context's that are left
 	while (psContList)
 	{
-#ifdef DEBUG
+#ifdef _DEBUG
 		if (!psContList->release)
 		{
 			count += 1;
@@ -160,7 +153,7 @@ void eventReset(void)
 		eventRemoveContext(psContList);
 	}
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	if (count>0)
 	{
 		DBPRINTF(("eventReset: %d contexts still allocated at shutdown\n", count));
@@ -1049,7 +1042,7 @@ static BOOL eventFireTrigger(ACTIVE_TRIGGER *psTrigger)
 			return FALSE;
 		}
 	}
-#ifdef DEBUG
+#ifdef _DEBUG
 	else
 	{
 		DB_TRIGINF(psTrigger,3);

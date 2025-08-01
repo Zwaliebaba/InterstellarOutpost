@@ -1,9 +1,4 @@
-/*
- * Mono.c
- *
- * Output to the mono screen
- *
- */
+#include "pch.h"
 
 #ifdef _WIN32
 

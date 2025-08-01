@@ -1,12 +1,4 @@
-/***************************************************************************/
-/*
- * d3dTexMan.c
- *
- * directx 6 texture management system pumpkin library.
- *
- */
-/***************************************************************************/
-
+#include "pch.h"
 #include "frame.h"
 #include "piedef.h"
 #include "pieState.h"

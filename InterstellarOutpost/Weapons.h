@@ -1,13 +1,6 @@
-/*
- * Weapons.h
- *
- * Definitions for the weapons
- *
- */
-#ifndef _weapons_h
-#define _weapons_h
+#pragma once
 
-typedef struct _weapon
+typedef struct WEAPON
 {
 	UDWORD			nStat;				// The stats for the weapon type
 	UDWORD			hitPoints;
@@ -16,5 +9,4 @@ typedef struct _weapon
 	UDWORD			recoilValue;
 } WEAPON;
 
-#endif
 

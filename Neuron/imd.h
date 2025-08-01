@@ -73,7 +73,7 @@
 
 //*************************************************************************
 
-extern BOOL iV_setImagePath(char *path);
+extern BOOL iV_setImagePath(const char *path);
 extern iIMDShape *iV_IMDLoad(char *filename, iBool palkeep);
 extern iIMDShape *iV_ProcessIMD(UBYTE **ppFileData, UBYTE *FileDataEnd, UBYTE *IMDpath, UBYTE *PCXpath,iBool palkeep);
 iIMDShape *iV_ProcessBPIE(iIMDShape *, UDWORD size);

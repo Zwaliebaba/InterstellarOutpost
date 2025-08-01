@@ -1,14 +1,4 @@
-/*
- * mem.c
- *
- * Replacements for malloc and free to track memory usage.
- *
- * Also allows pointer validity checking.
- */
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "pch.h"
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
@@ -262,7 +252,7 @@ void memFree(STRING *pFileName, SDWORD LineNumber, void *pMemToFree)
 
 #ifdef PSX
 
-	#ifdef DEBUG
+	#ifdef _DEBUG
 
 		if (pFileName==NULL)
 		{

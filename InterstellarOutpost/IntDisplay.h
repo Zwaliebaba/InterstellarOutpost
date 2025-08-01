@@ -194,21 +194,21 @@ void ClearSystem0ButtonBuffer(SDWORD BufferID);
 SDWORD GetSystem0Buffer(void);
 
 // callback to update the command droid size label
-void intUpdateCommandSize(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateCommandSize(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 // callback to update the command droid experience
-void intUpdateCommandExp(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateCommandExp(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 // callback to update the command droid factories
-void intUpdateCommandFact(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateCommandFact(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
-void intUpdateProgressBar(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateProgressBar(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
-void intUpdateQuantity(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext);
 //callback to display the factory number
-extern void intAddFactoryInc(struct _widget *psWidget, struct _w_context *psContext);
+extern void intAddFactoryInc(struct _widget *psWidget, struct W_CONTEXT *psContext);
 //callback to display the production quantity number for a template
-extern void intAddProdQuantity(struct _widget *psWidget, struct _w_context *psContext);
+extern void intAddProdQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 void intDisplayPowerBar(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
@@ -250,7 +250,7 @@ void intDisplaySystemTab(struct _widget *psWidget,UDWORD TabType, UDWORD Positio
 void intDisplaySlider(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
 void intDisplayNumber(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
-void intAddLoopQuantity(struct _widget *psWidget, struct _w_context *psContext);
+void intAddLoopQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 void intDisplayEditBox(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
@@ -343,12 +343,12 @@ extern void drawRadarBlips();
 extern void intDisplayProximityBlips(struct _widget *psWidget, UDWORD xOffset, 
 					UDWORD yOffset, UDWORD *pColours);
 
-extern void intUpdateQuantitySlider(struct _widget *psWidget, struct _w_context *psContext);
+extern void intUpdateQuantitySlider(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 #ifdef PSX
-//void intUpdateReticuleButtonNoSB(struct _widget *psWidget, struct _w_context *psContext);
+//void intUpdateReticuleButtonNoSB(struct _widget *psWidget, struct W_CONTEXT *psContext);
 void intSetVibroOnID(UDWORD id);
-void intUpdateReticuleButton(struct _widget *psWidget, struct _w_context *psContext);
+void intUpdateReticuleButton(struct _widget *psWidget, struct W_CONTEXT *psContext);
 #define intUpdateReticuleButtonNoSB intUpdateReticuleButton
 #endif
 

@@ -1,9 +1,4 @@
-/*
- *  MultiMenu.c
- *  Handles the In Game MultiPlayer Screen, alliances etc...
- *  Also the selection of disk files..
- */
-
+#include "pch.h"
 #include "frame.h"
 #include "widget.h"
 
@@ -19,6 +14,7 @@
 #include "component.h"		// for disaplycomponentobj.
 #include "HCI.h"			// for wFont def.& intmode.
 //#include "intfac.h"		// for images.
+#include "Scores.h"
 #include "power.h"
 #include "loadsave.h"		// for drawbluebox
 #include "console.h"
@@ -647,7 +643,7 @@ void displayExtraGubbins(UDWORD height)
 	iV_DrawText((UCHAR*)strresGetString(psStringRes, STR_MUL_PING)     ,MULTIMENU_FORM_X+MULTIMENU_C10,MULTIMENU_FORM_Y+MULTIMENU_FONT_OSET);	
 	iV_DrawText((UCHAR*)strresGetString(psStringRes,STR_MUL_PLAY)     ,									MULTIMENU_FORM_X+MULTIMENU_C11,MULTIMENU_FORM_Y+MULTIMENU_FONT_OSET);
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	sprintf(str,"Traf:%d/%d",NETgetBytesSent(),NETgetBytesRecvd());
 	iV_DrawText((UCHAR*)str,MULTIMENU_FORM_X,MULTIMENU_FORM_Y+MULTIMENU_FORM_H);
 

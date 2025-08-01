@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Message.c		
  *
@@ -839,7 +840,7 @@ VIEWDATA *loadViewData(SBYTE *pViewMsgData, UDWORD bufferSize)
 #else
 			sscanf1(&pViewMsgData, "%d,%d,%d,%d,%d", &LocX, &LocY, &LocZ, 
 				&audioID,&proxType);
- #ifdef DEBUG
+ #ifdef _DEBUG
 			if ( ((audioID < 0) || (audioID >= ID_MAX_SOUND)) &&
 				 (audioID != NO_SOUND) )
 			{

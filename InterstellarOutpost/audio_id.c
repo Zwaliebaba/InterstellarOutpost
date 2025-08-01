@@ -1,11 +1,4 @@
-/***************************************************************************/
-/*
- * Audio_id.c
- *
- * Matches wavs to audio id enums
- */
-/***************************************************************************/
-
+#include "pch.h"
 #include "Frame.h"
 #include "audio_id.h"
 
@@ -493,7 +486,7 @@ audioID_GetIDFromStr( STRING *pWavStr, SDWORD *piID )
 
 	for ( i=0; i<ID_MAX_SOUND; i++ )
 	{
-		if ( stricmp( pWavStr, asAudioID[i].pWavStr ) == 0 )
+		if ( _stricmp( pWavStr, asAudioID[i].pWavStr ) == 0 )
 		{
 			ASSERT( (i == asAudioID[i].iID,
 				"audioID_GetIDFromStr: %s stored IDs don't match", pWavStr ) );

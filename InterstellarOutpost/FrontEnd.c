@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * FrontEnd.c
  *
@@ -77,7 +78,7 @@
 #define IMAGE_RETURN	IMAGE_7
 #define IMAGE_RETURN_HI	IMAGE_8
 extern VOID processFrontendSnap(BOOL bHideCursor);
-extern VOID intUpdateOptionSlider(struct _widget *psWidget, struct _w_context *psContext);
+extern VOID intUpdateOptionSlider(struct _widget *psWidget, struct W_CONTEXT *psContext);
 extern BOOL	DirectControl;
 extern BOOL	EnableVibration;
 extern BOOL QACheatMode;
@@ -88,7 +89,7 @@ extern BOOL bShakingPermitted;
 
 extern BOOL bSubtitles;
 
-extern VOID intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext);
+extern VOID intUpdateOptionText(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 extern CURSORSNAP InterfaceSnap;
 extern VOID ProcessCursorSnap(VOID);

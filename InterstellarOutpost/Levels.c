@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Levels.c
  *
@@ -22,7 +23,7 @@
 #include "Data.h"
 #include "MultiWDG.h"
 
-//#ifdef DEBUG
+//#ifdef _DEBUG
 #include "script.h"
 #include "ScriptTabs.h"
 //#endif
@@ -129,7 +130,7 @@ void levError(STRING *pError)
 
 	levGetErrorData(&line, &pText);
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	ASSERT((FALSE, "Level File parse error:\n%s at line %d text %s\n", pError, line, pText));
 #else
 	DBERROR(("Level File parse error:\n%s at line %d text %s\n", pError, line, pText));
@@ -1147,7 +1148,7 @@ iV_Reset(FALSE);//unload font, to avoid crash on 8th load... ajl 15/sep/99
 	}
 
 //want to test with release build too
-//#ifdef DEBUG
+//#ifdef _DEBUG
     //this enables us to to start cam2/cam3 without going via a save game and get the extra droids
     //in from the script-controlled Transporters
     if (!pSaveName AND psNewLevel->type == LDS_CAMSTART)

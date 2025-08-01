@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * LOSRoute.c
  *
@@ -266,7 +267,7 @@ BOOL fpathObstructionCallback(SDWORD x, SDWORD y, SDWORD dist)
 
 				nearPoints += 1;
 
-				// DEBUG
+				// _DEBUG
 #ifdef TEST_BED
 				psTile = mapTile(sCurrBlock.x >> TILE_SHIFT, sCurrBlock.y >> TILE_SHIFT);
 				psTile->tileInfoBits |= START;
@@ -297,7 +298,7 @@ BOOL fpathObstructionCallback(SDWORD x, SDWORD y, SDWORD dist)
 				asFarPoints[farPoints].rightDir = rightHugDir;
 				farPoints += 1;
 
-				// DEBUG
+				// _DEBUG
 #ifdef TEST_BED
 				psTile = mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT);
 				psTile->tileInfoBits |= FINISH;
@@ -625,7 +626,7 @@ SDWORD fpathHugDistance(SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy,
 	BOOL		targetVisible = FALSE;
 	BOOL		losFailed;
 	SDWORD		totalDist, currDist;
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD		lastIndex = numPoints;
 #endif
 
@@ -681,7 +682,7 @@ SDWORD fpathHugDistance(SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy,
 
 		if (losFailed)
 		{
-#ifdef DEBUG
+#ifdef _DEBUG
 			ASSERT((lastIndex != search,
 				"fpathHugDist: LOS failed for neighbouring tile"));
 			lastIndex = search;
@@ -740,7 +741,7 @@ void fpathOptimiseRoute(SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy,
 	SDWORD		cx, cy;
 	BOOL		targetVisible = FALSE;
 	BOOL		losFailed;
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD		lastIndex = *pNumPoints;
 #endif
 
@@ -800,7 +801,7 @@ void fpathOptimiseRoute(SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy,
 		// i.e. not just reached the end of the points
 		if (losFailed)
 		{
-#ifdef DEBUG
+#ifdef _DEBUG
 			ASSERT((lastIndex != search,
 				"fpathOptimiseRoute: LOS failed for neighbouring tile"));
 			lastIndex = search;

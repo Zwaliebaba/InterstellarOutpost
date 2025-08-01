@@ -1,13 +1,4 @@
-//*************************************************************************
-//*** v4101.c DDX 640x480x256
-//*
-//* V2.2 10-05-95.23-08-95.02-12-96
-//*
-//******
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "pch.h"
 #include "rendmode.h"
 #include "piemode.h"
 #include "bug.h"
@@ -15,7 +6,6 @@
 #include "pieMatrix.h" // clockwise check
 #include "pieClip.h"
 
-#ifndef PIEPSX		// was #ifdef _WIN32
 
 
 
@@ -676,7 +666,7 @@ void _line_4101(int x1, int y1, int x2, int y2, uint32 colour)
 
 	if (dy<0) {
 		dy = -dy;
-		tyinc = -WIDTH_4101;
+		tyinc = -(int)WIDTH_4101;
 	}
 
 	if (dx>dy)
@@ -744,7 +734,7 @@ void iV_StrobeLine(int x1, int y1, int x2, int y2)
 
 	if (dy<0) {
 		dy = -dy;
-		tyinc = -WIDTH_4101;
+		tyinc = -(int)WIDTH_4101;
 	}
 
 	if (dx>dy)
@@ -3754,5 +3744,3 @@ void _ttspolygon_4101(int npoints, iVertex *vrt, iTexture  *tex, int brightness)
 		}
 	}
 }
-
-#endif

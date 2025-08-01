@@ -1,6 +1,4 @@
-/* Handles cheat codes for Warzone */
-/* Alex M 19th - Jan. 1999 */
-
+#include "pch.h"
 #include "Frame.h"
 #include "Cheat.h"
 #include "Console.h"

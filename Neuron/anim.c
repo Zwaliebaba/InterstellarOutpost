@@ -1,15 +1,4 @@
-/***************************************************************************/
-/*
- * Anim.c
- *
- * Anim functions
- *
- * Gareth Jones 11/7/97
- *
- */
-/***************************************************************************/
-
-#include <string.h>
+#include "pch.h"
 
 #include "frame.h"
 #include "geo.h"
@@ -147,7 +136,7 @@ anim_Create3D( char szPieFileName[], UWORD uwStates,
 	uwFrames = 0;
 	while ( psFrames != NULL )
 	{
-#ifdef DEBUG
+#ifdef _DEBUG
 		if (psFrames==0xcdcdcdcd)
 		{
 			printf("bad pointer in Create 3D !!!!  -[%s]\n", szPieFileName);
@@ -340,7 +329,7 @@ anim_GetAnimID( char *szName )
 	/* find matching anim string in list */
 	psAnim = g_animGlobals.psAnimList;
 	while( psAnim != NULL &&
-			stricmp( psAnim->szFileName, szName ) != 0 )
+			_stricmp( psAnim->szFileName, szName ) != 0 )
 	{
 		psAnim = psAnim->psNext;
 	}

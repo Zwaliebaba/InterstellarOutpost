@@ -1,23 +1,10 @@
-/***************************************************************************/
-/*
- * pieClip.c
- *
- * clipping routines for all render modes
- *
- */
-/***************************************************************************/
-
+#include "pch.h"
 #include "pieClip.h"
 #include "frame.h"
 #include "pieDef.h"
 #include "pieState.h"
 #include "rendmode.h"
 #include "d3drender.h"
-#ifdef INC_GLIDE
-	#include "dGlide.h"
-//	#include "3dfxFunc.h"
-//	#include "3dfxText.h"
-#endif
 
 /***************************************************************************/
 /*

@@ -1,20 +1,4 @@
-/*
- * Action.c
- *
- * Functions for setting the action of a droid
- *
- */
-
-// action state printfs
-//#define DEBUG_GROUP0
-// tim's bloody printf's :-)
-//#define DEBUG_GROUP1
-// structure building printf's
-//#define DEBUG_GROUP2
-// action received printf's
-//#define DEBUG_GROUP3
-// VTOL rearming printf's
-//#define DEBUG_GROUP4
+#include "pch.h"
 #include "Frame.h"
 #include "Objects.h"
 #include "Action.h"
@@ -33,17 +17,12 @@
 #include "Drive.h"
 #include "mission.h"
 #include "audio_id.h"
-#ifdef _WIN32
 #include "multiplay.h"
-#endif
 #include "formation.h"
 #include "intdisplay.h"
 #include "fpath.h"
 #include "script.h"
 #include "scripttabs.h"
-#ifdef PSX
-#include "dcache.h"
-#endif
 
 
 /* attack run distance */

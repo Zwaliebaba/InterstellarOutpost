@@ -1,26 +1,14 @@
-/*
- * MultiOpt.c
- *
- * Alex Lee,97/98, Pumpkin Studios
- * 
- * Routines for setting the game options and starting the init process.
- */
-
+#include "pch.h"
 #include "frame.h"			// for everything
 #include "map.h"
 #include "game.h"			// for loading maps
 #include "message.h"		// for clearing messages.
-#include "winmain.h"
 #include "Display3D.h"		// for changing the viewpoint
 #include "power.h"
 #include "widget.h"
 #include "gtime.h"
 #include "NetPlay.h"
 #include "HCI.h"
-#include "config.h"			// lobby cfg.
-#include "clparse.h"
-#include "piestate.h"
-#include "dGlide.h"
 #include "component.h"
 #include "console.h"
 #include "multiplay.h"
@@ -30,17 +18,15 @@
 #include "levels.h"
 #include "multistat.h"
 #include "multiint.h"
-#include "multilimit.h"
 #include "multigifts.h"
 // ////////////////////////////////////////////////////////////////////////////
 // GUID for warzone lobby and MPATH stuff.  i hate this stuff.
 #include <INITGUID.h>
 
-//old guid {7B706E40-5A7E-11d1-94F6-006097B8260B}"
-
-DEFINE_GUID(WARZONEGUID,0x48ab0b01,0xfec0,0x11d1,0x98,0xc,0x0,0xa0,0x24,0x38,0x70,0xa8);
+DEFINE_GUID(WARZONEGUID, 0x48ab0b01, 0xfec0, 0x11d1, 0x98, 0xc, 0x0, 0xa0, 0x24, 0x38, 0x70, 0xa8);
 // also change S_WARZONEGUID in multiplay.h
 
+void loadMapPreview(void);
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Variables
@@ -161,11 +147,7 @@ void recvOptions(NETMSG *pMsg)
 	pos += sizeof(game);
 	if(strncmp((CHAR*)game.version,buildTime,8) != 0)
 	{
-		if (pie_GetRenderEngine() == ENGINE_GLIDE)
-		{
-			grSstControl(GR_CONTROL_DEACTIVATE);
-		}
-#ifndef DEBUG
+#ifndef _DEBUG
 		DBERROR(("Host is running a different version of Warzone2100."));
 #endif
 #ifdef COVERMOUNT
@@ -189,10 +171,6 @@ void recvOptions(NETMSG *pMsg)
 	pos += sizeof(checkval);
 	if(checkval != NEThashVal(NetPlay.cryptKey[0]))
 	{	
-		if (pie_GetRenderEngine() == ENGINE_GLIDE)
-		{
-			grSstControl(GR_CONTROL_DEACTIVATE);
-		}
 		DBERROR(("Host Binary is different from this one. Cheating?"));
 #ifdef COVERMOUNT
 		DBERROR(("Warzone 2100 Demo is not compatible with the release version"));
@@ -496,7 +474,7 @@ BOOL lobbyInitialise(VOID)
 	// setup the encryption key 
 
 	// hash the file to get the key.and catch out the exe patchers.
-#ifdef DEBUG
+#ifdef _DEBUG
 	NETsetKey( 0xdaf456 ,0xb72a5, 0x114d0, 0x2a17);
 #else
 	NETsetKey(NEThashFile("warzone.exe"), 0xb72a5, 0x114d0, 0x2a7);
@@ -544,8 +522,9 @@ BOOL sendLeavingMsg(VOID)
 	NETMSG m;
 	// send a leaving message, This resolves a problem with tcpip which
 	// occasionally doesn't automatically notice a player leaving.
+	uint8_t host = NetPlay.bHost;
 	NetAdd(m,0,player2dpid[selectedPlayer]);
-	NetAdd(m,4,((UBYTE)NetPlay.bHost));
+	NetAdd(m,4,NetPlay.bHost);
 	m.size = 5;
 	m.type = NET_LEAVING ;
 	NETbcast(&m,TRUE);

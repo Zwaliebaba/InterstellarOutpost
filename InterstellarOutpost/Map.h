@@ -307,7 +307,7 @@ FUNCINLINE MAPTILE *mapTile(UDWORD x, UDWORD y)
 	ASSERT((y < mapHeight,
 		"mapTile: y coordinate bigger than map height"));
 #else
-#ifdef DEBUG
+#ifdef _DEBUG
 	assert(psMapTiles);		// make sure it's not zero
 	if((x>=mapWidth) || (y>=mapHeight)) 
 	{

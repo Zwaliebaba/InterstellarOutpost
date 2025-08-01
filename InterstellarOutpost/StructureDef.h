@@ -1,11 +1,8 @@
-/*
- * StructureDef.h
- *
- * Structure definitions for structures
- *
- */
-#ifndef _structuredef_h
-#define _structuredef_h
+#pragma once
+
+#include "StatsDef.h"
+#include "Weapons.h"
+#include "AnimObj.h"
 
 #define NUM_FACTORY_MODULES	2
 #define NUM_RESEARCH_MODULES 4
@@ -62,7 +59,7 @@ REF_SAT_UPLINK,         //added for updates - AB 8/6/99
 NUM_DIFF_BUILDINGS,		//need to keep a count of how many types for IMD loading
 };
 
-typedef enum _position_type
+typedef enum POSITION_TYPE
 {
 	POS_DELIVERY,		//Delivery Points NOT wayPoints
 	POS_PROXDATA,	//proximity messages that are data generated
@@ -80,12 +77,12 @@ typedef enum _position_type
 	BOOL			selected			/*flag to indicate whether the Position 
 										is to be highlighted*/
 
-typedef struct _object_position
+typedef struct OBJECT_POSITION
 {
 	POSITION_OBJ;
 } OBJECT_POSITION;
 
-typedef struct _flag_position
+typedef struct FLAG_POSITION
 {
 	POSITION_OBJ;
 	iVector		coords;							//the world coords of the Position
@@ -98,7 +95,7 @@ typedef struct _flag_position
 	UBYTE		factoryType;					//indicates whether standard, cyborg or vtol factory
 //	UBYTE		factorySub;						//sub value. needed to order production points.
 //	UBYTE		primary;
-	struct _flag_position	*psNext;
+	struct FLAG_POSITION	*psNext;
 } FLAG_POSITION;
 
 
@@ -109,7 +106,7 @@ typedef struct _flag_position
 //only allowed one weapon per structure (more memory for Tim) 
 #define STRUCT_MAXWEAPS		1
 
-typedef enum _struct_strength
+typedef enum STRUCT_STRENGTH
 {
 	STRENGTH_SOFT,
 	STRENGTH_MEDIUM,
@@ -226,14 +223,14 @@ typedef struct _factory
 	UDWORD				timeStartHold;		/* The time the factory was put on hold*/
 	FLAG_POSITION		*psAssemblyPoint;	/* Place for the new droids to assemble at */
 	struct _formation	*psFormation;		// formation for the droids that are produced
-	struct _droid		*psCommander;	    // command droid to produce droids for (if any)
+	struct DROID		*psCommander;	    // command droid to produce droids for (if any)
     UDWORD              secondaryOrder;     // secondary order state for all units coming out of the factory
                                             // added AB 22/04/99
 	
     //these are no longer required - yipee!
 	// The group the droids produced by this factory belong to - used for Missions
 	//struct _droid_group		*psGroup;
-	//struct _droid			*psGrpNext;
+	//struct DROID			*psGrpNext;
 
 } FACTORY;
 
@@ -270,7 +267,7 @@ typedef struct REPAIR_FACILITY
 
 	// The group the droids to be repaired by this facility belong to
 	struct _droid_group		*psGroup;
-	struct _droid			*psGrpNext;
+	struct DROID			*psGrpNext;
 } REPAIR_FACILITY;
 
 typedef struct _rearm_pad
@@ -339,7 +336,6 @@ typedef struct _structure
 	FUNCTIONALITY	*pFunctionality;		/* pointer to structure that contains fields
 											   necessary for functionality */
 	/* The weapons on the structure */
-	//UWORD		numWeaps;
 	UBYTE		targetted;
 	WEAPON		asWeaps[STRUCT_MAXWEAPS];
 	BASE_OBJECT	*psTarget;
@@ -396,7 +392,7 @@ typedef struct _wallDefence_upgrade
 	UWORD			body;
 } WALLDEFENCE_UPGRADE;
 
-typedef struct _upgrade
+typedef struct UPGRADE
 {
 	UWORD		modifier;		//% to increase the stat by
 } UPGRADE;
@@ -406,5 +402,3 @@ typedef UPGRADE		PRODUCTION_UPGRADE;
 typedef UPGRADE		REPAIR_FACILITY_UPGRADE;
 typedef UPGRADE		POWER_UPGRADE;
 typedef UPGRADE		REARM_UPGRADE;
-
-#endif

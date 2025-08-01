@@ -1,7 +1,4 @@
-/***************************************************************************/
-
-#include <stdio.h>
-
+#include "pch.h"
 #include "frame.h"
 #include "gtime.h"
 #include "tracklib.h"

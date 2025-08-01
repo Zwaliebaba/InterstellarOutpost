@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * MultiInt.c
  *
@@ -75,7 +76,7 @@ extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHe
 								  UDWORD butWidth, UDWORD butHeight, UDWORD gap,
 								  DROID_TEMPLATE *psSelected, BOOL blankButton);
 
-extern BOOL plotStructurePreview(iSprite *backDropSprite,UBYTE scale,UDWORD offX,UDWORD offY);
+extern BOOL plotStructurePreview(const iSprite *backDropSprite,UBYTE scale,UDWORD offX,UDWORD offY);
 
 
 BOOL						bHosted			= FALSE;				//we have set up a game

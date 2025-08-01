@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
 	Spot FX code - will handle every miscellaneous imd render and update for temporary
 	entities except projectiles.
@@ -520,7 +521,7 @@ BOOL	bSmoke;
 		"null effect imd"));
 	*/
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	if(validatePie(group,type,asEffectsList[freeEffect].imd) == FALSE)
 	{
 		ASSERT((FALSE,"No PIE found or specified for an effect"));
@@ -535,7 +536,7 @@ BOOL	bSmoke;
 	}
 }
 
-#ifdef DEBUG
+#ifdef _DEBUG
 // ----------------------------------------------------------------------------------------
 BOOL	validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape *pie)
 {

@@ -1,12 +1,4 @@
-/* 
-	bucket3D.c - stores object render calls in a linked list renders after bucket sorting objects 
-
-				-------------------------------------------------
-				Jeremy Sallis, Pumpkin Studios, EIDOS INTERACTIVE
-				-------------------------------------------------
-*/
-
-/* Includes direct access to matrix code */
+#include "pch.h"
 #include "piedef.h"
 #include "pieState.h"
 #include "rendmode.h"

@@ -1,19 +1,9 @@
-/*
- * Trig.c
- *
- * Trig lookup tables
- *
- */
-
-/* Allow frame header files to be singly included */
-#define FRAME_LIB_INCLUDE
-
-#include <assert.h>
-#include "Types.h"
-#include "Debug.h"
-#include "Mem.h"
-#include "Fractions.h"
+#include "pch.h"
 #include "Trig.h"
+#include "Debug.h"
+#include "Fractions.h"
+#include "Mem.h"
+#include "Types.h"
 
 #define PI 3.141592654
 

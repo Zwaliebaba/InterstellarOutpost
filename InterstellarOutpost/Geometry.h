@@ -1,7 +1,9 @@
-/* Geometry.h */
+#pragma once
 
-#ifndef _geometry_h
-#define _geometry_h
+#include "Base.h"
+#include "DroidDef.h"
+#include "FeatureDef.h"
+#include "StructureDef.h"
 
 #define SIZE_SINE_TABLE		100
 #define AMPLITUDE_HEIGHT	100
@@ -24,12 +26,6 @@ extern UDWORD	getTileOwner(UDWORD	x, UDWORD y);
 extern BASE_OBJECT	*getTileOccupier(UDWORD x, UDWORD y);
 extern STRUCTURE	*getTileStructure(UDWORD x, UDWORD y);
 extern FEATURE		*getTileFeature(UDWORD x, UDWORD y);
-
-
-//extern	BOOL	bScreenShakeActive;
-//extern	UDWORD	screenShakeStarted;
-//extern	UDWORD	screenShakeLength;
-//extern	void	attemptScreenShake(void);
 
 extern	void			baseObjScreenCoords(BASE_OBJECT *baseObj, iPoint *pt);
 extern	void			WorldPointToScreen( iPoint *worldPt, iPoint *screenPt );
@@ -58,5 +54,3 @@ extern BOOL	droidOnScreen ( DROID *psDroid, SDWORD tolerance );
  */
 extern SDWORD directionDiff	( SDWORD a, SDWORD b );
 extern UDWORD	dirtySqrt	( SDWORD x1,SDWORD y1, SDWORD x2,SDWORD y2 );
-
-#endif

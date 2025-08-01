@@ -1,16 +1,11 @@
-/*
- * Form.c
- *
- * Functionality for the form widget.
- */
-
-#include "Frame.h"
-#include "Widget.h"
-#include "WidgInt.h"
+#include "pch.h"
 #include "Form.h"
+#include "Frame.h"
+#include "PiePalette.h"
 #include "Tip.h"
 #include "Vid.h"
-#include "PiePalette.h"
+#include "WidgInt.h"
+#include "Widget.h"
 
 /* The widget heaps */
 OBJ_HEAP	*psFormHeap;

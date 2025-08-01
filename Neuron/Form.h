@@ -1,11 +1,8 @@
-/*
- * Form.h
- *
- * Definitions for the form functions.
- *
- */
-#ifndef _form_h
-#define _form_h
+#pragma once
+
+#include "WidgBase.h"
+#include "WidgInt.h"
+#include "Widget.h"
 
 /* The widget heaps */
 extern OBJ_HEAP	*psFormHeap;
@@ -28,7 +25,7 @@ extern OBJ_HEAP	*psTFormHeap;
 
 
 /* The standard form */
-typedef struct _w_form
+typedef struct W_FORM
 {
 	/* The common form data */
 	FORM_BASE;
@@ -144,7 +141,9 @@ extern WIDGET *formGetAllWidgets(W_FORMGETALL *psCtrl);
 /* Get the button state of a click form */
 extern UDWORD formGetClickState(W_CLICKFORM *psForm);
 
-extern void formSetFlash(W_FORM *psWidget);
+void formSetFlash(W_FORM *psWidget);
+
+void formClearFlash(W_FORM *psWidget);
 
 /* Set the button state of a click form */
 extern void formSetClickState(W_CLICKFORM *psForm, UDWORD state);
@@ -168,6 +167,4 @@ extern void formHiLiteLost(W_FORM *psWidget, W_CONTEXT *psContext);
 extern void formDisplay(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 extern void formDisplayClickable(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 extern void formDisplayTabbed(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
-
-#endif
 

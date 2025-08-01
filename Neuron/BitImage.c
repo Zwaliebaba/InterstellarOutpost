@@ -1,7 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <math.h>
-#include <dos.h>
+#include "pch.h"
 #include "rendmode.h"
 #include "bug.h"
 #include "piePalette.h"
@@ -214,7 +211,7 @@ static BOOL LoadTextureFile(char *FileName,iSprite *pSprite,int *texPageID)
 	/* Have we already loaded this one then? */
 	while (i<_TEX_INDEX) 
 	{
-		if (stricmp(FileName,_TEX_PAGE[i].name) == 0)
+		if (_stricmp(FileName,_TEX_PAGE[i].name) == 0)
 		{
 			/* Send back 3dfx texpage number if we're on 3dfx - they're NOT the same */
 		 	if(rendSurface.usr == REND_GLIDE_3DFX)

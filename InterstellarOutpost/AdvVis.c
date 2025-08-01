@@ -1,6 +1,4 @@
-/* AdvVis.c Alex McLean */
-/* Experiment - possibly only for the faster configurations */
-/* Makes smooth transitions for terrain visibility */
+#include "pch.h"
 
 #ifdef _WIN32
 #include "frame.h"

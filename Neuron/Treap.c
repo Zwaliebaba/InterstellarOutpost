@@ -1,11 +1,4 @@
-/*
- * Treap.c
- *
- * Balanced tree implementation
- *
- */
-
-#include <string.h>
+#include "pch.h"
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
@@ -278,7 +271,7 @@ BOOL treapDel(TREAP *psTreap, UDWORD key)
 	}
 
 	// Release the node
-#ifdef DEBUG
+#ifdef _DEBUG
 	FREE(psDel->pFile);
 #endif
 	HEAP_FREE(psTreap->psNodes, psDel);

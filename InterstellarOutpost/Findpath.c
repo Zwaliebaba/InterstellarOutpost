@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * FindPath.c
  *
@@ -636,7 +637,7 @@ SDWORD		xDif,yDif;
 UDWORD		tarX,tarY;
 FRACT		fraction;
 
-#ifdef DEBUG
+#ifdef _DEBUG
 //	gameTimeStop();
 #endif
 
@@ -753,7 +754,7 @@ FRACT		fraction;
 		return(TRUE);
 	}
 
-#ifdef DEBUG
+#ifdef _DEBUG
 //	gameTimeStart();
 #endif
 

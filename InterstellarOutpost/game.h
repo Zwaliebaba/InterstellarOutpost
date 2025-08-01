@@ -111,7 +111,7 @@ so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is TRUE when we are starting a new level from the game data (i.e. WDG data not memcard on PSX)
 extern BOOL loadGameInit(STRING *pGameToLoad,BOOL GameIsLevelStart);
 
-extern BOOL loadMissionExtras(STRING *pGameToLoad, SWORD levelType);
+extern BOOL loadMissionExtras(const STRING *pGameToLoad, SWORD levelType);
 
 // load the script state given a .gam name
 extern BOOL loadScriptState(STRING *pFileName);

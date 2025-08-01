@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * fpath.c
  *
@@ -1570,7 +1571,7 @@ exit:
 	/* reset global pointer for object being routed */
 	fpathSetCurrentObject( NULL );
 
-#if defined(JOHN) && defined(DEBUG)
+#if defined(JOHN) && defined(_DEBUG)
 	{
 		MAPTILE				*psTile;
 

@@ -1,15 +1,4 @@
-
-/*
- * Frame.c
- *
- * Initialisation and shutdown for the framework library.
- *
- * Includes a basic windows message loop.
- *
- */
-
-
-
+#include "pch.h"
 
 // defines the inline functions in this module
 #define DEFINE_INLINE
@@ -586,7 +575,7 @@ static BOOL WinInitGlide(HANDLE hInstance, char *name, int width, int height, BO
 	width = GetSystemMetrics(SM_CXSCREEN);
 	height = GetSystemMetrics(SM_CYSCREEN);
 	// Initialise the window to be huge so it always covers the whole screen
-#ifdef DEBUG
+#ifdef _DEBUG
 	hWndMain = CreateWindowEx(WS_EX_APPWINDOW, "Framework", name, WS_POPUP, 0, 0, width, height, NULL, NULL, cls.hInstance, NULL);
 #else
 	hWndMain = CreateWindowEx(WS_EX_APPWINDOW | WS_EX_TOPMOST, "Framework", name, WS_POPUP, 0, 0, width, height, NULL, NULL, cls.hInstance, NULL);
@@ -1075,7 +1064,7 @@ BOOL loadFile2(STRING *pFileName, UBYTE **ppFileData, UDWORD *pFileSize, BOOL Al
 	// Not in WDG so we try to load it the old fashion way !
 	// This will never work on the final build of the PSX because we can *ONLY* load files
 	// directly from CD, i.e. from the WDG's normal fopen/fread calls will never work!
-#ifdef DEBUG
+#ifdef _DEBUG
 	DBPRINTF(("FOPEN ! %s\n",pFileName));
  #ifdef PSX_USECD
 	assert(2+2==5);		// no fopens when using CD code !!!
@@ -1438,7 +1427,7 @@ void ScanFilename(char *Fullname, int *PosOfDot, int *PosOfSlash)
 		*PosOfSlash=SlashPos;
 }
 
-#ifdef DEBUG
+#ifdef _DEBUG
 
 SDWORD PercentFunc(char *File,UDWORD Line,SDWORD a,SDWORD b)
 {

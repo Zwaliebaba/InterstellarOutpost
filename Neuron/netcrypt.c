@@ -14,7 +14,7 @@
  * but not good enough for storing files securely on harddisk. Try encryptstrength=32;
  */
 
-#include "frame.h"
+#include "pch.h"
 #include "netplay.h"
 #include "netsupp.h"
 

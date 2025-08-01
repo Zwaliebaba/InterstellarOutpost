@@ -19,10 +19,6 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="3dfxdyn.c" />
-    <ClCompile Include="3dfxFunc.c" />
-    <ClCompile Include="3dfxmode.c" />
-    <ClCompile Include="3dfxtext.c" />
     <ClCompile Include="anim.c" />
     <ClCompile Include="animobj.c" />
     <ClCompile Include="audio.c" />
@@ -48,7 +44,6 @@
     <ClCompile Include="Form.c" />
     <ClCompile Include="Frame.c" />
     <ClCompile Include="FrameResource.c" />
-    <ClCompile Include="getdxver.cpp" />
     <ClCompile Include="GTime.c" />
     <ClCompile Include="hashtabl.c" />
     <ClCompile Include="Heap.c" />
@@ -73,6 +68,9 @@
     <ClCompile Include="netusers.c" />
     <ClCompile Include="parser_l.c" />
     <ClCompile Include="parser_y.c" />
+    <ClCompile Include="pch.c">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Pcx.c" />
     <ClCompile Include="pieBlitFunc.c" />
     <ClCompile Include="pieClip.c" />
@@ -88,7 +86,6 @@
     <ClCompile Include="qstrack.c" />
     <ClCompile Include="rendfunc.c" />
     <ClCompile Include="rendmode.c" />
-    <ClCompile Include="Resource.c" />
     <ClCompile Include="resource_l.c" />
     <ClCompile Include="resource_y.c" />
     <ClCompile Include="Screen.c" />
@@ -111,14 +108,10 @@
     <ClCompile Include="Trig.c" />
     <ClCompile Include="V4101.c" />
     <ClCompile Include="Vsr.c" />
-    <ClCompile Include="W95trace.c" />
     <ClCompile Include="wdg.c" />
     <ClCompile Include="Widget.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="3dfxFunc.h" />
-    <ClInclude Include="3dfxmode.h" />
-    <ClInclude Include="3dfxText.h" />
     <ClInclude Include="amd3d.h" />
     <ClInclude Include="ani.h" />
     <ClInclude Include="anim.h" />
@@ -138,7 +131,7 @@
     <ClInclude Include="d3drender.h" />
     <ClInclude Include="Dderror.h" />
     <ClInclude Include="Debug.h" />
-    <ClInclude Include="Dglide.h" />
+    <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="dx6TexMan.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EAX.H" />
@@ -175,9 +168,11 @@
     <ClInclude Include="Netplay.h" />
     <ClInclude Include="netprov.h" />
     <ClInclude Include="netsupp.h" />
+    <ClInclude Include="Neuron.h" />
     <ClInclude Include="Parse.h" />
     <ClInclude Include="parser.h" />
     <ClInclude Include="parser_y.h" />
+    <ClInclude Include="pch.h" />
     <ClInclude Include="pcx.h" />
     <ClInclude Include="pieBlitFunc.h" />
     <ClInclude Include="pieclip.h" />
@@ -222,7 +217,6 @@
     <ClInclude Include="v4101.h" />
     <ClInclude Include="vid.h" />
     <ClInclude Include="vsr.h" />
-    <ClInclude Include="w95trace.h" />
     <ClInclude Include="wdg.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
@@ -261,7 +255,7 @@
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
     <PlatformToolset>v143</PlatformToolset>
-    <CharacterSet>Unicode</CharacterSet>
+    <CharacterSet>MultiByte</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
@@ -314,11 +308,12 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>_DEBUG;_LIB;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
-      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+      <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
       <LanguageStandard_C>stdclatest</LanguageStandard_C>
+      <AdditionalIncludeDirectories>$(SolutionDir)DX8\Include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>

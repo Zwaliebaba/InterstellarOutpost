@@ -1,9 +1,4 @@
-	/*	
-	Edit3D.c - to ultimately contain the map editing functions -
-	they are presently scattered in various files .
-	Alex McLean, Pumpkin Studios, EIDOS Interactive, 1997
-	*/
-
+#include "pch.h"
 #include "Frame.h"
 #include "Map.h"
 #include "Edit3D.h"

@@ -1,13 +1,4 @@
-/*
- * Design.c
- *
- * Functions for design screen.
- *
- */
-
-#include <stdio.h>
-#include <math.h>
-
+#include "pch.h"
 #include "Frame.h"
 #include "Widget.h"
 

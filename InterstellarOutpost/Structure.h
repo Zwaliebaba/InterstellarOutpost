@@ -213,8 +213,8 @@ through the list of structures at Home Base when on an offWorld mission map*/
 extern BOOL radarCheckForHQ(UDWORD player);
 
 // Set the command droid that factory production should go to
-//struct _command_droid;
-extern void assignFactoryCommandDroid(STRUCTURE *psStruct, struct _droid *psCommander);
+//struct COMMAND_DROID;
+extern void assignFactoryCommandDroid(STRUCTURE *psStruct, struct DROID *psCommander);
 
 // remove all factories from a command droid
 void clearCommandDroidFactory(DROID *psDroid);

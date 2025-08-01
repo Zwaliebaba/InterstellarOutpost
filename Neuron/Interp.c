@@ -1,9 +1,4 @@
-/*
- * Interp.c
- *
- * Execute the compiled version of a script
- *
- */
+#include "pch.h"
 
 /* Control the execution trace printf's */
 #define DEBUG_GROUP0
@@ -558,7 +553,7 @@ exit_with_error:
 /* Set the type equivalence table */
 void scriptSetTypeEquiv(TYPE_EQUIV *psTypeTab)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD		i;
 
 	for(i=0; psTypeTab[i].base != 0; i++)

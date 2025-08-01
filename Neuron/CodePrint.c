@@ -1,3 +1,5 @@
+#include "pch.h"
+
 #ifndef NOSCRIPT
 /*
  * CodePrint.c

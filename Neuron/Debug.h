@@ -1,77 +1,31 @@
-/***************************************************************************************
- *
- *	File : Debug.h
- *
- *  John Elliot		11/96
- *
- *	Function:	Provides a large number of macros for debugging output.
- *
- *	Comments:	The basic macros : DBPRINTF, DBMB, DBMONOPRINTF, etc are turned on if
- *				either DEBUG is defined or a MSVC Debug build is specified.  They are
- *				turned off by default and if NODEBUG is defined or a MSVC Release build
- *				is specified.  Debugging can be forced to be included on a Release build
- *				by defining FORCEDEBUG.
- *
- *				The conditional versions of these macros : DBP0 - DBP9, DBMB0 - DBMB9,
- *				DBMONOP0 - DBMONOP9, etc. are turned on by defining the appropriate
- *				macro from DEBUG_GROUP0 - DEBUG_GROUP9.
- *
- *	Global Macros:
- *			DBPRINTF(x)
- *			DBOUTPUTFILE(x)
- *			DBNOOUTPUTFILE()
- * 			DBSETOUTPUTSTRING()
- *			DBNOOUTPUTSTRING()
- *			DBMB(x)
- *			ASSERT(x)
- * 
- *			DBMONOPRINTF(x)
- * 			DBMONOCLEAR()
- *			DBMONOCLEARRECT(x,y,width,height)
- * 
- *			DBP0 - DBP9
- *			DBMB0 - DBMB9
- *			DBMONOP0 - DBMONOP9
- *			DBMONOC0 - DBMONOC9
- *			DBMONOCR0 - DBMONOCR9
- *
- ***************************************************************************************
- */
-#ifndef _debug_h
-#define _debug_h
+#pragma once
 
-//#define ALWAYS_ASSERT	// Define this to always process ASSERT even on release builds.
 
-/* Check the header files have been included from frame.h if they
- * are used outside of the framework library.
- */
-
-#include <stdio.h>
-
-#if !defined(_frame_h) && !defined(FRAME_LIB_INCLUDE)
-#error Framework header files MUST be included from Frame.h ONLY.
-#endif
-
-/* Turn on basic debugging if a MSVC debug build and NODEBUG has not been defined */
 #ifdef _DEBUG
-#ifndef NODEBUG
-#ifndef DEBUG
-#define DEBUG
-#endif
-#endif
-#endif
 
-/* Turn off debugging if a MSVC release build and FORCEDEBUG has not been defined.
-   Turn on debugging if FORCEDEBUG has been defined. */
-#ifdef _NDEBUG
-#ifndef FORCEDEBUG
-#undef DEBUG
+#undef  TRACE
+#define TRACE   OutputDebugString
+
+#undef  TRACE0
+#define TRACE0   OutputDebugString
+
+#undef  TRACE1
+#define TRACE1   OutputDebugString
+
+#undef  TRACE2
+#define TRACE2   OutputDebugString
+
+#undef  TRACE3
+#define TRACE3   OutputDebugString
+
 #else
-#ifndef DEBUG
-#define DEBUG
-#endif
-#endif
-#endif
+
+#define TRACE(x) __noop(x)
+#define TRACE0(x) __noop(x)
+#define TRACE1(x) __noop(x)
+#define TRACE2(x) __noop(x)
+
+#endif   
 
 /* Allow mono debugging to be turned on and off seperately */
 #undef MONODEBUG
@@ -82,7 +36,6 @@
 #define MONODEBUG
 #endif
 
-#include <stdarg.h>
 #include "types.h"
 
 #ifdef _WIN32
@@ -97,16 +50,16 @@
  * Function prototypes from debug.c
  *
  */
-extern void dbg_printf(SBYTE *pFormat, ...);
-extern void dbg_SetOutputFile(SBYTE *pFilename);
+extern void dbg_printf(const char *pFormat, ...);
+extern void dbg_SetOutputFile(const char *pFilename);
 extern void dbg_NoOutputFile(void);
 extern void dbg_SetOutputString(void);
 extern void dbg_NoOutputString(void);
-extern void dbg_MessageBox(SBYTE *pFormat, ...);
-extern void dbg_ErrorPosition(SBYTE *pFile, UDWORD Line);
-extern void dbg_ErrorBox(SBYTE *pFormat, ...);
-extern void dbg_AssertPosition(SBYTE *pFile, UDWORD Line);
-extern void dbg_Assert(BOOL Expression, SBYTE *pFormat, ...);
+extern void dbg_MessageBox(const char *pFormat, ...);
+extern void dbg_ErrorPosition(const char *pFile, UDWORD Line);
+extern void dbg_ErrorBox(const char *pFormat, ...);
+extern void dbg_AssertPosition(const char *pFile, UDWORD Line);
+extern void dbg_Assert(bool Expression, const char *pFormat, ...);
 
 /*****************************************************************************************
  *
@@ -143,7 +96,7 @@ extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
 extern char DBGstring[256];
 #endif
 
-#ifdef DEBUG
+#ifdef _DEBUG
 /* Debugging output required */
 
 /****************************************************************************************
@@ -525,7 +478,5 @@ extern char DBGstring[256];
 #define DBMONOCR7(x,y,w,h)
 #define DBMONOCR8(x,y,w,h)
 #define DBMONOCR9(x,y,w,h)
-
-#endif
 
 #endif

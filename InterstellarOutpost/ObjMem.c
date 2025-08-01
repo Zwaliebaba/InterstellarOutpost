@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * ObjMem.c
  *
@@ -91,7 +92,7 @@ FLAG_POSITION	*apsFlagPosLists[MAX_PLAYERS];
 BASE_OBJECT		*psDestroyedObj=NULL;
 
 
-#if defined(DEBUG) && defined(_WIN32)
+#if defined(_DEBUG) && defined(_WIN32)
 // store a record of units that recently died
 typedef struct _morgue
 {
@@ -398,7 +399,7 @@ void objmemUpdate(void)
 	}
 
 // turn off the list integrity check for all builds
-//#ifdef DEBUG
+//#ifdef _DEBUG
 #if 0
 #define DESTROY(list, del, type) \
 	_DESTROY(list, del, type); \
@@ -698,7 +699,7 @@ void freeAllFlagPositions(void)
 }
 
 
-#ifdef DEBUG
+#ifdef _DEBUG
 // check all flag positions for duplicate delivery points
 void checkFactoryFlags(void)
 {

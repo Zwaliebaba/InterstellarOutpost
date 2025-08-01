@@ -1,11 +1,4 @@
-/*
- * StrRes.c
- *
- * String storage an manipulation functions
- *
- */
-
-#include <string.h>
+#include "pch.h"
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
@@ -45,7 +38,7 @@ static BOOL strresAllocBlock(STR_BLOCK **ppsBlock, UDWORD size)
 	}
 	memset((*ppsBlock)->apStrings, 0, sizeof(STRING *) * size);
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	(*ppsBlock)->aUsage = MALLOC(sizeof(UDWORD) * size);
 	memset((*ppsBlock)->aUsage, 0, sizeof(UDWORD) * size);
 #endif
@@ -145,7 +138,7 @@ void strresDestroy(STR_RES *psRes)
 			{
 				FREE(psBlock->apStrings[i - psBlock->idStart]);
 			}
-#ifdef DEBUG
+#ifdef _DEBUG
 			else if (i < psRes->nextID)
 			{
 				DBPRINTF(("strresDestroy: No string loaded for id %d\n", i));
@@ -154,7 +147,7 @@ void strresDestroy(STR_RES *psRes)
 		}
 		psNext = psBlock->psNext;
 		FREE(psBlock->apStrings);
-#ifdef DEBUG
+#ifdef _DEBUG
 		FREE(psBlock->aUsage);
 #endif
 		FREE(psBlock);
@@ -339,7 +332,7 @@ STRING *strresGetString(STR_RES *psRes, UDWORD id)
 	ASSERT((psBlock->apStrings[id - psBlock->idStart] != NULL,
 		"strresGetString: String not found"));
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	psBlock->aUsage[id - psBlock->idStart] += 1;
 #endif
 

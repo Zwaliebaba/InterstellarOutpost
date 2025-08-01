@@ -18,7 +18,7 @@
 #include "Heap.h"
 
 /* Turn on and off the treap debugging */
-#ifdef DEBUG
+#ifdef _DEBUG
 #define DEBUG_TREAP TRUE
 #else
 #define DEBUG_TREAP FALSE

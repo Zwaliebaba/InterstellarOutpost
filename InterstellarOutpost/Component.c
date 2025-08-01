@@ -1,15 +1,8 @@
-/*	
-	Component.c
-	Draws component objects - oh yes indeed.
-	Alex M, Pumpkin Studios, EIDOS Interactive, 1997. 
-	
-*/
-
+#include "pch.h"
 #include "Frame.h"
 #include "Base.h"
 #include "Droid.h"
 #include "action.h"
-#include "order.h"
 #include "Component.h"
 #include "ivisdef.h" //ivis matrix code
 #include "geo.h" //ivis matrix code
@@ -29,9 +22,7 @@
 #endif
 
 #include "Stats.h"
-#ifdef _WIN32
 #include "PieMode.h"
-#endif
 #include "Objects.h"
 #include "Display.h"
 #include "Geometry.h"
@@ -42,34 +33,14 @@
 #include "MiscImd.h"
 #include "Effects.h"
 #include "E3Demo.h"
+#include "Loop.h"
 #include "Transporter.h"
 #include "Projectile.h"
-#ifdef PSX
-#include "drawimd_psx.h"
-#include "primatives.h"
-#include <inline_c.h>
-#include <gtemac.h>
-
-extern void psxPushMatrix(void);
-extern void psxPopMatrix(void);
-extern void psxSaveMatrix(void);
-extern void psxRestoreMatrix(void);
-extern void psxiV_MatrixBegin(void);
-extern void psxiV_ITRANSLATE(SDWORD x, SDWORD y, SDWORD z);
-extern void psxiV_MatrixRotateZ(SWORD IVISangle );
-extern void psxiV_MatrixRotateX(SWORD angle );
-extern void psxiV_MatrixRotateY(SWORD angle );
-extern void psxiV_RotateZMatrix(SWORD angle );
-extern void psxiV_RotateXMatrix(SWORD angle );
-extern void psxiV_RotateYMatrix(SWORD angle );
-extern void psxiV_TRANSLATE(SDWORD x, SDWORD y, SDWORD z);
-
-UWORD SelectedThisFrame;
-
-#endif
+#include "bspfunc.h"
 
 void unsetMatrix(void);
 void setMatrix(iVector *Position,iVector *Rotation,iVector *CameraPos,BOOL RotXYZ);
+void SetBSPObjectRot(SDWORD Yaw, SDWORD Pitch);
 
 #define MAX_GROUP_SIZE	10
 
@@ -136,8 +107,7 @@ UBYTE getPlayerColour(UDWORD pl)
 
 void initPlayerColours(void)
 {
-	UBYTE i;
-	for(i=0;i<MAX_PLAYERS;i++)
+  for(UBYTE i = 0;i<MAX_PLAYERS;i++)
 	{
 		PlayerColour[i] = i;
 	}
@@ -293,9 +263,8 @@ UDWORD getComponentRadius(BASE_STATS *psComponent)
 {
 	iIMDShape *ComponentIMD = NULL;
 	iIMDShape *MountIMD = NULL;
-	SDWORD compID;
 
-	compID = StatIsComponent(psComponent);
+  SDWORD compID = StatIsComponent(psComponent);
 	if (compID > 0)	{
 		StatGetComponentIMD(psComponent, compID,&ComponentIMD, &MountIMD);
 //		ComponentIMD = StatGetComponentIMD(psComponent, compID);
@@ -343,10 +312,9 @@ UDWORD getResearchRadius(BASE_STATS *Stat)
 //#ifdef _WIN32
 UDWORD getStructureSize(STRUCTURE *psStructure)
 {
-	UDWORD size;
-	//radius based on base plate size
+  //radius based on base plate size
 
-	size = psStructure->pStructureType->baseWidth;
+	UDWORD size = psStructure->pStructureType->baseWidth;
 	if (psStructure->pStructureType->baseBreadth > size)
 	{
 		size = psStructure->pStructureType->baseBreadth;
@@ -356,10 +324,9 @@ UDWORD getStructureSize(STRUCTURE *psStructure)
 //#else
 UDWORD getStructureRadius(STRUCTURE *psStructure)
 {
-	iIMDShape *baseImd;
-	SDWORD Radius = GetRadius(psStructure->sDisplay.imd);
+  SDWORD Radius = GetRadius(psStructure->sDisplay.imd);
 
-	baseImd = psStructure->pStructureType->pBaseIMD;
+	iIMDShape* baseImd = psStructure->pStructureType->pBaseIMD;
 	if(baseImd!=NULL) {
 		if(GetRadius(baseImd) > Radius) {
 			Radius = GetRadius(baseImd);
@@ -374,10 +341,9 @@ UDWORD getStructureRadius(STRUCTURE *psStructure)
 //#ifdef _WIN32
 UDWORD getStructureStatSize(STRUCTURE_STATS *Stats)
 {
-	UDWORD size;
-	//radius based on base plate size
+  //radius based on base plate size
 
-	size = Stats->baseWidth;
+	UDWORD size = Stats->baseWidth;
 	if (Stats->baseBreadth > size)
 	{
 		size = Stats->baseBreadth;
@@ -387,12 +353,11 @@ UDWORD getStructureStatSize(STRUCTURE_STATS *Stats)
 //#else
 UDWORD getStructureStatRadius(STRUCTURE_STATS *Stats,UDWORD Player)
 {
-	iIMDShape *baseImd;
-	SDWORD Radius = GetRadius(Stats->pIMD);
+  SDWORD Radius = GetRadius(Stats->pIMD);
 
 	UNUSEDPARAMETER(Player);
 
-	baseImd = Stats->pBaseIMD;
+	iIMDShape* baseImd = Stats->pBaseIMD;
 	if(baseImd!=NULL) {
 		if(GetRadius(baseImd) > Radius) {
 			Radius = GetRadius(baseImd);
@@ -560,8 +525,7 @@ void displayStructureStatButton(STRUCTURE_STATS *Stats,UDWORD Player,
 						     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale)
 {
 #ifdef _WIN32
-	iIMDShape		*baseImd,*strImd,*mountImd,*weaponImd;
-	iVector TmpCamPos = {0,0,0};
+  iVector TmpCamPos = {0,0,0};
 	//UDWORD			nWeaponStat;
 
 	UNUSEDPARAMETER(Player);
@@ -579,7 +543,7 @@ void displayStructureStatButton(STRUCTURE_STATS *Stats,UDWORD Player,
 	scaleMatrix(scale);
 
 	/* Draw the building's base first */
-	baseImd = Stats->pBaseIMD;
+	iIMDShape* baseImd = Stats->pBaseIMD;
 
 	if(baseImd!=NULL) {
 		pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);// ajl changed 0 to selectedPlayer
@@ -589,9 +553,9 @@ void displayStructureStatButton(STRUCTURE_STATS *Stats,UDWORD Player,
 	//and draw the turret
 	if(Stats->pIMD->nconnectors)
 	{
-		weaponImd = NULL;//weapon is gun ecm or sensor
-		mountImd = NULL;
-		strImd = Stats->pIMD;
+		iIMDShape* weaponImd = NULL;//weapon is gun ecm or sensor
+		iIMDShape* mountImd = NULL;
+		iIMDShape* strImd = Stats->pIMD;
 		//get an imd to draw on the connector priority is weapon, ECM, sensor
 		//check for weapon
 		//if (Stats->numWeaps > 0)
@@ -895,25 +859,17 @@ void displayComponentButtonObject(DROID *psDroid,
 /* Assumes matrix context is already set */
 void displayComponentObject(BASE_OBJECT *psObj)
 {
-DROID		*psDroid;
-//iIMDShape	*psShape;
+  //iIMDShape	*psShape;
 iVector		position,rotation,mountRotation;	//,null;
 //iPoint		screenCoords;
 //SDWORD		dummyZ;
-int32		xShift,zShift;
-UDWORD		worldAngle;
-SDWORD		difference;
-SDWORD		frame;
-PROPULSION_STATS	*psPropStats;
-UDWORD	tileX,tileY;
-MAPTILE	*psTile;
 
-	psDroid = (DROID *)psObj;
-	psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  DROID* psDroid = (DROID*)psObj;
+	PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
 
 
-	worldAngle = (UDWORD) ((UDWORD)player.r.y/DEG_1)%360;
-	difference = (worldAngle-psObj->direction);
+	UDWORD worldAngle = (UDWORD)((UDWORD)player.r.y / DEG_1) % 360;
+	SDWORD difference = (worldAngle - psObj->direction);
 
 	if((difference>0 AND difference <180) OR difference<-180)
 	{
@@ -928,8 +884,8 @@ MAPTILE	*psTile;
 	pie_MatBegin();
 
 	/* Get internal tile units coordinates */
-	xShift = player.p.x & (TILE_UNITS-1);
-	zShift = player.p.z & (TILE_UNITS-1);
+	int32 xShift = player.p.x & (TILE_UNITS - 1);
+	int32 zShift = player.p.z & (TILE_UNITS - 1);
 
 	/* Mask out to tile_units resolution */
 	pie_TRANSLATE(xShift,0,-zShift);
@@ -994,18 +950,18 @@ MAPTILE	*psTile;
 	{
 	   
 		// make sure it's not over water.
-		tileX = psDroid->x/TILE_UNITS;
-		tileY = psDroid->y/TILE_UNITS;
+		UDWORD tileX = psDroid->x / TILE_UNITS;
+		UDWORD tileY = psDroid->y / TILE_UNITS;
 		// double check it's on map
 		if( (tileX>=0) AND 
 			(tileY>=0) AND
 			(tileX<mapWidth) AND
 			(tileY<mapHeight) )		
 		{
-			psTile = mapTile(tileX,tileY);
+			MAPTILE* psTile = mapTile(tileX, tileY);
 			if(TERRAIN_TYPE(psTile) != TER_WATER)
 			{
-			   	frame = gameTime/BLIP_ANIM_DURATION + psDroid->id; //visible[selectedPlayer];
+			   	SDWORD frame = gameTime / BLIP_ANIM_DURATION + psDroid->id; //visible[selectedPlayer];
 			   	pie_Draw3DShape(getImdFromIndex(MI_BLIP), frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_ADDITIVE, (psDroid->visible[selectedPlayer]/2));
 			// 	pie_Draw3DShape(blipImd, frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, 128);
 				/* set up all the screen coords stuff - need to REMOVE FROM THIS LOOP */
@@ -1021,25 +977,21 @@ MAPTILE	*psTile;
 /* Assumes matrix context is already set */
 void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 {
-	DROID				*psDroid;
-	iIMDShape			*psShape, *psJet = NULL;
+  iIMDShape*psJet = NULL;
 	iVector				null;
 	iPoint				screenCoords;
-	SDWORD				dummyZ, iConnector;
-	PROPULSION_STATS	*psPropStats;
-	SDWORD				frame;
-	SDWORD				pieFlag, iPieData;
+	SDWORD iConnector;
+  SDWORD				pieFlag, iPieData;
 	UDWORD				brightness, specular;
 //	SDWORD				centreX,centreZ;
 	UDWORD				colour;
-	UDWORD				bDarkSide = FALSE;
-	
-   	/* Cast the droid pointer */
-	psDroid = (DROID *)psObj;
+
+  /* Cast the droid pointer */
+	DROID* psDroid = (DROID*)psObj;
 	if( (gameTime-psDroid->timeLastHit < GAME_TICKS_PER_SEC/4 ) AND psDroid->lastHitWeapon == WSC_ELECTRONIC AND !gamePaused())
 	{
 		colour = getPlayerColour(rand()%MAX_PLAYERS);
-		bDarkSide = TRUE;
+		UDWORD bDarkSide = TRUE;
 	}
 	else
 	{
@@ -1072,7 +1024,7 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 	null.x = null.y = null.z = 0;
 
 	/* We've got a z value here _and_ screen coords of origin */
-	dummyZ = pie_RotProj(&null,&screenCoords);
+	SDWORD dummyZ = pie_RotProj(&null, &screenCoords);
 
 	/* Draw the propulsion and body imds here */
 	/* Establish the propulsion - this is more complex if two parts */
@@ -1107,7 +1059,7 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 		iPieData = 0;
 	}
 
-	psShape = (leftFirst ? getLeftPropulsionIMD(psDroid) : getRightPropulsionIMD(psDroid));
+	iIMDShape* psShape = (leftFirst ? getLeftPropulsionIMD(psDroid) : getRightPropulsionIMD(psDroid));
 	if(psShape!=NULL)
 	{
 		pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
@@ -1163,7 +1115,7 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 	}
 
 	/* get propulsion stats */
-	psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+	PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
 	ASSERT( (PTRVALID(psPropStats, sizeof(PROPULSION_STATS)),
 			"moveUpdateUnit: invalid propulsion stats pointer") );
 
@@ -1333,7 +1285,7 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 							}
 							else
 							{
-								frame = (gameTime - psDroid->asWeaps->lastFired)/psShape->animInterval;
+								SDWORD frame = (gameTime - psDroid->asWeaps->lastFired) / psShape->animInterval;
 								if (frame < psShape->numFrames)
 								{
 									pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
@@ -2834,15 +2786,13 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 
 void	destroyFXDroid(DROID	*psDroid)
 {
-UDWORD	i;
-iIMDShape	*psImd;
-SDWORD	widthScatter,breadthScatter,heightScatter;
-iVector	pos;
+  iIMDShape	*psImd = nullptr;
+  iVector	pos;
 
- 	widthScatter = TILE_UNITS/4;
-	breadthScatter = TILE_UNITS/4;
-	heightScatter = TILE_UNITS/5;
-	for(i=0; i<5; i++)
+ 	SDWORD widthScatter = TILE_UNITS / 4;
+	SDWORD breadthScatter = TILE_UNITS / 4;
+	SDWORD heightScatter = TILE_UNITS / 5;
+	for(UDWORD i = 0; i<5; i++)
 	{
 		pos.x = psDroid->x + widthScatter - rand()%(2*widthScatter);
 		pos.z = psDroid->y + breadthScatter - rand()%(2*breadthScatter);
@@ -2936,10 +2886,8 @@ void	compPersonToBits(DROID *psDroid)
 {
 	iVector		position;	//,rotation,velocity;
 	iIMDShape	*headImd, *legsImd, *armImd, *bodyImd;
-	UDWORD		groundHeight;
-	UDWORD		col;
 
-	if(!psDroid->visible[selectedPlayer])
+  if(!psDroid->visible[selectedPlayer])
 	{
 		/* We can't see the person or cyborg - so get out */
 		return;
@@ -2964,12 +2912,12 @@ void	compPersonToBits(DROID *psDroid)
 	/* Get where he's at */
 	position.x = psDroid->x;
 	position.y = psDroid->z+1;
-	groundHeight = psDroid->z;
+	UDWORD groundHeight = psDroid->z;
 	position.z = psDroid->y;
 
 
 	/* Tell about player colour */
-	col = getPlayerColour(psDroid->player);
+	UDWORD col = getPlayerColour(psDroid->player);
 
 	addEffect(&position,EFFECT_GRAVITON,GRAVITON_TYPE_GIBLET,TRUE,headImd,col);
 	addEffect(&position,EFFECT_GRAVITON,GRAVITON_TYPE_GIBLET,TRUE,legsImd,col);
@@ -2980,13 +2928,10 @@ void	compPersonToBits(DROID *psDroid)
 
 iIMDShape *getLeftPropulsionIMD(DROID *psDroid)
 {
-	UDWORD			bodyStat, propStat;
-	iIMDShape		**imd;
+  UDWORD bodyStat = psDroid->asBits[COMP_BODY].nStat;
+	UDWORD propStat = psDroid->asBits[COMP_PROPULSION].nStat;
 	
-	bodyStat = psDroid->asBits[COMP_BODY].nStat;
-	propStat = psDroid->asBits[COMP_PROPULSION].nStat;
-	
-	imd = asBodyStats[bodyStat].ppIMDList;
+	iIMDShape** imd = asBodyStats[bodyStat].ppIMDList;
 	imd += (propStat * NUM_PROP_SIDES + LEFT_PROP);
 
 	return *imd;
@@ -2994,13 +2939,10 @@ iIMDShape *getLeftPropulsionIMD(DROID *psDroid)
 
 iIMDShape *getRightPropulsionIMD(DROID *psDroid)
 {
-	UDWORD			bodyStat, propStat;
-	iIMDShape		**imd;
-	
-	bodyStat = psDroid->asBits[COMP_BODY].nStat;
-	propStat = psDroid->asBits[COMP_PROPULSION].nStat;
+  UDWORD bodyStat = psDroid->asBits[COMP_BODY].nStat;
+	UDWORD propStat = psDroid->asBits[COMP_PROPULSION].nStat;
 
-	imd = asBodyStats[bodyStat].ppIMDList;
+	iIMDShape** imd = asBodyStats[bodyStat].ppIMDList;
 	imd += (propStat * NUM_PROP_SIDES + RIGHT_PROP);
 
 	return *imd;
@@ -3008,8 +2950,7 @@ iIMDShape *getRightPropulsionIMD(DROID *psDroid)
 
 SDWORD	rescaleButtonObject(SDWORD radius, SDWORD baseScale,SDWORD baseRadius)
 {
-	SDWORD newScale;
-	newScale = 100 * baseRadius;
+  SDWORD newScale = 100 * baseRadius;
 	newScale /= radius;
 	if(baseScale > 0)
 	{

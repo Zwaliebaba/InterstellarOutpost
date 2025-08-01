@@ -75,7 +75,7 @@ extern	void	toggleConsoleDrop( void );
 /* Basic wrapper to sprintf - allows convenient printf style game info to be displayed */
 
 
-//	#ifdef DEBUG 
+//	#ifdef _DEBUG 
 //	#define DBCONPRINTF(x)			consolePrintf x
 //	#else
 //	#define DBCONPRINTF(x)
@@ -105,7 +105,7 @@ extern	void	toggleConsoleDrop( void );
 	sprintf x; \
 	addConsoleMessage(s,DEFAULT_JUSTIFY); \
 
-#ifdef DEBUG 
+#ifdef _DEBUG 
 #define DBCONPRINTF(s,x) \
 	sprintf x; \
 	addConsoleMessage(s,DEFAULT_JUSTIFY)

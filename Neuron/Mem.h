@@ -13,7 +13,7 @@
 
 /* DEBUG_MALLOC == TRUE uses debugging malloc and free
    DEBUG_MALLOC == FALSE uses normal malloc and free */
-#ifdef DEBUG
+#ifdef _DEBUG
 
 #define DEBUG_MALLOC	TRUE
 
@@ -31,7 +31,7 @@
 #define DEBUG_HEAP		FALSE
 
 //#ifdef PSX
-//#warning DEBUG MALLOC DISABLED ON PSX
+//#warning _DEBUG MALLOC DISABLED ON PSX
 //#endif
 
 #endif

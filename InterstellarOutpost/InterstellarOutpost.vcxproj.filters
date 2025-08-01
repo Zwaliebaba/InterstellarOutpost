@@ -12,7 +12,6 @@
     <ClCompile Include="audio_id.c" />
     <ClCompile Include="Bridge.c" />
     <ClCompile Include="bucket3d.c" />
-    <ClCompile Include="BuildPos.c" />
     <ClCompile Include="cdaudio.c" />
     <ClCompile Include="CDSpan.c" />
     <ClCompile Include="Cheat.c" />
@@ -27,13 +26,11 @@
     <ClCompile Include="Data.c" />
     <ClCompile Include="Design.c" />
     <ClCompile Include="Difficulty.c" />
-    <ClCompile Include="Disp2D.c" />
     <ClCompile Include="Display.c" />
     <ClCompile Include="display3d.c" />
     <ClCompile Include="drive.c" />
     <ClCompile Include="Droid.c" />
     <ClCompile Include="E3Demo.c" />
-    <ClCompile Include="Edit2D.c" />
     <ClCompile Include="Edit3D.c" />
     <ClCompile Include="Effects.c" />
     <ClCompile Include="Environ.c" />
@@ -120,9 +117,9 @@
     <ClCompile Include="Visibility.c" />
     <ClCompile Include="WarCAM.c" />
     <ClCompile Include="warzoneConfig.c" />
-    <ClCompile Include="Water.c" />
     <ClCompile Include="WinMain.c" />
     <ClCompile Include="Wrappers.c" />
+    <ClCompile Include="pch.c" />
   </ItemGroup>
   <ItemGroup>
     <None Include="cur00001.cur" />
@@ -291,5 +288,6 @@
     <ClInclude Include="Weapons.h" />
     <ClInclude Include="WinMain.h" />
     <ClInclude Include="Wrappers.h" />
+    <ClInclude Include="pch.h" />
   </ItemGroup>
 </Project>

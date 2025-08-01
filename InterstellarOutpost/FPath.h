@@ -11,7 +11,7 @@
 #define FPATH_MAX_ROUTE_INIT	400
 #ifdef _WIN32
 extern SDWORD	astarMaxRoute;
-#  ifdef DEBUG
+#  ifdef _DEBUG
 #    define FPATH_LOOP_LIMIT	(astarMaxRoute / 2)
 #  else
 #    define FPATH_LOOP_LIMIT	astarMaxRoute

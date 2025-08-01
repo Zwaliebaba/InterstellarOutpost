@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Move.c
  *
@@ -23,7 +24,7 @@
 #include "Frame.h"
 
 //#define DEBUG_DRIVE_SPEED
-#ifdef DEBUG
+#ifdef _DEBUG
 BOOL	moveDoMessage;
 #undef DBP6
 #define DBP6( x ) \
@@ -878,7 +879,7 @@ void updateDroidOrientation(DROID *psDroid)
 			w = psDroid->sDisplay.screenR;	// droid size.
 
 			if(w == 0) {
-	//#ifdef DEBUG
+	//#ifdef _DEBUG
 				DBPRINTF(("updateUnitOrientation : Zero unit radius (%d,%d,%d)\n",
 							psDroid->sDisplay.screenX,
 							psDroid->sDisplay.screenY,
@@ -1093,7 +1094,7 @@ static void angleToVector(SDWORD angle, FRACT *pX, FRACT *pY)
 static void moveCalcTurn(FRACT *pCurr, FRACT target, UDWORD rate)
 {
 	FRACT	diff, change;
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD	path=0;
 #define SET_PATH(x) path=x
 #else
@@ -1700,7 +1701,7 @@ void moveCalcBlockingSlide(DROID *psDroid, FRACT *pmx, FRACT *pmy, SDWORD tarDir
 	SDWORD	horizX,horizY, vertX,vertY;
 	SDWORD	intx,inty;
 	SDWORD	jumpx,jumpy, bJumped=FALSE;
-#ifdef DEBUG
+#ifdef _DEBUG
 	BOOL	slide =FALSE;
 #define NOTE_SLIDE	slide=TRUE
 	SDWORD	state = 0;
@@ -2083,7 +2084,7 @@ void moveCalcBlockingSlide(DROID *psDroid, FRACT *pmx, FRACT *pmy, SDWORD tarDir
 	}
 	*pSlideDir = slideDir;
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	nx = psDroid->sMove.fx + *pmx;
 	ny = psDroid->sMove.fy + *pmy;
 

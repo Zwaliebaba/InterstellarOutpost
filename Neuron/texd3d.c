@@ -1,7 +1,4 @@
-/***************************************************************************/
-
-#include <stdio.h>
-
+#include "pch.h"
 #include "frame.h"
 #include "pcx.h"
 #include "tex.h"

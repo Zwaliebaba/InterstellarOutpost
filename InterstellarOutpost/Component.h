@@ -1,10 +1,7 @@
 #ifndef _component_h
 #define _component_h
 
-/*
-	Header file for component.c 
-	Pumpkin Studios, EIDOS Interactive. 
-*/
+#include "StructureDef.h"
 
 extern UBYTE PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
 extern void initPlayerColours(void);

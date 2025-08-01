@@ -1,12 +1,4 @@
-/*
- * Cluster.c
- *
- * Form droids and structures into clusters
- *
- */
-
-// cluster empty printf's
-//#define DEBUG_GROUP0
+#include "pch.h"
 #include "Frame.h"
 #include "Objects.h"
 #include "Map.h"

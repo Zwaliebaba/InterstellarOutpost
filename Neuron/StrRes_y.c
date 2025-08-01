@@ -1,3 +1,5 @@
+#include "pch.h"
+
 /* yacc -v -D StrRes_y.h -p strres_ -o StrRes_y.c StrRes.y */
 #ifdef YYTRACE
 #define YYDEBUG 1

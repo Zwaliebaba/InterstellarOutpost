@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * IntDisplay.c
  *
@@ -221,7 +222,7 @@ void SetFormAudioIDs(int OpenID,int CloseID)
 
 // Widget callback to update the progress bar in the object stats screen.
 //
-void intUpdateProgressBar(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateProgressBar(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT			*psObj;
 	DROID				*Droid;
@@ -414,7 +415,7 @@ void intUpdateProgressBar(struct _widget *psWidget, struct _w_context *psContext
 }
 
 
-void intUpdateQuantity(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT		*psObj;
 	STRUCTURE		*Structure;
@@ -471,7 +472,7 @@ void intUpdateQuantity(struct _widget *psWidget, struct _w_context *psContext)
 }
 
 //callback to display the factory number
-void intAddFactoryInc(struct _widget *psWidget, struct _w_context *psContext)
+void intAddFactoryInc(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT			*psObj;
 	STRUCTURE			*Structure;
@@ -508,7 +509,7 @@ void intAddFactoryInc(struct _widget *psWidget, struct _w_context *psContext)
 }
 
 //callback to display the production quantity number for a template
-void intAddProdQuantity(struct _widget *psWidget, struct _w_context *psContext)
+void intAddProdQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_STATS			*psStat;
 	DROID_TEMPLATE		*psTemplate;
@@ -554,7 +555,7 @@ void intAddProdQuantity(struct _widget *psWidget, struct _w_context *psContext)
 }
 
 //callback to display the production loop quantity number for a factory
-void intAddLoopQuantity(struct _widget *psWidget, struct _w_context *psContext)
+void intAddLoopQuantity(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	FACTORY				*psFactory = NULL;
 	W_LABEL				*Label = (W_LABEL*)psWidget;
@@ -598,7 +599,7 @@ void intAddLoopQuantity(struct _widget *psWidget, struct _w_context *psContext)
 }
 
 // callback to update the command droid size label
-void intUpdateCommandSize(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateCommandSize(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT			*psObj;
 	DROID				*psDroid;
@@ -631,7 +632,7 @@ void intUpdateCommandSize(struct _widget *psWidget, struct _w_context *psContext
 }
 
 // callback to update the command droid experience
-void intUpdateCommandExp(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateCommandExp(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT			*psObj;
 	DROID				*psDroid;
@@ -671,7 +672,7 @@ void intUpdateCommandExp(struct _widget *psWidget, struct _w_context *psContext)
 }
 
 // callback to update the command droid factories
-void intUpdateCommandFact(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateCommandFact(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	BASE_OBJECT			*psObj;
 	DROID				*psDroid;
@@ -769,7 +770,7 @@ void intDisplayPowerBar(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset
 	BarWidth = BarGraph->width;
 #if	DRAW_POWER_BAR_TEXT && !defined(PSX)
     iV_SetFont(WFont);
-	itoa( realPower, szVal, 10 );
+	_itoa( realPower, szVal, 10 );
 	textWidth = iV_GetTextWidth( szVal );
 	BarWidth -= textWidth;
 #endif
@@ -2515,7 +2516,7 @@ void intDisplayTab(struct _widget *psWidget,UDWORD TabType, UDWORD Position,
 //#endif
 //}
 
-//static void intUpdateSliderCount(struct _widget *psWidget, struct _w_context *psContext)
+//static void intUpdateSliderCount(struct _widget *psWidget, struct W_CONTEXT *psContext)
 //{
 //	W_SLIDER *Slider = (W_SLIDER*)psWidget;
 //	UDWORD Quantity = Slider->pos + 1;
@@ -4806,7 +4807,7 @@ void intDisplayStatsBar(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset
 
 	/* draw text value */
 #if	DRAW_BAR_TEXT && !defined(PSX)
-	itoa( BarGraph->iValue, szVal, 10 );
+	_itoa( BarGraph->iValue, szVal, 10 );
 	iV_SetTextColour(-1);
 	iV_DrawText( szVal, x0, iY );
 #endif
@@ -4921,7 +4922,7 @@ void intDisplayDesignPowerBar(struct _widget *psWidget, UDWORD xOffset,
 
 	/* draw text value */
 #if	DRAW_BAR_TEXT && !defined(PSX)
-	itoa( BarGraph->iValue, szVal, 10 );
+	_itoa( BarGraph->iValue, szVal, 10 );
 	iV_SetTextColour(-1);
 	iV_DrawText( szVal, x0, iY );
 #endif
@@ -5483,7 +5484,7 @@ static UWORD sliderMouseUnit(W_SLIDER *Slider)
 	return posStops;
 }
 
-void intUpdateQuantitySlider(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateQuantitySlider(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_SLIDER *Slider = (W_SLIDER*)psWidget;
 	UNUSEDPARAMETER(psContext);
@@ -5512,7 +5513,7 @@ void intUpdateQuantitySlider(struct _widget *psWidget, struct _w_context *psCont
 	}
 }
 
-void intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateOptionText(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	UNUSEDPARAMETER( psWidget );
 	UNUSEDPARAMETER( psContext );
@@ -5520,7 +5521,7 @@ void intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext)
 
 #else
 
-void intUpdateQuantitySlider(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateQuantitySlider(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_SLIDER *Slider = (W_SLIDER*)psWidget;
 
@@ -5543,7 +5544,7 @@ void intUpdateQuantitySlider(struct _widget *psWidget, struct _w_context *psCont
 	}
 }
 
-void intUpdateOptionSlider(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateOptionSlider(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_SLIDER *Slider = (W_SLIDER*)psWidget;
 	W_BUTTON *Button = (W_BUTTON*)widgGetFromID(psWScreen,Slider->UserData);
@@ -5592,7 +5593,7 @@ void intSetVibroOnID(UDWORD id)
 }
 
 
-void intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateOptionText(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_LABEL *Label = (W_LABEL*)psWidget;
 //	W_BUTTON *Button = (W_BUTTON*)widgGetFromID(psWScreen,Label->UserData);
@@ -5627,7 +5628,7 @@ void intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext)
 
 //// Handle different pads being pressed while a widget is hilighted.
 ////
-//void intUpdateReticuleButtonNoSB(struct _widget *psWidget, struct _w_context *psContext)
+//void intUpdateReticuleButtonNoSB(struct _widget *psWidget, struct W_CONTEXT *psContext)
 //{
 //	W_BUTTON *Button = (W_BUTTON*)psWidget;
 //
@@ -5651,7 +5652,7 @@ void intUpdateOptionText(struct _widget *psWidget, struct _w_context *psContext)
 
 // Handle different pads being pressed while a widget is hilighted.
 //
-void intUpdateReticuleButton(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateReticuleButton(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_BUTTON *Button = (W_BUTTON*)psWidget;
 

@@ -1,77 +1,29 @@
-/*
- * Wrappers.c   
- * frontend loop & also loading screen & game over screen. 
- * AlexL. Pumpkin Studios, EIDOS Interactive, 1997 
- */
-
-#include <stdio.h>
-
-#include "Frame.h"
-#include "ivisdef.h" //ivis palette code
-#include "pieState.h"
-#include "textdraw.h" //ivis text code
-
-#ifdef _WIN32
-#include "piemode.h"
-#include "pieMatrix.h"
-#include "pieFunc.h"
-#endif
-
-#include "hci.h"		// access to widget screen.
-#include "widget.h"
+#include "pch.h"
+#include "pch.h"
 #include "Wrappers.h"
-#include "WinMain.h"
-#include "Objects.h"
-#include "Display.h"
 #include "Display3d.h"
+#include "Frame.h"
 #include "FrontEnd.h"
-#include "Frend.h"		// display logo.
-#include "console.h"
-#include "intimage.h"
-#include "text.h"
-#include "intdisplay.h"	//for shutdown
-#include "audio.h"		
-#include "audio_id.h"		
-#include "gtime.h"
-#include "ingameop.h"
-#include "KeyMap.h"
-#include "mission.h"
-
-#ifdef _WIN32
-#include "keyedit.h"
-#include "SeqDisp.h"
-#include "3dfxfunc.h"
-#include "vid.h"
-#include "config.h"
-#include "resource.h"
-#include "netPlay.h"	// multiplayer 
-#include "multiplay.h"
 #include "Multiint.h"				
-#include "multistat.h"
+#include "Objects.h"
+#include "audio.h"		
+#include "config.h"
+#include "gtime.h"
+#include "hci.h"		// access to widget screen.
+#include "intimage.h"
+#include "ivisdef.h" //ivis palette code
+#include "keyedit.h"
+#include "mission.h"
 #include "multilimit.h"
-#endif
-
-#ifdef PSX
-#include "map.h"
-#include "display3d_psx.h"
-#include "libsn.h"
+#include "multiplay.h"
+#include "multistat.h"
+#include "netPlay.h"	// multiplayer 
+#include "pieFunc.h"
+#include "pieMatrix.h"
+#include "pieState.h"
+#include "piemode.h"
+#include "resource.h"
 #include "vid.h"
-#include "Primatives.h"
-#include "VPad.h"
-#include "CtrlPSX.h"
-#include "InitPSX.h"
-
-/* callback type for res pre-load callback*/
-typedef void (*SPECIALVBLCALLBACK)(void);
-
-void SetSpecialVblCallback( SPECIALVBLCALLBACK routine);
-
-
-extern BOOL fastExit;
-extern BOOL IsMouseDrawEnabled(void);
-
-
-#endif
 
 #ifdef _WIN32   
 
@@ -174,7 +126,7 @@ TITLECODE titleLoop(void)
 	TITLECODE RetCode = TITLECODE_CONTINUE;
 #ifdef PSX
 	StartScene();	// Setup all the primative handling for this frame
-#ifdef DEBUG
+#ifdef _DEBUG
 	pollhost();
 #endif
 	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);

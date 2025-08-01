@@ -1,12 +1,6 @@
-/*
- * Script.c
- *
- * A few general functions for the script library
- */
-
+#include "pch.h"
 #include "Frame.h"
 #include "Script.h"
-#include <assert.h>
 							
 
 // Flags for storing function indexes

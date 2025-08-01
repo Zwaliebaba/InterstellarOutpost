@@ -1,14 +1,4 @@
-//*************************************************************************
-//*** VSR.C surface prims (render off-screen)
-//*
-//* V0.1 24/09/96.24/09/96
-//*
-//******
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <conio.h>
-#include <dos.h>
+#include "pch.h"
 #include "rendmode.h"
 #include "piemode.h"
 #include "bug.h"

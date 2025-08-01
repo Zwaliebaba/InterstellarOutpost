@@ -1,12 +1,4 @@
-#include <stdio.h>
-#include <stdlib.h>
-#include <dos.h>
-#include <io.h>
-
-#ifdef PSX
-#include "file_psx.h"
-#endif
-
+#include "pch.h"
 #include "fbf.h"
 #include "ivispatch.h"
 #include "frame.h"

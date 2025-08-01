@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * mission.c
  *
@@ -256,9 +257,9 @@ static void saveMissionLimboData(void);
 static void restoreMissionLimboData(void);
 static void processMissionLimbo(void);
 
-static void intUpdateMissionTimer(struct _widget *psWidget, struct _w_context *psContext);
+static void intUpdateMissionTimer(struct _widget *psWidget, struct W_CONTEXT *psContext);
 static BOOL intAddMissionTimer(void);
-static void intUpdateTransporterTimer(struct _widget *psWidget, struct _w_context *psContext);
+static void intUpdateTransporterTimer(struct _widget *psWidget, struct W_CONTEXT *psContext);
 static void adjustMissionPower(void);
 static void saveMissionPower(void);
 static UDWORD getHomeLandingX(void);
@@ -3281,7 +3282,7 @@ void fillTimeDisplay(STRING *psText, UDWORD time, BOOL bHours)
 
 
 //update function for the mission timer
-void intUpdateMissionTimer(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateMissionTimer(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_LABEL		*Label = (W_LABEL*)psWidget;
 	UDWORD		timeElapsed;//, calcTime;
@@ -3375,7 +3376,7 @@ void intUpdateMissionTimer(struct _widget *psWidget, struct _w_context *psContex
 #define	TRANSPORTER_REINFORCE_LEADIN	10*GAME_TICKS_PER_SEC
 
 //update function for the transporter timer
-void intUpdateTransporterTimer(struct _widget *psWidget, struct _w_context *psContext)
+void intUpdateTransporterTimer(struct _widget *psWidget, struct W_CONTEXT *psContext)
 {
 	W_LABEL		*Label = (W_LABEL*)psWidget;
 	DROID		*psTransporter;
@@ -4158,7 +4159,7 @@ void missionContineButtonPressed( void )
     
 
     //just being paranoid here - definately don't want this in the final build
-#ifdef DEBUG
+#ifdef _DEBUG
     //in the final build we won't be able to get here beciase the CONTINUE button will not be available
     //if we're in debug mode and we've lost it is preferred if we just return to the game
     if (getDebugMappingStatus() AND testPlayerHasLost())

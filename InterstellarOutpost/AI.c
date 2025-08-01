@@ -1,12 +1,5 @@
-/*
- * AI.c
- *
- * AI update functions for the different object types.
- *
- */
+#include "pch.h"
 
-/* Droid attack printf's */
-//#define DEBUG_GROUP1
 #include "Frame.h"
 #include "Objects.h"
 #include "Map.h"

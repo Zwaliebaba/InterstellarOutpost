@@ -1,12 +1,4 @@
-/*
- * Display.c
- *
- * Display routines.
- *
- */
-
-
-
+#include "pch.h"
 #include "Frame.h"
 #include "Display.h"
 #include "Map.h"
@@ -3309,7 +3301,7 @@ char buffer[80];
 			//some features are targetable
 			psFeature = (FEATURE *) psClickedOn;
 #ifndef PSX
-#ifdef	DEBUG
+#ifdef	_DEBUG
 			CONPRINTF(ConsoleString,(ConsoleString,"%s -  ID %d",psFeature->psStats->pName, psFeature->id));
 #endif
 #endif

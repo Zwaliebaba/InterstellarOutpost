@@ -1,18 +1,4 @@
-/*
- * dderror.c
- *
- * Convert Direct Draw error numbers to strings.
- *
- */
-
-#pragma warning (disable : 4201 4214 4115 4514)
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#include <windows.h>
-#include <ddraw.h>
-#include <d3d.h>
-#include <d3drm.h>
-#pragma warning (default : 4201 4214 4115)
+#include "pch.h"
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE

@@ -1,5 +1,4 @@
-/***************************************************************************/
-
+#include "pch.h"
 #include "frame.h"
 #include "audio.h"
 #include "cdaudio.h"

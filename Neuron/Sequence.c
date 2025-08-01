@@ -1,21 +1,10 @@
-/***************************************************************************/
-/*
- * Sequence.c
- *
- * Sequence setup and video control
- *
- * based on eidos example code
- *
- *
- */
-/***************************************************************************/
+#include "pch.h"
 
 // Standard include file
 #include "frame.h"
 #include "sequence.h"
 
 // Direct Draw and Sound Include files
-#include <ddraw.h>
 #define SEQUENCE_SOUND
 #ifdef SEQUENCE_SOUND
 	#include <dsound.h>
@@ -1025,7 +1014,7 @@ int	seq_RenderOneFrame(LPDIRECTDRAWSURFACE4	lpDDSF, int skip, SDWORD subMin, SDW
 				blitDest[i] = pixel; 
 			}
 			blitSrc += movieWidth;
-			((LPBYTE)blitDest) += DD_sd.lPitch;
+			(LPBYTE)blitDest += DD_sd.lPitch;
 		}
 		if (bTextBoxes)
 		{	

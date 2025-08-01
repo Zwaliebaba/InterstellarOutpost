@@ -1,8 +1,4 @@
-/*
- *Config.c  saves your favourite options to the Registry.
- * 
- */
-
+#include "pch.h"
 #include "frame.h"
 
 #include "objmem.h"

@@ -1,10 +1,4 @@
-/*
- * clParse.c
- *
- * Parse command line arguments
- *
- */
-
+#include "pch.h"
 #include "Direct.h"
 
 #include "Frame.h"
@@ -60,7 +54,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 	/* loop through command line */
 	while( tokenType != NULL )
 	{
-		if ( stricmp( tokenType, "-window" ) == 0 )
+		if ( _stricmp( tokenType, "-window" ) == 0 )
 		{
 #ifdef	_DEBUG
 			clStartWindowed = TRUE;
@@ -70,11 +64,11 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 #endif
 #endif
 		}
-		else if ( stricmp( tokenType, "-intro" ) == 0 )
+		else if ( _stricmp( tokenType, "-intro" ) == 0 )
 		{
 			SetGameMode(GS_VIDEO_MODE);
 		}
-		else if ( stricmp( tokenType, "-software" ) == 0 )
+		else if ( _stricmp( tokenType, "-software" ) == 0 )
 		{
 			war_SetRendMode(REND_MODE_SOFTWARE);
 			war_SetFog(FALSE);
@@ -82,7 +76,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			pie_SetVideoBufferHeight(480);
 
 		}
-		else if ( stricmp( tokenType, "-3DFX" ) == 0 )
+		else if ( _stricmp( tokenType, "-3DFX" ) == 0 )
 		{
 			if (!bGlideDllPresent)
 			{
@@ -95,7 +89,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			pie_SetVideoBufferWidth(640);
 			pie_SetVideoBufferHeight(480);
 		}
-		else if ( stricmp( tokenType, "-D3D" ) == 0 )
+		else if ( _stricmp( tokenType, "-D3D" ) == 0 )
 		{
 
 			war_SetRendMode(REND_MODE_HAL);
@@ -105,7 +99,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			pie_SetVideoBufferHeight(480);
 		}
 
-		else if ( stricmp( tokenType, "-MMX" ) == 0 )
+		else if ( _stricmp( tokenType, "-MMX" ) == 0 )
 		{
 #ifndef COVERMOUNT
 			war_SetRendMode(REND_MODE_RGB);
@@ -117,7 +111,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			war_SetFog(FALSE);
 #endif
 		}
-		else if ( stricmp( tokenType, "-RGB" ) == 0 )
+		else if ( _stricmp( tokenType, "-RGB" ) == 0 )
 		{
 #ifndef COVERMOUNT
 			war_SetRendMode(REND_MODE_RGB);
@@ -129,7 +123,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			war_SetFog(FALSE);
 #endif
 		}
-		else if ( stricmp( tokenType, "-REF" ) == 0 )
+		else if ( _stricmp( tokenType, "-REF" ) == 0 )
 		{
 #ifndef COVERMOUNT
 			war_SetRendMode(REND_MODE_REF);
@@ -141,12 +135,12 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			war_SetFog(FALSE);
 #endif
 		}
-		else if ( stricmp( tokenType, "-title" ) == 0 )
+		else if ( _stricmp( tokenType, "-title" ) == 0 )
 		{
 			SetGameMode(GS_TITLE_SCREEN);
 		}
 #ifndef NON_INTERACT
-		else if ( stricmp( tokenType, "-game" ) == 0 )
+		else if ( _stricmp( tokenType, "-game" ) == 0 )
 		{
 			// find the game name
 			token = strtok( NULL, seps );
@@ -158,7 +152,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			strncpy(pLevelName, token, 254);
 			SetGameMode(GS_NORMAL);
 		}
-		else if ( stricmp( tokenType, "-savegame" ) == 0 )
+		else if ( _stricmp( tokenType, "-savegame" ) == 0 )
 		{
 			// find the game name
 			token = strtok( NULL, seps );
@@ -172,7 +166,7 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 			SetGameMode(GS_SAVEGAMELOAD);
 		}
 #endif
-		else if ( stricmp( tokenType, "-datapath" ) == 0 )
+		else if ( _stricmp( tokenType, "-datapath" ) == 0 )
 		{
 			// find the quoted path name
 			token = strtok( NULL, seps );
@@ -190,74 +184,74 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 		}
 
 //#ifndef COVERMOUNT
-		else if( stricmp( tokenType,cl2) == 0)
+		else if( _stricmp( tokenType,cl2) == 0)
 		{
 			bAllowDebugMode =TRUE;
 		}
 //#endif
-		else if( stricmp( tokenType,"-640") == 0)// Temporary - this will be switchable in game
+		else if( _stricmp( tokenType,"-640") == 0)// Temporary - this will be switchable in game
 		{
 			pie_SetVideoBufferWidth(640);
 			pie_SetVideoBufferHeight(480);
 		}
-		else if( stricmp( tokenType,"-800") == 0)
+		else if( _stricmp( tokenType,"-800") == 0)
 		{
 			pie_SetVideoBufferWidth(800);
 			pie_SetVideoBufferHeight(600);
 		}
-		else if( stricmp( tokenType,"-960") == 0)
+		else if( _stricmp( tokenType,"-960") == 0)
 		{
 			pie_SetVideoBufferWidth(960);
 			pie_SetVideoBufferHeight(720);
 		}
-		else if( stricmp( tokenType,"-1024") == 0)
+		else if( _stricmp( tokenType,"-1024") == 0)
 		{
 			pie_SetVideoBufferWidth(1024);
 			pie_SetVideoBufferHeight(768);
 		}
-		else if( stricmp( tokenType,"-1152") == 0)
+		else if( _stricmp( tokenType,"-1152") == 0)
 		{
 			pie_SetVideoBufferWidth(1152);
 			pie_SetVideoBufferHeight(864);
 		}
-		else if( stricmp( tokenType,"-1280") == 0)
+		else if( _stricmp( tokenType,"-1280") == 0)
 		{
 			pie_SetVideoBufferWidth(1280);
 			pie_SetVideoBufferHeight(1024);
 		}
-		else if( stricmp( tokenType,"-noTranslucent") == 0)
+		else if( _stricmp( tokenType,"-noTranslucent") == 0)
 		{
 			war_SetTranslucent(FALSE);
 		}
-		else if( stricmp( tokenType,"-noAdditive") == 0)
+		else if( _stricmp( tokenType,"-noAdditive") == 0)
 		{
 			war_SetAdditive(FALSE);
 		}
-		else if( stricmp( tokenType,"-noFog") == 0)
+		else if( _stricmp( tokenType,"-noFog") == 0)
 		{
 			pie_SetFogCap(FOG_CAP_NO);
 		}
-		else if( stricmp( tokenType,"-greyFog") == 0)
+		else if( _stricmp( tokenType,"-greyFog") == 0)
 		{
 			pie_SetFogCap(FOG_CAP_GREY);
 		}
-		else if( stricmp( tokenType,"-2meg") == 0)
+		else if( _stricmp( tokenType,"-2meg") == 0)
 		{
 			pie_SetTexCap(TEX_CAP_2M);
 		}
-		else if( stricmp( tokenType,"-seqSmall") == 0)
+		else if( _stricmp( tokenType,"-seqSmall") == 0)
 		{
 			war_SetSeqMode(SEQ_SMALL);
 		}
-		else if( stricmp( tokenType,"-seqSkip") == 0)
+		else if( _stricmp( tokenType,"-seqSkip") == 0)
 		{
 			war_SetSeqMode(SEQ_SKIP);
 		}
-		else if( stricmp( tokenType,"-disableLobby") == 0)
+		else if( _stricmp( tokenType,"-disableLobby") == 0)
 		{
 			bDisableLobby = TRUE;
 		}
-/*		else if ( stricmp( tokenType,"-routeLimit") == 0)
+/*		else if ( _stricmp( tokenType,"-routeLimit") == 0)
 		{
 			// find the actual maximum routing limit
 			token = strtok( NULL, seps );
@@ -278,12 +272,12 @@ BOOL ParseCommandLine( LPSTR psCmdLine, BOOL bGlideDllPresent)
 		}*/
 
 	// gamespy flags
-		else if( stricmp( tokenType,	"+host"		 ) == 0			// host a multiplayer.
-			   ||stricmp( tokenType,	"+connect"	 ) == 0
-			   ||stricmp( tokenType,	"+name"		 ) == 0
-			   ||stricmp( tokenType,	"+ip"		 ) == 0
-			   ||stricmp( tokenType,	"+maxplayers") == 0
-			   ||stricmp( tokenType,	"+hostname"	 ) == 0
+		else if( _stricmp( tokenType,	"+host"		 ) == 0			// host a multiplayer.
+			   ||_stricmp( tokenType,	"+connect"	 ) == 0
+			   ||_stricmp( tokenType,	"+name"		 ) == 0
+			   ||_stricmp( tokenType,	"+ip"		 ) == 0
+			   ||_stricmp( tokenType,	"+maxplayers") == 0
+			   ||_stricmp( tokenType,	"+hostname"	 ) == 0
 				)
 		{
 			token = strtok( NULL, seps2 );
@@ -355,7 +349,7 @@ BOOL scanGameSpyFlags(LPSTR gflag,LPSTR value)
 		gameSpy.bGameSpy = TRUE;
 	}
 
-	if(	 stricmp( gflag,"+host") == 0)			// host a multiplayer.
+	if(	 _stricmp( gflag,"+host") == 0)			// host a multiplayer.
 	{
 		NetPlay.bHost = 1;
 		game.bytesPerSec			= INETBYTESPERSEC;	
@@ -363,7 +357,7 @@ BOOL scanGameSpyFlags(LPSTR gflag,LPSTR value)
 		NETsetupTCPIP(&finalconnection,"");
 		NETselectProtocol(finalconnection);
 	}
-	else if( stricmp( gflag,"+connect") == 0)	// join a multiplayer.
+	else if( _stricmp( gflag,"+connect") == 0)	// join a multiplayer.
 	{
 		NetPlay.bHost = 0;
 		game.bytesPerSec			= INETBYTESPERSEC;	
@@ -372,11 +366,11 @@ BOOL scanGameSpyFlags(LPSTR gflag,LPSTR value)
 		NETselectProtocol(finalconnection);
 		// gflag is add to con to.
 	}
-	else if( stricmp( gflag,"+name") == 0)		// player name.
+	else if( _stricmp( gflag,"+name") == 0)		// player name.
 	{
 		strcpy((char *)sPlayer,value);		
 	}
-	else if( stricmp( gflag,"+hostname") == 0)	// game name.
+	else if( _stricmp( gflag,"+hostname") == 0)	// game name.
 	{	
 		strcpy(game.name,value);
 	}

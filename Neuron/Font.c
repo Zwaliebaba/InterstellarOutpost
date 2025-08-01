@@ -1,12 +1,4 @@
-/*
- * Font.c
- *
- * Definition for a fixed size font.
- *
- */
-
-#include <stdio.h>
-
+#include "pch.h"
 #include "Frame.h"
 #include "FrameInt.h"
 

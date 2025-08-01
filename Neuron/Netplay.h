@@ -1,11 +1,4 @@
-/*
- * Netplay.h
- *
- * Alex Lee sep97.
- */ 
-
-#ifndef _netplay_h
-#define _netplay_h
+#pragma once
 
 // ////////////////////////////////////////////////////////////////////////
 // Include this file in your game to add multiplayer facilities.
@@ -26,27 +19,6 @@
 #define MaxGames			12					// max number of concurrently playable games to allow.
 typedef	unsigned	int		UDWORD;				// for similarity to warzone
 //#define USE_DIRECTPLAY_PROTOCOL				// use DX6 protocol.
-
-//typedef struct {								//Available game storage... JUST FOR REFERENCE!
-//    DWORD dwSize;
-//    DWORD dwFlags;
-//    GUID  guidInstance;
-//    GUID  guidApplication;
-//    DWORD dwMaxPlayers;
-//    DWORD dwCurrentPlayers;
-//    union  {
-//        LPWSTR lpszSessionName;
-//        LPSTR  lpszSessionNameA;};
-//    union  {
-//        LPWSTR lpszPassword;
-//        LPSTR  lpszPasswordA;  };
-//    DWORD dwReserved1;
-//    DWORD dwReserved2;
-//    DWORD dwUser1;
-//    DWORD dwUser2;
-//    DWORD dwUser3;
-//    DWORD dwUser4;
-//} DPSESSIONDESC2, FAR *LPDPSESSIONDESC2;
 
 // Games Storage Structures
 typedef struct{
@@ -216,5 +188,3 @@ extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with syst
 
 #define NetGetSt(m,pos,stri) \
 	strcpy(stri,&(m->body[pos]))
-
-#endif

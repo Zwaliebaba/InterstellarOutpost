@@ -1,20 +1,5 @@
-/*
- * Combat.c
- *
- * Combat mechanics routines.
- *
- */
-
-#include <math.h>
-
-/* Turn on the damage printf's from combExplodeBullet */
-//#define DEBUG_GROUP1
-/* Turn on LOS printf's */
-//#define DEBUG_GROUP2
-/* Turn on Missed printf's */
-//#define DEBUG_GROUP3
+#include "pch.h"
 #include "Frame.h"
-
 #include "Objects.h"
 #include "Combat.h"
 #include "Stats.h"

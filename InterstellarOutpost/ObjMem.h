@@ -106,7 +106,7 @@ extern BOOL checkValidId(UDWORD id);
 
 extern UDWORD getRepairIdFromFlag(FLAG_POSITION *psFlag);
 
-#ifdef DEBUG
+#ifdef _DEBUG
 extern void checkFactoryFlags(void);
 #endif
 #endif

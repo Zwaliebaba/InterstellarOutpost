@@ -1,20 +1,5 @@
-/*
- * AStar.c
- *
- * A* based findpath
- *
- */
-
-// A* printf's
-//#define DEBUG_GROUP0
-// open list printf's
-//#define DEBUG_GROUP1
-// summary info printf's
-//#define DEBUG_GROUP2
-#include <assert.h>
-
+#include "pch.h"
 #include "Frame.h"
-
 #include "Objects.h"
 #include "Map.h"
 #include "RayCast.h"

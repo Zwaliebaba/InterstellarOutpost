@@ -1,10 +1,4 @@
-/*
- * CmdDroid.c
- *
- * Code for command droids
- *
- */
-
+#include "pch.h"
 #include "Frame.h"
 #include "Objects.h"
 #include "CmdDroidDef.h"

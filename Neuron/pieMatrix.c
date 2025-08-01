@@ -1,15 +1,4 @@
-/***************************************************************************/
-/*
- * pieMatrix.c
- *
- * matrix functions for pumpkin image library.
- *
- */
-/***************************************************************************/
-
-#include <stdio.h>
-
-
+#include "pch.h"
 #include "piedef.h"
 #include "pieMatrix.h"
 #include "rendMode.h"

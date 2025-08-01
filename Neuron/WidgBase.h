@@ -1,12 +1,4 @@
-/*
- * WidgBase.h
- *
- * Definitions for the basic widget types.
- */
-#ifndef _widgbase_h
-#define _widgbase_h
-
-#include "Frame.h"
+#pragma once
 
 /* The different base types of widget */
 typedef enum _widget_type
@@ -31,29 +23,11 @@ struct _widget;
 typedef void (*WIDGET_DISPLAY)(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
 /* The optional user callback function */
-struct _w_context;
-typedef void (*WIDGET_CALLBACK)(struct _widget *psWidget, struct _w_context *psContext);
+struct W_CONTEXT;
+typedef void (*WIDGET_CALLBACK)(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
 typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
 
-#ifdef PSX
-/* The common widget data */
-#define WIDGET_BASE \
-	UDWORD			formID;			/* ID of the widgets base form. */ \
-	UDWORD			id;				/* The user set ID number for the widget */ \
-									/* This is returned when e.g. a button is pressed */ \
-	WIDGET_TYPE		type;			/* The widget type */ \
-	UDWORD			style;			/* The style of the widget */ \
-	SWORD			x,y;			/* The location of the widget */ \
-	UWORD			width,height;	/* The size of the widget */ \
-	WIDGET_DISPLAY	display;		/* Display the widget */\
-	WIDGET_CALLBACK	callback;		/* User callback (if any) */\
-	void			*pUserData;		/* Pointer to a user data block (if any) */\
-	UDWORD			UserData;		/* User data (if any) */\
-	\
-	struct _widget	*psNext;		/* Pointer to the next widget in the screen list */\
-	UWORD			OTIndex			/* OT Index to draw this widget at */
-#else
 /* The common widget data */
 #define WIDGET_BASE \
 	UDWORD			formID;			/* ID of the widgets base form. */ \
@@ -69,7 +43,6 @@ typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
 	UDWORD			UserData;		/* User data (if any) */\
 	\
 	struct _widget	*psNext			/* Pointer to the next widget in the screen list */
-#endif
 
 /* The base widget data type */
 typedef struct _widget
@@ -80,7 +53,7 @@ typedef struct _widget
 
 
 /* The screen structure which stores all info for a widget screen */
-typedef struct _w_screen
+typedef struct W_SCREEN
 {
 	WIDGET		*psForm;			// The root form of the screen
 	WIDGET		*psFocus;			// The widget that has keyboard focus
@@ -88,5 +61,4 @@ typedef struct _w_screen
 	int			TipFontID;			// ID of the IVIS font to use for tool tips.
 } W_SCREEN;
 
-#endif
 

@@ -1,12 +1,4 @@
-/***************************************************************************/
-/*
- * pieState.c
- *
- * renderer setup and state control routines for 3D rendering
- *
- */
-/***************************************************************************/
-
+#include "pch.h"
 #include "frame.h"
 #include "pieTexture.h"
 #include "piedef.h"

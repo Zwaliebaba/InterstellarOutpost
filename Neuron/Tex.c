@@ -1,9 +1,4 @@
-
-
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <ctype.h>
+#include "pch.h"
 #include "frame.h"
 #include "ivisdef.h"
 #include "pieState.h"
@@ -266,7 +261,7 @@ int iV_TexLoadNew( char *path, char *filename, int type,
 #ifdef PSX
 		if (strcmp(fname,_TEX_PAGE[i].name) == 0)
 #else
-		if (stricmp(fname,_TEX_PAGE[i].name) == 0)
+		if (_stricmp(fname,_TEX_PAGE[i].name) == 0)
 #endif
 		{
 			/* Send back 3dfx texpage number if we're on 3dfx - they're NOT the same */
@@ -339,7 +334,7 @@ int pie_ReloadTexPage(char *filename,UBYTE *pBuffer)
 		}
 	}
 #else
-	while (stricmp(fname,_TEX_PAGE[i].name) != 0)
+	while (_stricmp(fname,_TEX_PAGE[i].name) != 0)
 	{
 		i++;
 		if (i>=_TEX_INDEX) 
@@ -391,7 +386,7 @@ int iV_TexLoad( char *path, char *filename, int type,
 	i = 0;
 
 	while (i<_TEX_INDEX) {
-		if (stricmp(fname,_TEX_PAGE[i].name) == 0) {
+		if (_stricmp(fname,_TEX_PAGE[i].name) == 0) {
 			return i;
 		}
 		i++;

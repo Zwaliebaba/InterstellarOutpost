@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * MapGrid.c
  *
@@ -223,7 +224,7 @@ void gridRemoveObject(BASE_OBJECT *psObj)
 {
     gridCalcCoverage(psObj, (SDWORD)psObj->x, (SDWORD)psObj->y, GRID_REMOVEOBJECT);
 
-#if defined(DEBUG) && defined(_WIN32)
+#if defined(_DEBUG) && defined(_WIN32)
 	{
 		GRID_ARRAY		*psCurr;
 		SDWORD			i,x,y;
@@ -332,7 +333,7 @@ void gridGarbageCollect(void)
 		}
 	}
 
-//#ifdef DEBUG
+//#ifdef _DEBUG
 #if 0
 	// integrity check the array
 	{
@@ -518,7 +519,7 @@ void gridCompactArray(SDWORD x, SDWORD y)
 void gridDisplayCoverage(BASE_OBJECT *psObj)
 {
 	UNUSEDPARAMETER(psObj);
-#ifdef DEBUG
+#ifdef _DEBUG
 	{
 		SDWORD		x,y, i;
 		GRID_ARRAY	*psCurr;

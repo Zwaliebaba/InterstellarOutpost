@@ -1,23 +1,18 @@
-/*
- * StrRes.h
- *
- * String resource interface functions
- *
- */
-#ifndef _strres_h
-#define _strres_h
+#pragma once
+
+#include "Treap.h"
 
 /* A string block */
-typedef struct _str_block
+typedef struct STR_BLOCK
 {
 	STRING	**apStrings;
 	UDWORD	idStart, idEnd;
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	UDWORD	*aUsage;
 #endif
 
-	struct _str_block *psNext;
+	struct STR_BLOCK *psNext;
 } STR_BLOCK;
 
 /* An ID entry */
@@ -29,7 +24,7 @@ typedef struct _str_id
 
 
 /* A String Resource */
-typedef struct _str_res
+typedef struct STR_RES
 {
 	TREAP			*psIDTreap;		// The treap to store string identifiers
 	STR_BLOCK		*psStrings;		// The store for the strings themselves
@@ -74,6 +69,4 @@ extern void stringCpy(STRING *pDest, STRING *pSrc);
 
 /* Get the ID number for a string*/
 extern UDWORD strresGetIDfromString(STR_RES *psRes, STRING *pString);
-
-#endif
 

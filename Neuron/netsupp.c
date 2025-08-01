@@ -1,15 +1,4 @@
-/*
- * NETsupp.h
- *
- * Alex Lee, pumpkin studios, nov97
- * The meaty network support functions
- * as well as some logging stuff.
- * Net Encryption also lives here.
- */
-
-// ////////////////////////////////////////////////////////////////////////
-// Includes
-//#include "frame.h"
+#include "pch.h"
 #include "netplay.h"
 #include "netsupp.h"
 

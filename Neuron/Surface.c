@@ -1,12 +1,4 @@
-/*
- * Surface.c
- *
- * Utility functions for loading image data into surfaces.
- *
- */
-
-// surfRecreate pix format stuff 
-//#define DEBUG_GROUP1
+#include "pch.h"
 #include "Frame.h"
 #include "FrameInt.h"
 
@@ -26,14 +18,11 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4	*ppsSurface,	// The created surface
 			   BOOL					bColourKey,		// Colour key flag
 			   BOOL					bAddToList   )	// Add pointer to surface list
 {
-	HRESULT			ddrval;
-	LPDIRECTDRAW4	psDD;
-	DDSURFACEDESC2	ddsd;
-	SURFACE_LIST	*psNew;
+  DDSURFACEDESC2	ddsd;
 
-	bColourKey = bColourKey;
+  bColourKey = bColourKey;
 
-	psDD = screenGetDDObject();
+	LPDIRECTDRAW4 psDD = screenGetDDObject();
 
 	ASSERT((psDD != NULL,
 		"surfCreate: NULL DD object - framework not initialised?"));
@@ -69,11 +58,7 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4	*ppsSurface,	// The created surface
 	{
 		memcpy(&ddsd.ddpfPixelFormat, (void *)psPixFormat, sizeof(DDPIXELFORMAT));
 	}
-	ddrval = psDD->lpVtbl->CreateSurface(
-				psDD,
-				&ddsd,
-				ppsSurface,
-				NULL);
+	HRESULT ddrval = psDD->lpVtbl->CreateSurface(psDD, &ddsd, ppsSurface, NULL);
 	if (ddrval != DD_OK)
 	{
 		DBERROR(("Create surface failed:\n%s", DDErrorToString(ddrval)));
@@ -83,7 +68,7 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4	*ppsSurface,	// The created surface
 	if (bAddToList)
 	{
 		/* Create a new surface list entry */
-		psNew = (SURFACE_LIST *)MALLOC(sizeof(SURFACE_LIST));
+		SURFACE_LIST* psNew = (SURFACE_LIST*)MALLOC(sizeof(SURFACE_LIST));
 		if (psNew == NULL)
 		{
 			DBERROR(("Out of memory"));
@@ -102,7 +87,7 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4	*ppsSurface,	// The created surface
 /* Release a surface */
 void surfRelease(LPDIRECTDRAWSURFACE4	psSurface)
 {
-	SURFACE_LIST	*psPrev, *psCurr;
+	SURFACE_LIST*psCurr;
 
 
 	if (psSurfaces->psSurface == psSurface)
@@ -114,8 +99,9 @@ void surfRelease(LPDIRECTDRAWSURFACE4	psSurface)
 	}
 	else
 	{
-		for(psCurr = psSurfaces; (psCurr != NULL) && (psCurr->psSurface != psSurface);
-			psCurr = psCurr->psNext)
+    SURFACE_LIST *psPrev = NULL;
+    for(psCurr = psSurfaces; (psCurr != NULL) && (psCurr->psSurface != psSurface);
+        psCurr = psCurr->psNext)
 		{
 			psPrev = psCurr;
 		}
@@ -134,12 +120,9 @@ void surfRelease(LPDIRECTDRAWSURFACE4	psSurface)
 BOOL surfRecreate(LPDIRECTDRAWSURFACE4 *ppsSurface)
 {
 	DDSURFACEDESC2	ddsd;
-	HRESULT			ddrval;
-	SURFACE_LIST	*psCurr;
-	LPDIRECTDRAW4	psDD;
-	UDWORD			mask;
+  SURFACE_LIST	*psCurr;
 
-	psDD = screenGetDDObject();
+  LPDIRECTDRAW4 psDD = screenGetDDObject();
 
 	/* Find the surface entry */
 	for(psCurr = psSurfaces; (psCurr != NULL) && (psCurr->psSurface != *ppsSurface);
@@ -155,7 +138,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4 *ppsSurface)
 	/* Get the description of the old surface */
 	memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
 	ddsd.dwSize = sizeof(DDSURFACEDESC2);
-	ddrval = (*ppsSurface)->lpVtbl->GetSurfaceDesc(*ppsSurface, &ddsd);
+	HRESULT ddrval = (*ppsSurface)->lpVtbl->GetSurfaceDesc(*ppsSurface, &ddsd);
 	if (ddrval != DD_OK)
 	{
 		ASSERT((FALSE, "Couldn't get surface description:\n%s", DDErrorToString(ddrval)));
@@ -171,7 +154,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4 *ppsSurface)
 		 * even though you can't use the surface.
 		 * Have to make the surface non video memory and 8bit again.
 		 */
-		mask = DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM | DDSCAPS_NONLOCALVIDMEM;
+		UDWORD mask = DDSCAPS_VIDEOMEMORY | DDSCAPS_LOCALVIDMEM | DDSCAPS_NONLOCALVIDMEM;
 		ddsd.ddsCaps.dwCaps = ddsd.ddsCaps.dwCaps & ~mask;
 		memset(&ddsd.ddpfPixelFormat, 0, sizeof(DDPIXELFORMAT));
 		ddsd.ddpfPixelFormat.dwSize = sizeof(DDPIXELFORMAT);
@@ -199,7 +182,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4 *ppsSurface)
 
 	DBP1(("to %p\n", *ppsSurface));
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	ddrval = (*ppsSurface)->lpVtbl->GetSurfaceDesc(*ppsSurface, &ddsd);
 	if (ddrval != DD_OK)
 	{
@@ -210,14 +193,15 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4 *ppsSurface)
 #endif
 
 	psCurr->psSurface = *ppsSurface;
+  return TRUE;
 }
 
 /* Release all the allocated surfaces */
 void surfShutDown(void)
 {
-	SURFACE_LIST	*psCurr, *psNext;
+	SURFACE_LIST*psNext;
 
-	for(psCurr = psSurfaces; psCurr != NULL; psCurr = psNext)
+	for(SURFACE_LIST* psCurr = psSurfaces; psCurr != NULL; psCurr = psNext)
 	{
 		psNext = psCurr->psNext;
 		/* The DD surface might have been released elsewhere */

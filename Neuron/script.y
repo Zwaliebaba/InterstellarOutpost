@@ -3518,7 +3518,7 @@ void scr_error(char *pMessage, ...)
 	vsprintf(aBuff, pMessage, args);
 	va_end(args);
 	scriptGetErrorData(&line, &text);
-#ifdef DEBUG
+#ifdef _DEBUG
 	ASSERT((FALSE, "script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
 			  aBuff, line, scr_char, text));
 #else
@@ -3973,7 +3973,7 @@ BOOL scriptLookUpFunction(STRING *pIdent, FUNC_SYMBOL **ppsSym)
 /* Set the type table */
 void scriptSetTypeTab(TYPE_SYMBOL *psTypeTab)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD			i;
 	INTERP_TYPE		type;
 
@@ -4016,7 +4016,7 @@ void scriptSetConstTab(CONST_SYMBOL *psConstTab)
 /* Set the callback table */
 void scriptSetCallbackTab(CALLBACK_SYMBOL *psCallTab)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD			i;
 	TRIGGER_TYPE	type;
 

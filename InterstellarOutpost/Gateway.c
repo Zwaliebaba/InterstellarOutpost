@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Gateway.c
  *
@@ -585,7 +586,7 @@ SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 	SDWORD			ret, sx,sy, ex,ey, xdiff,ydiff, i;
 	ASTAR_ROUTE		sRoute;
 	SDWORD			routeMode, dist;
-#ifdef DEBUG
+#ifdef _DEBUG
 	SDWORD			zone;
 #endif
 
@@ -617,7 +618,7 @@ SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 		"gwRouteLength: no route between gateways at (%d,%d) and (%d,%d)",
 		sx,sy, ex,ey));
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	if (ret == ASR_NEAREST)
 	{
 		zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
@@ -651,7 +652,7 @@ SDWORD gwRouteLength(GATEWAY *psStart, GATEWAY *psEnd)
 }
 
 
-#ifdef DEBUG
+#ifdef _DEBUG
 // check that the initial flood fill tiles are not on a blocking tile
 BOOL gwCheckFloodTiles(GATEWAY *psGate)
 {

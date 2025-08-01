@@ -13,10 +13,10 @@
 #define W_USE_STRHEAP	FALSE
 
 /* Context information to pass into the widget functions */
-typedef struct _w_context
+typedef struct W_CONTEXT
 {
 	W_SCREEN	*psScreen;			// Parent screen of the widget
-	struct _w_form	*psForm;			// Parent form of the widget
+	struct W_FORM	*psForm;			// Parent form of the widget
 	SDWORD		xOffset,yOffset;	// Screen offset of the parent form
 	SDWORD		mx,my;				// mouse position on the form
 } W_CONTEXT;

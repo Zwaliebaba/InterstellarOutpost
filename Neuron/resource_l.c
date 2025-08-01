@@ -1,3 +1,5 @@
+#include "pch.h"
+
 /* lex -p res_ -o resource_l.c Resource.l */
 #define YYNEWLINE 10
 #define INITIAL 0

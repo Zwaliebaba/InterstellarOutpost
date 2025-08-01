@@ -1,3 +1,4 @@
+#include "pch.h"
 //#include <stdio.h>
 #include "Frame.h"
 /* Includes direct access to render library */
@@ -23,7 +24,6 @@
 #include "Mission.h"
 #ifdef _WIN32
 #include "multiplay.h"
-#include "3dfxfunc.h"
 #include "pieFunc.h"
 #endif
 

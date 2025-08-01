@@ -1,9 +1,4 @@
-/*
- * Button.c
- *
- * Functions for the button widget
- */
-
+#include "pch.h"
 #include "Frame.h"
 #include "FrameInt.h"
 #include "Widget.h"
@@ -33,7 +28,7 @@ BOOL buttonCreate(W_BUTTON **ppsWidget, W_BUTINIT *psInit)
 		return FALSE;
 	}
 
-//#ifdef DEBUG
+//#ifdef _DEBUG
 //	if (psInit->pText)
 //	{
 //		ASSERT((PTRVALID(psInit->psFont, sizeof(PROP_FONT)),

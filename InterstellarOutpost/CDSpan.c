@@ -1,6 +1,4 @@
-/* Handles the two CD issue */
-/* Alex McLean */
-
+#include "pch.h"
 #include "Frame.h"
 #include "pieDef.h"
 #include "pieFunc.h"
@@ -121,7 +119,7 @@ cdspan_GetDriveName( BOOL bCheckAny, STRING szDriveName[], ... )
 				{
 					for ( j=0; j<iLabels; j++ )
 					{
-						if ( stricmp( szVolName, szVolNameList[j] ) == 0 )
+						if ( _stricmp( szVolName, szVolNameList[j] ) == 0 )
 						{
 							bFound = TRUE;
 							break;
@@ -223,7 +221,7 @@ cdspan_CheckForCD( STRING szVolumeLabel[] )
 	STRING	szVolName[MAX_STR];
 
 	if ( cdspan_GetCDLabel( szVolName ) &&
-		 stricmp( szVolumeLabel, szVolName ) == 0 )
+		 _stricmp( szVolumeLabel, szVolName ) == 0 )
 	{
 		return TRUE;
 	}
@@ -260,11 +258,11 @@ cdspan_GetCDStrFromIndex( CD_INDEX index )
 CD_INDEX
 cdspan_GetCDIndexFromStr( STRING *pStr )
 {
-	if ( stricmp( pStr, LABEL1 ) == 0 )
+	if ( _stricmp( pStr, LABEL1 ) == 0 )
 	{
 		return DISC_ONE;
 	}
-	else if ( stricmp( pStr, LABEL2 ) == 0 )
+	else if ( _stricmp( pStr, LABEL2 ) == 0 )
 	{
 		return DISC_TWO;
 	}

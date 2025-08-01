@@ -1,20 +1,4 @@
-/*
- * types.h
- *
- * Simple type definitions.
- *
- */
-#ifndef _types_h
-#define _types_h
-
-/* Check the header files have been included from frame.h if they
- * are used outside of the framework library.
- */
-
-#if !defined(_frame_h) && !defined(FRAME_LIB_INCLUDE)
-#error Framework header files MUST be included from Frame.h ONLY.
-#endif
-
+#pragma once
 
 /* Basic numeric types */
 typedef unsigned	char	UBYTE;
@@ -57,17 +41,6 @@ typedef	int	BOOL;
 #define IMPORT                  extern
 #define VOID                    void
 
-
-
-/* defines for ONEINX - use 
-   
-   if (ONEINX)
-		{
-		code.....
-		}
-
-*/
-
 #define	ONEINTWO				rand()%2==0
 #define ONEINTHREE				rand()%3==0
 #define ONEINFOUR				rand()%4==0
@@ -109,5 +82,3 @@ typedef	int	BOOL;
 
 #define FOREVER for (;;)
 
-
-#endif

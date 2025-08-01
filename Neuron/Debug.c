@@ -1,17 +1,4 @@
-/*
- * Debug.c
- *
- * Various debugging output functions.
- *
- */
-
-#include <stdio.h>
-#include <stdarg.h>
-#include <stdlib.h>
-#ifdef PSX
-#include <libsn.h>
-#endif
-
+#include "pch.h"
 
 #pragma warning (disable : 4201 4214 4115 4514)
 #define WIN32_LEAN_AND_MEAN
@@ -22,42 +9,24 @@
 #include "frame.h"
 #include "frameint.h"
 
-#ifdef PSX
-char DBGstring[256];
-#endif
-
-
-
 #define DEBUG_STR_MAX 1000  // Maximum length of a debugging output string
 
-static FILE *pDebugFile = NULL;
+static FILE* pDebugFile = NULL;
 static BOOL StringOut = TRUE;
 
-
 // message and assert callbacks
-static DB_MBCALLBACK	mbCallback = NULL;
-static DB_MBCALLBACK	errorCallback = NULL;
-static DB_MBCALLBACK	assertCallback = NULL;
+static DB_MBCALLBACK mbCallback = NULL;
+static DB_MBCALLBACK errorCallback = NULL;
+static DB_MBCALLBACK assertCallback = NULL;
 
 // Set the message box callback
-void dbg_SetMessageBoxCallback(DB_MBCALLBACK callback)
-{
-	mbCallback = callback;
-}
-
+void dbg_SetMessageBoxCallback(DB_MBCALLBACK callback) { mbCallback = callback; }
 
 // set the error box callback
-void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback)
-{
-	errorCallback = callback;
-}
+void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback) { errorCallback = callback; }
 
 // Set the assert box callback
-void dbg_SetAssertCallback(DB_MBCALLBACK callback)
-{
-	assertCallback = callback;
-}
-
+void dbg_SetAssertCallback(DB_MBCALLBACK callback) { assertCallback = callback; }
 
 /*
  * dbg_printf
@@ -69,30 +38,27 @@ void dbg_SetAssertCallback(DB_MBCALLBACK callback)
  * dbg_SetOutputFile, dbg_NoOutputFile
  * dbg_SetOutputString, dbg_NoOutputString
  */
-void dbg_printf(SBYTE *pFormat, ...)
+void dbg_printf(const char* pFormat, ...)
 {
-	SBYTE		aBuffer[DEBUG_STR_MAX];   // Output string buffer
-    va_list		pArgs;					  // Format arguments
-	
-	/* Initialise the argument list */
-	va_start(pArgs, pFormat);
+  char aBuffer[DEBUG_STR_MAX];   // Output string buffer
+  va_list pArgs;					  // Format arguments
 
-	/* Print out the string */
-	(void)vsprintf(aBuffer, pFormat, pArgs);
+  /* Initialise the argument list */
+  va_start(pArgs, pFormat);
 
-	/* Output it */
-	if (StringOut)
-	{
-		OutputDebugString(aBuffer);
-	}
+  /* Print out the string */
+  (void)vsprintf(aBuffer, pFormat, pArgs);
 
-	/* If there is a debugging file open, send text to that too */
-	if (pDebugFile)
-	{
-		fprintf(pDebugFile, "%s", aBuffer);
-		fflush(pDebugFile);
-	}
+  /* Output it */
+  if (StringOut)
+    OutputDebugStringA(aBuffer);
 
+  /* If there is a debugging file open, send text to that too */
+  if (pDebugFile)
+  {
+    fprintf(pDebugFile, "%s", aBuffer);
+    fflush(pDebugFile);
+  }
 }
 
 /*
@@ -100,20 +66,16 @@ void dbg_printf(SBYTE *pFormat, ...)
  *
  * Send debugging output to a file
  */
-void dbg_SetOutputFile(SBYTE *pFilename)
+void dbg_SetOutputFile(const char* pFilename)
 {
-	ASSERT((pFilename != NULL, "dbg_SetOutputFile passed NULL filename"));
+  ASSERT((pFilename != NULL, "dbg_SetOutputFile passed NULL filename"));
 
-	if (pDebugFile)
-	{
-		fclose(pDebugFile);
-	}
-	pDebugFile = fopen(pFilename, "w");
+  if (pDebugFile)
+    fclose(pDebugFile);
+  pDebugFile = fopen(pFilename, "w");
 
-	if (!pDebugFile)
-	{
-		dbg_MessageBox("Couldn't open debugging output file: %s", pFilename);
-	}
+  if (!pDebugFile)
+    dbg_MessageBox("Couldn't open debugging output file: %s", pFilename);
 }
 
 /*
@@ -123,10 +85,8 @@ void dbg_SetOutputFile(SBYTE *pFilename)
  */
 void dbg_NoOutputFile(void)
 {
-	if (pDebugFile)
-	{
-		fclose(pDebugFile);
-	}
+  if (pDebugFile)
+    fclose(pDebugFile);
 }
 
 /*
@@ -134,52 +94,42 @@ void dbg_NoOutputFile(void)
  *
  * Send debugging to OutputDebugString
  */
-void dbg_SetOutputString(void)
-{
-	StringOut = TRUE;
-}
+void dbg_SetOutputString(void) { StringOut = TRUE; }
 
 /*
  * dbg_NoOutputString
  *
  * Turn off debugging to OutputDebugString
  */
-void dbg_NoOutputString(void)
-{
-	StringOut = FALSE;
-}
+void dbg_NoOutputString(void) { StringOut = FALSE; }
 
 /*
  * dbg_MessageBox
  *
  * Display a message box, arguments as printf
  */
-void dbg_MessageBox(SBYTE *pFormat, ...)
+void dbg_MessageBox(const char* pFormat, ...)
 {
-	SBYTE		aBuffer[DEBUG_STR_MAX];   // Output string buffer
-    va_list		pArgs;					  // Format arguments
-	DB_MBRETVAL	retVal;
-	
-	/* Initialise the argument list */
-	va_start(pArgs, pFormat);
+  SBYTE aBuffer[DEBUG_STR_MAX];   // Output string buffer
+  va_list pArgs;					  // Format arguments
+  DB_MBRETVAL retVal;
 
-	/* Print out the string */
-	(void)vsprintf(aBuffer, pFormat, pArgs);
+  /* Initialise the argument list */
+  va_start(pArgs, pFormat);
 
-	/* Ensure the box can be seen */
-	screenFlipToGDI();
+  /* Print out the string */
+  (void)vsprintf(aBuffer, pFormat, pArgs);
 
-	/* Output it */
-	dbg_printf("MB: %s\n", aBuffer);
-	retVal = DBR_USE_WINDOWS_MB;
-	if (mbCallback)
-	{
-		retVal = mbCallback(aBuffer);
-	}
-	if (retVal == DBR_USE_WINDOWS_MB)
-	{
-		(void)MessageBox(frameGetWinHandle(), aBuffer, "Debugging Message", MB_OK);
-	}
+  /* Ensure the box can be seen */
+  screenFlipToGDI();
+
+  /* Output it */
+  dbg_printf("MB: %s\n", aBuffer);
+  retVal = DBR_USE_WINDOWS_MB;
+  if (mbCallback)
+    retVal = mbCallback(aBuffer);
+  if (retVal == DBR_USE_WINDOWS_MB)
+    (void)MessageBoxA(frameGetWinHandle(), aBuffer, "Debugging Message", MB_OK);
 }
 
 /*
@@ -189,33 +139,33 @@ void dbg_MessageBox(SBYTE *pFormat, ...)
  * Set the position for an error message.
  */
 #define ERROR_DEFAULT_FILE "No valid Error file name"
-static SBYTE aErrorFile[DEBUG_STR_MAX]=ERROR_DEFAULT_FILE;
+static SBYTE aErrorFile[DEBUG_STR_MAX] = ERROR_DEFAULT_FILE;
 static UDWORD ErrorLine;
-void dbg_ErrorPosition(SBYTE *pFile, UDWORD Line)
-{
-	if (pFile == NULL)
-	{
-		/* Ensure the box can be seen */
-		screenFlipToGDI();
 
-		(void)MessageBox(frameGetWinHandle(), "Invalid error arguments\n", "Error",
-			       MB_OK | MB_ICONWARNING);
-		strcpy(aErrorFile, ERROR_DEFAULT_FILE);
-		ErrorLine = 0;
-		return;
-	}
-	
-	if (strlen(pFile) >= DEBUG_STR_MAX)
-	{
-		memcpy(aErrorFile, pFile, DEBUG_STR_MAX);
-		aErrorFile[DEBUG_STR_MAX-1] = '\0';
-		ErrorLine = Line;
-	}
-	else
-	{
-		strcpy(aErrorFile, pFile);
-		ErrorLine = Line;
-	}
+void dbg_ErrorPosition(SBYTE* pFile, UDWORD Line)
+{
+  if (pFile == NULL)
+  {
+    /* Ensure the box can be seen */
+    screenFlipToGDI();
+
+    (void)MessageBoxA(frameGetWinHandle(), "Invalid error arguments\n", "Error", MB_OK | MB_ICONWARNING);
+    strcpy(aErrorFile, ERROR_DEFAULT_FILE);
+    ErrorLine = 0;
+    return;
+  }
+
+  if (strlen(pFile) >= DEBUG_STR_MAX)
+  {
+    memcpy(aErrorFile, pFile, DEBUG_STR_MAX);
+    aErrorFile[DEBUG_STR_MAX - 1] = '\0';
+    ErrorLine = Line;
+  }
+  else
+  {
+    strcpy(aErrorFile, pFile);
+    ErrorLine = Line;
+  }
 }
 
 /*
@@ -223,38 +173,32 @@ void dbg_ErrorPosition(SBYTE *pFile, UDWORD Line)
  *
  * Display an error message in a dialog box, arguments as printf
  */
-void dbg_ErrorBox(SBYTE *pFormat, ...)
+void dbg_ErrorBox(const char* pFormat, ...)
 {
-	SBYTE		aBuffer[DEBUG_STR_MAX] = "";	// Output string buffer
-    va_list		pArgs;							// Format arguments
-	DB_MBRETVAL	retVal;
-	
-	/* Initialise the argument list */
-	va_start(pArgs, pFormat);
+  SBYTE aBuffer[DEBUG_STR_MAX] = "";	// Output string buffer
+  va_list pArgs;							// Format arguments
+  DB_MBRETVAL retVal;
 
-	/* See if there is a Filename to display */
-	if (strcmp(aErrorFile, ERROR_DEFAULT_FILE) != 0)
-	{
-		sprintf(aBuffer, "File: %s\nLine: %d\n\n", aErrorFile, ErrorLine);
-	}
+  /* Initialise the argument list */
+  va_start(pArgs, pFormat);
 
-	/* Print out the string */
-	(void)vsprintf(aBuffer + strlen(aBuffer), pFormat, pArgs);
+  /* See if there is a Filename to display */
+  if (strcmp(aErrorFile, ERROR_DEFAULT_FILE) != 0)
+    sprintf(aBuffer, "File: %s\nLine: %d\n\n", aErrorFile, ErrorLine);
 
-	/* Ensure the box can be seen */
-	screenFlipToGDI();
+  /* Print out the string */
+  (void)vsprintf(aBuffer + strlen(aBuffer), pFormat, pArgs);
 
-	/* Output it */
-	dbg_printf("ErrorBox: %s\n", aBuffer);
-	retVal = DBR_USE_WINDOWS_MB;
-	if (errorCallback)
-	{
-		retVal = errorCallback(aBuffer);
-	}
-	if (retVal == DBR_USE_WINDOWS_MB)
-	{
-		(void)MessageBox(frameGetWinHandle(), aBuffer, "Error", MB_OK | MB_ICONWARNING);
-	}
+  /* Ensure the box can be seen */
+  screenFlipToGDI();
+
+  /* Output it */
+  dbg_printf("ErrorBox: %s\n", aBuffer);
+  retVal = DBR_USE_WINDOWS_MB;
+  if (errorCallback)
+    retVal = errorCallback(aBuffer);
+  if (retVal == DBR_USE_WINDOWS_MB)
+    (void)MessageBox(frameGetWinHandle(), aBuffer, "Error", MB_OK | MB_ICONWARNING);
 }
 
 /*
@@ -265,41 +209,26 @@ void dbg_ErrorBox(SBYTE *pFormat, ...)
  * (In fact there is no reason for this to be used outside the ASSERT macro)
  */
 #define ASSERT_DEFAULT_FILE "No Valid Assert File Name"
-//static SBYTE aAssertFile[DEBUG_STR_MAX];
-static SBYTE *pAssertFile;
-static UDWORD AssertLine;
-void dbg_AssertPosition(SBYTE *pFile, UDWORD Line)
-{
-	if (pFile == NULL)
-	{
-#ifdef _WIN32
-		/* Ensure the box can be seen */
-		screenFlipToGDI();
 
-		(void)MessageBox(frameGetWinHandle(), "Invalid assertion arguments\n", "Error",
-			       MB_OK | MB_ICONWARNING);
-#else
-		DBPRINTF(("Error : Invalid assertion arguments\n"));
-#endif
-//		strcpy(aAssertFile, ASSERT_DEFAULT_FILE);
-		pAssertFile = ASSERT_DEFAULT_FILE;
-		AssertLine = 0;
-		return;
-	}
-	
-/*	if (strlen(pFile) >= DEBUG_STR_MAX)
-	{
-		memcpy(aAssertFile, pFile, DEBUG_STR_MAX);
-		aAssertFile[DEBUG_STR_MAX-1] = '\0';
-		AssertLine = Line;
-	}
-	else
-	{
-		strcpy(aAssertFile, pFile);
-		AssertLine = Line;
-	}*/
-	pAssertFile = pFile;
-	AssertLine = Line;
+static const char* pAssertFile;
+static UDWORD AssertLine;
+
+void dbg_AssertPosition(const char* pFile, UDWORD Line)
+{
+  if (pFile == NULL)
+  {
+    /* Ensure the box can be seen */
+    screenFlipToGDI();
+
+    (void)MessageBox(frameGetWinHandle(), "Invalid assertion arguments\n", "Error", MB_OK | MB_ICONWARNING);
+
+    pAssertFile = ASSERT_DEFAULT_FILE;
+    AssertLine = 0;
+    return;
+  }
+
+  pAssertFile = pFile;
+  AssertLine = Line;
 }
 
 /*
@@ -312,71 +241,45 @@ void dbg_AssertPosition(SBYTE *pFile, UDWORD Line)
  * DebugBreak is used to jump into the debugger.
  *
  */
-#ifdef _WIN32
-void dbg_Assert(BOOL Expression, SBYTE *pFormat, ...)
+void dbg_Assert(bool Expression, const char* pFormat, ...)
 {
-	va_list		pArgs;
-	SBYTE		aBuffer[DEBUG_STR_MAX];
-	int			Result=0;
-	DB_MBRETVAL	retVal;
+  va_list pArgs;
+  SBYTE aBuffer[DEBUG_STR_MAX];
+  int Result = 0;
+  DB_MBRETVAL retVal;
 
-	if (!Expression)
-	{
-		va_start(pArgs, pFormat);
-		sprintf(aBuffer, "File: %s\nLine: %d\n\n", pAssertFile, AssertLine);
-		(void)vsprintf(aBuffer + strlen(aBuffer), pFormat, pArgs);
-		(void)strcat(aBuffer, "\n\nTERMINATE PROGRAM ?");
-		
-		/* Ensure the box can be seen */
-		screenFlipToGDI();
+  if (!Expression)
+  {
+    va_start(pArgs, pFormat);
+    sprintf(aBuffer, "File: %s\nLine: %d\n\n", pAssertFile, AssertLine);
+    (void)vsprintf(aBuffer + strlen(aBuffer), pFormat, pArgs);
+    (void)strcat(aBuffer, "\n\nTERMINATE PROGRAM ?");
 
-		dbg_printf("ASSERT: %s\n", aBuffer);
-		retVal = DBR_USE_WINDOWS_MB;
-		if (assertCallback)
-		{
-			retVal = assertCallback(aBuffer);
-		}
-		if (retVal == DBR_USE_WINDOWS_MB)
-		{
-//			if (!bRunningUnderGlide)
-			{
-				Result = MessageBox(frameGetWinHandle(), aBuffer, "Assertion Failure",
-									MB_YESNOCANCEL | MB_ICONWARNING);
-			}
-/*			else
-			{
-				Result = MessageBox(NULL, aBuffer, "Assertion Failure",
-									MB_YESNOCANCEL | MB_ICONWARNING);
-			}*/
-		}
+    /* Ensure the box can be seen */
+    screenFlipToGDI();
 
-		if (retVal == DBR_YES ||
-			Result == IDYES)
-		{
-//			abort();
-//			frameShutDown();
-			ExitProcess(3);
-		}
-		else if (retVal == DBR_NO || Result == IDNO)
-		{
-			/* Can only do a DebugBreak in window mode -
+    dbg_printf("ASSERT: %s\n", aBuffer);
+    retVal = DBR_USE_WINDOWS_MB;
+    if (assertCallback)
+      retVal = assertCallback(aBuffer);
+    if (retVal == DBR_USE_WINDOWS_MB)
+    {
+      //			if (!bRunningUnderGlide)
+      {
+        Result = MessageBox(frameGetWinHandle(), aBuffer, "Assertion Failure", MB_YESNOCANCEL | MB_ICONWARNING);
+      }
+    }
+
+    if (retVal == DBR_YES || Result == IDYES)
+      ExitProcess(3);
+    if (retVal == DBR_NO || Result == IDNO)
+    {
+      /* Can only do a DebugBreak in window mode -
 			 * Do it in full screen and GDI can't get in so the machine hangs.
 			 */
-			screenSetMode(SCREEN_WINDOWED);
-			DebugBreak();
-		}
-		//  Result could == IDCANCEL - do nothing in this case.
-
-	}
+      screenSetMode(SCREEN_WINDOWED);
+      DebugBreak();
+    }
+    //  Result could == IDCANCEL - do nothing in this case.
+  }
 }
-#else
-void dbg_Assert(BOOL Expression, SBYTE *pFormat, ...)
-{
-	if (!Expression)
-	{
-		DBPRINTF(("\n\nAssertion failed , File: %s\nLine: %d\n\n", pAssertFile, AssertLine));
-		PSYQpause();
-	}
-}
-#endif
-

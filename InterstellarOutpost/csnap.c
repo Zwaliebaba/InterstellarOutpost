@@ -1,27 +1,11 @@
-/*
- * Cursor handling for keyboard/dpad control
- * Pumpkin Studios 98
- */
-
-#include <stdio.h>
-#include <math.h>
-
+#include "pch.h"
 #include "Frame.h"
 #include "Widget.h"
 #include "deliverance.h"
 #include "Fractions.h"
-
-#ifdef _WIN32
 #include "PieState.h"
 #include "PieClip.h"
-#endif
-
-#ifdef PSX
-#include "CtrlPSX.h"
-#endif
-
 #include "CSnap.h"
-#include "audio_id.h"
 
 #define V_BIAS 8
 #define H_BIAS 8

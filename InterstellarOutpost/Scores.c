@@ -1,3 +1,4 @@
+#include "pch.h"
 #ifdef _WIN32
 /* 
 	Scores.c Deals with all the mission results gubbins.

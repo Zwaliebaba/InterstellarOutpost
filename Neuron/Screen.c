@@ -1,11 +1,4 @@
-/*
- * Screen.c
- *
- * Basic double buffered display using direct draw.
- *
- */
-
-#include <stdio.h>
+#include "pch.h"
 
 #pragma warning (disable : 4201 4214 4115 4514)
 #define WIN32_LEAN_AND_MEAN
@@ -604,7 +597,7 @@ static BOOL createDDWindowed( void )
 		ddsd.ddpfPixelFormat.dwRGBBitCount = 16;
 		ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
 		/* Force the back buffer into system memory for a debug build */
-#ifdef DEBUG
+#ifdef _DEBUG
 		if ( !g_bVidMem )
 		{
 			ddsd.ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
@@ -2695,14 +2688,14 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 	BOOL			clipped;
 	OUTCODE			code0, code1, code;
 	float			cx,cy;
-#ifdef DEBUG
+#ifdef _DEBUG
 	UDWORD			loops;
 #endif
 
 	clipped = FALSE;
 	compOutCode(x0,y0, &code0);
 	compOutCode(x1,y1, &code1);
-#ifdef DEBUG
+#ifdef _DEBUG
 	loops = 0;
 #endif
 

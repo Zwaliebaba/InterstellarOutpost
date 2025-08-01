@@ -1,3 +1,4 @@
+#include "pch.h"
 /*
  * Loop.c
  *
@@ -67,7 +68,7 @@
 #include "wrappers.h"
 #include "PowerCrypt.h"
 
-#ifdef DEBUG
+#ifdef _DEBUG
 #include "objMem.h"
 #endif
 
@@ -241,7 +242,7 @@ GAMECODE gameLoop(void)
 		//if (((intRetVal != INT_FULLSCREENPAUSE) || bMultiPlayer) AND ((intRetVal != 
 		//	INT_INTELPAUSE) || bMultiPlayer))
 
-#ifdef DEBUG
+#ifdef _DEBUG
 			// check all flag positions for duplicate delivery points
 			checkFactoryFlags();
 #endif
@@ -804,7 +805,7 @@ GAMECODE gameLoop(void)
 //			paused = FALSE;
 //			gameTimeStart();
 //		}
-//	}		// ALL THIS GUBBINS DONE IN A PROPER KEYMAPPING NOW (A DEBUG ONE THOUGH!).
+//	}		// ALL THIS GUBBINS DONE IN A PROPER KEYMAPPING NOW (A _DEBUG ONE THOUGH!).
 
 	DBP1(("loop: flip\n"));
 	
@@ -965,7 +966,7 @@ GAMECODE videoLoop(void)
 	CLEAR_MODE bClear;
 static BOOL bActiveBackDrop = FALSE;
 
-#ifdef DEBUG
+#ifdef _DEBUG
 	screen_GetBackDrop();//test only remove JPS feb26
 #endif
 
@@ -1126,7 +1127,7 @@ static BOOL bActiveBackDrop = FALSE;
 
 void loop_SetVideoPlaybackMode(void)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
 	screen_GetBackDrop();//test only remove JPS feb26
 #endif
 	videoMode += 1;

@@ -1,14 +1,4 @@
-// ------------------------------------------------------------------------------------
-/* Simple short file - only because there was nowhere else for it logically to go */
-/* Handes the difficulty level effects on gameplay */
-
-
-/*
-	Changed to allow seperate modifiers for enemy and player damage.
-*/
-
-
-// ------------------------------------------------------------------------------------
+#include "pch.h"
 #include "Frame.h"
 #include "Difficulty.h"
 // ------------------------------------------------------------------------------------
