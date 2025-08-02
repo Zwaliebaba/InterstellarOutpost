@@ -141,30 +141,30 @@
     <ClCompile Include="Wrappers.c" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="cur00001.cur" />
-    <None Include="cur00002.cur" />
-    <None Include="cur00003.cur" />
-    <None Include="cur00004.cur" />
-    <None Include="cur00005.cur" />
-    <None Include="cur00006.cur" />
-    <None Include="cur00007.cur" />
-    <None Include="cur00008.cur" />
-    <None Include="cur00009.cur" />
-    <None Include="cur00010.cur" />
-    <None Include="cur00011.cur" />
-    <None Include="cur00012.cur" />
-    <None Include="cur00013.cur" />
-    <None Include="cur00014.cur" />
-    <None Include="cur00015.cur" />
-    <None Include="cur00016.cur" />
-    <None Include="cur00017.cur" />
-    <None Include="cur00018.cur" />
-    <None Include="cur00019.cur" />
-    <None Include="cur00020.cur" />
-    <None Include="cur00021.cur" />
-    <None Include="cursor1.cur" />
-    <None Include="cursor2.cur" />
-    <None Include="cursor3.cur" />
+    <None Include="Assets\cur00001.cur" />
+    <None Include="Assets\cur00002.cur" />
+    <None Include="Assets\cur00003.cur" />
+    <None Include="Assets\cur00004.cur" />
+    <None Include="Assets\cur00005.cur" />
+    <None Include="Assets\cur00006.cur" />
+    <None Include="Assets\cur00007.cur" />
+    <None Include="Assets\cur00008.cur" />
+    <None Include="Assets\cur00009.cur" />
+    <None Include="Assets\cur00010.cur" />
+    <None Include="Assets\cur00011.cur" />
+    <None Include="Assets\cur00012.cur" />
+    <None Include="Assets\cur00013.cur" />
+    <None Include="Assets\cur00014.cur" />
+    <None Include="Assets\cur00015.cur" />
+    <None Include="Assets\cur00016.cur" />
+    <None Include="Assets\cur00017.cur" />
+    <None Include="Assets\cur00018.cur" />
+    <None Include="Assets\cur00019.cur" />
+    <None Include="Assets\cur00020.cur" />
+    <None Include="Assets\cur00021.cur" />
+    <None Include="Assets\cursor1.cur" />
+    <None Include="Assets\cursor2.cur" />
+    <None Include="Assets\cursor3.cur" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Action.h" />
@@ -312,6 +312,9 @@
     <ProjectReference Include="..\Neuron\Neuron.vcxproj">
       <Project>{0f80a3af-2f91-4d91-ac6a-ef7ce3ed8fc5}</Project>
     </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="InterstellarOutpost.rc" />
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

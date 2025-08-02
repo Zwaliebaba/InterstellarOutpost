@@ -121,30 +121,78 @@
     <ClCompile Include="pch.c" />
   </ItemGroup>
   <ItemGroup>
-    <None Include="cur00001.cur" />
-    <None Include="cur00002.cur" />
-    <None Include="cur00003.cur" />
-    <None Include="cur00004.cur" />
-    <None Include="cur00005.cur" />
-    <None Include="cur00006.cur" />
-    <None Include="cur00007.cur" />
-    <None Include="cur00008.cur" />
-    <None Include="cur00009.cur" />
-    <None Include="cur00010.cur" />
-    <None Include="cur00011.cur" />
-    <None Include="cur00012.cur" />
-    <None Include="cur00013.cur" />
-    <None Include="cur00014.cur" />
-    <None Include="cur00015.cur" />
-    <None Include="cur00016.cur" />
-    <None Include="cur00017.cur" />
-    <None Include="cur00018.cur" />
-    <None Include="cur00019.cur" />
-    <None Include="cur00020.cur" />
-    <None Include="cur00021.cur" />
-    <None Include="cursor1.cur" />
-    <None Include="cursor2.cur" />
-    <None Include="cursor3.cur" />
+    <None Include="Assets\cur00001.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00002.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00003.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00004.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00005.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00006.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00007.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00008.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00009.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00010.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00011.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00012.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00013.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00014.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00015.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00016.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00017.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00018.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00019.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00020.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cur00021.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cursor1.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cursor2.cur">
+      <Filter>Assets</Filter>
+    </None>
+    <None Include="Assets\cursor3.cur">
+      <Filter>Assets</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Action.h" />
@@ -287,5 +335,13 @@
     <ClInclude Include="WinMain.h" />
     <ClInclude Include="Wrappers.h" />
     <ClInclude Include="pch.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="InterstellarOutpost.rc" />
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="Assets">
+      <UniqueIdentifier>{8068e4e5-e422-4091-812e-d9907ff418c6}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
 </Project>

@@ -576,9 +576,6 @@
     <ClInclude Include="ResLY.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Resource.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="resource_y.h">
       <Filter>Framework</Filter>
     </ClInclude>
