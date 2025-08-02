@@ -64,7 +64,7 @@ typedef BOOL (*SCR_VAL_SAVE)(INTERP_TYPE type, UDWORD data, UBYTE *pBuffer, UDWO
 typedef BOOL (*SCR_VAL_LOAD)(SDWORD version, INTERP_TYPE type, UBYTE *pBuffer, UDWORD size, UDWORD *pData);
 
 /* Type for a user type symbol */
-typedef struct _type_symbol
+typedef struct TYPE_SYMBOL
 {
 	SWORD			typeID;		// The type id to use in the type field of values
 	SWORD			accessType;	// Whether the type is an object or a simple value

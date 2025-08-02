@@ -10,7 +10,7 @@
 #include "frame.h"
 #include "Droid.h"					
 #include "DroidDef.h"
-#include "Base.h"					
+#include "BaseObj.h"					
 #include "power.h"	
 #include "geometry.h"								// for gettilestructure
 #include "anim_id.h"

@@ -1,7 +1,8 @@
 #include "pch.h"
-#include <stdio.h>
+#include "Droid.h"
 #include "Cluster.h"
 #include "CmdDroid.h"
+#include "CmdDroidDef.h"
 #include "Difficulty.h"
 #include "Display3d.h"
 #include "Edit3D.h"
@@ -2383,7 +2384,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     //read the data into the storage - the data is delimeted using comma's
     componentName[0] = '\0';
     size_t cnt;
-    sscanf(&pDroidData, "%[^','],%d,%n", &componentName, &templateID, &cnt);
+    sscanf(pDroidData, "%[^','],%d,%n", &componentName, &templateID, &cnt);
     pDroidData += cnt;
 
     // Hideous mishmash of ifdef's ... sorry about that
@@ -2411,7 +2412,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
 
     //read in Body Name
     componentName[0] = '\0';
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     found = FALSE;
@@ -2453,7 +2454,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     //read in Brain Name
     found = FALSE;
     componentName[0] = '\0';
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Brain stats pointer
@@ -2495,7 +2496,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Construct stats pointer
@@ -2536,7 +2537,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Ecm stats pointer
@@ -2574,14 +2575,14 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     }
 
     //read in player id - Access decides the order -crap hey?
-    sscanf(&pDroidData, "%d,%n", &player, &cnt);
+    sscanf(pDroidData, "%d,%n", &player, &cnt);
     pDroidData += cnt;
 
     //read in Propulsion Name
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Propulsion stats pointer
@@ -2622,7 +2623,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Repair stats pointer
@@ -2662,7 +2663,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     //read in droid type - only interested if set to PERSON
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName,  &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName,  &cnt);
     pDroidData += cnt;
 
     if (!strcmp(componentName, "PERSON"))
@@ -2688,7 +2689,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(&pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Sensor stats pointer
@@ -4688,7 +4689,7 @@ STRING* getDroidNameForRank(UDWORD rank)
     case 8:
       return strresGetString(psStringRes, STR_DL_LEVEL_ACE);
   }
-  return nullptr;
+  return NULL;
 }
 
 STRING* getDroidLevelName(DROID* psDroid) { return (getDroidNameForRank(getDroidLevel(psDroid))); }
@@ -5434,7 +5435,7 @@ STRING* getTemplateName(DROID_TEMPLATE* psTemplate)
 	return pNameID;
 #endif
 #endif
-  return nullptr;
+  return NULL;
 }
 
 /* Just returns true if the droid's present body points aren't as high as the original*/
@@ -5696,36 +5697,11 @@ void assignVTOLPad(DROID* psNewDroid, STRUCTURE* psReArmPad)
   psNewDroid->psBaseStruct = psReArmPad;
 }
 
-//don't use this function any more - the droid checks each frame for this to have died
-//look through all droids to see if any are associated with the ReArming Pad
-/*void releaseVTOLPad(STRUCTURE *psReArmPad)
-{
-    DROID       *psDroid;
-
-    ASSERT((psReArmPad->pStructureType->type == REF_REARM_PAD,
-        "releaseVTOLPad: not a ReArm Pad"));
-
-    //go thru the structure's player's list of droids looking for VTOLs
-    for (psDroid = apsDroidLists[psReArmPad->player]; psDroid != NULL; psDroid = psDroid->psNext)
-    {
-        if (vtolDroid(psDroid))
-        {
-            //check this droid was assigned to the rearming pad
-            if (psDroid->psBaseStruct == psReArmPad)
-            {
-                //need to find a new rearming pad - get the nearest to this one
-                psDroid->psBaseStruct = NULL;
-                psDroid->psBaseStruct = findNearestReArmPad(psDroid, psReArmPad, FALSE);
-            }
-        }
-    }
-}*/
-
 /*compares the droid sensor type with the droid weapon type to see if the 
 FIRE_SUPPORT order can be assigned*/
 BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
 {
-  SENSOR_STATS* psStats;
+  SENSOR_STATS* psStats = nullptr;
 
   //first check if the object is a droid or a structure
   if ((psObj->type != OBJ_DROID) && (psObj->type != OBJ_STRUCTURE))
@@ -5733,6 +5709,7 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
   //check same player
   if (psObj->player != psDroid->player)
     return FALSE;
+
   //check obj is a sensor droid/structure
   switch (psObj->type)
   {
@@ -5749,7 +5726,6 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
   }
 
   //check droid is a weapon droid - or Cyborg!!
-  //if (psDroid->droidType != DROID_WEAPON)
   if (!(psDroid->droidType == DROID_WEAPON OR psDroid->droidType == DROID_CYBORG OR psDroid->droidType == DROID_CYBORG_SUPER))
     return FALSE;
 
@@ -5760,7 +5736,6 @@ BOOL droidSensorDroidWeapon(BASE_OBJECT* psObj, DROID* psDroid)
     return TRUE;
 
   //check vtol droid with vtol sensor
-  //if (vtolDroid(psDroid) AND psDroid->numWeaps > 0)
   if (vtolDroid(psDroid) AND psDroid->asWeaps[0].nStat > 0)
   {
     if (psStats->type == VTOL_INTERCEPT_SENSOR OR psStats->type == VTOL_CB_SENSOR OR psStats->type == SUPER_SENSOR)

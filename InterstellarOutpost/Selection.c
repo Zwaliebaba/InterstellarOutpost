@@ -9,7 +9,7 @@
 
 #include "Frame.h"
 #include "Objects.h"
-#include "Base.h"
+#include "BaseObj.h"
 #include "DroidDef.h"
 #include "StatsDef.h"
 #include "text.h"

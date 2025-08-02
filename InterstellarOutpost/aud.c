@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "frame.h"
-#include "base.h"
+#include "BaseObj.h"
 #include "map.h"
 #include "disp2d.h"
 #include "display3d.h"

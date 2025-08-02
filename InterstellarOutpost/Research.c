@@ -1,12 +1,4 @@
 #include "pch.h"
-/*
- * Research.c
- *
- * Research tree and functions!
- *
- */
-#include <stdio.h>
-
 #include "Objects.h"
 #include "GTime.h"
 #include "Research.h"

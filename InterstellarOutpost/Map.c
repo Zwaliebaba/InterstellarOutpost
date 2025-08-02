@@ -814,7 +814,7 @@ BOOL mapSave(UBYTE **ppFileData, UDWORD *pFileSize)
 	GATEWAY_SAVE *psGate;
 	ZONEMAP_SAVEHEADER *psZoneHeader;
 	UBYTE *psZone;
-	UBYTE *psLastZone;
+	UBYTE *psLastZone = nullptr;
 	SDWORD	numGateways;
 
 	// find the number of non water gateways

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "WidgBase.h"
+
 #define	ID_WIDG_CDSPAN_FORM				9800
 #define	ID_WIDG_CDSPAN_LABEL			9801
 #define	ID_WIDG_CDSPAN_BUTTON_OK		9802

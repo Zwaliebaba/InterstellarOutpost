@@ -50,24 +50,12 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 #endif
 
-#line 1 "StrRes.y"
 
 /*
  * StrRes.y
  *
  * Yacc file for parsing String Resource files
  */
-
-#ifdef PSX
-/* A few definitions so the yacc generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-static int printf(char* c, ...)
-{
-	return 0;
-}
-#endif
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
@@ -86,6 +74,9 @@ static int printf(char* c, ...)
 typedef union {
 	STRING  *sval;
 } YYSTYPE;
+
+#undef TEXT
+
 #define TEXT	257
 #define QTEXT	258
 extern int strres_char, yyerrflag;
@@ -185,7 +176,6 @@ typedef struct yyTraceItems_tag {
 } yyTraceItems;
 #endif
 
-#line 2 "d:/usr/mks-ly/etc/yyparse.c"
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -364,7 +354,6 @@ static char *	yygetState YY_ARGS((int));
 #define yyassert(condition, msg, arg)
 #endif
 
-#line 62 "StrRes.y"
 /*
  * A simple error reporting routine
  */
@@ -736,7 +725,6 @@ yyEncore:
 	switch (yyi) {		/* perform semantic action */
 		
 case YYr3: {	/* line :  TEXT QTEXT */
-#line 50 "StrRes.y"
 
 								
 								if (!strresStoreString(psCurrRes, yypvt[-1].sval, yypvt[0].sval))
@@ -745,7 +733,6 @@ case YYr3: {	/* line :  TEXT QTEXT */
 								}
 							
 } break;
-#line 314 "d:/usr/mks-ly/etc/yyparse.c"
 	case YYrACCEPT:
 		YYACCEPT;
 	case YYrERROR:

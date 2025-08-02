@@ -1,33 +1,27 @@
-//
-// orderdef.h 
-//
-// order releated structures.
+#pragma once
 
-#ifndef _orderdef_h
-#define _orderdef_h
+#include "BaseObj.h"
+#include "Deliverance.h"
+#include "StatsDef.h"
+#include "DroidDef.h"
 
 // data for barbarians retreating
-typedef struct _run_data
+typedef struct RUN_DATA
 {
-	POINT		sPos;		 // position to retreat to
-	UBYTE		forceLevel;	 // number of units below which might run
-    UBYTE       healthLevel; // %health value below which to turn and run - FOR GROUPS ONLY
-	UBYTE		leadership;	 // basic chance to run
+  POINT sPos;		 // position to retreat to
+  UBYTE forceLevel;	 // number of units below which might run
+  UBYTE healthLevel; // %health value below which to turn and run - FOR GROUPS ONLY
+  UBYTE leadership;	 // basic chance to run
 } RUN_DATA;
 
-typedef struct _droid_order_data
+typedef struct DROID_ORDER_DATA
 {
-	SDWORD			order;
-	//UDWORD			x,y;
-	//UDWORD			x2,y2;
-	UWORD			x,y;
-	UWORD			x2,y2;
-	BASE_OBJECT		*psObj;
-	BASE_STATS		*psStats;
+  SDWORD order;
+  UWORD x, y;
+  UWORD x2, y2;
+  BASE_OBJECT* psObj;
+  BASE_STATS* psStats;
 } DROID_ORDER_DATA;
 
-
-extern RUN_DATA	asRunData[MAX_PLAYERS];	// retreat positions for the players
-extern void orderDroidBase(DROID *psDroid, DROID_ORDER_DATA *psOrder);
-
-#endif
+extern RUN_DATA asRunData[MAX_PLAYERS];	// retreat positions for the players
+extern void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder);

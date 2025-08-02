@@ -1,13 +1,4 @@
 #include "pch.h"
-/*
- * Stats.c
- *
- * Store common stats for weapons, components, brains, etc.
- *
- */
-#include <stdio.h>
-#include <assert.h>
-
 #include "Frame.h"
 #include "Objects.h"
 #include "Stats.h"
@@ -16,12 +7,8 @@
 #include "audio_id.h"
 #include "Projectile.h"
 #include "text.h"
+
 #define WEAPON_TIME		100
-
-
-#ifdef PSX
-int sscanf(char *,char*, ...);
-#endif
 
 /* The stores for the different stats */
 BODY_STATS			*asBodyStats;

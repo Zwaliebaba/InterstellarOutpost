@@ -12,9 +12,9 @@
 /***************************************************************************/
 
 #include "types.h"
-#include "base.h"
+#include "BaseObj.h"
 #include "statsdef.h"
-#include "movedef.h"
+#include "MoveCntl.h"
 #include "anim.h"
 
 /***************************************************************************/

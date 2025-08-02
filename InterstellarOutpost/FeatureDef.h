@@ -1,13 +1,10 @@
-/*
- * FeatureDef.h
- *
- * Structure definitions for features
- *
- */
-#ifndef _featuredef_h
-#define _featuredef_h
+#pragma once
 
-typedef enum _feature_type
+#include "BaseObj.h"
+#include "StatsDef.h"
+#include "ivisdef.h"
+
+typedef enum FEATURE_TYPE
 {
   FEAT_BUILD_WRECK,
   FEAT_HOVER,
@@ -22,23 +19,10 @@ typedef enum _feature_type
   FEAT_OIL_DRUM,
   FEAT_TREE,
   FEAT_SKYSCRAPER,
-  //FEAT_MESA,	no longer used
-  //FEAT_MESA2,	
-  //FEAT_CLIFF,
-  //FEAT_STACK,
-  //FEAT_BUILD_WRECK1,
-  //FEAT_BUILD_WRECK2,
-  //FEAT_BUILD_WRECK3,
-  //FEAT_BUILD_WRECK4,
-  //FEAT_BOULDER1,
-  //FEAT_BOULDER2,
-  //FEAT_BOULDER3,
-  //FEAT_FUTCAR,
-  //FEAT_FUTVAN,
 } FEATURE_TYPE;
 
 /* Stats for a feature */
-typedef struct _feature_stats
+typedef struct FEATURE_STATS
 {
   STATS_BASE;
 
@@ -64,10 +48,10 @@ typedef struct _feature_stats
   UDWORD armour;				// Feature armour
 } FEATURE_STATS;
 
-typedef struct _feature
+typedef struct FEATURE
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct _feature);
+  BASE_ELEMENTS(struct FEATURE);
   FEATURE_STATS* psStats;
   UDWORD startTime;		/*time the feature was created - valid for 
 									  wrecked droids and structures */
@@ -78,5 +62,3 @@ typedef struct _feature
   BOOL bTargetted;
 #endif
 } FEATURE;
-
-#endif

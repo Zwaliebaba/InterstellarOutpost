@@ -19,7 +19,9 @@
 
 /***************************************************************************/
 
-#define	MAX_STR			256
+#ifndef MAX_STR
+	#define	MAX_STR			255
+#endif
 #define	ANIM_DELAYED	0xFFFE
 #define	NO_ANIM			0xFFFD
 #define	NO_IMD			0xFFFC

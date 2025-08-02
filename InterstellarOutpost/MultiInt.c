@@ -1,65 +1,42 @@
 #include "pch.h"
-/*
- * MultiInt.c
- *
- * Alex Lee, 98. Pumpkin Studios, Bath.
- * Functions to display and handle the multiplayer interface screens
- * Arena and Campaign styles, along with connection and game options.
- */
-
-#include <stdio.h>		// get rid of a couple of warnings.
-#include <direct.h>		//dito
-
-#include "frame.h"
-#include "frameint.h"
-#include "widget.h"
-
-#include "winmain.h"
+#include <initguid.h>
+#include "FrontEnd.h"
+#include "GTime.h"
+#include "Netplay.h"
 #include "Objects.h"
+#include "advvis.h"
+#include "component.h"
+#include "config.h"
+#include "console.h"			// chat box stuff
+#include "csnap.h"
+#include "data.h"
+#include "design.h"
 #include "display.h"// pal stuff
 #include "display3d.h"
-
-/* Includes direct access to render library */
-#include "piedef.h"
-#include "pieState.h"
-#include "pieClip.h"
-#include "vid.h"
-#include "objmem.h"
-#include "gateway.h"
-#include "time.h"
-#include "GTime.h"
-#include "text.h"
-#include "config.h"
-#include "intdisplay.h"
-#include "design.h"
-#include "hci.h"
-#include "csnap.h"
-#include "power.h"
-#include "loadsave.h"			// for blueboxes.
-#include "piematrix.h"			// for setgeometricoffset
-#include "component.h"
-#include "map.h"
-#include "console.h"			// chat box stuff
 #include "frend.h"
-#include "advvis.h"
-//#include "editbox.h"
-#include "FrontEnd.h"
-//#include "texture.h"
-#include "data.h"
-#include "script.h"
+#include "gateway.h"
+#include "hci.h"
+#include "intdisplay.h"
 #include "keymap.h"
-
-#include "Netplay.h"
-#include "multiplay.h"
+#include "levels.h"
+#include "loadsave.h"			// for blueboxes.
+#include "map.h"
 #include "multiint.h"
 #include "multijoin.h"
-#include "multistat.h"
-#include "multirecv.h"
 #include "multimenu.h"
+#include "multiplay.h"
+#include "multirecv.h"
+#include "multistat.h"
+#include "pieClip.h"
+#include "pieState.h"
+#include "piedef.h"
+#include "piematrix.h"			// for setgeometricoffset
+#include "power.h"
+#include "script.h"
+#include "text.h"
+#include "vid.h"
+#include "widget.h"
 
-#include "levels.h"
-
-#include <initguid.h>
 // GUID for MPlayer service provider. Will This Change???
 //{D8D29744-208A-11d0-BC9D-00A0242967B6}
 DEFINE_GUID(SPGUID_MPLAYER,0xd8d29744,0x208a,0x11d0,0xbc,0x9d,0x0,0xa0,0x24,0x29,0x67,0xb6);
@@ -154,10 +131,6 @@ static	VOID	addChatBox			(VOID);
 static	VOID	disableMultiButs	(VOID);
 static	VOID	processMultiopWidgets(UDWORD);
 static	VOID	SendFireUp			(VOID);
-VOID	kickPlayer			(DPID dpid);
-VOID			runMultiOptions		(VOID);
-BOOL			startMultiOptions	(BOOL);
-VOID			frontendMultiMessages(VOID);
 
 // whiteboard funcs
 static	BOOL	removeWhiteBoard	(VOID);	
@@ -314,52 +287,8 @@ void loadMapPreview(void)
 	screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
 	hideTime = gameTime;
 	mapShutdown();
-	return;
 }
 
-
-
-
-/*
-void displayMapPreview()
-{
-	UDWORD i,j,height;
-	UBYTE col,coltab[16];
-	MAPTILE *psTile,*WTile;
-	FEATURE *psFeat;
-
-//	build col table;
-	for (col=0; col<16; col+=1)
-	{
-		coltab[col] = pal_GetNearestColour( col*16,col*16, col*16);
-	}
-
-	//	for each tile, calc the height and draw a grayscale value 0-16
-	psTile = psMapTiles;
-	for (i=0; i<mapHeight; i+=2)
-	{
-		WTile = psTile;
-		for (j=0; j<mapWidth; j+=2)	//Wtile is tile considering at i,j.
-		{
-			
-			height = WTile->height;
-			
-			col = coltab[height/16];
-//				pal_GetNearestColour( height, height, height);
-			
-			pie_BoxFillIndex(j,i,j+2,i+2,col);
-		
-
-			WTile+=2;
-		}
-		psTile += mapWidth*2;
-	}
-	
-
-
-
-}
-*/
 // ////////////////////////////////////////////////////////////////////////////
 // helper func
 

@@ -334,5 +334,7 @@ extern UDWORD getMaxWeaponRange(void);
 extern UDWORD getMaxWeaponDamage(void);
 extern UDWORD getMaxPropulsionSpeed(void);
 
+void adjustMaxDesignStats(void);
+
 #endif
 

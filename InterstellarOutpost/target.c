@@ -11,7 +11,7 @@
 #include <animobj.h>
 
 #include "statsdef.h"
-#include "base.h"
+#include "BaseObj.h"
 #include "featuredef.h"
 #include "weapons.h"
 #include "structuredef.h"

@@ -3,6 +3,8 @@
 #include "frame.h"
 #include "netplay.h"
 
+#pragma comment(lib, "dsound.lib")
+
 // ////////////////////////////////////////////////////////////////////////
 
 // playback buffer. You may not want to use netplay to handle any playback..

@@ -1,79 +1,19 @@
 #include "pch.h"
-#include "frame.h"
 #include "pieTexture.h"
-#include "piedef.h"
-#include "pieState.h"
 #include "dx6TexMan.h"
+#include "piedef.h"
 #include "tex.h"
-#ifdef INC_GLIDE
-	#include "3dfxText.h"
-#endif
 
-
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
-
-typedef struct _textureState
+typedef struct TEXTURE_STATE
 {
-	UDWORD	lastPageDownloaded;
-	UDWORD	texPage;
+  UDWORD lastPageDownloaded;
+  UDWORD texPage;
 } TEXTURE_STATE;
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
+TEXTURE_STATE textureStates;
 
-TEXTURE_STATE	textureStates;
+BOOL pie_Download8bitTexturePage(void* bitmap, UWORD Width, UWORD Height) { return TRUE; }
 
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
+BOOL pie_Reload8bitTexturePage(void* bitmap, UWORD Width, UWORD Height, const SDWORD index) { return dtm_ReLoadTexture(index); }
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
-
-BOOL pie_Download8bitTexturePage(void* bitmap,UWORD Width,UWORD Height)
-{
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		return gl_downLoad8bitTexturePage(bitmap, Width, Height);
-	}
-	else
-	{
-		return TRUE;
-	}
-}
-
-BOOL pie_Reload8bitTexturePage(void* bitmap,UWORD Width,UWORD Height, SDWORD index)
-{
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		return gl_Reload8bitTexturePage(bitmap, Width, Height, index);
-	}
-	else
-	{
-		return dtm_ReLoadTexture(index);
-	}
-}
-
-UDWORD pie_GetLastPageDownloaded(void)
-{
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		return gl_GetLastPageDownLoaded();
-	}
-	else
-	{
-		return _TEX_INDEX;
-	}
-}
+UDWORD pie_GetLastPageDownloaded(void) { return _TEX_INDEX; }

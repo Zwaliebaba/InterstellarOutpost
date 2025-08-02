@@ -23,14 +23,7 @@ typedef	int	BOOL;
 #define SDWORD_MAX	0x7fffffff
 
 /* Standard Defines */
-#ifndef NULL
-#define NULL	(0)
-#endif
-
-#ifndef TRUE
-#define TRUE	(1)
-#define FALSE	(0)
-#endif
+#define nullptr ((void *)0)
 
 /* locale types */
 

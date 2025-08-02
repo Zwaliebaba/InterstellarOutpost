@@ -10,7 +10,7 @@
 #include "Frame.h"
 #include "Script.h"
 #include "Objects.h"
-#include "base.h"
+#include "BaseObj.h"
 #include "ScriptTabs.h"
 #include "ScriptVals.h"
 #include "GTime.h"

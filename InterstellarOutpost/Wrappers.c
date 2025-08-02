@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "pch.h"
 #include "Wrappers.h"
 #include "Display3d.h"
 #include "Frame.h"

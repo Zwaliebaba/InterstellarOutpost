@@ -1,13 +1,6 @@
-/*
- * CmdDroid.h
- *
- * Typedef's for command droids
- *
- */
-#ifndef _cmddroid_h
-#define _cmddroid_h
+#pragma once
 
-#include "CmdDroidDef.h"
+#include "DroidDef.h"
 
 // The number of available command droids for each player
 //extern SWORD	numCommandDroids[MAX_PLAYERS];
@@ -71,8 +64,5 @@ extern void	cmdSelectSubDroids(DROID *psDroid);
 
 // note that commander experience should be increased
 extern void cmdDroidMultiExpBoost(BOOL bDoit);
-
-
-#endif
 
 

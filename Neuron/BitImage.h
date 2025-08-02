@@ -1,6 +1,7 @@
 #ifndef __INCLUDED_BITIMAGE__
 #define __INCLUDED_BITIMAGE__
 
+#include "ivisdef.h"
 
 typedef struct {
 	UWORD NumCluts;

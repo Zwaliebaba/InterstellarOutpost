@@ -2769,7 +2769,7 @@ void dealWithDroidSelect(DROID *psDroid, BOOL bDragBox)
 	{
 //		psDroid->selected = FALSE;
 		DeSelectDroid(psDroid);
-		psDroid->group == UBYTE_MAX;
+		psDroid->group = UBYTE_MAX;
 //		if(OrderUp)
 		{
 			/* Fix this ALEX M!!! */									

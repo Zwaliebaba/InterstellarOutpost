@@ -1,12 +1,13 @@
-#ifndef _advvis_h
-#define _advvis_h
-extern void	avInformOfChange(SDWORD x, SDWORD y);
-extern void	avUpdateTiles( void );
-extern UDWORD avGetObjLightLevel( BASE_OBJECT *psObj, UDWORD origLevel);
-extern void	avGetStats(UDWORD *considered, UDWORD *ignored, UDWORD *calculated);
-extern void	setRevealStatus( BOOL val );
-extern BOOL	getRevealStatus( void );
-extern void	preProcessVisibility( void );
-extern void	avSetStatus(BOOL var);
+#pragma once
 
-#endif
+#include "BaseObj.h"
+
+void	avInformOfChange(SDWORD x, SDWORD y);
+void	avUpdateTiles( void );
+UDWORD avGetObjLightLevel(const BASE_OBJECT *psObj, UDWORD origLevel);
+void	avGetStats(UDWORD *considered, UDWORD *ignored, UDWORD *calculated);
+void	setRevealStatus( BOOL val );
+BOOL	getRevealStatus( void );
+void	preProcessVisibility( void );
+void	avSetStatus(BOOL var);
+

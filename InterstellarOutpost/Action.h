@@ -6,6 +6,7 @@
  */
 #ifndef _action_h
 #define _action_h
+#include "DroidDef.h"
 
 // What a droid is currently doing
 // Not necessarily the same as it's order as the AI may get a droid to do
@@ -81,35 +82,29 @@ extern void actionDroidObj(DROID *psDroid, DROID_ACTION action, BASE_OBJECT *psO
 void actionDroidObjLoc(DROID *psDroid, DROID_ACTION action,
 					   BASE_OBJECT *psObj, UDWORD x, UDWORD y);
 
-/* Rotate turret toward  target return True if locked on (Droid and Structure) */
-/*extern BOOL actionTargetTurret(BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget,
-								UWORD *pRotation, UWORD *pPitch, SWORD rotRate,
-								SWORD pitchRate, BOOL bDirectFire, BOOL bInvert);*/
-//								UDWORD *pRotation, UDWORD *pPitch, SDWORD rotRate,
-//								SDWORD pitchRate, BOOL bDirectFire, BOOL bInvert);
-extern BOOL actionTargetTurret(BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget, UWORD *pRotation,
+extern BOOL actionTargetTurret(BASE_OBJECT *psAttacker, const BASE_OBJECT *psTarget, UWORD *pRotation,
 		UWORD *pPitch, WEAPON_STATS *psWeapStats, BOOL bInvert);
 
 // Realign turret
 extern void actionAlignTurret(BASE_OBJECT *psObj);
 
 /* Check if a target is at correct range to attack */
-extern BOOL actionInAttackRange(DROID *psDroid, BASE_OBJECT *psObj);
+extern BOOL actionInAttackRange(DROID *psDroid, const BASE_OBJECT *psObj);
 
 // check if a target is within weapon range
-extern BOOL actionInRange(DROID *psDroid, BASE_OBJECT *psObj);
+extern BOOL actionInRange(const DROID *psDroid, const BASE_OBJECT *psObj);
 
 // check if a target is inside minimum weapon range
-extern BOOL actionInsideMinRange(DROID *psDroid, BASE_OBJECT *psObj);
+extern BOOL actionInsideMinRange(const DROID *psDroid, const BASE_OBJECT *psObj);
 
 // return whether a droid can see a target to fire on it
 BOOL actionVisibleTarget(DROID *psDroid, BASE_OBJECT *psTarget);
 
 // check whether a droid is in the neighboring tile to a build position
-BOOL actionReachedBuildPos(DROID *psDroid, SDWORD x, SDWORD y, BASE_STATS *psStats);
+BOOL actionReachedBuildPos(const DROID *psDroid, SDWORD x, SDWORD y, BASE_STATS *psStats);
 
 // check if a droid is on the foundations of a new building
-BOOL actionDroidOnBuildPos(DROID *psDroid, SDWORD x, SDWORD y, BASE_STATS *psStats);
+BOOL actionDroidOnBuildPos(const DROID *psDroid, SDWORD x, SDWORD y, BASE_STATS *psStats);
 
 // return the position of a players home base
 void actionHomeBasePos(SDWORD player, SDWORD *px, SDWORD *py);
@@ -122,7 +117,7 @@ extern void moveToRearm(DROID *psDroid);
 extern BOOL actionRouteBlockingPos(DROID *psDroid, SDWORD x, SDWORD y);
 
 // choose a landing position for a VTOL when it goes to rearm
-extern BOOL actionVTOLLandingPos(DROID *psDroid, UDWORD *px, UDWORD *py);
+extern BOOL actionVTOLLandingPos(const DROID *psDroid, UDWORD *px, UDWORD *py);
 
 #endif
 

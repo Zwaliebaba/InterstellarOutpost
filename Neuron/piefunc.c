@@ -1,63 +1,24 @@
 #include "pch.h"
-#include "frame.h"
-
+#include "GTime.h"
 #include "piedef.h"
 #include "rendMode.h"
 #include "pieFunc.h"
 #include "pieState.h"
 #include "pieMatrix.h"
-#include "pieTexture.h"
 #include "pieClip.h"
-
 #include "d3d.h"
 #include "d3drender.h"
 
-#ifdef INC_GLIDE
-	#include "dGlide.h"
-	#include "3dfxFunc.h"
-	#include "3dfxText.h"
-#endif
-
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
-
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 static PIEPIXEL		scrPoints[pie_MAX_POLYS];
 static PIEVERTEX	pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX	clippedVrts[pie_MAX_POLY_VERTS];
 static D3DTLVERTEX	d3dVrts[pie_MAX_POLY_VERTS];
 static UBYTE	aByteScale[256][256];
 
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
-
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 
 void pie_DownLoadBufferToScreen(void *pSrcData, UDWORD destX, UDWORD destY,UDWORD srcWidth,UDWORD srcHeight,UDWORD srcStride)
 {
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		gl_BufferTo3dfx(pSrcData, destX, destY, srcWidth, srcHeight, srcStride);
-	}
-	else if (pie_GetRenderEngine() == ENGINE_D3D)
-	{
 		pie_D3DSetupRenderForFlip(destX, destY, pSrcData, srcWidth, srcHeight, srcStride);
-	}
-	return;
 }
 
 /***************************************************************************/
@@ -70,120 +31,70 @@ void pie_DownLoadBufferToScreen(void *pSrcData, UDWORD destX, UDWORD destY,UDWOR
 /***************************************************************************/
 void pie_RectFilter(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour)
 {
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		iV_UniTransBoxFill(x0, y0, x1, y1, (colour & 0x00ffffff), colour >> 24);
-	}
-	else
-	{
 		iV_TransBoxFill(x0, y0, x1, y1);
-	}
-	return;
 }
 
-/* ---------------------------------------------------------------------------------- */
-void	pie_CornerBox(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour,
-					  UBYTE a, UBYTE b, UBYTE c, UBYTE d)
-{
-	gl_TransBoxFillCorners(x0,y0,x1,y1,colour,a,b,c,d);
-}
-
-/* ---------------------------------------------------------------------------------- */
-#define D3D_VIEW_WINDOW
-#ifndef D3D_VIEW_WINDOW
-void	pie_DrawViewingWindow( iVector *v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2,UDWORD colour)
-{
-	if(pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		gl_DrawViewingWindow(v,x1,y1,x2,y2,colour);
-	}
-}
-#else
 void	pie_DrawViewingWindow(iVector *v,UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2, UDWORD colour)
 {
-	SDWORD clip, i;
-
-	if(pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		gl_DrawViewingWindow(v,x1,y1,x2,y2,colour);
-	}
-   	else// if (pie_GetRenderEngine() == ENGINE_D3D)
-	{
-		pie_SetTexturePage(-1);
-		pie_SetRendMode(REND_ALPHA_FLAT);
-//PIE verts
-		pieVrts[0].sx = v[1].x;
-		pieVrts[0].sy = v[1].y;
-		//cull triangles with off screen points
-		pieVrts[0].sz  = INTERFACE_DEPTH;
+  pie_SetTexturePage(-1);
+  pie_SetRendMode(REND_ALPHA_FLAT);
+  //PIE verts
+  pieVrts[0].sx = v[1].x;
+  pieVrts[0].sy = v[1].y;
+  //cull triangles with off screen points
+  pieVrts[0].sz  = INTERFACE_DEPTH;
 		
 
-		pieVrts[0].tu = 0.0;
-		pieVrts[0].tv = 0.0;
-		pieVrts[0].light.argb = colour;//0x7fffffff;
-		pieVrts[0].specular.argb = 0;
+  pieVrts[0].tu = 0.0;
+  pieVrts[0].tv = 0.0;
+  pieVrts[0].light.argb = colour;//0x7fffffff;
+  pieVrts[0].specular.argb = 0;
 
-		memcpy(&pieVrts[1],&pieVrts[0],sizeof(PIEVERTEX));
-		memcpy(&pieVrts[2],&pieVrts[0],sizeof(PIEVERTEX));
-		memcpy(&pieVrts[3],&pieVrts[0],sizeof(PIEVERTEX));
-		memcpy(&pieVrts[4],&pieVrts[0],sizeof(PIEVERTEX));
+  memcpy(&pieVrts[1],&pieVrts[0],sizeof(PIEVERTEX));
+  memcpy(&pieVrts[2],&pieVrts[0],sizeof(PIEVERTEX));
+  memcpy(&pieVrts[3],&pieVrts[0],sizeof(PIEVERTEX));
+  memcpy(&pieVrts[4],&pieVrts[0],sizeof(PIEVERTEX));
 
-		pieVrts[1].sx = v[0].x;
-		pieVrts[1].sy = v[0].y;
+  pieVrts[1].sx = v[0].x;
+  pieVrts[1].sy = v[0].y;
 
-		pieVrts[2].sx = v[2].x;
-		pieVrts[2].sy = v[2].y;
+  pieVrts[2].sx = v[2].x;
+  pieVrts[2].sy = v[2].y;
 
-		pieVrts[3].sx = v[3].x;
-		pieVrts[3].sy = v[3].y;
+  pieVrts[3].sx = v[3].x;
+  pieVrts[3].sy = v[3].y;
 
-		pie_Set2DClip(x1,y1,x2-1,y2-1);
-		clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], FALSE);
-		pie_Set2DClip(CLIP_BORDER,CLIP_BORDER,psRendSurface->width-CLIP_BORDER,psRendSurface->height-CLIP_BORDER);
+  pie_Set2DClip(x1,y1,x2-1,y2-1);
+  SDWORD clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], FALSE);
+  pie_Set2DClip(CLIP_BORDER,CLIP_BORDER,psRendSurface->width-CLIP_BORDER,psRendSurface->height-CLIP_BORDER);
 
 
 #ifndef NO_RENDER
 
-		if (clip >= 3)
-		{
-			if(pie_Translucent())
-			{
-				D3D_PIEPolygon(clip,&clippedVrts[0]);
-			}
-			else
-			{
-				for (i = 0;i < (clip - 1);i++)
-				{
-					pie_Line(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i+1].sx, clippedVrts[i+1].sy, colour);
-				}
-				pie_Line(clippedVrts[clip-1].sx, clippedVrts[clip-1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
-			}
-		}
-#endif
+  if (clip >= 3)
+  {
+    if(pie_Translucent())
+    {
+      D3D_PIEPolygon(clip,&clippedVrts[0]);
+    }
+    else
+    {
+      for (SDWORD i = 0;i < (clip - 1);i++)
+      {
+        pie_Line(clippedVrts[i].sx, clippedVrts[i].sy, clippedVrts[i+1].sx, clippedVrts[i+1].sy, colour);
+      }
+      pie_Line(clippedVrts[clip-1].sx, clippedVrts[clip-1].sy, clippedVrts[0].sx, clippedVrts[0].sy, colour);
+    }
   }
-}
 #endif
-/* ---------------------------------------------------------------------------------- */
+}
+
 void	pie_TransColouredTriangle(PIEVERTEX *vrt, UDWORD rgb, UDWORD trans)
 {
-UDWORD	clip;
-
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		vrt[0].light.argb = trans << 24;
-
-		clip = pie_ClipTexturedTriangleFast(&vrt[0],&vrt[1],&vrt[2],&clippedVrts[0], FALSE);
-		if(clip >= 3)
-		{
-				pie_SetRendMode(REND_FILTER_ITERATED);
-				pie_SetColour(rgb);
-				gl_PIEPolygon(clip,clippedVrts);
-		}
-	}
-	else if (pie_GetRenderEngine() == ENGINE_D3D)
+  if (pie_GetRenderEngine() == ENGINE_D3D)
 	{
 		// Give us a D3D version jezza!
-		clip = pie_ClipTexturedTriangleFast(&vrt[0],&vrt[1],&vrt[2],&clippedVrts[0], TRUE);
+		UDWORD clip = pie_ClipTexturedTriangleFast(&vrt[0], &vrt[1], &vrt[2], &clippedVrts[0], TRUE);
 
 		if(clip >= 3)
 		{
@@ -200,10 +111,6 @@ UDWORD	clip;
 int pie_Num3dfxBuffersPending( void )
 {
 int	retVal=0;
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		retVal = grBufferNumPending();
-	}	
 
 	return(retVal);
 }
@@ -212,20 +119,15 @@ int	retVal=0;
 void pie_DrawBoundingDisc(iIMDShape *shape, int pieFlag)
 {
 #ifndef PIEPSX
-	int i, n, radR2;
-	iVector vertex;
-	PIEPIXEL *pPixels;
-	PIED3DPOLY renderPoly;
-	DWORD	colour, specular;
-	int32 rx, ry, rz;
-	int32 tzx, tzy;
+  iVector vertex;
+  PIED3DPOLY renderPoly;
 
-//	pieCount++;
+  //	pieCount++;
 
 	pie_SetTexturePage(-1);
 
-	colour = 0xff000000;
-	specular = 0;
+	DWORD colour = 0xff000000;
+	DWORD specular = 0;
 	//draw bounding sphere
 	if (pieFlag & pie_DRAW_DISC_RED)
 	{
@@ -245,13 +147,13 @@ void pie_DrawBoundingDisc(iIMDShape *shape, int pieFlag)
 	}
 			
 	//rotate and project four new points
-	pPixels = &scrPoints[0];
-	radR2 = (shape->oradius * 71)/100;
+	PIEPIXEL* pPixels = &scrPoints[0];
+	int radR2 = (shape->oradius * 71) / 100;
 	if (radR2 < 10)
 	{
 		radR2 = 10;
 	}
-	for (i=0; i<8; i++, pPixels++)
+	for (int i = 0; i<8; i++, pPixels++)
 	{
 		vertex.x = 0;
 		vertex.y = 0;
@@ -287,14 +189,14 @@ void pie_DrawBoundingDisc(iIMDShape *shape, int pieFlag)
 				vertex.z = radR2;
 				break;
 		}
-		rx = vertex.x * psMatrix->a + vertex.y * psMatrix->d + vertex.z * psMatrix->g + psMatrix->j;
-		ry = vertex.x * psMatrix->b + vertex.y * psMatrix->e + vertex.z * psMatrix->h + psMatrix->k;
-		rz = vertex.x * psMatrix->c + vertex.y * psMatrix->f + vertex.z * psMatrix->i + psMatrix->l;
+		int32 rx = vertex.x * psMatrix->a + vertex.y * psMatrix->d + vertex.z * psMatrix->g + psMatrix->j;
+		int32 ry = vertex.x * psMatrix->b + vertex.y * psMatrix->e + vertex.z * psMatrix->h + psMatrix->k;
+		int32 rz = vertex.x * psMatrix->c + vertex.y * psMatrix->f + vertex.z * psMatrix->i + psMatrix->l;
 
 		pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-		tzx = rz >> psRendSurface->xpshift;
-		tzy = rz >> psRendSurface->ypshift;
+		int32 tzx = rz >> psRendSurface->xpshift;
+		int32 tzy = rz >> psRendSurface->ypshift;
 
 		if ((tzx<=0) || (tzy<=0))
 		{
@@ -315,7 +217,7 @@ void pie_DrawBoundingDisc(iIMDShape *shape, int pieFlag)
 
 	
 	renderPoly.flags = PIE_NO_CULL | PIE_ALPHA;
-	for (n=0; n<8; n++)
+	for (int n = 0; n<8; n++)
 	{
 		d3dVrts[n].sx = scrPoints[n].d3dx;
 		d3dVrts[n].sy = scrPoints[n].d3dy;
@@ -340,10 +242,9 @@ void pie_DrawBoundingDisc(iIMDShape *shape, int pieFlag)
 
 void pie_Blit(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 {
-	SDWORD i;
-	PIED3DPOLY renderPoly;
+  PIED3DPOLY renderPoly;
 
-	for(i = 0; i < 4; i++)
+	for(SDWORD i = 0; i < 4; i++)
 	{
 		switch(i)
 		{
@@ -393,8 +294,7 @@ void pie_Blit(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 
 void pie_Sky(SDWORD texPage, PIEVERTEX* aSky)
 {
-	SDWORD i;
-	PIED3DPOLY renderPoly;
+  PIED3DPOLY renderPoly;
 
 	if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX))
 	{
@@ -405,7 +305,7 @@ void pie_Sky(SDWORD texPage, PIEVERTEX* aSky)
 		renderPoly.nVrts = 4;
 		renderPoly.pVrts = &d3dVrts[0];
 	}
-	for(i = 0; i < 4; i++)
+	for(SDWORD i = 0; i < 4; i++)
 	{
 		d3dVrts[i].sx = (float)aSky[i].sx;
 		d3dVrts[i].sy = (float)aSky[i].sy;
@@ -432,14 +332,11 @@ void pie_Sky(SDWORD texPage, PIEVERTEX* aSky)
 
 void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWORD height, SDWORD translucency)
 {
-	SDWORD i;
-	PIEPIXEL pPixel;
+  PIEPIXEL pPixel;
 	iVector vertex;
 	PIED3DPOLY renderPoly;
-	int32 rx, ry, rz;
-	int32 tzx, tzy;
 
-	vertex.y = height;
+  vertex.y = height;
 
 	if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX))
 	{
@@ -451,7 +348,7 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
 		renderPoly.pVrts = &d3dVrts[0];
 	}
 
-	for(i = 0; i < 4; i++)
+	for(SDWORD i = 0; i < 4; i++)
 	{
 		switch(i)
 		{
@@ -481,14 +378,14 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
 				d3dVrts[i].tv = (float)0.5;
 				break;
 		}
-		rx = vertex.x * psMatrix->a + vertex.y * psMatrix->d + vertex.z * psMatrix->g + psMatrix->j;
-		ry = vertex.x * psMatrix->b + vertex.y * psMatrix->e + vertex.z * psMatrix->h + psMatrix->k;
-		rz = vertex.x * psMatrix->c + vertex.y * psMatrix->f + vertex.z * psMatrix->i + psMatrix->l;
+		int32 rx = vertex.x * psMatrix->a + vertex.y * psMatrix->d + vertex.z * psMatrix->g + psMatrix->j;
+		int32 ry = vertex.x * psMatrix->b + vertex.y * psMatrix->e + vertex.z * psMatrix->h + psMatrix->k;
+		int32 rz = vertex.x * psMatrix->c + vertex.y * psMatrix->f + vertex.z * psMatrix->i + psMatrix->l;
 
 		pPixel.d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-		tzx = rz >> psRendSurface->xpshift;
-		tzy = rz >> psRendSurface->ypshift;
+		int32 tzx = rz >> psRendSurface->xpshift;
+		int32 tzy = rz >> psRendSurface->ypshift;
 
 		if ((tzx<=0) || (tzy<=0))
 		{
@@ -602,17 +499,14 @@ void pie_AddFogandMist(SDWORD depth, SDWORD height, PIELIGHT* pColour, PIELIGHT*
 
 void pie_InitMaths(void)
 {
-	UBYTE c;
-	UDWORD a,b,bigC;
-	
-	for(a=0; a<=UBYTE_MAX; a++)
+  for(UDWORD a = 0; a<=UBYTE_MAX; a++)
 	{
-		for(b=0; b<=UBYTE_MAX; b++)
+		for(UDWORD b = 0; b<=UBYTE_MAX; b++)
 		{
-			bigC = a * b;
+			UDWORD bigC = a * b;
 			bigC /= UBYTE_MAX;
 			ASSERT((bigC <= UBYTE_MAX,"light_InitMaths; rounding error"));
-			c = (UBYTE)bigC;
+			UBYTE c = (UBYTE)bigC;
 			aByteScale[a][b] = c;
 		}
 	}
@@ -623,48 +517,14 @@ UBYTE pie_ByteScale(UBYTE a, UBYTE b)
 	return aByteScale[a][b];
 }
 
-void	pie_doWeirdBoxFX(UDWORD x, UDWORD y, UDWORD x2, UDWORD y2, UDWORD	trans)
-{
-UDWORD	val;
-UDWORD	xDif;
-UDWORD	yDif;
-UDWORD	radius;
-
-	val = getTimeValueRange(5760,360); 
-	radius = 100;
-	xDif = radius * (SIN(DEG(val)));
-	yDif = radius * (COS(DEG(val)));
-
-	xDif = xDif/4096;	 // cos it's fixed point
-	yDif = yDif/4096;
-	
- 	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-   	pie_CornerBox(x,y,x2,y2,trans,20+(radius+xDif),20+(radius+yDif),20+(radius-xDif),20+(radius-yDif));
-	/*
-	val = 360-getTimeValueRange(2880,360);   
-	xDif = radius * (SIN(DEG(val)));
-	yDif = radius * (COS(DEG(val)));
-
-	xDif = xDif/4096;	 // cos it's fixed point
-	yDif = yDif/4096;
-//	pie_BoxFill(100,100,200,200,234);
-   	pie_CornerBox(x,y,x2,y2,trans,20+(radius+xDif),20+(radius+yDif),20+(radius-xDif),20+(radius-yDif));
-   	pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-	*/
-}
-
 
 //render raw data in system memory to direct draw surface 
 //use outside of D3D sceen only
 void pie_RenderImageToSurface(LPDIRECTDRAWSURFACE4 lpDDS4, SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight, SDWORD srcStride)
 {
-	DDSURFACEDESC2	DD_sd; 
-	HRESULT			hRes;
-	int i, j, surfaceSkip, srcSkip;
-	UWORD *pSurface, *pSrc;
-	SDWORD surfaceStride;
+	DDSURFACEDESC2	DD_sd;
 
-	// We lock the surface before blitting video to it.
+  // We lock the surface before blitting video to it.
 	DD_sd.dwSize = sizeof( DD_sd );
 	if ( lpDDS4->lpVtbl->GetSurfaceDesc(lpDDS4, &DD_sd ) != DD_OK )
 	{
@@ -672,27 +532,27 @@ void pie_RenderImageToSurface(LPDIRECTDRAWSURFACE4 lpDDS4, SDWORD surfaceOffsetX
 		return;
 	}
 	
-	hRes = lpDDS4->lpVtbl->Lock(lpDDS4, NULL, &DD_sd,DDLOCK_WAIT, NULL);
+	HRESULT hRes = lpDDS4->lpVtbl->Lock(lpDDS4, NULL, &DD_sd,DDLOCK_WAIT, NULL);
 	if (hRes != DD_OK)
 	{
 		DBERROR(("pie_RenderImageToSurface buffer lock failed:\n%s", DDErrorToString(hRes)));
 	}
 
-	pSurface = (WORD*)DD_sd.lpSurface;
-	pSrc = pSrcData;
+	UWORD* pSurface = (WORD*)DD_sd.lpSurface;
+	UWORD* pSrc = pSrcData;
 
 	//word strides
-	surfaceStride = DD_sd.lPitch/2;
+	SDWORD surfaceStride = DD_sd.lPitch / 2;
 	srcStride /= 2;
 
 	pSurface += (surfaceOffsetX + surfaceOffsetY * surfaceStride);
 
-	surfaceSkip = surfaceStride -srcWidth;
-	srcSkip = srcStride -srcWidth;
+	int surfaceSkip = surfaceStride - srcWidth;
+	int srcSkip = srcStride - srcWidth;
 
-	for (i=0; i<srcHeight; i++)
+	for (int i = 0; i<srcHeight; i++)
 	{
-		for (j=0; j<srcWidth; j++)
+		for (int j = 0; j<srcWidth; j++)
 		{
 			*pSurface++ = *pSrc++;
 		}

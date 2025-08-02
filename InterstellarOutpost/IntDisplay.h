@@ -345,13 +345,6 @@ extern void intDisplayProximityBlips(struct _widget *psWidget, UDWORD xOffset,
 
 extern void intUpdateQuantitySlider(struct _widget *psWidget, struct W_CONTEXT *psContext);
 
-#ifdef PSX
-//void intUpdateReticuleButtonNoSB(struct _widget *psWidget, struct W_CONTEXT *psContext);
-void intSetVibroOnID(UDWORD id);
-void intUpdateReticuleButton(struct _widget *psWidget, struct W_CONTEXT *psContext);
-#define intUpdateReticuleButtonNoSB intUpdateReticuleButton
-#endif
-
 extern void intDisplayDPButton(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
 extern void intDisplayTime(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
@@ -362,5 +355,7 @@ extern void intDisplayResSubGroup(struct _widget *psWidget, UDWORD xOffset, UDWO
 extern void intDisplayMissionClock(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
 
 extern void intDisplayAllyIcon(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
+
+BOOL DroidIsDemolishing(DROID *Droid);
 
 #endif

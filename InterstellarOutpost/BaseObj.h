@@ -1,12 +1,3 @@
-/***************************************************************************/
-/*
- * base.h
- *
- * Definitions for the base object type.
- *
- */
-/***************************************************************************/
-
 #ifndef _base_h
 #define _base_h
 
@@ -20,11 +11,11 @@
 
 typedef enum _object_type
 {
-	OBJ_DROID,		// Droids
-	OBJ_STRUCTURE,	// All Buildings
-	OBJ_FEATURE,	// Things like roads, trees, bridges, fires
-	OBJ_BULLET,		// Comes out of guns, stupid :-)
-	OBJ_TARGET,		// for the camera tracking
+  OBJ_DROID,		// Droids
+  OBJ_STRUCTURE,	// All Buildings
+  OBJ_FEATURE,	// Things like roads, trees, bridges, fires
+  OBJ_BULLET,		// Comes out of guns, stupid :-)
+  OBJ_TARGET,		// for the camera tracking
 } OBJECT_TYPE;
 
 /***************************************************************************/
@@ -76,14 +67,13 @@ typedef enum _object_type
 
 typedef struct BASE_OBJECT
 {
-	BASE_ELEMENTS( struct BASE_OBJECT );
+  BASE_ELEMENTS(struct BASE_OBJECT);
 } BASE_OBJECT;
 
 typedef struct SIMPLE_OBJECT
 {
-	SIMPLE_ELEMENTS( struct SIMPLE_OBJECT );
-}
-SIMPLE_OBJECT;
+  SIMPLE_ELEMENTS(struct SIMPLE_OBJECT);
+} SIMPLE_OBJECT;
 
 /***************************************************************************/
 

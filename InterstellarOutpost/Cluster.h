@@ -1,11 +1,8 @@
-/*
- * Cluster.h
- *
- * Form droids and structures into clusters
- *
- */
-#ifndef _cluster_h
-#define _cluster_h
+#pragma once
+
+#include "BaseObj.h"
+#include "DroidDef.h"
+#include "StructureDef.h"
 
 // maximum number of clusters in a game
 #define CLUSTER_MAX		UBYTE_MAX
@@ -80,6 +77,4 @@ extern BASE_OBJECT *clustIterate(void);
 
 // reset the visibility for all clusters for a particular player
 extern void clustResetVisibility(SDWORD player);
-
-#endif
 

@@ -75,10 +75,6 @@ extern BOOL loadResearchFunctions(SBYTE *pFunctionData, UDWORD bufferSize);
 extern BOOL loadResearchStructures(SBYTE *pStructData, UDWORD bufferSize,
 								   UDWORD listNumber);
 
-/*function to check what can be researched for a particular player at any one 
-  instant. Returns the number to research*/
-//extern UBYTE fillResearchList(UBYTE *plist, UDWORD playerID, UWORD topic, 
-//							   UWORD limit);
 //needs to be UWORD sized for Patches
 extern UWORD fillResearchList(UWORD *plist, UDWORD playerID, UWORD topic, 
                               UWORD limit);
@@ -97,6 +93,7 @@ extern RESEARCH * getResearch(STRING *pName, BOOL resName);
 /* sets the status of the topic to cancelled and stores the current research
    points accquired */
 extern void cancelResearch(STRUCTURE *psBuilding);
+void CancelAllResearch(UDWORD pl);
 
 /* For a given view data get the research this is related to */
 extern RESEARCH * getResearchForMsg(struct _viewdata *pViewData);

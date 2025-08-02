@@ -1,6 +1,8 @@
 #ifndef _component_h
 #define _component_h
 
+#include "DroidDef.h"
+#include "StatsDef.h"
 #include "StructureDef.h"
 
 extern UBYTE PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}

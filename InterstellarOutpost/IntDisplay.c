@@ -1,78 +1,40 @@
 #include "pch.h"
-/*
- * IntDisplay.c
- *
- * Callback and display functions for interface.
- *
- */
-
-#include <stdio.h>
-#include <math.h>
-#include <assert.h>
-
 #include "Frame.h"
-//#include "Widget.h"
-
 #include "Objects.h"
-#include "Loop.h"
 #include "Edit2D.h"
 #include "Map.h"
-#include "radar.h"
-/* Includes direct access to render library */
 #include "ivisdef.h"
 #include "pieState.h"
-#ifdef _WIN32
-#include "pieMode.h"			// ffs
 #include "pieClip.h"			// ffs 
 #include "pieBlitFunc.h"
-#endif
 #include "vid.h"
 #include "geo.h"
-
 #include "Display3d.h"
-#include "Edit3D.h"
 #include "Disp2D.h"
 #include "Structure.h"
 #include "Research.h"
-#include "Function.h"
 #include "GTime.h"
 #include "HCI.h"
 #include "Stats.h"
-#include "game.h"
 #include "power.h"
 #include "audio.h"
-#include "audio_id.h"
 #include "fractions.h"
 #include "Order.h"
 #include "frontend.h"
 #include "IntImage.h"
 #include "IntDisplay.h"
 #include "Component.h"
-#include "Console.h"
 #include "CmdDroid.h"
 #include "Group.h"
 #include "csnap.h"
 #include "text.h"
 #include "transporter.h"
 #include "mission.h"
-
-#ifdef PSX
-#include "primatives.h"
-#include "drawIMD_psx.h"
-#include "vpad.h"
-extern CURSORSNAP InterfaceSnap;
-
-#define BUTTONS_ALWAYS	// if defined then buttons are continuasly updated and don't use any VRAM.
-#else
-
 #include "multiplay.h"
-#endif
 
 
 // Is a clickable form widget hilited, either because the cursor is over it or it is flashing.
 //
-//#define formIsHilite(p) ( (((W_CLICKFORM*)p)->state & WCLICK_HILITE) || \
-//						  (((W_CLICKFORM*)p)->state & WCLICK_FLASHON) )
 #define formIsHilite(p) 	(((W_CLICKFORM*)p)->state & WCLICK_HILITE)
 #define formIsFlashing(p)	(((W_CLICKFORM*)p)->state & WCLICK_FLASHON)
 

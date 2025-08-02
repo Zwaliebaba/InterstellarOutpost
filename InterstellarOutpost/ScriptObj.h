@@ -6,7 +6,7 @@
  */
 #ifndef _scriptobj_h
 #define _scriptobh_h
-
+#include "Interp.h"
 
 // id's for object variables
 enum _objids

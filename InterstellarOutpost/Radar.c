@@ -1,7 +1,5 @@
 #include "pch.h"
-//#include <stdio.h>
 #include "Frame.h"
-/* Includes direct access to render library */
 #include "piedef.h"
 #include "rendmode.h"
 #include "piematrix.h"
@@ -10,7 +8,6 @@
 #include "Objects.h"
 #include "Display3D.h"
 #include "Map.h"
-#include "Screen.h"
 #include "component.h"
 #include "Radar.h"
 #include "MapDisplay.h"
@@ -18,33 +15,13 @@
 #include "Geometry.h"
 #include "IntImage.h"
 #include "Loop.h"
-#include "WarCam.h"
 #include "Display.h"
 #include "GTime.h"
 #include "Mission.h"
-#ifdef _WIN32
 #include "multiplay.h"
 #include "pieFunc.h"
-#endif
-
-#ifdef PSX
-#include "InitPSX.h"
-#include "Primatives.h"
-#include "psxvram.h"
-#include "vpsx.h"		// box drawing code
-#include "dcache.h"
-#include "profile.h"
-#include "drawIMD_psx.h"
-#endif
-
 
 #define HIT_NOTIFICATION	(GAME_TICKS_PER_SEC*2)
-
-#ifdef PSX
-//#define TESTRADAR			// Set godmode so that radar shows all.
-#endif
-
-//#define CHECKBUFFER		// Do assertions for buffer overun\underun
 
 #define ALPHABLEND_RADAR	// Define this to do semi transparency on PSX radar.
 #define BLEND_RATE	0		// Semi-transparency rate for PSX radar.
@@ -269,10 +246,8 @@ UDWORD GetRadarZoom(void)
 void CalcRadarPosition(UDWORD mX,UDWORD mY,UDWORD *PosX,UDWORD *PosY)
 {
 	UWORD	boxSizeH,boxSizeV;
-	SDWORD	sPosX, sPosY;
-	SDWORD Xoffset,Yoffset;
 
-	CalcRadarPixelSize(&boxSizeH,&boxSizeV);
+  CalcRadarPixelSize(&boxSizeH,&boxSizeV);
 	CalcRadarScroll(boxSizeH,boxSizeV);
 
 	//*PosX = ((mX-RADTLX-RadarOffsetX)/boxSizeH)+RadarScrollX+RadarMapOriginX;
@@ -280,16 +255,16 @@ void CalcRadarPosition(UDWORD mX,UDWORD mY,UDWORD *PosX,UDWORD *PosY)
 	
 
 	// Calculate where on the radar we clicked
-	Xoffset=mX-RADTLX-RadarOffsetX;
+	SDWORD Xoffset = mX - RADTLX - RadarOffsetX;
 	// we need to check for negative values (previously this meant that sPosX/Y were becoming huge)
 	if (Xoffset<0) Xoffset=0;
 
-	Yoffset=mY-RADTLY-RadarOffsetY;
+	SDWORD Yoffset = mY - RADTLY - RadarOffsetY;
 	if (Yoffset<0) Yoffset=0;
 	
 
-	sPosX = ((Xoffset)/boxSizeH)+RadarScrollX+RadarMapOriginX;
-	sPosY = ((Yoffset)/boxSizeV)+RadarScrollY+RadarMapOriginY;
+	SDWORD sPosX = ((Xoffset) / boxSizeH) + RadarScrollX + RadarMapOriginX;
+	SDWORD sPosY = ((Yoffset) / boxSizeV) + RadarScrollY + RadarMapOriginY;
 	
 	
 	
@@ -317,15 +292,14 @@ void CalcRadarPosition(UDWORD mX,UDWORD mY,UDWORD *PosX,UDWORD *PosY)
 //given a world pos, return a radar pos..
 // ajl did this, so don't blame paul when it barfs...
 void worldPosToRadarPos(UDWORD wX,UDWORD wY,SDWORD *rX, SDWORD *rY)
-{	
-	SDWORD x,y;
-	UWORD	boxSizeH,boxSizeV;
+{
+  UWORD	boxSizeH,boxSizeV;
 
 	CalcRadarPixelSize(&boxSizeH,&boxSizeV);
 	CalcRadarScroll(boxSizeH,boxSizeV);
 
-	x= ((wX-RadarScrollX-RadarMapOriginX) *boxSizeH)+RadarOffsetX;
-	y= ((wY-RadarScrollY-RadarMapOriginY) *boxSizeV)+RadarOffsetY;
+	SDWORD x = ((wX - RadarScrollX - RadarMapOriginX) * boxSizeH) + RadarOffsetX;
+	SDWORD y = ((wY - RadarScrollY - RadarMapOriginY) * boxSizeV) + RadarOffsetY;
 
 	*rX = x;
 	*rY = y;
@@ -387,8 +361,7 @@ static void CalcRadarPixelSize(UWORD *SizeH,UWORD *SizeV)
 //
 static void CalcRadarScroll(UWORD boxSizeH,UWORD boxSizeV)
 {
-	SDWORD viewX,viewY;
-	SDWORD PrevRadarOffsetX = RadarOffsetX;
+  SDWORD PrevRadarOffsetX = RadarOffsetX;
 	SDWORD PrevRadarOffsetY = RadarOffsetY;
 	SDWORD PrevRadarScrollX = RadarScrollX;
 	SDWORD PrevRadarScrollY = RadarScrollY;
@@ -397,10 +370,7 @@ static void CalcRadarScroll(UWORD boxSizeH,UWORD boxSizeV)
 	SDWORD PrevRadarMapWidth = RadarMapWidth; 
 	SDWORD PrevRadarMapHeight = RadarMapHeight;
 
-	SDWORD BorderX;
-	SDWORD BorderY;
-
-	RadarMapOriginX = scrollMinX;
+  RadarMapOriginX = scrollMinX;
 	RadarMapOriginY = scrollMinY;
 	RadarMapWidth = scrollMaxX- scrollMinX;
 	RadarMapHeight = scrollMaxY - scrollMinY;
@@ -423,8 +393,8 @@ static void CalcRadarScroll(UWORD boxSizeH,UWORD boxSizeV)
 	}
 
 
-	BorderX = (RadVisWidth - visibleXTiles*boxSizeH) / 2;
-	BorderY = (RadVisHeight - visibleYTiles*boxSizeV) / 2;
+	SDWORD BorderX = (RadVisWidth - visibleXTiles * boxSizeH) / 2;
+	SDWORD BorderY = (RadVisHeight - visibleYTiles * boxSizeV) / 2;
 	BorderX /= boxSizeH;
 	BorderY /= boxSizeV;
 
@@ -440,8 +410,8 @@ static void CalcRadarScroll(UWORD boxSizeH,UWORD boxSizeV)
 		BorderY = 0;
 	}
 
-	viewX = ((player.p.x/TILE_UNITS)-RadarScrollX-RadarMapOriginX);
-	viewY = ((player.p.z/TILE_UNITS)-RadarScrollY-RadarMapOriginY);
+	SDWORD viewX = ((player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX);
+	SDWORD viewY = ((player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY);
 
 	if(viewX < BorderX) {
 		RadarScrollX += viewX-BorderX;
@@ -577,8 +547,7 @@ static void UpdateRadar(UWORD boxSizeH,UWORD boxSizeV)
 //
 static void ClearRadar(UBYTE *screen,UDWORD Modulus,UWORD boxSizeH,UWORD boxSizeV)
 {
-	SDWORD i,j;
-	UBYTE *Scr,*WScr;
+  UBYTE *Scr,*WScr;
 	SDWORD RadWidth,RadHeight;
 	UNUSEDPARAMETER(boxSizeH);
 	UNUSEDPARAMETER(boxSizeV);
@@ -593,9 +562,9 @@ static void ClearRadar(UBYTE *screen,UDWORD Modulus,UWORD boxSizeH,UWORD boxSize
 #endif
 
 	Scr = screen;
-	for(i=0; i<RadWidth; i++) {
+	for(SDWORD i = 0; i<RadWidth; i++) {
 		WScr = Scr;
-		for(j=0; j<RadHeight; j++) {
+		for(SDWORD j = 0; j<RadHeight; j++) {
 			*WScr = colBlack;
 			WScr++;
 		}
@@ -1043,8 +1012,7 @@ void RotateVector2D(iVector *Vector,iVector *TVector,iVector *Pos,int Angle,int 
 	int Sin = SIN(Angle);
 	int ox = 0;
 	int oy = 0;
-	int i;
-	iVector *Vec = Vector;
+  iVector *Vec = Vector;
 	iVector *TVec = TVector;
 
 	if(Pos) {
@@ -1052,7 +1020,7 @@ void RotateVector2D(iVector *Vector,iVector *TVector,iVector *Pos,int Angle,int 
 		oy = Pos->y;
 	}
 
-	for(i=0; i<Count; i++) {
+	for(int i = 0; i<Count; i++) {
 		TVec->x = ( (Vec->x*Cos + Vec->y*Sin) >> FP12_SHIFT ) + ox;
 		TVec->y = ( (Vec->y*Cos - Vec->x*Sin) >> FP12_SHIFT ) + oy;
 		Vec++;
@@ -1071,11 +1039,8 @@ void GetRadarPlayerPos(UDWORD *XPos,UDWORD *YPos)
 
 SDWORD	getDistanceAdjust( void )
 {
-UDWORD	origDistance;
-SDWORD	dif;
-
-	origDistance = DISTANCE;
-	dif = origDistance-distance;
+  UDWORD origDistance = DISTANCE;
+	SDWORD dif = origDistance - distance;
 	if(dif <0 ) dif = 0;
 	dif/=100;
 	return(dif);
@@ -1083,16 +1048,12 @@ SDWORD	dif;
 
 SDWORD	getLengthAdjust( void )
 {
-SDWORD	pitch;
-UDWORD	lookingDown,lookingFar;
-SDWORD	dif;
-
-	pitch = 360 - (player.r.x/DEG_1);
+  SDWORD pitch = 360 - (player.r.x / DEG_1);
 
 	// Max at 
-	lookingDown = (0-MIN_PLAYER_X_ANGLE);
-	lookingFar = (0-MAX_PLAYER_X_ANGLE);
-	dif = pitch-lookingFar;
+	UDWORD lookingDown = (0 - MIN_PLAYER_X_ANGLE);
+	UDWORD lookingFar = (0 - MAX_PLAYER_X_ANGLE);
+	SDWORD dif = pitch - lookingFar;
 	if(dif <0) dif = 0;
 	if(dif>(lookingDown-lookingFar)) dif = (lookingDown-lookingFar);
    
@@ -1104,29 +1065,27 @@ SDWORD	dif;
 void	drawViewingWindow( UDWORD x, UDWORD y, UDWORD boxSizeH,UDWORD boxSizeV )
 {
 iVector	v[4],tv[4],centre;
-UDWORD	shortX,longX,yDrop,yDropVar;
 SDWORD	dif = getDistanceAdjust();
 SDWORD	dif2 = getLengthAdjust();
 UDWORD	colour;
-UDWORD	camNumber;
 
-	shortX = ((visibleXTiles/4)-(dif/3)) * boxSizeH;
-	longX = ((visibleXTiles/2)-(dif/2)) * boxSizeH;
-	yDropVar = ((visibleYTiles/2)-(dif2/3)) * boxSizeV;
-	yDrop = ((visibleYTiles/2)-dif2/3) * boxSizeV;
+UDWORD shortX = ((visibleXTiles / 4) - (dif / 3)) * boxSizeH;
+	UDWORD longX = ((visibleXTiles / 2) - (dif / 2)) * boxSizeH;
+	UDWORD yDropVar = ((visibleYTiles / 2) - (dif2 / 3)) * boxSizeV;
+	UDWORD yDrop = ((visibleYTiles / 2) - dif2 / 3) * boxSizeV;
    
 
- 	v[0].x = -longX;
-	v[0].y = -yDropVar;
+ 	v[0].x = -(int32)longX;
+	v[0].y = -(int32)yDropVar;
 
-	v[1].x = longX;
-	v[1].y = -yDropVar;
+	v[1].x = (int32)longX;
+	v[1].y = -(int32)yDropVar;
 
-	v[2].x = -shortX;
-	v[2].y = yDrop;
+	v[2].x = -(int32)shortX;
+	v[2].y = (int32)yDrop;
 
-	v[3].x = shortX;
-	v[3].y = yDrop;
+	v[3].x = (int32)shortX;
+	v[3].y = (int32)yDrop;
 
 	centre.x = RADTLX+x+(visibleXTiles*boxSizeH)/2;       
 	centre.y = RADTLY+y+(visibleYTiles*boxSizeV)/2;       
@@ -1137,7 +1096,7 @@ UDWORD	camNumber;
   //	iV_Line(tv[3].x,tv[3].y,tv[2].x,tv[2].y,colWhite);
   //	iV_Line(tv[2].x,tv[2].y,tv[0].x,tv[0].y,colWhite);
 
-	camNumber = getCampaignNumber();
+	UDWORD camNumber = getCampaignNumber();
 	switch(camNumber)
 	{
 	case 1:
@@ -1268,13 +1227,12 @@ BOOL CoordInRadar(int x,int y)
 #ifdef _WIN32
 void	calcRadarColour(UBYTE *tileBitmap, UDWORD tileNumber)
 {
-	UDWORD	i, j;
-	UBYTE	penNumber;
+  UBYTE	penNumber;
 	UBYTE	fRed,fGreen,fBlue;
 	UBYTE	red,green,blue;
-	UDWORD	tRed,tGreen,tBlue;
+	UDWORD tGreen,tBlue;
 	iColour*	psPalette;
-	tRed = tGreen = tBlue = 0;
+	UDWORD tRed = tGreen = tBlue = 0;
 #define SAMPLES 8
 #if 0
 	/* Got through every pixel */
@@ -1302,9 +1260,9 @@ void	calcRadarColour(UBYTE *tileBitmap, UDWORD tileNumber)
 	tileBitmap += ((TILE_HEIGHT/(2*SAMPLES)) * TILE_WIDTH);
 	tileBitmap += (TILE_WIDTH/(2*SAMPLES));
 	psPalette = pie_GetGamePal();
-	for(i=0; i<SAMPLES; i++)
+	for(UDWORD i = 0; i<SAMPLES; i++)
 	{
-		for(j=0; j<SAMPLES; j++)
+		for(UDWORD j = 0; j<SAMPLES; j++)
 		{
 		/* Get pixel colour index */
 		penNumber = (UBYTE) tileBitmap[j*(TILE_WIDTH/SAMPLES)];//stepping across a few steps

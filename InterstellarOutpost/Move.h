@@ -66,18 +66,7 @@ extern BOOL moveCheckDroidMovingAndVisible( AUDIO_SAMPLE *psSample );
 // set a vtol to be hovering in the air
 void moveMakeVtolHover( DROID *psDroid );
 
-//BOOL StartDriverMode(void);
-//void StopDriverMode(void);
-//BOOL driveModeActive(void);
-//BOOL driveIsDriven(DROID *psDroid);
-//BOOL driveIsFollower(DROID *psDroid);
-//DROID *driveGetDriven(void);
-//void driveDroidKilled(DROID *psDroid);
-//void driveSelectionChanged(void);
-//void driveNextDriver(void);
-//void driveUpdate(void);
-//extern void	setDrivingStatus( BOOL val );
-//extern BOOL	getDrivingStatus( void );
+SDWORD moveCalcDroidSpeed(DROID *psDroid);
 
 #endif
 

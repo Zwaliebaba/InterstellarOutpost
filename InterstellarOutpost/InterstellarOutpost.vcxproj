@@ -79,7 +79,6 @@
     <ClCompile Include="Lighting.c" />
     <ClCompile Include="loadsave.c" />
     <ClCompile Include="Loop.c" />
-    <ClCompile Include="LOSRoute.c" />
     <ClCompile Include="Map.c" />
     <ClCompile Include="MapDisplay.c" />
     <ClCompile Include="MapGrid.c" />
@@ -177,7 +176,7 @@
     <ClInclude Include="AStar.h" />
     <ClInclude Include="Atmos.h" />
     <ClInclude Include="audio_id.h" />
-    <ClInclude Include="Base.h" />
+    <ClInclude Include="BaseObj.h" />
     <ClInclude Include="Bridge.h" />
     <ClInclude Include="bucket3d.h" />
     <ClInclude Include="BuildPos.h" />
@@ -246,7 +245,6 @@
     <ClInclude Include="Lighting.h" />
     <ClInclude Include="loadsave.h" />
     <ClInclude Include="Loop.h" />
-    <ClInclude Include="LOSRoute.h" />
     <ClInclude Include="Map.h" />
     <ClInclude Include="MapDisplay.h" />
     <ClInclude Include="MapGrid.h" />
@@ -257,7 +255,7 @@
     <ClInclude Include="mission.h" />
     <ClInclude Include="MissionDef.h" />
     <ClInclude Include="Move.h" />
-    <ClInclude Include="MoveDef.h" />
+    <ClInclude Include="MoveCntl.h" />
     <ClInclude Include="mpdpxtra.h" />
     <ClInclude Include="multigifts.h" />
     <ClInclude Include="multiint.h" />
@@ -309,6 +307,11 @@
     <ClInclude Include="Weapons.h" />
     <ClInclude Include="WinMain.h" />
     <ClInclude Include="Wrappers.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Neuron\Neuron.vcxproj">
+      <Project>{0f80a3af-2f91-4d91-ac6a-ef7ce3ed8fc5}</Project>
+    </ProjectReference>
   </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>

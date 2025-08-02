@@ -20,7 +20,7 @@ extern void	scaleMatrix( UDWORD percent );
 extern void setViewPos( UDWORD x, UDWORD y, BOOL Pan);
 extern void getPlayerPos(SDWORD *px, SDWORD *py);
 extern void setPlayerPos(SDWORD x, SDWORD y);
-extern void disp3d_setView(iView *newView);
+extern void disp3d_setView(const iView *newView);
 extern void disp3d_getView(iView *newView);
 
 extern void draw3DScene (void);
@@ -31,8 +31,8 @@ extern void	renderProximityMsg			( PROXIMITY_DISPLAY	*psProxDisp);
 extern void	drawTerrainTile				( UDWORD i, UDWORD j );	//fast version - optimised
 void drawTerrainWaterTile(UDWORD i, UDWORD j);
 extern void	drawTexturedTile			( UDWORD	i, UDWORD j );
-extern void	renderProjectile			( PROJ_OBJECT *psCurr);
-extern void	renderAnimComponent			( COMPONENT_OBJECT *psObj );
+extern void	renderProjectile			(const PROJ_OBJECT *psCurr);
+extern void	renderAnimComponent			(const COMPONENT_OBJECT *psObj );
 extern void	renderDeliveryPoint			( FLAG_POSITION *psPosition );
 extern void debugToggleSensorDisplay	( void );
 
@@ -49,7 +49,7 @@ extern BOOL	doWeDrawRadarBlips( void );
 extern BOOL	doWeDrawProximitys( void );
 extern void	setBlipDraw(BOOL val);
 extern void	setProximityDraw(BOOL val);
-extern void renderShadow( DROID *psDroid, iIMDShape *psShadowIMD );
+extern void renderShadow(const DROID *psDroid, iIMDShape *psShadowIMD );
 
 
 extern UDWORD	getSuggestedPitch			( void );

@@ -64,6 +64,7 @@
 
 #include "target.h"
 #include "drive.h"
+#include "IntDisplay.h"
 
 static	SWORD DrivingAudioTrack=-1;		// Which hardware channel are we using for the car driving noise
 
@@ -194,7 +195,6 @@ BOOL StartDriverMode(DROID *psOldDroid)
 			if((psDrivenDroid == NULL) && (psDroid != psOldDroid)) {
 				// The first droid found becomes the driven droid.
 				if(!(DroidIsBuilding(psDroid) || DroidGoingToBuild(psDroid))) {
-//					psDroid->sMove.Status = MOVEDRIVE;
 				}
 				psDrivenDroid = psDroid;
 				DBPRINTF(("New driven droid\n"));

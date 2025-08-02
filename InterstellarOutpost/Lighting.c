@@ -36,7 +36,7 @@ void	calcTileIllum(UDWORD tileX, UDWORD tileY);
 void	normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant);
 UDWORD	numNormals;		// How many normals have we got?
 iVector normals[8];		// Maximum 8 possible normals
-extern void	draw3dLine(iVector *src, iVector *dest, UBYTE col);
+extern void	draw3dLine(const iVector *src, const iVector *dest, UBYTE col);
 
 
 

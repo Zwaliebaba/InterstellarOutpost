@@ -13,12 +13,12 @@
 
 #include "AIDef.h"
 #include "FunctionDef.h"
-#include "MoveDef.h"
+#include "MoveCntl.h"
 #include "StatsDef.h"
 #include "ResearchDef.h"
 #include "Weapons.h"
 
-#include "Base.h"
+#include "BaseObj.h"
 #include "DroidDef.h"
 #include "StructureDef.h"
 #include "BulletDef.h"

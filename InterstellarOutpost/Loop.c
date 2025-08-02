@@ -1,76 +1,56 @@
 #include "pch.h"
-/*
- * Loop.c
- *
- * The main game loop
- *
- */
-
-#include <stdio.h>
-
-/* loop position printf's */
-//#define DEBUG_GROUP1
-#include "Frame.h"
 #include "Loop.h"
-#include "rendmode.h"
-#include "pieState.h" //ivis render code
-#include "pieMode.h"
-#include "vid.h" //ivis render code
-#include "Objects.h"
-#include "Display.h"
-#include "Map.h"
-#include "Disp2D.h"
-#include "HCI.h"
-#include "audio.h"
-#include "ingameop.h"
-#include "Player.h"
-#include "GTime.h"
-#include "MiscImd.h"
-#include "Effects.h"
-#include "Radar.h"
-#include "projectile.h"
-#include "Console.h"
-#include "Power.h"
-#include "animobj.h"
-#include "Message.h"
-#include "bucket3d.h"
-#include "Display3d.h"
-#include "3dfxFunc.h"
-#include "MultiPlay.h" //ajl
-#include "Script.h"
-#include "ScriptTabs.h"
-#include "Levels.h"
-#include "Visibility.h"
-#include "multimenu.h"
-#include "IntelMap.h"
-#include "loadsave.h"
-#include "game.h"
-#include "text.h"
-
-#include "IntImage.h"
-#include "Resource.h"
-#include "SeqDisp.h"
-#include "cdAudio.h"
-#include "Mission.h"
-#include "WarCam.h"
-#include "Lighting.h"
-#include "MapGrid.h"
-#include "Edit3D.h"
-#include "drive.h"
-#include "target.h"
-#include "csnap.h"
-#include "fpath.h"
-#include "ScriptExtern.h"
 #include "Cluster.h"
-#include "mixer.h"
-#include "cmdDroid.h"
-#include "keyBind.h"
-#include "wrappers.h"
+#include "Console.h"
+#include "Disp2D.h"
+#include "Display.h"
+#include "Display3d.h"
+#include "Edit3D.h"
+#include "Frame.h"
+#include "GTime.h"
+#include "HCI.h"
+#include "IntImage.h"
+#include "IntelMap.h"
+#include "Levels.h"
+#include "Lighting.h"
+#include "Map.h"
+#include "MapGrid.h"
+#include "Message.h"
+#include "Mission.h"
+#include "MultiPlay.h" //ajl
+#include "Objects.h"
+#include "Player.h"
+#include "Power.h"
 #include "PowerCrypt.h"
-
-#ifdef _DEBUG
+#include "Radar.h"
+#include "Resource.h"
+#include "Script.h"
+#include "ScriptExtern.h"
+#include "ScriptTabs.h"
+#include "SeqDisp.h"
+#include "Visibility.h"
+#include "WarCam.h"
+#include "animobj.h"
+#include "audio.h"
+#include "cdAudio.h"
+#include "cmdDroid.h"
+#include "csnap.h"
+#include "drive.h"
+#include "fpath.h"
+#include "game.h"
+#include "ingameop.h"
+#include "keyBind.h"
+#include "loadsave.h"
+#include "mixer.h"
+#include "multijoin.h"
 #include "objMem.h"
-#endif
+#include "pieMode.h"
+#include "pieState.h" //ivis render code
+#include "projectile.h"
+#include "rendmode.h"
+#include "target.h"
+#include "text.h"
+#include "wrappers.h"
 
 #define MISSION_COMPLETE_DELAY	4000
 
@@ -705,11 +685,6 @@ GAMECODE gameLoop(void)
 #ifdef _WIN32
 			if(bMultiPlayer)
 			{
-//				if((game.type == DMATCH) && !MultiMenuUp)
-//				{
-//					intDisplayMiniMultiMenu();
-//				}
-
 				if(bDisplayMultiJoiningStatus)
 				{
 					intDisplayMultiJoiningStatus(bDisplayMultiJoiningStatus);

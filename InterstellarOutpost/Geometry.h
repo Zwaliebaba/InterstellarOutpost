@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObj.h"
 #include "DroidDef.h"
 #include "FeatureDef.h"
 #include "StructureDef.h"

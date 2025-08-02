@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Frame.h"
 #include "GTime.h"
-#include "Base.h"
+#include "BaseObj.h"
 #include "piedef.h"
 #include "piestate.h"
 #include "rendmode.h"
@@ -10,10 +10,6 @@
 #include "ScriptExtern.h"
 #include "Audio_id.h"
 #include "Audio.h"
-#ifdef PSX
-#include "Primatives.h"
-#include "DCache.h"
-#endif
 
 /* Alex McLean, Pumpkin Studios, EIDOS Interactive */
 

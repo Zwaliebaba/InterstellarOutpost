@@ -49,7 +49,6 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 #endif
 
-#line 1 ".\\ScriptVals.y"
 
 /*
  * ScriptVals.y
@@ -326,7 +325,6 @@ typedef struct yyTraceItems_tag {
 } yyTraceItems;
 #endif
 
-#line 2 "d:\mks-ly/etc/yyparse.c"
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -505,7 +503,6 @@ static char *	yygetState YY_ARGS((int));
 #define yyassert(condition, msg, arg)
 #endif
 
-#line 753 ".\\ScriptVals.y"
 // Lookup a type
 BOOL scrvLookUpType(STRING *pIdent, INTERP_TYPE *pType)
 {
@@ -961,7 +958,6 @@ yyEncore:
 	switch (yyi) {		/* perform semantic action */
 		
 case YYr3: {	/* script_entry :  script_name RUN */
-#line 135 ".\\ScriptVals.y"
 
 					if (!eventNewContext(psCurrScript, CR_RELEASE, &psCurrContext))
 					{
@@ -977,7 +973,6 @@ case YYr3: {	/* script_entry :  script_name RUN */
 } break;
 
 case YYr4: {	/* script_entry :  script_name RUN $3 '{' var_init_list '}' */
-#line 148 ".\\ScriptVals.y"
 
 					if (!eventRunContext(psCurrContext, gameTime/SCR_TICKRATE))
 					{
@@ -987,7 +982,6 @@ case YYr4: {	/* script_entry :  script_name RUN $3 '{' var_init_list '}' */
 } break;
 
 case YYr5: {	/* script_entry :  script_name STORE QTEXT */
-#line 155 ".\\ScriptVals.y"
 
 					if (!eventNewContext(psCurrScript, CR_NORELEASE, &psCurrContext))
 					{
@@ -1003,7 +997,6 @@ case YYr5: {	/* script_entry :  script_name STORE QTEXT */
 } break;
 
 case YYr7: {	/* script_name :  SCRIPT QTEXT */
-#line 171 ".\\ScriptVals.y"
 
 
 					int namelen,extpos;
@@ -1053,7 +1046,6 @@ case YYr7: {	/* script_name :  SCRIPT QTEXT */
 } break;
 
 case YYr11: {	/* var_init :  var_entry TYPE var_value */
-#line 223 ".\\ScriptVals.y"
 
 					BASE_OBJECT		*psObj;
 					SDWORD			compIndex;
@@ -1523,7 +1515,6 @@ case YYr11: {	/* var_init :  var_entry TYPE var_value */
 } break;
 
 case YYr12: {	/* array_index :  '[' INTEGER ']' */
-#line 692 ".\\ScriptVals.y"
 
 					sCurrArrayIndexes.dimensions = 1;
 					sCurrArrayIndexes.elements[0] = yypvt[-1].ival;
@@ -1533,14 +1524,12 @@ case YYr12: {	/* array_index :  '[' INTEGER ']' */
 } break;
 
 case YYr13: {	/* array_index_list :  array_index */
-#line 701 ".\\ScriptVals.y"
 
 					yyval.arrayIndex = yypvt[0].arrayIndex;
 				
 } break;
 
 case YYr14: {	/* array_index_list :  array_index_list '[' INTEGER ']' */
-#line 705 ".\\ScriptVals.y"
 
 					if (yypvt[-3].arrayIndex->dimensions >= VAR_MAX_DIMENSIONS)
 					{
@@ -1553,14 +1542,12 @@ case YYr14: {	/* array_index_list :  array_index_list '[' INTEGER ']' */
 } break;
 
 case YYr15: {	/* var_entry :  VAR */
-#line 718 ".\\ScriptVals.y"
 
 					yyval.vindex = yypvt[0].vindex;
 				
 } break;
 
 case YYr16: {	/* var_entry :  ARRAY array_index_list */
-#line 722 ".\\ScriptVals.y"
 
 					UDWORD	index;
 
@@ -1574,7 +1561,6 @@ case YYr16: {	/* var_entry :  ARRAY array_index_list */
 } break;
 
 case YYr17: {	/* var_value :  BOOLEAN */
-#line 735 ".\\ScriptVals.y"
 
 					yyval.sInit.type = IT_BOOL;
 					yyval.sInit.index = yypvt[0].bval;
@@ -1582,7 +1568,6 @@ case YYr17: {	/* var_value :  BOOLEAN */
 } break;
 
 case YYr18: {	/* var_value :  INTEGER */
-#line 740 ".\\ScriptVals.y"
 
 					yyval.sInit.type = IT_INDEX;
 					yyval.sInit.index = yypvt[0].ival;
@@ -1590,13 +1575,11 @@ case YYr18: {	/* var_value :  INTEGER */
 } break;
 
 case YYr19: {	/* var_value :  QTEXT */
-#line 745 ".\\ScriptVals.y"
 
 					yyval.sInit.type = IT_STRING;
 					yyval.sInit.pString = yypvt[0].sval;
 				
 } break;
-#line 314 "d:\mks-ly/etc/yyparse.c"
 	case YYrACCEPT:
 		YYACCEPT;
 	case YYrERROR:

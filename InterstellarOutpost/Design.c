@@ -1,48 +1,28 @@
 #include "pch.h"
 #include "Frame.h"
 #include "Widget.h"
-
 #include "Objects.h"
 #include "Loop.h"
 #include "Edit2D.h"
 #include "Map.h"
-
-/* Includes direct access to render library */
 #include "ivisdef.h"
 #include "vid.h"
 #include "pieMatrix.h"//matrix code
-#include "pieState.h"
-
-#ifdef PSX
-#include "Primatives.h"
-#include "DrawIMD_psx.h"
-#include "InitPSX.h"	// for DISPLAYMODE_PAL & DISPLAYMODE_NTSC.
-#endif
-
 #include "Display3d.h"
-#include "Edit3D.h"
 #include "Disp2D.h"
 #include "Structure.h"
 #include "Research.h"
-#include "Function.h"
 #include "GTime.h"
 #include "HCI.h"
 #include "Stats.h"
-#include "game.h"
-#include "power.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "WidgInt.h"
-#include "bar.h"
 #include "form.h"
 #include "label.h"
 #include "button.h"
 #include "editbox.h"
 #include "slider.h"
-#include "fractions.h"
 #include "Order.h"
 #include "Projectile.h"
-
 #include "IntImage.h"
 #include "IntDisplay.h"
 #include "Design.h"
@@ -51,29 +31,13 @@
 #include "Script.h"
 #include "scriptTabs.h"
 #include "WinMain.h"
-#include "Objects.h"
 #include "display.h"
-#include "Console.h"
 #include "CmdDroid.h"
+#include "CmdDroidDef.h"
 #include "ScriptExtern.h"
-#ifdef PSX
-#include "StringEntry.h"
-#include "csnap.h"
-#include "dcache.h"
-#include "VPad.h"
-#include "CtrlPSX.h"
-#include "mission.h"
-extern CURSORSNAP InterfaceSnap;
-#endif
-
-#ifdef _WIN32
-
 #include "MultiPlay.h"
-#include "multistat.h"
 
 #define FLASH_BUTTONS		// Enable flashing body part buttons.
-
-#endif
 
 #define MAX_TABS	4
 

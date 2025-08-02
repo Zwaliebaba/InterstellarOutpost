@@ -6,9 +6,9 @@
 #ifndef _droiddef_h
 #define _droiddef_h
 
-#include "Base.h"
+#include "BaseObj.h"
 #include "Deliverance.h"
-#include "MoveDef.h"
+#include "MoveCntl.h"
 #include "StatsDef.h"
 #include "Weapons.h"
 #include "animobj.h"
@@ -27,11 +27,6 @@
 #define LOOK_FOR_EMPTY_TILE		20
 //used to get a location next to a droid - withinh one tile
 #define LOOK_NEXT_TO_DROID		8
-
-#ifdef PSX
-//#define DROID_SCALE	133	// Percentage scale for droids on PSX.
-#define DROID_SCALE	100	// Percentage scale for droids on PSX.
-#endif
 
 /* The different types of droid */
 // NOTE, if you add to, or change this list then you'll need

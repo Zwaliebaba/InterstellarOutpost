@@ -8157,7 +8157,7 @@ BOOL loadSaveMessageV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numM
                       const SWORD levelType)
 {
   MESSAGE* psMessage;
-  VIEWDATA* psViewData;
+  VIEWDATA* psViewData = nullptr;
 
   UNUSEDPARAMETER(version);
 

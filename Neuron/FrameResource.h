@@ -127,3 +127,5 @@ UDWORD ReadWDGData(UDWORD WDGoffset, UBYTE* DestinationAddress, UDWORD BytesToLo
 BOOL OpenWDG(char* WDGname);
 BOOL IsWDGopen(void);
 void CloseWDG(void);
+
+void SetLastResourceHash(char* fname);

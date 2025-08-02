@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DroidDef.h"
 #include "ObjectDef.h"
 #include "track.h"
 
@@ -11,10 +12,6 @@
 #define	DROID_EXPLOSION_SPREAD_X	(TILE_UNITS/2 - (rand()%TILE_UNITS))
 #define	DROID_EXPLOSION_SPREAD_Y	(rand()%TILE_UNITS)
 #define	DROID_EXPLOSION_SPREAD_Z	(TILE_UNITS/2 - (rand()%TILE_UNITS))
-
-/*defines the % to decrease the illumination of a tile when building - gets set 
-back when building is destroyed*/
-//#define FOUNDATION_ILLUMIN		50
 
 #define DROID_RESISTANCE_FACTOR     30
 
@@ -30,7 +27,7 @@ extern DROID_TEMPLATE* apsDroidTemplates[MAX_PLAYERS];
 #define TOO_NEAR_EDGE	3
 
 /* Info stored for each droid neighbour */
-typedef struct _naybor_info
+typedef struct NAYBOR_INFO
 {
   BASE_OBJECT* psObj;			// The neighbouring object
   UDWORD distSqr;		// The square of the distance to the object

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Base.h"
+#include "BaseObj.h"
 
 typedef enum _ai_state
 {

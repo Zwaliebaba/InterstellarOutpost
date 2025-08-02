@@ -8,12 +8,10 @@
 #define _order_h
 
 #include "OrderDef.h"
-
-//turn off the build queue availability until desired release date!
-//#define DISABLE_BUILD_QUEUE
+#include "StructureDef.h"
 
 // The droid orders
-typedef enum _droid_order
+typedef enum DROID_ORDER
 {
 	DORDER_NONE,				// no order set
 
@@ -168,7 +166,7 @@ extern void orderSelectedObj(UDWORD player, BASE_OBJECT *psObj);
 extern void orderSelectedObjAdd(UDWORD player, BASE_OBJECT *psObj, BOOL add);
 
 // add an order to a droids order list
-extern void orderDroidAdd(DROID *psDroid, struct _droid_order_data *psOrder);
+extern void orderDroidAdd(DROID *psDroid, struct DROID_ORDER_DATA *psOrder);
 // do the next order from a droids order list
 extern BOOL orderDroidList(DROID *psDroid);
 

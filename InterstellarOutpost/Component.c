@@ -1,6 +1,6 @@
 #include "pch.h"
 #include "Frame.h"
-#include "Base.h"
+#include "BaseObj.h"
 #include "Droid.h"
 #include "action.h"
 #include "Component.h"
@@ -2786,7 +2786,7 @@ void displayCompObj(BASE_OBJECT *psObj,iVector *mountRotation, BOOL bButton)
 
 void	destroyFXDroid(DROID	*psDroid)
 {
-  iIMDShape	*psImd = nullptr;
+  iIMDShape	*psImd = NULL;
   iVector	pos;
 
  	SDWORD widthScatter = TILE_UNITS / 4;

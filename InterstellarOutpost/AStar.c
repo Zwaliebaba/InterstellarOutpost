@@ -1,15 +1,9 @@
 #include "pch.h"
+#include "AStar.h"
+#include "FPath.h"
 #include "Frame.h"
-#include "Objects.h"
 #include "Map.h"
 #include "RayCast.h"
-#include "FPath.h"
-
-#ifdef TEST_BED
-#include "main.h"
-#endif
-
-#include "AStar.h"
 
 // open list storage methods :
 // binary tree - 0
@@ -196,12 +190,11 @@ void fpathShutDown(void)
 SDWORD fpathHashFunc(SDWORD x, SDWORD y)
 {
 	UINT	iHashValue, i;
-	CHAR	*c;
-	CHAR	aBuff[8];
+  CHAR	aBuff[8];
 
 	memcpy(&aBuff[0], &x, 4);
 	memcpy(&aBuff[4], &y, 4);
-	c = aBuff;
+	CHAR* c = aBuff;
 
 	for ( iHashValue=0; c < &aBuff[8]; ++c )
 	{
@@ -225,9 +218,7 @@ SDWORD fpathHashFunc(SDWORD x, SDWORD y)
 // Add a node to the hash table
 void fpathHashAdd(FP_NODE *apsTable[], FP_NODE *psNode)
 {
-	SDWORD	index;
-
-	index = fpathHashFunc(psNode->x, psNode->y);
+  SDWORD index = fpathHashFunc(psNode->x, psNode->y);
 
 	psNode->psNext = apsTable[index];
 	apsTable[index] = psNode;
@@ -237,11 +228,8 @@ void fpathHashAdd(FP_NODE *apsTable[], FP_NODE *psNode)
 // See if a node is in the hash table
 FP_NODE *fpathHashPresent(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 {
-	SDWORD		index;
-	FP_NODE		*psFound;
-
-	index = fpathHashFunc(x,y);
-	psFound = apsTable[index];
+  SDWORD index = fpathHashFunc(x, y);
+	FP_NODE* psFound = apsTable[index];
 	while (psFound && !(psFound->x == x && psFound->y == y))
 	{
 		psFound = psFound->psNext;
@@ -261,10 +249,9 @@ FP_NODE *fpathHashPresent(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 // Remove a node from the hash table
 FP_NODE *fpathHashRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 {
-	SDWORD		index;
-	FP_NODE		*psPrev, *psFound;
+  FP_NODE*psFound;
 
-	index = fpathHashFunc(x,y);
+	SDWORD index = fpathHashFunc(x, y);
 	if (apsTable[index] &&
 		apsTable[index]->x == x && apsTable[index]->y == y)
 	{
@@ -273,7 +260,7 @@ FP_NODE *fpathHashRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 	}
 	else
 	{
-		psPrev = NULL;
+		FP_NODE* psPrev = NULL;
 		for(psFound = apsTable[index]; psFound; psFound = psFound->psNext)
 		{
 			if (psFound->x == x && psFound->y == y)
@@ -294,10 +281,9 @@ FP_NODE *fpathHashRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 // Remove a node from the hash table
 FP_NODE *fpathHashCondRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y, SDWORD dist)
 {
-	SDWORD		index;
-	FP_NODE		*psPrev, *psFound;
+  FP_NODE*psFound;
 
-	index = fpathHashFunc(x,y);
+	SDWORD index = fpathHashFunc(x, y);
 	if (apsTable[index] &&
 		apsTable[index]->x == x && apsTable[index]->y == y)
 	{
@@ -310,7 +296,7 @@ FP_NODE *fpathHashCondRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y, SDWORD dis
 	}
 	else
 	{
-		psPrev = NULL;
+		FP_NODE* psPrev = NULL;
 		for(psFound = apsTable[index]; psFound; psFound = psFound->psNext)
 		{
 			if (psFound->x == x && psFound->y == y)
@@ -333,10 +319,9 @@ FP_NODE *fpathHashCondRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y, SDWORD dis
 // Reset the hash tables
 void fpathHashReset(void)
 {
-	SDWORD	i;
-	FP_NODE	*psNext;
+  FP_NODE	*psNext;
 
-	for(i=0; i<FPATH_TABLESIZE; i++)
+	for(SDWORD i = 0; i<FPATH_TABLESIZE; i++)
 	{
 #if OPEN_LIST == 2
 		while (apsNodes[i])
@@ -368,10 +353,8 @@ void fpathHashReset(void)
 // Compare two nodes
 __inline SDWORD fpathCompare(FP_NODE *psFirst, FP_NODE *psSecond)
 {
-	SDWORD	first,second;
-
-	first = psFirst->dist + psFirst->est;
-	second = psSecond->dist + psSecond->est;
+  SDWORD first = psFirst->dist + psFirst->est;
+	SDWORD second = psSecond->dist + psSecond->est;
 	if (first < second)
 	{
 		return -1;
@@ -400,9 +383,7 @@ __inline SDWORD fpathCompare(FP_NODE *psFirst, FP_NODE *psSecond)
 static UWORD seed = 1234;
 BOOL fpathRandChoice(void)
 {
-	UDWORD	val;
-	
-	val = (seed * RAND_MULTI + RAND_INC) & RAND_MOD;
+  UDWORD val = (seed * RAND_MULTI + RAND_INC) & RAND_MOD;
 	seed = (UWORD)val;
 
 	return val & 1;
@@ -655,20 +636,19 @@ void fpathOpenAdd(FP_NODE *psNode)
 // Get the nearest entry in the open list
 FP_NODE *fpathOpenGet(void)
 {
-	FP_NODE	*psNode, *psCurr, *psPrev, *psParent;
-	SDWORD	comp;
+	FP_NODE*psParent = NULL;
 
-	if (psOpen == NULL)
+  if (psOpen == NULL)
 	{
 		return NULL;
 	}
 
 	// find the node with the lowest distance
-	psPrev = NULL;
-	psNode = psOpen;
-	for(psCurr = psOpen; psCurr; psCurr = psCurr->psOpen)
+	FP_NODE* psPrev = NULL;
+	FP_NODE* psNode = psOpen;
+	for(FP_NODE* psCurr = psOpen; psCurr; psCurr = psCurr->psOpen)
 	{
-		comp = fpathCompare(psCurr, psNode);
+		SDWORD comp = fpathCompare(psCurr, psNode);
 		if (comp < 0 || (comp == 0 && fpathRandChoice()))
 		{
 			psParent = psPrev;
@@ -697,7 +677,7 @@ FP_NODE *fpathOpenGet(void)
 // Remove a node from the open list
 void fpathOpenRemove(FP_NODE *psNode)
 {
-	FP_NODE		*psCurr,*psPrev;
+	FP_NODE		*psCurr;
 
 	if (psOpen == NULL)
 	{
@@ -712,7 +692,7 @@ void fpathOpenRemove(FP_NODE *psNode)
 	else
 	{
 		// remove from the middle
-		psPrev = NULL;
+		FP_NODE* psPrev = NULL;
 		for(psCurr = psOpen; psCurr && psCurr != psNode;
 			psCurr = psCurr->psOpen)
 		{
@@ -736,10 +716,8 @@ void fpathOpenRemove(FP_NODE *psNode)
 // estimate the distance to the target point
 SDWORD fpathEstimate(SDWORD x, SDWORD y, SDWORD fx, SDWORD fy)
 {
-	SDWORD xdiff, ydiff;
-
-	xdiff = x > fx ? x - fx : fx - x;
-	ydiff = y > fy ? y - fy : fy - y;
+  SDWORD xdiff = x > fx ? x - fx : fx - x;
+	SDWORD ydiff = y > fy ? y - fy : fy - y;
 
 	xdiff = xdiff * 10;
 	ydiff = ydiff * 10;
@@ -813,13 +791,11 @@ static BOOL		obstruction;
 // The visibility ray callback
 BOOL fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
 {
-	SDWORD	vx,vy;
-
-	dist = dist;
+  dist = dist;
 
 	// See if this point is past the final point (dot product)
-	vx = x - finalX;
-	vy = y - finalY;
+	SDWORD vx = x - finalX;
+	SDWORD vy = y - finalY;
 	if (vx*vectorX + vy*vectorY <=0)
 	{
 		return FALSE;
@@ -862,21 +838,18 @@ BOOL fpathTileLOS(SDWORD x1,SDWORD y1, SDWORD x2,SDWORD y2)
 // Optimise the route
 void fpathOptimise(FP_NODE *psRoute)
 {
-	FP_NODE	*psCurr, *psSearch, *psTest;
-	BOOL	los;
-
-	ASSERT((psRoute != NULL,
+  ASSERT((psRoute != NULL,
 		"fpathOptimise: NULL route pointer"));
 
-	psCurr = psRoute;
+	FP_NODE* psCurr = psRoute;
 	do
 	{
 		// work down the route looking for a failed LOS
-		los = TRUE;
-		psSearch = psCurr->psRoute;
+		BOOL los = TRUE;
+		FP_NODE* psSearch = psCurr->psRoute;
 		while (psSearch)
 		{
-			psTest = psSearch->psRoute;
+			FP_NODE* psTest = psSearch->psRoute;
 			if (psTest)
 			{
 				los = fpathTileLOS(psCurr->x,psCurr->y, psTest->x,psTest->y);
@@ -1150,7 +1123,7 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE *psRoutePoints,
  	FP_NODE		*psFound, *psCurr, *psNew, *psParent, *psNext;
 static 	FP_NODE		*psNearest, *psRoute;
 	SDWORD		tileSX,tileSY,tileFX,tileFY;
-	SDWORD		dir, x,y, currDist;
+	SDWORD x,y, currDist;
 	SDWORD		index;
 	SDWORD		retval;
 
@@ -1215,7 +1188,7 @@ static 	FP_NODE		*psNearest, *psRoute;
 
 		astarOuter += 1;
 
-		for(dir=0; dir<NUM_DIR; dir+=1)
+		for(SDWORD dir = 0; dir<NUM_DIR; dir+=1)
 		{
 			if (dir % 2 == 0)
 			{

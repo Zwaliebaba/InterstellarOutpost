@@ -7,6 +7,9 @@
 #ifndef _fpath_h
 #define _fpath_h
 
+#include "BaseObj.h"
+#include "MoveCntl.h"
+
 // limit the number of iterations for astar
 #define FPATH_MAX_ROUTE_INIT	400
 #ifdef _WIN32

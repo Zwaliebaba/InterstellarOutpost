@@ -8,7 +8,7 @@
 
 // -------------------------------------------------------------------------
 #include "Frame.h"
-#include "Base.h"
+#include "BaseObj.h"
 #include "Move.h"
 #include "Map.h"
 #include "Weapons.h"

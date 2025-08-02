@@ -17,7 +17,7 @@
 #include "RendMode.h"
 #include "Objects.h"
 #include "DroidDef.h"
-#include "Base.h"
+#include "BaseObj.h"
 #include "StatsDef.h"
 #include "HCI.h"
 #include "Text.h"
