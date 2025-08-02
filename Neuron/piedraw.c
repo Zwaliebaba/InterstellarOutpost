@@ -6,6 +6,7 @@
 #include "imd.h"
 #include "rendmode.h"
 //#include "d3dmode.h"
+#include "bspfunc.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"
 #include "tex.h"
@@ -187,9 +188,6 @@ static void AddIMDPrimativesBSP2(iIMDShape *IMDdef,iIMDPoly *ScrVertices, UDWORD
 	pPos.z = (-(((SIN(BSPObject_Yaw)*xDif)/4096)+((COS(BSPObject_Yaw)*zDif)/4096)));
 
 	pPos.y = (BSPCamera.y - BSPObject.y);		// map height (up in the air)
-
-//	DBPRINTF(("cam(%d,%d,%d) obj(%d,%d,%d) \n",BSPCamera.x,BSPCamera.y,BSPCamera.z,BSPObject.x,BSPObject.y,BSPObject.z));
-//	DBPRINTF((" pos(%d,%d,%d)\n",pPos.x,pPos.y,pPos.z));
 
 
 
@@ -1375,10 +1373,6 @@ void pie_DrawImage(PIEIMAGE *image, PIERECT *dest, PIESTYLE *style)
 	{
 		D3D_PIEPolygon(4, pieVrts);
 	}
-	else if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		gl_PIEPolygon(4, pieVrts);
-	}
 }
 
 /***************************************************************************
@@ -1438,10 +1432,6 @@ void pie_DrawImage270(PIEIMAGE *image, PIERECT *dest, PIESTYLE *style)
 	if (pie_GetRenderEngine() == ENGINE_D3D)
 	{
 		D3D_PIEPolygon(4, pieVrts);
-	}
-	else if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		gl_PIEPolygon(4, pieVrts);
 	}
 }
 
@@ -1596,20 +1586,7 @@ static BOOL bBilinear;
 		}
 	}
 
-	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-	{
-		if (bClip)
-		{
-			n = pie_ClipTextured(poly->nVrts,poly->pVrts,&clippedVrts[0],FALSE);
-			poly->nVrts = n;
-			poly->pVrts = &clippedVrts[0];
-		}
-		if (poly->nVrts >= 3)
-		{
-			gl_PIEPolygon(poly->nVrts,poly->pVrts);
-		}
-	}
-	else if (pie_GetRenderEngine() == ENGINE_D3D)
+  if (pie_GetRenderEngine() == ENGINE_D3D)
 	{
 		if (bClip)
 		{
@@ -2017,21 +1994,6 @@ void	pie_DrawFastTriangle(PIEVERTEX *v1, PIEVERTEX *v2, PIEVERTEX *v3, iTexture*
 			pie_SetBilinear(TRUE);
 		}
 	}
-
-	if(n==3)
-	{
-	if (rendSurface.usr == REND_GLIDE_3DFX)
-		{
-  			gl_PIETriangle(clippedVrts);
-		}
-	}
-	else 
-	{
-	 	if (rendSurface.usr == REND_GLIDE_3DFX)
-		{
-			gl_PIEPolygon(n,clippedVrts);
-		}
-   	}
 }
 
 
@@ -2084,15 +2046,6 @@ void pie_DrawPoly(SDWORD numVrts, PIEVERTEX *aVrts, SDWORD texPage, void* psEffe
 		}
 		imdPoly.vrt = &imdVrts[0];
 		pie_IvisPoly(texPage, &imdPoly, TRUE);	   // draw the polygon ... this is an inline function
-	}
-	else if (pie_GetRenderEngine() == ENGINE_GLIDE)//d3d and glide 
-	{
-		renderPoly.nVrts = pie_ClipTextured(3, &aVrts[0], &clippedVrts[0], FALSE);
-		if (renderPoly.nVrts >= 3)
-		{
-			gl_PIEPolygon(renderPoly.nVrts, &clippedVrts[0]);
-		}
-		//lines not drawn
 	}
 	else//d3d 
 	{
@@ -2228,18 +2181,6 @@ void pie_DrawTile(PIEVERTEX *pv0, PIEVERTEX *pv1, PIEVERTEX *pv2, PIEVERTEX *pv3
 		memcpy(&imdVrts[4],&imdVrts[0],sizeof(iVertex));
 		imdPoly.vrt = &imdVrts[2];
 		pie_IvisPoly(texPage, &imdPoly, TRUE);	   // draw the polygon ... this is an inline function
-	}
-	else if (rendSurface.usr == REND_GLIDE_3DFX)//glide 
-	{
-		if (renderPoly.nVrts == 3)
-		{
-			gl_PIETriangle(&clippedVrts[0]);
-		}
-		else if (renderPoly.nVrts > 3)
-		{
-			gl_PIEPolygon(renderPoly.nVrts, &clippedVrts[0]);
-		}
-		//lines not drawn
 	}
 	else//d3d
 	{

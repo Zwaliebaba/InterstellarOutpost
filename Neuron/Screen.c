@@ -128,56 +128,6 @@ HBITMAP		systemBitmap;
 void		*pSystemBitmap;
 
 
-void	printTextToGlideArea( void )
-{
-HDC	glideHDC;
-
-	glideHDC = GetDC(systemBitmap);
-
-}
-
-
-BOOL	makeSystemAreaForGlide(UDWORD width, UDWORD height)
-{
-UDWORD	*mask;
-HDC		hdc;
-	// Setup our surface - assumes always 16 bit
-	systemAreaForGlide.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-	systemAreaForGlide.bmiHeader.biWidth = width;
-	systemAreaForGlide.bmiHeader.biHeight = height;
-	systemAreaForGlide.bmiHeader.biPlanes = 1;
-	systemAreaForGlide.bmiHeader.biBitCount = 16; // always for Glide for Warzone
-	systemAreaForGlide.bmiHeader.biCompression = BI_BITFIELDS;
-	systemAreaForGlide.bmiHeader.biSizeImage = 0;
-	systemAreaForGlide.bmiHeader.biXPelsPerMeter = 0;
-	systemAreaForGlide.bmiHeader.biYPelsPerMeter = 0;
-	systemAreaForGlide.bmiHeader.biClrUsed = 0;
-	systemAreaForGlide.bmiHeader.biClrImportant = 0;
-
-	// Set up the pixel format masks
-	mask = (UDWORD*)systemAreaForGlide.bmiColors;
-	mask[0] = 0x7c00;
-	mask[1] = 0x03e0;
-	mask[2] = 0x001f;
-
-	hdc = GetDC( (HWND)hWndMain);
-	if(hdc = NULL)
-	{
-		DBERROR(("Can't get device context on the main window"));
-		return(FALSE);
-	}
-
-	systemBitmap = CreateDIBSection(hdc,&systemAreaForGlide,DIB_RGB_COLORS,&pSystemBitmap,NULL,0);
-
-	if(systemBitmap == NULL)
-	{
-		DBERROR(("Can't create the DIB section"));
-		return(FALSE);
-	}
-	printTextToGlideArea();
-	return(TRUE);
-}
-
 // End of new stuff for the system font printing on a Glide Surface
 // ----------------------------------------------------------------
 
@@ -1001,10 +951,7 @@ BOOL screenInitialise(UDWORD		width,			// Display width
 					  HANDLE		hWindow)		// The main windows handle
 {
 	HRESULT				ddrval;
-	DDSURFACEDESC2		sSurfDesc;
-	BOOL				modeAvailable = FALSE;
 	UDWORD				i,j,k, index;
-//	DDSURFACEDESC		ddsd;		// Direct Draw surface description
 
 	/* Store the screen information */
 	screenWidth = width;

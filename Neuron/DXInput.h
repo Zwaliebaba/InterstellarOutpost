@@ -3,11 +3,13 @@
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 
+#pragma comment(lib, "dinput8.lib")
+
 // The direct input object
-extern LPDIRECTINPUT psDI;
+extern LPDIRECTINPUT8 psDI;
 
 // The direct input mouse object
-extern LPDIRECTINPUTDEVICE psDIMouse;
+extern LPDIRECTINPUTDEVICE8 psDIMouse;
 
 // Initialise the Direct X Input system
 extern BOOL DInpInitialise(void);

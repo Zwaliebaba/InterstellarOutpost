@@ -75,7 +75,7 @@
 
 extern BOOL iV_setImagePath(const char *path);
 extern iIMDShape *iV_IMDLoad(char *filename, iBool palkeep);
-extern iIMDShape *iV_ProcessIMD(UBYTE **ppFileData, UBYTE *FileDataEnd, UBYTE *IMDpath, UBYTE *PCXpath,iBool palkeep);
+extern iIMDShape *iV_ProcessIMD(const char**ppFileData, UBYTE *FileDataEnd, UBYTE *IMDpath, UBYTE *PCXpath,iBool palkeep);
 iIMDShape *iV_ProcessBPIE(iIMDShape *, UDWORD size);
 
 extern iBool iV_IMDSave(char *filename, iIMDShape *s, BOOL PieIMD);

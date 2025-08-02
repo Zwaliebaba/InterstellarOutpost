@@ -307,8 +307,6 @@ extern int	yt_getc YY_ARGS((void));
 			else { YY_SCANNER; strres_leng = (n); YY_USER; }
 
 YY_DECL	void	strres__reset YY_ARGS((void));
-YY_DECL	int	input	YY_ARGS((void));
-YY_DECL	int	unput	YY_ARGS((int c));
 
 /* functions defined in libl.lib */
 extern	int	strres_wrap	YY_ARGS((void));
@@ -866,9 +864,9 @@ strres__reset()
 	YY_INIT;
 	strres_lineno = 1;		/* line number */
 }
+
 /* get input char with pushback */
-YY_DECL int
-input()
+static int input()
 {
 	int c;
 #ifndef YY_PRESERVE
@@ -896,9 +894,7 @@ input()
 /*f
  * pushback char
  */
-YY_DECL int
-unput(c)
-	int c;
+static int unput(int c)
 {
 #ifndef YY_PRESERVE
 	if (strres__end >= YYLMAX) {

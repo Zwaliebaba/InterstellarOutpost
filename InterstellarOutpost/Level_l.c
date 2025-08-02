@@ -294,22 +294,6 @@ extern	int	lev_mapch	YY_ARGS((int delim, int escape));
  *
  */
 
-#ifdef _WIN32
-#include <stdio.h>
-#else
-/* A few definitions so the lex generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-#ifndef _FILE_
-#define _FILE_
-typedef int FILE;	// in stdio.h ?
-#endif
-#define stderr 0
-#define stdin  0
-#define stdout 0
-#endif
-
 #include "Frame.h"
 
 #include "Levels.h"
@@ -872,8 +856,7 @@ lev__reset()
 	lev_lineno = 1;		/* line number */
 }
 /* get input char with pushback */
-YY_DECL int
-input()
+static int input()
 {
 	int c;
 #ifndef YY_PRESERVE
@@ -901,9 +884,7 @@ input()
 /*f
  * pushback char
  */
-YY_DECL int
-unput(c)
-	int c;
+static YY_DECL int unput(int c)
 {
 #ifndef YY_PRESERVE
 	if (lev__end >= YYLMAX) {

@@ -423,14 +423,10 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
 {
 	long				width, height;
 	long				pixelBitDepth;
-	long				precision, channels;
-	long				compression;
-	BOOL				bCompression;
 
-	DDSURFACEDESC2		DD_sd;
+  DDSURFACEDESC2		DD_sd;
 	DDPIXELFORMAT		DDPixelFormat;
-	ULONG				mask;
-	BYTE				ap = 0,	ac = 0, rp = 0,	rc = 0, gp = 0,	gc = 0, bp = 0, bc = 0;
+  BYTE				ap = 0,	ac = 0, rp = 0,	rc = 0, gp = 0,	gc = 0, bp = 0, bc = 0;
 
 	DSBUFFERDESC		DS_bd;
 	WAVEFORMATEX		pcmwf;
@@ -438,7 +434,7 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
 	mhandle = NULL;
 	vhandle = NULL;
 	shandle = NULL;
-	lpDSSB == NULL;
+	lpDSSB = NULL;
 
 	if (perfMode == VIDEO_PERF_FULLSCREEN)
 	{
@@ -518,7 +514,11 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
 			Movie_GetSoundRate( mhandle ) &&
 			(lpDS != NULL))
 	{
-		//if so initialise Direct sound playback
+    long channels;
+    long compression;
+    BOOL bCompression;
+    long precision;
+    //if so initialise Direct sound playback
 		precision = Movie_GetSoundPrecision( mhandle);
 		channels = Movie_GetSoundChannels( mhandle );
 		if (precision == 4)
@@ -614,7 +614,8 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
 		*/
 		if( DDPixelFormat.dwRGBBitCount == 16 )
 		{
-			/*
+      ULONG mask;
+      /*
 			// Find out the RGB type of the surface and tell the codec...
 			*/
 			mask = DDPixelFormat.dwRGBAlphaBitMask;
@@ -747,8 +748,7 @@ int	seq_RenderOneFrameToBuffer(char *lpSF, int skip, SDWORD subMin, SDWORD subMa
 	int					frame;
 	DWORD	CurrentPos, CurrentWritePos;
 	WORD	*blitSrc;
-	SDWORD	i, j;
-	SDWORD	subYstart, subYend, subXstart, subXend;
+  SDWORD	subYstart, subYend, subXstart, subXend;
 	WORD	pixel;
 
 	if ((mhandle == NULL) || (vhandle == NULL))
@@ -804,9 +804,9 @@ int	seq_RenderOneFrameToBuffer(char *lpSF, int skip, SDWORD subMin, SDWORD subMa
 
 		
 		blitSrc = (WORD*)lpSF + movieWidth * subYstart;
-		for (j = subYstart;j < subYend;j++)
+		for (SDWORD j = subYstart;j < subYend;j++)
 		{
-			for (i = 0;i <  movieWidth;i++)
+			for (SDWORD i = 0;i <  movieWidth;i++)
 			{
 				pixel = blitSrc[i];
 				if ((i > subXstart) && (i < subXend))
@@ -1106,8 +1106,7 @@ int	seq_RenderOneFrame(LPDIRECTDRAWSURFACE4	lpDDSF, int skip, SDWORD subMin, SDW
 BOOL	seq_RefreshVideoBuffers(void)
 {
 	STRESULT		sRes;
-	int		badDataCount;
-	DWORD	CurrentPos, CurrentWritePos;
+  DWORD	CurrentPos, CurrentWritePos;
 
 	if ((mhandle == NULL) || (vhandle == NULL))
 	{
@@ -1121,7 +1120,7 @@ BOOL	seq_RefreshVideoBuffers(void)
 	   to satisfy the streamer */
 	/* keep trying until the bad data rate problem disappears,
 	   through sufficient data in buffer */
-	badDataCount = 0;
+	int badDataCount = 0;
 	do
 	{
 		sRes = Streamer_Stream(	mhandle,
@@ -1201,17 +1200,15 @@ BOOL	seq_ShutDown(void)
 	Streamer_ShutDownVideo(	&vhandle );
 	Streamer_ShutDownMovie(	&mhandle );
 	lpDSSB = NULL;
-	shandle == NULL;
-	vhandle == NULL;
-	mhandle == NULL;
+	shandle = NULL;
+	vhandle = NULL;
+	mhandle = NULL;
 	return TRUE;
 }
 
 void SoundCallBackFunc( LPSOUNDHANDLE shandle )
 {
-	long		state;
-
-	state = Streamer_GetSoundDecodeMode( shandle );
+  long state = Streamer_GetSoundDecodeMode(shandle);
 
 	if ( state == SSDM_FIRSTBUFFER )
 	{
@@ -1266,10 +1263,9 @@ int seq_GetCurrentFrame(void)
 
 int seq_GetFrameTimeInClicks(void)
 {
-	float	frameTime;
-	if (mhandle)
+  if (mhandle)
 	{
-		frameTime = 1000.0f/Movie_GetFrameRate(mhandle);
+		float frameTime = 1000.0f / Movie_GetFrameRate(mhandle);
 		return (int)frameTime;
 	}
 	else

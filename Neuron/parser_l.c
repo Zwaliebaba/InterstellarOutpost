@@ -255,8 +255,6 @@ extern int	yt_getc YY_ARGS((void));
 			else { YY_SCANNER; audp_leng = (n); YY_USER; }
 
 YY_DECL	void	audp__reset YY_ARGS((void));
-YY_DECL	int	input	YY_ARGS((void));
-YY_DECL	int	unput	YY_ARGS((int c));
 
 /* functions defined in libl.lib */
 extern	int	audp_wrap	YY_ARGS((void));
@@ -264,27 +262,6 @@ extern	void	audp_error	YY_ARGS((char *fmt, ...));
 extern	void	audp_comment	YY_ARGS((char *term));
 extern	int	audp_mapch	YY_ARGS((int delim, int escape));
 
-
-
-#ifdef _WIN32
-#include <stdio.h>
-#else
-/* A few definitions so the lex generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-#ifndef _FILE_
-typedef signed int FILE;
-#define _FILE_
-#endif
-#define stderr 0
-#define stdin  0
-#define stdout 0
-static int fprintf(FILE* f,char* c,...)
-{
-	return 0;
-}
-#endif
 
 /* Turn off a couple of warnings that the lex generated code gives */
 #pragma warning ( disable : 4102 4129 4305 )
@@ -829,9 +806,9 @@ audp__reset()
 	YY_INIT;
 	audp_lineno = 1;		/* line number */
 }
+
 /* get input char with pushback */
-YY_DECL int
-input()
+static int input()
 {
 	int c;
 #ifndef YY_PRESERVE
@@ -859,9 +836,7 @@ input()
 /*f
  * pushback char
  */
-YY_DECL int
-unput(c)
-	int c;
+static int unput(int c)
 {
 #ifndef YY_PRESERVE
 	if (audp__end >= YYLMAX) {

@@ -1,13 +1,13 @@
 #include "pch.h"
+#include "DXInput.h"
 #include "Frame.h"
 #include "FrameInt.h"
-#include "DXInput.h"
 
 // The direct input object
-LPDIRECTINPUT  psDI = NULL; 
+LPDIRECTINPUT8  psDI = NULL; 
 
 // The direct input mouse object
-LPDIRECTINPUTDEVICE psDIMouse = NULL;
+LPDIRECTINPUTDEVICE8 psDIMouse = NULL;
 
 // Whether the mouse has been aquired
 static BOOL			DIMouseAcquired = FALSE;
@@ -22,10 +22,9 @@ static SDWORD		mickeyX, mickeyY, mickeyScale;
 BOOL DInpInitialise(void)
 {
 	HRESULT			hr; 
-//	DIDATAFORMAT	sDataFormat;
 
 	// Create the direct input object;
-	hr = DirectInputCreate(hInstance, DIRECTINPUT_VERSION, &psDI, NULL); 
+	hr = DirectInput8Create(hInstance, DIRECTINPUT_VERSION, &IID_IDirectInput8, (VOID**)&psDI, NULL); 
 	if (FAILED(hr))
 	{
 		DBERROR(("DXInpInitialise: couldn't create DI object"));
@@ -39,14 +38,7 @@ BOOL DInpInitialise(void)
 		return FALSE;
 	}
 
-/*	memcpy(&sDataFormat, &c_dfDIMouse, sizeof(DIDATAFORMAT));
-	sDataFormat.dwFlags = DIDF_ABSAXIS;
-	sDataFormat.dwSize = sizeof(DIDATAFORMAT);
-	sDataFormat.dwObjSize = sizeof(DIOBJECTDATAFORMAT);
-	sDataFormat.dwDataSize = 0;
-	sDataFormat.dwNumObjs = 0;
-	sDataFormat.rgodf = NULL;*/
-	hr = psDIMouse->lpVtbl->SetDataFormat(psDIMouse, &c_dfDIMouse);//&sDataFormat);
+	hr = psDIMouse->lpVtbl->SetDataFormat(psDIMouse, &c_dfDIMouse);
 	if (FAILED(hr))
 	{
 		DBERROR(("DXInpInitialise: couldn't set mouse format"));

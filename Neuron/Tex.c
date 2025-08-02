@@ -47,9 +47,8 @@ static int _tex_get_top_bit(const uint32 n)
 
 int pie_AddBMPtoTexPages(const iSprite* s, const char* filename, const int type, const iBool bColourKeyed, const iBool bResource)
 {
-  int i3d;
   int i;
-#ifdef _WIN32
+
   /* Get next available texture page */
   i = _TEX_INDEX;
   /* Have we used up too many? */
@@ -93,9 +92,6 @@ int pie_AddBMPtoTexPages(const iSprite* s, const char* filename, const int type,
 
   _TEX_INDEX++;
   return (i);
-#else
-	assert(2+2==5);
-#endif
 }
 
 int iV_TexLoadNew(const char* path, char* filename, int type, const iBool palkeep, iBool bColourKeyed)
@@ -110,33 +106,13 @@ int iV_TexLoadNew(const char* path, char* filename, int type, const iBool palkee
 	return pie_AddBMPtoTexPages(NULL, filename, type, bColourKeyed, TRUE);
 #endif
 
-#ifdef _WIN32
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
     DBERROR(("Texture not in resources; %s.\n", filename));
     return (iV_TexLoad(path, filename, type, palkeep, bColourKeyed));
   }
-#endif
 
-#ifdef PSX
-	{
-		UDWORD TexNum;
-		BOOL TextureLoaded;
-
-		TexNum=GetTextureNumber(filename);		// which texture number does this page use
-		TextureLoaded=FindTextureNumber(TexNum,&i);
-		if(TextureLoaded==FALSE)
-		{
-			DBERROR(("iV_TexLoadNew : Texture was not in resources; %s.\n",	filename));
-			return (-1);
-		}
-//	DBPRINTF(("Matched [%s] (%d) @ %d\n",filename,TexNum,i));
-		return(i);
-	}
-#endif
-
-#ifdef _WIN32
   /* Ensure upper case for tex file names */
   ASSERT((strlen(filename)<MAX_FILE_PATH,"Texture file path too long"));
 
@@ -145,11 +121,7 @@ int iV_TexLoadNew(const char* path, char* filename, int type, const iBool palkee
 
   for (i = 0; i < (int)strlen(filename); i++)
   {
-#ifdef PSX
-		fname[i] = tolower(filename[i]);	// PSX MUST convert to lower case to match .wrf entry names (all lower) to .pie names (some upper, some lower)
-#else
     fname[i] = filename[i];
-#endif
   }
 
   /* Terminate it */
@@ -176,26 +148,15 @@ int iV_TexLoadNew(const char* path, char* filename, int type, const iBool palkee
     i++;
   }
 
-#ifdef PIEPSX
-
-	DBPRINTF(("Texture page [%s] was not loaded in resource .wrf file! - fatal error\n",filename));
-	return(-1);
-#else
-
   /* Get a pointer to the texpage in memory - we KNOW it's there from the check at start */
   TextPage = (TEXTUREPAGE*)resGetData("TEXPAGE", filename);
   s = TextPage->Texture;
 
   return pie_AddBMPtoTexPages(s, fname, type, bColourKeyed, TRUE);
-
-#endif
-
-#endif
 }
 
 int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
 {
-#ifndef PSX
   char fname[MAX_FILE_PATH];
   int i;
   iSprite s;
@@ -207,29 +168,15 @@ int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
   // if we convert it to upper case ... the resource loading will not work
   for (i = 0; i < (int)strlen(filename); i++)
   {
-#ifdef PSX
-		fname[i] = tolower(filename[i]);	// PSX MUST convert to lower case to match .wrf entry names (all lower) to .pie names (some upper, some lower)
-#else
     fname[i] = filename[i];
-#endif
   }
   /* Terminate it */
   fname[i] = '\0';
 
   /* Back to beginning */
   i = 0;
+
   /* Have we already loaded this one then? */
-#ifdef PSX
-	while (strcmp(fname,_TEX_PAGE[i].name) != 0)
-	{
-		i++;
-		if (i>=_TEX_INDEX) 
-		{
-				DBPRINTF(("pie_TexReload [%s] was not found in texpage list\n",filename));
-				return -1;
-		}
-	}
-#else
   while (_stricmp(fname, _TEX_PAGE[i].name) != 0)
   {
     i++;
@@ -239,7 +186,7 @@ int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
       return -1;
     }
   }
-#endif
+
   //got the old texture page so load bmp straight in
   s.width = _TEX_PAGE[i].tex.width;
   s.height = _TEX_PAGE[i].tex.height;
@@ -250,7 +197,6 @@ int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
   dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
 
   return i;
-#endif
 }
 
 int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, const iBool bColourKeyed)

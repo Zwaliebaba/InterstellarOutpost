@@ -409,15 +409,14 @@ void pie_FillTextExtents(int BorderThickness,UBYTE r,UBYTE g,UBYTE b,BOOL Alpha)
 
 #endif
 
-static RENDERTEXT_CALLBACK Indirect_pie_DrawText = pie_DrawText;
+static RENDERTEXT_CALLBACK Indirect_pie_DrawText = &pie_DrawText;
 
-void SetIndirectDrawTextCallback(RENDERTEXT_CALLBACK* routine) { Indirect_pie_DrawText = routine; }
+void SetIndirectDrawTextCallback(RENDERTEXT_CALLBACK routine) { Indirect_pie_DrawText = routine; }
 
-RENDERTEXT_CALLBACK* GetIndirectDrawTextCallback(void) { return (Indirect_pie_DrawText); }
+RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return (Indirect_pie_DrawText); }
 
 #define EXTENTS_USEMAXWIDTH (0)
 #define EXTENTS_USELASTX (1)
-//UBYTE ExtentsMode=EXTENTS_USEMAXWIDTH;
 
 UBYTE ExtentsMode = EXTENTS_USEMAXWIDTH;
 

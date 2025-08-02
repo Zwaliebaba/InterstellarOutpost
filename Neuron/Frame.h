@@ -112,7 +112,7 @@ extern BOOL loadFile(STRING* pFileName,		// The filename
 BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, BOOL AllocateMem);
 
 /* Save the data in the buffer into the given file */
-extern BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize);
+extern BOOL saveFile(STRING* pFileName, const UBYTE* pFileData, UDWORD fileSize);
 
 #ifdef _WIN32
 // load a file from disk into a fixed memory buffer
@@ -125,5 +125,5 @@ extern BOOL bRunningUnderGlide;
 
 #endif
 
-UINT HashString(char* String);
-UINT HashStringIgnoreCase(char* String);
+UINT HashString(const char* String);
+UINT HashStringIgnoreCase(const char* String);

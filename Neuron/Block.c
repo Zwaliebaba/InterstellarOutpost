@@ -1,11 +1,4 @@
 #include "pch.h"
-
-/* Allow frame header files to be singly included */
-#define FRAME_LIB_INCLUDE
-
-// memory usage printf's
-#define DEBUG_GROUP0
-
 #include "Debug.h"
 #include "Heap.h"
 #include "ListMacs.h"
@@ -14,7 +7,6 @@
 #include "Treap.h"
 #include "TreapInt.h"
 #include "types.h"
-
 #include "Block.h"
 
 /* What functions to use for the real malloc and free */
@@ -403,19 +395,6 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
   psCurr->pLastAllocated = pAlloc;
   ///* - error trapping an out-of-mem allocation !!!
 
-NoMemChk:
-#ifdef PSX
-#ifdef FINALBUILD
-	if (pAlloc==NULL)
-	{
-		char buf[32];
-		sprintf(buf,"BlockOutOfMem (%d)(%d)\n",size,psHeap->init);
-		prnt(1,buf,0,0);	// out of mem in block area ... increase in init.c
-		blkReport();
-	}
-#endif
-#endif
-
   return pAlloc;
 }
 
@@ -445,13 +424,6 @@ void blkFree(BLOCK_HEAP* psHeap, void* pMemToFree)
 
   /* Get the node for the memory block */
   psDeleted = (MEM_NODE*)treapDelRec((TREAP_NODE**)&psHeap->psMemTreap, (UDWORD)&sNode, memBlockCmp);
-#ifdef PSX
-	if (psDeleted==NULL)
-	  {
-		DBPRINTF(("Invalid pointer passed to blkFree by:\nFile: %s\nLine: %d\n\nAttempt to free already freed pointer?\n",
-			pCallFileName, callLine));
-	  }
-#endif
   ASSERT((psDeleted != NULL,
     "Invalid pointer passed to mem_Free by:\n" "File: %s\nLine: %d\n\n" "Attempt to free already freed pointer?", pCallFileName,
     callLine));
@@ -467,18 +439,6 @@ void blkFree(BLOCK_HEAP* psHeap, void* pMemToFree)
       if (pMemBase[i + psDeleted->size + SAFETY_ZONE_SIZE] != SAFETY_ZONE_BYTE)
         InvalidTop++;
     }
-#ifdef PSX
-	if (!(!InvalidBottom && !InvalidTop)) {
-		DBPRINTF(("Safety zone on memory overwritten.\n"
-				"%d Invalid bytes (of %d) found below memory buffer.\n"
-				"%d Invalid bytes (of %d) found above memory buffer.\n\n",
-				InvalidBottom, SAFETY_ZONE_SIZE, InvalidTop, SAFETY_ZONE_SIZE));
-		DBPRINTF(("Memory allocated by:\nFile: %s\nLine: %d\n"
-				"Memory freed by:\nFile: %s\nLine: %d\n\n",
-				psDeleted->pFile, psDeleted->line,
-				pCallFileName, callLine));
-	}
-#endif
     ASSERT(( !InvalidBottom && !InvalidTop,
       "Safety zone on memory overwritten.\n" "%d Invalid bytes (of %d) found below memory buffer.\n"
       "%d Invalid bytes (of %d) found above memory buffer.\n\n" "Memory allocated by:\nFile: %s\nLine: %d\n"
@@ -497,28 +457,6 @@ void blkFree(BLOCK_HEAP* psHeap, void* pMemToFree)
   //	psHeap = psHeap;
   //	pMemToFree = pMemToFree;
 #endif
-
-  {
-    BOOL bRes;
-
-#if(1)
-
-    //DBPRINTF(("UNABLE TO FREE MEMORY\n"));		
-
-#else
-		bRes=blkSpecialFree(psHeap, pMemToFree);	// Free it up if we can ! - we can only free the last entry
-#ifdef _DEBUG
-		if (bRes==TRUE)
-		{
-			DBPRINTF(("blkFree called - memory successfully released\n"));		
-		}
-		else
-		{
-//			DBPRINTF(("blkFree called - memory NOT released\n"));		
-		}
-#endif
-#endif
-  }
 }
 
 // Reset a block heap

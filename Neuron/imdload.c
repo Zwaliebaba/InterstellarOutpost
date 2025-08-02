@@ -396,7 +396,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
 //*
 //******
 
-static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
+static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 {
   int cnt, j; //, anim;
   iVector p0, p1, p2, *points;
@@ -504,7 +504,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         }
 #endif
         // even the psx needs to skip the data
-        if (sscanf(ppFileData, "%d %d %d %d", &nFrames, &pbRate, &tWidth, &tHeight, &cnt) != 4)
+        if (sscanf(*ppFileData, "%d %d %d %d%n", &nFrames, &pbRate, &tWidth, &tHeight, &cnt) != 4)
         {
           iV_Error(0xff, "(_load_polys) [poly %d] error reading texanim data", i);
           return FALSE;
@@ -542,7 +542,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         for (j = 0; j < poly->npnts; j++)
         {
           int32 VertexU, VertexV;
-          if (sscanf(ppFileData, "%d %d", &VertexU, &VertexV, &cnt) != 2)
+          if (sscanf(*ppFileData, "%d %d%n", &VertexU, &VertexV, &cnt) != 2)
           {
             iV_Error(0xff, "(_load_polys) [poly %d] error reading tex outline", i);
             return FALSE;
@@ -601,7 +601,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
     InitNode(psNode);
 
-    if (sscanf(ppFileData, "%d", &NodeID, &cnt) != 1)	// Check that we read 1 parameter ok
+    if (sscanf(*ppFileData, "%d%n", &NodeID, &cnt) != 1)	// Check that we read 1 parameter ok
     {
       iV_Error(0xff, "(_load_bsp) - needed a left node!");
       return FALSE;
@@ -791,8 +791,6 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 //*
 //******
 
-// I'll put in an alternative version for the PSX - this whole routine probably won't be needed anyway
-#ifndef PIEPSX
 static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 
 {
@@ -1263,41 +1261,6 @@ static int32 _imd_find_scale(int32 value, const int32 limit)
 
   return n;
 }
-
-#else
-
-/*
-
-	Version of some routines for Binary pie files only !!!
-
-*/
-
-iIMDShape *iV_ProcessIMD(UBYTE **ppFileData, UBYTE *FileDataEnd, UBYTE *IMDpath, UBYTE *PCXpath,iBool palkeep)
-{
-#ifdef PSX
-#ifdef _DEBUG
-	DBPRINTF(("Text PIE files are not supported in the version!\n"));
-#else
-	DBPRINTF(("NO TEXT PIES! %s\n",GetLastResourceFilename()));
-#endif
-#endif
-	return(NULL);
-}	
-
-iIMDShape *iV_IMDLoad(char *filename, iBool palkeep)
-{
-#ifdef PSX
-#ifdef _DEBUG
-	DBPRINTF(("Text PIE files are not supported in the version!\n"));
-#else
-	DBPRINTF(("NO TEXT PIES! %s\n",filename));
-#endif
-#endif
-	return(NULL);
-}	
-
-
-#endif		// ALLOW_TEXTPIES
 
 // Load a binary pie file - now handles multiple levels !
 iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData)
