@@ -16,11 +16,6 @@
 #include "streamer.h"
 
 
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
 
 typedef struct _aStruct
 {
@@ -32,11 +27,6 @@ typedef struct _aStruct
 #define VIDEO_HEIGHT 480
 
 
-/***************************************************************************/
-/*
- *	local Variables
- */
-/***************************************************************************/
 
 /* 
 	The following variables/structures have scope over the entire module as the 
@@ -59,19 +49,9 @@ UDWORD				lowBitMask;
 BOOL				bPlayerOn;
 BOOL				bSmallVideo = FALSE;
 BOOL				bTextBoxes = FALSE;
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 
 void SoundCallBackFunc( LPSOUNDHANDLE shandle );
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 
 //buffer render for software_window 3DFX_window and 3DFX_fullscreen modes
 // SOFT_WINDOWED video size 16bit rgb 555 mode (convert to 8bit from the buffer)

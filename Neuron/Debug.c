@@ -112,7 +112,6 @@ void dbg_MessageBox(const char* pFormat, ...)
 {
   SBYTE aBuffer[DEBUG_STR_MAX];   // Output string buffer
   va_list pArgs;					  // Format arguments
-  DB_MBRETVAL retVal;
 
   /* Initialise the argument list */
   va_start(pArgs, pFormat);
@@ -125,7 +124,7 @@ void dbg_MessageBox(const char* pFormat, ...)
 
   /* Output it */
   dbg_printf("MB: %s\n", aBuffer);
-  retVal = DBR_USE_WINDOWS_MB;
+  DB_MBRETVAL retVal = DBR_USE_WINDOWS_MB;
   if (mbCallback)
     retVal = mbCallback(aBuffer);
   if (retVal == DBR_USE_WINDOWS_MB)
@@ -177,7 +176,6 @@ void dbg_ErrorBox(const char* pFormat, ...)
 {
   SBYTE aBuffer[DEBUG_STR_MAX] = "";	// Output string buffer
   va_list pArgs;							// Format arguments
-  DB_MBRETVAL retVal;
 
   /* Initialise the argument list */
   va_start(pArgs, pFormat);
@@ -194,7 +192,7 @@ void dbg_ErrorBox(const char* pFormat, ...)
 
   /* Output it */
   dbg_printf("ErrorBox: %s\n", aBuffer);
-  retVal = DBR_USE_WINDOWS_MB;
+  DB_MBRETVAL retVal = DBR_USE_WINDOWS_MB;
   if (errorCallback)
     retVal = errorCallback(aBuffer);
   if (retVal == DBR_USE_WINDOWS_MB)
@@ -246,7 +244,6 @@ void dbg_Assert(bool Expression, const char* pFormat, ...)
   va_list pArgs;
   SBYTE aBuffer[DEBUG_STR_MAX];
   int Result = 0;
-  DB_MBRETVAL retVal;
 
   if (!Expression)
   {
@@ -259,7 +256,7 @@ void dbg_Assert(bool Expression, const char* pFormat, ...)
     screenFlipToGDI();
 
     dbg_printf("ASSERT: %s\n", aBuffer);
-    retVal = DBR_USE_WINDOWS_MB;
+    DB_MBRETVAL retVal = DBR_USE_WINDOWS_MB;
     if (assertCallback)
       retVal = assertCallback(aBuffer);
     if (retVal == DBR_USE_WINDOWS_MB)

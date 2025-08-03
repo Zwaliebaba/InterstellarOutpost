@@ -1,89 +1,36 @@
 #include "pch.h"
-/* Geometry.c - holds trig/vector deliverance specific stuff for 3D */
-/* Alex McLean, Pumpkin Studios, EIDOS Interactive */
-
-#include "Frame.h"
-#include <stdio.h>
-#include <stdlib.h>
-
-#ifdef _WIN32		// not wanted for PSX
-#include <math.h>
-#endif
-
-#include "ivisdef.h" //ivis matrix code
-#include "geo.h" //ivis matrix code
-
-#include "ObjectDef.h"
-#include "Map.h"
-#include "Display3D.h"
 #include "Geometry.h"
-#include "GTime.h"
+#include "Display3D.h"
 #include "HCI.h"
+#include "Map.h"
+#include "ObjectDef.h"
 #include "display.h"
-
-#ifdef PSX
-#include <inline_c.h>
-#include <gtemac.h>
-#endif
-
+#include "geo.h" 
+#include "ivisdef.h" 
 
 void testAngles(void);
-void	processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity,UDWORD tilesAcross);
-//UDWORD	getTileOwner(UDWORD	x, UDWORD y);
-//BASE_OBJECT	*getTileOccupier(UDWORD x, UDWORD y);
-//STRUCTURE	*getTileStructure(UDWORD x, UDWORD y);
-//FEATURE		*getTileFeature(UDWORD x, UDWORD y);
-void	baseObjScreenCoords	( BASE_OBJECT *baseObj, iPoint *pt				);
-SDWORD	calcDirection		( UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1	);
-UDWORD	adjustDirection		( SDWORD present, SDWORD difference				);
-
-void initBulletTable( void );
-int inQuad(POINT *pt, QUAD *quad);
 
 /* The arc over which bullets fly */
 UBYTE	sineHeightTable[SIZE_SINE_TABLE];
 
-//BOOL	bScreenShakeActive = FALSE;
-//UDWORD	screenShakeStarted = 0;
-//UDWORD	screenShakeLength = 0;
-
-#ifdef _WIN32	// uses nasty maths functions
-
-
 void initBulletTable( void )
 {
-UDWORD	 i;
-UBYTE	height;
-	for (i=0; i<SIZE_SINE_TABLE; i++)
+  for (UDWORD i = 0; i<SIZE_SINE_TABLE; i++)
 	{
-	height = (UBYTE) (AMPLITUDE_HEIGHT*sin(i*deg));
+	UBYTE height = (UBYTE)(AMPLITUDE_HEIGHT * sin(i * deg));
 	sineHeightTable[i] = height;
 	}
 }
 
-//void	attemptScreenShake(void)
-//{
-//	if(!bScreenShakeActive)
-//	{
-//		bScreenShakeActive = TRUE;
-//		screenShakeStarted = gameTime;
-//		screenShakeLength = 1500;
-//	}
-//}
-
 /* Angle returned is reflected in line x=0 */
 SDWORD	calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
 {
-SDWORD	xDif,yDif;
-SDWORD	angleInt;
-double	angle;
-
-	angleInt = 0;
-	xDif = (x1-x0);
+  SDWORD angleInt = 0;
+	SDWORD xDif = x1 - x0;
 
 	/* Watch out here - should really be y1-y0, but coordinate system is reversed in Y */
-	yDif = (y0-y1);
-	angle = atan2(yDif,xDif);
+	SDWORD yDif = y0 - y1;
+	double angle = atan2(yDif, xDif);
 	angle = (double) (180*(angle/pi));
 	angleInt = (SDWORD) angle;
 		
@@ -94,74 +41,9 @@ double	angle;
 	ASSERT((angleInt >= 0 && angleInt < 360,
 		"calcDirection: droid direction out of range"));	
 
-	return(angleInt);
+	return angleInt;
 }
 
-
-#else
-
-
-
-void initBulletTable( void )
-{
-UDWORD	 i;
-UBYTE	height;
-	for (i=0; i<SIZE_SINE_TABLE; i++)
-	{
-	height = (UBYTE) ((AMPLITUDE_HEIGHT*rsin((i*2048)/SIZE_SINE_TABLE))/4096);
-	sineHeightTable[i] = height;
-	}
-}
-
-
-
-/* Angle returned is reflected in line x=0 */
-//
-// Pretty much untested on PSX - but I think it should work
-//
-SDWORD	calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
-{
-	SDWORD	xDif,yDif;
-	long angle;
-	SDWORD GameAngle;
-
-	xDif = (x1-x0);
-	/* Watch out here - should really be y1-y0, but coordinate system is reversed in Y */
-	yDif = (y0-y1);
-
-	angle = ratan2(yDif,xDif);	// PlayStation routine returns value in range 0->4096 (4096=360 degrees)
-
-	angle+= (4096/4);			// add ninety degrees (as in PC)
-
-	GameAngle =(((angle&4095)*360)/4096);		// must do a bitwise "and" to avoid negative angles
-
-	ASSERT((GameAngle >= 0 && GameAngle < 360,
-		"calcDirection: droid direction out of range"));	
-
-
-	return (GameAngle);
-}
-
-//void	attemptScreenShake(void)
-//{
-//	if(!bScreenShakeActive)
-//	{
-//		bScreenShakeActive = TRUE;
-//		screenShakeStarted = gameTime;
-//		screenShakeLength = 1500;
-//#if defined(PSX) && defined(LIBPAD)
-//		SetVibro1(0,64,256);
-//#endif
-//	}
-//}
-
-
-#endif
-
-#ifdef PSX
-#define max(a,b) (((a)>(b))?(a):(b))
-#define min(a,b) (((a)<(b))?(a):(b))
-#endif
 // -------------------------------------------------------------------------------------------
 /*	A useful function and one that should have been written long ago, assuming of course
 	that is hasn't been!!!! Alex M, 24th Sept, 1998. Returns the nearest unit
@@ -174,7 +56,6 @@ SDWORD	calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
 DROID	*getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected)
 {
 DROID	*psDroid,*psBestUnit;
-UDWORD	xDif,yDif,dist;
 UDWORD	bestSoFar;
 
 	/* Go thru' all the droids  - how often have we seen this - a MACRO maybe? */
@@ -184,13 +65,13 @@ UDWORD	bestSoFar;
         if (!vtolDroid(psDroid))
         {
 		    /* Clever (?) bit that reads whether we're interested in droids being selected or not */
-		    if( (bSelected ? psDroid->selected : TRUE ) )
+		    if( bSelected ? psDroid->selected : TRUE )
 		    {
 			    /* Get the differences */
-			    xDif = abs(psDroid->x - x);
-			    yDif = abs(psDroid->y - y);
+			    UDWORD xDif = abs(psDroid->x - x);
+			    UDWORD yDif = abs(psDroid->y - y);
 			    /* Approximates the distance away - using a sqrt approximation */
-			    dist = max(xDif,yDif) + (min(xDif,yDif))/2;	// approximates, but never more than 11% out...
+			    UDWORD dist = max(xDif, yDif) + (min(xDif, yDif)) / 2;	// approximates, but never more than 11% out...
 			    /* Is this the nearest one we got so far? */
 			    if(dist<bestSoFar)
 			    {
@@ -202,7 +83,7 @@ UDWORD	bestSoFar;
             }
 		}
 	}
-	return(psBestUnit);	
+	return psBestUnit;	
 }
 // -------------------------------------------------------------------------------------------
 
@@ -214,11 +95,11 @@ int i, j, c = 0;
 
 	for (i = 0, j = 3; i < 4; j = i++) 
 	{
-		if ((((quad->coords[i].y<=pt->y) AND (pt->y<quad->coords[j].y)) OR
-             ((quad->coords[j].y<=pt->y) AND (pt->y<quad->coords[i].y))) AND
-			(pt->x < (quad->coords[j].x - quad->coords[i].x) * 
-			(pt->y - quad->coords[i].y) / (quad->coords[j].y - 
-			quad->coords[i].y) + quad->coords[i].x))
+		if (((quad->coords[i].y<=pt->y AND pt->y<quad->coords[j].y) OR
+             (quad->coords[j].y<=pt->y AND pt->y<quad->coords[i].y)) AND
+			pt->x < (quad->coords[j].x - quad->coords[i].x) * 
+      (pt->y - quad->coords[i].y) / (quad->coords[j].y - 
+        quad->coords[i].y) + quad->coords[i].x)
 
           c = !c;
     }
@@ -228,23 +109,17 @@ int i, j, c = 0;
 
 UDWORD	adjustDirection(SDWORD present, SDWORD difference)
 {
-SDWORD	sum;
-	
-	sum = present+difference;
-	if(sum>=0 AND sum<=360)
-	{
-		return(UDWORD)(sum);
-	}
+  SDWORD sum = present + difference;
 
 	if (sum<0)
 	{
 		return(UDWORD)(360+sum);
 	}
-
-	if (sum>360)
-	{
-		return(UDWORD)(sum-360);
-	}
+  if (sum>360)
+  {
+    return(UDWORD)(sum-360);
+  }
+  return(UDWORD)sum;
 }
 
 /* Return a signed difference in direction : a - b
@@ -266,19 +141,14 @@ SDWORD directionDiff(SDWORD a, SDWORD b)
 	return diff;
 }
 
-#ifdef _WIN32
-
 void WorldPointToScreen( iPoint *worldPt, iPoint *screenPt )
 {
 iVector vec,null;
 //MAPTILE	*psTile;
-UDWORD	worldX,worldY;
-SDWORD	xShift,zShift;
-int32	rx,rz;
-	/* Get into game context */
+/* Get into game context */
 	/* Get the x,z translation components */
-	rx = player.p.x & (TILE_UNITS-1);
- 	rz = player.p.z & (TILE_UNITS-1);
+	int32 rx = player.p.x & TILE_UNITS - 1;
+ 	int32 rz = player.p.z & TILE_UNITS - 1;
 
 
 	/* Push identity matrix onto stack */
@@ -302,11 +172,11 @@ int32	rx,rz;
 	null.x = 0; null.y = 0; null.z = 0;
 
 	/* Pull out coords now, because we use them twice */
-	worldX = worldPt->x;
-	worldY = worldPt->y;
+	UDWORD worldX = worldPt->x;
+	UDWORD worldY = worldPt->y;
 
 	/* Get the coordinates of the object into the grid */
-	vec.x = ( worldX - player.p.x) - terrainMidX*TILE_UNITS;
+	vec.x = worldX - player.p.x - terrainMidX*TILE_UNITS;
 	vec.z = terrainMidY*TILE_UNITS - (worldY - player.p.z);
 
 	/* Which tile is it on? - In order to establish height (y coordinate in 3 space) */
@@ -319,8 +189,8 @@ int32	rx,rz;
 
 	/* Translate */
 	iV_TRANSLATE(vec.x,vec.y,vec.z);
- 	xShift = player.p.x & (TILE_UNITS-1);
-	zShift = player.p.z & (TILE_UNITS-1);
+ 	SDWORD xShift = player.p.x & TILE_UNITS - 1;
+	SDWORD zShift = player.p.z & TILE_UNITS - 1;
 
 	/* Translate */
 	iV_TRANSLATE(xShift,0,-zShift);
@@ -332,75 +202,6 @@ int32	rx,rz;
 	pie_MatEnd();
 	pie_MatEnd();
 }
-
-#else
-
-static SVECTOR ZeroVector={0,0,0};
-
-// Assumes world matrix context already set.
-void WorldPointToScreen( iPoint *worldPt, iPoint *screenPt )
-{
-	iVector vec;
-//	SVECTOR null;
-	SWORD Screen[2];
-	UDWORD	worldX,worldY;
-	SDWORD	xShift,zShift;
-//		int32	rx,rz;
-
-//		/* Get into game context */
-//		/* Get the x,z translation components */
-//		rx = player.p.x & (TILE_UNITS-1);
-//	 	rz = player.p.z & (TILE_UNITS-1);
-//	
-//	/* Push identity matrix onto stack */
-//		psxiV_MatrixBegin();
-//	
-//		/* Set the camera position */
-//		psxiV_ITRANSLATE(camera.p.x,camera.p.y,camera.p.z);
-//	
-//		/* Rotate for the player */
-//		psxiV_MatrixRotateZ(player.r.z);
-//		psxiV_MatrixRotateY(player.r.y);
-//		psxiV_MatrixRotateX(player.r.x);
-//		
-//		/* Translate */
-//		psxiV_TRANSLATE(-rx,-player.p.y,rz);
-
-//	/* No rotation is necessary*/
-//	null.vx = 0; null.vy = 0; null.vz = 0;
-
-	/* Pull out coords now, because we use them twice */
-	worldX = worldPt->x;
-	worldY = worldPt->y;
-
-	/* Get the coordinates of the object into the grid */
-	vec.x = ( worldX - player.p.x) - terrainMidX*TILE_UNITS;
-	vec.z = terrainMidY*TILE_UNITS - (worldY - player.p.z);
-
-	/* Which tile is it on? - In order to establish height (y coordinate in 3 space) */
-	vec.y = map_Height(worldX/TILE_UNITS,worldY/TILE_UNITS);
-
-	/* Translate */
-	psxiV_TRANSLATE(vec.x,vec.y,vec.z);
-
- 	xShift = player.p.x & (TILE_UNITS-1);
-	zShift = player.p.z & (TILE_UNITS-1);
-
-	/* Translate */
-	psxiV_TRANSLATE(xShift,0,-zShift);
-
-	psxUseMatrix();
-
-	/* Project - no rotation being done. So effectively mapping from 3 space to 2 space */
-//	psxiV_RotateProject(&null,Screen);
-	gte_ldv0(&ZeroVector);
-   	gte_rtps();
-    gte_stsxy((long *)Screen);
-	
-	screenPt->x = Screen[0]*2;
-	screenPt->y = Screen[1]*2;
-}
-#endif
 
 /*	Calculates the RELATIVE screen coords of a game object from its BASE_OBJECT pointer */
 /*	Alex - Saturday 5th July, 1997  */
@@ -424,44 +225,37 @@ baseObjScreenCoords(BASE_OBJECT *baseObj, iPoint *pt)
 /* Get the structure pointer for a specified tile coord. NULL if no structure */
 STRUCTURE	*getTileStructure(UDWORD x, UDWORD y)
 {
-STRUCTURE	*psStructure;
-STRUCTURE	*psReturn;
-UDWORD		centreX, centreY;
-UDWORD		strX,strY;
-UDWORD		width,breadth;
-UDWORD		i;
-
-	/* No point in checking if there's no structure here! */
+  /* No point in checking if there's no structure here! */
 	if(!TILE_HAS_STRUCTURE(mapTile(x,y)))
 	{
-		return(NULL);
+		return NULL;
 	}
 
 	/* Otherwise - see which one it is! */
-	psReturn = NULL;
+	STRUCTURE* psReturn = NULL;
 	/* Get the world coords for the tile centre */
-	centreX = (x<<TILE_SHIFT)+(TILE_UNITS/2);
-	centreY = (y<<TILE_SHIFT)+(TILE_UNITS/2);
+	UDWORD centreX = (x << TILE_SHIFT) + TILE_UNITS / 2;
+	UDWORD centreY = (y << TILE_SHIFT) + TILE_UNITS / 2;
 
 	/* Go thru' all players - drop out if match though */
-	for(i=0; i<MAX_PLAYERS AND !psReturn; i++)
+	for(UDWORD i = 0; i<MAX_PLAYERS AND !psReturn; i++)
 	{
 		/* Got thru' all structures for this player - again drop out if match */
-		for (psStructure = apsStructLists[i]; 
+		for (STRUCTURE* psStructure = apsStructLists[i]; 
 			psStructure AND !psReturn; psStructure = psStructure->psNext)
 		{
 			/* Get structure coords */
-			strX = psStructure->x;
-			strY = psStructure->y;
+			UDWORD strX = psStructure->x;
+			UDWORD strY = psStructure->y;
 			/* And extents */
-			width = psStructure->pStructureType->baseWidth*TILE_UNITS;
-			breadth = psStructure->pStructureType->baseBreadth*TILE_UNITS;
+			UDWORD width = psStructure->pStructureType->baseWidth * TILE_UNITS;
+			UDWORD breadth = psStructure->pStructureType->baseBreadth * TILE_UNITS;
 			/* Within x boundary? */
 
 
-			if((centreX > (strX-(width/2))) AND (centreX < (strX+(width/2))) )
+			if(centreX > strX-width/2 AND centreX < strX+width/2 )
 			{
-				if((centreY > (strY-(breadth/2))) AND (centreY < (strY+(breadth/2))) )
+				if(centreY > strY-breadth/2 AND centreY < strY+breadth/2 )
 				{
 					psReturn = psStructure;
 				}
@@ -478,47 +272,42 @@ UDWORD		i;
 		}
 	}
 	/* Send back either NULL or structure */
-	return(psReturn);
+	return psReturn;
 }
 
 /* Sends back the feature on the specified tile - NULL if no feature */
 FEATURE	*getTileFeature(UDWORD x, UDWORD y)
 {
-FEATURE		*psFeature;
-FEATURE		*psReturn;
-UDWORD		centreX, centreY;
-UDWORD		strX,strY;
-UDWORD		width,breadth;
-//UDWORD		i;
+  //UDWORD		i;
 
 	/* No point in checking if there's no feature here! */
 	if(!TILE_HAS_FEATURE(mapTile(x,y)))
 	{
-		return(NULL);
+		return NULL;
 	}
 
 	/* Otherwise - see which one it is! */
-	psReturn = NULL;
+	FEATURE* psReturn = NULL;
 	/* Get the world coords for the tile centre */
-	centreX = (x<<TILE_SHIFT)+(TILE_UNITS/2);
-	centreY = (y<<TILE_SHIFT)+(TILE_UNITS/2);
+	UDWORD centreX = (x << TILE_SHIFT) + TILE_UNITS / 2;
+	UDWORD centreY = (y << TILE_SHIFT) + TILE_UNITS / 2;
 
 	/* Go through all features for this player - again drop out if we get one */
-	for (psFeature = apsFeatureLists[0]; 
+	for (FEATURE* psFeature = apsFeatureLists[0]; 
 		psFeature AND !psReturn; psFeature = psFeature->psNext)
 		{
 			/* Get the features coords */
-			strX = psFeature->x;
-			strY = psFeature->y;
+			UDWORD strX = psFeature->x;
+			UDWORD strY = psFeature->y;
 			/* And it's base dimensions */
-			width = psFeature->psStats->baseWidth*TILE_UNITS;
-			breadth = psFeature->psStats->baseBreadth*TILE_UNITS;
+			UDWORD width = psFeature->psStats->baseWidth * TILE_UNITS;
+			UDWORD breadth = psFeature->psStats->baseBreadth * TILE_UNITS;
 			/* Does tile centre lie within the area covered by base of feature? */
 			/* First check for x */
-			if((centreX > (strX-(width/2))) AND (centreX < (strX+(width/2))) )
+			if(centreX > strX-width/2 AND centreX < strX+width/2 )
 			{
 				/* Got a match on the x - now try y */
-				if((centreY > (strY-(breadth/2))) AND (centreY < (strY+(breadth/2))) )
+				if(centreY > strY-breadth/2 AND centreY < strY+breadth/2 )
 				{
 					/* Got it! */
 					psReturn = psFeature;
@@ -527,54 +316,47 @@ UDWORD		width,breadth;
 		}
 
 	/* Send back either NULL or feature pointer */
-	return(psReturn);
+	return psReturn;
 }
 
 /*	Will return a base_object pointer to either a structure or feature - depending 
 	what's on tile. Returns NULL if nothing */
 BASE_OBJECT	*getTileOccupier(UDWORD x, UDWORD y)
 {
-
-//DBPRINTF(("gto x=%d y=%d (%d,%d)\n",x,y,x*TILE_UNITS,y*TILE_UNITS);
-	/* Firsty - check there is something on it?! */
+  /* Firsty - check there is something on it?! */
 	if(!TILE_OCCUPIED(mapTile(x,y)))
 	{
-//DBPRINTF(("gto nothing\n");
 		/* Nothing here at all! */
-		return(NULL);
+		return NULL;
 	}
 
 	/* Now check we can see it... */
 	if(TEST_TILE_VISIBLE(selectedPlayer,mapTile(x,y)) == FALSE)
 	{
-		return(NULL);
+		return NULL;
 	}
 
 	/* Has it got a fetaure? */
 	if(TILE_HAS_FEATURE(mapTile(x,y)))
 	{
-//DBPRINTF(("gto feature\n");
 		/* Return the feature */
-		return( (BASE_OBJECT *) getTileFeature(x,y) );
+		return(BASE_OBJECT *) getTileFeature(x,y);
 	}
 	/*	Otherwise check for a structure - we can do else here since a tile cannot
 		have both a feature and structure simultaneously */
-	else if (TILE_HAS_STRUCTURE(mapTile(x,y)))
-	{
-//DBPRINTF(("gto structure\n");
-		/* Send back structure pointer */
-		return( (BASE_OBJECT *) getTileStructure(x,y) );
-	}
+if (TILE_HAS_STRUCTURE(mapTile(x,y)))
+{
+  /* Send back structure pointer */
+  return(BASE_OBJECT *) getTileStructure(x,y);
+}
+return nullptr;  // No feature or structure on tile
 }
 
 /* Will return the player who presently has a structure on the specified tile */
 UDWORD	getTileOwner(UDWORD	x, UDWORD y)
 {
-STRUCTURE	*psStruct;
-UDWORD		retVal;
-
-	/* Arbitrary error code - player 8 (non existent) owns tile from invalid request */
-	retVal = MAX_PLAYERS;
+  /* Arbitrary error code - player 8 (non existent) owns tile from invalid request */
+	UDWORD retVal = MAX_PLAYERS;
 
 	/* Check it has a structure - cannot have owner otherwise */
 	if(!TILE_HAS_STRUCTURE(mapTile(x,y)))
@@ -584,7 +366,7 @@ UDWORD		retVal;
 	else
 	{
 		/* Get a pointer to the structure */
-		psStruct = getTileStructure(x,y);
+		STRUCTURE* psStruct = getTileStructure(x, y);
 
 		/* Did we get one - failsafe really as TILE_HAS_STRUCTURE should get it */
 		if(psStruct!=NULL)
@@ -594,7 +376,7 @@ UDWORD		retVal;
 		}
 	}
 	/* returns eith the player number or MAX_PLAYERS to signify error */
-	return(retVal);
+	return retVal;
 }
 
 void getObjectsOnTile(MAPTILE *psTile)
@@ -611,33 +393,28 @@ STRUCTURE	*psStructure;*/
 // Approximates a square root - never more than 11% out...
 UDWORD	dirtySqrt( SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
-UDWORD	xDif,yDif;
-UDWORD	retVal;
+  UDWORD xDif = abs(x1 - x2);
+	UDWORD yDif = abs(y1 - y2);
 
-	xDif = abs(x1-x2);
-	yDif = abs(y1-y2);
-
-	retVal = (max(xDif,yDif) + (min(xDif,yDif)/2));
-	return(retVal);
+	UDWORD retVal = max(xDif, yDif) + min(xDif, yDif) / 2;
+	return retVal;
 }
 //-----------------------------------------------------------------------------------
 BOOL	droidOnScreen( DROID *psDroid, SDWORD tolerance )
 {
-SDWORD	dX,dY;
-
-	if (DrawnInLastFrame(psDroid->sDisplay.frameNumber)==TRUE)
+  if (DrawnInLastFrame(psDroid->sDisplay.frameNumber)==TRUE)
 		{
-			dX = psDroid->sDisplay.screenX;
-			dY = psDroid->sDisplay.screenY;
+			SDWORD dX = psDroid->sDisplay.screenX;
+			SDWORD dY = psDroid->sDisplay.screenY;
 			/* Is it on screen */
-			if(dX>(0-tolerance) AND dY>(0-tolerance) 
+			if(dX>0-tolerance AND dY>0-tolerance 
 				AND dX < (SDWORD)(DISP_WIDTH+tolerance) 
 				AND dY < (SDWORD)(DISP_HEIGHT+tolerance))
 			{
-				return(TRUE);
+				return TRUE;
 			}
 		}
-	return(FALSE);
+	return FALSE;
 }
 
 #ifdef PSX
@@ -649,44 +426,34 @@ void	processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcr
 void	processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcross)
 {
 //MAPTILE	*psTile;
-UDWORD	height;
-SDWORD	newHeight;
-UDWORD	distance;
-float	multiplier;
-UDWORD	damage;
-UDWORD	i,j;
-UDWORD	xDif,yDif;
-SDWORD	tileX,tileY;
-UDWORD	maxDisplacement;
-UDWORD	maxDistance;
 
-	ASSERT((severity<MAX_TILE_DAMAGE,"Damage is too severe"));
+ASSERT((severity<MAX_TILE_DAMAGE,"Damage is too severe"));
 	/* Make sure it's odd */
 	if( !(tilesAcross & 0x01))
 	{
 		tilesAcross-=1;
 	}
-	tileX = ((worldX>>TILE_SHIFT)-(tilesAcross/2-1));
-	tileY = ((worldY>>TILE_SHIFT)-(tilesAcross/2-1));
-	maxDisplacement = ((tilesAcross/2+1) * TILE_UNITS);
+	SDWORD tileX = (worldX >> TILE_SHIFT) - (tilesAcross / 2 - 1);
+	SDWORD tileY = (worldY >> TILE_SHIFT) - (tilesAcross / 2 - 1);
+	UDWORD maxDisplacement = (tilesAcross / 2 + 1) * TILE_UNITS;
 	maxDisplacement = (UDWORD)((float)maxDisplacement * (float)1.42);
-	maxDistance = (UDWORD)sqrt(((float)maxDisplacement * (float)maxDisplacement));
+	UDWORD maxDistance = (UDWORD)sqrt((float)maxDisplacement * (float)maxDisplacement);
 
 	if(tileX < 0) tileX = 0;
 	if(tileY < 0) tileY = 0;
 
-	for(i=tileX; i<tileX+tilesAcross-1; i++)
+	for(UDWORD i = tileX; i<tileX+tilesAcross-1; i++)
 	{
-		for(j=tileY; j<tileY+tilesAcross-1; j++)
+		for(UDWORD j = tileY; j<tileY+tilesAcross-1; j++)
 		{
 			/* Only process tiles that are on the map */
 			if(tileX < (SDWORD)mapWidth AND tileY<(SDWORD)mapHeight)
 			{
-				xDif = abs(worldX - (i<<TILE_SHIFT));
-				yDif = abs(worldY - (j<<TILE_SHIFT));
-				distance = (UDWORD)sqrt(( (float)(xDif*xDif) + (float)(yDif*yDif) ));
-				multiplier = (1-((float) ( (float)distance / (float) maxDistance)));
-				multiplier = (float) (1.0 - ((float)distance/(float)maxDistance));
+				UDWORD xDif = abs(worldX - (i << TILE_SHIFT));
+				UDWORD yDif = abs(worldY - (j << TILE_SHIFT));
+				UDWORD distance = (UDWORD)sqrt((float)(xDif * xDif) + (float)(yDif * yDif));
+				float multiplier = 1 - (float)((float)distance / (float)maxDistance);
+				multiplier = (float) (1.0 - (float)distance/(float)maxDistance);
 				/* Are we talking less than 15% damage? i.e - at the edge of carater? */
 				if(multiplier<0.15)
 				{
@@ -694,9 +461,9 @@ UDWORD	maxDistance;
 					multiplier+= (float)((float)(20-rand()%40) * 0.01);
 				}
 
-				height = mapTile(i,j)->height;
-				damage = (UDWORD) ((float)severity*multiplier);
-				newHeight = height-damage;
+				UDWORD height = mapTile(i, j)->height;
+				UDWORD damage = (UDWORD)((float)severity * multiplier);
+				SDWORD newHeight = height - damage;
 				if(newHeight < 0)
 				{
 					newHeight = 0;

@@ -2683,13 +2683,12 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
       pDroidDesign->droidType = DROID_DEFAULT;
       bDefaultTemplateFound = TRUE;
     }
-    //pDroidData += (strlen(componentName)+1);
 
     //read in Sensor Name
     found = FALSE;
     componentName[0] = '\0';
 
-    sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
+    sscanf(pDroidData, "%[^',']%n", &componentName, &cnt);
     pDroidData += cnt;
 
     //get the Sensor stats pointer
@@ -2736,6 +2735,7 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     /*sscanf(pDroidData,"%d,%d", 
       &pDroidDesign->numProgs, &pDroidDesign->numWeaps);*/
     sscanf(pDroidData, "%d", &pDroidDesign->numWeaps);
+
     //check that not allocating more weapons than allowed
     if (((asBodyStats + pDroidDesign->asParts[COMP_BODY])->weaponSlots < pDroidDesign->numWeaps) || pDroidDesign->numWeaps >
       DROID_MAXWEAPS)
@@ -2748,25 +2748,9 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
 
       return FALSE;
     }
-    //check that not allocating more programs than allowed
-    /*if (((asBrainStats + pDroidDesign->asParts[COMP_BRAIN])->progCap < 
-       pDroidDesign->numProgs) ||
-      pDroidDesign->numProgs > DROID_MAXPROGS)
-    {
-#ifdef HASH_NAMES
-      DBERROR(("Too many programs have been allocated for droid Template: %s",strresGetString(NULL,pDroidDesign->NameHash)));
-#else
-      DBERROR(("Too many programs have been allocated for droid Template: %s",getName(pDroidDesign->pName)));
-#endif
-      return FALSE;
-    }*/
 
     pDroidDesign->ref = REF_TEMPLATE_START + i;
-    /*	Loaded in from the database now AB 29/10/98
-    #ifdef _WIN32
-          pDroidDesign->multiPlayerID = i;			// another unique number, just for multiplayer stuff.
-    #endif
-    */
+
     /* store global default design if found else
      * store in the appropriate array
      */
@@ -2785,7 +2769,6 @@ BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize)
     pDroidData = strchr(pDroidData, '\n') + 1;
     pDroidDesign++;
   }
-  //	FREE(pStartDroidData);
 
   if (bDefaultTemplateFound == FALSE)
   {
@@ -2908,7 +2891,6 @@ DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate)
 //Load the weapons assigned to Droids in the Access database
 BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 {
-  SBYTE* pStartWeaponData;
   UDWORD NumWeapons = 0, player;
   STRING WeaponName[MAX_NAME_SIZE], TemplateName[MAX_NAME_SIZE];
   DROID_TEMPLATE* pTemplate;
@@ -2929,8 +2911,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
     }
   }
 
-  pStartWeaponData = pWeaponData;
-
   NumWeapons = numCR((UBYTE*)pWeaponData, bufferSize);
 
   for (UDWORD i = 0; i < NumWeapons; i++)
@@ -2944,14 +2924,9 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 
     player = RemapPlayerNumber(player);	// for psx ...
 
-    /*if (!getResourceName(TemplateName))
-    {
-      return FALSE;
-    }*/
-#ifdef _WIN32
     if (!getDroidResourceName(TemplateName))
       return FALSE;
-#endif
+
     if (!getResourceName(WeaponName))
       return FALSE;
 
@@ -2966,7 +2941,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 #ifdef HASH_NAMES
 				if (pTemplate->NameHash==HashedName)
 #else
-        //if (!(strcmp(TemplateName, pTemplate->pName)))
         if (!(strcmp(TemplateName, pTemplate->aName)))
 #endif
         {
@@ -3038,139 +3012,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
   //	FREE(pStartWeaponData);
   return TRUE;
 }
-
-//Load the programs assigned to Droids in the Access database
-/*BOOL loadDroidPrograms(SBYTE *pProgramData, UDWORD bufferSize)
-{
-	SBYTE				*pStartProgramData;
-	UDWORD				NumPrograms = 0, i, incP, player;
-	STRING				ProgramName[MAX_NAME_SIZE], TemplateName[MAX_NAME_SIZE];
-	DROID_TEMPLATE		*pTemplate;
-	PROGRAM_STATS		*pPrograms = asProgramStats;
-	BOOL				recFound;
-	UWORD				SkippedProgramCount=0;
-
-#ifdef HASH_NAMES
-	UDWORD				HashedTemplateName,HashedProgramName;
-#endif
-
-	//initialise the store count variable
-	for (player=0; player < MAX_PLAYERS; player++)
-	{
-		for(pTemplate = apsDroidTemplates[player]; pTemplate != NULL; 
-			pTemplate = pTemplate->psNext)
-		{
-			//clear the storage flags
-			pTemplate->storeCount = 0;
-		}
-	}
-
-	pStartProgramData = pProgramData;
-
-	NumPrograms = numCR((UBYTE *)pProgramData, bufferSize);
-
-	for (i=0; i < NumPrograms; i++)
-	{
-		recFound = FALSE;
-		//read the data into the storage - the data is delimeted using comma's
-		TemplateName[0] = '\0';
-		ProgramName[0] = '\0';
-		sscanf(pProgramData,"%[^','],%[^','],%d", &TemplateName, &ProgramName, &player);
-
-		//if (!getResourceName(TemplateName))
-		//{
-		//	return FALSE;
-		//}
-#ifdef _WIN32
-		if (!getDroidResourceName(TemplateName))
-		{
-			return FALSE;
-		}
-#endif
-		if (!getResourceName(ProgramName))
-		{
-			return FALSE;
-		}
-#ifdef HASH_NAMES
-		HashedTemplateName=HashString(TemplateName);
-		HashedProgramName=HashString(ProgramName);
-#endif				
-
-		if (player < MAX_PLAYERS)
-		{
-			//loop through each droid to compare the name
-			for(pTemplate = apsDroidTemplates[player]; pTemplate != NULL; pTemplate = 
-				pTemplate->psNext)
-			{
-
-#ifdef HASH_NAMES
-				if (pTemplate->NameHash==HashedTemplateName)
-#else
-				//if (!(strcmp(TemplateName, pTemplate->pName)))
-				if (!(strcmp(TemplateName, pTemplate->aName)))
-#endif
-				{
-
-					//Template found
-					for (incP=0; incP < numProgramStats; incP++)
-					{
-#ifdef HASH_NAMES
-						if (pPrograms[incP].NameHash==HashedProgramName)
-#else
-						if (!(strcmp(ProgramName, pPrograms[incP].pName)))
-#endif
-						{
-							//Program found, alloc this to the current Template
-							pTemplate->asProgs[pTemplate->storeCount] = incP;
-							recFound = TRUE;
-							//check not allocating more than allowed
-							if (pTemplate->storeCount > (SDWORD)pTemplate->numProgs)
-							{
-								DBERROR(("Trying to allocate more programs than allowed for Template"));
-								return FALSE;
-							}
-							pTemplate->storeCount++;
-							break;
-						}
-					}
-					//if program not found - error
-					if (!recFound)
-					{
-						DBERROR(("Unable to find Program"));
-						return FALSE;
-					}
-					else
-					{
-						break;
-					}
-				}
-			}
-
-			//if Template not found - error
-			if (!recFound)
-			{
-				DBERROR(("Unable to allocate all Template programs"));
-				return FALSE;
-			}
-
-		}
-		else
-		{
-			SkippedProgramCount++;
-		}
-
-		//increment the pointer to the start of the next record
-		pProgramData = strchr(pProgramData,'\n') + 1;
-	}
-
-	if (SkippedProgramCount>0)
-	{
-		DBERROR(("Illegal player number in %d droid programs",SkippedProgramCount));
-	}
-
-//	FREE(pStartProgramData);
-	return TRUE;
-}*/
 
 //free the storage for the droid templates
 BOOL droidTemplateShutDown()
@@ -5952,13 +5793,14 @@ TRUE if valid weapon*/
 BOOL checkValidWeaponForProp(DROID_TEMPLATE* psTemplate)
 {
   BOOL bValid = TRUE;
+
   //check propulsion stat for vtol
   PROPULSION_STATS* psPropStats = asPropulsionStats + psTemplate->asParts[COMP_PROPULSION];
   ASSERT((PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "checkValidWeaponForProp: invalid propulsion stats pointer"));
+
   if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
   {
     //check weapon stat for indirect
-    //if (!(asWeaponStats + sCurrDesign.asWeaps[0])->direct)
     if (!proj_Direct(asWeaponStats + psTemplate->asWeaps[0]) OR !asWeaponStats[psTemplate->asWeaps[0]].vtolAttackRuns)
       bValid = FALSE;
   }

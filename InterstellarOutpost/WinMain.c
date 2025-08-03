@@ -12,7 +12,6 @@
 #include "RendMode.h"
 #include "Wrappers.h"
 #include "audio.h"
-#include "cdSpan.h"
 #include "clParse.h"
 #include "config.h"
 #include "d3drender.h"
@@ -60,30 +59,17 @@ DB_MBRETVAL fxMBCallback(const SBYTE* pBuffer)
 int WINAPI WinMain(const HINSTANCE hInstance, const HINSTANCE hPrevInstance, const LPSTR lpCmdLine, const int nShowCmd)
 {
   FRAME_STATUS frameRet;
-  BOOL quit = FALSE;
   BOOL Restart = FALSE;
-  BOOL paused = FALSE;//, firstTime = TRUE;
-  BOOL bGlide = FALSE;
-  BOOL bVidMem = FALSE;
-  SDWORD dispBitDepth = DISP_BITDEPTH;
+  BOOL paused = FALSE;
+  BOOL bVidMem;
+  SDWORD dispBitDepth;
   SDWORD introVideoControl = 3;
   GAMECODE loopStatus;
-  iColour* psPaletteBuffer;
   SDWORD pSize;
-
-  (void)nShowCmd;
-  //	(void)lpCmdLine;
-  (void)hPrevInstance;
 
   // initialise all the command line states
   clStartWindowed = FALSE;
   clIntroVideo = FALSE;
-
-  if (!pie_CheckForDX6())
-  {
-    DBERROR(("Unable to create DirectX 6 interface.\nPlease ensure DirectX 6 or later is installed."));
-    return -1;
-  }
 
   war_SetDefaultStates();
 
@@ -98,66 +84,44 @@ init://jump here from the end if re_initialising
   if (!blkInitialise())
     return FALSE;
 
-  loadRenderMode();//get the registry entry for clRendMode
-
   bDisableLobby = FALSE;
 
   // parse the command line
-  //	if (bDisableLobby || !NetPlay.bLobbyLaunched)
-  //	{
   if (!reInit)
   {
     if (!ParseCommandLine(lpCmdLine, bGlideFound))
       return -1;
   }
-  //	}
 
   // find out if the lobby stuff has been disabled
-  //	bDisableLobby = checkDisableLobby();
   if (!bDisableLobby && !lobbyInitialise())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
   reInit = FALSE;//just so we dont restart again
 
-#ifdef USE_FILE_PATH
-	_chdir(FILE_PATH);
-#endif
-
   //always start windowed toggle to fullscreen later
   if (war_GetRendMode() == REND_MODE_HAL)
   {
-    bGlide = FALSE;
     bVidMem = TRUE;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else if (war_GetRendMode() == REND_MODE_REF)
   {
-    bGlide = FALSE;
     bVidMem = TRUE;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else if (war_GetRendMode() == REND_MODE_RGB)
   {
-    bGlide = FALSE;
-    bVidMem = FALSE;
-    dispBitDepth = DISP_HARDBITDEPTH;
-  }
-  else if (war_GetRendMode() == REND_MODE_GLIDE)
-  {
-    bGlide = TRUE;
     bVidMem = FALSE;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
   else
   {
-    bGlide = FALSE;
     bVidMem = FALSE;
     dispBitDepth = DISP_BITDEPTH;
   }
 
-  //	frameDDEnumerate();
-
-  if (!frameInitialise(hInstance, "Warzone 2100", DISP_WIDTH,DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem, bGlide))
+  if (!frameInitialise(hInstance, "Warzone 2100", DISP_WIDTH,DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem, false))
     return -1;
   if (!wdgLoadAllWDGCatalogs())
     return -1;
@@ -166,13 +130,6 @@ init://jump here from the end if re_initialising
   pie_ScreenFlip(CLEAR_BLACK);
   pie_ScreenFlip(CLEAR_BLACK);
 
-  if (war_GetRendMode() == REND_MODE_GLIDE)
-  {
-    dbg_SetMessageBoxCallback(fxMBCallback);
-    dbg_SetErrorBoxCallback(fxMBCallback);
-    dbg_SetAssertCallback(fxMBCallback);
-  }
-
   if (gameStatus == GS_VIDEO_MODE)
   {
     introVideoControl = 0;//play video
@@ -180,7 +137,7 @@ init://jump here from the end if re_initialising
   }
 
   //load palette
-  psPaletteBuffer = (iColour*)MALLOC(256 * sizeof(iColour)+1);
+  iColour* psPaletteBuffer = (iColour*)MALLOC(256 * sizeof(iColour)+1);
   if (psPaletteBuffer == NULL)
   {
     DBERROR(("Out of memory"));
@@ -213,26 +170,11 @@ init://jump here from the end if re_initialising
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);
 
-  quit = FALSE;
-
-  /* check CDROM drive available */
-  if (cdspan_CheckCDAvailable() == FALSE)
-  {
-    DBERROR(("Cannot detect CDROM drive\n"));
-    quit = TRUE;
-  }
+  BOOL quit = FALSE;
 
   if (!systemInitialise())
     return -1;
 
-  // If windowed mode not requested then toggle to full screen. Doing
-  // it here rather than in the call to frameInitialise fixes a problem
-  // where machines with an NVidia and a 3DFX would kill the 3dfx display. (Definitly a HACK, PD)
-  /*	if(!clStartWindowed)
-    {
-      screenToggleMode();
-    }
-  */
   //set all the pause states to false
   setAllPauseStates(FALSE);
 

@@ -20,18 +20,10 @@ static RES_TYPE* psResTypes = NULL;
 // this is a NULL check on PC (linked list)
 // and a NULL name check on PSX (static array)
 
-#ifdef _WIN32
 #define resValidType(Type) (Type)
 #define resNextType(Type)  (Type->psNext)
 #define resGetResDataPointer(psRes) (psRes->pData)
 #define resGetResBlockID(psRes) (psRes->blockID)
-#else
-#define resValidType(Type) (Type->HashedType)		// a null hashedtype indicates end of list
-#define resNextType(Type)  (Type+1)
-//// on the psx we need to unpack the data
-#define resGetResDataPointer(psRes) ((void *)(((psRes->PackedDataID)&0x00ffffff)|0x80000000))
-#define resGetResBlockID(psRes) ((UDWORD)(((psRes->PackedDataID)&0xff000000)>>24))
-#endif
 
 /* The initial resource directory and the current resource directory */
 STRING aResDir[FILE_MAXCHAR];
@@ -148,7 +140,6 @@ BOOL resLoad(STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD buffer
   UBYTE* pBuffer;
   UDWORD size;
   BLOCK_HEAP* psOldHeap;
-  BOOL bAllowWRFProcessing;
 
   //	FILE_SetupCache(pLoadBuffer,bufferSize);
 
@@ -160,19 +151,16 @@ BOOL resLoad(STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD buffer
   // Note the block id number
   resBlockID = blockID;
 
-  bAllowWRFProcessing = WDG_AllowWRFs();
+  BOOL bAllowWRFProcessing = WDG_AllowWRFs();
 
   // Do we want to check to see if the file is in the current WDG ?
   if (WDG_AllowWDGs() == TRUE)
   {
-    BOOL bResult;
-
     psOldHeap = memGetBlockHeap();
 
     memSetBlockHeap(psMemHeap);
 
-    bResult =
-      WDG_ProcessWRF(pResFile, TRUE);	// we might need to return a little more than just a TRUE or FALSE here ... so that we know if the failed finding a wdg or at a later stage
+    BOOL bResult = WDG_ProcessWRF(pResFile, TRUE);	// we might need to return a little more than just a TRUE or FALSE here ... so that we know if the failed finding a wdg or at a later stage
 
     memSetBlockHeap(psOldHeap);
 
@@ -252,7 +240,7 @@ static BOOL resAlloc(STRING* pType, RES_TYPE** ppsFunc)
 #ifdef _WIN32
 
 /* Add a buffer load function for a file type */
-BOOL resAddBufferLoad(STRING* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
+BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
 {
   RES_TYPE* psT;
 
@@ -270,7 +258,7 @@ BOOL resAddBufferLoad(STRING* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
 }
 
 /* Add a file name load function for a file type */
-BOOL resAddFileLoad(STRING* pType, RES_FILELOAD fileLoad, RES_FREE release)
+BOOL resAddFileLoad(char* pType, RES_FILELOAD fileLoad, RES_FREE release)
 {
   RES_TYPE* psT;
 
@@ -325,14 +313,12 @@ void SetLastHashName(UDWORD HashName) { LastHashName = HashName; }
 // load a file from disk into a fixed memory buffer
 BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
 {
-  HANDLE hFile;
   DWORD bytesRead;
-  BOOL retVal;
 
   *ppBuffer = pFileBuffer;
 
   // try and open the file
-  hFile = CreateFile(pFileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
+  HANDLE hFile = CreateFile(pFileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
   if (hFile == INVALID_HANDLE_VALUE)
   {
     DBERROR(("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError())));
@@ -348,7 +334,7 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   }
 
   // load the file into the buffer
-  retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, NULL);
+  BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, NULL);
   if (!retVal || *pSize != bytesRead)
   {
     DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
@@ -387,17 +373,14 @@ static RESOURCEFILE LoadedResourceFiles[MAXLOADEDRESOURCES];
 // Clear out the resource list ... needs to be called during init.
 void ResetResourceFile(void)
 {
-  UWORD i;
-
-  for (i = 0; i < MAXLOADEDRESOURCES; i++)
+  for (UWORD i = 0; i < MAXLOADEDRESOURCES; i++)
     LoadedResourceFiles[i].type = RESFILETYPE_EMPTY;
 }
 
 // Returns an empty resource entry or -1 if none exsist
 SDWORD FindEmptyResourceFile(void)
 {
-  UWORD i;
-  for (i = 0; i < MAXLOADEDRESOURCES; i++)
+  for (UWORD i = 0; i < MAXLOADEDRESOURCES; i++)
   {
     if (LoadedResourceFiles[i].type == RESFILETYPE_EMPTY)
       return (i);
@@ -408,16 +391,14 @@ SDWORD FindEmptyResourceFile(void)
 // Get a resource data file ... either loads it or just returns a pointer
 BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
 {
-  SDWORD ResID;
-  RESOURCEFILE* ResData;
   UDWORD size;
   UBYTE* pBuffer;
 
-  ResID = FindEmptyResourceFile();
+  SDWORD ResID = FindEmptyResourceFile();
   if (ResID == -1)
     return (FALSE);		// all resource files are full
 
-  ResData = &LoadedResourceFiles[ResID];
+  RESOURCEFILE* ResData = &LoadedResourceFiles[ResID];
   *NewResource = ResData;
 
 #ifdef _WIN32
@@ -521,11 +502,8 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
   void* pData;
   RES_DATA* psRes;
   STRING aFileName[FILE_MAXCHAR];
-  UDWORD BinaryType;
 
-  BOOL loadresource;
-
-  loadresource = TRUE;
+  BOOL loadresource = TRUE;
   if (resPreLoadCallback)
     loadresource = resPreLoadCallback(pType, pFile, aCurrResDir);
 
@@ -577,7 +555,7 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
     strcpy(aFileName, aCurrResDir);
 
     // Check to see if it's a type of file that is stored as BINARY , if it is then add .bin to the directory name
-    for (BinaryType = 0; BinaryType < BinaryResourceTypeCount; BinaryType++)
+    for (UDWORD BinaryType = 0; BinaryType < BinaryResourceTypeCount; BinaryType++)
     {
       if (strcmp(pType, BinaryTypeNames[BinaryType]) == 0)
       {
@@ -600,9 +578,8 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
     if (psT->buffLoad)
     {
       RESOURCEFILE* Resource;
-      BOOL Result;
 
-      Result = RetreiveResourceFile(aFileName, &Resource);
+      BOOL Result = RetreiveResourceFile(aFileName, &Resource);
       if (Result == FALSE)
       {
         DBERROR(("resLoadFile: Unable to retreive resource - %d",aFileName));
@@ -660,10 +637,9 @@ void* resGetDataFromHash(STRING* pType, UDWORD HashedID)
   RES_TYPE* psT;
   RES_DATA* psRes;
   //	STRING		aID[RESID_MAXCHAR];
-  UDWORD HashedType;
   // Find the correct type
 
-  HashedType = HashString(pType);	// la da la
+  UDWORD HashedType = HashString(pType);	// la da la
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
   {
@@ -712,11 +688,8 @@ void* resGetData(const char* pType, STRING* pID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
-  //	STRING		aID[RESID_MAXCHAR];
-  UDWORD HashedType;
-  // Find the correct type
 
-  HashedType = HashString(pType);	// la da la
+  UDWORD HashedType = HashString(pType);	// la da la
 
   for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
   {
@@ -725,9 +698,6 @@ void* resGetData(const char* pType, STRING* pID)
   }
   if (psT == NULL)
   {
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
-#endif
     ASSERT((FALSE, "resGetData: Unknown type: %s", pType));
     return NULL;
   }
@@ -746,9 +716,6 @@ void* resGetData(const char* pType, STRING* pID)
 
   if (psRes == NULL)
   {
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown ID: %s\n", pID));
-#endif
     ASSERT((FALSE, "resGetData: Unknown ID: %s", pID));
     return NULL;
   }
@@ -798,62 +765,6 @@ BOOL resGetHashfromData(STRING* pType, void* pData, UDWORD* pHash)
   return TRUE;
 }
 
-#if(0)
-// return the ID string for a piece of data
-// This now no longer works ... this is used for the savegame code ... sorry jeremey
-// now use resGetHashfromData()  instead
-BOOL resGetIDfromData(STRING *pType, void *pData, STRING **ppID)
-{
-#ifdef NORESHASH //_WIN32
-	RES_TYPE	*psT;
-	RES_DATA	*psRes;
-
-	// Find the correct type
-	for(psT = psResTypes; resValidType(psT); psT = resNextType(psT) )
-	{
-		if (strcmp(psT->aType, pType) == 0)
-		{
-			break;
-		}
-	}
-	if (psT == NULL)
-	{
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
-#endif
-		ASSERT((FALSE, "resGetData: Unknown type: %s", pType));
-		return FALSE;
-	}
-
-
-	// Find the resource
-	for(psRes = psT->psRes; psRes; psRes = psRes->psNext)
-	{
-
-		if (resGetResDataPointer(psRes) == pData)
-		{
-			break;
-		}
-	}
-
-	if (psRes == NULL)
-	{
-#ifdef PSX
-		DBPRINTF(("resGetIDfromData: couldn't find data for type %s\n", pType));
-#endif
-		ASSERT((FALSE, "resGetIDfromData: couldn't find data for type %s\n", pType));
-		return FALSE;
-	}
-
-	*ppID = psRes->aID;
-
-	return TRUE;
-#else
-	return FALSE;
-#endif
-}
-#endif
-
 /* Simply returns true if a resource is present */
 BOOL resPresent(STRING* pType, STRING* pID)
 {
@@ -901,12 +812,12 @@ BOOL resPresent(STRING* pType, STRING* pID)
 /* Release all the resources currently loaded and the resource load functions */
 void resReleaseAll(void)
 {
-  RES_TYPE *psT, *psNT;
-  RES_DATA *psRes, *psNRes;
+  RES_TYPE*psNT;
+  RES_DATA*psNRes;
 
-  for (psT = psResTypes; resValidType(psT); psT = psNT)
+  for (RES_TYPE* psT = psResTypes; resValidType(psT); psT = psNT)
   {
-    for (psRes = psT->psRes; psRes; psRes = psNRes)
+    for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
 #ifdef _DEBUG
       if (psRes->usage == 0)
@@ -937,13 +848,13 @@ void resReleaseAll(void)
 // release the data for a particular block ID
 void resReleaseBlockData(SDWORD blockID)
 {
-  RES_TYPE *psT, *psNT;
-  RES_DATA *psPRes, *psRes, *psNRes;
+  RES_TYPE*psNT;
+  RES_DATA*psNRes;
 
-  for (psT = psResTypes; resValidType(psT); psT = psNT)
+  for (RES_TYPE* psT = psResTypes; resValidType(psT); psT = psNT)
   {
-    psPRes = NULL;
-    for (psRes = psT->psRes; psRes; psRes = psNRes)
+    RES_DATA* psPRes = NULL;
+    for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
       ASSERT((psRes != NULL,"resReleaseBlockData: null pointer passed into loop"));
 
@@ -987,12 +898,12 @@ void resReleaseBlockData(SDWORD blockID)
 /* Release all the resources currently loaded but keep the resource load functions */
 void resReleaseAllData(void)
 {
-  RES_TYPE *psT, *psNT;
-  RES_DATA *psRes, *psNRes;
+  RES_TYPE*psNT;
+  RES_DATA*psNRes;
 
-  for (psT = psResTypes; resValidType(psT); psT = psNT)
+  for (RES_TYPE* psT = psResTypes; resValidType(psT); psT = psNT)
   {
-    for (psRes = psT->psRes; psRes; psRes = psNRes)
+    for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
 #ifdef _DEBUG
       if (psRes->usage == 0)
@@ -1031,42 +942,13 @@ void resReleaseAllData(void)
 //
 BOOL LoadWRF(char* pResFile, UBYTE** pBuffer, UDWORD* size)
 {
-#ifdef PSX
-	UBYTE WRFname[256];
-
-/*
-
-	UBYTE *WRFAddress;
-
-	assert(GetPrimBufferAllocatedSize()==0);		// make sure that we arent using the prim buffer already
-
-	WRFAddress=AllocInPrimBuffers(MAXWRFSIZE);		// load the wrf into this address
-*/
-	strcpy(WRFname,"WRF\\");
-	strcat(WRFname,pResFile);
-/*
-	*pBuffer=WRFAddress;
-	*size=MAXWRFSIZE;
-
-	return (loadFile2(WRFname,pBuffer,size,FALSE));	  // we don't want loadfile to allocate any memory ... we are passing in the address to load the file
-*/
-	return (loadFile2(WRFname,pBuffer,size,TRUE));		// on the PC (and now the PSX) we just allocate the memory 
-#else
   return (loadFile2(pResFile, pBuffer, size,TRUE));		// on the PC (and now the PSX) we just allocate the memory 
-#endif
 }
 
 static void ReleaseWRF(UBYTE** pBuffer)
 {
-#if (0)	//PSX  // now the Psx frees the mem as well
-	ResetPrimBuffers();	   // free up the mem used in the prim buffers for the wrf file
-#else
-  // this is here for when we free up a old wrf
-
   // now free up the memory for the .wrf file
   FREE(*pBuffer);
-
-#endif
 }
 
 #endif
@@ -1076,11 +958,10 @@ static UDWORD CurrentFileNameHash;
 // Define the table of resource load functions - PSX only
 void resDefineLoadFuncTable(RES_TYPE* ResourceTypes)
 {
-  RES_TYPE* CurrRes;
   psResTypes = ResourceTypes;
 
   // Generate the hashed names of the ascii types
-  CurrRes = psResTypes;
+  RES_TYPE* CurrRes = psResTypes;
   while (CurrRes->aType)
   {
     //		DBPRINTF(("type = [%s]\n",CurrRes->aType));
@@ -1090,7 +971,7 @@ void resDefineLoadFuncTable(RES_TYPE* ResourceTypes)
 }
 
 // Now call the correct routine based on the file type
-BOOL FILE_ProcessFile(WRFINFO* CurrentFile, UBYTE* pRetreivedFile)
+BOOL FILE_ProcessFile(const WRFINFO* CurrentFile, UBYTE* pRetreivedFile)
 {
   RES_TYPE* psT;
   void* pData;	// return data from buffer loading ... is this used any more ?
@@ -1116,19 +997,13 @@ BOOL FILE_ProcessFile(WRFINFO* CurrentFile, UBYTE* pRetreivedFile)
   // Now process the buffer data by calling the relevant buffer command
   if (!psT->buffLoad(pRetreivedFile, CurrentFile->filesize, &pData))
   {
-#ifdef _WIN32
     DBPRINTF(("No buffer command for this type %s\n",psT->aType));
-#else
-		DBPRINTF(("No buffer command for this type %x\n",psT->HashedType));
-#endif
     return FALSE;
   }
 
   if (pData != NULL)
   {
-    RES_DATA* psRes;
-
-    psRes = MALLOC(sizeof(RES_DATA));
+    RES_DATA* psRes = MALLOC(sizeof(RES_DATA));
     if (!psRes)
     {
       DBERROR(("resLoadFile: Out of memory"));

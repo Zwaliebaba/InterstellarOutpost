@@ -49,16 +49,6 @@ typedef	enum	SEQ_MODE
 					SEQ_SKIP
 				}
 				SEQ_MODE;
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 extern void war_SetRendMode(WAR_REND_MODE mode);
 extern WAR_REND_MODE war_GetRendMode(void);
 extern void	war_SetDefaultStates(void);

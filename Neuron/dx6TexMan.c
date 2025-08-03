@@ -8,18 +8,8 @@
 #include "tex.h"
 
 
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
-	
 
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
+
 
 #define MAX_TEX_PAGES 32
 #define HIGH_RES_PAGES 9
@@ -55,11 +45,6 @@ typedef	enum	TEX_MAN_MODE
 				}
 				TEX_MAN_MODE;
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 
 TEXTURECONTAINER aTextures[MAX_TEX_PAGES];
 TEXTURECONTAINER radarTexture;
@@ -76,11 +61,6 @@ D3DMATERIAL		mtrl;
 D3DMATERIALHANDLE		hMtrl;
 
 UWORD	texPal16Bit[PALETTE_SIZE];
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 
 static HRESULT CALLBACK TextureSearchCallback( DDPIXELFORMAT* pddpf, VOID* param );
 static BOOL dtm_CreateTextureSurface(LPDIRECTDRAWSURFACE4 *ppsSurface4, SDWORD size, DWORD dwCaps);
@@ -89,11 +69,6 @@ static BOOL dtm_Build16BitTexturePalette(DDPIXELFORMAT* DDPixelFormat);
 static void SetTextureStageStates(void);
 static void SetMaterial(void);
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 
 /*
  *	BOOL dtm_Initialise(void)

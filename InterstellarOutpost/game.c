@@ -1113,11 +1113,6 @@ typedef enum _droid_save_type
   DROID_ON_TRANSPORT,
 } DROID_SAVE_TYPE;
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 extern UDWORD objID;					// unique ID creation thing..
 
 static UDWORD saveGameVersion = 0;
@@ -1138,11 +1133,6 @@ static UDWORD width, height;
 static UDWORD gameType;
 static BOOL IsScenario;
 static BOOL LoadGameFromWDG;
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 BOOL gameLoad(UBYTE* pFileData, UDWORD filesize);
 static BOOL gameLoadV7(UBYTE* pFileData, UDWORD filesize);
 static BOOL gameLoadV(const UBYTE* pFileData, UDWORD filesize, UDWORD version);

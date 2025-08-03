@@ -24,17 +24,7 @@
 #define BACKDROP_WIDTH	640
 #define BACKDROP_HEIGHT	480
 
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
 
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 extern void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_Box(int x0,int y0, int x1, int y1, uint32 colour);
 extern void pie_BoxFillIndex(int x0,int y0, int x1, int y1, UBYTE colour);

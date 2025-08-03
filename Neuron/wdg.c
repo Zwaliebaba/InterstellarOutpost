@@ -35,7 +35,7 @@ typedef UDWORD DISK_FILE;		// this isn't used !
 /* default settings */
 
 /** external functions **/
-BOOL FILE_ProcessFile(WRFINFO *CurrentFile, UBYTE *pRetreivedFile);
+BOOL FILE_ProcessFile(const WRFINFO *CurrentFile, UBYTE *pRetreivedFile);
 void SetLastFnameExtra(UBYTE SoftwareFlag, SBYTE TexturePage);
 
 /** external data **/

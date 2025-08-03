@@ -34,7 +34,7 @@ static BLOCK_HEAP* psBlockList = NULL;
 // initialise the block system
 BOOL blkInitialise(void)
 {
-  ASSERT((psBlockList==NULL, "blkInitialise: Blocks already initialised"));	// blkShutDown() needs to be called
+  ASSERT((psBlockList==NULL, "blkInitialise: Blocks already initialised"));	
 
   LIST_INIT(psBlockList);
 

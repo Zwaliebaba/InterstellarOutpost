@@ -47,17 +47,7 @@ typedef enum _perf_mode
 #define VIDEO_FRAME_ERROR -3
 #define VIDEO_SOUND_ERROR -4
 #define VIDEO_SURFACE_ERROR -5
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
 
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 //buffer render for software_window 3DFX_window and 3DFX_fullscreen modes
 extern BOOL	seq_SetSequenceForBuffer(char* filename, VIDEO_MODE mode, LPDIRECTSOUND	lpDS, int startTime, DDPIXELFORMAT *DDPixelFormat, PERF_MODE perfMode);
 extern int	seq_RenderOneFrameToBuffer(char* lpSF, int skip, SDWORD boxMin, SDWORD boxMax);

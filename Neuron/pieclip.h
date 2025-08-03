@@ -24,17 +24,7 @@
 
 #define CLIP_BORDER	0
 
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
 
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 extern void pie_Set2DClip(int x0, int y0, int x1, int y1);
 extern int	pie_PolyClipTex2D(int npoints, iVertex *points, iVertex *clip);
 extern int	pie_PolyClip2D(int npoints, iVertex *points, iVertex *clip);

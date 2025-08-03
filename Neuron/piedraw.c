@@ -28,17 +28,7 @@
 #ifndef PIEPSX		// was #ifdef _WIN32
 #define MIST
 
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 
 static PIEPIXEL		scrPoints[pie_MAX_POINTS];
 static PIEVERTEX	pieVrts[pie_MAX_POLY_VERTS];
@@ -49,11 +39,6 @@ static SDWORD		pieCount = 0;
 static SDWORD		tileCount = 0;
 static SDWORD		polyCount = 0;
 
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 
 //old ivis style draw poly (low level) software mode only
 static void pie_IvisPoly(SDWORD texPage, iIMDPoly *poly, BOOL bClip);
@@ -67,11 +52,6 @@ static void pie_PiePolyFrame(PIEPOLY *poly, SDWORD frame, BOOL bClip);
 
 void DrawTriangleList(BSPPOLYID PolygonNumber);
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 
 #ifdef BSPIMD
 	extern iIMDShape *BSPimd;	// global defined here for speed 

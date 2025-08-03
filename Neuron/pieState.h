@@ -90,19 +90,9 @@ typedef	enum	TEX_CAP
 #define RADAR_TEXPAGE_D3D 31
 #define D3D_CLIP_IN_SOFTWARE
 
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
 
 extern SDWORD	pieStateCount;
 
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 extern void pie_SetDefaultStates();//Sets all states
 //render engine
 extern void pie_SetRenderEngine(REND_ENGINE rendEngine);

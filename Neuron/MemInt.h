@@ -23,4 +23,4 @@ typedef struct _mem_node
 extern SDWORD memBlockCmp(UDWORD key1, UDWORD key2);
 
 /* Recursive function to print out the list of memory blocks */
-extern SDWORD memRecReport(MEM_NODE* psRoot);
+extern SDWORD memRecReport(const MEM_NODE* psRoot);

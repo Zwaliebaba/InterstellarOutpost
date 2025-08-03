@@ -99,11 +99,6 @@ typedef struct _score_save_header
 
 }SCORE_SAVEHEADER;
 
-/***************************************************************************/
-/*
- *	Global ProtoTypes
- */
-/***************************************************************************/
 
 extern BOOL loadGame(STRING *pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGame);	// UserSaveGame is TRUE when the save game is not a new level (User Save Game)
 /*This just loads up the .gam file to determine which level data to set up - split up

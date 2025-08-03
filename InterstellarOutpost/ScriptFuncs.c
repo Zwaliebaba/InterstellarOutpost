@@ -2725,10 +2725,6 @@ BOOL scrPlayCDAudio(void)
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   cdAudio_PlayTrack(iTrack);
 #endif
-  //#ifdef PSX
-  //	cdAudio_PlayTrack( iTrack );	
-  //
-  //#endif
 #endif	// Playstation CD audio no hardcoded.
   return TRUE;
 }

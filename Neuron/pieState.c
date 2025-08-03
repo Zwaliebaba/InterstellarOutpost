@@ -58,30 +58,15 @@ typedef struct _renderState
   UBYTE D3DDriverName[256];
 } RENDER_STATE;
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 
 RENDER_STATE rendStates;
 
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 static void pie_SetColourCombine(COLOUR_MODE colCombMode);
 static void pie_SetTexCombine(TEX_MODE texCombMode);
 static void pie_SetAlphaCombine(ALPHA_MODE alphaCombMode);
 static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 //static void pie_SetAlphaCombine(BOOL trans);
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 void pie_SetDefaultStates(void)//Sets all states
 {
   //		pie_SetFogColour(0x00B08f5f);//nicks colour

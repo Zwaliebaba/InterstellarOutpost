@@ -16,11 +16,6 @@ extern SDWORD DisplayXFactor;
 
 /***************************************************************************/
 /*
- *	Global Variables
- */
-/***************************************************************************/
-/***************************************************************************/
-/*
  *	Globally Imported Variables (well dodgy)
  */
 /***************************************************************************/
@@ -29,11 +24,6 @@ extern UBYTE aTransTable2[256];//from rendfunc
 extern UBYTE aTransTable3[256];//from rendfunc
 extern UBYTE aTransTable4[256];//from rendfunc
 
-/***************************************************************************/
-/*
- *	Local Definitions
- */
-/***************************************************************************/
 
 #define MAX_IVIS_FONTS	8
 
@@ -51,31 +41,16 @@ typedef struct
   UWORD* AsciiTable;
 } IVIS_FONT;
 
-/***************************************************************************/
-/*
- *	Local Variables
- */
-/***************************************************************************/
 
 static SWORD TextColourIndex;
 static int NumFonts;
 static int ActiveFontID;
 static IVIS_FONT iVFonts[MAX_IVIS_FONTS];
 
-/***************************************************************************/
-/*
- *	Local ProtoTypes
- */
-/***************************************************************************/
 void pie_BeginTextRender(SWORD ColourIndex);
 void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y);//prototype
 
-/***************************************************************************/
-/*
- *	Source
- */
-/***************************************************************************/
 
 void iV_ClearFonts(void)
 {

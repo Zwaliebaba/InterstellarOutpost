@@ -103,10 +103,8 @@ BOOL bufferSBODYLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   return TRUE;
 }
 
-void dataReleaseStats(const void* pData)
+void dataReleaseStats([[maybe_unused]] void* pData)
 {
-  UNUSEDPARAMETER(pData);
-
   freeComponentLists();
   statsShutDown();
 }
@@ -358,10 +356,8 @@ BOOL bufferSTEMPLLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 }
 
 // release the templates
-void dataSTEMPLRelease(const void* pData)
+void dataSTEMPLRelease([[maybe_unused]] void* pData)
 {
-  UNUSEDPARAMETER(pData);
-
   //free the storage allocated to the droid templates
   droidTemplateShutDown();
 }
@@ -703,7 +699,6 @@ BOOL dataIMDLoad(STRING* pFile, void** ppData)
 BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   iIMDShape* psIMD;
-  char BinaryPieLetters[] = {"BPIE"};	// Header for binary pie files
 
   UBYTE* pBufferPosition;
 
@@ -714,6 +709,8 @@ BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
   for (int Letter = 0; Letter < 4; Letter++)
   {
+    char BinaryPieLetters[] = {"BPIE"};
+
     if (pBufferPosition[Letter] != BinaryPieLetters[Letter])	// if any on the letters are incorrect then it can't be a binary pie
     {
       BinaryPIE = FALSE;
@@ -750,18 +747,8 @@ BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   return TRUE;
 }
 
-/* Release an imd */
-/*void dataIMDRelease(void *pData)
-{
-	iV_IMDRelease(pData);
-}*/
-
-#ifdef _WIN32	// PC Specific IMGPAGE loader.
-
 BOOL dataIMGPAGELoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
-  //	iPalette sPal;
-
   UNUSEDPARAMETER(size);
 
   iSprite* psSprite = MALLOC(sizeof(iSprite));
@@ -790,13 +777,6 @@ void dataIMGPAGERelease(void* pData)
 // Tertiles loader. This version for software renderer.
 BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
-  //	UDWORD i;
-  //	BLOCK_HEAP	*psHeap;
-  //	UBYTE	*pFileData, *pImageData;
-  //	UDWORD	fileSize, width,height;
-
-  UNUSEDPARAMETER(size);
-
   if (pie_Hardware())
   {
     *ppData = NULL;
@@ -824,21 +804,6 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     }
   }
 
-  //	if (pie_Hardware())
-  //	{
-  //		getTileRadarColours();
-  //		// make several 256 * 256 pages
-  //		if (bTilesPCXLoaded)
-  //		{
-  //			remakeTileTexturePages(tilesPCX.width,tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-  //		}
-  //		else
-  //		{
-  //			makeTileTexturePages(tilesPCX.width,tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
-  //		}
-  //	}
-  //	else
-  //	{
   /* Squirt the tiles into a nice long thin bitmap */
   if (bTilesPCXLoaded)
   {
@@ -856,7 +821,6 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
       return (FALSE);
     }
   }
-  //	}
 
   if (bTilesPCXLoaded)
     *ppData = NULL;
@@ -881,11 +845,6 @@ void dataTERTILESRelease(void* pData)
 // Tertiles loader. This version for hardware renderer.
 BOOL dataHWTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
-  //	UDWORD i;
-  //	BLOCK_HEAP	*psHeap;
-  //	UBYTE	*pFileData, *pImageData;
-  //	UDWORD	fileSize, width,height;
-
   UNUSEDPARAMETER(size);
 
   if (!pie_Hardware())
@@ -924,26 +883,6 @@ BOOL dataHWTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     else
       makeTileTexturePages(tilesPCX.width, tilesPCX.height,TILE_WIDTH, TILE_HEIGHT, tilesPCX.bmp);
   }
-  //	else
-  //	{
-  //		/* Squirt the tiles into a nice long thin bitmap */
-  //		if (bTilesPCXLoaded)
-  //		{
-  //			if(!remakeTileTextures())
-  //			{
-  //	 			DBERROR(("Problem converting the terrain graphics file"));
-  //				return(FALSE);	
-  //			}
-  //		}
-  //		else
-  //		{
-  //			if(!makeTileTextures())
-  //			{
-  //	 			DBERROR(("Problem converting the terrain graphics file"));
-  //				return(FALSE);	
-  //			}
-  //		}
-  //	}
 
   if (bTilesPCXLoaded)
     *ppData = NULL;
@@ -966,218 +905,6 @@ void dataHWTERTILESRelease(void* pData)
   pie_TexShutDown();
 }
 
-#else	// PSX Specific IMGPAGE loader.
-
-BOOL dataIMGPAGELoad(UBYTE *pBuffer,UDWORD Size, void **ppData)
-{
-	UWORD TPageID;
-
-	int Mode;
-	RECT VramArea;
-
-	iV_LoadTexturePage_PSX(pBuffer,&VramArea,&Mode,NULL);
- 	TPageID = GetTPage(Mode,0,VramArea.x,VramArea.y);
-
-	*ppData = (void*)TPageID;
-
-	return TRUE;
-}
-
-
-void dataIMGPAGERelease(void *pData)
-{
-	return;
-}
-
-
-BOOL dataIMGCLUTLoad(UBYTE *pBuffer, UDWORD Size, void **ppData)
-{
-	CLUTLIST *ClutList;
-
-	iV_LoadClut_PSX(pBuffer,&ClutList,FALSE);
-	*ppData = (void*)ClutList;
-
-	return TRUE;
-}
-
-
-void dataIMGCLUTRelease(void *pData)
-{
-	iV_FreeClut_PSX((CLUTLIST*)pData);
-}
-
-
-BOOL dataIMGCLUTHBLoad(UBYTE *pBuffer, UDWORD Size, void **ppData)
-{
-	CLUTLIST *ClutList;
-
-	iV_LoadClut_PSX(pBuffer,&ClutList,TRUE);	
-	*ppData = (void*)ClutList;
-
-	return TRUE;
-}
-
-
-void dataIMGCLUTHBRelease(void *pData)
-{
-	iV_FreeClut_PSX((CLUTLIST*)pData);
-}
-
-
-
-
-
-
-BOOL dataPSXPALLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	pal_SetgamePalette(pBuffer);		// in display.c ... sets gamePalette global
-	
-	*ppData=0;
-	return(TRUE);
-}
-
-
-
-BOOL dataPSXTILLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	DumpVRAM();
-	InstallTerrainGraphics(pBuffer,NULL);
-	DumpVRAM();
-	*ppData = 1;		// This must be a non-null value so that it will free up the tiles
-
-	return(TRUE);
-
-}
-
-
-// format in the file MUST be "vabname"   - with double quotes ... and with the first quote must be the first entry
-BOOL dataPSXVAGLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-// This is now hard coded in stageTwoInitialise(); this routine shouldn't be called
-
-	assert(2+2==5);	 // not used anymore
-#if(0)
-#define MAXNAME (32)
-
-	UBYTE Filename[MAXNAME];
-	UDWORD i;		 
-
-	if (pBuffer[0]!=0x22)
-	{
-		DBPRINTF(("Bad format in PSXVAG load entry!\n"));
-		return(FALSE);
-		
-	}
-
-	for (i=0;i<MAXNAME;i++)
-	{
-		char Letter;
-
-		Letter=pBuffer[i+1];
-
-		if (Letter==0x22)
-		{
-			break;
-		}
-		Filename[i]=Letter;		
-	}
-	if (i>=MAXNAME)
-	{
-		DBPRINTF(("Bad format in PSXVAG load entry-1!\n"));
-		return(FALSE);
-	}
-	Filename[i]=0;
-
-	audio_UploadNewVab(Filename);		// load vab from special WDG
-
-	*ppData = NULL;
-	return(TRUE);
-#endif
-}
-
-
-BOOL dataXATracksLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if ((GetCurrentLanguage()==LANGUAGE_GERMAN) || (GetCurrentLanguage()==LANGUAGE_FRENCH))
-	{
-		*ppData=NULL;
-
-	}
-	else
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	return (TRUE);
-}
-
-BOOL dataXATracksLoad_ger(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if (GetCurrentLanguage()==LANGUAGE_GERMAN)
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return (TRUE);
-}
-
-BOOL dataXATracksLoad_fre(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if (GetCurrentLanguage()==LANGUAGE_FRENCH)
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return (TRUE);
-}
-
-
-
-BOOL dataXATracksRelease(void *pData)
-{
-	ResetXATracks();
-}
-/*
-BOOL dataPSXVAGLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	InitialiseVab(pBuffer);
-
-	*ppData = NULL;
-
-	return(TRUE);
-
-}
-*/
-
-
-
-BOOL dataPSXDUMMYLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-// This file is just a dummy file that is just included in the .WRF file so that it is included in the .WDG file
-// ... no processing is done to it
-	
-	*ppData = NULL;
-
-	return(TRUE);
-}
-
-
-
-#endif
-
 BOOL dataIMGLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   IMAGEFILE* ImageFile = iV_LoadImageFile(pBuffer, size);
@@ -1191,85 +918,10 @@ BOOL dataIMGLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
 void dataIMGRelease(void* pData) { iV_FreeImageFile(pData); }
 
-/* Load a PCX to an iSprite */
-//BOOL dataISpriteLoad(STRING *pFile, void **ppData)
-//{
-//	iPalette	sPal;
-//	iSprite		*psSprite;
-//
-//	psSprite = MALLOC(sizeof(iSprite));
-//	if (!psSprite)
-//	{
-//		return FALSE;
-//	}
-//
-//	if (!iV_PCXLoad(pFile, psSprite, sPal))
-//	{
-//		FREE(psSprite);
-//		return FALSE;
-//	}
-//
-//	*ppData = psSprite;
-//
-//	return TRUE;
-//}
-
 #define TEXTUREWIDTH (256)
 #define TEXTUREHEIGHT (256)
 
-#ifdef PSX
-
-//
-// Works on .TIM format files only !!!!!!! Uploads them using loadtexturepage in bitmap.c
-//
-//
-//
-BOOL bufferTexPageLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	UWORD Tpage;
-	UDWORD TextNum;
-	int TPageEntry;
-	iTexPage *TexPage;
-	int Mode;
-	RECT VramArea;
-
-	BOOL TextureLoaded;
-
-
-	TextNum=GetTextureNumber(GetLastResourceFilename());		// which texture number does this page use
-
-	TextureLoaded=FindTextureNumber(TextNum,&TPageEntry);
-
-	// If the texture is already loaded into vram ... then replace it at its current position
-	if (TextureLoaded==TRUE)
-	{
-		TexPage=&_TEX_PAGE[TPageEntry];
-		iV_ReLoadTexturePage_PSX(pBuffer,&TexPage->tex.VRAMpos,NULL);	// loads into a pre-defined location
-
-	}
-	else
-	{
-		iV_LoadTexturePage_PSX(pBuffer,&VramArea,&Mode,NULL);	// allocates and loads
-		GenerateTEXPAGE(GetLastResourceFilename(),&VramArea,Mode,0);	// in IVIS tex.c
-
-//		GenerateTEXPAGE(GetLastResourceFilename(),Tpage,0);	// in IVIS tex.c
-		// we need to update the texpage entry
-	}
-
-
-
-	DumpVRAM();
-
-	*ppData = NULL;	// No data needed to return
-	return(TRUE);
-
-}
-
-
-
-#else
 /* Load a texturepage into memory */
-// PC ONLY VERSION
 
 BOOL bufferTexPageLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
@@ -1391,8 +1043,6 @@ BOOL bufferTexPageLoadHardOnly(UBYTE* pBuffer, const UDWORD size, void** ppData)
   *ppData = NULL;
   return TRUE;
 }
-
-#endif
 
 /* Release an iSprite */
 void dataISpriteRelease(void* pData)
@@ -1533,149 +1183,9 @@ void dataStrResRelease(const void* pData)
   }
 }
 
-#ifdef PSX
-
-/* Load an anim file - uses sscanf's rather than parsing */
-BOOL dataAnimLoad2( UBYTE *pBuffer, UDWORD size, void **ppData )
-{
-	BASEANIM	*psAnim;
-
-	size;
-
-	if ( (psAnim = anim_LoadFromBuffer2( pBuffer, size )) == NULL ) 
-	{
-		return FALSE;
-	}
-
-	/* copy anim for return */
-	DBPRINTF(("dataAnimLoad2 - %p\n",psAnim));
-	*ppData = psAnim;
-
-
-
-	return TRUE;
-}
-
-
-
-/* Load an audio config file */
-BOOL dataAnimCfg2Load( UBYTE *pBuffer, UDWORD size, void **ppData )
-{
-	*ppData = NULL;
-
-	if ( anim_LoadCfg2( pBuffer, size ) == FALSE )
-	{
-		return FALSE;
-	}
-
-
-
-	return TRUE;
-}
-
-
-/* Load a binary string resource file (*.txr)  */
-// Use StrParse tool to create these files
-BOOL dataTxrResEngLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	SBYTE TextResourceID;	
-	if (GetCurrentLanguage()==LANGUAGE_ENGLISH)
-	{
-		DBPRINTF(("English text\n"));
-		TextResourceID= txrAdd( pBuffer, size);
-		*ppData = TextResourceID;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return TRUE;
-}
-void dataTxrResRelease(void *pData)
-{
-	txrRemove(pData);
-}
-
-
-/* Load a binary string resource file (*.txr)  */
-// Use StrParse tool to create these files
-BOOL dataTxrResFreLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	SBYTE TextResourceID;	
-	if (GetCurrentLanguage()==LANGUAGE_FRENCH)
-	{
-		TextResourceID= txrAdd( pBuffer, size);
-		*ppData = TextResourceID;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return TRUE;
-}
-
-
-/* Load a binary string resource file (*.txr)  */
-// Use StrParse tool to create these files
-BOOL dataTxrResSpaLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	SBYTE TextResourceID;	
-	if (GetCurrentLanguage()==LANGUAGE_SPANISH)
-	{
-		DBPRINTF(("Spanish text\n"));			
-			TextResourceID= txrAdd( pBuffer, size);
-		*ppData = TextResourceID;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return TRUE;
-}
-
-
-/* Load a binary string resource file (*.txr)  */
-// Use StrParse tool to create these files
-BOOL dataTxrResGerLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	SBYTE TextResourceID;
-	if (GetCurrentLanguage()==LANGUAGE_GERMAN)
-	{
-		TextResourceID= txrAdd( pBuffer, size);
-		*ppData = TextResourceID;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return TRUE;
-
-}
-
-
-/* Load a binary string resource file (*.txr)  */
-// Use StrParse tool to create these files
-BOOL dataTxrResItaLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	SBYTE TextResourceID;
-	if (GetCurrentLanguage()==LANGUAGE_ITALIAN)
-	{
-		TextResourceID= txrAdd( pBuffer, size);
-		*ppData = TextResourceID;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return TRUE;
-}
-
-
-#endif
-
 /* Load a script file */
 // All scripts, binary or otherwise are now passed through this routine
-BOOL dataScriptLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
+BOOL dataScriptLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   SCRIPT_CODE* psProg = NULL;
   BLOCK_HEAP* psHeap;
@@ -1683,26 +1193,6 @@ BOOL dataScriptLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 
 #ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_SCRIPT);
-#endif
-
-#ifdef LOADCOMPILEDSCRIPTS
-	// Check for binary version of script
-	if (*(UDWORD *)pBuffer=='edoc')
-	{
-#ifdef _DEBUG
-		DBPRINTF(("COMPILED SCRIPT FOUND\n"));
-#endif
-		return(dataBinaryScriptLoad(pBuffer,size,ppData));
-	}
-#ifdef NOSCRIPT
-	else
-	{
-		// We have found a non-binary script file ... most likely a text file!!! 
-		DBPRINTF(("BAD SCRIPT!\n"));
-		return FALSE;
-	}
-#endif
-
 #endif
 
 #ifndef NOSCRIPT
@@ -1731,9 +1221,7 @@ BOOL dataScriptLoadVals(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   *ppData = NULL;
 
-#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_SCRIPTVAL);
-#endif
 
   // don't load anything if a saved game is being loaded
   if (saveFlag)
@@ -1743,9 +1231,6 @@ BOOL dataScriptLoadVals(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
   if (!scrvLoad(pBuffer, size))
     return FALSE;
-#ifdef SAVECOMPILEDSCRIPTS
-  //	scriptSaveCompiledVals();	
-#endif
 
   *ppData = NULL;
   return TRUE;
@@ -1774,7 +1259,7 @@ BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
 // this is also defined in frameresource.c - needs moving to a .h file
 typedef struct
 {
-  STRING* aType;				// points to the string defining the type (e.g. SCRIPT) - NULL indicates end of list
+  const char* aType;				// points to the string defining the type (e.g. SCRIPT) - NULL indicates end of list
   RES_BUFFERLOAD buffLoad;	// routine to process the data for this type 
   RES_FREE release;			// routine to release the data (NULL indicates none)
   void* ResourceData;			// Linked list of data - set to null initially
@@ -1789,7 +1274,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"SSENSOR", bufferSSENSORLoad, NULL},
   {"SECM", bufferSECMLoad, NULL},
   {"SREPAIR", bufferSREPAIRLoad, NULL},
-  //{"SPROGRAM", bufferSPROGRAMLoad, NULL},
   {"SCONSTR", bufferSCONSTRLoad, NULL},
   {"SPROPTYPES", bufferSPROPTYPESLoad, NULL},
   {"SPROPSND", bufferSPROPSNDLoad, NULL},
@@ -1800,7 +1284,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"SWEAPMOD", bufferSWEAPMODLoad, NULL},
   {"STEMPL", bufferSTEMPLLoad, dataSTEMPLRelease},	//template and associated files
   {"STEMPWEAP", bufferSTEMPWEAPLoad, NULL},
-  //{"STEMPPROG", bufferSTEMPPROGLoad, NULL},
   {"SSTRUCT", bufferSSTRUCTLoad, dataSSTRUCTRelease},		//structure stats and associated files
   {"SSTRFUNC", bufferSSTRFUNCLoad, NULL},
   {"SSTRWEAP", bufferSSTRWEAPLoad, NULL},
@@ -1820,47 +1303,12 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"SCRIPTVAL", dataScriptLoadVals, NULL},
   {"STR_RES", dataStrResLoad, dataStrResRelease},
   {"IMGPAGE", dataIMGPAGELoad, dataIMGPAGERelease},
-#ifdef PSX
-	{"IMGCLUT",dataIMGCLUTLoad, dataIMGCLUTRelease},
-	{"IMGCLUTHB",dataIMGCLUTHBLoad, dataIMGCLUTHBRelease},
-	{"PSXPAL",dataPSXPALLoad, NULL},
-	{"PSXTIL",dataPSXTILLoad, RemoveTerrainGraphics},
-	{"PSXDUMMY",dataPSXDUMMYLoad, NULL},
-	{"PSXVAG",dataPSXVAGLoad, NULL},
-//	{"TXR_RES", dataTxrResLoad, dataTxrResRelease},		 // now language dependent
-
-	{"TXR_RES_ENG", dataTxrResEngLoad, dataTxrResRelease},
-	{"TXR_RES_FRE", dataTxrResFreLoad, dataTxrResRelease},
-	{"TXR_RES_SPA", dataTxrResSpaLoad, dataTxrResRelease},
-	{"TXR_RES_GER", dataTxrResGerLoad, dataTxrResRelease},
-	{"TXR_RES_ITA", dataTxrResItaLoad, dataTxrResRelease},
-
-
-
-
-	{"AN2", dataAnimLoad2, dataAnimRelease},
-	{"ANIMCFG2", dataAnimCfg2Load, NULL},
-	{"XATRACKS",dataXATracksLoad,dataXATracksRelease},
-
-	{"XATRACKS_GER",dataXATracksLoad_ger,dataXATracksRelease},
-	{"XATRACKS_FRE",dataXATracksLoad_fre,dataXATracksRelease},
-
-#else
-  {
-    "TERTILES",
-    dataTERTILESLoad,
-    dataTERTILESRelease
-  },	// freed by 3d shutdow},// Tertiles Files. This version used when running with software renderer.
-  {
-    "HWTERTILES",
-    dataHWTERTILESLoad,
-    dataHWTERTILESRelease
-  },	// freed by 3d shutdow},// Tertiles Files. This version used when running with hardware renderer.
+  {"TERTILES", dataTERTILESLoad, dataTERTILESRelease},
+  {"HWTERTILES", dataHWTERTILESLoad, dataHWTERTILESRelease},
   {"AUDIOCFG", dataAudioCfgLoad, NULL},
   {"WAV", dataAudioLoad, dataAudioRelease},
   {"ANI", dataAnimLoad, dataAnimRelease},
   {"ANIMCFG", dataAnimCfgLoad, NULL},
-#endif
   {"IMG", dataIMGLoad, dataIMGRelease},
   {"TEXPAGE", bufferTexPageLoad, dataTexPageRelease},
   {"IMD", dataIMDBufferLoad, (RES_FREE)iV_IMDRelease},
@@ -1870,10 +1318,6 @@ static RES_TYPE_MIN ResourceTypes[] = {
 /* Pass all the data loading functions to the framework library */
 BOOL dataInitLoadFuncs(void)
 {
-#ifdef _WIN32
-
-  //	UDWORD	i;
-
   // init the cheat system;
   resetCheatHash();
 
@@ -1893,13 +1337,6 @@ BOOL dataInitLoadFuncs(void)
   // Now add the only file load left!
   if (!resAddFileLoad("SAVEGAME", dataSaveGameLoad, NULL))
     return FALSE;
-
-#else
-// On the playstation we just process the whole list ... we don't allocate them individually
-
-	resDefineLoadFuncTable(ResourceTypes);
-
-#endif
 
   return TRUE;
 }

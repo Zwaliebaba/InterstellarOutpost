@@ -87,10 +87,10 @@ extern void resReleaseBlockData(SDWORD blockID);
 extern void resReleaseAllData(void);
 
 /* Add a buffer load and release function for a file type */
-extern BOOL resAddBufferLoad(STRING* pType, RES_BUFFERLOAD buffLoad, RES_FREE release);
+extern BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release);
 
 /* Add a file name load and release function for a file type */
-extern BOOL resAddFileLoad(STRING* pType, RES_FILELOAD fileLoad, RES_FREE release);
+extern BOOL resAddFileLoad(char* pType, RES_FILELOAD fileLoad, RES_FREE release);
 
 /* Call the load function for a file */
 extern BOOL resLoadFile(STRING* pType, STRING* pFile);

@@ -50,7 +50,7 @@ typedef struct _view_research
 											count - NOT used on PC*/
 } VIEW_RESEARCH;
 
-typedef struct _seq_display
+typedef struct SEQ_DISPLAY
 {
 	STRING		sequenceName[MAX_STR_LENGTH];
 
@@ -58,20 +58,15 @@ typedef struct _seq_display
 	UBYTE		numText;		//the number of textmessages associated with 
 								//this sequence
 	STRING		**ppTextMsg;	//Pointer to text messages - if any
-	STRING		*pAudio;		/*name of audio track to play (for this seq)*/
-	UWORD		numFrames;		/* On PSX if type is VIEW_RPL then 
-								this is used as a number_of_frames_in_the_stream
-								count - NOT used on PC*/
+	char		*pAudio;		/*name of audio track to play (for this seq)*/
+	UWORD		numFrames;		
 } SEQ_DISPLAY;
 
 //info required to view a flic in Intelligence Screen
-typedef struct _view_replay
+typedef struct VIEW_REPLAY
 {
 	UBYTE		numSeq;
 	SEQ_DISPLAY *pSeqList;
-	//STRING		**ppSeqName;
-	//UBYTE		numText;	//the number of textmessages associated with this sequence
-	//STRING		**ppTextMsg;	//Pointer to text messages - if any
 } VIEW_REPLAY;
 
 // info required to view a proximity message

@@ -151,8 +151,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
 {
   char buffer[MAX_FILE_PATH], texType[MAX_FILE_PATH], ch; //, *str;
   int cnt, i, nlevels, ptype, pwidth, pheight, texpage;
-  iIMDShape *s, *psShape;
-  BOOL bColourKey = TRUE;
+  iIMDShape *s;
   BOOL bTextured = FALSE;
 #ifdef BSPIMD
   UDWORD level;
@@ -168,6 +167,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
     assert(2+2==5);		// always fail
     return NULL;
   }
+  *ppFileData += cnt;
 
   if ((strcmp(IMD_NAME, buffer) != 0) && (strcmp(PIE_NAME, buffer) != 0))
   {
@@ -188,6 +188,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
     iV_Error(0xff, "(IMDLoad) file corrupt -B");
     return NULL;
   }
+  *ppFileData += cnt;
 
   texpage = -1;
 
@@ -201,7 +202,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
         iV_Error(0xff, "(IMDLoad) file corrupt -C");
         return NULL;
       }
-      ppFileData += cnt;
+      *ppFileData += cnt;
 
       if (strcmp(buffer, "TEXTURE") != 0)
       {
@@ -217,7 +218,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
         iV_Error(0xff, "(IMDLoad) file corrupt -D");
         return NULL;
       }
-      ppFileData += cnt;
+      *ppFileData += cnt;
 
       if (strcmp(buffer, "TEXTURE") == 0)
       {
@@ -231,7 +232,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
           iV_Error(0xff, "(IMDLoad) file corrupt -E");
           return NULL;
         }
-        ppFileData += cnt;
+        *ppFileData += cnt;
 
         if (strcmp(texType, "pcx") != 0)
         {
@@ -248,7 +249,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
           iV_Error(0xff, "(IMDLoad) file corrupt -G");
           return NULL;
         }
-        ppFileData += cnt;
+        *ppFileData += cnt;
 
         bTextured = TRUE;
       }
@@ -259,7 +260,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
           iV_Error(0xff, "(IMDLoad) file corrupt -H");
           return NULL;
         }
-        ppFileData += cnt;
+        *ppFileData += cnt;
       }
       else
       {
@@ -268,8 +269,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
       }
     }
 
-#ifdef _WIN32
-#ifndef PIETOOL		// The BSP tool should not reduce the texture page name down (please)
     // Super scrummy hack to reduce texture page names down to the page id
     if (bTextured)
     {
@@ -284,33 +283,6 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
         texfile[i] = 0;
       }
     }
-#endif
-#endif
-
-#ifdef PRE_LEVEL_TEXTURELOAD
-		if (bTextured)
-		{
-			texpage = iV_TexLoadNew(IMDpath,texfile,ptype,palkeep,FALSE);
-			if (texpage < 0) 
-			{
-				texpage = iV_TexLoadNew(PCXpath,texfile,ptype,palkeep,FALSE);
-			}
-			if (texpage < 0) 
-			{
-#ifdef ALLOW_NONTEXTURED
-				TESTDEBUG=TRUE;
-				texpage=-1;
-#else
-				iV_Error(0xff,"(IMDLoad) could not load/alloc tex page %s or %s/%s",IMDpath,PCXpath,texfile);
-				return NULL;
-#endif
-			}
-		}
-		else
-		{
-			texpage = -1;
-		}
-#endif
   }
 
   if (sscanf(*ppFileData, "%s %d%n", buffer, &nlevels, &cnt) != 2)
@@ -318,7 +290,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
     iV_Error(0xff, "(IMDLoad) file corrupt -I");
     return NULL;
   }
-  ppFileData += cnt;
+  *ppFileData += cnt;
 
   if (strcmp(buffer, "LEVELS") != 0)
   {
@@ -326,21 +298,19 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
     return NULL;
   }
 
-#ifdef BSPIMD
   // if we might have BSP then we need to preread the LEVEL directive
   if (sscanf(*ppFileData, "%s %d%n", buffer, &level, &cnt) != 2)
   {
     iV_Error(0xff, "(_load_level) file corrupt -J");
     return NULL;
   }
-  ppFileData += cnt;
+  *ppFileData += cnt;
 
   if (strcmp(buffer, "LEVEL") != 0)
   {
     iV_Error(0xff, "(_load_level) expecting 'LEVEL' directive");
     return NULL;
   }
-#endif
 
   s = _imd_load_level(ppFileData, FileDataEnd, nlevels, texpage);
 
@@ -348,11 +318,10 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
   // load texture page if specified
   if ((s != NULL) && (_IMD_FLAGS & iV_IMD_XTEX))
   {
-#ifdef _WIN32
-    bColourKey = TRUE;// CheckColourKey( s );//TRUE not the only imd using this texture
-#endif
     if (bTextured)
     {
+      BOOL bColourKey = TRUE;
+
       /* Note call to new texture page loader that doesn't actually load!!!!!!!!!! */
       texpage = iV_TexLoadNew(IMDpath, texfile, ptype, palkeep, bColourKey);
       if (texpage < 0)
@@ -367,7 +336,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
     else
       texpage = -1;
     /* assign tex page to levels */
-    psShape = s;
+    iIMDShape* psShape = s;
     while (psShape != NULL)
     {
       psShape->texpage = texpage;
@@ -428,7 +397,7 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
         if (sscanf(*ppFileData, "%x %d%n", &flags, &npnts, &cnt) != 2)
           iV_Error(0xff, "(_load_polys) [poly %d] error loading flags and npoints", i);
 
-        ppFileData += cnt;
+        *ppFileData += cnt;
 
         poly->flags = flags;
 
@@ -461,7 +430,7 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
             iV_Error(0xff, "(_load_polys) [poly %d] error reading poly indices", i);
             return FALSE;
           }
-          ppFileData += cnt;
+          *ppFileData += cnt;
 
           poly->pindex[j] = vertexTable[NewID];
         }
@@ -509,7 +478,7 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
           iV_Error(0xff, "(_load_polys) [poly %d] error reading texanim data", i);
           return FALSE;
         }
-        ppFileData += cnt;
+        *ppFileData += cnt;
 
 #ifndef PIEPSX   // was #ifdef _WIN32
         ASSERT((tWidth>0, "_imd_load_polys: texture width = %i", tWidth));
@@ -547,7 +516,7 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
             iV_Error(0xff, "(_load_polys) [poly %d] error reading tex outline", i);
             return FALSE;
           }
-          ppFileData += cnt;
+          *ppFileData += cnt;
 
           poly->vrt[j].u = VertexU;
           poly->vrt[j].v = VertexV;
@@ -606,7 +575,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
       iV_Error(0xff, "(_load_bsp) - needed a left node!");
       return FALSE;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     psNode->link[LEFT] = (PSBSPTREENODE)NodeID;	// This could be -1 indicating an empty node 
 
@@ -618,7 +587,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
         iV_Error(0xff, "(_load_bsp) - needed a polygon number");
         return FALSE;
       }
-      ppFileData += cnt;
+      *ppFileData += cnt;
 
       if (PolygonID == -1)
         break;
@@ -658,7 +627,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
         iV_Error(0xff, "(_load_bsp) - needed a polygon number");
         return FALSE;
       }
-      ppFileData += cnt;
+      *ppFileData += cnt;
 
       if (PolygonID == -1)
         break;
@@ -682,7 +651,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
       iV_Error(0xff, "(_load_bsp) - needed a right node!");
       return FALSE;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     psNode->link[RIGHT] = (PSBSPTREENODE)NodeID;	// This could be -1 indicating an empty node 
   }
@@ -736,7 +705,7 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
       iV_Error(0xff, "(_load_points) file corrupt -K");
       return FALSE;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     //check for duplicate points
     int match = -1;
@@ -1034,7 +1003,7 @@ static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDSh
       iV_Error(0xff, "(_load_connectors) file corrupt -M");
       return FALSE;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     p->x = newX;
     p->y = newY;
@@ -1090,7 +1059,7 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
       iV_Error(0xff, "(_load_level) file corrupt");
       return NULL;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     // load texture anims if specified
 
@@ -1119,7 +1088,7 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
       iV_Error(0xff, "(_load_level) file corrupt");
       return NULL;
     }
-    ppFileData += cnt;
+    *ppFileData += cnt;
 
     s->npolys = npolys;
 
@@ -1158,7 +1127,7 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
           OptionalsCompleted = TRUE;
           break;
         }
-        ppFileData += cnt;
+        *ppFileData += cnt;
 
         // check for next level ... or might be a BSP      - This should handle an imd if it has a BSP tree attached to it
         // might be "BSP" or "LEVEL"

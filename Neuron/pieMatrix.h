@@ -19,11 +19,6 @@
 
 typedef struct {SDWORD a, b, c,  d, e, f,  g, h, i,  j, k, l;} SDMATRIX;
 
-/***************************************************************************/
-/*
- *	Global Variables
- */
-/***************************************************************************/
 
 extern SDMATRIX *psMatrix;
 extern SDWORD	aSinTable[];

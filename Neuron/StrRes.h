@@ -41,7 +41,7 @@ extern void strresDestroy(STR_RES *psRes);
 /* Release the id strings, but not the strings themselves,
  * (they can be accessed only by id number).
  */
-extern void strresReleaseIDStrings(STR_RES *psRes);
+extern void strresReleaseIDStrings(const STR_RES *psRes);
 
 /* Load a list of string ID's from a memory buffer
  * id == 0 should be a default string which is returned if the
@@ -50,23 +50,23 @@ extern void strresReleaseIDStrings(STR_RES *psRes);
 extern BOOL strresLoadFixedID(STR_RES *psRes, STR_ID *psID, UDWORD numID);
 
 /* Return the ID number for an ID string */
-extern BOOL strresGetIDNum(STR_RES *psRes, STRING *pIDStr, UDWORD *pIDNum);
+extern BOOL strresGetIDNum(const STR_RES *psRes, STRING *pIDStr, UDWORD *pIDNum);
 
 /* Return the stored ID string that matches the string passed in */
-extern BOOL strresGetIDString(STR_RES *psRes, STRING *pIDStr, STRING **ppStoredID);
+extern BOOL strresGetIDString(const STR_RES *psRes, STRING *pIDStr, STRING **ppStoredID);
 
 /* Get the string from an ID number */
-extern STRING *strresGetString(STR_RES *psRes, UDWORD id);
+extern STRING *strresGetString(const STR_RES *psRes, UDWORD id);
 
 /* Load a string resource file */
 extern BOOL strresLoad(STR_RES *psRes, UBYTE *pData, UDWORD size);
 
 /* Return the the length of a STRING */
-extern UDWORD stringLen(STRING *pStr);
+extern UDWORD stringLen(const STRING *pStr);
 
 /* Copy a STRING */
-extern void stringCpy(STRING *pDest, STRING *pSrc);
+extern void stringCpy(STRING *pDest, const STRING *pSrc);
 
 /* Get the ID number for a string*/
-extern UDWORD strresGetIDfromString(STR_RES *psRes, STRING *pString);
+extern UDWORD strresGetIDfromString(const STR_RES *psRes, const STRING *pString);
 
