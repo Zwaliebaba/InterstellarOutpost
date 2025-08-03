@@ -5697,8 +5697,7 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
   iVector each;
   iVector null, vec;
   UDWORD specular;
-  UDWORD trans;
-  //SDWORD	centreX,centreZ;
+  UDWORD trans = 0;
 
   null.x = null.y = null.z = 0;
   each.x = psDroid->x;
@@ -5728,14 +5727,7 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
   if (ONEINEIGHT)
   {
     effectSetSize(30);
-    //	 	if(rand()%2)
-    //		{
     addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_PLASMA), 0);
-    //		}
-    //		else
-    //		{
-    //			addEffect(&each,EFFECT_SMOKE,SMOKE_TYPE_DRIFTING,FALSE,NULL,0);
-    //		}
   }
 
   vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
@@ -5771,44 +5763,16 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
   UDWORD pt3Z = pie_RotProj(&null, &pt3);
   pie_MatEnd();
 
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-
-  //	colour = lightDoFogAndIllumination(255,centreX - psDroid->x, centreZ - psDroid->z,&specular);
-  //	   rx-tileXYZ.x,rz - ((i-terrainMidY)<<TILE_SHIFT),&specular);
-
   // set the colour
   UDWORD colour = UBYTE_MAX;
   colour = lightDoFogAndIllumination(colour, getCentreX() - psDroid->x, getCentreZ() - psDroid->y, &specular);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (war_GetFog())
-    {
-      trans = colour >> 24;//alpha 
-      trans &= 0xff;
-      trans = UBYTE_MAX - trans;
-    }
-    else
-      trans = colour & 0xff;
-    trans >>= 1;//divide by 2
-    if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
-      colour = 0x00ff0000;//red
-    else
-      colour = 0x000000ff;//blue
-    pts[0].light.argb = 0x00000000;
-    pts[1].light.argb = 0x00000000;
-    pts[2].light.argb = 0x00000000;
-  }
-  else
-  {
-    colour &= 0xff;
-    if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
-      colour <<= 16;//red
-    pts[0].light.argb = 0xff000000;
-    pts[1].light.argb = 0xff000000;
-    pts[2].light.argb = 0xff000000;
-  }
+  colour &= 0xff;
+  if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
+    colour <<= 16;//red
+  pts[0].light.argb = 0xff000000;
+  pts[1].light.argb = 0xff000000;
+  pts[2].light.argb = 0xff000000;
 
   pts[0].sx = pt1.x;
   pts[0].sy = pt1.y;
@@ -5836,60 +5800,5 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
     < DISP_WIDTH) AND (pts[1].sy > 0 AND pts[1].sy < DISP_HEIGHT)) OR ((pts[2].sx > 0 AND pts[2].sx < DISP_WIDTH) AND (pts[2].sy > 0
     AND pts[2].sy < DISP_HEIGHT)))
     pie_TransColouredTriangle((PIEVERTEX*)&pts, colour, trans);
-
-  /*
-  
-    pts[0].sx = psDroid->x;
-    pts[0].sy = psDroid->z + 24;
-    pts[0].sz = psDroid->y;
-  
-    pointIndex = rand()%(psStructure->sDisplay.imd->npoints-1);
-    point = &(psStructure->sDisplay.imd->points[pointIndex]);
-  
-    pts[1].sx = psStructure->x + point->x;
-    realY = MAKEINT((structHeightScale(psStructure) * point->y));
-    pts[1].sy = psStructure->z + realY;
-    pts[1].sz = psStructure->y - point->z;
-  
-    pointIndex = rand()%(psStructure->sDisplay.imd->npoints-1);
-    point = &(psStructure->sDisplay.imd->points[pointIndex]);
-  
-    pts[2].sx = psStructure->x + point->x;
-    realY = MAKEINT((structHeightScale(psStructure) * point->y));
-    pts[2].sy = psStructure->z + realY;
-    pts[2].sz = psStructure->y - point->z;
-  
-    pie_TransColouredTriangle((PIEVERTEX*)&pts,0x00ff0000,128);
-  
-  //	draw3dLine(&src,&dest,COL_WHITE);
-  
-  //	if(rand()%5==1)
-  //	{	
-  //		effectGiveAuxVar(50);
-  //		addEffect(&dest,EFFECT_EXPLOSION,EXPLOSION_TYPE_LASER,FALSE,NULL,0);
-  //	}
-    point = &(psStructure->sDisplay.imd->points[pointIndex+1]);
-  
-    src.x = psStructure->x + point->x;
-    realY = MAKEINT((structHeightScale(psStructure) * point->y));
-    src.y = psStructure->z + realY;
-    src.z = psStructure->y - point->z;
-    draw3dLine(&src,&dest,COL_GREEN);
-    */
 }
 
-/*
-UDWORD	getSelectionBoxSize( void )
-{
-FRACT	mul;
-UDWORD	dif;
-UDWORD	step;
-UDWORD	min;
-UDWORD	final;
-
-	dif = DISTANCE - MINDISTANCE;
-	step = distance - MINDISTANCE;
-
-	mul = MAKEFRACT(step)/MAKEFRACT(dif);
-}
-*/

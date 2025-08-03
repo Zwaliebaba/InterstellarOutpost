@@ -1,13 +1,4 @@
 #include "pch.h"
-
-#pragma warning (disable : 4201 4214 4115 4514)
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#include <windows.h>
-#include <ddraw.h>
-#pragma warning (default : 4201 4214 4115)
-
-#include "Frame.h"
 #include "Frameint.h"
 
 /* Control Whether the back buffer is in system memory for full screen */
@@ -72,9 +63,6 @@ DDPIXELFORMAT		sBackBufferPixelFormat;
 
 /* Window's Pixel format */
 DDPIXELFORMAT		sWinPixelFormat;
-
-/* The size of the windows display mode */
-//static UDWORD		winDispWidth, winDispHeight;
 
 // The current flip state
 FLIP_STATE	screenFlipState;
@@ -1603,11 +1591,9 @@ clipped: ;
 		}
 		(void)SetRect(&sDestRect, sWinOrigin.x, sWinOrigin.y,
 				sWinOrigin.x+screenWidth, sWinOrigin.y+screenHeight);
-//		(void)SetRect(&sDestRect, 0,0,100,100);
 
 		/* Then blt to those coords */
 		(void)SetRect(&sSrcRect, 0,0, screenWidth, screenHeight);
-//		(void)SetRect(&sSrcRect, 0,0, 100, 100);
 		ddrval = psFront->lpVtbl->Blt(
 							psFront, &sDestRect,
 							psBack, &sSrcRect,
@@ -1645,14 +1631,7 @@ clipped: ;
 							psFront, &sSrcRect,
 							psBack, &sSrcRect,
 							DDBLT_WAIT, NULL);
-/*		if (ddrval == DDERR_WASSTILLDRAWING)
-		{
-			// Couldn't do an async blit so we'll have to wait for it to finish
-			ddrval = psFront->lpVtbl->Blt(
-								psFront, &sSrcRect,
-								psBack, &sSrcRect,
-								DDBLT_WAIT, NULL);
-		}*/
+
 		if (ddrval != DD_OK)
 		{
 			DBERROR(("Page flip (blit) failed:\n%s",
@@ -1740,7 +1719,7 @@ clipped: ;
 		case 24:
 		case 32:
 		default:
-			DBPRINTF(("BackDrop not implemented for this bit depth"));
+			DBPRINTF(("BackDrop not implemented for this bit depth\n"));
 			break;
 		}
 
