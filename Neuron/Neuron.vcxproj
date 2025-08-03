@@ -29,7 +29,6 @@
     <ClCompile Include="Bug.c" />
     <ClCompile Include="Button.c" />
     <ClCompile Include="CodePrint.c" />
-    <ClCompile Include="Cursor.c" />
     <ClCompile Include="d3dmode.c" />
     <ClCompile Include="d3drender.c" />
     <ClCompile Include="Dderror.c" />
@@ -81,8 +80,6 @@
     <ClCompile Include="piePalette.c" />
     <ClCompile Include="pieState.c" />
     <ClCompile Include="pieTexture.c" />
-    <ClCompile Include="pqueue.c" />
-    <ClCompile Include="ptrlist.c" />
     <ClCompile Include="qstrack.c" />
     <ClCompile Include="rendfunc.c" />
     <ClCompile Include="rendmode.c" />
@@ -126,7 +123,6 @@
     <ClInclude Include="bug.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
-    <ClInclude Include="Cursor.h" />
     <ClInclude Include="d3dmode.h" />
     <ClInclude Include="d3drender.h" />
     <ClInclude Include="Dderror.h" />
@@ -184,9 +180,7 @@
     <ClInclude Include="pieState.h" />
     <ClInclude Include="pieTexture.h" />
     <ClInclude Include="pieTypes.h" />
-    <ClInclude Include="pqueue.h" />
     <ClInclude Include="priority.h" />
-    <ClInclude Include="ptrlist.h" />
     <ClInclude Include="QMIXER.H" />
     <ClInclude Include="rendfunc.h" />
     <ClInclude Include="rendmode.h" />

@@ -28,7 +28,6 @@
     <ClCompile Include="Atmos.c" />
     <ClCompile Include="aud.c" />
     <ClCompile Include="audio_id.c" />
-    <ClCompile Include="Bridge.c" />
     <ClCompile Include="bucket3d.c" />
     <ClCompile Include="cdaudio.c" />
     <ClCompile Include="CDSpan.c" />
@@ -103,7 +102,6 @@
     <ClCompile Include="Objects.c" />
     <ClCompile Include="ObjMem.c" />
     <ClCompile Include="oPrint.c" />
-    <ClCompile Include="OptimisePath.c" />
     <ClCompile Include="Order.c" />
     <ClCompile Include="pch.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -177,7 +175,6 @@
     <ClInclude Include="Atmos.h" />
     <ClInclude Include="audio_id.h" />
     <ClInclude Include="BaseObj.h" />
-    <ClInclude Include="Bridge.h" />
     <ClInclude Include="bucket3d.h" />
     <ClInclude Include="BuildPos.h" />
     <ClInclude Include="Bullet.h" />
@@ -269,7 +266,6 @@
     <ClInclude Include="Objects.h" />
     <ClInclude Include="ObjMem.h" />
     <ClInclude Include="oprint.h" />
-    <ClInclude Include="OptimisePath.h" />
     <ClInclude Include="Order.h" />
     <ClInclude Include="orderdef.h" />
     <ClInclude Include="pch.h" />

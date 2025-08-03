@@ -709,9 +709,9 @@ int seq_ClearMovie(void)
 	Streamer_ShutDownSound(	&shandle );
 	Streamer_ShutDownVideo(	&vhandle );
 	Streamer_ShutDownMovie(	&mhandle );
-	shandle == NULL;
-	vhandle == NULL;
-	mhandle == NULL;
+	shandle = NULL;
+	vhandle = NULL;
+	mhandle = NULL;
 	return TRUE;
 }
 

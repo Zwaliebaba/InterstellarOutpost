@@ -12,7 +12,7 @@ extern VOID		addMultiRequest(STRING *ToFind, UDWORD id,UBYTE mapCam);
 extern BOOL		multiRequestUp;
 extern W_SCREEN *psRScreen;			// requester stuff.
 extern BOOL		runMultiRequester(UDWORD id,UDWORD *contextmode, STRING *chosen,UDWORD *chosenValue);
-extern void		displayRequestOption(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
+extern void		displayRequestOption(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD *pColours);
 
 // multimenu
 extern VOID		intProcessMultiMenu		(UDWORD id);

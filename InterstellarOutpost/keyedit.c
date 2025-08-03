@@ -22,8 +22,6 @@
 #include "IntDisplay.h"
 #include "Audio_id.h"
 
-// ////////////////////////////////////////////////////////////////////////////
-// defines
 
 #define KM_FORM				10200
 #define	KM_FORM_TABS		10201

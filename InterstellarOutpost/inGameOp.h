@@ -16,8 +16,6 @@ extern BOOL	ClosingInGameOp;
 extern BOOL	InGameOpUp;
 extern BOOL	bSubtitles;
 
-// ////////////////////////////////////////////////////////////////////////////
-// defines
 
 // the screen itself.
 #define INTINGAMEOP				10500

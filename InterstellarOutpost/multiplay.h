@@ -126,8 +126,6 @@ extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
 extern BOOL openchannels[MAX_PLAYERS];
 extern UBYTE bDisplayMultiJoiningStatus;	// draw load progress?
 
-// ////////////////////////////////////////////////////////////////////////////
-// defines
 
 // permissable bitrates for connection types. NOTE MUST DIFFER!
 #define DEFAULTBYTESPERSEC		1000		// 1   Ks-1

@@ -31,8 +31,6 @@
 extern IMAGEFILE* FrontImages;
 extern CURSORSNAP InterfaceSnap;
 
-// ////////////////////////////////////////////////////////////////////////////
-// defines
 #define	IDLIMITS				22000
 #define IDLIMITS_RETURN			(IDLIMITS+1)
 #define IDLIMITS_OK				(IDLIMITS+2)

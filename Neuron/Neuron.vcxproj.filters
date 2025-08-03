@@ -213,16 +213,7 @@
     <ClCompile Include="parser_y.c">
       <Filter>Gamelib</Filter>
     </ClCompile>
-    <ClCompile Include="pqueue.c">
-      <Filter>Gamelib</Filter>
-    </ClCompile>
-    <ClCompile Include="ptrlist.c">
-      <Filter>Gamelib</Filter>
-    </ClCompile>
     <ClCompile Include="Block.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Cursor.c">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Dderror.c">
@@ -510,19 +501,10 @@
     <ClInclude Include="parser_y.h">
       <Filter>Gamelib</Filter>
     </ClInclude>
-    <ClInclude Include="pqueue.h">
-      <Filter>Gamelib</Filter>
-    </ClInclude>
     <ClInclude Include="priority.h">
       <Filter>Gamelib</Filter>
     </ClInclude>
-    <ClInclude Include="ptrlist.h">
-      <Filter>Gamelib</Filter>
-    </ClInclude>
     <ClInclude Include="Block.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Cursor.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="Dderror.h">
