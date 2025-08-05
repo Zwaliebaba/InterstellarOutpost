@@ -73,4 +73,3 @@ extern UDWORD	selectedPlayer;
 #endif
 
 #endif
-

@@ -51,18 +51,11 @@ extern void memFreeRelease(void* pMemToFree);
 /* Check a pointer refers to a valid block of memory */
 extern BOOL memPointerValid(void* pPtr, size_t Size);
 
-/* Report on currently allocated memory */
-extern void memMemoryReport(const STRING* pFileName);
-
-/* Display the memory treap */
-extern void memDisplayTreap(const STRING* pFileName);
-
 #if DEBUG_MALLOC
 #define _CRTDBG_MAP_ALLOC
-#include <crtdbg.h>
 
 #define MALLOC(size)		malloc(size)
-#define FREE(ptr)			free(ptr); (ptr) = NULL
+#define FREE(ptr)			free(ptr)
 #ifndef NO_PTRVALID
 #define PTRVALID(ptr, size)	memPointerValid(ptr, size)
 #else

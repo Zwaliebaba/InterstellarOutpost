@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "piePalette.h"
-#include "bug.h"
 #include "pieState.h"
 
 #define RED_CHROMATICITY	1
@@ -32,25 +31,20 @@ UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
 
 BOOL pal_Make16BitPalette(void)
 {
-  DDPIXELFORMAT* DDPixelFormat;
-  iColour* psPal;
-  UDWORD i;
-  UWORD alpha, red, green, blue;
   BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
-  ULONG mask;
 
   /*
   // Cannot convert iof not 16bit mode 
   */
 
-  DDPixelFormat = screenGetFrontBufferPixelFormat();
+  DDPIXELFORMAT* DDPixelFormat = screenGetFrontBufferPixelFormat();
 
   if (DDPixelFormat == NULL)
     return FALSE;
 
-  //	ASSERT((DDPixelFormat->dwRGBBitCount == 16, "make16BitPalette RGB bit count not 16"));
+  //	ASSERT_TEXT(DDPixelFormat->dwRGBBitCount == 16, "make16BitPalette RGB bit count not 16");
 
-  psPal = pie_GetGamePal();
+  iColour* psPal = pie_GetGamePal();
 
   /*
   // Cannot playback if not 16bit mode 
@@ -60,7 +54,7 @@ BOOL pal_Make16BitPalette(void)
     /*
     // Find out the RGB type of the surface and tell the codec...
     */
-    mask = DDPixelFormat->dwRGBAlphaBitMask;
+    ULONG mask = DDPixelFormat->dwRGBAlphaBitMask;
 
     if (mask != 0)
     {
@@ -134,14 +128,14 @@ BOOL pal_Make16BitPalette(void)
     bc = 5;
   }
 
-  alpha = 0;
+  UWORD alpha = 0;
 
-  for (i = 0; i < PALETTE_SIZE; i++)
+  for (UDWORD i = 0; i < PALETTE_SIZE; i++)
   {
     //alpha = 0 when i = 0
-    red = (UWORD)psPal[i].r;
-    green = (UWORD)psPal[i].g;
-    blue = (UWORD)psPal[i].b;
+    UWORD red = (UWORD)psPal[i].r;
+    UWORD green = (UWORD)psPal[i].g;
+    UWORD blue = (UWORD)psPal[i].b;
 
     alpha >>= (8 - ac);
     red >>= (8 - rc);
@@ -184,7 +178,7 @@ BOOL pal_AddNewPalette(iColour* pal)
     psGamePal = (iColour*)MALLOC(PALETTE_SIZE * sizeof(iColour));
     if (psGamePal == NULL)
     {
-      DBERROR(("pal_AddNewPalette - Out of memory"));
+      Fatal("pal_AddNewPalette - Out of memory");
       return FALSE;
     }
   }
@@ -193,7 +187,7 @@ BOOL pal_AddNewPalette(iColour* pal)
     psWinPal = (PALETTEENTRY*)MALLOC(PALETTE_SIZE * sizeof(PALETTEENTRY));
     if (psGamePal == NULL)
     {
-      DBERROR(("pal_AddNewPalette - Out of memory"));
+      Fatal("pal_AddNewPalette - Out of memory");
       return FALSE;
     }
   }
@@ -319,15 +313,14 @@ void pal_ShutDown(void)
 
 uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
 {
-  int c;
   int32 distance_r, distance_g, distance_b, squared_distance;
-  int32 best_colour, best_squared_distance;
+  int32 best_colour;
 
-  ASSERT((bPaletteInitialised,"pal_GetNearestColour, palette not initialised."));
+  ASSERT_TEXT(bPaletteInitialised, "pal_GetNearestColour, palette not initialised.");
 
-  best_squared_distance = 0x10000;
+  int32 best_squared_distance = 0x10000;
 
-  for (c = 0; c < PALETTE_SIZE; c++)
+  for (int c = 0; c < PALETTE_SIZE; c++)
   {
 #if(0)
 		distance_r = r - (int32) ((float) psGamePal[c].r * RED_CHROMATICITY);
@@ -355,16 +348,13 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
 #ifdef _WIN32
 void pie_BuildSoftwareTransparency(void)
 {
-  int i, j;
-  int red, green, blue;
-
-  for (i = 0; i < PALETTE_SIZE; i++)
+  for (int i = 0; i < PALETTE_SIZE; i++)
   {
-    for (j = 0; j < PALETTE_SIZE; j++)
+    for (int j = 0; j < PALETTE_SIZE; j++)
     {
-      red = (psGamePal[i].r + psGamePal[j].r) / 2;
-      green = (psGamePal[i].g + psGamePal[j].g) / 2;
-      blue = (psGamePal[i].b + psGamePal[j].b) / 2;
+      int red = (psGamePal[i].r + psGamePal[j].r) / 2;
+      int green = (psGamePal[i].g + psGamePal[j].g) / 2;
+      int blue = (psGamePal[i].b + psGamePal[j].b) / 2;
       transLookup[i][j] = pal_GetNearestColour(red, green, blue);
     }
   }
@@ -373,24 +363,19 @@ void pie_BuildSoftwareTransparency(void)
 
 void pal_BuildAdjustedShadeTable(void)
 {
-  float redFraction, greenFraction, blueFraction;
-  int seekRed, seekGreen, seekBlue;
-  int numColours;
-  int numShades;
+  ASSERT_TEXT(bPaletteInitialised, "pal_BuildAdjustedShadeTable, palette not initialised.");
 
-  ASSERT((bPaletteInitialised,"pal_BuildAdjustedShadeTable, palette not initialised."));
-
-  for (numColours = 0; numColours < 255; numColours++)
+  for (int numColours = 0; numColours < 255; numColours++)
   {
-    redFraction = (float)psGamePal[numColours].r / (float)16;
-    greenFraction = (float)psGamePal[numColours].g / (float)16;
-    blueFraction = (float)psGamePal[numColours].b / (float)16;
+    float redFraction = (float)psGamePal[numColours].r / (float)16;
+    float greenFraction = (float)psGamePal[numColours].g / (float)16;
+    float blueFraction = (float)psGamePal[numColours].b / (float)16;
 
-    for (numShades = COLOUR_BALANCE; numShades < 16 + COLOUR_BALANCE; numShades++)
+    for (int numShades = COLOUR_BALANCE; numShades < 16 + COLOUR_BALANCE; numShades++)
     {
-      seekRed = (int)((float)numShades * redFraction);
-      seekGreen = (int)((float)numShades * greenFraction);
-      seekBlue = (int)((float)numShades * blueFraction);
+      int seekRed = (int)((float)numShades * redFraction);
+      int seekGreen = (int)((float)numShades * greenFraction);
+      int seekBlue = (int)((float)numShades * blueFraction);
 
       if (seekRed > 255)
         seekRed = 255;
@@ -407,12 +392,12 @@ void pal_BuildAdjustedShadeTable(void)
 
 iColour* pie_GetGamePal(void)
 {
-  ASSERT((bPaletteInitialised,"pie_GetGamePal, palette not initialised"));
+  ASSERT_TEXT(bPaletteInitialised, "pie_GetGamePal, palette not initialised");
   return psGamePal;
 }
 
 PALETTEENTRY* pie_GetWinPal(void)
 {
-  ASSERT((bPaletteInitialised,"pie_GetWinPal, palette not initialised"));
+  ASSERT_TEXT(bPaletteInitialised, "pie_GetWinPal, palette not initialised");
   return psWinPal;
 }

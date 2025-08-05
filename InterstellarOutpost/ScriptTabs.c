@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "ScriptTabs.h"
-#include "Frame.h"
 #include "HCI.h"
-#include "Objects.h"
 #include "Order.h"
 #include "Script.h"
 #include "ScriptAI.h"

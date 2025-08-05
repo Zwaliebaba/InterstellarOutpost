@@ -1,19 +1,18 @@
 #include "pch.h"
 #include "WinMain.h"
 #include <direct.h>
+#include "Block.h"
 #include "Display.h"
-#include "Frame.h"
 #include "GTime.h"
 #include "Init.h"
 #include "Levels.h"
 #include "Loop.h"
 #include "MultiWDG.h"
 #include "Objects.h"
-#include "RendMode.h"
+#include "Screen.h"
 #include "Wrappers.h"
 #include "audio.h"
 #include "clParse.h"
-#include "config.h"
 #include "d3drender.h"
 #include "dx6texman.h"
 #include "frontend.h"
@@ -23,7 +22,9 @@
 #include "mixer.h"
 #include "multiplay.h"
 #include "netplay.h"
+#include "pieBlitFunc.h"
 #include "pieMode.h"
+#include "piePalette.h"
 #include "pieState.h"
 #include "research.h"
 #include "seqdisp.h"
@@ -137,15 +138,15 @@ init://jump here from the end if re_initialising
   }
 
   //load palette
-  iColour* psPaletteBuffer = (iColour*)MALLOC(256 * sizeof(iColour)+1);
+  iColour* psPaletteBuffer = (iColour*)MALLOC(256 * sizeof(iColour) + 1);
   if (psPaletteBuffer == NULL)
   {
-    DBERROR(("Out of memory"));
+    Fatal("Out of memory");
     return -1;
   }
   if (!loadFileToBuffer("palette.bin", (UBYTE*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
   {
-    DBERROR(("Couldn't load palette data"));
+    Fatal("Couldn't load palette data");
     return -1;
   }
   pal_AddNewPalette(psPaletteBuffer);
@@ -222,13 +223,13 @@ init://jump here from the end if re_initialising
         //after data is loaded check the research stats are valid
         if (!checkResearchStats())
         {
-          DBERROR(("Invalid Research Stats"));
+          Fatal("Invalid Research Stats");
           goto exit;
         }
         //and check the structure stats are valid
         if (!checkStructureStats())
         {
-          DBERROR(("Invalid Structure Stats"));
+          Fatal("Invalid Structure Stats");
           goto exit;
         }
 
@@ -236,15 +237,17 @@ init://jump here from the end if re_initialising
         gameInitialised = TRUE;
         screen_StopBackDrop();
         break;
-      case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
+      case GS_VIDEO_MODE:
+        Fatal("Video_mode no longer valid");
         if (introVideoControl == 0)
           videoInitialised = TRUE;
         break;
 
-      default: DBERROR(("Unknown game status on startup!"));
+      default:
+        Fatal("Unknown game status on startup!");
     }
 
-    DBPRINTF(("Entering main loop\n"));
+    DebugTrace("Entering main loop\n");
 
     Restart = FALSE;
     //firstTime = TRUE;
@@ -303,25 +306,29 @@ init://jump here from the end if re_initialising
             {
               switch (titleLoop())
               {
-                case TITLECODE_QUITGAME: DBPRINTF(("TITLECODE_QUITGAME\n"));
+                case TITLECODE_QUITGAME:
+                  DebugTrace("TITLECODE_QUITGAME\n");
                   Restart = TRUE;
                   quit = TRUE;
                   break;
 
                 //						case TITLECODE_ATTRACT:
-                //							DBPRINTF(("TITLECODE_ATTRACT\n"));
+                //							DebugTrace("TITLECODE_ATTRACT\n");
                 //							break;
 
-                case TITLECODE_SAVEGAMELOAD: DBPRINTF(("TITLECODE_SAVEGAMELOAD\n"));
+                case TITLECODE_SAVEGAMELOAD:
+                  DebugTrace("TITLECODE_SAVEGAMELOAD\n");
                   gameStatus = GS_SAVEGAMELOAD;
                   Restart = TRUE;
                   break;
-                case TITLECODE_STARTGAME: DBPRINTF(("TITLECODE_STARTGAME\n"));
+                case TITLECODE_STARTGAME:
+                  DebugTrace("TITLECODE_STARTGAME\n");
                   gameStatus = GS_NORMAL;
                   Restart = TRUE;
                   break;
 
-                case TITLECODE_SHOWINTRO: DBPRINTF(("TITLECODE_SHOWINTRO\n"));
+                case TITLECODE_SHOWINTRO:
+                  DebugTrace("TITLECODE_SHOWINTRO\n");
                   seq_ClearSeqList();
                   seq_AddSeqToList("eidos-logo.rpl",NULL,NULL, FALSE, 0);
                   seq_AddSeqToList("pumpkin.rpl",NULL,NULL, FALSE, 0);
@@ -334,7 +341,8 @@ init://jump here from the end if re_initialising
                 case TITLECODE_CONTINUE:
                   break;
 
-                default: DBERROR(("Unknown code returned by titleLoop"));
+                default:
+                  Fatal("Unknown code returned by titleLoop");
               }
             }
             pie_SetSwirlyBoxes(FALSE);
@@ -344,7 +352,7 @@ init://jump here from the end if re_initialising
                     if (loopNewLevel)
                     {
                       //the start of a campaign/expand mission
-                      DBPRINTF(("GAMECODE_NEWLEVEL\n"));
+                      DebugTrace("GAMECODE_NEWLEVEL\n");
                       loopNewLevel = FALSE;
                       // gameStatus is unchanged, just loading additional data
                       Restart = TRUE;
@@ -359,7 +367,8 @@ init://jump here from the end if re_initialising
               loopStatus = gameLoop();
               switch (loopStatus)
               {
-                case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
+                case GAMECODE_QUITGAME:
+                  DebugTrace("GAMECODE_QUITGAME\n");
                   gameStatus = GS_TITLE_SCREEN;
                   Restart = TRUE;
 #ifdef NON_INTERACT
@@ -374,39 +383,46 @@ init://jump here from the end if re_initialising
                   }
 #endif
                   break;
-                case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
+                case GAMECODE_FASTEXIT:
+                  DebugTrace("GAMECODE_FASTEXIT\n");
                   Restart = TRUE;
                   quit = TRUE;
                   break;
 
-                case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
+                case GAMECODE_LOADGAME:
+                  DebugTrace("GAMECODE_LOADGAME\n");
                   Restart = TRUE;
                   gameStatus = GS_SAVEGAMELOAD;
                   break;
 
-                case GAMECODE_PLAYVIDEO: DBPRINTF(("GAMECODE_PLAYVIDEO\n"));
+                case GAMECODE_PLAYVIDEO:
+                  DebugTrace("GAMECODE_PLAYVIDEO\n");
                   //dont schange mode any more								gameStatus = GS_VIDEO_MODE;
                   Restart = FALSE;
                   break;
 
-                case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
+                case GAMECODE_NEWLEVEL:
+                  DebugTrace("GAMECODE_NEWLEVEL\n");
                   // gameStatus is unchanged, just loading additional data
                   Restart = TRUE;
                   break;
 
-                case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
+                case GAMECODE_RESTARTGAME:
+                  DebugTrace("GAMECODE_RESTARTGAME\n");
                   Restart = TRUE;
                   break;
 
                 case GAMECODE_CONTINUE:
                   break;
 
-                default: DBERROR(("Unknown code returned by gameLoop"));
+                default:
+                  Fatal("Unknown code returned by gameLoop");
               }
             }
             break;
 
-          case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
+          case GS_VIDEO_MODE:
+            Fatal("Video_mode no longer valid");
             if (loop_GetVideoStatus())
               videoLoop();
             else
@@ -421,7 +437,7 @@ init://jump here from the end if re_initialising
               }
               else
               {
-                DBPRINTF(("VIDEO_QUIT\n"));
+                DebugTrace("VIDEO_QUIT\n");
                 if (introVideoControl == 2)//finished playing intro video
                 {
                   gameStatus = GS_TITLE_SCREEN;
@@ -436,7 +452,8 @@ init://jump here from the end if re_initialising
 
             break;
 
-          default: DBERROR(("Weirdy game status I'm afraid!!"));
+          default:
+            Fatal("Weirdy game status I'm afraid!!");
             break;
         }
 
@@ -469,17 +486,19 @@ init://jump here from the end if re_initialising
         gameInitialised = FALSE;
         break;
 
-      case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
+      case GS_VIDEO_MODE:
+        Fatal("Video_mode no longer valid");
         if (videoInitialised)
           videoInitialised = FALSE;
         break;
 
-      default: DBERROR(("Unknown game status on shutdown!"));
+      default:
+        Fatal("Unknown game status on shutdown!");
         break;
     }
   } // End of !quit loop.
 
-  DBPRINTF(("Shuting down application\n"));
+  DebugTrace("Shuting down application\n");
 
   systemShutdown();
 
@@ -494,7 +513,8 @@ init://jump here from the end if re_initialising
 
   return 0;
 
-exit: DBPRINTF(("Shutting down after fail\n"));
+exit:
+  DebugTrace("Shutting down after fail\n");
 
   systemShutdown();
 
@@ -511,9 +531,9 @@ UDWORD GetGameMode(void) { return gameStatus; }
 
 void SetGameMode(const UDWORD status)
 {
-  ASSERT((status == GS_TITLE_SCREEN ||
-    status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
-    "SetGameMode: invalid game mode"));
+  ASSERT_TEXT(status == GS_TITLE_SCREEN ||
+              status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
+              "SetGameMode: invalid game mode");
 
   gameStatus = status;
 }

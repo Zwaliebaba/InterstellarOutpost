@@ -8,12 +8,9 @@
 
 /* Turn printf's */
 //#define DEBUG_GROUP1
-#include "Frame.h"
 
-#include "Objects.h"
-#include "Map.h"
+
 #include "FindPath.h"
-#include "GTime.h"
 #include "Geometry.h"
 
 #include "fractions.h"
@@ -566,7 +563,7 @@ void TurnToTarget(BASE_OBJECT *Obj, MOVE_CONTROL *MoveData,
 	dDif = dirDiff(MoveData->Direction3D, MoveData->TargetDir);
 	MoveData->arrivalTime = dDif * GAME_TICKS_PER_SEC/TURN_RATE + gameTime;
 
-	DBP1(("StartDir: %d  TargetDir: %d\n", MoveData->Direction3D, MoveData->TargetDir));
+	DBP1("StartDir: %d  TargetDir: %d\n", MoveData->Direction3D, MoveData->TargetDir));
 }
 
 
@@ -617,8 +614,8 @@ static void updateTurn(MOVE_CONTROL *psMove)
 			psMove->Direction3D = (UDWORD)newDir;
 		}
 	}
-	ASSERT((psMove->Direction3D < 360,
-		"updateTurn: droid direction out of range"));	
+	ASSERT_TEXT(psMove->Direction3D < 360,
+		"updateTurn: droid direction out of range");	
 }
 
 
@@ -694,7 +691,7 @@ FRACT		fraction;
 		{
 			/* Figure out how far we should have turned */
 			updateTurn(MoveData);
-			DBP1(("     update %d\n", MoveData->Direction3D));
+			DBP1("     update %d\n", MoveData->Direction3D));
 		}
 	}
 
@@ -879,43 +876,29 @@ UDWORD vect2Follow[COMPASS_POINTS][3]=
 
 #endif
 
-
-
-
-
-
 /* Return the difference in directions */
-UDWORD dirDiff(SDWORD start, SDWORD end)
+UDWORD dirDiff(const SDWORD start, const SDWORD end)
 {
-	SDWORD retval, diff;
+  SDWORD retval;
 
-	diff = end - start;
+  SDWORD diff = end - start;
 
-	if (diff > 0)
-	{
-		if (diff < 180)
-		{
-			retval = diff;
-		}
-		else
-		{
-			retval = 360 - diff;
-		}
-	}
-	else
-	{
-		if (diff > -180)
-		{
-			retval = - diff;
-		}
-		else
-		{
-			retval = 360 + diff;
-		}
-	}
+  if (diff > 0)
+  {
+    if (diff < 180)
+      retval = diff;
+    else
+      retval = 360 - diff;
+  }
+  else
+  {
+    if (diff > -180)
+      retval = -diff;
+    else
+      retval = 360 + diff;
+  }
 
-	ASSERT((retval >=0 && retval <=180,
-		"dirDiff: result out of range"));
+  ASSERT_TEXT(retval >=0 && retval <=180, "dirDiff: result out of range");
 
-	return retval;
+  return retval;
 }

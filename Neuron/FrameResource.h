@@ -71,7 +71,7 @@ extern BOOL resInitialise(void);
 extern void resShutDown(void);
 
 // set the base resource directory
-extern void resSetBaseDir(STRING* pResDir);
+extern void resSetBaseDir(const STRING* pResDir);
 
 /* Parse the res file */
 struct _block_heap;
@@ -101,21 +101,21 @@ extern BOOL resAddData(STRING* pType, STRING* pID, void* pData);
 /* Return the resource for a type and ID */
 extern void* resGetDataFromHash(STRING* pType, UDWORD HashedID);
 extern void* resGetData(const char* pType, STRING* pID);
-extern BOOL resPresent(STRING* pType, STRING* pID);
+extern BOOL resPresent(const STRING* pType, const STRING* pID);
 void resToLower(STRING* pStr);
 
 // return the ID string for a piece of data
 //extern BOOL resGetIDfromData(STRING *pType, void *pData, STRING **ppID); // no longer valid use the function below
 
 // return the HashedID string for a piece of data
-extern BOOL resGetHashfromData(STRING* pType, void* pData, UDWORD* pHash);
+extern BOOL resGetHashfromData(const STRING* pType, const void* pData, UDWORD* pHash);
 
 void resDoResLoadCallback();
 
 //return last imd resource
 char* GetLastResourceFilename(void);
 // Set the resource name of the last resource file loaded
-void SetLastResourceFilename(char* pName);
+void SetLastResourceFilename(const char* pName);
 
 // Returns the filename of the last resource file loaded
 UDWORD GetLastHashName(void);
@@ -128,4 +128,4 @@ BOOL OpenWDG(char* WDGname);
 BOOL IsWDGopen(void);
 void CloseWDG(void);
 
-void SetLastResourceHash(char* fname);
+void SetLastResourceHash(const char* fname);

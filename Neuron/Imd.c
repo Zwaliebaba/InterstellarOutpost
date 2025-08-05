@@ -80,7 +80,7 @@ void OutputTriangleList(FILE *fp,PSBSPPTRLIST TriList)
 #ifndef PIEPSX
 			if (Triangle->pTexAnim == NULL)
 			{
-				DBPRINTF(("No TexAnim pointer!\n"));				
+				DebugTrace("No TexAnim pointer!\n");				
 			}
 			else
 			{
@@ -195,7 +195,7 @@ void DumpTriangleList(FILE *fp,PSBSPPTRLIST TriList)
 	assert(BSPPolys<iV_IMD_MAX_POLYS);
 
 
-//	DBPRINTF(("Dumping TriList %p\n",TriList));
+//	DebugTrace("Dumping TriList %p\n",TriList));
 
 	if (TriList==NULL) return;
 	
@@ -456,7 +456,8 @@ void iV_IMDDebug(iIMDShape* s)
 
       // if textured write texture uv's
 
-      if (poly->flags & iV_IMD_TEX) { for (d = 0; d < poly->npnts; d++) iV_DEBUG2(" %d %d", poly->vrt[d].u, poly->vrt[d].v); }
+      if (poly->flags & iV_IMD_TEX)
+        for (d = 0; d < poly->npnts; d++) iV_DEBUG2(" %d %d", poly->vrt[d].u, poly->vrt[d].v);
 
       iV_DEBUG0("\n");
     }
@@ -474,11 +475,7 @@ void iV_IMDDebug(iIMDShape* s)
 //******
 
 void iV_IMDRelease(iIMDShape* s)
-
 {
-  int i;
-  iIMDShape* d;
-
   if (s)
   {
     if (s->flags & iV_IMD_BINARY)
@@ -495,33 +492,33 @@ void iV_IMDRelease(iIMDShape* s)
 
     {
       if (s->points)
-      iV_HeapFree(s->points, s->npoints * sizeof(iVector));
+        iV_HeapFree(s->points, s->npoints * sizeof(iVector));
 
       if (s->connectors)
-      iV_HeapFree(s->connectors, s->nconnectors * sizeof(iVector));
+        iV_HeapFree(s->connectors, s->nconnectors * sizeof(iVector));
 
       if (s->BSPNode)
-      FREE(s->BSPNode);	// I used MALLOC() so i'm going to use FREE()
+        FREE(s->BSPNode);	// I used MALLOC() so i'm going to use FREE()
 
       if (s->polys)
       {
-        for (i = 0; i < s->npolys; i++)
+        for (int i = 0; i < s->npolys; i++)
         {
           if (s->polys[i].pindex)
-          iV_HeapFree(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
+            iV_HeapFree(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
 #ifndef PIEPSX   // was #ifdef _WIN32
           if (s->polys[i].pTexAnim)
-          iV_HeapFree(s->polys[i].pTexAnim, sizeof(iTexAnim));
+            iV_HeapFree(s->polys[i].pTexAnim, sizeof(iTexAnim));
 #endif
           if (s->polys[i].vrt)
-          iV_HeapFree(s->polys[i].vrt, s->polys[i].npnts * sizeof(iVertex));
+            iV_HeapFree(s->polys[i].vrt, s->polys[i].npnts * sizeof(iVertex));
         }
         iV_HeapFree(s->polys, s->npolys * sizeof(iIMDPoly));
       }
 
       iV_DEBUG0("imd[IMDRelease] = release successful\n");
 
-      d = s->next;
+      iIMDShape* d = s->next;
       iV_HeapFree(s, sizeof(iIMDShape));
 
       iV_IMDRelease(d);

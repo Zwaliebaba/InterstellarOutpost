@@ -1,9 +1,8 @@
 #include "pch.h"
-#include "Heap.h"
+
 #include "Block.h"
 #include "Debug.h"
-#include "Mem.h"
-#include "Treap.h"
+
 
 // Control whether a heap usage report is printed out when a heap is destroyed
 #define HEAP_USAGE_REPORT	FALSE
@@ -92,7 +91,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, const UDWORD init, const UDWORD
 #if DEBUG_HEAP
   int Heap;
 #endif
-  ASSERT((size >= sizeof(FREE_OBJECT), "heapCreate: object is too small to be stored in free list"));
+  ASSERT_TEXT(size >= sizeof(FREE_OBJECT), "heapCreate: object is too small to be stored in free list");
 
 #if DEBUG_HEAP
   /* Increase the object size to store the call position */
@@ -104,7 +103,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, const UDWORD init, const UDWORD
   *ppsHeap = (OBJ_HEAP*)MALLOC(sizeof(OBJ_HEAP));
   if (*ppsHeap == NULL)
   {
-    DBERROR(("heapCreate: Out of memory"));
+    Fatal("heapCreate: Out of memory");
     return FALSE;
   }
   (*ppsHeap)->pMemory = (UBYTE*)MALLOC(size * init);
@@ -112,17 +111,17 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, const UDWORD init, const UDWORD
   /*
     if (PTRVALID((*ppsHeap)->pMemory,size*init)==FALSE)
     {
-      DBPRINTF(("Allocated heap memory is not valid!\n"));
+      DebugTrace("Allocated heap memory is not valid!\n");
     }
     else
     {
-      DBPRINTF(("valid\n"));
+      DebugTrace("valid\n");
     }
   */
 
   if ((*ppsHeap)->pMemory == NULL)
   {
-    DBERROR(("heapCreate: Out of memory"));
+    Fatal("heapCreate: Out of memory");
     return FALSE;
   }
 
@@ -149,7 +148,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, const UDWORD init, const UDWORD
     }
   }
   if (HeapDebugList[Heap] != *ppsHeap)
-    DBERROR(("heapCreate: MAXDEBUGHEAPS too small"));
+    Fatal("heapCreate: MAXDEBUGHEAPS too small");
 
 #endif
 
@@ -158,11 +157,11 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, const UDWORD init, const UDWORD
   /*
     if (PTRVALID((*ppsHeap)->pMemory,10)==FALSE)
     {
-      DBPRINTF(("Allocated heap memory is not valid!\n"));
+      DebugTrace("Allocated heap memory is not valid!\n");
     }
     else
     {
-      DBPRINTF(("valid\n"));
+      DebugTrace("valid\n");
     }
   */
   /*
@@ -195,7 +194,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
   HEAP_OBJHDR* psHdr;
 #endif
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapAlloc: Invalid heap pointer"));
+  ASSERT_TEXT(PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapAlloc: Invalid heap pointer");
 
   if (psHeap->psFree == NULL)
   {
@@ -222,7 +221,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
 		prnt(1,"Heap Extended\n",0,0);
 #else
 #if DEBUG_HEAP
-    DBPRINTF(("Heap %s, line %d extended. Max use: %d\n", psHeap->pFile, psHeap->line, psHeap->maxUsage));
+    DebugTrace("Heap %s, line %d extended. Max use: %d\n", psHeap->pFile, psHeap->line, psHeap->maxUsage));
 #endif
 #endif
     psNew = (HEAP_EXTENSION*)MALLOC(sizeof(HEAP_EXTENSION));
@@ -284,7 +283,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
       if (*pBase != FREE_BYTE)
         break;
     }
-    ASSERT((pBase == (UBYTE *)*ppObject + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten"));
+    ASSERT_TEXT(pBase == (UBYTE *)*ppObject + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten");
   }
 
   /* Store the call position */
@@ -310,7 +309,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
 #endif
   FREE_OBJECT* psFree;
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapFree: Invalid heap pointer"));
+  ASSERT_TEXT(PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapFree: Invalid heap pointer");
 
 #if DEBUG_HEAP
   /* Adjust the pointer to include the call position */
@@ -344,7 +343,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
       psPrevHdr = psCurrHdr;
     }
   }
-  ASSERT((found, "heapFree: object not allocated on this heap"));
+  ASSERT_TEXT(found, "heapFree: object not allocated on this heap");
 
   /* Check the object hasn't been freed already */
   found = FALSE;
@@ -353,7 +352,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
     if (pObject == (void*)psFree)
       found = TRUE;
   }
-  ASSERT((!found, "heapFree: Object has already been freed"));
+  ASSERT_TEXT(!found, "heapFree: Object has already been freed");
 
   /* On the debug build we'll trash the memory as well - just to be sure */
   memset(pObject, FREE_BYTE, psHeap->objSize);
@@ -391,19 +390,19 @@ void heapDestroy(OBJ_HEAP* psHeap)
   BOOL clean;
 #endif
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapDestroy: invalid heap pointer"));
+  ASSERT_TEXT(PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapDestroy: invalid heap pointer");
 
 #if DEBUG_HEAP
   /* Warn about any unfreed objects */
   if (psHeap->currUsage > 0)
   {
-    DBPRINTF(("heapDestroy: %s, line %d : %d objects in use\n", psHeap->pFile, psHeap->line, psHeap->currUsage));
+    DebugTrace("heapDestroy: %s, line %d : %d objects in use\n", psHeap->pFile, psHeap->line, psHeap->currUsage));
   }
 
   /* Print out where the unfreed objects were allocated */
   for (HEAP_OBJHDR* psCurrHdr = psHeap->psInUse; psCurrHdr; psCurrHdr = psCurrHdr->psNext)
   {
-    DBPRINTF(("             %s, line %d\n", psCurrHdr->pFile, psCurrHdr->line));
+    DebugTrace("             %s, line %d\n", psCurrHdr->pFile, psCurrHdr->line));
 #if COPY_FILE_STRING
 		if (psCurrHdr->pFile)
 		{
@@ -423,10 +422,10 @@ void heapDestroy(OBJ_HEAP* psHeap)
         clean = FALSE;
     }
   }
-  ASSERT((clean, "heapDestroy: unallocated memory has been overwritten"));
+  ASSERT_TEXT(clean, "heapDestroy: unallocated memory has been overwritten");
 
 #if HEAP_USAGE_REPORT
-	DBPRINTF(("heapDestory: %s, line %d : Max usage %d (Init %d Ext %d)\n",
+	DebugTrace("heapDestory: %s, line %d : Max usage %d (Init %d Ext %d)\n",
 			psHeap->pFile, psHeap->line, psHeap->maxUsage,
 			psHeap->initAlloc, psHeap->extAlloc));
 #endif
@@ -480,10 +479,10 @@ BOOL heapIntegrityCheck(OBJ_HEAP* psHeap)
       if (*pBase != FREE_BYTE)
         break;
     }
-    ASSERT((pBase == (UBYTE *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten"));
+    ASSERT_TEXT(pBase == (UBYTE *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten");
   }
 #else
-	psHeap = psHeap;
+  psHeap = psHeap;
 #endif
   return TRUE;
 }
@@ -492,19 +491,19 @@ void heapReport(void)
 {
 #if DEBUG_HEAP
 
-  DBPRINTF(("\nheapReport\n==========\n"));
+  DebugTrace("\nheapReport\n==========\n");
 
   for (int Heap = 0; Heap < MAXDEBUGHEAPS; Heap++)
   {
     if (HeapDebugList[Heap] != NULL)
     {
       OBJ_HEAP* psHeap = HeapDebugList[Heap];
-      DBPRINTF(("Heap: %s, line %d size=%d mem taken=%d\n",
+      DebugTrace("Heap: %s, line %d size=%d mem taken=%d\n",
         psHeap->pFile, psHeap->line, psHeap->objSize, psHeap->objSize*psHeap->initAlloc));
 
-      DBPRINTF((" Current Usage=%d ",psHeap->currUsage));
+      DebugTrace(" Current Usage=%d ",psHeap->currUsage));
 
-      DBPRINTF((" Max usage %d (Init %d Ext %d)\n", psHeap->maxUsage, psHeap->initAlloc, psHeap->extAlloc));
+      DebugTrace(" Max usage %d (Init %d Ext %d)\n", psHeap->maxUsage, psHeap->initAlloc, psHeap->extAlloc));
     }
   }
 

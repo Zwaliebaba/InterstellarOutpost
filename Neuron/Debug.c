@@ -20,13 +20,13 @@ static DB_MBCALLBACK errorCallback = NULL;
 static DB_MBCALLBACK assertCallback = NULL;
 
 // Set the message box callback
-void dbg_SetMessageBoxCallback(DB_MBCALLBACK callback) { mbCallback = callback; }
+void dbg_SetMessageBoxCallback(const DB_MBCALLBACK callback) { mbCallback = callback; }
 
 // set the error box callback
-void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback) { errorCallback = callback; }
+void dbg_SetErrorBoxCallback(const DB_MBCALLBACK callback) { errorCallback = callback; }
 
 // Set the assert box callback
-void dbg_SetAssertCallback(DB_MBCALLBACK callback) { assertCallback = callback; }
+void dbg_SetAssertCallback(const DB_MBCALLBACK callback) { assertCallback = callback; }
 
 /*
  * dbg_printf
@@ -68,7 +68,7 @@ void dbg_printf(const char* pFormat, ...)
  */
 void dbg_SetOutputFile(const char* pFilename)
 {
-  ASSERT((pFilename != NULL, "dbg_SetOutputFile passed NULL filename"));
+  ASSERT_TEXT(pFilename != NULL, "dbg_SetOutputFile passed NULL filename");
 
   if (pDebugFile)
     fclose(pDebugFile);
@@ -141,7 +141,7 @@ void dbg_MessageBox(const char* pFormat, ...)
 static SBYTE aErrorFile[DEBUG_STR_MAX] = ERROR_DEFAULT_FILE;
 static UDWORD ErrorLine;
 
-void dbg_ErrorPosition(SBYTE* pFile, UDWORD Line)
+void dbg_ErrorPosition(const SBYTE* pFile, const UDWORD Line)
 {
   if (pFile == NULL)
   {
@@ -211,7 +211,7 @@ void dbg_ErrorBox(const char* pFormat, ...)
 static const char* pAssertFile;
 static UDWORD AssertLine;
 
-void dbg_AssertPosition(const char* pFile, UDWORD Line)
+void dbg_AssertPosition(const char* pFile, const UDWORD Line)
 {
   if (pFile == NULL)
   {

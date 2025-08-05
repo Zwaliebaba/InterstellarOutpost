@@ -7,7 +7,6 @@
 #ifndef _combat_h
 #define _combat_h
 
-#include "Frame.h"
 #include "Objects.h"
 
 /* The range out of which the random number for the to hit should be taken */
@@ -29,11 +28,10 @@ extern BOOL combInitialise(void);
 extern BOOL combShutdown(void);
 
 /* Fire a weapon at something */
-extern void combFire(WEAPON *psWeap, BASE_OBJECT *psAttacker, BASE_OBJECT *psTarget);
+extern void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget);
 
 /*checks through the target players list of structures and droids to see 
 if any support a counter battery sensor*/
-extern void counterBatteryFire(BASE_OBJECT *psAttacker, const BASE_OBJECT *psTarget);
+extern void counterBatteryFire(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget);
 
 #endif
-

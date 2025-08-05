@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "TextDraw.h"
 #include "BitImage.h"
-#include "bug.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
 #include "pieBlitFunc.h"
@@ -14,16 +13,14 @@
 extern void pie_DrawTextNew(unsigned char* string, int x, int y);
 extern SDWORD DisplayXFactor;
 
-/***************************************************************************/
 /*
  *	Globally Imported Variables (well dodgy)
  */
-/***************************************************************************/
+
 extern UBYTE aTransTable[256];//from rendfunc
 extern UBYTE aTransTable2[256];//from rendfunc
 extern UBYTE aTransTable3[256];//from rendfunc
 extern UBYTE aTransTable4[256];//from rendfunc
-
 
 #define MAX_IVIS_FONTS	8
 
@@ -41,16 +38,14 @@ typedef struct
   UWORD* AsciiTable;
 } IVIS_FONT;
 
-
 static SWORD TextColourIndex;
 static int NumFonts;
 static int ActiveFontID;
 static IVIS_FONT iVFonts[MAX_IVIS_FONTS];
 
 void pie_BeginTextRender(SWORD ColourIndex);
-void pie_TextRender(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
-void pie_TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y);//prototype
-
+void pie_TextRender(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);
+void pie_TextRender270(const IMAGEFILE* ImageFile, UWORD ImageID, int x, int y);//prototype
 
 void iV_ClearFonts(void)
 {
@@ -163,7 +158,7 @@ int iV_GetTextWidth(const unsigned char* String)
       }
     }
 
-    //		DBPRINTF(("letter[%c] currentwidth=%d\n",Index,MaxX));
+    //		DebugTrace("letter[%c] currentwidth=%d\n",Index,MaxX));
     String++;
   }
 
@@ -366,14 +361,14 @@ void pie_StartTextExtents(void)
 void pie_FillTextExtents(int BorderThickness,UBYTE r,UBYTE g,UBYTE b,BOOL Alpha)
 {
 
-//DBPRINTF(("fillextents sx=%d ex=%d\n",ExtentsStartX,ExtentsEndX));
+//DebugTrace("fillextents sx=%d ex=%d\n",ExtentsStartX,ExtentsEndX));
 
 	if(Alpha) {
 		TransBoxFillRGB_psx(ExtentsStartX-BorderThickness,ExtentsStartY-BorderThickness,
 							ExtentsEndX+BorderThickness,ExtentsEndY+BorderThickness,
 							r,g,b);
 	} else {
-		DBPRINTF(("pie_FillTextExtents : NON ALPHA NOT IMPLEMENTED\n"));
+		DebugTrace("pie_FillTextExtents : NON ALPHA NOT IMPLEMENTED\n");
 //		BoxFillRGB_psx(ExtentsStartX-BorderThickness,ExtentsStartY-BorderThickness,
 //						ExtentsEndX+BorderThickness,ExtentsEndY+BorderThickness,
 //						r,g,b);
@@ -386,7 +381,7 @@ void pie_FillTextExtents(int BorderThickness,UBYTE r,UBYTE g,UBYTE b,BOOL Alpha)
 
 static RENDERTEXT_CALLBACK Indirect_pie_DrawText = &pie_DrawText;
 
-void SetIndirectDrawTextCallback(RENDERTEXT_CALLBACK routine) { Indirect_pie_DrawText = routine; }
+void SetIndirectDrawTextCallback(const RENDERTEXT_CALLBACK routine) { Indirect_pie_DrawText = routine; }
 
 RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return (Indirect_pie_DrawText); }
 
@@ -431,7 +426,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
 
   int si = 0;
 
-  //	DBPRINTF(("[%s] @(%d,%d) extentsmode=%d just=%d\n",String,x,y,ExtentsMode,Justify));
+  //	DebugTrace("[%s] @(%d,%d) extentsmode=%d just=%d\n",String,x,y,ExtentsMode,Justify));
 
   while (si < Len)
   {
@@ -463,7 +458,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
     while ((si < strlen((char*)String)) && (WWidth <= Width) && (!NewLine))
     {
       int osi = si;
-      //DBPRINTF(("[%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
+      //DebugTrace("[%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
 
       // Get the next word.
       int i = 0;
@@ -567,11 +562,11 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
 		}
 #endif
 
-    //DBPRINTF(("end [%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
+    //DebugTrace("end [%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
 
     TWidth = iV_GetTextWidth(FString);
 
-    //		DBPRINTF(("string[%s] is %d of %d pixels wide (according to DrawFormattedText)\n",FString,TWidth,Width));
+    //		DebugTrace("string[%s] is %d of %d pixels wide (according to DrawFormattedText)\n",FString,TWidth,Width));
 
     // Do justify.
     switch (Justify)
@@ -601,7 +596,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
     if (Indirect_pie_DrawText)
       Indirect_pie_DrawText(FString, jx, jy);
 
-    //DBPRINTF(("[%s] @ %d,%d\n",FString,jx,jy));
+    //DebugTrace("[%s] @ %d,%d\n",FString,jx,jy));
 
     /* callback type for resload display callback*/
     // remember where we were..
@@ -630,7 +625,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
           ExtentsEndX = LastX;
       }
 
-      //			DBPRINTF(("extentsstartx = %d extentsendx=%d\n",ExtentsStartX,ExtentsEndX));
+      //			DebugTrace("extentsstartx = %d extentsendx=%d\n",ExtentsStartX,ExtentsEndX));
     }
 
     // and move down a line.
@@ -883,14 +878,14 @@ void pie_RenderBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow
 {
 	assert(2+2==5);
 	// ffs
-	DBPRINTF(("RenderBlueTintedBitmap called\n"));
+	DebugTrace("RenderBlueTintedBitmap called\n");
 }
 
 void pie_RenderDeepBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow)
 {
 	// ffs
 	assert(2+2==5);
-	DBPRINTF(("RenderDeepBlueTintedBitmap called\n"));
+	DebugTrace("RenderDeepBlueTintedBitmap called\n");
 }
 
 
@@ -991,14 +986,14 @@ void pie_DrawTextToSurface(const LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned cha
   DD_sd.dwSize = sizeof(DD_sd);
   if (lpDDSF->lpVtbl->GetSurfaceDesc(lpDDSF, &DD_sd) != DD_OK)
   {
-    DBERROR(("Sequence player text GetSurfaceDesc failed:"));
+    Fatal("Sequence player text GetSurfaceDesc failed:");
     return;
   }
 
   HRESULT hRes = lpDDSF->lpVtbl->Lock(lpDDSF, NULL, &DD_sd,DDLOCK_WAIT, NULL);
   if (hRes != DD_OK)
   {
-    DBERROR(("Sequence player text draw buffer lock failed:\n%s", DDErrorToString(hRes)));
+    Fatal("Sequence player text draw buffer lock failed:\n%s", DDErrorToString(hRes));
     return;
   }
 
@@ -1153,7 +1148,7 @@ void pie_BeginTextRender(const SWORD ColourIndex)
   }
 }
 
-void pie_TextRender(IMAGEFILE* ImageFile, const UWORD ID, const int x, const int y)
+void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, const int y)
 {
   UDWORD Alpha = MAX_UB_LIGHT;
 
@@ -1265,7 +1260,7 @@ void TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, int x, int y
   }
 }
 
-void pie_TextRender270(IMAGEFILE* ImageFile, const UWORD ImageID, const int x, const int y)
+void pie_TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, const int x, const int y)
 {
   UDWORD Alpha = MAX_UB_LIGHT;
   IMAGEDEF* Image;

@@ -6,6 +6,6 @@
 // ////////////////////////////////////////////////////////////////////////
 // Prototypes.
 
-extern BOOL NETcheckRegistryEntries	(char *name,char *guid);
-extern BOOL NETsetRegistryEntries	(char *name,char *guid,char *file,char *cline,char *path,char *cdir); 
-extern BOOL NETconnectToLobby		(LPNETPLAY lpNetPlay);
+extern BOOL NETcheckRegistryEntries(const char* name, const char* guid);
+extern BOOL NETsetRegistryEntries(const char* name, const char* guid, const char* file, const char* cline, const char* path, const char* cdir);
+extern BOOL NETconnectToLobby(LPNETPLAY lpNetPlay);

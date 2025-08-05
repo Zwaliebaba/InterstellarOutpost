@@ -7,12 +7,11 @@
 // Copyright (c) 1993, 1994  Microsoft Corporation.  All Rights Reserved.
 //
 
-
 #ifndef QMIXER_H
 #define QMIXER_H
 
 #if !defined(_QMIXIMP)
-    #define _QMIXIMP __declspec(dllimport)
+#define _QMIXIMP __declspec(dllimport)
 #endif
 
 DECLARE_HANDLE(HQMIXER);
@@ -32,44 +31,33 @@ DECLARE_HANDLE(HQMIXER);
 #define QMIX_NOREMIX          0x0002    // don't remix
 #define QMIX_CONTROL_NOREMIX  0x0004    // don't remix
 
-
-typedef
-struct QSVECTOR {
-    float x;                // meters
-    float y;                // meters
-    float z;                // meters
+typedef struct QSVECTOR
+{
+  float x;                // meters
+  float y;                // meters
+  float z;                // meters
 } QSVECTOR, *LPQSVECTOR;
 
-
-typedef
-struct QSPOLAR {
-    float azimuth;          // degrees
-    float range;            // meters
-    float elevation;        // degrees
+typedef struct QSPOLAR
+{
+  float azimuth;          // degrees
+  float range;            // meters
+  float elevation;        // degrees
 } QSPOLAR, *LPQSPOLAR;
-
 
 #ifdef  __cplusplus
 extern "C" {
 #endif
 
+typedef struct QMIXINFO
+{
+  DWORD dwSize;
+  DWORD dwMajorVersion;
+  DWORD dwMinorVersion;
+  DWORD dwBuildNumber;
+} QMIXINFO, FAR*LPQMIXINFO;
 
-typedef
-struct QMIXINFO {
-    DWORD dwSize;
-    DWORD dwMajorVersion;
-    DWORD dwMinorVersion;
-    DWORD dwBuildNumber;
-}
-QMIXINFO, FAR* LPQMIXINFO;
-
-_QMIXIMP
-DWORD
-WINAPI
-QSWaveMixGetInfoEx(
-    LPQMIXINFO lpInfo
-    );
-
+_QMIXIMP DWORD WINAPI QSWaveMixGetInfoEx(LPQMIXINFO lpInfo);
 
 //
 // Error handling functions.
@@ -77,33 +65,15 @@ QSWaveMixGetInfoEx(
 
 typedef UINT QMIX_RESULT;
 
-_QMIXIMP
-QMIX_RESULT
-WINAPI
-QSWaveMixGetLastError(
-    void
-    );
+_QMIXIMP QMIX_RESULT WINAPI QSWaveMixGetLastError(void);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetErrorText(
-    QMIX_RESULT qmrError,
-    LPSTR pszText,
-    UINT cchText
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetErrorText(QMIX_RESULT qmrError, LPSTR pszText, UINT cchText);
 
 //
 // Initialization functions.
 //
 
-_QMIXIMP
-HQMIXER
-WINAPI
-QSWaveMixInit(
-    void
-    );
+_QMIXIMP HQMIXER WINAPI QSWaveMixInit(void);
 
 #define QMIX_CONFIG_USEPRIMARY      0x0001
 #define QMIX_CONFIG_NOTHREAD        0x0002
@@ -121,36 +91,28 @@ QSWaveMixInit(
 #define QMIX_CONFIG_MATH_FLOAT          2
 #define QMIX_CONFIG_MATH_MMX            3
 
-typedef
-struct QMIXCONFIG {
-    DWORD dwSize;
-    DWORD dwFlags;
-    DWORD dwSamplingRate;   // 11025, 22050, or 44100 Hz; if 0 uses 22050
-    LPVOID lpIDirectSound;
-    const GUID FAR* lpGuid;
-    int iChannels;          // if 0, uses default of 8
-    int iOutput;            // if 0, uses best output device
-    int iLatency;           // (in ms) if 0, uses default for output device
-    int iMath;              // style of math
-    HWND hwnd;              // handle used when initializing DirectSound
-                            // (if 0, QMixer will find main window)
-    int iChannels3dHw;      // number of 3d hardware channels
-    int iChannels3dQS;      // number of 3d QSound software channels
-    int iChannels3dSw;      // number of 3d software channels
-    int iChannels2dHw;      // number of 2d hardware channels
-    int iChannels2dQS;      // number of 2d QSound software channels
-    int iChannels2dSw;      // number of 2d software channels
-}
-QMIXCONFIG, FAR* LPQMIXCONFIG;
+typedef struct QMIXCONFIG
+{
+  DWORD dwSize;
+  DWORD dwFlags;
+  DWORD dwSamplingRate;   // 11025, 22050, or 44100 Hz; if 0 uses 22050
+  LPVOID lpIDirectSound;
+  const GUID FAR* lpGuid;
+  int iChannels;          // if 0, uses default of 8
+  int iOutput;            // if 0, uses best output device
+  int iLatency;           // (in ms) if 0, uses default for output device
+  int iMath;              // style of math
+  HWND hwnd;              // handle used when initializing DirectSound
+  // (if 0, QMixer will find main window)
+  int iChannels3dHw;      // number of 3d hardware channels
+  int iChannels3dQS;      // number of 3d QSound software channels
+  int iChannels3dSw;      // number of 3d software channels
+  int iChannels2dHw;      // number of 2d hardware channels
+  int iChannels2dQS;      // number of 2d QSound software channels
+  int iChannels2dSw;      // number of 2d software channels
+} QMIXCONFIG, FAR*LPQMIXCONFIG;
 
-
-_QMIXIMP
-HQMIXER
-WINAPI
-QSWaveMixInitEx(
-    LPQMIXCONFIG lpConfig
-    );
-
+_QMIXIMP HQMIXER WINAPI QSWaveMixInitEx(LPQMIXCONFIG lpConfig);
 
 //
 // Choose between speakers or headphones.
@@ -160,23 +122,9 @@ QSWaveMixInitEx(
 #define QMIX_SPEAKERS_MONO       2
 #define QMIX_SPEAKERS_QUAD       3
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSpeakerPlacement(
-    HQMIXER hQMixer,
-    int placement
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSpeakerPlacement(HQMIXER hQMixer, int placement);
 
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSpeakerPlacement(
-    HQMIXER hQMixer,
-    LPDWORD lpdwPlacement
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSpeakerPlacement(HQMIXER hQMixer, LPDWORD lpdwPlacement);
 
 //
 // The following function turns on and off various options
@@ -188,33 +136,11 @@ QSWaveMixGetSpeakerPlacement(
 #define QMIX_OPTIONS_DOPPLER    8       // calculate listener velocity using position updates
 #define QMIX_OPTIONS_ALL 0xffffffff
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetOptions(
-    HQMIXER hQMixer,
-    DWORD dwFlags,
-    DWORD dwMask
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetOptions(HQMIXER hQMixer, DWORD dwFlags, DWORD dwMask);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetOptions(
-    HQMIXER hQMixer,
-    LPDWORD lpdwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetOptions(HQMIXER hQMixer, LPDWORD lpdwFlags);
 
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetMixerOption(
-    HQMIXER hQMixer,
-	DWORD dwFlags,
-	LPVOID lpvOptions
-	);
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetMixerOption(HQMIXER hQMixer, DWORD dwFlags, LPVOID lpvOptions);
 
 //
 // QSWaveMixOpenChannel flags
@@ -224,15 +150,7 @@ QSWaveMixSetMixerOption(
 #define QMIX_OPENCOUNT     2    // open iChannel Channels (eg. if iChannel = 4 will create channels 0-3)
 #define QMIX_OPENAVAILABLE 3    // open the first unopened channel, and return channel number
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixOpenChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixOpenChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
 //
 // Comprehensive channel parameters.  Used in the functions
@@ -246,69 +164,47 @@ QSWaveMixOpenChannel(
 // can be altered for QSWaveMixSetChannelParams, and the third set
 // are calculated by QMixer.
 //
-typedef
-struct QMIX_CHANNEL_PARAMS {
-    DWORD dwSize;                   // size of this structure
-    DWORD dwChannelType;            // combination of QMIX_CHANNELTYPE_ flags
-    LPWAVEFORMATEX lpwfxFormat;     // channel format (overrides default mixer output)
-    DWORD dwMixerFlags;             // reserved
+typedef struct QMIX_CHANNEL_PARAMS
+{
+  DWORD dwSize;                   // size of this structure
+  DWORD dwChannelType;            // combination of QMIX_CHANNELTYPE_ flags
+  LPWAVEFORMATEX lpwfxFormat;     // channel format (overrides default mixer output)
+  DWORD dwMixerFlags;             // reserved
 
-    QSVECTOR vPosition;             // 3d position (Cartesian coordinates)
-    QSVECTOR vVelocity;             // 3d velocity (Cartesian coordinates)
-    QSVECTOR vOrientation;          // 3d orientation (Cartesian coordinates)
-    float flInnerConeAngle;         // inner cone angle (degrees)
-    float flOuterConeAngle;         // outer cone angle (degrees)
-    float flOuterConeAtten;         // attenuation outside cone (db)
-    float flMinDistance;            // minimum distance (m)
-    float flMaxDistance;            // maximum distance (m)
-    float flRolloff;                // rolloff factor (0..10, default=1.0)
-    float flVolume;                 // scale
-    LONG lFrequency;                // playback frequency
-    LONG lPanRate;                  // time in which a change is completed (ms)
-    LONG lPriority;                 // user-defined priority
-    DWORD dwModes;                  // combination of QSWaveMixEnableChannel flags
-    long unused[16];                // reserved for future expansion (set to zero)
+  QSVECTOR vPosition;             // 3d position (Cartesian coordinates)
+  QSVECTOR vVelocity;             // 3d velocity (Cartesian coordinates)
+  QSVECTOR vOrientation;          // 3d orientation (Cartesian coordinates)
+  float flInnerConeAngle;         // inner cone angle (degrees)
+  float flOuterConeAngle;         // outer cone angle (degrees)
+  float flOuterConeAtten;         // attenuation outside cone (db)
+  float flMinDistance;            // minimum distance (m)
+  float flMaxDistance;            // maximum distance (m)
+  float flRolloff;                // rolloff factor (0..10, default=1.0)
+  float flVolume;                 // scale
+  LONG lFrequency;                // playback frequency
+  LONG lPanRate;                  // time in which a change is completed (ms)
+  LONG lPriority;                 // user-defined priority
+  DWORD dwModes;                  // combination of QSWaveMixEnableChannel flags
+  long unused[16];                // reserved for future expansion (set to zero)
 
-    LONG lTimePlaying;              // current time playing current sound (ms)
-    LONG lTimeRemaining;            // current time left to play (ms)
-    float flDistance;               // current distance to listener (m)
-    float flAzimuth;                // current azimuth (degrees)
-    float flElevation;              // current elevation (degrees)
-    float flConeScale;              // amount that volume is scaled for cone effect
-    float flRolloffScale;           // amount that volume is scaled for rolloff effect
-    float flAppliedVolume;          // volume applied to sound, including rolloff & cone effects (scale)
-    float flDopplerSpeedup;         // speedup due to Doppler shift
-    QSVECTOR vHeadPosition;         // position relative to listener (left-handed coordinates)
-    QSVECTOR vHeadVelocity;         // velocity relative to listener (left-handed coordinates)
+  LONG lTimePlaying;              // current time playing current sound (ms)
+  LONG lTimeRemaining;            // current time left to play (ms)
+  float flDistance;               // current distance to listener (m)
+  float flAzimuth;                // current azimuth (degrees)
+  float flElevation;              // current elevation (degrees)
+  float flConeScale;              // amount that volume is scaled for cone effect
+  float flRolloffScale;           // amount that volume is scaled for rolloff effect
+  float flAppliedVolume;          // volume applied to sound, including rolloff & cone effects (scale)
+  float flDopplerSpeedup;         // speedup due to Doppler shift
+  QSVECTOR vHeadPosition;         // position relative to listener (left-handed coordinates)
+  QSVECTOR vHeadVelocity;         // velocity relative to listener (left-handed coordinates)
 } QMIX_CHANNEL_PARAMS;
 
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetChannelParams(HQMIXER hQMixer, int iChannel, QMIX_CHANNEL_PARAMS* params);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetChannelParams(
-    HQMIXER hQMixer,
-    int iChannel,
-    QMIX_CHANNEL_PARAMS* params
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetChannelParams(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QMIX_CHANNEL_PARAMS* params);
 
-
-_QMIXIMP MMRESULT WINAPI
-QSWaveMixSetChannelParams(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QMIX_CHANNEL_PARAMS* params
-    );
-
-
-_QMIXIMP MMRESULT WINAPI
-QSWaveMixCalculateChannelParams(
-    HQMIXER hQMixer,
-    QMIX_CHANNEL_PARAMS* params,
-    DWORD dwFlags
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixCalculateChannelParams(HQMIXER hQMixer, QMIX_CHANNEL_PARAMS* params, DWORD dwFlags);
 
 //
 // Channel types.  These flags are used in:
@@ -330,18 +226,9 @@ QSWaveMixCalculateChannelParams(
 
 #define QMIX_CHANNELTYPE_ALL        (QMIX_CHANNELTYPE_ANYMIXER|QMIX_CHANNELTYPE_ANYFEATURE)
 
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixConfigureChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,                  // type of channel
-    LPCWAVEFORMATEX format,         // format of channel (optional)
-    LPVOID lpvOptions               // options (reserved, set to zero)
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixConfigureChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags,                  // type of channel
+                                                   LPCWAVEFORMATEX format,         // format of channel (optional)
+                                                   LPVOID lpvOptions);
 
 //
 // Find a channel using one of the QMIX_FINDCHANNEL_ priority schemes.
@@ -372,15 +259,9 @@ QSWaveMixConfigureChannel(
 #define QMIX_FINDCHANNEL_LRU        QMIX_FINDCHANNEL_BEGINTIME
 #define QMIX_FINDCHANNEL_MRA        QMIX_FINDCHANNEL_ENDTIME
 
-_QMIXIMP
-int
-WINAPI
-QSWaveMixFindChannel(
-    HQMIXER hQMixer,
-    DWORD dwFlags,
-    const QMIX_CHANNEL_PARAMS* lpParams         // compare with these parameters
-    );
-
+_QMIXIMP int WINAPI QSWaveMixFindChannel(HQMIXER hQMixer, DWORD dwFlags,
+                                         const QMIX_CHANNEL_PARAMS* lpParams         // compare with these parameters
+  );
 
 //
 // Turn on QMixer's dynamic scheduling.  The lpChannelTypes array gives the
@@ -392,40 +273,34 @@ QSWaveMixFindChannel(
 // settings are used.  If QMIX_PRIORITIZE_NONE is used, scheduling is turned
 // off.
 //
-typedef
-struct QMIX_CHANNELTYPES {
-    DWORD dwChannelType;            // type of channel
-    int iMaxChannels;               // maximum number of channels of that type to play
+typedef struct QMIX_CHANNELTYPES
+{
+  DWORD dwChannelType;            // type of channel
+  int iMaxChannels;               // maximum number of channels of that type to play
 } QMIX_CHANNELTYPES, *LPQMIX_CHANNELTYPES;
-
 
 #define QMIX_PRIORITIZE_NONE        0x0000000f
 
-_QMIXIMP MMRESULT WINAPI
-QSWaveMixPrioritizeChannels(
-    HQMIXER hQMixer,
-    LPQMIX_CHANNELTYPES lpChannelTypes,
-    DWORD dwFlags,
-    LPVOID lpvParams
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixPrioritizeChannels(HQMIXER hQMixer, LPQMIX_CHANNELTYPES lpChannelTypes, DWORD dwFlags,
+                                                     LPVOID lpvParams);
 
 //
 // Structure describing wave data; returned by QSWaveMixOpenWave and
 // QSWaveMixOpenWaveEx.
 //
-#define MAXFILENAME 15 
+#define MAXFILENAME 15
 
-typedef struct MIXWAVE {
-    PCMWAVEFORMAT pcm;          // data format
-    WAVEHDR wh;                 // location and length of data
-    char szWaveFilename[MAXFILENAME+1];     // truncated version of name
-    LPWAVEFORMATEX pwf;         // data format; needed for MSACM wave files
+typedef struct MIXWAVE
+{
+  PCMWAVEFORMAT pcm;          // data format
+  WAVEHDR wh;                 // location and length of data
+  char szWaveFilename[MAXFILENAME + 1];     // truncated version of name
+  LPWAVEFORMATEX pwf;         // data format; needed for MSACM wave files
 #if defined(MACINTOSH)
     CmpSoundHeader format;      // Mac version of sound info
 #endif
-}
-MIXWAVE, FAR* LPMIXWAVE;
+} MIXWAVE, FAR*LPMIXWAVE;
+
 typedef const MIXWAVE FAR* LPCMIXWAVE;
 
 // Input streaming callback function.  Return TRUE to continue to play, return
@@ -443,51 +318,41 @@ typedef BOOL (CALLBACK *LPQMIXINPUTCALLBACK)(void* buffer, DWORD bytes, void* us
 #define QMIX_INPUTSTREAM            0x0011  // stream from input buffer
 #define QMIX_FILESPEC               0x0012  // Macintosh file specification
 
-typedef union {
-    const char* FileName;       // Name of RIFF file (e.g. "*.wav") with wave.
-    struct {                    // Wave stored in resource.
-        const char* Name;           // Name of resource.
-        HINSTANCE hInstance;        // Handle of module where resource is located.
-    } Resource;
-    LPMMIOINFO lpMmioInfo;      // Read from file already opened by mmioOpen.
-    struct {                    // Memory resident wave.
-        LPCWAVEFORMATEX Format;     // Format of wave; can be compressed.
-        HPSTR Data;                 // Pointer to memory resident audio samples.
-        DWORD Bytes;                // Length of Data, in bytes.
-        DWORD Samples;              // Number of wave samples; needed if compressed.
-        DWORD Tag;                  // User-defined id.
-    } Resident;
-    struct {                    // Input streaming using user callback.
-        LPCWAVEFORMATEX Format; // Format of data (must be uncompressed).
-        DWORD BlockBytes;           // Preferred length of block.
-        LPQMIXINPUTCALLBACK Callback; // User-defined callback function.
-        LPVOID User;                // Data to be provided to callback.
-        DWORD Tag;                  // User-defined id.
-    } Stream;
+typedef union
+{
+  const char* FileName;       // Name of RIFF file (e.g. "*.wav") with wave.
+  struct
+  {                    // Wave stored in resource.
+    const char* Name;           // Name of resource.
+    HINSTANCE hInstance;        // Handle of module where resource is located.
+  } Resource;
+
+  LPMMIOINFO lpMmioInfo;      // Read from file already opened by mmioOpen.
+  struct
+  {                    // Memory resident wave.
+    LPCWAVEFORMATEX Format;     // Format of wave; can be compressed.
+    HPSTR Data;                 // Pointer to memory resident audio samples.
+    DWORD Bytes;                // Length of Data, in bytes.
+    DWORD Samples;              // Number of wave samples; needed if compressed.
+    DWORD Tag;                  // User-defined id.
+  } Resident;
+
+  struct
+  {                    // Input streaming using user callback.
+    LPCWAVEFORMATEX Format; // Format of data (must be uncompressed).
+    DWORD BlockBytes;           // Preferred length of block.
+    LPQMIXINPUTCALLBACK Callback; // User-defined callback function.
+    LPVOID User;                // Data to be provided to callback.
+    DWORD Tag;                  // User-defined id.
+  } Stream;
 #if defined(MACINTOSH)
     FSSpec* FileSpec;           // Macintosh file specifier.
 #endif
 } QMIXWAVEPARAMS, *LPQMIXWAVEPARAMS;
 
+_QMIXIMP LPMIXWAVE WINAPI QSWaveMixOpenWaveEx(HQMIXER hQMixer, LPQMIXWAVEPARAMS lpWaveParams, DWORD dwFlags);
 
-_QMIXIMP
-LPMIXWAVE
-WINAPI
-QSWaveMixOpenWaveEx(
-    HQMIXER hQMixer,
-    LPQMIXWAVEPARAMS lpWaveParams,
-    DWORD dwFlags
-    );
-
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixActivate(
-    HQMIXER hQMixer,
-    BOOL fActivate
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixActivate(HQMIXER hQMixer, BOOL fActivate);
 
 //
 // Options for dwFlags parameter in QSWaveMixPlayEx.
@@ -514,32 +379,26 @@ QSWaveMixActivate(
 
 typedef void (CALLBACK *LPQMIXDONECALLBACK)(int iChannel, LPMIXWAVE lpWave, DWORD dwUser);
 
-typedef struct QMIXPLAYPARAMS {
-    DWORD dwSize;           // this must be set
-    LPMIXWAVE lpImage;      // additional preprocessed audio for high performance
-    HWND hwndNotify;        // if set, WOM_OPEN and WOM_DONE notification messages sent here
-    LPQMIXDONECALLBACK callback;
-    DWORD dwUser;           // user data accompanying callback
-    LONG lStart;
-    LONG lStartLoop;
-    LONG lEndLoop;
-    LONG lEnd;
-    const QMIX_CHANNEL_PARAMS* lpChannelParams;     // initialize with these parameters
-}
-QMIXPLAYPARAMS, *LPQMIXPLAYPARAMS;
+typedef struct QMIXPLAYPARAMS
+{
+  DWORD dwSize;           // this must be set
+  LPMIXWAVE lpImage;      // additional preprocessed audio for high performance
+  HWND hwndNotify;        // if set, WOM_OPEN and WOM_DONE notification messages sent here
+  LPQMIXDONECALLBACK callback;
+  DWORD dwUser;           // user data accompanying callback
+  LONG lStart;
+  LONG lStartLoop;
+  LONG lEndLoop;
+  LONG lEnd;
+  const QMIX_CHANNEL_PARAMS* lpChannelParams;     // initialize with these parameters
+} QMIXPLAYPARAMS, *LPQMIXPLAYPARAMS;
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixPlayEx(
-    HQMIXER hQMixer,            // the mixer handle
-    int iChannel,               // channel number to be played on
-    DWORD dwFlags,
-    LPMIXWAVE lpMixWave,        // sound to be played
-    int iLoops,                 // number of loops to be played (-1 = forever)
-    LPQMIXPLAYPARAMS lpParams   // if NULL, defaults will be used
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixPlayEx(HQMIXER hQMixer,            // the mixer handle
+                                         int iChannel,               // channel number to be played on
+                                         DWORD dwFlags, LPMIXWAVE lpMixWave,        // sound to be played
+                                         int iLoops,                 // number of loops to be played (-1 = forever)
+                                         LPQMIXPLAYPARAMS lpParams   // if NULL, defaults will be used
+  );
 
 //
 // Functions for controlling channels.
@@ -575,7 +434,6 @@ QSWaveMixPlayEx(
 //
 #define QMIX_USEONCE        0x10    // settings are temporary
 
-
 //
 // Set the amount of time, in milliseconds, to effect a change in
 // a channel property (e.g. volume, position).  Non-zero values smooth
@@ -586,15 +444,7 @@ QSWaveMixPlayEx(
 // smoothing function.  Using QMIX_IMMEDIATE with QSWaveMixPlayEx also
 // causes immediate changes while preserving subsequent pan interpolations.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetPanRate(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    DWORD dwRate
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetPanRate(HQMIXER hQMixer, int iChannel, DWORD dwFlags, DWORD dwRate);
 
 //
 // The pan value can be set to values from 0 to 60:
@@ -603,76 +453,21 @@ QSWaveMixSetPanRate(
 //   30 = full right,
 //   45 = behind.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetPan(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    int pan
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetPan(HQMIXER hQMixer, int iChannel, DWORD dwFlags, int pan);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetVolume(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    int volume
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetVolume(HQMIXER hQMixer, int iChannel, DWORD dwFlags, int volume);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetPolarPosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QSPOLAR* lpQPosition
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetPolarPosition(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QSPOLAR* lpQPosition);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetFrequency(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    DWORD dwFrequency
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetFrequency(HQMIXER hQMixer, int iChannel, DWORD dwFlags, DWORD dwFrequency);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixPauseChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixPauseChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixRestartChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixRestartChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
 #define QMIX_STOP_FINISHLASTLOOP 0x1000
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixStopChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixStopChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
 //
 // QSWaveMixEnableChannel:  if mode==0, use conventional, high-performance
@@ -690,40 +485,15 @@ QSWaveMixStopChannel(
 #define QMIX_CHANNEL_PITCH_FILTER       0x0300  // pitch shifting using FIR filter (best, but slowest)
 #define QMIX_CHANNEL_PITCH_MASK         0x0700  // bits reserved for pitch types
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixEnableChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    int mode
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixEnableChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags, int mode);
 
 //
 // QSWaveMixEnable is equivalent to
 //   QSWaveMixEnableChannel(hQMixer, 0, QMIX_ALL, mode).
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixEnable(
-    HQMIXER hQMixer,
-    int mode
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixEnable(HQMIXER hQMixer, int mode);
 
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetChannelPriority(
-    HQMIXER hQMixer,
-    int iChannel,
-    LONG lPriority,
-    DWORD dwFlags
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetChannelPriority(HQMIXER hQMixer, int iChannel, LONG lPriority, DWORD dwFlags);
 
 //
 // Status functions.
@@ -734,41 +504,19 @@ QSWaveMixSetChannelPriority(
 // additional secondary buffers (but only if QMIX_CONFIG_USEPRIMARY was not
 // set in QSWaveMixConfigureInit).
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetDirectSound(
-    HQMIXER hQMixer,
-    LPVOID FAR* lplpIDirectSound
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetDirectSound(HQMIXER hQMixer, LPVOID FAR* lplpIDirectSound);
 
 //
 // Return a pointer to the internal DirectSoundBuffer object.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetDirectSoundBuffer(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPVOID FAR* lplpIDirectSoundBuffer
-);
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetDirectSoundBuffer(HQMIXER hQMixer, int iChannel, LPVOID FAR* lplpIDirectSoundBuffer);
 
 //
 // Return TRUE if there are no more buffers playing or queued on the channel.
 // This is an alternative to waiting for a WOM_DONE message to be sent to a
 // window.
 //
-_QMIXIMP
-BOOL
-WINAPI
-QSWaveMixIsChannelDone(
-    HQMIXER hQMixer,
-    int iChannel
-    );
-
+_QMIXIMP BOOL WINAPI QSWaveMixIsChannelDone(HQMIXER hQMixer, int iChannel);
 
 #define QMIX_CHANNELSTATUS_OPEN     0x01    // channel is open
 #define QMIX_CHANNELSTATUS_QUEUED   0x02    // channel has a play request queued on it
@@ -776,74 +524,24 @@ QSWaveMixIsChannelDone(
 #define QMIX_CHANNELSTATUS_PLAYING  0x08    // channel is playing a sound
 #define QMIX_CHANNELSTATUS_RESERVED 0x10    // channel is reserved from FindChannel for playing
 
-_QMIXIMP DWORD WINAPI
-QSWaveMixGetChannelStatus(
-    HQMIXER hQMixer,
-    int iChannel
-    );
-
+_QMIXIMP DWORD WINAPI QSWaveMixGetChannelStatus(HQMIXER hQMixer, int iChannel);
 
 #define QMIX_POSITION_BYTES    0
 #define QMIX_POSITION_SAMPLES  1
 #define QMIX_POSITION_MS       2
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetPlayPosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPMIXWAVE* lplpWave,
-    LPDWORD lpdwPosition,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetPlayPosition(HQMIXER hQMixer, int iChannel, LPMIXWAVE* lplpWave, LPDWORD lpdwPosition,
+                                                  DWORD dwFlags);
 
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetPan(HQMIXER hQMixer, int iChannel, LPDWORD lpdwPan);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetPan(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPDWORD lpdwPan
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetVolume(HQMIXER hQMixer, int iChannel, LPDWORD lpdwVolume);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetVolume(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPDWORD lpdwVolume
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetPanRate(HQMIXER hQMixer, int iChannel, LPDWORD lpdwRate);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetPanRate(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPDWORD lpdwRate
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetFrequency(HQMIXER hQMixer, int iChannel, LPDWORD lpdwFrequency);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetFrequency(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPDWORD lpdwFrequency
-    );
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetPolarPosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    QSPOLAR* lpQPosition
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetPolarPosition(HQMIXER hQMixer, int iChannel, QSPOLAR* lpQPosition);
 
 //**********************************************************************
 // Interface for 3d Cartesian Coordinate system.
@@ -852,269 +550,93 @@ QSWaveMixGetPolarPosition(
 // meters, velocity and speed of sound in m/s.
 //
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetRoomSize(
-    HQMIXER hQMixer,
-    float roomSize,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetRoomSize(HQMIXER hQMixer, float roomSize, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSpeedOfSound(
-    HQMIXER hQMixer,
-    float speed,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSpeedOfSound(HQMIXER hQMixer, float speed, DWORD dwFlags);
 
-
-typedef struct QMIX_DISTANCES {
-    UINT cbSize;            // size of structure (needed for future versions)
-    float minDistance;      // sounds are at full volume if closer than this
-    float maxDistance;      // sounds are muted if further away than this
-    float scale;            // relative amount to adjust rolloff by
+typedef struct QMIX_DISTANCES
+{
+  UINT cbSize;            // size of structure (needed for future versions)
+  float minDistance;      // sounds are at full volume if closer than this
+  float maxDistance;      // sounds are muted if further away than this
+  float scale;            // relative amount to adjust rolloff by
 } QMIX_DISTANCES, *LPQMIX_DISTANCES;
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetDistanceMapping(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const LPQMIX_DISTANCES lpDistances
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetDistanceMapping(HQMIXER hQMixer, int iChannel, DWORD dwFlags, LPQMIX_DISTANCES lpDistances);
 
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetRoomSize(HQMIXER hQMixer, float* pfRoomSize);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetRoomSize(
-    HQMIXER hQMixer,
-    float* pfRoomSize
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSpeedOfSound(HQMIXER hQMixer, float* pfSpeed);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSpeedOfSound(
-    HQMIXER hQMixer,
-    float* pfSpeed
-    );
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetDistanceMapping(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPQMIX_DISTANCES lpDistances
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetDistanceMapping(HQMIXER hQMixer, int iChannel, LPQMIX_DISTANCES lpDistances);
 
 //
 // Listener parameters.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetListenerPosition(
-    HQMIXER hQMixer,
-    const QSVECTOR* position,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetListenerPosition(HQMIXER hQMixer, const QSVECTOR* position, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetListenerOrientation(
-    HQMIXER hQMixer,
-    const QSVECTOR* direction,
-    const QSVECTOR* up,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetListenerOrientation(HQMIXER hQMixer, const QSVECTOR* direction, const QSVECTOR* up,
+                                                         DWORD dwFlags);
 
 //
 // Velocity is used solely to set Doppler shift.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetListenerVelocity(
-    HQMIXER hQMixer,
-    const QSVECTOR* velocity,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetListenerVelocity(HQMIXER hQMixer, const QSVECTOR* velocity, DWORD dwFlags);
 
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetListenerRolloff(HQMIXER hQMixer, float rolloff, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetListenerRolloff(
-	HQMIXER hQMixer,
-	float rolloff,
-	DWORD dwFlags
-	);
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetListenerPosition(HQMIXER hQMixer, QSVECTOR* position);
 
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetListenerOrientation(HQMIXER hQMixer, QSVECTOR* direction, QSVECTOR* up);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetListenerPosition(
-    HQMIXER hQMixer,
-    QSVECTOR* position
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetListenerVelocity(HQMIXER hQMixer, QSVECTOR* velocity);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetListenerOrientation(
-    HQMIXER hQMixer,
-    QSVECTOR* direction,
-    QSVECTOR* up
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSourcePosition(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QSVECTOR* position);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetListenerVelocity(
-    HQMIXER hQMixer,
-    QSVECTOR* velocity
-    );
-
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSourcePosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QSVECTOR* position
-    );
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSourceVelocity(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QSVECTOR* velocity
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSourceVelocity(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QSVECTOR* velocity);
 
 //
 // Listener will hear full volume if inside source's cone, given by
 // orientation and angle.  If outside, source will be attenuated by
 // additional attenuation.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSourceCone(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QSVECTOR* orientation,
-    float coneAngle,
-    float ambient_db
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSourceCone(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QSVECTOR* orientation,
+                                                float coneAngle, float ambient_db);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetSourceCone2(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QSVECTOR* orientation,
-    float innerConeAngle,
-    float outerConeAngle,
-    float ambient_db
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetSourceCone2(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QSVECTOR* orientation,
+                                                 float innerConeAngle, float outerConeAngle, float ambient_db);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSourcePosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    QSVECTOR* position
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSourcePosition(HQMIXER hQMixer, int iChannel, QSVECTOR* position);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSourceVelocity(
-    HQMIXER hQMixer,
-    int iChannel,
-    QSVECTOR* velocity
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSourceVelocity(HQMIXER hQMixer, int iChannel, QSVECTOR* velocity);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSourceCone(
-    HQMIXER hQMixer,
-    int iChannel,
-    QSVECTOR* orientation,
-    float* pfAngle,
-    float* ambient_db
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSourceCone(HQMIXER hQMixer, int iChannel, QSVECTOR* orientation, float* pfAngle,
+                                                float* ambient_db);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetSourceCone2(
-    HQMIXER hQMixer,
-    int iChannel,
-    QSVECTOR* orientation,
-    float* pfInnerAngle,
-    float* pfOuterAngle,
-    float* ambient_db
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetSourceCone2(HQMIXER hQMixer, int iChannel, QSVECTOR* orientation, float* pfInnerAngle,
+                                                 float* pfOuterAngle, float* ambient_db);
 
 //**********************************************************************
 // Profiling functions.
 //
-typedef struct QMIX_PROFILE {
-    DWORD dwCalls;          // number of times mixer thread was called
-    DWORD dwMixing;         // time spent mixing
-    DWORD dwAudioDriver;    // time spent calling audio driver (e.g. DirectSound)
-    DWORD dwTotal;          // total time in mixer thread
-    DWORD dwDuration;       // time during test
+typedef struct QMIX_PROFILE
+{
+  DWORD dwCalls;          // number of times mixer thread was called
+  DWORD dwMixing;         // time spent mixing
+  DWORD dwAudioDriver;    // time spent calling audio driver (e.g. DirectSound)
+  DWORD dwTotal;          // total time in mixer thread
+  DWORD dwDuration;       // time during test
 } QMIX_PROFILE, *LPQMIX_PROFILE;
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixStartProfile(
-    HQMIXER hQMixer
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixStartProfile(HQMIXER hQMixer);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixStopProfile(
-    HQMIXER hQMixer,
-    LPQMIX_PROFILE lpProfile,
-    UINT cbProfile
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixStopProfile(HQMIXER hQMixer, LPQMIX_PROFILE lpProfile, UINT cbProfile);
 
 //**********************************************************************
 // Call QSWaveMixPump to force more mixing.  Essential if mixer was
 // configured with QMIX_CONFIG_NOTHREAD.
 //
-_QMIXIMP
-void
-WINAPI
-QSWaveMixPump(
-    void);
-
+_QMIXIMP void WINAPI QSWaveMixPump(void);
 
 //**********************************************************************
 // Functions to shut down mixer.
@@ -1122,39 +644,13 @@ QSWaveMixPump(
 // Note that, in versions 2.10 and later, that QSWaveMixFreeWave can be
 // called with a null hQMixer if QSWaveMixCloseSession has been called.
 //
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixFlushChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixFlushChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixCloseChannel(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixCloseChannel(HQMIXER hQMixer, int iChannel, DWORD dwFlags);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixFreeWave(
-    HQMIXER hQMixer,
-    LPMIXWAVE lpMixWave
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixFreeWave(HQMIXER hQMixer, LPMIXWAVE lpMixWave);
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixCloseSession(
-    HQMIXER hQMixer
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixCloseSession(HQMIXER hQMixer);
 
 //
 // Diagnostic codes available from QSWaveMixGetLastError.  Equivalent strings
@@ -1215,26 +711,19 @@ QSWaveMixCloseSession(
 #define ERROR_QMIX_DSB_POSITION        52  // Couldn't get DirectSound buffer position.
 #define ERROR_QMIX_DSOUNDMIXPRIMARY    53  // Can't mix into primary buffer (DirectSound driver is probably emulated).
 
-
 /* set to byte packing so Win16 and Win32 structures will be the same */
 #pragma pack(1)
 
-typedef struct WAVEMIXINFO {
-    WORD wSize;
-    BYTE bVersionMajor;
-    BYTE bVersionMinor;
-    char szDate[12]; /* Mmm dd yyyy */
-    DWORD dwFormats; /* see waveOutGetDevCaps (wavemix requires synchronous device) */
-}
-WAVEMIXINFO, *PWAVEMIXINFO, FAR * LPWAVEMIXINFO;
+typedef struct WAVEMIXINFO
+{
+  WORD wSize;
+  BYTE bVersionMajor;
+  BYTE bVersionMinor;
+  char szDate[12]; /* Mmm dd yyyy */
+  DWORD dwFormats; /* see waveOutGetDevCaps (wavemix requires synchronous device) */
+} WAVEMIXINFO, *PWAVEMIXINFO, FAR *LPWAVEMIXINFO;
 
-_QMIXIMP
-WORD
-WINAPI
-QSWaveMixGetInfo(
-    LPWAVEMIXINFO lpWaveMixInfo
-    );
-
+_QMIXIMP WORD WINAPI QSWaveMixGetInfo(LPWAVEMIXINFO lpWaveMixInfo);
 
 //
 // Constants, structure, and declaration for obsolete configuration function.
@@ -1253,25 +742,19 @@ QSWaveMixGetInfo(
 #define WMIX_OUTPUT_DIRECTSOUND   1
 #define WMIX_OUTPUT_NATIVEAUDIO   2     // not implemented
 
-typedef struct MIXCONFIG {
-    WORD wSize;
-    DWORD dwFlags;
-    WORD wChannels;       // 1=MONO, 2=STEREO
-    WORD wSamplingRate;   // 11=11025, 22=22050, 44=44100 Hz
-    LPVOID lpIDirectSound;
-    WORD wInputChannels;
-    WORD wOutput;
-    WORD wLatency;
-}
-MIXCONFIG, *PMIXCONFIG, FAR * LPMIXCONFIG;
+typedef struct MIXCONFIG
+{
+  WORD wSize;
+  DWORD dwFlags;
+  WORD wChannels;       // 1=MONO, 2=STEREO
+  WORD wSamplingRate;   // 11=11025, 22=22050, 44=44100 Hz
+  LPVOID lpIDirectSound;
+  WORD wInputChannels;
+  WORD wOutput;
+  WORD wLatency;
+} MIXCONFIG, *PMIXCONFIG, FAR *LPMIXCONFIG;
 
-_QMIXIMP
-HQMIXER
-WINAPI
-QSWaveMixConfigureInit(
-    LPMIXCONFIG lpConfig
-    );
-
+_QMIXIMP HQMIXER WINAPI QSWaveMixConfigureInit(LPMIXCONFIG lpConfig);
 
 //
 // Obsolete wave opening function.
@@ -1286,33 +769,33 @@ QSWaveMixConfigureInit(
 //
 #define QMIX_RESIDENT_COMPRESSED    0x0009  // QMIX_RESIDENT with valid dwSample parameter
 
-typedef struct QMEMRESIDENT {
-    PCMWAVEFORMAT* pcm;     // format; LPWAVEFORMATEX works here too
-    HPSTR lpData;           // pointer to memory resident audio samples
-    DWORD dwDataSize;       // length of data, in bytes
-    WORD tag;               // user-defined id (used in MIXWAVE.szWaveFilename)
-    DWORD dwSamples;        // number of samples in compressed wave
-}
-QMEMRESIDENT, * PQMEMRESIDENT, FAR * LPQMEMRESIDENT;
+typedef struct QMEMRESIDENT
+{
+  PCMWAVEFORMAT* pcm;     // format; LPWAVEFORMATEX works here too
+  HPSTR lpData;           // pointer to memory resident audio samples
+  DWORD dwDataSize;       // length of data, in bytes
+  WORD tag;               // user-defined id (used in MIXWAVE.szWaveFilename)
+  DWORD dwSamples;        // number of samples in compressed wave
+} QMEMRESIDENT, *PQMEMRESIDENT, FAR *LPQMEMRESIDENT;
 
 //
 // Structure for a wave that will get audio from user callback function.
 //
 #if defined(_WIN32)
-    typedef void (__cdecl* LPQMIXSTREAMCALLBACK)(void* buffer, DWORD bytes, void* user);
+typedef void (__cdecl*LPQMIXSTREAMCALLBACK)(void* buffer, DWORD bytes, void* user);
 #endif
 #if defined(MACINTOSH)
     typedef void (* LPQMIXSTREAMCALLBACK)(void* buffer, DWORD bytes, void* user);
 #endif
-typedef struct QINPUTSTREAM {
-    PCMWAVEFORMAT* pcm;     // format of input data:  must be in PCM
-    DWORD dwBlockLength;    // preferred block length (bytes)
-    LPQMIXSTREAMCALLBACK callback;
-                            // callback called when more data needed
-    void *user;             // user data sent to callback
-    WORD tag;
-}
-QINPUTSTREAM, *PQINPUTSTREAM, FAR* LPQINPUTSTREAM;
+typedef struct QINPUTSTREAM
+{
+  PCMWAVEFORMAT* pcm;     // format of input data:  must be in PCM
+  DWORD dwBlockLength;    // preferred block length (bytes)
+  LPQMIXSTREAMCALLBACK callback;
+  // callback called when more data needed
+  void* user;             // user data sent to callback
+  WORD tag;
+} QINPUTSTREAM, *PQINPUTSTREAM, FAR*LPQINPUTSTREAM;
 
 //
 // Open wave file.  The szWaveFilename parameter is one of the
@@ -1324,42 +807,20 @@ QINPUTSTREAM, *PQINPUTSTREAM, FAR* LPQINPUTSTREAM;
 //   - LPMMIOINFO pointer cast to LPSTR (QMIX_MEMORY flag),
 //   - FSSpec* pointer cast to LPSTR (on Macintosh) (QMIX_FILESPEC flag),
 //
-_QMIXIMP
-LPMIXWAVE
-WINAPI
-QSWaveMixOpenWave(
-    HQMIXER hQMixer,
-    LPSTR szWaveFilename,   // see notes above
-    HINSTANCE hInst,        // only required when QMIX_RESOURCE flag set
-    DWORD dwFlags
-    );
+_QMIXIMP LPMIXWAVE WINAPI QSWaveMixOpenWave(HQMIXER hQMixer, LPSTR szWaveFilename,   // see notes above
+                                            HINSTANCE hInst,        // only required when QMIX_RESOURCE flag set
+                                            DWORD dwFlags);
 
+typedef struct QPOSITION
+{
+  int azimuth;            // degrees; 0 is straight ahead, 90 is to the right
+  int range;              // 0 to 32767; 0 is closest
+  int elevation;          // -90 to 90 degrees
+} QPOSITION, FAR*LPQPOSITION;
 
-typedef struct QPOSITION {
-    int azimuth;            // degrees; 0 is straight ahead, 90 is to the right
-    int range;              // 0 to 32767; 0 is closest
-    int elevation;          // -90 to 90 degrees
-} QPOSITION, FAR* LPQPOSITION;
+_QMIXIMP MMRESULT WINAPI QSWaveMixSetPosition(HQMIXER hQMixer, int iChannel, DWORD dwFlags, const QPOSITION* lpQPosition);
 
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixSetPosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    DWORD dwFlags,
-    const QPOSITION* lpQPosition
-    );
-
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixGetPosition(
-    HQMIXER hQMixer,
-    int iChannel,
-    LPQPOSITION lpQPosition
-    );
+_QMIXIMP MMRESULT WINAPI QSWaveMixGetPosition(HQMIXER hQMixer, int iChannel, LPQPOSITION lpQPosition);
 
 //
 // Obsolete play function.
@@ -1367,28 +828,22 @@ QSWaveMixGetPosition(
 
 #define QMIX_USEPOSITION    0x10    // use the MIXPLAYPARAMS.position field
 
-typedef struct MIXPLAYPARAMS {
-    WORD wSize;             // this must be set
-    HQMIXER hMixSession;    // value returned by QSWaveMixInit or QSWaveMixConfigureInit
-    int iChannel;           // channel number
-    LPMIXWAVE lpMixWave;    // pointer returned by QSWaveMixOpenWave
-    HWND hWndNotify;        // if set, WOM_OPEN and WOM_DONE notification messages sent here
-    DWORD dwFlags;
-    WORD wLoops;            // 0xFFFF means loop forever
-    int qVolume;            // initial volume; set to -1 to use default
-    int qPanPos;            // initial pan position; set to -1 to use default
-    LPMIXWAVE lpImage;      // set to preprocessed data for high performance
-    QPOSITION position;     // initial position (used only if QMIX_USEPOSITION set)
-}
-MIXPLAYPARAMS, * PMIXPLAYPARAM, FAR* LPMIXPLAYPARAMS;
+typedef struct MIXPLAYPARAMS
+{
+  WORD wSize;             // this must be set
+  HQMIXER hMixSession;    // value returned by QSWaveMixInit or QSWaveMixConfigureInit
+  int iChannel;           // channel number
+  LPMIXWAVE lpMixWave;    // pointer returned by QSWaveMixOpenWave
+  HWND hWndNotify;        // if set, WOM_OPEN and WOM_DONE notification messages sent here
+  DWORD dwFlags;
+  WORD wLoops;            // 0xFFFF means loop forever
+  int qVolume;            // initial volume; set to -1 to use default
+  int qPanPos;            // initial pan position; set to -1 to use default
+  LPMIXWAVE lpImage;      // set to preprocessed data for high performance
+  QPOSITION position;     // initial position (used only if QMIX_USEPOSITION set)
+} MIXPLAYPARAMS, *PMIXPLAYPARAM, FAR*LPMIXPLAYPARAMS;
 
-_QMIXIMP
-MMRESULT
-WINAPI
-QSWaveMixPlay(
-    LPMIXPLAYPARAMS lpMixPlayParams
-    );
-
+_QMIXIMP MMRESULT WINAPI QSWaveMixPlay(LPMIXPLAYPARAMS lpMixPlayParams);
 
 /* return to default packing */
 #pragma pack()
@@ -1420,10 +875,8 @@ QSWaveMixPlay(
 #define WMIX_WAIT                  QMIX_WAIT
 #define WMIX_USEPOSITION           QMIX_USEPOSITION
 
-
 #ifdef __cplusplus
 }
 #endif
 
 #endif
-

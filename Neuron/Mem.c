@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Block.h"
-#include "Heap.h"
 #include "MemInt.h"
 #include "Treap.h"
 #include "TreapInt.h"
@@ -24,13 +23,13 @@ static MEM_NODE* psMemRoot = NULL;
 
 /* The current block heap to use instead of MALLOC */
 static BLOCK_HEAP* psCurrBlockHeap;
-void memMemoryDump(MEM_NODE* Node);
+void memMemoryDump(const MEM_NODE* Node);
 
 /* Initialise the memory system */
 BOOL memInitialise(void)
 {
   if (psMemRoot != NULL)
-    DBPRINTF(("memInitialise: *** WARNING *** : memory still allocated??\n"));
+    DebugTrace("memInitialise: *** WARNING *** : memory still allocated??\n");
   psMemRoot = NULL;
 
   psCurrBlockHeap = NULL;
@@ -55,9 +54,6 @@ static void memTreapDestroy(TREAP_NODE* psRoot)
 /* Shutdown the memory system */
 void memShutDown(void)
 {
-  // Report any memory still allocated
-  memMemoryReport(NULL);
-
   // Free up the allocated memory
   memTreapDestroy((TREAP_NODE*)psMemRoot);
 }
@@ -102,8 +98,8 @@ SDWORD memBlockCmp(const UDWORD key1, const UDWORD key2)
  */
 void* memMalloc(STRING* pFileName, const SDWORD LineNumber, const size_t Size)
 {
-  ASSERT(((pFileName != NULL), "No filename passed to mem_Malloc"));
-  ASSERT((Size != 0, "Cannot allocate 0 bytes of memory."));
+  ASSERT_TEXT((pFileName != NULL), "No filename passed to mem_Malloc");
+  ASSERT_TEXT(Size != 0, "Cannot allocate 0 bytes of memory.");
 
   if (psCurrBlockHeap != NULL)
   {
@@ -115,19 +111,16 @@ void* memMalloc(STRING* pFileName, const SDWORD LineNumber, const size_t Size)
   void* pMemBase = RMALLOC(Size + sizeof(MEM_NODE) + 2 * SAFETY_ZONE_SIZE);
   if (!pMemBase)
   {
-    ASSERT((FALSE, "Warning: malloc returning NULL - [%s - %d]",pFileName,LineNumber));
-    DBPRINTF(("[%s - %d] %d bytes\n",pFileName,LineNumber,Size));
-    return NULL;
+    Fatal("Warning: malloc returning NULL - [%s - %d]", pFileName, LineNumber);
   }
 
   /* Got the main bit of memory - set up the node entry */
-  MEM_NODE* psNode = (MEM_NODE*)pMemBase;
+  MEM_NODE* psNode = pMemBase;
   psNode->pFile = (STRING*)RMALLOC(strlen(pFileName) + 1);
   if (!psNode->pFile)
   {
     RFREE(pMemBase);
-    DBMB(("Warning: malloc returning NULL"));
-    return NULL;
+    Fatal("Warning: malloc returning NULL\n");
   }
   strcpy(psNode->pFile, pFileName);
   psNode->line = LineNumber;
@@ -154,7 +147,7 @@ void* memMalloc(STRING* pFileName, const SDWORD LineNumber, const size_t Size)
 #endif
 
 /* Replacement for malloc for release builds. */
-void* memMallocRelease(size_t Size)
+void* memMallocRelease(const size_t Size)
 {
   if (psCurrBlockHeap != NULL)
   {
@@ -194,12 +187,12 @@ void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree)
 
 		if (pFileName==NULL)
 		{
-			DBPRINTF(("No filename passed to mem_Free\n"));
+			DebugTrace("No filename passed to mem_Free\n");
 		}
 
 		if (pMemToFree==NULL)
 		{
-			DBPRINTF(("Attempt to free NULL pointer, called by:\nFile: %s\nLine: %d\n", pFileName, LineNumber));
+			DebugTrace("Attempt to free NULL pointer, called by:\nFile: %s\nLine: %d\n", pFileName, LineNumber));
 			assert(2+2==5);
 			
 		}
@@ -207,8 +200,8 @@ void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree)
 #endif
 
 #else
-  ASSERT(((pFileName != NULL), "No filename passed to mem_Free"));
-  ASSERT(((pMemToFree != NULL), "Attempt to free NULL pointer, called by:\n" "File: %s\nLine: %d", pFileName, LineNumber));
+  ASSERT_TEXT((pFileName != NULL), "No filename passed to mem_Free");
+  ASSERT_TEXT((pMemToFree != NULL), "Attempt to free NULL pointer, called by:\n" "File: %s\nLine: %d", pFileName, LineNumber);
 #endif
 
   // see if the pointer was allocated in a block
@@ -232,13 +225,13 @@ void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree)
 #ifdef PSX
 	if (psDeleted==NULL)
 	  {
-		DBPRINTF(("Invalid pointer passed to mem_Free by:\nFile: %s\nLine: %d\n\nAttempt to free already freed pointer?\n",
+		DebugTrace("Invalid pointer passed to mem_Free by:\nFile: %s\nLine: %d\n\nAttempt to free already freed pointer?\n",
 			pFileName, LineNumber));
 	  }
 #endif
-  ASSERT((psDeleted != NULL,
-    "Invalid pointer passed to mem_Free by:\n" "File: %s\nLine: %d\n\n" "Attempt to free already freed pointer?", pFileName,
-    LineNumber));
+  ASSERT_TEXT(psDeleted != NULL,
+              "Invalid pointer passed to mem_Free by:\n" "File: %s\nLine: %d\n\n" "Attempt to free already freed pointer?",
+              pFileName, LineNumber);
   if (psDeleted)
   {
     /* The pointer is valid, check the buffer zones */
@@ -252,11 +245,11 @@ void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree)
         InvalidTop++;
     }
 
-    ASSERT(( !InvalidBottom && !InvalidTop,
-      "Safety zone on memory overwritten.\n" "%d Invalid bytes (of %d) found below memory buffer.\n"
-      "%d Invalid bytes (of %d) found above memory buffer.\n\n" "Memory allocated by:\nFile: %s\nLine: %d\n"
-      "Memory freed by:\nFile: %s\nLine: %d\n", InvalidBottom, SAFETY_ZONE_SIZE, InvalidTop, SAFETY_ZONE_SIZE, psDeleted->pFile,
-      psDeleted->line, pFileName, LineNumber));
+    ASSERT_TEXT(!InvalidBottom && !InvalidTop,
+                "Safety zone on memory overwritten.\n" "%d Invalid bytes (of %d) found below memory buffer.\n"
+                "%d Invalid bytes (of %d) found above memory buffer.\n\n" "Memory allocated by:\nFile: %s\nLine: %d\n"
+                "Memory freed by:\nFile: %s\nLine: %d\n", InvalidBottom, SAFETY_ZONE_SIZE, InvalidTop, SAFETY_ZONE_SIZE,
+                psDeleted->pFile, psDeleted->line, pFileName, LineNumber);
 
     /* Trash the memory before it is freed (The PC already does this) */
 #if MEMORY_SET
@@ -294,7 +287,7 @@ BOOL memPointerValid(void* pPtr, const size_t size)
 {
   MEM_NODE sNode;
 
-  ASSERT((size, "memPointerValid: cannot check a pointer with zero size"));
+  ASSERT_TEXT(size, "memPointerValid: cannot check a pointer with zero size");
 
   if (pPtr == NULL)
     return FALSE;
@@ -322,11 +315,11 @@ SDWORD memRecReport(const MEM_NODE* psRoot)
 #if DEBUG_MALLOC
   if (psRoot)
   {
-    DBPRINTF(("%s, line %d : \t", psRoot->pFile, psRoot->line));
+    DebugTrace("%s, line %d : \t", psRoot->pFile, psRoot->line);
     if (psRoot->size < SHOW_KB_LIMIT)
-      DBPRINTF(("%d Bytes\n", psRoot->size));
+      DebugTrace("%d Bytes\n", psRoot->size);
     else
-      DBPRINTF(("%d Kb\n", (int)(psRoot->size/1024)));
+    DebugTrace("%d Kb\n", (int)(psRoot->size / 1024));
 
     return memRecReport((MEM_NODE*)psRoot->psLeft) + memRecReport((MEM_NODE*)psRoot->psRight) + psRoot->size;
   }
@@ -391,7 +384,7 @@ void memSummary(const MEM_NODE* psRoot)
 
 void memMemorySummary(void) { memMemoryDump(psMemRoot); }
 
-void memMemoryDump(MEM_NODE* Node)
+void memMemoryDump(const MEM_NODE* Node)
 {
 #if DEBUG_MALLOC
 
@@ -400,61 +393,12 @@ void memMemoryDump(MEM_NODE* Node)
   MemTotalAllocated = 0;
   memSummary(Node);
 
-  DBPRINTF(("----------------\nMemory Summary\n%d Bytes allocated in %d handy size chunks\n\n", MemTotalAllocated,MemTotalEntries));
+  DebugTrace("----------------\nMemory Summary\n%d Bytes allocated in %d handy size chunks\n\n", MemTotalAllocated, MemTotalEntries);
   for (int i = 0; i < (SDWORD)MemTotalModules; i++)
-    DBPRINTF(
-    ("%d) [%s] %ld allocations totalling %ld bytes\n",i,MemModuleInfo[i].pFile,MemModuleInfo[i].Count,MemModuleInfo[i].Total));
-#endif
-}
-
-/* Report on currently allocated memory.
- * If pFileName is not NULL send the report to the specified file.
- * If pFileName is NULL the report goes to DBPRINTF
- */
-void memMemoryReport(const STRING* pFileName)
-{
-#if DEBUG_MALLOC
-
-  if (pFileName)
   {
-    DBOUTPUTFILE(pFileName);
-    DBNOOUTPUTSTRING();
+    DebugTrace(
+    ("%d) [%s] %ld allocations totalling %ld bytes\n", i, MemModuleInfo[i].pFile, MemModuleInfo[i].Count, MemModuleInfo[i].
+      Total));
   }
-
-  DBPRINTF(("\nMemory Allocation Report\n\n"));
-  if (!psMemRoot)
-    DBPRINTF(("No memory Allocated\n\n"));
-  else
-  {
-    SDWORD TotMem = memRecReport(psMemRoot);
-
-    DBPRINTF(("\nTotal memory allocated : "));
-    if (TotMem < SHOW_KB_LIMIT)
-      DBPRINTF(("%d Bytes\n\n", TotMem));
-    else
-      DBPRINTF(("%d Kb\n\n", TotMem/1024));
-  }
-
-  DBNOOUTPUTFILE();
-  DBSETOUTPUTSTRING();
-#endif
-}
-
-/* Display the memory treap */
-void memDisplayTreap(const STRING* pFileName)
-{
-#if DEBUG_MALLOC
-  if (pFileName)
-  {
-    DBOUTPUTFILE(pFileName);
-    DBNOOUTPUTSTRING();
-  }
-
-  DBPRINTF(("\nMemory Allocation Treap\n\n"));
-
-  treapDisplayRec((TREAP_NODE*)psMemRoot, 0);
-
-  DBNOOUTPUTFILE();
-  DBSETOUTPUTSTRING();
 #endif
 }

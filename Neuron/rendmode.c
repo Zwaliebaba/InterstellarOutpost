@@ -211,7 +211,7 @@ uint8* iV_VideoMemoryAlloc(const int mode)
 }
 #endif
 
-iSurface* iV_SurfaceCreate(const uint32 flags, int width, int height, const int xp, const int yp, uint8* buffer)
+iSurface* iV_SurfaceCreate(const uint32 flags, const int width, const int height, const int xp, const int yp, uint8* buffer)
 {
   iSurface* s;
 
@@ -252,7 +252,7 @@ void iV_SurfaceDestroy(iSurface* s)
     psRendSurface = NULL;
 
   if (s)
-  iV_HeapFree(s, sizeof(iSurface));
+    iV_HeapFree(s, sizeof(iSurface));
 }
 
 void rend_Assign(const int mode, iSurface* s)

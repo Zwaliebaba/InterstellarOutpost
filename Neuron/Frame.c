@@ -1,30 +1,14 @@
 #include "pch.h"
-
-// defines the inline functions in this module
-#define DEFINE_INLINE
-
-#pragma warning (disable : 4201 4214 4115 4514)
-#define WIN32_LEAN_AND_MEAN
-#define WIN32_EXTRA_LEAN
-#include <windows.h>
-#pragma warning (default : 4201 4214 4115)
-
-#include <stdio.h>
 #include <time.h>
-
-// window focus messages 
-//#define DEBUG_GROUP1
+#include "Block.h"
+#include "DXInput.h"
+#include "FrameResource.h"
+#include "Input.h"
+#include "Trig.h"
+#include "fractions.h"
 #include "frame.h"
 #include "frameint.h"
 #include "wdg.h"
-
-#include "fractions.h"
-
-#ifdef	 PSX
-#include  "CtrlPSX.h"
-#endif
-
-#include <assert.h>
 
 #define MAX_CURSORS 26
 
@@ -266,7 +250,7 @@ void frameSetCursor(const HCURSOR hNewCursor)
 {
   if (hNewCursor == NULL)
   {
-    ASSERT((FALSE,"frameSetCursor: NULL cursor handle"));
+    ASSERT_TEXT(FALSE, "frameSetCursor: NULL cursor handle");
     return;
   }
   hCursor = hNewCursor;
@@ -278,7 +262,7 @@ void frameSetCursorFromRes(const WORD resID)
 {
   HCURSOR hNewCursor = NULL;
 
-  ASSERT((resID != 0, "frameSetCursorFromRes: null resource ID"));
+  ASSERT_TEXT(resID != 0, "frameSetCursorFromRes: null resource ID");
 
   //If we are already using this cursor then  return
   if (resID != currentCursorResID)
@@ -293,7 +277,7 @@ void frameSetCursorFromRes(const WORD resID)
     //if cursor wasnt loaded, load the cursor and add it to array
     if (hNewCursor == NULL)
     {
-      ASSERT((nextCursor < MAX_CURSORS,"frameSetCursorFromRes: Attempting to load too many cursors\n"));
+      ASSERT_TEXT(nextCursor < MAX_CURSORS, "frameSetCursorFromRes: Attempting to load too many cursors\n");
 
       if (nextCursor >= MAX_CURSORS)
         nextCursor = MAX_CURSORS - 1;
@@ -307,7 +291,7 @@ void frameSetCursorFromRes(const WORD resID)
       }
     }
 
-    ASSERT((hNewCursor != NULL, "frameSetCursorFromRes: LoadCursor failed:\n"));
+    ASSERT_TEXT(hNewCursor != NULL, "frameSetCursorFromRes: LoadCursor failed:\n");
 
     //if we got a new cursor set it
     if (hNewCursor != NULL)
@@ -334,36 +318,22 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
   }
   switch (message)
   {
-    case WM_SETFOCUS: DBP1(("WM_SETFOCUS\n"));
+    case WM_SETFOCUS: 
       if (focusState != FOCUS_IN)
       {
-        DBP1(("FOCUS_SET\n"));
         focusState = FOCUS_SET;
         DInpMouseAcc(DINP_MOUSEACQUIRE);
       }
       return 0;
-    case WM_KILLFOCUS: DBP1(("WM_KILLFOCUS\n"));
+    case WM_KILLFOCUS: 
       if (focusState != FOCUS_OUT)
       {
-        DBP1(("FOCUS_KILL\n"));
         focusState = FOCUS_KILL;
         DInpMouseAcc(DINP_MOUSERELEASE);
       }
       /* Have to tell the input system that we've lost focus */
       inputProcessMessages(message, wParam, lParam);
       return 0;
-    /* might need to catch this as well for direct input
-	 - but I think it is covered by WM_ACTIVATEAPP
-
-		case WM_ACTIVATE:
-			res = LOWORD(wParam);
-			if (res == WA_ACTIVE || res == WA_CLICKACTIVE)
-			{
-			}
-			else
-			{
-			}
-			break;*/
     case WM_ACTIVATEAPP:
       /* Surprise Surprise windows doesn't always sent a WM_SETFOCUS
 			 * or WM_KILLFOCUS when the active application changes, so we've
@@ -372,20 +342,12 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
       if ((BOOL)wParam)
       {
         /* We are being activated */
-        DBP1(("WM_ACTIVATEAPP  TRUE\n"));
         PostMessage(hWndMain, WM_SETFOCUS, 0, 0);
         if (bRunningUnderGlide)
         {
-          //				  	ShowWindow(hWndMain, SW_MAXIMIZE);
-          //				  	ShowWindow(hWndMain, SW_RESTORE);
-          //					ShowWindow(hWndMain, SW_SHOWMAXIMIZED);
-          //					UpdateWindow(hWndMain);
-          //					res = ShowOwnedPopups(hWndMain, TRUE);
           res = IsIconic(hWndMain);
           if (res)
           {
-            //						res = OpenIcon(hWndMain);
-            //						PostMessage(hWndMain, WM_SYSCOMMAND, SC_MAXIMIZE,0);
             ShowWindow(hWndMain, SW_SHOWMAXIMIZED);
           }
         }
@@ -393,14 +355,9 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
       else
       {
         /* We are being deactivated */
-        DBP1(("WM_ACTIVATEAPP  FALSE\n"));
         PostMessage(hWndMain, WM_KILLFOCUS, 0, 0);
         if (bRunningUnderGlide)
         {
-          //				  	ShowWindow(hWndMain, SW_MINIMIZE);
-          //					UpdateWindow(hWndMain);
-          //				  	ShowWindow(hWndMain, SW_HIDE);
-          //					res = ShowOwnedPopups(hWndMain, FALSE);
           res = IsIconic(hWndMain);
           if (!res)
             CloseWindow(hWndMain);
@@ -421,15 +378,12 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
           res = ShowCursor(FALSE);
           if (res >= 0)
           {
-            ASSERT((FALSE,"WM_SETCURSOR off: cursor count out of sync"));
+            ASSERT_TEXT(FALSE, "WM_SETCURSOR off: cursor count out of sync");
             while (ShowCursor(FALSE) >= 0);
           }
           mouseOn = FALSE;
         }
-        //				if (GetCursor() != hCursor)
-        {
-          SetCursor(hCursor);
-        }
+        SetCursor(hCursor);
         return 0;
       }
       if (LOWORD(lParam) == HTCAPTION)
@@ -439,8 +393,7 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
           res = ShowCursor(TRUE);
           if (res < 0)
           {
-            ASSERT((FALSE,"WM_SETCURSOR on: cursor count out of sync"));
-            while (ShowCursor(FALSE) < 0);
+            ASSERT_TEXT(FALSE, "WM_SETCURSOR on: cursor count out of sync");
           }
           mouseOn = TRUE;
         }
@@ -521,7 +474,7 @@ static BOOL WinInitGlide(HANDLE hInstance, char* name, int width, int height, co
   //	hWndMain = CreateWindowEx(WS_EX_APPWINDOW, "Framework", name, WS_POPUP, 0, 0, SDWORD_MAX, SDWORD_MAX, NULL, NULL, cls.hInstance, NULL);
   if (!hWndMain)
   {
-    DBERROR(("Whoa! Cannot create the main window for the glide version"));
+    Fatal("Whoa! Cannot create the main window for the glide version");
     return (FALSE);
   }
 
@@ -552,7 +505,7 @@ static BOOL winInitApp(const HANDLE hInstance,	// Instance handle for the progra
     FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, NULL, GetLastError(),
                   MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
                   (LPTSTR)&pMsgBuf, 0, NULL);
-    DBERROR(("Create Cursor failed:\n%s", pMsgBuf));
+    Fatal("Create Cursor failed:\n%s", pMsgBuf);
     // Free the message buffer.
     LocalFree(pMsgBuf);
 
@@ -577,7 +530,7 @@ static BOOL winInitApp(const HANDLE hInstance,	// Instance handle for the progra
   BOOL rc = RegisterClass(&wc);
   if (!rc)
   {
-    DBERROR(("Failed to register windows class"));
+    Fatal("Failed to register windows class");
     return FALSE;
   }
 
@@ -603,7 +556,7 @@ static BOOL winInitApp(const HANDLE hInstance,	// Instance handle for the progra
 
   if (!hWndMain)
   {
-    DBERROR(("Couldn't create main window."));
+    Fatal("Couldn't create main window.");
     return FALSE;
   }
 
@@ -651,17 +604,6 @@ BOOL frameInitialise(const HANDLE hInst,			// The windows application instance
   }
   hInstance = hInst;
   bActiveDDraw = !bGlide;
-
-  //	/* Initialise the memory system */
-  //	if (!memInitialise())
-  //	{
-  //		return FALSE;
-  //	}
-
-  //	if (!blkInitialise())
-  //	{
-  //		return FALSE;
-  //	}
 
   /* Initialise the trig stuff */
   if (!trigInitialise())
@@ -746,13 +688,11 @@ FRAME_STATUS frameUpdate(void)
     retVal = FRAME_QUIT;
   else if ((focusState == FOCUS_SET) && (focusLast == FOCUS_OUT))
   {
-    DBP1(("Returning SETFOCUS\n"));
     focusState = FOCUS_IN;
     retVal = FRAME_SETFOCUS;
   }
   else if ((focusState == FOCUS_KILL) && (focusLast == FOCUS_IN))
   {
-    DBP1(("Returning KILLFOCUS\n"));
     focusState = FOCUS_OUT;
     retVal = FRAME_KILLFOCUS;
   }
@@ -765,7 +705,7 @@ FRAME_STATUS frameUpdate(void)
   }
   else if (focusLast != focusState)
   {
-    DBP1(("focusLast changing from %d to %d\n", focusLast, focusState));
+    DBP1("focusLast changing from %d to %d\n", focusLast, focusState);
     focusLast = focusState;
   }
 
@@ -791,7 +731,8 @@ void frameShutDown(void)
 
     screenShutDown();
   }
-  else { RELEASE(psDD); }
+  else
+    RELEASE(psDD);
 
   /* Free the default cursor */
   DestroyCursor(hCursor);
@@ -838,7 +779,7 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   // This will never work on the final build of the PSX because we can *ONLY* load files
   // directly from CD, i.e. from the WDG's normal fopen/fread calls will never work!
 #ifdef _DEBUG
-  DBPRINTF(("FOPEN ! %s\n",pFileName));
+  DebugTrace("FOPEN ! %s\n", pFileName);
 #ifdef PSX_USECD
 	assert(2+2==5);		// no fopens when using CD code !!!
 #endif
@@ -854,20 +795,20 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   pFileHandle = fopen(pFileName, "rb");
   if (pFileHandle == NULL)
   {
-    DBERROR(("Couldn't open %s", pFileName));
+    Fatal("Couldn't open %s", pFileName);
     return FALSE;
   }
 
   /* Get the length of the file */
   if (fseek(pFileHandle, 0, SEEK_END) != 0)
   {
-    DBERROR(("SEEK_END failed for %s", pFileName));
+    Fatal("SEEK_END failed for %s", pFileName);
     return FALSE;
   }
   FileSize = ftell(pFileHandle);
   if (fseek(pFileHandle, 0, SEEK_SET) != 0)
   {
-    DBERROR(("SEEK_SET failed for %s", pFileName));
+    Fatal("SEEK_SET failed for %s", pFileName);
     return FALSE;
   }
 
@@ -875,11 +816,11 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   {
     /* Allocate a buffer to store the data and a terminating zero */
     // we don't want this popping up in the tools (makewdg)
-    //		DBPRINTF(("#############FILELOAD MALLOC - size=%d\n",(FileSize)+1));
+    //		DebugTrace("#############FILELOAD MALLOC - size=%d\n",(FileSize)+1));
     *ppFileData = (UBYTE*)MALLOC((FileSize) + 1);
     if (*ppFileData == NULL)
     {
-      DBERROR(("Out of memory"));
+      Fatal("Out of memory");
       return FALSE;
     }
   }
@@ -887,7 +828,7 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   {
     if (FileSize > *pFileSize)
     {
-      DBERROR(("no room for file"));
+      Fatal("no room for file");
       return FALSE;
     }
     assert(*ppFileData!=NULL);
@@ -895,13 +836,13 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   /* Load the file data */
   if (fread(*ppFileData, 1, FileSize, pFileHandle) != FileSize)
   {
-    DBERROR(("Read failed for %s", pFileName));
+    Fatal("Read failed for %s", pFileName);
     return FALSE;
   }
 
   if (fclose(pFileHandle) != 0)
   {
-    DBERROR(("Close failed for %s", pFileName));
+    Fatal("Close failed for %s", pFileName);
     return FALSE;
   }
 
@@ -934,7 +875,7 @@ BOOL loadFileToBuffer(STRING* pFileName, UBYTE* pFileBuffer, const UDWORD buffer
   HANDLE hFile = CreateFile(pFileName, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, NULL);
   if (hFile == INVALID_HANDLE_VALUE)
   {
-    DBERROR(("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError()));
     return FALSE;
   }
 
@@ -942,7 +883,7 @@ BOOL loadFileToBuffer(STRING* pFileName, UBYTE* pFileBuffer, const UDWORD buffer
   *pSize = GetFileSize(hFile, NULL);
   if (*pSize >= bufferSize)
   {
-    DBERROR(("file too big !!:%s size %d\n", pFileName, *pSize));
+    Fatal("file too big !!:%s size %d\n", pFileName, *pSize);
     return FALSE;
   }
 
@@ -950,7 +891,7 @@ BOOL loadFileToBuffer(STRING* pFileName, UBYTE* pFileBuffer, const UDWORD buffer
   BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, NULL);
   if (!retVal || *pSize != bytesRead)
   {
-    DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError()));
     return FALSE;
   }
   pFileBuffer[*pSize] = 0;
@@ -958,7 +899,7 @@ BOOL loadFileToBuffer(STRING* pFileName, UBYTE* pFileBuffer, const UDWORD buffer
   retVal = CloseHandle(hFile);
   if (!retVal)
   {
-    DBERROR(("Couldn't close %s\n%s", pFileName, winErrorToString(GetLastError())));
+    Fatal("Couldn't close %s\n%s", pFileName, winErrorToString(GetLastError()));
     return FALSE;
   }
 
@@ -1012,23 +953,23 @@ BOOL saveFile(STRING* pFileName, const UBYTE* pFileData, const UDWORD fileSize)
   FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
-    DBERROR(("Couldn't open %s", pFileName));
+    Fatal("Couldn't open %s", pFileName);
     return FALSE;
   }
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
   {
 #ifdef _WIN32	// ffs
-    DBERROR(("Write failed for %s: %s", pFileName, winErrorToString(GetLastError()) ));
+    Fatal("Write failed for %s: %s", pFileName, winErrorToString(GetLastError()));
 #else
-		DBERROR(("Write failed for %s", pFileName ));
+		Fatal("Write failed for %s", pFileName ));
 #endif
     return FALSE;
   }
 
   if (fclose(pFile) != 0)
   {
-    DBERROR(("Close failed for %s", pFileName));
+    Fatal("Close failed for %s", pFileName);
     return FALSE;
   }
 
@@ -1056,7 +997,6 @@ static SDWORD WDGCacheEndPos = -1;
 
 ///////////////////////////////////////////////////////////////////
 
-/***************************************************************************/
 /*
  * HashString
  *
@@ -1065,7 +1005,7 @@ static SDWORD WDGCacheEndPos = -1;
  *
  * Accepts string and returns hashed integer.
  */
-/***************************************************************************/
+
 UINT HashString(const char* String)
 {
   UINT iHashValue, i;
@@ -1078,7 +1018,8 @@ UINT HashString(const char* String)
   {
     iHashValue = (iHashValue << ONE_EIGHTH) + *c;
 
-    if ((i = iHashValue & HIGH_BITS) != 0) { iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS; }
+    if ((i = iHashValue & HIGH_BITS) != 0)
+      iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS;
   }
 
   return iHashValue;
@@ -1096,7 +1037,8 @@ UINT HashStringIgnoreCase(const char* String)
   {
     iHashValue = (iHashValue << ONE_EIGHTH) + ((*c) & (0xdf));
 
-    if ((i = iHashValue & HIGH_BITS) != 0) { iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS; }
+    if ((i = iHashValue & HIGH_BITS) != 0)
+      iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS;
   }
 
   return iHashValue;
@@ -1146,7 +1088,7 @@ SDWORD PercentFunc(char* File, const UDWORD Line, const SDWORD a, const SDWORD b
 {
   if (b)
     return (a * 100) / b;
-  DBPRINTF(("Divide by 0 (PERCENT) in %s,line %d\n",File,Line));
+  DebugTrace("Divide by 0 (PERCENT) in %s,line %d\n", File, Line);
 
   return 100;
 }
@@ -1156,7 +1098,7 @@ SDWORD PerNumFunc(char* File, const UDWORD Line, const SDWORD range, const SDWOR
   if (b)
     return (a * range) / b;
 
-  DBPRINTF(("Divide by 0 (PERNUM) in %s,line %d\n",File,Line));
+  DebugTrace("Divide by 0 (PERNUM) in %s,line %d\n", File, Line);
 
   return range;
 }

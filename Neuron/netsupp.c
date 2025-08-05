@@ -1,149 +1,136 @@
 #include "pch.h"
-#include "netplay.h"
 #include "netsupp.h"
+#include "netplay.h"
 
-#include <time.h>
 #include <stdio.h>
-static FILE			*pFileHandle;
+#include <time.h>
+static FILE* pFileHandle;
 
 // ////////////////////////////////////////////////////////////////////////
 // Prototypes
 
-HRESULT JoinSession		(LPDIRECTPLAY4A lpDirectPlay4A,LPGUID lpguidSessionInstance, LPSTR lpszPlayerName,LPNETPLAY lpNetPlay);					
-HRESULT HostSession		(LPDIRECTPLAY4A lpDirectPlay4A,LPSTR lpszSessionName, LPSTR lpszPlayerName,LPNETPLAY lpNetPlay,
-						 DWORD one, DWORD two, DWORD three, DWORD four, UDWORD plyrs);
+HRESULT JoinSession(LPDIRECTPLAY4A lpDirectPlay4A, LPGUID lpguidSessionInstance, LPSTR lpszPlayerName, LPNETPLAY lpNetPlay);
+HRESULT HostSession(LPDIRECTPLAY4A lpDirectPlay4A, LPSTR lpszSessionName, LPSTR lpszPlayerName, LPNETPLAY lpNetPlay, DWORD one,
+                    DWORD two, DWORD three, DWORD four, UDWORD plyrs);
 HRESULT DestroyDirectPlayInterface(HWND hWnd, LPDIRECTPLAY4A lpDirectPlay4A);
-HRESULT CreateDirectPlayInterface( LPDIRECTPLAY4A *lplpDirectPlay4A);
+HRESULT CreateDirectPlayInterface(LPDIRECTPLAY4A* lplpDirectPlay4A);
 
-BOOL	NETstartLogging	(VOID);
-BOOL	NETstopLogging	(VOID);
-BOOL	NETlogEntry		(CHAR *str,UDWORD a,UDWORD b);
+BOOL NETstartLogging(VOID);
+BOOL NETstopLogging(VOID);
+BOOL NETlogEntry(CHAR* str, UDWORD a, UDWORD b);
 
 // ////////////////////////////////////////////////////////////////////////
 // Open the DPLAY interface
-HRESULT CreateDirectPlayInterface( LPDIRECTPLAY4A *lplpDirectPlay4A )
+HRESULT CreateDirectPlayInterface(LPDIRECTPLAY4A* lplpDirectPlay4A)
 {
-	HRESULT				hr;
-	LPDIRECTPLAY4A		lpDirectPlay4A = NULL;
-	
-	hr = CoCreateInstance(	&CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER, // Create an IDirectPlay4 interface
-							&IID_IDirectPlay4A, (LPVOID*)&lpDirectPlay4A);
+  LPDIRECTPLAY4A lpDirectPlay4A = NULL;
 
-	*lplpDirectPlay4A = lpDirectPlay4A;									// return interface created
-	return (hr);
+  HRESULT hr = CoCreateInstance(&CLSID_DirectPlay, NULL, CLSCTX_INPROC_SERVER, // Create an IDirectPlay4 interface
+                                &IID_IDirectPlay4A, (LPVOID*)&lpDirectPlay4A);
+
+  *lplpDirectPlay4A = lpDirectPlay4A;									// return interface created
+  return (hr);
 }
-
 
 // ////////////////////////////////////////////////////////////////////////
 // Shutdown the DPLAY interface
-HRESULT DestroyDirectPlayInterface(HWND hWnd, LPDIRECTPLAY4A lpDirectPlay4A)
+HRESULT DestroyDirectPlayInterface(HWND hWnd, const LPDIRECTPLAY4A lpDirectPlay4A)
 {
-	HRESULT		hr = DP_OK;
-	if (lpDirectPlay4A)
-	{
-		hr = IDirectPlayX_Release(glpDP);
-	}
-	return (hr);
+  HRESULT hr = DP_OK;
+  if (lpDirectPlay4A)
+    hr = IDirectPlayX_Release(glpDP);
+  return (hr);
 }
-
 
 // ////////////////////////////////////////////////////////////////////////
 // Create a new DPLAY game
-HRESULT HostSession(LPDIRECTPLAY4A lpDirectPlay4A, LPSTR lpszSessionName, LPSTR lpszPlayerName,LPNETPLAY lpNetPlay,
-					DWORD one, DWORD two, DWORD three, DWORD four, UDWORD mplayers)
+HRESULT HostSession(const LPDIRECTPLAY4A lpDirectPlay4A, const LPSTR lpszSessionName, const LPSTR lpszPlayerName,
+                    const LPNETPLAY lpNetPlay, const DWORD one, const DWORD two, const DWORD three, const DWORD four,
+                    const UDWORD mplayers)
 {
-	DPID				dpidPlayer;
-	DPNAME				dpName;
-	DPSESSIONDESC2		sessionDesc;
-	HRESULT				hr;
+  DPID dpidPlayer;
+  DPNAME dpName;
+  DPSESSIONDESC2 sessionDesc;
+  HRESULT hr;
 
-	ZeroMemory(&sessionDesc, sizeof(DPSESSIONDESC2));					// host a new session
-	sessionDesc.dwSize = sizeof(DPSESSIONDESC2);
-   
-    sessionDesc.guidApplication = GAME_GUID;
-    sessionDesc.dwMaxPlayers = mplayers;
-	sessionDesc.lpszSessionNameA = lpszSessionName;
+  ZeroMemory(&sessionDesc, sizeof(DPSESSIONDESC2));					// host a new session
+  sessionDesc.dwSize = sizeof(DPSESSIONDESC2);
+
+  sessionDesc.guidApplication = GAME_GUID;
+  sessionDesc.dwMaxPlayers = mplayers;
+  sessionDesc.lpszSessionNameA = lpszSessionName;
 #ifdef USE_DIRECTPLAY_PROTOCOL
 	sessionDesc.dwFlags = DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE | DPSESSION_DIRECTPLAYPROTOCOL ;
 #else
-	sessionDesc.dwFlags = DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
+  sessionDesc.dwFlags = DPSESSION_MIGRATEHOST | DPSESSION_KEEPALIVE;
 #endif
-	sessionDesc.dwUser1 = one;											// set the user flags
-	sessionDesc.dwUser2 = two;
-	sessionDesc.dwUser3 = three;
-	sessionDesc.dwUser4 = four;
+  sessionDesc.dwUser1 = one;											// set the user flags
+  sessionDesc.dwUser2 = two;
+  sessionDesc.dwUser3 = three;
+  sessionDesc.dwUser4 = four;
 
-	hr = IDirectPlayX_Open(glpDP,&sessionDesc, DPOPEN_CREATE);
-	if FAILED(hr)
-	{
-		goto OPEN_FAILURE;
-	}
-	ZeroMemory(&dpName, sizeof(DPNAME));								// fill out name structure
-	dpName.dwSize = sizeof(DPNAME);
-	dpName.lpszShortNameA = lpszPlayerName;
-	dpName.lpszLongNameA = NULL;
+  hr = IDirectPlayX_Open(glpDP, &sessionDesc, DPOPEN_CREATE);
+  if FAILED(hr)
+    goto OPEN_FAILURE;
+  ZeroMemory(&dpName, sizeof(DPNAME));								// fill out name structure
+  dpName.dwSize = sizeof(DPNAME);
+  dpName.lpszShortNameA = lpszPlayerName;
+  dpName.lpszLongNameA = NULL;
 
-	hr = IDirectPlayX_CreatePlayer(glpDP,&dpidPlayer, &dpName, lpNetPlay->hPlayerEvent, NULL, 0, 0);		
-							
-	if FAILED(hr)
-	{
-		goto CREATEPLAYER_FAILURE;
-	}
-	lpNetPlay->lpDirectPlay4A	= lpDirectPlay4A;							// return connection info
-	lpNetPlay->dpidPlayer		= dpidPlayer;
-	lpNetPlay->bHost			= TRUE;
-	lpNetPlay->bSpectator		= FALSE;
-	return (DP_OK);
+  hr = IDirectPlayX_CreatePlayer(glpDP, &dpidPlayer, &dpName, lpNetPlay->hPlayerEvent, NULL, 0, 0);
+
+  if FAILED(hr)
+    goto CREATEPLAYER_FAILURE;
+  lpNetPlay->lpDirectPlay4A = lpDirectPlay4A;							// return connection info
+  lpNetPlay->dpidPlayer = dpidPlayer;
+  lpNetPlay->bHost = TRUE;
+  lpNetPlay->bSpectator = FALSE;
+  return (DP_OK);
 
 CREATEPLAYER_FAILURE:
-OPEN_FAILURE:
-	IDirectPlayX_Close(glpDP);
-	return (hr);
+OPEN_FAILURE: IDirectPlayX_Close(glpDP);
+  return (hr);
 }
 
 // ////////////////////////////////////////////////////////////////////////
 // Enter a DPLAY game 
-HRESULT JoinSession(LPDIRECTPLAY4A lpDirectPlay4A,
-					LPGUID lpguidSessionInstance, LPSTR lpszPlayerName,
-					LPNETPLAY	lpNetPlay)
+HRESULT JoinSession(const LPDIRECTPLAY4A lpDirectPlay4A, const LPGUID lpguidSessionInstance, const LPSTR lpszPlayerName,
+                    const LPNETPLAY lpNetPlay)
 {
-	DPID				dpidPlayer;
-	DPNAME				dpName;
-	DPSESSIONDESC2		sessionDesc;
-	HRESULT				hr;
+  DPID dpidPlayer;
+  DPNAME dpName;
+  DPSESSIONDESC2 sessionDesc;
 
-	ZeroMemory(&sessionDesc, sizeof(DPSESSIONDESC2));					// join existing session
-	sessionDesc.dwSize = sizeof(DPSESSIONDESC2);
-    sessionDesc.guidInstance = *lpguidSessionInstance;
+  ZeroMemory(&sessionDesc, sizeof(DPSESSIONDESC2));					// join existing session
+  sessionDesc.dwSize = sizeof(DPSESSIONDESC2);
+  sessionDesc.guidInstance = *lpguidSessionInstance;
 
-	hr = IDirectPlayX_Open(glpDP,&sessionDesc, DPOPEN_JOIN);
-	
-	if FAILED(hr)
-		goto OPEN_FAILURE;
+  HRESULT hr = IDirectPlayX_Open(glpDP, &sessionDesc, DPOPEN_JOIN);
 
-	ZeroMemory(&dpName, sizeof(DPNAME));								// fill out name structure
-	dpName.dwSize = sizeof(DPNAME);
-	dpName.lpszShortNameA = lpszPlayerName;
-	dpName.lpszLongNameA = NULL;
+  if FAILED(hr)
+    goto OPEN_FAILURE;
 
-	hr = IDirectPlayX_CreatePlayer(glpDP,&dpidPlayer, &dpName, lpNetPlay->hPlayerEvent, NULL, 0, 0);			
-							
-	if FAILED(hr)
-		goto CREATEPLAYER_FAILURE;
-	
-	lpNetPlay->lpDirectPlay4A = lpDirectPlay4A;							// return connection info
-	lpNetPlay->dpidPlayer = dpidPlayer;
-	lpNetPlay->bHost = FALSE;
-	lpNetPlay->bSpectator = FALSE;
+  ZeroMemory(&dpName, sizeof(DPNAME));								// fill out name structure
+  dpName.dwSize = sizeof(DPNAME);
+  dpName.lpszShortNameA = lpszPlayerName;
+  dpName.lpszLongNameA = NULL;
 
-	return (DP_OK);
+  hr = IDirectPlayX_CreatePlayer(glpDP, &dpidPlayer, &dpName, lpNetPlay->hPlayerEvent, NULL, 0, 0);
+
+  if FAILED(hr)
+    goto CREATEPLAYER_FAILURE;
+
+  lpNetPlay->lpDirectPlay4A = lpDirectPlay4A;							// return connection info
+  lpNetPlay->dpidPlayer = dpidPlayer;
+  lpNetPlay->bHost = FALSE;
+  lpNetPlay->bSpectator = FALSE;
+
+  return (DP_OK);
 
 CREATEPLAYER_FAILURE:
-OPEN_FAILURE:
-	IDirectPlayX_Close(glpDP);
-	return (hr);
+OPEN_FAILURE: IDirectPlayX_Close(glpDP);
+  return (hr);
 }
-
 
 // ////////////////////////////////////////////////////////////////////////
 // Logging for degug only
@@ -165,22 +152,21 @@ BOOL NETstartLogging()
 	}
 	fprintf(pFileHandle,"NETPLAY log: %s\n",asctime( newtime ) );
 #endif
-	return TRUE;
+  return TRUE;
 }
 
 BOOL NETstopLogging()
-{	
+{
 #ifdef LOG
 	if (fclose(pFileHandle) != 0)
 	{
 		return FALSE;
 	}
 #endif
-	return TRUE;
+  return TRUE;
 }
 
-
-BOOL NETlogEntry(CHAR *str,UDWORD a,UDWORD b)
+BOOL NETlogEntry(CHAR* str, UDWORD a, UDWORD b)
 {
 #ifdef LOG
 	static UDWORD lastframe = 0;
@@ -291,7 +277,7 @@ BOOL NETlogEntry(CHAR *str,UDWORD a,UDWORD b)
 	}
 	fflush(pFileHandle);
 #endif
-	return TRUE;
+  return TRUE;
 }
 
 // ////////////////////////////////////////////////////////////////////////

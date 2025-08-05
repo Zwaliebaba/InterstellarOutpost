@@ -32,27 +32,24 @@
 
 typedef struct
 {
-	iTexture	tex;
+  iTexture tex;
 #ifdef _WIN32
-	uint8		type;
-	char		name[80];
-	int			textPage3dfx;	// what page number is it on 3dfx - not the same thing
-	int			bResource;		// Was page provided by resource handler?
+  uint8 type;
+  char name[80];
+  int textPage3dfx;	// what page number is it on 3dfx - not the same thing
+  int bResource;		// Was page provided by resource handler?
 #endif
-}
-iTexPage;
+} iTexPage;
 
 //*************************************************************************
 extern int _TEX_INDEX;
-extern iTexPage	_TEX_PAGE[iV_TEX_MAX];
+extern iTexPage _TEX_PAGE[iV_TEX_MAX];
 
 //*************************************************************************
 
-extern int iV_TexLoad(const char *path, const char *filename, int type,
-						iBool palkeep, iBool bColourKeyed );
-extern int iV_TexLoadNew(const char *path, char *filename, int type,
-					iBool palkeep, iBool bColourKeyed );
-extern int pie_ReloadTexPage(char *filename,UBYTE *pBuffer);
+extern int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, iBool bColourKeyed);
+extern int iV_TexLoadNew(const char* path, char* filename, int type, iBool palkeep, iBool bColourKeyed);
+extern int pie_ReloadTexPage(char* filename, UBYTE* pBuffer);
 extern int pie_AddBMPtoTexPages(const iSprite* s, const char* filename, int type, iBool bColourKeyed, iBool bResource);
 extern void pie_TexInit(void);
 
@@ -60,11 +57,10 @@ extern void pie_TexInit(void);
 
 extern void pie_TexShutDown(void);
 
-extern BOOL iV_TexSizeIsLegal(UDWORD Width,UDWORD Height);
+extern BOOL iV_TexSizeIsLegal(UDWORD Width, UDWORD Height);
 extern BOOL iV_IsPower2(UDWORD Value);
 
-
-BOOL GenerateTEXPAGE(char *Filename, RECT *VramArea, UDWORD Mode, UWORD Clut);
-BOOL FindTextureNumber(UDWORD TexNum,int* TexPage);
+BOOL GenerateTEXPAGE(char* Filename, RECT* VramArea, UDWORD Mode, UWORD Clut);
+BOOL FindTextureNumber(UDWORD TexNum, int* TexPage);
 
 #endif

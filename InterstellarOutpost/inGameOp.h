@@ -5,17 +5,16 @@
  */
 
 // functions	
-extern BOOL intAddInGameOptions			(void);
-extern BOOL intCloseInGameOptions		(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets);
-extern void intCloseInGameOptionsNoAnim	(BOOL bResetMissionWidgets);
-extern BOOL intRunInGameOptions			(void);
-extern void intProcessInGameOptions		(UDWORD);
+extern BOOL intAddInGameOptions(void);
+extern BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets);
+extern void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets);
+extern BOOL intRunInGameOptions(void);
+extern void intProcessInGameOptions(UDWORD);
 
 // status bools.
-extern BOOL	ClosingInGameOp;
-extern BOOL	InGameOpUp;
-extern BOOL	bSubtitles;
-
+extern BOOL ClosingInGameOp;
+extern BOOL InGameOpUp;
+extern BOOL bSubtitles;
 
 // the screen itself.
 #define INTINGAMEOP				10500
@@ -28,7 +27,7 @@ extern BOOL	bSubtitles;
 // game options
 #ifdef _WIN32
 // initial options
-#define INTINGAMEOP_W			120	 
+#define INTINGAMEOP_W			120
 
 //#ifdef COVERMOUNT
 //#define INTINGAMEOP_H			88
@@ -77,7 +76,7 @@ extern BOOL	bSubtitles;
 #endif
 
 #ifdef _WIN32
- #define PAUSEMESSAGE_YOFFSET (0)
+#define PAUSEMESSAGE_YOFFSET (0)
 #else
  #define PAUSEMESSAGE_YOFFSET (32)
 #endif

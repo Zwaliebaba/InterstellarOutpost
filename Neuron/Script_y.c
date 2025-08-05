@@ -50,7 +50,6 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 #endif
 
-
 /*
  * script.y
  *
@@ -68,11 +67,11 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 //}
 #endif
 
-#include <string.h>
 #include <limits.h>
 #include <stdio.h>
+#include <string.h>
 
-#include "Frame.h"
+
 #include "Interp.h"
 #include "Parse.h"
 #include "Script.h"
@@ -80,106 +79,106 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 /* Error return codes for code generation functions */
 typedef enum _code_error
 {
-	CE_OK,				// No error
-	CE_MEMORY,			// Out of memory
-	CE_PARSE			// A parse error occured
+  CE_OK,				// No error
+  CE_MEMORY,			// Out of memory
+  CE_PARSE			// A parse error occured
 } CODE_ERROR;
 
 /* Turn off a couple of warnings that the yacc generated code gives */
 #pragma warning ( disable : 4305 4102)
 
 /* Pointer to the compiled code */
-static SCRIPT_CODE	*psFinalProg=NULL;
+static SCRIPT_CODE* psFinalProg = NULL;
 
 /* Pointer to current block of compiled code */
-static CODE_BLOCK	*psCurrBlock=NULL;
+static CODE_BLOCK* psCurrBlock = NULL;
 
 /* Pointer to current block of conditional code */
-static COND_BLOCK	*psCondBlock=NULL;
+static COND_BLOCK* psCondBlock = NULL;
 
 /* Pointer to current block of object variable code */
-static OBJVAR_BLOCK	*psObjVarBlock=NULL;
+static OBJVAR_BLOCK* psObjVarBlock = NULL;
 
 /* Pointer to current block of compiled parameter code */
-static PARAM_BLOCK	*psCurrPBlock=NULL;
+static PARAM_BLOCK* psCurrPBlock = NULL;
 
 /* Pointer into the current code block */
-static UDWORD		*ip;
+static UDWORD* ip;
 
 /* Pointer to current parameter declaration block */
-static PARAM_DECL	*psCurrParamDecl=NULL;
+static PARAM_DECL* psCurrParamDecl = NULL;
 
 /* Pointer to current trigger subdeclaration */
-static TRIGGER_DECL	*psCurrTDecl=NULL;
+static TRIGGER_DECL* psCurrTDecl = NULL;
 
 /* Pointer to current variable subdeclaration */
-static VAR_DECL		*psCurrVDecl=NULL;
+static VAR_DECL* psCurrVDecl = NULL;
 
 /* Pointer to the current variable identifier declaration */
-static VAR_IDENT_DECL	*psCurrVIdentDecl=NULL;
+static VAR_IDENT_DECL* psCurrVIdentDecl = NULL;
 
 /* Pointer to the current array access block */
-static ARRAY_BLOCK		*psCurrArrayBlock=NULL;
+static ARRAY_BLOCK* psCurrArrayBlock = NULL;
 
 /* Return code from code generation functions */
-static CODE_ERROR	codeRet;
+static CODE_ERROR codeRet;
 
 /* The list of global variables */
-static VAR_SYMBOL	*psGlobalVars=NULL;
+static VAR_SYMBOL* psGlobalVars = NULL;
 
 /* The list of global arrays */
-static VAR_SYMBOL	*psGlobalArrays=NULL;
+static VAR_SYMBOL* psGlobalArrays = NULL;
 
 /* The list of current local variables */
-static VAR_SYMBOL	*psLocalVars=NULL;
+static VAR_SYMBOL* psLocalVars = NULL;
 
 /* The list of function definitions */
-static FUNC_SYMBOL	*psFunctions=NULL;
+static FUNC_SYMBOL* psFunctions = NULL;
 
 /* The current object variable context */
-static INTERP_TYPE	objVarContext = 0;
+static INTERP_TYPE objVarContext = 0;
 
 /* Control whether debug info is generated */
-static BOOL			genDebugInfo = TRUE;
+static BOOL genDebugInfo = TRUE;
 
 /* Currently defined triggers */
-static TRIGGER_SYMBOL	*psTriggers;
-static UDWORD			numTriggers;
+static TRIGGER_SYMBOL* psTriggers;
+static UDWORD numTriggers;
 
 /* Currently defined events */
-static EVENT_SYMBOL		*psEvents;
-static UDWORD			numEvents;
+static EVENT_SYMBOL* psEvents;
+static UDWORD numEvents;
 
 /* This is true when local variables are being defined.
  * (So local variables can have the same name as global ones)
  */
-static BOOL localVariableDef=FALSE;
+static BOOL localVariableDef = FALSE;
 
 /* The identifier for the current script function being defined */
-static STRING *pCurrFuncIdent=NULL;
+static STRING* pCurrFuncIdent = NULL;
 
 /* A temporary store for a line number - used when
  * generating debugging info for functions, conditionals and loops.
  */
-static UDWORD		debugLine;
+static UDWORD debugLine;
 
 /* The table of user types */
-TYPE_SYMBOL		*asScrTypeTab;
+TYPE_SYMBOL* asScrTypeTab;
 
 /* The table of instinct function type definitions */
-FUNC_SYMBOL		*asScrInstinctTab;
+FUNC_SYMBOL* asScrInstinctTab;
 
 /* The table of external variables and their access functions */
-VAR_SYMBOL		*asScrExternalTab;
+VAR_SYMBOL* asScrExternalTab;
 
 /* The table of object variables and their access functions. */
-VAR_SYMBOL		*asScrObjectVarTab;
+VAR_SYMBOL* asScrObjectVarTab;
 
 /* The table of constant variables */
-CONST_SYMBOL	*asScrConstantTab;
+CONST_SYMBOL* asScrConstantTab;
 
 /* The table of callback triggers */
-CALLBACK_SYMBOL	*asScrCallbackTab;
+CALLBACK_SYMBOL* asScrCallbackTab;
 
 /****************************************************************************************
  *
@@ -188,7 +187,6 @@ CALLBACK_SYMBOL	*asScrCallbackTab;
  * These macros are used to allocate and free the different types of code
  * block used within the compiler
  */
-
 
 /* What the macro should do if it has an allocation error.
  * This is different depending on whether the macro is used
@@ -534,7 +532,6 @@ CALLBACK_SYMBOL	*asScrCallbackTab;
  * to the next free space in the code block.
  */
 
-
 /* Macro to store an opcode in a code block */
 #define PUT_OPCODE(ip, opcode) \
 	*ip = (opcode) << OPCODE_SHIFT; \
@@ -635,7 +632,6 @@ CALLBACK_SYMBOL	*asScrCallbackTab;
 	if (genDebugInfo) \
 		FREE((psBlock)->psDebug)
 
-
 /* Macro to copy the debugging information from one block to another */
 #define PUT_DEBUG(psFinal, psBlock) \
 	if (genDebugInfo) \
@@ -646,9 +642,9 @@ CALLBACK_SYMBOL	*asScrCallbackTab;
 	}
 
 /* Macro to combine the debugging information in two blocks into a third block */
-static UDWORD		_dbEntry;
-static SCRIPT_DEBUG	*_psCurr;
-static UDWORD		_baseOffset;
+static UDWORD _dbEntry;
+static SCRIPT_DEBUG* _psCurr;
+static UDWORD _baseOffset;
 #define COMBINE_DEBUG(psFinal, psBlock1, psBlock2) \
 	if (genDebugInfo) \
 	{ \
@@ -677,7 +673,6 @@ static UDWORD		_baseOffset;
 		} \
 		(psFinal)->debugEntries = (UWORD)((psFinal)->debugEntries + (psBlock)->debugEntries); \
 	}
-	
 
 /* Macro to store a label in the debug info */
 #define DEBUG_LABEL(psBlock, offset, pString) \
@@ -691,7 +686,6 @@ static UDWORD		_baseOffset;
 		} \
 		strcpy((psBlock)->psDebug[offset].pLabel, pString); \
 	}
-
 
 /***************************************************************************************
  *
@@ -711,808 +705,722 @@ static UDWORD		_baseOffset;
 	else if ((error) == CE_PARSE) \
 	{ \
 		YYERROR; \
-	} 
+	}
 
-
-   
 /* Generate the code for a function call, checking the parameter
  * types match.
  */
-CODE_ERROR scriptCodeFunction(FUNC_SYMBOL		*psFSymbol,		// The function being called
-							PARAM_BLOCK		*psPBlock,		// The functions parameters
-							BOOL			expContext,		// Whether the function is being
-															// called in an expression context
-							CODE_BLOCK		**ppsCBlock)	// The generated code block
+CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol,		// The function being called
+                              PARAM_BLOCK* psPBlock,		// The functions parameters
+                              BOOL expContext,		// Whether the function is being
+                              // called in an expression context
+                              CODE_BLOCK** ppsCBlock)	// The generated code block
 {
-	UDWORD		size, i, *ip;
-	BOOL		typeError = FALSE;
-	STRING		aErrorString[255];
+  UDWORD size, i, *ip;
+  BOOL typeError = FALSE;
+  STRING aErrorString[255];
 
-	ASSERT((psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer"));
-	ASSERT((PTRVALID(psPBlock, sizeof(PARAM_BLOCK)),
-		"scriptCodeFunction: Invalid param block pointer"));
-	ASSERT(((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
-		"scriptCodeFunction: Invalid parameter code pointer"));
-	ASSERT((ppsCBlock != NULL,
-		 "scriptCodeFunction: Invalid generated code block pointer"));
+  ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
+  ASSERT_TEXT(PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeFunction: Invalid param block pointer");
+  ASSERT_TEXT((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
+              "scriptCodeFunction: Invalid parameter code pointer");
+  ASSERT_TEXT(ppsCBlock != NULL, "scriptCodeFunction: Invalid generated code block pointer");
 
-	/* Check the parameter types match what the function needs */
-	for(i=0; (i<psFSymbol->numParams) && (i<psPBlock->numParams); i++)
-	{
-/*		if (psFSymbol->aParams[i] != VAL_VOID &&
-			psFSymbol->aParams[i] != psPBlock->aParams[i])*/
-		if (!interpCheckEquiv(psFSymbol->aParams[i], psPBlock->aParams[i]))
-		{
-			sprintf(aErrorString, "Type mismatch for paramter %d", i);
-			scr_error(aErrorString);
-			typeError = TRUE;
-		}
-	}
+  /* Check the parameter types match what the function needs */
+  for (i = 0; (i < psFSymbol->numParams) && (i < psPBlock->numParams); i++)
+  {
+    /*		if (psFSymbol->aParams[i] != VAL_VOID &&
+          psFSymbol->aParams[i] != psPBlock->aParams[i])*/
+    if (!interpCheckEquiv(psFSymbol->aParams[i], psPBlock->aParams[i]))
+    {
+      sprintf(aErrorString, "Type mismatch for paramter %d", i);
+      scr_error(aErrorString);
+      typeError = TRUE;
+    }
+  }
 
-	/* Check the number of parameters matches that expected */
-	if (psFSymbol->numParams != psPBlock->numParams)
-	{
-		sprintf(aErrorString, "Expected %d parameters", psFSymbol->numParams);
-		scr_error(aErrorString);
-		*ppsCBlock = NULL;
-		return CE_PARSE;
-	}
-	if (typeError)
-	{
-		/* Report the error here so all the */
-		/* type mismatches are reported */
-		*ppsCBlock = NULL;
-		return CE_PARSE;
-	}
+  /* Check the number of parameters matches that expected */
+  if (psFSymbol->numParams != psPBlock->numParams)
+  {
+    sprintf(aErrorString, "Expected %d parameters", psFSymbol->numParams);
+    scr_error(aErrorString);
+    *ppsCBlock = NULL;
+    return CE_PARSE;
+  }
+  if (typeError)
+  {
+    /* Report the error here so all the */
+    /* type mismatches are reported */
+    *ppsCBlock = NULL;
+    return CE_PARSE;
+  }
 
-	size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
-	if (!expContext && (psFSymbol->type != VAL_VOID))
-	{
-		size += sizeof(OPCODE);
-	}
-	
-	ALLOC_BLOCK(*ppsCBlock, size);
-	ip = (*ppsCBlock)->pCode;
-	(*ppsCBlock)->type = psFSymbol->type;
+  size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
+  if (!expContext && (psFSymbol->type != VAL_VOID))
+    size += sizeof(OPCODE);
 
-	/* Copy in the code for the parameters */
-	PUT_BLOCK(ip, psPBlock);
-	FREE_PBLOCK(psPBlock);
+  ALLOC_BLOCK(*ppsCBlock, size);
+  ip = (*ppsCBlock)->pCode;
+  (*ppsCBlock)->type = psFSymbol->type;
 
-	/* Make the function call */
-	if (psFSymbol->script)
-	{
-		/* function defined in this script */
-//		PUT_OPCODE(ip, OP_FUNC);
-//		PUT_SCRIPTFUNC(ip, psFSymbol);
-	}
-	else
-	{
-		/* call an instinct function */
-		PUT_OPCODE(ip, OP_CALL);
-		PUT_FUNC(ip, psFSymbol->pFunc);
-	}
+  /* Copy in the code for the parameters */
+  PUT_BLOCK(ip, psPBlock);
+  FREE_PBLOCK(psPBlock);
 
-	if (!expContext && (psFSymbol->type != VAL_VOID))
-	{
-		/* Clear the return value from the stack */
-		PUT_OPCODE(ip, OP_POP);
-	}
+  /* Make the function call */
+  if (psFSymbol->script)
+  {
+    /* function defined in this script */
+    //		PUT_OPCODE(ip, OP_FUNC);
+    //		PUT_SCRIPTFUNC(ip, psFSymbol);
+  }
+  else
+  {
+    /* call an instinct function */
+    PUT_OPCODE(ip, OP_CALL);
+    PUT_FUNC(ip, psFSymbol->pFunc);
+  }
 
-	return CE_OK;
+  if (!expContext && (psFSymbol->type != VAL_VOID))
+  {
+    /* Clear the return value from the stack */
+    PUT_OPCODE(ip, OP_POP);
+  }
+
+  return CE_OK;
 }
-
 
 /* Generate the code for a parameter callback, checking the parameter
  * types match.
  */
-CODE_ERROR scriptCodeCallbackParams(
-							CALLBACK_SYMBOL	*psCBSymbol,	// The callback being called
-							PARAM_BLOCK		*psPBlock,		// The callbacks parameters
-							TRIGGER_DECL	**ppsTDecl)		// The generated code block
+CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback being called
+                                    PARAM_BLOCK* psPBlock,		// The callbacks parameters
+                                    TRIGGER_DECL** ppsTDecl)		// The generated code block
 {
-	UDWORD		size, i, *ip;
-	BOOL		typeError = FALSE;
-	STRING		aErrorString[255];
+  UDWORD size, i, *ip;
+  BOOL typeError = FALSE;
+  STRING aErrorString[255];
 
-	ASSERT((PTRVALID(psPBlock, sizeof(PARAM_BLOCK)),
-		"scriptCodeCallbackParams: Invalid param block pointer"));
-	ASSERT(((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
-		"scriptCodeCallbackParams: Invalid parameter code pointer"));
-	ASSERT((ppsTDecl != NULL,
-		 "scriptCodeCallbackParams: Invalid generated code block pointer"));
-	ASSERT((psCBSymbol->pFunc != NULL,
-		 "scriptCodeCallbackParams: Expected function pointer for callback symbol"));
+  ASSERT_TEXT(PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeCallbackParams: Invalid param block pointer");
+  ASSERT_TEXT((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
+              "scriptCodeCallbackParams: Invalid parameter code pointer");
+  ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
+  ASSERT_TEXT(psCBSymbol->pFunc != NULL, "scriptCodeCallbackParams: Expected function pointer for callback symbol");
 
-	/* Check the parameter types match what the function needs */
-	for(i=0; (i<psCBSymbol->numParams) && (i<psPBlock->numParams); i++)
-	{
-		if (!interpCheckEquiv(psCBSymbol->aParams[i], psPBlock->aParams[i]))
-		{
-			sprintf(aErrorString, "Type mismatch for paramter %d", i);
-			scr_error(aErrorString);
-			typeError = TRUE;
-		}
-	}
+  /* Check the parameter types match what the function needs */
+  for (i = 0; (i < psCBSymbol->numParams) && (i < psPBlock->numParams); i++)
+  {
+    if (!interpCheckEquiv(psCBSymbol->aParams[i], psPBlock->aParams[i]))
+    {
+      sprintf(aErrorString, "Type mismatch for paramter %d", i);
+      scr_error(aErrorString);
+      typeError = TRUE;
+    }
+  }
 
-	/* Check the number of parameters matches that expected */
-	if (psPBlock->numParams == 0)
-	{
-		scr_error("Expected parameters to callback");
-		*ppsTDecl = NULL;
-		return CE_PARSE;
-	}
-	else if (psCBSymbol->numParams != psPBlock->numParams)
-	{
-		sprintf(aErrorString, "Expected %d parameters", psCBSymbol->numParams);
-		scr_error(aErrorString);
-		*ppsTDecl = NULL;
-		return CE_PARSE;
-	}
-	if (typeError)
-	{
-		/* Return the error here so all the */
-		/* type mismatches are reported */
-		*ppsTDecl = NULL;
-		return CE_PARSE;
-	}
+  /* Check the number of parameters matches that expected */
+  if (psPBlock->numParams == 0)
+  {
+    scr_error("Expected parameters to callback");
+    *ppsTDecl = NULL;
+    return CE_PARSE;
+  }
+  else if (psCBSymbol->numParams != psPBlock->numParams)
+  {
+    sprintf(aErrorString, "Expected %d parameters", psCBSymbol->numParams);
+    scr_error(aErrorString);
+    *ppsTDecl = NULL;
+    return CE_PARSE;
+  }
+  if (typeError)
+  {
+    /* Return the error here so all the */
+    /* type mismatches are reported */
+    *ppsTDecl = NULL;
+    return CE_PARSE;
+  }
 
-	size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
-	
-	ALLOC_TSUBDECL(*ppsTDecl, psCBSymbol->type, size, 0);
-	ip = (*ppsTDecl)->pCode;
+  size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
 
-	/* Copy in the code for the parameters */
-	PUT_BLOCK(ip, psPBlock);
-	FREE_PBLOCK(psPBlock);
+  ALLOC_TSUBDECL(*ppsTDecl, psCBSymbol->type, size, 0);
+  ip = (*ppsTDecl)->pCode;
 
-	/* call the instinct function */
-	PUT_OPCODE(ip, OP_CALL);
-	PUT_FUNC(ip, psCBSymbol->pFunc);
+  /* Copy in the code for the parameters */
+  PUT_BLOCK(ip, psPBlock);
+  FREE_PBLOCK(psPBlock);
 
-	return CE_OK;
+  /* call the instinct function */
+  PUT_OPCODE(ip, OP_CALL);
+  PUT_FUNC(ip, psCBSymbol->pFunc);
+
+  return CE_OK;
 }
-
 
 /* Generate code for assigning a value to a variable */
-CODE_ERROR scriptCodeAssignment(VAR_SYMBOL	*psVariable,	// The variable to assign to
-							  CODE_BLOCK	*psValue,		// The code for the value to
-															// assign
-							  CODE_BLOCK	**ppsBlock)		// Generated code
+CODE_ERROR scriptCodeAssignment(const VAR_SYMBOL* psVariable,	// The variable to assign to
+                                CODE_BLOCK* psValue,		// The code for the value to
+                                // assign
+                                CODE_BLOCK** ppsBlock)		// Generated code
 {
-	SDWORD		size;
+  SDWORD size;
 
-	ASSERT((psVariable != NULL,
-		"scriptCodeAssignment: Invalid variable symbol pointer"));
-	ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)),
-		"scriptCodeAssignment: Invalid value code block pointer"));
-	ASSERT((PTRVALID(psValue->pCode, psValue->size),
-		"scriptCodeAssignment: Invalid value code pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(psVariable != NULL, "scriptCodeAssignment: Invalid variable symbol pointer");
+  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeAssignment: Invalid value code block pointer");
+  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeAssignment: Invalid value code pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeAssignment: Invalid generated code block pointer");
 
-	size = psValue->size + sizeof(OPCODE);
-	if (psVariable->storage == ST_EXTERN)
-	{
-		// Check there is a set function
-		if (psVariable->set == NULL)
-		{
-			scr_error("No set function for external variable");
-			return CE_PARSE;
-		}
-		size += sizeof(SCRIPT_VARFUNC);
-	}
-	ALLOC_BLOCK(*ppsBlock, size);
-	ip = (*ppsBlock)->pCode;
+  size = psValue->size + sizeof(OPCODE);
+  if (psVariable->storage == ST_EXTERN)
+  {
+    // Check there is a set function
+    if (psVariable->set == NULL)
+    {
+      scr_error("No set function for external variable");
+      return CE_PARSE;
+    }
+    size += sizeof(SCRIPT_VARFUNC);
+  }
+  ALLOC_BLOCK(*ppsBlock, size);
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the expression */
-	PUT_BLOCK(ip, psValue);
-	FREE_BLOCK(psValue);
+  /* Copy in the code for the expression */
+  PUT_BLOCK(ip, psValue);
+  FREE_BLOCK(psValue);
 
-	/* Code to get the value from the stack into the variable */
-	switch (psVariable->storage)
-	{
-	case ST_PUBLIC:
-	case ST_PRIVATE:
-		PUT_PKOPCODE(ip, OP_POPGLOBAL, psVariable->index);
-		break;
-	case ST_EXTERN:
-		PUT_PKOPCODE(ip, OP_VARCALL, psVariable->index);
-		PUT_VARFUNC(ip, psVariable->set);
-		break;
-	case ST_OBJECT:
-		scr_error("Cannot use member variables in this context");
-		return CE_PARSE;
-		break;
-	default:
-		scr_error("Unknown storage type");
-		return CE_PARSE;
-		break;
-	}
+  /* Code to get the value from the stack into the variable */
+  switch (psVariable->storage)
+  {
+    case ST_PUBLIC:
+    case ST_PRIVATE: PUT_PKOPCODE(ip, OP_POPGLOBAL, psVariable->index);
+      break;
+    case ST_EXTERN: PUT_PKOPCODE(ip, OP_VARCALL, psVariable->index);
+      PUT_VARFUNC(ip, psVariable->set);
+      break;
+    case ST_OBJECT:
+      scr_error("Cannot use member variables in this context");
+      return CE_PARSE;
+      break;
+    default:
+      scr_error("Unknown storage type");
+      return CE_PARSE;
+      break;
+  }
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for assigning a value to an object variable */
-CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK	*psVariable,// The variable to assign to
-								 CODE_BLOCK		*psValue,	// The code for the value to
-															// assign
-								 CODE_BLOCK		**ppsBlock)	// Generated code
+CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to assign to
+                                   CODE_BLOCK* psValue,	// The code for the value to
+                                   // assign
+                                   CODE_BLOCK** ppsBlock)	// Generated code
 {
-	ASSERT((PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)),
-		"scriptCodeObjAssignment: Invalid object variable block pointer"));
-	ASSERT((PTRVALID(psVariable->pCode, psVariable->size),
-		"scriptCodeObjAssignment: Invalid object variable code pointer"));
-	ASSERT((psVariable->psObjVar != NULL,
-		"scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-	ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)),
-		"scriptCodeObjAssignment: Invalid value code block pointer"));
-	ASSERT((PTRVALID(psValue->pCode, psValue->size),
-		"scriptCodeObjAssignment: Invalid value code pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
+  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
+  ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer");
+  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
-	// Check there is an access function for the variable
-	if (psVariable->psObjVar->set == NULL)
-	{
-		scr_error("No set function for object variable");
-		return CE_PARSE;
-	}
+  // Check there is an access function for the variable
+  if (psVariable->psObjVar->set == NULL)
+  {
+    scr_error("No set function for object variable");
+    return CE_PARSE;
+  }
 
-	ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + 
-					sizeof(OPCODE) + sizeof(SCRIPT_VARFUNC));
-	ip = (*ppsBlock)->pCode;
+  ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + sizeof(OPCODE) + sizeof(SCRIPT_VARFUNC));
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the value */
-	PUT_BLOCK(ip, psValue);
-	FREE_BLOCK(psValue);
+  /* Copy in the code for the value */
+  PUT_BLOCK(ip, psValue);
+  FREE_BLOCK(psValue);
 
-	/* Copy in the code for the object */
-	PUT_BLOCK(ip, psVariable);
+  /* Copy in the code for the object */
+  PUT_BLOCK(ip, psVariable);
 
-	/* Code to get the value from the stack into the variable */
-	PUT_PKOPCODE(ip, OP_VARCALL, psVariable->psObjVar->index);
-	PUT_VARFUNC(ip, (psVariable->psObjVar->set));
+  /* Code to get the value from the stack into the variable */
+  PUT_PKOPCODE(ip, OP_VARCALL, psVariable->psObjVar->index);
+  PUT_VARFUNC(ip, (psVariable->psObjVar->set));
 
-	/* Free the variable block */
-	FREE_OBJVARBLOCK(psVariable);
+  /* Free the variable block */
+  FREE_OBJVARBLOCK(psVariable);
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for getting a value from an object variable */
-CODE_ERROR scriptCodeObjGet(OBJVAR_BLOCK	*psVariable,// The variable to get from
-						  CODE_BLOCK	**ppsBlock)	// Generated code
+CODE_ERROR scriptCodeObjGet(OBJVAR_BLOCK* psVariable,// The variable to get from
+                            CODE_BLOCK** ppsBlock)	// Generated code
 {
-	ASSERT((PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)),
-		"scriptCodeObjAssignment: Invalid object variable block pointer"));
-	ASSERT((PTRVALID(psVariable->pCode, psVariable->size),
-		"scriptCodeObjAssignment: Invalid object variable code pointer"));
-	ASSERT((psVariable->psObjVar != NULL,
-		"scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
+  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
+  ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
-	// Check there is an access function for the variable
-	if (psVariable->psObjVar->get == NULL)
-	{
-		scr_error("No get function for object variable");
-		return CE_PARSE;
-	}
+  // Check there is an access function for the variable
+  if (psVariable->psObjVar->get == NULL)
+  {
+    scr_error("No get function for object variable");
+    return CE_PARSE;
+  }
 
-	ALLOC_BLOCK(*ppsBlock, psVariable->size + 
-					sizeof(OPCODE) + sizeof(SCRIPT_VARFUNC));
-	ip = (*ppsBlock)->pCode;
+  ALLOC_BLOCK(*ppsBlock, psVariable->size + sizeof(OPCODE) + sizeof(SCRIPT_VARFUNC));
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the object */
-	PUT_BLOCK(ip, psVariable);
-	(*ppsBlock)->type = psVariable->psObjVar->type;
+  /* Copy in the code for the object */
+  PUT_BLOCK(ip, psVariable);
+  (*ppsBlock)->type = psVariable->psObjVar->type;
 
-	/* Code to get the value from the object onto the stack */
-	PUT_PKOPCODE(ip, OP_VARCALL, psVariable->psObjVar->index);
-	PUT_VARFUNC(ip, psVariable->psObjVar->get);
+  /* Code to get the value from the object onto the stack */
+  PUT_PKOPCODE(ip, OP_VARCALL, psVariable->psObjVar->index);
+  PUT_VARFUNC(ip, psVariable->psObjVar->get);
 
-	/* Free the variable block */
-	FREE_OBJVARBLOCK(psVariable);
+  /* Free the variable block */
+  FREE_OBJVARBLOCK(psVariable);
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for assigning a value to an array variable */
-CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK	*psVariable,// The variable to assign to
-								 CODE_BLOCK		*psValue,	// The code for the value to
-															// assign
-								 CODE_BLOCK		**ppsBlock)	// Generated code
+CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK* psVariable,// The variable to assign to
+                                     CODE_BLOCK* psValue,	// The code for the value to
+                                     // assign
+                                     CODE_BLOCK** ppsBlock)	// Generated code
 {
-//	SDWORD		elementDWords, i;
-//	UBYTE		*pElement;
+  //	SDWORD		elementDWords, i;
+  //	UBYTE		*pElement;
 
-	ASSERT((PTRVALID(psVariable, sizeof(ARRAY_BLOCK)),
-		"scriptCodeObjAssignment: Invalid object variable block pointer"));
-	ASSERT((PTRVALID(psVariable->pCode, psVariable->size),
-		"scriptCodeObjAssignment: Invalid object variable code pointer"));
-	ASSERT((psVariable->psArrayVar != NULL,
-		"scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-	ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)),
-		"scriptCodeObjAssignment: Invalid value code block pointer"));
-	ASSERT((PTRVALID(psValue->pCode, psValue->size),
-		"scriptCodeObjAssignment: Invalid value code pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
+  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
+  ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer");
+  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
-	// Check this is an array
-	if (psVariable->psArrayVar->dimensions == 0)
-	{
-		scr_error("Not an array variable");
-		return CE_PARSE;
-	}
+  // Check this is an array
+  if (psVariable->psArrayVar->dimensions == 0)
+  {
+    scr_error("Not an array variable");
+    return CE_PARSE;
+  }
 
-	// calculate the number of DWORDs needed to store the number of elements for each dimension of the array
-//	elementDWords = (psVariable->psArrayVar->dimensions - 1)/4 + 1;
+  // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
+  //	elementDWords = (psVariable->psArrayVar->dimensions - 1)/4 + 1;
 
-//	ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + sizeof(OPCODE) + elementDWords*4);
-	ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + sizeof(OPCODE));
-	ip = (*ppsBlock)->pCode;
+  //	ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + sizeof(OPCODE) + elementDWords*4);
+  ALLOC_BLOCK(*ppsBlock, psVariable->size + psValue->size + sizeof(OPCODE));
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the value */
-	PUT_BLOCK(ip, psValue);
-	FREE_BLOCK(psValue);
+  /* Copy in the code for the value */
+  PUT_BLOCK(ip, psValue);
+  FREE_BLOCK(psValue);
 
-	/* Copy in the code for the array index */
-	PUT_BLOCK(ip, psVariable);
+  /* Copy in the code for the array index */
+  PUT_BLOCK(ip, psVariable);
 
-	/* Code to get the value from the stack into the variable */
-	PUT_PKOPCODE(ip, OP_POPARRAYGLOBAL,
-		((psVariable->psArrayVar->dimensions << ARRAY_DIMENSION_SHIFT) & ARRAY_DIMENSION_MASK) |
-		(psVariable->psArrayVar->index & ARRAY_BASE_MASK) );
+  /* Code to get the value from the stack into the variable */
+  PUT_PKOPCODE(ip, OP_POPARRAYGLOBAL,
+               ((psVariable->psArrayVar->dimensions << ARRAY_DIMENSION_SHIFT) & ARRAY_DIMENSION_MASK) | (psVariable->psArrayVar->
+                 index & ARRAY_BASE_MASK));
 
-	// store the size of each dimension
-/*	pElement = (UBYTE *)ip;
-	for(i=0; i<psVariable->psArrayVar->dimensions; i++)
-	{
-		*pElement = (UBYTE)psVariable->psArrayVar->elements[i];
-		pElement += 1;
-	}*/
+  // store the size of each dimension
+  /*	pElement = (UBYTE *)ip;
+    for(i=0; i<psVariable->psArrayVar->dimensions; i++)
+    {
+      *pElement = (UBYTE)psVariable->psArrayVar->elements[i];
+      pElement += 1;
+    }*/
 
-	/* Free the variable block */
-	FREE_ARRAYBLOCK(psVariable);
+  /* Free the variable block */
+  FREE_ARRAYBLOCK(psVariable);
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for getting a value from an array variable */
-CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK	*psVariable,// The variable to get from
-						  CODE_BLOCK	**ppsBlock)	// Generated code
+CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get from
+                              CODE_BLOCK** ppsBlock)	// Generated code
 {
-//	SDWORD		elementDWords, i;
-//	UBYTE		*pElement;
+  //	SDWORD		elementDWords, i;
+  //	UBYTE		*pElement;
 
-	ASSERT((PTRVALID(psVariable, sizeof(ARRAY_BLOCK)),
-		"scriptCodeObjAssignment: Invalid object variable block pointer"));
-	ASSERT((PTRVALID(psVariable->pCode, psVariable->size),
-		"scriptCodeObjAssignment: Invalid object variable code pointer"));
-	ASSERT((psVariable->psArrayVar != NULL,
-		"scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
+  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
+  ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
-	// Check this is an array
-	if (psVariable->psArrayVar->dimensions == 0)
-	{
-		scr_error("Not an array variable");
-		return CE_PARSE;
-	}
+  // Check this is an array
+  if (psVariable->psArrayVar->dimensions == 0)
+  {
+    scr_error("Not an array variable");
+    return CE_PARSE;
+  }
 
-	// calculate the number of DWORDs needed to store the number of elements for each dimension of the array
-//	elementDWords = (psVariable->psArrayVar->dimensions - 1)/4 + 1;
+  // calculate the number of DWORDs needed to store the number of elements for each dimension of the array
+  //	elementDWords = (psVariable->psArrayVar->dimensions - 1)/4 + 1;
 
-//	ALLOC_BLOCK(*ppsBlock, psVariable->size + sizeof(OPCODE) + elementDWords*4);
-	ALLOC_BLOCK(*ppsBlock, psVariable->size + sizeof(OPCODE));
-	ip = (*ppsBlock)->pCode;
+  //	ALLOC_BLOCK(*ppsBlock, psVariable->size + sizeof(OPCODE) + elementDWords*4);
+  ALLOC_BLOCK(*ppsBlock, psVariable->size + sizeof(OPCODE));
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the array index */
-	PUT_BLOCK(ip, psVariable);
-	(*ppsBlock)->type = psVariable->psArrayVar->type;
+  /* Copy in the code for the array index */
+  PUT_BLOCK(ip, psVariable);
+  (*ppsBlock)->type = psVariable->psArrayVar->type;
 
-	/* Code to get the value from the array onto the stack */
-	PUT_PKOPCODE(ip, OP_PUSHARRAYGLOBAL,
-		((psVariable->psArrayVar->dimensions << ARRAY_DIMENSION_SHIFT) & ARRAY_DIMENSION_MASK) |
-		(psVariable->psArrayVar->index & ARRAY_BASE_MASK) );
+  /* Code to get the value from the array onto the stack */
+  PUT_PKOPCODE(ip, OP_PUSHARRAYGLOBAL,
+               ((psVariable->psArrayVar->dimensions << ARRAY_DIMENSION_SHIFT) & ARRAY_DIMENSION_MASK) | (psVariable->psArrayVar->
+                 index & ARRAY_BASE_MASK));
 
-	// store the size of each dimension
-/*	pElement = (UBYTE *)ip;
-	for(i=0; i<psVariable->psArrayVar->dimensions; i++)
-	{
-		*pElement = (UBYTE)psVariable->psArrayVar->elements[i];
-		pElement += 1;
-	}*/
+  // store the size of each dimension
+  /*	pElement = (UBYTE *)ip;
+    for(i=0; i<psVariable->psArrayVar->dimensions; i++)
+    {
+      *pElement = (UBYTE)psVariable->psArrayVar->elements[i];
+      pElement += 1;
+    }*/
 
-	/* Free the variable block */
-	FREE_ARRAYBLOCK(psVariable);
+  /* Free the variable block */
+  FREE_ARRAYBLOCK(psVariable);
 
-	return CE_OK;
+  return CE_OK;
 }
 
-
 /* Generate the final code block for conditional statements */
-CODE_ERROR scriptCodeConditional(
-					COND_BLOCK *psCondBlock,	// The intermediate conditional code
-					CODE_BLOCK **ppsBlock)		// The final conditional code
+CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate conditional code
+                                 CODE_BLOCK** ppsBlock)		// The final conditional code
 {
-	UDWORD		i;
+  UDWORD i;
 
-	ASSERT((PTRVALID(psCondBlock, sizeof(CODE_BLOCK)),
-		"scriptCodeConditional: Invalid conditional code block pointer"));
-	ASSERT((PTRVALID(psCondBlock->pCode, psCondBlock->size),
-		"scriptCodeConditional: Invalid conditional code pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeConditional: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psCondBlock, sizeof(CODE_BLOCK)), "scriptCodeConditional: Invalid conditional code block pointer");
+  ASSERT_TEXT(PTRVALID(psCondBlock->pCode, psCondBlock->size), "scriptCodeConditional: Invalid conditional code pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConditional: Invalid generated code block pointer");
 
-	/* Allocate the final block */
-	ALLOC_BLOCK(*ppsBlock, psCondBlock->size);
-	ALLOC_DEBUG(*ppsBlock, psCondBlock->debugEntries);
-	ip = (*ppsBlock)->pCode;
+  /* Allocate the final block */
+  ALLOC_BLOCK(*ppsBlock, psCondBlock->size);
+  ALLOC_DEBUG(*ppsBlock, psCondBlock->debugEntries);
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy the code over */
-	PUT_BLOCK(ip, psCondBlock);
+  /* Copy the code over */
+  PUT_BLOCK(ip, psCondBlock);
 
-	/* Copy the debugging information */
-	PUT_DEBUG(*ppsBlock, psCondBlock);
+  /* Copy the debugging information */
+  PUT_DEBUG(*ppsBlock, psCondBlock);
 
-	/* Now set the offsets of jumps in the conditional to the correct value */
-	for(i = 0; i < psCondBlock->numOffsets; i++)
-	{
-		ip = (*ppsBlock)->pCode + psCondBlock->aOffsets[i];
-		*ip = ((*ppsBlock)->size / sizeof(UDWORD)) - (ip - (*ppsBlock)->pCode);
-		*ip = (OP_JUMP << OPCODE_SHIFT) | ( (*ip) & OPCODE_DATAMASK );
-	}
+  /* Now set the offsets of jumps in the conditional to the correct value */
+  for (i = 0; i < psCondBlock->numOffsets; i++)
+  {
+    ip = (*ppsBlock)->pCode + psCondBlock->aOffsets[i];
+    *ip = ((*ppsBlock)->size / sizeof(UDWORD)) - (ip - (*ppsBlock)->pCode);
+    *ip = (OP_JUMP << OPCODE_SHIFT) | ((*ip) & OPCODE_DATAMASK);
+  }
 
-	/* Free the original code */
-	FREE_DEBUG(psCondBlock);
-	FREE_CONDBLOCK(psCondBlock);
+  /* Free the original code */
+  FREE_DEBUG(psCondBlock);
+  FREE_CONDBLOCK(psCondBlock);
 
-	return CE_OK;
+  return CE_OK;
 }
 
 /* Generate code for function parameters */
-CODE_ERROR scriptCodeParameter(CODE_BLOCK		*psParam,		// Code for the parameter
-							 INTERP_TYPE		type,			// Parameter type
-							 PARAM_BLOCK	**ppsBlock)		// Generated code
+CODE_ERROR scriptCodeParameter(CODE_BLOCK* psParam,		// Code for the parameter
+                               INTERP_TYPE type,			// Parameter type
+                               PARAM_BLOCK** ppsBlock)		// Generated code
 {
-	ASSERT((PTRVALID(psParam, sizeof(CODE_BLOCK)),
-		"scriptCodeParameter: Invalid parameter code block pointer"));
-	ASSERT((PTRVALID(psParam->pCode, psParam->size),
-		"scriptCodeParameter: Invalid parameter code pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeParameter: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psParam, sizeof(CODE_BLOCK)), "scriptCodeParameter: Invalid parameter code block pointer");
+  ASSERT_TEXT(PTRVALID(psParam->pCode, psParam->size), "scriptCodeParameter: Invalid parameter code pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeParameter: Invalid generated code block pointer");
 
-	ALLOC_PBLOCK(*ppsBlock, psParam->size, 1);
-	ip = (*ppsBlock)->pCode;
+  ALLOC_PBLOCK(*ppsBlock, psParam->size, 1);
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy in the code for the parameter */
-	PUT_BLOCK(ip, psParam);
-	FREE_BLOCK(psParam);
-	
-	(*ppsBlock)->aParams[0] = type;
+  /* Copy in the code for the parameter */
+  PUT_BLOCK(ip, psParam);
+  FREE_BLOCK(psParam);
 
-	return CE_OK;
+  (*ppsBlock)->aParams[0] = type;
+
+  return CE_OK;
 }
-
 
 /* Generate code for binary operators (e.g. 2 + 2) */
-CODE_ERROR scriptCodeBinaryOperator(CODE_BLOCK	*psFirst,	// Code for first parameter
-								  CODE_BLOCK	*psSecond,	// Code for second parameter
-								  OPCODE		opcode,		// Operator function
-								  CODE_BLOCK	**ppsBlock) // Generated code
+CODE_ERROR scriptCodeBinaryOperator(CODE_BLOCK* psFirst,	// Code for first parameter
+                                    CODE_BLOCK* psSecond,	// Code for second parameter
+                                    const OPCODE opcode,		// Operator function
+                                    CODE_BLOCK** ppsBlock) // Generated code
 {
-	ALLOC_BLOCK(*ppsBlock, psFirst->size + psSecond->size + sizeof(UDWORD));
-	ip = (*ppsBlock)->pCode;
+  ALLOC_BLOCK(*ppsBlock, psFirst->size + psSecond->size + sizeof(UDWORD));
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy the already generated bits of code into the code block */
-	PUT_BLOCK(ip, psFirst);
-	PUT_BLOCK(ip, psSecond);
+  /* Copy the already generated bits of code into the code block */
+  PUT_BLOCK(ip, psFirst);
+  PUT_BLOCK(ip, psSecond);
 
-	/* Now put an add operator into the code */
-	PUT_PKOPCODE(ip, OP_BINARYOP, opcode);
+  /* Now put an add operator into the code */
+  PUT_PKOPCODE(ip, OP_BINARYOP, opcode);
 
-	/* Free the two code blocks that have been copied */
-	FREE_BLOCK(psFirst);
-	FREE_BLOCK(psSecond);
+  /* Free the two code blocks that have been copied */
+  FREE_BLOCK(psFirst);
+  FREE_BLOCK(psSecond);
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for accessing an object variable.  The variable symbol is
  * stored with the code for the object value so that this block can be used for
  * both setting and retrieving an object value.
  */
-CODE_ERROR scriptCodeObjectVariable(CODE_BLOCK	*psObjCode,	// Code for the object value
-								  VAR_SYMBOL	*psVar,		// The object variable symbol
-								  OBJVAR_BLOCK	**ppsBlock) // Generated code
+CODE_ERROR scriptCodeObjectVariable(CODE_BLOCK* psObjCode,	// Code for the object value
+                                    VAR_SYMBOL* psVar,		// The object variable symbol
+                                    OBJVAR_BLOCK** ppsBlock) // Generated code
 {
-	ASSERT((PTRVALID(psObjCode, sizeof(CODE_BLOCK)),
-		"scriptCodeObjectVariable: Invalid object code block pointer"));
-	ASSERT((PTRVALID(psObjCode->pCode, psObjCode->size),
-		"scriptCodeObjectVariable: Invalid object code pointer"));
-	ASSERT((psVar != NULL,
-		"scriptCodeObjectVariable: Invalid variable symbol pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjectVariable: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psObjCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer");
+  ASSERT_TEXT(PTRVALID(psObjCode->pCode, psObjCode->size), "scriptCodeObjectVariable: Invalid object code pointer");
+  ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
-	ALLOC_OBJVARBLOCK(*ppsBlock, psObjCode->size, psVar);
-	ip = (*ppsBlock)->pCode;
+  ALLOC_OBJVARBLOCK(*ppsBlock, psObjCode->size, psVar);
+  ip = (*ppsBlock)->pCode;
 
-	/* Copy the already generated bit of code into the code block */
-	PUT_BLOCK(ip, psObjCode);
-	FREE_BLOCK(psObjCode);
+  /* Copy the already generated bit of code into the code block */
+  PUT_BLOCK(ip, psObjCode);
+  FREE_BLOCK(psObjCode);
 
-	/* Check the variable is the correct type */
-	if (psVar->storage != ST_OBJECT)
-	{
-		scr_error("Only object variables are valid in this context");
-		return CE_PARSE;
-	}
+  /* Check the variable is the correct type */
+  if (psVar->storage != ST_OBJECT)
+  {
+    scr_error("Only object variables are valid in this context");
+    return CE_PARSE;
+  }
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for accessing an array variable.  The variable symbol is
  * stored with the code for the object value so that this block can be used for
  * both setting and retrieving an array value.
  */
-CODE_ERROR scriptCodeArrayVariable(ARRAY_BLOCK	*psArrayCode,	// Code for the array index
-								  VAR_SYMBOL	*psVar,			// The array variable symbol
-								  ARRAY_BLOCK	**ppsBlock)		// Generated code
+CODE_ERROR scriptCodeArrayVariable(ARRAY_BLOCK* psArrayCode,	// Code for the array index
+                                   VAR_SYMBOL* psVar,			// The array variable symbol
+                                   ARRAY_BLOCK** ppsBlock)		// Generated code
 {
-	ASSERT((PTRVALID(psArrayCode, sizeof(CODE_BLOCK)),
-		"scriptCodeObjectVariable: Invalid object code block pointer"));
-	ASSERT((PTRVALID(psArrayCode->pCode, psArrayCode->size),
-		"scriptCodeObjectVariable: Invalid object code pointer"));
-	ASSERT((psVar != NULL,
-		"scriptCodeObjectVariable: Invalid variable symbol pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeObjectVariable: Invalid generated code block pointer"));
+  ASSERT_TEXT(PTRVALID(psArrayCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer");
+  ASSERT_TEXT(PTRVALID(psArrayCode->pCode, psArrayCode->size), "scriptCodeObjectVariable: Invalid object code pointer");
+  ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
-/*	ALLOC_ARRAYBLOCK(*ppsBlock, psArrayCode->size, psVar);
-	ip = (*ppsBlock)->pCode;
+  /*	ALLOC_ARRAYBLOCK(*ppsBlock, psArrayCode->size, psVar);
+    ip = (*ppsBlock)->pCode;
+  
+    // Copy the already generated bit of code into the code block
+    PUT_BLOCK(ip, psArrayCode);
+    FREE_BLOCK(psArrayCode);*/
 
-	// Copy the already generated bit of code into the code block
-	PUT_BLOCK(ip, psArrayCode);
-	FREE_BLOCK(psArrayCode);*/
+  // Check the variable is the correct type
+  if (psVar->dimensions != psArrayCode->dimensions)
+  {
+    scr_error("Invalid number of array dimensions for this variable");
+    return CE_PARSE;
+  }
 
-	// Check the variable is the correct type
-	if (psVar->dimensions != psArrayCode->dimensions)
-	{
-		scr_error("Invalid number of array dimensions for this variable");
-		return CE_PARSE;
-	}
+  psArrayCode->psArrayVar = psVar;
+  *ppsBlock = psArrayCode;
 
-	psArrayCode->psArrayVar = psVar;
-	*ppsBlock = psArrayCode;
-
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for a constant */
-CODE_ERROR scriptCodeConstant(CONST_SYMBOL	*psConst,	// The object variable symbol
-							CODE_BLOCK		**ppsBlock)	// Generated code
+CODE_ERROR scriptCodeConstant(const CONST_SYMBOL* psConst,	// The object variable symbol
+                              CODE_BLOCK** ppsBlock)	// Generated code
 {
-	ASSERT((psConst != NULL,
-		"scriptCodeConstant: Invalid constant symbol pointer"));
-	ASSERT((ppsBlock != NULL,
-		"scriptCodeConstant: Invalid generated code block pointer"));
+  ASSERT_TEXT(psConst != NULL, "scriptCodeConstant: Invalid constant symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConstant: Invalid generated code block pointer");
 
-	ALLOC_BLOCK(*ppsBlock, sizeof(OPCODE) + sizeof(UDWORD));
-	ip = (*ppsBlock)->pCode;
-	(*ppsBlock)->type = psConst->type;
+  ALLOC_BLOCK(*ppsBlock, sizeof(OPCODE) + sizeof(UDWORD));
+  ip = (*ppsBlock)->pCode;
+  (*ppsBlock)->type = psConst->type;
 
-	/* Put the value onto the stack */
-	switch (psConst->type)
-	{
-	case VAL_BOOL:
-		PUT_PKOPCODE(ip, OP_PUSH, VAL_BOOL);
-		PUT_DATA(ip, psConst->bval);
-		break;
-	case VAL_INT:
-		PUT_PKOPCODE(ip, OP_PUSH, VAL_INT);
-		PUT_DATA(ip, psConst->ival);
-		break;
-/*	case VAL_FLOAT:
-		PUT_PKOPCODE(ip, OP_PUSH, VAL_FLOAT);
-		PUT_DATA(ip, psConst->fval);
-		break;*/
-	default:
-		PUT_PKOPCODE(ip, OP_PUSH, psConst->type);
-		PUT_DATA(ip, psConst->oval);
-		break;
-	}
+  /* Put the value onto the stack */
+  switch (psConst->type)
+  {
+    case VAL_BOOL: PUT_PKOPCODE(ip, OP_PUSH, VAL_BOOL);
+      PUT_DATA(ip, psConst->bval);
+      break;
+    case VAL_INT: PUT_PKOPCODE(ip, OP_PUSH, VAL_INT);
+      PUT_DATA(ip, psConst->ival);
+      break;
+    /*	case VAL_FLOAT:
+        PUT_PKOPCODE(ip, OP_PUSH, VAL_FLOAT);
+        PUT_DATA(ip, psConst->fval);
+        break;*/
+    default: PUT_PKOPCODE(ip, OP_PUSH, psConst->type);
+      PUT_DATA(ip, psConst->oval);
+      break;
+  }
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for getting a variables value */
-CODE_ERROR scriptCodeVarGet(VAR_SYMBOL		*psVariable,	// The object variable symbol
-							CODE_BLOCK		**ppsBlock)		// Generated code
+CODE_ERROR scriptCodeVarGet(const VAR_SYMBOL* psVariable,	// The object variable symbol
+                            CODE_BLOCK** ppsBlock)		// Generated code
 {
-	SDWORD	size;
+  SDWORD size = sizeof(OPCODE);
+  if (psVariable->storage == ST_EXTERN)
+  {
+    // Check there is a set function
+    if (psVariable->get == NULL)
+    {
+      scr_error("No get function for external variable");
+      return CE_PARSE;
+    }
+    size += sizeof(SCRIPT_VARFUNC);
+  }
+  ALLOC_BLOCK(*ppsBlock, size);
+  ip = (*ppsBlock)->pCode;
+  (*ppsBlock)->type = psVariable->type;
 
-	size = sizeof(OPCODE);
-	if (psVariable->storage == ST_EXTERN)
-	{
-		// Check there is a set function
-		if (psVariable->get == NULL)
-		{
-			scr_error("No get function for external variable");
-			return CE_PARSE;
-		}
-		size += sizeof(SCRIPT_VARFUNC);
-	}
-	ALLOC_BLOCK(*ppsBlock, size);
-	ip = (*ppsBlock)->pCode;
-	(*ppsBlock)->type = psVariable->type;
+  /* Code to get the value onto the stack */
+  switch (psVariable->storage)
+  {
+    case ST_PUBLIC:
+    case ST_PRIVATE: PUT_PKOPCODE(ip, OP_PUSHGLOBAL, psVariable->index);
+      break;
+    case ST_EXTERN: PUT_PKOPCODE(ip, OP_VARCALL, psVariable->index);
+      PUT_VARFUNC(ip, psVariable->get);
+      break;
+    case ST_OBJECT:
+      scr_error("Cannot use member variables in this context");
+      return CE_PARSE;
+      break;
+    default:
+      scr_error("Unknown storage type");
+      return CE_PARSE;
+      break;
+  }
 
-	/* Code to get the value onto the stack */
-	switch (psVariable->storage)
-	{
-	case ST_PUBLIC:
-	case ST_PRIVATE:
-		PUT_PKOPCODE(ip, OP_PUSHGLOBAL, psVariable->index);
-		break;
-	case ST_EXTERN:
-		PUT_PKOPCODE(ip, OP_VARCALL, psVariable->index);
-		PUT_VARFUNC(ip, psVariable->get);
-		break;
-	case ST_OBJECT:
-		scr_error("Cannot use member variables in this context");
-		return CE_PARSE;
-		break;
-	default:
-		scr_error("Unknown storage type");
-		return CE_PARSE;
-		break;
-	}
-
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate code for getting a variables value */
-CODE_ERROR scriptCodeVarRef(VAR_SYMBOL		*psVariable,	// The object variable symbol
-							PARAM_BLOCK		**ppsBlock)		// Generated code
+CODE_ERROR scriptCodeVarRef(const VAR_SYMBOL* psVariable,	// The object variable symbol
+                            PARAM_BLOCK** ppsBlock)		// Generated code
 {
-	SDWORD	size;
+  SDWORD size = sizeof(OPCODE) + sizeof(SDWORD);
+  ALLOC_PBLOCK(*ppsBlock, size, 1);
+  ip = (*ppsBlock)->pCode;
+  (*ppsBlock)->aParams[0] = psVariable->type | VAL_REF;
 
-	size = sizeof(OPCODE) + sizeof(SDWORD);
-	ALLOC_PBLOCK(*ppsBlock, size, 1);
-	ip = (*ppsBlock)->pCode;
-	(*ppsBlock)->aParams[0] = psVariable->type | VAL_REF;
+  /* Code to get the value onto the stack */
+  switch (psVariable->storage)
+  {
+    case ST_PUBLIC:
+    case ST_PRIVATE: PUT_PKOPCODE(ip, OP_PUSHREF, (*ppsBlock)->aParams[0]);
+      PUT_DATA(ip, psVariable->index);
+      break;
+    case ST_EXTERN:
+      scr_error("Cannot use external variables in this context");
+      return CE_PARSE;
+      break;
+    case ST_OBJECT:
+      scr_error("Cannot use member variables in this context");
+      return CE_PARSE;
+      break;
+    default:
+      scr_error("Unknown storage type");
+      return CE_PARSE;
+      break;
+  }
 
-	/* Code to get the value onto the stack */
-	switch (psVariable->storage)
-	{
-	case ST_PUBLIC:
-	case ST_PRIVATE:
-		PUT_PKOPCODE(ip, OP_PUSHREF, (*ppsBlock)->aParams[0]);
-		PUT_DATA(ip, psVariable->index);
-		break;
-	case ST_EXTERN:
-		scr_error("Cannot use external variables in this context");
-		return CE_PARSE;
-		break;
-	case ST_OBJECT:
-		scr_error("Cannot use member variables in this context");
-		return CE_PARSE;
-		break;
-	default:
-		scr_error("Unknown storage type");
-		return CE_PARSE;
-		break;
-	}
-
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate the code for a trigger and store it in the trigger list */
-CODE_ERROR scriptCodeTrigger(STRING *pIdent, CODE_BLOCK *psCode)
+CODE_ERROR scriptCodeTrigger(STRING* pIdent, CODE_BLOCK* psCode)
 {
-	CODE_BLOCK		*psNewBlock;
-	UDWORD			line;
-	STRING			*pDummy;
+  CODE_BLOCK* psNewBlock;
+  UDWORD line;
+  STRING* pDummy;
 
-	pIdent = pIdent;
+  pIdent = pIdent;
 
-	// Have to add the exit code to the end of the event
-	ALLOC_BLOCK(psNewBlock, psCode->size + sizeof(OPCODE));
-	ip = psNewBlock->pCode;
-	PUT_BLOCK(ip, psCode);
-	PUT_OPCODE(ip, OP_EXIT);
+  // Have to add the exit code to the end of the event
+  ALLOC_BLOCK(psNewBlock, psCode->size + sizeof(OPCODE));
+  ip = psNewBlock->pCode;
+  PUT_BLOCK(ip, psCode);
+  PUT_OPCODE(ip, OP_EXIT);
 
-	// Add the debug info
-	ALLOC_DEBUG(psNewBlock, psCode->debugEntries + 1);
-	PUT_DEBUG(psNewBlock, psCode);
-	if (genDebugInfo)
-	{
-		/* Add debugging info for the EXIT instruction */
-		scriptGetErrorData((SDWORD *)&line, &pDummy);
-		psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
-		psNewBlock->psDebug[psNewBlock->debugEntries].offset = 
-				ip - psNewBlock->pCode;
-		psNewBlock->debugEntries ++;
-	}
-	FREE_BLOCK(psCode);
+  // Add the debug info
+  ALLOC_DEBUG(psNewBlock, psCode->debugEntries + 1);
+  PUT_DEBUG(psNewBlock, psCode);
+  if (genDebugInfo)
+  {
+    /* Add debugging info for the EXIT instruction */
+    scriptGetErrorData((SDWORD*)&line, &pDummy);
+    psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
+    psNewBlock->psDebug[psNewBlock->debugEntries].offset = ip - psNewBlock->pCode;
+    psNewBlock->debugEntries++;
+  }
+  FREE_BLOCK(psCode);
 
-	// Create the trigger
-/*	if (!scriptAddTrigger(pIdent, psNewBlock))
-	{
-		return CE_MEMORY;
-	}*/
+  // Create the trigger
+  /*	if (!scriptAddTrigger(pIdent, psNewBlock))
+    {
+      return CE_MEMORY;
+    }*/
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Generate the code for an event and store it in the event list */
-CODE_ERROR scriptCodeEvent(EVENT_SYMBOL *psEvent, TRIGGER_SYMBOL *psTrig, CODE_BLOCK *psCode)
+CODE_ERROR scriptCodeEvent(EVENT_SYMBOL* psEvent, const TRIGGER_SYMBOL* psTrig, CODE_BLOCK* psCode)
 {
-	CODE_BLOCK		*psNewBlock;
-	UDWORD			line;
-	STRING			*pDummy;
+  CODE_BLOCK* psNewBlock;
+  UDWORD line;
+  STRING* pDummy;
 
-	// Have to add the exit code to the end of the event
-	ALLOC_BLOCK(psNewBlock, psCode->size + sizeof(OPCODE));
-	ip = psNewBlock->pCode;
-	PUT_BLOCK(ip, psCode);
-	PUT_OPCODE(ip, OP_EXIT);
+  // Have to add the exit code to the end of the event
+  ALLOC_BLOCK(psNewBlock, psCode->size + sizeof(OPCODE));
+  ip = psNewBlock->pCode;
+  PUT_BLOCK(ip, psCode);
+  PUT_OPCODE(ip, OP_EXIT);
 
-	// Add the debug info
-	ALLOC_DEBUG(psNewBlock, psCode->debugEntries + 1);
-	PUT_DEBUG(psNewBlock, psCode);
-	if (genDebugInfo)
-	{
-		/* Add debugging info for the EXIT instruction */
-		scriptGetErrorData((SDWORD *)&line, &pDummy);
-		psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
-		psNewBlock->psDebug[psNewBlock->debugEntries].offset = 
-				ip - psNewBlock->pCode;
-		psNewBlock->debugEntries ++;
-	}
-	FREE_BLOCK(psCode);
+  // Add the debug info
+  ALLOC_DEBUG(psNewBlock, psCode->debugEntries + 1);
+  PUT_DEBUG(psNewBlock, psCode);
+  if (genDebugInfo)
+  {
+    /* Add debugging info for the EXIT instruction */
+    scriptGetErrorData((SDWORD*)&line, &pDummy);
+    psNewBlock->psDebug[psNewBlock->debugEntries].line = line;
+    psNewBlock->psDebug[psNewBlock->debugEntries].offset = ip - psNewBlock->pCode;
+    psNewBlock->debugEntries++;
+  }
+  FREE_BLOCK(psCode);
 
-	// Create the event
-	if (!scriptDefineEvent(psEvent, psNewBlock, psTrig->index))
-	{
-		return CE_MEMORY;
-	}
+  // Create the event
+  if (!scriptDefineEvent(psEvent, psNewBlock, psTrig->index))
+    return CE_MEMORY;
 
-	return CE_OK;
+  return CE_OK;
 }
-
 
 /* Store the types of a list of variables into a code block.
  * The order of the list is reversed so that the type of the
  * first variable defined is stored first.
  */
-static void scriptStoreVarTypes(VAR_SYMBOL *psVar)
+static void scriptStoreVarTypes(const VAR_SYMBOL* psVar)
 {
-	if (psVar != NULL)
-	{
-		/* Recurse down the list to get to the end of it */
-		scriptStoreVarTypes(psVar->psNext);
+  if (psVar != NULL)
+  {
+    /* Recurse down the list to get to the end of it */
+    scriptStoreVarTypes(psVar->psNext);
 
-		/* Now store the current variable */
-		PUT_INDEX(ip, psVar->type);
-	}
+    /* Now store the current variable */
+    PUT_INDEX(ip, psVar->type);
+  }
 }
-
 
 /* Change the error action for the ALLOC macro's to what it
  * should be inside a rule body.
@@ -1525,32 +1433,34 @@ static void scriptStoreVarTypes(VAR_SYMBOL *psVar)
 #undef ALLOC_ERROR_ACTION
 #define ALLOC_ERROR_ACTION YYABORT
 
-typedef union {
-	/* Types returned by the lexer */
-	BOOL			bval;
-	/*	float			fval; */
-	SDWORD			ival;
-	STRING			*sval;
-	INTERP_TYPE		tval;
-	STORAGE_TYPE	stype;
-	VAR_SYMBOL		*vSymbol;
-	CONST_SYMBOL	*cSymbol;
-	FUNC_SYMBOL		*fSymbol;
-	TRIGGER_SYMBOL	*tSymbol;
-	EVENT_SYMBOL	*eSymbol;
-	CALLBACK_SYMBOL	*cbSymbol;
+typedef union
+{
+  /* Types returned by the lexer */
+  BOOL bval;
+  /*	float			fval; */
+  SDWORD ival;
+  STRING* sval;
+  INTERP_TYPE tval;
+  STORAGE_TYPE stype;
+  VAR_SYMBOL* vSymbol;
+  CONST_SYMBOL* cSymbol;
+  FUNC_SYMBOL* fSymbol;
+  TRIGGER_SYMBOL* tSymbol;
+  EVENT_SYMBOL* eSymbol;
+  CALLBACK_SYMBOL* cbSymbol;
 
-	/* Types only returned by rules */
-	CODE_BLOCK		*cblock;
-	COND_BLOCK		*condBlock;
-	OBJVAR_BLOCK	*objVarBlock;
-	ARRAY_BLOCK		*arrayBlock;
-	PARAM_BLOCK		*pblock;
-	PARAM_DECL		*pdecl;
-	TRIGGER_DECL	*tdecl;
-	VAR_DECL		*vdecl;
-	VAR_IDENT_DECL	*videcl;
+  /* Types only returned by rules */
+  CODE_BLOCK* cblock;
+  COND_BLOCK* condBlock;
+  OBJVAR_BLOCK* objVarBlock;
+  ARRAY_BLOCK* arrayBlock;
+  PARAM_BLOCK* pblock;
+  PARAM_DECL* pdecl;
+  TRIGGER_DECL* tdecl;
+  VAR_DECL* vdecl;
+  VAR_IDENT_DECL* videcl;
 } YYSTYPE;
+
 #define FUNCTION	257
 #define TRIGGER	258
 #define EVENT	259
@@ -1835,237 +1745,2120 @@ yyNamedType yyTokenTypes[] = {
 };
 #endif
 static short yydef[] = {
-
-	65535, 65527, 65521, 65517,    5, 65511,    6,    4,    7,   56, 
-	  57,   41,   40,   39,   38, 65507, 65501, 65495, 65489, 65483, 
-	  24,   23,   22,   21,   33,   31,   37,   36,   35,   34, 
-	  32,   30,   27,   26,    8,   29,   28, 65477, 65473,   25, 
-	  50,   51,   54, 65469, 65465, 65459, 65453, 65447, 65441, 65435, 
-	  18,   17,   16,   15,   14,   13,   12,   11,   10, 65431, 
-	65425, -115
+  65535,
+  65527,
+  65521,
+  65517,
+  5,
+  65511,
+  6,
+  4,
+  7,
+  56,
+  57,
+  41,
+  40,
+  39,
+  38,
+  65507,
+  65501,
+  65495,
+  65489,
+  65483,
+  24,
+  23,
+  22,
+  21,
+  33,
+  31,
+  37,
+  36,
+  35,
+  34,
+  32,
+  30,
+  27,
+  26,
+  8,
+  29,
+  28,
+  65477,
+  65473,
+  25,
+  50,
+  51,
+  54,
+  65469,
+  65465,
+  65459,
+  65453,
+  65447,
+  65441,
+  65435,
+  18,
+  17,
+  16,
+  15,
+  14,
+  13,
+  12,
+  11,
+  10,
+  65431,
+  65425,
+  -115
 };
 static short yyex[] = {
-
-	 258,  146,  259,  146,  285,  146, 65535,    1,  258,  145, 
-	 259,  145, 65535,    1,    0,    0, 65535,    1,  258,    3, 
-	 259,    3, 65535,    1,  259,  144, 65535,    1,   44,   20, 
-	  41,   20, 65535,    1,   44,   20,   41,   20, 65535,    1, 
-	  44,   20,   41,   20, 65535,    1,   44,   20,   41,   20, 
-	65535,    1,   44,   20,   41,   20, 65535,    1,  125,    9, 
-	65535,    1,  125,    9, 65535,    1,  125,    9, 65535,    1, 
-	  44,   20,   41,   20, 65535,    1,   44,   20,   41,   20, 
-	65535,    1,   44,   20,   41,   20, 65535,    1,   44,   20, 
-	  41,   20, 65535,    1,   44,   20,   41,   20, 65535,    1, 
-	 125,    9, 65535,    1,   59,   19,   46,   52, 65535,    1, 
-	 125,    9, 65535,    1,  125,    9, 65535,    1
+  258,
+  146,
+  259,
+  146,
+  285,
+  146,
+  65535,
+  1,
+  258,
+  145,
+  259,
+  145,
+  65535,
+  1,
+  0,
+  0,
+  65535,
+  1,
+  258,
+  3,
+  259,
+  3,
+  65535,
+  1,
+  259,
+  144,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  44,
+  20,
+  41,
+  20,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1,
+  59,
+  19,
+  46,
+  52,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1,
+  125,
+  9,
+  65535,
+  1
 };
 static short yyact[] = {
-
-	65340,  264, 65341,  284, 65340, 65343,  285,  264, 65245,   59, 
-	65531,  286, 65249, 65250, 65248,  284,  259,  258, 65345, 65246, 
-	  59,   44, 65343,  285, 65347,   91, 65345, 65247,   59,   44, 
-	65348,  258, 65350,   91, 65351,  282, 65352,  286, 65348, 65354, 
-	 259,  258, 65355,  282, 65251,   93, 65356,   40, 65357, 65238, 
-	  59,   40, 65261, 65262,  309,  286, 65354,  259, 65253,   93, 
-	65370, 65371, 65375, 65374, 65325, 65259, 65368, 65316, 65306, 65319, 
-	65312, 65302, 65327, 65358, 65360, 65361, 65359, 65313, 65303, 65320, 
-	65328, 65367, 65369, 65364, 65363, 65324, 65326, 65527,  310,  309, 
-	 308,  307,  306,  305,  304,  302,  301,  300,  299,  294, 
-	 293,  292,  291,  290,  289,  288,  287,  282,  281,  279, 
-	 263,  262,  261,  260,   45,   40, 65370, 65371, 65375, 65374, 
-	65526, 65259, 65368, 65316, 65306, 65319, 65312, 65302, 65327, 65358, 
-	65360, 65361, 65359, 65313, 65303, 65320, 65328, 65367, 65369, 65364, 
-	65363, 65525, 65326, 65527,  310,  309,  308,  307,  306,  305, 
-	 304,  302,  301,  300,  299,  294,  293,  292,  291,  290, 
-	 289,  288,  287,  282,  281,  279,  263,  262,  261,  260, 
-	  45,   40, 65378,   91, 65334, 65333, 65335, 65336,  298,  297, 
-	 296,  295, 65520,   40, 65519,   40, 65332, 65380, 65379,  272, 
-	 271,   46, 65382, 65381,  272,  271, 65518,   40, 65370, 65371, 
-	65325, 65368, 65316, 65306, 65319, 65312, 65302, 65327, 65358, 65360, 
-	65361, 65359, 65313, 65303, 65320, 65328, 65367, 65369, 65364, 65363, 
-	65324, 65326,  309,  308,  307,  306,  305,  304,  302,  301, 
-	 300,  299,  294,  293,  292,  291,  290,  289,  288,  287, 
-	 282,  281,  279,  262,   45,   40, 65517,   40, 65387, 65371, 
-	65306, 65302, 65327, 65361, 65359, 65303, 65328, 65369, 65363,  307, 
-	 305,  302,  300,  294,  293,  290,  289,  282,   45,   40, 
-	65395, 65397, 65396, 65394, 65393, 65392, 65390, 65391, 65389, 65388, 
-	 276,  275,  274,  273,  272,  271,   47,   45,   43,   42, 
-	65398,   41, 65516,   44, 65399,   44, 65400,   44, 65405, 65402, 
-	65401, 65404, 65403,  278,  277,  272,  271,   44, 65406,   41, 
-	65264,   41, 65407,   41, 65408,   91, 65370, 65371, 65325, 65410, 
-	65368, 65316, 65306, 65319, 65312, 65302, 65327, 65358, 65360, 65361, 
-	65359, 65313, 65303, 65320, 65328, 65367, 65369, 65364, 65363, 65324, 
-	65326,  309,  308,  307,  306,  305,  304,  302,  301,  300, 
-	 299,  294,  293,  292,  291,  290,  289,  288,  287,  282, 
-	 281,  279,  265,  262,   45,   40, 65327, 65359, 65328, 65363, 
-	 307,  302,  294,  290, 65325, 65319, 65327, 65358, 65359, 65320, 
-	65328, 65364, 65363, 65324, 65326,  309,  308,  307,  306,  302, 
-	 301,  294,  291,  290,  287,  262, 65310, 65402, 65401, 65404, 
-	65403,  278,  277,  272,  271,   41, 65300, 65395, 65397, 65396, 
-	65394, 65393, 65392, 65390, 65391, 65389, 65388,  276,  275,  274, 
-	 273,  272,  271,   47,   45,   43,   42,   41, 65333, 65336, 
-	 298,  296, 65332,   46, 65260,   59, 65258,  282, 65257,  282, 
-	65256,  282, 65498,  123, 65497,  123, 65395, 65397, 65396, 65394, 
-	65337,   93,   47,   45,   43,   42, 65287, 65286, 65285, 65288, 
-	 290,  289,  288,  287, 65402, 65401, 65404, 65403,  278,  277, 
-	 272,  271, 65329, 65420,   44,   41, 65323, 65420,   44,   41, 
-	65336,  298, 65335, 65336,  298,  297, 65311, 65420,   44,   41, 
-	65301, 65420,   44,   41, 65300, 65395, 65397, 65396, 65394,   47, 
-	  45,   43,   42,   41, 65395, 65397, 65396, 65394,   47,   45, 
-	  43,   42, 65395, 65394,   47,   42, 65420,   44, 65402, 65401, 
-	 272,  271, 65421, 65422, 65438, 65437, 65434, 65435, 65436, 65493, 
-	65358, 65360, 65361, 65359, 65328, 65423, 65426, 65427, 65425, 65424, 
-	 307,  306,  305,  304,  303,  302,  294,  293,  292,  291, 
-	 290,  289,  288,  287,  270,  269,  267,  266, 65492,  123, 
-	65395, 65397, 65396, 65394, 65339,   93,   47,   45,   43,   42, 
-	65443,   40, 65444,   40, 65445,  268, 65491,   40, 65490,   40, 
-	65489,   40, 65488,   40, 65487,   40, 65446,   61, 65447,   61, 
-	65448,   61, 65449,   61, 65450,   61, 65451,   61, 65452,   61, 
-	65453,   61, 65454,   61, 65455,   61, 65456,   61, 65457,   61, 
-	65458,   40, 65273,   59, 65270,   59, 65269,   59, 65266, 65421, 
-	65422, 65438, 65437, 65434, 65435, 65436, 65493, 65358, 65360, 65361, 
-	65359, 65328, 65423, 65426, 65427, 65425, 65424,  307,  306,  305, 
-	 304,  303,  302,  294,  293,  292,  291,  290,  289,  288, 
-	 287,  270,  269,  267,  266,  125, 65263, 65421, 65422, 65438, 
-	65437, 65434, 65435, 65436, 65493, 65358, 65360, 65361, 65359, 65328, 
-	65423, 65426, 65427, 65425, 65424,  307,  306,  305,  304,  303, 
-	 302,  294,  293,  292,  291,  290,  289,  288,  287,  270, 
-	 269,  267,  266,  125, 65486, 65422,  267,  123, 65467,  282, 
-	65265, 65421, 65422, 65438, 65437, 65434, 65435, 65436, 65493, 65358, 
-	65360, 65361, 65359, 65328, 65423, 65426, 65427, 65425, 65424,  307, 
-	 306,  305,  304,  303,  302,  294,  293,  292,  291,  290, 
-	 289,  288,  287,  270,  269,  267,  266,  125, 65295, 65402, 
-	65401, 65404, 65403,  278,  277,  272,  271,   41, 65293, 65402, 
-	65401, 65404, 65403,  278,  277,  272,  271,   41, 65281, 65420, 
-	  44,   41, 65476, 65420,   44,   41, 65280, 65420,   44,   41, 
-	65279, 65420,   44,   41, 65278, 65420,   44,   41, 65469,   41, 
-	65292, 65421, 65422, 65438, 65437, 65434, 65435, 65436, 65493, 65358, 
-	65360, 65361, 65359, 65328, 65423, 65426, 65427, 65425, 65424,  307, 
-	 306,  305,  304,  303,  302,  294,  293,  292,  291,  290, 
-	 289,  288,  287,  270,  269,  267,  266,  125, 65274,   59, 
-	65475,  123, 65474,  123, 65296, 65421, 65422, 65438, 65437, 65434, 
-	65435, 65436, 65493, 65358, 65360, 65361, 65359, 65328, 65423, 65426, 
-	65427, 65425, 65424,  307,  306,  305,  304,  303,  302,  294, 
-	 293,  292,  291,  290,  289,  288,  287,  270,  269,  267, 
-	 266,  125, 65294, 65421, 65422, 65438, 65437, 65434, 65435, 65436, 
-	65493, 65358, 65360, 65361, 65359, 65328, 65423, 65426, 65427, 65425, 
-	65424,  307,  306,  305,  304,  303,  302,  294,  293,  292, 
-	 291,  290,  289,  288,  287,  270,  269,  267,  266,  125,   -1
+  65340,
+  264,
+  65341,
+  284,
+  65340,
+  65343,
+  285,
+  264,
+  65245,
+  59,
+  65531,
+  286,
+  65249,
+  65250,
+  65248,
+  284,
+  259,
+  258,
+  65345,
+  65246,
+  59,
+  44,
+  65343,
+  285,
+  65347,
+  91,
+  65345,
+  65247,
+  59,
+  44,
+  65348,
+  258,
+  65350,
+  91,
+  65351,
+  282,
+  65352,
+  286,
+  65348,
+  65354,
+  259,
+  258,
+  65355,
+  282,
+  65251,
+  93,
+  65356,
+  40,
+  65357,
+  65238,
+  59,
+  40,
+  65261,
+  65262,
+  309,
+  286,
+  65354,
+  259,
+  65253,
+  93,
+  65370,
+  65371,
+  65375,
+  65374,
+  65325,
+  65259,
+  65368,
+  65316,
+  65306,
+  65319,
+  65312,
+  65302,
+  65327,
+  65358,
+  65360,
+  65361,
+  65359,
+  65313,
+  65303,
+  65320,
+  65328,
+  65367,
+  65369,
+  65364,
+  65363,
+  65324,
+  65326,
+  65527,
+  310,
+  309,
+  308,
+  307,
+  306,
+  305,
+  304,
+  302,
+  301,
+  300,
+  299,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  282,
+  281,
+  279,
+  263,
+  262,
+  261,
+  260,
+  45,
+  40,
+  65370,
+  65371,
+  65375,
+  65374,
+  65526,
+  65259,
+  65368,
+  65316,
+  65306,
+  65319,
+  65312,
+  65302,
+  65327,
+  65358,
+  65360,
+  65361,
+  65359,
+  65313,
+  65303,
+  65320,
+  65328,
+  65367,
+  65369,
+  65364,
+  65363,
+  65525,
+  65326,
+  65527,
+  310,
+  309,
+  308,
+  307,
+  306,
+  305,
+  304,
+  302,
+  301,
+  300,
+  299,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  282,
+  281,
+  279,
+  263,
+  262,
+  261,
+  260,
+  45,
+  40,
+  65378,
+  91,
+  65334,
+  65333,
+  65335,
+  65336,
+  298,
+  297,
+  296,
+  295,
+  65520,
+  40,
+  65519,
+  40,
+  65332,
+  65380,
+  65379,
+  272,
+  271,
+  46,
+  65382,
+  65381,
+  272,
+  271,
+  65518,
+  40,
+  65370,
+  65371,
+  65325,
+  65368,
+  65316,
+  65306,
+  65319,
+  65312,
+  65302,
+  65327,
+  65358,
+  65360,
+  65361,
+  65359,
+  65313,
+  65303,
+  65320,
+  65328,
+  65367,
+  65369,
+  65364,
+  65363,
+  65324,
+  65326,
+  309,
+  308,
+  307,
+  306,
+  305,
+  304,
+  302,
+  301,
+  300,
+  299,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  282,
+  281,
+  279,
+  262,
+  45,
+  40,
+  65517,
+  40,
+  65387,
+  65371,
+  65306,
+  65302,
+  65327,
+  65361,
+  65359,
+  65303,
+  65328,
+  65369,
+  65363,
+  307,
+  305,
+  302,
+  300,
+  294,
+  293,
+  290,
+  289,
+  282,
+  45,
+  40,
+  65395,
+  65397,
+  65396,
+  65394,
+  65393,
+  65392,
+  65390,
+  65391,
+  65389,
+  65388,
+  276,
+  275,
+  274,
+  273,
+  272,
+  271,
+  47,
+  45,
+  43,
+  42,
+  65398,
+  41,
+  65516,
+  44,
+  65399,
+  44,
+  65400,
+  44,
+  65405,
+  65402,
+  65401,
+  65404,
+  65403,
+  278,
+  277,
+  272,
+  271,
+  44,
+  65406,
+  41,
+  65264,
+  41,
+  65407,
+  41,
+  65408,
+  91,
+  65370,
+  65371,
+  65325,
+  65410,
+  65368,
+  65316,
+  65306,
+  65319,
+  65312,
+  65302,
+  65327,
+  65358,
+  65360,
+  65361,
+  65359,
+  65313,
+  65303,
+  65320,
+  65328,
+  65367,
+  65369,
+  65364,
+  65363,
+  65324,
+  65326,
+  309,
+  308,
+  307,
+  306,
+  305,
+  304,
+  302,
+  301,
+  300,
+  299,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  282,
+  281,
+  279,
+  265,
+  262,
+  45,
+  40,
+  65327,
+  65359,
+  65328,
+  65363,
+  307,
+  302,
+  294,
+  290,
+  65325,
+  65319,
+  65327,
+  65358,
+  65359,
+  65320,
+  65328,
+  65364,
+  65363,
+  65324,
+  65326,
+  309,
+  308,
+  307,
+  306,
+  302,
+  301,
+  294,
+  291,
+  290,
+  287,
+  262,
+  65310,
+  65402,
+  65401,
+  65404,
+  65403,
+  278,
+  277,
+  272,
+  271,
+  41,
+  65300,
+  65395,
+  65397,
+  65396,
+  65394,
+  65393,
+  65392,
+  65390,
+  65391,
+  65389,
+  65388,
+  276,
+  275,
+  274,
+  273,
+  272,
+  271,
+  47,
+  45,
+  43,
+  42,
+  41,
+  65333,
+  65336,
+  298,
+  296,
+  65332,
+  46,
+  65260,
+  59,
+  65258,
+  282,
+  65257,
+  282,
+  65256,
+  282,
+  65498,
+  123,
+  65497,
+  123,
+  65395,
+  65397,
+  65396,
+  65394,
+  65337,
+  93,
+  47,
+  45,
+  43,
+  42,
+  65287,
+  65286,
+  65285,
+  65288,
+  290,
+  289,
+  288,
+  287,
+  65402,
+  65401,
+  65404,
+  65403,
+  278,
+  277,
+  272,
+  271,
+  65329,
+  65420,
+  44,
+  41,
+  65323,
+  65420,
+  44,
+  41,
+  65336,
+  298,
+  65335,
+  65336,
+  298,
+  297,
+  65311,
+  65420,
+  44,
+  41,
+  65301,
+  65420,
+  44,
+  41,
+  65300,
+  65395,
+  65397,
+  65396,
+  65394,
+  47,
+  45,
+  43,
+  42,
+  41,
+  65395,
+  65397,
+  65396,
+  65394,
+  47,
+  45,
+  43,
+  42,
+  65395,
+  65394,
+  47,
+  42,
+  65420,
+  44,
+  65402,
+  65401,
+  272,
+  271,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  65492,
+  123,
+  65395,
+  65397,
+  65396,
+  65394,
+  65339,
+  93,
+  47,
+  45,
+  43,
+  42,
+  65443,
+  40,
+  65444,
+  40,
+  65445,
+  268,
+  65491,
+  40,
+  65490,
+  40,
+  65489,
+  40,
+  65488,
+  40,
+  65487,
+  40,
+  65446,
+  61,
+  65447,
+  61,
+  65448,
+  61,
+  65449,
+  61,
+  65450,
+  61,
+  65451,
+  61,
+  65452,
+  61,
+  65453,
+  61,
+  65454,
+  61,
+  65455,
+  61,
+  65456,
+  61,
+  65457,
+  61,
+  65458,
+  40,
+  65273,
+  59,
+  65270,
+  59,
+  65269,
+  59,
+  65266,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  65263,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  65486,
+  65422,
+  267,
+  123,
+  65467,
+  282,
+  65265,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  65295,
+  65402,
+  65401,
+  65404,
+  65403,
+  278,
+  277,
+  272,
+  271,
+  41,
+  65293,
+  65402,
+  65401,
+  65404,
+  65403,
+  278,
+  277,
+  272,
+  271,
+  41,
+  65281,
+  65420,
+  44,
+  41,
+  65476,
+  65420,
+  44,
+  41,
+  65280,
+  65420,
+  44,
+  41,
+  65279,
+  65420,
+  44,
+  41,
+  65278,
+  65420,
+  44,
+  41,
+  65469,
+  41,
+  65292,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  65274,
+  59,
+  65475,
+  123,
+  65474,
+  123,
+  65296,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  65294,
+  65421,
+  65422,
+  65438,
+  65437,
+  65434,
+  65435,
+  65436,
+  65493,
+  65358,
+  65360,
+  65361,
+  65359,
+  65328,
+  65423,
+  65426,
+  65427,
+  65425,
+  65424,
+  307,
+  306,
+  305,
+  304,
+  303,
+  302,
+  294,
+  293,
+  292,
+  291,
+  290,
+  289,
+  288,
+  287,
+  270,
+  269,
+  267,
+  266,
+  125,
+  -1
 };
 static short yypact[] = {
-
-	   1,    6,    8,   23,   25,   31,   33,   57,  293,  309, 
-	 313,  315,  315,  315,  315,  341,  341,  341,  341,  341, 
-	 189,  194,  468,  280,  433,  433,  508,  508,  508,  508, 
-	 508,  508,  514,  514,  517,  520,  520,  540,  540,  575, 
-	 587,  595,  605,  540,  341,  341,  341,  341,  341,  540, 
-	 433,  468,  508,  433,  468,  508,  433,  468,  508,  818, 
-	 540,  540,  881,  843,  823,  821,  819,  799,  779,  776, 
-	 772,  768,  764,  760,  753,  743,  719,  699,  259,  222, 
-	 370,  385,  259,  222,  385,  370,  259,  222,  385,  370, 
-	 696,  222,  222,  675,  637,  617,  615,  613,  611,  609, 
-	 607,  603,  601,  599,  597,  593,  591,  589,  585,  583, 
-	 581,  579,  577,  573,  571,  341,  565,  559,  499,  492, 
-	 488,  484,  481,  478,  474,  460,  451,  259,  445,  443, 
-	 441,  222,  222,  222,  222,  439,  437,  435,  259,  259, 
-	 259,  259,  259,  259,  259,  259,  259,  259,  259,  433, 
-	 430,  417,  401,  385,  385,  370,  370,  259,  311,  303, 
-	 297,  295,  291,  280,  259,  222,  247,  222,  197,  194, 
-	 189,  185,  183,  178,  173,  173,  173,  173,  144,   88, 
-	  59,   54,   50,   47,   45,   43,   40,   37,   35,   28, 
-	  11,   20,   15,   11,    9,    3
+  1,
+  6,
+  8,
+  23,
+  25,
+  31,
+  33,
+  57,
+  293,
+  309,
+  313,
+  315,
+  315,
+  315,
+  315,
+  341,
+  341,
+  341,
+  341,
+  341,
+  189,
+  194,
+  468,
+  280,
+  433,
+  433,
+  508,
+  508,
+  508,
+  508,
+  508,
+  508,
+  514,
+  514,
+  517,
+  520,
+  520,
+  540,
+  540,
+  575,
+  587,
+  595,
+  605,
+  540,
+  341,
+  341,
+  341,
+  341,
+  341,
+  540,
+  433,
+  468,
+  508,
+  433,
+  468,
+  508,
+  433,
+  468,
+  508,
+  818,
+  540,
+  540,
+  881,
+  843,
+  823,
+  821,
+  819,
+  799,
+  779,
+  776,
+  772,
+  768,
+  764,
+  760,
+  753,
+  743,
+  719,
+  699,
+  259,
+  222,
+  370,
+  385,
+  259,
+  222,
+  385,
+  370,
+  259,
+  222,
+  385,
+  370,
+  696,
+  222,
+  222,
+  675,
+  637,
+  617,
+  615,
+  613,
+  611,
+  609,
+  607,
+  603,
+  601,
+  599,
+  597,
+  593,
+  591,
+  589,
+  585,
+  583,
+  581,
+  579,
+  577,
+  573,
+  571,
+  341,
+  565,
+  559,
+  499,
+  492,
+  488,
+  484,
+  481,
+  478,
+  474,
+  460,
+  451,
+  259,
+  445,
+  443,
+  441,
+  222,
+  222,
+  222,
+  222,
+  439,
+  437,
+  435,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  259,
+  433,
+  430,
+  417,
+  401,
+  385,
+  385,
+  370,
+  370,
+  259,
+  311,
+  303,
+  297,
+  295,
+  291,
+  280,
+  259,
+  222,
+  247,
+  222,
+  197,
+  194,
+  189,
+  185,
+  183,
+  178,
+  173,
+  173,
+  173,
+  173,
+  144,
+  88,
+  59,
+  54,
+  50,
+  47,
+  45,
+  43,
+  40,
+  37,
+  35,
+  28,
+  11,
+  20,
+  15,
+  11,
+  9,
+  3
 };
 static short yygo[] = {
-
-	65512, 65512, 65512, 65512, 65512, 65512, 65512, 65512, 65512, 65512, 
-	65477, 65480, 65483, 65512, 65419, 65502, 65503, 65297, 65298, 65504, 
-	65505, 65506, 65507, 65508, 65509, 65417, 65409, 65299, 65384, 65372, 
-	 165,  164,  157,  148,  147,  146,  145,  144,  143,  142, 
-	 141,  140,  139,  138,  127,  115,   86,   82,   78,   48, 
-	  47,   46,   45,   44,   19,   18,   17,   16,   15, 65478, 
-	65481, 65484, 65461, 65460, 65499, 65500, 65307, 65308, 65383, 65309, 
-	65376, 65376, 65513,  179,  178,  167,  165,  134,  133,  132, 
-	 131,   92,   91,   87,   83,   79, 65515, 65515, 65515, 65515, 
-	65515, 65515, 65515, 65515, 65515, 65515, 65365, 65479, 65365, 65482, 
-	65365, 65485, 65365, 65365, 65515, 65365, 65365, 65365, 65365, 65510, 
-	65511, 65365, 65365, 65365, 65365, 65386,  179,  178,  167,  165, 
-	 156,  155,  134,  133,  132,  131,  115,   92,   91,   89, 
-	  87,   85,   83,   80,   79,   48,   47,   46,   45,   44, 
-	  19,   18,   17,   16,   15, 65385, 65413, 65414, 65385, 65414, 
-	65413, 65385, 65414, 65413, 65385, 65385, 65385, 65385, 65385, 65385, 
-	65385, 65385, 65385, 65385, 65385, 65385, 65414, 65414, 65413, 65413, 
-	65385, 65385, 65362,  164,  157,  156,  155,  154,  153,  148, 
-	 147,  146,  145,  144,  143,  142,  141,  140,  139,  138, 
-	 127,   89,   88,   86,   85,   84,   82,   81,   80,   78, 
-	65514, 65514, 65514, 65514, 65514, 65514, 65514, 65514, 65514, 65514, 
-	65275, 65276, 65277, 65514, 65317, 65318, 65366,  154,  153,  115, 
-	  88,   84,   81,   48,   47,   46,   45,   44,   19,   18, 
-	  17,   16,   15, 65433, 65433, 65433, 65433, 65433, 65433, 65433, 
-	65433, 65433, 65433, 65433, 65433, 65304,   94,   93,   76,   67, 
-	  63,   62,   61,   60,   49,   43,   38,   37, 65432, 65432, 
-	65432, 65432, 65432, 65432, 65432, 65432, 65432, 65432, 65432, 65432, 
-	65314,   94,   93,   76,   67,   63,   62,   61,   60,   49, 
-	  43,   38,   37, 65431, 65431, 65431, 65431, 65431, 65431, 65431, 
-	65431, 65431, 65431, 65431, 65431, 65321,   94,   93,   76,   67, 
-	  63,   62,   61,   60,   49,   43,   38,   37, 65494, 65494, 
-	65494, 65494, 65494, 65494, 65494, 65494, 65494, 65494, 65494, 65494, 
-	65330,   94,   93,   76,   67,   63,   62,   61,   60,   49, 
-	  43,   38,   37, 65338, 65521, 65522, 65523, 65524,  176,  175, 
-	 174, 65430, 65430, 65430, 65430, 65430, 65430, 65430, 65430, 65430, 
-	65430, 65430, 65430, 65305,   94,   93,   76,   67,   63,   62, 
-	  61,   60,   49,   43,   38,   37, 65429, 65429, 65429, 65429, 
-	65429, 65429, 65429, 65429, 65429, 65429, 65429, 65429, 65315,   94, 
-	  93,   76,   67,   63,   62,   61,   60,   49,   43,   38, 
-	  37, 65428, 65428, 65428, 65428, 65428, 65428, 65428, 65428, 65428, 
-	65428, 65428, 65428, 65322,   94,   93,   76,   67,   63,   62, 
-	  61,   60,   49,   43,   38,   37, 65495, 65495, 65495, 65495, 
-	65495, 65495, 65495, 65495, 65495, 65495, 65495, 65495, 65331,   94, 
-	  93,   76,   67,   63,   62,   61,   60,   49,   43,   38, 
-	  37, 65442, 65459, 65468, 65472, 65473, 65441,   61,   60,   49, 
-	  43,   38, 65268, 65268, 65268, 65268, 65268, 65268, 65267,   94, 
-	  93,   76,   67,   63,   62, 65440, 65439, 65412, 65415, 65416, 
-	65501, 65462, 65463, 65464, 65465, 65466, 65411,   48,   47,   46, 
-	  45,   44,   19,   18,   17,   16, 65283, 65282,  115, 65284, 
-	65271, 65291, 65290,   90, 65289, 65496, 65272, 65252, 65529, 65255, 
-	65254,  190, 65342, 65346, 65344,    3, 65377, 65373,  178, 65353, 
-	65533, 65534, 65532, 65530, 65349, 65528, 65243, 65244,    1, 65241, 
-	65242,  186, 65239, 65240,    7, 65418, 65471, 65470,   -1
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65512,
+  65477,
+  65480,
+  65483,
+  65512,
+  65419,
+  65502,
+  65503,
+  65297,
+  65298,
+  65504,
+  65505,
+  65506,
+  65507,
+  65508,
+  65509,
+  65417,
+  65409,
+  65299,
+  65384,
+  65372,
+  165,
+  164,
+  157,
+  148,
+  147,
+  146,
+  145,
+  144,
+  143,
+  142,
+  141,
+  140,
+  139,
+  138,
+  127,
+  115,
+  86,
+  82,
+  78,
+  48,
+  47,
+  46,
+  45,
+  44,
+  19,
+  18,
+  17,
+  16,
+  15,
+  65478,
+  65481,
+  65484,
+  65461,
+  65460,
+  65499,
+  65500,
+  65307,
+  65308,
+  65383,
+  65309,
+  65376,
+  65376,
+  65513,
+  179,
+  178,
+  167,
+  165,
+  134,
+  133,
+  132,
+  131,
+  92,
+  91,
+  87,
+  83,
+  79,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65515,
+  65365,
+  65479,
+  65365,
+  65482,
+  65365,
+  65485,
+  65365,
+  65365,
+  65515,
+  65365,
+  65365,
+  65365,
+  65365,
+  65510,
+  65511,
+  65365,
+  65365,
+  65365,
+  65365,
+  65386,
+  179,
+  178,
+  167,
+  165,
+  156,
+  155,
+  134,
+  133,
+  132,
+  131,
+  115,
+  92,
+  91,
+  89,
+  87,
+  85,
+  83,
+  80,
+  79,
+  48,
+  47,
+  46,
+  45,
+  44,
+  19,
+  18,
+  17,
+  16,
+  15,
+  65385,
+  65413,
+  65414,
+  65385,
+  65414,
+  65413,
+  65385,
+  65414,
+  65413,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65385,
+  65414,
+  65414,
+  65413,
+  65413,
+  65385,
+  65385,
+  65362,
+  164,
+  157,
+  156,
+  155,
+  154,
+  153,
+  148,
+  147,
+  146,
+  145,
+  144,
+  143,
+  142,
+  141,
+  140,
+  139,
+  138,
+  127,
+  89,
+  88,
+  86,
+  85,
+  84,
+  82,
+  81,
+  80,
+  78,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65514,
+  65275,
+  65276,
+  65277,
+  65514,
+  65317,
+  65318,
+  65366,
+  154,
+  153,
+  115,
+  88,
+  84,
+  81,
+  48,
+  47,
+  46,
+  45,
+  44,
+  19,
+  18,
+  17,
+  16,
+  15,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65433,
+  65304,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65432,
+  65314,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65431,
+  65321,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65494,
+  65330,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65338,
+  65521,
+  65522,
+  65523,
+  65524,
+  176,
+  175,
+  174,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65430,
+  65305,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65429,
+  65315,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65428,
+  65322,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65495,
+  65331,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  61,
+  60,
+  49,
+  43,
+  38,
+  37,
+  65442,
+  65459,
+  65468,
+  65472,
+  65473,
+  65441,
+  61,
+  60,
+  49,
+  43,
+  38,
+  65268,
+  65268,
+  65268,
+  65268,
+  65268,
+  65268,
+  65267,
+  94,
+  93,
+  76,
+  67,
+  63,
+  62,
+  65440,
+  65439,
+  65412,
+  65415,
+  65416,
+  65501,
+  65462,
+  65463,
+  65464,
+  65465,
+  65466,
+  65411,
+  48,
+  47,
+  46,
+  45,
+  44,
+  19,
+  18,
+  17,
+  16,
+  65283,
+  65282,
+  115,
+  65284,
+  65271,
+  65291,
+  65290,
+  90,
+  65289,
+  65496,
+  65272,
+  65252,
+  65529,
+  65255,
+  65254,
+  190,
+  65342,
+  65346,
+  65344,
+  3,
+  65377,
+  65373,
+  178,
+  65353,
+  65533,
+  65534,
+  65532,
+  65530,
+  65349,
+  65528,
+  65243,
+  65244,
+  1,
+  65241,
+  65242,
+  186,
+  65239,
+  65240,
+  7,
+  65418,
+  65471,
+  65470,
+  -1
 };
 static short yypgo[] = {
-
-	   0,    0,    0,  513,  510,  500,  500,  507,  507,  446, 
-	 465,  465,  465,  465,  465,  465,  465,  465,  465,  466, 
-	 476,  487,  487,  487,  487,  490,   29,   29,   72,   72, 
-	  72,   72,   72,   72,   72,   72,   72,   72,  353,  378, 
-	 428,  403,  337,  337,  333,  320,  295,  270,  245,  172, 
-	 115,  115,  115,  115,  115,  216,  216,  216,  216,  216, 
-	 216,  216,  216,   72,   72,   72,   72,   72,   72,   72, 
-	  72,   72,   72,   72,   72,   29,   29,   29,   29,   29, 
-	  29,   29,   29,   29,   29,  496,  527,  492,  526,  494, 
-	 495,  495,  490,  489,  489,  489,  489,  487,  476,  476, 
-	 466,  466,  466,  466,  465,  465,  465,  458,  458,  458, 
-	 458,  458,  458,  446,  446,  523,  523,  525,  523,  509, 
-	 509,  520,  507,  507,  507,  507,  504,  504,  498,  498, 
-	 497,  502,  502,  502,  512,  512,  517,  511,  511,  514, 
-	 514,  515,  515,  523,  514,  512,  511,    0
+  0,
+  0,
+  0,
+  513,
+  510,
+  500,
+  500,
+  507,
+  507,
+  446,
+  465,
+  465,
+  465,
+  465,
+  465,
+  465,
+  465,
+  465,
+  465,
+  466,
+  476,
+  487,
+  487,
+  487,
+  487,
+  490,
+  29,
+  29,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  353,
+  378,
+  428,
+  403,
+  337,
+  337,
+  333,
+  320,
+  295,
+  270,
+  245,
+  172,
+  115,
+  115,
+  115,
+  115,
+  115,
+  216,
+  216,
+  216,
+  216,
+  216,
+  216,
+  216,
+  216,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  72,
+  29,
+  29,
+  29,
+  29,
+  29,
+  29,
+  29,
+  29,
+  29,
+  29,
+  496,
+  527,
+  492,
+  526,
+  494,
+  495,
+  495,
+  490,
+  489,
+  489,
+  489,
+  489,
+  487,
+  476,
+  476,
+  466,
+  466,
+  466,
+  466,
+  465,
+  465,
+  465,
+  458,
+  458,
+  458,
+  458,
+  458,
+  458,
+  446,
+  446,
+  523,
+  523,
+  525,
+  523,
+  509,
+  509,
+  520,
+  507,
+  507,
+  507,
+  507,
+  504,
+  504,
+  498,
+  498,
+  497,
+  502,
+  502,
+  502,
+  512,
+  512,
+  517,
+  511,
+  511,
+  514,
+  514,
+  515,
+  515,
+  523,
+  514,
+  512,
+  511,
+  0
 };
 static short yyrlen[] = {
-
-	   0,    0,    0,    0,    5,    1,    2,    1,    3,    0, 
-	   3,    3,    3,    3,    3,    3,    3,    3,    3,    4, 
-	   0,    1,    1,    1,    1,    1,    3,    3,    3,    3, 
-	   3,    3,    3,    3,    3,    3,    3,    3,    2,    2, 
-	   2,    2,    4,    1,    3,    2,    2,    2,    2,    2, 
-	   1,    1,    4,    1,    1,    1,    1,    1,    4,    1, 
-	   1,    1,    1,    3,    3,    1,    1,    1,    1,    1, 
-	   4,    3,    2,    3,    3,    1,    1,    1,    1,    1, 
-	   4,    3,    2,    3,    3,    8,    0,    8,    0,    3, 
-	   3,    1,    3,    2,    2,    2,    2,    1,    3,    1, 
-	   4,    4,    4,    4,    3,    3,    3,    5,    2,    1, 
-	   1,    2,    2,    2,    1,    7,    8,    0,    7,    2, 
-	   2,    6,    1,    3,    3,    3,    3,    2,    4,    1, 
-	   3,    2,    2,    2,    3,    2,    3,    1,    2,    1, 
-	   2,    1,    2,    2,    0,    0,    0,    2
+  0,
+  0,
+  0,
+  0,
+  5,
+  1,
+  2,
+  1,
+  3,
+  0,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  4,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  3,
+  2,
+  2,
+  2,
+  2,
+  4,
+  1,
+  3,
+  2,
+  2,
+  2,
+  2,
+  2,
+  1,
+  1,
+  4,
+  1,
+  1,
+  1,
+  1,
+  1,
+  4,
+  1,
+  1,
+  1,
+  1,
+  3,
+  3,
+  1,
+  1,
+  1,
+  1,
+  1,
+  4,
+  3,
+  2,
+  3,
+  3,
+  1,
+  1,
+  1,
+  1,
+  1,
+  4,
+  3,
+  2,
+  3,
+  3,
+  8,
+  0,
+  8,
+  0,
+  3,
+  3,
+  1,
+  3,
+  2,
+  2,
+  2,
+  2,
+  1,
+  3,
+  1,
+  4,
+  4,
+  4,
+  4,
+  3,
+  3,
+  3,
+  5,
+  2,
+  1,
+  1,
+  2,
+  2,
+  2,
+  1,
+  7,
+  8,
+  0,
+  7,
+  2,
+  2,
+  6,
+  1,
+  3,
+  3,
+  3,
+  3,
+  2,
+  4,
+  1,
+  3,
+  2,
+  2,
+  2,
+  3,
+  2,
+  3,
+  1,
+  2,
+  1,
+  2,
+  1,
+  2,
+  2,
+  0,
+  0,
+  0,
+  2
 };
 #define YYS0	0
 #define YYDELTA	154
@@ -2335,7 +4128,6 @@ typedef struct yyTraceItems_tag {
 } yyTraceItems;
 #endif
 
-
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
  * 
@@ -2483,13 +4275,13 @@ int yyssize = YYSSIZE;
  */
 #define	yyneg(s)	(-((s)+1))
 
-YYSTYPE	yyval;				/* $ */
-YYSTYPE	*yypvt;				/* $n */
-YYSTYPE	scr_lval;				/* scr_lex() sets this */
+YYSTYPE yyval;				/* $ */
+YYSTYPE* yypvt;				/* $n */
+YYSTYPE scr_lval;				/* scr_lex() sets this */
 
-int	scr_char,				/* current token */
-	yyerrflag,			/* error flag */
-	yynerrs;			/* error count */
+int scr_char,				/* current token */
+    yyerrflag,			/* error flag */
+    yynerrs;			/* error count */
 
 #if YYDEBUG
 int scr_debug = 0;		/* debug if this flag is set */
@@ -2506,7 +4298,7 @@ static char *	yygetState YY_ARGS((int));
 
 #define yyassert(condition, msg, arg) \
 	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
+		printf(m_textmsg(2824, "\nyacc bug: ", "E"); \
 		printf(msg, arg); \
 		YYABORT; }
 #else /* !YYDEBUG */
@@ -2516,159 +4308,140 @@ static char *	yygetState YY_ARGS((int));
 // Reset all the symbol tables
 static void scriptResetTables(void)
 {
-	VAR_SYMBOL		*psCurr, *psNext;
-	TRIGGER_SYMBOL	*psTCurr, *psTNext;
-	EVENT_SYMBOL	*psECurr, *psENext;
-	FUNC_SYMBOL		*psFCurr, *psFNext;
+  VAR_SYMBOL *psCurr, *psNext;
+  TRIGGER_SYMBOL* psTNext;
+  EVENT_SYMBOL* psENext;
+  FUNC_SYMBOL* psFNext;
 
-	/* Reset the global variable symbol table */
-	for(psCurr = psGlobalVars; psCurr != NULL; psCurr = psNext)
-	{
-		psNext = psCurr->psNext;
-		FREE(psCurr->pIdent);
-		FREE(psCurr);
-	}
-	psGlobalVars = NULL;
+  /* Reset the global variable symbol table */
+  for (psCurr = psGlobalVars; psCurr != NULL; psCurr = psNext)
+  {
+    psNext = psCurr->psNext;
+    FREE(psCurr->pIdent);
+    FREE(psCurr);
+  }
+  psGlobalVars = NULL;
 
-	/* Reset the global array symbol table */
-	for(psCurr = psGlobalArrays; psCurr != NULL; psCurr = psNext)
-	{
-		psNext = psCurr->psNext;
-		FREE(psCurr->pIdent);
-		FREE(psCurr);
-	}
-	psGlobalArrays = NULL;
+  /* Reset the global array symbol table */
+  for (psCurr = psGlobalArrays; psCurr != NULL; psCurr = psNext)
+  {
+    psNext = psCurr->psNext;
+    FREE(psCurr->pIdent);
+    FREE(psCurr);
+  }
+  psGlobalArrays = NULL;
 
-	// Reset the trigger table
-	for(psTCurr = psTriggers; psTCurr; psTCurr = psTNext)
-	{
-		psTNext = psTCurr->psNext;
-		if (psTCurr->psDebug)
-		{
-			FREE(psTCurr->psDebug);
-		}
-		if (psTCurr->pCode)
-		{
-			FREE(psTCurr->pCode);
-		}
-		FREE(psTCurr->pIdent);
-		FREE(psTCurr);
-	}
-	psTriggers = NULL;
-	numTriggers = 0;
+  // Reset the trigger table
+  for (TRIGGER_SYMBOL* psTCurr = psTriggers; psTCurr; psTCurr = psTNext)
+  {
+    psTNext = psTCurr->psNext;
+    if (psTCurr->psDebug)
+      FREE(psTCurr->psDebug);
+    if (psTCurr->pCode)
+      FREE(psTCurr->pCode);
+    FREE(psTCurr->pIdent);
+    FREE(psTCurr);
+  }
+  psTriggers = NULL;
+  numTriggers = 0;
 
-	// Reset the event table
-	for(psECurr = psEvents; psECurr; psECurr = psENext)
-	{
-		psENext = psECurr->psNext;
-		if (psECurr->psDebug)
-		{
-			FREE(psECurr->psDebug);
-		}
-		FREE(psECurr->pIdent);
-		FREE(psECurr->pCode);
-		FREE(psECurr);
-	}
-	psEvents = NULL;
-	numEvents = 0;
+  // Reset the event table
+  for (EVENT_SYMBOL* psECurr = psEvents; psECurr; psECurr = psENext)
+  {
+    psENext = psECurr->psNext;
+    if (psECurr->psDebug)
+      FREE(psECurr->psDebug);
+    FREE(psECurr->pIdent);
+    FREE(psECurr->pCode);
+    FREE(psECurr);
+  }
+  psEvents = NULL;
+  numEvents = 0;
 
-	/* Reset the function symbol table */
-	for(psFCurr = psFunctions; psFCurr != NULL; psFCurr = psFNext)
-	{
-		psFNext = psFCurr->psNext;
-		FREE_DEBUG(psFCurr);
-		FREE(psFCurr->pIdent);
-		FREE(psFCurr->pCode);
-		FREE(psFCurr);
-	}
-	psFunctions = NULL;
+  /* Reset the function symbol table */
+  for (FUNC_SYMBOL* psFCurr = psFunctions; psFCurr != NULL; psFCurr = psFNext)
+  {
+    psFNext = psFCurr->psNext;
+    FREE_DEBUG(psFCurr);
+    FREE(psFCurr->pIdent);
+    FREE(psFCurr->pCode);
+    FREE(psFCurr);
+  }
+  psFunctions = NULL;
 }
 
 /* Compile a script program */
-BOOL scriptCompile(UBYTE *pData, UDWORD fileSize,
-				   SCRIPT_CODE **ppsProg, SCR_DEBUGTYPE debugType)
+BOOL scriptCompile(UBYTE* pData, const UDWORD fileSize, SCRIPT_CODE** ppsProg, const SCR_DEBUGTYPE debugType)
 {
-	// Tell lex about the input buffer
-	scriptSetInputBuffer(pData, fileSize);
+  // Tell lex about the input buffer
+  scriptSetInputBuffer(pData, fileSize);
 
-	scriptResetTables();
-	psFinalProg = NULL;
-	if (debugType == SCR_DEBUGINFO)
-	{
-		genDebugInfo = TRUE;
-	}
-	else
-	{
-		genDebugInfo = FALSE;
-	}
+  scriptResetTables();
+  psFinalProg = NULL;
+  if (debugType == SCR_DEBUGINFO)
+    genDebugInfo = TRUE;
+  else
+    genDebugInfo = FALSE;
 
-	if (scr_parse() != 0)
-	{
-		return FALSE;
-	}
+  if (scr_parse() != 0)
+    return FALSE;
 
-	scriptResetTables();
+  scriptResetTables();
 
-	*ppsProg = psFinalProg;
+  *ppsProg = psFinalProg;
 
-	return TRUE;
+  return TRUE;
 }
 
-
 /* A simple error reporting routine */
-void scr_error(char *pMessage, ...)
+void scr_error(char* pMessage, ...)
 {
-	int		line;
-	char	*text;
-	va_list	args;
-	STRING	aBuff[1024];
+  int line;
+  char* text;
+  va_list args;
+  STRING aBuff[1024];
 
-	va_start(args, pMessage);
-	vsprintf(aBuff, pMessage, args);
-	va_end(args);
-	scriptGetErrorData(&line, &text);
+  va_start(args, pMessage);
+  vsprintf(aBuff, pMessage, args);
+  va_end(args);
+  scriptGetErrorData(&line, &text);
 #ifdef _DEBUG
-	ASSERT((FALSE, "script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
-			  aBuff, line, scr_char, text));
+  Fatal("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aBuff, line, scr_char, text);
 #else
-	DBERROR(("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
+	Fatal("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
 			  pMessage, line, scr_char, text));
 #endif
 }
 
-
 /* Look up a type symbol */
-BOOL scriptLookUpType(STRING *pIdent, INTERP_TYPE *pType)
+BOOL scriptLookUpType(const STRING* pIdent, INTERP_TYPE* pType)
 {
-	UDWORD	i;
+  if (asScrTypeTab)
+  {
+    for (UDWORD i = 0; asScrTypeTab[i].typeID != 0; i++)
+    {
+      if (strcmp(asScrTypeTab[i].pIdent, pIdent) == 0)
+      {
+        *pType = asScrTypeTab[i].typeID;
+        return TRUE;
+      }
+    }
+  }
 
-	if (asScrTypeTab)
-	{
-		for(i=0; asScrTypeTab[i].typeID != 0; i++)
-		{
-			if (strcmp(asScrTypeTab[i].pIdent, pIdent) == 0)
-			{
-				*pType = asScrTypeTab[i].typeID;
-				return TRUE;
-			}
-		}
-	}
-
-	return FALSE;
+  return FALSE;
 }
-
 
 /* Reset the local variable symbol table at the end of a function */
 void scriptClearLocalVariables(void)
 {
-	VAR_SYMBOL	*psCurr, *psNext;
+  VAR_SYMBOL* psNext;
 
-	for(psCurr = psLocalVars; psCurr != NULL; psCurr = psNext)
-	{
-		psNext = psCurr->psNext;
-		FREE(psCurr->pIdent);
-		FREE(psCurr);
-	}
+  for (VAR_SYMBOL* psCurr = psLocalVars; psCurr != NULL; psCurr = psNext)
+  {
+    psNext = psCurr->psNext;
+    FREE(psCurr->pIdent);
+    FREE(psCurr);
+  }
 }
 
 /* Add a new variable symbol.
@@ -2676,470 +4449,402 @@ void scriptClearLocalVariables(void)
  * otherwise a global variable symbol is defined.
  */
 //BOOL scriptAddVariable(STRING *pIdent, INTERP_TYPE type, STORAGE_TYPE storage, SDWORD elements)
-BOOL scriptAddVariable(VAR_DECL *psStorage, VAR_IDENT_DECL *psVarIdent)
+BOOL scriptAddVariable(const VAR_DECL* psStorage, const VAR_IDENT_DECL* psVarIdent)
 {
-	VAR_SYMBOL		*psNew;
-	SDWORD			i;//, size;
+  //, size;
 
-	/* Allocate the memory for the symbol structure */
-	psNew = (VAR_SYMBOL *)MALLOC(sizeof(VAR_SYMBOL));
-	if (psNew == NULL)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	psNew->pIdent = psVarIdent->pIdent; //(STRING *)MALLOC(strlen(pIdent) + 1);
-/*	if (psNew->pIdent == NULL)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}*/
+  /* Allocate the memory for the symbol structure */
+  VAR_SYMBOL* psNew = (VAR_SYMBOL*)MALLOC(sizeof(VAR_SYMBOL));
+  if (psNew == NULL)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  psNew->pIdent = psVarIdent->pIdent; //(STRING *)MALLOC(strlen(pIdent) + 1);
+  /*	if (psNew->pIdent == NULL)
+    {
+      scr_error("Out of memory");
+      return FALSE;
+    }*/
 
-	/* Intialise the symbol structure */
-//	strcpy(psNew->pIdent, pIdent);
-	psNew->type = psStorage->type;
-	psNew->storage = psStorage->storage;
-	psNew->dimensions = psVarIdent->dimensions;
-	for(i=0; i<psNew->dimensions; i++)
-	{
-		psNew->elements[i] = psVarIdent->elements[i];
-	}
-	if (psNew->dimensions == 0)
-	{
-		if (psGlobalVars == NULL)
-		{
-			psNew->index = 0;
-		}
-		else
-		{
-			psNew->index = psGlobalVars->index + 1;
-		}
+  /* Intialise the symbol structure */
+  //	strcpy(psNew->pIdent, pIdent);
+  psNew->type = psStorage->type;
+  psNew->storage = psStorage->storage;
+  psNew->dimensions = psVarIdent->dimensions;
+  for (SDWORD i = 0; i < psNew->dimensions; i++)
+    psNew->elements[i] = psVarIdent->elements[i];
+  if (psNew->dimensions == 0)
+  {
+    if (psGlobalVars == NULL)
+      psNew->index = 0;
+    else
+      psNew->index = psGlobalVars->index + 1;
 
-		/* Add the symbol to the list */
-		psNew->psNext = psGlobalVars;
-		psGlobalVars = psNew;
-	}
-	else
-	{
-		if (psGlobalArrays == NULL)
-		{
-			psNew->index = 0;
-		}
-		else
-		{
-			psNew->index = psGlobalArrays->index + 1;
-		}
+    /* Add the symbol to the list */
+    psNew->psNext = psGlobalVars;
+    psGlobalVars = psNew;
+  }
+  else
+  {
+    if (psGlobalArrays == NULL)
+      psNew->index = 0;
+    else
+      psNew->index = psGlobalArrays->index + 1;
 
-		psNew->psNext = psGlobalArrays;
-		psGlobalArrays = psNew;
-	}
+    psNew->psNext = psGlobalArrays;
+    psGlobalArrays = psNew;
+  }
 
-	return TRUE;
+  return TRUE;
 }
-
 
 /* Look up a variable symbol */
-BOOL scriptLookUpVariable(STRING *pIdent, VAR_SYMBOL **ppsSym)
+BOOL scriptLookUpVariable(const STRING* pIdent, VAR_SYMBOL** ppsSym)
 {
-	VAR_SYMBOL		*psCurr;
+  VAR_SYMBOL* psCurr;
 
-	/* See if the symbol is an object variable */
-	if (asScrObjectVarTab && objVarContext != 0)
-	{
-		for(psCurr = asScrObjectVarTab; psCurr->pIdent != NULL; psCurr++)
-		{
-			if (interpCheckEquiv(psCurr->objType, objVarContext) &&
-				strcmp(psCurr->pIdent, pIdent) == 0)
-			{
-				*ppsSym = psCurr;
-				return TRUE;
-			}
-		}
-	}
+  /* See if the symbol is an object variable */
+  if (asScrObjectVarTab && objVarContext != 0)
+  {
+    for (psCurr = asScrObjectVarTab; psCurr->pIdent != NULL; psCurr++)
+    {
+      if (interpCheckEquiv(psCurr->objType, objVarContext) && strcmp(psCurr->pIdent, pIdent) == 0)
+      {
+        *ppsSym = psCurr;
+        return TRUE;
+      }
+    }
+  }
 
-	/* See if the symbol is an external variable */
-	if (asScrExternalTab)
-	{
-		for(psCurr = asScrExternalTab; psCurr->pIdent != NULL; psCurr++)
-		{
-			if (strcmp(psCurr->pIdent, pIdent) == 0)
-			{
-				*ppsSym = psCurr;
-				return TRUE;
-			}
-		}
-	}
+  /* See if the symbol is an external variable */
+  if (asScrExternalTab)
+  {
+    for (psCurr = asScrExternalTab; psCurr->pIdent != NULL; psCurr++)
+    {
+      if (strcmp(psCurr->pIdent, pIdent) == 0)
+      {
+        *ppsSym = psCurr;
+        return TRUE;
+      }
+    }
+  }
 
-	/* See if the symbol is in the local variable list */
-	for(psCurr = psLocalVars; psCurr != NULL; psCurr = psCurr->psNext)
-	{
-		if (strcmp(psCurr->pIdent, pIdent) == 0)
-		{
-			*ppsSym = psCurr;
-			return TRUE;
-		}
-	}
+  /* See if the symbol is in the local variable list */
+  for (psCurr = psLocalVars; psCurr != NULL; psCurr = psCurr->psNext)
+  {
+    if (strcmp(psCurr->pIdent, pIdent) == 0)
+    {
+      *ppsSym = psCurr;
+      return TRUE;
+    }
+  }
 
-	/* See if the symbol is in the global variable list.
-	 * This is not checked for when local variables are being defined.
-	 * This allows local variables to have the same name as global ones.
-	 */
-	if (!localVariableDef)
-	{
-		for(psCurr = psGlobalVars; psCurr != NULL; psCurr = psCurr->psNext)
-		{
-			if (strcmp(psCurr->pIdent, pIdent) == 0)
-			{
-				*ppsSym = psCurr;
-				return TRUE;
-			}
-		}
-		for(psCurr = psGlobalArrays; psCurr != NULL; psCurr = psCurr->psNext)
-		{
-			if (strcmp(psCurr->pIdent, pIdent) == 0)
-			{
-				*ppsSym = psCurr;
-				return TRUE;
-			}
-		}
-	}
+  /* See if the symbol is in the global variable list.
+   * This is not checked for when local variables are being defined.
+   * This allows local variables to have the same name as global ones.
+   */
+  if (!localVariableDef)
+  {
+    for (psCurr = psGlobalVars; psCurr != NULL; psCurr = psCurr->psNext)
+    {
+      if (strcmp(psCurr->pIdent, pIdent) == 0)
+      {
+        *ppsSym = psCurr;
+        return TRUE;
+      }
+    }
+    for (psCurr = psGlobalArrays; psCurr != NULL; psCurr = psCurr->psNext)
+    {
+      if (strcmp(psCurr->pIdent, pIdent) == 0)
+      {
+        *ppsSym = psCurr;
+        return TRUE;
+      }
+    }
+  }
 
-	/* Failed to find the variable */
-	*ppsSym = NULL;
-	return FALSE;
+  /* Failed to find the variable */
+  *ppsSym = NULL;
+  return FALSE;
 }
-
 
 /* Add a new trigger symbol */
-BOOL scriptAddTrigger(STRING *pIdent, TRIGGER_DECL *psDecl, UDWORD line)
+BOOL scriptAddTrigger(const STRING* pIdent, TRIGGER_DECL* psDecl, const UDWORD line)
 {
-	TRIGGER_SYMBOL		*psTrigger, *psCurr, *psPrev;
+  // Allocate the trigger
+  TRIGGER_SYMBOL* psTrigger = MALLOC(sizeof(TRIGGER_SYMBOL));
+  if (!psTrigger)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  psTrigger->pIdent = MALLOC(strlen(pIdent) + 1);
+  if (!psTrigger->pIdent)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  strcpy(psTrigger->pIdent, pIdent);
+  if (psDecl->size > 0)
+  {
+    psTrigger->pCode = MALLOC(psDecl->size);
+    if (!psTrigger->pCode)
+    {
+      scr_error("Out of memory");
+      return FALSE;
+    }
+    memcpy(psTrigger->pCode, psDecl->pCode, psDecl->size);
+  }
+  else
+    psTrigger->pCode = NULL;
+  psTrigger->size = psDecl->size;
+  psTrigger->type = psDecl->type;
+  psTrigger->time = psDecl->time;
+  psTrigger->index = numTriggers++;
+  psTrigger->psNext = NULL;
 
-	// Allocate the trigger
-	psTrigger = MALLOC(sizeof(TRIGGER_SYMBOL));
-	if (!psTrigger)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	psTrigger->pIdent = MALLOC(strlen(pIdent) + 1);
-	if (!psTrigger->pIdent)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	strcpy(psTrigger->pIdent, pIdent);
-	if (psDecl->size > 0)
-	{
-		psTrigger->pCode = MALLOC(psDecl->size);
-		if (!psTrigger->pCode)
-		{
-			scr_error("Out of memory");
-			return FALSE;
-		}
-		memcpy(psTrigger->pCode, psDecl->pCode, psDecl->size);
-	}
-	else
-	{
-		psTrigger->pCode = NULL;
-	}
-	psTrigger->size = psDecl->size;
-	psTrigger->type = psDecl->type;
-	psTrigger->time = psDecl->time;
-	psTrigger->index = numTriggers++;
-	psTrigger->psNext = NULL;
+  // Add debug info
+  if (genDebugInfo)
+  {
+    psTrigger->psDebug = MALLOC(sizeof(SCRIPT_DEBUG));
+    psTrigger->psDebug[0].offset = 0;
+    psTrigger->psDebug[0].line = line;
+    psTrigger->debugEntries = 1;
+  }
+  else
+  {
+    psTrigger->debugEntries = 0;
+    psTrigger->psDebug = NULL;
+  }
 
-	// Add debug info
-	if (genDebugInfo)
-	{
-		psTrigger->psDebug = MALLOC(sizeof(SCRIPT_DEBUG));
-		psTrigger->psDebug[0].offset = 0;
-		psTrigger->psDebug[0].line = line;
-		psTrigger->debugEntries = 1;
-	}
-	else
-	{
-		psTrigger->debugEntries = 0;
-		psTrigger->psDebug = NULL;
-	}
+  // Store the trigger
+  TRIGGER_SYMBOL* psPrev = NULL;
+  for (TRIGGER_SYMBOL* psCurr = psTriggers; psCurr; psCurr = psCurr->psNext)
+    psPrev = psCurr;
+  if (psPrev)
+    psPrev->psNext = psTrigger;
+  else
+    psTriggers = psTrigger;
 
-
-	// Store the trigger
-	psPrev = NULL;
-	for(psCurr = psTriggers; psCurr; psCurr = psCurr->psNext)
-	{
-		psPrev = psCurr;
-	}
-	if (psPrev)
-	{
-		psPrev->psNext = psTrigger;
-	}
-	else
-	{
-		psTriggers = psTrigger;
-	}
-
-	return TRUE;
+  return TRUE;
 }
-
 
 /* Lookup a trigger symbol */
-BOOL scriptLookUpTrigger(STRING *pIdent, TRIGGER_SYMBOL **ppsTrigger)
+BOOL scriptLookUpTrigger(const STRING* pIdent, TRIGGER_SYMBOL** ppsTrigger)
 {
-	TRIGGER_SYMBOL	*psCurr;
+  for (TRIGGER_SYMBOL* psCurr = psTriggers; psCurr; psCurr = psCurr->psNext)
+  {
+    if (strcmp(pIdent, psCurr->pIdent) == 0)
+    {
+      *ppsTrigger = psCurr;
+      return TRUE;
+    }
+  }
 
-	for(psCurr = psTriggers; psCurr; psCurr=psCurr->psNext)
-	{
-		if (strcmp(pIdent, psCurr->pIdent) == 0)
-		{
-			*ppsTrigger = psCurr;
-			return TRUE;
-		}
-	}
-
-	return FALSE;
+  return FALSE;
 }
 
-
 /* Lookup a callback trigger symbol */
-BOOL scriptLookUpCallback(STRING *pIdent, CALLBACK_SYMBOL **ppsCallback)
+BOOL scriptLookUpCallback(const STRING* pIdent, CALLBACK_SYMBOL** ppsCallback)
 {
-	CALLBACK_SYMBOL		*psCurr;
+  if (!asScrCallbackTab)
+    return FALSE;
 
-	if (!asScrCallbackTab)
-	{
-		return FALSE;
-	}
-
-	for(psCurr = asScrCallbackTab; psCurr->type != 0; psCurr += 1)
-	{
-		if (strcmp(pIdent, psCurr->pIdent) == 0)
-		{
-			*ppsCallback = psCurr;
-			return TRUE;
-		}
-	}
-	return FALSE;
+  for (CALLBACK_SYMBOL* psCurr = asScrCallbackTab; psCurr->type != 0; psCurr += 1)
+  {
+    if (strcmp(pIdent, psCurr->pIdent) == 0)
+    {
+      *ppsCallback = psCurr;
+      return TRUE;
+    }
+  }
+  return FALSE;
 }
 
 /* Add a new event symbol */
-BOOL scriptDeclareEvent(STRING *pIdent, EVENT_SYMBOL **ppsEvent)
+BOOL scriptDeclareEvent(const STRING* pIdent, EVENT_SYMBOL** ppsEvent)
 {
-	EVENT_SYMBOL		*psEvent, *psCurr, *psPrev;
+  // Allocate the event
+  EVENT_SYMBOL* psEvent = MALLOC(sizeof(EVENT_SYMBOL));
+  if (!psEvent)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  psEvent->pIdent = MALLOC(strlen(pIdent) + 1);
+  if (!psEvent->pIdent)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  strcpy(psEvent->pIdent, pIdent);
+  psEvent->pCode = NULL;
+  psEvent->size = 0;
+  psEvent->psDebug = NULL;
+  psEvent->debugEntries = 0;
+  psEvent->index = numEvents++;
+  psEvent->psNext = NULL;
 
-	// Allocate the event
-	psEvent = MALLOC(sizeof(EVENT_SYMBOL));
-	if (!psEvent)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	psEvent->pIdent = MALLOC(strlen(pIdent) + 1);
-	if (!psEvent->pIdent)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	strcpy(psEvent->pIdent, pIdent);
-	psEvent->pCode = NULL;
-	psEvent->size = 0;
-	psEvent->psDebug = NULL;
-	psEvent->debugEntries = 0;
-	psEvent->index = numEvents++;
-	psEvent->psNext = NULL;
+  // Add the event to the list
+  EVENT_SYMBOL* psPrev = NULL;
+  for (EVENT_SYMBOL* psCurr = psEvents; psCurr; psCurr = psCurr->psNext)
+    psPrev = psCurr;
+  if (psPrev)
+    psPrev->psNext = psEvent;
+  else
+    psEvents = psEvent;
 
-	// Add the event to the list
-	psPrev = NULL;
-	for(psCurr = psEvents; psCurr; psCurr = psCurr->psNext)
-	{
-		psPrev = psCurr;
-	}
-	if (psPrev)
-	{
-		psPrev->psNext = psEvent;
-	}
-	else
-	{
-		psEvents = psEvent;
-	}
+  *ppsEvent = psEvent;
 
-	*ppsEvent = psEvent;
-
-	return TRUE;
+  return TRUE;
 }
 
 // Add the code to a defined event
-BOOL scriptDefineEvent(EVENT_SYMBOL *psEvent, CODE_BLOCK *psCode, SDWORD trigger)
+BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, const SDWORD trigger)
 {
-	// Store the event code
-	psEvent->pCode = MALLOC(psCode->size);
-	if (!psEvent->pCode)
-	{
-		scr_error("Out of memory");
-		return FALSE;
-	}
-	memcpy(psEvent->pCode, psCode->pCode, psCode->size);
-	psEvent->size = psCode->size;
-	psEvent->trigger = trigger;
+  // Store the event code
+  psEvent->pCode = MALLOC(psCode->size);
+  if (!psEvent->pCode)
+  {
+    scr_error("Out of memory");
+    return FALSE;
+  }
+  memcpy(psEvent->pCode, psCode->pCode, psCode->size);
+  psEvent->size = psCode->size;
+  psEvent->trigger = trigger;
 
-	// Add debug info
-	if (genDebugInfo)
-	{
-		psEvent->psDebug = MALLOC(sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
-		if (!psEvent->psDebug)
-		{
-			scr_error("Out of memory");
-			return FALSE;
-		}
-		memcpy(psEvent->psDebug, psCode->psDebug,
-			sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
-		psEvent->debugEntries = psCode->debugEntries;
-	}
-	else
-	{
-		psEvent->debugEntries = 0;
-		psEvent->psDebug = NULL;
-	}
+  // Add debug info
+  if (genDebugInfo)
+  {
+    psEvent->psDebug = MALLOC(sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
+    if (!psEvent->psDebug)
+    {
+      scr_error("Out of memory");
+      return FALSE;
+    }
+    memcpy(psEvent->psDebug, psCode->psDebug, sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
+    psEvent->debugEntries = psCode->debugEntries;
+  }
+  else
+  {
+    psEvent->debugEntries = 0;
+    psEvent->psDebug = NULL;
+  }
 
-	return TRUE;
+  return TRUE;
 }
 
 /* Lookup an event symbol */
-BOOL scriptLookUpEvent(STRING *pIdent, EVENT_SYMBOL **ppsEvent)
+BOOL scriptLookUpEvent(const STRING* pIdent, EVENT_SYMBOL** ppsEvent)
 {
-	EVENT_SYMBOL	*psCurr;
+  for (EVENT_SYMBOL* psCurr = psEvents; psCurr; psCurr = psCurr->psNext)
+  {
+    if (strcmp(pIdent, psCurr->pIdent) == 0)
+    {
+      *ppsEvent = psCurr;
+      return TRUE;
+    }
+  }
 
-	for(psCurr = psEvents; psCurr; psCurr=psCurr->psNext)
-	{
-		if (strcmp(pIdent, psCurr->pIdent) == 0)
-		{
-			*ppsEvent = psCurr;
-			return TRUE;
-		}
-	}
-
-	return FALSE;
+  return FALSE;
 }
-
 
 /* Look up a constant variable symbol */
-BOOL scriptLookUpConstant(STRING *pIdent, CONST_SYMBOL **ppsSym)
+BOOL scriptLookUpConstant(const STRING* pIdent, CONST_SYMBOL** ppsSym)
 {
-	CONST_SYMBOL	*psCurr;
+  /* Scan the Constant list */
+  if (asScrConstantTab)
+  {
+    for (CONST_SYMBOL* psCurr = asScrConstantTab; psCurr->type != VAL_VOID; psCurr++)
+    {
+      if (strcmp(psCurr->pIdent, pIdent) == 0)
+      {
+        *ppsSym = psCurr;
+        return TRUE;
+      }
+    }
+  }
 
-	/* Scan the Constant list */
-	if (asScrConstantTab)
-	{
-		for(psCurr = asScrConstantTab; psCurr->type != VAL_VOID; psCurr++)
-		{
-			if (strcmp(psCurr->pIdent, pIdent) == 0)
-			{
-				*ppsSym = psCurr;
-				return TRUE;
-			}
-		}
-	}
-
-	return FALSE;
+  return FALSE;
 }
-
 
 /* Look up a function symbol */
-BOOL scriptLookUpFunction(STRING *pIdent, FUNC_SYMBOL **ppsSym)
+BOOL scriptLookUpFunction(const STRING* pIdent, FUNC_SYMBOL** ppsSym)
 {
-	UDWORD i;
-	FUNC_SYMBOL	*psCurr;
+  /* See if the function is defined as an instinct function */
+  if (asScrInstinctTab)
+  {
+    for (UDWORD i = 0; asScrInstinctTab[i].pFunc != NULL; i++)
+    {
+      if (strcmp(asScrInstinctTab[i].pIdent, pIdent) == 0)
+      {
+        *ppsSym = asScrInstinctTab + i;
+        return TRUE;
+      }
+    }
+  }
 
-	/* See if the function is defined as an instinct function */
-	if (asScrInstinctTab)
-	{
-		for(i = 0; asScrInstinctTab[i].pFunc != NULL; i++)
-		{
-			if (strcmp(asScrInstinctTab[i].pIdent, pIdent) == 0)
-			{
-				*ppsSym = asScrInstinctTab + i;
-				return TRUE;
-			}
-		}
-	}
+  /* See if the function is defined as a script function */
+  for (FUNC_SYMBOL* psCurr = psFunctions; psCurr != NULL; psCurr = psCurr->psNext)
+  {
+    if (strcmp(psCurr->pIdent, pIdent) == 0)
+    {
+      *ppsSym = psCurr;
+      return TRUE;
+    }
+  }
 
-	/* See if the function is defined as a script function */
-	for(psCurr = psFunctions; psCurr != NULL; psCurr = psCurr->psNext)
-	{
-		if (strcmp(psCurr->pIdent, pIdent) == 0)
-		{
-			*ppsSym = psCurr;
-			return TRUE;
-		}
-	}
-
-	/* Failed to find the indentifier */
-	*ppsSym = NULL;
-	return FALSE;
+  /* Failed to find the indentifier */
+  *ppsSym = NULL;
+  return FALSE;
 }
-
 
 /* Set the type table */
-void scriptSetTypeTab(TYPE_SYMBOL *psTypeTab)
+void scriptSetTypeTab(TYPE_SYMBOL* psTypeTab)
 {
 #ifdef _DEBUG
-	SDWORD			i;
-	INTERP_TYPE		type;
+  SDWORD i;
+  INTERP_TYPE type;
 
-	for(i=0, type=VAL_USERTYPESTART; psTypeTab[i].typeID != 0; i++)
-	{
-		ASSERT((psTypeTab[i].typeID == type,
-			"scriptSetTypeTab: ID's must be >= VAL_USERTYPESTART and sequential"));
-		type += 1;
-	}
+  for (i = 0, type = VAL_USERTYPESTART; psTypeTab[i].typeID != 0; i++)
+  {
+    ASSERT_TEXT(psTypeTab[i].typeID == type, "scriptSetTypeTab: ID's must be >= VAL_USERTYPESTART and sequential");
+    type += 1;
+  }
 #endif
 
-	asScrTypeTab = psTypeTab;
+  asScrTypeTab = psTypeTab;
 }
-
 
 /* Set the function table */
-void scriptSetFuncTab(FUNC_SYMBOL *psFuncTab)
-{
-	asScrInstinctTab = psFuncTab;
-}
+void scriptSetFuncTab(FUNC_SYMBOL* psFuncTab) { asScrInstinctTab = psFuncTab; }
 
 /* Set the object variable table */
-void scriptSetObjectTab(VAR_SYMBOL *psObjTab)
-{
-	asScrObjectVarTab = psObjTab;
-}
+void scriptSetObjectTab(VAR_SYMBOL* psObjTab) { asScrObjectVarTab = psObjTab; }
 
 /* Set the external variable table */
-void scriptSetExternalTab(VAR_SYMBOL *psExtTab)
-{
-	asScrExternalTab = psExtTab;
-}
+void scriptSetExternalTab(VAR_SYMBOL* psExtTab) { asScrExternalTab = psExtTab; }
 
 /* Set the constant table */
-void scriptSetConstTab(CONST_SYMBOL *psConstTab)
-{
-	asScrConstantTab = psConstTab;
-}
+void scriptSetConstTab(CONST_SYMBOL* psConstTab) { asScrConstantTab = psConstTab; }
 
 /* Set the callback table */
-void scriptSetCallbackTab(CALLBACK_SYMBOL *psCallTab)
+void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab)
 {
 #ifdef _DEBUG
-	SDWORD			i;
-	TRIGGER_TYPE	type;
+  SDWORD i;
+  TRIGGER_TYPE type;
 
-	for(i=0, type=TR_CALLBACKSTART; psCallTab[i].type != 0; i++)
-	{
-		ASSERT((psCallTab[i].type == type,
-			"scriptSetCallbackTab: ID's must be >= VAL_CALLBACKSTART and sequential"));
-		type += 1;
-	}
+  for (i = 0, type = TR_CALLBACKSTART; psCallTab[i].type != 0; i++)
+  {
+    ASSERT_TEXT(psCallTab[i].type == type, "scriptSetCallbackTab: ID's must be >= VAL_CALLBACKSTART and sequential");
+    type += 1;
+  }
 #endif
 
-	asScrCallbackTab = psCallTab;
+  asScrCallbackTab = psCallTab;
 }
-
 
 #ifdef YACC_WINDOWS
 
@@ -3176,7 +4881,7 @@ scr_parse()
 	 */
 
 	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
+		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL");
 	
 	/*
 	 * return an error code if any
@@ -3251,7 +4956,7 @@ static int win_yyparse()
  * standard way.
  */
 
-scr_parse() 
+scr_parse()
 
 #endif /* YACC_WINDOWS */
 
@@ -3260,14 +4965,14 @@ scr_parse()
 	register short far	*yyp;	/* for table lookup */
 	register short far	*yyq;
 #else
-	register short		*yyp;	/* for table lookup */
-	register short		*yyq;
+  register short* yyp;	/* for table lookup */
+  register short* yyq;
 #endif	/* YACC_WINDOWS */
-	register short		yyi;
-	register short		*yyps;		/* top of state stack */
-	register short		yystate;	/* current state */
-	register YYSTYPE	*yypv;		/* top of value stack */
-	register int		yyj;
+  register short yyi;
+  register short* yyps;		/* top of state stack */
+  register short yystate;	/* current state */
+  register YYSTYPE* yypv;		/* top of value stack */
+  register int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;
@@ -3292,8 +4997,8 @@ scr_parse()
 	int save_yychar, save_yyerrflag, save_yynerrs;
 	int retval; 			/* return value holder */
 #else
-	short		yys[YYSSIZE + 1];
-	static YYSTYPE	yyv[YYSSIZE + 1];	/* historically static */
+  short yys[YYSSIZE + 1];
+  static YYSTYPE yyv[YYSSIZE + 1];	/* historically static */
 #if YYDEBUG
 	short	yytypev[YYSSIZE+1];		/* mirror type table */
 #endif
@@ -3302,7 +5007,6 @@ scr_parse()
 #ifdef YYDYNAMIC
 	char *envp;
 #endif
-
 
 #ifdef YYDYNAMIC
 	if ((envp = getenv("YYSTACKSIZE")) != (char *)0) {
@@ -3325,7 +5029,7 @@ scr_parse()
 #endif
 	) {
 		scr_error(m_textmsg(4967, "Not enough space for parser stacks",
-				  "E"));
+				  "E");
 		return 1;
 	}
 	save_yylval = scr_lval;
@@ -3336,19 +5040,18 @@ scr_parse()
 	save_yynerrs = yynerrs;
 #endif
 
-	yynerrs = 0;
-	yyerrflag = 0;
-	yyclearin;
-	yyps = yys;
-	yypv = yyv;
-	*yyps = yystate = YYS0;		/* start state */
+  yynerrs = 0;
+  yyerrflag = 0;
+  yyclearin;
+  yyps = yys;
+  yypv = yyv;
+  *yyps = yystate = YYS0;		/* start state */
 #if YYDEBUG
 	yytp = yytypev;
 	yyi = yyj = 0;			/* silence compiler warnings */
 #endif
 
-yyStack:
-	yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
+yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
 #ifdef YYDYNAMIC
 	if (++yyps > &yys[yyssize]) {
 		int yynewsize;
@@ -3358,7 +5061,7 @@ yyStack:
 		int yytindex = yytp - yytypev;
 #endif
 		if (yysinc == 0) {		/* no increment */
-			scr_error(m_textmsg(4968, "Parser stack overflow", "E"));
+			scr_error(m_textmsg(4968, "Parser stack overflow", "E");
 			YYABORT;
 		} else if (yysinc < 0)		/* binary-exponential */
 			yynewsize = yyssize * 2;
@@ -3367,7 +5070,7 @@ yyStack:
 		if (yynewsize < yyssize) {
 			scr_error(m_textmsg(4967,
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 		yyssize = yynewsize;
@@ -3386,18 +5089,19 @@ yyStack:
 		) {
 			scr_error(m_textmsg(4967, 
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 	}
 #else
-	if (++yyps > &yys[YYSSIZE]) {
-		scr_error(m_textmsg(4968, "Parser stack overflow", "E"));
-		YYABORT;
-	}
+  if (++yyps > &yys[YYSSIZE])
+  {
+    scr_error(m_textmsg(4968, "Parser stack overflow", "E"));
+    YYABORT;
+  }
 #endif /* !YYDYNAMIC */
-	*yyps = yystate;	/* stack current state */
-	*++yypv = yyval;	/* ... and value */
+  *yyps = yystate;	/* stack current state */
+  *++yypv = yyval;	/* ... and value */
 #if YYDEBUG
 	*++yytp = yyruletype;	/* ... and type */
 
@@ -3405,9 +5109,9 @@ yyStack:
 		YY_TRACE(yyShowState)
 #endif
 
-	/*
-	 *	Look up next action in action table.
-	 */
+  /*
+   *	Look up next action in action table.
+   */
 yyEncore:
 #ifdef YYSYNC
 	YYREAD;
@@ -3416,2048 +5120,1971 @@ yyEncore:
 #ifdef YACC_WINDOWS
 	if (yystate >= Sizeof_yypact) 	/* simple state */
 #else /* YACC_WINDOWS */
-	if (yystate >= sizeof yypact/sizeof yypact[0]) 	/* simple state */
+  if (yystate >= sizeof yypact / sizeof yypact[0]) 	/* simple state */
 #endif /* YACC_WINDOWS */
-		yyi = yystate - YYDELTA;	/* reduce in any case */
-	else {
-		if(*(yyp = &yyact[yypact[yystate]]) >= 0) {
-			/* Look for a shift on scr_char */
+    yyi = yystate - YYDELTA;	/* reduce in any case */
+  else
+  {
+    if (*(yyp = &yyact[yypact[yystate]]) >= 0)
+    {
+      /* Look for a shift on scr_char */
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			yyq = yyp;
-			yyi = scr_char;
-			while (yyi < *yyp++)
-				;
-			if (yyi == yyp[-1]) {
-				yystate = yyneg(YYQYYP);
+      yyq = yyp;
+      yyi = scr_char;
+      while (yyi < *yyp++);
+      if (yyi == yyp[-1])
+      {
+        yystate = yyneg(YYQYYP);
 #if YYDEBUG
 				if (scr_debug) {
 					yyruletype = yyGetType(scr_char);
 					YY_TRACE(yyShowShift)
 				}
 #endif
-				yyval = scr_lval;	/* stack what scr_lex() set */
-				yyclearin;		/* clear token */
-				if (yyerrflag)
-					yyerrflag--;	/* successful shift */
-				goto yyStack;
-			}
-		}
+        yyval = scr_lval;	/* stack what scr_lex() set */
+        yyclearin;		/* clear token */
+        if (yyerrflag)
+          yyerrflag--;	/* successful shift */
+        goto yyStack;
+      }
+    }
 
-		/*
-	 	 *	Fell through - take default action
-	 	 */
+    /*
+      *	Fell through - take default action
+      */
 
 #ifdef YACC_WINDOWS
 		if (yystate >= Sizeof_yydef)
 #else /* YACC_WINDOWS */
-		if (yystate >= sizeof yydef /sizeof yydef[0])
+    if (yystate >= sizeof yydef / sizeof yydef[0])
 #endif /* YACC_WINDOWS */
-			goto yyError;
-		if ((yyi = yydef[yystate]) < 0)	 { /* default == reduce? */
-			/* Search exception table */
+      goto yyError;
+    if ((yyi = yydef[yystate]) < 0)
+    { /* default == reduce? */
+      /* Search exception table */
 #ifdef YACC_WINDOWS
 			yyassert((unsigned)yyneg(yyi) < Sizeof_yyex,
 				m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #else /* YACC_WINDOWS */
-			yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0],
-				m_textmsg(2825, "exception %d\n", "I num"), yystate);
+      yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0], m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #endif /* YACC_WINDOWS */
-			yyp = &yyex[yyneg(yyi)];
+      yyp = &yyex[yyneg(yyi)];
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			while((yyi = *yyp) >= 0 && yyi != scr_char)
-				yyp += 2;
-			yyi = yyp[1];
-			yyassert(yyi >= 0,
-				 m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
-		}
-	}
+      while ((yyi = *yyp) >= 0 && yyi != scr_char)
+        yyp += 2;
+      yyi = yyp[1];
+      yyassert(yyi >= 0, m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
+    }
+  }
 
-	yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
-	yyj = yyrlen[yyi];
+  yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
+  yyj = yyrlen[yyi];
 #if YYDEBUG
 	if (scr_debug)
 		YY_TRACE(yyShowReduce)
 	yytp -= yyj;
 #endif
-	yyps -= yyj;		/* pop stacks */
-	yypvt = yypv;		/* save top */
-	yypv -= yyj;
-	yyval = yypv[1];	/* default action $ = $1 */
+  yyps -= yyj;		/* pop stacks */
+  yypvt = yypv;		/* save top */
+  yypv -= yyj;
+  yyval = yypv[1];	/* default action $ = $1 */
 #if YYDEBUG
 	yyruletype = yyRules[yyrmap[yyi]].type;
 #endif
 
-	switch (yyi) {		/* perform semantic action */
-		
-case YYr1: {	/* script :  header var_list */
-
-					
-					
-					
-				
-} break;
-
-case YYr2: {	/* script :  header var_list $1 trigger_list event_list */
-
-					SDWORD			size, debug, i, dimension, arraySize, totalArraySize;
-					SDWORD			numArrays;
-					UDWORD			base;
-					VAR_SYMBOL		*psCurr;
-					TRIGGER_SYMBOL	*psTrig;
-					EVENT_SYMBOL	*psEvent;
-					UDWORD			numVars;
-
-					// Calculate the code size
-					size = 0;
-					debug = 0;
-					for(psTrig = psTriggers; psTrig; psTrig = psTrig->psNext)
-					{
-						// Add the trigger code size
-						size += psTrig->size;
-						debug += psTrig->debugEntries;
-					}
-					for(psEvent = psEvents; psEvent; psEvent = psEvent->psNext)
-					{
-						// Add the trigger code size
-						size += psEvent->size;
-						debug += psEvent->debugEntries;
-					}
-
-					// Allocate the program
-					numVars = psGlobalVars ? psGlobalVars->index+1 : 0;
-					numArrays = psGlobalArrays ? psGlobalArrays->index+1 : 0;
-					totalArraySize = 0;
-					for(psCurr=psGlobalArrays; psCurr; psCurr=psCurr->psNext)
-					{
-						arraySize = 1;
-						for(dimension = 0; dimension < psCurr->dimensions; dimension += 1)
-						{
-							arraySize *= psCurr->elements[dimension];
-						}
-						totalArraySize += arraySize;
-					}
-					ALLOC_PROG(psFinalProg, size, psCurrBlock->pCode,
-						numVars, numArrays, numTriggers, numEvents);
-					ALLOC_DEBUG(psFinalProg, debug);
-					psFinalProg->debugEntries = 0;
-					ip = psFinalProg->pCode;
-
-					// Add the trigger code
-					i=0;
-					for(psTrig = psTriggers; psTrig; psTrig = psTrig->psNext)
-					{
-						// Store the trigger offset
-						psFinalProg->pTriggerTab[i] = (UWORD)(ip - psFinalProg->pCode);
-						if (psTrig->pCode != NULL)
-						{
-							// Store the label
-							DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries,
-								psTrig->pIdent);
-							// Store debug info
-							APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psTrig);
-							// Store the code
-							PUT_BLOCK(ip, psTrig);
-							psFinalProg->psTriggerData[i].code = TRUE;
-						}
-						else
-						{
-							psFinalProg->psTriggerData[i].code = FALSE;
-						}
-						// Store the data
-						psFinalProg->psTriggerData[i].type = (UWORD)psTrig->type;
-						psFinalProg->psTriggerData[i].time = psTrig->time;
-						i = i+1;
-					}
-					// Note the end of the final trigger
-					psFinalProg->pTriggerTab[i] = (UWORD)(ip - psFinalProg->pCode);
-
-					// Add the event code
-					i=0;
-					for(psEvent = psEvents; psEvent; psEvent = psEvent->psNext)
-					{
-						// Check the event was declared and has a code body
-						if (psEvent->pCode == NULL)
-						{
-							scr_error("Event %s declared without being defined",
-								psEvent->pIdent);
-							YYABORT;
-						}
-
-						// Store the event offset
-						psFinalProg->pEventTab[i] = (UWORD)(ip - psFinalProg->pCode);
-						// Store the trigger link
-						psFinalProg->pEventLinks[i] = (SWORD)(psEvent->trigger);
-						// Store the label
-						DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries,
-							psEvent->pIdent);
-						// Store debug info
-						APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psEvent);
-						// Store the code
-						PUT_BLOCK(ip, psEvent);
-						i = i+1;
-					}
-					// Note the end of the final event
-					psFinalProg->pEventTab[i] = (UWORD)(ip - psFinalProg->pCode);
-
-					// Allocate debug info for the variables if necessary
-					if (genDebugInfo)
-					{
-						if (numVars > 0)
-						{
-							psFinalProg->psVarDebug = MALLOC(sizeof(VAR_DEBUG) * numVars);
-							if (psFinalProg->psVarDebug == NULL)
-							{
-								scr_error("Out of memory");
-								YYABORT;
-							}
-						}
-						else
-						{
-							psFinalProg->psVarDebug = NULL;
-						}
-						if (numArrays > 0)
-						{
-							psFinalProg->psArrayDebug = MALLOC(sizeof(ARRAY_DEBUG) * numArrays);
-							if (psFinalProg->psArrayDebug == NULL)
-							{
-								scr_error("Out of memory");
-								YYABORT;
-							}
-						}
-						else
-						{
-							psFinalProg->psArrayDebug = NULL;
-						}
-					}
-					else
-					{
-						psFinalProg->psVarDebug = NULL;
-						psFinalProg->psArrayDebug = NULL;
-					}
-
-					
-					for(psCurr = psGlobalVars; psCurr != NULL; psCurr = psCurr->psNext)
-					{
-						i = psCurr->index;
-						psFinalProg->pGlobals[i] = psCurr->type;
-
-						if (genDebugInfo)
-						{
-							psFinalProg->psVarDebug[i].pIdent =
-										MALLOC(strlen(psCurr->pIdent) + 1);
-							if (psFinalProg->psVarDebug[i].pIdent == NULL)
-							{
-								scr_error("Out of memory");
-								YYABORT;
-							}
-							strcpy(psFinalProg->psVarDebug[i].pIdent, psCurr->pIdent);
-							psFinalProg->psVarDebug[i].storage = psCurr->storage;
-						}
-					}
-
-					
-					psFinalProg->arraySize = totalArraySize;
-					for(psCurr = psGlobalArrays; psCurr != NULL; psCurr = psCurr->psNext)
-					{
-						i = psCurr->index;
-
-						psFinalProg->psArrayInfo[i].type = (UBYTE)psCurr->type;
-						psFinalProg->psArrayInfo[i].dimensions = (UBYTE)psCurr->dimensions;
-						for(dimension=0; dimension < psCurr->dimensions; dimension += 1)
-						{
-							psFinalProg->psArrayInfo[i].elements[dimension] = (UBYTE)psCurr->elements[dimension];
-						}
-
-						if (genDebugInfo)
-						{
-							psFinalProg->psArrayDebug[i].pIdent =
-										MALLOC(strlen(psCurr->pIdent) + 1);
-							if (psFinalProg->psArrayDebug[i].pIdent == NULL)
-							{
-								scr_error("Out of memory");
-								YYABORT;
-							}
-							strcpy(psFinalProg->psArrayDebug[i].pIdent, psCurr->pIdent);
-							psFinalProg->psArrayDebug[i].storage = psCurr->storage;
-						}
-					}
-					// calculate the base index of each array
-					base = psFinalProg->numGlobals;
-					for(i=0; i<numArrays; i++)
-					{
-						psFinalProg->psArrayInfo[i].base = base;
-
-						arraySize = 1;
-						for(dimension = 0; dimension < psFinalProg->psArrayInfo[i].dimensions; dimension += 1)
-						{
-							arraySize *= psFinalProg->psArrayInfo[i].elements[dimension];
-						}
-
-						base += arraySize;
-					}
-				
-} break;
-
-case YYr6: {	/* header_decl :  LINK TYPE ';' */
-
-//						if (!scriptAddVariable("owner", yypvt[-1].tval, ST_PUBLIC, 0))
-//						{
-							// Out of memory - error already given
-//							YYABORT;
-//						}
-					
-} break;
-
-case YYr8: {	/* var_list :  variable_decl ';' */
-
-					FREE_VARDECL(yypvt[-1].vdecl);
-				
-} break;
-
-case YYr9: {	/* var_list :  var_list variable_decl ';' */
-
-					FREE_VARDECL(yypvt[-1].vdecl);
-				
-} break;
-
-case YYr10: {	/* variable_decl_head :  STORAGE TYPE */
-
-							ALLOC_VARDECL(psCurrVDecl);
-							psCurrVDecl->storage = yypvt[-1].stype;
-							psCurrVDecl->type = yypvt[0].tval;
-
-							yyval.vdecl = psCurrVDecl;
-						
-} break;
-
-case YYr11: {	/* variable_decl_head :  STORAGE TRIGGER */
-
-							ALLOC_VARDECL(psCurrVDecl);
-							psCurrVDecl->storage = yypvt[-1].stype;
-							psCurrVDecl->type = VAL_TRIGGER;
-
-							yyval.vdecl = psCurrVDecl;
-						
-} break;
-
-case YYr12: {	/* variable_decl_head :  STORAGE EVENT */
-
-							ALLOC_VARDECL(psCurrVDecl);
-							psCurrVDecl->storage = yypvt[-1].stype;
-							psCurrVDecl->type = VAL_EVENT;
-
-							yyval.vdecl = psCurrVDecl;
-						
-} break;
-
-case YYr13: {	/* array_sub_decl :  '[' INTEGER ']' */
-
-						if (yypvt[-1].ival <= 0 || yypvt[-1].ival >= VAR_MAX_ELEMENTS)
-						{
-							scr_error("Invalid array size %d", yypvt[-1].ival);
-							YYABORT;
-						}
-
-						ALLOC_VARIDENTDECL(psCurrVIdentDecl, NULL, 1);
-						psCurrVIdentDecl->elements[0] = yypvt[-1].ival;
-
-						yyval.videcl = psCurrVIdentDecl;
-					
-} break;
-
-case YYr14: {	/* array_sub_decl_list :  array_sub_decl */
-
-						yyval.videcl = yypvt[0].videcl;
-					
-} break;
-
-case YYr15: {	/* array_sub_decl_list :  array_sub_decl_list '[' INTEGER ']' */
-
-						if (yypvt[-3].videcl->dimensions >= VAR_MAX_DIMENSIONS)
-						{
-							scr_error("Too many dimensions for array");
-							YYABORT;
-						}
-						if (yypvt[-1].ival <= 0 || yypvt[-1].ival >= VAR_MAX_ELEMENTS)
-						{
-							scr_error("Invalid array size %d", yypvt[-1].ival);
-							YYABORT;
-						}
-
-						yypvt[-3].videcl->elements[yypvt[-3].videcl->dimensions] = yypvt[-1].ival;
-						yypvt[-3].videcl->dimensions += 1;
-
-						yyval.videcl = yypvt[-3].videcl;
-					
-} break;
-
-case YYr16: {	/* variable_ident :  IDENT */
-
-						ALLOC_VARIDENTDECL(psCurrVIdentDecl, yypvt[0].sval, 0);
-
-						yyval.videcl = psCurrVIdentDecl;
-					
-} break;
-
-case YYr17: {	/* variable_ident :  IDENT array_sub_decl_list */
-
-						yypvt[0].videcl->pIdent = MALLOC(strlen(yypvt[-1].sval)+1);
-						if (yypvt[0].videcl->pIdent == NULL)
-						{
-							scr_error("Out of memory");
-							YYABORT;
-						}
-						strcpy(yypvt[0].videcl->pIdent, yypvt[-1].sval);
-
-						yyval.videcl = yypvt[0].videcl;
-					
-} break;
-
-case YYr18: {	/* variable_decl :  variable_decl_head variable_ident */
-
-						if (!scriptAddVariable(yypvt[-1].vdecl, yypvt[0].videcl))
-						{
-							
-							YYABORT;
-						}
-
-						FREE_VARIDENTDECL(yypvt[0].videcl);
-
-						
-						yyval.vdecl = yypvt[-1].vdecl;
-					
-} break;
-
-case YYr19: {	/* variable_decl :  variable_decl ',' variable_ident */
-
-						if (!scriptAddVariable(yypvt[-2].vdecl, yypvt[0].videcl))
-						{
-							
-							YYABORT;
-						}
-
-						FREE_VARIDENTDECL(yypvt[0].videcl);
-
-						
-						yyval.vdecl = yypvt[-2].vdecl;
-					
-} break;
-
-case YYr23: {	/* trigger_subdecl :  boolexp ',' INTEGER */
-
-						ALLOC_TSUBDECL(psCurrTDecl, TR_CODE, yypvt[-2].cblock->size, yypvt[0].ival);
-						ip = psCurrTDecl->pCode;
-						PUT_BLOCK(ip, yypvt[-2].cblock);
-						FREE_BLOCK(yypvt[-2].cblock);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr24: {	/* trigger_subdecl :  WAIT ',' INTEGER */
-
-						ALLOC_TSUBDECL(psCurrTDecl, TR_WAIT, 0, yypvt[0].ival);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr25: {	/* trigger_subdecl :  EVERY ',' INTEGER */
-
-						ALLOC_TSUBDECL(psCurrTDecl, TR_EVERY, 0, yypvt[0].ival);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr26: {	/* trigger_subdecl :  INITIALISE */
-
-						ALLOC_TSUBDECL(psCurrTDecl, TR_INIT, 0, 0);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr27: {	/* trigger_subdecl :  CALLBACK_SYM */
-
-						if (yypvt[0].cbSymbol->numParams != 0)
-						{
-							scr_error("Expected parameters for callback trigger");
-							YYABORT;
-						}
-
-						ALLOC_TSUBDECL(psCurrTDecl, yypvt[0].cbSymbol->type, 0, 0);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr28: {	/* trigger_subdecl :  CALLBACK_SYM ',' param_list */
-
-						codeRet = scriptCodeCallbackParams(yypvt[-2].cbSymbol, yypvt[0].pblock, &psCurrTDecl);
-						CHECK_CODE_ERROR(codeRet);
-
-						yyval.tdecl = psCurrTDecl;
-					
-} break;
-
-case YYr29: {	/* trigger_decl :  TRIGGER IDENT '(' trigger_subdecl ')' ';' */
-
-						SDWORD	line;
-						STRING	*pDummy;
-
-						scriptGetErrorData(&line, &pDummy);
-						if (!scriptAddTrigger(yypvt[-4].sval, yypvt[-2].tdecl, (UDWORD)line))
-						{
-							YYABORT;
-						}
-						FREE_TSUBDECL(yypvt[-2].tdecl);
-					
-} break;
-
-case YYr32: {	/* event_subdecl :  EVENT IDENT */
-
-						EVENT_SYMBOL	*psEvent;
-						if (!scriptDeclareEvent(yypvt[0].sval, &psEvent))
-						{
-							YYABORT;
-						}
-
-						yyval.eSymbol = psEvent;
-					
-} break;
-
-case YYr33: {	/* event_subdecl :  EVENT EVENT_SYM */
-
-							yyval.eSymbol = yypvt[0].eSymbol;
-						
-} break;
-
-case YYr35: {	/* event_decl :  event_subdecl '(' TRIG_SYM ')' '{' statement_list '}' */
-
-						if (!scriptDefineEvent(yypvt[-6].eSymbol, yypvt[-1].cblock, yypvt[-4].tSymbol->index))
-						{
-							YYABORT;
-						}
-
-						FREE_DEBUG(yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
-					
-} break;
-
-case YYr36: {	/* event_decl :  event_subdecl '(' trigger_subdecl ')' */
-
-						// Get the line for the implicit trigger declaration
-						STRING	*pDummy;
-						scriptGetErrorData((SDWORD *)&debugLine, &pDummy);
-					
-} break;
-
-case YYr37: {	/* event_decl :  event_subdecl '(' trigger_subdecl ')' $36 '{' statement_list '}' */
-
-						// Create a trigger for this event
-						if (!scriptAddTrigger("", yypvt[-5].tdecl, debugLine))
-						{
-							YYABORT;
-						}
-						FREE_TSUBDECL(yypvt[-5].tdecl);
-
-						if (!scriptDefineEvent(yypvt[-7].eSymbol, yypvt[-1].cblock, numTriggers - 1))
-						{
-							YYABORT;
-						}
-
-						FREE_DEBUG(yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
-					
-} break;
-
-case YYr38: {	/* event_decl :  event_subdecl '(' INACTIVE ')' '{' statement_list '}' */
-
-						if (!scriptDefineEvent(yypvt[-6].eSymbol, yypvt[-1].cblock, -1))
-						{
-							YYABORT;
-						}
-
-						FREE_DEBUG(yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
-					
-} break;
-
-case YYr39: {	/* statement_list :  */
-
-							// Allocate a dummy code block
-							ALLOC_BLOCK(psCurrBlock, 1);
-							psCurrBlock->size = 0;
-
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr40: {	/* statement_list :  statement */
-
-							yyval.cblock = yypvt[0].cblock;
-						
-} break;
-
-case YYr41: {	/* statement_list :  statement_list statement */
-
-							ALLOC_BLOCK(psCurrBlock, yypvt[-1].cblock->size + yypvt[0].cblock->size);
-							ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries +
-													 yypvt[0].cblock->debugEntries);
-							ip = psCurrBlock->pCode;
-
-							
-							PUT_BLOCK(ip, yypvt[-1].cblock);
-							PUT_BLOCK(ip, yypvt[0].cblock);
-							PUT_DEBUG(psCurrBlock, yypvt[-1].cblock);
-							APPEND_DEBUG(psCurrBlock, yypvt[-1].cblock->size / sizeof(UDWORD), yypvt[0].cblock);
-							FREE_DEBUG(yypvt[-1].cblock);
-							FREE_DEBUG(yypvt[0].cblock);
-							FREE_BLOCK(yypvt[-1].cblock);
-							FREE_BLOCK(yypvt[0].cblock);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr42: {	/* statement :  assignment ';' */
-
-						UDWORD line;
-						STRING *pDummy;
-
-						
-						if (genDebugInfo)
-						{
-							ALLOC_DEBUG(yypvt[-1].cblock, 1);
-							yypvt[-1].cblock->psDebug[0].offset = 0;
-							scriptGetErrorData((SDWORD *)&line, &pDummy);
-							yypvt[-1].cblock->psDebug[0].line = line;
-						}
-
-						yyval.cblock = yypvt[-1].cblock;
-					
-} break;
-
-case YYr43: {	/* statement :  func_call ';' */
-
-						UDWORD line;
-						STRING *pDummy;
-
-						DBP0(("[compile] func_call\n"));
-
-						
-						if (genDebugInfo)
-						{
-							ALLOC_DEBUG(yypvt[-1].cblock, 1);
-							yypvt[-1].cblock->psDebug[0].offset = 0;
-							scriptGetErrorData((SDWORD *)&line, &pDummy);
-							yypvt[-1].cblock->psDebug[0].line = line;
-						}
-
-						yyval.cblock = yypvt[-1].cblock;
-					
-} break;
-
-case YYr44: {	/* statement :  conditional */
-
-						yyval.cblock = yypvt[0].cblock;
-					
-} break;
-
-case YYr45: {	/* statement :  loop */
-
-						yyval.cblock = yypvt[0].cblock;
-					
-} break;
-
-case YYr46: {	/* statement :  EXIT ';' */
-
-						UDWORD line;
-						STRING *pDummy;
-
-						
-						ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
-						ALLOC_DEBUG(psCurrBlock, 1);
-						ip = psCurrBlock->pCode;
-
-						
-						PUT_OPCODE(ip, OP_EXIT);
-
-						
-						if (genDebugInfo)
-						{
-							psCurrBlock->psDebug[0].offset = 0;
-							scriptGetErrorData((SDWORD *)&line, &pDummy);
-							psCurrBlock->psDebug[0].line = line;
-						}
-
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr47: {	/* statement :  PAUSE '(' INTEGER ')' ';' */
-
-						UDWORD line;
-						STRING *pDummy;
-
-						// can only have a positive pause
-						if (yypvt[-2].ival < 0)
-						{
-							scr_error("Invalid pause time");
-							YYABORT;
-						}
-
-						
-						ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
-						ALLOC_DEBUG(psCurrBlock, 1);
-						ip = psCurrBlock->pCode;
-
-						
-						PUT_PKOPCODE(ip, OP_PAUSE, yypvt[-2].ival);
-
-						
-						if (genDebugInfo)
-						{
-							psCurrBlock->psDebug[0].offset = 0;
-							scriptGetErrorData((SDWORD *)&line, &pDummy);
-							psCurrBlock->psDebug[0].line = line;
-						}
-
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr48: {	/* assignment :  NUM_VAR '=' expression */
-
-							codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr49: {	/* assignment :  BOOL_VAR '=' boolexp */
-
-							codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr50: {	/* assignment :  OBJ_VAR '=' objexp */
-
-							if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr51: {	/* assignment :  VAR '=' userexp */
-
-							if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, (CODE_BLOCK *)yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr52: {	/* assignment :  num_objvar '=' expression */
-
-							codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr53: {	/* assignment :  bool_objvar '=' boolexp */
-
-							codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr54: {	/* assignment :  user_objvar '=' userexp */
-
-							if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type,yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, (CODE_BLOCK *)yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr55: {	/* assignment :  obj_objvar '=' objexp */
-
-							if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type, yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr56: {	/* assignment :  num_array_var '=' expression */
-
-							codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr57: {	/* assignment :  bool_array_var '=' boolexp */
-
-							codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr58: {	/* assignment :  user_array_var '=' userexp */
-
-							if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type,yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, (CODE_BLOCK *)yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr59: {	/* assignment :  obj_array_var '=' objexp */
-
-							if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type, yypvt[0].cblock->type))
-							{
-								scr_error("User type mismatch for assignment");
-								YYABORT;
-							}
-							codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
-							CHECK_CODE_ERROR(codeRet);
-
-							
-							yyval.cblock = psCurrBlock;
-						
-} break;
-
-case YYr60: {	/* func_call :  NUM_FUNC '(' param_list ')' */
-
-						DBP0(("[compile] NUM_FUNC\n"));
-
-						
-						codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr61: {	/* func_call :  BOOL_FUNC '(' param_list ')' */
-
-						DBP0(("[compile] BOOL_FUNC\n"));
-
-						
-						codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr62: {	/* func_call :  USER_FUNC '(' param_list ')' */
-
-						DBP0(("[compile] USER_FUNC\n"));
-
-						
-						codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr63: {	/* func_call :  OBJ_FUNC '(' param_list ')' */
-
-						DBP0(("[compile] OBJ_FUNC\n"));
-
-						
-						codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr64: {	/* func_call :  FUNC '(' param_list ')' */
-
-						DBP0(("[compile] FUNC\n"));
-						
-						codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr65: {	/* param_list :  */
-
-						
-						ALLOC_PBLOCK(psCurrPBlock, sizeof(UDWORD), 1);
-						psCurrPBlock->size = 0;
-						psCurrPBlock->numParams = 0;
-
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr66: {	/* param_list :  parameter */
-
-						DBP0(("[compile] parameter\n"));
-						yyval.pblock = yypvt[0].pblock;
-					
-} break;
-
-case YYr67: {	/* param_list :  param_list ',' parameter */
-
-						DBP0(("[compile] param_list , parameter\n"));
-
-						ALLOC_PBLOCK(psCurrPBlock, yypvt[-2].pblock->size + yypvt[0].pblock->size,
-												   yypvt[-2].pblock->numParams + yypvt[0].pblock->numParams);
-						ip = psCurrPBlock->pCode;
-
-						
-						PUT_BLOCK(ip, yypvt[-2].pblock);
-						PUT_BLOCK(ip, yypvt[0].pblock);
-						
-						
-						memcpy(psCurrPBlock->aParams, yypvt[-2].pblock->aParams,
-								yypvt[-2].pblock->numParams * sizeof(INTERP_TYPE));
-						memcpy(psCurrPBlock->aParams + yypvt[-2].pblock->numParams,
-								yypvt[0].pblock->aParams,
-								yypvt[0].pblock->numParams * sizeof(INTERP_TYPE));
-
-						
-						FREE_PBLOCK(yypvt[-2].pblock);
-						FREE_PBLOCK(yypvt[0].pblock);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr68: {	/* parameter :  expression */
-
-						
-						codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_INT, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr69: {	/* parameter :  boolexp */
-
-						
-						codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_BOOL, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr70: {	/* parameter :  userexp */
-
-						
-						codeRet = scriptCodeParameter((CODE_BLOCK *)yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr71: {	/* parameter :  objexp */
-
-						
-						codeRet = scriptCodeParameter(yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr72: {	/* parameter :  var_ref */
-
-						
-						yyval.pblock = yypvt[0].pblock;
-					
-} break;
-
-case YYr73: {	/* var_ref :  REF NUM_VAR */
-
-						codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr74: {	/* var_ref :  REF BOOL_VAR */
-
-						codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr75: {	/* var_ref :  REF VAR */
-
-						codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr76: {	/* var_ref :  REF OBJ_VAR */
-
-						codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						
-						yyval.pblock = psCurrPBlock;
-					
-} break;
-
-case YYr77: {	/* conditional :  cond_clause_list */
-
-						codeRet = scriptCodeConditional(yypvt[0].condBlock, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr78: {	/* conditional :  cond_clause_list ELSE terminal_cond */
-
-						ALLOC_CONDBLOCK(psCondBlock,
-										yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
-										yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
-						ALLOC_DEBUG(psCondBlock, yypvt[-2].condBlock->debugEntries + yypvt[0].condBlock->debugEntries);
-						ip = psCondBlock->pCode;
-
-						
-						PUT_BLOCK(ip, yypvt[-2].condBlock);
-						PUT_BLOCK(ip, yypvt[0].condBlock);
-
-						
-						
-						memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets,
-							   yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
-						psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets;
-
-						
-						PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
-						APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
-
-						
-						FREE_DEBUG(yypvt[-2].condBlock);
-						FREE_DEBUG(yypvt[0].condBlock);
-						FREE_CONDBLOCK(yypvt[-2].condBlock);
-						FREE_CONDBLOCK(yypvt[0].condBlock);
-
-						
-						codeRet = scriptCodeConditional(psCondBlock, &psCurrBlock);
-						CHECK_CODE_ERROR(codeRet);
-
-						yyval.cblock = psCurrBlock;
-					
-} break;
-
-case YYr79: {	/* cond_clause_list :  cond_clause */
-
-						yyval.condBlock = yypvt[0].condBlock;
-					
-} break;
-
-case YYr80: {	/* cond_clause_list :  cond_clause_list ELSE cond_clause */
-
-						ALLOC_CONDBLOCK(psCondBlock,
-										yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
-										yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
-						ALLOC_DEBUG(psCondBlock, yypvt[-2].condBlock->debugEntries + yypvt[0].condBlock->debugEntries);
-						ip = psCondBlock->pCode;
-
-						
-						PUT_BLOCK(ip, yypvt[-2].condBlock);
-						PUT_BLOCK(ip, yypvt[0].condBlock);
-
-						
-						memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets,
-							   yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
-						psCondBlock->aOffsets[yypvt[-2].condBlock->numOffsets] =
-							yypvt[0].condBlock->aOffsets[0] + yypvt[-2].condBlock->size / sizeof(UDWORD);
-						psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets + 1;
-
-						
-						PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
-						APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
-
-						
-						FREE_DEBUG(yypvt[-2].condBlock);
-						FREE_DEBUG(yypvt[0].condBlock);
-						FREE_CONDBLOCK(yypvt[-2].condBlock);
-						FREE_CONDBLOCK(yypvt[0].condBlock);
-
-						yyval.condBlock = psCondBlock;
-					
-} break;
-
-case YYr81: {	/* terminal_cond :  '{' statement_list '}' */
-
-						
-						ALLOC_CONDBLOCK(psCondBlock, 1, yypvt[-1].cblock->size);
-						ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries);
-						ip = psCondBlock->pCode;
-
-						
-						PUT_DEBUG(psCondBlock, yypvt[-1].cblock);
-
-						
-						PUT_BLOCK(ip, yypvt[-1].cblock);
-						FREE_DEBUG(yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
-
-						yyval.condBlock = psCondBlock;
-					
-} break;
-
-case YYr82: {	/* cond_clause :  IF '(' boolexp ')' */
-
-						STRING *pDummy;
-
-						
-						
-						scriptGetErrorData((SDWORD *)&debugLine, &pDummy);
-					
-} break;
-
-case YYr83: {	/* cond_clause :  IF '(' boolexp ')' $82 '{' statement_list '}' */
-
-						
-						ALLOC_CONDBLOCK(psCondBlock, 1,
-										yypvt[-5].cblock->size + yypvt[-1].cblock->size + 
-										sizeof(OPCODE)*2);
-						ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries + 1);
-						ip = psCondBlock->pCode;
-
-						
-						PUT_BLOCK(ip, yypvt[-5].cblock);
-						FREE_BLOCK(yypvt[-5].cblock);
-
-						
-						
-						PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
-
-						
-						if (genDebugInfo)
-						{
-							psCondBlock->debugEntries = 1;
-							psCondBlock->psDebug->line = debugLine;
-							psCondBlock->psDebug->offset = 0;
-							APPEND_DEBUG(psCondBlock, ip - psCondBlock->pCode, yypvt[-1].cblock);
-						}
-
-						
-						PUT_BLOCK(ip, yypvt[-1].cblock);
-						FREE_DEBUG(yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
-
-						
-						psCondBlock->aOffsets[0] = ip - psCondBlock->pCode;
-
-						
-						
-						
-						
-						
-						PUT_PKOPCODE(ip, OP_JUMP, 0);
-
-						yyval.condBlock = psCondBlock;
-					
-} break;
-
-case YYr84: {	/* loop :  WHILE '(' boolexp ')' */
-
-					STRING *pDummy;
-
-					
-					
-					scriptGetErrorData((SDWORD *)&debugLine, &pDummy);
-				
-} break;
-
-case YYr85: {	/* loop :  WHILE '(' boolexp ')' $84 '{' statement_list '}' */
-
-
-					ALLOC_BLOCK(psCurrBlock, yypvt[-5].cblock->size + yypvt[-1].cblock->size + sizeof(OPCODE) * 2);
-					ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries + 1);
-					ip = psCurrBlock->pCode;
-
-					
-					PUT_BLOCK(ip, yypvt[-5].cblock);
-					FREE_BLOCK(yypvt[-5].cblock);
-
-					
-					
-					PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
-
-					
-					if (genDebugInfo)
-					{
-						psCurrBlock->debugEntries = 1;
-						psCurrBlock->psDebug->line = debugLine;
-						psCurrBlock->psDebug->offset = 0;
-						APPEND_DEBUG(psCurrBlock, ip - psCurrBlock->pCode, yypvt[-1].cblock);
-					}
-
-					
-					PUT_BLOCK(ip, yypvt[-1].cblock);
-					FREE_DEBUG(yypvt[-1].cblock);
-					FREE_BLOCK(yypvt[-1].cblock);
-
-					
-					PUT_PKOPCODE(ip, OP_JUMP, (SWORD)( -(SWORD)(psCurrBlock->size / sizeof(UDWORD)) + 1));
-
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr86: {	/* expression :  expression '+' expression */
-
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_ADD, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr87: {	/* expression :  expression '-' expression */
-
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_SUB, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr88: {	/* expression :  expression '*' expression */
-
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_MUL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr89: {	/* expression :  expression '/' expression */
-
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_DIV, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr90: {	/* expression :  '-' expression */
-
-					ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
-					ip = psCurrBlock->pCode;
-
-					
-					PUT_BLOCK(ip, yypvt[0].cblock);
-
-					
-					PUT_PKOPCODE(ip, OP_UNARYOP, OP_NEG);
-
-					
-					FREE_BLOCK(yypvt[0].cblock);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr91: {	/* expression :  '(' expression ')' */
-
-					
-					yyval.cblock = yypvt[-1].cblock;
-				
-} break;
-
-case YYr92: {	/* expression :  NUM_FUNC '(' param_list ')' */
-
-					
-					codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr93: {	/* expression :  NUM_VAR */
-
-					codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr94: {	/* expression :  NUM_CONSTANT */
-
-					codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr95: {	/* expression :  num_objvar */
-
-					codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr96: {	/* expression :  num_array_var */
-
-					codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr97: {	/* expression :  INTEGER */
-
-					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
-					ip = psCurrBlock->pCode;
-
-					
-					PUT_PKOPCODE(ip, OP_PUSH, VAL_INT);
-					PUT_DATA(ip, yypvt[0].ival);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+  switch (yyi)
+  {		/* perform semantic action */
+
+    case YYr1:
+    {	/* script :  header var_list */
+    }
+    break;
+
+    case YYr2:
+    {	/* script :  header var_list $1 trigger_list event_list */
+
+      SDWORD size, debug, i, dimension, arraySize, totalArraySize;
+      SDWORD numArrays;
+      UDWORD base;
+      VAR_SYMBOL* psCurr;
+      TRIGGER_SYMBOL* psTrig;
+      EVENT_SYMBOL* psEvent;
+      UDWORD numVars;
+
+      // Calculate the code size
+      size = 0;
+      debug = 0;
+      for (psTrig = psTriggers; psTrig; psTrig = psTrig->psNext)
+      {
+        // Add the trigger code size
+        size += psTrig->size;
+        debug += psTrig->debugEntries;
+      }
+      for (psEvent = psEvents; psEvent; psEvent = psEvent->psNext)
+      {
+        // Add the trigger code size
+        size += psEvent->size;
+        debug += psEvent->debugEntries;
+      }
+
+      // Allocate the program
+      numVars = psGlobalVars ? psGlobalVars->index + 1 : 0;
+      numArrays = psGlobalArrays ? psGlobalArrays->index + 1 : 0;
+      totalArraySize = 0;
+      for (psCurr = psGlobalArrays; psCurr; psCurr = psCurr->psNext)
+      {
+        arraySize = 1;
+        for (dimension = 0; dimension < psCurr->dimensions; dimension += 1)
+          arraySize *= psCurr->elements[dimension];
+        totalArraySize += arraySize;
+      }
+      ALLOC_PROG(psFinalProg, size, psCurrBlock->pCode, numVars, numArrays, numTriggers, numEvents);
+      ALLOC_DEBUG(psFinalProg, debug);
+      psFinalProg->debugEntries = 0;
+      ip = psFinalProg->pCode;
+
+      // Add the trigger code
+      i = 0;
+      for (psTrig = psTriggers; psTrig; psTrig = psTrig->psNext)
+      {
+        // Store the trigger offset
+        psFinalProg->pTriggerTab[i] = (UWORD)(ip - psFinalProg->pCode);
+        if (psTrig->pCode != NULL)
+        {
+          // Store the label
+          DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries, psTrig->pIdent);
+          // Store debug info
+          APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psTrig);
+          // Store the code
+          PUT_BLOCK(ip, psTrig);
+          psFinalProg->psTriggerData[i].code = TRUE;
+        }
+        else
+          psFinalProg->psTriggerData[i].code = FALSE;
+        // Store the data
+        psFinalProg->psTriggerData[i].type = (UWORD)psTrig->type;
+        psFinalProg->psTriggerData[i].time = psTrig->time;
+        i = i + 1;
+      }
+      // Note the end of the final trigger
+      psFinalProg->pTriggerTab[i] = (UWORD)(ip - psFinalProg->pCode);
+
+      // Add the event code
+      i = 0;
+      for (psEvent = psEvents; psEvent; psEvent = psEvent->psNext)
+      {
+        // Check the event was declared and has a code body
+        if (psEvent->pCode == NULL)
+        {
+          scr_error("Event %s declared without being defined", psEvent->pIdent);
+          YYABORT;
+        }
+
+        // Store the event offset
+        psFinalProg->pEventTab[i] = (UWORD)(ip - psFinalProg->pCode);
+        // Store the trigger link
+        psFinalProg->pEventLinks[i] = (SWORD)(psEvent->trigger);
+        // Store the label
+        DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries, psEvent->pIdent);
+        // Store debug info
+        APPEND_DEBUG(psFinalProg, ip - psFinalProg->pCode, psEvent);
+        // Store the code
+        PUT_BLOCK(ip, psEvent);
+        i = i + 1;
+      }
+      // Note the end of the final event
+      psFinalProg->pEventTab[i] = (UWORD)(ip - psFinalProg->pCode);
+
+      // Allocate debug info for the variables if necessary
+      if (genDebugInfo)
+      {
+        if (numVars > 0)
+        {
+          psFinalProg->psVarDebug = MALLOC(sizeof(VAR_DEBUG) * numVars);
+          if (psFinalProg->psVarDebug == NULL)
+          {
+            scr_error("Out of memory");
+            YYABORT;
+          }
+        }
+        else
+          psFinalProg->psVarDebug = NULL;
+        if (numArrays > 0)
+        {
+          psFinalProg->psArrayDebug = MALLOC(sizeof(ARRAY_DEBUG) * numArrays);
+          if (psFinalProg->psArrayDebug == NULL)
+          {
+            scr_error("Out of memory");
+            YYABORT;
+          }
+        }
+        else
+          psFinalProg->psArrayDebug = NULL;
+      }
+      else
+      {
+        psFinalProg->psVarDebug = NULL;
+        psFinalProg->psArrayDebug = NULL;
+      }
+
+      for (psCurr = psGlobalVars; psCurr != NULL; psCurr = psCurr->psNext)
+      {
+        i = psCurr->index;
+        psFinalProg->pGlobals[i] = psCurr->type;
+
+        if (genDebugInfo)
+        {
+          psFinalProg->psVarDebug[i].pIdent = MALLOC(strlen(psCurr->pIdent) + 1);
+          if (psFinalProg->psVarDebug[i].pIdent == NULL)
+          {
+            scr_error("Out of memory");
+            YYABORT;
+          }
+          strcpy(psFinalProg->psVarDebug[i].pIdent, psCurr->pIdent);
+          psFinalProg->psVarDebug[i].storage = psCurr->storage;
+        }
+      }
+
+      psFinalProg->arraySize = totalArraySize;
+      for (psCurr = psGlobalArrays; psCurr != NULL; psCurr = psCurr->psNext)
+      {
+        i = psCurr->index;
+
+        psFinalProg->psArrayInfo[i].type = (UBYTE)psCurr->type;
+        psFinalProg->psArrayInfo[i].dimensions = (UBYTE)psCurr->dimensions;
+        for (dimension = 0; dimension < psCurr->dimensions; dimension += 1)
+          psFinalProg->psArrayInfo[i].elements[dimension] = (UBYTE)psCurr->elements[dimension];
+
+        if (genDebugInfo)
+        {
+          psFinalProg->psArrayDebug[i].pIdent = MALLOC(strlen(psCurr->pIdent) + 1);
+          if (psFinalProg->psArrayDebug[i].pIdent == NULL)
+          {
+            scr_error("Out of memory");
+            YYABORT;
+          }
+          strcpy(psFinalProg->psArrayDebug[i].pIdent, psCurr->pIdent);
+          psFinalProg->psArrayDebug[i].storage = psCurr->storage;
+        }
+      }
+      // calculate the base index of each array
+      base = psFinalProg->numGlobals;
+      for (i = 0; i < numArrays; i++)
+      {
+        psFinalProg->psArrayInfo[i].base = base;
+
+        arraySize = 1;
+        for (dimension = 0; dimension < psFinalProg->psArrayInfo[i].dimensions; dimension += 1)
+          arraySize *= psFinalProg->psArrayInfo[i].elements[dimension];
+
+        base += arraySize;
+      }
+    }
+    break;
+
+    case YYr6:
+    {	/* header_decl :  LINK TYPE ';' */
+
+      //						if (!scriptAddVariable("owner", yypvt[-1].tval, ST_PUBLIC, 0))
+      //						{
+      // Out of memory - error already given
+      //							YYABORT;
+      //						}
+    }
+    break;
+
+    case YYr8:
+    {	/* var_list :  variable_decl ';' */
+
+      FREE_VARDECL(yypvt[-1].vdecl);
+    }
+    break;
+
+    case YYr9:
+    {	/* var_list :  var_list variable_decl ';' */
+
+      FREE_VARDECL(yypvt[-1].vdecl);
+    }
+    break;
+
+    case YYr10:
+    {	/* variable_decl_head :  STORAGE TYPE */
+
+      ALLOC_VARDECL(psCurrVDecl);
+      psCurrVDecl->storage = yypvt[-1].stype;
+      psCurrVDecl->type = yypvt[0].tval;
+
+      yyval.vdecl = psCurrVDecl;
+    }
+    break;
+
+    case YYr11:
+    {	/* variable_decl_head :  STORAGE TRIGGER */
+
+      ALLOC_VARDECL(psCurrVDecl);
+      psCurrVDecl->storage = yypvt[-1].stype;
+      psCurrVDecl->type = VAL_TRIGGER;
+
+      yyval.vdecl = psCurrVDecl;
+    }
+    break;
+
+    case YYr12:
+    {	/* variable_decl_head :  STORAGE EVENT */
+
+      ALLOC_VARDECL(psCurrVDecl);
+      psCurrVDecl->storage = yypvt[-1].stype;
+      psCurrVDecl->type = VAL_EVENT;
+
+      yyval.vdecl = psCurrVDecl;
+    }
+    break;
+
+    case YYr13:
+    {	/* array_sub_decl :  '[' INTEGER ']' */
+
+      if (yypvt[-1].ival <= 0 || yypvt[-1].ival >= VAR_MAX_ELEMENTS)
+      {
+        scr_error("Invalid array size %d", yypvt[-1].ival);
+        YYABORT;
+      }
+
+      ALLOC_VARIDENTDECL(psCurrVIdentDecl, NULL, 1);
+      psCurrVIdentDecl->elements[0] = yypvt[-1].ival;
+
+      yyval.videcl = psCurrVIdentDecl;
+    }
+    break;
+
+    case YYr14:
+    {	/* array_sub_decl_list :  array_sub_decl */
+
+      yyval.videcl = yypvt[0].videcl;
+    }
+    break;
+
+    case YYr15:
+    {	/* array_sub_decl_list :  array_sub_decl_list '[' INTEGER ']' */
+
+      if (yypvt[-3].videcl->dimensions >= VAR_MAX_DIMENSIONS)
+      {
+        scr_error("Too many dimensions for array");
+        YYABORT;
+      }
+      if (yypvt[-1].ival <= 0 || yypvt[-1].ival >= VAR_MAX_ELEMENTS)
+      {
+        scr_error("Invalid array size %d", yypvt[-1].ival);
+        YYABORT;
+      }
+
+      yypvt[-3].videcl->elements[yypvt[-3].videcl->dimensions] = yypvt[-1].ival;
+      yypvt[-3].videcl->dimensions += 1;
+
+      yyval.videcl = yypvt[-3].videcl;
+    }
+    break;
+
+    case YYr16:
+    {	/* variable_ident :  IDENT */
+
+      ALLOC_VARIDENTDECL(psCurrVIdentDecl, yypvt[0].sval, 0);
+
+      yyval.videcl = psCurrVIdentDecl;
+    }
+    break;
+
+    case YYr17:
+    {	/* variable_ident :  IDENT array_sub_decl_list */
+
+      yypvt[0].videcl->pIdent = MALLOC(strlen(yypvt[-1].sval) + 1);
+      if (yypvt[0].videcl->pIdent == NULL)
+      {
+        scr_error("Out of memory");
+        YYABORT;
+      }
+      strcpy(yypvt[0].videcl->pIdent, yypvt[-1].sval);
+
+      yyval.videcl = yypvt[0].videcl;
+    }
+    break;
+
+    case YYr18:
+    {	/* variable_decl :  variable_decl_head variable_ident */
+
+      if (!scriptAddVariable(yypvt[-1].vdecl, yypvt[0].videcl)) { YYABORT; }
+
+      FREE_VARIDENTDECL(yypvt[0].videcl);
+
+      yyval.vdecl = yypvt[-1].vdecl;
+    }
+    break;
+
+    case YYr19:
+    {	/* variable_decl :  variable_decl ',' variable_ident */
+
+      if (!scriptAddVariable(yypvt[-2].vdecl, yypvt[0].videcl)) { YYABORT; }
+
+      FREE_VARIDENTDECL(yypvt[0].videcl);
+
+      yyval.vdecl = yypvt[-2].vdecl;
+    }
+    break;
+
+    case YYr23:
+    {	/* trigger_subdecl :  boolexp ',' INTEGER */
+
+      ALLOC_TSUBDECL(psCurrTDecl, TR_CODE, yypvt[-2].cblock->size, yypvt[0].ival);
+      ip = psCurrTDecl->pCode;
+      PUT_BLOCK(ip, yypvt[-2].cblock);
+      FREE_BLOCK(yypvt[-2].cblock);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr24:
+    {	/* trigger_subdecl :  WAIT ',' INTEGER */
+
+      ALLOC_TSUBDECL(psCurrTDecl, TR_WAIT, 0, yypvt[0].ival);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr25:
+    {	/* trigger_subdecl :  EVERY ',' INTEGER */
+
+      ALLOC_TSUBDECL(psCurrTDecl, TR_EVERY, 0, yypvt[0].ival);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr26:
+    {	/* trigger_subdecl :  INITIALISE */
+
+      ALLOC_TSUBDECL(psCurrTDecl, TR_INIT, 0, 0);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr27:
+    {	/* trigger_subdecl :  CALLBACK_SYM */
+
+      if (yypvt[0].cbSymbol->numParams != 0)
+      {
+        scr_error("Expected parameters for callback trigger");
+        YYABORT;
+      }
+
+      ALLOC_TSUBDECL(psCurrTDecl, yypvt[0].cbSymbol->type, 0, 0);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr28:
+    {	/* trigger_subdecl :  CALLBACK_SYM ',' param_list */
+
+      codeRet = scriptCodeCallbackParams(yypvt[-2].cbSymbol, yypvt[0].pblock, &psCurrTDecl);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.tdecl = psCurrTDecl;
+    }
+    break;
+
+    case YYr29:
+    {	/* trigger_decl :  TRIGGER IDENT '(' trigger_subdecl ')' ';' */
+
+      SDWORD line;
+      STRING* pDummy;
+
+      scriptGetErrorData(&line, &pDummy);
+      if (!scriptAddTrigger(yypvt[-4].sval, yypvt[-2].tdecl, (UDWORD)line)) { YYABORT; }
+      FREE_TSUBDECL(yypvt[-2].tdecl);
+    }
+    break;
+
+    case YYr32:
+    {	/* event_subdecl :  EVENT IDENT */
+
+      EVENT_SYMBOL* psEvent;
+      if (!scriptDeclareEvent(yypvt[0].sval, &psEvent)) { YYABORT; }
+
+      yyval.eSymbol = psEvent;
+    }
+    break;
+
+    case YYr33:
+    {	/* event_subdecl :  EVENT EVENT_SYM */
+
+      yyval.eSymbol = yypvt[0].eSymbol;
+    }
+    break;
+
+    case YYr35:
+    {	/* event_decl :  event_subdecl '(' TRIG_SYM ')' '{' statement_list '}' */
+
+      if (!scriptDefineEvent(yypvt[-6].eSymbol, yypvt[-1].cblock, yypvt[-4].tSymbol->index)) { YYABORT; }
+
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
+    }
+    break;
+
+    case YYr36:
+    {	/* event_decl :  event_subdecl '(' trigger_subdecl ')' */
+
+      // Get the line for the implicit trigger declaration
+      STRING* pDummy;
+      scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+    }
+    break;
+
+    case YYr37:
+    {	/* event_decl :  event_subdecl '(' trigger_subdecl ')' $36 '{' statement_list '}' */
+
+      // Create a trigger for this event
+      if (!scriptAddTrigger("", yypvt[-5].tdecl, debugLine)) { YYABORT; }
+      FREE_TSUBDECL(yypvt[-5].tdecl);
+
+      if (!scriptDefineEvent(yypvt[-7].eSymbol, yypvt[-1].cblock, numTriggers - 1)) { YYABORT; }
+
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
+    }
+    break;
+
+    case YYr38:
+    {	/* event_decl :  event_subdecl '(' INACTIVE ')' '{' statement_list '}' */
+
+      if (!scriptDefineEvent(yypvt[-6].eSymbol, yypvt[-1].cblock, -1)) { YYABORT; }
+
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
+    }
+    break;
+
+    case YYr39:
+    {	/* statement_list :  */
+
+      // Allocate a dummy code block
+      ALLOC_BLOCK(psCurrBlock, 1);
+      psCurrBlock->size = 0;
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr40:
+    {	/* statement_list :  statement */
+
+      yyval.cblock = yypvt[0].cblock;
+    }
+    break;
+
+    case YYr41:
+    {	/* statement_list :  statement_list statement */
+
+      ALLOC_BLOCK(psCurrBlock, yypvt[-1].cblock->size + yypvt[0].cblock->size);
+      ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries + yypvt[0].cblock->debugEntries);
+      ip = psCurrBlock->pCode;
+
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      PUT_BLOCK(ip, yypvt[0].cblock);
+      PUT_DEBUG(psCurrBlock, yypvt[-1].cblock);
+      APPEND_DEBUG(psCurrBlock, yypvt[-1].cblock->size / sizeof(UDWORD), yypvt[0].cblock);
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_DEBUG(yypvt[0].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[0].cblock);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr42:
+    {	/* statement :  assignment ';' */
+
+      UDWORD line;
+      STRING* pDummy;
+
+      if (genDebugInfo)
+      {
+        ALLOC_DEBUG(yypvt[-1].cblock, 1);
+        yypvt[-1].cblock->psDebug[0].offset = 0;
+        scriptGetErrorData((SDWORD*)&line, &pDummy);
+        yypvt[-1].cblock->psDebug[0].line = line;
+      }
+
+      yyval.cblock = yypvt[-1].cblock;
+    }
+    break;
+
+    case YYr43:
+    {	/* statement :  func_call ';' */
+
+      UDWORD line;
+      STRING* pDummy;
+
+      DBP0("[compile] func_call\n");
+
+      if (genDebugInfo)
+      {
+        ALLOC_DEBUG(yypvt[-1].cblock, 1);
+        yypvt[-1].cblock->psDebug[0].offset = 0;
+        scriptGetErrorData((SDWORD*)&line, &pDummy);
+        yypvt[-1].cblock->psDebug[0].line = line;
+      }
+
+      yyval.cblock = yypvt[-1].cblock;
+    }
+    break;
+
+    case YYr44:
+    {	/* statement :  conditional */
+
+      yyval.cblock = yypvt[0].cblock;
+    }
+    break;
+
+    case YYr45:
+    {	/* statement :  loop */
+
+      yyval.cblock = yypvt[0].cblock;
+    }
+    break;
+
+    case YYr46:
+    {	/* statement :  EXIT ';' */
+
+      UDWORD line;
+      STRING* pDummy;
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
+      ALLOC_DEBUG(psCurrBlock, 1);
+      ip = psCurrBlock->pCode;
+
+      PUT_OPCODE(ip, OP_EXIT);
+
+      if (genDebugInfo)
+      {
+        psCurrBlock->psDebug[0].offset = 0;
+        scriptGetErrorData((SDWORD*)&line, &pDummy);
+        psCurrBlock->psDebug[0].line = line;
+      }
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr47:
+    {	/* statement :  PAUSE '(' INTEGER ')' ';' */
+
+      UDWORD line;
+      STRING* pDummy;
+
+      // can only have a positive pause
+      if (yypvt[-2].ival < 0)
+      {
+        scr_error("Invalid pause time");
+        YYABORT;
+      }
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE));
+      ALLOC_DEBUG(psCurrBlock, 1);
+      ip = psCurrBlock->pCode;
+
+      PUT_PKOPCODE(ip, OP_PAUSE, yypvt[-2].ival);
+
+      if (genDebugInfo)
+      {
+        psCurrBlock->psDebug[0].offset = 0;
+        scriptGetErrorData((SDWORD*)&line, &pDummy);
+        psCurrBlock->psDebug[0].line = line;
+      }
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr48:
+    {	/* assignment :  NUM_VAR '=' expression */
+
+      codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr49:
+    {	/* assignment :  BOOL_VAR '=' boolexp */
+
+      codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr50:
+    {	/* assignment :  OBJ_VAR '=' objexp */
+
+      if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr51:
+    {	/* assignment :  VAR '=' userexp */
+
+      if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr52:
+    {	/* assignment :  num_objvar '=' expression */
+
+      codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr53:
+    {	/* assignment :  bool_objvar '=' boolexp */
+
+      codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr54:
+    {	/* assignment :  user_objvar '=' userexp */
+
+      if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr55:
+    {	/* assignment :  obj_objvar '=' objexp */
+
+      if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr56:
+    {	/* assignment :  num_array_var '=' expression */
+
+      codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr57:
+    {	/* assignment :  bool_array_var '=' boolexp */
+
+      codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr58:
+    {	/* assignment :  user_array_var '=' userexp */
+
+      if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr59:
+    {	/* assignment :  obj_array_var '=' objexp */
+
+      if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type, yypvt[0].cblock->type))
+      {
+        scr_error("User type mismatch for assignment");
+        YYABORT;
+      }
+      codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr60:
+    {	/* func_call :  NUM_FUNC '(' param_list ')' */
+
+      DBP0("[compile] NUM_FUNC\n");
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr61:
+    {	/* func_call :  BOOL_FUNC '(' param_list ')' */
+
+      DBP0("[compile] BOOL_FUNC\n");
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr62:
+    {	/* func_call :  USER_FUNC '(' param_list ')' */
+
+      DBP0("[compile] USER_FUNC\n");
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr63:
+    {	/* func_call :  OBJ_FUNC '(' param_list ')' */
+
+      DBP0("[compile] OBJ_FUNC\n");
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr64:
+    {	/* func_call :  FUNC '(' param_list ')' */
+
+      DBP0("[compile] FUNC\n");
 
-case YYr98: {	/* boolexp :  boolexp _AND boolexp */
-
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_AND, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, FALSE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr99: {	/* boolexp :  boolexp _OR boolexp */
+    case YYr65:
+    {	/* param_list :  */
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_OR, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      ALLOC_PBLOCK(psCurrPBlock, sizeof(UDWORD), 1);
+      psCurrPBlock->size = 0;
+      psCurrPBlock->numParams = 0;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-case YYr100: {	/* boolexp :  boolexp BOOLEQUAL boolexp */
+    case YYr66:
+    {	/* param_list :  parameter */
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      DBP0("[compile] parameter\n");
+      yyval.pblock = yypvt[0].pblock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr67:
+    {	/* param_list :  param_list ',' parameter */
 
-case YYr101: {	/* boolexp :  boolexp NOTEQUAL boolexp */
+      DBP0("[compile] param_list , parameter\n");
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      ALLOC_PBLOCK(psCurrPBlock, yypvt[-2].pblock->size + yypvt[0].pblock->size,
+                   yypvt[-2].pblock->numParams + yypvt[0].pblock->numParams);
+      ip = psCurrPBlock->pCode;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      PUT_BLOCK(ip, yypvt[-2].pblock);
+      PUT_BLOCK(ip, yypvt[0].pblock);
 
-case YYr102: {	/* boolexp :  _NOT boolexp */
+      memcpy(psCurrPBlock->aParams, yypvt[-2].pblock->aParams, yypvt[-2].pblock->numParams * sizeof(INTERP_TYPE));
+      memcpy(psCurrPBlock->aParams + yypvt[-2].pblock->numParams, yypvt[0].pblock->aParams,
+             yypvt[0].pblock->numParams * sizeof(INTERP_TYPE));
 
-					ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
-					ip = psCurrBlock->pCode;
+      FREE_PBLOCK(yypvt[-2].pblock);
+      FREE_PBLOCK(yypvt[0].pblock);
 
-					
-					PUT_BLOCK(ip, yypvt[0].cblock);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					PUT_PKOPCODE(ip, OP_UNARYOP, OP_NOT);
+    case YYr68:
+    {	/* parameter :  expression */
 
-					
-					FREE_BLOCK(yypvt[0].cblock);
+      codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_INT, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-case YYr103: {	/* boolexp :  '(' boolexp ')' */
+    case YYr69:
+    {	/* parameter :  boolexp */
 
-					
-					yyval.cblock = yypvt[-1].cblock;
-				
-} break;
-
-case YYr104: {	/* boolexp :  BOOL_FUNC '(' param_list ')' */
+      codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_BOOL, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr70:
+    {	/* parameter :  userexp */
 
-case YYr105: {	/* boolexp :  BOOL_VAR */
+      codeRet = scriptCodeParameter(yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr71:
+    {	/* parameter :  objexp */
 
-case YYr106: {	/* boolexp :  BOOL_CONSTANT */
+      codeRet = scriptCodeParameter(yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr72:
+    {	/* parameter :  var_ref */
 
-case YYr107: {	/* boolexp :  bool_objvar */
+      yyval.pblock = yypvt[0].pblock;
+    }
+    break;
 
-					codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr108: {	/* boolexp :  bool_array_var */
-
-					codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr73:
+    {	/* var_ref :  REF NUM_VAR */
 
-case YYr109: {	/* boolexp :  BOOLEAN */
-
-					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
-					ip = psCurrBlock->pCode;
-
-					
-					PUT_PKOPCODE(ip, OP_PUSH, VAL_BOOL);
-					PUT_DATA(ip, yypvt[0].bval);
-
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
-
-case YYr110: {	/* boolexp :  expression BOOLEQUAL expression */
+      codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr74:
+    {	/* var_ref :  REF BOOL_VAR */
 
-case YYr111: {	/* boolexp :  userexp BOOLEQUAL userexp */
+      codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					if (!interpCheckEquiv(yypvt[-2].cblock->type,yypvt[0].cblock->type))
-					{
-						scr_error("Type mismatch for equality");
-						YYABORT;
-					}
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr75:
+    {	/* var_ref :  REF VAR */
 
-case YYr112: {	/* boolexp :  objexp BOOLEQUAL objexp */
+      codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					if (!interpCheckEquiv(yypvt[-2].cblock->type,yypvt[0].cblock->type))
-					{
-						scr_error("Type mismatch for equality");
-						YYABORT;
-					}
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr76:
+    {	/* var_ref :  REF OBJ_VAR */
 
-case YYr113: {	/* boolexp :  expression NOTEQUAL expression */
+      codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.pblock = psCurrPBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr77:
+    {	/* conditional :  cond_clause_list */
 
-case YYr114: {	/* boolexp :  userexp NOTEQUAL userexp */
+      codeRet = scriptCodeConditional(yypvt[0].condBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					if (!interpCheckEquiv(yypvt[-2].cblock->type,yypvt[0].cblock->type))
-					{
-						scr_error("Type mismatch for inequality");
-						YYABORT;
-					}
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr78:
+    {	/* conditional :  cond_clause_list ELSE terminal_cond */
 
-case YYr115: {	/* boolexp :  objexp NOTEQUAL objexp */
+      ALLOC_CONDBLOCK(psCondBlock, yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
+                      yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
+      ALLOC_DEBUG(psCondBlock, yypvt[-2].condBlock->debugEntries + yypvt[0].condBlock->debugEntries);
+      ip = psCondBlock->pCode;
 
-					if (!interpCheckEquiv(yypvt[-2].cblock->type,yypvt[0].cblock->type))
-					{
-						scr_error("Type mismatch for inequality");
-						YYABORT;
-					}
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      PUT_BLOCK(ip, yypvt[-2].condBlock);
+      PUT_BLOCK(ip, yypvt[0].condBlock);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
+      psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets;
 
-case YYr116: {	/* boolexp :  expression LESSEQUAL expression */
+      PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
+      APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESSEQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      FREE_DEBUG(yypvt[-2].condBlock);
+      FREE_DEBUG(yypvt[0].condBlock);
+      FREE_CONDBLOCK(yypvt[-2].condBlock);
+      FREE_CONDBLOCK(yypvt[0].condBlock);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      codeRet = scriptCodeConditional(psCondBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-case YYr117: {	/* boolexp :  expression GREATEQUAL expression */
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATEREQUAL, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+    case YYr79:
+    {	/* cond_clause_list :  cond_clause */
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.condBlock = yypvt[0].condBlock;
+    }
+    break;
 
-case YYr118: {	/* boolexp :  expression GREATER expression */
+    case YYr80:
+    {	/* cond_clause_list :  cond_clause_list ELSE cond_clause */
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATER, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      ALLOC_CONDBLOCK(psCondBlock, yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
+                      yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
+      ALLOC_DEBUG(psCondBlock, yypvt[-2].condBlock->debugEntries + yypvt[0].condBlock->debugEntries);
+      ip = psCondBlock->pCode;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      PUT_BLOCK(ip, yypvt[-2].condBlock);
+      PUT_BLOCK(ip, yypvt[0].condBlock);
 
-case YYr119: {	/* boolexp :  expression LESS expression */
+      memcpy(psCondBlock->aOffsets, yypvt[-2].condBlock->aOffsets, yypvt[-2].condBlock->numOffsets * sizeof(SDWORD));
+      psCondBlock->aOffsets[yypvt[-2].condBlock->numOffsets] = yypvt[0].condBlock->aOffsets[0] + yypvt[-2].condBlock->size / sizeof(
+        UDWORD);
+      psCondBlock->numOffsets = yypvt[-2].condBlock->numOffsets + 1;
 
-					codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESS, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      PUT_DEBUG(psCondBlock, yypvt[-2].condBlock);
+      APPEND_DEBUG(psCondBlock, yypvt[-2].condBlock->size / sizeof(UDWORD), yypvt[0].condBlock);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      FREE_DEBUG(yypvt[-2].condBlock);
+      FREE_DEBUG(yypvt[0].condBlock);
+      FREE_CONDBLOCK(yypvt[-2].condBlock);
+      FREE_CONDBLOCK(yypvt[0].condBlock);
 
-case YYr120: {	/* userexp :  VAR */
+      yyval.condBlock = psCondBlock;
+    }
+    break;
 
-					codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+    case YYr81:
+    {	/* terminal_cond :  '{' statement_list '}' */
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      ALLOC_CONDBLOCK(psCondBlock, 1, yypvt[-1].cblock->size);
+      ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries);
+      ip = psCondBlock->pCode;
 
-case YYr121: {	/* userexp :  USER_CONSTANT */
+      PUT_DEBUG(psCondBlock, yypvt[-1].cblock);
 
-					codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.condBlock = psCondBlock;
+    }
+    break;
 
-case YYr122: {	/* userexp :  user_objvar */
+    case YYr82:
+    {	/* cond_clause :  IF '(' boolexp ')' */
 
-					codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      STRING* pDummy;
 
-case YYr123: {	/* userexp :  user_array_var */
+      scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+    }
+    break;
 
-					codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+    case YYr83:
+    {	/* cond_clause :  IF '(' boolexp ')' $82 '{' statement_list '}' */
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      ALLOC_CONDBLOCK(psCondBlock, 1, yypvt[-5].cblock->size + yypvt[-1].cblock->size + sizeof(OPCODE)*2);
+      ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries + 1);
+      ip = psCondBlock->pCode;
 
-case YYr124: {	/* userexp :  USER_FUNC '(' param_list ')' */
+      PUT_BLOCK(ip, yypvt[-5].cblock);
+      FREE_BLOCK(yypvt[-5].cblock);
 
-					
-					codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      if (genDebugInfo)
+      {
+        psCondBlock->debugEntries = 1;
+        psCondBlock->psDebug->line = debugLine;
+        psCondBlock->psDebug->offset = 0;
+        APPEND_DEBUG(psCondBlock, ip - psCondBlock->pCode, yypvt[-1].cblock);
+      }
 
-case YYr125: {	/* userexp :  TRIG_SYM */
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
 
-					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
-					ip = psCurrBlock->pCode;
+      psCondBlock->aOffsets[0] = ip - psCondBlock->pCode;
 
-					
-					PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
-					PUT_DATA(ip, yypvt[0].tSymbol->index);
+      PUT_PKOPCODE(ip, OP_JUMP, 0);
 
-					psCurrBlock->type = VAL_TRIGGER;
+      yyval.condBlock = psCondBlock;
+    }
+    break;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+    case YYr84:
+    {	/* loop :  WHILE '(' boolexp ')' */
 
-case YYr126: {	/* userexp :  INACTIVE */
+      STRING* pDummy;
 
-					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
-					ip = psCurrBlock->pCode;
+      scriptGetErrorData((SDWORD*)&debugLine, &pDummy);
+    }
+    break;
 
-					
-					PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
-					PUT_DATA(ip, -1);
+    case YYr85:
+    {	/* loop :  WHILE '(' boolexp ')' $84 '{' statement_list '}' */
 
-					psCurrBlock->type = VAL_TRIGGER;
+      ALLOC_BLOCK(psCurrBlock, yypvt[-5].cblock->size + yypvt[-1].cblock->size + sizeof(OPCODE) * 2);
+      ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries + 1);
+      ip = psCurrBlock->pCode;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      PUT_BLOCK(ip, yypvt[-5].cblock);
+      FREE_BLOCK(yypvt[-5].cblock);
 
-case YYr127: {	/* userexp :  EVENT_SYM */
+      PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
 
-					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
-					ip = psCurrBlock->pCode;
+      if (genDebugInfo)
+      {
+        psCurrBlock->debugEntries = 1;
+        psCurrBlock->psDebug->line = debugLine;
+        psCurrBlock->psDebug->offset = 0;
+        APPEND_DEBUG(psCurrBlock, ip - psCurrBlock->pCode, yypvt[-1].cblock);
+      }
 
-					
-					PUT_PKOPCODE(ip, OP_PUSH, VAL_EVENT);
-					PUT_DATA(ip, yypvt[0].eSymbol->index);
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      FREE_DEBUG(yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
 
-					psCurrBlock->type = VAL_EVENT;
+      PUT_PKOPCODE(ip, OP_JUMP, (SWORD)( -(SWORD)(psCurrBlock->size / sizeof(UDWORD)) + 1));
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr128: {	/* objexp :  OBJ_VAR */
+    case YYr86:
+    {	/* expression :  expression '+' expression */
 
-					codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_ADD, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr129: {	/* objexp :  OBJ_CONSTANT */
+    case YYr87:
+    {	/* expression :  expression '-' expression */
 
-					codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_SUB, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr130: {	/* objexp :  OBJ_FUNC '(' param_list ')' */
+    case YYr88:
+    {	/* expression :  expression '*' expression */
 
-					
-					codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_MUL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr131: {	/* objexp :  obj_objvar */
+    case YYr89:
+    {	/* expression :  expression '/' expression */
 
-					codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_DIV, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr132: {	/* objexp :  obj_array_var */
+    case YYr90:
+    {	/* expression :  '-' expression */
 
-					codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
-					CHECK_CODE_ERROR(codeRet);
+      ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
+      ip = psCurrBlock->pCode;
 
-					
-					yyval.cblock = psCurrBlock;
-				
-} break;
+      PUT_BLOCK(ip, yypvt[0].cblock);
 
-case YYr133: {	/* objexp_dot :  objexp '.' */
+      PUT_PKOPCODE(ip, OP_UNARYOP, OP_NEG);
 
-					// Store the object type for the variable lookup
-					objVarContext = yypvt[-1].cblock->type;
-				
-} break;
+      FREE_BLOCK(yypvt[0].cblock);
 
-case YYr134: {	/* num_objvar :  objexp_dot NUM_OBJVAR */
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
-					CHECK_CODE_ERROR(codeRet);
+    case YYr91:
+    {	/* expression :  '(' expression ')' */
 
-					// reset the object type
-					objVarContext = 0;
+      yyval.cblock = yypvt[-1].cblock;
+    }
+    break;
 
-					
-					yyval.objVarBlock = psObjVarBlock;
-				
-} break;
+    case YYr92:
+    {	/* expression :  NUM_FUNC '(' param_list ')' */
 
-case YYr135: {	/* bool_objvar :  objexp_dot BOOL_OBJVAR */
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
-					CHECK_CODE_ERROR(codeRet);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					// reset the object type
-					objVarContext = 0;
+    case YYr93:
+    {	/* expression :  NUM_VAR */
 
-					
-					yyval.objVarBlock = psObjVarBlock;
-				
-} break;
+      codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-case YYr136: {	/* user_objvar :  objexp_dot USER_OBJVAR */
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
-					CHECK_CODE_ERROR(codeRet);
+    case YYr94:
+    {	/* expression :  NUM_CONSTANT */
 
-					// reset the object type
-					objVarContext = 0;
+      codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					
-					yyval.objVarBlock = psObjVarBlock;
-				
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr137: {	/* obj_objvar :  objexp_dot OBJ_OBJVAR */
+    case YYr95:
+    {	/* expression :  num_objvar */
 
-					codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
-					CHECK_CODE_ERROR(codeRet);
+      codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-					// reset the object type
-					objVarContext = 0;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-					
-					yyval.objVarBlock = psObjVarBlock;
-				
-} break;
+    case YYr96:
+    {	/* expression :  num_array_var */
 
-case YYr138: {	/* array_index :  '[' expression ']' */
+      codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-						ALLOC_ARRAYBLOCK(psCurrArrayBlock, yypvt[-1].cblock->size, NULL);
-						ip = psCurrArrayBlock->pCode;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-						
-						PUT_BLOCK(ip, yypvt[-1].cblock);
-						FREE_BLOCK(yypvt[-1].cblock);
+    case YYr97:
+    {	/* expression :  INTEGER */
 
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+      ip = psCurrBlock->pCode;
 
-case YYr139: {	/* array_index_list :  array_index */
+      PUT_PKOPCODE(ip, OP_PUSH, VAL_INT);
+      PUT_DATA(ip, yypvt[0].ival);
 
-						yyval.arrayBlock = yypvt[0].arrayBlock;
-					
-} break;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-case YYr140: {	/* array_index_list :  array_index_list '[' expression ']' */
+    case YYr98:
+    {	/* boolexp :  boolexp _AND boolexp */
 
-						ALLOC_ARRAYBLOCK(psCurrArrayBlock, yypvt[-3].arrayBlock->size + yypvt[-1].cblock->size, NULL);
-						ip = psCurrArrayBlock->pCode;
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_AND, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-						
-						psCurrArrayBlock->dimensions = yypvt[-3].arrayBlock->dimensions + 1;
-						PUT_BLOCK(ip, yypvt[-3].arrayBlock);
-						PUT_BLOCK(ip, yypvt[-1].cblock);
-						FREE_ARRAYBLOCK(yypvt[-3].arrayBlock);
-						FREE_ARRAYBLOCK(yypvt[-1].cblock);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
+    case YYr99:
+    {	/* boolexp :  boolexp _OR boolexp */
 
-case YYr141: {	/* num_array_var :  NUM_ARRAY array_index_list */
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_OR, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-						codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
-						CHECK_CODE_ERROR(codeRet);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-						
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
+    case YYr100:
+    {	/* boolexp :  boolexp BOOLEQUAL boolexp */
 
-case YYr142: {	/* bool_array_var :  BOOL_ARRAY array_index_list */
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-						codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
-						CHECK_CODE_ERROR(codeRet);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-						
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
+    case YYr101:
+    {	/* boolexp :  boolexp NOTEQUAL boolexp */
 
-case YYr143: {	/* obj_array_var :  OBJ_ARRAY array_index_list */
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
 
-						codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
-						CHECK_CODE_ERROR(codeRet);
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-						
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
+    case YYr102:
+    {	/* boolexp :  _NOT boolexp */
 
-case YYr144: {	/* user_array_var :  VAR_ARRAY array_index_list */
+      ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
+      ip = psCurrBlock->pCode;
 
-						codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
-						CHECK_CODE_ERROR(codeRet);
+      PUT_BLOCK(ip, yypvt[0].cblock);
 
-						
-						yyval.arrayBlock = psCurrArrayBlock;
-					
-} break;
-	case YYrACCEPT:
-		YYACCEPT;
-	case YYrERROR:
-		goto yyError;
-	}
+      PUT_PKOPCODE(ip, OP_UNARYOP, OP_NOT);
 
-	/*
-	 *	Look up next state in goto table.
-	 */
+      FREE_BLOCK(yypvt[0].cblock);
 
-	yyp = &yygo[yypgo[yyi]];
-	yyq = yyp++;
-	yyi = *yyps;
-	while (yyi < *yyp++)
-		;
+      yyval.cblock = psCurrBlock;
+    }
+    break;
 
-	yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
+    case YYr103:
+    {	/* boolexp :  '(' boolexp ')' */
+
+      yyval.cblock = yypvt[-1].cblock;
+    }
+    break;
+
+    case YYr104:
+    {	/* boolexp :  BOOL_FUNC '(' param_list ')' */
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr105:
+    {	/* boolexp :  BOOL_VAR */
+
+      codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr106:
+    {	/* boolexp :  BOOL_CONSTANT */
+
+      codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr107:
+    {	/* boolexp :  bool_objvar */
+
+      codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr108:
+    {	/* boolexp :  bool_array_var */
+
+      codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr109:
+    {	/* boolexp :  BOOLEAN */
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+      ip = psCurrBlock->pCode;
+
+      PUT_PKOPCODE(ip, OP_PUSH, VAL_BOOL);
+      PUT_DATA(ip, yypvt[0].bval);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr110:
+    {	/* boolexp :  expression BOOLEQUAL expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr111:
+    {	/* boolexp :  userexp BOOLEQUAL userexp */
+
+      if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
+      {
+        scr_error("Type mismatch for equality");
+        YYABORT;
+      }
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr112:
+    {	/* boolexp :  objexp BOOLEQUAL objexp */
+
+      if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
+      {
+        scr_error("Type mismatch for equality");
+        YYABORT;
+      }
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr113:
+    {	/* boolexp :  expression NOTEQUAL expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr114:
+    {	/* boolexp :  userexp NOTEQUAL userexp */
+
+      if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
+      {
+        scr_error("Type mismatch for inequality");
+        YYABORT;
+      }
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr115:
+    {	/* boolexp :  objexp NOTEQUAL objexp */
+
+      if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
+      {
+        scr_error("Type mismatch for inequality");
+        YYABORT;
+      }
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr116:
+    {	/* boolexp :  expression LESSEQUAL expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESSEQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr117:
+    {	/* boolexp :  expression GREATEQUAL expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATEREQUAL, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr118:
+    {	/* boolexp :  expression GREATER expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATER, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr119:
+    {	/* boolexp :  expression LESS expression */
+
+      codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESS, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr120:
+    {	/* userexp :  VAR */
+
+      codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr121:
+    {	/* userexp :  USER_CONSTANT */
+
+      codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr122:
+    {	/* userexp :  user_objvar */
+
+      codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr123:
+    {	/* userexp :  user_array_var */
+
+      codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr124:
+    {	/* userexp :  USER_FUNC '(' param_list ')' */
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr125:
+    {	/* userexp :  TRIG_SYM */
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+      ip = psCurrBlock->pCode;
+
+      PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
+      PUT_DATA(ip, yypvt[0].tSymbol->index);
+
+      psCurrBlock->type = VAL_TRIGGER;
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr126:
+    {	/* userexp :  INACTIVE */
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+      ip = psCurrBlock->pCode;
+
+      PUT_PKOPCODE(ip, OP_PUSH, VAL_TRIGGER);
+      PUT_DATA(ip, -1);
+
+      psCurrBlock->type = VAL_TRIGGER;
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr127:
+    {	/* userexp :  EVENT_SYM */
+
+      ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
+      ip = psCurrBlock->pCode;
+
+      PUT_PKOPCODE(ip, OP_PUSH, VAL_EVENT);
+      PUT_DATA(ip, yypvt[0].eSymbol->index);
+
+      psCurrBlock->type = VAL_EVENT;
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr128:
+    {	/* objexp :  OBJ_VAR */
+
+      codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr129:
+    {	/* objexp :  OBJ_CONSTANT */
+
+      codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr130:
+    {	/* objexp :  OBJ_FUNC '(' param_list ')' */
+
+      codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr131:
+    {	/* objexp :  obj_objvar */
+
+      codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr132:
+    {	/* objexp :  obj_array_var */
+
+      codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.cblock = psCurrBlock;
+    }
+    break;
+
+    case YYr133:
+    {	/* objexp_dot :  objexp '.' */
+
+      // Store the object type for the variable lookup
+      objVarContext = yypvt[-1].cblock->type;
+    }
+    break;
+
+    case YYr134:
+    {	/* num_objvar :  objexp_dot NUM_OBJVAR */
+
+      codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      // reset the object type
+      objVarContext = 0;
+
+      yyval.objVarBlock = psObjVarBlock;
+    }
+    break;
+
+    case YYr135:
+    {	/* bool_objvar :  objexp_dot BOOL_OBJVAR */
+
+      codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      // reset the object type
+      objVarContext = 0;
+
+      yyval.objVarBlock = psObjVarBlock;
+    }
+    break;
+
+    case YYr136:
+    {	/* user_objvar :  objexp_dot USER_OBJVAR */
+
+      codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      // reset the object type
+      objVarContext = 0;
+
+      yyval.objVarBlock = psObjVarBlock;
+    }
+    break;
+
+    case YYr137:
+    {	/* obj_objvar :  objexp_dot OBJ_OBJVAR */
+
+      codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      // reset the object type
+      objVarContext = 0;
+
+      yyval.objVarBlock = psObjVarBlock;
+    }
+    break;
+
+    case YYr138:
+    {	/* array_index :  '[' expression ']' */
+
+      ALLOC_ARRAYBLOCK(psCurrArrayBlock, yypvt[-1].cblock->size, NULL);
+      ip = psCurrArrayBlock->pCode;
+
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      FREE_BLOCK(yypvt[-1].cblock);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+
+    case YYr139:
+    {	/* array_index_list :  array_index */
+
+      yyval.arrayBlock = yypvt[0].arrayBlock;
+    }
+    break;
+
+    case YYr140:
+    {	/* array_index_list :  array_index_list '[' expression ']' */
+
+      ALLOC_ARRAYBLOCK(psCurrArrayBlock, yypvt[-3].arrayBlock->size + yypvt[-1].cblock->size, NULL);
+      ip = psCurrArrayBlock->pCode;
+
+      psCurrArrayBlock->dimensions = yypvt[-3].arrayBlock->dimensions + 1;
+      PUT_BLOCK(ip, yypvt[-3].arrayBlock);
+      PUT_BLOCK(ip, yypvt[-1].cblock);
+      FREE_ARRAYBLOCK(yypvt[-3].arrayBlock);
+      FREE_ARRAYBLOCK(yypvt[-1].cblock);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+
+    case YYr141:
+    {	/* num_array_var :  NUM_ARRAY array_index_list */
+
+      codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+
+    case YYr142:
+    {	/* bool_array_var :  BOOL_ARRAY array_index_list */
+
+      codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+
+    case YYr143:
+    {	/* obj_array_var :  OBJ_ARRAY array_index_list */
+
+      codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+
+    case YYr144:
+    {	/* user_array_var :  VAR_ARRAY array_index_list */
+
+      codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
+      CHECK_CODE_ERROR(codeRet);
+
+      yyval.arrayBlock = psCurrArrayBlock;
+    }
+    break;
+    case YYrACCEPT: YYACCEPT;
+    case YYrERROR:
+      goto yyError;
+  }
+
+  /*
+   *	Look up next state in goto table.
+   */
+
+  yyp = &yygo[yypgo[yyi]];
+  yyq = yyp++;
+  yyi = *yyps;
+  while (yyi < *yyp++);
+
+  yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
 #if YYDEBUG
 	if (scr_debug)
 		YY_TRACE(yyShowGoto)
 #endif
-	goto yyStack;
+  goto yyStack;
 
-yyerrlabel:	;		/* come here from YYERROR	*/
-/*
-#pragma used yyerrlabel
- */
-	yyerrflag = 1;
-	if (yyi == YYrERROR) {
-		yyps--;
-		yypv--;
+yyerrlabel: ;		/* come here from YYERROR	*/
+  /*
+  #pragma used yyerrlabel
+   */
+  yyerrflag = 1;
+  if (yyi == YYrERROR)
+  {
+    yyps--;
+    yypv--;
 #if YYDEBUG
 		yytp--;
 #endif
-	}
+  }
 
 yyError:
-	switch (yyerrflag) {
+  switch (yyerrflag)
+  {
+    case 0:		/* new error */
+      yynerrs++;
+      yyi = scr_char;
+      scr_error(m_textmsg(4969, "Syntax error", "E"));
+      if (yyi != scr_char)
+      {
+        /* user has changed the current token */
+        /* try again */
+        yyerrflag++;	/* avoid loops */
+        goto yyEncore;
+      }
 
-	case 0:		/* new error */
-		yynerrs++;
-		yyi = scr_char;
-		scr_error(m_textmsg(4969, "Syntax error", "E"));
-		if (yyi != scr_char) {
-			/* user has changed the current token */
-			/* try again */
-			yyerrflag++;	/* avoid loops */
-			goto yyEncore;
-		}
+    case 1:		/* partially recovered */
+    case 2:
+      yyerrflag = 3;	/* need 3 valid shifts to recover */
 
-	case 1:		/* partially recovered */
-	case 2:
-		yyerrflag = 3;	/* need 3 valid shifts to recover */
-			
-		/*
-		 *	Pop states, looking for a
-		 *	shift on `error'.
-		 */
+      /*
+       *	Pop states, looking for a
+       *	shift on `error'.
+       */
 
-		for ( ; yyps > yys; yyps--, yypv--
+      for (; yyps > yys; yyps--, yypv--
 #if YYDEBUG
 					, yytp--
 #endif
-		) {
+      )
+      {
 #ifdef YACC_WINDOWS
 			if (*yyps >= Sizeof_yypact)
 #else /* YACC_WINDOWS */
-			if (*yyps >= sizeof yypact/sizeof yypact[0])
+        if (*yyps >= sizeof yypact / sizeof yypact[0])
 #endif /* YACC_WINDOWS */
-				continue;
-			yyp = &yyact[yypact[*yyps]];
-			yyq = yyp;
-			do {
-				if (YYERRCODE == *yyp) {
-					yyp++;
-					yystate = yyneg(YYQYYP);
-					goto yyStack;
-				}
-			} while (*yyp++ > YYTOKEN_BASE);
-		
-			/* no shift in this state */
+          continue;
+        yyp = &yyact[yypact[*yyps]];
+        yyq = yyp;
+        do
+        {
+          if (YYERRCODE == *yyp)
+          {
+            yyp++;
+            yystate = yyneg(YYQYYP);
+            goto yyStack;
+          }
+        }
+        while (*yyp++ > YYTOKEN_BASE);
+
+        /* no shift in this state */
 #if YYDEBUG
 			if (scr_debug && yyps > yys+1)
 				YY_TRACE(yyShowErrRecovery)
 #endif
-			/* pop stacks; try again */
-		}
-		/* no shift on error - abort */
-		break;
+        /* pop stacks; try again */
+      }
+      /* no shift on error - abort */
+      break;
 
-	case 3:
-		/*
-		 *	Erroneous token after
-		 *	an error - discard it.
-		 */
+    case 3:
+      /*
+       *	Erroneous token after
+       *	an error - discard it.
+       */
 
-		if (scr_char == 0)  /* but not EOF */
-			break;
+      if (scr_char == 0)  /* but not EOF */
+        break;
 #if YYDEBUG
 		if (scr_debug)
 			YY_TRACE(yyShowErrDiscard)
 #endif
-		yyclearin;
-		goto yyEncore;	/* try again in same state */
-	}
-	YYABORT;
+      yyclearin;
+      goto yyEncore;	/* try again in same state */
+  }
+  YYABORT;
 
 #ifdef YYALLOC
 yyReturn:
@@ -5476,7 +7103,6 @@ yyReturn:
 #endif
 }
 
-		
 #if YYDEBUG
 /*
  * Return type of token

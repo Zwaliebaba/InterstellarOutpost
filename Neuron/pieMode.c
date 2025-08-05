@@ -79,7 +79,7 @@ BOOL pie_Initialise(const SDWORD mode)
   else
   {
     iV_ShutDown();
-    DBERROR(("Initialise videomode failed"));
+    Fatal("Initialise videomode failed");
     return FALSE;
   }
   return TRUE;
@@ -115,8 +115,6 @@ void pie_ScreenFlip(const CLEAR_MODE clearMode)
   }
 }
 
-/***************************************************************************/
-
 void pie_Clear(const UDWORD colour)
 {
 #ifndef PIEPSX    // Arse	
@@ -132,8 +130,6 @@ void pie_Clear(const UDWORD colour)
   }
 #endif
 }
-
-/***************************************************************************/
 
 void pie_GlobalRenderBegin(void)
 {
@@ -167,7 +163,6 @@ void pie_GlobalRenderEnd(BOOL bForceClearToBlack)
   }
 }
 
-/***************************************************************************/
 UDWORD pie_GetResScalingFactor(void)
 {
   //n.b. resolution width implies resolution height...!
@@ -193,13 +188,12 @@ UDWORD pie_GetResScalingFactor(void)
     case 1280:
       return (200);
       break;
-    default: ASSERT((FALSE,"Unsupported resolution"));
+    default: ASSERT_TEXT(FALSE, "Unsupported resolution");
       return (100);		// default to 640
       break;
   }
 }
 
-/***************************************************************************/
 void pie_LocalRenderBegin(void)
 {
   switch (pie_GetRenderEngine())

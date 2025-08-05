@@ -1,7 +1,8 @@
 #include "pch.h"
 #include "AStar.h"
 #include "FPath.h"
-#include "Frame.h"
+
+
 #include "Map.h"
 #include "RayCast.h"
 
@@ -11,24 +12,24 @@
 // unordered list - 2
 #define OPEN_LIST		2
 
-SDWORD	firstHit, secondHit;
-SDWORD	astarInner,astarOuter, astarRemove;
+SDWORD firstHit, secondHit;
+SDWORD astarInner, astarOuter, astarRemove;
 
 // The structure to store a node of the route
 typedef struct _fp_node
 {
-	SWORD	x,y;		// map coords
-	SWORD	dist, est;	// distance so far and estimate to end
-	SWORD	type;		// open or closed node
+  SWORD x, y;		// map coords
+  SWORD dist, est;	// distance so far and estimate to end
+  SWORD type;		// open or closed node
 
 #if OPEN_LIST == 0
 	struct _fp_node *psLeft, *psRight;	// Open list pointer
 #else
-	struct _fp_node *psOpen;
+  struct _fp_node* psOpen;
 #endif
-	struct _fp_node	*psRoute;	// Previous point in the route
+  struct _fp_node* psRoute;	// Previous point in the route
 
-	struct _fp_node *psNext;
+  struct _fp_node* psNext;
 } FP_NODE;
 
 // types of node
@@ -36,7 +37,7 @@ typedef struct _fp_node
 #define NT_CLOSED	2
 
 // List of open nodes
-FP_NODE		*psOpen;
+FP_NODE* psOpen;
 
 // Size of closed hash table
 #ifdef _WIN32
@@ -46,10 +47,9 @@ FP_NODE		*psOpen;
 #define FPATH_TABLESIZE		4091
 #endif
 
-
 #if OPEN_LIST == 2
 // Hash table for closed nodes
-FP_NODE		**apsNodes=NULL;
+FP_NODE** apsNodes = NULL;
 #else
 // Hash table for closed nodes
 FP_NODE		**apsClosed;
@@ -58,8 +58,7 @@ FP_NODE		**apsOpen;
 #endif
 
 // object heap to store nodes
-OBJ_HEAP	*psFPNodeHeap;
-
+OBJ_HEAP* psFPNodeHeap;
 
 /*#define NUM_DIR		4
 // Convert a direction into an offset
@@ -75,53 +74,36 @@ static POINT aDirOffset[NUM_DIR] =
 #define NUM_DIR		8
 // Convert a direction into an offset
 // dir 0 => x = 0, y = -1
-static POINT aDirOffset[NUM_DIR] =
-{
-	 0, 1,
-	-1, 1,
-	-1, 0,
-	-1,-1,
-	 0,-1,
-	 1,-1,
-	 1, 0,
-	 1, 1,
-};
-
+static POINT aDirOffset[NUM_DIR] = {0, 1, -1, 1, -1, 0, -1, -1, 0, -1, 1, -1, 1, 0, 1, 1,};
 
 // reset the astar counters
 void astarResetCounters(void)
 {
-	astarInner = 0;
-	astarOuter = 0;
-	astarRemove = 0;
-}
-void ClearAstarNodes(void)
-{
-	assert(apsNodes);
-	memset(apsNodes, 0, sizeof(FP_NODE *) * FPATH_TABLESIZE);
+  astarInner = 0;
+  astarOuter = 0;
+  astarRemove = 0;
 }
 
-UDWORD GetApsNodesSize(void)
+void ClearAstarNodes(void)
 {
-	return(sizeof(FP_NODE *) * FPATH_TABLESIZE);
+  assert(apsNodes);
+  memset(apsNodes, 0, sizeof(FP_NODE*) * FPATH_TABLESIZE);
 }
+
+UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
 
 // Initialise the findpath routine
 BOOL astarInitialise(void)
 {
-	// Create the node heap
-	if (!HEAP_CREATE(&psFPNodeHeap, sizeof(FP_NODE), FPATH_NODEINIT, FPATH_NODEEXT))
-	{
-		return FALSE;
-	}
+  // Create the node heap
+  if (!HEAP_CREATE(&psFPNodeHeap, sizeof(FP_NODE), FPATH_NODEINIT, FPATH_NODEEXT))
+    return FALSE;
 
 #if OPEN_LIST == 2
-	apsNodes = MALLOC(sizeof(FP_NODE *) * FPATH_TABLESIZE);
-	if (!apsNodes)
-	{
-		return FALSE;
-	}
-	ClearAstarNodes();
+  apsNodes = MALLOC(sizeof(FP_NODE*) * FPATH_TABLESIZE);
+  if (!apsNodes)
+    return FALSE;
+  ClearAstarNodes();
 #else
 	// Create the two hash tables
 	apsOpen = MALLOC(sizeof(FP_NODE *) * FPATH_TABLESIZE);
@@ -138,16 +120,15 @@ BOOL astarInitialise(void)
 	memset(apsClosed, 0, sizeof(FP_NODE *) * FPATH_TABLESIZE);
 #endif
 
-	return TRUE;
+  return TRUE;
 }
-
 
 // Shutdown the findpath routine
 void fpathShutDown(void)
 {
-	HEAP_DESTROY(psFPNodeHeap);
+  HEAP_DESTROY(psFPNodeHeap);
 #if OPEN_LIST == 2
-	FREE(apsNodes);
+  FREE(apsNodes);
 #else
 	FREE(apsOpen);
 	FREE(apsClosed);
@@ -173,9 +154,8 @@ void fpathShutDown(void)
 #define	BITS_IN_int		32
 #define	THREE_QUARTERS	((UINT) ((BITS_IN_int * 3) / 4))
 #define	ONE_EIGHTH		((UINT) (BITS_IN_int / 8))
-#define	HIGH_BITS		( ~((UINT)(~0) >> ONE_EIGHTH ))      
+#define	HIGH_BITS		( ~((UINT)(~0) >> ONE_EIGHTH ))
 
-/***************************************************************************/
 /*
  * HashString
  *
@@ -186,56 +166,49 @@ void fpathShutDown(void)
  *
  * Hack to use coordinates instead of a string by John.
  */
-/***************************************************************************/
-SDWORD fpathHashFunc(SDWORD x, SDWORD y)
+
+SDWORD fpathHashFunc(const SDWORD x, const SDWORD y)
 {
-	UINT	iHashValue, i;
-  CHAR	aBuff[8];
+  UINT iHashValue, i;
+  CHAR aBuff[8];
 
-	memcpy(&aBuff[0], &x, 4);
-	memcpy(&aBuff[4], &y, 4);
-	CHAR* c = aBuff;
+  memcpy(&aBuff[0], &x, 4);
+  memcpy(&aBuff[4], &y, 4);
+  CHAR* c = aBuff;
 
-	for ( iHashValue=0; c < &aBuff[8]; ++c )
-	{
-		if (*c != 0)
-		{
-			iHashValue = ( iHashValue << ONE_EIGHTH ) + *c;
+  for (iHashValue = 0; c < &aBuff[8]; ++c)
+  {
+    if (*c != 0)
+    {
+      iHashValue = (iHashValue << ONE_EIGHTH) + *c;
 
-			if ( (i = iHashValue & HIGH_BITS) != 0 )
-			{
-				iHashValue = ( iHashValue ^ ( i >> THREE_QUARTERS ) ) &
-								~HIGH_BITS;
-			}
-		}
-	}
+      if ((i = iHashValue & HIGH_BITS) != 0) { iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS; }
+    }
+  }
 
-	iHashValue %= FPATH_TABLESIZE;
+  iHashValue %= FPATH_TABLESIZE;
 
-	return iHashValue;
+  return iHashValue;
 }
 
 // Add a node to the hash table
-void fpathHashAdd(FP_NODE *apsTable[], FP_NODE *psNode)
+void fpathHashAdd(FP_NODE* apsTable[], FP_NODE* psNode)
 {
   SDWORD index = fpathHashFunc(psNode->x, psNode->y);
 
-	psNode->psNext = apsTable[index];
-	apsTable[index] = psNode;
+  psNode->psNext = apsTable[index];
+  apsTable[index] = psNode;
 }
 
-
 // See if a node is in the hash table
-FP_NODE *fpathHashPresent(FP_NODE *apsTable[], SDWORD x, SDWORD y)
+FP_NODE* fpathHashPresent(FP_NODE* apsTable[], const SDWORD x, const SDWORD y)
 {
   SDWORD index = fpathHashFunc(x, y);
-	FP_NODE* psFound = apsTable[index];
-	while (psFound && !(psFound->x == x && psFound->y == y))
-	{
-		psFound = psFound->psNext;
-	}
+  FP_NODE* psFound = apsTable[index];
+  while (psFound && !(psFound->x == x && psFound->y == y))
+    psFound = psFound->psNext;
 
-	return psFound;
+  return psFound;
 }
 
 /*	FP_NODE		*psPrev, *psFound;
@@ -245,91 +218,77 @@ FP_NODE *fpathHashPresent(FP_NODE *apsTable[], SDWORD x, SDWORD y)
 	return psFound;
 }*/
 
-
 // Remove a node from the hash table
-FP_NODE *fpathHashRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y)
+FP_NODE* fpathHashRemove(FP_NODE* apsTable[], const SDWORD x, const SDWORD y)
 {
-  FP_NODE*psFound;
+  FP_NODE* psFound;
 
-	SDWORD index = fpathHashFunc(x, y);
-	if (apsTable[index] &&
-		apsTable[index]->x == x && apsTable[index]->y == y)
-	{
-		psFound = apsTable[index];
-		apsTable[index] = apsTable[index]->psNext;
-	}
-	else
-	{
-		FP_NODE* psPrev = NULL;
-		for(psFound = apsTable[index]; psFound; psFound = psFound->psNext)
-		{
-			if (psFound->x == x && psFound->y == y)
-			{
-				break;
-			}
-			psPrev = psFound;
-		}
-		if (psFound)
-		{
-			psPrev->psNext = psFound->psNext;
-		}
-	}
+  SDWORD index = fpathHashFunc(x, y);
+  if (apsTable[index] && apsTable[index]->x == x && apsTable[index]->y == y)
+  {
+    psFound = apsTable[index];
+    apsTable[index] = apsTable[index]->psNext;
+  }
+  else
+  {
+    FP_NODE* psPrev = NULL;
+    for (psFound = apsTable[index]; psFound; psFound = psFound->psNext)
+    {
+      if (psFound->x == x && psFound->y == y)
+        break;
+      psPrev = psFound;
+    }
+    if (psFound)
+      psPrev->psNext = psFound->psNext;
+  }
 
-	return psFound;
+  return psFound;
 }
 
 // Remove a node from the hash table
-FP_NODE *fpathHashCondRemove(FP_NODE *apsTable[], SDWORD x, SDWORD y, SDWORD dist)
+FP_NODE* fpathHashCondRemove(FP_NODE* apsTable[], const SDWORD x, const SDWORD y, const SDWORD dist)
 {
-  FP_NODE*psFound;
+  FP_NODE* psFound;
 
-	SDWORD index = fpathHashFunc(x, y);
-	if (apsTable[index] &&
-		apsTable[index]->x == x && apsTable[index]->y == y)
-	{
-		psFound = apsTable[index];
-		if (psFound->dist > dist)
-		{
-			apsTable[index] = apsTable[index]->psNext;
-		}
-		firstHit ++;
-	}
-	else
-	{
-		FP_NODE* psPrev = NULL;
-		for(psFound = apsTable[index]; psFound; psFound = psFound->psNext)
-		{
-			if (psFound->x == x && psFound->y == y)
-			{
-				break;
-			}
-			psPrev = psFound;
-		}
-		if (psFound && psFound->dist > dist)
-		{
-			psPrev->psNext = psFound->psNext;
-		}
-		secondHit ++;
-	}
+  SDWORD index = fpathHashFunc(x, y);
+  if (apsTable[index] && apsTable[index]->x == x && apsTable[index]->y == y)
+  {
+    psFound = apsTable[index];
+    if (psFound->dist > dist)
+      apsTable[index] = apsTable[index]->psNext;
+    firstHit++;
+  }
+  else
+  {
+    FP_NODE* psPrev = NULL;
+    for (psFound = apsTable[index]; psFound; psFound = psFound->psNext)
+    {
+      if (psFound->x == x && psFound->y == y)
+        break;
+      psPrev = psFound;
+    }
+    if (psFound && psFound->dist > dist)
+      psPrev->psNext = psFound->psNext;
+    secondHit++;
+  }
 
-	return psFound;
+  return psFound;
 }
-
 
 // Reset the hash tables
 void fpathHashReset(void)
 {
-  FP_NODE	*psNext;
+  FP_NODE* psNext;
 
-	for(SDWORD i = 0; i<FPATH_TABLESIZE; i++)
-	{
+  for (SDWORD i = 0; i < FPATH_TABLESIZE; i++)
+  {
 #if OPEN_LIST == 2
-		while (apsNodes[i])
-		{
-			psNext = apsNodes[i]->psNext;
-			HEAP_FREE(psFPNodeHeap, apsNodes[i]);
-			apsNodes[i] = psNext;
-		}
+    while (apsNodes[i])
+    {
+      psNext = apsNodes[i]->psNext;
+      HEAP_FREE(psFPNodeHeap, apsNodes[i]);
+      apsNodes[i] = psNext;
+    }
 #else
 		while (apsOpen[i])
 		{
@@ -344,49 +303,40 @@ void fpathHashReset(void)
 			apsClosed[i] = psNext;
 		}
 #endif
-	}
+  }
 
-	HEAP_RESET(psFPNodeHeap);
+  HEAP_RESET(psFPNodeHeap);
 }
-
 
 // Compare two nodes
-__inline SDWORD fpathCompare(FP_NODE *psFirst, FP_NODE *psSecond)
+__inline SDWORD fpathCompare(const FP_NODE* psFirst, const FP_NODE* psSecond)
 {
   SDWORD first = psFirst->dist + psFirst->est;
-	SDWORD second = psSecond->dist + psSecond->est;
-	if (first < second)
-	{
-		return -1;
-	}
-	else if (first > second)
-	{
-		return 1;
-	}
+  SDWORD second = psSecond->dist + psSecond->est;
+  if (first < second)
+    return -1;
+  if (first > second)
+    return 1;
 
-	// equal totals, give preference to node closer to target
-	if (psFirst->est < psSecond->est)
-	{
-		return -1;
-	}
-	else if (psFirst->est > psSecond->est)
-	{
-		return 1;
-	}
+  // equal totals, give preference to node closer to target
+  if (psFirst->est < psSecond->est)
+    return -1;
+  if (psFirst->est > psSecond->est)
+    return 1;
 
-	// exactly equal
-	return 0;
+  // exactly equal
+  return 0;
 }
-
 
 // make a 50/50 random choice
 static UWORD seed = 1234;
+
 BOOL fpathRandChoice(void)
 {
   UDWORD val = (seed * RAND_MULTI + RAND_INC) & RAND_MOD;
-	seed = (UWORD)val;
+  seed = (UWORD)val;
 
-	return val & 1;
+  return val & 1;
 }
 
 #if OPEN_LIST == 0
@@ -463,8 +413,8 @@ void fpathOpenRemove(FP_NODE *psNode)
 				psCurr = psCurr->psRight;
 			}
 		}
-		ASSERT((psCurr != NULL,
-			"fpathOpenRemove: couldn't find node"));
+		ASSERT_TEXT(psCurr != NULL,
+			"fpathOpenRemove: couldn't find node");
 	}
 
 	// Find the node to take the deleted nodes place in the tree
@@ -594,7 +544,7 @@ void fpathOpenAdd(FP_NODE *psNode)
 		// Add to start
 		psNode->psOpen = psOpen;
 		psOpen = psNode;
-		DBP1(("OpenAdd: start\n"));
+		DBP1("OpenAdd: start\n");
 	}
 	else
 	{
@@ -607,7 +557,7 @@ void fpathOpenAdd(FP_NODE *psNode)
 		}
 		psNode->psOpen = psCurr;
 		psPrev->psOpen = psNode;
-		DBP1(("OpenAdd: after %d,%d dist %d\n",
+		DBP1("OpenAdd: after %d,%d dist %d\n",
 			psPrev->x,psPrev->y, psPrev->dist));
 	}
 }
@@ -627,128 +577,114 @@ FP_NODE *fpathOpenGet(void)
 #elif OPEN_LIST == 2
 
 // Add a node to the open list
-void fpathOpenAdd(FP_NODE *psNode)
+void fpathOpenAdd(FP_NODE* psNode)
 {
-	psNode->psOpen = psOpen;
-	psOpen = psNode;
+  psNode->psOpen = psOpen;
+  psOpen = psNode;
 }
 
 // Get the nearest entry in the open list
-FP_NODE *fpathOpenGet(void)
+FP_NODE* fpathOpenGet(void)
 {
-	FP_NODE*psParent = NULL;
+  FP_NODE* psParent = NULL;
 
   if (psOpen == NULL)
-	{
-		return NULL;
-	}
+    return NULL;
 
-	// find the node with the lowest distance
-	FP_NODE* psPrev = NULL;
-	FP_NODE* psNode = psOpen;
-	for(FP_NODE* psCurr = psOpen; psCurr; psCurr = psCurr->psOpen)
-	{
-		SDWORD comp = fpathCompare(psCurr, psNode);
-		if (comp < 0 || (comp == 0 && fpathRandChoice()))
-		{
-			psParent = psPrev;
-			psNode = psCurr;
-		}
-		psPrev = psCurr;
-	}
+  // find the node with the lowest distance
+  FP_NODE* psPrev = NULL;
+  FP_NODE* psNode = psOpen;
+  for (FP_NODE* psCurr = psOpen; psCurr; psCurr = psCurr->psOpen)
+  {
+    SDWORD comp = fpathCompare(psCurr, psNode);
+    if (comp < 0 || (comp == 0 && fpathRandChoice()))
+    {
+      psParent = psPrev;
+      psNode = psCurr;
+    }
+    psPrev = psCurr;
+  }
 
-	// remove the node from the list
-	if (psNode == psOpen)
-	{
-		// node is at head of list
-		psOpen = psOpen->psOpen;
-	}
-	else
-	{
-		psParent->psOpen = psNode->psOpen;
-	}
+  // remove the node from the list
+  if (psNode == psOpen)
+  {
+    // node is at head of list
+    psOpen = psOpen->psOpen;
+  }
+  else
+    psParent->psOpen = psNode->psOpen;
 
-	return psNode;
+  return psNode;
 }
 
 #endif
 
 #if OPEN_LIST == 1 || OPEN_LIST == 2
 // Remove a node from the open list
-void fpathOpenRemove(FP_NODE *psNode)
+void fpathOpenRemove(const FP_NODE* psNode)
 {
-	FP_NODE		*psCurr;
+  FP_NODE* psCurr;
 
-	if (psOpen == NULL)
-	{
-		ASSERT((FALSE, "fpathOpenRemove: NULL list"));
-		return;
-	}
-	else if (psNode == psOpen)
-	{
-		// Remove from start
-		psOpen = psOpen->psOpen;
-	}
-	else
-	{
-		// remove from the middle
-		FP_NODE* psPrev = NULL;
-		for(psCurr = psOpen; psCurr && psCurr != psNode;
-			psCurr = psCurr->psOpen)
-		{
-			psPrev = psCurr;
-		}
-		if (psCurr)
-		{
-			psPrev->psOpen = psCurr->psOpen;
-		}
-		else
-		{
-			ASSERT((FALSE, "fpathOpenRemove: failed to find node"));
-			return;
-		}
-	}
+  if (psOpen == NULL)
+  {
+    Fatal("fpathOpenRemove: NULL list");
+    return;
+  }
+  if (psNode == psOpen)
+  {
+    // Remove from start
+    psOpen = psOpen->psOpen;
+  }
+  else
+  {
+    // remove from the middle
+    FP_NODE* psPrev = NULL;
+    for (psCurr = psOpen; psCurr && psCurr != psNode; psCurr = psCurr->psOpen)
+      psPrev = psCurr;
+    if (psCurr)
+      psPrev->psOpen = psCurr->psOpen;
+    else
+    {
+      Fatal("fpathOpenRemove: failed to find node");
+      return;
+    }
+  }
 }
 
 #endif
-
 
 // estimate the distance to the target point
-SDWORD fpathEstimate(SDWORD x, SDWORD y, SDWORD fx, SDWORD fy)
+SDWORD fpathEstimate(const SDWORD x, const SDWORD y, const SDWORD fx, const SDWORD fy)
 {
   SDWORD xdiff = x > fx ? x - fx : fx - x;
-	SDWORD ydiff = y > fy ? y - fy : fy - y;
+  SDWORD ydiff = y > fy ? y - fy : fy - y;
 
-	xdiff = xdiff * 10;
-	ydiff = ydiff * 10;
+  xdiff = xdiff * 10;
+  ydiff = ydiff * 10;
 
-	return xdiff > ydiff ? xdiff + ydiff/2 : xdiff/2 + ydiff;
+  return xdiff > ydiff ? xdiff + ydiff / 2 : xdiff / 2 + ydiff;
 }
-
 
 // Generate a new node
-FP_NODE *fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE *psRoute)
+FP_NODE* fpathNewNode(const SDWORD x, const SDWORD y, const SDWORD dist, FP_NODE* psRoute)
 {
-	FP_NODE	*psNode;
+  FP_NODE* psNode;
 
-	if (!HEAP_ALLOC(psFPNodeHeap, &psNode))
-	{
-		return NULL;
-	}
+  if (!HEAP_ALLOC(psFPNodeHeap, &psNode))
+    return NULL;
 
-	psNode->x = (SWORD)x;
-	psNode->y = (SWORD)y;
-	psNode->dist = (SWORD)dist;
-	psNode->psRoute = psRoute;
-	psNode->type = NT_OPEN;
+  psNode->x = (SWORD)x;
+  psNode->y = (SWORD)y;
+  psNode->dist = (SWORD)dist;
+  psNode->psRoute = psRoute;
+  psNode->type = NT_OPEN;
 
 #ifdef TEST_BED
-//	mapTile(x,y)->tileInfoBits |= HUG;
+  //	mapTile(x,y)->tileInfoBits |= HUG;
 #endif
 
-	return psNode;
+  return psNode;
 }
-
 
 // Compare a location with those in the hash table and return a new one
 // if necessary
@@ -785,86 +721,77 @@ FP_NODE *fpathNewNode(SDWORD x, SDWORD y, SDWORD dist, FP_NODE *psRoute)
 }*/
 
 // Variables for the callback
-static SDWORD	finalX,finalY, vectorX,vectorY;
-static BOOL		obstruction;
+static SDWORD finalX, finalY, vectorX, vectorY;
+static BOOL obstruction;
 
 // The visibility ray callback
-BOOL fpathVisCallback(SDWORD x, SDWORD y, SDWORD dist)
+BOOL fpathVisCallback(const SDWORD x, const SDWORD y, SDWORD dist)
 {
   dist = dist;
 
-	// See if this point is past the final point (dot product)
-	SDWORD vx = x - finalX;
-	SDWORD vy = y - finalY;
-	if (vx*vectorX + vy*vectorY <=0)
-	{
-		return FALSE;
-	}
+  // See if this point is past the final point (dot product)
+  SDWORD vx = x - finalX;
+  SDWORD vy = y - finalY;
+  if (vx * vectorX + vy * vectorY <= 0)
+    return FALSE;
 
-	if (fpathBlockingTile(x>>TILE_SHIFT,y>>TILE_SHIFT))
-	{
-		// found an obstruction
-		obstruction = TRUE;
-		return FALSE;
-	}
+  if (fpathBlockingTile(x >> TILE_SHIFT, y >> TILE_SHIFT))
+  {
+    // found an obstruction
+    obstruction = TRUE;
+    return FALSE;
+  }
 
-	return TRUE;
+  return TRUE;
 }
-
 
 // Check los between two tiles
-BOOL fpathTileLOS(SDWORD x1,SDWORD y1, SDWORD x2,SDWORD y2)
+BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
-	// convert to world coords
-	x1 = (x1 << TILE_SHIFT) + TILE_UNITS/2;
-	y1 = (y1 << TILE_SHIFT) + TILE_UNITS/2;
-	x2 = (x2 << TILE_SHIFT) + TILE_UNITS/2;
-	y2 = (y2 << TILE_SHIFT) + TILE_UNITS/2;
+  // convert to world coords
+  x1 = (x1 << TILE_SHIFT) + TILE_UNITS / 2;
+  y1 = (y1 << TILE_SHIFT) + TILE_UNITS / 2;
+  x2 = (x2 << TILE_SHIFT) + TILE_UNITS / 2;
+  y2 = (y2 << TILE_SHIFT) + TILE_UNITS / 2;
 
-	// Initialise the callback variables
-	finalX = x2;
-	finalY = y2;
-	vectorX = x1 - x2;
-	vectorY = y1 - y2;
-	obstruction = FALSE;
+  // Initialise the callback variables
+  finalX = x2;
+  finalY = y2;
+  vectorX = x1 - x2;
+  vectorY = y1 - y2;
+  obstruction = FALSE;
 
-	rayCast(x1,y1, rayPointsToAngle(x1,y1,x2,y2),
-			RAY_MAXLEN, fpathVisCallback);
+  rayCast(x1, y1, rayPointsToAngle(x1, y1, x2, y2), RAY_MAXLEN, fpathVisCallback);
 
-	return !obstruction;
+  return !obstruction;
 }
 
-
 // Optimise the route
-void fpathOptimise(FP_NODE *psRoute)
+void fpathOptimise(FP_NODE* psRoute)
 {
-  ASSERT((psRoute != NULL,
-		"fpathOptimise: NULL route pointer"));
+  ASSERT_TEXT(psRoute != NULL, "fpathOptimise: NULL route pointer");
 
-	FP_NODE* psCurr = psRoute;
-	do
-	{
-		// work down the route looking for a failed LOS
-		BOOL los = TRUE;
-		FP_NODE* psSearch = psCurr->psRoute;
-		while (psSearch)
-		{
-			FP_NODE* psTest = psSearch->psRoute;
-			if (psTest)
-			{
-				los = fpathTileLOS(psCurr->x,psCurr->y, psTest->x,psTest->y);
-			}
-			if (!los)
-			{
-				break;
-			}
-			psSearch = psTest;
-		}
+  FP_NODE* psCurr = psRoute;
+  do
+  {
+    // work down the route looking for a failed LOS
+    BOOL los = TRUE;
+    FP_NODE* psSearch = psCurr->psRoute;
+    while (psSearch)
+    {
+      FP_NODE* psTest = psSearch->psRoute;
+      if (psTest)
+        los = fpathTileLOS(psCurr->x, psCurr->y, psTest->x, psTest->y);
+      if (!los)
+        break;
+      psSearch = psTest;
+    }
 
-		// store the previous successful point
-		psCurr->psRoute = psSearch;
-		psCurr = psSearch;
-	} while (psCurr);
+    // store the previous successful point
+    psCurr->psRoute = psSearch;
+    psCurr = psSearch;
+  }
+  while (psCurr);
 }
 
 #if OPEN_LIST == 0 || OPEN_LIST == 1
@@ -907,7 +834,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 	while (psOpen != NULL)
 	{
 		psCurr = fpathOpenGet();
-		DBP0(("\nStart          : %3d,%3d (%d,%d) = %d\n",
+		DBP0("\nStart          : %3d,%3d (%d,%d) = %d\n",
 				psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist + psCurr->est));
 
 		if (psCurr->x == tileFX && psCurr->y == tileFY)
@@ -936,7 +863,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 			if (fpathBlockingTile(x,y))
 			{
 				// tile is blocked, skip it
-				DBP0(("blocked          : %3d, %3d\n", x,y));
+				DBP0("blocked          : %3d, %3d\n", x,y));
 				continue;
 			}
 
@@ -945,18 +872,18 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 			if (psOFound && psOFound->dist <= currDist)
 			{
 				// already in the open list by a shorter route
-				DBP0(("blocked open     : %3d, %3d dist %d\n", x,y, currDist));
+				DBP0("blocked open     : %3d, %3d dist %d\n", x,y, currDist));
 				continue;
 			}
 
 			// See if this is in the closed list
 			psCFound = fpathHashCondRemove(apsClosed, x,y, currDist);
-			ASSERT((!(psOFound && psCFound),
-				"fpathAStarRoute: found point in open and closed lists"));
+			ASSERT_TEXT(!(psOFound && psCFound),
+				"fpathAStarRoute: found point in open and closed lists");
 			if (psCFound && psCFound->dist <= currDist)
 			{
 				// already in the closed list by a shorter route
-				DBP0(("blocked closed   : %3d, %3d dist %d\n", x,y, currDist));
+				DBP0("blocked closed   : %3d, %3d dist %d\n", x,y, currDist));
 				continue;
 			}
 
@@ -970,7 +897,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 				psNew->est = fpathEstimate(x,y, tileFX, tileFY);
 				fpathOpenAdd(psNew);
 				fpathHashAdd(apsOpen, psNew);
-				DBP0(("new              : %3d, %3d (%d,%d) = %d\n",
+				DBP0("new              : %3d, %3d (%d,%d) = %d\n",
 					x,y, currDist, psNew->est, currDist + psNew->est));
 			}
 			else if (psOFound && !psCFound)
@@ -983,7 +910,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 				psOFound->psRoute = psCurr;
 				fpathOpenAdd(psOFound);
 				fpathHashAdd(apsOpen, psOFound);
-				DBP0(("replace open     : %3d, %3d dist %d\n",
+				DBP0("replace open     : %3d, %3d dist %d\n",
 					x,y, currDist, psOFound->est, currDist + psOFound->est));
 			}
 			else if (!psOFound && psCFound)
@@ -993,22 +920,22 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 				psCFound->psRoute = psCurr;
 				fpathOpenAdd(psCFound);
 				fpathHashAdd(apsOpen, psCFound);
-				DBP0(("replace closed   : %3d, %3d dist %d\n",
+				DBP0("replace closed   : %3d, %3d dist %d\n",
 					x,y, currDist, psCFound->est, currDist + psCFound->est));
 			}
 			else
 			{
-				ASSERT((FALSE,"fpathAStarRoute: the open and closed lists are f***ed"));
+				ASSERT_TEXT(FALSE,"fpathAStarRoute: the open and closed lists are f***ed");
 			}
 		}
 
-//		ASSERT((fpathValidateTree(psOpen),
-//			"fpathAStarRoute: Invalid open tree"));
+//		ASSERT_TEXT(fpathValidateTree(psOpen),
+//			"fpathAStarRoute: Invalid open tree");
 
 		// add the current point to the closed nodes
 		fpathHashRemove(apsOpen, psCurr->x, psCurr->y);
 		fpathHashAdd(apsClosed, psCurr);
-		DBP0(("HashAdd - closed : %3d,%3d (%d,%d) = %d\n",
+		DBP0("HashAdd - closed : %3d,%3d (%d,%d) = %d\n",
 				psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist+psCurr->est));
 	}
 
@@ -1077,7 +1004,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 			maxuse = count;
 		}
 	}
-	DBP2(("openMax: %d\nopenUse: %d\nopenLists %d\n", maxuse, hashUse, hashLists));
+	DBP2("openMax: %d\nopenUse: %d\nopenLists %d\n", maxuse, hashUse, hashLists));
 	maxuse = 0;
 	hashUse = 0;
 	hashLists = 0;
@@ -1098,7 +1025,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 			maxuse = count;
 		}
 	}
-	DBP2(("closedMax: %d\nclosedUse: %d\nclosedLists %d\nheapMax: %d\n",
+	DBP2("closedMax: %d\nclosedUse: %d\nclosedLists %d\nheapMax: %d\n",
 		maxuse, hashUse, hashLists, psFPNodeHeap->maxUsage));
 #endif
 
@@ -1117,168 +1044,146 @@ exit_error:
 #elif OPEN_LIST == 2
 
 // A* findpath
-SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE *psRoutePoints,
-					 SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy)
+SDWORD fpathAStarRoute(const SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, const SDWORD sx, const SDWORD sy, SDWORD fx, SDWORD fy)
 {
- 	FP_NODE		*psFound, *psCurr, *psNew, *psParent, *psNext;
-static 	FP_NODE		*psNearest, *psRoute;
-	SDWORD		tileSX,tileSY,tileFX,tileFY;
-	SDWORD x,y, currDist;
-	SDWORD		index;
-	SDWORD		retval;
+  FP_NODE *psFound, *psCurr, *psNew, *psParent, *psNext;
+  static FP_NODE *psNearest, *psRoute;
+  SDWORD tileSX, tileSY, tileFX, tileFY;
+  SDWORD x, y, currDist;
+  SDWORD index;
+  SDWORD retval;
 
 #ifdef DEBUG_GROUP2
-	SDWORD		count, maxuse, hashUse, hashLists;
+  SDWORD count, maxuse, hashUse, hashLists;
 #endif
 
-/*	firstHit=0;
-	secondHit=0;
-	astarInner=0;
-	astarOuter=0;
-	astarRemove=0;*/
+  /*	firstHit=0;
+    secondHit=0;
+    astarInner=0;
+    astarOuter=0;
+    astarRemove=0;*/
 
-//	DBPRINTF(("Astar start\n");
+  //	DebugTrace("Astar start\n");
 
+  tileSX = sx >> TILE_SHIFT;
+  tileSY = sy >> TILE_SHIFT;
+  tileFX = fx >> TILE_SHIFT;
+  tileFY = fy >> TILE_SHIFT;
 
-	tileSX = sx >> TILE_SHIFT; tileSY = sy >> TILE_SHIFT;
-	tileFX = fx >> TILE_SHIFT; tileFY = fy >> TILE_SHIFT;
+  if (routeMode == ASR_NEWROUTE)
+  {
+    fpathHashReset();
 
-	if (routeMode == ASR_NEWROUTE)
-	{
-		fpathHashReset();
+    // Add the start point to the open list
+    psCurr = fpathNewNode(tileSX, tileSY, 0, NULL);
+    if (!psCurr)
+      goto exit_error;
+    psCurr->est = (SWORD)fpathEstimate(psCurr->x, psCurr->y, tileFX, tileFY);
+    psOpen = NULL;
+    fpathOpenAdd(psCurr);
+    fpathHashAdd(apsNodes, psCurr);
+    psRoute = NULL;
+    psNearest = NULL;
+  }
 
-		// Add the start point to the open list
-		psCurr = fpathNewNode(tileSX,tileSY, 0, NULL);
-		if (!psCurr)
-		{
-			goto exit_error;
-		}
-		psCurr->est = (SWORD)fpathEstimate(psCurr->x, psCurr->y, tileFX, tileFY);
-		psOpen = NULL;
-		fpathOpenAdd(psCurr);
-		fpathHashAdd(apsNodes, psCurr);
-		psRoute = NULL;
-		psNearest = NULL;
-	}
+  // search for a route
+  while (psOpen != NULL)
+  {
+    if (astarInner > FPATH_LOOP_LIMIT)
+      return ASR_PARTIAL;
 
-	// search for a route
-	while (psOpen != NULL)
-	{
-		if (astarInner > FPATH_LOOP_LIMIT)
-		{
-			return ASR_PARTIAL;
-		}
+    psCurr = fpathOpenGet();
+    DBP0("\nStart          : %3d,%3d (%d,%d) = %d\n", psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist + psCurr->est);
 
-		psCurr = fpathOpenGet();
-		DBP0(("\nStart          : %3d,%3d (%d,%d) = %d\n",
-				psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist + psCurr->est));
+    if (psCurr->x == tileFX && psCurr->y == tileFY)
+    {
+      // reached the target
+      psRoute = psCurr;
+      break;
+    }
 
-		if (psCurr->x == tileFX && psCurr->y == tileFY)
-		{
-			// reached the target
-			psRoute = psCurr;
-			break;
-		}
+    // note the nearest node to the target so far
+    if (psNearest == NULL || psCurr->est < psNearest->est)
+      psNearest = psCurr;
 
-		// note the nearest node to the target so far
-		if (psNearest == NULL || psCurr->est < psNearest->est)
-		{
-			psNearest = psCurr;
-		}
+    astarOuter += 1;
 
-		astarOuter += 1;
+    for (SDWORD dir = 0; dir < NUM_DIR; dir += 1)
+    {
+      if (dir % 2 == 0)
+        currDist = psCurr->dist + 10;
+      else
+        currDist = psCurr->dist + 14;
 
-		for(SDWORD dir = 0; dir<NUM_DIR; dir+=1)
-		{
-			if (dir % 2 == 0)
-			{
-				currDist = psCurr->dist + 10;
-			}
-			else
-			{
-				currDist = psCurr->dist + 14;
-			}
+      // Try a new location
+      x = psCurr->x + aDirOffset[dir].x;
+      y = psCurr->y + aDirOffset[dir].y;
 
-			// Try a new location
-			x = psCurr->x + aDirOffset[dir].x;
-			y = psCurr->y + aDirOffset[dir].y;
+      // See if the node has already been visited
+      psFound = fpathHashPresent(apsNodes, x, y);
+      if (psFound && psFound->dist <= currDist)
+      {
+        // already visited node by a shorter route
+        DBP0("blocked (%d)     : %3d, %3d dist %d\n", psFound->type, x,y, currDist);
+        continue;
+      }
 
+      // If the tile hasn't been visited see if it is a blocking tile
+      if (!psFound && fpathBlockingTile(x, y))
+      {
+        // tile is blocked, skip it
+        DBP0("blocked          : %3d, %3d\n", x,y);
+        continue;
+      }
 
-			// See if the node has already been visited
-			psFound = fpathHashPresent(apsNodes, x,y);
-			if (psFound && psFound->dist <= currDist)
-			{
-				// already visited node by a shorter route
-				DBP0(("blocked (%d)     : %3d, %3d dist %d\n",
-					psFound->type, x,y, currDist));
-				continue;
-			}
+      astarInner += 1;
 
-			// If the tile hasn't been visited see if it is a blocking tile
-			if (!psFound && fpathBlockingTile(x,y))
-			{
-				// tile is blocked, skip it
-				DBP0(("blocked          : %3d, %3d\n", x,y));
-				continue;
-			}
+      // Now insert the point into the appropriate list
+      if (!psFound)
+      {
+        // Not in open or closed lists - add to the open list
+        psNew = fpathNewNode(x, y, currDist, psCurr);
+        if (psNew)
+        {
+          psNew->est = (SWORD)fpathEstimate(x, y, tileFX, tileFY);
+          fpathOpenAdd(psNew);
+          fpathHashAdd(apsNodes, psNew);
+          DBP0("new              : %3d, %3d (%d,%d) = %d\n", x,y, currDist, psNew->est, currDist + psNew->est);
+        }
+      }
+      else if (psFound->type == NT_OPEN)
+      {
+        astarRemove += 1;
 
-			astarInner += 1;
+        // already in the open list but this is shorter
+        psFound->dist = (SWORD)currDist;
+        psFound->psRoute = psCurr;
+        DBP0("replace open     : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est);
+      }
+      else if (psFound->type == NT_CLOSED)
+      {
+        // already in the closed list but this is shorter
+        psFound->type = NT_OPEN;
+        psFound->dist = (SWORD)currDist;
+        psFound->psRoute = psCurr;
+        fpathOpenAdd(psFound);
+        DBP0("replace closed   : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est);
+      }
+      else
+        ASSERT_TEXT(FALSE, "fpathAStarRoute: the open and closed lists are f***ed");
+    }
 
-			// Now insert the point into the appropriate list
-			if (!psFound)
-			{
-				// Not in open or closed lists - add to the open list
-				psNew = fpathNewNode(x,y, currDist, psCurr);
-				if (psNew)
-				{
-					psNew->est = (SWORD)fpathEstimate(x,y, tileFX, tileFY);
-					fpathOpenAdd(psNew);
-					fpathHashAdd(apsNodes, psNew);
-					DBP0(("new              : %3d, %3d (%d,%d) = %d\n",
-						x,y, currDist, psNew->est, currDist + psNew->est));
-				}
-			}
-			else if (psFound->type == NT_OPEN)
-			{
-				astarRemove += 1;
+    //		ASSERT_TEXT(fpathValidateTree(psOpen),
+    //			"fpathAStarRoute: Invalid open tree");
 
-				// already in the open list but this is shorter
-				psFound->dist = (SWORD)currDist;
-				psFound->psRoute = psCurr;
-				DBP0(("replace open     : %3d, %3d dist %d\n",
-					x,y, currDist, psFound->est, currDist + psFound->est));
-			}
-			else if (psFound->type == NT_CLOSED)
-			{
-				// already in the closed list but this is shorter
-				psFound->type = NT_OPEN;
-				psFound->dist = (SWORD)currDist;
-				psFound->psRoute = psCurr;
-				fpathOpenAdd(psFound);
-				DBP0(("replace closed   : %3d, %3d dist %d\n",
-					x,y, currDist, psFound->est, currDist + psFound->est));
-			}
-			else
-			{
-				ASSERT((FALSE,"fpathAStarRoute: the open and closed lists are f***ed"));
-			}
-		}
+    // add the current point to the closed nodes
+    //		fpathHashRemove(apsOpen, psCurr->x, psCurr->y);
+    //		fpathHashAdd(apsClosed, psCurr);
+    psCurr->type = NT_CLOSED;
+    DBP0("HashAdd - closed : %3d,%3d (%d,%d) = %d\n", psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist+psCurr->est);
+  }
 
-//		ASSERT((fpathValidateTree(psOpen),
-//			"fpathAStarRoute: Invalid open tree"));
-
-		// add the current point to the closed nodes
-//		fpathHashRemove(apsOpen, psCurr->x, psCurr->y);
-//		fpathHashAdd(apsClosed, psCurr);
-		psCurr->type = NT_CLOSED;
-		DBP0(("HashAdd - closed : %3d,%3d (%d,%d) = %d\n",
-				psCurr->x,psCurr->y, psCurr->dist, psCurr->est, psCurr->dist+psCurr->est));
-	}
-
-
-//	DBPRINTF(("Astar fin astarOuter=%d astarInner=%d\n",astarOuter,astarInner);
-
-
+  //	DebugTrace("Astar fin astarOuter=%d astarInner=%d\n",astarOuter,astarInner);
 
 #ifdef TEST_BED
 	for(psCurr=psRoute; psCurr; psCurr = psCurr->psRoute)
@@ -1287,93 +1192,76 @@ static 	FP_NODE		*psNearest, *psRoute;
 	}
 #endif
 
-	retval = ASR_OK;
+  retval = ASR_OK;
 
-	// return the nearest route if no actual route was found
-	if (!psRoute && psNearest)
-//		!((psNearest->x == tileSX) && (psNearest->y == tileSY)))
-	{
-		psRoute = psNearest;
-		fx = (psNearest->x << TILE_SHIFT) + TILE_UNITS/2;
-		fy = (psNearest->y << TILE_SHIFT) + TILE_UNITS/2;
-		retval = ASR_NEAREST;
-	}
+  // return the nearest route if no actual route was found
+  if (!psRoute && psNearest)
+  //		!((psNearest->x == tileSX) && (psNearest->y == tileSY)))
+  {
+    psRoute = psNearest;
+    fx = (psNearest->x << TILE_SHIFT) + TILE_UNITS / 2;
+    fy = (psNearest->y << TILE_SHIFT) + TILE_UNITS / 2;
+    retval = ASR_NEAREST;
+  }
 
-	// optimise the route if one was found
-	if (psRoute)
-	{
-		fpathOptimise(psRoute);
+  // optimise the route if one was found
+  if (psRoute)
+  {
+    fpathOptimise(psRoute);
 
-		// get the route in the correct order
-		//	If as I suspect this is to reverse the list, then it's my suspicion that
-		//	we could route from destination to source as opposed to source to
-		//	destination. We could then save the reversal. to risky to try now...Alex M
-		psParent = NULL;
-		for(psCurr=psRoute; psCurr; psCurr=psNext)
-		{
-			psNext = psCurr->psRoute;
-			psCurr->psRoute = psParent;
-			psParent = psCurr;
-		}
-		psRoute = psParent;
+    // get the route in the correct order
+    //	If as I suspect this is to reverse the list, then it's my suspicion that
+    //	we could route from destination to source as opposed to source to
+    //	destination. We could then save the reversal. to risky to try now...Alex M
+    psParent = NULL;
+    for (psCurr = psRoute; psCurr; psCurr = psNext)
+    {
+      psNext = psCurr->psRoute;
+      psCurr->psRoute = psParent;
+      psParent = psCurr;
+    }
+    psRoute = psParent;
 
-		psCurr = psRoute;
-		index = psRoutePoints->numPoints;
-		while (psCurr && (index < ASTAR_MAXROUTE))
-		{
-			psRoutePoints->asPos[index].x =	psCurr->x;
-			psRoutePoints->asPos[index].y =	psCurr->y;
-			index += 1;
-			psCurr = psCurr->psRoute;
-		}
-		psRoutePoints->numPoints = index;
-		psRoutePoints->finalX = psRoutePoints->asPos[index-1].x;
-		psRoutePoints->finalY = psRoutePoints->asPos[index-1].y;
-	}
-	else
-	{
-		retval = ASR_FAILED;
-	}
+    psCurr = psRoute;
+    index = psRoutePoints->numPoints;
+    while (psCurr && (index < ASTAR_MAXROUTE))
+    {
+      psRoutePoints->asPos[index].x = psCurr->x;
+      psRoutePoints->asPos[index].y = psCurr->y;
+      index += 1;
+      psCurr = psCurr->psRoute;
+    }
+    psRoutePoints->numPoints = index;
+    psRoutePoints->finalX = psRoutePoints->asPos[index - 1].x;
+    psRoutePoints->finalY = psRoutePoints->asPos[index - 1].y;
+  }
+  else
+    retval = ASR_FAILED;
 
 #ifdef DEBUG_GROUP2
-	maxuse = 0;
-	hashUse = 0;
-	hashLists = 0;
-	for(index=0; index<FPATH_TABLESIZE; index++)
-	{
-		count = 0;
-		if (apsNodes[index])
-		{
-			hashLists += 1;
-		}
-		for(psCurr=apsNodes[index]; psCurr; psCurr=psCurr->psNext)
-		{
-			count += 1;
-		}
-		hashUse += count;
-		if (count > maxuse)
-		{
-			maxuse = count;
-		}
-	}
-	DBP2(("nodesMax: %d\nnodesUse: %d\nnodesLists %d\nheapMax: %d\n",
-		maxuse, hashUse, hashLists, psFPNodeHeap->maxUsage));
+  maxuse = 0;
+  hashUse = 0;
+  hashLists = 0;
+  for (index = 0; index < FPATH_TABLESIZE; index++)
+  {
+    count = 0;
+    if (apsNodes[index])
+      hashLists += 1;
+    for (psCurr = apsNodes[index]; psCurr; psCurr = psCurr->psNext)
+      count += 1;
+    hashUse += count;
+    if (count > maxuse)
+      maxuse = count;
+  }
 #endif
 
-	fpathHashReset();
-//	fpathOpenReset();
+  fpathHashReset();
 
-	return retval;
-
+  return retval;
 
 exit_error:
-	fpathHashReset();
-//	fpathOpenReset();
-	return ASR_FAILED;
+  fpathHashReset();
+  return ASR_FAILED;
 }
 
-
 #endif
-
-
-

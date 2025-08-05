@@ -2,8 +2,8 @@
 
 #include "BaseObj.h"
 #include "Deliverance.h"
-#include "StatsDef.h"
 #include "DroidDef.h"
+#include "StatsDef.h"
 
 // data for barbarians retreating
 typedef struct RUN_DATA

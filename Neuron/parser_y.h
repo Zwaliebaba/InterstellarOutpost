@@ -1,10 +1,11 @@
 #pragma once
 
-typedef union {
-	float		fval;
-	long		ival;
-	signed char	bval;
-	char		sval[100];
+typedef union
+{
+  float fval;
+  long ival;
+  signed char bval;
+  char sval[100];
 } YYSTYPE;
 
 #undef TEXT

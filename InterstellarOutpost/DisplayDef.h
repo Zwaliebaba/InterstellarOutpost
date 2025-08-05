@@ -1,6 +1,6 @@
 #pragma once
 
-#include "pieClip.h"
+#include "ivisdef.h"
 
 #define DISP_WIDTH		(pie_GetVideoBufferWidth())
 #define DISP_HEIGHT		(pie_GetVideoBufferHeight())

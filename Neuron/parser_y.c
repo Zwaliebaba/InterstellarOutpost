@@ -52,27 +52,26 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 #endif
 
-
-
 /* Turn off a couple of warnings that the lex generated code gives */
 #pragma warning ( disable : 4102 4305 )
 
 #include <stdio.h>
 
+#include "anim.h"
+#include "audio.h"
 #include "frame.h"
 #include "parser.h"
-#include "audio.h"
-#include "anim.h"
 
-static int			g_iCurAnimID = 0;
-static int			g_iDummy;
-static VECTOR3D		vecPos, vecRot, vecScale;
+static int g_iCurAnimID = 0;
+static int g_iDummy;
+static VECTOR3D vecPos, vecRot, vecScale;
 
-typedef union {
-	float		fval;
-	long		ival;
-	signed char	bval;
-	char		sval[100];
+typedef union
+{
+  float fval;
+  long ival;
+  signed char bval;
+  char sval[100];
 } YYSTYPE;
 
 #undef TEXT
@@ -164,61 +163,307 @@ yyNamedType yyTokenTypes[] = {
 
 };
 #endif
-static short yydef[] = {
-
-	65535, 65531,   40, 65527,   36
-};
-static short yyex[] = {
-
-	   0,   39, 65535,    1,  125,   38, 65535,    1,    0,    0, 
-	65535,    1
-};
+static short yydef[] = {65535, 65531, 40, 65527, 36};
+static short yyex[] = {0, 39, 65535, 1, 125, 38, 65535, 1, 0, 0, 65535, 1};
 static short yyact[] = {
-
-	65489, 65490, 65493, 65491,  270,  269,  267,  266, 65494,  261, 
-	65495,  261, 65496, 65489, 65490,  267,  266,  261, 65479,  123, 
-	65469, 65499,  264,  125, 65471,  123, 65493, 65491,  270,  269, 
-	65501,  258, 65502,  258, 65480,  258, 65465, 65496,  261,  125, 
-	65466, 65489, 65490,  267,  266,  125, 65503,  261, 65470, 65499, 
-	 264,  125, 65483,  258, 65504,  258, 65506, 65505,  263,  262, 
-	65481,  258, 65508,  258, 65509,  258, 65484,  123, 65511,  258, 
-	65512,  258, 65514,  123, 65478,  258, 65477,  258, 65515,  258, 
-	65517,  271, 65519,  258, 65485, 65515,  258,  125, 65520,  258, 
-	65482,  125, 65521,  258, 65522,  261, 65523,  258, 65486,  123, 
-	65524,  258, 65526,  258, 65528,  258, 65487, 65515,  258,  125, 
-	65529,  258, 65530,  258, 65488,  258,   -1
+  65489,
+  65490,
+  65493,
+  65491,
+  270,
+  269,
+  267,
+  266,
+  65494,
+  261,
+  65495,
+  261,
+  65496,
+  65489,
+  65490,
+  267,
+  266,
+  261,
+  65479,
+  123,
+  65469,
+  65499,
+  264,
+  125,
+  65471,
+  123,
+  65493,
+  65491,
+  270,
+  269,
+  65501,
+  258,
+  65502,
+  258,
+  65480,
+  258,
+  65465,
+  65496,
+  261,
+  125,
+  65466,
+  65489,
+  65490,
+  267,
+  266,
+  125,
+  65503,
+  261,
+  65470,
+  65499,
+  264,
+  125,
+  65483,
+  258,
+  65504,
+  258,
+  65506,
+  65505,
+  263,
+  262,
+  65481,
+  258,
+  65508,
+  258,
+  65509,
+  258,
+  65484,
+  123,
+  65511,
+  258,
+  65512,
+  258,
+  65514,
+  123,
+  65478,
+  258,
+  65477,
+  258,
+  65515,
+  258,
+  65517,
+  271,
+  65519,
+  258,
+  65485,
+  65515,
+  258,
+  125,
+  65520,
+  258,
+  65482,
+  125,
+  65521,
+  258,
+  65522,
+  261,
+  65523,
+  258,
+  65486,
+  123,
+  65524,
+  258,
+  65526,
+  258,
+  65528,
+  258,
+  65487,
+  65515,
+  258,
+  125,
+  65529,
+  258,
+  65530,
+  258,
+  65488,
+  258,
+  -1
 };
 static short yypact[] = {
-
-	   4,   15,   28,   30,   81,  115,  113,  111,  108,  105, 
-	  79,  103,  101,   99,   97,   95,   93,   91,   89,   86, 
-	  83,   81,   79,   77,   75,   73,   71,   69,   67,   65, 
-	  63,   61,   58,   55,   53,   50,   47,   43,   38,   35, 
-	  33,   31,   25,   22,   19,   11,    9
+  4,
+  15,
+  28,
+  30,
+  81,
+  115,
+  113,
+  111,
+  108,
+  105,
+  79,
+  103,
+  101,
+  99,
+  97,
+  95,
+  93,
+  91,
+  89,
+  86,
+  83,
+  81,
+  79,
+  77,
+  75,
+  73,
+  71,
+  69,
+  67,
+  65,
+  63,
+  61,
+  58,
+  55,
+  53,
+  50,
+  47,
+  43,
+  38,
+  35,
+  33,
+  31,
+  25,
+  22,
+  19,
+  11,
+  9
 };
 static short yygo[] = {
-
-	65532, 65533, 65461, 65462, 65476,   37,    1, 65475, 65474,    2, 
-	65473, 65472, 65492, 65500, 65468, 65467,   35, 65534, 65498, 65497, 
-	65464, 65463,   38, 65460, 65459, 65510, 65458, 65518,    4, 65507, 
-	65513, 65527, 65516,   10, 65531, 65525, 65457, 65457, 65456,   19, 
-	   8,   -1
+  65532,
+  65533,
+  65461,
+  65462,
+  65476,
+  37,
+  1,
+  65475,
+  65474,
+  2,
+  65473,
+  65472,
+  65492,
+  65500,
+  65468,
+  65467,
+  35,
+  65534,
+  65498,
+  65497,
+  65464,
+  65463,
+  38,
+  65460,
+  65459,
+  65510,
+  65458,
+  65518,
+  4,
+  65507,
+  65513,
+  65527,
+  65516,
+  10,
+  65531,
+  65525,
+  65457,
+  65457,
+  65456,
+  19,
+  8,
+  -1
 };
 static short yypgo[] = {
-
-	   0,    0,    0,   38,   34,   35,   24,   30,   29,   23, 
-	  25,   21,   17,   15,   15,    0,    1,    1,    8,    8, 
-	  12,   10,   10,   13,   13,   11,   11,   19,   19,   18, 
-	  18,    4,    4,   27,   32,   32,   27,   18,   19,   11, 
-	   0,    0
+  0,
+  0,
+  0,
+  38,
+  34,
+  35,
+  24,
+  30,
+  29,
+  23,
+  25,
+  21,
+  17,
+  15,
+  15,
+  0,
+  1,
+  1,
+  8,
+  8,
+  12,
+  10,
+  10,
+  13,
+  13,
+  11,
+  11,
+  19,
+  19,
+  18,
+  18,
+  4,
+  4,
+  27,
+  32,
+  32,
+  27,
+  18,
+  19,
+  11,
+  0,
+  0
 };
 static short yyrlen[] = {
-
-	   0,    0,    0,   10,    7,    0,    9,    0,    0,    9, 
-	   0,    2,    2,    6,    6,    1,    2,    1,    1,    1, 
-	   2,    3,    2,    2,    1,    3,    3,    2,    1,    2, 
-	   1,    1,    1,    2,    2,    1,    1,    0,    0,    0, 
-	   1,    2
+  0,
+  0,
+  0,
+  10,
+  7,
+  0,
+  9,
+  0,
+  0,
+  9,
+  0,
+  2,
+  2,
+  6,
+  6,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  3,
+  2,
+  2,
+  1,
+  3,
+  3,
+  2,
+  1,
+  2,
+  1,
+  1,
+  1,
+  2,
+  2,
+  1,
+  1,
+  0,
+  0,
+  0,
+  1,
+  2
 };
 #define YYS0	0
 #define YYDELTA	44
@@ -310,7 +555,6 @@ typedef struct yyTraceItems_tag {
 	short	* types;
 } yyTraceItems;
 #endif
-
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -459,13 +703,13 @@ int yyssize = YYSSIZE;
  */
 #define	yyneg(s)	(-((s)+1))
 
-YYSTYPE	yyval;				/* $ */
-YYSTYPE	*yypvt;				/* $n */
-YYSTYPE	audp_lval;				/* audp_lex() sets this */
+YYSTYPE yyval;				/* $ */
+YYSTYPE* yypvt;				/* $n */
+YYSTYPE audp_lval;				/* audp_lex() sets this */
 
-int	audp_char,				/* current token */
-	yyerrflag,			/* error flag */
-	yynerrs;			/* error count */
+int audp_char,				/* current token */
+    yyerrflag,			/* error flag */
+    yynerrs;			/* error count */
 
 #if YYDEBUG
 int audp_debug = 0;		/* debug if this flag is set */
@@ -482,48 +726,42 @@ static char *	yygetState YY_ARGS((int));
 
 #define yyassert(condition, msg, arg) \
 	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
+		printf(m_textmsg(2824, "\nyacc bug: ", "E"); \
 		printf(msg, arg); \
 		YYABORT; }
 #else /* !YYDEBUG */
 #define yyassert(condition, msg, arg)
 #endif
 
-/***************************************************************************/
 /* A simple error reporting routine */
 
-void audp_error(char *pMessage,...)
+void audp_error(char* pMessage, ...)
 {
-	int		line;
-	char	*pText;
-	char	aTxtBuf[1024];
-	va_list	args;
+  int line;
+  char* pText;
+  char aTxtBuf[1024];
+  va_list args;
 
-	va_start(args, pMessage);
+  va_start(args, pMessage);
 
-	vsprintf(aTxtBuf, pMessage, args);
-	parseGetErrorData( &line, &pText );
-	DBERROR(("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
-			  aTxtBuf, line, audp_char, pText));
+  vsprintf(aTxtBuf, pMessage, args);
+  parseGetErrorData(&line, &pText);
+  Fatal("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aTxtBuf, line, audp_char, pText);
 
-	va_end(args);
+  va_end(args);
 }
 
-/***************************************************************************/
 /* Read a resource file */
 
-BOOL ParseResourceFile( UBYTE *pData, UDWORD fileSize )
+BOOL ParseResourceFile(UBYTE* pData, const UDWORD fileSize)
 {
-	// Tell lex about the input buffer
-	parserSetInputBuffer( pData, fileSize );
+  // Tell lex about the input buffer
+  parserSetInputBuffer(pData, fileSize);
 
-	audp_parse();
+  audp_parse();
 
-	return TRUE;
+  return TRUE;
 }
-
-/***************************************************************************/
-
 
 #ifdef YACC_WINDOWS
 
@@ -560,7 +798,7 @@ audp_parse()
 	 */
 
 	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
+		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL");
 	
 	/*
 	 * return an error code if any
@@ -635,7 +873,7 @@ static int win_yyparse()
  * standard way.
  */
 
-int audp_parse() 
+int audp_parse()
 
 #endif /* YACC_WINDOWS */
 
@@ -644,14 +882,14 @@ int audp_parse()
 	register short far	*yyp;	/* for table lookup */
 	register short far	*yyq;
 #else
-	register short		*yyp;	/* for table lookup */
-	register short		*yyq;
+  register short* yyp;	/* for table lookup */
+  register short* yyq;
 #endif	/* YACC_WINDOWS */
-	register short		yyi;
-	register short		*yyps;		/* top of state stack */
-	register short		yystate;	/* current state */
-	register YYSTYPE	*yypv;		/* top of value stack */
-	register int		yyj;
+  register short yyi;
+  register short* yyps;		/* top of state stack */
+  register short yystate;	/* current state */
+  register YYSTYPE* yypv;		/* top of value stack */
+  register int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;
@@ -676,8 +914,8 @@ int audp_parse()
 	int save_yychar, save_yyerrflag, save_yynerrs;
 	int retval; 			/* return value holder */
 #else
-	short		yys[YYSSIZE + 1];
-	static YYSTYPE	yyv[YYSSIZE + 1];	/* historically static */
+  short yys[YYSSIZE + 1];
+  static YYSTYPE yyv[YYSSIZE + 1];	/* historically static */
 #if YYDEBUG
 	short	yytypev[YYSSIZE+1];		/* mirror type table */
 #endif
@@ -686,7 +924,6 @@ int audp_parse()
 #ifdef YYDYNAMIC
 	char *envp;
 #endif
-
 
 #ifdef YYDYNAMIC
 	if ((envp = getenv("YYSTACKSIZE")) != (char *)0) {
@@ -709,7 +946,7 @@ int audp_parse()
 #endif
 	) {
 		audp_error(m_textmsg(4967, "Not enough space for parser stacks",
-				  "E"));
+				  "E");
 		return 1;
 	}
 	save_yylval = audp_lval;
@@ -720,19 +957,18 @@ int audp_parse()
 	save_yynerrs = yynerrs;
 #endif
 
-	yynerrs = 0;
-	yyerrflag = 0;
-	yyclearin;
-	yyps = yys;
-	yypv = yyv;
-	*yyps = yystate = YYS0;		/* start state */
+  yynerrs = 0;
+  yyerrflag = 0;
+  yyclearin;
+  yyps = yys;
+  yypv = yyv;
+  *yyps = yystate = YYS0;		/* start state */
 #if YYDEBUG
 	yytp = yytypev;
 	yyi = yyj = 0;			/* silence compiler warnings */
 #endif
 
-yyStack:
-	yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
+yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
 #ifdef YYDYNAMIC
 	if (++yyps > &yys[yyssize]) {
 		int yynewsize;
@@ -742,7 +978,7 @@ yyStack:
 		int yytindex = yytp - yytypev;
 #endif
 		if (yysinc == 0) {		/* no increment */
-			audp_error(m_textmsg(4968, "Parser stack overflow", "E"));
+			audp_error(m_textmsg(4968, "Parser stack overflow", "E");
 			YYABORT;
 		} else if (yysinc < 0)		/* binary-exponential */
 			yynewsize = yyssize * 2;
@@ -751,7 +987,7 @@ yyStack:
 		if (yynewsize < yyssize) {
 			audp_error(m_textmsg(4967,
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 		yyssize = yynewsize;
@@ -770,18 +1006,19 @@ yyStack:
 		) {
 			audp_error(m_textmsg(4967, 
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 	}
 #else
-	if (++yyps > &yys[YYSSIZE]) {
-		audp_error(m_textmsg(4968, "Parser stack overflow", "E"));
-		YYABORT;
-	}
+  if (++yyps > &yys[YYSSIZE])
+  {
+    audp_error(m_textmsg(4968, "Parser stack overflow", "E"));
+    YYABORT;
+  }
 #endif /* !YYDYNAMIC */
-	*yyps = yystate;	/* stack current state */
-	*++yypv = yyval;	/* ... and value */
+  *yyps = yystate;	/* stack current state */
+  *++yypv = yyval;	/* ... and value */
 #if YYDEBUG
 	*++yytp = yyruletype;	/* ... and type */
 
@@ -789,9 +1026,9 @@ yyStack:
 		YY_TRACE(yyShowState)
 #endif
 
-	/*
-	 *	Look up next action in action table.
-	 */
+  /*
+   *	Look up next action in action table.
+   */
 yyEncore:
 #ifdef YYSYNC
 	YYREAD;
@@ -800,270 +1037,287 @@ yyEncore:
 #ifdef YACC_WINDOWS
 	if (yystate >= Sizeof_yypact) 	/* simple state */
 #else /* YACC_WINDOWS */
-	if (yystate >= sizeof yypact/sizeof yypact[0]) 	/* simple state */
+  if (yystate >= sizeof yypact / sizeof yypact[0]) 	/* simple state */
 #endif /* YACC_WINDOWS */
-		yyi = yystate - YYDELTA;	/* reduce in any case */
-	else {
-		if(*(yyp = &yyact[yypact[yystate]]) >= 0) {
-			/* Look for a shift on audp_char */
+    yyi = yystate - YYDELTA;	/* reduce in any case */
+  else
+  {
+    if (*(yyp = &yyact[yypact[yystate]]) >= 0)
+    {
+      /* Look for a shift on audp_char */
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			yyq = yyp;
-			yyi = audp_char;
-			while (yyi < *yyp++)
-				;
-			if (yyi == yyp[-1]) {
-				yystate = yyneg(YYQYYP);
+      yyq = yyp;
+      yyi = audp_char;
+      while (yyi < *yyp++);
+      if (yyi == yyp[-1])
+      {
+        yystate = yyneg(YYQYYP);
 #if YYDEBUG
 				if (audp_debug) {
 					yyruletype = yyGetType(audp_char);
 					YY_TRACE(yyShowShift)
 				}
 #endif
-				yyval = audp_lval;	/* stack what audp_lex() set */
-				yyclearin;		/* clear token */
-				if (yyerrflag)
-					yyerrflag--;	/* successful shift */
-				goto yyStack;
-			}
-		}
+        yyval = audp_lval;	/* stack what audp_lex() set */
+        yyclearin;		/* clear token */
+        if (yyerrflag)
+          yyerrflag--;	/* successful shift */
+        goto yyStack;
+      }
+    }
 
-		/*
-	 	 *	Fell through - take default action
-	 	 */
+    /*
+      *	Fell through - take default action
+      */
 
 #ifdef YACC_WINDOWS
 		if (yystate >= Sizeof_yydef)
 #else /* YACC_WINDOWS */
-		if (yystate >= sizeof yydef /sizeof yydef[0])
+    if (yystate >= sizeof yydef / sizeof yydef[0])
 #endif /* YACC_WINDOWS */
-			goto yyError;
-		if ((yyi = yydef[yystate]) < 0)	 { /* default == reduce? */
-			/* Search exception table */
+      goto yyError;
+    if ((yyi = yydef[yystate]) < 0)
+    { /* default == reduce? */
+      /* Search exception table */
 #ifdef YACC_WINDOWS
 			yyassert((unsigned)yyneg(yyi) < Sizeof_yyex,
 				m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #else /* YACC_WINDOWS */
-			yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0],
-				m_textmsg(2825, "exception %d\n", "I num"), yystate);
+      yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0], m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #endif /* YACC_WINDOWS */
-			yyp = &yyex[yyneg(yyi)];
+      yyp = &yyex[yyneg(yyi)];
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			while((yyi = *yyp) >= 0 && yyi != audp_char)
-				yyp += 2;
-			yyi = yyp[1];
-			yyassert(yyi >= 0,
-				 m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
-		}
-	}
+      while ((yyi = *yyp) >= 0 && yyi != audp_char)
+        yyp += 2;
+      yyi = yyp[1];
+      yyassert(yyi >= 0, m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
+    }
+  }
 
-	yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
-	yyj = yyrlen[yyi];
+  yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
+  yyj = yyrlen[yyi];
 #if YYDEBUG
 	if (audp_debug)
 		YY_TRACE(yyShowReduce)
 	yytp -= yyj;
 #endif
-	yyps -= yyj;		/* pop stacks */
-	yypvt = yypv;		/* save top */
-	yypv -= yyj;
-	yyval = yypv[1];	/* default action $ = $1 */
+  yyps -= yyj;		/* pop stacks */
+  yypvt = yypv;		/* save top */
+  yypv -= yyj;
+  yyval = yypv[1];	/* default action $ = $1 */
 #if YYDEBUG
 	yyruletype = yyRules[yyrmap[yyi]].type;
 #endif
 
-	switch (yyi) {		/* perform semantic action */
-		
-case YYr12: {	/* audio_track :  AUDIO QTEXT LOOP INTEGER INTEGER INTEGER */
+  switch (yyi)
+  {		/* perform semantic action */
 
-							audio_SetTrackVals( yypvt[-4].sval, TRUE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0 );
-						
-} break;
+    case YYr12:
+    {	/* audio_track :  AUDIO QTEXT LOOP INTEGER INTEGER INTEGER */
 
-case YYr13: {	/* audio_track :  AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER */
+      audio_SetTrackVals(yypvt[-4].sval, TRUE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0);
+    }
+    break;
 
-							audio_SetTrackVals( yypvt[-4].sval, FALSE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0 );
-						
-} break;
+    case YYr13:
+    {	/* audio_track :  AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER */
 
-case YYr14: {	/* anim_module_header :  ANIM_MODULE "{" */
+      audio_SetTrackVals(yypvt[-4].sval, FALSE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0);
+    }
+    break;
 
-						
-} break;
+    case YYr14:
+    {	/* anim_module_header :  ANIM_MODULE "{" */
+    }
+    break;
 
-case YYr26: {	/* anim_config :  QTEXT INTEGER */
+    case YYr26:
+    {	/* anim_config :  QTEXT INTEGER */
 
-							g_iCurAnimID = yypvt[0].ival;
-							anim_SetVals( yypvt[-1].sval, yypvt[0].ival );
-						
-} break;
+      g_iCurAnimID = yypvt[0].ival;
+      anim_SetVals(yypvt[-1].sval, yypvt[0].ival);
+    }
+    break;
 
-case YYr27: {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER */
+    case YYr27:
+    {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER */
 
-							anim_Create3D( yypvt[-3].sval, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, ANIM_3D_TRANS, g_iCurAnimID );
-						
-} break;
+      anim_Create3D(yypvt[-3].sval, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, ANIM_3D_TRANS, g_iCurAnimID);
+    }
+    break;
 
-case YYr28: {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $27 "{" anim_obj_list "}" */
+    case YYr28:
+    {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $27 "{" anim_obj_list "}" */
 
-							g_iCurAnimID++;
-						
-} break;
+      g_iCurAnimID++;
+    }
+    break;
 
-case YYr29: {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER */
+    case YYr29:
+    {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER */
 
-							anim_Create3D( yypvt[-2].sval, yypvt[-1].ival, yypvt[0].ival, 1, ANIM_3D_FRAMES, g_iCurAnimID );
-						
-} break;
+      anim_Create3D(yypvt[-2].sval, yypvt[-1].ival, yypvt[0].ival, 1, ANIM_3D_FRAMES, g_iCurAnimID);
+    }
+    break;
 
-case YYr30: {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" */
+    case YYr30:
+    {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" */
 
-							anim_BeginScript();
-						
-} break;
+      anim_BeginScript();
+    }
+    break;
 
-case YYr31: {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" $30 anim_script "}" */
+    case YYr31:
+    {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" $30 anim_script "}" */
 
-							anim_EndScript();
-							g_iCurAnimID++;
-						
-} break;
+      anim_EndScript();
+      g_iCurAnimID++;
+    }
+    break;
 
-case YYr34: {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" */
+    case YYr34:
+    {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" */
 
-							anim_BeginScript();
-						
-} break;
+      anim_BeginScript();
+    }
+    break;
 
-case YYr35: {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" $34 anim_script "}" */
+    case YYr35:
+    {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" $34 anim_script "}" */
 
-							anim_EndScript();
-						
-} break;
+      anim_EndScript();
+    }
+    break;
 
-case YYr38: {	/* anim_state :  INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER */
+    case YYr38:
+    {	/* anim_state :  INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER */
 
-							vecPos.x   = yypvt[-8].ival;
-							vecPos.y   = yypvt[-7].ival;
-							vecPos.z   = yypvt[-6].ival;
-							vecRot.x   = yypvt[-5].ival;
-							vecRot.y   = yypvt[-4].ival;
-							vecRot.z   = yypvt[-3].ival;
-							vecScale.x = yypvt[-2].ival;
-							vecScale.y = yypvt[-1].ival;
-							vecScale.z = yypvt[0].ival;
-							anim_AddFrameToAnim( yypvt[-9].ival, vecPos, vecRot, vecScale );
-						
-} break;
-	case YYrACCEPT:
-		YYACCEPT;
-	case YYrERROR:
-		goto yyError;
-	}
+      vecPos.x = yypvt[-8].ival;
+      vecPos.y = yypvt[-7].ival;
+      vecPos.z = yypvt[-6].ival;
+      vecRot.x = yypvt[-5].ival;
+      vecRot.y = yypvt[-4].ival;
+      vecRot.z = yypvt[-3].ival;
+      vecScale.x = yypvt[-2].ival;
+      vecScale.y = yypvt[-1].ival;
+      vecScale.z = yypvt[0].ival;
+      anim_AddFrameToAnim(yypvt[-9].ival, vecPos, vecRot, vecScale);
+    }
+    break;
+    case YYrACCEPT: YYACCEPT;
+    case YYrERROR:
+      goto yyError;
+  }
 
-	/*
-	 *	Look up next state in goto table.
-	 */
+  /*
+   *	Look up next state in goto table.
+   */
 
-	yyp = &yygo[yypgo[yyi]];
-	yyq = yyp++;
-	yyi = *yyps;
-	while (yyi < *yyp++)
-		;
+  yyp = &yygo[yypgo[yyi]];
+  yyq = yyp++;
+  yyi = *yyps;
+  while (yyi < *yyp++);
 
-	yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
+  yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
 #if YYDEBUG
 	if (audp_debug)
 		YY_TRACE(yyShowGoto)
 #endif
-	goto yyStack;
+  goto yyStack;
 
-yyerrlabel:	;		/* come here from YYERROR	*/
-/*
-#pragma used yyerrlabel
- */
-	yyerrflag = 1;
-	if (yyi == YYrERROR) {
-		yyps--;
-		yypv--;
+yyerrlabel: ;		/* come here from YYERROR	*/
+  /*
+  #pragma used yyerrlabel
+   */
+  yyerrflag = 1;
+  if (yyi == YYrERROR)
+  {
+    yyps--;
+    yypv--;
 #if YYDEBUG
 		yytp--;
 #endif
-	}
+  }
 
 yyError:
-	switch (yyerrflag) {
+  switch (yyerrflag)
+  {
+    case 0:		/* new error */
+      yynerrs++;
+      yyi = audp_char;
+      audp_error(m_textmsg(4969, "Syntax error", "E"));
+      if (yyi != audp_char)
+      {
+        /* user has changed the current token */
+        /* try again */
+        yyerrflag++;	/* avoid loops */
+        goto yyEncore;
+      }
 
-	case 0:		/* new error */
-		yynerrs++;
-		yyi = audp_char;
-		audp_error(m_textmsg(4969, "Syntax error", "E"));
-		if (yyi != audp_char) {
-			/* user has changed the current token */
-			/* try again */
-			yyerrflag++;	/* avoid loops */
-			goto yyEncore;
-		}
+    case 1:		/* partially recovered */
+    case 2:
+      yyerrflag = 3;	/* need 3 valid shifts to recover */
 
-	case 1:		/* partially recovered */
-	case 2:
-		yyerrflag = 3;	/* need 3 valid shifts to recover */
-			
-		/*
-		 *	Pop states, looking for a
-		 *	shift on `error'.
-		 */
+      /*
+       *	Pop states, looking for a
+       *	shift on `error'.
+       */
 
-		for ( ; yyps > yys; yyps--, yypv--
+      for (; yyps > yys; yyps--, yypv--
 #if YYDEBUG
 					, yytp--
 #endif
-		) {
+      )
+      {
 #ifdef YACC_WINDOWS
 			if (*yyps >= Sizeof_yypact)
 #else /* YACC_WINDOWS */
-			if (*yyps >= sizeof yypact/sizeof yypact[0])
+        if (*yyps >= sizeof yypact / sizeof yypact[0])
 #endif /* YACC_WINDOWS */
-				continue;
-			yyp = &yyact[yypact[*yyps]];
-			yyq = yyp;
-			do {
-				if (YYERRCODE == *yyp) {
-					yyp++;
-					yystate = yyneg(YYQYYP);
-					goto yyStack;
-				}
-			} while (*yyp++ > YYTOKEN_BASE);
-		
-			/* no shift in this state */
+          continue;
+        yyp = &yyact[yypact[*yyps]];
+        yyq = yyp;
+        do
+        {
+          if (YYERRCODE == *yyp)
+          {
+            yyp++;
+            yystate = yyneg(YYQYYP);
+            goto yyStack;
+          }
+        }
+        while (*yyp++ > YYTOKEN_BASE);
+
+        /* no shift in this state */
 #if YYDEBUG
 			if (audp_debug && yyps > yys+1)
 				YY_TRACE(yyShowErrRecovery)
 #endif
-			/* pop stacks; try again */
-		}
-		/* no shift on error - abort */
-		break;
+        /* pop stacks; try again */
+      }
+      /* no shift on error - abort */
+      break;
 
-	case 3:
-		/*
-		 *	Erroneous token after
-		 *	an error - discard it.
-		 */
+    case 3:
+      /*
+       *	Erroneous token after
+       *	an error - discard it.
+       */
 
-		if (audp_char == 0)  /* but not EOF */
-			break;
+      if (audp_char == 0)  /* but not EOF */
+        break;
 #if YYDEBUG
 		if (audp_debug)
 			YY_TRACE(yyShowErrDiscard)
 #endif
-		yyclearin;
-		goto yyEncore;	/* try again in same state */
-	}
-	YYABORT;
+      yyclearin;
+      goto yyEncore;	/* try again in same state */
+  }
+  YYABORT;
 
 #ifdef YYALLOC
 yyReturn:
@@ -1082,7 +1336,6 @@ yyReturn:
 #endif
 }
 
-		
 #if YYDEBUG
 /*
  * Return type of token

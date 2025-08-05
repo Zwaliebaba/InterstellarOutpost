@@ -2,18 +2,20 @@
 #include "Action.h"
 #include "CmdDroid.h"
 #include "Drive.h"
+#include "Droid.h"
 #include "FindPath.h"
-#include "Frame.h"
 #include "Geometry.h"
 #include "HCI.h"
-#include "Map.h"
 #include "MapGrid.h"
 #include "Objects.h"
 #include "Order.h"
 #include "Player.h"
 #include "Projectile.h"
+#include "Stats.h"
+#include "ai.h"
 #include "group.h"
 #include "multiplay.h"
+#include "objmem.h"
 
 // alliances
 UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
@@ -238,8 +240,8 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   }
   else if (psObj->type == OBJ_STRUCTURE)
   {
-    //ASSERT((((STRUCTURE *)psObj)->numWeaps > 0,
-    ASSERT((((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure"));
+    //ASSERT_TEXT(((STRUCTURE *)psObj)->numWeaps > 0,
+    ASSERT_TEXT(((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure");
     WEAPON_STATS* psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats;
 
     // see if there is a target from the command droids
@@ -451,7 +453,7 @@ void aiUpdateDroid(DROID* psDroid)
   BASE_OBJECT* psTarget;
   SECONDARY_STATE state;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "updateUnitAI: invalid Unit pointer"));
+  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "updateUnitAI: invalid Unit pointer");
 
   BOOL lookForTarget = TRUE;
   // don't look for a target if sulking
@@ -511,15 +513,12 @@ void aiUpdateDroid(DROID* psDroid)
   /* Null target - see if there is an enemy to attack */
   if (lookForTarget && aiChooseTarget((BASE_OBJECT*)psDroid, &psTarget))
   {
-    //			my_error("",0,"","Droid(%s) attacking : %d\n",
-    //					psDroid->pName, psTarget->id );
-
     turnOffMultiMsg(TRUE);
     if (psDroid->droidType == DROID_SENSOR)
       orderDroidObj(psDroid, DORDER_OBSERVE, psTarget);
     else
       orderDroidObj(psDroid, DORDER_ATTACKTARGET, psTarget);
-    DBP1(("Unit(%s) attacking : %d\n", psDroid->pName, psTarget->id));
+
     turnOffMultiMsg(FALSE);
   }
 }

@@ -1,8 +1,6 @@
 #ifndef _bug_
 #define _bug_
 
-#include <assert.h>
-
 #define iV_DEBUG_FILE	"IVI.LOG"
 
 #ifdef _DEBUG
@@ -70,7 +68,7 @@ extern char dbgbuffer[MAXDBGSIZE];
 
 //*************************************************************************
 
-extern void iV_Debug(char *string, ...);
+extern void iV_Debug(char* string, ...);
 extern void iV_DebugDisplayLog(void);
 
 //*************************************************************************

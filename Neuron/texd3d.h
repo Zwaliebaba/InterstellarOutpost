@@ -14,12 +14,12 @@ typedef enum TEXCOLOURDEPTH
 
 typedef struct TEXPAGE_D3D
 {
-  LPDIRECTDRAWSURFACE4 psSurface;		 
-  LPDIRECTDRAWPALETTE psPalette; 
-  LPDIRECT3DTEXTURE2 psTexture;		 
-  D3DTEXTUREHANDLE hTexture;	 
-  LPDIRECT3DMATERIAL3 psMaterial;		 
-  D3DMATERIALHANDLE hMat;		 
+  LPDIRECTDRAWSURFACE4 psSurface;
+  LPDIRECTDRAWPALETTE psPalette;
+  LPDIRECT3DTEXTURE2 psTexture;
+  D3DTEXTUREHANDLE hTexture;
+  LPDIRECT3DMATERIAL3 psMaterial;
+  D3DMATERIALHANDLE hMat;
   UWORD iWidth;
   UWORD iHeight;
   SWORD widthShift;
@@ -28,9 +28,7 @@ typedef struct TEXPAGE_D3D
   BOOL bColourKeyed;
 } TEXPAGE_D3D;
 
-/***************************************************************************/
 extern TEXPAGE_D3D* psRadarTexpage;
-/***************************************************************************/
 
 BOOL d3dLoadTextureSurf(char szFileName[], LPDIRECTDRAWSURFACE4* ppsSurf, LPDIRECT3DTEXTURE2* ppsTexture, PALETTEENTRY pal[],
                         BOOL bHardware, BOOL* bInVideo);

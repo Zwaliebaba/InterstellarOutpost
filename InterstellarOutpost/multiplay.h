@@ -126,7 +126,6 @@ extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
 extern BOOL openchannels[MAX_PLAYERS];
 extern UBYTE bDisplayMultiJoiningStatus;	// draw load progress?
 
-
 // permissable bitrates for connection types. NOTE MUST DIFFER!
 #define DEFAULTBYTESPERSEC		1000		// 1   Ks-1
 #define DEFAULTPACKETS			5
@@ -218,15 +217,15 @@ extern BOOL multiplayerWinSequence(BOOL firstCall);
 // definitions of functions in multiplay's other c files.
 
 // Buildings . multistruct
-extern BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
-extern BOOL SendDestroyStructure(STRUCTURE* s);
-extern BOOL SendBuildFinished(STRUCTURE* psStruct);
-extern BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
+extern BOOL sendBuildStarted(const STRUCTURE* psStruct, const DROID* psDroid);
+extern BOOL SendDestroyStructure(const STRUCTURE* s);
+extern BOOL SendBuildFinished(const STRUCTURE* psStruct);
+extern BOOL sendLasSat(UBYTE player, const STRUCTURE* psStruct, const BASE_OBJECT* psObj);
 
 // droids . multibot
 extern BOOL SendDroid(const DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id);
 extern BOOL SendDestroyDroid(const DROID* d);
-extern BOOL SendDemolishFinished(STRUCTURE* psS, DROID* psD);
+extern BOOL SendDemolishFinished(const STRUCTURE* psS, const DROID* psD);
 extern BOOL SendDroidInfo(DROID* psDroid, SDWORD order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 extern BOOL SendDroidMove(const DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation);
 extern BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, const BASE_OBJECT* psObj);
@@ -258,7 +257,7 @@ extern BOOL multiGameInit(VOID);
 extern BOOL multiGameShutdown(VOID);
 extern BOOL copyTemplateSet(UDWORD from, UDWORD to);
 extern BOOL addTemplateSet(UDWORD from, UDWORD to);
-extern BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
+extern BOOL addTemplate(UDWORD player, const DROID_TEMPLATE* psNew);
 
 // syncing.
 extern BOOL sendCheck(VOID);							//send/recv  check info

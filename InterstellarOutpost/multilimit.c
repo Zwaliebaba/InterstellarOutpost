@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "multilimit.h"
+#include "FrameResource.h"
 #include "Script.h"
+#include "Slider.h"
 #include "bitimage.h"	// GFX incs
 #include "component.h"
 #include "console.h"
@@ -88,13 +90,6 @@ BOOL startLimitScreen(void)
   if (!bForceEditorLoaded)
   {
     initLoadingScreen(TRUE, TRUE);//changed by jeremy mar8
-    /*		if (!resLoad("wrf\\forcedit.wrf", 500,
-               DisplayBuffer, displayBufferSize,
-               psGameHeap))				//need the object heaps to have been set up before loading 
-        {
-          return FALSE;
-        }
-    */
     if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize,
                  psGameHeap))				//need the object heaps to have been set up before loading 
       return FALSE;
@@ -286,7 +281,7 @@ VOID createLimitSet(VOID)
   }
 
   //close your eyes now
-  VOID* pChanges = MALLOC(numchanges*(sizeof(UDWORD)+sizeof(UBYTE)));	// allocate some mem for this.
+  VOID* pChanges = MALLOC(numchanges * (sizeof(UDWORD) + sizeof(UBYTE)));	// allocate some mem for this.
   UBYTE* pEntry = pChanges;
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.

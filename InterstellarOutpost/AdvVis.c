@@ -41,9 +41,9 @@ void avInformOfChange(const SDWORD x, const SDWORD y)
   MAPTILE* psTile = mapTile(x, y);
   if (psTile->level == UBYTE_MAX)
   {
-    SDWORD lowerX = player.p.x / TILE_UNITS;
+    SDWORD lowerX = g_player.p.x / TILE_UNITS;
     SDWORD upperX = lowerX + visibleXTiles;
-    SDWORD lowerY = player.p.z / TILE_UNITS;
+    SDWORD lowerY = g_player.p.z / TILE_UNITS;
     SDWORD upperY = lowerY + visibleYTiles;
     if (lowerX < 0)
       lowerX = 0;
@@ -75,12 +75,12 @@ void avUpdateTiles(void)
   avIgnored = 0;
 
   /* Only process the ones on the grid. Find top left */
-  if (player.p.x >= 0)
-    startX = player.p.x / TILE_UNITS;
+  if (g_player.p.x >= 0)
+    startX = g_player.p.x / TILE_UNITS;
   else
     startX = 0;
-  if (player.p.z >= 0)
-    startY = player.p.z / TILE_UNITS;
+  if (g_player.p.z >= 0)
+    startY = g_player.p.z / TILE_UNITS;
   else
     startY = 0;
 

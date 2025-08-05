@@ -154,7 +154,7 @@ extern BOOL droidUpdateBuild(DROID* psDroid);
 
 /* Update a construction droid while it is building a
    foundation. Returns TRUE whilst foundation continues */
-extern BOOL droidUpdateFoundation(DROID* psDroid);
+extern BOOL droidUpdateFoundation(const DROID* psDroid);
 
 /*Start a EW weapon droid working on a low resistance structure*/
 extern BOOL droidStartRestore(DROID* psDroid);
@@ -185,7 +185,7 @@ extern BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS]);
 extern BOOL droidTemplateShutDown();
 
 /* Return the type of a droid */
-extern DROID_TYPE droidType(DROID* psDroid);
+extern DROID_TYPE droidType(const DROID* psDroid);
 
 /* Return the type of a droid from it's template */
 extern DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate);
@@ -217,17 +217,17 @@ extern DROID_TEMPLATE* getTemplateFromMultiPlayerID(UDWORD multiPlayerID);
 extern BOOL selectDroidByID(UDWORD id, UDWORD player);
 
 /* Droid experience stuff */
-extern UDWORD getDroidLevel(DROID* psDroid);
-STRING* getDroidLevelName(DROID* psDroid);
+extern UDWORD getDroidLevel(const DROID* psDroid);
+STRING* getDroidLevelName(const DROID* psDroid);
 
 // Get a droid's name.
 extern STRING* droidGetName(DROID* psDroid);
 
 // Set a droid's name.
-extern void droidSetName(DROID* psDroid, STRING* pName);
+extern void droidSetName(DROID* psDroid, const STRING* pName);
 
 // Delete the name from a droid structure.
-extern void droidDeleteName(DROID* psDroid);
+extern void droidDeleteName(const DROID* psDroid);
 
 // Set a templates name.
 extern void templateSetName(DROID_TEMPLATE* psTemplate, STRING* pName);
@@ -264,14 +264,14 @@ extern BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower);
 extern void setUpBuildModule(DROID* psDroid);
 
 /*return the name to display for the interface given a DROID structure*/
-extern STRING* getDroidName(DROID* psDroid);
+extern STRING* getDroidName(const DROID* psDroid);
 
 /*return the name to display for the interface - we don't know if this is 
 a string ID or something the user types in*/
 extern STRING* getTemplateName(DROID_TEMPLATE* psTemplate);
 
 /* Just returns true if the droid's present body points aren't as high as the original*/
-extern BOOL droidIsDamaged(DROID* psDroid);
+extern BOOL droidIsDamaged(const DROID* psDroid);
 
 /* Returns currently active (selected) group */
 extern UDWORD getSelectedGroup(void);
@@ -300,7 +300,7 @@ extern BOOL droidUpdateClearing(DROID* psDroid);
 
 /*For a given repair droid, check if there are any damaged droids within 
 a defined range*/
-extern BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget);
+extern BASE_OBJECT* checkForRepairRange(DROID* psDroid, const DROID* psTarget);
 
 //access function
 extern BOOL vtolDroid(DROID* psDroid);
@@ -326,7 +326,7 @@ extern BOOL vtolReadyToRearm(DROID* psDroid, STRUCTURE* psStruct);
 // true if a vtol droid currently returning to be rearmed
 extern BOOL vtolRearming(DROID* psDroid);
 // true if a droid is currently attacking
-extern BOOL droidAttacking(DROID* psDroid);
+extern BOOL droidAttacking(const DROID* psDroid);
 // see if there are any other vtols attacking the same target
 // but still rearming
 extern BOOL allVtolsRearmed(DROID* psDroid);
@@ -341,7 +341,7 @@ extern BOOL cbSensorDroid(DROID* psDroid);
 // give a droid from one player to another - used in Electronic Warfare and multiplayer
 extern DROID* giftSingleDroid(DROID* psD, UDWORD to);
 /*calculates the electronic resistance of a droid based on its experience level*/
-extern SWORD droidResistance(DROID* psDroid);
+extern SWORD droidResistance(const DROID* psDroid);
 
 /*this is called to check the weapon is 'allowed'. Check if VTOL, the weapon is 
 direct fire. Also check numVTOLattackRuns for the weapon is not zero - return 
@@ -369,4 +369,4 @@ extern UWORD repairPowerPoint(DROID* psDroid);
 extern BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample);
 
 /*returns TRUE if droid type is one of the Cyborg types*/
-extern BOOL cyborgDroid(DROID* psDroid);
+extern BOOL cyborgDroid(const DROID* psDroid);

@@ -18,7 +18,8 @@
 
 // The maximum time for one frame (stops the clock running away when debugging)
 // changed to /6 by ajl. if this needs to go back to ticks/10 then tell me. 
-#define GTIME_MAXFRAME	(GAME_TICKS_PER_SEC/6)		
+#define GTIME_MAXFRAME	(GAME_TICKS_PER_SEC/6)
+#include "fractions.h"
 
 /* The current time in the game world */
 extern UDWORD gameTime;
@@ -50,17 +51,15 @@ extern void gameTimeStart(void);
 /*Call this to reset the game timer*/
 extern void gameTimeReset(UDWORD time);
 
-
 // reset the game time modifiers
 void gameTimeResetMod(void);
 // set the time modifier
 void gameTimeSetMod(FRACT mod);
 // get the current time modifier
-void gameTimeGetMod(FRACT *pMod);
-
+void gameTimeGetMod(FRACT* pMod);
 
 // get the current time modifier
-void gameTimeGetModifier(UDWORD *pMod, UDWORD *pFactor);
+void gameTimeGetModifier(UDWORD* pMod, UDWORD* pFactor);
 
 /* Useful for periodical stuff */
 /* Will return a number that climbs over tickFrequency game ticks and ends up in the required range. */
@@ -69,10 +68,9 @@ void gameTimeGetModifier(UDWORD *pMod, UDWORD *pFactor);
 	the values 0..256 every 4.096 seconds...
 	Ensure that the first is an integer multiple of the second 
 */
-extern UDWORD	getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
-extern	UDWORD	getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
+extern UDWORD getTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
+extern UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange);
 
-extern void	getTimeComponents(UDWORD time, UDWORD *hours, UDWORD *minutes, UDWORD *seconds);
+extern void getTimeComponents(UDWORD time, UDWORD* hours, UDWORD* minutes, UDWORD* seconds);
 
 #endif
-

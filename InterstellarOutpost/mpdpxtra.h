@@ -173,15 +173,15 @@ extern "C"
 
 /****** MPDPXTRA TYPEDEFS ******/
 
-typedef void SERVER_GAME_DATA_CBF(int	reserved,		// Reserved for Mplayer use
-								  UINT	key,			// Identifies the opaque server data block
-								  void	*context,		// Context passed by the subscriber 
-								  void	*pData,			// Pointer to the opaque server data block
-								  UINT	dataLen);		// Length of opaque server data block received
+typedef void SERVER_GAME_DATA_CBF(int reserved,		// Reserved for Mplayer use
+                                  UINT key,			// Identifies the opaque server data block
+                                  void* context,		// Context passed by the subscriber 
+                                  void* pData,			// Pointer to the opaque server data block
+                                  UINT dataLen);		// Length of opaque server data block received
 
 /****** MPDPXTRA ERROR CODES ******/
 
-typedef	int	MPDPXTRAERR;
+typedef int MPDPXTRAERR;
 
 /********** MPDPXTRA INITIALIZATION ERRORS **********/
 
@@ -227,7 +227,7 @@ typedef	int	MPDPXTRAERR;
 
 // The lobby data sent via MPDPXTRA_PostLobbyData could not be sent because the object
 // ID passed was invalid.
-#define MPDPXTRAERR_BAD_LOBBY_DATA_OBJECT_ID						-20 
+#define MPDPXTRAERR_BAD_LOBBY_DATA_OBJECT_ID						-20
 // The lobby data sent via MPDPXTRA_PostLobbyData could not be sent due to an internal
 // Mplayer network error. This error can occur when the Mplayer network is flooded with
 // too much outgoing data.
@@ -299,7 +299,7 @@ typedef	int	MPDPXTRAERR;
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_Init(void);
+MPDPXTRAERR MPDPXTRA_Init(void);
 
 /*-----------------------------------------------------------------------------------
 
@@ -325,7 +325,7 @@ MPDPXTRAERR		MPDPXTRA_Init(void);
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_Destroy(void);
+MPDPXTRAERR MPDPXTRA_Destroy(void);
 
 /*-----------------------------------------------------------------------------------
 
@@ -338,7 +338,7 @@ MPDPXTRAERR		MPDPXTRA_Destroy(void);
 	
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_DPIDToMPPLAYERID(DPID dpid,MPPLAYERID *mpPlayerID);
+MPDPXTRAERR MPDPXTRA_DPIDToMPPLAYERID(DPID dpid, MPPLAYERID* mpPlayerID);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -397,7 +397,7 @@ MPDPXTRAERR		MPDPXTRA_DPIDToMPPLAYERID(DPID dpid,MPPLAYERID *mpPlayerID);
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_PostLobbyData(UINT	objectID,void *pObjectData,UINT	objectDataLen);
+MPDPXTRAERR MPDPXTRA_PostLobbyData(UINT objectID, void* pObjectData, UINT objectDataLen);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -429,7 +429,7 @@ MPDPXTRAERR		MPDPXTRA_PostLobbyData(UINT	objectID,void *pObjectData,UINT	objectD
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_AddScoreResult(DPID srcId,DPID dstId,u_long key,long value);
+MPDPXTRAERR MPDPXTRA_AddScoreResult(DPID srcId, DPID dstId, u_long key, long value);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -459,7 +459,7 @@ MPDPXTRAERR		MPDPXTRA_AddScoreResult(DPID srcId,DPID dstId,u_long key,long value
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_AddScoreResultEx(MPPLAYERID srcId,MPPLAYERID dstId,u_long key,long value);
+MPDPXTRAERR MPDPXTRA_AddScoreResultEx(MPPLAYERID srcId, MPPLAYERID dstId, u_long key, long value);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -488,7 +488,7 @@ MPDPXTRAERR		MPDPXTRA_AddScoreResultEx(MPPLAYERID srcId,MPPLAYERID dstId,u_long 
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_SaveScoreResults(void);
+MPDPXTRAERR MPDPXTRA_SaveScoreResults(void);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -527,7 +527,7 @@ MPDPXTRAERR		MPDPXTRA_SaveScoreResults(void);
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_PostServerGameData(UINT key,void *pData,UINT dataLen);
+MPDPXTRAERR MPDPXTRA_PostServerGameData(UINT key, void* pData, UINT dataLen);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -575,7 +575,7 @@ MPDPXTRAERR		MPDPXTRA_PostServerGameData(UINT key,void *pData,UINT dataLen);
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_FetchServerGameData(UINT key,void *pData,UINT *pDataLen);
+MPDPXTRAERR MPDPXTRA_FetchServerGameData(UINT key, void* pData, UINT* pDataLen);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -622,7 +622,7 @@ MPDPXTRAERR		MPDPXTRA_FetchServerGameData(UINT key,void *pData,UINT *pDataLen);
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR		MPDPXTRA_SubscribeServerGameData(UINT key,SERVER_GAME_DATA_CBF *cbf,void *context);
+MPDPXTRAERR MPDPXTRA_SubscribeServerGameData(UINT key, SERVER_GAME_DATA_CBF* cbf, void* context);
 
 /*-----------------------------------------------------------------------------------
 	
@@ -654,7 +654,7 @@ MPDPXTRAERR		MPDPXTRA_SubscribeServerGameData(UINT key,SERVER_GAME_DATA_CBF *cbf
 
 -----------------------------------------------------------------------------------*/
 
-MPDPXTRAERR	mpcdecl MPDPXTRA_UnsubscribeServerGameData(UINT key,SERVER_GAME_DATA_CBF *cbf,void *context);
+MPDPXTRAERR mpcdecl MPDPXTRA_UnsubscribeServerGameData(UINT key, SERVER_GAME_DATA_CBF* cbf, void* context);
 
 #ifdef __cplusplus
 }

@@ -98,8 +98,8 @@ extern BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);		// send to playe
 extern BOOL NETbcast(NETMSG* msg, BOOL guarantee);			// broadcast to everyone, possibly guaranteed
 extern BOOL NETrecv(NETMSG* msg);							// recv a message if possible
 
-extern UCHAR NETsendFile(BOOL newFile, CHAR* fileName, DPID player);	// send file chunk.
-extern UCHAR NETrecvFile(NETMSG* pMsg);							// recv file chunk
+extern UCHAR NETsendFile(BOOL newFile, const CHAR* fileName, DPID player);	// send file chunk.
+extern UCHAR NETrecvFile(const NETMSG* pMsg);							// recv file chunk
 
 extern HRESULT NETclose(VOID);							// close current game
 extern HRESULT NETshutdown(VOID);							// leave the game in play.
@@ -158,7 +158,7 @@ extern NETMSG* NETmanglePacket(NETMSG* msg);
 extern VOID NETunmanglePacket(NETMSG* msg);
 extern BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
 extern BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
-extern UDWORD NEThashFile(char* pFileName);
+extern UDWORD NEThashFile(const char* pFileName);
 extern UCHAR NEThashVal(UDWORD value);
 extern UDWORD NEThashBuffer(unsigned char* pData, UDWORD size);
 
@@ -173,6 +173,15 @@ extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with syst
 
 #define NetAddByte(m,pos,thing) \
 	m.body[pos] = (uint8_t)thing
+
+#define NetAddBytePtr(m,pos,thing) \
+	m->body[pos] = (uint8_t)thing
+
+#define NetAddWord(m,pos,thing) \
+	m.body[pos] = (uint16_t)thing
+
+#define NetAddWordPtr(m,pos,thing) \
+	m->body[pos] = (uint16_t)thing
 
 #define NetAdd2(m,pos,thing) \
 	memcpy( &((*m).body[pos]), &(thing), sizeof(thing))

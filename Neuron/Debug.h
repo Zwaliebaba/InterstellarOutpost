@@ -1,65 +1,67 @@
 #pragma once
 
+#include <stdarg.h>
+
+#if defined(_DEBUG)
+#include <crtdbg.h>
+#endif
+
+inline void DebugTraceV(_In_z_ _Printf_format_string_ const char* _format, va_list _argList)
+{
+#ifdef _DEBUG
+  char buff[1024];
+  (void)vsprintf_s(buff, sizeof(buff), _format, _argList);
+  OutputDebugString(buff);
+#else
+  UNREFERENCED_PARAMETER(_format);
+#endif
+}
+
+inline void DebugTrace(_In_z_ _Printf_format_string_ const char* _format, ...)
+{
+#ifdef _DEBUG
+  va_list args;
+  va_start(args, _format);
+
+  DebugTraceV(_format, args);
+#else
+  UNREFERENCED_PARAMETER(_format);
+#endif
+}
+
+inline _Noreturn void Fatal([[maybe_unused]] _In_z_ _Printf_format_string_ const char* _format, ...)
+{
+  __debugbreak();
+  while (1);
+}
+
+#define ASSERT(expression)                   (void)((!!(expression)) || (Fatal(_CRT_WIDE("Assert Failure")), 0))
+#define ASSERT_TEXT(expression, ...)         (void)((!!(expression)) || (Fatal(__VA_ARGS__), 0))
 
 #ifdef _DEBUG
-
-#undef  TRACE
-#define TRACE   OutputDebugString
-
-#undef  TRACE0
-#define TRACE0   OutputDebugString
-
-#undef  TRACE1
-#define TRACE1   OutputDebugString
-
-#undef  TRACE2
-#define TRACE2   OutputDebugString
-
-#undef  TRACE3
-#define TRACE3   OutputDebugString
+#define DEBUG_ASSERT(expression)             ASSERT(expression)
+#define DEBUG_ASSERT_TEXT(expression, ...)   ASSERT_TEXT(expression, __VA_ARGS__)
+#define DEBUG_WARNING(expression, ...)       (void)((!(expression)) || (DebugTrace(__VA_ARGS__), 0))
 
 #else
+#define DEBUG_ASSERT(expression)             (__noop(expression))
+#define DEBUG_ASSERT_TEXT(expression, ...)   (__noop(expression, __VA_ARGS__))
+#define DEBUG_WARNING(expression, ...)       (__noop(expression, __VA_ARGS__))
 
-#define TRACE(x) __noop(x)
-#define TRACE0(x) __noop(x)
-#define TRACE1(x) __noop(x)
-#define TRACE2(x) __noop(x)
-
-#endif   
-
-/* Allow mono debugging to be turned on and off seperately */
-#undef MONODEBUG
-#ifdef FORCEMONODEBUG
-#define MONODEBUG
-#elif !defined(NOMONODEBUG)
-/* turn on mono debugging by default */
-#define MONODEBUG
 #endif
 
 #include "types.h"
 
-#ifdef _WIN32
-/* Include the mono printing stuff */
-#include "mono.h"
-#else
-#include "printf.h"
-#endif
-
-/****************************************************************************************
- *
- * Function prototypes from debug.c
- *
- */
-extern void dbg_printf(const char *pFormat, ...);
-extern void dbg_SetOutputFile(const char *pFilename);
+extern void dbg_printf(const char* pFormat, ...);
+extern void dbg_SetOutputFile(const char* pFilename);
 extern void dbg_NoOutputFile(void);
 extern void dbg_SetOutputString(void);
 extern void dbg_NoOutputString(void);
-extern void dbg_MessageBox(const char *pFormat, ...);
-extern void dbg_ErrorPosition(const char *pFile, UDWORD Line);
-extern void dbg_ErrorBox(const char *pFormat, ...);
-extern void dbg_AssertPosition(const char *pFile, UDWORD Line);
-extern void dbg_Assert(bool Expression, const char *pFormat, ...);
+extern void dbg_MessageBox(const char* pFormat, ...);
+extern void dbg_ErrorPosition(const char* pFile, UDWORD Line);
+extern void dbg_ErrorBox(const char* pFormat, ...);
+extern void dbg_AssertPosition(const char* pFile, UDWORD Line);
+extern void dbg_Assert(bool Expression, const char* pFormat, ...);
 
 /*****************************************************************************************
  *
@@ -69,15 +71,15 @@ extern void dbg_Assert(bool Expression, const char *pFormat, ...);
 
 typedef enum _db_mbretval
 {
-	DBR_USE_WINDOWS_MB,		// display the windows MB after the callback
-	DBR_YES,				// yes button pressed
-	DBR_NO,					// no button pressed
-	DBR_OK,					// ok button pressed
-	DBR_CANCEL,				// cancel button pressed
+  DBR_USE_WINDOWS_MB,		// display the windows MB after the callback
+  DBR_YES,				// yes button pressed
+  DBR_NO,					// no button pressed
+  DBR_OK,					// ok button pressed
+  DBR_CANCEL,				// cancel button pressed
 } DB_MBRETVAL;
 
 // message box callback function
-typedef DB_MBRETVAL (*DB_MBCALLBACK)(SBYTE *pBuffer);
+typedef DB_MBRETVAL (*DB_MBCALLBACK)(SBYTE* pBuffer);
 
 // Set the message box callback
 extern void dbg_SetMessageBoxCallback(DB_MBCALLBACK callback);
@@ -88,159 +90,6 @@ extern void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback);
 // Set the assert box callback
 extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
 
-/* Get PCLint to check the printf args of these functions */
-/*lint -printf(1,dbg_printf,dbg_MessageBox,dbg_ErrorBox) */
-/*lint -printf(2,dbg_Assert) */
-
-#ifdef PSX
-extern char DBGstring[256];
-#endif
-
-#ifdef _DEBUG
-/* Debugging output required */
-
-/****************************************************************************************
- *
- * Basic debugging macro's
- *
- */
-
-/*
- *
- * DBPRINTF
- *
- * Output debugging strings - arguments as printf except two sets of brackets have
- * to be used :
- *		DBPRINTF(("Example output string with a variable: %d\n", Variable));
- */
-#ifdef _WIN32
-#define DBPRINTF(x)				dbg_printf x
-#else
-/*#define DBPRINTF(x) \
-	printf("DBPRINTF @ %s,%d:\n",__FILE__,__LINE__);\
-	printf x;\
-	printf("\n") */
-
-//	#ifdef FINALBUILD
-//		#define DBPRINTF(x);
-//	#else
-		#define DBPRINTF(x) printf x;
-//	#endif
-#endif
-
-/*
- *
- * DBSETOUTPUTFILE
- *
- * Sets the name of a text file to send all debugging output to
- */
-#define DBOUTPUTFILE(x)		dbg_SetOutputFile(x)
-
-/*
- *
- * DBNOOUTPUTFILE
- *
- * Stops sending debugging output to a text file
- */
-#define DBNOOUTPUTFILE			dbg_NoOutputFile
-
-/*
- *
- * DBSETOUTPUTSTRING
- *
- * Turns on sending debugging output to OutputDebugString
- */
-#define DBSETOUTPUTSTRING		dbg_SetOutputString
-
-/*
- *
- * DBSETOUTPUTSTRING
- *
- * Turns off sending debugging output to OutputDebugString
- */
-#define DBNOOUTPUTSTRING		dbg_NoOutputString
-
-/*
- *
- * DBMB
- *
- * Displays a message box containing a string and waits until OK is clicked on the
- * message box.
- * Arguments are as for DBPRINTF.
- */
-#define DBMB(x)					dbg_MessageBox x
-
-/*
- *
- * ASSERT
- *
- * Rewritten version of assert that allows a printf format text string to be passed
- * to ASSERT along with the condition.
- *
- * Arguments:	ASSERT((condition, "Format string with variables: %d, %d", var1, var2));
- */
-#define ASSERT(x) \
-	dbg_AssertPosition(__FILE__, __LINE__), \
-	dbg_Assert x
-
-/*
- *
- * DBERROR
- *
- * Error message macro - use this if the error should be reported even in
- * production code (i.e. out of memory errors, file not found etc.)
- *
- * Arguments as for printf
- */
-#ifdef PSX
-#define DBERROR(x) printf x; printf("\n...DBERROR in line %d of %s\n",__LINE__,__FILE__);
-#else				   
-#define DBERROR(x) \
-	dbg_ErrorPosition(__FILE__, __LINE__), \
-	dbg_ErrorBox x
-#endif
-
-/****************************************************************************************
- *
- * Mono monitor output macros
- *
- */
-#if defined(_WIN32) && defined(MONODEBUG)
-
-/*
- *
- * DBMONOPRINTF
- *
- * Version of printf that outputs the string to a specified location on the mono screen
- *
- * Arguments :  DBMONOPRINTF((x,y, "String : %d, %d", var1, var2));
- */
-#define DBMONOPRINTF(x)			dbg_MONO_PrintString x
-
-/*
- *
- * DBMONOCLEAR
- *
- * Clear the mono monitor
- */
-#define DBMONOCLEAR				dbg_MONO_ClearScreen
-
-/*
- *
- * DBMONOCLEARRECT
- *
- * Clear a rectangle on the mono screen
- * Arguments :  DBMONOCLEARRECT(x,y, width, height)
- */
-#define DBMONOCLEARRECT(x,y,width,height) \
-								dbg_MONO_ClearRectangle(x,y,width,height);
-#else
-/* No mono monitor on a playstation so undefine all the macros */
-#define DBMONOPRINTF(x)
-#define DBMONOCLEAR()
-#define DBMONOCLEARRECT(x,y,width,height)
-#endif
-
 /****************************************************************************************
  *
  * Conditional debugging macro's that can be selectively turned on or off on a file
@@ -248,235 +97,73 @@ extern char DBGstring[256];
  *
  */
 
+#define DEBUG_GROUP0
+#define DEBUG_GROUP1
+#define DEBUG_GROUP2
+#define DEBUG_GROUP3
+#define DEBUG_GROUP4
+#define DEBUG_GROUP5
+#define DEBUG_GROUP6
+#define DEBUG_GROUP7
+#define DEBUG_GROUP8
+#define DEBUG_GROUP9
+
 #ifdef DEBUG_GROUP0
-#define DBP0(x)							DBPRINTF(x)
-#define DBMB0(x)						DBMB(x)
-#define DBMONOP0(x)						DBMONOPRINTF(x)
-#define DBMONOC0()						DBMONOCLEAR()
-#define DBMONOCR0(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP0(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP0(x)
-#define DBMB0(x)
-#define DBMONOP0(x)
-#define DBMONOC0()
-#define DBMONOCR0(x,y,width,height)
+#define DBP0(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP1
-#define DBP1(x)							DBPRINTF(x)
-#define DBMB1(x)						DBMB(x)
-#define DBMONOP1(x)						DBMONOPRINTF(x)
-#define DBMONOC1()						DBMONOCLEAR()
-#define DBMONOCR1(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP1(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP1(x)
-#define DBMB1(x)
-#define DBMONOP1(x)
-#define DBMONOC1()
-#define DBMONOCR1(x,y,width,height)
+#define DBP1(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP2
-#define DBP2(x)							DBPRINTF(x)
-#define DBMB2(x)						DBMB(x)
-#define DBMONOP2(x)						DBMONOPRINTF(x)
-#define DBMONOC2()						DBMONOCLEAR()
-#define DBMONOCR2(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP2(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP2(x)
-#define DBMB2(x)
-#define DBMONOP2(x)
-#define DBMONOC2()
-#define DBMONOCR2(x,y,width,height)
+#define DBP2(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP3
-#define DBP3(x)							DBPRINTF(x)
-#define DBMB3(x)						DBMB(x)
-#define DBMONOP3(x)						DBMONOPRINTF(x)
-#define DBMONOC3()						DBMONOCLEAR()
-#define DBMONOCR3(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP3(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP3(x)
-#define DBMB3(x)
-#define DBMONOP3(x)
-#define DBMONOC3()
-#define DBMONOCR3(x,y,width,height)
+#define DBP3(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP4
-#define DBP4(x)							DBPRINTF(x)
-#define DBMB4(x)						DBMB(x)
-#define DBMONOP4(x)						DBMONOPRINTF(x)
-#define DBMONOC4()						DBMONOCLEAR()
-#define DBMONOCR4(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP4(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP4(x)
-#define DBMB4(x)
-#define DBMONOP4(x)
-#define DBMONOC4()
-#define DBMONOCR4(x,y,width,height)
+#define DBP4(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP5
-#define DBP5(x)							DBPRINTF(x)
-#define DBMB5(x)						DBMB(x)
-#define DBMONOP5(x)						DBMONOPRINTF(x)
-#define DBMONOC5()						DBMONOCLEAR()
-#define DBMONOCR5(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP5(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP5(x)
-#define DBMB5(x)
-#define DBMONOP5(x)
-#define DBMONOC5()
-#define DBMONOCR5(x,y,width,height)
+#define DBP5(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP6
-#define DBP6(x)							DBPRINTF(x)
-#define DBMB6(x)						DBMB(x)
-#define DBMONOP6(x)						DBMONOPRINTF(x)
-#define DBMONOC6()						DBMONOCLEAR()
-#define DBMONOCR6(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP6(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP6(x)
-#define DBMB6(x)
-#define DBMONOP6(x)
-#define DBMONOC6()
-#define DBMONOCR6(x,y,width,height)
+#define DBP6(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP7
-#define DBP7(x)							DBPRINTF(x)
-#define DBMB7(x)						DBMB(x)
-#define DBMONOP7(x)						DBMONOPRINTF(x)
-#define DBMONOC7()						DBMONOCLEAR()
-#define DBMONOCR7(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP7(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP7(x)
-#define DBMB7(x)
-#define DBMONOP7(x)
-#define DBMONOC7()
-#define DBMONOCR7(x,y,width,height)
+#define DBP7(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP8
-#define DBP8(x)							DBPRINTF(x)
-#define DBMB8(x)						DBMB(x)
-#define DBMONOP8(x)						DBMONOPRINTF(x)
-#define DBMONOC8()						DBMONOCLEAR()
-#define DBMONOCR8(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP8(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP8(x)
-#define DBMB8(x)
-#define DBMONOP8(x)
-#define DBMONOC8()
-#define DBMONOCR8(x,y,width,height)
+#define DBP8(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP9
-#define DBP9(x)							DBPRINTF(x)
-#define DBMB9(x)						DBMB(x)
-#define DBMONOP9(x)						DBMONOPRINTF(x)
-#define DBMONOC9()						DBMONOCLEAR()
-#define DBMONOCR9(x,y,width,height)		DBMONOCLEARRECT(x,y,width,height)
+#define DBP9(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP9(x)
-#define DBMB9(x)
-#define DBMONOP9(x)
-#define DBMONOC9()
-#define DBMONOCR9(x,y,width,height)
-#endif
-
-#else
-
-/* No Debugging output required */
-#ifdef _WIN32
-#define DBPRINTF(x)
-#else	// currently we want DBPRINTF to work on the PSX even on release build
-#define DBPRINTF(x) printf x;
-#endif
-
-#define DBOUTPUTFILE(x)
-#define DBNOOUTPUTFILE()
-#define DBSETOUTPUTSTRING()
-#define DBNOOUTPUTSTRING()
-#define DBMB(x)
-
-#ifdef ALWAYS_ASSERT
-#define ASSERT(x) \
-	dbg_AssertPosition(__FILE__, __LINE__), \
-	dbg_Assert x
-#else
-#define ASSERT(x)
-#endif
-
-
-
-#ifdef PSX
-#define DBERROR(x)	printf x; printf("\n...DBERROR in line %d of %s\n",__LINE__,__FILE__)
-#else				   
-#define DBERROR(x)	dbg_ErrorBox x
-#endif
-
-
-#define DBMONOPRINTF(x)
-#define DBMONOCLEAR()
-#define DBMONOCLEARRECT(x,y,width,height)
-
-#define DBP0(x)
-#define DBP1(x)
-#define DBP2(x)
-#define DBP3(x)
-#define DBP4(x)
-#define DBP5(x)
-#define DBP6(x)
-#define DBP7(x)
-#define DBP8(x)
-#define DBP9(x)
-
-#define DBMB0(x)
-#define DBMB1(x)
-#define DBMB2(x)
-#define DBMB3(x)
-#define DBMB4(x)
-#define DBMB5(x)
-#define DBMB6(x)
-#define DBMB7(x)
-#define DBMB8(x)
-#define DBMB9(x)
-
-#define DBMONOP0(x)
-#define DBMONOP1(x)
-#define DBMONOP2(x)
-#define DBMONOP3(x)
-#define DBMONOP4(x)
-#define DBMONOP5(x)
-#define DBMONOP6(x)
-#define DBMONOP7(x)
-#define DBMONOP8(x)
-#define DBMONOP9(x)
-
-#define DBMONOC0()
-#define DBMONOC1()
-#define DBMONOC2()
-#define DBMONOC3()
-#define DBMONOC4()
-#define DBMONOC5()
-#define DBMONOC6()
-#define DBMONOC7()
-#define DBMONOC8()
-#define DBMONOC9()
-
-#define DBMONOCR0(x,y,w,h)
-#define DBMONOCR1(x,y,w,h)
-#define DBMONOCR2(x,y,w,h)
-#define DBMONOCR3(x,y,w,h)
-#define DBMONOCR4(x,y,w,h)
-#define DBMONOCR5(x,y,w,h)
-#define DBMONOCR6(x,y,w,h)
-#define DBMONOCR7(x,y,w,h)
-#define DBMONOCR8(x,y,w,h)
-#define DBMONOCR9(x,y,w,h)
-
+#define DBP9(_text, ...)              __noop(_text, __VA_ARGS__)
 #endif

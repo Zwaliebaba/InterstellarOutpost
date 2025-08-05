@@ -1,18 +1,24 @@
 #include "pch.h"
 #include "multiplay.h"
+#include "AI.h"
 #include "Display3D.h"								// for changing the viewpoint
+#include "Droid.h"
 #include "HCI.h"
+#include "Input.h"
 #include "Map.h"
 #include "Netplay.h"
+#include "ObjMem.h"
 #include "Research.h"
 #include "Selection.h"
 #include "Stats.h"									// for templates.
+#include "Widget.h"
 #include "audio.h"
 #include "audio_id.h"
 #include "cmddroid.h"								//  for commanddroidupdatekills
 #include "component.h"
 #include "console.h"								// for screen messages
 #include "effects.h"
+#include "feature.h"
 #include "frame.h"
 #include "frontend.h"
 #include "gtime.h"
@@ -53,44 +59,8 @@ extern BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl);	// for templates.
 extern RESEARCH* asResearch;							//list of possible research items.
 extern PLAYER_RESEARCH* asPlayerResList[MAX_PLAYERS];
 
-// ////////////////////////////////////////////////////////////////////////////
-// Local Prototypes
-
-BOOL turnOffMultiMsg(BOOL bDoit);
-
-BOOL multiPlayerLoop(VOID);
-BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
-STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
-BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
-FEATURE* IdToFeature(UDWORD id, UDWORD player);
-DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
-DROID_TEMPLATE* NameToTemplate(const CHAR* sName, UDWORD player);
-
-STRING* getPlayerName(UDWORD player);
-BOOL isHumanPlayer(UDWORD player);				// determine if human
-BOOL myResponsibility(UDWORD player);				// this pc has comms responsibility 
-BOOL responsibleFor(UDWORD player, UDWORD player2);	// has player responsibility for player2
-UDWORD whosResponsible(UDWORD player);				// returns player responsible for 'player'
-iVector cameraToHome(UDWORD player, BOOL scroll);
-BOOL DirectPlaySystemMessageHandler(LPVOID msg);			// interpret DP messages
-BOOL recvMessage(VOID);							// process an incoming message
-BOOL SendResearch(UBYTE player, UDWORD index);	// send/recv Research issues
 BOOL recvResearch(const NETMSG* pMsg);
-BOOL sendTextMessage(const char* pStr, BOOL bcast);		// send/recv a text message
-BOOL recvTextMessage(const NETMSG* pMsg);
-BOOL sendTemplate(const DROID_TEMPLATE* t);			// send/recv Template information
-BOOL recvTemplate(const NETMSG* pMsg);
-BOOL SendDestroyTemplate(const DROID_TEMPLATE* t);			// send/recv Template destruction info
 BOOL recvDestroyTemplate(const NETMSG* pMsg);
-BOOL SendDestroyFeature(const FEATURE* pF);					// send a destruct feature message.
-BOOL recvDestroyFeature(const NETMSG* m);					// process a destroy feature msg.
-BOOL sendDestroyExtra(const BASE_OBJECT* psKilled, const BASE_OBJECT* psKiller);
-BOOL recvDestroyExtra(const NETMSG* pMsg);
-BOOL recvAudioMsg(NETMSG* pMsg);
-
-BOOL recvMapFileRequested(const NETMSG* pMsg);
-UBYTE sendMap(void);
-BOOL recvMapFileData(NETMSG* pMsg);
 
 // ////////////////////////////////////////////////////////////////////////////
 // temporarily disable multiplayer mode.
@@ -101,7 +71,7 @@ BOOL turnOffMultiMsg(const BOOL bDoit)
   if (bDoit)	// turn off msgs.
   {
     if (bTemp == TRUE)
-      DBPRINTF(("\nturnoffmultimsg: multiple calls to turn off msging. \n"));
+      DebugTrace("\nturnoffmultimsg: multiple calls to turn off msging. \n");
     if (bMultiPlayer)
     {
       bMultiPlayer = FALSE;
@@ -151,7 +121,7 @@ BOOL multiplayerWinSequence(const BOOL firstCall)
   {
     FRACT fraction = MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC;
     FRACT rotAmount = fraction * MAP_SPIN_RATE / 12;
-    player.r.y += MAKEINT(rotAmount);
+    g_player.r.y += MAKEINT(rotAmount);
   }
 
   if (last > gameTime)
@@ -329,7 +299,7 @@ DROID_TEMPLATE* IdToTemplate(const UDWORD tempId, const UDWORD player)
   else
   {
     // REALLY DANGEROUS!!! ID's are NOT assumed to be unique for TEMPLATES.
-    DBPRINTF(("Really Dodgy Check performed for a template"));
+    DebugTrace("Really Dodgy Check performed for a template");
     for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     {
       for (psTempl = apsDroidTemplates[i];			// follow templates
@@ -463,7 +433,7 @@ UDWORD whosResponsible(const UDWORD player)
     }
   }
   if (c == ANYPLAYER)
-    DBPRINTF(("failed to find a player for %d \n",player));
+    DebugTrace("failed to find a player for %d \n", player);
   return c;
 }
 
@@ -763,7 +733,7 @@ BOOL recvMessage(VOID)
 
       default:
         //			NetGet((&msg),4,a);
-        //			DBPRINTF(("wierdy message arrived, type:%d size:%d msg:%d ",msg.type,msg.size,a)); 
+        //			DebugTrace("wierdy message arrived, type:%d size:%d msg:%d ",msg.type,msg.size,a)); 
         //			return FALSE;
         break;
     }
@@ -1038,7 +1008,7 @@ BOOL sendTemplate(const DROID_TEMPLATE* pTempl)
   if (pTempl == NULL)
   {
 #ifdef _DEBUG
-    DBERROR(("sendTemplate: TELL ALEXL NOW!!!THIS IS THE BUG THAT ISNT FIXED!!!"));
+    Fatal("sendTemplate: TELL ALEXL NOW!!!THIS IS THE BUG THAT ISNT FIXED!!!");
 #endif
     return TRUE;
   }
@@ -1057,12 +1027,12 @@ BOOL recvTemplate(const NETMSG* m)
 
   UBYTE player = (UBYTE)(m->body[0]);
 
-  ASSERT((player<MAX_PLAYERS,"recvtemplate: invalid player size:%d"));
+  ASSERT_TEXT(player<MAX_PLAYERS, "recvtemplate: invalid player size:%d");
 
   if (m->size < sizeof(DROID_TEMPLATE))
   {
 #ifdef _DEBUG
-    DBERROR(("recvTemplate: invalid template recvd. THIS IS THE BUG THAT ISNT FIXED!!!"));
+    Fatal("recvTemplate: invalid template recvd. THIS IS THE BUG THAT ISNT FIXED!!!");
 #endif
     return TRUE;
   }
@@ -1334,7 +1304,7 @@ UBYTE sendMap(void)
 }
 
 // another player is broadcasting a map, recv a chunk
-BOOL recvMapFileData(NETMSG* pMsg)
+BOOL recvMapFileData(const NETMSG* pMsg)
 {
   UBYTE done = NETrecvFile(pMsg);
   if (done == 100)

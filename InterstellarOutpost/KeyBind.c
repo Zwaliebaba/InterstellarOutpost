@@ -12,10 +12,12 @@
 #include "Display.h"
 #include "Display3D.h"
 #include "Drive.h"
+#include "Droid.h"
 #include "E3Demo.h"	// will this be on PSX?
 #include "Edit3d.h"
 #include "Effects.h"
-#include "Frame.h"
+#include "EvntSave.h"
+
 #include "Geometry.h"
 #include "HCI.h"
 #include "KeyMap.h"
@@ -25,7 +27,8 @@
 #include "MapGrid.h"
 #include "Mechanics.h"
 #include "Mission.h"
-#include "Objects.h"
+#include "Move.h"
+#include "ObjMem.h"
 #include "Order.h"
 #include "Power.h"
 #include "Radar.h"
@@ -33,9 +36,12 @@
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
 #include "Selection.h"
+#include "TextDraw.h"
+#include "Visibility.h"
 #include "WarCAM.h"
 #include "Widget.h"
 #include "game.h"
+#include "gtime.h"
 #include "inGameOp.h"
 #include "intorder.h"
 #include "multimenu.h"
@@ -100,7 +106,7 @@ void kf_NoFaults(void) { audio_QueueTrack(ID_SOUND_NOFAULTS); }
 void kf_ToggleDimension(void)
 {
   display3D = FALSE;
-  intSetMapPos(player.p.x + ((visibleXTiles / 2) << TILE_SHIFT), player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  intSetMapPos(g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT), g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 }
 
 // --------------------------------------------------------------------------
@@ -121,7 +127,7 @@ void kf_HalveHeights(void)
 // --------------------------------------------------------------------------
 void kf_FaceNorth(void)
 {
-  player.r.y = 0;
+  g_player.r.y = 0;
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -129,7 +135,7 @@ void kf_FaceNorth(void)
 // --------------------------------------------------------------------------
 void kf_FaceSouth(void)
 {
-  player.r.y = DEG(180);
+  g_player.r.y = DEG(180);
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -137,7 +143,7 @@ void kf_FaceSouth(void)
 // --------------------------------------------------------------------------
 void kf_FaceEast(void)
 {
-  player.r.y = DEG(90);
+  g_player.r.y = DEG(90);
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -145,21 +151,9 @@ void kf_FaceEast(void)
 // --------------------------------------------------------------------------
 void kf_FaceWest(void)
 {
-  player.r.y = DEG(270);
+  g_player.r.y = DEG(270);
   if (getWarCamStatus())
     camToggleStatus();
-}
-
-// --------------------------------------------------------------------------
-
-/* Writes out debug info about all the selected droids */
-void kf_DebugDroidInfo(void)
-{
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    if (psDroid->selected)
-      printDroidInfo(psDroid);
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -276,11 +270,11 @@ void kf_FrameRate(void)
                 (ConsoleString,"GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d", frameGetFrameRate(),
                   loopPieCount,loopPolyCount,loopTileCount,loopStateChanges));
     }
-    //		ASSERT((war_GetFog(),"Fog is Disabled"));
-    //		ASSERT((war_GetTranslucent(),"Transparency is Disabled"));
-    //		ASSERT((war_GetAdditive(),"Additive Transpaency is Disabled"));
-    DBPRINTF(("GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d;",
-      frameGetFrameRate(),loopPieCount,loopPolyCount,loopTileCount,loopStateChanges));
+    //		ASSERT_TEXT(war_GetFog(),"Fog is Disabled");
+    //		ASSERT_TEXT(war_GetTranslucent(),"Transparency is Disabled");
+    //		ASSERT_TEXT(war_GetAdditive(),"Additive Transpaency is Disabled");
+    DebugTrace("GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d;", frameGetFrameRate(), loopPieCount,
+               loopPolyCount, loopTileCount, loopStateChanges);
   }
   else if (pie_GetRenderEngine() == ENGINE_D3D)
   {
@@ -345,7 +339,7 @@ void kf_ShowNumObjects(void)
   for (FEATURE* psFeat = apsFeatureLists[0]; psFeat; psFeat = psFeat->psNext)
     features += 1;
 
-  CONPRINTF(ConsoleString, (ConsoleString, "Num Droids: %d  Num Structures: %d  Num Features: %d", droids, structures, features));
+  DebugTrace("Num Droids: %d  Num Structures: %d  Num Features: %d", droids, structures, features);
 }
 
 // --------------------------------------------------------------------------
@@ -447,11 +441,7 @@ void kf_LowerGamma(void)
 /* Sends the 3dfx screen buffer to disk */
 void kf_ScreenDump(void)
 {
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    CONPRINTF(ConsoleString, (ConsoleString,"3dfx 24 bit raw screen dump written to working directory : %s",iV_ScreenDumpToDisk()));
-  }
-  else { CONPRINTF(ConsoleString, (ConsoleString,"Screen dump function presently only works on 3dfx based cards.")); }
+   DebugTrace("Screen dump function presently only works on 3dfx based cards.");
 }
 
 // --------------------------------------------------------------------------
@@ -797,7 +787,7 @@ void kf_RotateLeft(void)
 {
   FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   FRACT rotAmount = fraction * MAP_SPIN_RATE;
-  player.r.y += MAKEINT(rotAmount);
+  g_player.r.y += MAKEINT(rotAmount);
 }
 
 // --------------------------------------------------------------------------
@@ -806,9 +796,9 @@ void kf_RotateRight(void)
 {
   FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   FRACT rotAmount = fraction * MAP_SPIN_RATE;
-  player.r.y -= MAKEINT(rotAmount);
-  if (player.r.y < 0)
-    player.r.y += DEG(360);
+  g_player.r.y -= MAKEINT(rotAmount);
+  if (g_player.r.y < 0)
+    g_player.r.y += DEG(360);
 }
 
 // --------------------------------------------------------------------------
@@ -831,7 +821,7 @@ void kf_PitchBack(void)
   //	{
   //#endif
 
-  player.r.x += MAKEINT(pitchAmount);
+  g_player.r.x += MAKEINT(pitchAmount);
 
   //#ifdef ALEXM
   //	}
@@ -841,10 +831,10 @@ void kf_PitchBack(void)
   //#endif
 
   //	{
-  if (player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
-    player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
+  if (g_player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
+    g_player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
   //	}
-  setDesiredPitch(player.r.x / DEG_1);
+  setDesiredPitch(g_player.r.x / DEG_1);
 }
 
 // --------------------------------------------------------------------------
@@ -853,22 +843,22 @@ void kf_PitchForward(void)
 {
   FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   FRACT pitchAmount = fraction * MAP_PITCH_RATE;
-  player.r.x -= MAKEINT(pitchAmount);
+  g_player.r.x -= MAKEINT(pitchAmount);
   //#ifdef ALEXM
   //	if(getDebugMappingStatus() == FALSE)
   //#endif
   //	{
-  if (player.r.x < DEG(360+MIN_PLAYER_X_ANGLE))
-    player.r.x = DEG(360+MIN_PLAYER_X_ANGLE);
+  if (g_player.r.x < DEG(360+MIN_PLAYER_X_ANGLE))
+    g_player.r.x = DEG(360+MIN_PLAYER_X_ANGLE);
   //	}
-  setDesiredPitch(player.r.x / DEG_1);
+  setDesiredPitch(g_player.r.x / DEG_1);
 }
 
 // --------------------------------------------------------------------------
 /* Resets pitch to default */
 void kf_ResetPitch(void)
 {
-  player.r.x = DEG(360-20);
+  g_player.r.x = DEG(360-20);
   distance = START_DISTANCE;
 }
 
@@ -1154,9 +1144,9 @@ void kf_JumpToMapMarker(void)
   {
     UDWORD entry = getLastSubKey();
     //		CONPRINTF(ConsoleString,(ConsoleString,"Restoring map position %d:%d",getMarkerX(entry),getMarkerY(entry)));
-    player.p.x = getMarkerX(entry);
-    player.p.z = getMarkerY(entry);
-    player.r.y = getMarkerSpin(entry);
+    g_player.p.x = getMarkerX(entry);
+    g_player.p.z = getMarkerY(entry);
+    g_player.r.y = getMarkerSpin(entry);
     /* A fix to stop the camera continuing when marker code is called */
     if (getWarCamStatus())
       camToggleStatus();
@@ -1216,14 +1206,14 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
     if (getDebugMappingStatus())
     {
       processDebugMappings(FALSE);
-      CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - DISALLOWED"));
+      DebugTrace("ALL Debug Key Mappings - DISALLOWED");
     }
     else
     {
       game_SetValidityKey(VALIDITYKEY_CHEAT_MODE);
       processDebugMappings(TRUE);
-      CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - PERMITTED"));
-      CONPRINTF(ConsoleString, (ConsoleString,"DISCLAIMER: YOU HAVE NOW CHEATED"));
+      DebugTrace("ALL Debug Key Mappings - PERMITTED");
+      DebugTrace("DISCLAIMER: YOU HAVE NOW CHEATED");
     }
 #ifdef _WIN32
     if (bMultiPlayer)
@@ -1249,14 +1239,14 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
   {
     godMode = FALSE;
     //		setDifficultyLevel(getDifficultyLevel());
-    CONPRINTF(ConsoleString, (ConsoleString,"God Mode OFF"));
+    DebugTrace("God Mode OFF");
     demoProcessTilesOut();
   }
   else
   {
     godMode = TRUE;
     //		setModifiers(FRACTCONST(1000,100),FRACTCONST(100,1000));
-    CONPRINTF(ConsoleString, (ConsoleString,"God Mode ON"));
+    DebugTrace("God Mode ON");
     demoProcessTilesIn();
   }
 }
@@ -1265,7 +1255,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 /* Aligns the view to north - some people can't handle the world spinning */
 void kf_SeekNorth(void)
 {
-  player.r.y = 0;
+  g_player.r.y = 0;
   if (getWarCamStatus())
     camToggleStatus();
   CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes,STR_GAM_NORTH)));
@@ -1332,7 +1322,7 @@ void kf_ToggleEnergyBars(void)
 {
 #ifdef _WIN32
   toggleEnergyBars();
-  CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
+  DebugTrace(strresGetString(psStringRes,STR_GAM_ENERGY ));
 #endif
 }
 
@@ -1341,7 +1331,7 @@ void kf_ToggleReloadBars(void)
 {
 #ifdef _WIN32
   toggleReloadBarDisplay();
-  CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
+  DebugTrace(strresGetString(psStringRes,STR_GAM_ENERGY ));
 #endif
 }
 
@@ -1402,9 +1392,9 @@ void kf_JumpToResourceExtractor(void)
   {
     SDWORD xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
     SDWORD yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
-    player.p.x = xJump;
-    player.p.z = yJump;
-    player.r.y = 0; // face north
+    g_player.p.x = xJump;
+    g_player.p.z = yJump;
+    g_player.r.y = 0; // face north
     setViewPos(psStruct->x >> TILE_SHIFT, psStruct->y >> TILE_SHIFT,TRUE);
     psOldRE = psStruct;
   }
@@ -1864,7 +1854,6 @@ void kf_SendTextMessage(void)
         bAllowOtherKeyPresses = TRUE;
         //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,FALSE);
-        return;
       }
     }
   }
@@ -2176,9 +2165,9 @@ void kf_CentreOnBase(void)
   if (bGotHQ)
   {
     addConsoleMessage(strresGetString(psStringRes, STR_GAM_GOHQ), LEFT_JUSTIFY);
-    player.p.x = xJump;
-    player.p.z = yJump;
-    player.r.y = 0; // face north
+    g_player.p.x = xJump;
+    g_player.p.z = yJump;
+    g_player.r.y = 0; // face north
     /* A fix to stop the camera continuing when marker code is called */
     if (getWarCamStatus())
       camToggleStatus();

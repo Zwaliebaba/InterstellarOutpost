@@ -1,13 +1,14 @@
 #include "pch.h"
-#include "bspfunc.h"	 
+#include "FrameResource.h"
+#include "bspfunc.h"
 #include "bug.h"
 #include "frame.h"
-#include "imd.h"	 
-#include "ivisdef.h"	 
+#include "imd.h"
+#include "ivisdef.h"
 #include "ivispatch.h"
-#include "pieMatrix.h"  
+#include "pieMatrix.h"
 #include "rendmode.h"
-#include "tex.h"	 
+#include "tex.h"
 
 #ifndef FINALBUILD
 #define ALLOW_TEXTPIES	// With this define enabled we are allowed to load and process ascii pie files ... with it removed we are only allowed binary ones !
@@ -25,7 +26,6 @@ static char imagePath[MAX_FILE_PATH] = {""};
 static iIMDShape* _imd_load_level(const char** FileData, UBYTE* FileDataEnd, int nlevels, int texpage);
 static char* _imd_get_path(const char* filename, char* path);
 
-iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep);
 BOOL CheckColourKey(iIMDShape* psShape);
 
 char GetCh1(UBYTE** data)
@@ -71,7 +71,7 @@ BOOL TESTDEBUG = FALSE;
 #define ALLOW_NONTEXTURED		// if we can't load the texture ... draw it flat shaded
 #endif
 
-iIMDShape* iV_IMDLoad(char* filename, const iBool palkeep)
+iIMDShape* iV_IMDLoad(const char* filename, const iBool palkeep)
 {
   UBYTE* pFileData;
   UDWORD FileSize;
@@ -79,7 +79,7 @@ iIMDShape* iV_IMDLoad(char* filename, const iBool palkeep)
 
   iV_DEBUG1("imd[IMDLoad] = loading shape file '%s':", filename);
 
-  //	DBPRINTF(("imd[IMDLoad] = loading shape file '%s':\n",filename));
+  //	DebugTrace("imd[IMDLoad] = loading shape file '%s':\n",filename));
 
   strcpy(_IMD_NAME, filename);
   _strlwr(_IMD_NAME);
@@ -135,11 +135,11 @@ static UDWORD IMDConnectors = 0;
 
 void DumpIMDInfo(void)
 {
-  DBPRINTF(("imds loaded    =%d - using %d bytes\n",IMDcount,IMDcount*sizeof(iIMDShape)));
-  DBPRINTF(("polys loaded   =%d - using %d bytes\n",IMDPolycount,IMDPolycount*sizeof(iIMDPoly)));
-  DBPRINTF(("vertices loaded=%d - using %d bytes\n",IMDVertexcount,IMDVertexcount*(sizeof(VERTEXID)+sizeof(iVertex))));
-  DBPRINTF(("points loaded  =%d - using %d bytes\n",IMDPoints,IMDPoints*sizeof(iVector)));
-  DBPRINTF(("connectors     =%d - using %d bytes\n",IMDConnectors,IMDConnectors*sizeof(iVector) ));
+  DebugTrace("imds loaded    =%d - using %d bytes\n", IMDcount, IMDcount * sizeof(iIMDShape));
+  DebugTrace("polys loaded   =%d - using %d bytes\n", IMDPolycount, IMDPolycount * sizeof(iIMDPoly));
+  DebugTrace("vertices loaded=%d - using %d bytes\n", IMDVertexcount, IMDVertexcount * (sizeof(VERTEXID) + sizeof(iVertex)));
+  DebugTrace("points loaded  =%d - using %d bytes\n", IMDPoints, IMDPoints * sizeof(iVector));
+  DebugTrace("connectors     =%d - using %d bytes\n", IMDConnectors, IMDConnectors * sizeof(iVector));
 }
 
 static char texfile[64];	//Last loaded texture page filename
@@ -147,11 +147,11 @@ static char texfile[64];	//Last loaded texture page filename
 char* GetLastLoadedTexturePage(void) { return texfile; }
 
 // ppFileData is incremented to the end of the file on exit!
-iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep)
+iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, const iBool palkeep)
 {
   char buffer[MAX_FILE_PATH], texType[MAX_FILE_PATH], ch; //, *str;
   int cnt, i, nlevels, ptype, pwidth, pheight, texpage;
-  iIMDShape *s;
+  iIMDShape* s;
   BOOL bTextured = FALSE;
 #ifdef BSPIMD
   UDWORD level;
@@ -171,7 +171,7 @@ iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMD
 
   if ((strcmp(IMD_NAME, buffer) != 0) && (strcmp(PIE_NAME, buffer) != 0))
   {
-    DBPRINTF(("(%s %d)\n",buffer,_IMD_VER));
+    DebugTrace("(%s %d)\n", buffer, _IMD_VER);
     iV_Error(0xff, "(IMDLoad) not an IMD file!");
     return NULL;
   }
@@ -425,7 +425,7 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
 
           if (sscanf(*ppFileData, "%d%n", &NewID, &cnt) != 1)
           {
-            DBPRINTF(("failed poly %d. point %d [%s]\n",i,j,_IMD_NAME));
+            DebugTrace("failed poly %d. point %d [%s]\n", i, j, _IMD_NAME);
 
             iV_Error(0xff, "(_load_polys) [poly %d] error reading poly indices", i);
             return FALSE;
@@ -481,8 +481,8 @@ static iBool _imd_load_polys(const char** ppFileData, UBYTE* FileDataEnd, iIMDSh
         *ppFileData += cnt;
 
 #ifndef PIEPSX   // was #ifdef _WIN32
-        ASSERT((tWidth>0, "_imd_load_polys: texture width = %i", tWidth));
-        ASSERT((tHeight>0, "_imd_load_polys: texture height = %i", tHeight));
+        ASSERT_TEXT(tWidth>0, "_imd_load_polys: texture width = %i", tWidth);
+        ASSERT_TEXT(tHeight>0, "_imd_load_polys: texture height = %i", tHeight);
 
         poly->pTexAnim->nFrames = nFrames;
 
@@ -555,7 +555,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
     iV_Error(0xff, "(_imd_load_bsp) Too many polygons in IMD for BSP to handle");
 
   // Build table of nodes - we sort out the links later 
-  NodeList = MALLOC((sizeof(BSPTREENODE))*BSPNodeCount);	// Allocate the entire node tree
+  NodeList = MALLOC((sizeof(BSPTREENODE)) * BSPNodeCount);	// Allocate the entire node tree
 
   memset(NodeList, 0, (sizeof(BSPTREENODE)) * BSPNodeCount);	// Zero it out ... we need to make all pointers NULL
 
@@ -1098,7 +1098,7 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
       return NULL;
     }
 
-    //			DBPRINTF(("loading polygons - %d\n",s->npolys));
+    //			DebugTrace("loading polygons - %d\n",s->npolys));
     _imd_load_polys(ppFileData, FileDataEnd, s);
 
     //NOW load optional stuff
@@ -1148,7 +1148,7 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
         }
         else
         {
-          //				DBPRINTF(("1) current file pos = %p (%x)  - endoffile = %p\n",*ppFileData,**ppFileData,FileDataEnd));
+          //				DebugTrace("1) current file pos = %p (%x)  - endoffile = %p\n",*ppFileData,**ppFileData,FileDataEnd));
           iV_Error(0xff, "(_load_level) unexpected directive %s %d", buffer, &n);
           OptionalsCompleted = TRUE;
           break;
@@ -1190,8 +1190,6 @@ static char* _imd_get_path(const char* filename, char* path)
   return path;
 }
 
-/***************************************************************************/
-
 BOOL CheckColourKey(iIMDShape* psShape)
 {
   if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
@@ -1218,17 +1216,6 @@ BOOL CheckColourKey(iIMDShape* psShape)
   }
 
   return FALSE;
-}
-
-static int32 _imd_find_scale(int32 value, const int32 limit)
-
-{
-  int n;
-
-  for (n = 0; value > limit; n++)
-    value >>= 1;
-
-  return n;
 }
 
 // Load a binary pie file - now handles multiple levels !

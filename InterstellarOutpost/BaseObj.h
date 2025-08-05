@@ -1,13 +1,10 @@
 #ifndef _base_h
 #define _base_h
 
-/***************************************************************************/
-
 #include "Deliverance.h"
 #include "DisplayDef.h"
 
 #define TURRET_ROTATION_RATE    360
-/***************************************************************************/
 
 typedef enum _object_type
 {
@@ -17,8 +14,6 @@ typedef enum _object_type
   OBJ_BULLET,		// Comes out of guns, stupid :-)
   OBJ_TARGET,		// for the camera tracking
 } OBJECT_TYPE;
-
-/***************************************************************************/
 
 #define BASE_ELEMENTS1(pointerType) \
 	OBJECT_TYPE			type;		/* The type of object */ \
@@ -37,10 +32,6 @@ typedef enum _object_type
 	UBYTE				cluster;	/* Which cluster the object is a member of */ \
 	UBYTE				visible[MAX_PLAYERS];	/* Whether object is visible to specific player */	\
 	UDWORD				died;		/* When an object was destroyed, if 0 still alive */ \
-	/*BOOL			    (*damage)(pointerType	*psObject, */ \
-								  /*UDWORD		damage, */ \
-								  /* UDWORD		weaponClass); - Damage function */ \
-	/*UDWORD				emissionInterval;	how frequently does it puff out damage smoke?*/ \
 	UDWORD				lastEmission;	/* when did it last puff out smoke? */ \
 	/* Data for fire damage */ \
 	BOOL				inFire;		/* TRUE if the object is in a fire */ \
@@ -63,8 +54,6 @@ typedef enum _object_type
 	BASE_ELEMENTS1(pointerType);		\
 	NEXTOBJ(pointerType)
 
-/***************************************************************************/
-
 typedef struct BASE_OBJECT
 {
   BASE_ELEMENTS(struct BASE_OBJECT);
@@ -75,8 +64,4 @@ typedef struct SIMPLE_OBJECT
   SIMPLE_ELEMENTS(struct SIMPLE_OBJECT);
 } SIMPLE_OBJECT;
 
-/***************************************************************************/
-
 #endif
-
-/***************************************************************************/

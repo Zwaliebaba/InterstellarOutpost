@@ -9,11 +9,12 @@
 #include "Console.h"
 #include "Disp2D.h"
 #include "Display.h"
+#include "Droid.h"
 #include "Effects.h"
 #include "Environ.h"
 #include "Formation.h"
 #include "Fpath.h"
-#include "Frame.h"
+#include "FrameResource.h"
 #include "Frend.h"
 #include "Game.h"
 #include "Gateway.h"
@@ -29,6 +30,7 @@
 #include "Mechanics.h"
 #include "MiscImd.h"
 #include "Mission.h"
+#include "Move.h"
 #include "Objects.h"
 #include "Projectile.h"
 #include "Radar.h"
@@ -38,7 +40,9 @@
 #include "ScriptTabs.h"
 #include "ScriptVals.h"
 #include "Text.h"
+#include "TextDraw.h"
 #include "Transporter.h"
+#include "Visibility.h"
 #include "WinMain.h"
 #include "Wrappers.h"
 #include "ani.h"
@@ -54,11 +58,14 @@
 #include "display3D.h"
 #include "drive.h"
 #include "edit3D.h"
+#include "gtime.h"
+#include "intfac.h"
 #include "ivi.h"
 #include "message.h"
 #include "mixer.h"
 #include "multiWDG.h"
 #include "multiplay.h"
+#include "objmem.h"
 #include "pieMode.h"
 #include "pieState.h"
 #include "piedef.h"
@@ -370,265 +377,264 @@ UWORD FEAsciiLookup[256] =
   };
 
 // Ascii to font image id lookup table for in game font.
-UWORD AsciiLookup[256] =
-  {
-    IMAGE_ASCII63,	//0		0..32 are all mapped to question marks
-    IMAGE_ASCII63,	//1
-    IMAGE_ASCII63,	//2
-    IMAGE_ASCII63,	//3
-    IMAGE_ASCII63,	//4
-    IMAGE_ASCII63,	//5
-    IMAGE_ASCII63,	//6
-    IMAGE_ASCII42,	//7		//weird mapping - an asterisk mapping
-    IMAGE_ASCII63,	//8
-    IMAGE_ASCII63,	//9
-    IMAGE_ASCII63,	//10
-    IMAGE_ASCII63,	//11
-    IMAGE_ASCII63,	//12
-    IMAGE_ASCII63,	//13
-    IMAGE_ASCII63,	//14
-    IMAGE_ASCII63,	//15
-    IMAGE_ASCII63,	//16
-    IMAGE_ASCII63,	//17
-    IMAGE_ASCII63,	//18
-    IMAGE_ASCII63,	//19
-    IMAGE_ASCII63,	//20
-    IMAGE_ASCII63,	//21
-    IMAGE_ASCII63,	//22
-    IMAGE_ASCII63,	//23
-    IMAGE_ASCII63,	//24
-    IMAGE_ASCII63,	//25
-    IMAGE_ASCII63,	//26
-    IMAGE_ASCII63,	//27
-    IMAGE_ASCII63,	//28
-    IMAGE_ASCII63,	//29
-    IMAGE_ASCII63,	//30
-    IMAGE_ASCII63,	//31
-    IMAGE_ASCII63,	//32	// space is skipped and not drawn anyway
-    IMAGE_ASCII33,	//33	!
-    IMAGE_ASCII34,	//34	"
-    IMAGE_ASCII35,	//35	#
-    IMAGE_ASCII36,	//36	$
-    IMAGE_ASCII37,	//37	
-    IMAGE_ASCII38,	//38	&
-    IMAGE_ASCII39,	//39	'
-    IMAGE_ASCII40,	//40	(
-    IMAGE_ASCII41,	//41	)
-    IMAGE_ASTERISK,	//42	*
-    IMAGE_ASCII43,	//43	+
-    IMAGE_ASCII44,	//44	,
-    IMAGE_ASCII45,	//45	-
-    IMAGE_ASCII46,	//46	.
-    IMAGE_ASCII47,	//47	/
-    IMAGE_ASCII48,	//48	0
-    IMAGE_ASCII49,	//49	1
-    IMAGE_ASCII50,	//50	2
-    IMAGE_ASCII51,	//51	3
-    IMAGE_ASCII52,	//52	4
-    IMAGE_ASCII53,	//53	5
-    IMAGE_ASCII54,	//54	6
-    IMAGE_ASCII55,	//55	7
-    IMAGE_ASCII56,	//56	8
-    IMAGE_ASCII57,	//57	9
-    IMAGE_ASCII58,	//58	:
-    IMAGE_ASCII59,	//59	;
-    IMAGE_ASCII60,	//60	<
-    IMAGE_ASCII61,	//61	=
-    IMAGE_ASCII62,	//62	>
-    IMAGE_ASCII63,	//63	?
-    IMAGE_ASCII64,	//64	@
-    IMAGE_ASCII65,	//65	A
-    IMAGE_ASCII66,	//66	B
-    IMAGE_ASCII67,	//67	C
-    IMAGE_ASCII68,	//68	D
-    IMAGE_ASCII69,	//69	E
-    IMAGE_ASCII70,	//70	F
-    IMAGE_ASCII71,	//71	G
-    IMAGE_ASCII72,	//72	H
-    IMAGE_ASCII73,	//73	I
-    IMAGE_ASCII74,	//74	J
-    IMAGE_ASCII75,	//75	K
-    IMAGE_ASCII76,	//76	L
-    IMAGE_ASCII77,	//77	M
-    IMAGE_ASCII78,	//78	N
-    IMAGE_ASCII79,	//79	O
-    IMAGE_ASCII80,	//80	P
-    IMAGE_ASCII81,	//81	Q
-    IMAGE_ASCII82,	//82	R
-    IMAGE_ASCII83,	//83	S
-    IMAGE_ASCII84,	//84	T
-    IMAGE_ASCII85,	//85	U
-    IMAGE_ASCII86,	//86	V
-    IMAGE_ASCII87,	//87	W
-    IMAGE_ASCII88,	//88	X
-    IMAGE_ASCII89,	//89	Y
-    IMAGE_ASCII90,	//90	Z
-    IMAGE_ASCII91,	//91	[
-    IMAGE_ASCII92,	//92	\ slash top left to bot right
-    IMAGE_ASCII93,	//93	]
-    IMAGE_ASCII94,	//94	^ hat
-    IMAGE_ASCII95,	//95	_
-    IMAGE_ASCII96,	//96	`
-    IMAGE_ASCII97,	//97	a
-    IMAGE_ASCII98,	//98	b
-    IMAGE_ASCII99,	//99	c
-    IMAGE_ASCII100,	//100	d
-    IMAGE_ASCII101,	//101	e
-    IMAGE_ASCII102,	//102	f
-    IMAGE_ASCII103,	//103	g
-    IMAGE_ASCII104,	//104	h
-    IMAGE_ASCII105,	//105	i
-    IMAGE_ASCII106,	//106	j
-    IMAGE_ASCII107,	//107	k
-    IMAGE_ASCII108,	//108	l
-    IMAGE_ASCII109,	//109	m
-    IMAGE_ASCII110,	//110	n
-    IMAGE_ASCII111,	//111	o
-    IMAGE_ASCII112,	//112	p
-    IMAGE_ASCII113,	//113	q
-    IMAGE_ASCII114,	//114	r
-    IMAGE_ASCII115,	//115	s
-    IMAGE_ASCII116,	//116	t
-    IMAGE_ASCII117,	//117	u
-    IMAGE_ASCII118,	//118	v
-    IMAGE_ASCII119,	//119	w
-    IMAGE_ASCII120,	//120	x
-    IMAGE_ASCII121,	//121	y
-    IMAGE_ASCII122,	//122	z
-    IMAGE_ASCII123,	//123	{
-    IMAGE_ASCII124,	//124	|
-    IMAGE_ASCII125,	//125	}
-    IMAGE_ASCII126,	//126	~
-    IMAGE_ASCII63,	//127	box1
-    IMAGE_ASCII63,	//128	box2
-    IMAGE_ASCII63,	//129	box3
-    IMAGE_ASCII63,	//130	,
-    IMAGE_ASCII131,	//131	Fn
-    IMAGE_ASCII63,	//132	lower quotes
-    IMAGE_ASCII63,	//133	ellipsis
-    IMAGE_ASCII63,	//134	cross
-    IMAGE_ASCII63,	//135	double cross
-    IMAGE_ASCII63,	//136	power of
-    IMAGE_ASCII63,	//137	zero over double zero
-    IMAGE_ASCII63,	//138	big S with a crown on it
-    IMAGE_ASCII63,	//139	weird <
-    IMAGE_ASCII63,	//140	OE or is it CE
-    IMAGE_ASCII63,	//141	box4
-    IMAGE_ASCII63,	//142	box5
-    IMAGE_ASCII63,	//143	box6
-    IMAGE_ASCII63,	//144	box7
-    IMAGE_ASCII63,	//145	left single quote
-    IMAGE_ASCII63,	//146	right single quote
-    IMAGE_ASCII63,	//147	left double quote
-    IMAGE_ASCII63,	//148	right double quote
-    IMAGE_ASCII63,	//149	big full stop
-    IMAGE_ASCII63,	//150	big minus sign
-    IMAGE_ASCII63,	//151	even bigger minus sign
-    IMAGE_ASCII63,	//152	tilda
-    IMAGE_ASCII63,	//153	TM
-    IMAGE_ASCII63,	//154	little s with a crown on it
-    IMAGE_ASCII63,	//155	weird >
-    IMAGE_ASCII63,	//156	oe
-    IMAGE_ASCII63,	//157	box8
-    IMAGE_ASCII63,	//158	box9
-    IMAGE_ASCII63,	//159   Big Y with umlaut
-    IMAGE_ASCII63,	//160  
-    IMAGE_ASCII161,	//161   upside down !
-    IMAGE_ASCII63,	//162   little c with a slash thru it
-    IMAGE_ASCII63,	//163  pound sign	
-    IMAGE_ASCII63,	//164   circle with crosses thru it	
-    IMAGE_ASCII63,	//165   Big Y with two lines thru it	
-    IMAGE_ASCII63,	//166   Broken 'pipe' sign	
-    IMAGE_ASCII63,	//167   Ornate 's'	
-    IMAGE_ASCII63,	//168   umlaut	
-    IMAGE_ASCII63,	//169   copyright	
-    IMAGE_ASCII63,	//170   little tiny 'a'	
-    IMAGE_ASCII63,	//171   double <<	
-    IMAGE_ASCII63,	//172   	
-    IMAGE_ASCII63,	//173   
-    IMAGE_ASCII63,	//174   registered
-    IMAGE_ASCII63,	//175   
-    IMAGE_ASCII63,	//176   
-    IMAGE_ASCII63,	//177   
-    IMAGE_ASCII63,	//178   
-    IMAGE_ASCII63,	//179   
-    IMAGE_ASCII63,	//180   
-    IMAGE_ASCII63,	//181   
-    IMAGE_ASCII63,	//182  
-    IMAGE_ASCII63,	//183   
-    IMAGE_ASCII63,	//184   
-    IMAGE_ASCII63,	//185   
-    IMAGE_ASCII63,	//186   
-    IMAGE_ASCII63,	//187   
-    IMAGE_ASCII188,	//188   
-    IMAGE_ASCII189,	//189   
-    IMAGE_ASCII63,	//190   
-    IMAGE_ASCII191,	//191   
-    IMAGE_ASCII192,	//192   
-    IMAGE_ASCII193,	//193   
-    IMAGE_ASCII194,	//194   
-    IMAGE_ASCII195,	//195   
-    IMAGE_ASCII196,	//196   
-    IMAGE_ASCII197,	//197   
-    IMAGE_ASCII198,	//198   
-    IMAGE_ASCII63,	//199   
-    IMAGE_ASCII200,	//200   
-    IMAGE_ASCII201,	//201   
-    IMAGE_ASCII202,	//202   
-    IMAGE_ASCII203,	//203   
-    IMAGE_ASCII204,	//204   
-    IMAGE_ASCII205,	//205   
-    IMAGE_ASCII206,	//206   
-    IMAGE_ASCII207,	//207   
-    IMAGE_ASCII208,	//208   
-    IMAGE_ASCII63,	//209   
-    IMAGE_ASCII210,	//210   
-    IMAGE_ASCII211,	//211   
-    IMAGE_ASCII212,	//212   
-    IMAGE_ASCII213,	//213   
-    IMAGE_ASCII214,	//214   
-    IMAGE_ASCII63,	//215   
-    IMAGE_ASCII216,	//216   
-    IMAGE_ASCII217,	//217   
-    IMAGE_ASCII218,	//218   
-    IMAGE_ASCII219,	//219   
-    IMAGE_ASCII220,	//220   
-    IMAGE_ASCII221,	//221   
-    IMAGE_ASCII63,	//222   
-    IMAGE_ASCII223,	//223   
-    IMAGE_ASCII224,	//224   
-    IMAGE_ASCII225,	//225   
-    IMAGE_ASCII226,	//226   
-    IMAGE_ASCII227,	//227   
-    IMAGE_ASCII228,	//228   
-    IMAGE_ASCII229,	//229   
-    IMAGE_ASCII230,	//230   
-    IMAGE_ASCII231,	//231   
-    IMAGE_ASCII232,	//232   
-    IMAGE_ASCII233,	//233   
-    IMAGE_ASCII234,	//234   
-    IMAGE_ASCII235,	//235   
-    IMAGE_ASCII236,	//236   
-    IMAGE_ASCII237,	//237   
-    IMAGE_ASCII238,	//238   
-    IMAGE_ASCII239,	//239   
-    IMAGE_ASCII63,	//240   
-    IMAGE_ASCII241,	//241   
-    IMAGE_ASCII242,	//242   
-    IMAGE_ASCII243,	//243   
-    IMAGE_ASCII244,	//244   
-    IMAGE_ASCII245,	//245   
-    IMAGE_ASCII246,	//246   
-    IMAGE_ASCII63,	//247   
-    IMAGE_ASCII248,	//248   
-    IMAGE_ASCII249,	//249   
-    IMAGE_ASCII250,	//250   
-    IMAGE_ASCII251,	//251   
-    IMAGE_ASCII252,	//252   
-    IMAGE_ASCII253,	//253   
-    IMAGE_ASCII63,	//254   
-    IMAGE_ASCII63	//255
-  };
+UWORD AsciiLookup[256] = {
+  IMAGE_ASCII63,	//0		0..32 are all mapped to question marks
+  IMAGE_ASCII63,	//1
+  IMAGE_ASCII63,	//2
+  IMAGE_ASCII63,	//3
+  IMAGE_ASCII63,	//4
+  IMAGE_ASCII63,	//5
+  IMAGE_ASCII63,	//6
+  IMAGE_ASCII42,	//7		//weird mapping - an asterisk mapping
+  IMAGE_ASCII63,	//8
+  IMAGE_ASCII63,	//9
+  IMAGE_ASCII63,	//10
+  IMAGE_ASCII63,	//11
+  IMAGE_ASCII63,	//12
+  IMAGE_ASCII63,	//13
+  IMAGE_ASCII63,	//14
+  IMAGE_ASCII63,	//15
+  IMAGE_ASCII63,	//16
+  IMAGE_ASCII63,	//17
+  IMAGE_ASCII63,	//18
+  IMAGE_ASCII63,	//19
+  IMAGE_ASCII63,	//20
+  IMAGE_ASCII63,	//21
+  IMAGE_ASCII63,	//22
+  IMAGE_ASCII63,	//23
+  IMAGE_ASCII63,	//24
+  IMAGE_ASCII63,	//25
+  IMAGE_ASCII63,	//26
+  IMAGE_ASCII63,	//27
+  IMAGE_ASCII63,	//28
+  IMAGE_ASCII63,	//29
+  IMAGE_ASCII63,	//30
+  IMAGE_ASCII63,	//31
+  IMAGE_ASCII63,	//32	// space is skipped and not drawn anyway
+  IMAGE_ASCII33,	//33	!
+  IMAGE_ASCII34,	//34	"
+  IMAGE_ASCII35,	//35	#
+  IMAGE_ASCII36,	//36	$
+  IMAGE_ASCII37,	//37	
+  IMAGE_ASCII38,	//38	&
+  IMAGE_ASCII39,	//39	'
+  IMAGE_ASCII40,	//40	(
+  IMAGE_ASCII41,	//41	)
+  IMAGE_ASTERISK,	//42	*
+  IMAGE_ASCII43,	//43	+
+  IMAGE_ASCII44,	//44	,
+  IMAGE_ASCII45,	//45	-
+  IMAGE_ASCII46,	//46	.
+  IMAGE_ASCII47,	//47	/
+  IMAGE_ASCII48,	//48	0
+  IMAGE_ASCII49,	//49	1
+  IMAGE_ASCII50,	//50	2
+  IMAGE_ASCII51,	//51	3
+  IMAGE_ASCII52,	//52	4
+  IMAGE_ASCII53,	//53	5
+  IMAGE_ASCII54,	//54	6
+  IMAGE_ASCII55,	//55	7
+  IMAGE_ASCII56,	//56	8
+  IMAGE_ASCII57,	//57	9
+  IMAGE_ASCII58,	//58	:
+  IMAGE_ASCII59,	//59	;
+  IMAGE_ASCII60,	//60	<
+  IMAGE_ASCII61,	//61	=
+  IMAGE_ASCII62,	//62	>
+  IMAGE_ASCII63,	//63	?
+  IMAGE_ASCII64,	//64	@
+  IMAGE_ASCII65,	//65	A
+  IMAGE_ASCII66,	//66	B
+  IMAGE_ASCII67,	//67	C
+  IMAGE_ASCII68,	//68	D
+  IMAGE_ASCII69,	//69	E
+  IMAGE_ASCII70,	//70	F
+  IMAGE_ASCII71,	//71	G
+  IMAGE_ASCII72,	//72	H
+  IMAGE_ASCII73,	//73	I
+  IMAGE_ASCII74,	//74	J
+  IMAGE_ASCII75,	//75	K
+  IMAGE_ASCII76,	//76	L
+  IMAGE_ASCII77,	//77	M
+  IMAGE_ASCII78,	//78	N
+  IMAGE_ASCII79,	//79	O
+  IMAGE_ASCII80,	//80	P
+  IMAGE_ASCII81,	//81	Q
+  IMAGE_ASCII82,	//82	R
+  IMAGE_ASCII83,	//83	S
+  IMAGE_ASCII84,	//84	T
+  IMAGE_ASCII85,	//85	U
+  IMAGE_ASCII86,	//86	V
+  IMAGE_ASCII87,	//87	W
+  IMAGE_ASCII88,	//88	X
+  IMAGE_ASCII89,	//89	Y
+  IMAGE_ASCII90,	//90	Z
+  IMAGE_ASCII91,	//91	[
+  IMAGE_ASCII92,	//92	\ slash top left to bot right
+  IMAGE_ASCII93,	//93	]
+  IMAGE_ASCII94,	//94	^ hat
+  IMAGE_ASCII95,	//95	_
+  IMAGE_ASCII96,	//96	`
+  IMAGE_ASCII97,	//97	a
+  IMAGE_ASCII98,	//98	b
+  IMAGE_ASCII99,	//99	c
+  IMAGE_ASCII100,	//100	d
+  IMAGE_ASCII101,	//101	e
+  IMAGE_ASCII102,	//102	f
+  IMAGE_ASCII103,	//103	g
+  IMAGE_ASCII104,	//104	h
+  IMAGE_ASCII105,	//105	i
+  IMAGE_ASCII106,	//106	j
+  IMAGE_ASCII107,	//107	k
+  IMAGE_ASCII108,	//108	l
+  IMAGE_ASCII109,	//109	m
+  IMAGE_ASCII110,	//110	n
+  IMAGE_ASCII111,	//111	o
+  IMAGE_ASCII112,	//112	p
+  IMAGE_ASCII113,	//113	q
+  IMAGE_ASCII114,	//114	r
+  IMAGE_ASCII115,	//115	s
+  IMAGE_ASCII116,	//116	t
+  IMAGE_ASCII117,	//117	u
+  IMAGE_ASCII118,	//118	v
+  IMAGE_ASCII119,	//119	w
+  IMAGE_ASCII120,	//120	x
+  IMAGE_ASCII121,	//121	y
+  IMAGE_ASCII122,	//122	z
+  IMAGE_ASCII123,	//123	{
+  IMAGE_ASCII124,	//124	|
+  IMAGE_ASCII125,	//125	}
+  IMAGE_ASCII126,	//126	~
+  IMAGE_ASCII63,	//127	box1
+  IMAGE_ASCII63,	//128	box2
+  IMAGE_ASCII63,	//129	box3
+  IMAGE_ASCII63,	//130	,
+  IMAGE_ASCII131,	//131	Fn
+  IMAGE_ASCII63,	//132	lower quotes
+  IMAGE_ASCII63,	//133	ellipsis
+  IMAGE_ASCII63,	//134	cross
+  IMAGE_ASCII63,	//135	double cross
+  IMAGE_ASCII63,	//136	power of
+  IMAGE_ASCII63,	//137	zero over double zero
+  IMAGE_ASCII63,	//138	big S with a crown on it
+  IMAGE_ASCII63,	//139	weird <
+  IMAGE_ASCII63,	//140	OE or is it CE
+  IMAGE_ASCII63,	//141	box4
+  IMAGE_ASCII63,	//142	box5
+  IMAGE_ASCII63,	//143	box6
+  IMAGE_ASCII63,	//144	box7
+  IMAGE_ASCII63,	//145	left single quote
+  IMAGE_ASCII63,	//146	right single quote
+  IMAGE_ASCII63,	//147	left double quote
+  IMAGE_ASCII63,	//148	right double quote
+  IMAGE_ASCII63,	//149	big full stop
+  IMAGE_ASCII63,	//150	big minus sign
+  IMAGE_ASCII63,	//151	even bigger minus sign
+  IMAGE_ASCII63,	//152	tilda
+  IMAGE_ASCII63,	//153	TM
+  IMAGE_ASCII63,	//154	little s with a crown on it
+  IMAGE_ASCII63,	//155	weird >
+  IMAGE_ASCII63,	//156	oe
+  IMAGE_ASCII63,	//157	box8
+  IMAGE_ASCII63,	//158	box9
+  IMAGE_ASCII63,	//159   Big Y with umlaut
+  IMAGE_ASCII63,	//160  
+  IMAGE_ASCII161,	//161   upside down !
+  IMAGE_ASCII63,	//162   little c with a slash thru it
+  IMAGE_ASCII63,	//163  pound sign	
+  IMAGE_ASCII63,	//164   circle with crosses thru it	
+  IMAGE_ASCII63,	//165   Big Y with two lines thru it	
+  IMAGE_ASCII63,	//166   Broken 'pipe' sign	
+  IMAGE_ASCII63,	//167   Ornate 's'	
+  IMAGE_ASCII63,	//168   umlaut	
+  IMAGE_ASCII63,	//169   copyright	
+  IMAGE_ASCII63,	//170   little tiny 'a'	
+  IMAGE_ASCII63,	//171   double <<	
+  IMAGE_ASCII63,	//172   	
+  IMAGE_ASCII63,	//173   
+  IMAGE_ASCII63,	//174   registered
+  IMAGE_ASCII63,	//175   
+  IMAGE_ASCII63,	//176   
+  IMAGE_ASCII63,	//177   
+  IMAGE_ASCII63,	//178   
+  IMAGE_ASCII63,	//179   
+  IMAGE_ASCII63,	//180   
+  IMAGE_ASCII63,	//181   
+  IMAGE_ASCII63,	//182  
+  IMAGE_ASCII63,	//183   
+  IMAGE_ASCII63,	//184   
+  IMAGE_ASCII63,	//185   
+  IMAGE_ASCII63,	//186   
+  IMAGE_ASCII63,	//187   
+  IMAGE_ASCII188,	//188   
+  IMAGE_ASCII189,	//189   
+  IMAGE_ASCII63,	//190   
+  IMAGE_ASCII191,	//191   
+  IMAGE_ASCII192,	//192   
+  IMAGE_ASCII193,	//193   
+  IMAGE_ASCII194,	//194   
+  IMAGE_ASCII195,	//195   
+  IMAGE_ASCII196,	//196   
+  IMAGE_ASCII197,	//197   
+  IMAGE_ASCII198,	//198   
+  IMAGE_ASCII63,	//199   
+  IMAGE_ASCII200,	//200   
+  IMAGE_ASCII201,	//201   
+  IMAGE_ASCII202,	//202   
+  IMAGE_ASCII203,	//203   
+  IMAGE_ASCII204,	//204   
+  IMAGE_ASCII205,	//205   
+  IMAGE_ASCII206,	//206   
+  IMAGE_ASCII207,	//207   
+  IMAGE_ASCII208,	//208   
+  IMAGE_ASCII63,	//209   
+  IMAGE_ASCII210,	//210   
+  IMAGE_ASCII211,	//211   
+  IMAGE_ASCII212,	//212   
+  IMAGE_ASCII213,	//213   
+  IMAGE_ASCII214,	//214   
+  IMAGE_ASCII63,	//215   
+  IMAGE_ASCII216,	//216   
+  IMAGE_ASCII217,	//217   
+  IMAGE_ASCII218,	//218   
+  IMAGE_ASCII219,	//219   
+  IMAGE_ASCII220,	//220   
+  IMAGE_ASCII221,	//221   
+  IMAGE_ASCII63,	//222   
+  IMAGE_ASCII223,	//223   
+  IMAGE_ASCII224,	//224   
+  IMAGE_ASCII225,	//225   
+  IMAGE_ASCII226,	//226   
+  IMAGE_ASCII227,	//227   
+  IMAGE_ASCII228,	//228   
+  IMAGE_ASCII229,	//229   
+  IMAGE_ASCII230,	//230   
+  IMAGE_ASCII231,	//231   
+  IMAGE_ASCII232,	//232   
+  IMAGE_ASCII233,	//233   
+  IMAGE_ASCII234,	//234   
+  IMAGE_ASCII235,	//235   
+  IMAGE_ASCII236,	//236   
+  IMAGE_ASCII237,	//237   
+  IMAGE_ASCII238,	//238   
+  IMAGE_ASCII239,	//239   
+  IMAGE_ASCII63,	//240   
+  IMAGE_ASCII241,	//241   
+  IMAGE_ASCII242,	//242   
+  IMAGE_ASCII243,	//243   
+  IMAGE_ASCII244,	//244   
+  IMAGE_ASCII245,	//245   
+  IMAGE_ASCII246,	//246   
+  IMAGE_ASCII63,	//247   
+  IMAGE_ASCII248,	//248   
+  IMAGE_ASCII249,	//249   
+  IMAGE_ASCII250,	//250   
+  IMAGE_ASCII251,	//251   
+  IMAGE_ASCII252,	//252   
+  IMAGE_ASCII253,	//253   
+  IMAGE_ASCII63,	//254   
+  IMAGE_ASCII63	//255
+};
 
 IMAGEFILE* FrontImages;
 BOOL DirectControl = FALSE;
@@ -723,7 +729,7 @@ BOOL systemInitialise(void)
       pie_SetDirect3DDeviceName("Direct3D HAL");
       if (!pie_Initialise(REND_D3D_HAL))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected"));
+        ASSERT_TEXT(FALSE, "Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
         return FALSE;
       }
       break;
@@ -731,7 +737,7 @@ BOOL systemInitialise(void)
       pie_SetDirect3DDeviceName("RGB Emulation");
       if (!pie_Initialise(REND_D3D_RGB))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX RGB Renderer"));
+        ASSERT_TEXT(FALSE, "Unable to initialise DirectX RGB Renderer");
         return FALSE;
       }
       break;
@@ -739,7 +745,7 @@ BOOL systemInitialise(void)
       pie_SetDirect3DDeviceName("Reference Rasterizer");
       if (!pie_Initialise(REND_D3D_REF))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX Reference Renderer"));
+        ASSERT_TEXT(FALSE, "Unable to initialise DirectX Reference Renderer");
         return FALSE;
       }
       break;
@@ -754,7 +760,7 @@ BOOL systemInitialise(void)
   DisplayBuffer = MALLOC(displayBufferSize);
   if (DisplayBuffer == NULL)
   {
-    DBERROR(("Unable to allocate memory for display buffer"));
+    Fatal("Unable to allocate memory for display buffer");
     return FALSE;
   }
 
@@ -763,7 +769,7 @@ BOOL systemInitialise(void)
 #else
   if (!audio_Init(frameGetWinHandle(), TRUE, droidAudioTrackStopped))
 #endif
-    DBERROR(("Couldn't initialise audio system: continuing without audio\n"));
+    Fatal("Couldn't initialise audio system: continuing without audio\n");
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   cdAudio_Open();
@@ -870,8 +876,6 @@ BOOL systemShutdown(void)
   return TRUE;
 }
 
-/***************************************************************************/
-
 BOOL init_ObjectDead(void* psObj)
 {
   BASE_OBJECT* psBaseObj = psObj;
@@ -879,7 +883,7 @@ BOOL init_ObjectDead(void* psObj)
   STRUCTURE* psStructure;
 
   /* check is valid pointer */
-  ASSERT((PTRVALID(psBaseObj, sizeof(BASE_OBJECT)), "init_ObjectDead: game object pointer invalid\n"));
+  ASSERT_TEXT(PTRVALID(psBaseObj, sizeof(BASE_OBJECT)), "init_ObjectDead: game object pointer invalid\n");
 
   if (psBaseObj->died == TRUE)
   {
@@ -895,7 +899,8 @@ BOOL init_ObjectDead(void* psObj)
         psStructure->psCurAnim = NULL;
         break;
 
-      default: DBERROR(("init_ObjectAnimRemoved: unrecognised object type"));
+      default:
+        Fatal("init_ObjectAnimRemoved: unrecognised object type");
     }
   }
 
@@ -904,7 +909,7 @@ BOOL init_ObjectDead(void* psObj)
 
 BOOL frontendInitialise(char* ResourceFile)
 {
-  DBPRINTF(("Initialising frontend : %s\n",ResourceFile));
+  DebugTrace("Initialising frontend : %s\n", ResourceFile);
 
   // allocate memory from the pre data heap
   memSetBlockHeap(psGameHeap);
@@ -935,7 +940,7 @@ BOOL frontendInitialise(char* ResourceFile)
   if (!allocPlayerPower())	 //set up the PlayerPower for each player - this should only be done ONCE now
     return FALSE;
 
-  DBPRINTF(("frontEndInitialise: loading resource file ....."));
+  DebugTrace("frontEndInitialise: loading resource file .....");
   if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize,
                psGameHeap))				//need the object heaps to have been set up before loading in the save game
     return FALSE;
@@ -990,7 +995,7 @@ BOOL frontendInitialise(char* ResourceFile)
 //
 BOOL frontendShutdown(void)
 {
-  DBPRINTF(("Shuting down frontend\n"));
+  DebugTrace("Shuting down frontend\n");
 
   saveConfig();			// save settings to registry.
 
@@ -1044,7 +1049,7 @@ BOOL stageOneInitialise(void)
 {
   BLOCK_HEAP* psHeap;
 
-  DBPRINTF(("stageOneInitalise\n"));
+  DebugTrace("stageOneInitalise\n");
 
 #ifndef FINALBUILD
   tpInit();
@@ -1146,7 +1151,7 @@ BOOL stageOneInitialise(void)
 
 BOOL stageOneShutDown(void)
 {
-  DBPRINTF(("stageOneShutDown\n"));
+  DebugTrace("stageOneShutDown\n");
 
 #ifdef _WIN32		// ffs
   //do this before shutting down the iV library
@@ -1231,7 +1236,7 @@ BOOL stageOneShutDown(void)
 
 BOOL stageTwoInitialise(void)
 {
-  DBPRINTF(("stageTwoInitalise\n"));
+  DebugTrace("stageTwoInitalise\n");
 
 #ifdef _WIN32
   if (bMultiPlayer)
@@ -1254,7 +1259,7 @@ BOOL stageTwoInitialise(void)
   if (!initMiscImds())			/* Set up the explosions */
   {
     iV_ShutDown();
-    DBERROR(("Can't find all the explosions PCX's"));
+    Fatal("Can't find all the explosions PCX's");
     return FALSE;
   }
 
@@ -1336,7 +1341,7 @@ BOOL stageTwoInitialise(void)
 	InitialisePIECluts();		// clan colouring stuff
 #endif
 
-  DBPRINTF(("stageTwoInitialise: done\n"));
+  DebugTrace("stageTwoInitialise: done\n");
 
   return TRUE;
 }
@@ -1347,7 +1352,7 @@ BOOL stageTwoInitialise(void)
 //
 BOOL stageTwoShutDown(void)
 {
-  DBPRINTF(("stageTwoShutDown\n"));
+  DebugTrace("stageTwoShutDown\n");
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   cdAudio_Stop();
@@ -1429,7 +1434,7 @@ BOOL stageThreeInitialise(void)
   //MAPTILE	*psTile;
   //UDWORD	i,j;
 
-  DBPRINTF(("stageThreeInitalise\n"));
+  DebugTrace("stageThreeInitalise\n");
 
   bTrackingTransporter = FALSE;
 
@@ -1517,7 +1522,7 @@ BOOL stageThreeInitialise(void)
 		closeLoadingScreen();			// reset the loading screen.
 	}
 
-//	DBPRINTF(("Playing XA Music Track %d\n",NextCDAudioTrack));
+//	DebugTrace("Playing XA Music Track %d\n",NextCDAudioTrack));
 //	cdAudio_PlayTrack(NextCDAudioTrack);	// Range 1-3
 //	NextCDAudioTrack++;
 //	if(NextCDAudioTrack > MAX_CDAUDIO_TRACK) {
@@ -1538,7 +1543,7 @@ void LoadFinished(void)
 {
 //	closeLoadingScreen();			// reset the loading screen.
 
-	DBPRINTF(("Playing XA Music Track %d\n",NextCDAudioTrack));
+	DebugTrace("Playing XA Music Track %d\n",NextCDAudioTrack));
 	cdAudio_PlayTrack(NextCDAudioTrack);	// Range 1-3
 	NextCDAudioTrack++;
 	if(NextCDAudioTrack > MAX_CDAUDIO_TRACK) {
@@ -1552,7 +1557,7 @@ void LoadFinished(void)
 
 BOOL stageThreeShutDown(void)
 {
-  DBPRINTF(("stageThreeShutDown\n"));
+  DebugTrace("stageThreeShutDown\n");
 
 #ifdef PSX
 	cdAudio_StopTrack();
@@ -1599,16 +1604,9 @@ BOOL stageThreeShutDown(void)
   // Now done in mission state loop.
   //	missionDestroyObjects();	
 
-#ifdef PSX
-	CancelObjectOrbit();
-	// the previous game may have left the pause state true ie, if the player died.
-	setGamePauseStatus(FALSE);
-#endif
-
   resetVTOLLandingPos();
 
   // Restore player colours since the scripts might of changed them.
-#ifdef _WIN32
   if (!bMultiPlayer)
   {
     int temp = getPlayerColour(selectedPlayer);
@@ -1617,9 +1615,6 @@ BOOL stageThreeShutDown(void)
   }
   else
     initPlayerColours();		// reset colours leaving multiplayer game.
-#else
-	initPlayerColours();
-#endif
 
   setScriptWinLoseVideo(PLAY_NONE);
 
@@ -1632,7 +1627,7 @@ BOOL stageThreeShutDown(void)
 //
 BOOL gameReset(void)
 {
-  DBPRINTF(("gameReset\n"));
+  DebugTrace("gameReset\n");
 
   return TRUE;
 }
@@ -1640,7 +1635,7 @@ BOOL gameReset(void)
 // Reset the game between campaigns
 BOOL campaignReset(void)
 {
-  DBPRINTF(("campaignReset\n"));
+  DebugTrace("campaignReset\n");
   gwShutDown();
   mapShutdown();
   return TRUE;
@@ -1650,7 +1645,7 @@ BOOL campaignReset(void)
 BOOL saveGameReset(void)
 {
   //#ifdef MISSION_S
-  DBPRINTF(("saveGameReset\n"));
+  DebugTrace("saveGameReset\n");
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   cdAudio_Stop();
@@ -1686,7 +1681,7 @@ BOOL saveGameReset(void)
 
 BOOL newMapInitialise(void)
 {
-  DBPRINTF(("newMapInitialise\n"));
+  DebugTrace("newMapInitialise\n");
 
   //NEW_SAVE removed for V11 Save removed for all versions
   //	initViewPosition();

@@ -7,16 +7,16 @@
 
 extern UBYTE PlayerColour[MAX_PLAYERS];// = {0,1,2,3,4,5,6,7}
 extern void initPlayerColours(void);
-extern BOOL setPlayerColour(UDWORD player, UDWORD col);
+extern BOOL setPlayerColour(UDWORD _player, UDWORD col);
 extern UBYTE getPlayerColour(UDWORD pl);
 
-extern UDWORD getComponentDroidRadius(DROID *psDroid);
-extern UDWORD getComponentDroidTemplateRadius(DROID_TEMPLATE *psDroid);
-extern UDWORD getComponentRadius(BASE_STATS *psComponent);
-extern UDWORD getResearchRadius(BASE_STATS *Stat);
+extern UDWORD getComponentDroidRadius(const DROID* psDroid);
+extern UDWORD getComponentDroidTemplateRadius(const DROID_TEMPLATE* psDroid);
+extern UDWORD getComponentRadius(BASE_STATS* psComponent);
+extern UDWORD getResearchRadius(BASE_STATS* Stat);
 #ifdef _WIN32
-extern UDWORD getStructureSize(STRUCTURE *psStructure);
-extern UDWORD getStructureStatSize(STRUCTURE_STATS *Stats);
+extern UDWORD getStructureSize(const STRUCTURE* psStructure);
+extern UDWORD getStructureStatSize(const STRUCTURE_STATS* Stats);
 #else
 extern UDWORD getStructureRadius(STRUCTURE *psStructure);
 extern UDWORD getStructureStatRadius(STRUCTURE_STATS *Stats,UDWORD Player);
@@ -42,34 +42,28 @@ extern void setComponentButtonOTIndex(UWORD OTIndex);
 //#endif
 
 #define TOWER_HEIGHT    100
-extern UDWORD getStructureStatHeight(STRUCTURE_STATS *psStat);
+extern UDWORD getStructureStatHeight(STRUCTURE_STATS* psStat);
 
-extern void displayIMDButton(iIMDShape *IMDShape,
-					     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayStructureButton(STRUCTURE *psStructure,
-						     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayStructureStatButton(STRUCTURE_STATS *Stats,UDWORD Player,
-						     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButton(BASE_STATS *Stat,
-						     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayResearchButton(BASE_STATS *Stat,
-						     iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButtonTemplate(DROID_TEMPLATE *psTemplate,
-									iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
-extern void displayComponentButtonObject(DROID *psDroid,
-								  iVector *Rotation,iVector *Position,BOOL RotXYZ, SDWORD scale);
+extern void displayIMDButton(iIMDShape* IMDShape, const iVector* Rotation, const iVector* Position, BOOL RotXYZ, SDWORD scale);
+extern void displayStructureButton(STRUCTURE* psStructure, const iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
+extern void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ,
+                                       SDWORD scale);
+extern void displayComponentButton(BASE_STATS* Stat, const iVector* Rotation, const iVector* Position, BOOL RotXYZ, SDWORD scale);
+extern void displayResearchButton(BASE_STATS* Stat, const iVector* Rotation, const iVector* Position, BOOL RotXYZ, SDWORD scale);
+extern void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, const iVector* Rotation, const iVector* Position, BOOL RotXYZ,
+                                           SDWORD scale);
+extern void displayComponentButtonObject(DROID* psDroid, const iVector* Rotation, const iVector* Position, BOOL RotXYZ, SDWORD scale);
 #ifdef _WIN32
-extern void	displayComponentObject(BASE_OBJECT *psObj);
+extern void displayComponentObject(BASE_OBJECT* psObj);
 #else
 // Returns false if nothing rendered.
 extern BOOL	displayComponentObject(BASE_OBJECT *psObj);
 #endif
 
-extern void	compPersonToBits(DROID *psDroid);
+extern void compPersonToBits(DROID* psDroid);
 
 /* Pass in the stats you're interested in and the COMPONENT - double reference, but works */
 #define PART_IMD(STATS,DROID,COMPONENT,PLAYER)	(STATS[DROID->asBits[COMPONENT].nStat].pIMD)
-
 
 /* Get the chassis imd */
 #define BODY_IMD(DROID,PLAYER)	(asBodyStats[DROID->asBits[COMP_BODY].nStat].pIMD)
@@ -102,11 +96,11 @@ extern void	compPersonToBits(DROID *psDroid);
 
 /* Don't know what these might be? */
 //#define PROGRAM_IMD(DROID,PLAYER)	(DROID->asProgs[0]->pIMD)
-extern BOOL		leftFirst;
-extern UDWORD	droidScale;	//testing only - remove when decided
-extern void	updateLightLevels(void);
-extern SDWORD	rescaleButtonObject(SDWORD radius, SDWORD baseScale,SDWORD baseRadius);
+extern BOOL leftFirst;
+extern UDWORD droidScale;	//testing only - remove when decided
+extern void updateLightLevels(void);
+extern SDWORD rescaleButtonObject(SDWORD radius, SDWORD baseScale, SDWORD baseRadius);
 
-extern void	destroyFXDroid(DROID	*psDroid);
+extern void destroyFXDroid(const DROID* psDroid);
 
 #endif

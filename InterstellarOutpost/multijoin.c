@@ -1,7 +1,11 @@
 #include "pch.h"
+#include "multijoin.h"
+#include "AI.h"
+#include "Netplay.h"
 #include "Objmem.h"
 #include "Script.h"
 #include "ScriptTabs.h"
+#include "WidgInt.h"
 #include "audio.h"
 #include "audio_id.h"
 #include "component.h"
@@ -9,21 +13,18 @@
 #include "data.h"
 #include "droid.h"
 #include "droiddef.h"
+#include "feature.h"
 #include "hci.h"
 #include "intimage.h"
-#include "map.h"
 #include "message.h"				// for clearing game messages
-#include "order.h"
-#include "projectile.h"
-#include "statsdef.h"
-#include "text.h"					// for string resources.
-#include "textdraw.h"
-#include "multijoin.h"
-#include "Netplay.h"
 #include "multiint.h"
 #include "multiplay.h"
 #include "multirecv.h"
 #include "multistat.h"
+#include "projectile.h"
+#include "statsdef.h"
+#include "text.h"					// for string resources.
+#include "textdraw.h"
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Variables
@@ -81,7 +82,7 @@ FAILURE:
   // what should we do now ?
   NetGet(pMsg, 0, pl);
 
-  //	DBERROR(("%s has different data to you CHEATING?"));
+  //	Fatal("%s has different data to you CHEATING?");
 
   sprintf(sTmp, "%s has different data. CHEATING or wrong version", getPlayerName(pl));
   addConsoleMessage(sTmp, DEFAULT_JUSTIFY);
@@ -111,7 +112,7 @@ BOOL intDisplayMultiJoiningStatus(const UBYTE joinCount)
   // display how far done..
   pie_DrawText((UCHAR*)strresGetString(psStringRes, STR_GAM_JOINING),
                x + (w / 2) - (iV_GetTextWidth(strresGetString(psStringRes, STR_GAM_JOINING)) / 2), y + (h / 2) - 8);
-  sprintf(sTmp, "%d%%", PERCENT((NetPlay.playercount-joinCount), NetPlay.playercount));
+  sprintf(sTmp, "%d%%", PERCENT((NetPlay.playercount - joinCount), NetPlay.playercount));
   pie_DrawText(sTmp, x + (w / 2) - 10, y + (h / 2) + 10);
 
   return TRUE;
@@ -223,7 +224,7 @@ BOOL MultiPlayerLeave(const DPID dp)
 
 // ////////////////////////////////////////////////////////////////////////////
 // A Remote Player has joined the game.
-BOOL MultiPlayerJoin(DPID dpid)
+BOOL MultiPlayerJoin(const DPID dpid)
 {
   UDWORD i;
 
@@ -245,7 +246,7 @@ BOOL MultiPlayerJoin(DPID dpid)
       if ((player2dpid[i] == dpid) && ingame.JoiningInProgress[i])
         return TRUE;
     }
-    ASSERT((NetPlay.playercount<=MAX_PLAYERS,"Too many players!"));
+    ASSERT_TEXT(NetPlay.playercount<=MAX_PLAYERS, "Too many players!");
 
     // setup data for this player, then broadcast it to the other players.
 #if 0
@@ -489,7 +490,7 @@ BOOL ProcessDroidOrders(VOID)
 
 	if(tempDroidList == NULL)
 	{
-		DBPRINTF(("MULTIJOIN: NO DROIDS AT ALL! GULP!\n"));
+		DebugTrace("MULTIJOIN: NO DROIDS AT ALL! GULP!\n");
 		return TRUE;
 	}
 

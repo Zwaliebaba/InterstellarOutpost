@@ -1,7 +1,7 @@
 #include "pch.h"
-#include "rendmode.h"
+#include "ivi.h"
 #include "piemode.h"
-#include "bug.h"
+#include "rendmode.h"
 
 #ifndef PIEPSX		// was #ifdef _WIN32
 
@@ -24,14 +24,12 @@
 	int _xshift_;																	\
 	iBitmap *_tex_;
 
-
 #define USE_HLINE																	\
 	int __dx, __i, __m;															\
 	uint8 *__bp;																	\
 	uint32 *__dp;																	\
 	int _x1_, _x2_, _y_;															\
 	uint32 _col_;
-
 
 #define _THLINE_A																	\
 if (_x1_ > _x2_) {																\
@@ -66,7 +64,6 @@ for (__x = __dx; __x>0; __x--, __pp++) {									\
 	_btx1_ += __du;																\
 	_bty1_ += __dv;																\
 }
-
 
 #define _TTHLINE_A																\
 if (_x1_ > _x2_) {																\
@@ -124,13 +121,12 @@ if (__dx<8) {																		\
 		*__dp++ = _col_;															\
 }
 
-
 #ifdef ACCURATE
 	#define _THLINE	_THLINE_A
 	#define _TTHLINE	_TTHLINE_A
 #else
-	#define _THLINE	_THLINE_C
-	#define _TTHLINE	_TTHLINE_C
+#define _THLINE	_THLINE_C
+#define _TTHLINE	_TTHLINE_C
 #endif
 
 //*************************************************************************
@@ -140,22 +136,14 @@ if (__dx<8) {																		\
 //*
 //******
 
-iBool _mode_sr(void)
-
-{
-	return TRUE;
-}
+iBool _mode_sr(void) { return TRUE; }
 
 //*************************************************************************
 //*** tidy-up
 //*
 //******
 
-void _close_sr(void)
-
-{
-}
-
+void _close_sr(void) {}
 
 //*************************************************************************
 //*** set palette register
@@ -167,47 +155,30 @@ void _close_sr(void)
 //*
 //******
 
-void _palette_sr(int i, int r, int g, int b)
+void _palette_sr(int i, int r, int g, int b) {}
 
-{
-}
-
-void _palette_setup_sr(void)
-
-{
-}
+void _palette_setup_sr(void) {}
 
 //*************************************************************************
 //*** wait for vertical retrace
 //*
 //******
 
-void _vsync_sr(void)
-
-{
-}
-
+void _vsync_sr(void) {}
 
 //*************************************************************************
 //*** switch to non-displayed screen bank
 //*
 //******
 
-void _bank_off_sr(void)
-
-{
-}
-
+void _bank_off_sr(void) {}
 
 //*************************************************************************
 //*** display off-screen bank
 //*
 //******
 
-void _bank_on_sr(void)
-
-{
-}
+void _bank_on_sr(void) {}
 
 //*************************************************************************
 //*** clear prim
@@ -219,24 +190,18 @@ void _bank_on_sr(void)
 void _clear_sr(uint32 colour)
 
 {
-	int i, size, top, bottom;
-	uint32 *p1, *p2;
+  int top = psRendSurface->clip.top & 0xfffe;
+  int bottom = (psRendSurface->clip.bottom + 1) & 0xfffe;
+  int size = psRendSurface->scantable[(bottom - top)];
 
+  uint32* p1 = (uint32*)(psRendSurface->buffer + psRendSurface->scantable[top]);
+  uint32* p2 = (uint32*)((uint8*)p1 + (size >> 1));
 
-	top = psRendSurface->clip.top & 0xfffe;
-	bottom = (psRendSurface->clip.bottom + 1) & 0xfffe;
-	size = psRendSurface->scantable[(bottom-top)];
+  colour |= colour << 8;
+  colour |= colour << 16;
 
-	p1 = (uint32 *) ((uint8 *) psRendSurface->buffer + psRendSurface->scantable[top]);
-	p2 = (uint32 *) ((uint8 *) (((uint8 *) p1) + (size>>1)));
-
-
-	colour |= colour<<8;
-	colour |= colour<<16;
-
-	for (i=size>>3; i>0; i--)
-		*p1++ = *p2++ = colour;
-
+  for (int i = size >> 3; i > 0; i--)
+    *p1++ = *p2++ = colour;
 }
 
 /* prims *****************************************************************/
@@ -250,43 +215,43 @@ void _clear_sr(uint32 colour)
 //* 			colour 	= hline colour
 //******
 
-void _hline_sr(int x1, int x2, int y, uint32 colour)
+void _hline_sr(int x1, int x2, const int y, uint32 colour)
 
 {
-	int d, i, m;
-	uint8 *bp;
-	uint32 *dp;
+  int i;
 
+  colour |= colour << 8;
+  colour |= colour << 16;
 
-	colour |= colour<<8;
-	colour |= colour<<16;
+  if (x2 < x1)
+    iV_SWAP(x1, x2);
 
-	if (x2<x1)
-		iV_SWAP(x1,x2);
+  uint8* bp = psRendSurface->buffer + x1 + psRendSurface->scantable[y];
 
-	bp = psRendSurface->buffer + x1 + psRendSurface->scantable[y];
+  int d = x2 - x1;
 
-	d = x2 - x1;
+  if (d < 8)
+  {
+    for (i = d; i >= 0; i--)
+      *bp++ = colour;
+  }
+  else
+  {
+    int m = d & 3;
+    d -= m;
 
-	if (d<8) {
-		for (i=d; i>=0; i--)
-			*bp++ = colour;
-	} else {
-		m = d & 3;
-		d -= m;
+    if (m < 4)
+    {
+      for (i = m; i >= 0; i--)
+        *bp++ = (uint8)colour;
+    }
 
-		if (m<4) {
-			for (i=m; i>=0; i--)
-				*bp++ = (uint8) colour;
-		}
+    uint32* dp = (uint32*)bp;
 
-		dp = (uint32 *) bp;
-
-		for (i=(d>>2); i>0; i--)
-			*dp++ = colour;
-	}
+    for (i = (d >> 2); i > 0; i--)
+      *dp++ = colour;
+  }
 }
-
 
 //*************************************************************************
 //*** plot vertical line
@@ -297,25 +262,22 @@ void _hline_sr(int x1, int x2, int y, uint32 colour)
 //* 			colour	= vline colour
 //******
 
-void _vline_sr(int y1, int y2, int x, uint32 colour)
+void _vline_sr(int y1, int y2, const int x, const uint32 colour)
 
 {
-	int i, d;
-	uint8 *p;
+  if (y2 < y1)
+    iV_SWAP(y1, y2);
 
-	if (y2<y1)
-		iV_SWAP(y1,y2);
+  uint8* p = psRendSurface->buffer + x + psRendSurface->scantable[y1];
 
-	p = psRendSurface->buffer + x + psRendSurface->scantable[y1];
+  int d = y2 - y1;
 
-	d = y2 - y1;
-
-	for (i=d; i>=0; i--) {
-		*p = colour;
-		p += psRendSurface->width;
-	}
+  for (int i = d; i >= 0; i--)
+  {
+    *p = colour;
+    p += psRendSurface->width;
+  }
 }
-
 
 //*************************************************************************
 //*** plot pixel
@@ -325,18 +287,13 @@ void _vline_sr(int y1, int y2, int x, uint32 colour)
 //* 			colour	= pixel colour
 //******
 
-void _pixel_sr(int x, int y, uint32 colour)
+void _pixel_sr(const int x, const int y, const uint32 colour)
 
 {
-	uint8 *p;
+  uint8* p = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-
-	p = psRendSurface->buffer + x + psRendSurface->scantable[y];
-
-	*p = colour;
-
+  *p = colour;
 }
-
 
 //*************************************************************************
 //*** plot filled box
@@ -346,57 +303,62 @@ void _pixel_sr(int x, int y, uint32 colour)
 //* 			colour	= box fill colour
 //******
 
-void _boxf_sr(int x1, int y1, int x2, int y2, uint32 colour)
+void _boxf_sr(const int x1, const int y1, const int x2, const int y2, uint32 colour)
 
 {
-	int w, h, i, j, d, b, lineb_w, lined_w;
-	iPointer db;
+  int i, j;
+  iPointer db;
 
+  db.bp = psRendSurface->buffer + x1 + psRendSurface->scantable[y1];
 
-	db.bp = (uint8 *) psRendSurface->buffer + x1 + psRendSurface->scantable[y1];
+  int w = x2 - x1 + 1;
+  int h = y2 - y1 + 1;
 
-	w = x2 - x1+1;
-	h = y2 - y1+1;
+  colour |= colour << 8;
+  colour |= colour << 16;
 
-	colour |= colour<<8;
-	colour |= colour<<16;
+  // width < 8, use store-byte mode
 
+  if (w < 8)
+  {
+    int lineb_w = psRendSurface->width - w;
+    for (i = h; i > 0; i--)
+    {
+      for (j = w; j > 0; j--)
+        *db.bp++ = (uint8)colour;
+      db.bp += lineb_w;
+    }
 
-	// width < 8, use store-byte mode
+    // width >= 8, use store-doubleword mode
+  }
+  else
+  {
+    int b = w & 0x3;
+    int d = w & 0xfffc;
+    int lined_w = (psRendSurface->width - d) >> 2;
+    d >>= 2;
+    for (i = h; i > 0; i--)
+    {
+      for (j = d; j > 0; j--)
+        *db.dp++ = colour;
 
-	if (w<8) {
-		lineb_w = psRendSurface->width - w;
-		for (i=h; i>0; i--) {
-			for (j=w; j>0; j--)
-				*db.bp++ = (uint8) colour;
-			db.bp += lineb_w;
-		}
-
-	// width >= 8, use store-doubleword mode
-
-	} else {
-		b = w & 0x3;
-		d = w & 0xfffc;
-		lined_w = (psRendSurface->width - d)>>2;
-		d >>= 2;
-		for (i=h; i>0; i--) {
-			for (j=d; j>0; j--)
-				*db.dp++ = colour;
-
-			if (b==3) {
-				*db.bp++ = (uint8) colour;
-				*db.bp++ = (uint8) colour;
-				*db.bp++ = (uint8) colour;
-			} else if (b==2) {
-				*db.bp++ = (uint8) colour;
-				*db.bp++ = (uint8) colour;
-			} else if (b==1) {
-				*db.bp++ = (uint8) colour;
-			}
-			db.dp += lined_w;
-			db.bp -= b;
-		}
-	}
+      if (b == 3)
+      {
+        *db.bp++ = (uint8)colour;
+        *db.bp++ = (uint8)colour;
+        *db.bp++ = (uint8)colour;
+      }
+      else if (b == 2)
+      {
+        *db.bp++ = (uint8)colour;
+        *db.bp++ = (uint8)colour;
+      }
+      else if (b == 1)
+        *db.bp++ = (uint8)colour;
+      db.dp += lined_w;
+      db.bp -= b;
+    }
+  }
 }
 
 //**************************************************************************
@@ -407,17 +369,14 @@ void _boxf_sr(int x1, int y1, int x2, int y2, uint32 colour)
 //* 			colour	= box colour
 //******
 
-void _box_sr(int x1, int y1, int x2, int y2, uint32 colour)
+void _box_sr(const int x1, const int y1, const int x2, const int y2, const uint32 colour)
 
 {
-
-	_hline_sr(x1,x2,y1,colour);
-	_hline_sr(x1,x2,y2,colour);
-	_vline_sr(y1+1,y2-1,x1,colour);
-	_vline_sr(y1+1,y2-1,x2,colour);
-
+  _hline_sr(x1, x2, y1, colour);
+  _hline_sr(x1, x2, y2, colour);
+  _vline_sr(y1 + 1, y2 - 1, x1, colour);
+  _vline_sr(y1 + 1, y2 - 1, x2, colour);
 }
-
 
 //*************************************************************************
 //*** plot line
@@ -427,70 +386,76 @@ void _box_sr(int x1, int y1, int x2, int y2, uint32 colour)
 //* 			colour	= line colour
 //******
 
-void _line_sr(int x1, int y1, int x2, int y2, uint32 colour)
+void _line_sr(const int x1, const int y1, const int x2, const int y2, const uint32 colour)
 
 {
-	int dx, dy, dy2, dy2dx2, e, xinc, xinc2, yinc, yinc2, tyinc, t;
-	uint8 *p1, *p2;
-	iBool even_w;
+  int xinc, yinc;
 
+  uint8* p1 = psRendSurface->buffer + x1 + psRendSurface->scantable[y1];
+  uint8* p2 = psRendSurface->buffer + x2 + psRendSurface->scantable[y2];
 
-	p1 = psRendSurface->buffer + x1 + psRendSurface->scantable[y1];
-	p2 = psRendSurface->buffer + x2 + psRendSurface->scantable[y2];
+  int dx = x2 - x1;
 
-	dx = x2 - x1;
+  if (dx < 0)
+  {
+    xinc = -1;
+    dx = -dx;
+  }
+  else
+    xinc = 1;
 
-	if (dx<0) {
-		xinc = -1;
-		dx = -dx;
-	} else
-		xinc = 1;
+  int dy = y2 - y1;
 
-	dy = y2 - y1;
+  int tyinc = psRendSurface->width;
 
-	tyinc = psRendSurface->width;
+  if (dy < 0)
+  {
+    dy = -dy;
+    tyinc = -psRendSurface->width;
+  }
 
-	if (dy<0) {
-		dy = -dy;
-		tyinc = -psRendSurface->width;
-	}
+  if (dx > dy)
+    yinc = tyinc;
+  else
+  {
+    yinc = xinc;
+    xinc = tyinc;
+    int t = dx;
+    dx = dy;
+    dy = t;
+  }
 
-	if (dx>dy)
-		yinc = tyinc;
-	else {
-		yinc = xinc;
-		xinc = tyinc;
-		t = dx;
-		dx = dy;
-		dy = t;
-	}
+  int dy2 = dy << 1;
+  int dy2dx2 = dy2 - (dx << 1);
+  int e = dy2 - dx;
 
-	dy2 = dy<<1;
-	dy2dx2 = dy2 - (dx<<1);
-	e = dy2 - dx;
+  int xinc2 = -xinc;
+  int yinc2 = -yinc;
 
-	xinc2 = -xinc;
-	yinc2 = -yinc;
+  iBool even_w = ((dx & 1) == 0);
+  if (even_w)
+    dx--;
 
-	even_w = ((dx & 1) == 0);
-	if (even_w)	dx--;
+  dx >>= 1;
 
-	dx >>= 1;
+  while (dx-- >= 0)
+  {
+    *p1 = colour;
+    *p2 = colour;
+    p1 += xinc;
+    p2 += xinc2;
+    if (e > 0)
+    {
+      p1 += yinc;
+      p2 += yinc2;
+      e += dy2dx2;
+    }
+    else
+      e += dy2;
+  }
 
-	while (dx-->=0) {
-		*p1 = colour;
-		*p2 = colour;
-		p1 += xinc;
-		p2 += xinc2;
-		if (e>0) {
-			p1 += yinc;
-			p2 += yinc2;
-			e += dy2dx2;
-		} else
-			e += dy2;
-	}
-
-	if (even_w)	*p1 = colour;
+  if (even_w)
+    *p1 = colour;
 }
 
 //*************************************************************************
@@ -501,12 +466,7 @@ void _line_sr(int x1, int y1, int x2, int y2, uint32 colour)
 //* 			colour	= line colour
 //******
 
-void _aaline_sr(int x1, int y1, int x2, int y2, uint32 colour)
-
-{
-
-}
-
+void _aaline_sr(int x1, int y1, int x2, int y2, uint32 colour) {}
 
 //*************************************************************************
 //*** plot circle
@@ -516,35 +476,37 @@ void _aaline_sr(int x1, int y1, int x2, int y2, uint32 colour)
 //* 			colour	= circle colour
 //******
 
-void _circle_sr(int x, int y, int r, uint32 colour)
+void _circle_sr(const int x, const int y, int r, const uint32 colour)
 
 {
-	int xwidth, rwidth, xs, e;
-	uint8 *op, *p;
+  uint8* p;
 
-	op = p = psRendSurface->buffer + x + psRendSurface->scantable[y];
+  uint8* op = p = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	xwidth = x * psRendSurface->width;
-	rwidth = r * psRendSurface->width;
+  int xwidth = x * psRendSurface->width;
+  int rwidth = r * psRendSurface->width;
 
-	e = 3 - r<<1;
-	xs = 0;
+  int e = 3 - r << 1;
+  int xs = 0;
 
-	while (xs++<=r) {
-		*(p+rwidth+xs) = colour;
-		*(p+r+xwidth) = colour;
-		*(p+r-xwidth) = colour;
-		*(p-rwidth+xs) = colour;
-		*(p-rwidth-xs) = colour;
-		*(p-r-xwidth) = colour;
-		*(p-r+xwidth) = colour;
-		*(p+rwidth-xs) = colour;
-		if (e>0) {
-			r--;
-			e += ((xs-r)<<2);
-		} else
-			e += (xs<<2);
-	}
+  while (xs++ <= r)
+  {
+    *(p + rwidth + xs) = colour;
+    *(p + r + xwidth) = colour;
+    *(p + r - xwidth) = colour;
+    *(p - rwidth + xs) = colour;
+    *(p - rwidth - xs) = colour;
+    *(p - r - xwidth) = colour;
+    *(p - r + xwidth) = colour;
+    *(p + rwidth - xs) = colour;
+    if (e > 0)
+    {
+      r--;
+      e += ((xs - r) << 2);
+    }
+    else
+      e += (xs << 2);
+  }
 }
 
 //*************************************************************************
@@ -555,10 +517,7 @@ void _circle_sr(int x, int y, int r, uint32 colour)
 //* 			colour	= circle colour
 //******
 
-void _circlef_sr(int x, int y, int r, uint32 colour)
-
-{
-}
+void _circlef_sr(int x, int y, int r, uint32 colour) {}
 
 //*************************************************************************
 //*** plot texture-mapped horizontal line (linear mapping)
@@ -570,18 +529,19 @@ void _circlef_sr(int x, int y, int r, uint32 colour)
 //*			tex							= bitmap
 //******
 
-static void _thline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty1, fixed bty2, int xshift, iBitmap *tex)
+static void _thline_sr(int x1, int x2, const int y, fixed btx1, fixed btx2, fixed bty1, fixed bty2, int xshift, iBitmap* tex)
 
 {
-	int x, dx, col;
-	fixed txs, tys;
-	uint8 *pp;
+  int dx, col;
+  fixed txs, tys;
+  uint8* pp;
 
-	if (x1 > x2) {
-		iV_SWAP(x1,x2);
-		iV_SWAP(btx1,btx2);
-		iV_SWAP(bty1,bty2);
-	}
+  if (x1 > x2)
+  {
+    iV_SWAP(x1, x2);
+    iV_SWAP(btx1, btx2);
+    iV_SWAP(bty1, bty2);
+  }
 
 #ifdef ACCURATE
 	// use this for higher accuracy if required
@@ -590,21 +550,22 @@ static void _thline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty1
 	txs = (((btx2-btx1))) / dx;
 	tys = (((bty2-bty1))) /dx;
 #else
-	dx = x2-x1;
-	// add 1 (DIVMULTP) instead of .5 (saves adding .5 to big_tx in poly
-	txs = (((btx2-btx1)+iV_DIVMULTP)>>iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
-	tys = (((bty2-bty1)+iV_DIVMULTP)>>iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
+  dx = x2 - x1;
+  // add 1 (DIVMULTP) instead of .5 (saves adding .5 to big_tx in poly
+  txs = (((btx2 - btx1) + iV_DIVMULTP) >> iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
+  tys = (((bty2 - bty1) + iV_DIVMULTP) >> iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
 #endif
 
-	pp = psRendSurface->buffer + psRendSurface->scantable[y] + x1;
+  pp = psRendSurface->buffer + psRendSurface->scantable[y] + x1;
 
-	//for (x = x1; x < x2; x++, pp++) {
-	for (x = dx; x >0; x--, pp++) {
-		col = *((uint8 *)tex+((bty1 >> iV_DIVSHIFT)<<xshift)+(btx1>>iV_DIVSHIFT));
-		*pp = col;
-		btx1 += txs;
-		bty1 += tys;
-	}
+  //for (x = x1; x < x2; x++, pp++) {
+  for (int x = dx; x > 0; x--, pp++)
+  {
+    col = *(tex + ((bty1 >> iV_DIVSHIFT) << xshift) + (btx1 >> iV_DIVSHIFT));
+    *pp = col;
+    btx1 += txs;
+    bty1 += tys;
+  }
 }
 
 //*************************************************************************
@@ -617,29 +578,27 @@ static void _thline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty1
 //*			tex							= bitmap
 //******
 
-static void _tthline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty1, fixed bty2, int xshift, iBitmap *tex)
+static void _tthline_sr(int x1, int x2, const int y, fixed btx1, fixed btx2, fixed bty1, fixed bty2, int xshift, iBitmap* tex)
 
 {
-	int x, dx, col;
-	fixed txs, tys;
-	uint8 *pp;
+  int dx, col;
+  fixed txs, tys;
+  uint8* pp;
 
-	/* delete */
-	if ((y < psRendSurface->clip.top) || (y > psRendSurface->clip.bottom))
-		return;
+  /* delete */
+  if ((y < psRendSurface->clip.top) || (y > psRendSurface->clip.bottom))
+    return;
 
+  if (x1 > x2)
+  {
+    iV_SWAP(x1, x2);
+    iV_SWAP(btx1, btx2);
+    iV_SWAP(bty1, bty2);
+  }
 
-	if (x1 > x2) {
-		iV_SWAP(x1,x2);
-		iV_SWAP(btx1,btx2);
-		iV_SWAP(bty1,bty2);
-	}
-
-
-	/* delete */
-	if ((x1 < psRendSurface->clip.left) || (x2 > psRendSurface->clip.right))
-		return;
-
+  /* delete */
+  if ((x1 < psRendSurface->clip.left) || (x2 > psRendSurface->clip.right))
+    return;
 
 #ifdef ACCURATE
 	// use this for higher accuracy if required (when rolled)
@@ -648,22 +607,23 @@ static void _tthline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty
 	txs = (((btx2-btx1))) / dx;
 	tys = (((bty2-bty1))) /dx;
 #else
-	dx = x2-x1;
-	// add 1 (DIVMULTP) instead of .5 (saves adding .5 to big_tx in poly
-	txs = (((btx2-btx1)+iV_DIVMULTP)>>iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
-	tys = (((bty2-bty1)+iV_DIVMULTP)>>iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
+  dx = x2 - x1;
+  // add 1 (DIVMULTP) instead of .5 (saves adding .5 to big_tx in poly
+  txs = (((btx2 - btx1) + iV_DIVMULTP) >> iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
+  tys = (((bty2 - bty1) + iV_DIVMULTP) >> iV_DIVSHIFT) * _iVPRIM_DIVTABLE[dx];
 #endif
 
+  pp = psRendSurface->buffer + psRendSurface->scantable[y] + x1;
 
-	pp = psRendSurface->buffer + psRendSurface->scantable[y] + x1;
-
-	//for (x = x1; x < x2; x++, pp++) {
-	for (x = dx; x >0; x--, pp++) {
-		col = *((uint8 *)tex+((bty1 >> iV_DIVSHIFT)<<xshift)+(btx1>>iV_DIVSHIFT));
-		if (col) *pp = col;
-		btx1 += txs;
-		bty1 += tys;
-	}
+  //for (x = x1; x < x2; x++, pp++) {
+  for (int x = dx; x > 0; x--, pp++)
+  {
+    col = *(tex + ((bty1 >> iV_DIVSHIFT) << xshift) + (btx1 >> iV_DIVSHIFT));
+    if (col)
+      *pp = col;
+    btx1 += txs;
+    bty1 += tys;
+  }
 }
 
 //*************************************************************************
@@ -674,184 +634,191 @@ static void _tthline_sr(int x1, int x2, int y, fixed btx1, fixed btx2, fixed bty
 //*
 //******
 
-void _ttriangle_sr(iVertex *vrt, iTexture  *tex)
+void _ttriangle_sr(iVertex* vrt, iTexture* tex)
 
 {
-	int i, miny, li, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
-	fixed bxl, bxr;
-	int32 dtx, dty;
-	fixed btxl, btyl, btxr, btyr;
-	iVertex nvrt[3];
+  int i, miny, li, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
+  fixed bxl, bxr;
+  int32 dtx, dty;
+  fixed btxl, btyl, btxr, btyr;
+  iVertex nvrt[3];
 
-	USE_THLINE;
+  USE_THLINE;
 
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < 3; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
+  for (i = 0; i < 3; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    nvrt[i].u = vrt[li].u;
+    nvrt[i].v = vrt[li].v;
+    if (++li >= 3)
+      li = 0;
+  }
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<3; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  dxl = nvrt[2].x - nvrt[0].x;
+  dyl = nvrt[2].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	for (i=0; i<3; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		nvrt[i].u = vrt[li].u;
-		nvrt[i].v = vrt[li].v;
-		if (++li >= 3) li = 0;
-	}
+  dtx = nvrt[2].u - nvrt[0].u;
+  dty = nvrt[2].v - nvrt[0].v;
+  gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+  gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+  dtx = nvrt[1].u - nvrt[0].u;
+  dty = nvrt[1].v - nvrt[0].v;
+  gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+  gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+  btxl = btxr = (nvrt[0].u << iV_DIVSHIFT);
+  btyl = btyr = (nvrt[0].v << iV_DIVSHIFT);
 
-	dxl = nvrt[2].x - nvrt[0].x;
-	dyl = nvrt[2].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+  if (dyl < dyr)
+  {
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-	dtx = nvrt[2].u - nvrt[0].u;
-	dty = nvrt[2].v - nvrt[0].v;
-	gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-	gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-	dtx = nvrt[1].u - nvrt[0].u;
-	dty = nvrt[1].v - nvrt[0].v;
-	gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-	gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-	btxl = btxr = ((int32)nvrt[0].u << iV_DIVSHIFT);
-	btyl = btyr = ((int32)nvrt[0].v << iV_DIVSHIFT);
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
+      _THLINE;
 
-	if (dyl < dyr) {
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+      /*
+            _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
 
-			_x1_ 		= bxl >> iV_DIVSHIFT;
-			_x2_ 		= bxr >> iV_DIVSHIFT;
-			_y_		= y++;
-			_btx1_ 	= btxl;
-			_btx2_   = btxr;
-			_bty1_	= btyl;
-			_bty2_	= btyr;
-			_xshift_	= tex->xshift;
-			_tex_		= tex->bmp;
+    dxl = nvrt[1].x - nvrt[2].x;
+    dyl = nvrt[1].y - nvrt[2].y;
+    gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+    bxl = (nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-			_THLINE;
+    dtx = nvrt[1].u - nvrt[2].u;
+    dty = nvrt[1].v - nvrt[2].v;
+    gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+    gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+    btxl = (nvrt[2].u << iV_DIVSHIFT);
+    btyl = (nvrt[2].v << iV_DIVSHIFT);
 
-/*
-			_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-		dxl = nvrt[1].x - nvrt[2].x;
-		dyl = nvrt[1].y - nvrt[2].y;
-		gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-		bxl = ((int32)nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+      _THLINE;
 
-		dtx = nvrt[1].u - nvrt[2].u;
-		dty = nvrt[1].v - nvrt[2].v;
-		gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-		gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-		btxl = ((int32)nvrt[2].u << iV_DIVSHIFT);
-		btyl = ((int32)nvrt[2].v << iV_DIVSHIFT);
+      /*
+            _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
+  }
+  else
+  {
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-			_x1_ 		= bxl >> iV_DIVSHIFT;
-			_x2_ 		= bxr >> iV_DIVSHIFT;
-			_y_		= y++;
-			_btx1_ 	= btxl;
-			_btx2_   = btxr;
-			_bty1_	= btyl;
-			_bty2_	= btyr;
-			_xshift_	= tex->xshift;
-			_tex_		= tex->bmp;
+      _THLINE;
+      /*
+            _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
 
-			_THLINE;
+    dxr = nvrt[2].x - nvrt[1].x;
+    dyr = nvrt[2].y - nvrt[1].y;
+    gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+    bxr = (nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-/*
-			_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
-	} else {
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+    dtx = nvrt[2].u - nvrt[1].u;
+    dty = nvrt[2].v - nvrt[1].v;
+    gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+    gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+    btxr = (nvrt[1].u << iV_DIVSHIFT);
+    btyr = (nvrt[1].v << iV_DIVSHIFT);
 
-			_x1_ 		= bxl >> iV_DIVSHIFT;
-			_x2_ 		= bxr >> iV_DIVSHIFT;
-			_y_		= y++;
-			_btx1_ 	= btxl;
-			_btx2_   = btxr;
-			_bty1_	= btyl;
-			_bty2_	= btyr;
-			_xshift_	= tex->xshift;
-			_tex_		= tex->bmp;
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-			_THLINE;
-/*
-			_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-		dxr = nvrt[2].x - nvrt[1].x;
-		dyr = nvrt[2].y - nvrt[1].y;
-		gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-		bxr = ((int32)nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-		dtx = nvrt[2].u - nvrt[1].u;
-		dty = nvrt[2].v - nvrt[1].v;
-		gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-		gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-		btxr = ((int32)nvrt[1].u << iV_DIVSHIFT);
-		btyr = ((int32)nvrt[1].v << iV_DIVSHIFT);
-
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
-
-			_x1_ 		= bxl >> iV_DIVSHIFT;
-			_x2_ 		= bxr >> iV_DIVSHIFT;
-			_y_		= y++;
-			_btx1_ 	= btxl;
-			_btx2_   = btxr;
-			_bty1_	= btyl;
-			_bty2_	= btyr;
-			_xshift_	= tex->xshift;
-			_tex_		= tex->bmp;
-
-			_THLINE;
-/*
-			_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
-	}
+      _THLINE;
+      /*
+            _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
+  }
 }
 
 //*************************************************************************
@@ -862,184 +829,190 @@ void _ttriangle_sr(iVertex *vrt, iTexture  *tex)
 //*
 //******
 
-void _tttriangle_sr(iVertex *vrt, iTexture  *tex)
+void _tttriangle_sr(iVertex* vrt, iTexture* tex)
 
 {
-	int i, miny, li, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
-	fixed bxl, bxr;
-	int32 dtx, dty;
-	fixed btxl, btxr, btyl, btyr;
-	iVertex nvrt[3];
+  int i, miny, li, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
+  fixed bxl, bxr;
+  int32 dtx, dty;
+  fixed btxl, btxr, btyl, btyr;
+  iVertex nvrt[3];
 
-	USE_THLINE;
+  USE_THLINE;
 
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < 3; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
+  for (i = 0; i < 3; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    nvrt[i].u = vrt[li].u;
+    nvrt[i].v = vrt[li].v;
+    if (++li >= 3)
+      li = 0;
+  }
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<3; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  dxl = nvrt[2].x - nvrt[0].x;
+  dyl = nvrt[2].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	for (i=0; i<3; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		nvrt[i].u = vrt[li].u;
-		nvrt[i].v = vrt[li].v;
-		if (++li >= 3) li = 0;
-	}
+  dtx = nvrt[2].u - nvrt[0].u;
+  dty = nvrt[2].v - nvrt[0].v;
+  gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+  gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+  dtx = nvrt[1].u - nvrt[0].u;
+  dty = nvrt[1].v - nvrt[0].v;
+  gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+  gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+  btxl = btxr = (nvrt[0].u << iV_DIVSHIFT);
+  btyl = btyr = (nvrt[0].v << iV_DIVSHIFT);
 
-	dxl = nvrt[2].x - nvrt[0].x;
-	dyl = nvrt[2].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+  if (dyl < dyr)
+  {
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-	dtx = nvrt[2].u - nvrt[0].u;
-	dty = nvrt[2].v - nvrt[0].v;
-	gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-	gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-	dtx = nvrt[1].u - nvrt[0].u;
-	dty = nvrt[1].v - nvrt[0].v;
-	gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-	gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-	btxl = btxr = ((int32)nvrt[0].u << iV_DIVSHIFT);
-	btyl = btyr = ((int32)nvrt[0].v << iV_DIVSHIFT);
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
+      _TTHLINE;
+      /*
+            _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
 
-	if (dyl < dyr) {
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+    dxl = nvrt[1].x - nvrt[2].x;
+    dyl = nvrt[1].y - nvrt[2].y;
+    gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+    bxl = (nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_	= y++;
-			_btx1_ = btxl;
-			_btx2_ = btxr;
-			_bty1_ = btyl;
-			_bty2_ = btyr;
-			_xshift_ = tex->xshift;
-			_tex_ = tex->bmp;
+    dtx = nvrt[1].u - nvrt[2].u;
+    dty = nvrt[1].v - nvrt[2].v;
+    gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+    gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+    btxl = (nvrt[2].u << iV_DIVSHIFT);
+    btyl = (nvrt[2].v << iV_DIVSHIFT);
 
-			_TTHLINE;
-/*
-			_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-		dxl = nvrt[1].x - nvrt[2].x;
-		dyl = nvrt[1].y - nvrt[2].y;
-		gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-		bxl = ((int32)nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+      _TTHLINE;
+      /*
+            _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
+  }
+  else
+  {
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-		dtx = nvrt[1].u - nvrt[2].u;
-		dty = nvrt[1].v - nvrt[2].v;
-		gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-		gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-		btxl = ((int32)nvrt[2].u << iV_DIVSHIFT);
-		btyl = ((int32)nvrt[2].v << iV_DIVSHIFT);
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+      _TTHLINE;
+      /*
+            _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_	= y++;
-			_btx1_ = btxl;
-			_btx2_ = btxr;
-			_bty1_ = btyl;
-			_bty2_ = btyr;
-			_xshift_ = tex->xshift;
-			_tex_ = tex->bmp;
+    dxr = nvrt[2].x - nvrt[1].x;
+    dyr = nvrt[2].y - nvrt[1].y;
+    gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+    bxr = (nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-			_TTHLINE;
-/*
-			_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
-	} else {
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
+    dtx = nvrt[2].u - nvrt[1].u;
+    dty = nvrt[2].v - nvrt[1].v;
+    gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+    gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+    btxr = (nvrt[1].u << iV_DIVSHIFT);
+    btyr = (nvrt[1].v << iV_DIVSHIFT);
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_	= y++;
-			_btx1_ = btxl;
-			_btx2_ = btxr;
-			_bty1_ = btyl;
-			_bty2_ = btyr;
-			_xshift_ = tex->xshift;
-			_tex_ = tex->bmp;
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
+      btxl += gradxl;
+      btyl += gradyl;
+      btxr += gradxr;
+      btyr += gradyr;
 
-			_TTHLINE;
-/*
-			_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _btx1_ = btxl;
+      _btx2_ = btxr;
+      _bty1_ = btyl;
+      _bty2_ = btyr;
+      _xshift_ = tex->xshift;
+      _tex_ = tex->bmp;
 
-		dxr = nvrt[2].x - nvrt[1].x;
-		dyr = nvrt[2].y - nvrt[1].y;
-		gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-		bxr = ((int32)nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-		dtx = nvrt[2].u - nvrt[1].u;
-		dty = nvrt[2].v - nvrt[1].v;
-		gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-		gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-		btxr = ((int32)nvrt[1].u << iV_DIVSHIFT);
-		btyr = ((int32)nvrt[1].v << iV_DIVSHIFT);
-
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-			btxl += gradxl;
-			btyl += gradyl;
-			btxr += gradxr;
-			btyr += gradyr;
-
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_	= y++;
-			_btx1_ = btxl;
-			_btx2_ = btxr;
-			_bty1_ = btyl;
-			_bty2_ = btyr;
-			_xshift_ = tex->xshift;
-			_tex_ = tex->bmp;
-
-			_TTHLINE;
-/*
-			_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-					btyl,btyr,tex->xshift,tex->bmp);
-*/
-		}
-	}
+      _TTHLINE;
+      /*
+            _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                btyl,btyr,tex->xshift,tex->bmp);
+      */
+    }
+  }
 }
-
 
 //*************************************************************************
 //*** plot gouraud-shaded triangle
@@ -1048,11 +1021,7 @@ void _tttriangle_sr(iVertex *vrt, iTexture  *tex)
 //*
 //******
 
-void _gtriangle_sr(iVertex *pts)
-
-{
-}
-
+void _gtriangle_sr(iVertex* pts) {}
 
 //*************************************************************************
 //*** plot flat-shaded triangle
@@ -1061,136 +1030,128 @@ void _gtriangle_sr(iVertex *pts)
 //*
 //******
 
-void _ftriangle_sr(iVertex *vrt, uint32 col)
+void _ftriangle_sr(iVertex* vrt, uint32 col)
 
 {
+  int i, miny, li, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, bxl, bxr;
+  iVertex nvrt[3];
 
-	int i, miny, li, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, bxl, bxr;
-	iVertex nvrt[3];
+  USE_HLINE;
 
-	USE_HLINE;
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < 3; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
+  for (i = 0; i < 3; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    if (++li >= 3)
+      li = 0;
+  }
 
+  dxl = nvrt[2].x - nvrt[0].x;
+  dyl = nvrt[2].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<3; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  if (dyl < dyr)
+  {
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
 
-	for (i=0; i<3; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		if (++li >= 3) li = 0;
-	}
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _col_ = col;
 
-	dxl = nvrt[2].x - nvrt[0].x;
-	dyl = nvrt[2].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+      _HLINE;
+      /*
+            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
+      */
+    }
 
+    dxl = nvrt[1].x - nvrt[2].x;
+    dyl = nvrt[1].y - nvrt[2].y;
+    gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+    bxl = (nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-	if (dyl < dyr) {
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
+    while (dyl-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_ = y++;
-			_col_ = col;
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _col_ = col;
 
-			_HLINE;
-/*
-			_hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-*/
-		}
+      _HLINE;
+      /*
+            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
+      */
+    }
+  }
+  else
+  {
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
 
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _col_ = col;
 
-		dxl = nvrt[1].x - nvrt[2].x;
-		dyl = nvrt[1].y - nvrt[2].y;
-		gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-		bxl = ((int32)nvrt[2].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+      _HLINE;
+      /*
+            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
+      */
+    }
 
-		while (dyl-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
+    dxr = nvrt[2].x - nvrt[1].x;
+    dyr = nvrt[2].y - nvrt[1].y;
+    gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+    bxr = (nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_ = y++;
-			_col_ = col;
+    while (dyr-- > 0)
+    {
+      bxl += gradl;
+      bxr += gradr;
 
-			_HLINE;
-/*
-			_hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-*/
-		}
-	} else {
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
+      _x1_ = bxl >> iV_DIVSHIFT;
+      _x2_ = bxr >> iV_DIVSHIFT;
+      _y_ = y++;
+      _col_ = col;
 
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_ = y++;
-			_col_ = col;
-
-			_HLINE;
-/*
-			_hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-*/
-		}
-
-		dxr = nvrt[2].x - nvrt[1].x;
-		dyr = nvrt[2].y - nvrt[1].y;
-		gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-		bxr = ((int32)nvrt[1].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-		while (dyr-- > 0) {
-			bxl += gradl;
-			bxr += gradr;
-
-			_x1_ = bxl >> iV_DIVSHIFT;
-			_x2_ = bxr >> iV_DIVSHIFT;
-			_y_ = y++;
-			_col_ = col;
-
-			_HLINE;
-/*
-			_hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-*/
-		}
-	}
+      _HLINE;
+      /*
+            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
+      */
+    }
+  }
 }
 
+void _ttquad_sr(iVertex* vrt, iTexture* tex) {}
 
-void _ttquad_sr(iVertex *vrt, iTexture  *tex)
+void _tquad_sr(iVertex* vrt, iTexture* tex) {}
 
-{
-}
+void _fquad_sr(iVertex* vrt) {}
 
-void _tquad_sr(iVertex *vrt, iTexture  *tex)
-
-{
-}
-
-void _fquad_sr(iVertex *vrt)
-
-{
-}
-
-void _gquad_sr(iVertex *vrt)
-
-{
-}
-
+void _gquad_sr(iVertex* vrt) {}
 
 //*************************************************************************
 //*** plot texture-mapped polygon.
@@ -1202,150 +1163,157 @@ void _gquad_sr(iVertex *vrt)
 //*
 //******
 
-void _tpolygon_sr(int npoints, iVertex *vrt, iTexture  *tex)
+void _tpolygon_sr(int npoints, iVertex* vrt, iTexture* tex)
 
 {
-	static iVertex nvrt[iV_POLY_MAX_POINTS];
-	int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
-	fixed bxl, bxr;
-	int32 dtx, dty;
-	fixed btxl, btxr, btyl, btyr;
+  static iVertex nvrt[iV_POLY_MAX_POINTS];
+  int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
+  fixed bxl, bxr;
+  int32 dtx, dty;
+  fixed btxl, btxr, btyl, btyr;
 
-	USE_THLINE;
+  USE_THLINE;
 
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < npoints; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
+  for (i = 0; i < npoints; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    nvrt[i].u = vrt[li].u;
+    nvrt[i].v = vrt[li].v;
+    if (++li >= npoints)
+      li = 0;
+  }
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<npoints; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  dxl = nvrt[npoints - 1].x - nvrt[0].x;
+  dyl = nvrt[npoints - 1].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	for (i=0; i<npoints; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		nvrt[i].u = vrt[li].u;
-		nvrt[i].v = vrt[li].v;
-		if (++li >= npoints) li = 0;
-	}
+  dtx = nvrt[npoints - 1].u - nvrt[0].u;
+  dty = nvrt[npoints - 1].v - nvrt[0].v;
+  gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+  gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+  dtx = nvrt[1].u - nvrt[0].u;
+  dty = nvrt[1].v - nvrt[0].v;
+  gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+  gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+  btxl = btxr = (nvrt[0].u << iV_DIVSHIFT);
+  btyl = btyr = (nvrt[0].v << iV_DIVSHIFT);
 
-	dxl = nvrt[npoints-1].x - nvrt[0].x;
-	dyl = nvrt[npoints-1].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+  li = npoints - 1;
+  ri = 1;
+  npoints -= 1;
 
-	dtx = nvrt[npoints-1].u - nvrt[0].u;
-	dty = nvrt[npoints-1].v - nvrt[0].v;
-	gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-	gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-	dtx = nvrt[1].u - nvrt[0].u;
-	dty = nvrt[1].v - nvrt[0].v;
-	gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-	gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-	btxl = btxr = ((int32)nvrt[0].u << iV_DIVSHIFT);
-	btyl = btyr = ((int32)nvrt[0].v << iV_DIVSHIFT);
+  for (;;)
+  {
+    if (dyl < dyr)
+    {
+      dyr -= dyl;
+      while (dyl-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
+        btxl += gradxl;
+        btyl += gradyl;
+        btxr += gradxr;
+        btyr += gradyr;
 
-	li = npoints-1;
-	ri = 1;
-	npoints -= 1;
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _btx1_ = btxl;
+        _btx2_ = btxr;
+        _bty1_ = btyl;
+        _bty2_ = btyr;
+        _xshift_ = tex->xshift;
+        _tex_ = tex->bmp;
 
+        _THLINE;
+        /*
+                _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                    btyl,btyr,tex->xshift,tex->bmp);
+        */
+      }
 
-	for (;;) {
-		if (dyl < dyr) {
-			dyr -= dyl;
-			while (dyl-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
-				btxl += gradxl;
-				btyl += gradyl;
-				btxr += gradxr;
-				btyr += gradyr;
+      if (--npoints == 0)
+        return;
 
-				_x1_ 		= bxl >> iV_DIVSHIFT;
-				_x2_ 		= bxr >> iV_DIVSHIFT;
-				_y_		= y++;
-				_btx1_ 	= btxl;
-				_btx2_   = btxr;
-				_bty1_	= btyl;
-				_bty2_	= btyr;
-				_xshift_	= tex->xshift;
-				_tex_		= tex->bmp;
+      dxl = nvrt[li - 1].x - nvrt[li].x;
+      dyl = nvrt[li - 1].y - nvrt[li].y;
+      gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+      bxl = (nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-				_THLINE;
-/*
-				_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-						btyl,btyr,tex->xshift,tex->bmp);
-*/
-			}
+      dtx = nvrt[li - 1].u - nvrt[li].u;
+      dty = nvrt[li - 1].v - nvrt[li].v;
+      gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+      gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+      btxl = (nvrt[li].u << iV_DIVSHIFT);
+      btyl = (nvrt[li].v << iV_DIVSHIFT);
 
-			if (--npoints==0) return;
+      li--;
+    }
+    else
+    {
+      dyl -= dyr;
+      while (dyr-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
+        btxl += gradxl;
+        btyl += gradyl;
+        btxr += gradxr;
+        btyr += gradyr;
 
-			dxl = nvrt[li-1].x - nvrt[li].x;
-			dyl = nvrt[li-1].y - nvrt[li].y;
-			gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-			bxl = ((int32)nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _btx1_ = btxl;
+        _btx2_ = btxr;
+        _bty1_ = btyl;
+        _bty2_ = btyr;
+        _xshift_ = tex->xshift;
+        _tex_ = tex->bmp;
 
-			dtx = nvrt[li-1].u - nvrt[li].u;
-			dty = nvrt[li-1].v - nvrt[li].v;
-			gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-			gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-			btxl = ((int32)nvrt[li].u << iV_DIVSHIFT);
-			btyl = ((int32)nvrt[li].v << iV_DIVSHIFT);
+        _THLINE;
+        /*
+                _thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                    btyl,btyr,tex->xshift,tex->bmp);
+        */
+      }
 
-			li--;
+      if (--npoints == 0)
+        return;
 
-		} else {
-			dyl-=dyr;
-			while (dyr-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
-				btxl += gradxl;
-				btyl += gradyl;
-				btxr += gradxr;
-				btyr += gradyr;
+      dxr = nvrt[ri + 1].x - nvrt[ri].x;
+      dyr = nvrt[ri + 1].y - nvrt[ri].y;
+      gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+      bxr = (nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-				_x1_ 		= bxl >> iV_DIVSHIFT;
-				_x2_ 		= bxr >> iV_DIVSHIFT;
-				_y_		= y++;
-				_btx1_ 	= btxl;
-				_btx2_   = btxr;
-				_bty1_	= btyl;
-				_bty2_	= btyr;
-				_xshift_	= tex->xshift;
-				_tex_		= tex->bmp;
+      dtx = nvrt[ri + 1].u - nvrt[ri].u;
+      dty = nvrt[ri + 1].v - nvrt[ri].v;
+      gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+      gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+      btxr = (nvrt[ri].u << iV_DIVSHIFT);
+      btyr = (nvrt[ri].v << iV_DIVSHIFT);
 
-				_THLINE;
-/*
-				_thline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-						btyl,btyr,tex->xshift,tex->bmp);
-*/
-			}
-
-			if (--npoints == 0) return;
-
-			dxr = nvrt[ri+1].x - nvrt[ri].x;
-			dyr = nvrt[ri+1].y - nvrt[ri].y;
-			gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-			bxr = ((int32)nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-			dtx = nvrt[ri+1].u - nvrt[ri].u;
-			dty = nvrt[ri+1].v - nvrt[ri].v;
-			gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-			gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-			btxr = ((int32)nvrt[ri].u << iV_DIVSHIFT);
-			btyr = ((int32)nvrt[ri].v << iV_DIVSHIFT);
-
-			ri++;
-		}
-	}
+      ri++;
+    }
+  }
 }
-
 
 //*************************************************************************
 //*** plot transparent texture-mapped polygon (colour 0 is transparent)
@@ -1357,148 +1325,156 @@ void _tpolygon_sr(int npoints, iVertex *vrt, iTexture  *tex)
 //*
 //******
 
-void _ttpolygon_sr(int npoints, iVertex *vrt, iTexture  *tex)
+void _ttpolygon_sr(int npoints, iVertex* vrt, iTexture* tex)
 
 {
-	static iVertex nvrt[iV_POLY_MAX_POINTS];
-	int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
-	fixed bxl, bxr;
-	int32 dtx, dty;
-	fixed btxl, btxr, btyl, btyr;
+  static iVertex nvrt[iV_POLY_MAX_POINTS];
+  int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, gradxl, gradxr, gradyl, gradyr;
+  fixed bxl, bxr;
+  int32 dtx, dty;
+  fixed btxl, btxr, btyl, btyr;
 
-	USE_THLINE;
+  USE_THLINE;
 
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < npoints; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
+  for (i = 0; i < npoints; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    nvrt[i].u = vrt[li].u;
+    nvrt[i].v = vrt[li].v;
+    if (++li >= npoints)
+      li = 0;
+  }
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<npoints; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  dxl = nvrt[npoints - 1].x - nvrt[0].x;
+  dyl = nvrt[npoints - 1].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	for (i=0; i<npoints; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		nvrt[i].u = vrt[li].u;
-		nvrt[i].v = vrt[li].v;
-		if (++li >= npoints) li = 0;
-	}
+  dtx = nvrt[npoints - 1].u - nvrt[0].u;
+  dty = nvrt[npoints - 1].v - nvrt[0].v;
+  gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+  gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+  dtx = nvrt[1].u - nvrt[0].u;
+  dty = nvrt[1].v - nvrt[0].v;
+  gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+  gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+  btxl = btxr = (nvrt[0].u << iV_DIVSHIFT);
+  btyl = btyr = (nvrt[0].v << iV_DIVSHIFT);
 
-	dxl = nvrt[npoints-1].x - nvrt[0].x;
-	dyl = nvrt[npoints-1].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+  li = npoints - 1;
+  ri = 1;
+  npoints -= 1;
 
-	dtx = nvrt[npoints-1].u - nvrt[0].u;
-	dty = nvrt[npoints-1].v - nvrt[0].v;
-	gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-	gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-	dtx = nvrt[1].u - nvrt[0].u;
-	dty = nvrt[1].v - nvrt[0].v;
-	gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-	gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-	btxl = btxr = ((int32)nvrt[0].u << iV_DIVSHIFT);
-	btyl = btyr = ((int32)nvrt[0].v << iV_DIVSHIFT);
+  for (;;)
+  {
+    if (dyl < dyr)
+    {
+      dyr -= dyl;
+      while (dyl-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
+        btxl += gradxl;
+        btyl += gradyl;
+        btxr += gradxr;
+        btyr += gradyr;
 
-	li = npoints-1;
-	ri = 1;
-	npoints -= 1;
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _btx1_ = btxl;
+        _btx2_ = btxr;
+        _bty1_ = btyl;
+        _bty2_ = btyr;
+        _xshift_ = tex->xshift;
+        _tex_ = tex->bmp;
 
+        _TTHLINE;
+        /*
+                _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                    btyl,btyr,tex->xshift,tex->bmp);
+        */
+      }
 
-	for (;;) {
-		if (dyl < dyr) {
-			dyr -= dyl;
-			while (dyl-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
-				btxl += gradxl;
-				btyl += gradyl;
-				btxr += gradxr;
-				btyr += gradyr;
+      if (--npoints == 0)
+        return;
 
-				_x1_ = bxl >> iV_DIVSHIFT;
-				_x2_ = bxr >> iV_DIVSHIFT;
-				_y_	= y++;
-				_btx1_ = btxl;
-				_btx2_ = btxr;
-				_bty1_ = btyl;
-				_bty2_ = btyr;
-				_xshift_ = tex->xshift;
-				_tex_ = tex->bmp;
+      dxl = nvrt[li - 1].x - nvrt[li].x;
+      dyl = nvrt[li - 1].y - nvrt[li].y;
+      gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+      bxl = (nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-				_TTHLINE;
-/*
-				_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-						btyl,btyr,tex->xshift,tex->bmp);
-*/
-			}
+      dtx = nvrt[li - 1].u - nvrt[li].u;
+      dty = nvrt[li - 1].v - nvrt[li].v;
+      gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
+      gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
+      btxl = (nvrt[li].u << iV_DIVSHIFT);
+      btyl = (nvrt[li].v << iV_DIVSHIFT);
 
-			if (--npoints==0) return;
+      li--;
+    }
+    else
+    {
+      dyl -= dyr;
+      while (dyr-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
+        btxl += gradxl;
+        btyl += gradyl;
+        btxr += gradxr;
+        btyr += gradyr;
 
-			dxl = nvrt[li-1].x - nvrt[li].x;
-			dyl = nvrt[li-1].y - nvrt[li].y;
-			gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-			bxl = ((int32)nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _btx1_ = btxl;
+        _btx2_ = btxr;
+        _bty1_ = btyl;
+        _bty2_ = btyr;
+        _xshift_ = tex->xshift;
+        _tex_ = tex->bmp;
 
-			dtx = nvrt[li-1].u - nvrt[li].u;
-			dty = nvrt[li-1].v - nvrt[li].v;
-			gradxl = _iVPRIM_DIVTABLE[dyl] * dtx;
-			gradyl = _iVPRIM_DIVTABLE[dyl] * dty;
-			btxl = ((int32)nvrt[li].u << iV_DIVSHIFT);
-			btyl = ((int32)nvrt[li].v << iV_DIVSHIFT);
+        _TTHLINE;
+        /*
+                _tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
+                    btyl,btyr,tex->xshift,tex->bmp);
+        */
+      }
 
-			li--;
+      if (--npoints == 0)
+        return;
 
-		} else {
-			dyl-=dyr;
-			while (dyr-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
-				btxl += gradxl;
-				btyl += gradyl;
-				btxr += gradxr;
-				btyr += gradyr;
+      dxr = nvrt[ri + 1].x - nvrt[ri].x;
+      dyr = nvrt[ri + 1].y - nvrt[ri].y;
+      gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+      bxr = (nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-				_x1_ = bxl >> iV_DIVSHIFT;
-				_x2_ = bxr >> iV_DIVSHIFT;
-				_y_	= y++;
-				_btx1_ = btxl;
-				_btx2_ = btxr;
-				_bty1_ = btyl;
-				_bty2_ = btyr;
-				_xshift_ = tex->xshift;
-				_tex_ = tex->bmp;
+      dtx = nvrt[ri + 1].u - nvrt[ri].u;
+      dty = nvrt[ri + 1].v - nvrt[ri].v;
+      gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
+      gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
+      btxr = (nvrt[ri].u << iV_DIVSHIFT);
+      btyr = (nvrt[ri].v << iV_DIVSHIFT);
 
-				_TTHLINE;
-/*
-				_tthline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,btxl,btxr,
-						btyl,btyr,tex->xshift,tex->bmp);
-*/
-			}
-
-			if (--npoints == 0) return;
-
-			dxr = nvrt[ri+1].x - nvrt[ri].x;
-			dyr = nvrt[ri+1].y - nvrt[ri].y;
-			gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-			bxr = ((int32)nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-			dtx = nvrt[ri+1].u - nvrt[ri].u;
-			dty = nvrt[ri+1].v - nvrt[ri].v;
-			gradxr = _iVPRIM_DIVTABLE[dyr] * dtx;
-			gradyr = _iVPRIM_DIVTABLE[dyr] * dty;
-			btxr = ((int32)nvrt[ri].u << iV_DIVSHIFT);
-			btyr = ((int32)nvrt[ri].v << iV_DIVSHIFT);
-
-			ri++;
-		}
-	}
+      ri++;
+    }
+  }
 }
 
 //**************************************************************************
@@ -1509,99 +1485,107 @@ void _ttpolygon_sr(int npoints, iVertex *vrt, iTexture  *tex)
 //*
 //******
 
-void _fpolygon_sr(int npoints, iVertex *vrt, uint32 col)
+void _fpolygon_sr(int npoints, iVertex* vrt, uint32 col)
 
 {
-	static iVertex nvrt[iV_POLY_MAX_POINTS];
-	int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
-	fixed gradl, gradr, bxl, bxr;
+  static iVertex nvrt[iV_POLY_MAX_POINTS];
+  int i, miny, li, ri, dxl, dyl, dxr, dyr, y;
+  fixed gradl, gradr, bxl, bxr;
 
-	USE_HLINE;
+  USE_HLINE;
 
+  for (miny = iV_DIVMULTP, i = 0, li = 0; i < npoints; i++)
+  {
+    if (vrt[i].y < miny)
+    {
+      miny = vrt[i].y;
+      li = i;
+    }
+  }
 
-	for (miny = iV_DIVMULTP, i=0, li=0; i<npoints; i++) {
-		if (vrt[i].y < miny) {
-			miny = vrt[i].y;
-			li = i;
-		}
-	}
+  for (i = 0; i < npoints; i++)
+  {
+    nvrt[i].x = vrt[li].x;
+    nvrt[i].y = vrt[li].y;
+    if (++li >= npoints)
+      li = 0;
+  }
 
-	for (i=0; i<npoints; i++) {
-		nvrt[i].x = vrt[li].x;
-		nvrt[i].y = vrt[li].y;
-		if (++li >= npoints) li = 0;
-	}
+  dxl = nvrt[npoints - 1].x - nvrt[0].x;
+  dyl = nvrt[npoints - 1].y - nvrt[0].y;
+  dxr = nvrt[1].x - nvrt[0].x;
+  dyr = nvrt[1].y - nvrt[0].y;
+  gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+  gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+  bxl = bxr = (nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+  y = nvrt[0].y;
 
-	dxl = nvrt[npoints-1].x - nvrt[0].x;
-	dyl = nvrt[npoints-1].y - nvrt[0].y;
-	dxr = nvrt[1].x - nvrt[0].x;
-	dyr = nvrt[1].y - nvrt[0].y;
-	gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-	gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-	bxl = bxr = ((int32)nvrt[0].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-	y = nvrt[0].y;
+  li = npoints - 1;
+  ri = 1;
+  npoints -= 1;
 
-	li = npoints-1;
-	ri = 1;
-	npoints -= 1;
+  for (;;)
+  {
+    if (dyl < dyr)
+    {
+      dyr -= dyl;
+      while (dyl-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
 
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _col_ = col;
 
-	for (;;) {
-		if (dyl < dyr) {
-			dyr -= dyl;
-			while (dyl-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
+        _HLINE;
+        /*
+                _hline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,col);
+        */
+      }
 
-				_x1_ = bxl >> iV_DIVSHIFT;
-				_x2_ = bxr >> iV_DIVSHIFT;
-				_y_ = y++;
-				_col_ = col;
+      if (--npoints == 0)
+        return;
 
-				_HLINE;
-/*
-				_hline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,col);
-*/
-			}
+      dxl = nvrt[li - 1].x - nvrt[li].x;
+      dyl = nvrt[li - 1].y - nvrt[li].y;
+      gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
+      bxl = (nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-			if (--npoints==0) return;
+      li--;
+    }
+    else
+    {
+      dyl -= dyr;
+      while (dyr-- > 0)
+      {
+        bxl += gradl;
+        bxr += gradr;
 
-			dxl = nvrt[li-1].x - nvrt[li].x;
-			dyl = nvrt[li-1].y - nvrt[li].y;
-			gradl = _iVPRIM_DIVTABLE[dyl] * dxl;
-			bxl = ((int32)nvrt[li].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
+        _x1_ = bxl >> iV_DIVSHIFT;
+        _x2_ = bxr >> iV_DIVSHIFT;
+        _y_ = y++;
+        _col_ = col;
 
-			li--;
+        _HLINE;
+        /*
+                _hline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,col);
+        */
+      }
 
-		} else {
-			dyl-=dyr;
-			while (dyr-- > 0) {
-				bxl += gradl;
-				bxr += gradr;
+      if (--npoints == 0)
+        return;
 
-				_x1_ = bxl >> iV_DIVSHIFT;
-				_x2_ = bxr >> iV_DIVSHIFT;
-				_y_ = y++;
-				_col_ = col;
+      dxr = nvrt[ri + 1].x - nvrt[ri].x;
+      dyr = nvrt[ri + 1].y - nvrt[ri].y;
+      gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
+      bxr = (nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
 
-				_HLINE;
-/*
-				_hline_13(bxl >> iV_DIVSHIFT,bxr >> iV_DIVSHIFT,y++,col);
-*/
-			}
-
-			if (--npoints == 0) return;
-
-			dxr = nvrt[ri+1].x - nvrt[ri].x;
-			dyr = nvrt[ri+1].y - nvrt[ri].y;
-			gradr = _iVPRIM_DIVTABLE[dyr] * dxr;
-			bxr = ((int32)nvrt[ri].x << iV_DIVSHIFT) + iV_DIVMULTP_2;
-
-			ri++;
-		}
-	}
+      ri++;
+    }
+  }
 }
-
 
 //*************************************************************************
 //*** plot gouraud-shaded polygon
@@ -1610,11 +1594,7 @@ void _fpolygon_sr(int npoints, iVertex *vrt, uint32 col)
 //* 			vrt	 	= polygon vertices
 //******
 
-void _gpolygon_sr(int npoints, iVertex *vrt)
-
-{
-}
-
+void _gpolygon_sr(int npoints, iVertex* vrt) {}
 
 //*************************************************************************
 //*** plot triangle (texture-mapped, gouraud-shaded, flat-shaded)
@@ -1623,18 +1603,18 @@ void _gpolygon_sr(int npoints, iVertex *vrt)
 //*
 //******
 
-void _triangle_sr(iVertex *vrt, iTexture *tex, uint32 type)
+void _triangle_sr(iVertex* vrt, iTexture* tex, uint32 type)
 
 {
-/*
-	if (colour & iV_POLY_TEXT) {
-		// _ttriangle_13(vrt);
-	} else if (colour & iV_POLY_FLAT) {
-		_ftriangle_13(vrt);
-	} else if (colour & iV_POLY_GOUR) {
-		_gtriangle_13(vrt);
-	}
-*/
+  /*
+    if (colour & iV_POLY_TEXT) {
+      // _ttriangle_13(vrt);
+    } else if (colour & iV_POLY_FLAT) {
+      _ftriangle_13(vrt);
+    } else if (colour & iV_POLY_GOUR) {
+      _gtriangle_13(vrt);
+    }
+  */
 }
 
 //*************************************************************************
@@ -1644,18 +1624,18 @@ void _triangle_sr(iVertex *vrt, iTexture *tex, uint32 type)
 //*
 //******
 
-void _quad_sr(iVertex *vrt, iTexture *tex, uint32 type)
+void _quad_sr(iVertex* vrt, iTexture* tex, uint32 type)
 
 {
-/*
-	if (colour & iV_POLY_TEXT) {
-		// _ttriangle_13(vrt);
-	} else if (colour & iV_POLY_FLAT) {
-		_ftriangle_13(vrt);
-	} else if (colour & iV_POLY_GOUR) {
-		_gtriangle_13(vrt);
-	}
-*/
+  /*
+    if (colour & iV_POLY_TEXT) {
+      // _ttriangle_13(vrt);
+    } else if (colour & iV_POLY_FLAT) {
+      _ftriangle_13(vrt);
+    } else if (colour & iV_POLY_GOUR) {
+      _gtriangle_13(vrt);
+    }
+  */
 }
 
 //*************************************************************************
@@ -1665,18 +1645,18 @@ void _quad_sr(iVertex *vrt, iTexture *tex, uint32 type)
 //* 			vrt 		= polygon vertices
 //******
 
-void _polygon_sr(int npoints, iVertex *vrt, iTexture *tex, uint32 type)
+void _polygon_sr(int npoints, iVertex* vrt, iTexture* tex, uint32 type)
 
 {
-/*
-	if (colour & iV_POLY_TEXT) {
-		_fpolygon_13(npoints,vrt);
-	} else if (colour & iV_POLY_FLAT) {
-		_fpolygon_13(npoints,vrt);
-	} else if (colour & iV_POLY_GOUR) {
-		_fpolygon_13(npoints,vrt);
-	}
-*/
+  /*
+    if (colour & iV_POLY_TEXT) {
+      _fpolygon_13(npoints,vrt);
+    } else if (colour & iV_POLY_FLAT) {
+      _fpolygon_13(npoints,vrt);
+    } else if (colour & iV_POLY_GOUR) {
+      _fpolygon_13(npoints,vrt);
+    }
+  */
 }
 
 //*************************************************************************
@@ -1690,64 +1670,67 @@ void _polygon_sr(int npoints, iVertex *vrt, iTexture *tex, uint32 type)
 //*
 //******
 
-void _gbitmap_sr(iBitmap *bmp, int x, int y, int w, int h)
+void _gbitmap_sr(iBitmap* bmp, const int x, const int y, const int w, const int h)
 
 {
-	int i, j, d, b, lineb_w, lined_w;
-	uint8 *bp;
-	uint32 *dp;
-	iPointer dbmp;
+  int i, j, lineb_w;
+  iPointer dbmp;
 
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
+  // width < 8, use get-byte mode
 
-	// width < 8, use get-byte mode
+  if (w < 8)
+  {
+    lineb_w = psRendSurface->width - w;
+    for (i = 0; i < h; i++)
+    {
+      for (j = 0; j < w; j++)
+        *bmp++ = *bp++;
+      bp += lineb_w;
+    }
 
-	if (w<8) {
-		lineb_w = psRendSurface->width - w;
-		for (i=0; i<h; i++) {
-			for (j=0; j<w; j++) {
-				*bmp++ = *bp++;
-			}
-			bp += lineb_w;
-		}
+    // width >= 8, use get-doubleword mode
+  }
+  else
+  {
+    int b = w & 0x3;
+    int d = w & 0xfffc;
+    lineb_w = psRendSurface->width - b;
+    int lined_w = (psRendSurface->width - d) >> 2;
+    uint32* dp = (uint32*)bp;
+    dbmp.dp = (uint32*)bmp;
+    bp += d;
+    d >>= 2;
+    for (i = 0; i < h; i++)
+    {
+      for (j = 0; j < d; j++)
+        *dbmp.dp++ = *dp++;
 
-	// width >= 8, use get-doubleword mode
+      // tidy edges
 
-	} else {
-		b = w & 0x3;
-		d = w & 0xfffc;
-		lineb_w = psRendSurface->width - b;
-		lined_w = (psRendSurface->width - d)>>2;
-		dp =  (uint32 *) bp;
- 		dbmp.dp = (uint32 *) bmp;
-		bp += d;
-		d >>= 2;
-		for (i=0; i<h; i++) {
-			for (j=0; j<d; j++) {
-				*dbmp.dp++ = *dp++;
-			}
-
-			// tidy edges
-
-			if (b==3) {
-				*dbmp.bp++ = *bp++;
-				*dbmp.bp++ = *bp++;
-				*dbmp.bp++ = *bp++;
-				bp += lineb_w;
-			} else if (b==2) {
-				*dbmp.bp++ = *bp++;
-				*dbmp.bp++ = *bp++;
-				bp += lineb_w;
-			} else {
-				*dbmp.bp++ = *bp++;
-				bp += lineb_w;
-			}
-			dp += lined_w;
-		}
-	}
+      if (b == 3)
+      {
+        *dbmp.bp++ = *bp++;
+        *dbmp.bp++ = *bp++;
+        *dbmp.bp++ = *bp++;
+        bp += lineb_w;
+      }
+      else if (b == 2)
+      {
+        *dbmp.bp++ = *bp++;
+        *dbmp.bp++ = *bp++;
+        bp += lineb_w;
+      }
+      else
+      {
+        *dbmp.bp++ = *bp++;
+        bp += lineb_w;
+      }
+      dp += lined_w;
+    }
+  }
 }
-
 
 //*************************************************************************
 //*** plot bitmap colour 0 is tranparent
@@ -1759,27 +1742,25 @@ void _gbitmap_sr(iBitmap *bmp, int x, int y, int w, int h)
 //*				h 		= bitmap height
 //******
 
-void _tbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _tbitmap_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j, lineb_w;
-	uint8 *bp;
-	uint8 a;
+  int lineb_w = psRendSurface->width - w;
 
-	lineb_w = psRendSurface->width - w;
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
-
-	for (i=0; i<h; i++) {
-		for (j=0; j<w; j++) {
-			a = *bmp++;
-			if (a)
-				*bp = a;
-			bp++;
-		}
-		bmp += (ow - w);
-		bp += lineb_w;
-	}
+  for (int i = 0; i < h; i++)
+  {
+    for (int j = 0; j < w; j++)
+    {
+      uint8 a = *bmp++;
+      if (a)
+        *bp = a;
+      bp++;
+    }
+    bmp += (ow - w);
+    bp += lineb_w;
+  }
 }
 
 //*************************************************************************
@@ -1794,27 +1775,25 @@ void _tbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //*
 //******
 
-void _sbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _sbitmap_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j, lineb_w;
-	uint8 *bp;
-	uint8 a;
+  int lineb_w = psRendSurface->width - w;
 
-	lineb_w = psRendSurface->width - w;
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
-
-	for (i=0; i<h; i++) {
-		for (j=0; j<w; j++) {
-			a = *bmp++;
-			if (a)
-				*bp = 0;
-			bp++;
-		}
-		bmp += (ow - w);
-		bp += lineb_w;
-	}
+  for (int i = 0; i < h; i++)
+  {
+    for (int j = 0; j < w; j++)
+    {
+      uint8 a = *bmp++;
+      if (a)
+        *bp = 0;
+      bp++;
+    }
+    bmp += (ow - w);
+    bp += lineb_w;
+  }
 }
 
 //*************************************************************************
@@ -1828,64 +1807,68 @@ void _sbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //*				ow		= bitmap original width (when clipped) else == w
 //******
 
-void _bitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _bitmap_sr(iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j, d, b, lineb_w, lined_w;
-	uint8 *bp;
-	uint32 *dp;
-	iPointer dbmp;
+  int i, j, lineb_w;
+  iPointer dbmp;
 
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
+  // width < 8, use store-byte mode
 
-	// width < 8, use store-byte mode
+  if (w < 8)
+  {
+    lineb_w = psRendSurface->width - w;
+    for (i = 0; i < h; i++)
+    {
+      for (j = 0; j < w; j++)
+        *bp++ = *bmp++;
+      bmp += (ow - w);
+      bp += lineb_w;
+    }
 
-	if (w<8) {
-		lineb_w = psRendSurface->width - w;
-		for (i=0; i<h; i++) {
-			for (j=0; j<w; j++) {
-				*bp++ = *bmp++;
-			}
-			bmp += (ow - w);
-			bp += lineb_w;
-		}
+    // width >= 8, use store-doubleword mode
+  }
+  else
+  {
+    int b = w & 0x3;
+    int d = w & 0xfffc;
+    lineb_w = psRendSurface->width - b;
+    int lined_w = (psRendSurface->width - d) >> 2;
+    uint32* dp = (uint32*)bp;
+    dbmp.dp = (uint32*)bmp;
+    bp += d;
+    d >>= 2;
+    for (i = 0; i < h; i++)
+    {
+      for (j = 0; j < d; j++)
+        *dp++ = *dbmp.dp++;
 
-	// width >= 8, use store-doubleword mode
+      // tidy edges
 
-	} else {
-		b = w & 0x3;
-		d = w & 0xfffc;
-		lineb_w = psRendSurface->width - b;
-		lined_w = (psRendSurface->width - d)>>2;
-		dp =  (uint32 *) bp;
- 		dbmp.dp = (uint32 *) bmp;
-		bp += d;
-		d >>= 2;
-		for (i=0; i<h; i++) {
-			for (j=0; j<d; j++) {
-				*dp++ = *dbmp.dp++;
-			}
-
-			// tidy edges
-
-			if (b==3) {
-				*bp++ = *dbmp.bp++;
-				*bp++ = *dbmp.bp++;
-				*bp++ = *dbmp.bp++;
-				bp += lineb_w;
-			} else if (b==2) {
-				*bp++ = *dbmp.bp++;
-				*bp++ = *dbmp.bp++;
-				bp += lineb_w;
-			} else if (b==1) {
-				*bp++ = *dbmp.bp++;
-				bp += lineb_w;
-			}
-			dp += lined_w;
-			dbmp.bp += (ow - w);
-		}
-	}
+      if (b == 3)
+      {
+        *bp++ = *dbmp.bp++;
+        *bp++ = *dbmp.bp++;
+        *bp++ = *dbmp.bp++;
+        bp += lineb_w;
+      }
+      else if (b == 2)
+      {
+        *bp++ = *dbmp.bp++;
+        *bp++ = *dbmp.bp++;
+        bp += lineb_w;
+      }
+      else if (b == 1)
+      {
+        *bp++ = *dbmp.bp++;
+        bp += lineb_w;
+      }
+      dp += lined_w;
+      dbmp.bp += (ow - w);
+    }
+  }
 }
 
 //*************************************************************************
@@ -1900,22 +1883,18 @@ void _bitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //*				ColourIndex = Colour to use for all pixels.
 //******
 
-void _bitmapcolour_sr(iBitmap *bmp, int x, int y, int w, int h, int ow,int ColourIndex)
+void _bitmapcolour_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow, const int ColourIndex)
 {
-	int i, j, lineb_w;
-	uint8 *bp;
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
-
-	lineb_w = psRendSurface->width - w;
-	for (i=0; i<h; i++) {
-		for (j=0; j<w; j++) {
-			*bp++ = ColourIndex;
-		}
-		bmp += (ow - w);
-		bp += lineb_w;
-	}
+  int lineb_w = psRendSurface->width - w;
+  for (int i = 0; i < h; i++)
+  {
+    for (int j = 0; j < w; j++)
+      *bp++ = ColourIndex;
+    bmp += (ow - w);
+    bp += lineb_w;
+  }
 }
 
 //*************************************************************************
@@ -1929,24 +1908,22 @@ void _bitmapcolour_sr(iBitmap *bmp, int x, int y, int w, int h, int ow,int Colou
 //*				ow		= bitmap original width (when clipped) else == w
 //*				ColourIndex = Colour to use for non zero pixels.
 //******
-void _tbitmapcolour_sr(iBitmap *bmp, int x, int y, int w, int h, int ow,int ColourIndex)
+void _tbitmapcolour_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow, const int ColourIndex)
 {
-	int i, j, lineb_w;
-	uint8 *bp;
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y];
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y];
-
-	lineb_w = psRendSurface->width - w;
-	for (i=0; i<h; i++) {
-		for (j=0; j<w; j++) {
-			if(*bmp++) {
-				*bp = ColourIndex;
-			}
-			bp++;
-		}
-		bmp += (ow - w);
-		bp += lineb_w;
-	}
+  int lineb_w = psRendSurface->width - w;
+  for (int i = 0; i < h; i++)
+  {
+    for (int j = 0; j < w; j++)
+    {
+      if (*bmp++)
+        *bp = ColourIndex;
+      bp++;
+    }
+    bmp += (ow - w);
+    bp += lineb_w;
+  }
 }
 
 //*************************************************************************
@@ -1961,28 +1938,26 @@ void _tbitmapcolour_sr(iBitmap *bmp, int x, int y, int w, int h, int ow,int Colo
 //*
 //******
 
-void _bitmapr90_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _bitmapr90_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j;
-	uint8 *srcbp, *bp;
+  uint8* bp;
 
+  uint8* srcbp = bp = psRendSurface->buffer + x + (w - 1) + psRendSurface->scantable[y];
 
+  for (int j = 0; j < h; j++)
+  {
+    bp = srcbp;
 
-	srcbp = bp = (uint8 *) psRendSurface->buffer + x + (w-1) + psRendSurface->scantable[y];
+    for (int i = 0; i < w; i++)
+    {
+      *bp = *bmp++;
+      bp += psRendSurface->width;
+    }
 
-	for (j=0; j<h; j++) {
-
-		bp = srcbp;
-
-		for (i=0; i<w; i++) {
-			*bp = *bmp++;
-			bp += psRendSurface->width;
-		}
-
-		srcbp -= 1;
-		bmp += (ow - w);
-	}
+    srcbp -= 1;
+    bmp += (ow - w);
+  }
 }
 
 //*************************************************************************
@@ -1997,28 +1972,26 @@ void _bitmapr90_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //*
 //******
 
-void _bitmapr270_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _bitmapr270_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j;
-	uint8 *srcbp, *bp;
+  uint8* bp;
 
+  uint8* srcbp = bp = psRendSurface->buffer + x + psRendSurface->scantable[y + h - 1];
 
+  for (int j = 0; j < h; j++)
+  {
+    bp = srcbp;
 
-	srcbp = bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y+h-1];
+    for (int i = 0; i < w; i++)
+    {
+      *bp = *bmp++;
+      bp -= psRendSurface->width;
+    }
 
-	for (j=0; j<h; j++) {
-
-		bp = srcbp;
-
-		for (i=0; i<w; i++) {
-			*bp = *bmp++;
-			bp -= psRendSurface->width;
-		}
-
-		srcbp++;
-		bmp += (ow - w);
-	}
+    srcbp++;
+    bmp += (ow - w);
+  }
 }
 
 //*************************************************************************
@@ -2033,24 +2006,21 @@ void _bitmapr270_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //* 			th		= target height (>0)
 //******
 
-void _bitmapr180_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
+void _bitmapr180_sr(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 
 {
-	int i, j;
-	uint8 *bp, *p;
+  uint8* bp = psRendSurface->buffer + x + w - 1 + psRendSurface->scantable[y + h - 1];
 
-	bp = (uint8 *) psRendSurface->buffer + x + w - 1  + psRendSurface->scantable[y+h-1];
+  for (int j = 0; j < h; j++)
+  {
+    uint8* p = bp;
 
-	for (j=0; j<h; j++) {
+    for (int i = 0; i < w; i++)
+      *p-- = *bmp++;
 
-		p = bp;
-
-		for (i=0; i<w; i++)
-			*p-- = *bmp++;
-
-		bp -= psRendSurface->width;
-		bmp += (ow - w);
-	}
+    bp -= psRendSurface->width;
+    bmp += (ow - w);
+  }
 }
 
 //*************************************************************************
@@ -2065,27 +2035,27 @@ void _bitmapr180_sr(iBitmap *bmp, int x, int y, int w, int h, int ow)
 //* 			th		= target height (>0)
 //******
 
-void _rbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
+void _rbitmap_sr(iBitmap* bmp, const int x, const int y, int w, const int h, const int tw, const int th)
 
 {
-	int i, j;
-	fixed xacc, yacc, ix, iy;
-	uint8 *bp, *bbmp, *p;
+  int i, j;
+  fixed xacc, yacc, ix, iy;
 
-	bp = (uint8 *) psRendSurface->buffer + x + y*psRendSurface->scantable[y];
+  uint8* bp = psRendSurface->buffer + x + y * psRendSurface->scantable[y];
 
-	xacc = (w<<BSHIFT)/tw;
-	yacc = (h<<BSHIFT)/th;
+  xacc = (w << BSHIFT) / tw;
+  yacc = (h << BSHIFT) / th;
 
-	for (i=0, iy=0; i<th; iy += yacc, i++) {
-		bbmp = bmp + (iy>>BSHIFT) * w;
-		p = bp;
+  for (i = 0, iy = 0; i < th; iy += yacc, i++)
+  {
+    uint8* bbmp = bmp + (iy >> BSHIFT) * w;
+    uint8* p = bp;
 
-		for (j=0, ix=0; j<tw; ix += xacc, j++)
-			*p++ = *(bbmp+(ix>>BSHIFT));
+    for (j = 0, ix = 0; j < tw; ix += xacc, j++)
+      *p++ = *(bbmp + (ix >> BSHIFT));
 
-		bp += psRendSurface->width;
-	}
+    bp += psRendSurface->width;
+  }
 }
 
 //*************************************************************************
@@ -2100,28 +2070,29 @@ void _rbitmap_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
 //* 			th		= target height (>0)
 //******
 
-void _rbitmapr90_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
+void _rbitmapr90_sr(iBitmap* bmp, const int x, const int y, int w, const int h, const int tw, const int th)
 
 {
-	int i, j;
-	fixed xacc, yacc, ix, iy;
-	uint8 *bp, *bbmp, *p;
+  int i, j;
+  fixed xacc, yacc, ix, iy;
 
-	bp = (uint8 *) psRendSurface->buffer + x + (w-1) + psRendSurface->scantable[y];
+  uint8* bp = psRendSurface->buffer + x + (w - 1) + psRendSurface->scantable[y];
 
-	xacc = (w<<BSHIFT)/tw;
-	yacc = (h<<BSHIFT)/th;
+  xacc = (w << BSHIFT) / tw;
+  yacc = (h << BSHIFT) / th;
 
-	for (i=0, iy=0; i<th; iy += yacc, i++) {
-		bbmp = bmp + (iy>>BSHIFT) * w;
-		p = bp;
+  for (i = 0, iy = 0; i < th; iy += yacc, i++)
+  {
+    uint8* bbmp = bmp + (iy >> BSHIFT) * w;
+    uint8* p = bp;
 
-		for (j=0, ix=0; j<tw; ix += xacc, j++) {
-			*p = *(bbmp+(ix>>BSHIFT));
-			p += psRendSurface->width;
-		}
-		bp--;
-	}
+    for (j = 0, ix = 0; j < tw; ix += xacc, j++)
+    {
+      *p = *(bbmp + (ix >> BSHIFT));
+      p += psRendSurface->width;
+    }
+    bp--;
+  }
 }
 
 //*************************************************************************
@@ -2136,27 +2107,27 @@ void _rbitmapr90_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
 //* 			th		= target height (>0)
 //******
 
-void _rbitmapr180_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
+void _rbitmapr180_sr(iBitmap* bmp, const int x, const int y, int w, const int h, const int tw, const int th)
 
 {
-	int i, j;
-	fixed xacc, yacc, ix, iy;
-	uint8 *bp, *bbmp, *p;
+  int i, j;
+  fixed xacc, yacc, ix, iy;
 
-	bp = (uint8 *) psRendSurface->buffer + x + w - 1  + psRendSurface->scantable[y+h-1];
+  uint8* bp = psRendSurface->buffer + x + w - 1 + psRendSurface->scantable[y + h - 1];
 
-	xacc = (w<<BSHIFT)/tw;
-	yacc = (h<<BSHIFT)/th;
+  xacc = (w << BSHIFT) / tw;
+  yacc = (h << BSHIFT) / th;
 
-	for (i=0, iy=0; i<th; iy += yacc, i++) {
-		bbmp = bmp + (iy>>BSHIFT) * w;
-		p = bp;
+  for (i = 0, iy = 0; i < th; iy += yacc, i++)
+  {
+    uint8* bbmp = bmp + (iy >> BSHIFT) * w;
+    uint8* p = bp;
 
-		for (j=0, ix=0; j<tw; ix += xacc, j++)
-			*p-- = *(bbmp+(ix>>BSHIFT));
+    for (j = 0, ix = 0; j < tw; ix += xacc, j++)
+      *p-- = *(bbmp + (ix >> BSHIFT));
 
-		bp -= psRendSurface->width;
-	}
+    bp -= psRendSurface->width;
+  }
 }
 
 //*************************************************************************
@@ -2171,28 +2142,29 @@ void _rbitmapr180_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
 //* 			th		= target height (>0)
 //******
 
-void _rbitmapr270_sr(iBitmap *bmp, int x, int y, int w, int h, int tw, int th)
+void _rbitmapr270_sr(iBitmap* bmp, const int x, const int y, int w, const int h, const int tw, const int th)
 
 {
-	int i, j;
-	fixed xacc, yacc, ix, iy;
-	uint8 *bp, *bbmp, *p;
+  int i, j;
+  fixed xacc, yacc, ix, iy;
 
-	bp = (uint8 *) psRendSurface->buffer + x + psRendSurface->scantable[y+h-1];
+  uint8* bp = psRendSurface->buffer + x + psRendSurface->scantable[y + h - 1];
 
-	xacc = (w<<BSHIFT)/tw;
-	yacc = (h<<BSHIFT)/th;
+  xacc = (w << BSHIFT) / tw;
+  yacc = (h << BSHIFT) / th;
 
-	for (i=0, iy=0; i<th; iy += yacc, i++) {
-		bbmp = bmp + (iy>>BSHIFT) * w;
-		p = bp;
+  for (i = 0, iy = 0; i < th; iy += yacc, i++)
+  {
+    uint8* bbmp = bmp + (iy >> BSHIFT) * w;
+    uint8* p = bp;
 
-		for (j=0, ix=0; j<tw; ix += xacc, j++) {
-			*p = *(bbmp+(ix>>BSHIFT));
-			p -= psRendSurface->width;
-		}
+    for (j = 0, ix = 0; j < tw; ix += xacc, j++)
+    {
+      *p = *(bbmp + (ix >> BSHIFT));
+      p -= psRendSurface->width;
+    }
 
-		bp++;
-	}
+    bp++;
+  }
 }
 #endif

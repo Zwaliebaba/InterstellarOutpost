@@ -1,35 +1,12 @@
 #include "pch.h"
-
-// Screen coordinate based targeting system. Maintains a list of on screen objects
-// and provides various functions for aquiring targets from this list.
-//
-
-#include <stdio.h>
-#include <assert.h>
-#include <frame.h>
-#include <gtime.h>
-#include <animobj.h>
-
-#include "statsdef.h"
-#include "BaseObj.h"
-#include "featuredef.h"
-#include "weapons.h"
-#include "structuredef.h"
-#include "display.h"
-#include "visibility.h"
-#include "ObjectDef.h"
-#include "droid.h"
-
-#include "geo.h"
-#include "imd.h"
-#include "vid.h"
-
-#ifdef PSX
-#include "vpsx.h"
-#include "primatives.h"
-#endif
-
 #include "target.h"
+#include "BaseObj.h"
+#include "GTime.h"
+#include "animobj.h"
+#include "droid.h"
+#include "pieBlitFunc.h"
+#include "piePalette.h"
+#include "vid.h"
 
 extern UDWORD selectedPlayer;
 
@@ -38,9 +15,10 @@ extern UDWORD selectedPlayer;
 
 #define MAX_TARGETS	32
 
-typedef struct {
-	UWORD	Type;
-	BASE_OBJECT *psObj;
+typedef struct
+{
+  UWORD Type;
+  BASE_OBJECT* psObj;
 } TARGET;
 
 static BOOL FoundCurrent;
@@ -49,7 +27,7 @@ static UWORD TargetCurrent;
 static UDWORD TargetCurrentID;
 static TARGET TargetList[MAX_TARGETS];
 static UDWORD TargetEndTime;
-static BASE_OBJECT *TargetingObject;
+static BASE_OBJECT* TargetingObject;
 static UWORD TargetingType;
 
 extern UDWORD currentGameFrame;
@@ -58,29 +36,27 @@ extern UDWORD currentGameFrame;
 //
 void targetInitialise(void)
 {
-	TargetCurrent = 0;
-	TargetCurrentID = UDWORD_MAX;
+  TargetCurrent = 0;
+  TargetCurrentID = UDWORD_MAX;
 }
-
 
 // Reset the target list, call once per frame.
 //
-void targetOpenList(BASE_OBJECT *psTargeting)
+void targetOpenList(BASE_OBJECT* psTargeting)
 {
-	NumTargets = 0;
-	FoundCurrent = FALSE;
-	TargetingObject = psTargeting;
+  NumTargets = 0;
+  FoundCurrent = FALSE;
+  TargetingObject = psTargeting;
 }
-
 
 void targetCloseList(void)
 {
-	if(!FoundCurrent) {
-//		targetAquireNew();
-	}
-//DBPRINTF(("%d %d %d\n",NumTargets,TargetCurrent,TargetCurrentID);
+  if (!FoundCurrent)
+  {
+    //		targetAquireNew();
+  }
+  //DebugTrace("%d %d %d\n",NumTargets,TargetCurrent,TargetCurrentID);
 }
-
 
 //// Aquire a new target.
 ////
@@ -90,13 +66,13 @@ void targetCloseList(void)
 //
 //	// First try and target the nearest threat.
 //	if( (psObj=targetAquireNearestObj(TargetingObject,TARGET_TYPE_THREAT)) != NULL) {
-//		DBPRINTF(("Targeting threat\n"));
+//		DebugTrace("Targeting threat\n");
 //		return psObj;
 //	}
 //
 //	// if that failed then attempt to target the nearest object.
 //	if( (psObj=targetAquireNearestObj(TargetingObject,TARGET_TYPE_ANY)) != NULL) {
-//		DBPRINTF(("Targeting any\n"));
+//		DebugTrace("Targeting any\n");
 //		return psObj;
 //	}
 //
@@ -122,17 +98,10 @@ void targetCloseList(void)
 
 // Tell the targeting system what type of droid is doing the targeting.
 //
-void targetSetTargetable(UWORD DroidType)
-{
-	TargetingType = DroidType;
-}
-
+void targetSetTargetable(const UWORD DroidType) { TargetingType = DroidType; }
 
 #ifdef _WIN32
-void	targetAdd(BASE_OBJECT *psObj)
-{
-	UNUSEDPARAMETER(psObj);
-}
+void targetAdd(const BASE_OBJECT* psObj) { UNUSEDPARAMETER(psObj); }
 #else
 // Call to add an object to the target list.
 // Assumes the "psObj->sDisplay.screen?" values have been filled in.
@@ -317,7 +286,7 @@ void targetAdd(BASE_OBJECT *psObj)
 				}
 				NumTargets++;
 			} else {
-				DBPRINTF(("Target list overflow\n"));
+				DebugTrace("Target list overflow\n");
 			}
 		}
 	}
@@ -327,11 +296,7 @@ void targetAdd(BASE_OBJECT *psObj)
 // Call whenever an object is removed. probably don't need this as
 // the list is rebuilt every frame any way.
 //
-void targetKilledObject(BASE_OBJECT *psObj)
-{
-	UNUSEDPARAMETER(psObj);
-}
-
+void targetKilledObject(const BASE_OBJECT* psObj) { UNUSEDPARAMETER(psObj); }
 
 //// Aquire the target nearest to the specified screen coords.
 ////
@@ -370,57 +335,57 @@ void targetKilledObject(BASE_OBJECT *psObj)
 //	return NearestObj;
 //}
 
-
 // Aquire the target nearest the vector from x,y to the top of the screen.
 //
-BASE_OBJECT *targetAquireNearestView(SWORD x,SWORD y,UWORD TargetType)
+BASE_OBJECT* targetAquireNearestView(const SWORD x, const SWORD y, const UWORD TargetType)
 {
-	UWORD i;
-	UWORD Nearesti = 0;
-//	UDWORD NearestDsq = UDWORD_MAX;
-	UDWORD NearestDx = UDWORD_MAX;
-	UDWORD dx,dy;
-//	UDWORD Dsq;
-	BASE_OBJECT *NearestObj = NULL;
-	BASE_OBJECT *psObj;
+  UWORD Nearesti = 0;
+  //	UDWORD NearestDsq = UDWORD_MAX;
+  UDWORD NearestDx = UDWORD_MAX;
+  //	UDWORD Dsq;
+  BASE_OBJECT* NearestObj = NULL;
 
-	for(i=0; i<NumTargets; i++) {
-		psObj = TargetList[i].psObj;
-		dx = abs(psObj->sDisplay.screenX - x);
-		dy = abs(psObj->sDisplay.screenY - y);
-//		Dsq = dx*dx+dy*dy*4;
-		dx += dy/2;
-		if(dx < NearestDx) {
-			if(TargetList[i].Type & TargetType) {
-				NearestDx = dx;
-				Nearesti = i;
-				NearestObj = psObj;
-			}
-		}
+  for (UWORD i = 0; i < NumTargets; i++)
+  {
+    BASE_OBJECT* psObj = TargetList[i].psObj;
+    UDWORD dx = abs(psObj->sDisplay.screenX - x);
+    UDWORD dy = abs(psObj->sDisplay.screenY - y);
+    //		Dsq = dx*dx+dy*dy*4;
+    dx += dy / 2;
+    if (dx < NearestDx)
+    {
+      if (TargetList[i].Type & TargetType)
+      {
+        NearestDx = dx;
+        Nearesti = i;
+        NearestObj = psObj;
+      }
+    }
 
-//		if(Dsq < NearestDsq) {
-//			if(TargetList[i].Type & TargetType) {
-//				NearestDsq = Dsq;
-//				Nearesti = i;
-//				NearestObj = psObj;
-//			}
-//		}
-	}
+    //		if(Dsq < NearestDsq) {
+    //			if(TargetList[i].Type & TargetType) {
+    //				NearestDsq = Dsq;
+    //				Nearesti = i;
+    //				NearestObj = psObj;
+    //			}
+    //		}
+  }
 
-	if(NearestObj != NULL) {
-		TargetCurrent = Nearesti;
-		if(TargetCurrentID != NearestObj->id) {
-//printf("set1 %d\n",TargetCurrentID);
-			TargetCurrentID = NearestObj->id;
-			targetStartAnim();
-		}
-	} else {
-		TargetCurrentID = UDWORD_MAX;
-	}
+  if (NearestObj != NULL)
+  {
+    TargetCurrent = Nearesti;
+    if (TargetCurrentID != NearestObj->id)
+    {
+      //printf("set1 %d\n",TargetCurrentID);
+      TargetCurrentID = NearestObj->id;
+      targetStartAnim();
+    }
+  }
+  else
+    TargetCurrentID = UDWORD_MAX;
 
-	return NearestObj;
+  return NearestObj;
 }
-
 
 //// Aquire the target nearest to the specified object.
 ////
@@ -433,20 +398,16 @@ BASE_OBJECT *targetAquireNearestView(SWORD x,SWORD y,UWORD TargetType)
 //	}
 //}
 
-
 // Aquire the target nearest to the specified object.
 //
-BASE_OBJECT *targetAquireNearestObjView(BASE_OBJECT *psObj,UWORD TargetType)
+BASE_OBJECT* targetAquireNearestObjView(const BASE_OBJECT* psObj, const UWORD TargetType)
 {
-	if(psObj != NULL) {
-		return targetAquireNearestView((SWORD)(psObj->sDisplay.screenX),
-										(SWORD)(psObj->sDisplay.screenY)
-										,TargetType);
-	} else {
-		return NULL;
-	}
+  if (psObj != NULL)
+  {
+    return targetAquireNearestView((SWORD)(psObj->sDisplay.screenX), (SWORD)(psObj->sDisplay.screenY), TargetType);
+  }
+  return NULL;
 }
-
 
 //// Aquire the next target in the target list.
 ////
@@ -497,70 +458,58 @@ BASE_OBJECT *targetAquireNearestObjView(BASE_OBJECT *psObj,UWORD TargetType)
 //	return Target;
 //}
 
-
 // Get the currently targeted object.
 //
-BASE_OBJECT *targetGetCurrent(void)
+BASE_OBJECT* targetGetCurrent(void)
 {
-	if(TargetCurrentID != UDWORD_MAX) {
-		return TargetList[TargetCurrent].psObj;
-	}
+  if (TargetCurrentID != UDWORD_MAX)
+    return TargetList[TargetCurrent].psObj;
 
-	return NULL;
+  return NULL;
 }
-
 
 // Start the box zoom animation.
 //
-void targetStartAnim(void)
-{
-	TargetEndTime = gameTime+GAME_TICKS_PER_SEC/2;
-}
-
+void targetStartAnim(void) { TargetEndTime = gameTime + GAME_TICKS_PER_SEC / 2; }
 
 // Display a marker over the current target.
 //
 void targetMarkCurrent(void)
 {
-	SWORD x,y;
-	SWORD Offset;
-	SWORD x0,y0,x1,y1;
+  SWORD Offset;
+  SWORD x0, y0, x1, y1;
 
-//printf("%d\n",TargetCurrentID);
-	if(TargetCurrentID == UDWORD_MAX) {
-		return;
-	}
+  //printf("%d\n",TargetCurrentID);
+  if (TargetCurrentID == UDWORD_MAX)
+    return;
 
-	x = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenX);
-	y = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenY);
+  SWORD x = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenX);
+  SWORD y = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenY);
 
-	// Make it zoom in.
-	if(TargetEndTime > gameTime) {
-		Offset =(SWORD)(16+(TargetEndTime-gameTime)/2);
-	} else {
-		Offset = 16;
-	}
+  // Make it zoom in.
+  if (TargetEndTime > gameTime)
+    Offset = (SWORD)(16 + (TargetEndTime - gameTime) / 2);
+  else
+    Offset = 16;
 
 #ifdef PSX
 	iV_SetOTIndex_PSX(OT2D_EXTREMEBACK);
 #endif
 
-	x0 = (SWORD)(x-Offset);
-	y0 = (SWORD)(y-Offset);
-	x1 = (SWORD)(x+Offset);
-	y1 = (SWORD)(y+Offset);
+  x0 = (SWORD)(x - Offset);
+  y0 = (SWORD)(y - Offset);
+  x1 = (SWORD)(x + Offset);
+  y1 = (SWORD)(y + Offset);
 
-	iV_Line(x0,y0,x0+8,y0,COL_YELLOW);
-	iV_Line(x0,y0,x0,y0+8,COL_YELLOW);
+  iV_Line(x0, y0, x0 + 8, y0, COL_YELLOW);
+  iV_Line(x0, y0, x0, y0 + 8, COL_YELLOW);
 
-	iV_Line(x1,y0,x1-8,y0,COL_YELLOW);
-	iV_Line(x1,y0,x1,y0+8,COL_YELLOW);
+  iV_Line(x1, y0, x1 - 8, y0, COL_YELLOW);
+  iV_Line(x1, y0, x1, y0 + 8, COL_YELLOW);
 
-	iV_Line(x1,y1,x1-8,y1,COL_YELLOW);
-	iV_Line(x1,y1,x1,y1-8,COL_YELLOW);
+  iV_Line(x1, y1, x1 - 8, y1, COL_YELLOW);
+  iV_Line(x1, y1, x1, y1 - 8, COL_YELLOW);
 
-	iV_Line(x0,y1,x0+8,y1,COL_YELLOW);
-	iV_Line(x0,y1,x0,y1-8,COL_YELLOW);
+  iV_Line(x0, y1, x0 + 8, y1, COL_YELLOW);
+  iV_Line(x0, y1, x0, y1 - 8, COL_YELLOW);
 }
-
-

@@ -1,29 +1,17 @@
 // vid.c 0.1 10-01-96.22-11-96
 #ifndef _rendmode_h_
 #define _rendmode_h_
-#include "ivisdef.h"
-#include "v4101.h"
-#include "vsr.h"
-#ifdef _WIN32
-#include "pieBlitFunc.h"
-#endif
-//#include "ivid3d.h"
-#include "BitImage.h"
-#ifdef PSX
-#include "vpsx.h"
-#endif
-#include "TextDraw.h"
 
-//*************************************************************************
-//patch
+#include "ivisdef.h"
+#include "pieBlitFunc.h"
 
 #define iV_RenderBegin			pie_LocalRenderBegin
 #define iV_RenderEnd			pie_LocalRenderEnd
-#define	iV_Line					pie_Line	
-#define	iV_Box					pie_Box	
+#define	iV_Line					pie_Line
+#define	iV_Box					pie_Box
 #define	iV_BoxFill				pie_BoxFillIndex
-#define	iV_TransBoxFill			pie_TransBoxFill		
-#define	iV_UniTransBoxFill		pie_UniTransBoxFill		
+#define	iV_TransBoxFill			pie_TransBoxFill
+#define	iV_UniTransBoxFill		pie_UniTransBoxFill
 #define	iV_DrawImage			pie_ImageFileID
 #define	iV_DrawImageRect		pie_ImageFileIDTile
 #define	iV_DrawTransImage		pie_ImageFileID
@@ -105,8 +93,8 @@
 
 //*************************************************************************
 
-extern iSurface	rendSurface;
-extern iSurface	*psRendSurface;
+extern iSurface rendSurface;
+extern iSurface* psRendSurface;
 
 //*************************************************************************
 
@@ -121,22 +109,21 @@ extern int32 iV_VideoMemorySize(int mode);
 extern iBool iV_VideoMemoryLock(int mode);
 extern void iV_VideoMemoryFree(void);
 extern void iV_VideoMemoryUnlock(void);
-extern uint8 *iV_VideoMemoryAlloc(int mode);
+extern uint8* iV_VideoMemoryAlloc(int mode);
 extern void rend_AssignScreen(void);
-extern void rend_Assign(int mode, iSurface *s);
-extern void iV_RenderAssign(int mode, iSurface *s);
-extern void iV_SurfaceDestroy(iSurface *s);
-extern iSurface *iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8 *buffer);
+extern void rend_Assign(int mode, iSurface* s);
+extern void iV_RenderAssign(int mode, iSurface* s);
+extern void iV_SurfaceDestroy(iSurface* s);
+extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
 
 //*************************************************************************
 
 extern int iV_GetDisplayWidth(void);
 extern int iV_GetDisplayHeight(void);
 #ifdef _WIN32
-extern BOOL	weHave3DNow( void );	// called whenever - returns a boolean
+extern BOOL weHave3DNow(void);	// called whenever - returns a boolean
 
 #endif
-
 
 //*************************************************************************
 // vid stuff still to be cut down
@@ -155,7 +142,7 @@ extern void (*iV_pLine)(int x0, int y0, int x1, int y1, uint32 colour);
 //extern void (*iV_Polygon)(int npoints, iVertex *vrt, iTexture *tex, uint32 type);
 //extern void (*iV_Triangle)(iVertex *vrt, iTexture *tex, uint32 type);
 //extern void (*iV_TransPolygon)(int num, iVertex *vrt);
-extern void (*iV_TransTriangle)(iVertex *vrt);
+extern void (*iV_TransTriangle)(iVertex* vrt);
 //extern void (*iV_Box)(int x0,int y0, int x1, int y1, uint32 colour);
 //extern void (*iV_BoxFill)(int x0, int y0, int x1, int y1, uint32 colour);
 
@@ -175,15 +162,14 @@ extern char* (*iV_ScreenDumpToDisk)(void);
 
 //extern void (*iV_DrawStretchImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int Width,int Height);
 
-extern void (*iV_ppBitmap)(iBitmap *bmp, int x, int y, int w, int h, int ow);
-extern void (*iV_ppBitmapTrans)(iBitmap *bmp, int x, int y, int w, int h, int ow);
+extern void (*iV_ppBitmap)(iBitmap* bmp, int x, int y, int w, int h, int ow);
+extern void (*iV_ppBitmapTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow);
 
-
-extern void (*iV_SetTransFilter)(UDWORD rgb,UDWORD tablenumber);
+extern void (*iV_SetTransFilter)(UDWORD rgb, UDWORD tablenumber);
 //extern void (*iV_DrawColourTransImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,UWORD ColourIndex);
 
-extern void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, 
-							int x, int y, int destWidth, int destHeight, unsigned char brightness, int depth);
+extern void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, int x, int y, int destWidth,
+                                 int destHeight, unsigned char brightness, int depth);
 
 //extern void (*iV_SetGammaValue)(float val);
 //extern void (*iV_SetFogStatus)(BOOL val);
@@ -192,22 +178,20 @@ extern void (*iV_SetTransImds)(BOOL trans);
 
 //mapdisplay
 
-extern void (*iV_tgTriangle)(iVertex *vrt, iTexture *tex);
-extern void (*iV_tgPolygon)(int num, iVertex *vrt, iTexture *tex);
+extern void (*iV_tgTriangle)(iVertex* vrt, iTexture* tex);
+extern void (*iV_tgPolygon)(int num, iVertex* vrt, iTexture* tex);
 
 //extern void (*iV_DrawImageDef)(IMAGEDEF *Image,iBitmap *Bmp,UDWORD Modulus,int x,int y);
-
 
 //design
 //extern void (*iV_UploadDisplayBuffer)(UBYTE *DisplayBuffer);
 //extern void (*iV_ScaleBitmapRGB)(UBYTE *DisplayBuffer,int Width,int Height,int ScaleR,int ScaleG,int ScaleB);
 
-
 /* Blit a transparent rectangle to the back buffer */
-extern void	iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);
+extern void iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);
 
 /* Optimised DWORD read/write to memory */
-extern void	iVFBlitTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
+extern void iVFBlitTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 
 /* Possible filter colours for the transparency rectangle blit */
 #define TINT_BLUE	0
@@ -226,8 +210,8 @@ iColour *GetRGBLookup(void);
 //extern void (*iV_TextRender270)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
 //extern void (*iV_EndTextRender)(void);
 
-extern void iV_DrawMousePointer(int x,int y);
-extern void iV_SetMousePointer(IMAGEFILE *ImageFile,UWORD ImageID);
+extern void iV_DrawMousePointer(int x, int y);
+extern void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
 //*************************************************************************
-extern void (*iV_ppBitmapColourTrans)(iBitmap *bmp, int x, int y, int w, int h, int ow,int ColourIndex);
+extern void (*iV_ppBitmapColourTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow, int ColourIndex);
 #endif

@@ -1,26 +1,5 @@
 #pragma once
 
-#include "types.h"
-
-#include "Font.h"
-#include "Fractions.h"
-#include "FrameResource.h"
-#include "Heap.h"
-#include "Image.h"
-#include "StrRes.h"
-#include "Treap.h"
-#include "Trig.h"
-#include "dderror.h"
-#include "ddraw.h"
-#include "debug.h"
-#include "input.h"
-#include "mem.h"
-#include "screen.h"
-#include "surface.h"
-#include "DXInput.h"
-#include "Block.h"
-#include "ListMacs.h"
-
 /* Initialise the frame work library */
 extern BOOL frameInitialise(HANDLE hInstance,		// The windows application instance
                             STRING* pWindowName,	// The text to appear in the window title bar

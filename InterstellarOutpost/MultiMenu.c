@@ -1,34 +1,39 @@
 #include "pch.h"
-#include "frame.h"
-#include "widget.h"
+#include "Button.h"
 #include "Display3d.h"
-#include "HCI.h"			// for wFont def.& intmode.
-#include "component.h"		// for disaplycomponentobj.
+#include "HCI.h"			 
+#include "IntImage.h"
+#include "Scores.h"
+#include "TextDraw.h"
+#include "ai.h"
+#include "component.h"		 
+#include "csnap.h"
+#include "frame.h"
+#include "frend.h"
 #include "geo.h"
 #include "gtime.h"
 #include "intDisplay.h"
+#include "intfac.h"
+#include "ivispatch.h"
 #include "levels.h"
-#include "objmem.h"		 	//for droid lists.
-#include "piedef.h"
-#include "text.h"
-#include "vid.h"
-#include "Scores.h"
-#include "ai.h"
-#include "csnap.h"
-#include "frend.h"
-#include "loadsave.h"		// for drawbluebox
+#include "loadsave.h"		 
 #include "multigifts.h"
 #include "multiint.h"
 #include "multimenu.h"
 #include "multiplay.h"
 #include "multistat.h"
 #include "netplay.h"
+#include "objmem.h"		 	 
+#include "piedef.h"
+#include "text.h"
+#include "vid.h"
+#include "widget.h"
 
 W_SCREEN* psRScreen;			// requester stuff.
 
 extern CURSORSNAP InterfaceSnap;
 extern IMAGEFILE* FrontImages;
-extern void displayMultiBut(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void displayMultiBut(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
 
 BOOL MultiMenuUp = FALSE;
 BOOL ClosingMultiMenu = FALSE;
@@ -140,8 +145,7 @@ BOOL enumerateMultiMaps(STRING* found, UDWORD* players, const BOOL first, const 
         cam = 1;
       //	end of service pack
 
-      if ((lev->type == CAMPAIGN || lev->type == MULTI_CAMPAIGN2 || lev->type == MULTI_CAMPAIGN3)
-        && cam == camToUse)
+      if ((lev->type == CAMPAIGN || lev->type == MULTI_CAMPAIGN2 || lev->type == MULTI_CAMPAIGN3) && cam == camToUse)
       {
         strcpy(found, lev->pName);
         *players = lev->players;
@@ -676,7 +680,7 @@ void displayMultiPlayer(const struct _widget* psWidget, const UDWORD xOffset, co
 // ////////////////////////////////////////////////////////////////////////////
 // alliance display funcs
 
-void displayAllianceState(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, UDWORD* pColours)
+void displayAllianceState(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
   UDWORD a, b, c;
 
@@ -711,7 +715,7 @@ void displayAllianceState(struct _widget* psWidget, const UDWORD xOffset, const 
   psWidget->pUserData = (VOID*)player;
 }
 
-void displayChannelState(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, UDWORD* pColours)
+void displayChannelState(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
   UDWORD a, b, c;
 

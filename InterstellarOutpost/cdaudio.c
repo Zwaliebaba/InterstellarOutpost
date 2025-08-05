@@ -1,19 +1,14 @@
 #include "pch.h"
 #include "cdaudio.h"
-#include "audio.h"
 #include "frame.h"
 
 #pragma comment(lib, "winmm.lib")
-
-/***************************************************************************/
 
 #define	CD_MAX_VOL				0xFFFF
 #define	CD_ID_NOT_FOUND			-1
 #define	CD_LEFT_CHANNEL_MASK	0xFFFF
 
 #define	CD_NO_TRACK_SELECTED	-1
-
-/***************************************************************************/
 
 static UINT g_wDeviceID;
 static SDWORD g_iCurTrack = CD_NO_TRACK_SELECTED;
@@ -23,7 +18,6 @@ static DWORD g_dwPlayFlags;
 
 static WNDPROC fnOldWinProc = NULL;
 
-/***************************************************************************/
 /* cdAudio Subclass procedure */
 
 LRESULT APIENTRY cdAudio_CheckTrackFinished(const HWND hWnd, const UINT uMsg, const WPARAM wParam, const LPARAM lParam)
@@ -33,8 +27,6 @@ LRESULT APIENTRY cdAudio_CheckTrackFinished(const HWND hWnd, const UINT uMsg, co
 
   return CallWindowProc(fnOldWinProc, hWnd, uMsg, wParam, lParam);
 }
-
-/***************************************************************************/
 
 BOOL cdAudio_Open(void)
 {
@@ -57,7 +49,7 @@ BOOL cdAudio_Open(void)
     mciSetParms.dwTimeFormat = MCI_FORMAT_TMSF;
     if ((dwReturn = mciSendCommand(g_wDeviceID, MCI_SET, MCI_SET_TIME_FORMAT, (DWORD)(LPVOID)&mciSetParms)) != 0)
     {
-      DBPRINTF(("cdAudio_Open: set time format failed\n "));
+      DebugTrace("cdAudio_Open: set time format failed\n ");
       mciSendCommand(g_wDeviceID, MCI_CLOSE, 0, (DWORD)&mciParams);
       return FALSE;
     }
@@ -69,8 +61,6 @@ BOOL cdAudio_Open(void)
   return TRUE;
 #endif
 }
-
-/***************************************************************************/
 
 BOOL cdAudio_Close(void)
 {
@@ -85,8 +75,6 @@ BOOL cdAudio_Close(void)
 
   return TRUE;
 }
-
-/***************************************************************************/
 
 BOOL cdAudio_PlayTrack(SDWORD iTrack)
 {
@@ -111,7 +99,7 @@ BOOL cdAudio_PlayTrack(SDWORD iTrack)
   mciStatusParams.dwItem = MCI_STATUS_NUMBER_OF_TRACKS;
   if ((dwReturn = mciSendCommand(g_wDeviceID, MCI_STATUS, MCI_WAIT | MCI_STATUS_ITEM, (DWORD)(LPVOID)&mciStatusParams)) != 0)
   {
-    DBPRINTF(("cdAudio_Play: get status failed\n "));
+    DebugTrace("cdAudio_Play: get status failed\n ");
     goto CDPlayError;
   }
 
@@ -131,7 +119,7 @@ BOOL cdAudio_PlayTrack(SDWORD iTrack)
   mciPlayParms.dwCallback = MAKELONG(GetActiveWindow(), 0);
   if ((dwReturn = mciSendCommand(g_wDeviceID, MCI_PLAY, g_dwPlayFlags, (DWORD)(LPVOID)&mciPlayParms)) != 0)
   {
-    DBPRINTF(("cdAudio_Play: play failed\n "));
+    DebugTrace("cdAudio_Play: play failed\n ");
     goto CDPlayError;
   }
 
@@ -141,8 +129,6 @@ CDPlayError: mciSendCommand(g_wDeviceID, MCI_CLOSE, 0, (DWORD)&mciParams);
   return FALSE;
 #endif
 }
-
-/***************************************************************************/
 
 BOOL cdAudio_Stop(void)
 {
@@ -161,8 +147,6 @@ BOOL cdAudio_Stop(void)
   return TRUE;
 #endif
 }
-
-/***************************************************************************/
 
 BOOL cdAudio_Pause(void)
 {
@@ -184,7 +168,7 @@ BOOL cdAudio_Pause(void)
   mciStatusParams.dwItem = MCI_STATUS_POSITION;
   if ((dwReturn = mciSendCommand(g_wDeviceID, MCI_STATUS, MCI_WAIT | MCI_STATUS_ITEM, (DWORD)(LPVOID)&mciStatusParams)) != 0)
   {
-    DBPRINTF(("cdAudio_Pause: get position failed\n "));
+    DebugTrace("cdAudio_Pause: get position failed\n ");
     return FALSE;
   }
 
@@ -196,29 +180,19 @@ BOOL cdAudio_Pause(void)
 #endif
 }
 
-/***************************************************************************/
-
 BOOL cdAudio_Resume(void)
 {
-#ifndef _WIN32
-	return TRUE;
-#else
-  MCI_PLAY_PARMS mciPlayParams;
+  MCI_PLAY_PARMS mciPlayParams = {0};
 
-  /* attempt to resume else re-start current track */
-  memset(&mciPlayParams, 0, sizeof(MCI_PLAY_PARMS));
   mciPlayParams.dwFrom = g_iCurPlayFrom;
   mciPlayParams.dwTo = g_iCurPlayTo;
   DWORD dwReturn = mciSendCommand(g_wDeviceID, MCI_PLAY, 0, (DWORD)&mciPlayParams);
   if (dwReturn != 0)
   {
-    DBPRINTF(("cdAudio_Resume: unable to resume\n "));
+    DebugTrace("cdAudio_Resume: unable to resume\n ");
     if (g_iCurTrack != CD_NO_TRACK_SELECTED)
       cdAudio_PlayTrack(g_iCurTrack);
   }
 
   return TRUE;
-#endif
 }
-
-/***************************************************************************/

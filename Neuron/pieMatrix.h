@@ -1,27 +1,26 @@
-/***************************************************************************/
 /*
  * pieMatrix.h
  *
  * matrix functions for pumpkin image library.
  *
  */
-/***************************************************************************/
+
 #ifndef _pieMatrix_h
 #define _pieMatrix_h
 
 #include "pieDef.h"
 
-/***************************************************************************/
 /*
  *	Global Definitions
  */
-/***************************************************************************/
 
-typedef struct {SDWORD a, b, c,  d, e, f,  g, h, i,  j, k, l;} SDMATRIX;
+typedef struct
+{
+  SDWORD a, b, c, d, e, f, g, h, i, j, k, l;
+} SDMATRIX;
 
-
-extern SDMATRIX *psMatrix;
-extern SDWORD	aSinTable[];
+extern SDMATRIX* psMatrix;
+extern SDWORD aSinTable[];
 
 //*************************************************************************
 
@@ -114,20 +113,19 @@ extern void pie_MatEnd(void);
 extern void pie_MatRotX(int x);
 extern void pie_MatRotY(int y);
 extern void pie_MatRotZ(int z);
-extern int32 pie_RotProj(iVector *v3d, iPoint *v2d);
+extern int32 pie_RotProj(const iVector* v3d, iPoint* v2d);
 
 //*************************************************************************
 
-extern void pie_VectorNormalise(iVector *v);
-extern void pie_VectorInverseRotate0(iVector *v1, iVector *v2);
-extern void pie_SurfaceNormal(iVector *p1, iVector *p2, iVector *p3, iVector *v);
-extern BOOL pie_Clockwise(iVertex *s);
+extern void pie_VectorNormalise(iVector* v);
+extern void pie_VectorInverseRotate0(const iVector* v1, iVector* v2);
+extern void pie_SurfaceNormal(const iVector* p1, const iVector* p2, const iVector* p3, iVector* v);
+extern BOOL pie_Clockwise(const iVertex* s);
 extern void pie_SetGeometricOffset(int x, int y);
 
 #ifdef _WIN32
 // PIEVERTEX structure contains much infomation that is not required on the playstation ... and hence is not currently used
-extern BOOL pie_PieClockwise(PIEVERTEX *s);	
+extern BOOL pie_PieClockwise(const PIEVERTEX* s);
 #endif
-
 
 #endif

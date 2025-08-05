@@ -9,10 +9,9 @@
 
 #include "ObjectDef.h"
 
-
 //holder for all functions
-extern FUNCTION		**asFunctions;
-extern UDWORD		numFunctions;
+extern FUNCTION** asFunctions;
+extern UDWORD numFunctions;
 
 //lists the current Upgrade level that can be applied to a structure through research
 //extern FUNCTION_UPGRADE		*apProductionUpgrades[MAX_PLAYERS];
@@ -30,30 +29,30 @@ extern UDWORD		numFunctions;
 //extern FUNCTION_UPGRADE		*apWeaponUpgrades[MAX_PLAYERS];
 //extern UDWORD		numWeaponUpgrades;
 
-extern BOOL loadFunctionStats(SBYTE *pFunctionData, UDWORD bufferSize);
+extern BOOL loadFunctionStats(SBYTE* pFunctionData, UDWORD bufferSize);
 
 //load the specific stats for each function
-extern BOOL loadRepairDroidFunction(SBYTE *pData);//, UDWORD functionType);
-extern BOOL loadPowerGenFunction(SBYTE *pData);//, UDWORD functionType);
-extern BOOL loadResourceFunction(SBYTE *pData);
-extern BOOL loadProduction(SBYTE *pData);//, UDWORD functionType);
-extern BOOL loadProductionUpgradeFunction(SBYTE *pData);//, UDWORD functionType);
-extern BOOL loadResearchFunction(SBYTE *pData);
-extern BOOL loadResearchUpgradeFunction(SBYTE *pData);//, UDWORD functionType);
-extern BOOL loadHQFunction(SBYTE *pData);
-extern BOOL loadWeaponUpgradeFunction(SBYTE *pData);
-extern BOOL loadWallFunction(SBYTE *pData);
-extern BOOL loadStructureUpgradeFunction(SBYTE *pData);
-extern BOOL loadWallDefenceUpgradeFunction(SBYTE *pData);
-extern BOOL loadRepairUpgradeFunction(SBYTE *pData);
-extern BOOL loadPowerUpgradeFunction(SBYTE *pData);
-extern BOOL loadDroidRepairUpgradeFunction(SBYTE *pData);
-extern BOOL loadDroidECMUpgradeFunction(SBYTE *pData);
-extern BOOL loadDroidBodyUpgradeFunction(SBYTE *pData);
-extern BOOL loadDroidSensorUpgradeFunction(SBYTE *pData);
-extern BOOL loadDroidConstUpgradeFunction(SBYTE *pData);
-extern BOOL loadReArmFunction(SBYTE *pData);
-extern BOOL loadReArmUpgradeFunction(SBYTE *pData);
+extern BOOL loadRepairDroidFunction(const SBYTE* pData);//, UDWORD functionType);
+extern BOOL loadPowerGenFunction(const SBYTE* pData);//, UDWORD functionType);
+extern BOOL loadResourceFunction(const SBYTE* pData);
+extern BOOL loadProduction(const SBYTE* pData);//, UDWORD functionType);
+extern BOOL loadProductionUpgradeFunction(const SBYTE* pData);//, UDWORD functionType);
+extern BOOL loadResearchFunction(const SBYTE* pData);
+extern BOOL loadResearchUpgradeFunction(const SBYTE* pData);//, UDWORD functionType);
+extern BOOL loadHQFunction(SBYTE* pData);
+extern BOOL loadWeaponUpgradeFunction(const SBYTE* pData);
+extern BOOL loadWallFunction(const SBYTE* pData);
+extern BOOL loadStructureUpgradeFunction(const SBYTE* pData);
+extern BOOL loadWallDefenceUpgradeFunction(const SBYTE* pData);
+extern BOOL loadRepairUpgradeFunction(const SBYTE* pData);
+extern BOOL loadPowerUpgradeFunction(const SBYTE* pData);
+extern BOOL loadDroidRepairUpgradeFunction(const SBYTE* pData);
+extern BOOL loadDroidECMUpgradeFunction(const SBYTE* pData);
+extern BOOL loadDroidBodyUpgradeFunction(const SBYTE* pData);
+extern BOOL loadDroidSensorUpgradeFunction(const SBYTE* pData);
+extern BOOL loadDroidConstUpgradeFunction(const SBYTE* pData);
+extern BOOL loadReArmFunction(const SBYTE* pData);
+extern BOOL loadReArmUpgradeFunction(const SBYTE* pData);
 
 //extern BOOL loadFunction(SBYTE *pData, UDWORD functionType);
 //extern BOOL loadDefensiveStructFunction(SBYTE *pData);//, UDWORD functionType);
@@ -65,34 +64,33 @@ extern BOOL loadReArmUpgradeFunction(SBYTE *pData);
 //extern BOOL loadResistanceUpgradeFunction(SBYTE *pData);//, UDWORD functionType);
 //extern BOOL loadBodyUpgradeFunction(SBYTE *pData);//, UDWORD functionType);
 
-extern void productionUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void researchUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void powerUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void reArmUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void repairFacUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void weaponUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void structureUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void wallDefenceUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void structureBodyUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
-extern void structureArmourUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
-extern void structureResistanceUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
-extern void structureProductionUpgrade(STRUCTURE *psBuilding);
-extern void structureResearchUpgrade(STRUCTURE *psBuilding);
-extern void structurePowerUpgrade(STRUCTURE *psBuilding);
-extern void structureRepairUpgrade(STRUCTURE *psBuilding);
-extern void structureSensorUpgrade(STRUCTURE *psBuilding);
-extern void structureReArmUpgrade(STRUCTURE *psBuilding);
-extern void structureECMUpgrade(STRUCTURE *psBuilding);
-extern void sensorUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void repairUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void ecmUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void constructorUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void bodyUpgrade(FUNCTION *pFunction, UBYTE player);
-extern void droidSensorUpgrade(DROID *psDroid);
-extern void droidECMUpgrade(DROID *psDroid);
-extern void droidBodyUpgrade(FUNCTION *pFunction, DROID *psDroid);
-extern void upgradeTransporterDroids(DROID *psTransporter, 
-                              void(*pUpgradeFunction)(DROID *psDroid));
+extern void productionUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void researchUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void powerUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void reArmUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void repairFacUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void weaponUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void structureUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void wallDefenceUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void structureBodyUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding);
+extern void structureArmourUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding);
+extern void structureResistanceUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding);
+extern void structureProductionUpgrade(STRUCTURE* psBuilding);
+extern void structureResearchUpgrade(STRUCTURE* psBuilding);
+extern void structurePowerUpgrade(STRUCTURE* psBuilding);
+extern void structureRepairUpgrade(const STRUCTURE* psBuilding);
+extern void structureSensorUpgrade(STRUCTURE* psBuilding);
+extern void structureReArmUpgrade(const STRUCTURE* psBuilding);
+extern void structureECMUpgrade(STRUCTURE* psBuilding);
+extern void sensorUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void repairUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void ecmUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void constructorUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void bodyUpgrade(FUNCTION* pFunction, UBYTE player);
+extern void droidSensorUpgrade(DROID* psDroid);
+extern void droidECMUpgrade(DROID* psDroid);
+extern void droidBodyUpgrade(FUNCTION* pFunction, DROID* psDroid);
+extern void upgradeTransporterDroids(const DROID* psTransporter, void (*pUpgradeFunction)(DROID* psDroid));
 
 //extern void armourUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
 //extern void repairUpgrade(FUNCTION *pFunction, STRUCTURE *psBuilding);
@@ -102,4 +100,3 @@ extern void upgradeTransporterDroids(DROID *psTransporter,
 extern BOOL FunctionShutDown();
 
 #endif //_function_h
-

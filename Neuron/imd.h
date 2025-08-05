@@ -1,7 +1,6 @@
 #ifndef _imd_
 #define _imd_
 
-
 #include "ivisdef.h"
 
 #define IMD_NAME				"IMD"
@@ -9,15 +8,10 @@
 #define IMD_VER				1
 #define PIE_VER				2
 
-
-
 #ifdef BSPIMD
 
 #define BSPPOLYID_MAXPOLYID (65534)
 #define BSPPOLYID_TERMINATE (BSPPOLYID_MAXPOLYID+1)	// This is used as a terminator
-
-#include "bspimd.h"
-#include "frame.h"
 
 #endif
 
@@ -30,7 +24,6 @@
 //*************************************************************************
 
 // polygon flags	b0..b7: col, b24..b31: anim index
-
 
 #define iV_IMD_TEX			0x00000200
 #define iV_IMD_TEXANIM		0x00004000	// iV_IMD_TEX must be set also
@@ -47,6 +40,7 @@
 #define iV_IMD_XEFFECT_WPLANE	0x4	// Sprite effect drawn in world plane ( always parallel to terrain )
 #define iV_IMD_XEFFECT_PROJECTILE	0x8	// Projectile effect.
 #define iV_IMD_BINARY	0x10		// This Pie file was loaded as binary ... when freeing up do not free the pointers ... treat as one big chunk
+
 #define iV_IMD_NOCULLSOME 0x20		// Some polys in the object are drawn without culling.
 
 #define iV_IMD_XFLAT			0x00000100
@@ -70,18 +64,17 @@
 #define iV_IMDX_ZGRID		0x00000080
 #define iV_IMDX_GRID			(iV_IMDX_XGRID | iV_IMDX_YGRID | iV_IMDX_ZGRID)
 
-
 //*************************************************************************
 
-extern BOOL iV_setImagePath(const char *path);
-extern iIMDShape *iV_IMDLoad(char *filename, iBool palkeep);
-extern iIMDShape *iV_ProcessIMD(const char**ppFileData, UBYTE *FileDataEnd, UBYTE *IMDpath, UBYTE *PCXpath,iBool palkeep);
-iIMDShape *iV_ProcessBPIE(iIMDShape *, UDWORD size);
+extern BOOL iV_setImagePath(const char* path);
+extern iIMDShape* iV_IMDLoad(const char* filename, iBool palkeep);
+extern iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep);
+iIMDShape* iV_ProcessBPIE(iIMDShape*, UDWORD size);
 
-extern iBool iV_IMDSave(char *filename, iIMDShape *s, BOOL PieIMD);
-extern void iV_IMDDebug(iIMDShape *s);
+extern iBool iV_IMDSave(char* filename, iIMDShape* s, BOOL PieIMD);
+extern void iV_IMDDebug(iIMDShape* s);
 
-extern void iV_IMDRelease(iIMDShape *s);
+extern void iV_IMDRelease(iIMDShape* s);
 
 void tpAddPIE(const char* FileName, iIMDShape* pIMD);
 
@@ -90,6 +83,5 @@ void tpAddPIE(const char* FileName, iIMDShape* pIMD);
 
 // How low do we stop looking? 
 #define DROID_VIS_LOWER	10
-
 
 #endif

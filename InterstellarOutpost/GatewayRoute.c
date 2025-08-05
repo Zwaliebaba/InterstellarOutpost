@@ -3,12 +3,6 @@
 #include "Gateway.h"
 #include "Map.h"
 
-BOOL gwrDoMessage;
-#undef DBP0
-#define DBP0( x ) \
-	if (gwrDoMessage) \
-		DBPRINTF( x )
-
 // the open list
 static GATEWAY* psOpenList;
 
@@ -151,12 +145,12 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
   SDWORD finalZone = gwGetZone(tileFX, tileFY);
   if (zone == finalZone)
   {
-    DBP1(("Route same zone\n"));
+    DBP1("Route same zone\n");
     return GWR_SAMEZONE;
   }
   if (zone == 0 || finalZone == 0)
   {
-    DBP1(("Route no zone info\n"));
+    DBP1("Route no zone info\n");
     return GWR_NOZONE;
   }
   psOpenList = NULL;
@@ -200,14 +194,14 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
   while (psOpenList != NULL)
   {
     psCurr = gwrOpenGet();
-    DBP0(("processing gateway (%d,%d)->(%d,%d)\n", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2));
+    DBP0("processing gateway (%d,%d)->(%d,%d)\n", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2);
 
     if (psCurr->zone1 == finalZone || psCurr->zone2 == finalZone || ((psCurr->flags & GWR_WATERLINK) && gwZoneInEquiv(
       psCurr->zone1, finalZone)))
     {
       // reached the target
       psRoute = psCurr;
-      DBP0(("Found route\n"));
+      DBP0("Found route\n");
       break;
     }
 
@@ -262,22 +256,22 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
         psNew->psRoute = psCurr;
         psNew->flags |= (psNew->zone1 == zone) ? GWR_ZONE1 : GWR_ZONE2;
         gwrOpenAdd(psNew);
-        DBP0(("new gateway (%d,%d)->(%d,%d) dist %d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2, psNew->dist, psNew->est
-        ));
+        DBP0("new gateway (%d,%d)->(%d,%d) dist %d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2, psNew->dist, psNew->est
+        );
       }
       else if (psNew->flags & GWR_OPEN)
       {
         // already in the open list but this is shorter
-        DBP0(("new route to open gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2,
-          currDist, psNew->dist, psNew->est));
+        DBP0("new route to open gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2,
+          currDist, psNew->dist, psNew->est);
         psNew->dist = (SWORD)currDist;
         psNew->psRoute = psCurr;
       }
       else if (psNew->flags & GWR_CLOSED)
       {
         // already in the closed list but this is shorter
-        DBP0(("new route to closed gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2,
-          currDist, psNew->dist, psNew->est));
+        DBP0("new route to closed gateway (%d,%d)->(%d,%d) dist %d->%d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2,
+          currDist, psNew->dist, psNew->est);
         psNew->dist = (SWORD)currDist;
         psNew->psRoute = psCurr;
         gwrOpenAdd(psNew);
@@ -294,44 +288,19 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
   SDWORD retval = GWR_OK;
   if (psRoute == NULL)
   {
-    DBP0(("Partial route\n"));
-    psRoute = psNearest;
-    retval = GWR_NEAREST;
-  }
+  DBP0("Partial route\n"); psRoute = psNearest; retval = GWR_NEAREST; }
 
-  // get the route in the correct order if one was found
-  // (it is currently in reverse order).
-  if (psRoute)
-  {
-    GATEWAY* psParent = NULL;
-    GATEWAY* psPrev = NULL;
-    for (psCurr = psRoute; psCurr; psCurr = psNext)
-    {
-      psNext = psCurr->psRoute;
-      if (!(psCurr->flags & GWR_WATERLINK))
-      {
-        psCurr->flags |= GWR_INROUTE;
-        for (link = 0; link < (psCurr->zone1Links + psCurr->zone2Links); link++)
-        {
-          // NB link flags are reversed because the route order is being reversed
-          if (psCurr->psLinks[link].psGateway == psPrev)
-            psCurr->psLinks[link].flags |= GWRL_CHILD;
-          else if (psCurr->psLinks[link].psGateway == psNext)
-            psCurr->psLinks[link].flags |= GWRL_PARENT;
-        }
-        psCurr->psRoute = psParent;
-        psParent = psCurr;
-      }
+      // get the route in the correct order if one was found
+      // (it is currently in reverse order).
+      if (psRoute) { GATEWAY* psParent = NULL; GATEWAY* psPrev = NULL; for (psCurr = psRoute; psCurr; psCurr = psNext) { psNext =
+      psCurr->psRoute; if (!(psCurr->flags & GWR_WATERLINK)) { psCurr->flags |= GWR_INROUTE; for (link = 0; link < (psCurr->
+        zone1Links + psCurr->zone2Links); link++) if (psCurr->psLinks[link].psGateway == psPrev) psCurr->psLinks[link].flags |=
+      GWRL_CHILD; else if (psCurr->psLinks[link].psGateway == psNext) psCurr->psLinks[link].flags |= GWRL_PARENT; psCurr->psRoute =
+      psParent; psParent = psCurr; }
 
       // NB psPrev is not quite the same as psParent as it includes water link gateways
-      psPrev = psCurr;
-    }
-    psRoute = psParent;
-
-    DBP1(("Final route:\n"));
-    for (psCurr = psRoute; psCurr; psCurr = psCurr->psRoute)
-    {
-      DBP1(("   (%d,%d)->(%d,%d) dist %d est %d\n", psCurr->x1, psCurr->y1, psCurr->x2, psCurr->y2, psCurr->dist, psCurr->est));
+      psPrev = psCurr; } psRoute = psParent; DBP1("Final route:\n"); for (psCurr = psRoute; psCurr; psCurr = psCurr->psRoute) { DBP1
+      ("   (%d,%d)->(%d,%d) dist %d est %d\n", psCurr->x1, psCurr->y1, psCurr->x2, psCurr->y2, psCurr->dist, psCurr->est);
     }
 
     *ppsRoute = psRoute;

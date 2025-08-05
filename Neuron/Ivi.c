@@ -1,6 +1,4 @@
 #include "pch.h"
-#include "ivisdef.h"
-#include "pieState.h"
 //#include "ivi.h"
 //#include "v3d.h"
 #include "rendmode.h"
@@ -10,8 +8,6 @@
 //#include "geo.h"
 #include "bug.h"
 //#include "pio.h"
-#include "piePalette.h"
-#include "pieMatrix.h"
 //#include "kyb.h"
 #include "tex.h"
 //#include "pdv.h"
@@ -26,7 +22,7 @@
 //*************************************************************************
 
 #ifdef _WIN32
-iError	_iVERROR;
+iError _iVERROR;
 #endif
 
 //*************************************************************************
@@ -51,90 +47,86 @@ void iV_Initialise(void)
 // pass in true to reset the palette too.
 void iV_Reset(int bPalReset)
 {
-	_TEX_INDEX = 0;
-	iV_ClearFonts();		// Initialise the IVIS font module.
+  _TEX_INDEX = 0;
+  iV_ClearFonts();		// Initialise the IVIS font module.
 }
-
 
 void iV_ShutDown(void)
 
 {
-
-	iV_DEBUG0("1\n");
+  iV_DEBUG0("1\n");
 
 #ifdef iV_DEBUG
 	iV_HeapLog();
 #endif
 
-	iV_DEBUG0("4\n");
+  iV_DEBUG0("4\n");
 #ifdef _WIN32
-	pie_ShutDown();
+  pie_ShutDown();
 #endif
-	iV_DEBUG0("5\n");
+  iV_DEBUG0("5\n");
 
-	#ifdef _WIN32
-	iV_VideoMemoryUnlock();
-	#endif
+#ifdef _WIN32
+  iV_VideoMemoryUnlock();
+#endif
 
-	iV_DEBUG0("6\n");
+  iV_DEBUG0("6\n");
 
-	pie_TexShutDown();
+  pie_TexShutDown();
 
-	iV_DEBUG0("7\n");
+  iV_DEBUG0("7\n");
 
-//	_iv_heap_tidy();
+  //	_iv_heap_tidy();
 
-	iV_DEBUG0("8\n");
+  iV_DEBUG0("8\n");
 
-	iV_DEBUG0("9\n");
+  iV_DEBUG0("9\n");
 
-	iV_DEBUG0("iVi[ShutDown] = successful\n");
+  iV_DEBUG0("iVi[ShutDown] = successful\n");
 }
 
 //*************************************************************************
 
-void iV_Stop(char *string, ...)
+void iV_Stop(char* string, ...)
 
 {
-	va_list argptr;
+  va_list argptr;
 
-	iV_ShutDown();
-	va_start(argptr,string);
-	vprintf(string,argptr);
-	va_end(argptr);
-	exit(0);
+  iV_ShutDown();
+  va_start(argptr, string);
+  vprintf(string, argptr);
+  va_end(argptr);
+  exit(0);
 }
 
 //*************************************************************************
 
-void iV_Abort(char *string, ...)
+void iV_Abort(char* string, ...)
 
 {
-	va_list argptr;
+  va_list argptr;
 
-	va_start(argptr,string);
-	vprintf(string,argptr);
-	va_end(argptr);
+  va_start(argptr, string);
+  vprintf(string, argptr);
+  va_end(argptr);
 }
 
 //*************************************************************************
 
 #ifndef FINALBUILD
-void iV_Error(long errorn, char *msge, ...)
+void iV_Error(const long errorn, char* msge, ...)
 {
 #ifndef PIEPSX
-	va_list argptr;
+  va_list argptr;
 
-	va_start(argptr,msge);
-	vsprintf(&_iVERROR.msge[0],msge,argptr);
-	va_end(argptr);
-	_iVERROR.n = errorn;
+  va_start(argptr, msge);
+  vsprintf(&_iVERROR.msge[0], msge, argptr);
+  va_end(argptr);
+  _iVERROR.n = errorn;
 #else
 
-	
 	// ON playstation the output the messages as a printf
-	DBPRINTF(("iV_ERROR:%s\n",msge));
+	DebugTrace("iV_ERROR:%s\n",msge));
 #endif
-
 }
 #endif

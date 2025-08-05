@@ -10,133 +10,1567 @@
 #define YY_LA_SIZE 11
 
 static unsigned int audp__la_act[] = {
- 11, 18, 11, 18, 11, 18, 11, 18, 18, 9, 18, 11, 18, 11, 18, 12,
- 18, 12, 18, 18, 13, 11, 11, 10, 10, 11, 9, 11, 11, 11, 11, 11,
- 11, 11, 11, 11, 8, 11, 11, 11, 11, 11, 11, 11, 7, 11, 11, 11,
- 11, 11, 6, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 5,
- 11, 11, 11, 11, 11, 3, 11, 11, 11, 2, 11, 11, 11, 11, 11, 11,
- 11, 4, 11, 11, 11, 1, 11, 11, 11, 11, 11, 11, 0, 11, 16, 16,
- 17, 14, 15, 0
+  11,
+  18,
+  11,
+  18,
+  11,
+  18,
+  11,
+  18,
+  18,
+  9,
+  18,
+  11,
+  18,
+  11,
+  18,
+  12,
+  18,
+  12,
+  18,
+  18,
+  13,
+  11,
+  11,
+  10,
+  10,
+  11,
+  9,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  8,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  7,
+  11,
+  11,
+  11,
+  11,
+  11,
+  6,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  5,
+  11,
+  11,
+  11,
+  11,
+  11,
+  3,
+  11,
+  11,
+  11,
+  2,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  4,
+  11,
+  11,
+  11,
+  1,
+  11,
+  11,
+  11,
+  11,
+  11,
+  11,
+  0,
+  11,
+  16,
+  16,
+  17,
+  14,
+  15,
+  0
 };
 
-static unsigned char audp__look[] = {
- 0
-};
+static unsigned char audp__look[] = {0};
 
 static int audp__final[] = {
- 0, 0, 2, 4, 6, 8, 9, 11, 13, 15, 17, 18, 19, 20, 21, 22,
- 22, 23, 24, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 38, 39,
- 40, 41, 42, 43, 44, 46, 47, 48, 49, 50, 52, 53, 54, 55, 56, 57,
- 58, 59, 60, 61, 62, 63, 65, 66, 67, 68, 69, 71, 72, 73, 75, 76,
- 77, 78, 79, 80, 81, 83, 84, 85, 87, 88, 89, 90, 91, 92, 94, 94,
- 95, 96, 97, 98, 99, 99
+  0,
+  0,
+  2,
+  4,
+  6,
+  8,
+  9,
+  11,
+  13,
+  15,
+  17,
+  18,
+  19,
+  20,
+  21,
+  22,
+  22,
+  23,
+  24,
+  26,
+  27,
+  28,
+  29,
+  30,
+  31,
+  32,
+  33,
+  34,
+  35,
+  36,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  46,
+  47,
+  48,
+  49,
+  50,
+  52,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  60,
+  61,
+  62,
+  63,
+  65,
+  66,
+  67,
+  68,
+  69,
+  71,
+  72,
+  73,
+  75,
+  76,
+  77,
+  78,
+  79,
+  80,
+  81,
+  83,
+  84,
+  85,
+  87,
+  88,
+  89,
+  90,
+  91,
+  92,
+  94,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  99
 };
 #ifndef audp__state_t
 #define audp__state_t unsigned char
 #endif
 
-static audp__state_t audp__begin[] = {
- 0, 0, 78, 78, 84, 84, 0
-};
+static audp__state_t audp__begin[] = {0, 0, 78, 78, 84, 84, 0};
 
 static audp__state_t audp__next[] = {
- 12, 12, 12, 12, 12, 12, 12, 12, 12, 9, 10, 12, 12, 9, 12, 12,
- 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12, 12,
- 9, 12, 7, 8, 12, 12, 12, 12, 12, 12, 12, 12, 12, 5, 8, 11,
- 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 12, 12, 12, 12, 12, 12,
- 12, 4, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 12, 12, 12, 12,
- 12, 3, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 2, 8, 8, 1,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 12, 12, 12, 12, 12,
- 13, 14, 14, 20, 21, 22, 25, 26, 27, 28, 29, 30, 14, 14, 31, 14,
- 14, 14, 14, 14, 14, 14, 14, 14, 14, 33, 34, 35, 32, 36, 23, 37,
- 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
- 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 24, 38, 39, 40, 14, 41,
- 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 14,
- 14, 14, 14, 14, 14, 14, 14, 14, 14, 14, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 17, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 18, 16, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 16, 16, 15, 16, 16, 16, 16, 16, 16,
- 16, 16, 16, 16, 15, 15, 15, 15, 15, 15, 15, 16, 16, 16, 16, 16,
- 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
- 16, 16, 16, 16, 16, 15, 15, 15, 15, 16, 15, 16, 16, 16, 16, 16,
- 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16, 16,
- 16, 16, 16, 16, 16, 15, 15, 15, 15, 15, 17, 15, 43, 44, 45, 48,
- 49, 50, 51, 42, 52, 15, 15, 46, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 53, 54, 55, 56, 57, 58, 59, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 47, 60, 61, 62, 15, 63, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 64, 65, 66,
- 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 81, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 79, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80,
- 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 80, 82, 83, 0
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  9,
+  10,
+  12,
+  12,
+  9,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  9,
+  12,
+  7,
+  8,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  5,
+  8,
+  11,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  4,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  12,
+  12,
+  12,
+  12,
+  12,
+  12,
+  3,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  2,
+  8,
+  8,
+  1,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  12,
+  12,
+  12,
+  12,
+  12,
+  13,
+  14,
+  14,
+  20,
+  21,
+  22,
+  25,
+  26,
+  27,
+  28,
+  29,
+  30,
+  14,
+  14,
+  31,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  33,
+  34,
+  35,
+  32,
+  36,
+  23,
+  37,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  24,
+  38,
+  39,
+  40,
+  14,
+  41,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  14,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  17,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  18,
+  16,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  16,
+  16,
+  15,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  15,
+  15,
+  15,
+  15,
+  16,
+  15,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  16,
+  15,
+  15,
+  15,
+  15,
+  15,
+  17,
+  15,
+  43,
+  44,
+  45,
+  48,
+  49,
+  50,
+  51,
+  42,
+  52,
+  15,
+  15,
+  46,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  53,
+  54,
+  55,
+  56,
+  57,
+  58,
+  59,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  47,
+  60,
+  61,
+  62,
+  15,
+  63,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  19,
+  19,
+  19,
+  19,
+  19,
+  19,
+  19,
+  19,
+  19,
+  19,
+  64,
+  65,
+  66,
+  67,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  77,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  81,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  79,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  80,
+  82,
+  83,
+  0
 };
 
 static audp__state_t audp__check[] = {
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
- 11, 8, 8, 4, 20, 21, 24, 25, 26, 27, 28, 23, 8, 8, 30, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 32, 33, 34, 30, 35, 22, 31,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 22, 37, 38, 39, 8, 40,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7,
- 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 15, 15, 3, 43, 44, 47,
- 48, 49, 50, 3, 51, 15, 15, 45, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 52, 46, 54, 55, 56, 57, 42, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 45, 59, 60, 61, 15, 62, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15,
- 15, 15, 15, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 63, 64, 65,
- 66, 67, 2, 69, 70, 1, 72, 73, 74, 75, 76, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78,
- 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 78, 79, 82, 0
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  0,
+  11,
+  8,
+  8,
+  4,
+  20,
+  21,
+  24,
+  25,
+  26,
+  27,
+  28,
+  23,
+  8,
+  8,
+  30,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  32,
+  33,
+  34,
+  30,
+  35,
+  22,
+  31,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  22,
+  37,
+  38,
+  39,
+  8,
+  40,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  7,
+  15,
+  15,
+  3,
+  43,
+  44,
+  47,
+  48,
+  49,
+  50,
+  3,
+  51,
+  15,
+  15,
+  45,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  52,
+  46,
+  54,
+  55,
+  56,
+  57,
+  42,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  45,
+  59,
+  60,
+  61,
+  15,
+  62,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  15,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  6,
+  63,
+  64,
+  65,
+  66,
+  67,
+  2,
+  69,
+  70,
+  1,
+  72,
+  73,
+  74,
+  75,
+  76,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  78,
+  79,
+  82,
+  0
 };
 
 static audp__state_t audp__default[] = {
- 85, 8, 8, 8, 8, 6, 85, 85, 85, 85, 85, 85, 85, 85, 8, 7,
- 7, 85, 8, 6, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8,
- 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 85, 85,
- 85, 85, 85, 85, 85, 0
+  85,
+  8,
+  8,
+  8,
+  8,
+  6,
+  85,
+  85,
+  85,
+  85,
+  85,
+  85,
+  85,
+  85,
+  8,
+  7,
+  7,
+  85,
+  8,
+  6,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  8,
+  85,
+  85,
+  85,
+  85,
+  85,
+  85,
+  85,
+  0
 };
 
 static int audp__base[] = {
- 0, 343, 339, 238, 53, 589, 387, 218, 95, 589, 589, 86, 589, 589, 589, 312,
- 589, 589, 589, 589, 59, 56, 107, 71, 68, 61, 67, 70, 54, 589, 72, 77,
- 71, 89, 77, 74, 589, 122, 111, 120, 108, 589, 276, 244, 241, 308, 271, 242,
- 241, 253, 237, 248, 269, 589, 270, 268, 266, 274, 589, 299, 294, 311, 299, 334,
- 346, 330, 340, 348, 589, 340, 340, 589, 353, 340, 352, 346, 342, 589, 459, 540,
- 589, 589, 578, 589, 589, 589
+  0,
+  343,
+  339,
+  238,
+  53,
+  589,
+  387,
+  218,
+  95,
+  589,
+  589,
+  86,
+  589,
+  589,
+  589,
+  312,
+  589,
+  589,
+  589,
+  589,
+  59,
+  56,
+  107,
+  71,
+  68,
+  61,
+  67,
+  70,
+  54,
+  589,
+  72,
+  77,
+  71,
+  89,
+  77,
+  74,
+  589,
+  122,
+  111,
+  120,
+  108,
+  589,
+  276,
+  244,
+  241,
+  308,
+  271,
+  242,
+  241,
+  253,
+  237,
+  248,
+  269,
+  589,
+  270,
+  268,
+  266,
+  274,
+  589,
+  299,
+  294,
+  311,
+  299,
+  334,
+  346,
+  330,
+  340,
+  348,
+  589,
+  340,
+  340,
+  589,
+  353,
+  340,
+  352,
+  346,
+  342,
+  589,
+  459,
+  540,
+  589,
+  589,
+  578,
+  589,
+  589,
+  589
 };
-
 
 /*
  * Copyright 1988, 1992 by Mortice Kern Systems Inc.  All rights reserved.
@@ -145,8 +1579,8 @@ static int audp__base[] = {
  * $Header: /u/rd/src/lex/rcs/audp_lex.c 1.57 1995/12/11 22:14:06 fredw Exp $
  *
  */
-#include <stdlib.h>
 #include <stdio.h>
+#include <stdlib.h>
 #if	__STDC__
 #define YY_ARGS(args)	args
 #else
@@ -254,14 +1688,13 @@ extern int	yt_getc YY_ARGS((void));
 #define	audp_less(n)	if ((n) < 0 || (n) > audp__end) ; \
 			else { YY_SCANNER; audp_leng = (n); YY_USER; }
 
-YY_DECL	void	audp__reset YY_ARGS((void));
+YY_DECL void audp__reset YY_ARGS((void));
 
 /* functions defined in libl.lib */
-extern	int	audp_wrap	YY_ARGS((void));
-extern	void	audp_error	YY_ARGS((char *fmt, ...));
-extern	void	audp_comment	YY_ARGS((char *term));
-extern	int	audp_mapch	YY_ARGS((int delim, int escape));
-
+extern int audp_wrap YY_ARGS((void));
+extern void audp_error YY_ARGS((char *fmt, ...));
+extern void audp_comment YY_ARGS((char *term));
+extern int audp_mapch YY_ARGS((int delim, int escape));
 
 /* Turn off a couple of warnings that the lex generated code gives */
 #pragma warning ( disable : 4102 4129 4305 )
@@ -278,22 +1711,20 @@ extern	int	audp_mapch	YY_ARGS((int delim, int escape));
 #define YYLMAX	255
 
 /* extern funcs */
-extern int	audp_parse YY_ARGS( (void) );
+extern int audp_parse YY_ARGS((void));
 
 /* global variables */
-static	BOOL	g_bParsingSubFile;
-static	FILE	*g_fpOld;
+static BOOL g_bParsingSubFile;
+static FILE* g_fpOld;
 
 /* Pointer to the input buffer */
-static UBYTE *pInputBuffer = NULL;
-static UBYTE *pEndBuffer = NULL;
+static UBYTE* pInputBuffer = NULL;
+static UBYTE* pEndBuffer = NULL;
 
-static int	audp_GetChar( void );
+static int audp_GetChar(void);
 
 #undef audp_getc
 #define audp_getc() ( pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF )
-
-
 
 #ifndef YYLMAX
 #define	YYLMAX		100		/* token and pushback buffer size */
@@ -303,9 +1734,7 @@ static int	audp_GetChar( void );
  * If %array is used (or defaulted), audp_text[] contains the token.
  * If %pointer is used, audp_text is a pointer to audp__tbuf[].
  */
-YY_DECL char	audp_text[YYLMAX+1];
-
-
+YY_DECL char audp_text[YYLMAX + 1];
 
 #ifdef	YY_DEBUG
 #undef	YY_DEBUG
@@ -341,10 +1770,10 @@ YY_DECL char	audp_text[YYLMAX+1];
 YY_DECL	FILE   *audp_in = stdin;
 YY_DECL	FILE   *audp_out = stdout;
 #else
-YY_DECL	FILE   *audp_in = (FILE *)0;
-YY_DECL	FILE   *audp_out = (FILE *)0;
+YY_DECL FILE* audp_in = 0;
+YY_DECL FILE* audp_out = 0;
 #endif
-YY_DECL	int	audp_lineno = 1;		/* line number */
+YY_DECL int audp_lineno = 1;		/* line number */
 
 /* audp__sbuf[0:audp_leng-1] contains the states corresponding to audp_text.
  * audp_text[0:audp_leng-1] contains the current token.
@@ -353,18 +1782,18 @@ YY_DECL	int	audp_lineno = 1;		/* line number */
  * audp__save contains audp_text[audp_leng], which is set to '\0'.
  * Things are different when YY_PRESERVE is defined. 
  */
-static	audp__state_t audp__sbuf [YYLMAX+1];	/* state buffer */
-static	int	audp__end = 0;		/* end of pushback */
-static	int	audp__start = 0;		/* start state */
-static	int	audp__lastc = YYNEWLINE;	/* previous char */
-YY_DECL	int	audp_leng = 0;		/* audp_text token length */
+static audp__state_t audp__sbuf[YYLMAX + 1];	/* state buffer */
+static int audp__end = 0;		/* end of pushback */
+static int audp__start = 0;		/* start state */
+static int audp__lastc = YYNEWLINE;	/* previous char */
+YY_DECL int audp_leng = 0;		/* audp_text token length */
 #ifdef YYEXIT
 static	int audp_LexFatal;
 #endif /* YYEXIT */
 
 #ifndef YY_PRESERVE	/* the efficient default push-back scheme */
 
-static	char audp__save;	/* saved audp_text[audp_leng] */
+static char audp__save;	/* saved audp_text[audp_leng] */
 
 #define	YY_USER	{ /* set up audp_text for user */ \
 		audp__save = audp_text[audp_leng]; \
@@ -394,7 +1823,6 @@ static	char *audp__push = audp__save+YYLMAX;
 	}
 
 #endif
-
 
 #ifdef LEX_WINDOWS
 
@@ -434,7 +1862,7 @@ YYDECL {
 	 */
 
 	hRes_table = LoadResource (hInst,
-		FindResource (hInst, "UD_RES_audp_LEX", "audp_LEXTBL"));
+		FindResource (hInst, "UD_RES_audp_LEX", "audp_LEXTBL");
 	
 	/*
 	 * return an error code if any
@@ -510,327 +1938,316 @@ static int win_audp_lex() {
  * with new input; otherwise old lookaside will get in your way
  * and audp_lex() will die horribly.
  */
-YYDECL {
-
+YYDECL
+{
 #endif /* LEX_WINDOWS */
 
-	register int c, i, audp_base;
-	unsigned	audp_st;	/* state */
-	int audp_fmin, audp_fmax;	/* audp__la_act indices of final states */
-	int audp_oldi, audp_oleng;	/* base i, audp_leng before look-ahead */
-	int audp_eof;		/* 1 if eof has already been read */
-
-
-
+  register int c, i, audp_base;
+  unsigned audp_st;	/* state */
+  int audp_fmin, audp_fmax;	/* audp__la_act indices of final states */
+  int audp_oldi, audp_oleng;	/* base i, audp_leng before look-ahead */
+  int audp_eof;		/* 1 if eof has already been read */
 
 #if !YY_STATIC_STDIO
-	if (audp_in == (FILE *)0)
-		audp_in = stdin;
-	if (audp_out == (FILE *)0)
-		audp_out = stdout;
+  if (audp_in == (FILE*)0)
+    audp_in = stdin;
+  if (audp_out == (FILE*)0)
+    audp_out = stdout;
 #endif
 
 #ifdef YYEXIT
 	audp_LexFatal = 0;
 #endif /* YYEXIT */
 
-	audp_eof = 0;
-	i = audp_leng;
-	YY_SCANNER;
+  audp_eof = 0;
+  i = audp_leng;
+  YY_SCANNER;
 
-  audp__again:
-	audp_leng = i;
-	/* determine previous char. */
-	if (i > 0)
-		audp__lastc = audp_text[i-1];
-	/* scan previously accepted token adjusting audp_lineno */
-	while (i > 0)
-		if (audp_text[--i] == YYNEWLINE)
-			audp_lineno++;
-	/* adjust pushback */
-	audp__end -= audp_leng;
-	if (audp__end > 0)
-		memmove(audp_text, audp_text+audp_leng, (size_t) audp__end);
-	i = 0;
+audp__again:
+  audp_leng = i;
+  /* determine previous char. */
+  if (i > 0)
+    audp__lastc = audp_text[i - 1];
+  /* scan previously accepted token adjusting audp_lineno */
+  while (i > 0)
+  {
+    if (audp_text[--i] == YYNEWLINE)
+      audp_lineno++;
+  }
+  /* adjust pushback */
+  audp__end -= audp_leng;
+  if (audp__end > 0)
+    memmove(audp_text, audp_text + audp_leng, (size_t)audp__end);
+  i = 0;
 
-  audp__contin:
-	audp_oldi = i;
+audp__contin:
+  audp_oldi = i;
 
-	/* run the state machine until it jams */
-	audp_st = audp__begin[audp__start + ((audp__lastc == YYNEWLINE) ? 1 : 0)];
-	audp__sbuf[i] = (audp__state_t) audp_st;
-	do {
-		YY_DEBUG(m_textmsg(1547, "<state %d, i = %d>\n", "I num1 num2"), audp_st, i);
-		if (i >= YYLMAX) {
-			YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
+  /* run the state machine until it jams */
+  audp_st = audp__begin[audp__start + ((audp__lastc == YYNEWLINE) ? 1 : 0)];
+  audp__sbuf[i] = (audp__state_t)audp_st;
+  do
+  {
+    YY_DEBUG(m_textmsg(1547, "<state %d, i = %d>\n", "I num1 num2"), audp_st, i);
+    if (i >= YYLMAX)
+    {
+      YY_FATAL(m_textmsg(1548, "Token buffer overflow", "E"));
 #ifdef YYEXIT
 			if (audp_LexFatal)
 				return -2;
 #endif /* YYEXIT */
-		}	/* endif */
+    }	/* endif */
 
-		/* get input char */
-		if (i < audp__end)
-			c = audp_text[i];		/* get pushback char */
-		else if (!audp_eof && (c = audp_getc()) != EOF) {
-			audp__end = i+1;
-			audp_text[i] = (char) c;
-		} else /* c == EOF */ {
-			c = EOF;		/* just to make sure... */
-			if (i == audp_oldi) {	/* no token */
-				audp_eof = 0;
-				if (audp_wrap())
-					return 0;
-				else
-					goto audp__again;
-			} else {
-				audp_eof = 1;	/* don't re-read EOF */
-				break;
-			}
-		}
-		YY_DEBUG(m_textmsg(1549, "<input %d = 0x%02x>\n", "I num hexnum"), c, c);
+    /* get input char */
+    if (i < audp__end)
+      c = audp_text[i];		/* get pushback char */
+    else if (!audp_eof && (c = audp_getc()) != EOF)
+    {
+      audp__end = i + 1;
+      audp_text[i] = (char)c;
+    }
+    else /* c == EOF */
+    {
+      c = EOF;		/* just to make sure... */
+      if (i == audp_oldi)
+      {	/* no token */
+        audp_eof = 0;
+        if (audp_wrap())
+          return 0;
+        goto audp__again;
+      }
+      audp_eof = 1;	/* don't re-read EOF */
+      break;
+    }
+    YY_DEBUG(m_textmsg(1549, "<input %d = 0x%02x>\n", "I num hexnum"), c, c);
 
-		/* look up next state */
-		while ((audp_base = audp__base[audp_st]+(unsigned char)c) > audp__nxtmax
-		    || audp__check[audp_base] != (audp__state_t) audp_st) {
-			if (audp_st == audp__endst)
-				goto audp__jammed;
-			audp_st = audp__default[audp_st];
-		}
-		audp_st = audp__next[audp_base];
-	  audp__jammed: ;
-	  audp__sbuf[++i] = (audp__state_t) audp_st;
-	} while (!(audp_st == audp__endst || YY_INTERACTIVE && audp__base[audp_st] > audp__nxtmax && audp__default[audp_st] == audp__endst));
-	YY_DEBUG(m_textmsg(1550, "<stopped %d, i = %d>\n", "I num1 num2"), audp_st, i);
-	if (audp_st != audp__endst)
-		++i;
+    /* look up next state */
+    while ((audp_base = audp__base[audp_st] + (unsigned char)c) > audp__nxtmax || audp__check[audp_base] != (audp__state_t)audp_st)
+    {
+      if (audp_st == audp__endst)
+        goto audp__jammed;
+      audp_st = audp__default[audp_st];
+    }
+    audp_st = audp__next[audp_base];
+  audp__jammed: ;
+    audp__sbuf[++i] = (audp__state_t)audp_st;
+  }
+  while (!(audp_st == audp__endst || YY_INTERACTIVE && audp__base[audp_st] > audp__nxtmax && audp__default[audp_st] == audp__endst))
+  ;
+  YY_DEBUG(m_textmsg(1550, "<stopped %d, i = %d>\n", "I num1 num2"), audp_st, i);
+  if (audp_st != audp__endst)
+    ++i;
 
-  audp__search:
-	/* search backward for a final state */
-	while (--i > audp_oldi) {
-		audp_st = audp__sbuf[i];
-		if ((audp_fmin = audp__final[audp_st]) < (audp_fmax = audp__final[audp_st+1]))
-			goto audp__found;	/* found final state(s) */
-	}
-	/* no match, default action */
-	i = audp_oldi + 1;
-	output(audp_text[audp_oldi]);
-	goto audp__again;
+audp__search:
+  /* search backward for a final state */
+  while (--i > audp_oldi)
+  {
+    audp_st = audp__sbuf[i];
+    if ((audp_fmin = audp__final[audp_st]) < (audp_fmax = audp__final[audp_st + 1]))
+      goto audp__found;	/* found final state(s) */
+  }
+  /* no match, default action */
+  i = audp_oldi + 1;
+  output(audp_text[audp_oldi]);
+  goto audp__again;
 
-  audp__found:
-	YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"), audp_st, i);
-	audp_oleng = i;		/* save length for REJECT */
-	
-	/* pushback look-ahead RHS */
-	if ((c = (int)(audp__la_act[audp_fmin]>>9) - 1) >= 0) { /* trailing context? */
-		unsigned char *bv = audp__look + c*YY_LA_SIZE;
-		static unsigned char bits [8] = {
-			1<<0, 1<<1, 1<<2, 1<<3, 1<<4, 1<<5, 1<<6, 1<<7
-		};
-		while (1) {
-			if (--i < audp_oldi) {	/* no / */
-				i = audp_oleng;
-				break;
-			}
-			audp_st = audp__sbuf[i];
-			if (bv[(unsigned)audp_st/8] & bits[(unsigned)audp_st%8])
-				break;
-		}
-	}
+audp__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"), audp_st, i);
+  audp_oleng = i;		/* save length for REJECT */
 
-	/* perform action */
-	audp_leng = i;
-	YY_USER;
-	switch (audp__la_act[audp_fmin] & 0777) {
-	case 0:
-	{	return ONESHOT;			}
-	break;
-	case 1:
-	{	return LOOP;			}
-	break;
-	case 2:
-	{	return AUDIO;			}
-	break;
-	case 3:
-	{	return ANIM3DFILE;		}
-	break;
-	case 4:
-	{	return AUDIO_MODULE;	}
-	break;
-	case 5:
-	{	return ANIM_MODULE;		}
-	break;
-	case 6:
-	{	return ANIM3DFRAMES;	}
-	break;
-	case 7:
-	{	return ANIM3DTRANS;		}
-	break;
-	case 8:
-	{	return ANIMOBJECT;		}
-	break;
-	case 9:
-	{	audp_lval.ival = atoi(audp_text);
-									return INTEGER;
-								}
-	break;
-	case 10:
-	{
-									/* skip opening quote */
-									strcpy( audp_lval.sval, audp_text+1 );
+  /* pushback look-ahead RHS */
+  if ((c = (int)(audp__la_act[audp_fmin] >> 9) - 1) >= 0)
+  { /* trailing context? */
+    unsigned char* bv = audp__look + c * YY_LA_SIZE;
+    static unsigned char bits[8] = {1 << 0, 1 << 1, 1 << 2, 1 << 3, 1 << 4, 1 << 5, 1 << 6, 1 << 7};
+    while (1)
+    {
+      if (--i < audp_oldi)
+      {	/* no / */
+        i = audp_oleng;
+        break;
+      }
+      audp_st = audp__sbuf[i];
+      if (bv[audp_st / 8] & bits[audp_st % 8])
+        break;
+    }
+  }
 
-									/* check for unterminated string */
-									if ( audp_text[audp_leng-1] != '"' )
-									{
-										sprintf( audp_lval.sval, "Unterminated string %s\n", audp_lval.sval );
-										audp_error( audp_lval.sval );
-										return (1);
-									}
+  /* perform action */
+  audp_leng = i;
+  YY_USER;
+  switch (audp__la_act[audp_fmin] & 0777)
+  {
+    case 0: { return ONESHOT; }
+    break;
+    case 1: { return LOOP; }
+    break;
+    case 2: { return AUDIO; }
+    break;
+    case 3: { return ANIM3DFILE; }
+    break;
+    case 4: { return AUDIO_MODULE; }
+    break;
+    case 5: { return ANIM_MODULE; }
+    break;
+    case 6: { return ANIM3DFRAMES; }
+    break;
+    case 7: { return ANIM3DTRANS; }
+    break;
+    case 8: { return ANIMOBJECT; }
+    break;
+    case 9:
+    {
+      audp_lval.ival = atoi(audp_text);
+      return INTEGER;
+    }
+    break;
+    case 10:
+    {
+      /* skip opening quote */
+      strcpy(audp_lval.sval, audp_text + 1);
 
-									/* set final quote in string to blank */
-									audp_lval.sval[audp_leng-2] = (char) NULL;
+      /* check for unterminated string */
+      if (audp_text[audp_leng - 1] != '"')
+      {
+        sprintf(audp_lval.sval, "Unterminated string %s\n", audp_lval.sval);
+        audp_error(audp_lval.sval);
+        return (1);
+      }
 
-									return QTEXT;
-								}
-	break;
-	case 11:
-	{	strcpy( audp_lval.sval, audp_text );
-									return TEXT;
-								}
-	break;
-	case 12:
-	;
-	break;
-	case 13:
-	{ BEGIN COMMENT; }
-	break;
-	case 14:
-	case 15:
-	{ BEGIN 0; }
-	break;
-	case 16:
-	case 17:
-	;
-	break;
-	case 18:
-	return audp_text[0];
-	break;
+      /* set final quote in string to blank */
+      audp_lval.sval[audp_leng - 2] = (char)NULL;
 
+      return QTEXT;
+    }
+    break;
+    case 11:
+    {
+      strcpy(audp_lval.sval, audp_text);
+      return TEXT;
+    }
+    break;
+    case 12: ;
+      break;
+    case 13: { BEGIN COMMENT; }
+    break;
+    case 14:
+    case 15: { BEGIN 0; }
+    break;
+    case 16:
+    case 17: ;
+      break;
+    case 18:
+      return audp_text[0];
+      break;
+  }
+  YY_SCANNER;
+  i = audp_leng;
+  goto audp__again;			/* action fell though */
 
-	}
-	YY_SCANNER;
-	i = audp_leng;
-	goto audp__again;			/* action fell though */
+audp__reject: YY_SCANNER;
+  i = audp_oleng;			/* restore original audp_text */
+  if (++audp_fmin < audp_fmax)
+    goto audp__found;		/* another final state, same length */
+  else
+    goto audp__search;		/* try shorter audp_text */
 
-  audp__reject:
-	YY_SCANNER;
-	i = audp_oleng;			/* restore original audp_text */
-	if (++audp_fmin < audp_fmax)
-		goto audp__found;		/* another final state, same length */
-	else
-		goto audp__search;		/* try shorter audp_text */
-
-  audp__more:
-	YY_SCANNER;
-	i = audp_leng;
-	if (i > 0)
-		audp__lastc = audp_text[i-1];
-	goto audp__contin;
+audp__more: YY_SCANNER;
+  i = audp_leng;
+  if (i > 0)
+    audp__lastc = audp_text[i - 1];
+  goto audp__contin;
 }
+
 /*
  * Safely switch input stream underneath LEX
  */
-typedef struct audp__save_block_tag {
-	FILE	* oldfp;
-	int	oldline;
-	int	oldend;
-	int	oldstart;
-	int	oldlastc;
-	int	oldleng;
-	char	savetext[YYLMAX+1];
-	audp__state_t	savestate[YYLMAX+1];
+typedef struct audp__save_block_tag
+{
+  FILE* oldfp;
+  int oldline;
+  int oldend;
+  int oldstart;
+  int oldlastc;
+  int oldleng;
+  char savetext[YYLMAX + 1];
+  audp__state_t savestate[YYLMAX + 1];
 } YY_SAVED;
 
-YY_SAVED *
-audp_SaveScan(fp)
-FILE * fp;
+YY_SAVED* audp_SaveScan(fp)FILE* fp;
 {
-	YY_SAVED * p;
+  YY_SAVED* p;
 
-	if ((p = (YY_SAVED *) malloc(sizeof(*p))) == NULL)
-		return p;
+  if ((p = (YY_SAVED*)malloc(sizeof(*p))) == NULL)
+    return p;
 
-	p->oldfp = audp_in;
-	p->oldline = audp_lineno;
-	p->oldend = audp__end;
-	p->oldstart = audp__start;
-	p->oldlastc = audp__lastc;
-	p->oldleng = audp_leng;
-	(void) memcpy(p->savetext, audp_text, sizeof audp_text);
-	(void) memcpy((char *) p->savestate, (char *) audp__sbuf,
-		sizeof audp__sbuf);
+  p->oldfp = audp_in;
+  p->oldline = audp_lineno;
+  p->oldend = audp__end;
+  p->oldstart = audp__start;
+  p->oldlastc = audp__lastc;
+  p->oldleng = audp_leng;
+  (void)memcpy(p->savetext, audp_text, sizeof audp_text);
+  (void)memcpy(p->savestate, audp__sbuf, sizeof audp__sbuf);
 
-	audp_in = fp;
-	audp_lineno = 1;
-	YY_INIT;
+  audp_in = fp;
+  audp_lineno = 1;
+  YY_INIT;
 
-	return p;
+  return p;
 }
+
 /*f
  * Restore previous LEX state
  */
-void
-audp_RestoreScan(p)
-YY_SAVED * p;
+void audp_RestoreScan(p)YY_SAVED* p;
 {
-	if (p == NULL)
-		return;
-	audp_in = p->oldfp;
-	audp_lineno = p->oldline;
-	audp__end = p->oldend;
-	audp__start = p->oldstart;
-	audp__lastc = p->oldlastc;
-	audp_leng = p->oldleng;
+  if (p == NULL)
+    return;
+  audp_in = p->oldfp;
+  audp_lineno = p->oldline;
+  audp__end = p->oldend;
+  audp__start = p->oldstart;
+  audp__lastc = p->oldlastc;
+  audp_leng = p->oldleng;
 
-	(void) memcpy(audp_text, p->savetext, sizeof audp_text);
-	(void) memcpy((char *) audp__sbuf, (char *) p->savestate,
-		sizeof audp__sbuf);
-	free(p);
+  (void)memcpy(audp_text, p->savetext, sizeof audp_text);
+  (void)memcpy(audp__sbuf, p->savestate, sizeof audp__sbuf);
+  free(p);
 }
+
 /*
  * User-callable re-initialization of audp_lex()
  */
-void
-audp__reset()
+void audp__reset()
 {
-	YY_INIT;
-	audp_lineno = 1;		/* line number */
+  YY_INIT;
+  audp_lineno = 1;		/* line number */
 }
 
 /* get input char with pushback */
 static int input()
 {
-	int c;
+  int c;
 #ifndef YY_PRESERVE
-	if (audp__end > audp_leng) {
-		audp__end--;
-		memmove(audp_text+audp_leng, audp_text+audp_leng+1,
-			(size_t) (audp__end-audp_leng));
-		c = audp__save;
-		YY_USER;
+  if (audp__end > audp_leng)
+  {
+    audp__end--;
+    memmove(audp_text + audp_leng, audp_text + audp_leng + 1, (size_t)(audp__end - audp_leng));
+    c = audp__save;
+    YY_USER;
 #else
 	if (audp__push < audp__save+YYLMAX) {
 		c = *audp__push++;
 #endif
-	} else
-		c = audp_getc();
-	audp__lastc = c;
-	if (c == YYNEWLINE)
-		audp_lineno++;
-	if (c == EOF) /* audp_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
-		return 0;
-	else
-		return c;
+  }
+  else
+    c = audp_getc();
+  audp__lastc = c;
+  if (c == YYNEWLINE)
+    audp_lineno++;
+  if (c == EOF) /* audp_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
+    return 0;
+  return c;
 }
 
 /*f
@@ -839,118 +2256,96 @@ static int input()
 static int unput(int c)
 {
 #ifndef YY_PRESERVE
-	if (audp__end >= YYLMAX) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		if (audp__end > audp_leng) {
-			audp_text[audp_leng] = audp__save;
-			memmove(audp_text+audp_leng+1, audp_text+audp_leng,
-				(size_t) (audp__end-audp_leng));
-			audp_text[audp_leng] = 0;
-		}
-		audp__end++;
-		audp__save = (char) c;
+  if (audp__end >= YYLMAX)
+    YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"))
+  else
+  {
+    if (audp__end > audp_leng)
+    {
+      audp_text[audp_leng] = audp__save;
+      memmove(audp_text + audp_leng + 1, audp_text + audp_leng, (size_t)(audp__end - audp_leng));
+      audp_text[audp_leng] = 0;
+    }
+    audp__end++;
+    audp__save = (char)c;
 #else
 	if (audp__push <= audp__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
+		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E");
 	} else {
 		*--audp__push = c;
 #endif
-		if (c == YYNEWLINE)
-			audp_lineno--;
-	}	/* endif */
-	return c;
+    if (c == YYNEWLINE)
+      audp_lineno--;
+  }	/* endif */
+  return c;
 }
 
-
-/***************************************************************************/
-
-BOOL
-ParseFile( char szFileName[] )
+BOOL ParseFile(char szFileName[])
 {
-	FILE	*fp;
+  FILE* fp;
 
-	/* open input file */
-	if ( (fp = fopen( szFileName, "rt" )) == NULL )
-	{
-		DBERROR( ("ParseFile: file not found\n") );
-		return FALSE;
-	}
+  /* open input file */
+  if ((fp = fopen(szFileName, "rt")) == NULL)
+  {
+    Fatal("ParseFile: file not found\n");
+    return FALSE;
+  }
 
-	/* point input to input file */
-	audp_in = fp;
+  /* point input to input file */
+  audp_in = fp;
 
-	audp_parse();
+  audp_parse();
 
-	fclose( fp );
+  fclose(fp);
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-void
-IncludeFile( char szFileName[] )
+void IncludeFile(char szFileName[])
 {
-	FILE		*fpNew;
+  FILE* fpNew;
 
-	/* open module file */
-	if ( (fpNew = fopen( szFileName, "rt" )) != NULL )
-	{
-		/* save current file pointer and switch to new */
-		g_fpOld = audp_in;
-		audp_in = fpNew;
+  /* open module file */
+  if ((fpNew = fopen(szFileName, "rt")) != NULL)
+  {
+    /* save current file pointer and switch to new */
+    g_fpOld = audp_in;
+    audp_in = fpNew;
 
-		g_bParsingSubFile = TRUE;
-	}
-	else
-	{
-		DBERROR( ("Included file %s not found\n", szFileName) );
-	}
+    g_bParsingSubFile = TRUE;
+  }
+  else
+    Fatal("Included file %s not found\n", szFileName);
 }
 
-/***************************************************************************/
-
-int
-audp_wrap( void )
+int audp_wrap(void)
 {
-	if ( g_bParsingSubFile == TRUE )
-	{
-		/* close current file and restore old file pointer */
-		fclose( audp_in );
-		audp_in = g_fpOld;
+  if (g_bParsingSubFile == TRUE)
+  {
+    /* close current file and restore old file pointer */
+    fclose(audp_in);
+    audp_in = g_fpOld;
 
-		g_bParsingSubFile = FALSE;
+    g_bParsingSubFile = FALSE;
 
-		return 0;
-	}
-	else
-	{
-		return 1;
-	}
+    return 0;
+  }
+  return 1;
 }
 
-/***************************************************************************/
 /* Set the current input buffer for the lexer */
-/***************************************************************************/
 
-void
-parserSetInputBuffer( UBYTE *pBuffer, UDWORD size )
+void parserSetInputBuffer(UBYTE* pBuffer, const UDWORD size)
 {
-	pInputBuffer = pBuffer;
-	pEndBuffer = pBuffer + size;
+  pInputBuffer = pBuffer;
+  pEndBuffer = pBuffer + size;
 
-	/* Reset the lexer in case it's been used before */
-	audp__reset();
+  /* Reset the lexer in case it's been used before */
+  audp__reset();
 }
 
-/***************************************************************************/
-
-void
-parseGetErrorData(int *pLine, char **ppText)
+void parseGetErrorData(int* pLine, char** ppText)
 {
-	*pLine  = audp_lineno;
-	*ppText = audp_text;
+  *pLine = audp_lineno;
+  *ppText = audp_text;
 }
-
-/***************************************************************************/

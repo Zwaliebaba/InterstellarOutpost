@@ -1,7 +1,6 @@
 #include "pch.h"
-#include "ivi.h"
 #include "bug.h"
-
+#include "ivi.h"
 
 #ifdef PSX
 
@@ -20,30 +19,28 @@ char dbgbuffer[MAXDBGSIZE];	// global for debugging buffer
 void _debug_create_log(void)
 
 {
-	FILE *fp;
-
-	fp = fopen(iV_DEBUG_FILE,"w");
-	if (fp)
-		fclose(fp);
+  FILE* fp = fopen(iV_DEBUG_FILE, "w");
+  if (fp)
+    fclose(fp);
 }
 
-void iV_Debug(char *string, ...)
+void iV_Debug(char* string, ...)
 
 {
 #ifndef PIEPSX
-	va_list argptr;
-	FILE *fp;
+  va_list argptr;
 
-	fp = fopen(iV_DEBUG_FILE,"a");
-	if (fp) {
-		va_start(argptr,string);
-		vfprintf(fp,string,argptr);
-		va_end(argptr);
-		fclose(fp);
-	}
+  FILE* fp = fopen(iV_DEBUG_FILE, "a");
+  if (fp)
+  {
+    va_start(argptr, string);
+    vfprintf(fp, string, argptr);
+    va_end(argptr);
+    fclose(fp);
+  }
 #else
-#ifndef NO_IV_DEBUG_PRINTF	
-	DBPRINTF(("iv_debug : %s\n",string));
+#ifndef NO_IV_DEBUG_PRINTF
+	DebugTrace("iv_debug : %s\n",string));
 #endif
 #endif
 }
@@ -52,17 +49,17 @@ void iV_DisplayLogFile(void)
 
 {
 #ifdef _WIN32
-	FILE *fp;
-	int c;
+  int c;
 
-	fp = fopen(iV_DEBUG_FILE,"r");
+  FILE* fp = fopen(iV_DEBUG_FILE, "r");
 
-	if (fp) {
-		while ((c = getc(fp)) != EOF)
-			DBPRINTF(("%c",c));
-		fclose(fp);
-	}
+  if (fp)
+  {
+    while ((c = getc(fp)) != EOF)
+      DebugTrace("%c", c);
+    fclose(fp);
+  }
 #else
-	DBPRINTF(("iv_debug output\n"));
+	DebugTrace("iv_debug output\n");
 #endif
 }

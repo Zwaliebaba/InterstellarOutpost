@@ -1,4 +1,3 @@
-/***************************************************************************/
 /*
  * Animobj.h
  *
@@ -6,32 +5,24 @@
  *
  * Gareth Jones 14/11/97
  */
-/***************************************************************************/
 
 #ifndef _ANIMOBJ_H_
 #define _ANIMOBJ_H_
 
-/***************************************************************************/
-
 #include "anim.h"
-
-/***************************************************************************/
 
 #define	ANIM_MAX_COMPONENTS		10
 
-/***************************************************************************/
 /* forward struct declarations */
 
 struct ANIM_OBJECT;
 struct COMPONENT_OBJECT;
 
-/***************************************************************************/
 /* typedefs */
 
 typedef void (*ANIMOBJDONEFUNC)(struct ANIM_OBJECT* psObj);
 typedef BOOL (*ANIMOBJDIEDTESTFUNC)(void* psParent);
 
-/***************************************************************************/
 /* struct member macros */
 
 #define	COMPONENT_ELEMENTS(pointerType)		\
@@ -52,8 +43,6 @@ typedef BOOL (*ANIMOBJDIEDTESTFUNC)(void* psParent);
 	/* this must be the last entry in this structure */		\
 	COMPONENT_OBJECT	apComponents[ANIM_MAX_COMPONENTS];
 
-/***************************************************************************/
-
 typedef struct COMPONENT_OBJECT
 {
   COMPONENT_ELEMENTS(struct COMPONENT_OBJECT)
@@ -67,8 +56,6 @@ typedef struct ANIM_OBJECT
   ANIM_OBJECT_ELEMENTS(struct ANIM_OBJECT)
 } ANIM_OBJECT;
 
-/***************************************************************************/
-
 BOOL animObj_Init(ANIMOBJDIEDTESTFUNC pDiedFunc);
 void animObj_Update(void);
 BOOL animObj_Shutdown(void);
@@ -81,10 +68,6 @@ BOOL animObj_Remove(ANIM_OBJECT** ppsObj, int iAnimID);
 ANIM_OBJECT* animObj_GetFirst(void);
 ANIM_OBJECT* animObj_GetNext(void);
 ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID);
-UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
-
-/***************************************************************************/
+UWORD animObj_GetFrame3D(const ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
 
 #endif	/* _ANIMOBJ_H_ */
-
-/***************************************************************************/

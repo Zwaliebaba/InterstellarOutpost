@@ -1,15 +1,13 @@
 #pragma once
 
 /* Basic numeric types */
-typedef unsigned	char	UBYTE;
-typedef	signed		char	SBYTE;
-typedef signed		char	STRING;
-typedef	unsigned	short	UWORD;
-typedef	signed		short	SWORD;
-typedef	unsigned	int		UDWORD;
-typedef	signed		int		SDWORD;
-
-typedef	int	BOOL;
+typedef uint8_t UBYTE;
+typedef int8_t SBYTE;
+typedef char STRING;
+typedef uint16_t UWORD;
+typedef int16_t SWORD;
+typedef uint32_t UDWORD;
+typedef int32_t SDWORD;
 
 /* Numeric size defines */
 #define UBYTE_MAX	0xff
@@ -59,7 +57,6 @@ typedef	int	BOOL;
 #define ONEINHUNDREDTHOUSAND	rand()%100000==0
 #define ONEINMILLION			rand()%1000000==0
 
-
 #define	ABSDIF(a,b) ((a)>(b) ? (a)-(b) : (b)-(a))
 #define CAT(a,b) a##b
 
@@ -74,4 +71,3 @@ typedef	int	BOOL;
 /* Break loop construct */
 
 #define FOREVER for (;;)
-

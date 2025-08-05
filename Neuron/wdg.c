@@ -1,9 +1,8 @@
 #include "pch.h"
 #include "wdg.h"
-#include "Frame.h"
+#include "Block.h"
+#include "FrameResource.h"
 #include "MultiWDG.h"
-
-#ifndef PSX_USECD
 
 #define MAX_STR (256)
 
@@ -13,35 +12,22 @@ typedef FILE DISK_FILE;
 #define DISK_Close(handle)							   fclose(handle)
 #define DISK_ReadPos(filepos,buffer,bytescount,handle) freadpos(filepos,buffer,bytescount,handle)
 
-int freadpos(UDWORD filepos,UBYTE *buffer, UDWORD bytescount, FILE *handle)
+int freadpos(const UDWORD filepos, UBYTE* buffer, const UDWORD bytescount, FILE* handle)
 {
-	fseek(handle,filepos,SEEK_SET);
-	return (fread(buffer,1,bytescount,handle));
+  fseek(handle, filepos,SEEK_SET);
+  return (fread(buffer, 1, bytescount, handle));
 }
-
-#else
-// This is for PSX CD code only 
-typedef UDWORD DISK_FILE;		// this isn't used !
-
-#define DISK_OpenFile(name)								OpenCDfile(name)
-#define DISK_ReadPos(filepos,buffer,bytecount,handle)	ReadCDdata(filepos,buffer,bytecount)	
-#define DISK_Close(handle)								CloseCDfile()
-
-#define MAX_STR (32)
-#endif
-
-
 
 /* default settings */
 
 /** external functions **/
-BOOL FILE_ProcessFile(const WRFINFO *CurrentFile, UBYTE *pRetreivedFile);
+BOOL FILE_ProcessFile(const WRFINFO* CurrentFile, UBYTE* pRetreivedFile);
 void SetLastFnameExtra(UBYTE SoftwareFlag, SBYTE TexturePage);
 
 /** external data **/
 
 /** internal functions **/
-UBYTE *FILE_Retrieve(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize);
+UBYTE* FILE_Retrieve(FILE* pFileHandle, UDWORD offsetInWDG, UDWORD filesize);
 void FILE_InvalidateCache(void);
 BOOL FILE_RestoreCache(void);
 
@@ -71,55 +57,53 @@ PRIMBUFFERCATALOG *PrimBufferCatalog=NULL;		// NULL indicates invalid data
 //static WRFINFO WRFfilesCatalog[MAXFILESINWRF];  // static area for list of files in the current wrf
 
 // change this to a pointer so that it can be set by the multi WDG
-static WDGINFO *WRFCatalog;
-static WRFINFO *WRFfilesCatalog;
+static WDGINFO* WRFCatalog;
+static WRFINFO* WRFfilesCatalog;
 #endif
 
+static UDWORD NumberOfWRFfiles = 0;
+static UDWORD LastCatalogLoadedOffset = 0;
 
-static UDWORD NumberOfWRFfiles=0;
-static UDWORD LastCatalogLoadedOffset=0;
-
-
-CACHE Cache={ NULL,0,0,FALSE };
+CACHE Cache = {NULL, 0, 0,FALSE};
 
 /** public functions **/
 
 char CurrentWDGname[MAX_STR];		// name of the current wdg
 
 // set the current WDG and it's catalogs
-void WDG_SetCurrentWDGCatalog(char *filename, UDWORD numWRF, WDGINFO *psWRFCatalog)
+void WDG_SetCurrentWDGCatalog(const char* filename, const UDWORD numWRF, WDGINFO* psWRFCatalog)
 {
-	strcpy(CurrentWDGname,filename);
-	NumberOfWRFfiles = numWRF;
-	WRFCatalog = psWRFCatalog;
+  strcpy(CurrentWDGname, filename);
+  NumberOfWRFfiles = numWRF;
+  WRFCatalog = psWRFCatalog;
 
-	// now invalidate the caches
-	LastCatalogLoadedOffset=0;
-	FILE_InvalidateCache();
+  // now invalidate the caches
+  LastCatalogLoadedOffset = 0;
+  FILE_InvalidateCache();
 }
 
 // set the current WRF file catalog
-void WDG_SetCurrentWRFFileCatalog(UDWORD catOffset, WRFINFO *psFileCatalog)
+void WDG_SetCurrentWRFFileCatalog(const UDWORD catOffset, WRFINFO* psFileCatalog)
 {
-	LastCatalogLoadedOffset = catOffset;
-	WRFfilesCatalog = psFileCatalog;
+  LastCatalogLoadedOffset = catOffset;
+  WRFfilesCatalog = psFileCatalog;
 
-	FILE_InvalidateCache();
+  FILE_InvalidateCache();
 }
 
 // get the current WDG and it's catalogs
-void WDG_GetCurrentWDGCatalog(char **ppFileName, UDWORD *pNumWRF, WDGINFO **ppsWRFCatalog)
+void WDG_GetCurrentWDGCatalog(char** ppFileName, UDWORD* pNumWRF, WDGINFO** ppsWRFCatalog)
 {
-	*ppFileName = CurrentWDGname;
-	*pNumWRF = NumberOfWRFfiles;
-	*ppsWRFCatalog = WRFCatalog;
+  *ppFileName = CurrentWDGname;
+  *pNumWRF = NumberOfWRFfiles;
+  *ppsWRFCatalog = WRFCatalog;
 }
 
 // get the current WRF file catalog
-void WDG_GetCurrentWFRFileCatalog(UDWORD *pCatOffset, WRFINFO **ppsFileCatalog)
+void WDG_GetCurrentWFRFileCatalog(UDWORD* pCatOffset, WRFINFO** ppsFileCatalog)
 {
-	*pCatOffset = LastCatalogLoadedOffset;
-	*ppsFileCatalog = WRFfilesCatalog;
+  *pCatOffset = LastCatalogLoadedOffset;
+  *ppsFileCatalog = WRFfilesCatalog;
 }
 
 /*
@@ -134,70 +118,65 @@ void WDG_GetCurrentWFRFileCatalog(UDWORD *pCatOffset, WRFINFO **ppsFileCatalog)
  *  RETURNS:
  *
  */
-BOOL WDG_SetCurrentWDG(char *filename)
+BOOL WDG_SetCurrentWDG(char* filename)
 {
-  WDG_HEADER		NewHeader;
-	WDG_HEADER_V5	HeaderV5;
-	UDWORD headersize, size;
+  WDG_HEADER NewHeader;
+  WDG_HEADER_V5 HeaderV5;
+  UDWORD headersize, size;
 
-	if (filename==NULL)
-	{
-		NumberOfWRFfiles=0;
-		CurrentWDGname[0]=0;
-		return TRUE;
-	}
-	DISK_FILE* pFileHandle = DISK_OpenFile(filename);	// tries to open the WDG on the HD (pc) or CD  (psx)
-	if (pFileHandle==NULL)
-	{
-		DBPRINTF(("WDG_SetCurrentWDG unable to open %s\n",filename));
-		return FALSE;	
-	}
+  if (filename == NULL)
+  {
+    NumberOfWRFfiles = 0;
+    CurrentWDGname[0] = 0;
+    return TRUE;
+  }
+  DISK_FILE* pFileHandle = DISK_OpenFile(filename);	// tries to open the WDG on the HD (pc) or CD  (psx)
+  if (pFileHandle == NULL)
+  {
+    DebugTrace("WDG_SetCurrentWDG unable to open %s\n", filename);
+    return FALSE;
+  }
 
-	// okay, the file exsists (because we succsesfully opened it), now read in the WDG header
-	UDWORD BytesRead = DISK_ReadPos(0, (UBYTE *)&NewHeader, sizeof(WDG_HEADER), pFileHandle);
-	if (BytesRead!=sizeof(WDG_HEADER))
-	{
-		DBPRINTF(("WDG_SetCurrentWDG unable to read from %s\n",filename));
-		DISK_Close(pFileHandle);  
-		return FALSE;	
-	}
-	
-	// right, we read in the header now check the values to make sure its okay
-	if (NewHeader.WDGid[0]!='W' ||
-		NewHeader.WDGid[1]!='D' ||
-		NewHeader.WDGid[2]!='G')
-	{
-		DBPRINTF(("WDG_SetCurrentWDG bad type of wdg file - %s\n",filename));
-		DISK_Close(pFileHandle);  
-		return FALSE;	
-	}
+  // okay, the file exsists (because we succsesfully opened it), now read in the WDG header
+  UDWORD BytesRead = DISK_ReadPos(0, (UBYTE *)&NewHeader, sizeof(WDG_HEADER), pFileHandle);
+  if (BytesRead != sizeof(WDG_HEADER))
+  {
+    DebugTrace("WDG_SetCurrentWDG unable to read from %s\n", filename);
+    DISK_Close(pFileHandle);
+    return FALSE;
+  }
 
-	NumberOfWRFfiles=NewHeader.NumWRFFiles;
+  // right, we read in the header now check the values to make sure its okay
+  if (NewHeader.WDGid[0] != 'W' || NewHeader.WDGid[1] != 'D' || NewHeader.WDGid[2] != 'G')
+  {
+    DebugTrace("WDG_SetCurrentWDG bad type of wdg file - %s\n", filename);
+    DISK_Close(pFileHandle);
+    return FALSE;
+  }
 
-	if (NewHeader.WDGid[3]=='5')
-	{
-		// got new format WDG file
-		BytesRead=DISK_ReadPos(0,(UBYTE *)&HeaderV5,sizeof(WDG_HEADER_V5),pFileHandle);
-		if (BytesRead!=sizeof(WDG_HEADER_V5))
-		{
-			DBPRINTF(("WDG_SetCurrentWDG unable to read from %s\n",filename));
-			DISK_Close(pFileHandle);  
-			return FALSE;	
-		}
+  NumberOfWRFfiles = NewHeader.NumWRFFiles;
 
-		headersize = sizeof(WDG_HEADER_V5) + HeaderV5.numDep * sizeof(WDG_DEP);
-	}
-	else
-	{
-		headersize = sizeof(WDG_HEADER);
-	}
+  if (NewHeader.WDGid[3] == '5')
+  {
+    // got new format WDG file
+    BytesRead = DISK_ReadPos(0, (UBYTE *)&HeaderV5, sizeof(WDG_HEADER_V5), pFileHandle);
+    if (BytesRead != sizeof(WDG_HEADER_V5))
+    {
+      DebugTrace("WDG_SetCurrentWDG unable to read from %s\n", filename);
+      DISK_Close(pFileHandle);
+      return FALSE;
+    }
 
-	assert(NumberOfWRFfiles<=MAXWRFINWDG);	// make sure that we don't have too many wrf's
+    headersize = sizeof(WDG_HEADER_V5) + HeaderV5.numDep * sizeof(WDG_DEP);
+  }
+  else
+    headersize = sizeof(WDG_HEADER);
 
+  assert(NumberOfWRFfiles<=MAXWRFINWDG);	// make sure that we don't have too many wrf's
 
-//	prnt(1,"Setcurrentwdg\n",0,0);
+  //	prnt(1,"Setcurrentwdg\n",0,0);
 
-	// now we read in the catalog of all the WRF files in this WDG
+  // now we read in the catalog of all the WRF files in this WDG
 #ifdef PRIMCATALOG
 	assert(PrimBufferCatalog);	// make sure the cache is valid
 
@@ -207,28 +186,25 @@ BOOL WDG_SetCurrentWDG(char *filename)
 
 	BytesRead=DISK_ReadPos(headersize,PrimBufferCatalog->primWRFCatalog,sizeof(WDGINFO)*NumberOfWRFfiles,pFileHandle);
 #else
-	BytesRead=DISK_ReadPos(headersize,(UBYTE *)WRFCatalog,sizeof(WDGINFO)*NumberOfWRFfiles,pFileHandle);
+  BytesRead = DISK_ReadPos(headersize, (UBYTE *)WRFCatalog, sizeof(WDGINFO)*NumberOfWRFfiles, pFileHandle);
 #endif
-	size = sizeof(WDGINFO)*NumberOfWRFfiles;
-	if (BytesRead!=size)
-	{
-		DBPRINTF(("WDG_SetCurrentWDG unable to read from %s\n",filename));
-		DISK_Close(pFileHandle);  
-		return FALSE;	
-	}
-	DISK_Close(pFileHandle);  
-	strcpy(CurrentWDGname,filename);
+  size = sizeof(WDGINFO) * NumberOfWRFfiles;
+  if (BytesRead != size)
+  {
+    DebugTrace("WDG_SetCurrentWDG unable to read from %s\n", filename);
+    DISK_Close(pFileHandle);
+    return FALSE;
+  }
+  DISK_Close(pFileHandle);
+  strcpy(CurrentWDGname, filename);
 
-
-	return TRUE;
+  return TRUE;
 }
 
-
-
-static BOOL CheckCurrentWDGforWRF(char *wrfname,WDGINFO ** WRFentry)
+static BOOL CheckCurrentWDGforWRF(const char* wrfname, WDGINFO** WRFentry)
 {
-	BOOL		FoundWRF;
-	WDGINFO		*CurrentWRF;	// Pointer to the current WRF file in the WDG
+  BOOL FoundWRF;
+  WDGINFO* CurrentWRF;	// Pointer to the current WRF file in the WDG
 
   UDWORD WRFHash = HashStringIgnoreCase(wrfname);
 
@@ -238,43 +214,40 @@ static BOOL CheckCurrentWDGforWRF(char *wrfname,WDGINFO ** WRFentry)
 	assert(PrimBufferCatalog->Check2==CHECK2);
 	CurrentWRF=PrimBufferCatalog->primWRFCatalog;
 #else
-	CurrentWRF=WRFCatalog;	
+  CurrentWRF = WRFCatalog;
 #endif
 
-	FoundWRF=FALSE;
+  FoundWRF = FALSE;
 
+  for (UDWORD WRF = 0; WRF < NumberOfWRFfiles; WRF++)
+  {
+    //		char t[256];
+    //		sprintf(t,"wrf %d) %s %x - %x\n",WRF,wrfname,WRFHash,CurrentWRF->WRFname);
+    //		prnt(1,t,0,0);
 
-	for (UDWORD WRF = 0;WRF<NumberOfWRFfiles;WRF++)
-	{
-//		char t[256];
-//		sprintf(t,"wrf %d) %s %x - %x\n",WRF,wrfname,WRFHash,CurrentWRF->WRFname);
-//		prnt(1,t,0,0);
-
-		if (WRFHash==CurrentWRF->WRFname)		// match the hash
-		{
-			FoundWRF=TRUE;
-			*WRFentry=CurrentWRF;
-			break;
-		}
-		CurrentWRF++;
-	}
-	return FoundWRF;
+    if (WRFHash == CurrentWRF->WRFname)		// match the hash
+    {
+      FoundWRF = TRUE;
+      *WRFentry = CurrentWRF;
+      break;
+    }
+    CurrentWRF++;
+  }
+  return FoundWRF;
 }
 
-BOOL LoadWRFCatalog(WDGINFO *CurrentWRF, FILE *pFileHandle)
+BOOL LoadWRFCatalog(WDGINFO* CurrentWRF, FILE* pFileHandle)
 {
-	UDWORD BytesRead;
+  UDWORD BytesRead;
 
+  //	UBYTE string[64];
+  //	sprintf(string,"loadwrf [%x]\n",CurrentWRF->offset);
+  // now load the directory of the wrf
 
-//	UBYTE string[64];
-//	sprintf(string,"loadwrf [%x]\n",CurrentWRF->offset);
-	// now load the directory of the wrf
+  //	prnt(1,string,0,0);
 
-//	prnt(1,string,0,0);
-
-	// okay, the file exsists (because we succsesfully opened it), now read in the WDG header
-	// CurrentWRF->filecount		// contains the number of files in the WRF
-
+  // okay, the file exsists (because we succsesfully opened it), now read in the WDG header
+  // CurrentWRF->filecount		// contains the number of files in the WRF
 
 #ifdef PRIMCATALOG
 	assert(PrimBufferCatalog);	// make sure the cache is valid
@@ -284,24 +257,22 @@ BOOL LoadWRFCatalog(WDGINFO *CurrentWRF, FILE *pFileHandle)
 	BytesRead=DISK_ReadPos(CurrentWRF->offset,PrimBufferCatalog->primWRFfilesCatalog,sizeof(WRFINFO)*CurrentWRF->filecount,pFileHandle);
 #else
 
-// only reload when needed
-// what the hell it's the PC so do it all the time ...
-//	if (LastCatalogLoadedOffset!=CurrentWRF->offset)
-	{
-
-		BytesRead=DISK_ReadPos(CurrentWRF->offset,(UBYTE *)WRFfilesCatalog,sizeof(WRFINFO)*CurrentWRF->filecount,pFileHandle);
-		if (BytesRead!=sizeof(WRFINFO)*CurrentWRF->filecount)
-		{
-			DBPRINTF(("WDG_ProcessWRF unable to read from %s\n",CurrentWDGname));
-			return FALSE;	
-		}
-		LastCatalogLoadedOffset=CurrentWRF->offset;
-	}
+  // only reload when needed
+  // what the hell it's the PC so do it all the time ...
+  //	if (LastCatalogLoadedOffset!=CurrentWRF->offset)
+  {
+    BytesRead = DISK_ReadPos(CurrentWRF->offset, (UBYTE *)WRFfilesCatalog, sizeof(WRFINFO)*CurrentWRF->filecount, pFileHandle);
+    if (BytesRead != sizeof(WRFINFO) * CurrentWRF->filecount)
+    {
+      DebugTrace("WDG_ProcessWRF unable to read from %s\n", CurrentWDGname);
+      return FALSE;
+    }
+    LastCatalogLoadedOffset = CurrentWRF->offset;
+  }
 #endif
 
-	return TRUE;
+  return TRUE;
 }
-
 
 #define MAXSKIPAMOUNT (2048)	// largest amount of file to skip by reading
 
@@ -323,66 +294,56 @@ BOOL LoadWRFCatalog(WDGINFO *CurrentWRF, FILE *pFileHandle)
 
 // It means that we don't want the files in each wrf to be spaced out on a 2048 byte boundary  ... needs fixing in MAKEWDG
 
-
-
-
 /*
 
 						
 
 */
 
-
-BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
+BOOL WDG_ProcessWRF(const char* WRFname, BOOL UseDataFromWDG)
 {
   // Pointer to the current WRF file in the WDG
-//	BOOL FoundWRF;			// Have we had a match for the WRF
-	BOOL CatalogLoadedOK;
-	FILE *pFileHandle;
-	WRFINFO	*CurrentFile;  //=WRFfilesCatalog;
+  //	BOOL FoundWRF;			// Have we had a match for the WRF
+  BOOL CatalogLoadedOK;
+  FILE* pFileHandle;
+  WRFINFO* CurrentFile;  //=WRFfilesCatalog;
   UDWORD CurrentWRF_HeaderSize;
-	char wrfentryname[32];
-	WDG_FINDWRF	sFindWRF;
+  char wrfentryname[32];
+  WDG_FINDWRF sFindWRF;
 
+  // THIS WORKS !!!!!!
+  //	prnt(1,"hello\n",0,0);
+  //	prnt(1,WRFname,0,0);
 
-// THIS WORKS !!!!!!
-//	prnt(1,"hello\n",0,0);
-//	prnt(1,WRFname,0,0);
+  // First check that we have a valid WDG open
+  if (NumberOfWRFfiles == 0)		// = indicates that we have not initialisied a WDG
+    return FALSE;
 
-	// First check that we have a valid WDG open
-	if (NumberOfWRFfiles==0)		// = indicates that we have not initialisied a WDG
-	{
-		return FALSE;
-	}
+  // remove any preceeded directory stuff
+  UDWORD pos = strlen(WRFname);
+  while (pos > 0)
+  {
+    if (WRFname[pos] == '\\')
+    {
+      pos++;		// we need to skip the "\"
+      break;
+    }
 
-	// remove any preceeded directory stuff
-	UDWORD pos = strlen(WRFname);
-	while (pos>0)
-	{
-		if (WRFname[pos]=='\\')
-		{
-			pos++;		// we need to skip the "\"
-			break;
-		}
+    pos--;
+  }
+  strcpy(wrfentryname, &WRFname[pos]);
 
-		pos--;
-	}
-	strcpy(wrfentryname,&WRFname[pos]);
+  // Make sure the correct WDG is loaded
+  memset(&sFindWRF, 0, sizeof(WDG_FINDWRF));
+  if (!wdgFindFirstWRF(HashStringIgnoreCase(wrfentryname), &sFindWRF))
+    return FALSE;
+  wdgSetCurrentWDGFromFind(&sFindWRF);
+  WDGINFO* CurrentWRF = WRFCatalog + sFindWRF.currWRFIndex;
 
-
-	// Make sure the correct WDG is loaded
-	memset(&sFindWRF, 0, sizeof(WDG_FINDWRF));
-	if (!wdgFindFirstWRF(HashStringIgnoreCase(wrfentryname), &sFindWRF))
-	{
-		return FALSE;
-	}
-	wdgSetCurrentWDGFromFind(&sFindWRF);
-	WDGINFO* CurrentWRF = WRFCatalog + sFindWRF.currWRFIndex;
-
-	// if the cache has become invalid then reload it
-	//
-	// The cache also holds the wrf/wdg catalog infomation ... this needs to be reloaded before we can continue to load a wrf
-//	prnt(1,"CHECK\n",0,0);
+  // if the cache has become invalid then reload it
+  //
+  // The cache also holds the wrf/wdg catalog infomation ... this needs to be reloaded before we can continue to load a wrf
+  //	prnt(1,"CHECK\n",0,0);
 
 #ifdef PRIMCATALOG			// if not primcatalog we always must restore
 	if ( FILE_IsCatalogValid()==FALSE)
@@ -392,42 +353,40 @@ BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 	}
 #endif
 
+  // now check that the requested wrf is in the current wdg
+  /*	FoundWRF=CheckCurrentWDGforWRF(wrfentryname,&CurrentWRF);
+    // If the wrf is not in the wdg lets shout and scream and moan about it...
+    if (FoundWRF==FALSE)
+    {
+  //#ifdef PSX
+  //		char t[32];
+  //		sprintf(t,"bad wrf %s\n",wrfentryname);
+  //		prnt(1,t,0,0);
+  //#endif
+  
+  
+       DebugTrace("Unable to find %s in WDG\n",wrfentryname));
+      return FALSE;//error			UseDataFromWDG=FALSE;
+    }*/
 
-// now check that the requested wrf is in the current wdg
-/*	FoundWRF=CheckCurrentWDGforWRF(wrfentryname,&CurrentWRF);
-	// If the wrf is not in the wdg lets shout and scream and moan about it...
-	if (FoundWRF==FALSE)
-	{
-//#ifdef PSX
-//		char t[32];
-//		sprintf(t,"bad wrf %s\n",wrfentryname);
-//		prnt(1,t,0,0);
-//#endif
+  pFileHandle = DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
+  if (pFileHandle == NULL)
+  {
+    DebugTrace("WDG_ProcessWRF unable to open %s\n", CurrentWDGname);
+    return FALSE;
+  }
 
+  CatalogLoadedOK = LoadWRFCatalog(CurrentWRF, pFileHandle);
+  if (CatalogLoadedOK == FALSE)
+  {
+    DISK_Close(pFileHandle);
+    return FALSE;			// error ... problem loading WRF catalog
+  }
 
- 		DBPRINTF(("Unable to find %s in WDG\n",wrfentryname));
-		return FALSE;//error			UseDataFromWDG=FALSE;
-	}*/
+  // This is the size of the WRF headers the data starts directly after this
+  CurrentWRF_HeaderSize = (sizeof(WRFINFO) * CurrentWRF->filecount);
 
-	pFileHandle=DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
-	if (pFileHandle==NULL)
-	{
-		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
-		return FALSE;	
-	}
-
-	CatalogLoadedOK=LoadWRFCatalog(CurrentWRF,pFileHandle);
-	if (CatalogLoadedOK==FALSE)
-	{
-		DISK_Close(pFileHandle);
-		return FALSE;			// error ... problem loading WRF catalog
-	}
-
-
-	// This is the size of the WRF headers the data starts directly after this
-	CurrentWRF_HeaderSize=(sizeof(WRFINFO)*CurrentWRF->filecount);
-
-	// now we need to process each file in the wrf and call routines in data.c for each one
+  // now we need to process each file in the wrf and call routines in data.c for each one
 
 #ifdef PRIMCATALOG
 	assert(PrimBufferCatalog);	// make sure the cache is valid
@@ -435,25 +394,25 @@ BOOL WDG_ProcessWRF(char *WRFname,BOOL UseDataFromWDG )
 	assert(PrimBufferCatalog->Check2==CHECK2);
 	CurrentFile=PrimBufferCatalog->primWRFfilesCatalog;
 #else
-	CurrentFile=WRFfilesCatalog;
+  CurrentFile = WRFfilesCatalog;
 #endif
-/*
-	We don't want any of this disk_ bollox within this loop 
+  /*
+    We don't want any of this disk_ bollox within this loop 
+  
+      - we need to support the disk cache if it exists 
+  
+      .. this way we can load up the entire WDG if we have the memory for it
+  
+  
+    what about being able to retreive a range within a file 
+  
+  
+  */
+  for (UDWORD File = 0; File < CurrentWRF->filecount; File++)
+  {
+    UDWORD FileOffset;
 
-		- we need to support the disk cache if it exists 
-
-		.. this way we can load up the entire WDG if we have the memory for it
-
-
-	what about being able to retreive a range within a file 
-
-
-*/
-	for (UDWORD File = 0;File<CurrentWRF->filecount;File++)
-	{
-		UDWORD FileOffset;
-
-		UBYTE *pRetreivedFile;
+    UBYTE* pRetreivedFile;
 
 #ifdef PSX
 extern UDWORD MouseIn2;
@@ -463,78 +422,56 @@ extern UDWORD MouseIn2;
 		zrintf("file =%d",File);
 	}
 #endif
-		CurrentFile = WRFfilesCatalog + File;
+    CurrentFile = WRFfilesCatalog + File;
 
-		if (CurrentFile->offset == UDWORD_MAX)
-		{
-			if (!wdgGetFileFromOtherWDG(CurrentWRF->WRFname, CurrentFile->type, CurrentFile->name,
-							&CurrentFile, &pRetreivedFile))
-			{
-				return FALSE;
-			}
-		}
-		else
-		{
-			// file is in this WDG - load normally
-			FileOffset=CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
+    if (CurrentFile->offset == UDWORD_MAX)
+    {
+      if (!wdgGetFileFromOtherWDG(CurrentWRF->WRFname, CurrentFile->type, CurrentFile->name, &CurrentFile, &pRetreivedFile))
+        return FALSE;
+    }
+    else
+    {
+      // file is in this WDG - load normally
+      FileOffset = CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
 
-			pRetreivedFile=FILE_Retrieve(pFileHandle,FileOffset,CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
-		}
+      pRetreivedFile =
+        FILE_Retrieve(pFileHandle, FileOffset,
+                      CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
+    }
 
-//		DBPRINTF(("%d) %p\n",File,pRetreivedFile));
+    SetLastFnameExtra(CurrentFile->SoftwareFlag, CurrentFile->TexturePage);
 
-//		{
-//			char t[32];
-//			sprintf(t,"%d) %p\n",File,pRetreivedFile);
-//			prnt(1,t,0,0);
-//		}
+    // John has written this function in frameresource.c
+    SetLastHashName(CurrentFile->name);		// set the hashed name up so that the script stuff will work
 
+    if (FILE_ProcessFile(CurrentFile, pRetreivedFile) == FALSE)
+      return FALSE;
 
-		SetLastFnameExtra(CurrentFile->SoftwareFlag, CurrentFile->TexturePage);
-
-		// John has written this function in frameresource.c
-		SetLastHashName(CurrentFile->name);		// set the hashed name up so that the script stuff will work
-
-									
-		if (FILE_ProcessFile(CurrentFile,pRetreivedFile)==FALSE) return FALSE;
-
-
-		resDoResLoadCallback();		// do callback.
-
-	}
-	DISK_Close(pFileHandle);
-	return TRUE;
+    resDoResLoadCallback();		// do callback.
+  }
+  DISK_Close(pFileHandle);
+  return TRUE;
 }
-
-
 
 // These functions should be checking the games system registry options
 // so that we can selectively turn on or  off the loading from WRFs & WDGs
-BOOL WDG_AllowWRFs(void)
-{
-	return TRUE;
-}
+BOOL WDG_AllowWRFs(void) { return TRUE; }
 
-
-BOOL WDG_AllowWDGs(void)
-{
-	return TRUE;
-}
-
+BOOL WDG_AllowWDGs(void) { return TRUE; }
 
 /** private functions **/
 BOOL FILE_ShutdownCache(void)
 {
-	if (Cache.pBufferStart!=NULL)
-	{
-		if (Cache.IsCacheDataMalloced==TRUE)
-		{
-			Cache.IsCacheDataValid=FALSE;
-			FREE(Cache.pBufferStart);
-			Cache.pBufferStart=NULL;
-		}
-		Cache.IsCacheDataMalloced=FALSE;
-	}
+  if (Cache.pBufferStart != NULL)
+  {
+    if (Cache.IsCacheDataMalloced == TRUE)
+    {
+      Cache.IsCacheDataValid = FALSE;
+      FREE(Cache.pBufferStart);
+      Cache.pBufferStart = NULL;
+    }
+    Cache.IsCacheDataMalloced = FALSE;
+  }
 #if defined(_WIN32) && defined(PRIMCATALOG)
 
 	if (PrimBufferCatalog)
@@ -545,39 +482,35 @@ BOOL FILE_ShutdownCache(void)
 
 #endif
 
-	return TRUE;
+  return TRUE;
 }
-
-
-
 
 //static UDWORD CacheInvalidCounter=0;
 
 // Call this when you are zapping the primative buffer mem. so that next time it tries to load from a wdg it reloads the cache.
 void FILE_InvalidateCache(void)
 {
-//	prnt(1,"cache invalidated1!\n",0,0);
-//	DBPRINTF(("Cache invalidated !!!"));
-//	{
-//		UBYTE buf[32];
-//		sprintf(buf,"cache invalid\n");
-//#ifdef PSX
-//		prnt(1,buf,0,0);
-//#endif
-//	}
-	Cache.IsCacheDataValid=FALSE;	// This is the actual data in the cache 
+  //	prnt(1,"cache invalidated1!\n",0,0);
+  //	DebugTrace("Cache invalidated !!!");
+  //	{
+  //		UBYTE buf[32];
+  //		sprintf(buf,"cache invalid\n");
+  //#ifdef PSX
+  //		prnt(1,buf,0,0);
+  //#endif
+  //	}
+  Cache.IsCacheDataValid = FALSE;	// This is the actual data in the cache 
 #ifdef PRIMCATALOG
 	PrimBufferCatalog=NULL;			// invalidate the wrf/wdg catalogs in the primative buffer
 #endif
 }
 
-void FILE_SetupCache(UBYTE *CacheStart, UDWORD CacheSize)
+void FILE_SetupCache(UBYTE* CacheStart, const UDWORD CacheSize)
 {
-
-DBPRINTF(("\n\n\n\n\n\n\n%dv =  cache size\n\n\n\n\n\n",CacheSize));
-	Cache.pBufferStart=CacheStart;
-	Cache.BufferSize=CacheSize;
-	FILE_InvalidateCache();		// setup everything up as invalid
+  DebugTrace("\n\n\n\n\n\n\n%dv =  cache size\n\n\n\n\n\n", CacheSize);
+  Cache.pBufferStart = CacheStart;
+  Cache.BufferSize = CacheSize;
+  FILE_InvalidateCache();		// setup everything up as invalid
 }
 
 BOOL FILE_IsCatalogValid(void)
@@ -598,40 +531,39 @@ BOOL FILE_IsCatalogValid(void)
 //#endif
 	return FALSE;
 #else
-	return TRUE;
+  return TRUE;
 #endif
 }
-
 
 // restore the cache to the state it was before it was invalidated
 BOOL FILE_RestoreCache(void)
 {
-	FILE_InitialiseCache(0);
+  FILE_InitialiseCache(0);
 #ifdef PRIMCATALOG
 	WDG_SetCurrentWDG(CurrentWDGname);
 #endif
 
-	return TRUE;
+  return TRUE;
 }
 
 BOOL FILE_InitialiseCache(SDWORD CacheSize)
 {
-	UBYTE *CacheBuffer;
+  UBYTE* CacheBuffer;
 
-	if (CacheSize == 0 && Cache.IsCacheDataMalloced)
-	{
-		Cache.OffsetInWDG=0;
-		Cache.IsCacheDataValid=FALSE;	// data not yet loaded
-
-		return TRUE;
-	}
-
-  if (CacheSize==0)
+  if (CacheSize == 0 && Cache.IsCacheDataMalloced)
   {
-    UBYTE *CacheStart = 0;
+    Cache.OffsetInWDG = 0;
+    Cache.IsCacheDataValid = FALSE;	// data not yet loaded
+
+    return TRUE;
+  }
+
+  if (CacheSize == 0)
+  {
+    UBYTE* CacheStart = 0;
     UDWORD CacheSize = 0;
 
-    Cache.IsCacheDataMalloced=FALSE;
+    Cache.IsCacheDataMalloced = FALSE;
 
     // if we are loading the catalog data from the primative buffer add in the size and setup the pointers now
 #ifdef	PRIMCATALOG
@@ -648,16 +580,16 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
 		
 		assert(CacheSize>0);
 						
-		DBPRINTF(("Catalog address = %p\n",PrimBufferCatalog));
+		DebugTrace("Catalog address = %p\n",PrimBufferCatalog));
 #endif
 
-    DBPRINTF(("\n\n\n\n\n\n\nold cache = %d\n\n\n\n",Cache.BufferSize));
-    DBPRINTF(("adjusted to %p size=%d\n",CacheStart,CacheSize));
+    DebugTrace("\n\n\n\n\n\n\nold cache = %d\n\n\n\n", Cache.BufferSize);
+    DebugTrace("adjusted to %p size=%d\n", CacheStart, CacheSize);
 
-    Cache.pBufferStart=CacheStart;
-    Cache.BufferSize=CacheSize;
-    Cache.OffsetInWDG=0;
-    Cache.IsCacheDataValid=FALSE;	// data not yet loaded
+    Cache.pBufferStart = CacheStart;
+    Cache.BufferSize = CacheSize;
+    Cache.OffsetInWDG = 0;
+    Cache.IsCacheDataValid = FALSE;	// data not yet loaded
 
     return TRUE;
   }
@@ -673,152 +605,129 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
 			
 	}
 #endif
-	CacheBuffer=MALLOC(CacheSize);
-	if (CacheBuffer==NULL)
-	{
-		DBPRINTF(("No memory for the file cache ... !\n"));
-		blockUnsuspendUsage();
-		return FALSE;
-	}
+  CacheBuffer = MALLOC(CacheSize);
+  if (CacheBuffer == NULL)
+  {
+    DebugTrace("No memory for the file cache ... !\n");
+    blockUnsuspendUsage();
+    return FALSE;
+  }
 
-	Cache.pBufferStart=CacheBuffer;
-	Cache.BufferSize=CacheSize;
-	Cache.OffsetInWDG=0;
-	Cache.IsCacheDataValid=FALSE;	// data not yet loaded
-	Cache.IsCacheDataMalloced=TRUE;
-	
-	blockUnsuspendUsage();
+  Cache.pBufferStart = CacheBuffer;
+  Cache.BufferSize = CacheSize;
+  Cache.OffsetInWDG = 0;
+  Cache.IsCacheDataValid = FALSE;	// data not yet loaded
+  Cache.IsCacheDataMalloced = TRUE;
 
-	return TRUE;
+  blockUnsuspendUsage();
+
+  return TRUE;
 }
 
-
-static SDWORD DataPendingSize=0;
+static SDWORD DataPendingSize = 0;
 static UDWORD DataPendingOffset;
 
-SDWORD FILE_AmountPending(void)
-{
-	return DataPendingSize;
-}
+SDWORD FILE_AmountPending(void) { return DataPendingSize; }
 
 // Get a pointer to a file in the cache ... if its not in the cache then fill up the cache
-UBYTE *FILE_Retrieve(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
+UBYTE* FILE_Retrieve(FILE* pFileHandle, const UDWORD offsetInWDG, const UDWORD filesize)
 {
   // Check to see if the file we want is in the cache 
 
-//DBPRINTF(("\n\n\n\n\n\n\nfile_ret  - cache size = %d\n\n\n\n\n\n\n\n",Cache.BufferSize));
+  //DebugTrace("\n\n\n\n\n\n\nfile_ret  - cache size = %d\n\n\n\n\n\n\n\n",Cache.BufferSize));
 
-	if (Cache.pBufferStart!=NULL)
-	{
-		if (Cache.IsCacheDataValid==TRUE)
-		{
-			if (Cache.OffsetInWDG<offsetInWDG)	// is the requested data after the start of the cache area ?
-			{
-				if (offsetInWDG+filesize <= Cache.OffsetInWDG+Cache.BufferSize)	// is the end of the data before the end of the cache
-				{
-					// if it is then just return the pointer in the cache
-					return (Cache.pBufferStart + (offsetInWDG-Cache.OffsetInWDG));	// return cache pointer
-				}
-			}
-		}
-		
+  if (Cache.pBufferStart != NULL)
+  {
+    if (Cache.IsCacheDataValid == TRUE)
+    {
+      if (Cache.OffsetInWDG < offsetInWDG)	// is the requested data after the start of the cache area ?
+      {
+        if (offsetInWDG + filesize <= Cache.OffsetInWDG + Cache.BufferSize)	// is the end of the data before the end of the cache
+        {
+          // if it is then just return the pointer in the cache
+          return (Cache.pBufferStart + (offsetInWDG - Cache.OffsetInWDG));	// return cache pointer
+        }
+      }
+    }
 
-		// if its not then fill up the cache with data from the start of the requested WDG
+    // if its not then fill up the cache with data from the start of the requested WDG
 
+    //		DebugTrace("filesize=%d cachesize=%d\n",filesize,Cache.BufferSize));
 
-//		DBPRINTF(("filesize=%d cachesize=%d\n",filesize,Cache.BufferSize));
+    //		assert(filesize<=Cache.BufferSize);	// make sure that the file will fit the the cache !!!!
 
+    UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
 
+    DataPendingSize = 0;
+    if (filesize > Cache.BufferSize)
+    {
+      // we can't load all of the file into the cache at once
+      // see we load what we can and the rest is loaded via a FILE_RetreivePending();
 
-//		assert(filesize<=Cache.BufferSize);	// make sure that the file will fit the the cache !!!!
+      DataPendingSize = filesize - Cache.BufferSize;		// amount pending
+      DataPendingOffset = offsetInWDG + Cache.BufferSize;	// start of pending data
+    }
 
+    Cache.OffsetInWDG = offsetInWDG;	// Set the cache offset position
 
-		UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
+    Cache.IsCacheDataValid = TRUE;	// Data is now valid !
 
+    // and return a pointer to the start of the buffer
+    return (Cache.pBufferStart);
+  }
 
-		DataPendingSize=0;
-		if (filesize > Cache.BufferSize)
-		{
-			// we can't load all of the file into the cache at once
-			// see we load what we can and the rest is loaded via a FILE_RetreivePending();
-
-			DataPendingSize=filesize-Cache.BufferSize;		// amount pending
-			DataPendingOffset=offsetInWDG+Cache.BufferSize;	// start of pending data
-		}
-
-
-		Cache.OffsetInWDG=offsetInWDG;	// Set the cache offset position
-		
-		Cache.IsCacheDataValid=TRUE;	// Data is now valid !
-
-		// and return a pointer to the start of the buffer
-		return (Cache.pBufferStart);
-
-	}
-
-	return NULL;		// error condition ... cache not set up
+  return NULL;		// error condition ... cache not set up
 }
 
-
 // load a single file into the cache buffer.  NB - this invalidates the cache
-UBYTE *FILE_RetrieveSingle(FILE *pFileHandle, UDWORD offsetInWDG, UDWORD filesize)
+UBYTE* FILE_RetrieveSingle(FILE* pFileHandle, const UDWORD offsetInWDG, const UDWORD filesize)
 {
   UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, filesize, pFileHandle);
 
-	if (BytesRead != filesize)
-	{
-		return NULL;
-	}
+  if (BytesRead != filesize)
+    return NULL;
 
-	Cache.IsCacheDataValid=FALSE;	// Data is not valid for subsequent reads
+  Cache.IsCacheDataValid = FALSE;	// Data is not valid for subsequent reads
 
-	// and return a pointer to the start of the buffer
-	return (Cache.pBufferStart);
+  // and return a pointer to the start of the buffer
+  return (Cache.pBufferStart);
 }
 
-
 // Get any 
-UBYTE *FILE_RetreivePending( UDWORD *SizeLoaded)
+UBYTE* FILE_RetreivePending(UDWORD* SizeLoaded)
 {
-  *SizeLoaded=0;
-	if (DataPendingSize<=0) return NULL;		// nothing to do
+  *SizeLoaded = 0;
+  if (DataPendingSize <= 0)
+    return NULL;		// nothing to do
 
-	if ((UDWORD)DataPendingSize>Cache.BufferSize)
-	{
-		*SizeLoaded=Cache.BufferSize;
-	}
-	else
-	{
-		*SizeLoaded=DataPendingSize;
-	}
+  if ((UDWORD)DataPendingSize > Cache.BufferSize)
+    *SizeLoaded = Cache.BufferSize;
+  else
+    *SizeLoaded = DataPendingSize;
 
-	// Now read in the catalog for the MISCDATA section
-	// If it's already loaded then we shouldn't really re-load it  ... but what the fuck it's saturday
-	FILE* pFileHandle = DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
-	if (pFileHandle==NULL)
-	{
-		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
-		return FALSE;	
-	}
+  // Now read in the catalog for the MISCDATA section
+  // If it's already loaded then we shouldn't really re-load it  ... but what the fuck it's saturday
+  FILE* pFileHandle = DISK_OpenFile(CurrentWDGname);	// tries to open the WDG on the HD (pc) or CD  (psx)
+  if (pFileHandle == NULL)
+  {
+    DebugTrace("WDG_ProcessWRF unable to open %s\n", CurrentWDGname);
+    return FALSE;
+  }
 
-	UDWORD BytesRead = DISK_ReadPos(DataPendingOffset, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
+  UDWORD BytesRead = DISK_ReadPos(DataPendingOffset, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
 
-	DISK_Close(pFileHandle);
+  DISK_Close(pFileHandle);
 
-	DataPendingSize-=BytesRead;
-	Cache.OffsetInWDG=DataPendingOffset;	// Set the cache offset position
-	DataPendingOffset+=BytesRead;
+  DataPendingSize -= BytesRead;
+  Cache.OffsetInWDG = DataPendingOffset;	// Set the cache offset position
+  DataPendingOffset += BytesRead;
 
-	DBPRINTF(("Bytes read = %d remaining=%d\n",BytesRead,DataPendingSize));
-	
-	Cache.IsCacheDataValid=TRUE;	// Data is now valid !
+  DebugTrace("Bytes read = %d remaining=%d\n", BytesRead, DataPendingSize);
 
-	// and return a pointer to the start of the buffer
-	return (Cache.pBufferStart);
+  Cache.IsCacheDataValid = TRUE;	// Data is now valid !
 
-
-	
-
+  // and return a pointer to the start of the buffer
+  return (Cache.pBufferStart);
 }
 
 /*
@@ -835,87 +744,66 @@ UBYTE *FILE_RetreivePending( UDWORD *SizeLoaded)
 
 */
 
-
-
-void ScanString(char *InString, UBYTE * pSoftwareFlag,SBYTE * pTexturePage)
+void ScanString(const char* InString, UBYTE* pSoftwareFlag, SBYTE* pTexturePage)
 {
+  UBYTE SoftwareFlag = 0;
+  SBYTE TexturePage = -1;	// no page
 
-	UBYTE SoftwareFlag=0;
-	SBYTE TexturePage=-1;	// no page
+  char String[64];
 
+  strcpy(String, InString);
 
-	char String[64];
+  // Is the word "soft" in the string
+  // then its a software texture page
+  if (strstr(String, "soft") != NULL)//and this is a software textpage
+    SoftwareFlag |= TPAGE_SOFTWARE;
 
-	strcpy(String,InString);
+  if (strstr(String, "hard") != NULL)//and this is a software textpage
+    SoftwareFlag |= TPAGE_HARDWARE;
 
-	// Is the word "soft" in the string
-	// then its a software texture page
-	if (strstr(String,"soft") != NULL)//and this is a software textpage
-	{
-		SoftwareFlag|=TPAGE_SOFTWARE;
-	}
+  if (strncmp(String, "page-", 5) == 0)
+  {
+    UDWORD Value = 0;
 
-	if (strstr(String,"hard") != NULL)//and this is a software textpage
-	{
-		SoftwareFlag|=TPAGE_HARDWARE;
-	}
+    for (UDWORD i = 5; i < (SDWORD)strlen(String); i++)
+    {
+      if (isdigit(String[i]))
+      {
+        Value *= 10;
+        Value += String[i] - '0';
+      }
+      else
+        break;
+    }
+    TexturePage = Value;
+  }
 
-
-	if (strncmp(String, "page-", 5) == 0)
-	{
-    UDWORD Value=0;
-
-		for(UDWORD i = 5; i<(SDWORD)strlen(String); i++)
-		{
-			if (isdigit(String[i]))
-			{
-				Value*=10;
-				Value+= String[i]-'0';
-			}
-			else
-			{
-
-				break;
-			}
-		}
-		TexturePage=Value;
-	}
-
-	*pSoftwareFlag=SoftwareFlag;
-	*pTexturePage=TexturePage;
-
-	return;
-
+  *pSoftwareFlag = SoftwareFlag;
+  *pTexturePage = TexturePage;
 }
-
 
 // creates a filename that will work with all the getlastresourcename() calls
-void SetLastFnameExtra(UBYTE SoftwareFlag, SBYTE TexturePage)
+void SetLastFnameExtra(const UBYTE SoftwareFlag, const SBYTE TexturePage)
 {
-	char CreatedFilename[256];
+  char CreatedFilename[256];
 
-	// maps to TPAGE_SOFT & TPAGE_HARD
-	char TypeString[]= {"    "};
+  // maps to TPAGE_SOFT & TPAGE_HARD
+  char TypeString[] = {"    "};
 
+  if (SoftwareFlag & TPAGE_SOFTWARE)
+    strcpy(TypeString, "soft");
 
-	if (SoftwareFlag&TPAGE_SOFTWARE) strcpy(TypeString,"soft");
+  if (SoftwareFlag & TPAGE_HARDWARE)
+    strcpy(TypeString, "hard");
 
-	if (SoftwareFlag&TPAGE_HARDWARE) strcpy(TypeString,"hard");
-	
-
-	if (TexturePage>=0)
-	{
-		sprintf(CreatedFilename,"page-%d %s\n",TexturePage,TypeString);
-		SetLastResourceFilename(CreatedFilename);
-	}
-	else
-	{
-		SetLastResourceFilename("Unknown");
-	}
+  if (TexturePage >= 0)
+  {
+    sprintf(CreatedFilename, "page-%d %s\n", TexturePage, TypeString);
+    SetLastResourceFilename(CreatedFilename);
+  }
+  else
+    SetLastResourceFilename("Unknown");
 }
-
-
-
 
 /*
 		loadFileFromWDG
@@ -944,93 +832,85 @@ MemAllocationMode can be ...
 
 */
 //BOOL loadFileFromWDG(STRING *pFileName, UBYTE **ppFileData, UDWORD *pFileSize, BOOL AllocateMem)
-BOOL loadFileFromWDGCache(WDG_FINDFILE *psFindFile, UBYTE **ppFileData, UDWORD *pFileSize, UBYTE MemAllocationMode)
+BOOL loadFileFromWDGCache(const WDG_FINDFILE* psFindFile, UBYTE** ppFileData, UDWORD* pFileSize, const UBYTE MemAllocationMode)
 {
   // get the file offset from the find file structure
-	WDGINFO* CurrentWRF = psFindFile->psCurrCache->asWRFCatalog + psFindFile->currWRFIndex;
-	WRFINFO* CurrentFile = psFindFile->psCurrCache->apsWRFFileCatalog[psFindFile->currWRFIndex] + psFindFile->currFileIndex;
+  WDGINFO* CurrentWRF = psFindFile->psCurrCache->asWRFCatalog + psFindFile->currWRFIndex;
+  WRFINFO* CurrentFile = psFindFile->psCurrCache->apsWRFFileCatalog[psFindFile->currWRFIndex] + psFindFile->currFileIndex;
 
-	// This is the size of the WRF headers the data starts directly after this
-	UDWORD CurrentWRF_HeaderSize = (sizeof(WRFINFO) * CurrentWRF->filecount);
+  // This is the size of the WRF headers the data starts directly after this
+  UDWORD CurrentWRF_HeaderSize = (sizeof(WRFINFO) * CurrentWRF->filecount);
 
-	UDWORD FileOffset = CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
+  UDWORD FileOffset = CurrentWRF->offset + CurrentWRF_HeaderSize + CurrentFile->offset;
 
-	FILE_InvalidateCache();
+  FILE_InvalidateCache();
 
-	FILE* pFileHandle = DISK_OpenFile(psFindFile->psCurrCache->aFileName);	// tries to open the WDG on the HD (pc) or CD  (psx)
-	if (pFileHandle==NULL)
-	{
-		DBPRINTF(("WDG_ProcessWRF unable to open %s\n",CurrentWDGname));
-		return FALSE;	
-	}
+  FILE* pFileHandle = DISK_OpenFile(psFindFile->psCurrCache->aFileName);	// tries to open the WDG on the HD (pc) or CD  (psx)
+  if (pFileHandle == NULL)
+  {
+    DebugTrace("WDG_ProcessWRF unable to open %s\n", CurrentWDGname);
+    return FALSE;
+  }
 
-	UBYTE* pRetreivedFile = FILE_Retrieve(pFileHandle, FileOffset, CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
-	
-	if (pRetreivedFile==NULL)
-	{
-		// Unable to load the file in (perhaps to big for the cache?)
-		DISK_Close(pFileHandle);
-		return FALSE;
+  UBYTE* pRetreivedFile =
+    FILE_Retrieve(pFileHandle, FileOffset,
+                  CurrentFile->filesize);	// Somehow get from the wdg the required data and return a pointer to it
 
-	}														   
+  if (pRetreivedFile == NULL)
+  {
+    // Unable to load the file in (perhaps to big for the cache?)
+    DISK_Close(pFileHandle);
+    return FALSE;
+  }
 
+  if (MemAllocationMode == WDG_RETURNCACHE)
+  {
+    // This will return a pointer in the cache ! ... not currently implemented correctly
+    //   ... it will only work if the whole file fits in the cache (?)
+    *ppFileData = pRetreivedFile;
 
-	if (MemAllocationMode==WDG_RETURNCACHE)
-	{
-		// This will return a pointer in the cache ! ... not currently implemented correctly
-		//   ... it will only work if the whole file fits in the cache (?)
-		*ppFileData=pRetreivedFile;
+    if (FILE_AmountPending() <= 0)
+      *pFileSize = CurrentFile->filesize; 	// we got all the file
+    else
+    {
+      *pFileSize = Cache.BufferSize;	// we got all we could but there is still some left
+      //prnt(1,"DATA STILL PENDING !! \n",0,0); ffs TC
+      DebugTrace("size still pending = %d\n", FILE_AmountPending());
+    }
+    DISK_Close(pFileHandle);
+    return TRUE;
+  }
+  // The file was loaded successfully ... now we must find out if we need to allocate memory for it
+  if (MemAllocationMode == WDG_ALLOCATEMEM)
+  {
+    // we must allocate memory for the file
+    *ppFileData = MALLOC(CurrentFile->filesize);
+    if (*ppFileData == NULL)
+    {
+      // no mem for file
+      DebugTrace("alloc failed - no mem for file size %d\n", CurrentFile->filesize);
+      DISK_Close(pFileHandle);
+      return FALSE;
+    }
+  }
 
-		if (FILE_AmountPending() <= 0)
-		{
-			*pFileSize=CurrentFile->filesize; 	// we got all the file
-		}
-		else
-		{	
-			*pFileSize=Cache.BufferSize;	// we got all we could but there is still some left
-			//prnt(1,"DATA STILL PENDING !! \n",0,0); ffs TC
-			DBPRINTF(("size still pending = %d\n",FILE_AmountPending()));
+  // otherwise WDG_USESUPPLIED which will already have setup the pointers
+  assert(*ppFileData!=NULL);
 
-		}
-		DISK_Close(pFileHandle);
-		return TRUE;
+  memcpy(*ppFileData, pRetreivedFile, CurrentFile->filesize);
+  *pFileSize = CurrentFile->filesize;
 
-	}
-	// The file was loaded successfully ... now we must find out if we need to allocate memory for it
-	else if (MemAllocationMode==WDG_ALLOCATEMEM)
-	{
-		// we must allocate memory for the file
-		*ppFileData=MALLOC(CurrentFile->filesize);
-		if (*ppFileData==NULL)
-		{
-			// no mem for file
-			DBPRINTF(("alloc failed - no mem for file size %d\n",CurrentFile->filesize));
-			DISK_Close(pFileHandle);
-			return FALSE;
-		}
-	}
-
-	// otherwise WDG_USESUPPLIED which will already have setup the pointers
-	assert(*ppFileData!=NULL);
-
-	memcpy(*ppFileData,pRetreivedFile,CurrentFile->filesize);
-	*pFileSize=CurrentFile->filesize;
-
-	DISK_Close(pFileHandle);
-	return TRUE;
-
+  DISK_Close(pFileHandle);
+  return TRUE;
 }
 
-BOOL loadFileFromWDG(STRING *pFileName, UBYTE **ppFileData, UDWORD *pFileSize, UBYTE AllocateMem)
+BOOL loadFileFromWDG(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const UBYTE AllocateMem)
 {
-	WDG_FINDFILE	sFindFile;
+  WDG_FINDFILE sFindFile;
 
-	// find the file
-	if (!wdgFindFirstFile(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase(pFileName),
-						&sFindFile))
-	{
-		return FALSE;
-	}
+  // find the file
+  if (!wdgFindFirstFile(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase(pFileName), &sFindFile))
+    return FALSE;
 
-	return loadFileFromWDGCache(&sFindFile, ppFileData, pFileSize, AllocateMem);
+  return loadFileFromWDGCache(&sFindFile, ppFileData, pFileSize, AllocateMem);
 }

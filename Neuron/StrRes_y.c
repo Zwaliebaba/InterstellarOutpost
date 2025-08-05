@@ -50,7 +50,6 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 
 #endif
 
-
 /*
  * StrRes.y
  *
@@ -60,19 +59,16 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
 
-#include "types.h"
-#include "debug.h"
-#include "mem.h"
-#include "heap.h"
-#include "treap.h"
-#include "StrRes.h"
 #include "StrResLY.h"
+#include "debug.h"
+#include "types.h"
 
 /* Turn off a couple of warnings that the yacc generated code gives */
 #pragma warning ( disable : 4305 4102)
 
-typedef union {
-	STRING  *sval;
+typedef union
+{
+  STRING* sval;
 } YYSTYPE;
 
 #undef TEXT
@@ -101,33 +97,13 @@ yyNamedType yyTokenTypes[] = {
 
 };
 #endif
-static short yydef[] = {
-  -1
-};
-static short yyex[] = {
-
-	   0,    0, 65535,    1
-};
-static short yyact[] = {
-
-	65534,  257, 65532,  258,   -1
-};
-static short yypact[] = {
-
-	   1,    3,    1
-};
-static short yygo[] = {
-
-	65535, 65530, 65531,    0,   -1
-};
-static short yypgo[] = {
-
-	   0,    0,    0,    2,    0,    0,    0
-};
-static short yyrlen[] = {
-
-	   0,    0,    0,    2,    1,    2,    2
-};
+static short yydef[] = {-1};
+static short yyex[] = {0, 0, 65535, 1};
+static short yyact[] = {65534, 257, 65532, 258, -1};
+static short yypact[] = {1, 3, 1};
+static short yygo[] = {65535, 65530, 65531, 0, -1};
+static short yypgo[] = {0, 0, 0, 2, 0, 0, 0};
+static short yyrlen[] = {0, 0, 0, 2, 1, 2, 2};
 #define YYS0	2
 #define YYDELTA	0
 #define YYNPACT	3
@@ -175,7 +151,6 @@ typedef struct yyTraceItems_tag {
 	short	* types;
 } yyTraceItems;
 #endif
-
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -324,13 +299,13 @@ int yyssize = YYSSIZE;
  */
 #define	yyneg(s)	(-((s)+1))
 
-YYSTYPE	yyval;				/* $ */
-YYSTYPE	*yypvt;				/* $n */
-YYSTYPE	strres_lval;				/* strres_lex() sets this */
+YYSTYPE yyval;				/* $ */
+YYSTYPE* yypvt;				/* $n */
+YYSTYPE strres_lval;				/* strres_lex() sets this */
 
-int	strres_char,				/* current token */
-	yyerrflag,			/* error flag */
-	yynerrs;			/* error count */
+int strres_char,				/* current token */
+    yyerrflag,			/* error flag */
+    yynerrs;			/* error count */
 
 #if YYDEBUG
 int strres_debug = 0;		/* debug if this flag is set */
@@ -347,7 +322,7 @@ static char *	yygetState YY_ARGS((int));
 
 #define yyassert(condition, msg, arg) \
 	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
+		printf(m_textmsg(2824, "\nyacc bug: ", "E"); \
 		printf(msg, arg); \
 		YYABORT; }
 #else /* !YYDEBUG */
@@ -358,19 +333,14 @@ static char *	yygetState YY_ARGS((int));
  * A simple error reporting routine
  */
 
-void strres_error(char *pMessage,...)
+void strres_error(char* pMessage, ...)
 {
-	int		line;
-	char	*pText;
+  int line;
+  char* pText;
 
-	strresGetErrorData(&line, &pText);
-	DBERROR(("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
-			  pMessage, line, strres_char, pText));
+  strresGetErrorData(&line, &pText);
+  Fatal("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", pMessage, line, strres_char, pText);
 }
-
-
-
-
 
 #ifdef YACC_WINDOWS
 
@@ -407,7 +377,7 @@ strres_parse()
 	 */
 
 	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
+		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL");
 	
 	/*
 	 * return an error code if any
@@ -482,7 +452,7 @@ static int win_yyparse()
  * standard way.
  */
 
-strres_parse() 
+strres_parse()
 
 #endif /* YACC_WINDOWS */
 
@@ -491,14 +461,14 @@ strres_parse()
 	register short far	*yyp;	/* for table lookup */
 	register short far	*yyq;
 #else
-	register short		*yyp;	/* for table lookup */
-	register short		*yyq;
+  register short* yyp;	/* for table lookup */
+  register short* yyq;
 #endif	/* YACC_WINDOWS */
-	register short		yyi;
-	register short		*yyps;		/* top of state stack */
-	register short		yystate;	/* current state */
-	register YYSTYPE	*yypv;		/* top of value stack */
-	register int		yyj;
+  register short yyi;
+  register short* yyps;		/* top of state stack */
+  register short yystate;	/* current state */
+  register YYSTYPE* yypv;		/* top of value stack */
+  register int yyj;
 #if YYDEBUG
 	yyTraceItems	yyx;			/* trace block */
 	short	* yytp;
@@ -523,8 +493,8 @@ strres_parse()
 	int save_yychar, save_yyerrflag, save_yynerrs;
 	int retval; 			/* return value holder */
 #else
-	short		yys[YYSSIZE + 1];
-	static YYSTYPE	yyv[YYSSIZE + 1];	/* historically static */
+  short yys[YYSSIZE + 1];
+  static YYSTYPE yyv[YYSSIZE + 1];	/* historically static */
 #if YYDEBUG
 	short	yytypev[YYSSIZE+1];		/* mirror type table */
 #endif
@@ -533,7 +503,6 @@ strres_parse()
 #ifdef YYDYNAMIC
 	char *envp;
 #endif
-
 
 #ifdef YYDYNAMIC
 	if ((envp = getenv("YYSTACKSIZE")) != (char *)0) {
@@ -556,7 +525,7 @@ strres_parse()
 #endif
 	) {
 		strres_error(m_textmsg(4967, "Not enough space for parser stacks",
-				  "E"));
+				  "E");
 		return 1;
 	}
 	save_yylval = strres_lval;
@@ -567,19 +536,18 @@ strres_parse()
 	save_yynerrs = yynerrs;
 #endif
 
-	yynerrs = 0;
-	yyerrflag = 0;
-	yyclearin;
-	yyps = yys;
-	yypv = yyv;
-	*yyps = yystate = YYS0;		/* start state */
+  yynerrs = 0;
+  yyerrflag = 0;
+  yyclearin;
+  yyps = yys;
+  yypv = yyv;
+  *yyps = yystate = YYS0;		/* start state */
 #if YYDEBUG
 	yytp = yytypev;
 	yyi = yyj = 0;			/* silence compiler warnings */
 #endif
 
-yyStack:
-	yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
+yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
 #ifdef YYDYNAMIC
 	if (++yyps > &yys[yyssize]) {
 		int yynewsize;
@@ -589,7 +557,7 @@ yyStack:
 		int yytindex = yytp - yytypev;
 #endif
 		if (yysinc == 0) {		/* no increment */
-			strres_error(m_textmsg(4968, "Parser stack overflow", "E"));
+			strres_error(m_textmsg(4968, "Parser stack overflow", "E");
 			YYABORT;
 		} else if (yysinc < 0)		/* binary-exponential */
 			yynewsize = yyssize * 2;
@@ -598,7 +566,7 @@ yyStack:
 		if (yynewsize < yyssize) {
 			strres_error(m_textmsg(4967,
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 		yyssize = yynewsize;
@@ -617,18 +585,19 @@ yyStack:
 		) {
 			strres_error(m_textmsg(4967, 
 					  "Not enough space for parser stacks",
-					  "E"));
+					  "E");
 			YYABORT;
 		}
 	}
 #else
-	if (++yyps > &yys[YYSSIZE]) {
-		strres_error(m_textmsg(4968, "Parser stack overflow", "E"));
-		YYABORT;
-	}
+  if (++yyps > &yys[YYSSIZE])
+  {
+    strres_error(m_textmsg(4968, "Parser stack overflow", "E"));
+    YYABORT;
+  }
 #endif /* !YYDYNAMIC */
-	*yyps = yystate;	/* stack current state */
-	*++yypv = yyval;	/* ... and value */
+  *yyps = yystate;	/* stack current state */
+  *++yypv = yyval;	/* ... and value */
 #if YYDEBUG
 	*++yytp = yyruletype;	/* ... and type */
 
@@ -636,9 +605,9 @@ yyStack:
 		YY_TRACE(yyShowState)
 #endif
 
-	/*
-	 *	Look up next action in action table.
-	 */
+  /*
+   *	Look up next action in action table.
+   */
 yyEncore:
 #ifdef YYSYNC
 	YYREAD;
@@ -647,198 +616,201 @@ yyEncore:
 #ifdef YACC_WINDOWS
 	if (yystate >= Sizeof_yypact) 	/* simple state */
 #else /* YACC_WINDOWS */
-	if (yystate >= sizeof yypact/sizeof yypact[0]) 	/* simple state */
+  if (yystate >= sizeof yypact / sizeof yypact[0]) 	/* simple state */
 #endif /* YACC_WINDOWS */
-		yyi = yystate - YYDELTA;	/* reduce in any case */
-	else {
-		if(*(yyp = &yyact[yypact[yystate]]) >= 0) {
-			/* Look for a shift on strres_char */
+    yyi = yystate - YYDELTA;	/* reduce in any case */
+  else
+  {
+    if (*(yyp = &yyact[yypact[yystate]]) >= 0)
+    {
+      /* Look for a shift on strres_char */
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			yyq = yyp;
-			yyi = strres_char;
-			while (yyi < *yyp++)
-				;
-			if (yyi == yyp[-1]) {
-				yystate = yyneg(YYQYYP);
+      yyq = yyp;
+      yyi = strres_char;
+      while (yyi < *yyp++);
+      if (yyi == yyp[-1])
+      {
+        yystate = yyneg(YYQYYP);
 #if YYDEBUG
 				if (strres_debug) {
 					yyruletype = yyGetType(strres_char);
 					YY_TRACE(yyShowShift)
 				}
 #endif
-				yyval = strres_lval;	/* stack what strres_lex() set */
-				yyclearin;		/* clear token */
-				if (yyerrflag)
-					yyerrflag--;	/* successful shift */
-				goto yyStack;
-			}
-		}
+        yyval = strres_lval;	/* stack what strres_lex() set */
+        yyclearin;		/* clear token */
+        if (yyerrflag)
+          yyerrflag--;	/* successful shift */
+        goto yyStack;
+      }
+    }
 
-		/*
-	 	 *	Fell through - take default action
-	 	 */
+    /*
+      *	Fell through - take default action
+      */
 
 #ifdef YACC_WINDOWS
 		if (yystate >= Sizeof_yydef)
 #else /* YACC_WINDOWS */
-		if (yystate >= sizeof yydef /sizeof yydef[0])
+    if (yystate >= sizeof yydef / sizeof yydef[0])
 #endif /* YACC_WINDOWS */
-			goto yyError;
-		if ((yyi = yydef[yystate]) < 0)	 { /* default == reduce? */
-			/* Search exception table */
+      goto yyError;
+    if ((yyi = yydef[yystate]) < 0)
+    { /* default == reduce? */
+      /* Search exception table */
 #ifdef YACC_WINDOWS
 			yyassert((unsigned)yyneg(yyi) < Sizeof_yyex,
 				m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #else /* YACC_WINDOWS */
-			yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0],
-				m_textmsg(2825, "exception %d\n", "I num"), yystate);
+      yyassert((unsigned)yyneg(yyi) < sizeof yyex/sizeof yyex[0], m_textmsg(2825, "exception %d\n", "I num"), yystate);
 #endif /* YACC_WINDOWS */
-			yyp = &yyex[yyneg(yyi)];
+      yyp = &yyex[yyneg(yyi)];
 #ifndef YYSYNC
-			YYREAD;
+      YYREAD;
 #endif
-			while((yyi = *yyp) >= 0 && yyi != strres_char)
-				yyp += 2;
-			yyi = yyp[1];
-			yyassert(yyi >= 0,
-				 m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
-		}
-	}
+      while ((yyi = *yyp) >= 0 && yyi != strres_char)
+        yyp += 2;
+      yyi = yyp[1];
+      yyassert(yyi >= 0, m_textmsg(2826, "Ex table not reduce %d\n", "I num"), yyi);
+    }
+  }
 
-	yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
-	yyj = yyrlen[yyi];
+  yyassert((unsigned)yyi < yynrule, m_textmsg(2827, "reduce %d\n", "I num"), yyi);
+  yyj = yyrlen[yyi];
 #if YYDEBUG
 	if (strres_debug)
 		YY_TRACE(yyShowReduce)
 	yytp -= yyj;
 #endif
-	yyps -= yyj;		/* pop stacks */
-	yypvt = yypv;		/* save top */
-	yypv -= yyj;
-	yyval = yypv[1];	/* default action $ = $1 */
+  yyps -= yyj;		/* pop stacks */
+  yypvt = yypv;		/* save top */
+  yypv -= yyj;
+  yyval = yypv[1];	/* default action $ = $1 */
 #if YYDEBUG
 	yyruletype = yyRules[yyrmap[yyi]].type;
 #endif
 
-	switch (yyi) {		/* perform semantic action */
-		
-case YYr3: {	/* line :  TEXT QTEXT */
+  switch (yyi)
+  {		/* perform semantic action */
 
-								
-								if (!strresStoreString(psCurrRes, yypvt[-1].sval, yypvt[0].sval))
-								{
-									YYABORT;
-								}
-							
-} break;
-	case YYrACCEPT:
-		YYACCEPT;
-	case YYrERROR:
-		goto yyError;
-	}
+    case YYr3:
+    {	/* line :  TEXT QTEXT */
 
-	/*
-	 *	Look up next state in goto table.
-	 */
+      if (!strresStoreString(psCurrRes, yypvt[-1].sval, yypvt[0].sval)) { YYABORT; }
+    }
+    break;
+    case YYrACCEPT: YYACCEPT;
+    case YYrERROR:
+      goto yyError;
+  }
 
-	yyp = &yygo[yypgo[yyi]];
-	yyq = yyp++;
-	yyi = *yyps;
-	while (yyi < *yyp++)
-		;
+  /*
+   *	Look up next state in goto table.
+   */
 
-	yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
+  yyp = &yygo[yypgo[yyi]];
+  yyq = yyp++;
+  yyi = *yyps;
+  while (yyi < *yyp++);
+
+  yystate = yyneg(yyi == *--yyp? YYQYYP: *yyq);
 #if YYDEBUG
 	if (strres_debug)
 		YY_TRACE(yyShowGoto)
 #endif
-	goto yyStack;
+  goto yyStack;
 
-yyerrlabel:	;		/* come here from YYERROR	*/
-/*
-#pragma used yyerrlabel
- */
-	yyerrflag = 1;
-	if (yyi == YYrERROR) {
-		yyps--;
-		yypv--;
+yyerrlabel: ;		/* come here from YYERROR	*/
+  /*
+  #pragma used yyerrlabel
+   */
+  yyerrflag = 1;
+  if (yyi == YYrERROR)
+  {
+    yyps--;
+    yypv--;
 #if YYDEBUG
 		yytp--;
 #endif
-	}
+  }
 
 yyError:
-	switch (yyerrflag) {
+  switch (yyerrflag)
+  {
+    case 0:		/* new error */
+      yynerrs++;
+      yyi = strres_char;
+      strres_error(m_textmsg(4969, "Syntax error", "E"));
+      if (yyi != strres_char)
+      {
+        /* user has changed the current token */
+        /* try again */
+        yyerrflag++;	/* avoid loops */
+        goto yyEncore;
+      }
 
-	case 0:		/* new error */
-		yynerrs++;
-		yyi = strres_char;
-		strres_error(m_textmsg(4969, "Syntax error", "E"));
-		if (yyi != strres_char) {
-			/* user has changed the current token */
-			/* try again */
-			yyerrflag++;	/* avoid loops */
-			goto yyEncore;
-		}
+    case 1:		/* partially recovered */
+    case 2:
+      yyerrflag = 3;	/* need 3 valid shifts to recover */
 
-	case 1:		/* partially recovered */
-	case 2:
-		yyerrflag = 3;	/* need 3 valid shifts to recover */
-			
-		/*
-		 *	Pop states, looking for a
-		 *	shift on `error'.
-		 */
+      /*
+       *	Pop states, looking for a
+       *	shift on `error'.
+       */
 
-		for ( ; yyps > yys; yyps--, yypv--
+      for (; yyps > yys; yyps--, yypv--
 #if YYDEBUG
 					, yytp--
 #endif
-		) {
+      )
+      {
 #ifdef YACC_WINDOWS
 			if (*yyps >= Sizeof_yypact)
 #else /* YACC_WINDOWS */
-			if (*yyps >= sizeof yypact/sizeof yypact[0])
+        if (*yyps >= sizeof yypact / sizeof yypact[0])
 #endif /* YACC_WINDOWS */
-				continue;
-			yyp = &yyact[yypact[*yyps]];
-			yyq = yyp;
-			do {
-				if (YYERRCODE == *yyp) {
-					yyp++;
-					yystate = yyneg(YYQYYP);
-					goto yyStack;
-				}
-			} while (*yyp++ > YYTOKEN_BASE);
-		
-			/* no shift in this state */
+          continue;
+        yyp = &yyact[yypact[*yyps]];
+        yyq = yyp;
+        do
+        {
+          if (YYERRCODE == *yyp)
+          {
+            yyp++;
+            yystate = yyneg(YYQYYP);
+            goto yyStack;
+          }
+        }
+        while (*yyp++ > YYTOKEN_BASE);
+
+        /* no shift in this state */
 #if YYDEBUG
 			if (strres_debug && yyps > yys+1)
 				YY_TRACE(yyShowErrRecovery)
 #endif
-			/* pop stacks; try again */
-		}
-		/* no shift on error - abort */
-		break;
+        /* pop stacks; try again */
+      }
+      /* no shift on error - abort */
+      break;
 
-	case 3:
-		/*
-		 *	Erroneous token after
-		 *	an error - discard it.
-		 */
+    case 3:
+      /*
+       *	Erroneous token after
+       *	an error - discard it.
+       */
 
-		if (strres_char == 0)  /* but not EOF */
-			break;
+      if (strres_char == 0)  /* but not EOF */
+        break;
 #if YYDEBUG
 		if (strres_debug)
 			YY_TRACE(yyShowErrDiscard)
 #endif
-		yyclearin;
-		goto yyEncore;	/* try again in same state */
-	}
-	YYABORT;
+      yyclearin;
+      goto yyEncore;	/* try again in same state */
+  }
+  YYABORT;
 
 #ifdef YYALLOC
 yyReturn:
@@ -857,7 +829,6 @@ yyReturn:
 #endif
 }
 
-		
 #if YYDEBUG
 /*
  * Return type of token

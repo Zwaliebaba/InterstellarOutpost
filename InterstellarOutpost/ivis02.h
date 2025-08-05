@@ -18,4 +18,3 @@
 //#include "ivisheap.h"
 //#include "tex.h"
 #endif //_ivis02_h
-

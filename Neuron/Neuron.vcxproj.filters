@@ -13,43 +13,43 @@
     <Filter Include="netplay">
       <UniqueIdentifier>{13e432d2-8034-4a30-a08d-3d6a6bf0ebcf}</UniqueIdentifier>
     </Filter>
-    <Filter Include="script">
-      <UniqueIdentifier>{f7f0d856-8ce7-4801-acda-8d34f757d2f0}</UniqueIdentifier>
-    </Filter>
-    <Filter Include="sequence">
-      <UniqueIdentifier>{31741288-57bc-45d9-b473-22179c6f0367}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Sound">
       <UniqueIdentifier>{25c9ff53-cd9d-444e-b9dc-0f4027998c4b}</UniqueIdentifier>
     </Filter>
-    <Filter Include="widget">
+    <Filter Include="Sequence">
+      <UniqueIdentifier>{31741288-57bc-45d9-b473-22179c6f0367}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Script">
+      <UniqueIdentifier>{f7f0d856-8ce7-4801-acda-8d34f757d2f0}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Widget">
       <UniqueIdentifier>{b72bf4b6-dab5-4ea9-8880-756f57304f9f}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Bar.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Button.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="EditBox.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Form.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Label.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Slider.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Tip.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="Widget.c">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClCompile>
     <ClCompile Include="audio.c">
       <Filter>Sound</Filter>
@@ -64,31 +64,31 @@
       <Filter>Sound</Filter>
     </ClCompile>
     <ClCompile Include="Sequence.c">
-      <Filter>sequence</Filter>
+      <Filter>Sequence</Filter>
     </ClCompile>
     <ClCompile Include="CodePrint.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Event.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="EvntSave.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Interp.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Script.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Script_l.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Script_y.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="Stack.c">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClCompile>
     <ClCompile Include="netAudio.c">
       <Filter>netplay</Filter>
@@ -219,9 +219,6 @@
     <ClCompile Include="Dderror.c">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Debug.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="DXInput.c">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -283,37 +280,38 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="pch.c" />
+    <ClCompile Include="Debug.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bar.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Button.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="EditBox.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Form.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Label.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Slider.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Tip.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="WidgBase.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="Widget.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="WidgInt.h">
-      <Filter>widget</Filter>
+      <Filter>Widget</Filter>
     </ClInclude>
     <ClInclude Include="aud.h">
       <Filter>Sound</Filter>
@@ -337,34 +335,34 @@
       <Filter>Sound</Filter>
     </ClInclude>
     <ClInclude Include="sequence.h">
-      <Filter>sequence</Filter>
+      <Filter>Sequence</Filter>
     </ClInclude>
     <ClInclude Include="STREAMER.H">
-      <Filter>sequence</Filter>
+      <Filter>Sequence</Filter>
     </ClInclude>
     <ClInclude Include="CodePrint.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="Event.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="EvntSave.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="Interp.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="Parse.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="Script.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="Script_y.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="stack.h">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </ClInclude>
     <ClInclude Include="netlobby.h">
       <Filter>netplay</Filter>
@@ -510,9 +508,6 @@
     <ClInclude Include="Dderror.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Debug.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="DXInput.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -594,13 +589,14 @@
     <ClInclude Include="pch.h" />
     <ClInclude Include="Neuron.h" />
     <ClInclude Include="DirectXHelper.h" />
+    <ClInclude Include="Debug.h" />
   </ItemGroup>
   <ItemGroup>
     <Library Include="QMixer.lib">
       <Filter>Sound</Filter>
     </Library>
     <Library Include="WINSTR.LIB">
-      <Filter>sequence</Filter>
+      <Filter>Sequence</Filter>
     </Library>
     <Library Include="Mplayer.lib">
       <Filter>netplay</Filter>
@@ -608,28 +604,10 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="script.l">
-      <Filter>script</Filter>
+      <Filter>Script</Filter>
     </None>
     <None Include="script.y">
-      <Filter>script</Filter>
-    </None>
-    <None Include="parser.l">
-      <Filter>Gamelib</Filter>
-    </None>
-    <None Include="parser.y">
-      <Filter>Gamelib</Filter>
-    </None>
-    <None Include="Resource.y">
-      <Filter>Framework</Filter>
-    </None>
-    <None Include="StrRes.y">
-      <Filter>Framework</Filter>
-    </None>
-    <None Include="Resource.l">
-      <Filter>Framework</Filter>
-    </None>
-    <None Include="StrRes.l">
-      <Filter>Framework</Filter>
+      <Filter>Script</Filter>
     </None>
   </ItemGroup>
 </Project>

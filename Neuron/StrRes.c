@@ -1,11 +1,10 @@
 #include "pch.h"
 #include "StrRes.h"
 #include "Debug.h"
-#include "Mem.h"
+
 #include "StrResLY.h"
 #include "Treap.h"
 #include "Types.h"
-#include "heap.h"
 
 /* The string resource currently being loaded */
 STR_RES* psCurrRes;
@@ -19,14 +18,14 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, const UDWORD size)
   *ppsBlock = MALLOC(sizeof(STR_BLOCK));
   if (!*ppsBlock)
   {
-    DBERROR(("strresAllocBlock: Out of memory - 1"));
+    Fatal("strresAllocBlock: Out of memory - 1");
     return FALSE;
   }
 
   (*ppsBlock)->apStrings = MALLOC(sizeof(STRING *) * size);
   if (!(*ppsBlock)->apStrings)
   {
-    DBERROR(("strresAllocBlock: Out of memory - 2"));
+    Fatal("strresAllocBlock: Out of memory - 2");
     FREE(*ppsBlock);
     return FALSE;
   }
@@ -46,7 +45,7 @@ BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
   STR_RES* psRes = MALLOC(sizeof(STR_RES));
   if (!psRes)
   {
-    DBERROR(("strresCreate: Out of memory"));
+    Fatal("strresCreate: Out of memory");
     return FALSE;
   }
   psRes->init = init;
@@ -55,7 +54,7 @@ BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
 
   if (!TREAP_CREATE(&psRes->psIDTreap, treapStringCmp, init, ext))
   {
-    DBERROR(("strresCreate: Out of memory"));
+    Fatal("strresCreate: Out of memory");
     FREE(psRes);
     return FALSE;
   }
@@ -80,7 +79,7 @@ BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
  */
 void strresReleaseIDStrings(const STR_RES* psRes)
 {
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   for (STR_ID* psID = TREAP_GETSMALLEST(psRes->psIDTreap); psID; psID = TREAP_GETSMALLEST(psRes->psIDTreap))
   {
@@ -98,7 +97,7 @@ void strresDestroy(STR_RES* psRes)
 {
   STR_BLOCK* psNext = NULL;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   // Free the string id's
   strresReleaseIDStrings(psRes);
@@ -109,18 +108,15 @@ void strresDestroy(STR_RES* psRes)
     for (UDWORD i = psBlock->idStart; i <= psBlock->idEnd; i++)
     {
 #ifdef DEBUG_GROUP0
-			if (psBlock->aUsage[i - psBlock->idStart] == 0
-				&& i != 0 && i < psRes->nextID)
-			{
-				DBP0(("strresDestroy: String id %d not used:\n"
-						  "               \"%s\"\n",
-					i, psBlock->apStrings[i - psBlock->idStart]));
-			}
+      if (psBlock->aUsage[i - psBlock->idStart] == 0 && i != 0 && i < psRes->nextID)
+      {
+        DBP0("strresDestroy: String id %d not used:\n" "               \"%s\"\n", i, psBlock->apStrings[i - psBlock->idStart]);
+      }
 #endif
       if (psBlock->apStrings[i - psBlock->idStart]) { FREE(psBlock->apStrings[i - psBlock->idStart]); }
 #ifdef _DEBUG
       else if (i < psRes->nextID)
-        DBPRINTF(("strresDestroy: No string loaded for id %d\n", i));
+        DebugTrace("strresDestroy: No string loaded for id %d\n", i);
 #endif
     }
     psNext = psBlock->psNext;
@@ -139,16 +135,16 @@ void strresDestroy(STR_RES* psRes)
 /* Load a list of string ID's from a memory buffer */
 BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, const UDWORD numID)
 {
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   for (UDWORD i = 0; i < numID; i++)
   {
-    ASSERT((psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence"));
+    ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
     // Store the ID string
     if (!TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID))
     {
-      DBERROR(("strresLoadFixedID: Out of memory"));
+      Fatal("strresLoadFixedID: Out of memory");
       return FALSE;
     }
 
@@ -162,7 +158,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, const UDWORD numID)
 /* Return the ID number for an ID string */
 BOOL strresGetIDNum(const STR_RES* psRes, STRING* pIDStr, UDWORD* pIDNum)
 {
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr);
   if (!psID)
@@ -181,7 +177,7 @@ BOOL strresGetIDNum(const STR_RES* psRes, STRING* pIDStr, UDWORD* pIDNum)
 /* Return the ID stored ID string that matches the string passed in */
 BOOL strresGetIDString(const STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID)
 {
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr);
   if (!psID)
@@ -196,11 +192,11 @@ BOOL strresGetIDString(const STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID
 }
 
 /* Store a string */
-BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
+BOOL strresStoreString(STR_RES* psRes, STRING* pID, const STRING* pString)
 {
   STR_BLOCK* psBlock;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   // Find the id for the string
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pID);
@@ -210,13 +206,13 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
     psID = MALLOC(sizeof(STR_ID));
     if (!psID)
     {
-      DBERROR(("strresStoreString: Out of memory"));
+      Fatal("strresStoreString: Out of memory");
       return FALSE;
     }
     psID->pIDStr = MALLOC(sizeof(STRING) * (stringLen(pID) + 1));
     if (!psID->pIDStr)
     {
-      DBERROR(("strresStoreString: Out of memory"));
+      Fatal("strresStoreString: Out of memory");
       FREE(psID);
       return FALSE;
     }
@@ -244,7 +240,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
   // Put the new string in the string block
   if (psBlock->apStrings[psID->id - psBlock->idStart] != NULL)
   {
-    DBERROR(("strresStoreString: Duplicate string for id: %s", psID->pIDStr));
+    Fatal("strresStoreString: Duplicate string for id: %s", psID->pIDStr);
     return FALSE;
   }
 
@@ -252,7 +248,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
   STRING* pNew = MALLOC(sizeof(STRING) * (stringLen(pString) + 1));
   if (!pNew)
   {
-    DBERROR(("strresStoreString: Out of memory"));
+    Fatal("strresStoreString: Out of memory");
     return FALSE;
   }
   stringCpy(pNew, pString);
@@ -266,19 +262,19 @@ STRING* strresGetString(const STR_RES* psRes, const UDWORD id)
 {
   STR_BLOCK* psBlock;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
 
   // find the block the string is in
   for (psBlock = psRes->psStrings; psBlock && psBlock->idEnd < id; psBlock = psBlock->psNext);
 
   if (!psBlock)
   {
-    ASSERT((FALSE, "strresGetString: String not found"));
+    Fatal("strresGetString: String not found");
     // Return the default string
     return psRes->psStrings->apStrings[0];
   }
 
-  ASSERT((psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found"));
+  ASSERT_TEXT(psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found");
 
 #ifdef _DEBUG
   psBlock->aUsage[id - psBlock->idStart] += 1;
@@ -327,7 +323,7 @@ UDWORD strresGetIDfromString(const STR_RES* psRes, const STRING* pString)
 {
   STR_BLOCK* psNext = NULL;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresGetID: Invalid string res pointer"));
+  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresGetID: Invalid string res pointer");
 
   // Search through all the blocks to find the string
   for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)

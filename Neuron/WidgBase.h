@@ -3,12 +3,12 @@
 /* The different base types of widget */
 typedef enum _widget_type
 {
-	WIDG_FORM,
-	WIDG_LABEL,
-	WIDG_BUTTON,
-	WIDG_EDITBOX,
-	WIDG_BARGRAPH,
-	WIDG_SLIDER,
+  WIDG_FORM,
+  WIDG_LABEL,
+  WIDG_BUTTON,
+  WIDG_EDITBOX,
+  WIDG_BARGRAPH,
+  WIDG_SLIDER,
 } WIDGET_TYPE;
 
 /* Button colours */
@@ -20,11 +20,11 @@ typedef enum _widget_type
 
 /* The display function prototype */
 struct _widget;
-typedef void (*WIDGET_DISPLAY)(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours);
+typedef void (*WIDGET_DISPLAY)(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The optional user callback function */
 struct W_CONTEXT;
-typedef void (*WIDGET_CALLBACK)(struct _widget *psWidget, struct W_CONTEXT *psContext);
+typedef void (*WIDGET_CALLBACK)(struct _widget* psWidget, struct W_CONTEXT* psContext);
 
 typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
 
@@ -47,18 +47,15 @@ typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
 /* The base widget data type */
 typedef struct _widget
 {
-	/* The common widget data */
-	WIDGET_BASE;
+  /* The common widget data */
+  WIDGET_BASE;
 } WIDGET;
-
 
 /* The screen structure which stores all info for a widget screen */
 typedef struct W_SCREEN
 {
-	WIDGET		*psForm;			// The root form of the screen
-	WIDGET		*psFocus;			// The widget that has keyboard focus
-//	PROP_FONT	*psTipFont;			// The font for tool tips
-	int			TipFontID;			// ID of the IVIS font to use for tool tips.
+  WIDGET* psForm;			// The root form of the screen
+  WIDGET* psFocus;			// The widget that has keyboard focus
+  //	PROP_FONT	*psTipFont;			// The font for tool tips
+  int TipFontID;			// ID of the IVIS font to use for tool tips.
 } W_SCREEN;
-
-

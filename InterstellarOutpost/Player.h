@@ -8,6 +8,8 @@
 #ifndef _player_h
 #define _player_h
 
+#include "DroidDef.h"
+
 /* Initialise the player AI system */
 extern BOOL playerInitialise(void);
 
@@ -21,7 +23,7 @@ extern void playerShutDown(void);
 extern void playerUpdate(UDWORD player);
 
 /* deal with a new droid being built by a factory */
-extern void playerNewDroid(DROID *psDroid);
+extern void playerNewDroid(const DROID* psDroid);
 
 /* Get a player to start manufacturing droids */
 //extern void playerStartManufacture(UDWORD player);
@@ -33,4 +35,3 @@ extern void playerNewDroid(DROID *psDroid);
 extern void attackLocation(UDWORD x, UDWORD y, UDWORD player);
 
 #endif
-

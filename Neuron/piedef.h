@@ -1,15 +1,7 @@
 #ifndef _piedef_h
 #define _piedef_h
 
-#include "frame.h"
 #include "ivisdef.h"
-#include "ivispatch.h"
-
-#ifdef _WIN32
-
-#include "d3d.h"
-
-#endif
 
 #define DEG_360	65536
 #define DEG_1	(DEG_360/360)
@@ -86,11 +78,10 @@
 #define MIN_UB_LIGHT		((UBYTE)0)
 #define MAX_LIGHT 0xffffffff
 
-/***************************************************************************/
 /*
  *	Global Definitions (MACROS)
  */
-/***************************************************************************/
+
 #define pie_MIN(a,b)	(((a) < (b)) ? (a) : (b))
 #define pie_MAX(a,b)	(((a) > (b)) ? (a) : (b))
 #define pie_ABS(a)		(((a) < 0) ? (-(a)) : (a))
@@ -105,11 +96,9 @@
 (((l->byte.g) < (x)) ? ((l->byte.g) = MIN_UB_LIGHT) : ((l->byte.g) -=(x)));		\
 (((l->byte.b) < (x)) ? ((l->byte.b) = MIN_UB_LIGHT) : ((l->byte.b) -=(x)));
 
-/***************************************************************************/
 /*
  *	Global Definitions (STRUCTURES)
  */
-/***************************************************************************/
 
 typedef struct
 {

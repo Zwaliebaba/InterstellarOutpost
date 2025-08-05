@@ -5,15 +5,15 @@
 #include "component.h"
 #include "d3drender.h"
 #include "difficulty.h"
-#include "display.h"	 
+#include "display.h"
 #include "display3d.h"
 #include "mixer.h"
 #include "multiplay.h"
 #include "netplay.h"
-#include "piestate.h"	 
+#include "piestate.h"
 #include "seqdisp.h"
 #include "text.h"
-#include "warzoneConfig.h"	 
+#include "warzoneConfig.h"
 
 #define DEFAULTFXVOL	80
 #define DEFAULTCDVOL	60
@@ -369,7 +369,7 @@ BOOL loadConfig(const BOOL bResourceAvailable)
 // ////////////////////////////////////////////////////////////////////////////
 BOOL saveConfig()
 {
-  DBPRINTF(("Writing prefs to registry\n"));
+  DebugTrace("Writing prefs to registry\n");
 
   if (!openWarzoneKey())
     return FALSE;
@@ -423,7 +423,7 @@ BOOL saveConfig()
     setWarzoneKeyNumeric("colour", getPlayerColour(0));			// favourite colour.
   else
   {
-    DBPRINTF(("Writing multiplay prefs to registry\n"));
+    DebugTrace("Writing multiplay prefs to registry\n");
     if (NetPlay.bHost && ingame.localJoiningInProgress)
       setWarzoneKeyString("gameName", game.name);				//  last hosted game
     setWarzoneKeyString("mapName", game.map);				//  map name	

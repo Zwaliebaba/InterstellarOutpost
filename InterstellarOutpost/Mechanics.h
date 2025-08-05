@@ -7,17 +7,7 @@
 #ifndef _mechanics_h
 #define _mechanics_h
 
-#include "Frame.h"
-#include "Combat.h"
-#include "FindPath.h"
-#include "GTime.h"
-#include "Map.h"
-#include "Mechanics.h"
-#include "Move.h"
-#include "Stats.h"
-#include "Function.h"
 #include "Research.h"
-#include "Visibility.h"
 
 /* Initialise the mechanics system */
 //extern BOOL mechInitialise(void);
@@ -26,7 +16,7 @@
 extern BOOL mechShutdown(void);
 
 // Allocate the list for a component
-extern BOOL allocComponentList(COMPONENT_TYPE	type, SDWORD number);
+extern BOOL allocComponentList(COMPONENT_TYPE type, SDWORD number);
 
 // release all the component lists
 extern void freeComponentLists(void);
@@ -41,4 +31,3 @@ extern void freeStructureLists(void);
 extern void makeAllAvailable(void);
 
 #endif
-

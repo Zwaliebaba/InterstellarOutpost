@@ -58,7 +58,6 @@ typedef struct _renderState
   UBYTE D3DDriverName[256];
 } RENDER_STATE;
 
-
 RENDER_STATE rendStates;
 
 static void pie_SetColourCombine(COLOUR_MODE colCombMode);
@@ -103,8 +102,6 @@ void pie_SetDefaultStates(void)//Sets all states
   pie_SetBilinear(TRUE);
 }
 
-/***************************************************************************/
-/***************************************************************************/
 void pie_ResetStates(void)//Sets all states
 {
   //		pie_SetFogColour(0x00B08f5f);//nicks colour
@@ -148,8 +145,6 @@ void pie_ResetStates(void)//Sets all states
   pie_SetBilinear(temp);
 }
 
-/***************************************************************************/
-/***************************************************************************/
 void pie_SetRenderEngine(const REND_ENGINE rendEngine)
 {
   rendStates.rendEngine = rendEngine;
@@ -163,11 +158,9 @@ REND_ENGINE pie_GetRenderEngine(void) { return rendStates.rendEngine; }
 
 BOOL pie_Hardware(void) { return rendStates.bHardware; }
 
-/***************************************************************************/
-/***************************************************************************/
 void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
 {
-  ASSERT((strlen(pDDDeviceName) < 255,"DirectDraw device string exceeds max string length."));
+  ASSERT_TEXT(strlen(pDDDeviceName) < 255, "DirectDraw device string exceeds max string length.");
   if (strlen(pDDDeviceName) >= 255)
     pDDDeviceName[255] = 0;
   strcpy(rendStates.DDrawDriverName, pDDDeviceName);
@@ -175,20 +168,15 @@ void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
 
 char* pie_GetDirectDrawDeviceName(void) { return rendStates.DDrawDriverName; }
 
-/***************************************************************************/
-/***************************************************************************/
 void pie_SetDirect3DDeviceName(char* pD3DDeviceName)
 {
-  ASSERT((strlen(pD3DDeviceName) < 255,"Direct3D device string exceeds max string length."));
+  ASSERT_TEXT(strlen(pD3DDeviceName) < 255, "Direct3D device string exceeds max string length.");
   if (strlen(pD3DDeviceName) >= 255)
     pD3DDeviceName[255] = 0;
   strcpy(rendStates.D3DDriverName, pD3DDeviceName);
 }
 
 char* pie_GetDirect3DDeviceName(void) { return rendStates.D3DDriverName; }
-
-/***************************************************************************/
-/***************************************************************************/
 
 void pie_SetDepthBufferStatus(const DEPTH_MODE depthMode)
 {
@@ -314,7 +302,7 @@ void pie_SetFogStatus(const BOOL val)
 }
 
 BOOL pie_GetFogStatus(void) { return rendStates.fog; }
-/***************************************************************************/
+
 void pie_SetFogColour(UDWORD colour)
 {
   if (rendStates.fogCap == FOG_CAP_GREY)
@@ -336,7 +324,7 @@ void pie_SetFogColour(UDWORD colour)
 }
 
 UDWORD pie_GetFogColour(void) { return rendStates.fogColour; }
-/***************************************************************************/
+
 void pie_SetTexturePage(const SDWORD num)
 {
 #ifndef PIETOOL
@@ -351,7 +339,6 @@ void pie_SetTexturePage(const SDWORD num)
 #endif
 }
 
-/***************************************************************************/
 void pie_SetRendMode(const REND_MODE rendMode)
 {
   if (rendMode != rendStates.rendMode)
@@ -435,7 +422,6 @@ BOOL pie_GetTranslucent(void)
 
 }
 */
-/***************************************************************************/
 
 void pie_SetColourKeyedBlack(const BOOL keyingOn)
 {
@@ -470,7 +456,6 @@ BOOL pie_GetBilinear(void)
 #endif
 }
 
-/***************************************************************************/
 static void pie_SetColourCombine(const COLOUR_MODE colCombMode)
 {
 #ifndef PIETOOL	//ffs
@@ -495,7 +480,6 @@ static void pie_SetColourCombine(const COLOUR_MODE colCombMode)
 #endif
 }
 
-/***************************************************************************/
 static void pie_SetTexCombine(const TEX_MODE texCombMode)
 {
 #ifndef PIETOOL	//ffs
@@ -507,7 +491,6 @@ static void pie_SetTexCombine(const TEX_MODE texCombMode)
 #endif
 }
 
-/***************************************************************************/
 static void pie_SetAlphaCombine(const ALPHA_MODE alphaCombMode)
 {
 #ifndef PIETOOL	//ffs
@@ -519,7 +502,6 @@ static void pie_SetAlphaCombine(const ALPHA_MODE alphaCombMode)
 #endif
 }
 
-/***************************************************************************/
 static void pie_SetTranslucencyMode(const TRANSLUCENCY_MODE transMode)
 {
 #ifndef PIETOOL

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "DroidDef.h"
 #include "netplay.h"
 
 extern BOOL sendVersionCheck();

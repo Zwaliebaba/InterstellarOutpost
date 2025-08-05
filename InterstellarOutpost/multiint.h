@@ -25,6 +25,8 @@ extern BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UD
 extern char sForceName[256];
 extern UBYTE sPlayer[128];
 
+UDWORD addPlayerBox(BOOL);				// players (mid) box
+
 // ////////////////////////////////////////////////////////////////
 // Force Select Screen
 

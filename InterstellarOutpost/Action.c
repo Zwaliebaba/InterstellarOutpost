@@ -1,22 +1,30 @@
 #include "pch.h"
 #include "Action.h"
 #include "Combat.h"
-#include "Frame.h"
+#include "Droid.h"
+#include "FindPath.h"
 #include "GTime.h"
 #include "Geometry.h"
 #include "HCI.h"
 #include "Map.h"
+#include "Move.h"
 #include "Objects.h"
 #include "Order.h"
 #include "Projectile.h"
 #include "Research.h"
+#include "Stats.h"
 #include "Transporter.h"
+#include "Trig.h"
 #include "Visibility.h"
+#include "ai.h"
 #include "audio_id.h"
+#include "feature.h"
 #include "formation.h"
+#include "fractions.h"
 #include "intdisplay.h"
 #include "mission.h"
 #include "multiplay.h"
+#include "objmem.h"
 #include "script.h"
 #include "scripttabs.h"
 
@@ -70,7 +78,7 @@ static POINT aDirOffset[NUM_DIR] = {0, 1, -1, 1, -1, 0, -1, -1, 0, -1, 1, -1, 1,
 BOOL actionVTOLLandingPos(const DROID* psDroid, UDWORD* px, UDWORD* py);
 
 /* Check if a target is at correct range to attack */
-BOOL actionInAttackRange(DROID* psDroid, const BASE_OBJECT* psObj)
+BOOL actionInAttackRange(const DROID* psDroid, const BASE_OBJECT* psObj)
 {
   SDWORD rangeSq;
   SDWORD longRange;
@@ -88,7 +96,7 @@ BOOL actionInAttackRange(DROID* psDroid, const BASE_OBJECT* psObj)
 
   SDWORD radSq = dx * dx + dy * dy;
 
-  if ((psDroid->order == DORDER_ATTACKTARGET) && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))
+  if (psDroid->order == DORDER_ATTACKTARGET && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD)
   {
     longRange = proj_GetLongRange(psStats, dz);
     rangeSq = longRange * longRange;
@@ -114,10 +122,8 @@ BOOL actionInAttackRange(DROID* psDroid, const BASE_OBJECT* psObj)
         longRange = proj_GetLongRange(psStats, dz);
         rangeSq = longRange * longRange;
         break;
-      default: ASSERT((FALSE, "actionInAttackRange: unknown attack range order"));
-        longRange = proj_GetLongRange(psStats, dz);
-        rangeSq = longRange * longRange;
-        break;
+      default:
+        Fatal("actionInAttackRange: unknown attack range order");
     }
   }
 
@@ -176,7 +182,6 @@ BOOL actionInsideMinRange(const DROID* psDroid, const BASE_OBJECT* psObj)
 
   SDWORD dx = (SDWORD)psDroid->x - (SDWORD)psObj->x;
   SDWORD dy = (SDWORD)psDroid->y - (SDWORD)psObj->y;
-  SDWORD dz = (SDWORD)psDroid->z - (SDWORD)psObj->z;
 
   SDWORD radSq = dx * dx + dy * dy;
 
@@ -190,84 +195,14 @@ BOOL actionInsideMinRange(const DROID* psDroid, const BASE_OBJECT* psObj)
   return FALSE;
 }
 
-/* Find a new location by a structure when building */
-/*static BOOL actionNewBuildPos(DROID *psDroid, UDWORD *pX, UDWORD *pY)
-{
-	//STRUCTURE_STATS		*psStructStats;
-	BASE_STATS				*psStats;
-
-	// get the structure stats
-	switch (psDroid->action)
-	{
-	case DACTION_MOVETOBUILD:
-	case DACTION_FOUNDATION_WANDER:
-		if ( psDroid->order == DORDER_BUILD || psDroid->order == DORDER_LINEBUILD )
-		{
-			//psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-			psStats = psDroid->psTarStats;
-		}
-		else
-		{
-			ASSERT((psDroid->order == DORDER_HELPBUILD,
-				"actionNewBuildPos: invalid order"));
-			//psStructStats = ((STRUCTURE *)psDroid->psTarget)->pStructureType;
-			psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		}
-		break;
-	case DACTION_BUILD:
-	case DACTION_BUILDWANDER:
-	case DACTION_MOVETODEMOLISH:
-	//case DACTION_MOVETOREPAIR:
-	case DACTION_MOVETORESTORE:
-		//psStructStats = ((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psTarget)->pStructureType;
-		break;
-	case DACTION_MOVETOREPAIR:
-	case DACTION_MOVETOREARM:
-		psStats = (BASE_STATS *)((STRUCTURE *)psDroid->psActionTarget)->pStructureType;
-		break;
-	case DACTION_MOVETOCLEAR:
-		psStats = (BASE_STATS *)((FEATURE *)psDroid->psTarget)->psStats;
-		break;
-	default:
-		ASSERT((FALSE,
-			"actionNewBuildPos: invalid action"));
-		return FALSE;
-		break;
-	}
-	//ASSERT((PTRVALID(psStructStats, sizeof(STRUCTURE_STATS)),
-	//	"actionNewBuildPos: invalid structure stats pointer"));
-
-	// find a new destination
-	//if (getDroidDestination(psStructStats, psDroid->orderX, psDroid->orderY,pX,pY))
-	if (psDroid->action == DACTION_MOVETOREARM OR psDroid->action == DACTION_MOVETOREPAIR)
-	{
-		//use action target
-		if (getDroidDestination(psStats, psDroid->actionX, psDroid->actionY, pX, pY))
-		{
-			return TRUE;
-		}
-	}
-	else
-	{
-		//use order target
-		if (getDroidDestination(psStats, psDroid->orderX, psDroid->orderY, pX, pY))
-		{
-			return TRUE;
-		}
-	}
-
-	return FALSE;
-}*/
-
 // Realign turret
 void actionAlignTurret(BASE_OBJECT* psObj)
 {
-  UWORD tRot, tPitch, nearest;
+  UWORD tRot, tPitch, nearest = 0;
   //get the maximum rotation this frame
 
   //rotation = (psDroid->turretRotRate * frameTime) / (4 * GAME_TICKS_PER_SEC);
-  UDWORD rotation = (ACTION_TURRET_ROTATION_RATE * frameTime) / (4 * GAME_TICKS_PER_SEC);
+  UDWORD rotation = ACTION_TURRET_ROTATION_RATE * frameTime / (4 * GAME_TICKS_PER_SEC);
   if (rotation == 0)
     rotation = 1;
 
@@ -282,18 +217,16 @@ void actionAlignTurret(BASE_OBJECT* psObj)
       tPitch = ((STRUCTURE*)psObj)->turretPitch;
 
       // now find the nearest 90 degree angle
-      nearest = (UWORD)(((tRot + 45) / 90) * 90);
-      tRot = (UWORD)(((tRot + 360) - nearest) % 360);
+      nearest = (UWORD)((tRot + 45) / 90 * 90);
+      tRot = (UWORD)((tRot + 360 - nearest) % 360);
       break;
-    default: ASSERT((FALSE, "actionAlignTurret: invalid object type"));
+    default:
+      Fatal("actionAlignTurret: invalid object type");
       return;
       break;
   }
 
-  //	DBP1(("rotrate=%d framTime=%d rotation=%d\n",psDroid->turretRotRate,frameTime,rotation));
-
-  //DBP1(("droid=%x turret=%x\n",psDroid,psDroid->turretRotation));
-  DBP1(("unit=%x turret=%x\n",psDroid,ACTION_TURRET_ROTATION_RATE));
+  DBP1("unit=%x turret=%x\n", psObj, ACTION_TURRET_ROTATION_RATE);
 
   if (rotation > 180)//crop to 180 degrees, no point in turning more than all the way round
     rotation = 180;
@@ -306,7 +239,7 @@ void actionAlignTurret(BASE_OBJECT* psObj)
   }
   else //angle greater than 180 rotate in opposite direction
   {
-    if (tRot < (360 - rotation))
+    if (tRot < 360 - rotation)
       tRot = (UWORD)(tRot + rotation);
     else
       tRot = 0;
@@ -323,7 +256,7 @@ void actionAlignTurret(BASE_OBJECT* psObj)
   }
   else // -ve angle rotate in opposite direction
   {
-    if (tPitch < (360 - (SDWORD)rotation / 2))
+    if (tPitch < 360 - (SDWORD)rotation / 2)
       tPitch = (UWORD)(tPitch + rotation / 2);
     else
       tPitch = 0;
@@ -343,7 +276,8 @@ void actionAlignTurret(BASE_OBJECT* psObj)
       ((STRUCTURE*)psObj)->turretRotation = tRot;
       ((STRUCTURE*)psObj)->turretPitch = tPitch;
       break;
-    default: ASSERT((FALSE, "actionAlignTurret: invalid object type"));
+    default:
+      Fatal("actionAlignTurret: invalid object type");
       break;
   }
 }
@@ -353,7 +287,7 @@ void actionAlignTurret(BASE_OBJECT* psObj)
 /* returns true if on target */
 
 BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UWORD* pRotation, UWORD* pPitch,
-                        WEAPON_STATS* psWeapStats, const BOOL bInvert)
+                        const WEAPON_STATS* psWeapStats, const BOOL bInvert)
 {
   BOOL onTarget = FALSE;
   SDWORD pitchUpperLimit;
@@ -369,8 +303,7 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
     //extra heavy weapons on some structures need to rotate and pitch more slowly
     if (psWeapStats->weight > HEAVY_WEAPON_WEIGHT)
     {
-      rotRate = (SWORD)(ACTION_TURRET_ROTATION_RATE / 2 - (100 * (psWeapStats->weight - HEAVY_WEAPON_WEIGHT) / psWeapStats->
-        weight));
+      rotRate = (SWORD)(ACTION_TURRET_ROTATION_RATE / 2 - 100 * (psWeapStats->weight - HEAVY_WEAPON_WEIGHT) / psWeapStats->weight);
       pitchRate = (SWORD)(rotRate / 2);
     }
   }
@@ -388,8 +321,8 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
   else if (psAttacker->type == OBJ_DROID)
   {
     psDroid = (DROID*)psAttacker;
-    if ((psDroid->droidType == DROID_WEAPON) || (psDroid->droidType == DROID_TRANSPORTER) || (psDroid->droidType == DROID_COMMAND)
-      || (psDroid->droidType == DROID_CYBORG) || (psDroid->droidType == DROID_CYBORG_SUPER))
+    if (psDroid->droidType == DROID_WEAPON || psDroid->droidType == DROID_TRANSPORTER || psDroid->droidType == DROID_COMMAND ||
+      psDroid->droidType == DROID_CYBORG || psDroid->droidType == DROID_CYBORG_SUPER)
     {
       pitchLowerLimit = asWeaponStats[psDroid->asWeaps[0].nStat].minElevation;
       pitchUpperLimit = asWeaponStats[psDroid->asWeaps[0].nStat].maxElevation;
@@ -415,10 +348,6 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
 
   //and point the turret at target
   SDWORD targetRotation = calcDirection(psAttacker->x, psAttacker->y, psTarget->x, psTarget->y);
-
-  //DBP1(("att: rotrate=%d framTime=%d rotation=%d target=%d   startrot=%d ",psAttacker->turretRotRate,frameTime,rotation,targetRotation,tRotation));
-  DBP1(("att: rotrate=%d framTime=%d rotation=%d target=%d   startrot=%d ", ACTION_TURRET_ROTATION_RATE,frameTime,rotation,
-    targetRotation,tRotation));
 
   SDWORD rotationError = targetRotation - (tRotation + psAttacker->direction);
   //restrict rotationerror to =/- 180 degrees
@@ -448,23 +377,23 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
       tRotation = (SWORD)(targetRotation + 360 - psAttacker->direction);
     else
       tRotation = (SWORD)(targetRotation - psAttacker->direction);
-    DBP1(("locked on target...\n"));
+    DBP2("locked on target...\n");
     onTarget = TRUE;
   }
   tRotation %= 360;
 
-  if ((psAttacker->type == OBJ_DROID) && vtolDroid((DROID*)psAttacker))
+  if (psAttacker->type == OBJ_DROID && vtolDroid((DROID*)psAttacker))
   {
     // limit the rotation for vtols
-    if ((tRotation <= 180) && (tRotation > VTOL_TURRET_LLIMIT))
+    if (tRotation <= 180 && tRotation > VTOL_TURRET_LLIMIT)
       tRotation = VTOL_TURRET_LLIMIT;
-    else if ((tRotation > 180) && (tRotation < VTOL_TURRET_RLIMIT))
+    else if (tRotation > 180 && tRotation < VTOL_TURRET_RLIMIT)
       tRotation = VTOL_TURRET_RLIMIT;
   }
 
   /* set muzzle pitch if direct fire */
   //	if ( asWeaponStats[psAttacker->asWeaps->nStat].direct == TRUE )
-  if (psWeapStats != NULL && (proj_Direct(psWeapStats) || ((psAttacker->type == OBJ_DROID) && !proj_Direct(psWeapStats) &&
+  if (psWeapStats != NULL && (proj_Direct(psWeapStats) || (psAttacker->type == OBJ_DROID && !proj_Direct(psWeapStats) &&
     actionInsideMinRange(psDroid, psDroid->psActionTarget))))
   {
     SDWORD dx = psTarget->x - psAttacker->x;
@@ -482,7 +411,7 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
     /* invert calculations for bottom-mounted weapons (i.e. for vtols) */
     if (bInvert)
     {
-      tPitch = (SWORD)(-tPitch);
+      tPitch = (SWORD)-tPitch;
       targetPitch = -targetPitch;
     }
 
@@ -527,7 +456,7 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
   *pRotation = tRotation;
   *pPitch = tPitch;
 
-  DBP1(("endrot=%d\n",tRotation));
+  DBP1("endrot=%d\n", tRotation);
 
   return onTarget;
 }
@@ -536,7 +465,7 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget, UW
 BOOL actionVisibleTarget(DROID* psDroid, BASE_OBJECT* psTarget)
 {
   //if (psDroid->numWeaps == 0)
-  if ((psDroid->asWeaps[0].nStat == 0) || vtolDroid(psDroid))
+  if (psDroid->asWeaps[0].nStat == 0 || vtolDroid(psDroid))
     return visibleObject((BASE_OBJECT*)psDroid, psTarget);
 
   WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
@@ -570,7 +499,7 @@ void actionAddVtolAttackRun(DROID* psDroid)
   SDWORD iVNx, iVNy, iA, iX, iY;
   BASE_OBJECT* psTarget;
 #if 0
-	SDWORD		iVx, iVy;
+  SDWORD		iVx, iVy;
 #endif
 
   if (psDroid->psActionTarget != NULL)
@@ -589,26 +518,26 @@ void actionAddVtolAttackRun(DROID* psDroid)
   iA = MAKEINT(fA);
 
 #if 0
-	/* get left perpendicular to normal vector:
-	 * swap normal vector elements and negate y:
-	 * scale to attack ellipse width
-	 */
-	iVx =  iVNy * VTOL_ATTACK_WIDTH / iA;
-	iVy = -iVNx * VTOL_ATTACK_WIDTH / iA;
+  /* get left perpendicular to normal vector:
+   * swap normal vector elements and negate y:
+   * scale to attack ellipse width
+   */
+  iVx = iVNy * VTOL_ATTACK_WIDTH / iA;
+  iVy = -iVNx * VTOL_ATTACK_WIDTH / iA;
 
-	/* add waypoint left perpendicular to target*/
-	iX = psTarget->x + iVx;
-	iY = psTarget->y + iVy;
-//	orderAddWayPoint( psDroid, iX, iY );
+  /* add waypoint left perpendicular to target*/
+  iX = psTarget->x + iVx;
+  iY = psTarget->y + iVy;
+  //	orderAddWayPoint( psDroid, iX, iY );
 #endif
 
   /* add waypoint behind target attack length away*/
-  iX = psTarget->x + (iVNx * VTOL_ATTACK_LENGTH / iA);
-  iY = psTarget->y + (iVNy * VTOL_ATTACK_LENGTH / iA);
+  iX = psTarget->x + iVNx * VTOL_ATTACK_LENGTH / iA;
+  iY = psTarget->y + iVNy * VTOL_ATTACK_LENGTH / iA;
   //	orderAddWayPoint( psDroid, iX, iY );
 
   if (iX <= 0 || iY <= 0 || iX > (SDWORD)(GetWidthOfMap() << TILE_SHIFT) || iY > (SDWORD)(GetHeightOfMap() << TILE_SHIFT))
-    DBPRINTF(("*** actionAddVtolAttackRun: run off map! ***\n"));
+    DebugTrace("*** actionAddVtolAttackRun: run off map! ***\n");
   else
     moveDroidToDirect(psDroid, iX, iY);
 
@@ -628,13 +557,12 @@ void actionUpdateVtolAttack(DROID* psDroid)
   if (psDroid->asWeaps[0].nStat > 0)
   {
     psWeapStats = asWeaponStats + psDroid->asWeaps[0].nStat;
-    ASSERT((PTRVALID(psWeapStats, sizeof(WEAPON_STATS)), "actionUpdateVtolAttack: invalid weapon stats pointer" ));
+    ASSERT_TEXT(PTRVALID(psWeapStats, sizeof(WEAPON_STATS)), "actionUpdateVtolAttack: invalid weapon stats pointer");
   }
 
   /* order back to base after fixed number of attack runs */
   if (psWeapStats != NULL)
   {
-    //if ( psDroid->sMove.iAttackRuns >= psWeapStats->vtolAttackRuns )
     if (vtolEmpty(psDroid))
     {
       moveToRearm(psDroid);
@@ -680,7 +608,7 @@ void actionUpdateTransporter(DROID* psDroid)
           //asWeaponStats[psDroid->asWeaps->nStat].direct))
           proj_Direct(&asWeaponStats[psDroid->asWeaps->nStat]),
           TRUE))*/
-        if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
+        if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
                                &asWeaponStats[psDroid->asWeaps->nStat], TRUE))
         {
           // In range - fire !!!
@@ -703,7 +631,7 @@ void actionCalcPullBackPoint(const BASE_OBJECT* psObj, const BASE_OBJECT* psTarg
   // get the vector from the target to the object
   SDWORD xdiff = (SDWORD)psObj->x - (SDWORD)psTarget->x;
   SDWORD ydiff = (SDWORD)psObj->y - (SDWORD)psTarget->y;
-  SDWORD len = (SDWORD)iSQRT(xdiff*xdiff + ydiff*ydiff);
+  SDWORD len = (SDWORD)iSQRT(xdiff * xdiff + ydiff * ydiff);
 
   if (len == 0)
   {
@@ -712,8 +640,8 @@ void actionCalcPullBackPoint(const BASE_OBJECT* psObj, const BASE_OBJECT* psTarg
   }
   else
   {
-    xdiff = (xdiff * TILE_UNITS) / len;
-    ydiff = (ydiff * TILE_UNITS) / len;
+    xdiff = xdiff * TILE_UNITS / len;
+    ydiff = ydiff * TILE_UNITS / len;
   }
 
   // create the position
@@ -743,23 +671,23 @@ BOOL actionReachedBuildPos(const DROID* psDroid, const SDWORD x, const SDWORD y,
     breadth = ((FEATURE_STATS*)psStats)->baseBreadth;
   }
 
-  SDWORD tx = x >> (TILE_SHIFT);
-  SDWORD ty = y >> (TILE_SHIFT);
+  SDWORD tx = x >> TILE_SHIFT;
+  SDWORD ty = y >> TILE_SHIFT;
 
   // move the x,y to the top left of the structure
   tx -= width / 2;
   ty -= breadth / 2;
 
-  if ((dx == (tx - 1)) || (dx == (tx + width)))
+  if (dx == tx - 1 || dx == tx + width)
   {
     // droid could be at either the left or the right
-    if ((dy >= (ty - 1)) && (dy <= (ty + breadth)))
+    if (dy >= ty - 1 && dy <= ty + breadth)
       return TRUE;
   }
-  else if ((dy == (ty - 1)) || (dy == (ty + breadth)))
+  else if (dy == ty - 1 || dy == ty + breadth)
   {
     // droid could be at either the top or the bottom
-    if ((dx >= (tx - 1)) && (dx <= (tx + width)))
+    if (dx >= tx - 1 && dx <= tx + width)
       return TRUE;
   }
 
@@ -784,10 +712,10 @@ BOOL actionDroidOnBuildPos(const DROID* psDroid, const SDWORD x, const SDWORD y,
     breadth = ((FEATURE_STATS*)psStats)->baseBreadth;
   }
 
-  SDWORD tx = (x >> (TILE_SHIFT)) - (width / 2);
-  SDWORD ty = (y >> (TILE_SHIFT)) - (breadth / 2);
+  SDWORD tx = (x >> TILE_SHIFT) - width / 2;
+  SDWORD ty = (y >> TILE_SHIFT) - breadth / 2;
 
-  if ((dx >= tx) && (dx < tx + width) && (dy >= ty) && (dy < ty + breadth))
+  if (dx >= tx && dx < tx + width && dy >= ty && dy < ty + breadth)
     return TRUE;
 
   return FALSE;
@@ -796,7 +724,7 @@ BOOL actionDroidOnBuildPos(const DROID* psDroid, const SDWORD x, const SDWORD y,
 // return the position of a players home base
 void actionHomeBasePos(const SDWORD player, SDWORD* px, SDWORD* py)
 {
-  ASSERT((player >= 0 && player < MAX_PLAYERS, "actionHomeBasePos: invalide player number"));
+  ASSERT_TEXT(player >= 0 && player < MAX_PLAYERS, "actionHomeBasePos: invalide player number");
 
   for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
   {
@@ -817,7 +745,7 @@ BOOL actionRouteBlockingPos(DROID* psDroid, const SDWORD tx, const SDWORD ty)
 {
   MAPTILE* psTile;
 
-  if (vtolDroid(psDroid) || ((psDroid->order != DORDER_MOVE) && (psDroid->order != DORDER_SCOUT)))
+  if (vtolDroid(psDroid) || (psDroid->order != DORDER_MOVE && psDroid->order != DORDER_SCOUT))
     return FALSE;
 
   // see if there is a wall to attack around the location
@@ -876,16 +804,16 @@ void actionUpdateDroid(DROID* psDroid)
   BOOL (*actionUpdateFunc)(DROID* psDroid) = NULL;
   SDWORD moveAction;
 #ifdef DEBUG_GROUP0
-	DROID_ACTION		prevAction;
+  DROID_ACTION prevAction;
 #endif
   BOOL bDoHelpBuild;
   MAPTILE* psTile;
 
   psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-  ASSERT((PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "actionUpdateUnit: invalid propulsion stats pointer"));
+  ASSERT_TEXT(PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "actionUpdateUnit: invalid propulsion stats pointer");
 
-  ASSERT((psDroid->turretRotation < 360, "turretRotation out of range"));
-  ASSERT((psDroid->direction < 360, "unit direction out of range"));
+  ASSERT_TEXT(psDroid->turretRotation < 360, "turretRotation out of range");
+  ASSERT_TEXT(psDroid->direction < 360, "unit direction out of range");
 
   /* check whether turret inverted for actionTargetTurret */
   //if ( psDroid->droidType != DROID_CYBORG &&
@@ -898,8 +826,7 @@ void actionUpdateDroid(DROID* psDroid)
   if (psDroid->psActionTarget && psDroid->psActionTarget->died)
   {
     psDroid->psActionTarget = NULL;
-    if ((psDroid->action != DACTION_MOVEFIRE) && (psDroid->action != DACTION_TRANSPORTIN) && (psDroid->action !=
-      DACTION_TRANSPORTOUT))
+    if (psDroid->action != DACTION_MOVEFIRE && psDroid->action != DACTION_TRANSPORTIN && psDroid->action != DACTION_TRANSPORTOUT)
     {
       psDroid->action = DACTION_NONE;
       //if Vtol - return to rearm pad
@@ -914,7 +841,7 @@ void actionUpdateDroid(DROID* psDroid)
     if (gameTime - psDroid->timeLastHit > EMP_DISABLE_TIME)
     {
       //the actionStarted time needs to be adjusted
-      psDroid->actionStarted += (gameTime - psDroid->timeLastHit);
+      psDroid->actionStarted += gameTime - psDroid->timeLastHit;
       //reset the lastHit parameters
       psDroid->timeLastHit = 0;
       psDroid->lastHitWeapon = UDWORD_MAX;
@@ -933,7 +860,7 @@ void actionUpdateDroid(DROID* psDroid)
     psWeapStats = NULL;
 
 #ifdef DEBUG_GROUP0
-	prevAction = psDroid->action;
+  prevAction = psDroid->action;
 #endif
   switch (psDroid->action)
   {
@@ -967,7 +894,7 @@ void actionUpdateDroid(DROID* psDroid)
         if ((SDWORD)(mission.ETA - (gameTime - missionGetReinforcementTime())) <= 0)
         {
           if (!droidRemove(psDroid, mission.apsDroidLists))
-            ASSERT((FALSE, "actionUpdate: Unable to remove transporter from mission list"));
+            Fatal("actionUpdate: Unable to remove transporter from mission list");
           addDroid(psDroid, apsDroidLists);
           //set the x/y up since they were set to INVALID_XY when moved offWorld
           missionGetTransporterExit(selectedPlayer, (UWORD*)&droidX, (UWORD*)&droidY);
@@ -978,7 +905,7 @@ void actionUpdateDroid(DROID* psDroid)
         }
         else
         {
-          /*if we're currently moving units to safety and waiting to fly 
+          /*if we're currently moving units to safety and waiting to fly
           back in - check there is something to fly back for!*/
           if (!missionDroidsRemaining(selectedPlayer))
           {
@@ -1018,7 +945,7 @@ void actionUpdateDroid(DROID* psDroid)
                 else
                 {
                   //re-order the droid back to the LZ
-                  orderDroidLoc(psDroid, DORDER_MOVE, getLandingX(psDroid->player), 
+                  orderDroidLoc(psDroid, DORDER_MOVE, getLandingX(psDroid->player),
                     getLandingY(psDroid->player));
                 }
               }*/
@@ -1083,8 +1010,8 @@ void actionUpdateDroid(DROID* psDroid)
         // Got to desitination
         psDroid->action = DACTION_NONE;
       }
-      else if ((psDroid->psActionTarget == NULL) || !validTarget((BASE_OBJECT*)psDroid, psDroid->psActionTarget) || (
-        secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state != DSS_ALEV_ALWAYS)))
+      else if (psDroid->psActionTarget == NULL || !validTarget((BASE_OBJECT*)psDroid, psDroid->psActionTarget) || (
+        secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && state != DSS_ALEV_ALWAYS))
       {
         // Target lost
         psDroid->action = DACTION_MOVE;
@@ -1095,7 +1022,7 @@ void actionUpdateDroid(DROID* psDroid)
         }*/
       }
       //check the target hasn't become one the same player ID - Electronic Warfare
-      else if (electronicDroid(psDroid) && (psDroid->player == psDroid->psActionTarget->player))
+      else if (electronicDroid(psDroid) && psDroid->player == psDroid->psActionTarget->player)
       {
         psDroid->psActionTarget = NULL;
         psDroid->action = DACTION_NONE;
@@ -1110,8 +1037,8 @@ void actionUpdateDroid(DROID* psDroid)
                       //asWeaponStats[psDroid->asWeaps->nStat].direct))
                       proj_Direct(&asWeaponStats[psDroid->asWeaps->nStat]),
                       bInvert))*/
-          if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation),
-                                 &(psDroid->turretPitch), &asWeaponStats[psDroid->asWeaps->nStat], bInvert))
+          if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
+                                 &asWeaponStats[psDroid->asWeaps->nStat], bInvert))
           {
             // In range - fire !!!
             combFire(psDroid->asWeaps, (BASE_OBJECT*)psDroid, psDroid->psActionTarget);
@@ -1133,7 +1060,7 @@ void actionUpdateDroid(DROID* psDroid)
 
       break;
 
-    case DACTION_ATTACK: ASSERT((psDroid->psActionTarget != NULL, "actionUpdateUnit: target is NULL while attacking"));
+    case DACTION_ATTACK: ASSERT_TEXT(psDroid->psActionTarget != NULL, "actionUpdateUnit: target is NULL while attacking");
 
       // don't wan't formations for this one
       if (psDroid->sMove.psFormation)
@@ -1143,7 +1070,7 @@ void actionUpdateDroid(DROID* psDroid)
       }
 
       //check the target hasn't become one the same player ID - Electronic Warfare
-      if ((electronicDroid(psDroid) && (psDroid->player == psDroid->psActionTarget->player)) || !validTarget(
+      if ((electronicDroid(psDroid) && psDroid->player == psDroid->psActionTarget->player) || !validTarget(
         (BASE_OBJECT*)psDroid, psDroid->psActionTarget))// ||
       //			(secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state != DSS_ALEV_ALWAYS)))
       {
@@ -1175,7 +1102,7 @@ void actionUpdateDroid(DROID* psDroid)
                     //asWeaponStats[psDroid->asWeaps->nStat].direct))
                     proj_Direct(&asWeaponStats[psDroid->asWeaps->nStat]),
                     bInvert))*/
-          actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
+          actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
                              &asWeaponStats[psDroid->asWeaps->nStat], bInvert))
         {
           /* In range - fire !!! */
@@ -1185,8 +1112,8 @@ void actionUpdateDroid(DROID* psDroid)
       else
       {
         if (((psDroid->order == DORDER_ATTACKTARGET || psDroid->order == DORDER_FIRESUPPORT) &&
-          secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD)) || (!vtolDroid(psDroid) &&
-          orderStateObj(psDroid, DORDER_FIRESUPPORT, &psTarget) && (psTarget->type == OBJ_STRUCTURE)))
+          secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD) || (!vtolDroid(psDroid) &&
+          orderStateObj(psDroid, DORDER_FIRESUPPORT, &psTarget) && psTarget->type == OBJ_STRUCTURE))
         {
           // don't move if on hold or firesupport for a sensor tower
           psDroid->action = DACTION_NONE;				// holding, cancel the order.
@@ -1199,9 +1126,9 @@ void actionUpdateDroid(DROID* psDroid)
 
     case DACTION_VTOLATTACK:
       //check if vtol that its armed
-      if ((vtolEmpty(psDroid)) || (psDroid->psActionTarget == NULL) ||
+      if (vtolEmpty(psDroid) || psDroid->psActionTarget == NULL ||
         //check the target hasn't become one the same player ID - Electronic Warfare
-        (electronicDroid(psDroid) && (psDroid->player == psDroid->psActionTarget->player)) || !validTarget(
+        (electronicDroid(psDroid) && psDroid->player == psDroid->psActionTarget->player) || !validTarget(
           (BASE_OBJECT*)psDroid, psDroid->psActionTarget))// ||
       //			 (secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state != DSS_ALEV_ALWAYS)))
       {
@@ -1220,8 +1147,8 @@ void actionUpdateDroid(DROID* psDroid)
 #endif
 #endif
 
-          if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation),
-                                 &(psDroid->turretPitch), &asWeaponStats[psDroid->asWeaps->nStat], bInvert))
+          if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
+                                 &asWeaponStats[psDroid->asWeaps->nStat], bInvert))
           {
             // In range - fire !!!
             combFire(psDroid->asWeaps, (BASE_OBJECT*)psDroid, psDroid->psActionTarget);
@@ -1229,7 +1156,7 @@ void actionUpdateDroid(DROID* psDroid)
         }
         else
         {
-          actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
+          actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
                              &asWeaponStats[psDroid->asWeaps->nStat], bInvert);
         }
       }
@@ -1252,12 +1179,12 @@ void actionUpdateDroid(DROID* psDroid)
         xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->psActionTarget->x;
         ydiff = (SDWORD)psDroid->y - (SDWORD)psDroid->psActionTarget->y;
         rangeSq = xdiff * xdiff + ydiff * ydiff;
-        if (rangeSq < (VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST))
+        if (rangeSq < VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST)
         {
           // don't do another attack run if already moving away from the target
           xdiff = psDroid->sMove.DestinationX - (SDWORD)psDroid->psActionTarget->x;
           ydiff = psDroid->sMove.DestinationY - (SDWORD)psDroid->psActionTarget->y;
-          if ((xdiff * xdiff + ydiff * ydiff) < (VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST))
+          if (xdiff * xdiff + ydiff * ydiff < VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST)
             actionAddVtolAttackRun(psDroid);
         }
         // if the vtol is far enough away head for the target again
@@ -1267,13 +1194,13 @@ void actionUpdateDroid(DROID* psDroid)
           // don't do another attack run if already heading for the target
           xdiff = psDroid->sMove.DestinationX - (SDWORD)psDroid->psActionTarget->x;
           ydiff = psDroid->sMove.DestinationY - (SDWORD)psDroid->psActionTarget->y;
-          if ((xdiff * xdiff + ydiff * ydiff) > (VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST))
+          if (xdiff * xdiff + ydiff * ydiff > VTOL_ATTACK_TARDIST * VTOL_ATTACK_TARDIST)
             moveDroidToDirect(psDroid, psDroid->psActionTarget->x, psDroid->psActionTarget->y);
         }
       }
       break;
 
-    case DACTION_MOVETOATTACK: DBP1(("MOVETOATTACK - %x\n",psDroid));
+    case DACTION_MOVETOATTACK: DBP1("MOVETOATTACK - %x\n", psDroid);
 
       // don't wan't formations for this one
       if (psDroid->sMove.psFormation)
@@ -1290,7 +1217,7 @@ void actionUpdateDroid(DROID* psDroid)
       }
 
       //check the target hasn't become one the same player ID - Electronic Warfare
-      if ((electronicDroid(psDroid) && (psDroid->player == psDroid->psActionTarget->player)) || !validTarget(
+      if ((electronicDroid(psDroid) && psDroid->player == psDroid->psActionTarget->player) || !validTarget(
         (BASE_OBJECT*)psDroid, psDroid->psActionTarget))// ||
       //			(secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state != DSS_ALEV_ALWAYS)))
       {
@@ -1309,7 +1236,7 @@ void actionUpdateDroid(DROID* psDroid)
                         //asWeaponStats[psDroid->asWeaps->nStat].direct);
                         proj_Direct(&asWeaponStats[psDroid->asWeaps->nStat]),
                         bInvert);*/
-            actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
+            actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
                                &asWeaponStats[psDroid->asWeaps->nStat], bInvert);
           }
 
@@ -1321,8 +1248,8 @@ void actionUpdateDroid(DROID* psDroid)
           if (actionInAttackRange(psDroid, psDroid->psActionTarget) && !bChaseBloke)
           {
             /* Stop the droid moving any closer */
-            //				    ASSERT((psDroid->x != 0 && psDroid->y != 0,
-            //						"moveUpdateUnit: Unit at (0,0)"));
+            //				    ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
+            //						"moveUpdateUnit: Unit at (0,0)");
 
             /* init vtol attack runs count if necessary */
             if (psPropStats->propulsionType == LIFT)
@@ -1352,15 +1279,14 @@ void actionUpdateDroid(DROID* psDroid)
         }
         else
         {
-          if ((psDroid->turretRotation != 0) || (psDroid->turretPitch != 0))
+          if (psDroid->turretRotation != 0 || psDroid->turretPitch != 0)
             actionAlignTurret((BASE_OBJECT*)psDroid);
         }
         if (DROID_STOPPED(psDroid) && psDroid->action != DACTION_ATTACK)
         {
           /* Stopped moving but haven't reached the target - possibly move again */
 
-          if ((psDroid->order == DORDER_ATTACKTARGET) && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state ==
-            DSS_HALT_HOLD))
+          if (psDroid->order == DORDER_ATTACKTARGET && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD)
             psDroid->action = DACTION_NONE;			// on hold, give up.
           else if (actionInsideMinRange(psDroid, psDroid->psActionTarget))
           {
@@ -1398,7 +1324,7 @@ void actionUpdateDroid(DROID* psDroid)
       //hmmm, hope this doesn't cause any problems!
       if (gameTime > psDroid->actionStarted)
       {
-        DBP0(("sulk over.. %p\n",psDroid));
+        DBP0("sulk over.. %p\n", psDroid);
         psDroid->action =
           DACTION_NONE;			// Sulking is over lets get back to the action ... is this all I need to do to get it back into the action?
       }
@@ -1422,51 +1348,75 @@ void actionUpdateDroid(DROID* psDroid)
         psDroid, psDroid->orderX, psDroid->orderY, psDroid->psTarStats))
       {
         moveStopDroid(psDroid);
-        /*			xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->actionX;
-              ydiff = (SDWORD)psDroid->y - (SDWORD)psDroid->actionY;
-              if ( xdiff*xdiff + ydiff*ydiff >= TILE_UNITS*TILE_UNITS )
-              {
-                DBP2(("DACTION_MOVETOBUILD: new location\n"));
-                // Couldn't reach destination - try and find a new one
-                if (actionNewBuildPos(psDroid, &droidX,&droidY))
-                {
-                  psDroid->actionX = droidX;
-                  psDroid->actionY = droidY;
-                  moveDroidTo(psDroid, droidX,droidY);	
-                }
-                else
-                {
-                  DBP2(("DACTION_MOVETOBUILD: giving up\n"));
-                  psDroid->action = DACTION_NONE;
-                }
-              }
-              else*/
+        bDoHelpBuild = FALSE;
+
+        // Got to destination - start building
+        psStructStats = (STRUCTURE_STATS*)psDroid->psTarStats;
+        if (psDroid->order == DORDER_BUILD && psDroid->psTarget == NULL)
         {
-          bDoHelpBuild = FALSE;
+          // Starting a new structure
+          // calculate the top left of the structure
+          tlx = (SDWORD)psDroid->orderX - (SDWORD)(psStructStats->baseWidth * TILE_UNITS) / 2;
+          tly = (SDWORD)psDroid->orderY - (SDWORD)(psStructStats->baseBreadth * TILE_UNITS) / 2;
 
-          // Got to destination - start building
-          psStructStats = (STRUCTURE_STATS*)psDroid->psTarStats;
-          if (psDroid->order == DORDER_BUILD && (psDroid->psTarget == NULL))
-          //					&&  ( 
-          //					psStructStats->type != REF_WALL || 
-          //					psStructStats->type != REF_WALLCORNER))
-          //psDroid->order == DORDER_LINEBUILD)
+          //need to check if something has already started building here?
+          //unless its a module!
+          if (IsStatExpansionModule(psStructStats))
           {
-            // Starting a new structure
-            // calculate the top left of the structure
-            tlx = (SDWORD)psDroid->orderX - (SDWORD)(psStructStats->baseWidth * TILE_UNITS) / 2;
-            tly = (SDWORD)psDroid->orderY - (SDWORD)(psStructStats->baseBreadth * TILE_UNITS) / 2;
-            //					tlx = tlx >> TILE_UNITS;
-            //					tly = tly >> TILE_UNITS;
-
-            //need to check if something has already started building here?
-            //unless its a module!
-            if (IsStatExpansionModule(psStructStats))
+            DBP2("DACTION_MOVETOBUILD: setUpBuildModule\n");
+            setUpBuildModule(psDroid);
+          }
+          else if (TILE_HAS_STRUCTURE(mapTile(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT)))
+          {
+            // structure on the build location - see if it is the same type
+            psStruct = getTileStructure(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT);
+            if (psStruct->pStructureType == (STRUCTURE_STATS*)psDroid->psTarStats)
             {
-              DBP2(("DACTION_MOVETOBUILD: setUpBuildModule\n"));
-              setUpBuildModule(psDroid);
+              // same type - do a help build
+              psDroid->psTarget = (BASE_OBJECT*)psStruct;
+              bDoHelpBuild = TRUE;
             }
-            else if (TILE_HAS_STRUCTURE(mapTile(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT)))
+            else if ((psStruct->pStructureType->type == REF_WALL || psStruct->pStructureType->type == REF_WALLCORNER) && ((
+              STRUCTURE_STATS*)psDroid->psTarStats)->type == REF_DEFENSE)
+            {
+              // building a gun tower over a wall - OK
+              if (droidStartBuild(psDroid))
+              {
+                DBP2("DACTION_MOVETOBUILD: start foundation\n");
+                psDroid->action = DACTION_BUILD;
+              }
+              else
+                psDroid->action = DACTION_NONE;
+            }
+            else
+              psDroid->action = DACTION_NONE;
+          }
+          else if (!validLocation(psDroid->psTarStats,
+                                  //						psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT))
+                                  tlx >> TILE_SHIFT, tly >> TILE_SHIFT, psDroid->player, FALSE))
+          {
+            DBP2("DACTION_MOVETOBUILD: !validLocation\n");
+            psDroid->action = DACTION_NONE;
+          }
+          else if (droidStartFoundation(psDroid))
+          {
+            DBP2("DACTION_MOVETOBUILD: start foundation\n");
+            psDroid->action = DACTION_BUILD_FOUNDATION;
+          }
+          else
+          {
+            DBP2("DACTION_MOVETOBUILD: giving up (2)\n");
+            psDroid->action = DACTION_NONE;
+          }
+        }
+        else if ((psDroid->order == DORDER_LINEBUILD || psDroid->order == DORDER_BUILD) && (psStructStats->type == REF_WALL ||
+          psStructStats->type == REF_WALLCORNER || psStructStats->type == REF_DEFENSE))
+        {
+          // building a wall.
+          psTile = mapTile(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT);
+          if (psDroid->psTarget == NULL && (TILE_HAS_STRUCTURE(psTile) || TILE_HAS_FEATURE(psTile)))
+          {
+            if (TILE_HAS_STRUCTURE(psTile))
             {
               // structure on the build location - see if it is the same type
               psStruct = getTileStructure(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT);
@@ -1482,7 +1432,7 @@ void actionUpdateDroid(DROID* psDroid)
                 // building a gun tower over a wall - OK
                 if (droidStartBuild(psDroid))
                 {
-                  DBP2(("DACTION_MOVETOBUILD: start foundation\n"));
+                  DBP2("DACTION_MOVETOBUILD: start foundation\n");
                   psDroid->action = DACTION_BUILD;
                 }
                 else
@@ -1491,84 +1441,33 @@ void actionUpdateDroid(DROID* psDroid)
               else
                 psDroid->action = DACTION_NONE;
             }
-            else if (!validLocation(psDroid->psTarStats,
-                                    //						psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT))
-                                    tlx >> TILE_SHIFT, tly >> TILE_SHIFT, psDroid->player, FALSE))
-            {
-              DBP2(("DACTION_MOVETOBUILD: !validLocation\n"));
-              psDroid->action = DACTION_NONE;
-            }
-            else if (droidStartFoundation(psDroid))
-            {
-              DBP2(("DACTION_MOVETOBUILD: start foundation\n"));
-              psDroid->action = DACTION_BUILD_FOUNDATION;
-            }
             else
-            {
-              DBP2(("DACTION_MOVETOBUILD: giving up (2)\n"));
               psDroid->action = DACTION_NONE;
-            }
           }
-          else if ((psDroid->order == DORDER_LINEBUILD || psDroid->order == DORDER_BUILD) && (psStructStats->type == REF_WALL ||
-            psStructStats->type == REF_WALLCORNER || psStructStats->type == REF_DEFENSE))
+          else if (droidStartBuild(psDroid))
           {
-            // building a wall.
-            psTile = mapTile(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT);
-            if ((psDroid->psTarget == NULL) && (TILE_HAS_STRUCTURE(psTile) || TILE_HAS_FEATURE(psTile)))
-            {
-              if (TILE_HAS_STRUCTURE(psTile))
-              {
-                // structure on the build location - see if it is the same type
-                psStruct = getTileStructure(psDroid->orderX >> TILE_SHIFT, psDroid->orderY >> TILE_SHIFT);
-                if (psStruct->pStructureType == (STRUCTURE_STATS*)psDroid->psTarStats)
-                {
-                  // same type - do a help build
-                  psDroid->psTarget = (BASE_OBJECT*)psStruct;
-                  bDoHelpBuild = TRUE;
-                }
-                else if ((psStruct->pStructureType->type == REF_WALL || psStruct->pStructureType->type == REF_WALLCORNER) && ((
-                  STRUCTURE_STATS*)psDroid->psTarStats)->type == REF_DEFENSE)
-                {
-                  // building a gun tower over a wall - OK
-                  if (droidStartBuild(psDroid))
-                  {
-                    DBP2(("DACTION_MOVETOBUILD: start foundation\n"));
-                    psDroid->action = DACTION_BUILD;
-                  }
-                  else
-                    psDroid->action = DACTION_NONE;
-                }
-                else
-                  psDroid->action = DACTION_NONE;
-              }
-              else
-                psDroid->action = DACTION_NONE;
-            }
-            else if (droidStartBuild(psDroid))
-            {
-              psDroid->action = DACTION_BUILD;
-              intBuildStarted(psDroid);
-            }
-            else
-              psDroid->action = DACTION_NONE;
+            psDroid->action = DACTION_BUILD;
+            intBuildStarted(psDroid);
           }
           else
-            bDoHelpBuild = TRUE;
+            psDroid->action = DACTION_NONE;
+        }
+        else
+          bDoHelpBuild = TRUE;
 
-          if (bDoHelpBuild)
+        if (bDoHelpBuild)
+        {
+          // continuing a partially built structure (order = helpBuild)
+          if (droidStartBuild(psDroid))
           {
-            // continuing a partially built structure (order = helpBuild)
-            if (droidStartBuild(psDroid))
-            {
-              DBP2(("DACTION_MOVETOBUILD: starting help build\n"));
-              psDroid->action = DACTION_BUILD;
-              intBuildStarted(psDroid);
-            }
-            else
-            {
-              DBP2(("DACTION_MOVETOBUILD: giving up (3)\n"));
-              psDroid->action = DACTION_NONE;
-            }
+            DBP2("DACTION_MOVETOBUILD: starting help build\n");
+            psDroid->action = DACTION_BUILD;
+            intBuildStarted(psDroid);
+          }
+          else
+          {
+            DBP2("DACTION_MOVETOBUILD: giving up (3)\n");
+            psDroid->action = DACTION_NONE;
           }
         }
       }
@@ -1605,12 +1504,12 @@ void actionUpdateDroid(DROID* psDroid)
               {
                    moveTurnDroid(psDroid,psDroid->psTarget->x,psDroid->psTarget->y);
               }*/
-        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
-                           NULL,FALSE);
+        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch, NULL,
+                           FALSE);
       }
       else
       {
-        DBP2(("DACTION_BUILD: done\n"));
+        DBP2("DACTION_BUILD: done\n");
         psDroid->action = DACTION_NONE;
       }
       break;
@@ -1699,8 +1598,8 @@ void actionUpdateDroid(DROID* psDroid)
         moveStopDroid(psDroid);
       else if (actionUpdateFunc(psDroid))
       {
-        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
-                           NULL,FALSE);
+        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch, NULL,
+                           FALSE);
       }
       else if (psDroid->action == DACTION_CLEARWRECK)
       {
@@ -1748,9 +1647,9 @@ void actionUpdateDroid(DROID* psDroid)
         //randomly move the droid around the construction site 
         /*if ((rand() % 50) < 1)
         {
-          DBP2(("DACTION_BUILD_FOUNDATION: start wander\n"));
+          DBP2("DACTION_BUILD_FOUNDATION: start wander\n");
           psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-          if (getDroidDestination(psStructStats, psDroid->orderX, psDroid->orderY, 
+          if (getDroidDestination(psStructStats, psDroid->orderX, psDroid->orderY,
             &droidX, &droidY))
           {
             psDroid->action = DACTION_FOUNDATION_WANDER;
@@ -1766,7 +1665,7 @@ void actionUpdateDroid(DROID* psDroid)
         psStructStats = (STRUCTURE_STATS*)psDroid->psTarStats;
         tlx = (SDWORD)psDroid->orderX - (SDWORD)(psStructStats->baseWidth * TILE_UNITS) / 2;
         tly = (SDWORD)psDroid->orderY - (SDWORD)(psStructStats->baseBreadth * TILE_UNITS) / 2;
-        if ((psDroid->psTarget == NULL) && (TILE_HAS_STRUCTURE(psTile) || TILE_HAS_FEATURE(psTile)))
+        if (psDroid->psTarget == NULL && (TILE_HAS_STRUCTURE(psTile) || TILE_HAS_FEATURE(psTile)))
         {
           if (TILE_HAS_STRUCTURE(psTile))
           {
@@ -1787,7 +1686,7 @@ void actionUpdateDroid(DROID* psDroid)
         //ready to start building the structure
         if (psDroid->action != DACTION_NONE && droidStartBuild(psDroid))
         {
-          DBP2(("DACTION_BUILD_FOUNDATION: start build\n"));
+          DBP2("DACTION_BUILD_FOUNDATION: start build\n");
           psDroid->action = DACTION_BUILD;
 
           //add one to current quantity for this player - done in droidStartBuild()
@@ -1796,14 +1695,14 @@ void actionUpdateDroid(DROID* psDroid)
         }
         else
         {
-          DBP2(("DACTION_BUILD_FOUNDATION: giving up\n"));
+          DBP2("DACTION_BUILD_FOUNDATION: giving up\n");
           psDroid->action = DACTION_NONE;
         }
       }
       break;
     case DACTION_OBSERVE:
       // align the turret
-      actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch), NULL,
+      actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch, NULL,
                          FALSE);
 
       if (cbSensorDroid(psDroid))
@@ -1824,8 +1723,8 @@ void actionUpdateDroid(DROID* psDroid)
         rangeSq = rangeSq * rangeSq;
         if (!visibleObject((BASE_OBJECT*)psDroid, psDroid->psActionTarget) || xdiff * xdiff + ydiff * ydiff >= rangeSq)
         {
-          /*				if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))	
-                  {		
+          /*				if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))
+                  {
                     psDroid->action = DACTION_NONE;						// holding, don't move.
                   }
                   else*/
@@ -1838,7 +1737,7 @@ void actionUpdateDroid(DROID* psDroid)
       break;
     case DACTION_MOVETOOBSERVE:
       // align the turret
-      actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch), NULL,
+      actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch, NULL,
                          FALSE);
 
       if (visibleObject((BASE_OBJECT*)psDroid, psDroid->psActionTarget))
@@ -1850,7 +1749,7 @@ void actionUpdateDroid(DROID* psDroid)
         //rangeSq = 2 * (SDWORD)psDroid->sensorRange / 3;
         rangeSq = (SDWORD)psDroid->sensorRange;
         rangeSq = rangeSq * rangeSq;
-        if ((xdiff * xdiff + ydiff * ydiff < rangeSq) && !DROID_STOPPED(psDroid))
+        if (xdiff * xdiff + ydiff * ydiff < rangeSq && !DROID_STOPPED(psDroid))
         {
           psDroid->action = DACTION_OBSERVE;
           moveStopDroid(psDroid);
@@ -1858,7 +1757,7 @@ void actionUpdateDroid(DROID* psDroid)
       }
       if (DROID_STOPPED(psDroid) && psDroid->action == DACTION_MOVETOOBSERVE)
       {
-        /*			if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))	
+        /*			if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))
               {
                 psDroid->action = DACTION_NONE;				// on hold, don't go any further.
               }
@@ -1870,9 +1769,9 @@ void actionUpdateDroid(DROID* psDroid)
       break;
     case DACTION_FIRESUPPORT:
       //can be either a droid or a structure now - AB 7/10/98
-      ASSERT(((psDroid->psTarget->type == OBJ_DROID OR
-          psDroid->psTarget->type == OBJ_STRUCTURE) && (psDroid->psTarget->player == psDroid->player),
-        "DACTION_FIRESUPPORT: incorrect target type"));
+      ASSERT_TEXT((psDroid->psTarget->type == OBJ_DROID OR
+                    psDroid->psTarget->type == OBJ_STRUCTURE) && psDroid->psTarget->player == psDroid->player,
+                  "DACTION_FIRESUPPORT: incorrect target type");
       /*		if (orderState(((DROID *)psDroid->psTarget), DORDER_OBSERVE))
           {
             // move to attack
@@ -1888,7 +1787,7 @@ void actionUpdateDroid(DROID* psDroid)
       {
         //don't move VTOL's
         // also don't move closer to sensor towers
-        if (!vtolDroid(psDroid) && (psDroid->psTarget->type != OBJ_STRUCTURE))
+        if (!vtolDroid(psDroid) && psDroid->psTarget->type != OBJ_STRUCTURE)
         {
           //move droids to within short range of the sensor now!!!!
           xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->psTarget->x;
@@ -1910,9 +1809,9 @@ void actionUpdateDroid(DROID* psDroid)
               ydiff = (SDWORD)psDroid->psTarget->y - psDroid->sMove.DestinationY;
             }
 
-            if (DROID_STOPPED(psDroid) || (xdiff * xdiff + ydiff * ydiff > rangeSq))
+            if (DROID_STOPPED(psDroid) || xdiff * xdiff + ydiff * ydiff > rangeSq)
             {
-              if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD))
+              if (secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD)
               {
                 // droid on hold, don't allow moves.
                 psDroid->action = DACTION_NONE;
@@ -1928,7 +1827,7 @@ void actionUpdateDroid(DROID* psDroid)
       }
       break;
     case DACTION_DESTRUCT:
-      if ((psDroid->actionStarted + ACTION_DESTRUCT_TIME) < gameTime)
+      if (psDroid->actionStarted + ACTION_DESTRUCT_TIME < gameTime)
       {
         if (psDroid->droidType == DROID_PERSON)
           droidBurn(psDroid);
@@ -1944,11 +1843,11 @@ void actionUpdateDroid(DROID* psDroid)
       {
         // Got to destination - start repair
         //rotate turret to point at droid being repaired
-        /*if (actionTargetTurret((BASE_OBJECT*)psDroid, 
-            psDroid->psActionTarget, &(psDroid->turretRotation), 
-            &(psDroid->turretPitch), psDroid->turretRotRate, 
+        /*if (actionTargetTurret((BASE_OBJECT*)psDroid,
+            psDroid->psActionTarget, &(psDroid->turretRotation),
+            &(psDroid->turretPitch), psDroid->turretRotRate,
             (SWORD)(psDroid->turretRotRate/2), FALSE, FALSE))*/
-        if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
+        if (actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch,
                                NULL, FALSE))
         {
           if (droidStartDroidRepair(psDroid))
@@ -1975,16 +1874,16 @@ void actionUpdateDroid(DROID* psDroid)
       }
       break;
     case DACTION_DROIDREPAIR:
-      /*actionTargetTurret((BASE_OBJECT*)psDroid, 
-            psDroid->psActionTarget, &(psDroid->turretRotation), 
-            &(psDroid->turretPitch), psDroid->turretRotRate, 
+      /*actionTargetTurret((BASE_OBJECT*)psDroid,
+            psDroid->psActionTarget, &(psDroid->turretRotation),
+            &(psDroid->turretPitch), psDroid->turretRotRate,
             (SWORD)(psDroid->turretRotRate/2), FALSE, FALSE);*/
 
       //if not doing self-repair
       if (psDroid->psActionTarget != (BASE_OBJECT*)psDroid)
       {
-        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &(psDroid->turretRotation), &(psDroid->turretPitch),
-                           NULL, FALSE);
+        actionTargetTurret((BASE_OBJECT*)psDroid, psDroid->psActionTarget, &psDroid->turretRotation, &psDroid->turretPitch, NULL,
+                           FALSE);
       }
 
       //check still next to the damaged droid
@@ -1992,7 +1891,7 @@ void actionUpdateDroid(DROID* psDroid)
       ydiff = (SDWORD)psDroid->y - (SDWORD)psDroid->psActionTarget->y;
       if (xdiff * xdiff + ydiff * ydiff > REPAIR_RANGE)
       {
-        /*once started - don't allow the Repair droid to follow the 
+        /*once started - don't allow the Repair droid to follow the
         damaged droid for too long*/
         /*if (psDroid->actionPoints)
         {
@@ -2058,33 +1957,34 @@ void actionUpdateDroid(DROID* psDroid)
       if (visibleObject((BASE_OBJECT*)psDroid, psDroid->psActionTarget))
       {
         // got close to the rearm pad - now find a clear one
-        DBP4(("Unit %d: seen rearm pad\n", psDroid->id));
+        DBP4("Unit %d: seen rearm pad\n", psDroid->id);
         psStruct = findNearestReArmPad(psDroid, (STRUCTURE*)psDroid->psActionTarget, TRUE);
         if (psStruct != NULL)
         {
           // found a clear landing pad - go for it
-          DBP4(("Found clear rearm pad\n"));
+          DBP4("Found clear rearm pad\n");
           psDroid->psActionTarget = (BASE_OBJECT*)psStruct;
         }
 
         psDroid->action = DACTION_WAITFORREARM;
       }
 
-      if (DROID_STOPPED(psDroid) || (psDroid->action == DACTION_WAITFORREARM))
+      if (DROID_STOPPED(psDroid) || psDroid->action == DACTION_WAITFORREARM)
       {
         droidX = psDroid->psActionTarget->x;
         droidY = psDroid->psActionTarget->y;
         if (!actionVTOLLandingPos(psDroid, &droidX, &droidY))
         {
           // totally bunged up - give up
-          DBPRINTF(("DACTION_MOVETOREARM: couldn't find a clear tile near rearm pad - RTB\n"));
+          DebugTrace("DACTION_MOVETOREARM: couldn't find a clear tile near rearm pad - RTB\n");
           orderDroid(psDroid, DORDER_RTB);
           break;
         }
         moveDroidToDirect(psDroid, droidX, droidY);
       }
       break;
-    default: ASSERT((FALSE, "actionUpdateUnit: unknown action"));
+    default:
+      Fatal("actionUpdateUnit: unknown action");
       break;
   }
 
@@ -2092,22 +1992,18 @@ void actionUpdateDroid(DROID* psDroid)
     ->action != DACTION_MOVETODROIDREPAIR && psDroid->action != DACTION_DROIDREPAIR && psDroid->action != DACTION_BUILD && psDroid->
     action != DACTION_OBSERVE && psDroid->action != DACTION_MOVETOOBSERVE)
   {
-    if ((psDroid->turretRotation != 0) || (psDroid->turretPitch != 0))
+    if (psDroid->turretRotation != 0 || psDroid->turretPitch != 0)
       actionAlignTurret((BASE_OBJECT*)psDroid);
   }
 
 #ifdef DEBUG_GROUP0
-	if (psDroid->player == selectedPlayer &&
-		prevAction != psDroid->action)
-	{
-		DBP0(("actionChanged: droid id %d, player %d, action %d -> %d\n",
-				psDroid->id, psDroid->player, prevAction, psDroid->action));
-	}
+  if (psDroid->player == selectedPlayer && prevAction != psDroid->action)
+    DBP0("actionChanged: droid id %d, player %d, action %d -> %d\n", psDroid->id, psDroid->player, prevAction, psDroid->action);
 #endif
 }
 
 /* Overall action function that is called by the specific action functions */
-static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
+static void actionDroidBase(DROID* psDroid, const DROID_ACTION_DATA* psAction)
 {
   SECONDARY_STATE state;
   SDWORD pbx, pby;
@@ -2115,49 +2011,38 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
   UDWORD droidX, droidY;
   BASE_OBJECT* psTarget;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "actionUnitBase: Invalid Unit pointer"));
-  ASSERT((psDroid->type == OBJ_DROID, "actionUnitBase: Unit pointer does not reference a unit"));
+  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "actionUnitBase: Invalid Unit pointer");
+  ASSERT_TEXT(psDroid->type == OBJ_DROID, "actionUnitBase: Unit pointer does not reference a unit");
 
 #ifdef DEBUG_GROUP0
-	if (psDroid->player == selectedPlayer)
-	{
-		DBP0(("actionUnitBase: unit id %d, player %d, action %d\n",
-			psDroid->id, psDroid->player, psAction->action));
-	}
+  if (psDroid->player == selectedPlayer)
+    DBP0("actionUnitBase: unit id %d, player %d, action %d\n", psDroid->id, psDroid->player, psAction->action);
 #endif
 
 #ifdef DEBUG_GROUP3
-	DBP3(("  D %d P %d at (%d,%d) A %d: (%d,%d)",
-		psDroid->id, psDroid->player, psDroid->x,psDroid->y,
-		psAction->action, psAction->x,psAction->y));
-	if (psAction->psObj != NULL)
-	{
-		DBP3((" T: "));
-		switch (psAction->psObj->type)
-		{
-		case OBJ_DROID:
-			DBP3((" D %d P %d", psAction->psObj->id, psAction->psObj->player));
-			break;
-		case OBJ_STRUCTURE:
-			DBP3((" S %d P %d", psAction->psObj->id, psAction->psObj->player));
-			break;
-		case OBJ_FEATURE:
-			DBP3((" F %d P %d", psAction->psObj->id, psAction->psObj->player));
-			break;
-		}
-	}
-	if (psAction->psStats != NULL)
-	{
-		if (psAction->psStats->pName != NULL)
-		{
-			DBP3((" TS: %s", psAction->psStats->pName));
-		}
-		else
-		{
-			DBP3((" TS: %d", psAction->psStats->ref));
-		}
-	}
-	DBP3(("\n"));
+  DBP3("  D %d P %d at (%d,%d) A %d: (%d,%d)", psDroid->id, psDroid->player, psDroid->x, psDroid->y, psAction->action, psAction->x,
+       psAction->y);
+  if (psAction->psObj != NULL)
+  {
+    DBP3(" T: ");
+    switch (psAction->psObj->type)
+    {
+      case OBJ_DROID: DBP3(" D %d P %d", psAction->psObj->id, psAction->psObj->player);
+        break;
+      case OBJ_STRUCTURE: DBP3(" S %d P %d", psAction->psObj->id, psAction->psObj->player);
+        break;
+      case OBJ_FEATURE: DBP3(" F %d P %d", psAction->psObj->id, psAction->psObj->player);
+        break;
+    }
+  }
+  if (psAction->psStats != NULL)
+  {
+    if (psAction->psStats->pName != NULL)
+      DBP3(" TS: %s", psAction->psStats->pName);
+    else
+      DBP3(" TS: %d", psAction->psStats->ref);
+  }
+  DBP3("\n");
 #endif
 
   switch (psAction->action)
@@ -2175,12 +2060,6 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       //psDroid->actionHeight = 0;
       psDroid->powerAccrued = 0;
       psDroid->psActionTarget = NULL;
-      //		} //else {
-      //			if(psDroid->player == 0)
-      //			{
-      //				DBPRINTF(("DACTION_NONE %p\n",psDroid);
-      //			}
-      //		}
       break;
 
     case DACTION_TRANSPORTWAITTOFLYIN:
@@ -2190,29 +2069,28 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
     case DACTION_ATTACK:
       // can't attack without a weapon
       // or yourself
-      if ((psDroid->asWeaps[0].nStat == 0) || (psDroid->droidType == DROID_TRANSPORTER) || (psAction->psObj == (BASE_OBJECT*)
-        psDroid))
+      if (psDroid->asWeaps[0].nStat == 0 || psDroid->droidType == DROID_TRANSPORTER || psAction->psObj == (BASE_OBJECT*)psDroid)
         return;
 
       //check electronic droids only attack structures - not so anymore!
       if (electronicDroid(psDroid))
       {
         //check for low or zero resistance - just zero resistance!
-        if (psAction->psObj->type == OBJ_STRUCTURE AND (
+        if (psAction->psObj->type == OBJ_STRUCTURE AND
           //				(((STRUCTURE *)psAction->psObj)->pStructureType->resistance == 0)))
-          /* OR (((STRUCTURE *)psAction->psObj)->resistance < 
+          /* OR (((STRUCTURE *)psAction->psObj)->resistance <
   (SDWORD)structureResistance(((STRUCTURE *)psAction->psObj)->
   pStructureType, psAction->psObj->player))))*/
           //psObj)->resistance < (SDWORD)((STRUCTURE *)psAction->
           //psObj)->pStructureType->resistance)))
-          !validStructResistance((STRUCTURE*)psAction->psObj)))
+          !validStructResistance((STRUCTURE*)psAction->psObj))
         {
           //structure is low resistance already so don't attack
           psDroid->action = DACTION_NONE;
           break;
         }
         //in multiPlayer cannot electronically attack a tranporter
-        if (bMultiPlayer AND psAction->psObj->type == OBJ_DROID AND ((DROID*)psAction->psObj)->droidType == DROID_TRANSPORTER)
+        if (bMultiPlayer AND psAction->psObj->type == OBJ_DROID AND((DROID*)psAction->psObj)->droidType == DROID_TRANSPORTER)
         {
           psDroid->action = DACTION_NONE;
           break;
@@ -2229,8 +2107,8 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
 
       psDroid->psActionTarget = psAction->psObj;
       if (((psDroid->order == DORDER_ATTACKTARGET || psDroid->order == DORDER_FIRESUPPORT) &&
-        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD)) || (!vtolDroid(psDroid) &&
-        orderStateObj(psDroid, DORDER_FIRESUPPORT, &psTarget) && (psTarget->type == OBJ_STRUCTURE)))
+        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD) || (!vtolDroid(psDroid) &&
+        orderStateObj(psDroid, DORDER_FIRESUPPORT, &psTarget) && psTarget->type == OBJ_STRUCTURE))
       {
         psDroid->action = DACTION_ATTACK;		// holding, try attack straightaway 
         psDroid->psActionTarget = psAction->psObj;
@@ -2285,7 +2163,7 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       }
       moveDroidToDirect(psDroid, droidX, droidY);
       break;
-    case DACTION_CLEARREARMPAD: DBP4(("Unit %d clearing rearm pad\n", psDroid->id));
+    case DACTION_CLEARREARMPAD: DBP4("Unit %d clearing rearm pad\n", psDroid->id);
       psDroid->action = DACTION_CLEARREARMPAD;
       psDroid->psActionTarget = psAction->psObj;
       droidX = psDroid->psActionTarget->x;
@@ -2311,9 +2189,9 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
 
-    case DACTION_BUILD: ASSERT(
-      (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_HELPBUILD || psDroid->order == DORDER_LINEBUILD,
-        "actionUnitBase: cannot start build action without a build order"));
+    case DACTION_BUILD: ASSERT_TEXT(
+        psDroid->order == DORDER_BUILD || psDroid->order == DORDER_HELPBUILD || psDroid->order == DORDER_LINEBUILD,
+        "actionUnitBase: cannot start build action without a build order");
       psDroid->action = DACTION_MOVETOBUILD;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
@@ -2325,27 +2203,25 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       else
         moveDroidToNoFormation(psDroid, psDroid->actionX, psDroid->actionY);
       break;
-    case DACTION_DEMOLISH: ASSERT(
-        (psDroid->order == DORDER_DEMOLISH, "actionUnitBase: cannot start demolish action without a demolish order"));
+    case DACTION_DEMOLISH: ASSERT_TEXT(psDroid->order == DORDER_DEMOLISH,
+                                       "actionUnitBase: cannot start demolish action without a demolish order");
       psDroid->action = DACTION_MOVETODEMOLISH;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
-      ASSERT(( (psDroid->psTarget != NULL) && (psDroid->psTarget->type == OBJ_STRUCTURE),
-        "actionUnitBase: invalid target for demolish order" ));
+      ASSERT_TEXT((psDroid->psTarget != NULL) && psDroid->psTarget->type == OBJ_STRUCTURE,
+                  "actionUnitBase: invalid target for demolish order");
       psDroid->psTarStats = (BASE_STATS*)((STRUCTURE*)psDroid->psTarget)->pStructureType;
       psDroid->psActionTarget = psAction->psObj;
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
     case DACTION_REPAIR:
-      //ASSERT((psDroid->order == DORDER_REPAIR,
-      //	"actionDroidBase: cannot start repair action without a repair order"));
       psDroid->action = DACTION_MOVETOREPAIR;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
       //this needs setting so that automatic repair works
       psDroid->psActionTarget = psAction->psObj;
-      ASSERT(( (psDroid->psActionTarget != NULL) && (psDroid->psActionTarget->type == OBJ_STRUCTURE),
-        "actionUnitBase: invalid target for demolish order" ));
+      ASSERT_TEXT((psDroid->psActionTarget != NULL) && psDroid->psActionTarget->type == OBJ_STRUCTURE,
+                  "actionUnitBase: invalid target for demolish order");
       psDroid->psTarStats = (BASE_STATS*)((STRUCTURE*)psDroid->psActionTarget)->pStructureType;
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
@@ -2363,14 +2239,14 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       break;
     case DACTION_FIRESUPPORT:
       psDroid->action = DACTION_FIRESUPPORT;
-      if (!vtolDroid(psDroid) && !(secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD)) &&	// check hold
-        (psDroid->psTarget->type != OBJ_STRUCTURE))
+      if (!vtolDroid(psDroid) && !(secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD) &&	// check hold
+        psDroid->psTarget->type != OBJ_STRUCTURE)
         moveDroidTo(psDroid, psDroid->psTarget->x, psDroid->psTarget->y);		// movetotarget.
 
       break;
-    case DACTION_SULK: DBP0(("Go with sulk ... %p\n",psDroid));
+    case DACTION_SULK: DBP0("Go with sulk ... %p\n", psDroid);
       psDroid->action = DACTION_SULK;
-      psDroid->actionStarted = gameTime + MIN_SULK_TIME + (rand() % (MAX_SULK_TIME - MIN_SULK_TIME));
+      psDroid->actionStarted = gameTime + MIN_SULK_TIME + rand() % (MAX_SULK_TIME - MIN_SULK_TIME);
       break;
     case DACTION_DESTRUCT:
       psDroid->action = DACTION_DESTRUCT;
@@ -2392,7 +2268,7 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
     case DACTION_WAITDURINGREPAIR:
       psDroid->action = DACTION_WAITDURINGREPAIR;
       break;
-    case DACTION_MOVETOREARMPOINT: DBP4(("Unit %d moving to rearm point\n", psDroid->id));
+    case DACTION_MOVETOREARMPOINT: DBP4("Unit %d moving to rearm point\n", psDroid->id);
       psDroid->action = psAction->action;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
@@ -2404,8 +2280,8 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       ensureRearmPadClear((STRUCTURE*)psAction->psObj, psDroid);
       break;
     case DACTION_DROIDREPAIR:
-      //		ASSERT((psDroid->order == DORDER_DROIDREPAIR,
-      //			"actionDroidBase: cannot start droid repair action without a repair order"));
+      //		ASSERT_TEXT(psDroid->order == DORDER_DROIDREPAIR,
+      //			"actionDroidBase: cannot start droid repair action without a repair order");
       psDroid->action = DACTION_MOVETODROIDREPAIR;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
@@ -2414,29 +2290,30 @@ static void actionDroidBase(DROID* psDroid, DROID_ACTION_DATA* psAction)
       psDroid->actionPoints = 0;
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
-    case DACTION_RESTORE: ASSERT(
-        (psDroid->order == DORDER_RESTORE, "actionUnitBase: cannot start restore action without a restore order"));
+    case DACTION_RESTORE: ASSERT_TEXT(psDroid->order == DORDER_RESTORE,
+                                      "actionUnitBase: cannot start restore action without a restore order");
       psDroid->action = DACTION_MOVETORESTORE;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
-      ASSERT(( (psDroid->psTarget != NULL) && (psDroid->psTarget->type == OBJ_STRUCTURE),
-        "actionUnitBase: invalid target for restore order" ));
+      ASSERT_TEXT((psDroid->psTarget != NULL) && psDroid->psTarget->type == OBJ_STRUCTURE,
+                  "actionUnitBase: invalid target for restore order");
       psDroid->psTarStats = (BASE_STATS*)((STRUCTURE*)psDroid->psTarget)->pStructureType;
       psDroid->psActionTarget = psAction->psObj;
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
-    case DACTION_CLEARWRECK: ASSERT(
-        (psDroid->order == DORDER_CLEARWRECK, "actionUnitBase: cannot start clear action without a clear order"));
+    case DACTION_CLEARWRECK: ASSERT_TEXT(psDroid->order == DORDER_CLEARWRECK,
+                                         "actionUnitBase: cannot start clear action without a clear order");
       psDroid->action = DACTION_MOVETOCLEAR;
       psDroid->actionX = psAction->x;
       psDroid->actionY = psAction->y;
-      ASSERT(( (psDroid->psTarget != NULL) && (psDroid->psTarget->type == OBJ_FEATURE),
-        "actionUnitBase: invalid target for demolish order" ));
+      ASSERT_TEXT((psDroid->psTarget != NULL) && psDroid->psTarget->type == OBJ_FEATURE,
+                  "actionUnitBase: invalid target for demolish order");
       psDroid->psTarStats = (BASE_STATS*)((FEATURE*)psDroid->psTarget)->psStats;
       psDroid->psActionTarget = psDroid->psTarget;
       moveDroidTo(psDroid, psAction->x, psAction->y);
       break;
-    default: ASSERT((FALSE, "actionUnitBase: unknown action"));
+    default:
+      Fatal("actionUnitBase: unknown action");
       break;
   }
 }
@@ -2493,112 +2370,116 @@ void actionDroidObjLoc(DROID* psDroid, const DROID_ACTION action, BASE_OBJECT* p
 #else	// PSX versions.
 
 /* Give a droid an action */
-static void _actionDroid(DROID *psDroid, DROID_ACTION action)
+static void _actionDroid(DROID* psDroid, DROID_ACTION action)
 {
-	DROID_ACTION_DATA	sAction;
+  DROID_ACTION_DATA	sAction;
 
-	memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
-	sAction.action = action;
-	actionDroidBase(psDroid, &sAction);
+  memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
+  sAction.action = action;
+  actionDroidBase(psDroid, &sAction);
 }
 
 /* Give a droid an action with a location target */
-static void _actionDroidLoc(DROID *psDroid, DROID_ACTION action, UDWORD x, UDWORD y)
+static void _actionDroidLoc(DROID* psDroid, DROID_ACTION action, UDWORD x, UDWORD y)
 {
-	DROID_ACTION_DATA	sAction;
+  DROID_ACTION_DATA	sAction;
 
-	memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
-	sAction.action = action;
-	sAction.x = x;
-	sAction.y = y;
-	actionDroidBase(psDroid, &sAction);
+  memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
+  sAction.action = action;
+  sAction.x = x;
+  sAction.y = y;
+  actionDroidBase(psDroid, &sAction);
 }
 
 /* Give a droid an action with an object target */
-static void _actionDroidObj(DROID *psDroid, DROID_ACTION action, BASE_OBJECT *psObj)
+static void _actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj)
 {
-	DROID_ACTION_DATA	sAction;
+  DROID_ACTION_DATA	sAction;
 
-	memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
-	sAction.action = action;
-	sAction.psObj = psObj;
-	sAction.x = psObj->x;
-	sAction.y = psObj->y;
-	actionDroidBase(psDroid, &sAction);
+  memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
+  sAction.action = action;
+  sAction.psObj = psObj;
+  sAction.x = psObj->x;
+  sAction.y = psObj->y;
+  actionDroidBase(psDroid, &sAction);
 }
 
 /* Give a droid an action with an object target and a location */
-static void _actionDroidObjLoc(DROID *psDroid, DROID_ACTION action,
-					   BASE_OBJECT *psObj, UDWORD x, UDWORD y)
+static void _actionDroidObjLoc(DROID* psDroid, DROID_ACTION action,
+  BASE_OBJECT* psObj, UDWORD x, UDWORD y)
 {
-	DROID_ACTION_DATA	sAction;
+  DROID_ACTION_DATA	sAction;
 
-	memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
-	sAction.action = action;
-	sAction.psObj = psObj;
-	sAction.x = x;
-	sAction.y = y;
-	actionDroidBase(psDroid, &sAction);
+  memset(&sAction, 0, sizeof(DROID_ACTION_DATA));
+  sAction.action = action;
+  sAction.psObj = psObj;
+  sAction.x = x;
+  sAction.y = y;
+  actionDroidBase(psDroid, &sAction);
 }
 
-void actionDroid(DROID *psDroid, DROID_ACTION action)
+void actionDroid(DROID* psDroid, DROID_ACTION action)
 {
-	if(SpInDCache()) {
-		SetSpAlt();
-		_actionDroid(psDroid,action);
-		SetSpAltNormal();
-	} else {
-		_actionDroid(psDroid,action);
-	}
+  if (SpInDCache()) {
+    SetSpAlt();
+    _actionDroid(psDroid, action);
+    SetSpAltNormal();
+  }
+  else {
+    _actionDroid(psDroid, action);
+  }
 }
 
 /* Give a droid an action with a location target */
-void actionDroidLoc(DROID *psDroid, DROID_ACTION action, UDWORD x, UDWORD y)
+void actionDroidLoc(DROID* psDroid, DROID_ACTION action, UDWORD x, UDWORD y)
 {
-	if(SpInDCache()) {
-		SetSpAlt();
-		_actionDroidLoc(psDroid,action,x,y);
-		SetSpAltNormal();
-	} else {
-		_actionDroidLoc(psDroid,action,x,y);
-	}
+  if (SpInDCache()) {
+    SetSpAlt();
+    _actionDroidLoc(psDroid, action, x, y);
+    SetSpAltNormal();
+  }
+  else {
+    _actionDroidLoc(psDroid, action, x, y);
+  }
 }
 
 /* Give a droid an action with an object target */
-void actionDroidObj(DROID *psDroid, DROID_ACTION action, BASE_OBJECT *psObj)
+void actionDroidObj(DROID* psDroid, DROID_ACTION action, BASE_OBJECT* psObj)
 {
-	if(SpInDCache()) {
-		SetSpAlt();
-		_actionDroidObj(psDroid,action,psObj);
-		SetSpAltNormal();
-	} else {
-		_actionDroidObj(psDroid,action,psObj);
-	}
+  if (SpInDCache()) {
+    SetSpAlt();
+    _actionDroidObj(psDroid, action, psObj);
+    SetSpAltNormal();
+  }
+  else {
+    _actionDroidObj(psDroid, action, psObj);
+  }
 }
 
 /* Give a droid an action with an object target and a location */
-void actionDroidObjLoc(DROID *psDroid, DROID_ACTION action,
-					   BASE_OBJECT *psObj, UDWORD x, UDWORD y)
+void actionDroidObjLoc(DROID* psDroid, DROID_ACTION action,
+  BASE_OBJECT* psObj, UDWORD x, UDWORD y)
 {
-	if(SpInDCache()) {
-		static DROID *_psDroid;
-		static DROID_ACTION _action;
-		static BASE_OBJECT *_psObj;
-		static UDWORD _x;
-		static UDWORD _y;
+  if (SpInDCache()) {
+    static DROID* _psDroid;
+    static DROID_ACTION _action;
+    static BASE_OBJECT* _psObj;
+    static UDWORD _x;
+    static UDWORD _y;
 
-		_psDroid = psDroid;
-		_action = action;
-		_psObj = psObj;
-		_x = x;
-		_y = y;
+    _psDroid = psDroid;
+    _action = action;
+    _psObj = psObj;
+    _x = x;
+    _y = y;
 
-		SetSpAlt();
-		_actionDroidObjLoc(_psDroid,_action,_psObj,_x,_y);
-		SetSpAltNormal();
-	} else {
-		_actionDroidObjLoc(psDroid,action,psObj,x,y);
-	}
+    SetSpAlt();
+    _actionDroidObjLoc(_psDroid, _action, _psObj, _x, _y);
+    SetSpAltNormal();
+  }
+  else {
+    _actionDroidObjLoc(psDroid, action, psObj, x, y);
+  }
 }
 
 #endif	// End of PSX versions.
@@ -2662,8 +2543,8 @@ BOOL vtolLandingTile(const SDWORD x, const SDWORD y)
 
   MAPTILE* psTile = mapTile(x, y);
 
-  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile)) || (TERRAIN_TYPE(psTile) == TER_CLIFFFACE) || (
-    TERRAIN_TYPE(psTile) == TER_WATER))
+  if (psTile->tileInfoBits & BITS_FPATHBLOCK || TILE_OCCUPIED(psTile) || TERRAIN_TYPE(psTile) == TER_CLIFFFACE ||
+    TERRAIN_TYPE(psTile) == TER_WATER)
     return FALSE;
   return TRUE;
 }
@@ -2674,8 +2555,8 @@ BOOL actionVTOLLandingPos(const DROID* psDroid, UDWORD* px, UDWORD* py)
   SDWORD endX, endY, tx, ty;
   DROID* psCurr;
 
-  //	ASSERT(((psDroid->psActionTarget != NULL),
-  //		"actionVTOLLandingPos: no rearm pad set for the VTOL"));
+  //	ASSERT_TEXT((psDroid->psActionTarget != NULL),
+  //		"actionVTOLLandingPos: no rearm pad set for the VTOL");
 
   /* Initial box dimensions and set iteration count to zero */
   //	startX = endX = (SDWORD)psDroid->psActionTarget->x >> TILE_SHIFT;
@@ -2720,7 +2601,7 @@ BOOL actionVTOLLandingPos(const DROID* psDroid, UDWORD* px, UDWORD* py)
           if (vtolLandingTile(i, j))
           {
             /* Set exit conditions and get out NOW */
-            DBP4(("Unit %d landing pos (%d,%d)\n",psDroid->id, i,j));
+            DBP4("Unit %d landing pos (%d,%d)\n", psDroid->id, i, j);
             *px = (i << TILE_SHIFT) + TILE_UNITS / 2;
             *py = (j << TILE_SHIFT) + TILE_UNITS / 2;
             result = TRUE;

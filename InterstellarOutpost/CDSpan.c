@@ -2,11 +2,16 @@
 #include "CDSpan.h"
 #include "DisplayDef.h"
 #include "HCI.h"
+#include "IntImage.h"
 #include "RendMode.h"
+#include "StrRes.h"
 #include "Text.h"
+#include "TextDraw.h"
 #include "audio.h"
+#include "bitimage.h"
 #include "cdaudio.h"
 #include "intdisplay.h"
+#include "intfac.h"
 #include "pieDef.h"
 
 // turn on/off checks
@@ -194,15 +199,13 @@ static BOOL cdspan_CheckForCD(STRING szVolumeLabel[])
   return TRUE;
 }
 
-/***************************************************************************/
-
 STRING* cdspan_GetCDStrFromIndex(const CD_INDEX index)
 {
   if (index == DISC_ONE)
     return LABEL1;
   if (index == DISC_TWO)
     return LABEL2;
-  DBPRINTF(("cdspan_GetCDStrFromIndex: invalid cd index\n"));
+  DebugTrace("cdspan_GetCDStrFromIndex: invalid cd index\n");
   return NULL;
 }
 
@@ -214,7 +217,7 @@ CD_INDEX cdspan_GetCDIndexFromStr(const STRING* pStr)
     return DISC_ONE;
   if (_stricmp(pStr, LABEL2) == 0)
     return DISC_TWO;
-  DBPRINTF(("cdspan_GetCDIndexFromStr: invalid cd string\n"));
+  DebugTrace("cdspan_GetCDIndexFromStr: invalid cd string\n");
   return DISC_INVALID;
 }
 
@@ -277,7 +280,7 @@ BOOL cdIsValid(CD_INDEX cdRequired)
 #endif
 
   /* Make sure it's a good CD */
-  ASSERT((cdRequired == DISC_ONE OR cdRequired == DISC_TWO, "Invalid CD name request for cdIsValid"));
+  ASSERT_TEXT(cdRequired == DISC_ONE OR cdRequired == DISC_TWO, "Invalid CD name request for cdIsValid");
 
   /* Look at what we've got in the drive */
   if (cdspan_CheckCDPresent(cdRequired))
@@ -359,7 +362,8 @@ BOOL showChangeCDBox(W_SCREEN* psCurWScreen, CD_INDEX CDrequired, CDSPAN_CALLBAC
   /* Get the message text */
   if (CDrequired == DISC_EITHER)
     sprintf(szMessage, strresGetString(psStringRes, STR_CD_CHANGE_1OR2));
-  else { sprintf(szMessage, strresGetString(psStringRes, STR_CD_CHANGE), getCDRealNumberIndex(CDrequired)); }
+  else
+    sprintf(szMessage, strresGetString(psStringRes, STR_CD_CHANGE), getCDRealNumberIndex(CDrequired));
 
   iV_SetTextColour(PIE_TEXT_WHITE);
 

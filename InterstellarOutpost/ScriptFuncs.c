@@ -1,53 +1,58 @@
 #include "pch.h"
-#include "Frame.h"
-#include "Widget.h"
 #include "ScriptFuncs.h"
 #include <time.h>
+#include "AI.h"
+#include "Cluster.h"
+#include "Droid.h"
+#include "Effects.h"
+#include "FindPath.h"
+#include "FrontEnd.h"
 #include "GTime.h"
 #include "Gateway.h"
 #include "Geometry.h"
+#include "Group.h"
 #include "HCI.h"
 #include "IntelMap.h"
+#include "Loop.h"
 #include "Message.h"
-#include "Objects.h"
+#include "Mission.h"
+#include "Move.h"
+#include "Radar.h"
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
+#include "Stats.h"
+#include "Transporter.h"
 #include "Visibility.h"
+#include "Widget.h"
+#include "atmos.h"
 #include "audio.h"
 #include "audio_id.h"
+#include "cdaudio.h"
+#include "cdspan.h"
 #include "component.h"
 #include "console.h"
 #include "display.h"
 #include "display3d.h"
-#include "map.h"
-#include "player.h"
-#include "power.h"
-#include "research.h"
-#include "seqDisp.h"
-#include "structure.h"
+#include "feature.h"
 #include "fpath.h"
-#include "atmos.h"
-#include "cdaudio.h"
-#include "cdspan.h"
+#include "levels.h"
 #include "lighting.h"
+#include "map.h"
 #include "multigifts.h"
 #include "multilimit.h"
 #include "multiplay.h"
-#include "netplay.h"
-#include "warzoneConfig.h"
-#include "Cluster.h"
-#include "Effects.h"
-#include "FrontEnd.h"
-#include "Group.h"
-#include "Loop.h"
-#include "Mission.h"
-#include "Radar.h"
-#include "Transporter.h"
-#include "levels.h"
+#include "objmem.h"
 #include "orderDef.h"
 #include "pieState.h"
+#include "player.h"
+#include "power.h"
 #include "projectile.h"
+#include "research.h"
+#include "seqDisp.h"
+#include "stack.h"
+#include "structure.h"
+#include "warzoneConfig.h"
 #include "wrappers.h"
 
 // If this is defined then check max number of units not reached before adding more.
@@ -94,7 +99,7 @@ BOOL scrObjectInRange(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrObjectInRange: invalid player number"));
+    Fatal("scrObjectInRange: invalid player number");
     return FALSE;
   }
 
@@ -118,7 +123,7 @@ BOOL scrDroidInRange(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrUnitInRange: invalid player number"));
+    Fatal("scrUnitInRange: invalid player number");
     return FALSE;
   }
 
@@ -141,7 +146,7 @@ BOOL scrStructInRange(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructInRange: invalid player number"));
+    Fatal("scrStructInRange: invalid player number");
     return FALSE;
   }
 
@@ -162,7 +167,7 @@ BOOL scrPlayerPower(void)
     return FALSE;
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrPlayerPower: invalid player number"));
+    Fatal("scrPlayerPower: invalid player number");
     return FALSE;
   }
   if (!stackPushResult(VAL_INT, asPower[player]->currentPower))
@@ -201,7 +206,7 @@ BOOL scrObjectInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrObjectInArea: invalid player number"));
+    Fatal("scrObjectInArea: invalid player number");
     return FALSE;
   }
 
@@ -225,7 +230,7 @@ BOOL scrDroidInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrUnitInArea: invalid player number"));
+    Fatal("scrUnitInArea: invalid player number");
     return FALSE;
   }
 
@@ -248,7 +253,7 @@ BOOL scrStructInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructInArea: invalid player number"));
+    Fatal("scrStructInArea: invalid player number");
     return FALSE;
   }
 
@@ -273,7 +278,7 @@ BOOL scrSeenStructInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSeenStructInArea: invalid player number"));
+    Fatal("scrSeenStructInArea: invalid player number");
     return FALSE;
   }
 
@@ -315,7 +320,7 @@ BOOL scrStructButNoWallsInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructButNoWallsInArea: invalid player number"));
+    Fatal("scrStructButNoWallsInArea: invalid player number");
     return FALSE;
   }
 
@@ -372,7 +377,7 @@ BOOL scrNumObjectsInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrNumObjectsInArea: invalid player number"));
+    Fatal("scrNumObjectsInArea: invalid player number");
     return FALSE;
   }
 
@@ -396,7 +401,7 @@ BOOL scrNumDroidsInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrNumUnitInArea: invalid player number"));
+    Fatal("scrNumUnitInArea: invalid player number");
     return FALSE;
   }
 
@@ -419,7 +424,7 @@ BOOL scrNumStructsInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrNumStructsInArea: invalid player number"));
+    Fatal("scrNumStructsInArea: invalid player number");
     return FALSE;
   }
 
@@ -442,7 +447,7 @@ BOOL scrNumStructsButNotWallsInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrNumStructsButNotWallsInArea: invalid player number"));
+    Fatal("scrNumStructsButNotWallsInArea: invalid player number");
     return FALSE;
   }
 
@@ -476,7 +481,7 @@ BOOL scrNumStructsByTypeInArea(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrNumStructsByTypeInArea: invalid player number"));
+    Fatal("scrNumStructsByTypeInArea: invalid player number");
     return FALSE;
   }
 
@@ -510,13 +515,13 @@ BOOL scrDroidHasSeen(void)
 
   if (psObj == NULL)
   {
-    ASSERT((FALSE, "scrUnitHasSeen: NULL object"));
+    Fatal("scrUnitHasSeen: NULL object");
     return FALSE;
   }
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrUnitHasSeen:player number is too high"));
+    Fatal("scrUnitHasSeen:player number is too high");
     return FALSE;
   }
 
@@ -543,7 +548,7 @@ BOOL scrDroidInRangeOfPosition(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrUnitInRangeOfPosition: invalid player number"));
+    Fatal("scrUnitInRangeOfPosition: invalid player number");
     return FALSE;
   }
 
@@ -583,7 +588,7 @@ BOOL scrEnableComponent(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrEnableComponent:player number is too high"));
+    Fatal("scrEnableComponent:player number is too high");
     return FALSE;
   }
 
@@ -614,7 +619,8 @@ BOOL scrEnableComponent(void)
     case ST_BRAIN:
       apCompLists[player][COMP_BRAIN][sVal.v.ival] = FOUND;
       break;
-    default: ASSERT((FALSE, "scrEnableComponent: unknown type"));
+    default:
+      Fatal("scrEnableComponent: unknown type");
       return FALSE;
   }
 
@@ -635,7 +641,7 @@ BOOL scrMakeComponentAvailable(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrMakeComponentAvailable:player number is too high"));
+    Fatal("scrMakeComponentAvailable:player number is too high");
     return FALSE;
   }
 
@@ -666,7 +672,8 @@ BOOL scrMakeComponentAvailable(void)
     case ST_BRAIN:
       apCompLists[player][COMP_BRAIN][sVal.v.ival] = AVAILABLE;
       break;
-    default: ASSERT((FALSE, "scrEnableComponent: unknown type"));
+    default:
+      Fatal("scrEnableComponent: unknown type");
       return FALSE;
   }
 
@@ -692,17 +699,17 @@ BOOL scrAddDroidToMissionList(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddUnitToMissionList:player number is too high"));
+    Fatal("scrAddUnitToMissionList:player number is too high");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnitToMissionList: Invalid template pointer"));
+  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnitToMissionList: Invalid template pointer");
 
 #ifdef SCRIPT_CHECK_MAX_UNITS
   // Don't build a new droid if player limit reached, unless it's a transporter.
   if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
   {
-    DBPRINTF(("scrAddUnit : Max units reached ,player %d\n",player));
+    DebugTrace("scrAddUnit : Max units reached ,player %d\n", player);
     psDroid = NULL;
   }
   else
@@ -732,24 +739,24 @@ BOOL scrAddDroid(void)
 	}
 	if (sVal.type != ST_TEMPLATE)
 	{
-		ASSERT((FALSE, "scrAddDroid: type mismatch for object"));
+		Fatal("scrAddDroid: type mismatch for object");
 		return FALSE;
 	}
 	psTemplate = (DROID_TEMPLATE *)sVal.v.ival;
 */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddUnit:player number is too high"));
+    Fatal("scrAddUnit:player number is too high");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnit: Invalid template pointer"));
+  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnit: Invalid template pointer");
 
 #ifdef SCRIPT_CHECK_MAX_UNITS
   // Don't build a new droid if player limit reached, unless it's a transporter.
   if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
   {
-    DBPRINTF(("scrAddUnit : Max units reached ,player %d\n",player));
+    DebugTrace("scrAddUnit : Max units reached ,player %d\n", player);
     psDroid = NULL;
   }
   else
@@ -786,13 +793,13 @@ BOOL scrAddDroidToTransporter(void)
   if (psTransporter == NULL OR psDroid == NULL)
   {
     //ignore!
-    ASSERT((FALSE, "scrAddUnitToTransporter: null unit passed"));
+    Fatal("scrAddUnitToTransporter: null unit passed");
     return TRUE;
   }
 
-  ASSERT((PTRVALID(psTransporter, sizeof(DROID)), "scrAddUnitToTransporter: invalid transporter pointer"));
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrAddUnitToTransporter: invalid unit pointer"));
-  ASSERT((psTransporter->droidType == DROID_TRANSPORTER, "scrAddUnitToTransporter: invalid transporter type"));
+  ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "scrAddUnitToTransporter: invalid transporter pointer");
+  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "scrAddUnitToTransporter: invalid unit pointer");
+  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "scrAddUnitToTransporter: invalid transporter type");
 
   /* check for space */
   if (checkTransporterSpace(psTransporter, psDroid))
@@ -821,14 +828,14 @@ BOOL scrBuildingDestroyed(void)
 
 	if (sVal.type != ST_STRUCTUREID)
 	{
-		ASSERT((FALSE, "scrBuildingDestroyed: type mismatch for object"));
+		Fatal("scrBuildingDestroyed: type mismatch for object");
 		return FALSE;
 	}
 	structureID = (UDWORD)sVal.v.ival;
 */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrBuildingDestroyed:player number is too high"));
+    Fatal("scrBuildingDestroyed:player number is too high");
     return FALSE;
   }
 
@@ -862,18 +869,18 @@ BOOL scrEnableStructure(void)
 
 	if (sVal.type != ST_STRUCTURESTAT)
 	{
-		ASSERT((FALSE, "scrEnableStructure: type mismatch for object"));
+		Fatal("scrEnableStructure: type mismatch for object");
 		return FALSE;
 	}*/
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrEnableStructure:player number is too high"));
+    Fatal("scrEnableStructure:player number is too high");
     return FALSE;
   }
 
   if (index < 0 OR index > (SDWORD)numStructureStats)
   {
-    ASSERT((FALSE, "scrEnableStructure:invalid structure stat"));
+    Fatal("scrEnableStructure:invalid structure stat");
     return FALSE;
   }
 
@@ -921,13 +928,13 @@ BOOL scrSelectDroidByID(void)
 
 	if (sVal.type != ST_DROIDID)
 	{
-		ASSERT((FALSE, "scrSelectDroidByID: type mismatch for object"));
+		Fatal("scrSelectDroidByID: type mismatch for object");
 		return FALSE;
 	}
 */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSelectUnitByID:player number is too high"));
+    Fatal("scrSelectUnitByID:player number is too high");
     return FALSE;
   }
 
@@ -951,9 +958,9 @@ BOOL scrNumMB(void)
     return FALSE;
 
   /*	gameTimeStop();
-	DBERROR(("scrNumMB: called by script with value: %d", val));
+	Fatal("scrNumMB: called by script with value: %d", val));
 	gameTimeStart();*/
-  DBPRINTF(("scrNumMB: called by script with value: %d\n", val));
+  DebugTrace("scrNumMB: called by script with value: %d\n", val);
 
   return TRUE;
 }
@@ -1020,7 +1027,8 @@ BOOL scrAddReticuleButton(void)
     case IDRET_CANCEL:
       widgReveal(psWScreen, IDRET_CANCEL);
       break;
-    default: ASSERT((FALSE, "scrAddReticuleButton: Invalid reticule Button ID"));
+    default:
+      Fatal("scrAddReticuleButton: Invalid reticule Button ID");
       return FALSE;
   }
 #else
@@ -1081,7 +1089,8 @@ BOOL scrRemoveReticuleButton(void)
     case IDRET_CANCEL:
       widgHide(psWScreen, IDRET_CANCEL);
       break;
-    default: ASSERT((FALSE, "scrAddReticuleButton: Invalid reticule Button ID"));
+    default:
+      Fatal("scrAddReticuleButton: Invalid reticule Button ID");
       return FALSE;
   }
 #else
@@ -1111,13 +1120,13 @@ BOOL scrAddMessage(void)
 
 	if (sVal.type != ST_INTMESSAGE)
 	{
-		ASSERT((FALSE, "scrAddMessage: type mismatch for object"));
+		Fatal("scrAddMessage: type mismatch for object");
 		return FALSE;
 	}
 */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddMessage:player number is too high"));
+    Fatal("scrAddMessage:player number is too high");
     return FALSE;
   }
 
@@ -1161,7 +1170,7 @@ BOOL scrRemoveMessage(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddMessage:player number is too high"));
+    Fatal("scrAddMessage:player number is too high");
     return FALSE;
   }
 
@@ -1174,7 +1183,7 @@ BOOL scrRemoveMessage(void)
   }
   else
   {
-    ASSERT((FALSE, "scrRemoveMessage:cannot find message - %s", psViewData->pName));
+    Fatal("scrRemoveMessage:cannot find message - %s", psViewData->pName);
     return FALSE;
   }
 
@@ -1196,7 +1205,7 @@ BOOL scrRemoveMessage(void)
 
 	if (player >= MAX_PLAYERS)
 	{
-		ASSERT((FALSE, "scrAddTutorialMessage:player number is too high"));
+		Fatal("scrAddTutorialMessage:player number is too high");
 		return FALSE;
 	}
 
@@ -1226,35 +1235,35 @@ BOOL scrBuildDroid(void)
 
   if (psFactory == NULL)
   {
-    ASSERT((FALSE, "scrBuildUnit: NULL factory object"));
+    Fatal("scrBuildUnit: NULL factory object");
     return FALSE;
   }
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrBuildUnit:player number is too high"));
+    Fatal("scrBuildUnit:player number is too high");
     return FALSE;
   }
 
   if (productionRun > UBYTE_MAX)
   {
-    ASSERT((FALSE, "scrBuildUnit: production run too high"));
+    Fatal("scrBuildUnit: production run too high");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psFactory, sizeof(STRUCTURE)), "scrBuildUnit: Invalid structure pointer"));
-  ASSERT(((psFactory->pStructureType->type == REF_FACTORY OR
-      psFactory->pStructureType->type == REF_CYBORG_FACTORY OR psFactory->pStructureType->type == REF_VTOL_FACTORY),
-    "scrBuildUnit: structure is not a factory"));
-  ASSERT((PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrBuildUnit: Invalid template pointer"));
+  ASSERT_TEXT(PTRVALID(psFactory, sizeof(STRUCTURE)), "scrBuildUnit: Invalid structure pointer");
+  ASSERT_TEXT((psFactory->pStructureType->type == REF_FACTORY OR
+                psFactory->pStructureType->type == REF_CYBORG_FACTORY OR psFactory->pStructureType->type == REF_VTOL_FACTORY),
+              "scrBuildUnit: structure is not a factory");
+  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrBuildUnit: Invalid template pointer");
 
   //check building the right sort of droid for the factory
   if (!validTemplateForFactory(psTemplate, psFactory))
   {
 #ifdef _WIN32
-    ASSERT((FALSE, "scrBuildUnit: invalid template - %s for factory - %s", &psTemplate->aName, psFactory->pStructureType->pName));
+    Fatal("scrBuildUnit: invalid template - %s for factory - %s", &psTemplate->aName, psFactory->pStructureType->pName);
 #else
-		ASSERT((FALSE, "scrBuildUnit: invalid template - for factory"));
+		Fatal("scrBuildUnit: invalid template - for factory");
 #endif
     return FALSE;
   }
@@ -1276,14 +1285,14 @@ BOOL scrSetAssemblyPoint(void)
 
   if (psBuilding == NULL)
   {
-    ASSERT((FALSE, "scrSetAssemblyPoint: NULL structure"));
+    Fatal("scrSetAssemblyPoint: NULL structure");
     return FALSE;
   }
 
   if (psBuilding->pStructureType->type != REF_FACTORY AND psBuilding->pStructureType->type != REF_CYBORG_FACTORY AND psBuilding->
     pStructureType->type != REF_VTOL_FACTORY)
   {
-    ASSERT((FALSE, "scrSetAssemblyPoint: structure is not a factory"));
+    Fatal("scrSetAssemblyPoint: structure is not a factory");
     return FALSE;
   }
 
@@ -1301,11 +1310,11 @@ BOOL scrStructureIdle(void)
 
   if (!stackPopParams(1, ST_STRUCTURE, &psBuilding))
     return FALSE;
-  //	DBPRINTF(("scrStructureIdle called\n"));
+  //	DebugTrace("scrStructureIdle called\n");
 
   if (psBuilding == NULL)
   {
-    ASSERT((FALSE, "scrStructureIdle: NULL structure"));
+    Fatal("scrStructureIdle: NULL structure");
     return FALSE;
   }
 
@@ -1314,7 +1323,7 @@ BOOL scrStructureIdle(void)
   if (structureIdle(psBuilding))
     idle = TRUE;
 
-  //	DBPRINTF(("structure %p is %d\n",psBuilding,idle));
+  //	DebugTrace("structure %p is %d\n",psBuilding,idle));
 
   if (!stackPushResult(VAL_BOOL, (UDWORD)idle))
     return FALSE;
@@ -1333,7 +1342,7 @@ BOOL scrAttackLocation(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAttackLocation:player number is too high"));
+    Fatal("scrAttackLocation:player number is too high");
     return FALSE;
   }
 
@@ -1352,7 +1361,8 @@ BOOL scrDestroyFeature(void)
   if (!stackPopParams(1, ST_FEATURE, &psFeature))
     return FALSE;
 
-  if (psFeature == NULL) { ASSERT((PTRVALID(psFeature, sizeof(FEATURE)), "scrDestroyFeature: Invalid feature pointer")); }
+  if (psFeature == NULL)
+    ASSERT_TEXT(PTRVALID(psFeature, sizeof(FEATURE)), "scrDestroyFeature: Invalid feature pointer");
 
   removeFeature(psFeature);
 
@@ -1411,7 +1421,7 @@ BOOL scrGetFeature(void)
   // check to see if badly called 
   if (psFeatureStatToFind[bucket] == NULL)
   {
-    DBPRINTF(("invalid feature to find. possibly due to save game\n"));
+    DebugTrace("invalid feature to find. possibly due to save game\n");
     if (!stackPushResult(ST_FEATURE, (SDWORD)NULL))
       return FALSE;
     return TRUE;
@@ -1462,8 +1472,7 @@ BOOL scrGetFeature(void)
 			&&
 			( psCurrEnumFeature[bucket]->visible[playerToEnum[bucket]]	!= 0)
 			&& 
-			!TILE_HAS_STRUCTURE(mapTile(psCurrEnumFeature[bucket]->x>>TILE_SHIFT,psCurrEnumFeature[bucket]->y>>TILE_SHIFT) )
-		   )
+			!TILE_HAS_STRUCTURE(mapTile(psCurrEnumFeature[bucket]->x>>TILE_SHIFT,psCurrEnumFeature[bucket]->y>>TILE_SHIFT) );
 		{
 			if (!stackPushResult(ST_FEATURE,(UDWORD) psCurrEnumFeature[bucket]))			//	push result
 			{
@@ -1496,7 +1505,7 @@ BOOL scrAddFeature(void)
 
   FEATURE_STATS* psStat = asFeatureStats + iFeat;
 
-  ASSERT((PTRVALID(psStat, sizeof(FEATURE_STATS)), "scrAddFeature: Invalid feature pointer"));
+  ASSERT_TEXT(PTRVALID(psStat, sizeof(FEATURE_STATS)), "scrAddFeature: Invalid feature pointer");
 
   if (psStat != NULL)
   {
@@ -1517,7 +1526,7 @@ BOOL scrAddFeature(void)
           removeFeature(psFeat);
           break;
         }
-        ASSERT((FALSE, "scrAddFeature: building feature on tile already occupied\n"));
+        Fatal("scrAddFeature: building feature on tile already occupied\n");
       }
     }
 
@@ -1543,7 +1552,7 @@ BOOL scrAddStructure(void)
 
   STRUCTURE_STATS* psStat = asStructureStats + iStruct;
 
-  ASSERT((PTRVALID(psStat, sizeof(STRUCTURE_STATS)), "scrAddStructure: Invalid feature pointer"));
+  ASSERT_TEXT(PTRVALID(psStat, sizeof(STRUCTURE_STATS)), "scrAddStructure: Invalid feature pointer");
 
   if (psStat != NULL)
   {
@@ -1556,7 +1565,8 @@ BOOL scrAddStructure(void)
     SDWORD iMapY = iY >> TILE_SHIFT;
 
     /* check for structure already on-tile */
-    if (TILE_HAS_STRUCTURE(mapTile(iMapX,iMapY))) { ASSERT((FALSE, "scrAddStructure: tile already occupied by structure\n")); }
+    if (TILE_HAS_STRUCTURE(mapTile(iMapX,iMapY)))
+      Fatal("scrAddStructure: tile already occupied by structure\n");
 
     psStruct = buildStructure(psStat, iX, iY, iPlayer, FALSE);
     if (psStruct != NULL)
@@ -1598,7 +1608,8 @@ BOOL scrDestroyStructure(void)
   if (!stackPopParams(1, ST_STRUCTURE, &psStruct))
     return FALSE;
 
-  if (psStruct == NULL) { ASSERT((PTRVALID(psStruct, sizeof(STRUCTURE)), "scrDestroyStructure: Invalid structure pointer")); }
+  if (psStruct == NULL)
+    ASSERT_TEXT(PTRVALID(psStruct, sizeof(STRUCTURE)), "scrDestroyStructure: Invalid structure pointer");
 
   removeStruct(psStruct, TRUE);
 
@@ -1685,14 +1696,14 @@ BOOL scrStructureBeingBuilt(void)
   
     if (sVal.type != ST_STRUCTURESTAT)
     {
-      ASSERT((FALSE, "scrStructureBeingBuilt: type mismatch for object"));
+      Fatal("scrStructureBeingBuilt: type mismatch for object");
       return FALSE;
     }
     psStats = (STRUCTURE_STATS *)(asStructureStats + sVal.v.ival);
   */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructureBeingBuilt:player number is too high"));
+    Fatal("scrStructureBeingBuilt:player number is too high");
     return FALSE;
   }
 
@@ -1747,14 +1758,14 @@ BOOL scrStructureBuilt(void)
   
     if (sVal.type != ST_STRUCTURESTAT)
     {
-      ASSERT((FALSE, "scrStructureBuilt: type mismatch for object"));
+      Fatal("scrStructureBuilt: type mismatch for object");
       return FALSE;
     }
     psStats = (STRUCTURE_STATS *)(asStructureStats + sVal.v.ival);
   */
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructureBuilt:player number is too high"));
+    Fatal("scrStructureBuilt:player number is too high");
     return FALSE;
   }
 
@@ -1780,7 +1791,7 @@ BOOL scrCentreView(void)
 
   if (psObj == NULL)
   {
-    ASSERT((FALSE, "scrCentreView: NULL object"));
+    Fatal("scrCentreView: NULL object");
     return FALSE;
   }
 
@@ -1801,7 +1812,7 @@ BOOL scrCentreViewPos(void)
 
   if ((x < 0) || (x >= (SDWORD)mapWidth * TILE_UNITS) || (y < 0) || (y >= (SDWORD)mapHeight * TILE_UNITS))
   {
-    ASSERT((FALSE, "scrCenterViewPos: coords off map"));
+    Fatal("scrCenterViewPos: coords off map");
     return FALSE;
   }
 
@@ -1823,7 +1834,7 @@ BOOL scrGetStructure(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGetStructure:player number is too high"));
+    Fatal("scrGetStructure:player number is too high");
     return FALSE;
   }
 
@@ -1864,7 +1875,7 @@ BOOL scrGetTemplate(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGetTemplate:player number is too high"));
+    Fatal("scrGetTemplate:player number is too high");
     return FALSE;
   }
 
@@ -1911,7 +1922,8 @@ BOOL scrGetTemplate(void)
           }
         }
         break;
-      default: ASSERT((FALSE, "scrGetTemplate: unknown type"));
+      default:
+        Fatal("scrGetTemplate: unknown type");
         return FALSE;
     }
 
@@ -1943,7 +1955,7 @@ BOOL scrGetDroid(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGetUnit:player number is too high"));
+    Fatal("scrGetUnit:player number is too high");
     return FALSE;
   }
 
@@ -1990,7 +2002,8 @@ BOOL scrGetDroid(void)
           }
         }
         break;
-      default: ASSERT((FALSE, "scrGetUnit: unknown type"));
+      default:
+        Fatal("scrGetUnit: unknown type");
         return FALSE;
     }
 
@@ -2020,19 +2033,19 @@ BOOL scrSetScrollParams(void)
   //check the values entered are valid
   if (minX < 0)
   {
-    ASSERT((FALSE, "Minimum scroll x value is less than zero - ", minX));
+    Fatal("Minimum scroll x value is less than zero - ", minX);
     return FALSE;
   }
   if (minY < 0)
-    ASSERT((FALSE, "Minimum scroll y value is less than zero - ", minY));
+    Fatal("Minimum scroll y value is less than zero - ", minY);
   if (maxX > (SDWORD)mapWidth)
-    ASSERT((FALSE, "Maximum scroll x value is greater than mapWidth - ", maxX));
+    Fatal("Maximum scroll x value is greater than mapWidth - ", maxX);
   if (maxX < (SDWORD)(visibleXTiles + 1))
-    ASSERT((FALSE, "Maximum scroll x has to be bigger than Visible Width(22) - ", maxX));
+    Fatal("Maximum scroll x has to be bigger than Visible Width(22) - ", maxX);
   if (maxY > (SDWORD)mapHeight)
-    ASSERT((FALSE, "Maximum scroll y value is greater than mapWidth - ", maxY));
+    Fatal("Maximum scroll y value is greater than mapWidth - ", maxY);
   if (maxY < (SDWORD)(visibleYTiles + 1))
-    ASSERT((FALSE, "Maximum scroll y has to be bigger than Visible Height(22) - ", maxY));
+    Fatal("Maximum scroll y has to be bigger than Visible Height(22) - ", maxY);
 
   SDWORD prevMinX = scrollMinX;
   SDWORD prevMinY = scrollMinY;
@@ -2064,7 +2077,7 @@ BOOL scrSetScrollMinX(void)
   //check the value entered are valid
   if (minX < 0)
   {
-    ASSERT((FALSE, "Minimum scroll x value is less than zero - ", minX));
+    Fatal("Minimum scroll x value is less than zero - ", minX);
     return FALSE;
   }
 
@@ -2091,7 +2104,7 @@ BOOL scrSetScrollMinY(void)
   //check the value entered are valid
   if (minY < 0)
   {
-    ASSERT((FALSE, "Minimum scroll y value is less than zero - ", minY));
+    Fatal("Minimum scroll y value is less than zero - ", minY);
     return FALSE;
   }
 
@@ -2118,7 +2131,7 @@ BOOL scrSetScrollMaxX(void)
   //check the value entered are valid
   if (maxX > (SDWORD)mapWidth)
   {
-    ASSERT((FALSE, "Maximum scroll x value is greater than mapWidth - ", maxX));
+    Fatal("Maximum scroll x value is greater than mapWidth - ", maxX);
     return FALSE;
   }
 
@@ -2145,7 +2158,7 @@ BOOL scrSetScrollMaxY(void)
   //check the value entered are valid
   if (maxY > (SDWORD)mapHeight)
   {
-    ASSERT((FALSE, "Maximum scroll y value is greater than mapWidth - ", maxY));
+    Fatal("Maximum scroll y value is greater than mapWidth - ", maxY);
     return FALSE;
   }
 
@@ -2172,21 +2185,21 @@ BOOL scrSetDefaultSensor(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetDefaultSensor:player number is too high"));
+    Fatal("scrSetDefaultSensor:player number is too high");
     return FALSE;
   }
 
   //check is a valid sensor Inc
   if (sensorInc > numSensorStats)
   {
-    ASSERT((FALSE, "scrSetDefaultSensor: Sensor Inc is too high - %d", sensorInc));
+    Fatal("scrSetDefaultSensor: Sensor Inc is too high - %d", sensorInc);
     return FALSE;
   }
 
   //check that this sensor is a default sensor
   if (asSensorStats[sensorInc].location != LOC_DEFAULT)
   {
-    ASSERT((FALSE, "scrSetDefaultSensor: This sensor is not a default one - %s", getStatName(&asSensorStats[sensorInc]) ));
+    Fatal("scrSetDefaultSensor: This sensor is not a default one - %s", getStatName(&asSensorStats[sensorInc]));
     return FALSE;
   }
 
@@ -2208,21 +2221,21 @@ BOOL scrSetDefaultECM(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetDefaultECM:player number is too high"));
+    Fatal("scrSetDefaultECM:player number is too high");
     return FALSE;
   }
 
   //check is a valid ecmInc
   if (ecmInc > numECMStats)
   {
-    ASSERT((FALSE, "scrSetDefaultECM: ECM Inc is too high - %d", ecmInc));
+    Fatal("scrSetDefaultECM: ECM Inc is too high - %d", ecmInc);
     return FALSE;
   }
 
   //check that this ecm is a default ecm
   if (asECMStats[ecmInc].location != LOC_DEFAULT)
   {
-    ASSERT((FALSE, "scrSetDefaultECM: This ecm is not a default one - %s", getStatName(&asECMStats[ecmInc])));
+    Fatal("scrSetDefaultECM: This ecm is not a default one - %s", getStatName(&asECMStats[ecmInc]));
     return FALSE;
   }
 
@@ -2244,21 +2257,21 @@ BOOL scrSetDefaultRepair(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetDefaultRepair:player number is too high"));
+    Fatal("scrSetDefaultRepair:player number is too high");
     return FALSE;
   }
 
   //check is a valid repairInc
   if (repairInc > numRepairStats)
   {
-    ASSERT((FALSE, "scrSetDefaultRepair: Repair Inc is too high - %d", repairInc));
+    Fatal("scrSetDefaultRepair: Repair Inc is too high - %d", repairInc);
     return FALSE;
   }
 
   //check that this repair is a default repair
   if (asRepairStats[repairInc].location != LOC_DEFAULT)
   {
-    ASSERT((FALSE, "scrSetDefaultRepair: This repair is not a default one - %s", getStatName(&asRepairStats[repairInc])));
+    Fatal("scrSetDefaultRepair: This repair is not a default one - %s", getStatName(&asRepairStats[repairInc]));
     return FALSE;
   }
 
@@ -2280,25 +2293,25 @@ BOOL scrSetStructureLimits(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetStructureLimits:player number is too high"));
+    Fatal("scrSetStructureLimits:player number is too high");
     return FALSE;
   }
 
   if (structInc > numStructureStats)
   {
-    ASSERT((FALSE, "scrSetStructureLimits: Structure stat is too high - %d", structInc));
+    Fatal("scrSetStructureLimits: Structure stat is too high - %d", structInc);
     return FALSE;
   }
 
   if (limit < 0)
   {
-    ASSERT((FALSE, "scrSetStructureLimits: limit is less than zero - %d", limit));
+    Fatal("scrSetStructureLimits: limit is less than zero - %d", limit);
     return FALSE;
   }
 
   if (limit > LOTS_OF)
   {
-    ASSERT((FALSE, "scrSetStructureLimits: limit is too high - %d - must be less than %d", limit, LOTS_OF));
+    Fatal("scrSetStructureLimits: limit is too high - %d - must be less than %d", limit, LOTS_OF);
     return FALSE;
   }
 
@@ -2332,7 +2345,7 @@ BOOL scrPlaySound(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrPlaySound:player number is too high"));
+    Fatal("scrPlaySound:player number is too high");
     return FALSE;
   }
 
@@ -2357,7 +2370,7 @@ BOOL scrPlaySoundPos(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrPlaySoundPos:player number is too high"));
+    Fatal("scrPlaySoundPos:player number is too high");
     return FALSE;
   }
 
@@ -2379,7 +2392,7 @@ BOOL scrShowConsoleText(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddConsoleText:player number is too high"));
+    Fatal("scrAddConsoleText:player number is too high");
     return FALSE;
   }
 
@@ -2404,7 +2417,7 @@ BOOL scrAddConsoleText(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddConsoleText:player number is too high"));
+    Fatal("scrAddConsoleText:player number is too high");
     return FALSE;
   }
 
@@ -2432,7 +2445,7 @@ BOOL scrTagConsoleText(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddConsoleText:player number is too high"));
+    Fatal("scrAddConsoleText:player number is too high");
     return FALSE;
   }
 
@@ -2511,7 +2524,7 @@ BOOL scrAnyDroidsLeft(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAnyUnitsLeft:player number is too high"));
+    Fatal("scrAnyUnitsLeft:player number is too high");
     return FALSE;
   }
 
@@ -2541,14 +2554,14 @@ BOOL scrGameOverMessage(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGameOverMessage:player number is too high"));
+    Fatal("scrGameOverMessage:player number is too high");
     return FALSE;
   }
 
   //create the message
   MESSAGE* psMessage = addMessage(msgType, FALSE, player);
 
-  ASSERT((msgType != MSG_PROXIMITY, "scrGameOverMessage: Bad message type (MSG_PROXIMITY)"));
+  ASSERT_TEXT(msgType != MSG_PROXIMITY, "scrGameOverMessage: Bad message type (MSG_PROXIMITY)");
 
   if (psMessage)
   {
@@ -2629,7 +2642,7 @@ BOOL scrAnyFactoriesLeft(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAnyFactorysLeft:player number is too high"));
+    Fatal("scrAnyFactorysLeft:player number is too high");
     return FALSE;
   }
 
@@ -2667,7 +2680,7 @@ BOOL scrAnyStructButWallsLeft(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAnyStructuresButWallsLeft:player number is too high"));
+    Fatal("scrAnyStructuresButWallsLeft:player number is too high");
     return FALSE;
   }
 
@@ -2769,12 +2782,12 @@ BOOL scrSetRetreatPoint(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetRetreatPoint: player out of range"));
+    Fatal("scrSetRetreatPoint: player out of range");
     return FALSE;
   }
   if (x < 0 || x >= (SDWORD)mapWidth * TILE_UNITS || y < 0 || y >= (SDWORD)mapHeight * TILE_UNITS)
   {
-    ASSERT((FALSE, "scrSetRetreatPoint: coords off map"));
+    Fatal("scrSetRetreatPoint: coords off map");
     return FALSE;
   }
 
@@ -2795,13 +2808,13 @@ BOOL scrSetRetreatForce(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetRetreatForce: player out of range"));
+    Fatal("scrSetRetreatForce: player out of range");
     return FALSE;
   }
 
   if (level > 100 || level < 0)
   {
-    ASSERT((FALSE, "scrSetRetreatForce: level out of range"));
+    Fatal("scrSetRetreatForce: level out of range");
     return FALSE;
   }
 
@@ -2826,13 +2839,13 @@ BOOL scrSetRetreatLeadership(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetRetreatLeadership: player out of range"));
+    Fatal("scrSetRetreatLeadership: player out of range");
     return FALSE;
   }
 
   if (level > 100 || level < 0)
   {
-    ASSERT((FALSE, "scrSetRetreatLeadership: level out of range"));
+    Fatal("scrSetRetreatLeadership: level out of range");
     return FALSE;
   }
 
@@ -2853,7 +2866,7 @@ BOOL scrSetGroupRetreatPoint(void)
 
   if (x < 0 || x >= (SDWORD)mapWidth * TILE_UNITS || y < 0 || y >= (SDWORD)mapHeight * TILE_UNITS)
   {
-    ASSERT((FALSE, "scrSetRetreatPoint: coords off map"));
+    Fatal("scrSetRetreatPoint: coords off map");
     return FALSE;
   }
 
@@ -2874,7 +2887,7 @@ BOOL scrSetGroupRetreatForce(void)
 
   if (level > 100 || level < 0)
   {
-    ASSERT((FALSE, "scrSetRetreatForce: level out of range"));
+    Fatal("scrSetRetreatForce: level out of range");
     return FALSE;
   }
 
@@ -2899,13 +2912,13 @@ BOOL scrSetRetreatHealth(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetHealthForce: player out of range"));
+    Fatal("scrSetHealthForce: player out of range");
     return FALSE;
   }
 
   if (health > 100 || health < 0)
   {
-    ASSERT((FALSE, "scrSetHealthForce: health out of range"));
+    Fatal("scrSetHealthForce: health out of range");
     return FALSE;
   }
 
@@ -2925,7 +2938,7 @@ BOOL scrSetGroupRetreatHealth(void)
 
   if (health > 100 || health < 0)
   {
-    ASSERT((FALSE, "scrSetGroupRetreatHealth: health out of range"));
+    Fatal("scrSetGroupRetreatHealth: health out of range");
     return FALSE;
   }
 
@@ -2946,7 +2959,7 @@ BOOL scrSetGroupRetreatLeadership(void)
 
   if (level > 100 || level < 0)
   {
-    ASSERT((FALSE, "scrSetRetreatLeadership: level out of range"));
+    Fatal("scrSetRetreatLeadership: level out of range");
     return FALSE;
   }
 
@@ -2969,14 +2982,14 @@ BOOL scrStartMission(void)
   //if (missionType > MISSION_NONE)
   if (missionType > LDS_NONE)
   {
-    ASSERT((FALSE, "Invalid Mission Type"));
+    Fatal("Invalid Mission Type");
     return FALSE;
   }
 
   // check the last mission got finished
   /*if (mission.type != MISSION_NONE)
   {
-    DBMB(("scrStartMission: old mission incomplete\n   ending mission with success"));
+    DebugTrace(("scrStartMission: old mission incomplete\n   ending mission with success");
     endMission(TRUE);
   }*/
 
@@ -2987,7 +3000,7 @@ BOOL scrStartMission(void)
   // find the level dataset
   if (!levFindDataSet(pGame, &psNewLevel))
   {
-    DBERROR(("scrStartMission: couldn't find level data"));
+    Fatal("scrStartMission: couldn't find level data");
     return FALSE;
   }
 
@@ -2999,7 +3012,7 @@ BOOL scrStartMission(void)
 
   /*	if (!setUpMission(missionType))
     {
-      ASSERT((FALSE, "Unable to start mission - %s", pGame));
+      Fatal("Unable to start mission - %s", pGame));
       return FALSE;
     }*/
 
@@ -3222,7 +3235,7 @@ BOOL scrRefTest(void)
     return FALSE;
   }
 
-  DBPRINTF(("scrRefTest: num: %d \n", Num));
+  DebugTrace("scrRefTest: num: %d \n", Num);
 
   return TRUE;
 }
@@ -3255,7 +3268,7 @@ BOOL scrCreateAlliance(void)
 
   if (player1 < 0 || player1 >= MAX_PLAYERS || player2 < 0 || player2 >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrCreateAlliance: player out of range"));
+    Fatal("scrCreateAlliance: player out of range");
     return FALSE;
   }
 
@@ -3266,30 +3279,6 @@ BOOL scrCreateAlliance(void)
   }
 
   formAlliance((UBYTE)player1, (UBYTE)player2,TRUE,FALSE);
-
-  /*
-  #ifdef _WIN32	
-    if(bMultiPlayer) 
-    {
-  
-      if(game.alliance==NO_ALLIANCES || player1 >= game.maxPlayers || player2>=game.maxPlayers)
-      {
-        return TRUE;
-      }
-  
-      if(alliances[player1][player2] != ALLIANCE_FORMED)
-      {
-  #ifdef _DEBUG
-        CONPRINTF(ConsoleString,(ConsoleString,"%d and %d form an alliance.",player1,player2));
-  #endif
-        sendAlliance((UBYTE)player1,(UBYTE)player2,ALLIANCE_FORMED,0);
-      }
-    }
-  #endif
-  
-    alliances[player1][player2] = ALLIANCE_FORMED;
-    alliances[player2][player1] = ALLIANCE_FORMED;
-  */
   return TRUE;
 }
 
@@ -3303,7 +3292,7 @@ BOOL scrOfferAlliance(void)
     return FALSE;
   if (game.alliance == NO_ALLIANCES || player1 < 0 || player1 >= MAX_PLAYERS || player2 < 0 || player2 >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrCreateAlliance: player out of range"));
+    Fatal("scrCreateAlliance: player out of range");
     return FALSE;
   }
 
@@ -3323,7 +3312,7 @@ BOOL scrBreakAlliance(void)
 
   if (player1 < 0 || player1 >= MAX_PLAYERS || player2 < 0 || player2 >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrCreateAlliance: player out of range"));
+    Fatal("scrCreateAlliance: player out of range");
     return FALSE;
   }
   /*
@@ -3489,28 +3478,28 @@ BOOL scrStructureBuiltInRange(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrStructureBuiltInRange:player number is too high"));
+    Fatal("scrStructureBuiltInRange:player number is too high");
     return FALSE;
   }
 
   if (x < 0 OR (x >> TILE_SHIFT) > (SDWORD)mapWidth)
   {
-    ASSERT((FALSE, "scrStructureBuiltInRange : invalid X coord"));
+    Fatal("scrStructureBuiltInRange : invalid X coord");
     return FALSE;
   }
   if (y < 0 OR (y >> TILE_SHIFT) > (SDWORD)mapHeight)
   {
-    ASSERT((FALSE,"scrStructureBuiltInRange : invalid Y coord"));
+    ASSERT_TEXT(FALSE, "scrStructureBuiltInRange : invalid Y coord");
     return FALSE;
   }
   if (index < 0 OR index > (SDWORD)numStructureStats)
   {
-    ASSERT((FALSE, "scrStructureBuiltInRange : Invalid structure stat"));
+    Fatal("scrStructureBuiltInRange : Invalid structure stat");
     return FALSE;
   }
   if (range < 0)
   {
-    ASSERT((FALSE, "scrStructureBuiltInRange : Rnage is less than zero"));
+    Fatal("scrStructureBuiltInRange : Rnage is less than zero");
     return FALSE;
   }
 
@@ -3592,7 +3581,7 @@ BOOL scrEnableResearch(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrEnableResearch:player number is too high"));
+    Fatal("scrEnableResearch:player number is too high");
     return FALSE;
   }
 
@@ -3613,20 +3602,20 @@ BOOL scrCompleteResearch(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrCompleteResearch:player number is too high"));
+    Fatal("scrCompleteResearch:player number is too high");
     return FALSE;
   }
 
   if (psResearch == NULL)
   {
-    ASSERT((FALSE, "scrCompleteResearch: no such research topic"));
+    Fatal("scrCompleteResearch: no such research topic");
     return FALSE;
   }
 
   UDWORD researchIndex = psResearch - asResearch;
   if (researchIndex > numResearch)
   {
-    ASSERT((FALSE, "scrCompleteResearch: invalid research index"));
+    Fatal("scrCompleteResearch: invalid research index");
     return FALSE;
   }
 
@@ -3695,7 +3684,7 @@ BOOL scrSetPowerLevel(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetPowerLevel:player number is too high"));
+    Fatal("scrSetPowerLevel:player number is too high");
     return FALSE;
   }
 
@@ -3715,7 +3704,7 @@ BOOL scrAddPower(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddPower:player number is too high"));
+    Fatal("scrAddPower:player number is too high");
     return FALSE;
   }
 
@@ -3738,31 +3727,31 @@ BOOL scrSetLandingZone(void)
   //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetLandingZone: x1 is greater than max mapWidth"));
+    Fatal("scrSetLandingZone: x1 is greater than max mapWidth");
     return FALSE;
   }
   //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetLandingZone: x2 is greater than max mapWidth"));
+    Fatal("scrSetLandingZone: x2 is greater than max mapWidth");
     return FALSE;
   }
   //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetLandingZone: y1 is greater than max mapHeight"));
+    Fatal("scrSetLandingZone: y1 is greater than max mapHeight");
     return FALSE;
   }
   //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetLandingZone: y2 is greater than max mapHeight"));
+    Fatal("scrSetLandingZone: y2 is greater than max mapHeight");
     return FALSE;
   }
   //check won't overflow!
   if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
   {
-    ASSERT((FALSE, "scrSetLandingZone: one coord is greater than %s", UBYTE_MAX));
+    Fatal("scrSetLandingZone: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
   }
 
@@ -3784,31 +3773,31 @@ BOOL scrSetLimboLanding(void)
   //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetLimboLanding: x1 is greater than max mapWidth"));
+    Fatal("scrSetLimboLanding: x1 is greater than max mapWidth");
     return FALSE;
   }
   //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetLimboLanding: x2 is greater than max mapWidth"));
+    Fatal("scrSetLimboLanding: x2 is greater than max mapWidth");
     return FALSE;
   }
   //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetLimboLanding: y1 is greater than max mapHeight"));
+    Fatal("scrSetLimboLanding: y1 is greater than max mapHeight");
     return FALSE;
   }
   //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetLimboLanding: y2 is greater than max mapHeight"));
+    Fatal("scrSetLimboLanding: y2 is greater than max mapHeight");
     return FALSE;
   }
   //check won't overflow!
   if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
   {
-    ASSERT((FALSE, "scrSetLimboLanding: one coord is greater than %s", UBYTE_MAX));
+    Fatal("scrSetLimboLanding: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
   }
 
@@ -3840,7 +3829,7 @@ BOOL scrSetNoGoArea(void)
 
   if (area == LIMBO_LANDING)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: Cannot set the Limbo Landing area with this function"));
+    Fatal("scrSetNoGoArea: Cannot set the Limbo Landing area with this function");
     return FALSE;
   }
 
@@ -3848,37 +3837,37 @@ BOOL scrSetNoGoArea(void)
   //if (x1 > (SDWORD)mapWidth)
   if (x1 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: x1 is greater than max mapWidth"));
+    Fatal("scrSetNoGoArea: x1 is greater than max mapWidth");
     return FALSE;
   }
   //if (x2 > (SDWORD)mapWidth)
   if (x2 > MAP_MAXWIDTH)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: x2 is greater than max mapWidth"));
+    Fatal("scrSetNoGoArea: x2 is greater than max mapWidth");
     return FALSE;
   }
   //if (y1 > (SDWORD)mapHeight)
   if (y1 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: y1 is greater than max mapHeight"));
+    Fatal("scrSetNoGoArea: y1 is greater than max mapHeight");
     return FALSE;
   }
   //if (y2 > (SDWORD)mapHeight)
   if (y2 > MAP_MAXHEIGHT)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: y2 is greater than max mapHeight"));
+    Fatal("scrSetNoGoArea: y2 is greater than max mapHeight");
     return FALSE;
   }
   //check won't overflow!
   if (x1 > UBYTE_MAX OR y1 > UBYTE_MAX OR x2 > UBYTE_MAX OR y2 > UBYTE_MAX)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: one coord is greater than %s", UBYTE_MAX));
+    Fatal("scrSetNoGoArea: one coord is greater than %s", UBYTE_MAX);
     return FALSE;
   }
 
   if (area >= MAX_NOGO_AREAS)
   {
-    ASSERT((FALSE, "scrSetNoGoArea: max num of areas is %d", MAX_NOGO_AREAS));
+    Fatal("scrSetNoGoArea: max num of areas is %d", MAX_NOGO_AREAS);
     return FALSE;
   }
 
@@ -3899,7 +3888,7 @@ BOOL scrSetRadarZoom(void)
   // MAX_RADARZOOM is different on PC and PSX
   if (level < 0 || level > 2)
   {
-    ASSERT((FALSE, "scrSetRadarZoom: zoom level out of range"));
+    Fatal("scrSetRadarZoom: zoom level out of range");
     return FALSE;
   }
 
@@ -3932,7 +3921,7 @@ BOOL scrSetMissionTime(void)
   //we're allowing up to 5 hours now!
   if (time > 5 * 60 * 60 * GAME_TICKS_PER_SEC)
   {
-    ASSERT((FALSE,"The mission timer cannot be set to more than 99!"));
+    ASSERT_TEXT(FALSE, "The mission timer cannot be set to more than 99!");
     time = -1;
   }
   //store the value
@@ -3988,7 +3977,7 @@ BOOL scrSetReinforcementTime(void)
   //check not more than one hour - the mission timers cannot cope at present!
   if (time != LZ_COMPROMISED_TIME AND time > 60 * 60 * GAME_TICKS_PER_SEC)
   {
-    ASSERT((FALSE,"The transport timer cannot be set to more than 1 hour!"));
+    ASSERT_TEXT(FALSE, "The transport timer cannot be set to more than 1 hour!");
     time = -1;
   }
 
@@ -3996,7 +3985,7 @@ BOOL scrSetReinforcementTime(void)
   //quick check of the value - don't check if time has not been set
   /*if (mission.time > 0 AND time != LZ_COMPROMISED_TIME AND time > mission.time)
   {
-    DBMB(("scrSetReinforcementTime: reinforcement time greater than mission time!"));
+    DebugTrace(("scrSetReinforcementTime: reinforcement time greater than mission time!");
   }*/
   //store the value
   mission.ETA = time;
@@ -4040,19 +4029,19 @@ BOOL scrSetAllStructureLimits(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetStructureLimits:player number is too high"));
+    Fatal("scrSetStructureLimits:player number is too high");
     return FALSE;
   }
 
   if (limit < 0)
   {
-    ASSERT((FALSE, "scrSetStructureLimits: limit is less than zero - %d", limit));
+    Fatal("scrSetStructureLimits: limit is less than zero - %d", limit);
     return FALSE;
   }
 
   if (limit > LOTS_OF)
   {
-    ASSERT((FALSE, "scrSetStructureLimits: limit is too high - %d - must be less than %d", limit, LOTS_OF));
+    Fatal("scrSetStructureLimits: limit is too high - %d - must be less than %d", limit, LOTS_OF);
     return FALSE;
   }
 
@@ -4086,7 +4075,7 @@ BOOL scrDistanceTwoPts(void)
 
   if (!stackPopParams(4, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
   {
-    ASSERT((FALSE,"SCRIPT : Distance between two points - cannot get parameters"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Distance between two points - cannot get parameters");
     return (FALSE);
   }
 
@@ -4095,7 +4084,7 @@ BOOL scrDistanceTwoPts(void)
 
   if (!stackPushResult(VAL_INT, retVal))
   {
-    ASSERT((FALSE,"SCRIPT : Distance between two points - cannot return result"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Distance between two points - cannot return result");
     return (FALSE);
   }
   return (TRUE);
@@ -4111,7 +4100,7 @@ BOOL scrLOSTwoBaseObjects(void)
 
   if (!stackPopParams(3, ST_BASEOBJECT, &psSource, ST_BASEOBJECT, &psDest, VAL_BOOL, &bWallsBlock))
   {
-    ASSERT((FALSE,"SCRIPT : scrLOSTwoBaseObjects - cannot get parameters"));
+    ASSERT_TEXT(FALSE, "SCRIPT : scrLOSTwoBaseObjects - cannot get parameters");
     return (FALSE);
   }
 
@@ -4122,7 +4111,7 @@ BOOL scrLOSTwoBaseObjects(void)
 
   if (!stackPushResult(VAL_BOOL, retVal))
   {
-    ASSERT((FALSE,"SCRIPT : scrLOSTwoBaseObjects - cannot return result"));
+    ASSERT_TEXT(FALSE, "SCRIPT : scrLOSTwoBaseObjects - cannot return result");
     return (FALSE);
   }
   return (TRUE);
@@ -4143,12 +4132,12 @@ BOOL scrDestroyStructuresInArea(void)
   if (!stackPopParams(8, VAL_INT, &player, VAL_INT, &typeRef, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_BOOL,
                       &bVisible, VAL_BOOL, &bTakeFeatures))
   {
-    ASSERT((FALSE,"SCRIPT : scrDestroyStructuresInArea - Cannot get parameters"));
+    ASSERT_TEXT(FALSE, "SCRIPT : scrDestroyStructuresInArea - Cannot get parameters");
     return (FALSE);
   }
 
   if (player >= MAX_PLAYERS)
-    ASSERT((FALSE,"Player number too high in scrDestroyStructuresInArea"));
+    ASSERT_TEXT(FALSE, "Player number too high in scrDestroyStructuresInArea");
 
   for (STRUCTURE* psStructure = apsStructLists[player]; psStructure; psStructure = psNextS)
   {
@@ -4210,13 +4199,13 @@ BOOL scrThreatInArea(void)
   if (!stackPopParams(10, VAL_INT, &playerLooking, VAL_INT, &playerTarget, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2,
                       VAL_INT, &ldThreat, VAL_INT, &mdThreat, VAL_INT, &hdThreat, VAL_BOOL, &bVisible))
   {
-    ASSERT((FALSE,"SCRIPT : scrThreatInArea - Cannot get parameters"));
+    ASSERT_TEXT(FALSE, "SCRIPT : scrThreatInArea - Cannot get parameters");
     return (FALSE);
   }
 
   if (playerLooking >= MAX_PLAYERS OR playerTarget >= MAX_PLAYERS)
   {
-    ASSERT((FALSE,"Player number too high in scrThreatInArea"));
+    ASSERT_TEXT(FALSE, "Player number too high in scrThreatInArea");
     return (FALSE);
   }
 
@@ -4248,16 +4237,17 @@ BOOL scrThreatInArea(void)
           case SIZE_SUPER_HEAVY:
             totalThreat += hdThreat;
             break;
-          default: ASSERT((FALSE, "Weird droid size in threat assessment"));
+          default:
+            Fatal("Weird droid size in threat assessment");
             break;
         }
       }
     }
   }
-  //	DBPRINTF(("scrThreatInArea: returning %d\n", totalThreat));
+  //	DebugTrace("scrThreatInArea: returning %d\n", totalThreat));
   if (!stackPushResult(VAL_INT, totalThreat))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot push result in scrThreatInArea"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot push result in scrThreatInArea");
     return (FALSE);
   }
   return (TRUE);
@@ -4273,19 +4263,19 @@ BOOL scrGetNearestGateway(void)
 
   if (!stackPopParams(4, VAL_INT, &x, VAL_INT, &y, VAL_REF | VAL_INT, &rX, VAL_REF | VAL_INT, &rY))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot get parameters for scrGetNearestGateway"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameters for scrGetNearestGateway");
     return (FALSE);
   }
 
   if (x < 0 OR x > (SDWORD)mapWidth OR y < 0 OR y > (SDWORD)mapHeight)
   {
-    ASSERT((FALSE,"SCRIPT : Invalid coordinates in getNearestGateway"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Invalid coordinates in getNearestGateway");
     return (FALSE);
   }
 
   if (psGateways == NULL)
   {
-    ASSERT((FALSE,"SCRIPT : No gateways found in getNearestGatway"));
+    ASSERT_TEXT(FALSE, "SCRIPT : No gateways found in getNearestGatway");
     return (FALSE);
   }
 
@@ -4317,7 +4307,7 @@ BOOL scrGetNearestGateway(void)
 
   if (!stackPushResult(VAL_BOOL, success))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot return result for stackPushResult"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot return result for stackPushResult");
     return (FALSE);
   }
 
@@ -4331,14 +4321,14 @@ BOOL scrSetWaterTile(void)
 
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot get parameter for scrSetWaterTile"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetWaterTile");
     return (FALSE);
   }
 
 #ifdef _WIN32
   if (tileNum > 96)
   {
-    ASSERT((FALSE,"SCRIPT : Water tile number too high in scrSetWaterTile"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Water tile number too high in scrSetWaterTile");
     return (FALSE);
   }
 
@@ -4354,14 +4344,14 @@ BOOL scrSetRubbleTile(void)
 
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot get parameter for scrSetRubbleTile"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetRubbleTile");
     return (FALSE);
   }
 
 #ifdef _WIN32
   if (tileNum > 96)
   {
-    ASSERT((FALSE,"SCRIPT : Rubble tile number too high in scrSetWaterTile"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Rubble tile number too high in scrSetWaterTile");
     return (FALSE);
   }
 
@@ -4377,7 +4367,7 @@ BOOL scrSetCampaignNumber(void)
 
   if (!stackPopParams(1, VAL_INT, &campaignNumber))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot get parameter for scrSetCampaignNumber"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetCampaignNumber");
     return (FALSE);
   }
 
@@ -4402,13 +4392,13 @@ BOOL scrTestStructureModule(void)
 
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &psStructure, VAL_INT, &refId))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot get parameters in scrTestStructureModule"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameters in scrTestStructureModule");
     return (FALSE);
   }
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE,"SCRIPT : Player number too high in scrTestStructureModule"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Player number too high in scrTestStructureModule");
     return (FALSE);
   }
 
@@ -4435,7 +4425,7 @@ BOOL scrTestStructureModule(void)
   /* Send back the result */
   if (!stackPushResult(VAL_BOOL, bFound))
   {
-    ASSERT((FALSE,"SCRIPT : Cannot push result for scrTestStructureModule"));
+    ASSERT_TEXT(FALSE, "SCRIPT : Cannot push result for scrTestStructureModule");
     return (FALSE);
   }
 
@@ -4455,15 +4445,15 @@ BOOL scrForceDamage(void)
   /* OK - let's get the vars */
   if (!stackPopParams(2, ST_BASEOBJECT, &psObj, VAL_INT, &damagePercent))
   {
-    ASSERT((FALSE,"Cannot pop params for scrForceDamage"));
+    ASSERT_TEXT(FALSE, "Cannot pop params for scrForceDamage");
     return (FALSE);
   }
 
   /* Got to be a percent, so must be less than or equal to 100 */
   if (damagePercent > 100)
   {
-    ASSERT((FALSE,"scrForceDamage : You're supposed to be passing in a PERCENTAGE VALUE, \
-			instead I got given %d, which is clearly no good, now is it!?"));
+    ASSERT_TEXT(FALSE, "scrForceDamage : You're supposed to be passing in a PERCENTAGE VALUE, \
+			instead I got given %d, which is clearly no good, now is it!?");
     return (FALSE);
   }
 
@@ -4492,7 +4482,7 @@ BOOL scrForceDamage(void)
         psFeature->body = newVal;
       }
       break;
-    default: ASSERT((FALSE,"Unsupported base object type in scrForceDamage"));
+    default: ASSERT_TEXT(FALSE, "Unsupported base object type in scrForceDamage");
       return (FALSE);
       break;
   }
@@ -4511,12 +4501,12 @@ BOOL scrDestroyUnitsInArea(void)
 
   if (!stackPopParams(5, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &player))
   {
-    ASSERT((FALSE,"Cannot get params for scrDestroyUnitsInArea"));
+    ASSERT_TEXT(FALSE, "Cannot get params for scrDestroyUnitsInArea");
     return (FALSE);
   }
 
   if (player >= MAX_PLAYERS)
-    ASSERT((FALSE,"Invalid player number in scrKillDroidsInArea"));
+    ASSERT_TEXT(FALSE, "Invalid player number in scrKillDroidsInArea");
 
   for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psNext)
   {
@@ -4542,7 +4532,7 @@ BOOL scrRemoveDroid(void)
 
   if (!stackPopParams(1, ST_DROID, &psDroid))
   {
-    ASSERT((FALSE,"Cannot get vars for scrRemoveDroid!"));
+    ASSERT_TEXT(FALSE, "Cannot get vars for scrRemoveDroid!");
     return (FALSE);
   }
 
@@ -4564,7 +4554,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
 
   if (psStruct == NULL)
   {
-    ASSERT((psStruct!=NULL,"structHasModule - Testing for a module from a NULL struct - huh!?"));
+    ASSERT_TEXT(psStruct!=NULL, "structHasModule - Testing for a module from a NULL struct - huh!?");
     return (FALSE);
   }
 
@@ -4614,16 +4604,16 @@ BOOL scrAddTemplate(void)
   if (!stackPopParams(2, ST_TEMPLATE, &psTemplate, VAL_INT, &player))
     return FALSE;
 #ifdef PSX
-	ASSERT((FALSE,"ScrAddTemplate: Not on PSX"));
+	ASSERT_TEXT(FALSE,"ScrAddTemplate: Not on PSX");
 	stackPushResult(VAL_BOOL,FALSE);
 #else
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrAddTemplate:player number is too high"));
+    Fatal("scrAddTemplate:player number is too high");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)),"scrAddTemplate: Invalid template pointer"));
+  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddTemplate: Invalid template pointer");
 
   if (addTemplate(player, psTemplate))
   {
@@ -4717,7 +4707,7 @@ BOOL scrPickStructLocation(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrPickStructLocation:player number is too high"));
+    Fatal("scrPickStructLocation:player number is too high");
     return FALSE;
   }
 
@@ -4857,7 +4847,7 @@ BOOL scrGetGameStatus(void)
   if (!stackPopParams(1, VAL_INT, &GameChoice))
     return FALSE;
 
-  //	DBPRINTF(("getgamestatus choice=%d\n",GameChoice));
+  //	DebugTrace("getgamestatus choice=%d\n",GameChoice));
 
   BOOL result = FALSE;		// the default result is false
 
@@ -4875,9 +4865,9 @@ BOOL scrGetGameStatus(void)
 #endif
 
       if (result == TRUE)
-        DBPRINTF(("battle map active"));
+        DebugTrace("battle map active");
       else
-        DBPRINTF(("battle map notactive"));
+        DebugTrace("battle map notactive");
 
       break;
     case STATUS_DeliveryReposInProgress:
@@ -4885,7 +4875,7 @@ BOOL scrGetGameStatus(void)
         result = TRUE;
       break;
 
-    default: ASSERT((FALSE,"ScrGetGameStatus. Invalid STATUS_ variable"));
+    default: ASSERT_TEXT(FALSE, "ScrGetGameStatus. Invalid STATUS_ variable");
       break;
   }
 
@@ -4904,7 +4894,7 @@ BOOL scrGetPlayerColour(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGetPlayerColour:player number is too high"));
+    Fatal("scrGetPlayerColour:player number is too high");
     return FALSE;
   }
 
@@ -4926,13 +4916,13 @@ BOOL scrSetPlayerColour(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetPlayerColour:player number is too high"));
+    Fatal("scrSetPlayerColour:player number is too high");
     return FALSE;
   }
 
   if (colour >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetPlayerColour:colour number is too high"));
+    Fatal("scrSetPlayerColour:colour number is too high");
     return FALSE;
   }
 
@@ -4953,31 +4943,31 @@ BOOL scrTakeOverDroidsInArea(void)
 
   if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea:player number is too high"));
+    Fatal("scrTakeOverUnitsInArea:player number is too high");
     return FALSE;
   }
 
   if (x1 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: x1 is greater than max mapWidth"));
+    Fatal("scrTakeOverUnitsInArea: x1 is greater than max mapWidth");
     return FALSE;
   }
 
   if (x2 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: x2 is greater than max mapWidth"));
+    Fatal("scrTakeOverUnitsInArea: x2 is greater than max mapWidth");
     return FALSE;
   }
 
   if (y1 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: y1 is greater than max mapHeight"));
+    Fatal("scrTakeOverUnitsInArea: y1 is greater than max mapHeight");
     return FALSE;
   }
 
   if (y2 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: y2 is greater than max mapHeight"));
+    Fatal("scrTakeOverUnitsInArea: y2 is greater than max mapHeight");
     return FALSE;
   }
 
@@ -5011,17 +5001,17 @@ BOOL scrTakeOverSingleDroid(void)
 
   if (playerToGain >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTakeOverSingleUnit:player number is too high"));
+    Fatal("scrTakeOverSingleUnit:player number is too high");
     return FALSE;
   }
 
   if (psDroidToTake == NULL)
   {
-    ASSERT((FALSE, "scrTakeOverSingleUnit: Null unit"));
+    Fatal("scrTakeOverSingleUnit: Null unit");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psDroidToTake, sizeof(DROID)), "scrTakeOverSingleUnit: Invalid unit pointer"));
+  ASSERT_TEXT(PTRVALID(psDroidToTake, sizeof(DROID)), "scrTakeOverSingleUnit: Invalid unit pointer");
 
   DROID* psNewDroid = giftSingleDroid(psDroidToTake, playerToGain);
 
@@ -5043,31 +5033,31 @@ BOOL scrTakeOverDroidsInAreaExp(void)
 
   if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea:player number is too high"));
+    Fatal("scrTakeOverUnitsInArea:player number is too high");
     return FALSE;
   }
 
   if (x1 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: x1 is greater than max mapWidth"));
+    Fatal("scrTakeOverUnitsInArea: x1 is greater than max mapWidth");
     return FALSE;
   }
 
   if (x2 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: x2 is greater than max mapWidth"));
+    Fatal("scrTakeOverUnitsInArea: x2 is greater than max mapWidth");
     return FALSE;
   }
 
   if (y1 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: y1 is greater than max mapHeight"));
+    Fatal("scrTakeOverUnitsInArea: y1 is greater than max mapHeight");
     return FALSE;
   }
 
   if (y2 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverUnitsInArea: y2 is greater than max mapHeight"));
+    Fatal("scrTakeOverUnitsInArea: y2 is greater than max mapHeight");
     return FALSE;
   }
 
@@ -5107,23 +5097,23 @@ BOOL scrTakeOverSingleStructure(void)
 
   if (playerToGain >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTakeOverSingleStructure:player number is too high"));
+    Fatal("scrTakeOverSingleStructure:player number is too high");
     return FALSE;
   }
 
   if (psStructToTake == NULL)
   {
-    ASSERT((FALSE, "scrTakeOverSingleStructure: Null structure"));
+    Fatal("scrTakeOverSingleStructure: Null structure");
     return FALSE;
   }
 
-  ASSERT((PTRVALID(psStructToTake, sizeof(STRUCTURE)), "scrTakeOverSingleStructure: Invalid structure pointer"));
+  ASSERT_TEXT(PTRVALID(psStructToTake, sizeof(STRUCTURE)), "scrTakeOverSingleStructure: Invalid structure pointer");
 
   UDWORD structureInc = psStructToTake->pStructureType->ref - REF_STRUCTURE_START;
   if (playerToGain == (SDWORD)selectedPlayer AND StructIsFactory(psStructToTake) AND asStructLimits[playerToGain][structureInc].
     currentQuantity >= MAX_FACTORY)
   {
-    DBPRINTF(("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n"));
+    DebugTrace("scrTakeOverSingleStructure - factory ignored for selectedPlayer\n");
     psNewStruct = NULL;
   }
   else
@@ -5133,9 +5123,7 @@ BOOL scrTakeOverSingleStructure(void)
     {
       //check the structure limits aren't compromised
       if (asStructLimits[playerToGain][structureInc].currentQuantity > asStructLimits[playerToGain][structureInc].limit)
-      {
         asStructLimits[playerToGain][structureInc].limit = asStructLimits[playerToGain][structureInc].currentQuantity;
-      }
       //for each structure taken - add graphical effect if the selectedPlayer
       if (playerToGain == (SDWORD)selectedPlayer)
         assignSensorTarget((BASE_OBJECT*)psNewStruct);
@@ -5159,31 +5147,31 @@ BOOL scrTakeOverStructsInArea(void)
 
   if (fromPlayer >= MAX_PLAYERS OR toPlayer >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTakeOverStructsInArea:player number is too high"));
+    Fatal("scrTakeOverStructsInArea:player number is too high");
     return FALSE;
   }
 
   if (x1 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverStructsInArea: x1 is greater than max mapWidth"));
+    Fatal("scrTakeOverStructsInArea: x1 is greater than max mapWidth");
     return FALSE;
   }
 
   if (x2 > MAP_MAXWIDTH << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverStructsInArea: x2 is greater than max mapWidth"));
+    Fatal("scrTakeOverStructsInArea: x2 is greater than max mapWidth");
     return FALSE;
   }
 
   if (y1 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverStructsInArea: y1 is greater than max mapHeight"));
+    Fatal("scrTakeOverStructsInArea: y1 is greater than max mapHeight");
     return FALSE;
   }
 
   if (y2 > MAP_MAXHEIGHT << TILE_SHIFT)
   {
-    ASSERT((FALSE, "scrTakeOverStructsInArea: y2 is greater than max mapHeight"));
+    Fatal("scrTakeOverStructsInArea: y2 is greater than max mapHeight");
     return FALSE;
   }
 
@@ -5199,7 +5187,7 @@ BOOL scrTakeOverStructsInArea(void)
       UDWORD structureInc = psStruct->pStructureType->ref - REF_STRUCTURE_START;
       if (toPlayer == (SDWORD)selectedPlayer AND StructIsFactory(psStruct) AND asStructLimits[toPlayer][structureInc].
         currentQuantity >= MAX_FACTORY)
-        DBPRINTF(("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n"));
+        DebugTrace("scrTakeOverStructsInArea - factory ignored for selectedPlayer\n");
       else
       {
         //give the structure away
@@ -5210,9 +5198,7 @@ BOOL scrTakeOverStructsInArea(void)
           //check the structure limits aren't compromised
           //structureInc = psNewStruct->pStructureType->ref - REF_STRUCTURE_START;
           if (asStructLimits[toPlayer][structureInc].currentQuantity > asStructLimits[toPlayer][structureInc].limit)
-          {
             asStructLimits[toPlayer][structureInc].limit = asStructLimits[toPlayer][structureInc].currentQuantity;
-          }
           //for each structure taken - add graphical effect if the selectedPlayer
           if (toPlayer == (SDWORD)selectedPlayer)
             assignSensorTarget((BASE_OBJECT*)psNewStruct);
@@ -5265,7 +5251,7 @@ BOOL scrGetDroidCount(void)
 
   if (player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGetUnitCount:player number is too high"));
+    Fatal("scrGetUnitCount:player number is too high");
     return FALSE;
   }
 
@@ -5287,7 +5273,7 @@ BOOL scrFireWeaponAtObj(void)
 
   if (psTarget == NULL)
   {
-    ASSERT((FALSE,"scrFireWeaponAtObj: Null target pointer"));
+    ASSERT_TEXT(FALSE, "scrFireWeaponAtObj: Null target pointer");
     return FALSE;
   }
 
@@ -5329,7 +5315,7 @@ BOOL scrSetDroidKills(void)
 
   if ((psDroid == NULL) || (psDroid->type != OBJ_DROID))
   {
-    ASSERT((FALSE, "scrSetUnitKills: NULL/invalid unit pointer"));
+    Fatal("scrSetUnitKills: NULL/invalid unit pointer");
     return FALSE;
   }
 
@@ -5349,7 +5335,7 @@ BOOL scrResetPlayerVisibility(void)
 
   if (player < 0 || player > MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrResetPlayerVisibility: invalid player"));
+    Fatal("scrResetPlayerVisibility: invalid player");
     return FALSE;
   }
 
@@ -5383,7 +5369,7 @@ BOOL scrSetVTOLReturnPos(void)
 
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrSetVTOLReturnPos: invalid player"));
+    Fatal("scrSetVTOLReturnPos: invalid player");
     return FALSE;
   }
 
@@ -5399,7 +5385,7 @@ BOOL scrResetLimboMission(void)
   //check currently on a Limbo expand mission
   if (!missionLimboExpand())
   {
-    ASSERT((FALSE, "scrResetLimboMission: current mission type invalid"));
+    Fatal("scrResetLimboMission: current mission type invalid");
     return FALSE;
   }
 
@@ -5419,7 +5405,7 @@ BOOL scrIsVtol(void)
     return TRUE;
 
   if (psDroid == NULL)
-    ASSERT((FALSE,"scrIsVtol: null droid passed in."));
+    ASSERT_TEXT(FALSE, "scrIsVtol: null droid passed in.");
 
   BOOL result = vtolDroid(psDroid);
   if (!stackPushResult(VAL_BOOL, result))
@@ -5440,7 +5426,7 @@ BOOL scrTutorialTemplates(void)
   strcpy(pName, "ViperLtMGWheels");
   if (!getResourceName(pName))
   {
-    DBERROR(("tutorial template setup failed"));
+    Fatal("tutorial template setup failed");
     return FALSE;
   }
 
@@ -5465,7 +5451,7 @@ BOOL scrTutorialTemplates(void)
     HEAP_FREE(psTemplateHeap, psCurr);
   else
   {
-    DBERROR(("tutorial template setup failed"));
+    Fatal("tutorial template setup failed");
     return FALSE;
   }
   return TRUE;

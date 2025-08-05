@@ -1,13 +1,12 @@
 #include "pch.h"
 #include "rendfunc.h"
-#include "bug.h"
+#include "TextDraw.h"
 #include "ivispatch.h"
 #include "pieClip.h"
 #include "piePalette.h"
 #include "rendmode.h"
 
 #ifndef PIETOOL
-
 
 #ifndef PIEPSX		// was #ifdef _WIN32
 UBYTE aTransTable[256];
@@ -20,7 +19,6 @@ UDWORD transFilter = TRANS_GREY;
 static int g_mode = REND_UNDEFINED;
 static IMAGEFILE* MouseImageFile;
 static UWORD MouseImageID;
-
 
 void iVBlitPixelTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 
@@ -42,7 +40,7 @@ void (*iV_pBoxFill)(int x0, int y0, int x1, int y1, uint32 colour);
 
 void pie_Set2DClip(int x0, int y0, int x1, int y1)
 {
-	DBPRINTF(("pie_Set2DClip %p\n",psRendSurface));
+	DebugTrace("pie_Set2DClip %p\n",psRendSurface));
 	assert(psRendSurface != NULL);
 
 	psRendSurface->clip.left = x0;
@@ -72,24 +70,20 @@ void line(int x0, int y0, int x1, int y1, const uint32 colour)
 
   if (y0 > psRendSurface->clip.bottom)
     code1 = 1;
-  else
-    if (y0 < psRendSurface->clip.top)
-      code1 = 2;
+  else if (y0 < psRendSurface->clip.top)
+    code1 = 2;
   if (x0 > psRendSurface->clip.right)
     code1 |= 4;
-  else
-    if (x0 < psRendSurface->clip.left)
-      code1 |= 8;
+  else if (x0 < psRendSurface->clip.left)
+    code1 |= 8;
   if (y1 > psRendSurface->clip.bottom)
     code2 = 1;
-  else
-    if (y1 < psRendSurface->clip.top)
-      code2 = 2;
+  else if (y1 < psRendSurface->clip.top)
+    code2 = 2;
   if (x1 > psRendSurface->clip.right)
     code2 |= 4;
-  else
-    if (x1 < psRendSurface->clip.left)
-      code2 |= 8;
+  else if (x1 < psRendSurface->clip.left)
+    code2 |= 8;
 
   // line totally outside screen: reject
 
@@ -144,24 +138,20 @@ void line(int x0, int y0, int x1, int y1, const uint32 colour)
 
   if (y0 > psRendSurface->clip.bottom)
     code1 = 1;
-  else
-    if (y0 < psRendSurface->clip.top)
-      code1 = 2;
+  else if (y0 < psRendSurface->clip.top)
+    code1 = 2;
   if (x0 > psRendSurface->clip.right)
     code1 |= 4;
-  else
-    if (x0 < psRendSurface->clip.left)
-      code1 |= 8;
+  else if (x0 < psRendSurface->clip.left)
+    code1 |= 8;
   if (y1 > psRendSurface->clip.bottom)
     code2 = 1;
-  else
-    if (y1 < psRendSurface->clip.top)
-      code2 = 2;
+  else if (y1 < psRendSurface->clip.top)
+    code2 = 2;
   if (x1 > psRendSurface->clip.right)
     code2 |= 4;
-  else
-    if (x1 < psRendSurface->clip.left)
-      code2 |= 8;
+  else if (x1 < psRendSurface->clip.left)
+    code2 |= 8;
 
   if ((code1 & code2) != 0)
     return;
@@ -238,7 +228,7 @@ void TransBoxFill(const UDWORD x0, const UDWORD y0, const UDWORD x1, const UDWOR
   UDWORD output;
   UDWORD width;
 #ifdef PIEPSX
-	DBPRINTF(("iVBlitTransRect called ... stub\n"));
+	DebugTrace("iVBlitTransRect called ... stub\n");
 	return;
 #else
 
@@ -351,7 +341,8 @@ void DrawImageRect(const IMAGEFILE* ImageFile, const UWORD ID, const int x, cons
         iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, Width, Height, Modulus);
         tx += Width;
       }
-      if (RepWidthRemain) { iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, Height, Modulus); }
+      if (RepWidthRemain)
+        iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, Height, Modulus);
       ty += Height;
     }
 
@@ -363,10 +354,12 @@ void DrawImageRect(const IMAGEFILE* ImageFile, const UWORD ID, const int x, cons
         iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, Width, RepHeightRemain, Modulus);
         tx += Width;
       }
-      if (RepWidthRemain) { iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, RepHeightRemain, Modulus); }
+      if (RepWidthRemain)
+        iV_ppBitmap(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, RepHeightRemain, Modulus);
     }
   }
-  else { iV_ppBitmap(Bmp, x + Image->XOffset, y + Image->YOffset, Width, Height, Modulus); }
+  else
+    iV_ppBitmap(Bmp, x + Image->XOffset, y + Image->YOffset, Width, Height, Modulus);
 }
 
 //*************************************************************************
@@ -432,7 +425,8 @@ void DrawTransImageRect(const IMAGEFILE* ImageFile, const UWORD ID, const int x,
         iV_ppBitmapTrans(Bmp, tx + Image->XOffset, ty + Image->YOffset, Width, Height, Modulus);
         tx += Width;
       }
-      if (RepWidthRemain) { iV_ppBitmapTrans(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, Height, Modulus); }
+      if (RepWidthRemain)
+        iV_ppBitmapTrans(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, Height, Modulus);
       ty += Height;
     }
 
@@ -445,12 +439,11 @@ void DrawTransImageRect(const IMAGEFILE* ImageFile, const UWORD ID, const int x,
         tx += Width;
       }
       if (RepWidthRemain)
-      {
         iV_ppBitmapTrans(Bmp, tx + Image->XOffset, ty + Image->YOffset, RepWidthRemain, RepHeightRemain, Modulus);
-      }
     }
   }
-  else { iV_ppBitmapTrans(Bmp, x + Image->XOffset, y + Image->YOffset, Width, Height, Modulus); }
+  else
+    iV_ppBitmapTrans(Bmp, x + Image->XOffset, y + Image->YOffset, Width, Height, Modulus);
 }
 
 //*************************************************************************
@@ -527,7 +520,7 @@ void DrawTransColourImage(const IMAGEFILE* ImageFile, const UWORD ID, int x, int
 
 void iV_SetMousePointer(IMAGEFILE* ImageFile, const UWORD ImageID)
 {
-  ASSERT((ImageID < ImageFile->Header.NumImages,"iV_SetMousePointer : Invalid image id"));
+  ASSERT_TEXT(ImageID < ImageFile->Header.NumImages, "iV_SetMousePointer : Invalid image id");
 
   MouseImageFile = ImageFile;
   MouseImageID = ImageID;
@@ -750,7 +743,7 @@ void pie_BuildTransTable(const UDWORD tableNo)
 
         break;
 
-      default: ASSERT((FALSE,"Invalid transparency filter selection"));
+      default: ASSERT_TEXT(FALSE, "Invalid transparency filter selection");
         break;
     }
 

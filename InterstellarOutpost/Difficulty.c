@@ -1,59 +1,54 @@
 #include "pch.h"
-#include "Frame.h"
 #include "Difficulty.h"
+
 // ------------------------------------------------------------------------------------
-DIFFICULTY_LEVEL	presDifLevel = DL_NORMAL;
-FRACT				fDifPlayerModifier;
-FRACT				fDifEnemyModifier;
+DIFFICULTY_LEVEL presDifLevel = DL_NORMAL;
+FRACT fDifPlayerModifier;
+FRACT fDifEnemyModifier;
 
-
-void getModifiers(FRACT *Player,FRACT *Enemy)
+void getModifiers(FRACT* Player, FRACT* Enemy)
 {
-	*Player = fDifPlayerModifier;
-	*Enemy = fDifEnemyModifier;
+  *Player = fDifPlayerModifier;
+  *Enemy = fDifEnemyModifier;
 }
 
-
-
-void setModifiers(FRACT Player,FRACT Enemy)
+void setModifiers(FRACT Player, FRACT Enemy)
 {
-	fDifPlayerModifier = Player;
-	fDifEnemyModifier = Enemy;
+  fDifPlayerModifier = Player;
+  fDifEnemyModifier = Enemy;
 }
-
 
 // ------------------------------------------------------------------------------------
 /* Sets the game difficulty level */
-void	setDifficultyLevel(DIFFICULTY_LEVEL lev)
+void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 {
-
 #ifdef _WIN32
-	switch(lev)
-	{
-	case	DL_EASY:
-		fDifPlayerModifier = FRACTCONST(120,100);
-		fDifEnemyModifier = FRACTCONST(100,100);
-		break;
-	case	DL_NORMAL:
-		fDifPlayerModifier = FRACTCONST(100,100);
-		fDifEnemyModifier = FRACTCONST(100,100);
-		break;
-	case	DL_HARD:
-		fDifPlayerModifier = FRACTCONST(80,100);
-		fDifEnemyModifier = FRACTCONST(100,100);
-		break;
-	case	DL_KILLER:
-		fDifPlayerModifier = FRACTCONST(999,100);	// 10 times
-		fDifEnemyModifier = FRACTCONST(1,100);		// almost nothing
-		break;
-	case	DL_TOUGH:
-		fDifPlayerModifier = FRACTCONST(100,100);
-		fDifEnemyModifier = FRACTCONST(50,100);	// they do less damage!
-		break;
-	default:
-		DBERROR(("Invalid difficulty level selected - forcing NORMAL"));
-		break;
-	}
+  switch (lev)
+  {
+    case DL_EASY:
+      fDifPlayerModifier = FRACTCONST(120, 100);
+      fDifEnemyModifier = FRACTCONST(100, 100);
+      break;
+    case DL_NORMAL:
+      fDifPlayerModifier = FRACTCONST(100, 100);
+      fDifEnemyModifier = FRACTCONST(100, 100);
+      break;
+    case DL_HARD:
+      fDifPlayerModifier = FRACTCONST(80, 100);
+      fDifEnemyModifier = FRACTCONST(100, 100);
+      break;
+    case DL_KILLER:
+      fDifPlayerModifier = FRACTCONST(999, 100);	// 10 times
+      fDifEnemyModifier = FRACTCONST(1, 100);		// almost nothing
+      break;
+    case DL_TOUGH:
+      fDifPlayerModifier = FRACTCONST(100, 100);
+      fDifEnemyModifier = FRACTCONST(50, 100);	// they do less damage!
+      break;
+    default:
+      Fatal("Invalid difficulty level selected - forcing NORMAL");
+      break;
+  }
 #else
 	switch(lev)
 	{
@@ -82,42 +77,39 @@ void	setDifficultyLevel(DIFFICULTY_LEVEL lev)
 //		fDifEnemyModifier = FRACTCONST(100,100);
 //		break;
 	default:
-		DBERROR(("Invalid difficulty level selected - forcing NORMAL"));
+		Fatal("Invalid difficulty level selected - forcing NORMAL");
 		break;
 	}
 #endif
 
-	presDifLevel = lev;
+  presDifLevel = lev;
 }
 
 // ------------------------------------------------------------------------------------
 /* Returns the difficulty level */
-DIFFICULTY_LEVEL	getDifficultyLevel( void )
-{
-	return(presDifLevel);
-}
+DIFFICULTY_LEVEL getDifficultyLevel(void) { return (presDifLevel); }
 
 // ------------------------------------------------------------------------------------
-SDWORD	modifyForDifficultyLevel(SDWORD basicVal,BOOL IsPlayer)
+SDWORD modifyForDifficultyLevel(SDWORD basicVal, const BOOL IsPlayer)
 {
-	SDWORD	retVal;
+  SDWORD retVal;
 
-// You can't garantee that we don't want damage modifiers in normal difficulty.	
-//	/* Unmodified! */
-//	if(getDifficultyLevel() == DL_NORMAL)
-//	{
-//		return(basicVal);
-//	}
+  // You can't garantee that we don't want damage modifiers in normal difficulty.	
+  //	/* Unmodified! */
+  //	if(getDifficultyLevel() == DL_NORMAL)
+  //	{
+  //		return(basicVal);
+  //	}
 
-//	retVal = basicVal*fDifModifier;
-	if(IsPlayer) {
-		retVal = (SDWORD)ROUND(basicVal*fDifPlayerModifier); 
-	} else {
-		retVal = (SDWORD)ROUND(basicVal*fDifEnemyModifier); 
-	}
+  //	retVal = basicVal*fDifModifier;
+  if (IsPlayer)
+    retVal = (SDWORD)ROUND(basicVal * fDifPlayerModifier);
+  else
+    retVal = (SDWORD)ROUND(basicVal * fDifEnemyModifier);
 
-//	DBPRINTF(("%d : %d %d\n",IsPlayer,basicVal,retVal));
+  //	DebugTrace("%d : %d %d\n",IsPlayer,basicVal,retVal));
 
-	return retVal;
+  return retVal;
 }
+
 // ------------------------------------------------------------------------------------

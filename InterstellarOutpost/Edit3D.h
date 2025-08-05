@@ -47,7 +47,7 @@ typedef struct BUILDDETAILS
 extern BUILDDETAILS sBuildDetails;
 
 extern UDWORD buildState;
-extern UDWORD temp;
+extern UDWORD g_temp;
 
 /*returns true if the build state is not equal to BUILD3D_NONE*/
 extern BOOL tryingToGetLocation();

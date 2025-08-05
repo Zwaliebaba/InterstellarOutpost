@@ -1,5 +1,5 @@
 #include "pch.h"
-#include "Frame.h"
+
 //render library
 #include "piedef.h"
 #include "piestate.h"
@@ -687,7 +687,7 @@ BOOL dataIMDLoad(STRING* pFile, void** ppData)
   iIMDShape* psIMD = iV_IMDLoad(pFile,FALSE);
   if (psIMD == NULL)
   {
-    DBERROR(("Please check that both file %s and it's texture file are present", pFile));
+    Fatal("Please check that both file %s and it's texture file are present", pFile);
     return FALSE;
   }
 
@@ -726,7 +726,7 @@ BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 #endif
     if (psIMD == NULL)
     {
-      DBERROR(("IMD load failed - %s", GetLastResourceFilename()));
+      Fatal("IMD load failed - %s", GetLastResourceFilename());
       return FALSE;
     }
   }
@@ -738,7 +738,7 @@ BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 #endif
     if (psIMD == NULL)
     {
-      DBERROR(("BinaryPIE load failed - %s",GetLastResourceFilename() ));
+      Fatal("BinaryPIE load failed - %s", GetLastResourceFilename());
       return (FALSE);
     }
   }
@@ -757,7 +757,7 @@ BOOL dataIMGPAGELoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
   if (!iV_PCXLoadMem((SBYTE*)pBuffer, psSprite,NULL))
   {
-    DBERROR(("IMGPAGE load failed"));
+    Fatal("IMGPAGE load failed");
     FREE(psSprite);
     return FALSE;
   }
@@ -786,20 +786,20 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   // tile loader.
   if (bTilesPCXLoaded)
   {
-    DBPRINTF(("Reloading terrain tiles\n"));
+    DebugTrace("Reloading terrain tiles\n");
 
     if (!pie_PCXLoadMemToBuffer((SBYTE*)pBuffer, &tilesPCX,NULL))
     {
-      DBERROR(("TERTILES reload failed"));
+      Fatal("TERTILES reload failed");
       return FALSE;
     }
   }
   else
   {
-    DBPRINTF(("Loading terrain tiles\n"));
+    DebugTrace("Loading terrain tiles\n");
     if (!iV_PCXLoadMem((SBYTE*)pBuffer, &tilesPCX,NULL))
     {
-      DBERROR(("TERTILES load failed"));
+      Fatal("TERTILES load failed");
       return FALSE;
     }
   }
@@ -809,7 +809,7 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   {
     if (!remakeTileTextures())
     {
-      DBERROR(("Problem converting the terrain graphics file"));
+      Fatal("Problem converting the terrain graphics file");
       return (FALSE);
     }
   }
@@ -817,7 +817,7 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   {
     if (!makeTileTextures())
     {
-      DBERROR(("Problem converting the terrain graphics file"));
+      Fatal("Problem converting the terrain graphics file");
       return (FALSE);
     }
   }
@@ -829,7 +829,7 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     bTilesPCXLoaded = TRUE;
     *ppData = &tilesPCX;
   }
-  DBPRINTF(("Tiles loaded\n"));
+  DebugTrace("Tiles loaded\n");
   return TRUE;
 }
 
@@ -856,20 +856,20 @@ BOOL dataHWTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   // tile loader.
   if (bTilesPCXLoaded)
   {
-    DBPRINTF(("Reloading terrain tiles\n"));
+    DebugTrace("Reloading terrain tiles\n");
 
     if (!pie_PCXLoadMemToBuffer((SBYTE*)pBuffer, &tilesPCX,NULL))
     {
-      DBERROR(("HWTERTILES reload failed"));
+      Fatal("HWTERTILES reload failed");
       return FALSE;
     }
   }
   else
   {
-    DBPRINTF(("Loading terrain tiles\n"));
+    DebugTrace("Loading terrain tiles\n");
     if (!iV_PCXLoadMem((SBYTE*)pBuffer, &tilesPCX,NULL))
     {
-      DBERROR(("HWTERTILES load failed"));
+      Fatal("HWTERTILES load failed");
       return FALSE;
     }
   }
@@ -891,7 +891,7 @@ BOOL dataHWTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     bTilesPCXLoaded = TRUE;
     *ppData = &tilesPCX;
   }
-  DBPRINTF(("HW Tiles loaded\n"));
+  DebugTrace("HW Tiles loaded\n");
   return TRUE;
 }
 
@@ -935,7 +935,7 @@ BOOL bufferTexPageLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   texfile[254] = 0;
   resToLower(texfile);
 
-  DBPRINTF(("%s texturepage ...\n",texfile));
+  DebugTrace("%s texturepage ...\n", texfile);
 
   if (war_GetAdditive())//(war_GetTranslucent())
   {
@@ -970,14 +970,14 @@ BOOL bufferTexPageLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   SetLastResourceFilename(texfile);
   SetLastResourceHash(texfile);
 
-  DBPRINTF(("%s texturepage added (len=%d)\n",texfile,strlen(texfile)));
+  DebugTrace("%s texturepage added (len=%d)\n", texfile, strlen(texfile));
 
   // see if this texture page has already been loaded
   if (resPresent("TEXPAGE", texfile))
   {
     // replace the old texture page with the new one
     SDWORD id = pie_ReloadTexPage(texfile, pBuffer);
-    ASSERT((id >=0,"pie_ReloadTexPage failed"));
+    ASSERT_TEXT(id >=0, "pie_ReloadTexPage failed");
     *ppData = NULL;
   }
   else
@@ -1067,11 +1067,11 @@ void dataTexPageRelease(void* pData)
   if (Tpage->Texture != NULL)
   {
     if (Tpage->Texture->bmp != NULL)
-    FREE(Tpage->Texture->bmp);
+      FREE(Tpage->Texture->bmp);
     FREE(Tpage->Texture);
   }
   if (Tpage->Palette != NULL)
-  FREE(Tpage->Palette);
+    FREE(Tpage->Palette);
 
   FREE(pData);
 #endif
@@ -1106,7 +1106,7 @@ void dataAudioRelease(void* pData)
   {
     TRACK* psTrack = pData;
 
-    ASSERT((PTRVALID(psTrack, sizeof(TRACK)), "dataAudioRelease: invalid track pointer"));
+    ASSERT_TEXT(PTRVALID(psTrack, sizeof(TRACK)), "dataAudioRelease: invalid track pointer");
 
     audio_ReleaseTrack(psTrack);
     FREE(psTrack);
@@ -1196,14 +1196,14 @@ BOOL dataScriptLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 #endif
 
 #ifndef NOSCRIPT
-  DBPRINTF(("COMPILING SCRIPT ...%s\n",GetLastResourceFilename()));
+  DebugTrace("COMPILING SCRIPT ...%s\n", GetLastResourceFilename());
   // make sure the memory system uses normal malloc for a compile
   psHeap = memGetBlockHeap();
   memSetBlockHeap(NULL);
 
   if (!scriptCompile(pBuffer, size, &psProg, SCRIPTTYPE))		// see script.h
   {
-    DBERROR(("Script %s did not compile", GetLastResourceFilename()));
+    Fatal("Script %s did not compile", GetLastResourceFilename());
     return FALSE;
   }
   memSetBlockHeap(psHeap);
@@ -1227,7 +1227,7 @@ BOOL dataScriptLoadVals(UBYTE* pBuffer, const UDWORD size, void** ppData)
   if (saveFlag)
     return TRUE;
 
-  DBPRINTF(("Loading script data %s\n",GetLastResourceFilename()));
+  DebugTrace("Loading script data %s\n", GetLastResourceFilename());
 
   if (!scrvLoad(pBuffer, size))
     return FALSE;

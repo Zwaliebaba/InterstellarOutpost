@@ -14,15 +14,14 @@
 #include "AIDef.h"
 #include "FunctionDef.h"
 #include "MoveCntl.h"
-#include "StatsDef.h"
 #include "ResearchDef.h"
+#include "StatsDef.h"
 #include "Weapons.h"
 
 #include "BaseObj.h"
-#include "DroidDef.h"
-#include "StructureDef.h"
 #include "BulletDef.h"
+#include "DroidDef.h"
 #include "FeatureDef.h"
+#include "StructureDef.h"
 
 #endif
-

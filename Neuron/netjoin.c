@@ -16,14 +16,14 @@ VOID freePermMalloc(void)
   descriptionSize = 0;
   lpPermDescription = NULL;
 
-  DBPRINTF(("NETPLAY: permalloc freed \n"));
+  DebugTrace("NETPLAY: permalloc freed \n");
 }
 
 VOID permMalloc(const UDWORD size)
 {
   if (descriptionSize < size)	// sort the buffer out.
   {
-    DBPRINTF(("NETPLAY: permalloc changed from %d bytes to %d bytes \n",descriptionSize,size));
+    DebugTrace("NETPLAY: permalloc changed from %d bytes to %d bytes \n", descriptionSize, size);
     if (descriptionSize != 0)	// get rid of old one.
       freePermMalloc();
 
@@ -47,7 +47,7 @@ BOOL NEThaltJoining(VOID)
     hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, NULL, &size);// get size
     mempointer = MALLOC(size);											// alloc space
     hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, mempointer, &size);
-    LPDPLCONNECTION lobDesc = (LPDPLCONNECTION)mempointer;
+    LPDPLCONNECTION lobDesc = mempointer;
 
     lobDesc->lpSessionDesc->dwFlags = lobDesc->lpSessionDesc->dwFlags | DPSESSION_JOINDISABLED;	// set the flags.
 
@@ -58,14 +58,15 @@ BOOL NEThaltJoining(VOID)
     hr = IDirectPlayX_GetSessionDesc(glpDP, NULL, &size);				// get size
     mempointer = MALLOC(size);											// alloc
     hr = IDirectPlayX_GetSessionDesc(glpDP, mempointer, &size);			// get desc.
-    LPDPSESSIONDESC2 sessionDesc = (LPDPSESSIONDESC2)mempointer;
+    LPDPSESSIONDESC2 sessionDesc = mempointer;
 
     sessionDesc->dwFlags = sessionDesc->dwFlags | DPSESSION_JOINDISABLED;// set the flags.
 
     hr = IDirectPlayX_SetSessionDesc(glpDP, sessionDesc, 0);				// write it back
   }
 
-  if (PTRVALID(mempointer, size)) { FREE(mempointer); }
+  if (PTRVALID(mempointer, size))
+    FREE(mempointer);
   return TRUE;
 }
 
@@ -80,7 +81,7 @@ BOOL FAR PASCAL NETfindGameCallback(const LPCDPSESSIONDESC2 lpSessionDesc, LPDWO
     return (FALSE);
   if (gamecount >= MaxGames)
   {
-    DBPRINTF(("NETPLAY:Maximum number of available games exceeded. terminating search\n"));
+    DebugTrace("NETPLAY:Maximum number of available games exceeded. terminating search\n");
     return (FALSE);
   }
   strcpy(NetPlay.games[gamecount].name, (char*)(lpSessionDesc->lpszSessionName));
@@ -129,7 +130,7 @@ BOOL NETfindGame(const BOOL async)										/// may (not) want to use async here
 
       if (!FAILED(hr))
       {
-        LPDPSESSIONDESC2 lpSessionDesc = (LPDPSESSIONDESC2)lpPermDescription;
+        LPDPSESSIONDESC2 lpSessionDesc = lpPermDescription;
 
         strcpy(NetPlay.games[0].name, (char*)(lpSessionDesc->lpszSessionName));
         memcpy(&NetPlay.games[0].desc, lpSessionDesc, sizeof(DPSESSIONDESC2));
@@ -154,7 +155,7 @@ BOOL NETjoinGame(GUID guidSessionInstance, const LPSTR playername)
   HRESULT hr = JoinSession(glpDP, &guidSessionInstance, playername, &NetPlay);		// join this session
   if FAILED(hr)
   {
-    DBPRINTF(("NETPLAY:Failed to Join Game\n"));
+    DebugTrace("NETPLAY:Failed to Join Game\n");
     return (FALSE);
   }
 
@@ -176,7 +177,7 @@ BOOL NEThostGame(const LPSTR SessionName, const LPSTR PlayerName, const DWORD on
   HRESULT hr = HostSession(glpDP, SessionName, PlayerName, &NetPlay, one, two, three, four, plyrs);
   if FAILED(hr)
   {
-    DBERROR(("failed to host game"));
+    Fatal("failed to host game");
     return (FALSE);
   }
   return (TRUE);
@@ -213,11 +214,11 @@ DWORD NETgetGameFlags(const UDWORD flag)
 
     if (hr != DP_OK)
     {
-      DBPRINTF(("NETPLAY:  couldn't get lobby game flags.\n"));
+      DebugTrace("NETPLAY:  couldn't get lobby game flags.\n");
       return 0;
     }
 
-    LPDPLCONNECTION lobDesc = (LPDPLCONNECTION)lpPermDescription;
+    LPDPLCONNECTION lobDesc = lpPermDescription;
 
     switch (flag)
     {
@@ -233,7 +234,8 @@ DWORD NETgetGameFlags(const UDWORD flag)
       case 4:
         result = lobDesc->lpSessionDesc->dwUser4;
         break;
-      default: DBERROR(("Invalid flag for getgameflags in netplay lib"));
+      default:
+        Fatal("Invalid flag for getgameflags in netplay lib");
         break;
     }
   }
@@ -245,11 +247,11 @@ DWORD NETgetGameFlags(const UDWORD flag)
 
     if (hr != DP_OK)
     {
-      DBPRINTF(("NETPLAY: couldn't get game flags\n"));
+      DebugTrace("NETPLAY: couldn't get game flags\n");
       return 0;
     }
 
-    LPDPSESSIONDESC2 sessionDesc = (LPDPSESSIONDESC2)lpPermDescription;
+    LPDPSESSIONDESC2 sessionDesc = lpPermDescription;
 
     switch (flag)
     {
@@ -265,7 +267,8 @@ DWORD NETgetGameFlags(const UDWORD flag)
       case 4:
         result = sessionDesc->dwUser4;
         break;
-      default: DBERROR(("Invalid flag for getgameflags in netplay lib"));
+      default:
+        Fatal("Invalid flag for getgameflags in netplay lib");
         break;
     }
   }
@@ -288,7 +291,8 @@ DWORD NETgetGameFlagsUnjoined(const UDWORD gameid, const UDWORD flag)
     case 4:
       return NetPlay.games[gameid].desc.dwUser4;
       break;
-    default: DBERROR(("Invalid flag for getgameflagsunjoined in netplay lib"));
+    default:
+      Fatal("Invalid flag for getgameflagsunjoined in netplay lib");
       return 0;
       break;
   }
@@ -314,11 +318,11 @@ BOOL NETsetGameFlags(const UDWORD flag, const DWORD value)
     hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, lpPermDescription, &size);	// get it.
     if (hr != DP_OK)
     {
-      DBPRINTF(("NETPLAY: couldn't set lobby game flags \n"));
+      DebugTrace("NETPLAY: couldn't set lobby game flags \n");
       return FALSE;
     }
 
-    LPDPLCONNECTION lobDesc = (LPDPLCONNECTION)lpPermDescription;
+    LPDPLCONNECTION lobDesc = lpPermDescription;
 
     switch (flag)																//mod it
     {
@@ -334,12 +338,13 @@ BOOL NETsetGameFlags(const UDWORD flag, const DWORD value)
       case 4:
         lobDesc->lpSessionDesc->dwUser4 = value;
         break;
-      default: DBERROR(("Invalid flag for setgameflags in netplay lib"));
+      default:
+        Fatal("Invalid flag for setgameflags in netplay lib");
         break;
     }
     hr = IDirectPlayLobby_SetConnectionSettings(glpDPL, 0, 0, lobDesc);			//write it back
     if (hr != DP_OK)
-      DBPRINTF(("NETPLAY: couldn't set lobby game flags 2\n"));
+      DebugTrace("NETPLAY: couldn't set lobby game flags 2\n");
   }
   else																	// NON LOBBY VERSION
   {
@@ -349,11 +354,11 @@ BOOL NETsetGameFlags(const UDWORD flag, const DWORD value)
 
     if (hr != DP_OK)
     {
-      DBPRINTF(("NETPLAY: couldn't set game flags \n"));
+      DebugTrace("NETPLAY: couldn't set game flags \n");
       return FALSE;
     }
 
-    LPDPSESSIONDESC2 sessionDesc = (LPDPSESSIONDESC2)lpPermDescription;
+    LPDPSESSIONDESC2 sessionDesc = lpPermDescription;
 
     switch (flag)														//mod it
     {
@@ -369,7 +374,8 @@ BOOL NETsetGameFlags(const UDWORD flag, const DWORD value)
       case 4:
         sessionDesc->dwUser4 = value;
         break;
-      default: DBERROR(("Invalid flag for setgameflags in netplay lib"));
+      default:
+        Fatal("Invalid flag for setgameflags in netplay lib");
         break;
     }
 
@@ -377,7 +383,7 @@ BOOL NETsetGameFlags(const UDWORD flag, const DWORD value)
 
     if (hr != DP_OK)
     {
-      DBPRINTF(("NETPLAY: couldn't set lobby game flags \n"));
+      DebugTrace("NETPLAY: couldn't set lobby game flags \n");
       return FALSE;
     }
   }

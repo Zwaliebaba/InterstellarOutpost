@@ -1,5 +1,6 @@
-typedef union {
-	STRING  *sval;
+typedef union
+{
+  STRING* sval;
 } YYSTYPE;
 
 #undef TEXT

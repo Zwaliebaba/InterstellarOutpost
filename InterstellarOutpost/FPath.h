@@ -13,7 +13,7 @@
 // limit the number of iterations for astar
 #define FPATH_MAX_ROUTE_INIT	400
 #ifdef _WIN32
-extern SDWORD	astarMaxRoute;
+extern SDWORD astarMaxRoute;
 #  ifdef _DEBUG
 #    define FPATH_LOOP_LIMIT	(astarMaxRoute / 2)
 #  else
@@ -23,18 +23,16 @@ extern SDWORD	astarMaxRoute;
 #  define FPATH_LOOP_LIMIT	100
 #endif
 
-
 // return values for routing
 typedef enum _fpath_retval
 {
-	FPR_OK,				// found a route
-	FPR_FAILED,			// failed to find a route
-	FPR_WAIT,			// route was too long to calculate this frame
-						// routing will continue on succeeding frames
-	FPR_RESCHEDULE,		// didn't try to route because too much time has been
-						// spent routing this frame
+  FPR_OK,				// found a route
+  FPR_FAILED,			// failed to find a route
+  FPR_WAIT,			// route was too long to calculate this frame
+  // routing will continue on succeeding frames
+  FPR_RESCHEDULE,		// didn't try to route because too much time has been
+  // spent routing this frame
 } FPATH_RETVAL;
-
 
 // initialise the findpath module
 extern BOOL fpathInitialise(void);
@@ -47,8 +45,7 @@ extern void fpathSetMaxRoute(SDWORD max);
 extern SDWORD fpathGetMaxRoute(void);
 
 // Find a route for an object to a location
-extern FPATH_RETVAL fpathRoute(BASE_OBJECT *psObj, MOVE_CONTROL *psMoveCntl,
-							   SDWORD targetX, SDWORD targetY);
+extern FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD targetX, SDWORD targetY);
 
 extern BOOL (*fpathBlockingTile)(SDWORD x, SDWORD y);
 
@@ -59,14 +56,13 @@ extern BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y);
 extern BOOL fpathLiftSlideBlockingTile(SDWORD x, SDWORD y);
 
 /* set the correct blocking tile function */
-extern void fpathSetBlockingTile( UBYTE ubPropulsionType );
+extern void fpathSetBlockingTile(UBYTE ubPropulsionType);
 
 /* set pointer for current fpath object - GJ hack */
-extern void fpathSetCurrentObject( BASE_OBJECT *psDroid );
+extern void fpathSetCurrentObject(BASE_OBJECT* psDroid);
 
 /* set direct path to position */
-extern void fpathSetDirectRoute( BASE_OBJECT *psObj,
-							SDWORD targetX, SDWORD targetY );
+extern void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY);
 
 /*
 #ifdef _WIN32
@@ -96,7 +92,7 @@ FPATH_INLINE BOOL fpathBlockingTile(SDWORD x, SDWORD y)
 		return TRUE;
 	}
 
-	ASSERT(( !(x <1 || y < 1 ||	x >= (SDWORD)mapWidth-1 || y >= (SDWORD)mapHeight-1),
+	ASSERT_TEXT( !(x <1 || y < 1 ||	x >= (SDWORD)mapWidth-1 || y >= (SDWORD)mapHeight-1),
 		"fpathBlockingTile: off map" ));
 
 	psTile = mapTile((UDWORD)x, (UDWORD)y);
@@ -115,8 +111,4 @@ FPATH_INLINE BOOL fpathBlockingTile(SDWORD x, SDWORD y)
 }
 */
 
-
-
 #endif
-
-

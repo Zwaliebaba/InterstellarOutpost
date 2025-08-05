@@ -8,11 +8,12 @@
 #include "Disp2D.h"
 #include "Display.h"
 #include "Display3D.h"
+#include "Droid.h"
 #include "E3Demo.h"
 #include "Edit3D.h"
 #include "Effects.h"
 #include "Findpath.h"
-#include "Frame.h"
+
 #include "GTime.h"
 #include "Geometry.h"
 #include "HCI.h"
@@ -26,6 +27,8 @@
 #include "Radar.h"
 #include "RayCast.h"
 #include "Scores.h"
+#include "Stats.h"
+#include "TextDraw.h"
 #include "Texture.h"
 #include "Transporter.h"
 #include "Visibility.h"
@@ -42,10 +45,14 @@
 #include "environ.h"
 #include "fractions.h"
 #include "intDisplay.h"
+#include "intImage.h"
+#include "intfac.h"
+#include "ivispatch.h"
 #include "keymap.h"
 #include "mapdisplay.h"
 #include "message.h"
 #include "multiplay.h"
+#include "objmem.h"
 #include "order.h"
 #include "pieClip.h"
 #include "pieFunc.h"
@@ -184,7 +191,7 @@ UDWORD mapX = 45, mapY = 80;
 /* Have we made a selection by clicking the mouse - used for dragging etc */
 BOOL selectAttempt = FALSE;
 /* Vectors that hold the player and camera directions and positions */
-iView player, camera;
+iView g_player, camera;
 /* Temporary rotation vectors to store rotations for droids etc */
 iVector imdRot, imdRot2;
 /* How far away are we from the terrain */
@@ -350,8 +357,8 @@ void draw3DScene(void)
   mY = mouseY();
 
   // the world centre - used for decaying lighting etc
-  gridCentreX = (player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  gridCentreZ = (player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  gridCentreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  gridCentreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 
   /* What frame number are we on? */
   currentGameFrame = frameGetFrameNumber();
@@ -500,8 +507,8 @@ void draw3DScene(void)
       iV_DrawText(buildInfo, mX - 25, mY + 4);
     }
   }
-  while (player.r.y > DEG(360))
-    player.r.y -= DEG(360);
+  while (g_player.r.y > DEG(360))
+    g_player.r.y -= DEG(360);
 
   /* If we don't have an active camera track, then track terrain height! */
   if (!getWarCamStatus())
@@ -602,7 +609,7 @@ void displayTerrain(void)
   preprocessTiles();
 
   /* Now, draw the terrain */
-  drawTiles(&camera, &player);
+  drawTiles(&camera, &g_player);
 
   /* Show the drag Box if necessary */
   drawDragBox();
@@ -618,25 +625,23 @@ void CalcBSPCameraPos(iVector* NewBSPCamera)
   OBJPOS Camera;
 
   /* The 128's should really be TILE_UNITS - sort this out later ! */
-  Camera.x = player.p.x + (terrainMidX * 128);
-  Camera.y = player.p.y;
-  Camera.z = player.p.z + (terrainMidY * 128);
+  Camera.x = g_player.p.x + (terrainMidX * 128);
+  Camera.y = g_player.p.y;
+  Camera.z = g_player.p.z + (terrainMidY * 128);
 
-  Camera.pitch = (SWORD)player.r.x;
-  Camera.yaw = (SWORD)player.r.y;
+  Camera.pitch = (SWORD)g_player.r.x;
+  Camera.yaw = (SWORD)g_player.r.y;
 
   GetRealCameraPos(&Camera, GetCameraDistance(), NewBSPCamera);
 }
 
-/***************************************************************************/
 BOOL doWeDrawRadarBlips(void) { return (bDrawBlips); }
-/***************************************************************************/
+
 BOOL doWeDrawProximitys(void) { return (bDrawProximitys); }
-/***************************************************************************/
+
 void setBlipDraw(const BOOL val) { bDrawBlips = val; }
-/***************************************************************************/
+
 void setProximityDraw(const BOOL val) { bDrawProximitys = val; }
-/***************************************************************************/
 
 void drawTiles(const iView* camera, iView* player)
 {
@@ -646,11 +651,11 @@ void drawTiles(const iView* camera, iView* player)
   iVector BSPCamera;
   UDWORD specular;
   UDWORD tilesRejected;
-  BOOL IsWaterTile;
-  BOOL PushedDown;
+  BOOL IsWaterTile = 0;
+  BOOL PushedDown = 0;
   UBYTE TileIllum;
   UWORD TextNum;
-  UDWORD shiftVal;
+  UDWORD shiftVal = 0;
   UDWORD altVal;
 
   // Animate the water texture, just cycles the V coordinate through half the tiles height.
@@ -729,14 +734,12 @@ void drawTiles(const iView* camera, iView* player)
         UDWORD edgeY = playerZTile + i;
         if (playerXTile + j < 0)
           edgeX = 0;
-        else
-          if (playerXTile + j > (SDWORD)(mapWidth - 1))
-            edgeX = mapWidth - 1;
+        else if (playerXTile + j > (SDWORD)(mapWidth - 1))
+          edgeX = mapWidth - 1;
         if (playerZTile + i < 0)
           edgeY = 0;
-        else
-          if (playerZTile + i > (SDWORD)(mapHeight - 1))
-            edgeY = mapHeight - 1;
+        else if (playerZTile + i > (SDWORD)(mapHeight - 1))
+          edgeY = mapHeight - 1;
 
         tileXYZ.x = ((j - terrainMidX) << TILE_SHIFT);
         tileXYZ.y = 0;//map_TileHeight(edgeX,edgeY);
@@ -757,8 +760,10 @@ void drawTiles(const iView* camera, iView* player)
           }
         }
         else
+        {
           tileScreenInfo[i][j].light.argb = lightDoFogAndIllumination(mapTile(edgeX, edgeY)->illumination, rx - tileXYZ.x,
                                                                       rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
+        }
 
         if ((playerXTile + j < -1) OR (playerZTile + i < -1) OR (playerXTile + j > (SDWORD)(mapWidth - 1)) OR (playerZTile + i > (
           SDWORD)(mapHeight - 1)))
@@ -907,7 +912,7 @@ void drawTiles(const iView* camera, iView* player)
         zMax = pie_MAX(zMax, tileScreenInfo[i][j + 1].sz);
         tileIJ[i][j].depth = zMax;
         if ((UDWORD)i > mapHeight OR (UDWORD)j > mapWidth)
-          ASSERT((FALSE,"Weirdy tile coords"));
+          ASSERT_TEXT(FALSE, "Weirdy tile coords");
         bucketAddTypeToList(RENDER_TILE, &tileIJ[i][j]);
         if (pie_Hardware())
           bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
@@ -964,8 +969,8 @@ BOOL init3DView(void)
   //	barMode = BAR_FULL;		now from registry.
 
   // the world centre - used for decaying lighting etc
-  gridCentreX = (player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  gridCentreZ = (player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  gridCentreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  gridCentreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 
   pie_SetGammaValue(gamma);
 
@@ -1046,16 +1051,16 @@ BOOL init3DView(void)
   /* Set up the fog tbale for the 3dfx */
   //	pie_SetFogTable(0x00000000,65536,65536);
   return (TRUE);
-  CONPRINTF(ConsoleString, (ConsoleString, "This build : %s, %s",__TIME__,__DATE__));
+  DebugTrace("This build : %s, %s",__TIME__,__DATE__);
 
   demoProcessTilesIn();
 }
 
 // set the view position from save game
-void disp3d_setView(const iView* newView) { memcpy(&player, newView, sizeof(iView)); }
+void disp3d_setView(const iView* newView) { memcpy(&g_player, newView, sizeof(iView)); }
 
 // get the view position for save game
-void disp3d_getView(iView* newView) { memcpy(newView, &player, sizeof(iView)); }
+void disp3d_getView(iView* newView) { memcpy(newView, &g_player, sizeof(iView)); }
 
 /* John's routine - deals with flipping around the vertex ordering for source textures
    when flips and rotations are being done */
@@ -1126,8 +1131,8 @@ void flipsAndRots(const int texture)
 /* Establishes whether it's worth trying to render a droid - is it actually on the grid? */
 BOOL clipDroid(const DROID* psDroid)
 {
-  if (psDroid->x >= (UDWORD)player.p.x AND psDroid->x < (UDWORD)player.p.x + (visibleXTiles * TILE_UNITS) AND psDroid->y >= (UDWORD)
-    player.p.z AND psDroid->y < (UDWORD)player.p.z + (visibleYTiles * TILE_UNITS))
+  if (psDroid->x >= (UDWORD)g_player.p.x AND psDroid->x < (UDWORD)g_player.p.x + (visibleXTiles * TILE_UNITS) AND psDroid->y >= (UDWORD)
+    g_player.p.z AND psDroid->y < (UDWORD)g_player.p.z + (visibleYTiles * TILE_UNITS))
     return (TRUE);
   return (FALSE);
 }
@@ -1135,7 +1140,7 @@ BOOL clipDroid(const DROID* psDroid)
 /* Clips anything - not necessarily a droid */
 BOOL clipXY(const SDWORD x, const SDWORD y)
 {
-  if (x > player.p.x AND x < (SDWORD)(player.p.x + (visibleXTiles * TILE_UNITS)) AND y > player.p.z AND y < (SDWORD)(player.p.z + (
+  if (x > g_player.p.x AND x < (SDWORD)(g_player.p.x + (visibleXTiles * TILE_UNITS)) AND y > g_player.p.z AND y < (SDWORD)(g_player.p.z + (
     visibleYTiles * TILE_UNITS)))
     return (TRUE);
   return (FALSE);
@@ -1242,10 +1247,10 @@ void renderProjectile(const PROJ_OBJECT* psCurr)
   if (clipXY(psCurr->x, psCurr->y))
   {
     /* Get bullet's x coord */
-    dv.x = (psCurr->x - player.p.x) - terrainMidX * TILE_UNITS;
+    dv.x = (psCurr->x - g_player.p.x) - terrainMidX * TILE_UNITS;
 
     /* Get it's y coord (z coord in the 3d world */
-    dv.z = terrainMidY * TILE_UNITS - (psCurr->y - player.p.z);
+    dv.z = terrainMidY * TILE_UNITS - (psCurr->y - g_player.p.z);
 
     /* What's the present height of the bullet? */
     dv.y = psCurr->z;
@@ -1255,8 +1260,8 @@ void renderProjectile(const PROJ_OBJECT* psCurr)
     /* Translate to the correct position */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1298,7 +1303,7 @@ void renderAnimComponent(const COMPONENT_OBJECT* psObj)
   UDWORD brightness, specular;
   //	SDWORD		centreX, centreZ;
 
-  ASSERT((PTRVALID(psParentObj, sizeof(SIMPLE_OBJECT)), "renderAnimComponent: invalid parent object pointer"));
+  ASSERT_TEXT(PTRVALID(psParentObj, sizeof(SIMPLE_OBJECT)), "renderAnimComponent: invalid parent object pointer");
 
   /* only draw visible bits */
   if ((psParentObj->type == OBJ_DROID) AND !godMode AND !demoGetStatus())
@@ -1322,16 +1327,16 @@ void renderAnimComponent(const COMPONENT_OBJECT* psObj)
     iV_MatrixBegin();
 
     /* get parent object translation */
-    dv.x = (psParentObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (psParentObj->y - player.p.z);
+    dv.x = (psParentObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (psParentObj->y - g_player.p.z);
     dv.y = psParentObj->z;
 
     /* parent object translation */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1791,7 +1796,8 @@ void displayAnimation(ANIM_OBJECT* psAnimObj, const BOOL bHoldOnFirstFrame)
       vecRot.x = vecRot.y = vecRot.z = 0;
       vecScale.x = vecScale.y = vecScale.z = 0;
     }
-    else { uwFrame = animObj_GetFrame3D(psAnimObj, i, &vecPos, &vecRot, &vecScale); }
+    else
+      uwFrame = animObj_GetFrame3D(psAnimObj, i, &vecPos, &vecRot, &vecScale);
 
     if (uwFrame != ANIM_DELAYED)
     {
@@ -1863,9 +1869,9 @@ void setViewPos(const UDWORD x, const UDWORD y, BOOL Pan)
   SDWORD midX = x - (visibleXTiles / 2);
   SDWORD midY = y - (visibleYTiles / 2);
 
-  player.p.x = midX * TILE_UNITS;
-  player.p.z = midY * TILE_UNITS;
-  player.r.z = 0;
+  g_player.p.x = midX * TILE_UNITS;
+  g_player.p.z = midY * TILE_UNITS;
+  g_player.r.z = 0;
 
   if (getWarCamStatus())
     camToggleStatus();
@@ -1876,27 +1882,27 @@ void setViewPos(const UDWORD x, const UDWORD y, BOOL Pan)
 
 void getPlayerPos(SDWORD* px, SDWORD* py)
 {
-  *px = player.p.x + (visibleXTiles / 2) * TILE_UNITS;
-  *py = player.p.z + (visibleYTiles / 2) * TILE_UNITS;
+  *px = g_player.p.x + (visibleXTiles / 2) * TILE_UNITS;
+  *py = g_player.p.z + (visibleYTiles / 2) * TILE_UNITS;
 }
 
 void setPlayerPos(const SDWORD x, const SDWORD y)
 {
-  ASSERT(((x > 0) && (x < (SDWORD)(mapWidth*TILE_UNITS)) &&
-    (y > 0) && (y < (SDWORD)(mapHeight*TILE_UNITS)), "setPlayerPos: position off map"));
+  ASSERT_TEXT((x > 0) && (x < (SDWORD)(mapWidth*TILE_UNITS)) && (y > 0) && (y < (SDWORD)(mapHeight*TILE_UNITS)),
+              "setPlayerPos: position off map");
 
   // Find centre of grid thats actually DRAWN
   SDWORD midX = (x >> TILE_SHIFT) - (visibleXTiles / 2);
   SDWORD midY = (y >> TILE_SHIFT) - (visibleYTiles / 2);
 
-  player.p.x = midX * TILE_UNITS;
-  player.p.z = midY * TILE_UNITS;
-  player.r.z = 0;
+  g_player.p.x = midX * TILE_UNITS;
+  g_player.p.z = midY * TILE_UNITS;
+  g_player.r.z = 0;
 
   SetRadarStrobe(midX, midY);
 }
 
-void setViewAngle(const SDWORD angle) { player.r.x = DEG(360 + angle); }
+void setViewAngle(const SDWORD angle) { g_player.r.x = DEG(360 + angle); }
 
 UDWORD getViewDistance(VOID) { return distance; }
 
@@ -1925,8 +1931,8 @@ void renderFeature(FEATURE* psFeature)
     /* Daft hack to get around the oild derrick issue */
     if (!TILE_HAS_FEATURE(mapTile(featX>>TILE_SHIFT,featY>>TILE_SHIFT)))
       return;
-    dv.x = (featX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (featY - player.p.z);
+    dv.x = (featX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (featY - g_player.p.z);
 
     /* features sits at the height of the tile it's centre is on */
     dv.y = psFeature->z;
@@ -1939,8 +1945,8 @@ void renderFeature(FEATURE* psFeature)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1973,8 +1979,10 @@ void renderFeature(FEATURE* psFeature)
       psFeature->sDisplay.imd->points = vecTemp;
     }
     else
+    {
       pie_Draw3DShape(psFeature->sDisplay.imd, 0, 0, brightness, specular, 0,
                       0);//pie_TRANSLUCENT, psFeature->visible[selectedPlayer]);
+    }
 
     {
       SDWORD sX, sY;
@@ -1991,7 +1999,7 @@ void renderFeature(FEATURE* psFeature)
 
 void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
 {
-  UDWORD msgX, msgY;
+  UDWORD msgX = 0, msgY = 0;
   iVector dv;
   VIEW_PROXIMITY* pViewProximity = NULL;
   SDWORD x, y, r;
@@ -2021,13 +2029,13 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
     dv.y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->z + 64;
   }
   else
-    ASSERT((FALSE,"Buggered proximity message type"));
+    ASSERT_TEXT(FALSE, "Buggered proximity message type");
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - msgX, getCentreZ() - msgY, &specular);
 
-  dv.x = (msgX - player.p.x) - terrainMidX * TILE_UNITS;
-  dv.z = terrainMidY * TILE_UNITS - (msgY - player.p.z);
+  dv.x = (msgX - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.z = terrainMidY * TILE_UNITS - (msgY - g_player.p.z);
 
   /* Push the indentity matrix */
   iV_MatrixBegin();
@@ -2035,8 +2043,8 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   /* Translate the message */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2054,14 +2062,14 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
       case PROX_ARTEFACT:
         proxImd = getImdFromIndex(MI_BLIP_ARTEFACT);
         break;
-      default: ASSERT((FALSE,"Buggered proximity message type"));
+      default: ASSERT_TEXT(FALSE, "Buggered proximity message type");
         break;
     }
   }
   else
   {
     //object Proximity displays are for oil resources and artefacts
-    ASSERT(( ((BASE_OBJECT *)psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature" ));
+    ASSERT_TEXT(((BASE_OBJECT *)psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature");
 
     if (((FEATURE*)psProxDisp->psMessage->pViewData)->psStats->subType == FEAT_OIL_RESOURCE)
     {
@@ -2076,8 +2084,8 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   }
 
   //	iV_MatrixRotateY(DEG(gameTime/10));
-  iV_MatrixRotateY(-player.r.y);
-  iV_MatrixRotateX(-player.r.x);
+  iV_MatrixRotateY(-g_player.r.y);
+  iV_MatrixRotateX(-g_player.r.x);
 
   if (!gamePaused())
     pie_Draw3DShape(proxImd, getTimeValueRange(1000, 4), 0, brightness, specular, pie_ADDITIVE, 192);
@@ -2138,7 +2146,8 @@ void renderStructure(STRUCTURE* psStructure)
     we've called it a BLAST_DOOR cos we don't want it to use the wallDrag code
     So its got clan colour trim and not really an anim - these HACKS just keep
     coming back to haunt us hey? - AB 02/09/99*/
-    if (bMultiPlayer AND psStructure->pStructureType->type == REF_BLASTDOOR) { animFrame = getPlayerColour(psStructure->player); }
+    if (bMultiPlayer AND psStructure->pStructureType->type == REF_BLASTDOOR)
+      animFrame = getPlayerColour(psStructure->player);
     else
     {
       //calculate an animation frame
@@ -2157,8 +2166,8 @@ void renderStructure(STRUCTURE* psStructure)
     /* Get it's x and y coordinates so we don't have to deref. struct later */
     SDWORD structX = psStructure->x;
     SDWORD structY = psStructure->y;
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
 
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2169,8 +2178,8 @@ void renderStructure(STRUCTURE* psStructure)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2302,7 +2311,8 @@ void renderStructure(STRUCTURE* psStructure)
 
             pie_Draw3DShape(mountImd, animFrame, 0, buildingBrightness, specular, 0,
                             0);//pie_TRANSLUCENT, psStructure->visible[selectedPlayer]);
-            if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+            if (mountImd->nconnectors)
+              iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
           pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
@@ -2316,13 +2326,13 @@ void renderStructure(STRUCTURE* psStructure)
             if (weaponImd->nconnectors AND psRepairFac->psObj != NULL AND psRepairFac->psObj->type == OBJ_DROID AND ((DROID*)
               psRepairFac->psObj)->action == DACTION_WAITDURINGREPAIR)
             {
-              iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z-12, weaponImd->connectors->y);
+              iV_TRANSLATE(weaponImd->connectors->x, weaponImd->connectors->z - 12, weaponImd->connectors->y);
               pRepImd = getImdFromIndex(MI_FLAME);
 
               pie_MatRotY(DEG((SDWORD)psStructure->turretRotation));
 
-              iV_MatrixRotateY(-player.r.y);
-              iV_MatrixRotateX(-player.r.x);
+              iV_MatrixRotateY(-g_player.r.y);
+              iV_MatrixRotateX(-g_player.r.x);
               /* Dither on software */
               if (pie_GetRenderEngine() == ENGINE_4101)
                 pie_SetDitherStatus(TRUE);
@@ -2332,8 +2342,8 @@ void renderStructure(STRUCTURE* psStructure)
               if (pie_GetRenderEngine() == ENGINE_4101)
                 pie_SetDitherStatus(FALSE);
 
-              iV_MatrixRotateX(player.r.x);
-              iV_MatrixRotateY(player.r.y);
+              iV_MatrixRotateX(g_player.r.x);
+              iV_MatrixRotateY(g_player.r.y);
               pie_MatRotY(DEG((SDWORD)psStructure->turretRotation));
             }
           }
@@ -2484,8 +2494,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
       }
     }
 
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;  
 
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2496,8 +2506,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2597,7 +2607,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
             pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue/3);
 
             pie_Draw3DShape(mountImd, animFrame, 0, brightness, specular, 0, 0);
-            if (mountImd->nconnectors) { iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y); }
+            if (mountImd->nconnectors)
+              iV_TRANSLATE(mountImd->connectors->x, mountImd->connectors->z, mountImd->connectors->y);
           }
           iV_MatrixRotateX(DEG(psStructure->turretPitch));
           pie_TRANSLATE(0, 0, psStructure->asWeaps[0].recoilValue);
@@ -2718,8 +2729,8 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   //store the frame number for when deciding what has been clicked on
   psPosition->frameNumber = currentGameFrame;
 
-  dv.x = (psPosition->coords.x - player.p.x) - terrainMidX * TILE_UNITS;
-  dv.z = terrainMidY * TILE_UNITS - (psPosition->coords.y - player.p.z);
+  dv.x = (psPosition->coords.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.z = terrainMidY * TILE_UNITS - (psPosition->coords.y - g_player.p.z);
   dv.y = psPosition->coords.z;
 
   /* Push the indentity matrix */
@@ -2728,15 +2739,15 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   iV_TRANSLATE(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
 
   //quick check for invalid data
-  //ASSERT((psPosition->factoryType < NUM_FACTORY_TYPES AND 
-  ASSERT((psPosition->factoryType < NUM_FLAG_TYPES AND psPosition->factoryInc < MAX_FACTORY, "Invalid assembly point"));
+  //ASSERT_TEXT(psPosition->factoryType < NUM_FACTORY_TYPES AND 
+  ASSERT_TEXT(psPosition->factoryType < NUM_FLAG_TYPES AND psPosition->factoryInc < MAX_FACTORY, "Invalid assembly point");
 
   if (!psPosition->selected)
   {
@@ -2842,8 +2853,8 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       }
     }
     /* Establish where it is in the world */
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = map_Height(structX, structY);
 
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2855,8 +2866,8 @@ BOOL renderWallSection(STRUCTURE* psStructure)
     iV_TRANSLATE(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2914,10 +2925,10 @@ void renderShadow(const DROID* psDroid, iIMDShape* psShadowIMD)
   UDWORD specular;
   //	SDWORD centreX, centreZ;
 
-  dv.x = (psDroid->x - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (psDroid->x - g_player.p.x) - terrainMidX * TILE_UNITS;
   if (psDroid->droidType == DROID_TRANSPORTER)
     dv.x -= bobTransporterHeight() / 2;
-  dv.z = terrainMidY * TILE_UNITS - (psDroid->y - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (psDroid->y - g_player.p.z);
   dv.y = map_Height(psDroid->x, psDroid->y);
 
   /* Push the indentity matrix */
@@ -2926,8 +2937,8 @@ void renderShadow(const DROID* psDroid, iIMDShape* psShadowIMD)
   iV_TRANSLATE(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2967,8 +2978,8 @@ void renderShadow(const DROID* psDroid, iIMDShape* psShadowIMD)
 void renderDroid(DROID* psDroid)
 {
   //PROPULSION_STATS	*psPropStats;
-  //	ASSERT((psDroid->x != 0 && psDroid->y != 0,
-  //		"moveUpdateUnit: unit at (0,0)"));
+  //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
+  //		"moveUpdateUnit: unit at (0,0)");
 
   //	psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
   //	ASSERT( (PTRVALID(psPropStats, sizeof(PROPULSION_STATS)),
@@ -3109,7 +3120,8 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, const WEAPON* psWeap)
         scrY += scale * 10 - 1;
         scrR = scale * 20;
         break;
-      default: ASSERT((FALSE, "drawWeaponReloadBars: invalid object type"));
+      default:
+        Fatal("drawWeaponReloadBars: invalid object type");
         damLevel = 100;
         break;
     }
@@ -3147,8 +3159,8 @@ void drawStructureSelections(void)
 {
   STRUCTURE* psStruct;
   SDWORD scrX, scrY, scrR;
-  UDWORD longPowerCol;
-  UBYTE powerCol;
+  UDWORD longPowerCol = 0;
+  UBYTE powerCol = 0;
   UDWORD health, width;
   UDWORD scale;
   BOOL bMouseOverStructure = FALSE;
@@ -3293,22 +3305,10 @@ void drawStructureSelections(void)
           {
             if (psStruct->sDisplay.frameNumber == currentGameFrame)
             {
-              //health = PERCENT(psStruct->body, psStruct->baseBodyPoints);
-              //						health = PERCENT(psStruct->body, structureBody(psStruct));
               psStruct->targetted = 0;
               scrX = psStruct->sDisplay.screenX;
               scrY = psStruct->sDisplay.screenY - (psStruct->sDisplay.imd->ymax / 4);
               iV_DrawTransImage(IntImages, getTargettingGfx(), scrX, scrY);
-
-              /*
-              scrR = (gameTime%1000)/50;
-              if(health>REPAIRLEV_HIGH) powerCol = COL_GREEN;
-              else if(health>REPAIRLEV_LOW) powerCol = COL_YELLOW;
-              else powerCol = COL_RED;
-
-              iV_Line(scrX-scrR,scrY,scrX+scrR,scrY,255);//powerCol);
-              iV_Line(scrX,scrY-scrR,scrX,scrY+scrR,255);//powerCol);
-              */
             }
           }
         }
@@ -3515,8 +3515,8 @@ void drawDroidSelections(void)
   SDWORD scrX, scrY, scrR;
   DROID* psDroid;
   UDWORD damage;
-  UBYTE powerCol;
-  UDWORD longPowerCol;
+  UBYTE powerCol = 0;
+  UDWORD longPowerCol = 0;
   UBYTE boxCol;
   UDWORD longBoxCol;
   BOOL bMouseOverDroid = FALSE;
@@ -3545,7 +3545,7 @@ void drawDroidSelections(void)
       bEnergyBars = FALSE;
       bTinyBars = TRUE;
       break;
-    default: ASSERT((FALSE,"Invalid energy bar display value"));
+    default: ASSERT_TEXT(FALSE, "Invalid energy bar display value");
       break;
   }
 
@@ -4011,16 +4011,16 @@ void draw3dLine(const iVector* src, const iVector* dest, const UBYTE col)
   iPoint srcS, destS;
 
   null.x = null.y = null.z = 0;
-  vec.x = (src->x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (src->z - player.p.z);
+  vec.x = (src->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (src->z - g_player.p.z);
   vec.y = src->y;
 
   pie_MatBegin();
 
   /* Translate */
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   pie_TRANSLATE(rx, 0, -rz);
@@ -4029,16 +4029,16 @@ void draw3dLine(const iVector* src, const iVector* dest, const UBYTE col)
   pie_RotProj(&null, &srcS);
   pie_MatEnd();
 
-  vec.x = (dest->x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (dest->z - player.p.z);
+  vec.x = (dest->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (dest->z - g_player.p.z);
   vec.y = dest->y;
 
   iV_MatrixBegin();
 
   /* Translate */
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   pie_TRANSLATE(rx, 0, -rz);
@@ -4393,7 +4393,7 @@ void renderSky(void)
   SDWORD width;
   skyShift += 2;
 
-  SDWORD index = (player.r.y + skyShift) / 20;
+  SDWORD index = (g_player.r.y + skyShift) / 20;
 
   while (index > 0)
     index -= 256;
@@ -4409,7 +4409,7 @@ void renderSky(void)
     index += 256;
   }
 
-  index = (player.r.y + (skyShift / 2)) / 15;
+  index = (g_player.r.y + (skyShift / 2)) / 15;
 
   while (index > 0)
     index -= 256;
@@ -4435,7 +4435,7 @@ iIMDShape* flattenImd(iIMDShape* imd, const UDWORD structX, const UDWORD structY
 
   // CHECK WHETHER THE NUMBER OF POINTS IN THE IMD WILL FIT IN THE ARRAY
 
-  ASSERT((imd->npoints < MAX_FLATTEN_POINTS, "flattenImd: too many points in the PIE to flatten it"));
+  ASSERT_TEXT(imd->npoints < MAX_FLATTEN_POINTS, "flattenImd: too many points in the PIE to flatten it");
 
   /* Get a copy of the points */
   memcpy(alteredPoints, imd->points, imd->npoints * sizeof(iVector));
@@ -4496,7 +4496,8 @@ iIMDShape* flattenImd(iIMDShape* imd, const UDWORD structX, const UDWORD structY
       }
       break;
 
-    default: DBERROR((FALSE,"Weirdy direction for a structure in renderWall"));
+    default:
+      Fatal(FALSE, "Weirdy direction for a structure in renderWall");
       break;
   }
   /*
@@ -4563,8 +4564,8 @@ SDWORD	zone;
   /* Get the correct tile index for the y coordinate */
   actualY = playerZTile + i;
 
-  //	ASSERT((actualX<mapWidth,"X Coordinate invalid in tile draw"));
-  //	ASSERT((actualY<mapWidth,"Y Coordinate invalid in tile draw"));
+  //	ASSERT_TEXT(actualX<mapWidth,"X Coordinate invalid in tile draw");
+  //	ASSERT_TEXT(actualY<mapWidth,"Y Coordinate invalid in tile draw");
 
 #ifdef SHOW_ZONES
 	zone = 0;
@@ -4907,9 +4908,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
@@ -4928,9 +4927,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sy = tileScreenInfo[i + 1][j + 1].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 1].wz - WATER_EDGE_ZOFFSET;
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
@@ -4951,9 +4948,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
@@ -4972,9 +4967,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
@@ -5050,9 +5043,7 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
     aVrts[2].light.byte.a = pie_ByteScale(WATER_ALPHA_LEVEL, (UBYTE)(255 - tileScreenInfo[i + 1][j + 1].light.byte.a));
 
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage,WATER_TRANS_MODE,WATER_ALPHA_LEVEL);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, &waterAlphaValue);//jps 15 apr99
 
@@ -5066,9 +5057,7 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
     aVrts[2].light.byte.a = pie_ByteScale(WATER_ALPHA_LEVEL, (UBYTE)(255 - tileScreenInfo[i + 1][j + 0].light.byte.a));
 
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
       pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage,WATER_TRANS_MODE,WATER_ALPHA_LEVEL);
-    }
     else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, &waterAlphaValue);//jps 15 apr99
 
@@ -5082,11 +5071,11 @@ UDWORD getSuggestedPitch(void)
 {
   SDWORD pitch;
 
-  UDWORD worldAngle = (UDWORD)player.r.y / DEG_1 % 360;
+  UDWORD worldAngle = (UDWORD)g_player.r.y / DEG_1 % 360;
   /* Now, we need to track angle too - to avoid near z clip! */
 
-  UDWORD xPos = (player.p.x + ((visibleXTiles / 2) * TILE_UNITS));
-  UDWORD yPos = (player.p.z + ((visibleYTiles / 2) * TILE_UNITS));
+  UDWORD xPos = (g_player.p.x + ((visibleXTiles / 2) * TILE_UNITS));
+  UDWORD yPos = (g_player.p.z + ((visibleYTiles / 2) * TILE_UNITS));
   // 	getBestPitchToEdgeOfGrid(xPos,yPos,360-worldAngle,&pitch);
   getPitchToHighestPoint(xPos, yPos, 360 - worldAngle, 0, &pitch);
 
@@ -5107,7 +5096,7 @@ void trackHeight(const SDWORD desiredHeight)
   FRACT fraction = (MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC);
 
   /* How far are we from desired hieght? */
-  separation = (FRACT)(desiredHeight - player.p.y);
+  separation = (FRACT)(desiredHeight - g_player.p.y);
 
   /* Work out accelertion... */
   acceleration = MAKEINT(((ACCEL_CONSTANT * 2) * separation - (VELOCITY_CONSTANT) * (FRACT)heightSpeed));
@@ -5116,7 +5105,7 @@ void trackHeight(const SDWORD desiredHeight)
   heightSpeed += MAKEINT(((FRACT)acceleration * fraction));
 
   /* Adjust the height accordingly */
-  player.p.y += MAKEINT(((FRACT)heightSpeed * fraction));
+  g_player.p.y += MAKEINT(((FRACT)heightSpeed * fraction));
 
   /* Now do auto pitch as well, but only if we're not using mouselook and not tracking */
   if (!getWarCamStatus() AND !getRotActive())
@@ -5125,12 +5114,12 @@ void trackHeight(const SDWORD desiredHeight)
     UDWORD pitch = getSuggestedPitch();
 
     /* Make sure this isn't negative */
-    while (player.r.x < 0)
-      player.r.x += DEG(360);
+    while (g_player.r.x < 0)
+      g_player.r.x += DEG(360);
 
     /* Or too much */
-    while (player.r.x > DEG(360))
-      player.r.x -= DEG(360);
+    while (g_player.r.x > DEG(360))
+      g_player.r.x -= DEG(360);
 
     /* What's the desired pitch from the player */
     UDWORD desPitch = (360 - getDesiredPitch());
@@ -5145,19 +5134,19 @@ void trackHeight(const SDWORD desiredHeight)
     else if (pitch > desPitch)
     {
       angConcern = DEG(360-pitch);
-      aSep = (FRACT)(angConcern - player.r.x);
+      aSep = (FRACT)(angConcern - g_player.r.x);
       aAccel = MAKEINT((((ACCEL_CONSTANT)) * aSep - (VELOCITY_CONSTANT) * (FRACT)aSpeed));
       aSpeed += MAKEINT(((FRACT)aAccel * fraction));
-      player.r.x += MAKEINT(((FRACT)aSpeed * fraction));
+      g_player.r.x += MAKEINT(((FRACT)aSpeed * fraction));
     }
     else
     {
       /* Else, move towards player's last selected pitch */
       angConcern = DEG(360-desPitch);
-      aSep = (FRACT)(angConcern - player.r.x);
+      aSep = (FRACT)(angConcern - g_player.r.x);
       aAccel = MAKEINT((((ACCEL_CONSTANT)) * aSep - (VELOCITY_CONSTANT) * (FRACT)aSpeed));
       aSpeed += MAKEINT(((FRACT)aAccel * fraction));
-      player.r.x += MAKEINT(((FRACT)aSpeed * fraction));
+      g_player.r.x += MAKEINT(((FRACT)aSpeed * fraction));
     }
 
     //			flushConsoleMessages();
@@ -5543,7 +5532,8 @@ UDWORD getDroidRankGraphic(DROID* psDroid)
     case 8:
       gfxId = IMAGE_LEV_7;
       break;
-    default: ASSERT((FALSE, "Weird droid level in drawDroidRank"));
+    default:
+      Fatal("Weird droid level in drawDroidRank");
       break;
   }
   //#else
@@ -5578,7 +5568,7 @@ switch(getDroidLevel(psDroid))
     gfxId = IMAGE_GN_8;
     break;
   default:
-    ASSERT((FALSE, "Weird droid level in drawDroidRank"));
+    Fatal("Weird droid level in drawDroidRank");
   break;
 }
 */
@@ -5704,14 +5694,14 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
   each.y = psDroid->z + 24;
   each.z = psDroid->y;
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt1Z = pie_RotProj(&null, &pt1);
   pie_MatEnd();
@@ -5730,15 +5720,15 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
     addEffect(&each, EFFECT_EXPLOSION, EXPLOSION_TYPE_SPECIFIED,TRUE, getImdFromIndex(MI_PLASMA), 0);
   }
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
 
-  rz = player.p.z & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt2Z = pie_RotProj(&null, &pt2);
   pie_MatEnd();
@@ -5751,14 +5741,14 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
   each.y = psStructure->z + realY;
   each.z = psStructure->y - point->z;
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt3Z = pie_RotProj(&null, &pt3);
   pie_MatEnd();
@@ -5801,4 +5791,3 @@ static void addConstructionLine(const DROID* psDroid, STRUCTURE* psStructure)
     AND pts[2].sy < DISP_HEIGHT)))
     pie_TransColouredTriangle((PIEVERTEX*)&pts, colour, trans);
 }
-

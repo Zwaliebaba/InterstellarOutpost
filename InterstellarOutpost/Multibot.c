@@ -443,7 +443,7 @@ BOOL recvDroid(const NETMSG* m)
   if (!pT)
   {
     NETlogEntry("Couldn't find template to build recvd droid. val = player", 0, player);
-    DBPRINTF(("Couldn't find template to build recvd droid" ));
+    DebugTrace("Couldn't find template to build recvd droid");
     sendRequestDroid(id);						// request the droid instead.
     return FALSE;
   }
@@ -452,7 +452,7 @@ BOOL recvDroid(const NETMSG* m)
   {
     if (!usePower(player, pT->powerPoints))// take the power.
     {
-      //			DBCONPRINTF(ConsoleString,(ConsoleString,"MULTIPLAYER: not enough power to build remote droid."));
+      //			DBCONPRINTF(ConsoleString,(ConsoleString,"MULTIPLAYER: not enough power to build remote droid.");
       NETlogEntry("not enough power to build recvd droid, val=player", 0, player);
       // build anyway..
       //			return FALSE;
@@ -470,7 +470,7 @@ BOOL recvDroid(const NETMSG* m)
   }
   else
   {
-    DBCONPRINTF(ConsoleString, (ConsoleString,"MULTIPLAYER: Couldn't build a remote droid, relying on checking to resync"));
+    DebugTrace("MULTIPLAYER: Couldn't build a remote droid, relying on checking to resync");
     return FALSE;
   }
 
@@ -806,10 +806,11 @@ static VOID ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, const UDWORD x,
         break;
 
       case OBJ_BULLET:												// shouldn't be getting this! 
-        DBERROR(("multibot: order specified destination as a bullet. what am i to do??"));
+        Fatal("multibot: order specified destination as a bullet. what am i to do??");
         break;
 
-      default: DBERROR(("unknown object type"));
+      default:
+        Fatal("unknown object type");
     }
 
     if (!psObj)													// failed to find it;
@@ -1104,7 +1105,7 @@ BOOL sendRequestDroid(const UDWORD droidId)
   NetAdd(msg, 0, droidId);
   NetAdd(msg, 4, player2dpid[selectedPlayer]);
 
-  DBPRINTF(("multibot: unknown droid %d, requesting info\n"));
+  DebugTrace("multibot: unknown droid %d, requesting info\n");
 
   msg.type = NET_REQUESTDROID;
   msg.size = sizeof(DPID) + sizeof(UDWORD);

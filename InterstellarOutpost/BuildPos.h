@@ -7,8 +7,4 @@
 #ifndef _buildpos_h
 #define _buildpos_h
 
-
-
-
 #endif
-

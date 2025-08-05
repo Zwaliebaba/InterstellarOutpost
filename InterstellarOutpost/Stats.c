@@ -1,12 +1,11 @@
 #include "pch.h"
 #include "Stats.h"
-#include "Frame.h"
+#include "FrameResource.h"
 #include "Map.h"
-#include "Objects.h"
 #include "Projectile.h"
 #include "WinMain.h"
 #include "audio_id.h"
-#include "text.h"
+#include "function.h"
 
 #define WEAPON_TIME		100
 
@@ -103,12 +102,12 @@ static	char NotUsedString[50];	// Dummy area for scanf
 
 /* Macro to allocate memory for a set of stats */
 #define ALLOC_STATS(numEntries, list, listSize, type) \
-	ASSERT(((numEntries) < REF_RANGE, \
-	"allocStats: number of stats entries too large for " #type ));\
+	ASSERT_TEXT((numEntries) < REF_RANGE, \
+	"allocStats: number of stats entries too large for " #type );\
 	(list) = (type *)MALLOC(sizeof(type) * (numEntries)); \
 	if ((list) == NULL) \
 	{ \
-		DBERROR(("Out of memory")); \
+		Fatal("Out of memory"); \
 		return FALSE; \
 	} \
 	(listSize) = (numEntries); \
@@ -253,8 +252,8 @@ BOOL statsShutDown(void)
  * index the correct array entry
  */
 #define SET_STATS(stats, list, index, type, refStart) \
-	ASSERT(( ((stats)->ref >= (refStart)) && ((stats)->ref < (refStart) + REF_RANGE), \
-		"setStats: Invalid " #type " ref number")); \
+	ASSERT_TEXT( ((stats)->ref >= (refStart)) && ((stats)->ref < (refStart) + REF_RANGE), \
+		"setStats: Invalid " #type " ref number"); \
 	memcpy((list) + (index), (stats), sizeof(type))
 
 /* Return the number of newlines in a file buffer */
@@ -308,7 +307,7 @@ STRING* getStatName(void* Stat)
 *		Load stats functions
 *******************************************************************************/
 /*Load the weapon stats from the file exported from Access*/
-BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
+BOOL loadWeaponStats(const char* pWeaponData, UDWORD bufferSize)
 {
   WEAPON_STATS sStats, *psStats, *psStartStats;
   UDWORD NumWeapons = 0, i, rotate, maxElevation, surfaceToAir;
@@ -360,23 +359,24 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
 			%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%[^','],\
 			%[^','],%[^','],%[^','],%[^','],%d,%d,%d,%[^','],%[^','],%d,%d,\
 			%[^','],%d,%d,%d,%d", (char*)&WeaponName, (char*)&techLevel, &psStats->buildPower, &psStats->buildPoints, &psStats->weight,
-           &psStats->hitPoints, &psStats->systemPoints, &psStats->body, (char*)&GfxFile, (char*)&mountGfx, (char*)&muzzleGfx,
-           (char*)&flightGfx, (char*)&hitGfx, (char*)&missGfx, (char*)&waterGfx, (char*)&trailGfx, &psStats->shortRange,
-           &psStats->longRange, &psStats->shortHit, &psStats->longHit, &psStats->firePause, &psStats->numExplosions, &numRounds,
-           &psStats->reloadTime, &psStats->damage, &psStats->radius, &psStats->radiusHit, &psStats->radiusDamage,
-           &psStats->incenTime, &psStats->incenDamage, &psStats->incenRadius, &psStats->directLife, &psStats->radiusLife,
-           &psStats->flightSpeed, &psStats->indirectHeight, (char*)&fireOnMove, (char*)&weaponClass, (char*)&weaponSubClass,
-           (char*)&movement, (char*)&weaponEffect, &rotate, &maxElevation, &minElevation, (char*)&facePlayer, (char*)&faceInFlight,
-           &psStats->recoilValue, &psStats->minRange, (char*)&lightWorld, &effectSize, &surfaceToAir, &numAttackRuns, &designable);
+                   &psStats->hitPoints, &psStats->systemPoints, &psStats->body, (char*)&GfxFile, (char*)&mountGfx,
+                   (char*)&muzzleGfx, (char*)&flightGfx, (char*)&hitGfx, (char*)&missGfx, (char*)&waterGfx, (char*)&trailGfx,
+                   &psStats->shortRange, &psStats->longRange, &psStats->shortHit, &psStats->longHit, &psStats->firePause,
+                   &psStats->numExplosions, &numRounds, &psStats->reloadTime, &psStats->damage, &psStats->radius,
+                   &psStats->radiusHit, &psStats->radiusDamage, &psStats->incenTime, &psStats->incenDamage, &psStats->incenRadius,
+                   &psStats->directLife, &psStats->radiusLife, &psStats->flightSpeed, &psStats->indirectHeight, (char*)&fireOnMove,
+                   (char*)&weaponClass, (char*)&weaponSubClass, (char*)&movement, (char*)&weaponEffect, &rotate, &maxElevation,
+                   &minElevation, (char*)&facePlayer, (char*)&faceInFlight, &psStats->recoilValue, &psStats->minRange,
+                   (char*)&lightWorld, &effectSize, &surfaceToAir, &numAttackRuns, &designable);
 
-    ASSERT((c == 52, "loadWeaponStats: Invalid number of fields in weapon data"));
+    ASSERT_TEXT(c == 52, "loadWeaponStats: Invalid number of fields in weapon data");
 
     psStats->numRounds = (UBYTE)numRounds;
 
 #define DEFAULT_FLIGHTSPEED (500)
     if (psStats->flightSpeed == 0)
     {
-      DBPRINTF(("STATS: Zero Flightspeed for %s - using default of %d\n",WeaponName,DEFAULT_FLIGHTSPEED));
+      DebugTrace("STATS: Zero Flightspeed for %s - using default of %d\n", WeaponName,DEFAULT_FLIGHTSPEED);
       psStats->flightSpeed = DEFAULT_FLIGHTSPEED;
     }
 
@@ -402,7 +402,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the weapon PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the weapon PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -414,7 +414,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
       psStats->pMountGraphic = (iIMDShape*)resGetData("IMD", mountGfx);
       if (psStats->pMountGraphic == NULL)
       {
-        DBERROR(("Cannot find the mount PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the mount PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -427,7 +427,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
       psStats->pMuzzleGraphic = (iIMDShape*)resGetData("IMD", muzzleGfx);
       if (psStats->pMuzzleGraphic == NULL)
       {
-        DBERROR(("Cannot find the muzzle PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the muzzle PIE for record %s", getStatName(psStats));
         return FALSE;
       }
 #else
@@ -438,28 +438,28 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
       psStats->pInFlightGraphic = (iIMDShape*)resGetData("IMD", flightGfx);
       if (psStats->pInFlightGraphic == NULL)
       {
-        DBERROR(("Cannot find the flight PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the flight PIE for record %s", getStatName(psStats));
         return FALSE;
       }
 
       psStats->pTargetHitGraphic = (iIMDShape*)resGetData("IMD", hitGfx);
       if (psStats->pTargetHitGraphic == NULL)
       {
-        DBERROR(("Cannot find the target hit PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the target hit PIE for record %s", getStatName(psStats));
         return FALSE;
       }
 
       psStats->pTargetMissGraphic = (iIMDShape*)resGetData("IMD", missGfx);
       if (psStats->pTargetMissGraphic == NULL)
       {
-        DBERROR(("Cannot find the target miss PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the target miss PIE for record %s", getStatName(psStats));
         return FALSE;
       }
 
       psStats->pWaterHitGraphic = (iIMDShape*)resGetData("IMD", waterGfx);
       if (psStats->pWaterHitGraphic == NULL)
       {
-        DBERROR(("Cannot find the water hit PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the water hit PIE for record %s", getStatName(psStats));
         return FALSE;
       }
       //trail graphic can be null
@@ -468,7 +468,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
         psStats->pTrailGraphic = (iIMDShape*)resGetData("IMD", trailGfx);
         if (psStats->pTrailGraphic == NULL)
         {
-          DBERROR(("Cannot find the trail PIE for record %s", getStatName(psStats)));
+          Fatal("Cannot find the trail PIE for record %s", getStatName(psStats));
           return FALSE;
         }
       }
@@ -485,7 +485,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
       psStats->fireOnMove = FOM_YES;
     else
     {
-      DBERROR(("Invalid fire on move flag for weapon %s", getStatName(psStats)));
+      Fatal("Invalid fire on move flag for weapon %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -506,7 +506,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     }
     else
     {
-      DBERROR(("Invalid weapon class for weapon %s", getStatName(psStats)));
+      Fatal("Invalid weapon class for weapon %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -524,7 +524,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     psStats->weaponEffect = getWeaponEffect(weaponEffect);
     if (psStats->weaponEffect == INVALID_WEAPON_EFFECT)
     {
-      DBERROR(("loadWepaonStats: Invalid weapon effect for weapon %s", getStatName(psStats)));
+      Fatal("loadWepaonStats: Invalid weapon effect for weapon %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -555,7 +555,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the effect size
     if (effectSize > UBYTE_MAX)
     {
-      ASSERT((FALSE,"loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats)));
+      ASSERT_TEXT(FALSE, "loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->effectSize = (UBYTE)effectSize;
@@ -563,7 +563,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the rotate angle
     if (rotate > UBYTE_MAX)
     {
-      ASSERT((FALSE,"loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats)));
+      ASSERT_TEXT(FALSE, "loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->rotate = (UBYTE)rotate;
@@ -571,7 +571,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the minElevation
     if (minElevation > SBYTE_MAX OR minElevation < SBYTE_MIN)
     {
-      ASSERT((FALSE,"loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats)));
+      ASSERT_TEXT(FALSE, "loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->minElevation = (SBYTE)minElevation;
@@ -579,7 +579,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the maxElevation
     if (maxElevation > UBYTE_MAX)
     {
-      ASSERT((FALSE,"loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats)));
+      ASSERT_TEXT(FALSE, "loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->maxElevation = (UBYTE)maxElevation;
@@ -587,7 +587,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the surfaceAir 
     if (surfaceToAir > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: Surface to Air is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: Surface to Air is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     if (surfaceToAir == 0)
@@ -600,7 +600,7 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     //set the attackRuns for VTOLs
     if (numAttackRuns > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->vtolAttackRuns = (UBYTE)numAttackRuns;
@@ -617,12 +617,11 @@ BOOL loadWeaponStats(const char * pWeaponData, UDWORD bufferSize)
     else
       longRange = UDWORD_MAX;
     if (psStats->shortRange > longRange)
+      DebugTrace("%s, flight speed is too low to reach short range (max range %d)\n", WeaponName, longRange);
+    else
+    if (psStats->longRange > longRange)
     {
-      DBPRINTF(("%s, flight speed is too low to reach short range (max range %d)\n", WeaponName, longRange));
-    }
-    else if (psStats->longRange > longRange)
-    {
-      DBPRINTF(("%s, flight speed is too low to reach long range (max range %d)\n", WeaponName, longRange));
+      DebugTrace("%s, flight speed is too low to reach long range (max range %d)\n", WeaponName, longRange);
     }
 
     //set the weapon sounds to default value
@@ -663,7 +662,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
   /*	psStats = (BODY_STATS *)MALLOC(sizeof(BODY_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Body Stats - Out of memory"));
+      Fatal("Body Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -699,7 +698,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
     /*psStats->pName = (STRING *)MALLOC((strlen(BodyName))+1);
     if (psStats->pName == NULL)
     {
-      DBERROR(("Body Stats Name - Out of memory"));
+      Fatal("Body Stats Name - Out of memory");
       return FALSE;
     }	
     strcpy(psStats->pName,BodyName);*/
@@ -714,7 +713,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
 
     if (!getBodySize(size, &psStats->size))
     {
-      ASSERT((FALSE, "loadBodyStats: unknown body size for %s", getStatName(psStats)));
+      Fatal("loadBodyStats: unknown body size for %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -730,7 +729,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the body PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the body PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -743,7 +742,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
       psStats->pFlameIMD = (iIMDShape*)resGetData("IMD", flameIMD);
       if (psStats->pFlameIMD == NULL)
       {
-        DBERROR(("Cannot find the flame PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the flame PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -786,7 +785,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
   /*	psStats = (BRAIN_STATS *)MALLOC(sizeof(BRAIN_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Brain Stats - Out of memory"));
+      Fatal("Brain Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -830,7 +829,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
       //if weapon not found - error
       if (incW == -1)
       {
-        DBERROR(("Unable to find Weapon %s for brain %s", weaponName, BrainName));
+        Fatal("Unable to find Weapon %s for brain %s", weaponName, BrainName);
         return FALSE;
       }
       //Weapon found, alloc this to the brain
@@ -875,7 +874,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
 	psStats = (POWER_STATS *)MALLOC(sizeof(POWER_STATS));
 	if (psStats == NULL)
 	{
-		DBERROR(("Power Stats - Out of memory"));
+		Fatal("Power Stats - Out of memory");
 		return FALSE;
 	}
 	//reserve the start of the data
@@ -918,7 +917,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
 		psStats->pName = (STRING *)MALLOC((strlen(PowerName))+1);
 		if (psStats->pName == NULL)
 		{
-			DBERROR(("Power Stats Name - Out of memory"));
+			Fatal("Power Stats Name - Out of memory");
 			return FALSE;
 		}	
 		strcpy(psStats->pName,PowerName);
@@ -978,7 +977,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
   /*	psStats = (PROPULSION_STATS *)MALLOC(sizeof(PROPULSION_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Propulsion Stats - Out of memory"));
+      Fatal("Propulsion Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -1027,7 +1026,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", imdName);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the propulsion PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the propulsion PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1038,7 +1037,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
     psStats->propulsionType = getPropulsionType(type);
     if (psStats->propulsionType == INVALID_PROP_TYPE)
     {
-      DBERROR(("loadPropulsionStats: Invalid Propulsion type for %s", getStatName(psStats)));
+      Fatal("loadPropulsionStats: Invalid Propulsion type for %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -1075,9 +1074,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
         {
           //check stat is designable
           if (asPropulsionStats[NumPropulsion].design)
-          {
             setMaxComponentWeight(asPropulsionStats[NumPropulsion].weight * asBodyStats[i].weight / 100);
-          }
         }
       }
     }
@@ -1102,7 +1099,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
   /*	psStats = (SENSOR_STATS *)MALLOC(sizeof(SENSOR_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Sensor Stats - Out of memory"));
+      Fatal("Sensor Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -1146,7 +1143,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid Sensor location"));
+      Fatal("Invalid Sensor location");
 
     if (!strcmp(type, "STANDARD"))
       psStats->type = STANDARD_SENSOR;
@@ -1159,7 +1156,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
     else if (!strcmp(type, "SUPER"))
       psStats->type = SUPER_SENSOR;
     else
-      ASSERT((FALSE, "Invalid Sensor type"));
+      Fatal("Invalid Sensor type");
 
     //multiply time stats
     psStats->time *= WEAPON_TIME;
@@ -1176,7 +1173,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the sensor PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the sensor PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1188,7 +1185,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
       psStats->pMountGraphic = (iIMDShape*)resGetData("IMD", mountGfx);
       if (psStats->pMountGraphic == NULL)
       {
-        DBERROR(("Cannot find the mount PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the mount PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1231,7 +1228,7 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
   /*	psStats = (ECM_STATS *)MALLOC(sizeof(ECM_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("ECM Stats - Out of memory"));
+      Fatal("ECM Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -1278,7 +1275,7 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid ECM location"));
+      Fatal("Invalid ECM location");
 
     //set design flag
     if (designable)
@@ -1292,7 +1289,7 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the ECM PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the ECM PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1304,7 +1301,7 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
       psStats->pMountGraphic = (iIMDShape*)resGetData("IMD", mountGfx);
       if (psStats->pMountGraphic == NULL)
       {
-        DBERROR(("Cannot find the mount PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the mount PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1348,7 +1345,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
   /*	psStats = (REPAIR_STATS *)MALLOC(sizeof(REPAIR_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Repair Stats - Out of memory"));
+      Fatal("Repair Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -1389,7 +1386,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid Repair location"));
+      Fatal("Invalid Repair location");
 
     //multiply time stats
     psStats->time *= WEAPON_TIME;
@@ -1398,9 +1395,9 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
     if (psStats->time == 0)
     {
 #ifdef _WIN32
-      ASSERT((FALSE, "loadRepairStats: the delay time cannot be zero for %s", psStats->pName));
+      Fatal("loadRepairStats: the delay time cannot be zero for %s", psStats->pName);
 #else
-            ASSERT((FALSE, "loadRepairStats: the delay time cannot be zero "));
+            Fatal("loadRepairStats: the delay time cannot be zero ");
 #endif
       psStats->time = 1;
     }
@@ -1417,7 +1414,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the Repair PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the Repair PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1429,7 +1426,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
       psStats->pMountGraphic = (iIMDShape*)resGetData("IMD", mountGfx);
       if (psStats->pMountGraphic == NULL)
       {
-        DBERROR(("Cannot find the Repair mount PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the Repair mount PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1473,7 +1470,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
 //	psStats = (PROGRAM_STATS *)MALLOC(sizeof(PROGRAM_STATS));
 //	if (psStats == NULL)
 //	{
-//		DBERROR(("Program Stats - Out of memory"));
+//		Fatal("Program Stats - Out of memory");
 //		return FALSE;
 //	}
 	//reserve the start of the data
@@ -1537,7 +1534,7 @@ BOOL loadConstructStats(SBYTE* pConstructData, const UDWORD bufferSize)
   /*	psStats = (CONSTRUCT_STATS *)MALLOC(sizeof(CONSTRUCT_STATS));
     if (psStats == NULL)
     {
-      DBERROR(("Construct Stats - Out of memory"));
+      Fatal("Construct Stats - Out of memory");
       return FALSE;
     }*/
   //reserve the start of the data
@@ -1586,7 +1583,7 @@ BOOL loadConstructStats(SBYTE* pConstructData, const UDWORD bufferSize)
       psStats->pIMD = (iIMDShape*)resGetData("IMD", GfxFile);
       if (psStats->pIMD == NULL)
       {
-        DBERROR(("Cannot find the constructor PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the constructor PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1598,7 +1595,7 @@ BOOL loadConstructStats(SBYTE* pConstructData, const UDWORD bufferSize)
       psStats->pMountGraphic = (iIMDShape*)resGetData("IMD", mountGfx);
       if (psStats->pMountGraphic == NULL)
       {
-        DBERROR(("Cannot find the mount PIE for record %s", getStatName(psStats)));
+        Fatal("Cannot find the mount PIE for record %s", getStatName(psStats));
         return FALSE;
       }
     }
@@ -1636,10 +1633,10 @@ BOOL loadPropulsionTypes(const SBYTE* pPropTypeData, const UDWORD bufferSize)
   UDWORD NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
-  asPropulsionTypes = (PROPULSION_TYPES*)MALLOC(sizeof(PROPULSION_TYPES)*NumTypes);
+  asPropulsionTypes = (PROPULSION_TYPES*)MALLOC(sizeof(PROPULSION_TYPES) * NumTypes);
   if (asPropulsionTypes == NULL)
   {
-    DBERROR(("PropulsionTypes - Out of memory"));
+    Fatal("PropulsionTypes - Out of memory");
     return FALSE;
   }
 
@@ -1656,7 +1653,7 @@ BOOL loadPropulsionTypes(const SBYTE* pPropTypeData, const UDWORD bufferSize)
     UDWORD type = getPropulsionType(PropulsionName);
     if (type == INVALID_PROP_TYPE)
     {
-      DBERROR(("loadPropulsionTypes: Invalid Propulsion type - %s", PropulsionName));
+      Fatal("loadPropulsionTypes: Invalid Propulsion type - %s", PropulsionName);
       return FALSE;
     }
 
@@ -1667,13 +1664,13 @@ BOOL loadPropulsionTypes(const SBYTE* pPropTypeData, const UDWORD bufferSize)
     else if (!strcmp(flightName, "AIR"))
       pPropType->travel = AIR;
     else
-      ASSERT((FALSE, "Invalid travel type for Propulsion"));
+      Fatal("Invalid travel type for Propulsion");
 
     //don't care about this anymore! AB FRIDAY 13/11/98
     //want it back again! AB 27/11/98
     if (multiplier > UWORD_MAX)
     {
-      ASSERT((FALSE, "loadPropulsionTypes: power Ratio multiplier too high"));
+      Fatal("loadPropulsionTypes: power Ratio multiplier too high");
       //set to a default value since not life threatening!
       multiplier = 100;
     }
@@ -1713,7 +1710,7 @@ BOOL loadTerrainTable(SBYTE* pTerrainTableData, const UDWORD bufferSize)
 
   if (asTerrainTable == NULL)
   {
-    DBERROR(("Terrain Types - Out of memory"));
+    Fatal("Terrain Types - Out of memory");
     return FALSE;
   }
 
@@ -1752,7 +1749,7 @@ BOOL loadTerrainTable(SBYTE* pTerrainTableData, const UDWORD bufferSize)
       pTerrainTable = asTerrainTable + (i * NUM_PROP_TYPES + j);
       if (pTerrainTable->speedFactor == 0)
       {
-        DBERROR(("loadTerrainTable: Invalid propulsion/terrain table entry"));
+        Fatal("loadTerrainTable: Invalid propulsion/terrain table entry");
         return FALSE;
       }
     }
@@ -1774,11 +1771,11 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
   UDWORD NumTypes = numCR((UBYTE*)pSAbilityData, bufferSize);
 
   //allocate storage for the stats
-  asSpecialAbility = (SPECIAL_ABILITY*)MALLOC(sizeof(SPECIAL_ABILITY)*NumTypes);
+  asSpecialAbility = (SPECIAL_ABILITY*)MALLOC(sizeof(SPECIAL_ABILITY) * NumTypes);
 
   if (asSpecialAbility == NULL)
   {
-    DBERROR(("SpecialAbility - Out of memory"));
+    Fatal("SpecialAbility - Out of memory");
     return FALSE;
   }
 
@@ -1796,14 +1793,14 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
     //check that the data is ordered in the way it will be stored
     if (accessID != i)
     {
-      DBERROR(("The Special Ability sequence is invalid"));
+      Fatal("The Special Ability sequence is invalid");
       return FALSE;
     }
     //allocate storage for the name
-    asSpecialAbility->pName = (STRING*)MALLOC((strlen(SAbilityName))+1);
+    asSpecialAbility->pName = (STRING*)MALLOC((strlen(SAbilityName)) + 1);
     if (asSpecialAbility->pName == NULL)
     {
-      DBERROR(("Special Ability Name - Out of memory"));
+      Fatal("Special Ability Name - Out of memory");
       return FALSE;
     }
     strcpy(asSpecialAbility->pName, SAbilityName);
@@ -1834,8 +1831,8 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
 #endif
   //check that the body and propulsion stats have already been read in
 
-  ASSERT((asBodyStats != NULL, "Body Stats have not been set up"));
-  ASSERT((asPropulsionStats != NULL, "Propulsion Stats have not been set up"));
+  ASSERT_TEXT(asBodyStats != NULL, "Body Stats have not been set up");
+  ASSERT_TEXT(asPropulsionStats != NULL, "Propulsion Stats have not been set up");
 
   psBodyStat = asBodyStats;
   psPropulsionStat = asPropulsionStats;
@@ -1844,9 +1841,9 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
   for (numStats = 0; numStats < numBodyStats; numStats++)
   {
     psBodyStat = &asBodyStats[numStats];
-    psBodyStat->ppIMDList = (iIMDShape**)MALLOC(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape *));
+    psBodyStat->ppIMDList = (iIMDShape**)MALLOC(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*));
     if (psBodyStat->ppIMDList == NULL)
-      DBERROR(("Out of memory"));
+      Fatal("Out of memory");
     //initialise the pointer space
     memset(psBodyStat->ppIMDList, 0, (numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
   }
@@ -1891,7 +1888,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
     }
     if (!found)
     {
-      DBERROR(("loadBodyPropulsionPIEs: Invalid body name %s", bodyName));
+      Fatal("loadBodyPropulsionPIEs: Invalid body name %s", bodyName);
       return FALSE;
     }
 
@@ -1919,7 +1916,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
     }
     if (!found)
     {
-      DBERROR(("Invalid propulsion name %s", propulsionName));
+      Fatal("Invalid propulsion name %s", propulsionName);
       return FALSE;
     }
 
@@ -1931,7 +1928,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
       *psBodyStat->ppIMDList = (iIMDShape*)resGetData("IMD", leftIMD);
       if (*psBodyStat->ppIMDList == NULL)
       {
-        DBERROR(("Cannot find the left propulsion PIE for body %s", bodyName));
+        Fatal("Cannot find the left propulsion PIE for body %s", bodyName);
         return FALSE;
       }
     }
@@ -1945,7 +1942,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
       *psBodyStat->ppIMDList = (iIMDShape*)resGetData("IMD", rightIMD);
       if (*psBodyStat->ppIMDList == NULL)
       {
-        DBERROR(("Cannot find the right propulsion PIE for body %s", bodyName));
+        Fatal("Cannot find the right propulsion PIE for body %s", bodyName);
         return FALSE;
       }
     }
@@ -1971,13 +1968,13 @@ static BOOL statsGetAudioIDFromString(STRING* szStatName, STRING* szWavName, SDW
   {
     if (audioID_GetIDFromStr(szWavName, piWavID) == FALSE)
     {
-      DBERROR(("statsGetAudioIDFromString: couldn't get ID %d for sound %s", *piWavID, szWavName));
+      Fatal("statsGetAudioIDFromString: couldn't get ID %d for sound %s", *piWavID, szWavName);
       return FALSE;
     }
   }
   if (((*piWavID < 0) || (*piWavID >= ID_MAX_SOUND)) && (*piWavID != NO_SOUND))
   {
-    DBERROR(("statsGetAudioIDFromString: Invalid ID - %d for sound %s", *piWavID, szStatName));
+    Fatal("statsGetAudioIDFromString: Invalid ID - %d for sound %s", *piWavID, szStatName);
     return FALSE;
   }
 
@@ -2006,7 +2003,7 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, const UDWORD bufferSize)
 
   NumRecords = numCR((UBYTE*)pSoundData, bufferSize);
 
-  ASSERT((asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded"));
+  ASSERT_TEXT(asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded");
 
   for (SDWORD i = 0; i < NumRecords; i++)
   {
@@ -2031,19 +2028,19 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, const UDWORD bufferSize)
 		if(explosionSoundID == 0) explosionSoundID = NO_SOUND;
 
 #ifdef _DEBUG
-		DBPRINTF(("%s : %d %d\n",WeaponName,weaponSoundID,explosionSoundID));
+		DebugTrace("%s : %d %d\n",WeaponName,weaponSoundID,explosionSoundID));
 
 		if ( ((weaponSoundID < 0) || (weaponSoundID >= ID_MAX_SOUND)) &&
 			 (weaponSoundID != NO_SOUND) )
 		{
-			DBERROR(("Invalid Weapon Sound ID - %d for weapon %s", 
+			Fatal("Invalid Weapon Sound ID - %d for weapon %s", 
 					weaponSoundID, WeaponName));
 			return FALSE;
 		}
 		if ( ((explosionSoundID < 0) || (explosionSoundID >= ID_MAX_SOUND)) &&
 				 (explosionSoundID != NO_SOUND) )
 		{
-			DBERROR(("Invalid Explosion Sound ID - %d for weapon %s", 
+			Fatal("Invalid Explosion Sound ID - %d for weapon %s", 
 				explosionSoundID, WeaponName));
 			return FALSE;
 		}
@@ -2072,7 +2069,7 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, const UDWORD bufferSize)
     }
     if (inc == (SDWORD)numWeaponStats)
     {
-      DBERROR(("loadWeaponSounds: Weapon stat not found - %s", WeaponName));
+      Fatal("loadWeaponSounds: Weapon stat not found - %s", WeaponName);
       Ok = FALSE;
       //			return FALSE;
     }
@@ -2110,20 +2107,20 @@ BOOL loadWeaponModifiers(SBYTE* pWeapModData, const UDWORD bufferSize)
     WEAPON_EFFECT effectInc = getWeaponEffect(weaponEffectName);
     if (effectInc == INVALID_WEAPON_EFFECT)
     {
-      DBERROR(("loadWeaponModifiers: Invalid Weapon Effect - %s", weaponEffectName));
+      Fatal("loadWeaponModifiers: Invalid Weapon Effect - %s", weaponEffectName);
       return FALSE;
     }
     //get the propulsion inc
     PROPULSION_TYPE propInc = getPropulsionType(propulsionName);
     if (propInc == INVALID_PROP_TYPE)
     {
-      DBERROR(("loadWeaponModifiers: Invalid Propulsion type - %s", propulsionName));
+      Fatal("loadWeaponModifiers: Invalid Propulsion type - %s", propulsionName);
       return FALSE;
     }
 
     if (modifier > UWORD_MAX)
     {
-      DBERROR(("loadWeaponModifiers: modifier for effect %s, prop type %s is too large", weaponEffectName, propulsionName));
+      Fatal("loadWeaponModifiers: modifier for effect %s, prop type %s is too large", weaponEffectName, propulsionName);
       return FALSE;
     }
     //store in the appropriate index
@@ -2147,7 +2144,7 @@ BOOL loadPropulsionSounds(SBYTE* pPropSoundData, const UDWORD bufferSize)
 
   SDWORD NumRecords = numCR((UBYTE*)pPropSoundData, bufferSize);
 
-  ASSERT((asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded"));
+  ASSERT_TEXT(asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded");
 
   for (SDWORD i = 0; i < NumRecords; i++)
   {
@@ -2191,7 +2188,7 @@ BOOL loadPropulsionSounds(SBYTE* pPropSoundData, const UDWORD bufferSize)
     type = getPropulsionType(propulsionName);
     if (type == INVALID_PROP_TYPE)
     {
-      DBERROR(("loadPropulsionSounds: Invalid Propulsion type - %s", propulsionName));
+      Fatal("loadPropulsionSounds: Invalid Propulsion type - %s", propulsionName);
       return FALSE;
     }
     pPropType = asPropulsionTypes + type;
@@ -2276,21 +2273,22 @@ void statsSetConstruct(const CONSTRUCT_STATS* psStats, const UDWORD index)
 *******************************************************************************/
 WEAPON_STATS* statsGetWeapon(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_WEAPON_START) && (ref < REF_WEAPON_START + REF_RANGE), "statsGetWeapon: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_WEAPON_START) && (ref < REF_WEAPON_START + REF_RANGE), "statsGetWeapon: Invalid reference number: %x",
+              ref);
 
   for (UDWORD index = 0; index < numWeaponStats; index++)
   {
     if (asWeaponStats[index].ref == ref)
       return &asWeaponStats[index];
   }
-  ASSERT(( FALSE, "statsGetWeapon: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetWeapon: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 /*ARMOUR_STATS *statsGetArmour(UDWORD ref)
 {
 	UDWORD index;
-	ASSERT(( (ref >= REF_ARMOUR_START) && (ref < REF_ARMOUR_START + REF_RANGE),
+	ASSERT_TEXT( (ref >= REF_ARMOUR_START) && (ref < REF_ARMOUR_START + REF_RANGE),
 		"statsGetArmour: Invalid reference number: %x", ref));
 
 	for (index = 0; index < numArmourStats; index++)
@@ -2300,39 +2298,39 @@ WEAPON_STATS* statsGetWeapon(const UDWORD ref)
 			return &asArmourStats[index];
 		}
 	}
-	ASSERT(( FALSE, "statsGetArmour: Reference number not found in list: %x", ref));
+	ASSERT_TEXT( FALSE, "statsGetArmour: Reference number not found in list: %x", ref));
 }*/
 
 BODY_STATS* statsGetBody(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_BODY_START) && (ref < REF_BODY_START + REF_RANGE), "statsGetBody: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_BODY_START) && (ref < REF_BODY_START + REF_RANGE), "statsGetBody: Invalid reference number: %x", ref);
 
   for (UDWORD index = 0; index < numBodyStats; index++)
   {
     if (asBodyStats[index].ref == ref)
       return &asBodyStats[index];
   }
-  ASSERT(( FALSE, "statsGetBody: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetBody: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 BRAIN_STATS* statsGetBrain(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_BRAIN_START) && (ref < REF_BRAIN_START + REF_RANGE), "statsGetBrain: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_BRAIN_START) && (ref < REF_BRAIN_START + REF_RANGE), "statsGetBrain: Invalid reference number: %x", ref);
 
   for (UDWORD index = 0; index < numBrainStats; index++)
   {
     if (asBrainStats[index].ref == ref)
       return &asBrainStats[index];
   }
-  ASSERT(( FALSE, "statsGetBrain: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetBrain: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 /*POWER_STATS *statsGetPower(UDWORD ref)
 {
 	UDWORD index;
-	ASSERT(( (ref >= REF_POWER_START) && (ref < REF_POWER_START + REF_RANGE),
+	ASSERT_TEXT( (ref >= REF_POWER_START) && (ref < REF_POWER_START + REF_RANGE),
 		"statsGetPower: Invalid reference number: %x", ref));
 
 	for (index = 0; index < numPowerStats; index++)
@@ -2342,66 +2340,68 @@ BRAIN_STATS* statsGetBrain(const UDWORD ref)
 			return &asPowerStats[index];
 		}
 	}
-	ASSERT(( FALSE, "statsGetPower: Reference number not found in list: %x", ref));
+	ASSERT_TEXT( FALSE, "statsGetPower: Reference number not found in list: %x", ref));
 }*/
 
 PROPULSION_STATS* statsGetPropulsion(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_PROPULSION_START) && (ref < REF_PROPULSION_START +
-    REF_RANGE), "statsGetPropulsion: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_PROPULSION_START) && (ref < REF_PROPULSION_START + REF_RANGE),
+              "statsGetPropulsion: Invalid reference number: %x", ref);
 
   for (UDWORD index = 0; index < numPropulsionStats; index++)
   {
     if (asPropulsionStats[index].ref == ref)
       return &asPropulsionStats[index];
   }
-  ASSERT(( FALSE, "statsGetPropulsion: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetPropulsion: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 SENSOR_STATS* statsGetSensor(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_SENSOR_START) && (ref < REF_SENSOR_START + REF_RANGE), "statsGetSensor: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_SENSOR_START) && (ref < REF_SENSOR_START + REF_RANGE), "statsGetSensor: Invalid reference number: %x",
+              ref);
 
   for (UDWORD index = 0; index < numSensorStats; index++)
   {
     if (asSensorStats[index].ref == ref)
       return &asSensorStats[index];
   }
-  ASSERT(( FALSE, "statsGetSensor: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetSensor: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 ECM_STATS* statsGetECM(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_ECM_START) && (ref < REF_ECM_START + REF_RANGE), "statsGetECM: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_ECM_START) && (ref < REF_ECM_START + REF_RANGE), "statsGetECM: Invalid reference number: %x", ref);
 
   for (UDWORD index = 0; index < numECMStats; index++)
   {
     if (asECMStats[index].ref == ref)
       return &asECMStats[index];
   }
-  ASSERT(( FALSE, "statsGetECM: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetECM: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 REPAIR_STATS* statsGetRepair(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_REPAIR_START) && (ref < REF_REPAIR_START + REF_RANGE), "statsGetRepair: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_REPAIR_START) && (ref < REF_REPAIR_START + REF_RANGE), "statsGetRepair: Invalid reference number: %x",
+              ref);
 
   for (UDWORD index = 0; index < numRepairStats; index++)
   {
     if (asRepairStats[index].ref == ref)
       return &asRepairStats[index];
   }
-  ASSERT(( FALSE, "statsGetRepair: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetRepair: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
 /*PROGRAM_STATS *statsGetProgram(UDWORD ref)
 {
 	UDWORD index;
-	ASSERT(( (ref >= REF_PROGRAM_START) && (ref < REF_PROGRAM_START + REF_RANGE),
+	ASSERT_TEXT( (ref >= REF_PROGRAM_START) && (ref < REF_PROGRAM_START + REF_RANGE),
 		"statsGetProgram: Invalid reference number: %x", ref));
 
 	for (index = 0; index < numProgramStats; index++)
@@ -2411,20 +2411,20 @@ REPAIR_STATS* statsGetRepair(const UDWORD ref)
 			return &asProgramStats[index];
 		}
 	}
-	ASSERT(( FALSE, "statsGetProgram: Reference number not found in list: %x", ref));
+	ASSERT_TEXT( FALSE, "statsGetProgram: Reference number not found in list: %x", ref));
 }*/
 
 CONSTRUCT_STATS* statsGetConstruct(const UDWORD ref)
 {
-  ASSERT(( (ref >= REF_CONSTRUCT_START) && (ref < REF_CONSTRUCT_START + REF_RANGE),
-    "statsGetConstruct: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_CONSTRUCT_START) && (ref < REF_CONSTRUCT_START + REF_RANGE),
+              "statsGetConstruct: Invalid reference number: %x", ref);
 
   for (UDWORD index = 0; index < numConstructStats; index++)
   {
     if (asConstructStats[index].ref == ref)
       return &asConstructStats[index];
   }
-  ASSERT(( FALSE, "statsGetConstruct: Reference number not found in list: %x", ref));
+  ASSERT_TEXT(FALSE, "statsGetConstruct: Reference number not found in list: %x", ref);
   return NULL;	// should never get here, but this stops the compiler complaining.
 }
 
@@ -2454,7 +2454,8 @@ void deallocSpecialAbility(void)
 {
   SPECIAL_ABILITY* pList = asSpecialAbility;
 
-  for (UBYTE inc = 0; inc < numSpecialAbility; inc++, pList++) { FREE(pList->pName); }
+  for (UBYTE inc = 0; inc < numSpecialAbility; inc++, pList++)
+    FREE(pList->pName);
   FREE(asSpecialAbility);
 }
 
@@ -2463,8 +2464,8 @@ void storeSpeedFactor(const UDWORD terrainType, const UDWORD propulsionType, con
 {
   TERRAIN_TABLE* pTerrainTable = asTerrainTable;
 
-  //ASSERT((propulsionType < numPropulsionTypes, 
-  ASSERT((propulsionType < NUM_PROP_TYPES, "The propulsion type is too large"));
+  //ASSERT_TEXT(propulsionType < numPropulsionTypes, 
+  ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
   //pTerrainTable += terrainType*numPropulsionTypes + propulsionType;
   pTerrainTable += (terrainType * NUM_PROP_TYPES + propulsionType);
@@ -2477,8 +2478,8 @@ UDWORD getSpeedFactor(const UDWORD type, const UDWORD propulsionType)
   //	UBYTE	type;
   TERRAIN_TABLE* pTerrainTable = asTerrainTable;
 
-  //ASSERT((propulsionType < numPropulsionTypes, 
-  ASSERT((propulsionType < NUM_PROP_TYPES, "The propulsion type is too large"));
+  //ASSERT_TEXT(propulsionType < numPropulsionTypes, 
+  ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
   /*	switch (terrainType)
     {
@@ -2504,7 +2505,7 @@ UDWORD getSpeedFactor(const UDWORD type, const UDWORD propulsionType)
       }
       default:
       {
-        ASSERT((FALSE, "The terrain type is unknown"));
+        Fatal("The terrain type is unknown");
         return 0;
       }
      }*/
@@ -2563,7 +2564,7 @@ UDWORD statType(const UDWORD ref)
   if (ref >= REF_CONSTRUCT_START && ref < REF_CONSTRUCT_START + REF_RANGE)
     return COMP_CONSTRUCT;
   //else
-  ASSERT((FALSE, "Invalid stat pointer - cannot determine Stat Type"));
+  Fatal("Invalid stat pointer - cannot determine Stat Type");
   return COMP_UNKNOWN;
 }
 
@@ -2632,7 +2633,7 @@ UDWORD statRefStart(const UDWORD stat)
     default:
     {
       //COMP_UNKNOWN should be an error
-      DBERROR(("Invalid stat type"));
+      Fatal("Invalid stat type");
       start = 0;
     }
   }
@@ -2662,7 +2663,7 @@ UDWORD componentType(const char* pType)
     return COMP_WEAPON;
   if (!strcmp(pType, "CONSTRUCT"))
     return COMP_CONSTRUCT;
-  ASSERT((FALSE, "Unknown Component Type"));
+  Fatal("Unknown Component Type");
 
   return 0;	// Should never get here.
 }
@@ -2675,8 +2676,8 @@ BOOL compareYes(const STRING* strToCompare, STRING* strOwner)
   if (!strcmp(strToCompare, "NO"))
     return FALSE;
   //set default to FALSE but continue
-  //DBERROR(("Invalid yes/no for record %s", strOwner));
-  DBERROR(("Invalid yes/no for record %s", getName(strOwner)));
+  //Fatal("Invalid yes/no for record %s", strOwner));
+  Fatal("Invalid yes/no for record %s", getName(strOwner));
   return FALSE;
 }
 
@@ -2746,14 +2747,14 @@ void getStatsDetails(const UDWORD compType, BASE_STATS** ppsStats, UDWORD* pnumS
       break;
     default:
       //COMP_UNKNOWN should be an error
-      DBERROR(("Invalid component type - game.c"));
+      Fatal("Invalid component type - game.c");
   }
 }
 
 #ifdef PSX
 SDWORD	getCompFromName(UDWORD compType, STRING *pName)
 {
-//	DBPRINTF(("getcompfromname [%s]\n",pName));
+//	DebugTrace("getcompfromname [%s]\n",pName));
 	return(getCompFromHash(compType,HashString(pName)));
 }
 #else
@@ -2764,7 +2765,7 @@ SDWORD getCompFromName(const UDWORD compType, const STRING* pName)
 {
   BASE_STATS* psStats = NULL;
   UDWORD numStats = 0, statSize = 0;
-  //	DBPRINTF(("getcompfromname type=%d name=[%s]\n",compType,pName));
+  //	DebugTrace("getcompfromname type=%d name=[%s]\n",compType,pName));
 
   getStatsDetails(compType, &psStats, &numStats, &statSize);
 
@@ -2772,15 +2773,15 @@ SDWORD getCompFromName(const UDWORD compType, const STRING* pName)
 
   for (UDWORD count = 0; count < numStats; count++)
   {
-    //DBPRINTF(("%x ",psStats->NameHash);
+    //DebugTrace("%x ",psStats->NameHash);
     if (!strcmp(pName, psStats->pName))
     {
-      //			DBPRINTF(("found at %d\n",count));
+      //			DebugTrace("found at %d\n",count));
       return count;
     }
     psStats = (BASE_STATS*)((UDWORD)psStats + statSize);
   }
-  //	DBPRINTF(("not found\n"));
+  //	DebugTrace("not found\n");
   //return -1 if record not found or an invalid component type is passed in
   return -1;
 }
@@ -2801,19 +2802,19 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
 
 	//find the stat with the same name
 
-//	DBPRINTF(("hunting %d stats for hash %x\n",numStats,HashedName);
+//	DebugTrace("hunting %d stats for hash %x\n",numStats,HashedName);
 
 	for(count = 0; count < numStats; count++)
 	{
-//	DBPRINTF(("%x ",psStats->NameHash);
+//	DebugTrace("%x ",psStats->NameHash);
 		if (HashedName==psStats->NameHash)
 		{
-//			DBPRINTF(("found at %d\n",count);
+//			DebugTrace("found at %d\n",count);
 			return count;
 		}
 		psStats = (BASE_STATS *)((UDWORD)psStats + statSize);
 	}
-//	DBPRINTF(("not found\n");
+//	DebugTrace("not found\n");
 	//return -1 if record not found or an invalid component type is passed in
 	return -1;
 }
@@ -2829,7 +2830,7 @@ BOOL getResourceName(STRING* pName)
 	//see if the name has a resource associated with it by trying to get the ID for the string
 	if (!strresGetIDNum(psStringRes, pName, &id))
 	{
-		DBERROR(("Unable to find string resource for %s", pName));
+		Fatal("Unable to find string resource for %s", pName));
 		return FALSE;
 	}
 	//get the string from the id
@@ -2853,26 +2854,7 @@ STRING* getNameFromStat(BASE_STATS* pStat)
 /*return the name to display for the interface - valid for OBJECTS and STATS*/
 STRING* getName(STRING* pNameID)
 {
-#ifdef STORE_RESOURCE_ID
-  UDWORD id;
-  static STRING Unknown[] = "Name Unknown";
-
-  /*see if the name has a resource associated with it by trying to get 
-  the ID for the string*/
-  if (!strresGetIDNum(psStringRes, pNameID, &id))
-  {
-    DBERROR(("Unable to find string resource for %s", pNameID));
-    return Unknown;
-  }
-  //get the string from the id
-  STRING* pName = strresGetString(psStringRes, id);
-  if (pName)
-    return pName;
-  return Unknown;
-
-#else
 	return pNameID;
-#endif
 }
 
 /*sets the tech level for the stat passed in - returns TRUE if set OK*/
@@ -2897,7 +2879,7 @@ BOOL setTechLevel(BASE_STATS* psStats, STRING* pLevel)
   //invalid tech level passed in
   else
   {
-    ASSERT((FALSE, "Unknown Technology Level - %s", pLevel));
+    Fatal("Unknown Technology Level - %s", pLevel);
     return FALSE;
   }
 
@@ -2912,9 +2894,9 @@ BOOL setTechLevel(BASE_STATS* psStats, STRING* pLevel)
   else
   {
 #ifdef HASH_NAMES
-		ASSERT((FALSE, "Invalid stat id for %x", psStats->NameHash));
+		Fatal("Invalid stat id for %x", psStats->NameHash));
 #else
-    ASSERT((FALSE, "Invalid stat id for %s", psStats->pName));
+    Fatal("Invalid stat id for %s", psStats->pName);
 #endif
     return FALSE;
   }
@@ -2985,7 +2967,7 @@ SDWORD getWeaponSubClass(STRING* pSubClass)
     return WSC_EMP;
 
   //problem if we've got to here
-  ASSERT((FALSE, "Invalid weapon sub class - %s", pSubClass));
+  Fatal("Invalid weapon sub class - %s", pSubClass);
   return INVALID_SUBCLASS;
 }
 
@@ -3005,7 +2987,7 @@ SDWORD getMovementModel(STRING* pMovement)
   if (!strcmp(pMovement, "SWEEP"))
     return MM_SWEEP;
   //problem if we've got to here
-  ASSERT((FALSE, "Invalid movement model - ", pMovement));
+  Fatal("Invalid movement model - ", pMovement);
   return INVALID_MOVEMENT;
 }
 
@@ -3042,7 +3024,7 @@ BOOL allocateName(STRING** ppStore, STRING* pName)
 	//see if the name has a resource associated with it by trying to get the ID for the string
 	if (!strresGetIDNum(psStringRes, pName, &id))
 	{
-		DBERROR(("Unable to find string resource for %s", pName));
+		Fatal("Unable to find string resource for %s", pName));
 		return FALSE;
 	}
 
@@ -3054,7 +3036,7 @@ BOOL allocateName(STRING** ppStore, STRING* pName)
   //checks the name has been loaded as a resource and gets the storage pointer
   if (!strresGetIDString(psStringRes, pName, ppStore))
   {
-    DBERROR(("Unable to find string resource for %s", pName));
+    Fatal("Unable to find string resource for %s", pName);
     return FALSE;
   }
   return TRUE;
@@ -3064,7 +3046,7 @@ BOOL allocateName(STRING** ppStore, STRING* pName)
 	*ppStore = (STRING *)MALLOC((strlen(pName))+1);
 	if (ppStore == NULL)
 	{
-		DBERROR(("Name - Out of memory"));
+		Fatal("Name - Out of memory");
 		return FALSE;
 	}	
 	strcpy(*ppStore,pName);
@@ -3104,7 +3086,7 @@ UDWORD	val;
 	//---
 	val =  (psStats->radiusDamage + (psStats->radiusDamage * asWeaponUpgrade[player][
 		psStats->weaponSubClass].radiusDamage)/100);
-	ASSERT((val<512,"Big range!!!!"));
+	ASSERT_TEXT(val<512,"Big range!!!!");
 	return(val);
 }
 */
@@ -3174,7 +3156,7 @@ UDWORD bodyArmour(const BODY_STATS* psStats, const UBYTE player, const UBYTE bod
       break;
   }
 
-  ASSERT((FALSE,"bodyArmour() : Unknown weapon class"));
+  ASSERT_TEXT(FALSE, "bodyArmour() : Unknown weapon class");
   return 0;	// Should never get here.
 }
 

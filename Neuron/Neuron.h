@@ -39,4 +39,8 @@
 #include "Debug.h"
 #include "DirectXHelper.h"
 
+#define W_USE_MALLOC 1
+
+#include "Mem.h"
+#include "Heap.h"
 #include "Frame.h"

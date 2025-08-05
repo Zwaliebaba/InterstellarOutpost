@@ -1,401 +1,303 @@
 #include "pch.h"
-
-#include "frame.h"
-#include "geo.h"
-
 #include "anim.h"
+#include "FrameResource.h"
+#include "ListMacs.h"
+#include "geo.h"
+#include "maxpidef.h"
 #include "parser.h"
 
-/***************************************************************************/
-/* structs */
+ANIMGLOBALS g_animGlobals;
 
+static UINT anim_HashFunction(int iKey1, int iKey2);
 
-/***************************************************************************/
-/* global variables */
-
-ANIMGLOBALS	g_animGlobals;
-
-/***************************************************************************/
-/* local functions */
-
-static UINT	anim_HashFunction( int iKey1, int iKey2 );
-
-/***************************************************************************/
-/*
- * Anim functions
- */
-/***************************************************************************/
-
-BOOL
-anim_Init( GETSHAPEFUNC pGetShapeFunc )
+BOOL anim_Init(const GETSHAPEFUNC pGetShapeFunc)
 {
-	int		iSizeAnim2D = sizeof(ANIM2D),
-			iSizeAnim3D = sizeof(ANIM3D);
+  int iSizeAnim2D = sizeof(ANIM2D), iSizeAnim3D = sizeof(ANIM3D);
 
-	/* ensure ANIM2D and ANIM3D structs same size */
-	if ( iSizeAnim2D != iSizeAnim3D )
-	{
-		DBERROR( ("anim_Init: ANIM2D and ANIM3D structs not same size in anim.h!") );
-	}
+  /* ensure ANIM2D and ANIM3D structs same size */
+  if (iSizeAnim2D != iSizeAnim3D)
+    Fatal("anim_Init: ANIM2D and ANIM3D structs not same size in anim.h!");
 
-	/* init globals */
-	g_animGlobals.psAnimList    = NULL;
-	g_animGlobals.uwCurObj      = 0;
-	g_animGlobals.uwCurState    = 0;
-	g_animGlobals.pGetShapeFunc = pGetShapeFunc;
+  /* init globals */
+  g_animGlobals.psAnimList = NULL;
+  g_animGlobals.uwCurObj = 0;
+  g_animGlobals.uwCurState = 0;
+  g_animGlobals.pGetShapeFunc = pGetShapeFunc;
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-void
-anim_ReleaseAnim( BASEANIM *psAnim )
+void anim_ReleaseAnim(BASEANIM* psAnim)
 {
   // remove the anim from the list
-	LIST_REMOVE(g_animGlobals.psAnimList, psAnim, BASEANIM);
+  LIST_REMOVE(g_animGlobals.psAnimList, psAnim, BASEANIM);
 
-	/* free anim scripts */
-	FREE( psAnim->psStates );
+  /* free anim scripts */
+  FREE(psAnim->psStates);
 
-	/* free anim shape */
-	if ( psAnim->animType == ANIM_3D_FRAMES ||
-		 psAnim->animType == ANIM_3D_TRANS     )
-	{
-		ANIM3D* psAnim3D = (ANIM3D*)psAnim;
-		FREE( psAnim3D->apFrame );
-	}
+  /* free anim shape */
+  if (psAnim->animType == ANIM_3D_FRAMES || psAnim->animType == ANIM_3D_TRANS)
+  {
+    ANIM3D* psAnim3D = (ANIM3D*)psAnim;
+    FREE(psAnim3D->apFrame);
+  }
 
-	FREE(psAnim);
+  FREE(psAnim);
 }
 
-/***************************************************************************/
-
-BOOL
-anim_Shutdown( void )
+BOOL anim_Shutdown(void)
 {
   if (g_animGlobals.psAnimList != NULL)
-	{
-		DBPRINTF(("anim_Shutdown: warning anims still allocated"));
-	}
+    DebugTrace("anim_Shutdown: warning anims still allocated\n");
 
-	/* empty anim list */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
-	while ( psAnim != NULL )
-	{
-		BASEANIM* psAnimTmp = psAnim->psNext;
-		anim_ReleaseAnim( psAnim );
-		psAnim = psAnimTmp;
-	}
+  /* empty anim list */
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
+  while (psAnim != NULL)
+  {
+    BASEANIM* psAnimTmp = psAnim->psNext;
+    anim_ReleaseAnim(psAnim);
+    psAnim = psAnimTmp;
+  }
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-static void
-anim_InitBaseMembers( BASEANIM * psAnim, UWORD uwStates, UWORD uwFrameRate,
-						UWORD uwObj, UBYTE ubType, UWORD uwID )
+static void anim_InitBaseMembers(BASEANIM* psAnim, const UWORD uwStates, const UWORD uwFrameRate, const UWORD uwObj,
+                                 const UBYTE ubType, const UWORD uwID)
 {
-	psAnim->uwStates    = uwStates;
-	psAnim->uwFrameRate = uwFrameRate;
-	psAnim->uwObj       = uwObj;
-	psAnim->ubType      = ubType;
-	psAnim->uwID        = uwID;
-	psAnim->uwAnimTime  = (UWORD) (uwStates*1000 / psAnim->uwFrameRate);
+  psAnim->uwStates = uwStates;
+  psAnim->uwFrameRate = uwFrameRate;
+  psAnim->uwObj = uwObj;
+  psAnim->ubType = ubType;
+  psAnim->uwID = uwID;
+  psAnim->uwAnimTime = (UWORD)(uwStates * 1000 / psAnim->uwFrameRate);
 
-	/* allocate frames */
-	psAnim->psStates = MALLOC( uwObj*psAnim->uwStates*sizeof(ANIM_STATE) );
+  /* allocate frames */
+  psAnim->psStates = MALLOC(uwObj * psAnim->uwStates * sizeof(ANIM_STATE));
 }
 
-/***************************************************************************/
-
-BOOL
-anim_Create3D( char szPieFileName[], UWORD uwStates,
-				UWORD uwFrameRate, UWORD uwObj, UBYTE ubType, UWORD uwID )
+BOOL anim_Create3D(char szPieFileName[], const UWORD uwStates, const UWORD uwFrameRate, const UWORD uwObj, const UBYTE ubType,
+                   const UWORD uwID)
 {
-	ANIM3D		*psAnim3D;
+  ANIM3D* psAnim3D;
 
   /* allocate anim */
-	if ( (psAnim3D = MALLOC(sizeof(ANIM3D))) == NULL )
-	{
-		return FALSE;
-	}
+  if ((psAnim3D = MALLOC(sizeof(ANIM3D))) == NULL)
+    return FALSE;
 
-	/* get local pointer to shape */
-	psAnim3D->psFrames = (g_animGlobals.pGetShapeFunc) (szPieFileName);
+  /* get local pointer to shape */
+  psAnim3D->psFrames = (g_animGlobals.pGetShapeFunc)(szPieFileName);
 
-	/* count frames in imd */
-	iIMDShape* psFrames = psAnim3D->psFrames;
-	UWORD uwFrames = 0;
-	while ( psFrames != NULL )
-	{
-		uwFrames++;
-		psFrames = psFrames->next;
-	}
+  /* count frames in imd */
+  iIMDShape* psFrames = psAnim3D->psFrames;
+  UWORD uwFrames = 0;
+  while (psFrames != NULL)
+  {
+    uwFrames++;
+    psFrames = psFrames->next;
+  }
 
-	/* check frame count matches script */
-	if ( ubType == ANIM_3D_TRANS && uwObj != uwFrames )
-	{
-		DBERROR( ("anim_Create3D: frames in pie %s != script objects %i\n",
-					szPieFileName, uwObj ) );
-		return FALSE;
-	}
+  /* check frame count matches script */
+  if (ubType == ANIM_3D_TRANS && uwObj != uwFrames)
+  {
+    Fatal("anim_Create3D: frames in pie %s != script objects %i\n", szPieFileName, uwObj);
+    return FALSE;
+  }
 
-	/* get pointers to individual frames */
-	psAnim3D->apFrame = MALLOC( uwFrames*sizeof(iIMDShape *) );
-	psFrames = psAnim3D->psFrames;
-	for ( UWORD i = 0; i<uwFrames; i++ )
-	{
-		psAnim3D->apFrame[i] = psFrames;
-		psFrames = psFrames->next;
-	}
+  /* get pointers to individual frames */
+  psAnim3D->apFrame = MALLOC(uwFrames * sizeof(iIMDShape*));
+  psFrames = psAnim3D->psFrames;
+  for (UWORD i = 0; i < uwFrames; i++)
+  {
+    psAnim3D->apFrame[i] = psFrames;
+    psFrames = psFrames->next;
+  }
 
-	/* init members */
-	psAnim3D->animType = ubType;
-	anim_InitBaseMembers( (BASEANIM * ) psAnim3D, uwStates,
-							uwFrameRate, uwObj, ubType, uwID );
+  /* init members */
+  psAnim3D->animType = ubType;
+  anim_InitBaseMembers((BASEANIM*)psAnim3D, uwStates, uwFrameRate, uwObj, ubType, uwID);
 
-	/* add to head of list */
-	psAnim3D->psNext = g_animGlobals.psAnimList;
-	g_animGlobals.psAnimList = (BASEANIM * ) psAnim3D;
+  /* add to head of list */
+  psAnim3D->psNext = g_animGlobals.psAnimList;
+  g_animGlobals.psAnimList = (BASEANIM*)psAnim3D;
 
-	/* update globals */
-	g_animGlobals.uwCurObj = 0;
+  /* update globals */
+  g_animGlobals.uwCurObj = 0;
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-void
-anim_BeginScript( void )
+void anim_BeginScript(void)
 {
-	/* update globals */
-	g_animGlobals.uwCurState = 0;
+  /* update globals */
+  g_animGlobals.uwCurState = 0;
 }
 
-/***************************************************************************/
-
-BOOL
-anim_EndScript( void )
+BOOL anim_EndScript(void)
 {
   /* get pointer to current anim */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
 
-	if ( g_animGlobals.uwCurState != psAnim->uwStates )
-	{
-		DBERROR( ("anim_End3D: states in current anim not consistent with header\n") );
-		return FALSE;
-	}
+  if (g_animGlobals.uwCurState != psAnim->uwStates)
+  {
+    Fatal("anim_End3D: states in current anim not consistent with header\n");
+    return FALSE;
+  }
 
-	/* update globals */
-	g_animGlobals.uwCurObj++;
+  /* update globals */
+  g_animGlobals.uwCurObj++;
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-BOOL
-anim_AddFrameToAnim( int iFrame, VECTOR3D vecPos, VECTOR3D vecRot,
-						VECTOR3D vecScale )
+BOOL anim_AddFrameToAnim(const int iFrame, const VECTOR3D vecPos, const VECTOR3D vecRot, const VECTOR3D vecScale)
 {
   /* get pointer to current anim */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
 
-	/* check current anim valid */
-	ASSERT( (psAnim != NULL, "anim_AddFrameToAnim: NULL current anim\n") );
+  /* check current anim valid */
+  ASSERT_TEXT(psAnim != NULL, "anim_AddFrameToAnim: NULL current anim\n");
 
-	/* check frame number in range */
-	ASSERT( (iFrame<psAnim->uwStates,
-			"anim_AddFrameToAnim: frame number %i > %i frames in imd\n",
-			iFrame, psAnim->uwObj) );
+  /* check frame number in range */
+  ASSERT_TEXT(iFrame<psAnim->uwStates, "anim_AddFrameToAnim: frame number %i > %i frames in imd\n", iFrame, psAnim->uwObj);
 
-	/* get state */
-	UWORD uwState = (g_animGlobals.uwCurObj * psAnim->uwStates) + g_animGlobals.uwCurState;
-	ANIM_STATE* psState = &psAnim->psStates[uwState];
+  /* get state */
+  UWORD uwState = (g_animGlobals.uwCurObj * psAnim->uwStates) + g_animGlobals.uwCurState;
+  ANIM_STATE* psState = &psAnim->psStates[uwState];
 
-	/* set state pointer */
-	psState->uwFrame = (UWORD) iFrame;
+  /* set state pointer */
+  psState->uwFrame = (UWORD)iFrame;
 
-	psState->vecPos.x = vecPos.x;
-	psState->vecPos.y = vecPos.y;
-	psState->vecPos.z = vecPos.z;
+  psState->vecPos.x = vecPos.x;
+  psState->vecPos.y = vecPos.y;
+  psState->vecPos.z = vecPos.z;
 
-	/* max anims right-handed; Necromancer anims left */
-	psState->vecAngle.x  = vecRot.x;
-	psState->vecAngle.y  = vecRot.y;
-	psState->vecAngle.z  = vecRot.z;
+  /* max anims right-handed; Necromancer anims left */
+  psState->vecAngle.x = vecRot.x;
+  psState->vecAngle.y = vecRot.y;
+  psState->vecAngle.z = vecRot.z;
 
-	psState->vecScale.x  = vecScale.x;
-	psState->vecScale.y  = vecScale.y;
-	psState->vecScale.z  = vecScale.z;
+  psState->vecScale.x = vecScale.x;
+  psState->vecScale.y = vecScale.y;
+  psState->vecScale.z = vecScale.z;
 
-	/* update globals */
-	g_animGlobals.uwCurState++;
+  /* update globals */
+  g_animGlobals.uwCurState++;
 
-	return TRUE;
+  return TRUE;
 }
 
-/***************************************************************************/
-
-BASEANIM *
-anim_GetAnim( UWORD uwAnimID )
+BASEANIM* anim_GetAnim(const UWORD uwAnimID)
 {
   /* find matching anim id in list */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
-	while( psAnim != NULL && psAnim->uwID != uwAnimID )
-	{
-		psAnim = psAnim->psNext;
-	}
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
+  while (psAnim != NULL && psAnim->uwID != uwAnimID)
+    psAnim = psAnim->psNext;
 
-	return psAnim;
+  return psAnim;
 }
 
-/***************************************************************************/
-
-void
-anim_SetVals( char szFileName[], UWORD uwAnimID )
+void anim_SetVals(char szFileName[], const UWORD uwAnimID)
 {
-	/* get track pointer from resource */
-	BASEANIM	*psAnim = resGetData( "ANI", szFileName );
+  /* get track pointer from resource */
+  BASEANIM* psAnim = resGetData("ANI", szFileName);
 
-	if ( psAnim == NULL )
-	{
-		DBERROR( ("anim_SetVals: can't find anim %s\n", szFileName) );
-	}
+  if (psAnim == NULL)
+    Fatal("anim_SetVals: can't find anim %s\n", szFileName);
 
-	/* set anim vals */
-	psAnim->uwID = uwAnimID;
-	strcpy( psAnim->szFileName, szFileName );
+  /* set anim vals */
+  psAnim->uwID = uwAnimID;
+  strcpy(psAnim->szFileName, szFileName);
 }
 
-/***************************************************************************/
 #ifdef _WIN32
 // the playstation version uses sscanf's ... see animload.c
-BASEANIM *
-anim_LoadFromBuffer( UBYTE *pBuffer, UDWORD size )
+BASEANIM* anim_LoadFromBuffer(UBYTE* pBuffer, const UDWORD size)
 {
-	if ( ParseResourceFile( pBuffer, size ) == FALSE )
-	{
-		DBERROR( ("anim_LoadFromBuffer: couldn't parse file\n") );
-		return NULL;
-	}
+  if (ParseResourceFile(pBuffer, size) == FALSE)
+  {
+    Fatal("anim_LoadFromBuffer: couldn't parse file\n");
+    return NULL;
+  }
 
-	/* loaded anim is at head of list */
-	return g_animGlobals.psAnimList;
+  /* loaded anim is at head of list */
+  return g_animGlobals.psAnimList;
 }
 #endif
-/***************************************************************************/
 
-UWORD
-anim_GetAnimID( char *szName )
+UWORD anim_GetAnimID(const char* szName)
 {
 #ifdef PSX
 		DBERROR( ("anim_GetAnimID: Not on PDC\n") );
 		return NO_ANIM;
 #else
-  char		*cPos = strstr( szName, ".ani" );
+  char* cPos = strstr(szName, ".ani");
 
-	if ( cPos == NULL )
-	{
-		DBERROR( ("anim_GetAnimID: %s isn't .ani file\n") );
-		return NO_ANIM;
-	}
+  if (cPos == NULL)
+  {
+    Fatal("anim_GetAnimID: %s isn't .ani file\n");
+    return NO_ANIM;
+  }
 
-	/* find matching anim string in list */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
-	while( psAnim != NULL &&
-			_stricmp( psAnim->szFileName, szName ) != 0 )
-	{
-		psAnim = psAnim->psNext;
-	}
+  /* find matching anim string in list */
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
+  while (psAnim != NULL && _stricmp(psAnim->szFileName, szName) != 0)
+    psAnim = psAnim->psNext;
 
-	if ( psAnim != NULL )
-	{
-		return psAnim->uwID;
-	}
-	else
-	{
-		return NO_ANIM;
-	}
+  if (psAnim != NULL)
+    return psAnim->uwID;
+  return NO_ANIM;
 #endif
 }
 
-/***************************************************************************/
-
-iIMDShape *
-anim_GetShapeFromID( UWORD uwID )
+iIMDShape* anim_GetShapeFromID(const UWORD uwID)
 {
   /* find matching anim id in list */
-	BASEANIM* psAnim = g_animGlobals.psAnimList;
-	while( psAnim != NULL && psAnim->uwID != uwID )
-	{
-		psAnim = psAnim->psNext;
-	}
+  BASEANIM* psAnim = g_animGlobals.psAnimList;
+  while (psAnim != NULL && psAnim->uwID != uwID)
+    psAnim = psAnim->psNext;
 
-	if ( psAnim == NULL )
-	{
-		return NULL;
-	}
-	else
-	{
-		ANIM3D* psAnim3D = (ANIM3D*)psAnim;
+  if (psAnim == NULL)
+    return NULL;
+  ANIM3D* psAnim3D = (ANIM3D*)psAnim;
 
-		ASSERT( (PTRVALID( psAnim3D, sizeof(ANIM3D)),
-				"anim_GetShapeFromID: invalid anim pointer\n" ) );
+  ASSERT_TEXT(PTRVALID( psAnim3D, sizeof(ANIM3D)), "anim_GetShapeFromID: invalid anim pointer\n");
 
-		return psAnim3D->psFrames;
-	}
+  return psAnim3D->psFrames;
 }
 
-/***************************************************************************/
-
-UWORD
-anim_GetFrame3D( ANIM3D *psAnim, UWORD uwObj, UDWORD udwGameTime,
-			UDWORD udwStartTime, UDWORD udwStartDelay,
-			VECTOR3D *psVecPos, VECTOR3D *psVecRot, VECTOR3D *psVecScale )
+UWORD anim_GetFrame3D(const ANIM3D* psAnim, const UWORD uwObj, const UDWORD udwGameTime, const UDWORD udwStartTime,
+                      const UDWORD udwStartDelay, VECTOR3D* psVecPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale)
 {
   /* calculate current anim frame */
-	DWORD dwTime = udwGameTime - udwStartTime - udwStartDelay;
+  DWORD dwTime = udwGameTime - udwStartTime - udwStartDelay;
 
-	/* return NULL if animation still delayed */
-	if ( dwTime < 0 )
-	{
-		return ANIM_DELAYED;
-	}
+  /* return NULL if animation still delayed */
+  if (dwTime < 0)
+    return ANIM_DELAYED;
 
-	UWORD uwFrame = (UWORD)((dwTime % psAnim->uwAnimTime) * psAnim->uwFrameRate / 1000);
+  UWORD uwFrame = (UWORD)((dwTime % psAnim->uwAnimTime) * psAnim->uwFrameRate / 1000);
 
-	/* check in range */
-	ASSERT( (uwFrame<psAnim->uwStates,
-			"anim_GetObjectFrame3D: error in animation calculation\n") );
+  /* check in range */
+  ASSERT_TEXT(uwFrame<psAnim->uwStates, "anim_GetObjectFrame3D: error in animation calculation\n");
 
-	/* find current state */
-	UWORD uwState = (uwObj * psAnim->uwStates) + uwFrame;
-	ANIM_STATE* psState = &psAnim->psStates[uwState];
+  /* find current state */
+  UWORD uwState = (uwObj * psAnim->uwStates) + uwFrame;
+  ANIM_STATE* psState = &psAnim->psStates[uwState];
 
-	psVecPos->x   = psState->vecPos.x / INT_SCALE;
-	psVecPos->y   = psState->vecPos.y / INT_SCALE;
-	psVecPos->z   = psState->vecPos.z / INT_SCALE;
+  psVecPos->x = psState->vecPos.x / INT_SCALE;
+  psVecPos->y = psState->vecPos.y / INT_SCALE;
+  psVecPos->z = psState->vecPos.z / INT_SCALE;
 
-	psVecRot->x   = psState->vecAngle.x * DEG_1 / INT_SCALE;
-	psVecRot->y   = psState->vecAngle.y * DEG_1 / INT_SCALE;
-	psVecRot->z   = psState->vecAngle.z * DEG_1 / INT_SCALE;
+  psVecRot->x = psState->vecAngle.x * DEG_1 / INT_SCALE;
+  psVecRot->y = psState->vecAngle.y * DEG_1 / INT_SCALE;
+  psVecRot->z = psState->vecAngle.z * DEG_1 / INT_SCALE;
 
-	psVecScale->x = psState->vecScale.x;
-	psVecScale->y = psState->vecScale.y;
-	psVecScale->z = psState->vecScale.z;
+  psVecScale->x = psState->vecScale.x;
+  psVecScale->y = psState->vecScale.y;
+  psVecScale->z = psState->vecScale.z;
 
-	if ( psAnim->ubType == ANIM_3D_TRANS )
-	{
-		return uwFrame;
-	}
-	else
-	{
-		return psAnim->psStates[uwState].uwFrame;
-	}
+  if (psAnim->ubType == ANIM_3D_TRANS)
+    return uwFrame;
+  return psAnim->psStates[uwState].uwFrame;
 }
-
-/***************************************************************************/
