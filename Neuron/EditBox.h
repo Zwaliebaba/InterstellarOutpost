@@ -47,8 +47,8 @@ extern BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit);
 /* Free the memory used by an edit box */
 extern void editBoxFree(W_EDITBOX* psWidget);
 
-/* Initialise an edit box widget */
-extern void editBoxInitialise(W_EDITBOX* psWidget);
+/* Initialize an edit box widget */
+extern void editBoxInitialize(W_EDITBOX* psWidget);
 
 /* Set the current string for the edit box */
 extern void editBoxSetString(W_EDITBOX* psWidget, STRING* pText);

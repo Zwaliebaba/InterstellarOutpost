@@ -87,8 +87,8 @@ extern BOOL scrvNewGroup(INTERP_VAL* psVal);
 // release a ST_GROUP variable
 extern void scrvReleaseGroup(const INTERP_VAL* psVal);
 
-// Initialise the script value module
-extern BOOL scrvInitialise(void);
+// Initialize the script value module
+extern BOOL scrvInitialize(void);
 
 // Shut down the script value module
 extern void scrvShutDown(void);

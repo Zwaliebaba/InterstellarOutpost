@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "WinMain.h"
 #include <direct.h>
-#include "Block.h"
 #include "Display.h"
 #include "GTime.h"
 #include "Init.h"
@@ -23,6 +22,7 @@
 #include "multiplay.h"
 #include "netplay.h"
 #include "pieBlitFunc.h"
+#include "pieClip.h"
 #include "pieMode.h"
 #include "piePalette.h"
 #include "pieState.h"
@@ -42,20 +42,12 @@
 UDWORD gameStatus = GS_TITLE_SCREEN;	// Start game in title mode.
 UDWORD lastStatus = GS_TITLE_SCREEN;
 //flag to indicate when initialisation is complete
-BOOL videoInitialised = FALSE;
-BOOL gameInitialised = FALSE;
-BOOL frontendInitialised = FALSE;
+BOOL videoInitialized = FALSE;
+BOOL gameInitialized = FALSE;
+BOOL frontendInitialized = FALSE;
 BOOL reInit = FALSE;
 BOOL bGlideFound = FALSE;
 BOOL bDisableLobby;
-
-// callback functions for message boxes and assert boxes
-DB_MBRETVAL fxMBCallback(const SBYTE* pBuffer)
-{
-  (void)pBuffer;
-
-  return DBR_USE_WINDOWS_MB;
-}
 
 int WINAPI WinMain(const HINSTANCE hInstance, const HINSTANCE hPrevInstance, const LPSTR lpCmdLine, const int nShowCmd)
 {
@@ -70,20 +62,12 @@ int WINAPI WinMain(const HINSTANCE hInstance, const HINSTANCE hPrevInstance, con
 
   // initialise all the command line states
   clStartWindowed = FALSE;
-  clIntroVideo = FALSE;
 
   war_SetDefaultStates();
 
   war_SetRendMode(REND_MODE_HAL);
 
 init://jump here from the end if re_initialising
-
-  // initialise memory stuff, moved out of frameinit by ajl. 
-  if (!memInitialise())
-    return FALSE;
-
-  if (!blkInitialise())
-    return FALSE;
 
   bDisableLobby = FALSE;
 
@@ -95,7 +79,7 @@ init://jump here from the end if re_initialising
   }
 
   // find out if the lobby stuff has been disabled
-  if (!bDisableLobby && !lobbyInitialise())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
+  if (!bDisableLobby && !lobbyInitialize())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
   reInit = FALSE;//just so we dont restart again
@@ -122,7 +106,7 @@ init://jump here from the end if re_initialising
     dispBitDepth = DISP_BITDEPTH;
   }
 
-  if (!frameInitialise(hInstance, "Warzone 2100", DISP_WIDTH,DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem, false))
+  if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH,DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem, false))
     return -1;
   if (!wdgLoadAllWDGCatalogs())
     return -1;
@@ -138,19 +122,19 @@ init://jump here from the end if re_initialising
   }
 
   //load palette
-  iColour* psPaletteBuffer = (iColour*)MALLOC(256 * sizeof(iColour) + 1);
+  iColour* psPaletteBuffer = (iColour*)malloc(256 * sizeof(iColour) + 1);
   if (psPaletteBuffer == NULL)
   {
     Fatal("Out of memory");
     return -1;
   }
-  if (!loadFileToBuffer("palette.bin", (UBYTE*)psPaletteBuffer, (256 * sizeof(iColour) + 1), (UDWORD*)&pSize))
+  if (!loadFileToBuffer("palette.bin", (UBYTE*)psPaletteBuffer, 256 * sizeof(iColour) + 1, (UDWORD*)&pSize))
   {
     Fatal("Couldn't load palette data");
     return -1;
   }
   pal_AddNewPalette(psPaletteBuffer);
-  FREE(psPaletteBuffer);
+  free(psPaletteBuffer);
 
   if (war_GetRendMode() == REND_MODE_GLIDE)
   {
@@ -173,7 +157,7 @@ init://jump here from the end if re_initialising
 
   BOOL quit = FALSE;
 
-  if (!systemInitialise())
+  if (!systemInitialize())
     return -1;
 
   //set all the pause states to false
@@ -187,10 +171,10 @@ init://jump here from the end if re_initialising
       case GS_TITLE_SCREEN:
         screen_RestartBackDrop();
 
-        if (!frontendInitialise("wrf\\frontend.wrf"))
+        if (!frontendInitialize("wrf\\frontend.wrf"))
           goto exit;
 
-        frontendInitialised = TRUE;
+        frontendInitialized = TRUE;
         frontendInitVars();
         //if intro required set up the video
         if (introVideoControl <= 1)
@@ -234,13 +218,13 @@ init://jump here from the end if re_initialising
         }
 
         //set a flag for the trigger/event system to indicate initialisation is complete
-        gameInitialised = TRUE;
+        gameInitialized = TRUE;
         screen_StopBackDrop();
         break;
       case GS_VIDEO_MODE:
         Fatal("Video_mode no longer valid");
         if (introVideoControl == 0)
-          videoInitialised = TRUE;
+          videoInitialized = TRUE;
         break;
 
       default:
@@ -294,7 +278,7 @@ init://jump here from the end if re_initialising
 
       lastStatus = gameStatus;
 
-      if ((!paused) && (!quit))
+      if (!paused && !quit)
       {
         switch (gameStatus)
         {
@@ -441,7 +425,7 @@ init://jump here from the end if re_initialising
                 if (introVideoControl == 2)//finished playing intro video
                 {
                   gameStatus = GS_TITLE_SCREEN;
-                  if (videoInitialised)
+                  if (videoInitialized)
                     Restart = TRUE;
                   introVideoControl = 3;
                 }
@@ -467,7 +451,7 @@ init://jump here from the end if re_initialising
       case GS_TITLE_SCREEN:
         if (!frontendShutdown())
           goto exit;
-        frontendInitialised = FALSE;
+        frontendInitialized = FALSE;
         break;
 
       /*			case GS_SAVEGAMELOAD:
@@ -483,13 +467,13 @@ init://jump here from the end if re_initialising
           if (loopStatus != GAMECODE_LOADGAME)
             levReleaseAll();
         }
-        gameInitialised = FALSE;
+        gameInitialized = FALSE;
         break;
 
       case GS_VIDEO_MODE:
         Fatal("Video_mode no longer valid");
-        if (videoInitialised)
-          videoInitialised = FALSE;
+        if (videoInitialized)
+          videoInitialized = FALSE;
         break;
 
       default:

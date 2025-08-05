@@ -19,7 +19,7 @@ typedef enum CLEAR_MODE
 extern int32_t _iVPRIM_DIVTABLE[];
 
 extern BOOL pie_CheckForDX6(void);
-extern BOOL pie_Initialise(SDWORD mode);
+extern BOOL pie_Initialize(SDWORD mode);
 extern void pie_ShutDown(void);
 extern void pie_ScreenFlip(CLEAR_MODE ClearMode);
 extern void pie_Clear(UDWORD colour);

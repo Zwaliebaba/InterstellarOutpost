@@ -88,7 +88,7 @@ UDWORD selDroidSelection(const UDWORD player, const SELECTION_CLASS droidClass, 
   /* Send back the return value */
   sprintf(selInfo, strresGetString(psStringRes, STR_GAM_UNITSEL), retVal);
   addConsoleMessage(selInfo, RIGHT_JUSTIFY);
-  return (retVal);
+  return retVal;
 }
 
 // ---------------------------------------------------------------------
@@ -114,7 +114,7 @@ UDWORD selSelectAllUnits(UDWORD player, const BOOL bOnScreen)
     }
   }
 
-  return (count);
+  return count;
 }
 
 // ---------------------------------------------------------------------
@@ -134,8 +134,7 @@ UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, const BOOL 
     {
       /* Get the propulsion type */
       PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-      ASSERT_TEXT(PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "moveUpdateUnit: invalid propulsion stats pointer");
-      /* Same as that asked for - don't want Transporters*/
+            /* Same as that asked for - don't want Transporters*/
       if (psPropStats->propulsionType == propType AND psDroid->droidType != DROID_TRANSPORTER)
       {
         psDroid->selected = TRUE;
@@ -144,7 +143,7 @@ UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, const BOOL 
     }
   }
 
-  return (selNumSelected(player));
+  return selNumSelected(player);
 }
 
 // ---------------------------------------------------------------------
@@ -174,7 +173,7 @@ UDWORD selSelectAllCombat(UDWORD player, const BOOL bOnScreen)
       }
     }
   }
-  return (count);
+  return count;
 }
 
 // ---------------------------------------------------------------------
@@ -206,7 +205,7 @@ UDWORD selSelectAllDamaged(UDWORD player, const BOOL bOnScreen)
       }
     }
   }
-  return (count);
+  return count;
 }
 
 // ---------------------------------------------------------------------
@@ -223,7 +222,7 @@ UDWORD selDroidDeselect(UDWORD player)
     //			psDroid->selected = FALSE;
     DeSelectDroid(psDroid);
   }
-  return (count);
+  return count;
 }
 
 // ---------------------------------------------------------------------
@@ -238,7 +237,7 @@ UDWORD selNumSelected(UDWORD player)
     if (psDroid->selected)
       count++;
   }
-  return (count);
+  return count;
 }
 
 // ---------------------------------------------------------------------
@@ -255,7 +254,7 @@ UDWORD selSelectAllSame(UDWORD player, const BOOL bOnScreen)
     if (psDroid->selected)
       count += selNameSelect(psDroid->aName, player, bOnScreen);
   }
-  return (selNumSelected(player));
+  return selNumSelected(player);
 #else
 	return 0;
 #endif
@@ -285,8 +284,8 @@ UDWORD selNameSelect(const STRING* droidName, UDWORD player, const BOOL bOnScree
     }
   }
   if (count)
-    return (count + 1);
-  return (count);
+    return count + 1;
+  return count;
 #else
 	return 0;
 #endif
@@ -506,11 +505,11 @@ BOOL droidIsCommanderNum(DROID* psDroid, const SDWORD n)
   SDWORD numLess = 0;
   for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if ((psCurr->droidType == DROID_COMMAND) && (psCurr->id < psDroid->id))
+    if (psCurr->droidType == DROID_COMMAND && psCurr->id < psDroid->id)
       numLess += 1;
   }
 
-  if (numLess == (n - 1))
+  if (numLess == n - 1)
     return TRUE;
 
   return FALSE;

@@ -15,8 +15,8 @@ typedef enum _formation_type
   FT_COLUMN,
 } FORMATION_TYPE;
 
-// Initialise the formation system
-extern BOOL formationInitialise(void);
+// Initialize the formation system
+extern BOOL formationInitialize(void);
 
 // Shutdown the formation system
 extern void formationShutDown(void);

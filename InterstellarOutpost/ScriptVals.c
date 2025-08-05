@@ -23,8 +23,8 @@ static SCRV_STORE* psContextStore = NULL;
 #define MAX_BASEPOINTER		200
 static INTERP_VAL* asBasePointers[MAX_BASEPOINTER];
 
-// Initialise the script value module
-BOOL scrvInitialise(void)
+// Initialize the script value module
+BOOL scrvInitialize(void)
 {
   psContextStore = NULL;
   memset(asBasePointers, 0, sizeof(asBasePointers));
@@ -40,8 +40,8 @@ void scrvShutDown(void)
     SCRV_STORE* psCurr = psContextStore;
     psContextStore = psContextStore->psNext;
 
-    FREE(psCurr->pIDString);
-    FREE(psCurr);
+    free(psCurr->pIDString);
+    free(psCurr);
   }
 }
 
@@ -53,8 +53,8 @@ void scrvReset(void)
     SCRV_STORE* psCurr = psContextStore;
     psContextStore = psContextStore->psNext;
 
-    FREE(psCurr->pIDString);
-    FREE(psCurr);
+    free(psCurr->pIDString);
+    free(psCurr);
   }
 
   psContextStore = NULL;
@@ -64,13 +64,13 @@ void scrvReset(void)
 // Add a new context to the list
 BOOL scrvAddContext(const STRING* pID, SCRIPT_CONTEXT* psContext, const SCRV_TYPE type)
 {
-  SCRV_STORE* psNew = MALLOC(sizeof(SCRV_STORE));
+  SCRV_STORE* psNew = malloc(sizeof(SCRV_STORE));
   if (!psNew)
   {
     Fatal("scrvAddContext: Out of memory");
     return FALSE;
   }
-  psNew->pIDString = MALLOC(strlen(pID) + 1);
+  psNew->pIDString = malloc(strlen(pID) + 1);
   if (!psNew->pIDString)
   {
     Fatal("scrvAddContext: Out of memory");

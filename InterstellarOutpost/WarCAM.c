@@ -157,7 +157,7 @@ void CancelWarCam(void)
 {
   if (trackingCamera.target->type == OBJ_DROID)
   {
-    if (bTrackingTransporter && (((DROID*)trackingCamera.target)->droidType == DROID_TRANSPORTER))
+    if (bTrackingTransporter && ((DROID*)trackingCamera.target)->droidType == DROID_TRANSPORTER)
       return;
   }
 
@@ -172,10 +172,10 @@ BOOL processWarCam(void)
 
   /* Get out if the camera isn't active */
   if (trackingCamera.status == CAM_INACTIVE)
-    return (TRUE);
+    return TRUE;
 
   /* Calculate fraction of a second for last game frame */
-  fraction = (MAKEFRACT(frameTime2) / MAKEFRACT(GAME_TICKS_PER_SEC));
+  fraction = MAKEFRACT(frameTime2) / MAKEFRACT(GAME_TICKS_PER_SEC);
 
   /* Ensure that the camera only ever flips state within this routine! */
   switch (trackingCamera.status)
@@ -224,7 +224,7 @@ BOOL processWarCam(void)
       break;
     case CAM_RESET:
       /* Reset camera to pre-droid tracking status */
-      if ((trackingCamera.target == NULL) || (trackingCamera.target->type != OBJ_TARGET))
+      if (trackingCamera.target == NULL || trackingCamera.target->type != OBJ_TARGET)
         camSwitchOff();
       /* Switch to inactive mode */
       trackingCamera.status = CAM_INACTIVE;
@@ -300,13 +300,13 @@ BASE_OBJECT* camFindDroidTarget(void)
 #endif
     {
       /* Return the first one found */
-      return ((BASE_OBJECT*)psDroid);
+      return (BASE_OBJECT*)psDroid;
     }
   }
 
   //printf("camFindUnitTarget : NOT FOUND\n");
   /* We didn't find one */
-  return (NULL);
+  return NULL;
 }
 
 /* Attempts to find the target for the camera to track */
@@ -320,14 +320,14 @@ BASE_OBJECT* camFindTarget(void)
   {
     setUpRadarTarget(radarX, radarY);
     bRadarTrackingRequested = FALSE;
-    return (&radarTarget);
+    return &radarTarget;
   }
 
   return camFindDroidTarget();
 }
 
 //-----------------------------------------------------------------------------------
-UDWORD getTestAngle(void) { return (testAngle); }
+UDWORD getTestAngle(void) { return testAngle; }
 //-----------------------------------------------------------------------------------
 void updateTestAngle(void)
 {
@@ -428,7 +428,7 @@ void updateCameraAcceleration(const UBYTE update)
   UDWORD multiAngle;
   //SDWORD	pitch;
 
-  SDWORD angle = abs(((g_player.r.x / 182) % 90));
+  SDWORD angle = abs(g_player.r.x / 182 % 90);
   angle = 90 - angle;
 
   BOOL bFlying = FALSE;
@@ -457,13 +457,13 @@ void updateCameraAcceleration(const UBYTE update)
         multiAngle = getAverageTrackAngle(TRUE);
       else
         multiAngle = getGroupAverageTrackAngle(trackingCamera.target->group,TRUE);
-      xBehind = ((camDroidYOffset * SIN(DEG(multiAngle))) >> FP12_SHIFT);
-      yBehind = ((camDroidXOffset * COS(DEG(multiAngle))) >> FP12_SHIFT);
+      xBehind = (camDroidYOffset * SIN(DEG(multiAngle))) >> FP12_SHIFT;
+      yBehind = (camDroidXOffset * COS(DEG(multiAngle))) >> FP12_SHIFT;
     }
     else
     {
-      xBehind = ((camDroidYOffset * SIN(DEG(trackingCamera.target->direction))) >> FP12_SHIFT);
-      yBehind = ((camDroidXOffset * COS(DEG(trackingCamera.target->direction))) >> FP12_SHIFT);
+      xBehind = (camDroidYOffset * SIN(DEG(trackingCamera.target->direction))) >> FP12_SHIFT;
+      yBehind = (camDroidXOffset * COS(DEG(trackingCamera.target->direction))) >> FP12_SHIFT;
     }
   }
   else
@@ -503,46 +503,46 @@ void updateCameraAcceleration(const UBYTE update)
   if (update & X_UPDATE)
   {
     /* Need to update acceleration along x axis */
-    realPos = xConcern - (CAM_X_SHIFT) - xBehind;
+    realPos = xConcern - CAM_X_SHIFT - xBehind;
     separation = (FRACT)(realPos - trackingCamera.position.x);
     if (!bFlying)
     {
-      trackingCamera.acceleration.x = (accelConstant * separation - velocityConstant * (FRACT)trackingCamera.velocity.x);
+      trackingCamera.acceleration.x = accelConstant * separation - velocityConstant * (FRACT)trackingCamera.velocity.x;
     }
     else
     {
-      trackingCamera.acceleration.x = ((accelConstant * separation * 4) - (velocityConstant * 2 * (FRACT)trackingCamera.velocity.
-        x));
+      trackingCamera.acceleration.x = accelConstant * separation * 4 - velocityConstant * 2 * (FRACT)trackingCamera.velocity.
+        x;
     }
   }
 
   if (update & Y_UPDATE)
   {
     /* Need to update acceleration along y axis */
-    realPos = (yConcern);
+    realPos = yConcern;
     separation = (FRACT)(realPos - trackingCamera.position.y);
     if (bFlying)
       separation = separation / 2;
 
     if (!bFlying)
     {
-      trackingCamera.acceleration.y = ((accelConstant) * separation - (velocityConstant) * trackingCamera.velocity.y);
+      trackingCamera.acceleration.y = accelConstant * separation - velocityConstant * trackingCamera.velocity.y;
     }
     else
     {
-      trackingCamera.acceleration.y = (((accelConstant) * separation * 4) - ((velocityConstant) * 2 * trackingCamera.velocity.y));
+      trackingCamera.acceleration.y = accelConstant * separation * 4 - velocityConstant * 2 * trackingCamera.velocity.y;
     }
   }
 
   if (update & Z_UPDATE)
   {
     /* Need to update acceleration along z axis */
-    realPos = zConcern - (CAM_Z_SHIFT) - yBehind;
+    realPos = zConcern - CAM_Z_SHIFT - yBehind;
     separation = (FRACT)(realPos - trackingCamera.position.z);
-    if (!bFlying) { trackingCamera.acceleration.z = (accelConstant * separation - velocityConstant * trackingCamera.velocity.z); }
+    if (!bFlying) { trackingCamera.acceleration.z = accelConstant * separation - velocityConstant * trackingCamera.velocity.z; }
     else
     {
-      trackingCamera.acceleration.z = ((accelConstant * separation * 4) - (velocityConstant * 2 * trackingCamera.velocity.z));
+      trackingCamera.acceleration.z = accelConstant * separation * 4 - velocityConstant * 2 * trackingCamera.velocity.z;
     }
   }
 }
@@ -560,16 +560,16 @@ void updateCameraVelocity(const UBYTE update)
     I've left them in for clarity for now */
 
   //	frameTime = gameTime - trackingCamera.lastUpdate;
-  fraction = (MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC);
+  fraction = MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC;
 
   if (update & X_UPDATE)
-    trackingCamera.velocity.x += (trackingCamera.acceleration.x * fraction);
+    trackingCamera.velocity.x += trackingCamera.acceleration.x * fraction;
 
   if (update & Y_UPDATE)
-    trackingCamera.velocity.y += (trackingCamera.acceleration.y * fraction);
+    trackingCamera.velocity.y += trackingCamera.acceleration.y * fraction;
 
   if (update & Z_UPDATE)
-    trackingCamera.velocity.z += (trackingCamera.acceleration.z * fraction);
+    trackingCamera.velocity.z += trackingCamera.acceleration.z * fraction;
 }
 
 //-----------------------------------------------------------------------------------
@@ -589,12 +589,12 @@ void updateCameraPosition(const UBYTE update)
   }
   /* See above */
   //	frameTime = gameTime - trackingCamera.lastUpdate;
-  fraction = (MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC);
+  fraction = MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC;
 
   if (update & X_UPDATE)
   {
     /* Need to update position along x axis */
-    trackingCamera.position.x += (trackingCamera.velocity.x * fraction);
+    trackingCamera.position.x += trackingCamera.velocity.x * fraction;
   }
 
   if (update & Y_UPDATE)
@@ -604,7 +604,7 @@ void updateCameraPosition(const UBYTE update)
     /* Need to update position along y axis */
     //		if(!bFlying)
     //		{
-    trackingCamera.position.y += (trackingCamera.velocity.y * fraction);
+    trackingCamera.position.y += trackingCamera.velocity.y * fraction;
     //		}
     //		else
     //		{
@@ -616,7 +616,7 @@ void updateCameraPosition(const UBYTE update)
   if (update & Z_UPDATE)
   {
     /* Need to update position along z axis */
-    trackingCamera.position.z += (trackingCamera.velocity.z * fraction);
+    trackingCamera.position.z += trackingCamera.velocity.z * fraction;
   }
 }
 
@@ -668,14 +668,14 @@ void updateCameraRotationAcceleration(const UBYTE update)
 
     /* Which way are we facing? */
     worldAngle = trackingCamera.rotation.y;
-    separation = (FRACT)((yConcern - worldAngle));
+    separation = (FRACT)(yConcern - worldAngle);
     if (separation < DEG(-180))
       separation += DEG(360);
     else if (separation > DEG(180))
       separation -= DEG(360);
 
     /* Make new acceleration */
-    trackingCamera.rotAccel.y = (rotAccelConstant * separation - rotVelocityConstant * trackingCamera.rotVel.y);
+    trackingCamera.rotAccel.y = rotAccelConstant * separation - rotVelocityConstant * trackingCamera.rotVel.y;
   }
 
   if (update & X_UPDATE)
@@ -685,9 +685,9 @@ void updateCameraRotationAcceleration(const UBYTE update)
       psDroid = (DROID*)trackingCamera.target;
       getTrackingConcerns(&xPos, &yPos, &zPos);
       if (trackingCamera.target->selected)
-        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getAverageTrackAngle(TRUE) + 180) % 360), &pitch);
+        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - (getAverageTrackAngle(TRUE) + 180) % 360, &pitch);
       else
-        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - ((getGroupAverageTrackAngle(trackingCamera.target->group,TRUE) + 180) % 360),
+        getBestPitchToEdgeOfGrid(xPos, zPos, 360 - (getGroupAverageTrackAngle(trackingCamera.target->group,TRUE) + 180) % 360,
                                  &pitch);
       if (pitch < 14)
         pitch = 14;
@@ -707,7 +707,7 @@ void updateCameraRotationAcceleration(const UBYTE update)
     while (trackingCamera.rotation.x < 0)
       trackingCamera.rotation.x += DEG(360);
     worldAngle = trackingCamera.rotation.x;
-    separation = (FRACT)((xConcern - worldAngle));
+    separation = (FRACT)(xConcern - worldAngle);
 
     MODFRACT(separation, DEG(360));
 
@@ -719,7 +719,7 @@ void updateCameraRotationAcceleration(const UBYTE update)
     /* Make new acceleration */
     trackingCamera.rotAccel.x =
       /* Make this really slow */
-      ((rotAccelConstant) * separation - rotVelocityConstant * (FRACT)trackingCamera.rotVel.x);
+      rotAccelConstant * separation - rotVelocityConstant * (FRACT)trackingCamera.rotVel.x;
   }
 
   /* This looks a bit arse - looks like a flight sim */
@@ -732,7 +732,7 @@ void updateCameraRotationAcceleration(const UBYTE update)
     while (trackingCamera.rotation.z < 0)
       trackingCamera.rotation.z += DEG(360);
     worldAngle = trackingCamera.rotation.z;
-    separation = (FRACT)((zConcern - worldAngle));
+    separation = (FRACT)(zConcern - worldAngle);
     if (separation < DEG(-180))
       separation += DEG(360);
     else if (separation > DEG(180))
@@ -741,7 +741,7 @@ void updateCameraRotationAcceleration(const UBYTE update)
     /* Make new acceleration */
     trackingCamera.rotAccel.z =
       /* Make this really slow */
-      ((rotAccelConstant / 1) * separation - rotVelocityConstant * (FRACT)trackingCamera.rotVel.z);
+      rotAccelConstant / 1 * separation - rotVelocityConstant * (FRACT)trackingCamera.rotVel.z;
   }
 }
 
@@ -754,14 +754,14 @@ void updateCameraRotationVelocity(const UBYTE update)
   FRACT fraction;
 
   //	frameTime = gameTime - trackingCamera.lastUpdate;
-  fraction = (MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC);
+  fraction = MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC;
 
   if (update & Y_UPDATE)
-    trackingCamera.rotVel.y += ((FRACT)trackingCamera.rotAccel.y * fraction);
+    trackingCamera.rotVel.y += (FRACT)trackingCamera.rotAccel.y * fraction;
   if (update & X_UPDATE)
-    trackingCamera.rotVel.x += ((FRACT)trackingCamera.rotAccel.x * fraction);
+    trackingCamera.rotVel.x += (FRACT)trackingCamera.rotAccel.x * fraction;
   if (update & Z_UPDATE)
-    trackingCamera.rotVel.z += ((FRACT)trackingCamera.rotAccel.z * fraction);
+    trackingCamera.rotVel.z += (FRACT)trackingCamera.rotAccel.z * fraction;
 }
 
 //-----------------------------------------------------------------------------------
@@ -772,26 +772,26 @@ void updateCameraRotationPosition(const UBYTE update)
   FRACT fraction;
 
   //	frameTime = gameTime - trackingCamera.lastUpdate;
-  fraction = (MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC);
+  fraction = MAKEFRACT(frameTime2) / (FRACT)GAME_TICKS_PER_SEC;
 
   if (update & Y_UPDATE)
-    trackingCamera.rotation.y += (trackingCamera.rotVel.y * fraction);
+    trackingCamera.rotation.y += trackingCamera.rotVel.y * fraction;
   if (update & X_UPDATE)
-    trackingCamera.rotation.x += (trackingCamera.rotVel.x * fraction);
+    trackingCamera.rotation.x += trackingCamera.rotVel.x * fraction;
   if (update & Z_UPDATE)
-    trackingCamera.rotation.z += (trackingCamera.rotVel.z * fraction);
+    trackingCamera.rotation.z += trackingCamera.rotVel.z * fraction;
 }
 
 BOOL nearEnough(void)
 {
   BOOL retVal = FALSE;
 
-  SDWORD xPos = g_player.p.x + (VISIBLE_XTILES * TILE_UNITS) / 2;
-  SDWORD yPos = g_player.p.z + (VISIBLE_YTILES * TILE_UNITS) / 2;
+  SDWORD xPos = g_player.p.x + VISIBLE_XTILES * TILE_UNITS / 2;
+  SDWORD yPos = g_player.p.z + VISIBLE_YTILES * TILE_UNITS / 2;
 
-  if ((abs(xPos - trackingCamera.target->x) <= 256) AND (abs(yPos - trackingCamera.target->y) <= 256))
+  if (abs(xPos - trackingCamera.target->x) <= 256 AND abs(yPos - trackingCamera.target->y) <= 256)
     retVal = TRUE;
-  return (retVal);
+  return retVal;
 }
 
 /* Updates the viewpoint according to the object being tracked */
@@ -803,7 +803,7 @@ BOOL camTrackCamera(void)
   if (trackingCamera.target->died)
   {
     setFindNewTarget();
-    return (FALSE);
+    return FALSE;
   }
 
   /*	Cancel tracking if it's no longer selected.
@@ -917,7 +917,7 @@ BOOL camTrackCamera(void)
         camToggleStatus();
     }
   }
-  return (TRUE);
+  return TRUE;
 }
 
 //-----------------------------------------------------------------------------------
@@ -1057,12 +1057,12 @@ void processLeaderSelection(void)
 DROID* getTrackingDroid(void)
 {
   if (!getWarCamStatus())
-    return (NULL);
+    return NULL;
   if (trackingCamera.status != CAM_TRACKING)
-    return (NULL);
+    return NULL;
   if (trackingCamera.target->type != OBJ_DROID)
-    return (NULL);
-  return ((DROID*)trackingCamera.target);
+    return NULL;
+  return (DROID*)trackingCamera.target;
 }
 
 //-----------------------------------------------------------------------------------
@@ -1073,7 +1073,7 @@ SDWORD getGroupAverageTrackAngle(const UDWORD groupNumber, const BOOL bCheckOnSc
   FRACT averageAngleFloat;
   SDWORD retVal;
 
-  /* Initialise all the stuff */
+  /* Initialize all the stuff */
   SDWORD droidCount = 0;
   SDWORD averageAngle = 0;
   /* Set totals to zero */
@@ -1098,13 +1098,13 @@ SDWORD getGroupAverageTrackAngle(const UDWORD groupNumber, const BOOL bCheckOnSc
   }
   if (droidCount)
   {
-    retVal = (averageAngle / droidCount);
+    retVal = averageAngle / droidCount;
     averageAngleFloat = RAD_TO_DEG(atan2(xTotal, yTotal));
   }
   else
     retVal = 0;
   presAvAngle = MAKEINT(averageAngleFloat);//retVal;
-  return (presAvAngle);
+  return presAvAngle;
 }
 
 //-----------------------------------------------------------------------------------
@@ -1115,7 +1115,7 @@ SDWORD getAverageTrackAngle(const BOOL bCheckOnScreen)
   FRACT averageAngleFloat;
   SDWORD retVal;
 
-  /* Initialise all the stuff */
+  /* Initialize all the stuff */
   SDWORD droidCount = 0;
   SDWORD averageAngle = 0;
   /* Set totals to zero */
@@ -1166,24 +1166,24 @@ SDWORD getAverageTrackAngle(const BOOL bCheckOnScreen)
   }
   if (droidCount)
   {
-    retVal = (averageAngle / droidCount);
+    retVal = averageAngle / droidCount;
     averageAngleFloat = (float)RAD_TO_DEG(atan2(xTotal, yTotal));
   }
   else
     retVal = 0;
   presAvAngle = MAKEINT(averageAngleFloat);//retVal;
-  return (presAvAngle);
+  return presAvAngle;
 }
 
 //-----------------------------------------------------------------------------------
-SDWORD getPresAngle(void) { return (presAvAngle); }
+SDWORD getPresAngle(void) { return presAvAngle; }
 //-----------------------------------------------------------------------------------
 
 #ifdef _WIN32
 //-----------------------------------------------------------------------------------
 UDWORD getNumDroidsSelected(void)
 {
-  return (selNumSelected(selectedPlayer));
+  return selNumSelected(selectedPlayer);
   /*
   DROID	*psDroid;
   UDWORD	count;
@@ -1320,9 +1320,9 @@ BOOL getWarCamStatus(void)
 {
   /* Is it switched off? */
   if (trackingCamera.status == CAM_INACTIVE)
-    return (FALSE);
+    return FALSE;
   /* Tracking is ON */
-  return (TRUE);
+  return TRUE;
 }
 
 //-----------------------------------------------------------------------------------
@@ -1365,7 +1365,7 @@ void setUpRadarTarget(const SDWORD x, const SDWORD y)
 {
   radarTarget.x = x;
   radarTarget.y = y;
-  if ((x < 0) OR (y < 0) OR (x > (SDWORD)((mapWidth - 1) * TILE_UNITS)) OR (y > (SDWORD)((mapHeight - 1) * TILE_UNITS)))
+  if (x < 0 OR y < 0 OR x > (SDWORD)((mapWidth - 1) * TILE_UNITS) OR y > (SDWORD)((mapHeight - 1) * TILE_UNITS))
     radarTarget.z = 128 * ELEVATION_SCALE;
   else
     radarTarget.z = map_Height(x, y);
@@ -1408,7 +1408,7 @@ BOOL getRadarTrackingStatus(void)
     else
       retVal = FALSE;
   }
-  return (retVal);
+  return retVal;
 }
 
 /* Displays a spinning MTV style logo in the top right of the screen */
@@ -1481,8 +1481,8 @@ UDWORD getPositionMagnitude(void)
   dif.x = abs(g_player.p.x - oldPosition.x);
   dif.y = abs(g_player.p.y - oldPosition.y);
   dif.z = abs(g_player.p.z - oldPosition.z);
-  UDWORD val = (dif.x * dif.x) + (dif.y * dif.y) + (dif.z * dif.z);
-  return (val);
+  UDWORD val = dif.x * dif.x + dif.y * dif.y + dif.z * dif.z;
+  return val;
 }
 
 /* Rteurns how far away we are from our goal in rotation */
@@ -1493,8 +1493,8 @@ UDWORD getRotationMagnitude(void)
   dif.x = abs(g_player.r.x - oldRotation.x);
   dif.y = abs(g_player.r.y - oldRotation.y);
   dif.z = abs(g_player.r.z - oldRotation.z);
-  UDWORD val = (dif.x * dif.x) + (dif.y * dif.y) + (dif.z * dif.z);
-  return (val);
+  UDWORD val = dif.x * dif.x + dif.y * dif.y + dif.z * dif.z;
+  return val;
 }
 
 void camInformOfRotation(iVector* rotation)

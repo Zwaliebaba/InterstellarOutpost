@@ -18,8 +18,8 @@
 // maximum length for a visiblity ray
 #define RAY_MAXLEN	0x7ffff
 
-/* Initialise the visibility rays */
-extern BOOL rayInitialise(void);
+/* Initialize the visibility rays */
+extern BOOL rayInitialize(void);
 
 /* The raycast intersection callback.
  * Return FALSE if no more points are required, TRUE otherwise

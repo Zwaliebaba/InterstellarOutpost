@@ -146,7 +146,7 @@ BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize)
 
   numFeatureStats = numCR((UBYTE*)pFeatureData, bufferSize);
 
-  asFeatureStats = (FEATURE_STATS*)MALLOC(sizeof(FEATURE_STATS) * numFeatureStats);
+  asFeatureStats = (FEATURE_STATS*)malloc(sizeof(FEATURE_STATS) * numFeatureStats);
 
   if (asFeatureStats == NULL)
   {
@@ -243,13 +243,13 @@ void featureStatsShutDown(void)
 
 	for(inc=0; inc < numFeatureStats; inc++, psFeature++)
 	{
-		FREE(psFeature->pName);
+		free(psFeature->pName);
 	}
 
 #endif
 
   if (numFeatureStats)
-    FREE(asFeatureStats);
+    free(asFeatureStats);
 }
 
 /* Deal with damage to a feature */
@@ -261,8 +261,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, const UDWORD weaponClass, 
   //(void)weaponClass;
   UNUSEDPARAMETER(weaponClass);
 
-  ASSERT_TEXT(PTRVALID(psFeature, sizeof(FEATURE)), "featureDamage: Invalid feature pointer");
-
+  
   DBP1("featureDamage(%d): body %d armour %d damage: %d\n", psFeature->id, psFeature->body, psFeature->psStats->armour, damage);
 
   //EMP cannons do not work on Features
@@ -311,8 +310,8 @@ void setFeatTileDraw(const FEATURE* psFeat)
 {
   FEATURE_STATS* psStats = psFeat->psStats;
 
-  UDWORD mapX = (psFeat->x >> TILE_SHIFT) - (psStats->baseWidth / 2);
-  UDWORD mapY = (psFeat->y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
+  UDWORD mapX = (psFeat->x >> TILE_SHIFT) - psStats->baseWidth / 2;
+  UDWORD mapY = (psFeat->y >> TILE_SHIFT) - psStats->baseBreadth / 2;
   if (!psStats->tileDraw)
   {
     for (UDWORD width = 0; width < psStats->baseWidth; width++)
@@ -359,7 +358,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, const UDWORD x, const UDWORD y, co
   UDWORD height = (foundationMin + foundationMax) / 2;
 
   // check you can reach an oil resource
-  if ((psStats->subType == FEAT_OIL_RESOURCE) && !gwZoneReachable(gwGetZone(startX, startY)))
+  if (psStats->subType == FEAT_OIL_RESOURCE && !gwZoneReachable(gwGetZone(startX, startY)))
     DebugTrace("Oil resource at (%d,%d) is unreachable", startX, startY);
 
   if (FromSave == TRUE)
@@ -369,8 +368,8 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, const UDWORD x, const UDWORD y, co
   }
   else
   {
-    psFeature->x = (UWORD)((x & (~TILE_MASK)) + psStats->baseWidth * TILE_UNITS / 2);
-    psFeature->y = (UWORD)((y & (~TILE_MASK)) + psStats->baseBreadth * TILE_UNITS / 2);
+    psFeature->x = (UWORD)((x & ~TILE_MASK) + psStats->baseWidth * TILE_UNITS / 2);
+    psFeature->y = (UWORD)((y & ~TILE_MASK) + psStats->baseBreadth * TILE_UNITS / 2);
   }
 
   /* Dump down the building wrecks at random angles - still looks shit though */
@@ -420,8 +419,8 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, const UDWORD x, const UDWORD y, co
 
   if (FromSave)
   {
-    mapX = (x >> TILE_SHIFT) - (psStats->baseWidth / 2);
-    mapY = (y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
+    mapX = (x >> TILE_SHIFT) - psStats->baseWidth / 2;
+    mapY = (y >> TILE_SHIFT) - psStats->baseBreadth / 2;
   }
   else
   {
@@ -455,9 +454,9 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, const UDWORD x, const UDWORD y, co
     {
       //check not outside of map - for load save game
 #ifdef _WIN32
-      ASSERT_TEXT((mapX+width) < mapWidth, "x coord bigger than map width - %s, id = %d", getName(psFeature->psStats->pName),
+      ASSERT_TEXT(mapX+width < mapWidth, "x coord bigger than map width - %s, id = %d", getName(psFeature->psStats->pName),
                   psFeature->id);
-      ASSERT_TEXT((mapY+breadth) < mapHeight, "y coord bigger than map height - %s, id = %d", getName(psFeature->psStats->pName),
+      ASSERT_TEXT(mapY+breadth < mapHeight, "y coord bigger than map height - %s, id = %d", getName(psFeature->psStats->pName),
                   psFeature->id);
 #endif
       psTile = mapTile(mapX + width, mapY + breadth);
@@ -481,7 +480,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, const UDWORD x, const UDWORD y, co
           SET_TILE_NOTBLOCKING(psTile);
       }
 
-      if ((!psStats->tileDraw) && (FromSave == FALSE))
+      if (!psStats->tileDraw && FromSave == FALSE)
       {
         psTile->height = (UBYTE)(height / ELEVATION_SCALE);
         // This sets the gourad shading to give 'as the artist drew it' levels
@@ -549,8 +548,7 @@ void removeFeature(FEATURE* psDel)
   //	UWORD		uwFlameCycles, uwFlameAnims, i;
   //	UDWORD		x, y, udwFlameDelay;
 
-  ASSERT_TEXT(PTRVALID(psDel, sizeof(FEATURE)), "removeFeature: invalid feature pointer\n");
-
+  
   if (psDel->died)
   {
     // feature has already been killed, quit
@@ -591,7 +589,7 @@ void removeFeature(FEATURE* psDel)
     intRefreshScreen();
   }
 
-  if ((psDel->psStats->subType == FEAT_GEN_ARTE) || (psDel->psStats->subType == FEAT_OIL_RESOURCE))
+  if (psDel->psStats->subType == FEAT_GEN_ARTE || psDel->psStats->subType == FEAT_OIL_RESOURCE)
   {
     // have to check all players cos if you cheat you'll get em.
     for (player = 0; player < MAX_PLAYERS; player++)
@@ -643,8 +641,7 @@ void destroyFeature(FEATURE* psDel)
   MAPTILE* psTile;
   UDWORD texture;
 
-  ASSERT_TEXT(PTRVALID(psDel, sizeof(FEATURE)), "destroyFeature: invalid feature pointer\n");
-
+  
   //---------------------------------------------------------------------------------------
   /* Only add if visible and damageable*/
   if (psDel->visible[selectedPlayer] AND psDel->psStats->damageable)
@@ -697,7 +694,7 @@ void destroyFeature(FEATURE* psDel)
               {
                 /* Clear feature bits */
                 SET_TILE_EMPTY(mapTile(mapX+width,mapY+breadth));
-                texture = (psTile->texture & (~TILE_NUMMASK));
+                texture = psTile->texture & ~TILE_NUMMASK;
                 texture |= DRIVE_OVER_RUBBLE_TILE;//getRubbleTileNum();
                 psTile->texture = (UWORD)texture;
               }
@@ -705,7 +702,7 @@ void destroyFeature(FEATURE* psDel)
               {
                 /* This remains a blocking tile */
                 SET_TILE_EMPTY(mapTile(mapX+width,mapY+breadth));
-                texture = (psTile->texture & (~TILE_NUMMASK));
+                texture = psTile->texture & ~TILE_NUMMASK;
                 texture |= NO_DRIVE_OVER_RUBBLE_TILE;//getRubbleTileNum();
                 psTile->texture = (UWORD)texture;
               }

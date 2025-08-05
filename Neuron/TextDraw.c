@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "TextDraw.h"
 #include "BitImage.h"
+#include "Dderror.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
 #include "pieBlitFunc.h"
@@ -24,17 +25,14 @@ extern UBYTE aTransTable4[256];//from rendfunc
 
 #define MAX_IVIS_FONTS	8
 
-typedef struct
+typedef struct IVIS_FONT
 {
   IMAGEFILE* FontFile;	// The image data that contains the font.
-  //	UWORD FontStartID;		// The image ID of character ASCII 33.
-  //	UWORD FontEndID;		// The image ID of last character in the font.
   int FontAbove;			// Max pixels above the base line.
   int FontBelow;			// Max pixels below the base line.
   int FontLineSize;		// Pixel spacing used for new lines.
   int FontSpaceSize;		// Pixel spacing used for spaces.
   SWORD FontColourIndex;	// The colour index to use.
-  //	BOOL	bGameFont;
   UWORD* AsciiTable;
 } IVIS_FONT;
 
@@ -62,8 +60,6 @@ void iV_ClearFonts(void)
 //
 int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, const int SpaceSize)
 {
-  int Height;
-
   assert(NumFonts < MAX_IVIS_FONTS-1);
 
   IVIS_FONT* Font = &iVFonts[NumFonts];
@@ -75,16 +71,13 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, const int Spa
   Font->FontAbove = 0;
   Font->FontBelow = 0;
 
-  // Initialise the font metrics.
+  // Initialize the font metrics.
   for (UWORD c = 0; c < 256; c++)
   {
     UWORD Index = AsciiTable[c];
     int Above = iV_GetImageYOffset(Font->FontFile, Index);
     int Below = Above + iV_GetImageHeight(Font->FontFile, Index);
-#ifdef PSX
-		Above += 2;
-#endif
-    Height = abs(Above) + abs(Below);
+    int Height = abs(Above) + abs(Below);
 
     if (Above < Font->FontAbove)
       Font->FontAbove = Above;
@@ -127,7 +120,7 @@ int iV_GetTextBelowBase(void)
   return Font->FontBelow;
 }
 
-int iV_GetTextWidth(const unsigned char* String)
+int iV_GetTextWidth(const char* String)
 {
   int MaxX = 0;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
@@ -157,8 +150,6 @@ int iV_GetTextWidth(const unsigned char* String)
 #endif
       }
     }
-
-    //		DebugTrace("letter[%c] currentwidth=%d\n",Index,MaxX));
     String++;
   }
 
@@ -177,22 +168,9 @@ BOOL iV_GetTextDetails(const unsigned char Char, UWORD* Width, UWORD* Height, SW
     {
       UWORD ImageID = Font->AsciiTable[Index];
 
-#ifdef _WIN32
       *Width = iV_GetImageWidth(Font->FontFile, ImageID);
       *Height = iV_GetImageHeight(Font->FontFile, ImageID);
       *YOffset = iV_GetImageYOffset(Font->FontFile, ImageID);
-#else
-			{
-				IMAGEDEF *Image;
-				Image=	  &( Font->FontFile->ImageDefs[ImageID]);
-				*Width = Image->Width;
-				*Height = Image->Height;
-				*YOffset = Image->YOffset;
-				*U=	  Image->Tu;
-				*V=	Image->Tv;
-				*TpageID=Image->TPageID;
-			}
-#endif
       return TRUE;
     }
     *Width = Font->FontSpaceSize;
@@ -207,12 +185,12 @@ BOOL iV_GetTextDetails(const unsigned char Char, UWORD* Width, UWORD* Height, SW
   return TRUE;
 }
 
-int iV_GetCharWidth(const unsigned char Char)
+int iV_GetCharWidth(const char _char)
 {
   int Width = 0;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
-  int Index = Char;
+  int Index = _char;
 
   if (Index != ASCII_COLOURMODE)
   {
@@ -239,50 +217,6 @@ int iV_GetCharWidth(const unsigned char Char)
   return Width;
 }
 
-/*
-void iV_GetTextExtents(char *String,int *Width,int *y0,int *y1)
-{
-	int Index;
-	int MaxX = 0;
-	int MinY = 0;
-	int MaxY = 0;
-	BOOL FirstChar = TRUE;
-	UWORD ImageID;
-	IVIS_FONT *Font = &iVFonts[ActiveFontID];
-
-	while (*String!=0) {
-		Index = ( *String - '!' );
-
-		if((Index >= 0) && (Index <= Font->FontEndID - Font->FontStartID)) {
-			ImageID = Font->FontStartID + Index;
-
-			MaxX += iV_GetImageWidth(Font->FontFile,ImageID) + 1;
-
-			if( (iV_GetImageHeight(Font->FontFile,ImageID) < MinY) || FirstChar ) {
-				MinY = iV_GetImageYOffset(Font->FontFile,ImageID);
-			}
-
-			if( ((iV_GetImageYOffset(Font->FontFile,ImageID) +
-				iV_GetImageHeight(Font->FontFile,ImageID)) > MaxY) || FirstChar ) {
-				MaxY = iV_GetImageYOffset(Font->FontFile,ImageID) +
-				iV_GetImageHeight(Font->FontFile,ImageID);
-			}
-
-			FirstChar = FALSE;
-
-		} else if(Index == -1) {
-			MaxX += Font->FontSpaceSize;
-		}
-
-		String++;
-	}
-
-	*Width = MaxX;
-	*y0 = MinY;
-	*y1 = MaxY;
-}
-*/
-
 void iV_SetTextColour(const SWORD Index)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
@@ -291,43 +225,6 @@ void iV_SetTextColour(const SWORD Index)
 
 // --------------------------------------------------------------------------
 
-#if(0)
-
-void pie_TestFormattedText(void)
-{
-	int ty = 32;
-
-	iV_SetTextColour(-1);
-
-	// Start recording text extents.
-	pie_StartTextExtents();
-
-	// Draw some left justified text.
-	ty = pie_DrawFormattedText(
-		(UBYTE*)"Establish a base, then search for a Pre-Collapse structure.",
-		16,ty,640-32,FTEXT_LEFTJUSTIFY,TRUE);
-
-	// Draw some left justified appended to the last print.
-	ty = pie_DrawFormattedText(
-		(UBYTE*)"‹This st‹ru€cture contains technology vital for the success of the Project.",
-		16,ty,640-32,FTEXT_LEFTJUSTIFYAPPEND,TRUE);
-
-	// Draw some centre justified text.
-	ty = pie_DrawFormattedText(
-		(UBYTE*)"Establish a base, then search for a Pre-Collapse structure.",
-		16,ty,640-32,FTEXT_CENTRE,TRUE);
-
-	// Draw some right justified text.
-	ty = pie_DrawFormattedText(
-		(UBYTE*)"Establish a base, then search for a Pre-Collapse structure.",
-		16,ty,640-32,FTEXT_RIGHTJUSTIFY,TRUE);
-
-	// Draw a filled box using the text extents.
-	pie_FillTextExtents(0,	16,16,128,	TRUE);
-}
-
-#endif
-
 enum
 {
   EXTENTS_NONE,
@@ -335,8 +232,8 @@ enum
   EXTENTS_END
 };
 
-static UBYTE FString[256];		// Must do something about these wastefull static arrays.
-static UBYTE FWord[256];
+static char FString[256];		// Must do something about these wastefull static arrays.
+static char FWord[256];
 static int LastX;				// Cursor position after last draw.
 static int LastY;
 static int LastTWidth;			// Pixel width of the last string draw.
@@ -383,7 +280,7 @@ static RENDERTEXT_CALLBACK Indirect_pie_DrawText = &pie_DrawText;
 
 void SetIndirectDrawTextCallback(const RENDERTEXT_CALLBACK routine) { Indirect_pie_DrawText = routine; }
 
-RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return (Indirect_pie_DrawText); }
+RENDERTEXT_CALLBACK GetIndirectDrawTextCallback(void) { return Indirect_pie_DrawText; }
 
 #define EXTENTS_USEMAXWIDTH (0)
 #define EXTENTS_USELASTX (1)
@@ -394,46 +291,23 @@ void SetExtentsMode_USELAST(void) { ExtentsMode = EXTENTS_USELASTX; }
 
 void SetExtentsMode_USEMAX(void) { ExtentsMode = EXTENTS_USEMAXWIDTH; }
 
-// Draws formatted text with word wrap, long word splitting, embedded
-// newlines ( uses @ rather than \n ) and colour mode toggle ( # ) which enables
-// or disables font colouring.
-//
-//	UBYTE *String		The string to display.
-//	UDWORD x			x coord of top left of formatted text window.
-//	UDWORD y			y coord of top left of formatted text window.
-//	UDWORD Width		Width of formatted text window.
-//	UDWORD Justify		Justify mode, one of the following:
-//							FTEXT_LEFTJUSTIFY
-//							FTEXT_CENTRE
-//							FTEXT_RIGHTJUSTIFY
-//							FTEXT_LEFTJUSTIFYAPPEND
-//	BOOL DrawBack		If TRUE then draws transparent box behind text.
-//
-// NOTE,
-//	FTEXT_LEFTJUSTIFYAPPEND should only be used immediatly after calling with FTEXT_LEFTJUSTIFY
-//  or FTEXT_LEFTJUSTIFYAPPEND
-//
-// Returns y coord of next text line.
-//
-UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, const UDWORD Width, UDWORD Justify, BOOL DrawBack)
+UDWORD pie_DrawFormattedText(UBYTE* _string, const UDWORD x, const UDWORD y, const UDWORD Width, UDWORD Justify, BOOL DrawBack)
 {
-  int Len = strlen((char*)String);
+  size_t Len = strlen((char*)_string);
   int jx = x;		// Default to left justify.
   int jy = y;
   int WWidth;
   BOOL AddLeadingSpace;
   int TWidth;
 
-  int si = 0;
-
-  //	DebugTrace("[%s] @(%d,%d) extentsmode=%d just=%d\n",String,x,y,ExtentsMode,Justify));
+  size_t si = 0;
 
   while (si < Len)
   {
     // Remove leading spaces, usefull when doing centre justify.
     if (FFlags & FTEXTF_SKIP_LEADING_SPACES)
     {
-      while ((si < strlen((char*)String)) && (String[si] == ' '))
+      while (si < strlen((char*)_string) && _string[si] == ' ')
         si++;
     }
 
@@ -455,10 +329,9 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
     BOOL NewLine = FALSE;
 
     // Parse through the string, adding words until width is achieved.
-    while ((si < strlen((char*)String)) && (WWidth <= Width) && (!NewLine))
+    while (si < strlen((char*)_string) && WWidth <= Width && !NewLine)
     {
       int osi = si;
-      //DebugTrace("[%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
 
       // Get the next word.
       int i = 0;
@@ -477,31 +350,24 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
         }
       }
 
-      while ((String[si] != 0) && (String[si] != ' ') && (WWidth <= Width))
+      while (_string[si] != 0 && _string[si] != ' ' && WWidth <= Width)
       {
         // Check for new line character.
-#ifdef PSX
-				if(String[si] == ASCII_NEWLINE) {
-					NewLine = TRUE;
-					si++;
-					break;
-				}
-#endif
-        if (String[si] == ASCII_COLOURMODE)
+        if (_string[si] == ASCII_COLOURMODE)
         {	// If it's a colour mode toggle char then just add it to the word.
-          FWord[i] = String[si];
+          FWord[i] = _string[si];
           i++;
           si++;
         }
         else
         {
           // Update this lines pixel width.
-          WWidth += iV_GetCharWidth(String[si]);
+          WWidth += iV_GetCharWidth(_string[si]);
 
           // If width ok then add this character to the current word.
           if (WWidth <= Width)
           {
-            FWord[i] = String[si];
+            FWord[i] = _string[si];
             i++;
             si++;
           }
@@ -509,7 +375,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
       }
 
       // Don't forget the space.
-      if (String[si] == ' ')
+      if (_string[si] == ' ')
       {
         WWidth += iV_GetCharWidth(' ');
         if (WWidth <= Width)
@@ -525,7 +391,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
       // to that space and finish this line.
       if (GotSpace)
       {
-        if ((WWidth >= Width))
+        if (WWidth >= Width)
         {
           if (FWord[i - 1] == ' ')
             FWord[i] = 0;
@@ -562,11 +428,7 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
 		}
 #endif
 
-    //DebugTrace("end [%s] si=%d wwidth=%d width=%d factor=%d\n",FWord,si,WWidth,Width,DisplayXFactor));
-
     TWidth = iV_GetTextWidth(FString);
-
-    //		DebugTrace("string[%s] is %d of %d pixels wide (according to DrawFormattedText)\n",FString,TWidth,Width));
 
     // Do justify.
     switch (Justify)
@@ -661,21 +523,6 @@ UDWORD pie_DrawFormattedText(UBYTE* String, const UDWORD x, const UDWORD y, cons
       ExtentsEndX = x + Width;
   }
 
-  //#ifdef PSX
-  //#ifndef TESTBED
-  //	// Need to take	FTEXT_LEFTJUSTIFYAPPEND into account here.
-  //	if(DrawBack) {
-  //		// Move y up to the top of the text.
-  //		y += iV_GetTextAboveBase();
-  //
-  //		// and draw a transparent box behind the text.
-  //		TransBoxFillRGB_psx(x,y, x+Width,
-  //							jy-iV_GetTextLineSize()+iV_GetTextBelowBase(),
-  //							16,16,128);
-  //	}
-  //#endif
-  //#endif
-
   return jy;
 }
 
@@ -731,7 +578,7 @@ void pie_DrawText(const unsigned char* string, UDWORD x, UDWORD y)
     // pie_DrawFormattedText() defined above.
 #ifdef _WIN32
     /* New bit to make text wrap */
-    if (x > (pie_GetVideoBufferWidth() - Font->FontSpaceSize))
+    if (x > pie_GetVideoBufferWidth() - Font->FontSpaceSize)
     {
       /* Drop it to the next line if we hit screen edge */
       x = 0;
@@ -742,156 +589,6 @@ void pie_DrawText(const unsigned char* string, UDWORD x, UDWORD y)
   }
 }
 
-///* New foreign character capable text printer - AlexM */
-//void	pie_DrawText(unsigned char *string, UDWORD x, UDWORD y)
-//{
-//UWORD		imageID;
-//IVIS_FONT	*Font;
-//unsigned char	presChar;
-//
-//	/* Get the present font */
-//	Font = &iVFonts[ActiveFontID];
-//
-//	/* Colour selection */
-//	pie_BeginTextRender(Font->FontColourIndex);
-//   
-//	/* Keep going until NULL terminated */
-//	while((presChar = (*string)))
-//	{
-//		/* Ensure that we skip spaces */
-//		if(presChar == 32)
-//		{
-//			x += Font->FontSpaceSize;
-//		}
-//		/*	Otherwise we should have a legitimate character. This means
-//			that we have to indirect to the correct ImageID as some characters
-//			are not used or needed.
-//		*/
-//		else
-//		{
-//			/*	Get the image ID - this will select from one of two tables; one
-//				for the front end and one for in game. We can start to use an
-//				array index if we need more. 
-//			*/
-//#ifdef _WIN32
-//			if(Font->bGameFont)
-//			{
-//				imageID = textJumpTableGame[presChar];	// Presently only for in game
-//			}
-//			else
-//			{
-//				imageID = (UWORD)(Font->FontStartID + presChar - '!');
-//				// will ultimately be...
-//				// imageID = textJumpTableFrontEnd[presChar];
-//			}
-//#else
-//				// 
-//				imageID = (UWORD)(Font->FontStartID + presChar - '!');
-//#endif
-//
-//
-//			/* Draw the character */
-//			pie_TextRender(Font->FontFile,imageID,x,y);
-//#ifdef _WIN32
-// 			x += iV_GetImageWidth(Font->FontFile,imageID) + 1;
-//#else
-// 			x += iV_GetImageWidth(Font->FontFile,imageID) + 2;	// legacy?
-//#endif																
-//			
-//		}
-//#ifdef _WIN32
-//		/* New bit to make text wrap */
-//		if(x > (pie_GetVideoBufferWidth() - Font->FontSpaceSize) )
-//		{
-//			/* Drop it to the next line if we hit screen edge */
-//			x = 0;
-//			y += iV_GetTextLineSize();
-//		}
-//#endif
-//		/* Jump along to the next character */
-//		string++;
-//	}
-//}
-
-// --------------------------------------------------------------------------
-// OLD text printer below
-// --------------------------------------------------------------------------
-
-// NEEDS to be unsigned for foreign chars
-/*
-void pie_DrawText(unsigned char *String,int XPos,int YPos)
-{
-	int Index;
-	UWORD ImageID;
-	IVIS_FONT *Font = &iVFonts[ActiveFontID];
-
-
-   //	if(Font->bGameFont)
-	{
-		pie_DrawTextNew(String,XPos,YPos);
-		return;
-	}
- 
-		while (*String!=0) {
-			Index = ( *String - '!' );
-
-			if((Index >= 0) && (Index <= Font->FontEndID - Font->FontStartID)) 
-			{
-				ImageID = (UWORD)(Font->FontStartID + Index);
-				pie_TextRender(Font->FontFile,ImageID,XPos,YPos);
-
-	#ifdef _WIN32
-				XPos += iV_GetImageWidth(Font->FontFile,ImageID) + 1;
-	#else
-				XPos += iV_GetImageWidth(Font->FontFile,ImageID) + 2;
-	#endif
-			}
-			else if(Index!=-1)	// unknown character code!!!!
-			{
-				// So force to question mark to designate failure
-				Index = '?' - '!';
-				ImageID = (UWORD)(Font->FontStartID + Index);
-
-				pie_TextRender(Font->FontFile,ImageID,XPos,YPos);
-
-	#ifdef _WIN32
-				XPos += iV_GetImageWidth(Font->FontFile,ImageID) + 1;
-	#else
-				XPos += iV_GetImageWidth(Font->FontFile,ImageID) + 2;
-	#endif
-			}
-			else if(Index == -1) {
-	//#ifdef _WIN32
-				XPos += Font->FontSpaceSize;
-	//#else
-	//			XPos += Font->FontSpaceSize*2;
-	//#endif
-			}
-
-			String++;
-		}
-}
-*/
-
-#ifdef PSX
-void pie_RenderBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow)
-{
-	assert(2+2==5);
-	// ffs
-	DebugTrace("RenderBlueTintedBitmap called\n");
-}
-
-void pie_RenderDeepBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow)
-{
-	// ffs
-	assert(2+2==5);
-	DebugTrace("RenderDeepBlueTintedBitmap called\n");
-}
-
-
-#endif
-
-#ifdef _WIN32
 //draw Blue tinted bitmap
 void pie_RenderBlueTintedBitmap(const iBitmap* bmp, const int x, const int y, const int w, const int h, const int ow)
 {
@@ -907,7 +604,7 @@ void pie_RenderBlueTintedBitmap(const iBitmap* bmp, const int x, const int y, co
         *bp = aTransTable3[present];			// Write in the new version (blue tinted)
       bp++;
     }
-    bmp += (ow - w);
+    bmp += ow - w;
     bp += lineSkip;
   }
 }
@@ -926,7 +623,7 @@ void pie_RenderDeepBlueTintedBitmap(const iBitmap* bmp, const int x, const int y
         *bp = aTransTable4[present];			// Write in the new version (blue tinted)
       bp++;
     }
-    bmp += (ow - w);
+    bmp += ow - w;
     bp += lineSkip;
   }
 }
@@ -940,7 +637,7 @@ void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, const IMAGEFILE* I
   UDWORD Modulus = ImageFile->TexturePages[Image->TPageID].width;
   iBitmap* bmp = ImageFile->TexturePages[Image->TPageID].bmp;
 
-  bmp += ((UDWORD)Image->Tu) + ((UDWORD)Image->Tv) * Modulus;
+  bmp += (UDWORD)Image->Tu + (UDWORD)Image->Tv * Modulus;
 
   x = x + Image->XOffset;
   y = y + Image->YOffset;
@@ -970,7 +667,7 @@ void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, const IMAGEFILE* I
       bp++;
       //			bp++;
     }
-    bmp += (ow - w);
+    bmp += ow - w;
     bp += lineb_w;
     //		bp += lineb_w;
   }
@@ -994,7 +691,6 @@ void pie_DrawTextToSurface(const LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned cha
   if (hRes != DD_OK)
   {
     Fatal("Sequence player text draw buffer lock failed:\n%s", DDErrorToString(hRes));
-    return;
   }
 
   if (DD_sd.ddpfPixelFormat.dwRGBBitCount != 16)
@@ -1020,109 +716,42 @@ void pie_DrawTextToSurface(const LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned cha
       XPos += Font->FontSpaceSize;
 
     String++;
-    //	Index = ( *String - '!' );
-
-    //	if((Index >= 0) && (Index <= Font->FontEndID - Font->FontStartID))
-    //	{
-    //		ImageID = (UWORD)(Font->FontStartID + Index);
-
-    //		pie_RenderCharToSurface(lpSurface, DD_sd.lPitch, Font->FontFile, ImageID, XPos, YPos, 0xffff);
-
-    //		XPos += iV_GetImageWidth(Font->FontFile,ImageID) + 1;
-
-    //}
-    //	else if(Index == -1)
-    //	{
-    //		XPos += Font->FontSpaceSize;
-    //	}
   }
   // We can unlock the suurface now as we have finished with it, 
   // until the next decode is required
   lpDDSF->lpVtbl->Unlock(lpDDSF, DD_sd.lpSurface);
 }
-#endif
 
 #if defined(_WIN32) || defined(ROTATEDTEXT)
 
 void pie_DrawText270(const unsigned char* String, const int XPos, int YPos)
 {
-  int Index;
-  UWORD ImageID;
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
-#ifdef _WIN32
   if (pie_Hardware())
-#endif
     YPos += iV_GetImageWidth(Font->FontFile, Font->AsciiTable[33]) + 1;
 
   pie_BeginTextRender(Font->FontColourIndex);
 
   while (*String != 0)
   {
-    Index = *String;
+    int Index = *String;
 
     if (Index != ASCII_SPACE)
     {
-      ImageID = Font->AsciiTable[Index];
+      UWORD ImageID = Font->AsciiTable[Index];
       pie_TextRender270(Font->FontFile, ImageID, XPos, YPos);
 
-#ifdef _WIN32
-      YPos -= (iV_GetImageWidth(Font->FontFile, ImageID) + 1);
-#else
-			YPos -= (iV_GetImageWidth(Font->FontFile,ImageID) +2) ;
-#endif
+      YPos -= iV_GetImageWidth(Font->FontFile, ImageID) + 1;
     }
     else
-      YPos -= (Font->FontSpaceSize);
+      YPos -= Font->FontSpaceSize;
     String++;
   }
 }
 
 #endif
 
-//void pie_DrawText270(unsigned char *String,int XPos,int YPos)
-//{
-//	int Index;
-//	IVIS_FONT *Font = &iVFonts[ActiveFontID];
-//
-//#ifdef _WIN32
-//	if (pie_Hardware())
-//#endif
-//	{
-//		YPos += (iV_GetImageWidth(Font->FontFile,(UWORD)(Font->FontStartID)) + 1) ;
-//	}
-//
-//
-//	pie_BeginTextRender(Font->FontColourIndex);
-//					
-//	while (*String!=0)	
-//	{
-//		Index = ( *String - '!' );
-//		if((Index >= 0) && (Index <= Font->FontEndID - Font->FontStartID)) 
-//		{			
-//			pie_TextRender270(Font->FontFile,(UWORD)(Index+Font->FontStartID),XPos,YPos);
-//
-//#ifdef _WIN32
-//			YPos -= (iV_GetImageWidth(Font->FontFile,(UWORD)(Index+Font->FontStartID)) +1) ;
-//#else
-//			YPos -= (iV_GetImageWidth(Font->FontFile,(UWORD)(Index+Font->FontStartID)) +2) ;
-////			YPos -= (iV_GetImageWidth(Font->FontFile,Index+Font->FontStartID)+1)*2 ;
-//#endif
-//
-//		}
-//		else if(Index == -1)
-//		{
-////#ifdef _WIN32
-//			YPos -= (Font->FontSpaceSize);
-////#else
-////			YPos -= (Font->FontSpaceSize)*2;
-////#endif
-//		}
-//		String++;
-//	}
-//}
-
-#ifdef _WIN32
 void pie_BeginTextRender(const SWORD ColourIndex)
 {
   switch (pie_GetRenderEngine())
@@ -1152,7 +781,7 @@ void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, con
 {
   UDWORD Alpha = MAX_UB_LIGHT;
 
-  if ((TextColourIndex == PIE_TEXT_WHITE) || (TextColourIndex == 255))
+  if (TextColourIndex == PIE_TEXT_WHITE || TextColourIndex == 255)
   {
     pie_SetColour(MAX_LIGHT);
     pie_SetColourKeyedBlack(TRUE);
@@ -1179,7 +808,7 @@ void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, con
           UDWORD Red = psPalette[TextColourIndex].r;
           UDWORD Green = psPalette[TextColourIndex].g;
           UDWORD Blue = psPalette[TextColourIndex].b;
-          pie_SetColour(((Alpha << 24) | (Red << 16) | (Green << 8) | Blue));
+          pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
         }
         pie_SetColourKeyedBlack(TRUE);
         pie_DrawImageFileID(ImageFile, ID, x, y);
@@ -1190,27 +819,6 @@ void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, con
   }
 }
 
-#else//PSX
-
-void pie_BeginTextRender(SWORD ColourIndex)
-{
-	TextColourIndex = ColourIndex;
-}
-
-void pie_TextRender(IMAGEFILE *ImageFile,UWORD ID,int x,int y)
-{
-	if(TextColourIndex >= 0)
-	{
-		DrawTransColourImage_PSX(ImageFile,ID,x,y,TextColourIndex);
-	}
-	else
-	{
-		DrawTransImage_PSX(ImageFile,ID,x,y);
-	}
-}
-#endif
-
-#ifdef _WIN32
 void TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, int x, int y)
 {
   uint8* bp;
@@ -1220,25 +828,12 @@ void TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, int x, int y
   int Modulus = ImageFile->TexturePages[Image->TPageID].width;
 
   iBitmap* Bmp = ImageFile->TexturePages[Image->TPageID].bmp;
-  Bmp += ((UDWORD)Image->Tu) + ((UDWORD)Image->Tv) * Modulus;
-
-  // ideally i would just call
-  //	iV_ppBitmapRot270(Bmp,
-  //			   	x+Image->YOffset,
-  //				y+Image->XOffset,
-  //			   	Image->Width,
-  //				Image->Height,Modulus);
-  // but we want a transparant image. Instead of creating a load
-  // of blank drawing functions I've just provided the one for 4101.
-  // if we need other modes I'll arrange it nicely in the library.
-  // note 3dfx uses a different method (gl_textrender270).
+  Bmp += (UDWORD)Image->Tu + (UDWORD)Image->Tv * Modulus;
 
   x = x + Image->YOffset;										// sort the position
   y = y + Image->XOffset;
   int w = Image->Width;
   int h = Image->Height;
-
-  //	y -= iV_GetImageWidth(ImageFile,ImageID);					// since drawing 'upside down'
 
   uint8* srcbp = bp = psRendSurface->buffer + x + psRendSurface->scantable[y + h - 1];
   UDWORD width = pie_GetVideoBufferWidth();
@@ -1251,12 +846,11 @@ void TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, int x, int y
       {
         UBYTE present = *bp;							// What colour is there at the moment?
         *bp = aTransTable2[present];			// Write in the new version (brite?)
-        //	*bp = (UBYTE)TextColourIndex;		// old 
       }
       bp -= width;		// goto previous line. 
     }
     srcbp++;
-    Bmp += (Modulus - w);
+    Bmp += Modulus - w;
   }
 }
 
@@ -1275,7 +869,7 @@ void pie_TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, const in
       TextRender270(ImageFile, ImageID, x, y);
       break;
     case ENGINE_D3D:
-      Image = &(ImageFile->ImageDefs[ImageID]);
+      Image = &ImageFile->ImageDefs[ImageID];
       //not coloured yet
       if (TextColourIndex == PIE_TEXT_WHITE)
       {
@@ -1292,7 +886,7 @@ void pie_TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, const in
         UDWORD Red = psPalette[TextColourIndex].r;
         UDWORD Green = psPalette[TextColourIndex].g;
         UDWORD Blue = psPalette[TextColourIndex].b;
-        pie_SetColour(((Alpha << 24) | (Red << 16) | (Green << 8) | Blue));
+        pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
       }
       pie_SetColourKeyedBlack(TRUE);
       pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
@@ -1310,20 +904,3 @@ void pie_TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, const in
       break;
   }
 }
-
-#else
-
-#ifdef ROTATEDTEXT
-void pie_TextRender270(IMAGEFILE *ImageFile, UWORD ImageID,int x,int y)
-{		
-	y -= iV_GetImageWidth(ImageFile,ImageID);	//*2;
-
-	if(TextColourIndex >= 0) {
-		DrawColourImage270_PSX(ImageFile,ImageID,x,y,TextColourIndex);
-	} else {
-		DrawImage270_PSX(ImageFile,ImageID,x,y);
-	}
-}
-#endif
-
-#endif

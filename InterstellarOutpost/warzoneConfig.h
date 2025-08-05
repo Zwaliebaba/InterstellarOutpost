@@ -8,9 +8,6 @@
 #ifndef _warzoneConfig_h
 #define _warzoneConfig_h
 
-/*
- *	Global Definitions
- */
 
 typedef enum WAR_REND_MODE
 {

@@ -15,34 +15,34 @@ STR_RES* psCurrRes;
 /* Allocate a string block */
 static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, const UDWORD size)
 {
-  *ppsBlock = MALLOC(sizeof(STR_BLOCK));
+  *ppsBlock = malloc(sizeof(STR_BLOCK));
   if (!*ppsBlock)
   {
     Fatal("strresAllocBlock: Out of memory - 1");
     return FALSE;
   }
 
-  (*ppsBlock)->apStrings = MALLOC(sizeof(STRING *) * size);
+  (*ppsBlock)->apStrings = malloc(sizeof(STRING *) * size);
   if (!(*ppsBlock)->apStrings)
   {
     Fatal("strresAllocBlock: Out of memory - 2");
-    FREE(*ppsBlock);
+    free(*ppsBlock);
     return FALSE;
   }
   memset((*ppsBlock)->apStrings, 0, sizeof(STRING*) * size);
 
 #ifdef _DEBUG
-  (*ppsBlock)->aUsage = MALLOC(sizeof(UDWORD) * size);
+  (*ppsBlock)->aUsage = malloc(sizeof(UDWORD) * size);
   memset((*ppsBlock)->aUsage, 0, sizeof(UDWORD) * size);
 #endif
 
   return TRUE;
 }
 
-/* Initialise the string system */
+/* Initialize the string system */
 BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
 {
-  STR_RES* psRes = MALLOC(sizeof(STR_RES));
+  STR_RES* psRes = malloc(sizeof(STR_RES));
   if (!psRes)
   {
     Fatal("strresCreate: Out of memory");
@@ -55,14 +55,14 @@ BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
   if (!TREAP_CREATE(&psRes->psIDTreap, treapStringCmp, init, ext))
   {
     Fatal("strresCreate: Out of memory");
-    FREE(psRes);
+    free(psRes);
     return FALSE;
   }
 
   if (!strresAllocBlock(&psRes->psStrings, init))
   {
     TREAP_DESTROY(psRes->psIDTreap);
-    FREE(psRes);
+    free(psRes);
     return FALSE;
   }
   psRes->psStrings->psNext = NULL;
@@ -79,15 +79,14 @@ BOOL strresCreate(STR_RES** ppsRes, const UDWORD init, const UDWORD ext)
  */
 void strresReleaseIDStrings(const STR_RES* psRes)
 {
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   for (STR_ID* psID = TREAP_GETSMALLEST(psRes->psIDTreap); psID; psID = TREAP_GETSMALLEST(psRes->psIDTreap))
   {
     TREAP_DEL(psRes->psIDTreap, (UDWORD)psID->pIDStr);
     if (psID->id & ID_ALLOC)
     {
-      FREE(psID->pIDStr);
-      FREE(psID);
+      free(psID->pIDStr);
+      free(psID);
     }
   }
 }
@@ -97,8 +96,7 @@ void strresDestroy(STR_RES* psRes)
 {
   STR_BLOCK* psNext = NULL;
 
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   // Free the string id's
   strresReleaseIDStrings(psRes);
 
@@ -113,30 +111,29 @@ void strresDestroy(STR_RES* psRes)
         DBP0("strresDestroy: String id %d not used:\n" "               \"%s\"\n", i, psBlock->apStrings[i - psBlock->idStart]);
       }
 #endif
-      if (psBlock->apStrings[i - psBlock->idStart]) { FREE(psBlock->apStrings[i - psBlock->idStart]); }
+      if (psBlock->apStrings[i - psBlock->idStart]) { free(psBlock->apStrings[i - psBlock->idStart]); }
 #ifdef _DEBUG
       else if (i < psRes->nextID)
         DebugTrace("strresDestroy: No string loaded for id %d\n", i);
 #endif
     }
     psNext = psBlock->psNext;
-    FREE(psBlock->apStrings);
+    free(psBlock->apStrings);
 #ifdef _DEBUG
-    FREE(psBlock->aUsage);
+    free(psBlock->aUsage);
 #endif
-    FREE(psBlock);
+    free(psBlock);
   }
 
   // Release the treap and free the final memory
   TREAP_DESTROY(psRes->psIDTreap);
-  FREE(psRes);
+  free(psRes);
 }
 
 /* Load a list of string ID's from a memory buffer */
 BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, const UDWORD numID)
 {
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   for (UDWORD i = 0; i < numID; i++)
   {
     ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
@@ -158,8 +155,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, const UDWORD numID)
 /* Return the ID number for an ID string */
 BOOL strresGetIDNum(const STR_RES* psRes, STRING* pIDStr, UDWORD* pIDNum)
 {
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr);
   if (!psID)
   {
@@ -177,8 +173,7 @@ BOOL strresGetIDNum(const STR_RES* psRes, STRING* pIDStr, UDWORD* pIDNum)
 /* Return the ID stored ID string that matches the string passed in */
 BOOL strresGetIDString(const STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID)
 {
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr);
   if (!psID)
   {
@@ -196,24 +191,23 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, const STRING* pString)
 {
   STR_BLOCK* psBlock;
 
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   // Find the id for the string
   STR_ID* psID = TREAP_FIND(psRes->psIDTreap, (UDWORD)pID);
   if (!psID)
   {
     // No ID yet so generate a new one
-    psID = MALLOC(sizeof(STR_ID));
+    psID = malloc(sizeof(STR_ID));
     if (!psID)
     {
       Fatal("strresStoreString: Out of memory");
       return FALSE;
     }
-    psID->pIDStr = MALLOC(sizeof(STRING) * (stringLen(pID) + 1));
+    psID->pIDStr = malloc(sizeof(STRING) * (stringLen(pID) + 1));
     if (!psID->pIDStr)
     {
       Fatal("strresStoreString: Out of memory");
-      FREE(psID);
+      free(psID);
       return FALSE;
     }
     stringCpy(psID->pIDStr, pID);
@@ -245,7 +239,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, const STRING* pString)
   }
 
   // Allocate a copy of the string
-  STRING* pNew = MALLOC(sizeof(STRING) * (stringLen(pString) + 1));
+  STRING* pNew = malloc(sizeof(STRING) * (stringLen(pString) + 1));
   if (!pNew)
   {
     Fatal("strresStoreString: Out of memory");
@@ -262,8 +256,7 @@ STRING* strresGetString(const STR_RES* psRes, const UDWORD id)
 {
   STR_BLOCK* psBlock;
 
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer");
-
+  
   // find the block the string is in
   for (psBlock = psRes->psStrings; psBlock && psBlock->idEnd < id; psBlock = psBlock->psNext);
 
@@ -323,8 +316,7 @@ UDWORD strresGetIDfromString(const STR_RES* psRes, const STRING* pString)
 {
   STR_BLOCK* psNext = NULL;
 
-  ASSERT_TEXT(PTRVALID(psRes, sizeof(STR_RES)), "strresGetID: Invalid string res pointer");
-
+  
   // Search through all the blocks to find the string
   for (STR_BLOCK* psBlock = psRes->psStrings; psBlock; psBlock = psNext)
   {

@@ -70,8 +70,8 @@ extern ACTIVE_TRIGGER* psCallbackList;
 // The currently allocated contexts
 extern SCRIPT_CONTEXT* psContList;
 
-/* Initialise the event system */
-extern BOOL eventInitialise(EVENT_INIT* psInit);
+/* Initialize the event system */
+extern BOOL eventInitialize(EVENT_INIT* psInit);
 
 // Shutdown the event system
 extern void eventShutDown(void);

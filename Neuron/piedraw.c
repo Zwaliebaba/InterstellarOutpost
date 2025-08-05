@@ -1059,7 +1059,7 @@ void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, iPoint
 {
   iVertex clip[iV_POLY_MAX_POINTS];
 
-  if (!pie_CLOCKWISE(pv[0].x, pv[0].y, pv[1].x, pv[1].y, pv[2].x, pv[2].y))
+  if (!PIE_CLOCKWISE(pv[0].x, pv[0].y, pv[1].x, pv[1].y, pv[2].x, pv[2].y))
     return;
   // CULL test - only used on landscape?
   /*

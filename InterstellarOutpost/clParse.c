@@ -20,8 +20,6 @@ BOOL scanGameSpyFlags(LPSTR gflag, LPSTR value);
 
 // whether to start windowed
 BOOL clStartWindowed;
-// whether to play the intro video
-BOOL clIntroVideo;
 
 // let the end user into debug mode....
 BOOL bAllowDebugMode = FALSE;
@@ -296,7 +294,7 @@ BOOL scanGameSpyFlags(const LPSTR gflag, LPSTR value)
   count++;
   if (count == 1)
   {
-    lobbyInitialise();
+    lobbyInitialize();
     bDisableLobby = TRUE;				// dont reset everything on boot!
     gameSpy.bGameSpy = TRUE;
   }

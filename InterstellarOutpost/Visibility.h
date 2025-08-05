@@ -10,7 +10,7 @@
 #include "StructureDef.h"
 
 // initialise the visibility stuff
-extern BOOL visInitialise(void);
+extern BOOL visInitialize(void);
 
 extern BOOL visTilesPending(BASE_OBJECT* psObj);
 

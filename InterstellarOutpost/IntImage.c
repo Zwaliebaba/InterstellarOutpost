@@ -370,7 +370,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
           {
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
           }
           else
 #endif
@@ -405,8 +405,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
           {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
-                               (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
           }
           else
 #endif
@@ -433,7 +432,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
           {
             iV_UniTransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
           }
           else
 #endif
@@ -460,8 +459,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 #ifdef _WIN32
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
           {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset,
-                               (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
           }
           else
 #endif
@@ -488,7 +486,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
           {
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
+                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
           }
           else
 #endif

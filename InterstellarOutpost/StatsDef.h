@@ -197,20 +197,8 @@ typedef struct _brain_stats
   COMPONENT_STATS;
 
   UDWORD progCap;			// Program capacity
-  //UDWORD		AICap;				// AI capacity
-  //UDWORD		AISpeed;			// AI Learning Speed
   struct _weapon_stats* psWeaponStat;	//weapon stats associated with this brain - for Command Droids
 } BRAIN_STATS;
-
-#if(0)
-typedef struct _power_stats
-{
-	// Common stats 
-	COMPONENT_STATS;
-
-	UDWORD		output;				// Power output from the power plant
-} POWER_STATS;
-#endif
 
 //defines the left and right sides for propulsion IMDs
 typedef enum _prop_side
@@ -280,17 +268,6 @@ typedef struct _ecm_stats
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 } ECM_STATS;
 
-#if (0)
-typedef struct _armour_stats
-{
-	// Common stats 
-	COMPONENT_STATS;
-
-	UDWORD		strength;			// How much protection the armour provides
-} ARMOUR_STATS;
-
-#endif
-
 /* Adjustment to armour damage for non-penetrating hit */
 #define ARMOUR_DAMAGE_FACTOR 50
 /* Adjustment to armour damage for penetrating hit */
@@ -308,32 +285,6 @@ typedef struct _repair_stats
   UDWORD time;				// time delay for repair cycle
   struct iIMDShape* pMountGraphic;		// The turret mount to use
 } REPAIR_STATS;
-
-//no longer used 7/8/98
-/*typedef struct _program_stats
-{
-	// Common stats - This structure doesn't actually need all the stats
-	COMPONENT_STATS;		
-	UDWORD		slots;				// How many brain slots the program takes
-	UDWORD		order;				// The order activated by the program if any
-	UDWORD		special;			// The special ability that the droid can perform
-									// with this program
-} PROGRAM_STATS;*/
-
-/*these are defined in Access database - if you change them in there,
-  then change them here! (and the rest of the code)
-  They are made up values for now - defined when Jim does it!*/
-/*typedef enum _program_orders
-{
-	ORDER_STOP,
-	ORDER_SCAVANGE,
-	ORDER_ATTACK,
-	ORDER_GUARD,
-	ORDER_AID,
-	ORDER_BUILD,
-	ORDER_DEMOLISH,
-	ORDER_REPAIR,
-} PROGRAM_ORDERS;*/
 
 typedef enum _fireonmove
 {

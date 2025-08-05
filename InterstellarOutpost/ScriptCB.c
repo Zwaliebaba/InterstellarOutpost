@@ -223,8 +223,7 @@ BOOL scrCBDroidSelected(void)
   if (!stackPopParams(1, VAL_REF | ST_DROID, &ppsDroid))
     return FALSE;
 
-  ASSERT_TEXT(PTRVALID(psCBSelectedDroid, sizeof(DROID)), "scrSCUnitSelected: invalid unit pointer");
-
+  
   *ppsDroid = psCBSelectedDroid;
 
   if (!stackPushResult(VAL_BOOL, TRUE))
@@ -246,7 +245,7 @@ BOOL scrCBObjDestroyed(void)
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_BASEOBJECT, &ppsObj))
     return FALSE;
 
-  if ((psCBObjDestroyed != NULL) && (psCBObjDestroyed->player == (UDWORD)player) && (psCBObjDestroyed->type != OBJ_FEATURE))
+  if (psCBObjDestroyed != NULL && psCBObjDestroyed->player == (UDWORD)player && psCBObjDestroyed->type != OBJ_FEATURE)
   {
     retval = TRUE;
     *ppsObj = psCBObjDestroyed;
@@ -273,7 +272,7 @@ BOOL scrCBStructDestroyed(void)
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_STRUCTURE, &ppsObj))
     return FALSE;
 
-  if ((psCBObjDestroyed != NULL) && (psCBObjDestroyed->player == (UDWORD)player) && (psCBObjDestroyed->type == OBJ_STRUCTURE))
+  if (psCBObjDestroyed != NULL && psCBObjDestroyed->player == (UDWORD)player && psCBObjDestroyed->type == OBJ_STRUCTURE)
   {
     retval = TRUE;
     *ppsObj = psCBObjDestroyed;
@@ -300,7 +299,7 @@ BOOL scrCBDroidDestroyed(void)
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_DROID, &ppsObj))
     return FALSE;
 
-  if ((psCBObjDestroyed != NULL) && (psCBObjDestroyed->player == (UDWORD)player) && (psCBObjDestroyed->type == OBJ_DROID))
+  if (psCBObjDestroyed != NULL && psCBObjDestroyed->player == (UDWORD)player && psCBObjDestroyed->type == OBJ_DROID)
   {
     retval = TRUE;
     *ppsObj = psCBObjDestroyed;
@@ -366,13 +365,13 @@ BOOL scrCBObjectSeen(const SDWORD callback)
   }
 
   *ppsObj = NULL;
-  if (((psScrCBObjViewer != NULL) && (psScrCBObjViewer->player != player)) || !psScrCBObjSeen->visible[player])
+  if ((psScrCBObjViewer != NULL && psScrCBObjViewer->player != player) || !psScrCBObjSeen->visible[player])
     retval = FALSE;
-  else if ((callback == CALL_DROID_SEEN) && (psScrCBObjSeen->type != OBJ_DROID))
+  else if (callback == CALL_DROID_SEEN && psScrCBObjSeen->type != OBJ_DROID)
     retval = FALSE;
-  else if ((callback == CALL_STRUCT_SEEN) && (psScrCBObjSeen->type != OBJ_STRUCTURE))
+  else if (callback == CALL_STRUCT_SEEN && psScrCBObjSeen->type != OBJ_STRUCTURE)
     retval = FALSE;
-  else if ((callback == CALL_FEATURE_SEEN) && (psScrCBObjSeen->type != OBJ_FEATURE))
+  else if (callback == CALL_FEATURE_SEEN && psScrCBObjSeen->type != OBJ_FEATURE)
     retval = FALSE;
   else
   {
@@ -409,7 +408,7 @@ BOOL scrCBTransporterOffMap(void)
 
   DROID* psTransporter = transporterGetScriptCurrent();
 
-  if ((psTransporter != NULL) && (psTransporter->player == (UDWORD)player))
+  if (psTransporter != NULL && psTransporter->player == (UDWORD)player)
     retval = TRUE;
   else
     retval = FALSE;
@@ -432,7 +431,7 @@ BOOL scrCBTransporterLanded(void)
 
   DROID* psTransporter = transporterGetScriptCurrent();
 
-  if ((psTransporter == NULL) || (psTransporter->player != (UDWORD)player))
+  if (psTransporter == NULL || psTransporter->player != (UDWORD)player)
     retval = FALSE;
   else
   {

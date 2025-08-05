@@ -67,8 +67,7 @@ GATEWAY* gwrOpenGet(void)
 // (i.e. whether it is inside the current scroll limits)
 BOOL gwrConsiderGateway(const GATEWAY* psGate)
 {
-  return (psGate->x1 >= scrollMinX) && (psGate->x1 <= scrollMaxX) && (psGate->x2 >= scrollMinX) && (psGate->x2 <= scrollMaxX) && (
-    psGate->y1 >= scrollMinY) && (psGate->y1 <= scrollMaxY) && (psGate->y2 >= scrollMinY) && (psGate->y2 <= scrollMaxY) && !(psGate
+  return psGate->x1 >= scrollMinX && psGate->x1 <= scrollMaxX && psGate->x2 >= scrollMinX && psGate->x2 <= scrollMaxX && psGate->y1 >= scrollMinY && psGate->y1 <= scrollMaxY && psGate->y2 >= scrollMinY && psGate->y2 <= scrollMaxY && !(psGate
     ->flags & GWR_BLOCKED);
 }
 
@@ -82,9 +81,9 @@ BOOL gwrBlockedGateway(const GATEWAY* psGate, const SDWORD player, const UDWORD 
   BOOL blocked = FALSE;
 
   MAPTILE* psTile = mapTile((psGate->x1 + psGate->x2) / 2, (psGate->y1 + psGate->y2) / 2);
-  if ((TERRAIN_TYPE(psTile) == TER_WATER) && !(terrain & GWR_TER_WATER))
+  if (TERRAIN_TYPE(psTile) == TER_WATER && !(terrain & GWR_TER_WATER))
     blocked = TRUE;
-  if ((TERRAIN_TYPE(psTile) != TER_WATER) && !(terrain & GWR_TER_LAND))
+  if (TERRAIN_TYPE(psTile) != TER_WATER && !(terrain & GWR_TER_LAND))
     blocked = TRUE;
   if (psGate->flags & GWR_IGNORE)
     blocked = TRUE;
@@ -136,7 +135,7 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
   {
     psCurr->flags &= ~GWR_RESET_MASK;
     psCurr->dist = SWORD_MAX;
-    for (link = 0; link < (psCurr->zone1Links + psCurr->zone2Links); link++)
+    for (link = 0; link < psCurr->zone1Links + psCurr->zone2Links; link++)
       psCurr->psLinks[link].flags &= ~GWRL_RESET_MASK;
   }
 
@@ -167,7 +166,7 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
       psNew->flags |= GWR_ZONE2;
       add = TRUE;
     }
-    else if ((psNew->flags & GWR_WATERLINK) && gwZoneInEquiv(psNew->zone1, zone))
+    else if (psNew->flags & GWR_WATERLINK && gwZoneInEquiv(psNew->zone1, zone))
     {
       psNew->flags |= GWR_ZONE2;
       add = TRUE;
@@ -196,7 +195,7 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
     psCurr = gwrOpenGet();
     DBP0("processing gateway (%d,%d)->(%d,%d)\n", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2);
 
-    if (psCurr->zone1 == finalZone || psCurr->zone2 == finalZone || ((psCurr->flags & GWR_WATERLINK) && gwZoneInEquiv(
+    if (psCurr->zone1 == finalZone || psCurr->zone2 == finalZone || (psCurr->flags & GWR_WATERLINK && gwZoneInEquiv(
       psCurr->zone1, finalZone)))
     {
       // reached the target
@@ -240,11 +239,11 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
       SDWORD currDist = psCurr->dist + psCurr->psLinks[link].dist;
 
       // don't loop back on the route
-      if ((psNew == psCurr->psRoute) ||
+      if (psNew == psCurr->psRoute ||
         // skip any gates outside the current scroll limits
         !gwrConsiderGateway(psNew) ||
         // skip any gate already visited node by a shorter route
-        (psNew->dist <= currDist))
+        psNew->dist <= currDist)
         continue;
 
       // Now insert the gateway into the appropriate list
@@ -254,7 +253,7 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
         psNew->dist = (SWORD)currDist;
         psNew->est = (SWORD)gwrEstimate(psNew, tileFX, tileFY);
         psNew->psRoute = psCurr;
-        psNew->flags |= (psNew->zone1 == zone) ? GWR_ZONE1 : GWR_ZONE2;
+        psNew->flags |= psNew->zone1 == zone ? GWR_ZONE1 : GWR_ZONE2;
         gwrOpenAdd(psNew);
         DBP0("new gateway (%d,%d)->(%d,%d) dist %d est %d\n", psNew->x1, psNew->y1, psNew->x2, psNew->y2, psNew->dist, psNew->est
         );
@@ -278,7 +277,7 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
       }
 
       psNew->flags &= ~(GWR_ZONE1 | GWR_ZONE2);
-      psNew->flags |= (psNew->zone1 == zone) ? GWR_ZONE1 : GWR_ZONE2;
+      psNew->flags |= psNew->zone1 == zone ? GWR_ZONE1 : GWR_ZONE2;
     }
 
     psCurr->flags &= ~(GWR_CLOSED | GWR_OPEN);
@@ -293,8 +292,8 @@ SDWORD gwrAStarRoute(const SDWORD player, const UDWORD terrain, const SDWORD sx,
       // get the route in the correct order if one was found
       // (it is currently in reverse order).
       if (psRoute) { GATEWAY* psParent = NULL; GATEWAY* psPrev = NULL; for (psCurr = psRoute; psCurr; psCurr = psNext) { psNext =
-      psCurr->psRoute; if (!(psCurr->flags & GWR_WATERLINK)) { psCurr->flags |= GWR_INROUTE; for (link = 0; link < (psCurr->
-        zone1Links + psCurr->zone2Links); link++) if (psCurr->psLinks[link].psGateway == psPrev) psCurr->psLinks[link].flags |=
+      psCurr->psRoute; if (!(psCurr->flags & GWR_WATERLINK)) { psCurr->flags |= GWR_INROUTE; for (link = 0; link < psCurr->
+            zone1Links + psCurr->zone2Links; link++) if (psCurr->psLinks[link].psGateway == psPrev) psCurr->psLinks[link].flags |=
       GWRL_CHILD; else if (psCurr->psLinks[link].psGateway == psNext) psCurr->psLinks[link].flags |= GWRL_PARENT; psCurr->psRoute =
       psParent; psParent = psCurr; }
 

@@ -77,8 +77,8 @@ void keyScanToString(const KEY_CODE code, STRING* ascii, const UDWORD maxStringS
 #endif
 }
 
-/* Initialise the input module */
-void inputInitialise(void)
+/* Initialize the input module */
+void inputInitialize(void)
 {
   UDWORD i;
 

@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "FrameResource.h"
-#include "Block.h"
 #include "ResLY.h"
 #include "multiwdg.h"
 #include "wdg.h"
@@ -54,12 +53,10 @@ VOID resDoResLoadCallback()
     resLoadCallback();
 }
 
-/* Initialise the resource module */
-BOOL resInitialise(void)
+/* Initialize the resource module */
+BOOL resInitialize(void)
 {
-  //	BOOL res;
-
-  ASSERT_TEXT(psResTypes == NULL, "resInitialise: resource module hasn't been shut down??");
+  ASSERT_TEXT(psResTypes == NULL, "resInitialize: resource module hasn't been shut down??");
   psResTypes = NULL;
 
   resBlockID = 0;
@@ -78,41 +75,9 @@ BOOL resInitialise(void)
 	AddBinaryResourceType("SCRIPT");
 #endif
 
-#ifdef PSX
-	// we must now initialise the cache before checking the wdg
-	//
-	// This is because the cache setup code initialises the additional buffer for the wdg/wrf catalogs
-	// which are loaded in WDG_SetCurrentWDG
-
-		// if you allocate the cache to a size of zero then it will use the default area for the cache
-		// on the PC this will be the display buffer	(NOT YET IMPLEMENTED)
-		// on the PSX this will be the primative buffer
-
-	FILE_InitialiseCache(0);		// 
-	WDG_SetCurrentWDG("warzone.wdg");
-
-
-
-#else	// the pc can handle it the old way
-  FILE_InitialiseCache(2 * 1024 * 1024);		// set the cache to be 2meg for the time being ...!
-  //		WDG_SetCurrentWDG("warzone.wdg");
+  FILE_InitializeCache(2 * 1024 * 1024);		// set the cache to be 2meg for the time being ...!
   if (!wdgMultiInit())
     return FALSE;
-
-  /*
-    res=WDG_SetCurrentWDG("warzone.wdg");
-    if (res==TRUE)	// only initialise the cache if the wdg is there!
-    {
-      // if you allocate the cache to a size of zero then it will use the default area for the cache
-  
-      // on the PC this will be the display buffer	(NOT YET IMPLEMENTED)
-  
-      // on the PSX this will be the primative buffer
-  
-      FILE_InitialiseCache(2*1024*1024);		// set the cache to be 2meg for the time being ...!
-    }
-  */
-#endif
 
   return TRUE;
 }
@@ -135,13 +100,10 @@ void resShutDown(void)
 void resSetBaseDir(const STRING* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
 
 /* Parse the res file */
-BOOL resLoad(STRING* pResFile, const SDWORD blockID, UBYTE* pLoadBuffer, const SDWORD bufferSize, BLOCK_HEAP* psMemHeap)
+BOOL resLoad(STRING* pResFile, const SDWORD blockID, UBYTE* pLoadBuffer, const SDWORD bufferSize)
 {
   UBYTE* pBuffer;
   UDWORD size;
-  BLOCK_HEAP* psOldHeap;
-
-  //	FILE_SetupCache(pLoadBuffer,bufferSize);
 
   strcpy(aCurrResDir, aResDir);
 
@@ -156,14 +118,8 @@ BOOL resLoad(STRING* pResFile, const SDWORD blockID, UBYTE* pLoadBuffer, const S
   // Do we want to check to see if the file is in the current WDG ?
   if (WDG_AllowWDGs() == TRUE)
   {
-    psOldHeap = memGetBlockHeap();
-
-    memSetBlockHeap(psMemHeap);
-
-    BOOL bResult =
-      WDG_ProcessWRF(pResFile, TRUE);	// we might need to return a little more than just a TRUE or FALSE here ... so that we know if the failed finding a wdg or at a later stage
-
-    memSetBlockHeap(psOldHeap);
+    // we might need to return a little more than just a TRUE or FALSE here ... so that we know if the failed finding a wdg or at a later stage
+    BOOL bResult = WDG_ProcessWRF(pResFile, TRUE);	
 
     // We we got all the files from the WDG we don't need to even consider the WRF
     if (bResult == TRUE)
@@ -172,30 +128,16 @@ BOOL resLoad(STRING* pResFile, const SDWORD blockID, UBYTE* pLoadBuffer, const S
 
   if (bAllowWRFProcessing == TRUE)
   {
-#ifndef FINALBUILD		// don't allow wrf's on final build
-    // make sure the WRF doesn't get loaded into a block heap
-    psOldHeap = memGetBlockHeap();
-    memSetBlockHeap(NULL);
-
     // Load the RES file
     if (!LoadWRF(pResFile, &pBuffer, &size))
       return FALSE;
-
-    // now set the memory system to use the block heap
-    memSetBlockHeap(psMemHeap);
 
     // and parse it
     resSetInputBuffer(pBuffer, size);
     if (res_parse() != 0)
       return FALSE;
 
-    // reset the memory system
-    memSetBlockHeap(psOldHeap);
-
     ReleaseWRF(&pBuffer);
-#else
-		return FALSE;
-#endif
   }
 
   return TRUE;
@@ -215,11 +157,10 @@ static BOOL resAlloc(STRING* pType, RES_TYPE** ppsFunc)
 #endif
 
   // Allocate the memory
-  psT = (RES_TYPE*)MALLOC(sizeof(RES_TYPE));
+  psT = (RES_TYPE*)malloc(sizeof(RES_TYPE));
   if (!psT)
   {
     Fatal("resAlloc: Out of memory");
-    return FALSE;
   }
 
   // setup the structure
@@ -235,8 +176,6 @@ static BOOL resAlloc(STRING* pType, RES_TYPE** ppsFunc)
   return TRUE;
 }
 #endif
-
-#ifdef _WIN32
 
 /* Add a buffer load function for a file type */
 BOOL resAddBufferLoad(const char* pType, const RES_BUFFERLOAD buffLoad, const RES_FREE release)
@@ -273,8 +212,6 @@ BOOL resAddFileLoad(char* pType, const RES_FILELOAD fileLoad, const RES_FREE rel
 
   return TRUE;
 }
-
-#endif
 
 // Make a string lower case
 void resToLower(STRING* pStr)
@@ -400,8 +337,6 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
   RESOURCEFILE* ResData = &LoadedResourceFiles[ResID];
   *NewResource = ResData;
 
-#ifdef _WIN32
-
   if (pFileBuffer && resLoadFromDisk(ResourceName, &pBuffer, &size))
   {
     ResData->type = RESFILETYPE_PC_SBL;
@@ -410,15 +345,9 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
     return (TRUE);
   }
 
-#endif
-
-  blockSuspendUsage();
-
   // This is needed for files that do not fit in the WDG cache ... (VAB file for example)
   if (!loadFile(ResourceName, &pBuffer, &size))
     return FALSE;
-
-  blockUnsuspendUsage();
 
   ResData->type = RESFILETYPE_LOADED;
   ResData->size = size;
@@ -432,7 +361,7 @@ void FreeResourceFile(RESOURCEFILE* OldResource)
   switch (OldResource->type)
   {
     case RESFILETYPE_LOADED:
-      FREE(OldResource->pBuffer);
+      free(OldResource->pBuffer);
 
       break;
   }
@@ -469,24 +398,12 @@ void AddBinaryResourceType(const char* ResourceType)
 
 void resDataInit(RES_DATA* psRes, const STRING* DebugName, const UDWORD DataIDHash, void* pData, UDWORD BlockID)
 {
-#ifdef _WIN32
-
   psRes->pData = pData;
   psRes->blockID = resBlockID;
-
-#else
-	UDWORD PackedDataID=0;
-	PackedDataID=((UDWORD)pData)&0x00ffffff;		// Just get lower 24 bits
-	PackedDataID|=(BlockID<<24);					// Mask in the block ID
-	psRes->PackedDataID=PackedDataID;
-
-#endif
   psRes->HashedID = DataIDHash;
 
 #ifdef _DEBUG
-#ifdef _WIN32
   strcpy(psRes->aID, DebugName);
-#endif
   psRes->usage = 0;
 #endif
 }
@@ -496,11 +413,7 @@ void resDataInit(RES_DATA* psRes, const STRING* DebugName, const UDWORD DataIDHa
 /* Call the load function for a file */
 BOOL resLoadFile(STRING* pType, STRING* pFile)
 {
-  RES_TYPE* psT;
-  //	UBYTE		*pBuffer;
-  //	UDWORD		size;
   void* pData;
-  RES_DATA* psRes;
   STRING aFileName[FILE_MAXCHAR];
 
   BOOL loadresource = TRUE;
@@ -509,6 +422,8 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
 
   if (loadresource == TRUE)
   {
+    RES_DATA* psRes;
+    RES_TYPE* psT;
     UDWORD HashedType = HashString(pType);
 
     for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
@@ -520,31 +435,20 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
     if (psT == NULL)
     {
       Fatal("resLoadFile: Unknown type: %s", pType);
-      return FALSE;
     }
 
-    //	#ifdef _DEBUG
+    UDWORD HashedName = HashStringIgnoreCase(pFile);
+    for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
     {
-      UDWORD HashedName = HashStringIgnoreCase(pFile);
-      for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
+      if (psRes->HashedID == HashedName)
       {
-        if (psRes->HashedID == HashedName)
-        {
-#ifdef _WIN32
-          DebugTrace("resLoadFile: Duplicate file name: %s (hash %x) for type %s", pFile, HashedName, psT->aType);
-#else
-					DebugTrace("resLoadFile: Duplicate file name: %s (hash %x) for type %x",pFile, HashedName, psT->HashedType));
-#endif
-          //assert(2+2==5);
+        DebugTrace("resLoadFile: Duplicate file name: %s (hash %x) for type %s", pFile, HashedName, psT->aType);
 
-          // assume that they are actually both the same and silently fail
-          // lovely little hack to allow some files to be loaded from disk (believe it or not!).
-          return TRUE;
-        }
+        // assume that they are actually both the same and silently fail
+        // lovely little hack to allow some files to be loaded from disk (believe it or not!).
+        return TRUE;
       }
     }
-
-    //	#endif
 
     // Create the file name
     if (strlen(aCurrResDir) + strlen(pFile) + 1 >= FILE_MAXCHAR)
@@ -559,9 +463,6 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
     {
       if (strcmp(pType, BinaryTypeNames[BinaryType]) == 0)
       {
-#ifdef _DEBUG
-        //			DebugTrace("BINARY TYPE FOUND - [%s]\n",pType));
-#endif
         aFileName[strlen(aFileName) - 1] = 0;	// shorten string by 1 character to remove slash
         strcat(aFileName, ".BIN\\");			// add the binary directory extension		
         break;								// exit out of the loop
@@ -606,19 +507,17 @@ BOOL resLoadFile(STRING* pType, STRING* pFile)
     else
     {
       Fatal("resLoadFile:  No load functions for this type (%s)\n", pType);
-      return FALSE;
     }
 
     // Set up the resource structure if there is something to store
     if (pData != NULL)
     {
-      psRes = MALLOC(sizeof(RES_DATA));
+      psRes = malloc(sizeof(RES_DATA));
       if (!psRes)
       {
         Fatal("resLoadFile: Out of memory");
-        psT->release(pData);
-        return FALSE;
       }
+
       // LastResourceFilename may have been changed (e.g. by TEXPAGE loading)
       resDataInit(psRes, LastResourceFilename, HashStringIgnoreCase(LastResourceFilename), pData, resBlockID);
 
@@ -636,8 +535,6 @@ void* resGetDataFromHash(STRING* pType, const UDWORD HashedID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
-  //	STRING		aID[RESID_MAXCHAR];
-  // Find the correct type
 
   UDWORD HashedType = HashString(pType);	// la da la
 
@@ -648,11 +545,7 @@ void* resGetDataFromHash(STRING* pType, const UDWORD HashedID)
   }
   if (psT == NULL)
   {
-#ifdef PSX
-		DebugTrace("resGetData: Unknown type: %s\n", pType));
-#endif
     Fatal("resGetData: Unknown type: %s", pType);
-    return NULL;
   }
 
   {
@@ -669,11 +562,7 @@ void* resGetDataFromHash(STRING* pType, const UDWORD HashedID)
 
   if (psRes == NULL)
   {
-#ifdef PSX
-		DebugTrace("resGetDataFromHash: Unknown ID:");
-#endif
     Fatal("resGetDataFromHash: Unknown ID:");
-    return NULL;
   }
 
 #ifdef _DEBUG
@@ -699,7 +588,6 @@ void* resGetData(const char* pType, STRING* pID)
   if (psT == NULL)
   {
     Fatal("resGetData: Unknown type: %s", pType);
-    return NULL;
   }
 
   {
@@ -717,7 +605,6 @@ void* resGetData(const char* pType, STRING* pID)
   if (psRes == NULL)
   {
     Fatal("resGetData: Unknown ID: %s", pID);
-    return NULL;
   }
 
 #ifdef _DEBUG
@@ -822,11 +709,7 @@ void resReleaseAll(void)
 #ifdef _DEBUG
       if (psRes->usage == 0)
       {
-#ifdef _WIN32
         DebugTrace("%s resource: %s(%04x) not used\n", psT->aType, psRes->aID, psRes->HashedID);
-#else
-				DebugTrace("type %x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
       }
 #endif
       if (psT->release != NULL)
@@ -834,12 +717,10 @@ void resReleaseAll(void)
       else
         ASSERT_TEXT(FALSE, "resReleaseAll: NULL release function");
       psNRes = psRes->psNext;
-      FREE(psRes);
+      free(psRes);
     }
     psNT = resNextType(psT);
-#ifdef _WIN32
-    FREE(psT);
-#endif
+    free(psT);
   }
 
   psResTypes = NULL;
@@ -863,11 +744,7 @@ void resReleaseBlockData(const SDWORD blockID)
 #ifdef _DEBUG
         if (psRes->usage == 0)
         {
-#ifdef _WIN32
           DebugTrace("%s resource: %x not used\n", psT->aType, psRes->HashedID);
-#else
-					DebugTrace("%x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
         }
 #endif
         if (psT->release != NULL)
@@ -876,7 +753,7 @@ void resReleaseBlockData(const SDWORD blockID)
           ASSERT_TEXT(FALSE, "resReleaseAllData: NULL release function");
 
         psNRes = psRes->psNext;
-        FREE(psRes);
+        free(psRes);
 
         if (psPRes == NULL)
           psT->psRes = psNRes;
@@ -908,11 +785,7 @@ void resReleaseAllData(void)
 #ifdef _DEBUG
       if (psRes->usage == 0)
       {
-#ifdef _WIN32
         DebugTrace("%s resource: %x not used\n", psT->aType, psRes->HashedID);
-#else
-					DebugTrace("%x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
       }
 #endif
 
@@ -922,7 +795,7 @@ void resReleaseAllData(void)
         ASSERT_TEXT(FALSE, "resReleaseAllData: NULL release function");
 
       psNRes = psRes->psNext;
-      FREE(psRes);
+      free(psRes);
     }
     psT->psRes = NULL;
     psNT = resNextType(psT);
@@ -948,7 +821,7 @@ BOOL LoadWRF(char* pResFile, UBYTE** pBuffer, UDWORD* size)
 static void ReleaseWRF(UBYTE** pBuffer)
 {
   // now free up the memory for the .wrf file
-  FREE(*pBuffer);
+  free(*pBuffer);
 }
 
 #endif
@@ -1003,18 +876,14 @@ BOOL FILE_ProcessFile(const WRFINFO* CurrentFile, UBYTE* pRetreivedFile)
 
   if (pData != NULL)
   {
-    RES_DATA* psRes = MALLOC(sizeof(RES_DATA));
+    RES_DATA* psRes = malloc(sizeof(RES_DATA));
     if (!psRes)
     {
       Fatal("resLoadFile: Out of memory");
-      psT->release(pData);
-      return FALSE;
     }
 
     // LastResourceFilename may have been changed (e.g. by TEXPAGE loading)
     // So we need to adjust the hashed name as well
-
-    //		resDataInit(psRes,CurrentFile->name,pData,resBlockID);
 
     resDataInit(psRes, "a wdg file", CurrentFileNameHash, pData, resBlockID);
 

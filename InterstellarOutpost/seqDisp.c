@@ -111,7 +111,7 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
 
   if (!bSeqInit)
   {
-    //this is done in HCI intInitialise() now
+    //this is done in HCI intInitialize() now
     //if ((bSeqInit = seq_SetupVideoBuffers()) == FALSE)
     //	return FALSE;
   }
@@ -124,7 +124,7 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
 
     if (bHardPath)//use this first
     {
-      ASSERT_TEXT((strlen(sequenceName) + strlen(aHardPath))<MAX_STR_LENGTH, "sequence path+name greater than max string");
+      ASSERT_TEXT(strlen(sequenceName) + strlen(aHardPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
       strcpy(aVideoName, aHardPath);
       strcat(aVideoName, sequenceName);
 
@@ -132,7 +132,7 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
       FILE* pFileHandle = fopen(aVideoName, "rb");
       if (pFileHandle == NULL && bCDPath)
       {
-        ASSERT_TEXT((strlen(sequenceName) + strlen(aCDPath))<MAX_STR_LENGTH, "sequence path+name greater than max string");
+        ASSERT_TEXT(strlen(sequenceName) + strlen(aCDPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
         strcpy(aVideoName, aCDPath);
         strcat(aVideoName, sequenceName);
       }
@@ -141,7 +141,7 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
     }
     else if (bCDPath)
     {
-      ASSERT_TEXT((strlen(sequenceName) + strlen(aCDPath))<MAX_STR_LENGTH, "sequence path+name greater than max string");
+      ASSERT_TEXT(strlen(sequenceName) + strlen(aCDPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
       strcpy(aVideoName, aCDPath);
       strcat(aVideoName, sequenceName);
     }
@@ -193,7 +193,7 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
     //new call with timing
     //poll the sequence player while timing the video
     int videoTime = GetTickCount();
-    while (videoTime < (videoFrameTime + RPL_FRAME_TIME))
+    while (videoTime < videoFrameTime + RPL_FRAME_TIME)
     {
       seq_RefreshVideoBuffers();
       videoTime = GetTickCount();
@@ -261,7 +261,7 @@ BOOL seq_BlitBufferToScreen(char* screen, const SDWORD screenStride, const SDWOR
     }
   }
   else
-    pie_DownLoadBufferToScreen(pVideoBuffer, xOffset, yOffset, width, height, (2 * width));
+    pie_DownLoadBufferToScreen(pVideoBuffer, xOffset, yOffset, width, height, 2 * width);
   return TRUE;
 }
 
@@ -274,20 +274,20 @@ void clearVideoBuffer(const iSurface* surface)
 
 BOOL seq_ReleaseVideoBuffers(void)
 {
-  FREE(pVideoBuffer);
-  FREE(pVideoPalette);
+  free(pVideoBuffer);
+  free(pVideoPalette);
   return TRUE;
 }
 
 BOOL seq_SetupVideoBuffers(void)
 {
   //assume 320 * 240 * 16bit playback surface
-  SDWORD mallocSize = (RPL_WIDTH * RPL_HEIGHT * RPL_DEPTH);
-  if ((pVideoBuffer = MALLOC(mallocSize)) == NULL)
+  SDWORD mallocSize = RPL_WIDTH * RPL_HEIGHT * RPL_DEPTH;
+  if ((pVideoBuffer = malloc(mallocSize)) == NULL)
     return FALSE;
 
-  mallocSize = 1 << (RPL_BITS_555);//palette only used in 555mode
-  if ((pVideoPalette = MALLOC(mallocSize)) == NULL)
+  mallocSize = 1 << RPL_BITS_555;//palette only used in 555mode
+  if ((pVideoPalette = malloc(mallocSize)) == NULL)
     return FALSE;
 
   //Assume 555 RGB buffer for 8 bit rendering
@@ -321,7 +321,7 @@ void seq_SetVideoPath(void)
   {
     if (cdspan_GetCDLetter(aCDDrive, g_CDrequired) == TRUE)
     {
-      if (strlen(aCDDrive) <= (MAX_STR_LENGTH - 20))//leave enough space to add "\\warzone\\sequences\\"
+      if (strlen(aCDDrive) <= MAX_STR_LENGTH - 20)//leave enough space to add "\\warzone\\sequences\\"
       {
         strcpy(aCDPath, aCDDrive);
         strcat(aCDPath, "warzone\\sequences\\");
@@ -346,9 +346,8 @@ void seq_SetVideoPath(void)
 
 BOOL SeqEndCallBack(const AUDIO_SAMPLE* psSample)
 {
-  psSample;
   bAudioPlaying = FALSE;
-  dbg_printf("************* briefing ended **************\n");
+  DebugTrace("************* briefing ended **************\n");
 
   return TRUE;
 }
@@ -379,7 +378,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
 
   if (bHardPath) //use this first
   {
-    ASSERT_TEXT((strlen(videoName) + strlen(aHardPath))<MAX_STR_LENGTH, "sequence path+name greater than max string");
+    ASSERT_TEXT(strlen(videoName) + strlen(aHardPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
     strcpy(aVideoName, aHardPath);
     strcat(aVideoName, videoName);
   }
@@ -421,7 +420,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   {
     if (p3DFXVideoBuffer != NULL)
     {
-      for (SDWORD i = 0; i < (VIDEO_PLAYBACK_WIDTH * VIDEO_PLAYBACK_HEIGHT); i++)
+      for (SDWORD i = 0; i < VIDEO_PLAYBACK_WIDTH * VIDEO_PLAYBACK_HEIGHT; i++)
         p3DFXVideoBuffer[i] = 0;
     }
 #ifdef INCLUDE_AUDIO
@@ -452,7 +451,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   if (perfMode != VIDEO_PERF_SKIP_FRAMES)//JPS fix for video problems with some sound cards 9 may 99
     frameDuration = seq_GetFrameTimeInClicks();
   else
-    frameDuration = (seq_GetFrameTimeInClicks() * 112) / 100;//JPS fix for video problems with some sound cards 9 may 99
+    frameDuration = seq_GetFrameTimeInClicks() * 112 / 100;//JPS fix for video problems with some sound cards 9 may 99
 
   if (audioName == NULL)
     bAudioPlaying = FALSE;
@@ -498,8 +497,8 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
     {
       if (aSeqList[currentPlaySeq].aText[i].bSubtitle == TRUE)
       {
-        if ((realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame) && (realFrame <= aSeqList[currentPlaySeq].aText[i].
-          endFrame))
+        if (realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame && realFrame <= aSeqList[currentPlaySeq].aText[i].
+          endFrame)
         {
           if (subMin > aSeqList[currentPlaySeq].aText[i].y)
           {
@@ -520,8 +519,8 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
             subMax = aSeqList[currentPlaySeq].aText[i].y;
         }
       }
-      if ((realFrame >= aSeqList[currentPlaySeq].aText[i].endFrame) && (realFrame < (aSeqList[currentPlaySeq].aText[i].endFrame +
-        frameSkip)))
+      if (realFrame >= aSeqList[currentPlaySeq].aText[i].endFrame && realFrame < aSeqList[currentPlaySeq].aText[i].endFrame +
+        frameSkip)
       {
         if (pbClear != NULL)
         {
@@ -531,8 +530,8 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
       }
       if (pie_GetRenderEngine() == ENGINE_GLIDE)
       {
-        if ((realFrame >= aSeqList[currentPlaySeq].aText[i].endFrame + frameSkip) && (realFrame < (aSeqList[currentPlaySeq].aText[i]
-          .endFrame + frameSkip + frameSkip)))
+        if (realFrame >= aSeqList[currentPlaySeq].aText[i].endFrame + frameSkip && realFrame < aSeqList[currentPlaySeq].aText[i]
+          .endFrame + frameSkip + frameSkip)
         {
           if (pbClear != NULL)
           {
@@ -561,7 +560,7 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
     {
       //poll the sequence player while timing the video
       videoTime = GetTickCount();
-      while (videoTime < (videoFrameTime + RPL_FRAME_TIME * frameSkip))
+      while (videoTime < videoFrameTime + RPL_FRAME_TIME * frameSkip)
       {
         videoTime = GetTickCount();
         seq_RefreshVideoBuffers();
@@ -583,19 +582,19 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
     {
       if (aSeqList[currentPlaySeq].aText[i].pText[0] != 0)
       {
-        if ((realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame) && (realFrame <= aSeqList[currentPlaySeq].aText[i].
-          endFrame))
+        if (realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame && realFrame <= aSeqList[currentPlaySeq].aText[i].
+          endFrame)
         {
           if (bMoreThanOneSequenceLine)
             aSeqList[currentPlaySeq].aText[i].x = 20 + D_W;
-          iV_DrawText(&(aSeqList[currentPlaySeq].aText[i].pText[0]), aSeqList[currentPlaySeq].aText[i].x,
+          iV_DrawText(&aSeqList[currentPlaySeq].aText[i].pText[0], aSeqList[currentPlaySeq].aText[i].x,
                       aSeqList[currentPlaySeq].aText[i].y);
         }
         else if (aSeqList[currentPlaySeq].bSeqLoop)//if its a looped video always draw the text
         {
           if (bMoreThanOneSequenceLine)
             aSeqList[currentPlaySeq].aText[i].x = 20 + D_W;
-          iV_DrawText(&(aSeqList[currentPlaySeq].aText[i].pText[0]), aSeqList[currentPlaySeq].aText[i].x,
+          iV_DrawText(&aSeqList[currentPlaySeq].aText[i].pText[0], aSeqList[currentPlaySeq].aText[i].x,
                       aSeqList[currentPlaySeq].aText[i].y);
         }
       }
@@ -610,7 +609,7 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
         //version 1.00 release code
         //poll the sequence player while timing the video
         videoTime = GetTickCount();
-        while (videoTime < (videoFrameTime + (RPL_FRAME_TIME * frameSkip)))
+        while (videoTime < videoFrameTime + RPL_FRAME_TIME * frameSkip)
         {
           videoTime = GetTickCount();
           seq_RefreshVideoBuffers();
@@ -627,7 +626,7 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
         //new version with timeing removed
         //poll the sequence player while timing the video
         videoTime = GetTickCount();
-        while (videoTime < (videoFrameTime + (RPL_FRAME_TIME * frameSkip)))
+        while (videoTime < videoFrameTime + RPL_FRAME_TIME * frameSkip)
         {
           videoTime = GetTickCount();
           seq_RefreshVideoBuffers();
@@ -650,13 +649,13 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
     {
       if (aSeqList[currentPlaySeq].aText[i].pText[0] != 0)
       {
-        if ((realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame) && (realFrame <= aSeqList[currentPlaySeq].aText[i].
-          endFrame))
+        if (realFrame >= aSeqList[currentPlaySeq].aText[i].startFrame && realFrame <= aSeqList[currentPlaySeq].aText[i].
+          endFrame)
         {
           lpDDSF = screenGetSurface();
           if (bMoreThanOneSequenceLine)
             aSeqList[currentPlaySeq].aText[i].x = 20 + D_W;
-          pie_DrawTextToSurface(lpDDSF, &(aSeqList[currentPlaySeq].aText[i].pText[0]), aSeqList[currentPlaySeq].aText[i].x,
+          pie_DrawTextToSurface(lpDDSF, &aSeqList[currentPlaySeq].aText[i].pText[0], aSeqList[currentPlaySeq].aText[i].x,
                                 aSeqList[currentPlaySeq].aText[i].y);
         }
         else if (aSeqList[currentPlaySeq].bSeqLoop)//if its a looped video always draw the text
@@ -664,7 +663,7 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
           lpDDSF = screenGetSurface();
           if (bMoreThanOneSequenceLine)
             aSeqList[currentPlaySeq].aText[i].x = 20 + D_W;
-          pie_DrawTextToSurface(lpDDSF, &(aSeqList[currentPlaySeq].aText[i].pText[0]), aSeqList[currentPlaySeq].aText[i].x,
+          pie_DrawTextToSurface(lpDDSF, &aSeqList[currentPlaySeq].aText[i].pText[0], aSeqList[currentPlaySeq].aText[i].x,
                                 aSeqList[currentPlaySeq].aText[i].y);
         }
       }
@@ -673,7 +672,7 @@ BOOL seq_UpdateFullScreenVideo(CLEAR_MODE* pbClear)
 
   textFrame = frame * RPL_FRAME_TIME / STD_FRAME_TIME;
 
-  if ((frame == VIDEO_FINISHED) || (bHoldSeqForAudio))
+  if (frame == VIDEO_FINISHED || bHoldSeqForAudio)
   {
 #ifndef SEQ_LOOP
     if (bAudioPlaying)
@@ -751,14 +750,14 @@ BOOL seq_AddTextForVideo(UBYTE* pText, const SDWORD xOffset, const SDWORD yOffse
 
   SDWORD sourceLength = strlen(pText);
   SDWORD currentLength = sourceLength;
-  char* currentText = &(aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].pText[0]);
+  char* currentText = &aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].pText[0];
 
   //if the string is bigger than the buffer get the last end of the last fullword in the buffer
   if (currentLength >= MAX_STR_LENGTH)
   {
     currentLength = MAX_STR_LENGTH - 1;
     //get end of the last word
-    while ((pText[currentLength] != ' ') && (currentLength > 0))
+    while (pText[currentLength] != ' ' && currentLength > 0)
       currentLength--;
     currentLength--;
   }
@@ -771,14 +770,14 @@ BOOL seq_AddTextForVideo(UBYTE* pText, const SDWORD xOffset, const SDWORD yOffse
   while (iV_GetTextWidth(currentText) > BUFFER_WIDTH)
   {
     currentLength--;
-    while ((pText[currentLength] != ' ') && (currentLength > 0))
+    while (pText[currentLength] != ' ' && currentLength > 0)
       currentLength--;
     currentText[currentLength] = 0;//terminate the string what ever
   }
   currentText[currentLength] = 0;//terminate the string what ever
 
   //check if x and y are 0 and put text on next line
-  if (((xOffset == 0) && (yOffset == 0)) && (currentLength > 0))
+  if (xOffset == 0 && yOffset == 0 && currentLength > 0)
   {
     aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].x = lastX;
     //	aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText-1].x;
@@ -792,14 +791,14 @@ BOOL seq_AddTextForVideo(UBYTE* pText, const SDWORD xOffset, const SDWORD yOffse
   }
   lastX = aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].x;
 
-  if ((bJustify) && (currentLength == sourceLength))
+  if (bJustify && currentLength == sourceLength)
   {
     //justify this text
     SDWORD justification = BUFFER_WIDTH - iV_GetTextWidth(currentText);
-    if ((bJustify == SEQ_TEXT_JUSTIFY) && (justification > MIN_JUSTIFICATION))
-      aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].x += (justification / 2);
+    if (bJustify == SEQ_TEXT_JUSTIFY && justification > MIN_JUSTIFICATION)
+      aSeqList[currentSeq].aText[aSeqList[currentSeq].currentText].x += justification / 2;
     else
-      if ((bJustify == SEQ_TEXT_FOLLOW_ON) && (justification > FOLLOW_ON_JUSTIFICATION)) {}
+      if (bJustify == SEQ_TEXT_FOLLOW_ON && justification > FOLLOW_ON_JUSTIFICATION) {}
   }
 
   //set start and finish times for the objects	
@@ -901,7 +900,7 @@ void seq_AddSeqToList(STRING* pSeqName, STRING* pAudioName, const STRING* pTextN
   SDWORD strLen;
   currentSeq++;
 
-  if ((currentSeq) >= MAX_SEQ_LIST)
+  if (currentSeq >= MAX_SEQ_LIST)
   {
     Fatal("seq_AddSeqToList: too many sequences");
     return;

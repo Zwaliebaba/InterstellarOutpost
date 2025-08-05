@@ -24,16 +24,16 @@ UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
 BOOL aiCheckAlliances(const UDWORD s1, const UDWORD s2)
 {
   //features have their player number set to (MAX_PLAYERS + 1)
-  if (s1 == (MAX_PLAYERS + 1) || s2 == (MAX_PLAYERS + 1))
+  if (s1 == MAX_PLAYERS + 1 || s2 == MAX_PLAYERS + 1)
     return FALSE;
-  if ((s1 == s2) || (alliances[s1][s2] == ALLIANCE_FORMED))
+  if (s1 == s2 || alliances[s1][s2] == ALLIANCE_FORMED)
     return TRUE;
 
   return FALSE;
 }
 
-/* Initialise the AI system */
-BOOL aiInitialise(void)
+/* Initialize the AI system */
+BOOL aiInitialize(void)
 {
   for (SDWORD i = 0; i < MAX_PLAYERS; i++)
   {
@@ -41,7 +41,7 @@ BOOL aiInitialise(void)
       alliances[i][j] = ALLIANCE_BROKEN;
   }
 
-  if (!playerInitialise())
+  if (!playerInitialize())
     return FALSE;
 
   return TRUE;
@@ -60,7 +60,7 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
 {
   BOOL electronic = FALSE;
 
-  if ((psDroid->id % 8) == (frameGetFrameNumber() % 8))
+  if (psDroid->id % 8 == frameGetFrameNumber() % 8)
     droidGetNaybors(psDroid);
   else
     return FALSE;
@@ -208,8 +208,8 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 
       // increase the sensor range for AA sites
       // AA sites are defensive structures that can only shoot in the air
-      if ((((STRUCTURE*)psObj)->pStructureType->type == REF_DEFENSE) && (asWeaponStats[((STRUCTURE*)psObj)->asWeaps[0].nStat].
-        surfaceToAir == SHOOT_IN_AIR))
+      if (((STRUCTURE*)psObj)->pStructureType->type == REF_DEFENSE && asWeaponStats[((STRUCTURE*)psObj)->asWeaps[0].nStat].
+        surfaceToAir == SHOOT_IN_AIR)
         sensorRange = 3 * sensorRange / 2;
 
       radSquared = sensorRange * sensorRange;
@@ -248,7 +248,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     psTarget = NULL;
     DROID* psCommander = cmdDroidGetDesignator(psObj->player);
     BOOL bCommanderBlock = FALSE;
-    if (!proj_Direct(psWStats) && (psCommander != NULL) && aiStructHasRange((STRUCTURE*)psObj, (BASE_OBJECT*)psCommander))
+    if (!proj_Direct(psWStats) && psCommander != NULL && aiStructHasRange((STRUCTURE*)psObj, (BASE_OBJECT*)psCommander))
     {
       // there is a commander that can fire designate for this structure
       // set bCommanderBlock so that the structure does not fire until the commander
@@ -290,7 +290,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
             xdiff = (SDWORD)psCStruct->psTarget->x - (SDWORD)psObj->x;
             ydiff = (SDWORD)psCStruct->psTarget->y - (SDWORD)psObj->y;
             distSq = xdiff * xdiff + ydiff * ydiff;
-            if ((distSq < tarDist) && (distSq > minDist))
+            if (distSq < tarDist && distSq > minDist)
             {
               tarDist = distSq;
               psTarget = psCStruct->psTarget;
@@ -305,7 +305,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
             xdiff = (SDWORD)psCStruct->psTarget->x - (SDWORD)psObj->x;
             ydiff = (SDWORD)psCStruct->psTarget->y - (SDWORD)psObj->y;
             distSq = xdiff * xdiff + ydiff * ydiff;
-            if ((!bCBTower || (distSq < tarDist)) && (distSq > minDist))
+            if ((!bCBTower || distSq < tarDist) && distSq > minDist)
             {
               tarDist = distSq;
               psTarget = psCStruct->psTarget;
@@ -316,7 +316,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
       }
     }
 
-    if ((psTarget == NULL) && !bCommanderBlock)
+    if (psTarget == NULL && !bCommanderBlock)
     {
       gridStartIterate(psObj->x, psObj->y);
       BASE_OBJECT* psCurr = gridIterate();
@@ -453,8 +453,7 @@ void aiUpdateDroid(DROID* psDroid)
   BASE_OBJECT* psTarget;
   SECONDARY_STATE state;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "updateUnitAI: invalid Unit pointer");
-
+  
   BOOL lookForTarget = TRUE;
   // don't look for a target if sulking
   if (psDroid->action == DACTION_SULK)
@@ -469,8 +468,8 @@ void aiUpdateDroid(DROID* psDroid)
 #endif
   // horrible check to stop droids looking for a target if
   // they would switch to the guard order in the order update loop
-  if ((psDroid->order == DORDER_NONE) && (psDroid->player == selectedPlayer) && !vtolDroid(psDroid) &&
-    secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_GUARD))
+  if (psDroid->order == DORDER_NONE && psDroid->player == selectedPlayer && !vtolDroid(psDroid) &&
+    secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_GUARD)
     lookForTarget = FALSE;
 
   // don't allow units to start attacking if they will switch to guarding the commander
@@ -483,7 +482,7 @@ void aiUpdateDroid(DROID* psDroid)
 #endif
 
   // do not choose another target if doing anything while guarding
-  if (orderState(psDroid, DORDER_GUARD) && (psDroid->action != DACTION_NONE))
+  if (orderState(psDroid, DORDER_GUARD) && psDroid->action != DACTION_NONE)
     lookForTarget = FALSE;
   //do not look for a target if droid is an empty vtol
   /*    if (vtolEmpty(psDroid))
@@ -492,11 +491,11 @@ void aiUpdateDroid(DROID* psDroid)
       }*/
 
   // do not look for a target if droid is currently under direct control.
-  if (driveModeActive() && (psDroid == driveGetDriven()))
+  if (driveModeActive() && psDroid == driveGetDriven())
     lookForTarget = FALSE;
 
   // only computer senosr droids in the single player game aquire targets
-  if ((psDroid->droidType == DROID_SENSOR && psDroid->player == selectedPlayer)
+  if (psDroid->droidType == DROID_SENSOR && psDroid->player == selectedPlayer
 #ifdef _WIN32
     && !bMultiPlayer
 #endif
@@ -577,11 +576,11 @@ BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
   }
 
   //if target is in the air and you can shoot in the air - OK
-  if (bTargetInAir AND (surfaceToAir & SHOOT_IN_AIR))
+  if (bTargetInAir AND surfaceToAir & SHOOT_IN_AIR)
     bValidTarget = TRUE;
 
   //if target is on the ground and can shoot at it - OK
-  if (!bTargetInAir AND (surfaceToAir & SHOOT_ON_GROUND))
+  if (!bTargetInAir AND surfaceToAir & SHOOT_ON_GROUND)
     bValidTarget = TRUE;
 
   return bValidTarget;

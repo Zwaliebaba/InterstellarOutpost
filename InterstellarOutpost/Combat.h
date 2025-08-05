@@ -21,8 +21,8 @@
 // %age at which a unit is considered to be heavily damaged
 #define HEAVY_DAMAGE_LEVEL	25
 
-/* Initialise the combat system */
-extern BOOL combInitialise(void);
+/* Initialize the combat system */
+extern BOOL combInitialize(void);
 
 /* Shutdown the combat system */
 extern BOOL combShutdown(void);

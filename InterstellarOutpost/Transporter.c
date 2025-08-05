@@ -183,7 +183,7 @@ BOOL intRefreshTransporter(void)
 static BOOL _intRefreshTransporter(void)
 {
   // Is the transporter screen up?
-  if ((intMode == INT_TRANSPORTER) && (widgGetFromID(psWScreen,IDTRANS_FORM) != NULL))
+  if (intMode == INT_TRANSPORTER && widgGetFromID(psWScreen,IDTRANS_FORM) != NULL)
   {
     // Refresh it by re-adding it.
     BOOL Ret = intAddTransporter(psCurrTransporter, onMission);
@@ -215,7 +215,7 @@ BOOL intAddTransporter(DROID* psSelected, BOOL offWorld)
 		return res;
 	}
 #endif
-  return (_intAddTransporter(psSelected, offWorld));
+  return _intAddTransporter(psSelected, offWorld);
 }
 
 /*Add the Transporter Interface*/
@@ -598,7 +598,7 @@ BOOL intAddTransButtonForm(void)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH;
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
 
   numButtons = 0;
@@ -606,8 +606,8 @@ BOOL intAddTransButtonForm(void)
   for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
   {
     //only interested in Transporter droids
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
-      DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER AND psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
+      DACTION_TRANSPORTIN)
     {
       //set the first Transporter to be the current one if not already set
       if (psCurrTransporter == NULL)
@@ -657,8 +657,8 @@ BOOL intAddTransButtonForm(void)
   //transID = 0;
   for (psDroid = transInterfaceDroidList(); psDroid; psDroid = psDroid->psNext)
   {
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
-      DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER AND psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
+      DACTION_TRANSPORTIN)
     {
       /* Set the tip and add the button */
       //			sBFormInit.pTip = psDroid->pName;
@@ -751,7 +751,7 @@ BOOL intAddTransContentsForm(void)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH;
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
 
   numButtons = TRANSPORTER_CAPACITY;
@@ -924,12 +924,12 @@ BOOL intAddDroidsAvailForm(void)
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
 #ifdef _WIN32
-  sFormInit.majorSize = (OBJ_TABWIDTH / 2);
+  sFormInit.majorSize = OBJ_TABWIDTH / 2;
 #else
 	sFormInit.majorSize = OBJ_TABWIDTH;
 #endif
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
   sFormInit.tabMajorGap = OBJ_TABOFFSET;
 
@@ -946,7 +946,7 @@ BOOL intAddDroidsAvailForm(void)
       break;
   }
 
-  butPerForm = ((TRANSDROID_TABWIDTH - OBJ_GAP) / (OBJ_BUTWIDTH + OBJ_GAP)) * ((TRANSDROID_TABHEIGHT - OBJ_GAP) / (OBJ_BUTHEIGHT +
+  butPerForm = (TRANSDROID_TABWIDTH - OBJ_GAP) / (OBJ_BUTWIDTH + OBJ_GAP) * ((TRANSDROID_TABHEIGHT - OBJ_GAP) / (OBJ_BUTHEIGHT +
     OBJ_GAP));
 
   sFormInit.numMajor = numForms(numButtons, butPerForm);
@@ -1045,7 +1045,7 @@ BOOL intAddDroidsAvailForm(void)
   for (psDroid = mission.apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = psDroid->psNext)
   {
     //stop adding the buttons once MAX_DROIDS has been reached
-    if (sBFormInit.id == (IDTRANS_DROIDSTART + MAX_DROIDS))
+    if (sBFormInit.id == IDTRANS_DROIDSTART + MAX_DROIDS)
       break;
     //don't add Transporter Droids!
     if (psDroid->droidType != DROID_TRANSPORTER)
@@ -1121,7 +1121,7 @@ UDWORD calcRemainingCapacity(const DROID* psTransporter)
   DROID* psNext;
 
   // If it's dead, and it really is dead then just return 0.
-  if ((psTransporter->died) && (psTransporter->died != NOT_CURRENT_LIST))
+  if (psTransporter->died && psTransporter->died != NOT_CURRENT_LIST)
     return 0;
 
   for (DROID* psDroid = psTransporter->psGroup->psList; psDroid != NULL AND psDroid != psTransporter; psDroid = psNext)
@@ -1148,7 +1148,7 @@ BOOL OrderDroidsToEmbark(void)
   BOOL Ok = FALSE;
 
   // First build a list of transporters.
-  for (psDroid = apsDroidLists[selectedPlayer]; (psDroid != NULL); psDroid = psDroid->psNext)
+  for (psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = psDroid->psNext)
   {
     if (psDroid->droidType == DROID_TRANSPORTER)
     {
@@ -1162,9 +1162,9 @@ BOOL OrderDroidsToEmbark(void)
   if (NumTransporters)
   {
     UWORD CurrentTransporter = 0;
-    for (psDroid = apsDroidLists[selectedPlayer]; (psDroid != NULL); psDroid = psDroid->psNext)
+    for (psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = psDroid->psNext)
     {
-      if (psDroid->selected && (psDroid->droidType != DROID_TRANSPORTER))
+      if (psDroid->selected && psDroid->droidType != DROID_TRANSPORTER)
       {
         orderDroidObj(psDroid, DORDER_EMBARK, (BASE_OBJECT*)psTransporters[CurrentTransporter]);
 
@@ -1426,8 +1426,8 @@ void setCurrentTransporter(const UDWORD id)
   //loop thru all the droids to find the selected one
   for (psDroid = transInterfaceDroidList(); psDroid != NULL; psDroid = psDroid->psNext)
   {
-    if (psDroid->droidType == DROID_TRANSPORTER AND (psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
-      DACTION_TRANSPORTIN))
+    if (psDroid->droidType == DROID_TRANSPORTER AND psDroid->action != DACTION_TRANSPORTOUT && psDroid->action !=
+      DACTION_TRANSPORTIN)
     {
       if (currID == id)
         break;
@@ -1574,9 +1574,7 @@ BOOL checkTransporterSpace(DROID* psTransporter, DROID* psAssigned)
   DROID *psDroid, *psNext;
   UDWORD capacity;
 
-  ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "checkTransporterSpace: Invalid droid pointer");
-  ASSERT_TEXT(PTRVALID(psAssigned, sizeof(DROID)), "checkTransporterSpace: Invalid droid pointer");
-  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "checkTransporterSpace: Droid is not a Transporter");
+      ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "checkTransporterSpace: Droid is not a Transporter");
   ASSERT_TEXT(psTransporter->psGroup != NULL, "checkTransporterSpace: tranporter doesn't have a group");
 
   //work out how much space is currently left
@@ -1716,8 +1714,7 @@ BOOL launchTransporter(DROID* psTransporter)
 have arrived - returns TRUE when there*/
 BOOL updateTransporter(DROID* psTransporter)
 {
-  ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "updateTransporter: Invalid droid pointer");
-
+  
   if (psTransporter->droidType != DROID_TRANSPORTER)
   {
     Fatal("updateTransporter: Invalid droid type");
@@ -1754,7 +1751,7 @@ BOOL updateTransporter(DROID* psTransporter)
   // if we're coming back for more droids then we want the transporter to 
   // fly to edge of map before turning round again
   if (psTransporter->sMove.Status == MOVEINACTIVE || psTransporter->sMove.Status == MOVEHOVER || (psTransporter->action ==
-    DACTION_TRANSPORTOUT && !missionIsOffworld() && (gameTime > transporterGetLaunchTime() + TRANSPORTOUT_TIME) AND !
+    DACTION_TRANSPORTOUT && !missionIsOffworld() && gameTime > transporterGetLaunchTime() + TRANSPORTOUT_TIME AND !
     getDroidsToSafetyFlag()))
   {
     audio_StopObjTrack(psTransporter, ID_SOUND_BLIMP_FLIGHT);
@@ -1841,14 +1838,14 @@ SDWORD bobTransporterHeight(void)
 #ifdef _WIN32
   angle = gameTime % 4320;
   val = angle / 12;
-  val = 10 * (SIN(DEG(val)));
+  val = 10 * SIN(DEG(val));
 #else
 	angle = gameTime%4320;
 	val = angle/12;
 	val = 5 * (SIN(DEG(val)));
 #endif
 
-  return (val / 4096);
+  return val / 4096;
 }
 
 /*causes one of the mission buttons (Launch Button or Mission Timer) to start flashing*/
@@ -1930,8 +1927,7 @@ void resetTransporter(const DROID* psTransporter)
 /*checks the order of the droid to see if its currently flying*/
 BOOL transporterFlying(DROID* psTransporter)
 {
-  ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "transporterFlying: Invalid droid pointer");
-  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "transporterFlying: Droid is not a Transporter");
+    ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "transporterFlying: Droid is not a Transporter");
 
   if (psTransporter->order == DORDER_TRANSPORTOUT OR psTransporter->order == DORDER_TRANSPORTIN OR psTransporter->order ==
     DORDER_TRANSPORTRETURN OR

@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "Stack.h"
-#include "Block.h"
 #include "CodePrint.h"
-
 #include "Interp.h"
 #include "Script.h"
 
@@ -11,12 +9,12 @@
 #define EXT_SIZE		2
 
 /* store for a 'chunk' of the stack */
-typedef struct _stack_chunk
+typedef struct STACK_CHUNK
 {
   INTERP_VAL* aVals;
   UDWORD size;
 
-  struct _stack_chunk *psNext, *psPrev;
+  struct STACK_CHUNK *psNext, *psPrev;
 } STACK_CHUNK;
 
 /* The first chunk of the stack */
@@ -27,9 +25,6 @@ static STACK_CHUNK* psCurrChunk = NULL;
 
 /* The current free entry on the current stack chunk */
 static UDWORD currEntry = 0;
-
-/* The block heap the stack was created in */
-static BLOCK_HEAP* psStackBlock;
 
 /* Check if the stack is empty */
 BOOL stackEmpty(void) { return psCurrChunk == psStackBase && currEntry == 0; }
@@ -45,17 +40,14 @@ static BOOL stackNewChunk(const UDWORD size)
   }
   else
   {
-    BLOCK_HEAP* psHeap = memGetBlockHeap();
-    memSetBlockHeap(psStackBlock);
-
     /* Allocate a new chunk */
-    psCurrChunk->psNext = (STACK_CHUNK*)MALLOC(sizeof(STACK_CHUNK));
+    psCurrChunk->psNext = (STACK_CHUNK*)malloc(sizeof(STACK_CHUNK));
     if (!psCurrChunk->psNext)
       return FALSE;
-    psCurrChunk->psNext->aVals = MALLOC(sizeof(INTERP_VAL) * size);
+    psCurrChunk->psNext->aVals = malloc(sizeof(INTERP_VAL) * size);
     if (!psCurrChunk->psNext->aVals)
     {
-      FREE(psCurrChunk->psNext);
+      free(psCurrChunk->psNext);
       return FALSE;
     }
 
@@ -64,8 +56,6 @@ static BOOL stackNewChunk(const UDWORD size)
     psCurrChunk->psNext->psNext = NULL;
     psCurrChunk = psCurrChunk->psNext;
     currEntry = 0;
-
-    memSetBlockHeap(psHeap);
   }
 
   return TRUE;
@@ -437,18 +427,16 @@ BOOL stackUnaryOp(const OPCODE opcode)
   return TRUE;
 }
 
-/* Initialise the stack */
-BOOL stackInitialise(void)
+/* Initialize the stack */
+BOOL stackInitialize(void)
 {
-  psStackBlock = memGetBlockHeap();
-
-  psStackBase = (STACK_CHUNK*)MALLOC(sizeof(STACK_CHUNK));
+  psStackBase = (STACK_CHUNK*)malloc(sizeof(STACK_CHUNK));
   if (psStackBase == NULL)
   {
     Fatal("Out of memory");
     return FALSE;
   }
-  psStackBase->aVals = MALLOC(sizeof(INTERP_VAL) * INIT_SIZE);
+  psStackBase->aVals = malloc(sizeof(INTERP_VAL) * INIT_SIZE);
   if (!psStackBase->aVals)
   {
     Fatal("Out of memory");
@@ -474,8 +462,8 @@ void stackShutDown(void)
   for (STACK_CHUNK* psCurr = psStackBase; psCurr != NULL; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE(psCurr->aVals);
-    FREE(psCurr);
+    free(psCurr->aVals);
+    free(psCurr);
   }
 }
 
@@ -487,172 +475,3 @@ void stackReset(void)
   psCurrChunk = psStackBase;
   currEntry = 0;
 }
-
-/* Get the first entry on the stack
- * (i.e. the second value for a binary operator).
- */
-/*BOOL stackGetTop(UDWORD *pType, UDWORD *pData)
-{
-	STACK_CHUNK		*psChunk;
-	INTERP_VAL		*psVal;
-
-	if (psCurrChunk->psPrev == NULL && currEntry == 0)
-	{
-		Fatal("stackGetTop: not enough entries on stack");
-		return FALSE;
-	}
-
-	if (currEntry == 0)
-	{
-		// Value is on the previous chunk
-		psChunk = psCurrChunk->psPrev;
-		psVal = psChunk->aVals + psChunk->size - 1;
-	}
-	else
-	{
-		psVal = psCurrChunk->aVals + currEntry - 1;
-	}
-
-	// The data could be any type but this will copy it over
-	*pType = (UDWORD)psVal->type;
-	*pData = (UDWORD)psVal->v.ival;
-
-	return TRUE;
-}*/
-
-/* Replace the value at the top of the stack */
-/*BOOL stackSetTop(UDWORD type, UDWORD data)
-{
-	STACK_CHUNK		*psChunk;
-	INTERP_VAL		*psVal;
-
-	if (psCurrChunk->psPrev == NULL && currEntry == 0)
-	{
-		Fatal("stackSetTop: not enough entries on stack");
-		return FALSE;
-	}
-
-	if (currEntry == 0)
-	{
-		// Value is on the previous chunk
-		psChunk = psCurrChunk->psPrev;
-		psVal = psChunk->aVals + psChunk->size - 1;
-	}
-	else
-	{
-		psVal = psCurrChunk->aVals + currEntry - 1;
-	}
-
-	// The data could be any type but this will copy it over
-	psVal->type = type;
-	psVal->v.ival = (SDWORD)data;
-
-	return TRUE;
-}*/
-
-/* Get the second entry on the stack
- * (i.e. the first value for a binary operator).
- */
-/*BOOL stackGetSecond(UDWORD *pType, UDWORD *pData)
-{
-	STACK_CHUNK		*psChunk;
-	INTERP_VAL		*psVal;
-
-	if (psCurrChunk->psPrev == NULL && currEntry < 2)
-	{
-		Fatal("stackGetSecond: not enough entries on stack");
-		return FALSE;
-	}
-
-	if (currEntry < 2)
-	{
-		// Value is on the previous chunk
-		psChunk = psCurrChunk->psPrev;
-		psVal = psChunk->aVals + psChunk->size + currEntry - 2;
-	}
-	else
-	{
-		psVal = psCurrChunk->aVals + currEntry - 2;
-	}
-
-	// The data could be any type but this will copy it over
-	*pType = (UDWORD)psVal->type;
-	*pData = (UDWORD)psVal->v.ival;
-
-	return TRUE;
-}*/
-
-/* Get pointers to the two top values */
-/*BOOL stackTopTwo(INTERP_VAL **ppsV1, INTERP_VAL **ppsV2)
-{
-	STACK_CHUNK		*psChunk;
-
-	if (psCurrChunk->psPrev == NULL && currEntry < 2)
-	{
-		Fatal("stackGetSecond: not enough entries on stack");
-		return FALSE;
-	}
-
-	if (currEntry > 1)
-	{
-		*ppsV1 = psCurrChunk->aVals + currEntry - 2;
-		*ppsV2 = psCurrChunk->aVals + currEntry - 1;
-	}
-	else if (currEntry == 1)
-	{
-		// Value is on the previous chunk, but pop doesn't change the chunk
-		psChunk = psCurrChunk->psPrev;
-		*ppsV1 = psChunk->aVals + psChunk->size - 1;
-		*ppsV2 = psCurrChunk->aVals + currEntry - 1;
-	}
-	else
-	{
-		// both on the previous chunk
-		psChunk = psCurrChunk->psPrev;
-		*ppsV1 = psChunk->aVals + psChunk->size - 2;
-		*ppsV2 = psChunk->aVals + psChunk->size - 1;
-	}
-
-	return TRUE;
-}*/
-
-/* Pop the top value from the stack and replace the new top value
- * This is used to return the result of a binary maths operator
- */
-/*BOOL stackPopAndSet(UDWORD type, UDWORD data)
-{
-	STACK_CHUNK		*psChunk;
-	INTERP_VAL		*psVal;
-
-	if (psCurrChunk->psPrev == NULL && currEntry < 2)
-	{
-		Fatal("stackGetSecond: not enough entries on stack");
-		return FALSE;
-	}
-
-	if (currEntry > 1)
-	{
-		psVal = psCurrChunk->aVals + currEntry - 2;
-		currEntry -= 1;
-	}
-	else if (currEntry == 1)
-	{
-		// Value is on the previous chunk, but pop doesn't change the chunk
-		psChunk = psCurrChunk->psPrev;
-		psVal = psChunk->aVals + psChunk->size - 1;
-		currEntry -= 1;
-	}
-	else
-	{
-		// pop to the previous chunk
-		psCurrChunk = psCurrChunk->psPrev;
-		psVal = psCurrChunk->aVals + psCurrChunk->size - 2;
-		currEntry = psCurrChunk->size - 1;
-	}
-
-	// The data could be any type but this will copy it over
-	psVal->type = type;
-	psVal->v.ival = (SDWORD)data;
-
-	return TRUE;
-}*/

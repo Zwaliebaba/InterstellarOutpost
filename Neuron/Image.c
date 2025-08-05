@@ -60,8 +60,7 @@ BOOL imageParsePCX(UBYTE* pFileData,			// Original file
   PCXHEADER sHeader;
 
   ASSERT_TEXT(fileSize > 0, "Invalid file size");
-  ASSERT_TEXT(PTRVALID(pFileData, fileSize), "Invalid file buffer");
-  ASSERT_TEXT(ppImageData != NULL, "Invalid image data pointer");
+    ASSERT_TEXT(ppImageData != NULL, "Invalid image data pointer");
   ASSERT_TEXT(ppsPalette != NULL, "Invalide palette data pointer");
 
   /* Get the header information */
@@ -82,7 +81,7 @@ BOOL imageParsePCX(UBYTE* pFileData,			// Original file
   *pHeight = sHeader.height + 1;
 
   /* Allocate a buffer to store the image data */
-  *ppImageData = (UBYTE*)MALLOC(*pWidth * *pHeight);
+  *ppImageData = (UBYTE*)malloc(*pWidth * *pHeight);
   if (!(*ppImageData))
   {
     Fatal("Out of memory");
@@ -118,18 +117,18 @@ BOOL imageParsePCX(UBYTE* pFileData,			// Original file
         /* The image data is corrupt as it decompresses to a 
            bigger image than specified in the header */
         Fatal("Corrupt PCX file data");
-        FREE(*ppImageData);
+        free(*ppImageData);
         return FALSE;
       }
     }
   }
 
   /* Allocate a buffer for the palette */
-  *ppsPalette = (PALETTEENTRY*)MALLOC(256 * sizeof(PALETTEENTRY));
+  *ppsPalette = (PALETTEENTRY*)malloc(256 * sizeof(PALETTEENTRY));
   if (!(*ppsPalette))
   {
     Fatal("Out of memory");
-    FREE(*ppImageData);
+    free(*ppImageData);
     return FALSE;
   }
   memset(*ppsPalette, 0, sizeof(PALETTEENTRY) * 256);
@@ -194,8 +193,7 @@ BOOL imageParseBMP(UBYTE* pFileData,			// Original file
 
   (void)fileSize;
 
-  ASSERT_TEXT(PTRVALID(pFileData, fileSize), "imageParseBMP: Invalid file data pointer");
-
+  
   /* Check that the first two bytes are ASCII "BM" */
   if (*((UWORD*)pFileData) != 0x4d42)
   {
@@ -252,7 +250,7 @@ BOOL imageParseBMP(UBYTE* pFileData,			// Original file
     /* Allocate a palette of a full 256 entries anyway - everything gets
      * converted to 8 bit. 
      */
-    *ppsPalette = (PALETTEENTRY*)MALLOC(sizeof(PALETTEENTRY) * 256);
+    *ppsPalette = (PALETTEENTRY*)malloc(sizeof(PALETTEENTRY) * 256);
     if (*ppsPalette == NULL)
     {
       Fatal("Out of memory");
@@ -278,16 +276,16 @@ BOOL imageParseBMP(UBYTE* pFileData,			// Original file
   {
     case 1:
       Fatal("1 Bit BMP not implemented");
-      FREE(*ppsPalette);
+      free(*ppsPalette);
       return FALSE;
       break;
     case 4:
       /* Allocate the memory for the image */
-      *ppImageData = (UBYTE*)MALLOC((*pWidth) * (*pHeight) /2);
+      *ppImageData = (UBYTE*)malloc((*pWidth) * (*pHeight) /2);
       if (*ppImageData == NULL)
       {
         Fatal("Out of memory");
-        FREE(*ppsPalette);
+        free(*ppsPalette);
         return FALSE;
       }
       if (psInfoHeader->compression == 0)
@@ -320,17 +318,17 @@ BOOL imageParseBMP(UBYTE* pFileData,			// Original file
       else
       {
         Fatal("Compressed BMP not implemented");
-        FREE(*ppsPalette);
+        free(*ppsPalette);
         return FALSE;
       }
       break;
     case 8:
       /* Allocate the memory for the image */
-      *ppImageData = (UBYTE*)MALLOC((*pWidth) * (*pHeight));
+      *ppImageData = (UBYTE*)malloc((*pWidth) * (*pHeight));
       if (*ppImageData == NULL)
       {
         Fatal("Out of memory");
-        FREE(*ppsPalette);
+        free(*ppsPalette);
         return FALSE;
       }
       if (psInfoHeader->compression == 0)
@@ -356,7 +354,7 @@ BOOL imageParseBMP(UBYTE* pFileData,			// Original file
       else
       {
         Fatal("Compressed BMP not implemented");
-        FREE(*ppsPalette);
+        free(*ppsPalette);
         return FALSE;
       }
       break;
@@ -399,14 +397,14 @@ BOOL imageCreateBMP(UBYTE* pImageData,		// Original file
   else
     BitCount = 24;
 
-  BMP_FILEHEADER* psFileHeader = MALLOC(sizeof(BMP_FILEHEADER));
+  BMP_FILEHEADER* psFileHeader = malloc(sizeof(BMP_FILEHEADER));
   if (psFileHeader == NULL)
     return FALSE;
 
-  BMP_INFOHEADER* psInfoHeader = MALLOC(sizeof(BMP_INFOHEADER));
+  BMP_INFOHEADER* psInfoHeader = malloc(sizeof(BMP_INFOHEADER));
   if (psInfoHeader == NULL)
   {
-    FREE(psFileHeader);
+    free(psFileHeader);
     return FALSE;
   }
 
@@ -416,11 +414,11 @@ BOOL imageCreateBMP(UBYTE* pImageData,		// Original file
   else
     BMPSize = 2 + sizeof(BMP_FILEHEADER) + sizeof(BMP_INFOHEADER) + (Width * Height * 3);
 
-  UBYTE* BMPdata = MALLOC(BMPSize);
+  UBYTE* BMPdata = malloc(BMPSize);
   if (BMPdata == NULL)	// No mem for BMP file
   {
-    FREE(psInfoHeader);
-    FREE(psFileHeader);
+    free(psInfoHeader);
+    free(psFileHeader);
     return FALSE;
   }
 
@@ -476,8 +474,8 @@ BOOL imageCreateBMP(UBYTE* pImageData,		// Original file
   *ppBMPFile = BMPdata;
   *fileSize = BMPSize;
 
-  FREE(psInfoHeader);
-  FREE(psFileHeader);
+  free(psInfoHeader);
+  free(psFileHeader);
   return TRUE;
 }
 

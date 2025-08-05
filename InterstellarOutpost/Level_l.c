@@ -2311,7 +2311,7 @@ lev__contin:
   lev_oldi = i;
 
   /* run the state machine until it jams */
-  lev_st = lev__begin[lev__start + ((lev__lastc == YYNEWLINE) ? 1 : 0)];
+  lev_st = lev__begin[lev__start + (lev__lastc == YYNEWLINE ? 1 : 0)];
   lev__sbuf[i] = (lev__state_t)lev_st;
   do
   {

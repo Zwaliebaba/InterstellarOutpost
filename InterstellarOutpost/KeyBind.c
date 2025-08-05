@@ -13,11 +13,10 @@
 #include "Display3D.h"
 #include "Drive.h"
 #include "Droid.h"
-#include "E3Demo.h"	// will this be on PSX?
+#include "E3Demo.h"	 
 #include "Edit3d.h"
 #include "Effects.h"
 #include "EvntSave.h"
-
 #include "Geometry.h"
 #include "HCI.h"
 #include "KeyMap.h"
@@ -47,7 +46,6 @@
 #include "multimenu.h"
 #include "multiplay.h"
 #include "netplay.h"
-#include "oPrint.h"
 #include "pieState.h"
 #include "rendmode.h"
 #include "text.h"
@@ -182,7 +180,7 @@ void kf_ToggleConsoleDrop(void)
 // --------------------------------------------------------------------------
 void kf_SetKillerLevel(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     setDifficultyLevel(DL_KILLER);
     addConsoleMessage("Hard as nails!!!", LEFT_JUSTIFY);
@@ -192,7 +190,7 @@ void kf_SetKillerLevel(void)
 // --------------------------------------------------------------------------
 void kf_SetEasyLevel(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     setDifficultyLevel(DL_EASY);
     addConsoleMessage("Takings thing easy!", LEFT_JUSTIFY);
@@ -202,7 +200,7 @@ void kf_SetEasyLevel(void)
 // --------------------------------------------------------------------------
 void kf_UpThePower(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     asPower[selectedPlayer]->currentPower += 1000;
     addConsoleMessage("1000 big ones!!!", LEFT_JUSTIFY);
@@ -212,7 +210,7 @@ void kf_UpThePower(void)
 // --------------------------------------------------------------------------
 void kf_MaxPower(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     asPower[selectedPlayer]->currentPower = SDWORD_MAX;
     addConsoleMessage("Max Power!!", LEFT_JUSTIFY);
@@ -222,7 +220,7 @@ void kf_MaxPower(void)
 // --------------------------------------------------------------------------
 void kf_SetNormalLevel(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     setDifficultyLevel(DL_NORMAL);
     addConsoleMessage("Back to normality!", LEFT_JUSTIFY);
@@ -232,7 +230,7 @@ void kf_SetNormalLevel(void)
 // --------------------------------------------------------------------------
 void kf_SetHardLevel(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     setDifficultyLevel(DL_HARD);
     addConsoleMessage("Getting tricky!", LEFT_JUSTIFY);
@@ -242,7 +240,7 @@ void kf_SetHardLevel(void)
 // --------------------------------------------------------------------------
 void kf_SetToughUnitsLevel(void)
 {
-  if (!bMultiPlayer || (NetPlay.bComms == 0))
+  if (!bMultiPlayer || NetPlay.bComms == 0)
   {
     setDifficultyLevel(DL_TOUGH);
     addConsoleMessage("Twice as nice!", LEFT_JUSTIFY);
@@ -882,7 +880,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
   //store the current player
   prevPlayer = selectedPlayer;
 
-  playerNumber = (getLastSubKey() - KEY_F1);
+  playerNumber = getLastSubKey() - KEY_F1;
   if (playerNumber >= 10)
     selectedPlayer = 0;
   else
@@ -893,17 +891,13 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
     changeProductionPlayer((UBYTE)selectedPlayer);
 }
 
-// --------------------------------------------------------------------------
-
-#ifdef _WIN32
-
 /* Selects the player's groups 1..9 */
 void kf_SelectGrouping(void)
 {
   BOOL Selected;
 
   BOOL bAlreadySelected = FALSE;
-  UDWORD groupNumber = (getLastSubKey() - KEY_1) + 1;
+  UDWORD groupNumber = getLastSubKey() - KEY_1 + 1;
   for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = psDroid->psNext)
   {
     /* Wipe out the ones in the wrong group */
@@ -929,95 +923,16 @@ void kf_SelectGrouping(void)
   {
     audio_QueueTrack(ID_SOUND_GROUP_0 + groupNumber);
     audio_QueueTrack(ID_SOUND_REPORTING);
-    audio_QueueTrack(ID_SOUND_RADIOCLICK_1 + (rand() % 6));
+    audio_QueueTrack(ID_SOUND_RADIOCLICK_1 + rand() % 6);
   }
 #endif
 }
 
-#else	// Start of PSX version.
-
-/* Selects the player's groups 1..9 */
-void	kf_SelectGrouping( void )
-{
-	UDWORD	groupNumber;
-	BOOL	bAlreadySelected;
-	DROID	*psDroid;
-	BOOL	Selected = FALSE;
-
-	bAlreadySelected = FALSE;
-	groupNumber = (getLastSubKey()-KEY_Q) + 1;
-
-	printf("G# %d ",groupNumber);
-	if(groupNumber <= 2) {	// Only allow 2 groups on L1&L2, R1&R2 reserved for droid cycle and cluster selection.
-		for(psDroid = apsDroidLists[selectedPlayer]; psDroid!=NULL; psDroid = psDroid->psNext)
-		{
-			/* Wipe out the ones in the wrong group */
-			if(psDroid->selected AND psDroid->group!=groupNumber)
-			{
-				psDroid->selected = FALSE;
-			}
-			/* Get the right ones */
-			if(psDroid->group == groupNumber)
-			{
-				if(psDroid->selected)
-				{
-					bAlreadySelected = TRUE;
-				}
-			}
-		}
-		if(bAlreadySelected)
-		{
-			Selected = activateGroupAndMove(selectedPlayer,groupNumber);
-		}
-		else
-		{
-			Selected = activateGroup(selectedPlayer,groupNumber);
-		}
-		printf("Selected %d\n",Selected);
-	}
-
-	// Did'nt get anything?
-	if(!Selected) {
-		switch(groupNumber) {
-			case	1:
-			case	2:
-			case	3:
-				intGotoNextDroidType(DROID_ANY);
-				// Tell the driving system that the selection may have changed.
-				driveSelectionChanged();
-				break;
-			case	4:
-				if(driveModeActive()) {
-					intSelectDroidsInDroidCluster(driveGetDriven());
-				}	// Need to make this work in point'n'click mode as well.
-				break;
-		}
-	} else {
-		// Tell the driving system that the selection may have changed.
-		driveSelectionChanged();
-	}
-}
-
-#endif	// End of PSX version.
-
 // --------------------------------------------------------------------------
-
-#ifdef PSX
-extern BOOL IgnoreNextMouseClick;
-#endif
 
 void kf_AssignGrouping(void)
 {
-  UDWORD groupNumber;
-
-#ifdef _WIN32
-  groupNumber = (getLastSubKey() - KEY_1) + 1;
-#else
-	groupNumber = (getLastSubKey()-KEY_1) + 1;
-	IgnoreNextMouseClick = TRUE;
-//	IgnoreNextMouseRelease();	// Tell framework to ignore the next mouse button released message.
-	dragBox3D.status = DRAG_INACTIVE;
-#endif
+  UDWORD groupNumber = getLastSubKey() - KEY_1 + 1;
   assignDroidsToGroup(selectedPlayer, groupNumber);
 }
 
@@ -1025,16 +940,7 @@ void kf_AssignGrouping(void)
 
 void kf_SelectCommander(void)
 {
-  SDWORD cmdNumber;
-
-#ifdef _WIN32
-  cmdNumber = (getLastSubKey() - KEY_1) + 1;
-#else
-	cmdNumber = (getLastSubKey()-KEY_1) + 1;
-	IgnoreNextMouseClick = TRUE;
-//	IgnoreNextMouseRelease();	// Tell framework to ignore the next mouse button released message.
-	dragBox3D.status = DRAG_INACTIVE;
-#endif
+  SDWORD cmdNumber = getLastSubKey() - KEY_1 + 1;
 
   // now select the appropriate commander
   selCommander(cmdNumber);
@@ -1046,7 +952,7 @@ void kf_SelectMoveGrouping(void)
   UDWORD groupNumber;
 
 #ifdef _WIN32
-  groupNumber = (getLastSubKey() - KEY_1) + 1;
+  groupNumber = getLastSubKey() - KEY_1 + 1;
 #else
 	groupNumber = (getLastSubKey()-KEY_A) + 1;
 #endif
@@ -1066,14 +972,6 @@ void kf_addInGameOptions(void)
 /* Tell the scripts to start a mission*/
 void kf_AddMissionOffWorld(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   game_SetValidityKey(VALIDITYKEY_CTRL_M);
   eventFireCallbackTrigger(CALL_MISSION_START);
 }
@@ -1082,29 +980,13 @@ if(bMultiPlayer)
 /* Tell the scripts to end a mission*/
 void kf_EndMissionOffWorld(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   eventFireCallbackTrigger(CALL_MISSION_END);
 }
 
 // --------------------------------------------------------------------------
-/* Initialise the player power levels*/
+/* Initialize the player power levels*/
 void kf_NewPlayerPower(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   newGameInitPower();
 }
 
@@ -1265,7 +1147,7 @@ void kf_SeekNorth(void)
 void kf_TogglePauseMode(void)
 {
 #ifdef _WIN32
-  if (bMultiPlayer && (NetPlay.bComms != 0))
+  if (bMultiPlayer && NetPlay.bComms != 0)
     return;
 #endif
 
@@ -1390,8 +1272,8 @@ void kf_JumpToResourceExtractor(void)
   STRUCTURE* psStruct = getRExtractor(psOldRE);
   if (psStruct)
   {
-    SDWORD xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
-    SDWORD yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
+    SDWORD xJump = psStruct->x - visibleXTiles / 2 * TILE_UNITS;
+    SDWORD yJump = psStruct->y - visibleYTiles / 2 * TILE_UNITS;
     g_player.p.x = xJump;
     g_player.p.z = yJump;
     g_player.r.y = 0; // face north
@@ -1566,7 +1448,7 @@ void kf_ToggleDrivingMode(void)
       StopDriverMode();
     else
     {
-      if ((driveModeActive() == FALSE) && (demoGetStatus() == FALSE) && !bMultiPlayer)
+      if (driveModeActive() == FALSE && demoGetStatus() == FALSE && !bMultiPlayer)
         StartDriverMode(NULL);
     }
   }
@@ -1761,9 +1643,9 @@ void kf_SendTextMessage(void)
     while (ch != 0)												// in progress
     {
       // Kill if they hit return - it maxes out console or it's more than one line long
-      if ((ch == INPBUF_CR) || (strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH -
-          16) // Prefixes with ERROR: and terminates with '?'
-        OR iV_GetTextWidth(sTextToSend) > (DISP_WIDTH - 64))// sendit
+      if (ch == INPBUF_CR || strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH -
+        16 // Prefixes with ERROR: and terminates with '?'
+        OR iV_GetTextWidth(sTextToSend) > DISP_WIDTH - 64)// sendit
       //	if((ch == INPBUF_CR) || (strlen(sTextToSend)==MAX_TYPING_LENGTH) 
       {
         bAllowOtherKeyPresses = TRUE;
@@ -1897,14 +1779,6 @@ void kf_SelectAllOnScreenUnits(void)
 void kf_SelectAllUnits(void)
 {
   selDroidSelection(selectedPlayer, DS_ALL_UNITS, DST_UNUSED, FALSE);
-
-  /*
-  DROID	*psDroid;
-    for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-    {
-      psDroid->selected = TRUE;
-    }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -1981,25 +1855,6 @@ void kf_SelectAllCombatUnits(void)
 // --------------------------------------------------------------------------
 void kfsf_SelectAllSameProp(const PROPULSION_TYPE propType)
 {
-  UNUSEDPARAMETER(propType);
-  /*
-PROPULSION_STATS	*psPropStats;
-DROID	*psDroid;
-
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    if(!psDroid->selected)
-    {
-      psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-      ASSERT( (PTRVALID(psPropStats, sizeof(PROPULSION_STATS)),
-          "moveUpdateDroid: invalid propulsion stats pointer") );
-      if ( psPropStats->propulsionType == propType )
-      {
-        psDroid->selected = TRUE;
-      }
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -2008,41 +1863,11 @@ DROID	*psDroid;
 void kf_SelectAllSameType(void)
 {
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_SAME,FALSE);
-  /*
-DROID	*psDroid;
-//PROPULSION_STATS	*psPropStats;
-
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    if(psDroid->selected)
-    {
-//			psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-//			kfsf_SelectAllSameProp(psPropStats->propulsionType);	// non optimal - multiple assertion!?
-      kfsf_SelectAllSameName(psDroid->aName);
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------
 void kfsf_SelectAllSameName(const STRING* droidName)
 {
-  UNUSEDPARAMETER(droidName);
-
-  /*
-DROID	*psDroid;
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    // already selected - ignore
-    if(!psDroid->selected)
-    {
-      if(!strcmp(droidName,psDroid->aName))
-      {
-        psDroid->selected = TRUE;
-      }
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -2156,8 +1981,8 @@ void kf_CentreOnBase(void)
     if (psStruct->pStructureType->type == REF_HQ)
     {
       bGotHQ = TRUE;
-      xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
-      yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
+      xJump = psStruct->x - visibleXTiles / 2 * TILE_UNITS;
+      yJump = psStruct->y - visibleYTiles / 2 * TILE_UNITS;
     }
   }
 
@@ -2231,7 +2056,7 @@ void kf_ScriptTest(void)
 
   eventLoadState(pBuffer, size, TRUE);
 
-  FREE(pBuffer);
+  free(pBuffer);
 }
 
 // --------------------------------------------------------------------------
@@ -2281,7 +2106,7 @@ void kf_SpeedUp(void)
     fast2 = FRACTCONST(3, 2);
   }
 
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial)
   {
     // get the current modifier
     gameTimeGetMod(&mod);
@@ -2326,7 +2151,7 @@ void kf_SlowDown(void)
     fast2 = FRACTCONST(3, 2);
   }
 
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial)
   {
     // get the current modifier
     gameTimeGetMod(&mod);
@@ -2358,7 +2183,7 @@ void kf_SlowDown(void)
 
 void kf_NormalSpeed(void)
 {
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial)
   {
     CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes,STR_GAM_NORMAL_SPEED)));
     gameTimeResetMod();

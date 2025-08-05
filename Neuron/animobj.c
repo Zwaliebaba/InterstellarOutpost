@@ -68,10 +68,7 @@ static UINT animObj_HashFunction(const int iKey1, const int iKey2) { return (iKe
 
 static void animObj_HashFreeElementFunc(void* psElement)
 {
-  ANIM_OBJECT* psObj = psElement;
-
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(ANIM_OBJECT)), "animObj_HashFreeElementFunc: object pointer invalid\n");
-}
+  }
 
 void animObj_Update(void)
 {
@@ -183,7 +180,7 @@ ANIM_OBJECT* animObj_GetFirst(void)
 {
   ANIM_OBJECT* psObj = (ANIM_OBJECT*)hashTable_GetFirst(g_pAnimObjTable);
 
-  ASSERT_TEXT(psObj == NULL || PTRVALID(psObj, sizeof(ANIM_OBJECT)), "animObj_GetFirst: object pointer not valid\n");
+  ASSERT_TEXT(psObj == NULL, "animObj_GetFirst: object pointer not valid\n");
 
   return psObj;
 }

@@ -33,16 +33,16 @@ void anim_ReleaseAnim(BASEANIM* psAnim)
   LIST_REMOVE(g_animGlobals.psAnimList, psAnim, BASEANIM);
 
   /* free anim scripts */
-  FREE(psAnim->psStates);
+  free(psAnim->psStates);
 
   /* free anim shape */
   if (psAnim->animType == ANIM_3D_FRAMES || psAnim->animType == ANIM_3D_TRANS)
   {
     ANIM3D* psAnim3D = (ANIM3D*)psAnim;
-    FREE(psAnim3D->apFrame);
+    free(psAnim3D->apFrame);
   }
 
-  FREE(psAnim);
+  free(psAnim);
 }
 
 BOOL anim_Shutdown(void)
@@ -73,7 +73,7 @@ static void anim_InitBaseMembers(BASEANIM* psAnim, const UWORD uwStates, const U
   psAnim->uwAnimTime = (UWORD)(uwStates * 1000 / psAnim->uwFrameRate);
 
   /* allocate frames */
-  psAnim->psStates = MALLOC(uwObj * psAnim->uwStates * sizeof(ANIM_STATE));
+  psAnim->psStates = malloc(uwObj * psAnim->uwStates * sizeof(ANIM_STATE));
 }
 
 BOOL anim_Create3D(char szPieFileName[], const UWORD uwStates, const UWORD uwFrameRate, const UWORD uwObj, const UBYTE ubType,
@@ -82,7 +82,7 @@ BOOL anim_Create3D(char szPieFileName[], const UWORD uwStates, const UWORD uwFra
   ANIM3D* psAnim3D;
 
   /* allocate anim */
-  if ((psAnim3D = MALLOC(sizeof(ANIM3D))) == NULL)
+  if ((psAnim3D = malloc(sizeof(ANIM3D))) == NULL)
     return FALSE;
 
   /* get local pointer to shape */
@@ -105,7 +105,7 @@ BOOL anim_Create3D(char szPieFileName[], const UWORD uwStates, const UWORD uwFra
   }
 
   /* get pointers to individual frames */
-  psAnim3D->apFrame = MALLOC(uwFrames * sizeof(iIMDShape*));
+  psAnim3D->apFrame = malloc(uwFrames * sizeof(iIMDShape*));
   psFrames = psAnim3D->psFrames;
   for (UWORD i = 0; i < uwFrames; i++)
   {
@@ -261,8 +261,7 @@ iIMDShape* anim_GetShapeFromID(const UWORD uwID)
     return NULL;
   ANIM3D* psAnim3D = (ANIM3D*)psAnim;
 
-  ASSERT_TEXT(PTRVALID( psAnim3D, sizeof(ANIM3D)), "anim_GetShapeFromID: invalid anim pointer\n");
-
+  
   return psAnim3D->psFrames;
 }
 

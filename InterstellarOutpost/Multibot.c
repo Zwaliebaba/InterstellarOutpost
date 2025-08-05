@@ -1070,7 +1070,7 @@ BOOL receiveWholeDroid(const NETMSG* m)
     sizecount += sizeof(pD->psTarStats);	//later!
 
     //store the droid for later.
-    DROIDSTORE* tempDroid = MALLOC(sizeof(DROIDSTORE));
+    DROIDSTORE* tempDroid = malloc(sizeof(DROIDSTORE));
     tempDroid->psDroid = pD;
     tempDroid->psNext = tempDroidList;
     tempDroidList = tempDroid;

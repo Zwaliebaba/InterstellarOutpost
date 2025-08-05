@@ -126,15 +126,15 @@ BOOL multiplayerWinSequence(const BOOL firstCall)
 
   if (last > gameTime)
     last = 0;
-  if ((gameTime - last) < 500)							// only  if not done recently.
+  if (gameTime - last < 500)							// only  if not done recently.
     return TRUE;
   last = gameTime;
 
   if (rand() % 3 == 0)
   {
     pos2 = pos;
-    pos2.x += (rand() % (8 << TILE_SHIFT)) - (4 << TILE_SHIFT);
-    pos2.z += (rand() % (8 << TILE_SHIFT)) - (4 << TILE_SHIFT);
+    pos2.x += rand() % (8 << TILE_SHIFT) - (4 << TILE_SHIFT);
+    pos2.z += rand() % (8 << TILE_SHIFT) - (4 << TILE_SHIFT);
     if (pos2.x < 0)
       pos2.x = 128;
     if (pos2.x > mapWidth << TILE_SHIFT)
@@ -224,7 +224,7 @@ BOOL IdToDroid(const UDWORD id, const UDWORD player, DROID** psDroid)
     for (UDWORD i = 0; i < MAX_PLAYERS; i++)			// find the droid to order form them all
     {
       d = apsDroidLists[i];
-      while ((d != NULL) && (d->id != id))
+      while (d != NULL && d->id != id)
         d = d->psNext;
       if (d)
       {
@@ -236,7 +236,7 @@ BOOL IdToDroid(const UDWORD id, const UDWORD player, DROID** psDroid)
   }
   // find the droid, given player
   d = apsDroidLists[player];
-  while ((d != NULL) && (d->id != id))
+  while (d != NULL && d->id != id)
     d = d->psNext;
   if (d)
   {
@@ -256,13 +256,13 @@ STRUCTURE* IdToStruct(const UDWORD id, const UDWORD player)
   {
     for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     {
-      for (psStr = apsStructLists[i]; ((psStr != NULL) && (psStr->id != id)); psStr = psStr->psNext);
+      for (psStr = apsStructLists[i]; psStr != NULL && psStr->id != id; psStr = psStr->psNext);
       if (psStr)
         return psStr;
     }
   }
   else
-    for (psStr = apsStructLists[player]; ((psStr != NULL) && (psStr->id != id)); psStr = psStr->psNext);
+    for (psStr = apsStructLists[player]; psStr != NULL && psStr->id != id; psStr = psStr->psNext);
   return psStr;
 }
 
@@ -276,13 +276,13 @@ FEATURE* IdToFeature(const UDWORD id, const UDWORD player)
   {
     for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     {
-      for (psF = apsFeatureLists[i]; ((psF != NULL) && (psF->id != id)); psF = psF->psNext);
+      for (psF = apsFeatureLists[i]; psF != NULL && psF->id != id; psF = psF->psNext);
       if (psF)
         return psF;
     }
   }
   else
-    for (psF = apsFeatureLists[player]; ((psF != NULL) && (psF->id != id)); psF = psF->psNext);
+    for (psF = apsFeatureLists[player]; psF != NULL && psF->id != id; psF = psF->psNext);
   return psF;
 }
 
@@ -294,7 +294,7 @@ DROID_TEMPLATE* IdToTemplate(const UDWORD tempId, const UDWORD player)
   if (player != ANYPLAYER)
   {
     for (psTempl = apsDroidTemplates[player];			// follow templates
-         (psTempl && (psTempl->multiPlayerID != tempId)); psTempl = psTempl->psNext);
+         psTempl && psTempl->multiPlayerID != tempId; psTempl = psTempl->psNext);
   }
   else
   {
@@ -303,7 +303,7 @@ DROID_TEMPLATE* IdToTemplate(const UDWORD tempId, const UDWORD player)
     for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     {
       for (psTempl = apsDroidTemplates[i];			// follow templates
-           (psTempl && (psTempl->multiPlayerID != tempId)); psTempl = psTempl->psNext);
+           psTempl && psTempl->multiPlayerID != tempId; psTempl = psTempl->psNext);
       if (psTempl)
         return psTempl;
     }
@@ -317,7 +317,7 @@ DROID_TEMPLATE* NameToTemplate(const CHAR* sName, const UDWORD player)
   DROID_TEMPLATE* psTempl = NULL;
 
   for (psTempl = apsDroidTemplates[player];			// follow templates
-       (psTempl && (strcmp(psTempl->aName, sName) != 0)); psTempl = psTempl->psNext);
+       psTempl && strcmp(psTempl->aName, sName) != 0; psTempl = psTempl->psNext);
 
   return psTempl;
 }
@@ -398,7 +398,7 @@ STRING* getPlayerName(const UDWORD player)
 // to determine human/computer players and responsibilities of each..
 BOOL isHumanPlayer(const UDWORD player)
 {
-  BOOL val = (player2dpid[player] != 0);
+  BOOL val = player2dpid[player] != 0;
   return val;
 }
 
@@ -461,23 +461,23 @@ iVector cameraToHome(const UDWORD player, const BOOL scroll)
   UDWORD x, y;
   STRUCTURE* psBuilding;
 
-  for (psBuilding = apsStructLists[player]; psBuilding && (psBuilding->pStructureType->type != REF_HQ); psBuilding = psBuilding->
+  for (psBuilding = apsStructLists[player]; psBuilding && psBuilding->pStructureType->type != REF_HQ; psBuilding = psBuilding->
        psNext);
 
   if (psBuilding)
   {
-    x = (psBuilding->x >> TILE_SHIFT);
-    y = (psBuilding->y >> TILE_SHIFT);
+    x = psBuilding->x >> TILE_SHIFT;
+    y = psBuilding->y >> TILE_SHIFT;
   }
   else if (apsDroidLists[player])				// or first droid
   {
-    x = (apsDroidLists[player]->x >> TILE_SHIFT);
-    y = (apsDroidLists[player]->y >> TILE_SHIFT);
+    x = apsDroidLists[player]->x >> TILE_SHIFT;
+    y = apsDroidLists[player]->y >> TILE_SHIFT;
   }
   else if (apsStructLists[player])							// center on first struct
   {
-    x = (apsStructLists[player]->x >> TILE_SHIFT);
-    y = (apsStructLists[player]->y >> TILE_SHIFT);
+    x = apsStructLists[player]->x >> TILE_SHIFT;
+    y = apsStructLists[player]->y >> TILE_SHIFT;
   }
   else														//or map center.	
   {
@@ -523,7 +523,7 @@ BOOL DirectPlaySystemMessageHandler(const LPVOID mg)
       break;
   }
 
-  return (TRUE);
+  return TRUE;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -776,7 +776,7 @@ BOOL SendResearch(const UBYTE player, const UDWORD index)
     }
   }
 
-  return (NETbcast(&m,FALSE));
+  return NETbcast(&m,FALSE);
 }
 
 // recv a research topic that is now complete.
@@ -844,7 +844,7 @@ BOOL sendReseachStatus(const STRUCTURE* psBuilding, const UDWORD index, const UB
   m.size = 10;
   m.type = NET_RESEARCHSTATUS;
 
-  return (NETbcast(&m,FALSE));
+  return NETbcast(&m,FALSE);
 }
 
 BOOL recvResearchStatus(const NETMSG* pMsg)
@@ -869,7 +869,7 @@ BOOL recvResearchStatus(const NETMSG* pMsg)
       RESEARCH_FACILITY* psResFacilty = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
       if (psResFacilty->psSubject != NULL)
         cancelResearch(psBuilding);
-      RESEARCH* pResearch = (asResearch + index);
+      RESEARCH* pResearch = asResearch + index;
       psResFacilty->psSubject = (BASE_STATS*)pResearch;		  //set the subject up
 
       if (IsResearchCancelled(pPlayerRes))
@@ -932,15 +932,15 @@ BOOL sendTextMessage(const char* pStr, const BOOL all)
   for (i = 0; i < MAX_PLAYERS; i++)
     sendto[i] = 0;
 
-  for (i = 0; ((pStr[i] >= '0') && (pStr[i] <= '8')); i++)		// for each numeric char encountered..
+  for (i = 0; pStr[i] >= '0' && pStr[i] <= '8'; i++)		// for each numeric char encountered..
   {
     sendto[pStr[i] - '0'] = TRUE;
     normal = FALSE;
   }
 
   NetAdd(m, 0, NetPlay.dpidPlayer);
-  memcpy(&(m.body[4]), &(pStr[i]), strlen(&(pStr[i])) + 1);		// copy message in.
-  m.size = (UWORD)(strlen(&(pStr[i])) + 5);						// package the message up and send it.
+  memcpy(&m.body[4], &pStr[i], strlen(&pStr[i]) + 1);		// copy message in.
+  m.size = (UWORD)(strlen(&pStr[i]) + 5);						// package the message up and send it.
   m.type = NET_TEXTMSG;
 
   if (all)
@@ -985,7 +985,7 @@ BOOL recvTextMessage(const NETMSG* pMsg)
 
   strcpy(msg, NetPlay.players[i].name);					// name
   strcat(msg, " : ");								// seperator
-  strcat(msg, &(pMsg->body[4]));					// add message
+  strcat(msg, &pMsg->body[4]);					// add message
   addConsoleMessage((char*)&msg, DEFAULT_JUSTIFY);// display it.
 
   // make some noise!
@@ -1014,10 +1014,10 @@ BOOL sendTemplate(const DROID_TEMPLATE* pTempl)
   }
 
   m.body[0] = (UBYTE)selectedPlayer;						//player to attach template to
-  memcpy(&(m.body[1]), pTempl, sizeof(DROID_TEMPLATE));			//the template itself
+  memcpy(&m.body[1], pTempl, sizeof(DROID_TEMPLATE));			//the template itself
   m.size = (UWORD)(sizeof(DROID_TEMPLATE) + 1);
   m.type = NET_TEMPLATE;
-  return (NETbcast(&m,FALSE));
+  return NETbcast(&m,FALSE);
 }
 
 // receive a template created by another player
@@ -1025,7 +1025,7 @@ BOOL recvTemplate(const NETMSG* m)
 {
   DROID_TEMPLATE t;
 
-  UBYTE player = (UBYTE)(m->body[0]);
+  UBYTE player = (UBYTE)m->body[0];
 
   ASSERT_TEXT(player<MAX_PLAYERS, "recvtemplate: invalid player size:%d");
 
@@ -1037,7 +1037,7 @@ BOOL recvTemplate(const NETMSG* m)
     return TRUE;
   }
 
-  memcpy(&t, &(m->body[1]), sizeof(DROID_TEMPLATE));
+  memcpy(&t, &m->body[1], sizeof(DROID_TEMPLATE));
 
   DROID_TEMPLATE* psTempl = IdToTemplate(t.multiPlayerID, player);
   if (psTempl)												// already exists.	
@@ -1091,7 +1091,7 @@ BOOL SendDestroyTemplate(const DROID_TEMPLATE* t)
 
   m.type = NET_TEMPLATEDEST;
 
-  return (NETbcast(&m,FALSE));
+  return NETbcast(&m,FALSE);
 }
 
 // acknowledge another player no longer has a template
@@ -1119,7 +1119,7 @@ BOOL recvDestroyTemplate(const NETMSG* m)
       apsDroidTemplates[player] = psTempl->psNext;// It's at the root ?	
     HEAP_FREE(psTemplateHeap, psTempl);									// Delete the template.
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -1136,7 +1136,7 @@ BOOL SendDestroyFeature(const FEATURE* pF)
   m.size = sizeof(pF->id);
   m.type = NET_FEATUREDEST;
 
-  return (NETbcast(&m,TRUE));
+  return NETbcast(&m,TRUE);
 }
 
 // process a destroy feature msg.
@@ -1149,7 +1149,7 @@ BOOL recvDestroyFeature(const NETMSG* pMsg)
   //	for(pF = apsFeatureLists[0]; pF && (pF->id  != id);	pF = pF->psNext);	// find the feature
   FEATURE* pF = IdToFeature(id,ANYPLAYER);
 
-  if ((pF == NULL))													// if already a gonner.
+  if (pF == NULL)													// if already a gonner.
     return FALSE;														// feature wasnt found anyway.
 
   bMultiPlayer = FALSE;													// remove, don't broadcast.
@@ -1222,7 +1222,7 @@ BOOL recvDestroyExtra(const NETMSG* pMsg)
   {
     BASE_OBJECT* psSrc = IdToPointer(srcId,ANYPLAYER);
 
-    if (psSrc && (psSrc->type == OBJ_DROID))		// process extra bits.
+    if (psSrc && psSrc->type == OBJ_DROID)		// process extra bits.
     {
       DROID* psKiller = (DROID*)psSrc;
       if (psKiller)
@@ -1268,7 +1268,7 @@ BOOL recvMapFileRequested(const NETMSG* pMsg)
     // chop off the sk- if required.
     if (strncmp(mapName, "Sk-", 3) == 0)
     {
-      strcpy(mapStr, &(mapName[3]));
+      strcpy(mapStr, &mapName[3]);
       strcpy(mapName, mapStr);
     }
 
@@ -1288,7 +1288,7 @@ UBYTE sendMap(void)
 
   if (lastCall > gameTime)
     lastCall = 0;
-  if ((gameTime - lastCall) < 200)
+  if (gameTime - lastCall < 200)
     return 0;
   lastCall = gameTime;
 
@@ -1318,7 +1318,7 @@ BOOL recvMapFileData(const NETMSG* pMsg)
     wdgMultiInit();
     wdgLoadAllWDGCatalogs();
     levShutDown();
-    levInitialise();
+    levInitialize();
 
     // reload the map lists.
     {
@@ -1329,7 +1329,7 @@ BOOL recvMapFileData(const NETMSG* pMsg)
         return FALSE;
       if (!levParse(pBuffer, size))
         return FALSE;
-      FREE(pBuffer);
+      free(pBuffer);
       wdgFindFirstFileRev(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase("addon.lev"), &sFindFile);
 
       while (sFindFile.psCurrCache != NULL)
@@ -1338,7 +1338,7 @@ BOOL recvMapFileData(const NETMSG* pMsg)
           return FALSE;
         if (!levParse(pBuffer, size))
           return FALSE;
-        FREE(pBuffer);
+        free(pBuffer);
 
         wdgFindNextFileRev(&sFindFile);
       }

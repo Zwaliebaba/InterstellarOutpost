@@ -110,7 +110,7 @@ void controlModeSet(const UWORD Mode) { ControlMode = Mode; }
 
 void setDrivingStatus(const BOOL val) { bDriveMode = val; }
 
-BOOL getDrivingStatus(void) { return (bDriveMode); }
+BOOL getDrivingStatus(void) { return bDriveMode; }
 
 // Start droid driving mode.
 //
@@ -128,7 +128,7 @@ BOOL StartDriverMode(const DROID* psOldDroid)
   {
     if (psDroid->selected)
     {
-      if ((psDrivenDroid == NULL) && (psDroid != psOldDroid))
+      if (psDrivenDroid == NULL && psDroid != psOldDroid)
       {
         // The first droid found becomes the driven droid.
         if (!(DroidIsBuilding(psDroid) || DroidGoingToBuild(psDroid))) {}
@@ -247,9 +247,9 @@ void ChangeDriver(void)
 
     for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
     {
-      if ((psDroid->sMove.Status == MOVEDRIVE))
+      if (psDroid->sMove.Status == MOVEDRIVE)
       {
-        ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER), "Tried to control a transporter");
+        ASSERT_TEXT(psDroid->droidType != DROID_TRANSPORTER, "Tried to control a transporter");
         secondarySetState(psDroid, DSO_HALTTYPE, DSS_HALT_GUARD);
         psDroid->sMove.Status = MOVEINACTIVE;
       }
@@ -282,9 +282,9 @@ void StopDriverMode(void)
 
     for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
     {
-      if ((psDroid->sMove.Status == MOVEDRIVE))
+      if (psDroid->sMove.Status == MOVEDRIVE)
       {
-        ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER), "Tried to control a transporter");
+        ASSERT_TEXT(psDroid->droidType != DROID_TRANSPORTER, "Tried to control a transporter");
         secondarySetState(psDroid, DSO_HALTTYPE, DSS_HALT_GUARD);
         psDroid->sMove.Status = MOVEINACTIVE;
       }
@@ -407,7 +407,7 @@ void driveNextDriver(void)
   // Start from the current driven droid.
   for (psDroid = psDrivenDroid; psDroid; psDroid = psDroid->psNext)
   {
-    if ((psDroid->selected) && (psDroid != psDrivenDroid))
+    if (psDroid->selected && psDroid != psDrivenDroid)
     {
       // Found one so make it the driven droid.
       //			psDrivenDroid->sMove.Status = MOVEINACTIVE;
@@ -421,7 +421,7 @@ void driveNextDriver(void)
 
   //	if(!Found) {
   // Not found so start at the begining.
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid && (psDroid != psDrivenDroid); psDroid = psDroid->psNext)
+  for (psDroid = apsDroidLists[selectedPlayer]; psDroid && psDroid != psDrivenDroid; psDroid = psDroid->psNext)
   {
     if (psDroid->selected)
     {
@@ -749,7 +749,7 @@ static BOOL driveControl(DROID* psDroid)
 
 static BOOL driveInDriverRange(const DROID* psDroid)
 {
-  if ((abs(psDroid->x - psDrivenDroid->x) < FOLLOW_STOP_RANGE) && (abs(psDroid->y - psDrivenDroid->y) < FOLLOW_STOP_RANGE))
+  if (abs(psDroid->x - psDrivenDroid->x) < FOLLOW_STOP_RANGE && abs(psDroid->y - psDrivenDroid->y) < FOLLOW_STOP_RANGE)
     return TRUE;
 
   return FALSE;
@@ -806,7 +806,7 @@ void driveUpdate(void)
     if (psDrivenDroid != NULL)
     {
 #ifdef _WIN32
-      if (bMultiPlayer && (driveBumpTime < gameTime))	// send latest info about driven droid.
+      if (bMultiPlayer && driveBumpTime < gameTime)	// send latest info about driven droid.
         SendDroidInfo(psDrivenDroid, DORDER_MOVE, psDrivenDroid->x, psDrivenDroid->y, NULL);
 
       //TO BE DONE:
@@ -829,7 +829,7 @@ void driveUpdate(void)
         if (psDrivenDroid->sMove.Status != MOVEDRIVE)
         {
           psDrivenDroid->sMove.Status = MOVEDRIVE;
-          ASSERT_TEXT((psDrivenDroid->droidType != DROID_TRANSPORTER), "Tried to control a transporter");
+          ASSERT_TEXT(psDrivenDroid->droidType != DROID_TRANSPORTER, "Tried to control a transporter");
           driveDir = psDrivenDroid->direction % 360;
         }
 
@@ -840,16 +840,16 @@ void driveUpdate(void)
       if (psDrivenDroid->sMove.Status == MOVEDRIVE)
       {
         // Is it a command droid
-        if ((psDrivenDroid->droidType == DROID_COMMAND) && (psDrivenDroid->psGroup != NULL))
+        if (psDrivenDroid->droidType == DROID_COMMAND && psDrivenDroid->psGroup != NULL)
           driveMoveCommandFollowers(psDrivenDroid);
 
         for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
         {
           psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
 
-          if ((psDroid->selected) && (psDroid != psDrivenDroid) && (psDroid->droidType != DROID_TRANSPORTER) &&
+          if (psDroid->selected && psDroid != psDrivenDroid && psDroid->droidType != DROID_TRANSPORTER &&
             //((psPropStats->propulsionType != LIFT) || (psDroid->droidType == DROID_CYBORG)) ) {
-            ((psPropStats->propulsionType != LIFT) || cyborgDroid(psDroid)))
+            (psPropStats->propulsionType != LIFT || cyborgDroid(psDroid)))
           {
             // Send new orders to it's followers.
             driveMoveFollower(psDroid);
@@ -1028,7 +1028,7 @@ void driveProcessInterfaceButtons(void)
 				if(tryingToGetLocation()) {
 					kill3DBuilding();
 				} else {
-					tboxInitialise();					// Get rid of selection box if it's up.
+					tboxInitialize();					// Get rid of selection box if it's up.
 					driveDisableControl();
 					driveEnableInterface(TRUE);
 				}
@@ -1097,7 +1097,7 @@ void driveProcessInterfaceButtons2(void)
 				if(tryingToGetLocation()) {
 					kill3DBuilding();
 				} else {
-					tboxInitialise();					// Get rid of selection box if it's up.
+					tboxInitialize();					// Get rid of selection box if it's up.
 					driveDisableControl();
 					driveEnableInterface(TRUE);
 					EnableMouseDraw(FALSE);
@@ -1387,7 +1387,7 @@ BOOL driveAllowControl(void)
 		(camGetMode() == CAMMODE_ORBIT) ||
 		(!DriveControlEnabled) ) {
 #else
-  if (TacticalActive || DriveInterfaceEnabled || (!DriveControlEnabled))
+  if (TacticalActive || DriveInterfaceEnabled || !DriveControlEnabled)
   {
 #endif
     //		if( TacticalActive )	DebugTrace("TacticalActive\n");

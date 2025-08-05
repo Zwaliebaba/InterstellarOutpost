@@ -27,8 +27,8 @@ extern FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
 /* The list of destroyed objects */
 extern BASE_OBJECT* psDestroyedObj;
 
-/* Initialise the object heaps */
-extern BOOL objmemInitialise(void);
+/* Initialize the object heaps */
+extern BOOL objmemInitialize(void);
 
 /* Release the object heaps */
 extern void objmemShutdown(void);

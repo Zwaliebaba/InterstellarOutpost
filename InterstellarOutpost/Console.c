@@ -3,7 +3,6 @@
 #include "Audio.h"
 #include "Audio_id.h"
 #include "BaseObj.h"
-
 #include "GTime.h"
 #include "Input.h"
 #include "ScriptExtern.h"
@@ -13,8 +12,6 @@
 #include "piedef.h"
 #include "piestate.h"
 #include "rendmode.h"
-
-/* Alex McLean, Pumpkin Studios, EIDOS Interactive */
 
 /* Is the console history on or off */
 static BOOL bConsoleDropped = FALSE;
@@ -106,7 +103,7 @@ void initConsoleMessages(void)
   messageIndex = 0;
 
   /* Console can extend to half screen height */
-  maxDrop = ((DISP_HEIGHT / iV_GetTextLineSize()) / 2);
+  maxDrop = DISP_HEIGHT / iV_GetTextLineSize() / 2;
 
   if (maxDrop > 32)
     maxDrop = 32;
@@ -186,11 +183,11 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
 
   /* Just don't add it if there's too many already */
   if (numActiveMessages >= MAX_CONSOLE_MESSAGES - 1)
-    return (FALSE);
+    return FALSE;
 
   /* Don't allow it to be added if we've disabled adding of new messages */
   if (!allowNewMessages)
-    return (FALSE);
+    return FALSE;
 
   /* Is the string too long? */
   UDWORD textLength = strlen(messageText);
@@ -267,7 +264,7 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
 
   /* There's one more active console message */
   numActiveMessages++;
-  return (TRUE);
+  return TRUE;
 }
 
 BOOL addConsoleMessage(STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
@@ -286,7 +283,7 @@ BOOL addConsoleMessage(STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
   return _addConsoleMessage(messageText, jusType);
 }
 
-UDWORD getNumberConsoleMessages(void) { return (numActiveMessages); }
+UDWORD getNumberConsoleMessages(void) { return numActiveMessages; }
 
 void updateConsoleMessages(void)
 {
@@ -420,19 +417,16 @@ void displayConsoleMessages(void)
 #endif
   iV_SetTextColour(-1);
 
-#ifdef _WIN32
   drop = 0;
   if (bConsoleDropped)
     drop = displayOldMessages();
   if (consoleMessages == NULL)
     return;
-#endif
 
-#ifdef _WIN32
   /* Do we want a box under it? */
   if (bTextBoxActive)
   {
-    for (psMessage = consoleMessages, exceed = 0; psMessage AND (numProcessed < consoleVisibleLines) AND (exceed < 4)
+    for (psMessage = consoleMessages, exceed = 0; psMessage AND numProcessed < consoleVisibleLines AND exceed < 4
          ; // ho ho ho!!! 
          psMessage = psMessage->psNext)
     {
@@ -441,13 +435,13 @@ void displayConsoleMessages(void)
     }
 
     /* How big a box is necessary? */
-    boxDepth = (numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1);
+    boxDepth = numActiveMessages > consoleVisibleLines ? consoleVisibleLines - 1 : numActiveMessages - 1;
     /* Add on the extra - hope it doesn't exceed two lines! */
     boxDepth += exceed;
     /* GET RID OF THE MAGIC NUMBERS BELOW */
-    clipDepth = (mainConsole.topY + (boxDepth * linePitch) + CON_BORDER_HEIGHT + drop);
-    if (clipDepth > (DISP_HEIGHT - linePitch))
-      clipDepth = (DISP_HEIGHT - linePitch);
+    clipDepth = mainConsole.topY + boxDepth * linePitch + CON_BORDER_HEIGHT + drop;
+    if (clipDepth > DISP_HEIGHT - linePitch)
+      clipDepth = DISP_HEIGHT - linePitch;
     if (pie_GetRenderEngine() == ENGINE_GLIDE)
     {
       if (bInTutorial)
@@ -456,7 +450,7 @@ void displayConsoleMessages(void)
                          mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
                          mainConsole.topX + mainConsole.width, clipDepth,						 // ho ho
                          //				(hack = (mainConsole.topY+(boxDepth*linePitch)+CON_BORDER_HEIGHT+drop)) < DISP_HEIGHT-linePitch ? hack : (DISP_HEIGHT-linePitch),
-                         (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE,FILLTRANS);
+                         FILLRED << 16 | FILLGREEN << 8 | FILLBLUE,FILLTRANS);
       if (bInTutorial)
         pie_SetSwirlyBoxes(FALSE);
     }
@@ -470,45 +464,14 @@ void displayConsoleMessages(void)
 
   /* Stop when we've drawn enough or we're at the end */
   MesY = mainConsole.topY + drop;
-  for (psMessage = consoleMessages, numProcessed = 0; psMessage AND numProcessed < consoleVisibleLines AND MesY < (DISP_HEIGHT -
-         linePitch); psMessage = psMessage->psNext)
+  for (psMessage = consoleMessages, numProcessed = 0; psMessage AND numProcessed < consoleVisibleLines AND MesY < DISP_HEIGHT -
+       linePitch; psMessage = psMessage->psNext)
   {
     /* Draw the text string */
     MesY = pie_DrawFormattedText(psMessage->text, mainConsole.topX, MesY, mainConsole.width, psMessage->JustifyType,FALSE);
     /* Move on */
     numProcessed++;
   }
-#else // PSX version does it backwords.
-	iV_SetOTIndex_PSX(OT2D_EXTREMEFORE);
-
-	/* Stop when we've drawn enough or we're at the end */
-	pie_StartTextExtents();
-	MesY = mainConsole.topY;
-	for(psMessage = consoleMessages; psMessage AND numProcessed<consoleVisibleLines; 
-		psMessage = psMessage->psNext)
-	{
- 		/* Draw the text string */
-		MesY = pie_DrawFormattedText(psMessage->text,
-									mainConsole.topX,MesY,
-									mainConsole.width,
-									psMessage->JustifyType,TRUE);
-		/* Move on */
-		numProcessed++;
-	}
-
-	pie_FillTextExtents(0,16,16,128,TRUE);
-	/* Do we want a box under it? */
-//	if(bTextBoxActive)
-//	{
-//		/* How big a box is necessary? */
-//		boxDepth = (numActiveMessages> consoleVisibleLines ? consoleVisibleLines-1 : numActiveMessages-1);
-//		/* GET RID OF THE MAGIC NUMBERS BELOW */
-//		iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH,
-//						mainConsole.topY-mainConsole.textDepth+iV_GetTextBelowBase()-CON_BORDER_HEIGHT,
-//						mainConsole.topX+mainConsole.width ,
-//						mainConsole.topY+(boxDepth*linePitch)+iV_GetTextBelowBase()+CON_BORDER_HEIGHT);
-//	}
-#endif
 }
 
 #ifdef _WIN32
@@ -518,10 +481,8 @@ UDWORD displayOldMessages(void)
   UDWORD i;
   BOOL bGotIt;
   BOOL bQuit;
-  UDWORD marker;
-  UDWORD linePitch;
-  //UDWORD	buildWidth;
-  //STRING	buildData[255];
+  UDWORD marker = 0;
+  UDWORD linePitch = 0;
 
   /* Check there actually are any messages */
   UDWORD thisIndex = messageId;
@@ -561,7 +522,7 @@ UDWORD displayOldMessages(void)
   if (!count)
   {
     /* there are messages - just no old ones yet */
-    return (0);
+    return 0;
   }
 
   if (count)
@@ -577,8 +538,7 @@ UDWORD displayOldMessages(void)
         pie_SetSwirlyBoxes(TRUE);
       iV_UniTransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,
                          mainConsole.topX + mainConsole.width,
-                         mainConsole.topY + ((count) * linePitch) + CON_BORDER_HEIGHT - linePitch,
-                         (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE,FILLTRANS);
+                         mainConsole.topY + count * linePitch + CON_BORDER_HEIGHT - linePitch, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE,FILLTRANS);
       if (bInTutorial)
         pie_SetSwirlyBoxes(FALSE);
     }
@@ -586,7 +546,7 @@ UDWORD displayOldMessages(void)
     {
       iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,
                       mainConsole.topX + mainConsole.width,
-                      mainConsole.topY + ((count) * linePitch) + CON_BORDER_HEIGHT - linePitch);
+                      mainConsole.topY + count * linePitch + CON_BORDER_HEIGHT - linePitch);
     }
   }
   /*
@@ -614,8 +574,8 @@ UDWORD displayOldMessages(void)
 
   /* Return how much to drop the existing console by... Fix this for lines>screenWIDTH */
   if (count)
-    return ((count) * linePitch);
-  return (0);
+    return count * linePitch;
+  return 0;
   if (messageId)
   {
     for (i = 0, bGotIt = FALSE; i < MAX_CONSOLE_MESSAGES AND !bGotIt; i++)
@@ -643,7 +603,7 @@ UDWORD displayOldMessages(void)
       }
     }
   }
-  return (count);
+  return count;
 }
 #endif
 
@@ -714,13 +674,13 @@ void setConsolePermanence(const BOOL state, const BOOL bClearOld)
 /* TRUE or FALSE as to whether the mouse is presently over the console window */
 BOOL mouseOverConsoleBox(void)
 {
-  if (((UDWORD)mouseX() > mainConsole.topX)	// condition 1
-    AND ((UDWORD)mouseY() > mainConsole.topY)	// condition 2
-    AND ((UDWORD)mouseX() < mainConsole.topX + mainConsole.width)	//condition 3
-    AND ((UDWORD)mouseY() < (mainConsole.topY + iV_GetTextLineSize() * numActiveMessages))	//condition 4
+  if ((UDWORD)mouseX() > mainConsole.topX	// condition 1
+    AND (UDWORD)mouseY() > mainConsole.topY	// condition 2
+    AND (UDWORD)mouseX() < mainConsole.topX + mainConsole.width	//condition 3
+    AND (UDWORD)mouseY() < mainConsole.topY + iV_GetTextLineSize() * numActiveMessages	//condition 4
   )
-    return (TRUE);
-  return (FALSE);
+    return TRUE;
+  return FALSE;
 }
 
 /* Sets up how many lines are allowed and how many are visible */
@@ -753,6 +713,6 @@ void consolePrintf(SBYTE* layout, ...)
 
 void permitNewConsoleMessages(const BOOL allow) { allowNewMessages = allow; }
 
-BOOL getConsoleDisplayStatus(void) { return (bConsoleDisplayEnabled); }
+BOOL getConsoleDisplayStatus(void) { return bConsoleDisplayEnabled; }
 
 void conShowReplayWav(void) {}

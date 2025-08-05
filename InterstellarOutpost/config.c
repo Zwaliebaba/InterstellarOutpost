@@ -145,7 +145,7 @@ BOOL loadConfig(const BOOL bResourceAvailable)
     setWarzoneKeyNumeric("difficulty", DL_NORMAL);
   }
 
-  if (getWarzoneKeyNumeric("barmode", &val) && (val < 3) && (val >= 0))
+  if (getWarzoneKeyNumeric("barmode", &val) && val < 3 && val >= 0)
     barMode = val;
   else
   {
@@ -411,12 +411,12 @@ BOOL saveConfig()
   setWarzoneKeyNumeric("scroll", scroll_speed_accel);			// scroll
   setWarzoneKeyNumeric("difficulty", getDifficultyLevel());			// level	
   setWarzoneKeyNumeric("barmode", barMode);			//energybars		
-  setWarzoneKeyNumeric("visfog", (DWORD)(!war_GetFog()));			// fogtype
-  setWarzoneKeyNumeric("shake", (DWORD)(getShakeStatus()));			// screenshake
-  setWarzoneKeyNumeric("mouseflip", (DWORD)(getInvertMouseStatus()));			// flipmouse
-  setWarzoneKeyNumeric("sequences", (DWORD)(war_GetSeqMode()));			// sequences
-  setWarzoneKeyNumeric("subtitles", (DWORD)(seq_GetSubtitles()));			// subtitles
-  setWarzoneKeyNumeric("reopenBuild", (DWORD)(intGetReopenBuild()));			// build menu
+  setWarzoneKeyNumeric("visfog", (DWORD)!war_GetFog());			// fogtype
+  setWarzoneKeyNumeric("shake", (DWORD)getShakeStatus());			// screenshake
+  setWarzoneKeyNumeric("mouseflip", (DWORD)getInvertMouseStatus());			// flipmouse
+  setWarzoneKeyNumeric("sequences", (DWORD)war_GetSeqMode());			// sequences
+  setWarzoneKeyNumeric("subtitles", (DWORD)seq_GetSubtitles());			// subtitles
+  setWarzoneKeyNumeric("reopenBuild", (DWORD)intGetReopenBuild());			// build menu
   //	setWarzoneKeyNumeric(	"maxRoute",		(DWORD)(fpathGetMaxRoute())		);			// maximum routing
 
   if (!bMultiPlayer)

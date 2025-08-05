@@ -67,10 +67,10 @@ BOOL mplayerSubmit(void)
     MPDPXTRA_AddScoreResultEx(mpID, 0, MP_LOSES, stats.loses);
 
     // now add stats for this game only. (more secure method)
-    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_SCORE, (stats.totalScore - stats2.totalScore));
-    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_KILLS, (stats.totalKills - stats2.totalKills));
-    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_WIN, (stats.wins - stats2.wins));
-    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_LOSE, (stats.loses - stats2.loses));
+    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_SCORE, stats.totalScore - stats2.totalScore);
+    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_KILLS, stats.totalKills - stats2.totalKills);
+    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_WIN, stats.wins - stats2.wins);
+    MPDPXTRA_AddScoreResultEx(mpID, 0, MP_GAME_LOSE, stats.loses - stats2.loses);
 #endif
 
     //  submit to server.

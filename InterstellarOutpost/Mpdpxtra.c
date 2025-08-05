@@ -113,7 +113,7 @@ HINSTANCE MPDPXTRA_LoadLibrary()
     MessageBox(0, msg, "Warning", MB_OK);
   }
 
-  return (hInst);
+  return hInst;
 }
 
 void MPDPXTRA_CheckDisplayErrors()
@@ -185,7 +185,7 @@ MPDPXTRAERR MPDPXTRA_Init()
   else
     gMPDPXTRALibUseCount++;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -231,7 +231,7 @@ MPDPXTRAERR MPDPXTRA_Destroy()
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -277,7 +277,7 @@ MPDPXTRAERR MPDPXTRA_DPIDToMPPLAYERID(const DPID dpid, MPPLAYERID* mpPlayerID)
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -351,7 +351,7 @@ MPDPXTRAERR MPDPXTRA_PostLobbyData(const UINT objectID, void* pObjectData, const
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -398,7 +398,7 @@ MPDPXTRAERR MPDPXTRA_AddScoreResult(const DPID srcId, const DPID dstId, const u_
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -445,7 +445,7 @@ MPDPXTRAERR MPDPXTRA_AddScoreResultEx(const MPPLAYERID srcId, const MPPLAYERID d
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -489,7 +489,7 @@ MPDPXTRAERR MPDPXTRA_SaveScoreResults(void)
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /******************************************************************************
@@ -551,7 +551,7 @@ MPDPXTRAERR MPDPXTRA_PostServerGameData(const UINT key, void* pData, const UINT 
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -616,7 +616,7 @@ MPDPXTRAERR MPDPXTRA_FetchServerGameData(const UINT key, void* pData, UINT* pDat
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -689,7 +689,7 @@ MPDPXTRAERR MPDPXTRA_SubscribeServerGameData(const UINT key, SERVER_GAME_DATA_CB
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }
 
 /*-----------------------------------------------------------------------------------
@@ -738,5 +738,5 @@ MPDPXTRAERR mpcdecl MPDPXTRA_UnsubscribeServerGameData(const UINT key, SERVER_GA
   else
     retVal = MPDPXTRAERR_MPDPXTRA_LIBRARY_NOT_LOADED;
 
-  return (retVal);
+  return retVal;
 }

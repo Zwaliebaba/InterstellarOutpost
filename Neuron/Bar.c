@@ -16,7 +16,6 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   if (psInit->style & ~(WBAR_PLAIN | WBAR_TROUGH | WBAR_DOUBLE | WIDG_HIDDEN))
   {
     Fatal("Unknown bar graph style");
-    return FALSE;
   }
 
   if (psInit->orientation < WBAR_LEFT || psInit->orientation > WBAR_BOTTOM)
@@ -38,7 +37,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_BARGRAPH*)MALLOC(sizeof(W_BARGRAPH));
+  *ppsWidget = (W_BARGRAPH*)malloc(sizeof(W_BARGRAPH));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psBarHeap, ppsWidget))
@@ -64,7 +63,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   else
     (*ppsWidget)->pTip = NULL;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_BARGRAPH;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -97,7 +96,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   if (psInit->style & WBAR_DOUBLE)
     (*ppsWidget)->majorCol = pal_GetNearestColour(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue);
 
-  barGraphInitialise(*ppsWidget);
+  barGraphInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -105,8 +104,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 /* Free the memory used by a barGraph */
 void barGraphFree(W_BARGRAPH* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_BARGRAPH)), "barGraphFree: Invalid widget pointer");
-
+  
 #if W_USE_STRHEAP
 	if (psWidget->pTip)
 	{
@@ -115,20 +113,19 @@ void barGraphFree(W_BARGRAPH* psWidget)
 #endif
 
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psBarHeap, psWidget);
 #endif
 }
 
-/* Initialise a barGraph widget before running it */
-void barGraphInitialise(const W_BARGRAPH* psWidget) { (void)psWidget; }
+/* Initialize a barGraph widget before running it */
+void barGraphInitialize(const W_BARGRAPH* psWidget) { (void)psWidget; }
 
 /* Set the current size of a bar graph */
 void widgSetBarSize(W_SCREEN* psScreen, const UDWORD id, const UDWORD iValue)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetBarSize: Invalid screen pointer");
-
+  
   W_BARGRAPH* psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == NULL || psBGraph->type != WIDG_BARGRAPH)
   {
@@ -149,8 +146,7 @@ void widgSetBarSize(W_SCREEN* psScreen, const UDWORD id, const UDWORD iValue)
 /* Set the current size of a minor bar on a double graph */
 void widgSetMinorBarSize(W_SCREEN* psScreen, const UDWORD id, const UDWORD iValue)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetBarSize: Invalid screen pointer");
-
+  
   W_BARGRAPH* psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == NULL || psBGraph->type != WIDG_BARGRAPH)
   {

@@ -19,7 +19,7 @@ void treapSetCallPos(const STRING* pFileName, const SDWORD lineNumber)
 {
   cLine = lineNumber;
 
-  pCFile = (STRING*)MALLOC(strlen(pFileName) + 1);
+  pCFile = (STRING*)malloc(strlen(pFileName) + 1);
   if (pCFile)
     strcpy(pCFile, pFileName);
   else
@@ -58,7 +58,7 @@ SDWORD treapStringCmp(const UDWORD key1, const UDWORD key2)
  */
 BOOL treapCreate(TREAP** ppsTreap, const TREAP_CMP cmp, const UDWORD init, const UDWORD ext)
 {
-  *ppsTreap = MALLOC(sizeof(TREAP));
+  *ppsTreap = malloc(sizeof(TREAP));
   if (!(*ppsTreap))
   {
     Fatal("treapCreate: Out of memory");
@@ -68,7 +68,7 @@ BOOL treapCreate(TREAP** ppsTreap, const TREAP_CMP cmp, const UDWORD init, const
   if (!HEAP_CREATE(&((*ppsTreap)->psNodes), sizeof(TREAP_NODE), init, ext))
   {
     Fatal("treapCreate: Out of memory");
-    FREE(*ppsTreap);
+    free(*ppsTreap);
     return FALSE;
   }
 
@@ -78,7 +78,7 @@ BOOL treapCreate(TREAP** ppsTreap, const TREAP_CMP cmp, const UDWORD init, const
   else
     (*ppsTreap)->cmp = defaultCmp;
 
-  // Initialise the tree to nothing
+  // Initialize the tree to nothing
   (*ppsTreap)->psRoot = NULL;
 
 #if DEBUG_TREAP
@@ -245,7 +245,7 @@ BOOL treapDel(TREAP* psTreap, const UDWORD key)
 
   // Release the node
 #ifdef _DEBUG
-  FREE(psDel->pFile);
+  free(psDel->pFile);
 #endif
   HEAP_FREE(psTreap->psNodes, psDel);
 
@@ -323,12 +323,12 @@ void treapDestroy(TREAP* psTreap)
     DebugTrace("treapDestroy: %s, line %d : nodes still in the tree\n", psTreap->pFile, psTreap->line);
     treapReportRec(psTreap->psRoot);
   }
-  FREE(psTreap->pFile);
+  free(psTreap->pFile);
 #endif
 
   treapDestroyRec(psTreap->psRoot, psTreap->psNodes);
   HEAP_DESTROY(psTreap->psNodes);
-  FREE(psTreap);
+  free(psTreap);
 }
 
 /* Recursively display the treap structure */

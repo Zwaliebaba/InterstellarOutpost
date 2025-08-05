@@ -260,8 +260,8 @@ typedef struct _w_heapinit
   UDWORD sldInit, sldExt;		// slider heap
 } W_HEAPINIT;
 
-/* Initialise the widget module */
-extern BOOL widgInitialise(W_HEAPINIT* psInit);
+/* Initialize the widget module */
+extern BOOL widgInitialize(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
 extern void widgReset(void);
@@ -403,7 +403,7 @@ extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 /* Return which key was used to press the last returned widget */
 extern UDWORD widgGetButtonKey(const W_SCREEN* psScreen);
 
-/* Initialise the set of widgets that make up a screen.
+/* Initialize the set of widgets that make up a screen.
  * Call this once before calling widgRunScreen and widgDisplayScreen.
  * This should only be called once before calling Run and Display as many times
  * as is required.

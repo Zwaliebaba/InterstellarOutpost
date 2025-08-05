@@ -72,11 +72,11 @@ BOOL objectInRange(BASE_OBJECT* psList, const SDWORD x, const SDWORD y, const SD
   for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
   {
     // skip partially build structures
-    if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
+    if (psCurr->type == OBJ_STRUCTURE && ((STRUCTURE*)psCurr)->status != SS_BUILT)
       continue;
 
     // skip flying vtols
-    if ((psCurr->type == OBJ_DROID) && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
+    if (psCurr->type == OBJ_DROID && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
       continue;
 
     SDWORD xdiff = (SDWORD)psCurr->x - x;
@@ -183,7 +183,7 @@ static BOOL objectInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWORD y1, 
   for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
   {
     // skip partially build structures
-    if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
+    if (psCurr->type == OBJ_STRUCTURE && ((STRUCTURE*)psCurr)->status != SS_BUILT)
       continue;
 
     SDWORD ox = psCurr->x;
@@ -285,7 +285,7 @@ BOOL scrSeenStructInArea(void)
   for (STRUCTURE* psCurr = apsStructLists[enemy]; psCurr; psCurr = psCurr->psNext)
   {
     // skip partially build structures
-    if ((psCurr->type == OBJ_STRUCTURE) && (psCurr->status != SS_BUILT))
+    if (psCurr->type == OBJ_STRUCTURE && psCurr->status != SS_BUILT)
       continue;
 
     // possible skip walls
@@ -326,12 +326,12 @@ BOOL scrStructButNoWallsInArea(void)
 
   for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
   {
-    if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status ==
-      SS_BUILT))
+    if (psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER && psStruct->status ==
+      SS_BUILT)
     {
       SDWORD ox = psStruct->x;
       SDWORD oy = psStruct->y;
-      if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
+      if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
       {
         found = TRUE;
         break;
@@ -354,7 +354,7 @@ static SDWORD numObjectsInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWOR
   for (BASE_OBJECT* psCurr = psList; psCurr; psCurr = psCurr->psNext)
   {
     // skip partially build structures
-    if ((psCurr->type == OBJ_STRUCTURE) && (((STRUCTURE*)psCurr)->status != SS_BUILT))
+    if (psCurr->type == OBJ_STRUCTURE && ((STRUCTURE*)psCurr)->status != SS_BUILT)
       continue;
 
     SDWORD ox = psCurr->x;
@@ -454,12 +454,12 @@ BOOL scrNumStructsButNotWallsInArea(void)
   SDWORD count = 0;
   for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
   {
-    if ((psStruct->pStructureType->type != REF_WALL) && (psStruct->pStructureType->type != REF_WALLCORNER) && (psStruct->status ==
-      SS_BUILT))
+    if (psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER && psStruct->status ==
+      SS_BUILT)
     {
       SDWORD ox = psStruct->x;
       SDWORD oy = psStruct->y;
-      if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
+      if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
         count += 1;
     }
   }
@@ -488,11 +488,11 @@ BOOL scrNumStructsByTypeInArea(void)
   SDWORD count = 0;
   for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
   {
-    if ((psStruct->pStructureType->type == (UDWORD)type) && (psStruct->status == SS_BUILT))
+    if (psStruct->pStructureType->type == (UDWORD)type && psStruct->status == SS_BUILT)
     {
       SDWORD ox = psStruct->x;
       SDWORD oy = psStruct->y;
-      if ((ox >= x1) && (ox <= x2) && (oy >= y1) && (oy <= y2))
+      if (ox >= x1 && ox <= x2 && oy >= y1 && oy <= y2)
         count += 1;
     }
   }
@@ -561,7 +561,7 @@ BOOL scrDroidInRangeOfPosition(void)
     SDWORD dy = (SDWORD)psCurr->y - iY;
     SDWORD dz = (SDWORD)psCurr->z - iZ;
 
-    if ((dx * dx + dy * dy + dz * dz) < rangeSquared)
+    if (dx * dx + dy * dy + dz * dz < rangeSquared)
     {
       found = TRUE;
       break;
@@ -703,11 +703,10 @@ BOOL scrAddDroidToMissionList(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnitToMissionList: Invalid template pointer");
-
+  
 #ifdef SCRIPT_CHECK_MAX_UNITS
   // Don't build a new droid if player limit reached, unless it's a transporter.
-  if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
+  if (IsPlayerDroidLimitReached(player) && psTemplate->droidType != DROID_TRANSPORTER)
   {
     DebugTrace("scrAddUnit : Max units reached ,player %d\n", player);
     psDroid = NULL;
@@ -750,11 +749,10 @@ BOOL scrAddDroid(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddUnit: Invalid template pointer");
-
+  
 #ifdef SCRIPT_CHECK_MAX_UNITS
   // Don't build a new droid if player limit reached, unless it's a transporter.
-  if (IsPlayerDroidLimitReached(player) && (psTemplate->droidType != DROID_TRANSPORTER))
+  if (IsPlayerDroidLimitReached(player) && psTemplate->droidType != DROID_TRANSPORTER)
   {
     DebugTrace("scrAddUnit : Max units reached ,player %d\n", player);
     psDroid = NULL;
@@ -797,9 +795,7 @@ BOOL scrAddDroidToTransporter(void)
     return TRUE;
   }
 
-  ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "scrAddUnitToTransporter: invalid transporter pointer");
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "scrAddUnitToTransporter: invalid unit pointer");
-  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "scrAddUnitToTransporter: invalid transporter type");
+      ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "scrAddUnitToTransporter: invalid transporter type");
 
   /* check for space */
   if (checkTransporterSpace(psTransporter, psDroid))
@@ -1251,12 +1247,10 @@ BOOL scrBuildDroid(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psFactory, sizeof(STRUCTURE)), "scrBuildUnit: Invalid structure pointer");
-  ASSERT_TEXT((psFactory->pStructureType->type == REF_FACTORY OR
+    ASSERT_TEXT((psFactory->pStructureType->type == REF_FACTORY OR
                 psFactory->pStructureType->type == REF_CYBORG_FACTORY OR psFactory->pStructureType->type == REF_VTOL_FACTORY),
               "scrBuildUnit: structure is not a factory");
-  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrBuildUnit: Invalid template pointer");
-
+  
   //check building the right sort of droid for the factory
   if (!validTemplateForFactory(psTemplate, psFactory))
   {
@@ -1362,8 +1356,7 @@ BOOL scrDestroyFeature(void)
     return FALSE;
 
   if (psFeature == NULL)
-    ASSERT_TEXT(PTRVALID(psFeature, sizeof(FEATURE)), "scrDestroyFeature: Invalid feature pointer");
-
+    
   removeFeature(psFeature);
 
   return TRUE;
@@ -1430,7 +1423,7 @@ BOOL scrGetFeature(void)
   // begin searching the feature list for the required stat.
   while (psFeat)
   {
-    if ((psFeat->psStats->subType == psFeatureStatToFind[bucket]->subType) && (psFeat->visible[playerToEnum[bucket]] != 0) && !
+    if (psFeat->psStats->subType == psFeatureStatToFind[bucket]->subType && psFeat->visible[playerToEnum[bucket]] != 0 && !
       TILE_HAS_STRUCTURE(mapTile(psFeat->x>>TILE_SHIFT,psFeat->y>>TILE_SHIFT)) && !
       fireOnLocation(psFeat->x, psFeat->y)		// not burning.
     )
@@ -1505,8 +1498,7 @@ BOOL scrAddFeature(void)
 
   FEATURE_STATS* psStat = asFeatureStats + iFeat;
 
-  ASSERT_TEXT(PTRVALID(psStat, sizeof(FEATURE_STATS)), "scrAddFeature: Invalid feature pointer");
-
+  
   if (psStat != NULL)
   {
     SDWORD iMapX = iX >> TILE_SHIFT;
@@ -1518,7 +1510,7 @@ BOOL scrAddFeature(void)
       SDWORD iTestX = psFeat->x >> TILE_SHIFT;
       SDWORD iTestY = psFeat->y >> TILE_SHIFT;
 
-      if ((iTestX == iMapX) && (iTestY == iMapY))
+      if (iTestX == iMapX && iTestY == iMapY)
       {
         if (psFeat->psStats->subType == FEAT_BUILD_WRECK)
         {
@@ -1552,8 +1544,7 @@ BOOL scrAddStructure(void)
 
   STRUCTURE_STATS* psStat = asStructureStats + iStruct;
 
-  ASSERT_TEXT(PTRVALID(psStat, sizeof(STRUCTURE_STATS)), "scrAddStructure: Invalid feature pointer");
-
+  
   if (psStat != NULL)
   {
     /* offset coords so building centre at (iX, iY) */
@@ -1609,8 +1600,7 @@ BOOL scrDestroyStructure(void)
     return FALSE;
 
   if (psStruct == NULL)
-    ASSERT_TEXT(PTRVALID(psStruct, sizeof(STRUCTURE)), "scrDestroyStructure: Invalid structure pointer");
-
+    
   removeStruct(psStruct, TRUE);
 
   return TRUE;
@@ -1662,7 +1652,7 @@ BOOL scrEnumStruct(void)
   while (psStruct)	// find a visible structure of required type.
   {
     //		if(	(structfindany || (psStruct->pStructureType->type == psStructStatToFind->type))
-    if ((structfindany || (psStruct->pStructureType->ref == psStructStatToFind->ref)) && (psStruct->visible[playerToEnumStruct]))
+    if ((structfindany || psStruct->pStructureType->ref == psStructStatToFind->ref) && psStruct->visible[playerToEnumStruct])
     {
       if (!stackPushResult(ST_STRUCTURE, (UDWORD)psStruct))			//	push result
         return FALSE;
@@ -1810,7 +1800,7 @@ BOOL scrCentreViewPos(void)
   if (!stackPopParams(2, VAL_INT, &x, VAL_INT, &y))
     return FALSE;
 
-  if ((x < 0) || (x >= (SDWORD)mapWidth * TILE_UNITS) || (y < 0) || (y >= (SDWORD)mapHeight * TILE_UNITS))
+  if (x < 0 || x >= (SDWORD)mapWidth * TILE_UNITS || y < 0 || y >= (SDWORD)mapHeight * TILE_UNITS)
   {
     Fatal("scrCenterViewPos: coords off map");
     return FALSE;
@@ -2466,7 +2456,7 @@ BOOL scrTagConsoleText(void)
 BOOL scrClearConsole(void)
 {
   flushConsoleMessages();
-  return (TRUE);
+  return TRUE;
 }
 #endif
 // -----------------------------------------------------------------------------------------
@@ -3081,7 +3071,7 @@ BOOL scrSetBackgroundFog(void)
   if (bState)//true, so go to false
   {
     //restart fog if it was off
-    if ((fogStatus == 0) && war_GetFog() && !(bMultiPlayer && game.fog))
+    if (fogStatus == 0 && war_GetFog() && !(bMultiPlayer && game.fog))
       pie_EnableFog(TRUE);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
@@ -3148,7 +3138,7 @@ BOOL scrSetDepthFog(void)
   if (bState)//true, so go to false
   {
     //restart fog if it was off
-    if ((fogStatus == 0) && war_GetFog())
+    if (fogStatus == 0 && war_GetFog())
       pie_EnableFog(TRUE);
     fogStatus |= FOG_DISTANCE;//set lowest bit of 3
   }
@@ -3217,7 +3207,7 @@ BOOL scrSetFogColour(void)
   red &= 0xff;
   green &= 0xff;
   blue &= 0xff;
-  scrFogColour = ((red << 16) + (green << 8) + blue);
+  scrFogColour = (red << 16) + (green << 8) + blue;
   pie_SetFogColour(scrFogColour);
   //	}
 #endif
@@ -3482,12 +3472,12 @@ BOOL scrStructureBuiltInRange(void)
     return FALSE;
   }
 
-  if (x < 0 OR (x >> TILE_SHIFT) > (SDWORD)mapWidth)
+  if (x < 0 OR x >> TILE_SHIFT > (SDWORD)mapWidth)
   {
     Fatal("scrStructureBuiltInRange : invalid X coord");
     return FALSE;
   }
-  if (y < 0 OR (y >> TILE_SHIFT) > (SDWORD)mapHeight)
+  if (y < 0 OR y >> TILE_SHIFT > (SDWORD)mapHeight)
   {
     ASSERT_TEXT(FALSE, "scrStructureBuiltInRange : invalid Y coord");
     return FALSE;
@@ -3552,7 +3542,7 @@ BOOL scrRandom(void)
   else if (range > 0)
     result = rand() % range;
   else
-    result = rand() % (-range);
+    result = rand() % -range;
 
   if (!stackPushResult(VAL_INT, result))
     return FALSE;
@@ -3622,7 +3612,7 @@ BOOL scrCompleteResearch(void)
   researchResult(researchIndex, (UBYTE)player, FALSE);
 
 #ifdef _WIN32
-  if (bMultiPlayer && (gameTime > 2))
+  if (bMultiPlayer && gameTime > 2)
     SendResearch((UBYTE)player, researchIndex);
 #endif
 
@@ -3958,8 +3948,8 @@ BOOL scrMissionTimeRemaining(void)
     timeRemaining /= 100;
 
   if (!stackPushResult(VAL_INT, timeRemaining))
-    return (FALSE);
-  return (TRUE);
+    return FALSE;
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4076,7 +4066,7 @@ BOOL scrDistanceTwoPts(void)
   if (!stackPopParams(4, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Distance between two points - cannot get parameters");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Approximate the distance */
@@ -4085,9 +4075,9 @@ BOOL scrDistanceTwoPts(void)
   if (!stackPushResult(VAL_INT, retVal))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Distance between two points - cannot return result");
-    return (FALSE);
+    return FALSE;
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4101,7 +4091,7 @@ BOOL scrLOSTwoBaseObjects(void)
   if (!stackPopParams(3, ST_BASEOBJECT, &psSource, ST_BASEOBJECT, &psDest, VAL_BOOL, &bWallsBlock))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : scrLOSTwoBaseObjects - cannot get parameters");
-    return (FALSE);
+    return FALSE;
   }
 
   if (bWallsBlock)
@@ -4112,9 +4102,9 @@ BOOL scrLOSTwoBaseObjects(void)
   if (!stackPushResult(VAL_BOOL, retVal))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : scrLOSTwoBaseObjects - cannot return result");
-    return (FALSE);
+    return FALSE;
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4133,7 +4123,7 @@ BOOL scrDestroyStructuresInArea(void)
                       &bVisible, VAL_BOOL, &bTakeFeatures))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : scrDestroyStructuresInArea - Cannot get parameters");
-    return (FALSE);
+    return FALSE;
   }
 
   if (player >= MAX_PLAYERS)
@@ -4184,7 +4174,7 @@ BOOL scrDestroyStructuresInArea(void)
       }
     }
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4200,13 +4190,13 @@ BOOL scrThreatInArea(void)
                       VAL_INT, &ldThreat, VAL_INT, &mdThreat, VAL_INT, &hdThreat, VAL_BOOL, &bVisible))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : scrThreatInArea - Cannot get parameters");
-    return (FALSE);
+    return FALSE;
   }
 
   if (playerLooking >= MAX_PLAYERS OR playerTarget >= MAX_PLAYERS)
   {
     ASSERT_TEXT(FALSE, "Player number too high in scrThreatInArea");
-    return (FALSE);
+    return FALSE;
   }
 
   SDWORD totalThreat = 0;
@@ -4248,9 +4238,9 @@ BOOL scrThreatInArea(void)
   if (!stackPushResult(VAL_INT, totalThreat))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot push result in scrThreatInArea");
-    return (FALSE);
+    return FALSE;
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4264,19 +4254,19 @@ BOOL scrGetNearestGateway(void)
   if (!stackPopParams(4, VAL_INT, &x, VAL_INT, &y, VAL_REF | VAL_INT, &rX, VAL_REF | VAL_INT, &rY))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameters for scrGetNearestGateway");
-    return (FALSE);
+    return FALSE;
   }
 
   if (x < 0 OR x > (SDWORD)mapWidth OR y < 0 OR y > (SDWORD)mapHeight)
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Invalid coordinates in getNearestGateway");
-    return (FALSE);
+    return FALSE;
   }
 
   if (psGateways == NULL)
   {
     ASSERT_TEXT(FALSE, "SCRIPT : No gateways found in getNearestGatway");
-    return (FALSE);
+    return FALSE;
   }
 
   UDWORD nearestSoFar = UDWORD_MAX;
@@ -4308,10 +4298,10 @@ BOOL scrGetNearestGateway(void)
   if (!stackPushResult(VAL_BOOL, success))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot return result for stackPushResult");
-    return (FALSE);
+    return FALSE;
   }
 
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4322,19 +4312,19 @@ BOOL scrSetWaterTile(void)
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetWaterTile");
-    return (FALSE);
+    return FALSE;
   }
 
 #ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Water tile number too high in scrSetWaterTile");
-    return (FALSE);
+    return FALSE;
   }
 
   setUnderwaterTile(tileNum);
 #endif
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4345,19 +4335,19 @@ BOOL scrSetRubbleTile(void)
   if (!stackPopParams(1, VAL_INT, &tileNum))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetRubbleTile");
-    return (FALSE);
+    return FALSE;
   }
 
 #ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Rubble tile number too high in scrSetWaterTile");
-    return (FALSE);
+    return FALSE;
   }
 
   setRubbleTile(tileNum);
 #endif
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4368,13 +4358,13 @@ BOOL scrSetCampaignNumber(void)
   if (!stackPopParams(1, VAL_INT, &campaignNumber))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameter for scrSetCampaignNumber");
-    return (FALSE);
+    return FALSE;
   }
 
 #ifdef _WIN32
   setCampaignNumber(campaignNumber);
 #endif
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4393,13 +4383,13 @@ BOOL scrTestStructureModule(void)
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &psStructure, VAL_INT, &refId))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot get parameters in scrTestStructureModule");
-    return (FALSE);
+    return FALSE;
   }
 
   if (player >= MAX_PLAYERS)
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Player number too high in scrTestStructureModule");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Nothing yet */
@@ -4426,10 +4416,10 @@ BOOL scrTestStructureModule(void)
   if (!stackPushResult(VAL_BOOL, bFound))
   {
     ASSERT_TEXT(FALSE, "SCRIPT : Cannot push result for scrTestStructureModule");
-    return (FALSE);
+    return FALSE;
   }
 
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4446,7 +4436,7 @@ BOOL scrForceDamage(void)
   if (!stackPopParams(2, ST_BASEOBJECT, &psObj, VAL_INT, &damagePercent))
   {
     ASSERT_TEXT(FALSE, "Cannot pop params for scrForceDamage");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Got to be a percent, so must be less than or equal to 100 */
@@ -4454,7 +4444,7 @@ BOOL scrForceDamage(void)
   {
     ASSERT_TEXT(FALSE, "scrForceDamage : You're supposed to be passing in a PERCENTAGE VALUE, \
 			instead I got given %d, which is clearly no good, now is it!?");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Get percentage in range [0.1] */
@@ -4465,12 +4455,12 @@ BOOL scrForceDamage(void)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      newVal = MAKEINT((divisor * psDroid->originalBody));
+      newVal = MAKEINT(divisor * psDroid->originalBody);
       psDroid->body = newVal;
       break;
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psObj;
-      newVal = MAKEINT((divisor * structureBody(psStructure)));
+      newVal = MAKEINT(divisor * structureBody(psStructure));
       psStructure->body = (UWORD)newVal;
       break;
     case OBJ_FEATURE:
@@ -4478,16 +4468,16 @@ BOOL scrForceDamage(void)
       /* Some features cannot be damaged */
       if (psFeature->psStats->damageable)
       {
-        newVal = MAKEINT((divisor * psFeature->psStats->body));
+        newVal = MAKEINT(divisor * psFeature->psStats->body);
         psFeature->body = newVal;
       }
       break;
     default: ASSERT_TEXT(FALSE, "Unsupported base object type in scrForceDamage");
-      return (FALSE);
+      return FALSE;
       break;
   }
 
-  return (TRUE);
+  return TRUE;
 }
 
 // Kills of a droid without spawning any explosion effects.
@@ -4502,7 +4492,7 @@ BOOL scrDestroyUnitsInArea(void)
   if (!stackPopParams(5, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2, VAL_INT, &player))
   {
     ASSERT_TEXT(FALSE, "Cannot get params for scrDestroyUnitsInArea");
-    return (FALSE);
+    return FALSE;
   }
 
   if (player >= MAX_PLAYERS)
@@ -4511,7 +4501,7 @@ BOOL scrDestroyUnitsInArea(void)
   for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psNext)
   {
     psNext = psDroid->psNext;	// get a copy cos pointer will be lost
-    if ((psDroid->x > x1) AND (psDroid->x < x2) AND (psDroid->y > y1) AND (psDroid->y < y2))
+    if (psDroid->x > x1 AND psDroid->x < x2 AND psDroid->y > y1 AND psDroid->y < y2)
     {
       /* then it's inside the area */
       destroyDroid(psDroid);
@@ -4520,9 +4510,9 @@ BOOL scrDestroyUnitsInArea(void)
   }
 
   if (!stackPushResult(VAL_INT, count))
-    return (FALSE);
+    return FALSE;
 
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4533,13 +4523,13 @@ BOOL scrRemoveDroid(void)
   if (!stackPopParams(1, ST_DROID, &psDroid))
   {
     ASSERT_TEXT(FALSE, "Cannot get vars for scrRemoveDroid!");
-    return (FALSE);
+    return FALSE;
   }
 
   if (psDroid)
     vanishDroid(psDroid);
 
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4547,7 +4537,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
 {
   /* Fail if the structure isn't built yet */
   if (psStruct->status != SS_BUILT)
-    return (FALSE);
+    return FALSE;
 
   /* Not found yet */
   BOOL bFound = FALSE;
@@ -4555,7 +4545,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
   if (psStruct == NULL)
   {
     ASSERT_TEXT(psStruct!=NULL, "structHasModule - Testing for a module from a NULL struct - huh!?");
-    return (FALSE);
+    return FALSE;
   }
 
   if (psStruct)
@@ -4591,7 +4581,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
       bFound = FALSE;
     }
   }
-  return (bFound);
+  return bFound;
 }
 
 // -----------------------------------------------------------------------------------------
@@ -4613,8 +4603,7 @@ BOOL scrAddTemplate(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psTemplate, sizeof(DROID_TEMPLATE)), "scrAddTemplate: Invalid template pointer");
-
+  
   if (addTemplate(player, psTemplate))
   {
     if (!stackPushResult(VAL_BOOL,TRUE))
@@ -4641,8 +4630,8 @@ BOOL structDoubleCheck(BASE_STATS* psStat, const UDWORD xx, const UDWORD yy)
 
   UDWORD xTL = xx - 1;
   UDWORD yTL = yy - 1;
-  UDWORD xBR = (xx + psBuilding->baseWidth);
-  UDWORD yBR = (yy + psBuilding->baseBreadth);
+  UDWORD xBR = xx + psBuilding->baseWidth;
+  UDWORD yBR = yy + psBuilding->baseBreadth;
   // can you get past it?
 
   UDWORD y = yTL;	// top
@@ -4780,8 +4769,8 @@ BOOL scrPickStructLocation(void)
   if (found)	// did It!
   {
     // back to world coords.
-    *pX = (x << TILE_SHIFT) + (psStat->baseWidth * (TILE_UNITS / 2));
-    *pY = (y << TILE_SHIFT) + (psStat->baseBreadth * (TILE_UNITS / 2));
+    *pX = (x << TILE_SHIFT) + psStat->baseWidth * (TILE_UNITS / 2);
+    *pY = (y << TILE_SHIFT) + psStat->baseBreadth * (TILE_UNITS / 2);
 
     if (!stackPushResult(VAL_BOOL, TRUE))		// success!
       return FALSE;
@@ -5011,8 +5000,7 @@ BOOL scrTakeOverSingleDroid(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psDroidToTake, sizeof(DROID)), "scrTakeOverSingleUnit: Invalid unit pointer");
-
+  
   DROID* psNewDroid = giftSingleDroid(psDroidToTake, playerToGain);
 
   if (!stackPushResult(ST_DROID, (SDWORD)psNewDroid))
@@ -5066,10 +5054,10 @@ BOOL scrTakeOverDroidsInAreaExp(void)
   {
     psNext = psDroid->psNext;
     //check if within area specified
-    if ((psDroid->droidType != DROID_CONSTRUCT) && (psDroid->droidType != DROID_REPAIR) && (psDroid->droidType !=
-        DROID_CYBORG_CONSTRUCT) && (psDroid->droidType != DROID_CYBORG_REPAIR) &&
+    if (psDroid->droidType != DROID_CONSTRUCT && psDroid->droidType != DROID_REPAIR && psDroid->droidType !=
+      DROID_CYBORG_CONSTRUCT && psDroid->droidType != DROID_CYBORG_REPAIR &&
       //			((SDWORD)getDroidLevel(psDroid) <= level) AND
-      ((SDWORD)psDroid->numKills <= level) AND psDroid->x >= x1 AND psDroid->x <= x2 AND psDroid->y >= y1 AND psDroid->y <= y2)
+      (SDWORD)psDroid->numKills <= level AND psDroid->x >= x1 AND psDroid->x <= x2 AND psDroid->y >= y1 AND psDroid->y <= y2)
     {
       //give the droid away
       if (giftSingleDroid(psDroid, toPlayer))
@@ -5107,8 +5095,7 @@ BOOL scrTakeOverSingleStructure(void)
     return FALSE;
   }
 
-  ASSERT_TEXT(PTRVALID(psStructToTake, sizeof(STRUCTURE)), "scrTakeOverSingleStructure: Invalid structure pointer");
-
+  
   UDWORD structureInc = psStructToTake->pStructureType->ref - REF_STRUCTURE_START;
   if (playerToGain == (SDWORD)selectedPlayer AND StructIsFactory(psStructToTake) AND asStructLimits[playerToGain][structureInc].
     currentQuantity >= MAX_FACTORY)
@@ -5313,7 +5300,7 @@ BOOL scrSetDroidKills(void)
   if (!stackPopParams(2, ST_DROID, &psDroid, VAL_INT, &kills))
     return TRUE;
 
-  if ((psDroid == NULL) || (psDroid->type != OBJ_DROID))
+  if (psDroid == NULL || psDroid->type != OBJ_DROID)
   {
     Fatal("scrSetUnitKills: NULL/invalid unit pointer");
     return FALSE;
@@ -5373,8 +5360,8 @@ BOOL scrSetVTOLReturnPos(void)
     return FALSE;
   }
 
-  asVTOLReturnPos[player].x = (tx * TILE_UNITS) + TILE_UNITS / 2;
-  asVTOLReturnPos[player].y = (ty * TILE_UNITS) + TILE_UNITS / 2;
+  asVTOLReturnPos[player].x = tx * TILE_UNITS + TILE_UNITS / 2;
+  asVTOLReturnPos[player].y = ty * TILE_UNITS + TILE_UNITS / 2;
 
   return TRUE;
 }

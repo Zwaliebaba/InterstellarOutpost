@@ -52,7 +52,7 @@ BOOL allocPlayerPower(void)
   //allocate the space for the structure
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    asPower[player] = (PLAYER_POWER*)MALLOC(sizeof(PLAYER_POWER));
+    asPower[player] = (PLAYER_POWER*)malloc(sizeof(PLAYER_POWER));
     if (asPower[player] == NULL)
     {
       Fatal("Out of memory");
@@ -85,7 +85,7 @@ void releasePlayerPower(void)
   for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
     if (asPower[player])
-      FREE(asPower[player]);
+      free(asPower[player]);
   }
 }
 
@@ -195,7 +195,7 @@ UDWORD updateExtractedPower(const STRUCTURE* psBuilding)
     else
       modifier = NORMAL_POWER_MOD;
     //include modifier as a %
-    UDWORD pointsToAdd = (modifier * EXTRACT_POINTS * timeDiff) / (GAME_TICKS_PER_SEC * 100);
+    UDWORD pointsToAdd = modifier * EXTRACT_POINTS * timeDiff / (GAME_TICKS_PER_SEC * 100);
     if (pointsToAdd)
     {
       //lose a lot on rounding this way
@@ -232,8 +232,8 @@ UDWORD updateExtractedPower(const STRUCTURE* psBuilding)
 STRUCTURE* powerStructList(const UBYTE player)
 {
   if (offWorldKeepLists)
-    return (mission.apsStructLists[player]);
-  return (apsStructLists[player]);
+    return mission.apsStructLists[player];
+  return apsStructLists[player];
 }
 
 /* Update current power based on what Power Generators exist */
@@ -272,7 +272,7 @@ void updateCurrentPower(POWER_GEN* psPowerGen, const UDWORD player)
   }
 
   asPower[player]->extractedPower += extractedPower;
-  UDWORD power = (asPower[player]->extractedPower * psPowerGen->multiplier) / 100;
+  UDWORD power = asPower[player]->extractedPower * psPowerGen->multiplier / 100;
   if (power)
   {
     asPower[player]->currentPower += power;
@@ -418,13 +418,13 @@ BOOL accruePower(BASE_OBJECT* psObject)
               {
                 usePower(psStructure->player, powerDiff);
                 //the unit accrues the power so more than one thing can be working on it
-                psDroid->powerAccrued += (powerDiff * POWER_FACTOR);
+                psDroid->powerAccrued += powerDiff * POWER_FACTOR;
                 bPowerUsed = TRUE;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psStructure->player, POWER_PER_CYCLE);
-                psDroid->powerAccrued += (POWER_PER_CYCLE * POWER_FACTOR);
+                psDroid->powerAccrued += POWER_PER_CYCLE * POWER_FACTOR;
                 bPowerUsed = TRUE;
               }
             }
@@ -496,13 +496,13 @@ BOOL accruePower(BASE_OBJECT* psObject)
               {
                 usePower(psDroid->player, powerDiff);
                 //the unit accrues the power so more than one thing can be working on it
-                psTarget->powerAccrued += (powerDiff * POWER_FACTOR);
+                psTarget->powerAccrued += powerDiff * POWER_FACTOR;
                 bPowerUsed = TRUE;
               }
               else if (powerDiff > POWER_PER_CYCLE)
               {
                 usePower(psDroid->player, POWER_PER_CYCLE);
-                psTarget->powerAccrued += (POWER_PER_CYCLE * POWER_FACTOR);
+                psTarget->powerAccrued += POWER_PER_CYCLE * POWER_FACTOR;
                 bPowerUsed = TRUE;
               }
             }
@@ -560,15 +560,15 @@ STRUCTURE* getRExtractor(STRUCTURE* psStruct)
         psFirst = psCurr;
 
       if (!psStruct)
-        return (psCurr);
+        return psCurr;
       if (psCurr != psStruct AND bGonePastIt)
-        return (psCurr);
+        return psCurr;
 
       if (psCurr == psStruct)
         bGonePastIt = TRUE;
     }
   }
-  return (psFirst);
+  return psFirst;
 }
 
 /*defines which structure types draw power - returns TRUE if use power*/
@@ -576,8 +576,7 @@ BOOL structUsesPower(STRUCTURE* psStruct)
 {
   BOOL bUsesPower = FALSE;
 
-  ASSERT_TEXT(PTRVALID(psStruct, sizeof(STRUCTURE)), "structUsesPower: Invalid Structure pointer");
-
+  
   switch (psStruct->pStructureType->type)
   {
     case REF_FACTORY:
@@ -600,8 +599,7 @@ BOOL droidUsesPower(DROID* psDroid)
 {
   BOOL bUsesPower = FALSE;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "unitUsesPower: Invalid unit pointer");
-
+  
   switch (psDroid->droidType)
   {
     case DROID_CONSTRUCT:

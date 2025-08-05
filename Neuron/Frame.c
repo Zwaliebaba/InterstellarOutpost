@@ -1,6 +1,5 @@
 #include "pch.h"
 #include <time.h>
-#include "Block.h"
 #include "DXInput.h"
 #include "FrameResource.h"
 #include "Input.h"
@@ -464,7 +463,7 @@ static BOOL WinInitGlide(HANDLE hInstance, char* name, int width, int height, co
     return FALSE;
   width = GetSystemMetrics(SM_CXSCREEN);
   height = GetSystemMetrics(SM_CYSCREEN);
-  // Initialise the window to be huge so it always covers the whole screen
+  // Initialize the window to be huge so it always covers the whole screen
 #ifdef _DEBUG
   hWndMain = CreateWindowEx(WS_EX_APPWINDOW, "Framework", name, WS_POPUP, 0, 0, width, height, NULL, NULL, cls.hInstance, NULL);
 #else
@@ -567,11 +566,11 @@ static BOOL winInitApp(const HANDLE hInstance,	// Instance handle for the progra
 }
 
 /*
- * frameInitialise
+ * frameInitialize
  *
- * Initialise the framework library. - PC version
+ * Initialize the framework library. - PC version
  */
-BOOL frameInitialise(const HANDLE hInst,			// The windows application instance
+BOOL frameInitialize(const HANDLE hInst,			// The windows application instance
                      STRING* pWindowName,	// The text to appear in the window title bar
                      UDWORD width,			// The display width
                      UDWORD height,			// The display height
@@ -605,55 +604,37 @@ BOOL frameInitialise(const HANDLE hInst,			// The windows application instance
   hInstance = hInst;
   bActiveDDraw = !bGlide;
 
-  /* Initialise the trig stuff */
-  if (!trigInitialise())
+  /* Initialize the trig stuff */
+  if (!trigInitialize())
     return FALSE;
   //#ifdef ALEXM
   if (bGlide)
   {
-    /* Initialise the windows stuff for Glide and open a window */
+    /* Initialize the windows stuff for Glide and open a window */
     if (!WinInitGlide(hInstance, pWindowName, width, height,TRUE))
       return FALSE;
   }
   else
-  /* Initialise the windows stuff and open a window */
+  /* Initialize the windows stuff and open a window */
     if (!winInitApp(hInstance, pWindowName, width, height))
       return FALSE;
 
   if (bGlide)		  // Don't do this for Glide.
-    (void)screenInitialiseGlide(width, height, hWndMain);
+    (void)screenInitializeGlide(width, height, hWndMain);
   else
   {
-    /* Initialise the Direct Draw Buffers */
-    if (!screenInitialise(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
+    /* Initialize the Direct Draw Buffers */
+    if (!screenInitialize(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
       return FALSE;
   }
-  //#else
-#if 0
-   	/* Initialise the windows stuff and open a window */
-	if (!winInitApp(hInstance, pWindowName, width, height))
-	{
-		return FALSE;
-	}
-
-  	/* Initialise the Direct Draw Buffers */
-	if (!screenInitialise(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
-	{
-		return FALSE;							
-	}
-#endif
-  /* Initialise the input system */
-  inputInitialise();
-  /* Initialise the frame rate stuff */
+  /* Initialize the input system */
+  inputInitialize();
+  /* Initialize the frame rate stuff */
   InitFrameStuff();
 
-  // Initialise the resource stuff
-  if (!resInitialise())
+  // Initialize the resource stuff
+  if (!resInitialize())
     return FALSE;
-
-  dbg_SetMessageBoxCallback(NULL);
-  dbg_SetErrorBoxCallback(NULL);
-  dbg_SetAssertCallback(NULL);
 
   return TRUE;
 }
@@ -746,12 +727,6 @@ void frameShutDown(void)
   // Shutdown the resource stuff
   resShutDown();
 
-  // shutdown the block memory heap
-  blkShutDown();
-
-  /* Shutdown the memory system */
-  memShutDown();
-
   //unregister the windows class (incase we want to recreate it
   UnregisterClass(WINDOW_CLASS_NAME, hInstance);
 }
@@ -816,8 +791,8 @@ BOOL loadFile2(STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, const B
   {
     /* Allocate a buffer to store the data and a terminating zero */
     // we don't want this popping up in the tools (makewdg)
-    //		DebugTrace("#############FILELOAD MALLOC - size=%d\n",(FileSize)+1));
-    *ppFileData = (UBYTE*)MALLOC((FileSize) + 1);
+    //		DebugTrace("#############FILELOAD malloc - size=%d\n",(FileSize)+1));
+    *ppFileData = (UBYTE*)malloc((FileSize) + 1);
     if (*ppFileData == NULL)
     {
       Fatal("Out of memory");

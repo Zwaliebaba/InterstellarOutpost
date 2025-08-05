@@ -478,8 +478,8 @@ enum _fixed_str_id
 /* The string resource object */
 extern STR_RES* psStringRes;
 
-/* Initialise the string system */
-extern BOOL stringsInitialise(void);
+/* Initialize the string system */
+extern BOOL stringsInitialize(void);
 
 /* Shut down the string system */
 extern void stringsShutDown(void);

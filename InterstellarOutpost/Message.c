@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Console.h"
+#include "FrameResource.h"
 
 #include "HCI.h"
 #include "audio.h"
@@ -80,8 +81,7 @@ extern UDWORD selectedPlayer;
  * Order is now CAMPAIGN, MISSION, RESEARCH/PROXIMITY
  */
 #define ADD_MSG(list, msg, player) \
-	ASSERT_TEXT(PTRVALID((msg), sizeof(MESSAGE)), \
-		"addMessage: Invalid message pointer"); \
+			"addMessage: Invalid message pointer"); \
 	if (list[player] == NULL) \
 	{ \
 		list[player] = msg; \
@@ -126,8 +126,7 @@ extern UDWORD selectedPlayer;
 
 void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, const UDWORD player)
 {
-  ASSERT_TEXT(PTRVALID((msg), sizeof(MESSAGE)), "addMessage: Invalid message pointer");
-  if (list[player] == NULL)
+    if (list[player] == NULL)
   {
     list[player] = msg;
     msg->psNext = NULL;
@@ -197,8 +196,6 @@ void add_msg(MESSAGE* list[MAX_PLAYERS], MESSAGE* msg, const UDWORD player)
  * del is a pointer to the message to remove
 */
 #define REMOVEMSG(list, heap, del, player) \
-	ASSERT_TEXT(PTRVALID(del, sizeof(MESSAGE)), \
-		"removeMessage: Invalid message pointer"); \
 	if (list[player] == del) \
 	{ \
 		list[player] = list[player]->psNext; \
@@ -391,7 +388,7 @@ void releaseAllProxDisp(void)
   currentNumProxDisplays = 0;
 }
 
-/* Initialise the message heaps */
+/* Initialize the message heaps */
 BOOL initMessage(void)
 {
 #ifdef VIDEO_TEST
@@ -403,16 +400,7 @@ BOOL initMessage(void)
   if (pProximityMsgIMD == NULL)
   {
     Fatal("Unable to load Proximity Message PIE");
-    return FALSE;
   }
-
-  //initialise the tutorial message - only used by scripts
-  /*tutorialMessage.id = msgID;
-  tutorialMessage.type = MSG_TUTORIAL;
-  tutorialMessage.pViewData = NULL;
-  tutorialMessage.read = FALSE;
-  tutorialMessage.player = MAX_PLAYERS + 1;
-  tutorialMessage.psNext = NULL;*/
 
   if (!HEAP_CREATE(&psMsgHeap, sizeof(MESSAGE), MESSAGE_INIT, MESSAGE_EXT))
     return FALSE;
@@ -420,22 +408,6 @@ BOOL initMessage(void)
   //initialise the proximity display heap
   if (!HEAP_CREATE(&psProxDispHeap, sizeof(PROXIMITY_DISPLAY), PROXDISP_INIT, PROXDISP_EXT))
     return FALSE;
-
-  //JPS add message to get on screen video
-#ifdef VIDEO_TEST
-    //mission
-  psMessage = addMessage(MSG_MISSION, FALSE, 0);
-  if (psMessage)
-  {
-    psMessage->pViewData = (MSG_VIEWDATA*)getViewData("MB1A_MSG");
-  }
-  //campaign
-  psMessage = addMessage(MSG_CAMPAIGN, FALSE, 0);
-  if (psMessage)
-  {
-    psMessage->pViewData = (MSG_VIEWDATA*)getViewData("CMB1_MSG");
-  }
-#endif
 
   return TRUE;
 }
@@ -471,15 +443,13 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
   if (numData > UBYTE_MAX)
   {
     Fatal("loadViewData: Didn't expect 256 viewData messages!");
-    return NULL;
   }
 
   //allocate space for the data
-  VIEWDATA* psViewData = MALLOC(numData * sizeof(VIEWDATA));
+  VIEWDATA* psViewData = malloc(numData * sizeof(VIEWDATA));
   if (psViewData == NULL)
   {
     Fatal("Unable to allocate memory for viewdata");
-    return NULL;
   }
 
   //add to array list
@@ -509,7 +479,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
     psViewData->numText = (UBYTE)numText;
 
     //allocate storage for the name
-    psViewData->pName = (STRING*)MALLOC((strlen(name)) + 1);
+    psViewData->pName = (STRING*)malloc(strlen(name) + 1);
     if (psViewData->pName == NULL)
     {
       Fatal("ViewData Name - Out of memory");
@@ -519,7 +489,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
 
     //allocate space for text strings
     if (psViewData->numText)
-      psViewData->ppTextMsg = (STRING**)MALLOC(psViewData->numText * sizeof(STRING*));
+      psViewData->ppTextMsg = (STRING**)malloc(psViewData->numText * sizeof(STRING*));
 
     //read in the data for the text strings
     for (dataInc = 0; dataInc < psViewData->numText; dataInc++)
@@ -545,7 +515,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
     switch (psViewData->type)
     {
       case VIEW_RES:
-        psViewData->pData = (VIEW_RESEARCH*)MALLOC(sizeof(VIEW_RESEARCH));
+        psViewData->pData = (VIEW_RESEARCH*)malloc(sizeof(VIEW_RESEARCH));
         if (psViewData->pData == NULL)
         {
           Fatal("Unable to allocate memory");
@@ -584,7 +554,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
         if (strcmp(audioName, "0"))
         {
           //allocate space
-          psViewRes->pAudio = (STRING*)MALLOC(strlen(audioName) + 1);
+          psViewRes->pAudio = (STRING*)malloc(strlen(audioName) + 1);
           if (psViewRes->pAudio == NULL)
           {
             Fatal("loadViewData - Out of memory");
@@ -601,7 +571,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
       case VIEW_RPLX:
         // This is now also used for the stream playing on the PSX 
         // NOTE: on the psx the last entry (audioID) is used as the number of frames in the stream
-        psViewData->pData = (VIEW_REPLAY*)MALLOC(sizeof(VIEW_REPLAY));
+        psViewData->pData = (VIEW_REPLAY*)malloc(sizeof(VIEW_REPLAY));
         if (psViewData->pData == NULL)
         {
           Fatal("Unable to allocate memory");
@@ -622,7 +592,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
         psViewReplay->numSeq = (UBYTE)count;
 
         //allocate space for the sequences
-        psViewReplay->pSeqList = (SEQ_DISPLAY*)MALLOC(psViewReplay->numSeq * sizeof(SEQ_DISPLAY));
+        psViewReplay->pSeqList = (SEQ_DISPLAY*)malloc(psViewReplay->numSeq * sizeof(SEQ_DISPLAY));
 
         //read in the data for the sequences
         for (dataInc = 0; dataInc < psViewReplay->numSeq; dataInc++)
@@ -672,7 +642,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
           //allocate space for text strings
           if (psViewReplay->pSeqList[dataInc].numText)
           {
-            psViewReplay->pSeqList[dataInc].ppTextMsg = (STRING**)MALLOC(psViewReplay->pSeqList[dataInc].numText * sizeof(STRING*));
+            psViewReplay->pSeqList[dataInc].ppTextMsg = (STRING**)malloc(psViewReplay->pSeqList[dataInc].numText * sizeof(STRING*));
           }
           //read in the data for the text strings
           for (UDWORD seqInc = 0; seqInc < psViewReplay->pSeqList[dataInc].numText; seqInc++)
@@ -705,7 +675,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
           if (strcmp(audioName, "0") != 0)
           {
             //allocate space
-            psViewReplay->pSeqList[dataInc].pAudio = (STRING*)MALLOC(strlen(audioName) + 1);
+            psViewReplay->pSeqList[dataInc].pAudio = (STRING*)malloc(strlen(audioName) + 1);
             if (psViewReplay->pSeqList[dataInc].pAudio == NULL)
             {
               Fatal("loadViewData - Out of memory");
@@ -720,7 +690,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
         break;
 
       case VIEW_PROX:
-        psViewData->pData = (VIEW_PROXIMITY*)MALLOC(sizeof(VIEW_PROXIMITY));
+        psViewData->pData = (VIEW_PROXIMITY*)malloc(sizeof(VIEW_PROXIMITY));
         if (psViewData->pData == NULL)
         {
           Fatal("Unable to allocate memory");
@@ -742,7 +712,7 @@ VIEWDATA* loadViewData(const char* pViewMsgData, const UDWORD bufferSize)
             return FALSE;
           }
 
-          if (((audioID < 0) || (audioID >= ID_MAX_SOUND)) && (audioID != NO_SOUND))
+          if ((audioID < 0 || audioID >= ID_MAX_SOUND) && audioID != NO_SOUND)
           {
             Fatal("Invalid Weapon Sound ID - %d for weapon %s", audioID, audioName);
             return FALSE;
@@ -841,10 +811,10 @@ void viewDataShutDown(VIEWDATA* psViewData)
         //check for any messages using this viewdata
         checkMessages((MSG_VIEWDATA*)psViewData);
 
-        FREE(psViewData->pName);
+        free(psViewData->pName);
         //free the space allocated for the text messages
         if (psViewData->numText)
-          FREE(psViewData->ppTextMsg);
+          free(psViewData->ppTextMsg);
 
         //free the space allocated for multiple sequences
         if (psViewData->type == VIEW_RPL)
@@ -856,22 +826,22 @@ void viewDataShutDown(VIEWDATA* psViewData)
             {
               //free the space allocated for the text messages
               if (psViewReplay->pSeqList[seqInc].numText)
-                FREE(psViewReplay->pSeqList[seqInc].ppTextMsg);
+                free(psViewReplay->pSeqList[seqInc].ppTextMsg);
               if (psViewReplay->pSeqList[seqInc].pAudio)
-                FREE(psViewReplay->pSeqList[seqInc].pAudio);
+                free(psViewReplay->pSeqList[seqInc].pAudio);
             }
-            FREE(psViewReplay->pSeqList);
+            free(psViewReplay->pSeqList);
           }
         }
         else if (psViewData->type == VIEW_RES)
         {
           VIEW_RESEARCH* psViewRes = psViewData->pData;
           if (psViewRes->pAudio)
-            FREE(psViewRes->pAudio);
+            free(psViewRes->pAudio);
         }
-        FREE(psViewData->pData);
+        free(psViewData->pData);
       }
-      FREE(psList->psViewData);
+      free(psList->psViewData);
       //remove viewData list from the heap
       if (psList == apsViewData)
       {

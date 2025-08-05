@@ -496,7 +496,7 @@ BOOL eventSaveState(const SDWORD version, UBYTE** ppBuffer, UDWORD* pFileSize)
   totalSize += size;
 
   // Allocate the buffer to save to
-  UBYTE* pBuffer = MALLOC(totalSize);
+  UBYTE* pBuffer = malloc(totalSize);
   if (pBuffer == NULL)
   {
     Fatal("eventSaveState: out of memory");

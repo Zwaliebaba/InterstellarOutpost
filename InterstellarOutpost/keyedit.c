@@ -193,7 +193,7 @@ static UDWORD scanKeyBoardForBinding()
     {
       if (i != KEY_RALT			// exceptions
         && i != KEY_LALT && i != KEY_RCTRL && i != KEY_LCTRL && i != KEY_RSHIFT && i != KEY_LSHIFT)
-        return (i);	// top row key pressed
+        return i;	// top row key pressed
     }
   }
   return 0;
@@ -278,11 +278,11 @@ VOID displayKeyMap(const struct _widget* psWidget, const UDWORD xOffset, const U
   iV_SetFont(WFont);											// font
   iV_SetTextColour(-1);										//colour
 
-  pie_DrawText((UCHAR*)psMapping->pName, x + 2, y + (psWidget->height / 2) + 3);
+  pie_DrawText((UCHAR*)psMapping->pName, x + 2, y + psWidget->height / 2 + 3);
 
   // draw binding
   keyMapToString(sKey, psMapping);
-  pie_DrawText(sKey, x + 370, y + (psWidget->height / 2) + 3);
+  pie_DrawText(sKey, x + 370, y + psWidget->height / 2 + 3);
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -326,7 +326,7 @@ BOOL startKeyMapEditor(BOOL first)
   //count mappings required.
   for (psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
   {
-    if ((psMapping->status != KEYMAP__DEBUG) && (psMapping->status != KEYMAP___HIDE))		// if it's not a debug mapping..
+    if (psMapping->status != KEYMAP__DEBUG && psMapping->status != KEYMAP___HIDE)		// if it's not a debug mapping..
     {
       mapcount++;
       if (strcmp(psMapping->pName, test) < 0)
@@ -352,7 +352,7 @@ BOOL startKeyMapEditor(BOOL first)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH + 3;
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = (void*)&StandardTab;
@@ -388,7 +388,7 @@ BOOL startKeyMapEditor(BOOL first)
     for (psMapping = keyMappings, psNext = NULL, bGotOne = FALSE; psMapping; psMapping = psMapping->psNext)
     {
       /* Only certain mappings get displayed */
-      if ((psMapping->status != KEYMAP__DEBUG) && (psMapping->status != KEYMAP___HIDE))		// if it's not a debug mapping..
+      if (psMapping->status != KEYMAP__DEBUG && psMapping->status != KEYMAP___HIDE)		// if it's not a debug mapping..
       {
         /* If it's alphabetically good but better then next one */
         if (strcmp(psMapping->pName, test) < 0 AND strcmp(psMapping->pName, psPresent->pName) > 0)
@@ -410,7 +410,7 @@ BOOL startKeyMapEditor(BOOL first)
       // move on..
       sButInit.id++;
       /* Might be no more room on the page */
-      if ((sButInit.y + KM_ENTRYH + 5) > (3 + (BUTTONSPERKEYMAPPAGE * (KM_ENTRYH + 3))))
+      if (sButInit.y + KM_ENTRYH + 5 > 3 + BUTTONSPERKEYMAPPAGE * (KM_ENTRYH + 3))
       {
         sButInit.y = 16;
         sButInit.majorID += 1;

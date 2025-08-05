@@ -71,7 +71,6 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
 #include <stdio.h>
 #include <string.h>
 
-
 #include "Interp.h"
 #include "Parse.h"
 #include "Script.h"
@@ -199,13 +198,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to allocate a program structure */
 #define ALLOC_PROG(psProg, codeSize, pAICode, numGlobs, numArys, numTrigs, numEvnts) \
-	(psProg) = (SCRIPT_CODE *)MALLOC(sizeof(SCRIPT_CODE)); \
+	(psProg) = (SCRIPT_CODE *)malloc(sizeof(SCRIPT_CODE)); \
 	if ((psProg) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pCode = (UDWORD *)MALLOC(codeSize); \
+	(psProg)->pCode = (UDWORD *)malloc(codeSize); \
 	if ((psProg)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -213,7 +212,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if (numGlobs > 0) \
 	{ \
-		(psProg)->pGlobals = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (numGlobs)); \
+		(psProg)->pGlobals = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (numGlobs)); \
 		if ((psProg)->pGlobals == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -226,7 +225,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if (numArys > 0) \
 	{ \
-		(psProg)->psArrayInfo = (ARRAY_DATA *)MALLOC(sizeof(ARRAY_DATA) * (numArys)); \
+		(psProg)->psArrayInfo = (ARRAY_DATA *)malloc(sizeof(ARRAY_DATA) * (numArys)); \
 		if ((psProg)->psArrayInfo == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -240,13 +239,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	(psProg)->numArrays = (UWORD)(numArys); \
 	if ((numTrigs) > 0) \
 	{ \
-		(psProg)->pTriggerTab = MALLOC(sizeof(UWORD) * ((numTrigs) + 1)); \
+		(psProg)->pTriggerTab = malloc(sizeof(UWORD) * ((numTrigs) + 1)); \
 		if ((psProg)->pTriggerTab == NULL) \
 		{ \
 			scr_error("Out of memory"); \
 			ALLOC_ERROR_ACTION; \
 		} \
-		(psProg)->psTriggerData = MALLOC(sizeof(TRIGGER_DATA) * (numTrigs)); \
+		(psProg)->psTriggerData = malloc(sizeof(TRIGGER_DATA) * (numTrigs)); \
 		if ((psProg)->psTriggerData == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -258,13 +257,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 		(psProg)->pTriggerTab = NULL; \
 		(psProg)->psTriggerData = NULL; \
 	} \
-	(psProg)->pEventTab = MALLOC(sizeof(UWORD) * ((numEvnts) + 1)); \
+	(psProg)->pEventTab = malloc(sizeof(UWORD) * ((numEvnts) + 1)); \
 	if ((psProg)->pEventTab == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psProg)->pEventLinks = MALLOC(sizeof(SWORD) * (numEvnts)); \
+	(psProg)->pEventLinks = malloc(sizeof(SWORD) * (numEvnts)); \
 	if ((psProg)->pEventLinks == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -277,47 +276,47 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to allocate a code block */
 #define ALLOC_BLOCK(psBlock, blockSize) \
-	(psBlock) = (CODE_BLOCK *)MALLOC(sizeof(CODE_BLOCK)); \
+	(psBlock) = (CODE_BLOCK *)malloc(sizeof(CODE_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = blockSize
 
 /* Macro to free a code block */
 #define FREE_BLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock))
 
 /* Macro to allocate a parameter block */
 #define ALLOC_PBLOCK(psBlock, codeSize, paramSize) \
-	(psBlock) = (PARAM_BLOCK *)MALLOC(sizeof(PARAM_BLOCK)); \
+	(psBlock) = (PARAM_BLOCK *)malloc(sizeof(PARAM_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(codeSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(codeSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->aParams = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (paramSize)); \
+	(psBlock)->aParams = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (paramSize)); \
 	if ((psBlock)->aParams == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)->pCode); \
-		FREE((psBlock)); \
+		free((psBlock)->pCode); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = (codeSize); \
@@ -325,19 +324,19 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a parameter block */
 #define FREE_PBLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock)->aParams); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock)->aParams); \
+	free((psBlock))
 
 /* Macro to allocate a parameter declaration block */
 #define ALLOC_PARAMDECL(psPDecl, num) \
-	(psPDecl) = (PARAM_DECL *)MALLOC(sizeof(PARAM_DECL)); \
+	(psPDecl) = (PARAM_DECL *)malloc(sizeof(PARAM_DECL)); \
 	if ((psPDecl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psPDecl)->aParams = (INTERP_TYPE *)MALLOC(sizeof(INTERP_TYPE) * (num)); \
+	(psPDecl)->aParams = (INTERP_TYPE *)malloc(sizeof(INTERP_TYPE) * (num)); \
 	if ((psPDecl)->aParams == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -347,24 +346,24 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a parameter declaration block */
 #define FREE_PARAMDECL(psPDecl) \
-	FREE((psPDecl)->aParams); \
-	FREE((psPDecl))
+	free((psPDecl)->aParams); \
+	free((psPDecl))
 
 /* Macro to allocate a conditional block */
 #define ALLOC_CONDBLOCK(psCB, num, blockSize) \
-	(psCB) = (COND_BLOCK *)MALLOC(sizeof(COND_BLOCK)); \
+	(psCB) = (COND_BLOCK *)malloc(sizeof(COND_BLOCK)); \
 	if ((psCB) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->aOffsets = (UDWORD *)MALLOC(sizeof(SDWORD) * (num)); \
+	(psCB)->aOffsets = (UDWORD *)malloc(sizeof(SDWORD) * (num)); \
 	if ((psCB)->aOffsets == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psCB)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psCB)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psCB)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -375,41 +374,41 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free a conditional block */
 #define FREE_CONDBLOCK(psCB) \
-	FREE((psCB)->aOffsets); \
-	FREE((psCB)->pCode); \
-	FREE(psCB)
+	free((psCB)->aOffsets); \
+	free((psCB)->pCode); \
+	free(psCB)
 
 /* Macro to allocate a code block */
 #define ALLOC_USERBLOCK(psBlock, blockSize) \
-	(psBlock) = (USER_BLOCK *)MALLOC(sizeof(USER_BLOCK)); \
+	(psBlock) = (USER_BLOCK *)malloc(sizeof(USER_BLOCK)); \
 	if ((psBlock) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psBlock)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psBlock)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psBlock)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
-		FREE((psBlock)); \
+		free((psBlock)); \
 		ALLOC_ERROR_ACTION; \
 	} \
 	(psBlock)->size = blockSize
 
 /* Macro to free a code block */
 #define FREE_USERBLOCK(psBlock) \
-	FREE((psBlock)->pCode); \
-	FREE((psBlock))
+	free((psBlock)->pCode); \
+	free((psBlock))
 
 /* Macro to allocate an object variable block */
 #define ALLOC_OBJVARBLOCK(psOV, blockSize, psVar) \
-	(psOV) = (OBJVAR_BLOCK *)MALLOC(sizeof(OBJVAR_BLOCK)); \
+	(psOV) = (OBJVAR_BLOCK *)malloc(sizeof(OBJVAR_BLOCK)); \
 	if ((psOV) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psOV)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psOV)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psOV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -420,18 +419,18 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free an object variable block */
 #define FREE_OBJVARBLOCK(psOV) \
-	FREE((psOV)->pCode); \
-	FREE(psOV)
+	free((psOV)->pCode); \
+	free(psOV)
 
 /* Macro to allocate an array variable block */
 #define ALLOC_ARRAYBLOCK(psAV, blockSize, psVar) \
-	(psAV) = (ARRAY_BLOCK *)MALLOC(sizeof(ARRAY_BLOCK)); \
+	(psAV) = (ARRAY_BLOCK *)malloc(sizeof(ARRAY_BLOCK)); \
 	if ((psAV) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
 		ALLOC_ERROR_ACTION; \
 	} \
-	(psAV)->pCode = (UDWORD *)MALLOC(blockSize); \
+	(psAV)->pCode = (UDWORD *)malloc(blockSize); \
 	if ((psAV)->pCode == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -443,12 +442,12 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Macro to free an object variable block */
 #define FREE_ARRAYBLOCK(psAV) \
-	FREE((psAV)->pCode); \
-	FREE(psAV)
+	free((psAV)->pCode); \
+	free(psAV)
 
 /* Allocate a trigger subdecl */
 #define ALLOC_TSUBDECL(psTSub, blockType, blockSize, blockTime) \
-	(psTSub) = MALLOC(sizeof(TRIGGER_DECL)); \
+	(psTSub) = malloc(sizeof(TRIGGER_DECL)); \
 	if ((psTSub) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -458,7 +457,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	(psTSub)->time = (blockTime); \
 	if ((blockSize) > 0) \
 	{ \
-		(psTSub)->pCode = MALLOC(blockSize); \
+		(psTSub)->pCode = malloc(blockSize); \
 		if ((psTSub)->pCode == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -476,13 +475,13 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 #define FREE_TSUBDECL(psTSub) \
 	if ((psTSub)->pCode) \
 	{ \
-		FREE((psTSub)->pCode); \
+		free((psTSub)->pCode); \
 	} \
-	FREE(psTSub)
+	free(psTSub)
 
 /* Allocate a variable declaration block */
 #define ALLOC_VARDECL(psDcl) \
-	(psDcl)=MALLOC(sizeof(VAR_DECL)); \
+	(psDcl)=malloc(sizeof(VAR_DECL)); \
 	if ((psDcl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -491,11 +490,11 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Free a variable declaration block */
 #define FREE_VARDECL(psDcl) \
-	FREE(psDcl)
+	free(psDcl)
 
 /* Allocate a variable declaration block */
 #define ALLOC_VARIDENTDECL(psDcl, ident, dim) \
-	(psDcl)=MALLOC(sizeof(VAR_IDENT_DECL)); \
+	(psDcl)=malloc(sizeof(VAR_IDENT_DECL)); \
 	if ((psDcl) == NULL) \
 	{ \
 		scr_error("Out of memory"); \
@@ -503,7 +502,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 	} \
 	if ((ident) != NULL) \
 	{ \
-		(psDcl)->pIdent=MALLOC(strlen(ident)+1); \
+		(psDcl)->pIdent=malloc(strlen(ident)+1); \
 		if ((psDcl)->pIdent == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -519,7 +518,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 
 /* Free a variable declaration block */
 #define FREE_VARIDENTDECL(psDcl) \
-	FREE(psDcl)
+	free(psDcl)
 
 /****************************************************************************************
  *
@@ -612,7 +611,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 #define ALLOC_DEBUG(psBlock, num) \
 	if (genDebugInfo) \
 	{ \
-		(psBlock)->psDebug = (SCRIPT_DEBUG *)MALLOC(sizeof(SCRIPT_DEBUG) * (num)); \
+		(psBlock)->psDebug = (SCRIPT_DEBUG *)malloc(sizeof(SCRIPT_DEBUG) * (num)); \
 		if ((psBlock)->psDebug == NULL) \
 		{ \
 			scr_error("Out of memory"); \
@@ -630,7 +629,7 @@ CALLBACK_SYMBOL* asScrCallbackTab;
 /* Macro to free debugging info */
 #define FREE_DEBUG(psBlock) \
 	if (genDebugInfo) \
-		FREE((psBlock)->psDebug)
+		free((psBlock)->psDebug)
 
 /* Macro to copy the debugging information from one block to another */
 #define PUT_DEBUG(psFinal, psBlock) \
@@ -678,7 +677,7 @@ static UDWORD _baseOffset;
 #define DEBUG_LABEL(psBlock, offset, pString) \
 	if (genDebugInfo) \
 	{ \
-		(psBlock)->psDebug[offset].pLabel = MALLOC(strlen(pString)+1); \
+		(psBlock)->psDebug[offset].pLabel = malloc(strlen(pString)+1); \
 		if (!(psBlock)->psDebug[offset].pLabel) \
 		{ \
 			scr_error("Out of memory"); \
@@ -710,27 +709,17 @@ static UDWORD _baseOffset;
 /* Generate the code for a function call, checking the parameter
  * types match.
  */
-CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol,		// The function being called
-                              PARAM_BLOCK* psPBlock,		// The functions parameters
-                              BOOL expContext,		// Whether the function is being
-                              // called in an expression context
-                              CODE_BLOCK** ppsCBlock)	// The generated code block
+CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol, PARAM_BLOCK* psPBlock, const BOOL expContext, CODE_BLOCK** ppsCBlock)
 {
-  UDWORD size, i, *ip;
   BOOL typeError = FALSE;
   STRING aErrorString[255];
 
   ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
-  ASSERT_TEXT(PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeFunction: Invalid param block pointer");
-  ASSERT_TEXT((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
-              "scriptCodeFunction: Invalid parameter code pointer");
   ASSERT_TEXT(ppsCBlock != NULL, "scriptCodeFunction: Invalid generated code block pointer");
 
   /* Check the parameter types match what the function needs */
-  for (i = 0; (i < psFSymbol->numParams) && (i < psPBlock->numParams); i++)
+  for (UDWORD i = 0; i < psFSymbol->numParams && i < psPBlock->numParams; i++)
   {
-    /*		if (psFSymbol->aParams[i] != VAL_VOID &&
-          psFSymbol->aParams[i] != psPBlock->aParams[i])*/
     if (!interpCheckEquiv(psFSymbol->aParams[i], psPBlock->aParams[i]))
     {
       sprintf(aErrorString, "Type mismatch for paramter %d", i);
@@ -755,12 +744,12 @@ CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol,		// The function bei
     return CE_PARSE;
   }
 
-  size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
-  if (!expContext && (psFSymbol->type != VAL_VOID))
+  UDWORD size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
+  if (!expContext && psFSymbol->type != VAL_VOID)
     size += sizeof(OPCODE);
 
   ALLOC_BLOCK(*ppsCBlock, size);
-  ip = (*ppsCBlock)->pCode;
+  UDWORD* ip = (*ppsCBlock)->pCode;
   (*ppsCBlock)->type = psFSymbol->type;
 
   /* Copy in the code for the parameters */
@@ -781,7 +770,7 @@ CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol,		// The function bei
     PUT_FUNC(ip, psFSymbol->pFunc);
   }
 
-  if (!expContext && (psFSymbol->type != VAL_VOID))
+  if (!expContext && psFSymbol->type != VAL_VOID)
   {
     /* Clear the return value from the stack */
     PUT_OPCODE(ip, OP_POP);
@@ -793,22 +782,18 @@ CODE_ERROR scriptCodeFunction(const FUNC_SYMBOL* psFSymbol,		// The function bei
 /* Generate the code for a parameter callback, checking the parameter
  * types match.
  */
-CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback being called
+CODE_ERROR scriptCodeCallbackParams(const CALLBACK_SYMBOL* psCBSymbol,	// The callback being called
                                     PARAM_BLOCK* psPBlock,		// The callbacks parameters
                                     TRIGGER_DECL** ppsTDecl)		// The generated code block
 {
-  UDWORD size, i, *ip;
   BOOL typeError = FALSE;
   STRING aErrorString[255];
 
-  ASSERT_TEXT(PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeCallbackParams: Invalid param block pointer");
-  ASSERT_TEXT((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size),
-              "scriptCodeCallbackParams: Invalid parameter code pointer");
   ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
   ASSERT_TEXT(psCBSymbol->pFunc != NULL, "scriptCodeCallbackParams: Expected function pointer for callback symbol");
 
   /* Check the parameter types match what the function needs */
-  for (i = 0; (i < psCBSymbol->numParams) && (i < psPBlock->numParams); i++)
+  for (UDWORD i = 0; i < psCBSymbol->numParams && i < psPBlock->numParams; i++)
   {
     if (!interpCheckEquiv(psCBSymbol->aParams[i], psPBlock->aParams[i]))
     {
@@ -825,7 +810,7 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
     *ppsTDecl = NULL;
     return CE_PARSE;
   }
-  else if (psCBSymbol->numParams != psPBlock->numParams)
+  if (psCBSymbol->numParams != psPBlock->numParams)
   {
     sprintf(aErrorString, "Expected %d parameters", psCBSymbol->numParams);
     scr_error(aErrorString);
@@ -840,10 +825,10 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
     return CE_PARSE;
   }
 
-  size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
+  UDWORD size = psPBlock->size + sizeof(OPCODE) + sizeof(SCRIPT_FUNC);
 
   ALLOC_TSUBDECL(*ppsTDecl, psCBSymbol->type, size, 0);
-  ip = (*ppsTDecl)->pCode;
+  UDWORD* ip = (*ppsTDecl)->pCode;
 
   /* Copy in the code for the parameters */
   PUT_BLOCK(ip, psPBlock);
@@ -862,14 +847,10 @@ CODE_ERROR scriptCodeAssignment(const VAR_SYMBOL* psVariable,	// The variable to
                                 // assign
                                 CODE_BLOCK** ppsBlock)		// Generated code
 {
-  SDWORD size;
-
   ASSERT_TEXT(psVariable != NULL, "scriptCodeAssignment: Invalid variable symbol pointer");
-  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeAssignment: Invalid value code block pointer");
-  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeAssignment: Invalid value code pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeAssignment: Invalid generated code block pointer");
 
-  size = psValue->size + sizeof(OPCODE);
+  SDWORD size = psValue->size + sizeof(OPCODE);
   if (psVariable->storage == ST_EXTERN)
   {
     // Check there is a set function
@@ -915,11 +896,7 @@ CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to a
                                    // assign
                                    CODE_BLOCK** ppsBlock)	// Generated code
 {
-  ASSERT_TEXT(PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
-  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
   ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
-  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer");
-  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check there is an access function for the variable
@@ -941,7 +918,7 @@ CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to a
 
   /* Code to get the value from the stack into the variable */
   PUT_PKOPCODE(ip, OP_VARCALL, psVariable->psObjVar->index);
-  PUT_VARFUNC(ip, (psVariable->psObjVar->set));
+  PUT_VARFUNC(ip, psVariable->psObjVar->set);
 
   /* Free the variable block */
   FREE_OBJVARBLOCK(psVariable);
@@ -953,8 +930,6 @@ CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to a
 CODE_ERROR scriptCodeObjGet(OBJVAR_BLOCK* psVariable,// The variable to get from
                             CODE_BLOCK** ppsBlock)	// Generated code
 {
-  ASSERT_TEXT(PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
-  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
   ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
@@ -991,11 +966,7 @@ CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK* psVariable,// The variable to 
   //	SDWORD		elementDWords, i;
   //	UBYTE		*pElement;
 
-  ASSERT_TEXT(PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
-  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
   ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
-  ASSERT_TEXT(PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer");
-  ASSERT_TEXT(PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check this is an array
@@ -1045,8 +1016,6 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
   //	SDWORD		elementDWords, i;
   //	UBYTE		*pElement;
 
-  ASSERT_TEXT(PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer");
-  ASSERT_TEXT(PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer");
   ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
@@ -1091,10 +1060,6 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
 CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate conditional code
                                  CODE_BLOCK** ppsBlock)		// The final conditional code
 {
-  UDWORD i;
-
-  ASSERT_TEXT(PTRVALID(psCondBlock, sizeof(CODE_BLOCK)), "scriptCodeConditional: Invalid conditional code block pointer");
-  ASSERT_TEXT(PTRVALID(psCondBlock->pCode, psCondBlock->size), "scriptCodeConditional: Invalid conditional code pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConditional: Invalid generated code block pointer");
 
   /* Allocate the final block */
@@ -1109,11 +1074,11 @@ CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate co
   PUT_DEBUG(*ppsBlock, psCondBlock);
 
   /* Now set the offsets of jumps in the conditional to the correct value */
-  for (i = 0; i < psCondBlock->numOffsets; i++)
+  for (UDWORD i = 0; i < psCondBlock->numOffsets; i++)
   {
     ip = (*ppsBlock)->pCode + psCondBlock->aOffsets[i];
-    *ip = ((*ppsBlock)->size / sizeof(UDWORD)) - (ip - (*ppsBlock)->pCode);
-    *ip = (OP_JUMP << OPCODE_SHIFT) | ((*ip) & OPCODE_DATAMASK);
+    *ip = (*ppsBlock)->size / sizeof(UDWORD) - (ip - (*ppsBlock)->pCode);
+    *ip = OP_JUMP << OPCODE_SHIFT | *ip & OPCODE_DATAMASK;
   }
 
   /* Free the original code */
@@ -1125,11 +1090,9 @@ CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate co
 
 /* Generate code for function parameters */
 CODE_ERROR scriptCodeParameter(CODE_BLOCK* psParam,		// Code for the parameter
-                               INTERP_TYPE type,			// Parameter type
+                               const INTERP_TYPE type,			// Parameter type
                                PARAM_BLOCK** ppsBlock)		// Generated code
 {
-  ASSERT_TEXT(PTRVALID(psParam, sizeof(CODE_BLOCK)), "scriptCodeParameter: Invalid parameter code block pointer");
-  ASSERT_TEXT(PTRVALID(psParam->pCode, psParam->size), "scriptCodeParameter: Invalid parameter code pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeParameter: Invalid generated code block pointer");
 
   ALLOC_PBLOCK(*ppsBlock, psParam->size, 1);
@@ -1175,8 +1138,6 @@ CODE_ERROR scriptCodeObjectVariable(CODE_BLOCK* psObjCode,	// Code for the objec
                                     VAR_SYMBOL* psVar,		// The object variable symbol
                                     OBJVAR_BLOCK** ppsBlock) // Generated code
 {
-  ASSERT_TEXT(PTRVALID(psObjCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer");
-  ASSERT_TEXT(PTRVALID(psObjCode->pCode, psObjCode->size), "scriptCodeObjectVariable: Invalid object code pointer");
   ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
@@ -1205,8 +1166,6 @@ CODE_ERROR scriptCodeArrayVariable(ARRAY_BLOCK* psArrayCode,	// Code for the arr
                                    VAR_SYMBOL* psVar,			// The array variable symbol
                                    ARRAY_BLOCK** ppsBlock)		// Generated code
 {
-  ASSERT_TEXT(PTRVALID(psArrayCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer");
-  ASSERT_TEXT(PTRVALID(psArrayCode->pCode, psArrayCode->size), "scriptCodeObjectVariable: Invalid object code pointer");
   ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
   ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
@@ -4317,8 +4276,8 @@ static void scriptResetTables(void)
   for (psCurr = psGlobalVars; psCurr != NULL; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE(psCurr->pIdent);
-    FREE(psCurr);
+    free(psCurr->pIdent);
+    free(psCurr);
   }
   psGlobalVars = NULL;
 
@@ -4326,8 +4285,8 @@ static void scriptResetTables(void)
   for (psCurr = psGlobalArrays; psCurr != NULL; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE(psCurr->pIdent);
-    FREE(psCurr);
+    free(psCurr->pIdent);
+    free(psCurr);
   }
   psGlobalArrays = NULL;
 
@@ -4336,11 +4295,11 @@ static void scriptResetTables(void)
   {
     psTNext = psTCurr->psNext;
     if (psTCurr->psDebug)
-      FREE(psTCurr->psDebug);
+      free(psTCurr->psDebug);
     if (psTCurr->pCode)
-      FREE(psTCurr->pCode);
-    FREE(psTCurr->pIdent);
-    FREE(psTCurr);
+      free(psTCurr->pCode);
+    free(psTCurr->pIdent);
+    free(psTCurr);
   }
   psTriggers = NULL;
   numTriggers = 0;
@@ -4350,10 +4309,10 @@ static void scriptResetTables(void)
   {
     psENext = psECurr->psNext;
     if (psECurr->psDebug)
-      FREE(psECurr->psDebug);
-    FREE(psECurr->pIdent);
-    FREE(psECurr->pCode);
-    FREE(psECurr);
+      free(psECurr->psDebug);
+    free(psECurr->pIdent);
+    free(psECurr->pCode);
+    free(psECurr);
   }
   psEvents = NULL;
   numEvents = 0;
@@ -4363,9 +4322,9 @@ static void scriptResetTables(void)
   {
     psFNext = psFCurr->psNext;
     FREE_DEBUG(psFCurr);
-    FREE(psFCurr->pIdent);
-    FREE(psFCurr->pCode);
-    FREE(psFCurr);
+    free(psFCurr->pIdent);
+    free(psFCurr->pCode);
+    free(psFCurr);
   }
   psFunctions = NULL;
 }
@@ -4439,8 +4398,8 @@ void scriptClearLocalVariables(void)
   for (VAR_SYMBOL* psCurr = psLocalVars; psCurr != NULL; psCurr = psNext)
   {
     psNext = psCurr->psNext;
-    FREE(psCurr->pIdent);
-    FREE(psCurr);
+    free(psCurr->pIdent);
+    free(psCurr);
   }
 }
 
@@ -4454,13 +4413,13 @@ BOOL scriptAddVariable(const VAR_DECL* psStorage, const VAR_IDENT_DECL* psVarIde
   //, size;
 
   /* Allocate the memory for the symbol structure */
-  VAR_SYMBOL* psNew = (VAR_SYMBOL*)MALLOC(sizeof(VAR_SYMBOL));
+  VAR_SYMBOL* psNew = malloc(sizeof(VAR_SYMBOL));
   if (psNew == NULL)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psNew->pIdent = psVarIdent->pIdent; //(STRING *)MALLOC(strlen(pIdent) + 1);
+  psNew->pIdent = psVarIdent->pIdent; //(STRING *)malloc(strlen(pIdent) + 1);
   /*	if (psNew->pIdent == NULL)
     {
       scr_error("Out of memory");
@@ -4570,16 +4529,16 @@ BOOL scriptLookUpVariable(const STRING* pIdent, VAR_SYMBOL** ppsSym)
 }
 
 /* Add a new trigger symbol */
-BOOL scriptAddTrigger(const STRING* pIdent, TRIGGER_DECL* psDecl, const UDWORD line)
+BOOL scriptAddTrigger(const STRING* pIdent, const TRIGGER_DECL* psDecl, const UDWORD line)
 {
   // Allocate the trigger
-  TRIGGER_SYMBOL* psTrigger = MALLOC(sizeof(TRIGGER_SYMBOL));
+  TRIGGER_SYMBOL* psTrigger = malloc(sizeof(TRIGGER_SYMBOL));
   if (!psTrigger)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psTrigger->pIdent = MALLOC(strlen(pIdent) + 1);
+  psTrigger->pIdent = malloc(strlen(pIdent) + 1);
   if (!psTrigger->pIdent)
   {
     scr_error("Out of memory");
@@ -4588,7 +4547,7 @@ BOOL scriptAddTrigger(const STRING* pIdent, TRIGGER_DECL* psDecl, const UDWORD l
   strcpy(psTrigger->pIdent, pIdent);
   if (psDecl->size > 0)
   {
-    psTrigger->pCode = MALLOC(psDecl->size);
+    psTrigger->pCode = malloc(psDecl->size);
     if (!psTrigger->pCode)
     {
       scr_error("Out of memory");
@@ -4607,7 +4566,7 @@ BOOL scriptAddTrigger(const STRING* pIdent, TRIGGER_DECL* psDecl, const UDWORD l
   // Add debug info
   if (genDebugInfo)
   {
-    psTrigger->psDebug = MALLOC(sizeof(SCRIPT_DEBUG));
+    psTrigger->psDebug = malloc(sizeof(SCRIPT_DEBUG));
     psTrigger->psDebug[0].offset = 0;
     psTrigger->psDebug[0].line = line;
     psTrigger->debugEntries = 1;
@@ -4666,13 +4625,13 @@ BOOL scriptLookUpCallback(const STRING* pIdent, CALLBACK_SYMBOL** ppsCallback)
 BOOL scriptDeclareEvent(const STRING* pIdent, EVENT_SYMBOL** ppsEvent)
 {
   // Allocate the event
-  EVENT_SYMBOL* psEvent = MALLOC(sizeof(EVENT_SYMBOL));
+  EVENT_SYMBOL* psEvent = malloc(sizeof(EVENT_SYMBOL));
   if (!psEvent)
   {
     scr_error("Out of memory");
     return FALSE;
   }
-  psEvent->pIdent = MALLOC(strlen(pIdent) + 1);
+  psEvent->pIdent = malloc(strlen(pIdent) + 1);
   if (!psEvent->pIdent)
   {
     scr_error("Out of memory");
@@ -4701,10 +4660,10 @@ BOOL scriptDeclareEvent(const STRING* pIdent, EVENT_SYMBOL** ppsEvent)
 }
 
 // Add the code to a defined event
-BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, const SDWORD trigger)
+BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, const CODE_BLOCK* psCode, const SDWORD trigger)
 {
   // Store the event code
-  psEvent->pCode = MALLOC(psCode->size);
+  psEvent->pCode = malloc(psCode->size);
   if (!psEvent->pCode)
   {
     scr_error("Out of memory");
@@ -4717,7 +4676,7 @@ BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, const SDWORD t
   // Add debug info
   if (genDebugInfo)
   {
-    psEvent->psDebug = MALLOC(sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
+    psEvent->psDebug = malloc(sizeof(SCRIPT_DEBUG) * psCode->debugEntries);
     if (!psEvent->psDebug)
     {
       scr_error("Out of memory");
@@ -4846,119 +4805,13 @@ void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab)
   asScrCallbackTab = psCallTab;
 }
 
-#ifdef YACC_WINDOWS
-
-/*
- * the following is the scr_parse() function that will be
- * callable by a windows type program. It in turn will
- * load all needed resources, obtain pointers to these
- * resources, and call a statically defined function
- * win_yyparse(), which is the original scr_parse() fn
- * When win_yyparse() is complete, it will return a
- * value to the new scr_parse(), where it will be stored
- * away temporarily, all resources will be freed, and
- * that return value will be given back to the caller
- * scr_parse(), as expected.
- */
-
-static int win_yyparse();			/* prototype */
-
-scr_parse() 
-{
-	int wReturnValue;
-	HANDLE hRes_table;		/* handle of resource after loading */
-	short far *old_yydef;		/* the following are used for saving */
-	short far *old_yyex;		/* the current pointers */
-	short far *old_yyact;
-	short far *old_yypact;
-	short far *old_yygo;
-	short far *old_yypgo;
-	short far *old_yyrlen;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL");
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (1);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the parser
-	 * (also, save the current pointer values first)
-	 */
-
-	old_yydef = yydef;
-	old_yyex = yyex;
-	old_yyact = yyact;
-	old_yypact = yypact;
-	old_yygo = yygo;
-	old_yypgo = yypgo;
-	old_yyrlen = yyrlen;
-
-	yydef = (short far *)LockResource (hRes_table);
-	yyex = (short far *)(yydef + Sizeof_yydef);
-	yyact = (short far *)(yyex + Sizeof_yyex);
-	yypact = (short far *)(yyact + Sizeof_yyact);
-	yygo = (short far *)(yypact + Sizeof_yypact);
-	yypgo = (short far *)(yygo + Sizeof_yygo);
-	yyrlen = (short far *)(yypgo + Sizeof_yypgo);
-
-	/*
-	 * call the official scr_parse() function
-	 */
-
-	wReturnValue = win_yyparse();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previous pointer values
-	 */
-
-	yydef = old_yydef;
-	yyex = old_yyex;
-	yyact = old_yyact;
-	yypact = old_yypact;
-	yygo = old_yygo;
-	yypgo = old_yypgo;
-	yyrlen = old_yyrlen;
-
-	return (wReturnValue);
-}	/* end scr_parse */
-
-static int win_yyparse() 
-
-#else /* YACC_WINDOWS */
-
 /*
  * we are not compiling a windows resource
  * based parser, so call scr_parse() the old
  * standard way.
  */
 
-scr_parse()
-
-#endif /* YACC_WINDOWS */
+int scr_parse()
 
 {
 #ifdef YACC_WINDOWS
@@ -5287,7 +5140,7 @@ yyEncore:
         // Store the event offset
         psFinalProg->pEventTab[i] = (UWORD)(ip - psFinalProg->pCode);
         // Store the trigger link
-        psFinalProg->pEventLinks[i] = (SWORD)(psEvent->trigger);
+        psFinalProg->pEventLinks[i] = (SWORD)psEvent->trigger;
         // Store the label
         DEBUG_LABEL(psFinalProg, psFinalProg->debugEntries, psEvent->pIdent);
         // Store debug info
@@ -5304,7 +5157,7 @@ yyEncore:
       {
         if (numVars > 0)
         {
-          psFinalProg->psVarDebug = MALLOC(sizeof(VAR_DEBUG) * numVars);
+          psFinalProg->psVarDebug = malloc(sizeof(VAR_DEBUG) * numVars);
           if (psFinalProg->psVarDebug == NULL)
           {
             scr_error("Out of memory");
@@ -5315,7 +5168,7 @@ yyEncore:
           psFinalProg->psVarDebug = NULL;
         if (numArrays > 0)
         {
-          psFinalProg->psArrayDebug = MALLOC(sizeof(ARRAY_DEBUG) * numArrays);
+          psFinalProg->psArrayDebug = malloc(sizeof(ARRAY_DEBUG) * numArrays);
           if (psFinalProg->psArrayDebug == NULL)
           {
             scr_error("Out of memory");
@@ -5338,7 +5191,7 @@ yyEncore:
 
         if (genDebugInfo)
         {
-          psFinalProg->psVarDebug[i].pIdent = MALLOC(strlen(psCurr->pIdent) + 1);
+          psFinalProg->psVarDebug[i].pIdent = malloc(strlen(psCurr->pIdent) + 1);
           if (psFinalProg->psVarDebug[i].pIdent == NULL)
           {
             scr_error("Out of memory");
@@ -5361,7 +5214,7 @@ yyEncore:
 
         if (genDebugInfo)
         {
-          psFinalProg->psArrayDebug[i].pIdent = MALLOC(strlen(psCurr->pIdent) + 1);
+          psFinalProg->psArrayDebug[i].pIdent = malloc(strlen(psCurr->pIdent) + 1);
           if (psFinalProg->psArrayDebug[i].pIdent == NULL)
           {
             scr_error("Out of memory");
@@ -5500,7 +5353,7 @@ yyEncore:
     case YYr17:
     {	/* variable_ident :  IDENT array_sub_decl_list */
 
-      yypvt[0].videcl->pIdent = MALLOC(strlen(yypvt[-1].sval) + 1);
+      yypvt[0].videcl->pIdent = malloc(strlen(yypvt[-1].sval) + 1);
       if (yypvt[0].videcl->pIdent == NULL)
       {
         scr_error("Out of memory");
@@ -6262,7 +6115,7 @@ yyEncore:
       PUT_BLOCK(ip, yypvt[-5].cblock);
       FREE_BLOCK(yypvt[-5].cblock);
 
-      PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
+      PUT_PKOPCODE(ip, OP_JUMPFALSE, yypvt[-1].cblock->size / sizeof(UDWORD) + 2);
 
       if (genDebugInfo)
       {
@@ -6303,7 +6156,7 @@ yyEncore:
       PUT_BLOCK(ip, yypvt[-5].cblock);
       FREE_BLOCK(yypvt[-5].cblock);
 
-      PUT_PKOPCODE(ip, OP_JUMPFALSE, (yypvt[-1].cblock->size / sizeof(UDWORD)) + 2);
+      PUT_PKOPCODE(ip, OP_JUMPFALSE, yypvt[-1].cblock->size / sizeof(UDWORD) + 2);
 
       if (genDebugInfo)
       {

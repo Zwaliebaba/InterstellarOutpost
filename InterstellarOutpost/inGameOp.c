@@ -397,7 +397,7 @@ static BOOL _intAddInGameOptions(void)
   sFormInit.height = INTINGAMEOP_H;
 
 #ifdef _WIN32
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial) {}
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial) {}
   else
     sFormInit.height = INTINGAMEOP_HS;
 #endif
@@ -416,7 +416,7 @@ static BOOL _intAddInGameOptions(void)
 #if 0
 	addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_3_Y,STR_GAME_QUIT,OPALIGN);
 #else
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial)
     addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_5_Y, STR_GAME_QUIT,OPALIGN);
   else
     addIGTextButton(INTINGAMEOP_QUIT,INTINGAMEOP_3_Y, STR_GAME_QUIT,OPALIGN);
@@ -435,7 +435,7 @@ static BOOL _intAddInGameOptions(void)
   addIGTextButton(INTINGAMEOP_OPTIONS,INTINGAMEOP_2_Y, STR_FE_OPTIONS,OPALIGN);
 
 #ifdef _WIN32
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
+  if ((!bMultiPlayer || NetPlay.bComms == 0) && !bInTutorial)
   {		// add 'load'
     addIGTextButton(INTINGAMEOP_LOAD,INTINGAMEOP_3_Y, STR_MISC_LOADGAME,OPALIGN);
     // add 'save'

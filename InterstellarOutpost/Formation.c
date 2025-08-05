@@ -53,8 +53,8 @@ FORMATION* psFormationList;
 
 SDWORD formationObjRadius(BASE_OBJECT* psObj);
 
-// Initialise the formation system
-BOOL formationInitialise(void)
+// Initialize the formation system
+BOOL formationInitialize(void)
 {
   if (!HEAP_CREATE(&psFHeap, sizeof(FORMATION), F_HEAPINIT, F_HEAPEXT))
     return FALSE;
@@ -216,8 +216,7 @@ void formationJoin(FORMATION* psFormation, BASE_OBJECT* psObj)
 
   UNUSEDPARAMETER(psObj);
 
-  ASSERT_TEXT(PTRVALID(psFormation, sizeof(FORMATION)), "formationJoin: invalid formation");
-
+  
   DBP0("formationJoin: %p, obj %d\n", psFormation, psObj->id);
 
   psFormation->refCount += 1;
@@ -242,8 +241,7 @@ void formationLeave(FORMATION* psFormation, BASE_OBJECT* psObj)
   F_MEMBER* asMembers;
   FORMATION *psCurr, *psPrev;
 
-  ASSERT_TEXT(PTRVALID(psFormation, sizeof(FORMATION)), "formationLeave: invalid formation");
-  ASSERT_TEXT(psFormation->refCount > 0, "formationLeave: refcount is zero");
+    ASSERT_TEXT(psFormation->refCount > 0, "formationLeave: refcount is zero");
 
   DBP0("formationLeave: %p, obj %d\n", psFormation, psObj->id);
 
@@ -415,7 +413,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
     SDWORD ydiff = y - (SDWORD)psObj->y;
     SDWORD dist = xdiff * xdiff + ydiff * ydiff;
     //		dist += psFormation->rankDist*psFormation->rankDist * rank*rank;
-    if (((dist < objDist) && (rank == chosenRank)) || (rank < chosenRank))
+    if ((dist < objDist && rank == chosenRank) || rank < chosenRank)
     //		if (dist < objDist)
     {
       // this gap is nearer
@@ -532,8 +530,7 @@ BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDW
   SDWORD member, x, y;
   F_MEMBER* asMembers;
 
-  ASSERT_TEXT(PTRVALID(psFormation, sizeof(FORMATION)), "formationGetPos: invalid formation pointer");
-
+  
   /*	if (psFormation->refCount == 1)
     {
       // nothing else in the formation so don't do anything

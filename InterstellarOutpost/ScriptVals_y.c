@@ -120,7 +120,7 @@ BOOL scrvCheckArrayIndex(const SDWORD base, const ARRAY_INDEXES* psIndexes, UDWO
 
   for (i = 0; i < psCurrScript->psArrayInfo[base].dimensions; i++)
   {
-    if ((psIndexes->elements[i] < 0) || (psIndexes->elements[i] >= psCurrScript->psArrayInfo[base].elements[i]))
+    if (psIndexes->elements[i] < 0 || psIndexes->elements[i] >= psCurrScript->psArrayInfo[base].elements[i])
     {
       scrv_error("Invalid index for dimension %d", i);
       return FALSE;

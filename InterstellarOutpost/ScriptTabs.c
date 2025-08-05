@@ -361,7 +361,7 @@ VAR_SYMBOL asExternTable[] = {
   {"trackTransporter", VAL_BOOL, ST_EXTERN, 0, EXTID_TRACKTRANSPORTER, scrGenExternGet, NULL},
   {"mapWidth", VAL_INT, ST_EXTERN, 0, EXTID_MAPWIDTH, scrGenExternGet, NULL},
   {"mapHeight", VAL_INT, ST_EXTERN, 0, EXTID_MAPHEIGHT, scrGenExternGet, NULL},
-  {"gameInitialised", VAL_BOOL, ST_EXTERN, 0, EXTID_GAMEINIT, scrGenExternGet, NULL},
+  {"gameInitialized", VAL_BOOL, ST_EXTERN, 0, EXTID_GAMEINIT, scrGenExternGet, NULL},
   {"selectedPlayer", VAL_INT, ST_EXTERN, 0, EXTID_SELECTEDPLAYER, scrGenExternGet, NULL},
   {"gameTime", VAL_INT, ST_EXTERN, 0, EXTID_GAMETIME, scrGenExternGet, NULL},
   {"gameLevel", VAL_INT, ST_EXTERN, 0, EXTID_GAMELEVEL, scrGenExternGet, scrGenExternSet},
@@ -843,8 +843,8 @@ TYPE_EQUIV asEquivTable[] = {
   {0, 0}
 };
 
-// Initialise the script system
-BOOL scrTabInitialise(void)
+// Initialize the script system
+BOOL scrTabInitialize(void)
 {
   EVENT_INIT sInit;
 
@@ -854,13 +854,13 @@ BOOL scrTabInitialise(void)
   sInit.trigExt = 5;
   sInit.contInit = 50;
   sInit.contExt = 5;
-  if (!scriptInitialise(&sInit))
+  if (!scriptInitialize(&sInit))
     return FALSE;
 
   if (!eventInitValueFuncs(ST_MAXTYPE))
     return FALSE;
 
-  scrvInitialise();
+  scrvInitialize();
 #ifndef NOSCRIPT
 
   // Set the constant table

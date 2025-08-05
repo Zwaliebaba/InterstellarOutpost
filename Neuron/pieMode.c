@@ -25,7 +25,7 @@ void pie_SetDitherStatus(const BOOL val) { bDither = val; }
 
 BOOL pie_CheckForDX6(void) { return true; }
 
-BOOL pie_Initialise(const SDWORD mode)
+BOOL pie_Initialize(const SDWORD mode)
 {
   BOOL r = 0;//result
 
@@ -79,7 +79,7 @@ BOOL pie_Initialise(const SDWORD mode)
   else
   {
     iV_ShutDown();
-    Fatal("Initialise videomode failed");
+    Fatal("Initialize videomode failed");
     return FALSE;
   }
   return TRUE;

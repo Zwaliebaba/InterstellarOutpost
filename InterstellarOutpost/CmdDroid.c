@@ -19,7 +19,7 @@ DROID* apsCmdDesignator[MAX_PLAYERS];
 // whether experience should be boosted due to a multi game
 BOOL bMultiExpBoost = FALSE;
 
-// Initialise the command droids
+// Initialize the command droids
 BOOL cmdDroidInit(void)
 {
   memset(apsCmdDesignator, 0, sizeof(DROID*) * MAX_PLAYERS);
@@ -156,9 +156,8 @@ void cmdDroidUpdateKills(DROID* psKiller)
 {
   DROID* psCommander;
 
-  ASSERT_TEXT(PTRVALID(psKiller, sizeof(DROID)), "cmdUnitUpdateKills: invalid Unit pointer");
-
-  if ((psKiller->psGroup != NULL) && (psKiller->psGroup->type == GT_COMMAND))
+  
+  if (psKiller->psGroup != NULL && psKiller->psGroup->type == GT_COMMAND)
   {
     psCommander = psKiller->psGroup->psCommander;
     psCommander->numKills += 1;
@@ -170,9 +169,8 @@ SDWORD cmdGetCommanderLevel(DROID* psDroid)
 {
   DROID* psCommander;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "cmdGetCommanderLevel: invalid droid pointer");
-
-  if ((psDroid->psGroup != NULL) && (psDroid->psGroup->type == GT_COMMAND))
+  
+  if (psDroid->psGroup != NULL && psDroid->psGroup->type == GT_COMMAND)
   {
     psCommander = psDroid->psGroup->psCommander;
 
@@ -187,7 +185,7 @@ void cmdSelectSubDroids(const DROID* psDroid)
 {
   for (DROID* psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
   {
-    if ((psCurr->psGroup != NULL) && (psCurr->psGroup->type == GT_COMMAND))
+    if (psCurr->psGroup != NULL && psCurr->psGroup->type == GT_COMMAND)
     {
       if (psCurr->psGroup->psCommander == psDroid)
       {
@@ -200,8 +198,8 @@ void cmdSelectSubDroids(const DROID* psDroid)
 // set the number of command droids for a player
 void cmdDroidSetAvailable(const SDWORD player, const SDWORD num)
 {
-  ASSERT_TEXT((player >= 0) && (player < MAX_PLAYERS), "cmdUnitSetAvailable: invalid player number");
-  ASSERT_TEXT((num > 0) && (num < MAX_CMDDROIDS), "cmdUnitSetAvailable: invalid player number");
+  ASSERT_TEXT(player >= 0 && (player < MAX_PLAYERS), "cmdUnitSetAvailable: invalid player number");
+  ASSERT_TEXT(num > 0 && (num < MAX_CMDDROIDS), "cmdUnitSetAvailable: invalid player number");
 
   UNUSEDPARAMETER(player);
   UNUSEDPARAMETER(num);

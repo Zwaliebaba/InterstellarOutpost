@@ -24,15 +24,12 @@
     <ClCompile Include="audio.c" />
     <ClCompile Include="Bar.c" />
     <ClCompile Include="BitImage.c" />
-    <ClCompile Include="Block.c" />
     <ClCompile Include="bspimd.c" />
-    <ClCompile Include="Bug.c" />
     <ClCompile Include="Button.c" />
     <ClCompile Include="CodePrint.c" />
     <ClCompile Include="d3dmode.c" />
     <ClCompile Include="d3drender.c" />
     <ClCompile Include="Dderror.c" />
-    <ClCompile Include="Debug.c" />
     <ClCompile Include="dx6TexMan.c" />
     <ClCompile Include="DXInput.c" />
     <ClCompile Include="EditBox.c" />
@@ -53,9 +50,7 @@
     <ClCompile Include="Interp.c" />
     <ClCompile Include="Ivi.c" />
     <ClCompile Include="Label.c" />
-    <ClCompile Include="Mem.c" />
     <ClCompile Include="mixer.c" />
-    <ClCompile Include="Mono.c" />
     <ClCompile Include="multiWDG.c" />
     <ClCompile Include="netAudio.c" />
     <ClCompile Include="netcrypt.c" />
@@ -117,7 +112,6 @@
     <ClInclude Include="audio.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BitImage.h" />
-    <ClInclude Include="Block.h" />
     <ClInclude Include="bspfunc.h" />
     <ClInclude Include="bspimd.h" />
     <ClInclude Include="bug.h" />
@@ -155,10 +149,8 @@
     <ClInclude Include="Label.h" />
     <ClInclude Include="ListMacs.h" />
     <ClInclude Include="maxpidef.h" />
-    <ClInclude Include="Mem.h" />
     <ClInclude Include="MemInt.h" />
     <ClInclude Include="mixer.h" />
-    <ClInclude Include="Mono.h" />
     <ClInclude Include="multiWDG.h" />
     <ClInclude Include="netlobby.h" />
     <ClInclude Include="Netplay.h" />

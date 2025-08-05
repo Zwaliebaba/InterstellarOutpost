@@ -80,7 +80,7 @@ void processDemoCam(void)
   }
 
   /* Is it time for a new target? */
-  if (gameTime > (lastCameraMove + demoCamInterval))
+  if (gameTime > lastCameraMove + demoCamInterval)
   {
     lastCameraMove = gameTime;
     /* The bones */
@@ -88,7 +88,7 @@ void processDemoCam(void)
     //	player.r.x = DEG(-90);
   }
   /* Otherwise, just send a droid off to war */
-  else if (gameTime > (lastDroidSending + GAME_TICKS_PER_SEC))
+  else if (gameTime > lastDroidSending + GAME_TICKS_PER_SEC)
   {
     /* Check all the droid lists, looking for empty ones */
     for (i = 0, numWith = 0; i < MAX_PLAYERS; i++)
@@ -132,8 +132,8 @@ void processDemoCam(void)
       /* Only do this if we've got a droid and an enemy building to attack! */
       if (psDroid AND apsStructLists[otherPlayer])
       {
-        if ((orderState(psDroid, DORDER_NONE) == TRUE) OR ((orderState(psDroid, DORDER_GUARD) == TRUE) AND (psDroid->action ==
-          DACTION_NONE)))
+        if (orderState(psDroid, DORDER_NONE) == TRUE OR (orderState(psDroid, DORDER_GUARD) == TRUE AND psDroid->action ==
+          DACTION_NONE))
         {
           /* Make the droid attack the building - it'll indirectly route there too */
           orderDroidLoc(psDroid, DORDER_SCOUT, apsStructLists[otherPlayer]->x, apsStructLists[otherPlayer]->y);
@@ -168,8 +168,8 @@ void toggleDemoStatus(void)
 BOOL demoGetStatus(void)
 {
   if (presentStatus == DC_ISACTIVE)
-    return (TRUE);
-  return (FALSE);
+    return TRUE;
+  return FALSE;
 }
 
 // -------------------------------------------------------------------------
@@ -374,17 +374,17 @@ DROID* getDroidForDemo(UDWORD player)
     {
       /* Find the right one */
     }
-    return (psDroid);
+    return psDroid;
   }
-  return (NULL);
+  return NULL;
 }
 
 // -------------------------------------------------------------------------
 /* Hack! */
 BOOL tooNearEdge(const UDWORD x, const UDWORD y)
 {
-  if ((x > ((visibleXTiles / 2) * TILE_UNITS)) AND (x < ((mapWidth - (visibleXTiles / 2)) * TILE_UNITS)) AND (y > ((visibleYTiles /
-    2) * TILE_UNITS)) AND (y < ((mapHeight - (visibleYTiles / 2)) * TILE_UNITS)))
-    return (FALSE);
-  return (TRUE);
+  if (x > visibleXTiles / 2 * TILE_UNITS AND x < (mapWidth - visibleXTiles / 2) * TILE_UNITS AND y > visibleYTiles /
+    2 * TILE_UNITS AND y < (mapHeight - visibleYTiles / 2) * TILE_UNITS)
+    return FALSE;
+  return TRUE;
 }

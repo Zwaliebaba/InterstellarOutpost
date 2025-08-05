@@ -47,9 +47,9 @@ BOOL hashTable_Create(HASHTABLE** ppsTable, const UDWORD udwTableSize, UDWORD ud
 {
   /* allocate and init table */
 
-  (*ppsTable) = MALLOC(sizeof(HASHTABLE));
+  (*ppsTable) = malloc(sizeof(HASHTABLE));
   UDWORD udwSize = udwTableSize * sizeof(HASHNODE*);
-  (*ppsTable)->ppsNode = MALLOC(udwSize);
+  (*ppsTable)->ppsNode = malloc(udwSize);
   memset((*ppsTable)->ppsNode, 0, udwSize);
 
   /* allocate heaps */
@@ -83,8 +83,7 @@ BOOL hashTable_Create(HASHTABLE** ppsTable, const UDWORD udwTableSize, UDWORD ud
 
 void hashTable_Destroy(HASHTABLE* psTable)
 {
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_Destroy: table pointer invalid\n");
-
+  
   hashTable_Clear(psTable);
 
   /* destroy heaps */
@@ -92,8 +91,8 @@ void hashTable_Destroy(HASHTABLE* psTable)
   HEAP_DESTROY(psTable->psElementHeap);
 
   /* free table */
-  FREE(psTable->ppsNode);
-  FREE(psTable);
+  free(psTable->ppsNode);
+  free(psTable);
 }
 
 /*
@@ -107,8 +106,7 @@ void hashTable_Clear(HASHTABLE* psTable)
   HASHNODE *psNode, *psNodeTmp;
   UDWORD i;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_Destroy: table pointer invalid\n");
-
+  
   /* free nodes */
   for (i = 0; i < psTable->udwTableSize; i++)
   {
@@ -117,8 +115,7 @@ void hashTable_Clear(HASHTABLE* psTable)
     while (psNode != NULL)
     {
       /* return node element to heap */
-      ASSERT_TEXT(PTRVALID(psNode->psElement, psTable->udwElementSize), "hashTable_Destroy: element pointer invalid\n");
-
+      
       /* do free-element callback if set */
       if (psTable->pFreeFunc != NULL)
         (psTable->pFreeFunc)(psNode->psElement);
@@ -127,8 +124,7 @@ void hashTable_Clear(HASHTABLE* psTable)
       HEAP_FREE(psTable->psElementHeap, psNode->psElement);
 
       /* return node to heap */
-      ASSERT_TEXT(PTRVALID(psNode, sizeof(HASHNODE)), "hashTable_Destroy: node pointer invalid\n");
-      psNodeTmp = psNode->psNext;
+            psNodeTmp = psNode->psNext;
       HEAP_FREE(psTable->psNodeHeap, psNode);
       psNode = psNodeTmp;
     }
@@ -140,15 +136,13 @@ void hashTable_Clear(HASHTABLE* psTable)
 
 void hashTable_SetHashFunction(HASHTABLE* psTable, HASHFUNC pHashFunc)
 {
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_SetHashFunction: table pointer invalid\n");
-
+  
   psTable->pHashFunc = pHashFunc;
 }
 
 void hashTable_SetFreeElementFunction(HASHTABLE* psTable, HASHFREEFUNC pFreeFunc)
 {
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_SetFreeElementFunction: table pointer invalid\n");
-
+  
   psTable->pFreeFunc = pFreeFunc;
 }
 
@@ -163,8 +157,7 @@ void* hashTable_GetElement(HASHTABLE* psTable)
   void* psElement;
   BOOL result;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_GetElement: table pointer invalid\n");
-
+  
   result = HEAP_ALLOC(psTable->psElementHeap, &psElement);
 
   // if the alloc fails then return NULL
@@ -176,8 +169,7 @@ void* hashTable_GetElement(HASHTABLE* psTable)
 
 UDWORD hashTable_GetHashKey(HASHTABLE* psTable, int iKey1, int iKey2)
 {
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_GetFirst: hash table pointer invalid\n");
-
+  
   /* get hashed index */
   return (psTable->pHashFunc)(iKey1, iKey2) % psTable->udwTableSize;
 }
@@ -187,9 +179,7 @@ void hashTable_InsertElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   UDWORD udwHashIndex;
   HASHNODE* psNode;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_InsertElement: table pointer invalid\n");
-  ASSERT_TEXT(PTRVALID(psElement, psTable->udwElementSize), "hashTable_InsertElement: element pointer invalid\n");
-
+    
   /* get hashed index */
   udwHashIndex = hashTable_GetHashKey(psTable, iKey1, iKey2);
 
@@ -217,8 +207,7 @@ void* hashTable_FindElement(HASHTABLE* psTable, int iKey1, int iKey2)
   UDWORD udwHashIndex;
   HASHNODE* psNode;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_FindElement: table pointer invalid\n");
-
+  
   /* get hashed index */
   udwHashIndex = hashTable_GetHashKey(psTable, iKey1, iKey2);
 
@@ -269,8 +258,7 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
   UDWORD udwHashIndex;
   HASHNODE *psNode, *psPrev;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_RemoveElement: table pointer invalid\n");
-
+  
   /* get hashed index */
   udwHashIndex = hashTable_GetHashKey(psTable, iKey1, iKey2);
 
@@ -306,12 +294,10 @@ BOOL hashTable_RemoveElement(HASHTABLE* psTable, void* psElement, int iKey1, int
     hashTable_SetNextNode(psTable, TRUE);
 
     /* return element to heap */
-    ASSERT_TEXT(PTRVALID(psNode->psElement, psTable->udwElementSize), "hashTable_RemoveElement: element pointer invalid\n");
-    HEAP_FREE(psTable->psElementHeap, psNode->psElement);
+        HEAP_FREE(psTable->psElementHeap, psNode->psElement);
 
     /* return node to heap */
-    ASSERT_TEXT(PTRVALID(psNode, sizeof(HASHNODE)), "hashTable_RemoveElement: node pointer invalid\n");
-    HEAP_FREE(psTable->psNodeHeap, psNode);
+        HEAP_FREE(psTable->psNodeHeap, psNode);
 
     return TRUE;
   }
@@ -321,8 +307,7 @@ void* hashTable_GetNext(HASHTABLE* psTable)
 {
   void* psElement;
 
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_GetNext: hash table pointer invalid\n");
-
+  
   if (psTable->psNextNode == NULL)
     return NULL;
   else
@@ -338,8 +323,7 @@ void* hashTable_GetNext(HASHTABLE* psTable)
 
 void* hashTable_GetFirst(HASHTABLE* psTable)
 {
-  ASSERT_TEXT(PTRVALID(psTable, sizeof(HASHTABLE)), "hashTable_GetFirst: hash table pointer invalid\n");
-
+  
   /* init current index and node to start of table */
   psTable->sdwCurIndex = 0;
   psTable->psNextNode = psTable->ppsNode[0];

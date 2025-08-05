@@ -1,12 +1,8 @@
 #include "pch.h"
 #include "piePalette.h"
+#include "Screen.h"
 #include "pieState.h"
 
-#define RED_CHROMATICITY	1
-#define GREEN_CHROMATICITY	1
-#define BLUE_CHROMATICITY	1
-
-uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b);
 void pie_SetColourDefines(void);
 /*
 	This is how far from the end you want the drawn as the artist intended shades
@@ -18,13 +14,10 @@ void pie_SetColourDefines(void);
 iColour* psGamePal = NULL;
 PALETTEENTRY* psWinPal = NULL;
 uint8 palShades[PALETTE_SIZE * PALETTE_SHADE_LEVEL];
-bPaletteInitialised = FALSE;
+bool bPaletteInitialized = FALSE;
 uint8 colours[16];
 #ifdef _WIN32
-/* Look up table for transparency */
-/*	entry[x][y] tells you what colour to poke in when you're writing
-	x over y
-*/
+
 uint8 transLookup[PALETTE_SIZE][PALETTE_SIZE];
 #endif
 UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
@@ -41,8 +34,6 @@ BOOL pal_Make16BitPalette(void)
 
   if (DDPixelFormat == NULL)
     return FALSE;
-
-  //	ASSERT_TEXT(DDPixelFormat->dwRGBBitCount == 16, "make16BitPalette RGB bit count not 16");
 
   iColour* psPal = pie_GetGamePal();
 
@@ -166,16 +157,12 @@ BOOL pal_AddNewPalette(iColour* pal)
 {
   // PSX version dos'nt use palettes as such, SetRGBLookup sets up a global palette instead which is generally
   // just used for colour index to RGB conversions.
-  int i, rg;
   long entry;
-  long cardPal[256];
-  iColour* p;
-  PALETTEENTRY* w;
 
-  bPaletteInitialised = TRUE;
+  bPaletteInitialized = TRUE;
   if (psGamePal == NULL)
   {
-    psGamePal = (iColour*)MALLOC(PALETTE_SIZE * sizeof(iColour));
+    psGamePal = (iColour*)malloc(PALETTE_SIZE * sizeof(iColour));
     if (psGamePal == NULL)
     {
       Fatal("pal_AddNewPalette - Out of memory");
@@ -184,33 +171,17 @@ BOOL pal_AddNewPalette(iColour* pal)
   }
   if (psWinPal == NULL)
   {
-    psWinPal = (PALETTEENTRY*)MALLOC(PALETTE_SIZE * sizeof(PALETTEENTRY));
+    psWinPal = (PALETTEENTRY*)malloc(PALETTE_SIZE * sizeof(PALETTEENTRY));
     if (psGamePal == NULL)
     {
       Fatal("pal_AddNewPalette - Out of memory");
       return FALSE;
     }
   }
-#ifndef   PIETOOL			// ffs
-  /* If we're adding a palette and running on a 3dfx, then bang it down to the card */
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    for (i = 0; i < PALETTE_SIZE; i++)
-    {
-      entry = 0;
-      entry = pal[i].r;
-      entry = entry << 8;
-      entry = entry | (long)pal[i].g;
-      entry = entry << 8;
-      entry = entry | (long)pal[i].b;
-      cardPal[i] = entry;
-    }
-  }
-#endif
-  p = psGamePal;
-  w = psWinPal;
+  iColour* p = psGamePal;
+  PALETTEENTRY* w = psWinPal;
 
-  for (i = 0; i < PALETTE_SIZE; i++)
+  for (int i = 0; i < PALETTE_SIZE; i++)
   {
 #ifdef RED_GREEN
 		rg = pal[i].r + pal[i].g;
@@ -303,36 +274,29 @@ void pal_Init(void) {}
 
 void pal_ShutDown(void)
 {
-  if (bPaletteInitialised)
+  if (bPaletteInitialized)
   {
-    bPaletteInitialised = FALSE;
-    FREE(psGamePal);
-    FREE(psWinPal);
+    bPaletteInitialized = FALSE;
+    free(psGamePal);
+    free(psWinPal);
   }
 }
 
 uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
 {
-  int32 distance_r, distance_g, distance_b, squared_distance;
-  int32 best_colour;
+  int32 best_colour = 0;
 
-  ASSERT_TEXT(bPaletteInitialised, "pal_GetNearestColour, palette not initialised.");
+  ASSERT_TEXT(bPaletteInitialized, "pal_GetNearestColour, palette not initialised.");
 
   int32 best_squared_distance = 0x10000;
 
   for (int c = 0; c < PALETTE_SIZE; c++)
   {
-#if(0)
-		distance_r = r - (int32) ((float) psGamePal[c].r * RED_CHROMATICITY);
-		distance_g = g - (int32) ((float) psGamePal[c].g * GREEN_CHROMATICITY);
-		distance_b = b - (int32) ((float) psGamePal[c].b * BLUE_CHROMATICITY);
-#else
-    distance_r = r - psGamePal[c].r;
-    distance_g = g - psGamePal[c].g;
-    distance_b = b - psGamePal[c].b;
-#endif
+    int32 distance_r = r - psGamePal[c].r;
+    int32 distance_g = g - psGamePal[c].g;
+    int32 distance_b = b - psGamePal[c].b;
 
-    squared_distance = distance_r * distance_r + distance_g * distance_g + distance_b * distance_b;
+    int32 squared_distance = distance_r * distance_r + distance_g * distance_g + distance_b * distance_b;
 
     if (squared_distance < best_squared_distance)
     {
@@ -363,7 +327,7 @@ void pie_BuildSoftwareTransparency(void)
 
 void pal_BuildAdjustedShadeTable(void)
 {
-  ASSERT_TEXT(bPaletteInitialised, "pal_BuildAdjustedShadeTable, palette not initialised.");
+  ASSERT_TEXT(bPaletteInitialized, "pal_BuildAdjustedShadeTable, palette not initialised.");
 
   for (int numColours = 0; numColours < 255; numColours++)
   {
@@ -392,12 +356,12 @@ void pal_BuildAdjustedShadeTable(void)
 
 iColour* pie_GetGamePal(void)
 {
-  ASSERT_TEXT(bPaletteInitialised, "pie_GetGamePal, palette not initialised");
+  ASSERT_TEXT(bPaletteInitialized, "pie_GetGamePal, palette not initialised");
   return psGamePal;
 }
 
 PALETTEENTRY* pie_GetWinPal(void)
 {
-  ASSERT_TEXT(bPaletteInitialised, "pie_GetWinPal, palette not initialised");
+  ASSERT_TEXT(bPaletteInitialized, "pie_GetWinPal, palette not initialised");
   return psWinPal;
 }

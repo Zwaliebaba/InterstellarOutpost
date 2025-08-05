@@ -79,14 +79,14 @@ void scriptSetTypeTab(TYPE_SYMBOL *psTypeTab)
 
 #endif
 
-// Initialise the script library
-BOOL scriptInitialise(EVENT_INIT* psInit)
+// Initialize the script library
+BOOL scriptInitialize(EVENT_INIT* psInit)
 {
-  if (!stackInitialise())
+  if (!stackInitialize())
     return FALSE;
-  if (!interpInitialise())
+  if (!interpInitialize())
     return FALSE;
-  if (!eventInitialise(psInit))
+  if (!eventInitialize(psInit))
     return FALSE;
 
   return TRUE;
@@ -136,7 +136,7 @@ BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData)
   }
 
   // Allocate the save buffer
-  *ppData = MALLOC(*pSize);
+  *ppData = malloc(*pSize);
   if (!*ppData)
   {
     Fatal("scriptSaveProg: out of memory");
@@ -399,7 +399,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   UDWORD saveFunc;
 
   // Allocate the program structure
-  SCRIPT_CODE* psProg = MALLOC(sizeof(SCRIPT_CODE));
+  SCRIPT_CODE* psProg = malloc(sizeof(SCRIPT_CODE));
   if (!psProg)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -436,7 +436,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
 
   if (psProg->numGlobals > 0)
   {
-    psProg->pGlobals = MALLOC(sizeof(INTERP_TYPE) * psProg->numGlobals);
+    psProg->pGlobals = malloc(sizeof(INTERP_TYPE) * psProg->numGlobals);
     if (!psProg->pGlobals)
     {
       Fatal("scriptLoadProg: out of memory");
@@ -455,7 +455,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   if (psProg->numArrays > 0)
   {
     // Load the array data
-    psProg->psArrayInfo = MALLOC(sizeof(ARRAY_DATA) * psProg->numArrays);
+    psProg->psArrayInfo = malloc(sizeof(ARRAY_DATA) * psProg->numArrays);
     if (psProg->psArrayInfo == NULL)
     {
       Fatal("scriptLoadProg: out of memory");
@@ -468,7 +468,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   }
 
   // Load the trigger data
-  psProg->psTriggerData = MALLOC(sizeof(TRIGGER_DATA) * psProg->numTriggers);
+  psProg->psTriggerData = malloc(sizeof(TRIGGER_DATA) * psProg->numTriggers);
   if (!psProg->psTriggerData)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -482,7 +482,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   DbgSize += sizeof(TRIGGER_DATA) * psProg->numTriggers;
 
   // Load the trigger and event tables
-  psProg->pTriggerTab = MALLOC(sizeof(UWORD) * (psProg->numTriggers + 1));
+  psProg->pTriggerTab = malloc(sizeof(UWORD) * (psProg->numTriggers + 1));
   if (!psProg->pTriggerTab)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -495,7 +495,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   //	DBG1();
   DbgSize += (sizeof(UWORD) * (psProg->numTriggers + 1));
 
-  psProg->pEventTab = MALLOC(sizeof(UWORD) * (psProg->numEvents + 1));
+  psProg->pEventTab = malloc(sizeof(UWORD) * (psProg->numEvents + 1));
   if (!psProg->pEventTab)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -508,7 +508,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   //	DBG1();
   DbgSize += (sizeof(UWORD) * (psProg->numEvents + 1));
 
-  psProg->pEventLinks = MALLOC(sizeof(SWORD) * psProg->numEvents);
+  psProg->pEventLinks = malloc(sizeof(SWORD) * psProg->numEvents);
   if (!psProg->pEventLinks)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -528,7 +528,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   // Load the code
   ASSERT_TEXT((pPos - pData) % 4 == 0, "scriptLoadProg: data not DWORD aligned");
 
-  psProg->pCode = MALLOC(psProg->size);
+  psProg->pCode = malloc(psProg->size);
   if (!psProg->pCode)
   {
     Fatal("scriptLoadProg: out of memory");
@@ -587,7 +587,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
   {
     UDWORD Tot = 0;
 
-    psProg->psDebug = MALLOC(sizeof(SCRIPT_DEBUG) * psProg->debugEntries);
+    psProg->psDebug = malloc(sizeof(SCRIPT_DEBUG) * psProg->debugEntries);
     if (!psProg->psDebug)
     {
       Fatal("scriptLoadProg: out of memory");
@@ -598,7 +598,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
 
     if (psProg->numGlobals > 0)
     {
-      psProg->psVarDebug = MALLOC(sizeof(VAR_DEBUG) * psProg->numGlobals);
+      psProg->psVarDebug = malloc(sizeof(VAR_DEBUG) * psProg->numGlobals);
       if (!psProg->psVarDebug)
       {
         Fatal("scriptLoadProg: out of memory");
@@ -612,7 +612,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
     }
     if (psProg->numArrays > 0)
     {
-      psProg->psArrayDebug = MALLOC(sizeof(ARRAY_DEBUG) * psProg->numArrays);
+      psProg->psArrayDebug = malloc(sizeof(ARRAY_DEBUG) * psProg->numArrays);
       if (!psProg->psArrayDebug)
       {
         Fatal("scriptLoadProg: out of memory");
@@ -651,7 +651,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
 
         //				DebugTrace("String %d) size=%d [%s]\n",i,StringSize+sizeof(STORAGE_TYPE),(STRING *)pPos));
 
-        psProg->psVarDebug[i].pIdent = MALLOC(StringSize);
+        psProg->psVarDebug[i].pIdent = malloc(StringSize);
         if (!psProg->psVarDebug[i].pIdent)
         {
           Fatal("scriptLoadProg: out of memory");
@@ -687,7 +687,7 @@ BOOL scriptLoadProg(const UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg)
 
         //				DebugTrace("String %d) size=%d [%s]\n",i,StringSize+sizeof(STORAGE_TYPE),(STRING *)pPos));
 
-        psProg->psArrayDebug[i].pIdent = MALLOC(StringSize);
+        psProg->psArrayDebug[i].pIdent = malloc(StringSize);
         if (!psProg->psArrayDebug[i].pIdent)
         {
           Fatal("scriptLoadProg: out of memory");
@@ -727,45 +727,45 @@ void scriptFreeCode(SCRIPT_CODE* psCode)
 {
   UDWORD i;
 
-  FREE(psCode->pCode);
+  free(psCode->pCode);
   if (psCode->pTriggerTab)
-    FREE(psCode->pTriggerTab);
+    free(psCode->pTriggerTab);
   if (psCode->psTriggerData)
-    FREE(psCode->psTriggerData);
-  FREE(psCode->pEventTab);
-  FREE(psCode->pEventLinks);
+    free(psCode->psTriggerData);
+  free(psCode->pEventTab);
+  free(psCode->pEventLinks);
   if (psCode->pGlobals != NULL)
-    FREE(psCode->pGlobals);
+    free(psCode->pGlobals);
   if (psCode->psArrayInfo != NULL)
-    FREE(psCode->psArrayInfo);
+    free(psCode->psArrayInfo);
   if (psCode->psDebug)
   {
     for (i = 0; i < psCode->debugEntries; i++)
     {
       if (psCode->psDebug[i].pLabel)
-        FREE(psCode->psDebug[i].pLabel);
+        free(psCode->psDebug[i].pLabel);
     }
-    FREE(psCode->psDebug);
+    free(psCode->psDebug);
   }
   if (psCode->psVarDebug)
   {
     for (i = 0; i < psCode->numGlobals; i++)
     {
       if (psCode->psVarDebug[i].pIdent)
-        FREE(psCode->psVarDebug[i].pIdent);
+        free(psCode->psVarDebug[i].pIdent);
     }
-    FREE(psCode->psVarDebug);
+    free(psCode->psVarDebug);
   }
   if (psCode->psArrayDebug)
   {
     for (i = 0; i < psCode->numArrays; i++)
     {
       if (psCode->psArrayDebug[i].pIdent)
-        FREE(psCode->psArrayDebug[i].pIdent);
+        free(psCode->psArrayDebug[i].pIdent);
     }
-    FREE(psCode->psArrayDebug);
+    free(psCode->psArrayDebug);
   }
-  FREE(psCode);
+  free(psCode);
 }
 
 /* Lookup a script variable */

@@ -79,7 +79,7 @@ struct _wdg_findfile;
 BOOL loadFileFromWDGCache(const struct _wdg_findfile* psFindFile, UBYTE** ppFileData, UDWORD* pFileSize, UBYTE MemAllocationMode);
 BOOL LoadWRFCatalog(WDGINFO* CurrentWRF, FILE* pFileHandle);
 BOOL WDG_ProcessWRF(const char* WRFname, BOOL UseDataFromWDG);
-BOOL FILE_InitialiseCache(SDWORD CacheSize);
+BOOL FILE_InitializeCache(SDWORD CacheSize);
 BOOL FILE_ShutdownCache(void);
 void FILE_InvalidateCache(void);
 BOOL WDG_AllowWRFs(void);

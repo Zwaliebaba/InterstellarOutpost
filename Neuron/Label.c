@@ -19,12 +19,11 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
     return FALSE;
   }
 
-  //	ASSERT_TEXT(PTRVALID(psInit->psFont, sizeof(PROP_FONT)),
-  //		"labelCreate: Invalid font pointer");
+  //	  //		"labelCreate: Invalid font pointer");
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_LABEL*)MALLOC(sizeof(W_LABEL));
+  *ppsWidget = (W_LABEL*)malloc(sizeof(W_LABEL));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psLabHeap, ppsWidget))
@@ -50,7 +49,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   else
     (*ppsWidget)->pTip = NULL;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_LABEL;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -90,10 +89,9 @@ void labelFree(W_LABEL* psWidget)
 	}
 #endif
 
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_LABEL)), "labelFree: Invalid label pointer");
-
+  
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psLabHeap, psWidget);
 #endif

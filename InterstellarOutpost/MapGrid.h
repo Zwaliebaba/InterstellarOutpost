@@ -39,7 +39,7 @@ typedef struct _grid_array
 //extern GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // initialise the grid system
-extern BOOL gridInitialise(void);
+extern BOOL gridInitialize(void);
 
 // shutdown the grid system
 extern void gridShutDown(void);

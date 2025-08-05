@@ -11,8 +11,8 @@
 #include "BaseObj.h"
 #include "Structure.h"
 
-/* Initialise the display system */
-extern BOOL dispInitialise(void);
+/* Initialize the display system */
+extern BOOL dispInitialize(void);
 
 extern void shakeStart(void);
 

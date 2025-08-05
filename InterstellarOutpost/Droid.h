@@ -249,15 +249,15 @@ extern void initDroidMovement(DROID* psDroid);
 
 /* Looks through the players list of droids to see if any of them are 
 building the specified structure - returns TRUE if finds one*/
-extern BOOL checkDroidsBuilding(STRUCTURE* psStructure);
+extern BOOL checkDroidsBuilding(const STRUCTURE* psStructure);
 
 /* Looks through the players list of droids to see if any of them are 
 demolishing the specified structure - returns TRUE if finds one*/
-extern BOOL checkDroidsDemolishing(STRUCTURE* psStructure);
+extern BOOL checkDroidsDemolishing(const STRUCTURE* psStructure);
 
 /* checks the structure for type and capacity and orders the droid to build
 a module if it can - returns TRUE if order is set */
-extern BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower);
+extern BOOL buildModule(const DROID* psDroid, const STRUCTURE* psStruct, BOOL bCheckPower);
 
 /*Deals with building a module - checking if any droid is currently doing this
  - if so, helping to build the current one*/

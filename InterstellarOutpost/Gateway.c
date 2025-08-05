@@ -13,8 +13,8 @@
 #include <malloc.h>
 #include <math.h>
 
-#define MALLOC(a) malloc(a)
-#define FREE(a) free(a); a = NULL;
+#define malloc(a) malloc(a)
+#define free(a) free(a); a = NULL;
 
 //	ASSERT_TEXT(psCurr!=NULL, "LIST_REMOVE: " __FILE__ "(%d): entry not found", __LINE__));
 
@@ -86,14 +86,14 @@ UBYTE* aZoneReachable;
 // link all the gateways together
 BOOL gwLinkGateways(void);
 
-// Initialise the gateway system
-BOOL gwInitialise(void)
+// Initialize the gateway system
+BOOL gwInitialize(void)
 {
 #ifdef EDITORWORLD
 	int i;
 #endif
 
-  ASSERT_TEXT(psGateways == NULL, "gwInitialise: gatway list has not been reset");
+  ASSERT_TEXT(psGateways == NULL, "gwInitialize: gatway list has not been reset");
 
   psGateways = NULL;
 
@@ -134,7 +134,7 @@ void gwShutDown(void)
   gwFreeEquivTable();
 
   if (aZoneReachable != NULL)
-    FREE(aZoneReachable);
+    free(aZoneReachable);
 }
 
 // Add a gateway to the system
@@ -142,14 +142,14 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 {
   SDWORD pos, temp;
 
-  if ((x1 < 0) || (x1 >= gwMapWidth()) || (y1 < 0) || (y1 >= gwMapHeight()) || (x2 < 0) || (x2 >= gwMapWidth()) || (y2 < 0) || (y2
-    >= gwMapHeight()) || ((x1 != x2) && (y1 != y2)))
+  if (x1 < 0 || x1 >= gwMapWidth() || y1 < 0 || y1 >= gwMapHeight() || x2 < 0 || x2 >= gwMapWidth() || y2 < 0 || y2
+    >= gwMapHeight() || (x1 != x2 && y1 != y2))
   {
     ASSERT_TEXT(FALSE, "gwNewGateway: invalid coordinates");
     return FALSE;
   }
 
-  GATEWAY* psNew = MALLOC(sizeof(GATEWAY));
+  GATEWAY* psNew = malloc(sizeof(GATEWAY));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
@@ -206,13 +206,13 @@ BOOL gwNewGateway(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
 // Add a land/water link gateway to the system
 BOOL gwNewLinkGateway(const SDWORD x, const SDWORD y)
 {
-  if ((x < 0) || (x >= gwMapWidth()) || (y < 0) || (y >= gwMapHeight()))
+  if (x < 0 || x >= gwMapWidth() || y < 0 || y >= gwMapHeight())
   {
     ASSERT_TEXT(FALSE, "gwNewLinkGateway: invalid coordinates");
     return FALSE;
   }
 
-  GATEWAY* psNew = MALLOC(sizeof(GATEWAY));
+  GATEWAY* psNew = malloc(sizeof(GATEWAY));
   if (!psNew)
   {
     Fatal("gwNewGateway: out of memory");
@@ -461,8 +461,8 @@ void gwFreeGateway(GATEWAY* psDel)
   }
 
   if (psDel->psLinks != NULL)
-    FREE(psDel->psLinks);
-  FREE(psDel);
+    free(psDel->psLinks);
+  free(psDel);
 }
 
 // load a gateway list
@@ -473,17 +473,17 @@ BOOL gwLoadGateways(UBYTE* pFileBuffer, const UDWORD fileSize)
   // get the number of gateways
   UBYTE* pPos = pFileBuffer;
   sscanf((STRING*)pPos, "%d", &numGW);
-  for (; *pPos != '\n' && pPos < (pFileBuffer + fileSize); pPos += 1);
+  for (; *pPos != '\n' && pPos < pFileBuffer + fileSize; pPos += 1);
   pPos += 1;
 
-  while ((pPos < (pFileBuffer + fileSize)) && (numGW > 0))
+  while (pPos < pFileBuffer + fileSize && numGW > 0)
   {
     sscanf((STRING*)pPos, "%d %d %d %d", &x1, &y1, &x2, &y2);
 
     if (!gwNewGateway(x1, y1, x2, y2))
       return FALSE;
 
-    for (; *pPos != '\n' && pPos < (pFileBuffer + fileSize); pPos += 1);
+    for (; *pPos != '\n' && pPos < pFileBuffer + fileSize; pPos += 1);
     pPos += 1;
     numGW -= 1;
   }
@@ -546,7 +546,7 @@ SDWORD gwRouteLength(const GATEWAY* psStart, const GATEWAY* psEnd)
 #ifdef _DEBUG
   if (ret == ASR_NEAREST)
   {
-    zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
+    zone = psStart->zone1 == psEnd->zone1 || psStart->zone1 == psEnd->zone2 ? psStart->zone1 : psStart->zone2;
     DebugTrace("gwRouteLength: warning only partial route between gateways at %s(%d,%d) and %s(%d,%d) zone %d\n",
                psStart->flags & GWR_WATERLINK ? "W" : "", sx, sy, psStart->flags & GWR_WATERLINK ? "W" : "", ex, ey, zone);
   }
@@ -630,7 +630,7 @@ BOOL gwLinkGateways(void)
 #endif
 
   // note which zones have a gateway
-  aZoneReachable = MALLOC(sizeof(UBYTE) * gwNumZones);
+  aZoneReachable = malloc(sizeof(UBYTE) * gwNumZones);
   if (aZoneReachable == NULL)
   {
     Fatal("gwLinkGateways: out of memory");
@@ -664,7 +664,7 @@ BOOL gwLinkGateways(void)
     }
     psCurr->zone2 = (UBYTE)gwGetZone(x, y);
 
-    ASSERT_TEXT((psCurr->flags & GWR_WATERLINK) || gwCheckFloodTiles(psCurr),
+    ASSERT_TEXT(psCurr->flags & GWR_WATERLINK || gwCheckFloodTiles(psCurr),
                 "gwLinkGateways: Gateway at (%d,%d)->(%d,%d) is too close to a blocking tile. Zones %d, %d", psCurr->x1, psCurr->y1,
                 psCurr->x2, psCurr->y2, psCurr->zone1, psCurr->zone2);
 
@@ -692,7 +692,7 @@ BOOL gwLinkGateways(void)
         // don't link a gateway to itself
         continue;
       }
-      if ((psLink->zone1 == psCurr->zone1) || (psLink->zone2 == psCurr->zone1) || ((psLink->flags & GWR_WATERLINK) &&
+      if (psLink->zone1 == psCurr->zone1 || psLink->zone2 == psCurr->zone1 || (psLink->flags & GWR_WATERLINK &&
         gwZoneInEquiv(psLink->zone1, psCurr->zone1) && !gwZoneInEquiv(psLink->zone1, psCurr->zone2)))
         zone1Links += 1;
       if (psCurr->flags & GWR_WATERLINK)
@@ -701,13 +701,13 @@ BOOL gwLinkGateways(void)
         if (gwZoneInEquiv(psCurr->zone1, psLink->zone1) || gwZoneInEquiv(psCurr->zone1, psLink->zone2))
           zone2Links += 1;
       }
-      else if ((psLink->zone1 == psCurr->zone2) || (psLink->zone2 == psCurr->zone2) || ((psLink->flags & GWR_WATERLINK) &&
+      else if (psLink->zone1 == psCurr->zone2 || psLink->zone2 == psCurr->zone2 || (psLink->flags & GWR_WATERLINK &&
         gwZoneInEquiv(psLink->zone1, psCurr->zone2) && !gwZoneInEquiv(psLink->zone1, psCurr->zone1)))
         zone2Links += 1;
     }
     if (zone1Links + zone2Links > 0)
     {
-      psCurr->psLinks = MALLOC(sizeof(GATEWAY_LINK) * (zone1Links + zone2Links));
+      psCurr->psLinks = malloc(sizeof(GATEWAY_LINK) * (zone1Links + zone2Links));
       if (psCurr->psLinks == NULL)
       {
         Fatal("gwLinkGateways: out of memory");
@@ -725,9 +725,9 @@ BOOL gwLinkGateways(void)
     otherZone = psCurr->zone2;
     zoneLinks = zone1Links;
     bZone1 = TRUE;
-    while (link < (zone1Links + zone2Links))
+    while (link < zone1Links + zone2Links)
     {
-      for (psLink = psGateways; psLink && (link < zoneLinks); psLink = psLink->psNext)
+      for (psLink = psGateways; psLink && link < zoneLinks; psLink = psLink->psNext)
       {
         if (psLink == psCurr)
         {
@@ -735,19 +735,19 @@ BOOL gwLinkGateways(void)
           continue;
         }
         bAddLink = FALSE;
-        if (!bZone1 && (psCurr->flags & GWR_WATERLINK))
+        if (!bZone1 && psCurr->flags & GWR_WATERLINK)
         {
           // calculating links for a water link gateway
           if (gwZoneInEquiv(psCurr->zone1, psLink->zone1) || gwZoneInEquiv(psCurr->zone1, psLink->zone2))
             bAddLink = TRUE;
         }
-        else if ((psLink->zone1 == zone) || (psLink->zone2 == zone) || ((psLink->flags & GWR_WATERLINK) &&
+        else if (psLink->zone1 == zone || psLink->zone2 == zone || (psLink->flags & GWR_WATERLINK &&
           gwZoneInEquiv(psLink->zone1, zone) && !gwZoneInEquiv(psLink->zone1, otherZone)))
           bAddLink = TRUE;
 
         if (bAddLink)
         {
-          DBP0("Linking %sgateway (%d,%d)->(%d,%d) through %s to gateway (%d,%d)->(%d,%d)\n", (psCurr->flags & GWR_WATERLINK) ?
+          DBP0("Linking %sgateway (%d,%d)->(%d,%d) through %s to gateway (%d,%d)->(%d,%d)\n", psCurr->flags & GWR_WATERLINK ?
             "water " : "", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2, bZone1 ? "zone1" : "zone2", psLink->x1,psLink->y1, psLink->
             x2,psLink->y2);
           psCurr->psLinks[link].psGateway = psLink;
@@ -809,7 +809,7 @@ BOOL gwNewZoneMap(void)
   if (apRLEZones != NULL)
     gwFreeZoneMap();
 
-  apRLEZones = MALLOC(sizeof(UBYTE*) * gwMapHeight());
+  apRLEZones = malloc(sizeof(UBYTE*) * gwMapHeight());
   if (apRLEZones == NULL)
   {
     Fatal("gwNewZoneMap: Out of memory");
@@ -830,9 +830,9 @@ UBYTE* gwNewZoneLine(const UDWORD Line, UDWORD Size)
   ASSERT_TEXT(apRLEZones != NULL, "gwNewZoneLine : NULL Zone map");
 
   if (apRLEZones[Line] != NULL)
-    FREE(apRLEZones[Line]);
+    free(apRLEZones[Line]);
 
-  apRLEZones[Line] = MALLOC(Size);
+  apRLEZones[Line] = malloc(Size);
   if (apRLEZones[Line] == NULL)
   {
     Fatal("gwNewZoneLine: Out of memory");
@@ -866,8 +866,8 @@ void gwFreeZoneMap(void)
   if (apRLEZones)
   {
     for (SDWORD i = 0; i < gwMapHeight(); i++)
-      FREE(apRLEZones[i]);
-    FREE(apRLEZones);
+      free(apRLEZones[i]);
+    free(apRLEZones);
   }
 }
 
@@ -875,7 +875,7 @@ void gwFreeZoneMap(void)
 SDWORD gwGetZone(const SDWORD x, const SDWORD y)
 {
   SDWORD zone = 0;
-  if ((x >= 0) && (x < gwMapWidth()) && (y >= 0) && (y < gwMapHeight()))
+  if (x >= 0 && x < gwMapWidth() && y >= 0 && y < gwMapHeight())
   {
     SDWORD rlePos = 0;
     SDWORD xPos = 0;
@@ -903,7 +903,7 @@ BOOL gwNewEquivTable(const SDWORD numZones)
   ASSERT_TEXT(numZones < UBYTE_MAX, "gwNewEquivTable: invalid number of zones");
 
   gwNumZones = numZones;
-  aNumEquiv = MALLOC(sizeof(UBYTE) * numZones);
+  aNumEquiv = malloc(sizeof(UBYTE) * numZones);
   if (aNumEquiv == NULL)
   {
     Fatal("gwNewEquivTable: out of memory");
@@ -912,7 +912,7 @@ BOOL gwNewEquivTable(const SDWORD numZones)
   for (i = 0; i < numZones; i += 1)
     aNumEquiv[i] = 0;
 
-  apEquivZones = MALLOC(sizeof(UBYTE*) * numZones);
+  apEquivZones = malloc(sizeof(UBYTE*) * numZones);
   if (apEquivZones == NULL)
   {
     Fatal("gwNewEquivTable: out of memory");
@@ -928,15 +928,15 @@ BOOL gwNewEquivTable(const SDWORD numZones)
 void gwFreeEquivTable(void)
 {
   if (aNumEquiv)
-    FREE(aNumEquiv);
+    free(aNumEquiv);
   if (apEquivZones)
   {
     for (SDWORD i = 0; i < gwNumZones; i += 1)
     {
       if (apEquivZones[i])
-        FREE(apEquivZones[i]);
+        free(apEquivZones[i]);
     }
-    FREE(apEquivZones);
+    free(apEquivZones);
   }
   gwNumZones = 0;
 }
@@ -948,7 +948,7 @@ BOOL gwSetZoneEquiv(const SDWORD zone, const SDWORD numEquiv, const UBYTE* pEqui
   ASSERT_TEXT(zone < gwNumZones, "gwSetZoneEquiv: invalid zone");
   ASSERT_TEXT(numEquiv <= gwNumZones, "gwSetZoneEquiv: invalid number of zone equivalents");
 
-  apEquivZones[zone] = MALLOC(sizeof(UBYTE) * numEquiv);
+  apEquivZones[zone] = malloc(sizeof(UBYTE) * numEquiv);
   if (apEquivZones[zone] == NULL)
   {
     Fatal("gwSetZoneEquiv: out of memory");

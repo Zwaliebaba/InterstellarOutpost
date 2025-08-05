@@ -923,8 +923,8 @@ STR_ID asFixedID[STR_MAX_ID] = {
 /* The string resource object */
 STR_RES* psStringRes;
 
-/* Initialise the string system */
-BOOL stringsInitialise(void)
+/* Initialize the string system */
+BOOL stringsInitialize(void)
 {
   if (!strresCreate(&psStringRes, STRING_INIT, STRING_EXT))
     return FALSE;

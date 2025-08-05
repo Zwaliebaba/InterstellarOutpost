@@ -132,10 +132,10 @@ iSurface* setUpMapSurface(const UDWORD width, const UDWORD height)
   //releaseIntelMap();
 
   /* Get the required memory for the render surface */
-  bufSpace = MALLOC(width * height);
+  bufSpace = malloc(width * height);
 
   //initialise the buffer
-  memset(bufSpace, 0, (width * height));
+  memset(bufSpace, 0, width * height);
 
   /* Exit if we can't get it! */
   ASSERT_TEXT(bufSpace!=NULL, "Can't get the memory for the map buffer");
@@ -151,7 +151,7 @@ iSurface* setUpMapSurface(const UDWORD width, const UDWORD height)
 
   /*	Return a pointer to our surface - from this they can get the rendered buffer
     as well as info about width and height etc. */
-  return (pMapSurface);
+  return pMapSurface;
 }
 
 void releaseMapSurface(iSurface* pSurface)
@@ -162,9 +162,9 @@ void releaseMapSurface(iSurface* pSurface)
 #ifdef _WIN32
     /* Free up old buffer if necessary */
     if (pSurface->buffer != NULL)
-      FREE(pSurface->buffer);
+      free(pSurface->buffer);
 #endif
-    FREE(pSurface);
+    free(pSurface);
   }
 }
 
@@ -184,16 +184,16 @@ void drawMapWorld(void)
   mapGridHeight = BUFFER_GRIDY;
 
   /* Mid point tiles? */
-  mapGridMidX = (mapGridWidth >> 1);
-  mapGridMidY = (mapGridHeight >> 1);
+  mapGridMidX = mapGridWidth >> 1;
+  mapGridMidY = mapGridHeight >> 1;
 
   /* Where are we positioned? */
   mapGridX = mapPos.x >> TILE_SHIFT;
   mapGridZ = mapPos.z >> TILE_SHIFT;
 
   /* Pixel position inside tile */
-  gridDivX = mapPos.x & (TILE_UNITS - 1);
-  gridDivZ = mapPos.z & (TILE_UNITS - 1);
+  gridDivX = mapPos.x & TILE_UNITS - 1;
+  gridDivZ = mapPos.z & TILE_UNITS - 1;
 
   /* Set up context */
   pie_MatBegin();
@@ -222,9 +222,9 @@ void drawMapWorld(void)
     for (j = 0; j < mapGridHeight + 1; j++)
     {
       MAPTILE* psTile = mapTile(mapGridX + j, mapGridZ + i);
-      tileCoords.x = ((j - mapGridMidX) << TILE_SHIFT);
+      tileCoords.x = (j - mapGridMidX) << TILE_SHIFT;
       tileCoords.y = psTile->height;
-      tileCoords.z = ((mapGridMidY - i) << TILE_SHIFT);
+      tileCoords.z = (mapGridMidY - i) << TILE_SHIFT;
       /* Rotate and project the tile to get its screen coords and distance away */
       tileScreenCoords[i][j].z = pie_RotProj(&tileCoords, (iPoint*)&tileScreenCoords[i][j]);
     }
@@ -534,8 +534,8 @@ void drawMapTile2(const SDWORD i, const SDWORD j)
   UDWORD renderFlag = 0;
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
-    offset.x = (tileTexInfo[tileNumber & TILE_NUMMASK].xOffset * 64);
-    offset.y = (tileTexInfo[tileNumber & TILE_NUMMASK].yOffset * 64);
+    offset.x = tileTexInfo[tileNumber & TILE_NUMMASK].xOffset * 64;
+    offset.y = tileTexInfo[tileNumber & TILE_NUMMASK].yOffset * 64;
   }
   pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
   // Clip the polygon and establish how many sides it has. 

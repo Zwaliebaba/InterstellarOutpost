@@ -10,9 +10,6 @@
 #ifndef _game_h
 #define _game_h							  
 
-/*
- *	Global Definitions
- */
 
 //the version number used in save games
 //#define VERSION_1				1				//demo save games

@@ -299,20 +299,15 @@ void RevealMissionTimer(void)
 //returns TRUE if on an off world mission
 BOOL missionIsOffworld(void)
 {
-  return ((mission.type == LDS_MKEEP)
-#ifndef COVERMOUNT
-
-    || (mission.type == LDS_MCLEAR) || (mission.type == LDS_MKEEP_LIMBO)
-#endif
-  );
+  return mission.type == LDS_MKEEP || mission.type == LDS_MCLEAR || mission.type == LDS_MKEEP_LIMBO;
 }
 
 //returns TRUE if the correct type of mission for reinforcements
 BOOL missionForReInforcements(void)
 {
-  if ((mission.type == LDS_CAMSTART) OR missionIsOffworld()
+  if (mission.type == LDS_CAMSTART OR missionIsOffworld()
 #ifndef COVERMOUNT
-    OR (mission.type == LDS_CAMCHANGE)
+    OR mission.type == LDS_CAMCHANGE
 #endif
   )
     return TRUE;
@@ -429,9 +424,9 @@ BOOL missionShutDown(void)
     releaseAllProxDisp();
     gwShutDown();
     //flag positions go with structs
-    //		FREE(psMapTiles);
+    //		free(psMapTiles);
     //		mapFreeTilesAndStrips();
-    //FREE(aMapLinePoints);
+    //free(aMapLinePoints);
 
     for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
     {
@@ -542,7 +537,7 @@ BOOL startMission(const LEVEL_TYPE missionType, STRING* pGame)
   }
 
   // reset the cluster stuff
-  clustInitialise();
+  clustInitialize();
   initEffectsSystem();
 
   //load the game file for all types of mission except a Between Mission
@@ -773,17 +768,17 @@ void missionGetOffScreenPoint(const UWORD iX, const UWORD iY, UWORD* piOffX, UWO
 {
   //	UDWORD	iMapWidth  = GetWidthOfMap()  << TILE_SHIFT,
   //			iMapHeight = GetHeightOfMap() << TILE_SHIFT;
-  SDWORD iTestX = ((SDWORD)iX) - OFFSCREEN_RADIUS, iTestY = ((SDWORD)iY) - OFFSCREEN_RADIUS;
+  SDWORD iTestX = (SDWORD)iX - OFFSCREEN_RADIUS, iTestY = (SDWORD)iY - OFFSCREEN_RADIUS;
 
   if (iTestX > 0)
     *piOffX = (UWORD)iTestX;
   else
-    *piOffX = (UWORD)(((SDWORD)iX) - OFFSCREEN_RADIUS);
+    *piOffX = (UWORD)((SDWORD)iX - OFFSCREEN_RADIUS);
 
   if (iTestY > 0)
     *piOffY = (UWORD)iTestY;
   else
-    *piOffY = (UWORD)(((SDWORD)iY) - OFFSCREEN_RADIUS);
+    *piOffY = (UWORD)((SDWORD)iY - OFFSCREEN_RADIUS);
 
   *piOffZ = (UWORD)(map_Height(iX, iY) + OFFSCREEN_HEIGHT);
 }
@@ -795,14 +790,14 @@ void missionGetNearestCorner(const UWORD iX, const UWORD iY, UWORD* piOffX, UWOR
 {
   UDWORD iMidX = (scrollMinX + scrollMaxX) / 2, iMidY = (scrollMinY + scrollMaxY) / 2;
 
-  if (((UDWORD)(iX >> TILE_SHIFT)) < iMidX)
-    *piOffX = (UWORD)((scrollMinX << TILE_SHIFT) + (EDGE_SIZE * TILE_UNITS));
+  if ((UDWORD)(iX >> TILE_SHIFT) < iMidX)
+    *piOffX = (UWORD)((scrollMinX << TILE_SHIFT) + EDGE_SIZE * TILE_UNITS);
   else
-    *piOffX = (UWORD)((scrollMaxX << TILE_SHIFT) - (EDGE_SIZE * TILE_UNITS));
-  if (((UDWORD)(iY >> TILE_SHIFT)) < iMidY)
-    *piOffY = (UWORD)((scrollMinY << TILE_SHIFT) + (EDGE_SIZE * TILE_UNITS));
+    *piOffX = (UWORD)((scrollMaxX << TILE_SHIFT) - EDGE_SIZE * TILE_UNITS);
+  if ((UDWORD)(iY >> TILE_SHIFT) < iMidY)
+    *piOffY = (UWORD)((scrollMinY << TILE_SHIFT) + EDGE_SIZE * TILE_UNITS);
   else
-    *piOffY = (UWORD)((scrollMaxY << TILE_SHIFT) - (EDGE_SIZE * TILE_UNITS));
+    *piOffY = (UWORD)((scrollMaxY << TILE_SHIFT) - EDGE_SIZE * TILE_UNITS);
 }
 
 /* fly in transporters at start of level */
@@ -859,7 +854,7 @@ void missionFlyTransportersIn(const SDWORD iPlayer, const BOOL bTrackTransporter
 #endif
 
         // Camera track requested and it's the selected player.
-        if ((bTrackTransporter == TRUE) && (iPlayer == (SDWORD)selectedPlayer))
+        if (bTrackTransporter == TRUE && iPlayer == (SDWORD)selectedPlayer)
         {
           /* deselect all droids */
           selDroidDeselect(selectedPlayer);
@@ -1049,9 +1044,9 @@ void restoreMissionData(void)
   freeAllFeatures();
   gwShutDown();
   mapShutdown();
-  //	FREE(psMapTiles);
+  //	free(psMapTiles);
   //	mapFreeTilesAndStrips();
-  //FREE(aMapLinePoints);
+  //free(aMapLinePoints);
   //releaseAllProxDisp();
   //flag positions go with structs
 
@@ -1974,8 +1969,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
   DROID_TEMPLATE* psNextTemplate;
 #endif
 
-  ASSERT_TEXT(PTRVALID(psStructure, sizeof(STRUCTURE)), "aiUpdateMissionStructure: invalid Structure pointer");
-
+  
   ASSERT_TEXT((psStructure->pStructureType->type == REF_FACTORY OR
                 psStructure->pStructureType->type == REF_CYBORG_FACTORY OR psStructure->pStructureType->type == REF_VTOL_FACTORY OR
                 psStructure ->pStructureType->type == REF_RESEARCH),
@@ -1986,7 +1980,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
     return;
 
   //check if any power available
-  if ((asPower[psStructure->player]->currentPower > POWER_PER_CYCLE) OR (!powerCalculated))
+  if (asPower[psStructure->player]->currentPower > POWER_PER_CYCLE OR !powerCalculated)
   {
     //check if this structure is due some power
     if (getLastPowered((BASE_OBJECT*)psStructure))
@@ -2032,7 +2026,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
       if (psResFacility->timeStartHold)
         return;
 
-      pPlayerRes += (pSubject->ref - REF_RESEARCH_START);
+      pPlayerRes += pSubject->ref - REF_RESEARCH_START;
       //check research has not already been completed by another structure
       if (IsResearchCompleted(pPlayerRes) == 0)
       {
@@ -2049,13 +2043,13 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
           psResFacility->timeStarted = gameTime;
         }
 
-        pointsToAdd = (psResFacility->researchPoints * (gameTime - psResFacility->timeStarted)) / GAME_TICKS_PER_SEC;
+        pointsToAdd = psResFacility->researchPoints * (gameTime - psResFacility->timeStarted) / GAME_TICKS_PER_SEC;
 
         //check if Research is complete
 #ifdef _WIN32
         //if ((pointsToAdd + pPlayerRes->currentPoints) > psResFacility->
         //	timeToResearch)
-        if ((pointsToAdd + pPlayerRes->currentPoints) > ((RESEARCH*)pSubject)->researchPoints)
+        if (pointsToAdd + pPlayerRes->currentPoints > ((RESEARCH*)pSubject)->researchPoints)
 #else
 				//if (pointsToAdd > psResFacility->timeToResearch)
                 if (pointsToAdd > ((RESEARCH *)pSubject)->researchPoints)
@@ -2210,8 +2204,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
 /* The update routine for all Structures left back at base during a Mission*/
 void missionStructureUpdate(STRUCTURE* psBuilding)
 {
-  ASSERT_TEXT(PTRVALID(psBuilding, sizeof(STRUCTURE)), "structureUpdate: Invalid Structure pointer");
-
+  
   //update the manufacture/research of the building
   //	if (psBuilding->pStructureType->type == REF_FACTORY OR
   //		psBuilding->pStructureType->type == REF_CYBORG_FACTORY OR
@@ -2228,8 +2221,7 @@ void missionStructureUpdate(STRUCTURE* psBuilding)
 Only interested in Transporters at present*/
 void missionDroidUpdate(DROID* psDroid)
 {
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "unitUpdate: Invalid unit pointer");
-
+  
   /*This is required for Transporters that are moved offWorld so the 
   saveGame doesn't try to set their position in the map - especially important
   for endCam2 where there isn't a valid map!*/
@@ -2240,7 +2232,7 @@ void missionDroidUpdate(DROID* psDroid)
   }
 
   //ignore all droids except Transporters
-  if ((psDroid->droidType != DROID_TRANSPORTER) || !(orderState(psDroid, DORDER_TRANSPORTOUT) ||
+  if (psDroid->droidType != DROID_TRANSPORTER || !(orderState(psDroid, DORDER_TRANSPORTOUT) ||
     orderState(psDroid, DORDER_TRANSPORTIN) || orderState(psDroid, DORDER_TRANSPORTRETURN)))
     return;
 
@@ -2362,8 +2354,8 @@ void missionResetDroids()
       {
         //do all the things in build droid that never did when it was built!
         // check the droid is a reasonable distance from the edge of the map
-        if (psDroid->x <= TILE_UNITS || psDroid->x >= (mapWidth * TILE_UNITS) - TILE_UNITS || psDroid->y <= TILE_UNITS || psDroid->y
-          >= (mapHeight * TILE_UNITS) - TILE_UNITS)
+        if (psDroid->x <= TILE_UNITS || psDroid->x >= mapWidth * TILE_UNITS - TILE_UNITS || psDroid->y <= TILE_UNITS || psDroid->y
+          >= mapHeight * TILE_UNITS - TILE_UNITS)
         {
           DebugTrace("missionResetUnits: unit too close to edge of map - removing");
           vanishDroid(psDroid);
@@ -2841,12 +2833,12 @@ void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
   //this is only for the transporter timer - never have hours!
   if (time == LZ_COMPROMISED_TIME)
   {
-    psText[inc++] = (UBYTE)('-');
-    psText[inc++] = (UBYTE)('-');
+    psText[inc++] = (UBYTE)'-';
+    psText[inc++] = (UBYTE)'-';
     //seperator
-    psText[inc++] = (UBYTE)(':');
-    psText[inc++] = (UBYTE)('-');
-    psText[inc++] = (UBYTE)('-');
+    psText[inc++] = (UBYTE)':';
+    psText[inc++] = (UBYTE)'-';
+    psText[inc++] = (UBYTE)'-';
     //terminate the timer text
     psText[inc] = '\0';
   }
@@ -2872,17 +2864,17 @@ void fillTimeDisplay(STRING* psText, UDWORD time, BOOL bHours)
       calcTime = time / (60 * 60 * GAME_TICKS_PER_SEC);
       psText[inc++] = (UBYTE)('0' + calcTime / 10);
       psText[inc++] = (UBYTE)('0' + calcTime % 10);
-      time -= (calcTime * (60 * 60 * GAME_TICKS_PER_SEC));
+      time -= calcTime * (60 * 60 * GAME_TICKS_PER_SEC);
       //seperator
-      psText[inc++] = (UBYTE)(':');
+      psText[inc++] = (UBYTE)':';
     }
     //minutes
     calcTime = time / (60 * GAME_TICKS_PER_SEC);
     psText[inc++] = (UBYTE)('0' + calcTime / 10);
     psText[inc++] = (UBYTE)('0' + calcTime % 10);
-    time -= (calcTime * (60 * GAME_TICKS_PER_SEC));
+    time -= calcTime * (60 * GAME_TICKS_PER_SEC);
     //seperator
-    psText[inc++] = (UBYTE)(':');
+    psText[inc++] = (UBYTE)':';
     //seconds
     calcTime = time / GAME_TICKS_PER_SEC;
     psText[inc++] = (UBYTE)('0' + calcTime / 10);
@@ -2938,7 +2930,7 @@ void intUpdateMissionTimer(struct _widget* psWidget, const struct W_CONTEXT* psC
   if (timeRemaining < FOUR_MINUTES)
     stopMissionButtonFlash(IDTIMER_FORM);
   //play audio the first time the timed mission is started
-  if (timeRemaining AND (missionCountDown & NOT_PLAYED_ACTIVATED))
+  if (timeRemaining AND missionCountDown & NOT_PLAYED_ACTIVATED)
   {
     audio_QueueTrack(ID_SOUND_MISSION_TIMER_ACTIVATED);
     missionCountDown &= ~NOT_PLAYED_ACTIVATED;
@@ -2946,27 +2938,27 @@ void intUpdateMissionTimer(struct _widget* psWidget, const struct W_CONTEXT* psC
   //play some audio for mission countdown - start at 10 minutes remaining
   if (getPlayCountDown() AND timeRemaining < TEN_MINUTES)
   {
-    if (timeRemaining < TEN_MINUTES AND (missionCountDown & NOT_PLAYED_TEN))
+    if (timeRemaining < TEN_MINUTES AND missionCountDown & NOT_PLAYED_TEN)
     {
       audio_QueueTrack(ID_SOUND_10_MINUTES_REMAINING);
       missionCountDown &= ~NOT_PLAYED_TEN;
     }
-    else if (timeRemaining < FIVE_MINUTES AND (missionCountDown & NOT_PLAYED_FIVE))
+    else if (timeRemaining < FIVE_MINUTES AND missionCountDown & NOT_PLAYED_FIVE)
     {
       audio_QueueTrack(ID_SOUND_5_MINUTES_REMAINING);
       missionCountDown &= ~NOT_PLAYED_FIVE;
     }
-    else if (timeRemaining < THREE_MINUTES AND (missionCountDown & NOT_PLAYED_THREE))
+    else if (timeRemaining < THREE_MINUTES AND missionCountDown & NOT_PLAYED_THREE)
     {
       audio_QueueTrack(ID_SOUND_3_MINUTES_REMAINING);
       missionCountDown &= ~NOT_PLAYED_THREE;
     }
-    else if (timeRemaining < TWO_MINUTES AND (missionCountDown & NOT_PLAYED_TWO))
+    else if (timeRemaining < TWO_MINUTES AND missionCountDown & NOT_PLAYED_TWO)
     {
       audio_QueueTrack(ID_SOUND_2_MINUTES_REMAINING);
       missionCountDown &= ~NOT_PLAYED_TWO;
     }
-    else if (timeRemaining < ONE_MINUTE AND (missionCountDown & NOT_PLAYED_ONE))
+    else if (timeRemaining < ONE_MINUTE AND missionCountDown & NOT_PLAYED_ONE)
     {
       audio_QueueTrack(ID_SOUND_1_MINUTE_REMAINING);
       missionCountDown &= ~NOT_PLAYED_ONE;
@@ -2994,8 +2986,7 @@ void intUpdateTransporterTimer(struct _widget* psWidget, const struct W_CONTEXT*
   DROID* psTransporter = Label->pUserData;
   if (psTransporter != NULL)
   {
-    ASSERT_TEXT(PTRVALID(psTransporter, sizeof(DROID)), "intUpdateTransporterTimer: invalid Droid pointer");
-
+    
     if (psTransporter->action == DACTION_TRANSPORTIN || psTransporter->action == DACTION_TRANSPORTWAITTOFLYIN)
     {
       if (mission.ETA == LZ_COMPROMISED_TIME)
@@ -3806,11 +3797,11 @@ void resetMissionPauseState(void)
 //gets the coords for a no go area
 LANDING_ZONE* getLandingZone(const SDWORD i)
 {
-  ASSERT_TEXT((i >= 0) && (i < MAX_NOGO_AREAS), "getLandingZone out of range.");
+  ASSERT_TEXT(i >= 0 && (i < MAX_NOGO_AREAS), "getLandingZone out of range.");
   return &sLandingZone[i];
 }
 
-/*Initialises all the nogo areas to 0 - DOESN'T INIT THE LIMBO AREA because we 
+/*Initializes all the nogo areas to 0 - DOESN'T INIT THE LIMBO AREA because we 
 have to set this up in the mission BEFORE*/
 void initNoGoAreas(void)
 {
@@ -3949,8 +3940,8 @@ BOOL withinLandingZone(const UDWORD x, const UDWORD y)
 
   for (UDWORD inc = 0; inc < MAX_NOGO_AREAS; inc++)
   {
-    if ((x >= (UDWORD)sLandingZone[inc].x1 AND x <= (UDWORD)sLandingZone[inc].x2) AND (y >= (UDWORD)sLandingZone[inc].y1 AND y <= (
-      UDWORD)sLandingZone[inc].y2))
+    if (x >= (UDWORD)sLandingZone[inc].x1 AND x <= (UDWORD)sLandingZone[inc].x2 AND y >= (UDWORD)sLandingZone[inc].y1 AND y <= (
+      UDWORD)sLandingZone[inc].y2)
       return TRUE;
   }
   return FALSE;
@@ -3975,7 +3966,7 @@ UDWORD getHomeLandingX(void)
 {
   //return ((mission.homeLZ.x1 + (mission.homeLZ.x2 - 
   //	mission.homeLZ.x1)/2) << TILE_SHIFT);
-  return (mission.homeLZ_X >> TILE_SHIFT);
+  return mission.homeLZ_X >> TILE_SHIFT;
 }
 
 //returns the y coord for where the Transporter can land back at home base
@@ -3983,14 +3974,14 @@ UDWORD getHomeLandingY(void)
 {
   //return ((mission.homeLZ.y1 + (mission.homeLZ.y2 - 
   //	mission.homeLZ.y1)/2) << TILE_SHIFT);
-  return (mission.homeLZ_Y >> TILE_SHIFT);
+  return mission.homeLZ_Y >> TILE_SHIFT;
 }
 
 void missionSetTransporterEntry(const SDWORD iPlayer, const SDWORD iEntryTileX, const SDWORD iEntryTileY)
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterEntry: player %i too high", iPlayer);
 
-  if ((iEntryTileX > scrollMinX) && (iEntryTileX < scrollMaxX))
+  if (iEntryTileX > scrollMinX && iEntryTileX < scrollMaxX)
     mission.iTranspEntryTileX[iPlayer] = (UWORD)iEntryTileX;
   else
   {
@@ -3998,7 +3989,7 @@ void missionSetTransporterEntry(const SDWORD iPlayer, const SDWORD iEntryTileX, 
     mission.iTranspEntryTileX[iPlayer] = (UWORD)(scrollMinX + EDGE_SIZE);
   }
 
-  if ((iEntryTileY > scrollMinY) && (iEntryTileY < scrollMaxY))
+  if (iEntryTileY > scrollMinY && iEntryTileY < scrollMaxY)
     mission.iTranspEntryTileY[iPlayer] = (UWORD)iEntryTileY;
   else
   {
@@ -4011,7 +4002,7 @@ void missionSetTransporterExit(const SDWORD iPlayer, const SDWORD iExitTileX, co
 {
   ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterExit: player %i too high", iPlayer);
 
-  if ((iExitTileX > scrollMinX) && (iExitTileX < scrollMaxX))
+  if (iExitTileX > scrollMinX && iExitTileX < scrollMaxX)
     mission.iTranspExitTileX[iPlayer] = (UWORD)iExitTileX;
   else
   {
@@ -4019,7 +4010,7 @@ void missionSetTransporterExit(const SDWORD iPlayer, const SDWORD iExitTileX, co
     mission.iTranspExitTileX[iPlayer] = (UWORD)(scrollMinX + EDGE_SIZE);
   }
 
-  if ((iExitTileY > scrollMinY) && (iExitTileY < scrollMaxY))
+  if (iExitTileY > scrollMinY && iExitTileY < scrollMaxY)
     mission.iTranspExitTileY[iPlayer] = (UWORD)iExitTileY;
   else
   {
@@ -4297,7 +4288,7 @@ void setCampaignNumber(const UDWORD number)
   camNumber = number;
 }
 
-UDWORD getCampaignNumber(void) { return (camNumber); }
+UDWORD getCampaignNumber(void) { return camNumber; }
 
 /*deals with any selectedPlayer's transporters that are flying in when the 
 mission ends. bOffWorld is TRUE if the Mission is currenly offWorld*/

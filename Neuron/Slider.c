@@ -49,7 +49,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_SLIDER*)MALLOC(sizeof(W_SLIDER));
+  *ppsWidget = (W_SLIDER*)malloc(sizeof(W_SLIDER));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psSldHeap, ppsWidget))
@@ -75,7 +75,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   else
     (*ppsWidget)->pTip = NULL;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_SLIDER;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -98,7 +98,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   (*ppsWidget)->numStops = psInit->numStops;
   (*ppsWidget)->barSize = psInit->barSize;
 
-  sliderInitialise(*ppsWidget);
+  sliderInitialize(*ppsWidget);
 
   (*ppsWidget)->pos = psInit->pos;
 
@@ -108,8 +108,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 /* Free the memory used by a slider */
 void sliderFree(W_SLIDER* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_SLIDER)), "sliderFree: Invalid widget pointer");
-
+  
 #if W_USE_STRHEAP
 	if (psWidget->pTip)
 	{
@@ -118,17 +117,16 @@ void sliderFree(W_SLIDER* psWidget)
 #endif
 
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psSldHeap, psWidget);
 #endif
 }
 
-/* Initialise a slider widget before running it */
-void sliderInitialise(W_SLIDER* psWidget)
+/* Initialize a slider widget before running it */
+void sliderInitialize(W_SLIDER* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_SLIDER)), "sliderInitialise: Invalid slider pointer");
-
+  
   psWidget->state = 0;
   psWidget->pos = 0;
 }
@@ -137,8 +135,7 @@ void sliderInitialise(W_SLIDER* psWidget)
 UDWORD widgGetSliderPos(W_SCREEN* psScreen, const UDWORD id)
 {
   WIDGET* psWidget = widgGetFromID(psScreen, id);
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_SLIDER)), "widgGetSliderPos: couldn't find widget from id");
-  if (psWidget)
+    if (psWidget)
     return ((W_SLIDER*)psWidget)->pos;
 
   return 0;
@@ -148,8 +145,7 @@ UDWORD widgGetSliderPos(W_SCREEN* psScreen, const UDWORD id)
 void widgSetSliderPos(W_SCREEN* psScreen, const UDWORD id, UWORD pos)
 {
   WIDGET* psWidget = widgGetFromID(psScreen, id);
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_SLIDER)), "widgGetSliderPos: couldn't find widget from id");
-  if (psWidget)
+    if (psWidget)
   {
     if (pos > ((W_SLIDER*)psWidget)->numStops)
       ((W_SLIDER*)psWidget)->pos = ((W_SLIDER*)psWidget)->numStops;

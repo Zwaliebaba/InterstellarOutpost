@@ -10,9 +10,6 @@
 
 #include "piedef.h"
 
-/*
- *	Global Definitions
- */
 
 #define CLIP_BORDER	0
 

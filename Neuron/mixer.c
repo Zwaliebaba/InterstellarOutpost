@@ -30,7 +30,7 @@ static BOOL mixer_GetVolumeControlID(const DWORD dwComponentType, DWORD* pdwCont
     return FALSE;
   }
   /* allocate control space */
-  aMixerControl = MALLOC(mixerLine.cControls * sizeof(MIXERCONTROL));
+  aMixerControl = malloc(mixerLine.cControls * sizeof(MIXERCONTROL));
   if (aMixerControl == NULL)
   {
     DebugTrace(("mixer_GetVolumeControlID: malloc failed\n "));
@@ -63,7 +63,7 @@ static BOOL mixer_GetVolumeControlID(const DWORD dwComponentType, DWORD* pdwCont
   /* save control volume range */
   if (bControlFound == TRUE) { *piVolRange = aMixerControl[i].Bounds.dwMaximum - aMixerControl[i].Bounds.dwMinimum; }
 
-  FREE(aMixerControl);
+  free(aMixerControl);
 
   return bControlFound;
 #endif

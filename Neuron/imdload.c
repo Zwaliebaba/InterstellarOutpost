@@ -113,7 +113,7 @@ iIMDShape* iV_IMDLoad(const char* filename, const iBool palkeep)
     //         'BPIE'
     if (tt == 0x45495042)
     {
-      FREE(pFileData);	// free the file up
+      free(pFileData);	// free the file up
       return NULL;
     }
   }
@@ -121,7 +121,7 @@ iIMDShape* iV_IMDLoad(const char* filename, const iBool palkeep)
   UBYTE* pFileDataStart = pFileData;
   iIMDShape* pIMD = iV_ProcessIMD(&pFileData, pFileData + FileSize, path, imagePath, palkeep);
 
-  FREE(pFileDataStart);	// free the file up
+  free(pFileDataStart);	// free the file up
 
   return (pIMD);
 }
@@ -555,7 +555,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
     iV_Error(0xff, "(_imd_load_bsp) Too many polygons in IMD for BSP to handle");
 
   // Build table of nodes - we sort out the links later 
-  NodeList = MALLOC((sizeof(BSPTREENODE)) * BSPNodeCount);	// Allocate the entire node tree
+  NodeList = malloc((sizeof(BSPTREENODE)) * BSPNodeCount);	// Allocate the entire node tree
 
   memset(NodeList, 0, (sizeof(BSPTREENODE)) * BSPNodeCount);	// Zero it out ... we need to make all pointers NULL
 
@@ -681,7 +681,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
   }
 
   s->BSPNode = &NodeList[
-    0];	// Set the shape node list to the root node ... this can be used to FREE up the BSP memory if we needed to
+    0];	// Set the shape node list to the root node ... this can be used to free up the BSP memory if we needed to
 
   iV_DEBUG0("BSP Loaded AOK\n");
   return TRUE;

@@ -226,8 +226,8 @@ extern SDWORD aOpSize[];
 /* Check if two types are equivalent */
 extern BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
 
-// Initialise the interpreter
-extern BOOL interpInitialise(void);
+// Initialize the interpreter
+extern BOOL interpInitialize(void);
 
 // TRUE if the interpreter is currently running
 extern BOOL interpProcessorActive(void);

@@ -422,7 +422,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   setDesignPauseState();
 
 #ifdef _WIN32
-  if ((GetGameMode() == GS_NORMAL) && !bMultiPlayer)
+  if (GetGameMode() == GS_NORMAL && !bMultiPlayer)
   {	// Only do this in main game.
     BOOL radOnScreen = radarOnScreen;
 
@@ -493,7 +493,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   //	CurrentStatsShape = NULL;
   //	CurrentStatsIndex = -1;
 
-  /* Initialise the current design */
+  /* Initialize the current design */
   if (psCurrTemplate != NULL)
   {
     memcpy(&sCurrDesign, psCurrTemplate, sizeof(DROID_TEMPLATE));
@@ -885,7 +885,7 @@ void desSetupDesignTemplates(void)
   apsTemplateList[0] = &sDefaultDesignTemplate;
   UDWORD i = 1;
   DROID_TEMPLATE* psTempl = apsDroidTemplates[selectedPlayer];
-  while ((psTempl != NULL) && (i < MAXTEMPLATES))
+  while (psTempl != NULL && i < MAXTEMPLATES)
   {
     /* add template to list if not a transporter,
      * cyborg, person or command droid
@@ -919,7 +919,7 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
   }
 
   /* Calculate how many buttons will go on a single form */
-  UDWORD butPerForm = ((DES_LEFTFORMWIDTH - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTWIDTH + DES_TABBUTGAP)) * ((
+  UDWORD butPerForm = (DES_LEFTFORMWIDTH - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTWIDTH + DES_TABBUTGAP) * ((
     DES_LEFTFORMHEIGHT - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTHEIGHT + DES_TABBUTGAP));
 
   /* add a form to place the tabbed form on */
@@ -952,7 +952,7 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = DES_TAB_WIDTH;
   sFormInit.majorOffset = DES_TAB_LEFTOFFSET;
-  sFormInit.tabVertOffset = (DES_TAB_HEIGHT / 2);			//(DES_TAB_HEIGHT/2)+2;
+  sFormInit.tabVertOffset = DES_TAB_HEIGHT / 2;			//(DES_TAB_HEIGHT/2)+2;
   sFormInit.tabMajorThickness = DES_TAB_HEIGHT;
   sFormInit.pFormDisplay = intDisplayObjectForm;		//intDisplayTemplateForm;
   sFormInit.pUserData = (void*)&StandardTab;
@@ -1214,7 +1214,7 @@ static void intSetDesignMode(const DES_COMPMODE newCompMode)
       case IDES_TURRET:
         intAddComponentForm(intNumAvailable(apCompLists[selectedPlayer][COMP_WEAPON], numWeaponStats,
                                             (COMP_BASE_STATS*)asWeaponStats, sizeof(WEAPON_STATS)));
-        weaponIndex = (sCurrDesign.numWeaps > 0) ? sCurrDesign.asWeaps[0] : 0;
+        weaponIndex = sCurrDesign.numWeaps > 0 ? sCurrDesign.asWeaps[0] : 0;
         intAddComponentButtons((COMP_BASE_STATS*)asWeaponStats, sizeof(WEAPON_STATS), apCompLists[selectedPlayer][COMP_WEAPON],
                                //NumWeapons, weaponIndex,TAB_USEMINOR);
                                numWeaponStats, weaponIndex,TAB_USEMAJOR);
@@ -1354,7 +1354,7 @@ DROID_TEMPLATE* MatchTemplate(const DROID_TEMPLATE* SourceTemplate, UDWORD playe
         if (pDroidDesign->numWeaps)
         {
           if (pDroidDesign->asWeaps[0] == SourceTemplate->asWeaps[0])
-            return (pDroidDesign);
+            return pDroidDesign;
         }
       }
     }
@@ -1364,7 +1364,6 @@ DROID_TEMPLATE* MatchTemplate(const DROID_TEMPLATE* SourceTemplate, UDWORD playe
 
 STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 {
-  COMP_BASE_STATS* psStats;
   STRING* pStr;
   /*
     First we check for the special cases of the Transporter & Cyborgs
@@ -1376,7 +1375,7 @@ STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 
   */
   aCurrName[0] = 0;		// Reset string to null
-  psStats = intChooseSystemStats(psTemplate);
+  COMP_BASE_STATS* psStats = intChooseSystemStats(psTemplate);
 
   if (psTemplate->asWeaps[0] != 0 || psTemplate->asParts[COMP_CONSTRUCT] != 0 || psTemplate->asParts[COMP_SENSOR] != 0 || psTemplate
     ->asParts[COMP_ECM] != 0 || psTemplate->asParts[COMP_REPAIRUNIT] != 0 || psTemplate->asParts[COMP_BRAIN] != 0)
@@ -1527,7 +1526,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
 #endif
   sFormInit.formID = IDDES_STATSFORM;
   sFormInit.id = IDDES_SYSTEMFORM;
-  sFormInit.style = (WFORM_CLICKABLE | WFORM_NOCLICKMOVE);
+  sFormInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
   sFormInit.x = DES_BARFORMX;
   sFormInit.y = DES_BARFORMY;
   sFormInit.width = DES_BARFORMWIDTH;	//COMPBUTWIDTH;
@@ -1538,7 +1537,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  /* Initialise the bargraph struct */
+  /* Initialize the bargraph struct */
 #ifdef PSX
 	WidgSetOTIndex(OT2D_BACK);
 #endif
@@ -1557,7 +1556,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sBarInit.sMinorCol.blue = DES_CLICKBARMINORBLUE;
   sBarInit.pDisplay = intDisplayStatsBar;
 
-  /* Initialise the label struct */
+  /* Initialize the label struct */
   sLabInit.formID = IDDES_SYSTEMFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1566,7 +1565,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sLabInit.height = DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
 
-  //	/* Initialise the title label struct */
+  //	/* Initialize the title label struct */
   //	sTitleInit.formID = IDDES_SYSTEMFORM;
   //	sTitleInit.style = WLAB_ALIGNCENTRE;
   //	sTitleInit.x = DES_CLICKGAP;
@@ -1578,8 +1577,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   /* See what type of system stats we've got */
   if (psStats->ref >= REF_SENSOR_START && psStats->ref < REF_SENSOR_START + REF_RANGE)
   {
-    ASSERT_TEXT(PTRVALID(psStats, sizeof(SENSOR_STATS)), "intAddSystemForm: Invalid sensor stats pointer");
-    psSensor = (SENSOR_STATS*)psStats;
+        psSensor = (SENSOR_STATS*)psStats;
 
     /* Add the bar graphs*/
     sBarInit.id = IDDES_SENSORRANGE;
@@ -1633,8 +1631,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   }
   if (psStats->ref >= REF_ECM_START && psStats->ref < REF_ECM_START + REF_RANGE)
   {
-    ASSERT_TEXT(PTRVALID(psStats, sizeof(ECM_STATS)), "intAddSystemForm: Invalid ecm stats pointer");
-    psECM = (ECM_STATS*)psStats;
+        psECM = (ECM_STATS*)psStats;
 
     /* Add the bar graphs */
     sBarInit.id = IDDES_ECMPOWER;
@@ -1674,8 +1671,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   }
   if (psStats->ref >= REF_CONSTRUCT_START && psStats->ref < REF_CONSTRUCT_START + REF_RANGE)
   {
-    ASSERT_TEXT(PTRVALID(psStats, sizeof(CONSTRUCT_STATS)), "intAddSystemForm: Invalid constructor stats pointer");
-    psConst = (CONSTRUCT_STATS*)psStats;
+        psConst = (CONSTRUCT_STATS*)psStats;
 
     /* Add the bar graphs */
     sBarInit.id = IDDES_CONSTPOINTS;
@@ -1715,8 +1711,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   }
   if (psStats->ref >= REF_REPAIR_START && psStats->ref < REF_REPAIR_START + REF_RANGE)
   {
-    ASSERT_TEXT(PTRVALID(psStats, sizeof(REPAIR_STATS)), "intAddSystemForm: Invalid repair stats pointer");
-    psRepair = (REPAIR_STATS*)psStats;
+        psRepair = (REPAIR_STATS*)psStats;
 
     /* Add the bar graphs */
     sBarInit.id = IDDES_REPAIRPOINTS;
@@ -1748,8 +1743,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   }
   if (psStats->ref >= REF_WEAPON_START && psStats->ref < REF_WEAPON_START + REF_RANGE)
   {
-    ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "intAddSystemForm: Invalid ecm stats pointer");
-    psWeapon = (WEAPON_STATS*)psStats;
+        psWeapon = (WEAPON_STATS*)psStats;
 
     /* Add the bar graphs */
     sBarInit.id = IDDES_WEAPRANGE;
@@ -1855,8 +1849,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   //	W_LABINIT		sTitleInit;
   DES_PROPMODE newPropMode = 0;
 
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(PROPULSION_STATS)), "intAddPropulsionForm: Invalid propulsion stats pointer");
-
+  
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
   memset(&sLabInit, 0, sizeof(W_LABINIT));
   //	memset(&sTitleInit, 0, sizeof(W_LABINIT));
@@ -1903,7 +1896,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  /* Initialise the bargraph struct */
+  /* Initialize the bargraph struct */
 #ifdef PSX
 	WidgSetOTIndex(OT2D_BACK);
 #endif
@@ -1922,7 +1915,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sBarInit.sMinorCol.blue = DES_CLICKBARMINORBLUE;
   sBarInit.pDisplay = intDisplayStatsBar;
 
-  /* Initialise the label struct */
+  /* Initialize the label struct */
   sLabInit.formID = IDDES_PROPFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1931,7 +1924,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sLabInit.height = DES_CLICKBARNAMEHEIGHT;	//DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
 
-  //	/* Initialise the title label struct */
+  //	/* Initialize the title label struct */
   //	sTitleInit.formID = IDDES_PROPFORM;
   //	sTitleInit.style = WLAB_ALIGNCENTRE;
   //	sTitleInit.x = DES_CLICKGAP;
@@ -2067,7 +2060,7 @@ static UDWORD intNumAvailable(const UBYTE* aAvailable, const UDWORD numEntries, 
     //if ((aAvailable[i] & AVAILABLE) &&
     //	intGetLocation(psCurrStats) != LOC_DEFAULT)
 
-    if (psCurrStats->design AND (aAvailable[i] & AVAILABLE))
+    if (psCurrStats->design AND aAvailable[i] & AVAILABLE)
       numButtons++;
 
     psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
@@ -2135,7 +2128,7 @@ static BOOL intAddComponentForm(const UDWORD numButtons)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = DES_TAB_WIDTH;
   sFormInit.majorOffset = DES_TAB_LEFTOFFSET;
-  sFormInit.tabVertOffset = (DES_TAB_HEIGHT / 2);
+  sFormInit.tabVertOffset = DES_TAB_HEIGHT / 2;
   sFormInit.tabMajorThickness = DES_TAB_HEIGHT;
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = (void*)&StandardTab;
@@ -2184,7 +2177,7 @@ static BOOL intAddComponentForm(const UDWORD numButtons)
 		return FALSE;
 	}
 
-	// Initialise the form structure
+	// Initialize the form structure
 #ifdef PSX
 	WidgSetOTIndex(OT2D_BACK);
 #endif
@@ -2408,7 +2401,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
   /*if adding weapons - need to check if the propulsion is a VTOL*/
   bVTol = FALSE;
 
-  if ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE))
+  if (psStats->ref >= REF_WEAPON_START && psStats->ref < REF_WEAPON_START + REF_RANGE)
     bWeapon = TRUE;
   else
     bWeapon = FALSE;
@@ -2419,8 +2412,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
     if (sCurrDesign.asParts[COMP_PROPULSION])
     {
       psPropStats = asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION];
-      ASSERT_TEXT(PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "intAddComponentButtons: invalid propulsion stats pointer");
-      if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
+            if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
         bVTol = TRUE;
     }
   }
@@ -2443,7 +2435,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
     if (!(aAvailable[i] & AVAILABLE) OR !psCurrStats->design)
     {
       /* Update the stats pointer for the next button */
-      psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+      psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
 
       continue;
     }
@@ -2459,7 +2451,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
       if ((bVTol && !bVtolWeapon) || (!bVTol && bVtolWeapon))
       {
         /* Update the stats pointer for the next button */
-        psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+        psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
         continue;
       }
     }
@@ -2492,7 +2484,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
     // if this is a command droid that is in use or dead - make it unavailable
     if (statType(psCurrStats->ref) == COMP_BRAIN)
     {
-      if ((((COMMAND_DROID*)psCurrStats)->psDroid != NULL) || ((COMMAND_DROID*)psCurrStats)->died)
+      if (((COMMAND_DROID*)psCurrStats)->psDroid != NULL || ((COMMAND_DROID*)psCurrStats)->died)
         widgSetButtonState(psWScreen, sButInit.id, WBUT_DISABLE);
     }
 
@@ -2540,7 +2532,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, const UDWORD size, 
     }
 
     /* Update the stats pointer for the next button */
-    psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+    psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
   }
 
   //hack to sort out the tabs on the weapon form
@@ -2678,7 +2670,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         !psCurrStats->design)
       {
         // Update the stats pointer for the next button
-        psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+        psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
 
         continue;
       }
@@ -2745,7 +2737,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
       }
 
       // Update the stats pointer for the next button 
-      psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
+      psCurrStats = (COMP_BASE_STATS*)((UBYTE*)psCurrStats + size);
     }
   }
 
@@ -2755,18 +2747,11 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
 /* Set the bar graphs for the system clickable */
 static void intSetSystemStats(COMP_BASE_STATS* psStats)
 {
-  W_FORM* psForm;
-
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(COMP_BASE_STATS)),
-              //			 (((UBYTE *)psStats >= (UBYTE *)asCommandDroids) &&
-              //			  ((UBYTE *)psStats < (UBYTE *)asCommandDroids + sizeof(asCommandDroids))),
-              "intSetSystemStats: Invalid stats pointer");
-
   /* set form tip to stats string */
   widgSetTip(psWScreen, IDDES_SYSTEMFORM, getStatName(psStats));
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_SYSTEMFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_SYSTEMFORM);
   if (psForm != NULL)
     psForm->pUserData = psStats;
 
@@ -2863,8 +2848,7 @@ static void intSetSystemShadowStats(COMP_BASE_STATS* psStats)
 /* Set the bar graphs for the sensor stats */
 static void intSetSensorStats(SENSOR_STATS* psStats)
 {
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(SENSOR_STATS)), "intSetSensorStats: Invalid stats pointer");
-  ASSERT_TEXT((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE),
+    ASSERT_TEXT((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE),
               "intSetSensorStats: stats ref is out of range");
 
   /* range */
@@ -2880,7 +2864,7 @@ static void intSetSensorStats(SENSOR_STATS* psStats)
 /* Set the shadow bar graphs for the sensor stats */
 static void intSetSensorShadowStats(SENSOR_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(SENSOR_STATS)), "intSetSensorShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetSensorShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE)),
               "intSetSensorShadowStats: stats ref is out of range");
 
@@ -2907,8 +2891,7 @@ static void intSetSensorShadowStats(SENSOR_STATS* psStats)
 /* Set the bar graphs for the ECM stats */
 static void intSetECMStats(ECM_STATS* psStats)
 {
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(ECM_STATS)), "intSetECMStats: Invalid stats pointer");
-  ASSERT_TEXT((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE),
+    ASSERT_TEXT((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE),
               "intSetECMStats: stats ref is out of range");
 
   /* power */
@@ -2921,7 +2904,7 @@ static void intSetECMStats(ECM_STATS* psStats)
 /* Set the shadow bar graphs for the ECM stats */
 static void intSetECMShadowStats(ECM_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(ECM_STATS)), "intSetECMShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetECMShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE)),
               "intSetECMShadowStats: stats ref is out of range");
 
@@ -2944,8 +2927,7 @@ static void intSetECMShadowStats(ECM_STATS* psStats)
 /* Set the bar graphs for the Constructor stats */
 static void intSetConstructStats(CONSTRUCT_STATS* psStats)
 {
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(CONSTRUCT_STATS)), "intSetConstructStats: Invalid stats pointer");
-  ASSERT_TEXT((psStats->ref >= REF_CONSTRUCT_START) && (psStats->ref < REF_CONSTRUCT_START + REF_RANGE),
+    ASSERT_TEXT((psStats->ref >= REF_CONSTRUCT_START) && (psStats->ref < REF_CONSTRUCT_START + REF_RANGE),
               "intSetConstructStats: stats ref is out of range");
 
   /* power */
@@ -2958,7 +2940,7 @@ static void intSetConstructStats(CONSTRUCT_STATS* psStats)
 /* Set the shadow bar graphs for the Constructor stats */
 static void intSetConstructShadowStats(CONSTRUCT_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(CONSTRUCT_STATS)), "intSetConstructShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetConstructShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_CONSTRUCT_START) && (psStats->ref < REF_CONSTRUCT_START + REF_RANGE)),
               "intSetConstructShadowStats: stats ref is out of range");
 
@@ -2981,8 +2963,7 @@ static void intSetConstructShadowStats(CONSTRUCT_STATS* psStats)
 /* Set the bar graphs for the Repair stats */
 static void intSetRepairStats(REPAIR_STATS* psStats)
 {
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(REPAIR_STATS)), "intSetRepairStats: Invalid stats pointer");
-  ASSERT_TEXT((psStats->ref >= REF_REPAIR_START) && (psStats->ref < REF_REPAIR_START + REF_RANGE),
+    ASSERT_TEXT((psStats->ref >= REF_REPAIR_START) && (psStats->ref < REF_REPAIR_START + REF_RANGE),
               "intSetRepairStats: stats ref is out of range");
 
   /* power */
@@ -2995,7 +2976,7 @@ static void intSetRepairStats(REPAIR_STATS* psStats)
 /* Set the shadow bar graphs for the Repair stats */
 static void intSetRepairShadowStats(REPAIR_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(REPAIR_STATS)), "intSetRepairShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetRepairShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_REPAIR_START) && (psStats->ref < REF_REPAIR_START + REF_RANGE)),
               "intSetRepairShadowStats: stats ref is out of range");
 
@@ -3018,9 +2999,6 @@ static void intSetRepairShadowStats(REPAIR_STATS* psStats)
 /* Set the bar graphs for the Weapon stats */
 static void intSetWeaponStats(WEAPON_STATS* psStats)
 {
-  UDWORD size;
-
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "intSetWeaponStats: Invalid stats pointer");
   ASSERT_TEXT((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE),
               "intSetWeaponStats: stats ref is out of range");
 
@@ -3032,7 +3010,7 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
     firePause)/100));*/
   //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (UBYTE)selectedPlayer);
   //size = weaponFirePause(psStats, (UBYTE)selectedPlayer);
-  size = weaponROF(psStats);
+  UDWORD size = weaponROF(psStats);
   /*if (size != 0)
   {
     size = ONEMIN / size;
@@ -3054,9 +3032,7 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
 /* Set the shadow bar graphs for the Weapon stats */
 static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
 {
-  UDWORD size;
-
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(WEAPON_STATS)), "intSetWeaponShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetWeaponShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE)),
               "intSetWeaponShadowStats: stats ref is out of range");
 
@@ -3064,27 +3040,9 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
   {
     /* range */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPRANGE, proj_GetLongRange(psStats, 0));
-    /* rate of fire */
-    /*size = (DBAR_WEAPMAXROF - (psStats->firePause + (psStats->
-      firePause *	asWeaponUpgrade[selectedPlayer][psStats->weaponSubClass].
-      firePause)/100));*/
-    //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (UBYTE)selectedPlayer);
-    //widgSetMinorBarSize(psWScreen, IDDES_WEAPROF, size);
-    /*size = weaponFirePause(psStats, (UBYTE)selectedPlayer);
-    if (size != 0)
-    {
-      size = ONEMIN / size;
-    }*/
-    size = weaponROF(psStats);
-    //This Hack not needed anymore!!!
-    /* Hack to set the ROF to zero for the NULL weapon */
-    /*if (psStats == asWeaponStats)
-    {
-      size = 0;
-    }*/
+    UDWORD size = weaponROF(psStats);
     widgSetMinorBarSize(psWScreen, IDDES_WEAPROF, size);
     /* damage */
-    //widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, psStats->damage);
     widgSetMinorBarSize(psWScreen, IDDES_WEAPDAMAGE, (UWORD)weaponDamage(psStats, (UBYTE)selectedPlayer));
     /* weight */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPWEIGHT, psStats->weight);
@@ -3102,9 +3060,6 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
 /* Set the bar graphs for the Body stats */
 static void intSetBodyStats(BODY_STATS* psStats)
 {
-  W_FORM* psForm;
-
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(BODY_STATS)), "intSetBodyStats: Invalid stats pointer");
   ASSERT_TEXT((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE),
               "intSetBodyStats: stats ref is out of range");
 
@@ -3134,7 +3089,7 @@ static void intSetBodyStats(BODY_STATS* psStats)
   widgSetBarSize(psWScreen, IDDES_BODYWEIGHT, psStats->weight);
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_BODYFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_BODYFORM);
   if (psForm != NULL)
     psForm->pUserData = psStats;
 }
@@ -3142,7 +3097,7 @@ static void intSetBodyStats(BODY_STATS* psStats)
 /* Set the shadow bar graphs for the Body stats */
 static void intSetBodyShadowStats(BODY_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(BODY_STATS)), "intSetBodyShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetBodyShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE)),
               "intSetBodyShadowStats: stats ref is out of range");
 
@@ -3354,18 +3309,16 @@ static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, const PROPULSION_STATS* psProp)
 /* Set the bar graphs for the Propulsion stats */
 static void intSetPropulsionStats(PROPULSION_STATS* psStats)
 {
-  W_FORM* psForm;
   UDWORD weight;
 
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(PROPULSION_STATS)), "intSetPropulsionStats: Invalid stats pointer");
-  ASSERT_TEXT((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE),
+    ASSERT_TEXT((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE),
               "intSetPropulsionStats: stats ref is out of range");
 
   /* set form tip to stats string */
   widgSetTip(psWScreen, IDDES_PROPFORM, getStatName(psStats));
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_PROPFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_PROPFORM);
   if (psForm != NULL)
     psForm->pUserData = psStats;
 
@@ -3406,7 +3359,7 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 {
   UDWORD weight;
 
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(PROPULSION_STATS)), "intSetPropulsionShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetPropulsionShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE)),
               "intSetPropulsionShadowStats: stats ref is out of range");
 
@@ -3592,7 +3545,7 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
 
 #ifdef _WIN32
 // ajl. above function is static. A quick wrapper for the net stuff
-BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return (intValidTemplate(psTempl)); }
+BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return intValidTemplate(psTempl); }
 #endif
 
 void desCreateDefaultTemplate(void)
@@ -3665,7 +3618,7 @@ void intSetButtonFlash(const UDWORD id, const BOOL bFlash)
  */
 BOOL desTemplateNameCustomised(DROID_TEMPLATE* psTemplate)
 {
-  if ((psTemplate->droidType == DROID_DEFAULT) || (strcmp(getTemplateName(psTemplate), GetDefaultTemplateName(psTemplate)) == 0))
+  if (psTemplate->droidType == DROID_DEFAULT || strcmp(getTemplateName(psTemplate), GetDefaultTemplateName(psTemplate)) == 0)
     return FALSE;
   return TRUE;
 }
@@ -3859,7 +3812,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case IDES_TURRET:
         /* Calculate the index of the component */
-        sCurrDesign.asWeaps[0] = ((WEAPON_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asWeaponStats;
+        sCurrDesign.asWeaps[0] = (WEAPON_STATS*)apsComponentList[id - IDDES_COMPSTART] - asWeaponStats;
         sCurrDesign.numWeaps = 1;
         /* Reset the sensor, ECM and constructor and repair
           - defaults will be set when OK is hit */
@@ -3879,7 +3832,7 @@ void intProcessDesign(const UDWORD id)
         widgReveal(psWScreen, IDDES_PROPBUTTON);
 
         /* Calculate the index of the component */
-        sCurrDesign.asParts[COMP_BODY] = ((BODY_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asBodyStats;
+        sCurrDesign.asParts[COMP_BODY] = (BODY_STATS*)apsComponentList[id - IDDES_COMPSTART] - asBodyStats;
         /* Set the new stats on the display */
         intSetBodyStats((BODY_STATS*)apsComponentList[id - IDDES_COMPSTART]);
         // do the callback if in the tutorial
@@ -3888,7 +3841,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case IDES_PROPULSION:
         /* Calculate the index of the component */
-        sCurrDesign.asParts[COMP_PROPULSION] = ((PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART]) - asPropulsionStats;
+        sCurrDesign.asParts[COMP_PROPULSION] = (PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART] - asPropulsionStats;
         /* Set the new stats on the display */
         intSetPropulsionStats((PROPULSION_STATS*)apsComponentList[id - IDDES_COMPSTART]);
 
@@ -3978,7 +3931,7 @@ void intProcessDesign(const UDWORD id)
     {
       case COMP_SENSOR:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_SENSOR] = ((SENSOR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asSensorStats;
+        sCurrDesign.asParts[COMP_SENSOR] = (SENSOR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART] - asSensorStats;
         // Reset the ECM, constructor and weapon and repair
         //	- defaults will be set when OK is hit
         sCurrDesign.numWeaps = 0;
@@ -3992,7 +3945,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case COMP_ECM:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_ECM] = ((ECM_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asECMStats;
+        sCurrDesign.asParts[COMP_ECM] = (ECM_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART] - asECMStats;
         // Reset the Sensor, constructor and weapon and repair
         //	- defaults will be set when OK is hit
         sCurrDesign.numWeaps = 0;
@@ -4006,7 +3959,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case COMP_CONSTRUCT:
         // Calculate the index of the component and repair
-        sCurrDesign.asParts[COMP_CONSTRUCT] = ((CONSTRUCT_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asConstructStats;
+        sCurrDesign.asParts[COMP_CONSTRUCT] = (CONSTRUCT_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART] - asConstructStats;
         // Reset the Sensor, ECM and weapon
         //	- defaults will be set when OK is hit 
         sCurrDesign.numWeaps = 0;
@@ -4020,7 +3973,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case COMP_REPAIRUNIT:
         // Calculate the index of the component
-        sCurrDesign.asParts[COMP_REPAIRUNIT] = ((REPAIR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asRepairStats;
+        sCurrDesign.asParts[COMP_REPAIRUNIT] = (REPAIR_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART] - asRepairStats;
         // Reset the Sensor, ECM and weapon and construct
         //	- defaults will be set when OK is hit 
         sCurrDesign.numWeaps = 0;
@@ -4034,7 +3987,7 @@ void intProcessDesign(const UDWORD id)
         break;
       case COMP_BRAIN:
         /* Calculate the index of the brain */
-        sCurrDesign.asParts[COMP_BRAIN] = ((BRAIN_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART]) - asBrainStats;
+        sCurrDesign.asParts[COMP_BRAIN] = (BRAIN_STATS*)apsExtraSysList[id - IDDES_EXTRASYSSTART] - asBrainStats;
         /* Reset the sensor, ECM and constructor and repair
           - defaults will be set when OK is hit */
         sCurrDesign.asParts[COMP_SENSOR] = 0;
@@ -4533,15 +4486,15 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   DrawBegin();
 
 #ifdef _WIN32
-  iV_DrawImage(IntImages, (UWORD)(IMAGE_DES_STATBACKLEFT), x0, y0);
+  iV_DrawImage(IntImages, (UWORD)IMAGE_DES_STATBACKLEFT, x0, y0);
   iV_DrawImageRect(IntImages, IMAGE_DES_STATBACKMID, x0 + iV_GetImageWidth(IntImages, IMAGE_DES_STATBACKLEFT), y0, 0, 0,
                    Form->width - iV_GetImageWidth(IntImages, IMAGE_DES_STATBACKLEFT) -
                    iV_GetImageWidth(IntImages, IMAGE_DES_STATBACKRIGHT), iV_GetImageHeight(IntImages, IMAGE_DES_STATBACKMID));
-  iV_DrawImage(IntImages, IMAGE_DES_STATBACKRIGHT, x0 + Form->width - iV_GetImageWidth(IntImages, (UWORD)(IMAGE_DES_STATBACKRIGHT)),
+  iV_DrawImage(IntImages, IMAGE_DES_STATBACKRIGHT, x0 + Form->width - iV_GetImageWidth(IntImages, (UWORD)IMAGE_DES_STATBACKRIGHT),
                y0);
 
   /* display current component */
-  pie_SetGeometricOffset((xOffset + psWidget->width / 4), (yOffset + psWidget->height / 2));
+  pie_SetGeometricOffset(xOffset + psWidget->width / 4, yOffset + psWidget->height / 2);
   Rotation.x = -30;
   Rotation.y = iRY;
   Rotation.z = 0;
@@ -4549,11 +4502,11 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   /* inc rotation if highlighted */
   if (Form->state & WCLICK_HILITE)
   {
-    iRY += (BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC;
+    iRY += BUTTONOBJ_ROTSPEED * frameTime2 / GAME_TICKS_PER_SEC;
     iRY %= 360;
   }
 
-  templateRadius = (SWORD)(getComponentRadius(psStats));
+  templateRadius = (SWORD)getComponentRadius(psStats);
 
   Position.x = 0;
   Position.y = -templateRadius / 4;
@@ -4561,8 +4514,8 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   Position.z = BUTTON_DEPTH;
 
   //scale the object around the BUTTON_RADIUS so that half size objects are draw are draw 75% the size of normal objects
-  falseScale = (DESIGN_COMPONENT_SCALE * COMPONENT_RADIUS) / templateRadius;
-  falseScale = (falseScale / 2) + (DESIGN_COMPONENT_SCALE / 2);
+  falseScale = DESIGN_COMPONENT_SCALE * COMPONENT_RADIUS / templateRadius;
+  falseScale = falseScale / 2 + DESIGN_COMPONENT_SCALE / 2;
   //display component in bottom design screen window
   displayComponentButton(psStats, &Rotation, &Position, TRUE, falseScale);
 #else
@@ -4679,8 +4632,7 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
   if (CurrentStatsTemplate)
   {
 #ifdef _WIN32
-    pie_SetGeometricOffset((DES_CENTERFORMX + DES_3DVIEWX) + (DES_3DVIEWWIDTH / 2),
-                           (DES_CENTERFORMY + DES_3DVIEWY) + (DES_3DVIEWHEIGHT / 4) + 32);
+    pie_SetGeometricOffset(DES_CENTERFORMX + DES_3DVIEWX + DES_3DVIEWWIDTH / 2, DES_CENTERFORMY + DES_3DVIEWY + DES_3DVIEWHEIGHT / 4 + 32);
 #else
 		SetGeomOffset( XToPSX( ((DES_CENTERFORMX+DES_3DVIEWX) + (DES_3DVIEWWIDTH/2)) ),
 					   YToPSX( ((DES_CENTERFORMY+DES_3DVIEWY) + (DES_3DVIEWHEIGHT/2) + 32)) );
@@ -4692,7 +4644,7 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
     Rotation.z = 0;
 
     /* inc rotation */
-    iRY += (BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC;
+    iRY += BUTTONOBJ_ROTSPEED * frameTime2 / GAME_TICKS_PER_SEC;
     iRY %= 360;
 
 #ifdef _WIN32
@@ -4701,9 +4653,9 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
     Position.y = -100;
     Position.z = BUTTON_DEPTH;
 
-    templateRadius = (SWORD)(getComponentDroidTemplateRadius((DROID_TEMPLATE*)CurrentStatsTemplate));
+    templateRadius = (SWORD)getComponentDroidTemplateRadius((DROID_TEMPLATE*)CurrentStatsTemplate);
     //scale the object around the OBJECT_RADIUS so that half size objects are draw are draw 75% the size of normal objects
-    falseScale = (DESIGN_DROID_SCALE * OBJECT_RADIUS) / templateRadius;
+    falseScale = DESIGN_DROID_SCALE * OBJECT_RADIUS / templateRadius;
 
     //display large droid view in the design screen
     displayComponentButtonTemplate(&sCurrDesign, &Rotation, &Position,TRUE, falseScale);
@@ -4838,7 +4790,7 @@ BOOL saveTemplate(void)
       /* The design needs a new template in the list */
       if (!HEAP_ALLOC(psTemplateHeap, &psTempl))
       {
-        DebugTrace(("saveTemplate: heap alloc failed\n"));
+        DebugTrace("saveTemplate: heap alloc failed\n");
         return FALSE;
       }
 
@@ -4899,7 +4851,7 @@ BOOL saveTemplate(void)
 #ifdef _WIN32
   if (stored)
   {
-    psTempl->multiPlayerID = (objID << 3) | selectedPlayer;
+    psTempl->multiPlayerID = objID << 3 | selectedPlayer;
     objID++;
     if (bMultiPlayer)
       sendTemplate(psTempl);

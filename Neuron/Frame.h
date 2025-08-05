@@ -1,7 +1,7 @@
 #pragma once
 
-/* Initialise the frame work library */
-extern BOOL frameInitialise(HANDLE hInstance,		// The windows application instance
+/* Initialize the frame work library */
+extern BOOL frameInitialize(HANDLE hInstance,		// The windows application instance
                             STRING* pWindowName,	// The text to appear in the window title bar
                             UDWORD width,			// The display width
                             UDWORD height,			// The display height

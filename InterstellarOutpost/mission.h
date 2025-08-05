@@ -123,7 +123,7 @@ extern BOOL withinLandingZone(UDWORD x, UDWORD y);
 extern void setLandingZone(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2);
 extern LANDING_ZONE* getLandingZone(SDWORD i);
 
-/*Initialises all the nogo areas to 0*/
+/*Initializes all the nogo areas to 0*/
 extern void initNoGoAreas(void);
 //sets the coords for a no go area
 extern void setNoGoArea(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2, UBYTE area);

@@ -59,7 +59,7 @@ void testRender(void);
 
 /* code */
 #ifdef _DEBUG
-UDWORD getBucketRejected(void) { return (rejected); }
+UDWORD getBucketRejected(void) { return rejected; }
 #endif
 /* reset object list */
 BOOL bucketSetupList(void)
@@ -114,7 +114,7 @@ extern BOOL bucketAddTypeToList(const RENDER_TYPE objectType, void* pObject)
   {
     //		DebugTrace("bucket sort too many objects");
     /* Just get out if there's too much to render already...! */
-    return (TRUE);
+    return TRUE;
   }
   resourceCounter++;
   ASSERT_TEXT(resourceCounter <= NUM_OBJECTS, "bucketAddTypeToList: too many objects");
@@ -124,8 +124,8 @@ extern BOOL bucketAddTypeToList(const RENDER_TYPE objectType, void* pObject)
   newTag->pObject = pObject;
   if (pie_Hardware())
   {
-    if ((objectType == RENDER_EFFECT) && ((((EFFECT*)pObject)->group == EFFECT_EXPLOSION) || (((EFFECT*)pObject)->group ==
-      EFFECT_CONSTRUCTION) || (((EFFECT*)pObject)->group == EFFECT_SMOKE) || (((EFFECT*)pObject)->group == EFFECT_FIREWORK)))
+    if (objectType == RENDER_EFFECT && (((EFFECT*)pObject)->group == EFFECT_EXPLOSION || ((EFFECT*)pObject)->group ==
+      EFFECT_CONSTRUCTION || ((EFFECT*)pObject)->group == EFFECT_SMOKE || ((EFFECT*)pObject)->group == EFFECT_FIREWORK))
       z = bucketCalculateZ(objectType, pObject);
     else if (objectType == RENDER_SHADOW)
       z = bucketCalculateZ(objectType, pObject);
@@ -186,7 +186,7 @@ extern BOOL bucketAddTypeToList(const RENDER_TYPE objectType, void* pObject)
   else if (z < zMin)
     zMin = z;
 
-  z = (z * NUM_BUCKETS) / BUCKET_RANGE;
+  z = z * NUM_BUCKETS / BUCKET_RANGE;
 
   if (z >= NUM_BUCKETS)
     z = NUM_BUCKETS - 1;
@@ -307,8 +307,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   {
 #ifdef _WIN32
     case RENDER_PARTICLE:
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
@@ -330,8 +330,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         radius = ((ATPART*)pObject)->imd->radius;
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
@@ -352,14 +352,14 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         //the weapon stats holds the reference to which graphic to use
         pImd = ((PROJ_OBJECT*)pObject)->psWStats->pInFlightGraphic;
 
-        px = g_player.p.x & (TILE_UNITS - 1);
-        pz = g_player.p.z & (TILE_UNITS - 1);
+        px = g_player.p.x & TILE_UNITS - 1;
+        pz = g_player.p.z & TILE_UNITS - 1;
 
         /* Translate */
         iV_TRANSLATE(px, 0, -pz);
 
         psSimpObj = (SIMPLE_OBJECT*)pObject;
-        position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+        position.x = psSimpObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
         position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
         position.y = psSimpObj->z;
@@ -372,29 +372,29 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
           radius = pImd->radius;
           radius *= SCALE_DEPTH;
           radius /= z;
-          if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y -
-            radius > CLIP_BOTTOM))
+          if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y -
+            radius > CLIP_BOTTOM)
             z = -1;
         }
 #endif
       }
       break;
     case RENDER_STRUCTURE://not depth sorted
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psSimpObj = (SIMPLE_OBJECT*)pObject;
-      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.x = psSimpObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
       //if((objectType == RENDER_STRUCTURE) AND (((STRUCTURE*)pObject)->
       //	pStructureType->type >= REF_DEFENSE) AND
       //	(((STRUCTURE*)pObject)->pStructureType->type<=REF_TOWER4))
-      if ((objectType == RENDER_STRUCTURE) AND ((((STRUCTURE*)pObject)->pStructureType->type == REF_DEFENSE) OR (((STRUCTURE*)
-        pObject)->pStructureType->type == REF_WALL) OR (((STRUCTURE*)pObject)->pStructureType->type == REF_WALLCORNER)))
+      if (objectType == RENDER_STRUCTURE AND (((STRUCTURE*)pObject)->pStructureType->type == REF_DEFENSE OR ((STRUCTURE*)
+        pObject)->pStructureType->type == REF_WALL OR ((STRUCTURE*)pObject)->pStructureType->type == REF_WALLCORNER))
       {
         position.y = psSimpObj->z + 64;
 #ifdef BUCKET_CLIP
@@ -405,7 +405,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       {
         position.y = psSimpObj->z;
 #ifdef BUCKET_CLIP
-        radius = (((STRUCTURE*)pObject)->sDisplay.imd->radius) * 2;//other building clipping not so close
+        radius = ((STRUCTURE*)pObject)->sDisplay.imd->radius * 2;//other building clipping not so close
 #endif
       }
 
@@ -416,21 +416,21 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         //particle use the image radius
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
       break;
     case RENDER_FEATURE://not depth sorted
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psSimpObj = (SIMPLE_OBJECT*)pObject;
-      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.x = psSimpObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
       position.y = psSimpObj->z + 2;
@@ -443,22 +443,22 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         radius = ((FEATURE*)pObject)->sDisplay.imd->radius;
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
       break;
     case RENDER_ANIMATION://not depth sorted
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psCompObj = (COMPONENT_OBJECT*)pObject;
       psSimpObj = (SIMPLE_OBJECT*)psCompObj->psParent;
-      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.x = psSimpObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
       position.y = psSimpObj->z;
 
@@ -496,14 +496,14 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     case RENDER_DROID:
     case RENDER_SHADOW:
       psDroid = (DROID*)pObject;
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psSimpObj = (SIMPLE_OBJECT*)pObject;
-      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.x = psSimpObj->x - g_player.p.x - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
       position.y = psSimpObj->z;
       if (objectType == RENDER_SHADOW)
@@ -511,7 +511,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
       psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
       droidSize = psBStats->pIMD->radius;
-      z = pie_RotProj(&position, &pixel) - (droidSize * 2);
+      z = pie_RotProj(&position, &pixel) - droidSize * 2;
 #ifdef BUCKET_CLIP
       if (z > 0)
       {
@@ -519,21 +519,21 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         radius = droidSize;
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
       break;
     case RENDER_PROXMSG:
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
       if (((PROXIMITY_DISPLAY*)pObject)->type == POS_PROXDATA)
       {
-        position.x = (((VIEW_PROXIMITY*)((VIEWDATA*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)->pData)->x - g_player.p.x) -
+        position.x = ((VIEW_PROXIMITY*)((VIEWDATA*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)->pData)->x - g_player.p.x -
           terrainMidX * TILE_UNITS;
         position.z = terrainMidY * TILE_UNITS - (((VIEW_PROXIMITY*)((VIEWDATA*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)
           ->pData)->y - g_player.p.z);
@@ -541,7 +541,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       }
       else if (((PROXIMITY_DISPLAY*)pObject)->type == POS_PROXOBJ)
       {
-        position.x = (((BASE_OBJECT*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)->x - g_player.p.x) - terrainMidX *
+        position.x = ((BASE_OBJECT*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)->x - g_player.p.x - terrainMidX *
           TILE_UNITS;
         position.z = terrainMidY * TILE_UNITS - (((BASE_OBJECT*)((PROXIMITY_DISPLAY*)pObject)->psMessage->pViewData)->y - g_player.p.
           z);
@@ -556,8 +556,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         radius = pImd->radius;
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
@@ -571,8 +571,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       break;
 
     case RENDER_EFFECT:
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
@@ -593,8 +593,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
           radius = pImd->radius;
           radius *= SCALE_DEPTH;
           radius /= z;
-          if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y -
-            radius > CLIP_BOTTOM))
+          if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y -
+            radius > CLIP_BOTTOM)
             z = -1;
         }
       }
@@ -602,12 +602,12 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       break;
 
     case RENDER_DELIVPOINT:
-      px = g_player.p.x & (TILE_UNITS - 1);
-      pz = g_player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & TILE_UNITS - 1;
+      pz = g_player.p.z & TILE_UNITS - 1;
 
       /* Translate */
       iV_TRANSLATE(px, 0, -pz);
-      position.x = (((FLAG_POSITION*)pObject)->coords.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.x = ((FLAG_POSITION*)pObject)->coords.x - g_player.p.x - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (((FLAG_POSITION*)pObject)->coords.y - g_player.p.z);
       position.y = ((FLAG_POSITION*)pObject)->coords.z;
 
@@ -619,8 +619,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         radius = pAssemblyPointIMDs[((FLAG_POSITION*)pObject)->factoryType][((FLAG_POSITION*)pObject)->factoryInc]->radius;
         radius *= SCALE_DEPTH;
         radius /= z;
-        if ((pixel.x + radius < CLIP_LEFT) || (pixel.x - radius > CLIP_RIGHT) || (pixel.y + radius < CLIP_TOP) || (pixel.y - radius
-          > CLIP_BOTTOM))
+        if (pixel.x + radius < CLIP_LEFT || pixel.x - radius > CLIP_RIGHT || pixel.y + radius < CLIP_TOP || pixel.y - radius
+          > CLIP_BOTTOM)
           z = -1;
       }
 #endif
@@ -708,7 +708,7 @@ SDWORD bucketCalculateState(const RENDER_TYPE objectType, void* pObject)
       break;
   }
 
-  z *= (BUCKET_RANGE / NUM_BUCKETS);//stretch the dummy depth so its right when its compressed into the bucket array
+  z *= BUCKET_RANGE / NUM_BUCKETS;//stretch the dummy depth so its right when its compressed into the bucket array
   return z;
 }
 

@@ -132,8 +132,8 @@ void embalm(BASE_OBJECT* psDead)
 
 void objListIntegCheck(void);
 
-/* Initialise the object heaps */
-BOOL objmemInitialise(void)
+/* Initialize the object heaps */
+BOOL objmemInitialize(void)
 {
   if (!HEAP_CREATE(&psDroidHeap, sizeof(DROID), DROID_INIT, DROID_EXT))
     return FALSE;
@@ -296,8 +296,6 @@ void objmemUpdate(void)
  * list is a pointer to the object list
  */
 #define ADD(list, objType, type) \
-	ASSERT_TEXT(PTRVALID((objType), sizeof(type)), \
-		"addObject: Invalid " #type " pointer"); \
 	(objType)->psNext = list[(objType)->player]; \
 	list[(objType)->player] = (objType)
 
@@ -307,8 +305,6 @@ void objmemUpdate(void)
  * type is the type of the object
  */
 #define _DESTROY(list, del, type) \
-	ASSERT_TEXT(PTRVALID((del), sizeof(type)), \
-		"destroyObject: Invalid " #type " pointer"); \
 	if (list[(del)->player] == (del)) \
 	{ \
 		list[(del)->player] = list[(del)->player]->psNext; \
@@ -336,15 +332,8 @@ void objmemUpdate(void)
 	}
 
 // turn off the list integrity check for all builds
-//#ifdef _DEBUG
-#if 0
-#define DESTROY(list, del, type) \
-	_DESTROY(list, del, type); \
-	objListIntegCheck()
-#else
 #define DESTROY(list, del, type) \
 	_DESTROY(list, del, type)
-#endif
 
 /* Remove an object from the active list
  * list is a pointer to the object list
@@ -352,8 +341,6 @@ void objmemUpdate(void)
  * type is the type of the object
  */
 #define REMOVE(list, remove, type) \
-	ASSERT_TEXT(PTRVALID((remove), sizeof(type)), \
-		"removeObject: Invalid " #type " pointer"); \
 	if (list[(remove)->player] == (remove)) \
 	{ \
 		list[(remove)->player] = list[(remove)->player]->psNext; \
@@ -534,8 +521,7 @@ BOOL createFlagPosition(FLAG_POSITION** ppsNew, const UDWORD player)
 /* add the Flag Position to the Flag Position Lists */
 void addFlagPosition(FLAG_POSITION* psFlagPosToAdd)
 {
-  ASSERT_TEXT(PTRVALID((psFlagPosToAdd), sizeof(FLAG_POSITION)), "addFlagPosition: Invalid FlagPosition pointer");
-
+  
   psFlagPosToAdd->psNext = apsFlagPosLists[psFlagPosToAdd->player];
   apsFlagPosLists[psFlagPosToAdd->player] = psFlagPosToAdd;
 }
@@ -545,8 +531,7 @@ void removeFlagPosition(FLAG_POSITION* psDel)
 {
   FLAG_POSITION *psPrev = NULL, *psCurr;
 
-  ASSERT_TEXT(PTRVALID((psDel), sizeof(FLAG_POSITION)), "removeFlagPosition: Invalid Flag Positionpointer");
-
+  
   if (apsFlagPosLists[psDel->player] == psDel)
   {
     apsFlagPosLists[psDel->player] = apsFlagPosLists[psDel->player]->psNext;
@@ -554,7 +539,7 @@ void removeFlagPosition(FLAG_POSITION* psDel)
   }
   else
   {
-    for (psCurr = apsFlagPosLists[psDel->player]; (psCurr != psDel) && (psCurr != NULL); psCurr = psCurr->psNext)
+    for (psCurr = apsFlagPosLists[psDel->player]; psCurr != psDel && psCurr != NULL; psCurr = psCurr->psNext)
       psPrev = psCurr;
     ASSERT_TEXT(psCurr != NULL, "removeFlagPosition:object not found");
     if (psCurr != NULL)
@@ -600,8 +585,8 @@ void checkFactoryFlags(void)
     FLAG_POSITION* psFlag = apsFlagPosLists[player];
     while (psFlag)
     {
-      if ((psFlag->type == POS_DELIVERY) &&//check this is attached to a unique factory
-        (psFlag->factoryType != REPAIR_FLAG))
+      if (psFlag->type == POS_DELIVERY &&//check this is attached to a unique factory
+        psFlag->factoryType != REPAIR_FLAG)
       {
         type = psFlag->factoryType;
         factory = psFlag->factoryInc;
@@ -680,7 +665,7 @@ BASE_OBJECT* getBaseObjFromId(const UDWORD id)
         if (psObj->id == id)
           return psObj;
         // if transporter check any droids in the grp
-        if ((psObj->type == OBJ_DROID) && (((DROID*)psObj)->droidType == DROID_TRANSPORTER))
+        if (psObj->type == OBJ_DROID && ((DROID*)psObj)->droidType == DROID_TRANSPORTER)
         {
           for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != NULL; psTrans = psTrans->psGrpNext)
           {
@@ -693,8 +678,6 @@ BASE_OBJECT* getBaseObjFromId(const UDWORD id)
     }
   }
   ASSERT_TEXT(FALSE, "getBaseObjFromId() failed for id %d", id);
-
-  return NULL;
 }
 
 UDWORD getRepairIdFromFlag(const FLAG_POSITION* psFlag)
@@ -725,7 +708,7 @@ UDWORD getRepairIdFromFlag(const FLAG_POSITION* psFlag)
         if (psObj->pStructureType->type == REF_REPAIR_FACILITY)
         {
           //check for matching delivery point
-          REPAIR_FACILITY* psRepair = ((REPAIR_FACILITY*)psObj->pFunctionality);
+          REPAIR_FACILITY* psRepair = (REPAIR_FACILITY*)psObj->pFunctionality;
           if (psRepair->psDeliveryPoint == psFlag)
             return psObj->id;
         }
@@ -788,7 +771,7 @@ BOOL checkValidId(const UDWORD id)
         if (psObj->id == id)
           return TRUE;
         // if transporter check any droids in the grp
-        if ((psObj->type == OBJ_DROID) && (((DROID*)psObj)->droidType == DROID_TRANSPORTER))
+        if (psObj->type == OBJ_DROID && ((DROID*)psObj)->droidType == DROID_TRANSPORTER)
         {
           for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != NULL; psTrans = psTrans->psGrpNext)
           {

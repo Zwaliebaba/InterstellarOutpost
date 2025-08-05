@@ -12,9 +12,6 @@
 
 #endif
 
-/*
- *	Global Definitions
- */
 
 extern void pie_DownLoadBufferToScreen(void* srcData, UDWORD destX, UDWORD destY, UDWORD srcWidth, UDWORD srcHeight,
                                        UDWORD srcStride);

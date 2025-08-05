@@ -90,29 +90,29 @@ void ClearAstarNodes(void)
   memset(apsNodes, 0, sizeof(FP_NODE*) * FPATH_TABLESIZE);
 }
 
-UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
+UDWORD GetApsNodesSize(void) { return sizeof(FP_NODE*) * FPATH_TABLESIZE; }
 
-// Initialise the findpath routine
-BOOL astarInitialise(void)
+// Initialize the findpath routine
+BOOL astarInitialize(void)
 {
   // Create the node heap
   if (!HEAP_CREATE(&psFPNodeHeap, sizeof(FP_NODE), FPATH_NODEINIT, FPATH_NODEEXT))
     return FALSE;
 
 #if OPEN_LIST == 2
-  apsNodes = MALLOC(sizeof(FP_NODE*) * FPATH_TABLESIZE);
+  apsNodes = malloc(sizeof(FP_NODE*) * FPATH_TABLESIZE);
   if (!apsNodes)
     return FALSE;
   ClearAstarNodes();
 #else
 	// Create the two hash tables
-	apsOpen = MALLOC(sizeof(FP_NODE *) * FPATH_TABLESIZE);
+	apsOpen = malloc(sizeof(FP_NODE *) * FPATH_TABLESIZE);
 	if (!apsOpen)
 	{
 		return FALSE;
 	}
 	memset(apsOpen, 0, sizeof(FP_NODE *) * FPATH_TABLESIZE);
-	apsClosed = MALLOC(sizeof(FP_NODE *) * FPATH_TABLESIZE);
+	apsClosed = malloc(sizeof(FP_NODE *) * FPATH_TABLESIZE);
 	if (!apsClosed)
 	{
 		return FALSE;
@@ -128,10 +128,10 @@ void fpathShutDown(void)
 {
   HEAP_DESTROY(psFPNodeHeap);
 #if OPEN_LIST == 2
-  FREE(apsNodes);
+  free(apsNodes);
 #else
-	FREE(apsOpen);
-	FREE(apsClosed);
+	free(apsOpen);
+	free(apsClosed);
 #endif
 }
 
@@ -182,7 +182,7 @@ SDWORD fpathHashFunc(const SDWORD x, const SDWORD y)
     {
       iHashValue = (iHashValue << ONE_EIGHTH) + *c;
 
-      if ((i = iHashValue & HIGH_BITS) != 0) { iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS; }
+      if ((i = iHashValue & HIGH_BITS) != 0) { iHashValue = (iHashValue ^ i >> THREE_QUARTERS) & ~HIGH_BITS; }
     }
   }
 
@@ -333,7 +333,7 @@ static UWORD seed = 1234;
 
 BOOL fpathRandChoice(void)
 {
-  UDWORD val = (seed * RAND_MULTI + RAND_INC) & RAND_MOD;
+  UDWORD val = seed * RAND_MULTI + RAND_INC & RAND_MOD;
   seed = (UWORD)val;
 
   return val & 1;
@@ -754,7 +754,7 @@ BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   x2 = (x2 << TILE_SHIFT) + TILE_UNITS / 2;
   y2 = (y2 << TILE_SHIFT) + TILE_UNITS / 2;
 
-  // Initialise the callback variables
+  // Initialize the callback variables
   finalX = x2;
   finalY = y2;
   vectorX = x1 - x2;
@@ -1224,7 +1224,7 @@ SDWORD fpathAStarRoute(const SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, const
 
     psCurr = psRoute;
     index = psRoutePoints->numPoints;
-    while (psCurr && (index < ASTAR_MAXROUTE))
+    while (psCurr && index < ASTAR_MAXROUTE)
     {
       psRoutePoints->asPos[index].x = psCurr->x;
       psRoutePoints->asPos[index].y = psCurr->y;

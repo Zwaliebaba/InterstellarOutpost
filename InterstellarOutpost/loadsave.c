@@ -182,9 +182,9 @@ static BOOL _addLoadSave(BOOL bLoad, CHAR* sSearchPath, CHAR* sExtension, CHAR* 
   if (GetCurrentDirectory(255, (char*)&sTemp) == 0)
     return FALSE;										// failed, directory probably didn't exist.
 
-  if ((bLoadSaveMode == LOAD_INGAME) || (bLoadSaveMode == SAVE_INGAME))
+  if (bLoadSaveMode == LOAD_INGAME || bLoadSaveMode == SAVE_INGAME)
   {
-    if (!bMultiPlayer || (NetPlay.bComms == 0))
+    if (!bMultiPlayer || NetPlay.bComms == 0)
     {
       gameTimeStop();
       if (GetGameMode() == GS_NORMAL)
@@ -242,7 +242,7 @@ static BOOL _addLoadSave(BOOL bLoad, CHAR* sSearchPath, CHAR* sExtension, CHAR* 
   sFormInit.id = LOADSAVE_BANNER;
   sFormInit.x = LOADSAVE_HGAP;
   sFormInit.y = LOADSAVE_VGAP;
-  sFormInit.width = LOADSAVE_W - (2 * LOADSAVE_HGAP);
+  sFormInit.width = LOADSAVE_W - 2 * LOADSAVE_HGAP;
   sFormInit.height = LOADSAVE_BANNER_DEPTH;
   sFormInit.disableChildren = FALSE;
   sFormInit.pDisplay = displayLoadBanner;
@@ -259,7 +259,7 @@ static BOOL _addLoadSave(BOOL bLoad, CHAR* sSearchPath, CHAR* sExtension, CHAR* 
   sLabInit.style = WLAB_ALIGNCENTRE;
   sLabInit.x = 0;
   sLabInit.y = 4;
-  sLabInit.width = LOADSAVE_W - (2 * LOADSAVE_HGAP);	//LOADSAVE_W;
+  sLabInit.width = LOADSAVE_W - 2 * LOADSAVE_HGAP;	//LOADSAVE_W;
   sLabInit.height = 20;
   sLabInit.pText = title;
   sLabInit.FontID = WFont;
@@ -305,12 +305,12 @@ static BOOL _addLoadSave(BOOL bLoad, CHAR* sSearchPath, CHAR* sExtension, CHAR* 
     if (slotCount < 5)
     {
       sButInit.x = LOADSAVE_HGAP;
-      sButInit.y = (SWORD)((LOADSAVE_BANNER_DEPTH + (2 * LOADSAVE_VGAP)) + (slotCount * (LOADSAVE_VGAP + LOADENTRY_H)));
+      sButInit.y = (SWORD)(LOADSAVE_BANNER_DEPTH + 2 * LOADSAVE_VGAP + slotCount * (LOADSAVE_VGAP + LOADENTRY_H));
     }
     else
     {
-      sButInit.x = (2 * LOADSAVE_HGAP) + LOADENTRY_W;
-      sButInit.y = (SWORD)((LOADSAVE_BANNER_DEPTH + (2 * LOADSAVE_VGAP)) + ((slotCount - 5) * (LOADSAVE_VGAP + LOADENTRY_H)));
+      sButInit.x = 2 * LOADSAVE_HGAP + LOADENTRY_W;
+      sButInit.y = (SWORD)(LOADSAVE_BANNER_DEPTH + 2 * LOADSAVE_VGAP + (slotCount - 5) * (LOADSAVE_VGAP + LOADENTRY_H));
     }
     widgAddButton(psRequestScreen, &sButInit);
   }
@@ -351,9 +351,9 @@ BOOL closeLoadSave(void)
   widgDelete(psRequestScreen,LOADSAVE_FORM);
   bLoadSaveUp = FALSE;
 
-  if ((bLoadSaveMode == LOAD_INGAME) || (bLoadSaveMode == SAVE_INGAME))
+  if (bLoadSaveMode == LOAD_INGAME || bLoadSaveMode == SAVE_INGAME)
   {
-    if (!bMultiPlayer || (NetPlay.bComms == 0))
+    if (!bMultiPlayer || NetPlay.bComms == 0)
     {
       gameTimeStart();
       setGamePauseStatus(FALSE);
@@ -484,9 +484,9 @@ static BOOL _runLoadSave(const BOOL bResetMissionWidgets)
       /* check correct CD in drive */
       iCampaign = getCampaign(sRequestResult, &bSkipCD);
       if (iCampaign == 0 OR bSkipCD)
-        DebugTrace(("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n"));
+        DebugTrace("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n");
       CDrequired = getCDForCampaign(iCampaign);
-      if ((iCampaign == 0) || cdspan_CheckCDPresent(CDrequired) OR bSkipCD)
+      if (iCampaign == 0 || cdspan_CheckCDPresent(CDrequired) OR bSkipCD)
         goto success;
       bRequestLoad = FALSE;
       widgHide(psRequestScreen,LOADSAVE_FORM);

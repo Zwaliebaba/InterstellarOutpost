@@ -62,12 +62,12 @@ unsigned char* xorString(unsigned char* string)
       *pReturn = (UBYTE)(*pReturn ^ 0x3f);
     pReturn++;
   }
-  return (string);
+  return string;
 }
 
 void setCheatCodeStatus(const BOOL val) { bAllowCheatCodes = val; }
 
-BOOL getCheatCodeStatus(void) { return (bAllowCheatCodes); }
+BOOL getCheatCodeStatus(void) { return bAllowCheatCodes; }
 
 BOOL attemptCheatCode(STRING* pName)
 {
@@ -84,12 +84,12 @@ BOOL attemptCheatCode(STRING* pName)
       /* We've got our man... */
       cheatCodes[index].function();	// run it
       /* And get out of here */
-      return (TRUE);
+      return TRUE;
     }
     index++;
   }
   /* We didn't find it */
   sprintf(errorString, "%s?", pName);
   addConsoleMessage(errorString, LEFT_JUSTIFY);
-  return (FALSE);
+  return FALSE;
 }

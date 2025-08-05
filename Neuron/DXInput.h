@@ -11,8 +11,8 @@ extern LPDIRECTINPUT8 psDI;
 // The direct input mouse object
 extern LPDIRECTINPUTDEVICE8 psDIMouse;
 
-// Initialise the Direct X Input system
-extern BOOL DInpInitialise(void);
+// Initialize the Direct X Input system
+extern BOOL DInpInitialize(void);
 
 // Shut down the DX input system
 extern void DInpShutDown(void);

@@ -175,7 +175,7 @@ GAMECODE gameLoop(void)
 
     /* Run the in game interface and see if it grabbed any mouse clicks */
     DBP1("loop: Run Widgets Update\n");
-    if ((!rotActive) && getWidgetsStatus() && (dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
+    if (!rotActive && getWidgetsStatus() && dragBox3D.status != DRAG_DRAGGING && wallDrag.status != DRAG_DRAGGING)
       intRetVal = intRunWidgets();
     else
       intRetVal = INT_NONE;
@@ -183,9 +183,9 @@ GAMECODE gameLoop(void)
     //don't process the object lists if paused or about to quit to the front end
     if (!(gameUpdatePaused() OR intRetVal == INT_QUIT))
     {
-      if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
+      if (dragBox3D.status != DRAG_DRAGGING && wallDrag.status != DRAG_DRAGGING)
       {
-        if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) AND getHQExists(selectedPlayer)))
+        if (intRetVal == INT_INTERCEPT || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) AND getHQExists(selectedPlayer)))
         {
           pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
           frameSetCursorFromRes(IDC_DEFAULT);
@@ -287,7 +287,7 @@ GAMECODE gameLoop(void)
               numConstructorDroids[i] += 1;
               break;
             case DROID_TRANSPORTER:
-              if ((psCurr->psGroup != NULL))
+              if (psCurr->psGroup != NULL)
                 numTransporterDroids[i] += psCurr->psGroup->refCount - 1;
               break;
             default:
@@ -313,7 +313,7 @@ GAMECODE gameLoop(void)
               numConstructorDroids[i] += 1;
               break;
             case DROID_TRANSPORTER:
-              if ((psCurr->psGroup != NULL))
+              if (psCurr->psGroup != NULL)
                 numTransporterDroids[i] += psCurr->psGroup->refCount - 1;
               break;
             default:
@@ -523,7 +523,7 @@ GAMECODE gameLoop(void)
 
   /* Check for quit */
   //	if (keyPressed(KEY_ESC) || intRetVal == INT_QUIT)
-  if ((intRetVal == INT_QUIT) || fastExit)
+  if (intRetVal == INT_QUIT || fastExit)
   {
     if (!video)
     {
@@ -572,7 +572,7 @@ GAMECODE gameLoop(void)
           //	bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
           if ( //(intRetVal != INT_INTELPAUSE) &&
-            (dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
+            dragBox3D.status != DRAG_DRAGGING && wallDrag.status != DRAG_DRAGGING)
           {
 #ifndef NON_INTERACT
             ProcessRadarInput();
@@ -1044,7 +1044,7 @@ SDWORD loop_GetVideoMode(void) { return videoMode; }
 
 BOOL loop_GetVideoStatus(void) { return video; }
 
-BOOL gamePaused(void) { return (paused); }
+BOOL gamePaused(void) { return paused; }
 
 void setGamePauseStatus(const BOOL val) { paused = val; }
 
@@ -1078,11 +1078,11 @@ void setAllPauseStates(const BOOL state)
   setConsolePause(state);
 }
 
-UDWORD getNumDroids(const UDWORD player) { return (numDroids[player]); }
+UDWORD getNumDroids(const UDWORD player) { return numDroids[player]; }
 
-UDWORD getNumTransporterDroids(const UDWORD player) { return (numTransporterDroids[player]); }
+UDWORD getNumTransporterDroids(const UDWORD player) { return numTransporterDroids[player]; }
 
-UDWORD getNumMissionDroids(const UDWORD player) { return (numMissionDroids[player]); }
+UDWORD getNumMissionDroids(const UDWORD player) { return numMissionDroids[player]; }
 
 UDWORD getNumCommandDroids(const UDWORD player) { return numCommandDroids[player]; }
 

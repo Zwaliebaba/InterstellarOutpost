@@ -30,7 +30,7 @@ BOOL NETsetupGeneric(const LPDPCOMPOUNDADDRESSELEMENT LPelements, const DWORD co
     return (FALSE);
   }
 
-  LPVOID addr = MALLOC(addrsize);	// allocate space
+  LPVOID addr = malloc(addrsize);	// allocate space
   if (addr == NULL)
   {
     hr = DPERR_NOMEMORY;
@@ -213,7 +213,7 @@ BOOL NETsetupModem(LPVOID* addr, char* Phoneno, const UDWORD modemToUse)
     goto FAILURE;
 
   // make room for it
-  lpAddress = MALLOC(dwAddressSize);
+  lpAddress = malloc(dwAddressSize);
   if (lpAddress == NULL)
   {
     hr = DPERR_NOMEMORY;
@@ -255,7 +255,7 @@ FAILURE:
   if (lpDPlay4A)
     lpDPlay4A->lpVtbl->Release(lpDPlay4A);
   if (lpAddress)
-    FREE(lpAddress);
+    free(lpAddress);
 
   return result;
 }

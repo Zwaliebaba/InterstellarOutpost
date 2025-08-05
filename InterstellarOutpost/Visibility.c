@@ -89,7 +89,7 @@ static SDWORD numWalls;				// Whether the LOS has hit a wall
 static SDWORD wallX, wallY;			// the position of a wall if it is on the LOS
 
 // initialise the visibility stuff
-BOOL visInitialise(void)
+BOOL visInitialize(void)
 {
   visLevelIncAcc = MAKEFRACT(0);
   visLevelDecAcc = MAKEFRACT(0);
@@ -197,7 +197,7 @@ static BOOL rayTerrainCallback(const SDWORD x, const SDWORD y, SDWORD dist)
       psTile->inRange = UBYTE_MAX;
 
     // new - ask alex M
-    if ((selectedPlayer != rayPlayer) AND (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)))
+    if (selectedPlayer != rayPlayer AND bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer))
       SET_TILE_VISIBLE(selectedPlayer, psTile);
 
     // new - ask Alex M
@@ -205,7 +205,7 @@ static BOOL rayTerrainCallback(const SDWORD x, const SDWORD y, SDWORD dist)
 #ifdef _WIN32
     if (getRevealStatus())
     {
-      if (((UDWORD)rayPlayer == selectedPlayer) OR
+      if ((UDWORD)rayPlayer == selectedPlayer OR
         // new - ask AM
         (bMultiPlayer && game.type == TEAMPLAY && aiCheckAlliances(selectedPlayer, rayPlayer)) // can see opponent moving
         // new - ask AM
@@ -266,10 +266,10 @@ static BOOL rayLOSCallback(const SDWORD x, const SDWORD y, const SDWORD dist)
   SDWORD tileX = x >> TILE_SHIFT;
   SDWORD tileY = y >> TILE_SHIFT;
 
-  if (blockingWall && !((tileX == finalX) && (tileY == finalY)))
+  if (blockingWall && !(tileX == finalX && tileY == finalY))
   {
     MAPTILE* psTile = mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT);
-    if ((psTile->tileInfoBits & BITS_WALL) && !TILE_HAS_SMALLSTRUCTURE(psTile))
+    if (psTile->tileInfoBits & BITS_WALL && !TILE_HAS_SMALLSTRUCTURE(psTile))
     {
       lastH = 2 * UBYTE_MAX * ELEVATION_SCALE;
       //			currG = UBYTE_MAX * ELEVATION_SCALE * GRAD_MUL / lastD;
@@ -313,7 +313,7 @@ BOOL visTilesPending(BASE_OBJECT* psObj)
 {
   ASSERT_TEXT(psObj->type == OBJ_DROID, "visTilesPending : Only implemented for droids");
 
-  return (((DROID*)psObj)->updateFlags & DUPF_SCANTERRAIN);
+  return ((DROID*)psObj)->updateFlags & DUPF_SCANTERRAIN;
 }
 
 /* Check which tiles can be seen by an object */
@@ -358,19 +358,19 @@ void visTilesUpdate(BASE_OBJECT* psObj, const BOOL SpreadLoad)
 
     startH = psObj->z + visObjHeight(psObj);
     currG = -UBYTE_MAX * GRAD_MUL;
-    rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 4)) % 360, range, rayTerrainCallback);
+    rayCast(psObj->x, psObj->y, (currRayAng + NUM_RAYS / 4) % 360, range, rayTerrainCallback);
 
     startH = psObj->z + visObjHeight(psObj);
     currG = -UBYTE_MAX * GRAD_MUL;
-    rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 2)) % 360, range, rayTerrainCallback);
+    rayCast(psObj->x, psObj->y, (currRayAng + NUM_RAYS / 2) % 360, range, rayTerrainCallback);
 
     startH = psObj->z + visObjHeight(psObj);
     currG = -UBYTE_MAX * GRAD_MUL;
-    rayCast(psObj->x, psObj->y, (currRayAng + (NUM_RAYS / 2) + (NUM_RAYS / 4)) % 360, range, rayTerrainCallback);
+    rayCast(psObj->x, psObj->y, (currRayAng + NUM_RAYS / 2 + NUM_RAYS / 4) % 360, range, rayTerrainCallback);
 
     psDroid->currRayAng += VTRAYSTEP;
     //DebugTrace("%p %d\n",psDroid,psDroid->currRayAng);
-    if (psDroid->currRayAng >= (NUM_RAYS / 4))
+    if (psDroid->currRayAng >= NUM_RAYS / 4)
     {
       psDroid->currRayAng = 0;
       psDroid->updateFlags &= ~DUPF_SCANTERRAIN;
@@ -424,7 +424,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
       if (psStruct->status != SS_BUILT)
         return FALSE;
 
-      if ((psStruct->pStructureType->type == REF_WALL) || (psStruct->pStructureType->type == REF_WALLCORNER))
+      if (psStruct->pStructureType->type == REF_WALL || psStruct->pStructureType->type == REF_WALLCORNER)
         return FALSE;
 
       if ((structCBSensor((STRUCTURE*)psViewer) || structVTOLCBSensor((STRUCTURE*)psViewer)) && ((STRUCTURE*)psViewer)->psTarget ==
@@ -441,8 +441,8 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
 
       // increase the sensor range for AA sites
       // AA sites are defensive structures that can only shoot in the air
-      if ((psStruct->pStructureType->type == REF_DEFENSE) && (asWeaponStats[psStruct->asWeaps[0].nStat].surfaceToAir ==
-        SHOOT_IN_AIR))
+      if (psStruct->pStructureType->type == REF_DEFENSE && asWeaponStats[psStruct->asWeaps[0].nStat].surfaceToAir ==
+        SHOOT_IN_AIR)
         range = 3 * range / 2;
 
       break;
@@ -505,7 +505,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   }
 
   SDWORD rangeSquared = xdiff * xdiff + ydiff * ydiff;
-  if (rangeSquared > (range * range))
+  if (rangeSquared > range * range)
   {
     /* Out of sensor range */
     return FALSE;
@@ -583,7 +583,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
   rayCast(x, y, ray, range, rayLOSCallback);
 
   // See if the target can be seen
-  SDWORD top = ((SDWORD)psTarget->z + visObjHeight(psTarget) - startH);
+  SDWORD top = (SDWORD)psTarget->z + visObjHeight(psTarget) - startH;
   //	tarG = (top*top) * GRAD_MUL / rangeSquared;
   //	if (top < 0)
   //	{
@@ -624,7 +624,7 @@ BOOL visGetBlockingWall(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget, STRUCTURE*
     {
       for (STRUCTURE* psCurr = apsStructLists[player]; psCurr; psCurr = psCurr->psNext)
       {
-        if (((psCurr->x >> TILE_SHIFT) == tileX) && ((psCurr->y >> TILE_SHIFT) == tileY))
+        if (psCurr->x >> TILE_SHIFT == tileX && psCurr->y >> TILE_SHIFT == tileY)
         {
           psWall = psCurr;
           goto found;
@@ -704,7 +704,7 @@ void processVisibility(BASE_OBJECT* psObj)
   gridStartIterate(psObj->x, psObj->y);
 
   // Fix for ally vis
-  if (bMultiPlayer && (game.type == TEAMPLAY))
+  if (bMultiPlayer && game.type == TEAMPLAY)
   {
     for (player = 0; player < MAX_PLAYERS; player++)
     {
@@ -731,7 +731,7 @@ void processVisibility(BASE_OBJECT* psObj)
   while (psViewer != NULL)
   {
     // If we've got ranged line of sight...
-    if ((psViewer->type != OBJ_FEATURE) && !currVis[psViewer->player] && visibleObject(psViewer, psObj))
+    if (psViewer->type != OBJ_FEATURE && !currVis[psViewer->player] && visibleObject(psViewer, psObj))
     {
       // Tell system that this side can see this object 
       currVis[psViewer->player] = TRUE;
@@ -747,7 +747,7 @@ void processVisibility(BASE_OBJECT* psObj)
   }
 
   // jiggle the visibility for team play
-  if (bMultiPlayer && (game.type == TEAMPLAY))
+  if (bMultiPlayer && game.type == TEAMPLAY)
   {
     for (player = 0; player < MAX_PLAYERS; player++)
     {
@@ -772,7 +772,7 @@ void processVisibility(BASE_OBJECT* psObj)
     if (currVis[i])
       visLevel = UBYTE_MAX;
 
-    if ((visLevel < psObj->visible[i]) && (psObj->type == OBJ_DROID))
+    if (visLevel < psObj->visible[i] && psObj->type == OBJ_DROID)
     {
       if (psObj->visible[i] <= visLevelDec)
         psObj->visible[i] = 0;
@@ -795,7 +795,7 @@ void processVisibility(BASE_OBJECT* psObj)
   /* Make sure all tiles under a feature/structure become visible when you see it */
   for (i = 0; i < MAX_PLAYERS; i++)
   {
-    if ((psObj->type == OBJ_STRUCTURE OR psObj->type == OBJ_FEATURE) AND (!prevVis[i] AND psObj->visible[i]))
+    if ((psObj->type == OBJ_STRUCTURE OR psObj->type == OBJ_FEATURE) AND !prevVis[i] AND psObj->visible[i])
       setUnderTilesVis(psObj, i);
   }
 
@@ -895,8 +895,8 @@ void visGetTestObjects(const SDWORD x1, const SDWORD y1, const SDWORD x2, const 
     for (psObj = (BASE_OBJECT*)apsStructLists[player]; psObj; psObj = psObj->psNext)
     {
       radius = visObjRadius(psObj);
-      if ((((SDWORD)psObj->x + radius) >= x1) && (((SDWORD)psObj->x - radius) <= x2) && (((SDWORD)psObj->y + radius) >= y1) && (((
-        SDWORD)psObj->y - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
+      if ((SDWORD)psObj->x + radius >= x1 && (SDWORD)psObj->x - radius <= x2 && (SDWORD)psObj->y + radius >= y1 && (
+        SDWORD)psObj->y - radius <= y2 && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
         apsTestObjects[numTestObjects++] = psObj;
     }
   }
@@ -905,8 +905,8 @@ void visGetTestObjects(const SDWORD x1, const SDWORD y1, const SDWORD x2, const 
   for (psObj = (BASE_OBJECT*)apsFeatureLists[0]; psObj; psObj = psObj->psNext)
   {
     radius = visObjRadius(psObj);
-    if ((((SDWORD)psObj->x + radius) >= x1) && (((SDWORD)psObj->x - radius) <= x2) && (((SDWORD)psObj->y + radius) >= y1) && (((
-      SDWORD)psObj->y - radius) <= y2) && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
+    if ((SDWORD)psObj->x + radius >= x1 && (SDWORD)psObj->x - radius <= x2 && (SDWORD)psObj->y + radius >= y1 && (
+      SDWORD)psObj->y - radius <= y2 && psObj != psSource && psObj != psTarget && numTestObjects < MAX_RAYTEST)
       apsTestObjects[numTestObjects++] = psObj;
   }
 }

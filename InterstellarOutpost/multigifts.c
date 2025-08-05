@@ -528,13 +528,13 @@ VOID technologyGiveAway(const STRUCTURE* pS)
 
   if (pS->pStructureType->type == REF_FACTORY && myResponsibility(pS->player))
   {
-    x = (pS->x >> TILE_SHIFT);
-    y = (pS->y >> TILE_SHIFT);
+    x = pS->x >> TILE_SHIFT;
+    y = pS->y >> TILE_SHIFT;
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
       Fatal("technologyGiveAway: Unable to find a free location");
 
-    for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_GEN_ARTE); i++);
-    pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    for (i = 0; i < numFeatureStats && asFeatureStats[i].subType != FEAT_GEN_ARTE; i++);
+    pF = buildFeature(asFeatureStats + i, x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
     if (pF)
       pF->player = pS->player;
 
@@ -597,7 +597,7 @@ void addLoserGifts(void)
 
     lastgift = gameTime;
 
-    for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_OIL_DRUM); i++);
+    for (i = 0; i < numFeatureStats && asFeatureStats[i].subType != FEAT_OIL_DRUM; i++);
     UDWORD quantity = rand() % 5 + 1;
 
     m.size = 1;
@@ -615,7 +615,7 @@ void addLoserGifts(void)
 
       NETlogEntry("gift", 0, 0);
 
-      FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+      FEATURE* pF = buildFeature(asFeatureStats + i, x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
 
       NetAdd(m, m.size, ((UWORD)x));
       m.size += sizeof(UWORD);
@@ -693,19 +693,19 @@ VOID addMultiPlayerRandomArtifacts(const UDWORD quantity, SDWORD type)
   NetAdd(m, m.size, type);
   m.size += sizeof(type);
 
-  for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != type); i++);
+  for (i = 0; i < numFeatureStats && asFeatureStats[i].subType != type; i++);
 
   ASSERT_TEXT(mapWidth>20, "map not big enough");
   ASSERT_TEXT(mapHeight>20, "map not big enough");
 
   for (UDWORD count = 0; count < quantity; count++)
   {
-    x = (rand() % (mapWidth - 20)) + 10;		//( between 10 and mapwidth-10)
-    y = (rand() % (mapHeight - 20)) + 10;
+    x = rand() % (mapWidth - 20) + 10;		//( between 10 and mapwidth-10)
+    y = rand() % (mapHeight - 20) + 10;
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
       Fatal("addMultiPlayerRandomArtifacts: Unable to find a free location");
 
-    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature(asFeatureStats + i, x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
 
     NetAdd(m, m.size, ((UWORD)x));
     m.size += sizeof(UWORD);
@@ -752,7 +752,7 @@ VOID recvMultiPlayerRandomArtifacts(const NETMSG* pMsg)
   NetGet(pMsg, index, type);
   index += sizeof(type);
 
-  for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != type); i++);
+  for (i = 0; i < numFeatureStats && asFeatureStats[i].subType != type; i++);
 
   for (UDWORD count = 0; count < quantity; count++)
   {
@@ -764,7 +764,7 @@ VOID recvMultiPlayerRandomArtifacts(const NETMSG* pMsg)
 
     NetGet(pMsg, index, ref);
     index += sizeof(ref);
-    FEATURE* pF = buildFeature((asFeatureStats + i), tx << TILE_SHIFT, ty << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature(asFeatureStats + i, tx << TILE_SHIFT, ty << TILE_SHIFT,FALSE);
     if (pF)
     {
       pF->id = ref;
@@ -793,7 +793,7 @@ void giftArtifact(const UDWORD owner, UDWORD x, UDWORD y)
 
     for (topic = numResearch; topic > 0; topic--)
     {
-      if ((IsResearchCompleted(&pO[topic])) && (IsResearchPossible(&pR[topic]) == FALSE))
+      if (IsResearchCompleted(&pO[topic]) && IsResearchPossible(&pR[topic]) == FALSE)
       {
         MakeResearchPossible(&pR[topic]);
         CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes, STR_MUL_ARTIF),getName(asResearch[topic].pName)));
@@ -814,7 +814,7 @@ VOID processMultiPlayerArtifacts(VOID)
   // only do this every now and again.
   if (lastCall > gameTime)
     lastCall = 0;
-  if ((gameTime - lastCall) < 2000)
+  if (gameTime - lastCall < 2000)
     return;
   lastCall = gameTime;
 
@@ -826,7 +826,7 @@ VOID processMultiPlayerArtifacts(VOID)
     // artifacts
     if (pF->psStats->subType == FEAT_GEN_ARTE)
     {
-      found = objectInRange((BASE_OBJECT*)apsDroidLists[selectedPlayer], pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
+      found = objectInRange((BASE_OBJECT*)apsDroidLists[selectedPlayer], pF->x, pF->y, TILE_UNITS + TILE_UNITS / 3);
       if (found)
       {
         position.x = pF->x;				// Add an effect

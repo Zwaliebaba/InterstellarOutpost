@@ -134,7 +134,7 @@ char* getResearchName(RESEARCH* pResearch)
 #ifdef HASH_NAMES
 	return(strresGetString(NULL,pResearch->NameHash));
 #else
-  return (getName(pResearch->pName));
+  return getName(pResearch->pName);
 #endif
 }
 
@@ -152,96 +152,96 @@ BOOL researchInitVars(void)
   psCBLastResearch = NULL;
   asResearch = NULL;
   //research is a pre-defined size now
-  asResearch = (RESEARCH*)MALLOC(sizeof(RESEARCH) * MAX_RESEARCH);
+  asResearch = (RESEARCH*)malloc(sizeof(RESEARCH) * MAX_RESEARCH);
   if (asResearch == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
+  memset(asResearch, 0, MAX_RESEARCH * sizeof(RESEARCH));
 
   //create the PLAYER_RESEARCH arrays
   for (i = 0; i < MAX_PLAYERS; i++)
   {
-    asPlayerResList[i] = (PLAYER_RESEARCH*)MALLOC(MAX_RESEARCH * sizeof(PLAYER_RESEARCH));
+    asPlayerResList[i] = (PLAYER_RESEARCH*)malloc(MAX_RESEARCH * sizeof(PLAYER_RESEARCH));
     if (asPlayerResList[i] == NULL)
     {
       Fatal("Out of memory assigning Player_Research");
       return FALSE;
     }
-    memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
+    memset(asPlayerResList[i], 0, MAX_RESEARCH * sizeof(PLAYER_RESEARCH));
   }
 
   numResearch = 0;
 
   //and deal with all the other arrays for research
   //needs to be UWORD sized for the Patches
-  pResearchPR = (UWORD*)MALLOC(sizeof(UWORD) * MAX_RESEARCH_PR);
-  //pResearchPR = (UBYTE *) MALLOC(sizeof(UBYTE) * MAX_RESEARCH_PR);
+  pResearchPR = (UWORD*)malloc(sizeof(UWORD) * MAX_RESEARCH_PR);
+  //pResearchPR = (UBYTE *) malloc(sizeof(UBYTE) * MAX_RESEARCH_PR);
   if (pResearchPR == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
   //needs to be UWORD sized for the Patches
-  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
+  memset(pResearchPR, 0, MAX_RESEARCH_PR * sizeof(UWORD));
   //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UBYTE)));
 
-  pResearchStructPR = (UWORD*)MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR);
+  pResearchStructPR = (UWORD*)malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_PR);
   if (pResearchStructPR == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
+  memset(pResearchStructPR, 0, MAX_RESEARCH_STRUCT_PR * sizeof(UWORD));
 
-  pResearchFunc = (FUNCTION**)MALLOC(sizeof(FUNCTION*) * MAX_RESEARCH_FUNC);
+  pResearchFunc = (FUNCTION**)malloc(sizeof(FUNCTION*) * MAX_RESEARCH_FUNC);
   if (pResearchFunc == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
+  memset(pResearchFunc, 0, MAX_RESEARCH_FUNC * sizeof(FUNCTION*));
 
-  pResearchStructRed = (UWORD*)MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RED);
+  pResearchStructRed = (UWORD*)malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RED);
   if (pResearchStructRed == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
+  memset(pResearchStructRed, 0, MAX_RESEARCH_STRUCT_RED * sizeof(UWORD));
 
-  pResearchArteRed = (COMP_BASE_STATS**)MALLOC(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RED);
+  pResearchArteRed = (COMP_BASE_STATS**)malloc(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RED);
   if (pResearchArteRed == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
+  memset(pResearchArteRed, 0, MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*));
 
-  pResearchStructRes = (UWORD*)MALLOC(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RES);
+  pResearchStructRes = (UWORD*)malloc(sizeof(UWORD) * MAX_RESEARCH_STRUCT_RES);
   if (pResearchStructRes == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
+  memset(pResearchStructRes, 0, MAX_RESEARCH_STRUCT_RES * sizeof(UWORD));
 
-  pResearchArteRes = (COMP_BASE_STATS**)MALLOC(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RES);
+  pResearchArteRes = (COMP_BASE_STATS**)malloc(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RES);
   if (pResearchArteRes == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
+  memset(pResearchArteRes, 0, MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*));
 
-  pResearchArteRep = (COMP_BASE_STATS**)MALLOC(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RES);
+  pResearchArteRep = (COMP_BASE_STATS**)malloc(sizeof(COMP_BASE_STATS*) * MAX_RESEARCH_ARTE_RES);
   if (pResearchArteRep == NULL)
   {
     Fatal("Research Stats - Out of memory");
     return FALSE;
   }
-  memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
+  memset(pResearchArteRep, 0, MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*));
 
   for (i = 0; i < MAX_PLAYERS; i++)
   {
@@ -267,7 +267,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
   SBYTE* pStartResearchData = pResearchData;
 
   researchCount = numCR((UBYTE*)pResearchData, bufferSize);
-  /*asResearch = (RESEARCH *)MALLOC(sizeof(RESEARCH)*researchCount);
+  /*asResearch = (RESEARCH *)malloc(sizeof(RESEARCH)*researchCount);
   if (asResearch == NULL)
   {
     Fatal("Research Stats - Out of memory");
@@ -276,7 +276,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
 
   numResearch = researchCount;
   //ASSERT_TEXT((numResearch) < REF_RANGE, "Too many ResearchStats!!");
-  ASSERT_TEXT((numResearch) <= MAX_RESEARCH, "Too many ResearchStats!! - max allowed %d", MAX_RESEARCH);
+  ASSERT_TEXT(numResearch <= MAX_RESEARCH, "Too many ResearchStats!! - max allowed %d", MAX_RESEARCH);
 
   //init all the counts
   numResearchPR = numResearchFunc = numResearchArteRed = numResearchArteRes = numResearchArteRep = 0;
@@ -305,7 +305,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     if (!checkResearchName(pResearch, i))
       return FALSE;
 
-    pResearchData += (strlen(ResearchName) + 1);
+    pResearchData += strlen(ResearchName) + 1;
 
     pResearch->ref = REF_RESEARCH_START + i;
 
@@ -315,7 +315,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     if (!setTechLevel((BASE_STATS*)pResearch, ResearchName))
       return FALSE;
 
-    pResearchData += (strlen(ResearchName) + 1);
+    pResearchData += strlen(ResearchName) + 1;
 
     ResearchName[0] = '\0';
     sscanf(pResearchData, "%[^','],", &ResearchName);
@@ -374,7 +374,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     else
       pResearch->subGroup = NO_RESEARCH_ICON;
 
-    pResearchData += (strlen(ResearchName) + 1);
+    pResearchData += strlen(ResearchName) + 1;
 
     iconID[0] = '\0';
     imdName[0] = '\0';
@@ -503,7 +503,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //redundancies - artefacts
     if (pResearch->numRedArtefacts > 0)
     {
-      /*pResearch->pRedArtefacts = (COMP_BASE_STATS **) MALLOC(pResearch->
+      /*pResearch->pRedArtefacts = (COMP_BASE_STATS **) malloc(pResearch->
         numRedArtefacts*sizeof(COMP_BASE_STATS *));
         if (pResearch->pRedArtefacts == NULL)
         {
@@ -515,7 +515,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research artefacts - redundancies");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pRedArtefacts = pResearchArteRed + numResearchArteRed;
       //pResearchArteRed += pResearch->numRedArtefacts;
       //keep track on how many are being allocated
@@ -524,7 +524,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //results
     if (pResearch->numArteResults > 0)
     {
-      /*pResearch->pArtefactResults = (COMP_BASE_STATS **) MALLOC(pResearch->
+      /*pResearch->pArtefactResults = (COMP_BASE_STATS **) malloc(pResearch->
         numArteResults*sizeof(COMP_BASE_STATS *));
       if (pResearch->pArtefactResults == NULL)
       {
@@ -536,7 +536,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research artefacts - results");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pArtefactResults = pResearchArteRes + numResearchArteRes;
       //pResearchArteRes += pResearch->numArteResults;
       //keep track on how many are being allocated
@@ -546,7 +546,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //replacements
     if (pResearch->numArteResults > 0)
     {
-      /*pResearch->pReplacedArtefacts = (COMP_BASE_STATS **) MALLOC(pResearch->
+      /*pResearch->pReplacedArtefacts = (COMP_BASE_STATS **) malloc(pResearch->
         numArteResults*sizeof(COMP_BASE_STATS *));
       if (pResearch->pReplacedArtefacts == NULL)
       {
@@ -558,7 +558,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research artefacts - replacements");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pReplacedArtefacts = pResearchArteRep + numResearchArteRep;
       //pResearchArteRep += pResearch->numArteResults;
       //keep track on how many are being allocated
@@ -568,7 +568,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //allocate storage for the functions
     if (pResearch->numFunctions > 0)
     {
-      /*pResearch->pFunctionList = (FUNCTION**)MALLOC(pResearch->
+      /*pResearch->pFunctionList = (FUNCTION**)malloc(pResearch->
         numFunctions*sizeof(FUNCTION*));
       if (pResearch->pFunctionList == NULL)
       {
@@ -580,7 +580,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research functions");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pFunctionList = pResearchFunc + numResearchFunc;
       //pResearchFunc += pResearch->numFunctions;
       //keep track on how many are being allocated
@@ -590,7 +590,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //allocate storage for the pre-requisities
     if (pResearch->numPRRequired > 0)
     {
-      /*pResearch->pPRList = (UDWORD*)MALLOC(pResearch->
+      /*pResearch->pPRList = (UDWORD*)malloc(pResearch->
         numPRRequired*sizeof(UDWORD));
       if (pResearch->pPRList == NULL)
       {
@@ -602,7 +602,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research pre-requisities");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pPRList = pResearchPR + numResearchPR;
       //pResearchPR += pResearch->numPRRequired;
       //keep track on how many are being allocated
@@ -617,7 +617,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //requirements
     if (pResearch->numStructures > 0)
     {
-      /*pResearch->pStructList = (UDWORD *) MALLOC(pResearch->
+      /*pResearch->pStructList = (UDWORD *) malloc(pResearch->
         numStructures*sizeof(UDWORD));
       if (pResearch->pStructList == NULL)
       {
@@ -629,7 +629,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research structures - requirements");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pStructList = pResearchStructPR + numResearchStructPR;
       //pResearchStructPR += pResearch->numStructures;
       //keep track on how many are being allocated
@@ -639,7 +639,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //redundancies
     if (pResearch->numRedStructs > 0)
     {
-      /*pResearch->pRedStructs = (UDWORD *) MALLOC(pResearch->
+      /*pResearch->pRedStructs = (UDWORD *) malloc(pResearch->
         numRedStructs*sizeof(UDWORD));
       if (pResearch->pRedStructs == NULL)
       {
@@ -651,7 +651,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research structures - redundancies");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pRedStructs = pResearchStructRed + numResearchStructRed;
       //pResearchStructRed += pResearch->numRedStructs;
       //keep track on how many are being allocated
@@ -660,7 +660,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //results
     if (pResearch->numStructResults > 0)
     {
-      /*pResearch->pStructureResults = (UDWORD *) MALLOC(pResearch->
+      /*pResearch->pStructureResults = (UDWORD *) malloc(pResearch->
         numStructResults*sizeof(UDWORD));
       if (pResearch->pStructureResults == NULL)
       {
@@ -672,7 +672,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         Fatal("Out of memory assigning research structures - results");
         return FALSE;
       }
-      //don't MALLOC - get them from the pre-defined arrays
+      //don't malloc - get them from the pre-defined arrays
       pResearch->pStructureResults = pResearchStructRes + numResearchStructRes;
       //pResearchStructRes += pResearch->numStructResults;
       //keep track on how many are being allocated
@@ -697,14 +697,14 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //increment the list to the start of the next storage block
     pResearch++;
   }
-  //	FREE(pStartResearchData);
+  //	free(pStartResearchData);
 
   //Do this in initResearch now since there is a Max Research
   //now we know how many research topics there are we can create the 
   //PLAYER_RESEARCH arrays
   /*for (i=0; i < MAX_PLAYERS; i++)
   {
-    asPlayerResList[i] = (PLAYER_RESEARCH*)MALLOC(numResearch * 
+    asPlayerResList[i] = (PLAYER_RESEARCH*)malloc(numResearch * 
       sizeof(PLAYER_RESEARCH));
     if (asPlayerResList[i] == NULL)
     {
@@ -763,7 +763,7 @@ BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
 #ifdef HASH_NAMES
 			if ( pResearch[incR].NameHash == HashedResearchName)
 #else
-      if (!(strcmp(ResearchName, pResearch[incR].pName)))
+      if (!strcmp(ResearchName, pResearch[incR].pName))
 #endif
       {
         //Research found
@@ -772,11 +772,11 @@ BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
 #ifdef HASH_NAMES
 					if ( pPRResearch[incPR].NameHash == HashedPRName )
 #else
-          if (!(strcmp(PRName, pPRResearch[incPR].pName)))
+          if (!strcmp(PRName, pPRResearch[incPR].pName))
 #endif
           {
             //check not allocating more than allowed
-            if ((pResearch[incR].storeCount + 1) > (SDWORD)pResearch[incR].numPRRequired)
+            if (pResearch[incR].storeCount + 1 > (SDWORD)pResearch[incR].numPRRequired)
             {
               Fatal("Trying to allocate more pre-requisites than allowed for research %s", getResearchName(pResearch));
               return FALSE;
@@ -814,7 +814,7 @@ BOOL loadResearchPR(SBYTE* pPRData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pPRData = strchr(pPRData, '\n') + 1;
   }
-  //	FREE(pStartPRData);
+  //	free(pStartPRData);
   return TRUE;
 }
 
@@ -856,7 +856,7 @@ BOOL loadResearchArtefacts(SBYTE* pArteData, UDWORD bufferSize, const UDWORD lis
     sscanf(pArteData, "%[^','],%[^','],%[^',']", &ResearchName, &ArteName, &TypeName);
 
     //increment the data pointer
-    pArteData += (strlen(ResearchName) + 1 + strlen(ArteName) + 1 + strlen(TypeName) + 1);
+    pArteData += strlen(ResearchName) + 1 + strlen(ArteName) + 1 + strlen(TypeName) + 1;
 
     if (!getResourceName(ResearchName))
       return FALSE;
@@ -947,7 +947,7 @@ BOOL loadResearchArtefacts(SBYTE* pArteData, UDWORD bufferSize, const UDWORD lis
     //increment the pointer to the start of the next record
     pArteData = strchr(pArteData, '\n') + 1;
   }
-  //	FREE(pStartArteData);
+  //	free(pStartArteData);
   return TRUE;
 }
 
@@ -1022,7 +1022,7 @@ BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, const UDWORD 
 #ifdef HASH_NAMES
 			if (pResearch[incR].NameHash==HashedResearchName)
 #else
-      if (!(strcmp(ResearchName, pResearch[incR].pName)))
+      if (!strcmp(ResearchName, pResearch[incR].pName))
 #endif
       {
         //Research found
@@ -1031,7 +1031,7 @@ BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, const UDWORD 
 #ifdef HASH_NAMES
 					if (pStructure[incS].NameHash==HashedStructureName)
 #else
-          if (!(strcmp(StructureName, pStructure[incS].pName)))
+          if (!strcmp(StructureName, pStructure[incS].pName))
 #endif
           {
             //Structure found - alloc this to the current Research
@@ -1097,7 +1097,7 @@ BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, const UDWORD 
     //increment the pointer to the start of the next record
     pStructData = strchr(pStructData, '\n') + 1;
   }
-  //	FREE(pStartStructData);
+  //	free(pStartStructData);
   return TRUE;
 }
 
@@ -1150,7 +1150,7 @@ BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
 #ifdef HASH_NAMES
 			if (pResearch[incR].NameHash==HashedResearchName)
 #else
-      if (!(strcmp(ResearchName, pResearch[incR].pName)))
+      if (!strcmp(ResearchName, pResearch[incR].pName))
 #endif
       {
         //Research found
@@ -1159,7 +1159,7 @@ BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
 #ifdef HASH_NAMES
 					if ((*pFunction[incF]).NameHash==HashedFunctionName)
 #else
-          if (!(strcmp(FunctionName, (*pFunction[incF]).pName)))
+          if (!strcmp(FunctionName, (*pFunction[incF]).pName))
 #endif
           {
             //Function found alloc this to the current Research
@@ -1203,7 +1203,7 @@ BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
   }
-  //	FREE(pStartFunctionData);
+  //	free(pStartFunctionData);
   return TRUE;
 }
 
@@ -1247,9 +1247,9 @@ UWORD fillResearchList(UWORD* plist, const UDWORD playerID, const UWORD topic, c
     if (IsResearchCancelled(&pPlayerRes[inc]))
       goto add_research;
     //if the topic is possible and has not already been researched - add to list
-    if ((IsResearchPossible(&pPlayerRes[inc])))
+    if (IsResearchPossible(&pPlayerRes[inc]))
     {
-      if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+      if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
         goto add_research;
     }
 
@@ -1263,7 +1263,7 @@ UWORD fillResearchList(UWORD* plist, const UDWORD playerID, const UWORD topic, c
     }
 
     // make sure that the research is not completed  or started by another researchfac 
-    if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+    if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
     {
       // Research is not completed  ... also  it has not been started by another researchfac
 
@@ -1275,7 +1275,7 @@ UWORD fillResearchList(UWORD* plist, const UDWORD playerID, const UWORD topic, c
       bPRFound = TRUE;
       for (UDWORD incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
       {
-        if (IsResearchCompleted(&(pPlayerRes[asResearch[inc].pPRList[incPR]])) == 0)
+        if (IsResearchCompleted(&pPlayerRes[asResearch[inc].pPRList[incPR]]) == 0)
         {
           //if haven't pre-requisite - quit checking rest
           bPRFound = FALSE;
@@ -1404,7 +1404,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
 
     switch (pFunction->type)
     {
-      case(PRODUCTION_UPGRADE_TYPE):
+      case PRODUCTION_UPGRADE_TYPE:
       {
         productionUpgrade(pFunction, player);
 
@@ -1452,7 +1452,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // message/sound in here for production boost
         break;
       }
-      case(RESEARCH_UPGRADE_TYPE):
+      case RESEARCH_UPGRADE_TYPE:
       {
         researchUpgrade(pFunction, player);
         //search the list of players structures for a Research Facility
@@ -1487,7 +1487,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // Stuff a message in here/sound whatever for research boost.
         break;
       }
-      case(POWER_UPGRADE_TYPE):
+      case POWER_UPGRADE_TYPE:
       {
         powerUpgrade(pFunction, player);
         //search the list of players structures for a Power Gens
@@ -1510,7 +1510,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         }
         break;
       }
-      case(REARM_UPGRADE_TYPE):
+      case REARM_UPGRADE_TYPE:
       {
         reArmUpgrade(pFunction, player);
         //search the list of players structures for a ReArm pad
@@ -1533,7 +1533,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         }
         break;
       }
-      case(REPAIR_UPGRADE_TYPE):
+      case REPAIR_UPGRADE_TYPE:
       {
         repairFacUpgrade(pFunction, player);
         //search the list of players structures for a Power Gens
@@ -1556,14 +1556,14 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         }
         break;
       }
-      case(WEAPON_UPGRADE_TYPE):
+      case WEAPON_UPGRADE_TYPE:
       {
         //for the current player, upgrade the weapon stats
         weaponUpgrade(pFunction, player);
         // message/sound for weapon upgrade
         break;
       }
-      case(DROIDSENSOR_UPGRADE_TYPE):
+      case DROIDSENSOR_UPGRADE_TYPE:
       {
         //for the current player, upgrade the sensor stats
         sensorUpgrade(pFunction, player);
@@ -1594,7 +1594,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // message/sound for sensor upgrade
         break;
       }
-      case(DROIDECM_UPGRADE_TYPE):
+      case DROIDECM_UPGRADE_TYPE:
       {
         //for the current player, upgrade the ecm stats
         ecmUpgrade(pFunction, player);
@@ -1625,21 +1625,21 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // message/sound for ecm upgrade
         break;
       }
-      case(DROIDREPAIR_UPGRADE_TYPE):
+      case DROIDREPAIR_UPGRADE_TYPE:
       {
         //for the current player, upgrade the repair stats
         repairUpgrade(pFunction, player);
         // message/sound for repair upgrade
         break;
       }
-      case(DROIDCONST_UPGRADE_TYPE):
+      case DROIDCONST_UPGRADE_TYPE:
       {
         //for the current player, upgrade the constructor stats
         constructorUpgrade(pFunction, player);
         // message/sound for constructor upgrade
         break;
       }
-      case(DROIDBODY_UPGRADE_TYPE):
+      case DROIDBODY_UPGRADE_TYPE:
       {
         //for each droid in the player's list, upgrade the body points
         for (psDroid = apsDroidLists[player]; psDroid != NULL; psDroid = psDroid->psNext)
@@ -1663,7 +1663,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // message/sound for body upgrade
         break;
       }
-      case(STRUCTURE_UPGRADE_TYPE):
+      case STRUCTURE_UPGRADE_TYPE:
       {
         //for each structure in the player's list, upgrade the stats
         for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr = psCurr->psNext)
@@ -1699,7 +1699,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
         // message/sound for structure upgrade
         break;
       }
-      case(WALLDEFENCE_UPGRADE_TYPE):
+      case WALLDEFENCE_UPGRADE_TYPE:
       {
         //for each structure in the player's list, upgrade the stats
         for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr = psCurr->psNext)
@@ -1817,7 +1817,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
   }//end of function loop
 
   //Add message to player's list if Major Topic
-  if ((pResearch->techCode == TC_MAJOR) && bDisplay)
+  if (pResearch->techCode == TC_MAJOR && bDisplay)
   {
     //only play sound if major topic
     if (player == selectedPlayer)
@@ -1837,7 +1837,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
   }
   else
   {
-    if ((player == selectedPlayer) && bDisplay)
+    if (player == selectedPlayer && bDisplay)
     {
       audio_QueueTrack(ID_SOUND_RESEARCH_COMPLETED);
       //add console text message
@@ -1846,7 +1846,7 @@ void researchResult(const UDWORD researchIndex, UBYTE player, const BOOL bDispla
   }
 
 #ifdef SCRIPTS
-  if ((player == selectedPlayer) && bDisplay)
+  if (player == selectedPlayer && bDisplay)
   {
     psCBLastResearch = pResearch;
     eventFireCallbackTrigger(CALL_RESEARCHCOMPLETED);
@@ -1900,71 +1900,71 @@ BOOL ResearchShutDown(void)
   for (inc=0; inc < numResearch; inc++)
   {
 #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
-    FREE(pList->pName);
+    free(pList->pName);
 #endif
-    //FREE(pList->pTechnologyName);
-//		FREE(pList->pSubGroupName);
+    //free(pList->pTechnologyName);
+//		free(pList->pSubGroupName);
     if (pList->numRedArtefacts > 0)
     {
-      FREE(pList->pRedArtefacts);
+      free(pList->pRedArtefacts);
     }
     if (pList->numArteResults > 0)
     {
-      FREE(pList->pArtefactResults);
-      FREE(pList->pReplacedArtefacts);
+      free(pList->pArtefactResults);
+      free(pList->pReplacedArtefacts);
     }
     if (pList->numPRRequired > 0)
     {
-      FREE(pList->pPRList);
+      free(pList->pPRList);
     }
     if (pList->numStructures > 0)
     {
-      FREE(pList->pStructList);
+      free(pList->pStructList);
     }
     if (pList->numRedStructs > 0)
     {
-      FREE(pList->pRedStructs);
+      free(pList->pRedStructs);
     }
     if (pList->numStructResults > 0)
     {
-      FREE(pList->pStructureResults);
+      free(pList->pStructureResults);
     }
     if (pList->numFunctions > 0)
     {
-      FREE(pList->pFunctionList);
+      free(pList->pFunctionList);
     }
     pList++;
   }
 
   if(numResearch) {
-    FREE (asResearch);
+    free (asResearch);
   }
 
   //free up the lists for each player
   for (inc = 0; inc < MAX_PLAYERS; inc++)
   {
     if(asPlayerResList[inc]) {
-      FREE (asPlayerResList[inc]);
+      free (asPlayerResList[inc]);
     }
   }*/
 
   //don't allocate the memory now - done in initResearch, so just initialise it
-  memset(asResearch, 0, (MAX_RESEARCH * sizeof(RESEARCH)));
+  memset(asResearch, 0, MAX_RESEARCH * sizeof(RESEARCH));
 
   for (UBYTE i = 0; i < MAX_PLAYERS; i++)
-    memset(asPlayerResList[i], 0, (MAX_RESEARCH * sizeof(PLAYER_RESEARCH)));
+    memset(asPlayerResList[i], 0, MAX_RESEARCH * sizeof(PLAYER_RESEARCH));
 
   //and init all the other arrays used
   //needs to be UWORD sized for the Patches
-  memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
+  memset(pResearchPR, 0, MAX_RESEARCH_PR * sizeof(UWORD));
   //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UBYTE)));
-  memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
-  memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
-  memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
-  memset(pResearchArteRed, 0, (MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*)));
-  memset(pResearchStructRes, 0, (MAX_RESEARCH_STRUCT_RES * sizeof(UWORD)));
-  memset(pResearchArteRes, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
-  memset(pResearchArteRep, 0, (MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*)));
+  memset(pResearchStructPR, 0, MAX_RESEARCH_STRUCT_PR * sizeof(UWORD));
+  memset(pResearchFunc, 0, MAX_RESEARCH_FUNC * sizeof(FUNCTION*));
+  memset(pResearchStructRed, 0, MAX_RESEARCH_STRUCT_RED * sizeof(UWORD));
+  memset(pResearchArteRed, 0, MAX_RESEARCH_ARTE_RED * sizeof(COMP_BASE_STATS*));
+  memset(pResearchStructRes, 0, MAX_RESEARCH_STRUCT_RES * sizeof(UWORD));
+  memset(pResearchArteRes, 0, MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*));
+  memset(pResearchArteRep, 0, MAX_RESEARCH_ARTE_RES * sizeof(COMP_BASE_STATS*));
 
   return TRUE;
 }
@@ -1973,17 +1973,17 @@ BOOL ResearchShutDown(void)
 BOOL ResearchRelease(void)
 {
   //free all the pre-defined arrays for research
-  FREE(asResearch);
+  free(asResearch);
   for (UBYTE i = 0; i < MAX_PLAYERS; i++)
-    FREE(asPlayerResList[i]);
-  FREE(pResearchPR);
-  FREE(pResearchStructPR);
-  FREE(pResearchFunc);
-  FREE(pResearchStructRed);
-  FREE(pResearchArteRed);
-  FREE(pResearchStructRes);
-  FREE(pResearchArteRes);
-  FREE(pResearchArteRep);
+    free(asPlayerResList[i]);
+  free(pResearchPR);
+  free(pResearchStructPR);
+  free(pResearchFunc);
+  free(pResearchStructRed);
+  free(pResearchArteRed);
+  free(pResearchStructRes);
+  free(pResearchArteRes);
+  free(pResearchArteRep);
 
   return TRUE;
 }
@@ -2021,7 +2021,7 @@ void releaseResearch(const STRUCTURE* psBuilding)
   {
     //adjust the start time for the current subject
     if (psResFac->timeStarted != ACTION_START_TIME)
-      psResFac->timeStarted += (gameTime - psResFac->timeStartHold);
+      psResFac->timeStarted += gameTime - psResFac->timeStartHold;
     psResFac->timeStartHold = 0;
   }
 }
@@ -2037,8 +2037,8 @@ void CancelAllResearch(UDWORD pl)
   {
     if (psCurr->pStructureType->type == REF_RESEARCH)
     {
-      if ((((RESEARCH_FACILITY*)psCurr->pFunctionality) != NULL) && (((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject !=
-        NULL))
+      if ((RESEARCH_FACILITY*)psCurr->pFunctionality != NULL && ((RESEARCH_FACILITY*)psCurr->pFunctionality)->psSubject !=
+        NULL)
       {
         DebugTrace("canceling research for %p\n", psCurr);
         cancelResearch(psCurr);
@@ -2054,7 +2054,7 @@ void cancelResearch(const STRUCTURE* psBuilding)
   ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "cancelResearch: structure not a research facility");
 
   RESEARCH_FACILITY* psResFac = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
-  UDWORD topicInc = ((RESEARCH*)psResFac->psSubject) - asResearch;
+  UDWORD topicInc = (RESEARCH*)psResFac->psSubject - asResearch;
   if (topicInc > numResearch)
   {
     Fatal("cancelResearch: invalid research topic");
@@ -2078,7 +2078,7 @@ void cancelResearch(const STRUCTURE* psBuilding)
 #ifdef _WIN32		// only PC version saves these
       /*store the points - need to keep this so can add points after the topic 
       has been cancelled and restarted*/
-      pPlayerRes->currentPoints += (psResFac->researchPoints * (gameTime - psResFac->timeStarted)) / GAME_TICKS_PER_SEC;
+      pPlayerRes->currentPoints += psResFac->researchPoints * (gameTime - psResFac->timeStarted) / GAME_TICKS_PER_SEC;
 
 #endif
       //set the researched flag
@@ -2208,68 +2208,68 @@ SDWORD mapRIDToIcon(const UDWORD rid)
   switch (rid)
   {
     case RID_ROCKET:
-      return (IMAGE_ROCKET);
+      return IMAGE_ROCKET;
       break;
     case RID_CANNON:
-      return (IMAGE_CANNON);
+      return IMAGE_CANNON;
       break;
     case RID_HOVERCRAFT:
-      return (IMAGE_HOVERCRAFT);
+      return IMAGE_HOVERCRAFT;
       break;
     case RID_ECM:
-      return (IMAGE_ECM);
+      return IMAGE_ECM;
       break;
     case RID_PLASCRETE:
-      return (IMAGE_PLASCRETE);
+      return IMAGE_PLASCRETE;
       break;
     case RID_TRACKS:
-      return (IMAGE_TRACKS);
+      return IMAGE_TRACKS;
       break;
     case RID_DROIDTECH:
-      return (IMAGE_RES_DROIDTECH);
+      return IMAGE_RES_DROIDTECH;
       break;
     case RID_WEAPONTECH:
-      return (IMAGE_RES_WEAPONTECH);
+      return IMAGE_RES_WEAPONTECH;
       break;
     case RID_COMPUTERTECH:
-      return (IMAGE_RES_COMPUTERTECH);
+      return IMAGE_RES_COMPUTERTECH;
       break;
     case RID_POWERTECH:
-      return (IMAGE_RES_POWERTECH);
+      return IMAGE_RES_POWERTECH;
       break;
     case RID_SYSTEMTECH:
-      return (IMAGE_RES_SYSTEMTECH);
+      return IMAGE_RES_SYSTEMTECH;
       break;
     case RID_STRUCTURETECH:
-      return (IMAGE_RES_STRUCTURETECH);
+      return IMAGE_RES_STRUCTURETECH;
       break;
     case RID_CYBORGTECH:
-      return (IMAGE_RES_CYBORGTECH);
+      return IMAGE_RES_CYBORGTECH;
       break;
     case RID_DEFENCE:
-      return (IMAGE_RES_DEFENCE);
+      return IMAGE_RES_DEFENCE;
       break;
     case RID_QUESTIONMARK:
-      return (IMAGE_RES_QUESTIONMARK);
+      return IMAGE_RES_QUESTIONMARK;
       break;
     case RID_GRPACC:
-      return (IMAGE_RES_GRPACC);
+      return IMAGE_RES_GRPACC;
       break;
     case RID_GRPUPG:
-      return (IMAGE_RES_GRPUPG);
+      return IMAGE_RES_GRPUPG;
       break;
     case RID_GRPREP:
-      return (IMAGE_RES_GRPREP);
+      return IMAGE_RES_GRPREP;
       break;
     case RID_GRPROF:
-      return (IMAGE_RES_GRPROF);
+      return IMAGE_RES_GRPROF;
       break;
     case RID_GRPDAM:
-      return (IMAGE_RES_GRPDAM);
+      return IMAGE_RES_GRPDAM;
       break;
 
     default: ASSERT_TEXT(FALSE, "Weirdy mapping request for RID to icon");
-      return (-1); //pass back a value that can never have been set up
+      return -1; //pass back a value that can never have been set up
       break;
   }
 }
@@ -2279,67 +2279,67 @@ SDWORD mapIconToRID(const UDWORD iconID)
   switch (iconID)
   {
     case IMAGE_ROCKET:
-      return (RID_ROCKET);
+      return RID_ROCKET;
       break;
     case IMAGE_CANNON:
-      return (RID_CANNON);
+      return RID_CANNON;
       break;
     case IMAGE_HOVERCRAFT:
-      return (RID_HOVERCRAFT);
+      return RID_HOVERCRAFT;
       break;
     case IMAGE_ECM:
-      return (RID_ECM);
+      return RID_ECM;
       break;
     case IMAGE_PLASCRETE:
-      return (RID_PLASCRETE);
+      return RID_PLASCRETE;
       break;
     case IMAGE_TRACKS:
-      return (RID_TRACKS);
+      return RID_TRACKS;
       break;
     case IMAGE_RES_DROIDTECH:
-      return (RID_DROIDTECH);
+      return RID_DROIDTECH;
       break;
     case IMAGE_RES_WEAPONTECH:
-      return (RID_WEAPONTECH);
+      return RID_WEAPONTECH;
       break;
     case IMAGE_RES_COMPUTERTECH:
-      return (RID_COMPUTERTECH);
+      return RID_COMPUTERTECH;
       break;
     case IMAGE_RES_POWERTECH:
-      return (RID_POWERTECH);
+      return RID_POWERTECH;
       break;
     case IMAGE_RES_SYSTEMTECH:
-      return (RID_SYSTEMTECH);
+      return RID_SYSTEMTECH;
       break;
     case IMAGE_RES_STRUCTURETECH:
-      return (RID_STRUCTURETECH);
+      return RID_STRUCTURETECH;
       break;
     case IMAGE_RES_CYBORGTECH:
-      return (RID_CYBORGTECH);
+      return RID_CYBORGTECH;
       break;
     case IMAGE_RES_DEFENCE:
-      return (RID_DEFENCE);
+      return RID_DEFENCE;
       break;
     case IMAGE_RES_QUESTIONMARK:
-      return (RID_QUESTIONMARK);
+      return RID_QUESTIONMARK;
       break;
     case IMAGE_RES_GRPACC:
-      return (RID_GRPACC);
+      return RID_GRPACC;
       break;
     case IMAGE_RES_GRPUPG:
-      return (RID_GRPUPG);
+      return RID_GRPUPG;
       break;
     case IMAGE_RES_GRPREP:
-      return (RID_GRPREP);
+      return RID_GRPREP;
       break;
     case IMAGE_RES_GRPROF:
-      return (RID_GRPROF);
+      return RID_GRPROF;
       break;
     case IMAGE_RES_GRPDAM:
-      return (RID_GRPDAM);
+      return RID_GRPDAM;
       break;
     default:
-      return (-1); //pass back a value that can never have been set up
+      return -1; //pass back a value that can never have been set up
       break;
   }
 }
@@ -2696,18 +2696,9 @@ void researchReward(UBYTE losingPlayer, const UBYTE rewardPlayer)
     researchResult(rewardID, rewardPlayer, TRUE);
     if (rewardPlayer == selectedPlayer)
     {
-      //addConsoleMessage(strresGetString(psStringRes,STR_GAM_RESREWARD), DEFAULT_JUSTIFY);
-      //name the actual reward
-      //addConsoleMessage(asResearch[rewardID].pName, DEFAULT_JUSTIFY);
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_RESREWARD), getName(asResearch[rewardID].pName)));
+      CONPRINTF(ConsoleString, (ConsoleString,"%s :- %s", strresGetString(psStringRes,STR_GAM_RESREWARD), getName(asResearch[rewardID].pName)));
     }
   }
-  /* Not worth mentioning if nothing useful to gain?
-    if (rewardPlayer == selectedPlayer)
-  {
-    addConsoleMessage(strresGetString(psStringRes,STR_GAM_RESREWARD), DEFAULT_JUSTIFY);
-  }*/
 }
 
 #ifdef HASH_NAMES
@@ -2728,7 +2719,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pPRList != NULL)
       {
         Fatal("checkResearchStats: PreReq for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
       }
     }
     else
@@ -2738,7 +2728,6 @@ BOOL checkResearchStats(void)
         if (asResearch[resInc].pPRList[inc] > numResearch)
         {
           ASSERT_TEXT(FALSE, "checkResearchStats: Invalid PreReq for topic %s", getResearchName(asResearch[resInc]));
-          return FALSE;
         }
       }
     }
@@ -2747,7 +2736,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pStructList != NULL)
       {
         Fatal("checkResearchStats: StructureList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
       }
     }
     else
@@ -2757,7 +2745,6 @@ BOOL checkResearchStats(void)
         if (asResearch[resInc].pStructList[inc] > numStructureStats)
         {
           ASSERT_TEXT(FALSE, "checkResearchStats: Invalid Structure for topic %s", getResearchName(asResearch[resInc]));
-          return FALSE;
         }
       }
     }
@@ -2766,7 +2753,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pFunctionList != NULL)
       {
         Fatal("checkResearchStats: FunctionList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
       }
     }
     else
@@ -2784,7 +2770,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pRedStructs != NULL)
       {
         Fatal("checkResearchStats: Redundant StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
       }
     }
     else
@@ -2794,7 +2779,6 @@ BOOL checkResearchStats(void)
         if (asResearch[resInc].pRedStructs[inc] > numStructureStats)
         {
           ASSERT_TEXT(FALSE, "checkResearchStats: Invalid Redundant Structure for topic %s", getResearchName(asResearch[resInc]));
-          return FALSE;
         }
       }
     }
@@ -2803,7 +2787,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pStructureResults != NULL)
       {
         Fatal("checkResearchStats: Result StructList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
       }
     }
     else
@@ -2813,7 +2796,6 @@ BOOL checkResearchStats(void)
         if (asResearch[resInc].pStructureResults[inc] > numStructureStats)
         {
           ASSERT_TEXT(FALSE, "checkResearchStats: Invalid Result Structure for topic %s", getResearchName(asResearch[resInc]));
-          return FALSE;
         }
       }
     }
@@ -2822,15 +2804,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pArtefactResults != NULL)
       {
         Fatal("checkResearchStats: CompResultList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
-      }
-    }
-    else
-    {
-      for (inc = 0; inc < asResearch[resInc].numArteResults; inc++)
-      {
-        ASSERT_TEXT(PTRVALID(asResearch[resInc].pArtefactResults[inc], sizeof(COMP_BASE_STATS*)),
-                    "checkResearchStats: Invalid Comp Result for topic %s", getResearchName(asResearch[resInc]));
       }
     }
     if (asResearch[resInc].numRedArtefacts == 0)
@@ -2838,15 +2811,6 @@ BOOL checkResearchStats(void)
       if (asResearch[resInc].pRedArtefacts != NULL)
       {
         Fatal("checkResearchStats: RedundantCompList for topic %s should be NULL", getResearchName(asResearch[resInc]));
-        return FALSE;
-      }
-    }
-    else
-    {
-      for (inc = 0; inc < asResearch[resInc].numRedArtefacts; inc++)
-      {
-        ASSERT_TEXT(PTRVALID(asResearch[resInc].pRedArtefacts[inc], sizeof(COMP_BASE_STATS*)),
-                    "checkResearchStats: Invalid Redundant Comp for topic %s", getResearchName(asResearch[resInc]));
       }
     }
   }
@@ -2910,27 +2874,20 @@ void replaceStructureComponent(STRUCTURE* pList, const UDWORD oldType, UDWORD ol
     switch (oldType)
     {
       case COMP_ECM:
-        if (psStructure->pStructureType->pECM == (asECMStats + oldCompInc))
+        if (psStructure->pStructureType->pECM == asECMStats + oldCompInc)
           psStructure->ecmPower = (UWORD)(asECMStats + newCompInc)->power;
         break;
       case COMP_SENSOR:
-        if (psStructure->pStructureType->pSensor == (asSensorStats + oldCompInc))
+        if (psStructure->pStructureType->pSensor == asSensorStats + oldCompInc)
         {
-          //psStructure->sensorPower = (asSensorStats + newCompInc)->power;
           psStructure->sensorPower = (UWORD)sensorPower(asSensorStats + newCompInc, player);
-          //psStructure->sensorRange = (asSensorStats + newCompInc)->range;
           psStructure->sensorRange = (UWORD)sensorRange(asSensorStats + newCompInc, player);
         }
         break;
       case COMP_WEAPON:
-        //for (inc=0; inc < psStructure->numWeaps; inc++)
         //can only be one weapon now
         if (psStructure->asWeaps[0].nStat > 0)
         {
-          /*if (psStructure->asWeaps[inc].nStat == oldCompInc)
-          {
-            psStructure->asWeaps[inc].nStat = newCompInc;
-          }*/
           if (psStructure->asWeaps[0].nStat == oldCompInc)
             psStructure->asWeaps[0].nStat = newCompInc;
         }
@@ -2945,8 +2902,7 @@ void replaceStructureComponent(STRUCTURE* pList, const UDWORD oldType, UDWORD ol
 /*swaps the old component for the new one for a specific droid*/
 void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD newCompInc)
 {
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "switchComponent:invalid droid pointer");
-
+  
   switch (oldType)
   {
     case COMP_BODY:
@@ -2959,25 +2915,13 @@ void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD n
       if (psDroid->asBits[oldType].nStat == oldCompInc)
         psDroid->asBits[oldType].nStat = (UBYTE)newCompInc;
       break;
-    /*case COMP_PROGRAM:
-      for (inc=0; inc < psDroid->numProgs; inc++)
-      {
-        if ((psDroid->asProgs[inc].psStats->ref - REF_PROGRAM_START) == 
-          oldCompInc)
-        {
-          psDroid->asProgs[inc].psStats = (asProgramStats + newCompInc);
-        }
-      }
-      break;*/
     case COMP_WEAPON:
       //can only be one weapon now
       //for (inc=0; inc < psDroid->numWeaps; inc++)
       if (psDroid->asWeaps[0].nStat > 0)
       {
-        //if (psDroid->asWeaps[inc].nStat == oldCompInc)
         if (psDroid->asWeaps[0].nStat == oldCompInc)
         {
-          //psDroid->asWeaps[inc].nStat = newCompInc;
           psDroid->asWeaps[0].nStat = newCompInc;
         }
       }
@@ -2985,6 +2929,5 @@ void switchComponent(DROID* psDroid, UDWORD oldType, UDWORD oldCompInc, UDWORD n
     default:
       //unknown comp type
       Fatal("Unknown component type - invalid droid");
-      return;
   }
 }

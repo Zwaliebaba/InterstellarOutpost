@@ -75,7 +75,7 @@ int makeTileTextures(void)
   UDWORD h = tilesPCX.height / TILE_HEIGHT;
   numPCXTiles = w * h;
 
-  tilesRAW = (iBitmap**)MALLOC(sizeof(iBitmap*) * numPCXTiles);
+  tilesRAW = (iBitmap**)malloc(sizeof(iBitmap*) * numPCXTiles);
 
   for (i = 0; i < numPCXTiles; tilesRAW[i++] = NULL); /* NOP */
 
@@ -87,7 +87,7 @@ int makeTileTextures(void)
       for (UDWORD j = 0; j < w; j++)
       {
         iBitmap* b = tilesPCX.bmp + j * TILE_WIDTH + i * tilesPCX.width * TILE_HEIGHT;
-        iBitmap* saved = s = tilesRAW[t++] = (iBitmap*)MALLOC(sizeof(iBitmap) * TILE_SIZE);
+        iBitmap* saved = s = tilesRAW[t++] = (iBitmap*)malloc(sizeof(iBitmap) * TILE_SIZE);
         if (s)
         {
           for (UDWORD y = 0; y < TILE_HEIGHT; y++)
@@ -173,8 +173,8 @@ void makeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const U
 
   /* Get enough memory to store one tile */
   UDWORD pageNumber = 0;
-  unsigned char* tileStorage = MALLOC(tileWidth * tileHeight);
-  sprite.bmp = MALLOC(TEXTURE_PAGE_SIZE);
+  unsigned char* tileStorage = malloc(tileWidth * tileHeight);
+  sprite.bmp = malloc(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
   //	memset(sprite.bmp,0,TEXTURE_PAGE_SIZE);
@@ -197,7 +197,7 @@ void makeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const U
       presentLoc += tileWidth;
       src += tileWidth;
       /* Have we got all the tiles from the source!? */
-      if ((tilesProcessed == tilesPerSource))	// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
+      if (tilesProcessed == tilesPerSource)	// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
       {
         //			   	pie_Download8bitTexturePage(texturePage,PAGE_WIDTH,PAGE_HEIGHT);
         pageId[pageNumber] = pie_AddBMPtoTexPages(&sprite, "terrain", 0, TRUE, FALSE);
@@ -209,7 +209,7 @@ void makeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const U
       {
         /* If so, download this one and reset to start again */
         pageId[pageNumber] = pie_AddBMPtoTexPages(&sprite, "terrain", 0, TRUE, FALSE);
-        sprite.bmp = MALLOC(TEXTURE_PAGE_SIZE);
+        sprite.bmp = malloc(TEXTURE_PAGE_SIZE);
         pageNumber++;
         presentLoc = sprite.bmp;
       }
@@ -217,16 +217,16 @@ void makeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const U
       {
         /* Right hand side of texture page */
         /* So go to one tile down */
-        presentLoc += ((tileHeight - 1) * PAGE_WIDTH);
+        presentLoc += (tileHeight - 1) * PAGE_WIDTH;
       }
     }
-    src += ((tileHeight - 1) * srcWidth);
+    src += (tileHeight - 1) * srcWidth;
   }
 
   numTexturePages = pageNumber;
 
 exit:
-  FREE(tileStorage);
+  free(tileStorage);
   buildTileIndexes();
 }
 
@@ -239,8 +239,8 @@ void remakeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const
 
   /* Get enough memory to store one tile */
   UDWORD pageNumber = 0;
-  unsigned char* tileStorage = MALLOC(tileWidth * tileHeight);
-  //	texturePage = MALLOC(TEXTURE_PAGE_SIZE);
+  unsigned char* tileStorage = malloc(tileWidth * tileHeight);
+  //	texturePage = malloc(TEXTURE_PAGE_SIZE);
   sprite.width = PAGE_WIDTH;
   sprite.height = PAGE_HEIGHT;
 
@@ -265,7 +265,7 @@ void remakeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const
       presentLoc += tileWidth;
       src += tileWidth;
       /* Have we got all the tiles from the source!? */
-      if ((tilesProcessed == tilesPerSource))// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
+      if (tilesProcessed == tilesPerSource)// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
       {
         if (pie_GetRenderEngine() == ENGINE_GLIDE)
         {
@@ -301,17 +301,17 @@ void remakeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const
       {
         /* Right hand side of texture page */
         /* So go to one tile down */
-        presentLoc += ((tileHeight - 1) * PAGE_WIDTH);
+        presentLoc += (tileHeight - 1) * PAGE_WIDTH;
       }
     }
-    src += ((tileHeight - 1) * srcWidth);
+    src += (tileHeight - 1) * srcWidth;
   }
 
   //check numTexturePages == pageNumber;
   ASSERT_TEXT(numTexturePages >= (SDWORD)pageNumber, "New Tertiles too large");
 
 exit:
-  FREE(tileStorage);
+  free(tileStorage);
   buildTileIndexes();
 }
 
@@ -354,30 +354,30 @@ void freeTileTextures(void)
   if (!pie_Hardware())
   {
     for (i = 0; i < numPCXTiles; i++)
-      FREE(tilesRAW[i]);
-    FREE(tilesRAW);
+      free(tilesRAW[i]);
+    free(tilesRAW);
   }
   else
   {
-    for (i = 0; i < ((UDWORD)numTexturePages); i++)
-      FREE(_TEX_PAGE[(firstTexturePage + i)].tex.bmp);
+    for (i = 0; i < (UDWORD)numTexturePages; i++)
+      free(_TEX_PAGE[(firstTexturePage + i)].tex.bmp);
   }
 }
 
 UDWORD getTileXIndex(const UDWORD tileNumber)
 {
   UDWORD texPage = tileNumber / 16;
-  UDWORD tileInPage = tileNumber - (texPage * 16);
+  UDWORD tileInPage = tileNumber - texPage * 16;
   UDWORD xIndex = tileInPage % 4;
-  return (xIndex);
+  return xIndex;
 }
 
 UDWORD getTileYIndex(const UDWORD tileNumber)
 {
   UDWORD texPage = tileNumber / 16;
-  UDWORD tileInPage = tileNumber - (texPage * 16);
+  UDWORD tileInPage = tileNumber - texPage * 16;
   UDWORD yIndex = tileInPage / 4;
-  return (yIndex);
+  return yIndex;
 }
 
 /* Extracts a rectangular buffer from a source buffer, storing result in one contiguous
@@ -388,7 +388,7 @@ void getRectFromPage(const UDWORD width, const UDWORD height, const unsigned cha
   {
     for (UDWORD j = 0; j < width; j++)
       *dest++ = *src++;
-    src += (bufWidth - width);
+    src += bufWidth - width;
   }
 }
 
@@ -399,7 +399,7 @@ void putRectIntoPage(const UDWORD width, const UDWORD height, unsigned char* des
   {
     for (UDWORD j = 0; j < width; j++)
       *dest++ = *src++;
-    dest += (bufWidth - width);
+    dest += bufWidth - width;
   }
 }
 

@@ -307,15 +307,15 @@ FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
 #endif
 #endif
   //return psMapTiles + x + (y << mapShift); //width no longer a power of 2
-  return psMapTiles + x + (y * mapWidth);
+  return psMapTiles + x + y * mapWidth;
 }
 
 /* Return height of tile at x,y */
 //FUNCINLINE SDWORD map_TileHeight(UDWORD x, UDWORD y)
 FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
 {
-  x = x >= (mapWidth) ? (mapWidth - 1) : x;
-  y = y >= (mapHeight) ? (mapHeight - 1) : y;
+  x = x >= mapWidth ? mapWidth - 1 : x;
+  y = y >= mapHeight ? mapHeight - 1 : y;
 #ifdef _WIN32
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
@@ -327,7 +327,7 @@ FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
 #endif
 
   //	return ((psMapTiles[x + (y << mapShift)].height) * ELEVATION_SCALE);//width no longer a power of 2
-  return (SWORD)((psMapTiles[x + (y * mapWidth)].height) * ELEVATION_SCALE);
+  return (SWORD)(psMapTiles[x + y * mapWidth].height * ELEVATION_SCALE);
 }
 
 /*sets the tile height */
@@ -343,7 +343,7 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, const UDWORD height)
 	}
 #endif
   //psMapTiles[x + (y << mapShift)].height = height;//width no longer a power of 2
-  psMapTiles[x + (y * mapWidth)].height = (UBYTE)(height / ELEVATION_SCALE);
+  psMapTiles[x + y * mapWidth].height = (UBYTE)(height / ELEVATION_SCALE);
 }
 
 /*increases the tile height by one */
@@ -361,13 +361,13 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, const UDWORD height)
 /* Return whether a tile coordinate is on the map */
 FUNCINLINE BOOL tileOnMap(const SDWORD x, const SDWORD y)
 {
-  return (x >= 0) && (x < (SDWORD)mapWidth) && (y >= 0) && (y < (SDWORD)mapHeight);
+  return x >= 0 && x < (SDWORD)mapWidth && y >= 0 && y < (SDWORD)mapHeight;
 }
 
 /* Return whether a world coordinate is on the map */
 FUNCINLINE BOOL worldOnMap(const SDWORD x, const SDWORD y)
 {
-  return (x >= 0) && (x < ((SDWORD)mapWidth << TILE_SHIFT)) && (y >= 0) && (y < ((SDWORD)mapHeight << TILE_SHIFT));
+  return x >= 0 && x < (SDWORD)mapWidth << TILE_SHIFT && y >= 0 && y < (SDWORD)mapHeight << TILE_SHIFT;
 }
 
 /* Store a map coordinate and it's associated tile, used by mapCalcLine */

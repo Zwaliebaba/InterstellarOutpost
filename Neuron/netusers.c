@@ -69,7 +69,7 @@ BOOL NETsetLocalPlayerData(const DPID dpid,VOID* pData, DWORD size)
   {
     if (userDataSize == 0)
     {
-      pSingleUserData = MALLOC(size);
+      pSingleUserData = malloc(size);
       userDataSize = size;
     }
     memcpy(pSingleUserData, pData, userDataSize);
@@ -90,7 +90,7 @@ BOOL NETsetGlobalPlayerData(const DPID dpid,VOID* pData, DWORD size)
   {
     if (userDataSize == 0)
     {
-      pSingleUserData = MALLOC(size);
+      pSingleUserData = malloc(size);
       userDataSize = size;
     }
     memcpy(pSingleUserData, pData, userDataSize);

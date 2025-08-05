@@ -87,28 +87,6 @@ extern void radarInitVars(void);
 extern void initMiscVars(void);
 void tpInit(void);
 
-// the sizes for the game block heap
-#define GAMEBLOCK_INIT		(2*1024*1024)
-#define GAMEBLOCK_EXT		(1024*1024)
-// the sizes for the campaign map block heap
-#define MAPBLOCK_INIT		(1024*1024)
-#define MAPBLOCK_EXT		(32*1024)
-// the sizes for the mission block heap
-#define MISSIONBLOCK_INIT		(2*1024*1024)
-#define MISSIONBLOCK_EXT		(512*1024)
-
-// the block heap for the game data
-BLOCK_HEAP* psGameHeap;
-
-// the block heap for the campaign map
-BLOCK_HEAP* psMapHeap;
-
-// the block heap for the pre WRF data
-BLOCK_HEAP* psMissionHeap;
-
-// the block id for the game data
-#define GAME_BLOCKID	100
-
 // Ascii to font image id lookup table for frontend font.
 // Same for _WIN32 and PSX.
 //
@@ -645,9 +623,9 @@ extern int FEFont;
 // any globals and statics to there default values each time the game
 // or frontend restarts.
 //
-BOOL InitialiseGlobals(void)
+BOOL InitializeGlobals(void)
 {
-  frontendInitVars();	// Initialise frontend globals and statics.
+  frontendInitVars();	// Initialize frontend globals and statics.
   statsInitVars();
   structureInitVars();
   if (!messageInitVars())
@@ -668,7 +646,7 @@ BOOL InitialiseGlobals(void)
 // ////////////////////////////////////////////////////////////////////////////
 // Called once on program startup.
 //
-BOOL systemInitialise(void)
+BOOL systemInitialize(void)
 {
   W_HEAPINIT sWInit;
   UBYTE* pBuffer;
@@ -692,7 +670,7 @@ BOOL systemInitialise(void)
   sWInit.labExt = 3;
   sWInit.sldInit = 2;
   sWInit.sldExt = 1;
-  if (!widgInitialise(&sWInit))
+  if (!widgInitialize(&sWInit))
     return FALSE;
 
   // load up the level discription file
@@ -706,7 +684,7 @@ BOOL systemInitialise(void)
       return FALSE;
     if (!levParse(pBuffer, size))
       return FALSE;
-    FREE(pBuffer);
+    free(pBuffer);
 
     wdgFindFirstFileRev(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase("addon.lev"), &sFindFile);
 
@@ -716,7 +694,7 @@ BOOL systemInitialise(void)
         return FALSE;
       if (!levParse(pBuffer, size))
         return FALSE;
-      FREE(pBuffer);
+      free(pBuffer);
 
       wdgFindNextFileRev(&sFindFile);
     }
@@ -727,7 +705,7 @@ BOOL systemInitialise(void)
   {
     case REND_MODE_HAL:
       pie_SetDirect3DDeviceName("Direct3D HAL");
-      if (!pie_Initialise(REND_D3D_HAL))
+      if (!pie_Initialize(REND_D3D_HAL))
       {
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
         return FALSE;
@@ -735,7 +713,7 @@ BOOL systemInitialise(void)
       break;
     case REND_MODE_RGB:
       pie_SetDirect3DDeviceName("RGB Emulation");
-      if (!pie_Initialise(REND_D3D_RGB))
+      if (!pie_Initialize(REND_D3D_RGB))
       {
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX RGB Renderer");
         return FALSE;
@@ -743,7 +721,7 @@ BOOL systemInitialise(void)
       break;
     case REND_MODE_REF:
       pie_SetDirect3DDeviceName("Reference Rasterizer");
-      if (!pie_Initialise(REND_D3D_REF))
+      if (!pie_Initialize(REND_D3D_REF))
       {
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX Reference Renderer");
         return FALSE;
@@ -757,7 +735,7 @@ BOOL systemInitialise(void)
   displayBufferSize = DISP_WIDTH * DISP_HEIGHT * 2;
   if (displayBufferSize < 1500000)
     displayBufferSize = 1500000;
-  DisplayBuffer = MALLOC(displayBufferSize);
+  DisplayBuffer = malloc(displayBufferSize);
   if (DisplayBuffer == NULL)
   {
     Fatal("Unable to allocate memory for display buffer");
@@ -776,39 +754,23 @@ BOOL systemInitialise(void)
   mixer_Open();
 #endif
 
-  if (!bDisableLobby && !multiInitialise())			// ajl. Init net stuff
+  if (!bDisableLobby && !multiInitialize())			// ajl. Init net stuff
     return FALSE;
 
   if (!dataInitLoadFuncs())				// Pass all the data loading functions to the framework library 
     return FALSE;
 
-  if (!rayInitialise())		/* Initialise the ray tables */
+  if (!rayInitialize())		/* Initialize the ray tables */
     return FALSE;
 
-  if (!fpathInitialise())
+  if (!fpathInitialize())
     return FALSE;
-  if (!astarInitialise())		// Initialise the findpath system
+  if (!astarInitialize())		// Initialize the findpath system
     return FALSE;
-
-#ifdef PSX
-	initPlayerColours();
-#endif
 
 #ifdef _WIN32
   loadConfig(FALSE);			// get favourite settings from the registry
 #endif
-
-  // create a block heap for the game data
-  if (!BLOCK_CREATE(&psGameHeap, GAMEBLOCK_INIT, GAMEBLOCK_EXT))
-    return FALSE;
-
-  // create a block heap for the campaign map
-  if (!BLOCK_CREATE(&psMapHeap, MAPBLOCK_INIT, MAPBLOCK_EXT))
-    return FALSE;
-
-  // create a block heap for the pre WRF data
-  if (!BLOCK_CREATE(&psMissionHeap, MISSIONBLOCK_INIT, MISSIONBLOCK_EXT))
-    return FALSE;
 
 #ifdef ARROWS
 	arrowInit();
@@ -835,17 +797,12 @@ BOOL systemShutdown(void)
   keyClearMappings();
   fpathShutDown();
 
-#ifdef PSX	// Just free's up the memory allocated for the radar in systemInitialise().
+#ifdef PSX	// Just free's up the memory allocated for the radar in systemInitialize().
 	ShutdownRadar();
 #endif
 
   // free up all the load functions (all the data should already have been freed)
   resReleaseAll();
-
-  // release the block heaps
-  BLOCK_DESTROY(psGameHeap);
-  BLOCK_DESTROY(psMapHeap);
-  BLOCK_DESTROY(psMissionHeap);
 
 #ifdef _WIN32
   if (!bDisableLobby && !multiShutdown())		// ajl. init net stuff
@@ -864,7 +821,7 @@ BOOL systemShutdown(void)
 #endif
 
 #ifdef _WIN32
-  FREE(DisplayBuffer);
+  free(DisplayBuffer);
 #endif
 
   iV_ShutDown();
@@ -883,8 +840,7 @@ BOOL init_ObjectDead(void* psObj)
   STRUCTURE* psStructure;
 
   /* check is valid pointer */
-  ASSERT_TEXT(PTRVALID(psBaseObj, sizeof(BASE_OBJECT)), "init_ObjectDead: game object pointer invalid\n");
-
+  
   if (psBaseObj->died == TRUE)
   {
     switch (psBaseObj->type)
@@ -907,28 +863,25 @@ BOOL init_ObjectDead(void* psObj)
   return psBaseObj->died;
 }
 
-BOOL frontendInitialise(char* ResourceFile)
+BOOL frontendInitialize(char* ResourceFile)
 {
   DebugTrace("Initialising frontend : %s\n", ResourceFile);
-
-  // allocate memory from the pre data heap
-  memSetBlockHeap(psGameHeap);
 
   // reset the multiple wdg stuff
   wdgEnableAddonWDG();
 
-  if (!InitialiseGlobals())				// Initialise all globals and statics everywhere.
+  if (!InitializeGlobals())				// Initialize all globals and statics everywhere.
     return FALSE;
 
   iV_Reset(TRUE);								// Reset the IV library.
 
-  if (!scrTabInitialise())				// Initialise the script system
+  if (!scrTabInitialize())				// Initialize the script system
     return FALSE;
 
-  if (!stringsInitialise())				// Initialise the string system 
+  if (!stringsInitialize())				// Initialize the string system 
     return FALSE;
 
-  if (!objInitialise())					// Initialise the object system 
+  if (!objInitialize())					// Initialize the object system 
     return FALSE;
 
   if (!anim_Init(anim_GetShapeFunc))
@@ -940,12 +893,13 @@ BOOL frontendInitialise(char* ResourceFile)
   if (!allocPlayerPower())	 //set up the PlayerPower for each player - this should only be done ONCE now
     return FALSE;
 
-  DebugTrace("frontEndInitialise: loading resource file .....");
-  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize,
-               psGameHeap))				//need the object heaps to have been set up before loading in the save game
+  DebugTrace("frontEndInitialize: loading resource file .....");
+
+  //need the object heaps to have been set up before loading in the save game
+  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize))				
     return FALSE;
 
-  if (!dispInitialise())					// Initialise the display system 
+  if (!dispInitialize())					// Initialize the display system 
     return FALSE;
 
 #ifdef BUCKET
@@ -958,7 +912,7 @@ BOOL frontendInitialise(char* ResourceFile)
 
   /* Shift the interface initialisation here temporarily so that it
      can pick up the stats after they have been loaded */
-  if (!intInitialise())
+  if (!intInitialize())
     return FALSE;
 
   loadConfig(TRUE);			// get favourite settings from the registry
@@ -976,8 +930,6 @@ BOOL frontendInitialise(char* ResourceFile)
   frameSetCursorFromRes(IDC_DEFAULT);
 
   SetFormAudioIDs(-1, ID_SOUND_WINDOWCLOSE);			// disable the open noise since distorted in 3dfx builds.
-
-  memSetBlockHeap(NULL);
 
   initMiscVars();
 
@@ -1039,32 +991,27 @@ BOOL frontendShutdown(void)
 	FreeAreas();	// Shutdown VRAM allocation system.
 #endif
 
-  // reset the block heap
-  BLOCK_RESET(psGameHeap);
-
   return TRUE;
 }
 
-BOOL stageOneInitialise(void)
+BOOL stageOneInitialize(void)
 {
-  BLOCK_HEAP* psHeap;
-
   DebugTrace("stageOneInitalise\n");
 
 #ifndef FINALBUILD
   tpInit();
 #endif
 
-  // Initialise all globals and statics everwhere.
-  if (!InitialiseGlobals())
+  // Initialize all globals and statics everwhere.
+  if (!InitializeGlobals())
     return FALSE;
 
   iV_Reset(FALSE);			// Reset the IV library. (but not the palette)
 
-  if (!stringsInitialise())	/* Initialise the string system */
+  if (!stringsInitialize())	/* Initialize the string system */
     return FALSE;
 
-  if (!objInitialise())		/* Initialise the object system */
+  if (!objInitialize())		/* Initialize the object system */
     return FALSE;
 
   if (!droidInit())
@@ -1073,24 +1020,11 @@ BOOL stageOneInitialise(void)
   if (!initViewData())
     return FALSE;
 
-  if (!grpInitialise())
+  if (!grpInitialize())
     return FALSE;
 
-  if (!aiInitialise()) /* Initialise the AI system */ // pregame
+  if (!aiInitialize()) /* Initialize the AI system */ // pregame
     return FALSE;
-
-#ifdef _WIN32
-  // debug mode only so use normal MALLOC
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(NULL);
-#ifdef DISP2D
-	if (!disp2DInitialise())
-	{
-		return FALSE;
-	}
-#endif
-  memSetBlockHeap(psHeap);
-#endif
 
   if (!anim_Init(anim_GetShapeFunc))
     return FALSE;
@@ -1101,34 +1035,30 @@ BOOL stageOneInitialise(void)
   if (!allocPlayerPower())	/*set up the PlayerPower for each player - this should only be done ONCE now*/
     return FALSE;
 
-  if (!formationInitialise())		// Initialise the formation system
+  if (!formationInitialize())		// Initialize the formation system
     return FALSE;
 
   // initialise the visibility stuff
-  if (!visInitialise())
+  if (!visInitialize())
     return FALSE;
 
-  /* Initialise the movement system */
-  if (!moveInitialise())
+  /* Initialize the movement system */
+  if (!moveInitialize())
     return FALSE;
 
   if (!proj_InitSystem())
     return FALSE;
 
-  if (!scrTabInitialise())	// Initialise the script system
+  if (!scrTabInitialize())	// Initialize the script system
     return FALSE;
 
-  if (!gridInitialise())
+  if (!gridInitialize())
     return FALSE;
 
-#ifdef _WIN32
   if (!environInit())
     return FALSE;
   // reset speed limiter
   moveSetFormationSpeedLimiting(TRUE);
-#else
-	moveSetFormationSpeedLimiting(FALSE);
-#endif
 
   initMission();
   initTransporters();
@@ -1153,13 +1083,8 @@ BOOL stageOneShutDown(void)
 {
   DebugTrace("stageOneShutDown\n");
 
-#ifdef _WIN32		// ffs
-  //do this before shutting down the iV library
-  //	D3DFreeTexturePages();
-
   if (audio_Disabled() == FALSE)
     audio_CheckAllUnloaded();
-#endif
 
   proj_Shutdown();
 
@@ -1198,28 +1123,7 @@ BOOL stageOneShutDown(void)
   if (!animObj_Shutdown())
     return FALSE;
 
-#ifdef _WIN32
-#ifdef DISP2D
-	if (!disp2DShutdown())
-	{
-		return FALSE;
-	}
-#endif
-#endif
-
-#ifdef PSX
-	if (!dispShutdown())
-	{
-		return FALSE;
-	}
-#endif
-
   pie_TexShutDown();
-
-#ifdef PSX
-	FreeAreas();	// Shutdown VRAM allocation system.
-
-#endif
 
   viewDataHeapShutDown();
 
@@ -1232,9 +1136,9 @@ BOOL stageOneShutDown(void)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-// Initialise after the base data is loaded but before final level data is loaded
+// Initialize after the base data is loaded but before final level data is loaded
 
-BOOL stageTwoInitialise(void)
+BOOL stageTwoInitialize(void)
 {
   DebugTrace("stageTwoInitalise\n");
 
@@ -1246,7 +1150,7 @@ BOOL stageTwoInitialise(void)
   }
 #endif
 
-  if (!dispInitialise())		/* Initialise the display system */
+  if (!dispInitialize())		/* Initialize the display system */
     return FALSE;
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
@@ -1263,18 +1167,6 @@ BOOL stageTwoInitialise(void)
     return FALSE;
   }
 
-  /*
-    if (!loadExtraIMDs())
-    {
-      return FALSE;
-    }
-  */
-
-  /*if (!mechInitialise())		// Initialise the mechanics system 
-  {
-    return FALSE;
-  }*/
-
   if (!cmdDroidInit())
     return FALSE;
 
@@ -1290,21 +1182,16 @@ BOOL stageTwoInitialise(void)
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-  if (!intInitialise())
+  if (!intInitialize())
     return FALSE;
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-  //	if (!initTitle())
-  //	{
-  //		return(FALSE);
-  //	}
-
-  if (!initMessage())			/* Initialise the message heaps */
+  if (!initMessage())			/* Initialize the message heaps */
     return FALSE;
 
 #ifdef _WIN32
-  if (!gwInitialise())
+  if (!gwInitialize())
     return FALSE;
 #endif
 
@@ -1318,8 +1205,6 @@ BOOL stageTwoInitialise(void)
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);	// Set the default cursor shape.
   frameSetCursorFromRes(IDC_DEFAULT);
-  //	drawRadar3dfx(64,64);
-  //	iV_DownLoadRadar(radarBuffer3dfx);
 
 #ifdef PSX
 	UploadVab();
@@ -1327,21 +1212,7 @@ BOOL stageTwoInitialise(void)
 
   SetFormAudioIDs(ID_SOUND_WINDOWOPEN, ID_SOUND_WINDOWCLOSE);
 
-  //	mapNew(256,256);	// Generate the largest size of map needed for the game
-  //	if (!loadGame("final.gam"))
-  //	if (!loadGame("savetest.gam"))
-  //	{
-  //		return FALSE;
-  //	}
-
-  //	intSetMapPos(43 << TILE_SHIFT, 43 << TILE_SHIFT);
-
-#ifdef PSX
-	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);
-	InitialisePIECluts();		// clan colouring stuff
-#endif
-
-  DebugTrace("stageTwoInitialise: done\n");
+  DebugTrace("stageTwoInitialize: done\n");
 
   return TRUE;
 }
@@ -1388,7 +1259,7 @@ BOOL stageTwoShutDown(void)
 }
 
 /*****************************************************************************/
-/*      Initialise after all data is loaded                                  */
+/*      Initialize after all data is loaded                                  */
 
 void SetAllTilesVisible(void)
 {
@@ -1422,13 +1293,13 @@ void SetScrollLimitsTilesVisible(void)
 }
 
 // FromLoad flag used to indicate that this is the first call
-// to stageThreeInitialise when loading a saved game so don't close the
+// to stageThreeInitialize when loading a saved game so don't close the
 // loading screen, onlyt relevant on PSX.
 //
 #ifdef PSX
-BOOL stageThreeInitialise(BOOL FromLoad)
+BOOL stageThreeInitialize(BOOL FromLoad)
 #else
-BOOL stageThreeInitialise(void)
+BOOL stageThreeInitialize(void)
 #endif
 {
   //MAPTILE	*psTile;
@@ -1445,7 +1316,7 @@ BOOL stageThreeInitialise(void)
   gameTimeResetMod();
 #endif
 
-  if (!init3DView())	// Initialise 3d view stuff. After resLoad cause it needs the game palette initialised.
+  if (!init3DView())	// Initialize 3d view stuff. After resLoad cause it needs the game palette initialised.
     return FALSE;
 
   effectResetUpdates();
@@ -1470,10 +1341,10 @@ BOOL stageThreeInitialise(void)
   closeLoadingScreen();			// reset the loading screen.
 #endif
 
-  if (!fpathInitialise())
+  if (!fpathInitialize())
     return FALSE;
 
-  clustInitialise();
+  clustInitialize();
 
   gridReset();
 
@@ -1679,9 +1550,9 @@ BOOL saveGameReset(void)
   return TRUE;
 }
 
-BOOL newMapInitialise(void)
+BOOL newMapInitialize(void)
 {
-  DebugTrace("newMapInitialise\n");
+  DebugTrace("newMapInitialize\n");
 
   //NEW_SAVE removed for V11 Save removed for all versions
   //	initViewPosition();

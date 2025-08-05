@@ -27,7 +27,7 @@ typedef struct _droid_group
 } DROID_GROUP;
 
 // initialise the group system
-BOOL grpInitialise(void);
+BOOL grpInitialize(void);
 
 // shutdown the group system
 void grpShutDown(void);

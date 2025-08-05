@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "wdg.h"
-#include "Block.h"
 #include "FrameResource.h"
 #include "MultiWDG.h"
 
@@ -467,7 +466,7 @@ BOOL FILE_ShutdownCache(void)
     if (Cache.IsCacheDataMalloced == TRUE)
     {
       Cache.IsCacheDataValid = FALSE;
-      FREE(Cache.pBufferStart);
+      free(Cache.pBufferStart);
       Cache.pBufferStart = NULL;
     }
     Cache.IsCacheDataMalloced = FALSE;
@@ -476,7 +475,7 @@ BOOL FILE_ShutdownCache(void)
 
 	if (PrimBufferCatalog)
 	{
-		FREE(PrimBufferCatalog);
+		free(PrimBufferCatalog);
 		PrimBufferCatalog=NULL;
 	}
 
@@ -538,7 +537,7 @@ BOOL FILE_IsCatalogValid(void)
 // restore the cache to the state it was before it was invalidated
 BOOL FILE_RestoreCache(void)
 {
-  FILE_InitialiseCache(0);
+  FILE_InitializeCache(0);
 #ifdef PRIMCATALOG
 	WDG_SetCurrentWDG(CurrentWDGname);
 #endif
@@ -546,7 +545,7 @@ BOOL FILE_RestoreCache(void)
   return TRUE;
 }
 
-BOOL FILE_InitialiseCache(SDWORD CacheSize)
+BOOL FILE_InitializeCache(SDWORD CacheSize)
 {
   UBYTE* CacheBuffer;
 
@@ -594,22 +593,20 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
     return TRUE;
   }
 
-  blockSuspendUsage();
 #ifdef	PRIMCATALOG
 	if (PrimBufferCatalog==NULL)
 	{
-		PrimBufferCatalog=MALLOC(sizeof(PRIMBUFFERCATALOG));
+		PrimBufferCatalog=malloc(sizeof(PRIMBUFFERCATALOG));
 
 		PrimBufferCatalog->Check1=CHECK1;			// sanity check (even in release - only 8 bytes)
 		PrimBufferCatalog->Check2=CHECK2;
 			
 	}
 #endif
-  CacheBuffer = MALLOC(CacheSize);
+  CacheBuffer = malloc(CacheSize);
   if (CacheBuffer == NULL)
   {
     DebugTrace("No memory for the file cache ... !\n");
-    blockUnsuspendUsage();
     return FALSE;
   }
 
@@ -618,8 +615,6 @@ BOOL FILE_InitialiseCache(SDWORD CacheSize)
   Cache.OffsetInWDG = 0;
   Cache.IsCacheDataValid = FALSE;	// data not yet loaded
   Cache.IsCacheDataMalloced = TRUE;
-
-  blockUnsuspendUsage();
 
   return TRUE;
 }
@@ -634,8 +629,6 @@ UBYTE* FILE_Retrieve(FILE* pFileHandle, const UDWORD offsetInWDG, const UDWORD f
 {
   // Check to see if the file we want is in the cache 
 
-  //DebugTrace("\n\n\n\n\n\n\nfile_ret  - cache size = %d\n\n\n\n\n\n\n\n",Cache.BufferSize));
-
   if (Cache.pBufferStart != NULL)
   {
     if (Cache.IsCacheDataValid == TRUE)
@@ -649,12 +642,6 @@ UBYTE* FILE_Retrieve(FILE* pFileHandle, const UDWORD offsetInWDG, const UDWORD f
         }
       }
     }
-
-    // if its not then fill up the cache with data from the start of the requested WDG
-
-    //		DebugTrace("filesize=%d cachesize=%d\n",filesize,Cache.BufferSize));
-
-    //		assert(filesize<=Cache.BufferSize);	// make sure that the file will fit the the cache !!!!
 
     UDWORD BytesRead = DISK_ReadPos(offsetInWDG, Cache.pBufferStart, Cache.BufferSize, pFileHandle);
 
@@ -884,7 +871,7 @@ BOOL loadFileFromWDGCache(const WDG_FINDFILE* psFindFile, UBYTE** ppFileData, UD
   if (MemAllocationMode == WDG_ALLOCATEMEM)
   {
     // we must allocate memory for the file
-    *ppFileData = MALLOC(CurrentFile->filesize);
+    *ppFileData = malloc(CurrentFile->filesize);
     if (*ppFileData == NULL)
     {
       // no mem for file

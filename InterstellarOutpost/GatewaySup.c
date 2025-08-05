@@ -80,7 +80,7 @@ void gwSeedFill(SDWORD x, SDWORD y, const SDWORD nv)
      * now explore adjacent pixels in scan line y
      */
     DBP1("-ve (%d,%d)->", x1, y);
-    for (x = x1; !gwFloodBlock(x, y) && (gwGetZone(x, y) == ov); x--)
+    for (x = x1; !gwFloodBlock(x, y) && gwGetZone(x, y) == ov; x--)
       gwSetZone(x, y, nv);
     DBP1("(%d,%d) %s\n", x+1, y, x<x1?"OK":"");
 
@@ -97,9 +97,9 @@ void gwSeedFill(SDWORD x, SDWORD y, const SDWORD nv)
     do
     {
       DBP1("+ve (%d,%d)->", x, y);
-      for (; !gwFloodBlock(x, y) && (gwGetZone(x, y) == ov); x++)
+      for (; !gwFloodBlock(x, y) && gwGetZone(x, y) == ov; x++)
         gwSetZone(x, y, nv);
-      DBP1("(%d,%d) %s\n", x-1, y, (x>l)&&(x>x1+1)?"OK":"");
+      DBP1("(%d,%d) %s\n", x-1, y, x>l&&x>x1+1?"OK":"");
 
       PUSH(y, l, x-1, dy);
 
@@ -255,7 +255,7 @@ BOOL gwProcessMap(void)
     // see if there are any gateways left to process
     for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
     {
-      if ((psCurr->zone1 == 0) || (psCurr->zone2 == 0))
+      if (psCurr->zone1 == 0 || psCurr->zone2 == 0)
         break;
     }
   }
@@ -414,7 +414,7 @@ BOOL gwCreateBlankZoneMap(void)
   if (apRLEZones != NULL)
     gwFreeZoneMap();
 
-  apRLEZones = MALLOC(sizeof(UBYTE*) * gwMapHeight());
+  apRLEZones = malloc(sizeof(UBYTE*) * gwMapHeight());
   if (apRLEZones == NULL)
   {
     Fatal("gwCreateBlankZoneMap: Out of memory");
@@ -423,9 +423,9 @@ BOOL gwCreateBlankZoneMap(void)
   for (i = 0; i < gwMapHeight(); i++)
   {
 #ifdef _WIN32
-    apRLEZones[i] = MALLOC(gwMapWidth() * 2);
+    apRLEZones[i] = malloc(gwMapWidth() * 2);
 #else
-		apRLEZones[i] = MALLOC(1 * 2);		// we need to get some memory back
+		apRLEZones[i] = malloc(1 * 2);		// we need to get some memory back
 #endif
     if (apRLEZones[i] == NULL)
     {
@@ -476,7 +476,7 @@ void gwCompressLine(const SDWORD line, const UBYTE* pBuffer)
   {
     SDWORD zone = pBuffer[bufPos];
     SDWORD count = 0;
-    while ((pBuffer[bufPos] == zone) && (bufPos < gwMapWidth()))
+    while (pBuffer[bufPos] == zone && bufPos < gwMapWidth())
     {
       count += 1;
       bufPos += 1;
@@ -494,7 +494,7 @@ void gwSetZone(const SDWORD x, const SDWORD y, const SDWORD zone)
 {
   UBYTE aBuffer[GW_MAP_MAXWIDTH];
 
-  ASSERT_TEXT((x >= 0) && (x < gwMapWidth()) && (y >= 0) && (y < gwMapHeight()), "gwSetZone: invalid coordinates");
+  ASSERT_TEXT(x >= 0 && x < gwMapWidth() && y >= 0 && y < gwMapHeight(), "gwSetZone: invalid coordinates");
 
   gwDecompressLine(y, aBuffer);
 
@@ -537,14 +537,14 @@ BOOL gwFloodBlock(SDWORD x, SDWORD y)
 // check for a blocking tile for the flood fill
 BOOL gwFloodBlock(const SDWORD x, const SDWORD y)
 {
-  if ((x < 0) || (x >= gwMapWidth()) || (y < 0) || (y >= gwMapHeight()))
+  if (x < 0 || x >= gwMapWidth() || y < 0 || y >= gwMapHeight())
     return TRUE;
 
   MAPTILE* psTile = mapTile(x, y);
   SDWORD type = TERRAIN_TYPE(psTile);
   BOOL gateway = (psTile->tileInfoBits & BITS_GATEWAY) != 0;
 
-  return gateway || (!bGwWaterFlood && ((type == TER_CLIFFFACE) || (type == TER_WATER))) || (bGwWaterFlood && (type != TER_WATER));
+  return gateway || (!bGwWaterFlood && (type == TER_CLIFFFACE || type == TER_WATER)) || (bGwWaterFlood && type != TER_WATER);
 }
 
 #endif

@@ -74,7 +74,7 @@ void initStars(void)
 }
 #endif
 // //////////////////////////////////////////////////////////////////
-// Initialise frontend globals and statics.
+// Initialize frontend globals and statics.
 //
 BOOL frontendInitVars(void)
 {
@@ -332,7 +332,7 @@ void loadingScreenCallback(void)
   if (GetTickCount() - lastTick < 16)	// cos 1000/60Hz gives roughly 16...:-)
     return;
   UDWORD currTick = GetTickCount();
-  if ((currTick - lastTick) > 500)
+  if (currTick - lastTick > 500)
   {
     currTick -= lastTick;
     DebugTrace("loadingScreenCallback: pause %d\n", currTick);
@@ -361,7 +361,7 @@ void loadingScreenCallback(void)
     else
       stars[i].xPos = (UWORD)(stars[i].xPos + stars[i].speed);
     if (pie_Hardware())
-      pie_UniTransBoxFill(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + (2 * stars[i].speed) + D_W,
+      pie_UniTransBoxFill(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + 2 * stars[i].speed + D_W,
                           450 + i + 2 + D_H, 0x00ffffff, 255);
     else
       pie_BoxFillIndex(10 + stars[i].xPos + D_W, 450 + i + D_H, 10 + stars[i].xPos + 2 + D_W, 450 + i + 2 + D_H, COL_WHITE);
@@ -443,7 +443,7 @@ void runCreditsScreen(void)
 #endif
   // Check for key presses now.
 
-  if (keyReleased(KEY_ESC) || keyReleased(KEY_SPACE) || mouseReleased(MOUSE_LMB) || (gameTime - lastChange > 4000))
+  if (keyReleased(KEY_ESC) || keyReleased(KEY_SPACE) || mouseReleased(MOUSE_LMB) || gameTime - lastChange > 4000)
   {
     lastChange = gameTime;
 #ifdef COVERMOUNT
@@ -693,12 +693,12 @@ BOOL displayGameOver(BOOL bDidit)
 }
 
 ////////////////////////////////////////////////////////////////////////////////
-BOOL testPlayerHasLost(void) { return (bPlayerHasLost); }
+BOOL testPlayerHasLost(void) { return bPlayerHasLost; }
 
 void setPlayerHasLost(const BOOL val) { bPlayerHasLost = val; }
 
 ////////////////////////////////////////////////////////////////////////////////
-BOOL testPlayerHasWon(void) { return (bPlayerHasWon); }
+BOOL testPlayerHasWon(void) { return bPlayerHasWon; }
 
 void setPlayerHasWon(const BOOL val) { bPlayerHasWon = val; }
 

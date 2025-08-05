@@ -460,8 +460,7 @@ static void offscreenUpdate(DROID* psDroid, const UDWORD dam, const UDWORD x, co
 
   // snap droid(if on ground)  to terrain level at x,y.
   PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-  ASSERT_TEXT(PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "offscreenUpdate: invalid propulsion stats pointer");
-  if (psPropStats->propulsionType != LIFT)		// if not airborne.
+    if (psPropStats->propulsionType != LIFT)		// if not airborne.
     psDroid->z = map_Height(psDroid->x, psDroid->y);
   return;
 }
@@ -555,7 +554,7 @@ static BOOL sendStructureCheck(VOID)
       //			pS->pStructureType->type == REF_CYBORG_FACTORY OR
       pS->pStructureType->type == REF_VTOL_FACTORY)
     {
-      NetAddByte(m, 19, (((FACTORY*)pS->pFunctionality)->capacity ));
+      NetAddByte(m, 19, ((FACTORY*)pS->pFunctionality)->capacity);
       m.size += 1;
     }
     if (pS->pStructureType->type == REF_POWER_GEN)

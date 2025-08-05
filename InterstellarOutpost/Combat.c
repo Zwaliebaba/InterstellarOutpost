@@ -40,8 +40,8 @@ typedef struct _bul_dir
 #define BUL_MAXSCATTERDIR 8
 static BUL_DIR aScatterDir[BUL_MAXSCATTERDIR] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},};
 
-/* Initialise the combat system */
-BOOL combInitialise(void) { return TRUE; }
+/* Initialize the combat system */
+BOOL combInitialize(void) { return TRUE; }
 
 /* Shutdown the combat system */
 BOOL combShutdown(void) { return TRUE; }
@@ -54,10 +54,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   DROID* psDroid = NULL;
   BOOL bMissVisible;
 
-  ASSERT_TEXT(PTRVALID(psWeap, sizeof(WEAPON)), "combFire: Invalid weapon pointer");
-  ASSERT_TEXT(PTRVALID(psAttacker, sizeof(BASE_OBJECT)), "combFire: Invalid attacker pointer");
-  ASSERT_TEXT(PTRVALID(psTarget, sizeof(BASE_OBJECT)), "combFire: Invalid target pointer");
-
+      
   /* Get the stats for the weapon */
   WEAPON_STATS* psStats = asWeaponStats + psWeap->nStat;
 
@@ -108,7 +105,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     return;
 
   /* Check we can see the target */
-  if ((psAttacker->type == OBJ_DROID) && !vtolDroid((DROID*)psAttacker) && (proj_Direct(psStats) ||
+  if (psAttacker->type == OBJ_DROID && !vtolDroid((DROID*)psAttacker) && (proj_Direct(psStats) ||
     actionInsideMinRange(psDroid, psDroid->psActionTarget)))
   {
     if (!visibleObjWallBlock(psAttacker, psTarget))
@@ -118,7 +115,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
       return;
     }
   }
-  else if ((psAttacker->type == OBJ_STRUCTURE) && (((STRUCTURE*)psAttacker)->pStructureType->height == 1) && proj_Direct(psStats))
+  else if (psAttacker->type == OBJ_STRUCTURE && ((STRUCTURE*)psAttacker)->pStructureType->height == 1 && proj_Direct(psStats))
   {
     // a bunker can't shoot through walls
     if (!visibleObjWallBlock(psAttacker, psTarget))
@@ -202,7 +199,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   UDWORD yDiff = abs(psAttacker->y - psTarget->y);
   UDWORD distSquared = xDiff * xDiff + yDiff * yDiff;
   SDWORD longRange = proj_GetLongRange(psStats, (SDWORD)psAttacker->z - (SDWORD)psTarget->z);
-  if (distSquared <= (psStats->shortRange * psStats->shortRange) AND distSquared >= (psStats->minRange * psStats->minRange))
+  if (distSquared <= psStats->shortRange * psStats->shortRange AND distSquared >= psStats->minRange * psStats->minRange)
   {
     /* note when the weapon fired */
     psWeap->lastFired = gameTime;
@@ -216,7 +213,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     /************************************************/
     HIT_ROLL(dice);
     //if (dice <= psStats->shortHit * hitMod /100)
-    if (dice <= (weaponShortHit(psStats, psAttacker->player) * hitMod / 100) + hitInc)
+    if (dice <= weaponShortHit(psStats, psAttacker->player) * hitMod / 100 + hitInc)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3("Shot hit (%d)\n", dice);
@@ -230,8 +227,8 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     else
       goto missed;
   }
-  else if ((SDWORD)distSquared <= longRange * longRange && ((distSquared >= psStats->minRange * psStats->minRange) || ((psAttacker->
-    type == OBJ_DROID) && !proj_Direct(psStats) && actionInsideMinRange(psDroid, psDroid->psActionTarget))))
+  else if ((SDWORD)distSquared <= longRange * longRange && (distSquared >= psStats->minRange * psStats->minRange || (psAttacker->
+    type == OBJ_DROID && !proj_Direct(psStats) && actionInsideMinRange(psDroid, psDroid->psActionTarget))))
   {
     /* note when the weapon fired */
     psWeap->lastFired = gameTime;
@@ -245,7 +242,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
     /************************************************/
     HIT_ROLL(dice);
     //if (dice <= psStats->longHit * hitMod /100)
-    if (dice <= (weaponLongHit(psStats, psAttacker->player) * hitMod / 100) + hitInc)
+    if (dice <= weaponLongHit(psStats, psAttacker->player) * hitMod / 100 + hitInc)
     {
       /* Kerrrbaaang !!!!! a hit */
       DBP3("Shot hit (%d)\n", dice);
@@ -275,7 +272,7 @@ missed:
   // Approximate the distance between the attacker and target
   xDiff = ABSDIF(psAttacker->x, psTarget->x);
   yDiff = ABSDIF(psAttacker->y, psTarget->y);
-  missDist = (xDiff > yDiff ? xDiff + (yDiff >> 1) : yDiff + (xDiff >> 1));
+  missDist = xDiff > yDiff ? xDiff + (yDiff >> 1) : yDiff + (xDiff >> 1);
 
   // Calculate where the shot will end up
   missDist = missDist >> 2;
@@ -306,7 +303,7 @@ void counterBatteryFire(BASE_OBJECT* psAttacker, const BASE_OBJECT* psTarget)
   /*if a null target is passed in ignore - this will be the case when a 'miss'
 	projectile is sent - we may have to cater for these at some point*/
   // also ignore cases where you attack your own player
-  if ((psTarget == NULL) || ((psAttacker != NULL) && (psAttacker->player == psTarget->player)))
+  if (psTarget == NULL || (psAttacker != NULL && psAttacker->player == psTarget->player))
     return;
 
   gridStartIterate(psTarget->x, psTarget->y);

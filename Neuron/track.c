@@ -90,7 +90,7 @@ BOOL sound_Init(const HWND hWnd, const SDWORD iMaxSameSamples)
   }
 
   /* init audio array */
-  g_apTrack = (TRACK**)MALLOC(sizeof(TRACK*) * MAX_TRACKS);
+  g_apTrack = (TRACK**)malloc(sizeof(TRACK*) * MAX_TRACKS);
   for (SDWORD i = 0; i < MAX_TRACKS; i++)
     g_apTrack[i] = NULL;
 
@@ -102,7 +102,7 @@ BOOL sound_Init(const HWND hWnd, const SDWORD iMaxSameSamples)
 
 BOOL sound_Shutdown()
 {
-  FREE(g_apTrack);
+  free(g_apTrack);
 
   /* set inactive flag to prevent callbacks coming after shutdown */
   g_bSystemActive = FALSE;
@@ -181,7 +181,7 @@ void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, const UDWORD udwSize)
 #ifdef _WIN32
 
   /* allocate track */
-  TRACK* pTrack = (TRACK*)MALLOC(sizeof(TRACK));
+  TRACK* pTrack = (TRACK*)malloc(sizeof(TRACK));
 
   if (pTrack == NULL)
   {
@@ -189,11 +189,11 @@ void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, const UDWORD udwSize)
     return NULL;
   }
   pTrack->bMemBuffer = TRUE;
-  pTrack->pName = MALLOC(strlen(GetLastResourceFilename()) + 1);
+  pTrack->pName = malloc(strlen(GetLastResourceFilename()) + 1);
   if (pTrack->pName == NULL)
   {
     Fatal("sound_LoadTrackFromBuffer: couldn't allocate memory\n");
-    FREE(pTrack);
+    free(pTrack);
     return NULL;
   }
   strcpy(pTrack->pName, GetLastResourceFilename());
@@ -216,12 +216,12 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
 #ifdef _WIN32
 
   /* allocate track */
-  TRACK* pTrack = (TRACK*)MALLOC(sizeof(TRACK));
+  TRACK* pTrack = (TRACK*)malloc(sizeof(TRACK));
 
   if (pTrack != NULL)
   {
     pTrack->bMemBuffer = FALSE;
-    pTrack->pName = MALLOC(strlen(szFileName) + 1);
+    pTrack->pName = malloc(strlen(szFileName) + 1);
     if (pTrack->pName == NULL)
     {
       Fatal("sound_LoadTrackFromFile: Out of memory");
@@ -245,7 +245,7 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
 BOOL sound_ReleaseTrack(TRACK* psTrack)
 {
   if (psTrack->pName != NULL)
-    FREE(psTrack->pName);
+    free(psTrack->pName);
 
   for (SDWORD iTrack = 0; iTrack < g_iCurTracks; iTrack++)
   {
@@ -289,8 +289,7 @@ SDWORD sound_GetNumPlaying(const SDWORD iTrack)
 
 void sound_CheckSample(AUDIO_SAMPLE* psSample)
 {
-  ASSERT_TEXT(PTRVALID(psSample,sizeof(AUDIO_SAMPLE)), "sound_CheckSample: sample pointer invalid\n");
-
+  
   ASSERT_TEXT( psSample->iSample >=0 ||
     psSample->iSample == SAMPLE_NOT_ALLOCATED, "sound_CheckSample: sample %i out of range\n", psSample->iSample );
 

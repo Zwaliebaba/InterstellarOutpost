@@ -52,8 +52,8 @@ static SDWORD rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
 #define MAX_FRACT (0x7fffffff)
 #define angle_PSX2WORLD(ang) ((((ang)%4096)*360)/4096)
 
-/* Initialise the ray tables */
-BOOL rayInitialise(void)
+/* Initialize the ray tables */
+BOOL rayInitialize(void)
 {
   FRACT angle = MAKEFRACT(0);
   FRACT val;
@@ -65,7 +65,7 @@ BOOL rayInitialise(void)
 
     rayDX[i] = (SDWORD)(TILE_UNITS * RAY_ACCMUL * val);
 
-    if (i <= NUM_RAYS / 4 || (i >= 3 * NUM_RAYS / 4))
+    if (i <= NUM_RAYS / 4 || i >= 3 * NUM_RAYS / 4)
       rayDX[i] = -rayDX[i];
 
     if (val == 0)
@@ -171,7 +171,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     // Horizontal x is kept in fixed point form until passed to the callback
     // to avoid rounding errors
     // Horizontal y is in integer form all the time
-    sHoriz.x = (x << RAY_ACC) + (((SDWORD)y - sHoriz.y) * rayFPTan[ray]);
+    sHoriz.x = (x << RAY_ACC) + ((SDWORD)y - sHoriz.y) * rayFPTan[ray];
 
     // Set up the distance calculations
     hDist = ((sHoriz.y - (SDWORD)y) * rayFPInvCos[ray]) >> RAY_ACC;
@@ -282,7 +282,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     if (hDist < vDist)
     {
       // clip to the edge of the map
-      if (sHoriz.x < 0 || (sHoriz.x >> RAY_ACC) >= (SDWORD)(mapWidth << TILE_SHIFT) || sHoriz.y < 0 || sHoriz.y >= (SDWORD)(
+      if (sHoriz.x < 0 || sHoriz.x >> RAY_ACC >= (SDWORD)(mapWidth << TILE_SHIFT) || sHoriz.y < 0 || sHoriz.y >= (SDWORD)(
         mapHeight << TILE_SHIFT))
         return;
 
@@ -301,7 +301,7 @@ void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callbac
     else
     {
       // clip to the edge of the map
-      if (sVert.x < 0 || sVert.x >= (SDWORD)(mapWidth << TILE_SHIFT) || sVert.y < 0 || (sVert.y >> RAY_ACC) >= (SDWORD)(mapHeight <<
+      if (sVert.x < 0 || sVert.x >= (SDWORD)(mapWidth << TILE_SHIFT) || sVert.y < 0 || sVert.y >> RAY_ACC >= (SDWORD)(mapHeight <<
         TILE_SHIFT))
         return;
 
@@ -331,7 +331,7 @@ UDWORD rayPointsToAngle(const SDWORD x1, const SDWORD y1, const SDWORD x2, const
   SDWORD ydiff = y1 - y2;
 
 #ifdef _WIN32
-  angle = (SDWORD)((NUM_RAYS / 2) * atan2(xdiff, ydiff) / PI);
+  angle = (SDWORD)(NUM_RAYS / 2 * atan2(xdiff, ydiff) / PI);
 #else
 	angle = (SDWORD)ratan2(xdiff, ydiff);
 	angle = angle_PSX2WORLD(angle);
@@ -417,7 +417,7 @@ static BOOL getTileHighestCallback(const SDWORD x, const SDWORD y, const SDWORD 
   if (clipXY(x, y))
   {
     UDWORD height = map_Height(x, y);
-    if ((height > gHighestHeight) AND (dist >= gHMinDist))
+    if (height > gHighestHeight AND dist >= gHMinDist)
     {
       SDWORD heightDif = height - gHOrigHeight;
       gHPitch = RAD_TO_DEG(atan2(MAKEFRACT(heightDif), MAKEFRACT(6 * TILE_UNITS)));
@@ -425,9 +425,9 @@ static BOOL getTileHighestCallback(const SDWORD x, const SDWORD y, const SDWORD 
     }
   }
   else
-    return (FALSE);
+    return FALSE;
 
-  return (TRUE);
+  return TRUE;
 }
 
 //-----------------------------------------------------------------------------------
@@ -446,7 +446,7 @@ iVector	pos;
   {
     HasTallStructure = TILE_HAS_TALLSTRUCTURE(mapTile(x>>TILE_SHIFT,y>>TILE_SHIFT));
 
-    if ((dist > TILE_UNITS) || HasTallStructure)
+    if (dist > TILE_UNITS || HasTallStructure)
     {
       // Only do it the current tile is > TILE_UNITS away from the starting tile. Or..
       // there is a tall structure  on the current tile and the current tile is not the starting tile.
@@ -496,11 +496,11 @@ iVector	pos;
   else
   {
     /* We've hit edge of grid - so exit!! */
-    return (FALSE);
+    return FALSE;
   }
 
   /* Not at edge yet - so exit */
-  return (TRUE);
+  return TRUE;
 }
 
 void getBestPitchToEdgeOfGrid(const UDWORD x, const UDWORD y, const UDWORD direction, SDWORD* pitch)

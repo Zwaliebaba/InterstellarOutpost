@@ -110,8 +110,8 @@ extern void formFree(W_FORM* psWidget);
 /* Add a widget to a form */
 extern BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
 
-/* Initialise a form widget before running it */
-extern void formInitialise(W_FORM* psWidget);
+/* Initialize a form widget before running it */
+extern void formInitialize(W_FORM* psWidget);
 
 /* Return the widgets currently displayed by a form */
 extern WIDGET* formGetWidgets(W_FORM* psWidget);
@@ -128,7 +128,7 @@ typedef struct _w_formgetall
   UDWORD GAWMajor, GAWMinor;
 } W_FORMGETALL;
 
-/* Initialise the formGetAllWidgets function */
+/* Initialize the formGetAllWidgets function */
 extern void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
 
 /* Repeated calls to this function will return widget lists

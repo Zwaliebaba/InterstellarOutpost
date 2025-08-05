@@ -5,9 +5,6 @@
 #ifndef _loadsave_h
 #define _loadsave_h
 
-/*
- *	Global Definitions
- */
 
 typedef enum _loadsave_mode
 {

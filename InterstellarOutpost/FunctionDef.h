@@ -31,18 +31,6 @@ enum FUNCTION_TYPES
   DROIDCONST_UPGRADE_TYPE,
   REARM_TYPE,
   REARM_UPGRADE_TYPE,
-  //DEFENSIVE_STRUCTURE_TYPE,
-  //RADAR_MAP_TYPE,
-  //POWER_REG_TYPE,
-  //POWER_RELAY_TYPE,
-  //ARMOUR_UPGRADE_TYPE,
-  //REPAIR_UPGRADE_TYPE,
-  //RESISTANCE_UPGRADE_TYPE,
-  //DROID_DESIGN_TYPE,
-  //MAP_MARKER_TYPE,
-  //SKY_DOME_MAP_TYPE,
-  //BODY_UPGRADE_TYPE,
-  //HQ_TYPE,
 
   /* The number of function types */
   NUMFUNCTIONS,
@@ -140,9 +128,6 @@ typedef struct _production_function
 												  can produce*/
   UWORD productionOutput;	/*Droid Build Points Produced Per 
 												  Build Cycle*/
-  //struct _propulsion_types*		propulsionType;		
-  //UBYTE					propulsionType;		/*The type of propulsion the facility 
-  //											  can produce*/
 } PRODUCTION_FUNCTION;
 
 /*To research topics available*/
@@ -239,113 +224,5 @@ typedef struct _droidsensor_upgrade_function
   UPGRADE_FUNCTION_STATS;
   UWORD range;		// % to increase range by
 } DROIDSENSOR_UPGRADE_FUNCTION;
-
-#if(0)
-typedef struct _function_upgrade
-{
-	UDWORD		functionInc;			/*The index of the function in asFunctions */
-	BOOL		available;				/*Flag to indicate whether this Upgrade is available*/
-} FUNCTION_UPGRADE;
-#endif
-/*function used by HQ to input power values*/
-//typedef struct _hq_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//
-//	UDWORD			power;				/*The power value of the HQ*/
-//} HQ_FUNCTION;
-
-/*upgrade the armour that can be applied to a droid/structure*/
-//typedef struct _armour_upgrade_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//	
-//	ARMOUR_STATS*	pArmour;		/*The armour to upgrade to*/	
-//	UDWORD			buildPoints;	/*The number of build points required to upgrade 
-//									  the structure*/
-//	UDWORD			powerRequired;	/*The amount of power required to upgrade*/
-//	UDWORD			armourPoints;	/*The percentage to increase the armour points by*/
-//} ARMOUR_UPGRADE_FUNCTION;
-
-/*To regulate power flows*/
-//typedef struct _power_reg_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//	
-//	UDWORD		maxPower;			/*The maximum amount of power output the 
-//									  regulator can handle*/
-//} POWER_REG_FUNCTION;
-
-/*To transfer power across the map*/
-//typedef struct _power_relay_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//	
-//	UDWORD		powerRelayType;		/*Broadcast=0 cable=1*/
-//	UDWORD		powerRelayRange;	/*The range in map distances that the power
-//									  can be relayed*/
-//} POWER_RELAY_FUNCTION;
-
-/*To display the radar map*/
-//typedef struct _radar_map_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//
-//	UDWORD		radarDecayRate;		/*How fast the droids out of LOS decay on the 
-//									  radar*/
-//	UDWORD		radarRadius;		/*How far a radar building can see with 100% 
-//									  accuracy*/
-//} RADAR_MAP_FUNCTION;
-
-/*Upgrade the repair points that can be obtained from a repair facitity*/
-//typedef struct _repair_upgrade_function
-//{
-//common stats
-//	FUNCTION_STATS;
-
-//	struct _repair_stats*	pRepair;		/*The repair unit to be upgraded*/
-//	UDWORD			repairPoints;	/*The percentage to increase the repair points by*/
-//	UDWORD			buildPoints;	/*The number of build points required to upgrade 
-//									  the structure*/
-//	UDWORD			powerRequired;	/*The amount of power required to upgrade*/
-//} REPAIR_UPGRADE_FUNCTION;
-
-/*Upgrade the body points of the structure*/
-//typedef struct _body_upgrade_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//
-///	UDWORD			bodyPoints;		/*The percentage to increase the body points by*/
-//} BODY_UPGRADE_FUNCTION;
-
-/*Upgrade the resistance*/
-//typedef struct _resistance_upgrade_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//
-//	UDWORD			resistanceUpgrade;	/*This is unknown at the moment!!27/02/97*/
-//	UDWORD			buildPoints;		/*The number of build points required to 
-//										  upgrade the structure*/
-//	UDWORD			powerRequired;		/*The amount of power required to upgrade*/
-//	UDWORD			resistancePoints;	/*The percentage to increase the resistance points by*/
-//} RESISTANCE_UPGRADE_FUNCTION;
-/*blocks LOS and restricts movement*/
-//typedef struct _defensive_structure_function
-//{
-//	//common stats
-//	FUNCTION_STATS;
-//	
-//	struct _sensor_stats*	pSensor;		/*The Sensor fitted, if any*/
-//	struct _ecm_stats*		pECM;			/*The ECM fitted, if any*/
-//	UDWORD			weaponCapacity;	/*The size of weapon in system points that may 
-//									  be added. 0 = no weapons can be added*/
-//} DEFENSIVE_STRUCTURE_FUNCTION;
 
 #endif

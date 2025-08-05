@@ -50,53 +50,6 @@ inline _Noreturn void Fatal([[maybe_unused]] _In_z_ _Printf_format_string_ const
 
 #endif
 
-#include "types.h"
-
-extern void dbg_printf(const char* pFormat, ...);
-extern void dbg_SetOutputFile(const char* pFilename);
-extern void dbg_NoOutputFile(void);
-extern void dbg_SetOutputString(void);
-extern void dbg_NoOutputString(void);
-extern void dbg_MessageBox(const char* pFormat, ...);
-extern void dbg_ErrorPosition(const char* pFile, UDWORD Line);
-extern void dbg_ErrorBox(const char* pFormat, ...);
-extern void dbg_AssertPosition(const char* pFile, UDWORD Line);
-extern void dbg_Assert(bool Expression, const char* pFormat, ...);
-
-/*****************************************************************************************
- *
- * Definitions for message box callback functions
- *
- */
-
-typedef enum _db_mbretval
-{
-  DBR_USE_WINDOWS_MB,		// display the windows MB after the callback
-  DBR_YES,				// yes button pressed
-  DBR_NO,					// no button pressed
-  DBR_OK,					// ok button pressed
-  DBR_CANCEL,				// cancel button pressed
-} DB_MBRETVAL;
-
-// message box callback function
-typedef DB_MBRETVAL (*DB_MBCALLBACK)(SBYTE* pBuffer);
-
-// Set the message box callback
-extern void dbg_SetMessageBoxCallback(DB_MBCALLBACK callback);
-
-// set the error box callback
-extern void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback);
-
-// Set the assert box callback
-extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
-
-/****************************************************************************************
- *
- * Conditional debugging macro's that can be selectively turned on or off on a file
- * by file basis.
- *
- */
-
 //#define DEBUG_GROUP0
 //#define DEBUG_GROUP1
 //#define DEBUG_GROUP2

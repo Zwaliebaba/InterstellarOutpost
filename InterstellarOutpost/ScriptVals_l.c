@@ -2084,7 +2084,7 @@ scrv__contin:
   scrv_oldi = i;
 
   /* run the state machine until it jams */
-  scrv_st = scrv__begin[scrv__start + ((scrv__lastc == YYNEWLINE) ? 1 : 0)];
+  scrv_st = scrv__begin[scrv__start + (scrv__lastc == YYNEWLINE ? 1 : 0)];
   scrv__sbuf[i] = (scrv__state_t)scrv_st;
   do
   {

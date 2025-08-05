@@ -22,13 +22,13 @@
 BOOL gameStatStart(void);
 void gameStatEnd(void);
 
-/* Initialise the mechanics system */
-//BOOL mechInitialise(void)
+/* Initialize the mechanics system */
+//BOOL mechInitialize(void)
 //{
 //	UBYTE	*pFileData;
 //	UDWORD	fileSize;
 
-/* Initialise the map */
+/* Initialize the map */
 /*if (!loadFile("blank.map", &pFileData, &fileSize))
 {
   return FALSE;
@@ -39,7 +39,7 @@ if (!mapLoad(pFileData, fileSize))
   return FALSE;
 }
 
-FREE(pFileData); */
+free(pFileData); */
 
 //load all the component stats from the access database
 /*if (!loadStats())
@@ -103,14 +103,14 @@ BOOL mechShutdown(void)
 	{
 		for(psCurr=apsDroidLists[i]; psCurr != NULL; psCurr = psCurr->psNext)
 		{
-			FREE(psCurr->pName);
+			free(psCurr->pName);
 			if (psCurr->numWeaps > 0)
 			{
-				FREE(psCurr->asWeaps);
+				free(psCurr->asWeaps);
 			}
 			if (psCurr->numProgs > 0)
 			{
-				FREE(psCurr->asProgs);
+				free(psCurr->asProgs);
 			}
 		}
 	}*/
@@ -120,14 +120,14 @@ BOOL mechShutdown(void)
     psNext = psObj->psNext;
     if (psObj->type == OBJ_DROID)
     {
-      /*	FREE(((DROID *)psObj)->pName);
+      /*	free(((DROID *)psObj)->pName);
         if (((DROID *)psObj)->numWeaps > 0)
         {
-          FREE(((DROID *)psObj)->asWeaps);
+          free(((DROID *)psObj)->asWeaps);
         }
         if (((DROID *)psObj)->numProgs > 0)
         {
-          FREE(((DROID *)psObj)->asProgs);
+          free(((DROID *)psObj)->asProgs);
         }*/
       droidRelease((DROID*)psObj);
       heapFree(psDroidHeap, (DROID*)psObj);
@@ -157,7 +157,7 @@ BOOL allocComponentList(const COMPONENT_TYPE type, const SDWORD number)
   //allocate the space for the Players' component lists
   for (SDWORD inc = 0; inc < MAX_PLAYERS; inc++)
   {
-    apCompLists[inc][type] = (UBYTE*)MALLOC(sizeof(UBYTE) * number);
+    apCompLists[inc][type] = (UBYTE*)malloc(sizeof(UBYTE) * number);
     if (apCompLists[inc][type] == NULL)
     {
       Fatal("Out of memory assigning Player Component Lists");
@@ -178,15 +178,15 @@ void freeComponentLists(void)
   for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //free the component lists
-    FREE(apCompLists[inc][COMP_BODY]);
-    FREE(apCompLists[inc][COMP_BRAIN]);
-    FREE(apCompLists[inc][COMP_PROPULSION]);
-    FREE(apCompLists[inc][COMP_SENSOR]);
-    FREE(apCompLists[inc][COMP_ECM]);
-    FREE(apCompLists[inc][COMP_REPAIRUNIT]);
-    FREE(apCompLists[inc][COMP_CONSTRUCT]);
-    FREE(apCompLists[inc][COMP_WEAPON]);
-    //FREE(apCompLists[inc][COMP_PROGRAM]);
+    free(apCompLists[inc][COMP_BODY]);
+    free(apCompLists[inc][COMP_BRAIN]);
+    free(apCompLists[inc][COMP_PROPULSION]);
+    free(apCompLists[inc][COMP_SENSOR]);
+    free(apCompLists[inc][COMP_ECM]);
+    free(apCompLists[inc][COMP_REPAIRUNIT]);
+    free(apCompLists[inc][COMP_CONSTRUCT]);
+    free(apCompLists[inc][COMP_WEAPON]);
+    //free(apCompLists[inc][COMP_PROGRAM]);
   }
 }
 
@@ -197,7 +197,7 @@ BOOL allocStructLists(void)
   {
     if (numStructureStats)
     {
-      apStructTypeLists[inc] = (UBYTE*)MALLOC(sizeof(UBYTE) * numStructureStats);
+      apStructTypeLists[inc] = (UBYTE*)malloc(sizeof(UBYTE) * numStructureStats);
       if (apStructTypeLists[inc] == NULL)
       {
         Fatal("Out of memory assigning Player Structure Lists");
@@ -220,7 +220,7 @@ void freeStructureLists(void)
   {
     //free the structure lists
     if (apStructTypeLists[inc])
-      FREE(apStructTypeLists[inc]);
+      free(apStructTypeLists[inc]);
   }
 }
 
@@ -244,55 +244,55 @@ BOOL gameStatStart(void)
     //allocate the space for the Players' component lists
     for (inc=0; inc < MAX_PLAYERS; inc++)
     {
-      apCompLists[inc][COMP_BODY] = (UDWORD *) MALLOC(sizeof(UDWORD) * numBodyStats);
+      apCompLists[inc][COMP_BODY] = (UDWORD *) malloc(sizeof(UDWORD) * numBodyStats);
       if (apCompLists[inc][COMP_BODY] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_BRAIN] = (UDWORD *) MALLOC(sizeof(UDWORD) * numBrainStats);
+      apCompLists[inc][COMP_BRAIN] = (UDWORD *) malloc(sizeof(UDWORD) * numBrainStats);
       if (apCompLists[inc][COMP_BRAIN] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_ECM] = (UDWORD *) MALLOC(sizeof(UDWORD) * numECMStats);
+      apCompLists[inc][COMP_ECM] = (UDWORD *) malloc(sizeof(UDWORD) * numECMStats);
       if (apCompLists[inc][COMP_ECM] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_PROPULSION] = (UDWORD *) MALLOC(sizeof(UDWORD) * numPropulsionStats);
+      apCompLists[inc][COMP_PROPULSION] = (UDWORD *) malloc(sizeof(UDWORD) * numPropulsionStats);
       if (apCompLists[inc][COMP_PROPULSION] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_SENSOR] = (UDWORD *) MALLOC(sizeof(UDWORD) * numSensorStats);
+      apCompLists[inc][COMP_SENSOR] = (UDWORD *) malloc(sizeof(UDWORD) * numSensorStats);
       if (apCompLists[inc][COMP_SENSOR] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_REPAIRUNIT] = (UDWORD *) MALLOC(sizeof(UDWORD) * numRepairStats);
+      apCompLists[inc][COMP_REPAIRUNIT] = (UDWORD *) malloc(sizeof(UDWORD) * numRepairStats);
       if (apCompLists[inc][COMP_REPAIRUNIT] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_CONSTRUCT] = (UDWORD *) MALLOC(sizeof(UDWORD) * numConstructStats);
+      apCompLists[inc][COMP_CONSTRUCT] = (UDWORD *) malloc(sizeof(UDWORD) * numConstructStats);
       if (apCompLists[inc][COMP_REPAIRUNIT] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_WEAPON] = (UDWORD *) MALLOC(sizeof(UDWORD) * numWeaponStats);
+      apCompLists[inc][COMP_WEAPON] = (UDWORD *) malloc(sizeof(UDWORD) * numWeaponStats);
       if (apCompLists[inc][COMP_WEAPON] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
         return FALSE;
       }
-      apCompLists[inc][COMP_PROGRAM] = (UDWORD *) MALLOC(sizeof(UDWORD) * numProgramStats);
+      apCompLists[inc][COMP_PROGRAM] = (UDWORD *) malloc(sizeof(UDWORD) * numProgramStats);
       if (apCompLists[inc][COMP_PROGRAM] == NULL)
       {
         Fatal("Out of memory assigning Player Component Lists");
@@ -347,10 +347,10 @@ BOOL gameStatStart(void)
       if(numStructureStats) 
       {
   #ifdef DEMO
-        apStructTypeLists[inc] = (UDWORD *) MALLOC(sizeof(UDWORD) * 
+        apStructTypeLists[inc] = (UDWORD *) malloc(sizeof(UDWORD) * 
                   (numStructureStats + NUM_DEMO_STRUCTS));
   #else
-        apStructTypeLists[inc] = (UDWORD *) MALLOC(sizeof(UDWORD) * 
+        apStructTypeLists[inc] = (UDWORD *) malloc(sizeof(UDWORD) * 
                   numStructureStats);
   #endif
         if (apStructTypeLists[inc] == NULL)
@@ -650,19 +650,19 @@ void gameStatEnd(void)
   for (UDWORD inc = 0; inc < MAX_PLAYERS; inc++)
   {
     //free the component lists
-    FREE(apCompLists[inc][COMP_BODY]);
-    FREE(apCompLists[inc][COMP_BRAIN]);
-    FREE(apCompLists[inc][COMP_PROPULSION]);
-    FREE(apCompLists[inc][COMP_SENSOR]);
-    FREE(apCompLists[inc][COMP_ECM]);
-    FREE(apCompLists[inc][COMP_REPAIRUNIT]);
-    FREE(apCompLists[inc][COMP_CONSTRUCT]);
-    FREE(apCompLists[inc][COMP_WEAPON]);
-    //FREE(apCompLists[inc][COMP_PROGRAM]);
+    free(apCompLists[inc][COMP_BODY]);
+    free(apCompLists[inc][COMP_BRAIN]);
+    free(apCompLists[inc][COMP_PROPULSION]);
+    free(apCompLists[inc][COMP_SENSOR]);
+    free(apCompLists[inc][COMP_ECM]);
+    free(apCompLists[inc][COMP_REPAIRUNIT]);
+    free(apCompLists[inc][COMP_CONSTRUCT]);
+    free(apCompLists[inc][COMP_WEAPON]);
+    //free(apCompLists[inc][COMP_PROGRAM]);
 
     //free the structure lists
     if (apStructTypeLists[inc])
-      FREE(apStructTypeLists[inc]);
+      free(apStructTypeLists[inc]);
   }
 }
 

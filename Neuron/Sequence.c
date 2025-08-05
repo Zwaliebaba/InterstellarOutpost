@@ -59,7 +59,7 @@ BOOL seq_SetSequenceForBuffer(char* filename, VIDEO_MODE mode, LPDIRECTSOUND lpD
     bSmallVideo = TRUE;
 
   /*
-	// Initialise the movie with a 2MB buffersize
+	// Initialize the movie with a 2MB buffersize
 	*/
   if (Streamer_InitMovie(&mhandle, NULL, 0, filename, 2 << 20, SIM_NONE) != STREAMER_OK)
     return FALSE;
@@ -68,7 +68,7 @@ BOOL seq_SetSequenceForBuffer(char* filename, VIDEO_MODE mode, LPDIRECTSOUND lpD
   movieHeight = Movie_GetYSize(mhandle);
 
   /*
-  // Initialise the video playback environment
+  // Initialize the video playback environment
   */
   //		Streamer_InitVideo( 	LPVIDEOHANDLE *handle,LPMOVIEHANDLE mhandle,UINT moviexsize,UINT movieysize,INT videoleft,INT videotop,INT viewportleft,INT viewporttop,UINT viewportwidth,UINT viewportheight,UINT properties,LPLONG  bufferPixelWidth,LPLONG  bufferPixelDepth)
 
@@ -342,7 +342,7 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
     return FALSE;
   pixelBitDepth = DD_sd.ddpfPixelFormat.dwRGBBitCount;
   /*
-  // Initialise the movie with a 2MB buffersize
+  // Initialize the movie with a 2MB buffersize
   */
   if (Streamer_InitMovie(&mhandle, NULL, 0, filename, 2 << 20, SIM_NONE) != STREAMER_OK)
     return FALSE;
@@ -354,7 +354,7 @@ BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND 
   localBuffer = lpBF;//always 16bit
   memset(localBuffer, 0, VIDEO_WIDTH * VIDEO_HEIGHT * sizeof(WORD));
   /*
-  // Initialise the video playback environment
+  // Initialize the video playback environment
   */
   //		Streamer_InitVideo( 	LPVIDEOHANDLE *handle,LPMOVIEHANDLE mhandle,UINT moviexsize,UINT movieysize,INT videoleft,INT videotop,INT viewportleft,INT viewporttop,UINT viewportwidth,UINT viewportheight,UINT properties,LPLONG  bufferPixelWidth,LPLONG  bufferPixelDepth)
   if (((movieWidth <= (VIDEO_WIDTH / 2)) && (movieHeight <= (VIDEO_HEIGHT / 2))) && !bSmallVideo)//render doubled

@@ -76,7 +76,7 @@ static char text[255];
 static char text2[255];
 
 // --------------------------------------------------------------------
-/* Initialise the mission data info - done before each mission */
+/* Initialize the mission data info - done before each mission */
 BOOL scoreInitSystem(void)
 {
   missionData.unitsBuilt = 0;
@@ -93,7 +93,7 @@ BOOL scoreInitSystem(void)
   missionData.shotsOffTarget = 0;
   missionData.babasMowedDown = 0;
   bDispStarted = FALSE;
-  return (TRUE);
+  return TRUE;
 }
 
 // --------------------------------------------------------------------
@@ -167,13 +167,13 @@ void constructTime(STRING* psText, const UDWORD hours, const UDWORD minutes, con
     {
       // Over 100 hours - go outside people!!!!
       // build hours
-      psText[index++] = (UBYTE)('0' + (hours / 100));		// hmmmmmm....
+      psText[index++] = (UBYTE)('0' + hours / 100);		// hmmmmmm....
       UDWORD div = hours / 100;
-      psText[index++] = (UBYTE)('0' + (hours - (div * 100)) / 10);	// nice
+      psText[index++] = (UBYTE)('0' + (hours - div * 100) / 10);	// nice
       psText[index++] = (UBYTE)('0' + hours % 10);
     }
     // Put in the hrs/mins separator - only for non-zero hours
-    psText[index++] = (UBYTE)(':');
+    psText[index++] = (UBYTE)':';
   }
 
   // put in the minutes
@@ -181,7 +181,7 @@ void constructTime(STRING* psText, const UDWORD hours, const UDWORD minutes, con
   psText[index++] = (UBYTE)('0' + minutes % 10);
 
   // mins/secs separator
-  psText[index++] = (UBYTE)(':');
+  psText[index++] = (UBYTE)':';
 
   // Put in the seconds
   psText[index++] = (UBYTE)('0' + seconds / 10);
@@ -256,7 +256,7 @@ void drawStatBars(void)
       //	pie_UniTransBoxFill(x,y,x+width,y+height,0x00888888,96);
       iV_BoxFill(x, y, x + width, y + height, 222);
 
-      if (((gameTime2 - dispST) > infoBars[index].queTime))
+      if (gameTime2 - dispST > infoBars[index].queTime)
       {
         /* Now draw amount filled */
         length = MAKEFRACT(infoBars[index].percent) / MAKEFRACT(100);
@@ -335,12 +335,12 @@ void fillUpStats(void)
   if (maxi == 0)
     scaleFactor = MAKEFRACT(0);
   else
-    scaleFactor = (MAKEFRACT(RANK_BAR_WIDTH) / maxi);
+    scaleFactor = MAKEFRACT(RANK_BAR_WIDTH) / maxi;
 
   /* Scale for percent */
   for (i = 0; i < DROID_LEVELS; i++)
   {
-    length = MAKEINT((scaleFactor * getNumDroidsForLevel(i)));
+    length = MAKEINT(scaleFactor * getNumDroidsForLevel(i));
     infoBars[STAT_ROOKIE + i].percent = PERCENT(length,RANK_BAR_WIDTH);
     infoBars[STAT_ROOKIE + i].number = getNumDroidsForLevel(i);
   }
@@ -351,7 +351,7 @@ void fillUpStats(void)
   if (maxi == 0)
     scaleFactor = 0;
   else
-    scaleFactor = (MAKEFRACT(STAT_BAR_WIDTH) / maxi);
+    scaleFactor = MAKEFRACT(STAT_BAR_WIDTH) / maxi;
 
   length = MAKEINT(scaleFactor * missionData.unitsLost);
   infoBars[STAT_UNIT_LOST].percent = PERCENT(length,STAT_BAR_WIDTH);
@@ -363,7 +363,7 @@ void fillUpStats(void)
   if (maxi == 0)
     scaleFactor = 0;
   else
-    scaleFactor = (MAKEFRACT(STAT_BAR_WIDTH) / maxi);
+    scaleFactor = MAKEFRACT(STAT_BAR_WIDTH) / maxi;
 
   length = MAKEINT(scaleFactor * missionData.strLost);
   infoBars[STAT_STR_LOST].percent = PERCENT(length,STAT_BAR_WIDTH);
@@ -381,7 +381,7 @@ void fillUpStats(void)
   if (maxi == 0)
     scaleFactor = 0;
   else
-    scaleFactor = (MAKEFRACT(STAT_BAR_WIDTH) / maxi);
+    scaleFactor = MAKEFRACT(STAT_BAR_WIDTH) / maxi;
 
   length = MAKEINT(scaleFactor * missionData.unitsBuilt);
   infoBars[STAT_UNITS_BUILT].percent = PERCENT(length,STAT_BAR_WIDTH);
@@ -410,17 +410,17 @@ BOOL writeScoreData(STRING* pFileName)
   // Pointer to the header part of the file
 
   /* Calculate memory required */
-  UDWORD fileSize = (sizeof(struct _score_save_header) + sizeof(struct mission_data));
+  UDWORD fileSize = sizeof(struct _score_save_header) + sizeof(struct mission_data);
 
   /* Try and allocate it - freed up in same function */
-  UBYTE* pFileData = (UBYTE*)MALLOC(fileSize);
+  UBYTE* pFileData = (UBYTE*)malloc(fileSize);
 
   /* Did we get it? */
   if (!pFileData)
   {
     /* Nope, so do one */
     Fatal("Saving Score data : Cannot get the memory! (%d)", fileSize);
-    return (FALSE);
+    return FALSE;
   }
 
   /* We got the memory, so put the file header on the file */
@@ -445,26 +445,26 @@ BOOL writeScoreData(STRING* pFileName)
   if (!pFile)
   {
     Fatal("Saving Score data : couldn't open file %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
     Fatal("Saving Score data : write failed for %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
     Fatal("Saving Score data : couldn't close %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* And free up the memory we used */
   if (pFileData != NULL)
-    FREE(pFileData);
+    free(pFileData);
   /* Everything is just fine! */
   return TRUE;
 }
@@ -484,14 +484,14 @@ BOOL readScoreData(UBYTE* pFileData, const UDWORD fileSize)
   }
 
   /* How much data are we expecting? */
-  UDWORD expectedFileSize = (sizeof(struct _score_save_header) + (psHeader->entries * sizeof(struct mission_data)));
+  UDWORD expectedFileSize = sizeof(struct _score_save_header) + psHeader->entries * sizeof(struct mission_data);
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
   {
     /* No, so bomb out */
     Fatal("Read Score data : Weird file size!");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Skip past the header gubbins - can check version number here too */
@@ -500,5 +500,5 @@ BOOL readScoreData(UBYTE* pFileData, const UDWORD fileSize)
   memcpy(&missionData, pScoreData, sizeof(struct mission_data));
 
   /* Hopefully everything's just fine by now */
-  return (TRUE);
+  return TRUE;
 }

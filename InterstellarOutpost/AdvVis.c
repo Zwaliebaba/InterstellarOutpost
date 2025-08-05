@@ -105,7 +105,7 @@ void avUpdateTiles(void)
       processAVTile(j, i);
   }
 
-  avConsidered = (visibleXTiles * visibleYTiles);
+  avConsidered = visibleXTiles * visibleYTiles;
 }
 
 // ------------------------------------------------------------------------------------
@@ -115,8 +115,8 @@ void processAVTile(const UDWORD x, const UDWORD y)
   if (psTile->level == UBYTE_MAX OR psTile->bMaxed)
     return;
 
-  FRACT time = (MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC);
-  UDWORD newLevel = MAKEINT(psTile->level + (time * FADE_IN_TIME));
+  FRACT time = MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC;
+  UDWORD newLevel = MAKEINT(psTile->level + time * FADE_IN_TIME);
   if (newLevel >= psTile->illumination)
   {
     psTile->level = psTile->illumination;
@@ -134,7 +134,7 @@ UDWORD avGetObjLightLevel(const BASE_OBJECT* psObj, const UDWORD origLevel)
   UDWORD newLevel = (UDWORD)(div * origLevel);
   if (newLevel < lowest)
     newLevel = lowest;
-  return (newLevel);
+  return newLevel;
 }
 
 // ------------------------------------------------------------------------------------
@@ -146,7 +146,7 @@ void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated)
 }
 
 // ------------------------------------------------------------------------------------
-BOOL getRevealStatus(void) { return (bRevealActive); }
+BOOL getRevealStatus(void) { return bRevealActive; }
 
 // ------------------------------------------------------------------------------------
 void setRevealStatus(const BOOL val) { bRevealActive = val; }

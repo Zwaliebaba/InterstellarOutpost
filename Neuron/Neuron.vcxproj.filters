@@ -120,9 +120,6 @@
     <ClCompile Include="bspimd.c">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Bug.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="d3dmode.c">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -213,9 +210,6 @@
     <ClCompile Include="parser_y.c">
       <Filter>Gamelib</Filter>
     </ClCompile>
-    <ClCompile Include="Block.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Dderror.c">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -238,12 +232,6 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Input.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Mem.c">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Mono.c">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="multiWDG.c">
@@ -280,7 +268,6 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="pch.c" />
-    <ClCompile Include="Debug.c" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Bar.h">
@@ -502,9 +489,6 @@
     <ClInclude Include="priority.h">
       <Filter>Gamelib</Filter>
     </ClInclude>
-    <ClInclude Include="Block.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Dderror.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -538,13 +522,7 @@
     <ClInclude Include="ListMacs.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Mem.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="MemInt.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Mono.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="multiWDG.h">

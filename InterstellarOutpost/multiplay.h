@@ -245,8 +245,8 @@ extern BOOL sendVtolRearm(const DROID* psDroid, const STRUCTURE* psStruct, UBYTE
 
 // Startup. mulitopt
 extern BOOL multiTemplateSetup(VOID);
-extern BOOL multiInitialise(VOID);							// for Init.c
-extern BOOL lobbyInitialise(VOID);							// for Init.c
+extern BOOL multiInitialize(VOID);							// for Init.c
+extern BOOL lobbyInitialize(VOID);							// for Init.c
 extern BOOL multiShutdown(VOID);
 extern BOOL sendLeavingMsg(VOID);
 

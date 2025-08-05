@@ -12,9 +12,6 @@
 #include "pieMatrix.h"
 #include "pieTypes.h"
 
-/*
- *	Global Definitions
- */
 
 #define iV_POLY_MAX_POINTS pie_MAX_POLY_SIZE
 
@@ -66,8 +63,8 @@
 //#define iV_PolyClip2D				pie_PolyClip2D
 
 //heap crash
-#define iV_HeapAlloc(size) MALLOC(size)
-#define iV_HeapFree(pointer,size) FREE(pointer)
+#define iV_HeapAlloc(size) malloc(size)
+#define iV_HeapFree(pointer,size) free(pointer)
 
 /*
  *	Global Macros

@@ -12,7 +12,7 @@ UDWORD descriptionSize = 0;
 
 VOID freePermMalloc(void)
 {
-  FREE(lpPermDescription);
+  free(lpPermDescription);
   descriptionSize = 0;
   lpPermDescription = NULL;
 
@@ -27,8 +27,7 @@ VOID permMalloc(const UDWORD size)
     if (descriptionSize != 0)	// get rid of old one.
       freePermMalloc();
 
-    memSetBlockHeap(NULL);
-    lpPermDescription = MALLOC(size);
+    lpPermDescription = malloc(size);
     descriptionSize = size;
   }
 }
@@ -45,7 +44,7 @@ BOOL NEThaltJoining(VOID)
   if (NetPlay.bLobbyLaunched)														//Lobby version.
   {
     hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, NULL, &size);// get size
-    mempointer = MALLOC(size);											// alloc space
+    mempointer = malloc(size);											// alloc space
     hr = IDirectPlayLobby_GetConnectionSettings(glpDPL, 0, mempointer, &size);
     LPDPLCONNECTION lobDesc = mempointer;
 
@@ -56,7 +55,7 @@ BOOL NEThaltJoining(VOID)
   else																	// ordinary version
   {
     hr = IDirectPlayX_GetSessionDesc(glpDP, NULL, &size);				// get size
-    mempointer = MALLOC(size);											// alloc
+    mempointer = malloc(size);											// alloc
     hr = IDirectPlayX_GetSessionDesc(glpDP, mempointer, &size);			// get desc.
     LPDPSESSIONDESC2 sessionDesc = mempointer;
 
@@ -65,8 +64,7 @@ BOOL NEThaltJoining(VOID)
     hr = IDirectPlayX_SetSessionDesc(glpDP, sessionDesc, 0);				// write it back
   }
 
-  if (PTRVALID(mempointer, size))
-    FREE(mempointer);
+  free(mempointer);
   return TRUE;
 }
 

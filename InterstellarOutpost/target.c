@@ -32,9 +32,9 @@ static UWORD TargetingType;
 
 extern UDWORD currentGameFrame;
 
-// Initialise the targeting system.
+// Initialize the targeting system.
 //
-void targetInitialise(void)
+void targetInitialize(void)
 {
   TargetCurrent = 0;
   TargetCurrentID = UDWORD_MAX;
@@ -404,7 +404,7 @@ BASE_OBJECT* targetAquireNearestObjView(const BASE_OBJECT* psObj, const UWORD Ta
 {
   if (psObj != NULL)
   {
-    return targetAquireNearestView((SWORD)(psObj->sDisplay.screenX), (SWORD)(psObj->sDisplay.screenY), TargetType);
+    return targetAquireNearestView((SWORD)psObj->sDisplay.screenX, (SWORD)psObj->sDisplay.screenY, TargetType);
   }
   return NULL;
 }
@@ -483,8 +483,8 @@ void targetMarkCurrent(void)
   if (TargetCurrentID == UDWORD_MAX)
     return;
 
-  SWORD x = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenX);
-  SWORD y = (SWORD)(TargetList[TargetCurrent].psObj->sDisplay.screenY);
+  SWORD x = (SWORD)TargetList[TargetCurrent].psObj->sDisplay.screenX;
+  SWORD y = (SWORD)TargetList[TargetCurrent].psObj->sDisplay.screenY;
 
   // Make it zoom in.
   if (TargetEndTime > gameTime)

@@ -92,7 +92,7 @@ extern iError _iVERROR;
 //*************************************************************************
 
 #ifdef PSX
-extern void iV_Initialise(void);
+extern void iV_Initialize(void);
 #endif
 extern void iV_Reset(int bResetPal);
 extern void iV_ShutDown(void);

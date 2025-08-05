@@ -40,8 +40,7 @@ static UDWORD fontColour;
 /* Set the current font */
 void fontSet(PROP_FONT* psFont)
 {
-  ASSERT_TEXT(PTRVALID(psFont, sizeof(PROP_FONT)), "fontSet: Invalid font pointer");
-
+  
   psCurrFont = psFont;
 }
 
@@ -66,8 +65,7 @@ UWORD fontGetCharIndex(UWORD code)
   UDWORD i;
   PROP_PRINTABLE* psOffset;
 
-  ASSERT_TEXT(PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontGetCharIndex: Invalid font pointer");
-
+  
   /* If there is no offset data return the code */
   if (psCurrFont->numOffset == 0)
     return code;
@@ -96,8 +94,7 @@ UDWORD fontPixelWidth(STRING* pString)
   STRING* pCurr;
   UDWORD width;
 
-  ASSERT_TEXT(PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontPixelWidth: Invalid font pointer");
-
+  
   width = 0;
   for (pCurr = pString; *pCurr != '\0'; pCurr++)
     width += psCurrFont->psChars[fontGetCharIndex(*pCurr)].width;
@@ -128,8 +125,7 @@ void fontPrint(SDWORD x, SDWORD y, STRING* pFormat, ...)
 
 #endif
 
-  ASSERT_TEXT(PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontPrint: Invalid font pointer");
-
+  
   /* See if the string is offscreen */
   if ((y < 0) || (y >= (SDWORD)screenHeight - (SDWORD)psCurrFont->height))
     return;
@@ -262,10 +258,8 @@ void fontPrintChar(SDWORD x, SDWORD y, PROP_CHAR* psChar, UDWORD height)
   UWORD* p16Dest;
   UDWORD px, py, bit;
 
-  ASSERT_TEXT(PTRVALID(psChar, sizeof(PROP_CHAR)), "fontPrintChar: Invalid character pointer");
-  /* The data buffer may well be bigger than this, but the test is easier this way */
-  ASSERT_TEXT(PTRVALID(psChar->pData, height), "fontPrintChar: Invalid character data pointer");
-
+    /* The data buffer may well be bigger than this, but the test is easier this way */
+  
   /* See if the character is on screen */
   if (x + psChar->width < 0 || x >= (SDWORD)screenWidth)
     return;
@@ -346,16 +340,13 @@ BOOL fontSave(PROP_FONT* psFont, UBYTE** ppFileData, UDWORD* pFileSize)
   PROP_CHAR *psCurrC, *psSaveC;
   UBYTE *pData, *pSave;
 
-  ASSERT_TEXT(PTRVALID(psFont, sizeof(PROP_FONT)), "fontSave: Invalid font pointer");
-  ASSERT_TEXT(PTRVALID(psFont->psOffset, sizeof(PROP_PRINTABLE)*psFont->numOffset), "fontSave: Invalid offset data");
-  ASSERT_TEXT(PTRVALID(psFont->psChars, sizeof(PROP_CHAR) * psFont->numChars), "fontSave: Invalid character data");
-
+      
   /* First off calculate the size of the font file */
   *pFileSize = sizeof(FONT_SAVEHDR);
   *pFileSize += sizeof(PROP_PRINTABLE) * psFont->numOffset;
   for (i = 0; i < psFont->numChars; i++)
     *pFileSize += sizeof(FONT_SAVECHAR) + psFont->psChars[i].pitch * psFont->height;
-  *ppFileData = (UBYTE*)MALLOC(*pFileSize);
+  *ppFileData = (UBYTE*)malloc(*pFileSize);
   if (!*ppFileData)
     return FALSE;
 
@@ -412,8 +403,7 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
   UBYTE *pData, *pLoad;
 
   (void)fileSize;
-  ASSERT_TEXT(PTRVALID(pFileData, fileSize), "fontLoad: Invalid file data pointer");
-
+  
   *ppsFont = NULL;
 
   /* Check the file type and version */
@@ -430,7 +420,7 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
     goto error;
   }
 
-  *ppsFont = (PROP_FONT*)MALLOC(sizeof(PROP_FONT));
+  *ppsFont = (PROP_FONT*)malloc(sizeof(PROP_FONT));
   if (!*ppsFont)
   {
     Fatal("fontLoad: Out of memory");
@@ -445,13 +435,13 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
   (*ppsFont)->numChars = psHdr->numChars;
 
   /* Allocate the offset and character buffers */
-  (*ppsFont)->psOffset = (PROP_PRINTABLE*)MALLOC(sizeof(PROP_PRINTABLE) * psHdr->numOffset);
+  (*ppsFont)->psOffset = (PROP_PRINTABLE*)malloc(sizeof(PROP_PRINTABLE) * psHdr->numOffset);
   if (!(*ppsFont)->psOffset)
   {
     Fatal("fontLoad Out of memory");
     goto error;
   }
-  (*ppsFont)->psChars = (PROP_CHAR*)MALLOC(sizeof(PROP_PRINTABLE) * psHdr->numChars);
+  (*ppsFont)->psChars = (PROP_CHAR*)malloc(sizeof(PROP_PRINTABLE) * psHdr->numChars);
   if (!(*ppsFont)->psChars)
   {
     Fatal("fontLoad Out of memory");
@@ -484,7 +474,7 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
 #endif
 
     //		DebugTrace("(%dof%d) font data size %d\n",	i,(*ppsFont)->numChars,(*ppsFont)->height * psCurrC->pitch));
-    psCurrC->pData = (UBYTE*)MALLOC((*ppsFont)->height * psCurrC->pitch);
+    psCurrC->pData = (UBYTE*)malloc((*ppsFont)->height * psCurrC->pitch);
     if (!psCurrC->pData)
     {
       Fatal("fontLoad: Out of memory (char)");
@@ -506,17 +496,17 @@ error:
   if (*ppsFont)
   {
     if ((*ppsFont)->psOffset)
-      FREE((*ppsFont)->psOffset);
+      free((*ppsFont)->psOffset);
     if ((*ppsFont)->psChars)
     {
       for (i = 0; i < (*ppsFont)->numChars; i++)
       {
         if ((*ppsFont)->psChars[i].pData)
-          FREE((*ppsFont)->psChars[i].pData);
+          free((*ppsFont)->psChars[i].pData);
       }
-      FREE((*ppsFont)->psChars);
+      free((*ppsFont)->psChars);
     }
-    FREE(*ppsFont);
+    free(*ppsFont);
   }
   *ppsFont = NULL;
 
@@ -529,14 +519,14 @@ void fontFree(PROP_FONT* psFont)
   PROP_CHAR* psChar = psFont->psChars;
   for (UDWORD i = 0; i < psFont->numChars; i++)
   {
-    FREE(psChar->pData);
+    free(psChar->pData);
     psChar++;
   }
   if (psFont->psChars)
-    FREE(psFont->psChars);
+    free(psFont->psChars);
   if (psFont->psOffset)
-    FREE(psFont->psOffset);
-  FREE(psFont);
+    free(psFont->psOffset);
+  free(psFont);
 }
 
 #ifdef _WIN32		// don't want this on the psx

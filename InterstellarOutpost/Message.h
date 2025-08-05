@@ -26,7 +26,7 @@ extern PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 //allocates the viewdata heap
 extern BOOL initViewData(void);
 
-/* Initialise the message heaps */
+/* Initialize the message heaps */
 extern BOOL initMessage(void);
 /* Release the message heaps */
 extern BOOL messageShutdown(void);

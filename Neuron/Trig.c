@@ -41,34 +41,34 @@ static FRACT* aSqrt;
 static FRACT* aInvSin;
 #endif
 
-/* Initialise the Trig tables */
-BOOL trigInitialise(void)
+/* Initialize the Trig tables */
+BOOL trigInitialize(void)
 {
 #ifdef _WIN32
   UDWORD count;
 
   // Allocate the tables
-  aSin = MALLOC(sizeof(FRACT) * TRIG_DEGREES);
+  aSin = malloc(sizeof(FRACT) * TRIG_DEGREES);
   if (!aSin)
     return FALSE;
-  aCos = MALLOC(sizeof(FRACT) * TRIG_DEGREES);
+  aCos = malloc(sizeof(FRACT) * TRIG_DEGREES);
   if (!aCos)
     return FALSE;
-  aInvSin = MALLOC(sizeof(FRACT) * TRIG_ACCURACY);
+  aInvSin = malloc(sizeof(FRACT) * TRIG_ACCURACY);
   if (!aInvSin)
     return FALSE;
 
-  aInvCos = MALLOC(sizeof(FRACT) * TRIG_ACCURACY);
+  aInvCos = malloc(sizeof(FRACT) * TRIG_ACCURACY);
   if (!aInvCos)
     return FALSE;
 
   //#ifdef _WIN32
-  aSqrt = MALLOC(sizeof(FRACT) * SQRT_ACCURACY);
+  aSqrt = malloc(sizeof(FRACT) * SQRT_ACCURACY);
   if (!aSqrt)
     return FALSE;
   //#endif
 
-  // Initialise the tables
+  // Initialize the tables
   // inc = 2*PI/TRIG_DEGREES
   FRACT inc = FRACTmul(FRACTCONST(2,1), FRACTCONST(PI,TRIG_DEGREES));
   FRACT val = FRACTCONST(0, 1);
@@ -106,11 +106,11 @@ BOOL trigInitialise(void)
 void trigShutDown(void)
 {
 #ifdef _WIN32
-  FREE(aSin);
-  FREE(aCos);
-  FREE(aInvSin);
-  FREE(aInvCos);
-  FREE(aSqrt);
+  free(aSin);
+  free(aCos);
+  free(aInvSin);
+  free(aInvCos);
+  free(aSqrt);
 #endif
 }
 

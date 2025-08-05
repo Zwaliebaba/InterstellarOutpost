@@ -501,7 +501,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   if (bInTutorial)
   {
     // No RMB orders in tutorial!!
-    return (FALSE);
+    return FALSE;
   }
 #endif
   // Is the form already up?
@@ -554,7 +554,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   NumSelectedDroids = 0;
 
   // Selected droid is a command droid?
-  if ((Droid != NULL) && (Droid->droidType == DROID_COMMAND))
+  if (Droid != NULL && Droid->droidType == DROID_COMMAND)
   {
     // displaying for a command droid - ignore any other droids
     SelectedDroids[0] = Droid;
@@ -650,7 +650,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   Height = 0;
   NumDisplayedOrders = 0;
 
-  for (j = 0; ((j < NumAvailableOrders) && (NumDisplayedOrders < MAX_DISPLAYABLE_ORDERS)); j++)
+  for (j = 0; j < NumAvailableOrders && NumDisplayedOrders < MAX_DISPLAYABLE_ORDERS; j++)
   {
     OrdIndex = AvailableOrders[j].OrderIndex;
 
@@ -699,16 +699,16 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         break;
 
       case ORD_JUSTIFY_RIGHT:
-        sButInit.x = (SWORD)(sFormInit.width - ORDER_BUTX - (((NumJustifyButs * GetImageWidth(
-          IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((NumJustifyButs - 1) * ORDER_BUTGAP))));
+        sButInit.x = (SWORD)(sFormInit.width - ORDER_BUTX - (NumJustifyButs * GetImageWidth(
+          IntImages, OrderButtons[OrdIndex].ButImageID[0]) + (NumJustifyButs - 1) * ORDER_BUTGAP));
         break;
 
       case ORD_JUSTIFY_CENTER:
         //				sButInit.x = (SWORD)((sFormInit.width / 2) -
         //						( ((NumJustifyButs * GetImageWidth(IntImages,OrderButtons[OrdIndex].ButImageID[0])) + 
         //						((NumJustifyButs-1) * ORDER_BUTGAP ) ) / 2 ));
-        sButInit.x = ((SWORD)((sFormInit.width) - (((NumJustifyButs *
-          GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((NumJustifyButs - 1) * ORDER_BUTGAP))))) / 2;
+        sButInit.x = (SWORD)(sFormInit.width - (NumJustifyButs *
+          GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + (NumJustifyButs - 1) * ORDER_BUTGAP)) / 2;
         break;
 
       case ORD_JUSTIFY_COMBINE:
@@ -729,7 +729,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         }
 
         // get position on line
-        NumCombineButs = (UWORD)(NumCombineButs - (NumCombineBefore - (NumCombineBefore % ORD_MAX_COMBINE_BUTS)));
+        NumCombineButs = (UWORD)(NumCombineButs - (NumCombineBefore - NumCombineBefore % ORD_MAX_COMBINE_BUTS));
 
         if (NumCombineButs >= ORD_MAX_COMBINE_BUTS)
         {
@@ -740,14 +740,14 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
         else
         {
           // center the buttons
-          sButInit.x = (SWORD)((sFormInit.width / 2) - (((NumCombineButs * GetImageWidth(
-            IntImages, OrderButtons[OrdIndex].ButImageID[0])) + ((NumCombineButs - 1) * ORDER_BUTGAP)) / 2));
+          sButInit.x = (SWORD)(sFormInit.width / 2 - (NumCombineButs * GetImageWidth(
+            IntImages, OrderButtons[OrdIndex].ButImageID[0]) + (NumCombineButs - 1) * ORDER_BUTGAP) / 2);
           sButInit.x = (SWORD)(sButInit.x + (GetImageWidth(IntImages, OrderButtons[OrdIndex].ButImageID[0]) + ORDER_BUTGAP) *
             NumCombineBefore);
         }
 
         // see if need to start a new line of buttons
-        if ((NumCombineBefore + 1) == (NumCombineButs % ORD_MAX_COMBINE_BUTS))
+        if (NumCombineBefore + 1 == NumCombineButs % ORD_MAX_COMBINE_BUTS)
           bLastCombine = TRUE;
 
         break;
@@ -832,7 +832,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
       sButInit.id++;
     }
 
-    if (((OrderButtons[OrdIndex].ButJustify & ORD_JUSTIFY_MASK) != ORD_JUSTIFY_COMBINE) || bLastCombine)
+    if ((OrderButtons[OrdIndex].ButJustify & ORD_JUSTIFY_MASK) != ORD_JUSTIFY_COMBINE || bLastCombine)
     {
       sButInit.y = (SWORD)(sButInit.y + sButInit.height + ORDER_BUTGAP);
       Height = (UWORD)(Height + sButInit.height + ORDER_BUTGAP);
@@ -927,7 +927,7 @@ void _intProcessOrder(const UDWORD id)
     switch (OrderButtons[OrdIndex].ButType)
     {
       case ORD_BTYPE_RADIO:
-        if ((id >= BaseID) && (id < BaseID + OrderButtons[OrdIndex].AcNumButs))
+        if (id >= BaseID && id < BaseID + OrderButtons[OrdIndex].AcNumButs)
         {
           StateIndex = id - BaseID;
 
@@ -940,7 +940,7 @@ void _intProcessOrder(const UDWORD id)
         break;
 
       case ORD_BTYPE_BOOLEAN:
-        if ((id >= BaseID) && (id < BaseID + OrderButtons[OrdIndex].AcNumButs))
+        if (id >= BaseID && id < BaseID + OrderButtons[OrdIndex].AcNumButs)
         {
           StateIndex = id - BaseID;
 
@@ -975,7 +975,7 @@ void _intProcessOrder(const UDWORD id)
             widgSetButtonState(psWScreen, id + 1, 0);
           }
         }
-        if ((id > BaseID) && (id < BaseID + OrderButtons[OrdIndex].AcNumButs))
+        if (id > BaseID && id < BaseID + OrderButtons[OrdIndex].AcNumButs)
         {
           // If the previous button is down ( armed )..
           if (widgGetButtonState(psWScreen, id - 1) & WBUT_CLICKLOCK)
@@ -998,7 +998,7 @@ void _intProcessOrder(const UDWORD id)
         }
         break;
       case ORD_BTYPE_BOOLEAN_COMBINE:
-        if ((id >= BaseID) && (id < BaseID + OrderButtons[OrdIndex].AcNumButs))
+        if (id >= BaseID && id < BaseID + OrderButtons[OrdIndex].AcNumButs)
         {
           // Toggle the state of this button.
           if (widgGetButtonState(psWScreen, id) & WBUT_CLICKLOCK)
@@ -1025,7 +1025,7 @@ void _intProcessOrder(const UDWORD id)
 static BOOL _intRefreshOrder(void)
 {
   // Is the Order screen up?
-  if ((intMode == INT_ORDER) && (widgGetFromID(psWScreen,IDORDER_FORM) != NULL))
+  if (intMode == INT_ORDER && widgGetFromID(psWScreen,IDORDER_FORM) != NULL)
   {
     BOOL Ret;
 
@@ -1403,7 +1403,7 @@ static BOOL intRefreshOrderButtons(void)
   BOOL Animate = TRUE;
   //,k;
 
-  for (UWORD j = 0; ((j < NumAvailableOrders) && (j < MAX_DISPLAYABLE_ORDERS)); j++)
+  for (UWORD j = 0; j < NumAvailableOrders && j < MAX_DISPLAYABLE_ORDERS; j++)
   {
     UWORD OrdIndex = AvailableOrders[j].OrderIndex;
 

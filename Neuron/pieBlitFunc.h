@@ -12,9 +12,6 @@
 
 #include "pieDef.h"
 
-/*
- *	Global Definitions
- */
 
 #define BACKDROP_WIDTH	640
 #define BACKDROP_HEIGHT	480

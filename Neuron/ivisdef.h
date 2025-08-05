@@ -1,18 +1,7 @@
-/*
- * ivisdef.h
- *
- * type defines for all ivis library functions.
- *
- */
-
-#ifndef _ivisdef_h
-#define _ivisdef_h
+#pragma once
 
 #include "pieTypes.h"
 
-/*
- *	Global Definitions
- */
 
 #define BSPIMD	// now defined for all versions (optional BSP handled on all formats)
 #ifdef _WIN32
@@ -186,7 +175,7 @@ typedef struct iIMDShape {
 //
 //*************************************************************************
 
-typedef struct
+typedef struct CLUTHEADER
 {
   UBYTE Type[4];
   UWORD Version;
@@ -195,21 +184,19 @@ typedef struct
   UWORD Pad;
 } CLUTHEADER;
 
-typedef struct
+typedef struct IMAGEHEADER
 {
   UBYTE Type[4];
   UWORD Version;
   UWORD NumImages;
   UWORD BitDepth;
   UWORD NumTPages;
-  UBYTE TPageFiles[16][16];
+  char  TPageFiles[16][16];
   UBYTE PalFile[16];
 } IMAGEHEADER;
 
-#ifndef PIEPSX
-typedef struct
+typedef struct IMAGEDEF
 {
-  //	UDWORD HashValue
   UWORD TPageID;
   UWORD PalID;
   UWORD Tu, Tv;
@@ -218,22 +205,8 @@ typedef struct
   SWORD XOffset;
   SWORD YOffset;
 } IMAGEDEF;
-#else
-typedef struct {
-	UDWORD HashValue;
-	UWORD TPageID;
-	UWORD PalID;
-	UWORD PalIndex;
-	UBYTE Tu,Tv;
-	UBYTE Width,Height;
-	SBYTE XOffset;
-	SBYTE YOffset;
-//	SWORD XOffset;
-//	SWORD YOffset;
-} IMAGEDEF;
-#endif
 
-typedef struct
+typedef struct IMAGEFILE
 {
   IMAGEHEADER Header;
   iSprite* TexturePages;
@@ -242,5 +215,3 @@ typedef struct
   UWORD ClutIDs[48];
   IMAGEDEF* ImageDefs;
 } IMAGEFILE;
-
-#endif // _ivisdef_h

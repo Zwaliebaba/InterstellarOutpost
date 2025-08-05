@@ -33,7 +33,7 @@ typedef struct _w_button
   int FontID;
 } W_BUTTON;
 
-/* Initialise the button module */
+/* Initialize the button module */
 extern BOOL buttonStartUp(void);
 
 /* Create a button widget data structure */
@@ -42,8 +42,8 @@ extern BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 /* Free the memory used by a button */
 extern void buttonFree(W_BUTTON* psWidget);
 
-/* Initialise a button widget before running it */
-extern void buttonInitialise(W_BUTTON* psWidget);
+/* Initialize a button widget before running it */
+extern void buttonInitialize(W_BUTTON* psWidget);
 
 /* Run a button widget */
 extern void buttonRun(W_BUTTON* psWidget);

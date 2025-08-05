@@ -100,14 +100,14 @@ void atmosUpdateSystem(void)
   /* This bit below needs to go into a "precipitation function" */
   if (!gamePaused() AND weather != WT_NONE)
   {
-    UDWORD numberToAdd = ((weather == WT_SNOWING) ? 2 : 4);
+    UDWORD numberToAdd = weather == WT_SNOWING ? 2 : 4;
     /* Temporary stuff - just adds a few particles! */
     for (i = 0; i < numberToAdd; i++)
     {
-      pos.x = g_player.p.x + ((visibleXTiles / 2) * TILE_UNITS);
-      pos.z = g_player.p.z + ((visibleYTiles / 2) * TILE_UNITS);
-      pos.x += (((visibleXTiles / 2) - rand() % visibleXTiles) * TILE_UNITS);
-      pos.z += (((visibleXTiles / 2) - rand() % visibleXTiles) * TILE_UNITS);
+      pos.x = g_player.p.x + visibleXTiles / 2 * TILE_UNITS;
+      pos.z = g_player.p.z + visibleYTiles / 2 * TILE_UNITS;
+      pos.x += (visibleXTiles / 2 - rand() % visibleXTiles) * TILE_UNITS;
+      pos.z += (visibleXTiles / 2 - rand() % visibleXTiles) * TILE_UNITS;
       pos.y = 1000;
 
       /* If we've got one on the grid */
@@ -143,16 +143,16 @@ void processParticle(ATPART* psPart)
   if (!gamePaused())
   {
     /* Move the particle - frame rate controlled */
-    psPart->position.x += (psPart->velocity.x * fraction);
-    psPart->position.y += (psPart->velocity.y * fraction);
-    psPart->position.z += (psPart->velocity.z * fraction);
+    psPart->position.x += psPart->velocity.x * fraction;
+    psPart->position.y += psPart->velocity.y * fraction;
+    psPart->position.z += psPart->velocity.z * fraction;
 
     /* Wrap it around if it's gone off grid... */
     testParticleWrap(psPart);
 
     /* If it's gone off the WORLD... */
-    if (psPart->position.x < 0 OR psPart->position.z < 0 OR psPart->position.x > ((mapWidth - 1) * TILE_UNITS) OR psPart->position.z
-      > ((mapHeight - 1) * TILE_UNITS))
+    if (psPart->position.x < 0 OR psPart->position.z < 0 OR psPart->position.x > (mapWidth - 1) * TILE_UNITS OR psPart->position.z
+      > (mapHeight - 1) * TILE_UNITS)
     {
       /* The kill it */
       psPart->status = APS_INACTIVE;
@@ -166,14 +166,14 @@ void processParticle(ATPART* psPart)
       SDWORD groundHeight = map_Height((UDWORD)MAKEINT(psPart->position.x), (UDWORD)MAKEINT(psPart->position.z));
 
       /* Are we below ground? */
-      if ((MAKEINT(psPart->position.y) < groundHeight) OR (psPart->position.y < 0.0f))
+      if (MAKEINT(psPart->position.y) < groundHeight OR psPart->position.y < 0.0f)
       {
         /* Kill it and return */
         psPart->status = APS_INACTIVE;
         if (psPart->type == AP_RAIN)
         {
-          UDWORD x = (MAKEINT(psPart->position.x)) >> TILE_SHIFT;
-          UDWORD y = (MAKEINT(psPart->position.z)) >> TILE_SHIFT;
+          UDWORD x = MAKEINT(psPart->position.x) >> TILE_SHIFT;
+          UDWORD y = MAKEINT(psPart->position.z) >> TILE_SHIFT;
           MAPTILE* psTile = mapTile(x, y);
           if (TERRAIN_TYPE(psTile) == TER_WATER AND TEST_TILE_VISIBLE(selectedPlayer, psTile))
           {
@@ -204,11 +204,11 @@ void atmosAddParticle(iVector* pos, const AP_TYPE type)
   UDWORD activeCount;
   UDWORD i;
 
-  for (i = freeParticle, activeCount = 0; (asAtmosParts[i].status == APS_ACTIVE) AND activeCount < MAX_ATMOS_PARTICLES; i++)
+  for (i = freeParticle, activeCount = 0; asAtmosParts[i].status == APS_ACTIVE AND activeCount < MAX_ATMOS_PARTICLES; i++)
   {
     activeCount++;
     /* Check for wrap around */
-    if (i >= (MAX_ATMOS_PARTICLES - 1))
+    if (i >= MAX_ATMOS_PARTICLES - 1)
     {
       /* Go back to the first one */
       i = 0;
@@ -301,13 +301,13 @@ void renderParticle(ATPART* psPart)
   SDWORD y = MAKEINT(psPart->position.y);
   SDWORD z = MAKEINT(psPart->position.z);
   /* Transform it */
-  dv.x = ((UDWORD)x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)x - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)y;
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)z - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  rz = g_player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
   /* Make it face camera */
   iV_MatrixRotateY(-g_player.r.y);
@@ -315,8 +315,8 @@ void renderParticle(ATPART* psPart)
   /* Scale it... */
   scaleMatrix(psPart->size);
   /* Draw it... */
-  SDWORD centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  SDWORD centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  SDWORD centreX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
+  SDWORD centreZ = g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
   pie_Draw3DShape(psPart->imd, 0, 0, brightness, 0, pie_NO_BILINEAR, 0);
   iV_MatrixEnd();
@@ -329,19 +329,19 @@ void testParticleWrap(ATPART* psPart)
 {
   /* Gone off left side */
   if (psPart->position.x < g_player.p.x)
-    psPart->position.x += (visibleXTiles * TILE_UNITS);
+    psPart->position.x += visibleXTiles * TILE_UNITS;
 
     /* Gone off right side */
-  else if (psPart->position.x > (g_player.p.x + (visibleXTiles * TILE_UNITS)))
-    psPart->position.x -= (visibleXTiles * TILE_UNITS);
+  else if (psPart->position.x > g_player.p.x + visibleXTiles * TILE_UNITS)
+    psPart->position.x -= visibleXTiles * TILE_UNITS;
 
   /* Gone off top */
   if (psPart->position.z < g_player.p.z)
-    psPart->position.z += (visibleYTiles * TILE_UNITS);
+    psPart->position.z += visibleYTiles * TILE_UNITS;
 
     /* Gone off bottom */
-  else if (psPart->position.z > (g_player.p.z + (visibleYTiles * TILE_UNITS)))
-    psPart->position.z -= (visibleYTiles * TILE_UNITS);
+  else if (psPart->position.z > g_player.p.z + visibleYTiles * TILE_UNITS)
+    psPart->position.z -= visibleYTiles * TILE_UNITS;
 }
 
 // -----------------------------------------------------------------------------
@@ -354,4 +354,4 @@ void atmosSetWeatherType(const WT_CLASS type)
 }
 
 // -----------------------------------------------------------------------------
-WT_CLASS atmosGetWeatherType(void) { return (weather); }
+WT_CLASS atmosGetWeatherType(void) { return weather; }

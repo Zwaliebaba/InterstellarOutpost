@@ -10,9 +10,6 @@
 
 #include "piedef.h"
 
-/*
- *	Global Definitions
- */
 
 //*************************************************************************
 // functions accessed dirtectly from rendmode

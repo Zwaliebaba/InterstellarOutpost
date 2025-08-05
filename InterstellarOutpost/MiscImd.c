@@ -92,7 +92,7 @@ BOOL multiLoadMiscImds(void)
       /* Say which one and return FALSE */
       Fatal("Can't find misselaneous PIE file : %s", miscImds[i].pName);
       ASSERT_TEXT(0, "NULL PIE");
-      return (FALSE);
+      return FALSE;
     }
     /*	If the next one's the end one, then get out now.
       This is cos strcmp will return 0 only at end of list 
@@ -108,7 +108,7 @@ iIMDShape* getImdFromIndex(const UDWORD index)
 {
   ASSERT_TEXT(index<MI_TOO_MANY, "Out of range index in getImdFromIndex");
 
-  return (miscImds[index].pImd);
+  return miscImds[index].pImd;
 }
 
 // -------------------------------------------------------------------------------
@@ -116,21 +116,21 @@ iIMDShape* getImdFromIndex(const UDWORD index)
 iIMDShape* getRandomWreckageImd(void)
 {
   // Get a random wreckage
-  iIMDShape* WreckageIMD = (getImdFromIndex(MI_WRECK0 + rand() % ((MI_WRECK4 - MI_WRECK0) + 1)));
+  iIMDShape* WreckageIMD = getImdFromIndex(MI_WRECK0 + rand() % (MI_WRECK4 - MI_WRECK0 + 1));
 
   // if it doesn't exsist (cam2) then get the first one
   if (WreckageIMD == NULL)
-    WreckageIMD = (getImdFromIndex(MI_WRECK0));
+    WreckageIMD = getImdFromIndex(MI_WRECK0);
   // check to make sure one exists  (will fail on renderfeature if null)
   assert(WreckageIMD);
 
-  return (WreckageIMD);
+  return WreckageIMD;
 }
 #endif
 // -------------------------------------------------------------------------------
 iIMDShape* getRandomDebrisImd(void)
 {
-  iIMDShape* DebrisIMD = getImdFromIndex(MI_DEBRIS0 + rand() % ((MI_DEBRIS4 - MI_DEBRIS0) + 1));
+  iIMDShape* DebrisIMD = getImdFromIndex(MI_DEBRIS0 + rand() % (MI_DEBRIS4 - MI_DEBRIS0 + 1));
 
   ASSERT_TEXT(DebrisIMD != NULL, "getRandomDebrisImd : NULL PIE");
 
@@ -161,7 +161,7 @@ BOOL initMiscImds(void)
     if (!pAssemblyPointIMDs[FACTORY_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for factory");
-      return (FALSE);
+      return FALSE;
     }
     //#ifdef _WIN32
     cybName[6] = *pieNum;
@@ -169,20 +169,20 @@ BOOL initMiscImds(void)
     if (!pAssemblyPointIMDs[CYBORG_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for cyborg factory");
-      return (FALSE);
+      return FALSE;
     }
     vtolName[6] = *pieNum;
     pAssemblyPointIMDs[VTOL_FLAG][i] = resGetData("IMD", vtolName);
     if (!pAssemblyPointIMDs[VTOL_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for vtol factory");
-      return (FALSE);
+      return FALSE;
     }
     pAssemblyPointIMDs[REPAIR_FLAG][i] = resGetData("IMD", "mirnum1.pie");
     if (!pAssemblyPointIMDs[REPAIR_FLAG][i])
     {
       Fatal("Can't find assembly point graphic for repair facility");
-      return (FALSE);
+      return FALSE;
     }
     //#else
     //		pAssemblyPointIMDs[CYBORG_FLAG][i] = pAssemblyPointIMDs[FACTORY_FLAG][i];
@@ -190,5 +190,5 @@ BOOL initMiscImds(void)
     //#endif
   }
 
-  return (TRUE);
+  return TRUE;
 }

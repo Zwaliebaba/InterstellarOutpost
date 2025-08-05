@@ -104,7 +104,7 @@ static	char NotUsedString[50];	// Dummy area for scanf
 #define ALLOC_STATS(numEntries, list, listSize, type) \
 	ASSERT_TEXT((numEntries) < REF_RANGE, \
 	"allocStats: number of stats entries too large for " #type );\
-	(list) = (type *)MALLOC(sizeof(type) * (numEntries)); \
+	(list) = (type *)malloc(sizeof(type) * (numEntries)); \
 	if ((list) == NULL) \
 	{ \
 		Fatal("Out of memory"); \
@@ -182,7 +182,7 @@ void statsDealloc(COMP_BASE_STATS* pStats, UDWORD listSize, UDWORD structureSize
 
 	for (inc=0; inc < listSize; inc++)
 	{
-		FREE(pStatList->pName);
+		free(pStatList->pName);
 		address += structureSize;
 		pStatList = (COMP_BASE_STATS *) address;
 	}
@@ -194,7 +194,7 @@ void statsDealloc(COMP_BASE_STATS* pStats, UDWORD listSize, UDWORD structureSize
 
 #endif
 
-  FREE(pStats);
+  free(pStats);
 }
 
 static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
@@ -203,7 +203,7 @@ static BOOL allocateStatName(BASE_STATS* pStat, char* Name)
 		pStat->NameHash=HashString(Name);
 		return(TRUE);
 #else
-  return (allocateName(&pStat->pName, Name));
+  return allocateName(&pStat->pName, Name);
 #endif
 }
 
@@ -217,11 +217,11 @@ void deallocBodyStats(void)
     //#ifndef RESOURCE_NAMES
 #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
 
-		FREE(psStat->pName);
+		free(psStat->pName);
 #endif
-    FREE(psStat->ppIMDList);
+    free(psStat->ppIMDList);
   }
-  FREE(asBodyStats);
+  free(asBodyStats);
 }
 
 /*Deallocate all the stats assigned from input data*/
@@ -299,7 +299,7 @@ STRING* getStatName(void* Stat)
 #ifdef HASH_NAMES
 	return(strresGetString(NULL,psStats->NameHash));
 #else
-  return (getName(psStats->pName));
+  return getName(psStats->pName);
 #endif
 }
 
@@ -659,7 +659,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
   //pData = pBodyData;
 
   BODY_STATS* psStats = &sStats;
-  /*	psStats = (BODY_STATS *)MALLOC(sizeof(BODY_STATS));
+  /*	psStats = (BODY_STATS *)malloc(sizeof(BODY_STATS));
     if (psStats == NULL)
     {
       Fatal("Body Stats - Out of memory");
@@ -695,7 +695,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
 #endif
 
     //allocate storage for the name
-    /*psStats->pName = (STRING *)MALLOC((strlen(BodyName))+1);
+    /*psStats->pName = (STRING *)malloc((strlen(BodyName))+1);
     if (psStats->pName == NULL)
     {
       Fatal("Body Stats Name - Out of memory");
@@ -766,8 +766,8 @@ BOOL loadBodyStats(SBYTE* pBodyData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pBodyData = (SBYTE*)strchr(pBodyData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -782,7 +782,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
   //pData = pBrainData;
 
   BRAIN_STATS* psStats = &sStats;
-  /*	psStats = (BRAIN_STATS *)MALLOC(sizeof(BRAIN_STATS));
+  /*	psStats = (BRAIN_STATS *)malloc(sizeof(BRAIN_STATS));
     if (psStats == NULL)
     {
       Fatal("Brain Stats - Out of memory");
@@ -849,8 +849,8 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pBrainData = (SBYTE*)strchr(pBrainData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -871,7 +871,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
 	}
 	pStartPowerData = pPowerData;
 
-	psStats = (POWER_STATS *)MALLOC(sizeof(POWER_STATS));
+	psStats = (POWER_STATS *)malloc(sizeof(POWER_STATS));
 	if (psStats == NULL)
 	{
 		Fatal("Power Stats - Out of memory");
@@ -914,7 +914,7 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
 			&psStats->output);
 
 		//allocate storage for the name
-		psStats->pName = (STRING *)MALLOC((strlen(PowerName))+1);
+		psStats->pName = (STRING *)malloc((strlen(PowerName))+1);
 		if (psStats->pName == NULL)
 		{
 			Fatal("Power Stats Name - Out of memory");
@@ -931,8 +931,8 @@ BOOL loadBrainStats(SBYTE* pBrainData, const UDWORD bufferSize)
 		//increment the pointer to the start of the next record
 		pPowerData = strchr(pPowerData,'\n') + 1;
 	}
-	FREE(pStartPowerData);
-	FREE(psStats);
+	free(pStartPowerData);
+	free(psStats);
 	return TRUE;
 }
 */
@@ -974,7 +974,7 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
   //pData = pPropulsionData;
 
   PROPULSION_STATS* psStats = &sStats;
-  /*	psStats = (PROPULSION_STATS *)MALLOC(sizeof(PROPULSION_STATS));
+  /*	psStats = (PROPULSION_STATS *)malloc(sizeof(PROPULSION_STATS));
     if (psStats == NULL)
     {
       Fatal("Propulsion Stats - Out of memory");
@@ -1055,8 +1055,8 @@ BOOL loadPropulsionStats(SBYTE* pPropulsionData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pPropulsionData = (SBYTE*)strchr(pPropulsionData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
 
   /*since propulsion weight is a multiple of body weight we may need to 
   adjust the max component weight value*/
@@ -1096,7 +1096,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
   //pData = pSensorData;
 
   SENSOR_STATS* psStats = &sStats;
-  /*	psStats = (SENSOR_STATS *)MALLOC(sizeof(SENSOR_STATS));
+  /*	psStats = (SENSOR_STATS *)malloc(sizeof(SENSOR_STATS));
     if (psStats == NULL)
     {
       Fatal("Sensor Stats - Out of memory");
@@ -1207,8 +1207,8 @@ BOOL loadSensorStats(SBYTE* pSensorData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pSensorData = (SBYTE*)strchr(pSensorData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1225,7 +1225,7 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
   //pData = pECMData;
 
   ECM_STATS* psStats = &sStats;
-  /*	psStats = (ECM_STATS *)MALLOC(sizeof(ECM_STATS));
+  /*	psStats = (ECM_STATS *)malloc(sizeof(ECM_STATS));
     if (psStats == NULL)
     {
       Fatal("ECM Stats - Out of memory");
@@ -1325,8 +1325,8 @@ BOOL loadECMStats(SBYTE* pECMData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pECMData = (SBYTE*)strchr(pECMData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1342,7 +1342,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
   //pData = pRepairData;
 
   REPAIR_STATS* psStats = &sStats;
-  /*	psStats = (REPAIR_STATS *)MALLOC(sizeof(REPAIR_STATS));
+  /*	psStats = (REPAIR_STATS *)malloc(sizeof(REPAIR_STATS));
     if (psStats == NULL)
     {
       Fatal("Repair Stats - Out of memory");
@@ -1450,8 +1450,8 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pRepairData = (SBYTE*)strchr(pRepairData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1467,7 +1467,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
 	//pData = pProgramData;
 
 	psStats = &sStats;
-//	psStats = (PROGRAM_STATS *)MALLOC(sizeof(PROGRAM_STATS));
+//	psStats = (PROGRAM_STATS *)malloc(sizeof(PROGRAM_STATS));
 //	if (psStats == NULL)
 //	{
 //		Fatal("Program Stats - Out of memory");
@@ -1513,8 +1513,8 @@ BOOL loadRepairStats(SBYTE* pRepairData, const UDWORD bufferSize)
 		//increment the pointer to the start of the next record
 		pProgramData = strchr(pProgramData,'\n') + 1;
 	}
-//	FREE(pData);  
-//	FREE(psStats);
+//	free(pData);  
+//	free(psStats);
 	return TRUE;
 }*/
 
@@ -1531,7 +1531,7 @@ BOOL loadConstructStats(SBYTE* pConstructData, const UDWORD bufferSize)
   //pData = pConstructData;
 
   CONSTRUCT_STATS* psStats = &sStats;
-  /*	psStats = (CONSTRUCT_STATS *)MALLOC(sizeof(CONSTRUCT_STATS));
+  /*	psStats = (CONSTRUCT_STATS *)malloc(sizeof(CONSTRUCT_STATS));
     if (psStats == NULL)
     {
       Fatal("Construct Stats - Out of memory");
@@ -1619,8 +1619,8 @@ BOOL loadConstructStats(SBYTE* pConstructData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pConstructData = (SBYTE*)strchr(pConstructData, '\n') + 1;
   }
-  //	FREE(pData);
-  //	FREE(psStats);
+  //	free(pData);
+  //	free(psStats);
   return TRUE;
 }
 
@@ -1633,7 +1633,7 @@ BOOL loadPropulsionTypes(const SBYTE* pPropTypeData, const UDWORD bufferSize)
   UDWORD NumTypes = NUM_PROP_TYPES;
 
   //allocate storage for the stats
-  asPropulsionTypes = (PROPULSION_TYPES*)MALLOC(sizeof(PROPULSION_TYPES) * NumTypes);
+  asPropulsionTypes = (PROPULSION_TYPES*)malloc(sizeof(PROPULSION_TYPES) * NumTypes);
   if (asPropulsionTypes == NULL)
   {
     Fatal("PropulsionTypes - Out of memory");
@@ -1642,7 +1642,7 @@ BOOL loadPropulsionTypes(const SBYTE* pPropTypeData, const UDWORD bufferSize)
 
   //	numPropulsionTypes = NumTypes;
 
-  memset(asPropulsionTypes, 0, (sizeof(PROPULSION_TYPES) * NumTypes));
+  memset(asPropulsionTypes, 0, sizeof(PROPULSION_TYPES) * NumTypes);
 
   for (UDWORD i = 0; i < NumTypes; i++)
   {
@@ -1704,7 +1704,7 @@ BOOL loadTerrainTable(SBYTE* pTerrainTableData, const UDWORD bufferSize)
   UDWORD NumEntries = numCR((UBYTE*)pTerrainTableData, bufferSize);
 
   //allocate storage for the stats
-  asTerrainTable = (TERRAIN_TABLE*)MALLOC(sizeof(TERRAIN_TABLE) *
+  asTerrainTable = (TERRAIN_TABLE*)malloc(sizeof(TERRAIN_TABLE) *
     //numPropulsionTypes * TERRAIN_TYPES);
     NUM_PROP_TYPES * TERRAIN_TYPES);
 
@@ -1738,7 +1738,7 @@ BOOL loadTerrainTable(SBYTE* pTerrainTableData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pTerrainTableData = (SBYTE*)strchr(pTerrainTableData, '\n') + 1;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   //check that none of the entries are 0 otherwise this will stop a droid dead in its tracks
   //and it will not be able to move again!
@@ -1771,7 +1771,7 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
   UDWORD NumTypes = numCR((UBYTE*)pSAbilityData, bufferSize);
 
   //allocate storage for the stats
-  asSpecialAbility = (SPECIAL_ABILITY*)MALLOC(sizeof(SPECIAL_ABILITY) * NumTypes);
+  asSpecialAbility = (SPECIAL_ABILITY*)malloc(sizeof(SPECIAL_ABILITY) * NumTypes);
 
   if (asSpecialAbility == NULL)
   {
@@ -1781,7 +1781,7 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
 
   numSpecialAbility = NumTypes;
 
-  memset(asSpecialAbility, 0, (sizeof(SPECIAL_ABILITY) * NumTypes));
+  memset(asSpecialAbility, 0, sizeof(SPECIAL_ABILITY) * NumTypes);
 
   //copy the start location
   SPECIAL_ABILITY* pSAbility = asSpecialAbility;
@@ -1797,7 +1797,7 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
       return FALSE;
     }
     //allocate storage for the name
-    asSpecialAbility->pName = (STRING*)MALLOC((strlen(SAbilityName)) + 1);
+    asSpecialAbility->pName = (STRING*)malloc(strlen(SAbilityName) + 1);
     if (asSpecialAbility->pName == NULL)
     {
       Fatal("Special Ability Name - Out of memory");
@@ -1809,7 +1809,7 @@ BOOL loadSpecialAbility(SBYTE* pSAbilityData, const UDWORD bufferSize)
     pSAbilityData = (SBYTE*)strchr(pSAbilityData, '\n') + 1;
     asSpecialAbility++;
   }
-  //	FREE(pData);
+  //	free(pData);
 
   //reset the pointer to the start of the special ability stats
   asSpecialAbility = pSAbility;
@@ -1841,11 +1841,11 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
   for (numStats = 0; numStats < numBodyStats; numStats++)
   {
     psBodyStat = &asBodyStats[numStats];
-    psBodyStat->ppIMDList = (iIMDShape**)MALLOC(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*));
+    psBodyStat->ppIMDList = (iIMDShape**)malloc(numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*));
     if (psBodyStat->ppIMDList == NULL)
       Fatal("Out of memory");
     //initialise the pointer space
-    memset(psBodyStat->ppIMDList, 0, (numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*)));
+    memset(psBodyStat->ppIMDList, 0, numPropulsionStats * NUM_PROP_SIDES * sizeof(iIMDShape*));
   }
 
   //keep the start so we can release it at the end
@@ -1922,7 +1922,7 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
 
     //allocate the left and right propulsion IMDs
     startIMDs = psBodyStat->ppIMDList;
-    psBodyStat->ppIMDList += (numStats * NUM_PROP_SIDES);
+    psBodyStat->ppIMDList += numStats * NUM_PROP_SIDES;
     if (strcmp(leftIMD, "0"))
     {
       *psBodyStat->ppIMDList = (iIMDShape*)resGetData("IMD", leftIMD);
@@ -1955,8 +1955,8 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, const UDWORD bufferSize)
     //increment the pointer to the start of the next record
     pData = (SBYTE*)strchr(pData, '\n') + 1;
   }
-  //	FREE(pStartData);
-  return (TRUE);
+  //	free(pStartData);
+  return TRUE;
 }
 
 #ifdef _WIN32
@@ -1972,7 +1972,7 @@ static BOOL statsGetAudioIDFromString(STRING* szStatName, STRING* szWavName, SDW
       return FALSE;
     }
   }
-  if (((*piWavID < 0) || (*piWavID >= ID_MAX_SOUND)) && (*piWavID != NO_SOUND))
+  if ((*piWavID < 0 || *piWavID >= ID_MAX_SOUND) && *piWavID != NO_SOUND)
   {
     Fatal("statsGetAudioIDFromString: Invalid ID - %d for sound %s", *piWavID, szStatName);
     return FALSE;
@@ -2203,7 +2203,7 @@ BOOL loadPropulsionSounds(SBYTE* pPropSoundData, const UDWORD bufferSize)
     pPropSoundData = (SBYTE*)strchr(pPropSoundData, '\n') + 1;
   }
 
-  return (TRUE);
+  return TRUE;
 }
 
 /*******************************************************************************
@@ -2440,14 +2440,14 @@ void deallocPropulsionTypes(void)
   /*#ifndef HASH_NAMES
     for (inc=0; inc < numPropulsionTypes; inc++, pList++)
     {
-      FREE(pList->pName);
+      free(pList->pName);
     }
   #endif*/
-  FREE(asPropulsionTypes);
+  free(asPropulsionTypes);
 }
 
 //dealloc the storage assigned for the terrain table
-void deallocTerrainTable(void) { FREE(asTerrainTable); }
+void deallocTerrainTable(void) { free(asTerrainTable); }
 
 //dealloc the storage assigned for the Special Ability stats
 void deallocSpecialAbility(void)
@@ -2455,8 +2455,8 @@ void deallocSpecialAbility(void)
   SPECIAL_ABILITY* pList = asSpecialAbility;
 
   for (UBYTE inc = 0; inc < numSpecialAbility; inc++, pList++)
-    FREE(pList->pName);
-  FREE(asSpecialAbility);
+    free(pList->pName);
+  free(asSpecialAbility);
 }
 
 //store the speed Factor in the terrain table
@@ -2468,7 +2468,7 @@ void storeSpeedFactor(const UDWORD terrainType, const UDWORD propulsionType, con
   ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
   //pTerrainTable += terrainType*numPropulsionTypes + propulsionType;
-  pTerrainTable += (terrainType * NUM_PROP_TYPES + propulsionType);
+  pTerrainTable += terrainType * NUM_PROP_TYPES + propulsionType;
   pTerrainTable->speedFactor = speedFactor;
 }
 
@@ -2511,7 +2511,7 @@ UDWORD getSpeedFactor(const UDWORD type, const UDWORD propulsionType)
      }*/
   //pTerrainTable += type*numPropulsionTypes + propulsionType;
 
-  pTerrainTable += (type * NUM_PROP_TYPES + propulsionType);
+  pTerrainTable += type * NUM_PROP_TYPES + propulsionType;
 
 #ifdef PSX
 	{
@@ -2847,7 +2847,7 @@ STRING* getNameFromStat(BASE_STATS* pStat)
 #ifdef HASH_NAMES
 	return(strresGetString(NULL,pStat->NameHash));
 #else
-  return (getName(pStat->pName));
+  return getName(pStat->pName);
 #endif
 }
 
@@ -2884,12 +2884,12 @@ BOOL setTechLevel(BASE_STATS* psStats, STRING* pLevel)
   }
 
   //store tech level in the appropriate stat
-  if ((psStats->ref >= REF_BODY_START AND psStats->ref <= (REF_WEAPON_START + REF_RANGE)) OR (psStats->ref >= REF_CONSTRUCT_START
-    AND psStats->ref <= (REF_CONSTRUCT_START + REF_RANGE)))
+  if ((psStats->ref >= REF_BODY_START AND psStats->ref <= REF_WEAPON_START + REF_RANGE) OR (psStats->ref >= REF_CONSTRUCT_START
+    AND psStats->ref <= REF_CONSTRUCT_START + REF_RANGE))
     ((COMP_BASE_STATS*)psStats)->techLevel = techLevel;
-  else if (psStats->ref >= REF_STRUCTURE_START AND psStats->ref <= (REF_STRUCTURE_START + REF_RANGE))
+  else if (psStats->ref >= REF_STRUCTURE_START AND psStats->ref <= REF_STRUCTURE_START + REF_RANGE)
     ((STRUCTURE_STATS*)psStats)->techLevel = techLevel;
-  else if (psStats->ref >= REF_RESEARCH_START AND psStats->ref <= (REF_RESEARCH_START + REF_RANGE))
+  else if (psStats->ref >= REF_RESEARCH_START AND psStats->ref <= REF_RESEARCH_START + REF_RANGE)
     ((RESEARCH*)psStats)->techLevel = techLevel;
   else
   {
@@ -3043,7 +3043,7 @@ BOOL allocateName(STRING** ppStore, STRING* pName)
 
 #else
 	//need to allocate space for the name
-	*ppStore = (STRING *)MALLOC((strlen(pName))+1);
+	*ppStore = (STRING *)malloc(strlen(pName)+1);
 	if (ppStore == NULL)
 	{
 		Fatal("Name - Out of memory");
@@ -3060,22 +3060,22 @@ BOOL allocateName(STRING** ppStore, STRING* pName)
 /*Access functions for the upgradeable stats of a weapon*/
 UDWORD weaponFirePause(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->firePause - (psStats->firePause * asWeaponUpgrade[player][psStats->weaponSubClass].firePause) / 100);
+  return psStats->firePause - psStats->firePause * asWeaponUpgrade[player][psStats->weaponSubClass].firePause / 100;
 }
 
 UDWORD weaponShortHit(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->shortHit + (psStats->shortHit * asWeaponUpgrade[player][psStats->weaponSubClass].shortHit) / 100);
+  return psStats->shortHit + psStats->shortHit * asWeaponUpgrade[player][psStats->weaponSubClass].shortHit / 100;
 }
 
 UDWORD weaponLongHit(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->longHit + (psStats->longHit * asWeaponUpgrade[player][psStats->weaponSubClass].longHit) / 100);
+  return psStats->longHit + psStats->longHit * asWeaponUpgrade[player][psStats->weaponSubClass].longHit / 100;
 }
 
 UDWORD weaponDamage(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->damage + (psStats->damage * asWeaponUpgrade[player][psStats->weaponSubClass].damage) / 100);
+  return psStats->damage + psStats->damage * asWeaponUpgrade[player][psStats->weaponSubClass].damage / 100;
 }
 
 /*	Use this one if everything starts blowing up with suspect area damage
@@ -3092,52 +3092,52 @@ UDWORD	val;
 */
 UDWORD weaponRadDamage(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->radiusDamage + (psStats->radiusDamage * asWeaponUpgrade[player][psStats->weaponSubClass].radiusDamage) / 100);
+  return psStats->radiusDamage + psStats->radiusDamage * asWeaponUpgrade[player][psStats->weaponSubClass].radiusDamage / 100;
 }
 
 UDWORD weaponIncenDamage(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->incenDamage + (psStats->incenDamage * asWeaponUpgrade[player][psStats->weaponSubClass].incenDamage) / 100);
+  return psStats->incenDamage + psStats->incenDamage * asWeaponUpgrade[player][psStats->weaponSubClass].incenDamage / 100;
 }
 
 UDWORD weaponRadiusHit(const WEAPON_STATS* psStats, const UBYTE player)
 {
-  return (psStats->radiusHit + (psStats->radiusHit * asWeaponUpgrade[player][psStats->weaponSubClass].radiusHit) / 100);
+  return psStats->radiusHit + psStats->radiusHit * asWeaponUpgrade[player][psStats->weaponSubClass].radiusHit / 100;
 }
 
 /*Access functions for the upgradeable stats of a sensor*/
 UDWORD sensorPower(const SENSOR_STATS* psStats, const UBYTE player)
 {
-  return (UWORD)(psStats->power + (psStats->power * asSensorUpgrade[player].power) / 100);
+  return (UWORD)(psStats->power + psStats->power * asSensorUpgrade[player].power / 100);
 }
 
 UDWORD sensorRange(const SENSOR_STATS* psStats, const UBYTE player)
 {
-  return (UWORD)(psStats->range + (psStats->range * asSensorUpgrade[player].range) / 100);
+  return (UWORD)(psStats->range + psStats->range * asSensorUpgrade[player].range / 100);
 }
 
 /*Access functions for the upgradeable stats of a ECM*/
 UDWORD ecmPower(const ECM_STATS* psStats, const UBYTE player)
 {
-  return (UWORD)(psStats->power + (psStats->power * asECMUpgrade[player].power) / 100);
+  return (UWORD)(psStats->power + psStats->power * asECMUpgrade[player].power / 100);
 }
 
 /*Access functions for the upgradeable stats of a repair*/
 UDWORD repairPoints(const REPAIR_STATS* psStats, const UBYTE player)
 {
-  return (psStats->repairPoints + (psStats->repairPoints * asRepairUpgrade[player].repairPoints) / 100);
+  return psStats->repairPoints + psStats->repairPoints * asRepairUpgrade[player].repairPoints / 100;
 }
 
 /*Access functions for the upgradeable stats of a constructor*/
 UDWORD constructorPoints(const CONSTRUCT_STATS* psStats, const UBYTE player)
 {
-  return (psStats->constructPoints + (psStats->constructPoints * asConstUpgrade[player].constructPoints) / 100);
+  return psStats->constructPoints + psStats->constructPoints * asConstUpgrade[player].constructPoints / 100;
 }
 
 /*Access functions for the upgradeable stats of a body*/
 UDWORD bodyPower(const BODY_STATS* psStats, const UBYTE player, const UBYTE bodyType)
 {
-  return (psStats->powerOutput + (psStats->powerOutput * asBodyUpgrade[player][bodyType].powerOutput) / 100);
+  return psStats->powerOutput + psStats->powerOutput * asBodyUpgrade[player][bodyType].powerOutput / 100;
 }
 
 UDWORD bodyArmour(const BODY_STATS* psStats, const UBYTE player, const UBYTE bodyType, const WEAPON_CLASS weaponClass)
@@ -3146,13 +3146,13 @@ UDWORD bodyArmour(const BODY_STATS* psStats, const UBYTE player, const UBYTE bod
   {
     case WC_KINETIC:
       //case WC_EXPLOSIVE:
-      return (psStats->armourValue[WC_KINETIC] + (psStats->armourValue[WC_KINETIC] * asBodyUpgrade[player][bodyType].armourValue[
-        WC_KINETIC]) / 100);
+      return psStats->armourValue[WC_KINETIC] + psStats->armourValue[WC_KINETIC] * asBodyUpgrade[player][bodyType].armourValue[
+        WC_KINETIC] / 100;
       break;
     case WC_HEAT:
       //case WC_MISC:
-      return (psStats->armourValue[WC_HEAT] + (psStats->armourValue[WC_HEAT] * asBodyUpgrade[player][bodyType].armourValue[WC_HEAT])
-        / 100);
+      return psStats->armourValue[WC_HEAT] + psStats->armourValue[WC_HEAT] * asBodyUpgrade[player][bodyType].armourValue[WC_HEAT]
+        / 100;
       break;
   }
 
@@ -3262,7 +3262,7 @@ void updateMaxWeaponStats(const UWORD maxValue)
 {
   UDWORD currentMaxValue = getMaxWeaponDamage();
 
-  if (currentMaxValue < (currentMaxValue + maxValue / 100))
+  if (currentMaxValue < currentMaxValue + maxValue / 100)
   {
     currentMaxValue += currentMaxValue * maxValue / 100;
     setMaxWeaponDamage(currentMaxValue);
@@ -3275,14 +3275,14 @@ void updateMaxSensorStats(const UWORD maxRange, const UWORD maxPower)
 {
   UDWORD currentMaxValue = getMaxSensorRange();
 
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxRange / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxRange / 100)
   {
     currentMaxValue += currentMaxValue * maxRange / 100;
     setMaxSensorRange(currentMaxValue);
   }
 
   currentMaxValue = getMaxSensorPower();
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxPower / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxPower / 100)
   {
     currentMaxValue += currentMaxValue * maxPower / 100;
     setMaxSensorPower(currentMaxValue);
@@ -3293,7 +3293,7 @@ void updateMaxRepairStats(const UWORD maxValue)
 {
   UDWORD currentMaxValue = getMaxRepairPoints();
 
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxValue / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxValue / 100)
   {
     currentMaxValue += currentMaxValue * maxValue / 100;
     setMaxRepairPoints(currentMaxValue);
@@ -3304,7 +3304,7 @@ void updateMaxECMStats(const UWORD maxValue)
 {
   UDWORD currentMaxValue = getMaxECMPower();
 
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxValue / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxValue / 100)
   {
     currentMaxValue += currentMaxValue * maxValue / 100;
     setMaxECMPower(currentMaxValue);
@@ -3315,21 +3315,21 @@ void updateMaxBodyStats(const UWORD maxBody, const UWORD maxPower, const UWORD m
 {
   UDWORD currentMaxValue = getMaxBodyPoints();
 
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxBody / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxBody / 100)
   {
     currentMaxValue += currentMaxValue * maxBody / 100;
     setMaxBodyPoints(currentMaxValue);
   }
 
   currentMaxValue = getMaxBodyPower();
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxPower / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxPower / 100)
   {
     currentMaxValue += currentMaxValue * maxPower / 100;
     setMaxBodyPower(currentMaxValue);
   }
 
   currentMaxValue = getMaxBodyArmour();
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxArmour / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxArmour / 100)
   {
     currentMaxValue += currentMaxValue * maxArmour / 100;
     setMaxBodyArmour(currentMaxValue);
@@ -3340,7 +3340,7 @@ void updateMaxConstStats(const UWORD maxValue)
 {
   UDWORD currentMaxValue = getMaxConstPoints();
 
-  if (currentMaxValue < (currentMaxValue + currentMaxValue * maxValue / 100))
+  if (currentMaxValue < currentMaxValue + currentMaxValue * maxValue / 100)
   {
     currentMaxValue += currentMaxValue * maxValue / 100;
     setMaxConstPoints(currentMaxValue);

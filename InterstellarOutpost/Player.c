@@ -76,10 +76,10 @@ typedef struct _player_ai
 
 PLAYER_AI* asPlayerAI;
 
-/* Initialise the player AI system */
-BOOL playerInitialise(void)
+/* Initialize the player AI system */
+BOOL playerInitialize(void)
 {
-  asPlayerAI = (PLAYER_AI*)MALLOC(sizeof(PLAYER_AI) * MAX_PLAYERS);
+  asPlayerAI = (PLAYER_AI*)malloc(sizeof(PLAYER_AI) * MAX_PLAYERS);
   if (!asPlayerAI)
   {
     Fatal("Out of memory");
@@ -93,7 +93,7 @@ BOOL playerInitialise(void)
 void playerReset(void) { memset(asPlayerAI, 0, sizeof(PLAYER_AI) * MAX_PLAYERS); }
 
 /* Shutdown the player AI system */
-void playerShutDown(void) { FREE(asPlayerAI); }
+void playerShutDown(void) { free(asPlayerAI); }
 
 /* Check a group list for dead droids */
 /*static void playerCheckGroup(DROID **ppsDroid)
@@ -125,11 +125,11 @@ void playerUpdate(UDWORD player)
   //	STRUCTURE	*psStruct;
 
 #ifdef _WIN32
-  if ((!bMultiPlayer) && (player == 0))		// this'll have to come out to allow p1 AI
+  if (!bMultiPlayer && player == 0)		// this'll have to come out to allow p1 AI
   {											// currently stops the whole thing crashing. 
     return;
   }
-  if (bMultiPlayer && (isHumanPlayer(player)))
+  if (bMultiPlayer && isHumanPlayer(player))
     return;
 #else
 	if (player == 0) 

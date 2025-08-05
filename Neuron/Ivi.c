@@ -28,7 +28,7 @@ iError _iVERROR;
 //*************************************************************************
 
 #ifdef PSX
-void iV_Initialise(void)
+void iV_Initialize(void)
 {
 #ifdef iV_DEBUG
 
@@ -39,7 +39,7 @@ void iV_Initialise(void)
 	_TEX_INDEX = 0;
 //	_iv_heap_setup();
 
-	iV_DEBUG0("iVi[Initialise] = successful\n");
+	iV_DEBUG0("iVi[Initialize] = successful\n");
 }
 #endif
 
@@ -48,7 +48,7 @@ void iV_Initialise(void)
 void iV_Reset(int bPalReset)
 {
   _TEX_INDEX = 0;
-  iV_ClearFonts();		// Initialise the IVIS font module.
+  iV_ClearFonts();		// Initialize the IVIS font module.
 }
 
 void iV_ShutDown(void)

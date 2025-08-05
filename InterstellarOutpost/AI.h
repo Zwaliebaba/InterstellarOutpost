@@ -27,13 +27,13 @@ extern UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
 /* Check no alliance has formed*/
 extern BOOL aiCheckAlliances(UDWORD s1, UDWORD s2);
 
-/* Initialise the AI system */
-extern BOOL aiInitialise(void);
+/* Initialize the AI system */
+extern BOOL aiInitialize(void);
 
 /* Shutdown the AI system */
 extern BOOL aiShutdown(void);
 
-/* Initialise a droid structure for AI */
+/* Initialize a droid structure for AI */
 extern BOOL aiInitDroid(DROID* psDroid);
 
 /* Do the AI for a droid */

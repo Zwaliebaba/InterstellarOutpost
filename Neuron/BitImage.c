@@ -1,63 +1,30 @@
 #include "pch.h"
+#include "BitImage.h"
+#include "FrameResource.h"
 #include "ivispatch.h"
 #include "pcx.h"
 #include "rendmode.h"
 #include "tex.h"
 
-#ifdef _WIN32
+static BOOL LoadTextureFile(const char* _fileName, iSprite* _pSprite, int* _texPageId);
 
-#ifdef INC_GLIDE
-	#include "tex.h"
-	#include "3dfxText.h"
-	#include "3dfxfunc.h"
-#endif
-
-#else
-
-#include "vpsx.h"
-#include "psxvram.h"
-
-#endif
-
-#include "BitImage.h"
-#include "FrameResource.h"
-
-
-#ifdef _WIN32
-static BOOL LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
-
-#else
-
-static BOOL LoadTextureFile(char *FileName,UWORD *TPageID);
-static UWORD LoadClutFile(UBYTE *FileName,UWORD *ClutIDs);
-
-#endif
-
-UWORD iV_GetImageWidth(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
-#else
-	return PSXToWidth(ImageFile->ImageDefs[ID].Width);	// /2;
-#endif
 }
 
-UWORD iV_GetImageHeight(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageHeight(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
-#else
-	return PSXToHeight(ImageFile->ImageDefs[ID].Height);	// /2;
-#endif
 }
 
 // Get image width with no coordinate conversion.
 //
 UWORD iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
 }
 
@@ -65,48 +32,32 @@ UWORD iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, const UWORD ID)
 //
 UWORD iV_GetImageHeightNoCC(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
 }
 
-SWORD iV_GetImageXOffset(IMAGEFILE* ImageFile, UWORD ID)
+SWORD iV_GetImageXOffset(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].XOffset;
-#else
-	return PSXToX(ImageFile->ImageDefs[ID].XOffset);	// /2;
-#endif
 }
 
-SWORD iV_GetImageYOffset(IMAGEFILE* ImageFile, UWORD ID)
+SWORD iV_GetImageYOffset(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].YOffset;
-#else
-	return PSXToY(ImageFile->ImageDefs[ID].YOffset);	// /2;
-#endif
 }
 
-UWORD iV_GetImageCenterX(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageCenterX(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width / 2;
-#else
-	return PSXToX(ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width/2);	// /2;
-#endif
 }
 
-UWORD iV_GetImageCenterY(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageCenterY(const IMAGEFILE* ImageFile, const UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
-#ifdef _WIN32
+  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height / 2;
-#else
-	return PSXToY(ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height/2);	// /2;
-#endif
 }
 
 IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
@@ -118,26 +69,17 @@ IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
   IMAGEHEADER* Header = (IMAGEHEADER*)Ptr;
   Ptr += sizeof(IMAGEHEADER);
 
-  IMAGEFILE* ImageFile = MALLOC(sizeof(IMAGEFILE));
+  IMAGEFILE* ImageFile = malloc(sizeof(IMAGEFILE));
   if (ImageFile == NULL)
-  {
     Fatal("Out of memory");
-    return NULL;
-  }
 
-  ImageFile->TexturePages = MALLOC(sizeof(iSprite) * Header->NumTPages);
+  ImageFile->TexturePages = malloc(sizeof(iSprite) * Header->NumTPages);
   if (ImageFile->TexturePages == NULL)
-  {
     Fatal("Out of memory");
-    return NULL;
-  }
 
-  ImageFile->ImageDefs = MALLOC(sizeof(IMAGEDEF) * Header->NumImages);
+  ImageFile->ImageDefs = malloc(sizeof(IMAGEDEF) * Header->NumImages);
   if (ImageFile->ImageDefs == NULL)
-  {
     Fatal("Out of memory");
-    return NULL;
-  }
 
   ImageFile->Header = *Header;
 
@@ -150,10 +92,7 @@ IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
   {
     ImageFile->ImageDefs[i] = *ImageDef;
     if ((ImageDef->Width <= 0) || (ImageDef->Height <= 0))
-    {
       Fatal("Illegal image size");
-      return NULL;
-    }
     ImageDef++;
   }
 
@@ -162,51 +101,42 @@ IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
 
 void iV_FreeImageFile(IMAGEFILE* ImageFile)
 {
-  FREE(ImageFile->TexturePages);
-  FREE(ImageFile->ImageDefs);
-  FREE(ImageFile);
+  free(ImageFile->TexturePages);
+  free(ImageFile->ImageDefs);
+  free(ImageFile);
 }
 
-static BOOL LoadTextureFile(char* FileName, iSprite* pSprite, int* texPageID)
+static BOOL LoadTextureFile(const char* _fileName, iSprite* _pSprite, int* _texPageId)
 {
-  //	iPalette pal;
+  DebugTrace("ltf) %s\n", _fileName);
 
-  DebugTrace("ltf) %s\n", FileName);
-
-  if (!resPresent("IMGPAGE", FileName))
+  if (!resPresent("IMGPAGE", _fileName))
   {
-    if (!iV_PCXLoad(FileName, pSprite,NULL))
-    {
-      Fatal("Unable to load texture file : %s", FileName);
-      return FALSE;
-    }
+    if (!iV_PCXLoad(_fileName, _pSprite,NULL))
+      Fatal("Unable to load texture file : %s", _fileName);
   }
   else
-    *pSprite = *(iSprite*)resGetData("IMGPAGE", FileName);
+    *_pSprite = *(iSprite*)resGetData("IMGPAGE", _fileName);
 
   /* Back to beginning */
   SDWORD i = 0;
   /* Have we already loaded this one then? */
   while (i < _TEX_INDEX)
   {
-    if (_stricmp(FileName, _TEX_PAGE[i].name) == 0)
+    if (_stricmp(_fileName, _TEX_PAGE[i].name) == 0)
     {
       /* Send back 3dfx texpage number if we're on 3dfx - they're NOT the same */
       if (rendSurface.usr == REND_GLIDE_3DFX)
       {
-        *texPageID = (_TEX_PAGE[i].textPage3dfx);
+        *_texPageId = (_TEX_PAGE[i].textPage3dfx);
         return TRUE;
       }
       /* Otherwise send back the software one */
-      *texPageID = i;
+      *_texPageId = i;
       return TRUE;
     }
     i++;
   }
-#ifdef PIETOOL
-	*texPageID=NULL;
-#else
-  *texPageID = pie_AddBMPtoTexPages(pSprite, FileName, 1, TRUE, TRUE);
-#endif
+  *_texPageId = pie_AddBMPtoTexPages(_pSprite, _fileName, 1, TRUE, TRUE);
   return TRUE;
 }

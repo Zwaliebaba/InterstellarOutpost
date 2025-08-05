@@ -11,9 +11,6 @@
 #include <ddraw.h>
 #include <dsound.h>
 
-/*
- *	Global Definitions
- */
 
 typedef enum _video_mode
 {

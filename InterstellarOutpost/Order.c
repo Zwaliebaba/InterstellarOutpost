@@ -93,7 +93,7 @@ void orderCheckGuardPosition(DROID* psDroid, const SDWORD range)
   {
     //if ((psDroid->droidType != DROID_REPAIR) && // repair droids always follow behind - don't want them jumping into the line of fire
     // repair droids always follow behind - don't want them jumping into the line of fire
-    if ((!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget->type == OBJ_DROID
+    if (!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) && psDroid->psTarget->type == OBJ_DROID
       && orderStateLoc((DROID*)psDroid->psTarget, DORDER_MOVE, &x, &y))
     {
       // got a moving droid - check against where the unit is going
@@ -112,7 +112,7 @@ void orderCheckGuardPosition(DROID* psDroid, const SDWORD range)
   if (xdiff * xdiff + ydiff * ydiff > range * range)
   {
     turnOffMultiMsg(TRUE);
-    if ((psDroid->sMove.Status != MOVEINACTIVE) && ((psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_MOVEFIRE)))
+    if (psDroid->sMove.Status != MOVEINACTIVE && (psDroid->action == DACTION_MOVE || psDroid->action == DACTION_MOVEFIRE))
     {
       xdiff = psDroid->sMove.DestinationX - (SDWORD)psDroid->orderX;
       ydiff = psDroid->sMove.DestinationY - (SDWORD)psDroid->orderY;
@@ -140,7 +140,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, const DROID* psTarget)
     psTarget = NULL;
 
   // if guarding a unit - always check that first
-  if (orderStateObj(psDroid, DORDER_GUARD, (BASE_OBJECT**)&psCurr) && (psCurr != NULL) && (psCurr->type == OBJ_DROID) &&
+  if (orderStateObj(psDroid, DORDER_GUARD, (BASE_OBJECT**)&psCurr) && psCurr != NULL && psCurr->type == OBJ_DROID &&
     droidIsDamaged(psCurr))
     return (BASE_OBJECT*)psCurr;
 
@@ -149,7 +149,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, const DROID* psTarget)
   //sensorDist = (sRange * sRange);
   //back to the define!
   //	sensorDist = REPAIR_DIST * REPAIR_DIST;
-  if ((psTarget != NULL) && (psTarget->type == OBJ_DROID) && (psTarget->player == psDroid->player))
+  if (psTarget != NULL && psTarget->type == OBJ_DROID && psTarget->player == psDroid->player)
     psCurr = psTarget->psNext;
   else
     psCurr = apsDroidLists[psDroid->player];
@@ -161,7 +161,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, const DROID* psTarget)
       //check for within range
       SDWORD xdiff = (SDWORD)psDroid->x - (SDWORD)psCurr->x;
       SDWORD ydiff = (SDWORD)psDroid->y - (SDWORD)psCurr->y;
-      if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
+      if (xdiff * xdiff + ydiff * ydiff < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
     }
   }
@@ -181,7 +181,7 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, const STRUCTURE* psTarget)
   if (psTarget != NULL && psTarget->died)
     psTarget = NULL;
 
-  if ((psTarget != NULL) && (psTarget->type == OBJ_STRUCTURE) && (psTarget->player == psDroid->player))
+  if (psTarget != NULL && psTarget->type == OBJ_STRUCTURE && psTarget->player == psDroid->player)
     psCurr = psTarget->psNext;
   else
     psCurr = apsStructLists[psDroid->player];
@@ -194,7 +194,7 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, const STRUCTURE* psTarget)
       SDWORD xdiff = (SDWORD)psDroid->x - (SDWORD)psCurr->x;
       SDWORD ydiff = (SDWORD)psDroid->y - (SDWORD)psCurr->y;
       //check for repair distance and not construct_dist - this allows for structures being up to 3 tiles across
-      if ((xdiff * xdiff) + (ydiff * ydiff) < REPAIR_MAXDIST * REPAIR_MAXDIST)
+      if (xdiff * xdiff + ydiff * ydiff < REPAIR_MAXDIST * REPAIR_MAXDIST)
         return (BASE_OBJECT*)psCurr;
     }
   }
@@ -236,8 +236,8 @@ void orderUpdateDroid(DROID* psDroid)
         break;
       }
       // if you are in a command group, default to guarding the commander
-      if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup != NULL && psDroid->psGroup->type == GT_COMMAND && (psDroid->
-        psTarStats != (BASE_STATS*)structGetDemolishStat()))  // stop the constructor auto repairing when it is about to demolish
+      if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup != NULL && psDroid->psGroup->type == GT_COMMAND && psDroid->
+        psTarStats != (BASE_STATS*)structGetDemolishStat())  // stop the constructor auto repairing when it is about to demolish
         orderDroidObj(psDroid, DORDER_GUARD, (BASE_OBJECT*)psDroid->psGroup->psCommander);
       else if (psDroid->droidType == DROID_TRANSPORTER)
       {
@@ -254,7 +254,7 @@ void orderUpdateDroid(DROID* psDroid)
       }
       // default to guarding if the correct secondary order is set
       // only do this for the human player in single player mode
-      else if ((psDroid->player == selectedPlayer) && (psDroid->psTarStats != (BASE_STATS*)structGetDemolishStat())
+      else if (psDroid->player == selectedPlayer && psDroid->psTarStats != (BASE_STATS*)structGetDemolishStat()
         && // stop the constructor auto repairing when it is about to demolish
         secondaryGetState(psDroid, DSO_HALTTYPE, &state) && !vtolDroid(psDroid))
       {
@@ -289,7 +289,7 @@ void orderUpdateDroid(DROID* psDroid)
       //constructor droids default to repairing structures within a given range
       //else if ((psDroid->droidType == DROID_CONSTRUCT) &&
       else if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && !
-        orderState(psDroid, DORDER_GUARD) && (psDroid->psTarStats != (BASE_STATS*)structGetDemolishStat()))
+        orderState(psDroid, DORDER_GUARD) && psDroid->psTarStats != (BASE_STATS*)structGetDemolishStat())
       {
         psObj = checkForDamagedStruct(psDroid,NULL);
         if (psObj)
@@ -350,7 +350,7 @@ void orderUpdateDroid(DROID* psDroid)
       }
       break;
     case DORDER_TRANSPORTIN:
-      if ((psDroid->action == DACTION_NONE) && (psDroid->sMove.Status == MOVEINACTIVE))
+      if (psDroid->action == DACTION_NONE && psDroid->sMove.Status == MOVEINACTIVE)
       {
         /* clear order */
         psDroid->order = DORDER_NONE;
@@ -411,8 +411,8 @@ void orderUpdateDroid(DROID* psDroid)
           psDroid->order = DORDER_SCOUT;
         actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
       }
-      else if ((((psDroid->action != DACTION_ATTACK) && (psDroid->action != DACTION_MOVETOATTACK) && (psDroid->action !=
-        DACTION_ROTATETOATTACK)) || (psDroid->psActionTarget != psDroid->psTarget)) && actionInRange(psDroid, psDroid->psTarget))
+      else if (((psDroid->action != DACTION_ATTACK && psDroid->action != DACTION_MOVETOATTACK && psDroid->action !=
+        DACTION_ROTATETOATTACK) || psDroid->psActionTarget != psDroid->psTarget) && actionInRange(psDroid, psDroid->psTarget))
         actionDroidObj(psDroid, DACTION_ATTACK, psDroid->psTarget);
       else if (psDroid->action == DACTION_NONE)
       {
@@ -424,7 +424,7 @@ void orderUpdateDroid(DROID* psDroid)
     case DORDER_SCOUT:
     case DORDER_PATROL:
       // if there is an enemy around, attack it
-      if ((psDroid->action == DACTION_MOVE) && (secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state == DSS_ALEV_ALWAYS))
+      if (psDroid->action == DACTION_MOVE && secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && state == DSS_ALEV_ALWAYS
         && aiNearestTarget(psDroid, &psObj))
       {
         switch (psDroid->droidType)
@@ -467,8 +467,8 @@ void orderUpdateDroid(DROID* psDroid)
         else
           actionDroidLoc(psDroid, DACTION_MOVE, psDroid->orderX, psDroid->orderY);
       }
-      else if ((psDroid->action == DACTION_ATTACK) || (psDroid->action == DACTION_MOVETOATTACK) || (psDroid->action ==
-        DACTION_ROTATETOATTACK) || (psDroid->action == DACTION_OBSERVE) || (psDroid->action == DACTION_MOVETOOBSERVE))
+      else if (psDroid->action == DACTION_ATTACK || psDroid->action == DACTION_MOVETOATTACK || psDroid->action ==
+        DACTION_ROTATETOATTACK || psDroid->action == DACTION_OBSERVE || psDroid->action == DACTION_MOVETOOBSERVE)
       {
         // attacking something - see if the droid has gone too far
         xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->actionX;
@@ -503,7 +503,7 @@ void orderUpdateDroid(DROID* psDroid)
           }*/
       break;
     case DORDER_REARM:
-      if ((psDroid->psTarget == NULL) || (psDroid->psActionTarget == NULL))
+      if (psDroid->psTarget == NULL || psDroid->psActionTarget == NULL)
       {
         // arm pad destroyed find another
         psDroid->order = DORDER_NONE;
@@ -514,7 +514,7 @@ void orderUpdateDroid(DROID* psDroid)
       break;
     case DORDER_ATTACK:
     case DORDER_ATTACKTARGET:
-      if ((psDroid->psTarget == NULL))// ||
+      if (psDroid->psTarget == NULL)// ||
       //			(secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state) && (state != DSS_ALEV_ALWAYS)))
       {
         // if vtol then return to rearm pad as long as there are no other
@@ -533,27 +533,27 @@ void orderUpdateDroid(DROID* psDroid)
           actionDroid(psDroid, DACTION_NONE);
         }
       }
-      else if (((psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_MOVEFIRE)) &&
+      else if ((psDroid->action == DACTION_MOVE || psDroid->action == DACTION_MOVEFIRE) &&
         actionVisibleTarget(psDroid, psDroid->psTarget) && !vtolDroid(psDroid))
       {
         // moved near enough to attack change to attack action
         actionDroidObj(psDroid, DACTION_ATTACK, psDroid->psTarget);
       }
-      else if ((psDroid->action == DACTION_MOVETOATTACK) && !vtolDroid(psDroid) && !actionVisibleTarget(psDroid, psDroid->psTarget))
+      else if (psDroid->action == DACTION_MOVETOATTACK && !vtolDroid(psDroid) && !actionVisibleTarget(psDroid, psDroid->psTarget))
       {
         // lost sight of the target while chasing it - change to a move action so
         // that the unit will fire on other things while moving
         actionDroidLoc(psDroid, DACTION_MOVE, psDroid->psTarget->x, psDroid->psTarget->y);
       }
-      else if (!vtolDroid(psDroid) && (psDroid->psTarget == psDroid->psActionTarget) && actionInRange(psDroid, psDroid->psTarget) &&
-        visGetBlockingWall((BASE_OBJECT*)psDroid, psDroid->psTarget, &psWall) && (psWall->player != psDroid->player))
+      else if (!vtolDroid(psDroid) && psDroid->psTarget == psDroid->psActionTarget && actionInRange(psDroid, psDroid->psTarget) &&
+        visGetBlockingWall((BASE_OBJECT*)psDroid, psDroid->psTarget, &psWall) && psWall->player != psDroid->player)
       {
         // there is a wall in the way - attack that
         actionDroidObj(psDroid, DACTION_ATTACK, (BASE_OBJECT*)psWall);
       }
-      else if ((psDroid->action == DACTION_NONE) || (psDroid->action == DACTION_CLEARREARMPAD))
+      else if (psDroid->action == DACTION_NONE || psDroid->action == DACTION_CLEARREARMPAD)
       {
-        if ((psDroid->order == DORDER_ATTACKTARGET) && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD)
+        if (psDroid->order == DORDER_ATTACKTARGET && secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD
           && !actionInRange(psDroid, psDroid->psTarget))
         {
           // on hold orders give up
@@ -590,7 +590,7 @@ void orderUpdateDroid(DROID* psDroid)
         }
 
         // Wait for the action to finish then assign to Transporter (if not already flying)
-        if ((psDroid->psTarget == NULL) ||
+        if (psDroid->psTarget == NULL ||
           //(((DROID *)psDroid->psTarget)->order != DORDER_NONE AND
           //(((DROID *)psDroid->psTarget)->order != DORDER_GUARD)))
           transporterFlying((DROID*)psDroid->psTarget))
@@ -598,8 +598,8 @@ void orderUpdateDroid(DROID* psDroid)
           psDroid->order = DORDER_NONE;
           actionDroid(psDroid, DACTION_NONE);
         }
-        else if ((abs((SDWORD)psDroid->x - (SDWORD)psDroid->psTarget->x) < TILE_UNITS) && (abs(
-          (SDWORD)psDroid->y - (SDWORD)psDroid->psTarget->y) < TILE_UNITS))
+        else if (abs((SDWORD)psDroid->x - (SDWORD)psDroid->psTarget->x) < TILE_UNITS && abs(
+          (SDWORD)psDroid->y - (SDWORD)psDroid->psTarget->y) < TILE_UNITS)
         {
           //if in multiPlayer, only want to process if this player's droid
           if (!bMultiPlayer OR psDroid->player == selectedPlayer)
@@ -648,8 +648,8 @@ void orderUpdateDroid(DROID* psDroid)
       }
       break;
     case DORDER_LEAVEMAP:
-      if ((psDroid->x < TILE_UNITS * 2) || (psDroid->x > (mapWidth - 2) * TILE_UNITS) || (psDroid->y < TILE_UNITS * 2) || (psDroid->
-        y > (mapHeight - 2) * TILE_UNITS) || (psDroid->action == DACTION_NONE))
+      if (psDroid->x < TILE_UNITS * 2 || psDroid->x > (mapWidth - 2) * TILE_UNITS || psDroid->y < TILE_UNITS * 2 || psDroid->
+        y > (mapHeight - 2) * TILE_UNITS || psDroid->action == DACTION_NONE)
       {
         psDroid->order = DORDER_NONE;
         psScrCBVtolOffMap = psDroid;
@@ -667,13 +667,11 @@ void orderUpdateDroid(DROID* psDroid)
       {
         /* get repair facility pointer */
         STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
-        ASSERT_TEXT(PTRVALID(psStruct, sizeof(STRUCTURE)), "orderUpdateUnit: invalid structure pointer");
-        REPAIR_FACILITY* psRepairFac = (REPAIR_FACILITY*)psStruct->pFunctionality;
-        ASSERT_TEXT(PTRVALID(psRepairFac, sizeof(REPAIR_FACILITY)), "orderUpdateUnit: invalid repair facility pointer");
-
+                REPAIR_FACILITY* psRepairFac = (REPAIR_FACILITY*)psStruct->pFunctionality;
+        
         xdiff = (SDWORD)psDroid->x - (SDWORD)psDroid->psTarget->x;
         ydiff = (SDWORD)psDroid->y - (SDWORD)psDroid->psTarget->y;
-        if (xdiff * xdiff + ydiff * ydiff < (TILE_UNITS * 8) * (TILE_UNITS * 8))
+        if (xdiff * xdiff + ydiff * ydiff < TILE_UNITS * 8 * (TILE_UNITS * 8))
         {
           /* action droid to wait */
           actionDroid(psDroid, DACTION_WAITFORREPAIR);
@@ -684,8 +682,8 @@ void orderUpdateDroid(DROID* psDroid)
           actionDroidLoc(psDroid, DACTION_MOVE, psDroid->psTarget->x, psDroid->psTarget->y);
         }
       }
-      else if (psDroid->order == DORDER_RTR && (psDroid->action == DACTION_MOVE || psDroid->action == DACTION_MOVEFIRE) && ((psDroid
-        ->id % 50) == (frameGetFrameNumber() % 50)))
+      else if (psDroid->order == DORDER_RTR && (psDroid->action == DACTION_MOVE || psDroid->action == DACTION_MOVEFIRE) && psDroid
+        ->id % 50 == frameGetFrameNumber() % 50)
       {
         // see if there is a repair facility nearer than the one currently selected
         orderDroid(psDroid, DORDER_RTR);
@@ -771,7 +769,7 @@ void orderUpdateDroid(DROID* psDroid)
         {
           DROID* psSpotter = (DROID*)psDroid->psTarget;
           //				orderStateObj((DROID *)psDroid->psTarget, DORDER_OBSERVE, &psFireTarget);
-          if ((psSpotter->action == DACTION_OBSERVE) || (psSpotter->droidType == DROID_COMMAND && psSpotter->action ==
+          if (psSpotter->action == DACTION_OBSERVE || (psSpotter->droidType == DROID_COMMAND && psSpotter->action ==
             DACTION_ATTACK))
             psFireTarget = ((DROID*)psDroid->psTarget)->psActionTarget;
         }
@@ -783,8 +781,7 @@ void orderUpdateDroid(DROID* psDroid)
           BOOL bAttack = FALSE;
           if (vtolDroid(psDroid))
           {
-            if (!vtolEmpty(psDroid) && ((psDroid->action == DACTION_MOVETOREARM) || (psDroid->action == DACTION_WAITFORREARM)) && (
-              psDroid->sMove.Status != MOVEINACTIVE))
+            if (!vtolEmpty(psDroid) && (psDroid->action == DACTION_MOVETOREARM || psDroid->action == DACTION_WAITFORREARM) && psDroid->sMove.Status != MOVEINACTIVE)
             {
               // catch vtols that were attacking another target which was destroyed
               // get them to attack the new target rather than returning to rearm
@@ -803,9 +800,9 @@ void orderUpdateDroid(DROID* psDroid)
             actionDroidObj(psDroid, DACTION_ATTACK, psFireTarget);
           }
         }
-        else if (vtolDroid(psDroid) && (psDroid->action != DACTION_NONE) && (psDroid->action != DACTION_FIRESUPPORT))
+        else if (vtolDroid(psDroid) && psDroid->action != DACTION_NONE && psDroid->action != DACTION_FIRESUPPORT)
           moveToRearm(psDroid);
-        else if ((psDroid->action != DACTION_FIRESUPPORT) && (psDroid->action != DACTION_FIRESUPPORT_RETREAT))
+        else if (psDroid->action != DACTION_FIRESUPPORT && psDroid->action != DACTION_FIRESUPPORT_RETREAT)
           actionDroidObj(psDroid, DACTION_FIRESUPPORT, psDroid->psTarget);
       }
       break;
@@ -847,12 +844,12 @@ void orderUpdateDroid(DROID* psDroid)
         // started a queued order - quit
         break;
       }
-      if ((psDroid->action == DACTION_NONE) || (psDroid->action == DACTION_MOVE) || (psDroid->action == DACTION_MOVEFIRE))
+      if (psDroid->action == DACTION_NONE || psDroid->action == DACTION_MOVE || psDroid->action == DACTION_MOVEFIRE)
       {
         // not doing anything, make sure the droid is close enough
         // to the thing it is defending
         //if ((psDroid->droidType != DROID_REPAIR) &&
-        if ((!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR)) && psDroid->psTarget != NULL &&
+        if (!(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) && psDroid->psTarget != NULL &&
           psDroid->psTarget->type == OBJ_DROID && ((DROID*)psDroid->psTarget)->droidType == DROID_COMMAND)
         {
           // guarding a commander, allow more space
@@ -903,9 +900,9 @@ void orderUpdateDroid(DROID* psDroid)
     }
 
       // get units in a command group to attack the commanders target
-      if ((psDroid->droidType != DROID_COMMAND) && psDroid->psGroup && (psDroid->psGroup->type == GT_COMMAND))
+      if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup && psDroid->psGroup->type == GT_COMMAND)
       {
-        if ((psDroid->psGroup->psCommander->action == DACTION_ATTACK) && (psDroid->psGroup->psCommander->psActionTarget != NULL))
+        if (psDroid->psGroup->psCommander->action == DACTION_ATTACK && psDroid->psGroup->psCommander->psActionTarget != NULL)
         {
           psObj = psDroid->psGroup->psCommander->psActionTarget;
           if (psDroid->action == DACTION_ATTACK || psDroid->action == DACTION_MOVETOATTACK)
@@ -918,14 +915,14 @@ void orderUpdateDroid(DROID* psDroid)
         }
 
         // make sure units in a command group are actually guarding the commander
-        if (!orderStateObj(psDroid, DORDER_GUARD, &psObj) || (psObj != (BASE_OBJECT*)psDroid->psGroup->psCommander))
+        if (!orderStateObj(psDroid, DORDER_GUARD, &psObj) || psObj != (BASE_OBJECT*)psDroid->psGroup->psCommander)
           orderDroidObj(psDroid, DORDER_GUARD, (BASE_OBJECT*)psDroid->psGroup->psCommander);
       }
 
       //repair droids default to repairing droids within a given range
       psObj = NULL;
       if ((psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR) &&
-        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD))
+        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state != DSS_HALT_HOLD)
       {
         if (psDroid->action == DACTION_NONE)
           psObj = checkForRepairRange(psDroid,NULL);
@@ -937,7 +934,7 @@ void orderUpdateDroid(DROID* psDroid)
       //construct droids default to repairing structures within a given range
       psObj = NULL;
       if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) &&
-        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD))
+        secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state != DSS_HALT_HOLD)
       {
         if (psDroid->action == DACTION_NONE)
           psObj = checkForDamagedStruct(psDroid,NULL);
@@ -952,7 +949,7 @@ void orderUpdateDroid(DROID* psDroid)
   }
 
   // catch any vtol that is rearming but has finished his order
-  if ((psDroid->order == DORDER_NONE) && vtolRearming(psDroid))
+  if (psDroid->order == DORDER_NONE && vtolRearming(psDroid))
   {
     //		DebugTrace("VTOL %d: reseting to rearm order\n", psDroid->id));
     psDroid->order = DORDER_REARM;
@@ -969,8 +966,7 @@ void orderCmdGroupBase(const DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
   DROID *psCurr, *psChosen;
   SDWORD xdiff, ydiff, currdist, mindist;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "cmdUnitOrderGroupBase: invalid unit group");
-
+  
 #ifdef _WIN32
   if (bMultiPlayer && SendCmdGroup(psGroup, psData->x, psData->y, psData->psObj))
   {	// turn off multiplay messages,since we've send a group one instead.
@@ -1023,8 +1019,7 @@ void orderCheckFireSupportPos(DROID* psSensor, const DROID_ORDER_DATA* psOrder)
   SDWORD fsx = fsy = fsnum = 0;
   for (psCurr = apsDroidLists[psSensor->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && (psTarget == (BASE_OBJECT*)psSensor) && (
-      secondaryGetState(psCurr, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD)))
+    if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && psTarget == (BASE_OBJECT*)psSensor && secondaryGetState(psCurr, DSO_HALTTYPE, &state) && state != DSS_HALT_HOLD)
     {
       // got a unit doing fire support
       fsnum += 1;
@@ -1043,7 +1038,7 @@ void orderCheckFireSupportPos(DROID* psSensor, const DROID_ORDER_DATA* psOrder)
     // don't do it if too near to the firesupport units
     xdiff = fsx - (SDWORD)psSensor->x;
     ydiff = fsy - (SDWORD)psSensor->y;
-    if (xdiff * xdiff + ydiff * ydiff < (TILE_UNITS * 5) * (TILE_UNITS * 5))
+    if (xdiff * xdiff + ydiff * ydiff < TILE_UNITS * 5 * (TILE_UNITS * 5))
       goto done;
 
     sensorVX = (SDWORD)psOrder->x - (SDWORD)psSensor->x;
@@ -1062,7 +1057,7 @@ void orderCheckFireSupportPos(DROID* psSensor, const DROID_ORDER_DATA* psOrder)
     if (adiff < 0)
       adiff += (FRACT)(PI * 2);
     if (adiff > PI)
-      adiff -= (FRACT)(PI);
+      adiff -= (FRACT)PI;
 
     // if the angle between the firesupport units and the sensor move is bigger
     // than 45 degrees don't retreat
@@ -1078,8 +1073,7 @@ done:
   // now move the firesupport units
   for (psCurr = apsDroidLists[psSensor->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && (psTarget == (BASE_OBJECT*)psSensor) && (
-      secondaryGetState(psCurr, DSO_HALTTYPE, &state) && (state != DSS_HALT_HOLD)))
+    if (!vtolDroid(psCurr) && orderStateObj(psCurr, DORDER_FIRESUPPORT, &psTarget) && psTarget == (BASE_OBJECT*)psSensor && secondaryGetState(psCurr, DSO_HALTTYPE, &state) && state != DSS_HALT_HOLD)
     {
       if (bRetreat)
         actionDroidLoc(psCurr, DACTION_FIRESUPPORT_RETREAT, psOrder->x, psOrder->y);
@@ -1106,15 +1100,13 @@ static void orderPlayFireSupportAudio(BASE_OBJECT* psObj)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      ASSERT_TEXT(PTRVALID(psObj, sizeof(DROID)), "orderPlayFireSupportAudio: invalid droid pointer");
-      if (psDroid->droidType == DROID_COMMAND)
+            if (psDroid->droidType == DROID_COMMAND)
         iAudioID = ID_SOUND_ASSIGNED_TO_COMMANDER;
       else if (psDroid->droidType == DROID_SENSOR)
         iAudioID = ID_SOUND_ASSIGNED_TO_SENSOR;
       break;
 
-    case OBJ_STRUCTURE: ASSERT_TEXT(PTRVALID(psObj, sizeof(STRUCTURE)), "orderPlayFireSupportAudio: invalid structure pointer");
-      psStruct = (STRUCTURE*)psObj;
+    case OBJ_STRUCTURE:       psStruct = (STRUCTURE*)psObj;
       //check for non-CB first
       if (structStandardSensor(psStruct) || structVTOLSensor(psStruct))
         iAudioID = ID_SOUND_ASSIGNED_TO_SENSOR;
@@ -1183,9 +1175,9 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     psOrder->order = DORDER_NONE;
 
   // if this is a command droid - all it's units do the same thing
-  if ((psDroid->droidType == DROID_COMMAND) && (psDroid->psGroup != NULL) && (psDroid->psGroup->type == GT_COMMAND) && (psOrder->
-      order != DORDER_GUARD) &&  //(psOrder->psObj == NULL)) &&
-    (psOrder->order != DORDER_RTR) && (psOrder->order != DORDER_RECYCLE) && (psOrder->order != DORDER_MOVE))
+  if (psDroid->droidType == DROID_COMMAND && psDroid->psGroup != NULL && psDroid->psGroup->type == GT_COMMAND && psOrder->
+    order != DORDER_GUARD &&  //(psOrder->psObj == NULL)) &&
+    psOrder->order != DORDER_RTR && psOrder->order != DORDER_RECYCLE && psOrder->order != DORDER_MOVE)
   {
     if (psOrder->order == DORDER_ATTACK)
     {
@@ -1200,7 +1192,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 
     // the commander doesn't have to pick up artifacts, one
     // of his units will do it for him (if there are any in his group).
-    if ((psOrder->order == DORDER_RECOVER) && (psDroid->psGroup->psList != NULL))
+    if (psOrder->order == DORDER_RECOVER && psDroid->psGroup->psList != NULL)
       psOrder->order = DORDER_NONE;
   }
 
@@ -1284,7 +1276,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     case DORDER_ATTACKTARGET:
       // If there arn't any weapons stop
       //if (psDroid->numWeaps == 0)
-      if ((psDroid->asWeaps[0].nStat == 0) || (psDroid->droidType == DROID_TRANSPORTER))
+      if (psDroid->asWeaps[0].nStat == 0 || psDroid->droidType == DROID_TRANSPORTER)
         break;
       //check if vtol there is ammo
       /*if (vtolEmpty(psDroid))
@@ -1299,7 +1291,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
             // through a sensor droid - see DORDER_FIRESUPPORT
             break;
           }*/
-      if ((psDroid->order == DORDER_GUARD) && (psOrder->order == DORDER_ATTACKTARGET))
+      if (psDroid->order == DORDER_GUARD && psOrder->order == DORDER_ATTACKTARGET)
       {
         // attacking something while guarding, don't change the order
         actionDroidObj(psDroid, DACTION_ATTACK, psOrder->psObj);
@@ -1314,8 +1306,8 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         //			psDroid->order = DORDER_ATTACK;
         psDroid->order = psOrder->order;
 
-        if (vtolDroid(psDroid) || actionInsideMinRange(psDroid, psDroid->psTarget) || ((psOrder->order == DORDER_ATTACKTARGET) &&
-          secondaryGetState(psDroid, DSO_HALTTYPE, &state) && (state == DSS_HALT_HOLD)))
+        if (vtolDroid(psDroid) || actionInsideMinRange(psDroid, psDroid->psTarget) || (psOrder->order == DORDER_ATTACKTARGET &&
+          secondaryGetState(psDroid, DSO_HALTTYPE, &state) && state == DSS_HALT_HOLD))
           actionDroidObj(psDroid, DACTION_ATTACK, psDroid->psTarget);
         else
           actionDroidLoc(psDroid, DACTION_MOVE, psOrder->psObj->x, psOrder->psObj->y);
@@ -1326,8 +1318,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
       //if (psDroid->droidType != DROID_CONSTRUCT)
       if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
         break;
-      ASSERT_TEXT(PTRVALID(psOrder->psStats, sizeof(STRUCTURE_STATS)), "orderUnitBase: invalid structure stats pointer");
-#if 0
+      #if 0
 		// quick hack to get the droid to choose the location itself
 		psRepairFac = NULL;
 		iRepairFacDistSq = 0;
@@ -1393,8 +1384,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
       //if (psDroid->droidType != DROID_CONSTRUCT)
       if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
         break;
-      ASSERT_TEXT(PTRVALID(psOrder->psStats, sizeof(STRUCTURE_STATS)), "orderUnitBase: invalid structure stats pointer");
-      //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
+            //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
       //		if (getDroidDestination(psOrder->psStats,
       //								psOrder->x,psOrder->y, &actionX,&actionY))
       {
@@ -1484,7 +1474,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     case DORDER_RUNBURN:
     case DORDER_RUN:
       psDroid->order = psOrder->order;
-      if ((psOrder->order == DORDER_RUN) && ((psOrder->x != 0) || (psOrder->y != 0)))
+      if (psOrder->order == DORDER_RUN && (psOrder->x != 0 || psOrder->y != 0))
       {
         psDroid->orderX = psOrder->x;
         psDroid->orderY = psOrder->y;
@@ -1532,7 +1522,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
           droidY = psStruct->y;
           //find a place to land for vtols
           //And Transporters in a multiPlay game
-          if (vtolDroid(psDroid) OR ((game.maxPlayers > 0) AND (psDroid->droidType == DROID_TRANSPORTER)))
+          if (vtolDroid(psDroid) OR (game.maxPlayers > 0 AND psDroid->droidType == DROID_TRANSPORTER))
             actionVTOLLandingPos(psDroid, &droidX, &droidY);
           actionDroidLoc(psDroid, DACTION_MOVE, droidX, droidY);
           break;
@@ -1576,8 +1566,8 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         iRepairFacDistSq = 0;
         for (psStruct = apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
         {
-          if ((psStruct->pStructureType->type == REF_REPAIR_FACILITY) || ((psStruct->pStructureType->type == REF_HQ) && (psRepairFac
-            == NULL)))
+          if (psStruct->pStructureType->type == REF_REPAIR_FACILITY || (psStruct->pStructureType->type == REF_HQ && psRepairFac
+            == NULL))
           {
             /* get droid->facility distance squared */
             iDX = (SDWORD)psDroid->x - (SDWORD)psStruct->x;
@@ -1587,7 +1577,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
             /* choose current structure if first repair facility found or
              * nearer than previously chosen facility
              */
-            if (psRepairFac == NULL || (psRepairFac->pStructureType->type == REF_HQ) || (iRepairFacDistSq > iStructDistSq))
+            if (psRepairFac == NULL || psRepairFac->pStructureType->type == REF_HQ || iRepairFacDistSq > iStructDistSq)
             {
               /* first facility found */
               psRepairFac = psStruct;
@@ -1692,7 +1682,7 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
           /* choose current structure if first facility found or
            * nearer than previously chosen facility
            */
-          if (psFactory == NULL || (iFactoryDistSq > iStructDistSq))
+          if (psFactory == NULL || iFactoryDistSq > iStructDistSq)
           {
             /* first facility found */
             psFactory = psStruct;
@@ -1774,8 +1764,7 @@ void orderDroid(DROID* psDroid, const DROID_ORDER order)
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnit: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_NONE ||
+    ASSERT_TEXT(order == DORDER_NONE ||
               order == DORDER_RETREAT || order == DORDER_DESTRUCT || order == DORDER_RTR || order == DORDER_RTB || order ==
               DORDER_RECYCLE || order == DORDER_RUN || order == DORDER_RUNBURN || order == DORDER_TRANSPORTIN || order ==
               DORDER_STOP,		// Added this PD.
@@ -1812,8 +1801,7 @@ void orderDroidLoc(DROID* psDroid, const DROID_ORDER order, const UDWORD x, cons
   //	DebugTrace("droid=%p\n",psDroid);
   //	memMemoryReport(NULL);
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitLoc: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_NONE ||
+    ASSERT_TEXT(order == DORDER_NONE ||
               order == DORDER_MOVE || order == DORDER_GUARD || order == DORDER_SCOUT || order == DORDER_RUN || order ==
               DORDER_PATROL || order == DORDER_TRANSPORTOUT || order == DORDER_TRANSPORTIN || order == DORDER_TRANSPORTRETURN ||
               order == DORDER_DISEMBARK, "orderUnitLoc: Invalid order for location");
@@ -1865,8 +1853,7 @@ void orderDroidObj(DROID* psDroid, const DROID_ORDER order, BASE_OBJECT* psObj)
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitObj: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_NONE ||
+    ASSERT_TEXT(order == DORDER_NONE ||
               order == DORDER_HELPBUILD || order == DORDER_DEMOLISH || order == DORDER_REPAIR || order == DORDER_ATTACK || order ==
               DORDER_FIRESUPPORT || order == DORDER_OBSERVE || order == DORDER_ATTACKTARGET || order == DORDER_RTR || order ==
               DORDER_RTR_SPECIFIED || order == DORDER_EMBARK || order == DORDER_GUARD || order == DORDER_DROIDREPAIR || order ==
@@ -1964,8 +1951,7 @@ void orderDroidStatsLoc(DROID* psDroid, const DROID_ORDER order, BASE_STATS* psS
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsLoc: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_BUILD, "orderUnitStatsLoc: Invalid order for location");
+    ASSERT_TEXT(order == DORDER_BUILD, "orderUnitStatsLoc: Invalid order for location");
 
   //	Right, now due to some extra special weirdness, we must enusure that the coordinates
   //	are snapped to tile EDGE coordinates, so we need to mask off the bottom 6 bits
@@ -1988,8 +1974,7 @@ void orderDroidStatsLocAdd(DROID* psDroid, const DROID_ORDER order, BASE_STATS* 
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsLoc: Invalid unit pointer");
-
+  
   // can only queue build orders with this function
   if (order != DORDER_BUILD)
     return;
@@ -2008,8 +1993,7 @@ void orderDroidStatsTwoLoc(DROID* psDroid, const DROID_ORDER order, BASE_STATS* 
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsTwoLoc: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLoc: Invalid order for location");
+    ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLoc: Invalid order for location");
   ASSERT_TEXT(x1 == x2 || y1 == y2, "orderUnitStatsTwoLoc: Invalid locations for LINEBUILD");
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
@@ -2028,8 +2012,7 @@ void orderDroidStatsTwoLocAdd(DROID* psDroid, const DROID_ORDER order, BASE_STAT
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsTwoLocAdd: Invalid unit pointer");
-  ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLocAdd: Invalid order for location");
+    ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLocAdd: Invalid order for location");
   ASSERT_TEXT(x1 == x2 || y1 == y2, "orderUnitStatsTwoLocAdd: Invalid locations for LINEBUILD");
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
@@ -2092,8 +2075,7 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 #ifdef _WIN32
   iVector position;
 
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "orderUnitAdd: invalid unit pointer");
-
+  
   if (psDroid->listSize >= ORDER_LIST_MAX)
   {
     // no room to store the order, quit
@@ -2125,7 +2107,7 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
     position.x = psOrder->x;
     position.z = psOrder->y;
     position.y = map_Height(position.x, position.z) + 32;
-    if ((psOrder->psObj != NULL) && (psOrder->psObj->sDisplay.imd != NULL))
+    if (psOrder->psObj != NULL && psOrder->psObj->sDisplay.imd != NULL)
       position.y += psOrder->psObj->sDisplay.imd->ymax;
     addEffect(&position, EFFECT_WAYPOINT, WAYPOINT_TYPE,FALSE,NULL, 0);
     bOrderEffectDisplayed = TRUE;
@@ -2340,7 +2322,7 @@ void orderSelectedLocAdd(const UDWORD player, const UDWORD x, const UDWORD y, co
   // remove any units from their command group
   for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (psCurr->selected && (psCurr->droidType != DROID_COMMAND) && (psCurr->psGroup != NULL) && psCurr->psGroup->type ==
+    if (psCurr->selected && psCurr->droidType != DROID_COMMAND && psCurr->psGroup != NULL && psCurr->psGroup->type ==
       GT_COMMAND)
       grpLeave(psCurr->psGroup, psCurr);
   }
@@ -2387,13 +2369,12 @@ DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj)
       if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
       {
         psStruct = (STRUCTURE*)psObj;
-        ASSERT_TEXT(PTRVALID(psObj, sizeof(STRUCTURE)), "chooseOrderObj: invalid structure pointer");
-        if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
+                if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
           order = DORDER_RTR_SPECIFIED;
       }
-      return (order);
+      return order;
     }
-    return (DORDER_NONE);
+    return DORDER_NONE;
   }
 
   //check for transporters first
@@ -2485,8 +2466,7 @@ DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj)
   else if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
   {
     psStruct = (STRUCTURE*)psObj;
-    ASSERT_TEXT(PTRVALID(psObj, sizeof(STRUCTURE)), "chooseOrderObj: invalid structure pointer");
-
+    
     /* check whether construction droid */
     order = DORDER_NONE;
     if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
@@ -2581,8 +2561,7 @@ DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj)
   else if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && psObj->type == OBJ_FEATURE)
   {
     FEATURE* psFeature = (FEATURE*)psObj;
-    ASSERT_TEXT(PTRVALID(psObj, sizeof(FEATURE)), "chooseOrderObj: invalid feature pointer");
-    if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
+        if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
       order = DORDER_CLEARWRECK;
     else
       order = DORDER_NONE;
@@ -2638,7 +2617,7 @@ void orderSelectedObjAdd(const UDWORD player, BASE_OBJECT* psObj, const BOOL add
   // remove any units from their command group
   for (psCurr = apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
   {
-    if (psCurr->selected && (psCurr->droidType != DROID_COMMAND) && (psCurr->psGroup != NULL) && psCurr->psGroup->type ==
+    if (psCurr->selected && psCurr->droidType != DROID_COMMAND && psCurr->psGroup != NULL && psCurr->psGroup->type ==
       GT_COMMAND)
       grpLeave(psCurr->psGroup, psCurr);
   }
@@ -2732,7 +2711,7 @@ void orderSelectedStatsTwoLoc(const UDWORD player, const DROID_ORDER order, BASE
 //
 DROID* FindATransporter(void)
 {
-  for (DROID* psDroid = apsDroidLists[selectedPlayer]; (psDroid != NULL); psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; psDroid = psDroid->psNext)
   {
     if (psDroid->droidType == DROID_TRANSPORTER)
       return psDroid;
@@ -2760,7 +2739,7 @@ STRUCTURE* FindAFactory(const UDWORD player, const UDWORD factoryType)
 //
 STRUCTURE* FindARepairFacility(void)
 {
-  for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; (psStruct != NULL); psStruct = psStruct->psNext)
+  for (STRUCTURE* psStruct = apsStructLists[selectedPlayer]; psStruct != NULL; psStruct = psStruct->psNext)
   {
     if (psStruct->pStructureType->type == REF_REPAIR_FACILITY)
       return psStruct;
@@ -2814,8 +2793,7 @@ BOOL secondarySupported(const DROID* psDroid, const SECONDARY_ORDER sec)
         break;*/
 
     case DSO_RECYCLE:			// Only if player has got a factory.
-      if ((FindAFactory(psDroid->player, REF_FACTORY) == NULL) && (FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == NULL) && (
-        FindAFactory(psDroid->player, REF_VTOL_FACTORY) == NULL) && (FindARepairFacility() == NULL))
+      if (FindAFactory(psDroid->player, REF_FACTORY) == NULL && FindAFactory(psDroid->player, REF_CYBORG_FACTORY) == NULL && FindAFactory(psDroid->player, REF_VTOL_FACTORY) == NULL && FindARepairFacility() == NULL)
         supported = FALSE;
       break;
 
@@ -2889,11 +2867,11 @@ STRING* secondaryPrintFactories(const UDWORD state)
   memset(aBuff, 0, sizeof(aBuff));
   for (SDWORD i = 0; i < 5; i++)
   {
-    if (state & (1 << (i + DSS_ASSPROD_SHIFT)))
+    if (state & 1 << (i + DSS_ASSPROD_SHIFT))
       aBuff[i] = (STRING)('0' + i);
     else
       aBuff[i] = ' ';
-    if (state & (1 << (i + DSS_ASSPROD_CYBORG_SHIFT)))
+    if (state & 1 << (i + DSS_ASSPROD_CYBORG_SHIFT))
     {
       aBuff[i * 2 + 5] = 'c';
       aBuff[i * 2 + 6] = (STRING)('0' + i);
@@ -2965,7 +2943,7 @@ BOOL secondarySetState(DROID* psDroid, const SECONDARY_ORDER sec, const SECONDAR
 #endif
 
   // set the state for any droids in the command group
-  if ((sec != DSO_RECYCLE) && psDroid->droidType == DROID_COMMAND && psDroid->psGroup != NULL && psDroid->psGroup->type ==
+  if (sec != DSO_RECYCLE && psDroid->droidType == DROID_COMMAND && psDroid->psGroup != NULL && psDroid->psGroup->type ==
     GT_COMMAND)
     grpSetSecondary(psDroid->psGroup, sec, State);
 
@@ -2975,17 +2953,17 @@ BOOL secondarySetState(DROID* psDroid, const SECONDARY_ORDER sec, const SECONDAR
   switch (sec)
   {
     case DSO_ATTACK_RANGE:
-      CurrState = (CurrState & ~DSS_ARANGE_MASK) | State;
+      CurrState = CurrState & ~DSS_ARANGE_MASK | State;
       break;
 
     case DSO_REPAIR_LEVEL:
-      CurrState = (CurrState & ~DSS_REPLEV_MASK) | State;
+      CurrState = CurrState & ~DSS_REPLEV_MASK | State;
       psDroid->secondaryOrder = CurrState;
       secondaryCheckDamageLevel(psDroid);
       break;
 
     case DSO_ATTACK_LEVEL:
-      CurrState = (CurrState & ~DSS_ALEV_MASK) | State;
+      CurrState = CurrState & ~DSS_ALEV_MASK | State;
       if (State == DSS_ALEV_NEVER)
       {
         if (orderState(psDroid, DORDER_ATTACK))// ||
@@ -3034,9 +3012,9 @@ BOOL secondarySetState(DROID* psDroid, const SECONDARY_ORDER sec, const SECONDAR
               factoryInc += DSS_ASSPROD_CYBORG_SHIFT;
             else
               factoryInc += DSS_ASSPROD_VTOL_SHIFT;
-            if (!(CurrState & (1 << factoryInc)) && (State & (1 << factoryInc)))
+            if (!(CurrState & 1 << factoryInc) && State & 1 << factoryInc)
               assignFactoryCommandDroid(psStruct, psDroid);// assign this factory to the command droid
-            else if ((prodType == factType) && (CurrState & (1 << factoryInc)) && !(State & (1 << factoryInc)))
+            else if (prodType == factType && CurrState & 1 << factoryInc && !(State & 1 << factoryInc))
             {
               // remove this factory from the command droid
               assignFactoryCommandDroid(psStruct, NULL);
@@ -3049,7 +3027,7 @@ BOOL secondarySetState(DROID* psDroid, const SECONDARY_ORDER sec, const SECONDAR
           CurrState &= ~DSS_ASSPROD_CYB_MASK;
         else
           CurrState &= ~DSS_ASSPROD_VTOL_MASK;
-        CurrState |= (State & DSS_ASSPROD_MASK);
+        CurrState |= State & DSS_ASSPROD_MASK;
         DBP1("final factories %s\n", secondaryPrintFactories(CurrState));
       }
       break;
@@ -3225,7 +3203,7 @@ BOOL secondaryGotPrimaryOrder(DROID* psDroid, const DROID_ORDER order)
     UDWORD oldState = psDroid->secondaryOrder;
     psDroid->secondaryOrder &= ~(DSS_RTL_MASK | DSS_RECYCLE_MASK | DSS_PATROL_MASK);
 
-    if ((oldState != psDroid->secondaryOrder) && (psDroid->player == selectedPlayer))
+    if (oldState != psDroid->secondaryOrder && psDroid->player == selectedPlayer)
       intRefreshScreen();
   }
 
@@ -3241,7 +3219,7 @@ void secondarySetGroupState(const UDWORD player, const UDWORD group, const SECON
   {
     if (psCurr->group == group)
     {
-      if (secondaryGetState(psCurr, sec, &currState) && (currState != state))
+      if (secondaryGetState(psCurr, sec, &currState) && currState != state)
         secondarySetState(psCurr, sec, state);
     }
   }
@@ -3720,15 +3698,15 @@ BOOL setFactoryState(const STRUCTURE* psStruct, const SECONDARY_ORDER sec, const
   switch (sec)
   {
     case DSO_ATTACK_RANGE:
-      CurrState = (CurrState & ~DSS_ARANGE_MASK) | State;
+      CurrState = CurrState & ~DSS_ARANGE_MASK | State;
       break;
 
     case DSO_REPAIR_LEVEL:
-      CurrState = (CurrState & ~DSS_REPLEV_MASK) | State;
+      CurrState = CurrState & ~DSS_REPLEV_MASK | State;
       break;
 
     case DSO_ATTACK_LEVEL:
-      CurrState = (CurrState & ~DSS_ALEV_MASK) | State;
+      CurrState = CurrState & ~DSS_ALEV_MASK | State;
       break;
 
     case DSO_PATROL:
@@ -3811,7 +3789,7 @@ void orderStructureObj(const UDWORD player, BASE_OBJECT* psObj)
       UDWORD damLevel = PERCENT(psStruct->body, structureBody(psStruct));
       if (damLevel < HEAVY_DAMAGE_LEVEL)
         firePause += firePause;
-      if (isHumanPlayer(player) AND (gameTime - psStruct->asWeaps[0].lastFired <= firePause))
+      if (isHumanPlayer(player) AND gameTime - psStruct->asWeaps[0].lastFired <= firePause)
       {
         /* Too soon to fire again */
         break;

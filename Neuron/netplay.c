@@ -130,7 +130,7 @@ HRESULT NETshutdown(VOID)
 
   if (userDataSize)					// free player data store.
   {
-    FREE(pSingleUserData);
+    free(pSingleUserData);
     userDataSize = 0;
   }
 
@@ -360,7 +360,7 @@ BOOL NETselectProtocol(const LPVOID lpConnection)
       return TRUE;
     }
 
-    DebugTrace("NETPLAY: Protocol Already Initialised trying restart\n");
+    DebugTrace("NETPLAY: Protocol Already Initialized trying restart\n");
 
     NETshutdown();													// try restart
     NETinit(GAME_GUID,FALSE);

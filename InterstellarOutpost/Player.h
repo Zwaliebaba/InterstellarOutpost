@@ -10,8 +10,8 @@
 
 #include "DroidDef.h"
 
-/* Initialise the player AI system */
-extern BOOL playerInitialise(void);
+/* Initialize the player AI system */
+extern BOOL playerInitialize(void);
 
 /* Reset the player AI after a load game */
 extern void playerReset(void);

@@ -64,8 +64,8 @@ typedef BOOL (*RESPRELOAD_CALLBACK)(char* type, char* name, char* directory);
 /* set the function to call when loading files with resloadfile*/
 extern VOID resSetPreLoadCallback(RESPRELOAD_CALLBACK funcToCall);
 
-/* Initialise the resource module */
-extern BOOL resInitialise(void);
+/* Initialize the resource module */
+extern BOOL resInitialize(void);
 
 /* Shutdown the resource module */
 extern void resShutDown(void);
@@ -75,7 +75,7 @@ extern void resSetBaseDir(const STRING* pResDir);
 
 /* Parse the res file */
 struct _block_heap;
-extern BOOL resLoad(STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize, struct _block_heap* psMemHeap);
+extern BOOL resLoad(STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize);
 
 /* Release all the resources currently loaded and the resource load functions */
 extern void resReleaseAll(void);

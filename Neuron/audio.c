@@ -248,7 +248,6 @@ static BOOL audio_CheckSameQueueTracksPlaying(const SDWORD iTrack)
 AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
 {
   AUDIO_SAMPLE* psSample = NULL;
-  SDWORD iSameSamples = 0;
 
   printf("audio_queuesample called - track=%d\n", iTrack);
 
@@ -263,9 +262,6 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
     return NULL;
 
   printf("audio_queuetrack called1\n");
-#ifdef PSX
-	KeyOnSFX(iTrack,0);	// play sfx to try it out
-#else
   HEAP_ALLOC(g_psSampleHeap, &psSample);
 
   if (psSample != NULL)
@@ -280,7 +276,6 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
     /* add to queue */
     audio_AddSampleToTail(&g_psSampleQueue, psSample);
   }
-#endif
 
   return psSample;
 }

@@ -55,7 +55,7 @@ void gridCompactArray(SDWORD x, SDWORD y);
 SDWORD gridObjRange(BASE_OBJECT* psObj);
 
 // initialise the grid system
-BOOL gridInitialise(void)
+BOOL gridInitialize(void)
 {
   if (!HEAP_CREATE(&psGridHeap, sizeof(GRID_ARRAY), GRID_HEAPINIT, GRID_HEAPEXT))
     return FALSE;
@@ -149,13 +149,13 @@ void gridCalcCoverage(BASE_OBJECT* psObj, SDWORD objx, SDWORD objy, const COVERA
   for (SDWORD x = minx; x <= maxx; x++)
   {
     //		if ( (x >= 0) && (x < GRID_WIDTH) )
-    if ((x >= 0) && (x < gridWidth))
+    if (x >= 0 && x < gridWidth)
     {
       for (SDWORD y = miny; y <= maxy; y++)
       {
         //				if ( (y >= 0) && (y < GRID_HEIGHT) &&
-        if ((y >= 0) && (y < gridHeight) && gridIntersect(x * GRID_UNITS, y * GRID_UNITS, (x + 1) * GRID_UNITS,
-                                                          (y + 1) * GRID_UNITS, objx, objy, range))
+        if (y >= 0 && y < gridHeight && gridIntersect(x * GRID_UNITS, y * GRID_UNITS, (x + 1) * GRID_UNITS,
+                                                      (y + 1) * GRID_UNITS, objx, objy, range))
         {
           switch (mode)
           {
@@ -179,7 +179,7 @@ void gridAddObject(BASE_OBJECT* psObj) { gridCalcCoverage(psObj, psObj->x, psObj
 // oldX,oldY are the old position of the object in world coords
 void gridMoveObject(BASE_OBJECT* psObj, const SDWORD oldX, const SDWORD oldY)
 {
-  if (((psObj->x >> TILE_SHIFT) == ((UDWORD)oldX >> TILE_SHIFT)) && ((psObj->y >> TILE_SHIFT) == ((UDWORD)oldY >> TILE_SHIFT)))
+  if (psObj->x >> TILE_SHIFT == (UDWORD)oldX >> TILE_SHIFT && psObj->y >> TILE_SHIFT == (UDWORD)oldY >> TILE_SHIFT)
   {
     // havn't changed the tile the object is on, don't bother updating
     return;
@@ -227,7 +227,7 @@ void gridStartIterate(SDWORD x, SDWORD y)
   //	ASSERT_TEXT( (x >= 0) && (x < GRID_WIDTH*GRID_UNITS) &&
   //			 (y >= 0) && (y < GRID_WIDTH*GRID_UNITS),
   //		"gridStartIterate: coords off grid");
-  ASSERT_TEXT((x >= 0) && (x < gridWidth*GRID_UNITS) && (y >= 0) && (y < gridHeight*GRID_UNITS),
+  ASSERT_TEXT(x >= 0 && (x < gridWidth*GRID_UNITS) && y >= 0 && (y < gridHeight*GRID_UNITS),
               "gridStartIterate: coords off grid");
 
   x = x / GRID_UNITS;
@@ -439,7 +439,7 @@ void gridCompactArray(const SDWORD x, const SDWORD y)
   }
 
   // if the compacted array finishes half way through, NULL the rest of it
-  if ((psDone != NULL) && (done != 0))
+  if (psDone != NULL && done != 0)
   {
     memset(&psDone->apsObjects[done], 0, sizeof(BASE_OBJECT*) * (MAX_GRID_ARRAY_CHUNK - done));
 
@@ -516,28 +516,28 @@ BOOL gridIntersect(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2, const SDWORD cx, 
   if (x2 < 0) 			/* R to left of circle center */
   {
     if (y2 < 0) 		/* R in lower left corner */
-      return ((x2 * x2 + y2 * y2) < Rad2);
+      return x2 * x2 + y2 * y2 < Rad2;
     if (y1 > 0) 	/* R in upper left corner */
-      return ((x2 * x2 + y1 * y1) < Rad2);
+      return x2 * x2 + y1 * y1 < Rad2;
     /* R due West of circle */
-    return (abs(x2) < Rad);
+    return abs(x2) < Rad;
   }
   if (x1 > 0)  	/* R to right of circle center */
   {
     if (y2 < 0) 	/* R in lower right corner */
-      return ((x1 * x1 + y2 * y2) < Rad2);
+      return x1 * x1 + y2 * y2 < Rad2;
     if (y1 > 0)  	/* R in upper right corner */
-      return ((x1 * x1 + y1 * y1) < Rad2);
+      return x1 * x1 + y1 * y1 < Rad2;
     /* R due East of circle */
-    return (x1 < Rad);
+    return x1 < Rad;
   }
   /* R on circle vertical centerline */
   if (y2 < 0) 	/* R due South of circle */
-    return (abs(y2) < Rad);
+    return abs(y2) < Rad;
   if (y1 > 0)  	/* R due North of circle */
-    return (y1 < Rad);
+    return y1 < Rad;
   /* R contains circle centerpoint */
-  return (TRUE);
+  return TRUE;
 }
 
 // Get the range of effect of an object
@@ -574,5 +574,5 @@ SDWORD gridObjRange(BASE_OBJECT* psObj)
   
     return range;*/
 
-  return (TILE_UNITS * 20);
+  return TILE_UNITS * 20;
 }

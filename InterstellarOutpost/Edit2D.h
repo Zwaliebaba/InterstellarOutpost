@@ -12,8 +12,8 @@
 /* Whether to show the terrain type on the map */
 extern BOOL showTerrain;
 
-/* Initialise the 2D editing module */
-extern BOOL ed2dInitialise(void);
+/* Initialize the 2D editing module */
+extern BOOL ed2dInitialize(void);
 
 /* ShutDown the 2D editing module */
 extern void ed2dShutDown(void);

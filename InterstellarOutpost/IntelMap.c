@@ -282,7 +282,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH;
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
 
   numButtons = 0;
@@ -300,7 +300,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
       numButtons++;
 
     //stop adding the buttons once max has been reached
-    if (numButtons > (IDINTMAP_MSGEND - IDINTMAP_MSGSTART))
+    if (numButtons > IDINTMAP_MSGEND - IDINTMAP_MSGSTART)
       break;
   }
 
@@ -643,8 +643,7 @@ void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  ASSERT_TEXT(PTRVALID(psMessage->pViewData, sizeof(VIEWDATA)), "StartMessageSequences: invalid ViewData pointer");
-
+  
   if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RPL)
   {
     VIEW_REPLAY* psViewReplay;
@@ -1106,7 +1105,7 @@ void intDisplayMessageButton(struct _widget* psWidget, UDWORD xOffset, UDWORD yO
       {
         // draw the button with the relevant image, don't add Down to the image ID if it's
         // a movie button.
-        RenderImageToButton(IntImages, (UWORD)(image), psBuffer, Down,TOPBUTTON);
+        RenderImageToButton(IntImages, (UWORD)image, psBuffer, Down,TOPBUTTON);
       }
       else
       {
@@ -1324,7 +1323,7 @@ void intDisplayTEXTView(struct _widget* psWidget, const UDWORD xOffset, const UD
         return;
       }
       //need to check the string will fit!
-      iV_DrawText(((VIEWDATA*)psMessage->pViewData)->ppTextMsg[i], x0 + TEXT_XINDENT, (ty + TEXT_YINDENT * 3) + (i * linePitch));
+      iV_DrawText(((VIEWDATA*)psMessage->pViewData)->ppTextMsg[i], x0 + TEXT_XINDENT, ty + TEXT_YINDENT * 3 + i * linePitch);
     }
 #else
 		iV_SetTextColour(-1);
@@ -2264,7 +2263,7 @@ BOOL LoadResearchStrings(void)
 #ifndef FINALBUILD
 	// If loaded it from a file then free up the memory allocated by loadFile2().
 	if(FromFile) {
-		FREE(FileStart);
+		free(FileStart);
 	}
 #endif
 

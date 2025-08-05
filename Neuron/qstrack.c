@@ -1,9 +1,6 @@
 #include "pch.h"
-
 #include <mmreg.h>
-
 #include "audio.h"
-#include "frame.h"
 #include "tracklib.h"
 
 #define	PI	 3.14159265359
@@ -182,7 +179,7 @@ static void sound_SaveTrackData(TRACK* psTrack, const QMIXWAVEPARAMS* psQMixPara
   psTrack->iTime = psMixWave->wh.dwBufferLength * 1000 / g_qMixConfig.dwSamplingRate + 1;
 
   /* add to riff data list */
-  RIFFDATA* psRiffData = MALLOC(sizeof(RIFFDATA));
+  RIFFDATA* psRiffData = malloc(sizeof(RIFFDATA));
   psRiffData->pWaveFormat = psQMixParams->Resident.Format;
   psRiffData->pubData = psQMixParams->Resident.Data;
   psRiffData->psMixWave = psMixWave;
@@ -252,7 +249,7 @@ static BOOL sound_ReadRiffMemResFile(QMIXWAVEPARAMS* pQMixParams, void* pBuffer,
   if (mmioDescend(hmmio, &formatChunk, &waveChunk, MMIO_FINDCHUNK))
     return FALSE;
 
-  pQMixParams->Resident.Format = (WAVEFORMATEX*)MALLOC(formatChunk.cksize);
+  pQMixParams->Resident.Format = (WAVEFORMATEX*)malloc(formatChunk.cksize);
   if (mmioRead(hmmio, (char*)pQMixParams->Resident.Format, formatChunk.cksize) != (LONG)formatChunk.cksize)
     return FALSE;
 
@@ -266,7 +263,7 @@ static BOOL sound_ReadRiffMemResFile(QMIXWAVEPARAMS* pQMixParams, void* pBuffer,
     return FALSE;
 
   pQMixParams->Resident.Bytes = dataChunk.cksize;
-  pQMixParams->Resident.Data = MALLOC(dataChunk.cksize);
+  pQMixParams->Resident.Data = malloc(dataChunk.cksize);
 
   if (mmioRead(hmmio, pQMixParams->Resident.Data, dataChunk.cksize) != (LONG)dataChunk.cksize)
     return FALSE;
@@ -302,12 +299,6 @@ void sound_FreeTrack(const TRACK* psTrack)
 {
   RIFFDATA* psRiffData = psTrack->pMem;
 
-  if (!PTRVALID(psRiffData, sizeof(RIFFDATA)))
-  {
-    DebugTrace(("sound_FreeTrack: invalid data pointer"));
-    return;
-  }
-
   g_uiRet = QSOUND(FreeWave( g_hQMixer, psRiffData->psMixWave ));
   if (g_uiRet != 0)
   {
@@ -317,12 +308,12 @@ void sound_FreeTrack(const TRACK* psTrack)
   }
 
   if (psRiffData->pWaveFormat != NULL)
-    FREE(psRiffData->pWaveFormat);
+    free(psRiffData->pWaveFormat);
 
   if (psRiffData->pubData != NULL)
-    FREE(psRiffData->pubData);
+    free(psRiffData->pubData);
 
-  FREE(psRiffData);
+  free(psRiffData);
 }
 
 int sound_GetMaxVolume(void) { return 32767; }

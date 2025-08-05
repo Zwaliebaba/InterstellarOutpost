@@ -12,19 +12,17 @@
 #define HIGH_RES_PAGES 9
 #define BIG_TEXTURE_SIZE 256
 #define SMALL_TEXTURE_SIZE 128
-#define RADAR_TEXTURE_SIZE 256
-#define RADAR_SIZE 128
 #define MIN_TEX_MEMORY 1048576
 #define REQ_8BIT_TEX_MEMORY (2*1048576)
 #define REQ_TEX_MEMORY (4*1048576)
 
-typedef struct _tex_container
+typedef struct TEXTURECONTAINER
 {
   LPDIRECTDRAWSURFACE4 psSurface4;
   LPDIRECT3DTEXTURE2 psTexture2;
 } TEXTURECONTAINER;
 
-typedef struct _tex_search_info
+typedef struct TEXSEARCHINFO
 {
   SDWORD requestedPaletteMode;
   UDWORD requestedBPP;
@@ -65,19 +63,18 @@ static void SetTextureStageStates(void);
 static void SetMaterial(void);
 
 /*
- *	BOOL dtm_Initialise(void)
+ *	BOOL dtm_Initialize(void)
  *
  *	called after screen and z buffers alloacted and after d3dDevices initialised
  *	Allocates 32 256 * 256 16bit texture pages 4Mb if possible
  *	else tries to Allocate 8 bit pages else chooses a compression ratio
  */
 
-BOOL dtm_Initialise(void)
+BOOL dtm_Initialize()
 {
-  BOOL bSpace = TRUE;
+  BOOL bSpace;
   SDWORD i, j;
   SDWORD videoTextureSize = BIG_TEXTURE_SIZE;
-  //	DDSURFACEDESC2	 ddSurfDesc2;
   DDSCAPS2 ddsCaps2;
   UDWORD totalVideoMemory;
   UDWORD freeVideoMemory;
@@ -96,14 +93,12 @@ BOOL dtm_Initialise(void)
 
   if (hResult != D3D_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
-    return FALSE;
+    ASSERT_TEXT(FALSE, "dtm_Initialize: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
   }
 
   if (!texInfo.bFoundGoodFormat)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: RGB texture mode not found\n%s", DDErrorToString(hResult));
-    return FALSE;
+    ASSERT_TEXT(FALSE, "dtm_Initialize: RGB texture mode not found\n%s", DDErrorToString(hResult));
   }
 
   memset(&ddsCaps2, 0, sizeof(DDSCAPS2));
@@ -112,8 +107,7 @@ BOOL dtm_Initialise(void)
   hResult = pDD4->lpVtbl->GetAvailableVidMem(pDD4, &ddsCaps2, &totalVideoMemory, &freeVideoMemory);
   if (hResult != D3D_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: GetAvailableVidMem failed\n%s", DDErrorToString(hResult));
-    return FALSE;
+    ASSERT_TEXT(FALSE, "dtm_Initialize: GetAvailableVidMem failed\n%s", DDErrorToString(hResult));
   }
 
   switch (pie_GetTexCap())
@@ -124,7 +118,6 @@ BOOL dtm_Initialise(void)
       {
         texSize = LOW_16BIT;
         Fatal("DX6 has reported insufficient texture space %d.", freeVideoMemory);
-        return FALSE;
       }
       if (((freeVideoMemory >= REQ_8BIT_TEX_MEMORY) && (freeVideoMemory < REQ_TEX_MEMORY)) && texInfo.b8BPPAvailable)
       {
@@ -141,21 +134,18 @@ BOOL dtm_Initialise(void)
 
         if (hResult != D3D_OK)
         {
-          Fatal("DX6 Initialise: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
         }
 
         if (!texInfo.bFoundGoodFormat)
         {
-          Fatal("DX6 Initialise: RGB texture mode not found\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: RGB texture mode not found\n%s", DDErrorToString(hResult));
         }
 
         hResult = pDD4->lpVtbl->CreatePalette(pDD4, DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, NULL);
         if (hResult != DD_OK)
         {
-          Fatal("DX6 Initialise: CreatePalette failed for palettised mode.\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: CreatePalette failed for palettised mode.\n%s", DDErrorToString(hResult));
         }
       }
       else if (freeVideoMemory < REQ_TEX_MEMORY)
@@ -171,9 +161,6 @@ BOOL dtm_Initialise(void)
     case TEX_CAP_8BIT:
       if (texInfo.b8BPPAvailable)
       {
-#ifdef JEREMY
-				DebugTrace("DX6 has reported limited texture space %d.\nSwitching to 8 bit texture mode.", freeVideoMemory));
-#endif
         texSize = FULL_8BIT;
         texInfo.requestedPaletteMode = DDPF_PALETTEINDEXED8;
         texInfo.requestedBPP = 8;
@@ -184,21 +171,18 @@ BOOL dtm_Initialise(void)
 
         if (hResult != D3D_OK)
         {
-          Fatal("DX6 Initialise: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
         }
 
         if (!texInfo.bFoundGoodFormat)
         {
-          Fatal("DX6 Initialise: texture mode not found\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: texture mode not found\n%s", DDErrorToString(hResult));
         }
 
         hResult = pDD4->lpVtbl->CreatePalette(pDD4, DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, NULL);
         if (hResult != DD_OK)
         {
-          Fatal("DX6 Initialise: CreatePalette failed for palettised mode.\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: CreatePalette failed for palettised mode.\n%s", DDErrorToString(hResult));
         }
       }
       else
@@ -228,8 +212,7 @@ BOOL dtm_Initialise(void)
                                                                   (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          Fatal("DX6 Initialise: Query Interfacefailed for Texture Surface\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: Query Interfacefailed for Texture Surface\n%s", DDErrorToString(hResult));
         }
       }
       else
@@ -251,14 +234,12 @@ BOOL dtm_Initialise(void)
 
           if (hResult != D3D_OK)
           {
-            Fatal("dtm_Initialise: EnumTextureFormats failed on second pass\n%s", DDErrorToString(hResult));
-            return FALSE;
+            Fatal("dtm_Initialize: EnumTextureFormats failed on second pass\n%s", DDErrorToString(hResult));
           }
 
           if (!texInfo.bFoundGoodFormat)
           {
-            Fatal("dtm_Initialise: RGB texture mode failed after 8bit fail\n%s", DDErrorToString(hResult));
-            return FALSE;
+            Fatal("dtm_Initialize: RGB texture mode failed after 8bit fail\n%s", DDErrorToString(hResult));
           }
         }
         texSize = MED_16BIT;
@@ -281,8 +262,7 @@ BOOL dtm_Initialise(void)
                                                                   (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          Fatal("DX6 Initialise: Query Interface failed for Texture Surface (2)\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: Query Interface failed for Texture Surface (2)\n%s", DDErrorToString(hResult));
         }
       }
       else
@@ -306,8 +286,7 @@ BOOL dtm_Initialise(void)
                                                                   (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          Fatal("DX6 Initialise: Query Interface failed for Texture Surface (3)\n%s", DDErrorToString(hResult));
-          return FALSE;
+          Fatal("DX6 Initialize: Query Interface failed for Texture Surface (3)\n%s", DDErrorToString(hResult));
         }
       }
       else
@@ -323,25 +302,6 @@ BOOL dtm_Initialise(void)
   if (texSize == LOW_16BIT)
   {
     Fatal("DX6 has reported insufficient texture space %d.", freeVideoMemory);
-    return FALSE;//mar10!!jps
-    bSpace = TRUE;
-    for (i = 0; ((i < MAX_TEX_PAGES) & bSpace); i++)
-    {
-      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), videoTextureSize,
-                                        DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
-
-      if (bSpace)
-      {
-        // Create the texture
-        hResult = aTextures[i].psSurface4->lpVtbl->QueryInterface(aTextures[i].psSurface4, &IID_IDirect3DTexture2,
-                                                                  (LPVOID*)&aTextures[i].psTexture2);
-        if (hResult != D3D_OK)
-        {
-          Fatal("DX6 Initialise: Query Interface failed for Texture Surface (4)\n%s", DDErrorToString(hResult));
-          return FALSE;
-        }
-      }
-    }
   }
 
   dtm_CreateTextureSurface(&psImage256Surface4, BIG_TEXTURE_SIZE, DDSCAPS_TEXTURE | DDSCAPS_ALLOCONLOAD | DDSCAPS_SYSTEMMEMORY);

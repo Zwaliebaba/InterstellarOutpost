@@ -184,8 +184,8 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, const SCRIPT_CODE
   return TRUE;
 }
 
-// Initialise the interpreter
-BOOL interpInitialise(void)
+// Initialize the interpreter
+BOOL interpInitialize(void)
 {
   asInterpTypeEquiv = NULL;
 
@@ -206,10 +206,8 @@ BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD i
   //	SDWORD			arrayIndex, dimensions, arrayElements[VAR_MAX_DIMENSIONS];
   SDWORD instructionCount = 0;
 
-  ASSERT_TEXT(PTRVALID(psContext, sizeof(SCRIPT_CONTEXT)), "interpRunScript: invalid context pointer");
-  psProg = psContext->psCode;
-  ASSERT_TEXT(PTRVALID(psProg, sizeof(SCRIPT_CODE)), "interpRunScript: invalid script code pointer");
-
+    psProg = psContext->psCode;
+  
   if (bInterpRunning)
   {
     ASSERT_TEXT(FALSE,

@@ -142,8 +142,8 @@ void initLighting(const UDWORD x1, const UDWORD y1, const UDWORD x2, const UDWOR
       // Cheers to paul for this idea - works on PC too 
       //	Basically darkens down the tiles that are outside the scroll
       //	limits - thereby emphasising the cannot-go-there-ness of them 
-      if ((SDWORD)i < (scrollMinX + 4) OR (SDWORD)i > (scrollMaxX - 4) OR (SDWORD)j < (scrollMinY + 4) OR (SDWORD)j > (scrollMaxY -
-        4))
+      if ((SDWORD)i < scrollMinX + 4 OR (SDWORD)i > scrollMaxX - 4 OR (SDWORD)j < scrollMinY + 4 OR (SDWORD)j > scrollMaxY -
+        4)
         psTile->illumination /= 3;
     }
   }
@@ -205,7 +205,7 @@ void calcTileIllum(const UDWORD tileX, const UDWORD tileY)
   /* iV_NumberOut(dotProduct,100,150,255);*/
   if (pie_Hardware())
   {
-    val = ((abs(dotProduct)) / 16);
+    val = abs(dotProduct) / 16;
     if (val == 0)
       val = 1;
     if (val > 254)
@@ -215,7 +215,7 @@ void calcTileIllum(const UDWORD tileX, const UDWORD tileY)
   else
   {
     //	mapTile(tileX,tileY)->illumination = (UBYTE)(((abs(dotProduct))/256)%16);
-    val = ((abs(dotProduct)) / 256);
+    val = abs(dotProduct) / 256;
     if (val == 0)
       val = 1;
     if (val > 15)
@@ -241,10 +241,10 @@ void normalsOnTile(UDWORD tileX, UDWORD tileY, UDWORD quadrant)
 
   if (TERRAIN_TYPE(psTile) == TER_WATER)
   {
-    nMod = 100 + (2 * environGetData(tileX, tileY));
-    rMod = 100 + (2 * environGetData(tileX + 1, tileY));
-    drMod = 100 + (2 * environGetData(tileX + 1, tileY + 1));
-    dMod = 100 + (2 * environGetData(tileX, tileY + 1));
+    nMod = 100 + 2 * environGetData(tileX, tileY);
+    rMod = 100 + 2 * environGetData(tileX + 1, tileY);
+    drMod = 100 + 2 * environGetData(tileX + 1, tileY + 1);
+    dMod = 100 + 2 * environGetData(tileX, tileY + 1);
   }
   else
     nMod = rMod = drMod = dMod = 0;
@@ -474,7 +474,7 @@ void processLight(LIGHT* psLight)
   SDWORD tileX = psLight->position.x / TILE_UNITS;
   SDWORD tileY = psLight->position.z / TILE_UNITS;
 
-  SDWORD rangeSkip = (psLight->range * psLight->range);
+  SDWORD rangeSkip = psLight->range * psLight->range;
   rangeSkip *= 2;
   rangeSkip = (UDWORD)sqrt(rangeSkip);
   rangeSkip /= TILE_UNITS;
@@ -563,8 +563,8 @@ UDWORD calcDistToTile(const UDWORD tileX, const UDWORD tileY, const iVector* pos
   UDWORD yDif = abs(y1 - y2);
   UDWORD zDif = abs(z1 - z2);
 
-  UDWORD total = (xDif * xDif) + (yDif * yDif) + (zDif * zDif);
-  return ((UDWORD)sqrt(total));
+  UDWORD total = xDif * xDif + yDif * yDif + zDif * zDif;
+  return (UDWORD)sqrt(total);
 }
 
 void colourTile(const SDWORD xIndex, const SDWORD yIndex, const LIGHT_COLOUR colour, const UBYTE percent)
@@ -672,7 +672,7 @@ void calcDroidIllumination(DROID* psDroid)
     lightVal = 255;
   UDWORD presVal = psDroid->illumination;
   float adjust = MAKEFRACT(lightVal) - MAKEFRACT(presVal);
-  adjust *= (fraction * DROID_SEEK_LIGHT_SPEED);
+  adjust *= fraction * DROID_SEEK_LIGHT_SPEED;
   UDWORD retVal = presVal + MAKEINT(adjust);
   if (retVal > 255)
     retVal = 255;
@@ -694,7 +694,7 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, const SDWORD dz, U
   SDWORD fog = 0;
   SDWORD mist = 0;
 
-  SDWORD distance = (SDWORD)(sqrt(dx * dx + dz * dz));
+  SDWORD distance = (SDWORD)sqrt(dx * dx + dz * dz);
 
   SDWORD penumbraRadius = (visibleXTiles / 2) << TILE_SHIFT;
 
@@ -705,7 +705,7 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, const SDWORD dz, U
   else if (distance > penumbraRadius)
     umbra = 0;
   else
-    umbra = 255 - (((distance - umbraRadius) * 255) / (UMBRA_RADIUS));
+    umbra = 255 - (distance - umbraRadius) * 255 / UMBRA_RADIUS;
 #ifdef EDGE_FOG
 	if(player.p.x < penumbraRadius)//fog lefthand edge
 	{
@@ -742,10 +742,10 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, const SDWORD dz, U
     return pie_ByteScale(brightness, (UBYTE)umbra);
   }
 
-  if ((distance) < 32)
+  if (distance < 32)
     depth = 1;
 
-  if ((fogStatus & FOG_DISTANCE) || (fogStatus & FOG_BACKGROUND))
+  if (fogStatus & FOG_DISTANCE || fogStatus & FOG_BACKGROUND)
   {
     //add fog
     if (pie_GetFogEnabled())
@@ -802,7 +802,7 @@ if (fog > 255)
   fog = 255;
 }
 */
-  if ((fogStatus & FOG_BACKGROUND) && (pie_GetFogEnabled()))
+  if (fogStatus & FOG_BACKGROUND && pie_GetFogEnabled())
   {
     //fog the umbra but only for distant points
     if (depth > (float)-0.1)

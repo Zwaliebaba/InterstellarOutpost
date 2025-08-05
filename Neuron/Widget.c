@@ -11,10 +11,6 @@
 #include "Tip.h"
 #include "WidgInt.h"
 
-/* The initial and extension number of strings to allocate in the string heap */
-#define WIDG_STRINIT		100
-#define WIDG_STREXT			10
-
 /* the widget to be returned by widgRunScreen */
 static WIDGET* psRetWidget;
 
@@ -24,10 +20,6 @@ static BOOL bWidgetsActive = TRUE;
 static WIDGET* psMouseOverWidget;
 
 static UDWORD pressed, released;
-
-#ifdef PSX
-static UWORD widgCurrentOTIndex = 1;
-#endif
 
 static WIDGET_AUDIOCALLBACK AudioCallback = NULL;
 static SWORD HilightAudioID = -1;
@@ -47,8 +39,8 @@ static OBJ_HEAP* psStrHeap;
 /* Buffer to return strings in */
 static STRING aStringRetBuffer[WIDG_MAXSTR];
 
-/* Initialise the widget module */
-BOOL widgInitialise(W_HEAPINIT* psInit)
+/* Initialize the widget module */
+BOOL widgInitialize(W_HEAPINIT* psInit)
 {
 #if W_USE_STRHEAP
 	// Create the string heap
@@ -58,7 +50,7 @@ BOOL widgInitialise(W_HEAPINIT* psInit)
 	}
 #endif
 
-  tipInitialise();
+  tipInitialize();
 
 #if W_USE_MALLOC
   psInit = psInit;
@@ -87,7 +79,7 @@ BOOL widgInitialise(W_HEAPINIT* psInit)
 
 // Reset the widgets.
 //
-void widgReset(void) { tipInitialise(); }
+void widgReset(void) { tipInitialize(); }
 
 /* Shut down the widget module */
 void widgShutDown(void)
@@ -157,7 +149,7 @@ BOOL widgCreateScreen(W_SCREEN** ppsScreen)
   W_FORM* psForm;
   W_FORMINIT sInit;
 
-  *ppsScreen = (W_SCREEN*)MALLOC(sizeof(W_SCREEN));
+  *ppsScreen = (W_SCREEN*)malloc(sizeof(W_SCREEN));
   if (*ppsScreen == NULL)
   {
     Fatal("Out of memory");
@@ -218,11 +210,10 @@ void widgReleaseWidgetList(WIDGET* psWidgets)
 /* Release a screen and all its associated data */
 void widgReleaseScreen(W_SCREEN* psScreen)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgReleaseScreen: Invalid screen pointer");
-
+  
   formFree((W_FORM*)psScreen->psForm);
 
-  FREE(psScreen);
+  free(psScreen);
 }
 
 /* Release a widget */
@@ -284,32 +275,9 @@ static BOOL widgCheckIDForm(W_FORM* psForm, const UDWORD id)
   return FALSE;
 }
 
-#if 0
-/* Check whether an ID number has been used on a screen */
-static BOOL widgCheckID(W_SCREEN *psScreen, UDWORD id)
-{
-	return widgCheckIDForm((W_FORM *)psScreen->psForm, id);
-}
-#endif
-
-///* Set the tool tip font for a screen */
-//void widgSetTipFont(W_SCREEN *psScreen, PROP_FONT *psFont)
-//{
-//	ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)),
-//		"widgSetTipFont: Invalid screen pointer");
-//	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
-//		"widgSetTipFont: Invalid font pointer");
-//
-//	psScreen->psTipFont = psFont;
-//}
-
 /* Set the tool tip font for a screen */
 void widgSetTipFont(W_SCREEN* psScreen, int FontID)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetTipFont: Invalid screen pointer");
-  //	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
-  //		"widgSetTipFont: Invalid font pointer");
-
   psScreen->TipFontID = FontID;
 }
 
@@ -318,8 +286,7 @@ BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
 {
   W_FORM *psParent, *psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddForm: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgAddForm: ID number has already been used");
@@ -359,8 +326,7 @@ BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit)
   W_LABEL* psLabel;
   W_FORM* psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddLabel: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgAddLabel: ID number has already been used");
@@ -397,8 +363,7 @@ BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit)
   W_BUTTON* psButton;
   W_FORM* psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddButton: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgAddButton: ID number has already been used");
@@ -435,8 +400,7 @@ BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit)
   W_EDITBOX* psEdBox;
   W_FORM* psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgAddEditBox: ID number has already been used");
@@ -473,8 +437,7 @@ BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit)
   W_BARGRAPH* psBarGraph;
   W_FORM* psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgAddBarGraph: ID number has already been used");
@@ -511,8 +474,7 @@ BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit)
   W_SLIDER* psSlider;
   W_FORM* psForm;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer");
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
     Fatal("widgSlider: ID number has already been used");
@@ -559,8 +521,7 @@ BOOL widgDeleteFromForm(W_FORM* psForm, const UDWORD id, W_CONTEXT* psContext)
   if (psForm->style & WFORM_TABBED)
   {
     W_TABFORM* psTabForm = (W_TABFORM*)psForm;
-    ASSERT_TEXT(PTRVALID(psTabForm, sizeof(W_TABFORM)), "widgDeleteFromForm: Invalid form pointer");
-
+    
     /* loop through all the tabs */
     W_MAJORTAB* psMajor = psTabForm->asMajor;
     for (UDWORD major = 0; major < psTabForm->numMajor; major++)
@@ -605,8 +566,7 @@ BOOL widgDeleteFromForm(W_FORM* psForm, const UDWORD id, W_CONTEXT* psContext)
       psMajor++;
     }
   }
-  ASSERT_TEXT(PTRVALID(psForm, sizeof(W_FORM)), "widgDeleteFromForm: Invalid form pointer");
-
+  
   /* Delete from a normal form */
   if (psForm->psWidgets && psForm->psWidgets->id == id)
   {
@@ -650,8 +610,7 @@ void widgDelete(W_SCREEN* psScreen, UDWORD id)
 {
   W_CONTEXT sContext;
 
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgDelete: Invalid screen pointer");
-
+  
   /* Clear the keyboard focus if necessary */
   if ((psScreen->psFocus != NULL) && (psScreen->psFocus->id == id))
     screenClearFocus(psScreen);
@@ -666,15 +625,15 @@ void widgDelete(W_SCREEN* psScreen, UDWORD id)
   (void)widgDeleteFromForm((W_FORM*)psScreen->psForm, id, &sContext);
 }
 
-/* Initialise a form and all it's widgets */
+/* Initialize a form and all it's widgets */
 static void widgStartForm(W_FORM* psForm)
 {
   W_FORMGETALL sGetAll;
 
-  /* Initialise this form */
-  formInitialise(psForm);
+  /* Initialize this form */
+  formInitialize(psForm);
 
-  /*Initialise the widgets on the form */
+  /*Initialize the widgets on the form */
   formInitGetAllWidgets(psForm, &sGetAll);
   WIDGET* psCurr = formGetAllWidgets(&sGetAll);
   while (psCurr != NULL)
@@ -687,15 +646,15 @@ static void widgStartForm(W_FORM* psForm)
       case WIDG_LABEL:
         break;
       case WIDG_BUTTON:
-        buttonInitialise((W_BUTTON*)psCurr);
+        buttonInitialize((W_BUTTON*)psCurr);
         break;
       case WIDG_EDITBOX:
-        editBoxInitialise((W_EDITBOX*)psCurr);
+        editBoxInitialize((W_EDITBOX*)psCurr);
         break;
       case WIDG_BARGRAPH:
         break;
       case WIDG_SLIDER:
-        sliderInitialise((W_SLIDER*)psCurr);
+        sliderInitialize((W_SLIDER*)psCurr);
         break;
       default: ASSERT_TEXT(FALSE, "widgStartScreen: Unknown widget type");
         break;
@@ -710,7 +669,7 @@ static void widgStartForm(W_FORM* psForm)
   }
 }
 
-/* Initialise the set of widgets that make up a screen */
+/* Initialize the set of widgets that make up a screen */
 void widgStartScreen(W_SCREEN* psScreen)
 {
   psScreen->psFocus = NULL;
@@ -754,8 +713,7 @@ static WIDGET* widgFormGetFromID(W_FORM* psForm, const UDWORD id)
 /* Find a widget in a screen from its ID number */
 WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgGetFromID: Invalid screen pointer");
-
+  
   return widgFormGetFromID((W_FORM*)psScreen->psForm, id);
 }
 
@@ -763,8 +721,7 @@ WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id)
 void widgHide(W_SCREEN* psScreen, const UDWORD id)
 {
   WIDGET* psWidget = widgGetFromID(psScreen, id);
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(WIDGET)), "widgHide: couldn't find widget from id");
-  if (psWidget)
+    if (psWidget)
     psWidget->style |= WIDG_HIDDEN;
 }
 
@@ -772,8 +729,7 @@ void widgHide(W_SCREEN* psScreen, const UDWORD id)
 void widgReveal(W_SCREEN* psScreen, const UDWORD id)
 {
   WIDGET* psWidget = widgGetFromID(psScreen, id);
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(WIDGET)), "widgReveal: couldn't find widget from id");
-  if (psWidget)
+    if (psWidget)
     psWidget->style &= ~WIDG_HIDDEN;
 }
 
@@ -983,8 +939,7 @@ void widgSetButtonState(W_SCREEN* psScreen, const UDWORD id, const UDWORD state)
  */
 STRING* widgGetString(W_SCREEN* psScreen, UDWORD id)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgGetString: Invalid screen pointer");
-
+  
   /* Get the widget */
   WIDGET* psWidget = widgGetFromID(psScreen, id);
   if (psWidget != NULL)
@@ -1032,8 +987,7 @@ STRING* widgGetString(W_SCREEN* psScreen, UDWORD id)
 /* Set the text in a widget */
 void widgSetString(W_SCREEN* psScreen, UDWORD id, STRING* pText)
 {
-  ASSERT_TEXT(PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetString: Invalid screen pointer");
-
+  
   /* Get the widget */
   WIDGET* psWidget = widgGetFromID(psScreen, id);
   if (psWidget != NULL)
@@ -1086,10 +1040,10 @@ static void widgProcessCallbacks(const W_CONTEXT* psContext)
   SDWORD xOrigin, yOrigin;
   W_FORMGETALL sFormCtl;
 
-  /* Initialise the form context */
+  /* Initialize the form context */
   sFormContext.psScreen = psContext->psScreen;
 
-  /* Initialise widget context */
+  /* Initialize widget context */
   formGetOrigin(psContext->psForm, &xOrigin, &yOrigin);
   sWidgContext.psScreen = psContext->psScreen;
   sWidgContext.psForm = psContext->psForm;
@@ -1157,10 +1111,10 @@ static void widgProcessForm(W_CONTEXT* psContext)
   SDWORD xOffset = psContext->xOffset;
   SDWORD yOffset = psContext->yOffset;
 
-  /* Initialise the form context */
+  /* Initialize the form context */
   sFormContext.psScreen = psContext->psScreen;
 
-  /* Initialise widget context */
+  /* Initialize widget context */
   formGetOrigin(psForm, &xOrigin, &yOrigin);
   sWidgContext.psScreen = psContext->psScreen;
   sWidgContext.psForm = psForm;
@@ -1288,7 +1242,7 @@ UDWORD widgRunScreen(W_SCREEN* psScreen)
     else if (mouseReleased(MOUSE_RMB))
       released = WKEY_SECONDARY;
   }
-  /* Initialise the context */
+  /* Initialize the context */
   sContext.psScreen = psScreen;
   sContext.psForm = (W_FORM*)psScreen->psForm;
   sContext.xOffset = 0;

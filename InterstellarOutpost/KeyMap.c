@@ -1,16 +1,12 @@
 #include "pch.h"
 #include "KeyMap.h"
-#include "Block.h"
 #include "Console.h"
 #include "Display3d.h"
-
 #include "GTime.h"
 #include "Input.h"
 #include "KeyBind.h"
 #include "text.h"
-#ifdef _WIN32
 #include "keyedit.h"
-#endif
 
 /*	
 	KeyMap.c
@@ -24,38 +20,12 @@
 
 // ----------------------------------------------------------------------------------
 /* Function Prototypes */
-KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void (*pKeyMapFunc)(void),
-                           STRING* name);
-BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
-BOOL keyRemoveMappingPt(const KEY_MAPPING* psToRemove);
-KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode);
-void keyClearMappings(void);
-void keyProcessMappings(BOOL bExclude);
-UDWORD getNumMappings(void);
-void keyInitMappings(BOOL bForceDefaults);
 void keyShowMapping(KEY_MAPPING* psMapping);
 void keyAllMappingsInactive(void);
-void keyAllMappingsActive(void);
-void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state);
-void processDebugMappings(BOOL val);
-BOOL getDebugMappingStatus(void);
-BOOL keyReAssignMappingName(STRING* pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
-
-BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode);
-KEY_MAPPING* getKeyMapFromName(const STRING* pName);
+BOOL checkQwertyKeys(void);
 
 extern BOOL bAllowDebugMode;
 
-// ----------------------------------------------------------------------------------
-/* WIN 32 specific */
-#ifdef _WIN32
-BOOL checkQwertyKeys(void);
-UDWORD asciiKeyCodeToTable(KEY_CODE code);
-KEY_CODE getQwertyKey(void);
-UDWORD getMarkerX(KEY_CODE code);
-UDWORD getMarkerY(KEY_CODE code);
-SDWORD getMarkerSpin(KEY_CODE code);
-#endif
 // ----------------------------------------------------------------------------------
 KEY_MAPPING* keyGetMappingFromFunction(const void* function)
 {
@@ -67,7 +37,7 @@ KEY_MAPPING* keyGetMappingFromFunction(const void* function)
       psReturn = psMapping;
   }
 
-  return (psReturn);
+  return psReturn;
 }
 
 // ----------------------------------------------------------------------------------
@@ -237,7 +207,6 @@ void keyInitMappings(const BOOL bForceDefaults)
   bKeyProcessing = TRUE;
   processDebugMappings(FALSE);
 
-#ifdef _WIN32
   for (UDWORD i = 0; i < NUM_QWERTY_KEYS; i++)
     qwertyKeyMappings[i].psMapping = NULL;
 
@@ -449,10 +418,6 @@ void keyInitMappings(const BOOL bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE,KEY_IGNORE, KEY_MAXSCAN, KEYMAP_PRESSED, kf_ToggleReopenBuildMenu,
                 strresGetString(psStringRes, STR_BIND_REOPEN_BUILD));
 
-#ifndef _DEBUG
-if(bAllowDebugMode)
-{
-#endif
   // NOTE THIS!!!!!!!
   keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE, KEY_A, KEYMAP_PRESSED, kf_AllAvailable, "Make all items available");
   keyAddMapping(KEYMAP___HIDE, KEY_LSHIFT, KEY_FORWARDSLASH, KEYMAP_PRESSED, kf_ToggleDebugMappings, "TOGGLE Debug Mappings");
@@ -466,7 +431,6 @@ if(bAllowDebugMode)
   keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE, KEY_V, KEYMAP_PRESSED, kf_ToggleVisibility, "Toggle visibility");
   keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE, KEY_W, KEYMAP_DOWN, kf_LowerTile, "Lower tile height");
   keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE, KEY_Y, KEYMAP_PRESSED, kf_ToggleDemoMode, "Toggles on/off DEMO Mode");
-  //	keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ToggleSensorDisplay,			"Toggle Sensor display");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_B, KEYMAP_PRESSED, kf_EndMissionOffWorld, "End Mission");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_KP_MINUS, KEYMAP_PRESSED, kf_SystemClose, "System Close (EXIT)");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_G, KEYMAP_PRESSED, kf_ToggleGodMode, "Toggle god Mode Status");
@@ -493,127 +457,24 @@ if(bAllowDebugMode)
 
   saveKeyMap();	// save out the default key mappings.
 
-  //  ------------------------ OLD STUFF - Store here! 
-  /*
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F6,KEYMAP_DOWN,kf_UpGeoOffset,"Raise the geometric offset");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F7,KEYMAP_DOWN,kf_DownGeoOffset,"Lower the geometric offset");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F8,KEYMAP_DOWN,kf_UpDroidScale,"Increase droid Scaling");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F9,KEYMAP_DOWN,kf_DownDroidScale,"Decrease droid Scaling");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_A,KEYMAP_PRESSED,kf_AllAvailable,"Make all avilable");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_B,KEYMAP_PRESSED,kf_MaxScrollLimits,"Allows full area map viewing");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_C,KEYMAP_PRESSED,kf_SimCloseDown,"Simulate Screen Close Down");
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_D,KEYMAP_PRESSED,kf_ToggleDrivingMode,"Toggle Driving Mode");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_E,KEYMAP_PRESSED,kf_ToggleDroidInfo,"Display droid info whilst tracking");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F,KEYMAP_PRESSED,kf_TriFlip,"Flip terrain triangle");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_G,KEYMAP_PRESSED,kf_ToggleGouraud,"Toggle Gouraud Shading");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_I,KEYMAP_PRESSED,kf_ToggleWidgets,"Toggle Widgets");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_ToggleRadarAllign,"Toggles Radar allignment");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_K,KEYMAP_PRESSED,kf_KillSelected,"Kill Selected Droid");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_L,KEYMAP_PRESSED,kf_RecalcLighting,"Recalculate Lighting");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_M,KEYMAP_PRESSED,kf_ShowMappings,"Show Keyboard mappings");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_N,KEYMAP_PRESSED,kf_GiveTemplateSet,"Give Template Set");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_O,KEYMAP_PRESSED,kf_ToggleOutline,"Tile Outline");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_P,KEYMAP_PRESSED,kf_TogglePower,"Infinite power");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Q,KEYMAP_DOWN,kf_RaiseTile,"Raise tile height");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_R,KEYMAP_PRESSED,kf_ShowNumObjects,"Show number of Objects");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_S,KEYMAP_PRESSED,kf_FrameRate,"Show Frame Rate");
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_T,KEYMAP_PRESSED,kf_SendTextMessage,"Send Text Message");	
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_U,KEYMAP_PRESSED,kf_ToggleBackgroundFog,"Toggle Background Fog");	
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_V,KEYMAP_PRESSED,kf_BuildInfo,"Build date and time");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_W,KEYMAP_DOWN,kf_LowerTile,"Lower tile height");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_X,KEYMAP_PRESSED,kf_DebugDroidInfo,"Droid Debug Info");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Y,KEYMAP_PRESSED,kf_ToggleDemoMode,"Toggles on/off DEMO Mode");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ShowGridInfo,"DebugTrace map grid coverage");
-  */
-
   //  ------------------------ OLD STUFF - Store here!
 
-#else	// PSX key mapings.
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_T,KEYMAP_PRESSED,kf_SelectNaybors,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_A,KEYMAP_PRESSED,kf_NextGroup,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_D,KEYMAP_PRESSED,kf_PrevGroup,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_N,KEYMAP_PRESSED,kf_NextUnit,"");
-
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_1,KEYMAP_PRESSED,kf_AssignGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_2,KEYMAP_PRESSED,kf_AssignGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_3,KEYMAP_PRESSED,kf_AssignGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_4,KEYMAP_PRESSED,kf_AssignGrouping,"");
-
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_Q,KEYMAP_PRESSED,kf_SelectGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_W,KEYMAP_PRESSED,kf_SelectGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_E,KEYMAP_PRESSED,kf_SelectGrouping,"");
-	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_R,KEYMAP_PRESSED,kf_SelectGrouping,"");
-
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_A,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_S,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_D,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_F,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_ToggleCamera,"");
-//#ifdef COVERMOUNT
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_SystemClose,"");
-//#endif
-
-// Diagnostic controls.
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_P,KEYMAP_PRESSED,kf_TogglePauseMode,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_X,KEYMAP_PRESSED,kf_addInGameOptions,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ToggleGodMode,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_G,KEYMAP_PRESSED,kf_MaxScrollLimits,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_V,KEYMAP_PRESSED,kf_TogglePower,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_B,KEYMAP_PRESSED,kf_AllAvailable,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_M,KEYMAP_PRESSED,kf_AddMissionOffWorld,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_Y,KEYMAP_PRESSED,kf_ToggleDemoMode,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_O,KEYMAP_PRESSED,kf_ChooseOptions,"");
-//	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_C,KEYMAP_PRESSED,kf_FinishResearch,"");
-
-#endif
 }
 
 // ----------------------------------------------------------------------------------
 /* Adds a new mapping to the list */
 //BOOL	keyAddMapping(KEY_CODE metaCode, KEY_CODE subCode, KEY_ACTION action,void *function, STRING *name)
 KEY_MAPPING* keyAddMapping(const KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCode, const KEY_ACTION action,
-                           void (*pKeyMapFunc)(void), STRING* name)
+                           void (*pKeyMapFunc)(void), const STRING* name)
 {
-  KEY_MAPPING* newMapping;
-  BLOCK_HEAP* psHeap;
-
-#ifdef COVERMOUNT
-#ifdef NON_INTERACT		// escape key is the only valid mapping
-	if(subCode!=KEY_ESC)
-	{
-		return(NULL);
-	}
-#endif
-#endif
-
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(NULL);
   /* Get some memory for our binding */
-  newMapping = (KEY_MAPPING*)MALLOC(sizeof(KEY_MAPPING));
+  KEY_MAPPING* newMapping = (KEY_MAPPING*)malloc(sizeof(KEY_MAPPING));
 
   ASSERT_TEXT((int)newMapping, "Couldn't allocate memory for a key mapping");
 
   /* Plus one for the terminator */
-
-#ifdef _WIN32
-
-  newMapping->pName = (STRING*)MALLOC(strlen(name) + 1);
+  newMapping->pName = (STRING*)malloc(strlen(name) + 1);
   ASSERT_TEXT((int)newMapping->pName, "Couldn't allocate the memory for the string in a mapping");
-
-#else
-
-	if (strlen(name)==0)
-	{
-		newMapping->pName=NULL;
-	}
-	else
-	{
-		newMapping->pName = (STRING*)MALLOC(strlen(name)+1);
-	}
-
-#endif
-  memSetBlockHeap(psHeap);
 
   /* Copy over the name */
   strcpy(newMapping->pName, name);
@@ -650,7 +511,7 @@ KEY_MAPPING* keyAddMapping(const KEY_STATUS status, KEY_CODE metaCode, KEY_CODE 
   keyMappings = newMapping;
   numActiveMappings++;
 
-  return (newMapping);
+  return newMapping;
 }
 
 // ----------------------------------------------------------------------------------
@@ -658,7 +519,7 @@ KEY_MAPPING* keyAddMapping(const KEY_STATUS status, KEY_CODE metaCode, KEY_CODE 
 BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode)
 {
   KEY_MAPPING* mapping = keyFindMapping(metaCode, subCode);
-  return (keyRemoveMappingPt(mapping));
+  return keyRemoveMappingPt(mapping);
 }
 
 // ----------------------------------------------------------------------------------
@@ -669,9 +530,9 @@ KEY_MAPPING* keyFindMapping(KEY_CODE metaCode, KEY_CODE subCode)
   for (KEY_MAPPING* psCurr = keyMappings; psCurr != NULL; psCurr = psCurr->psNext)
   {
     if (psCurr->metaKeyCode == metaCode AND psCurr->subKeyCode == subCode)
-      return (psCurr);
+      return psCurr;
   }
-  return (NULL);
+  return NULL;
 }
 
 // ----------------------------------------------------------------------------------
@@ -689,16 +550,16 @@ BOOL keyRemoveMappingPt(const KEY_MAPPING* psToRemove)
   KEY_MAPPING *psPrev, *psCurr;
 
   if (psToRemove == NULL)
-    return (FALSE);
+    return FALSE;
 
   if (psToRemove == keyMappings AND keyMappings->psNext == NULL)
   {
     if (keyMappings->pName)
-      FREE(keyMappings->pName);		// ffs
-    FREE(keyMappings);
+      free(keyMappings->pName);		// ffs
+    free(keyMappings);
     keyMappings = NULL;
     numActiveMappings = 0;
-    return (TRUE);
+    return TRUE;
   }
 
   /* See if we can find it */
@@ -723,18 +584,18 @@ BOOL keyRemoveMappingPt(const KEY_MAPPING* psToRemove)
     }
     /* Free up the memory, first for the string  */
     if (psCurr->pName)
-      FREE(psCurr->pName);		// only free it if it was allocated in the first place (ffs)
+      free(psCurr->pName);		// only free it if it was allocated in the first place (ffs)
     /* and then for the mapping itself */
-    FREE(psCurr);
+    free(psCurr);
     numActiveMappings--;
-    return (TRUE);
+    return TRUE;
   }
-  return (FALSE);
+  return FALSE;
 }
 
 // ----------------------------------------------------------------------------------
 /* Just returns how many are active */
-UDWORD getNumMappings(void) { return (numActiveMappings); }
+UDWORD getNumMappings(void) { return numActiveMappings; }
 
 // ----------------------------------------------------------------------------------
 /* Manages update of all the active function mappings */
@@ -822,7 +683,7 @@ void keyProcessMappings(const BOOL bExclude)
       }
     }
     /* Process the combi ones */
-    if ((keyToProcess->metaKeyCode != KEY_IGNORE AND bMetaKeyDown) AND !(keyToProcess->status == KEYMAP__DEBUG AND
+    if (keyToProcess->metaKeyCode != KEY_IGNORE AND bMetaKeyDown AND !(keyToProcess->status == KEYMAP__DEBUG AND
       bDoingDebugMappings == FALSE))
     {
       /* It's a combo keypress - one held down and the other pressed */
@@ -859,14 +720,12 @@ void keyProcessMappings(const BOOL bExclude)
 /* Allows _new_ mappings to be made at runtime */
 BOOL checkQwertyKeys(void)
 {
-  KEY_CODE qKey;
-
   BOOL aquired = FALSE;
   /* Are we trying to make a new map marker? */
   if (keyDown(KEY_LALT))
   {
     /* Did we press a key */
-    qKey = getQwertyKey();
+    KEY_CODE qKey = getQwertyKey();
     if (qKey)
     {
       UDWORD tableEntry = asciiKeyCodeToTable(qKey);
@@ -887,7 +746,7 @@ BOOL checkQwertyKeys(void)
       qwertyKeyMappings[tableEntry].spin = g_player.r.y;
     }
   }
-  return (aquired);
+  return aquired;
 }
 #endif
 
@@ -920,11 +779,11 @@ void keyShowMapping(KEY_MAPPING* psMapping)
 #endif
 // ----------------------------------------------------------------------------------
 /* Returns the key code of the last sub key pressed - allows called functions to have a simple stack */
-KEY_CODE getLastSubKey(void) { return (lastSubKey); }
+KEY_CODE getLastSubKey(void) { return lastSubKey; }
 
 // ----------------------------------------------------------------------------------
 /* Returns the key code of the last meta key pressed - allows called functions to have a simple stack */
-KEY_CODE getLastMetaKey(void) { return (lastMetaKey); }
+KEY_CODE getLastMetaKey(void) { return lastMetaKey; }
 
 // ----------------------------------------------------------------------------------
 /* Allows us to enable/disable the whole mapping system */
@@ -958,21 +817,21 @@ KEY_CODE getQwertyKey(void)
   for (i = KEY_Q; i <= KEY_P; i++)
   {
     if (keyPressed(i))
-      return (i);	// top row key pressed
+      return i;	// top row key pressed
   }
 
   for (i = KEY_A; i <= KEY_L; i++)
   {
     if (keyPressed(i))
-      return (i);	// middle row key pressed 
+      return i;	// middle row key pressed 
   }
 
   for (i = KEY_Z; i <= KEY_M; i++)
   {
     if (keyPressed(i))
-      return (i);	// bottomw row key pressed
+      return i;	// bottomw row key pressed
   }
-  return (0);			// no ascii key pressed
+  return 0;			// no ascii key pressed
 }
 
 // ----------------------------------------------------------------------------------
@@ -984,11 +843,11 @@ UDWORD asciiKeyCodeToTable(KEY_CODE code)
   if (code <= KEY_P)
     code = code - KEY_Q;  // q is the first of the ascii scan codes
   else if (code <= KEY_L)
-    code = (code - KEY_A) + 10;	// ten keys from q to p
+    code = code - KEY_A + 10;	// ten keys from q to p
   else if (code <= KEY_M)
-    code = (code - KEY_Z) + 19;	// 19 keys before, the 10 from q..p and the 9 from a..l
+    code = code - KEY_Z + 19;	// 19 keys before, the 10 from q..p and the 9 from a..l
 
-  return ((UDWORD)code);
+  return (UDWORD)code;
 }
 
 // ----------------------------------------------------------------------------------
@@ -996,7 +855,7 @@ UDWORD asciiKeyCodeToTable(KEY_CODE code)
 UDWORD getMarkerX(KEY_CODE code)
 {
   UDWORD entry = asciiKeyCodeToTable(code);
-  return (qwertyKeyMappings[entry].xPos);
+  return qwertyKeyMappings[entry].xPos;
 }
 
 // ----------------------------------------------------------------------------------
@@ -1004,7 +863,7 @@ UDWORD getMarkerX(KEY_CODE code)
 UDWORD getMarkerY(KEY_CODE code)
 {
   UDWORD entry = asciiKeyCodeToTable(code);
-  return (qwertyKeyMappings[entry].yPos);
+  return qwertyKeyMappings[entry].yPos;
 }
 
 // ----------------------------------------------------------------------------------
@@ -1012,7 +871,7 @@ UDWORD getMarkerY(KEY_CODE code)
 SDWORD getMarkerSpin(KEY_CODE code)
 {
   UDWORD entry = asciiKeyCodeToTable(code);
-  return (qwertyKeyMappings[entry].spin);
+  return qwertyKeyMappings[entry].spin;
 }
 
 #endif
@@ -1022,7 +881,7 @@ void processDebugMappings(const BOOL val) { bDoingDebugMappings = val; }
 
 // ----------------------------------------------------------------------------------
 /* Returns present status of debug mapping processing */
-BOOL getDebugMappingStatus(void) { return (bDoingDebugMappings); }
+BOOL getDebugMappingStatus(void) { return bDoingDebugMappings; }
 // ----------------------------------------------------------------------------------
 BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE newMetaCode, KEY_CODE newSubCode)
 {
@@ -1044,48 +903,18 @@ BOOL keyReAssignMapping(KEY_CODE origMetaCode, KEY_CODE origSubCode, KEY_CODE ne
     }
   }
 
-  return (bFound);
+  return bFound;
 }
 
-/*
-BOOL	keyReAssignMappingName(STRING *pName, KEY_CODE newMetaCode, KEY_CODE newSubCode);
-{
-KEY_MAPPING	*psMapping;
-KEY_CODE	origMetaCode,origSubCode;
-BOOL	bReplaced;
-
-  	for(psMapping = keyMappings,bReplaced = FALSE; psMapping AND !bReplaced; 
-		psMapping = psMapping->psNext)
-	{
-		if(strcmp(psMapping->pName,pName) == FALSE)	//negative
-		{
-			if(psMapping->status==KEYMAP_ASSIGNABLE)
-			{
-				(void)keyAddMapping(psMapping->status,newMetaCode,
-					newSubCode, psMapping->action,psMapping->function,psMapping->pName);
-				bReplaced = TRUE;
-				origMetaCode = psMapping->metaKeyCode;
-				origSubCode = psMapping->subKeyCode;
-			}
-		}
-	}
-
-	if(bReplaced)
-	{
-		keyRemoveMapping(origMetaCode, origSubCode);
-	}
-	return(bReplaced);
-}
-*/
 // ----------------------------------------------------------------------------------
 KEY_MAPPING* getKeyMapFromName(const STRING* pName)
 {
   for (KEY_MAPPING* psMapping = keyMappings; psMapping; psMapping = psMapping->psNext)
   {
     if (strcmp(pName, psMapping->pName) == FALSE)
-      return (psMapping);
+      return psMapping;
   }
-  return (NULL);
+  return NULL;
 }
 
 // ----------------------------------------------------------------------------------
@@ -1098,10 +927,10 @@ BOOL keyReAssignMappingName(STRING* pName, KEY_CODE newMetaCode, KEY_CODE newSub
     {
       (void)keyAddMapping(psMapping->status, newMetaCode, newSubCode, psMapping->action, psMapping->function, psMapping->pName);
       keyRemoveMappingPt(psMapping);
-      return (TRUE);
+      return TRUE;
     }
   }
-  return (FALSE);
+  return FALSE;
 }
 
 // ----------------------------------------------------------------------------------

@@ -739,7 +739,7 @@ BOOL dataIMDBufferLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     if (psIMD == NULL)
     {
       Fatal("BinaryPIE load failed - %s", GetLastResourceFilename());
-      return (FALSE);
+      return FALSE;
     }
   }
 
@@ -751,14 +751,14 @@ BOOL dataIMGPAGELoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   UNUSEDPARAMETER(size);
 
-  iSprite* psSprite = MALLOC(sizeof(iSprite));
+  iSprite* psSprite = malloc(sizeof(iSprite));
   if (!psSprite)
     return FALSE;
 
   if (!iV_PCXLoadMem((SBYTE*)pBuffer, psSprite,NULL))
   {
     Fatal("IMGPAGE load failed");
-    FREE(psSprite);
+    free(psSprite);
     return FALSE;
   }
 
@@ -770,8 +770,8 @@ BOOL dataIMGPAGELoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 void dataIMGPAGERelease(void* pData)
 {
   iSprite* psSprite = pData;
-  FREE(psSprite->bmp);
-  FREE(psSprite);
+  free(psSprite->bmp);
+  free(psSprite);
 }
 
 // Tertiles loader. This version for software renderer.
@@ -810,7 +810,7 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     if (!remakeTileTextures())
     {
       Fatal("Problem converting the terrain graphics file");
-      return (FALSE);
+      return FALSE;
     }
   }
   else
@@ -818,7 +818,7 @@ BOOL dataTERTILESLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
     if (!makeTileTextures())
     {
       Fatal("Problem converting the terrain graphics file");
-      return (FALSE);
+      return FALSE;
     }
   }
 
@@ -838,7 +838,7 @@ void dataTERTILESRelease(void* pData)
   iSprite* psSprite = pData;
 
   freeTileTextures();
-  FREE(psSprite->bmp);
+  free(psSprite->bmp);
   bTilesPCXLoaded = FALSE;
 }
 
@@ -900,7 +900,7 @@ void dataHWTERTILESRelease(void* pData)
   iSprite* psSprite = pData;
 
   freeTileTextures();
-  FREE(psSprite->bmp);
+  free(psSprite->bmp);
   bTilesPCXLoaded = FALSE;
   pie_TexShutDown();
 }
@@ -982,24 +982,24 @@ BOOL bufferTexPageLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   }
   else
   {
-    TEXTUREPAGE* NewTexturePage = MALLOC(sizeof(TEXTUREPAGE));
+    TEXTUREPAGE* NewTexturePage = malloc(sizeof(TEXTUREPAGE));
     if (!NewTexturePage)
       return FALSE;
 
     NewTexturePage->Texture = NULL;
     NewTexturePage->Palette = NULL;
 
-    iPalette* psPal = MALLOC(sizeof(iPalette));
+    iPalette* psPal = malloc(sizeof(iPalette));
     if (!psPal)
       return FALSE;
 
-    iSprite* psSprite = MALLOC(sizeof(iSprite));
+    iSprite* psSprite = malloc(sizeof(iSprite));
     if (!psSprite)
       return FALSE;
 
     if (!iV_PCXLoadMem((SBYTE*)pBuffer, psSprite, NULL))
     {
-      FREE(psSprite);
+      free(psSprite);
       return FALSE;
     }
 
@@ -1049,8 +1049,8 @@ void dataISpriteRelease(void* pData)
 {
   iSprite* psSprite = pData;
 
-  FREE(psSprite->bmp);
-  FREE(psSprite);
+  free(psSprite->bmp);
+  free(psSprite);
 }
 
 /* Release a texPage */
@@ -1067,13 +1067,13 @@ void dataTexPageRelease(void* pData)
   if (Tpage->Texture != NULL)
   {
     if (Tpage->Texture->bmp != NULL)
-      FREE(Tpage->Texture->bmp);
-    FREE(Tpage->Texture);
+      free(Tpage->Texture->bmp);
+    free(Tpage->Texture);
   }
   if (Tpage->Palette != NULL)
-    FREE(Tpage->Palette);
+    free(Tpage->Palette);
 
-  FREE(pData);
+  free(pData);
 #endif
 }
 
@@ -1106,10 +1106,9 @@ void dataAudioRelease(void* pData)
   {
     TRACK* psTrack = pData;
 
-    ASSERT_TEXT(PTRVALID(psTrack, sizeof(TRACK)), "dataAudioRelease: invalid track pointer");
-
+    
     audio_ReleaseTrack(psTrack);
-    FREE(psTrack);
+    free(psTrack);
   }
 }
 
@@ -1161,7 +1160,7 @@ BOOL dataStrResLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
   // recreate the string resource if it was freed by a WRF release
   if (psStringRes == NULL)
   {
-    if (!stringsInitialise())
+    if (!stringsInitialize())
       return FALSE;
   }
 
@@ -1188,7 +1187,6 @@ void dataStrResRelease(const void* pData)
 BOOL dataScriptLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 {
   SCRIPT_CODE* psProg = NULL;
-  BLOCK_HEAP* psHeap;
   BOOL printHack = FALSE;
 
 #ifdef _WIN32
@@ -1197,16 +1195,11 @@ BOOL dataScriptLoad(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
 #ifndef NOSCRIPT
   DebugTrace("COMPILING SCRIPT ...%s\n", GetLastResourceFilename());
-  // make sure the memory system uses normal malloc for a compile
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(NULL);
 
   if (!scriptCompile(pBuffer, size, &psProg, SCRIPTTYPE))		// see script.h
   {
     Fatal("Script %s did not compile", GetLastResourceFilename());
-    return FALSE;
   }
-  memSetBlockHeap(psHeap);
 
   if (printHack)
     cpPrintProgram(psProg);
@@ -1238,7 +1231,7 @@ BOOL dataScriptLoadVals(UBYTE* pBuffer, const UDWORD size, void** ppData)
 
 BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
 {
-  if (!stageTwoInitialise())
+  if (!stageTwoInitialize())
     return FALSE;
 
   if (!loadGameInit(pFile,TRUE))
@@ -1246,7 +1239,7 @@ BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
   if (!loadGame(pFile, !KEEPOBJECTS, FREEMEM,TRUE))
     return FALSE;
 
-  if (!newMapInitialise())
+  if (!newMapInitialize())
     return FALSE;
 
   //not interested in this value

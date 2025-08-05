@@ -36,8 +36,8 @@ extern BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
 /* Free the memory used by a slider */
 extern void sliderFree(W_SLIDER* psWidget);
 
-/* Initialise a slider widget before running it */
-extern void sliderInitialise(W_SLIDER* psWidget);
+/* Initialize a slider widget before running it */
+extern void sliderInitialize(W_SLIDER* psWidget);
 
 /* Run a slider widget */
 extern void sliderRun(W_SLIDER* psWidget, const W_CONTEXT* psContext);

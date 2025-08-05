@@ -60,12 +60,12 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y);
 FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y);
 
 // -------------------------------------------------------------------------------
-BOOL waterOnMap(void) { return (bWaterOnMap); }
+BOOL waterOnMap(void) { return bWaterOnMap; }
 // -------------------------------------------------------------------------------
 //this function just allocates the memory now for MaxMapWidth, MaxMapHeight
 BOOL environInit(void)
 {
-  pEnvironData = MALLOC(sizeof(struct environ_data) * MAP_MAXWIDTH * MAP_MAXHEIGHT);
+  pEnvironData = malloc(sizeof(struct environ_data) * MAP_MAXWIDTH * MAP_MAXHEIGHT);
   if (!pEnvironData)
   {
     Fatal("Can't get memory for the environment data");
@@ -85,7 +85,7 @@ void environReset(void)
   {
     for (UDWORD j = 0; j < mapWidth; j++)
     {
-      UDWORD index = (i * mapWidth) + j;
+      UDWORD index = i * mapWidth + j;
       MAPTILE* psTile = mapTile(j, i);
       if (TERRAIN_TYPE(psTile) == TER_WATER)
       {
@@ -155,7 +155,7 @@ void environUpdate(void)
     for (UDWORD j = startX; j < endX; j++)
     {
       /* Get our index */
-      UDWORD index = (i * mapWidth) + j;
+      UDWORD index = i * mapWidth + j;
 
       /* Is it being updated? */
       if (pEnvironData[index].bProcess)
@@ -169,12 +169,12 @@ void environUpdate(void)
           case ET_WATER:
             lowest = ENVIRON_WATER_LOWEST;
             highest = ENVIRON_WATER_HIGHEST;
-            increment = ((MAKEFRACT(ENVIRON_WATER_SPEED) * pEnvironData[index].vec) * fraction);
+            increment = MAKEFRACT(ENVIRON_WATER_SPEED) * pEnvironData[index].vec * fraction;
             break;
           case ET_LAND:
             lowest = ENVIRON_LAND_LOWEST;
             highest = ENVIRON_LAND_HIGHEST;
-            increment = ((MAKEFRACT(ENVIRON_LAND_SPEED) * pEnvironData[index].vec) * fraction);
+            increment = MAKEFRACT(ENVIRON_LAND_SPEED) * pEnvironData[index].vec * fraction;
             break;
           default:
             Fatal("Weird environment type found");
@@ -210,19 +210,19 @@ void environUpdate(void)
 // -------------------------------------------------------------------------------
 UDWORD environGetValue(const UDWORD x, const UDWORD y)
 {
-  SDWORD retVal = MAKEINT(pEnvironData[(y * mapWidth) + x].val);
+  SDWORD retVal = MAKEINT(pEnvironData[y * mapWidth + x].val);
   if (retVal < 0)
     retVal = 0;
-  return (retVal);
+  return retVal;
 }
 
 // -------------------------------------------------------------------------------
 UDWORD environGetData(const UDWORD x, const UDWORD y)
 {
-  SDWORD retVal = (pEnvironData[(y * mapWidth) + x].data);
+  SDWORD retVal = pEnvironData[y * mapWidth + x].data;
   if (retVal < 0)
     retVal = 0;
-  return (retVal);
+  return retVal;
 }
 
 // -------------------------------------------------------------------------------
@@ -238,23 +238,23 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
       "mapHeight: y coordinate bigger than map height");
   */
   x = x > SDWORD_MAX ? 0 : x;//negative SDWORD passed as UDWORD
-  x = x >= (mapWidth << TILE_SHIFT) ? ((mapWidth - 1) << TILE_SHIFT) : x;
+  x = x >= mapWidth << TILE_SHIFT ? (mapWidth - 1) << TILE_SHIFT : x;
   y = y > SDWORD_MAX ? 0 : y;//negative SDWORD passed as UDWORD
-  y = y >= (mapHeight << TILE_SHIFT) ? ((mapHeight - 1) << TILE_SHIFT) : y;
+  y = y >= mapHeight << TILE_SHIFT ? (mapHeight - 1) << TILE_SHIFT : y;
 
   /* Tile comp */
   UDWORD tileX = x >> TILE_SHIFT;
   UDWORD tileY = y >> TILE_SHIFT;
 
   /* Inter tile comp */
-  SDWORD ox = (x & (TILE_UNITS - 1));
-  SDWORD oy = (y & (TILE_UNITS - 1));
+  SDWORD ox = x & TILE_UNITS - 1;
+  SDWORD oy = y & TILE_UNITS - 1;
 
   /* If this happens, then get quick height */
   if (!x AND !y)
-    return (map_TileMistValue(tileX, tileY));
+    return map_TileMistValue(tileX, tileY);
 
-  UDWORD tileYOffset = (tileY * mapWidth);
+  UDWORD tileYOffset = tileY * mapWidth;
 
   //	ox = (SDWORD)x - (SDWORD)(tileX << TILE_SHIFT);
   //	oy = (SDWORD)y - (SDWORD)(tileY << TILE_SHIFT);
@@ -267,7 +267,7 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
   //different code for 4 different triangle cases
   if (psMapTiles[tileX + tileYOffset].texture & TILE_TRIFLIP)
   {
-    if ((ox + oy) > TILE_UNITS)//tile split top right to bottom left object if in bottom right half
+    if (ox + oy > TILE_UNITS)//tile split top right to bottom left object if in bottom right half
     {
       ox = TILE_UNITS - ox;
       oy = TILE_UNITS - oy;
@@ -275,22 +275,22 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
       hx = MAKEINT(pEnvironData[tileX + 1 + tileYOffset].val);
       hxy = MAKEINT(pEnvironData[tileX + 1 + tileYOffset + mapWidth].val);
 
-      dx = ((hy - hxy) * ox) / TILE_UNITS;
-      dy = ((hx - hxy) * oy) / TILE_UNITS;
+      dx = (hy - hxy) * ox / TILE_UNITS;
+      dy = (hx - hxy) * oy / TILE_UNITS;
 
       retVal = (UDWORD)(hxy + dx + dy);
-      return (retVal * 4);
+      return retVal * 4;
     }
     //tile split top right to bottom left object if in top left half
     h0 = MAKEINT(pEnvironData[tileX + tileYOffset].val);
     hy = MAKEINT(pEnvironData[tileX + tileYOffset + mapWidth].val);
     hx = MAKEINT(pEnvironData[tileX + 1 + tileYOffset].val);
 
-    dx = ((hx - h0) * ox) / TILE_UNITS;
-    dy = ((hy - h0) * oy) / TILE_UNITS;
+    dx = (hx - h0) * ox / TILE_UNITS;
+    dy = (hy - h0) * oy / TILE_UNITS;
 
     retVal = (UDWORD)(h0 + dx + dy);
-    return (retVal * 4);
+    return retVal * 4;
   }
   if (ox > oy) //tile split topleft to bottom right object if in top right half
   {
@@ -298,21 +298,21 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
     hx = MAKEINT(pEnvironData[tileX + 1 + tileYOffset].val);
     hxy = MAKEINT(pEnvironData[tileX + 1 + tileYOffset + mapWidth].val);
 
-    dx = ((hx - h0) * ox) / TILE_UNITS;
-    dy = ((hxy - hx) * oy) / TILE_UNITS;
+    dx = (hx - h0) * ox / TILE_UNITS;
+    dy = (hxy - hx) * oy / TILE_UNITS;
     retVal = (UDWORD)(h0 + dx + dy);
-    return (retVal * 4);
+    return retVal * 4;
   }
   //tile split topleft to bottom right object if in bottom left half
   h0 = MAKEINT(pEnvironData[tileX + tileYOffset].val);
   hy = MAKEINT(pEnvironData[tileX + tileYOffset + mapWidth].val);
   hxy = MAKEINT(pEnvironData[tileX + 1 + tileYOffset + mapWidth].val);
 
-  dx = ((hxy - hy) * ox) / TILE_UNITS;
-  dy = ((hy - h0) * oy) / TILE_UNITS;
+  dx = (hxy - hy) * ox / TILE_UNITS;
+  dy = (hy - h0) * oy / TILE_UNITS;
 
   retVal = (UDWORD)(h0 + dx + dy);
-  return (retVal * 4);
+  return retVal * 4;
   return 0;
 }
 
@@ -320,8 +320,8 @@ extern UDWORD map_MistValue(UDWORD x, UDWORD y)
 /* Return height of tile at x,y */
 FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
 {
-  x = x >= (mapWidth) ? (mapWidth - 1) : x;
-  y = y >= (mapHeight) ? (mapHeight - 1) : y;
+  x = x >= mapWidth ? mapWidth - 1 : x;
+  y = y >= mapHeight ? mapHeight - 1 : y;
 #ifdef _WIN32
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
@@ -331,13 +331,13 @@ FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
 		return 0;
 	}
 #endif
-  return (MAKEINT(pEnvironData[x + (y * mapWidth)].val) * 4);
+  return MAKEINT(pEnvironData[x + y * mapWidth].val) * 4;
 }
 
 // -------------------------------------------------------------------------------
 void environShutDown(void)
 {
   if (pEnvironData)
-    FREE(pEnvironData);
+    free(pEnvironData);
 }
 #endif

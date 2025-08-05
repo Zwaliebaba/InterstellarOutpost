@@ -38,12 +38,11 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit)
     return FALSE;
   }
 
-  //	ASSERT_TEXT(PTRVALID(psInit->psFont, sizeof(PROP_FONT)),
-  //		"editBoxCreate: Invalid font pointer");
+  //	  //		"editBoxCreate: Invalid font pointer");
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_EDITBOX*)MALLOC(sizeof(W_EDITBOX));
+  *ppsWidget = (W_EDITBOX*)malloc(sizeof(W_EDITBOX));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psEdbHeap, ppsWidget))
@@ -53,7 +52,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit)
     return FALSE;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_EDITBOX;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -85,7 +84,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit)
   else
     (*ppsWidget)->aText[0] = 0;
 
-  editBoxInitialise(*ppsWidget);
+  editBoxInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -94,17 +93,16 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit)
 void editBoxFree(W_EDITBOX* psWidget)
 {
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psEdbHeap, psWidget);
 #endif
 }
 
-/* Initialise an edit box widget */
-void editBoxInitialise(W_EDITBOX* psWidget)
+/* Initialize an edit box widget */
+void editBoxInitialize(W_EDITBOX* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_EDITBOX)), "editBoxInitialise: Invalid edit box pointer");
-
+  
   psWidget->state = WEDBS_FIXED;
   psWidget->printStart = 0;
   iV_SetFont(psWidget->FontID);
@@ -451,8 +449,7 @@ void editBoxRun(W_EDITBOX* psWidget, const W_CONTEXT* psContext)
 /* Set the current string for the edit box */
 void editBoxSetString(W_EDITBOX* psWidget, STRING* pText)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_EDITBOX)), "editBoxSetString: Invalid edit box pointer");
-
+  
   widgCopyString(psWidget->aText, pText);
   psWidget->state = WEDBS_FIXED;
   psWidget->printStart = 0;

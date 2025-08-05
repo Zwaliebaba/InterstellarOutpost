@@ -106,7 +106,7 @@ void SetMousePos(const UDWORD nowt, const UDWORD x, const UDWORD y)
 
 void AllocateSnapBuffer(CURSORSNAP* SnapBuffer, const UWORD MaxSnaps)
 {
-  SnapBuffer->SnapCoords = MALLOC(sizeof(CURSORSNAP) * MaxSnaps);
+  SnapBuffer->SnapCoords = malloc(sizeof(CURSORSNAP) * MaxSnaps);
   SnapBuffer->MaxSnaps = MaxSnaps;
   SnapBuffer->NumSnaps = 0;
   SnapBuffer->CurrentSnap = 0;
@@ -114,7 +114,7 @@ void AllocateSnapBuffer(CURSORSNAP* SnapBuffer, const UWORD MaxSnaps)
   SnapBuffer->NewCurrentID = 0;
 }
 
-void ReleaseSnapBuffer(CURSORSNAP* SnapBuffer) { FREE(SnapBuffer->SnapCoords); }
+void ReleaseSnapBuffer(CURSORSNAP* SnapBuffer) { free(SnapBuffer->SnapCoords); }
 
 void StartCursorSnap(CURSORSNAP* SnapBuffer)
 {
@@ -351,8 +351,7 @@ void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, const 
 #ifdef SNAP_ERASABLE
 		if( ((i != CurrentSnap) || (Direction == SNAP_NEAREST)) && (SnapBuffer->SnapCoords[i].FormID) ) {
 #else
-    if (((i != CurrentSnap) || (Direction == SNAP_NEAREST)) && ((SnapBuffer->SnapCoords[i].FormID == EnabledFormID) || (
-      EnabledFormID == 0)))
+    if ((i != CurrentSnap || Direction == SNAP_NEAREST) && (SnapBuffer->SnapCoords[i].FormID == EnabledFormID || EnabledFormID == 0))
     {
 #endif
       dx = SnapBuffer->SnapCoords[i].SnapX - ThisX;
@@ -383,7 +382,7 @@ void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, const 
 
         Dist = dx * Bias->UDxBias + dy * Bias->UDyBias;
         //DebugTrace("SNAP_UP %d %d : %d %d : %d\n",abs(dx),abs(dy),abs(dx*Bias->UDxBias),abs(dy*Bias->UDyBias),Dist);
-        if ((Dist < NearestDist) && (dx < MaxXDist))
+        if (Dist < NearestDist && dx < MaxXDist)
         {
           NearestSnap = i;
           NearestDist = Dist;
@@ -402,7 +401,7 @@ void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, const 
 
         Dist = dx * Bias->RDxBias + dy * Bias->RDyBias;
         //DebugTrace("SNAP_RIGHT %d %d : %d %d : %d\n",abs(dx),abs(dy),abs(dx*Bias->RDxBias),abs(dy*Bias->RDyBias),Dist);
-        if ((Dist < NearestDist) && (dy < MaxYDist))
+        if (Dist < NearestDist && dy < MaxYDist)
         {
           NearestSnap = i;
           NearestDist = Dist;
@@ -421,7 +420,7 @@ void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, const 
 
         Dist = dx * Bias->DDxBias + dy * Bias->DDyBias;
         //DebugTrace("SNAP_DOWN %d %d : %d %d : %d\n",abs(dx),abs(dy),abs(dx*Bias->DDxBias),abs(dy*Bias->DDyBias),Dist));
-        if ((Dist < NearestDist) && (dx < MaxXDist))
+        if (Dist < NearestDist && dx < MaxXDist)
         {
           NearestSnap = i;
           NearestDist = Dist;
@@ -439,7 +438,7 @@ void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, const 
         dy = abs(dy);
         Dist = dx * Bias->LDxBias + dy * Bias->LDyBias;
         //DebugTrace("SNAP_LEFT %d %d : %d %d : %d\n",abs(dx),abs(dy),abs(dx*Bias->LDxBias),abs(dy*Bias->LDyBias),Dist);
-        if ((Dist < NearestDist) && (dy < MaxYDist))
+        if (Dist < NearestDist && dy < MaxYDist)
         {
           NearestSnap = i;
           NearestDist = Dist;

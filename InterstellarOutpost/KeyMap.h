@@ -40,7 +40,7 @@ typedef struct _keyMapping
 //extern BOOL	keyAddMapping			( UDWORD functionId, KEY_CODE metaCode, KEY_CODE subCode );
 //extern BOOL	keyAddMapping			( KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action, void *function, STRING *name );
 extern KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subcode, KEY_ACTION action,
-                                  void (*pKeyMapFunc)(void), STRING* name);
+                                  void (*pKeyMapFunc)(void), const STRING* name);
 extern BOOL keyRemoveMapping(KEY_CODE metaCode, KEY_CODE subCode);
 extern KEY_MAPPING* keyGetMappingFromFunction(const void* function);
 extern BOOL keyRemoveMappingPt(const KEY_MAPPING* psToRemove);

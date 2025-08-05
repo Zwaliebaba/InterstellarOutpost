@@ -33,7 +33,7 @@ void pwrcSetPlayerCryptPower(const UDWORD player, UDWORD power)
 
   asPCrypt[player].pad1 = (UWORD)rand();
   asPCrypt[player].key = (UDWORD)rand();
-  asPCrypt[player].xorHigh = (UWORD)((power >> 16) ^ (asPCrypt[player].key >> 16));
+  asPCrypt[player].xorHigh = (UWORD)(power >> 16 ^ asPCrypt[player].key >> 16);
   asPCrypt[player].xorLow = (UWORD)(power ^ asPCrypt[player].key);
   asPCrypt[player].pad2 = (UBYTE)rand();
 
@@ -64,12 +64,12 @@ BOOL pwrcCheckPlayerCryptPower(const UDWORD player, const UDWORD power)
 
   ASSERT_TEXT(player < MAX_PLAYERS, "pwrcCheckPlayerCryptPower: invalid player number");
 
-  if (!bMultiPlayer || !NetPlay.bComms || (player != selectedPlayer))
+  if (!bMultiPlayer || !NetPlay.bComms || player != selectedPlayer)
     return TRUE;
 
   BOOL match = TRUE;
 
-  UWORD res = (UWORD)((power >> 16) ^ (asPCrypt[player].key >> 16));
+  UWORD res = (UWORD)(power >> 16 ^ asPCrypt[player].key >> 16);
   if (res != asPCrypt[player].xorHigh)
     match = FALSE;
 
@@ -78,10 +78,10 @@ BOOL pwrcCheckPlayerCryptPower(const UDWORD player, const UDWORD power)
     match = FALSE;
 
   memcpy(aPower, &power, 4);
-  match = match && (asPCrypt[player].aShuffle[0] == aPower[3]);
-  match = match && (asPCrypt[player].aShuffle[1] == aPower[0]);
-  match = match && (asPCrypt[player].aShuffle[2] == aPower[2]);
-  match = match && (asPCrypt[player].aShuffle[3] == aPower[1]);
+  match = match && asPCrypt[player].aShuffle[0] == aPower[3];
+  match = match && asPCrypt[player].aShuffle[1] == aPower[0];
+  match = match && asPCrypt[player].aShuffle[2] == aPower[2];
+  match = match && asPCrypt[player].aShuffle[3] == aPower[1];
 
   // if the power didn't match set the flag so that messages can be sent
   if (!match)
@@ -100,7 +100,7 @@ void pwrcUpdate(void)
 
   for (SDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    if ((i == (SDWORD)selectedPlayer) && !asPCrypt[i].valid && (asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime))
+    if (i == (SDWORD)selectedPlayer && !asPCrypt[i].valid && asPCrypt[i].lastSent + PWRC_MESSAGE_PAUSE < gameTime)
     {
       sprintf(aBuff, "WARNING %s IS CHEATING (Power Changed)", getPlayerName(i));
       sendTextMessage(aBuff, TRUE);

@@ -81,7 +81,7 @@ typedef struct _level_dataset
 // the current level descriptions
 extern LEVEL_DATASET* psLevels;
 
-BOOL levInitialise(void);
+BOOL levInitialize(void);
 
 // parse a level description data file
 extern BOOL levParse(UBYTE* pBuffer, SDWORD size);

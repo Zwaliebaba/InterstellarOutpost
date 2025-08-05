@@ -23,8 +23,8 @@ extern UBYTE** apEquivZones;
 
 extern UBYTE* aZoneReachable;
 
-// Initialise the gateway system
-BOOL gwInitialise(void);
+// Initialize the gateway system
+BOOL gwInitialize(void);
 
 // Shutdown the gateway system
 void gwShutDown(void);

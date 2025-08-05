@@ -44,8 +44,6 @@ typedef struct _obj_heap
   UDWORD objSize;		// The size of the objects being stored on the heap
   UDWORD initAlloc;		// The initial number of objects allocated
   UDWORD extAlloc;		// The number of objects to allocate after the initial
-  // allocation is used up
-  struct _block_heap* psBlkHeap;		// which block heap (if any) this object heap was allocated from
 
   FREE_OBJECT* psFree;	// The currently free objects
 
@@ -91,9 +89,6 @@ extern void heapReset(OBJ_HEAP* psHeap);
 
 /* Destroy a heap and release all the memory associated with it */
 extern void heapDestroy(OBJ_HEAP* psHeap);
-
-/* Produce a summary report on the heaps ... DEBUG_MALLOC only */
-void heapReport(void);
 
 /****************************************************************************************/
 /*                            Macro definitions                                         */

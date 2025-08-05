@@ -21,8 +21,8 @@ extern void iV_GetTextExtents(unsigned char* String, int* Width, int* y0, int* y
 extern int iV_GetTextAboveBase(void);
 extern int iV_GetTextBelowBase(void);
 extern int iV_GetTextLineSize(void);
-extern int iV_GetTextWidth(const unsigned char* String);
-extern int iV_GetCharWidth(unsigned char Char);
+extern int iV_GetTextWidth(const char* String);
+extern int iV_GetCharWidth(char _char);
 extern void iV_SetTextColour(SWORD Index);
 
 #define ASCII_SPACE			(32)
@@ -57,7 +57,7 @@ extern void pie_SetFormattedTextFlags(UDWORD Flags);
 extern UDWORD pie_GetFormattedTextFlags(void);
 extern void pie_StartTextExtents(void);
 extern void pie_FillTextExtents(int BorderThickness, UBYTE r, UBYTE g, UBYTE b, BOOL Alpha);
-extern UDWORD pie_DrawFormattedText(UBYTE* String, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
+extern UDWORD pie_DrawFormattedText(UBYTE* _string, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
 
 extern void pie_DrawText(const unsigned char* string, UDWORD x, UDWORD y);
 extern void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned char* String, int XPos, int YPos);

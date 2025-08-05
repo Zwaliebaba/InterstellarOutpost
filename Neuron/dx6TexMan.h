@@ -1,27 +1,15 @@
-/*
- * dx6TexMan.h
- *
- * renderer control for pumpkin library functions.
- *
- */
+#pragma once
 
-#ifndef _dx6TexMan_h
-#define _dx6TexMan_h
 #include "pieTypes.h"
 
-/*
- *	Global Definitions
- */
+BOOL dtm_Initialize(void);
+BOOL dtm_ReleaseTextures(void);
+BOOL dtm_RestoreTextures(void);
+BOOL dtm_ReloadAllTextures(void);
+BOOL dtm_ReLoadTexture(SDWORD i);
+void dtm_SetTexturePage(SDWORD i);
+BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index);
+BOOL dtm_LoadRadarSurface(BYTE* radarBuffer);
+SDWORD dtm_GetRadarTexImageSize(void);
 
-extern BOOL dtm_Initialise(void);
-extern BOOL dtm_ReleaseTextures(void);
-extern BOOL dtm_RestoreTextures(void);
-extern BOOL dtm_ReloadAllTextures(void);
-extern BOOL dtm_ReLoadTexture(SDWORD i);
-extern void dtm_SetTexturePage(SDWORD i);
-extern BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index);
-extern BOOL dtm_LoadRadarSurface(BYTE* radarBuffer);
-extern SDWORD dtm_GetRadarTexImageSize(void);
-
-extern void dx6_SetBilinear(BOOL bBilinearOn);
-#endif // 
+void dx6_SetBilinear(BOOL bBilinearOn);

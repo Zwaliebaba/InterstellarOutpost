@@ -5,7 +5,7 @@
 extern BOOL DirectControl;
 extern DROID* psDrivenDroid;
 
-inline BOOL driveHasDriven(void) { return (DirectControl) && (psDrivenDroid != NULL) ? TRUE : FALSE; }
+inline BOOL driveHasDriven(void) { return DirectControl && psDrivenDroid != NULL ? TRUE : FALSE; }
 
 // Returns TRUE if drive mode is active.
 //
@@ -15,12 +15,12 @@ inline BOOL driveModeActive(void) { return DirectControl; }
 //
 inline BOOL driveIsDriven(const DROID* psDroid)
 {
-  return (DirectControl) && (psDrivenDroid != NULL) && (psDroid == psDrivenDroid) ? TRUE : FALSE;
+  return DirectControl && psDrivenDroid != NULL && psDroid == psDrivenDroid ? TRUE : FALSE;
 }
 
 inline BOOL driveIsFollower(const DROID* psDroid)
 {
-  return (DirectControl) && (psDrivenDroid != NULL) && (psDroid != psDrivenDroid) && psDroid->selected ? TRUE : FALSE;
+  return DirectControl && psDrivenDroid != NULL && psDroid != psDrivenDroid && psDroid->selected ? TRUE : FALSE;
 }
 
 inline DROID* driveGetDriven(void) { return psDrivenDroid; }

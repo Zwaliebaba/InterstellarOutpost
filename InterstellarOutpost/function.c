@@ -94,7 +94,7 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
   totalFunctions = numCR((UBYTE*)pFunctionData, bufferSize);
 
   //allocate storage for the Function pointer array
-  asFunctions = (FUNCTION**)MALLOC(totalFunctions * sizeof(FUNCTION*));
+  asFunctions = (FUNCTION**)malloc(totalFunctions * sizeof(FUNCTION*));
   if (!asFunctions)
   {
     Fatal("Out of memory");
@@ -114,9 +114,9 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     FunctionType[0] = '\0';
     sscanf(pFunctionData, "%[^',']", &FunctionType);
     UDWORD type = functionType(FunctionType);
-    pFunctionData += (strlen(FunctionType) + 1);
+    pFunctionData += strlen(FunctionType) + 1;
 
-    if (!(pLoadFunction[type](pFunctionData)))
+    if (!pLoadFunction[type](pFunctionData))
       return FALSE;
     //increment the pointer to the start of the next record
     pFunctionData = strchr(pFunctionData, '\n') + 1;
@@ -124,12 +124,12 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
   //set the function list pointer to the start				
   asFunctions = pStartList;
 
-  //	FREE (pStartFunctionData);
+  //	free (pStartFunctionData);
 
   //create Upgrade arrays
   //for (player = 0; player < MAX_PLAYERS; player++)
   //{
-  /*apProductionUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numProductionUpgrades * 
+  /*apProductionUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numProductionUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apProductionUpgrades[player])
   {
@@ -137,7 +137,7 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     return FALSE;
   }
 
-  apResearchUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numResearchUpgrades * 
+  apResearchUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numResearchUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apResearchUpgrades[player])
   {
@@ -145,7 +145,7 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     return FALSE;
   }*/
 
-  /*apBodyUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numBodyUpgrades * 
+  /*apBodyUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numBodyUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apBodyUpgrades[player])
   {
@@ -153,7 +153,7 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     return FALSE;
   }*/
 
-  /*apArmourUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numArmourUpgrades * 
+  /*apArmourUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numArmourUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apArmourUpgrades[player])
   {
@@ -161,7 +161,7 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     return FALSE;
   }*/
 
-  /*apRepairUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numRepairUpgrades * 
+  /*apRepairUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numRepairUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apRepairUpgrades[player])
   {
@@ -169,14 +169,14 @@ BOOL loadFunctionStats(SBYTE* pFunctionData, const UDWORD bufferSize)
     return FALSE;
   }*/
 
-  /*apResistanceUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numResistanceUpgrades * 
+  /*apResistanceUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numResistanceUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apResistanceUpgrades[player])
   {
     Fatal("Out of memory");
     return FALSE;
   }*/
-  /*apWeaponUpgrades[player] = (FUNCTION_UPGRADE *) MALLOC(numWeaponUpgrades * 
+  /*apWeaponUpgrades[player] = (FUNCTION_UPGRADE *) malloc(numWeaponUpgrades * 
     sizeof(FUNCTION_UPGRADE));
   if (!apWeaponUpgrades[player])
   {
@@ -278,7 +278,7 @@ BOOL storeName(FUNCTION* pFunction, STRING* pNameToStore)
 #ifdef HASH_NAMES
 	pFunction->NameHash=HashString(pNameToStore);
 #else
-  pFunction->pName = (STRING*)MALLOC(strlen(pNameToStore) + 1);
+  pFunction->pName = (STRING*)malloc(strlen(pNameToStore) + 1);
   if (pFunction->pName == NULL)
   {
     Fatal("Function Name - Out of memory");
@@ -295,7 +295,7 @@ BOOL storeName(FUNCTION* pFunction, STRING* pNameToStore)
 	STRING					functionName[50];
 
 	//allocate storage
-	psFunction = (FUNCTION *)MALLOC(sizeof(FUNCTION));
+	psFunction = (FUNCTION *)malloc(sizeof(FUNCTION));
 	if (psFunction == NULL)
 	{
 		Fatal("Function - Out of memory");
@@ -345,7 +345,7 @@ BOOL loadProduction(const SBYTE* pData)
     UDWORD	HashedName;
   #endif*/
   //allocate storage
-  PRODUCTION_FUNCTION* psFunction = (PRODUCTION_FUNCTION*)MALLOC(sizeof(PRODUCTION_FUNCTION));
+  PRODUCTION_FUNCTION* psFunction = (PRODUCTION_FUNCTION*)malloc(sizeof(PRODUCTION_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Production Function - Out of memory");
@@ -440,7 +440,7 @@ BOOL loadProductionUpgradeFunction(const SBYTE* pData)
   UDWORD outputModifier;
 
   //allocate storage
-  PRODUCTION_UPGRADE_FUNCTION* psFunction = (PRODUCTION_UPGRADE_FUNCTION*)MALLOC(sizeof(PRODUCTION_UPGRADE_FUNCTION));
+  PRODUCTION_UPGRADE_FUNCTION* psFunction = (PRODUCTION_UPGRADE_FUNCTION*)malloc(sizeof(PRODUCTION_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Production Upgrade Function - Out of memory");
@@ -489,7 +489,7 @@ BOOL loadResearchFunction(const SBYTE* pData)
   STRING functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  RESEARCH_FUNCTION* psFunction = (RESEARCH_FUNCTION*)MALLOC(sizeof(RESEARCH_FUNCTION));
+  RESEARCH_FUNCTION* psFunction = (RESEARCH_FUNCTION*)malloc(sizeof(RESEARCH_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Research Function - Out of memory");
@@ -521,7 +521,7 @@ BOOL loadReArmFunction(const SBYTE* pData)
   STRING functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  REARM_FUNCTION* psFunction = (REARM_FUNCTION*)MALLOC(sizeof(REARM_FUNCTION));
+  REARM_FUNCTION* psFunction = (REARM_FUNCTION*)malloc(sizeof(REARM_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("ReArm Function - Out of memory");
@@ -612,7 +612,7 @@ BOOL loadUpgradeFunction(const SBYTE* pData, const UBYTE type)
   UDWORD modifier;
 
   //allocate storage
-  UPGRADE_FUNCTION* psFunction = (UPGRADE_FUNCTION*)MALLOC(sizeof(UPGRADE_FUNCTION));
+  UPGRADE_FUNCTION* psFunction = (UPGRADE_FUNCTION*)malloc(sizeof(UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Upgrade Function - Out of memory");
@@ -654,7 +654,7 @@ BOOL loadDroidBodyUpgradeFunction(const SBYTE* pData)
   UDWORD modifier, armourKinetic, armourHeat, body, droid, cyborg;
 
   //allocate storage
-  DROIDBODY_UPGRADE_FUNCTION* psFunction = (DROIDBODY_UPGRADE_FUNCTION*)MALLOC(sizeof(DROIDBODY_UPGRADE_FUNCTION));
+  DROIDBODY_UPGRADE_FUNCTION* psFunction = (DROIDBODY_UPGRADE_FUNCTION*)malloc(sizeof(DROIDBODY_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("UnitBody Upgrade Function - Out of memory");
@@ -707,7 +707,7 @@ BOOL loadDroidSensorUpgradeFunction(const SBYTE* pData)
   UDWORD modifier, range;
 
   //allocate storage
-  DROIDSENSOR_UPGRADE_FUNCTION* psFunction = (DROIDSENSOR_UPGRADE_FUNCTION*)MALLOC(sizeof(DROIDSENSOR_UPGRADE_FUNCTION));
+  DROIDSENSOR_UPGRADE_FUNCTION* psFunction = (DROIDSENSOR_UPGRADE_FUNCTION*)malloc(sizeof(DROIDSENSOR_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("UnitSensor Upgrade Function - Out of memory");
@@ -750,7 +750,7 @@ BOOL loadWeaponUpgradeFunction(const SBYTE* pData)
   UDWORD firePause, shortHit, longHit, damage, radiusDamage, incenDamage, radiusHit;
 
   //allocate storage
-  WEAPON_UPGRADE_FUNCTION* psFunction = (WEAPON_UPGRADE_FUNCTION*)MALLOC(sizeof(WEAPON_UPGRADE_FUNCTION));
+  WEAPON_UPGRADE_FUNCTION* psFunction = (WEAPON_UPGRADE_FUNCTION*)malloc(sizeof(WEAPON_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Weapon Upgrade Function - Out of memory");
@@ -809,7 +809,7 @@ BOOL loadStructureUpgradeFunction(const SBYTE* pData)
   UDWORD armour, body, resistance;
 
   //allocate storage
-  STRUCTURE_UPGRADE_FUNCTION* psFunction = (STRUCTURE_UPGRADE_FUNCTION*)MALLOC(sizeof(STRUCTURE_UPGRADE_FUNCTION));
+  STRUCTURE_UPGRADE_FUNCTION* psFunction = (STRUCTURE_UPGRADE_FUNCTION*)malloc(sizeof(STRUCTURE_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Structure Upgrade Function - Out of memory");
@@ -854,7 +854,7 @@ BOOL loadWallDefenceUpgradeFunction(const SBYTE* pData)
   UDWORD armour, body;
 
   //allocate storage
-  WALLDEFENCE_UPGRADE_FUNCTION* psFunction = (WALLDEFENCE_UPGRADE_FUNCTION*)MALLOC(sizeof(WALLDEFENCE_UPGRADE_FUNCTION));
+  WALLDEFENCE_UPGRADE_FUNCTION* psFunction = (WALLDEFENCE_UPGRADE_FUNCTION*)malloc(sizeof(WALLDEFENCE_UPGRADE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("WallDefence Upgrade Function - Out of memory");
@@ -899,7 +899,7 @@ BOOL loadWallDefenceUpgradeFunction(const SBYTE* pData)
 	STRING						functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (BODY_UPGRADE_FUNCTION *)MALLOC(sizeof
+	psFunction = (BODY_UPGRADE_FUNCTION *)malloc(sizeof
 		(BODY_UPGRADE_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -936,7 +936,7 @@ BOOL loadWallDefenceUpgradeFunction(const SBYTE* pData)
 	STRING						functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (RADAR_MAP_FUNCTION *)MALLOC(sizeof
+	psFunction = (RADAR_MAP_FUNCTION *)malloc(sizeof
 		(RADAR_MAP_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -970,7 +970,7 @@ BOOL loadPowerGenFunction(const SBYTE* pData)
   STRING functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  POWER_GEN_FUNCTION* psFunction = (POWER_GEN_FUNCTION*)MALLOC(sizeof(POWER_GEN_FUNCTION));
+  POWER_GEN_FUNCTION* psFunction = (POWER_GEN_FUNCTION*)malloc(sizeof(POWER_GEN_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Power Gen Function - Out of memory");
@@ -1009,7 +1009,7 @@ BOOL loadResourceFunction(const SBYTE* pData)
   STRING functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  RESOURCE_FUNCTION* psFunction = (RESOURCE_FUNCTION*)MALLOC(sizeof(RESOURCE_FUNCTION));
+  RESOURCE_FUNCTION* psFunction = (RESOURCE_FUNCTION*)malloc(sizeof(RESOURCE_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Resource Function - Out of memory");
@@ -1043,7 +1043,7 @@ BOOL loadResourceFunction(const SBYTE* pData)
 	STRING						functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (POWER_REG_FUNCTION *)MALLOC(sizeof
+	psFunction = (POWER_REG_FUNCTION *)malloc(sizeof
 		(POWER_REG_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -1078,7 +1078,7 @@ BOOL loadResourceFunction(const SBYTE* pData)
 	STRING						functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (POWER_RELAY_FUNCTION *)MALLOC(sizeof
+	psFunction = (POWER_RELAY_FUNCTION *)malloc(sizeof
 		(POWER_RELAY_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -1112,7 +1112,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
   STRING functionName[MAX_NAME_SIZE];
 
   //allocate storage
-  REPAIR_DROID_FUNCTION* psFunction = (REPAIR_DROID_FUNCTION*)MALLOC(sizeof(REPAIR_DROID_FUNCTION));
+  REPAIR_DROID_FUNCTION* psFunction = (REPAIR_DROID_FUNCTION*)malloc(sizeof(REPAIR_DROID_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Repair Droid Function - Out of memory");
@@ -1155,7 +1155,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
 	ECM_STATS*						pECMType;
 
 	//allocate storage
-	psFunction = (DEFENSIVE_STRUCTURE_FUNCTION *)MALLOC(
+	psFunction = (DEFENSIVE_STRUCTURE_FUNCTION *)malloc(
 		sizeof(DEFENSIVE_STRUCTURE_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -1226,7 +1226,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
 	STRING				functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (HQ_FUNCTION *)MALLOC(sizeof(HQ_FUNCTION));
+	psFunction = (HQ_FUNCTION *)malloc(sizeof(HQ_FUNCTION));
 	if (psFunction == NULL)
 	{
 		Fatal("HQ Function - Out of memory");
@@ -1263,7 +1263,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
 //	ARMOUR_STATS*				pArmourType;
 
 	//allocate storage
-	psFunction = (ARMOUR_UPGRADE_FUNCTION *)MALLOC(sizeof(ARMOUR_UPGRADE_FUNCTION));
+	psFunction = (ARMOUR_UPGRADE_FUNCTION *)malloc(sizeof(ARMOUR_UPGRADE_FUNCTION));
 	if (psFunction == NULL)
 	{
 		Fatal("Armour Upgrade Function - Out of memory");
@@ -1326,7 +1326,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
 	UDWORD	HashedName;
 #endif
 	//allocate storage
-	psFunction = (REPAIR_UPGRADE_FUNCTION *)MALLOC(sizeof(REPAIR_UPGRADE_FUNCTION));
+	psFunction = (REPAIR_UPGRADE_FUNCTION *)malloc(sizeof(REPAIR_UPGRADE_FUNCTION));
 	if (psFunction == NULL)
 	{
 		Fatal("Repair Upgrade Function - Out of memory");
@@ -1398,7 +1398,7 @@ BOOL loadRepairDroidFunction(const SBYTE* pData)
 	STRING								functionName[MAX_NAME_SIZE];
 
 	//allocate storage
-	psFunction = (RESISTANCE_UPGRADE_FUNCTION *)MALLOC(sizeof
+	psFunction = (RESISTANCE_UPGRADE_FUNCTION *)malloc(sizeof
 		(RESISTANCE_UPGRADE_FUNCTION));
 	if (psFunction == NULL)
 	{
@@ -1439,7 +1439,7 @@ BOOL loadWallFunction(const SBYTE* pData)
   //	STRUCTURE_STATS			*pStructStat;
 
   //allocate storage
-  WALL_FUNCTION* psFunction = (WALL_FUNCTION*)MALLOC(sizeof(WALL_FUNCTION));
+  WALL_FUNCTION* psFunction = (WALL_FUNCTION*)malloc(sizeof(WALL_FUNCTION));
   if (psFunction == NULL)
   {
     Fatal("Wall Function - Out of memory");
@@ -1466,7 +1466,7 @@ BOOL loadWallFunction(const SBYTE* pData)
 
   //store the structure name - cannot set the stat pointer here because structures 
   //haven't been loaded in yet!
-  /*psFunction->pStructName = (STRING *)MALLOC(strlen(structureName)+1);
+  /*psFunction->pStructName = (STRING *)malloc(strlen(structureName)+1);
   if (psFunction->pStructName == NULL)
   {
     Fatal("Function Name - Out of memory");
@@ -1571,11 +1571,11 @@ void structureBodyUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
   UWORD prevBaseBody = (UWORD)structureBody(psBuilding);
   //newBaseBody = (UWORD)(psBuilding->pStructureType->bodyPoints + (psBuilding->
   //	pStructureType->bodyPoints * increase) / 100);
-  UWORD newBaseBody = (UWORD)(structureBaseBody(psBuilding) + (structureBaseBody(psBuilding) * increase) / 100);
+  UWORD newBaseBody = (UWORD)(structureBaseBody(psBuilding) + structureBaseBody(psBuilding) * increase / 100);
 
   if (newBaseBody > prevBaseBody)
   {
-    psBuilding->body = (UWORD)((psBuilding->body * newBaseBody) / prevBaseBody);
+    psBuilding->body = (UWORD)(psBuilding->body * newBaseBody / prevBaseBody);
     //psBuilding->baseBodyPoints = newBaseBody;
   }
 }
@@ -1598,11 +1598,11 @@ void structureArmourUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
   }
 
   UWORD prevBaseArmour = (UWORD)structureArmour(psBuilding->pStructureType, psBuilding->player);
-  UWORD newBaseArmour = (UWORD)(psBuilding->pStructureType->armourValue + (psBuilding->pStructureType->armourValue * increase) /
+  UWORD newBaseArmour = (UWORD)(psBuilding->pStructureType->armourValue + psBuilding->pStructureType->armourValue * increase /
     100);
 
   if (newBaseArmour > prevBaseArmour)
-    psBuilding->armour = (UWORD)((psBuilding->armour * newBaseArmour) / prevBaseArmour);
+    psBuilding->armour = (UWORD)(psBuilding->armour * newBaseArmour / prevBaseArmour);
 }
 
 void structureResistanceUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
@@ -1610,12 +1610,12 @@ void structureResistanceUpgrade(FUNCTION* pFunction, STRUCTURE* psBuilding)
   UWORD increase = ((STRUCTURE_UPGRADE_FUNCTION*)pFunction)->resistance;
 
   UWORD prevBaseResistance = (UWORD)structureResistance(psBuilding->pStructureType, psBuilding->player);
-  UWORD newBaseResistance = (UWORD)(psBuilding->pStructureType->resistance + (psBuilding->pStructureType->resistance * increase) /
+  UWORD newBaseResistance = (UWORD)(psBuilding->pStructureType->resistance + psBuilding->pStructureType->resistance * increase /
     100);
 
   if (newBaseResistance > prevBaseResistance)
   {
-    psBuilding->resistance = (UWORD)((psBuilding->resistance * newBaseResistance) / prevBaseResistance);
+    psBuilding->resistance = (UWORD)(psBuilding->resistance * newBaseResistance / prevBaseResistance);
   }
 }
 
@@ -1643,11 +1643,9 @@ void structureProductionUpgrade(STRUCTURE* psBuilding)
 
   //upgrade the Output
   FACTORY* pFact = (FACTORY*)psBuilding->pFunctionality;
-  ASSERT_TEXT(PTRVALID(pFact, sizeof(FACTORY)), "structureProductionUpgrade: invalid Factory pointer");
-
+  
   pFactFunc = (PRODUCTION_FUNCTION*)psBuilding->pStructureType->asFuncList[0];
-  ASSERT_TEXT(PTRVALID(pFactFunc, sizeof(PRODUCTION_FUNCTION)), "structureProductionUpgrade: invalid Function pointer");
-
+  
   //current base value depends on whether there are modules attached to the structure
   baseOutput = pFactFunc->productionOutput;
   psStat = getModuleStat(psBuilding);
@@ -1657,8 +1655,8 @@ void structureProductionUpgrade(STRUCTURE* psBuilding)
       baseOutput += ((PRODUCTION_FUNCTION*)psStat->asFuncList[0])->productionOutput;
   }
 
-  pFact->productionOutput = (UBYTE)(baseOutput + (pFactFunc->productionOutput * asProductionUpgrade[psBuilding->player][type].
-    modifier) / 100);
+  pFact->productionOutput = (UBYTE)(baseOutput + pFactFunc->productionOutput * asProductionUpgrade[psBuilding->player][type].
+    modifier / 100);
 }
 
 void structureResearchUpgrade(STRUCTURE* psBuilding)
@@ -1669,11 +1667,9 @@ void structureResearchUpgrade(STRUCTURE* psBuilding)
 
   //upgrade the research points
   RESEARCH_FACILITY* pRes = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
-  ASSERT_TEXT(PTRVALID(pRes, sizeof(RESEARCH_FACILITY)), "structureResearchUpgrade: invalid Research pointer");
-
+  
   pResFunc = (RESEARCH_FUNCTION*)psBuilding->pStructureType->asFuncList[0];
-  ASSERT_TEXT(PTRVALID(pResFunc, sizeof(RESEARCH_FUNCTION)), "structureResearchUpgrade: invalid Function pointer");
-
+  
   //current base value depends on whether there are modules attached to the structure
   baseOutput = pResFunc->researchPoints;
   psStat = getModuleStat(psBuilding);
@@ -1682,7 +1678,7 @@ void structureResearchUpgrade(STRUCTURE* psBuilding)
     if (pRes->capacity)
       baseOutput += ((RESEARCH_FUNCTION*)psStat->asFuncList[0])->researchPoints;
   }
-  pRes->researchPoints = baseOutput + (pResFunc->researchPoints * asResearchUpgrade[psBuilding->player].modifier) / 100;
+  pRes->researchPoints = baseOutput + pResFunc->researchPoints * asResearchUpgrade[psBuilding->player].modifier / 100;
 }
 
 void structureReArmUpgrade(const STRUCTURE* psBuilding)
@@ -1691,12 +1687,10 @@ void structureReArmUpgrade(const STRUCTURE* psBuilding)
 
   //upgrade the reArm points
   REARM_PAD* pPad = (REARM_PAD*)psBuilding->pFunctionality;
-  ASSERT_TEXT(PTRVALID(pPad, sizeof(REARM_PAD)), "structureReArmUpgrade: invalid ReArm pointer");
-
+  
   pPadFunc = (REARM_FUNCTION*)psBuilding->pStructureType->asFuncList[0];
-  ASSERT_TEXT(PTRVALID(pPadFunc, sizeof(REARM_FUNCTION)), "structureReArmUpgrade: invalid Function pointer");
-
-  pPad->reArmPoints = pPadFunc->reArmPoints + (pPadFunc->reArmPoints * asReArmUpgrade[psBuilding->player].modifier) / 100;
+  
+  pPad->reArmPoints = pPadFunc->reArmPoints + pPadFunc->reArmPoints * asReArmUpgrade[psBuilding->player].modifier / 100;
 }
 
 void structurePowerUpgrade(STRUCTURE* psBuilding)
@@ -1707,11 +1701,9 @@ void structurePowerUpgrade(STRUCTURE* psBuilding)
 
   //upgrade the research points
   POWER_GEN* pPowerGen = (POWER_GEN*)psBuilding->pFunctionality;
-  ASSERT_TEXT(PTRVALID(pPowerGen, sizeof(POWER_GEN)), "structurePowerUpgrade: invalid Power Gen pointer");
-
+  
   pPGFunc = (POWER_GEN_FUNCTION*)psBuilding->pStructureType->asFuncList[0];
-  ASSERT_TEXT(PTRVALID(pPGFunc, sizeof(POWER_GEN_FUNCTION)), "structurePowerUpgrade: invalid Function pointer");
-
+  
   //current base value depends on whether there are modules attached to the structure
   baseOutput = pPGFunc->powerMultiplier;
   psStat = getModuleStat(psBuilding);
@@ -1720,7 +1712,7 @@ void structurePowerUpgrade(STRUCTURE* psBuilding)
     if (pPowerGen->capacity)
       baseOutput += ((POWER_GEN_FUNCTION*)psStat->asFuncList[0])->powerOutput;
   }
-  pPowerGen->multiplier = baseOutput + (pPGFunc->powerMultiplier * asPowerUpgrade[psBuilding->player].modifier) / 100;
+  pPowerGen->multiplier = baseOutput + pPGFunc->powerMultiplier * asPowerUpgrade[psBuilding->player].modifier / 100;
 }
 
 void structureRepairUpgrade(const STRUCTURE* psBuilding)
@@ -1729,12 +1721,10 @@ void structureRepairUpgrade(const STRUCTURE* psBuilding)
 
   //upgrade the research points
   REPAIR_FACILITY* pRepair = (REPAIR_FACILITY*)psBuilding->pFunctionality;
-  ASSERT_TEXT(PTRVALID(pRepair, sizeof(REPAIR_FACILITY)), "structureRepairUpgrade: invalid Repair pointer");
-
+  
   pRepairFunc = (REPAIR_DROID_FUNCTION*)psBuilding->pStructureType->asFuncList[0];
-  ASSERT_TEXT(PTRVALID(pRepairFunc, sizeof(REPAIR_DROID_FUNCTION)), "structureRepairUpgrade: invalid Function pointer");
-
-  pRepair->power = pRepairFunc->repairPoints + (pRepairFunc->repairPoints * asRepairFacUpgrade[psBuilding->player].modifier) / 100;
+  
+  pRepair->power = pRepairFunc->repairPoints + pRepairFunc->repairPoints * asRepairFacUpgrade[psBuilding->player].modifier / 100;
 }
 
 void structureSensorUpgrade(STRUCTURE* psBuilding)
@@ -1767,14 +1757,14 @@ void structureECMUpgrade(STRUCTURE* psBuilding)
 void droidSensorUpgrade(DROID* psDroid)
 {
   //reallocate the sensor range and power since the upgrade
-  psDroid->sensorRange = sensorRange((asSensorStats + psDroid->asBits[COMP_SENSOR].nStat), psDroid->player);
-  psDroid->sensorPower = sensorPower((asSensorStats + psDroid->asBits[COMP_SENSOR].nStat), psDroid->player);
+  psDroid->sensorRange = sensorRange(asSensorStats + psDroid->asBits[COMP_SENSOR].nStat, psDroid->player);
+  psDroid->sensorPower = sensorPower(asSensorStats + psDroid->asBits[COMP_SENSOR].nStat, psDroid->player);
 }
 
 void droidECMUpgrade(DROID* psDroid)
 {
   //reallocate the ecm power since the upgrade
-  psDroid->ECMMod = ecmPower((asECMStats + psDroid->asBits[COMP_ECM].nStat), psDroid->player);
+  psDroid->ECMMod = ecmPower(asECMStats + psDroid->asBits[COMP_ECM].nStat, psDroid->player);
 }
 
 void droidBodyUpgrade(FUNCTION* pFunction, DROID* psDroid)
@@ -1783,11 +1773,11 @@ void droidBodyUpgrade(FUNCTION* pFunction, DROID* psDroid)
 
   UDWORD prevBaseBody = psDroid->originalBody;
   UDWORD base = calcDroidBaseBody(psDroid);
-  UDWORD newBaseBody = base + (base * increase) / 100;
+  UDWORD newBaseBody = base + base * increase / 100;
 
   if (newBaseBody > prevBaseBody)
   {
-    psDroid->body = (psDroid->body * newBaseBody) / prevBaseBody;
+    psDroid->body = psDroid->body * newBaseBody / prevBaseBody;
     psDroid->originalBody = newBaseBody;
   }
   //if a transporter droid then need to upgrade the contents
@@ -2007,31 +1997,31 @@ BOOL FunctionShutDown()
   {
     FUNCTION* pFunction = *asFunctions;
 #ifndef HASH_NAMES
-    FREE(pFunction->pName);
+    free(pFunction->pName);
 #endif
 
     //#ifndef RESOURCE_NAMES
 #if !defined (RESOURCE_NAMES) && !defined(STORE_RESOURCE_ID)
 		if (pFunction->type == WALL_TYPE)
 		{
-			FREE(((WALL_FUNCTION *)pFunction)->pStructName);
+			free(((WALL_FUNCTION *)pFunction)->pStructName);
 		}
 #endif
-    FREE(pFunction);
+    free(pFunction);
     asFunctions++;
   }
-  FREE(pStartList);
+  free(pStartList);
 
   //free the Upgrade lists
   /*for (player=0; player < MAX_PLAYERS; player++)
   {
-    FREE(apProductionUpgrades[player]);
-    //FREE(apBodyUpgrades[player]);
-    //FREE(apRepairUpgrades[player]);
-    //FREE(apResistanceUpgrades[player]);
-    FREE(apResearchUpgrades[player]);
-    //FREE(apArmourUpgrades[player]);
-    //FREE(apWeaponUpgrades[player]);
+    free(apProductionUpgrades[player]);
+    //free(apBodyUpgrades[player]);
+    //free(apRepairUpgrades[player]);
+    //free(apResistanceUpgrades[player]);
+    free(apResearchUpgrades[player]);
+    //free(apArmourUpgrades[player]);
+    //free(apWeaponUpgrades[player]);
   }*/
   return TRUE;
 }

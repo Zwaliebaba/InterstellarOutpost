@@ -43,7 +43,7 @@ UDWORD aClusterAttacked[CLUSTER_MAX];
 UBYTE aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
-void clustInitialise(void)
+void clustInitialize(void)
 {
   STRUCTURE* psStruct;
 
@@ -87,7 +87,7 @@ void clustValidateUsage()
       {
         if (psDroid->cluster == cluster)
         {
-          ASSERT_TEXT((found == MAX_PLAYERS) || (droidUsage != 0), "clustValidateUsage: cluster has mixed players");
+          ASSERT_TEXT((found == MAX_PLAYERS) || droidUsage != 0, "clustValidateUsage: cluster has mixed players");
 
           found = player;
           droidUsage += 1;
@@ -97,7 +97,7 @@ void clustValidateUsage()
       {
         if (psStruct->cluster == cluster)
         {
-          ASSERT_TEXT((found == MAX_PLAYERS) || (structUsage != 0), "clustValidateUsage: cluster has mixed players");
+          ASSERT_TEXT((found == MAX_PLAYERS) || structUsage != 0, "clustValidateUsage: cluster has mixed players");
 
           found = player;
           structUsage += 1;
@@ -106,7 +106,7 @@ void clustValidateUsage()
 
       if (found == player)
       {
-        ASSERT_TEXT((droidUsage == 0) || (structUsage == 0), "clustValidateUsage: cluster contains both droids and structs");
+        ASSERT_TEXT(droidUsage == 0 || structUsage == 0, "clustValidateUsage: cluster contains both droids and structs");
 
         ASSERT_TEXT(aClusterUsage[cluster] == droidUsage + structUsage, "clustValidateUsage: invalid cluster usage");
       }
@@ -164,7 +164,7 @@ void clustRemoveObject(BASE_OBJECT* psObj)
           if (i != 0)
           {
             DBP0("Cluster %d empty: ", i);
-            DBP0("%s ", (psObj->type == OBJ_DROID) ? "Unit" : ((psObj->type == OBJ_STRUCTURE) ? "Struct" : "Feat") );
+            DBP0("%s ", psObj->type == OBJ_DROID ? "Unit" : psObj->type == OBJ_STRUCTURE ? "Struct" : "Feat");
             DBP0("id %d player %d\n", psObj->id, psObj->player);
             aClusterEmpty[i] = TRUE;
           }
@@ -191,7 +191,7 @@ void _clustAddDroid(DROID* psDroid, const SDWORD cluster)
   for (SDWORD player = 0; player < MAX_PLAYERS; player++)
   {
     if (psDroid->visible[player])
-      aClusterVisibility[cluster] |= (1 << player);
+      aClusterVisibility[cluster] |= 1 << player;
   }
 
   for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
@@ -257,7 +257,7 @@ void _clustAddStruct(STRUCTURE* psStruct, const SDWORD cluster)
   for (SDWORD player = 0; player < MAX_PLAYERS; player++)
   {
     if (psStruct->visible[player])
-      aClusterVisibility[cluster] |= (1 << player);
+      aClusterVisibility[cluster] |= 1 << player;
   }
 
   for (STRUCTURE* psCurr = apsStructLists[psStruct->player]; psCurr; psCurr = psCurr->psNext)
@@ -393,9 +393,9 @@ void clustDisplay(void)
 
         for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
         {
-          if ((psDroid->cluster == cluster) &&
+          if (psDroid->cluster == cluster &&
             //						(psDroid->visible[selectedPlayer]))
-            (psDroid->player == selectedPlayer))
+            psDroid->player == selectedPlayer)
           {
             if (!found)
             {
@@ -411,9 +411,9 @@ void clustDisplay(void)
         }
         for (STRUCTURE* psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
         {
-          if ((psStruct->cluster == cluster) &&
+          if (psStruct->cluster == cluster &&
             //						(psStruct->visible[selectedPlayer]))
-            (psStruct->player == selectedPlayer))
+            psStruct->player == selectedPlayer)
           {
             if (!found)
             {
@@ -449,7 +449,7 @@ void clustUpdateObject(BASE_OBJECT* psObj)
   {
     for (i = 0; i < CLUSTER_MAX; i++)
     {
-      ASSERT_TEXT((aClusterMap[i] == 0) || (aClusterUsage[ aClusterMap[i] ] != 0), "clustUpdateObject: cluster map out of sync");
+      ASSERT_TEXT(aClusterMap[i] == 0 || aClusterUsage[ aClusterMap[i] ] != 0, "clustUpdateObject: cluster map out of sync");
 
       if (aClusterMap[i] == oldCluster)
       {
@@ -529,7 +529,7 @@ SDWORD clustGetClusterID(const BASE_OBJECT* psObj)
 // get the actual cluster number from a cluster ID
 SDWORD clustGetClusterFromID(const SDWORD clusterID)
 {
-  ASSERT_TEXT((clusterID >= 0) && (clusterID < CLUSTER_MAX), "clustGetClusterFromID: invalid cluster ID");
+  ASSERT_TEXT(clusterID >= 0 && (clusterID < CLUSTER_MAX), "clustGetClusterFromID: invalid cluster ID");
 
   return aClusterMap[clusterID];
 }
@@ -621,7 +621,7 @@ void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer)
 {
   for (SDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    if ((player != (SDWORD)psObj->player) && psObj->visible[player] && !(aClusterVisibility[psObj->cluster] & (1 << player)))
+    if (player != (SDWORD)psObj->player && psObj->visible[player] && !(aClusterVisibility[psObj->cluster] & 1 << player))
     {
       //			DebugTrace("cluster %d (player %d) seen by player %d\n",
       //				clustGetClusterID(psObj), psObj->player, player));
@@ -656,7 +656,7 @@ void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer)
 // tell the cluster system that an object has been attacked
 void clustObjectAttacked(BASE_OBJECT* psObj)
 {
-  if ((aClusterAttacked[psObj->cluster] + ATTACK_CB_PAUSE) < gameTime)
+  if (aClusterAttacked[psObj->cluster] + ATTACK_CB_PAUSE < gameTime)
   {
     //		DebugTrace("CALL_ATTACKED player %d, cluster %d\n",
     //			psObj->player, psObj->cluster));

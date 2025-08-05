@@ -48,8 +48,8 @@ BOOL joinCampaign(UDWORD gameNumber, STRING* playername);
 //BOOL		joinArena			(UDWORD gameNumber, STRING *playername);
 BOOL LobbyLaunched(VOID);
 VOID playerResponding(VOID);
-BOOL multiInitialise(VOID);		//only once.
-BOOL lobbyInitialise(VOID);		//only once.
+BOOL multiInitialize(VOID);		//only once.
+BOOL lobbyInitialize(VOID);		//only once.
 BOOL sendLeavingMsg(VOID);
 BOOL multiShutdown(VOID);
 BOOL addTemplate(UDWORD player, const DROID_TEMPLATE* psNew);
@@ -97,7 +97,7 @@ VOID sendOptions(const DPID dest, const UDWORD play)
   m.size += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    memcpy(&(m.body[m.size]), ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(UBYTE) + sizeof(UDWORD)));
+    memcpy(&m.body[m.size], ingame.pStructureLimits, ingame.numStructureLimits * (sizeof(UBYTE) + sizeof(UDWORD)));
     m.size = (UWORD)(m.size + ingame.numStructureLimits * (sizeof(UBYTE) + sizeof(UDWORD)));
   }
 
@@ -152,7 +152,7 @@ void recvOptions(const NETMSG* pMsg)
   if (ingame.numStructureLimits)							// free old limits.
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   NetGet(pMsg, pos, player2dpid);
@@ -188,8 +188,8 @@ void recvOptions(const NETMSG* pMsg)
   pos += sizeof(ingame.numStructureLimits);
   if (ingame.numStructureLimits)
   {
-    ingame.pStructureLimits = MALLOC(ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(UBYTE)));	// malloc some room
-    memcpy(ingame.pStructureLimits, &(pMsg->body[pos]), ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(UBYTE)));
+    ingame.pStructureLimits = malloc(ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(UBYTE)));	// malloc some room
+    memcpy(ingame.pStructureLimits, &pMsg->body[pos], ingame.numStructureLimits * (sizeof(UDWORD) + sizeof(UBYTE)));
   }
 
   // process
@@ -280,7 +280,7 @@ BOOL hostCampaign(STRING* sGame, STRING* sPlayer)
   {
     for (UDWORD j = 0; j < MAX_PLAYERS; j++)
     {
-      if (NetPlay.players[j].dpid && (NetPlay.players[j].dpid != NetPlay.dpidPlayer))
+      if (NetPlay.players[j].dpid && NetPlay.players[j].dpid != NetPlay.dpidPlayer)
       {
         for (i = 0; player2dpid[i] != 0; i++);
         player2dpid[i] = NetPlay.players[j].dpid;
@@ -325,7 +325,7 @@ BOOL LobbyLaunched(VOID)
   NETplayerInfo(NULL);
   NETfindGame(TRUE);
 
-  for (i = 0; (i < MAX_PLAYERS) && (NetPlay.players[i].dpid != NetPlay.dpidPlayer); i++);
+  for (i = 0; i < MAX_PLAYERS && NetPlay.players[i].dpid != NetPlay.dpidPlayer; i++);
 
   if (!loadMultiStats(NetPlay.players[i].name, &pl))
     return FALSE;									// cheating was detected, so fail.
@@ -342,7 +342,7 @@ BOOL LobbyLaunched(VOID)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Init and shutdown routines 
-BOOL lobbyInitialise(VOID)
+BOOL lobbyInitialize(VOID)
 {
   if (!NETinit(WARZONEGUID,TRUE))								// initialise, may change guid.
     return FALSE;
@@ -378,7 +378,7 @@ BOOL lobbyInitialise(VOID)
   return TRUE;
 }
 
-BOOL multiInitialise(VOID)
+BOOL multiInitialize(VOID)
 {
   // NET AUDIO CAPTURE 
   NETinitAudioCapture();
@@ -416,13 +416,13 @@ BOOL multiShutdown(VOID)
   {
     FORCE_MEMBER* pF = Force.pMembers;
     Force.pMembers = pF->psNext;
-    FREE(pF);
+    free(pF);
   }
 
   if (ingame.numStructureLimits)
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   return TRUE;
@@ -601,16 +601,16 @@ BOOL cleanMap(UDWORD player)
       psStruct = apsStructLists[player];
       while (psStruct)
       {
-        if ((psStruct->pStructureType->type == REF_WALL) || (psStruct->pStructureType->type == REF_WALLCORNER) || (psStruct->
-          pStructureType->type == REF_DEFENSE) || (psStruct->pStructureType->type == REF_BLASTDOOR) || (psStruct->pStructureType->
-          type == REF_CYBORG_FACTORY) || (psStruct->pStructureType->type == REF_COMMAND_CONTROL))
+        if (psStruct->pStructureType->type == REF_WALL || psStruct->pStructureType->type == REF_WALLCORNER || psStruct->
+          pStructureType->type == REF_DEFENSE || psStruct->pStructureType->type == REF_BLASTDOOR || psStruct->pStructureType->
+          type == REF_CYBORG_FACTORY || psStruct->pStructureType->type == REF_COMMAND_CONTROL)
         {
           removeStruct(psStruct, TRUE);
           psStruct = apsStructLists[player];			//restart,(list may have changed).
         }
 
-        else if ((psStruct->pStructureType->type == REF_FACTORY) || (psStruct->pStructureType->type == REF_RESEARCH) || (psStruct->
-          pStructureType->type == REF_POWER_GEN))
+        else if (psStruct->pStructureType->type == REF_FACTORY || psStruct->pStructureType->type == REF_RESEARCH || psStruct->
+          pStructureType->type == REF_POWER_GEN)
         {
           if (psStruct->pStructureType->type == REF_FACTORY)
           {
@@ -629,7 +629,7 @@ BOOL cleanMap(UDWORD player)
                   asFuncList[0])->productionOutput;
 
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                psStruct->body = (UWORD)(structureBody(psStruct));
+                psStruct->body = (UWORD)structureBody(psStruct);
               }
               psStruct = psStruct->psNext;
             }
@@ -650,7 +650,7 @@ BOOL cleanMap(UDWORD player)
                 ((RESEARCH_FACILITY*)psStruct->pFunctionality)->researchPoints = ((RESEARCH_FUNCTION*)psStruct->pStructureType->
                   asFuncList[0])->researchPoints;
                 psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-                psStruct->body = (UWORD)(structureBody(psStruct));
+                psStruct->body = (UWORD)structureBody(psStruct);
               }
               psStruct = psStruct->psNext;
             }
@@ -666,7 +666,7 @@ BOOL cleanMap(UDWORD player)
                 powerMultiplier;
 
               psStruct->sDisplay.imd = psStruct->pStructureType->pIMD;
-              psStruct->body = (UWORD)(structureBody(psStruct));
+              psStruct->body = (UWORD)structureBody(psStruct);
             }
             psStruct = psStruct->psNext;
           }
@@ -696,7 +696,7 @@ static BOOL campInit()
   UBYTE newPlayerArray[MAX_PLAYERS];
 
   // if this is from a savegame, stop here!
-  if ((getSaveGameType() == GTYPE_SAVE_START) || (getSaveGameType() == GTYPE_SAVE_MIDMISSION))
+  if (getSaveGameType() == GTYPE_SAVE_START || getSaveGameType() == GTYPE_SAVE_MIDMISSION)
   {
     // these two lines are the biggest hack in the world.
     // the reticule seems to get detached from 'reticuleup'
@@ -740,14 +740,14 @@ static BOOL campInit()
 
   for (player = 0; player < game.maxPlayers; player++)			// clean up only to the player limit for this map..
   {
-    if ((!isHumanPlayer(player)) && game.type != SKIRMISH)	// strip away unused players
+    if (!isHumanPlayer(player) && game.type != SKIRMISH)	// strip away unused players
       clearPlayer(player,TRUE,TRUE);
 
     cleanMap(player);
   }
 
   // optionally remove other computer players.
-  if (((game.type == TEAMPLAY || game.type == CAMPAIGN) && !game.bComputerPlayers) || (game.type == SKIRMISH))
+  if (((game.type == TEAMPLAY || game.type == CAMPAIGN) && !game.bComputerPlayers) || game.type == SKIRMISH)
   {
     for (player = game.maxPlayers; player < MAX_PLAYERS; player++)
       clearPlayer(player,TRUE,FALSE);
@@ -834,7 +834,7 @@ BOOL multiGameShutdown(VOID)
   if (ingame.numStructureLimits)
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   ingame.localJoiningInProgress = FALSE;	// clean up

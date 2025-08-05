@@ -238,7 +238,7 @@ extern CALLBACK_SYMBOL* asScrCallbackTab;
 /* Set the current input buffer for the lexer */
 extern void scriptSetInputBuffer(UBYTE* pBuffer, UDWORD size);
 
-/* Initialise the parser ready for a new script */
+/* Initialize the parser ready for a new script */
 extern BOOL scriptInitParser(void);
 
 /* Set off the scenario file parser */
@@ -256,13 +256,13 @@ extern BOOL scriptLookUpType(const STRING* pIdent, INTERP_TYPE* pType);
 extern BOOL scriptAddVariable(const VAR_DECL* psStorage, const VAR_IDENT_DECL* psVarIdent);
 
 /* Add a new trigger symbol */
-extern BOOL scriptAddTrigger(const STRING* pIdent, TRIGGER_DECL* psDecl, UDWORD line);
+extern BOOL scriptAddTrigger(const STRING* pIdent, const TRIGGER_DECL* psDecl, UDWORD line);
 
 /* Add a new event symbol */
 extern BOOL scriptDeclareEvent(const STRING* pIdent, EVENT_SYMBOL** ppsEvent);
 
 // Add the code to a defined event
-extern BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, CODE_BLOCK* psCode, SDWORD trigger);
+extern BOOL scriptDefineEvent(EVENT_SYMBOL* psEvent, const CODE_BLOCK* psCode, SDWORD trigger);
 
 /* Look up a variable symbol */
 extern BOOL scriptLookUpVariable(const STRING* pIdent, VAR_SYMBOL** ppsSym);

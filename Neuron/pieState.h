@@ -11,9 +11,6 @@
 //#include "d3d.h"
 #include "piedef.h"
 
-/*
- *	Global Definitions
- */
 
 typedef enum REND_ENGINE
 {

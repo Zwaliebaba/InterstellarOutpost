@@ -33,7 +33,7 @@ extern UDWORD gameTime2;	// Never stops.
 /* The time for the last frame */
 extern UDWORD frameTime2;	// Never stops.
 
-/* Initialise the game clock */
+/* Initialize the game clock */
 extern BOOL gameTimeInit(void);
 
 /* Call this each loop to update the game timer */

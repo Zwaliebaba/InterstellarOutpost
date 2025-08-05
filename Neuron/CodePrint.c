@@ -1,14 +1,5 @@
 #include "pch.h"
-
-#ifndef NOSCRIPT
-/*
- * CodePrint.c
- *
- * Routines for displaying compiled scripts
- */
-
 #include "CodePrint.h"
-
 #include "Interp.h"
 #include "Parse.h"
 #include "Script.h"
@@ -32,9 +23,6 @@ void cpPrintType(INTERP_TYPE type)
     case VAL_INT:
       DebugTrace("INT");
       break;
-    /*	case VAL_FLOAT:
-        DebugTrace("FLOAT");
-        break;*/
     case VAL_STRING:
       DebugTrace("STRING");
       break;
@@ -120,7 +108,7 @@ void cpPrintVal(const INTERP_VAL* psVal)
 /* Display a value from a program that has been packed with an opcode */
 void cpPrintPackedVal(const UDWORD* ip)
 {
-  INTERP_TYPE type = (*ip) & OPCODE_DATAMASK;
+  INTERP_TYPE type = *ip & OPCODE_DATAMASK;
   UDWORD data = *(ip + 1);
 
   if (type & VAL_REF)
@@ -134,7 +122,7 @@ void cpPrintPackedVal(const UDWORD* ip)
   switch (type)
   {
     case VAL_BOOL:
-      DebugTrace("BOOL   : %s", ((BOOL)data) ? "true" : "false");
+      DebugTrace("BOOL   : %s", (BOOL)data ? "true" : "false");
       break;
     case VAL_INT:
       DebugTrace("INT     : %d", (SDWORD)data);
@@ -305,10 +293,10 @@ void cpPrintArrayInfo(UDWORD** pip, const SCRIPT_CODE* psProg)
   UDWORD* ip = *pip;
 
   // get the base index of the array
-  UDWORD base = (*ip) & ARRAY_BASE_MASK;
+  UDWORD base = *ip & ARRAY_BASE_MASK;
 
   // get the number of dimensions
-  SDWORD dimensions = ((*ip) & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
+  SDWORD dimensions = (*ip & ARRAY_DIMENSION_MASK) >> ARRAY_DIMENSION_SHIFT;
 
   // get the number of elements for each dimension
   /*	pElem = (UBYTE *) (ip + 1);
@@ -342,8 +330,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
   ARRAY_DATA* psCurrArray;
   ARRAY_DEBUG* psCurrArrayDebug;
 
-  ASSERT_TEXT(PTRVALID(psProg, sizeof(SCRIPT_CODE)), "cpPrintProgram: Invalid program pointer");
-
+  
   debugInfo = psProg->psDebug != NULL;
 
   if (debugInfo)
@@ -393,9 +380,9 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
 
   ip = psProg->pCode;
   triggerCode = psProg->numTriggers > 0 ? TRUE : FALSE;
-  end = (UDWORD*)(((UBYTE*)ip) + psProg->size);
-  opcode = (*ip) >> OPCODE_SHIFT;
-  data = (*ip) & OPCODE_DATAMASK;
+  end = (UDWORD*)((UBYTE*)ip + psProg->size);
+  opcode = *ip >> OPCODE_SHIFT;
+  data = *ip & OPCODE_DATAMASK;
   while (ip < end)
   {
     // display a label if there is one
@@ -492,13 +479,13 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         break;
       case OP_CALL:
         DebugTrace("CALL        ");
-        cpPrintFunc((SCRIPT_FUNC)(*(ip + 1)));
+        cpPrintFunc((SCRIPT_FUNC)*(ip + 1));
         DebugTrace("\n");
         ip += aOpSize[opcode];
         break;
       case OP_VARCALL:
         DebugTrace("VARCALL     ");
-        cpPrintVarFunc((SCRIPT_VARFUNC)(*(ip + 1)), data);
+        cpPrintVarFunc((SCRIPT_VARFUNC)*(ip + 1), data);
         DebugTrace("(%d)\n", data);
         ip += aOpSize[opcode];
         break;
@@ -532,11 +519,9 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
         break;
     }
 
-    ASSERT_TEXT((ip <= end) || PTRVALID(ip, sizeof(UDWORD)), "cpPrintProgram: instruction pointer no longer valid");
+    ASSERT_TEXT(ip <= end, "cpPrintProgram: instruction pointer no longer valid");
 
-    opcode = (*ip) >> OPCODE_SHIFT;
-    data = (*ip) & OPCODE_DATAMASK;
+    opcode = *ip >> OPCODE_SHIFT;
+    data = *ip & OPCODE_DATAMASK;
   }
 }
-
-#endif

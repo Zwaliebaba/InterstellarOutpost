@@ -25,10 +25,10 @@ extern HINSTANCE hInstance;
 /* Handle for the main window */
 extern HANDLE hWndMain;
 
-/* Initialise the double buffered display */
+/* Initialize the double buffered display */
 
 #ifdef _WIN32
-extern BOOL screenInitialise(UDWORD width,			// Display width
+extern BOOL screenInitialize(UDWORD width,			// Display width
                              UDWORD height,			// Display height
                              UDWORD bitDepth,		// Display bit depth
                              BOOL fullScreen,		// Whether to start windowed
@@ -40,7 +40,7 @@ extern BOOL screenInitialise(UDWORD width,			// Display width
 
 #else
 							 // ffs js
-extern BOOL screenInitialise(UDWORD		width,			// Display width
+extern BOOL screenInitialize(UDWORD		width,			// Display width
 							 UDWORD		height,			// Display height
 							 UDWORD		bitDepth,		// Display bit depth
 							 BOOL		fullScreen,		// Whether to start windowed

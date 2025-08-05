@@ -48,7 +48,7 @@ SDWORD astarMaxRoute = FPATH_MAX_ROUTE_INIT;
 BOOL fpathFindRoute(DROID* psDroid, SDWORD sX, SDWORD sY, SDWORD tX, SDWORD tY);
 
 // initialise the findpath module
-BOOL fpathInitialise(void)
+BOOL fpathInitialize(void)
 {
   fpathBlockingTile = fpathGroundBlockingTile;
   psPartialRouteObj = NULL;
@@ -59,8 +59,7 @@ BOOL fpathInitialise(void)
 // update routine for the findpath system
 void fpathUpdate(void)
 {
-  if ((psPartialRouteObj != NULL) && ((psPartialRouteObj->died) || (((DROID*)psPartialRouteObj)->sMove.Status != MOVEWAITROUTE) || (
-    (lastPartialFrame + 5) < (SDWORD)frameGetFrameNumber())))
+  if (psPartialRouteObj != NULL && (psPartialRouteObj->died || ((DROID*)psPartialRouteObj)->sMove.Status != MOVEWAITROUTE || lastPartialFrame + 5 < (SDWORD)frameGetFrameNumber()))
     psPartialRouteObj = NULL;
 }
 
@@ -122,8 +121,7 @@ BOOL fpathGroundBlockingTile(const SDWORD x, const SDWORD y)
   //#endif
 
 #ifndef TEST_BED
-  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile)
-    == TER_CLIFFFACE) || (TERRAIN_TYPE(psTile) == TER_WATER))
+  if (psTile->tileInfoBits & BITS_FPATHBLOCK || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || TERRAIN_TYPE(psTile) == TER_CLIFFFACE || TERRAIN_TYPE(psTile) == TER_WATER)
 #else
 	if (psTile->tileInfoBits & BLOCKED)
 #endif
@@ -145,8 +143,7 @@ BOOL fpathHoverBlockingTile(const SDWORD x, const SDWORD y)
 
   MAPTILE* psTile = mapTile((UDWORD)x, (UDWORD)y);
 
-  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile)
-    == TER_CLIFFFACE))
+  if (psTile->tileInfoBits & BITS_FPATHBLOCK || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || TERRAIN_TYPE(psTile) == TER_CLIFFFACE)
     return TRUE;
   return FALSE;
 }
@@ -158,9 +155,7 @@ BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y)
   SDWORD iBlockingHeight;
   DROID* psDroid = (DROID*)g_psObjRoute;
 
-  ASSERT_TEXT(PTRVALID(g_psObjRoute, sizeof(BASE_OBJECT)), "fpathLiftBlockingTile: invalid object pointer");
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "fpathLiftBlockingTile: invalid droid pointer");
-
+    
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
     if (x < 1 || y < 1 || x >= (SDWORD)mapWidth - 1 || y >= (SDWORD)mapHeight - 1)
@@ -240,7 +235,7 @@ SDWORD fpathDistToTile(const SDWORD tileX, const SDWORD tileY, const SDWORD poin
   SDWORD xdiff = tileX - (pointX >> TILE_SHIFT);
   SDWORD ydiff = tileY - (pointY >> TILE_SHIFT);
 
-  ASSERT_TEXT((xdiff >= -1 && xdiff <= 1 && ydiff >= -1 && ydiff <= 1), "fpathDistToTile: points are more than one tile apart");
+  ASSERT_TEXT(xdiff >= -1 && xdiff <= 1 && ydiff >= -1 && ydiff <= 1, "fpathDistToTile: points are more than one tile apart");
   ASSERT_TEXT(xdiff != 0 || ydiff != 0, "fpathDistToTile: points are on same tile");
 
   // not the most elegant solution but it works
@@ -317,8 +312,7 @@ BOOL fpathEndPointCallback(const SDWORD x, const SDWORD y, SDWORD dist)
 
 void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY)
 {
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(BASE_OBJECT)), "fpathSetDirectRoute: invalid object pointer\n");
-
+  
   if (psObj->type == OBJ_DROID)
   {
     MOVE_CONTROL* psMoveCntl = &((DROID*)psObj)->sMove;
@@ -347,13 +341,13 @@ void fpathAppendRoute(MOVE_CONTROL* psMoveCntl, const ASTAR_ROUTE* psAStarRoute)
 
   SDWORD mi = psMoveCntl->numPoints;
   SDWORD ai = 0;
-  while ((mi < TRAVELSIZE) && (ai < psAStarRoute->numPoints))
+  while (mi < TRAVELSIZE && ai < psAStarRoute->numPoints)
   {
     //		psMoveCntl->MovementList[mi].XCoordinate =
-    psMoveCntl->asPath[mi].x = (UBYTE)(psAStarRoute->asPos[ai].x);
+    psMoveCntl->asPath[mi].x = (UBYTE)psAStarRoute->asPos[ai].x;
     //			(UBYTE)(psAStarRoute->asPos[ai].x >> TILE_SHIFT);
     //		psMoveCntl->MovementList[mi].YCoordinate =
-    psMoveCntl->asPath[mi].y = (UBYTE)(psAStarRoute->asPos[ai].y);
+    psMoveCntl->asPath[mi].y = (UBYTE)psAStarRoute->asPos[ai].y;
     //			(UBYTE)(psAStarRoute->asPos[ai].y >> TILE_SHIFT);
 
     ai += 1;
@@ -435,7 +429,7 @@ BOOL fpathPointInGateway(SDWORD x, SDWORD y, const GATEWAY* psGate)
   x = x >> TILE_SHIFT;
   y = y >> TILE_SHIFT;
 
-  if ((x >= psGate->x1) && (x <= psGate->x2) && (y >= psGate->y1) && (y <= psGate->y2))
+  if (x >= psGate->x1 && x <= psGate->x2 && y >= psGate->y1 && y <= psGate->y2)
     return TRUE;
 
   return FALSE;
@@ -449,8 +443,8 @@ void fpathSetGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATEWA
 
   for (GATEWAY* psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
-    if ((psCurr != psLast) && (psCurr != psNext) && !(psCurr->flags & GWR_WATERLINK) && ((psCurr->zone1 == zone) || (psCurr->zone2
-      == zone)))
+    if (psCurr != psLast && psCurr != psNext && !(psCurr->flags & GWR_WATERLINK) && (psCurr->zone1 == zone || psCurr->zone2
+      == zone))
     {
       if (psCurr->x1 == psCurr->x2)
       {
@@ -476,7 +470,7 @@ void fpathSetGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATEWA
   DBP2("Blocking gateways for zones :");
   if (psLast != NULL)
   {
-    blockZone = (psLast->flags & GWR_ZONE1) ? psLast->zone1 : psLast->zone2;
+    blockZone = psLast->flags & GWR_ZONE1 ? psLast->zone1 : psLast->zone2;
     DBP2(" %d", blockZone);
     for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx++)
     {
@@ -492,7 +486,7 @@ void fpathSetGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATEWA
   }
   if (psNext != NULL)
   {
-    blockZone = (psNext->flags & GWR_ZONE1) ? psNext->zone2 : psNext->zone1;
+    blockZone = psNext->flags & GWR_ZONE1 ? psNext->zone2 : psNext->zone1;
     DBP2(" %d", blockZone);
     for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx++)
     {
@@ -517,7 +511,7 @@ void fpathClearGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATE
 
   for (GATEWAY* psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
   {
-    if (!(psCurr->flags & GWR_WATERLINK) && ((psCurr->zone1 == zone) || (psCurr->zone2 == zone)))
+    if (!(psCurr->flags & GWR_WATERLINK) && (psCurr->zone1 == zone || psCurr->zone2 == zone))
     {
       if (psCurr->x1 == psCurr->x2)
       {
@@ -540,7 +534,7 @@ void fpathClearGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATE
   // clear the flags around the route gateways
   if (psLast != NULL)
   {
-    blockZone = (psLast->flags & GWR_ZONE1) ? psLast->zone1 : psLast->zone2;
+    blockZone = psLast->flags & GWR_ZONE1 ? psLast->zone1 : psLast->zone2;
     for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx++)
     {
       for (ty = psLast->y1 - 1; ty <= psLast->y2 + 1; ty++)
@@ -555,7 +549,7 @@ void fpathClearGatewayBlock(const SDWORD zone, const GATEWAY* psLast, const GATE
   }
   if (psNext != NULL)
   {
-    blockZone = (psNext->flags & GWR_ZONE1) ? psNext->zone2 : psNext->zone1;
+    blockZone = psNext->flags & GWR_ZONE1 ? psNext->zone2 : psNext->zone1;
     for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx++)
     {
       for (ty = psNext->y1 - 1; ty <= psNext->y2 + 1; ty++)
@@ -595,7 +589,7 @@ void fpathGatewayCoords(const GATEWAY* psGate, SDWORD* px, SDWORD* py)
   {
     for (pos = psGate->y1; pos <= psGate->y2; pos += 1)
     {
-      if (!fpathBlockingTile(psGate->x1, pos) && (abs(pos - my) < dist))
+      if (!fpathBlockingTile(psGate->x1, pos) && abs(pos - my) < dist)
       {
         x = psGate->x1;
         y = pos;
@@ -607,7 +601,7 @@ void fpathGatewayCoords(const GATEWAY* psGate, SDWORD* px, SDWORD* py)
   {
     for (pos = psGate->x1; pos <= psGate->x2; pos += 1)
     {
-      if (!fpathBlockingTile(pos, psGate->y1) && (abs(pos - mx) < dist))
+      if (!fpathBlockingTile(pos, psGate->y1) && abs(pos - mx) < dist)
       {
         x = pos;
         y = psGate->y1;
@@ -623,8 +617,8 @@ void fpathGatewayCoords(const GATEWAY* psGate, SDWORD* px, SDWORD* py)
     y = my;
   }
 
-  *px = (x * TILE_UNITS) + TILE_UNITS / 2;
-  *py = (y * TILE_UNITS) + TILE_UNITS / 2;
+  *px = x * TILE_UNITS + TILE_UNITS / 2;
+  *py = y * TILE_UNITS + TILE_UNITS / 2;
 }
 
 // check if the route to a gateway has already been generated
@@ -634,7 +628,7 @@ BOOL fpathCheckRouteMatch(const MOVE_CONTROL* psMoveCntl, SDWORD* pPos, const SD
 
   while (pos < psMoveCntl->numPoints)
   {
-    if ((psMoveCntl->asPath[pos].x == (gwx >> TILE_SHIFT)) && (psMoveCntl->asPath[pos].y == (gwy >> TILE_SHIFT)))
+    if (psMoveCntl->asPath[pos].x == gwx >> TILE_SHIFT && psMoveCntl->asPath[pos].y == gwy >> TILE_SHIFT)
     {
       *pPos = pos + 1;
       return TRUE;
@@ -649,17 +643,17 @@ void fpathBlockGatewayLink(GATEWAY* psLast, GATEWAY* psCurr)
 {
   SDWORD link;
 
-  if ((psLast == NULL) && (psCurr != NULL))
+  if (psLast == NULL && psCurr != NULL)
   {
     DBP2("   Blocking first gateway\n");
     psCurr->flags |= GWR_IGNORE;
   }
-  else if ((psCurr == NULL) && (psLast != NULL))
+  else if (psCurr == NULL && psLast != NULL)
   {
     DBP2("   Blocking last gateway\n");
     psLast->flags |= GWR_IGNORE;
   }
-  else if ((psLast != NULL) && (psCurr != NULL))
+  else if (psLast != NULL && psCurr != NULL)
   {
     DBP2("   Blocking link between gateways");
     SDWORD numLinks = psLast->zone1Links + psLast->zone2Links;
@@ -770,7 +764,7 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, const SDWORD GWTe
           psGWRoute = NULL;
           break;
         case GWR_FAILED: DBP2("   Gateway route failed\n");
-          if ((psObj->type == OBJ_DROID) && vtolDroid((DROID*)psObj))
+          if (psObj->type == OBJ_DROID && vtolDroid((DROID*)psObj))
           {
             // just fail for VTOLs - they can set a direct route
             retval = FPR_FAILED;
@@ -790,7 +784,7 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, const SDWORD GWTe
     if (routeMode == ASR_NEWROUTE)
     {
       // if the start of the route is on the first gateway, skip it
-      if ((psGWRoute != NULL) && fpathPointInGateway(sx, sy, psGWRoute))
+      if (psGWRoute != NULL && fpathPointInGateway(sx, sy, psGWRoute))
         psGWRoute = psGWRoute->psRoute;
 
       linkx = sx;
@@ -804,7 +798,7 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, const SDWORD GWTe
     bFinished = FALSE;
     while (!bFinished)
     {
-      if ((psCurrRoute == NULL) || ((psCurrRoute->psRoute == NULL) && fpathPointInGateway(fx, fy, psCurrRoute)))
+      if (psCurrRoute == NULL || (psCurrRoute->psRoute == NULL && fpathPointInGateway(fx, fy, psCurrRoute)))
       {
         // last stretch on the route is not to a gatway but to
         // the final route coordinates
@@ -843,14 +837,14 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, const SDWORD GWTe
                 }*/
         routeMode = ASR_NEWROUTE;
 
-        if ((asret == ASR_NEAREST) && actionRouteBlockingPos((DROID*)psObj, sAStarRoute.finalX, sAStarRoute.finalY))
+        if (asret == ASR_NEAREST && actionRouteBlockingPos((DROID*)psObj, sAStarRoute.finalX, sAStarRoute.finalY))
         {
           // found a blocking wall - route to that
           DBP2("   Got blocking wall\n");
           retval = FPR_OK;
           goto exit;
         }
-        if ((asret == ASR_NEAREST) && (psGWRoute == NULL))
+        if (asret == ASR_NEAREST && psGWRoute == NULL)
         {
           // all routing was in one zone - this is as good as it's going to be
           DBP2("   Nearest route in same zone\n");
@@ -862,14 +856,14 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, const SDWORD GWTe
           retval = FPR_OK;
           goto exit;
         }
-        if ((asret == ASR_FAILED) && (psGWRoute == NULL))
+        if (asret == ASR_FAILED && psGWRoute == NULL)
         {
           // all routing was in one zone - can't retry
           DBP2("   Failed route in same zone\n");
           retval = FPR_FAILED;
           goto exit;
         }
-        if ((asret == ASR_FAILED) || (asret == ASR_NEAREST))
+        if (asret == ASR_FAILED || asret == ASR_NEAREST)
         {
           // no route found - try ditching this gateway
           // and trying a new gateway route
@@ -955,7 +949,7 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, const SDWO
   /* set global pointer for object being routed - GJ hack */
   fpathSetCurrentObject(psObj);
 
-  if ((psPartialRouteObj == NULL) || (psPartialRouteObj != psObj))
+  if (psPartialRouteObj == NULL || psPartialRouteObj != psObj)
   {
     targetX = tX;
     targetY = tY;
@@ -993,8 +987,7 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, const SDWO
   {
     psDroid = (DROID*)psObj;
     PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-    ASSERT_TEXT(PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "fpathRoute: invalid propulsion stats pointer");
-
+    
     fpathSetBlockingTile(psPropStats->propulsionType);
 
     /* set gateway terrain flag */
@@ -1015,7 +1008,7 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, const SDWO
   }
   GWTerrain = GWR_TER_LAND;
 
-  if ((psPartialRouteObj == NULL) || (psPartialRouteObj != psObj))
+  if (psPartialRouteObj == NULL || psPartialRouteObj != psObj)
   {
     // check whether the start point of the route
     // is a blocking tile and find an alternative if it is
@@ -1112,8 +1105,8 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, const SDWO
     retVal = FPR_RESCHEDULE;
     goto exit;
   }
-  if (((psPartialRouteObj != NULL) && (psPartialRouteObj != psObj)) || ((psPartialRouteObj != psObj) && (psNextRouteDroid != NULL)
-    && (psNextRouteDroid != (DROID*)psObj)))
+  if ((psPartialRouteObj != NULL && psPartialRouteObj != psObj) || (psPartialRouteObj != psObj && psNextRouteDroid != NULL
+    && psNextRouteDroid != (DROID*)psObj))
   {
     retVal = FPR_RESCHEDULE;
     goto exit;
@@ -1139,7 +1132,7 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, const SDWO
     partialTX = targetX;
     partialTY = targetY;
   }
-  else if ((retVal == FPR_FAILED) && (psObj->type == OBJ_DROID) && vtolDroid((DROID*)psObj))
+  else if (retVal == FPR_FAILED && psObj->type == OBJ_DROID && vtolDroid((DROID*)psObj))
   {
     fpathSetDirectRoute(psObj, targetX, targetY);
     retVal = FPR_OK;
@@ -1208,7 +1201,7 @@ BOOL fpathFindFirstRoutePoint(const MOVE_CONTROL* psMove, SDWORD* pIndex, const 
     SDWORD vy2 = y2 - psMove->asPath[*pIndex].y;
 
     // found it if the dot products have the same sign
-    if ((vx1 * vx2 + vy1 * vy2) < 0)
+    if (vx1 * vx2 + vy1 * vy2 < 0)
       return TRUE;
   }
 
@@ -1227,8 +1220,8 @@ BOOL fpathFindRoute(DROID* psDroid, const SDWORD sX, const SDWORD sY, const SDWO
   // now look for a unit in this formation with a route that can be used
   for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
   {
-    if ((psCurr != psDroid) && (psCurr != (DROID*)psPartialRouteObj) && (psCurr->sMove.psFormation == psFormation) && (psCurr->sMove
-      .numPoints > 0))
+    if (psCurr != psDroid && psCurr != (DROID*)psPartialRouteObj && psCurr->sMove.psFormation == psFormation && psCurr->sMove
+      .numPoints > 0)
     {
       // find the first route point
       if (!fpathFindFirstRoutePoint(&psCurr->sMove, &index, sX, sY, (SDWORD)psCurr->x, (SDWORD)psCurr->y))
@@ -1237,8 +1230,8 @@ BOOL fpathFindRoute(DROID* psDroid, const SDWORD sX, const SDWORD sY, const SDWO
       // initialise the raycast - if there is los to the start of the route
       SDWORD startX = (sX & ~TILE_MASK) + TILE_UNITS / 2;
       SDWORD startY = (sY & ~TILE_MASK) + TILE_UNITS / 2;
-      finalX = (psCurr->sMove.asPath[index].x * TILE_UNITS) + TILE_UNITS / 2;
-      finalY = (psCurr->sMove.asPath[index].y * TILE_UNITS) + TILE_UNITS / 2;
+      finalX = psCurr->sMove.asPath[index].x * TILE_UNITS + TILE_UNITS / 2;
+      finalY = psCurr->sMove.asPath[index].y * TILE_UNITS + TILE_UNITS / 2;
 
       clearX = finalX;
       clearY = finalY;

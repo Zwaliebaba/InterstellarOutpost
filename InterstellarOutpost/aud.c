@@ -1,15 +1,15 @@
 #include "pch.h"
-#include "BaseObj.h"
-#include "disp2d.h"
-#include "display3d.h"
-#include "frame.h"
-#include "gtime.h"
-#include "map.h"
-#include "piedef.h"
 #include "aud.h"
+#include "BaseObj.h"
 #include "FindPath.h"
 #include "audio_id.h"
 #include "cluster.h"
+#include "disp2d.h"
+#include "display3d.h"
+#include "gtime.h"
+#include "map.h"
+#include "pieClip.h"
+#include "piedef.h"
 
 extern BOOL display3D;
 extern UDWORD mapX;
@@ -25,35 +25,16 @@ BOOL audio_ObjectDead(void* psObj)
 {
   SIMPLE_OBJECT* psSimpleObj = psObj;
 
-  /* check is valid simple object pointer */
-  if (!PTRVALID(psSimpleObj, sizeof(SIMPLE_OBJECT)))
-  {
-    DebugTrace(("audio_ObjectDead: simple object pointer invalid\n"));
-    return TRUE;
-  }
-
   /* check projectiles */
   if (psSimpleObj->type == OBJ_BULLET)
   {
     PROJ_OBJECT* psProj = (PROJ_OBJECT*)psSimpleObj;
-    if (!PTRVALID(psProj, sizeof(PROJ_OBJECT)))
-    {
-      DebugTrace(("audio_ObjectDead: projectile object pointer invalid\n"));
-      return TRUE;
-    }
     if (psProj->state == PROJ_POSTIMPACT)
       return TRUE;
     return FALSE;
   }
   /* check base object */
   BASE_OBJECT* psBaseObj = psObj;
-
-  /* check is valid pointer */
-  if (!PTRVALID(psBaseObj, sizeof(BASE_OBJECT)))
-  {
-    DebugTrace(("audio_ObjectDead: base object pointer invalid\n"));
-    return TRUE;
-  }
   return psBaseObj->died;
 }
 
@@ -110,8 +91,7 @@ void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
   BASE_OBJECT* psBaseObj = psObj;
 
   /* check is valid pointer */
-  ASSERT_TEXT(PTRVALID(psBaseObj, sizeof(BASE_OBJECT)), "audio_GetObjectPos: game object pointer invalid\n");
-
+  
   *piX = psBaseObj->x;
   *piZ = map_TileHeight(psBaseObj->x >> TILE_SHIFT, psBaseObj->y >> TILE_SHIFT);
 
@@ -134,15 +114,14 @@ BOOL audio_GetClusterCentre(void* psClusterObj, SDWORD* piX, SDWORD* piY, SDWORD
   BOOL bDroidInClusterMoving = FALSE;
 
   /* check valid pointer */
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "audio_GetClusterCentre: game object pointer invalid\n");
-
+  
   iNumObj = *piX = *piY = *piZ = 0;
 
   /* clustGetClusterID returns 0 if cluster is empty or no droids moving */
   iClusterID = clustGetClusterID(psClusterObj);
   if (iClusterID == 0)
   {
-    DebugTrace(("audio_GetClusterCentre: empty cluster!\n"));
+    DebugTrace("audio_GetClusterCentre: empty cluster!\n");
     return FALSE;
   }
   else
@@ -188,15 +167,14 @@ BOOL audio_GetNewClusterObject(void** psClusterObj, SDWORD iClusterID)
   DROID* psDroid = *psClusterObj;
 
   /* check valid pointer */
-  ASSERT_TEXT(PTRVALID(psDroid, sizeof(DROID)), "audio_GetNewClusterObject: game object pointer invalid\n");
-
+  
   /* return if droid not dead */
   if (!psDroid->died)
     return FALSE;
 
   if (iClusterID == 0)
   {
-    DebugTrace(("audio_GetNewClusterObject: empty cluster!\n"));
+    DebugTrace("audio_GetNewClusterObject: empty cluster!\n");
     return FALSE;
   }
   else

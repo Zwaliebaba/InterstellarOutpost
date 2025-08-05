@@ -87,7 +87,7 @@ void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 
 // ------------------------------------------------------------------------------------
 /* Returns the difficulty level */
-DIFFICULTY_LEVEL getDifficultyLevel(void) { return (presDifLevel); }
+DIFFICULTY_LEVEL getDifficultyLevel(void) { return presDifLevel; }
 
 // ------------------------------------------------------------------------------------
 SDWORD modifyForDifficultyLevel(SDWORD basicVal, const BOOL IsPlayer)

@@ -8,8 +8,8 @@
 #define _tip_h
 #include "WidgBase.h"
 
-/* Initialise the tool tip module */
-extern void tipInitialise(void);
+/* Initialize the tool tip module */
+extern void tipInitialize(void);
 
 /*
  * Setup a tool tip.

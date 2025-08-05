@@ -85,31 +85,30 @@ BOOL gfxVisible(const PROJ_OBJECT* psObj)
 
   // you fired it
   if (psObj->player == selectedPlayer)
-    return (TRUE);
+    return TRUE;
 
   // always see in this mode
   if (godMode)
-    return (TRUE);
+    return TRUE;
 
   // you can see the source
-  if ((psObj->psSource != NULL) AND (psObj->psSource->visible[selectedPlayer]))
+  if (psObj->psSource != NULL AND psObj->psSource->visible[selectedPlayer])
     bVisible = TRUE;
 
   // you can see the destination
-  if ((psObj->psDest != NULL) AND (psObj->psDest->visible[selectedPlayer]))
+  if (psObj->psDest != NULL AND psObj->psDest->visible[selectedPlayer])
     bVisible = TRUE;
 
   // someone elses structure firing at something you can't see
-  if ((psObj->psSource != NULL) AND (psObj->psSource->type == OBJ_STRUCTURE) AND (psObj->psSource->player != selectedPlayer) AND ((
-    psObj->psDest == NULL) OR (!psObj->psDest->visible[selectedPlayer])))
+  if (psObj->psSource != NULL AND psObj->psSource->type == OBJ_STRUCTURE AND psObj->psSource->player != selectedPlayer AND (psObj->psDest == NULL OR !psObj->psDest->visible[selectedPlayer]))
     bVisible = FALSE;
 
   // something you cannot see firing at a structure that isn't yours
-  if ((psObj->psDest != NULL) AND (psObj->psDest->type == OBJ_STRUCTURE) AND (psObj->psDest->player != selectedPlayer) AND ((psObj->
-    psSource == NULL) OR (!psObj->psSource->visible[selectedPlayer])))
+  if (psObj->psDest != NULL AND psObj->psDest->type == OBJ_STRUCTURE AND psObj->psDest->player != selectedPlayer AND (psObj->
+    psSource == NULL OR !psObj->psSource->visible[selectedPlayer]))
     bVisible = FALSE;
 
-  return (bVisible);
+  return bVisible;
 }
 
 BOOL proj_InitSystem(void)
@@ -150,7 +149,7 @@ void proj_UpdateKills(const PROJ_OBJECT* psObj)
   DROID* psDroid;//, *psSensor;
   BASE_OBJECT* psSensor;//, *psTarget;
 
-  if ((psObj->psSource == NULL) || ((psObj->psDest != NULL) && (psObj->psDest->type == OBJ_FEATURE)))
+  if (psObj->psSource == NULL || (psObj->psDest != NULL && psObj->psDest->type == OBJ_FEATURE))
     return;
 
 #ifdef _WIN32
@@ -183,7 +182,7 @@ void proj_UpdateKills(const PROJ_OBJECT* psObj)
     psDroid = cmdDroidGetDesignator(psObj->psSource->player);
     if (psDroid != NULL)
     {
-      if ((psDroid->action == DACTION_ATTACK) && (psDroid->psActionTarget == psObj->psDest))
+      if (psDroid->action == DACTION_ATTACK && psDroid->psActionTarget == psObj->psDest)
         psDroid->numKills++;
     }
   }
@@ -201,8 +200,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   UDWORD heightVariance;
   WEAPON_STATS* psWeapStats = &asWeaponStats[psWeap->nStat];
 
-  ASSERT_TEXT(PTRVALID(psWeapStats,sizeof(WEAPON_STATS)), "proj_SendProjectile: invalid weapon stats");
-
+  
   /* get unused projectile object from hashtable*/
   psObj = hashTable_GetElement(g_pProjObjTable);
 
@@ -232,7 +230,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
     //muzzle.z = psAttacker->z + psAttacker->sDisplay.imd->ymax;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   psObj->type = OBJ_BULLET;
   psObj->state = PROJ_INFLIGHT;
   psObj->psWStats = asWeaponStats + psWeap->nStat;
@@ -249,8 +247,8 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->born = gameTime;
   psObj->player = (UBYTE)player;
   psObj->bVisible = FALSE;
-  psObj->airTarget = (UBYTE)(((psTarget != NULL) && (psTarget->type == OBJ_DROID) && (vtolDroid((DROID*)psTarget))) || ((psTarget ==
-    NULL) && ((SDWORD)tarZ > map_Height(tarX, tarY))));
+  psObj->airTarget = (UBYTE)((psTarget != NULL && psTarget->type == OBJ_DROID && vtolDroid((DROID*)psTarget)) || (psTarget ==
+    NULL && (SDWORD)tarZ > map_Height(tarX, tarY)));
 
   if (psTarget)
   {
@@ -266,7 +264,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
           heightVariance = rand() % 24;
         break;
       case OBJ_STRUCTURE:
-        heightVariance = (rand() % psTarget->sDisplay.imd->ymax);
+        heightVariance = rand() % psTarget->sDisplay.imd->ymax;
         break;
     }
     tarHeight = psTarget->z + heightVariance;
@@ -284,8 +282,8 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   psObj->srcHeight = srcHeight;
   psObj->altChange = altChange;
 
-  dx = ((SDWORD)psObj->tarX) - muzzle.x;
-  dy = ((SDWORD)psObj->tarY) - muzzle.y;
+  dx = (SDWORD)psObj->tarX - muzzle.x;
+  dy = (SDWORD)psObj->tarY - muzzle.y;
   dz = tarHeight - muzzle.z;
 
   /* roll never set */
@@ -305,7 +303,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   fR = trigIntSqrt(iRadSq);
   iMinSq = (SDWORD)(psWeapStats->minRange * psWeapStats->minRange);
 
-  if (proj_Direct(psObj->psWStats) || (!proj_Direct(psWeapStats) && (iRadSq <= iMinSq)))
+  if (proj_Direct(psObj->psWStats) || (!proj_Direct(psWeapStats) && iRadSq <= iMinSq))
   {
 #ifdef _WIN32
     fR = (FRACT_D)atan2(dz, fR);
@@ -456,7 +454,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
     }
   }
 
-  if ((psAttacker != NULL) && !proj_Direct(psWeapStats))
+  if (psAttacker != NULL && !proj_Direct(psWeapStats))
   {
     //check for Counter Battery Sensor in range of target
     counterBatteryFire(psAttacker, psTarget);
@@ -473,11 +471,9 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   SDWORD rad;
   iVector pos;
 
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_InFlightDirectFunc: invalid projectile pointer");
-
+  
   psStats = psObj->psWStats;
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_InFlightDirectFunc: Invalid weapon stats pointer");
-
+  
   timeSoFar = gameTime - psObj->born;
 
   //we want a delay between Las-Sats firing and actually hitting in multiPlayer
@@ -538,8 +534,8 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
 
   dist = timeSoFar * psStats->flightSpeed / GAME_TICKS_PER_SEC;
 
-  iX = psObj->startX + (dist * dx / rad);
-  iY = psObj->startY + (dist * dy / rad);
+  iX = psObj->startX + dist * dx / rad;
+  iY = psObj->startY + dist * dy / rad;
   //	iX = psObj->x + MAKEINT(FRACTmul(baseSpeed, MAKEFRACT(dx))) / rad;
   //	iY = psObj->y + MAKEINT(FRACTmul(baseSpeed, MAKEFRACT(dy))) / rad;
 
@@ -547,7 +543,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   if (worldOnMap(iX, iY) == FALSE)
   {
     psObj->state = PROJ_IMPACT;
-    DebugTrace(("**** projectile off map - removed ****\n"));
+    DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
   else
@@ -556,7 +552,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     psObj->y = (UWORD)iY;
   }
 
-  psObj->z = (UWORD)(psObj->srcHeight + (dist * dz / rad));
+  psObj->z = (UWORD)(psObj->srcHeight + dist * dz / rad);
 
   if (psStats->weaponSubClass == WSC_FLAME)
   {
@@ -577,7 +573,7 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
     if (gfxVisible(psObj))
     //		if(GFX_VISIBLE(psObj))
     {
-      effectGiveAuxVar((PERCENT(dist, rad) / 2));
+      effectGiveAuxVar(PERCENT(dist, rad) / 2);
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
@@ -613,14 +609,14 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   }
 
   /* See if effect has finished */
-  if ((psStats->movementModel == MM_HOMINGDIRECT) AND psObj->psDest)
+  if (psStats->movementModel == MM_HOMINGDIRECT AND psObj->psDest)
   {
     xdiff = (SDWORD)psObj->x - (SDWORD)psObj->psDest->x;
     ydiff = (SDWORD)psObj->y - (SDWORD)psObj->psDest->y;
-    if ((xdiff * xdiff + ydiff * ydiff) < ((SDWORD)psObj->targetRadius * (SDWORD)psObj->targetRadius))
+    if (xdiff * xdiff + ydiff * ydiff < (SDWORD)psObj->targetRadius * (SDWORD)psObj->targetRadius)
       psObj->state = PROJ_IMPACT;
   }
-  else if (dist > (rad - (SDWORD)psObj->targetRadius))
+  else if (dist > rad - (SDWORD)psObj->targetRadius)
   {
     /* It's damage time */
     //		psObj->x = psObj->tarX;		// leave it there, but use tarX and tarY for damage
@@ -657,11 +653,9 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   FRACT fVVert;
   BOOL bOver = FALSE;
 
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_InFlightIndirectFunc: invalid projectile pointer");
-
+  
   psStats = psObj->psWStats;
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_InFlightIndirectFunc: Invalid weapon stats pointer");
-
+  
   iTime = gameTime - psObj->born;
 
   dx = (SDWORD)psObj->tarX - (SDWORD)psObj->startX;
@@ -677,14 +671,14 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
 
   iDist = iTime * psObj->vXY / GAME_TICKS_PER_SEC;
 
-  iX = psObj->startX + (iDist * dx / iRad);
-  iY = psObj->startY + (iDist * dy / iRad);
+  iX = psObj->startX + iDist * dx / iRad;
+  iY = psObj->startY + iDist * dy / iRad;
 
   /* impact if about to go off map else update coordinates */
   if (worldOnMap(iX, iY) == FALSE)
   {
     psObj->state = PROJ_IMPACT;
-    DebugTrace(("**** projectile off map - removed ****\n"));
+    DebugTrace("**** projectile off map - removed ****\n");
     return;
   }
   else
@@ -693,7 +687,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     psObj->y = (UWORD)iY;
   }
 
-  dz = (psObj->vZ - (iTime * ACC_GRAVITY / GAME_TICKS_PER_SEC / 2)) * iTime / GAME_TICKS_PER_SEC;
+  dz = (psObj->vZ - iTime * ACC_GRAVITY / GAME_TICKS_PER_SEC / 2) * iTime / GAME_TICKS_PER_SEC;
   psObj->z = (UWORD)(psObj->srcHeight + dz);
 
   //DebugTrace("missile: dist=%d time=%d x=%d y=%d z=%d vxy=%d\n",iDist,iTime,psObj->x,psObj->y,psObj->z,psObj->vXY);
@@ -724,7 +718,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
     if (gfxVisible(psObj))
     //		if(GFX_VISIBLE(psObj))
     {
-      effectGiveAuxVar((PERCENT(iDist, iRad) / 2));
+      effectGiveAuxVar(PERCENT(iDist, iRad) / 2);
       pos.x = psObj->x;
       pos.y = psObj->z - 8;
       pos.z = psObj->y;
@@ -757,7 +751,7 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   */
 
   /* See if effect has finished */
-  if (iDist > (iRad - (SDWORD)psObj->targetRadius))
+  if (iDist > iRad - (SDWORD)psObj->targetRadius)
   {
     pos.x = psObj->x;
     pos.z = psObj->y;
@@ -814,11 +808,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   iVector position, scatter;
   UDWORD damage;	//optimisation - were all being calculated twice on PC
 
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_ImpactFunc: invalid projectile pointer");
-
+  
   psStats = psObj->psWStats;
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_ImpactFunc: Invalid weapon stats pointer");
-
+  
   /* play impact audio */
   if (gfxVisible(psObj))
   {
@@ -829,7 +821,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       /* play richochet if MG */
       if (psObj->psDest != NULL && psObj->psWStats->weaponSubClass == WSC_MGUN && ONEINTHREE)
       {
-        iAudioImpactID = ID_SOUND_RICOCHET_1 + (rand() % 3);
+        iAudioImpactID = ID_SOUND_RICOCHET_1 + rand() % 3;
         audio_PlayStaticTrack(psObj->psDest->x, psObj->psDest->y, iAudioImpactID);
       }
 #endif
@@ -879,8 +871,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   bKilled = FALSE;
   if (psObj->psDest != NULL)
   {
-    ASSERT_TEXT(PTRVALID(psObj->psDest, sizeof(BASE_OBJECT)), "proj_ImpactFunc: Invalid destination object pointer");
-  }
+      }
 
   if (psObj->psDest == NULL)
   //		 (psObj->x != psObj->psDest->x) || (psObj->y != psObj->psDest->y) )
@@ -897,7 +888,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     // you got to have at least 1 in the numExplosions field or you'll see nowt..:-)
     if (psObj->airTarget)
     {
-      if ((psStats->surfaceToAir & SHOOT_IN_AIR) && !(psStats->surfaceToAir & SHOOT_ON_GROUND))
+      if (psStats->surfaceToAir & SHOOT_IN_AIR && !(psStats->surfaceToAir & SHOOT_ON_GROUND))
       {
         if (psStats->facePlayer)
         {
@@ -1002,7 +993,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
             {
               //the structure has lost all resistance so quit
               ((DROID*)psObj->psSource)->order = DORDER_NONE;
-              actionDroid((DROID*)(psObj->psSource), DACTION_NONE);
+              actionDroid((DROID*)psObj->psSource, DACTION_NONE);
             }
             /*else
             {
@@ -1071,9 +1062,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       /***********************************************************/
       /*  MIGHT WANT TO CHANGE THIS                              */
       /***********************************************************/
-      if ((psObj->psDest->type == OBJ_STRUCTURE) || (psObj->psDest->type == OBJ_FEATURE) || (((SDWORD)psObj->psDest->x >= (SDWORD)
-        psObj->x - TILE_UNITS) && ((SDWORD)psObj->psDest->x <= (SDWORD)psObj->x + TILE_UNITS) && ((SDWORD)psObj->psDest->y >= (
-        SDWORD)psObj->y - TILE_UNITS) && ((SDWORD)psObj->psDest->y <= (SDWORD)psObj->y + TILE_UNITS)))
+      if (psObj->psDest->type == OBJ_STRUCTURE || psObj->psDest->type == OBJ_FEATURE || ((SDWORD)psObj->psDest->x >= (SDWORD)
+        psObj->x - TILE_UNITS && (SDWORD)psObj->psDest->x <= (SDWORD)psObj->x + TILE_UNITS && (SDWORD)psObj->psDest->y >= (
+          SDWORD)psObj->y - TILE_UNITS && (SDWORD)psObj->psDest->y <= (SDWORD)psObj->y + TILE_UNITS))
       {
 #ifdef _WIN32
         damage = calcDamage(weaponDamage(psStats, psObj->player), psStats->weaponEffect, psObj->psDest);
@@ -1129,7 +1120,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
     }
   }
 
-  if ((psStats->radius == 0) && (psStats->incenTime == 0))
+  if (psStats->radius == 0 && psStats->incenTime == 0)
   {
     position.x = psObj->x;
     position.z = psObj->y;
@@ -1181,7 +1172,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
 
     /* This was just a simple bullet - release it and return */
     if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
-      DebugTrace(("proj_ImpactFunc: couldn't remove projectile from table\n"));
+      DebugTrace("proj_ImpactFunc: couldn't remove projectile from table\n");
     return;
   }
 
@@ -1210,20 +1201,20 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         /* have to store the next pointer as psCurrD could be destroyed */
         psNextD = psCurrD->psNext;
 
-        if (vtolDroid(psCurrD) && (psCurrD->sMove.Status != MOVEINACTIVE))
+        if (vtolDroid(psCurrD) && psCurrD->sMove.Status != MOVEINACTIVE)
         {
           // skip VTOLs in the air
           continue;
         }
 
         /* see if psCurrD is hit (don't hit main target twice) */
-        if (((BASE_OBJECT*)psCurrD != psObj->psDest) && ((SDWORD)psCurrD->x >= tarX0) && ((SDWORD)psCurrD->x <= tarX1) && ((SDWORD)
-          psCurrD->y >= tarY0) && ((SDWORD)psCurrD->y <= tarY1))
+        if ((BASE_OBJECT*)psCurrD != psObj->psDest && (SDWORD)psCurrD->x >= tarX0 && (SDWORD)psCurrD->x <= tarX1 && (SDWORD)
+          psCurrD->y >= tarY0 && (SDWORD)psCurrD->y <= tarY1)
         {
           /* Within the bounding box, now check the radius */
           xDiff = psCurrD->x - psObj->x;
           yDiff = psCurrD->y - psObj->y;
-          if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
+          if (xDiff * xDiff + yDiff * yDiff <= radSquared)
           {
             HIT_ROLL(dice);
             //if (dice < psStats->radiusHit)
@@ -1272,13 +1263,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
         psNextS = psCurrS->psNext;
 
         /* see if psCurrS is hit (don't hit main target twice) */
-        if (((BASE_OBJECT*)psCurrS != psObj->psDest) && ((SDWORD)psCurrS->x >= tarX0) && ((SDWORD)psCurrS->x <= tarX1) && ((SDWORD)
-          psCurrS->y >= tarY0) && ((SDWORD)psCurrS->y <= tarY1))
+        if ((BASE_OBJECT*)psCurrS != psObj->psDest && (SDWORD)psCurrS->x >= tarX0 && (SDWORD)psCurrS->x <= tarX1 && (SDWORD)
+          psCurrS->y >= tarY0 && (SDWORD)psCurrS->y <= tarY1)
         {
           /* Within the bounding box, now check the radius */
           xDiff = psCurrS->x - psObj->x;
           yDiff = psCurrS->y - psObj->y;
-          if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
+          if (xDiff * xDiff + yDiff * yDiff <= radSquared)
           {
             HIT_ROLL(dice);
             //if (dice < psStats->radiusHit)
@@ -1328,13 +1319,13 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
       if (!psCurrF->psStats->damageable)
         continue;
       /* see if psCurrS is hit (don't hit main target twice) */
-      if (((BASE_OBJECT*)psCurrF != psObj->psDest) && ((SDWORD)psCurrF->x >= tarX0) && ((SDWORD)psCurrF->x <= tarX1) && ((SDWORD)
-        psCurrF->y >= tarY0) && ((SDWORD)psCurrF->y <= tarY1))
+      if ((BASE_OBJECT*)psCurrF != psObj->psDest && (SDWORD)psCurrF->x >= tarX0 && (SDWORD)psCurrF->x <= tarX1 && (SDWORD)
+        psCurrF->y >= tarY0 && (SDWORD)psCurrF->y <= tarY1)
       {
         /* Within the bounding box, now check the radius */
         xDiff = psCurrF->x - psObj->x;
         yDiff = psCurrF->y - psObj->y;
-        if ((xDiff * xDiff + yDiff * yDiff) <= radSquared)
+        if (xDiff * xDiff + yDiff * yDiff <= radSquared)
         {
           HIT_ROLL(dice);
           //if (dice < psStats->radiusHit)
@@ -1374,18 +1365,16 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
   SDWORD i, age;
   FIRE_BOX flame;
 
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_PostImpactFunc: invalid projectile pointer");
-
+  
   psStats = psObj->psWStats;
-  ASSERT_TEXT(PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_PostImpactFunc: Invalid weapon stats pointer");
-
+  
   age = (SDWORD)gameTime - (SDWORD)psObj->born;
 
   /* Time to finish postimpact effect? */
   if (age > (SDWORD)psStats->radiusLife && age > (SDWORD)psStats->incenTime)
   {
     if (hashTable_RemoveElement(g_pProjObjTable, psObj, (int)psObj, UNUSED_KEY) == FALSE)
-      DebugTrace(("proj_PostImpactFunc: couldn't remove projectile from table\n"));
+      DebugTrace("proj_PostImpactFunc: couldn't remove projectile from table\n");
     return;
   }
 
@@ -1415,8 +1404,7 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
 
 void proj_Update(PROJ_OBJECT* psObj)
 {
-  ASSERT_TEXT(PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_Update: Invalid bullet pointer");
-
+  
   /* See if any of the stored objects have died
    * since the projectile was created
    */
@@ -1428,7 +1416,7 @@ void proj_Update(PROJ_OBJECT* psObj)
   switch (psObj->state)
   {
     case PROJ_INFLIGHT:
-      (psObj->pInFlightFunc)(psObj);
+      psObj->pInFlightFunc(psObj);
       break;
 
     case PROJ_IMPACT:
@@ -1468,25 +1456,25 @@ void proj_checkBurnDamage(BASE_OBJECT* apsList, PROJ_OBJECT* psProj, FIRE_BOX* p
     /* have to store the next pointer as psCurr could be destroyed */
     psNext = psCurr->psNext;
 
-    if ((psCurr->type == OBJ_DROID) && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
+    if (psCurr->type == OBJ_DROID && vtolDroid((DROID*)psCurr) && ((DROID*)psCurr)->sMove.Status != MOVEINACTIVE)
     {
       // can't set flying vtols on fire
       continue;
     }
 
     /* see if psCurr is hit (don't hit main target twice) */
-    if (((SDWORD)psCurr->x >= pFireBox->x1) && ((SDWORD)psCurr->x <= pFireBox->x2) && ((SDWORD)psCurr->y >= pFireBox->y1) && ((
-      SDWORD)psCurr->y <= pFireBox->y2))
+    if ((SDWORD)psCurr->x >= pFireBox->x1 && (SDWORD)psCurr->x <= pFireBox->x2 && (SDWORD)psCurr->y >= pFireBox->y1 && (
+      SDWORD)psCurr->y <= pFireBox->y2)
     {
       /* Within the bounding box, now check the radius */
       SDWORD xDiff = psCurr->x - psProj->x;
       SDWORD yDiff = psCurr->y - psProj->y;
-      if ((xDiff * xDiff + yDiff * yDiff) <= pFireBox->rad)
+      if (xDiff * xDiff + yDiff * yDiff <= pFireBox->rad)
       {
         /* The object is in the fire */
         psCurr->inFire |= IN_FIRE;
 
-        if ((psCurr->burnStart == 0) || (psCurr->inFire & BURNING))
+        if (psCurr->burnStart == 0 || psCurr->inFire & BURNING)
         {
           /* This is the first turn the object is in the fire */
           psCurr->burnStart = gameTime;
@@ -1585,7 +1573,7 @@ UDWORD establishTargetRadius(BASE_OBJECT* psTarget)
   UDWORD radius = 0;
 
   if (psTarget == NULL)	// Can this happen?
-    return (0);
+    return 0;
   switch (psTarget->type)
   {
     case OBJ_DROID:
@@ -1593,16 +1581,16 @@ UDWORD establishTargetRadius(BASE_OBJECT* psTarget)
       break;
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psTarget;
-      radius = ((max(psStructure->pStructureType->baseBreadth, psStructure->pStructureType->baseWidth)) * TILE_UNITS) / 2;
+      radius = (max(psStructure->pStructureType->baseBreadth, psStructure->pStructureType->baseWidth)) * TILE_UNITS / 2;
       break;
     case OBJ_FEATURE:
       //			radius = TILE_UNITS/4;	// how will we arrive at this?
       psFeat = (FEATURE*)psTarget;
-      radius = ((max(psFeat->psStats->baseBreadth, psFeat->psStats->baseWidth)) * TILE_UNITS) / 2;
+      radius = (max(psFeat->psStats->baseBreadth, psFeat->psStats->baseWidth)) * TILE_UNITS / 2;
       break;
   }
 
-  return (radius);
+  return radius;
 }
 
 /*the damage depends on the weapon effect and the target propulsion type or 
@@ -1619,21 +1607,6 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
     //a little fail safe!
     if (damage == 0 AND baseDamage != 0)
       damage = 1;
-
-#if(0)
-	{
-		UDWORD Mod;
-		UDWORD PropType=  (( STRUCTURE *)psTarget)->pStructureType->strength;
-		UDWORD damage1;
-
-		Mod=asStructStrengthModifier[weaponEffect][PropType];
-
-		damage1 = baseDamage * Mod / 100;
-
-
-//	my_error("",0,"","STRUCT damage1=%d damage=%d baseDamage=%d mod=%d (weaponEffect=%d proptype=%d) \n",damage1,damage,baseDamage,Mod,weaponEffect,PropType);
-	}
-#endif
   }
   else if (psTarget->type == OBJ_DROID)
   {
@@ -1676,30 +1649,30 @@ BOOL justBeenHitByEW(BASE_OBJECT* psObj)
   STRUCTURE* psStructure;
 
   if (gamePaused())
-    return (FALSE);	// Don't shake when paused...!
+    return FALSE;	// Don't shake when paused...!
 
   switch (psObj->type)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      if ((gameTime - psDroid->timeLastHit) < HIT_THRESHOLD AND psDroid->lastHitWeapon == WSC_ELECTRONIC)
-        return (TRUE);
+      if (gameTime - psDroid->timeLastHit < HIT_THRESHOLD AND psDroid->lastHitWeapon == WSC_ELECTRONIC)
+        return TRUE;
     case OBJ_FEATURE:
       psFeature = (FEATURE*)psObj;
-      if ((gameTime - psFeature->timeLastHit) < HIT_THRESHOLD)
-        return (TRUE);
+      if (gameTime - psFeature->timeLastHit < HIT_THRESHOLD)
+        return TRUE;
       break;
     case OBJ_STRUCTURE:
       psStructure = (STRUCTURE*)psObj;
-      if ((gameTime - psStructure->timeLastHit) < HIT_THRESHOLD AND psStructure->lastHitWeapon == WSC_ELECTRONIC)
-        return (TRUE);
+      if (gameTime - psStructure->timeLastHit < HIT_THRESHOLD AND psStructure->lastHitWeapon == WSC_ELECTRONIC)
+        return TRUE;
       break;
     default:
       Fatal("Weird object type in justBeenHitByEW");
       break;
   }
 
-  return (FALSE);
+  return FALSE;
 }
 
 void objectShimmy(BASE_OBJECT* psObj)

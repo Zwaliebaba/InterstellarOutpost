@@ -21,7 +21,7 @@
 OBJ_HEAP* psGrpHeap;
 
 // initialise the group system
-BOOL grpInitialise(void)
+BOOL grpInitialize(void)
 {
   if (!HEAP_CREATE(&psGrpHeap, sizeof(DROID_GROUP), GRP_HEAP_INIT, GRP_HEAP_EXT))
     return FALSE;
@@ -52,8 +52,7 @@ void grpJoin(DROID_GROUP* psGroup, DROID* psDroid)
 {
   psGroup->refCount += 1;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpJoin: invalid group pointer");
-
+  
   // if psDroid == NULL just increase the refcount don't add anything to the list
   if (psDroid != NULL)
   {
@@ -70,14 +69,14 @@ void grpJoin(DROID_GROUP* psGroup, DROID* psDroid)
 
     if (psDroid->droidType == DROID_TRANSPORTER)
     {
-      ASSERT_TEXT((psGroup->type == GT_NORMAL), "grpJoin: Cannot have two transporters in a group");
+      ASSERT_TEXT(psGroup->type == GT_NORMAL, "grpJoin: Cannot have two transporters in a group");
       psGroup->type = GT_TRANSPORTER;
       psDroid->psGrpNext = psGroup->psList;
       psGroup->psList = psDroid;
     }
-    else if ((psDroid->droidType == DROID_COMMAND) && (psGroup->type != GT_TRANSPORTER))
+    else if (psDroid->droidType == DROID_COMMAND && psGroup->type != GT_TRANSPORTER)
     {
-      ASSERT_TEXT((psGroup->type == GT_NORMAL) && (psGroup->psCommander == NULL),
+      ASSERT_TEXT(psGroup->type == GT_NORMAL && (psGroup->psCommander == NULL),
                   "grpJoin: Cannot have two command droids in a group");
       psGroup->type = GT_COMMAND;
       psGroup->psCommander = psDroid;
@@ -97,8 +96,7 @@ void grpJoinEnd(DROID_GROUP* psGroup, DROID* psDroid)
 
   psGroup->refCount += 1;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpJoin: invalid group pointer");
-
+  
   // if psDroid == NULL just increase the refcount don't add anything to the list
   if (psDroid != NULL)
   {
@@ -115,7 +113,7 @@ void grpJoinEnd(DROID_GROUP* psGroup, DROID* psDroid)
 
     if (psDroid->droidType == DROID_COMMAND)
     {
-      ASSERT_TEXT((psGroup->type == GT_NORMAL) && (psGroup->psCommander == NULL),
+      ASSERT_TEXT(psGroup->type == GT_NORMAL && (psGroup->psCommander == NULL),
                   "grpJoin: Cannot have two command droids in a group");
       psGroup->type = GT_COMMAND;
       psGroup->psCommander = psDroid;
@@ -140,9 +138,8 @@ void grpLeave(DROID_GROUP* psGroup, DROID* psDroid)
 {
   DROID *psPrev, *psCurr;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpLeave: invalid group pointer");
-
-  if ((psDroid != NULL) && (psDroid->psGroup != psGroup))
+  
+  if (psDroid != NULL && psDroid->psGroup != psGroup)
   {
     Fatal("grpLeave: droid group does not match");
     return;
@@ -175,12 +172,12 @@ void grpLeave(DROID_GROUP* psGroup, DROID* psDroid)
     psDroid->psGroup = NULL;
     psDroid->psGrpNext = NULL;
 
-    if ((psDroid->droidType == DROID_COMMAND) && (psGroup->type == GT_COMMAND))
+    if (psDroid->droidType == DROID_COMMAND && psGroup->type == GT_COMMAND)
     {
       psGroup->type = GT_NORMAL;
       psGroup->psCommander = NULL;
     }
-    else if ((psDroid->droidType == DROID_TRANSPORTER) && (psGroup->type == GT_TRANSPORTER))
+    else if (psDroid->droidType == DROID_TRANSPORTER && psGroup->type == GT_TRANSPORTER)
       psGroup->type = GT_NORMAL;
   }
 
@@ -195,8 +192,7 @@ SDWORD grpNumMembers(DROID_GROUP* psGroup)
   DROID* psCurr;
   SDWORD num;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpNumMembers: invalid droid group");
-
+  
   num = 0;
   for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     num += 1;
@@ -209,8 +205,7 @@ void grpReset(DROID_GROUP* psGroup)
 {
   DROID *psCurr, *psNext;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpReset: invalid droid group");
-
+  
   for (psCurr = psGroup->psList; psCurr; psCurr = psNext)
   {
     psNext = psCurr->psGrpNext;
@@ -224,8 +219,7 @@ void grpReset(DROID_GROUP* psGroup)
 //	DROID *psCurr;
 //	BOOL usedgrouporder=FALSE;
 
-//	ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)),
-//		"orderGroupBase: invalid droid group");
+//	//		"orderGroupBase: invalid droid group");
 //
 //#ifdef _WIN32
 //	if (bMultiPlayer && SendGroupOrder(	psGroup, psData->x,	psData->y,	psData->psObj) )
@@ -253,8 +247,7 @@ void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order)
 {
   DROID* psCurr;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "orderGroup: invalid droid group");
-
+  
   for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     orderDroid(psCurr, order);
 }
@@ -264,8 +257,7 @@ void orderGroupLoc(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y)
 {
   DROID* psCurr;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "orderGroupLoc: invalid droid group");
-
+  
   if (bMultiPlayer)
   {
     SendGroupOrderGroup(psGroup, order, x, y,NULL);
@@ -288,8 +280,7 @@ void orderGroupObj(DROID_GROUP* psGroup, DROID_ORDER order, BASE_OBJECT* psObj)
 {
   DROID* psCurr;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "orderGroupObj: invalid droid group");
-
+  
   if (bMultiPlayer)
   {
     SendGroupOrderGroup(psGroup, order, 0, 0, psObj);
@@ -312,8 +303,7 @@ void grpSetSecondary(DROID_GROUP* psGroup, SECONDARY_ORDER sec, SECONDARY_STATE 
 {
   DROID* psCurr;
 
-  ASSERT_TEXT(PTRVALID(psGroup, sizeof(DROID_GROUP)), "grpSetSecondary: invalid droid group");
-
+  
   for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     secondarySetState(psCurr, sec, state);
 }

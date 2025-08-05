@@ -133,8 +133,8 @@ typedef enum _key_code
 /* Converts the key code into an ascii string */
 extern void keyScanToString(KEY_CODE code, STRING* ascii, UDWORD maxStringSize);
 
-/* Initialise the input module */
-extern void inputInitialise(void);
+/* Initialize the input module */
+extern void inputInitialize(void);
 
 /* Add a key press to the key buffer */
 extern void inputAddBuffer(UDWORD code, UDWORD count);

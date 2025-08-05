@@ -183,7 +183,7 @@ void displayRequestOption(struct _widget* psWidget, const UDWORD xOffset, const 
 
   // if map, then draw no. of players.
   for (UDWORD count = 0; count < (UDWORD)psWidget->pUserData; count++)
-    iV_DrawTransImage(FrontImages, IMAGE_WEE_GUY, (x + (6 * count) + 8), y + 28);
+    iV_DrawTransImage(FrontImages, IMAGE_WEE_GUY, x + 6 * count + 8, y + 28);
 
   AddCursorSnap(&InterfaceSnap, (SWORD)(x + 5), (SWORD)(y + 5), psWidget->formID, psWidget->id,NULL);
 }
@@ -199,7 +199,7 @@ void displayCamTypeBut(const struct _widget* psWidget, const UDWORD xOffset, con
   UNUSEDPARAMETER(pColours);
 
   drawBlueBox(x, y, psWidget->width, psWidget->height);	//draw box
-  pie_DrawText(&(psWidget->UserData), x + 2, y + 12);
+  pie_DrawText(&psWidget->UserData, x + 2, y + 12);
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -250,7 +250,7 @@ VOID addMultiRequest(STRING* ToFindb, UDWORD mode, UBYTE mapCam)
   widgSetTipFont(psRScreen, WFont);
 
   /* Calculate how many buttons will go on a single form */
-  butPerForm = ((M_REQUEST_W - 0 - 4) / (R_BUT_W + 4)) * ((M_REQUEST_H - 0 - 4) / (R_BUT_H + 4));
+  butPerForm = (M_REQUEST_W - 0 - 4) / (R_BUT_W + 4) * ((M_REQUEST_H - 0 - 4) / (R_BUT_H + 4));
 
   /* add a form to place the tabbed form on */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -282,7 +282,7 @@ VOID addMultiRequest(STRING* ToFindb, UDWORD mode, UBYTE mapCam)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH + 2;
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = (void*)&StandardTab;
@@ -324,10 +324,10 @@ VOID addMultiRequest(STRING* ToFindb, UDWORD mode, UBYTE mapCam)
   {
     UDWORD count;
     count = 0;
-    while (count < (butPerForm * 4))
+    while (count < butPerForm * 4)
     {
       /* Set the tip and add the button */
-      // use MALLOC, and do it dynamically
+      // use malloc, and do it dynamically
       found.cFileName[strlen(found.cFileName) - 4] = '\0';			// chop extension
       strcpy(tips[sButInit.id - M_REQUEST_BUT], found.cFileName);		//need to store one!
 
@@ -572,7 +572,7 @@ void displayMultiPlayer(const struct _widget* psWidget, const UDWORD xOffset, co
     sprintf(str, "%d:", player);
 
     strcat(str, getPlayerName(player));
-    while (iV_GetTextWidth(str) >= (MULTIMENU_C0 - MULTIMENU_C2 - 10))
+    while (iV_GetTextWidth(str) >= MULTIMENU_C0 - MULTIMENU_C2 - 10)
       str[strlen(str) - 1] = '\0';
     iV_DrawText(str, x + MULTIMENU_C2, y + MULTIMENU_FONT_OSET);
 
@@ -955,7 +955,7 @@ BOOL intCheckAllianceValid(const UBYTE player1, const UBYTE player2)
     return TRUE;
 
   /* throw out currently allied or human/computer alliances */
-  if ((player1 == player2) || aiCheckAlliances(player1, player2) || !(isHumanPlayer(player1) && isHumanPlayer(player2)))
+  if (player1 == player2 || aiCheckAlliances(player1, player2) || !(isHumanPlayer(player1) && isHumanPlayer(player2)))
     return FALSE;
 
   /* get num human players */
@@ -972,7 +972,7 @@ BOOL intCheckAllianceValid(const UBYTE player1, const UBYTE player2)
   {
     if (isHumanPlayer(i))
     {
-      if ((i != player1) && aiCheckAlliances(i, player1) || (i != player2) && aiCheckAlliances(i, player2))
+      if (i != player1 && aiCheckAlliances(i, player1) || i != player2 && aiCheckAlliances(i, player2))
         iAlliances++;
     }
   }

@@ -1,6 +1,7 @@
 #include "pch.h"
-
+#include "Dderror.h"
 #include "FrameInt.h"
+#include "Image.h"
 
 #define NUM_8BIT_PAL_ENTRIES	256
 
@@ -11,16 +12,10 @@
 SURFACE_LIST* psSurfaces = NULL;
 
 /* Create a DD surface */
-BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
-                const UDWORD width, const UDWORD height,			// The size of the surface
-                UDWORD caps,			// The caps bits for the surfac
-                const DDPIXELFORMAT* psPixFormat,	// The pixel format for the surface
-                BOOL bColourKey,		// Colour key flag
-                const BOOL bAddToList)	// Add pointer to surface list
+BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface, const UDWORD width, const UDWORD height, UDWORD caps,
+                const DDPIXELFORMAT* psPixFormat, BOOL bColourKey, const BOOL bAddToList)
 {
   DDSURFACEDESC2 ddsd;
-
-  bColourKey = bColourKey;
 
   LPDIRECTDRAW4 psDD = screenGetDDObject();
 
@@ -37,12 +32,14 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
 
   if (caps == 0)
     ddsd.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT;
-  else { ddsd.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT | DDSD_CAPS; }
+  else
+    ddsd.dwFlags = DDSD_WIDTH | DDSD_HEIGHT | DDSD_PIXELFORMAT | DDSD_CAPS;
 
   ddsd.dwWidth = width;
   ddsd.dwHeight = height;
   ddsd.ddsCaps.dwCaps = caps;
-  if (psPixFormat == NULL) { memcpy(&ddsd.ddpfPixelFormat, (void*)screenGetBackBufferPixelFormat(), sizeof(DDPIXELFORMAT)); }
+  if (psPixFormat == NULL)
+    memcpy(&ddsd.ddpfPixelFormat, screenGetBackBufferPixelFormat(), sizeof(DDPIXELFORMAT));
   else
     memcpy(&ddsd.ddpfPixelFormat, psPixFormat, sizeof(DDPIXELFORMAT));
   HRESULT ddrval = psDD->lpVtbl->CreateSurface(psDD, &ddsd, ppsSurface, NULL);
@@ -55,11 +52,10 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
   if (bAddToList)
   {
     /* Create a new surface list entry */
-    SURFACE_LIST* psNew = (SURFACE_LIST*)MALLOC(sizeof(SURFACE_LIST));
+    SURFACE_LIST* psNew = malloc(sizeof(SURFACE_LIST));
     if (psNew == NULL)
     {
       Fatal("Out of memory");
-      return FALSE;
     }
 
     /* Add the entry to the list */
@@ -81,7 +77,7 @@ void surfRelease(const LPDIRECTDRAWSURFACE4 psSurface)
     psCurr = psSurfaces;
     psSurfaces = psSurfaces->psNext;
     RELEASE(psCurr->psSurface);
-    FREE(psCurr);
+    free(psCurr);
   }
   else
   {
@@ -93,7 +89,7 @@ void surfRelease(const LPDIRECTDRAWSURFACE4 psSurface)
     {
       psPrev->psNext = psCurr->psNext;
       RELEASE(psCurr->psSurface);
-      FREE(psCurr);
+      free(psCurr);
     }
   }
 }
@@ -182,7 +178,7 @@ void surfShutDown(void)
     /* The DD surface might have been released elsewhere */
     if (psCurr->psSurface->lpVtbl != NULL)
       RELEASE(psCurr->psSurface);
-    FREE(psCurr);
+    free(psCurr);
   }
 }
 
@@ -309,9 +305,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
 
   /* Validate the arguments */
   ASSERT_TEXT(psSurf != NULL, "NULL surface pointer");
-  ASSERT_TEXT(PTRVALID(pImageData, width*height), "Invalid image data pointer.");
-  ASSERT_TEXT(PTRVALID(psPalette, NUM_8BIT_PAL_ENTRIES*sizeof(PALETTEENTRY)), "Invalid palette pointer.");
-
+    
   /* Get the DD object */
   psDD = screenGetDDObject();
 
@@ -399,7 +393,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
   ddsd.dwSize = sizeof(DDSURFACEDESC2);
   ddrval = psSurf->lpVtbl->Lock(psSurf, NULL, &ddsd, 0, NULL);
-  //	ddsd.lpSurface = MALLOC(surfWidth*surfHeight*4);
+  //	ddsd.lpSurface = malloc(surfWidth*surfHeight*4);
   //	ddsd.lPitch = surfWidth;
   if (ddrval != DD_OK)
   {
@@ -566,8 +560,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
 
   return TRUE;
 
-exit_with_error:
-  RELEASE(psPal);
+exit_with_error: RELEASE(psPal);
   RELEASE(psSurf);
 
   return FALSE;
@@ -590,18 +583,18 @@ BOOL surfCreateFromBMP(STRING* pFileName,	// The BMP file
 
   if (!imageParseBMP(pImageFile, imageFileSize, &width, &height, &pImageData, &psImagePalette))
   {
-    FREE(pImageFile);
+    free(pImageFile);
     return FALSE;
   }
 
-  FREE(pImageFile);
+  free(pImageFile);
 
   if (!surfCreate(ppsSurface, width, height, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY, screenGetBackBufferPixelFormat(), FALSE,
                   TRUE))
   {
-    FREE(pImageData);
+    free(pImageData);
     if (psImagePalette)
-      FREE(psImagePalette);
+      free(psImagePalette);
     return FALSE;
   }
 
@@ -609,17 +602,17 @@ BOOL surfCreateFromBMP(STRING* pFileName,	// The BMP file
   {
     if (!surfLoadFrom8Bit(*ppsSurface, width, height, pImageData, psImagePalette))
     {
-      FREE(pImageData);
-      FREE(psImagePalette);
+      free(pImageData);
+      free(psImagePalette);
       return FALSE;
     }
-    FREE(pImageData);
-    FREE(psImagePalette);
+    free(pImageData);
+    free(psImagePalette);
   }
   else
   {
     Fatal("Surface loading from true colour images not implemented");
-    FREE(pImageData);
+    free(pImageData);
     return FALSE;
   }
 

@@ -35,7 +35,7 @@ typedef enum _fpath_retval
 } FPATH_RETVAL;
 
 // initialise the findpath module
-extern BOOL fpathInitialise(void);
+extern BOOL fpathInitialize(void);
 
 // update the findpath system each frame
 extern void fpathUpdate(void);

@@ -498,7 +498,7 @@ void iV_IMDRelease(iIMDShape* s)
         iV_HeapFree(s->connectors, s->nconnectors * sizeof(iVector));
 
       if (s->BSPNode)
-        FREE(s->BSPNode);	// I used MALLOC() so i'm going to use FREE()
+        free(s->BSPNode);	// I used malloc() so i'm going to use free()
 
       if (s->polys)
       {

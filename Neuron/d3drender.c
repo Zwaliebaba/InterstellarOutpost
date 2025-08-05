@@ -168,7 +168,7 @@ D3DFreeTexturePages( void )
 		if ( _TEX_PAGE[i].tex.pTex != NULL )
 		{
 			D3DFreeTexturePage( _TEX_PAGE[i].tex.pTex );
-			FREE( _TEX_PAGE[i].tex.pTex );
+			free( _TEX_PAGE[i].tex.pTex );
 			_TEX_PAGE[i].tex.pTex = NULL;
 		}
 	}
@@ -1321,9 +1321,9 @@ BOOL CreateMaterial(const LPDIRECT3D3 lpD3D, D3DMATERIALHANDLE* hMat, LPDIRECT3D
 }
 
 /*
- * disp3D_Initialise
+ * disp3D_Initialize
  *
- * Initialise the 3D display system
+ * Initialize the 3D display system
  *
  * Returns FALSE on error.
  */
@@ -1355,7 +1355,7 @@ BOOL rend_InitD3D(void)
   /* get current Windows mode data */
   if (GetWindowsMode() == FALSE)
   {
-    Fatal("disp3D_Initialise: Couldn't get WindowsMode.\n");
+    Fatal("disp3D_Initialize: Couldn't get WindowsMode.\n");
   }
 
   /* Get the available drivers from Direct3D and pick one */
@@ -1380,7 +1380,7 @@ BOOL rend_InitD3D(void)
   //	D3DEnableFog( 0x00B08f5f );
 
   /* init texture manager */
-  dtm_Initialise();
+  dtm_Initialize();
 
   /* create viewpoint */
   ATTEMPT(CreateViewport( pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight()));

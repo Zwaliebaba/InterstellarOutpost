@@ -27,8 +27,8 @@ extern BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
 /* Free the memory used by a barGraph */
 extern void barGraphFree(W_BARGRAPH* psWidget);
 
-/* Initialise a barGraph widget before running it */
-extern void barGraphInitialise(const W_BARGRAPH* psWidget);
+/* Initialize a barGraph widget before running it */
+extern void barGraphInitialize(const W_BARGRAPH* psWidget);
 
 /* Respond to a mouse moving over a barGraph */
 extern void barGraphHiLite(W_BARGRAPH* psWidget, const W_CONTEXT* psContext);

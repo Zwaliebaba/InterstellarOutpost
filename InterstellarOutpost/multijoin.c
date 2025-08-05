@@ -111,9 +111,9 @@ BOOL intDisplayMultiJoiningStatus(const UBYTE joinCount)
 
   // display how far done..
   pie_DrawText((UCHAR*)strresGetString(psStringRes, STR_GAM_JOINING),
-               x + (w / 2) - (iV_GetTextWidth(strresGetString(psStringRes, STR_GAM_JOINING)) / 2), y + (h / 2) - 8);
-  sprintf(sTmp, "%d%%", PERCENT((NetPlay.playercount - joinCount), NetPlay.playercount));
-  pie_DrawText(sTmp, x + (w / 2) - 10, y + (h / 2) + 10);
+               x + w / 2 - iV_GetTextWidth(strresGetString(psStringRes, STR_GAM_JOINING)) / 2, y + h / 2 - 8);
+  sprintf(sTmp, "%d%%", PERCENT(NetPlay.playercount - joinCount, NetPlay.playercount));
+  pie_DrawText(sTmp, x + w / 2 - 10, y + h / 2 + 10);
 
   return TRUE;
 }
@@ -155,7 +155,7 @@ VOID clearPlayer(const UDWORD player, const BOOL quietly, const BOOL removeOil)
       removeStruct(psStruct, TRUE);
     else
     {
-      if ((psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER))
+      if (psStruct->pStructureType->type != REF_WALL && psStruct->pStructureType->type != REF_WALLCORNER)
         destroyStruct(psStruct);
     }
 
@@ -193,7 +193,7 @@ BOOL MultiPlayerLeave(const DPID dp)
   UDWORD i = 0;
   char buf[255];
 
-  while ((player2dpid[i] != dp) && (i < MAX_PLAYERS))
+  while (player2dpid[i] != dp && i < MAX_PLAYERS)
     i++;	// find out which!
 
   if (i != MAX_PLAYERS)									// player not already removed
@@ -241,9 +241,9 @@ BOOL MultiPlayerJoin(const DPID dpid)
   if (NetPlay.bHost)		// host responsible for welcoming this player.
   {
     // if we've already received a request from this player don't reallocate.
-    for (i = 0; (i < MAX_PLAYERS); i++)
+    for (i = 0; i < MAX_PLAYERS; i++)
     {
-      if ((player2dpid[i] == dpid) && ingame.JoiningInProgress[i])
+      if (player2dpid[i] == dpid && ingame.JoiningInProgress[i])
         return TRUE;
     }
     ASSERT_TEXT(NetPlay.playercount<=MAX_PLAYERS, "Too many players!");
@@ -552,7 +552,7 @@ BOOL ProcessDroidOrders(VOID)
 		addDroid(pD, apsDroidLists);								// add the droid to the world.
 
 		pStore = tempDroidList->psNext;								// goto next droid.
-		FREE(tempDroidList);
+		free(tempDroidList);
 		tempDroidList = pStore;
 		
 		if(tempDroidList)

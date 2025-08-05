@@ -252,10 +252,10 @@ BOOL cdspan_CheckCDAvailable(void)
 UDWORD getCDRealNumberIndex(const CD_INDEX index)
 {
   if (index == DISC_ONE)
-    return (1);
+    return 1;
   if (index == DISC_TWO)
-    return (2);
-  return (100);
+    return 2;
+  return 100;
 }
 
 // -----------------------------------------------------------------------
@@ -265,8 +265,8 @@ UDWORD getCDRealNumberIndex(const CD_INDEX index)
 UDWORD getOtherCDRealNumberIndex(void)
 {
   if (cdspan_CheckCDPresent(DISC_ONE))
-    return (2);
-  return (1);
+    return 2;
+  return 1;
 }
 
 // -----------------------------------------------------------------------
@@ -286,12 +286,12 @@ BOOL cdIsValid(CD_INDEX cdRequired)
   if (cdspan_CheckCDPresent(cdRequired))
   {
     /* It's the one we want - so return TRUE */
-    return (TRUE);
+    return TRUE;
   }
   else
   {
     /* We need the other CD so return FALSE */
-    return (FALSE);
+    return FALSE;
   }
 }
 
@@ -307,11 +307,11 @@ CD_INDEX getCDForCampaign(UDWORD camNumber)
 
   /* Campaign one is on CD 1, others on CD 2 */
   if (camNumber == 1)
-    return (DISC_ONE);
+    return DISC_ONE;
   else if (camNumber == 2 || camNumber == 3)
-    return (DISC_TWO);
+    return DISC_TWO;
   else
-    return (DISC_INVALID);
+    return DISC_INVALID;
 }
 
 // -----------------------------------------------------------------------
@@ -353,8 +353,8 @@ BOOL showChangeCDBox(W_SCREEN* psCurWScreen, CD_INDEX CDrequired, CDSPAN_CALLBAC
   sFormInit.style = WFORM_PLAIN;
   sFormInit.x = (SWORD)CDLEFT;
   sFormInit.y = (SWORD)TOP;
-  sFormInit.width = (UWORD)(CDSPAN_BOX_WIDTH);
-  sFormInit.height = (UWORD)(CDSPAN_BOX_DEPTH);
+  sFormInit.width = (UWORD)CDSPAN_BOX_WIDTH;
+  sFormInit.height = (UWORD)CDSPAN_BOX_DEPTH;
   sFormInit.pDisplay = intDisplayPlainForm;
   if (!widgAddForm(psCurWScreen, &sFormInit))
     return FALSE;

@@ -25,8 +25,8 @@ extern UDWORD maxTexTile;
 /* Map Position of top right hand corner of the screen */
 extern UDWORD viewX,viewY;
 
-/* Initialise the display system */
-extern BOOL disp2DInitialise(void);
+/* Initialize the display system */
+extern BOOL disp2DInitialize(void);
 
 /* Shutdown the display system */
 extern BOOL disp2DShutdown(void);

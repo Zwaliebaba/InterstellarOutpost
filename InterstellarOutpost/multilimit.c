@@ -3,16 +3,14 @@
 #include "FrameResource.h"
 #include "Script.h"
 #include "Slider.h"
-#include "bitimage.h"	// GFX incs
+#include "bitimage.h"	 
 #include "component.h"
 #include "console.h"
 #include "csnap.h"
-#include "frame.h"
 #include "frend.h"
 #include "frontend.h"
 #include "gtime.h"
 #include "hci.h"
-#include "init.h"		// for gameheap
 #include "intdisplay.h"
 #include "intimage.h"
 #include "loadsave.h"
@@ -26,7 +24,7 @@
 #include "text.h"
 #include "textdraw.h"
 #include "widget.h"
-#include "wrappers.h"	// for loading screen
+#include "wrappers.h"	 
 
 // ////////////////////////////////////////////////////////////////////////////
 // externs
@@ -66,7 +64,7 @@ BOOL useStruct(const UDWORD count, const UDWORD i)
 {
   //	STRUCTURE_STATS	*pStat = asStructureStats+i;
 
-  if (count >= (4 * BUTPERFORM))
+  if (count >= 4 * BUTPERFORM)
     return FALSE;
 
   // now see if we loaded that stat..
@@ -90,12 +88,10 @@ BOOL startLimitScreen(void)
   if (!bForceEditorLoaded)
   {
     initLoadingScreen(TRUE, TRUE);//changed by jeremy mar8
-    if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize,
-                 psGameHeap))				//need the object heaps to have been set up before loading 
+    if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))				
       return FALSE;
 
-    if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize,
-                 psGameHeap))				//need the object heaps to have been set up before loading 
+    if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))			
       return FALSE;
 
     pie_GlobalRenderBegin();//force to black
@@ -146,8 +142,8 @@ BOOL startLimitScreen(void)
       numButtons++;
   }
 
-  if (numButtons > (4 * BUTPERFORM))
-    numButtons = (4 * BUTPERFORM);
+  if (numButtons > 4 * BUTPERFORM)
+    numButtons = 4 * BUTPERFORM;
 
   // add tab form..
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -163,7 +159,7 @@ BOOL startLimitScreen(void)
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = OBJ_TABWIDTH + 3; //!!
   sFormInit.majorOffset = OBJ_TABOFFSET;
-  sFormInit.tabVertOffset = (OBJ_TABHEIGHT / 2);			//(DES_TAB_HEIGHT/2)+2;
+  sFormInit.tabVertOffset = OBJ_TABHEIGHT / 2;			//(DES_TAB_HEIGHT/2)+2;
   sFormInit.tabMajorThickness = OBJ_TABHEIGHT;
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = (void*)&StandardTab;
@@ -197,7 +193,7 @@ BOOL startLimitScreen(void)
       addFESlider(sButInit.id, sButInit.id - 1, 290, 11, asStructLimits[0][i].globalLimit, asStructLimits[0][i].limit, 0);
       sButInit.id++;
 
-      if (sButInit.y + BARHEIGHT + 2 > (BUTPERFORM * (BARHEIGHT + 2) - 4))
+      if (sButInit.y + BARHEIGHT + 2 > BUTPERFORM * (BARHEIGHT + 2) - 4)
       {
         sButInit.y = 5;
         sButInit.majorID += 1;
@@ -220,11 +216,11 @@ VOID runLimitScreen(void)
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   // sliders 
-  if ((id > IDLIMITS_ENTRIES_START) && (id < IDLIMITS_ENTRIES_END))
+  if (id > IDLIMITS_ENTRIES_START && id < IDLIMITS_ENTRIES_END)
   {
     UDWORD statid = (UDWORD)widgGetFromID(psWScreen, id - 1)->pUserData;
     if (statid)
-      asStructLimits[0][statid].limit = (UBYTE)((W_SLIDER*)(widgGetFromID(psWScreen, id)))->pos;
+      asStructLimits[0][statid].limit = (UBYTE)((W_SLIDER*)widgGetFromID(psWScreen, id))->pos;
   }
   else
   {
@@ -270,7 +266,7 @@ VOID createLimitSet(VOID)
   if (ingame.numStructureLimits)									// free the old set if required.
   {
     ingame.numStructureLimits = 0;
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
   }
 
   UDWORD numchanges = 0;													// count number of changes
@@ -281,7 +277,7 @@ VOID createLimitSet(VOID)
   }
 
   //close your eyes now
-  VOID* pChanges = MALLOC(numchanges * (sizeof(UDWORD) + sizeof(UBYTE)));	// allocate some mem for this.
+  VOID* pChanges = malloc(numchanges * (sizeof(UDWORD) + sizeof(UBYTE)));	// allocate some mem for this.
   UBYTE* pEntry = pChanges;
 
   for (i = 0; i < numStructureStats; i++)								// prepare chunk.
@@ -337,7 +333,7 @@ VOID applyLimitSet(VOID)
   // free.
   if (ingame.numStructureLimits)
   {
-    FREE(ingame.pStructureLimits);
+    free(ingame.pStructureLimits);
     ingame.numStructureLimits = 0;
   }
 }
@@ -361,9 +357,9 @@ VOID displayStructureBar(const struct _widget* psWidget, const UDWORD xOffset, c
   drawBlueBox(x, y, w, h);
 
   // draw image
-  pie_SetGeometricOffset(x + 35, y + (psWidget->height / 2) + 9);
+  pie_SetGeometricOffset(x + 35, y + psWidget->height / 2 + 9);
   Rotation.x = -15;
-  Rotation.y = ((gameTime2 / 45) % 360); //45
+  Rotation.y = gameTime2 / 45 % 360; //45
   Rotation.z = 0;
   Position.x = 0;
   Position.y = 0;
@@ -384,11 +380,11 @@ VOID displayStructureBar(const struct _widget* psWidget, const UDWORD xOffset, c
   // draw name
   iV_SetFont(WFont);											// font
   iV_SetTextColour(-1);										//colour
-  iV_DrawText(getName(stat->pName), x + 80, y + (psWidget->height / 2) + 3);
+  iV_DrawText(getName(stat->pName), x + 80, y + psWidget->height / 2 + 3);
 
   // draw limit
-  sprintf(str, "%d", ((W_SLIDER*)(widgGetFromID(psWScreen, psWidget->id + 1)))->pos);
-  iV_DrawText(str, x + 270, y + (psWidget->height / 2) + 3);
+  sprintf(str, "%d", ((W_SLIDER*)widgGetFromID(psWScreen, psWidget->id + 1))->pos);
+  iV_DrawText(str, x + 270, y + psWidget->height / 2 + 3);
 
   // add snap
   AddCursorSnap(&InterfaceSnap, (SWORD)(x + 10), (SWORD)(y + 10), psWidget->formID, psWidget->id,NULL);

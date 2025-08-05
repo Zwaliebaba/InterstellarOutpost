@@ -74,7 +74,7 @@ BOOL inHighlight(const UDWORD realX, const UDWORD realY)
       retVal = TRUE;
   }
 
-  return (retVal);
+  return retVal;
 }
 
 void init3DBuilding(BASE_STATS* psStats, const BUILDCALLBACK CallBack, void* UserData)
@@ -86,7 +86,7 @@ void init3DBuilding(BASE_STATS* psStats, const BUILDCALLBACK CallBack, void* Use
   sBuildDetails.x = mouseTileX;
   sBuildDetails.y = mouseTileY;
 
-  if (psStats->ref >= REF_STRUCTURE_START && psStats->ref < (REF_STRUCTURE_START + REF_RANGE))
+  if (psStats->ref >= REF_STRUCTURE_START && psStats->ref < REF_STRUCTURE_START + REF_RANGE)
   {
     sBuildDetails.width = ((STRUCTURE_STATS*)psStats)->baseWidth;
     sBuildDetails.height = ((STRUCTURE_STATS*)psStats)->baseBreadth;
@@ -99,7 +99,7 @@ void init3DBuilding(BASE_STATS* psStats, const BUILDCALLBACK CallBack, void* Use
       sBuildDetails.height += 2;
     }
   }
-  else if (psStats->ref >= REF_FEATURE_START && psStats->ref < (REF_FEATURE_START + REF_RANGE))
+  else if (psStats->ref >= REF_FEATURE_START && psStats->ref < REF_FEATURE_START + REF_RANGE)
   {
     sBuildDetails.width = ((FEATURE_STATS*)psStats)->baseWidth;
     sBuildDetails.height = ((FEATURE_STATS*)psStats)->baseBreadth;
@@ -183,7 +183,7 @@ BOOL process3DBuilding(void)
   buildSite.xBR = (UWORD)(buildSite.xTL + sBuildDetails.width - 1);
   buildSite.yBR = (UWORD)(buildSite.yTL + sBuildDetails.height - 1);
 
-  if ((buildState == BUILD3D_FINISHED) && (sBuildDetails.CallBack != NULL))
+  if (buildState == BUILD3D_FINISHED && sBuildDetails.CallBack != NULL)
   {
     sBuildDetails.CallBack(sBuildDetails.x, sBuildDetails.y, sBuildDetails.UserData);
     buildState = BUILD3D_NONE;

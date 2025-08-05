@@ -755,7 +755,7 @@ static BOOL releaseDDFullScreen(void)
 /* get screen window handle */
 HWND screenGetHWnd(void) { return hWndMain; }
 
-BOOL screenInitialiseGlide(const UDWORD width, const UDWORD height, HANDLE hWindow)
+BOOL screenInitializeGlide(const UDWORD width, const UDWORD height, HANDLE hWindow)
 {
   /* Store the screen information */
   screenWidth = width;
@@ -770,8 +770,8 @@ BOOL screenInitialiseGlide(const UDWORD width, const UDWORD height, HANDLE hWind
   return (TRUE);
 }
 
-/* Initialise the double buffered display */
-BOOL screenInitialise(UDWORD width,			// Display width
+/* Initialize the double buffered display */
+BOOL screenInitialize(UDWORD width,			// Display width
                       UDWORD height,			// Display height
                       const UDWORD bitDepth,		// Display bit depth
                       BOOL fullScreen,		// Whether to start windowed
@@ -991,7 +991,7 @@ BOOL screenReInit(void)
 
   screenShutDown();
 
-  return screenInitialise(screenWidth, screenHeight, screenDepth, bFullScreen, g_bVidMem, TRUE, hWndMain);
+  return screenInitialize(screenWidth, screenHeight, screenDepth, bFullScreen, g_bVidMem, TRUE, hWndMain);
 }
 
 /* Return a pointer to the Direct Draw 2 object */

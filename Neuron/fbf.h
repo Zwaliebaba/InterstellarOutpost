@@ -1,7 +1,6 @@
 #ifndef _fbf_
 #define _fbf_
 
-#include <stdio.h>
 #include "ivisdef.h"
 
 #define iV_FBF_OPENFAILED		-1

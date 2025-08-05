@@ -37,8 +37,8 @@ static WIDGET* psWidget;			// The button the tip is for
 static int FontID = 0;	// ID for the Ivis Font.
 static int TipColour;
 
-/* Initialise the tool tip module */
-void tipInitialise(void) { tipState = TIP_NONE; }
+/* Initialize the tool tip module */
+void tipInitialize(void) { tipState = TIP_NONE; }
 
 // Set the global toop tip text colour.
 void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
@@ -66,13 +66,9 @@ void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
 void tipStart(WIDGET* psSource, STRING* pNewTip, int NewFontID, UDWORD* pNewColours, SDWORD x, SDWORD y, UDWORD width,
               UDWORD height)
 {
-  ASSERT_TEXT(PTRVALID(psSource, sizeof(WIDGET)), "tipStart: Invalid widget pointer");
-  //	ASSERT_TEXT(PTRVALID(pNewTip, WIDG_MAXSTR),
-  //		"tipStart: Invalid tip pointer");
-  //	ASSERT_TEXT(PTRVALID(psNewFont, sizeof(PROP_FONT)),
-  //		"tipStart: Invalid font pointer");
-  ASSERT_TEXT(PTRVALID(pNewColours, sizeof(UDWORD) * WCOL_MAX), "tipStart: Invalid colours pointer");
-
+    //	  //		"tipStart: Invalid tip pointer");
+  //	  //		"tipStart: Invalid font pointer");
+  
   tipState = TIP_WAIT;
   startTime = GetTickCount();
   mx = mouseX();
@@ -92,8 +88,7 @@ void tipStart(WIDGET* psSource, STRING* pNewTip, int NewFontID, UDWORD* pNewColo
  */
 void tipStop(WIDGET* psSource)
 {
-  ASSERT_TEXT(PTRVALID(psSource, sizeof(WIDGET)), "tipStop: Invalid widget pointer");
-
+  
   if (tipState != TIP_NONE && psSource == psWidget)
     tipState = TIP_NONE;
 }

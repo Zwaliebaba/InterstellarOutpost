@@ -11,7 +11,7 @@
 /* The widget heap */
 OBJ_HEAP* psButHeap;
 
-/* Initialise the button module */
+/* Initialize the button module */
 BOOL buttonStartUp(void) { return TRUE; }
 
 /* Create a button widget data structure */
@@ -25,7 +25,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_BUTTON*)MALLOC(sizeof(W_BUTTON));
+  *ppsWidget = (W_BUTTON*)malloc(sizeof(W_BUTTON));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psButHeap, ppsWidget))
@@ -42,7 +42,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 		{
 			Fatal("buttonCreate: Out of memory");
 #if W_USE_MALLOC
-			FREE(*ppsWidget);
+			free(*ppsWidget);
 #else
 			HEAP_FREE(psButHeap, *ppsWidget);
 #endif
@@ -71,7 +71,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   else
     (*ppsWidget)->pTip = NULL;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_BUTTON;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -97,7 +97,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   //	(*ppsWidget)->psFont = psInit->psFont;
   (*ppsWidget)->FontID = psInit->FontID;
 
-  buttonInitialise(*ppsWidget);
+  buttonInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -105,8 +105,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 /* Free the memory used by a button */
 void buttonFree(W_BUTTON* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_BUTTON)), "buttonFree: invalid button pointer");
-
+  
 #if W_USE_STRHEAP
 	if (psWidget->pText)
 	{
@@ -119,17 +118,16 @@ void buttonFree(W_BUTTON* psWidget)
 #endif
 
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psButHeap, psWidget);
 #endif
 }
 
-/* Initialise a button widget before it is run */
-void buttonInitialise(W_BUTTON* psWidget)
+/* Initialize a button widget before it is run */
+void buttonInitialize(W_BUTTON* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_BUTTON)), "buttonDisplay: Invalid widget pointer");
-
+  
   psWidget->state = WBUTS_NORMAL;
 }
 
@@ -265,8 +263,7 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
   //	PROP_FONT	*psCurrFont;
   int CurrFontID;
 
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_BUTTON)), "buttonDisplay: Invalid widget pointer");
-
+  
   psButton = (W_BUTTON*)psWidget;
   //	psCurrFont = psButton->psFont;
   CurrFontID = psButton->FontID;

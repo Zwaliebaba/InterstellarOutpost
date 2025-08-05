@@ -72,12 +72,6 @@ _inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP)
   iVectorf vecP;
   FRACT Dot;
 
-  /* validate input */
-#ifdef BSP_MAXDEBUG
-	ASSERT( (PTRVALID(psPlane,sizeof(PLANE)),
-			"IsPointOnPlane: invalid plane\n") );
-#endif
-
   /* subtract point on plane from input point to get position vector */
   vecP.x = MAKEFRACT(vP->x - psPlane->vP.x);
   vecP.y = MAKEFRACT(vP->y - psPlane->vP.y);
@@ -213,8 +207,7 @@ void GetPlane(iIMDShape* s, UDWORD PolygonID, PSPLANE psPlane)
 {
   iVectorf Result;
   /* validate input */
-  ASSERT_TEXT(PTRVALID(psPlane,sizeof(PLANE)), "GetPlane: invalid plane\n");
-
+  
   iIMDPoly* psTri = &(s->polys[PolygonID]);
   CurrentVertexList = s->points;
 #ifdef BSP_MAXDEBUG
@@ -353,8 +346,7 @@ static void GetTriangleNormal(PSTRIANGLE psTri, iVectorf* psN, int pA, int pB, i
   iVectorf vecA, vecB;
 
   /* validate input */
-  ASSERT_TEXT(PTRVALID(psTri,sizeof(iIMDPoly)), "GetTriangleNormal: invalid triangle\n");
-
+  
   /* get triangle edge vectors */
   vecA.x = MAKEFRACT(IMDvec(psTri->pindex[pA])->x - IMDvec(psTri->pindex[pB])->x);
   vecA.y = MAKEFRACT(IMDvec(psTri->pindex[pA])->y - IMDvec(psTri->pindex[pB])->y);

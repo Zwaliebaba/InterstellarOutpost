@@ -86,7 +86,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, const W_FORMINIT* psInit)
 {
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_FORM*)MALLOC(sizeof(W_FORM));
+  *ppsWidget = (W_FORM*)malloc(sizeof(W_FORM));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psFormHeap, ppsWidget))
@@ -96,7 +96,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, const W_FORMINIT* psInit)
     return FALSE;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   memset(*ppsWidget, 0, sizeof(W_FORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
@@ -122,7 +122,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, const W_FORMINIT* psInit)
   (*ppsWidget)->psLastHiLite = NULL;
   formSetDefaultColours(*ppsWidget);
 
-  formInitialise(*ppsWidget);
+  formInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -130,11 +130,10 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, const W_FORMINIT* psInit)
 /* Free a plain form widget */
 static void formFreePlain(W_FORM* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_FORM)), "formFreePlain: Invalid form pointer");
-
+  
   widgReleaseWidgetList(psWidget->psWidgets);
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psFormHeap, psWidget);
 #endif
@@ -145,7 +144,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 {
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_CLICKFORM*)MALLOC(sizeof(W_CLICKFORM));
+  *ppsWidget = (W_CLICKFORM*)malloc(sizeof(W_CLICKFORM));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psCFormHeap, ppsWidget))
@@ -155,7 +154,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
     return FALSE;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   memset(*ppsWidget, 0, sizeof(W_CLICKFORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
@@ -190,7 +189,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 		{
 			Fatal("formCreateClickable: Out of string memory");
 #if W_USE_MALLOC
-			FREE(*ppsWidget);
+			free(*ppsWidget);
 #else
 			HEAP_FREE(psCFormHeap, *ppsWidget);
 #endif
@@ -203,7 +202,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
     (*ppsWidget)->pTip = NULL;
   formSetDefaultColours((W_FORM*)*ppsWidget);
 
-  formInitialise((W_FORM*)*ppsWidget);
+  formInitialize((W_FORM*)*ppsWidget);
 
   return TRUE;
 }
@@ -211,8 +210,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
 /* Free a plain form widget */
 static void formFreeClickable(W_CLICKFORM* psWidget)
 {
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_FORM)), "formFreePlain: Invalid form pointer");
-
+  
   widgReleaseWidgetList(psWidget->psWidgets);
 #if W_USE_STRHEAP
 	if (psWidget->pTip)
@@ -222,7 +220,7 @@ static void formFreeClickable(W_CLICKFORM* psWidget)
 #endif
 
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psCFormHeap, psWidget);
 #endif
@@ -265,7 +263,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
 
   /* Allocate the required memory */
 #if W_USE_MALLOC
-  *ppsWidget = (W_TABFORM*)MALLOC(sizeof(W_TABFORM));
+  *ppsWidget = (W_TABFORM*)malloc(sizeof(W_TABFORM));
   if (*ppsWidget == NULL)
 #else
 	if (!HEAP_ALLOC(psTFormHeap, ppsWidget))
@@ -305,7 +303,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
     psMajor++;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -350,7 +348,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
   for (major = 0; major < psInit->numMajor; major++)
     (*ppsWidget)->asMajor[major].numMinor = psInit->aNumMinors[major];
 
-  formInitialise((W_FORM*)*ppsWidget);
+  formInitialize((W_FORM*)*ppsWidget);
 
   return TRUE;
 }
@@ -389,8 +387,7 @@ static void formFreeTabbed(W_TABFORM* psWidget)
   WIDGET* psCurr;
   W_FORMGETALL sGetAll;
 
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_TABFORM)), "formFreeTabbed: Invalid form pointer");
-
+  
   formFreeTips(psWidget);
 
   formInitGetAllWidgets((W_FORM*)psWidget, &sGetAll);
@@ -401,7 +398,7 @@ static void formFreeTabbed(W_TABFORM* psWidget)
     psCurr = formGetAllWidgets(&sGetAll);
   }
 #if W_USE_MALLOC
-  FREE(psWidget);
+  free(psWidget);
 #else
 	HEAP_FREE(psTFormHeap, psWidget);
 #endif
@@ -461,12 +458,10 @@ BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
   WIDGET** ppsList;
   W_MAJORTAB* psMajor;
 
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(WIDGET)), "formAddWidget: Invalid widget pointer");
-
+  
   if (psForm->style & WFORM_TABBED)
   {
-    ASSERT_TEXT(PTRVALID(psForm, sizeof(W_TABFORM)), "formAddWidget: Invalid tab form pointer");
-    psTabForm = (W_TABFORM*)psForm;
+        psTabForm = (W_TABFORM*)psForm;
     if (psInit->majorID >= psTabForm->numMajor)
     {
       Fatal("formAddWidget: Major tab does not exist");
@@ -484,8 +479,7 @@ BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit)
   }
   else
   {
-    ASSERT_TEXT(PTRVALID(psForm, sizeof(W_FORM)), "formAddWidget: Invalid form pointer");
-    psWidget->psNext = psForm->psWidgets;
+        psWidget->psNext = psForm->psWidgets;
     psForm->psWidgets = psWidget;
   }
 
@@ -540,7 +534,7 @@ WIDGET* formGetWidgets(W_FORM* psWidget)
   return psWidget->psWidgets;
 }
 
-/* Initialise the formGetAllWidgets function */
+/* Initialize the formGetAllWidgets function */
 void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl)
 {
   if (psWidget->style & WFORM_TABBED)
@@ -600,8 +594,7 @@ void widgSetTabs(W_SCREEN* psScreen, const UDWORD id, UWORD major, UWORD minor)
     ASSERT_TEXT(FALSE, "widgSetTabs: couldn't find tabbed form from id");
     return;
   }
-  ASSERT_TEXT(PTRVALID(psForm, sizeof(W_TABFORM)), "widgSetTabs: Invalid tab form pointer");
-
+  
   if (major >= psForm->numMajor || minor >= psForm->asMajor[major].numMinor)
   {
     Fatal("widgSetTabs: invalid major or minor id");
@@ -622,8 +615,7 @@ void widgGetTabs(W_SCREEN* psScreen, const UDWORD id, UWORD* pMajor, UWORD* pMin
     ASSERT_TEXT(FALSE, "widgGetTabs: couldn't find tabbed form from id");
     return;
   }
-  ASSERT_TEXT(PTRVALID(psForm, sizeof(W_TABFORM)), "widgGetTabs: Invalid tab form pointer");
-
+  
   *pMajor = psForm->majorT;
   *pMinor = psForm->minorT;
 }
@@ -637,8 +629,7 @@ void widgSetColour(W_SCREEN* psScreen, const UDWORD id, UDWORD colour, UBYTE red
     ASSERT_TEXT(FALSE, "widgSetColour: couldn't find form from id");
     return;
   }
-  ASSERT_TEXT(PTRVALID(psForm, sizeof(W_FORM)), "widgSetColour: Invalid tab form pointer");
-
+  
   if (colour >= WCOL_MAX)
   {
     Fatal("widgSetColour: Colour id out of range");
@@ -653,8 +644,7 @@ void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin)
 {
   W_TABFORM* psTabForm;
 
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_FORM)), "formGetOrigin: Invalid form pointer");
-
+  
   if (psWidget->style & WFORM_TABBED)
   {
     psTabForm = (W_TABFORM*)psWidget;
@@ -696,8 +686,8 @@ void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin)
   }
 }
 
-/* Initialise a form widget before running it */
-void formInitialise(W_FORM* psWidget)
+/* Initialize a form widget before running it */
+void formInitialize(W_FORM* psWidget)
 {
   W_TABFORM* psTabForm;
   W_CLICKFORM* psClickForm;
@@ -705,8 +695,7 @@ void formInitialise(W_FORM* psWidget)
 
   if (psWidget->style & WFORM_TABBED)
   {
-    ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_TABFORM)), "formInitialise: invalid tab form pointer");
-    psTabForm = (W_TABFORM*)psWidget;
+        psTabForm = (W_TABFORM*)psWidget;
     psTabForm->majorT = 0;
     psTabForm->minorT = 0;
     psTabForm->tabHiLite = (UWORD)(-1);
@@ -715,12 +704,10 @@ void formInitialise(W_FORM* psWidget)
   }
   if (psWidget->style & WFORM_CLICKABLE)
   {
-    ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_CLICKFORM)), "formInitialise: invalid clickable form pointer");
-    psClickForm = (W_CLICKFORM*)psWidget;
+        psClickForm = (W_CLICKFORM*)psWidget;
     psClickForm->state = WCLICK_NORMAL;
   }
-  ASSERT_TEXT(PTRVALID(psWidget, sizeof(W_FORM)), "formInitialise: invalid form pointer");
-
+  
   psWidget->psLastHiLite = NULL;
 }
 

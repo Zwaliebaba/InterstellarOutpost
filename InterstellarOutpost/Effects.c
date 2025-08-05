@@ -196,16 +196,16 @@ BOOL essentialEffect(const EFFECT_GROUP group, const EFFECT_TYPE type)
     case EFFECT_DESTRUCTION:
     case EFFECT_SAT_LASER:
     case EFFECT_STRUCTURE:
-      return (TRUE);
+      return TRUE;
       break;
     case EFFECT_EXPLOSION:
     {
       if (type == EXPLOSION_TYPE_LAND_LIGHT)
-        return (TRUE);
-      return (FALSE);
+        return TRUE;
+      return FALSE;
     }
     default:
-      return (FALSE);
+      return FALSE;
       break;
   }
 }
@@ -217,9 +217,9 @@ BOOL utterlyReject(const EFFECT_GROUP group, EFFECT_TYPE type)
     case EFFECT_BLOOD:
     case EFFECT_DUST_BALL:
     case EFFECT_CONSTRUCTION:
-      return (TRUE);
+      return TRUE;
     default:
-      return (FALSE);
+      return FALSE;
       break;
   }
 }
@@ -227,7 +227,7 @@ BOOL utterlyReject(const EFFECT_GROUP group, EFFECT_TYPE type)
 // ----------------------------------------------------------------------------------------
 /*	Simply sets the free pointer to the start - actually this isn't necessary
 	as it will work just fine anyway. This WOULD be necessary were we to change
-	the system so that it seeks FREE slots rather than the oldest one. This is because
+	the system so that it seeks free slots rather than the oldest one. This is because
 	different effects last for different times and the oldest effect may have 
 	just got going (if it was a long effect).
 */
@@ -289,22 +289,22 @@ void addMultiEffect(const iVector* basePos, iVector* scatter, const EFFECT_GROUP
     /* There are multiple effects - so scatter them around according to parameter */
     for (UDWORD i = 0; i < number; i++)
     {
-      scatPos.x = basePos->x + (scatter->x ? (scatter->x - (rand() % (2 * scatter->x))) : 0);
-      scatPos.y = basePos->y + (scatter->y ? (scatter->y - (rand() % (2 * scatter->y))) : 0);
-      scatPos.z = basePos->z + (scatter->z ? (scatter->z - (rand() % (2 * scatter->z))) : 0);
+      scatPos.x = basePos->x + (scatter->x ? scatter->x - rand() % (2 * scatter->x) : 0);
+      scatPos.y = basePos->y + (scatter->y ? scatter->y - rand() % (2 * scatter->y) : 0);
+      scatPos.z = basePos->z + (scatter->z ? scatter->z - rand() % (2 * scatter->z) : 0);
       addEffect(&scatPos, group, type, specified, imd, lit);
     }
   }
 }
 
 // ----------------------------------------------------------------------------------------
-UDWORD getNumActiveEffects(void) { return (activeEffects); }
+UDWORD getNumActiveEffects(void) { return activeEffects; }
 // ----------------------------------------------------------------------------------------
-UDWORD getMissCount(void) { return (missCount); }
+UDWORD getMissCount(void) { return missCount; }
 
-UDWORD getNumSkippedEffects(void) { return (skippedEffects); }
+UDWORD getNumSkippedEffects(void) { return skippedEffects; }
 
-UDWORD getNumEvenEffects(void) { return (letThrough); }
+UDWORD getNumEvenEffects(void) { return letThrough; }
 // ----------------------------------------------------------------------------------------
 
 UDWORD Reject1;
@@ -345,7 +345,7 @@ void addEffect(iVector* pos, const EFFECT_GROUP group, EFFECT_TYPE type, const B
       else
         bSmoke = FALSE;
       /* Others intermittently (50/50 for most and 25/100 for smoke */
-      if (bSmoke ? (aeCalls & 0x03) : (aeCalls & 0x01))
+      if (bSmoke ? aeCalls & 0x03 : aeCalls & 0x01)
       {
         /* Do one */
         skipped++;
@@ -355,10 +355,10 @@ void addEffect(iVector* pos, const EFFECT_GROUP group, EFFECT_TYPE type, const B
     }
   }
 
-  for (i = freeEffect, essentialCount = 0; (asEffectsList[i].control & EFFECT_ESSENTIAL) AND essentialCount < MAX_EFFECTS; i++)
+  for (i = freeEffect, essentialCount = 0; asEffectsList[i].control & EFFECT_ESSENTIAL AND essentialCount < MAX_EFFECTS; i++)
   {
     /* Check for wrap around */
-    if (i >= (MAX_EFFECTS - 1))
+    if (i >= MAX_EFFECTS - 1)
     {
       /* Go back to the first one */
       i = 0;
@@ -475,7 +475,7 @@ void addEffect(iVector* pos, const EFFECT_GROUP group, EFFECT_TYPE type, const B
 #endif
 
   /* No more slots available? */
-  if (freeEffect++ >= (MAX_EFFECTS - 1))
+  if (freeEffect++ >= MAX_EFFECTS - 1)
   {
     /* Go back to the first one */
     freeEffect = 0;
@@ -492,7 +492,7 @@ BOOL validatePie(const EFFECT_GROUP group, EFFECT_TYPE type, const iIMDShape* pi
     if (group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER)
     {
       /* Ok in these cases */
-      return (TRUE);
+      return TRUE;
     }
 #ifdef PSX
 		if(type == EXPLOSION_TYPE_POWERMODULE OR type == EXPLOSION_TYPE_RESEARCHMODULE)
@@ -500,9 +500,9 @@ BOOL validatePie(const EFFECT_GROUP group, EFFECT_TYPE type, const iIMDShape* pi
 			return(TRUE);
 		}
 #endif
-    return (FALSE);
+    return FALSE;
   }
-  return (TRUE);
+  return TRUE;
 }
 
 // ----------------------------------------------------------------------------------------
@@ -667,9 +667,9 @@ void updateFirework(EFFECT* psEffect)
   UDWORD drop;
 
   /* Move it */
-  psEffect->position.x += (psEffect->velocity.x * fraction);
-  psEffect->position.y += (psEffect->velocity.y * fraction);
-  psEffect->position.z += (psEffect->velocity.z * fraction);
+  psEffect->position.x += psEffect->velocity.x * fraction;
+  psEffect->position.y += psEffect->velocity.y * fraction;
+  psEffect->position.z += psEffect->velocity.z * fraction;
 
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
   {
@@ -678,24 +678,24 @@ void updateFirework(EFFECT* psEffect)
     {
       dv.x = MAKEINT(psEffect->position.x);
       dv.z = MAKEINT(psEffect->position.z);
-      dv.y = MAKEINT(psEffect->position.y) + (psEffect->radius / 2);
+      dv.y = MAKEINT(psEffect->position.y) + psEffect->radius / 2;
       addEffect(&dv, EFFECT_EXPLOSION, EXPLOSION_TYPE_MEDIUM,FALSE,NULL, 0);
       audio_PlayStaticTrack(MAKEINT(psEffect->position.x), MAKEINT(psEffect->position.z), ID_SOUND_EXPLOSION);
 
       //			stepHeight = psEffect->radius/15;
       //			stepAngle = psEffect->radius/15;
-      for (UDWORD dif = 0; dif < (psEffect->radius * 2); dif += 20)
+      for (UDWORD dif = 0; dif < psEffect->radius * 2; dif += 20)
       {
         if (dif < psEffect->radius)
           drop = psEffect->radius - dif;
         else
           drop = dif - psEffect->radius;
-        UDWORD radius = (UDWORD)(sqrt((psEffect->radius * psEffect->radius) - (drop * drop)));
+        UDWORD radius = (UDWORD)sqrt(psEffect->radius * psEffect->radius - drop * drop);
         //val = getStaticTimeValueRange(720,360);	// grab an angle - 4 seconds cyclic
         for (UDWORD val = 0; val <= 180; val += 20)
         {
-          UDWORD xDif = radius * (SIN(DEG(val)));
-          UDWORD yDif = radius * (COS(DEG(val)));
+          UDWORD xDif = radius * SIN(DEG(val));
+          UDWORD yDif = radius * COS(DEG(val));
           xDif = xDif / 4096;	 // cos it's fixed point
           yDif = yDif / 4096;
           dv.x = MAKEINT(psEffect->position.x) + xDif;
@@ -833,8 +833,8 @@ void updateSatLaser(EFFECT* psEffect)
 			val = 0;
 #endif
       {
-        xDif = radius * (SIN(DEG(val)));
-        yDif = radius * (COS(DEG(val)));
+        xDif = radius * SIN(DEG(val));
+        yDif = radius * COS(DEG(val));
         xDif = xDif / 4096;	 // cos it's fixed point
         yDif = yDif / 4096;
         dv.x = xPos + xDif + i / 64;
@@ -908,7 +908,7 @@ void updateExplosion(EFFECT* psEffect)
       light.position.x = MAKEINT(psEffect->position.x);
       light.position.y = MAKEINT(psEffect->position.y);
       light.position.z = MAKEINT(psEffect->position.z);
-      light.range = (3 * range) / 2;
+      light.range = 3 * range / 2;
       light.colour = LIGHT_RED;
       processLight(&light);
       //#endif
@@ -934,7 +934,7 @@ void updateExplosion(EFFECT* psEffect)
 
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
   {
-    psEffect->size += MAKEINT((fraction * SHOCKWAVE_SPEED));
+    psEffect->size += MAKEINT(fraction * SHOCKWAVE_SPEED);
     scaling = MAKEFRACT(psEffect->size) / MAX_SHOCKWAVE_SIZE;
     psEffect->frameNumber = MAKEINT(scaling * EffectGetNumFrames(psEffect));
 #ifdef DOLIGHTS
@@ -976,7 +976,7 @@ void updateExplosion(EFFECT* psEffect)
 #ifdef _WIN32
     /* Tesla explosions are the only ones that rise, or indeed move */
     if (psEffect->type == EXPLOSION_TYPE_TESLA)
-      psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
+      psEffect->position.y += MAKEINT(psEffect->velocity.y) * fraction;
 #else
 		if( (psEffect->type == EXPLOSION_TYPE_TESLA) ||
 			(psEffect->type == EXPLOSION_TYPE_POWERMODULE) ||
@@ -1006,9 +1006,9 @@ void updateBlood(EFFECT* psEffect)
   }
   /* Move it about in the world */
 #ifdef _WIN32
-  psEffect->position.x += (psEffect->velocity.x * fraction);
-  psEffect->position.y += (psEffect->velocity.y * fraction);
-  psEffect->position.z += (psEffect->velocity.z * fraction);
+  psEffect->position.x += psEffect->velocity.x * fraction;
+  psEffect->position.y += psEffect->velocity.y * fraction;
+  psEffect->position.z += psEffect->velocity.z * fraction;
 #else
 	psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
 	psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
@@ -1037,9 +1037,9 @@ void updatePolySmoke(EFFECT* psEffect)
         if (psEffect->type == SMOKE_TYPE_DRIFTING)
         {
           /* Make it change direction */
-          psEffect->velocity.x = MAKEFRACT((rand() % 20));
-          psEffect->velocity.z = MAKEFRACT((10 - rand() % 20));
-          psEffect->velocity.y = MAKEFRACT((10 + rand() % 20));
+          psEffect->velocity.x = MAKEFRACT(rand() % 20);
+          psEffect->velocity.z = MAKEFRACT(10 - rand() % 20);
+          psEffect->velocity.y = MAKEFRACT(10 + rand() % 20);
         }
         /* Reset the frame */
         psEffect->frameNumber = 0;
@@ -1055,9 +1055,9 @@ void updatePolySmoke(EFFECT* psEffect)
 
   /* Update position */
 #if _WIN32
-  psEffect->position.x += (psEffect->velocity.x * fraction);
-  psEffect->position.y += (psEffect->velocity.y * fraction);
-  psEffect->position.z += (psEffect->velocity.z * fraction);
+  psEffect->position.x += psEffect->velocity.x * fraction;
+  psEffect->position.y += psEffect->velocity.y * fraction;
+  psEffect->position.z += psEffect->velocity.z * fraction;
 #else
 	psEffect->position.x += (FRACTmul(psEffect->velocity.x,fraction));
 	psEffect->position.y += (FRACTmul(psEffect->velocity.y,fraction));
@@ -1115,16 +1115,16 @@ void updateGraviton(EFFECT* psEffect)
   }
   /* Move it about in the world */
 #ifdef _WIN32
-  psEffect->position.x += (psEffect->velocity.x * fraction);
-  psEffect->position.y += (psEffect->velocity.y * fraction);
-  psEffect->position.z += (psEffect->velocity.z * fraction);
+  psEffect->position.x += psEffect->velocity.x * fraction;
+  psEffect->position.y += psEffect->velocity.y * fraction;
+  psEffect->position.z += psEffect->velocity.z * fraction;
 #else
 		psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
 		psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
 		psEffect->position.z += (MAKEINT(psEffect->velocity.z) * fraction);
 #endif
   /* If it's bounced/drifted off the map then kill it */
-  if (((UDWORD)MAKEINT(psEffect->position.x) / TILE_UNITS >= mapWidth) OR (UDWORD)MAKEINT(psEffect->position.z) / TILE_UNITS >=
+  if ((UDWORD)MAKEINT(psEffect->position.x) / TILE_UNITS >= mapWidth OR (UDWORD)MAKEINT(psEffect->position.z) / TILE_UNITS >=
     mapHeight)
   {
     KILL_EFFECT(psEffect);
@@ -1141,8 +1141,7 @@ void updateGraviton(EFFECT* psEffect)
   }
 
   /* Does it emit a trail? And is it high enough? */
-  if ((psEffect->type == GRAVITON_TYPE_EMITTING_DR) OR (psEffect->type == GRAVITON_TYPE_EMITTING_ST) AND (psEffect->position.y > (
-    groundHeight + 10)))
+  if (psEffect->type == GRAVITON_TYPE_EMITTING_DR OR psEffect->type == GRAVITON_TYPE_EMITTING_ST AND psEffect->position.y > groundHeight + 10)
   {
     /* Time to add another trail 'thing'? */
     if (gameTime > psEffect->lastFrame + psEffect->frameDelay)
@@ -1160,7 +1159,7 @@ void updateGraviton(EFFECT* psEffect)
     }
   }
 
-  else if (psEffect->type == GRAVITON_TYPE_GIBLET AND (psEffect->position.y > (groundHeight + 5)))
+  else if (psEffect->type == GRAVITON_TYPE_GIBLET AND psEffect->position.y > groundHeight + 5)
   {
     /* Time to add another trail 'thing'? */
     if (gameTime > psEffect->lastFrame + psEffect->frameDelay)
@@ -1177,25 +1176,25 @@ void updateGraviton(EFFECT* psEffect)
   }
 
   /* Spin it round a bit */
-  psEffect->rotation.x += MAKEINT(((FRACT)psEffect->spin.x) * fraction);
-  psEffect->rotation.y += MAKEINT(((FRACT)psEffect->spin.y) * fraction);
-  psEffect->rotation.z += MAKEINT(((FRACT)psEffect->spin.z) * fraction);
+  psEffect->rotation.x += MAKEINT((FRACT)psEffect->spin.x * fraction);
+  psEffect->rotation.y += MAKEINT((FRACT)psEffect->spin.y * fraction);
+  psEffect->rotation.z += MAKEINT((FRACT)psEffect->spin.z * fraction);
 
   /* Update velocity (and retarding of descent) according to present frame rate */
-  accel = (GRAVITON_GRAVITY * fraction);
+  accel = GRAVITON_GRAVITY * fraction;
   psEffect->velocity.y += accel;
 
   /* If it's bounced/drifted off the map then kill it */
-  if ((MAKEINT(psEffect->position.x) <= TILE_UNITS) OR MAKEINT(psEffect->position.z) <= TILE_UNITS)
+  if (MAKEINT(psEffect->position.x) <= TILE_UNITS OR MAKEINT(psEffect->position.z) <= TILE_UNITS)
   {
     KILL_EFFECT(psEffect);
     return;
   }
 
   /* Are we below it? - Hit the ground? */
-  if ((MAKEINT(psEffect->position.y) < (SDWORD)groundHeight))
+  if (MAKEINT(psEffect->position.y) < (SDWORD)groundHeight)
   {
-    psTile = mapTile((MAKEINT(psEffect->position.x)) >> TILE_SHIFT, (MAKEINT(psEffect->position.z)) >> TILE_SHIFT);
+    psTile = mapTile(MAKEINT(psEffect->position.x) >> TILE_SHIFT, MAKEINT(psEffect->position.z) >> TILE_SHIFT);
     if (TERRAIN_TYPE(psTile) == TER_WATER)
     {
       KILL_EFFECT(psEffect);
@@ -1211,7 +1210,7 @@ void updateGraviton(EFFECT* psEffect)
         /* Half it's velocity */
 #ifdef _WIN32
         //				psEffect->velocity.x/=(FRACT)(2);
-        psEffect->velocity.y /= (FRACT)(-2); // only y gets flipped
+        psEffect->velocity.y /= (FRACT)-2; // only y gets flipped
         //				psEffect->velocity.z/=(FRACT)(2);
 #else
 				psEffect->velocity.y/=((FRACT)-4);	// Don't know why but -4 works much better on PSX.
@@ -1281,7 +1280,7 @@ void updateDestruction(EFFECT* psEffect)
   }
 #endif
 
-  if (gameTime > (psEffect->birthTime + psEffect->lifeSpan))
+  if (gameTime > psEffect->birthTime + psEffect->lifeSpan)
   {
     /* Kill it - it's too old */
     KILL_EFFECT(psEffect);
@@ -1290,7 +1289,7 @@ void updateDestruction(EFFECT* psEffect)
 
   if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
   {
-    if ((gameTime - psEffect->birthTime) > ((9 * psEffect->lifeSpan) / 10))
+    if (gameTime - psEffect->birthTime > 9 * psEffect->lifeSpan / 10)
     {
       pos.x = MAKEINT(psEffect->position.x);
       pos.z = MAKEINT(psEffect->position.z);
@@ -1310,7 +1309,7 @@ void updateDestruction(EFFECT* psEffect)
     height = 16;
 
   /* Time to add another effect? */
-  if ((gameTime - psEffect->lastFrame) > psEffect->frameDelay)
+  if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
   {
     psEffect->lastFrame = gameTime;
     switch (psEffect->type)
@@ -1389,7 +1388,7 @@ void updateDestruction(EFFECT* psEffect)
         break;
       case 14:
         /* Add sound effect, but only if we're less than 3/4 of the way thru' destruction */
-        if (gameTime < ((3 * (psEffect->birthTime + psEffect->lifeSpan) / 4)))
+        if (gameTime < 3 * (psEffect->birthTime + psEffect->lifeSpan) / 4)
         {
           iX = MAKEINT(psEffect->position.x);
           iY = MAKEINT(psEffect->position.z);
@@ -1427,9 +1426,9 @@ void updateConstruction(EFFECT* psEffect)
 
   /* Move it about in the world */
 #ifdef _WIN32
-  psEffect->position.x += (psEffect->velocity.x * fraction);
-  psEffect->position.y += (psEffect->velocity.y * fraction);
-  psEffect->position.z += (psEffect->velocity.z * fraction);
+  psEffect->position.x += psEffect->velocity.x * fraction;
+  psEffect->position.y += psEffect->velocity.y * fraction;
+  psEffect->position.z += psEffect->velocity.z * fraction;
 #else
 	psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
 	psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
@@ -1470,7 +1469,7 @@ void updateFire(EFFECT* psEffect)
     light.position.x = MAKEINT(psEffect->position.x);
     light.position.y = MAKEINT(psEffect->position.y);
     light.position.z = MAKEINT(psEffect->position.z);
-    light.range = (percent * psEffect->radius * 3) / 100;
+    light.range = percent * psEffect->radius * 3 / 100;
     light.colour = LIGHT_RED;
     processLight(&light);
 #endif
@@ -1482,8 +1481,8 @@ void updateFire(EFFECT* psEffect)
   if (gameTime - psEffect->lastFrame > psEffect->frameDelay)
   {
     psEffect->lastFrame = gameTime;
-    pos.x = (MAKEINT(psEffect->position.x) + ((rand() % psEffect->radius) - (rand() % (2 * psEffect->radius))));
-    pos.z = (MAKEINT(psEffect->position.z) + ((rand() % psEffect->radius) - (rand() % (2 * psEffect->radius))));
+    pos.x = MAKEINT(psEffect->position.x) + (rand() % psEffect->radius - rand() % (2 * psEffect->radius));
+    pos.z = MAKEINT(psEffect->position.z) + (rand() % psEffect->radius - rand() % (2 * psEffect->radius));
     pos.y = map_Height(pos.x, pos.z);
 
     if (psEffect->type == FIRE_TYPE_SMOKY_BLUE)
@@ -1496,15 +1495,15 @@ void updateFire(EFFECT* psEffect)
     //		pos.y = map_Height(pos.x,pos.z);
     if (psEffect->type == FIRE_TYPE_SMOKY OR psEffect->type == FIRE_TYPE_SMOKY_BLUE)
     {
-      pos.x = (MAKEINT(psEffect->position.x) + ((rand() % psEffect->radius / 2) - (rand() % (2 * psEffect->radius / 2))));
-      pos.z = (MAKEINT(psEffect->position.z) + ((rand() % psEffect->radius / 2) - (rand() % (2 * psEffect->radius / 2))));
+      pos.x = MAKEINT(psEffect->position.x) + (rand() % psEffect->radius / 2 - rand() % (2 * psEffect->radius / 2));
+      pos.z = MAKEINT(psEffect->position.z) + (rand() % psEffect->radius / 2 - rand() % (2 * psEffect->radius / 2));
       pos.y = map_Height(pos.x, pos.z);
       addEffect(&pos, EFFECT_SMOKE, SMOKE_TYPE_DRIFTING_HIGH,FALSE,NULL, 0);
     }
     else
     {
-      pos.x = (MAKEINT(psEffect->position.x) + ((rand() % psEffect->radius) - (rand() % (2 * psEffect->radius))));
-      pos.z = (MAKEINT(psEffect->position.z) + ((rand() % psEffect->radius) - (rand() % (2 * psEffect->radius))));
+      pos.x = MAKEINT(psEffect->position.x) + (rand() % psEffect->radius - rand() % (2 * psEffect->radius));
+      pos.z = MAKEINT(psEffect->position.z) + (rand() % psEffect->radius - rand() % (2 * psEffect->radius));
       pos.y = map_Height(pos.x, pos.z);
       addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE,NULL, 0);
     }
@@ -1590,13 +1589,13 @@ void renderWaypointEffect(EFFECT* psEffect)
   UDWORD specular;
   //SDWORD centreX, centreZ;
 
-  dv.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)MAKEINT(psEffect->position.y);
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   // set up lighting
@@ -1632,13 +1631,13 @@ void renderFirework(EFFECT* psEffect)
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
     return;
 
-  dv.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)MAKEINT(psEffect->position.y);
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   iV_MatrixRotateY(-g_player.r.y);
@@ -1672,13 +1671,13 @@ void renderBloodEffect(EFFECT* psEffect)
   UDWORD specular;
   //SDWORD centreX, centreZ;
 
-  dv.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)MAKEINT(psEffect->position.y);
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
   iV_MatrixRotateY(-g_player.r.y);
   iV_MatrixRotateX(-g_player.r.x);
@@ -1715,13 +1714,13 @@ void renderDestructionEffect(EFFECT* psEffect)
   if (psEffect->type != DESTRUCTION_TYPE_SKYSCRAPER)
     return;
 
-  dv.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)MAKEINT(psEffect->position.y);
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   div = MAKEFRACT(gameTime - psEffect->birthTime) / psEffect->lifeSpan;
@@ -1759,29 +1758,29 @@ BOOL rejectLandLight(const LAND_LIGHT_SPEC type)
   if (timeSlice < 400)
   {
     if (type == LL_MIDDLE)
-      return (FALSE);
-    return (TRUE);
+      return FALSE;
+    return TRUE;
     // reject all expect middle
   }
   if (timeSlice < 800)
   {
     if (type == LL_OUTER)
-      return (TRUE);
-    return (FALSE);
+      return TRUE;
+    return FALSE;
     // reject only outer
   }
   if (timeSlice < 1200)
-    return (FALSE);	//reject none
+    return FALSE;	//reject none
   if (timeSlice < 1600)
   {
     if (type == LL_OUTER)
-      return (TRUE);
-    return (FALSE);
+      return TRUE;
+    return FALSE;
     // reject only outer
   }
   if (type == LL_MIDDLE)
-    return (FALSE);
-  return (TRUE);
+    return FALSE;
+  return TRUE;
   // reject all expect middle
 }
 
@@ -1802,13 +1801,13 @@ void renderExplosionEffect(EFFECT* psEffect)
       return;
   }
 
-  dv.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   dv.y = (UDWORD)MAKEINT(psEffect->position.y);
   dv.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   /* Bit in comments - doesn't quite work yet? */
@@ -1824,7 +1823,7 @@ void renderExplosionEffect(EFFECT* psEffect)
   /* Tesla explosions diminish in size */
   if (psEffect->type == EXPLOSION_TYPE_TESLA)
   {
-    percent = MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan));
+    percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan));
     if (percent < 0)
       percent = 0;
     if (percent > 45)
@@ -1833,7 +1832,7 @@ void renderExplosionEffect(EFFECT* psEffect)
   }
   else if (psEffect->type == EXPLOSION_TYPE_PLASMA)
   {
-    percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan))) / 3;
+    percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan)) / 3;
     scaleMatrix(BASE_PLASMA_SIZE + percent);
   }
   else
@@ -1917,7 +1916,7 @@ void renderGravitonEffect(EFFECT* psEffect)
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
 
   /* Establish world position */
-  vec.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   vec.y = (UDWORD)MAKEINT(psEffect->position.y);
   vec.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
 
@@ -1928,8 +1927,8 @@ void renderGravitonEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -1979,7 +1978,7 @@ void renderConstructionEffect(EFFECT* psEffect)
   null.x = null.y = null.z = 0;
 
   /* Establish world position */
-  vec.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   vec.y = (UDWORD)MAKEINT(psEffect->position.y);
   vec.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
 
@@ -1990,8 +1989,8 @@ void renderConstructionEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2006,7 +2005,7 @@ void renderConstructionEffect(EFFECT* psEffect)
   }
 
   /* Scale size according to age */
-  SDWORD percent = MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan));
+  SDWORD percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan));
   if (percent < 0)
     percent = 0;
   if (percent > 100)
@@ -2032,7 +2031,7 @@ void renderConstructionEffect(EFFECT* psEffect)
   if (pie_GetRenderEngine() == ENGINE_4101)
     pie_SetDitherStatus(TRUE);
 
-  pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, (UBYTE)(translucency));
+  pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, (UBYTE)translucency);
   //	pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, (UBYTE)(40+percent));
   //	pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, (UBYTE)(130-percent));
 
@@ -2069,7 +2068,7 @@ void renderSmokeEffect(EFFECT* psEffect)
   //SDWORD centreX, centreZ;
 
   /* Establish world position */
-  vec.x = ((UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
   vec.y = (UDWORD)MAKEINT(psEffect->position.y);
   vec.z = terrainMidY * TILE_UNITS - ((UDWORD)MAKEINT(psEffect->position.z) - g_player.p.z);
 
@@ -2080,8 +2079,8 @@ void renderSmokeEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & TILE_UNITS - 1;
+  SDWORD rz = g_player.p.z & TILE_UNITS - 1;
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2117,17 +2116,17 @@ void renderSmokeEffect(EFFECT* psEffect)
 				transparency = (EFFECT_SMOKE_ADDITIVE * (100 - percent))/100;
 			}
 #else//Constant alpha
-      percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan)));
+      percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan));
       scaleMatrix(percent + psEffect->baseScale);
-      transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
+      transparency = EFFECT_SMOKE_TRANSPARENCY * (100 - percent) / 100;
 #endif
     }
     else
 #endif
     {//software
-      percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan))) / 2;
+      percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan)) / 2;
       scaleMatrix(percent + psEffect->baseScale);
-      transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
+      transparency = EFFECT_SMOKE_TRANSPARENCY * (100 - percent) / 100;
     }
   }
 
@@ -2141,19 +2140,19 @@ void renderSmokeEffect(EFFECT* psEffect)
   if (pie_GetRenderEngine() == ENGINE_4101)
     pie_SetDitherStatus(TRUE);
   else if (pie_GetRenderEngine() == ENGINE_D3D)//JPS smoke strength increased for d3d 12 may 99
-    transparency = (transparency * 3) / 2;
+    transparency = transparency * 3 / 2;
 
   /* Make imds be transparent on 3dfx */
   if (psEffect->type == SMOKE_TYPE_STEAM)
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT,
-                    (UBYTE)(EFFECT_STEAM_TRANSPARENCY) / 2);
+                    (UBYTE)EFFECT_STEAM_TRANSPARENCY / 2);
   else
   {
     if (psEffect->type == SMOKE_TYPE_TRAIL)
       pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT,
-                      (UBYTE)((2 * transparency) / 3));
+                      (UBYTE)(2 * transparency / 3));
     else
-      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, (UBYTE)(transparency) / 2);
+      pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, (UBYTE)transparency / 2);
   }
   /* Dither on software OFF */
   if (pie_GetRenderEngine() == ENGINE_4101)
@@ -2239,7 +2238,7 @@ void effectSetUpFirework(EFFECT* psEffect)
     }
   }
 
-  psEffect->frameDelay = (EXPLOSION_FRAME_DELAY * 2);
+  psEffect->frameDelay = EXPLOSION_FRAME_DELAY * 2;
 #endif
 }
 
@@ -2255,13 +2254,13 @@ void effectSetupSmoke(EFFECT* psEffect)
   }
   else if (psEffect->type == SMOKE_TYPE_BILLOW)
   {
-    psEffect->velocity.x = MAKEFRACT((10 - rand() % 20));
-    psEffect->velocity.z = MAKEFRACT((10 - rand() % 20));
+    psEffect->velocity.x = MAKEFRACT(10 - rand() % 20);
+    psEffect->velocity.z = MAKEFRACT(10 - rand() % 20);
   }
   else
   {
-    psEffect->velocity.x = MAKEFRACT((rand() % 20));
-    psEffect->velocity.z = MAKEFRACT((10 - rand() % 20));
+    psEffect->velocity.x = MAKEFRACT(rand() % 20);
+    psEffect->velocity.z = MAKEFRACT(10 - rand() % 20);
   }
 
   /* Steam isn't cyclic  - it doesn't grow with time either */
@@ -2276,35 +2275,35 @@ void effectSetupSmoke(EFFECT* psEffect)
     case SMOKE_TYPE_DRIFTING:
       psEffect->imd = getImdFromIndex(MI_SMALL_SMOKE);
       psEffect->lifeSpan = (UWORD)NORMAL_SMOKE_LIFESPAN;
-      psEffect->velocity.y = MAKEFRACT((35 + rand() % 30));
+      psEffect->velocity.y = MAKEFRACT(35 + rand() % 30);
       psEffect->baseScale = 40;
       break;
     case SMOKE_TYPE_DRIFTING_HIGH:
       psEffect->imd = getImdFromIndex(MI_SMALL_SMOKE);
       psEffect->lifeSpan = (UWORD)NORMAL_SMOKE_LIFESPAN;
-      psEffect->velocity.y = MAKEFRACT((40 + rand() % 45));
+      psEffect->velocity.y = MAKEFRACT(40 + rand() % 45);
       psEffect->baseScale = 25;
       break;
     case SMOKE_TYPE_DRIFTING_SMALL:
       psEffect->imd = getImdFromIndex(MI_SMALL_SMOKE);
       psEffect->lifeSpan = (UWORD)SMALL_SMOKE_LIFESPAN;
-      psEffect->velocity.y = MAKEFRACT((25 + rand() % 35));
+      psEffect->velocity.y = MAKEFRACT(25 + rand() % 35);
       psEffect->baseScale = 17;
       break;
     case SMOKE_TYPE_BILLOW:
       psEffect->imd = getImdFromIndex(MI_SMALL_SMOKE);
       psEffect->lifeSpan = (UWORD)SMALL_SMOKE_LIFESPAN;
-      psEffect->velocity.y = MAKEFRACT((10 + rand() % 20));
+      psEffect->velocity.y = MAKEFRACT(10 + rand() % 20);
       psEffect->baseScale = 80;
       break;
     case SMOKE_TYPE_STEAM:
       psEffect->imd = getImdFromIndex(MI_SMALL_STEAM);
-      psEffect->velocity.y = MAKEFRACT((rand() % 5));
+      psEffect->velocity.y = MAKEFRACT(rand() % 5);
       break;
     case SMOKE_TYPE_TRAIL:
       psEffect->imd = getImdFromIndex(MI_TRAIL);
       psEffect->lifeSpan = TRAIL_SMOKE_LIFESPAN;
-      psEffect->velocity.y = MAKEFRACT((5 + rand() % 10));
+      psEffect->velocity.y = MAKEFRACT(5 + rand() % 10);
       psEffect->baseScale = 25;
       break;
     default: ASSERT_TEXT(FALSE, "Weird smoke type");
@@ -2342,7 +2341,7 @@ void effectSetupGraviton(EFFECT* psEffect)
     case GRAVITON_TYPE_EMITTING_ST:
       psEffect->velocity.x = GRAVITON_INIT_VEL_X;
       psEffect->velocity.z = GRAVITON_INIT_VEL_Z;
-      psEffect->velocity.y = (5 * GRAVITON_INIT_VEL_Y) / 4;
+      psEffect->velocity.y = 5 * GRAVITON_INIT_VEL_Y / 4;
       psEffect->size = (UWORD)(120 + rand() % 30);
       break;
     case GRAVITON_TYPE_EMITTING_DR:
@@ -2354,13 +2353,13 @@ void effectSetupGraviton(EFFECT* psEffect)
       break;
   }
 
-  psEffect->rotation.x = DEG((rand()%360));
-  psEffect->rotation.z = DEG((rand()%360));
-  psEffect->rotation.y = DEG((rand()%360));
+  psEffect->rotation.x = DEG(rand()%360);
+  psEffect->rotation.z = DEG(rand()%360);
+  psEffect->rotation.y = DEG(rand()%360);
 
-  psEffect->spin.x = DEG((rand()%100)+20);
-  psEffect->spin.z = DEG((rand()%100)+20);
-  psEffect->spin.y = DEG((rand()%100)+20);
+  psEffect->spin.x = DEG(rand()%100+20);
+  psEffect->spin.z = DEG(rand()%100+20);
+  psEffect->spin.y = DEG(rand()%100+20);
 
   /* Gravitons are essential */
   SET_ESSENTIAL(psEffect);
@@ -2381,7 +2380,7 @@ void effectSetupExplosion(EFFECT* psEffect)
     {
       case EXPLOSION_TYPE_SMALL:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_SMALL);
-        psEffect->size = (UBYTE)((6 * EXPLOSION_SIZE) / 5);
+        psEffect->size = (UBYTE)(6 * EXPLOSION_SIZE / 5);
         break;
       case EXPLOSION_TYPE_VERY_SMALL:
         psEffect->imd = getImdFromIndex(MI_EXPLOSION_SMALL);
@@ -2485,12 +2484,12 @@ void effectSetupExplosion(EFFECT* psEffect)
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
     psEffect->lifeSpan = GAME_TICKS_PER_SEC;
   else
-    psEffect->lifeSpan = (psEffect->frameDelay * psEffect->imd->numFrames);
+    psEffect->lifeSpan = psEffect->frameDelay * psEffect->imd->numFrames;
 #else
 	psEffect->lifeSpan = (psEffect->frameDelay *  EffectGetNumFrames(psEffect));
 #endif
 
-  if ((psEffect->type != EXPLOSION_TYPE_NOT_FACING) AND (psEffect->type != EXPLOSION_TYPE_SHOCKWAVE))
+  if (psEffect->type != EXPLOSION_TYPE_NOT_FACING AND psEffect->type != EXPLOSION_TYPE_SHOCKWAVE)
     SET_FACING(psEffect);
   /* Randomly flip x and y for variation */
   if (ONEINTWO)
@@ -2504,7 +2503,7 @@ void effectSetupConstruction(EFFECT* psEffect)
 {
   psEffect->velocity.x = MAKEFRACT(0);//(1-rand()%3);
   psEffect->velocity.z = MAKEFRACT(0);//(1-rand()%3);
-  psEffect->velocity.y = MAKEFRACT((0 - rand() % 3));
+  psEffect->velocity.y = MAKEFRACT(0 - rand() % 3);
   psEffect->frameDelay = (UWORD)CONSTRUCTION_FRAME_DELAY;
   psEffect->imd = getImdFromIndex(MI_CONSTRUCTION);
   psEffect->lifeSpan = CONSTRUCTION_LIFESPAN;
@@ -2583,7 +2582,7 @@ void effectSetupDestruction(EFFECT* psEffect)
 {
   if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
   {
-    psEffect->lifeSpan = (3 * GAME_TICKS_PER_SEC) / 2 + (rand() % GAME_TICKS_PER_SEC);
+    psEffect->lifeSpan = 3 * GAME_TICKS_PER_SEC / 2 + rand() % GAME_TICKS_PER_SEC;
     psEffect->frameDelay = DESTRUCTION_FRAME_DELAY / 2;
   }
   else if (psEffect->type == DESTRUCTION_TYPE_DROID)
@@ -2699,7 +2698,7 @@ void initPerimeterSmoke(iIMDShape* pImd, const UDWORD x, const UDWORD y, const U
 }
 
 // ----------------------------------------------------------------------------------------
-UDWORD getNumEffects(void) { return (numEffects); }
+UDWORD getNumEffects(void) { return numEffects; }
 
 // ----------------------------------------------------------------------------------------
 UDWORD EffectGetNumFrames(EFFECT* psEffect)
@@ -2774,7 +2773,7 @@ void effectDroidUpdates(void)
       if (partition == frameGetFrameNumber() % EFFECT_DROID_DIVISION AND ONEINFOUR)
       {
         /* Sufficent time since last update? - The EQUALS comparison is needed */
-        if (gameTime >= (lastUpdateDroids[partition] + DROID_UPDATE_INTERVAL))
+        if (gameTime >= lastUpdateDroids[partition] + DROID_UPDATE_INTERVAL)
         {
           /* Store away when we last processed this group */
           lastUpdateDroids[partition] = gameTime;
@@ -2785,8 +2784,8 @@ void effectDroidUpdates(void)
           if ((SDWORD)psDroid->sMove.speed != 0)
           {
             /* Present direction is important */
-            SDWORD xBehind = ((50 * iV_SIN(DEG(psDroid->direction))) >> FP12_SHIFT);
-            SDWORD yBehind = ((50 * iV_COS(DEG(psDroid->direction))) >> FP12_SHIFT);
+            SDWORD xBehind = (50 * iV_SIN(DEG(psDroid->direction))) >> FP12_SHIFT;
+            SDWORD yBehind = (50 * iV_COS(DEG(psDroid->direction))) >> FP12_SHIFT;
             pos.x = psDroid->x - xBehind;
             pos.z = psDroid->y - yBehind;
             pos.y = map_Height(pos.x, pos.z);
@@ -2824,16 +2823,16 @@ iVector	secPos;
       if (partition == frameGetFrameNumber() % EFFECT_STRUCTURE_DIVISION)
       {
         /* Is it the right time? */
-        if (gameTime > (lastUpdateStructures[partition] + STRUCTURE_UPDATE_INTERVAL))
+        if (gameTime > lastUpdateStructures[partition] + STRUCTURE_UPDATE_INTERVAL)
         {
           /* Store away the last update time */
           lastUpdateStructures[partition] = gameTime;
           // -------------------------------------------------------------------------------
           /* Factories puff out smoke, power stations puff out tesla stuff */
 #ifdef _WIN32
-          if ((psStructure->pStructureType->type == REF_FACTORY) OR (psStructure->pStructureType->type == REF_POWER_GEN))
+          if (psStructure->pStructureType->type == REF_FACTORY OR psStructure->pStructureType->type == REF_POWER_GEN)
           {
-            if ((bMultiPlayer && isHumanPlayer(psStructure->player)) || (psStructure->player == 0))
+            if ((bMultiPlayer && isHumanPlayer(psStructure->player)) || psStructure->player == 0)
 #else
 				 	if( (psStructure->pStructureType->type == REF_FACTORY) OR
 						(psStructure->pStructureType->type == REF_POWER_GEN) OR
@@ -2961,7 +2960,7 @@ iVector	secPos;
   }
 }
 
-UDWORD getFreeEffect(void) { return (freeEffect); }
+UDWORD getFreeEffect(void) { return freeEffect; }
 
 // ----------------------------------------------------------------------------------------
 void effectResetUpdates(void)
@@ -2982,15 +2981,15 @@ BOOL fireOnLocation(const UDWORD x, const UDWORD y)
 
   for (i = 0, bOnFire = FALSE; i < MAX_EFFECTS AND !bOnFire; i++)
   {
-    if ((asEffectsList[i].status == ES_ACTIVE) AND asEffectsList[i].group == EFFECT_FIRE)
+    if (asEffectsList[i].status == ES_ACTIVE AND asEffectsList[i].group == EFFECT_FIRE)
     {
       UDWORD posX = MAKEINT(asEffectsList[i].position.x);
       UDWORD posY = MAKEINT(asEffectsList[i].position.z);
-      if ((posX == x) AND (posY == y))
+      if (posX == x AND posY == y)
         bOnFire = TRUE;
     }
   }
-  return (bOnFire);
+  return bOnFire;
 }
 
 // -----------------------------------------------------------------------------------
@@ -3013,17 +3012,17 @@ BOOL writeFXData(STRING* pFileName)
   }
 
   /* Calculate memory required */
-  UDWORD fileSize = (sizeof(struct _fx_save_header) + (fxEntries * sizeof(struct _effect_def)));
+  UDWORD fileSize = sizeof(struct _fx_save_header) + fxEntries * sizeof(struct _effect_def);
 
   /* Try and allocate it - freed up in same function */
-  UBYTE* pFileData = (UBYTE*)MALLOC(fileSize);
+  UBYTE* pFileData = (UBYTE*)malloc(fileSize);
 
   /* Did we get it? */
   if (!pFileData)
   {
     /* Nope, so do one */
     Fatal("Saving FX data : Cannot get the memory! (%d)", fileSize);
-    return (FALSE);
+    return FALSE;
   }
 
   /* We got the memory, so put the file header on the file */
@@ -3062,26 +3061,26 @@ BOOL writeFXData(STRING* pFileName)
   if (!pFile)
   {
     Fatal("Saving FX data : couldn't open file %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
     Fatal("Saving FX data : write failed for %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* Finally, try and close it */
   if (fclose(pFile) != 0)
   {
     Fatal("Saving FX data : couldn't close %s", pFileName);
-    return (FALSE);
+    return FALSE;
   }
 
   /* And free up the memory we used */
   if (pFileData != NULL)
-    FREE(pFileData);
+    free(pFileData);
   /* Everything is just fine! */
   return TRUE;
 }
@@ -3103,14 +3102,14 @@ BOOL readFXData(UBYTE* pFileData, const UDWORD fileSize)
   }
 
   /* How much data are we expecting? */
-  UDWORD expectedFileSize = (sizeof(struct _fx_save_header) + (psHeader->entries * sizeof(struct _effect_def)));
+  UDWORD expectedFileSize = sizeof(struct _fx_save_header) + psHeader->entries * sizeof(struct _effect_def);
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
   {
     /* No, so bomb out */
     Fatal("Read FX data : Weird file size!");
-    return (FALSE);
+    return FALSE;
   }
 
   /* Skip past the header gubbins - can check version number here too */
@@ -3134,7 +3133,7 @@ BOOL readFXData(UBYTE* pFileData, const UDWORD fileSize)
   freeEffect = i;
 
   /* Hopefully everything's just fine by now */
-  return (TRUE);
+  return TRUE;
 }
 
 // -----------------------------------------------------------------------------------
