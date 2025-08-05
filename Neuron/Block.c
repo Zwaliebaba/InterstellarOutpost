@@ -412,8 +412,6 @@ void blkReset(BLOCK_HEAP* psHeap)
     psCurr->pFree = psCurr->pMem;
     psCurr = psCurr->psNext;
   }
-
-  DBP0("    Blocks allocated %dk, Memory allocated %dk\n", block/1024, alloc/1024);
 }
 
 // Find which block a pointer is from if any

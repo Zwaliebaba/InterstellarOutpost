@@ -97,73 +97,73 @@ extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
  *
  */
 
-#define DEBUG_GROUP0
-#define DEBUG_GROUP1
-#define DEBUG_GROUP2
-#define DEBUG_GROUP3
-#define DEBUG_GROUP4
-#define DEBUG_GROUP5
-#define DEBUG_GROUP6
-#define DEBUG_GROUP7
-#define DEBUG_GROUP8
-#define DEBUG_GROUP9
+//#define DEBUG_GROUP0
+//#define DEBUG_GROUP1
+//#define DEBUG_GROUP2
+//#define DEBUG_GROUP3
+//#define DEBUG_GROUP4
+//#define DEBUG_GROUP5
+//#define DEBUG_GROUP6
+//#define DEBUG_GROUP7
+//#define DEBUG_GROUP8
+//#define DEBUG_GROUP9
 
 #ifdef DEBUG_GROUP0
 #define DBP0(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP0(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP0(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP1
 #define DBP1(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP1(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP1(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP2
 #define DBP2(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP2(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP2(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP3
 #define DBP3(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP3(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP3(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP4
 #define DBP4(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP4(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP4(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP5
 #define DBP5(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP5(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP5(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP6
 #define DBP6(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP6(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP6(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP7
 #define DBP7(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP7(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP7(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP8
 #define DBP8(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP8(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP8(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
 
 #ifdef DEBUG_GROUP9
 #define DBP9(_text, ...)              DebugTrace(_text, ##__VA_ARGS__)
 #else
-#define DBP9(_text, ...)              __noop(_text, __VA_ARGS__)
+#define DBP9(_text, ...)              __noop(_text, ##__VA_ARGS__)
 #endif
