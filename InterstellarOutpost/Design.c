@@ -3631,34 +3631,10 @@ void desUpdateDesignName(DROID_TEMPLATE* psTemplate, STRING* szCurrName) {}
 void intProcessDesign(const UDWORD id)
 {
   DROID_TEMPLATE *psTempl = NULL, *psCurr, *psPrev;
-  //DROID_TEMPLATE	*psTempPrev;
   UDWORD currID;
-  //	DES_COMPMODE	currCompMode;
   UDWORD i;
 #ifndef HASH_NAMES
   BOOL bTemplateNameCustomised;
-#endif
-
-  //19	#ifdef PSX
-  //19	if(id == IDDES_NAMEBOX) {
-  //19	#ifdef HASH_NAMES
-  //19			intAddStringEntry(SENTRY_EDITSTRING,"BAD_NAME");		// this needs fixing - sorry about that
-  //19	#else
-  //19			intAddStringEntry(SENTRY_EDITSTRING, getStatName(sCurrDesign) );
-  //19	#endif
-  //19			widgFocusLost( widgGetFromID(psWScreen, IDDES_NAMEBOX) );
-  //19		}
-  //19	#endif
-
-#ifdef _WIN32
-  //	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  //	{
-  /* Dirty hack to allow screen dumps from the 3dfx during design!!! */
-  //		if(keyPressed(KEY_D))
-  //		{
-  //			CONPRINTF(ConsoleString,(ConsoleString,"Hackety hack - Alex has written screen dump to disk - %s",iV_ScreenDumpToDisk()));
-  //		}
-  //	}
 #endif
 
   /* check template button pressed */
@@ -3670,18 +3646,10 @@ void intProcessDesign(const UDWORD id)
       desCreateDefaultTemplate();
 
       strncpy(aCurrName, strresGetString(psStringRes, STR_DES_NEWVEH), WIDG_MAXSTR - 1);
-#ifdef HASH_NAMES
-//			sCurrDesign.NameHash=HashString(aCurrName);
-			sCurrDesign.NameHash=0;	// As we are creating a new design the name must be NULL - This is needed for the save games
-#else
       strcpy(sCurrDesign.aName, aCurrName);
-#endif
-      //			strncpy(aCurrName, strresGetString(psStringRes, STR_DES_NEWVEH),
-      //				WIDG_MAXSTR-1);
 
       /* hide body and system component buttons */
       widgHide(psWScreen, IDDES_SYSTEMBUTTON);
-      //			widgHide( psWScreen, IDDES_BODYBUTTON );
       widgHide(psWScreen, IDDES_PROPBUTTON);
 
       /* set button render routines to flash */
@@ -3708,12 +3676,7 @@ void intProcessDesign(const UDWORD id)
       {
         /* Set the new template */
         memcpy(&sCurrDesign, psTempl, sizeof(DROID_TEMPLATE));
-#ifdef HASH_NAMES
-				strncpy(aCurrName, strresGetString(NULL,psTempl->NameHash), WIDG_MAXSTR-1);
-#else
-        //strcpy( sCurrDesign.aName, aCurrName );
         strncpy(aCurrName, getTemplateName(psTempl), WIDG_MAXSTR - 1);
-#endif
         /* reveal body and propulsion component buttons */
         widgReveal(psWScreen, IDDES_BODYBUTTON);
         widgReveal(psWScreen, IDDES_PROPBUTTON);

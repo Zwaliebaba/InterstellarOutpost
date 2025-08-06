@@ -442,24 +442,8 @@ void displayConsoleMessages(void)
     clipDepth = mainConsole.topY + boxDepth * linePitch + CON_BORDER_HEIGHT + drop;
     if (clipDepth > DISP_HEIGHT - linePitch)
       clipDepth = DISP_HEIGHT - linePitch;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      if (bInTutorial)
-        pie_SetSwirlyBoxes(TRUE);
-      iV_UniTransBoxFill(mainConsole.topX - CON_BORDER_WIDTH,
-                         mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
-                         mainConsole.topX + mainConsole.width, clipDepth,						 // ho ho
-                         //				(hack = (mainConsole.topY+(boxDepth*linePitch)+CON_BORDER_HEIGHT+drop)) < DISP_HEIGHT-linePitch ? hack : (DISP_HEIGHT-linePitch),
-                         FILLRED << 16 | FILLGREEN << 8 | FILLBLUE,FILLTRANS);
-      if (bInTutorial)
-        pie_SetSwirlyBoxes(FALSE);
-    }
-    else
-    {
-      iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
-                      mainConsole.topX + mainConsole.width, clipDepth);
-      //(hack = (mainConsole.topY+(boxDepth*linePitch)+CON_BORDER_HEIGHT+drop)) < DISP_HEIGHT-linePitch ? hack : (DISP_HEIGHT-linePitch)
-    }
+    iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT + drop + 1,
+                    mainConsole.topX + mainConsole.width, clipDepth);
   }
 
   /* Stop when we've drawn enough or we're at the end */
@@ -532,34 +516,11 @@ UDWORD displayOldMessages(void)
 
     /* How big a box is necessary? */
     /* GET RID OF THE MAGIC NUMBERS BELOW */
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      if (bInTutorial)
-        pie_SetSwirlyBoxes(TRUE);
-      iV_UniTransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,
-                         mainConsole.topX + mainConsole.width,
-                         mainConsole.topY + count * linePitch + CON_BORDER_HEIGHT - linePitch, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE,FILLTRANS);
-      if (bInTutorial)
-        pie_SetSwirlyBoxes(FALSE);
-    }
-    else
-    {
       iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH, mainConsole.topY - mainConsole.textDepth - CON_BORDER_HEIGHT,
                       mainConsole.topX + mainConsole.width,
                       mainConsole.topY + count * linePitch + CON_BORDER_HEIGHT - linePitch);
-    }
   }
-  /*
-  if(count)
-  {
-    sprintf(buildData,"%s,%s",__TIME__,__DATE__);
 
-    buildWidth = iV_GetTextWidth(buildData);
-
-    pie_DrawText(buildData,((mainConsole.topX+mainConsole.width) - buildWidth - 16),
-      mainConsole.topY);
-  }
-  */
   UDWORD MesY = mainConsole.topY;
   /* Render what we found */
   for (i = count - 1; i > 0; i--)

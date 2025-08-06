@@ -1,10 +1,11 @@
 #include "pch.h"
 #include "pieMode.h"
 #include "Pieclip.h"
+#include "Screen.h"
 #include "d3dmode.h"
-#include "frame.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"
+#include "piePalette.h"
 #include "pieState.h"
 #include "piedef.h"
 #include "rendmode.h"
@@ -80,7 +81,6 @@ BOOL pie_Initialize(const SDWORD mode)
   {
     iV_ShutDown();
     Fatal("Initialize videomode failed");
-    return FALSE;
   }
   return TRUE;
 }
@@ -117,34 +117,15 @@ void pie_ScreenFlip(const CLEAR_MODE clearMode)
 
 void pie_Clear(const UDWORD colour)
 {
-#ifndef PIEPSX    // Arse	
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_SR:
-      _clear_sr(colour);
-      break;
-    case ENGINE_4101:
-    case ENGINE_D3D:
-    case ENGINE_GLIDE: default:
-      break;
-  }
-#endif
 }
 
 void pie_GlobalRenderBegin(void)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_D3D:
       if (d3dActive == 0)
       {
         d3dActive = 1;
         _renderBegin_D3D();
       }
-      break;
-    default:
-      break;
-  }
 }
 
 void pie_GlobalRenderEnd(BOOL bForceClearToBlack)
@@ -189,8 +170,6 @@ UDWORD pie_GetResScalingFactor(void)
       return (200);
       break;
     default: ASSERT_TEXT(FALSE, "Unsupported resolution");
-      return (100);		// default to 640
-      break;
   }
 }
 

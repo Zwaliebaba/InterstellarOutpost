@@ -17,7 +17,6 @@ static SDWORD LockRefs = 0;
 
 IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
 
-#ifdef _WIN32
 // Form frame definitions.
 IMAGEFRAME FrameNormal = {
   0,
@@ -70,140 +69,7 @@ IMAGEFRAME FrameRadar = {
     {FR_IGNORE, 0, 0, 0, 0, 0}
   },
 };
-#else
-// Form frame definitions.
-IMAGEFRAME FrameNormal = {
-	0,0, 0,0,
-	0,
-	0,
-	0,
-	0,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	{{FR_FRAME,	0,1, 0,-1 ,190},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0}},
-};
-#endif
 
-//IMAGEFRAME FrameObject = {
-//	0,0, 0,0,
-//	-1,
-//	-1,
-//	-1,
-//	-1,
-//	-1, FR_SOLID,
-//	-1, FR_SOLID,
-//	-1, FR_SOLID,
-//	-1, FR_SOLID,
-//	{{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0}},
-//};
-//
-//IMAGEFRAME FrameStats = {
-//	0,0, 0,0,
-//	-1,
-//	-1,
-//	-1,
-//	-1,
-//	IMAGE_FRAME_HT, FR_SOLID,
-//	IMAGE_FRAME_VR, FR_SOLID,
-//	IMAGE_FRAME_HB, FR_SOLID,
-//	IMAGE_FRAME_VL, FR_SOLID,
-//	{{FR_FRAME, 8,3, -6,-5 ,190},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0}},
-//};
-//
-//IMAGEFRAME FrameDesignView = {
-//	0,0, 0,0,
-//	IMAGE_FRAME_VC0,
-//	IMAGE_FRAME_VC1,
-//	IMAGE_FRAME_VC2,
-//	IMAGE_FRAME_VC3,
-//	IMAGE_FRAME_HT2, FR_SOLID,
-//	IMAGE_FRAME_VR2, FR_SOLID,
-//	IMAGE_FRAME_HB2, FR_SOLID,
-//	IMAGE_FRAME_VL2, FR_SOLID,
-//	{{FR_FRAME, 0,0, 0,0, 1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1}},
-//};
-//
-//IMAGEFRAME FrameDesignHilight = {
-//	0,0, 0,0,
-//	IMAGE_FRAME_HC0,
-//	IMAGE_FRAME_HC1,
-//	IMAGE_FRAME_HC2,
-//	IMAGE_FRAME_HC3,
-//	IMAGE_FRAME_HTH, FR_SOLID,
-//	IMAGE_FRAME_VRH, FR_SOLID,
-//	IMAGE_FRAME_HBH, FR_SOLID,
-//	IMAGE_FRAME_VLH, FR_SOLID,
-//	{{FR_FRAME, 0,0, 0,0, 1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1},
-//	{FR_FRAME, 0,0, 0,0 ,1}},
-//};
-//
-//IMAGEFRAME FrameText = {
-//	0,0, 0,0,
-//	-1,
-//	-1,
-//	IMAGE_FRAME_C3,
-//	IMAGE_FRAME_C2,
-//	-1, FR_SOLID,
-//	IMAGE_FRAME_VR, FR_SOLID,
-//	IMAGE_FRAME_HB, FR_SOLID,
-//	IMAGE_FRAME_VL, FR_SOLID,
-//	{{FR_FRAME,	0,1, 0,-1 ,224},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0},
-//	{FR_IGNORE, 0,0, 0,0 ,0}},
-//};
-
-#ifdef PSX
-// Tab definitions, defines graphics to use for major and minor tabs.
-TABDEF	StandardTab = {
-	IMAGE_TAB1,		  	// Major tab normal.
-	IMAGE_TABSELECTED,	// Major tab clicked.
-	IMAGE_TABHILIGHT,	// Major tab hilighted by mouse.
-	IMAGE_TABSELECTED,	// Major tab currently selected.
-
-	IMAGE_TAB1,			// Minor tab tab Normal.
-	IMAGE_TABSELECTED,	// Minor tab clicked.
-	IMAGE_TABHILIGHT,	// Minor tab hilighted by mouse.
-	IMAGE_TABSELECTED,	// Minor tab currently selected.
-};
-TABDEF SystemTab = {
-	IMAGE_DES_WEAPONS,
-	IMAGE_DES_WEAPONS,
-	IMAGE_DES_EXTRAHI,
-	IMAGE_DES_WEAPONS,
-
-	/*IMAGE_TAB1,
-	IMAGE_TAB1DOWN,
-	IMAGE_TABHILIGHT,
-	IMAGE_TABSELECTED,*/
-	IMAGE_SIDETAB,
-	IMAGE_SIDETABDOWN,
-	IMAGE_SIDETABHI,
-	IMAGE_SIDETABSEL,
-};
-#else
 // Tab definitions, defines graphics to use for major and minor tabs.
 TABDEF StandardTab = {
   IMAGE_TAB1,			// Major tab normal.
@@ -243,7 +109,6 @@ TABDEF SmallTab = {
   IMAGE_TABHILIGHT_SM,	// Minor tab hilighted by mouse.
   IMAGE_TAB1SELECTED_SM,	// Minor tab currently selected.
 };
-#endif
 
 // Read bitmaps used by the interface.
 //
@@ -366,30 +231,13 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Masked = TRUE;
           }
 
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-          }
-          else
-#endif
-          {
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                            y + Height - INCEND + Rect->BRYOffset);
-          }
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
+                          y + Height - INCEND + Rect->BRYOffset);
         }
         else
         {
-#ifdef PSX
-					iV_BoxFill( x+Rect->TLXOffset,
-								y+Rect->TLYOffset,
-								x+Width-INCEND+Rect->BRXOffset,
-								y+Height-INCEND+Rect->BRYOffset,Rect->ColourIndex);
-#else
           pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
                            y + Height - INCEND + Rect->BRYOffset, Rect->ColourIndex);
-#endif
         }
         break;
 

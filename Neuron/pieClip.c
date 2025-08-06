@@ -27,12 +27,9 @@ BOOL pie_SetVideoBufferWidth(UDWORD width)
     case 1280:
       break;
     default: ASSERT_TEXT(FALSE, "Warning: width not supported");
-      width = 640;
-      videoBufferHeight = 480;
-      break;
   }
   videoBufferWidth = width;
-  return (TRUE);
+  return TRUE;
 }
 
 BOOL pie_SetVideoBufferHeight(UDWORD height)
@@ -47,45 +44,27 @@ BOOL pie_SetVideoBufferHeight(UDWORD height)
     case 1024:
       break;
     default: ASSERT_TEXT(FALSE, "Warning: height not supported");
-      videoBufferWidth = 640;
-      height = 480;
-      break;
   }
 
   videoBufferHeight = height;
-  return (TRUE);
+  return TRUE;
 }
 
-UDWORD pie_GetVideoBufferWidth(void) { return (videoBufferWidth); }
+UDWORD pie_GetVideoBufferWidth(void) { return videoBufferWidth; }
 
-UDWORD pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
+UDWORD pie_GetVideoBufferHeight(void) { return videoBufferHeight; }
 
 void pie_Set2DClip(const int x0, const int y0, const int x1, const int y1)
 {
-  /*	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      grClipWindow((FxU32)x0,(FxU32)y0,(FxU32)x1,(FxU32)y1);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      D3DSetClipWindow(x0,y0,x1,y1);
-    }
-    else
-  */
-  {
-    psRendSurface->clip.left = x0;
-    psRendSurface->clip.top = y0;
-    psRendSurface->clip.right = x1;
-    psRendSurface->clip.bottom = y1;
-  }
+  psRendSurface->clip.left = x0;
+  psRendSurface->clip.top = y0;
+  psRendSurface->clip.right = x1;
+  psRendSurface->clip.bottom = y1;
 }
-
-//*************************************************************************
 
 int pie_PolyClipTex2D(const int npoints, iVertex* points, iVertex* clip)
 
 {
-#ifndef PIEPSX
   static iVertex xclip[iV_POLY_MAX_POINTS + 4];
   int n1, n, i;
 
@@ -94,10 +73,10 @@ int pie_PolyClipTex2D(const int npoints, iVertex* points, iVertex* clip)
 
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
-    if (i == (npoints - 1))
+    if (i == npoints - 1)
       p1 = &points[0];
 
-    if ((p0->x == 1 << 15) || (p0->y == -1 << 15))//check for invalid points jps19aug97
+    if (p0->x == 1 << 15 || p0->y == -1 << 15)//check for invalid points jps19aug97
       return 0;
 
     n1 += _xtclip_edge2d(p0, p1, &xclip[n1]);
@@ -108,13 +87,12 @@ int pie_PolyClipTex2D(const int npoints, iVertex* points, iVertex* clip)
 
   for (i = 0, n = 0; i < n1; p0++, p1++, i++)
   {
-    if (i == (n1 - 1))
+    if (i == n1 - 1)
       p1 = &xclip[0];
     n += _ytclip_edge2d(p0, p1, &clip[n]);
   }
 
   return n;
-#endif
 }
 
 //*************************************************************************
@@ -132,10 +110,10 @@ int pie_ClipTextured(const int npoints, PIEVERTEX* points, PIEVERTEX* clip, cons
 
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
-    if (i == (npoints - 1))
+    if (i == npoints - 1)
       p1 = &points[0];
 
-    if ((p0->sx == 1 << 15) || (p0->sy == -1 << 15))//check for invalid points jps19aug97
+    if (p0->sx == 1 << 15 || p0->sy == -1 << 15)//check for invalid points jps19aug97
       return 0;
 
     n1 += pie_ClipXT(p0, p1, &xclip[n1]);
@@ -146,7 +124,7 @@ int pie_ClipTextured(const int npoints, PIEVERTEX* points, PIEVERTEX* clip, cons
 
   for (i = 0, n = 0; i < n1; p0++, p1++, i++)
   {
-    if (i == (n1 - 1))
+    if (i == n1 - 1)
       p1 = &xclip[0];
     n += pie_ClipYT(p0, p1, &clip[n]);
   }
@@ -166,24 +144,24 @@ int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PI
   bClipSpecular = bSpecular;
 
   UDWORD numPreY = 0;
-  if ((v1->sx > LONG_TEST) OR (v1->sy > LONG_TEST))
+  if (v1->sx > LONG_TEST OR v1->sy > LONG_TEST)
   {
     /* bomb out for out of range points */
-    return (0);
+    return 0;
   }
   numPreY += pie_ClipXT(v1, v2, &xClip[numPreY]);
 
-  if ((v2->sx > LONG_TEST) OR (v2->sy > LONG_TEST))
+  if (v2->sx > LONG_TEST OR v2->sy > LONG_TEST)
   {
     /* bomb out for out of range points */
-    return (0);
+    return 0;
   }
   numPreY += pie_ClipXT(v2, v3, &xClip[numPreY]);
 
-  if ((v3->sx > LONG_TEST) OR (v3->sy > LONG_TEST))
+  if (v3->sx > LONG_TEST OR v3->sy > LONG_TEST)
   {
     /* bomb out for out of range points */
-    return (0);
+    return 0;
   }
   numPreY += pie_ClipXT(v3, v1, &xClip[numPreY]);
 
@@ -194,7 +172,7 @@ int pie_ClipTexturedTriangleFast(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, PI
 
   for (i = 0, numAll = 0; i < numPreY; p0++, p1++, i++)
   {
-    if (i == (numPreY - 1))
+    if (i == numPreY - 1)
       p1 = &xClip[0];
     numAll += pie_ClipYT(p0, p1, &clipped[numAll]);
   }
@@ -215,7 +193,7 @@ int iV_PolyClip2D(const int npoints, iVertex* points, iVertex* clip)
 
   for (i = 0, n1 = 0; i < npoints; i++, p0++, p1++)
   {
-    if (i == (npoints - 1))
+    if (i == npoints - 1)
       p1 = &points[0];
 
     n1 += _xclip_edge2d(p0, p1, &xclip[n1]);
@@ -226,7 +204,7 @@ int iV_PolyClip2D(const int npoints, iVertex* points, iVertex* clip)
 
   for (i = 0, n = 0; i < n1; p0++, p1++, i++)
   {
-    if (i == (n1 - 1))
+    if (i == n1 - 1)
       p1 = &xclip[0];
     n += _yclip_edge2d(p0, p1, &clip[n]);
   }
@@ -235,9 +213,7 @@ int iV_PolyClip2D(const int npoints, iVertex* points, iVertex* clip)
 }
 
 static int _xtclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
-
 {
-#ifndef PIEPSX
   register int dx;
   int32 t;
 
@@ -348,7 +324,6 @@ static int _xtclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
     n = 2;
   }
   return n;
-#endif
 }
 
 // New version that clips rgb lighting values
@@ -507,12 +482,8 @@ static int pie_ClipXT(const PIEVERTEX* s1, const PIEVERTEX* s2, PIEVERTEX* clip)
   return n;
 }
 
-//*************************************************************************
-
 static int _ytclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
-
 {
-#ifndef PIEPSX
   register int dy;
   int32 t;
 
@@ -623,7 +594,6 @@ static int _ytclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
   }
 
   return n;
-#endif
 }
 
 //*************************************************************************
@@ -870,8 +840,6 @@ static int _xclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
 #endif
 }
 
-//*************************************************************************
-
 static int _yclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
 
 {
@@ -962,78 +930,78 @@ static int _yclip_edge2d(const iVertex* s1, const iVertex* s2, iVertex* clip)
 
 int pie_ClipFlat2dLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 {
-  if ((x0 > LONG_TEST) OR (y0 > LONG_TEST))
+  if (x0 > LONG_TEST OR y0 > LONG_TEST)
   {
     /* bomb out for out of range points */
-    return (0);
+    return 0;
   }
 
-  if ((x1 > LONG_TEST) OR (y1 > LONG_TEST))
+  if (x1 > LONG_TEST OR y1 > LONG_TEST)
   {
     /* bomb out for out of range points */
-    return (0);
+    return 0;
   }
 
   //check x0
   if (x0 < psRendSurface->clip.left)
   {
     if (x1 < psRendSurface->clip.left)
-      return (0);
+      return 0;
     //relign left edge
 
-    y0 = y0 + ((y1 - y0) * (psRendSurface->clip.left - x0)) / (x1 - x0);
+    y0 = y0 + (y1 - y0) * (psRendSurface->clip.left - x0) / (x1 - x0);
     x0 = psRendSurface->clip.left;
   }
   else if (x0 > psRendSurface->clip.right)
   {
     if (x1 > psRendSurface->clip.right)
-      return (0);
+      return 0;
     //relign right edge
-    y0 = y0 - ((y1 - y0) * (psRendSurface->clip.right - x0)) / (x1 - x0);
+    y0 = y0 - (y1 - y0) * (psRendSurface->clip.right - x0) / (x1 - x0);
     x0 = psRendSurface->clip.right;
   }
   //check y0
   if (y0 < psRendSurface->clip.top)
   {
     if (y1 < psRendSurface->clip.top)
-      return (0);
+      return 0;
     //relign top
 
-    x0 = x0 + ((x1 - x0) * (psRendSurface->clip.top - y0)) / (y1 - y0);
+    x0 = x0 + (x1 - x0) * (psRendSurface->clip.top - y0) / (y1 - y0);
     y0 = psRendSurface->clip.top;
   }
   else if (y0 > psRendSurface->clip.bottom)
   {
     if (y1 > psRendSurface->clip.bottom)
-      return (0);
+      return 0;
     //relign bottom
-    x0 = x0 - ((x1 - x0) * (psRendSurface->clip.bottom - y0)) / (y1 - y0);
+    x0 = x0 - (x1 - x0) * (psRendSurface->clip.bottom - y0) / (y1 - y0);
     y0 = psRendSurface->clip.bottom;
   }
   //check x1 (v1 is on screen)
   if (x1 < psRendSurface->clip.left)
   {
     //relign left edge
-    y1 = y1 + ((y0 - y1) * (psRendSurface->clip.left - x1)) / (x0 - x1);
+    y1 = y1 + (y0 - y1) * (psRendSurface->clip.left - x1) / (x0 - x1);
     x1 = psRendSurface->clip.left;
   }
   else if (x1 > psRendSurface->clip.right)
   {
     //relign right edge
-    y1 = y1 - ((y0 - y1) * (psRendSurface->clip.right - x1)) / (x0 - x1);
+    y1 = y1 - (y0 - y1) * (psRendSurface->clip.right - x1) / (x0 - x1);
     x1 = psRendSurface->clip.right;
   }
   //check y1
   if (y1 < psRendSurface->clip.top)
   {
     //relign top
-    x1 = x1 + ((x0 - x1) * (psRendSurface->clip.top - y1)) / (y0 - y1);
+    x1 = x1 + (x0 - x1) * (psRendSurface->clip.top - y1) / (y0 - y1);
     y1 = psRendSurface->clip.top;
   }
   else if (y1 > psRendSurface->clip.bottom)
   {
     //relign bottom
-    x1 = x1 - ((x0 - x1) * (psRendSurface->clip.bottom - y1)) / (y0 - y1);
+    x1 = x1 - (x0 - x1) * (psRendSurface->clip.bottom - y1) / (y0 - y1);
     y1 = psRendSurface->clip.bottom;
   }
   return 2;

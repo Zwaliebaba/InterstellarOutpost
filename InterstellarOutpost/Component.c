@@ -949,30 +949,24 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, const BOOL bButt
       {
         // FIXME - hideous....!!!!
         scaleMatrix(75);
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag | pie_NO_BILINEAR, iPieData);
-        else
           pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
       }
     }
-    //else if( psDroid->droidType == DROID_CYBORG)
     else if (cyborgDroid(psDroid))
     {
       /* draw body if cyborg not animating */
       if (psDroid->psCurAnim == NULL || psDroid->psCurAnim->bVisible == FALSE)
-        pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+        pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
     }
     else
-      pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+      pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
   }
 
   /* get propulsion stats */
   PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
   
   /* render vtol jet if flying - horrible hack - GJ */
-  if (psPropStats->propulsionType == LIFT &&
-    //(psDroid->droidType != DROID_CYBORG)) && (!bButton))
-    !cyborgDroid(psDroid) && !bButton)
+  if (psPropStats->propulsionType == LIFT && !cyborgDroid(psDroid) && !bButton)
   {
     /* show flame if above ground */
     if (psDroid->sMove.Status != MOVEINACTIVE)

@@ -775,33 +775,6 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, const SDWORD dz, U
     }
   }
 
-  /*
-if ((fogStatus & FOG_GROUND) && (pie_GetFogStatus()))
-{
-  //add mist
-  centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-  mist = map_MistValue(centreX-dx,centreZ-dz);
-  if (!(fogStatus & FOG_BACKGROUND))//black penumbra so fade fog effect
-  {
-    mist = mist - (255 - umbra);
-  }
-  if (mist < 0)
-  {
-    mist = 0;
-  }
-  else if (mist > 255)
-  {
-    mist = 255;
-  }
-}
-
-fog = fog + mist;
-if (fog > 255)
-{
-  fog = 255;
-}
-*/
   if (fogStatus & FOG_BACKGROUND && pie_GetFogEnabled())
   {
     //fog the umbra but only for distant points
@@ -828,15 +801,7 @@ if (fog > 255)
   else
     brightness = pie_ByteScale(brightness, (UBYTE)umbra);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)//glide
-  {
-    *pSpecular = 0;
-    lighting.byte.a = (UBYTE)fog;
-    lighting.byte.r = brightness;
-    lighting.byte.g = brightness;
-    lighting.byte.b = brightness;
-  }
-  else if (fog == 0)//(d3d with no fog)
+  if (fog == 0)//(d3d with no fog)
   {
     *pSpecular = 0;
     lighting.byte.a = UBYTE_MAX;

@@ -1117,9 +1117,6 @@ void _ftriangle_sr(iVertex* vrt, uint32 col)
       _col_ = col;
 
       _HLINE;
-      /*
-            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-      */
     }
 
     dxr = nvrt[2].x - nvrt[1].x;
@@ -1138,9 +1135,6 @@ void _ftriangle_sr(iVertex* vrt, uint32 col)
       _col_ = col;
 
       _HLINE;
-      /*
-            _hline_13(bxl >> iV_DIVSHIFT, bxr >> iV_DIVSHIFT, y++, col);
-      */
     }
   }
 }
@@ -1152,16 +1146,6 @@ void _tquad_sr(iVertex* vrt, iTexture* tex) {}
 void _fquad_sr(iVertex* vrt) {}
 
 void _gquad_sr(iVertex* vrt) {}
-
-//*************************************************************************
-//*** plot texture-mapped polygon.
-//*
-//* params	npoints	= number of points in poly
-//* 							(max set by iV_POLY_MAX_POINTS in vid.h)
-//*			vrt 		= list poly vertices (clockwise order)
-//*			tex		= texture to apply
-//*
-//******
 
 void _tpolygon_sr(int npoints, iVertex* vrt, iTexture* tex)
 

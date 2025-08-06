@@ -323,16 +323,7 @@ void displayMultiChat(void)
   if (gameTime2 % 500 < 250)
     iV_BoxFill(RET_X + pixelLength + 3, 474 + E_H - pixelHeight / 4,RET_X + pixelLength + 10, 473 + E_H, 255);
 
-  /* GET RID OF THE MAGIC NUMBERS BELOW */
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    pie_SetSwirlyBoxes(TRUE);
-    iV_UniTransBoxFill(RET_X + 1, 474 + E_H - pixelHeight,RET_X + 1 + pixelLength + 2, 473 + E_H, 0x000000ff, 128);
-    pie_SetSwirlyBoxes(FALSE);
-  }
-  else
     iV_TransBoxFill(RET_X + 1, 474 + E_H - pixelHeight,RET_X + 1 + pixelLength + 2, 473 + E_H);
-
   iV_DrawText(sTextToSend,RET_X + 3, 469 + E_H);
 }
 
@@ -494,19 +485,6 @@ void draw3DScene(void)
 #endif
   }
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (getSelectedGroup() < UBYTE_MAX)
-    {
-      sprintf(buildInfo, "%d", getSelectedGroup());
-      iV_DrawText(buildInfo, mX - 17, mY + 4);
-    }
-    else if (getSelectedCommander() < UBYTE_MAX)
-    {
-      sprintf(buildInfo, "*%d", getSelectedCommander());
-      iV_DrawText(buildInfo, mX - 25, mY + 4);
-    }
-  }
   while (g_player.r.y > DEG(360))
     g_player.r.y -= DEG(360);
 
@@ -1537,11 +1515,7 @@ void drawTexturedTile(const UDWORD i, const UDWORD j)
     }
 
     UDWORD renderFlag = 0;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      offset.x = tileTexInfo[tileNumber & TILE_NUMMASK].xOffset * 64;
-      offset.y = tileTexInfo[tileNumber & TILE_NUMMASK].yOffset * 64;
-    }
+
     pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
 
     if (TRI_FLIPPED(psTile))
@@ -3238,33 +3212,19 @@ void drawStructureSelections(void)
           scrX = psStruct->sDisplay.screenX;
           scrY = psStruct->sDisplay.screenY + scale * 10;
           scrR = width;
-          //				health = PERCENT(psStruct->body, psStruct->baseBodyPoints);
+
           health = PERCENT(psStruct->currentBuildPts, psStruct->pStructureType->buildPoints);
           if (health >= 100)
             health = 100;	// belt and braces
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            longPowerCol = 0x00ffff00;
-          else
             powerCol = COL_YELLOW;
           mulH = MAKEFRACT(health) / 100;
           mulH *= MAKEFRACT(width);
           health = MAKEINT(mulH);
-          //						health = (((width*10000)/100)*health)/10000;
           if (health > width)
             health = width;
           health *= 2;
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-            pie_BoxFill(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
-          }
-          else
-          {
-            //							pie_BoxFillIndex(scrX - scrR-1,scrY + scrR+2,scrX + scrR+1,scrY+scrR+6,1);
-            //							pie_BoxFillIndex(scrX - scrR,scrY + scrR+3,scrX - scrR+health,scrY+scrR+5,powerCol);
-            pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-            pie_BoxFillIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
-          }
+          pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+          pie_BoxFillIndex(scrX - scrR, scrY, scrX - scrR + health, scrY + 1, powerCol);
         }
       }
       //----
@@ -3366,26 +3326,12 @@ void drawStructureSelections(void)
         scrR = width;
         //				health = PERCENT(psStruct->body, psStruct->baseBodyPoints);
         health = PERCENT(psStruct->currentBuildPts, psStruct->pStructureType->buildPoints);
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          longPowerCol = 0x0000ff00;
-        else
           powerCol = COL_GREEN;
         health = width * 10000 / 100 * health / 10000;
         health *= 2;
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        {
-          pie_BoxFill(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 0x00020202);
-          pie_BoxFill(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, longPowerCol);
-        }
-        else
-        {
-          //					pie_BoxFillIndex(scrX - scrR-1,scrY + scrR+2,scrX + scrR+1,scrY+scrR+6,1);
-          //					pie_BoxFillIndex(scrX - scrR,scrY + scrR+3,scrX - scrR+health,scrY+scrR+5,powerCol);
-          pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
-          pie_BoxFillIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
-        }
+        pie_BoxFillIndex(scrX - scrR - 1, scrY - 1, scrX + scrR + 1, scrY + 2, 1);
+        pie_BoxFillIndex(scrX - scrR - 1, scrY, scrX - scrR + health, scrY + 1, powerCol);
       }
-      //----
     }
   }
 
@@ -4721,79 +4667,38 @@ SDWORD	zone;
   /* The first triangle */
   if (TRI_FLIPPED(psTile))
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_DrawFastTriangle((PIEVERTEX*)&tileScreenInfo[i + 0][j + 0], (PIEVERTEX*)&tileScreenInfo[i + 0][j + 1],
-                           (PIEVERTEX*)&tileScreenInfo[i + 1][j + 0], &texturePage, 0, 0);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
-      memcpy(&aVrts[1], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
-      memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
-    }
+    memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
+    memcpy(&aVrts[1], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
+    memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
   else
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_DrawFastTriangle((PIEVERTEX*)&tileScreenInfo[i + 0][j + 0], (PIEVERTEX*)&tileScreenInfo[i + 0][j + 1],
-                           (PIEVERTEX*)&tileScreenInfo[i + 1][j + 1], &texturePage, 0, 0);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
-      memcpy(&aVrts[1], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
-      memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
-    }
+    memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
+    memcpy(&aVrts[1], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
+    memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
 
   /* The second triangle */
   if (TRI_FLIPPED(psTile))
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_DrawFastTriangle((PIEVERTEX*)&tileScreenInfo[i + 0][j + 1], (PIEVERTEX*)&tileScreenInfo[i + 1][j + 1],
-                           (PIEVERTEX*)&tileScreenInfo[i + 1][j + 0], &texturePage, 0, 0);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
-      memcpy(&aVrts[1], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
-      memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
-    }
+    memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 1], sizeof(PIEVERTEX));
+    memcpy(&aVrts[1], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
+    memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
   else
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_DrawFastTriangle((PIEVERTEX*)&tileScreenInfo[i + 0][j + 0], (PIEVERTEX*)&tileScreenInfo[i + 1][j + 1],
-                           (PIEVERTEX*)&tileScreenInfo[i + 1][j + 0], &texturePage, 0, 0);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
-      memcpy(&aVrts[1], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
-      memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
-    }
+    memcpy(&aVrts[0], &tileScreenInfo[i + 0][j + 0], sizeof(PIEVERTEX));
+    memcpy(&aVrts[1], &tileScreenInfo[i + 1][j + 1], sizeof(PIEVERTEX));
+    memcpy(&aVrts[2], &tileScreenInfo[i + 1][j + 0], sizeof(PIEVERTEX));
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
 
   /* Outline the tile if necessary */
   if (terrainOutline)
   {
-    /*iV_Line(tileScreenInfo[i+0][j+0].sx,tileScreenInfo[i+0][j+0].sy,
-       tileScreenInfo[i+0][j+1].sx,tileScreenInfo[i+0][j+1].sy,255);
-     iV_Line(tileScreenInfo[i+0][j+1].sx,tileScreenInfo[i+0][j+1].sy,
-       tileScreenInfo[i+1][j+1].sx,tileScreenInfo[i+1][j+1].sy,255);
-     iV_Line(tileScreenInfo[i+1][j+1].sx,tileScreenInfo[i+1][j+1].sy,
-       tileScreenInfo[i+1][j+0].sx,tileScreenInfo[i+1][j+0].sy,255);
-     iV_Line(tileScreenInfo[i+1][j+0].sx,tileScreenInfo[i+1][j+0].sy,
-     tileScreenInfo[i+0][j+0].sx,tileScreenInfo[i+0][j+0].sy,255);*/
-
     iV_Line(tileScreenInfo[i + 0][j + 0].sx, tileScreenInfo[i + 0][j + 0].sy, tileScreenInfo[i + 0][j + 1].sx,
             tileScreenInfo[i + 0][j + 1].sy, 255);
     iV_Line(tileScreenInfo[i + 0][j + 1].sx, tileScreenInfo[i + 0][j + 1].sy, tileScreenInfo[i + 1][j + 1].sx,
@@ -4887,10 +4792,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sx = tileScreenInfo[i + 1][j + 0].wx;
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
   else
   {
@@ -4906,10 +4808,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sx = tileScreenInfo[i + 1][j + 1].wx;
     aVrts[2].sy = tileScreenInfo[i + 1][j + 1].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 1].wz - WATER_EDGE_ZOFFSET;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
 
   /* The second triangle */
@@ -4927,10 +4826,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sx = tileScreenInfo[i + 1][j + 0].wx;
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
   else
   {
@@ -4946,10 +4842,7 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
     aVrts[2].sx = tileScreenInfo[i + 1][j + 0].wx;
     aVrts[2].sy = tileScreenInfo[i + 1][j + 0].wy;
     aVrts[2].sz = tileScreenInfo[i + 1][j + 0].wz - WATER_EDGE_ZOFFSET;
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage, 0,pie_ADDITIVE);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, NULL);
   }
 }
 
@@ -4957,8 +4850,6 @@ void drawTerrainWEdgeTile(const UDWORD i, const UDWORD j)
 //
 void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
 {
-  //BOOL	bOutlined;
-  //UDWORD	renderFlag;
   iPoint offset;
   PIEVERTEX aVrts[3];
 
@@ -4971,8 +4862,6 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
   if (actualX < 0 OR actualY < 0 OR actualX > mapWidth - 1 OR actualY > mapHeight - 1)
   {
     return;
-    //		psTile = &edgeTile;
-    //		CLEAR_TILE_HIGHLIGHT(psTile);
   }
 
   MAPTILE* psTile = mapTile(actualX, actualY);
@@ -5022,10 +4911,7 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
     aVrts[2].light = tileScreenInfo[i + 1][j + 1].wlight;
     aVrts[2].light.byte.a = pie_ByteScale(WATER_ALPHA_LEVEL, (UBYTE)(255 - tileScreenInfo[i + 1][j + 1].light.byte.a));
 
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage,WATER_TRANS_MODE,WATER_ALPHA_LEVEL);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-      pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, &waterAlphaValue);//jps 15 apr99
+    pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, &waterAlphaValue);//jps 15 apr99
 
     memcpy(&aVrts[1], &aVrts[2], sizeof(PIEVERTEX));
 
@@ -5036,9 +4922,6 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
     aVrts[2].light = tileScreenInfo[i + 1][j + 0].wlight;
     aVrts[2].light.byte.a = pie_ByteScale(WATER_ALPHA_LEVEL, (UBYTE)(255 - tileScreenInfo[i + 1][j + 0].light.byte.a));
 
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_DrawFastTriangle(&aVrts[0], &aVrts[1], &aVrts[2], &texturePage,WATER_TRANS_MODE,WATER_ALPHA_LEVEL);
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
       pie_DrawPoly(3, aVrts, tileTexInfo[tileNumber & TILE_NUMMASK].texPage, &waterAlphaValue);//jps 15 apr99
 
     if ((psTile->texture & TILE_NUMMASK) != WaterTileID)
@@ -5056,7 +4939,6 @@ UDWORD getSuggestedPitch(void)
 
   UDWORD xPos = g_player.p.x + visibleXTiles / 2 * TILE_UNITS;
   UDWORD yPos = g_player.p.z + visibleYTiles / 2 * TILE_UNITS;
-  // 	getBestPitchToEdgeOfGrid(xPos,yPos,360-worldAngle,&pitch);
   getPitchToHighestPoint(xPos, yPos, 360 - worldAngle, 0, &pitch);
 
   if (pitch < abs(MAX_PLAYER_X_ANGLE))

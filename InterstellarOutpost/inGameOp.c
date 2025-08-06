@@ -1,10 +1,4 @@
 #include "pch.h"
-/*
- * inGameOp.c
- * ingame options screen.
- * Pumpkin Studios. 98
- */
-
 #include "Display3d.h"
 #include "HCI.h"			// for wFont def.& intmode.
 #include "frame.h"
@@ -14,20 +8,13 @@
 #include "resource.h"
 #include "text.h"
 #include "widget.h"
-//#include "display.h"		// for gamma.
 #include "frontend.h"		// for textdisplay function
 #include "loadSave.h"		// for textdisplay function
-
 #include "ScriptExtern.h"	// for tutorial 
 #include "keyBind.h"
-#include "rendmode.h"
-
 #include "audio.h"					// for sound.
-#ifdef _WIN32
 #include "mixer.h"
 #include "multiplay.h"
-#endif
-
 #include "inGameOp.h"
 #include "Input.h"
 #include "IntImage.h"
@@ -36,22 +23,7 @@
 #include "intfac.h"
 #include "mission.h"
 #include "netplay.h"
-#ifdef PSX
-#include "Primatives.h"
-#include "ctrlpsx.h"
-#include "vpad.h"
-#include "dcache.h"
-#include "initpsx.h"
-#include "locale.h"
 
-extern BOOL	DirectControl;
-extern BOOL	EnableVibration;
-extern char OnString[];
-extern char OffString[];
-extern BOOL bShakingPermitted;
-#endif
-
-//extern W_SCREEN *psWScreen;
 extern CURSORSNAP InterfaceSnap;
 extern void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, UDWORD attachID, BOOL* State);
 
@@ -216,100 +188,11 @@ static BOOL _addSlideOptions()
 
   SetCurrentSnapID(&InterfaceSnap,INTINGAMEOP_RESUME);
 
-#ifdef PSX
-	//Screen shake?
-	addIGTextButton(FRONTEND_SCREENSHAKE,INTINGAMEOP_4_Y,STR_FE_SCREENSHAKE,WBUT_PLAIN);
-	if(bShakingPermitted) {
-		StateString = OnString;
-	} else {
-		StateString = OffString;
-	}
-#if COUNTRY == COUNTRY_FRENCH
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SCREENSHAKE_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_4_Y-9,	//14,
-			StateString,FRONTEND_SCREENSHAKE,&bShakingPermitted);
-#else
-	bx = INTINGAMEOP_1_X+128;
-	{
-		if( GetCurrentLanguage() == LANGUAGE_SPANISH) {
-			bx += 96;
-		}
-	}
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SCREENSHAKE_BT, bx,INTINGAMEOP_4_Y-9,	//14,
-			StateString,FRONTEND_SCREENSHAKE,&bShakingPermitted);
-#endif
-
-	//Screen shake?
-	addIGTextButton(FRONTEND_SUBTITLES,INTINGAMEOP_5_Y,STR_FE_SUBTITLES,WBUT_PLAIN);
-	if(bSubtitles) {
-		StateString = OnString;
-	} else {
-		StateString = OffString;
-	}
-#if COUNTRY == COUNTRY_FRENCH
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SUBTITLES_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_5_Y-9,	//14,
-			StateString,FRONTEND_SUBTITLES,&bSubtitles);
-#else
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SUBTITLES_BT, INTINGAMEOP_1_X+128,INTINGAMEOP_5_Y-9,	//14,
-			StateString,FRONTEND_SUBTITLES,&bSubtitles);
-#endif
-
-#ifdef LIBPAD
-
-	if( (GetProtocolType(0) == PADPROT_EXPANDED) ) {
-		//Dual Shock Vibration?
-		addIGTextButton(FRONTEND_VIBRO,INTINGAMEOP_6_Y,STR_FE_VIBRATION,WBUT_PLAIN);
-		if(EnableVibration) {
-			StateString = OnString;
-		} else {
-			StateString = OffString;
-		}
-#if COUNTRY == COUNTRY_FRENCH
-		addText(WFont,INTINGAMEOP,INTINGAMEOP_VIBRATION_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_6_Y-9,	//-14,
-				StateString,FRONTEND_VIBRO,&EnableVibration);
-#else
-		addText(WFont,INTINGAMEOP,INTINGAMEOP_VIBRATION_BT, INTINGAMEOP_1_X+128,INTINGAMEOP_6_Y-9,	//-14,
-				StateString,FRONTEND_VIBRO,&EnableVibration);
-#endif
-		intSetVibroOnID(INTINGAMEOP_VIBRATION);
-	}
-
-#endif
-#endif
-
-  /*
-#ifdef _WIN32
-  // gamma
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    addIGTextButton(INTINGAMEOP_GAMMA,INTINGAMEOP_3_Y,STR_FE_GAMMA,WBUT_PLAIN);
-    
-    if(gamma>3)	   gamma = (float)2.9;
-    if(gamma<0.5)  gamma = (float).5;
-  
-    addFESlider(INTINGAMEOP_GAMMA_S,INTINGAMEOP , INTINGAMEOP_MID,INTINGAMEOP_3_Y-5,60,(UDWORD)(gamma*25),INTINGAMEOP_GAMMA );
-
-  }
-#endif
-*/
-
   return TRUE;
 }
 
 static BOOL addSlideOptions(void)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _addSlideOptions();
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _addSlideOptions();
 }
 

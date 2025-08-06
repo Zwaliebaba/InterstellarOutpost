@@ -41,6 +41,7 @@
 #include "mission.h"
 #include "multistat.h"
 #include "objmem.h"
+#include "pieBlitFunc.h"
 #include "piePalette.h"
 #include "pieState.h"
 #include "power.h"

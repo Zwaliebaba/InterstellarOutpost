@@ -8,7 +8,6 @@
 #ifndef _piestate_h
 #define _piestate_h
 
-//#include "d3d.h"
 #include "piedef.h"
 
 

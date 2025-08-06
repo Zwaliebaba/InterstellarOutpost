@@ -199,26 +199,6 @@ BOOL loadConfig(const BOOL bResourceAvailable)
     setWarzoneKeyNumeric("reopenBuild",FALSE);
   }
 
-  // the maximum route processing per frame
-  /*	if(getWarzoneKeyNumeric("maxRoute",&val))		
-    {
-      fpathSetMaxRoute(val);
-    }
-    else
-    {
-      fpathSetMaxRoute(FPATH_MAX_ROUTE_INIT);
-      setWarzoneKeyNumeric("maxRoute",FPATH_MAX_ROUTE_INIT);
-    }*/
-
-  // //////////////////////////
-  //	getWarzoneKey("mouse",&val, 0);		// mouse
-  //	multitype // alliance // power // base // limits // tech
-  // keymaps
-
-  // /////////////////////////
-  //  multiplayer stuff.
-  // /////////////////////////
-
   if (bResourceAvailable)
   {
     // game name
@@ -380,24 +360,10 @@ BOOL saveConfig()
   setWarzoneKeyNumeric("cdvol", mixer_GetCDVolume());
 
   // note running rendermode
-  // ENGINE_GLIDE etc.
   setWarzoneKeyNumeric("renderMode", war_GetRendMode());
   if (war_GetRendMode() == REND_MODE_HAL)//d3d
   {
     setWarzoneKeyNumeric("d3dFog", war_GetFog());
-
-    //			if (war_GetAdditive())
-    //			{
-    //				setWarzoneKeyNumeric("d3dTrans",2);
-    //			}
-    //			else if (war_GetTranslucent())
-    //			{
-    //				setWarzoneKeyNumeric("d3dTrans",1);
-    //			}
-    //			else
-    //			{
-    //				setWarzoneKeyNumeric("d3dTrans",0);
-    //			}
   }
 
   // res.

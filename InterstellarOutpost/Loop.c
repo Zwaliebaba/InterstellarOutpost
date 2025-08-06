@@ -530,29 +530,13 @@ GAMECODE gameLoop(void)
       //quitting from the game to the front end
       //so get a new backdrop
       quitting = TRUE;
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,TRUE);
-#else
-        pie_LoadBackDrop(SCREEN_RANDOMBDROP,TRUE);
-#endif
-      }
-      else
-      {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
-#else
-        pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-#endif
-      }
+      pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
     }
     else //if in video mode esc kill video
       bQuitVideo = TRUE;
   }
   if (!video)
   {
-    //if (!quitting && intRetVal != INT_FULLSCREENPAUSE)
     if (!quitting)
     {
       if (!gameUpdatePaused())
@@ -655,36 +639,7 @@ GAMECODE gameLoop(void)
           }
         }
       }
-      //#endif
     }
-    /*else if (!quitting)
-    {
-      // Display the in game interface 
-  //#ifdef PSX
-  //		DrawMousePointer(mouseX(),mouseY());	// add the mouse pointer as a primative
-  //#endif
-
-      DBP1("loop: Display widgets\n");
-      if(widgetsOn)
-      {
-        pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-        pie_SetFogStatus(FALSE);
-
-        intDisplayWidgets();
-
-        pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-        pie_SetFogStatus(TRUE);
-      }
-
-      if(pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-        pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-        pie_SetFogStatus(FALSE);
-        pie_DrawMouse(mouseX(),mouseY());
-        pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-        pie_SetFogStatus(TRUE);
-      }
-    }*/
   }
 
   DBP1("loop: key presses\n");

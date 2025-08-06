@@ -4096,40 +4096,12 @@ void intDisplayWidgets(void)
     {
       DrawBegin();
 
-#ifdef _WIN32
-      //		software and glide
-      //		turn off the backdrop
-      if (pie_GetRenderEngine() != ENGINE_D3D)
-        screen_StopBackDrop();
-      else
         screen_RestartBackDrop();
       // Download buffer in system memory to the display back buffer.
       iV_DownloadDisplayBuffer(DisplayBuffer);
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-        // On 3fdx, overlay a black transparency to make it darker.
-        iV_UniTransBoxFill(0, 0,DISP_WIDTH,DISP_HEIGHT, 1 << 16 | 1 << 8 | 1, 64);
-      }
-#else
-			ClearBlueWash(TRUE);
-#endif
-      //			DISP_WIDTH, DISP_HEIGHT);
-      /*Add the radar to the design screen - only if player has HQ*/
-      /*bPlayerHasHQ=FALSE;
-      for(psStructure=apsStructLists[selectedPlayer]; psStructure AND !bPlayerHasHQ; psStructure = psStructure->psNext)
-      {
-        if(psStructure->pStructureType->type == REF_HQ)
-        {
-          bPlayerHasHQ = TRUE;
-        }
-      }*/
       bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
-      //#ifdef _WIN32
-      //			if(bPlayerHasHQ || (bMultiPlayer && (game.type == DMATCH)) )
-      //#else
       if (bPlayerHasHQ)
-        //#endif
         drawRadar();
 
       // We need to add the console messages to the intelmap for the tutorial so that it can display messages
@@ -4145,17 +4117,10 @@ void intDisplayWidgets(void)
 
   StartCursorSnap(&InterfaceSnap);
 
-  //19 #ifdef PSX
-  //19 	if(KeyboardIsActive()) {
-  //19 		widgDisplayScreen(psKeyScreen);
-  //19 	}
-  //19 #endif
   widgDisplayScreen(psWScreen);
 
-#ifdef _WIN32
   if (bLoadSaveUp)
     displayLoadSave();
-#endif
 }
 
 /* Tell the interface when an object is created - it may have to be added to a screen */

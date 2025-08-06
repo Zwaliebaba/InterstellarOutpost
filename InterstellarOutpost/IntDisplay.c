@@ -10,13 +10,11 @@
 #include "Droid.h"
 #include "Edit2D.h"
 #include "EditBox.h"
-
 #include "GTime.h"
 #include "Group.h"
 #include "HCI.h"
 #include "Input.h"
 #include "IntImage.h"
-#include "Objects.h"
 #include "Order.h"
 #include "Research.h"
 #include "Slider.h"
@@ -220,7 +218,7 @@ void intUpdateProgressBar(struct _widget* psWidget, const struct W_CONTEXT* psCo
         if (Structure)
         {
           //check if have all the power to build yet
-          UDWORD BuildPower = structPowerToBuild(Structure);
+          const UDWORD BuildPower = structPowerToBuild(Structure);
           //if (Structure->currentPowerAccrued < (SWORD)Structure->pStructureType->powerToBuild)
           if (Structure->currentPowerAccrued < (SWORD)BuildPower)
           {
@@ -266,7 +264,7 @@ void intUpdateProgressBar(struct _widget* psWidget, const struct W_CONTEXT* psCo
 
       if (StructureIsManufacturing(Structure))
       {			// Is it manufacturing.
-        FACTORY* Manufacture = StructureGetFactory(Structure);
+        const FACTORY* Manufacture = StructureGetFactory(Structure);
         //check started to build
         if (Manufacture->timeStarted == ACTION_START_TIME)
         {
@@ -300,8 +298,8 @@ void intUpdateProgressBar(struct _widget* psWidget, const struct W_CONTEXT* psCo
       }
       else if (StructureIsResearching(Structure))
       {		// Is it researching.
-        RESEARCH_FACILITY* Research = StructureGetResearch(Structure);
-        PLAYER_RESEARCH* pPlayerRes = asPlayerResList[selectedPlayer] + ((RESEARCH*)Research->psSubject - asResearch);
+        const RESEARCH_FACILITY* Research = StructureGetResearch(Structure);
+        const PLAYER_RESEARCH* pPlayerRes = asPlayerResList[selectedPlayer] + ((RESEARCH*)Research->psSubject - asResearch);
         //this is no good if you change which lab is researching the topic and one lab is faster
         //Range = Research->timeToResearch;
         Range = ((RESEARCH*)((RESEARCH_FACILITY*)Structure->pFunctionality)->psSubject)->researchPoints;
@@ -367,7 +365,7 @@ void intUpdateQuantity(struct _widget* psWidget, const struct W_CONTEXT* psConte
   UNUSEDPARAMETER(psContext);
 
   BASE_OBJECT* psObj = (BASE_OBJECT*)Label->pUserData;	// Get the object associated with this widget.
-  STRUCTURE* Structure = (STRUCTURE*)psObj;
+  const STRUCTURE* Structure = (STRUCTURE*)psObj;
 
   if (psObj != NULL && psObj->type == OBJ_STRUCTURE && StructureIsManufacturing(Structure))
   {
@@ -385,11 +383,11 @@ void intUpdateQuantity(struct _widget* psWidget, const struct W_CONTEXT* psConte
       Label->aText[1] = (UBYTE)('0'+Quantity % 10);
     }*/
 
-    DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
+    const DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
     //Quantity = getProductionQuantity(Structure, psTemplate) - 
     //					getProductionBuilt(Structure, psTemplate);
     UDWORD Quantity = getProductionQuantity(Structure, psTemplate);
-    UDWORD Remaining = getProductionBuilt(Structure, psTemplate);
+    const UDWORD Remaining = getProductionBuilt(Structure, psTemplate);
     if (Quantity > Remaining)
       Quantity -= Remaining;
     else
@@ -408,7 +406,6 @@ void intUpdateQuantity(struct _widget* psWidget, const struct W_CONTEXT* psConte
 //callback to display the factory number
 void intAddFactoryInc(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  STRUCTURE* Structure;
   W_LABEL* Label = psWidget;
 
   UNUSEDPARAMETER(psContext);
@@ -420,7 +417,7 @@ void intAddFactoryInc(struct _widget* psWidget, const struct W_CONTEXT* psContex
     
     ASSERT_TEXT(!psObj->died, "intAddFactoryInc: object is dead");
 
-    Structure = (STRUCTURE*)psObj;
+    const STRUCTURE* Structure = (STRUCTURE*)psObj;
 
     ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY OR
                   Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->type == REF_VTOL_FACTORY),
@@ -437,8 +434,7 @@ void intAddFactoryInc(struct _widget* psWidget, const struct W_CONTEXT* psContex
 //callback to display the production quantity number for a template
 void intAddProdQuantity(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  DROID_TEMPLATE* psTemplate;
-  STRUCTURE* psStructure = NULL;
+  const STRUCTURE* psStructure = NULL;
   BASE_OBJECT* psObj = NULL;
   W_LABEL* Label = psWidget;
   UDWORD quantity = 0;
@@ -448,9 +444,7 @@ void intAddProdQuantity(struct _widget* psWidget, const struct W_CONTEXT* psCont
   // Get the object associated with this widget.
   BASE_STATS* psStat = (BASE_STATS*)Label->pUserData;
   if (psStat != NULL)
-  {
-    
-    psTemplate = (DROID_TEMPLATE*)psStat;
+  { const DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)psStat;
 
     psObj = getCurrentSelected();
     if (psObj != NULL AND psObj->type == OBJ_STRUCTURE)
@@ -476,7 +470,7 @@ void intAddProdQuantity(struct _widget* psWidget, const struct W_CONTEXT* psCont
 //callback to display the production loop quantity number for a factory
 void intAddLoopQuantity(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  FACTORY* psFactory = NULL;
+  const FACTORY* psFactory = NULL;
   W_LABEL* Label = psWidget;
 
   UNUSEDPARAMETER(psContext);
@@ -520,7 +514,6 @@ void intAddLoopQuantity(struct _widget* psWidget, const struct W_CONTEXT* psCont
 // callback to update the command droid size label
 void intUpdateCommandSize(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  DROID* psDroid;
   W_LABEL* Label = psWidget;
 
   UNUSEDPARAMETER(psContext);
@@ -532,7 +525,7 @@ void intUpdateCommandSize(struct _widget* psWidget, const struct W_CONTEXT* psCo
     
     ASSERT_TEXT(!psObj->died, "intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    const DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
@@ -546,9 +539,8 @@ void intUpdateCommandSize(struct _widget* psWidget, const struct W_CONTEXT* psCo
 // callback to update the command droid experience
 void intUpdateCommandExp(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  DROID* psDroid;
   W_LABEL* Label = psWidget;
-  SDWORD i, numStars;
+  SDWORD i;
 
   UNUSEDPARAMETER(psContext);
 
@@ -559,11 +551,11 @@ void intUpdateCommandExp(struct _widget* psWidget, const struct W_CONTEXT* psCon
     
     ASSERT_TEXT(!psObj->died, "intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    const DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
-    numStars = cmdDroidGetLevel(psDroid);
+    SDWORD numStars = cmdDroidGetLevel(psDroid);
     numStars = numStars >= 1 ? numStars - 1 : 0;
     for (i = 0; i < numStars; i++)
       Label->aText[i] = '*';
@@ -577,9 +569,8 @@ void intUpdateCommandExp(struct _widget* psWidget, const struct W_CONTEXT* psCon
 // callback to update the command droid factories
 void intUpdateCommandFact(struct _widget* psWidget, const struct W_CONTEXT* psContext)
 {
-  DROID* psDroid;
   W_LABEL* Label = psWidget;
-  SDWORD i, cIndex, start;
+  SDWORD start;
 
   UNUSEDPARAMETER(psContext);
 
@@ -590,7 +581,7 @@ void intUpdateCommandFact(struct _widget* psWidget, const struct W_CONTEXT* psCo
     
     ASSERT_TEXT(!psObj->died, "intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    const DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
@@ -602,8 +593,8 @@ void intUpdateCommandFact(struct _widget* psWidget, const struct W_CONTEXT* psCo
     else
       start = DSS_ASSPROD_VTOL_SHIFT;
 
-    cIndex = 0;
-    for (i = 0; i < MAX_FACTORY; i++)
+    SDWORD cIndex = 0;
+    for (SDWORD i = 0; i < MAX_FACTORY; i++)
     {
       if (psDroid->secondaryOrder & 1 << (i + start))
       {
@@ -1523,10 +1514,10 @@ void intOpenPlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDWO
   W_TABFORM* Form = (W_TABFORM*)psWidget;
   UNUSEDPARAMETER(pColours);
 
-  UDWORD Tx0 = xOffset + Form->x;
-  UDWORD Ty0 = yOffset + Form->y;
-  UDWORD Tx1 = Tx0 + Form->width;
-  UDWORD Ty1 = Ty0 + Form->height;
+  const UDWORD Tx0 = xOffset + Form->x;
+  const UDWORD Ty0 = yOffset + Form->y;
+  const UDWORD Tx1 = Tx0 + Form->width;
+  const UDWORD Ty1 = Ty0 + Form->height;
 
   if (Form->animCount == 0)
   {
@@ -1548,9 +1539,9 @@ void intOpenPlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDWO
 
   Form->animCount++;
 
-  UDWORD Range = Form->height / 2 - 4;
-  UDWORD Duration = (gameTime2 - Form->startTime) << 16;
-  UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
+  const UDWORD Range = Form->height / 2 - 4;
+  const UDWORD Duration = (gameTime2 - Form->startTime) << 16;
+  const UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
 
   SDWORD Ay0 = Ty0 + Form->height / 2 - 4 - APos;
   SDWORD Ay1 = Ty0 + Form->height / 2 + 4 + APos;
@@ -1584,10 +1575,10 @@ void intClosePlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDW
   W_TABFORM* Form = (W_TABFORM*)psWidget;
   UNUSEDPARAMETER(pColours);
 
-  UDWORD Tx0 = xOffset + Form->x;
+  const UDWORD Tx0 = xOffset + Form->x;
   UDWORD Tx1 = Tx0 + Form->width;
-  UDWORD Ty0 = yOffset + Form->y + Form->height / 2 - 4;
-  UDWORD Ty1 = yOffset + Form->y + Form->height / 2 + 4;
+  const UDWORD Ty0 = yOffset + Form->y + Form->height / 2 - 4;
+  const UDWORD Ty1 = yOffset + Form->y + Form->height / 2 + 4;
 
   if (Form->animCount == 0)
   {
@@ -1609,9 +1600,9 @@ void intClosePlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDW
 
   Form->animCount++;
 
-  UDWORD Range = Form->height / 2 - 4;
-  UDWORD Duration = (gameTime2 - Form->startTime) << 16;
-  UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
+  const UDWORD Range = Form->height / 2 - 4;
+  const UDWORD Duration = (gameTime2 - Form->startTime) << 16;
+  const UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
 
   Form->Ay0 = (UWORD)(yOffset + Form->y + APos);
   Form->Ay1 = (UWORD)(yOffset + Form->y + Form->height - APos);
@@ -1630,20 +1621,20 @@ void intClosePlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDW
 
 void intDisplayPlainForm(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  W_TABFORM* Form = (W_TABFORM*)psWidget;
+  const W_TABFORM* Form = (W_TABFORM*)psWidget;
   UNUSEDPARAMETER(pColours);
 
-  UDWORD x0 = xOffset + Form->x;
-  UDWORD y0 = yOffset + Form->y;
-  UDWORD x1 = x0 + Form->width;
-  UDWORD y1 = y0 + Form->height;
+  const UDWORD x0 = xOffset + Form->x;
+  const UDWORD y0 = yOffset + Form->y;
+  const UDWORD x1 = x0 + Form->width;
+  const UDWORD y1 = y0 + Form->height;
 
   RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
 }
 
 void intDisplayStatsForm(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  W_TABFORM* Form = (W_TABFORM*)psWidget;
+  const W_TABFORM* Form = (W_TABFORM*)psWidget;
   UDWORD x0, y0, x1, y1;
   UNUSEDPARAMETER(pColours);
 
@@ -1661,8 +1652,8 @@ void intDisplayStatsForm(struct _widget* psWidget, const UDWORD xOffset, const U
 //
 void intDisplayImage(const struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
+  const UDWORD x = xOffset + psWidget->x;
+  const UDWORD y = yOffset + psWidget->y;
   UNUSEDPARAMETER(pColours);
 
   iV_DrawTransImage(IntImages, (UWORD)(UDWORD)psWidget->pUserData, x, y);
@@ -1672,15 +1663,15 @@ void intDisplayImage(const struct _widget* psWidget, const UDWORD xOffset, const
 //draws the mission clock - flashes when below a predefined time
 void intDisplayMissionClock(const struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
+  const UDWORD x = xOffset + psWidget->x;
+  const UDWORD y = yOffset + psWidget->y;
 
   UNUSEDPARAMETER(pColours);
 
   //draw the background image
   iV_DrawTransImage(IntImages, (UWORD)UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData), x, y);
   //need to flash the timer when < 5 minutes remaining, but > 4 minutes
-  UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+  const UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
   if (flash AND gameTime2 / 250 % 2 == 0)
     iV_DrawTransImage(IntImages, (UWORD)UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData), x, y);
 }
@@ -2040,7 +2031,7 @@ void intDisplayReticuleButton(struct _widget* psWidget, const UDWORD xOffset, co
   BOOL Hilight = FALSE;
   BOOL Down = FALSE;
   UBYTE DownTime = (UBYTE)UNPACKDWORD_QUAD_C((UDWORD)psWidget->pUserData);
-  UBYTE Index = (UBYTE)UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData);
+  const UBYTE Index = (UBYTE)UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData);
   UBYTE flashing = (UBYTE)UNPACKDWORD_QUAD_A((UDWORD)psWidget->pUserData);
   UBYTE flashTime = (UBYTE)UNPACKDWORD_QUAD_B((UDWORD)psWidget->pUserData);
   UWORD ImageID;
@@ -2322,7 +2313,6 @@ void intDisplayButtonPressed(struct _widget* psWidget, UDWORD xOffset, UDWORD yO
   W_BUTTON* psButton = psWidget;
   UDWORD x = xOffset + psButton->x;
   UDWORD y = yOffset + psButton->y;
-  UBYTE Hilight = 0;
   UWORD ImageID;
 
   UNUSEDPARAMETER(pColours);
@@ -2332,7 +2322,7 @@ void intDisplayButtonPressed(struct _widget* psWidget, UDWORD xOffset, UDWORD yO
   else
     ImageID = (UWORD)(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
 
-  Hilight = (UBYTE)buttonIsHilite(psButton);
+  UBYTE Hilight = (UBYTE)buttonIsHilite(psButton);
   //	if (psButton->state & WBUTS_HILITE) 
   //	{
   //		Hilight = 1;
@@ -2370,12 +2360,12 @@ void intDisplayDPButton(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   W_BUTTON* psButton = psWidget;
   UDWORD x = xOffset + psButton->x;
   UDWORD y = yOffset + psButton->y;
-  UBYTE hilight = 0, down = 0;
+  UBYTE down = 0;
   UWORD imageID;
 
   UNUSEDPARAMETER(pColours);
 
-  STRUCTURE* psStruct = psButton->pUserData;
+  const STRUCTURE* psStruct = psButton->pUserData;
   if (psStruct)
   {
     ASSERT_TEXT(StructIsFactory(psStruct), "intDisplayDPButton: structure is not a factory");
@@ -2383,7 +2373,7 @@ void intDisplayDPButton(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
     if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
       down = TRUE;
 
-    hilight = (UBYTE)buttonIsHilite(psButton);
+    UBYTE hilight = (UBYTE)buttonIsHilite(psButton);
     //		if (psButton->state & WBUTS_HILITE) 
     //		{
     //			hilight = TRUE;
@@ -2442,9 +2432,9 @@ void intDisplayDPButton(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
 #ifdef _WIN32
 void intDisplaySlider(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  W_SLIDER* Slider = psWidget;
-  UDWORD x = xOffset + psWidget->x;
-  UDWORD y = yOffset + psWidget->y;
+  const W_SLIDER* Slider = psWidget;
+  const UDWORD x = xOffset + psWidget->x;
+  const UDWORD y = yOffset + psWidget->y;
   //SWORD x0,y0, x1;
 
   UNUSEDPARAMETER(pColours);
@@ -2458,7 +2448,7 @@ void intDisplaySlider(struct _widget* psWidget, const UDWORD xOffset, const UDWO
   */
 
   //#ifdef _WIN32
-  SWORD sx = (SWORD)((Slider->width - Slider->barSize) * Slider->pos / Slider->numStops);
+  const SWORD sx = (SWORD)((Slider->width - Slider->barSize) * Slider->pos / Slider->numStops);
   //#else
   //	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
   //	sx = (SWORD)((Slider->width-12 - Slider->barSize)
@@ -2481,7 +2471,7 @@ void intDisplaySlider(struct _widget* psWidget, const UDWORD xOffset, const UDWO
 void intDisplayEditBox(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
 #ifdef _WIN32
-  W_EDITBOX* psEditBox = psWidget;
+  const W_EDITBOX* psEditBox = psWidget;
   UWORD iImageIDLeft, iImageIDMid, iImageIDRight;
   UDWORD iXLeft = xOffset + psWidget->x, iYLeft = yOffset + psWidget->y;
 
@@ -2502,13 +2492,13 @@ void intDisplayEditBox(struct _widget* psWidget, const UDWORD xOffset, const UDW
 
   /* draw left side of bar */
   UDWORD iX = iXLeft;
-  UDWORD iY = iYLeft;
+  const UDWORD iY = iYLeft;
   iV_DrawTransImage(IntImages, iImageIDLeft, iX, iY);
 
   /* draw middle of bar */
   iX += iV_GetImageWidth(IntImages, iImageIDLeft);
-  UDWORD iDX = iV_GetImageWidth(IntImages, iImageIDMid);
-  UDWORD iXRight = xOffset + psWidget->width - iV_GetImageWidth(IntImages, iImageIDRight);
+  const UDWORD iDX = iV_GetImageWidth(IntImages, iImageIDMid);
+  const UDWORD iXRight = xOffset + psWidget->width - iV_GetImageWidth(IntImages, iImageIDRight);
   while (iX < iXRight)
   {
     iV_DrawTransImage(IntImages, iImageIDMid, iX, iY);
@@ -2610,9 +2600,8 @@ void intDisplayNumber(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, 
   //Quantity depends on the factory
   UDWORD Quantity = 1;
   if (Label->pUserData != NULL)
-  {
-    STRUCTURE* psStruct = (STRUCTURE*)Label->pUserData;
-    FACTORY* psFactory = (FACTORY*)psStruct->pFunctionality;
+  { const STRUCTURE* psStruct = (STRUCTURE*)Label->pUserData;
+    const FACTORY* psFactory = (FACTORY*)psStruct->pFunctionality;
     //psFactory = (FACTORY *)((STRUCTURE *)Label->pUserData)->pFunctionality;
     //if (psFactory->psSubject)
     {
@@ -2736,10 +2725,10 @@ void SetButtonToRender(RENDERED_BUTTON *Button)
 void InitializeButtonData(void)
 {
   // Allocate surfaces for rendered buttons.
-  UDWORD Width = iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) + 3 & 0xfffffffc;	// Ensure width is whole number of dwords.
-  UDWORD Height = iV_GetImageHeight(IntImages, IMAGE_BUT0_UP);
-  UDWORD WidthTopic = iV_GetImageWidth(IntImages, IMAGE_BUTB0_UP) + 3 & 0xfffffffc;	// Ensure width is whole number of dwords.
-  UDWORD HeightTopic = iV_GetImageHeight(IntImages, IMAGE_BUTB0_UP);
+  const UDWORD Width = iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) + 3 & 0xfffffffc;	// Ensure width is whole number of dwords.
+  const UDWORD Height = iV_GetImageHeight(IntImages, IMAGE_BUT0_UP);
+  const UDWORD WidthTopic = iV_GetImageWidth(IntImages, IMAGE_BUTB0_UP) + 3 & 0xfffffffc;	// Ensure width is whole number of dwords.
+  const UDWORD HeightTopic = iV_GetImageHeight(IntImages, IMAGE_BUTB0_UP);
 
   UDWORD i;
 
@@ -3129,7 +3118,7 @@ void CreateIMDButton(const IMAGEFILE* ImageFile, const UWORD ImageID, void* Obje
   UDWORD basePlateSize;
   SDWORD scale;
 
-  BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
+  const BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
   if (Down)
     ox = oy = 2;
@@ -3414,12 +3403,12 @@ void CreateImageButton(const IMAGEFILE* ImageFile, const UWORD ImageID, const RE
 {
   UDWORD oy;
 
-  BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
+  const BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
   if (!pie_Hardware())
     iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
 
-  UDWORD ox = oy = 0;
+  const UDWORD ox = oy = 0;
   /*if(Down) 
   {
     ox = oy = 2;
@@ -3438,7 +3427,7 @@ void CreateImageButton(const IMAGEFILE* ImageFile, const UWORD ImageID, const RE
 //
 void CreateBlankButton(const RENDERED_BUTTON* Buffer, const BOOL Down, const UDWORD buttonType)
 {
-  BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
+  const BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
   UDWORD ox, oy;
 
   if (Down)
@@ -4411,7 +4400,7 @@ void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, 
 /* Draws a stats bar for the design screen */
 void intDisplayStatsBar(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours)
 {
-  W_BARGRAPH* BarGraph = psWidget;
+  const W_BARGRAPH* BarGraph = psWidget;
   SDWORD iX, iY;
   static char szVal[6], szCheckWidth[6] = "00000";
 
@@ -4496,7 +4485,7 @@ void intDisplayStatsBar(struct _widget *psWidget, UDWORD xOffset, UDWORD yOffset
 /* Draws a Template Power Bar for the Design Screen */
 void intDisplayDesignPowerBar(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours)
 {
-  W_BARGRAPH* BarGraph = psWidget;
+  const W_BARGRAPH* BarGraph = psWidget;
   SDWORD iX, iY;
   UDWORD width, barWidth;
   static char szVal[6], szCheckWidth[6] = "00000";
@@ -4523,7 +4512,7 @@ if (BarGraph->majorSize > BarGraph->width)
                x0 + psWidget->width - iV_GetImageWidth(IntImages, IMAGE_DES_POWERBAR_RIGHT), y0);
 
   //increment for the position of the bars within the background image
-  UBYTE arbitaryOffset = 3;
+  const UBYTE arbitaryOffset = 3;
   x0 += arbitaryOffset;
   y0 += arbitaryOffset;
 
@@ -4638,7 +4627,7 @@ void WidgetAudioCallback(const int AudioID)
 
     // Don't allow a widget beep if one was made in the last WIDGETBEEPGAP milliseconds
     // This stops double beeps happening (which seems to happen all the time)
-    SDWORD TimeSinceLastWidgetBeep = gameTime2 - LastTimeAudio;
+    const SDWORD TimeSinceLastWidgetBeep = gameTime2 - LastTimeAudio;
     if (TimeSinceLastWidgetBeep < 0 || TimeSinceLastWidgetBeep > WIDGETBEEPGAP)
     {
       LastTimeAudio = gameTime2;
@@ -4661,7 +4650,7 @@ void intDisplayTransportButton(struct _widget* psWidget, UDWORD xOffset, UDWORD 
 
   OpenButtonRender((UWORD)(xOffset + Form->x), (UWORD)(yOffset + Form->y), Form->width, Form->height);
 
-  BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+  const BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
   //allocate this outside of the if so the rank icons are always draw
   psDroid = (DROID*)Buffer->Data;
@@ -4749,34 +4738,11 @@ extern void DrawImageParam_PSX(IMAGEFILE *ImageFile,UWORD ID,int x,int y,PIE *Pa
 /*draws blips on radar to represent Proximity Display and damaged structures*/
 void drawRadarBlips()
 {
-  //	STRUCTURE			*psBuilding;
-  FEATURE* psFeature;
-  //VIEW_PROXIMITY		*pViewProximity;
-  //SDWORD				x, y;
   UWORD imageID;
-  UDWORD VisWidth, VisHeight, delay = 150;
+  UDWORD VisWidth = 0, delay = 150;
   PROX_TYPE proxType;
-  BOOL bGlide;
 
-#ifdef _WIN32
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    bGlide = TRUE;
-  else
-    bGlide = FALSE;
-
-#endif
-  /*#ifdef _WIN32
-    SDWORD				radarX,radarY;		// for multiplayer blips
-    //FEATURE				*psFeature;			// ditto. Needed always now!
-  #endif*/
-
-#ifdef PSX
-	VisWidth = RADWIDTH / 2;
-	VisHeight = RADHEIGHT / 2;
-#else
-  VisWidth = RADWIDTH;
-  VisHeight = RADHEIGHT;
-#endif
+  const UDWORD VisHeight = RADHEIGHT;
 
   /* Go through all the proximity Displays*/
   for (PROXIMITY_DISPLAY* psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != NULL; psProxDisp = psProxDisp->psNext)
@@ -4784,15 +4750,12 @@ void drawRadarBlips()
     //check it is within the radar coords
     if (psProxDisp->radarX > 0 AND psProxDisp->radarX < VisWidth AND psProxDisp->radarY > 0 AND psProxDisp->radarY < VisHeight)
     {
-      //pViewProximity = (VIEW_PROXIMITY*)psProxDisp->psMessage->
-      //	pViewData->pData;
       if (psProxDisp->type == POS_PROXDATA)
       {
         proxType = ((VIEW_PROXIMITY*)((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData)->proxType;
       }
       else
-      {
-        psFeature = (FEATURE*)psProxDisp->psMessage->pViewData;
+      { const FEATURE* psFeature = (FEATURE*)psProxDisp->psMessage->pViewData;
         if (psFeature AND psFeature->psStats->subType == FEAT_OIL_RESOURCE)
           proxType = PROX_RESOURCE;
         else
@@ -4830,138 +4793,17 @@ void drawRadarBlips()
 #endif
       }
       //draw the 'blip'
-#ifdef _WIN32
-      if (bGlide == TRUE)
-      {
-        pie_SetAdditiveSprites(TRUE);
-        pie_SetAdditiveSpriteLevel(0xc0ffffff);
-      }
-
       iV_DrawImage(IntImages, imageID, psProxDisp->radarX + RADTLX, psProxDisp->radarY + RADTLY);
-
-      if (bGlide == TRUE)
-        pie_SetAdditiveSprites(FALSE);
-#else
-			{
-				PIE PieParams;
-
-				PieParams.Flags = PIE_COLOURED;
-				//SetColourByProxType(pViewProximity->proxType,&PieParams);
-				SetColourByProxType(proxType,&PieParams);
-				DrawImageParam_PSX(IntImages,imageID, psProxDisp->radarX*2 + RADTLX, 
-					psProxDisp->radarY*2 + RADTLY,&PieParams);
-
-			}
-#endif
     }
   }
-
-  /*
-  for (psBuilding = apsStructLists[selectedPlayer]; psBuilding != NULL; 
-    psBuilding = psBuilding->psNext)
-  {
-    //check it is within the radar coords
-    if (psBuilding->radarX > 0 AND psBuilding->radarX < VisWidth AND 
-      psBuilding->radarY > 0 AND psBuilding->radarY < VisHeight)
-    {
-      //check if recently damaged
-      if (psBuilding->timeLastHit)
-      {
-        if (((gameTime/250) % 2) == 0)
-        {
-          imageID = IMAGE_RAD_ENMREAD;
-        }
-        else
-        {
-          imageID = 0;//IMAGE_RAD_ENM1;
-        }
-        //turn blips off if been on for long enough
-        if (psBuilding->timeLastHit + ATTACK_CB_PAUSE < gameTime)
-        {
-          psBuilding->timeLastHit = 0;
-        }
-        //draw the 'blip'
-        if (imageID)
-        {
-#ifdef _WIN32
-          iV_DrawTransImage(IntImages,imageID, psBuilding->radarX + RADTLX, 
-            psBuilding->radarY + RADTLY);
-#else
-          iV_DrawTransImage(IntImages,imageID, psBuilding->radarX*2 + RADTLX, 
-                  psBuilding->radarY*2 + RADTLY);
-#endif
-        }
-      }
-    }
-  }
-  */
-
-  // deathmatch code
-  //#ifdef _WIN32	
-  //	if(bMultiPlayer && (game.type == DMATCH))
-  //	{
-  //		for (psFeature = apsFeatureLists[0]; psFeature != NULL; psFeature = 
-  //			psFeature->psNext)
-  //		{
-  //			if( psFeature->psStats->subType == FEAT_GEN_ARTE)	// it's an artifact.
-  //			{
-  //				worldPosToRadarPos(psFeature->x >> TILE_SHIFT ,
-  //								   psFeature->y >> TILE_SHIFT,  &radarX,&radarY);
-  //				if (radarX > 0 && radarX < (SDWORD)VisWidth &&			// it's visable.
-  //					radarY > 0 && radarY < (SDWORD)VisHeight)
-  //				{
-  //					iV_DrawTransImage(IntImages,(UWORD)(IMAGE_RAD_ENM3),radarX + RADTLX, radarY + RADTLY);
-  //				}
-  //			}
-  //		}
-  //	}
-  //#endif
 }
-
-/*draws blips on world to represent Proximity Messages - no longer the Green Arrow!*/
-/*void drawProximityBlips()
-{
-	PROXIMITY_DISPLAY	*psProxDisp;
-	VIEW_PROXIMITY		*pViewProximity;
-	UWORD				imageID;
-	UDWORD				VisWidth, VisHeight, delay = 150;
-
-	// Go through all the proximity Displays
-	for (psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != NULL; 
-		psProxDisp = psProxDisp->psNext)
-	{
-		pViewProximity = (VIEW_PROXIMITY*)psProxDisp->psMessage->pViewData->pData;
-		// Is the Message worth rendering? 
-		if(clipXY(pViewProximity->x,pViewProximity->y))
-		{
-			//if the message is read - don't draw
-			if (!psProxDisp->psMessage->read)
-			{
-				//draw animated - use same timings as radar blips
-				if ((gameTime2 - psProxDisp->timeLastDrawn) > delay)
-				{
-					psProxDisp->strobe++;
-					if (psProxDisp->strobe > (NUM_PULSES-1))
-					{
-						psProxDisp->strobe = 0;
-					}
-					psProxDisp->timeLastDrawn = gameTime2;
-				}
-				imageID = (UWORD)(IMAGE_GAM_ENM1 + psProxDisp->strobe + 
-					(pViewProximity->proxType * (NUM_PULSES + 1)));
-			}
-			//draw the 'blip'
-			iV_DrawTransImage(IntImages,imageID, psProxDisp->screenX, psProxDisp->screenY);
-		}
-	}
-}*/
 
 /*Displays the proximity messages blips over the world*/
 void intDisplayProximityBlips(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
   W_CLICKFORM* psButton = (W_CLICKFORM*)psWidget;
-  PROXIMITY_DISPLAY* psProxDisp = psButton->pUserData;
-  MESSAGE* psMsg = psProxDisp->psMessage;
+  const PROXIMITY_DISPLAY* psProxDisp = psButton->pUserData;
+  const MESSAGE* psMsg = psProxDisp->psMessage;
   //BOOL				Hilight = FALSE;
   //	UWORD				imageID;
   UDWORD delay = 100;
@@ -4989,51 +4831,15 @@ void intDisplayProximityBlips(struct _widget* psWidget, const UDWORD xOffset, co
     y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->y;
   }
 
-  //if not within view ignore message
-  //if (!clipXY(pViewProximity->x, pViewProximity->y))
   if (!clipXY(x, y))
     return;
-
-  /*Hilight = psButton->state & WBUTS_HILITE;
-
-	//if hilighted
-	if (Hilight)
-	{
-		imageID = IMAGE_DES_ROAD;
-		//set the button's x/y so that can be clicked on
-		psButton->x = (SWORD)psProxDisp->screenX;
-		psButton->y = (SWORD)psProxDisp->screenY;
-
-		//draw the 'button'
-		iV_DrawTransImage(IntImages,imageID, psButton->x, psButton->y);
-		return;
-	}*/
 
   //if the message is read - don't draw
   if (!psMsg->read)
   {
-    //draw animated
-    /*
-    if ((gameTime2 - psProxDisp->timeLastDrawn) > delay)
-    {
-      psProxDisp->strobe++;
-      if (psProxDisp->strobe > (NUM_PULSES-1))
-      {
-        psProxDisp->strobe = 0;
-      }
-      psProxDisp->timeLastDrawn = gameTime2;
-    }
-    imageID = (UWORD)(IMAGE_GAM_ENM1 + psProxDisp->strobe + 
-      (pViewProximity->proxType * (NUM_PULSES + 1)));
-    */
     //set the button's x/y so that can be clicked on
     psButton->x = (SWORD)(psProxDisp->screenX - psButton->width / 2);
     psButton->y = (SWORD)(psProxDisp->screenY - psButton->height / 2);
-    /*
-        //draw the 'button'
-        iV_DrawTransImage(IntImages,imageID, psProxDisp->screenX, 
-          psProxDisp->screenY);
-          */
   }
 }
 
@@ -5046,7 +4852,7 @@ static UDWORD sliderMousePos(W_SLIDER* Slider)
 
 static UWORD sliderMouseUnit(W_SLIDER* Slider)
 {
-  UWORD posStops = (UWORD)(Slider->numStops / 20);
+  const UWORD posStops = (UWORD)(Slider->numStops / 20);
 
   if (posStops == 0 || Slider->pos == 0 || Slider->pos == Slider->numStops)
     return 1;
@@ -5276,11 +5082,11 @@ void intUpdateReticuleButton(struct _widget *psWidget, struct W_CONTEXT *psConte
 
 void intDisplayResSubGroup(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours)
 {
-  W_LABEL* Label = psWidget;
+  const W_LABEL* Label = psWidget;
   UDWORD i = 0;
-  UDWORD x = Label->x + xOffset;
-  UDWORD y = Label->y + yOffset;
-  RESEARCH* psResearch = (RESEARCH*)Label->pUserData;
+  const UDWORD x = Label->x + xOffset;
+  const UDWORD y = Label->y + yOffset;
+  const RESEARCH* psResearch = (RESEARCH*)Label->pUserData;
 
   UNUSEDPARAMETER(pColours);
 
@@ -5290,10 +5096,10 @@ void intDisplayResSubGroup(struct _widget* psWidget, UDWORD xOffset, UDWORD yOff
 
 void intDisplayAllyIcon(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours)
 {
-  W_LABEL* Label = psWidget;
+  const W_LABEL* Label = psWidget;
   UDWORD i = Label->pUserData;
-  UDWORD x = Label->x + xOffset;
-  UDWORD y = Label->y + yOffset;
+  const UDWORD x = Label->x + xOffset;
+  const UDWORD y = Label->y + yOffset;
   //	char		str[2];
   UNUSEDPARAMETER(pColours);
 

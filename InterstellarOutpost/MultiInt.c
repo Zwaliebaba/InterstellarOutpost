@@ -40,6 +40,7 @@
 #include "multirecv.h"
 #include "multistat.h"
 #include "netprov.h"
+#include "pieBlitFunc.h"
 #include "pieClip.h"
 #include "piePalette.h"
 #include "pieState.h"

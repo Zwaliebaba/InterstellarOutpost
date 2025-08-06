@@ -1444,16 +1444,6 @@ void _fquad_4101(iVertex* vrt) {}
 
 void _gquad_4101(iVertex* vrt) {}
 
-//*************************************************************************
-//*** plot texture-mapped polygon.
-//*
-//* params	npoints	= number of points in poly
-//* 							(max set by iV_POLY_MAX_POINTS in vid.h)
-//*			vrt 		= list poly vertices (clockwise order)
-//*			tex		= texture to apply
-//*
-//******
-
 void _tpolygon_4101(int npoints, iVertex* vrt, iTexture* tex)
 
 {

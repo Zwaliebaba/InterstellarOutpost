@@ -1664,25 +1664,11 @@ BOOL startGameOptionsMenu(VOID)
   addFESlider(FRONTEND_MUSIC_SL,FRONTEND_BOTFORM, FRONTEND_POS5M, FRONTEND_POS5Y + 5,AUDIO_VOL_MAX, mixer_GetCDVolume(),
               FRONTEND_MUSIC);
 
-  /*	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      //gamma
-      if(gamma>3)	   gamma = (float)2.9;
-      if(gamma<0.5)  gamma = (float).5;
-    
-      addTextButton(FRONTEND_GAMMA, FRONTEND_POS6X-25,FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_GAMMA),TRUE,FALSE);
-      addFESlider(FRONTEND_GAMMA_SL,FRONTEND_BOTFORM, FRONTEND_POS6M, FRONTEND_POS6Y+5, 60, (UDWORD)(gamma*25),FRONTEND_GAMMA );
-    }
-  */
-
   // colour stuff	
   w = iV_GetImageWidth(FrontImages, IMAGE_PLAYER0);
   h = iV_GetImageHeight(FrontImages, IMAGE_PLAYER0);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P0, FRONTEND_POS7M + 0 * (w + 6),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER0,
               IMAGE_PLAYERX,TRUE);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P1, FRONTEND_POS6M-(3*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER1	,IMAGE_HI34,TRUE);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P2, FRONTEND_POS6M-(2*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER2	,IMAGE_HI34,TRUE);
-  //	addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P3, FRONTEND_POS6M-(1*(w+4)),FRONTEND_POS6Y,w,h,0,IMAGE_PLAYER3	,IMAGE_HI34,TRUE);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P4, FRONTEND_POS7M + 1 * (w + 6),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER4,
               IMAGE_PLAYERX,TRUE);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FE_P5, FRONTEND_POS7M + 2 * (w + 6),FRONTEND_POS7Y, w, h, 0, IMAGE_PLAYER5,

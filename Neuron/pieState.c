@@ -2,7 +2,6 @@
 #include "pieState.h"
 #include "d3dRender.h"
 #include "dx6TexMan.h"
-#include "frame.h"
 #include "piedef.h"
 
 SDWORD pieStateCount = 0;
@@ -50,10 +49,6 @@ typedef struct _renderState
   ALPHA_MODE alphaCombine;
   TRANSLUCENCY_MODE transMode;
   UDWORD colour;
-#ifdef STATES
-	BOOL				textured;
-	UBYTE				lightLevel;
-#endif
   UBYTE DDrawDriverName[256];
   UBYTE D3DDriverName[256];
 } RENDER_STATE;
@@ -64,11 +59,9 @@ static void pie_SetColourCombine(COLOUR_MODE colCombMode);
 static void pie_SetTexCombine(TEX_MODE texCombMode);
 static void pie_SetAlphaCombine(ALPHA_MODE alphaCombMode);
 static void pie_SetTranslucencyMode(TRANSLUCENCY_MODE transMode);
-//static void pie_SetAlphaCombine(BOOL trans);
 
 void pie_SetDefaultStates(void)//Sets all states
 {
-  //		pie_SetFogColour(0x00B08f5f);//nicks colour
   //fog off
   rendStates.fogEnabled = FALSE;// enable fog before renderer
   rendStates.fog = FALSE;//to force reset to false
@@ -148,10 +141,7 @@ void pie_ResetStates(void)//Sets all states
 void pie_SetRenderEngine(const REND_ENGINE rendEngine)
 {
   rendStates.rendEngine = rendEngine;
-  if ((rendEngine == ENGINE_GLIDE) || (rendEngine == ENGINE_D3D))
     rendStates.bHardware = TRUE;
-  else
-    rendStates.bHardware = FALSE;
 }
 
 REND_ENGINE pie_GetRenderEngine(void) { return rendStates.rendEngine; }

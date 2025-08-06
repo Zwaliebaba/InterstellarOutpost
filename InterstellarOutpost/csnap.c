@@ -81,26 +81,10 @@ void SetMousePos(const UDWORD nowt, const UDWORD x, const UDWORD y)
 {
   POINT point;
 
-  UNUSEDPARAMETER(nowt);
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    UDWORD scrX = GetSystemMetrics(SM_CXFULLSCREEN);
-    UDWORD scrY = GetSystemMetrics(SM_CYFULLSCREEN);
-
-    FRACT divX = MAKEFRACT(x) / pie_GetVideoBufferWidth();
-    FRACT divY = MAKEFRACT(y) / pie_GetVideoBufferHeight();
-
-    UDWORD mXPos = MAKEINT(divX * scrX);
-    UDWORD mYPos = MAKEINT(divY * scrY);
-    SetCursorPos(mXPos, mYPos);
-  }
-  else
-  {
-    point.x = x;
-    point.y = y;
-    ClientToScreen(frameGetWinHandle(), &point);
-    SetCursorPos(point.x, point.y);
-  }
+  point.x = x;
+  point.y = y;
+  ClientToScreen(frameGetWinHandle(), &point);
+  SetCursorPos(point.x, point.y);
 }
 #endif
 
