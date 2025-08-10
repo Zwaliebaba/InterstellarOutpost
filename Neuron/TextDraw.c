@@ -528,7 +528,7 @@ UDWORD pie_DrawFormattedText(UBYTE* _string, const UDWORD x, const UDWORD y, con
 
 static SWORD OldTextColourIndex = -1;
 
-void pie_DrawText(const unsigned char* string, UDWORD x, UDWORD y)
+void pie_DrawText(const char* string, UDWORD x, UDWORD y)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
@@ -720,13 +720,10 @@ void pie_DrawTextToSurface(const LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned cha
   lpDDSF->lpVtbl->Unlock(lpDDSF, DD_sd.lpSurface);
 }
 
-#if defined(_WIN32) || defined(ROTATEDTEXT)
-
-void pie_DrawText270(const unsigned char* String, const int XPos, int YPos)
+void pie_DrawText270(const char* String, const int XPos, int YPos)
 {
   IVIS_FONT* Font = &iVFonts[ActiveFontID];
 
-  if (pie_Hardware())
     YPos += iV_GetImageWidth(Font->FontFile, Font->AsciiTable[33]) + 1;
 
   pie_BeginTextRender(Font->FontColourIndex);
@@ -747,8 +744,6 @@ void pie_DrawText270(const unsigned char* String, const int XPos, int YPos)
     String++;
   }
 }
-
-#endif
 
 void pie_BeginTextRender(const SWORD ColourIndex)
 {

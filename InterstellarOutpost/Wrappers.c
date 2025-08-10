@@ -6,9 +6,9 @@
 #include "Input.h"
 #include "Multiint.h"
 #include "Objects.h"
+#include "PieClip.h"
 #include "Screen.h"
 #include "audio.h"
-#include "config.h"
 #include "gtime.h"
 #include "hci.h"		// access to widget screen.
 #include "intfac.h"
@@ -21,16 +21,13 @@
 #include "multistat.h"
 #include "netPlay.h"	// multiplayer 
 #include "pieBlitFunc.h"
-#include "piePalette.h"
 #include "pieState.h"
 #include "piemode.h"
 #include "resource.h"
 
 #ifdef _WIN32
 
-extern void frontEndCheckCD(tMode tModeNext, CD_INDEX cdIndex);
-
-typedef struct _star
+typedef struct STAR
 {
   UWORD xPos;
   SDWORD speed;
@@ -90,26 +87,7 @@ BOOL frontendInitVars(void)
 // play the intro if first EVER boot.
 BOOL playIntroOnInstall(VOID)
 {
-#ifdef _WIN32
-  DWORD result;
-
-  if (!openWarzoneKey())
-    return FALSE;
-
-  if (!getWarzoneKeyNumeric("nointro", &result))
-  {
-    setWarzoneKeyNumeric("nointro", 1);
-    closeWarzoneKey();
-
-    frontEndCheckCD(SHOWINTRO, DISC_ONE);
-    return TRUE;
-  }
-  closeWarzoneKey();
-  return FALSE;
-
-#else
 	return FALSE;
-#endif
 }
 
 // ///////////////// /////////////////////////////////////////////////
@@ -117,24 +95,11 @@ BOOL playIntroOnInstall(VOID)
 TITLECODE titleLoop(void)
 {
   TITLECODE RetCode = TITLECODE_CONTINUE;
-#ifdef PSX
-	StartScene();	// Setup all the primative handling for this frame
-#ifdef _DEBUG
-	pollhost();
-#endif
-	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);
-#endif
 
-#ifdef _WIN32
   pie_GlobalRenderBegin();
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
   screen_RestartBackDrop();
-#else
-	if(GetControllerType(0) == CON_MOUSE) {
-		EnableMouseDraw(TRUE);
-	}
-#endif
 
   if (firstcall)
   {

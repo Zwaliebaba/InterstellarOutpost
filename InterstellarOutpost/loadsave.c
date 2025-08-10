@@ -1,19 +1,9 @@
 #include "pch.h"
-#ifdef _WIN32
-/*
- * loadsave.c
- * load and save Popup screens.
- *
- * these don't actually do any loading or saving, but just
- * return a filename to use for the ops.
- */
 #include "loadsave.h"
-#include "frame.h"
 #include "hci.h"
 #include "piePalette.h"		// for predefined colours.
 #include "rendMode.h"		// for boxfill
 #include "widget.h"
-#ifdef _WIN32
 #include "audio_id.h"
 #include "display.h"
 #include "display3d.h"
@@ -21,12 +11,12 @@
 #include "game.h"
 #include "multiplay.h"
 #include "winmain.h"
-#endif
 #include "BitImage.h"
 #include "Button.h"
 #include "EditBox.h"
 #include "Input.h"
 #include "IntImage.h"
+#include "PieClip.h"
 #include "TextDraw.h"
 #include "audio.h"
 #include "gTime.h"
@@ -451,15 +441,10 @@ static BOOL _runLoadSave(const BOOL bResetMissionWidgets)
   UDWORD id = 0;
   W_EDBINIT sEdInit;
   CHAR sTemp[MAX_STR_LENGTH];
-  CD_INDEX CDrequired;
   UDWORD iCampaign;
   W_CONTEXT context;
-  BOOL bSkipCD = FALSE;
 
   id = widgRunScreen(psRequestScreen);
-
-  if (cdspan_ProcessCDChange(id))
-    return bRequestLoad;
 
   strcpy(sRequestResult, "");					// set returned filename to null;
 
@@ -480,17 +465,7 @@ static BOOL _runLoadSave(const BOOL bResetMissionWidgets)
       if (bLoadSaveMode == LOAD_FORCE || bLoadSaveMode == SAVE_FORCE)
         goto successforce;				// it's a force, dont check the cd.
 
-      /* check correct CD in drive */
-      iCampaign = getCampaign(sRequestResult, &bSkipCD);
-      if (iCampaign == 0 OR bSkipCD)
-        DebugTrace("getCampaign returned 0 or we're loading a skirmish game: assuming correct CD in drive\n");
-      CDrequired = getCDForCampaign(iCampaign);
-      if (iCampaign == 0 || cdspan_CheckCDPresent(CDrequired) OR bSkipCD)
-        goto success;
-      bRequestLoad = FALSE;
-      widgHide(psRequestScreen,LOADSAVE_FORM);
-      showChangeCDBox(psRequestScreen, CDrequired, loadSaveCDOK, loadSaveCDCancel);
-      return FALSE;
+      goto success;
     }
     //  SAVING!add edit box at that position.
     if (!widgGetFromID(psRequestScreen,SAVEENTRY_EDIT))
@@ -528,7 +503,6 @@ static BOOL _runLoadSave(const BOOL bResetMissionWidgets)
     }
     else
     {
-      // clicked in a different box. shouldnt be possible!(since we autoclicked in editbox)
     }
   }
 
@@ -594,7 +568,8 @@ failure:
 
   // success on load.
 success:
-  setCampaignNumber(getCampaign(sRequestResult, &bSkipCD));
+  setCampaignNumber(getCampaign(sRequestResult));
+
 successforce:
   closeLoadSave();
   bRequestLoad = TRUE;
@@ -734,4 +709,3 @@ void drawBlueBox(UDWORD x, UDWORD y, const UDWORD w, const UDWORD h)
   pie_BoxFillIndex(x - 1, y - 1, x + w + 1, y + h + 1, light);
   pie_BoxFillIndex(x, y, x + w, y + h, dark);
 }
-#endif

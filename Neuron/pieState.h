@@ -67,7 +67,6 @@ typedef enum TEX_CAP
 
 #define NO_TEXPAGE -1
 #define RADAR_TEXPAGE_D3D 31
-#define D3D_CLIP_IN_SOFTWARE
 
 extern SDWORD pieStateCount;
 

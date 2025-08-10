@@ -7,6 +7,29 @@ Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "InterstellarOutpost", "Inte
 EndProject
 Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Neuron", "Neuron\Neuron.vcxproj", "{0F80A3AF-2F91-4D91-AC6A-EF7CE3ED8FC5}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "GameData", "GameData", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Anims", "Anims", "{F2FA9A85-B9C3-430A-A700-0B73483E662D}"
+	ProjectSection(SolutionItems) = preProject
+		GameData\Anims\anim.cfg = GameData\Anims\anim.cfg
+		GameData\Anims\BLDerik.ani = GameData\Anims\BLDerik.ani
+		GameData\Anims\cybdpjmp.ani = GameData\Anims\cybdpjmp.ani
+		GameData\Anims\cybdplnd.ani = GameData\Anims\cybdplnd.ani
+		GameData\Anims\cybdprun.ani = GameData\Anims\cybdprun.ani
+		GameData\Anims\cybd_run.ani = GameData\Anims\cybd_run.ani
+		GameData\Anims\FireKnee.ani = GameData\Anims\FireKnee.ani
+		GameData\Anims\FlamFall.ani = GameData\Anims\FlamFall.ani
+		GameData\Anims\RunAnim.ani = GameData\Anims\RunAnim.ani
+		GameData\Anims\RunFlame.ani = GameData\Anims\RunFlame.ani
+		GameData\Anims\walkanim.ani = GameData\Anims\walkanim.ani
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Audio", "Audio", "{B4473217-91CA-4700-B525-53FAAB56DB1B}"
+	ProjectSection(SolutionItems) = preProject
+		GameData\Audio\audio.cfg = GameData\Audio\audio.cfg
+		GameData\Audio\frontaud.cfg = GameData\Audio\frontaud.cfg
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Win32 = Debug|Win32
@@ -44,6 +67,10 @@ Global
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{F2FA9A85-B9C3-430A-A700-0B73483E662D} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B4473217-91CA-4700-B525-53FAAB56DB1B} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {E06C1CB8-7200-4964-8F68-155DDD4565F1}

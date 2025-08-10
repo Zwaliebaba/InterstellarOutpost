@@ -101,7 +101,6 @@ BOOL anim_Create3D(char szPieFileName[], const UWORD uwStates, const UWORD uwFra
   if (ubType == ANIM_3D_TRANS && uwObj != uwFrames)
   {
     Fatal("anim_Create3D: frames in pie %s != script objects %i\n", szPieFileName, uwObj);
-    return FALSE;
   }
 
   /* get pointers to individual frames */
@@ -141,7 +140,6 @@ BOOL anim_EndScript(void)
   if (g_animGlobals.uwCurState != psAnim->uwStates)
   {
     Fatal("anim_End3D: states in current anim not consistent with header\n");
-    return FALSE;
   }
 
   /* update globals */
@@ -210,33 +208,25 @@ void anim_SetVals(char szFileName[], const UWORD uwAnimID)
   strcpy(psAnim->szFileName, szFileName);
 }
 
-#ifdef _WIN32
 // the playstation version uses sscanf's ... see animload.c
 BASEANIM* anim_LoadFromBuffer(UBYTE* pBuffer, const UDWORD size)
 {
   if (ParseResourceFile(pBuffer, size) == FALSE)
   {
     Fatal("anim_LoadFromBuffer: couldn't parse file\n");
-    return NULL;
   }
 
   /* loaded anim is at head of list */
   return g_animGlobals.psAnimList;
 }
-#endif
 
 UWORD anim_GetAnimID(const char* szName)
 {
-#ifdef PSX
-		DBERROR( ("anim_GetAnimID: Not on PDC\n") );
-		return NO_ANIM;
-#else
   char* cPos = strstr(szName, ".ani");
 
   if (cPos == NULL)
   {
     Fatal("anim_GetAnimID: %s isn't .ani file\n");
-    return NO_ANIM;
   }
 
   /* find matching anim string in list */
@@ -247,7 +237,6 @@ UWORD anim_GetAnimID(const char* szName)
   if (psAnim != NULL)
     return psAnim->uwID;
   return NO_ANIM;
-#endif
 }
 
 iIMDShape* anim_GetShapeFromID(const UWORD uwID)

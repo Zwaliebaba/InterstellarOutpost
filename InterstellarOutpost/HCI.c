@@ -1,89 +1,65 @@
 #include "pch.h"
-/*
- * HCI.c		(Human Computer Interface - thanks to Alex for the file name).
- *
- * Functions for the in game interface.
- *
- *
- */
-
-#include <math.h>
-#include <stdio.h>
-
-//#define _DEBUG
-
-
-#include "Widget.h"
-
-#include "Edit2D.h"
-#include "Loop.h"
-#include "Map.h"
-/* Includes direct access to render library */
-#include "pieState.h"
-#include "piedef.h"
-#include "vid.h"
-
-#ifdef PSX
-#include "ScriptCB.h"
-#include "Primatives.h"
-#endif
-
 #include "HCI.h"
 #include "Action.h"
+#include "BitImage.h"
 #include "CSnap.h"					// cursor snapping
 #include "Console.h"
 #include "Design.h"
 #include "Disp2D.h"
 #include "Display.h"
 #include "Display3d.h"
+#include "Droid.h"
+#include "Edit2D.h"
 #include "Edit3D.h"
 #include "GTime.h"
 #include "IntDisplay.h"
 #include "IntImage.h"
 #include "IntelMap.h"
+#include "Loop.h"
+#include "Map.h"
 #include "MapDisplay.h"
+#include "MultiPlay.h"
 #include "Order.h"
+#include "PieClip.h"
 #include "Radar.h"
 #include "Research.h"
+#include "Screen.h"
 #include "Script.h"
 #include "ScriptCB.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
+#include "SeqDisp.h"
 #include "Stats.h"
 #include "Structure.h"
 #include "Text.h"
+#include "TextDraw.h"
 #include "Transporter.h"
 #include "WarCam.h"
+#include "Widget.h"
 #include "WinMain.h"
 #include "Wrappers.h"
+#include "ai.h"
 #include "audio.h"
 #include "audio_id.h"
 #include "deliverance.h"
+#include "drive.h"
+#include "effects.h"
+#include "feature.h"
 #include "form.h"
 #include "game.h"
 #include "inGameOp.h"			 
 #include "intOrder.h"
-#include "label.h"
-#include "loadsave.h"
-#include "mission.h"
-#include "power.h"
-#include "MultiPlay.h"
-#include "SeqDisp.h"
-#include "cdspan.h"
-#include "multiMenu.h"
-#include "BitImage.h"
-#include "Droid.h"
-#include "Screen.h"
-#include "TextDraw.h"
-#include "ai.h"
-#include "drive.h"
-#include "effects.h"
-#include "feature.h"
 #include "intfac.h"
 #include "ivispatch.h"
 #include "keyMap.h"
+#include "label.h"
+#include "loadsave.h"
+#include "mission.h"
+#include "multiMenu.h"
 #include "objmem.h"
 #include "pieBlitFunc.h"
+#include "piedef.h"
+#include "power.h"
 
 #define	MAX_INTERFACE_SNAPS	64
 #define	MAX_RADAR_SNAPS 1
@@ -1241,12 +1217,6 @@ void intResetScreen(BOOL NoAnim)
       else
         intRemoveTrans();
       break;
-
-#ifdef _WIN32
-    case INT_CDCHANGE:
-      cdspan_RemoveChangeCDBox();
-      break;
-#endif
   }
 
   intMode = INT_NORMAL;
@@ -1912,15 +1882,6 @@ INT_RETVAL intRunWidgets(void)
       quitting = TRUE;
       break;
 
-#ifdef _WIN32
-    case ID_WIDG_CDSPAN_BUTTON_CANCEL:		// cd span box cancel
-      cdspan_ProcessCDChange(retID);
-      intResetScreen(FALSE);
-      //clearMissionWidgets();
-      quitting = TRUE;
-      break;
-#endif
-
     // Process form tab clicks.
     case IDOBJ_TABFORM:		// If tab clicked on in object screen then refresh all rendered buttons.
       RefreshObjectButtons();
@@ -2000,17 +1961,9 @@ INT_RETVAL intRunWidgets(void)
         case INT_INTELMAP:
           intProcessIntelMap(retID);
           break;
-        /*case INT_TUTORIAL:
-          intProcessMessageView(retID);
-          break;*/
         case INT_TRANSPORTER:
           intProcessTransporter(retID);
           break;
-#ifdef _WIN32
-        case INT_CDCHANGE:
-          cdspan_ProcessCDChange(retID);
-          break;
-#endif
         case INT_NORMAL:
           break;
         default:
@@ -2022,24 +1975,15 @@ INT_RETVAL intRunWidgets(void)
 
   if (!quitting && !retID)
   {
-#ifdef _WIN32
     if (intMode == INT_EDIT)
     {
       /* Including the edit mode here is pretty nasty - but it will get
        * ripped out for the final version.
        */
-#ifdef DISP2D
-			quitting = ed2dProcessInput();
-#endif
     }
     else
-#endif
 
-#ifdef INTBOTHWIND
-		if (intMode == INT_OBJECT && objMode == IOBJ_BUILDSEL)
-#else
       if ((intMode == INT_OBJECT || intMode == INT_STAT) && objMode == IOBJ_BUILDSEL)
-#endif
       {
         // See if a position for the structure has been found
         if (display3D && found3DBuildLocTwo(&structX, &structY, &structX2, &structY2))
@@ -2054,13 +1998,7 @@ INT_RETVAL intRunWidgets(void)
             structX2 = (structX2 << TILE_SHIFT) + TILE_UNITS / 2;
             structY2 = (structY2 << TILE_SHIFT) + TILE_UNITS / 2;
 
-            if (IsPlayerStructureLimitReached(selectedPlayer))
-            {
-#ifdef PSX
-						BeepMessage(STR_GAM_MAXSTRUCTSREACHED);
-#endif
-            }
-            else
+            if (!IsPlayerStructureLimitReached(selectedPlayer))
             {
               // Set the droid order
               if (intNumSelectedDroids(DROID_CONSTRUCT) == 0 && intNumSelectedDroids(DROID_CYBORG_CONSTRUCT) == 0 && psObjSelected != NULL)
@@ -2076,24 +2014,15 @@ INT_RETVAL intRunWidgets(void)
             }
           }
 
-#ifdef _WIN32
           // put the build menu up again after the structure position has been chosen
           //or ctrl/shift is down and we're queing the build orders
-#ifdef DISABLE_BUILD_QUEUE
-                if (bReopenBuildMenu)
-#else
           if (bReopenBuildMenu OR ctrlShiftDown())
-#endif
             intAddBuild(NULL);
           else
           {
             // Clear the object screen
             intResetScreen(FALSE);
           }
-#else
-				// Clear the object screen
-				intResetScreen(FALSE);
-#endif
         }
         else if (intGetStructPosition(&structX, &structY))//found building
         {
@@ -2122,9 +2051,6 @@ INT_RETVAL intRunWidgets(void)
             {
               if (IsPlayerStructureLimitReached(selectedPlayer))
               {
-#ifdef PSX
-							BeepMessage(STR_GAM_MAXSTRUCTSREACHED);
-#endif
               }
               else
               {
@@ -2137,30 +2063,16 @@ INT_RETVAL intRunWidgets(void)
               }
             }
           }
-          // CHECK THIS ON PSX (PD070199)
-          //				if(!driveModeActive()) {
-          //					((DROID *)psObjSelected)->selected = FALSE;//deselect the droid if build command successful
-          //					DeSelectDroid((DROID*)psObjSelected);
-          //				}
 
-#ifdef _WIN32
           // put the build menu up again after the structure position has been chosen
           //or ctrl/shift is down and we're queuing the build orders
-#ifdef DISABLE_BUILD_QUEUE
-                if (bReopenBuildMenu)
-#else
           if (bReopenBuildMenu OR ctrlShiftDown())
-#endif
             intAddBuild(NULL);
           else
           {
             // Clear the object screen
             intResetScreen(FALSE);
           }
-#else
-				// Clear the object screen
-				intResetScreen(FALSE);
-#endif
         }
       }
       else if (intMode == INT_EDITSTAT && editPosMode == IED_POS)
@@ -2177,17 +2089,6 @@ INT_RETVAL intRunWidgets(void)
             {
               psStructure->status = SS_BUILT;
               buildingComplete(psStructure);
-              /*if (psStructure->pStructureType->type == REF_POWER_GEN)
-              {
-                //initPlayerPower();
-                capacityUpdate(psStructure);
-              }
-              else if (psStructure->pStructureType->type == REF_RESOURCE_EXTRACTOR OR
-                psStructure->pStructureType->type == REF_HQ)
-              {
-                //initPlayerPower();
-                extractedPowerUpdate(psStructure);
-              }*/
             }
           }
           else if (psPositionStats->ref >= REF_FEATURE_START && psPositionStats->ref < REF_FEATURE_START + REF_RANGE)
@@ -2214,59 +2115,11 @@ INT_RETVAL intRunWidgets(void)
     DebugTrace("INT_QUIT 1\n");
     retCode = INT_QUIT;
   }
-  //the return code has been superceded by the different pause states
-  /*else if (intMode == INT_DESIGN)
-  {
-    retCode = INT_FULLSCREENPAUSE;
-  }*/
-  //else if (intMode == INT_INTELMAP)
-  //{
-  //Pause game in Intel Screen now - AB 18/03/98
-  //retCode = INT_FULLSCREENPAUSE;
-  /*//if 3D View is up don't want scroll
-  psWidget = widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
-  if (psWidget)
-  {
-    retCode = INT_INTELNOSCROLL;
-  }
-  else
-  {
-    retCode = INT_INTELPAUSE;
-  }*/
-  //}
-  /*else if (intMode == INT_TUTORIAL)
-  {
-    retCode = INT_INTELNOSCROLL;
-  }*/
-#ifdef _WIN32
   else if (retID || intMode == INT_EDIT || intMode == INT_MISSIONRES || widgOverID != 0)
     retCode = INT_INTERCEPT;
-#else
-	else if (retID || intMode == INT_MISSIONRES ||
-			 ((widgOverID != 0) && AllowWidgetIntercept(widgOverID)) )
-	{
-		retCode = INT_INTERCEPT;
-	}
-#endif
 
-  //#ifdef _WIN32
-  //	else if (retID || intMode == INT_EDIT || intMode == INT_MISSIONRES || widgGetMouseOver(psWScreen) != 0)
-  //	{
-  //		retCode = INT_INTERCEPT;
-  //	}
-  //#else
-  //	else if (retID || intMode == INT_MISSIONRES || widgGetMouseOver(psWScreen) != 0)
-  //	{
-  //		retCode = INT_INTERCEPT;
-  //	}
-  //#endif
-
-#ifdef _WIN32
   if ((testPlayerHasLost() OR (testPlayerHasWon() AND !bMultiPlayer)) AND // yeah yeah yeah - I know....
     intMode != INT_MISSIONRES AND !getDebugMappingStatus())
-#else
-	if(	(testPlayerHasLost() OR testPlayerHasWon()) AND (intMode != INT_MISSIONRES) )
-#endif
   {
     DebugTrace("PlayerHasLost Or Won\n");
     intResetScreen(TRUE);
@@ -2275,110 +2128,6 @@ INT_RETVAL intRunWidgets(void)
   }
   return retCode;
 }
-
-/* Get  and validate the new map size from the options screen */
-/*static void intGetMapSize(void)
-{
-	SDWORD	editWidth, editHeight;
-	STRING	*pStr;
-	STRING	aText[WIDG_MAXSTR];
-	UDWORD	i, tmp, bitCount;
-	BOOL	widthChanged=FALSE, heightChanged=FALSE;
-
-	// Get the new width
-	pStr = widgGetString(psWScreen, IDOPT_MAPWIDTH);
-	if (isdigit(*pStr))
-	{
-		// There is a number in the string
-		sscanf(pStr, "%d", &editWidth);
-	}
-	else
-	{
-		// No number in the string, restore the old value
-		editWidth = newMapWidth;
-		widthChanged = TRUE;
-	}
-
-	// Get the new height
-	pStr = widgGetString(psWScreen, IDOPT_MAPHEIGHT);
-	if (isdigit(*pStr))
-	{
-		// There is a number in the string 
-		sscanf(pStr, "%d", &editHeight);
-	}
-	else
-	{
-		// No number in the string, restore the old value 
-		editHeight = newMapHeight;
-		heightChanged = TRUE;
-	}
-
-	// now validate the sizes 
-	if (editWidth <= 0 || editWidth > MAP_MAXWIDTH)
-	{
-		editWidth = newMapWidth;
-		widthChanged = TRUE;
-	}
-	else
-	{
-		// Check it is a power of 2 
-		bitCount = 0;
-		tmp = editWidth;
-		for(i=0; i<32; i++)
-		{
-			if (tmp & 1)
-			{
-				bitCount ++;
-			}
-			tmp = tmp >> 1;
-		}
-		if (bitCount != 1)
-		{
-			editWidth = newMapWidth;
-			widthChanged = TRUE;
-		}
-	}
-	if (editHeight <= 0 || editHeight > MAP_MAXHEIGHT)
-	{
-		editHeight = newMapHeight;
-		heightChanged = TRUE;
-	}
-	else
-	{
-		// Check it is a power of 2 
-		bitCount = 0;
-		tmp = editHeight;
-		for(i=0; i<32; i++)
-		{
-			if (tmp & 1)
-			{
-				bitCount ++;
-			}
-			tmp = tmp >> 1;
-		}
-		if (bitCount != 1)
-		{
-			editHeight = newMapHeight;
-			heightChanged = TRUE;
-		}
-	}
-
-	// Store the new size 
-	newMapWidth = editWidth;
-	newMapHeight = editHeight;
-
-	// Syncronise the edit boxes if necessary 
-	if (widthChanged)
-	{
-		sprintf(aText, "%d", newMapWidth);
-		widgSetString(psWScreen, IDOPT_MAPWIDTH, aText);
-	}
-	if (heightChanged)
-	{
-		sprintf(aText, "%d", newMapHeight);
-		widgSetString(psWScreen, IDOPT_MAPHEIGHT, aText);
-	}
-}*/
 
 void intIncrementPlayerNumber(void)
 {
@@ -7775,16 +7524,6 @@ void addTransporterInterface(DROID* psSelected, const BOOL onMission)
     intMode = INT_TRANSPORTER;
   }
 }
-
-#ifdef _WIN32
-void addCDChangeInterface(const CD_INDEX CDrequired, const CDSPAN_CALLBACK fpOKCallback, const CDSPAN_CALLBACK fpCancelCallback)
-{
-  intResetScreen(FALSE);
-  showChangeCDBox(psWScreen, CDrequired, fpOKCallback, fpCancelCallback);
-
-  intMode = INT_CDCHANGE;
-}
-#endif
 
 /*sets which list of structures to use for the interface*/
 STRUCTURE* interfaceStructList(void)

@@ -188,7 +188,7 @@ typedef struct DROID
   struct _droid_group* psGroup;
   struct DROID* psGrpNext;
 
-  struct _structure* psBaseStruct;      //a structure that this droid might be associated with
+  struct STRUCTURE* psBaseStruct;      //a structure that this droid might be associated with
   //for vtols its the rearming pad
 
   // queued orders

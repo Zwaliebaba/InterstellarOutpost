@@ -1,22 +1,18 @@
 #include "pch.h"
 #include "bspimd.h"
 #include "bspfunc.h"
-#include "imd.h"// this has the #define for BSPPOLYID_TERMINATE
-#include "ivisdef.h"// this can have the #define for BSPIMD in it
+#include "imd.h" 
+#include "ivisdef.h" 
 #include "pieMatrix.h"
 #include "pieTypes.h"
 
 #define BSP_BACKFACECULL	// if defined we perform the backface cull in the BSP (we get this for free (!))
 
 // Local prototypes
-_inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP);
+inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP);
 static iVector* IMDvec(int Vertex);
-static void TraverseTreeAndRender(PSBSPTREENODE psNode);
 
 iIMDShape* BSPimd = NULL;		// This is a global ... it is used in imddraw.c (for speed)
-
-// Local static variables
-static iVector* BSPScrPos = NULL;
 
 static iVector* CurrentVertexList = NULL;
 
@@ -35,10 +31,9 @@ extern BOOL NoCullBSP;	// Oh yes... a global externaly referenced variable....
  * - psPlane structure containing the plane equation
  */
 
-_inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP)
+inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP)
 {
   iVectorf vecP;
-  FRACT Dot;
 
   /* subtract point on plane from input point to get position vector */
   vecP.x = MAKEFRACT(vP->x - psPlane->vP.x);
@@ -46,7 +41,7 @@ _inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP)
   vecP.z = MAKEFRACT(vP->z - psPlane->vP.z);
 
   /* get dot product of result with plane normal (a,b,c of plane) */
-  Dot = (FRACT)(FRACTmul(vecP.x, psPlane->a) + FRACTmul(vecP.y, psPlane->b) + FRACTmul(vecP.z, psPlane->c));
+  FRACT Dot = (FRACT)(FRACTmul(vecP.x, psPlane->a) + FRACTmul(vecP.y, psPlane->b) + FRACTmul(vecP.z, psPlane->c));
 
   /* if result is -ve, return -1 */
   if ((abs((int)Dot)) < FRACTCONST(1, 100))
@@ -71,11 +66,8 @@ PSBSPTREENODE InitNode(PSBSPTREENODE psBSPNode);
 static FRACT GetDist(PSTRIANGLE psTri, int pA, int pB);
 
 // little routine for getting an imd vector structure in the IMD from the vertex ID
-static _inline iVector* IMDvec(int Vertex)
+static iVector* IMDvec(int Vertex)
 {
-#ifdef BSP_MAXDEBUG
-	assert((Vertex>=0)&&(Vertex<CurrentVertexListCount));
-#endif
   return (CurrentVertexList + Vertex);
 }
 
@@ -203,25 +195,12 @@ static iVectorf* iCrossProduct(iVectorf* psD, iVectorf* psA, iVectorf* psB)
 
 static FRACT GetDist(const PSTRIANGLE psTri, const int pA, const int pB)
 {
-  FRACT sum_square, dist;
-
   FRACT vx = MAKEFRACT(IMDvec(psTri->pindex[pA])->x - IMDvec(psTri->pindex[pB])->x);
   FRACT vy = MAKEFRACT(IMDvec(psTri->pindex[pA])->y - IMDvec(psTri->pindex[pB])->y);
   FRACT vz = MAKEFRACT(IMDvec(psTri->pindex[pA])->z - IMDvec(psTri->pindex[pB])->z);
 
-#ifdef PSX
-	#define MAXFRACTSQUARE (MAKEFRACT(723))
-	// check that the value will not overflow
-	if (abs(vx) > MAXFRACTSQUARE || abs(vy) > MAXFRACTSQUARE || abs(vz) > MAXFRACTSQUARE )
-	{
-		vx /= 256; 
-		vy /= 256;
-		vz /= 256;
-	}
-#endif
-
-  sum_square = (FRACTmul(vx, vx) + FRACTmul(vy, vy) + FRACTmul(vz, vz));
-  dist = fSQRT(sum_square);
+  FRACT sum_square = (FRACTmul(vx, vx) + FRACTmul(vy, vy) + FRACTmul(vz, vz));
+  FRACT dist = fSQRT(sum_square);
   return dist;
 }
 
@@ -250,8 +229,6 @@ static void GetTriangleNormal(PSTRIANGLE psTri, iVectorf* psN, int pA, int pB, i
 
 static iVectorf* iNormalise(iVectorf* v)
 {
-  FRACT mod, sum_square;
-
   FRACT vx = (FRACT)v->x;
   FRACT vy = (FRACT)v->y;
   FRACT vz = (FRACT)v->z;
@@ -259,8 +236,8 @@ static iVectorf* iNormalise(iVectorf* v)
   if ((vx == 0) && (vy == 0) && (vz == 0))
     return v;
 
-  sum_square = (FRACTmul(vx, vx) + FRACTmul(vy, vy) + FRACTmul(vz, vz));
-  mod = fSQRT(sum_square);
+  FRACT sum_square = (FRACTmul(vx, vx) + FRACTmul(vy, vy) + FRACTmul(vz, vz));
+  FRACT mod = fSQRT(sum_square);
 
   v->x = FRACTdiv(vx, mod);
   v->y = FRACTdiv(vy, mod);

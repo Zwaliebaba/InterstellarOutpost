@@ -235,7 +235,7 @@ typedef struct _res_extractor
   UDWORD power;				/*The max amount of power that can be extracted*/
   UDWORD timeLastUpdated;	/*time the Res Extr last got points*/
   BOOL active;				/*indicates when the extractor is on ie digging up oil*/
-  struct _structure* psPowerGen;		/*owning power generator*/
+  struct STRUCTURE* psPowerGen;		/*owning power generator*/
 } RES_EXTRACTOR;
 
 typedef struct _power_gen
@@ -244,8 +244,8 @@ typedef struct _power_gen
   UDWORD multiplier;			/*Factor to multiply output by - percentage*/
   UDWORD capacity;			/* Number of upgrade modules added*/
 
-  //struct _structure	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
-  struct _structure* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
+  //struct STRUCTURE	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
+  struct STRUCTURE* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
 																associated with this gen*/
 } POWER_GEN;
 
@@ -276,10 +276,10 @@ typedef struct _rearm_pad
 } REARM_PAD;
 
 //this structure is used whenever an instance of a building is required in game
-typedef struct _structure
+typedef struct STRUCTURE
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct _structure);
+  BASE_ELEMENTS(struct STRUCTURE);
 
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 

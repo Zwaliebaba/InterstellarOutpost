@@ -3032,9 +3032,9 @@ BOOL getCampaignV(UBYTE* pFileData, const UDWORD filesize, const UDWORD version)
 // -----------------------------------------------------------------------------------------
 // Returns the campaign number  --- apparently this is does alot less than it look like
 /// it now does even less than it looks like on the psx ... cause its pc only
-UDWORD getCampaign(STRING* pGameToLoad, BOOL* bSkipCDCheck)
+UDWORD getCampaign(STRING* pGameToLoad)
 {
-  UBYTE* pFileData = NULL;
+  UBYTE* pFileData;
   UDWORD fileSize;
 
   /* Load in the chosen file data */
@@ -3065,23 +3065,9 @@ UDWORD getCampaign(STRING* pGameToLoad, BOOL* bSkipCDCheck)
   if (psHeader->version < VERSION_14)
     return 0;
 
-  // what the arse bollocks is this
-  // the campaign number is fine prior to saving
-  // you save it out in a skirmish save and
-  // then don't bother putting it back in again
-  // when loading so it screws loads of stuff?!?
-  // dont check skirmish saves.
-  if (psHeader->version >= VERSION_33)
-  {
-    if (((SAVE_GAME*)pFileData)->multiPlayer == 1)
-    {
-      //			return 0;
-      *bSkipCDCheck = TRUE;
-    }
-  }
-
   if (psHeader->version <= CURRENT_VERSION_NUM)
     return getCampaignV(pFileData, fileSize, psHeader->version);
+
   Fatal("getCampaign: undefined save format version %d", psHeader->version);
 }
 
@@ -4066,13 +4052,13 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, const UDWORD vers
     psDroid->orderY2 = psSaveDroid->orderY2;
     psDroid->timeLastHit = psSaveDroid->timeLastHit;
     //rebuild the object pointer from the ID
-    (UDWORD)psDroid->psTarget = psSaveDroid->targetID;
+    psDroid->psTarget = (BASE_OBJECT*)(psSaveDroid->targetID);
     psDroid->secondaryOrder = psSaveDroid->secondaryOrder;
     psDroid->action = psSaveDroid->action;
     psDroid->actionX = psSaveDroid->actionX;
     psDroid->actionY = psSaveDroid->actionY;
     //rebuild the object pointer from the ID
-    (UDWORD)psDroid->psActionTarget = psSaveDroid->actionTargetID;
+    psDroid->psActionTarget = (BASE_OBJECT*)(psSaveDroid->actionTargetID);
     psDroid->actionStarted = psSaveDroid->actionStarted;
     psDroid->actionPoints = psSaveDroid->actionPoints;
     psDroid->powerAccrued = psSaveDroid->actionHeight;
@@ -4101,7 +4087,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, const UDWORD vers
     }
     //warning V14 - v17 only		
     //rebuild the object pointer from the ID
-    (UDWORD)psDroid->psBaseStruct = psSaveDroidV14->baseStructID;
+    psDroid->psBaseStruct = psSaveDroidV14->baseStructID;
     psDroid->group = psSaveDroidV14->group;
     psDroid->selected = psSaveDroidV14->selected;
     //20feb		psDroid->cluster = psSaveDroidV14->cluster;		

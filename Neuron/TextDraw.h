@@ -59,9 +59,9 @@ extern void pie_StartTextExtents(void);
 extern void pie_FillTextExtents(int BorderThickness, UBYTE r, UBYTE g, UBYTE b, BOOL Alpha);
 extern UDWORD pie_DrawFormattedText(UBYTE* _string, UDWORD x, UDWORD y, UDWORD Width, UDWORD Justify, BOOL DrawBack);
 
-extern void pie_DrawText(const unsigned char* string, UDWORD x, UDWORD y);
+extern void pie_DrawText(const char* string, UDWORD x, UDWORD y);
 extern void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned char* String, int XPos, int YPos);
-extern void pie_DrawText270(const unsigned char* String, int XPos, int YPos);
+extern void pie_DrawText270(const char* String, int XPos, int YPos);
 extern void pie_RenderBlueTintedBitmap(const iBitmap* bmp, int x, int y, int w, int h, int ow);
 extern void pie_RenderDeepBlueTintedBitmap(const iBitmap* bmp, int x, int y, int w, int h, int ow);
 

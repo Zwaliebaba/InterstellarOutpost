@@ -104,6 +104,7 @@ typedef struct
 {
   UBYTE b, g, r, a;
 } PIELIGHTBYTES; //for byte fields in a DWORD
+
 typedef union
 {
   PIELIGHTBYTES byte;

@@ -17,14 +17,10 @@ static PIEPIXEL scrPoints[pie_MAX_POINTS];
 static PIEVERTEX pieVrts[pie_MAX_POLY_VERTS];
 static PIEVERTEX clippedVrts[pie_MAX_POLY_VERTS];
 static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
-static iVertex imdVrts[pie_MAX_POLY_VERTS];
 static SDWORD pieCount = 0;
 static SDWORD tileCount = 0;
 static SDWORD polyCount = 0;
 
-//old ivis style draw poly (low level) software mode only
-static void pie_IvisPoly(SDWORD texPage, iIMDPoly* poly, BOOL bClip);
-static void pie_IvisPolyFrame(SDWORD texPage, iIMDPoly* poly, SDWORD frame, BOOL bClip);
 //d3d draw poly (low level) D3D mode only
 void pie_D3DPoly(PIED3DPOLY* poly);
 //pievertex draw poly (low level) //all modes from PIEVERTEX data

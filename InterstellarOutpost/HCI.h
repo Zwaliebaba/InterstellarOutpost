@@ -7,11 +7,7 @@
 #define _hci_h
 
 #include "Message.h"
-#ifdef _WIN32
-#include "PieClip.h"
-#include "cdspan.h"
-#endif
-//#include "IntImage.h"
+#include "WidgBase.h"
 
 // store the objects that are being used for the object bar
 #define			MAX_OBJECTS		15//10 we need at least 15 for the 3 different types of factory
@@ -246,10 +242,8 @@
 typedef enum
 {
   INT_NORMAL,		// Standard mode (just the reticule)
-#ifdef _WIN32
   INT_OPTION,		// Option screen
   INT_EDIT,		// Edit mode
-#endif
   INT_EDITSTAT,	// Stat screen up for placing objects
   INT_OBJECT,		// Object screen
   INT_STAT,		// Object screen with stat screen
@@ -258,23 +252,14 @@ typedef enum
   INT_INTELMAP,	// Intelligence Map
   INT_ORDER,
   INT_INGAMEOP,	// in game options.
-  //INT_TUTORIAL,	// Tutorial mode - message display
   INT_TRANSPORTER, //Loading/unloading a Transporter
   INT_MISSIONRES,	// Results of a mission display.
   INT_MULTIMENU,	// multiplayer only, player stats etc...
-  INT_CDCHANGE,		// CD Change message box 
 
   INT_MAXMODE,   //leave as last so we can start the objMode at this value
 } INTMODE;
 
-//NOT ANYMORE! 10/08/98 AB
-//#ifdef _WIN32
-//#define INCLUDE_PRODSLIDER	// Include quantity slider in manufacture window.
-//#endif
-
-//#ifdef _WIN32
 #define INCLUDE_FACTORYLISTS
-//#endif
 
 extern INTMODE intMode;
 
@@ -425,11 +410,6 @@ extern STRUCTURE* interfaceStructList(void);
 
 //sets up the Transporter Screen as far as the interface is concerned
 extern void addTransporterInterface(DROID* psSelected, BOOL onMission);
-
-#ifdef _WIN32
-/* CD change box */
-extern void addCDChangeInterface(CD_INDEX CDrequired, CDSPAN_CALLBACK fpOKCallback, CDSPAN_CALLBACK fpCancelCallback);
-#endif
 
 /*causes a reticule button to start flashing*/
 extern void flashReticuleButton(UDWORD buttonID);

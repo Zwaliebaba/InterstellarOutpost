@@ -3095,15 +3095,9 @@ void CreateIMDButton(const IMAGEFILE* ImageFile, const UWORD ImageID, void* Obje
       displayComponentButtonObject(Object, &Rotation, &Position,TRUE, scale);
     else
       displayComponentButtonTemplate(Object, &Rotation, &Position,TRUE, scale);
-
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_4101, &rendSurface);
   }
   else
-  {	// Just drawing a single IMD.
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
-
+  {
     if (Down)
     {
       if (buttonType == TOPBUTTON)
@@ -3270,10 +3264,6 @@ void CreateIMDButton(const IMAGEFILE* ImageFile, const UWORD ImageID, void* Obje
       displayIMDButton(Object, &Rotation, &Position,TRUE, scale);
 
     pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-
-    /* Reassign the render buffer to be back to normal */
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_4101, &rendSurface);
   }
 }
 
@@ -3286,18 +3276,11 @@ void CreateImageButton(const IMAGEFILE* ImageFile, const UWORD ImageID, const RE
 
   const BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
-
   const UDWORD ox = oy = 0;
 
   ClearButton(Down, 0, buttonType);
 
   iV_DrawTransImage(ImageFile, ImageID, ButXPos + ox, ButYPos + oy);
-  //	DrawTransImageSR(Image,ox,oy);
-
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_4101, &rendSurface);
 }
 
 // Create a blank button.

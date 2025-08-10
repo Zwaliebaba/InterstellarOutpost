@@ -1,43 +1,45 @@
 #include "pch.h"
-#include "Objects.h"
-#include "display.h"
-#include "stdio.h"
-#include "widget.h"
-#include "winMain.h"
-#include "ivisdef.h"
-#include "keyedit.h"
-#include "warzoneConfig.h"
-#include "vid.h"
-#include "audio.h"					// for sound.
-#include "display3d.h"
-#include "intdisplay.h"
-#include "config.h"
-#include "mixer.h"
 #include "FrontEnd.h"
-#include "CSnap.h"
-#include "component.h"
-#include "hci.h"					// for intShowPower
-#include "loadsave.h"
-#include "text.h"					// to get at string resources.
-#include "wrappers.h"
 #include "BitImage.h"
 #include "Button.h"
+#include "CSnap.h"
 #include "FrameResource.h"
 #include "Frend.h"
 #include "InGameOp.h"
 #include "Input.h"
+#include "Objects.h"
+#include "PieClip.h"
 #include "Slider.h"
 #include "TextDraw.h"
-#include "difficulty.h"
-#include "intImage.h"
-#include "intfac.h"
-#include "label.h"
 #include "advvis.h"
+#include "audio.h"					// for sound.
+#include "component.h"
+#include "config.h"
+#include "difficulty.h"
+#include "display.h"
+#include "display3d.h"
+#include "hci.h"					// for intShowPower
+#include "intImage.h"
+#include "intdisplay.h"
+#include "intfac.h"
+#include "ivisdef.h"
+#include "keyedit.h"
+#include "label.h"
+#include "loadsave.h"
+#include "mixer.h"
 #include "multiint.h"
 #include "multilimit.h"
 #include "multiplay.h"
 #include "netplay.h"
+#include "pieBlitFunc.h"
 #include "seqDisp.h"
+#include "stdio.h"
+#include "text.h"					// to get at string resources.
+#include "vid.h"
+#include "warzoneConfig.h"
+#include "widget.h"
+#include "winMain.h"
+#include "wrappers.h"
 
 #define VERSION_STRING	"VER 1.10"
 
@@ -413,51 +415,12 @@ BOOL startTitleMenu(VOID)
   return TRUE;
 }
 
-#ifdef _WIN32
-static void frontEndCDOK(void) { changeTitleMode(g_tModeNext); }
-
-static void frontEndCDCancel(void) { changeTitleMode(TITLE); }
-
-void frontEndCheckCD(const tMode tModeNext, const CD_INDEX cdIndex)
-{
-  BOOL bOK;
-
-  /* save next tmode */
-  g_tModeNext = tModeNext;
-
-  if (!cdspan_DontTest())
-  {
-    if (cdIndex == DISC_EITHER)
-      bOK = cdspan_initialCDcheck();
-    else
-    {
-      if (cdspan_CheckCDPresent(cdIndex))
-        bOK = TRUE;
-      else
-        bOK = FALSE;
-    }
-
-    if (bOK == FALSE)
-    {
-      widgDelete(psWScreen,FRONTEND_BACKDROP);
-      showChangeCDBox(psWScreen, cdIndex, frontEndCDOK, frontEndCDCancel);
-      return;
-    }
-  }
-
-  changeTitleMode(tModeNext);
-}
-#endif
-
 BOOL runTitleMenu(VOID)
 {
   processFrontendSnap(TRUE);
 
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
-#ifdef _WIN32
-  if (!cdspan_ProcessCDChange(id))
-#endif
   {
     switch (id)
     {
@@ -468,11 +431,8 @@ BOOL runTitleMenu(VOID)
 			changeTitleMode(QUIT);
 #endif
         break;
-#ifdef _WIN32
       case FRONTEND_MULTIPLAYER:
-        frontEndCheckCD(MULTI, DISC_EITHER);
         break;
-#endif
       case FRONTEND_SINGLEPLAYER:
         changeTitleMode(SINGLE);
         break;
@@ -480,28 +440,10 @@ BOOL runTitleMenu(VOID)
         changeTitleMode(OPTIONS);
         break;
       case FRONTEND_PLAYINTRO:
-#ifdef _WIN32
-        frontEndCheckCD(SHOWINTRO, DISC_ONE);
-#else
 			changeTitleMode(SHOWINTRO);
-#endif
         break;
       case FRONTEND_TUTORIAL:
-#ifdef _WIN32
-        frontEndCheckCD(TUTORIAL, DISC_ONE);
-#else
-//			changeTitleMode(TUTORIAL);
-			bInFastPlay = TRUE;
-			// Practice should be easy.
-			setDifficultyLevel(DL_EASY);
-			strcpy(pLevelName,"FASTPLAY");
-			changeTitleMode(STARTGAME);
-#ifdef LOADINGBACKDROPS
-			AddLoadingBackdrop(TRUE);
-#else
-			initLoadingScreen(TRUE,TRUE);
-#endif
-#endif
+        changeTitleMode(TUTORIAL);
         break;
       default:
         break;
@@ -896,186 +838,20 @@ BOOL runSinglePlayerMenu(VOID)
 #endif
   {
     id = widgRunScreen(psWScreen);						// Run the current set of widgets 
-
-#ifdef _WIN32
-    /* GJ to TC - this call processes the CD change widget box */
-    if (!cdspan_ProcessCDChange(id))
-#endif
     {
       switch (id)
       {
         case FRONTEND_NEWGAME:
-#ifdef _WIN32		   // ffs
-          if (cdspan_CheckCDPresent(getCDForCampaign(1)))
             frontEndNewGame();
-          else
-          {
-            endSinglePlayerMenu();
-            showChangeCDBox(psWScreen, getCDForCampaign(1), frontEndNewGame, startSinglePlayerMenu);
-          }
-#else
-				StartWithGame = 1;
-#ifdef PSX_DIFFICULTY_MENU
-				StartMenuDepth = 1;
-				endSinglePlayerMenu();
-				startDifficultyMenu();
-#else
-				frontEndNewGame();
-				initLoadingScreen(TRUE,TRUE);
-#endif
-#endif
-
           break;
 
-#ifdef PSX
-#ifdef PSX_DIFFICULTY_MENU
-			case FRONTEND_NEWGAME_EASY:
-				setDifficultyLevel(DL_EASY);
-				frontEndNewGame();
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-				break;
-
-			case FRONTEND_NEWGAME_NORMAL:
-				setDifficultyLevel(DL_NORMAL);
-				frontEndNewGame();
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-				break;
-
-			case FRONTEND_NEWGAME_HARD:
-				setDifficultyLevel(DL_HARD);
-				frontEndNewGame();
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-				break;
-#endif
-			case FRONTEND_LOADCAM2:
-#ifdef PSX_DIFFICULTY_MENU
-				StartMenuDepth = 1;
-				StartWithGame = 2;
-				endSinglePlayerMenu();
-				startDifficultyMenu();
-#else
-				strcpy(pLevelName,"CAM_2A");
-				changeTitleMode(STARTGAME);
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-#endif
-				break;
-			
-			case FRONTEND_LOADCAM3:
-#ifdef PSX_DIFFICULTY_MENU
-				StartMenuDepth = 1;
-				StartWithGame = 3;
-				endSinglePlayerMenu();
-				startDifficultyMenu();
-#else
-				strcpy(pLevelName,"CAM_3A");
-				changeTitleMode(STARTGAME);
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-#endif
-				break;
-#endif
-
-        //#ifdef _WIN32		// ffs tc
         case FRONTEND_LOADGAME:
-#ifdef PSX
-				endSinglePlayerMenu();
-//				UnloadBackdrop();	// do it now cause the load game needs the primative buffer.
-				StopBackdropDisplay();
-				if(intDoLoadSave(FALSE) == LSRC_LOADGAME) {
-					// At this point the game being loaded is sitting in
-					// the primitive buffer waiting to be processed. Lets hope
-					// nothing overwrites it before it's used.
-					changeTitleMode(LOADSAVEGAME);
-
-#ifdef LOADINGBACKDROPS
-					{
-						UBYTE *Buffer;
-						
-						assert(GetSaveGameStart() != NULL);
-
-						Buffer = malloc(GetSaveGameSize());
-						// Store the save game data that's currently in the prim buffer.
-						memcpy(Buffer,GetSaveGameStart(),GetSaveGameSize());
-						// Backdrop code needs a contiguous primitave buffer.
-						ResetPrimBuffers();
-						// Add the loading screen.
-						AddLoadingBackdrop(TRUE);
-						// Re-allocate space in the prim buffer for the save game.
-						AllocInPrimBuffers(GetSaveGameSize());
-						// Restore the save game data that's into the prim buffer.
-						memcpy(GetSaveGameStart(),Buffer,GetSaveGameSize());
-						free(Buffer);
-					}
-#else
-					initLoadingScreen(TRUE,TRUE);//render active
-#endif
-				} else {
-//					LoadBackdrop("frontend.tim",FALSE);
-					StartBackdropDisplay();
-					startSinglePlayerMenu();
-				}
-#else
-          addLoadSave(LOAD_FRONTEND, "savegame\\", "gam",
-                      strresGetString(psStringRes, STR_MR_LOAD_GAME));	// change mode when loadsave returns
-#endif
+          addLoadSave(LOAD_FRONTEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME));	 
           break;
-          //#endif
 
-#ifdef PSX
-			case FRONTEND_QUIT:
-				if(StartMenuDepth == 0) {
-					changeTitleMode(TITLE);
-				} else {
-					StartMenuDepth = 0;
-					changeTitleMode(SINGLE);
-				}
-				break;
-#else
         case FRONTEND_QUIT:
           changeTitleMode(TITLE);
           break;
-#endif
-
-#if defined(PSX) && defined(COVERMOUNT)
-			case FRONTEND_TUTORIAL:
-				strcpy(pLevelName,TUTORIAL_LEVEL);
-				changeTitleMode(STARTGAME);
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-				break;
-
-			case FRONTEND_FASTPLAY:
-				strcpy(pLevelName,"FASTPLAY");
-				changeTitleMode(STARTGAME);
-#ifdef LOADINGBACKDROPS
-				AddLoadingBackdrop(TRUE);
-#else
-				initLoadingScreen(TRUE,TRUE);
-#endif
-				break;
-#endif
 
         default:
           break;
@@ -1910,11 +1686,6 @@ BOOL runGameOptionsMenu(VOID)
   return TRUE;
 }
 
-// ////////////////////////////////////////////////////////////////////////////
-// ////////////////////////////////////////////////////////////////////////////
-// ////////////////////////////////////////////////////////////////////////////
-// common widgets.
-
 VOID addBackdrop(VOID)
 {
   W_FORMINIT sFormInit;
@@ -1931,11 +1702,7 @@ VOID addBackdrop(VOID)
   widgAddForm(psWScreen, &sFormInit);
 }
 
-// ////////////////////////////////////////////////////////////////////////////
-
 VOID removeBackdrop(VOID) { widgDelete(psWScreen, FRONTEND_BACKDROP); }
-
-// ////////////////////////////////////////////////////////////////////////////
 
 VOID addBottomForm(VOID)
 {
@@ -2166,114 +1933,8 @@ VOID displayTitleBitmap(const struct _widget* psWidget, const UDWORD xOffset, co
 VOID displayLogo(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours)
 {
   UNUSEDPARAMETER(pColours);
-#ifdef _WIN32
   iV_DrawTransImage(FrontImages, IMAGE_FE_LOGO, xOffset + psWidget->x, yOffset + psWidget->y);
-#else
-	iV_SetOTIndex_PSX(OT2D_FARFORE);
-//	iV_DrawImage(FrontImages,IMAGE_FE_LEGAL1,xOffset+psWidget->x-68-32,yOffset+psWidget->y+64+12-6);
-//	iV_DrawImage(FrontImages,IMAGE_FE_LEGAL2,xOffset+psWidget->x+208+32,yOffset+psWidget->y+64+12-6);
-	iV_DrawImage(FrontImages,IMAGE_FE_LOGO,xOffset+psWidget->x,yOffset+psWidget->y);
-#endif
 }
-
-#ifdef PSX
-int HiQuadXY[]={
-	0,0,	320,0,		0,240,		320,240,
-};
-int HiQuadRGB[]={
-	0,0,0,	0,0,196,	0,0,196,	0,0,0,
-};
-int HiQuadDir[]={1,1,1,1};
-
-
-int GHiQuadXY[]={
-
-0,0,		320,0,		0,240,		320,240,
-};
-int GHiQuadRGB[]={
-0,0,0,	128,128,128,	128,128,128,	0,0,0,
-};
-int GHiQuadDir[]={1,1,1,1};
-
-
-void PulseValue(int *Value,int *Dir,int Min,int Max)
-{
-	if(*Dir > 0) {
-		if(*Value + *Dir > Max) {
-			*Dir = -*Dir;
-		}
-	} else if(*Dir < 0) {
-		if(*Value + *Dir < Min) {
-			*Dir = -*Dir;
-		}
-	}
-
-	*Value += *Dir;
-}
-
-void displayNormalPulseBox(SWORD x0,SWORD y0,SWORD x1,SWORD y1)
-{
-//	static int del = 0;
-//	static int ox=8,oy=8;
-
-//	iV_Box(	x0-ox,y0-oy, x1+ox,y1+oy, iV_PaletteNearestColour(0,0,255));
-//	iV_Box(	x0-ox-2,y0-oy-2, x1+ox+2,y1+oy+2, iV_PaletteNearestColour(0,0,128));
-
-	DrawBox(x0,y0,x1,y1,0,0,255);
-//	DrawBox(x0-2,y0-2,x1+2,y1+2,0,0,128);
-
-	PulseValue(&HiQuadRGB[2],&HiQuadDir[0],0,196);
-	PulseValue(&HiQuadRGB[5],&HiQuadDir[1],0,196);
-	PulseValue(&HiQuadRGB[8],&HiQuadDir[2],0,196);
-	PulseValue(&HiQuadRGB[11],&HiQuadDir[3],0,196);
-
-	HiQuadXY[0] = x0;	HiQuadXY[1] = y0;
-	HiQuadXY[2] = x1;	HiQuadXY[3] = y0;
-	HiQuadXY[4] = x0;	HiQuadXY[5] = y1;
-	HiQuadXY[6] = x1;	HiQuadXY[7] = y1;
-	DrawShadedQuad(HiQuadXY,HiQuadRGB);
-
-//	iV_Box(	x0,y0, x1,y1, iV_PaletteNearestColour(0,0,255));
-//	iV_Box(	x0-2,y0-2, x1+2,y1+2, iV_PaletteNearestColour(0,0,128));
-//	iV_Box(	x0,y0, x1,y1, iV_PaletteNearestColour(128,128,128));
-
-//	del--;
-//	if(del < 0) {
-//		del = 4;
-//		ox-=2;
-//		if(ox < 4) ox = 8;
-//		oy-=2;
-//		if(oy < 4) oy = 8;
-//	}
-}
-
-
-void displayHilightPulseBox(SWORD x0,SWORD y0,SWORD x1,SWORD y1)
-{
-	DrawBox(x0,y0,x1,y1,0,0,255);
-//	DrawBox(x0-2,y0-2,x1+2,y1+2,0,0,128);
-
-	PulseValue(&GHiQuadRGB[0],&GHiQuadDir[0],0,128);
-	PulseValue(&GHiQuadRGB[1],&GHiQuadDir[0],0,128);
-	PulseValue(&GHiQuadRGB[2],&GHiQuadDir[0],0,128);
-	PulseValue(&GHiQuadRGB[3],&GHiQuadDir[1],0,128);
-	PulseValue(&GHiQuadRGB[4],&GHiQuadDir[1],0,128);
-	PulseValue(&GHiQuadRGB[5],&GHiQuadDir[1],0,128);
-	PulseValue(&GHiQuadRGB[6],&GHiQuadDir[2],0,128);
-	PulseValue(&GHiQuadRGB[7],&GHiQuadDir[2],0,128);
-	PulseValue(&GHiQuadRGB[8],&GHiQuadDir[2],0,128);
-	PulseValue(&GHiQuadRGB[9],&GHiQuadDir[3],0,128);
-	PulseValue(&GHiQuadRGB[10],&GHiQuadDir[3],0,128);
-	PulseValue(&GHiQuadRGB[11],&GHiQuadDir[3],0,128);
-
-	GHiQuadXY[0] = x0;	GHiQuadXY[1] = y0;
-	GHiQuadXY[2] = x1;	GHiQuadXY[3] = y0;
-	GHiQuadXY[4] = x0;	GHiQuadXY[5] = y1;
-	GHiQuadXY[6] = x1;	GHiQuadXY[7] = y1;
-	DrawShadedQuad(GHiQuadXY,GHiQuadRGB);
-}
-
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // show a text option.

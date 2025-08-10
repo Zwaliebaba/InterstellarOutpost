@@ -29,14 +29,6 @@ typedef union
 
 extern void iV_Error(long n, char* msge, ...);
 
-// If its a final build we need to undefine iv_error so that it doesn't generate any code !
-#ifdef FINALBUILD
-
-#undef iV_Error
-#define iV_Error(fmt...) ;
-
-#endif
-
 //*************************************************************************
 
 /*

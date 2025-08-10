@@ -1,8 +1,8 @@
 #include "pch.h"
+#include "FrameResource.h"
 #include "bug.h"
 #include "d3drender.h"
 #include "dx6TexMan.h"
-#include "frame.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
 #include "pcx.h"
@@ -52,7 +52,6 @@ int pie_AddBMPtoTexPages(const iSprite* s, const char* filename, const int type,
   /* Have we used up too many? */
   if (_TEX_INDEX >= iV_TEX_MAX)
   {
-    iV_DEBUG1("tex[TexLoad] = too many texture pages '%s'\n", buffer);
     return -1;
   }
 
@@ -99,16 +98,10 @@ int iV_TexLoadNew(const char* path, char* filename, int type, const iBool palkee
   iSprite* s;
   TEXTUREPAGE* TextPage;		// pointer to the resource texture page structure   ... palette stuff is BACK !!!!!
 
-  // If we are in the BSP or PIEBIN tool, then just added it into the array and exit
-#ifdef PIETOOL
-	return pie_AddBMPtoTexPages(NULL, filename, type, bColourKeyed, TRUE);
-#endif
-
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
     Fatal("Texture not in resources; %s.\n", filename);
-    return (iV_TexLoad(path, filename, type, palkeep, bColourKeyed));
   }
 
   /* Ensure upper case for tex file names */
@@ -254,60 +247,6 @@ int iV_TexLoad(const char* path, const char* filename, int type, iBool palkeep, 
 #endif
   return -1;
 }
-
-// Routine to generate TEXpages 
-//
-// Called from the resource loading stuff
-//
-//  currently only for PSX but would make sense for the PC (?)
-//
-BOOL GenerateTEXPAGE(char* Filename, RECT* VramArea, UDWORD Mode, UWORD Clut)
-{
-#ifdef PSX
-		int i;
-		UWORD TPage;
-
-		i=_TEX_INDEX;
-
-		/* Have we used up too many? */
-		if (++_TEX_INDEX > iV_TEX_MAX) 
-		{
-			iV_DEBUG0("Resource TexPageLoad ... too many texture pages\n");
-			return FALSE;
-		}
-
-		/* Store away all the info */
-	 	TPage = GetTPage(Mode,0,VramArea->x,VramArea->y);
-		memcpy(&_TEX_PAGE[i].tex.VRAMpos,VramArea,sizeof(RECT));
-		_TEX_PAGE[i].tex.num	= GetTextureNumber(Filename);		// base on the name e.g.     Page-16-  will return 16
-		_TEX_PAGE[i].tex.tpage = TPage;
-		_TEX_PAGE[i].tex.clut = Clut;		// Not really used ...
-#endif
-  return (TRUE);
-}
-
-#ifdef PSX
-// Scan through the loaded tex pages to see if this one is loaded. Returns TRUE and TexPage points to the loaded entry
-BOOL FindTextureNumber(UDWORD TexNum,int* TexPage)
-{
-	int i;
-
-	i = 0;
-
-	while (i < _TEX_INDEX) 
-	{
-		if(_TEX_PAGE[i].tex.num==TexNum)
-		{
-			*TexPage=i;
-//			*TexPage=&_TEX_PAGE[i];
-			return TRUE;
-		}
-		i++;
-	}
-	return FALSE;	
-}
-
-#endif
 
 SBYTE GetTextureNumber(const char* Name)
 {

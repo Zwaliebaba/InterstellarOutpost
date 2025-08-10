@@ -110,7 +110,7 @@ extern BOOL gameLoad(UBYTE* pFileData, UDWORD filesize);
 extern BOOL saveGame(STRING* aFileName, SDWORD saveType);
 
 // Get the campaign number for loadGameInit game
-extern UDWORD getCampaign(STRING* pGameToLoad, BOOL* bSkipCDCheck);
+extern UDWORD getCampaign(STRING* pGameToLoad);
 
 /*calls windows find file tree*/
 extern BOOL getSaveGameName(STRING* pName);

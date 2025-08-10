@@ -28,8 +28,6 @@
 #include "atmos.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "cdaudio.h"
-#include "cdspan.h"
 #include "component.h"
 #include "console.h"
 #include "display.h"
@@ -2707,10 +2705,6 @@ BOOL scrPlayBackgroundAudio(void)
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &iVol))
     return FALSE;
 
-#ifdef _WIN32
-  cdspan_PlayInGameAudio(pText, iVol);
-#endif
-
   return TRUE;
 }
 
@@ -2722,42 +2716,24 @@ BOOL scrPlayCDAudio(void)
 
   if (!stackPopParams(1, VAL_INT, &iTrack))
     return FALSE;
-
-#ifdef _WIN32
-
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_PlayTrack(iTrack);
-#endif
-#endif	// Playstation CD audio no hardcoded.
   return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
 BOOL scrStopCDAudio(void)
 {
-#ifdef _WIN32
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Stop();
-#endif
-#endif	// Playstation CD audio no hardcoded.
   return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
 BOOL scrPauseCDAudio(void)
 {
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Pause();
-#endif
   return TRUE;
 }
 
 // -----------------------------------------------------------------------------------------
 BOOL scrResumeCDAudio(void)
 {
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Resume();
-#endif
   return TRUE;
 }
 
@@ -2975,13 +2951,6 @@ BOOL scrStartMission(void)
     Fatal("Invalid Mission Type");
     return FALSE;
   }
-
-  // check the last mission got finished
-  /*if (mission.type != MISSION_NONE)
-  {
-    DebugTrace(("scrStartMission: old mission incomplete\n   ending mission with success");
-    endMission(TRUE);
-  }*/
 
   // tell the loop that a new level has to be loaded up - not yet!
   //loopNewLevel = TRUE;

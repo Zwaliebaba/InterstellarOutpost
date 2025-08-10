@@ -32,6 +32,7 @@
 #include "Mission.h"
 #include "Move.h"
 #include "Objects.h"
+#include "PieClip.h"
 #include "Projectile.h"
 #include "Radar.h"
 #include "RayCast.h"
@@ -50,7 +51,6 @@
 #include "astar.h"
 #include "audio.h"
 #include "bucket3d.h"
-#include "cdaudio.h"
 #include "component.h"
 #include "config.h"
 #include "csnap.h"
@@ -68,7 +68,6 @@
 #include "objmem.h"
 #include "pieMode.h"
 #include "pieState.h"
-#include "piedef.h"
 #include "power.h"
 #include "rendmode.h"
 #include "resource.h"
@@ -750,7 +749,6 @@ BOOL systemInitialize(void)
     Fatal("Couldn't initialise audio system: continuing without audio\n");
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Open();
   mixer_Open();
 #endif
 
@@ -815,8 +813,6 @@ BOOL systemShutdown(void)
 #endif
 
 #if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Stop();
-  cdAudio_Close();
   mixer_Close();
 #endif
 
@@ -935,9 +931,6 @@ BOOL frontendInitialize(char* ResourceFile)
 
   gameTimeInit();
 
-  // hit me with some funky beats....
-  cdAudio_PlayTrack(2);	// track 2 = f.e. music,
-
   return TRUE;
 }
 
@@ -965,7 +958,6 @@ BOOL frontendShutdown(void)
   scrShutDown();
 
   //do this before shutting down the iV library
-  //	D3DFreeTexturePages();
   resReleaseAllData();
 
   if (!objShutdown())
@@ -1224,10 +1216,6 @@ BOOL stageTwoInitialize(void)
 BOOL stageTwoShutDown(void)
 {
   DebugTrace("stageTwoShutDown\n");
-
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Stop();
-#endif
 
   freeAllStructs();
   freeAllDroids();
@@ -1517,16 +1505,6 @@ BOOL saveGameReset(void)
 {
   //#ifdef MISSION_S
   DebugTrace("saveGameReset\n");
-
-#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Stop();
-#endif
-
-  /* in stageThreeSgutDown now
-  if (!missionShutDown())
-  {
-    return FALSE;
-  }*/
 
   freeAllStructs();
   freeAllDroids();

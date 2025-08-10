@@ -180,9 +180,6 @@
     <ClCompile Include="Tex.c">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="texd3d.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="TextDraw.c">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -433,9 +430,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="tex.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="texd3d.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="TextDraw.h">

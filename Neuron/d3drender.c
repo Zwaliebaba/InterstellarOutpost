@@ -1,14 +1,10 @@
 #include "pch.h"
-#include "pieClip.h"
-#include "piePalette.h"
-#include "pieState.h"
 #include "d3drender.h"
 #include "Dderror.h"
 #include "Screen.h"
 #include "dx6TexMan.h"
-#include "texd3d.h"
-
-#ifndef PIEPSX		// was #ifdef _WIN32
+#include "pieClip.h"
+#include "pieState.h"
 
 /* Defines */
 //set hardware clipping control
@@ -25,14 +21,6 @@
 #define	MAXTEXTUREFORMATS		50
 
 #define	TEXEL_OFFSET_256		(1.0f/512.0f)
-
-enum
-{
-  UNKNOWN_ID,
-  RIVA_128,
-  RIVA_TNT,
-  PERMEDIA2
-};
 
 /* Macros */
 
@@ -107,11 +95,8 @@ typedef struct DISP3DGLOBALS
   BOOL bZBufferInVideo;	/* Z-buf in video mem?     */
   BOOL bIsPrimary;			/* primary DD dev?         */
 
-  //	BOOL					bZBufferOn;			/* Z buffer is on          */
-  //	BOOL					bZBufferCompareOn;	/* Z buffer compare is on  */
   BOOL bPerspCorrect;		/* persp correction is on  */
   D3DSHADEMODE ShadeMode;			/* flat, gouraud, phong?   */
-  //	D3DTEXTUREFILTER		TextureFilter;		/* bi/linear text filter   */
   D3DTEXTUREBLEND TextureBlend;		/* use shade/copy mode?    */
   BOOL bSubPixel;			/* sub pixel correction    */
   BOOL bLastPixel;			/* last pixel rendering    */
@@ -126,12 +111,9 @@ typedef struct DISP3DGLOBALS
   D3DVALUE FogEnd;				/* ending depth            */
 } DISP3DGLOBALS;
 
-extern iColour _PALETTES[PALETTE_MAX][256];
-
 /* local funcs */
 
 static BOOL rend_InitD3D(void);
-static void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage);
 static BOOL CreateDevice(int iDriver);
 static BOOL CreateViewport(DWORD dwWidth, DWORD dwHeight);
 static BOOL SetRenderState(void);
@@ -142,10 +124,8 @@ static void D3DSetCulling(BOOL bCullingOn);
 
 static D3DINFO g_sD3Dinfo;
 static DISP3DGLOBALS g_sD3DGlob;
-static void* g_pCurTexture = NULL;
 static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 static float g_fTextureOffset = 0.0f;
-static SDWORD g_iCardID = UNKNOWN_ID;
 static BOOL g_bTexelOffsetOn;
 
 BOOL InitD3D(const D3DINFO* psD3Dinfo)
@@ -155,25 +135,6 @@ BOOL InitD3D(const D3DINFO* psD3Dinfo)
 
   return rend_InitD3D();
 }
-
-#if 0
-void
-D3DFreeTexturePages( void )
-{
-	DWORD	i;
-
-	/* free D3D texture pages */
-	for ( i=0; i<iV_TEX_MAX; i++ )
-	{
-		if ( _TEX_PAGE[i].tex.pTex != NULL )
-		{
-			D3DFreeTexturePage( _TEX_PAGE[i].tex.pTex );
-			free( _TEX_PAGE[i].tex.pTex );
-			_TEX_PAGE[i].tex.pTex = NULL;
-		}
-	}
-}
-#endif
 
 void ShutDownD3D(void)
 {
@@ -273,8 +234,6 @@ void D3DDrawPoly(const int nVerts, D3DTLVERTEX* psVert)
 
 void D3D_PIEPolygon(const SDWORD numVerts, const PIEVERTEX* pVrts)
 {
-  SDWORD iFlags = 0;
-
   for (SDWORD i = 0; i < numVerts; i++)
   {
     d3dVrts[i].sx = (float)pVrts[i].sx;
@@ -371,74 +330,6 @@ exit_with_error:
 
 void D3DSetTexelOffsetState(const BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
 
-SDWORD D3DCheckCard(void)
-{
-  LPDIRECTDRAW4 psDD = screenGetDDObject();
-  DDDEVICEIDENTIFIER did;
-
-  HRESULT hRes = psDD->lpVtbl->GetDeviceIdentifier(psDD, &did, 0);
-  if (hRes != DD_OK)
-  {
-    DebugTrace(("D3DCheckCard: couldn't get card ID\n"));
-    return UNKNOWN_ID;
-  }
-
-  switch (did.dwVendorId)
-  {
-    case 0x12d2:
-      if (did.dwDeviceId == 0x18 || did.dwDeviceId == 0x19)
-        return RIVA_128;
-      break;
-
-    case 0x10DE:
-      if (did.dwDeviceId == 0x20 || did.dwDeviceId == 0x28 || did.dwDeviceId == 0x2C)
-        return RIVA_TNT;
-      break;
-
-    case 0x3D3D:
-      if (did.dwDeviceId == 0x0007 || did.dwDeviceId == 0x0009)
-        return PERMEDIA2;
-      break;
-
-    case 0x104C:
-      if (did.dwDeviceId == 0x3D07)
-        return PERMEDIA2;
-      break;
-  }
-
-  return UNKNOWN_ID;
-}
-
-void D3DSetCardSpecificParams(void)
-{
-  g_iCardID = D3DCheckCard();
-
-  switch (g_iCardID)
-  {
-    case RIVA_128:
-      DebugTrace(("Nvidia Riva 128 detected\n"));
-      g_sD3Dinfo.bAlphaKey = TRUE;
-      if (g_bTexelOffsetOn)
-        g_fTextureOffset = TEXEL_OFFSET_256;
-      break;
-
-    case RIVA_TNT:
-      DebugTrace(("Nvidia Riva TNT detected\n"));
-      g_sD3Dinfo.bAlphaKey = TRUE;
-      if (g_bTexelOffsetOn)
-        g_fTextureOffset = TEXEL_OFFSET_256;
-      break;
-
-    case PERMEDIA2:
-      DebugTrace(("3DLabs Permedia 2 detected\n"));
-      pie_SetFogCap(FOG_CAP_GREY);
-      break;
-
-    case UNKNOWN_ID:
-      break;
-  }
-}
-
 void D3DValidateDevice(void)
 {
   DWORD dwPasses;
@@ -446,12 +337,12 @@ void D3DValidateDevice(void)
   D3DSetTranslucencyMode(TRANS_ALPHA);
   HRESULT hRes = g_sD3DGlob.psD3DDevice3->lpVtbl->ValidateDevice(g_sD3DGlob.psD3DDevice3, &dwPasses);
   if (hRes != D3D_OK)
-    DebugTrace(("D3DValidateDevice: can't do trans_alpha: D3D reported %s\n", DDErrorToString(hRes)));
+    DebugTrace("D3DValidateDevice: can't do trans_alpha: D3D reported %s\n", DDErrorToString(hRes));
 
   D3DSetTranslucencyMode(TRANS_ADDITIVE);
   hRes = g_sD3DGlob.psD3DDevice3->lpVtbl->ValidateDevice(g_sD3DGlob.psD3DDevice3, &dwPasses);
   if (hRes != D3D_OK)
-    DebugTrace(("D3DValidateDevice: can't do trans_additive: D3D reported %s\n", DDErrorToString(hRes)));
+    DebugTrace("D3DValidateDevice: can't do trans_additive: D3D reported %s\n", DDErrorToString(hRes));
 }
 
 void D3DSetTranslucencyMode(const TRANSLUCENCY_MODE transMode)
@@ -726,53 +617,6 @@ BOOL SetRenderState(void)
 exit_with_error:
 
   Fatal("Error in SetRenderState.\n%s", DDErrorToString(hResult));
-
-  return FALSE;
-}
-
-#if 0
-void
-RestoreAllD3DTextures( void )
-{
-	int				i;
-	TEXPAGE_D3D		*psTexPage;
-	LPDDPIXELFORMAT	psCurTexSurfDesc;
-
-	psCurTexSurfDesc =
-		&g_sD3DGlob.TextureFormat[g_sD3DGlob.uwCurrTextureFormat].ddsd;
-
-	/* free and reload D3D texture pages */
-	for ( i=0; i<iV_TEX_MAX; i++ )
-	{
-		/* reload D3D texture if ivis texture loaded */
-		if ( _TEX_PAGE[i].tex.width > 0 )
-		{
-			psTexPage = _TEX_PAGE[i].tex.pTex;
-
-			if ( psTexPage != NULL )
-			{
-				D3DFreeTexturePage( psTexPage );
-			}
-
-			D3DGetD3DTexturePage( &_TEX_PAGE[i].tex,
-								  _TEX_PAGE[i].tex.pPal );
-		}
-	}
-}
-#endif
-
-void D3DFreeTexturePage(TEXPAGE_D3D* psTexPage)
-{
-  if (psTexPage != NULL)
-  {
-    /* release surface created by surfCreate in framework's surface.c */
-    //		surfRelease( psTexPage->psSurface );//surfaces not stored
-    RELEASE(psTexPage->psSurface);
-
-    RELEASE(psTexPage->psPalette);
-    RELEASE(psTexPage->psTexture);
-    RELEASE(psTexPage->psMaterial);
-  }
 }
 
 /*
@@ -1375,9 +1219,7 @@ BOOL rend_InitD3D(void)
 
   /* check blending modes */
   D3DValidateDevice();
-  D3DSetCardSpecificParams();
   D3DGetCaps();
-  //	D3DEnableFog( 0x00B08f5f );
 
   /* init texture manager */
   dtm_Initialize();
@@ -1424,5 +1266,3 @@ void D3DTestCooperativeLevel(const BOOL bGotFocus)
     bReInit = FALSE;
   }
 }
-
-#endif		// #ifndef PIEPSX - at the top of the file - FFS JS/TC - GJ

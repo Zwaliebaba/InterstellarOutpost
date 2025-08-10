@@ -2,21 +2,17 @@
 #include "seqDisp.h"
 #include "Deliverance.h"
 #include "HCI.h"
+#include "PieClip.h"
 #include "Screen.h"
 #include "TextDraw.h"
 #include "WarzoneConfig.h"
 #include "Wrappers.h"
 #include "audio.h"
-#include "cdAudio.h"
 #include "design.h"
 #include "loop.h"
 #include "mission.h"
-#include "multiplay.h"
 #include "pieFunc.h"
 #include "piePalette.h"
-#include "pieState.h"
-#include "piedef.h"
-#include "rendMode.h"
 #include "script.h"
 #include "scriptTabs.h"
 #include "sequence.h"
@@ -63,7 +59,6 @@ BOOL bSeqPlaying = FALSE;
 BOOL bAudioPlaying = FALSE;
 BOOL bHoldSeqForAudio = FALSE;
 BOOL bSeq8Bit = TRUE;
-BOOL bCDPath = FALSE;
 BOOL bHardPath = FALSE;
 BOOL bSeqSubtitles = TRUE;
 char aCDPath[MAX_STR_LENGTH];
@@ -84,7 +79,6 @@ static SDWORD currentPlaySeq = -1;
 static SDWORD frameDuration = 40;
 
 static BOOL g_bResumeInGame = FALSE;
-static CD_INDEX g_CDrequired = DISC_EITHER;
 
 static int videoFrameTime = 0;
 static SDWORD frame = 0;
@@ -118,30 +112,13 @@ BOOL seq_RenderVideoToBuffer(const iSurface* pSurface, const char* sequenceName,
   if (!bSeqPlaying)
   {
     //set a valid video path if there is one
-    if (!bCDPath && !bHardPath)
+    if (!bHardPath)
       seq_SetVideoPath();
 
     if (bHardPath)//use this first
     {
       ASSERT_TEXT(strlen(sequenceName) + strlen(aHardPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
       strcpy(aVideoName, aHardPath);
-      strcat(aVideoName, sequenceName);
-
-      // check it exists. If not then try CD.
-      FILE* pFileHandle = fopen(aVideoName, "rb");
-      if (pFileHandle == NULL && bCDPath)
-      {
-        ASSERT_TEXT(strlen(sequenceName) + strlen(aCDPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
-        strcpy(aVideoName, aCDPath);
-        strcat(aVideoName, sequenceName);
-      }
-      else
-        fclose(pFileHandle);
-    }
-    else if (bCDPath)
-    {
-      ASSERT_TEXT(strlen(sequenceName) + strlen(aCDPath)<MAX_STR_LENGTH, "sequence path+name greater than max string");
-      strcpy(aVideoName, aCDPath);
       strcat(aVideoName, sequenceName);
     }
     else
@@ -296,21 +273,8 @@ BOOL seq_SetupVideoBuffers(void)
 
 void seq_SetVideoPath(void)
 {
-  char aCDDrive[256] = "";
   WIN32_FIND_DATA findData;
-  /* set up the CD path */
-  if (!bCDPath)
-  {
-    if (cdspan_GetCDLetter(aCDDrive, g_CDrequired) == TRUE)
-    {
-      if (strlen(aCDDrive) <= MAX_STR_LENGTH - 20)//leave enough space to add "\\warzone\\sequences\\"
-      {
-        strcpy(aCDPath, aCDDrive);
-        strcat(aCDPath, "warzone\\sequences\\");
-        bCDPath = TRUE;
-      }
-    }
-  }
+
   /* now set up the hard disc path */
   if (!bHardPath)
   {
@@ -355,7 +319,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   }
 
   //set a valid video path if there is one
-  if (!bCDPath && !bHardPath)
+  if (!bHardPath)
     seq_SetVideoPath();
 
   if (bHardPath) //use this first
@@ -381,7 +345,6 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   //start video mode
   if (loop_GetVideoMode() == 0)
   {
-    cdAudio_Pause();
     loop_SetVideoPlaybackMode();
     iV_SetFont(WFont);
     iV_SetTextColour(-1);
@@ -854,52 +817,12 @@ void seqDispCDOK(void)
   }
 }
 
-void seqDispCDCancel(void) {}
-
 /*returns the next sequence in the list to play*/
 void seq_StartNextFullScreenVideo(void)
 {
-  if (bMultiPlayer)
-  {
-    seqDispCDOK();
-    return;
-  }
-
-  /* check correct CD in drive */
-  g_CDrequired = getCDForCampaign(getCampaignNumber());
-  if (cdspan_CheckCDPresent(g_CDrequired))
-    seqDispCDOK();
-  else
-  {
-    /* check backdrop already up */
-    if (screen_GetBackDrop() == NULL)
-      bBackDropWasAlreadyUp = FALSE;
-    else
-      bBackDropWasAlreadyUp = TRUE;
-    intResetScreen(TRUE);
-    forceHidePowerBar();
-    intRemoveReticule();
-    setDesignPauseState();
-    if (!bMultiPlayer)
-      addCDChangeInterface(g_CDrequired, seqDispCDOK, seqDispCDCancel);
-    g_bResumeInGame = TRUE;
-  }
+  seqDispCDOK();
 }
 
 void seq_SetSubtitles(const BOOL bNewState) { bSeqSubtitles = bNewState; }
 
 BOOL seq_GetSubtitles(void) { return bSeqSubtitles; }
-
-/*play a video now and clear all other videos, front end use only*/
-/*
-BOOL seq_PlayVideo(char* pSeq, char* pAudio)
-{
-	seq_ClearSeqList();//other wise me might trigger these videos when we finish
-	seq_StartFullScreenVideo(pSeq, pAudio);
-	while (loop_GetVideoStatus())
-	{
-		videoLoop();
-	}
-	return TRUE;
-}
-*/

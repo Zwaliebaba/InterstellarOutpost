@@ -10,8 +10,6 @@
     <ClCompile Include="aud.c" />
     <ClCompile Include="audio_id.c" />
     <ClCompile Include="bucket3d.c" />
-    <ClCompile Include="cdaudio.c" />
-    <ClCompile Include="CDSpan.c" />
     <ClCompile Include="Cheat.c" />
     <ClCompile Include="clParse.c" />
     <ClCompile Include="Cluster.c" />
@@ -204,8 +202,6 @@
     <ClInclude Include="BuildPos.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletDef.h" />
-    <ClInclude Include="cdaudio.h" />
-    <ClInclude Include="CDSpan.h" />
     <ClInclude Include="Cheat.h" />
     <ClInclude Include="clParse.h" />
     <ClInclude Include="Cluster.h" />

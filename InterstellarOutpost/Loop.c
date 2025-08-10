@@ -34,7 +34,6 @@
 #include "WarCam.h"
 #include "animobj.h"
 #include "audio.h"
-#include "cdAudio.h"
 #include "cmdDroid.h"
 #include "drive.h"
 #include "feature.h"
@@ -50,13 +49,11 @@
 #include "pieBlitFunc.h"
 #include "pieMode.h"
 #include "piePalette.h"
-#include "pieState.h" //ivis render code
+#include "pieState.h" 
 #include "projectile.h"
 #include "text.h"
 #include "widget.h"
 #include "wrappers.h"
-
-#define MISSION_COMPLETE_DELAY	4000
 
 /*
  * Global variables
@@ -76,7 +73,7 @@ static SDWORD clearCount = 0;
 static BOOL bSoftVideoPalette = FALSE;
 
 //holds which pause is valid at any one time
-typedef struct _pause_state
+typedef struct PAUSE_STATE
 {
   unsigned gameUpdatePause : 1;
   unsigned audioPause      : 1;
@@ -783,7 +780,7 @@ void loop_ClearVideoPlaybackMode(void)
   //	pie_SetFogStatus(TRUE);
   if (!pie_Hardware())
     screenToggleVideoPlaybackMode();
-  cdAudio_Resume();
+
   ASSERT_TEXT(videoMode == 0, "loop_ClearVideoPlaybackMode: out of sync.");
 }
 

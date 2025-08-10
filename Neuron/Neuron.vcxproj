@@ -92,7 +92,6 @@
     <ClCompile Include="StrRes_y.c" />
     <ClCompile Include="Surface.c" />
     <ClCompile Include="Tex.c" />
-    <ClCompile Include="texd3d.c" />
     <ClCompile Include="TextDraw.c" />
     <ClCompile Include="Tip.c" />
     <ClCompile Include="track.c" />
@@ -186,7 +185,6 @@
     <ClInclude Include="StrRes_y.h" />
     <ClInclude Include="Surface.h" />
     <ClInclude Include="tex.h" />
-    <ClInclude Include="texd3d.h" />
     <ClInclude Include="TextDraw.h" />
     <ClInclude Include="Tip.h" />
     <ClInclude Include="track.h" />

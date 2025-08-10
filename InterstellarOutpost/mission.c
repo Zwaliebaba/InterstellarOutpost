@@ -34,12 +34,9 @@
 #include "resource.h"		// for mousecursors
 #include "stdio.h"
 #include "text.h"
-#ifdef _WIN32
 #include "environ.h"
 #include "multiplay.h"
 #include "pieBlitFunc.h"
-#include "rendmode.h"		// for downloadbuffer
-#endif
 #include "BitImage.h"
 #include "Cluster.h"
 #include "Gateway.h"
@@ -48,6 +45,7 @@
 #include "Loop.h"
 #include "MapGrid.h"
 #include "Move.h"
+#include "PieClip.h"
 #include "Scores.h"
 #include "Selection.h"
 #include "Stats.h"
@@ -58,40 +56,17 @@
 #include "objmem.h"
 #include "visibility.h"
 
-#ifdef _WIN32
-#include "cdaudio.h"
-#include "cdspan.h"
-#endif
-//#include "texture.h"	   // ffs 
-#ifdef _WIN32
-#endif
-
 extern CURSORSNAP InterfaceSnap;
-//DEFINES**************
-//#define		IDTIMER_FORM			11000		// has to be in the header..boohoo
-//#define		IDTIMER_DISPLAY			11001
-//#define		IDMISSIONRES_FORM		11002		// has to be in the header..boohoo
 
 #define		IDMISSIONRES_TXT		11004
 #define     IDMISSIONRES_LOAD		11005
-//#define     IDMISSIONRES_SAVE		11006
-//#define     IDMISSIONRES_QUIT		11007			//has to be in the header. bummer.
 #define     IDMISSIONRES_CONTINUE	11008
-
-//#define		IDTRANSTIMER_FORM		11009		//form for transporter timer
-//#define		IDTRANTIMER_DISPLAY		11010		//timer display for transporter timer
-//#define		IDTRANTIMER_BUTTON		11012		//transporter button on timer display
 
 #define		IDMISSIONRES_BACKFORM	11013
 #define		IDMISSIONRES_TITLE		11014
 
 /*mission timer position*/
-#ifdef _WIN32
-
 #define		TIMER_X					(568 + E_W)
-//#define		TIMER_Y					22
-//#define		TIMER_WIDTH				38
-//#define		TIMER_HEIGHT			20
 #define		TIMER_LABELX			15
 #define		TIMER_LABELY			0
 /*Transporter Timer form position */
@@ -100,34 +75,10 @@ extern CURSORSNAP InterfaceSnap;
 #define		TRAN_FORM_WIDTH			75
 #define		TRAN_FORM_HEIGHT		25
 
-#else
-// Mission timer.
-#define		TIMER_X					(320+32)
-#define		TIMER_Y					(20+32)
-#define		TIMER_WIDTH				56
-#define		TIMER_HEIGHT			20
-#define		TIMER_LABELX			15
-#define		TIMER_LABELY			0
-// Transporter loading.
-#define		TRAN_FORM_X				(320-64)
-#define		TRAN_FORM_Y				(20+32)
-#define		TRAN_FORM_WIDTH			84
-#define		TRAN_FORM_HEIGHT		25
-
-#endif
-
 /*Transporter Timer position */
 #define		TRAN_TIMER_X			4
 #define		TRAN_TIMER_Y			TIMER_LABELY
 #define		TRAN_TIMER_WIDTH		25
-//#define		TRAN_TIMER_HEIGHT		TRAN_FORM_HEIGHT
-/*Transporter Timer button position */
-//#define		TRAN_BUTTON_X			(TRAN_TIMER_X + TRAN_TIMER_WIDTH + TRAN_TIMER_X)
-//#define		TRAN_BUTTON_Y			TRAN_TIMER_Y
-//#define		TRAN_BUTTON_WIDTH		20
-//#define		TRAN_BUTTON_HEIGHT		20
-
-#ifdef _WIN32
 
 #define		MISSION_1_X				5						// pos of text options in box.
 #define		MISSION_1_Y				15
@@ -138,24 +89,6 @@ extern CURSORSNAP InterfaceSnap;
 
 #define		MISSION_TEXT_W			MISSIONRES_W-10
 #define		MISSION_TEXT_H			16
-
-#else	// PSX version
-
-#define		MISSION_1_X				5						// pos of text options in box.
-#define		MISSION_1_Y				(15+8)
-#ifdef COVERMOUNT
- #define		MISSION_2_X				5
- #define		MISSION_2_Y				(MISSION_1_Y+16)
-#else
- #define		MISSION_2_X				5
- #define		MISSION_2_Y				(MISSION_1_Y+48)
-#endif
-#define		MISSION_3_X				5
-#define		MISSION_3_Y				(MISSION_1_Y+48*2)
-#define		MISSION_TEXT_W			MISSIONRES_W-10
-#define		MISSION_TEXT_H			16
-
-#endif
 
 //these are used for mission countdown
 #ifdef _WIN32
@@ -1748,44 +1681,6 @@ void swapMissionPointers(void)
     apsFlagPosLists[inc] = mission.apsFlagPosLists[inc];
     mission.apsFlagPosLists[inc] = (FLAG_POSITION*)pVoid;
   }
-
-  /*
-    for (inc = 0; inc < MAX_PLAYERS; inc++)
-    {
-      udwTemp = iTranspEntryTileX[inc];
-      iTranspEntryTileX[inc] = mission.iTranspEntryTileX[inc];
-      mission.iTranspEntryTileX[inc] = udwTemp;
-      udwTemp = iTranspEntryTileY[inc];
-      iTranspEntryTileY[inc] = mission.iTranspEntryTileY[inc];
-      mission.iTranspEntryTileY[inc] = udwTemp;
-      udwTemp = iTranspExitTileX[inc];
-      iTranspExitTileX[inc] = mission.iTranspExitTileX[inc];
-      mission.iTranspExitTileX[inc] = udwTemp;
-      udwTemp = iTranspExitTileY[inc];
-      iTranspExitTileY[inc] = mission.iTranspExitTileY[inc];
-      mission.iTranspExitTileY[inc] = udwTemp;
-    }
-  */
-  // NOTE: none of the gateway pointers are swapped at the moment
-  // which isn't a problem for the current usage - might need to be
-  // added later
-  /* stuff to add
-    UDWORD				type;							//defines which start and end functions to use - see levels_type in levels.h
-    //struct _proximity_display	*apsProxDisp[MAX_PLAYERS];
-    FLAG_POSITION				*apsFlagPosLists[MAX_PLAYERS];
-    PLAYER_POWER				asPower[MAX_PLAYERS];
-  
-  //stuff for save game
-    UDWORD				startTime;			//time the mission started
-    SDWORD				time;				//how long the mission can last
-                        // < 0 = no limit
-    SDWORD				ETA;				//time taken for reinforcements to arrive
-                        // < 0 = none allowed
-      UWORD               homeLZ_X;           //selectedPlayer's LZ x and y
-      UWORD               homeLZ_Y;
-    SDWORD				playerX;			//original view position
-    SDWORD				playerY;
-  */
 }
 
 void endMission(void)
@@ -1808,9 +1703,6 @@ void endMission(void)
       /*
         This is called at the end of every campaign mission
       */
-#ifdef PSX
-			SetScrollLimitsTilesVisible();
-#endif
       break;
     }
     case LDS_MKEEP:
@@ -3109,8 +3001,6 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-  // add some funky beats
-  cdAudio_PlayTrack(2);	// 2= frontend music.
   pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
 
   sFormInit.formID = 0;
@@ -3325,14 +3215,6 @@ void intRemoveMissionResultNoAnim(void)
   widgDelete(psWScreen, IDMISSIONRES_FORM);
   widgDelete(psWScreen, IDMISSIONRES_BACKFORM);
 
-#ifdef _WIN32
-  cdAudio_Stop();
-#else
-	StopBackdropDisplay();
-	UnloadBackdrop();
-	DebugTrace("Backdrop released\n");
-#endif
-
   MissionResUp = FALSE;
   ClosingMissionRes = FALSE;
   intMode = INT_NORMAL;
@@ -3340,19 +3222,9 @@ void intRemoveMissionResultNoAnim(void)
   //reset the pauses
   resetMissionPauseState();
 
-#ifdef PSX
-	CancelInterfaceSnap();
-	if(GetControllerType(0) == CON_MOUSE) {
-		intAddReticule();
-	}
-#else
   // add back the reticule and power bar.
   intAddReticule();
-#endif
   intShowPowerBar();
-
-  //	EnableMouseDraw(TRUE);
-  //	MouseMovement(TRUE);
 }
 
 void intRunMissionResult()
@@ -3448,103 +3320,48 @@ void missionContineButtonPressed(void)
 void intProcessMissionResult(const UDWORD id)
 {
   W_BUTINIT sButInit;
-#ifdef _WIN32
-  CD_INDEX CDrequired;
-#endif
 
-#ifdef _WIN32
-  /* GJ to TC - this call processes the CD change widget box */
-  if (!cdspan_ProcessCDChange(id))
-#endif
+  switch (id)
   {
-    switch (id)
-    {
-#ifdef _WIN32
-      case IDMISSIONRES_LOAD:
-        // throw up some filerequester
-        addLoadSave(LOAD_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME)/*"Load Game"*/);
-        break;
-      case IDMISSIONRES_SAVE:
-        addLoadSave(SAVE_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME)/*"Save Game"*/);
+    case IDMISSIONRES_LOAD:
+      // throw up some filerequester
+      addLoadSave(LOAD_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_LOAD_GAME)/*"Load Game"*/);
+      break;
+    case IDMISSIONRES_SAVE:
+      addLoadSave(SAVE_MISSIONEND, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME)/*"Save Game"*/);
 
-        if (widgGetFromID(psWScreen, IDMISSIONRES_QUIT) == NULL)
-        {
-          //Add Quit Button now save has been pressed
-          memset(&sButInit, 0, sizeof(W_BUTINIT));
-          sButInit.formID = IDMISSIONRES_FORM;
-          sButInit.style = WBUT_PLAIN | WBUT_TXTCENTRE;
-          sButInit.width = MISSION_TEXT_W;
-          sButInit.height = MISSION_TEXT_H;
-          sButInit.FontID = WFont;
-          sButInit.pTip = NULL;
-          sButInit.pDisplay = displayTextOption;
-          sButInit.id = IDMISSIONRES_QUIT;
-          sButInit.x = MISSION_3_X;
-          sButInit.y = MISSION_3_Y;
-          sButInit.pText = strresGetString(psStringRes, STR_MR_QUIT_TO_MAIN);
-          widgAddButton(psWScreen, &sButInit);
-        }
-        break;
-#else
-//	case IDMISSIONRES_LOAD:
-//		// throw up some filerequester
-//		addLoadSave(TRUE,"savegame\\","gam",strresGetString(psStringRes,STR_MR_LOAD_GAME)/*"Load Game"*/);
-//		break;
-	case IDMISSIONRES_SAVE:
-#if(1)
-		widgDelete(psWScreen, IDMISSIONRES_TITLE);
-		widgDelete(psWScreen, IDMISSIONRES_FORM);
-		widgDelete(psWScreen, IDMISSIONRES_BACKFORM);		
-		StopBackdropDisplay();
-		UnloadBackdrop();
-		MissionResUp	 	= FALSE;
-		ClosingMissionRes   = FALSE;
-		intMode				= INT_NORMAL;
+      if (widgGetFromID(psWScreen, IDMISSIONRES_QUIT) == NULL)
+      {
+        //Add Quit Button now save has been pressed
+        memset(&sButInit, 0, sizeof(W_BUTINIT));
+        sButInit.formID = IDMISSIONRES_FORM;
+        sButInit.style = WBUT_PLAIN | WBUT_TXTCENTRE;
+        sButInit.width = MISSION_TEXT_W;
+        sButInit.height = MISSION_TEXT_H;
+        sButInit.FontID = WFont;
+        sButInit.pTip = NULL;
+        sButInit.pDisplay = displayTextOption;
+        sButInit.id = IDMISSIONRES_QUIT;
+        sButInit.x = MISSION_3_X;
+        sButInit.y = MISSION_3_Y;
+        sButInit.pText = strresGetString(psStringRes, STR_MR_QUIT_TO_MAIN);
+        widgAddButton(psWScreen, &sButInit);
+      }
+      break;
 
-		intDoLoadSave(TRUE);
+    case IDMISSIONRES_QUIT:
+      // catered for by hci.c.
+      break;
 
-		resetMissionPauseState();		// Don't ask.
-		intAddMissionResult(TRUE, TRUE);
-#else
-		addLoadSave(FALSE,"savegame\\","gam",strresGetString(psStringRes,STR_MR_SAVE_GAME)/*"Save Game"*/);
-#endif
-		break;
-#endif
+    case IDMISSIONRES_CONTINUE:
+      if (bLoadSaveUp)
+        closeLoadSave();				// close save interface if it's up.
 
-      case IDMISSIONRES_QUIT:
-#ifdef PSX
-	bDisplayScores = FALSE;
-#endif
-        // catered for by hci.c.
-        break;
+      missionContineButtonPressed();
+      break;
 
-      case IDMISSIONRES_CONTINUE:
-#ifdef _WIN32
-        if (bLoadSaveUp)
-          closeLoadSave();				// close save interface if it's up.
-
-        /* check correct CD in drive */
-        CDrequired = getCDForCampaign(getCampaignNumber());
-        if (cdspan_CheckCDPresent(CDrequired))
-#endif
-          missionContineButtonPressed();
-#ifdef _WIN32
-        else
-        {
-          widgDelete(psWScreen, IDMISSIONRES_TITLE);
-          widgDelete(psWScreen, IDMISSIONRES_FORM);
-          widgDelete(psWScreen, IDMISSIONRES_BACKFORM);
-          showChangeCDBox(psWScreen, CDrequired, missionContineButtonPressed, missionCDCancelPressed);
-        }
-#endif
-#ifdef PSX
-		bDisplayScores = FALSE;
-#endif
-        break;
-
-      default:
-        break;
-    }
+    default:
+      break;
   }
 }
 
@@ -3631,55 +3448,19 @@ BOOL setUpMission(const UDWORD type)
   //if (type == MISSION_OFFCLEAR OR type == MISSION_OFFKEEP)
   if (type == LDS_CAMSTART)
   {
-#ifdef PSX
-//		intCDOK();
-		intAddMissionResult(TRUE, TRUE);	// Assume you've succeded if you get here.
-		loopMissionState = LMS_SAVECONTINUE;
-#else
-    //this cannot be called here since we need to be able to save the game at the end of cam1 and cam2
-    /*CDrequired = getCDForCampaign( getCampaignNumber() );
-    if ( cdspan_CheckCDPresent(CDrequired) )*/
-    {
-      //another one of those lovely hacks!!
-      BOOL bPlaySuccess = TRUE;
+    //another one of those lovely hacks!!
+    BOOL bPlaySuccess = TRUE;
 
-      //we don't want the 'mission accomplished' audio/text message at end of cam1
-      if (getCampaignNumber() == 2)
-        bPlaySuccess = FALSE;
-      //give the option of save/continue
-      if (!intAddMissionResult(TRUE, bPlaySuccess))
-        return FALSE;
-      loopMissionState = LMS_SAVECONTINUE;
-      //intCDOK(); - do this later - in missionContineButtonPressed() to be exact
-    }
-    /*else
-    {
-      if(!getWidgetsStatus())
-      {
-        setWidgetsStatus(TRUE);
-        intResetScreen(FALSE);
-      }
-      missionResetInGameState();
-      addCDChangeInterface( CDrequired, intCDOK, intCDCancel );
-      loopMissionState = LMS_SAVECONTINUE;
-    }*/
-#endif
+    //we don't want the 'mission accomplished' audio/text message at end of cam1
+    if (getCampaignNumber() == 2)
+      bPlaySuccess = FALSE;
+    //give the option of save/continue
+    if (!intAddMissionResult(TRUE, bPlaySuccess))
+      return FALSE;
+    loopMissionState = LMS_SAVECONTINUE;
   }
-  else if (type == LDS_MKEEP
-#ifndef COVERMOUNT
-    OR type == LDS_MCLEAR OR type == LDS_MKEEP_LIMBO
-#endif
-  )
+  else if (type == LDS_MKEEP OR type == LDS_MCLEAR OR type == LDS_MKEEP_LIMBO)
   {
-#ifdef PSX
-    // Clear the screen.
-#ifdef LOADINGBACKDROPS
-	AddLoadingBackdrop(TRUE);
-#else
-	initLoadingScreen(FALSE,FALSE);
-#endif
-    //		ClearDisplayBuffers();
-#endif
     launchMission();
   }
   else

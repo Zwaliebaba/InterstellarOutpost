@@ -12,7 +12,7 @@
 #include <dsound.h>
 
 
-typedef enum _video_mode
+typedef enum VIDEO_MODE
 {
   VIDEO_SOFT_WINDOW,			// video size 16bit rgb 555 mode (convert to 8bit from the buffer)
   VIDEO_SOFT_FULLSCREEN,		// directX 640 * 480 16bit rgb mode render through local buffer to back buffer
@@ -22,7 +22,7 @@ typedef enum _video_mode
   VIDEO_3DFX_FULLSCREEN		// 640 * 480 BGR 565 mode
 } VIDEO_MODE;
 
-typedef enum _perf_mode
+typedef enum PERF_MODE
 {
   VIDEO_PERF_FULLSCREEN,		// Normal alternate line video
   VIDEO_PERF_WINDOW,			// 320 240 centred
@@ -51,13 +51,11 @@ extern int seq_RenderOneFrame(LPDIRECTDRAWSURFACE4 lpDDSF, int skip, SDWORD boxM
 
 extern int seq_ClearMovie(void);
 
-//setup monitoring and control
 extern BOOL seq_RefreshVideoBuffers(void);
 extern BOOL seq_ShutDown(void);
 extern BOOL seq_GetFrameSize(SDWORD* pWidth, SDWORD* pHeight);
 extern int seq_GetCurrentFrame(void);
 extern int seq_GetFrameTimeInClicks(void);
 extern int seq_GetTotalFrames(void);
-//extern int	seq_ResetMovie(void);
 
 #endif // _sequence_h
