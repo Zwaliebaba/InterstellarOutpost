@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "Difficulty.h"
 
-// ------------------------------------------------------------------------------------
+
 DIFFICULTY_LEVEL presDifLevel = DL_NORMAL;
 FRACT fDifPlayerModifier;
 FRACT fDifEnemyModifier;
@@ -18,7 +18,7 @@ void setModifiers(FRACT Player, FRACT Enemy)
   fDifEnemyModifier = Enemy;
 }
 
-// ------------------------------------------------------------------------------------
+
 /* Sets the game difficulty level */
 void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 {
@@ -85,11 +85,11 @@ void setDifficultyLevel(DIFFICULTY_LEVEL lev)
   presDifLevel = lev;
 }
 
-// ------------------------------------------------------------------------------------
+
 /* Returns the difficulty level */
 DIFFICULTY_LEVEL getDifficultyLevel(void) { return presDifLevel; }
 
-// ------------------------------------------------------------------------------------
+
 SDWORD modifyForDifficultyLevel(SDWORD basicVal, const BOOL IsPlayer)
 {
   SDWORD retVal;
@@ -112,4 +112,4 @@ SDWORD modifyForDifficultyLevel(SDWORD basicVal, const BOOL IsPlayer)
   return retVal;
 }
 
-// ------------------------------------------------------------------------------------
+

@@ -4001,7 +4001,7 @@ BOOL sensiblePlace(const SDWORD x, const SDWORD y)
   return TRUE;
 }
 
-// ------------------------------------------------------------------------------------
+
 BOOL normalPAT(const UDWORD x, const UDWORD y)
 {
   if (sensiblePlace(x, y) AND noDroid(x, y))
@@ -4009,7 +4009,7 @@ BOOL normalPAT(const UDWORD x, const UDWORD y)
   return FALSE;
 }
 
-// ------------------------------------------------------------------------------------
+
 // Should stop things being placed in inaccessible areas?
 BOOL zonedPAT(const UDWORD x, const UDWORD y)
 {
@@ -4018,7 +4018,7 @@ BOOL zonedPAT(const UDWORD x, const UDWORD y)
   return FALSE;
 }
 
-// ------------------------------------------------------------------------------------
+
 BOOL halfPAT(const UDWORD x, const UDWORD y)
 {
   if (sensiblePlace(x, y) AND oneDroid(x, y))
@@ -4026,7 +4026,7 @@ BOOL halfPAT(const UDWORD x, const UDWORD y)
   return FALSE;
 }
 
-// ------------------------------------------------------------------------------------
+
 BOOL pickATileGen(UDWORD* x, UDWORD* y, const UBYTE numIterations, BOOL (*function)(UDWORD x, UDWORD y))
 {
   SDWORD endX, endY;
@@ -4076,7 +4076,7 @@ BOOL pickATileGen(UDWORD* x, UDWORD* y, const UBYTE numIterations, BOOL (*functi
   return FALSE;
 }
 
-// ------------------------------------------------------------------------------------
+
 /* Improved pickATile - Replaces truly scary existing one. */
 /* AM 22 - 10 - 98 */
 BOOL pickATile(UDWORD* x, UDWORD* y, const UBYTE numIterations)

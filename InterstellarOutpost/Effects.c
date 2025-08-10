@@ -68,7 +68,7 @@ static UDWORD specifiedSize;
 static UDWORD ellSpec;
 static POINT powerHack[NUM_POWER_MODULES] = 		 // don't even ask
   {{-90, 90}, {-90, -90}, {90, -90}, {90, 90}};
-// ----------------------------------------------------------------------------------------
+----
 /* PROTOTYPES */
 /* externals */
 
@@ -86,7 +86,7 @@ void addMultiEffect(const iVector* basePos, iVector* scatter, EFFECT_GROUP group
                     UDWORD number, BOOL lit, UDWORD size);
 UDWORD getNumEffects(void);
 void renderEffect(EFFECT* psEffect);	// MASTER Fn
-// ----------------------------------------------------------------------------------------
+----
 // ---- Update functions - every group type of effect has one of these */
 void updateEffect(EFFECT* psEffect);		//MASTER Fn
 void updateWaypoint(EFFECT* psEffect);
@@ -100,7 +100,7 @@ void updateFire(EFFECT* psEffect);
 void updateSatLaser(EFFECT* psEffect);
 void updateFirework(EFFECT* psEffect);
 
-// ----------------------------------------------------------------------------------------
+----
 // ---- The render functions - every group type of effect has a distinct one
 static void renderExplosionEffect(EFFECT* psEffect);
 static void renderSmokeEffect(EFFECT* psEffect);
@@ -112,7 +112,7 @@ static void renderDestructionEffect(EFFECT* psEffect);
 static void renderFirework(EFFECT* psEffect);
 /* There is no render destruction effect! */
 
-// ----------------------------------------------------------------------------------------
+----
 // ---- The set up functions - every type has one
 static void effectSetupSmoke(EFFECT* psEffect);
 static void effectSetupGraviton(EFFECT* psEffect);
@@ -126,10 +126,10 @@ static void effectSetupFire(EFFECT* psEffect);
 static void effectSetUpSatLaser(EFFECT* psEffect);
 static void effectSetUpFirework(EFFECT* psEffect);
 BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, const iIMDShape* pie);
-// ----------------------------------------------------------------------------------------
+----
 //void	initPerimeterSmoke			( EFFECT *psEffect );
 void initPerimeterSmoke(iIMDShape* pImd, UDWORD x, UDWORD y, UDWORD z);
-// ----------------------------------------------------------------------------------------
+----
 void effectStructureUpdates(void);
 void effectDroidUpdates(void);
 
@@ -139,7 +139,7 @@ UDWORD IMDGetNumFrames(iIMDShape* Shape);
 /* The fraction of a second that the last game frame took */
 static FRACT fraction;
 
-// ----------------------------------------------------------------------------------------
+----
 BOOL essentialEffect(const EFFECT_GROUP group, const EFFECT_TYPE type)
 {
   switch (group)
@@ -177,7 +177,7 @@ BOOL utterlyReject(const EFFECT_GROUP group, EFFECT_TYPE type)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /*	Simply sets the free pointer to the start - actually this isn't necessary
 	as it will work just fine anyway. This WOULD be necessary were we to change
 	the system so that it seeks free slots rather than the oldest one. This is because
@@ -209,11 +209,11 @@ void initEffectsSystem(void)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetLandLightSpec(const LAND_LIGHT_SPEC spec) { ellSpec = spec; }
-// ----------------------------------------------------------------------------------------
+----
 void effectSetSize(const UDWORD size) { specifiedSize = size; }
-// ----------------------------------------------------------------------------------------
+----
 void addMultiEffect(const iVector* basePos, iVector* scatter, const EFFECT_GROUP group, const EFFECT_TYPE type,
                     const BOOL specified, iIMDShape* imd, const UDWORD number, const BOOL lit, const UDWORD size)
 {
@@ -250,15 +250,15 @@ void addMultiEffect(const iVector* basePos, iVector* scatter, const EFFECT_GROUP
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 UDWORD getNumActiveEffects(void) { return activeEffects; }
-// ----------------------------------------------------------------------------------------
+----
 UDWORD getMissCount(void) { return missCount; }
 
 UDWORD getNumSkippedEffects(void) { return skippedEffects; }
 
 UDWORD getNumEvenEffects(void) { return letThrough; }
-// ----------------------------------------------------------------------------------------
+----
 
 UDWORD Reject1;
 
@@ -436,7 +436,7 @@ void addEffect(iVector* pos, const EFFECT_GROUP group, EFFECT_TYPE type, const B
 }
 
 #ifdef _DEBUG
-// ----------------------------------------------------------------------------------------
+----
 BOOL validatePie(const EFFECT_GROUP group, EFFECT_TYPE type, const iIMDShape* pie)
 {
   /* If we haven't got a pie */
@@ -458,7 +458,7 @@ BOOL validatePie(const EFFECT_GROUP group, EFFECT_TYPE type, const iIMDShape* pi
   return TRUE;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 #endif
 /* Calls all the update functions for each different currently active effect */
 void processEffects(void)
@@ -497,7 +497,7 @@ void processEffects(void)
   skippedEffects = skipped;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /*
 drawEffects:-
 This will either draw all the effects that are on the grid in a oner or
@@ -540,7 +540,7 @@ void drawEffects(void)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* The general update function for all effects - calls a specific one for each */
 void updateEffect(EFFECT* psEffect)
 {
@@ -603,16 +603,16 @@ void updateEffect(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 // ALL THE UPDATE FUNCTIONS 
-// ----------------------------------------------------------------------------------------
+----
 /* Update the waypoint effects.*/
 void updateWaypoint(EFFECT* psEffect)
 {
   if (!(keyDown(KEY_LCTRL) || keyDown(KEY_RCTRL) || keyDown(KEY_LSHIFT) || keyDown(KEY_RSHIFT))) { KILL_EFFECT(psEffect); }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void updateFirework(EFFECT* psEffect)
 {
 #ifdef _WIN32
@@ -729,7 +729,7 @@ void updateFirework(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void updateSatLaser(EFFECT* psEffect)
 {
   iVector dv;
@@ -827,7 +827,7 @@ void updateSatLaser(EFFECT* psEffect)
   else { KILL_EFFECT(psEffect); }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* The update function for the explosions */
 void updateExplosion(EFFECT* psEffect)
 {
@@ -919,7 +919,7 @@ void updateExplosion(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* The update function for blood */
 void updateBlood(EFFECT* psEffect)
 {
@@ -947,7 +947,7 @@ void updateBlood(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* Processes all the drifting smoke 
 	Handles the smoke puffing out the factory as well */
 void updatePolySmoke(EFFECT* psEffect)
@@ -1007,7 +1007,7 @@ void updatePolySmoke(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* 
 	Gravitons just fly up for a bit and then drop down and are
 	killed off when they hit the ground
@@ -1159,7 +1159,7 @@ void updateGraviton(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* updateDestruction
 This isn't really an on-screen effect itself - it just spawns other ones....
   */
@@ -1323,7 +1323,7 @@ void updateDestruction(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* 
 updateConstruction:-
 Moves the construction graphic about - dust cloud or whatever....
@@ -1374,7 +1374,7 @@ void updateConstruction(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* Update fire sequences */
 void updateFire(EFFECT* psEffect)
 {
@@ -1445,9 +1445,9 @@ void updateFire(EFFECT* psEffect)
   if (gameTime - psEffect->birthTime > psEffect->lifeSpan) { KILL_EFFECT(psEffect); }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 // ALL THE RENDER FUNCTIONS
-// ----------------------------------------------------------------------------------------
+----
 /* 
 renderEffect:-
 Calls the appropriate render routine for each type of effect 
@@ -1504,7 +1504,7 @@ void renderEffect(EFFECT* psEffect)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* drawing func for wapypoints . AJL. */
 void renderWaypointEffect(EFFECT* psEffect)
 {
@@ -1543,7 +1543,7 @@ void renderWaypointEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void renderFirework(EFFECT* psEffect)
 {
 #ifdef _WIN32
@@ -1586,7 +1586,7 @@ void renderFirework(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* drawing func for blood. */
 void renderBloodEffect(EFFECT* psEffect)
 {
@@ -1625,7 +1625,7 @@ void renderBloodEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void renderDestructionEffect(EFFECT* psEffect)
 {
 #ifdef _WIN32
@@ -1675,7 +1675,7 @@ void renderDestructionEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 BOOL rejectLandLight(const LAND_LIGHT_SPEC type)
 {
   UDWORD timeSlice = gameTime % 2000;
@@ -1708,7 +1708,7 @@ BOOL rejectLandLight(const LAND_LIGHT_SPEC type)
   // reject all expect middle
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* Renders the standard explosion effect */
 void renderExplosionEffect(EFFECT* psEffect)
 {
@@ -1829,7 +1829,7 @@ void renderExplosionEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void renderGravitonEffect(EFFECT* psEffect)
 {
 #ifdef _WIN32
@@ -1886,7 +1886,7 @@ void renderGravitonEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* 
 renderConstructionEffect:-
 Renders the standard construction effect */
@@ -1977,7 +1977,7 @@ void renderConstructionEffect(EFFECT* psEffect)
 #endif
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /*
 renderSmokeEffect:-
 Renders the standard smoke effect - it is now scaled in real-time as well 
@@ -2051,9 +2051,9 @@ void renderSmokeEffect(EFFECT* psEffect)
   iV_MatrixEnd();
 }
 
-// ----------------------------------------------------------------------------------------
+----
 // ALL THE SETUP FUNCTIONS
-// ----------------------------------------------------------------------------------------
+----
 void effectSetUpFirework(EFFECT* psEffect)
 {
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
@@ -2100,7 +2100,7 @@ void effectSetUpFirework(EFFECT* psEffect)
   psEffect->frameDelay = EXPLOSION_FRAME_DELAY * 2;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupSmoke(EFFECT* psEffect)
 {
   /* everything except steam drifts about */
@@ -2179,14 +2179,14 @@ void effectSetupSmoke(EFFECT* psEffect)
     SET_FLIPPED_Y(psEffect);
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetUpSatLaser(EFFECT* psEffect)
 {
   /* Does nothing at all..... Runs only for one frame! */
   psEffect->baseScale = 1;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupGraviton(EFFECT* psEffect)
 {
   switch (psEffect->type)
@@ -2228,7 +2228,7 @@ void effectSetupGraviton(EFFECT* psEffect)
     psEffect->frameDelay = (UWORD)GRAVITON_FRAME_DELAY;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupExplosion(EFFECT* psEffect)
 {
   /* Get an imd if it's not established */
@@ -2356,7 +2356,7 @@ void effectSetupExplosion(EFFECT* psEffect)
     SET_FLIPPED_Y(psEffect);
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupConstruction(EFFECT* psEffect)
 {
   psEffect->velocity.x = MAKEFRACT(0);//(1-rand()%3);
@@ -2379,7 +2379,7 @@ void effectSetupConstruction(EFFECT* psEffect)
     SET_FLIPPED_Y(psEffect);
 }
 
-// ----------------------------------------------------------------------------------------
+----
 #if (0)
 void	effectSetupDust(EFFECT *psEffect)
 {
@@ -2417,7 +2417,7 @@ void effectSetupFire(EFFECT* psEffect)
   SET_ESSENTIAL(psEffect);
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupWayPoint(EFFECT* psEffect)
 {
   psEffect->imd = pProximityMsgIMD;
@@ -2426,7 +2426,7 @@ void effectSetupWayPoint(EFFECT* psEffect)
   SET_ESSENTIAL(psEffect);
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupBlood(EFFECT* psEffect)
 {
   psEffect->frameDelay = BLOOD_FRAME_DELAY;
@@ -2435,7 +2435,7 @@ void effectSetupBlood(EFFECT* psEffect)
   psEffect->size = (UBYTE)BLOOD_SIZE;
 }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectSetupDestruction(EFFECT* psEffect)
 {
   if (psEffect->type == DESTRUCTION_TYPE_SKYSCRAPER)
@@ -2469,7 +2469,7 @@ void effectSetupDestruction(EFFECT* psEffect)
 
 #define FX_PER_EDGE 6
 #define	SMOKE_SHIFT	(16 - (rand()%32))
-// ----------------------------------------------------------------------------------------
+----
 void initPerimeterSmoke(iIMDShape* pImd, const UDWORD x, const UDWORD y, const UDWORD z)
 {
   SDWORD i;
@@ -2555,10 +2555,10 @@ void initPerimeterSmoke(iIMDShape* pImd, const UDWORD x, const UDWORD y, const U
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 UDWORD getNumEffects(void) { return numEffects; }
 
-// ----------------------------------------------------------------------------------------
+----
 UDWORD EffectGetNumFrames(EFFECT* psEffect)
 {
 #ifdef _WIN32
@@ -2613,7 +2613,7 @@ void effectGiveAuxVar(const UDWORD var) { auxVar = var; }
 
 void effectGiveAuxVarSec(const UDWORD var) { auxVarSec = var; }
 
-// ----------------------------------------------------------------------------------------
+----
 /* Runs all the spot effect stuff for the droids - adding of dust and the like... */
 void effectDroidUpdates(void)
 {
@@ -2655,7 +2655,7 @@ void effectDroidUpdates(void)
   }
 }
 
-// ----------------------------------------------------------------------------------------
+----
 /* Runs all the structure effect stuff - steam puffing out etc */
 void effectStructureUpdates(void)
 {
@@ -2820,7 +2820,7 @@ iVector	secPos;
 
 UDWORD getFreeEffect(void) { return freeEffect; }
 
-// ----------------------------------------------------------------------------------------
+----
 void effectResetUpdates(void)
 {
   UDWORD i;

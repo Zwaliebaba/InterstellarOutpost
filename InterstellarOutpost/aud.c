@@ -109,16 +109,14 @@ UWORD audio_GetScreenWidth(void) { return (UWORD)DISP_WIDTH; }
 
 BOOL audio_GetClusterCentre(void* psClusterObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
 {
-  SDWORD iClusterID, iNumObj;
-  DROID* psDroid = psClusterObj;
   BOOL bDroidInClusterMoving = FALSE;
 
   /* check valid pointer */
   
-  iNumObj = *piX = *piY = *piZ = 0;
+  SDWORD iNumObj = *piX = *piY = *piZ = 0;
 
   /* clustGetClusterID returns 0 if cluster is empty or no droids moving */
-  iClusterID = clustGetClusterID(psClusterObj);
+  SDWORD iClusterID = clustGetClusterID(psClusterObj);
   if (iClusterID == 0)
   {
     DebugTrace("audio_GetClusterCentre: empty cluster!\n");
@@ -126,6 +124,7 @@ BOOL audio_GetClusterCentre(void* psClusterObj, SDWORD* piX, SDWORD* piY, SDWORD
   }
   else
   {
+    DROID* psDroid;
     clustInitIterate(iClusterID);
     do
     {

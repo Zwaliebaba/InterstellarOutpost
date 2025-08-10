@@ -5,11 +5,7 @@
 #include "GTime.h"
 #include "HCI.h"
 #include "Map.h"
-#include "frame.h"
 
-/* This uses oodles of memory and so can only be done on the PC */
-
-// ------------------------------------------------------------------------------------
 #define FADE_IN_TIME	(GAME_TICKS_PER_SEC/10)
 #define	START_DIVIDE	(8)
 
@@ -17,23 +13,14 @@ UDWORD avConsidered;
 UDWORD avCalculated;
 UDWORD avIgnored;
 
-// ------------------------------------------------------------------------------------
-/*
-#ifdef ALEXM
-static	bRevealActive = TRUE;
-#else
-static	bRevealActive = FALSE;
-#endif
-*/
 BOOL bRevealActive = FALSE;
-// ------------------------------------------------------------------------------------
+
 void avInformOfChange(SDWORD x, SDWORD y);
 void avUpdateTiles(void);
 void processAVTile(UDWORD x, UDWORD y);
 UDWORD avGetObjLightLevel(const BASE_OBJECT* psObj, UDWORD origLevel);
 void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated);
 
-// ------------------------------------------------------------------------------------
 void avSetStatus(const BOOL var) { bRevealActive = var; }
 
 void avInformOfChange(const SDWORD x, const SDWORD y)
@@ -49,6 +36,7 @@ void avInformOfChange(const SDWORD x, const SDWORD y)
       lowerX = 0;
     if (lowerY < 0)
       lowerY = 0;
+
     if (x > lowerX AND x < upperX AND y > lowerY AND y < upperY)
     {
       /* tile is on grid - so initiate fade up */
@@ -64,7 +52,6 @@ void avInformOfChange(const SDWORD x, const SDWORD y)
   else {}
 }
 
-// ------------------------------------------------------------------------------------
 void avUpdateTiles(void)
 {
   SDWORD startX, startY;
@@ -108,7 +95,6 @@ void avUpdateTiles(void)
   avConsidered = visibleXTiles * visibleYTiles;
 }
 
-// ------------------------------------------------------------------------------------
 void processAVTile(const UDWORD x, const UDWORD y)
 {
   MAPTILE* psTile = mapTile(x, y);
@@ -126,7 +112,6 @@ void processAVTile(const UDWORD x, const UDWORD y)
     psTile->level = (UBYTE)newLevel;
 }
 
-// ------------------------------------------------------------------------------------
 UDWORD avGetObjLightLevel(const BASE_OBJECT* psObj, const UDWORD origLevel)
 {
   FRACT div = MAKEFRACT(psObj->visible[selectedPlayer]) / 255;
@@ -137,7 +122,6 @@ UDWORD avGetObjLightLevel(const BASE_OBJECT* psObj, const UDWORD origLevel)
   return newLevel;
 }
 
-// ------------------------------------------------------------------------------------
 void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated)
 {
   *considered = avConsidered;
@@ -145,13 +129,10 @@ void avGetStats(UDWORD* considered, UDWORD* ignored, UDWORD* calculated)
   *calculated = avCalculated;
 }
 
-// ------------------------------------------------------------------------------------
 BOOL getRevealStatus(void) { return bRevealActive; }
 
-// ------------------------------------------------------------------------------------
 void setRevealStatus(const BOOL val) { bRevealActive = val; }
 
-// ------------------------------------------------------------------------------------
 void preProcessVisibility(void)
 {
   for (UDWORD i = 0; i < mapWidth; i++)

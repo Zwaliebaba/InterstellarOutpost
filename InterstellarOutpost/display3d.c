@@ -4447,9 +4447,9 @@ void getDefaultColours(void)
 //#define SHOW_GATEWAYS
 #endif
 
-// -------------------------------------------------------------------------------------
+-
 /* New improved (and much faster) tile drawer */
-// -------------------------------------------------------------------------------------
+-
 void drawTerrainTile(const UDWORD i, const UDWORD j)//hardware only
 {
   SDWORD actualX, actualY;
@@ -4909,7 +4909,7 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
   }
 }
 
-// -------------------------------------------------------------------------------------
+-
 UDWORD getSuggestedPitch(void)
 {
   SDWORD pitch;
@@ -4929,7 +4929,7 @@ UDWORD getSuggestedPitch(void)
   return pitch;
 }
 
-// -------------------------------------------------------------------------------------
+-
 void trackHeight(const SDWORD desiredHeight)
 {
   SDWORD angConcern;
@@ -4997,7 +4997,7 @@ void trackHeight(const SDWORD desiredHeight)
   }
 }
 
-// -------------------------------------------------------------------------------------
+-
 void toggleEnergyBars(void)
 {
   if (++barMode > BAR_DOT)
@@ -5005,9 +5005,9 @@ void toggleEnergyBars(void)
   //	bEnergyBars = !bEnergyBars;
 }
 
-// -------------------------------------------------------------------------------------
+-
 void toggleReloadBarDisplay(void) { bReloadBars = !bReloadBars; }
-// -------------------------------------------------------------------------------------
+-
 //void	assignSensorTarget( DROID *psDroid )
 void assignSensorTarget(BASE_OBJECT* psObj)
 {
@@ -5017,7 +5017,7 @@ void assignSensorTarget(BASE_OBJECT* psObj)
   psSensorObj = psObj;
 }
 
-// -------------------------------------------------------------------------------------
+-
 void assignDestTarget(void)
 {
   bDestTargetting = TRUE;
@@ -5028,7 +5028,7 @@ void assignDestTarget(void)
   destTileY = mouseTileY;
 }
 
-// -------------------------------------------------------------------------------------
+-
 void processSensorTarget(void)
 {
   UDWORD index;
@@ -5075,7 +5075,7 @@ void processSensorTarget(void)
   }
 }
 
-// -------------------------------------------------------------------------------------
+-
 void processDestinationTarget(void)
 {
   if (bDestTargetting)
@@ -5109,17 +5109,17 @@ void processDestinationTarget(void)
   }
 }
 
-// -------------------------------------------------------------------------------------
+-
 void setEnergyBarDisplay(const BOOL val) { bEnergyBars = val; }
-// -------------------------------------------------------------------------------------
+-
 void setUnderwaterTile(const UDWORD num) { underwaterTile = num; }
-// -------------------------------------------------------------------------------------
+-
 void setRubbleTile(const UDWORD num) { rubbleTile = num; }
-// -------------------------------------------------------------------------------------
+-
 UDWORD getWaterTileNum(void) { return underwaterTile; }
-// -------------------------------------------------------------------------------------
+-
 UDWORD getRubbleTileNum(void) { return rubbleTile; }
-// -------------------------------------------------------------------------------------
+-
 
 UDWORD lastSpinVal;
 
