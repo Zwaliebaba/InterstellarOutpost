@@ -23,7 +23,6 @@
     <ClCompile Include="AdvVis.c" />
     <ClCompile Include="AI.c" />
     <ClCompile Include="ani.c" />
-    <ClCompile Include="arrow.c" />
     <ClCompile Include="AStar.c" />
     <ClCompile Include="Atmos.c" />
     <ClCompile Include="aud.c" />
@@ -101,7 +100,6 @@
     <ClCompile Include="MultiSync.c" />
     <ClCompile Include="Objects.c" />
     <ClCompile Include="ObjMem.c" />
-    <ClCompile Include="oPrint.c" />
     <ClCompile Include="Order.c" />
     <ClCompile Include="pch.c">
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
@@ -170,7 +168,6 @@
     <ClInclude Include="AI.h" />
     <ClInclude Include="AIDef.h" />
     <ClInclude Include="anim_id.h" />
-    <ClInclude Include="arrow.h" />
     <ClInclude Include="AStar.h" />
     <ClInclude Include="Atmos.h" />
     <ClInclude Include="audio_id.h" />
@@ -265,7 +262,6 @@
     <ClInclude Include="ObjectDef.h" />
     <ClInclude Include="Objects.h" />
     <ClInclude Include="ObjMem.h" />
-    <ClInclude Include="oprint.h" />
     <ClInclude Include="Order.h" />
     <ClInclude Include="orderdef.h" />
     <ClInclude Include="pch.h" />

@@ -98,13 +98,10 @@
     <ClCompile Include="track.c" />
     <ClCompile Include="Treap.c" />
     <ClCompile Include="Trig.c" />
-    <ClCompile Include="V4101.c" />
-    <ClCompile Include="Vsr.c" />
     <ClCompile Include="wdg.c" />
     <ClCompile Include="Widget.c" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="amd3d.h" />
     <ClInclude Include="ani.h" />
     <ClInclude Include="anim.h" />
     <ClInclude Include="animobj.h" />
@@ -135,7 +132,6 @@
     <ClInclude Include="Frame.h" />
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
-    <ClInclude Include="geo.h" />
     <ClInclude Include="GTime.h" />
     <ClInclude Include="hashtabl.h" />
     <ClInclude Include="Heap.h" />
@@ -199,9 +195,7 @@
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
     <ClInclude Include="types.h" />
-    <ClInclude Include="v4101.h" />
     <ClInclude Include="vid.h" />
-    <ClInclude Include="vsr.h" />
     <ClInclude Include="wdg.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />

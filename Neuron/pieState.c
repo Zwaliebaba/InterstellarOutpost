@@ -200,37 +200,13 @@ void pie_SetDepthBufferStatus(const DEPTH_MODE depthMode)
 #endif
 }
 
-//***************************************************************************
-//
-// pie_SetTranslucent(BOOL val);
-//
-// Global enable/disable Translucent effects 
-//
-//***************************************************************************
-
 void pie_SetTranslucent(const BOOL val) { rendStates.translucent = val; }
 
 BOOL pie_Translucent(void) { return rendStates.translucent; }
 
-//***************************************************************************
-//
-// pie_SetAdditive(BOOL val);
-//
-// Global enable/disable Additive effects 
-//
-//***************************************************************************
-
 void pie_SetAdditive(const BOOL val) { rendStates.additive = val; }
 
 BOOL pie_Additive(void) { return rendStates.additive; }
-
-//***************************************************************************
-//
-// pie_SetCaps(BOOL val);
-//
-// HIGHEST LEVEL enable/disable modes 
-//
-//***************************************************************************
 
 void pie_SetFogCap(const FOG_CAP val) { rendStates.fogCap = val; }
 

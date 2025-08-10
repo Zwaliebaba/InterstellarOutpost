@@ -45,7 +45,7 @@
 #include "feature.h"
 #include "fractions.h"
 #include "game.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "map.h"
 #include "move.h"
 #include "objmem.h"

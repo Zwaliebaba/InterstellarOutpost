@@ -83,6 +83,7 @@
 #include "ivispatch.h"
 #include "keyMap.h"
 #include "objmem.h"
+#include "pieBlitFunc.h"
 
 #define	MAX_INTERFACE_SNAPS	64
 #define	MAX_RADAR_SNAPS 1
@@ -4098,7 +4099,6 @@ void intDisplayWidgets(void)
 
         screen_RestartBackDrop();
       // Download buffer in system memory to the display back buffer.
-      iV_DownloadDisplayBuffer(DisplayBuffer);
       bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
       if (bPlayerHasHQ)
@@ -7729,8 +7729,6 @@ void addIntelScreen(void)
     displayWorld();
     // Upload the current display back buffer into system memory.
     pie_UploadDisplayBuffer(DisplayBuffer);
-    // Make it darker.
-    iV_ScaleBitmapRGB(DisplayBuffer, iV_GetDisplayWidth(), iV_GetDisplayHeight(), 2, 2, 2);
 
     radarOnScreen = radOnScreen;
     bRender3DOnly = FALSE;

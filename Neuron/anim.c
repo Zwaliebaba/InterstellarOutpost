@@ -2,9 +2,9 @@
 #include "anim.h"
 #include "FrameResource.h"
 #include "ListMacs.h"
-#include "geo.h"
 #include "maxpidef.h"
 #include "parser.h"
+#include "pieMatrix.h"
 
 ANIMGLOBALS g_animGlobals;
 

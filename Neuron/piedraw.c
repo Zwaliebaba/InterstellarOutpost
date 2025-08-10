@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "bspfunc.h"
 #include "d3d.h"
 #include "d3drender.h"
 #include "imd.h"
@@ -11,7 +10,6 @@
 #include "piedef.h"
 #include "rendmode.h"
 #include "tex.h"
-#include "v4101.h"
 
 #define MIST
 
@@ -29,12 +27,9 @@ static void pie_IvisPoly(SDWORD texPage, iIMDPoly* poly, BOOL bClip);
 static void pie_IvisPolyFrame(SDWORD texPage, iIMDPoly* poly, SDWORD frame, BOOL bClip);
 //d3d draw poly (low level) D3D mode only
 void pie_D3DPoly(PIED3DPOLY* poly);
-static void pie_D3DPolyFrame(PIED3DPOLY* poly, SDWORD frame);
 //pievertex draw poly (low level) //all modes from PIEVERTEX data
 static void pie_PiePoly(PIEPOLY* poly, BOOL bClip);
 static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, BOOL bClip);
-
-void DrawTriangleList(BSPPOLYID PolygonNumber);
 
 #ifdef BSPIMD
 extern iIMDShape* BSPimd;	// global defined here for speed 
@@ -43,45 +38,6 @@ UDWORD ShapeTexPage;
 UDWORD ShapeFrame;
 
 // This is a BSP routine that draws a linked list of polygon
-// .. Its in here becuase it uses in inline function "DrawPoly"
-#define IMD_POLYGON(poly) (	&BSPimd->polys[(poly)])
-
-void DrawTriangleList(BSPPOLYID PolygonNumber)
-{
-  iIMDPoly imdPoly;
-
-  //	DebugTrace("poly %d\n",PolygonNumber));
-
-  while (PolygonNumber != BSPPOLYID_TERMINATE)
-  {
-    iIMDPoly* pPolys = IMD_POLYGON(PolygonNumber);
-
-    VERTEXID* index = pPolys->pindex;
-    imdPoly.flags = pPolys->flags;
-    for (UDWORD n = 0; n < pPolys->npnts; n++, index++)
-    {
-      imdVrts[n].x = MAKEINT(scrPoints[*index].d3dx);
-      imdVrts[n].y = MAKEINT(scrPoints[*index].d3dy);
-      imdVrts[n].z = 0;
-
-      //cull triangles with off screen points
-      if (scrPoints[*index].d3dy > (float)LONG_TEST)
-        imdPoly.flags = 0;
-
-      imdVrts[n].u = pPolys->vrt[n].u;
-      imdVrts[n].v = pPolys->vrt[n].v;
-      imdVrts[n].g = 128;//(red + green + blue + alpha)>>2;
-    }
-    imdPoly.npnts = pPolys->npnts;
-    imdPoly.vrt = &imdVrts[0];
-    imdPoly.pTexAnim = pPolys->pTexAnim;
-    if (imdPoly.flags > 0)
-      pie_IvisPolyFrame(ShapeTexPage, &imdPoly, ShapeFrame,TRUE);	   // draw the polygon ... this is an inline function
-
-    PolygonNumber = pPolys->BSP_NextPoly;
-  }
-}
-
 // BSP object position
 static iVector BSPObject;
 static iVector BSPCamera;
@@ -115,26 +71,6 @@ void SetBSPCameraPos(const SDWORD x, const SDWORD y, const SDWORD z)
   BSPCamera.z = z;
 }
 
-static void AddIMDPrimativesBSP2(iIMDShape* IMDdef, iIMDPoly* ScrVertices, const UDWORD frame)
-{
-  iVector pPos;
-
-  // Camera ---- X is map colums +ve is going left, Z is map rows  +ve is going down the map, Y is map height +ve is up in the air
-
-  ShapeTexPage = IMDdef->texpage;
-  ShapeFrame = frame;
-
-  SDWORD xDif = (BSPCamera.x - BSPObject.x);
-  SDWORD zDif = (BSPCamera.z - BSPObject.z);
-
-  pPos.x = (((COS(BSPObject_Yaw) * xDif) / 4096) - ((SIN(BSPObject_Yaw) * zDif) / 4096));
-  pPos.z = (-(((SIN(BSPObject_Yaw) * xDif) / 4096) + ((COS(BSPObject_Yaw) * zDif) / 4096)));
-
-  pPos.y = (BSPCamera.y - BSPObject.y);		// map height (up in the air)
-
-  DrawBSPIMD(IMDdef, &pPos, ScrVertices);		// in bspimd.c
-}
-
 #endif
 
 /***************************************************************************
@@ -145,21 +81,8 @@ static void AddIMDPrimativesBSP2(iIMDShape* IMDdef, iIMDPoly* ScrVertices, const
  * Avoids recalculating vertex projections for every poly 
  ***************************************************************************/
 
-//#define _3DNOW
-
-//#ifdef _3DNOW
-#include "amd3d.h"
-//#endif
-
 void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD spec, int pieFlag, int pieFlagData)
 {
-  // needed for AMD
-  int amd_scale = 0x3a800000;				// 2^-10
-  int amd_pie_RAISE_SCALE = 0x3b800000;	// 2^-8
-  int amd_sign = 0x80000000;
-  int amd_RAISE = 0;
-  int amd_HEIGHT_SCALED = 0x3f800000;
-
   // needed for intel
   int32 rx, ry, rz;
   int32 tzx, tzy;
@@ -268,240 +191,78 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
   pVertices = shape->points;
   pPixels = &scrPoints[0];
 
-  if (weHave3DNow())  // call alex m's AMD detection stuff - uses _emit?!?!?
+  //--
+  for (i = 0; i < shape->npoints; i++, pVertices++, pPixels++)
   {
-    // Mike Goddard's funky code replacement.
-    _asm {
-      FEMMS
-
-      movd mm2, amd_RAISE // defaults
-      mov eax, pieFlag
-      test eax, pie_RAISE
-      jz no_RAISE
-      movd mm0, pieFlagData
-      pi2fd(m0, m0)
-      movd amd_RAISE, mm0
-      movq mm2, mm0 // for first iteration
-      no_RAISE:
-      movd mm3, amd_HEIGHT_SCALED // defaults
-      test eax, pie_HEIGHT_SCALED
-      jz no_HEIGHT_SCALED
-      movd mm0, pieFlagData
-      movd mm1, amd_pie_RAISE_SCALE
-      pi2fd(m0, m0)
-      pfmul(m0, m1)
-      movd amd_HEIGHT_SCALED, mm0
-      movq mm3, mm0 // for first iteration
-      no_HEIGHT_SCALED:
-
-      mov eax, pVertices
-      mov ebx, psMatrix
-      mov ecx, shape
-      mov edx, pPixels
-      mov ecx, [ecx]iIMDShape.npoints
-      mov edi, psRendSurface
-      test ecx, ecx
-      je tloop_done
-      tloop:
-      movd mm1, [eax+4] // 0 | y
-      ;
-      movd mm0, [eax] // 0 | x
-      ;
-      pi2fd(m1, m1)
-      ;
-      pi2fd(m0, m0)
-      ;
-      pfsub(m1, m2)     // 0 | RAISE y
-      movd mm2, [eax+8] // 0 | z
-      movq mm7, [ebx]   // b | a
-      punpckldq mm0, mm0// x | x
-      movq mm6, [ebx+12]// e | d
-      pfmul(m1, m3)     // 0 | SCALE y
-      movq mm5, [ebx+24]// h | g
-      punpckldq mm2, mm2// z | z
-      movd mm4, [ebx+8] // 0 | c
-      punpckldq mm1, mm1// y | y
-      pi2fd(m2, m2)
-      ;
-      pi2fd(m7, m7)
-      ;
-      pi2fd(m6, m6)
-      ;
-      pi2fd(m5, m5)
-      pfmul(m7, m0) // x*b | x*a
-      pi2fd(m4, m4)
-      pfmul(m6, m1)// y*e | y*d
-      pfmul(m5, m2)// z*h | z*g
-      ;
-      pfadd(m6, m7)     // y*e+x*b | y*d+x*a
-      movd mm7, [ebx+20]// 0 | f
-      pfmul(m4, m0)     // 0 | x*c
-      ;
-      pi2fd(m7, m7)
-      ;
-      pfadd(m5, m6)     // z*h+y*e+x*b | z*g+y*d+x*a
-      movd mm6, [ebx+32]// 0 | i
-      pfmul(m7, m1)     // 0 | y*f
-      movq mm0, [ebx+36]// k | j
-      pi2fd(m6, m6)
-      movd mm1, [ebx+44]// 0 | l
-      pfadd(m7, m4)     // 0 | y*f+x*c
-      movd mm4, amd_scale
-      pfmul(m6, m2) // 0 | z*i
-      pi2fd(m0, m0)
-      pi2fd(m1, m1)
-      ;
-      pfadd(m6, m7) // 0 | z*i+y*f+x*c
-      ;
-      pfadd(m5, m0) // ry | rx
-      pxor mm0, mm0
-      pfadd(m6, m1) //  0 | rz
-      punpckldq mm0, amd_sign
-      movq mm1, [edi]iSurface.xcentre
-      pxor mm2, mm2
-      pfmul(m6, m4) // 0 | srz
-      movd [edx]PIEPIXEL.d3dz, mm6
-      pxor mm5, mm0
-      pi2fd(m1, m1)
-      pfmax(m6, m2)      // chop less than zero to max
-      movd mm2, amd_RAISE// restore
-      ;
-      ;
-      pfrcp(m7, m6)              // 1/srz | 1/srz
-      movd mm3, amd_HEIGHT_SCALED// restore
-      ;
-      ;
-      pfmul(m5, m7) // ry/srz | rx/srz
-      add eax, 12
-      add edx, 12
-      dec ecx
-      pfadd(m5, m1)
-      movq [edx-12]PIEPIXEL.d3dx, mm5
-      jne tloop
-      tloop_done:
-      FEMMS
-      }
-  }
-  else	// run the intel one
-  {
-    //--
-    for (i = 0; i < shape->npoints; i++, pVertices++, pPixels++)
+    tempY = pVertices->y;
+    if (pieFlag & pie_RAISE)
     {
-      tempY = pVertices->y;
-      if (pieFlag & pie_RAISE)
-      {
-        tempY = pVertices->y - pieFlagData;
-        if (tempY < 0)
-          tempY = 0;
-      }
-      else if (pieFlag & pie_HEIGHT_SCALED)
-      {
-        if (pVertices->y > 0)
-          tempY = (pVertices->y * pieFlagData) / pie_RAISE_SCALE;
-        //if (tempY < 0) tempY = 0;
-      }
-      rx = pVertices->x * psMatrix->a + tempY * psMatrix->d + pVertices->z * psMatrix->g + psMatrix->j;
-      ry = pVertices->x * psMatrix->b + tempY * psMatrix->e + pVertices->z * psMatrix->h + psMatrix->k;
-      rz = pVertices->x * psMatrix->c + tempY * psMatrix->f + pVertices->z * psMatrix->i + psMatrix->l;
+      tempY = pVertices->y - pieFlagData;
+      if (tempY < 0)
+        tempY = 0;
+    }
+    else if (pieFlag & pie_HEIGHT_SCALED)
+    {
+      if (pVertices->y > 0)
+        tempY = (pVertices->y * pieFlagData) / pie_RAISE_SCALE;
+      //if (tempY < 0) tempY = 0;
+    }
+    rx = pVertices->x * psMatrix->a + tempY * psMatrix->d + pVertices->z * psMatrix->g + psMatrix->j;
+    ry = pVertices->x * psMatrix->b + tempY * psMatrix->e + pVertices->z * psMatrix->h + psMatrix->k;
+    rz = pVertices->x * psMatrix->c + tempY * psMatrix->f + pVertices->z * psMatrix->i + psMatrix->l;
 
-      pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
+    pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-      tzx = rz >> psRendSurface->xpshift;
-      tzy = rz >> psRendSurface->ypshift;
+    tzx = rz >> psRendSurface->xpshift;
+    tzy = rz >> psRendSurface->ypshift;
 
-      if ((tzx <= 0) || (tzy <= 0))
-      {
-        pPixels->d3dx = (float)LONG_WAY;//just along way off screen
-        pPixels->d3dy = (float)LONG_WAY;
-      }
-      else if (pPixels->d3dz < D3DVAL(MIN_STRETCHED_Z))
-      {
-        pPixels->d3dx = (float)LONG_WAY;//just along way off screen
-        pPixels->d3dy = (float)LONG_WAY;
-      }
-      else
-      {
-        pPixels->d3dx = D3DVAL((psRendSurface->xcentre + (rx / tzx)));
-        pPixels->d3dy = D3DVAL((psRendSurface->ycentre - (ry / tzy)));
-      }
+    if ((tzx <= 0) || (tzy <= 0))
+    {
+      pPixels->d3dx = (float)LONG_WAY;//just along way off screen
+      pPixels->d3dy = (float)LONG_WAY;
+    }
+    else if (pPixels->d3dz < D3DVAL(MIN_STRETCHED_Z))
+    {
+      pPixels->d3dx = (float)LONG_WAY;//just along way off screen
+      pPixels->d3dy = (float)LONG_WAY;
+    }
+    else
+    {
+      pPixels->d3dx = D3DVAL((psRendSurface->xcentre + (rx / tzx)));
+      pPixels->d3dy = D3DVAL((psRendSurface->ycentre - (ry / tzy)));
     }
   }
-
-  //--
-
-#ifdef BSPIMD
-
-  if ((!pie_Hardware()) AND shape->BSPNode != NULL)
-  {
-    AddIMDPrimativesBSP2(shape, scrPoints, frame);
-    return;
-  }
-
-#endif
 
   //build and render polygons
-  if (pie_GetRenderEngine() == ENGINE_4101)
+  pPolys = shape->polys;
+  for (i = 0; i < shape->npolys; i++, pPolys++)
   {
-    pPolys = shape->polys;
-    for (i = 0; i < shape->npolys; i++, pPolys++)
+    index = pPolys->pindex;
+    piePoly.flags = pPolys->flags;
+    if (pieFlag & pie_TRANSLUCENT)
+      piePoly.flags |= PIE_ALPHA;
+    else if (pieFlag & pie_ADDITIVE)
+      piePoly.flags &= (0xffffffff - PIE_COLOURKEYED);//dont treat additive images as colour keyed
+    for (n = 0; n < pPolys->npnts; n++, index++)
     {
-      index = pPolys->pindex;
-      imdPoly.flags = pPolys->flags;
-      for (n = 0; n < pPolys->npnts; n++, index++)
-      {
-        imdVrts[n].x = MAKEINT(scrPoints[*index].d3dx);
-        imdVrts[n].y = MAKEINT(scrPoints[*index].d3dy);
-        imdVrts[n].z = 0;
-
-        //cull triangles with off screen points
-        if (scrPoints[*index].d3dy > (float)LONG_TEST)
-          imdPoly.flags = 0;
-
-        imdVrts[n].u = pPolys->vrt[n].u;
-        imdVrts[n].v = pPolys->vrt[n].v;
-        imdVrts[n].g = 128;//(red + green + blue + alpha)>>2;
-      }
-      imdPoly.npnts = pPolys->npnts;
-      imdPoly.vrt = &imdVrts[0];
-#ifndef PIEPSX   // was #ifdef _WIN32
-      imdPoly.pTexAnim = pPolys->pTexAnim;
-#endif
-      if (imdPoly.flags > 0)
-        pie_IvisPolyFrame(shape->texpage, &imdPoly, frame,TRUE);	   // draw the polygon ... this is an inline function
+      pieVrts[n].sx = MAKEINT(scrPoints[*index].d3dx);
+      pieVrts[n].sy = MAKEINT(scrPoints[*index].d3dy);
+      //cull triangles with off screen points
+      if (scrPoints[*index].d3dy > (float)LONG_TEST)
+        piePoly.flags = 0;
+      pieVrts[n].sz = MAKEINT(scrPoints[*index].d3dz);
+      pieVrts[n].tu = pPolys->vrt[n].u;
+      pieVrts[n].tv = pPolys->vrt[n].v;
+      pieVrts[n].light.argb = colour.argb;
+      pieVrts[n].specular.argb = specular.argb;
     }
-  }
-  else //if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    pPolys = shape->polys;
-    for (i = 0; i < shape->npolys; i++, pPolys++)
-    {
-      index = pPolys->pindex;
-      piePoly.flags = pPolys->flags;
-      if (pieFlag & pie_TRANSLUCENT)
-        piePoly.flags |= PIE_ALPHA;
-      else if (pieFlag & pie_ADDITIVE)
-        piePoly.flags &= (0xffffffff - PIE_COLOURKEYED);//dont treat additive images as colour keyed
-      for (n = 0; n < pPolys->npnts; n++, index++)
-      {
-        pieVrts[n].sx = MAKEINT(scrPoints[*index].d3dx);
-        pieVrts[n].sy = MAKEINT(scrPoints[*index].d3dy);
-        //cull triangles with off screen points
-        if (scrPoints[*index].d3dy > (float)LONG_TEST)
-          piePoly.flags = 0;
-        pieVrts[n].sz = MAKEINT(scrPoints[*index].d3dz);
-        pieVrts[n].tu = pPolys->vrt[n].u;
-        pieVrts[n].tv = pPolys->vrt[n].v;
-        pieVrts[n].light.argb = colour.argb;
-        pieVrts[n].specular.argb = specular.argb;
-      }
-      piePoly.nVrts = pPolys->npnts;
-      piePoly.pVrts = &pieVrts[0];
+    piePoly.nVrts = pPolys->npnts;
+    piePoly.pVrts = &pieVrts[0];
 #ifndef PIEPSX   // was #ifdef _WIN32
-      piePoly.pTexAnim = pPolys->pTexAnim;
+    piePoly.pTexAnim = pPolys->pTexAnim;
 #endif
-      if (piePoly.flags > 0)
-        pie_PiePolyFrame(&piePoly, frame,TRUE);	   // draw the polygon ... this is an inline function
-    }
+    if (piePoly.flags > 0)
+      pie_PiePolyFrame(&piePoly, frame,TRUE);	   // draw the polygon ... this is an inline function
   }
   if (pieFlag & pie_BUTTON)
     pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
@@ -643,27 +404,24 @@ void pie_DrawLine(const SDWORD x0, const SDWORD y0, const SDWORD x1, const SDWOR
     if (n != 2)
       return;
   }
-  if (pie_GetRenderEngine() == ENGINE_D3D)
-  {
-    d3dVrts[0].sx = (float)x0;
-    d3dVrts[0].sy = (float)y0;
+  d3dVrts[0].sx = (float)x0;
+  d3dVrts[0].sy = (float)y0;
 
-    d3dVrts[0].sz = (INTERFACE_DEPTH) * INV_MAX_Z;
-    d3dVrts[0].rhw = (float)1.0 / d3dVrts[0].sz;
+  d3dVrts[0].sz = (INTERFACE_DEPTH) * INV_MAX_Z;
+  d3dVrts[0].rhw = (float)1.0 / d3dVrts[0].sz;
 
-    d3dVrts[0].tu = (float)0.0;
-    d3dVrts[0].tv = (float)0.0;
-    d3dVrts[0].color = colour;
-    d3dVrts[0].specular = 0;
+  d3dVrts[0].tu = (float)0.0;
+  d3dVrts[0].tv = (float)0.0;
+  d3dVrts[0].color = colour;
+  d3dVrts[0].specular = 0;
 
-    memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3DTLVERTEX));
-    d3dVrts[1].sx = (float)x1;
-    d3dVrts[1].sy = (float)y1;
+  memcpy(&d3dVrts[1], &d3dVrts[0], sizeof(D3DTLVERTEX));
+  d3dVrts[1].sx = (float)x1;
+  d3dVrts[1].sy = (float)y1;
 
 #ifndef NO_RENDER
-    D3DDrawPoly(2, &d3dVrts[0]);
+  D3DDrawPoly(2, &d3dVrts[0]);
 #endif
-  }
 }
 
 /***************************************************************************
@@ -762,26 +520,23 @@ static void pie_PiePoly(PIEPOLY* poly, const BOOL bClip)
       return;//culled
   }
 
-  if (pie_GetRenderEngine() == ENGINE_D3D)
+  if (bClip)
   {
-    if (bClip)
+    SDWORD n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],TRUE);
+    poly->nVrts = n;
+    poly->pVrts = &clippedVrts[0];
+  }
+  if (poly->nVrts >= 3)
+  {
+    if (poly->flags & PIE_COLOURKEYED)
     {
-      SDWORD n = pie_ClipTextured(poly->nVrts, poly->pVrts, &clippedVrts[0],TRUE);
-      poly->nVrts = n;
-      poly->pVrts = &clippedVrts[0];
+      bBilinear = pie_GetBilinear();
+      pie_SetBilinear(FALSE);
+      D3D_PIEPolygon(poly->nVrts, poly->pVrts);
+      pie_SetBilinear(bBilinear);
     }
-    if (poly->nVrts >= 3)
-    {
-      if (poly->flags & PIE_COLOURKEYED)
-      {
-        bBilinear = pie_GetBilinear();
-        pie_SetBilinear(FALSE);
-        D3D_PIEPolygon(poly->nVrts, poly->pVrts);
-        pie_SetBilinear(bBilinear);
-      }
-      else
-        D3D_PIEPolygon(poly->nVrts, poly->pVrts);
-    }
+    else
+      D3D_PIEPolygon(poly->nVrts, poly->pVrts);
   }
 }
 
@@ -846,170 +601,8 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, const BOOL bClip)
 
 void pie_D3DPoly(PIED3DPOLY* poly)
 {
-#ifdef NO_RENDER
-	return;
-#else
   polyCount++;
   D3DDrawPoly(poly->nVrts, &poly->pVrts[0]);
-#endif
-}
-
-static void pie_D3DPolyFrame(PIED3DPOLY* poly, int frame)
-{
-  // handle texture animated polygons
-
-  if (poly->flags & iV_IMD_TEXANIM)
-  {
-    if (poly->pTexAnim != NULL)
-    {
-      if (poly->pTexAnim->nFrames >= 0)
-        frame %= poly->pTexAnim->nFrames;
-      else //frame is colour key
-        frame %= (-poly->pTexAnim->nFrames);
-
-      if (frame > 0)
-      {
-        int framesPerLine = 256 / poly->pTexAnim->textureWidth;//use TexPage WIDTH define
-
-        int vFrame = 0;
-        while (frame >= framesPerLine)
-        {
-          frame -= framesPerLine;
-          vFrame += poly->pTexAnim->textureHeight;
-        }
-        int uFrame = frame * poly->pTexAnim->textureWidth;
-
-        // no clip for d3d render??
-        // shift the clipped textures for animation
-        for (int j = 0; j < poly->nVrts; j++)
-        {
-          poly->pVrts[j].tu += (float)uFrame / (float)256.0;
-          poly->pVrts[j].tv += (float)vFrame / (float)256.0;
-        }
-      }
-    }
-  }
-
-  pie_D3DPoly(poly);
-}
-
-//old ivis style draw poly
-/***************************************************************************
- * pie_IvisPoly
- *
- * optimised poly draw function for software
- *
- * Assumes render mode NOT set up externally
- *                     ---
- ***************************************************************************/
-static void pie_IvisPoly(const SDWORD texPage, iIMDPoly* poly, const BOOL bClip)
-{
-  int c;
-  iVertex clip[iV_POLY_MAX_POINTS + 4];
-
-  polyCount++;
-
-  // handle texture animated polygons
-  if (!(poly->flags & PIE_NO_CULL) && (poly->npnts >= 3))
-  {
-    //cull if backfaced
-    if (!pie_Clockwise(poly->vrt))
-      return;//culled
-  }
-
-  if (bClip)
-  {
-    // call correct clipper (FLAT, GOUR, TEX)
-    if (poly->flags & iV_IMD_TEX)
-      c = pie_PolyClipTex2D(poly->npnts, &poly->vrt[0], clip);
-    else
-      return;//no clip mode
-    poly->npnts = c;
-    poly->vrt = &clip[0];
-  }
-
-  if (poly->npnts >= 3)
-  {
-    if (poly->npnts == 3)
-    {
-      if (poly->flags & iV_IMD_TEX)
-      {
-        if (poly->flags & PIE_COLOURKEYED)
-          _tttriangle_4101(&poly->vrt[0],iV_TEXTEX(texPage));
-        else
-        {
-          /* this one! */
-          _ttriangle_4101(&poly->vrt[0],iV_TEXTEX(texPage));
-        }
-      }
-    }
-    else
-    {
-      if (poly->flags & iV_IMD_TEX)
-      {
-        if (poly->flags & PIE_COLOURKEYED)
-        {
-          /* This one */
-          _ttpolygon_4101(poly->npnts, &poly->vrt[0],iV_TEXTEX(texPage));
-        }
-        else
-        {
-          /* this one! */
-          _tpolygon_4101(poly->npnts, &poly->vrt[0],iV_TEXTEX(texPage));
-        }
-      }
-    }
-  }
-}
-
-static void pie_IvisPolyFrame(const SDWORD texPage, iIMDPoly* poly, int frame, const BOOL bClip)
-{
-  polyCount++;
-
-  // handle texture animated polygons
-  if (!(poly->flags & PIE_NO_CULL) && (poly->npnts >= 3))
-  {
-    //cull if backfaced
-    if (!pie_Clockwise(poly->vrt))
-      return;//culled
-    poly->flags |= PIE_NO_CULL;//dont check culling again for this poly
-  }
-
-  if ((poly->flags & iV_IMD_TEXANIM) && (frame != 0))
-  {
-#ifndef PIEPSX   // was #ifdef _WIN32
-    if (poly->pTexAnim != NULL)
-    {
-      if (poly->pTexAnim->nFrames >= 0)
-        frame %= poly->pTexAnim->nFrames;
-      else //frame is colour key
-        frame %= (-poly->pTexAnim->nFrames);
-      if (frame > 0)
-      {
-        int framesPerLine = iV_TEXTEX(texPage)->width / poly->pTexAnim->textureWidth;
-        int vFrame = 0;
-        while (frame >= framesPerLine)
-        {
-          frame -= framesPerLine;
-          vFrame += poly->pTexAnim->textureHeight;
-        }
-        int uFrame = frame * poly->pTexAnim->textureWidth;
-        // shift the textures for animation
-        if (poly->flags & iV_IMD_TEXANIM)
-        {
-          for (int j = 0; j < poly->npnts; j++)
-          {
-            poly->vrt[j].u += uFrame;
-            poly->vrt[j].v += vFrame;
-          }
-        }
-      }
-    }
-#endif
-  }
-#ifndef NO_RENDER
-  pie_IvisPoly(texPage, poly, bClip);
-#endif
 }
 
 //ivis style draw function
@@ -1104,63 +697,42 @@ void pie_DrawPoly(const SDWORD numVrts, PIEVERTEX* aVrts, const SDWORD texPage, 
     pie_SetRendMode(REND_ALPHA_TEX);//jps 15apr99 old solid water code
   pie_SetBilinear(TRUE);
 
-  if (rendSurface.usr == iV_MODE_4101)
+  renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], TRUE);
+  renderPoly.flags = 0x08;
+  renderPoly.pVrts = &d3dVrts[0];
+  for (i = 0; i < renderPoly.nVrts; i++)
   {
-    imdPoly.flags = iV_IMD_TEX;
-    imdPoly.npnts = 3;
-    for (i = 0; i < 3; i++)
+    d3dVrts[i].sx = (float)clippedVrts[i].sx;
+    d3dVrts[i].sy = (float)clippedVrts[i].sy;
+    //cull triangles with off screen points
+    if (d3dVrts[i].sy > (float)LONG_TEST)
+      renderPoly.flags = 0;
+    d3dVrts[i].sz = (float)clippedVrts[i].sz * INV_MAX_Z;
+    d3dVrts[i].rhw = (float)1.0 / (float)clippedVrts[i].sz;
+    d3dVrts[i].tu = (float)clippedVrts[i].tu * INV_TEX_SIZE;
+    d3dVrts[i].tv = (float)clippedVrts[i].tv * INV_TEX_SIZE;
+    if (psEffects == NULL)//jps 15apr99 translucent water code
     {
-      imdVrts[i].x = aVrts[i].sx;
-      imdVrts[i].y = aVrts[i].sy;
-      imdVrts[i].u = aVrts[i].tu;
-      imdVrts[i].v = aVrts[i].tv;
-      imdVrts[i].g = (255 + aVrts[i].light.byte.r + aVrts[i].light.byte.g + aVrts[i].light.byte.b) >> 2;
+      d3dVrts[i].color = clippedVrts[i].light.argb;//jps 15apr99 old solid water code
+      d3dVrts[i].specular = clippedVrts[i].specular.argb;//jps 15apr99 old solid water code
     }
-    imdPoly.vrt = &imdVrts[0];
-    pie_IvisPoly(texPage, &imdPoly, TRUE);	   // draw the polygon ... this is an inline function
-  }
-  else//d3d 
-  {
-    renderPoly.nVrts = pie_ClipTextured(numVrts, &aVrts[0], &clippedVrts[0], TRUE);
-    renderPoly.flags = 0x08;
-    renderPoly.pVrts = &d3dVrts[0];
-    for (i = 0; i < renderPoly.nVrts; i++)
+    else//jps 15apr99 translucent water code
     {
-      d3dVrts[i].sx = (float)clippedVrts[i].sx;
-      d3dVrts[i].sy = (float)clippedVrts[i].sy;
-      //cull triangles with off screen points
-      if (d3dVrts[i].sy > (float)LONG_TEST)
-        renderPoly.flags = 0;
-      d3dVrts[i].sz = (float)clippedVrts[i].sz * INV_MAX_Z;
-      d3dVrts[i].rhw = (float)1.0 / (float)clippedVrts[i].sz;
-      d3dVrts[i].tu = (float)clippedVrts[i].tu * INV_TEX_SIZE;
-      d3dVrts[i].tv = (float)clippedVrts[i].tv * INV_TEX_SIZE;
-      if (psEffects == NULL)//jps 15apr99 translucent water code
-      {
-        d3dVrts[i].color = clippedVrts[i].light.argb;//jps 15apr99 old solid water code
-        d3dVrts[i].specular = clippedVrts[i].specular.argb;//jps 15apr99 old solid water code
-      }
-      else//jps 15apr99 translucent water code
-      {
-        UBYTE* psAlpha = psEffects;
-        UBYTE alpha = *psAlpha;//dont scale transparency by fog value
-        clippedVrts[i].light.byte.a = alpha;
-        d3dVrts[i].color = clippedVrts[i].light.argb;
-        d3dVrts[i].specular = clippedVrts[i].specular.argb;
-      }
+      UBYTE* psAlpha = psEffects;
+      UBYTE alpha = *psAlpha;//dont scale transparency by fog value
+      clippedVrts[i].light.byte.a = alpha;
+      d3dVrts[i].color = clippedVrts[i].light.argb;
+      d3dVrts[i].specular = clippedVrts[i].specular.argb;
     }
-    if (renderPoly.nVrts >= 3)
-      pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
   }
+  if (renderPoly.nVrts >= 3)
+    pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
 }
 
-//#ifdef NECROMANCER
 void pie_DrawTile(PIEVERTEX* pv0, PIEVERTEX* pv1, PIEVERTEX* pv2, PIEVERTEX* pv3, const SDWORD texPage)
 {
   SDWORD i;
-  iIMDPoly imdPoly;
   PIED3DPOLY renderPoly;
-  PIEVERTEX* pv;
 
   tileCount++;
 

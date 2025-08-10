@@ -6,6 +6,7 @@
 #include "Vid.h"
 #include "WidgInt.h"
 #include "Widget.h"
+#include "pieBlitFunc.h"
 
 /* The widget heap */
 OBJ_HEAP* psBarHeap;
@@ -21,44 +22,27 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   if (psInit->orientation < WBAR_LEFT || psInit->orientation > WBAR_BOTTOM)
   {
     Fatal("barGraphCreate: Unknown orientation");
-    return FALSE;
   }
 
   if (psInit->size > WBAR_SCALE)
   {
     Fatal("barGraphCreate: Bar size out of range");
-    return FALSE;
   }
   if ((psInit->style & WBAR_DOUBLE) && (psInit->minorSize > WBAR_SCALE))
   {
     Fatal("barGraphCreate: Minor bar size out of range");
-    return FALSE;
   }
 
   /* Allocate the required memory */
-#if W_USE_MALLOC
   *ppsWidget = (W_BARGRAPH*)malloc(sizeof(W_BARGRAPH));
   if (*ppsWidget == NULL)
-#else
-	if (!HEAP_ALLOC(psBarHeap, ppsWidget))
-#endif
   {
     Fatal("barGraphCreate: Out of memory");
-    return FALSE;
   }
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)
   {
-#if W_USE_STRHEAP
-		if (!widgAllocCopyString(&(*ppsWidget)->pTip, psInit->pTip))
-		{
-			/* Out of memory - just carry on without the tip */
-			Fatal("barGraphCreate: Out of memory");
-			(*ppsWidget)->pTip = NULL;
-		}
-#else
     (*ppsWidget)->pTip = psInit->pTip;
-#endif
   }
   else
     (*ppsWidget)->pTip = NULL;
@@ -104,19 +88,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 /* Free the memory used by a barGraph */
 void barGraphFree(W_BARGRAPH* psWidget)
 {
-  
-#if W_USE_STRHEAP
-	if (psWidget->pTip)
-	{
-		widgFreeString(psWidget->pTip);
-	}
-#endif
-
-#if W_USE_MALLOC
   free(psWidget);
-#else
-	HEAP_FREE(psBarHeap, psWidget);
-#endif
 }
 
 /* Initialize a barGraph widget before running it */
@@ -130,7 +102,6 @@ void widgSetBarSize(W_SCREEN* psScreen, const UDWORD id, const UDWORD iValue)
   if (psBGraph == NULL || psBGraph->type != WIDG_BARGRAPH)
   {
     Fatal("widgSetBarSize: Couldn't find widget from id");
-    return;
   }
 
   if (iValue < psBGraph->iRange)
@@ -151,7 +122,6 @@ void widgSetMinorBarSize(W_SCREEN* psScreen, const UDWORD id, const UDWORD iValu
   if (psBGraph == NULL || psBGraph->type != WIDG_BARGRAPH)
   {
     Fatal("widgSetBarSize: Couldn't find widget from id");
-    return;
   }
 
   UDWORD size = WBAR_SCALE * iValue / psBGraph->iRange;
@@ -166,7 +136,7 @@ void barGraphHiLite(W_BARGRAPH* psWidget, const W_CONTEXT* psContext)
 {
   if (psWidget->pTip)
   {
-    tipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, psContext->psForm->aColours,
+    tipStart((WIDGET*)psWidget, psWidget->pTip, psContext->psScreen->TipFontID, (UDWORD*)psContext->psForm->aColours,
              psWidget->x + psContext->xOffset, psWidget->y + psContext->yOffset, psWidget->width, psWidget->height);
   }
 }
@@ -177,7 +147,7 @@ void barGraphHiLiteLost(W_BARGRAPH* psWidget) { tipStop((WIDGET*)psWidget); }
 /* The simple bar graph display function */
 void barGraphDisplay(WIDGET* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  SDWORD x0, y0, x1, y1;
+  SDWORD x0 = 0, y0 = 0, x1 = 0, y1 = 0;
 
   W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;
 
@@ -221,7 +191,7 @@ void barGraphDisplay(WIDGET* psWidget, const UDWORD xOffset, const UDWORD yOffse
 /* The double bar graph display function */
 void barGraphDisplayDouble(WIDGET* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  SDWORD x0, y0, x1, y1, x2, y2, x3, y3;
+  SDWORD x0 = 0, y0 = 0, x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0;
 
   W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;
 
@@ -303,8 +273,8 @@ void barGraphDisplayDouble(WIDGET* psWidget, const UDWORD xOffset, const UDWORD 
 /* The trough bar graph display function */
 void barGraphDisplayTrough(WIDGET* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  SDWORD x0, y0, x1, y1;		// Position of the bar
-  SDWORD tx0, ty0, tx1, ty1;	// Position of the trough
+  SDWORD x0 = 0, y0 = 0, x1 = 0, y1 = 0;		// Position of the bar
+  SDWORD tx0 = 0, ty0 = 0, tx1 = 0, ty1 = 0;	// Position of the trough
   BOOL showBar = TRUE, showTrough = TRUE;
 
   W_BARGRAPH* psBGraph = (W_BARGRAPH*)psWidget;

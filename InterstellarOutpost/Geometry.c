@@ -6,7 +6,6 @@
 #include "Map.h"
 #include "ObjectDef.h"
 #include "display.h"
-#include "geo.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
 #include "objmem.h"

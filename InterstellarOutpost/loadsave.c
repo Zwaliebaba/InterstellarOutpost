@@ -35,6 +35,7 @@
 #include "loop.h"
 #include "mission.h"
 #include "netplay.h"
+#include "pieBlitFunc.h"
 #include "text.h"
 #ifdef PSX
 #include "primatives.h"
@@ -197,8 +198,6 @@ static BOOL _addLoadSave(BOOL bLoad, CHAR* sSearchPath, CHAR* sExtension, CHAR* 
         displayWorld();									// Just display the 3d, no interface
 
         pie_UploadDisplayBuffer(DisplayBuffer);			// Upload the current display back buffer into system memory.
-
-        iV_ScaleBitmapRGB(DisplayBuffer, iV_GetDisplayWidth(), iV_GetDisplayHeight(), 2, 2, 2);	// Make it darker.
 
         radarOnScreen = radOnScreen;
         bRender3DOnly = FALSE;

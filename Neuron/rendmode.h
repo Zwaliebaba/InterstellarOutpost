@@ -2,8 +2,6 @@
 
 #include "ivisdef.h"
 
-#define iV_RenderBegin			pie_LocalRenderBegin
-#define iV_RenderEnd			pie_LocalRenderEnd
 #define	iV_Line					pie_Line
 #define	iV_Box					pie_Box
 #define	iV_BoxFill				pie_BoxFillIndex
@@ -17,8 +15,6 @@
 #define	iV_DrawImageDef				pie_ImageDef
 #define	iV_DrawSemiTransImageDef	pie_ImageDefTrans
 #define iV_UploadDisplayBuffer		pie_UploadDisplayBuffer
-#define iV_DownloadDisplayBuffer	pie_DownloadDisplayBuffer
-#define iV_ScaleBitmapRGB			pie_ScaleBitmapRGB
 
 #define iV_MODE_4101		0x4101			// DDX 640x480x256
 #define REND_D3D_RGB		0x133			// Direct3D 640x480x16bit RGB renderer (mmx)
@@ -56,15 +52,6 @@
 extern iSurface rendSurface;
 extern iSurface* psRendSurface;
 
-//*************************************************************************
-
-#ifdef PSX
-extern void	_iv_vid_setup(void);
-extern iBool iV_VideoOpen(int n);
-#endif
-
-//*************************************************************************
-
 extern int32 iV_VideoMemorySize(int mode);
 extern iBool iV_VideoMemoryLock(int mode);
 extern void iV_VideoMemoryFree(void);
@@ -80,16 +67,7 @@ extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, i
 
 extern int iV_GetDisplayWidth(void);
 extern int iV_GetDisplayHeight(void);
-#ifdef _WIN32
 extern BOOL weHave3DNow(void);	// called whenever - returns a boolean
-
-#endif
-
-//*************************************************************************
-// vid stuff still to be cut down
-//*************************************************************************
-
-extern void (*iV_VSync)(void);
 
 extern void (*iV_pLine)(int x0, int y0, int x1, int y1, uint32 colour);
 extern void (*iV_TransTriangle)(iVertex* vrt);

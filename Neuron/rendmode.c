@@ -5,10 +5,6 @@
 #include "ivispatch.h"
 #include "pieClip.h"
 #include "rendFunc.h"
-#include "v4101.h"
-#include "vsr.h"
-
-void (*iV_VSync)(void);
 
 iSurface rendSurface;
 iSurface* psRendSurface;
@@ -270,7 +266,6 @@ int iV_GetDisplayWidth(void) { return rendSurface.width; }
 
 int iV_GetDisplayHeight(void) { return rendSurface.height; }
 
-void (*iV_VSync)(void);
 void (*iV_pLine)(int x0, int y0, int x1, int y1, uint32 colour);
 void (*iV_TransTriangle)(iVertex* vrt);
 
@@ -300,47 +295,11 @@ void iV_RenderAssign(const int mode, iSurface* s)
 
   g_mode = mode;
 
-  switch (mode)
-  {
-    case iV_MODE_SURFACE:
-      _clear_sr(0);
-      iV_VSync = _vsync_sr;
-      iV_SetTransFilter = SetTransFilter;
-      iV_pLine = _line_sr;
-      iV_ppBitmap = _bitmap_sr;
-      iV_ppBitmapTrans = _tbitmap_sr;
-      iV_pBox = _box_sr;
-      break;
-
-    case iV_MODE_4101:
-      iV_VSync = _vsync_4101;
-      iV_pLine = _line_4101;
-      iV_tgTriangle = _tgtriangle_4101;
-      iV_tgPolygon = _tgpolygon_4101;
-      iV_pBox = _box_4101;
-      iV_pBoxFill = _boxf_4101;
-      iV_ppBitmap = _bitmap_4101;
-      iV_ppBitmapColourTrans = _tbitmapcolour_4101;
-      iV_ppBitmapTrans = _tbitmap_4101;
-      iV_SetTransFilter = SetTransFilter;
-      break;
-
-    case REND_D3D_RGB:
-    case REND_D3D_HAL:
-    case REND_D3D_REF:
-      iV_VSync = _vsync_4101;
-      iV_pLine = _dummyFunc2_D3D;
-      iV_pBox = _dummyFunc2_D3D;
-      iV_pBoxFill = _dummyFunc2_D3D;
-      iV_ppBitmap = _dummyFunc5_D3D;
-      iV_ppBitmapColourTrans = _dummyFunc6_D3D;
-      iV_ppBitmapTrans = _dummyFunc5_D3D;
-      iV_SetTransFilter = SetTransFilter_D3D;
-      break;
-  }
-
-  iV_DEBUG0("vid[RenderAssign] = assigned renderer :\n");
-#ifndef PIEPSX		// was #ifdef _WIN32
-  iV_DEBUG5("usr %d\nflags %x\nxcentre, ycentre %d\nbuffer %p\n", s->usr, s->flags, s->xcentre, s->ycentre, s->buffer);
-#endif
+  iV_pLine = _dummyFunc2_D3D;
+  iV_pBox = _dummyFunc2_D3D;
+  iV_pBoxFill = _dummyFunc2_D3D;
+  iV_ppBitmap = _dummyFunc5_D3D;
+  iV_ppBitmapColourTrans = _dummyFunc6_D3D;
+  iV_ppBitmapTrans = _dummyFunc5_D3D;
+  iV_SetTransFilter = SetTransFilter_D3D;
 }

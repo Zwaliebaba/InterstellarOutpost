@@ -1,13 +1,10 @@
 #include "pch.h"
-#include "geo.h"//matrix code
 #include "pieState.h"
 #include "piedef.h"
 #include "rendmode.h"
-/* Includes from PUMPKIN stuff */
 #include "Component.h"
 #include "Display3D.h"
 #include "Effects.h"
-
 #include "MiscImd.h"
 #include "ObjectDef.h"
 #include "Stats.h"
@@ -17,9 +14,7 @@
 #include "map.h"
 #include "message.h"
 #include "pieBlitFunc.h"
-#ifdef _WIN32
 #include "Atmos.h"
-#endif
 
 #define NUM_BUCKETS		8000
 #define NUM_OBJECTS		4000

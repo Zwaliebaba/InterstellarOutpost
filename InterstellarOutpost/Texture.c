@@ -1,10 +1,5 @@
 #include "pch.h"
-#ifdef _WIN32
-/* Texture stuff. Calls 3dfxText functions in the 3dfx cases */
-/* Alex McLean, Pumpkin Studios, EIDOS Interactive, 1997 */
-
 #include "Texture.h"
-
 #include "Radar.h"
 #include "display3Ddef.h"
 #include "dx6TexMan.h"
@@ -29,8 +24,6 @@ iPalette tempPal;
 iSprite tilesPCX;
 /* Stores the raw PCX data for the terrain tiles at load file time */
 iBitmap** tilesRAW;
-/* How many tiles have we loaded */
-//UDWORD	numTiles;
 UDWORD numPCXTiles;
 /* How many pages have we loaded (hardware)*/
 SDWORD firstTexturePage;
@@ -265,15 +258,8 @@ void remakeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const
       presentLoc += tileWidth;
       src += tileWidth;
       /* Have we got all the tiles from the source!? */
-      if (tilesProcessed == tilesPerSource)// || (tileStorage[0] == 0))//hack probably causes too many texture pages to be used
+      if (tilesProcessed == tilesPerSource)
       {
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        {
-          index = iV_TEXPAGE(firstTexturePage+pageNumber)->textPage3dfx;
-          pageId[pageNumber] = index;
-          pie_Reload8bitTexturePage(sprite.bmp, (UWORD)sprite.width, (UWORD)sprite.height, index);
-        }
-        else //D3D
           dtm_LoadTexSurface(&_TEX_PAGE[pageId[pageNumber]].tex, pageId[pageNumber]);
         goto exit;
       }
@@ -281,18 +267,8 @@ void remakeTileTexturePages(const UDWORD srcWidth, const UDWORD srcHeight, const
       /* Have we run out of texture page? */
       if (tilesProcessed % tilesPerPage == 0)
       {
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        {
-          /* If so, download this one and reset to start again */
-          index = iV_TEXPAGE(firstTexturePage+pageNumber)->textPage3dfx;
-          pageId[pageNumber] = index;
-          pie_Reload8bitTexturePage(sprite.bmp, (UWORD)sprite.width, (UWORD)sprite.height, index);
-        }
-        else //D3D
-        {
-          /* If so, download this one and reset to start again */
-          dtm_LoadTexSurface(&_TEX_PAGE[pageId[pageNumber]].tex, pageId[pageNumber]);
-        }
+        /* If so, download this one and reset to start again */
+        dtm_LoadTexSurface(&_TEX_PAGE[pageId[pageNumber]].tex, pageId[pageNumber]);
         pageNumber++;
         sprite.bmp = _TEX_PAGE[pageId[pageNumber]].tex.bmp;
         presentLoc = sprite.bmp;
@@ -443,5 +419,3 @@ void pcxBufferTo16Bit(const UBYTE* origBuffer, UWORD* newBuffer)
     *newBuffer++ = newColour;
   }
 }
-
-#endif

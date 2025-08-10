@@ -20,9 +20,9 @@ static RES_TYPE* psResTypes = NULL;
 // and a NULL name check on PSX (static array)
 
 #define resValidType(Type) (Type)
-#define resNextType(Type)  (Type->psNext)
-#define resGetResDataPointer(psRes) (psRes->pData)
-#define resGetResBlockID(psRes) (psRes->blockID)
+#define resNextType(Type)  ((Type)->psNext)
+#define resGetResDataPointer(psRes) ((psRes)->pData)
+#define resGetResBlockID(psRes) ((psRes)->blockID)
 
 /* The initial resource directory and the current resource directory */
 STRING aResDir[FILE_MAXCHAR];
@@ -744,7 +744,7 @@ void resReleaseBlockData(const SDWORD blockID)
 #ifdef _DEBUG
         if (psRes->usage == 0)
         {
-          DebugTrace("%s resource: %x not used\n", psT->aType, psRes->HashedID);
+          DebugTrace("{} resource: {:x} not used\n", psT->aType, psRes->HashedID);
         }
 #endif
         if (psT->release != NULL)

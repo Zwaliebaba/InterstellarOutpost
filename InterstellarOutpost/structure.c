@@ -1465,9 +1465,6 @@ BOOL structureDamage(STRUCTURE* psStructure, UDWORD damage, const UDWORD weaponC
 /* Set the type of droid for a factory to build */
 BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, UBYTE quantity)
 {
-  /* psTempl might be NULL if the build is being cancelled in the middle */
-  ASSERT_TEXT(psTempl == NULL, "structSetManufacture: invalid Template pointer");
-
   //assign it to the Factory
   FACTORY* psFact = (FACTORY*)psStruct->pFunctionality;
   psFact->psSubject = (BASE_STATS*)psTempl;

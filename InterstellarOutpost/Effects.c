@@ -1,88 +1,41 @@
 #include "pch.h"
-/*
-	Spot FX code - will handle every miscellaneous imd render and update for temporary
-	entities except projectiles.
-	Handles stuff like
-	- Smoke sprites on the card.
-	- Explosions
-	- Building body kit - flashing lights etc etc
-	- Construction graphics
-	- Gravitons
-	- Dust
-	- Blood
-
-	It's now PSX friendly in that there's no floats
-
-	************************************************************
-	* STILL NEED TO REMOVE SOME MAGIC NUMBERS INTO #DEFINES!!! *
-	************************************************************
-*/
-
+#include "Effects.h"
 #include <assert.h>
 #include <stdio.h>
 #include "Bucket3D.h"
 #include "Display3d.h"
-
+#include "FrameResource.h"
 #include "GTime.h"
-#include "Map.h"
-#include "geo.h" //ivis matrix code
-#include "ivisdef.h" //ivis matrix code
-#include "pieState.h"
-#include "piedef.h" //ivis matrix code
-#ifdef _WIN32
-#include "Mission.h"
-#include "pieMode.h"
-#endif
-
-/*Remove this one!!! :-( */
-#include "Effects.h"
+#include "Game.h"
 #include "HCI.h"
+#include "Input.h"
 #include "Lighting.h"
 #include "Loop.h"
+#include "Map.h"
 #include "MiscImd.h"
+#include "Mission.h"
+#include "MultiPlay.h"
 #include "audio.h"
 #include "audio_id.h"
-#ifdef PSX
-#include "vid.h"
-#include "vpsx.h"
-#include "primatives.h"
-#include "drawIMD_psx.h"
-#include <inline_c.h>
-#include <gtemac.h>
-#else
-#include "MultiPlay.h"
-#endif
-
-#include "FrameResource.h"
-#include "Game.h"
-#include "Input.h"
+#include "ivisdef.h" 
 #include "ivispatch.h"
 #include "objmem.h"
-//#define COUNTOFFSCREEN
+#include "pieMode.h"
+#include "pieState.h"
+#include "piedef.h" 
 
-#ifdef _WIN32
 #define DOLIGHTS
-#endif
 
 extern UWORD OffScreenEffects;
 
 /* Our list of all game world effects */
 EFFECT asEffectsList[MAX_EFFECTS];
 
-#define FIREWORK_EXPLODE_HEIGHT			400
-#define STARBURST_RADIUS				150
-#define STARBURST_DIAMETER				300
-
-#define	EFFECT_SMOKE_ADDITIVE			1
-#define	EFFECT_STEAM_ADDITIVE			8
-#define	EFFECT_WAYPOINT_ADDITIVE		32
 #define	EFFECT_EXPLOSION_ADDITIVE		164
 #define EFFECT_PLASMA_ADDITIVE			224
 #define	EFFECT_SMOKE_TRANSPARENCY		130
 #define	EFFECT_STEAM_TRANSPARENCY		128
-#define	EFFECT_WAYPOINT_TRANSPARENCY	128
 #define	EFFECT_BLOOD_TRANSPARENCY		128
-#define	EFFECT_EXPLOSION_TRANSPARENCY	164
 
 #define	EFFECT_DROID_DIVISION			101
 #define	EFFECT_STRUCTURE_DIVISION		103
@@ -883,54 +836,32 @@ void updateExplosion(EFFECT* psEffect)
   UDWORD range;
   FRACT scaling;
 
-#ifdef _WIN32
-  if (pie_Hardware())//pc only on hardware, always on PSX
+  if (TEST_LIT(psEffect))
   {
-#endif
-    if (TEST_LIT(psEffect))
+    if (psEffect->lifeSpan)
     {
-      if (psEffect->lifeSpan)
-      {
-        percent = PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan);
-        if (percent > 100)
-          percent = 100;
-        else
-        {
-          if (percent > 50)
-            percent = 100 - percent;
-        }
-      }
-      else
+      percent = PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan);
+      if (percent > 100)
         percent = 100;
-
-      range = percent;
-      //#ifdef DOLIGHTS
-      light.position.x = MAKEINT(psEffect->position.x);
-      light.position.y = MAKEINT(psEffect->position.y);
-      light.position.z = MAKEINT(psEffect->position.z);
-      light.range = 3 * range / 2;
-      light.colour = LIGHT_RED;
-      processLight(&light);
-      //#endif
+      else
+      {
+        if (percent > 50)
+          percent = 100 - percent;
+      }
     }
-#ifdef _WIN32
+    else
+      percent = 100;
+
+    range = percent;
+    //#ifdef DOLIGHTS
+    light.position.x = MAKEINT(psEffect->position.x);
+    light.position.y = MAKEINT(psEffect->position.y);
+    light.position.z = MAKEINT(psEffect->position.z);
+    light.range = 3 * range / 2;
+    light.colour = LIGHT_RED;
+    processLight(&light);
+    //#endif
   }
-#endif
-
-#ifdef DOLIGHTS
-  /*
-    if(psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
-    {
-      light.position.x = MAKEINT(psEffect->position.x);
-      light.position.y = MAKEINT(psEffect->position.y);
-      light.position.z = MAKEINT(psEffect->position.z);
-      light.range = getTimeValueRange(1024,512);
-      if(light.range>256) light.range = 512-light.range;
-      light.colour = LIGHT_RED;
-      processLight(&light);
-    }
-  */
-#endif
 
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
   {
@@ -1088,10 +1019,6 @@ void updateGraviton(EFFECT* psEffect)
   UDWORD groundHeight;
   MAPTILE* psTile;
 
-#ifdef _WIN32
-  if (pie_Hardware())//pc only on hardware, always on PSX
-  {
-#endif
     LIGHT light;
 #ifdef DOLIGHTS
     if (psEffect->type != GRAVITON_TYPE_GIBLET)
@@ -1103,9 +1030,6 @@ void updateGraviton(EFFECT* psEffect)
       light.colour = LIGHT_YELLOW;
       processLight(&light);
     }
-#endif
-#ifdef _WIN32
-  }
 #endif
 
   if (gamePaused())
@@ -2060,12 +1984,10 @@ Renders the standard smoke effect - it is now scaled in real-time as well
 */
 void renderSmokeEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32		// not on psx yet
   UDWORD percent;
-  UDWORD transparency;
+  UDWORD transparency = 0;
   iVector vec;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   /* Establish world position */
   vec.x = (UDWORD)MAKEINT(psEffect->position.x) - g_player.p.x - terrainMidX * TILE_UNITS;
@@ -2089,57 +2011,24 @@ void renderSmokeEffect(EFFECT* psEffect)
   if (TEST_FACING(psEffect))
   {
     /* Always face the viewer! */
-    /*		TEST_FLIPPED_Y(psEffect) ? iV_MatrixRotateY(-player.r.y+iV_DEG(180)) : */
     iV_MatrixRotateY(-g_player.r.y);
-    /*		TEST_FLIPPED_X(psEffect) ? iV_MatrixRotateX(-player.r.x+iV_DEG(180)) : */
     iV_MatrixRotateX(-g_player.r.x);
   }
 
-  /* Small smoke - used for the droids */
-  //		if(psEffect->type == SMOKE_TYPE_DRIFTING_SMALL OR psEffect->type == SMOKE_TYPE_TRAIL)
-
   if (TEST_SCALED(psEffect))
   {
-#ifdef _WIN32
     if (pie_Hardware())
     {
-#ifdef HARDWARE_TEST//test additive
-			percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime),psEffect->lifeSpan)));
-			if(percent<10 AND psEffect->type == SMOKE_TYPE_TRAIL)
-			{
-				scaleMatrix((3 * percent/10 * psEffect->baseScale)/100);
-				transparency = (EFFECT_SMOKE_ADDITIVE * (100 - 10))/100;
-			}
-			else
-			{
-				scaleMatrix((4 * percent * psEffect->baseScale)/100);
-				transparency = (EFFECT_SMOKE_ADDITIVE * (100 - percent))/100;
-			}
-#else//Constant alpha
       percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan));
-      scaleMatrix(percent + psEffect->baseScale);
-      transparency = EFFECT_SMOKE_TRANSPARENCY * (100 - percent) / 100;
-#endif
-    }
-    else
-#endif
-    {//software
-      percent = MAKEINT(PERCENT(gameTime - psEffect->birthTime, psEffect->lifeSpan)) / 2;
       scaleMatrix(percent + psEffect->baseScale);
       transparency = EFFECT_SMOKE_TRANSPARENCY * (100 - percent) / 100;
     }
   }
 
   // set up lighting
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(TRUE);
-  else if (pie_GetRenderEngine() == ENGINE_D3D)//JPS smoke strength increased for d3d 12 may 99
     transparency = transparency * 3 / 2;
 
   /* Make imds be transparent on 3dfx */
@@ -2160,35 +2049,6 @@ void renderSmokeEffect(EFFECT* psEffect)
 
   /* Pop the matrix */
   iV_MatrixEnd();
-#else // Start of PSX version.
-	UDWORD percent;
-	UBYTE  offset;
-	UDWORD Scale = 100;
-	PIE PieParams;
-
-	if(TEST_SCALED(psEffect))
-	{
-		percent = PERCENT((gameTime - psEffect->birthTime),psEffect->lifeSpan);
-		Scale = percent + psEffect->baseScale;
-	}
-
-	PieParams.Flags = PIE_COLOURED | PIE_TRANSPARENT;
-	if(psEffect->type == SMOKE_TYPE_TRAIL)
-	{
-		PieParams.ColourRGB[0] = 
-		PieParams.ColourRGB[1] = 
-		PieParams.ColourRGB[2] = 64;
-	} else {
-		PieParams.ColourRGB[0] = 
-		PieParams.ColourRGB[1] = 
-		PieParams.ColourRGB[2] = 16;
-	}
-	PieParams.TransMode = TRANSMODE_ADDITIVE;
-
-//	PieParams.Flags = PIE_TRANSPARENT;
-//	PieParams.TransMode = TRANSMODE_TRANSLUCENT;
-	rendEffect(psEffect,Scale,&PieParams);
-#endif
 }
 
 // ----------------------------------------------------------------------------------------
@@ -2196,7 +2056,6 @@ void renderSmokeEffect(EFFECT* psEffect)
 // ----------------------------------------------------------------------------------------
 void effectSetUpFirework(EFFECT* psEffect)
 {
-#ifdef _WIN32
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
   {
     psEffect->velocity.x = 200 - rand() % 400;
@@ -2239,7 +2098,6 @@ void effectSetUpFirework(EFFECT* psEffect)
   }
 
   psEffect->frameDelay = EXPLOSION_FRAME_DELAY * 2;
-#endif
 }
 
 // ----------------------------------------------------------------------------------------
@@ -3139,527 +2997,3 @@ BOOL readFXData(UBYTE* pFileData, const UDWORD fileSize)
 // -----------------------------------------------------------------------------------
 void addFireworksEffect(void) {}
 // -----------------------------------------------------------------------------------
-
-// ----------------------------------------------------------------------------------------
-#ifdef PSX	// PSX specific effect renderer.
-
-// Render an effect.
-//
-// Assumes world matrix context already set up.
-//
-// psEffect		Pointer to effect to render.
-// Scale		Percentage scale.
-// TransRate	Transparency rate ( Currently renders all 2d effects transparent and 3d effects solid)
-//
-void rendEffect(EFFECT *psEffect,UDWORD Scale,PIE *Params)
-{
-	iVector	vec;
-
-	/* Establish world position */
-	vec.x = (MAKEINT(psEffect->position.x) - player.p.x) - terrainMidX * TILE_UNITS;
-	vec.y = MAKEINT(psEffect->position.y);
-	vec.z = terrainMidY * TILE_UNITS - (MAKEINT(psEffect->position.z) - player.p.z);
-
-	rendMultiPIERot(psEffect->imd,psEffect->frameNumber,
-					&vec,&psEffect->rotation,NULL,
-					Scale,Params);
-}
-
-
-// Render any one of a number of different PIE types.
-//
-// Assumes world matrix context already set up.
-// Sets up local transformation and rotation.
-//
-// Shape		Pointer to the PIE to render.
-// frameNumber	Frame number , only used for 2d sprite type PIE's
-// Position		Position in the world.
-// Rotation		The pie's rotation, only used for 3d IMD tyoe PIE's
-// 				If Position or Rotation = NULL then uses current matrix context.
-// Scale		Percentage scale.
-//
-//
-void rendMultiPIERot(iIMDShape *Shape,UWORD frameNumber,
-				iVector *Position,iVector *Rotation,iVector *Offset,UDWORD Scale,PIE *Params)
-{
-	iVector	vec;
-	SDWORD	rx,rz;
-
-	SVECTOR CurPoint;
-	SWORD sxy[4*2];
-	SDWORD Zed,Flag;
-	SDWORD OtZ;
-	
-	ORDERTAB *pOrderingTable;
-	UBYTE *pPrimBuffer;
-	POLY_FT4 *Poly;
-	IMAGEDEF *Image;
-	UWORD Width;
-	UWORD Height;
-	UWORD Tu;
-	UWORD Tv;
-	UWORD ImageID;
-	SDWORD Ratio;
-	SDWORD XOffset,YOffset;
-	iVector VOffset;
-
-	if(Shape == NULL) {
-		DebugTrace("rendMultiPIERot : Shape == NULL\n");
-		return;
-	}
-//	assert(Shape);		// Make sure that the suplied IMD is not zero , (cause it is on my machine!)
-
-	if((Rotation != NULL) && (Position != NULL)) {
-		iVector CamVec;
-		
-		// Save the current matrix.
-		psxSaveMatrix();
-
-		// Set position and camera pos.
-		CamVec.x = player.p.x & (TILE_UNITS-1);
-		CamVec.y = 0;
-		CamVec.z = player.p.z & (TILE_UNITS-1);
-		geomTranslatePosCam(Position,&CamVec);
-
-//		/* Establish world position */
-//		vec.x = Position->x;
-//		vec.y = -Position->y;
-//		vec.z = Position->z;
-//
-//		// Save the current matrix.
-//		psxSaveMatrix();
-//
-//		// Position the effect in the world.
-//		psxiV_TRANSLATE(vec.x,vec.y,vec.z);
-//
-//		/* Offset from camera */
-//		rx = player.p.x & (TILE_UNITS-1);
-//		rz = player.p.z & (TILE_UNITS-1);
-//
-//		/* Move to camera reference */
-//		psxiV_TRANSLATE(rx,0,-rz);
-	}
-
-	if(Shape->flags & iV_IMD_XEFFECT) {
-		// It's a 2d IMAGE type effect mapped onto a POLY_FT4.
-		iIMDShapeEffect *ShapeEffect = (iIMDShapeEffect*)Shape;
-
-		assert(!(ShapeEffect->flags & iV_IMD_XEFFECT_PROJECTILE));
-
-//		ShapeEffect->flags = 1 | iV_IMD_XEFFECT_WPLANE;	// For Testing.
-
-		if((Rotation != NULL) && (Position != NULL)) {
-			// Do objects local rotation.
-			if(ShapeEffect->flags & iV_IMD_XEFFECT_VPLANE) {
-				// Always face the viewer.
-				geomRotateMatrixXY(-player.r.x,-player.r.y);
-//				psxiV_MatrixRotateX(-player.r.x);
-//				psxiV_MatrixRotateY(-player.r.y);
-			}	// Else Parallel to world plane so don't rotate it.
-
-			psxUseMatrix();
-		}
-
-		frameNumber = frameNumber % ShapeEffect->numframes;
-
-		// Get the ratio of the 3d size to the 2d size.
-		Ratio = (ShapeEffect->xsize * 256) / ShapeEffect->ysize;
-		Scale = (Scale * Ratio) / 256;
-
-		ImageID = ShapeEffect->firstframe + frameNumber;
-
-		assert(ImageID < ((IMAGEFILE*)ShapeEffect->ImageFile)->Header.NumImages);
-		Image = &((IMAGEFILE*)ShapeEffect->ImageFile)->ImageDefs[ImageID];
-
-		// Calculate 3d width ,height and offset.
-		Width = (Image->Width*Scale)/100;
-		Height = (Image->Height*Scale)/100;
-		XOffset = (Image->XOffset*(SDWORD)Scale)/100;
-		YOffset = (Image->YOffset*(SDWORD)Scale)/100;
-
-		if(Offset != NULL) {
-			VOffset = *Offset;
-		} else {
-			VOffset.x = VOffset.y = VOffset.z = 0;
-		}
-
-	 	// Transform.
-		if(ShapeEffect->flags & iV_IMD_XEFFECT_VPLANE) {
-			CurPoint.vx = VOffset.x + XOffset;
-			CurPoint.vy = VOffset.y + YOffset;
-			CurPoint.vz = VOffset.z + 0;
-//			RotTransPers(&CurPoint,(long *)&sxy[0],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vx += Width;
-        	gte_stsxy((long *)&sxy[0]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vx += Width;
-//			RotTransPers(&CurPoint,(long *)&sxy[2],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vy += Height;
-        	gte_stsxy((long *)&sxy[2]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vy += Height;
-//			RotTransPers(&CurPoint,(long *)&sxy[4],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vx = VOffset.x + XOffset;
-        	gte_stsxy((long *)&sxy[4]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vx = VOffset.x + XOffset;
-//			OtZ = RotTransPers(&CurPoint,(long *)&sxy[6],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-        	gte_stsxy((long *)&sxy[6]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-			gte_stszotz(&OtZ);
-		} else {
-			CurPoint.vx = VOffset.x + XOffset;
-			CurPoint.vz = VOffset.z + YOffset;
-			CurPoint.vy = VOffset.y + 0;
-//			RotTransPers(&CurPoint,(long *)&sxy[0],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vx += Width;
-        	gte_stsxy((long *)&sxy[0]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vx += Width;
-//			RotTransPers(&CurPoint,(long *)&sxy[2],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vz += Height;
-        	gte_stsxy((long *)&sxy[2]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vz += Height;
-//			RotTransPers(&CurPoint,(long *)&sxy[4],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-			CurPoint.vx = VOffset.x + XOffset;
-        	gte_stsxy((long *)&sxy[4]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-//			gte_stszotz(&OtZ);
-//			CurPoint.vx = VOffset.x + XOffset;
-//			OtZ = RotTransPers(&CurPoint,(long *)&sxy[6],&Zed,&Flag);	// Generate the screen coords 
-			gte_ldv0(&CurPoint);
-    	    gte_rtps();
-        	gte_stsxy((long *)&sxy[6]);
-//	        gte_stdp(r3);
-//			gte_stflg(&Flag);
-			gte_stszotz(&OtZ);
-		}
-
-
-//DebugTrace("%d\n",OtZ);
-		if(OtZ < 0) {
-			// Behind the view plane.
-			if((Rotation != NULL) && (Position != NULL)) {
-				// Restore the current matrix.
-				psxRestoreMatrix();
-			}
-			return;
-		}
-
-
-		if( ( PointOffScreen(sxy[0],sxy[1]) ) && 
-			( PointOffScreen(sxy[2],sxy[3]) ) && 
-			( PointOffScreen(sxy[4],sxy[5]) ) && 
-			( PointOffScreen(sxy[6],sxy[7]) ) ) {
-
-#ifdef COUNTOFFSCREEN
-			OffScreenEffects ++;
-#endif
-			// Off screen.
-			if((Rotation != NULL) && (Position != NULL)) {
-				// Restore the current matrix.
-				psxRestoreMatrix();
-			}
-			return;
-		}
-
-		if(Params != NULL) {
-			if(Params->Flags & PIE_OTZ) {
-				OtZ = Params->OtZ;
-			}
-		}
-
-		OtZ = psxiv_LimitZ(OtZ);
-
-		// Draw.
-		GetCurrentOT(&pOrderingTable);
-		GetPrimBufferPos(&pPrimBuffer);
-
-		Poly = (POLY_FT4*)pPrimBuffer;
-
-		if(DoesPrimFit(Poly,sizeof(POLY_FT4))==TRUE) {
-			Poly->clut=Image->PalID;
-			Poly->tpage=Image->TPageID;
-
-			_setXY4(Poly, sxy[0],sxy[2],sxy[6],sxy[4]);
-//			setXY4(Poly, sxy[0],sxy[1],
-//						sxy[2],sxy[3],
-//						sxy[6],sxy[7],
-//						sxy[4],sxy[5]);
-
-			Tu = Image->Tu;
-			Tv = Image->Tv;
-			Width = Image->Width-1;		// Subtracting 1 gets rid of those nasty edge artefacts.
-			Height = Image->Height-1;
-
-			setUV4(Poly, Tu,Tv,
-						Tu+Width,Tv,
-						Tu,Tv+Height,
-						Tu+Width,Tv+Height);
-
-//			setPolyFT4(Poly);
-
-			if(Params != NULL) {
-				if(Params->Flags & PIE_COLOURED) {
-					_setRGB0(Poly,Params->ColourRGB[0]);
-//					setRGB0(Poly,Params->ColourRGB[0],Params->ColourRGB[1],Params->ColourRGB[2]);
-					setShadeTex(Poly,0);
-				} else {
-					setShadeTex(Poly,1);
-				}
-
-				setPolyFT4(Poly);
-
-				if(Params->Flags & PIE_TRANSPARENT) {
-					setSemiTrans(Poly,1);
-					setTransType(Poly,Params->TransMode);
-				} else {
-					setSemiTrans(Poly,0);
-				}
-			} else {
-				setPolyFT4(Poly);
-				setSemiTrans(Poly,0);
-				setShadeTex(Poly,1);
-			}
-
-			OtZ = psxiv_DoZBias(OtZ);
-//			psxiv_DoZBias(&OtZ);
-//			if(OtZ < OT2D_SIZE) {
-//				OtZ = OT2D_SIZE + 1;
-//			}
-
-//			setPolyFT4(Poly);
-			addPrim( pOrderingTable + OtZ, Poly);
-
-			SetPrimBufferPos(pPrimBuffer+sizeof(POLY_FT4));
-		}
-	} else {
-		// It's a 3d model type effect.
-		SWORD dummyscreen[2];
-		static SVECTOR ZeroVector={0,0,0};
-//		PIE PieParams;
-
-		if((Rotation != NULL) && (Position != NULL)) {
-			geomRotateMatrixYXZ(DEG(Rotation->x),DEG(Rotation->y),DEG(Rotation->z));
-//			psxiV_MatrixRotateY(DEG(Rotation->y));
-//		   	psxiV_MatrixRotateX(DEG(Rotation->x));
-//		   	psxiV_MatrixRotateZ(DEG(Rotation->z));
-
-			psxUseMatrix();
-
-			SetBSPObjectPos(Position->x,Position->y,Position->z);
-		}
-
-//		SetBSPObjectPos(Position->x,Position->y,Position->z);
-
-//		psxiv_SetIMDZ(psxiV_RotateProject(&ZeroVector,dummyscreen));
-  		gte_ldv0(&ZeroVector);
-   	  	gte_rtps();
-		gte_stszotz(&OtZ);
-		psxiv_SetIMDZ(OtZ);
-
-		if(Params != NULL) {
-			if( !(Params->Flags & PIE_PALETTEID) ) {
-				Params->Flags = PIE_PALETTEID;
-				Params->PaletteID = 0;
-			}
-		}
-		DrawPie(Shape,Params);
-	}
-
-	if((Rotation != NULL) && (Position != NULL)) {
-		// Restore the current matrix.
-		psxRestoreMatrix();
-	}
-}
-
-
-#define PERSMUL	(256)
-
-void rend2DEffect(iIMDShape *Shape,UWORD frameNumber,
-				iVector *Offset,UDWORD Scale,PIE *Params)
-{
-	iVector	vec;
-	SDWORD	rx,rz;
-
-	SVECTOR CurPoint;
-	SWORD sxy[4*2];
-	SDWORD Zed;	//,Flag;
-	SDWORD OtZ;
-
-	ORDERTAB *pOrderingTable;
-	UBYTE *pPrimBuffer;
-	POLY_FT4 *Poly;
-	IMAGEDEF *Image;
-	UWORD Width;
-	UWORD Height;
-	UWORD Tu;
-	UWORD Tv;
-	UWORD ImageID;
-	SDWORD Ratio;
-	SDWORD XOffset,YOffset;
-	iVector VOffset;
-
-
-	if(Shape->flags & iV_IMD_XEFFECT) {
-		// It's a 2d IMAGE type effect mapped onto a POLY_FT4.
-		iIMDShapeEffect *ShapeEffect = (iIMDShapeEffect*)Shape;
-
-		assert(!(ShapeEffect->flags & iV_IMD_XEFFECT_PROJECTILE));
-
-		frameNumber = frameNumber % ShapeEffect->numframes;
-
-		// Get the ratio of the 3d size to the 2d size.
-		Ratio = (ShapeEffect->xsize * 256) / ShapeEffect->ysize;
-		Scale = (Scale * Ratio) / 256;
-
-		ImageID = ShapeEffect->firstframe + frameNumber;
-
-		assert(ImageID < ((IMAGEFILE*)ShapeEffect->ImageFile)->Header.NumImages);
-		Image = &((IMAGEFILE*)ShapeEffect->ImageFile)->ImageDefs[ImageID];
-
-		// Calculate 3d width ,height and offset.
-		Width = (Image->Width*Scale)/100;
-		Height = (Image->Height*Scale)/100;
-		XOffset = (Image->XOffset*(SDWORD)Scale)/100;
-		YOffset = (Image->YOffset*(SDWORD)Scale)/100;
-
-		if(Offset != NULL) {
-			VOffset = *Offset;
-		} else {
-			VOffset.x = VOffset.y = VOffset.z = 0;
-		}
-
-//		OtZ = RotTransPers(&VOffset,(long *)&sxy[0],&Zed,&Flag);	// Generate the screen coords 
-		gte_ldv0(&VOffset);
-        gte_rtps();
-        gte_stsxy((long *)&sxy[0]);
-//        gte_stdp(r3);
-//        gte_stflg(&Flag);
-		gte_stszotz(&OtZ);
-
-		// Apply perspective.
-		if(OtZ > 0) {
-			Width = (Width*PERSMUL)/OtZ;
-			Height = (Height*PERSMUL)/OtZ;
-			XOffset = (XOffset*PERSMUL)/OtZ;
-			YOffset = (YOffset*PERSMUL)/OtZ;
-		} else {
-			// Behind the view plane.
-			return;
-		}
-
-		if(Params != NULL) {
-			if(Params->Flags & PIE_OTZ) {
-				OtZ = Params->OtZ;
-			}
-		}
-
-//		OtZ = psxiv_LimitZ(OtZ);
-
-		sxy[0] += XOffset;
-		sxy[1] += YOffset;
-
-		sxy[2] = sxy[0]+Width;
-		sxy[3] = sxy[1];
-
-		sxy[4] = sxy[0]+Width;
-		sxy[5] = sxy[1]+Height;
-
-		sxy[6] = sxy[0];
-		sxy[7] = sxy[1]+Height;
-
-		// Draw.
-		GetCurrentOT(&pOrderingTable);
-		GetPrimBufferPos(&pPrimBuffer);
-
-		Poly = (POLY_FT4*)pPrimBuffer;
-
-		if(DoesPrimFit(Poly,sizeof(POLY_FT4))==TRUE) {
-			Poly->clut=Image->PalID;
-			Poly->tpage=Image->TPageID;
-
-			_setXY4(Poly, sxy[0],sxy[2],sxy[6],sxy[4]);
-//			setXY4(Poly, sxy[0],sxy[1],
-//						sxy[2],sxy[3],
-//						sxy[6],sxy[7],
-//						sxy[4],sxy[5]);
-
-			Tu = Image->Tu;
-			Tv = Image->Tv;
-			Width = Image->Width;
-			Height = Image->Height;
-
-			setUV4(Poly, Tu,Tv,
-						Tu+Width,Tv,
-						Tu,Tv+Height,
-						Tu+Width,Tv+Height);
-
-//			setPolyFT4(Poly);
-
-			if(Params != NULL) {
-				if(Params->Flags & PIE_COLOURED) {
-					_setRGB0(Poly,Params->ColourRGB[0]);
-//					setRGB0(Poly,Params->ColourRGB[0],Params->ColourRGB[1],Params->ColourRGB[2]);
-					setShadeTex(Poly,0);
-				} else {
-					setShadeTex(Poly,1);
-				}
-
-				setPolyFT4(Poly);
-
-				if(Params->Flags & PIE_TRANSPARENT) {
-					setSemiTrans(Poly,1);
-					setTransType(Poly,Params->TransMode);
-				} else {
-					setSemiTrans(Poly,0);
-				}
-			} else {
-				setPolyFT4(Poly);
-				setSemiTrans(Poly,0);
-				setShadeTex(Poly,1);
-			}
-
-//			setPolyFT4(Poly);
-
-			OtZ = psxiv_DoZBias(OtZ);
-//			psxiv_DoZBias(&OtZ);
-//			if(OtZ < OT2D_SIZE) {
-//				OtZ = OT2D_SIZE + 1;
-//			}
-
-			addPrim( pOrderingTable + OtZ, Poly);
-
-			SetPrimBufferPos(pPrimBuffer+sizeof(POLY_FT4));
-		}
-	}
-}
-
-#endif

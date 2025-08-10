@@ -7,7 +7,6 @@
 #include "Display3d.h"
 #include "Droid.h"
 #include "Edit3D.h"
-
 #include "GTime.h"
 #include "HCI.h"
 #include "Input.h"
@@ -19,7 +18,7 @@
 #include "Message.h"
 #include "Mission.h"
 #include "Move.h"
-#include "MultiPlay.h" //ajl
+#include "MultiPlay.h" 
 #include "Player.h"
 #include "Power.h"
 #include "PowerCrypt.h"
@@ -37,7 +36,6 @@
 #include "audio.h"
 #include "cdAudio.h"
 #include "cmdDroid.h"
-#include "csnap.h"
 #include "drive.h"
 #include "feature.h"
 #include "fpath.h"
@@ -54,7 +52,6 @@
 #include "piePalette.h"
 #include "pieState.h" //ivis render code
 #include "projectile.h"
-#include "target.h"
 #include "text.h"
 #include "widget.h"
 #include "wrappers.h"
@@ -131,13 +128,7 @@ GAMECODE gameLoop(void)
   BOOL quitting = FALSE;
   INT_RETVAL intRetVal;
   CLEAR_MODE clearMode;
-  //	DumpVRAM();	// use mouse to scroll through vram
 
-  //	dumpimdpoints();
-
-  //	heapIntegrityCheck(psDroidHeap);
-
-  //JPS 24 feb???
   if (fogStatus & FOG_BACKGROUND)
   {
     clearMode = CLEAR_FOG;//screen clear to fog colour D3D
@@ -150,7 +141,6 @@ GAMECODE gameLoop(void)
   else
     clearMode = CLEAR_BLACK;//force to black 3DFX
   pie_ScreenFlip(clearMode);//gameloopflip
-  //JPS 24 feb???
 
   fastExit = FALSE;
 
@@ -196,16 +186,6 @@ GAMECODE gameLoop(void)
           //}
         }
       }
-      //}
-
-      //		intRetVal = INT_NONE;
-
-      // we need two versions of the loop conditions, since PSX doesn't have
-      // multiplayer stuff.
-
-      // Don't update the game world if the design screen is up and single player game
-      //if (((intRetVal != INT_FULLSCREENPAUSE) || bMultiPlayer) AND ((intRetVal != 
-      //	INT_INTELPAUSE) || bMultiPlayer))
 
 #ifdef _DEBUG
       // check all flag positions for duplicate delivery points
@@ -255,11 +235,7 @@ GAMECODE gameLoop(void)
         //this is a check cos there is a problem with the power but not sure where!!
         powerCheck(TRUE, (UBYTE)i);
 
-        //spread the power out...done in aiUpdateStructure now
-        //spreadPower((UBYTE)i);
-
         //set the flag for each player
-        //setPowerGenExists(FALSE, i);
         setHQExists(FALSE, i);
         setSatUplinkExists(FALSE, i);
 
@@ -351,11 +327,6 @@ GAMECODE gameLoop(void)
           psNBuilding = psCBuilding->psNext;
           structureUpdate(psCBuilding);
           //set animation flag
-          /*if (psCBuilding->pStructureType->type == REF_POWER_GEN AND
-            psCBuilding->status == SS_BUILT)
-          {
-            setPowerGenExists(TRUE, i);
-          }*/
           if (psCBuilding->pStructureType->type == REF_HQ AND psCBuilding->status == SS_BUILT)
             setHQExists(TRUE, i);
           if (psCBuilding->pStructureType->type == REF_SAT_UPLINK AND psCBuilding->status == SS_BUILT)
@@ -396,46 +367,9 @@ GAMECODE gameLoop(void)
 
       DBP1("loop: Smoke/Explosion Update\n");
 
-      /* Ensure smoke drifts up! */
-      //			raiseSmoke();
-      //			updateGravitons();
-
       /* update animations */
       animObj_Update();
 
-      /* Raise and increase frames of explosions */
-      //			updateExplosions();
-      /* Update all the temporary world effects */
-      //			processEffects();
-
-      //			flushConsoleMessages();
-      //			clustDisplay();
-
-      //}
-      // Don't update the game world if the design screen is up and single player game
-      //if (((intRetVal != INT_FULLSCREENPAUSE ) || bMultiPlayer) AND ((intRetVal != 
-      //	INT_INTELNOSCROLL) || bMultiPlayer))
-      //{
-      //not any more!
-      //need to be able to scroll and have radar still in Intelligence Screen - 
-      //but only if 3D View is not up
-      /*if(!getWarCamStatus())
-      {
-        scroll();
-      }*/
-      //}
-      // Don't update the game world if the design screen is up and single player game
-      //if ((intRetVal != INT_FULLSCREENPAUSE ) || bMultiPlayer) 
-      //{
-      //			DBP1("Radar update \n");
-      //			/* Make radar line sweep and colour cycle */
-      //			updateRadar();
-      //}
-
-      // Don't update the game world if the design screen is up and single player game
-      //if ((intRetVal != INT_FULLSCREENPAUSE AND intRetVal != 
-      //	INT_INTELPAUSE) || bMultiPlayer)
-      //{
       DBP1("loop: Objmem Update\n");
 
       objmemUpdate();
@@ -463,7 +397,6 @@ GAMECODE gameLoop(void)
       bQuitVideo = !seq_UpdateFullScreenVideo(NULL);
     if (dragBox3D.status != DRAG_DRAGGING)
       scroll();
-#ifdef _WIN32
     if (InGameOpUp)		// ingame options menu up, run it!
     {
       intRunInGameOptions();
@@ -518,11 +451,9 @@ GAMECODE gameLoop(void)
         }
       }
     }
-#endif
   }
 
   /* Check for quit */
-  //	if (keyPressed(KEY_ESC) || intRetVal == INT_QUIT)
   if (intRetVal == INT_QUIT || fastExit)
   {
     if (!video)
@@ -543,18 +474,6 @@ GAMECODE gameLoop(void)
       {
         if (display3D)
         {
-          /*bPlayerHasHQ=FALSE;
-          for (psStructure = apsStructLists[selectedPlayer]; psStructure AND 
-            !bPlayerHasHQ; psStructure = psStructure->psNext)
-          {
-            if (psStructure->pStructureType->type == REF_HQ)
-            {
-              bPlayerHasHQ = TRUE;
-            }
-          }
-          */
-          //	bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
-
           if ( //(intRetVal != INT_INTELPAUSE) &&
             dragBox3D.status != DRAG_DRAGGING && wallDrag.status != DRAG_DRAGGING)
           {
@@ -565,16 +484,10 @@ GAMECODE gameLoop(void)
           processInput();
 
           //no key clicks or in Intelligence Screen
-          //				if (intRetVal == INT_INTELPAUSE)
           if (intRetVal == INT_NONE && !InGameOpUp)// OR intRetVal == INT_INTELPAUSE)
           {
             DBP1("loop: 3D input\n");
-            //quitting = processInput();
-            //don't want to handle the mouse input here when in intelligence screen
-            //if (intRetVal != INT_INTELPAUSE)
-            //{
             processMouseClickInput();
-            //}
           }
           DBP1("loop: display3D\n");
           downloadAtStartOfFrame();
@@ -586,19 +499,10 @@ GAMECODE gameLoop(void)
           if (intRetVal == INT_NONE)// OR intRetVal == INT_INTELPAUSE)
           {
             DBP1("loop: 2D input\n");
-#ifdef DISP2D
-						quitting = process2DInput();
-#endif
           }
           DBP1("loop: display2D\n");
-#ifdef DISP2D
-					display2DWorld();
-#endif
         }
       }
-      /* Display the in game interface */
-      //			if(widgetsOn OR forceWidgetsOn)
-      //			{
       pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
       pie_SetFogStatus(FALSE);
 
@@ -616,29 +520,6 @@ GAMECODE gameLoop(void)
         intDisplayWidgets();
       pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
       pie_SetFogStatus(TRUE);
-      //			}
-
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-        if (!driveModeActive())
-        {
-          pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-          pie_SetFogStatus(FALSE);
-          pie_DrawMouse(mouseX(), mouseY());
-          pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-          pie_SetFogStatus(TRUE);
-        }
-        else
-        {
-          // If were in driving mode then put the cursor over the current target.
-          BASE_OBJECT* psObj = targetGetCurrent();
-          if (psObj != NULL)
-          {
-            SetMousePos(0, psObj->sDisplay.screenX, psObj->sDisplay.screenY);
-            pie_DrawMouse(psObj->sDisplay.screenX, psObj->sDisplay.screenY);
-          }
-        }
-      }
     }
   }
 
@@ -655,23 +536,6 @@ GAMECODE gameLoop(void)
     }
   }
 
-  /* Check for pause */
-  //	if (!video)
-  //	{
-  //		if (keyPressed(KEY_F12) && !paused)
-  //		{
-  //			paused = TRUE;
-  //			gameTimeStop();
-  //		addGameMessage("Game Status : PAUSED",1000, TRUE);
-  //			addConsoleMessage("Game has been paused",DEFAULT_JUSTIFY);
-  //		}
-  //		else if (keyPressed(KEY_F12) && paused)
-  //		{
-  //			paused = FALSE;
-  //			gameTimeStart();
-  //		}
-  //	}		// ALL THIS GUBBINS DONE IN A PROPER KEYMAPPING NOW (A _DEBUG ONE THOUGH!).
-
   DBP1("loop: flip\n");
 
   pie_GetResetCounts(&loopPieCount, &loopTileCount, &loopPolyCount, &loopStateChanges);
@@ -679,47 +543,27 @@ GAMECODE gameLoop(void)
   if (fogStatus & FOG_BACKGROUND)
   {
     pie_GlobalRenderEnd(FALSE);//screen clear to fog colour 3DFX
-    clearMode = CLEAR_FOG;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
       pie_SetFogStatus(FALSE);
-      clearMode = CLEAR_BLACK;
     }
   }
   else
   {
     pie_GlobalRenderEnd(TRUE);//force to black 3DFX
-    clearMode = CLEAR_BLACK;//force to black 3DFX
   }
 
   if (!quitting && !fastExit)
   {
-    //JPS 24 feb???		pie_ScreenFlip(clearMode);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
     {
       /* Check for toggling display mode */
-      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
+      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN))
       {
         screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
         dispModeChange();
       }
     }
   }
-
-  /*	if(missionComplete)
-    {
-      if (gameTime>(mcTime+MISSION_COMPLETE_DELAY))
-      {
-        quitting = TRUE;
-      }
-    }*/
 
   // deal with the mission state
   switch (loopMissionState)
@@ -739,42 +583,27 @@ GAMECODE gameLoop(void)
         return GAMECODE_QUITGAME;
       break;
     case LMS_SAVECONTINUE:
-      // just wait for this to be changed when the new mission starts
-      clearMode = CLEAR_BLACK;
       break;
     case LMS_NEWLEVEL:
       //nextMissionType = MISSION_NONE;
       nextMissionType = LDS_NONE;
       return GAMECODE_NEWLEVEL;
-      break;
     case LMS_LOADGAME:
       return GAMECODE_LOADGAME;
-      break;
     default:
       Fatal("unknown loopMissionState");
-      break;
   }
 
   if (fastExit)
   {
     pie_SetFogStatus(FALSE);
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
+    pie_ScreenFlip(CLEAR_BLACK); 
+    pie_ScreenFlip(CLEAR_BLACK); 
+    /* Check for toggling display mode */
+    if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN))
     {
-      /* Check for toggling display mode */
-      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
-      {
-        screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
-        dispModeChange();
-      }
+      screenToggleMode();
+      dispModeChange();
     }
     return GAMECODE_FASTEXIT;
   }
@@ -783,21 +612,11 @@ GAMECODE gameLoop(void)
     pie_SetFogStatus(FALSE);
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
+    /* Check for toggling display mode */
+    if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN))
     {
-      /* Check for toggling display mode */
-      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
-      {
-        screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
-        dispModeChange();
-      }
+      screenToggleMode();
+      dispModeChange();
     }
     return GAMECODE_QUITGAME;
   }
@@ -807,12 +626,6 @@ GAMECODE gameLoop(void)
     return GAMECODE_PLAYVIDEO;
   }
 
-  /*
-	if( (intMode == INT_NORMAL) AND (forceWidgetsOn == TRUE) )
-	{
-		forceWidgetsOn = FALSE;
-	}
-	*/
   return GAMECODE_CONTINUE;
 }
 
@@ -864,17 +677,9 @@ GAMECODE videoLoop(void)
     else
       displayGameOver(getScriptWinLoseVideo() == PLAY_WIN);
 #endif
-    //		clearCount = 0;
     pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
     if (bActiveBackDrop)
       screen_RestartBackDrop();
-    // remove the intelligence screen if necessary
-    /*if (messageIsImmediate())
-    {
-      intResetScreen(TRUE);
-    }*/
   }
 
   //if the video finished...
@@ -887,8 +692,6 @@ GAMECODE videoLoop(void)
     if (seq_AnySeqLeft())
     {
       pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
       if (bActiveBackDrop)
         screen_RestartBackDrop();
       //bClear = CLEAR_BLACK;
@@ -911,15 +714,8 @@ GAMECODE videoLoop(void)
 #endif
       //		    clearCount = 0;
       pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
       if (bActiveBackDrop)
         screen_RestartBackDrop();
-      // remove the intelligence screen if necessary
-      /*if (messageIsImmediate())
-      {
-        intResetScreen(TRUE);
-      }*/
     }
   }
 
@@ -949,11 +745,7 @@ GAMECODE videoLoop(void)
   /* restore volume after video quit */
   if (bVolKilled == TRUE)
   {
-#ifdef _WIN32
     mixer_SetWavVolume(g_iGlobalVol);
-#else
-		sound_SetGlobalVolume( g_iGlobalVol );
-#endif
   }
 
   return GAMECODE_CONTINUE;

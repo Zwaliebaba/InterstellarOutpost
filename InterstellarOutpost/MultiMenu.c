@@ -8,9 +8,7 @@
 #include "ai.h"
 #include "component.h"		 
 #include "csnap.h"
-#include "frame.h"
 #include "frend.h"
-#include "geo.h"
 #include "gtime.h"
 #include "intDisplay.h"
 #include "intfac.h"
@@ -24,6 +22,7 @@
 #include "multistat.h"
 #include "netplay.h"
 #include "objmem.h"		 	 
+#include "pieBlitFunc.h"
 #include "piedef.h"
 #include "text.h"
 #include "vid.h"
@@ -482,11 +481,6 @@ BOOL runMultiRequester(const UDWORD id, UDWORD* mode, STRING* chosen, UDWORD* ch
     closeMultiRequester();
     addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP, 3);
   }
-  //	if( id == M_REQUEST_CA)
-  //	{
-  //		closeMultiRequester();
-  //		addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP,0);
-  //	}
 
   return FALSE;
 }

@@ -3202,8 +3202,6 @@ BOOL scrSetFogColour(void)
     return FALSE;
 
 #ifdef _WIN32
-  //	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  //	{
   red &= 0xff;
   green &= 0xff;
   blue &= 0xff;

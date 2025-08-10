@@ -2,24 +2,11 @@
 #include "Component.h"
 #include "BaseObj.h"
 #include "Droid.h"
-
 #include "Lighting.h"
 #include "action.h"
-#include "geo.h" //ivis matrix code
-#include "ivisdef.h" //ivis matrix code
-#include "pieState.h" //ivis render code
-#include "piedef.h" //ivis matrix code
-
-#define TESTLOWPOLY
-
-#define GAME2PSX(x) (((x)*4096)/360)
-
-#ifdef _WIN32
-#define GetRadius(x) ((x)->sradius)
-#else
-#define GetRadius(x) ((x)->radius)
-#endif
-
+#include "ivisdef.h"  
+#include "pieState.h"  
+#include "piedef.h" 
 #include "Display.h"
 #include "Display3d.h"
 #include "E3Demo.h"
@@ -36,6 +23,12 @@
 #include "Transporter.h"
 #include "bspfunc.h"
 #include "ivispatch.h"
+
+#define TESTLOWPOLY
+
+#define GAME2PSX(x) (((x)*4096)/360)
+
+#define GetRadius(x) ((x)->sradius)
 
 void unsetMatrix(void);
 void setMatrix(const iVector* Position, const iVector* Rotation, iVector* CameraPos, BOOL RotXYZ);

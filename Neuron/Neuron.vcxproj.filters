@@ -186,12 +186,6 @@
     <ClCompile Include="TextDraw.c">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="V4101.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="Vsr.c">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="anim.c">
       <Filter>Gamelib</Filter>
     </ClCompile>
@@ -363,9 +357,6 @@
     <ClInclude Include="netsupp.h">
       <Filter>netplay</Filter>
     </ClInclude>
-    <ClInclude Include="amd3d.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="BitImage.h">
       <Filter>ivis02</Filter>
     </ClInclude>
@@ -388,9 +379,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="fbf.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="geo.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="imd.h">
@@ -453,13 +441,7 @@
     <ClInclude Include="TextDraw.h">
       <Filter>ivis02</Filter>
     </ClInclude>
-    <ClInclude Include="v4101.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="vid.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="vsr.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="ani.h">

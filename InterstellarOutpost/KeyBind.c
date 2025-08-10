@@ -254,27 +254,7 @@ void kf_FrameRate(void)
 {
 #ifdef _WIN32
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (weHave3DNow())
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"GLIDE (With AMD 3DNow!) fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d",
-                  frameGetFrameRate(),loopPieCount,loopPolyCount,loopTileCount,loopStateChanges));
-    }
-    else
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d", frameGetFrameRate(),
-                  loopPieCount,loopPolyCount,loopTileCount,loopStateChanges));
-    }
-    //		ASSERT_TEXT(war_GetFog(),"Fog is Disabled");
-    //		ASSERT_TEXT(war_GetTranslucent(),"Transparency is Disabled");
-    //		ASSERT_TEXT(war_GetAdditive(),"Additive Transpaency is Disabled");
-    DebugTrace("GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d;", frameGetFrameRate(), loopPieCount,
-               loopPolyCount, loopTileCount, loopStateChanges);
-  }
-  else if (pie_GetRenderEngine() == ENGINE_D3D)
+  if (pie_GetRenderEngine() == ENGINE_D3D)
   {
     if (weHave3DNow())
     {
@@ -313,7 +293,6 @@ void kf_FrameRate(void)
   gameStats = !gameStats;
 
   CONPRINTF(ConsoleString, (ConsoleString,"Built at %s on %s",__TIME__,__DATE__));
-  //		addConsoleMessage("Game statistics display toggled",DEFAULT_JUSTIFY);
 #endif
 }
 
@@ -399,19 +378,6 @@ void kf_RecalcLighting(void)
 /* Raises the 3dfx gamma value */
 void kf_RaiseGamma(void)
 {
-#ifdef _WIN32
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (gamma < (float)5.0)
-    {
-      gamma = gamma + (float)0.1;
-      pie_SetGammaValue(gamma);
-      addConsoleMessage("Gamma correction altered", DEFAULT_JUSTIFY);
-    }
-    else
-      gamma = (float)0.2;
-  }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -419,19 +385,6 @@ void kf_RaiseGamma(void)
 /* Lowers the threedfx gamma value */
 void kf_LowerGamma(void)
 {
-#ifdef _WIN32
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (gamma > (float)0.2)
-    {
-      gamma = gamma - (float)0.1;
-      pie_SetGammaValue(gamma);
-      addConsoleMessage("Gamma correction lowered", DEFAULT_JUSTIFY);
-    }
-    else
-      addConsoleMessage("Gamma correction at MINIMUM", DEFAULT_JUSTIFY);
-  }
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -447,16 +400,6 @@ void kf_ScreenDump(void)
 /* Make all functions available */
 void kf_AllAvailable(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer && (NetPlay.bComms != 0) )
-{
-	return;
-}
-#endif
-#endif
-
-  //		addConsoleMessage("All items made available",DEFAULT_JUSTIFY);
   makeAllAvailable();
 }
 
@@ -466,10 +409,6 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 void kf_TriFlip(void)
 {
   iVector pos;
-  //MAPTILE	*psTile;
-  //		psTile = mapTile(mouseTileX,mouseTileY);
-  //		TOGGLE_TRIFLIP(psTile);
-  //		addConsoleMessage("Triangle flip status toggled",DEFAULT_JUSTIFY);
   pos.x = mouseTileX * TILE_UNITS + TILE_UNITS / 2;
   pos.z = mouseTileY * TILE_UNITS + TILE_UNITS / 2;
   pos.y = map_Height(pos.x, pos.x);
@@ -482,7 +421,6 @@ void kf_TriFlip(void)
 // --------------------------------------------------------------------------
 void kf_ToggleBackgroundFog(void)
 {
-#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -502,7 +440,6 @@ void kf_ToggleBackgroundFog(void)
       pie_EnableFog(TRUE);
     fogStatus |= FOG_BACKGROUND;//set lowest bit of 3
   }
-#endif
 }
 
 extern void kf_ToggleDistanceFog(void)

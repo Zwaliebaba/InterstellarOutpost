@@ -6,7 +6,7 @@
 #include "FrameResource.h"
 #include "intfac.h"
 #include "ivisdef.h"
-#include "pieMode.h"
+#include "pieBlitFunc.h"
 #include "pieState.h"
 #include "vid.h"
 
@@ -128,30 +128,10 @@ void DrawEnableLocks(const BOOL Enable) { EnableLocks = Enable; }
 
 void DrawBegin(void)
 {
-#ifdef _WIN32
-  if (EnableLocks)
-  {
-    if (LockRefs == 0)
-      pie_LocalRenderBegin();
-
-    LockRefs++;
-  }
-#endif
 }
 
 void DrawEnd(void)
 {
-#ifdef _WIN32
-  if (EnableLocks)
-  {
-    LockRefs--;
-
-    ASSERT_TEXT(LockRefs >= 0, "Inbalanced DrawEnd()");
-
-    if (LockRefs == 0)
-      pie_LocalRenderEnd();
-  }
-#endif
 }
 
 void RenderWindowFrame(IMAGEFRAME* Frame, const UDWORD x, const UDWORD y, const UDWORD Width, const UDWORD Height)
@@ -165,33 +145,6 @@ void RenderOpaqueWindow(IMAGEFRAME* Frame, const UDWORD x, const UDWORD y, const
 }
 
 #define INCEND	(0)
-
-#ifdef PSX
-
-// Much smaller PSX version without the legacy stuff.
-
-void RenderBorder(UDWORD x,UDWORD y,UDWORD Width,UDWORD Height)
-{
-	iV_Line(x,y,x+Width,y,COL_BLACK);
-	iV_Line(x+Width,y,x+Width,y+Height,COL_BLACK);
-	iV_Line(x+Width,y+Height,x,y+Height,COL_BLACK);
-	iV_Line(x,y+Height,x,y,COL_BLACK);
-}
-
-void RenderWindow(IMAGEFRAME *Frame,UDWORD x,UDWORD y,UDWORD Width,UDWORD Height,BOOL Opaque)
-{
-	RenderBorder(x,y,Width,Height);
-
-	if(Opaque)
-	{
-		iV_BoxFill( x,y,x+Width,y+Height,190);
-	}
-	else
-	{
-		iV_TransBoxFill( x,y,x+Width,y+Height );
-	}
-}
-#else
 
 // Render a window frame.
 //
@@ -249,17 +202,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-          }
-          else
-#endif
-          {
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset);
-          }
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset);
         }
         else
         {
@@ -276,18 +219,8 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            iV_UniTransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-          }
-          else
-#endif
-          {
-            iV_TransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                            y + Height - INCEND + Rect->BRYOffset);
-          }
+          iV_TransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
+                          y + Height - INCEND + Rect->BRYOffset);
         }
         else
         {
@@ -304,16 +237,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-          }
-          else
-#endif
-          {
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset);
-          }
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset);
         }
         else
         {
@@ -330,18 +254,8 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          {
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-          }
-          else
-#endif
-          {
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                            y + Height - INCEND + Rect->BRYOffset);
-          }
+          iV_TransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
+                          y + Height - INCEND + Rect->BRYOffset);
         }
         else
         {
@@ -353,10 +267,6 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   }
 
   DrawBegin();
-
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
 
   if (Frame->TopLeft >= 0)
   {
@@ -445,5 +355,3 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
 
   DrawEnd();
 }
-
-#endif

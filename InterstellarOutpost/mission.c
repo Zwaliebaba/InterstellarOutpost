@@ -3067,19 +3067,6 @@ void intRemoveTransporterTimer(void)
 
 void intDisplayMissionBackDrop(const struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, const UDWORD* pColours)
 {
-  UNUSEDPARAMETER(pColours);
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    // need to do some funky rejigging of the buffer to get upto 16bit+alpha
-    //		pie_DownLoadBufferToScreen( pMissionBackDrop->bmp,psWidget->x+xOffset,psWidget->y+yOffset,psWidget->width, psWidget->height,1280);
-  }
-  else
-  {
-    UNUSEDPARAMETER(yOffset);
-    UNUSEDPARAMETER(xOffset);
-    UNUSEDPARAMETER(psWidget);
-    //		iV_DownloadDisplayBuffer(pMissionBackDrop->bmp);
-  }
   scoreDataToScreen();
 }
 
@@ -3122,21 +3109,9 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef _WIN32
-
   // add some funky beats
   cdAudio_PlayTrack(2);	// 2= frontend music.
-
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    pie_LoadBackDrop(SCREEN_MISSIONEND,TRUE);
-  else
-    pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
-
-#else
-
-	LoadBackdrop("frontend.tim",USEPRIMBUFFERS);
-	StartBackdropDisplay();
-#endif
+  pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
 
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;

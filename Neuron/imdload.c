@@ -61,15 +61,7 @@ BOOL AtEndOfFile(const char* CurPos, const char* EndOfFile)
 
 BOOL TESTDEBUG = FALSE;
 
-#ifdef PSX
-#define PRE_LEVEL_TEXTURELOAD				// 	 load the texture then load the polygon level   ... needed for the playstation
-#else
 #define POST_LEVEL_TEXTURELOAD			// load the polygon level ... then load the texture     .... Gareths code
-#endif
-
-#ifdef PSX
-#define ALLOW_NONTEXTURED		// if we can't load the texture ... draw it flat shaded
-#endif
 
 iIMDShape* iV_IMDLoad(const char* filename, const iBool palkeep)
 {

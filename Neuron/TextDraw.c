@@ -689,9 +689,7 @@ void pie_DrawTextToSurface(const LPDIRECTDRAWSURFACE4 lpDDSF, const unsigned cha
 
   HRESULT hRes = lpDDSF->lpVtbl->Lock(lpDDSF, NULL, &DD_sd,DDLOCK_WAIT, NULL);
   if (hRes != DD_OK)
-  {
     Fatal("Sequence player text draw buffer lock failed:\n%s", DDErrorToString(hRes));
-  }
 
   if (DD_sd.ddpfPixelFormat.dwRGBBitCount != 16)
   {
@@ -754,27 +752,9 @@ void pie_DrawText270(const unsigned char* String, const int XPos, int YPos)
 
 void pie_BeginTextRender(const SWORD ColourIndex)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      TextColourIndex = ColourIndex;
-      pie_SetRendMode(REND_TEXT);
-      pie_SetBilinear(FALSE);
-      break;
-    case ENGINE_D3D:
-      TextColourIndex = ColourIndex;
-      pie_SetRendMode(REND_TEXT);
-      pie_SetBilinear(FALSE);
-      break;
-    case ENGINE_GLIDE:
-      TextColourIndex = ColourIndex;
-      pie_SetRendMode(REND_TEXT);
-      pie_SetBilinear(FALSE);
-      break;
-    default:
-      break;
-  }
+  TextColourIndex = ColourIndex;
+  pie_SetRendMode(REND_TEXT);
+  pie_SetBilinear(FALSE);
 }
 
 void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, const int y)
@@ -789,33 +769,22 @@ void pie_TextRender(const IMAGEFILE* ImageFile, const UWORD ID, const int x, con
   }
   else
   {
-    switch (pie_GetRenderEngine())
+    if (TextColourIndex == PIE_TEXT_WHITE)
+      pie_SetColour(PIE_TEXT_WHITE_COLOUR);
+    else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
+      pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
+    else if (TextColourIndex == PIE_TEXT_DARKBLUE)
+      pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
+    else
     {
-      case ENGINE_4101:
-      case ENGINE_SR:
-        DrawTransColourImage(ImageFile, ID, x, y, TextColourIndex);
-        break;
-      case ENGINE_D3D:
-        if (TextColourIndex == PIE_TEXT_WHITE)
-          pie_SetColour(PIE_TEXT_WHITE_COLOUR);
-        else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
-          pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
-        else if (TextColourIndex == PIE_TEXT_DARKBLUE)
-          pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
-        else
-        {
-          iColour* psPalette = pie_GetGamePal();
-          UDWORD Red = psPalette[TextColourIndex].r;
-          UDWORD Green = psPalette[TextColourIndex].g;
-          UDWORD Blue = psPalette[TextColourIndex].b;
-          pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
-        }
-        pie_SetColourKeyedBlack(TRUE);
-        pie_DrawImageFileID(ImageFile, ID, x, y);
-        break;
-      default:
-        break;
+      iColour* psPalette = pie_GetGamePal();
+      UDWORD Red = psPalette[TextColourIndex].r;
+      UDWORD Green = psPalette[TextColourIndex].g;
+      UDWORD Blue = psPalette[TextColourIndex].b;
+      pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
     }
+    pie_SetColourKeyedBlack(TRUE);
+    pie_DrawImageFileID(ImageFile, ID, x, y);
   }
 }
 
@@ -857,50 +826,38 @@ void TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, int x, int y
 void pie_TextRender270(const IMAGEFILE* ImageFile, const UWORD ImageID, const int x, const int y)
 {
   UDWORD Alpha = MAX_UB_LIGHT;
-  IMAGEDEF* Image;
   PIEIMAGE pieImage;
   PIERECT dest;
   PIESTYLE rendStyle;
 
-  switch (pie_GetRenderEngine())
+  IMAGEDEF* Image = &ImageFile->ImageDefs[ImageID];
+  //not coloured yet
+  if (TextColourIndex == PIE_TEXT_WHITE)
   {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      TextRender270(ImageFile, ImageID, x, y);
-      break;
-    case ENGINE_D3D:
-      Image = &ImageFile->ImageDefs[ImageID];
-      //not coloured yet
-      if (TextColourIndex == PIE_TEXT_WHITE)
-      {
-        pie_SetColour(PIE_TEXT_WHITE_COLOUR & 0x80ffffff);//special case semi transparent for rotated text
-        pie_SetRendMode(REND_ALPHA_TEXT);
-      }
-      else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
-        pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
-      else if (TextColourIndex == PIE_TEXT_DARKBLUE)
-        pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
-      else
-      {
-        iColour* psPalette = pie_GetGamePal();
-        UDWORD Red = psPalette[TextColourIndex].r;
-        UDWORD Green = psPalette[TextColourIndex].g;
-        UDWORD Blue = psPalette[TextColourIndex].b;
-        pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
-      }
-      pie_SetColourKeyedBlack(TRUE);
-      pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
-      pieImage.tu = Image->Tu;
-      pieImage.tv = Image->Tv;
-      pieImage.tw = Image->Width;
-      pieImage.th = Image->Height;
-      dest.x = x + Image->YOffset;
-      dest.y = y + Image->XOffset - Image->Width;
-      dest.w = Image->Width;
-      dest.h = Image->Height;
-      pie_DrawImage270(&pieImage, &dest, &rendStyle);
-      break;
-    default:
-      break;
+    pie_SetColour(PIE_TEXT_WHITE_COLOUR & 0x80ffffff);//special case semi transparent for rotated text
+    pie_SetRendMode(REND_ALPHA_TEXT);
   }
+  else if (TextColourIndex == PIE_TEXT_LIGHTBLUE)
+    pie_SetColour(PIE_TEXT_LIGHTBLUE_COLOUR);
+  else if (TextColourIndex == PIE_TEXT_DARKBLUE)
+    pie_SetColour(PIE_TEXT_DARKBLUE_COLOUR);
+  else
+  {
+    iColour* psPalette = pie_GetGamePal();
+    UDWORD Red = psPalette[TextColourIndex].r;
+    UDWORD Green = psPalette[TextColourIndex].g;
+    UDWORD Blue = psPalette[TextColourIndex].b;
+    pie_SetColour(Alpha << 24 | Red << 16 | Green << 8 | Blue);
+  }
+  pie_SetColourKeyedBlack(TRUE);
+  pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
+  pieImage.tu = Image->Tu;
+  pieImage.tv = Image->Tv;
+  pieImage.tw = Image->Width;
+  pieImage.th = Image->Height;
+  dest.x = x + Image->YOffset;
+  dest.y = y + Image->XOffset - Image->Width;
+  dest.w = Image->Width;
+  dest.h = Image->Height;
+  pie_DrawImage270(&pieImage, &dest, &rendStyle);
 }

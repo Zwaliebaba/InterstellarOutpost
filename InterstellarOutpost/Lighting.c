@@ -1,20 +1,12 @@
 #include "pch.h"
-/* Lighting.c - Alex McLean, Pumpkin Studios, EIDOS Interactive. */
-/* Calculates the shading values for the terrain world. */
-/* The terrain intensity values are calculated at map load/creation time. */
-
 #include "Lighting.h"
-#include <math.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include "Display3D.h"
 #include "Environ.h"
-
 #include "GTime.h"
 #include "Map.h"
-#include "geo.h" //ivis matrix code
-#include "pieFunc.h" //ivis matrix code
-#include "pieState.h" //ivis matrix code
+#include "pieMatrix.h"
+#include "pieFunc.h" 
+#include "pieState.h" 
 
 /*	The vector that holds the sun's lighting direction - planar */
 iVector theSun;

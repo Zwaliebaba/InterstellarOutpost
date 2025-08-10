@@ -1,46 +1,13 @@
 #include "pch.h"
-//#include "ivi.h"
-//#include "v3d.h"
+#include "TextDraw.h"
 #include "rendmode.h"
-#ifdef _WIN32
 #include "pieMode.h"
-#endif
-//#include "geo.h"
 #include "bug.h"
-//#include "pio.h"
-//#include "kyb.h"
 #include "tex.h"
-//#include "pdv.h"
 #include "ivispatch.h"
-#ifdef INC_GLIDE
-	#include "3dfxmode.h"
-	#include "3dfxText.h"
-#endif
-
-//*************************************************************************
-
-//*************************************************************************
 
 #ifdef _WIN32
 iError _iVERROR;
-#endif
-
-//*************************************************************************
-
-#ifdef PSX
-void iV_Initialize(void)
-{
-#ifdef iV_DEBUG
-
-	iV_DEBUG_CREATE_LOG;
-
-#endif
-	_iv_vid_setup();
-	_TEX_INDEX = 0;
-//	_iv_heap_setup();
-
-	iV_DEBUG0("iVi[Initialize] = successful\n");
-}
 #endif
 
 //*************************************************************************

@@ -200,16 +200,11 @@ void loadMapPreview(void)
   for (col = 0; col < 16; col += 1)
     coltab[col] = pal_GetNearestColour(col * 16, col * 16, col * 16);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
+  DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
+  if (pDDPixelFormat->dwRGBBitCount == 16)
     bitDepth = 16;
   else
-  {
-    DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
-    if (pDDPixelFormat->dwRGBBitCount == 16)
-      bitDepth = 16;
-    else
-      bitDepth = 8;
-  }
+    bitDepth = 8;
 
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
@@ -259,7 +254,7 @@ void loadMapPreview(void)
   plotStructurePreview(&backDropSprite, scale, offX, offY);
 
   if (bitDepth != 8)
-    bufferTo16Bit(tempBmp, backDropBmp, pie_GetRenderEngine() == ENGINE_GLIDE);		// convert
+    bufferTo16Bit(tempBmp, backDropBmp, FALSE);		// convert
 
   screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
   hideTime = gameTime;
@@ -1688,22 +1683,7 @@ VOID stopJoining(void)
 
   if (ingame.bHostSetup)
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,TRUE);
-#else
-      pie_LoadBackDrop(SCREEN_RANDOMBDROP,TRUE);
-#endif
-    }
-    else
-    {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
-#else
-      pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-#endif
-    }
+    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
   }
 }
 
@@ -3572,13 +3552,6 @@ void displayMultiBut(struct _widget* psWidget, const UDWORD xOffset, const UDWOR
 
   if (Grey)																	// disabled, render something over it!
   {
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_SetSwirlyBoxes(FALSE);
-      iV_UniTransBoxFill(x, y, x + psWidget->width, y + psWidget->height, FILLRED << 16 | FILLGREEN << 8 | FILLBLUE, FILLTRANS);
-      pie_SetSwirlyBoxes(TRUE);
-    }
-    else
       iV_TransBoxFill(x, y, x + psWidget->width, y + psWidget->height);
   }
 
@@ -3587,10 +3560,6 @@ void displayMultiBut(struct _widget* psWidget, const UDWORD xOffset, const UDWOR
     AddCursorSnap(&InterfaceSnap, (SWORD)(x + psWidget->width / 2), (SWORD)(y + psWidget->height / 2), psWidget->formID,
                   psWidget->id,NULL);
   }
-
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////

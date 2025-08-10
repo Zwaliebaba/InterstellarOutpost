@@ -357,8 +357,6 @@ void draw3DScene(void)
   /* Lock the surface */
   pie_GlobalRenderBegin();//only begins scene if it wasn't already begun
 
-  pie_LocalRenderBegin();
-
   /* Build the drag quad */
   if (dragBox3D.status == DRAG_RELEASED)
   {
@@ -405,9 +403,6 @@ void draw3DScene(void)
     pie_SetFogStatus(TRUE);
   }
 
-  /* Unlock the surface */
-  pie_LocalRenderEnd();
-
   if (!bRender3DOnly)
   {
     if (gameStats)
@@ -421,20 +416,11 @@ void draw3DScene(void)
     if (pie_Hardware())
       pie_SetFogStatus(FALSE);
     displayConsoleMessages();
-    //		if(getWarCamStatus())
-    //		{
-    //			dispWarCamLogo();
-    //		}
   }
   //	scoreDataToScreen();
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
   pie_SetFogStatus(FALSE);
   iV_SetTextColour(-1);
-
-  //	if(widgetsOn)
-  //	{
-  //		iV_DrawText("Warzone 2100 - Pumpkin Studios - QA(4) ",190,470);
-  //	}
 
   //----------------------------------------------------------
   //----------------------------------------------------------
@@ -1251,18 +1237,12 @@ void renderProjectile(const PROJ_OBJECT* psCurr)
     imdRot2.x = DEG(psCurr->pitch);
     iV_MatrixRotateX(imdRot2.x);
 
-    /* Spin the bullet around - remove later */
-    //		centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-    //		centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-
     UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - psCurr->x, getCentreZ() - psCurr->y,
                                                   &specular);
     if (psStats->weaponSubClass == WSC_ROCKET OR psStats->weaponSubClass == WSC_MISSILE OR psStats->weaponSubClass == WSC_SLOWROCKET
       OR psStats->weaponSubClass == WSC_SLOWMISSILE)
     {
       pie_Draw3DShape(pIMD, 0, 0, brightness, 0, pie_ADDITIVE, 164);
-
-      //			pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);
     }
     else
       pie_Draw3DShape(pIMD, 0, 0, brightness, specular, pie_NO_BILINEAR, 0);

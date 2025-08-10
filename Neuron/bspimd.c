@@ -1,43 +1,12 @@
 #include "pch.h"
-
-/*
-
-	BSP Draw routines for iVis02
-
-	- 5 Sept 1997  - Tim Cannell - Pumpkin Studios - Eidos 
-
-
-
-	- Main routines were written by Gareth Jones .... so if you find any bugs I think you better speak to him ...
-
-*/
-
-#include "frame.h"	// just for the typedef's
+#include "bspimd.h"
+#include "bspfunc.h"
 #include "imd.h"// this has the #define for BSPPOLYID_TERMINATE
 #include "ivisdef.h"// this can have the #define for BSPIMD in it
 #include "pieMatrix.h"
 #include "pieTypes.h"
 
-#ifdef BSPIMD		// covers the whole file
-
 #define BSP_BACKFACECULL	// if defined we perform the backface cull in the BSP (we get this for free (!))
-
-//#define BSP_MAXDEBUG		// define this if you want max debug options (runs very slow)
-
-#include "bspimd.h"
-
-#ifdef PSX
-#include "drawimd_psx.h"	// for the scrvertex structure
-#include "dcache.h"
-#endif
-
-#include "bspfunc.h"
-
-#include <assert.h>
-#include <stdio.h>
-
-// from imddraw.c
-void DrawTriangleList(BSPPOLYID PolygonNumber);
 
 // Local prototypes
 _inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP);
@@ -50,7 +19,6 @@ iIMDShape* BSPimd = NULL;		// This is a global ... it is used in imddraw.c (for 
 static iVector* BSPScrPos = NULL;
 
 static iVector* CurrentVertexList = NULL;
-static int CurrentVertexListCount = 0;
 
 extern BOOL NoCullBSP;	// Oh yes... a global externaly referenced variable....
 
@@ -88,91 +56,7 @@ _inline int IsPointOnPlane(PSPLANE psPlane, const iVector* vP)
   return SAME_SIDE;
 }
 
-/*
-	This is the main BSP Traversal routine. It Zaps through the tree (recursively) - and draws all the polygons
-	for the IMD in the correct order ... pretty clever eh ..
-*/
 #ifdef _WIN32
-static void TraverseTreeAndRender(PSBSPTREENODE psNode)
-{
-  /* is viewer on same side? */
-  // On the playstation we need the list in reverse order (front most polygon first)
-  // so we just do the list the opposite way around - this affects the BACKFACE culling as well 
-  if (IsPointOnPlane(&psNode->Plane, BSPScrPos) == SAME_SIDE)
-  {
-    /* recurse on opposite side, render this node on same side, 
-     * recurse on same side.
-     */
-
-    if (psNode->link[LEFT] != NULL)
-      TraverseTreeAndRender(psNode->link[LEFT]);
-    if (psNode->TriSameDir != BSPPOLYID_TERMINATE)
-      DrawTriangleList(psNode->TriSameDir);
-#ifndef BSP_BACKFACECULL
-		if (psNode->TriOppoDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriOppoDir);
-#warning	LETS_FORCE_AN_ERROR_TO_MAKE_SURE_THAT_THIS_CODE_ISNT_COMPILED
-#endif
-    if (psNode->link[RIGHT] != NULL)
-      TraverseTreeAndRender(psNode->link[RIGHT]);
-  }
-  else
-  /* viewer in plane or on opposite side */
-  {
-    /* recurse on same side, render this node on opposite side
-     * recurse on opposite side.
-     */
-    if (psNode->link[RIGHT] != NULL)
-      TraverseTreeAndRender(psNode->link[RIGHT]);
-    if (psNode->TriOppoDir != BSPPOLYID_TERMINATE)
-      DrawTriangleList(psNode->TriOppoDir);
-
-#ifndef BSP_BACKFACECULL
-		if (psNode->TriSameDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriSameDir);
-#endif
-    if (psNode->link[LEFT] != NULL)
-      TraverseTreeAndRender(psNode->link[LEFT]);
-  }
-}
-
-#else // psx
-static void TraverseTreeAndRender( PSBSPTREENODE psNode)
-{
-	/* is viewer on same side? */
-// On the playstation we need the list in reverse order (front most polygon first)
-// so we just do the list the opposite way around - this affects the BACKFACE culling as well 
-	if ( IsPointOnPlane( &psNode->Plane, BSPScrPos ) == OPPOSITE_SIDE )
-	{
-		/* recurse on opposite side, render this node on same side, 
-		 * recurse on same side.
-		 */
-
-		if (psNode->link[LEFT]!=NULL) TraverseTreeAndRender( psNode->link[LEFT]);				 
-
-		if(NoCullBSP) {
-//#ifndef BSP_BACKFACECULL
-			if (psNode->TriSameDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriSameDir);
-		}
-//#endif
-		if (psNode->TriOppoDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriOppoDir);
-		if (psNode->link[RIGHT]!=NULL) TraverseTreeAndRender( psNode->link[RIGHT]);
-	}
-	else
-	/* viewer in plane or on opposite side */
-	{
-		/* recurse on same side, render this node on opposite side
-		 * recurse on opposite side.
-		 */
-		if (psNode->link[RIGHT]!=NULL) TraverseTreeAndRender( psNode->link[RIGHT]);
-//#ifndef BSP_BACKFACECULL
-		if(NoCullBSP) {
-			if (psNode->TriOppoDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriOppoDir);
-		}
-//#endif
-		if (psNode->TriSameDir!=BSPPOLYID_TERMINATE) DrawTriangleList(psNode->TriSameDir);
-		if (psNode->link[LEFT]!=NULL) 	TraverseTreeAndRender( psNode->link[LEFT]);
-	}
-}
-#endif
 
 /*
 	These routines are used by the IMD Load_BSP routine 
@@ -375,16 +259,6 @@ static iVectorf* iNormalise(iVectorf* v)
   if ((vx == 0) && (vy == 0) && (vz == 0))
     return v;
 
-#ifdef PSX
-#define MAXFRACTSQUARE (MAKEFRACT(723))
-	// check that the value will not overflow
-	if (abs(vx) > MAXFRACTSQUARE || abs(vy) > MAXFRACTSQUARE || abs(vz) > MAXFRACTSQUARE )
-	{
-		vx /= 256; 
-		vy /= 256;
-		vz /= 256;
-	}
-#endif
   sum_square = (FRACTmul(vx, vx) + FRACTmul(vy, vy) + FRACTmul(vz, vz));
   mod = fSQRT(sum_square);
 
@@ -409,63 +283,6 @@ PSBSPTREENODE InitNode(const PSBSPTREENODE psBSPNode)
   return psBSPNode;
 }
 
-#ifdef PSX		// Playstation specific routines ... let get them in their own file
-/*
-	This routine set the Screen Vertices for the BSP routines & the camera pos... This saves having to pass it around all the recursive routines
-*/
-SCRVERTEX *BSPScrVertices=NULL;
-
-
-//#warning *** LOADS OF MEMORY USED BY BSP STACK ***
-//#define BSPSTACKSIZE 1024
-//UDWORD BSPStack[BSPSTACKSIZE];
-
-void DrawBSPIMD(iIMDShape *IMDdef, iVector * pPos,SCRVERTEX *ScrVertices)
-{
-	BSPScrVertices=ScrVertices;	
-	BSPScrPos=pPos;
-	BSPimd=IMDdef;
-
-	// If TraverseTreeAndRender() could be made non-recursive then we could leave the stack in
-	// the dcache and get rid of the BSPStack array.
-	if(SpInDCache()) {
-		SetSpAlt();
-//		static UDWORD OldSP;
-//		OldSP = SetSp((BSPStack+BSPSTACKSIZE-1));
-		TraverseTreeAndRender(BSPimd->BSPNode);
-//		SetSp(OldSP);
-		SetSpAltNormal();
-	} else {
-		TraverseTreeAndRender(IMDdef->BSPNode);
-	}
-}
-
-
-#define IMD_POLYGON(poly) (	&BSPimd->polys[(poly)])
-
-static void DrawTriangleList(BSPPOLYID PolygonNumber)
-{
-	iIMDPoly *Triangle;
-	UDWORD RenderingMode;
-
-	RenderingMode=GetIMDRenderingMode();
-
-	while(PolygonNumber!=BSPPOLYID_TERMINATE)
-	{
-		Triangle= IMD_POLYGON(PolygonNumber);	
-
-// BSP's should always used FIXED Z  .. we don't want any Z calculations
-		DrawSingleTri(Triangle,BSPScrVertices,USE_FIXEDZ);		// false indicates no need for backface culling
-
-//		DrawSingleTri(Triangle,BSPScrVertices,RenderingMode);		// false indicates no need for backface culling
-
-
-		PolygonNumber=Triangle->BSP_NextPoly;
-	}
-}
-
-#else
-
 // PC Specific drawing routines
 
 // Calculate the real camera position based on the coordinates of the camera and the camera
@@ -483,21 +300,6 @@ void GetRealCameraPos(const OBJPOS* Camera, const SDWORD Distance, iVector* Came
 
   CameraLoc->x = Camera->x + ((SIN(-Camera->yaw) * (-Yinc)) >> FP12_SHIFT);
   CameraLoc->z = Camera->z + ((COS(-Camera->yaw) * (Yinc)) >> FP12_SHIFT);
-
-  //	DebugTrace("out) camera x=%d y=%d z=%d\n",CameraLoc->x,CameraLoc->y,CameraLoc->z));
-  //	DebugTrace("t=%d t1=%d t2=%d t3=%d z=%d\n",t,t1,t2,t3,CameraLoc->z));
 }
 
-iIMDPoly* BSPScrVertices = NULL;
-
-void DrawBSPIMD(iIMDShape* IMDdef, iVector* pPos, iIMDPoly* ScrVertices)
-{
-  BSPScrVertices = ScrVertices;	  // this is wrong ... use vrt entry in IMDdef
-  BSPScrPos = pPos;
-  BSPimd = IMDdef;
-
-  TraverseTreeAndRender(IMDdef->BSPNode);
-}
 #endif
-
-#endif			// #ifdef BSPIMD
