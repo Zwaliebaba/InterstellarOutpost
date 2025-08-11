@@ -1647,34 +1647,6 @@ BOOL launchTransporter(DROID* psTransporter)
   //this launches the mission if on homebase when the button is pressed
   if (!onMission)
   {
-    //deselect all droids/structs etc
-    //clearSelection(); - we're deselecting 3 lines below!?
-
-#ifdef PSX
-		CancelTacticalScroll();	// Cancel tactical view if active.
-#endif
-
-    //automatic from the script call to startMission now AB 12/05/97
-    //launchMission();
-
-#if 0
-		/* deselect all droids */
-		selDroidDeselect( selectedPlayer );
-
-        //don't follow the Transporter if its ferrying droids to safety
-        if (!getDroidsToSafetyFlag())
-        {
-    		if ( getWarCamStatus() )
-	    	{
-		    	camToggleStatus();
-		    }
-
-    		/* select transporter */
-	    	psTransporter->selected = TRUE;
-		    camToggleStatus();
-        }
-#endif
-
     //tell the transporter to move to the new offworld location
     missionGetTransporterExit(psTransporter->player, &iX, &iY);
     orderDroidLoc(psTransporter, DORDER_TRANSPORTOUT, iX, iY);
@@ -1689,14 +1661,6 @@ BOOL launchTransporter(DROID* psTransporter)
       Fatal("launchTransporter: Invalid Transporter Droid");
       return FALSE;
     }
-
-    //remove out of stored list and add to current Droid list
-    //removeDroid(psTransporter, mission.apsDroidLists);
-    //addDroid(psTransporter, apsDroidLists);
-    //need to put the Transporter down at a specified location
-    //psTransporter->x = getLandingX(psTransporter->player);
-    //psTransporter->y = getLandingY(psTransporter->player);
-    //unloadTransporter(psTransporter, psTransporter->x, psTransporter->y, FALSE);
 
     orderDroid(psTransporter, DORDER_TRANSPORTIN);
     /* set action transporter waits for timer */

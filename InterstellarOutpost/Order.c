@@ -1315,41 +1315,9 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
       break;
     case DORDER_BUILD:
       // build a new structure
-      //if (psDroid->droidType != DROID_CONSTRUCT)
       if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
         break;
-      #if 0
-		// quick hack to get the droid to choose the location itself
-		psRepairFac = NULL;
-		iRepairFacDistSq = 0;
-		for(psStruct=apsStructLists[psDroid->player]; psStruct; psStruct = psStruct->psNext)
-		{
-			/* get droid->facility distance squared */
-			iDX = (SDWORD)psDroid->x - (SDWORD)psStruct->x;
-			iDY = (SDWORD)psDroid->y - (SDWORD)psStruct->y;
-			iStructDistSq = iDX*iDX + iDY*iDY;
 
-			/* choose current structure if first repair facility found or
-			 * nearer than previously chosen facility
-			 */
-			if ( psRepairFac == NULL || (iRepairFacDistSq > iStructDistSq) )
-			{
-				/* first facility found */
-				psRepairFac = psStruct;
-				iRepairFacDistSq = iStructDistSq;
-			}
-		}
-		if (bposGetLocation(psDroid->player, clustGetClusterID(psRepairFac),
-									psOrder->psStats, &iDX, &iDY))
-		{
-			psOrder->x = iDX << TILE_SHIFT;
-			psOrder->y = iDY << TILE_SHIFT;
-		}
-#endif
-      //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
-      //		if (getDroidDestination(psOrder->psStats,
-      //								psOrder->x,psOrder->y, &actionX,&actionY))
-      {
         psDroid->order = DORDER_BUILD;
         psDroid->orderX = psOrder->x;
         psDroid->orderY = psOrder->y;
@@ -1357,19 +1325,12 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         psDroid->psTarStats = psOrder->psStats;
 
         actionDroidLoc(psDroid, DACTION_BUILD, psOrder->x, psOrder->y);
-      }
 
       break;
     case DORDER_BUILDMODULE:
       //build a module onto the structure
-      //if (psDroid->droidType != DROID_CONSTRUCT)
       if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
         break;
-      //if (getDroidDestination(((STRUCTURE *)psOrder->psObj)->pStructureType,
-      //		if (getDroidDestination((BASE_STATS *)((STRUCTURE *)psOrder->psObj)->pStructureType,
-      //								psOrder->psObj->x,psOrder->psObj->y,
-      //								&actionX,&actionY))
-      {
         psDroid->order = DORDER_BUILD;
         psDroid->orderX = psOrder->psObj->x;
         psDroid->orderY = psOrder->psObj->y;
@@ -1377,17 +1338,13 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         psDroid->psTarStats = (BASE_STATS*)getModuleStat((STRUCTURE*)psOrder->psObj);
         ASSERT_TEXT(psDroid->psTarStats != NULL, "orderUnitBase: should have found a module stats");
         actionDroidLoc(psDroid, DACTION_BUILD, psOrder->psObj->x, psOrder->psObj->y);
-      }
-      break;
+
+        break;
     case DORDER_LINEBUILD:
       // build a line of structures
-      //if (psDroid->droidType != DROID_CONSTRUCT)
       if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
         break;
-            //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
-      //		if (getDroidDestination(psOrder->psStats,
-      //								psOrder->x,psOrder->y, &actionX,&actionY))
-      {
+
         psDroid->order = DORDER_LINEBUILD;
         psDroid->orderX = psOrder->x;
         psDroid->orderY = psOrder->y;
@@ -1397,7 +1354,6 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
         psDroid->psTarStats = psOrder->psStats;
 
         actionDroidLoc(psDroid, DACTION_BUILD, psOrder->x, psOrder->y);
-      }
 
       break;
     case DORDER_HELPBUILD:
@@ -1528,12 +1484,6 @@ void orderDroidBase(DROID* psDroid, DROID_ORDER_DATA* psOrder)
           break;
         }
       }
-      // no HQ go to the landing zone
-      /*#ifdef _WIN32
-          if (!bMultiPlayer && selectedPlayer == 0)
-      #else
-          if (selectedPlayer == 0)
-      #endif*/
       if (psDroid->order != DORDER_RTB)
       {
         //see if the LZ has been set up

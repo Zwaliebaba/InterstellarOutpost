@@ -353,16 +353,8 @@ void removeDroidBase(DROID* psDel)
   BOOL bRet;
   DROID_GROUP* psGroup;
 
-#ifdef PSX
-	intDestroyDroid(psDel);		// Tell the interface it's gone
-#endif
-  if (!driveDroidKilled(psDel))
-  {	// Tell the driver system it's gone.
-#ifdef PSX
-		intAddReticule();	// driving mode canceled so ensure reticule is up.
-#endif
-  }
-
+  driveDroidKilled(psDel);
+  
   //tell the power system its gone
   powerDestroyObject((BASE_OBJECT*)psDel);
 
@@ -608,241 +600,11 @@ VOID destroyDroid(DROID* psDel)
 
 void vanishDroid(DROID* psDel) { removeDroidBase(psDel); }
 
-#if 0
-/* Remove a droid and free it's memory */
-void destroyDroid(DROID *psDel)
-{
-	iVector	pos;
-	UDWORD	widthScatter,breadthScatter,heightScatter;
-	UDWORD	i;
-	DROID	*psCurr, *psNext;
-	BOOL	bRet;
-	DROID_GROUP	*psGroup;
-	STRUCTURE	*psStruct;
-
-#ifdef PSX
-	intDestroyDroid(psDel);		// Tell the interface it's gone
-#endif
-	if(!driveDroidKilled(psDel)) {	// Tell the driver system it's gone.
-#ifdef PSX
-		intAddReticule();	// driving mode canceled so ensure reticule is up.
-#endif
-	}
-
-	if (psDel->died)
-	{
-		// droid has already been killed, quit
-		return;
-	}
-
-#ifdef _WIN32
-	//ajl, inform others of destruction.
-	if(bMultiPlayer)					
-	{	
-		SendDestroyDroid(psDel);
-	}
-#endif
-
-	/* if baba and not running (on fire) then squish */
-	if( psDel->droidType == DROID_PERSON )
-	{
-		if ( psDel->order != DORDER_RUNBURN )
-		{
-			if(psDel->visible[selectedPlayer])
-			{
-// The babarian has been run over ...
-#ifdef _WIN32
-				audio_PlayStaticTrack( psDel->x, psDel->y, ID_SOUND_BARB_SQUISH );
-#else
-				// Play the squish 80%
-				if ( (rand()&0xf) <12)
-				{
-					DebugTrace("baba squish\n");
-					audio_PlayStaticTrack( psDel->x, psDel->y, ID_SOUND_BARB_SQUISH );
-				}
-#define SCREAMRANGE (511)
-				// Play the scream 50%
-				if ( (rand()&0xf) <6)
-				{
-					SDWORD ScreamPitch = (rand()&SCREAMRANGE);	
-					audio_PlayStaticTrackPitch( psDel->x, psDel->y, ID_SOUND_BARB_SCREAM, ScreamPitch-(SCREAMRANGE/2) );
-				}
-#endif
-
-			}
-		}
-	}
-	else if(psDel->visible[selectedPlayer])
-	{
-		/* First, add some gravitons and explosions */
-		widthScatter = TILE_UNITS/4;
-		breadthScatter = TILE_UNITS/4;
-		heightScatter = TILE_UNITS/5;
-		for(i=0; i<4; i++)
-		{
-			pos.x = psDel->x + widthScatter - rand()%(2*widthScatter);
-			pos.z = psDel->y + breadthScatter - rand()%(2*breadthScatter);
-			pos.y = psDel->z + 16 +heightScatter;
-
-			if(ONEINFOUR)
-			{
-				pos.y = psDel->z + 16 +heightScatter;
-				addEffect(&pos,EFFECT_EXPLOSION,EXPLOSION_TYPE_SMALL,FALSE,NULL,0);
-			}
-			else
-
-			{
-				pos.y = psDel->z;
-//				addEffect(&pos,EFFECT_GRAVITON,GRAVITON_TYPE_EMITTING_DR,TRUE,debrisImds[rand()%MAX_DEBRIS],0);
-				addEffect(&pos,EFFECT_GRAVITON,GRAVITON_TYPE_EMITTING_DR,TRUE,getRandomDebrisImd(),0);
-			}
-		}			
-
-		
-#ifdef _WIN32		// this sounds a bit crap on the psx
-		/* And then a destruction sequence...*/
-		pos.x = psDel->x;
-		pos.z = psDel->y;
-		pos.y = psDel->z;
-		addEffect(&pos,EFFECT_DESTRUCTION,DESTRUCTION_TYPE_DROID,FALSE,NULL,0);
-		audio_PlayStaticTrack( psDel->x, psDel->y, ID_SOUND_EXPLOSION );
-#endif
-#if defined(PSX) && defined(LIBPAD)
-		if(EnableVibration) {
-			DebugTrace("SetVibro1\n");
-			SetVibro1(0,100,512);
-		}
-#endif
-	}
-
-	/* remove animation if present */
-	if ( psDel->psCurAnim != NULL )
-	{
-		bRet = animObj_Remove( &psDel->psCurAnim, psDel->psCurAnim->psAnim->uwID );
-		ASSERT( (bRet == TRUE, "destroyUnit: animObj_Remove failed") );
-		psDel->psCurAnim = NULL;
-	}
-
-	//put back the power required to maintain this droid (=power to build)
-	//returnPower(psDel->player, psDel->power);
-
-	// leave the current formation if any
-	if (psDel->sMove.psFormation)
-	{
-		formationLeave(psDel->sMove.psFormation, (BASE_OBJECT *)psDel);
-		psDel->sMove.psFormation = NULL;
-	}
-
-	//kill all the droids inside the transporter
-	if (psDel->droidType == DROID_TRANSPORTER)
-	{
-		if (psDel->psGroup)
-		{
-			//free all droids associated with this Transporter
-			for (psCurr = psDel->psGroup->psList; psCurr != NULL AND psCurr != 
-				psDel; psCurr = psNext)
-			{
-				psNext = psCurr->psGrpNext;
-				droidRelease(psCurr);
-				HEAP_FREE(psDroidHeap, psCurr);
-			}
-		}
-	}
-
-	// check moral
-	if (psDel->psGroup && psDel->psGroup->refCount > 1)
-	{
-		psGroup = psDel->psGroup;
-		grpLeave(psDel->psGroup, psDel);
-		orderGroupMoralCheck(psGroup);
-	}
-	//else if (psDel->player == BARB1 || psDel->player == BARB2)
-    else
-	{
-		orderMoralCheck(psDel->player);
-	}
-
-	// leave the current group if any
-	if (psDel->psGroup)
-	{
-		grpLeave(psDel->psGroup, psDel);
-		psDel->psGroup = NULL;
-	}
-
-	//once a droid is destroyed - it leaves a wrecked droid FEATURE in its place
-//	buildFeature((asFeatureStats + droidFeature), psDel->x, psDel->y);
-	//if( (psDel->droidType == DROID_PERSON || psDel->droidType == DROID_CYBORG) &&
-    if( (psDel->droidType == DROID_PERSON || cyborgDroid(psDel) &&
-		(psDel->order != DORDER_RUNBURN) )
-	{
-		/* blow person up into blood and guts */
-		compPersonToBits(psDel);
-	}
-
-	/* Put Deliv. Pts back into world when a command droid dies */
-	if(psDel->droidType == DROID_COMMAND)
-	{
-	
-		for (psStruct = apsStructLists[psDel->player]; psStruct; psStruct=psStruct->psNext)
-		{
-/* Replace the delivery points for the factories assigned to this command droid */
-//			if ( psStruct->pStructureType->type == REF_FACTORY )	/* Is it a factory? */
-//			{
-//				assignFactoryCommandDroid(psStruct, NULL);	/* Return d. pt. */
-//			}
-
-			// alexl's stab at a right answer.
-			if ( StructIsFactory(psStruct) && ((FACTORY *)psStruct->pFunctionality)->psCommander == psDel)
-			{
-				assignFactoryCommandDroid(psStruct, NULL);
-			}
-
-
-		}
-	}
-
-	// kill the command droid if any
-/*	- no seperate COMMAND_DROID structure now
-	if (psDel->asBits[COMP_BRAIN].nStat != 0)
-	{
-		destroyCommandDroid((SDWORD)psDel->player,
-							(SDWORD)psDel->asBits[COMP_BRAIN].nStat);
-	}*/
-
-	// remove the droid from the grid
-	gridRemoveObject((BASE_OBJECT *)psDel);
-
-	// remove the droid from the cluster systerm
-	clustRemoveObject((BASE_OBJECT *)psDel);
-
-
-	if(psDel->player == selectedPlayer)
-	{
-		intRefreshScreen();
-	}
-	
-	killDroid(psDel);
-
-}
-
-#endif
 /* Remove a droid from the List so doesn't update or get drawn etc
 TAKE CARE with removeDroid() - usually want droidRemove since it deal with cluster and grid code*/
 //returns FALSE if the droid wasn't removed - because it died!
 BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
 {
-  //	BOOL	bRet;
-
-#ifdef PSX
-	intDestroyDroid(psDroid);	// Tell the interface it's gone.
-#endif
-  if (!driveDroidKilled(psDroid))
-  {	// Tell the driver system it's gone.
-#ifdef PSX
-		intAddReticule();	// driving mode canceled so ensure reticule is up.
-#endif
-  }
-
   //tell the power system its gone
   powerDestroyObject((BASE_OBJECT*)psDroid);
 
@@ -851,14 +613,6 @@ BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
     // droid has already been killed, quit
     return FALSE;
   }
-
-  /* remove animation if present  - do this when the droid is destroyed*/
-  /*if ( psDroid->psCurAnim != NULL )
-  {
-    bRet = animObj_Remove( psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID );
-    ASSERT( (bRet == TRUE, "droidRemove: animObj_Remove failed") );
-    psDroid->psCurAnim = NULL;
-  }*/
 
   // leave the current formation if any
   if (psDroid->sMove.psFormation)
@@ -1054,10 +808,6 @@ void droidGetNaybors(DROID* psDroid)
   CurrentNaybors = psDroid;
   nayborTime = gameTime;
 
-#ifdef PSX
-	PROFILE_START(1);
-#endif
-
   // reset the naybor array
   numNaybors = 0;
 #ifdef _DEBUG
@@ -1117,23 +867,6 @@ void droidUpdate(DROID* psDroid)
   BASE_OBJECT* psBeingTargetted = NULL;
   SDWORD damageToDo;
 
-#ifdef PSX
-	static DROID *psTmpDroid;
-	psTmpDroid = psDroid;
-#endif
-  
-  //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
-  //		"unitUpdate: Unit at (0,0)");
-
-  // Slap the stack in the DCache.
-
-  // Find all the objects close to the droid
-  //	droidGetNaybors(psTmpDroid);	// Now done when needed.
-
-#ifdef _WIN32
-  /* Clear down every droid as attacker could get killed */
-  //	psDroid->bTargetted = FALSE;
-#endif
   // update the cluster of the droid
   if (psDroid->id % 20 == frameGetFrameNumber() % 20)
     clustUpdateObject((BASE_OBJECT*)psDroid);
@@ -1141,8 +874,6 @@ void droidUpdate(DROID* psDroid)
   //may need power 
   if (droidUsesPower(psDroid))
   {
-    //	    if ((asPower[psDroid->player]->currentPower > POWER_PER_CYCLE) OR 
-    //		    (!powerCalculated))
     if (checkPower(psDroid->player, POWER_PER_CYCLE, FALSE))
     {
       //check if this droid is due some power
@@ -1156,16 +887,7 @@ void droidUpdate(DROID* psDroid)
   }
 
   // ai update droid
-  //#ifdef _WIN32
   aiUpdateDroid(psDroid);
-  //#else
-  //	PROFILE_START(4);
-  //	psTmpDroid = psDroid;
-  //	SetSpDCache();
-  //	aiUpdateDroid(psTmpDroid);
-  //	SetSpNormal();
-  //	PROFILE_END(4);
-  //#endif
 
   // update the droids order
   orderUpdateDroid(psDroid);
@@ -1173,17 +895,8 @@ void droidUpdate(DROID* psDroid)
   // update the action of the droid
   actionUpdateDroid(psDroid);
 
-  //#ifdef _WIN32
   // update the move system
   moveUpdateDroid(psDroid);
-  //#else
-  //	PROFILE_START(5);
-  //	psTmpDroid = psDroid;
-  //	SetSpDCache();
-  //	moveUpdateDroid(psTmpDroid);
-  //	SetSpNormal();
-  //	PROFILE_END(5);
-  //#endif
 
   /* Only add smoke if they're visible */
   if (psDroid->visible[selectedPlayer] AND psDroid->droidType != DROID_PERSON)
@@ -2755,11 +2468,7 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 
   if (SkippedWeaponCount > 0)
   {
-#ifdef PSX
-		DebugTrace("Illegal player number in %d droid weapons\n",SkippedWeaponCount));
-#else
     Fatal("Illegal player number in %d droid weapons", SkippedWeaponCount);
-#endif
   }
 
   //	free(pStartWeaponData);

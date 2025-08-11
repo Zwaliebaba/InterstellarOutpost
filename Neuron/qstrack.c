@@ -167,9 +167,6 @@ void sound_ShutdownLibrary(void)
 
 void sound_Update(void)
 {
-#if 0
-	QSOUND(Pump());
-#endif
 }
 
 BOOL sound_QueueSamplePlaying(void) { return !QSOUND(IsChannelDone( g_hQMixer, QS_CHANNEL_QUEUE )); }
@@ -397,10 +394,6 @@ BOOL sound_Play3DSample(const TRACK* psTrack, AUDIO_SAMPLE* psSample)
   g_uiRet = QSOUND(SetDistanceMapping( g_hQMixer, psSample->iSample, 0, &sDistances ))  ;
 
   sound_SetObjectPosition(psSample->iSample, psSample->x, psSample->y, psSample->z);
-
-#if 0
-DebugTrace( ("sound_Play3DSample: playing channel %i\n", psSample->iSample ) );
-#endif
 
   sound_SetSampleVol(psSample, AUDIO_VOL_MAX, TRUE);
 

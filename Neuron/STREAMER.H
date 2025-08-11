@@ -363,11 +363,6 @@ STRESULT Streamer_ResetMovie(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOU
 
 LONG Alpha_MapMemReq(LPALPHAHANDLE ahandle);
 
-#if 0
-LONG 
-Movie_GetVolume( LPSOUNDHANDLE shandle);
-#endif
-
 LPALPHAHANDLE Alpha_CreateEffects(LONG Width, LONG Height);
 
 VOID Alpha_FreeEffects(LPALPHAHANDLE);

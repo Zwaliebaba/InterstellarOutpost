@@ -33,14 +33,8 @@
 #include "message.h"
 #include "parser.h"
 #include "research.h"
-
-#ifdef PSX
-#include "Display3D_psx.h"	
-#include "locale.h"
-#else
 #include "multiplay.h"
 #include "netplay.h"
-#endif
 
 /**********************************************************
  *

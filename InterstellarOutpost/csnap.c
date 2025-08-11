@@ -222,9 +222,6 @@ BOOL widgGetScreenExtents(const UDWORD ID, int* sx, int* sy, int* sw, int* sh)
 //
 void SetCurrentSnapFormID(CURSORSNAP* SnapBuffer, const UDWORD FormID)
 {
-#ifdef PSX
-	if(GetControllerType(0) != CON_MOUSE)
-#endif
   {
     int x, y, w, h;
     SnapBuffer->NewCurrentFormID = FormID;
@@ -245,9 +242,6 @@ void SetCurrentSnapFormID(CURSORSNAP* SnapBuffer, const UDWORD FormID)
 //
 void SetCurrentSnapID(CURSORSNAP* SnapBuffer, const UDWORD ID)
 {
-#ifdef PSX
-	if(GetControllerType(0) != CON_MOUSE)
-#endif
   {
     int x, y, w, h;
 

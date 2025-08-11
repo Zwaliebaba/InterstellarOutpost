@@ -413,10 +413,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   W_BUTINIT sButInit;
   W_BARINIT sBarInit;
 
-#ifdef PSX
-	HideMissionTimer();
-#endif
-
   desSetupDesignTemplates();
 
   //set which states are to be paused while design screen is up
@@ -449,10 +445,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   memset(&sBarInit, 0, sizeof(W_BARINIT));
 
-  /* Add the main design form */
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFARBACK);
-#endif
   sFormInit.formID = 0;
   sFormInit.id = IDDES_FORM;
   sFormInit.style = WFORM_PLAIN;
@@ -464,16 +456,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  //	widgSetColour(psWScreen, 0, WCOL_TEXT,
-  //				255,255,255);
-  //	widgSetColour(psWScreen, 0, WCOL_CURSOR,
-  //				255,255,0);
-
-  /* add the edit name box */
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
-#ifdef _WIN32
   sEdInit.formID = IDDES_FORM;
   sEdInit.id = IDDES_NAMEBOX;
   sEdInit.style = WEDB_PLAIN;
@@ -486,11 +468,8 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sEdInit.pBoxDisplay = intDisplayEditBox;
   if (!widgAddEditBox(psWScreen, &sEdInit))
     return FALSE;
-#endif
 
   CurrentStatsTemplate = NULL;
-  //	CurrentStatsShape = NULL;
-  //	CurrentStatsIndex = -1;
 
   /* Initialize the current design */
   if (psCurrTemplate != NULL)
@@ -514,9 +493,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!intAddTemplateForm(psCurrTemplate))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
   /* Add the 3D View form */
   sFormInit.formID = IDDES_FORM;
   sFormInit.id = IDDES_3DVIEW;
@@ -540,10 +516,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sFormInit.pDisplay = intDisplayDesignForm;
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
-
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FORE);
-#endif
 
   // add the body part button
   sButInit.formID = IDDES_PARTFORM;
@@ -626,17 +598,10 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.pTip = strresGetString(psStringRes, STR_DES_DEL);
   sButInit.FontID = WFont;
   sButInit.pDisplay = intDisplayButtonHilight;
-#ifdef _WIN32
   sButInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_DES_BINH, IMAGE_DES_BIN);
-#else
-	sButInit.pUserData = (void*)PACKDWORD_TRI(0,IMAGE_DES_WIDEHILIGHT, IMAGE_DES_BIN);
-#endif
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFARBACK);
-#endif
   /* add central stats form */
   sFormInit.formID = 0;
   sFormInit.id = IDDES_STATSFORM;
@@ -650,9 +615,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return FALSE;
 
   /* Add the body form */
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARBACK);
-#endif
   sFormInit.formID = IDDES_STATSFORM;
   sFormInit.id = IDDES_BODYFORM;
   sFormInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
@@ -665,9 +627,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return FALSE;
 
   /* Add the graphs for the Body */
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-#endif
   sBarInit.formID = IDDES_BODYFORM;
   sBarInit.id = IDDES_BODYARMOUR_K;
   sBarInit.style = WBAR_PLAIN;
@@ -696,13 +655,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddBarGraph(psWScreen, &sBarInit))
     return TRUE;
 
-  //body points added AB 3/9/97
-  //sBarInit.id = IDDES_BODYPOINTS;
-  //sBarInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-  //if (!widgAddBarGraph(psWScreen, &sBarInit))
-  //{
-  //	return TRUE;
-  //}
   sBarInit.id = IDDES_BODYPOWER;
   sBarInit.y = DES_STATBAR_Y3;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_POWER);
@@ -740,18 +692,8 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sLabInit.pUserData = (void*)IMAGE_DES_ARMOUR_KINETIC;//IMAGE_DES_ARMOUR_EXPLOSIVE;
   if (!widgAddLabel(psWScreen, &sLabInit))
     return TRUE;
-  //body points added AB 3/9/97
-  //sLabInit.id = IDDES_BODYPOINTSLAB;
-  //sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
-  //sLabInit.pText = "Body Points";
-  //sLabInit.pTip = sLabInit.pText;
-  //sLabInit.pDisplay = intDisplayImage;
-  //sLabInit.pUserData = (void*)IMAGE_DES_BODYPOINTS;
-  //if (!widgAddLabel(psWScreen, &sLabInit))
-  //{
-  //	return TRUE;
-  //}
-  sLabInit.id = IDDES_BODYPOWERLAB;
+
+    sLabInit.id = IDDES_BODYPOWERLAB;
   sLabInit.y += DES_CLICKBARHEIGHT + DES_CLICKGAP;
   //	sLabInit.pText = "Power";
   sLabInit.pTip = strresGetString(psStringRes, STR_DES_POWER);
@@ -768,10 +710,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return TRUE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FORE);
-#endif
-
   /* add power/points bar subform */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
   sFormInit.formID = IDDES_FORM;
@@ -785,10 +723,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFARFORE);
-#endif
-  /* Set the text colour for the form */
+    /* Set the text colour for the form */
   widgSetColour(psWScreen, IDDES_POWERFORM, WCOL_TEXT, 0, 164, 0);
 
   /* Add the design template power bar and label*/
@@ -802,10 +737,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return TRUE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+    memset(&sBarInit, 0, sizeof(W_BARINIT));
   sBarInit.formID = IDDES_POWERFORM;
   sBarInit.id = IDDES_POWERBAR;
   sBarInit.style = WBAR_PLAIN;
@@ -939,21 +871,21 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
 
   /* Add the design templates form */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  sFormInit.formID = IDDES_TEMPLBASE;	//IDDES_FORM;
+  sFormInit.formID = IDDES_TEMPLBASE;	 
   sFormInit.id = IDDES_TEMPLFORM;
   sFormInit.style = WFORM_TABBED;
-  sFormInit.x = 2;//DES_LEFTFORMX;	//DES_TEMPLX;
-  sFormInit.y = 2;//DES_LEFTFORMY;		//DES_TEMPLY;
-  sFormInit.width = DES_LEFTFORMWIDTH;	//DES_TEMPLWIDTH;
-  sFormInit.height = DES_LEFTFORMHEIGHT;	//DES_TEMPLHEIGHT;
+  sFormInit.x = 2; 
+  sFormInit.y = 2; 
+  sFormInit.width = DES_LEFTFORMWIDTH;	 
+  sFormInit.height = DES_LEFTFORMHEIGHT;	 
   sFormInit.numMajor = numForms(numButtons, butPerForm);
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = DES_TAB_WIDTH;
   sFormInit.majorOffset = DES_TAB_LEFTOFFSET;
-  sFormInit.tabVertOffset = DES_TAB_HEIGHT / 2;			//(DES_TAB_HEIGHT/2)+2;
+  sFormInit.tabVertOffset = DES_TAB_HEIGHT / 2;			 
   sFormInit.tabMajorThickness = DES_TAB_HEIGHT;
-  sFormInit.pFormDisplay = intDisplayObjectForm;		//intDisplayTemplateForm;
+  sFormInit.pFormDisplay = intDisplayObjectForm;		 
   sFormInit.pUserData = (void*)&StandardTab;
   sFormInit.pTabDisplay = intDisplayTab;
   for (i = 0; i < sFormInit.numMajor; i++)
@@ -961,9 +893,6 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  //#ifdef PSX
-  //	SetCurrentSnapFormID(&InterfaceSnap,sFormInit.id);
-  //#endif
   /* Put the buttons on it */
   if (!intAddTemplateButtons(IDDES_TEMPLFORM, DES_LEFTFORMWIDTH - DES_TABTHICKNESS, DES_LEFTFORMHEIGHT - DES_TABTHICKNESS,
                              DES_TABBUTWIDTH, DES_TABBUTHEIGHT, DES_TABBUTGAP, psSelected))
@@ -2316,25 +2245,6 @@ static BOOL intAddSystemButtons(const SDWORD mode)
       return FALSE;
   }
 
-#if 0	// command turrets now in systems
-	// add the command droid button
-	sButInit.formID = IDDES_RIGHTBASE;
-	sButInit.id = IDDES_COMMAND;
-	sButInit.style = WBUT_PLAIN;
-	sButInit.x = 86;
-	sButInit.y = 10;
-	sButInit.width = iV_GetImageWidth(IntImages, IMAGE_DES_COMMAND);
-	sButInit.height = iV_GetImageHeight(IntImages, IMAGE_DES_COMMAND);
-	sButInit.pTip = strresGetString(psStringRes, STR_DES_COMMAND);
-	sButInit.FontID = WFont;
-	sButInit.pDisplay = intDisplayButtonHilight;
-	sButInit.pUserData = (void*)PACKDWORD_TRI(0,IMAGE_DES_EXTRAHI , IMAGE_DES_COMMAND);
-	if (!widgAddButton(psWScreen, &sButInit))
-	{
-		return FALSE;
-	}
-#endif
-
   // lock down the correct button
   switch (mode)
   {
@@ -3219,12 +3129,6 @@ static void intSetBodyPoints(DROID_TEMPLATE* psTemplate)
 static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
 {
   DROID_TEMPLATE compTempl;
-
-  //#ifdef PSX
-  //	// Something in this function may be causeing a crash....
-  //#warning HMMMMMMM.... THIS FUNCTION APPEARS TO CAUSE A CRASH.... MUST FIX....
-  //	return;
-  //#endif
 
   if (&sCurrDesign != NULL AND psStats != NULL)
   {
@@ -4233,18 +4137,12 @@ void intProcessDesign(const UDWORD id)
         widgReveal(psWScreen, IDDES_BODYFORM);
         widgHide(psWScreen, IDDES_PROPFORM);
         widgHide(psWScreen, IDDES_SYSTEMFORM);
-#ifdef PSX
-				SetCurrentSnapID(&InterfaceSnap,IDDES_PROPBUTTON);
-#endif
         break;
 
       case IDES_PROPULSION:
         widgHide(psWScreen, IDDES_BODYFORM);
         widgReveal(psWScreen, IDDES_PROPFORM);
         widgHide(psWScreen, IDDES_SYSTEMFORM);
-#ifdef PSX
-				SetCurrentSnapID(&InterfaceSnap,IDDES_SYSTEMBUTTON);
-#endif
         break;
 
       case IDES_BRAIN:
@@ -4253,9 +4151,6 @@ void intProcessDesign(const UDWORD id)
         widgHide(psWScreen, IDDES_BODYFORM);
         widgHide(psWScreen, IDDES_PROPFORM);
         widgReveal(psWScreen, IDDES_SYSTEMFORM);
-#ifdef PSX
-        //				SetCurrentSnapID(&InterfaceSnap,IDDES_BODYBUTTON);
-#endif
         break;
     }
 
@@ -4426,13 +4321,9 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   W_CLICKFORM* Form = (W_CLICKFORM*)psWidget;
   UWORD x0, y0;
   static UDWORD iRY = 45;
-  //	BOOL			Hilight = FALSE;
   BASE_STATS* psStats;
   iVector Rotation, Position;
   SWORD templateRadius;
-#ifdef PSX
-	SWORD			OldBias;
-#endif
   SDWORD falseScale;
 
   UNUSEDPARAMETER(pColours);
@@ -4447,7 +4338,6 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
 
   DrawBegin();
 
-#ifdef _WIN32
   iV_DrawImage(IntImages, (UWORD)IMAGE_DES_STATBACKLEFT, x0, y0);
   iV_DrawImageRect(IntImages, IMAGE_DES_STATBACKMID, x0 + iV_GetImageWidth(IntImages, IMAGE_DES_STATBACKLEFT), y0, 0, 0,
                    Form->width - iV_GetImageWidth(IntImages, IMAGE_DES_STATBACKLEFT) -
@@ -4480,91 +4370,6 @@ void intDisplayStatForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset
   falseScale = falseScale / 2 + DESIGN_COMPONENT_SCALE / 2;
   //display component in bottom design screen window
   displayComponentButton(psStats, &Rotation, &Position, TRUE, falseScale);
-#else
-	// needed for the clipping on the design screen
-	OpenButtonRender(x0,y0,256,256);
-/*
-	iV_DrawImage(IntImages,(UWORD)(IMAGE_DES_STATBACKLEFT),x0,y0);
-	iV_DrawImageRect(IntImages,IMAGE_DES_STATBACKMID,
-				x0+iV_GetImageWidth(IntImages,IMAGE_DES_STATBACKLEFT),y0,
-				0,0,
-				Form->width-iV_GetImageWidth(IntImages,IMAGE_DES_STATBACKLEFT)-iV_GetImageWidth(IntImages,IMAGE_DES_STATBACKRIGHT)+2,
-				iV_GetImageHeight(IntImages,IMAGE_DES_STATBACKMID) );
-	iV_DrawImage(IntImages,IMAGE_DES_STATBACKRIGHT,
-				x0+Form->width-iV_GetImageWidth(IntImages,(UWORD)(IMAGE_DES_STATBACKRIGHT)),y0);
-*/
-
-#define MID1_WIDTH		114
-#define MID3_WIDTH		130
-
-	{
-		int x = x0;
-
-		iV_DrawImage(IntImages,(UWORD)(IMAGE_DES_STATBACKLEFT),x,y0);
-		x += iV_GetImageWidth(IntImages,IMAGE_DES_STATBACKLEFT);
-
-		iV_DrawImageRect(IntImages,IMAGE_DES_STATBACKMID1,
-					x,y0,
-					0,0,MID1_WIDTH,
-					iV_GetImageHeight(IntImages,IMAGE_DES_STATBACKMID1) );
-		x += MID1_WIDTH;
-
-		iV_DrawImage(IntImages,(UWORD)(IMAGE_DES_STATBACKMID2A),x,y0);
-		x +=  iV_GetImageWidth(IntImages,IMAGE_DES_STATBACKMID2A);
-
-		iV_DrawImageRect(IntImages,IMAGE_DES_STATBACKMID3,
-					x,y0,
-					0,0,MID3_WIDTH,
-					iV_GetImageHeight(IntImages,IMAGE_DES_STATBACKMID3) );
-		x += MID3_WIDTH;
-
-		iV_DrawImage(IntImages,IMAGE_DES_STATBACKRIGHT,
-					x0+Form->width-iV_GetImageWidth(IntImages,(UWORD)(IMAGE_DES_STATBACKRIGHT)),y0);
-	}
-
-//	iV_BoxFill(x0,y0,x0+Form->width,y0+Form->height,234);
-
-	/* display current component */
-	SetGeomOffset( XToPSX(xOffset+psWidget->width/4),YToPSX(yOffset+psWidget->height/2)+10 );
-
-	Rotation.x = -30;
-	Rotation.y = iRY;
-	Rotation.z = 0;
-
-	/* inc rotation if highlighted */
-	if ( Form->state & WCLICK_HILITE )
-	{
-		iRY += (BUTTONOBJ_ROTSPEED*frameTime2) / GAME_TICKS_PER_SEC;
-		iRY %= 360;
-	}
-
-	templateRadius = (SWORD)(getComponentDroidTemplateRadius((DROID_TEMPLATE*)
-					CurrentStatsTemplate));
-
-	Position.x = 0;
-	Position.y = 0;
-	Position.z = templateRadius * 10;
-	
-	SetIMDRenderingMode(USE_FIXEDZ,0);			// Render to a fixed OtZ.
-	setComponentButtonOTIndex(OT2D_FARFARFORE);	// Set OtZ to render to.
-
-	// Stop the renderer playing with the OTZ.
-	OldBias = psxiv_GetZBias();		// Store the current Z Bias.
-	psxiv_SetZBias(0);				// Don't want the renderer to add anything to the OtZ.
-	psxiv_EnableZCheck(FALSE);		// Rendering over the 2d so don't check for this in the renderer.
-
-	// Flush the current TPageID at this OT index.
-	UpdateTPageID(0,OT2D_FARFARFORE);	
-
-	displayComponentButton( psStats, &Rotation, &Position, TRUE, 100);
-
-	psxiv_SetZBias(OldBias);			// Restore the renderers z bias.
-	psxiv_EnableZCheck(TRUE);			// And re-enable OtZ range checks
-	SetIMDRenderingMode(USE_MAXZ,0); 	// Set OT position calculation back to using the max Z value
-	setComponentButtonOTIndex(ORDERING_BUTTONRENDERING);	// Restore draw depth for button rendering.
-
-	CloseButtonRender();		// for clipping window
-#endif
 
   DrawEnd();
 }
@@ -4577,9 +4382,6 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
   static UDWORD iRY = 45;
   iVector Rotation, Position;
   SWORD templateRadius;
-#ifdef PSX
-	SWORD			OldBias;
-#endif
   SDWORD falseScale;
 
   UNUSEDPARAMETER(pColours);
@@ -4593,15 +4395,9 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
 
   if (CurrentStatsTemplate)
   {
-#ifdef _WIN32
     pie_SetGeometricOffset(DES_CENTERFORMX + DES_3DVIEWX + DES_3DVIEWWIDTH / 2, DES_CENTERFORMY + DES_3DVIEWY + DES_3DVIEWHEIGHT / 4 + 32);
-#else
-		SetGeomOffset( XToPSX( ((DES_CENTERFORMX+DES_3DVIEWX) + (DES_3DVIEWWIDTH/2)) ),
-					   YToPSX( ((DES_CENTERFORMY+DES_3DVIEWY) + (DES_3DVIEWHEIGHT/2) + 32)) );
-#endif
 
     Rotation.x = -30;
-    //		Rotation.y = ViewRotation;
     Rotation.y = iRY;
     Rotation.z = 0;
 
@@ -4609,7 +4405,6 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
     iRY += BUTTONOBJ_ROTSPEED * frameTime2 / GAME_TICKS_PER_SEC;
     iRY %= 360;
 
-#ifdef _WIN32
     //fixed depth scale the pie
     Position.x = 0;
     Position.y = -100;
@@ -4621,49 +4416,7 @@ void intDisplayViewForm(struct _widget* psWidget, const UDWORD xOffset, const UD
 
     //display large droid view in the design screen
     displayComponentButtonTemplate(&sCurrDesign, &Rotation, &Position,TRUE, falseScale);
-#else// PSX
-		templateRadius = (SWORD)(getComponentDroidTemplateRadius((DROID_TEMPLATE*)
-			CurrentStatsTemplate));
-		Position.x = 0;
-		Position.y = 0;
-		Position.z = templateRadius * 7;
-#ifdef LIMITBUTZ
-		if (Position.z > (INTERFACE_DEPTH- templateRadius))
-		{
-			Position.z = INTERFACE_DEPTH - templateRadius;
-		}
-#endif
-		SetIMDRenderingMode(USE_FIXEDZ,0);			// Render to a fixed OtZ.
-		setComponentButtonOTIndex(OT2D_FARFARFORE);	// Set OtZ to render to.
-
-		// Stop the renderer playing with the OTZ.
-		OldBias = psxiv_GetZBias();		// Store the current Z Bias.
-		psxiv_SetZBias(0);				// Don't want the renderer to add anything to the OtZ.
-		psxiv_EnableZCheck(FALSE);		// Rendering over the 2d so don't check for this in the renderer.
-
-		// Flush the current TPageID at this OT index.
-		UpdateTPageID(0,OT2D_FARFARFORE);	
-
-
-//		if(((DROID_TEMPLATE*)&sCurrDesign)->droidType == DROID_DEFAULT) {
-			compSetTransMode(TRUE,TRANSMODE_TRANSLUCENT);
-//		}
-
-
-
-
-		displayComponentButtonTemplate((DROID_TEMPLATE*)&sCurrDesign,&Rotation,&Position,TRUE, PSX_BUTTON_SCALE);
-
-		compSetTransMode(FALSE,0);
-
-		psxiv_SetZBias(OldBias);			// Restore the renderers z bias.
-		psxiv_EnableZCheck(TRUE);			// And re-enable OtZ range checks
-		SetIMDRenderingMode(USE_MAXZ,0); 	// Set OT position calculation back to using the max Z value
-		setComponentButtonOTIndex(ORDERING_BUTTONRENDERING);	// Restore draw depth for button rendering.
-#endif
   }
-
-  //	ViewRotation+=2;
 }
 
 void intDisplayTemplateButton(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, UDWORD* pColours)
@@ -4673,15 +4426,11 @@ void intDisplayTemplateButton(struct _widget* psWidget, const UDWORD xOffset, co
 
 void intDisplayComponentButton(struct _widget* psWidget, const UDWORD xOffset, const UDWORD yOffset, UDWORD* pColours)
 {
-  //	iIMDShape *OldCurShape = CurrentStatsShape;
-  //	SWORD OldCurIndex = CurrentStatsIndex;
   BASE_STATS* OldCurStatsTemplate = CurrentStatsTemplate;
 
   intDisplayStatsButton(psWidget, xOffset, yOffset, pColours);
 
   CurrentStatsTemplate = OldCurStatsTemplate;
-  //	CurrentStatsShape = OldCurShape;
-  //	CurrentStatsIndex = OldCurIndex;
 }
 
 /* General display window for the design form  SOLID BACKGROUND - NOT TRANSPARENT*/
@@ -4823,15 +4572,6 @@ BOOL saveTemplate(void)
   return stored;
 }
 
-#ifdef PSX
-void SetDesignWidgetName(char *Name)
-{
-
-//	widgSetString(psWScreen, IDDES_NAMEBOX, Name);
-//	strncpy(sCurrDesign.pName, Name, WIDG_MAXSTR-1);
-}
-#endif
-
 /*Function to set the shadow bars for all the stats when the mouse is over 
 the Template buttons*/
 void runTemplateShadowStats(const UDWORD id)
@@ -4936,65 +4676,17 @@ static BOOL intCheckValidWeaponForProp(void) { return checkValidWeaponForProp(&s
 
 BOOL intAddDesign(BOOL bShowCentreScreen)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-		static BOOL _bShowCentreScreen;
-
-		_bShowCentreScreen = bShowCentreScreen;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intAddDesign(_bShowCentreScreen);
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _intAddDesign(bShowCentreScreen);
 }
 
 /* Set up the system clickable form of the design screen given a set of stats */
 static BOOL intSetSystemForm(COMP_BASE_STATS* psStats)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-		static COMP_BASE_STATS *_psStats;
-
-		_psStats = psStats;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intSetSystemForm(_psStats);
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _intSetSystemForm(psStats);
 }
 
 static BOOL intAddTemplateForm(DROID_TEMPLATE* psSelected)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-		static DROID_TEMPLATE *_psSelected;
-
-		_psSelected = psSelected;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intAddTemplateForm(_psSelected);
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _intAddTemplateForm(psSelected);
 }
 

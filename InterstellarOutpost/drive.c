@@ -78,10 +78,6 @@ void driveInitVars(const BOOL Restart)
     TacticalActive = FALSE;
     ControlMode = CONTROLMODE_DRIVE;
     TargetFeatures = FALSE;
-#ifdef PSX
-		EnableMouseDraw(TRUE);
-		MouseMovement(TRUE);
-#endif
   }
   else
   {
@@ -97,10 +93,6 @@ void driveInitVars(const BOOL Restart)
     ControlMode = CONTROLMODE_DRIVE;
     TargetFeatures = FALSE;
     WasDriving = FALSE;
-#ifdef PSX
-		EnableMouseDraw(FALSE);
-		MouseMovement(FALSE);
-#endif
   }
 }
 
@@ -951,410 +943,22 @@ void driveDisableInterface2(void)
 //
 BOOL driveInterfaceEnabled(void) { return DriveInterfaceEnabled; }
 
-#ifdef PSX
-
-extern BOOL ReticuleUp;
-
-// Incremetaly close windows, returns TRUE if all windows including the reticule are closed.
-//
-BOOL IncrementalClose(void)
-{
-	DebugTrace("IncrementalClose : intMode == %d\n",intMode));
-
-	if(intMode == INT_DESIGN) {
-		// Remove the design screen.
-		intRemoveDesign();
-	} else if(intMode == INT_INTELMAP) {
-		// Remove the intelligence screen.
-		intRemoveIntelMapNoAnim();
-	} else if(intMode == INT_STAT) {
-		// Remove the object & stats windows.
-		intRemoveStats();
-		intRemoveObject();
-	} else if(intMode == INT_OBJECT) {
-		// Remove the object window.
-		intRemoveObject();
-	} else if(intMode == INT_ORDER) {
-		// Remove the order window.
-		intRemoveOrder();
-		if(!ReticuleUp) {
-			if( driveModeActive() || driveWasDriving() ) {
-				driveEnableControl();
-				driveDisableInterface();
-			}
-			if(!driveModeActive()) {
-				EnableMouseDraw(TRUE);
-				MouseMovement(TRUE);
-			}
-			intMode = INT_NORMAL;
-		}
-	} else if(intMode == INT_CMDORDER) {
-		// Remove the order window.
-		intRemoveOrder();
-		intRemoveObject();
-	} else if(intMode == INT_TRANSPORTER) {
-		// Remove the transporter windows.
-		intRemoveTrans();
-	} else {
-		// Remove the reticule.
-
-		if( driveModeActive() || driveWasDriving() ) {
-			driveEnableControl();
-			driveDisableInterface();
-		}
-		if(!driveModeActive()) {
-			EnableMouseDraw(TRUE);
-			MouseMovement(TRUE);
-		}
-		intMode = INT_NORMAL;
-
-		return TRUE;
-	}
-
-	intMode = INT_NORMAL;
-
-	return FALSE;
-}
-
-
-void driveProcessInterfaceButtons(void)
-{
-	if(intMode != INT_MISSIONRES) {
-//	if(!DeliveryReposValid()) {
-//	printf("%d %d\n",DriveInterfaceEnabled,DriveControlEnabled);
-		if(DriveControlEnabled) {
-//			if(VPadPressed(VPAD_MOUSERB)) {		// Pressing PAD_RU opens reticule in drive mode.
-			if(VPadPressed(VPAD_RETICULE)) {		// Pressing PAD_RU opens reticule in drive mode.
-				if(tryingToGetLocation()) {
-					kill3DBuilding();
-				} else {
-					tboxInitialize();					// Get rid of selection box if it's up.
-					driveDisableControl();
-					driveEnableInterface(TRUE);
-				}
-				VPadClearTrig(VPAD_RETICULE);		// Invalidate it for this frame.
-			}
-		} else {
-			if(VPadPressed(VPAD_RETICULE)) {
-				VPadClearTrig(VPAD_RETICULE);		// Invalidate it for this frame.
-//				if(tryingToGetLocation()) {
-//					kill3DBuilding();
-//				} else {
-					if(IncrementalClose()) {
-						driveEnableControl();
-						driveDisableInterface();
-					}
-//				}
-			}
-		}
-
-//		if( (!TacticalActive) && (!DriveInterfaceEnabled) &&
-//			(!StructurePosValid()) && (!DeliveryReposValid()) ) {
-		if( (!TacticalActive) &&
-//			(!StructurePosValid()) &&
-			(!DeliveryReposValid()) ) {
-
-			if(VPadTriggered(VPAD_BATTLEVIEW)) {
-#ifdef MOUSE_EMULATION_ALLOWED
-				// Switch to point'n'click mode.
-				driveDisableDriving();
-				kill3DBuilding();
-				VPadClearTrig(VPAD_BATTLEVIEW);			// Invalidate it for this frame.
-#else
-				// Switch to battle view.
-				kill3DBuilding();
-				driveEnableTactical();
-#endif
-			}
-		} else {
-		 	if(VPadTriggered(VPAD_BATTLEVIEW) && !tboxValid()) {
-#ifdef MOUSE_EMULATION_ALLOWED
-//				kill3DBuilding();
-#else
-				// Switch out of battle view.
-		 		driveDisableTactical();
-				kill3DBuilding();
-#endif
-//				CancelDeliveryRepos();
-//				CancelStructurePosition();
-			}
-		}
-	}
-}
-
-
-// Do drive specific button processing when in battle view (point'n'click mode).
-//
-void driveProcessInterfaceButtons2(void)
-{
-	if(intMode != INT_MISSIONRES) {
-
-		// If reticule not there then open it.
-		if( (intReticuleIsUp() == FALSE) && (intMode != INT_ORDER) ) {
-//		if(DriveControlEnabled) {
-			if(VPadPressed(VPAD_RETICULE)) {		// Pressing PAD_RU opens reticule.
-				VPadClearTrig(VPAD_RETICULE);		// Invalidate it for this frame.
-				if(tryingToGetLocation()) {
-					kill3DBuilding();
-				} else {
-					tboxInitialize();					// Get rid of selection box if it's up.
-					driveDisableControl();
-					driveEnableInterface(TRUE);
-					EnableMouseDraw(FALSE);
-					MouseMovement(FALSE);
-				}
-			}
-		} else {
-			// Otherwise, incrementle close.
-			if(VPadPressed(VPAD_RETICULE)) {
-				VPadClearTrig(VPAD_RETICULE);		// Invalidate it for this frame.
-				IncrementalClose();
-			}
-		}
-	}
-
-	if(!DriveInterfaceEnabled) {
-		if(!GetMouseOverRadar())
-		{
-			if(VPadTriggered(VPAD_SELECTNAYBORS)) 
-			{
-				DROID *psClickedOn;
-
-				if (bInTutorial) eventFireCallbackTrigger(CALL_ALL_ONSCREEN_DROIDS_SELECTED);
-
-				// Select the unit under the cursor
-
-		  		psClickedOn = mouseTarget();
-		  		if(psClickedOn != NULL) {
-					if( ((BASE_OBJECT*)psClickedOn)->type == OBJ_DROID) {
-						clearSel();
-			  			dealWithDroidSelect(psClickedOn,FALSE);
-			  			psDrivenDroid = psClickedOn;
-			//			driveSelectionChanged();
-						intSelectDroidsInDroidCluster(psClickedOn);
-						audio_PlayTrack(ID_SOUND_SELECT);
-					} else {
-						clearSel();
-					}
-				} else {
-					clearSel();
-				}
-			}
-		} else {
-			if(VPadTriggered(VPAD_SELECTNAYBORS)) 
-			{
-				SDWORD PosX,PosY;
-
-				// clicking on the radar orders all selected droids
-				// to move to this position.
-				CalcRadarPosition(mouseX(),mouseY(),(UDWORD *)&PosX,(UDWORD *)&PosY);
-				orderSelectedLoc(selectedPlayer, PosX*TILE_UNITS,PosY*TILE_UNITS);
-				audio_PlayTrack(ID_SOUND_SELECT);
-			}
-		}
-	}
-}
-
-
-// Returns TRUE if we were in driving mode but it was disabled by
-// pressing triangle to go into battle view.
-//
-BOOL driveWasDriving(void)
-{
-	return WasDriving;
-}
-
-
-BOOL driveSetDirectControl(BOOL Control)
-{
-	DirectControl = Control;
-}
-
-
-BOOL driveSetWasDriving(BOOL Driving)
-{
-	WasDriving = Driving;
-}
-
-
-// Disable drive mode and go into point'n'click mode.
-//
-void driveDisableDriving(void)
-{
-	DebugTrace("Disable Driving Mode\n");
-	DirectControl = FALSE;
-	WasDriving = TRUE;
-	StopDriverMode();
-	driveDisableControl();
-
-	// Need to set sensible camera distance and angle.
-	camSetMode(CAMMODE_RESTORE);
-
-	if(DriveInterfaceEnabled) {
-		MouseMovement(FALSE);
-		EnableMouseDraw(FALSE);
-	} else {
-		SetMousePos(0,iV_GetDisplayWidth()/2,iV_GetDisplayHeight()/2);
-		MouseMovement(TRUE);
-		EnableMouseDraw(TRUE);
-	}
-
-	// Make sure the scroll values are zero'd
-	scrollInitVars();
-
-	CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_BATTLEACTIVE)));
-}
-
-
-// Restore driving mode.
-//
-void driveRestoreDriving(void)
-{
-	DebugTrace("Restore Driving Mode\n");
-	DirectControl = TRUE;
-	WasDriving = FALSE;
-	StartCameraMode();
-	if(DriveInterfaceEnabled) {
-		driveDisableControl();
-	} else {
-		driveEnableControl();
-	}
-	MouseMovement(FALSE);
-	EnableMouseDraw(FALSE);
-
-	// Selection may have changed.
-	driveSelectionChanged();
-
-	CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_BATTLEDEACTIVE)));
-}
-
-
-//DROID DummyDroid;
-//
-// Automaticly enable/dissable driving mode dependant on if war cam is active.
-//
-// This function needs re-writing / scraping.
-//
-//void driveAutoToggle(void)
-//{
-//#ifdef PSX
-//	if(DirectControl) {
-//#else
-//	{
-//#endif
-//		// Start and stop drive mode depending on war cam active status.
-//	#ifdef E3DEMO
-//		if( (getWarCamStatus() == TRUE)  &&
-//			(driveModeActive() == FALSE) &&
-//			(demoGetStatus() == FALSE) )
-//	#else
-//		if( (getWarCamStatus() == TRUE)  &&
-//			(driveModeActive() == FALSE) )
-//	#endif
-//		{
-//			DebugTrace("AutoToggle -> on\n");
-//			if(StartDriverMode(NULL)) {
-////				intResetScreen(FALSE);
-////				intRemoveReticule();
-//			} else {
-//// problem, no droids so psDrivenDroid == NULL, ok so we set up a structure orbit but
-//// driveModeActive continues to return FALSE cause psDrivenDroid == NULL.....
-//				if(StartObjectOrbit((BASE_OBJECT*)intFindAStructure())) {
-//					MouseMovement(FALSE);
-//					setDrivingStatus(TRUE);
-//					DriveControlEnabled = TRUE;
-////					psDrivenDroid = &DummyDroid;	// Yukity Yuk Yuk Yuk.
-//				} else {
-//					DebugTrace("** Failed to start drive mode **\n");
-//				}
-//			}
-//		} 
-//		else if( (getWarCamStatus() == FALSE) && (driveModeActive() == TRUE) ) 
-//		{
-//			DebugTrace("AutoToggle -> off\n");
-//			if(!StartObjectOrbit((BASE_OBJECT*)intFindAStructure())) {
-////				intAddReticule();
-//		//		widgetsOn = TRUE;
-//				StopDriverMode();
-//			}
-//		}
-//	}
-//}
-//
-#endif
-
 // Check for and process a user request for a new target.
 //
 void driveProcessAquireButton(void)
 {
-#ifdef _WIN32
   if (mouseReleased(MOUSE_RMB) || keyPressed(KEY_S))
   {
     //		psObj = targetAquireNext(TARGET_TYPE_ANY);
     //		psObj = targetAquireNearestObj(targetGetCrosshair(),TARGET_TYPE_ANY);
     BASE_OBJECT* psObj = targetAquireNearestObjView((BASE_OBJECT*)psDrivenDroid,TARGET_TYPE_ANY);
   }
-#else
-//	if(VPadPressed(VPAD_CLOSE)) {
-//		BASE_OBJECT	*psObj;
-//		psObj = targetAquireNext(TARGET_TYPE_ANY);
-//		psObj = targetAquireNearestObj(targetGetCrosshair(),TARGET_TYPE_ANY);
-//		psObj = targetAquireNearestObjView((BASE_OBJECT*)psDrivenDroid,TARGET_TYPE_ANY);
-//	}
-
-	UDWORD TargetType;
-
-//	if(VPadTriggered(VPAD_TARGETFEATURE)) {
-	if(VPadTriggered(VPAD_SELECT)) {
-		TargetFeatures = TargetFeatures ? FALSE : TRUE;
-		if(TargetFeatures) {
-			CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_SELNEUTRAL)));
-		} else {
-			CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_SELHOSTILE)));
-		}
-	} 
-
-	if(TargetFeatures) {
-		TargetType = TARGET_TYPE_FEATURE | TARGET_TYPE_RESOURCE |
-					 TARGET_TYPE_ARTIFACT | TARGET_TYPE_WALL | TARGET_TYPE_FRIEND;
-	} else {
-		TargetType = TARGET_TYPE_THREAT | 
-					TARGET_TYPE_STRUCTURE | TARGET_TYPE_DROID |
-					TARGET_TYPE_RESOURCE | TARGET_TYPE_ARTIFACT |
-					TARGET_TYPE_FRIEND;
-	}
-
-	targetAquireNearestObjView((BASE_OBJECT*)psDrivenDroid,TargetType);
-
-#endif
 }
-
-#ifdef PSX
-// Display targeting graphics.
-//
-void driveMarkTarget(void)
-{
-	if(camGetMode() == CAMMODE_BEHIND) {
-		BASE_OBJECT *psObj = targetGetCurrent();
-		if(psObj != NULL) {
-			if(driveAllowControl()) {
-				MouseMovement(FALSE);
-				targetMarkCurrent();
-				SetMousePos(0,psObj->sDisplay.screenX,psObj->sDisplay.screenY);
-				pie_DrawMouse(psObj->sDisplay.screenX,psObj->sDisplay.screenY);
-			}
-		}
-	}
-}
-#endif
 
 // Start structure placement for drive mode.
 //
 void driveStartBuild(void)
 {
-#ifdef PSX
-	CancelInterfaceSnap();
-#endif
   intRemoveReticule();
   DriveInterfaceEnabled = FALSE;
   //	driveDisableInterface();
@@ -1363,9 +967,6 @@ void driveStartBuild(void)
 
 void driveStartDemolish(void)
 {
-#ifdef PSX
-	CancelInterfaceSnap();
-#endif
   intRemoveReticule();
   DriveInterfaceEnabled = FALSE;
   driveEnableControl();
@@ -1379,23 +980,8 @@ void driveStopBuild(void) {}
 //
 BOOL driveAllowControl(void)
 {
-#ifdef PSX
-	if( TacticalActive ||
-		DriveInterfaceEnabled ||
-		DeliveryReposValid() ||
-		StructurePosValid() ||
-		(camGetMode() == CAMMODE_ORBIT) ||
-		(!DriveControlEnabled) ) {
-#else
   if (TacticalActive || DriveInterfaceEnabled || !DriveControlEnabled)
   {
-#endif
-    //		if( TacticalActive )	DebugTrace("TacticalActive\n");
-    //		if( DriveInterfaceEnabled )	DebugTrace("DriveInterfaceEnabled\n");
-    //		if( DeliveryReposValid() ) DebugTrace("DeliveryReposValid\n");
-    //		if( (camGetMode() == CAMMODE_ORBIT) ) DebugTrace("CAMMODE_ORBIT\n");
-    //		if( (!DriveControlEnabled) ) DebugTrace("!DriveControlEnabled\n");
-
     return FALSE;
   }
 
@@ -1406,13 +992,6 @@ BOOL driveAllowControl(void)
 //
 void driveEnableTactical(void)
 {
-  //	MouseMovement(TRUE);
-  //	SetMouseRange(0,RADTLX,RADTLY,RADTLX+RADWIDTH,RADTLY+RADHEIGHT);
-  //	SetMousePos(0,RADTLX+RADWIDTH/2,RADTLY+RADHEIGHT/2);
-
-#ifdef PSX
-	CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_BATTLEACTIVE)));
-#endif
   StartTacticalScroll(TRUE);
   TacticalActive = TRUE;
   DebugTrace("Tactical Mode Activated\n");
@@ -1424,13 +1003,7 @@ void driveDisableTactical(void)
 {
   if (driveModeActive() && TacticalActive)
   {
-#ifdef PSX
-		CONPRINTF(ConsoleString,(ConsoleString,strresGetString(psStringRes,STR_GAM_BATTLEDEACTIVE)));
-#endif
     CancelTacticalScroll();
-    //	MouseMovement(FALSE);
-    //	SetMouseRange(0,16,16,639-16,479-16);
-    //	SetMousePos(0,320,160);
     TacticalActive = FALSE;
     DebugTrace("Tactical Mode Canceled\n");
   }

@@ -271,25 +271,7 @@ BOOL ParseCommandLine(const LPSTR psCmdLine, const BOOL bGlideDllPresent)
 BOOL scanGameSpyFlags(const LPSTR gflag, LPSTR value)
 {
   static UBYTE count = 0;
-  //	UDWORD val;
   LPVOID finalconnection;
-
-  //#ifdef COVERMOUNT
-  //	return TRUE;
-  //#endif
-
-#if 0
-	// check for gamespy flag...
-
-	// if game spy not enabled....
-	if(!openWarzoneKey())
-		return FALSE;
-	if(!getWarzoneKeyNumeric("allowGameSpy",&val))
-	{
-		return TRUE;
-	}
-	closeWarzoneKey();
-#endif
 
   count++;
   if (count == 1)

@@ -748,19 +748,6 @@ BOOL dispInitialize(void)
   return TRUE;
 }
 
-#ifdef PSX
-/* Shutdown the display system */
-BOOL dispShutdown(void)
-{
-//ivis heap no longer used
-//	_iv_heap_tidy();
-//all textures loaded as resources, so no tidy required
-//	_iv_tex_tidy();
-//	freeGamePalette();
-	return TRUE;
-}
-#endif
-
 /* Tidy up after a mode change */
 BOOL dispModeChange() { return TRUE; }
 
@@ -936,36 +923,9 @@ void processInput(void)
   mX = mouseX();
   mY = mouseY();
 
-#ifdef PSX
-	DiagnosticControl();
-	keyProcessMappings(FALSE);
-
-	if(VPadTriggered(VPAD_PAUSE)) {
-		kf_addInGameOptions();
-		return;
-	}
-//	if(VPadReleased(VPAD_DESIGN)) {
-//		camToggleStatus();
-//	}
-#endif
-
-#ifdef COVERMOUNT
-#ifdef NON_INTERACT
-	keyProcessMappings(FALSE);		// remove these two lines
-	return;						// remove these two lines
-#endif
-#endif
-
-#ifdef _WIN32
-
-  /* Process all of our key mappings */
-  //	keyProcessMappings();	// done later - see below.
-
-  //	if(mousePressed(MOUSE_LMB) AND getRadarTrackingStatus() AND !mOverR)
   if (mousePressed(MOUSE_LMB) AND !mOverR AND getRadarTrackingStatus())
     camToggleStatus();
 
-  //	if(mousePressed(MOUSE_RMB) AND getRadarTrackingStatus() AND !mOverR)
   if (mousePressed(MOUSE_LMB) AND !mOverR AND getRadarTrackingStatus())
     camToggleStatus();
 
@@ -984,88 +944,12 @@ void processInput(void)
     /* Only process the function keys */
     keyProcessMappings(TRUE);
   }
-#endif
 
   /* Allow the user to clear the console if need be */
   mouseOverConsole = mouseOverConsoleBox();
   if (mouseOverConsole AND mousePressed(MOUSE_LMB))
     setConsolePermanence(FALSE,TRUE);
-
-  /*   	if(keyDown(KEY_F1))
-	{
-		theSun.x+=64;
-		initLighting();
-	}
-
-	if(keyDown(KEY_F2))
-	{
-		theSun.x-=64;
-		initLighting();
-	}
-
-	if(keyDown(KEY_F3))
-	{
-		theSun.y+=64;
-		initLighting();
-	}
-
-	if(keyDown(KEY_F4))
-	{
-		theSun.y-=64;
-		initLighting();
-	}
-
-	if(keyDown(KEY_F5))
-	{
-		theSun.z+=64;
-		initLighting();
-	}
-
-	if(keyDown(KEY_F6))
-	{
-		theSun.z-=64;
-		initLighting();
-	}
-*/
 }
-
-////don't want to do any of these whilst in the Intelligence Screen
-//void processMouseClickInput(void)
-//{
-//	UDWORD	dragX,dragY,i;
-//	SELECTION_TYPE	selection;
-//	MOUSE_TARGET	item;
-//	BOOL OverRadar = mouseOverRadar;
-//
-//	/* Have we tried to click on something - only used to signal to display3d.c */ 
-//	if (mouseDown(MOUSE_LMB))
-//	{
-//		selectAttempt = TRUE;
-//	}
-//
-//#ifdef _WIN32
-//	if(mouseDown(MOUSE_RMB) AND	rotActive)
-//	{
-//  		if(abs(mX-rotX)>8)
-//		{
-//			if(mX<rotX)
-//			{
-//				player.r.y = rotInitial + ( ((rotX-mX)/4) * DEG(1) );
-//			}
-//			else
-//			{
-//				player.r.y = rotInitial - ( ((mX-rotX)/4) * DEG(1) );
-//		   	}
-//		}
-//	}
-//#endif
-//
-//	if(mouseReleased(MOUSE_RMB) AND rotActive)
-//	{
-//		rotActive = FALSE;
-//		ignoreRMBC = TRUE;
-//	}
-//}
 
 BOOL OverRadarAndNotDragging(void)
 {
@@ -1084,31 +968,6 @@ void CheckFinishedDrag(void)
 {
   if (driveModeActive())
   {
-#ifdef PSX
-		if (mouseReleased(MOUSE_LMB))
-		{
-			if(dragBox3D.status == DRAG_DRAGGING)
-			{
-				if(wallDrag.status == DRAG_DRAGGING)
-				{
-					//if(((STRUCTURE_STATS *)sBuildDetails.psStats)->type >= REF_WALLH AND
-					//	((STRUCTURE_STATS *)sBuildDetails.psStats)->type <= REF_WALLV)
-#ifdef _WIN32
-			    	if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL ||
-			    		(((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_DEFENSE))
-#else
-			    	if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
-#endif
-					{
-						wallDrag.x2 = mouseTileX;
-						wallDrag.y2 = mouseTileY;
-						wallDrag.status = DRAG_RELEASED;
-					}
-				}
-	DebugTrace("Wall drag finished\n");
-			}
-		}
-#endif
     return;
   }
 
@@ -1199,23 +1058,13 @@ BOOL CheckFinishedFindPosition(void)
 {
   BOOL OverRadar = OverRadarAndNotDragging();
 
-  //	if(driveModeActive()) {
-  //		return FALSE;
-  //	}
-
-  //	if (buildState == BUILD3D_VALID)
-  //	{
   /* Do not let the player position buildings 'under' the radar */
   if (mouseReleased(MOUSE_LMB) AND !OverRadar)
   {
     if (buildState == BUILD3D_VALID)
     {
-#ifdef _WIN32
       if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || ((STRUCTURE_STATS*)sBuildDetails.psStats)->type ==
         REF_DEFENSE)
-#else
-				if ( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
-#endif
       {
         wallDrag.x2 = mouseTileX;
         wallDrag.y2 = mouseTileY;
@@ -1253,12 +1102,8 @@ void HandleDrag(void)
     {
       if (buildState == BUILD3D_VALID)
       {
-#ifdef _WIN32
         if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || ((STRUCTURE_STATS*)sBuildDetails.psStats)->type ==
           REF_DEFENSE)
-#else
-				if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL)
-#endif
         {
           wallDrag.x2 = mouseTileX;
           wallDrag.y2 = mouseTileY;
@@ -1288,12 +1133,8 @@ void HandleDrag(void)
 
     if (buildState == BUILD3D_VALID)
     {
-#ifdef _WIN32
       if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || ((STRUCTURE_STATS*)sBuildDetails.psStats)->type ==
         REF_DEFENSE)
-#else
-			if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
-#endif
       {
         wallDrag.x2 = mouseTileX;
         wallDrag.y2 = mouseTileY;

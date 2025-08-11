@@ -14,19 +14,8 @@ extern UDWORD getComponentDroidRadius(const DROID* psDroid);
 extern UDWORD getComponentDroidTemplateRadius(const DROID_TEMPLATE* psDroid);
 extern UDWORD getComponentRadius(BASE_STATS* psComponent);
 extern UDWORD getResearchRadius(BASE_STATS* Stat);
-#ifdef _WIN32
 extern UDWORD getStructureSize(const STRUCTURE* psStructure);
 extern UDWORD getStructureStatSize(const STRUCTURE_STATS* Stats);
-#else
-extern UDWORD getStructureRadius(STRUCTURE *psStructure);
-extern UDWORD getStructureStatRadius(STRUCTURE_STATS *Stats,UDWORD Player);
-#endif
-#ifdef PSX
-extern void setComponentButtonOTIndex(UWORD OTIndex);
-#endif
-#ifdef PSX
-#define PSX_BUTTON_SCALE	 (100)
-#endif
 
 //#ifdef _WIN32
 #define OBJECT_RADIUS				(128)
@@ -53,12 +42,7 @@ extern void displayResearchButton(BASE_STATS* Stat, const iVector* Rotation, con
 extern void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, const iVector* Rotation, const iVector* Position, BOOL RotXYZ,
                                            SDWORD scale);
 extern void displayComponentButtonObject(DROID* psDroid, const iVector* Rotation, const iVector* Position, BOOL RotXYZ, SDWORD scale);
-#ifdef _WIN32
 extern void displayComponentObject(BASE_OBJECT* psObj);
-#else
-// Returns false if nothing rendered.
-extern BOOL	displayComponentObject(BASE_OBJECT *psObj);
-#endif
 
 extern void compPersonToBits(DROID* psDroid);
 

@@ -250,28 +250,6 @@ BOOL saveForce(const char* name, FORCE* pfForce)
     return FALSE;
   }
 
-#if 0
-	// old method. save whole template
-	for(pT = pfForce->pForceTemplates;pT;pT=pT->psNext)					// save templates
-	{	
-		if (fwrite(pT, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// template
-		{
-			Fatal("Write failed for %s", fileName));
-			return FALSE;
-		}
-		fputc(10,pFileHandle);											//seperator.
-	}
-	
-	// save force
-	for(pMember = pfForce->pMembers;pMember;pMember =pMember->psNext)
-	{
-		if (fwrite(&(pMember->pTempl->ref) ,sizeof(pMember->pTempl->ref), 1, pFileHandle) != 1)
-		{
-			Fatal("Write failed for %s", fileName));					// force type
-			return FALSE;
-		}
-	}
-#else
   // new method. refs to templates. USED FOR MULITLANG SUPP.
   for (FORCE_MEMBER* pMember = pfForce->pMembers; pMember; pMember = pMember->psNext)
   {
@@ -281,7 +259,6 @@ BOOL saveForce(const char* name, FORCE* pfForce)
       return FALSE;
     }
   }
-#endif
 
   if (fclose(pFileHandle) != 0)
   {
@@ -329,50 +306,6 @@ BOOL loadForce(const char* name)
     return FALSE;
   }
 
-#if 0
-	// old method
-	for(tcount;tcount!=0;tcount--)											// get templates
-	{
-		psTempl = malloc(sizeof(DROID_TEMPLATE));
-		if (psTempl == NULL)	//!HEAP_ALLOC(psTemplateHeap, &psTempl))
-		{
-			Fatal("Couldn't allocate template for %s", fileName));
-			return FALSE;
-		}
-		if (fread(psTempl, sizeof(DROID_TEMPLATE), 1, pFileHandle) != 1)	// read in a template.		
-		{
-			Fatal("read failed for %s", fileName));
-			fclose(pFileHandle);
-			return FALSE;
-		}
-		psTempl->pName = (CHAR*)&psTempl->aName;
-		fgetc(pFileHandle);													// remove the template separator in the force file.	
-		psTempl->psNext = Force.pForceTemplates;
-		Force.pForceTemplates=psTempl;
-	}
-	for(fcount;fcount!=0;fcount--)											// get forces.
-	{
-		if (fread(&ref, sizeof(ref), 1, pFileHandle) != 1)					// read in a template ref code.
-		{
-			Fatal("read failed for %s", fileName));
-			fclose(pFileHandle);
-			return FALSE;
-		}
-		
-		for( psTempl = Force.pForceTemplates;								// find relevant template
-			 psTempl && (psTempl->ref != ref);
-			 psTempl = psTempl->psNext); 
-	
-		if(!psTempl)
-		{
-			Fatal("failed to load. invalid file.");
-			fclose(pFileHandle);
-			return FALSE;
-		}
-
-		addToForce(psTempl);												// add it to the force.
-	}
-#else
   // new method.
   for (fcount; fcount != 0; fcount--)											// get forces.
   {
@@ -387,7 +320,6 @@ BOOL loadForce(const char* name)
     if (psTempl)
       addToForce(psTempl);												// add it to the force.
   }
-#endif
 
   if (fclose(pFileHandle) != 0)
   {
