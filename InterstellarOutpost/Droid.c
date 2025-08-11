@@ -353,6 +353,8 @@ void removeDroidBase(DROID* psDel)
   BOOL bRet;
   DROID_GROUP* psGroup;
 
+  driveDroidKilled(psDel);
+  
   //tell the power system its gone
   powerDestroyObject((BASE_OBJECT*)psDel);
 
