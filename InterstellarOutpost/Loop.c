@@ -99,8 +99,6 @@ LOOP_MISSION_STATE loopMissionState = LMS_NORMAL;
 // this is set by scrStartMission to say what type of new level is to be started
 SDWORD nextMissionType = LDS_NONE;//MISSION_NONE;
 
-/* Force 3D display */
-UDWORD mcTime;
 BOOL display3D = TRUE;
 extern BOOL godMode;
 

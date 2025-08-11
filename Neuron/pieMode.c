@@ -169,8 +169,3 @@ void pie_LocalRenderBegin(void)
 {
 }
 
-void pie_LocalRenderEnd(void)
-{
-}
-
-void pie_RenderSetup(void) {}

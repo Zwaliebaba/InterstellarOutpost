@@ -310,19 +310,6 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
 }
 
 #ifdef _WIN32
-void pie_BuildSoftwareTransparency(void)
-{
-  for (int i = 0; i < PALETTE_SIZE; i++)
-  {
-    for (int j = 0; j < PALETTE_SIZE; j++)
-    {
-      int red = (psGamePal[i].r + psGamePal[j].r) / 2;
-      int green = (psGamePal[i].g + psGamePal[j].g) / 2;
-      int blue = (psGamePal[i].b + psGamePal[j].b) / 2;
-      transLookup[i][j] = pal_GetNearestColour(red, green, blue);
-    }
-  }
-}
 #endif
 
 void pal_BuildAdjustedShadeTable(void)

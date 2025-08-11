@@ -32,7 +32,7 @@ extern void processLight(LIGHT* psLight);
 extern void initLighting(UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y2);
 extern void lightValueForTile(UDWORD tileX, UDWORD tileY);
 extern void calcTileIllum(UDWORD tileX, UDWORD tileY);
-extern void doBuildingLights(void);
+
 extern iVector theSun;
 extern UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
 extern void calcDroidIllumination(DROID* psDroid);

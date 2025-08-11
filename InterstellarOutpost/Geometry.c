@@ -5,6 +5,7 @@
 #include "HCI.h"
 #include "Map.h"
 #include "ObjectDef.h"
+#include "Pieclip.h"
 #include "display.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
@@ -44,7 +45,7 @@ SDWORD calcDirection(const UDWORD x0, const UDWORD y0, const UDWORD x1, const UD
   return angleInt;
 }
 
--------
+
 /*	A useful function and one that should have been written long ago, assuming of course
 	that is hasn't been!!!! Alex M, 24th Sept, 1998. Returns the nearest unit
 	to a given world coordinate - we can choose whether we require that the unit be
@@ -85,7 +86,7 @@ DROID* getNearestDroid(const UDWORD x, const UDWORD y, const BOOL bSelected)
   return psBestUnit;
 }
 
--------
+
 
 /* Returns non-zero if a point is in a 4 sided polygon */
 /* See header file for definition of QUAD */
@@ -370,7 +371,6 @@ UDWORD dirtySqrt(const SDWORD x1, const SDWORD y1, const SDWORD x2, const SDWORD
   return retVal;
 }
 
-//-----------------------------------------------------------------------------------
 BOOL droidOnScreen(const DROID* psDroid, const SDWORD tolerance)
 {
   if (DrawnInLastFrame(psDroid->sDisplay.frameNumber) == TRUE)

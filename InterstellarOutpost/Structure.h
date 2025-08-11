@@ -89,7 +89,7 @@ extern BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize);
 extern BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize);
 extern BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize);
 /*Load the Structure Strength Modifiers from the file exported from Access*/
-extern BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, UDWORD bufferSize);
+extern BOOL loadStructureStrengthModifiers(const char* _pStrengthModData, UDWORD bufferSize);
 
 extern BOOL structureStatsShutDown(void);
 

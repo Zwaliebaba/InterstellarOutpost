@@ -27,26 +27,17 @@ extern void D3DDrawPoly(int nVerts, D3DTLVERTEX* psVert);
 extern void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode);
 
 extern void D3DSetColourKeying(BOOL bKeyingOn);
-extern void D3DSetDepthBuffer(BOOL bDepthBufferOn);
+
 extern void D3DSetDepthWrite(BOOL bWriteEnable);
 extern void D3DSetDepthCompare(D3DCMPFUNC depthCompare);
 
-extern void D3DSetAlphaKey(BOOL bAlphaOn);
 extern BOOL D3DGetAlphaKey(void);
-
-extern void D3DSetTexelOffsetState(BOOL bOffsetOn);
 
 extern void D3DReInit(void);
 extern void D3DTestCooperativeLevel(BOOL bGotFocus);
 
-extern void D3DSetClipWindow(SDWORD xMin, SDWORD yMin, SDWORD xMax, SDWORD yMax);
-
-extern BOOL d3d_bHardware(void);
-extern LPDDPIXELFORMAT d3d_GetCurTexSurfDesc(void);
 extern LPDIRECT3DDEVICE3 d3d_GetpsD3DDevice3(void);
 extern LPDIRECT3D3 d3d_GetpsD3D(void);
 extern LPDIRECTDRAW4 d3d_GetpsDD4(void);
-
-extern BOOL CreateMaterial(LPDIRECT3D3 lpD3D, D3DMATERIALHANDLE* hMat, LPDIRECT3DMATERIAL3* ppsMat, D3DTEXTUREHANDLE hTexture);
 
 #endif	/* _D3DRENDER_H_ */

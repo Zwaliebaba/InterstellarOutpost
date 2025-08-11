@@ -6,7 +6,6 @@ VOID kickPlayer(DPID dpid);
 
 extern VOID runConnectionScreen(VOID);
 extern BOOL startConnectionScreen(VOID);
-extern VOID intProcessConnection(UDWORD id);
 
 extern VOID runGameFind(VOID);
 extern VOID startGameFind(VOID);

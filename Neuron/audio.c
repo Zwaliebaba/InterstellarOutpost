@@ -2,7 +2,6 @@
 #include "audio.h"
 #include "FrameResource.h"
 #include "aud.h"
-#include "frame.h"
 #include "tracklib.h"
 
 /* defines */
@@ -70,7 +69,6 @@ BOOL audio_Init(const HWND hWnd, const BOOL bEnabled, const AUDIO_CALLBACK pStop
     if (!HEAP_CREATE(&g_psSampleHeap, AUDIO_SAMPLE_HEAP_INIT, AUDIO_SAMPLE_HEAP_EXT, sizeof(AUDIO_SAMPLE)))
     {
       Fatal("audio_Init: couldn't create sample queue\n");
-      return FALSE;
     }
 
     sound_SetStoppedCallback(pStopTrackCallback);

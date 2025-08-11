@@ -88,9 +88,6 @@ extern void iV_Initialize(void);
 #endif
 extern void iV_Reset(int bResetPal);
 extern void iV_ShutDown(void);
-extern void iV_Stop(char* string, ...);
-extern void iV_Abort(char* string, ...);
-extern void iV_DisplayLogFile(void);
 
 //*************************************************************************
 

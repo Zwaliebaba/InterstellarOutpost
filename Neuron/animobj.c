@@ -176,17 +176,6 @@ UWORD animObj_GetFrame3D(const ANIM_OBJECT* psObj, const UWORD uwObj, VECTOR3D* 
   return anim_GetFrame3D(psAnim, uwObj, gameTime, psObj->udwStartTime, psObj->udwStartDelay, psVecPos, psVecRot, psVecScale);
 }
 
-ANIM_OBJECT* animObj_GetFirst(void)
-{
-  ANIM_OBJECT* psObj = (ANIM_OBJECT*)hashTable_GetFirst(g_pAnimObjTable);
-
-  ASSERT_TEXT(psObj == NULL, "animObj_GetFirst: object pointer not valid\n");
-
-  return psObj;
-}
-
-ANIM_OBJECT* animObj_GetNext(void) { return hashTable_GetNext(g_pAnimObjTable); }
-
 ANIM_OBJECT* animObj_Find(void* pParentObj, const int iAnimID)
 {
   return hashTable_FindElement(g_pAnimObjTable, (int)pParentObj, iAnimID);

@@ -951,8 +951,6 @@ BOOL loadStructureStats(SBYTE* pStructData, const UDWORD bufferSize)
     psStructure++;
   }
 
-  //	free(pData);
-
   asStructureStats = pStartStats;
 
   /* get global dummy stat pointer - GJ */
@@ -973,7 +971,6 @@ BOOL loadStructureStats(SBYTE* pStructData, const UDWORD bufferSize)
     if (asStructLimits[player] == NULL)
     {
       Fatal("Unable to allocate structure limits");
-      return FALSE;
     }
   }
   initStructLimits();
@@ -1000,9 +997,7 @@ void initStructLimits(void)
     {
       psStructLimits[i].limit = LOTS_OF;
       psStructLimits[i].currentQuantity = 0;
-#ifdef _WIN32
       psStructLimits[i].globalLimit = LOTS_OF;
-#endif
     }
   }
 }
@@ -1028,28 +1023,10 @@ void setCurrentStructQuantity(const BOOL displayError)
         //check quantity never exceeds the limit
         if (psStructLimits[inc].currentQuantity > psStructLimits[inc].limit)
         {
-          Fatal("There appears to be too many %s on this map!", getStructName(&asStructureStats[inc]));
+          Fatal("There appears to be too many {} on this map!", getStructName(&asStructureStats[inc]));
         }
       }
     }
-    /*		//also check the mission structures lists
-    
-        for (psCurr = mission.apsStructLists[player]; psCurr != NULL; psCurr = 
-          psCurr->psNext)
-        {
-          inc = psCurr->pStructureType - asStructureStats;
-          psStructLimits[inc].currentQuantity++;
-          if (displayError)
-          {
-            //check quantity never exceeds the limit
-            if (psStructLimits[inc].currentQuantity > psStructLimits[inc].limit)
-            {
-              Fatal("There appears to be too many %s on this map!", 
-                getStructName(&asStructureStats[inc] )));
-            }
-          }
-        }
-    */
   }
 }
 
@@ -1283,13 +1260,11 @@ BOOL loadStructureFunctions(SBYTE* pFunctionData, const UDWORD bufferSize)
 }
 
 /*Load the Structure Strength Modifiers from the file exported from Access*/
-BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, const UDWORD bufferSize)
+BOOL loadStructureStrengthModifiers(const char* _pStrengthModData, const UDWORD bufferSize)
 {
   UDWORD i, modifier;
-  STRING weaponEffectName[MAX_NAME_SIZE], strengthName[MAX_NAME_SIZE];
+  char weaponEffectName[MAX_NAME_SIZE], strengthName[MAX_NAME_SIZE];
 
-  //memset(asStructStrengthModifier, 0, (sizeof(STRUCTSTRENGTH_MODIFIER) *
-  //	WE_NUMEFFECTS * NUM_STRUCT_STRENGTH));
   //initialise to 100%
   for (i = 0; i < WE_NUMEFFECTS; i++)
   {
@@ -1297,38 +1272,35 @@ BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, const UDWORD buffer
       asStructStrengthModifier[i][j] = 100;
   }
 
-  UDWORD NumRecords = numCR((UBYTE*)pStrengthModData, bufferSize);
+  UDWORD NumRecords = numCR((UBYTE*)_pStrengthModData, bufferSize);
 
   for (i = 0; i < NumRecords; i++)
   {
     //read the data into the storage - the data is delimeted using comma's
-    sscanf(pStrengthModData, "%[^','],%[^','],%d", &weaponEffectName, &strengthName, &modifier);
+    sscanf(_pStrengthModData, "%[^','],%[^','],%d", weaponEffectName, strengthName, &modifier);
 
     //get the weapon effect inc
     WEAPON_EFFECT effectInc = getWeaponEffect(weaponEffectName);
     if (effectInc == INVALID_WEAPON_EFFECT)
     {
-      Fatal("loadStructureStrengthModifiers: Invalid Weapon Effect - %s", weaponEffectName);
-      return FALSE;
+      Fatal("loadStructureStrengthModifiers: Invalid Weapon Effect - {}", weaponEffectName);
     }
     //get the propulsion inc
     STRUCT_STRENGTH strengthInc = getStructStrength(strengthName);
     if (strengthInc == INVALID_STRENGTH)
     {
       Fatal("loadStructureStrengthModifiers: Invalid Strength type - %s", strengthName);
-      return FALSE;
     }
 
     if (modifier > UWORD_MAX)
     {
       Fatal("loadStructureStrengthModifiers: modifier for effect %s, strength %s is too large", weaponEffectName, strengthName);
-      return FALSE;
     }
     //store in the appropriate index
     asStructStrengthModifier[effectInc][strengthInc] = (UWORD)modifier;
 
     //increment the pointer to the start of the next record
-    pStrengthModData = strchr(pStrengthModData, '\n') + 1;
+    _pStrengthModData = strchr(_pStrengthModData, '\n') + 1;
   }
 
   return TRUE;
@@ -1345,10 +1317,6 @@ BOOL structureStatsShutDown(void)
 #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
 		free(pStructure->pName);
 #endif
-    /*if (pStructure->numWeaps > 0)
-    {
-      free(pStructure->asWeapList);
-    }*/
     if (pStructure->numFuncs > 0)
       free(pStructure->asFuncList);
   }
@@ -4686,278 +4654,11 @@ UDWORD fillStructureList(STRUCTURE_STATS** ppList, UDWORD selectedPlayer, const 
   return count;
 }
 
-#ifdef PSX
-
-enum {
-	WVDIR_POINT,
-	WVDIR_HORIZONTAL,
-	WVDIR_VERTICAL,
-};
-
-
-BOOL WallBlockingTile(int x,int y)
-{
-	STRUCTURE *psStruct;
-
-	if (TILE_HAS_STRUCTURE(mapTile(x,y))) {
-		psStruct = getTileStructure(x,y);
-		if (psStruct) {
-			if (psStruct->pStructureType->type == REF_DEFENSE OR
-				psStruct->pStructureType->type == REF_WALLCORNER) {
-				return FALSE;
-			}
-		}
-
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
-
-BOOL DefenceBlockingTile(int x,int y)
-{
-	STRUCTURE *psStruct;
-
-	if (TILE_HAS_STRUCTURE(mapTile(x,y))) {
-		psStruct = getTileStructure(x,y);
-		if (psStruct) {
-			if (psStruct->pStructureType->type == REF_WALL OR
-				psStruct->pStructureType->type == REF_WALLCORNER) {
-				return FALSE;
-			}
-		}
-
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
-// Walls are a real drag
-//
-BOOL validWallLocation(HIGHLIGHT *site)
-{
-	SDWORD i, j;
-	STRUCTURE *psStruct;
-	FEATURE *psFeat;
-	int Direction;
-	int Len;
-
-	if( site->yBR-site->yTL != 0 ) {
-		Direction = WVDIR_VERTICAL;
-		Len = site->yBR-site->yTL;
-	} else if( site->xBR-site->xTL != 0 ) {
-		Direction = WVDIR_HORIZONTAL;
-		Len = site->xBR-site->xTL;
-	} else {
-		Direction = WVDIR_POINT;
-		Len = 1;
-	}
-
-	printf("%d %d %d %d : ",site->xTL,site->yTL,site->xBR,site->yBR);
-	printf("%d\n",Direction);
-
-	if(Direction == WVDIR_HORIZONTAL) {
-
-		j = site->yTL;
-		for (i = (UWORD)(site->xTL); i <= (UWORD)(site->xBR); i++) {
-			if( ((i != site->xTL) && (i != site->xBR)) || (Len < 2) ) {
-				if (WallBlockingTile(i,j-1))
-				{
-					return FALSE;
-				}
-				if (WallBlockingTile(i,j))
-				{
-					return FALSE;
-				}
-				if (WallBlockingTile(i,j+1))
-				{
-					return FALSE;
-				}
-			}
-		}
-
-	} else if(Direction == WVDIR_VERTICAL) {
-
-		i = site->xTL;
-		for (j = (UWORD)(site->yTL); j <= (UWORD)(site->yBR); j++) {
-			if( ((j != site->yTL) && (j != site->yBR)) || (Len < 2) ) {
-				if (WallBlockingTile(i-1,j))
-				{								
-					return FALSE;				
-				}								
-				if (WallBlockingTile(i,j))
-				{								
-					return FALSE;				
-				}								
-				if (WallBlockingTile(i+1,j))
-				{								
-					return FALSE;				
-				}								
-			}
-		}									
-	} else {								
-		i = site->xTL;						
-		j = site->yTL;						
-											
-		if (WallBlockingTile(i-1,j-1))
-		{									
-			return FALSE;
-		}
-		if (WallBlockingTile(i+1,j-1))
-		{
-			return FALSE;
-		}
-		if (WallBlockingTile(i,j))
-		{
-			return FALSE;
-		}
-		if (WallBlockingTile(i-1,j+1))
-		{
-			return FALSE;
-		}
-		if (WallBlockingTile(i+1,j+1))
-		{
-			return FALSE;
-		}
-	}
-
-	// Dont allow build within one tile of any structure or a feature ( except walls & defences ).
-	for (i = (UWORD)(site->xTL-1); i <= (UWORD)(site->xBR+1); i++) 
-	{
-		for (j = (UWORD)(site->yTL-1); j <= (UWORD)(site->yBR+1); j++) 
-		{
-			if (i < site->xTL OR i > site->xBR OR
-				j < site->yTL OR j > site->yBR)
-			{
-
-				if(TILE_HAS_FEATURE(mapTile(i,j)))
-				{
-					psFeat = getTileFeature(i,j);
-					if (psFeat AND psFeat->psStats->subType == 
-						FEAT_OIL_RESOURCE)
-					{
-						return FALSE;
-					}
-				}
-
-				if (TILE_HAS_STRUCTURE(mapTile(i,j))) {
-					psStruct = getTileStructure(i,j);
-					if (psStruct) {
-						if( !(psStruct->pStructureType->type == REF_WALL OR
-							psStruct->pStructureType->type == REF_WALLCORNER OR
-							psStruct->pStructureType->type == REF_DEFENSE)) {
-							return FALSE;
-						}
-					}
-				}
-			}
-		}
-	}
-
-	return TRUE;
-}
-
-
-// Check against structures already on the map to see if a defence location is valid.
-//
-BOOL validDefenceLocation(HIGHLIGHT *site)
-{
-	SDWORD i, j;
-	STRUCTURE *psStruct;
-	FEATURE *psFeat;
-
-	for (i = (UWORD)(site->xTL-1); i <= (UWORD)(site->xBR+1); i++) 
-	{
-		for (j = (UWORD)(site->yTL-1); j <= (UWORD)(site->yBR+1); j++) 
-		{
-			if (i < site->xTL OR i > site->xBR OR
-				j < site->yTL OR j > site->yBR)
-			{
-				if(DefenceBlockingTile(i,j)) {
-					return FALSE;
-				}
-//				if (TILE_HAS_STRUCTURE(mapTile(i,j)))
-//				{
-//					psStruct = getTileStructure(i,j);
-//					if (psStruct) {
-//						if (!(psStruct->pStructureType->type == REF_WALL OR
-//							psStruct->pStructureType->type == REF_WALLCORNER))
-//						{
-//							return FALSE;
-//						}
-//					}
-//				}
-
-				//cannot build within one tile of an oil resource
-				if(TILE_HAS_FEATURE(mapTile(i,j)))
-				{
-					psFeat = getTileFeature(i,j);
-					if (psFeat AND psFeat->psStats->subType == 
-						FEAT_OIL_RESOURCE)
-					{
-						return FALSE;
-					}
-				}
-			}
-		}
-	}
-
-	return TRUE;
-}
-
-
-// Check against structures already on the map to see if a structure location is valid.
-//
-BOOL validStructureLocation(HIGHLIGHT *site)
-{
-	SDWORD i, j;
-	STRUCTURE *psStruct;
-	FEATURE *psFeat;
-
-	/*need to check there is one tile between buildings*/
-	for (i = (UWORD)(site->xTL-1); i <= (UWORD)(site->xBR+1); i++) 
-	{
-		for (j = (UWORD)(site->yTL-1); j <= (UWORD)(site->yBR+1); j++) 
-		{
-			if (i < site->xTL OR i > site->xBR OR
-				j < site->yTL OR j > site->yBR)
-			{
-				if (TILE_HAS_STRUCTURE(mapTile(i,j)))
-				{
-					psStruct = getTileStructure(i,j);
-					if (psStruct)
-                    {
-						return FALSE;
-					}
-				}
-
-				//cannot build within one tile of a oil resource
-				if(TILE_HAS_FEATURE(mapTile(i,j)))
-				{
-					psFeat = getTileFeature(i,j);
-					if (psFeat AND psFeat->psStats->subType == 
-						FEAT_OIL_RESOURCE)
-					{
-						return FALSE;
-					}
-				}
-			}
-		}
-	}
-
-	return TRUE;
-}
-
-#endif
-
 /* checks that the location is a valid one to build on and sets the outline colour
 x and y in tile-coords*/
 BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL bCheckBuildQueue)
 {
   STRUCTURE* psStruct;
-  FEATURE* psFeat;
   STRUCTURE_STATS* psBuilding;
   BOOL valid = TRUE;
   //UDWORD				i, j, min, max;
@@ -5167,6 +4868,7 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
 
   if (psStats->ref >= REF_STRUCTURE_START && psStats->ref < REF_STRUCTURE_START + REF_RANGE)
   {
+    FEATURE* psFeat;
     //		Now done at top of function.
     //		psBuilding = (STRUCTURE_STATS *)psStats;
     //

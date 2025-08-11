@@ -19,8 +19,3 @@ typedef struct _mem_node
   UDWORD size;		// The memory block size
 } MEM_NODE;
 
-/* compare two memory blocks */
-extern SDWORD memBlockCmp(UDWORD key1, UDWORD key2);
-
-/* Recursive function to print out the list of memory blocks */
-extern SDWORD memRecReport(const MEM_NODE* psRoot);

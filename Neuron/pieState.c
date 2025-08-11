@@ -95,49 +95,6 @@ void pie_SetDefaultStates(void)//Sets all states
   pie_SetBilinear(TRUE);
 }
 
-void pie_ResetStates(void)//Sets all states
-{
-  //		pie_SetFogColour(0x00B08f5f);//nicks colour
-  rendStates.fog = !rendStates.fog;//to force reset
-  pie_SetFogStatus(!rendStates.fog);
-
-  //depth Buffer on
-  SDWORD temp = rendStates.depthBuffer;
-  rendStates.depthBuffer = -1;//to force reset
-  pie_SetDepthBufferStatus(temp);
-
-  //set render mode
-  //	pie_SetTranslucent(TRUE);
-  //	pie_SetAdditive(TRUE);
-
-  //basic gouraud textured rendering
-  temp = rendStates.texCombine;
-  rendStates.texCombine = -1;//to force reset
-  pie_SetTexCombine(temp);
-
-  temp = rendStates.colourCombine;
-  rendStates.colourCombine = -1;//to force reset
-  pie_SetColourCombine(temp);
-
-  temp = rendStates.alphaCombine;
-  rendStates.alphaCombine = -1;//to force reset
-  pie_SetAlphaCombine(temp);
-
-  temp = rendStates.transMode;
-  rendStates.transMode = -1;//to force reset
-  pie_SetTranslucencyMode(temp);
-
-  //chroma keying on black
-  temp = rendStates.keyingOn;
-  rendStates.keyingOn = -1;//to force reset
-  pie_SetColourKeyedBlack(temp);
-
-  //bilinear filtering
-  temp = rendStates.bilinearOn;
-  rendStates.bilinearOn = -1;//to force reset
-  pie_SetBilinear(temp);
-}
-
 void pie_SetRenderEngine(const REND_ENGINE rendEngine)
 {
   rendStates.rendEngine = rendEngine;
@@ -147,16 +104,6 @@ void pie_SetRenderEngine(const REND_ENGINE rendEngine)
 REND_ENGINE pie_GetRenderEngine(void) { return rendStates.rendEngine; }
 
 BOOL pie_Hardware(void) { return rendStates.bHardware; }
-
-void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
-{
-  ASSERT_TEXT(strlen(pDDDeviceName) < 255, "DirectDraw device string exceeds max string length.");
-  if (strlen(pDDDeviceName) >= 255)
-    pDDDeviceName[255] = 0;
-  strcpy(rendStates.DDrawDriverName, pDDDeviceName);
-}
-
-char* pie_GetDirectDrawDeviceName(void) { return rendStates.DDrawDriverName; }
 
 void pie_SetDirect3DDeviceName(char* pD3DDeviceName)
 {
@@ -209,8 +156,6 @@ void pie_SetAdditive(const BOOL val) { rendStates.additive = val; }
 BOOL pie_Additive(void) { return rendStates.additive; }
 
 void pie_SetFogCap(const FOG_CAP val) { rendStates.fogCap = val; }
-
-FOG_CAP pie_GetFogCap(void) { return rendStates.fogCap; }
 
 void pie_SetTexCap(const TEX_CAP val) { rendStates.texCap = val; }
 
@@ -266,8 +211,6 @@ void pie_SetFogStatus(const BOOL val)
       rendStates.fog = FALSE;
   }
 }
-
-BOOL pie_GetFogStatus(void) { return rendStates.fog; }
 
 void pie_SetFogColour(UDWORD colour)
 {
@@ -500,12 +443,5 @@ UWORD presentMouseID;
 
 void pie_SetMouse(IMAGEFILE* psImageFile, const UWORD ImageID) { presentMouseID = ImageID; }
 
-UDWORD pie_GetMouseID(void) { return (presentMouseID); }
-
-BOOL pie_SwirlyBoxes(void) { return (bSwirls); }
-
 void pie_SetSwirlyBoxes(const BOOL val) { bSwirls = val; }
 
-BOOL pie_WaveBlit(void) { return (bWave); }
-
-void pie_SetWaveBlit(const BOOL val) { bWave = val; }

@@ -479,54 +479,6 @@ BOOL levLoadSingleWRF(STRING* pName)
 }
 
 // load up the base data set for a level (used by savegames)
-BOOL levLoadBaseData(STRING* pName)
-{
-  LEVEL_DATASET* psNewLevel;
-
-  DebugTrace("Loading base data for level %s\n", pName);
-
-  // find the level dataset
-  if (!levFindDataSet(pName, &psNewLevel))
-  {
-    Fatal("levLoadBaseData: couldn't find level data");
-    return FALSE;
-  }
-
-  if (psNewLevel->type != LDS_CAMSTART && psNewLevel->type != LDS_MKEEP
-#ifndef COVERMOUNT
-    && psNewLevel->type != LDS_EXPAND && psNewLevel->type != LDS_MCLEAR && psNewLevel->type != LDS_EXPAND_LIMBO && psNewLevel->type
-    != LDS_MKEEP_LIMBO
-#endif
-  )
-  {
-    Fatal("levLoadBaseData: incorect level type");
-    return FALSE;
-  }
-
-  // clear all the old data
-  levReleaseAll();
-
-  // initialise
-  if (!stageOneInitialize())
-    return FALSE;
-
-  // load up the base dataset
-  LEVEL_DATASET* psBaseData = psNewLevel->psBaseData;
-  for (SDWORD i = 0; i < LEVEL_MAXFILES; i++)
-  {
-    if (psBaseData->apDataFiles[i])
-    {
-      // load the data
-      DebugTrace("Loading %s ...\n", psBaseData->apDataFiles[i]);
-      if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
-        return FALSE;
-    }
-  }
-
-  psCurrLevel = psNewLevel;
-
-  return TRUE;
-}
 
 UBYTE* getLevelName(void) { return currentLevelName; }
 

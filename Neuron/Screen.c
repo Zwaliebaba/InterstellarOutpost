@@ -214,10 +214,6 @@ BOOL frameDDEnumerate(void)
   return TRUE;
 }
 
-SDWORD frameGetNumDDDevices(void) { return numDevices; }
-
-char* frameGetDDDeviceName(SDWORD deviceId) { return aDDDeviceInfo[numDevices].szDriver; }
-
 /*********************************************************/
 /*********************************************************/
 /*********************************************************/

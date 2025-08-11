@@ -113,11 +113,6 @@ typedef union
 
 typedef struct
 {
-  UBYTE r, g, b, a;
-} PIEVERTLIGHT;
-
-typedef struct
-{
   SDWORD sx, sy, sz;
   UWORD tu, tv;
   PIELIGHT light, specular;
@@ -184,18 +179,13 @@ extern void pie_DrawImage270(const PIEIMAGE* image, const PIERECT* dest, PIESTYL
 extern void pie_DrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOOL bclip);
 extern void pie_DrawTriangle(iVertex* pv, iTexture* texPage, UDWORD renderFlags, const iPoint* offset);
 extern void pie_DrawPoly(SDWORD numVrts, PIEVERTEX* aVrts, SDWORD texPage, void* psEffects);
-extern void pie_DrawFastTriangle(PIEVERTEX* v1, PIEVERTEX* v2, PIEVERTEX* v3, iTexture* texPage, int pieFlag, int pieFlagData);
 
 extern void pie_GetResetCounts(SDWORD* pPieCount, SDWORD* pTileCount, SDWORD* pPolyCount, SDWORD* pStateCount);
-extern int pie_Num3dfxBuffersPending(void);
 
 extern void SetBSPObjectPos(SDWORD x, SDWORD y, SDWORD z);
 extern void SetBSPCameraPos(SDWORD x, SDWORD y, SDWORD z);
 
 //piedraw functions used in piefunc.c 
 extern void pie_D3DPoly(const PIED3DPOLY* poly);
-
-//necromancer
-extern void pie_DrawTile(PIEVERTEX* pv0, PIEVERTEX* pv1, PIEVERTEX* pv2, PIEVERTEX* pv3, SDWORD texPage);
 
 #endif // _piedef_h

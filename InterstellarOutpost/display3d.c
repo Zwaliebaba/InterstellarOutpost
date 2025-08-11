@@ -54,6 +54,7 @@
 #include "multiplay.h"
 #include "objmem.h"
 #include "order.h"
+#include "pieBlitFunc.h"
 #include "pieClip.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"
@@ -620,7 +621,7 @@ void drawTiles(const iView* camera, iView* player)
   UBYTE TileIllum;
   UWORD TextNum;
   UDWORD shiftVal = 0;
-  UDWORD altVal;
+  UDWORD altVal = 0;
 
   // Animate the water texture, just cycles the V coordinate through half the tiles height.
 
@@ -930,8 +931,6 @@ void drawTiles(const iView* camera, iView* player)
 
 BOOL init3DView(void)
 {
-  //	barMode = BAR_FULL;		now from registry.
-
   // the world centre - used for decaying lighting etc
   gridCentreX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
   gridCentreZ = g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
@@ -962,10 +961,6 @@ BOOL init3DView(void)
   /* Maximum map size */
   terrainMaxX = 128;
   terrainMaxY = 128;
-  //	terrainSizeX = distance/100;
-  //	terrainSizeY = distance/100;
-  //	terrainMidX = (terrainSizeX>>1);
-  //	terrainMidY = terrainSizeY>>1;
 
   /* Get all the init stuff out of here? */
   initWarCam();
@@ -973,23 +968,12 @@ BOOL init3DView(void)
   /* Init the game messaging system */
   initConsoleMessages();
 
-  /* Initialize the effects system */
-  //	initEffectsSystem();
-
-#ifdef _WIN32
   atmosInitSystem();
-#endif
 
   initDemoCamera();
 
-  /* HACK -  remove, although function of some form still necessary */
-  //	initSmoke();
-
   /* Set up the sine table for the bullets */
   initBulletTable();
-
-  /* Set up light values */
-  //	initLighting();
 
   /* Build our shade table for gouraud shading - 256*16 values with best match from 256 colour table */
   iV_PaletteShadeTableCreate();
@@ -1000,24 +984,12 @@ BOOL init3DView(void)
   imdRot.y = 0;
   imdRot2.z = 0;
 
-  /* Set up the player */
-  /*	player.p.y = 0;
-    player.p.x = mapWidth/2*TILE_UNITS;
-    player.p.z = mapHeight/2*TILE_UNITS;
-  
-    setViewAngle(-30);
-    player.r.y = DEG(-45); */
-
   bRender3DOnly = FALSE;
 
   targetInitialize();
 
   /* Set up the fog tbale for the 3dfx */
-  //	pie_SetFogTable(0x00000000,65536,65536);
   return TRUE;
-  DebugTrace("This build : %s, %s",__TIME__,__DATE__);
-
-  demoProcessTilesIn();
 }
 
 // set the view position from save game
@@ -1982,8 +1954,6 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   }
   else
     ASSERT_TEXT(FALSE, "Buggered proximity message type");
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - msgX, getCentreZ() - msgY, &specular);
 
   dv.x = msgX - g_player.p.x - terrainMidX * TILE_UNITS;
@@ -4442,14 +4412,6 @@ void getDefaultColours(void)
   defaultColours.white = iV_PaletteNearestColour(255, 255, 255);
 }
 
-#ifdef JOHN
-//#define SHOW_ZONES
-//#define SHOW_GATEWAYS
-#endif
-
--
-/* New improved (and much faster) tile drawer */
--
 void drawTerrainTile(const UDWORD i, const UDWORD j)//hardware only
 {
   SDWORD actualX, actualY;
@@ -4909,7 +4871,6 @@ void drawTerrainWaterTile(const UDWORD i, const UDWORD j)	//hardware only
   }
 }
 
--
 UDWORD getSuggestedPitch(void)
 {
   SDWORD pitch;
@@ -4929,7 +4890,6 @@ UDWORD getSuggestedPitch(void)
   return pitch;
 }
 
--
 void trackHeight(const SDWORD desiredHeight)
 {
   SDWORD angConcern;
@@ -4997,7 +4957,6 @@ void trackHeight(const SDWORD desiredHeight)
   }
 }
 
--
 void toggleEnergyBars(void)
 {
   if (++barMode > BAR_DOT)
@@ -5005,9 +4964,8 @@ void toggleEnergyBars(void)
   //	bEnergyBars = !bEnergyBars;
 }
 
--
 void toggleReloadBarDisplay(void) { bReloadBars = !bReloadBars; }
--
+
 //void	assignSensorTarget( DROID *psDroid )
 void assignSensorTarget(BASE_OBJECT* psObj)
 {
@@ -5017,7 +4975,6 @@ void assignSensorTarget(BASE_OBJECT* psObj)
   psSensorObj = psObj;
 }
 
--
 void assignDestTarget(void)
 {
   bDestTargetting = TRUE;
@@ -5028,7 +4985,6 @@ void assignDestTarget(void)
   destTileY = mouseTileY;
 }
 
--
 void processSensorTarget(void)
 {
   UDWORD index;
@@ -5075,7 +5031,6 @@ void processSensorTarget(void)
   }
 }
 
--
 void processDestinationTarget(void)
 {
   if (bDestTargetting)
@@ -5109,17 +5064,16 @@ void processDestinationTarget(void)
   }
 }
 
--
 void setEnergyBarDisplay(const BOOL val) { bEnergyBars = val; }
--
+
 void setUnderwaterTile(const UDWORD num) { underwaterTile = num; }
--
+
 void setRubbleTile(const UDWORD num) { rubbleTile = num; }
--
+
 UDWORD getWaterTileNum(void) { return underwaterTile; }
--
+
 UDWORD getRubbleTileNum(void) { return rubbleTile; }
--
+
 
 UDWORD lastSpinVal;
 
@@ -5224,7 +5178,6 @@ void testEffect2(const UDWORD player)
             addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE,NULL, 0);
             pos.x = psStructure->x - xDif;
             pos.z = psStructure->y - yDif;	// buildings are level!
-            //				pos.y = map_Height(pos.x,pos.z) + psStructure->sDisplay->ymax; 
             effectGiveAuxVar(30 + bFXSize);	// half normal plasma size...
             addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_LASER,FALSE,NULL, 0);
           }

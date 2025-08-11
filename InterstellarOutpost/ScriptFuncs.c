@@ -56,7 +56,6 @@
 // If this is defined then check max number of units not reached before adding more.
 #define SCRIPT_CHECK_MAX_UNITS
 
------
 BOOL structHasModule(STRUCTURE* psStruct);
 
 /******************************************************************************************/
@@ -86,7 +85,7 @@ BOOL objectInRange(BASE_OBJECT* psList, const SDWORD x, const SDWORD y, const SD
   return FALSE;
 }
 
------
+
 // Check for any player object being within a certain range of a position
 BOOL scrObjectInRange(void)
 {
@@ -110,7 +109,7 @@ BOOL scrObjectInRange(void)
   return TRUE;
 }
 
------
+
 // Check for a droid being within a certain range of a position
 BOOL scrDroidInRange(void)
 {
@@ -133,7 +132,7 @@ BOOL scrDroidInRange(void)
   return TRUE;
 }
 
------
+
 // Check for a struct being within a certain range of a position
 BOOL scrStructInRange(void)
 {
@@ -156,7 +155,7 @@ BOOL scrStructInRange(void)
   return TRUE;
 }
 
------
+
 BOOL scrPlayerPower(void)
 {
   SDWORD player;
@@ -173,7 +172,7 @@ BOOL scrPlayerPower(void)
   return TRUE;
 }
 
------
+
 // check for a base object being in an area
 static BOOL objectInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWORD y1, const SDWORD x2, const SDWORD y2)
 {
@@ -193,7 +192,7 @@ static BOOL objectInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWORD y1, 
   return FALSE;
 }
 
------
+
 // Check for any player object being within a certain area
 BOOL scrObjectInArea(void)
 {
@@ -217,7 +216,7 @@ BOOL scrObjectInArea(void)
   return TRUE;
 }
 
------
+
 // Check for a droid being within a certain area
 BOOL scrDroidInArea(void)
 {
@@ -240,7 +239,7 @@ BOOL scrDroidInArea(void)
   return TRUE;
 }
 
------
+
 // Check for a struct being within a certain Area of a position
 BOOL scrStructInArea(void)
 {
@@ -263,7 +262,7 @@ BOOL scrStructInArea(void)
   return TRUE;
 }
 
------
+
 BOOL scrSeenStructInArea(void)
 {
   BOOL walls = FALSE, found = FALSE;
@@ -306,7 +305,7 @@ BOOL scrSeenStructInArea(void)
   return TRUE;
 }
 
------
+
 // Check for a players structures but no walls being within a certain area
 BOOL scrStructButNoWallsInArea(void)
 {
@@ -343,7 +342,7 @@ BOOL scrStructButNoWallsInArea(void)
   return TRUE;
 }
 
------
+
 // check for the number of base objects in an area
 static SDWORD numObjectsInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWORD y1, const SDWORD x2, const SDWORD y2)
 {
@@ -364,7 +363,7 @@ static SDWORD numObjectsInArea(BASE_OBJECT* psList, const SDWORD x1, const SDWOR
   return count;
 }
 
------
+
 // Count the number of player objects within a certain area
 BOOL scrNumObjectsInArea(void)
 {
@@ -388,7 +387,7 @@ BOOL scrNumObjectsInArea(void)
   return TRUE;
 }
 
------
+
 // Count the number of player droids within a certain area
 BOOL scrNumDroidsInArea(void)
 {
@@ -411,7 +410,7 @@ BOOL scrNumDroidsInArea(void)
   return TRUE;
 }
 
------
+
 // Count the number of player structures within a certain area
 BOOL scrNumStructsInArea(void)
 {
@@ -434,7 +433,7 @@ BOOL scrNumStructsInArea(void)
   return TRUE;
 }
 
------
+
 // Count the number of player structures but not walls within a certain area
 BOOL scrNumStructsButNotWallsInArea(void)
 {
@@ -468,7 +467,7 @@ BOOL scrNumStructsButNotWallsInArea(void)
   return TRUE;
 }
 
------
+
 // Count the number of structures in an area of a certain type
 BOOL scrNumStructsByTypeInArea(void)
 {
@@ -501,7 +500,7 @@ BOOL scrNumStructsByTypeInArea(void)
   return TRUE;
 }
 
------
+
 // Check for a droid having seen a certain object
 BOOL scrDroidHasSeen(void)
 {
@@ -534,7 +533,7 @@ BOOL scrDroidHasSeen(void)
   return TRUE;
 }
 
------
+
 // Check for a droid being within range of a position
 BOOL scrDroidInRangeOfPosition(void)
 {
@@ -572,7 +571,7 @@ BOOL scrDroidInRangeOfPosition(void)
   return TRUE;
 }
 
------
+
 // Enable a component to be researched
 BOOL scrEnableComponent(void)
 {
@@ -625,7 +624,7 @@ BOOL scrEnableComponent(void)
   return TRUE;
 }
 
------
+
 // Make a component available
 BOOL scrMakeComponentAvailable(void)
 {
@@ -678,7 +677,7 @@ BOOL scrMakeComponentAvailable(void)
   return TRUE;
 }
 
------
+
 // Add a droid
 BOOL scrAddDroidToMissionList(void)
 {
@@ -719,7 +718,7 @@ BOOL scrAddDroidToMissionList(void)
   return TRUE;
 }
 
------
+
 // Add a droid
 BOOL scrAddDroid(void)
 {
@@ -776,7 +775,7 @@ BOOL scrAddDroid(void)
   return TRUE;
 }
 
------
+
 // Add droid to transporter
 
 BOOL scrAddDroidToTransporter(void)
@@ -805,7 +804,7 @@ BOOL scrAddDroidToTransporter(void)
   return TRUE;
 }
 
------
+
 //check for a building to have been destroyed
 BOOL scrBuildingDestroyed(void)
 {
@@ -847,7 +846,7 @@ BOOL scrBuildingDestroyed(void)
   return TRUE;
 }
 
------
+
 // Enable a structure to be built
 BOOL scrEnableStructure(void)
 {
@@ -885,7 +884,7 @@ BOOL scrEnableStructure(void)
 }
 
 #ifdef _WIN32
------
+
 // Check if a structure can be built.
 // currently PC skirmish only.
 BOOL scrIsStructureAvailable(void)
@@ -906,7 +905,7 @@ BOOL scrIsStructureAvailable(void)
 }
 #endif
 
------
+
 //make the droid with the matching id the currently selected droid
 BOOL scrSelectDroidByID(void)
 {
@@ -942,7 +941,7 @@ BOOL scrSelectDroidByID(void)
   return TRUE;
 }
 
------
+
 // Pop up a message box with a number value in it
 BOOL scrNumMB(void)
 {
@@ -959,7 +958,7 @@ BOOL scrNumMB(void)
   return TRUE;
 }
 
------
+
 // Do an approximation to a square root
 BOOL scrApproxRoot(void)
 {
@@ -978,7 +977,7 @@ BOOL scrApproxRoot(void)
   return TRUE;
 }
 
------
+
 extern void intShowReticuleButton(UDWORD id, BOOL Show);
 // Add a reticule button to the interface
 BOOL scrAddReticuleButton(void)
@@ -1031,7 +1030,7 @@ BOOL scrAddReticuleButton(void)
   return TRUE;
 }
 
------
+
 //Remove a reticule button from the interface
 BOOL scrRemoveReticuleButton(void)
 {
@@ -1095,7 +1094,7 @@ BOOL scrRemoveReticuleButton(void)
   return TRUE;
 }
 
------
+
 // add a message to the Intelligence Display
 BOOL scrAddMessage(void)
 {
@@ -1152,7 +1151,7 @@ BOOL scrAddMessage(void)
   return TRUE;
 }
 
------
+
 // remove a message from the Intelligence Display
 BOOL scrRemoveMessage(void)
 {
@@ -1184,7 +1183,7 @@ BOOL scrRemoveMessage(void)
   return TRUE;
 }
 
------
+
 // add a tutorial message to the Intelligence Display
 /*BOOL scrAddTutorialMessage(void)
 {
@@ -1215,7 +1214,7 @@ BOOL scrRemoveMessage(void)
 	return TRUE;
 }*/
 
------
+
 /*builds a droid in the specified factory*/
 BOOL scrBuildDroid(void)
 {
@@ -1265,7 +1264,7 @@ BOOL scrBuildDroid(void)
   return TRUE;
 }
 
------
+
 // for a specified structure, set the assembly point droids go to when built
 BOOL scrSetAssemblyPoint(void)
 {
@@ -1293,7 +1292,7 @@ BOOL scrSetAssemblyPoint(void)
   return TRUE;
 }
 
------
+
 // test for structure is idle or not
 BOOL scrStructureIdle(void)
 {
@@ -1323,7 +1322,7 @@ BOOL scrStructureIdle(void)
   return TRUE;
 }
 
------
+
 // sends a players droids to a location to attack
 BOOL scrAttackLocation(void)
 {
@@ -1343,7 +1342,7 @@ BOOL scrAttackLocation(void)
   return TRUE;
 }
 
------
+
 //Destroy a feature
 BOOL scrDestroyFeature(void)
 {
@@ -1360,14 +1359,14 @@ BOOL scrDestroyFeature(void)
   return TRUE;
 }
 
------
+
 // static vars to enum features.
 static FEATURE_STATS* psFeatureStatToFind[MAX_PLAYERS];
 static SDWORD playerToEnum[MAX_PLAYERS];
 static SDWORD getFeatureCount[MAX_PLAYERS] = {0};
 //static	FEATURE			*psCurrEnumFeature[MAX_PLAYERS];
 
------
+
 // init enum visible features.
 BOOL scrInitGetFeature(void)
 {
@@ -1383,7 +1382,7 @@ BOOL scrInitGetFeature(void)
   return TRUE;
 }
 
------
+
 // get next visible feature of required type
 // notes:	can't rely on just using the feature list, since it may change 
 //			between calls, Use an index into list instead.
@@ -1444,7 +1443,7 @@ BOOL scrGetFeature(void)
 }
 
 /*
------
+
 // enum next visible feature of required type.
 // note: wont return features covered by structures (ie oil resources)
 // YUK NASTY BUG. CANT RELY ON THE FEATURE LIST BETWEEN CALLS.
@@ -1484,7 +1483,7 @@ BOOL scrGetFeature(void)
 }
 */
 
------
+
 //Add a feature
 BOOL scrAddFeature(void)
 {
@@ -1529,7 +1528,7 @@ BOOL scrAddFeature(void)
   return TRUE;
 }
 
------
+
 //Add a structure
 BOOL scrAddStructure(void)
 {
@@ -1588,7 +1587,7 @@ for ( iW=iMapX; iW<=iMapX+(SDWORD)psStat->baseWidth; iW+=iWidth )
   return TRUE;
 }
 
------
+
 //Destroy a structure
 BOOL scrDestroyStructure(void)
 {
@@ -1604,7 +1603,7 @@ BOOL scrDestroyStructure(void)
   return TRUE;
 }
 
------
+
 //NEXT 2 FUNCS ONLY USED IN MULTIPLAYER AS FAR AS I KNOW (25 AUG98) alexl.
 // static vars to enum structs;
 static STRUCTURE_STATS* psStructStatToFind;
@@ -1630,7 +1629,6 @@ BOOL scrInitEnumStruct(void)
   return TRUE;
 }
 
------
 BOOL scrEnumStruct(void)
 {
   STRUCTURE* psStruct;
@@ -1666,7 +1664,7 @@ BOOL scrEnumStruct(void)
   return TRUE;
 }
 
------
+
 /*looks to see if a structure (specified by type) exists and is being built*/
 BOOL scrStructureBeingBuilt(void)
 {
@@ -1707,7 +1705,7 @@ BOOL scrStructureBeingBuilt(void)
 }
 
 #ifdef _WIN32
------
+
 // multiplayer skirmish only for now.
 // returns TRUE if a specific struct is complete. I know it's like the previous func, 
 BOOL scrStructureComplete(void)
@@ -1728,7 +1726,7 @@ BOOL scrStructureComplete(void)
 
 #endif
 
------
+
 /*looks to see if a structure (specified by type) exists and built*/
 BOOL scrStructureBuilt(void)
 {
@@ -1767,7 +1765,7 @@ BOOL scrStructureBuilt(void)
   return TRUE;
 }
 
------
+
 /*centre the view on an object - can be droid/structure or feature */
 BOOL scrCentreView(void)
 {
@@ -1789,7 +1787,7 @@ BOOL scrCentreView(void)
   return TRUE;
 }
 
------
+
 /*centre the view on a position */
 BOOL scrCentreViewPos(void)
 {
@@ -1810,7 +1808,7 @@ BOOL scrCentreViewPos(void)
   return TRUE;
 }
 
------
+
 // Get a pointer to a structure based on a stat - returns NULL if cannot find one
 BOOL scrGetStructure(void)
 {
@@ -1849,7 +1847,7 @@ BOOL scrGetStructure(void)
   return TRUE;
 }
 
------
+
 // Get a pointer to a template based on a component stat - returns NULL if cannot find one
 BOOL scrGetTemplate(void)
 {
@@ -1929,7 +1927,7 @@ BOOL scrGetTemplate(void)
   return TRUE;
 }
 
------
+
 // Get a pointer to a droid based on a component stat - returns NULL if cannot find one
 BOOL scrGetDroid(void)
 {
@@ -2009,7 +2007,7 @@ BOOL scrGetDroid(void)
   return TRUE;
 }
 
------
+
 // Sets all the scroll params for the map
 BOOL scrSetScrollParams(void)
 {
@@ -2053,7 +2051,7 @@ BOOL scrSetScrollParams(void)
   return TRUE;
 }
 
------
+
 // Sets the scroll minX separately for the map
 BOOL scrSetScrollMinX(void)
 {
@@ -2080,7 +2078,7 @@ BOOL scrSetScrollMinX(void)
   return TRUE;
 }
 
------
+
 // Sets the scroll minY separately for the map
 BOOL scrSetScrollMinY(void)
 {
@@ -2107,7 +2105,7 @@ BOOL scrSetScrollMinY(void)
   return TRUE;
 }
 
------
+
 // Sets the scroll maxX separately for the map
 BOOL scrSetScrollMaxX(void)
 {
@@ -2134,7 +2132,7 @@ BOOL scrSetScrollMaxX(void)
   return TRUE;
 }
 
------
+
 // Sets the scroll maxY separately for the map
 BOOL scrSetScrollMaxY(void)
 {
@@ -2161,7 +2159,7 @@ BOOL scrSetScrollMaxY(void)
   return TRUE;
 }
 
------
+
 // Sets which sensor will be used as the default for a player
 BOOL scrSetDefaultSensor(void)
 {
@@ -2197,7 +2195,7 @@ BOOL scrSetDefaultSensor(void)
   return TRUE;
 }
 
------
+
 // Sets which ECM will be used as the default for a player
 BOOL scrSetDefaultECM(void)
 {
@@ -2233,7 +2231,7 @@ BOOL scrSetDefaultECM(void)
   return TRUE;
 }
 
------
+
 // Sets which RepairUnit will be used as the default for a player
 BOOL scrSetDefaultRepair(void)
 {
@@ -2269,7 +2267,7 @@ BOOL scrSetDefaultRepair(void)
   return TRUE;
 }
 
------
+
 // Sets the structure limits for a player
 BOOL scrSetStructureLimits(void)
 {
@@ -2312,7 +2310,7 @@ BOOL scrSetStructureLimits(void)
 }
 
 #ifdef _WIN32
------
+
 // multiplayer limit handler.
 BOOL scrApplyLimitSet()
 {
@@ -2321,7 +2319,7 @@ BOOL scrApplyLimitSet()
 }
 #endif
 
------
+
 // plays a sound for the specified player - only plays the sound if the 
 // specified player = selectedPlayer
 BOOL scrPlaySound(void)
@@ -2346,7 +2344,7 @@ BOOL scrPlaySound(void)
   return TRUE;
 }
 
------
+
 // plays a sound for the specified player - only plays the sound if the 
 // specified player = selectedPlayer - saves position
 BOOL scrPlaySoundPos(void)
@@ -2367,7 +2365,7 @@ BOOL scrPlaySoundPos(void)
   return TRUE;
 }
 
------
+
 
 /* add a text message to the top of the screen for the selected player*/
 BOOL scrShowConsoleText(void)
@@ -2393,7 +2391,7 @@ BOOL scrShowConsoleText(void)
   return TRUE;
 }
 
------
+
 /* add a text message to the top of the screen for the selected player*/
 BOOL scrAddConsoleText(void)
 {
@@ -2421,7 +2419,7 @@ BOOL scrAddConsoleText(void)
 }
 
 #ifdef _WIN32
------
+
 /* add a text message to the top of the screen for the selected player - without clearing whats there*/
 BOOL scrTagConsoleText(void)
 {
@@ -2449,7 +2447,7 @@ BOOL scrTagConsoleText(void)
 }
 #endif
 
------
+
 #ifdef _WIN32
 BOOL scrClearConsole(void)
 {
@@ -2457,7 +2455,7 @@ BOOL scrClearConsole(void)
   return TRUE;
 }
 #endif
------
+
 //demo functions for turning the power on
 BOOL scrTurnPowerOff(void)
 {
@@ -2467,7 +2465,7 @@ BOOL scrTurnPowerOff(void)
   return TRUE;
 }
 
------
+
 //demo functions for turning the power off
 BOOL scrTurnPowerOn(void)
 {
@@ -2477,7 +2475,7 @@ BOOL scrTurnPowerOn(void)
   return TRUE;
 }
 
------
+
 //flags when the tutorial is over so that console messages can be turned on again
 BOOL scrTutorialEnd(void)
 {
@@ -2485,7 +2483,7 @@ BOOL scrTutorialEnd(void)
   return TRUE;
 }
 
------
+
 //function to play a full-screen video in the middle of the game for the selected player
 BOOL scrPlayVideo(void)
 {
@@ -2501,7 +2499,7 @@ BOOL scrPlayVideo(void)
   return TRUE;
 }
 
------
+
 //checks to see if there are any droids for the specified player
 BOOL scrAnyDroidsLeft(void)
 {
@@ -2527,7 +2525,7 @@ BOOL scrAnyDroidsLeft(void)
   return TRUE;
 }
 
------
+
 //function to call when the game is over, plays a message then does game over stuff.
 //
 BOOL scrGameOverMessage(void)
@@ -2580,7 +2578,7 @@ UBYTE OutroMovie[] = "misc\\outro.str";
 UBYTE OutroText[] = "misc\\outro.txa";
 #endif
 
------
+
 //function to call when the game is over
 BOOL scrGameOver(void)
 {
@@ -2620,7 +2618,7 @@ BOOL scrGameOver(void)
   return TRUE;
 }
 
------
+
 BOOL scrAnyFactoriesLeft(void)
 {
   SDWORD player;
@@ -2657,7 +2655,7 @@ BOOL scrAnyFactoriesLeft(void)
   return TRUE;
 }
 
------
+
 //checks to see if there are any structures (except walls) for the specified player
 BOOL scrAnyStructButWallsLeft(void)
 {
@@ -2695,7 +2693,7 @@ BOOL scrAnyStructButWallsLeft(void)
   return TRUE;
 }
 
------
+
 //defines the background audio to play
 BOOL scrPlayBackgroundAudio(void)
 {
@@ -2708,7 +2706,7 @@ BOOL scrPlayBackgroundAudio(void)
   return TRUE;
 }
 
------
+
 //defines the CD audio to play
 BOOL scrPlayCDAudio(void)
 {
@@ -2719,25 +2717,25 @@ BOOL scrPlayCDAudio(void)
   return TRUE;
 }
 
------
+
 BOOL scrStopCDAudio(void)
 {
   return TRUE;
 }
 
------
+
 BOOL scrPauseCDAudio(void)
 {
   return TRUE;
 }
 
------
+
 BOOL scrResumeCDAudio(void)
 {
   return TRUE;
 }
 
------
+
 // set the retreat point for a player
 BOOL scrSetRetreatPoint(void)
 {
@@ -2763,7 +2761,7 @@ BOOL scrSetRetreatPoint(void)
   return TRUE;
 }
 
------
+
 // set the retreat force level
 BOOL scrSetRetreatForce(void)
 {
@@ -2794,7 +2792,7 @@ BOOL scrSetRetreatForce(void)
   return TRUE;
 }
 
------
+
 // set the retreat leadership
 BOOL scrSetRetreatLeadership(void)
 {
@@ -2820,7 +2818,7 @@ BOOL scrSetRetreatLeadership(void)
   return TRUE;
 }
 
------
+
 // set the retreat point for a group
 BOOL scrSetGroupRetreatPoint(void)
 {
@@ -2842,7 +2840,7 @@ BOOL scrSetGroupRetreatPoint(void)
   return TRUE;
 }
 
------
+
 BOOL scrSetGroupRetreatForce(void)
 {
   SDWORD level;
@@ -2867,7 +2865,7 @@ BOOL scrSetGroupRetreatForce(void)
   return TRUE;
 }
 
------
+
 // set the retreat health level
 BOOL scrSetRetreatHealth(void)
 {
@@ -2893,7 +2891,7 @@ BOOL scrSetRetreatHealth(void)
   return TRUE;
 }
 
------
+
 BOOL scrSetGroupRetreatHealth(void)
 {
   SDWORD health;
@@ -2913,7 +2911,7 @@ BOOL scrSetGroupRetreatHealth(void)
   return TRUE;
 }
 
------
+
 // set the retreat leadership
 BOOL scrSetGroupRetreatLeadership(void)
 {
@@ -2934,7 +2932,7 @@ BOOL scrSetGroupRetreatLeadership(void)
   return TRUE;
 }
 
------
+
 //start a Mission - the missionType is ignored now - gets it from the level data ***********
 BOOL scrStartMission(void)
 {
@@ -2991,7 +2989,7 @@ BOOL scrStartMission(void)
 	endMission(status);
 	return TRUE;
 }*/
------
+
 //set Snow (enable disable snow)
 BOOL scrSetSnow(void)
 {
@@ -3009,7 +3007,7 @@ BOOL scrSetSnow(void)
   return TRUE;
 }
 
------
+
 //set Rain (enable disable Rain)
 BOOL scrSetRain(void)
 {
@@ -3027,7 +3025,7 @@ BOOL scrSetRain(void)
   return TRUE;
 }
 
------
+
 //set Background Fog (replace fade out with fog)
 BOOL scrSetBackgroundFog(void)
 {
@@ -3094,7 +3092,7 @@ BOOL scrSetBackgroundFog(void)
   return TRUE;
 }
 
------
+
 //set Depth Fog (gradual fog from mid range to edge of world)
 BOOL scrSetDepthFog(void)
 {
@@ -3160,7 +3158,7 @@ BOOL scrSetDepthFog(void)
   return TRUE;
 }
 
------
+
 //set Mission Fog colour, may be modified by weather effects
 BOOL scrSetFogColour(void)
 {
@@ -3181,7 +3179,7 @@ BOOL scrSetFogColour(void)
   return TRUE;
 }
 
------
+
 // test function to test variable references
 BOOL scrRefTest(void)
 {
@@ -3197,7 +3195,7 @@ BOOL scrRefTest(void)
   return TRUE;
 }
 
------
+
 // is player a human or computer player? (multiplayer only)
 #ifdef _WIN32
 BOOL scrIsHumanPlayer(void)
@@ -3214,7 +3212,7 @@ BOOL scrIsHumanPlayer(void)
 }
 #endif
 
------
+
 // Set an alliance between two players
 BOOL scrCreateAlliance(void)
 {
@@ -3240,7 +3238,7 @@ BOOL scrCreateAlliance(void)
 }
 
 #ifdef _WIN32
------
+
 // offer an alliance
 BOOL scrOfferAlliance(void)
 {
@@ -3258,7 +3256,7 @@ BOOL scrOfferAlliance(void)
 }
 #endif
 
------
+
 // Break an alliance between two players
 BOOL scrBreakAlliance(void)
 {
@@ -3300,7 +3298,7 @@ BOOL scrBreakAlliance(void)
   return TRUE;
 }
 
------
+
 // Multiplayer relevant scriptfuncs
 // returns true if 2 or more players are in alliance.
 BOOL scrAllianceExists(void)
@@ -3346,7 +3344,7 @@ BOOL scrAllianceExistsBetween(void)
   return TRUE;
 }
 
------
+
 BOOL scrPlayerInAlliance(void)
 {
   UDWORD player;
@@ -3369,7 +3367,7 @@ BOOL scrPlayerInAlliance(void)
   return TRUE;
 }
 
------
+
 // returns true if a single alliance is dominant.
 BOOL scrDominatingAlliance(void)
 {
@@ -3385,7 +3383,7 @@ BOOL scrDominatingAlliance(void)
         return TRUE;
       }
     }
-    -----
+    
   }
 #endif
 
@@ -3422,7 +3420,7 @@ BOOL scrMyResponsibility(void)
   return TRUE;
 }
 
------
+
 /*checks to see if a structure of the type specified exists within the 
 specified range of an XY location */
 BOOL scrStructureBuiltInRange(void)
@@ -3495,7 +3493,7 @@ BOOL scrStructureBuiltInRange(void)
   return TRUE;
 }
 
------
+
 // generate a random number
 BOOL scrRandom(void)
 {
@@ -3517,7 +3515,7 @@ BOOL scrRandom(void)
   return TRUE;
 }
 
------
+
 // randomise the random number seed
 BOOL scrRandomiseSeed(void)
 {
@@ -3526,7 +3524,7 @@ BOOL scrRandomiseSeed(void)
   return TRUE;
 }
 
------
+
 //explicitly enables a research topic
 BOOL scrEnableResearch(void)
 {
@@ -3547,7 +3545,7 @@ BOOL scrEnableResearch(void)
   return TRUE;
 }
 
------
+
 //acts as if the research topic was completed - used to jump into the tree
 BOOL scrCompleteResearch(void)
 {
@@ -3586,7 +3584,7 @@ BOOL scrCompleteResearch(void)
   return TRUE;
 }
 
------
+
 // This routine used to start just a reticule button flashing
 //   .. now it starts any button flashing (awaiting implmentation from widget library)
 BOOL scrFlashOn(void)
@@ -3609,7 +3607,7 @@ BOOL scrFlashOn(void)
   return TRUE;
 }
 
------
+
 // stop a generic button flashing
 BOOL scrFlashOff(void)
 {
@@ -3630,7 +3628,7 @@ BOOL scrFlashOff(void)
   return TRUE;
 }
 
------
+
 //set the initial power level settings for a player
 BOOL scrSetPowerLevel(void)
 {
@@ -3650,7 +3648,7 @@ BOOL scrSetPowerLevel(void)
   return TRUE;
 }
 
------
+
 //add some power for a player
 BOOL scrAddPower(void)
 {
@@ -3670,7 +3668,7 @@ BOOL scrAddPower(void)
   return TRUE;
 }
 
------
+
 /*set the landing Zone position for the map - this is for player 0. Can be 
 scrapped and replaced by setNoGoAreas, left in for compatibility*/
 BOOL scrSetLandingZone(void)
@@ -3766,7 +3764,7 @@ BOOL scrSetLimboLanding(void)
   return TRUE;
 }
 
------
+
 //initialises all the no go areas
 BOOL scrInitAllNoGoAreas(void)
 {
@@ -3775,7 +3773,7 @@ BOOL scrInitAllNoGoAreas(void)
   return TRUE;
 }
 
------
+
 //set a no go area for the map - landing zones for the enemy, or player 0
 BOOL scrSetNoGoArea(void)
 {
@@ -3833,7 +3831,7 @@ BOOL scrSetNoGoArea(void)
   return TRUE;
 }
 
------
+
 // set the zoom level for the radar
 BOOL scrSetRadarZoom(void)
 {
@@ -3861,7 +3859,7 @@ BOOL scrSetRadarZoom(void)
   return TRUE;
 }
 
------
+
 //set how long an offworld mission can last -1 = no limit
 BOOL scrSetMissionTime(void)
 {
@@ -3919,7 +3917,7 @@ BOOL scrMissionTimeRemaining(void)
   return TRUE;
 }
 
------
+
 //set the time delay for reinforcements for an offworld mission
 BOOL scrSetReinforcementTime(void)
 {
@@ -3975,7 +3973,7 @@ BOOL scrSetReinforcementTime(void)
   return TRUE;
 }
 
------
+
 // Sets all structure limits for a player to a specified value
 BOOL scrSetAllStructureLimits(void)
 {
@@ -4015,7 +4013,7 @@ BOOL scrSetAllStructureLimits(void)
   return TRUE;
 }
 
------
+
 // clear all the console messages
 BOOL scrFlushConsoleMessages(void)
 {
@@ -4024,7 +4022,7 @@ BOOL scrFlushConsoleMessages(void)
   return TRUE;
 }
 
------
+
 // Establishes the distance between two points - uses an approximation
 BOOL scrDistanceTwoPts(void)
 {
@@ -4047,7 +4045,7 @@ BOOL scrDistanceTwoPts(void)
   return TRUE;
 }
 
------
+
 // Returns whether two objects can see each other
 BOOL scrLOSTwoBaseObjects(void)
 {
@@ -4074,7 +4072,7 @@ BOOL scrLOSTwoBaseObjects(void)
   return TRUE;
 }
 
------
+
 // Destroys all structures within a certain bounding area.
 BOOL scrDestroyStructuresInArea(void)
 {
@@ -4144,7 +4142,7 @@ BOOL scrDestroyStructuresInArea(void)
   return TRUE;
 }
 
------
+
 // Returns a value representing the threat from droids in a given area
 BOOL scrThreatInArea(void)
 {
@@ -4210,7 +4208,7 @@ BOOL scrThreatInArea(void)
   return TRUE;
 }
 
------
+
 // returns the nearest gateway bottleneck to a specified point
 BOOL scrGetNearestGateway(void)
 {
@@ -4271,7 +4269,7 @@ BOOL scrGetNearestGateway(void)
   return TRUE;
 }
 
------
+
 BOOL scrSetWaterTile(void)
 {
   UDWORD tileNum;
@@ -4294,7 +4292,7 @@ BOOL scrSetWaterTile(void)
   return TRUE;
 }
 
------
+
 BOOL scrSetRubbleTile(void)
 {
   UDWORD tileNum;
@@ -4317,7 +4315,7 @@ BOOL scrSetRubbleTile(void)
   return TRUE;
 }
 
------
+
 BOOL scrSetCampaignNumber(void)
 {
   UDWORD campaignNumber;
@@ -4334,12 +4332,12 @@ BOOL scrSetCampaignNumber(void)
   return TRUE;
 }
 
------
+
 #ifdef _WIN32
 BOOL scrGetUnitCount(void) { return TRUE; }
 
 #endif
------
+
 // Tests whether a structure has a certain module for a player. Tests whether any structure
 // has this module if structure is null
 BOOL scrTestStructureModule(void)
@@ -4389,7 +4387,7 @@ BOOL scrTestStructureModule(void)
   return TRUE;
 }
 
------
+
 BOOL scrForceDamage(void)
 {
   DROID* psDroid;
@@ -4448,7 +4446,7 @@ BOOL scrForceDamage(void)
 }
 
 // Kills of a droid without spawning any explosion effects.
------
+
 BOOL scrDestroyUnitsInArea(void)
 {
   DROID* psNext;
@@ -4482,7 +4480,7 @@ BOOL scrDestroyUnitsInArea(void)
   return TRUE;
 }
 
------
+
 BOOL scrRemoveDroid(void)
 {
   DROID* psDroid;
@@ -4499,7 +4497,7 @@ BOOL scrRemoveDroid(void)
   return TRUE;
 }
 
------
+
 BOOL structHasModule(STRUCTURE* psStruct)
 {
   /* Fail if the structure isn't built yet */
@@ -4551,7 +4549,7 @@ BOOL structHasModule(STRUCTURE* psStruct)
   return bFound;
 }
 
------
+
 // give player a template belonging to another.
 BOOL scrAddTemplate(void)
 {
@@ -4585,7 +4583,7 @@ BOOL scrAddTemplate(void)
   return TRUE;
 }
 
------
+
 
 // additional structure check
 BOOL structDoubleCheck(BASE_STATS* psStat, const UDWORD xx, const UDWORD yy)
@@ -4750,7 +4748,7 @@ failedstructloc:
   return TRUE;
 }
 
------
+
 // Sets the transporter entry and exit points for the map
 BOOL scrSetTransporterExit(void)
 {
@@ -4764,7 +4762,7 @@ BOOL scrSetTransporterExit(void)
   return TRUE;
 }
 
------
+
 // Fly transporters in at start of map
 BOOL scrFlyTransporterIn(void)
 {
@@ -4780,7 +4778,7 @@ BOOL scrFlyTransporterIn(void)
   return TRUE;
 }
 
------
+
 
 /*
  ** scrGetGameStatus

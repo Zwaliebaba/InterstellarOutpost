@@ -33,12 +33,6 @@ typedef struct iSurface
 
 typedef struct
 {
-  int npoints;
-  iPoint frame[iV_IMD_ANIM_FRAMES];
-} iTexAnimFrame;
-
-typedef struct
-{
   int nFrames;
   int playbackRate;
   int textureWidth;
@@ -174,15 +168,6 @@ typedef struct iIMDShape {
 // immitmap image structures
 //
 //*************************************************************************
-
-typedef struct CLUTHEADER
-{
-  UBYTE Type[4];
-  UWORD Version;
-  UWORD ClutSize;
-  UWORD NumCluts;
-  UWORD Pad;
-} CLUTHEADER;
 
 typedef struct IMAGEHEADER
 {

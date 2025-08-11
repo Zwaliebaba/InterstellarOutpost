@@ -452,9 +452,6 @@ BOOL eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time)
         if (!eventInitTrigger(&psTrigger, psContext, event, psCode->pEventLinks[event], time))
           return FALSE;
         eventAddTrigger(psTrigger);
-        DB_TRACE(("added "), 2);
-        DB_TRIGINF(psTrigger, 2);
-        DB_TRACE(("\n"), 2);
       }
     }
   }

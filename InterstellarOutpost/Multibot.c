@@ -33,7 +33,6 @@ extern DROID_ORDER chooseOrderObj(DROID* psDroid, BASE_OBJECT* psObj);
 BOOL recvVtolRearm(const NETMSG* pMsg);
 BOOL recvDroidSecondary(const NETMSG* pMsg);
 
-BOOL SendDroidInfo(const DROID* pDroid, DROID_ORDER order, UDWORD x, UDWORD y, const BASE_OBJECT* psObj);
 BOOL recvDroidInfo(const NETMSG* pMsg);
 BOOL recvGroupOrder(const NETMSG* pMsg);
 static VOID ProcessDroidOrder(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, OBJECT_TYPE desttype, UDWORD destid);
@@ -713,6 +712,7 @@ BOOL SendDroidInfo(const DROID* psDroid, const DROID_ORDER order, const UDWORD x
   m.type = NET_DROIDINFO;											// set the type
   return NETbcast(&m,FALSE);										// send it.
 }
+
 
 // ////////////////////////////////////////////////////////////////////////////
 // receive droid information form other players. 

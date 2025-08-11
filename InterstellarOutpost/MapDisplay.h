@@ -21,9 +21,7 @@ extern iSurface* mapSurface;
 extern iSurface* setUpMapSurface(UDWORD width, UDWORD height);
 
 #ifdef _WIN32
-/* renders up to two IMDs into the surface - used by message display in Intelligence Map */
-extern void renderIMDToBuffer(struct iSurface* pSurface, struct iIMDShape* pIMD, struct iIMDShape* pIMD2, UDWORD WindowX,
-                              UDWORD WindowY, UDWORD OriginX, UDWORD OriginY);
+
 extern void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD OriginX, UDWORD OriginY);
 #endif
 

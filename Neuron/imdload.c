@@ -26,8 +26,6 @@ static char imagePath[MAX_FILE_PATH] = {""};
 static iIMDShape* _imd_load_level(const char** FileData, UBYTE* FileDataEnd, int nlevels, int texpage);
 static char* _imd_get_path(const char* filename, char* path);
 
-BOOL CheckColourKey(iIMDShape* psShape);
-
 char GetCh1(UBYTE** data)
 {
   char* pointer = *data;
@@ -58,8 +56,6 @@ BOOL AtEndOfFile(const char* CurPos, const char* EndOfFile)
 //* returns	pointer to imd shape def
 //*
 //******
-
-BOOL TESTDEBUG = FALSE;
 
 #define POST_LEVEL_TEXTURELOAD			// load the polygon level ... then load the texture     .... Gareths code
 
@@ -125,18 +121,7 @@ static UDWORD IMDPoints = 0;
 static UDWORD IMDTexAnims = 0;
 static UDWORD IMDConnectors = 0;
 
-void DumpIMDInfo(void)
-{
-  DebugTrace("imds loaded    =%d - using %d bytes\n", IMDcount, IMDcount * sizeof(iIMDShape));
-  DebugTrace("polys loaded   =%d - using %d bytes\n", IMDPolycount, IMDPolycount * sizeof(iIMDPoly));
-  DebugTrace("vertices loaded=%d - using %d bytes\n", IMDVertexcount, IMDVertexcount * (sizeof(VERTEXID) + sizeof(iVertex)));
-  DebugTrace("points loaded  =%d - using %d bytes\n", IMDPoints, IMDPoints * sizeof(iVector));
-  DebugTrace("connectors     =%d - using %d bytes\n", IMDConnectors, IMDConnectors * sizeof(iVector));
-}
-
 static char texfile[64];	//Last loaded texture page filename
-
-char* GetLastLoadedTexturePage(void) { return texfile; }
 
 // ppFileData is incremented to the end of the file on exit!
 iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, const iBool palkeep)
@@ -1182,34 +1167,6 @@ static char* _imd_get_path(const char* filename, char* path)
   return path;
 }
 
-BOOL CheckColourKey(iIMDShape* psShape)
-{
-  if (rendSurface.usr >= REND_D3D_RGB && rendSurface.usr <= REND_D3D_REF)
-  {
-    /* check model override flags else check all polys for colorkey flag */
-    if (_IMD_FLAGS & iV_IMD_XTRANS)
-      return TRUE;
-    iIMDShape* psShapeLevel = psShape;
-
-    /* loop over levels in model */
-    while (psShape != NULL)
-    {
-      /* loop over polys in level */
-      for (int i = 0; i < psShape->npolys; i++)
-      {
-        /* break if transparent poly found */
-        if (psShape->polys[i].flags & PIE_COLOURKEYED)
-          return TRUE;
-      }
-
-      /* next level */
-      psShape = psShape->next;
-    }
-  }
-
-  return FALSE;
-}
-
 // Load a binary pie file - now handles multiple levels !
 iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData)
 {
@@ -1233,10 +1190,6 @@ static int tp_NumPies;
 static TPPIELIST tp_PieList[TP_MAX_PIES];
 
 void tpInit(void);
-int tpGetNumPIEs(void);
-iIMDShape* tpGetPIE(int Index);
-char* tpGetPIEName(int Index);
-int tpGetNumLevels(int Index);
 
 void tpInit(void) { tp_NumPies = 0; }
 
@@ -1262,13 +1215,5 @@ void tpAddPIE(const char* FileName, iIMDShape* pIMD)
     tp_NumPies++;
   }
 }
-
-int tpGetNumLevels(const int Index) { return tp_PieList[Index].NumLevels; }
-
-int tpGetNumPIEs(void) { return tp_NumPies; }
-
-iIMDShape* tpGetPIE(const int Index) { return tp_PieList[Index].pIMD; }
-
-char* tpGetPIEName(const int Index) { return tp_PieList[Index].Name; }
 
 #endif

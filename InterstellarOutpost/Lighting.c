@@ -14,7 +14,7 @@ UDWORD fogStatus = 0;
 /*	Module function Prototypes */
 
 UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD* pSpecular);
-void doBuildingLights(void);
+
 void processLight(LIGHT* psLight);
 UDWORD calcDistToTile(UDWORD tileX, UDWORD tileY, const iVector* pos);
 void colourTile(SDWORD xIndex, SDWORD yIndex, LIGHT_COLOUR colour, UBYTE percent);

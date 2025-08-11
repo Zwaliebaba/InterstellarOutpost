@@ -54,29 +54,7 @@ void iV_ShutDown(void)
 
 //*************************************************************************
 
-void iV_Stop(char* string, ...)
-
-{
-  va_list argptr;
-
-  iV_ShutDown();
-  va_start(argptr, string);
-  vprintf(string, argptr);
-  va_end(argptr);
-  exit(0);
-}
-
 //*************************************************************************
-
-void iV_Abort(char* string, ...)
-
-{
-  va_list argptr;
-
-  va_start(argptr, string);
-  vprintf(string, argptr);
-  va_end(argptr);
-}
 
 //*************************************************************************
 

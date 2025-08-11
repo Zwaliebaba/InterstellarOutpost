@@ -77,8 +77,7 @@ extern REND_ENGINE pie_GetRenderEngine(void);
 extern BOOL pie_Hardware(void);
 extern void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
 extern void pie_SetGammaValue(float val);
-extern void pie_SetDirectDrawDeviceName(char* pDDDeviceName);
-extern char* pie_GetDirectDrawDeviceName(void);
+
 extern void pie_SetDirect3DDeviceName(char* pD3DDeviceName);
 extern char* pie_GetDirect3DDeviceName(void);
 //renderer capability
@@ -87,7 +86,7 @@ extern BOOL pie_Translucent(void);
 extern void pie_SetAdditive(BOOL val);
 extern BOOL pie_Additive(void);
 extern void pie_SetFogCap(FOG_CAP val);
-extern FOG_CAP pie_GetFogCap(void);
+
 extern void pie_SetTexCap(TEX_CAP val);
 extern TEX_CAP pie_GetTexCap(void);
 //fog available
@@ -95,7 +94,7 @@ extern void pie_EnableFog(BOOL val);
 extern BOOL pie_GetFogEnabled(void);
 //fog currently on
 extern void pie_SetFogStatus(BOOL val);
-extern BOOL pie_GetFogStatus(void);
+
 extern void pie_SetFogColour(UDWORD colour);
 extern UDWORD pie_GetFogColour(void);
 //render states
@@ -109,11 +108,9 @@ extern UDWORD pie_GetColour(void);
 //mouse states
 extern void pie_DrawMouse(int x, int y);
 extern void pie_SetMouse(IMAGEFILE* ImageFile, UWORD ImageID);
-extern UDWORD pie_GetMouseID(void);
-extern BOOL pie_SwirlyBoxes(void);
+
 extern void pie_SetSwirlyBoxes(BOOL val);
-extern BOOL pie_WaveBlit(void);
-extern void pie_SetWaveBlit(BOOL val);
-void pie_ResetStates(void);//Sets all states
+
+//Sets all states
 
 #endif // _pieState_h

@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "rendfunc.h"
 #include "TextDraw.h"
-#include "ivispatch.h"
 #include "pieClip.h"
 #include "piePalette.h"
 #include "rendmode.h"
@@ -16,7 +15,6 @@ UBYTE aTransTable4[256];		// 4 trans tabels so we can have 4 transparancy colour
 #endif
 /* Set default transparency filter to green pass */
 UDWORD transFilter = TRANS_GREY;
-static int g_mode = REND_UNDEFINED;
 static IMAGEFILE* MouseImageFile;
 static UWORD MouseImageID;
 

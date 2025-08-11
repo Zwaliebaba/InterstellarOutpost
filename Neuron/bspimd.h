@@ -36,10 +36,8 @@ typedef struct BSPPTRLIST
   PSNODE pHead;
   PSNODE pTail;
   PSNODE pCurPosition;
-} BSPPTRLIST, *PSBSPPTRLIST;
+} *PSBSPPTRLIST;
 
-#define	TREE_OK		(0)
-#define	TREE_FAIL	(-1)
 #define	LEFT		1
 #define	RIGHT		0
 
@@ -49,8 +47,6 @@ typedef struct BNODE
 {
   BINTREE_STUFF(BNODE);
 } BNODE, *PSBNODE;
-
-#define TOLERANCE (10)
 
 typedef struct PLANE
 {
@@ -113,10 +109,5 @@ typedef struct BSPTREENODE
 #define		OPPOSITE_SIDE						0
 #define		IN_PLANE							1
 #define		SAME_SIDE							2
-#define		SPLIT_BY_PLANE						3
-#define		INTERSECTION_INSIDE_LINE_SEGMENT	4
-#define		INTERSECTION_OUTSIDE_LINE_SEGMENT	5
-
-#define SPLITTING_ERROR (-1)
 
 #endif

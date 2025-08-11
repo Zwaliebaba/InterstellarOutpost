@@ -328,8 +328,6 @@ exit_with_error:
   Fatal("D3DSetFogColour:\n%s\n", DDErrorToString(hRes));
 }
 
-void D3DSetTexelOffsetState(const BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
-
 void D3DValidateDevice(void)
 {
   DWORD dwPasses;
@@ -440,8 +438,6 @@ exit_with_error:
   Fatal("D3DSetTranslucencyMode:\n%s\n", DDErrorToString(hResult));
 }
 
-void D3DSetAlphaKey(const BOOL bAlphaOn) { g_sD3Dinfo.bAlphaKey = bAlphaOn; }
-
 BOOL D3DGetAlphaKey(void) { return g_sD3Dinfo.bAlphaKey; }
 
 void D3DSetColourKeying(const BOOL bKeyingOn)
@@ -464,16 +460,6 @@ void D3DSetColourKeying(const BOOL bKeyingOn)
     if (hResult != D3D_OK)
       Fatal("D3DSetColourKeying: colour key SetRenderState failed\n%s", DDErrorToString(hResult));
   }
-}
-
-void D3DSetDepthBuffer(const BOOL bDepthBufferOn)
-{
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-
-  HRESULT hResult = psDev->lpVtbl->SetRenderState(psDev, D3DRENDERSTATE_ZENABLE,
-                                                  bDepthBufferOn && g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bDoesZBuffer);
-  if (hResult != D3D_OK)
-    Fatal("D3DSetDepthBuffer: bZBufferOn SetRenderState failed\n%s", DDErrorToString(hResult));
 }
 
 void D3DSetDepthWrite(const BOOL bWriteEnable)
@@ -508,26 +494,6 @@ void D3DSetCulling(const BOOL bCullingOn)
   HRESULT hResult = psDev->lpVtbl->SetRenderState(psDev, D3DRENDERSTATE_CULLMODE, cullMode);
   if (hResult != D3D_OK)
     Fatal("D3DSetCulling: cull mode SetRenderState failed\n%s", DDErrorToString(hResult));
-}
-
-void D3DSetClipWindow(const SDWORD xMin, const SDWORD yMin, const SDWORD xMax, const SDWORD yMax)
-{
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  D3DCLIPSTATUS status;
-
-  status.dwFlags = D3DCLIPSTATUS_EXTENTS2;
-  status.dwStatus = 0;
-  status.maxx = (float)xMax;
-  status.minx = (float)xMin;
-  status.maxy = (float)yMax;
-  status.miny = (float)yMin;
-  status.maxz = 0.0f;
-  status.minz = 0.0f;
-
-  /* set clip state */
-  HRESULT hResult = psDev->lpVtbl->SetClipStatus(psDev, &status);
-  if (hResult != D3D_OK)
-    Fatal("D3DSetClipWindow: failed\n%s", DDErrorToString(hResult));
 }
 
 /*
@@ -927,18 +893,6 @@ BOOL CreateZBuffer(int w, int h, int driver)
   return TRUE;
 }
 
-extern BOOL d3d_bHardware(void) { return g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bIsHardware; }
-
-LPDDPIXELFORMAT d3d_GetCurTexSurfDesc(void)
-{
-  if ((g_sD3DGlob.uwNumTextureFormats == 0) || (g_sD3DGlob.uwCurrTextureFormat > g_sD3DGlob.uwNumTextureFormats))
-  {
-    ASSERT_TEXT(FALSE, "d3d_GetCurTexSurfDesc, Surface not initialised");
-    return NULL;
-  }
-  return &g_sD3DGlob.TextureFormat[g_sD3DGlob.uwCurrTextureFormat].ddsd;
-}
-
 LPDIRECT3DDEVICE3 d3d_GetpsD3DDevice3(void)
 {
   ASSERT_TEXT(g_sD3DGlob.psD3DDevice3 != NULL, "dx6_GetpsD3DDevice3(), Device not set.");
@@ -1107,62 +1061,6 @@ static BOOL CreateViewport(const DWORD dwWidth, const DWORD dwHeight)
  *
  * Create a Direct3D material
  */
-
-BOOL CreateMaterial(const LPDIRECT3D3 lpD3D, D3DMATERIALHANDLE* hMat, LPDIRECT3DMATERIAL3* ppsMat, const D3DTEXTUREHANDLE hTexture)
-{
-  D3DMATERIAL sMat;
-
-  HRESULT hResult = lpD3D->lpVtbl->CreateMaterial(lpD3D, ppsMat, NULL);
-  if (hResult != DD_OK)
-  {
-    Fatal("CreateMaterial: Couldn't create material.\n%s", DDErrorToString(hResult));
-  }
-
-  /* init structure */
-  memset(&sMat, 0, sizeof(D3DMATERIAL));
-
-  sMat.diffuse.r = D3DVAL(1);
-  sMat.diffuse.g = D3DVAL(1);
-  sMat.diffuse.b = D3DVAL(1);
-  sMat.diffuse.a = D3DVAL(1);
-
-  sMat.ambient.r = D3DVAL(1);
-  sMat.ambient.g = D3DVAL(1);
-  sMat.ambient.b = D3DVAL(1);
-  sMat.ambient.a = D3DVAL(0);
-
-  sMat.specular.r = D3DVAL(0);
-  sMat.specular.g = D3DVAL(0);
-  sMat.specular.b = D3DVAL(0);
-  sMat.specular.a = D3DVAL(1);
-
-  sMat.emissive.r = D3DVAL(0);
-  sMat.emissive.g = D3DVAL(0);
-  sMat.emissive.b = D3DVAL(0);
-  sMat.emissive.a = D3DVAL(1);
-
-  sMat.hTexture = hTexture;
-  sMat.dwSize = sizeof(D3DMATERIAL);
-  sMat.power = D3DVAL(1);
-
-  sMat.dwRampSize = RAMP_SIZE_D3D;
-
-  /* set material */
-  hResult = (*ppsMat)->lpVtbl->SetMaterial((*ppsMat), &sMat);
-  if (hResult != DD_OK)
-  {
-    Fatal("CreateMaterial: Couldn't set material.\n%s", DDErrorToString(hResult));
-  }
-
-  /* get handle to it */
-  hResult = (*ppsMat)->lpVtbl->GetHandle((*ppsMat), g_sD3DGlob.psD3DDevice3, hMat);
-  if (hResult != DD_OK)
-  {
-    Fatal("CreateMaterial: Couldn't get material handle.\n%s", DDErrorToString(hResult));
-  }
-
-  return TRUE;
-}
 
 /*
  * disp3D_Initialize

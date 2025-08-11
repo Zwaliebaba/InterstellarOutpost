@@ -48,18 +48,6 @@ SWORD iV_GetImageYOffset(const IMAGEFILE* ImageFile, const UWORD ID)
   return ImageFile->ImageDefs[ID].YOffset;
 }
 
-UWORD iV_GetImageCenterX(const IMAGEFILE* ImageFile, const UWORD ID)
-{
-  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
-  return ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width / 2;
-}
-
-UWORD iV_GetImageCenterY(const IMAGEFILE* ImageFile, const UWORD ID)
-{
-  DEBUG_ASSERT(ID < ImageFile->Header.NumImages);
-  return ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height / 2;
-}
-
 IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
 {
   int i;

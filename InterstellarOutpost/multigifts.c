@@ -725,11 +725,6 @@ VOID addMultiPlayerRandomArtifacts(const UDWORD quantity, SDWORD type)
 }
 
 // ///////////////////////////////////////////////////////////////
-BOOL addDMatchDroid(const UDWORD count)
-{
-  addMultiPlayerRandomArtifacts(count, FEAT_GEN_ARTE);
-  return TRUE;
-}
 
 // ///////////////////////////////////////////////////////////////
 BOOL addOilDrum(const UDWORD count)

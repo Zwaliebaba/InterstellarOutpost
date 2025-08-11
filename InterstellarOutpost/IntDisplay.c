@@ -2379,14 +2379,6 @@ void intDisplaySlider(struct _widget* psWidget, const UDWORD xOffset, const UDWO
   //#endif
 
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BUT, x + sx, y - 2);
-
-  //#ifdef PSX
-  //	AddCursorSnap(&InterfaceSnap,
-  //					x+iV_GetImageCenterX(IntImages,IMAGE_SLIDER_BACK),
-  //					y+iV_GetImageCenterY(IntImages,IMAGE_SLIDER_BACK),
-  //					psWidget->formID,psWidget->id,NULL);
-  //#endif
-  //DisplayQuantity = Slider->pos + 1;
 }
 #endif
 

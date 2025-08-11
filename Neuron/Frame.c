@@ -202,12 +202,6 @@ static void MaintainFrameStuff(void)
 /* Return the current frame rate */
 UDWORD frameGetFrameRate(void) { return RecentAverage; }
 
-/* Return the overall frame rate */
-UDWORD frameGetOverallRate(void) { return FrameRate; }
-
-/* Return the frame rate for the last second */
-UDWORD frameGetRecentRate(void) { return RecentFrames; }
-
 UDWORD frameGetFrameNumber(void) { return Frames; }
 
 /* Return the handle for the application window */
@@ -238,11 +232,6 @@ STRING* winErrorToString(const SDWORD error)
 
   return winErrorString;
 }
-
-/* If cursor on is TRUE the windows cursor will be displayed over the game window
- * (and in full screen mode).  If it is FALSE the cursor will not be displayed.
- */
-void frameShowCursor(const BOOL cursorOn) { displayMouse = cursorOn; }
 
 /* Set the current cursor from a cursor handle */
 void frameSetCursor(const HCURSOR hNewCursor)
@@ -428,12 +417,6 @@ static long FAR PASCAL Wndproc(const HWND hWnd, const UINT message, const WPARAM
   // No extra window procedure set, use the default one
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
-
-/* The default window procedure for the library.
- * This is initially set to the standard DefWindowProc, but can be changed
- * by this function
- */
-extern void frameSetWindowProc(const DEFWINPROCTYPE winProc) { frameWinProc = winProc; }
 
 /*
  * winInitApp

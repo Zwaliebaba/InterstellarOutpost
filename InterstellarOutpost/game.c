@@ -1243,7 +1243,7 @@ so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is always TRUE on both PC & PSX versions !!!
 //
 
------
+
 BOOL loadGameInit(STRING* pGameToLoad, const BOOL GameIsLevelStart)
 {
   UBYTE* pFileData = NULL;
@@ -1283,7 +1283,7 @@ error:
   return FALSE;
 }
 
------
+
 // Load a file from a save game into the psx. 
 // This is divided up into 2 parts ...
 //
@@ -1363,7 +1363,7 @@ BOOL loadMissionExtras(const STRING* pGameToLoad, const SWORD levelType)
   return TRUE;
 }
 
------
+
 // UserSaveGame ... this is true when you are loading a players save game
 BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSaveGame)
 {
@@ -2614,7 +2614,7 @@ error:
   return FALSE;
 }
 
------
+
 #ifdef ALLOWSAVE
 // Modified by AlexL , now takes a filename, with no popup....
 BOOL saveGame(STRING* aFileName, const SDWORD saveType)
@@ -2893,7 +2893,7 @@ error:
   return FALSE;
 }
 
------
+
 BOOL writeMapFile(STRING* pFileName)
 {
   UBYTE* pFileData = NULL;
@@ -2934,7 +2934,7 @@ error:
 
 #endif
 
------
+
 BOOL gameLoad(UBYTE* pFileData, const UDWORD filesize)
 {
   /* Check the file type */
@@ -2980,7 +2980,7 @@ BOOL gameLoad(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 // Get campaign number stuff is not needed in this form on the PSX (thank you very much)
 BOOL getCampaignV(UBYTE* pFileData, const UDWORD filesize, const UDWORD version)
 {
@@ -3029,7 +3029,7 @@ BOOL getCampaignV(UBYTE* pFileData, const UDWORD filesize, const UDWORD version)
   return campaign;
 }
 
------
+
 // Returns the campaign number  --- apparently this is does alot less than it look like
 /// it now does even less than it looks like on the psx ... cause its pc only
 UDWORD getCampaign(STRING* pGameToLoad)
@@ -3071,10 +3071,10 @@ UDWORD getCampaign(STRING* pGameToLoad)
   Fatal("getCampaign: undefined save format version %d", psHeader->version);
 }
 
------
+
 void game_SetValidityKey(const UDWORD keys) { validityKey = validityKey | keys; }
 
------
+
 /* code specific to version 7 of a save game */
 BOOL gameLoadV7(UBYTE* pFileData, const UDWORD filesize)
 {
@@ -3128,7 +3128,7 @@ BOOL gameLoadV7(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 /* non specific version of a save game */
 BOOL gameLoadV(const UBYTE* pFileData, const UDWORD filesize, const UDWORD version)
 {
@@ -3445,7 +3445,7 @@ BOOL gameLoadV(const UBYTE* pFileData, const UDWORD filesize, const UDWORD versi
   return TRUE;
 }
 
------
+
 /*
 Writes the game specifics to a file
 */
@@ -3640,7 +3640,7 @@ error:
   return FALSE;
 }
 
------
+
 // Process the droid initialisation file (dinit.bjo). Creates droids for
 // the scenario being loaded. This is *NEVER* called for a user save game
 //
@@ -3678,7 +3678,7 @@ BOOL loadSaveDroidInit(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 // Used for all droids
 BOOL loadSaveDroidInitV2(UBYTE* pFileData, const UDWORD filesize, const UDWORD quantity)
 {
@@ -3733,7 +3733,7 @@ BOOL loadSaveDroidInitV2(UBYTE* pFileData, const UDWORD filesize, const UDWORD q
   return TRUE;
 }
 
------
+
 DROID_TEMPLATE* FindDroidTemplate(STRING* name, const UDWORD player)
 {
   UDWORD id;
@@ -3785,10 +3785,10 @@ DROID_TEMPLATE* FindDroidTemplate(STRING* name, const UDWORD player)
   return NULL;
 }
 
------
+
 UDWORD RemapPlayerNumber(const UDWORD OldNumber) { return OldNumber; }
 
------
+
 /*This is *ALWAYS* called by a User Save Game */
 BOOL loadSaveDroid(UBYTE* pFileData, const UDWORD filesize, DROID** ppsCurrentDroidLists)
 {
@@ -3834,7 +3834,7 @@ BOOL loadSaveDroid(UBYTE* pFileData, const UDWORD filesize, DROID** ppsCurrentDr
   return TRUE;
 }
 
------
+
 DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
 {
   DROID_TEMPLATE sTemplate;
@@ -3931,7 +3931,7 @@ DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
   return psDroid;
 }
 
------
+
 DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, const UDWORD version)
 {
   DROID_TEMPLATE sTemplate;
@@ -4127,7 +4127,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, const UDWORD vers
   return psDroid;
 }
 
------
+
 //version 20 + after names change
 DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, const UDWORD version)
 {
@@ -4346,7 +4346,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, const UDWORD version)
   return psDroid;
 }
 
------
+
 BOOL loadDroidSetPointers(void)
 {
   DROID** ppsDroidLists[3];
@@ -4467,7 +4467,7 @@ BOOL loadDroidSetPointers(void)
   return TRUE;
 }
 
------
+
 /* code specific to version 11 of a save droid */
 BOOL loadSaveDroidV11(UBYTE* pFileData, const UDWORD filesize, const UDWORD numDroids, const UDWORD version,
                       DROID** ppsCurrentDroidLists)
@@ -4549,7 +4549,7 @@ BOOL loadSaveDroidV11(UBYTE* pFileData, const UDWORD filesize, const UDWORD numD
   return TRUE;
 }
 
------
+
 /* code specific all versions upto from 12 to 19*/
 BOOL loadSaveDroidV19(UBYTE* pFileData, const UDWORD filesize, const UDWORD numDroids, const UDWORD version,
                       DROID** ppsCurrentDroidLists)
@@ -4638,7 +4638,7 @@ BOOL loadSaveDroidV19(UBYTE* pFileData, const UDWORD filesize, const UDWORD numD
   return TRUE;
 }
 
------
+
 /* code for all versions after save name change v19*/
 BOOL loadSaveDroidV(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists)
 {
@@ -4727,7 +4727,7 @@ BOOL loadSaveDroidV(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD 
   return TRUE;
 }
 
------
+
 BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, const DROID* psCurr, const DROID_SAVE_TYPE saveType)
 {
   UDWORD i;
@@ -4966,7 +4966,7 @@ BOOL buildSaveDroidFromDroid(SAVE_DROID* psSaveDroid, const DROID* psCurr, const
   return TRUE;
 }
 
------
+
 /*
 Writes the linked list of droids for each player to a file
 */
@@ -5077,7 +5077,7 @@ error:
   return FALSE;
 }
 
------
+
 BOOL loadSaveStructure(UBYTE* pFileData, const UDWORD filesize)
 {
   /* Check the file type */
@@ -5122,7 +5122,7 @@ BOOL loadSaveStructure(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 /* code specific to version 7 of a save structure */
 BOOL loadSaveStructureV7(UBYTE* pFileData, const UDWORD filesize, const UDWORD numStructures)
 {
@@ -5304,7 +5304,7 @@ BOOL loadSaveStructureV7(UBYTE* pFileData, const UDWORD filesize, const UDWORD n
   return TRUE;
 }
 
------
+
 //return id of a research topic based on the name
 UDWORD getResearchIdFromName(STRING* pName)
 {
@@ -5318,7 +5318,7 @@ UDWORD getResearchIdFromName(STRING* pName)
   return UDWORD_MAX;
 }
 
------
+
 /* code for version upto 19of a save structure */
 BOOL loadSaveStructureV19(UBYTE* pFileData, const UDWORD filesize, const UDWORD numStructures, const UDWORD version)
 {
@@ -5677,7 +5677,7 @@ BOOL loadSaveStructureV19(UBYTE* pFileData, const UDWORD filesize, const UDWORD 
   return TRUE;
 }
 
------
+
 /* code for versions after version 20 of a save structure */
 BOOL loadSaveStructureV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numStructures, const UDWORD version)
 {
@@ -6022,7 +6022,7 @@ BOOL loadSaveStructureV(UBYTE* pFileData, const UDWORD filesize, const UDWORD nu
   return TRUE;
 }
 
------
+
 #ifdef ALLOWSAVE
 /*
 Writes the linked list of structure for each player to a file
@@ -6239,7 +6239,7 @@ error:
   return FALSE;
 }
 
------
+
 BOOL loadStructSetPointers(void)
 {
   FACTORY* psFactory;
@@ -6325,7 +6325,7 @@ BOOL loadStructSetPointers(void)
 
 #endif
 
------
+
 BOOL loadSaveFeature(UBYTE* pFileData, const UDWORD filesize)
 {
   /* Check the file type */
@@ -6365,7 +6365,7 @@ BOOL loadSaveFeature(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 #ifdef ALLOWOLDSAVEGAMES
 /* code specific to version 2 of a save feature */
 BOOL loadSaveFeatureV2(UBYTE *pFileData, UDWORD filesize, UDWORD numFeatures)
@@ -6464,7 +6464,7 @@ BOOL loadSaveFeatureV2(UBYTE *pFileData, UDWORD filesize, UDWORD numFeatures)
 }
 #endif //ALLOWOLDSAVEGAMES
 
------
+
 /* code for all version 8 - 14 save features */
 BOOL loadSaveFeatureV14(UBYTE* pFileData, const UDWORD filesize, const UDWORD numFeatures, const UDWORD version)
 {
@@ -6548,7 +6548,7 @@ BOOL loadSaveFeatureV14(UBYTE* pFileData, const UDWORD filesize, const UDWORD nu
   return TRUE;
 }
 
------
+
 /* code for all post version 7 save features */
 BOOL loadSaveFeatureV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numFeatures, const UDWORD version)
 {
@@ -6626,7 +6626,7 @@ BOOL loadSaveFeatureV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numF
   return TRUE;
 }
 
------
+
 /*
 Writes the linked list of features to a file
 */
@@ -6713,7 +6713,7 @@ error:
   return FALSE;
 }
 
------
+
 BOOL loadSaveTemplate(UBYTE* pFileData, const UDWORD filesize)
 {
   /* Check the file type */
@@ -6757,7 +6757,7 @@ BOOL loadSaveTemplate(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 /* code specific to version 7 of a save template */
 BOOL loadSaveTemplateV7(UBYTE* pFileData, const UDWORD filesize, const UDWORD numTemplates)
 {
@@ -6868,7 +6868,7 @@ error:
   return FALSE;
 }
 
------
+
 /* none specific version of a save template */
 BOOL loadSaveTemplateV14(UBYTE* pFileData, const UDWORD filesize, const UDWORD numTemplates)
 {
@@ -7011,7 +7011,7 @@ error:
   return FALSE;
 }
 
------
+
 /* none specific version of a save template */
 BOOL loadSaveTemplateV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numTemplates)
 {
@@ -7165,7 +7165,7 @@ error:
   return FALSE;
 }
 
------
+
 /*
 Writes the linked list of templates for each player to a file
 */
@@ -7273,7 +7273,7 @@ error:
   return FALSE;
 }
 
------
+
 
 // load up a terrain tile type map file
 BOOL loadTerrainTypeMap(UBYTE* pFileData, const UDWORD filesize)
@@ -7324,7 +7324,7 @@ BOOL loadTerrainTypeMap(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 // Write out the terrain type map
 static BOOL writeTerrainTypeMapFile(STRING* pFileName)
 {
@@ -7360,7 +7360,7 @@ static BOOL writeTerrainTypeMapFile(STRING* pFileName)
   return TRUE;
 }
 
------
+
 // load up component list file
 BOOL loadSaveCompList(UBYTE* pFileData, const UDWORD filesize)
 {
@@ -7401,7 +7401,7 @@ BOOL loadSaveCompList(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveCompListV9(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords, const UDWORD version)
 {
   if (sizeof(SAVE_COMPLIST_V6) * numRecords + COMPLIST_HEADER_SIZE > filesize)
@@ -7460,7 +7460,7 @@ BOOL loadSaveCompListV9(UBYTE* pFileData, const UDWORD filesize, const UDWORD nu
   return TRUE;
 }
 
------
+
 BOOL loadSaveCompListV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords, const UDWORD version)
 {
   version;
@@ -7506,7 +7506,7 @@ BOOL loadSaveCompListV(UBYTE* pFileData, const UDWORD filesize, const UDWORD num
   return TRUE;
 }
 
------
+
 // Write out the current state of the Comp lists per player
 static BOOL writeCompListFile(STRING* pFileName)
 {
@@ -7649,7 +7649,7 @@ static BOOL writeCompListFile(STRING* pFileName)
   return TRUE;
 }
 
------
+
 // load up structure type list file
 BOOL loadSaveStructTypeList(UBYTE* pFileData, const UDWORD filesize)
 {
@@ -7690,7 +7690,7 @@ BOOL loadSaveStructTypeList(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveStructTypeListV7(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords)
 {
   UDWORD statInc;
@@ -7741,7 +7741,7 @@ BOOL loadSaveStructTypeListV7(UBYTE* pFileData, const UDWORD filesize, const UDW
   return TRUE;
 }
 
------
+
 BOOL loadSaveStructTypeListV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords)
 {
   UDWORD statInc;
@@ -7792,7 +7792,7 @@ BOOL loadSaveStructTypeListV(UBYTE* pFileData, const UDWORD filesize, const UDWO
   return TRUE;
 }
 
------
+
 // Write out the current state of the Struct Type List per player
 static BOOL writeStructTypeListFile(STRING* pFileName)
 {
@@ -7837,7 +7837,7 @@ static BOOL writeStructTypeListFile(STRING* pFileName)
   return TRUE;
 }
 
------
+
 // load up saved research file
 BOOL loadSaveResearch(UBYTE* pFileData, const UDWORD filesize)
 {
@@ -7878,7 +7878,7 @@ BOOL loadSaveResearch(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveResearchV8(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords)
 {
   UDWORD statInc;
@@ -7945,7 +7945,7 @@ BOOL loadSaveResearchV8(UBYTE* pFileData, const UDWORD filesize, const UDWORD nu
   return TRUE;
 }
 
------
+
 BOOL loadSaveResearchV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numRecords)
 {
   UDWORD statInc;
@@ -8001,7 +8001,7 @@ BOOL loadSaveResearchV(UBYTE* pFileData, const UDWORD filesize, const UDWORD num
   return TRUE;
 }
 
------
+
 // Write out the current state of the Research per player
 static BOOL writeResearchFile(STRING* pFileName)
 {
@@ -8048,7 +8048,7 @@ static BOOL writeResearchFile(STRING* pFileName)
   return TRUE;
 }
 
------
+
 //#ifdef NEW_SAVE //V11 Save
 // load up saved message file
 BOOL loadSaveMessage(UBYTE* pFileData, const UDWORD filesize, const SWORD levelType)
@@ -8071,7 +8071,7 @@ BOOL loadSaveMessage(UBYTE* pFileData, const UDWORD filesize, const SWORD levelT
   return TRUE;
 }
 
------
+
 BOOL loadSaveMessageV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numMessages, const UDWORD version,
                       const SWORD levelType)
 {
@@ -8165,7 +8165,7 @@ BOOL loadSaveMessageV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numM
   return TRUE;
 }
 
------
+
 // Write out the current messages per player
 static BOOL writeMessageFile(STRING* pFileName)
 {
@@ -8258,7 +8258,7 @@ static BOOL writeMessageFile(STRING* pFileName)
 
 //#endif
 
------
+
 #ifdef SAVE_PROXIMITY_STUFF//V14 Save this is not done because all messages are rebuilt
 // load up saved proximity file
 BOOL loadSaveProximity(UBYTE *pFileData, UDWORD filesize)
@@ -8285,7 +8285,7 @@ BOOL loadSaveProximity(UBYTE *pFileData, UDWORD filesize)
 	return TRUE;
 }
 
------
+
 BOOL loadSaveProximityV(UBYTE *pFileData, UDWORD filesize, UDWORD numProximitys, UDWORD version)
 {
 	SAVE_PROXIMITY	*psSaveProximity;
@@ -8325,7 +8325,7 @@ BOOL loadSaveProximityV(UBYTE *pFileData, UDWORD filesize, UDWORD numProximitys,
 
 	return TRUE;
 }
------
+
 // Write out the current proximitys per player
 static BOOL writeProximityFile(STRING *pFileName)
 {
@@ -8403,7 +8403,7 @@ static BOOL writeProximityFile(STRING *pFileName)
 }
 #endif
 
------
+
 //#ifdef NEW_SAVE //V11 Save
 // load up saved flag file
 BOOL loadSaveFlag(UBYTE* pFileData, const UDWORD filesize)
@@ -8426,7 +8426,7 @@ BOOL loadSaveFlag(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveFlagV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numflags, const UDWORD version)
 {
   FLAG_POSITION* psflag;
@@ -8530,7 +8530,7 @@ BOOL loadSaveFlagV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numflag
   return TRUE;
 }
 
------
+
 // Write out the current flags per player
 static BOOL writeFlagFile(STRING* pFileName)
 {
@@ -8674,7 +8674,7 @@ static BOOL writeFlagFile(STRING* pFileName)
 
 //#endif
 
------
+
 //#ifdef PRODUCTION
 BOOL loadSaveProduction(UBYTE* pFileData, const UDWORD filesize)
 {
@@ -8696,16 +8696,13 @@ BOOL loadSaveProduction(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveProductionV(UBYTE* pFileData, const UDWORD filesize, const UDWORD version)
 {
-  version;//unreferenced
-
   //check file
   if (sizeof(SAVE_PRODUCTION) * NUM_FACTORY_TYPES * MAX_FACTORY * MAX_PROD_RUN + PRODUCTION_HEADER_SIZE > filesize)
   {
     Fatal("loadSaveProduction: unexpected end of file");
-    return FALSE;
   }
 
   //save each production run
@@ -8731,7 +8728,7 @@ BOOL loadSaveProductionV(UBYTE* pFileData, const UDWORD filesize, const UDWORD v
   return TRUE;
 }
 
------
+
 // Write out the current production figures for factories
 static BOOL writeProductionFile(STRING* pFileName)
 {
@@ -8783,7 +8780,7 @@ static BOOL writeProductionFile(STRING* pFileName)
 
 //#endif
 
------
+
 BOOL loadSaveStructLimits(UBYTE* pFileData, const UDWORD filesize)
 {
 #ifdef ALLOWSAVE
@@ -8820,7 +8817,7 @@ BOOL loadSaveStructLimits(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 #ifdef ALLOWSAVE	  // !?**@?!
 /* code specific to version 2 of saveStructLimits */
 BOOL loadSaveStructLimitsV19(UBYTE* pFileData, const UDWORD filesize, const UDWORD numLimits)
@@ -8877,7 +8874,7 @@ BOOL loadSaveStructLimitsV19(UBYTE* pFileData, const UDWORD filesize, const UDWO
   return TRUE;
 }
 
------
+
 BOOL loadSaveStructLimitsV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numLimits)
 {
   UDWORD statInc;
@@ -8932,7 +8929,7 @@ BOOL loadSaveStructLimitsV(UBYTE* pFileData, const UDWORD filesize, const UDWORD
   return TRUE;
 }
 
------
+
 /*
 Writes the list of structure limits to a file
 */
@@ -9032,7 +9029,7 @@ BOOL loadSaveCommandLists(UBYTE* pFileData, const UDWORD filesize)
   return TRUE;
 }
 
------
+
 BOOL loadSaveCommandListsV(UBYTE* pFileData, const UDWORD filesize, const UDWORD numDroids)
 {
   if (sizeof(SAVE_COMMAND) * numDroids + COMMAND_HEADER_SIZE > filesize)
@@ -9055,7 +9052,7 @@ BOOL loadSaveCommandListsV(UBYTE* pFileData, const UDWORD filesize, const UDWORD
   return TRUE;
 }
 
------
+
 /*
 Writes the command lists to a file
 */
@@ -9142,7 +9139,7 @@ error:
   return FALSE;
 }
 
------
+
 // write the event state to a file on disk
 static BOOL writeScriptState(STRING* pFileName)
 {
@@ -9160,7 +9157,7 @@ static BOOL writeScriptState(STRING* pFileName)
 
 #endif
 
------
+
 // load the script state given a .gam name
 BOOL loadScriptState(STRING* pFileName)
 {
@@ -9187,7 +9184,7 @@ BOOL loadScriptState(STRING* pFileName)
   return TRUE;
 }
 
------
+
 /* set the global scroll values to use for the save game */
 void setMapScroll()
 {
@@ -9217,7 +9214,7 @@ void setMapScroll()
   }
 }
 
------
+
 BOOL getSaveObjectName(STRING* pName)
 {
 #ifdef RESOURCE_NAMES
@@ -9247,11 +9244,11 @@ BOOL getSaveObjectName(STRING* pName)
   return TRUE;
 }
 
------
+
 /*returns the current type of save game being loaded*/
 UDWORD getSaveGameType(void) { return gameType; }
 
------
+
 SDWORD getCompFromNamePreV7(UDWORD compType, STRING* pName)
 {
 #ifndef RESOURCE_NAMES
@@ -9340,7 +9337,7 @@ SDWORD getCompFromNamePreV7(UDWORD compType, STRING* pName)
 #endif
 }
 
------
+
 SDWORD getStatFromNamePreV7(const BOOL isFeature, STRING* pName)
 {
 #ifndef RESOURCE_NAMES
@@ -9391,7 +9388,7 @@ SDWORD getStatFromNamePreV7(const BOOL isFeature, STRING* pName)
 #endif
 }
 
------
+
 //copies a Stat name into a destination string for a given stat type and index
 static BOOL getNameFromComp(const UDWORD compType, STRING* pDest, const UDWORD compIndex)
 {
@@ -9437,7 +9434,7 @@ static BOOL getNameFromComp(const UDWORD compType, STRING* pDest, const UDWORD c
   return TRUE;
 }
 
------
+
 // END
 
 // draws the structures onto a completed map preview sprite.
