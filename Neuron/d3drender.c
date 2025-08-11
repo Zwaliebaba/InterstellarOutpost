@@ -17,10 +17,7 @@
 #define	MAX_STR					128
 
 #define MAXD3DDRIVERS			10
-#define	MAXDISPLAYMODES			50
 #define	MAXTEXTUREFORMATS		50
-
-#define	TEXEL_OFFSET_256		(1.0f/512.0f)
 
 /* Macros */
 

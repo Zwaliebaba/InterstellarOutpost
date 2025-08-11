@@ -6,7 +6,6 @@
 
 #define WIDTH_D3D		pie_GetVideoBufferWidth()
 #define HEIGHT_D3D		pie_GetVideoBufferHeight()
-#define DEPTH_D3D		16
 #define SIZE_D3D		(WIDTH_D3D * HEIGHT_D3D)
 
 // whole file is not needed when using PSX data
@@ -14,7 +13,6 @@
 
 static SCREEN_MODE g_ScreenMode;
 static D3DINFO g_sD3Dinfo;
-static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 
 iBool _mode_D3D(void)
 {
@@ -82,20 +80,6 @@ void _renderBegin_D3D(void)
 }
 
 void _renderEnd_D3D(void) { EndSceneD3D(); }
-
-void SetD3DFlags(const uint32 type, int* iFlags)
-{
-  *iFlags = 0;
-
-  if (type & PIE_ALPHA)
-    *iFlags |= D3D_TRI_ALPHABLEND;
-
-  if (type & PIE_COLOURKEYED)
-    *iFlags |= D3D_TRI_COLOURKEY;
-
-  if (type & PIE_NO_CULL)
-    *iFlags |= D3D_TRI_NOCULL;
-}
 
 void _palette_D3D(const int i, const int r, const int g, const int b)
 {
@@ -172,14 +156,6 @@ void _dummyFunc8_D3D(const iVertex* i, const iTexture* j, const uint32 k)
   i;
   j;
   k;
-}
-
-void _dummyFunc9_D3D(const int i, const int j, const int k, const unsigned int l)
-{
-  i;
-  j;
-  k;
-  l;
 }
 
 void SetTransFilter_D3D(UDWORD filter, UDWORD tablenumber) {}

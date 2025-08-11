@@ -18,8 +18,6 @@
 
 #define	MAX_SAME_SAMPLES		2
 
-#define	AUDIO_QUEUE_SIZE		30
-
 #define	LOWERED_VOL				AUDIO_VOL_MAX/4
 
 /* structs */

@@ -54,6 +54,8 @@
 #define MAX_SAVE_NAME_SIZE_V19	40
 #define MAX_SAVE_NAME_SIZE	60
 
+#define FIXME_CAST_ASSIGN(TYPE, lval, rval) memcpy(&lval, &rval, MIN(sizeof(lval), sizeof(rval)))
+
 #if (MAX_NAME_SIZE > MAX_SAVE_NAME_SIZE)
 #error warning the current MAX_NAME_SIZE is to big for the save game
 #endif

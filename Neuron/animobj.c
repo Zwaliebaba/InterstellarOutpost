@@ -3,8 +3,6 @@
 #include "gtime.h"
 #include "hashtabl.h"
 
-/* allocation sizes for anim object table */
-
 #define	ANIM_OBJ_INIT		100
 #define	ANIM_OBJ_EXT		20
 
@@ -16,8 +14,6 @@
 #define	ANIM_HASH_TABLE_SIZE	499
 
 /* Allocation sizes for the anim heap */
-#define ANIM_INIT				10
-#define ANIM_EXT				5
 
 /* global variables */
 

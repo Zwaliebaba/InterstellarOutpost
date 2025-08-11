@@ -1136,18 +1136,6 @@ static iIMDShape* _imd_load_level(const char** ppFileData, UBYTE* FileDataEnd, c
   return s;
 }
 
-BOOL iV_setImagePath(const char* path)
-{
-  strcpy(imagePath, path);
-  int i = strlen(imagePath);
-  if (imagePath[i] != '\\')
-  {
-    imagePath[i] = '\\';
-    imagePath[i + 1] = 0;
-  }
-  return TRUE;
-}
-
 static char* _imd_get_path(const char* filename, char* path)
 {
   int i;

@@ -73,8 +73,6 @@ extern void resShutDown(void);
 // set the base resource directory
 extern void resSetBaseDir(const STRING* pResDir);
 
-/* Parse the res file */
-struct _block_heap;
 extern BOOL resLoad(STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize);
 
 /* Release all the resources currently loaded and the resource load functions */

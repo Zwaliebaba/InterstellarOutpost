@@ -11,11 +11,3 @@
 #define INITIALISE_BYTE		(0xcd)
 #define FREE_BYTE			    (0xdd)
 
-// memory block header for the treap code
-typedef struct _mem_node
-{
-  TREAP_NODE_BASE;		// The treap data to store the node
-  TREAP_NODE_DEBUG;		// The debug info for the node (file, line).
-  UDWORD size;		// The memory block size
-} MEM_NODE;
-

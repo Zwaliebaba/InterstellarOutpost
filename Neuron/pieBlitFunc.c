@@ -195,10 +195,6 @@ void pie_DrawImageFileID(const IMAGEFILE* ImageFile, const UWORD ID, int x, int 
 BOOL bAddSprites = FALSE;
 UDWORD addSpriteLevel;
 
-void pie_SetAdditiveSprites(const BOOL val) { bAddSprites = val; }
-
-void pie_SetAdditiveSpriteLevel(const UDWORD val) { addSpriteLevel = val; }
-
 BOOL pie_GetAdditiveSprites(void) { return (bAddSprites); }
 
 void pie_ImageFileID(const IMAGEFILE* ImageFile, const UWORD ID, int x, int y)
@@ -415,28 +411,6 @@ void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, const UDWORD Modulus, const 
   pie_DrawImage(&pieImage, &dest, &rendStyle);
 }
 
-void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, const UDWORD Modulus, const int x, const int y, int angle)
-{
-  PIEIMAGE pieImage;
-  PIERECT dest;
-
-  pie_SetBilinear(TRUE);
-  pie_SetRendMode(REND_GOURAUD_TEX);
-  pie_SetColour(COLOURINTENSITY);
-  pie_SetColourKeyedBlack(TRUE);
-  //special case function because texture is held outside of texture list
-  pieImage.texPage = RADAR_TEXPAGE_D3D;
-  pieImage.tu = 0;
-  pieImage.tv = 0;
-  pieImage.tw = dtm_GetRadarTexImageSize();
-  pieImage.th = dtm_GetRadarTexImageSize();
-  dest.x = x;
-  dest.y = y;
-  dest.w = 128;
-  dest.h = 128;
-  pie_DrawImage(&pieImage, &dest, &rendStyle);
-}
-
 /*	Converts an 8 bit raw (palettised) source image to
 	a 16 bit argb destination image 
 */
@@ -633,17 +607,6 @@ void pie_LoadBackDrop(const SCREENTYPE screenType, const BOOL b3DFX)
     bufferTo16Bit(tempBmp, backDropBmp, b3DFX);		// convert
 
   screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
-}
-
-void pie_D3DSetupRenderForFlip(const SDWORD surfaceOffsetX, const SDWORD surfaceOffsetY, UWORD* pSrcData, const SDWORD srcWidth,
-                               const SDWORD srcHeight, const SDWORD srcStride)
-{
-  gSurfaceOffsetX = surfaceOffsetX;
-  gSurfaceOffsetY = surfaceOffsetY;
-  pgSrcData = pSrcData;
-  gSrcWidth = srcWidth;
-  gSrcHeight = srcHeight;
-  gSrcStride = srcStride;
 }
 
 void pie_D3DRenderForFlip(void)

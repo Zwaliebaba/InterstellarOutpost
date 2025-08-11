@@ -35,17 +35,10 @@ extern BOOL pie_InitRadar(void);
 extern BOOL pie_ShutdownRadar(void);
 extern void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID);
 extern void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y);
-extern void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int angle);
 
 extern void pie_UploadDisplayBuffer(UBYTE* DisplayBuffer);
-extern void pie_DownloadDisplayBuffer(UBYTE* DisplayBuffer);
-extern void pie_ScaleBitmapRGB(UBYTE* DisplayBuffer, int Width, int Height, int ScaleR, int ScaleG, int ScaleB);
 
-extern void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth,
-                                      SDWORD srcHeight, SDWORD srcStride);
 extern void pie_D3DRenderForFlip(void);
-extern void pie_SetAdditiveSprites(BOOL val);
-extern void pie_SetAdditiveSpriteLevel(UDWORD val);
 
 typedef enum _screenType
 {

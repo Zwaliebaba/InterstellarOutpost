@@ -4,8 +4,6 @@
 #include "d3d.h"
 #include "pieState.h"
 
-#define RAMP_SIZE_D3D		64
-
 #define D3D_TRI_COLOURKEY	0x0001
 #define D3D_TRI_NOCULL		0x0002
 #define D3D_TRI_ALPHABLEND	0x0004
