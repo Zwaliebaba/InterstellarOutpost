@@ -1398,25 +1398,10 @@ BOOL structureDamage(STRUCTURE* psStructure, UDWORD damage, const UDWORD weaponC
     {
       DBP1("        DESTROYED\n");
       return destroyStruct(psStructure);
-      //			return TRUE;
     }
     else
       psStructure->body -= 1;
-
-    //		DBP1("armour: %d\n", armourDamage));
   }
-
-  /* Actually reduce the Structure's armour */
-#if 0
-	if (armourDamage >= psStructure->armour)
-	{
-		psStructure->armour = 0;
-	}
-	else
-	{
-		psStructure->armour -= armourDamage;
-	}
-#endif
 
   DBP1("        body left: %d armour left: %d\n", psStructure->body, psStructure->armour);
 
@@ -4309,52 +4294,15 @@ void aiUpdateStructure(STRUCTURE* psStructure)
                             psStructure->y);
                     }*/
 
-#ifdef _WIN32
           if (bMultiPlayer)
             sendHappyVtol(psDroid);
-#endif
           //clear the rearm pad
           psDroid->action = DACTION_NONE;
           bFinishAction = TRUE;
           psReArmPad->psObj = NULL;
         }
         /* check whether rearm finished */
-#if 0
-				if ( !bFinishAction &&
-					 ((ONEINFIVE) AND (psStructure->visible[selectedPlayer])) )
-				{
-					/* add plasma repair effect whilst being repaired */
-					iVecEffect.x = psDroid->x;
-					iVecEffect.y = psDroid->z;
-					iVecEffect.z = psDroid->y;
-					effectSetSize(100);
-					addEffect( &iVecEffect,EFFECT_EXPLOSION,EXPLOSION_TYPE_SPECIFIED_SOLID,
-								TRUE,getImdFromIndex(MI_PLASMA),0 );
-				}
-#endif
       }
-      ////check for full vtol droid being assigned
-      //else if (!vtolEmpty(psDroid))
-      //check for fully armed and repaired vtol droid being assigned
-      /*			else if (vtolHappy(psDroid))
-            {
-              // release droid from structure
-              psReArmPad->psObj = NULL;
-            }*/
-      /*else if (psDroid->action == DACTION_NONE)
-      {
-        // release droid from structure
-        psReArmPad->psObj = NULL;
-        // halt droid if no order set else assume was waiting for rearm 
-        if ( psDroid->order == DORDER_NONE )
-        {
-          actionDroid(psDroid, DACTION_NONE );
-        }
-        else
-        {
-          actionDroidObj(psDroid, DACTION_MOVETOREARM, (BASE_OBJECT *)psStructure);
-        }
-      }*/
     }
   }
 }

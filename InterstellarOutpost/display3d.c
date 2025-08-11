@@ -4538,51 +4538,6 @@ SDWORD	zone;
       }
     }
   }
-  /*
-  else if(TILE_IN_SENSORRANGE(psTile))
-  {
-    if(tileScreenInfo[i+0][j+0].light.byte.g < 128) 
-    {
-      tileScreenInfo[i+0][j+0].light.byte.g *= 2;
-    }
-    else
-    {
-      tileScreenInfo[i+0][j+0].light.byte.g =255;
-    }
-
-    if(tileScreenInfo[i+0][j+1].light.byte.g < 128) 
-    {
-      tileScreenInfo[i+0][j+1].light.byte.g *= 2;
-    }
-    else
-    {
-      tileScreenInfo[i+0][j+1].light.byte.g =255;
-    }
-
-    if(tileScreenInfo[i+1][j+1].light.byte.g < 128) 
-    {
-      tileScreenInfo[i+1][j+1].light.byte.g *= 2;
-    }
-    else
-    {
-      tileScreenInfo[i+1][j+1].light.byte.g =255;
-    }
-    if(tileScreenInfo[i+1][j+0].light.byte.g < 128) 
-    {
-      tileScreenInfo[i+1][j+0].light.byte.g *= 2;
-    }
-    else
-    {
-      tileScreenInfo[i+1][j+0].light.byte.g =255;
-    }
-
-  }
-  */
-  /* Get the right texture page */
-#if 0
-	/* Software is just an address */
-	texturePage.bmp = tilesRAW[tileNumber & TILE_NUMMASK];
-#endif
   /* 3dfx is pre stored and indexed */
   pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
 

@@ -1432,10 +1432,6 @@ BOOL stageThreeShutDown(void)
 
   if (bMultiPlayer)
     multiGameShutdown();
-  //#if 0
-  //	environShutDown();
-  //#endif
-  //	avCloseSystem();
 
   cmdDroidMultiExpBoost(FALSE);
 
@@ -1450,18 +1446,10 @@ BOOL stageThreeShutDown(void)
   if (!missionShutDown())
     return FALSE;
 
-  /*
-		When this line wasn't at this point. The PSX version always failed on the next script after the tutorial ... unexplained why?
-	*/
-  //	bInTutorial=FALSE;
   scrExternReset();
 
   //reset the run data so that doesn't need to be initialised in the scripts
   initRunData();
-
-  // Remove any remaining enemy objects.
-  // Now done in mission state loop.
-  //	missionDestroyObjects();	
 
   resetVTOLLandingPos();
 

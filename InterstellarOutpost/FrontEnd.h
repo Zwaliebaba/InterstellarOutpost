@@ -86,11 +86,6 @@ BOOL runGameOptions2Menu(VOID);
 extern BOOL GetInFastPlay(void);
 
 BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
-#ifdef PSX
-BOOL addCentreScreen(UDWORD FormID,UDWORD x,UDWORD y);
-void processToggleOptions(UDWORD id);
-void processCentreScreen(UDWORD id);
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines.
@@ -98,17 +93,10 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_BACKDROP		20000
 
 #define FRONTEND_TOPFORM		20001
-#ifdef _WIN32
 #define FRONTEND_TOPFORMX		80
 #define FRONTEND_TOPFORMY		10
 #define FRONTEND_TOPFORMW		480
 #define FRONTEND_TOPFORMH		150
-#else
-#define FRONTEND_TOPFORMX		80
-#define FRONTEND_TOPFORMY		(10+20)
-#define FRONTEND_TOPFORMW		480
-#define FRONTEND_TOPFORMH		(150-8-6)
-#endif
 
 #define FRONTEND_TOPFORM_WIDEX	28
 #define FRONTEND_TOPFORM_WIDEY	10

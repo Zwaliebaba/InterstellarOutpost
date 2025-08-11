@@ -498,9 +498,6 @@ void actionAddVtolAttackRun(DROID* psDroid)
   FRACT_D fA;
   SDWORD iVNx, iVNy, iA, iX, iY;
   BASE_OBJECT* psTarget;
-#if 0
-  SDWORD		iVx, iVy;
-#endif
 
   if (psDroid->psActionTarget != NULL)
     psTarget = psDroid->psActionTarget;
@@ -516,20 +513,6 @@ void actionAddVtolAttackRun(DROID* psDroid)
   /* get magnitude of normal vector */
   fA = trigIntSqrt(iVNx * iVNx + iVNy * iVNy);
   iA = MAKEINT(fA);
-
-#if 0
-  /* get left perpendicular to normal vector:
-   * swap normal vector elements and negate y:
-   * scale to attack ellipse width
-   */
-  iVx = iVNy * VTOL_ATTACK_WIDTH / iA;
-  iVy = -iVNx * VTOL_ATTACK_WIDTH / iA;
-
-  /* add waypoint left perpendicular to target*/
-  iX = psTarget->x + iVx;
-  iY = psTarget->y + iVy;
-  //	orderAddWayPoint( psDroid, iX, iY );
-#endif
 
   /* add waypoint behind target attack length away*/
   iX = psTarget->x + iVNx * VTOL_ATTACK_LENGTH / iA;

@@ -43,18 +43,6 @@ void SetBSPObjectRot(SDWORD Yaw, SDWORD Pitch);
 
 #define	DROID_EMP_SPREAD	(20 - rand()%40)
 
-#ifdef PSX
-#define NO_VTOL_TURRETS 	// don't draw turret if it's not a VTOL because they look crap.
-
-static PIE PieParams;
-static SDWORD ShadowSizeX=0;
-static SDWORD ShadowSizeZ=0;
-static BOOL bDrawShadow=TRUE;
-static BOOL bInButton;
-static BOOL ComponentTransparent;
-static UWORD ComponentTransMode;
-#endif
-
 UDWORD droidScale = 100;
 void displayComponentTemplate(DROID_TEMPLATE* psTemplate);
 //void displayComponentObject(BASE_OBJECT *psObj);
@@ -345,23 +333,9 @@ void displayIMDButton(iIMDShape* IMDShape, const iVector* Rotation, const iVecto
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
-#ifdef PSX
-	
-	psxUseMatrix();
-
-
-
-#endif
-
-#ifdef _WIN32
   pie_SetFogStatus(FALSE);
   pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
                   0); // ajl changed 0 to selectedPlayer
-#else
-	if(IMDShape) {
-		DrawPie(IMDShape,NULL);
-	}
-#endif
   unsetMatrix();
 }
 
@@ -378,11 +352,7 @@ void displayStructureButton(STRUCTURE* psStructure, const iVector* Rotation, iVe
   if (psStructure->pStructureType->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND getStructureHeight(psStructure) >
     TOWER_HEIGHT)
   {
-#ifdef _WIN32
     Position->y -= 20;
-#else
-        Position->y += 20;	// Not sure why but need to negate it on PSX.
-#endif
   }
 
 #ifdef _WIN32
@@ -390,9 +360,6 @@ void displayStructureButton(STRUCTURE* psStructure, const iVector* Rotation, iVe
 #endif
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
-#ifdef PSX
-	psxUseMatrix();
-#endif
 
   /* Draw the building's base first */
   baseImd = psStructure->pStructureType->pBaseIMD;
@@ -608,9 +575,6 @@ void displayComponentButton(BASE_STATS* Stat, const iVector* Rotation, const iVe
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
-#ifdef PSX
-	psxUseMatrix();
-#endif
 
   compID = StatIsComponent(Stat);
   if (compID > 0)
@@ -677,15 +641,6 @@ void displayResearchButton(BASE_STATS* Stat, const iVector* Rotation, const iVec
   {
     setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
     scaleMatrix(scale);
-#ifdef PSX
-		psxUseMatrix();
-
-		PieParams.Flags = 0;
-		if(ComponentTransparent) {
-			PieParams.Flags |= PIE_TRANSPARENT;
-			PieParams.TransMode = ComponentTransMode;
-		}
-#endif
 
     if (MountIMD)
     {
@@ -724,9 +679,6 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, const iVector* R
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
-#ifdef PSX
-	psxUseMatrix();
-#endif
 
   // Decide how to sort it.
 
@@ -759,9 +711,6 @@ void displayComponentButtonObject(DROID* psDroid, const iVector* Rotation, const
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
-#ifdef PSX
-	psxUseMatrix();
-#endif
 
   // Decide how to sort it.
   difference = Rotation->y % 360;

@@ -269,17 +269,6 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
 
 BOOL addConsoleMessage(STRING* messageText, CONSOLE_TEXT_JUSTIFICATION jusType)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _addConsoleMessage(messageText,jusType);
-		SetSpAltNormal();
-		return ret;
-	}
-#endif
   return _addConsoleMessage(messageText, jusType);
 }
 
@@ -598,10 +587,6 @@ void setDefaultConsoleJust(const CONSOLE_TEXT_JUSTIFICATION defJ)
 /* Allows positioning of the console on screen */
 void setConsoleSizePos(const UDWORD x, UDWORD y, const UDWORD width)
 {
-#ifdef PSX
-	y += 32;
-#endif
-
   mainConsole.topX = x;
   mainConsole.topY = y;
   mainConsole.width = width;

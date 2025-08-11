@@ -4100,15 +4100,6 @@ void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iM
       psDroid->iAudioID = iAudioID;
   }
 
-#if 0
-if ( oldStatus != newStatus )
-{
-	char	szOldStatus[100], szNewStatus[100];
-	moveGetStatusStr( oldStatus, szOldStatus );
-	moveGetStatusStr( newStatus, szNewStatus );
-	DebugTrace( ("oldStatus = %s newStatus = %s\n", szOldStatus, szNewStatus) );
-}
-#endif
 }
 #endif
 
