@@ -3,14 +3,14 @@
 #ifndef _wrappers_h
 #define _wrappers_h
 
-typedef enum
+using TITLECODE = enum
 {
   TITLECODE_CONTINUE,
   TITLECODE_STARTGAME,
   TITLECODE_QUITGAME,
   TITLECODE_SHOWINTRO,
   TITLECODE_SAVEGAMELOAD,
-} TITLECODE;
+};
 
 //used to set the scriptWinLoseVideo variable
 #define PLAY_NONE   0
@@ -37,7 +37,7 @@ extern void setPlayerHasWon(BOOL val);
 extern void setScriptWinLoseVideo(UBYTE val);
 extern UBYTE getScriptWinLoseVideo(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 // PC version calls the loading bar code directly.
 //#define LOADBARCALLBACK() loadingScreenCallback()
 #define LOADBARCALLBACK() 

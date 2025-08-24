@@ -1,7 +1,15 @@
-#pragma once
+/*
+ * WidgBase.h
+ *
+ * Definitions for the basic widget types.
+ */
+#ifndef _widgbase_h
+#define _widgbase_h
+
+struct WIDGET;
 
 /* The different base types of widget */
-typedef enum _widget_type
+using WIDGET_TYPE = enum _widget_type
 {
   WIDG_FORM,
   WIDG_LABEL,
@@ -9,7 +17,7 @@ typedef enum _widget_type
   WIDG_EDITBOX,
   WIDG_BARGRAPH,
   WIDG_SLIDER,
-} WIDGET_TYPE;
+};
 
 /* Button colours */
 #define WBUTC_TEXT		0			// Colour for button text
@@ -19,14 +27,13 @@ typedef enum _widget_type
 #define	WBUTC_HILITE	4			// Hilite colour
 
 /* The display function prototype */
-struct _widget;
-typedef void (*WIDGET_DISPLAY)(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+using WIDGET_DISPLAY = void(*)(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The optional user callback function */
 struct W_CONTEXT;
-typedef void (*WIDGET_CALLBACK)(struct _widget* psWidget, struct W_CONTEXT* psContext);
+using WIDGET_CALLBACK = void(*)(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
-typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
+using WIDGET_AUDIOCALLBACK = void(*)(int AudioID);
 
 /* The common widget data */
 #define WIDGET_BASE \
@@ -42,20 +49,22 @@ typedef void (*WIDGET_AUDIOCALLBACK)(int AudioID);
 	void			*pUserData;		/* Pointer to a user data block (if any) */\
 	UDWORD			UserData;		/* User data (if any) */\
 	\
-	struct _widget	*psNext			/* Pointer to the next widget in the screen list */
+	WIDGET	*psNext			/* Pointer to the next widget in the screen list */
 
 /* The base widget data type */
-typedef struct _widget
+struct WIDGET
 {
   /* The common widget data */
   WIDGET_BASE;
-} WIDGET;
+};
 
 /* The screen structure which stores all info for a widget screen */
-typedef struct W_SCREEN
+using W_SCREEN = struct _w_screen
 {
   WIDGET* psForm;			// The root form of the screen
   WIDGET* psFocus;			// The widget that has keyboard focus
   //	PROP_FONT	*psTipFont;			// The font for tool tips
   int TipFontID;			// ID of the IVIS font to use for tool tips.
-} W_SCREEN;
+};
+
+#endif

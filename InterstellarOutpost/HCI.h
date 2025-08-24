@@ -7,7 +7,12 @@
 #define _hci_h
 
 #include "Message.h"
-#include "WidgBase.h"
+#include "widget.h"
+#ifdef WIN32
+#include "cdspan.h"
+#include "PieClip.h"
+#endif
+//#include "IntImage.h"
 
 // store the objects that are being used for the object bar
 #define			MAX_OBJECTS		15//10 we need at least 15 for the 3 different types of factory
@@ -15,12 +20,12 @@
 #define	BASE_COORDS_X	(640)
 #define	BASE_COORDS_Y	(480)
 
-#ifdef _WIN32
+#ifdef WIN32
 #define	BASE_COORDS_X	(640)
 #define	BASE_COORDS_Y	(480)
-#define E_W (DISP_WIDTH - BASE_COORDS_X)
+#define E_W (DISP_WIDTH() - BASE_COORDS_X)
 #define E_H (DISP_HEIGHT - BASE_COORDS_Y)
-#define	D_W	((DISP_WIDTH - BASE_COORDS_X)/2)
+#define	D_W	((DISP_WIDTH() - BASE_COORDS_X)/2)
 #define	D_H ((DISP_HEIGHT - BASE_COORDS_Y)/2)
 #else
 #define	D_W (0)
@@ -186,7 +191,7 @@
 
 #define OBJ_BUTWIDTH		60		// Button width.
 #define OBJ_BUTHEIGHT		46		// Button height.
-#ifdef _WIN32
+#ifdef WIN32
 #define OBJ_TEXTX			2
 #else
 #define OBJ_TEXTX			4
@@ -199,7 +204,7 @@
 #define STAT_SLD_OX	(0)			// Stat window slider offset.
 #define STAT_SLD_OY	(0)
 #define STAT_SLDSTOPS		10	// Slider number of stops.
-#ifdef _WIN32
+#ifdef WIN32
 #define STAT_PROGBARX			3
 #define STAT_PROGBARY			36
 #define STAT_PROGBARWIDTH		(OBJ_BUTWIDTH-8)
@@ -239,11 +244,13 @@
 #define	MAXCOMPONENT	40
 #define	MAXEXTRASYS		40
 
-typedef enum
+using INTMODE = enum
 {
   INT_NORMAL,		// Standard mode (just the reticule)
+#ifdef WIN32
   INT_OPTION,		// Option screen
   INT_EDIT,		// Edit mode
+#endif
   INT_EDITSTAT,	// Stat screen up for placing objects
   INT_OBJECT,		// Object screen
   INT_STAT,		// Object screen with stat screen
@@ -252,14 +259,23 @@ typedef enum
   INT_INTELMAP,	// Intelligence Map
   INT_ORDER,
   INT_INGAMEOP,	// in game options.
+  //INT_TUTORIAL,	// Tutorial mode - message display
   INT_TRANSPORTER, //Loading/unloading a Transporter
   INT_MISSIONRES,	// Results of a mission display.
   INT_MULTIMENU,	// multiplayer only, player stats etc...
+  INT_CDCHANGE,		// CD Change message box 
 
   INT_MAXMODE,   //leave as last so we can start the objMode at this value
-} INTMODE;
+};
 
+//NOT ANYMORE! 10/08/98 AB
+//#ifdef WIN32
+//#define INCLUDE_PRODSLIDER	// Include quantity slider in manufacture window.
+//#endif
+
+//#ifdef WIN32
 #define INCLUDE_FACTORYLISTS
+//#endif
 
 extern INTMODE intMode;
 
@@ -302,14 +318,14 @@ extern UDWORD outlineColour3D;
 extern iSurface* pIntelMapSurface;
 /*Message View Buffer width and height - MAXIMUM Sizes! - only need to be 
 as big as Pie View in Research Msg now*/
-#define	MSG_BUFFER_WIDTH		INTMAP_PIEWIDTH//DISP_WIDTH//640
+#define	MSG_BUFFER_WIDTH		INTMAP_PIEWIDTH//DISP_WIDTH()//640
 #define	MSG_BUFFER_HEIGHT		INTMAP_PIEHEIGHT//DISP_HEIGHT//480
 
 /* pointer to hold the imd to use for a new template in the design screen */
 extern iIMDShape* pNewDesignIMD;
 
-#ifdef _WIN32
-extern UBYTE* DisplayBuffer;
+#ifdef WIN32
+extern uint8_t* DisplayBuffer;
 extern SDWORD displayBufferSize;
 #endif
 
@@ -319,14 +335,14 @@ extern BOOL ClosingTrans;
 extern BOOL ClosingTransCont;
 extern BOOL ClosingTransDroids;
 
-/* Initialize the in game interface */
-extern BOOL intInitialize(void);
+/* Initialise the in game interface */
+extern BOOL intInitialise(void);
 
 /* Shut down the in game interface */
 extern void intShutDown(void);
 
 /* Return codes for the widget interface */
-typedef enum _int_retval
+using INT_RETVAL = enum _int_retval
 {
   INT_NONE,		// no key clicks have been intercepted
   INT_INTERCEPT,	// key clicks have been intercepted
@@ -337,7 +353,7 @@ typedef enum _int_retval
   INT_INTELNOSCROLL,		//The 3DView of the intelligence screen is up
   // and we don't want scroll (or update!)
   INT_QUIT,		// The game should quit
-} INT_RETVAL;
+};
 
 /* Run the widgets for the in game interface */
 extern INT_RETVAL intRunWidgets(void);
@@ -394,7 +410,7 @@ extern void intSetShadowPower(UDWORD quantity);
 extern void intResetScreen(BOOL NoAnim);
 
 /* Refresh icons on the interface, without disturbing the layout. i.e. smartreset*/
-extern VOID intRefreshScreen(VOID);
+extern void intRefreshScreen(void);
 
 /* Add the options widgets to the widget screen */
 extern BOOL intAddOptions(void);
@@ -410,6 +426,11 @@ extern STRUCTURE* interfaceStructList(void);
 
 //sets up the Transporter Screen as far as the interface is concerned
 extern void addTransporterInterface(DROID* psSelected, BOOL onMission);
+
+#ifdef WIN32
+/* CD change box */
+extern void addCDChangeInterface(CD_INDEX CDrequired, CDSPAN_CALLBACK fpOKCallback, CDSPAN_CALLBACK fpCancelCallback);
+#endif
 
 /*causes a reticule button to start flashing*/
 extern void flashReticuleButton(UDWORD buttonID);
@@ -433,7 +454,7 @@ extern void forceHidePowerBar(void);
 extern BOOL intAddProximityButton(PROXIMITY_DISPLAY* psProxDisp, UDWORD inc);
 
 /*Remove a Proximity Button - when the message is deleted*/
-extern void intRemoveProximityButton(const PROXIMITY_DISPLAY* psProxDisp);
+extern void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
 
 /* Allows us to fool the widgets with a keypress */
 void setKeyButtonMapping(UDWORD val);

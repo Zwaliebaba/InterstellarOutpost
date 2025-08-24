@@ -10,24 +10,24 @@
 #include "Order.h"
 #include "OrderDef.h"
 
-typedef enum _group_type
+using GROUP_TYPE = enum _group_type
 {
   GT_NORMAL,			// standard group
   GT_COMMAND,			// command droid group
   GT_TRANSPORTER,		// transporter group
-} GROUP_TYPE;
+};
 
-typedef struct _droid_group
+using DROID_GROUP = struct _droid_group
 {
   SWORD type;
   SWORD refCount;
   DROID* psList;			// list of droids in the group
   DROID* psCommander;		// the command droid of a command group
   RUN_DATA sRunData;			// where the group should retreat to
-} DROID_GROUP;
+};
 
 // initialise the group system
-BOOL grpInitialize(void);
+BOOL grpInitialise(void);
 
 // shutdown the group system
 void grpShutDown(void);
@@ -51,8 +51,8 @@ SDWORD grpNumMembers(DROID_GROUP* psGroup);
 void grpReset(DROID_GROUP* psGroup);
 
 /* Give a group an order */
-struct DROID_ORDER_DATA;
-//extern void orderGroupBase(DROID_GROUP *psGroup, struct DROID_ORDER_DATA *psData);
+struct _droid_order_data;
+//extern void orderGroupBase(DROID_GROUP *psGroup, struct _droid_order_data *psData);
 
 /* Give a group an order */
 extern void orderGroup(DROID_GROUP* psGroup, DROID_ORDER order);

@@ -59,6 +59,7 @@ extern "C"
     EAX_ENVIRONMENT_DRUGGED,
     EAX_ENVIRONMENT_DIZZY,
     EAX_ENVIRONMENT_PSYCHOTIC,
+
     EAX_ENVIRONMENT_COUNT           // total number of environments
   };
 

@@ -41,11 +41,12 @@ extern void pal_BuildAdjustedShadeTable(void);
 extern uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b);
 extern int pal_AddNewPalette(iColour* pal);
 extern void pal_SelectPalette(int n);
-
+extern void pal_PaletteSet(void);
 extern BOOL pal_Make16BitPalette(void);
 extern iColour* pie_GetGamePal(void);
 extern PALETTEENTRY* pie_GetWinPal(void);
-#ifdef _WIN32
+#ifdef WIN32
+extern void pie_BuildSoftwareTransparency(void);
 #endif
 
 #endif

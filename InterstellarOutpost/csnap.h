@@ -3,34 +3,34 @@
 
 //#define SNAP_ERASABLE
 
-typedef enum
+using SNAPDIRECTION = enum
 {
   SNAP_UP,
   SNAP_RIGHT,
   SNAP_DOWN,
   SNAP_LEFT,
   SNAP_NEAREST,
-} SNAPDIRECTION;
+};
 
-typedef struct
+using SNAPBIAS = struct
 {
   SWORD NDxBias, NDyBias;
   SWORD UDxBias, UDyBias;
   SWORD RDxBias, RDyBias;
   SWORD DDxBias, DDyBias;
   SWORD LDxBias, LDyBias;
-} SNAPBIAS;
+};
 
-typedef struct
+using SNAPCOORD = struct
 {
   UDWORD FormID;
   UDWORD ID;
   SWORD SnapX;
   SWORD SnapY;
   SNAPBIAS* Bias;
-} SNAPCOORD;
+};
 
-typedef struct
+using CURSORSNAP = struct
 {
   UWORD MaxSnaps;
   SWORD NumSnaps;
@@ -38,7 +38,7 @@ typedef struct
   UDWORD NewCurrentFormID;
   UDWORD NewCurrentID;
   SNAPCOORD* SnapCoords;
-} CURSORSNAP;
+};
 
 extern SNAPBIAS DefaultBias;
 extern SNAPBIAS FrontendBias;
@@ -59,9 +59,9 @@ void EnableAllCursorSnaps(void);
 void DisableCursorSnapsExcept(UDWORD FormID);
 
 void InitCursorSnap(CURSORSNAP* SnapBuffer, UWORD NumSnaps);
-void SetCursorSnap(const CURSORSNAP* SnapBuffer, UWORD Index, SWORD PosX, SWORD PosY, UDWORD FormID, UDWORD ID);
+void SetCursorSnap(CURSORSNAP* SnapBuffer, UWORD Index, SWORD PosX, SWORD PosY, UDWORD FormID, UDWORD ID);
 
-void GotoSnap(const CURSORSNAP* SnapBuffer);
+void GotoSnap(CURSORSNAP* SnapBuffer);
 void GotoNextSnap(CURSORSNAP* SnapBuffer);
 void GotoPreviousSnap(CURSORSNAP* SnapBuffer);
 void GotoDirectionalSnap(CURSORSNAP* SnapBuffer, SNAPDIRECTION Direction, SWORD CurrX, SWORD CurrY);
@@ -71,7 +71,7 @@ void SnapToID(CURSORSNAP* SnapBuffer, UWORD snp);
 
 void SnapCursorTo(UWORD x, UWORD y);
 
-#ifdef _WIN32
+#ifdef WIN32
 extern void SetMousePos(UDWORD nowt, UDWORD x, UDWORD y);
 #endif
 
@@ -79,5 +79,5 @@ extern void intSetCurrentCursorPosition(CURSORSNAP* Snap, UDWORD id);
 
 #endif
 
-UDWORD SnapGetFormID(const CURSORSNAP* SnapBuffer);
-UDWORD SnapGetID(const CURSORSNAP* SnapBuffer);
+UDWORD SnapGetFormID(CURSORSNAP* SnapBuffer);
+UDWORD SnapGetID(CURSORSNAP* SnapBuffer);

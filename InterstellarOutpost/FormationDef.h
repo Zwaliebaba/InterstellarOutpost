@@ -1,9 +1,6 @@
-/*
- * FormationDef.h
- *
- */
-#ifndef _formationdef_h
-#define _formationdef_h
+#pragma once
+
+#include "Base.h"
 
 // maximum number of lines in a formation
 #define F_MAXLINES		4
@@ -14,24 +11,24 @@
 // a linked list of the formation members on this line is maintained
 // using their index in the asMembers array.  (-1 == 'NULL')
 // (cuts down the memory use over proper pointers)
-typedef struct _f_line
+using F_LINE = struct _f_line
 {
   SWORD xoffset, yoffset;	// position relative to center
   SWORD dir;				// orientation of line
   SBYTE member;				// first member in the 'linked list' of members
-} F_LINE;
+};
 
 // information about a formation member
-typedef struct _f_member
+struct F_MEMBER
 {
   SBYTE line;			// which line this member is on
   SBYTE next;			// the next member on this line
   SWORD dist;			// distance along the line
   BASE_OBJECT* psObj;			// the member unit
-} F_MEMBER;
+};
 
 // information about a formation
-typedef struct _formation
+struct FORMATION
 {
   SWORD refCount;	// number of units using the formation
 
@@ -52,7 +49,6 @@ typedef struct _formation
   // formation speed (currently speed of slowest member) - GJ - sorry.
   UDWORD iSpeed;
 
-  struct _formation* psNext;
-} FORMATION;
+  struct FORMATION* psNext;
+};
 
-#endif

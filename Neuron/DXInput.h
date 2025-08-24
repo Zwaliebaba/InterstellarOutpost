@@ -1,9 +1,13 @@
-#pragma once
+/*
+ * DXInput.h
+ *
+ * Input functions using Direct Input.
+ *
+ */
+#ifndef _DXInput_h
+#define _DXInput_h
 
-#define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
-
-#pragma comment(lib, "dinput8.lib")
 
 // The direct input object
 extern LPDIRECTINPUT8 psDI;
@@ -11,8 +15,8 @@ extern LPDIRECTINPUT8 psDI;
 // The direct input mouse object
 extern LPDIRECTINPUTDEVICE8 psDIMouse;
 
-// Initialize the Direct X Input system
-extern BOOL DInpInitialize(void);
+// Initialise the Direct X Input system
+extern BOOL DInpInitialise(void);
 
 // Shut down the DX input system
 extern void DInpShutDown(void);
@@ -32,3 +36,5 @@ extern BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons);
 
 // convert a direct input error to a string
 extern STRING* DIErrorToString(HRESULT dierror);
+
+#endif

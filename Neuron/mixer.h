@@ -1,5 +1,6 @@
-#ifndef _MIXER_H_
-#define _MIXER_H_
+#pragma once
+
+#include "audio.h"
 
 BOOL mixer_Open(void);
 void mixer_Close(void);
@@ -11,5 +12,3 @@ void mixer_SaveWinVols();
 void mixer_RestoreWinVols();
 void mixer_SaveIngameVols();
 void mixer_RestoreIngameVols();
-
-#endif		// #ifndef _MIXER_H_

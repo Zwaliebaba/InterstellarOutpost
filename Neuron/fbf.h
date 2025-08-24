@@ -1,5 +1,4 @@
-#ifndef _fbf_
-#define _fbf_
+#pragma once
 
 #include "ivisdef.h"
 
@@ -18,7 +17,7 @@
 
 //*************************************************************************
 
-extern int iV_FileOpen(const char* fname, int mode, int buffersize);
+extern int iV_FileOpen(char* fname, int mode, int buffersize);
 extern int iV_FileGet(int fd);
 extern void iV_FileClose(int fd);
 extern int iV_FilePut(int fd, int8 c);
@@ -26,6 +25,4 @@ extern int iV_FileSeek(int fd, int where, int seek);
 extern int32 iV_FileSize(char* filename);
 extern int32 iV_FileSizeOpen(int fd);
 extern iBool iV_FileLoad(char* filename, uint8* data);
-extern iBool iV_FileSave(const char* filename, const uint8* data, int32 size);
-
-#endif
+extern iBool iV_FileSave(char* filename, uint8* data, int32 size);

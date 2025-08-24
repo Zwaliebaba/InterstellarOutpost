@@ -1,37 +1,31 @@
-/*
- * ScriptVals.h
- *
- * Common functions for the scriptvals loader
- */
-#ifndef _scriptvals_h
-#define _scriptvals_h
+#pragma once
 
-#include "BaseObj.h"
+#include "base.h"
 #include "Event.h"
 #include "Interp.h"
 
 // The possible types of initialisation values
-typedef enum _init_type
+using INIT_TYPE = enum _init_type
 {
   IT_BOOL,
   IT_INDEX,
   IT_STRING,
-} INIT_TYPE;
+};
 
 // All the possible values that may be used to initialise a variable
-typedef struct _var_init
+using VAR_INIT = struct _var_init
 {
   INIT_TYPE type;
   SDWORD index;
   STRING* pString;
-} VAR_INIT;
+};
 
 // store array access data
-typedef struct _array_indexes
+using ARRAY_INDEXES = struct _array_indexes
 {
   SDWORD dimensions;
   SDWORD elements[VAR_MAX_DIMENSIONS];
-} ARRAY_INDEXES;
+};
 
 /* Set the current input buffer for the lexer */
 extern void scrvSetInputBuffer(UBYTE* pBuffer, UDWORD size);
@@ -39,56 +33,50 @@ extern void scrvSetInputBuffer(UBYTE* pBuffer, UDWORD size);
 extern void scrvGetErrorData(int* pLine, char** ppText);
 
 /* A simple error reporting routine */
-#ifdef _WIN32
-extern void scrv_error(char* pMessage, ...);
-#else
-#ifndef FINALBUILD
-		extern void scrv_error(char *pMessage,...);
-#endif
-#endif
+extern void scrv_error(const char* pMessage, ...);
 
 // parse a value file
 extern int scrv_parse(void);
 
 // Lookup a type
-extern BOOL scrvLookUpType(const STRING* pIdent, INTERP_TYPE* pType);
+extern BOOL scrvLookUpType(STRING* pIdent, INTERP_TYPE* pType);
 
 // Lookup a variable identifier
-extern BOOL scrvLookUpVar(const STRING* pIdent, UDWORD* pIndex);
+extern BOOL scrvLookUpVar(STRING* pIdent, UDWORD* pIndex);
 
 // Lookup an array identifier
-extern BOOL scrvLookUpArray(const STRING* pIdent, UDWORD* pIndex);
+extern BOOL scrvLookUpArray(STRING* pIdent, UDWORD* pIndex);
 
 // Whether the script is run immediately or stored for later use
-typedef enum _scrv_type
+using SCRV_TYPE = enum _scrv_type
 {
   SCRV_EXEC,
   SCRV_NOEXEC,
-} SCRV_TYPE;
+};
 
 // Add a new context to the list
-extern BOOL scrvAddContext(const STRING* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type);
+extern BOOL scrvAddContext(STRING* pID, SCRIPT_CONTEXT* psContext, SCRV_TYPE type);
 
 // Get a context from the list
 extern BOOL scrvGetContext(STRING* pID, SCRIPT_CONTEXT** ppsContext);
 
 // Add a new base pointer variable
-extern BOOL scrvAddBasePointer(INTERP_VAL* psVal);
+extern BOOL scrvAddBasePointer(struct INTERP_VAL* psVal);
 
 // Check all the base pointers to see if they have died
 extern void scrvUpdateBasePointers(void);
 
 // remove a base pointer from the list
-extern void scrvReleaseBasePointer(const INTERP_VAL* psVal);
+extern void scrvReleaseBasePointer(struct INTERP_VAL* psVal);
 
 // create a group structure for a ST_GROUP variable
-extern BOOL scrvNewGroup(INTERP_VAL* psVal);
+extern BOOL scrvNewGroup(struct INTERP_VAL* psVal);
 
 // release a ST_GROUP variable
-extern void scrvReleaseGroup(const INTERP_VAL* psVal);
+extern void scrvReleaseGroup(struct INTERP_VAL* psVal);
 
-// Initialize the script value module
-extern BOOL scrvInitialize(void);
+// Initialise the script value module
+extern BOOL scrvInitialise(void);
 
 // Shut down the script value module
 extern void scrvShutDown(void);
@@ -107,4 +95,3 @@ extern BOOL scrvGetBaseObj(UDWORD id, BASE_OBJECT** ppsObj);
 
 // Find a string from it's (string)id
 extern BOOL scrvGetString(STRING* pStringID, STRING** ppString);
-#endif

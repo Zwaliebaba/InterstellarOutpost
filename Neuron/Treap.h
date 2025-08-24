@@ -12,11 +12,12 @@
 #ifndef _treap_h
 #define _treap_h
 
-
-#include "Types.h"
+#include "LegacyDebug.h"
+#include "Heap.h"
+#include "Mem.h"
 
 /* Turn on and off the treap debugging */
-#ifdef _DEBUG
+#ifdef DEBUG
 #define DEBUG_TREAP TRUE
 #else
 #define DEBUG_TREAP FALSE
@@ -27,7 +28,7 @@
  *         1 for more
  *         0 for equal
  */
-typedef SDWORD (*TREAP_CMP)(UDWORD key1, UDWORD key2);
+using TREAP_CMP = SDWORD(*)(UDWORD key1, UDWORD key2);
 
 /* The basic elements in the treap node.
  * These are done as macros so that the memory system
@@ -41,20 +42,20 @@ typedef SDWORD (*TREAP_CMP)(UDWORD key1, UDWORD key2);
 
 /* The debug info */
 #define TREAP_NODE_DEBUG \
-	STRING				*pFile;	/* file the node was created in */ \
+	const char* pFile;	/* file the node was created in */ \
 	SDWORD				line	/* line the node was created at */
 
-typedef struct _treap_node
+using TREAP_NODE = struct _treap_node
 {
   TREAP_NODE_BASE;
 
 #if DEBUG_TREAP
   TREAP_NODE_DEBUG;
 #endif
-} TREAP_NODE;
+};
 
 /* Treap data structure */
-typedef struct _treap
+using TREAP = struct _treap
 {
   TREAP_CMP cmp;		// comparison function
   OBJ_HEAP* psNodes;	// node heap
@@ -64,7 +65,7 @@ typedef struct _treap
   STRING* pFile;		// file the treap was created in
   SDWORD line;		// line the treap was created at
 #endif
-} TREAP;
+};
 
 /****************************************************************************************/
 /*                           Function Protoypes                                         */
@@ -72,7 +73,7 @@ typedef struct _treap
 /*      These should not be called directly - use the macros below                      */
 
 /* Store the location in C code at which a call to the heap was made */
-extern void treapSetCallPos(const STRING* pFileName, SDWORD lineNumber);
+extern void treapSetCallPos(const char* pFileName, SDWORD lineNumber);
 
 /* Function type for object equality */
 //typedef BOOL (*TREAP_EQUAL)(void *pObj1, void *pObj2);
@@ -92,7 +93,7 @@ extern BOOL treapAdd(TREAP* psTreap, UDWORD key, void* pObj);
 extern BOOL treapDel(TREAP* psTreap, UDWORD key);
 
 /* Find an object in a treap */
-extern void* treapFind(const TREAP* psTreap, UDWORD key);
+extern void* treapFind(TREAP* psTreap, UDWORD key);
 
 /* Release all the nodes in the treap */
 extern void treapReset(TREAP* psTreap);
@@ -100,14 +101,14 @@ extern void treapReset(TREAP* psTreap);
 /* Destroy a treap and release all the memory associated with it */
 extern void treapDestroy(TREAP* psTreap);
 
-/* Display the treap structure using DebugTrace */
-extern void treapDisplay(const TREAP* psTreap);
+/* Display the treap structure using DBPRINTF */
+extern void treapDisplay(TREAP* psTreap);
 
 /* Return the object with the smallest key in the treap
  * This is useful if the objects in the treap need to be
  * deallocated.  i.e. getSmallest, delete from treap, free memory
  */
-extern void* treapGetSmallest(const TREAP* psTreap);
+extern void* treapGetSmallest(TREAP* psTreap);
 
 /****************************************************************************************/
 /*                            Comparison Functions                                      */

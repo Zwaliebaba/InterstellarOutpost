@@ -1,17 +1,11 @@
-/*
- * DroidDef.h
- *
- * Droid structure definitions
- */
-#ifndef _droiddef_h
-#define _droiddef_h
+#pragma once
 
-#include "BaseObj.h"
+#include "animobj.h"
+#include "Base.h"
 #include "Deliverance.h"
-#include "MoveCntl.h"
+#include "MoveDef.h"
 #include "StatsDef.h"
 #include "Weapons.h"
-#include "animobj.h"
 
 /* The number of components in the asParts / asBits arrays */
 #define DROID_MAXCOMP		(COMP_NUMCOMPONENTS - 1)//(COMP_NUMCOMPONENTS - 2)
@@ -31,7 +25,7 @@
 /* The different types of droid */
 // NOTE, if you add to, or change this list then you'll need
 // to update the DroidSelectionWeights lookup table in Display.c
-typedef enum _droid_type
+enum DROID_TYPE 
 {
   DROID_WEAPON,		// Weapon droid
   DROID_SENSOR,		// Sensor droid
@@ -47,54 +41,41 @@ typedef enum _droid_type
   DROID_CYBORG_REPAIR,    //cyborg repair droid - new for update 28/5/99
   DROID_CYBORG_SUPER,		//cyborg repair droid - new for update 7/6/99
   DROID_ANY,			// Any droid, Only used as a parameter for intGotoNextDroidType(droidtype).
-} DROID_TYPE;
+};
 
 #define MAX_STATS (255)
 
-typedef struct _component
+struct COMPONENT
 {
-  //	UDWORD					nStat;
   UBYTE nStat;				// Allowing a maximum of 255 stats per file
-  //UDWORD					hitPoints; NOT USED?
+};
 
-  /* Possibly a set of function pointers here to be called when
-   * damage is done to a component, power is low ...
-   */
-} COMPONENT;
-
-typedef struct _program
+struct PROGRAM
 {
   struct _program_stats* psStats;
-} PROGRAM;
+};
 
 // maximum number of queued orders
 #define ORDER_LIST_MAX		10
 
-typedef struct _order_list
+struct ORDER_LIST
 {
   SDWORD order;
   //BASE_OBJECT	*psObj;
   void* psOrderTarget; //this needs to cope with objects and stats
   UWORD x, y, x2, y2;      //line build requires two sets of coords
-} ORDER_LIST;
+};
 
 // maximum number of characters in a droid name
 #define DROID_MAXNAME	MAX_NAME_SIZE
 
-typedef struct _droid_template
+struct DROID_TEMPLATE : BASE_STATS
 {
-  // FOR DROID TEMPLATES
-  // On the PC the pName entry in STATS_BASE is redundant and can be assumed to be NULL, 
-  // on the PSX the NameHash entry is used. If it is database generated template, the hashed version of the short name of the template is stored. If it is a user generated template NULL is stored.
-  STATS_BASE;						/* basic stats */
-
-#ifdef _WIN32
   // on the PC this contains the full editable ascii name of the template
   // on the PSX this is not used, the full name is NON-EDITABLE and is generated from the template components e.g. Viper Mk I
   STRING aName[DROID_MAXNAME];
-#endif
-  UBYTE
-  NameVersion;			// Version number used in name (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied to droid structure
+
+  UBYTE NameVersion;			// Version number used in name (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied to droid structure
 
   /* The droid components.  This array is indexed by COMPONENT_TYPE
    * so the ECM would be accessed using asParts[COMP_ECM].
@@ -111,24 +92,17 @@ typedef struct _droid_template
   UDWORD numWeaps;					/* Number of weapons*/
   UDWORD asWeaps[DROID_MAXWEAPS];	/* weapon indices */
 
-  /* The programs */
-  //UDWORD			numProgs;					/* Number of programs*/
-  //UDWORD			asProgs[DROID_MAXPROGS];	/* program indices*/
-
   DROID_TYPE droidType;					// The type of droid
-  //#ifdef _WIN32
   UDWORD multiPlayerID;				// multiplayer unique descriptor(cant use id's for templates)
-  // used for save games as well now - AB 29/10/98
-  //#endif
-  struct _droid_template* psNext;			/* Pointer to next template*/
-} DROID_TEMPLATE;
+  DROID_TEMPLATE* psNext;			/* Pointer to next template*/
+};
 
-typedef struct DROID
+struct DROID
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct DROID);
+  BASE_ELEMENTS(DROID);
 
-#ifdef _WIN32
+#ifdef WIN32
   //Ascii name of the droid - This is generated from the droid template and can not be changed by the game player after creation.
   STRING aName[DROID_MAXNAME];
 #else
@@ -186,13 +160,13 @@ typedef struct DROID
 
   // The group the droid belongs to
   struct _droid_group* psGroup;
-  struct DROID* psGrpNext;
+  DROID* psGrpNext;
 
-  struct STRUCTURE* psBaseStruct;      //a structure that this droid might be associated with
+  struct _structure* psBaseStruct;      //a structure that this droid might be associated with
   //for vtols its the rearming pad
 
   // queued orders
-#ifdef _WIN32
+#ifdef WIN32
   SDWORD listSize;
   ORDER_LIST asOrderList[ORDER_LIST_MAX];
 #endif
@@ -201,7 +175,7 @@ typedef struct DROID
   SDWORD order;
   UWORD orderX, orderY;
   UWORD orderX2, orderY2;
-#ifdef _WIN32
+#ifdef WIN32
   // 	BASE_OBJECT	*psLastAttacker;
   UDWORD lastHitWeapon;
   UDWORD timeLastHit;
@@ -209,14 +183,12 @@ typedef struct DROID
 #endif
 
   BASE_OBJECT* psTarget;
-  struct _base_stats* psTarStats;
+  struct BASE_STATS* psTarStats;
 
   // secondary order data
   UDWORD secondaryOrder;
 
-#ifdef _WIN32
   UDWORD lastSync;			// multiplayer synchronisation value.
-#endif
 
   /* Action data */
   SDWORD action;
@@ -224,25 +196,16 @@ typedef struct DROID
   BASE_OBJECT* psActionTarget;	// Action target object
   UDWORD actionStarted;		// Game time action started
   UDWORD actionPoints;		// number of points done by action since start
-  //UWORD				actionHeight;		// height to level the ground to for foundation, 
-  // possibly use it for other data as well? Yup! - powerAccrued!
   UWORD powerAccrued;       // renamed the above variable since this is what its used for now!
-  //UBYTE				tileNumber;			// tile number for foundation NOT USED ANYMORE
 
   UBYTE illumination;
   UBYTE updateFlags;
 
   /* Movement control data */
   MOVE_CONTROL sMove;
-  //	void				*lastTile;
-  /* AI data */
-  //	AI_DATA				sAI;				
-  /* anim data */
   ANIM_OBJECT* psCurAnim;
 
-#ifdef _WIN32
+#ifdef WIN32
   SDWORD iAudioID;
 #endif
-} DROID;
-
-#endif
+};

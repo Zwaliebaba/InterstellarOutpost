@@ -1,9 +1,7 @@
 #pragma once
 
-
-#include "WidgBase.h"
-#include "WidgInt.h"
 #include "Widget.h"
+#include "WidgInt.h"
 
 /* The widget heap */
 extern OBJ_HEAP* psButHeap;
@@ -18,22 +16,22 @@ extern OBJ_HEAP* psButHeap;
 #define WBUTS_FLASH		0x0020		// Button flashing is enabled
 #define WBUTS_FLASHON	0x0040		// Button is flashing
 
-typedef struct _w_button
+using W_BUTTON = struct _w_button
 {
   /* The common widget data */
   WIDGET_BASE;
 
   UDWORD state;				// The current button state
-  STRING* pText;				// The text for the button
-  STRING* pTip;				// The tool tip for the button
+  const char* pText;				// The text for the button
+  const STRING* pTip;				// The tool tip for the button
   SWORD HilightAudioID;				// Audio ID for form clicked sound
   SWORD ClickedAudioID;				// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;	// Pointer to audio callback function
   //	PROP_FONT	*psFont;			// button font
   int FontID;
-} W_BUTTON;
+};
 
-/* Initialize the button module */
+/* Initialise the button module */
 extern BOOL buttonStartUp(void);
 
 /* Create a button widget data structure */
@@ -42,8 +40,8 @@ extern BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 /* Free the memory used by a button */
 extern void buttonFree(W_BUTTON* psWidget);
 
-/* Initialize a button widget before running it */
-extern void buttonInitialize(W_BUTTON* psWidget);
+/* Initialise a button widget before running it */
+extern void buttonInitialise(W_BUTTON* psWidget);
 
 /* Run a button widget */
 extern void buttonRun(W_BUTTON* psWidget);
@@ -55,13 +53,13 @@ extern void buttonClicked(W_BUTTON* psWidget, UDWORD key);
 extern void buttonReleased(W_BUTTON* psWidget, UDWORD key);
 
 /* Respond to a mouse moving over a button */
-extern void buttonHiLite(W_BUTTON* psWidget, const W_CONTEXT* psContext);
+extern void buttonHiLite(W_BUTTON* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a button */
 extern void buttonHiLiteLost(W_BUTTON* psWidget);
 
 /* Get a button's state */
-extern UDWORD buttonGetState(const W_BUTTON* psButton);
+extern UDWORD buttonGetState(W_BUTTON* psButton);
 
 /* Set a button's state */
 extern void buttonSetState(W_BUTTON* psWidget, UDWORD state);
@@ -71,4 +69,3 @@ extern void buttonClearFlash(W_BUTTON* psButton);
 
 /* The button display function */
 extern void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-

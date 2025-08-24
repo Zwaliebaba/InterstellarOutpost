@@ -7,10 +7,19 @@
 #ifndef _mechanics_h
 #define _mechanics_h
 
+#include "Combat.h"
+#include "FindPath.h"
+#include "Function.h"
+#include "GTime.h"
+#include "Map.h"
+#include "Mechanics.h"
+#include "Move.h"
 #include "Research.h"
+#include "Stats.h"
+#include "Visibility.h"
 
-/* Initialize the mechanics system */
-//extern BOOL mechInitialize(void);
+/* Initialise the mechanics system */
+//extern BOOL mechInitialise(void);
 
 /* Shutdown the mechanics system */
 extern BOOL mechShutdown(void);

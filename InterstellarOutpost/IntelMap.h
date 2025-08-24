@@ -1,18 +1,13 @@
-/*
- * IntelMap.h
- *
- * Functions for the display of the Intelligence Map
- */
+#pragma once
 
-#ifndef _intelmap_h
-#define _intelmap_h
+#include "messageDef.h"
 
 /* Intelligence Map screen IDs */
 #define IDINTMAP_FORM			6000	//The intelligence map base form
 #define IDINTMAP_MSGVIEW		6002	//The message 3D view for the intelligence screen
 
 /*dimensions for PIE view section relative to IDINTMAP_MSGVIEW*/
-#ifdef _WIN32
+#ifdef WIN32
 #define	INTMAP_PIEWIDTH			238
 #define INTMAP_PIEHEIGHT		169
 #else
@@ -21,7 +16,6 @@
 #endif
 
 #define	INTMAP_TEXTWINDOWHEIGHT	(30)
-#include "messageDef.h"
 
 // The current message being displayed
 extern MESSAGE* psCurrentMsg;
@@ -73,4 +67,3 @@ extern BOOL messageIsImmediate(void);
 /*sets the flag*/
 extern void setMessageImmediate(BOOL state);
 
-#endif	//intelmap.h

@@ -1,8 +1,6 @@
-#ifndef _warcam_h
-/* Prevent multiple inclusion */
-#define _warcam_h
+#pragma once
 
-#include "BaseObj.h"
+#include "Base.h"
 #include "DroidDef.h"
 #include "pieTypes.h"
 
@@ -41,13 +39,13 @@ enum
 
 // We define and use this struct instead of iVector because iVector is 32 bit on pc
 // but only 16 bit on Playstation and we definitly need 32 bits for the war camera stuff.
-typedef struct
+using iVector32 = struct
 {
   int32 x, y, z;
-} iVector32;
+};
 
 /* Storage for old viewnagles etc */
-typedef struct _warcam
+using WARCAM = struct _warcam
 {
   UDWORD status;
   UDWORD trackClass;
@@ -64,7 +62,7 @@ typedef struct _warcam
 
   UDWORD oldDistance;
   BASE_OBJECT* target;
-} WARCAM;
+};
 
 /* Externally referenced functions */
 extern void initWarCam(void);
@@ -89,42 +87,3 @@ extern FRACT accelConstant, velocityConstant, rotAccelConstant, rotVelocityConst
 extern UDWORD getTestAngle(void);
 void updateTestAngle(void);
 #define BEHIND_DROID_DIRECTION(d)	  (360-((d->direction+180)%360))
-
-#ifdef PSX
-
-// View modes.
-enum {
-	CAMMODE_INACTIVE,		// Inactive.
-	CAMMODE_BEHIND,			// Behind the target object, overiden by control modes.
-	CAMMODE_TOPDOWN,		// Above the target object, overiden by control modes.
-	CAMMODE_ORBIT,			// Orbiting the target, overiden by control modes.
-	CAMMODE_PANTOLOCATION,	// Pan to a specified location.
-	CAMMODE_TURNTOROTATION,	// Turn to a specified rotation.
-	CAMMODE_TURNTOVIEW,		// Turn and pan to a specified view.
-	CAMMODE_RESTORE,		// Restoring to default game view.
-};
-
-// Control mode flags.
-#define CAMCONMODE_PITCH	0x0001		// User can control pitch.
-#define CAMCONMODE_YAW		0x0002		// User can control yaw.
-#define CAMCONMODE_POSITION	0x0004		// User can control position.
-#define CAMCONMODE_DISTANCE	0x0008		// User can control distance.
-
-void camInitVars(void);
-void camResetDamping(void);
-void camSetDamping(int PosDamp,int RotDamp,int DistDamp);
-void camGetDamping(int *PosDamp,int *RotDamp,int *DistDamp);
-
-void camPanToLocation(int x,int y);
-void camTurnToRotation(int rx,int ry);
-void camTurnToView(int x,int y,int rx,int ry,int dist);
-
-void camSetMode(UWORD CamMode);
-void camSetControlMode(UWORD CamConMode);
-UWORD camGetControlMode(void);
-UWORD camGetMode(void);
-BOOL camViewControlsActive(void);
-
-#endif
-
-#endif

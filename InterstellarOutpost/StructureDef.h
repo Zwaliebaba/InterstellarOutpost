@@ -1,9 +1,10 @@
 #pragma once
 
-#include "BaseObj.h"
-#include "AnimObj.h"
+#include "animobj.h"
+#include "Base.h"
 #include "StatsDef.h"
 #include "Weapons.h"
+#include "DroidDef.h"
 
 #define NUM_FACTORY_MODULES	2
 #define NUM_RESEARCH_MODULES 4
@@ -60,13 +61,13 @@ enum
   NUM_DIFF_BUILDINGS,		//need to keep a count of how many types for IMD loading
 };
 
-typedef enum POSITION_TYPE
+using POSITION_TYPE = enum _position_type
 {
   POS_DELIVERY,		//Delivery Points NOT wayPoints
   POS_PROXDATA,	//proximity messages that are data generated
   POS_PROXOBJ,	//proximity messages that are in game generated
   POS_TEMPDELIVERY //SAVE ONLY delivery point for factory currently assigned to commander
-} POSITION_TYPE;
+};
 
 #define POSITION_OBJ \
 	POSITION_TYPE	type;				/*the type of position obj - FlagPos or ProxDisp*/ \
@@ -78,49 +79,39 @@ typedef enum POSITION_TYPE
 	BOOL			selected			/*flag to indicate whether the Position 
 										is to be highlighted*/
 
-typedef struct OBJECT_POSITION
+struct OBJECT_POSITION
 {
   POSITION_OBJ;
-} OBJECT_POSITION;
+};
 
-typedef struct FLAG_POSITION
+struct FLAG_POSITION : public OBJECT_POSITION
 {
-  POSITION_OBJ;
   iVector coords;							//the world coords of the Position
-  //UDWORD		frameNumber;					//when the Position was last drawn
-  //UDWORD		screenX, screenY, screenR;		//screen coords and radius of Position imd
-  //UDWORD		player;							//which player the Position belongs to
-  //BOOL		selected;						//flag to indicate whether the 
   //Position is to be highlighted
   UBYTE factoryInc;						//indicates whether the first, second etc factory
   UBYTE factoryType;					//indicates whether standard, cyborg or vtol factory
-  //	UBYTE		factorySub;						//sub value. needed to order production points.
-  //	UBYTE		primary;
-  struct FLAG_POSITION* psNext;
-} FLAG_POSITION;
-
-#ifdef DEMO
-#define NUM_DEMO_STRUCTS	12
-#endif
+  FLAG_POSITION* psNext;
+};
 
 //only allowed one weapon per structure (more memory for Tim) 
 #define STRUCT_MAXWEAPS		1
 
-typedef enum STRUCT_STRENGTH
+using STRUCT_STRENGTH = enum _struct_strength
 {
   STRENGTH_SOFT,
   STRENGTH_MEDIUM,
   STRENGTH_HARD,
   STRENGTH_BUNKER,
+
   NUM_STRUCT_STRENGTH,
-} STRUCT_STRENGTH;
+};
 
 #define INVALID_STRENGTH	(NUM_STRUCT_STRENGTH + 1)
 
-typedef UWORD STRUCTSTRENGTH_MODIFIER;
+using STRUCTSTRENGTH_MODIFIER = UWORD;
 
 //this structure is used to hold the permenant stats for each type of building
-typedef struct _structure_stats
+struct STRUCTURE_STATS
 {
   STATS_BASE;						/* basic stats */
   UDWORD type;				/* the type of structure */
@@ -173,35 +164,35 @@ typedef struct _structure_stats
   SDWORD defaultFunc;		/*The default function*/
   struct _function** asFuncList;		/*List of pointers to allowable functions - 
 									  unalterable*/
-} STRUCTURE_STATS;
+};
 
-typedef enum _struct_states
+using STRUCT_STATES = enum _struct_states
 {
   SS_BEING_BUILT,
   SS_BUILT,
   SS_BEING_DEMOLISHED,
-} STRUCT_STATES;
+};
 
 //this is sizeof(FACTORY) the largest at present 11-2-99 - increased AB 22-04-99
 #define	MAX_FUNCTIONALITY_SIZE	40
 
-typedef UBYTE FUNCTIONALITY[MAX_FUNCTIONALITY_SIZE];
+using FUNCTIONALITY = UBYTE[MAX_FUNCTIONALITY_SIZE];
 
-typedef struct _research_facility
+using RESEARCH_FACILITY = struct _research_facility
 {
-  struct _base_stats* psSubject;		/* the subject the structure is working on*/
+  struct BASE_STATS* psSubject;		/* the subject the structure is working on*/
   UDWORD capacity;				/* Number of upgrade modules added*/
   UDWORD timeStarted;			/* The time the building started on the subject*/
   UDWORD researchPoints;			/* Research Points produced per research cycle*/
   UDWORD timeToResearch;			/* Time taken to research the topic*/
-  struct _base_stats* psBestTopic;	/* The topic with the most research points 
+  struct BASE_STATS* psBestTopic;	/* The topic with the most research points 
 										   that was last performed*/
   UDWORD powerAccrued;			/* used to keep track of power before 
 										   researching a topic*/
   UDWORD timeStartHold;		    /* The time the research facility was put on hold*/
-} RESEARCH_FACILITY;
+};
 
-typedef struct _factory
+using FACTORY = struct _factory
 {
   UBYTE capacity;			/* The max size of body the factory 
 											   can produce*/
@@ -219,37 +210,37 @@ typedef struct _factory
   UDWORD timeToBuild;		/* Time taken to build one droid */
   UDWORD timeStartHold;		/* The time the factory was put on hold*/
   FLAG_POSITION* psAssemblyPoint;	/* Place for the new droids to assemble at */
-  struct _formation* psFormation;		// formation for the droids that are produced
-  struct DROID* psCommander;	    // command droid to produce droids for (if any)
+  struct FORMATION* psFormation;		// formation for the droids that are produced
+  DROID* psCommander;	    // command droid to produce droids for (if any)
   UDWORD secondaryOrder;     // secondary order state for all units coming out of the factory
   // added AB 22/04/99
 
   //these are no longer required - yipee!
   // The group the droids produced by this factory belong to - used for Missions
   //struct _droid_group		*psGroup;
-  //struct DROID			*psGrpNext;
-} FACTORY;
+  //struct _droid			*psGrpNext;
+};
 
-typedef struct _res_extractor
+using RES_EXTRACTOR = struct _res_extractor
 {
   UDWORD power;				/*The max amount of power that can be extracted*/
   UDWORD timeLastUpdated;	/*time the Res Extr last got points*/
   BOOL active;				/*indicates when the extractor is on ie digging up oil*/
-  struct STRUCTURE* psPowerGen;		/*owning power generator*/
-} RES_EXTRACTOR;
+  struct _structure* psPowerGen;		/*owning power generator*/
+};
 
-typedef struct _power_gen
+using POWER_GEN = struct _power_gen
 {
   UDWORD power;				/*The max power that can be used - NOT USED 21/04/98*/
   UDWORD multiplier;			/*Factor to multiply output by - percentage*/
   UDWORD capacity;			/* Number of upgrade modules added*/
 
-  //struct STRUCTURE	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
-  struct STRUCTURE* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
+  //struct _structure	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
+  struct _structure* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
 																associated with this gen*/
-} POWER_GEN;
+};
 
-typedef struct REPAIR_FACILITY
+using REPAIR_FACILITY = struct REPAIR_FACILITY
 {
   UDWORD power;				/* Power used in repairing */
   UDWORD timeStarted;		/* Time repair started on current object */
@@ -263,23 +254,23 @@ typedef struct REPAIR_FACILITY
 
   // The group the droids to be repaired by this facility belong to
   struct _droid_group* psGroup;
-  struct DROID* psGrpNext;
-} REPAIR_FACILITY;
+  DROID* psGrpNext;
+};
 
-typedef struct _rearm_pad
+using REARM_PAD = struct _rearm_pad
 {
   UDWORD reArmPoints;		/* rearm points per cycle				 */
   UDWORD timeStarted;		/* Time reArm started on current object	 */
   BASE_OBJECT* psObj;				/* Object being rearmed		             */
   UDWORD currentPtsAdded;    /* stores the amount of body points added to the unit
                                                that is being worked on */
-} REARM_PAD;
+};
 
 //this structure is used whenever an instance of a building is required in game
-typedef struct STRUCTURE
+using STRUCTURE = struct _structure
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct STRUCTURE);
+  BASE_ELEMENTS(struct _structure);
 
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 
@@ -319,7 +310,7 @@ typedef struct STRUCTURE
   UWORD turretPitch;				// weapon, ECM and sensor direction and pitch
 
   UDWORD timeLastHit;				//the time the structure was last attacked
-#ifdef _WIN32
+#ifdef WIN32
   UDWORD lastHitWeapon;
 #endif
   UWORD radarX;
@@ -331,25 +322,26 @@ typedef struct STRUCTURE
   FUNCTIONALITY* pFunctionality;		/* pointer to structure that contains fields
 											   necessary for functionality */
   /* The weapons on the structure */
+  //UWORD		numWeaps;
   UBYTE targetted;
   WEAPON asWeaps[STRUCT_MAXWEAPS];
   BASE_OBJECT* psTarget;
 
   /* anim data */
   ANIM_OBJECT* psCurAnim;
-} STRUCTURE;
+};
 
 #define LOTS_OF	255						/*highest number the limit can be set to */
 
-typedef struct _structure_limits
+using STRUCTURE_LIMITS = struct _structure_limits
 {
   UBYTE limit;				/* the number allowed to be built */
   UBYTE currentQuantity;	/* the number of the type currently 
 												   built per player*/
-#ifdef _WIN32
+#ifdef WIN32
   UBYTE globalLimit;		// multiplayer only. sets the max value selectable (limits changed by player)
 #endif
-} STRUCTURE_LIMITS;
+};
 
 //the three different types of factory (currently) - FACTORY, CYBORG_FACTORY, VTOL_FACTORY
 // added repair facilities as they need an assebly point as well
@@ -364,35 +356,35 @@ typedef struct _structure_limits
 //this is used for module graphics - factory and vtol factory
 #define NUM_FACMOD_TYPES	2
 
-typedef struct _production_run
+using PRODUCTION_RUN = struct _production_run
 {
   UBYTE quantity;			//number to build
   UBYTE built;				//number built on current run
-  struct _droid_template* psTemplate;		//template to build
-} PRODUCTION_RUN;
+  struct DROID_TEMPLATE* psTemplate;		//template to build
+};
 
 /* structure stats which can be upgraded by research*/
-typedef struct _structure_upgrade
+using STRUCTURE_UPGRADE = struct _structure_upgrade
 {
   UWORD armour;
   UWORD body;
   UWORD resistance;
-} STRUCTURE_UPGRADE;
+};
 
 /* wall/Defence structure stats which can be upgraded by research*/
-typedef struct _wallDefence_upgrade
+using WALLDEFENCE_UPGRADE = struct _wallDefence_upgrade
 {
   UWORD armour;
   UWORD body;
-} WALLDEFENCE_UPGRADE;
+};
 
-typedef struct UPGRADE
+using UPGRADE = struct _upgrade
 {
   UWORD modifier;		//% to increase the stat by
-} UPGRADE;
+};
 
-typedef UPGRADE RESEARCH_UPGRADE;
-typedef UPGRADE PRODUCTION_UPGRADE;
-typedef UPGRADE REPAIR_FACILITY_UPGRADE;
-typedef UPGRADE POWER_UPGRADE;
-typedef UPGRADE REARM_UPGRADE;
+using RESEARCH_UPGRADE = UPGRADE;
+using PRODUCTION_UPGRADE = UPGRADE;
+using REPAIR_FACILITY_UPGRADE = UPGRADE;
+using POWER_UPGRADE = UPGRADE;
+using REARM_UPGRADE = UPGRADE;

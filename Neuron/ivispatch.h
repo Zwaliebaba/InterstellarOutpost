@@ -1,17 +1,6 @@
-/*
- * ivispatch.h
- *
- * patches old ivis defines to new pie defines allows both definitions to run concurrently .
- *
- */
+#pragma once
 
-#ifndef _ivispatch_h
-#define _ivispatch_h
-
-#include "frame.h"
-#include "pieMatrix.h"
 #include "pieTypes.h"
-
 
 #define iV_POLY_MAX_POINTS pie_MAX_POLY_SIZE
 
@@ -63,33 +52,5 @@
 //#define iV_PolyClip2D				pie_PolyClip2D
 
 //heap crash
-#define iV_HeapAlloc(size) malloc(size)
-#define iV_HeapFree(pointer,size) free(pointer)
-
-/*
- *	Global Macros
- */
-
-/*
- *	Global Type Definitions
- */
-
-//*************************************************************************
-//
-// Basic types (now defined in pieTypes.h)
-//
-//*************************************************************************
-
-//*************************************************************************
-//
-// Simple derived types (now defined in pieTypes.h)
-//
-//*************************************************************************
-
-//*************************************************************************
-//
-// screen surface structure
-//
-//*************************************************************************
-
-#endif // _ivispatch_h
+#define iV_HeapAlloc(size) MALLOC(size)
+#define iV_HeapFree(pointer,size) FREE(pointer)

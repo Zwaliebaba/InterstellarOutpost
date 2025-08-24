@@ -7,9 +7,7 @@
 #ifndef _ai_h
 #define _ai_h
 
-#include "BaseObj.h"
-#include "Deliverance.h"
-#include "DroidDef.h"
+#include "ObjectDef.h"
 
 #define ALLIANCE_BROKEN		0			// states of alliance between players
 #define ALLIANCE_REQUESTED	1
@@ -27,13 +25,13 @@ extern UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
 /* Check no alliance has formed*/
 extern BOOL aiCheckAlliances(UDWORD s1, UDWORD s2);
 
-/* Initialize the AI system */
-extern BOOL aiInitialize(void);
+/* Initialise the AI system */
+extern BOOL aiInitialise(void);
 
 /* Shutdown the AI system */
 extern BOOL aiShutdown(void);
 
-/* Initialize a droid structure for AI */
+/* Initialise a droid structure for AI */
 extern BOOL aiInitDroid(DROID* psDroid);
 
 /* Do the AI for a droid */

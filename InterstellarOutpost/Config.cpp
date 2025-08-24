@@ -1,0 +1,610 @@
+#include "pch.h"
+#include "AdvVis.h"
+#include "ai.h"
+#include "component.h"
+#include "d3drender.h"
+#include "difficulty.h"
+#include "display.h"
+#include "display3d.h"
+#include "HCI.h"
+#include "mixer.h"
+#include "multiplay.h"
+#include "netplay.h"
+#include "piestate.h"
+#include "seqdisp.h"
+#include "text.h"
+#include "warzoneConfig.h"
+
+#define DEFAULTFXVOL	80
+#define DEFAULTCDVOL	60
+#define DEFAULTGAMMA	25
+#define DEFAULTSCROLL	800
+#define DEFAULTMAPNAME	"Rush"
+
+BOOL openWarzoneKey(void);
+BOOL closeWarzoneKey(void);
+BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val);
+BOOL getWarzoneKeyString(const STRING* pName, STRING* pString);
+BOOL getWarzoneKeyBinary(const STRING* pName, UCHAR* pData, UDWORD* pSize);
+BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val);
+BOOL setWarzoneKeyString(const STRING* pName, STRING* pString);
+BOOL setWarzoneKeyBinary(const STRING* pName, void* pData, UDWORD size);
+BOOL loadRenderMode(void);
+BOOL loadConfig(BOOL bResourceAvailable);
+BOOL saveConfig(void);
+
+static HKEY ghWarzoneKey = nullptr;
+
+extern char sForceName[256];
+extern char sPlayer[128];
+
+BOOL bAllowSubtitles = FALSE;
+
+BOOL loadConfig(BOOL bResourceAvailable)
+{
+  DWORD val;
+  STRING sBuf[255];
+
+  if (!openWarzoneKey())
+    return FALSE;
+
+  //  options screens.
+  // //////////////////////////
+
+  // //////////////////////////
+  // subtitles
+  if (getWarzoneKeyNumeric("allowsubtitles", &val))
+  {
+    bAllowSubtitles = val;
+    if (!bAllowSubtitles)
+      setWarzoneKeyNumeric("subtitles", TRUE); // subtitles
+  }
+
+  // //////////////////////////
+  // fx vol
+  if (getWarzoneKeyNumeric("fxvol", &val))
+    mixer_SetWavVolume(static_cast<SDWORD>(val));
+
+  // //////////////////////////
+  // cdvol
+  if (getWarzoneKeyNumeric("cdvol", &val))
+    mixer_SetCDVolume(static_cast<SDWORD>(val));
+
+  // //////////////////////////
+  // gamma
+  if (getWarzoneKeyNumeric("gamma", &val))
+  {
+    gamma = static_cast<float>(val) / static_cast<float>(25);
+    if (gamma < 0.5)
+      gamma = static_cast<float>(.5);
+    pie_SetGammaValue(gamma);
+  }
+  else
+  {
+    gamma = static_cast<float>(DEFAULTGAMMA) / static_cast<float>(25);
+    pie_SetGammaValue(gamma);
+    if (gamma < 0.5)
+      gamma = static_cast<float>(.5);
+    setWarzoneKeyNumeric("gamma",DEFAULTGAMMA);
+  }
+
+  // //////////////////////////
+  // scroll
+  if (getWarzoneKeyNumeric("scroll", &val))
+    scroll_speed_accel = val;
+  else
+  {
+    scroll_speed_accel = DEFAULTSCROLL;
+    setWarzoneKeyNumeric("scroll",DEFAULTSCROLL);
+  }
+
+  // //////////////////////////
+  // screen shake
+  if (getWarzoneKeyNumeric("shake", &val))
+    setShakeStatus(val);
+  else
+  {
+    setShakeStatus(TRUE);
+    setWarzoneKeyNumeric("shake",TRUE);
+  }
+
+  // //////////////////////////
+  // invert mouse
+  if (getWarzoneKeyNumeric("mouseflip", &val))
+    setInvertMouseStatus(val);
+  else
+  {
+    setInvertMouseStatus(TRUE);
+    setWarzoneKeyNumeric("mouseflip",TRUE);
+  }
+
+  // //////////////////////////
+  // sequences
+  if (getWarzoneKeyNumeric("sequences", &val))
+    war_SetSeqMode(static_cast<SEQ_MODE>(val));
+  else
+    war_SetSeqMode(SEQ_FULL);
+
+  // //////////////////////////
+  // subtitles
+  if (getWarzoneKeyNumeric("subtitles", &val))
+    seq_SetSubtitles(val);
+  else
+    seq_SetSubtitles(TRUE);
+
+  // //////////////////////////
+  // difficulty
+
+  if (getWarzoneKeyNumeric("difficulty", &val))
+    setDifficultyLevel(static_cast<DIFFICULTY_LEVEL>(val));
+  else
+  {
+    setDifficultyLevel(DL_NORMAL);
+    setWarzoneKeyNumeric("difficulty", DL_NORMAL);
+  }
+
+  if (getWarzoneKeyNumeric("barmode", &val) && (val < 3) && (val >= 0))
+    barMode = val;
+  else
+  {
+    barMode = BAR_FULL;
+    //		setDifficultyLevel(DL_NORMAL);
+    setWarzoneKeyNumeric("barmode",BAR_FULL);
+  }
+
+  // //////////////////////////
+  // use vis fog
+  if (getWarzoneKeyNumeric("visfog", &val))
+  {
+    if (val)
+    {
+      war_SetFog(FALSE);
+      avSetStatus(TRUE);
+    }
+    else
+    {
+      avSetStatus(FALSE);
+      war_SetFog(TRUE);
+    }
+  }
+  else
+  {
+    avSetStatus(FALSE);
+    war_SetFog(TRUE);
+    setWarzoneKeyNumeric("visfog", 0);
+  }
+
+  // //////////////////////////
+  // favourite colour
+  if (!bMultiPlayer)
+  {
+    initPlayerColours(); // clear current maps.
+    if (getWarzoneKeyNumeric("colour", &val))
+      setPlayerColour(0, val);
+    else
+    {
+      setPlayerColour(0, 0);
+      setWarzoneKeyNumeric("colour", 0);
+    }
+  }
+
+  // reopen the build menu after placing a structure
+  if (getWarzoneKeyNumeric("reopenBuild", &val))
+    intReopenBuild(val);
+  else
+  {
+    intReopenBuild(FALSE);
+    setWarzoneKeyNumeric("reopenBuild",FALSE);
+  }
+
+  if (bResourceAvailable)
+  {
+    // game name
+    if (!NetPlay.bLobbyLaunched && !gameSpy.bGameSpy)
+    {
+      if (getWarzoneKeyString("gameName", (char*)&sBuf))
+        strcpy(game.name, sBuf);
+      else
+      {
+        strcpy(game.name, strresGetString(psStringRes, STR_GAME_NAME));
+        setWarzoneKeyString("gameName", game.name);
+      }
+    }
+
+    // player name
+    if (!NetPlay.bLobbyLaunched && !gameSpy.bGameSpy) // name will be set for us.
+    {
+      if (getWarzoneKeyString("playerName", (char*)&sBuf))
+        strcpy(sPlayer, sBuf);
+      else
+      {
+        strcpy(sPlayer, strresGetString(psStringRes, STR_PLAYER_NAME));
+        setWarzoneKeyString("playerName", sPlayer);
+      }
+    }
+  }
+
+  // map name
+  if (getWarzoneKeyString("mapName", (char*)&sBuf))
+    strcpy(game.map, sBuf);
+  else
+  {
+    strcpy(game.map,DEFAULTMAPNAME);
+    setWarzoneKeyString("mapName", game.map);
+  }
+
+  // modem to use.
+  if (getWarzoneKeyNumeric("modemId", &val))
+    ingame.modem = val;
+  else
+  {
+    ingame.modem = 0;
+    setWarzoneKeyNumeric("modemId", ingame.modem);
+  }
+
+  // power
+  if (getWarzoneKeyNumeric("power", &val))
+    game.power = val;
+  else
+  {
+    game.power = LEV_MED;
+    setWarzoneKeyNumeric("power", game.power);
+  }
+
+  // fog
+  if (getWarzoneKeyNumeric("fog", &val))
+    game.fog = val;
+  else
+  {
+    game.fog = TRUE;
+    setWarzoneKeyNumeric("fog", game.fog);
+  }
+
+  //type
+  if (getWarzoneKeyNumeric("type", &val))
+    game.type = static_cast<UBYTE>(val);
+  else
+  {
+    game.type = CAMPAIGN;
+    setWarzoneKeyNumeric("type", game.type);
+  }
+
+  //base
+  if (getWarzoneKeyNumeric("base", &val))
+    game.base = static_cast<UBYTE>(val);
+  else
+  {
+    game.base = CAMP_BASE;
+    setWarzoneKeyNumeric("base", game.base);
+  }
+
+  //limit
+  if (getWarzoneKeyNumeric("limit", &val))
+    game.limit = static_cast<UBYTE>(val);
+  else
+  {
+    game.limit = NOLIMIT;
+    setWarzoneKeyNumeric("limit", game.limit);
+  }
+
+  //maxplay
+  if (getWarzoneKeyNumeric("maxPlay", &val))
+    game.maxPlayers = static_cast<UBYTE>(val);
+  else
+  {
+    game.maxPlayers = 4;
+    setWarzoneKeyNumeric("maxPlay", game.maxPlayers);
+  }
+
+  //compplay
+  if (getWarzoneKeyNumeric("compPlay", &val))
+    game.bComputerPlayers = val;
+  else
+  {
+    game.bComputerPlayers = FALSE;
+    setWarzoneKeyNumeric("compPlay", game.bComputerPlayers);
+  }
+
+  //alliance
+  if (getWarzoneKeyNumeric("alliance", &val))
+    game.alliance = static_cast<UBYTE>(val);
+  else
+  {
+    game.alliance = NO_ALLIANCES;
+    setWarzoneKeyNumeric("alliance", game.alliance);
+  }
+
+  // force name
+  if (getWarzoneKeyString("forceName", (char*)&sBuf))
+    strcpy(sForceName, sBuf);
+  else
+  {
+    strcpy(sForceName, "Default");
+    setWarzoneKeyString("forceName", sForceName);
+  }
+
+  // favourite phrases
+  if (getWarzoneKeyString("phrase0", ingame.phrases[0]))
+  {
+    getWarzoneKeyString("phrase1", ingame.phrases[1]);
+    getWarzoneKeyString("phrase2", ingame.phrases[2]);
+    getWarzoneKeyString("phrase3", ingame.phrases[3]);
+    getWarzoneKeyString("phrase4", ingame.phrases[4]);
+  }
+  else
+  {
+    memset(&ingame.phrases, 0, sizeof(ingame.phrases));
+    setWarzoneKeyString("phrase0", ingame.phrases[0]);
+    setWarzoneKeyString("phrase1", ingame.phrases[1]);
+    setWarzoneKeyString("phrase2", ingame.phrases[2]);
+    setWarzoneKeyString("phrase3", ingame.phrases[3]);
+    setWarzoneKeyString("phrase4", ingame.phrases[4]);
+  }
+
+  return closeWarzoneKey();
+}
+
+BOOL loadRenderMode()
+{
+  DWORD val;
+
+  if (!openWarzoneKey())
+    return FALSE;
+
+  // renderMode
+  if (getWarzoneKeyNumeric("renderMode", &val))
+  {
+    war_SetRendMode(static_cast<WAR_REND_MODE>(val));
+    if (val == REND_MODE_HAL) //d3d
+    {
+      if (getWarzoneKeyNumeric("d3dFog", &val))
+        war_SetFog(val);
+    }
+  }
+  else
+  {
+    setWarzoneKeyNumeric("renderMode", war_GetRendMode());
+    if (war_GetRendMode() == REND_MODE_HAL) //d3d
+      setWarzoneKeyNumeric("d3dFog", war_GetFog());
+  }
+
+  // now load the desired res..
+  // note that we only do this if we havent changed renderer..
+  if (getWarzoneKeyNumeric("resolution", &val))
+  {
+    switch (val)
+    {
+      case 640:
+        pie_SetVideoBufferWidth(640);
+        pie_SetVideoBufferHeight(480);
+        break;
+      case 800:
+        pie_SetVideoBufferWidth(800);
+        pie_SetVideoBufferHeight(600);
+        break;
+      case 960:
+        pie_SetVideoBufferWidth(960);
+        pie_SetVideoBufferHeight(720);
+        break;
+      case 1024:
+        pie_SetVideoBufferWidth(1024);
+        pie_SetVideoBufferHeight(768);
+        break;
+      case 1152:
+        pie_SetVideoBufferWidth(1152);
+        pie_SetVideoBufferHeight(864);
+        break;
+      case 1280:
+        pie_SetVideoBufferWidth(1280);
+        pie_SetVideoBufferHeight(1024);
+        break;
+    }
+  }
+
+  // now load the desired res..
+  // note that we only do this if we havent changed renderer..
+  if (getWarzoneKeyNumeric("resolution", &val))
+  {
+    switch (val)
+    {
+      case 640:
+        pie_SetVideoBufferWidth(640);
+        pie_SetVideoBufferHeight(480);
+        break;
+      case 800:
+        pie_SetVideoBufferWidth(800);
+        pie_SetVideoBufferHeight(600);
+        break;
+      case 960:
+        pie_SetVideoBufferWidth(960);
+        pie_SetVideoBufferHeight(720);
+        break;
+      case 1024:
+        pie_SetVideoBufferWidth(1024);
+        pie_SetVideoBufferHeight(768);
+        break;
+      case 1152:
+        pie_SetVideoBufferWidth(1152);
+        pie_SetVideoBufferHeight(864);
+        break;
+      case 1280:
+        pie_SetVideoBufferWidth(1280);
+        pie_SetVideoBufferHeight(1024);
+        break;
+    }
+  }
+
+  // NVidia texel offset hacks
+  if (getWarzoneKeyNumeric("TexelOffsetOn", &val))
+    D3DSetTexelOffsetState(val);
+  else
+  {
+    D3DSetTexelOffsetState(TRUE);
+    setWarzoneKeyNumeric("TexelOffsetOn", 1);
+  }
+
+  return closeWarzoneKey();
+}
+
+BOOL saveConfig()
+{
+  DBPRINTF(("Writing prefs to registry\n"));
+
+  if (!openWarzoneKey())
+    return FALSE;
+
+  // //////////////////////////
+  // fxvol and cdvol
+  setWarzoneKeyNumeric("fxvol", mixer_GetWavVolume());
+  setWarzoneKeyNumeric("cdvol", mixer_GetCDVolume());
+
+  // note running rendermode
+  // ENGINE_GLIDE etc.
+  setWarzoneKeyNumeric("renderMode", war_GetRendMode());
+  if (war_GetRendMode() == REND_MODE_HAL) //d3d
+    setWarzoneKeyNumeric("d3dFog", war_GetFog());
+
+  // res.
+  setWarzoneKeyNumeric("resolution", pie_GetVideoBufferWidth());
+
+  // dont save out the cheat mode.
+  if (getDifficultyLevel() == DL_KILLER OR getDifficultyLevel() == DL_TOUGH)
+    setDifficultyLevel(DL_NORMAL);
+  setWarzoneKeyNumeric("allowSubtitles", static_cast<DWORD>(bAllowSubtitles));
+  setWarzoneKeyNumeric("gamma", static_cast<DWORD>(gamma * 25));                 // gamma
+  setWarzoneKeyNumeric("scroll", scroll_speed_accel);                            // scroll
+  setWarzoneKeyNumeric("difficulty", getDifficultyLevel());                      // level	
+  setWarzoneKeyNumeric("barmode", barMode);                                      //energybars		
+  setWarzoneKeyNumeric("visfog", !war_GetFog());                                 // fogtype
+  setWarzoneKeyNumeric("shake", static_cast<DWORD>(getShakeStatus()));           // screenshake
+  setWarzoneKeyNumeric("mouseflip", static_cast<DWORD>(getInvertMouseStatus())); // flipmouse
+  setWarzoneKeyNumeric("sequences", static_cast<DWORD>(war_GetSeqMode()));       // sequences
+  setWarzoneKeyNumeric("subtitles", static_cast<DWORD>(seq_GetSubtitles()));     // subtitles
+  setWarzoneKeyNumeric("reopenBuild", static_cast<DWORD>(intGetReopenBuild()));  // build menu
+  //	setWarzoneKeyNumeric(	"maxRoute",		(DWORD)(fpathGetMaxRoute())		);			// maximum routing
+
+  if (!bMultiPlayer)
+    setWarzoneKeyNumeric("colour", getPlayerColour(0)); // favourite colour.
+  else
+  {
+    DBPRINTF(("Writing multiplay prefs to registry\n"));
+    if (NetPlay.bHost && ingame.localJoiningInProgress)
+      setWarzoneKeyString("gameName", game.name);            //  last hosted game
+    setWarzoneKeyString("mapName", game.map);                //  map name	
+    setWarzoneKeyNumeric("power", game.power);               // power
+    setWarzoneKeyNumeric("type", game.type);                 // game type
+    setWarzoneKeyNumeric("base", game.base);                 // size of base
+    setWarzoneKeyNumeric("fog", game.fog);                   // fog 'o war
+    setWarzoneKeyNumeric("limit", game.limit);               // limits 
+    setWarzoneKeyNumeric("maxPlay", game.maxPlayers);        // max no of players
+    setWarzoneKeyNumeric("compPlay", game.bComputerPlayers); // allow pc players
+    setWarzoneKeyNumeric("alliance", game.alliance);         // allow alliances
+    setWarzoneKeyNumeric("modemId", ingame.modem);           // modem to use.
+    setWarzoneKeyString("forceName", sForceName);            // force
+    setWarzoneKeyString("playerName", sPlayer);              // player name
+    setWarzoneKeyString("phrase0", ingame.phrases[0]);       // phrases
+    setWarzoneKeyString("phrase1", ingame.phrases[1]);
+    setWarzoneKeyString("phrase2", ingame.phrases[2]);
+    setWarzoneKeyString("phrase3", ingame.phrases[3]);
+    setWarzoneKeyString("phrase4", ingame.phrases[4]);
+  }
+
+  return closeWarzoneKey();
+}
+
+BOOL openWarzoneKey()
+{
+  DWORD result, ghGameDisp; // key created or opened
+  char keyname[256] = "SOFTWARE\\Pumpkin Studios\\Warzone2100\\";
+
+  result = RegCreateKeyExA(HKEY_LOCAL_MACHINE, keyname, 0, nullptr, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, nullptr,
+                           &ghWarzoneKey, &ghGameDisp);
+
+  if (result == ERROR_SUCCESS)
+    return TRUE;
+  return FALSE;
+}
+
+BOOL closeWarzoneKey()
+{
+  if (RegCloseKey(ghWarzoneKey) == ERROR_SUCCESS)
+    return TRUE;
+  return FALSE;
+}
+
+BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val)
+{
+  UCHAR result[16];      // buffer
+  DWORD resultsize = 16; // buffersize
+  DWORD type;            // type of reg entry.
+
+  // check guid exists
+  if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
+    //		RegCloseKey(ghWarzoneKey);
+    return FALSE;
+  if (type == REG_DWORD)
+  {
+    memcpy(val, &result[0], sizeof(DWORD));
+    return TRUE;
+  }
+  return FALSE;
+}
+
+BOOL getWarzoneKeyString(const STRING* pName, STRING* pString)
+{
+  UCHAR result[255];      // buffer
+  DWORD resultsize = 255; // buffersize
+  DWORD type;             // type of reg entry.
+
+  // check guid exists
+  if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
+    //	RegCloseKey(ghWarzoneKey);
+    return FALSE;
+  if (type == REG_SZ)
+  {
+    strcpy(pString, (CHAR*)result);
+    return TRUE;
+  }
+  return FALSE;
+}
+
+BOOL getWarzoneKeyBinary(const STRING* pName, UCHAR* pData, UDWORD* pSize)
+{
+  UCHAR result[2048];      // buffer
+  DWORD resultsize = 2048; // buffersize
+  DWORD type;              // type of reg entry.
+
+  // check guid exists
+  if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
+  {
+    //	RegCloseKey(ghWarzoneKey);
+    *pSize = 0;
+    return FALSE;
+  }
+  if (type == REG_BINARY)
+  {
+    memcpy(pData, &result[0], resultsize);
+    *pSize = resultsize;
+    return TRUE;
+  }
+  pSize = nullptr;
+  return FALSE;
+}
+
+BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val)
+{
+  RegSetValueExA(ghWarzoneKey, pName, 0,REG_DWORD, (UBYTE*)&val, sizeof(val));
+  return TRUE;
+}
+
+BOOL setWarzoneKeyString(const STRING* pName, STRING* pString)
+{
+  RegSetValueExA(ghWarzoneKey, pName, 0, REG_SZ, (UBYTE*)pString, strlen(pString));
+  return TRUE;
+}
+
+BOOL setWarzoneKeyBinary(const STRING* pName, void* pData, UDWORD size)
+{
+  RegSetValueExA(ghWarzoneKey, pName, 0, REG_BINARY, static_cast<const BYTE*>(pData), size);
+  return TRUE;
+}

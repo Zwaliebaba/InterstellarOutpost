@@ -1,5 +1,11 @@
 #pragma once
 
+#pragma warning (disable : 4201 4214 4115 4514)
+#include <dplay.h>
+#include <dplobby.h>
+#include <dsound.h>
+#pragma warning (default : 4201 4214 4115)
+
 #define IDIRECTPLAY2_OR_GREATER
 
 // Constants
@@ -9,34 +15,34 @@
 #define ConnectionSize		255					// max size of a connection description.
 #define MaxProtocols		12					// max number of returnable protocols.
 #define MaxGames			12					// max number of concurrently playable games to allow.
-typedef unsigned int UDWORD;				// for similarity to warzone
+using UDWORD = unsigned int;				// for similarity to warzone
 
 // Games Storage Structures
-typedef struct GAMESTRUCT
+using GAMESTRUCT = struct
 {
   char name[StringSize];
   DPSESSIONDESC2 desc;
-} GAMESTRUCT;
+};
 
 // ////////////////////////////////////////////////////////////////////////
 // Protocol storage....
-typedef struct PROTO
+using PROTO = struct
 {
   char name[StringSize];
   GUID guid;
   DWORD size;
   char connection[ConnectionSize];
-} PROTO;
+};
 
 // ////////////////////////////////////////////////////////////////////////
 // Message information. ie. the packets sent between machines.
-typedef struct NETMSG
+typedef struct
 {
   unsigned short size;
   unsigned char paddedBytes;		// numberofbytes appended for encryption
   unsigned char type;
   char body[MaxMsgSize];
-} NETMSG, *LPNETMSG;
+} NETMSG,* LPNETMSG;
 
 #define		ENCRYPTFLAG		100			// added to type to determine packet is encrypted.
 #define		AUDIOMSG		255			// an audio packet (special message);
@@ -44,13 +50,13 @@ typedef struct NETMSG
 
 // ////////////////////////////////////////////////////////////////////////
 // Player information. Update using NETplayerinfo
-typedef struct PLAYER
+using PLAYER = struct
 {
   DPID dpid;
   char name[StringSize];
   BOOL bHost;						// a bool.
   BOOL bSpectator;
-} PLAYER;
+};
 
 // ////////////////////////////////////////////////////////////////////////
 // all the luvly Netplay info....
@@ -76,7 +82,7 @@ typedef struct
   BOOL bCaptureInUse;				// true if someone is speaking.
   BOOL bAllowCaptureRecord;		// true if speech can be recorded.
   BOOL bAllowCapturePlay;			// true if speech can be played.
-} NETPLAY, *LPNETPLAY;
+} NETPLAY,* LPNETPLAY;
 
 // ////////////////////////////////////////////////////////////////////////
 // variables
@@ -98,26 +104,26 @@ extern BOOL NETsend(NETMSG* msg, DPID player, BOOL guarantee);		// send to playe
 extern BOOL NETbcast(NETMSG* msg, BOOL guarantee);			// broadcast to everyone, possibly guaranteed
 extern BOOL NETrecv(NETMSG* msg);							// recv a message if possible
 
-extern UCHAR NETsendFile(BOOL newFile, const CHAR* fileName, DPID player);	// send file chunk.
-extern UCHAR NETrecvFile(const NETMSG* pMsg);							// recv file chunk
+extern UCHAR NETsendFile(BOOL newFile, CHAR* fileName, DPID player);	// send file chunk.
+extern UCHAR NETrecvFile(NETMSG* pMsg);							// recv file chunk
 
-extern HRESULT NETclose(VOID);							// close current game
-extern HRESULT NETshutdown(VOID);							// leave the game in play.
+extern HRESULT NETclose(void);							// close current game
+extern HRESULT NETshutdown(void);							// leave the game in play.
 
-extern UDWORD NETgetBytesSent(VOID);							// return bytes sent/recv.  call regularly for good results
-extern UDWORD NETgetPacketsSent(VOID);							// return packets sent/recv.  call regularly for good results
-extern UDWORD NETgetBytesRecvd(VOID);							// return bytes sent/recv.  call regularly for good results
-extern UDWORD NETgetPacketsRecvd(VOID);							// return packets sent/recv.  call regularly for good results
-extern UDWORD NETgetRecentBytesSent(VOID);							// more immediate functions.
-extern UDWORD NETgetRecentPacketsSent(VOID);
-extern UDWORD NETgetRecentBytesRecvd(VOID);
-extern UDWORD NETgetRecentPacketsRecvd(VOID);
+extern UDWORD NETgetBytesSent(void);							// return bytes sent/recv.  call regularly for good results
+extern UDWORD NETgetPacketsSent(void);							// return packets sent/recv.  call regularly for good results
+extern UDWORD NETgetBytesRecvd(void);							// return bytes sent/recv.  call regularly for good results
+extern UDWORD NETgetPacketsRecvd(void);							// return packets sent/recv.  call regularly for good results
+extern UDWORD NETgetRecentBytesSent(void);							// more immediate functions.
+extern UDWORD NETgetRecentPacketsSent(void);
+extern UDWORD NETgetRecentBytesRecvd(void);
+extern UDWORD NETgetRecentPacketsRecvd(void);
 
 // from netjoin.c
 extern DWORD NETgetGameFlags(UDWORD flag);					// return one of the four flags(dword) about the game.
 extern DWORD NETgetGameFlagsUnjoined(UDWORD gameid, UDWORD flag);	// return one of the four flags(dword) about the game.
 extern BOOL NETsetGameFlags(UDWORD flag, DWORD value);		// set game flag(1-4) to value.		
-extern BOOL NEThaltJoining(VOID);							// stop new players joining this game
+extern BOOL NEThaltJoining(void);							// stop new players joining this game
 extern BOOL NETfindGame(BOOL asynchronously);			// find games being played(uses GAME_GUID);
 extern BOOL NETjoinGame(GUID guidSessionInstance, LPSTR playername);	// join game given with playername
 extern BOOL NEThostGame(LPSTR SessionName, LPSTR PlayerName,			// host a game 
@@ -127,42 +133,40 @@ extern BOOL NEThostGame(LPSTR SessionName, LPSTR PlayerName,			// host a game
 extern BOOL NETuseNetwork(BOOL val);						// TURN on/off networking.
 extern UDWORD NETplayerInfo(LPGUID guidinstance);			// count players in this game.
 extern BOOL NETchangePlayerName(UDWORD dpid, char* newName);	// change a players name.
-extern BOOL NETgetLocalPlayerData(DPID dpid,VOID* pData, DWORD* pSize);
-extern BOOL NETgetGlobalPlayerData(DPID dpid,VOID* pData, DWORD* pSize);
-extern BOOL NETsetLocalPlayerData(DPID dpid,VOID* pData, DWORD size);
-extern BOOL NETsetGlobalPlayerData(DPID dpid,VOID* pData, DWORD size);
+extern BOOL NETgetLocalPlayerData(DPID dpid,void* pData, DWORD* pSize);
+extern BOOL NETgetGlobalPlayerData(DPID dpid,void* pData, DWORD* pSize);
+extern BOOL NETsetLocalPlayerData(DPID dpid,void* pData, DWORD size);
+extern BOOL NETsetGlobalPlayerData(DPID dpid,void* pData, DWORD size);
 
 extern BOOL NETspectate(GUID guidSessionInstance);		// create a spectator
 extern BOOL NETisSpectator(DPID dpid);					// check for spectator staus.
 
 //from netsupp
-extern BOOL NETlogEntry(CHAR* str, UDWORD a, UDWORD b);
-extern BOOL NETstopLogging(VOID);
-extern BOOL NETstartLogging(VOID);
+extern BOOL NETlogEntry(const char* str, UDWORD a, UDWORD b);
+extern BOOL NETstopLogging(void);
+extern BOOL NETstartLogging(void);
 
 // from net audio.
-extern BOOL NETprocessAudioCapture(VOID);							//capture
-extern BOOL NETstopAudioCapture(VOID);
-extern BOOL NETstartAudioCapture(VOID);
-extern BOOL NETshutdownAudioCapture(VOID);
-extern BOOL NETinitAudioCapture(VOID);
+extern BOOL NETprocessAudioCapture(void);							//capture
+extern BOOL NETstopAudioCapture(void);
+extern BOOL NETstartAudioCapture(void);
+extern BOOL NETshutdownAudioCapture(void);
+extern BOOL NETinitAudioCapture(void);
 
-extern BOOL NETinitPlaybackBuffer(VOID* pDs);					// playback
-extern VOID NETplayIncomingAudio(NETMSG* pMsg);
+extern BOOL NETinitPlaybackBuffer(LPDIRECTSOUND pDs);					// playback
+extern void NETplayIncomingAudio(NETMSG* pMsg);
 extern BOOL NETqueueIncomingAudio(LPBYTE lpbSoundData, DWORD dwSoundBytes, BOOL bStream);
-extern BOOL NETshutdownAudioPlayback(VOID);
+extern BOOL NETshutdownAudioPlayback(void);
 
 // encryption
 extern BOOL NETsetKey(UDWORD c1, UDWORD c2, UDWORD c3, UDWORD c4);
 extern NETMSG* NETmanglePacket(NETMSG* msg);
-extern VOID NETunmanglePacket(NETMSG* msg);
+extern void NETunmanglePacket(NETMSG* msg);
 extern BOOL NETmangleData(long* input, long* result, UDWORD dataSize);
 extern BOOL NETunmangleData(long* input, long* result, UDWORD dataSize);
-extern UDWORD NEThashFile(const char* pFileName);
+extern UDWORD NEThashFile(char* pFileName);
 extern UCHAR NEThashVal(UDWORD value);
 extern UDWORD NEThashBuffer(unsigned char* pData, UDWORD size);
-
-VOID freePermMalloc(void);
 
 // YOU MUST PROVIDE THIS FUNCTION!!!!
 extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with system messages.
@@ -170,18 +174,6 @@ extern BOOL DirectPlaySystemMessageHandler(LPVOID);						// what to do with syst
 // Some shortcuts to help you along!
 #define NetAdd(m,pos,thing) \
 	memcpy(&(m.body[pos]),&(thing),sizeof(thing))
-
-#define NetAddByte(m,pos,thing) \
-	m.body[pos] = (uint8_t)thing
-
-#define NetAddBytePtr(m,pos,thing) \
-	m->body[pos] = (uint8_t)thing
-
-#define NetAddWord(m,pos,thing) \
-	m.body[pos] = (uint16_t)thing
-
-#define NetAddWordPtr(m,pos,thing) \
-	m->body[pos] = (uint16_t)thing
 
 #define NetAdd2(m,pos,thing) \
 	memcpy( &((*m).body[pos]), &(thing), sizeof(thing))

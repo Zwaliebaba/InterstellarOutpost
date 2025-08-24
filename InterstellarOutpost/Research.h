@@ -70,6 +70,10 @@ extern BOOL loadResearchFunctions(SBYTE* pFunctionData, UDWORD bufferSize);
 //Load the Structures for a research list
 extern BOOL loadResearchStructures(SBYTE* pStructData, UDWORD bufferSize, UDWORD listNumber);
 
+/*function to check what can be researched for a particular player at any one 
+  instant. Returns the number to research*/
+//extern UBYTE fillResearchList(UBYTE *plist, UDWORD playerID, UWORD topic, 
+//							   UWORD limit);
 //needs to be UWORD sized for Patches
 extern UWORD fillResearchList(UWORD* plist, UDWORD playerID, UWORD topic, UWORD limit);
 
@@ -82,15 +86,14 @@ extern BOOL ResearchShutDown(void);
 extern BOOL ResearchRelease(void);
 
 /* For a given view data get the research this is related to */
-extern RESEARCH* getResearch(STRING* pName, BOOL resName);
+extern RESEARCH* getResearch(const STRING* pName, BOOL resName);
 
 /* sets the status of the topic to cancelled and stores the current research
    points accquired */
-extern void cancelResearch(const STRUCTURE* psBuilding);
-void CancelAllResearch(UDWORD pl);
+extern void cancelResearch(STRUCTURE* psBuilding);
 
 /* For a given view data get the research this is related to */
-extern RESEARCH* getResearchForMsg(const struct _viewdata* pViewData);
+extern RESEARCH* getResearchForMsg(struct _viewdata* pViewData);
 
 /* Sets the 'possible' flag for a player's research so the topic will appear in 
 the research list next time the Research Facilty is selected */
@@ -110,11 +113,13 @@ extern BOOL checkResearchStats(void);
 /*puts research facility on hold*/
 extern void holdResearch(STRUCTURE* psBuilding);
 /*release a research facility from hold*/
-extern void releaseResearch(const STRUCTURE* psBuilding);
+extern void releaseResearch(STRUCTURE* psBuilding);
 
 /*checks the stat to see if its of type wall or defence*/
-extern BOOL wallDefenceStruct(const STRUCTURE_STATS* psStats);
+extern BOOL wallDefenceStruct(STRUCTURE_STATS* psStats);
 
 extern void enableSelfRepair(UBYTE player);
+
+void CancelAllResearch(UDWORD pl);
 
 #endif //research.h

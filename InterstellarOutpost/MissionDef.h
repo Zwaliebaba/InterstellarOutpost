@@ -1,11 +1,4 @@
-/*
- * MissionDef.h
- *
- * Structure definitions for Mission
- *
- */
-#ifndef _missiondef_h
-#define _missiondef_h
+#pragma once
 
 //mission types
 
@@ -16,16 +9,16 @@
 #define LZ_COMPROMISED_TIME         99999900
 #include "power.h"
 
-typedef struct _landing_zone
+using LANDING_ZONE = struct _landing_zone
 {
   UBYTE x1;
   UBYTE y1;
   UBYTE x2;
   UBYTE y2;
-} LANDING_ZONE;
+};
 
 //storage structure for values that need to be kept between missions
-typedef struct _mission
+using MISSION = struct _mission
 {
   //MISSION_TYPE		type;							//defines which start and end functions to use
   UDWORD type;							//defines which start and end functions to use - see levels_type in levels.h
@@ -46,7 +39,7 @@ typedef struct _mission
   STRUCTURE* apsStructLists[MAX_PLAYERS];	//original object lists
   DROID* apsDroidLists[MAX_PLAYERS];
   FEATURE* apsFeatureLists[MAX_PLAYERS];
-  //struct _proximity_display	*apsProxDisp[MAX_PLAYERS];
+  //struct PROXIMITY_DISPLAY	*apsProxDisp[MAX_PLAYERS];
   FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
   PLAYER_POWER asPower[MAX_PLAYERS];
 
@@ -68,6 +61,5 @@ typedef struct _mission
   UWORD iTranspEntryTileY[MAX_PLAYERS];
   UWORD iTranspExitTileX[MAX_PLAYERS];
   UWORD iTranspExitTileY[MAX_PLAYERS];
-} MISSION;
+};
 
-#endif

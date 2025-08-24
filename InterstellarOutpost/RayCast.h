@@ -7,7 +7,7 @@
 #define _raycast_h
 
 #define NUM_RAYS		360
-#ifdef _WIN32
+#ifdef WIN32
 #define RAY_ANGLE		((float)(2*PI/NUM_RAYS))
 #else
 #define RAY_ANGLE		((4096/NUM_RAYS))
@@ -18,13 +18,13 @@
 // maximum length for a visiblity ray
 #define RAY_MAXLEN	0x7ffff
 
-/* Initialize the visibility rays */
-extern BOOL rayInitialize(void);
+/* Initialise the visibility rays */
+extern BOOL rayInitialise(void);
 
 /* The raycast intersection callback.
  * Return FALSE if no more points are required, TRUE otherwise
  */
-typedef BOOL (*RAY_CALLBACK)(SDWORD x, SDWORD y, SDWORD dist);
+using RAY_CALLBACK = BOOL(*)(SDWORD x, SDWORD y, SDWORD dist);
 
 /* cast a ray from x,y (world coords) at angle ray (0-NUM_RAYS) */
 extern void rayCast(UDWORD x, UDWORD y, UDWORD ray, UDWORD length, RAY_CALLBACK callback);

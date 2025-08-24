@@ -1,16 +1,14 @@
 #ifndef _difficulty_h
 #define _difficulty_h
 
-#include "fractions.h"
-
-typedef enum _difficulty_level
+using DIFFICULTY_LEVEL = enum _difficulty_level
 {
   DL_EASY,
   DL_NORMAL,
   DL_HARD,
   DL_TOUGH,
   DL_KILLER
-} DIFFICULTY_LEVEL;
+};
 
 extern void setDifficultyLevel(DIFFICULTY_LEVEL lev);
 extern DIFFICULTY_LEVEL getDifficultyLevel(void);

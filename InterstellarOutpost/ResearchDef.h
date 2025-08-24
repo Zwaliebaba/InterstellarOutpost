@@ -10,13 +10,13 @@
 #include "StatsDef.h"
 
 /* Research struct type definitions */
-typedef enum
+using TECH_CODE = enum
 {
   TC_MAJOR,
   TC_MINOR,
-} TECH_CODE;
+};
 
-typedef struct research_stats
+using RESEARCH = struct research_stats
 {
   STATS_BASE;
   UBYTE techCode;
@@ -66,13 +66,12 @@ typedef struct research_stats
                                            drawn instead of the two fields below*/
   struct iIMDShape* pIMD;		/* the IMD to draw for this research topic */
   struct iIMDShape* pIMD2;		/* the 2nd IMD for base plates/turrets*/
-} RESEARCH;
+};
 
-typedef struct _player_research
+using PLAYER_RESEARCH = struct _player_research
 {
-#ifdef _WIN32
-  UDWORD
-  currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
+#ifdef WIN32
+  UDWORD currentPoints;			// If the research has been suspended then this value contains the number of points generated at the suspension/cancel point
   // normally it is null  ... on the PSX if we cancel we lose all research so far... so it's not needed
 #endif
   UBYTE ResearchStatus;			// Bit flags   ...  see below
@@ -81,7 +80,7 @@ typedef struct _player_research
   //										   can enable topics vis scripts */
   //	UBYTE		researched;				/* Flag to specify whether the research is 
   //										   complete	*/
-} PLAYER_RESEARCH;
+};
 
 #define STARTED_RESEARCH	0x01		// research in progress
 #define CANCELLED_RESEARCH	0x02		// research has been canceled

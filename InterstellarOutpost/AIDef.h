@@ -1,8 +1,8 @@
 #pragma once
 
-#include "BaseObj.h"
+#include "Base.h"
 
-typedef enum _ai_state
+enum AI_STATE  
 {
   AI_PAUSE,			// do no ai
   AI_ATTACK,			// attacking a target
@@ -10,10 +10,11 @@ typedef enum _ai_state
   AI_MOVETOLOC,		// moving to a location
   AI_MOVETOSTRUCT,	// moving to a structure to build
   AI_BUILD,			// build a Structure
-} AI_STATE;
+};
 
-typedef struct _ai_data
+struct AI_DATA  
 {
   AI_STATE state;
   BASE_OBJECT* psTarget;
-} AI_DATA;
+};
+

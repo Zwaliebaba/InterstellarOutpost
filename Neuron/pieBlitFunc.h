@@ -1,30 +1,33 @@
-#ifdef _WIN32
-
-/*
- * pieBlitFunc.h
- *
- * patch for exisitng ivis rectangle draw functions.
- *
- */
-
-#ifndef _pieBlitFunc_h
-#define _pieBlitFunc_h
+#pragma once
 
 #include "pieDef.h"
 
+/*
+ *	Global Definitions
+ */
 
 #define BACKDROP_WIDTH	640
 #define BACKDROP_HEIGHT	480
+
+/*
+ *	Global Variables
+ */
+
+/*
+ *	Global ProtoTypes
+ */
+
+void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX);
 
 extern void pie_Line(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_Box(int x0, int y0, int x1, int y1, uint32 colour);
 extern void pie_BoxFillIndex(int x0, int y0, int x1, int y1, UBYTE colour);
 extern void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour);
-extern void pie_DrawImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);
+extern void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y);
 extern void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y);
-extern void pie_ImageFileIDTile(const IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0, int Width, int Height);
-extern void pie_ImageFileIDStretch(const IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Width, int Height);
-extern void pie_ImageDef(const IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear);
+extern void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0, int Width, int Height);
+extern void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Width, int Height);
+extern void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear);
 
 extern void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 extern void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency);
@@ -35,12 +38,19 @@ extern BOOL pie_InitRadar(void);
 extern BOOL pie_ShutdownRadar(void);
 extern void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID);
 extern void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y);
+extern void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int angle);
 
-extern void pie_UploadDisplayBuffer(UBYTE* DisplayBuffer);
+extern void pie_UploadDisplayBuffer(const char* DisplayBuffer);
+extern void pie_DownloadDisplayBuffer(const char* DisplayBuffer);
+extern void pie_ScaleBitmapRGB(const char* DisplayBuffer, int Width, int Height, int ScaleR, int ScaleG, int ScaleB);
 
+extern void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight,
+                                      SDWORD srcStride);
 extern void pie_D3DRenderForFlip(void);
+extern void pie_SetAdditiveSprites(BOOL val);
+extern void pie_SetAdditiveSpriteLevel(UDWORD val);
 
-typedef enum _screenType
+using SCREENTYPE = enum _screenType
 {
   SCREEN_RANDOMBDROP,
   SCREEN_CREDITS,
@@ -51,13 +61,7 @@ typedef enum _screenType
   SCREEN_SLIDE4,
   SCREEN_SLIDE5,
   SCREEN_COVERMOUNT,
-} SCREENTYPE;
+};
 
 extern void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX);
 extern void pie_ResetBackDrop(void);
-
-void bufferTo16Bit(const UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX);
-
-#endif // 
-
-#endif

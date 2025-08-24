@@ -1,6 +1,12 @@
-#pragma once
+/*
+ * droid.h
+ *
+ * Definitions for the droid object.
+ *
+ */
+#ifndef _droid_h
+#define _droid_h
 
-#include "DroidDef.h"
 #include "ObjectDef.h"
 #include "track.h"
 
@@ -12,6 +18,10 @@
 #define	DROID_EXPLOSION_SPREAD_X	(TILE_UNITS/2 - (rand()%TILE_UNITS))
 #define	DROID_EXPLOSION_SPREAD_Y	(rand()%TILE_UNITS)
 #define	DROID_EXPLOSION_SPREAD_Z	(TILE_UNITS/2 - (rand()%TILE_UNITS))
+
+/*defines the % to decrease the illumination of a tile when building - gets set 
+back when building is destroyed*/
+//#define FOUNDATION_ILLUMIN		50
 
 #define DROID_RESISTANCE_FACTOR     30
 
@@ -27,19 +37,19 @@ extern DROID_TEMPLATE* apsDroidTemplates[MAX_PLAYERS];
 #define TOO_NEAR_EDGE	3
 
 /* Info stored for each droid neighbour */
-typedef struct NAYBOR_INFO
+using NAYBOR_INFO = struct _naybor_info
 {
   BASE_OBJECT* psObj;			// The neighbouring object
   UDWORD distSqr;		// The square of the distance to the object
   //UDWORD			dist;			// The distance to the object
-} NAYBOR_INFO;
+};
 
-typedef enum
+using PICKTILE = enum
 {
   NO_FREE_TILE,
   FREE_TILE,
   HALF_FREE_TILE
-} PICKTILE;
+};
 
 /* Store for the objects near the droid currently being updated */
 #define MAX_NAYBORS		100
@@ -60,7 +70,7 @@ extern void removeDroidBase(DROID* psDel);
 // this only does anything if the naybor list is out of date
 extern void droidGetNaybors(DROID* psDroid);
 
-extern BOOL loadDroidTemplates(char* pDroidData, UDWORD bufferSize);
+extern BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize);
 extern BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize);
 //extern BOOL loadDroidPrograms(SBYTE *pProgramData, UDWORD bufferSize);
 
@@ -110,7 +120,7 @@ BOOL templateIsIDF(DROID_TEMPLATE* psTemplate);
 BOOL idfDroid(DROID* psDroid);
 
 /* Do damage to a droid */
-#ifdef _WIN32
+#ifdef WIN32
 extern BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 #else
 extern BOOL droidDamage(DROID *psDroid, UDWORD damage, UDWORD weaponClass);
@@ -154,7 +164,7 @@ extern BOOL droidUpdateBuild(DROID* psDroid);
 
 /* Update a construction droid while it is building a
    foundation. Returns TRUE whilst foundation continues */
-extern BOOL droidUpdateFoundation(const DROID* psDroid);
+extern BOOL droidUpdateFoundation(DROID* psDroid);
 
 /*Start a EW weapon droid working on a low resistance structure*/
 extern BOOL droidStartRestore(DROID* psDroid);
@@ -185,7 +195,7 @@ extern BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS]);
 extern BOOL droidTemplateShutDown();
 
 /* Return the type of a droid */
-extern DROID_TYPE droidType(const DROID* psDroid);
+extern DROID_TYPE droidType(DROID* psDroid);
 
 /* Return the type of a droid from it's template */
 extern DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate);
@@ -207,7 +217,7 @@ extern BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber);
 extern BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle);
 
 /* gets a template from its name - relies on the name being unique */
-extern DROID_TEMPLATE* getTemplateFromName(STRING* pName);
+extern DROID_TEMPLATE* getTemplateFromName(const STRING* pName);
 /*getTemplateFromSinglePlayerID gets template for unique ID  searching one players list */
 extern DROID_TEMPLATE* getTemplateFromSinglePlayerID(UDWORD multiPlayerID, UDWORD player);
 /*getTemplateFromMultiPlayerID gets template for unique ID  searching all lists */
@@ -217,8 +227,8 @@ extern DROID_TEMPLATE* getTemplateFromMultiPlayerID(UDWORD multiPlayerID);
 extern BOOL selectDroidByID(UDWORD id, UDWORD player);
 
 /* Droid experience stuff */
-extern UDWORD getDroidLevel(const DROID* psDroid);
-STRING* getDroidLevelName(const DROID* psDroid);
+extern UDWORD getDroidLevel(DROID* psDroid);
+STRING* getDroidLevelName(DROID* psDroid);
 
 // Get a droid's name.
 extern STRING* droidGetName(DROID* psDroid);
@@ -227,7 +237,7 @@ extern STRING* droidGetName(DROID* psDroid);
 extern void droidSetName(DROID* psDroid, const STRING* pName);
 
 // Delete the name from a droid structure.
-extern void droidDeleteName(const DROID* psDroid);
+extern void droidDeleteName(DROID* psDroid);
 
 // Set a templates name.
 extern void templateSetName(DROID_TEMPLATE* psTemplate, STRING* pName);
@@ -249,29 +259,29 @@ extern void initDroidMovement(DROID* psDroid);
 
 /* Looks through the players list of droids to see if any of them are 
 building the specified structure - returns TRUE if finds one*/
-extern BOOL checkDroidsBuilding(const STRUCTURE* psStructure);
+extern BOOL checkDroidsBuilding(STRUCTURE* psStructure);
 
 /* Looks through the players list of droids to see if any of them are 
 demolishing the specified structure - returns TRUE if finds one*/
-extern BOOL checkDroidsDemolishing(const STRUCTURE* psStructure);
+extern BOOL checkDroidsDemolishing(STRUCTURE* psStructure);
 
 /* checks the structure for type and capacity and orders the droid to build
 a module if it can - returns TRUE if order is set */
-extern BOOL buildModule(const DROID* psDroid, const STRUCTURE* psStruct, BOOL bCheckPower);
+extern BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower);
 
 /*Deals with building a module - checking if any droid is currently doing this
  - if so, helping to build the current one*/
 extern void setUpBuildModule(DROID* psDroid);
 
 /*return the name to display for the interface given a DROID structure*/
-extern STRING* getDroidName(const DROID* psDroid);
+extern STRING* getDroidName(DROID* psDroid);
 
 /*return the name to display for the interface - we don't know if this is 
 a string ID or something the user types in*/
 extern STRING* getTemplateName(DROID_TEMPLATE* psTemplate);
 
 /* Just returns true if the droid's present body points aren't as high as the original*/
-extern BOOL droidIsDamaged(const DROID* psDroid);
+extern BOOL droidIsDamaged(DROID* psDroid);
 
 /* Returns currently active (selected) group */
 extern UDWORD getSelectedGroup(void);
@@ -279,7 +289,7 @@ extern void setSelectedGroup(UDWORD groupNumber);
 extern UDWORD getSelectedCommander(void);
 extern void setSelectedCommander(UDWORD commander);
 
-#ifdef _WIN32
+#ifdef WIN32
 extern BOOL getDroidResourceName(STRING* pName);
 #endif
 
@@ -300,10 +310,10 @@ extern BOOL droidUpdateClearing(DROID* psDroid);
 
 /*For a given repair droid, check if there are any damaged droids within 
 a defined range*/
-extern BASE_OBJECT* checkForRepairRange(DROID* psDroid, const DROID* psTarget);
+extern BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget);
 
 //access function
-extern BOOL vtolDroid(DROID* psDroid);
+extern BOOL vtolDroid(const DROID* psDroid);
 /*returns TRUE if a VTOL Weapon Droid which has completed all runs*/
 extern BOOL vtolEmpty(DROID* psDroid);
 /*Checks a vtol for being fully armed and fully repaired to see if ready to 
@@ -326,7 +336,7 @@ extern BOOL vtolReadyToRearm(DROID* psDroid, STRUCTURE* psStruct);
 // true if a vtol droid currently returning to be rearmed
 extern BOOL vtolRearming(DROID* psDroid);
 // true if a droid is currently attacking
-extern BOOL droidAttacking(const DROID* psDroid);
+extern BOOL droidAttacking(DROID* psDroid);
 // see if there are any other vtols attacking the same target
 // but still rearming
 extern BOOL allVtolsRearmed(DROID* psDroid);
@@ -341,7 +351,7 @@ extern BOOL cbSensorDroid(DROID* psDroid);
 // give a droid from one player to another - used in Electronic Warfare and multiplayer
 extern DROID* giftSingleDroid(DROID* psD, UDWORD to);
 /*calculates the electronic resistance of a droid based on its experience level*/
-extern SWORD droidResistance(const DROID* psDroid);
+extern SWORD droidResistance(DROID* psDroid);
 
 /*this is called to check the weapon is 'allowed'. Check if VTOL, the weapon is 
 direct fire. Also check numVTOLattackRuns for the weapon is not zero - return 
@@ -369,4 +379,6 @@ extern UWORD repairPowerPoint(DROID* psDroid);
 extern BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample);
 
 /*returns TRUE if droid type is one of the Cyborg types*/
-extern BOOL cyborgDroid(const DROID* psDroid);
+extern BOOL cyborgDroid(DROID* psDroid);
+
+#endif

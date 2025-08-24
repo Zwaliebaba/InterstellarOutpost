@@ -19,6 +19,7 @@
 #include <string.h>
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "Frame.h"
 #include "Interp.h"
@@ -1538,7 +1539,7 @@ static void scriptStoreVarTypes(VAR_SYMBOL *psVar)
 %nonassoc UMINUS
 
 	/* value tokens */
-%token <bval> BOOLEAN
+%token <bval> _BOOLEAN
 	/*%token <fval> FLOAT*/
 %token <ival> INTEGER
 %token <sval> QTEXT			/* Text with double quotes surrounding it */
@@ -3005,7 +3006,7 @@ boolexp:		boolexp _AND boolexp
 					/* Return the code block */
 					$$ = psCurrBlock;
 				}
-			|	BOOLEAN
+			|	_BOOLEAN
 				{
 					ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
 					ip = psCurrBlock->pCode;
@@ -3518,7 +3519,7 @@ void scr_error(char *pMessage, ...)
 	vsprintf(aBuff, pMessage, args);
 	va_end(args);
 	scriptGetErrorData(&line, &text);
-#ifdef _DEBUG
+#ifdef DEBUG
 	ASSERT((FALSE, "script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
 			  aBuff, line, scr_char, text));
 #else
@@ -3973,7 +3974,7 @@ BOOL scriptLookUpFunction(STRING *pIdent, FUNC_SYMBOL **ppsSym)
 /* Set the type table */
 void scriptSetTypeTab(TYPE_SYMBOL *psTypeTab)
 {
-#ifdef _DEBUG
+#ifdef DEBUG
 	SDWORD			i;
 	INTERP_TYPE		type;
 
@@ -4016,7 +4017,7 @@ void scriptSetConstTab(CONST_SYMBOL *psConstTab)
 /* Set the callback table */
 void scriptSetCallbackTab(CALLBACK_SYMBOL *psCallTab)
 {
-#ifdef _DEBUG
+#ifdef DEBUG
 	SDWORD			i;
 	TRIGGER_TYPE	type;
 

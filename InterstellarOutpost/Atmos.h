@@ -1,10 +1,9 @@
-#ifndef _atmos_h
-#define _atmos_h
+#pragma once
 
 #include "ivisdef.h"
 #include "pieTypes.h"
 
-typedef struct _atmosParticle
+struct ATPART
 {
   UBYTE status;
   UBYTE type;
@@ -12,14 +11,14 @@ typedef struct _atmosParticle
   PIEVECTORF position;
   PIEVECTORF velocity;
   iIMDShape* imd;
-} ATPART;
+};
 
-typedef enum
+enum WT_CLASS
 {
   WT_RAINING,
   WT_SNOWING,
   WT_NONE
-} WT_CLASS;
+};
 
 extern void atmosInitSystem(void);
 extern void atmosUpdateSystem(void);
@@ -28,14 +27,13 @@ extern void atmosDrawParticles(void);
 extern void atmosSetWeatherType(WT_CLASS type);
 extern WT_CLASS atmosGetWeatherType(void);
 
-typedef struct _mistlocale
+struct MISTAREA
 {
   UBYTE type;
   UBYTE val;
   UBYTE base;
   SBYTE vec;
-} MISTAREA;
+};
 
 extern MISTAREA* pMistValues;
 
-#endif

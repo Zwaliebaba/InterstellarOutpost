@@ -1,10 +1,9 @@
 #pragma once
 
-#include "BaseObj.h"
+#include "Base.h"
 #include "StatsDef.h"
-#include "ivisdef.h"
 
-typedef enum FEATURE_TYPE
+using FEATURE_TYPE = enum _feature_type
 {
   FEAT_BUILD_WRECK,
   FEAT_HOVER,
@@ -18,11 +17,11 @@ typedef enum FEATURE_TYPE
   FEAT_LOS_OBJ,
   FEAT_OIL_DRUM,
   FEAT_TREE,
-  FEAT_SKYSCRAPER,
-} FEATURE_TYPE;
+  FEAT_SKYSCRAPER
+};
 
 /* Stats for a feature */
-typedef struct FEATURE_STATS
+using FEATURE_STATS = struct _feature_stats
 {
   STATS_BASE;
 
@@ -46,19 +45,19 @@ typedef struct FEATURE_STATS
   BOOL damageable;			// Whether the feature can be blown up
   UDWORD body;				// Number of body points
   UDWORD armour;				// Feature armour
-} FEATURE_STATS;
+};
 
-typedef struct FEATURE
+using FEATURE = struct _feature
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct FEATURE);
+  BASE_ELEMENTS(struct _feature);
   FEATURE_STATS* psStats;
   UDWORD startTime;		/*time the feature was created - valid for 
 									  wrecked droids and structures */
   UDWORD body;			/* current body points */
   UWORD gfxScaling;			// how much to scale the graphic by - for variation - spice of life 'n all that
-#ifdef _WIN32
+#ifdef WIN32
   UDWORD timeLastHit;
   BOOL bTargetted;
 #endif
-} FEATURE;
+};

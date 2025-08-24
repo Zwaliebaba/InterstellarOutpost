@@ -1,11 +1,8 @@
-typedef union
+using YYSTYPE = union
 {
   STRING* sval;
-} YYSTYPE;
-
-#undef TEXT
-
-#define TEXT	257
+};
+#define TEXT_TOKEN	257
 #define QTEXT	258
 #define DIRECTORY	259
 #define FILETOKEN	260

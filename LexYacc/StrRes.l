@@ -5,7 +5,7 @@
  * Lex file for parsing string resource files
  */
 
-#ifdef _WIN32
+#ifdef WIN32
 #include <stdio.h>
 #else
 /* A few definitions so the lex generated code will compile on the PSX.
@@ -26,7 +26,7 @@ static int fprintf(FILE* f,char* c,...)
 #define FRAME_LIB_INCLUDE
 
 #include <string.h>
-#include "types.h"
+
 #include "debug.h"
 #include "mem.h"
 #include "heap.h"

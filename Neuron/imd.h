@@ -1,5 +1,4 @@
-#ifndef _imd_
-#define _imd_
+#pragma once
 
 #include "ivisdef.h"
 
@@ -40,7 +39,6 @@
 #define iV_IMD_XEFFECT_WPLANE	0x4	// Sprite effect drawn in world plane ( always parallel to terrain )
 #define iV_IMD_XEFFECT_PROJECTILE	0x8	// Projectile effect.
 #define iV_IMD_BINARY	0x10		// This Pie file was loaded as binary ... when freeing up do not free the pointers ... treat as one big chunk
-
 #define iV_IMD_NOCULLSOME 0x20		// Some polys in the object are drawn without culling.
 
 #define iV_IMD_XFLAT			0x00000100
@@ -66,20 +64,18 @@
 
 //*************************************************************************
 
-extern iIMDShape* iV_IMDLoad(const char* filename, iBool palkeep);
-extern iIMDShape* iV_ProcessIMD(const char** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep);
+extern BOOL iV_setImagePath(char* path);
+extern iIMDShape* iV_IMDLoad(char* filename, iBool palkeep);
+extern iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath, UBYTE* PCXpath, iBool palkeep);
 iIMDShape* iV_ProcessBPIE(iIMDShape*, UDWORD size);
 
 extern iBool iV_IMDSave(char* filename, iIMDShape* s, BOOL PieIMD);
+extern void iV_IMDDebug(iIMDShape* s);
 
 extern void iV_IMDRelease(iIMDShape* s);
-
-void tpAddPIE(const char* FileName, iIMDShape* pIMD);
 
 // How high up do we want to stop looking 
 #define DROID_VIS_UPPER	100
 
 // How low do we stop looking? 
 #define DROID_VIS_LOWER	10
-
-#endif

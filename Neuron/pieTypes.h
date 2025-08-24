@@ -1,117 +1,98 @@
 #pragma once
 
-#include "fractions.h"
+#define PI 3.141592654
 
+using int8 = signed char;
+using int16 = signed short;
+using int32 = int;
+using uint8 = unsigned char;
+using uint16 = unsigned short;
+using uint32 = unsigned int;
 
-#define PI 	  					3.141592654
-
-/*
- *	Global Macros
- */
-
-/*
- *	Global Type Definitions
- */
-
-typedef signed char int8;
-typedef signed short int16;
-typedef int int32;
-typedef unsigned char uint8;
-typedef unsigned short uint16;
-typedef unsigned int uint32;
-
-//*************************************************************************
-//
-// Simple derived types
-//
-//*************************************************************************
-typedef struct
+using iClip = struct
 {
   int left, top, right, bottom;
-} iClip;
+};
+using iBitmap = uint8;
 
-typedef uint8 iBitmap;
-
-typedef struct
+using iColour = struct
 {
   uint8 r, g, b;
-} iColour;
+};
+using iBool = int;
 
-typedef int iBool;
-
-typedef struct
+using iPoint = struct
 {
   int32 x, y;
-} iPoint;
+};
 
-typedef struct
+using iSprite = struct
 {
   int width, height;
   iBitmap* bmp;
-} iSprite;
+};
+using iPalette = iColour[256];
 
-typedef iColour iPalette[256];
-
-typedef struct
+using iRGB8 = struct
 {
   uint8 r, g, b, p;
-} iRGB8;
+};
 
-typedef struct
+using iRGB16 = struct
 {
   uint16 r, g, b, p;
-} iRGB16;
+};
 
-typedef struct
+using iRGB32 = struct
 {
   uint32 r, g, b, p;
-} iRGB32;
+};
 
-typedef struct
+using iPoint8 = struct
 {
   int8 x, y;
-} iPoint8;
+};
 
-typedef struct
+using iPoint16 = struct
 {
   int16 x, y;
-} iPoint16;
+};
 
-typedef struct
+using iPoint32 = struct
 {
   int32 x, y;
-} iPoint32;
+};
 
-typedef struct
+using iVector = struct
 {
   int32 x, y, z;
-} iVector;
+};
 
-typedef struct
+using iVectorf = struct
 {
   double x, y, z;
-} iVectorf;
+};
 
-typedef struct
+using iTexture = struct
 {
   int xshift, width, height;
   iBitmap* bmp;
   iColour* pPal;
   iBool bColourKeyed;
-} iTexture;
+};
 
-typedef struct
+using iVertex = struct
 {
   int32 x, y, z, u, v;
   uint8 g;
-} iVertex;
+};
 
-typedef struct
+using PIEVECTORF = struct
 {
   FRACT x, y, z;
-} PIEVECTORF;
+};
 
-typedef struct
+using iView = struct
 {
   iVector p, r;
-} iView;
+};

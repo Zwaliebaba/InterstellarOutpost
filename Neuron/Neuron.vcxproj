@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props" Condition="Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props')" />
+  <Import Project="..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.props" Condition="Exists('..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.props')" />
+  <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" />
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
       <Configuration>Debug</Configuration>
@@ -11,199 +14,222 @@
     </ProjectConfiguration>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="anim.c" />
-    <ClCompile Include="animobj.c" />
-    <ClCompile Include="audio.c" />
-    <ClCompile Include="Bar.c" />
-    <ClCompile Include="BitImage.c" />
-    <ClCompile Include="bspimd.c" />
-    <ClCompile Include="Button.c" />
-    <ClCompile Include="CodePrint.c" />
-    <ClCompile Include="d3dmode.c" />
-    <ClCompile Include="d3drender.c" />
-    <ClCompile Include="Dderror.c" />
-    <ClCompile Include="dx6TexMan.c" />
-    <ClCompile Include="DXInput.c" />
-    <ClCompile Include="EditBox.c" />
-    <ClCompile Include="Event.c" />
-    <ClCompile Include="EvntSave.c" />
-    <ClCompile Include="Fbf.c" />
-    <ClCompile Include="Font.c" />
-    <ClCompile Include="Form.c" />
-    <ClCompile Include="Frame.c" />
-    <ClCompile Include="FrameResource.c" />
-    <ClCompile Include="GTime.c" />
-    <ClCompile Include="hashtabl.c" />
-    <ClCompile Include="Heap.c" />
-    <ClCompile Include="Image.c" />
-    <ClCompile Include="Imd.c" />
-    <ClCompile Include="imdload.c" />
-    <ClCompile Include="Input.c" />
-    <ClCompile Include="Interp.c" />
-    <ClCompile Include="Ivi.c" />
-    <ClCompile Include="Label.c" />
-    <ClCompile Include="mixer.c" />
-    <ClCompile Include="multiWDG.c" />
-    <ClCompile Include="netAudio.c" />
-    <ClCompile Include="netcrypt.c" />
-    <ClCompile Include="netjoin.c" />
-    <ClCompile Include="netlobby.c" />
-    <ClCompile Include="netplay.c" />
-    <ClCompile Include="netprov.c" />
-    <ClCompile Include="netsupp.c" />
-    <ClCompile Include="netusers.c" />
-    <ClCompile Include="parser_l.c" />
-    <ClCompile Include="parser_y.c" />
-    <ClCompile Include="pch.c">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
-    </ClCompile>
-    <ClCompile Include="Pcx.c" />
-    <ClCompile Include="pieBlitFunc.c" />
-    <ClCompile Include="pieClip.c" />
-    <ClCompile Include="piedraw.c" />
-    <ClCompile Include="piefunc.c" />
-    <ClCompile Include="pieMatrix.c" />
-    <ClCompile Include="pieMode.c" />
-    <ClCompile Include="piePalette.c" />
-    <ClCompile Include="pieState.c" />
-    <ClCompile Include="pieTexture.c" />
-    <ClCompile Include="qstrack.c" />
-    <ClCompile Include="rendfunc.c" />
-    <ClCompile Include="rendmode.c" />
-    <ClCompile Include="resource_l.c" />
-    <ClCompile Include="resource_y.c" />
-    <ClCompile Include="Screen.c" />
-    <ClCompile Include="Script.c" />
-    <ClCompile Include="Script_l.c" />
-    <ClCompile Include="Script_y.c" />
-    <ClCompile Include="Sequence.c" />
-    <ClCompile Include="Slider.c" />
-    <ClCompile Include="Stack.c" />
-    <ClCompile Include="StrRes.c" />
-    <ClCompile Include="StrRes_l.c" />
-    <ClCompile Include="StrRes_y.c" />
-    <ClCompile Include="Surface.c" />
-    <ClCompile Include="Tex.c" />
-    <ClCompile Include="TextDraw.c" />
-    <ClCompile Include="Tip.c" />
-    <ClCompile Include="track.c" />
-    <ClCompile Include="Treap.c" />
-    <ClCompile Include="Trig.c" />
-    <ClCompile Include="wdg.c" />
-    <ClCompile Include="Widget.c" />
+    <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="ani.h" />
-    <ClInclude Include="anim.h" />
-    <ClInclude Include="animobj.h" />
+    <ClCompile Include="Anim.cpp" />
+    <ClCompile Include="AnimObj.cpp" />
+    <ClCompile Include="Audio.cpp" />
+    <ClCompile Include="Bar.cpp" />
+    <ClCompile Include="BitImage.cpp" />
+    <ClCompile Include="Block.cpp" />
+    <ClCompile Include="Bspimd.cpp" />
+    <ClCompile Include="Bug.cpp" />
+    <ClCompile Include="Button.cpp" />
+    <ClCompile Include="CodePrint.cpp" />
+    <ClCompile Include="Cursor.cpp" />
+    <ClCompile Include="D3dmode.cpp" />
+    <ClCompile Include="D3drender.cpp" />
+    <ClCompile Include="Dderror.cpp" />
+    <ClCompile Include="Dx6TexMan.cpp" />
+    <ClCompile Include="DXInput.cpp" />
+    <ClCompile Include="EditBox.cpp" />
+    <ClCompile Include="Event.cpp" />
+    <ClCompile Include="EvntSave.cpp" />
+    <ClCompile Include="Fbf.cpp" />
+    <ClCompile Include="Font.cpp" />
+    <ClCompile Include="Form.cpp" />
+    <ClCompile Include="Frame.cpp" />
+    <ClCompile Include="FrameResource.cpp" />
+    <ClCompile Include="Getdxver.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="GTime.cpp" />
+    <ClCompile Include="HashTabl.cpp" />
+    <ClCompile Include="Heap.cpp" />
+    <ClCompile Include="Image.cpp" />
+    <ClCompile Include="Imd.cpp" />
+    <ClCompile Include="Imdload.cpp" />
+    <ClCompile Include="Input.cpp" />
+    <ClCompile Include="Interp.cpp" />
+    <ClCompile Include="Ivi.cpp" />
+    <ClCompile Include="Label.cpp" />
+    <ClCompile Include="LegacyDebug.cpp" />
+    <ClCompile Include="Mem.cpp" />
+    <ClCompile Include="Mixer.cpp" />
+    <ClCompile Include="Mono.cpp" />
+    <ClCompile Include="MultiWDG.cpp" />
+    <ClCompile Include="NetAudio.cpp" />
+    <ClCompile Include="NetCrypt.cpp" />
+    <ClCompile Include="NetJoin.cpp" />
+    <ClCompile Include="NetLobby.cpp" />
+    <ClCompile Include="NetPlay.cpp" />
+    <ClCompile Include="NetProv.cpp" />
+    <ClCompile Include="NetSupp.cpp" />
+    <ClCompile Include="NetUsers.cpp" />
+    <ClCompile Include="Parser_l.cpp" />
+    <ClCompile Include="Parser_y.cpp" />
+    <ClCompile Include="pch.cpp">
+      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Pcx.cpp" />
+    <ClCompile Include="PieBlitFunc.cpp" />
+    <ClCompile Include="PieClip.cpp" />
+    <ClCompile Include="Piedraw.cpp" />
+    <ClCompile Include="Piefunc.cpp" />
+    <ClCompile Include="PieMatrix.cpp" />
+    <ClCompile Include="PieMode.cpp" />
+    <ClCompile Include="PiePalette.cpp" />
+    <ClCompile Include="PieState.cpp" />
+    <ClCompile Include="PieTexture.cpp" />
+    <ClCompile Include="PQueue.cpp" />
+    <ClCompile Include="Ptrlist.cpp" />
+    <ClCompile Include="QStrack.cpp" />
+    <ClCompile Include="Rendfunc.cpp" />
+    <ClCompile Include="Rendmode.cpp" />
+    <ClCompile Include="Resource_l.cpp" />
+    <ClCompile Include="Resource_y.cpp" />
+    <ClCompile Include="Screen.cpp" />
+    <ClCompile Include="Script.cpp" />
+    <ClCompile Include="Script_l.cpp" />
+    <ClCompile Include="Script_y.cpp" />
+    <ClCompile Include="Sequence.cpp" />
+    <ClCompile Include="Slider.cpp" />
+    <ClCompile Include="Stack.cpp" />
+    <ClCompile Include="StrRes.cpp" />
+    <ClCompile Include="StrRes_l.cpp" />
+    <ClCompile Include="StrRes_y.cpp" />
+    <ClCompile Include="Surface.cpp" />
+    <ClCompile Include="Tex.cpp" />
+    <ClCompile Include="Texd3d.cpp" />
+    <ClCompile Include="TextDraw.cpp" />
+    <ClCompile Include="Tip.cpp" />
+    <ClCompile Include="Track.cpp" />
+    <ClCompile Include="Treap.cpp" />
+    <ClCompile Include="Trig.cpp" />
+    <ClCompile Include="V4101.cpp" />
+    <ClCompile Include="Vsr.cpp" />
+    <ClCompile Include="W95trace.cpp" />
+    <ClCompile Include="Wdg.cpp" />
+    <ClCompile Include="Widget.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Amd3d.h" />
+    <ClInclude Include="Ani.h" />
+    <ClInclude Include="Anim.h" />
+    <ClInclude Include="Animobj.h" />
     <ClInclude Include="aud.h" />
     <ClInclude Include="audio.h" />
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BitImage.h" />
-    <ClInclude Include="bspfunc.h" />
-    <ClInclude Include="bspimd.h" />
-    <ClInclude Include="bug.h" />
+    <ClInclude Include="Block.h" />
+    <ClInclude Include="Bspfunc.h" />
+    <ClInclude Include="Bspimd.h" />
+    <ClInclude Include="Bug.h" />
     <ClInclude Include="Button.h" />
     <ClInclude Include="CodePrint.h" />
-    <ClInclude Include="d3dmode.h" />
-    <ClInclude Include="d3drender.h" />
+    <ClInclude Include="Cursor.h" />
+    <ClInclude Include="D3dmode.h" />
+    <ClInclude Include="D3drender.h" />
     <ClInclude Include="Dderror.h" />
-    <ClInclude Include="Debug.h" />
-    <ClInclude Include="DirectXHelper.h" />
-    <ClInclude Include="dx6TexMan.h" />
+    <ClInclude Include="Dx6TexMan.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EAX.H" />
     <ClInclude Include="EditBox.h" />
     <ClInclude Include="Event.h" />
     <ClInclude Include="EvntSave.h" />
-    <ClInclude Include="fbf.h" />
+    <ClInclude Include="Fbf.h" />
     <ClInclude Include="Font.h" />
     <ClInclude Include="Form.h" />
-    <ClInclude Include="fractions.h" />
+    <ClInclude Include="Fractions.h" />
     <ClInclude Include="Frame.h" />
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
+    <ClInclude Include="Geo.h" />
     <ClInclude Include="GTime.h" />
-    <ClInclude Include="hashtabl.h" />
+    <ClInclude Include="Hashtabl.h" />
     <ClInclude Include="Heap.h" />
     <ClInclude Include="Image.h" />
-    <ClInclude Include="imd.h" />
+    <ClInclude Include="Imd.h" />
+    <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
     <ClInclude Include="Interp.h" />
-    <ClInclude Include="ivi.h" />
-    <ClInclude Include="ivisdef.h" />
-    <ClInclude Include="ivispatch.h" />
+    <ClInclude Include="Ivi.h" />
+    <ClInclude Include="Ivisdef.h" />
+    <ClInclude Include="Ivispatch.h" />
     <ClInclude Include="Label.h" />
+    <ClInclude Include="LegacyDebug.h" />
     <ClInclude Include="ListMacs.h" />
-    <ClInclude Include="maxpidef.h" />
+    <ClInclude Include="Maxpidef.h" />
+    <ClInclude Include="Mem.h" />
     <ClInclude Include="MemInt.h" />
-    <ClInclude Include="mixer.h" />
-    <ClInclude Include="multiWDG.h" />
-    <ClInclude Include="netlobby.h" />
+    <ClInclude Include="Mixer.h" />
+    <ClInclude Include="Mono.h" />
+    <ClInclude Include="MultiWDG.h" />
+    <ClInclude Include="Netlobby.h" />
     <ClInclude Include="Netplay.h" />
-    <ClInclude Include="netprov.h" />
-    <ClInclude Include="netsupp.h" />
+    <ClInclude Include="Netprov.h" />
+    <ClInclude Include="Netsupp.h" />
     <ClInclude Include="Neuron.h" />
+    <ClInclude Include="NeuronHelper.h" />
     <ClInclude Include="Parse.h" />
-    <ClInclude Include="parser.h" />
-    <ClInclude Include="parser_y.h" />
+    <ClInclude Include="Parser.h" />
+    <ClInclude Include="Parser_y.h" />
     <ClInclude Include="pch.h" />
-    <ClInclude Include="pcx.h" />
-    <ClInclude Include="pieBlitFunc.h" />
-    <ClInclude Include="pieclip.h" />
-    <ClInclude Include="piedef.h" />
-    <ClInclude Include="piefunc.h" />
-    <ClInclude Include="pieMatrix.h" />
-    <ClInclude Include="pieMode.h" />
-    <ClInclude Include="piePalette.h" />
-    <ClInclude Include="pieState.h" />
-    <ClInclude Include="pieTexture.h" />
-    <ClInclude Include="pieTypes.h" />
-    <ClInclude Include="priority.h" />
+    <ClInclude Include="Pcx.h" />
+    <ClInclude Include="PieBlitFunc.h" />
+    <ClInclude Include="Pieclip.h" />
+    <ClInclude Include="Piedef.h" />
+    <ClInclude Include="Piefunc.h" />
+    <ClInclude Include="PieMatrix.h" />
+    <ClInclude Include="PieMode.h" />
+    <ClInclude Include="PiePalette.h" />
+    <ClInclude Include="PieState.h" />
+    <ClInclude Include="PieTexture.h" />
+    <ClInclude Include="PieTypes.h" />
+    <ClInclude Include="PQueue.h" />
+    <ClInclude Include="Priority.h" />
+    <ClInclude Include="Ptrlist.h" />
     <ClInclude Include="QMIXER.H" />
-    <ClInclude Include="rendfunc.h" />
-    <ClInclude Include="rendmode.h" />
+    <ClInclude Include="Rendfunc.h" />
+    <ClInclude Include="Rendmode.h" />
     <ClInclude Include="ResLY.h" />
-    <ClInclude Include="resource_y.h" />
+    <ClInclude Include="Resource.h" />
+    <ClInclude Include="Resource_y.h" />
     <ClInclude Include="Screen.h" />
     <ClInclude Include="Script.h" />
     <ClInclude Include="Script_y.h" />
-    <ClInclude Include="sequence.h" />
+    <ClInclude Include="Sequence.h" />
     <ClInclude Include="Slider.h" />
-    <ClInclude Include="stack.h" />
+    <ClInclude Include="Stack.h" />
     <ClInclude Include="STREAMER.H" />
     <ClInclude Include="StrRes.h" />
     <ClInclude Include="StrResLY.h" />
     <ClInclude Include="StrRes_y.h" />
     <ClInclude Include="Surface.h" />
-    <ClInclude Include="tex.h" />
+    <ClInclude Include="Tex.h" />
+    <ClInclude Include="Texd3d.h" />
     <ClInclude Include="TextDraw.h" />
     <ClInclude Include="Tip.h" />
-    <ClInclude Include="track.h" />
-    <ClInclude Include="tracklib.h" />
+    <ClInclude Include="Track.h" />
+    <ClInclude Include="Tracklib.h" />
     <ClInclude Include="Treap.h" />
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
-    <ClInclude Include="types.h" />
-    <ClInclude Include="vid.h" />
-    <ClInclude Include="wdg.h" />
+    <ClInclude Include="Types.h" />
+    <ClInclude Include="v4101.h" />
+    <ClInclude Include="Vid.h" />
+    <ClInclude Include="Vsr.h" />
+    <ClInclude Include="w95trace.h" />
+    <ClInclude Include="Wdg.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
     <ClInclude Include="WidgInt.h" />
   </ItemGroup>
-  <ItemGroup>
-    <Library Include="Mplayer.lib" />
-    <Library Include="QMixer.lib" />
-    <Library Include="WINSTR.LIB" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="script.l" />
-    <None Include="script.y" />
-  </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>17.0</VCProjectVersion>
     <Keyword>Win32Proj</Keyword>
-    <ProjectGuid>{0f80a3af-2f91-4d91-ac6a-ef7ce3ed8fc5}</ProjectGuid>
+    <ProjectGuid>{5033603a-742b-4e9d-8655-c4c3e5df583a}</ProjectGuid>
     <RootNamespace>Neuron</RootNamespace>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
@@ -226,26 +252,23 @@
   </ImportGroup>
   <ImportGroup Label="Shared">
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
-  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="PropertySheets">
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
     <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
-      <WarningLevel>Level4</WarningLevel>
+      <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>_DEBUG;_LIB;_CRT_SECURE_NO_WARNINGS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
-      <ConformanceMode>true</ConformanceMode>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;YY_STATIC;__STDC__;YY_NEVER_INTERACTIVE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>false</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <LanguageStandard_C>stdclatest</LanguageStandard_C>
-      <AdditionalIncludeDirectories>$(SolutionDir)DX8\Include</AdditionalIncludeDirectories>
-      <EnableEnhancedInstructionSet>AdvancedVectorExtensions2</EnableEnhancedInstructionSet>
-      <LanguageStandard>stdcpp20</LanguageStandard>
-      <UseStandardPreprocessor>true</UseStandardPreprocessor>
+      <AdditionalIncludeDirectories>$(SolutionDir)DX9\Include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -259,12 +282,10 @@
       <FunctionLevelLinking>true</FunctionLevelLinking>
       <IntrinsicFunctions>true</IntrinsicFunctions>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_LIB;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>true</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
-      <AdditionalIncludeDirectories>$(SolutionDir)DX8\Include</AdditionalIncludeDirectories>
-      <LanguageStandard>stdcpplatest</LanguageStandard>
     </ClCompile>
     <Link>
       <SubSystem>
@@ -274,5 +295,23 @@
   </ItemDefinitionGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
+    <Import Project="..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets" Condition="Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets')" />
+    <Import Project="..\packages\Microsoft.Web.WebView2.1.0.3405.78\build\native\Microsoft.Web.WebView2.targets" Condition="Exists('..\packages\Microsoft.Web.WebView2.1.0.3405.78\build\native\Microsoft.Web.WebView2.targets')" />
+    <Import Project="..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets" Condition="Exists('..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets')" />
+    <Import Project="..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets')" />
+    <Import Project="..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets" Condition="Exists('..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets')" />
   </ImportGroup>
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.CppWinRT.2.0.250303.1\build\native\Microsoft.Windows.CppWinRT.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Web.WebView2.1.0.3405.78\build\native\Microsoft.Web.WebView2.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Web.WebView2.1.0.3405.78\build\native\Microsoft.Web.WebView2.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets'))" />
+    <Error Condition="!Exists('..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets'))" />
+  </Target>
 </Project>

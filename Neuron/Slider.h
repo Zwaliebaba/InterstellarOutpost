@@ -1,14 +1,8 @@
-/*
- * Slider.h
- *
- * Slider bar interface definitions.
- */
-#ifndef _slider_h
-#define _slider_h
+#pragma once
 
 #include "WidgBase.h"
-#include "WidgInt.h"
 #include "Widget.h"
+#include "WidgInt.h"
 
 /* The widget heaps */
 extern OBJ_HEAP* psSldHeap;
@@ -17,7 +11,7 @@ extern OBJ_HEAP* psSldHeap;
 #define SLD_DRAG		0x0001		// Slider is being dragged
 #define SLD_HILITE		0x0002		// Slider is hilited
 
-typedef struct _w_slider
+using W_SLIDER = struct _w_slider
 {
   /* The common widget data */
   WIDGET_BASE;
@@ -28,7 +22,7 @@ typedef struct _w_slider
   UWORD pos;				// Current stop position of the slider
   UWORD state;				// Slider state
   STRING* pTip;				// Tool tip
-} W_SLIDER;
+};
 
 /* Create a slider widget data structure */
 extern BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
@@ -36,17 +30,17 @@ extern BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
 /* Free the memory used by a slider */
 extern void sliderFree(W_SLIDER* psWidget);
 
-/* Initialize a slider widget before running it */
-extern void sliderInitialize(W_SLIDER* psWidget);
+/* Initialise a slider widget before running it */
+extern void sliderInitialise(W_SLIDER* psWidget);
 
 /* Run a slider widget */
-extern void sliderRun(W_SLIDER* psWidget, const W_CONTEXT* psContext);
+extern void sliderRun(W_SLIDER* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse click */
 extern void sliderClicked(W_SLIDER* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse up */
-extern void sliderReleased(const W_SLIDER* psWidget);
+extern void sliderReleased(W_SLIDER* psWidget);
 
 /* Respond to a mouse moving over a slider */
 extern void sliderHiLite(W_SLIDER* psWidget);
@@ -56,5 +50,3 @@ extern void sliderHiLiteLost(W_SLIDER* psWidget);
 
 /* The slider display function */
 extern void sliderDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-
-#endif

@@ -8,8 +8,8 @@
 #define _tip_h
 #include "WidgBase.h"
 
-/* Initialize the tool tip module */
-extern void tipInitialize(void);
+/* Initialise the tool tip module */
+extern void tipInitialise(void);
 
 /*
  * Setup a tool tip.
@@ -22,8 +22,7 @@ extern void tipInitialize(void);
  * x,y,width,height - specify the position of the button to place the
  * tip by.
  */
-extern void tipStart(WIDGET* psSource, STRING* pTip, int NewFontID, UDWORD* pColours, SDWORD x, SDWORD y, UDWORD width,
-                     UDWORD height);
+extern void TipStart(WIDGET* psSource, const STRING* pTip, int NewFontID, UDWORD* pColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height);
 
 /* Stop a tool tip (e.g. if the hilite is lost on a button).
  * psSource should be the same as the widget that started the tip.

@@ -34,7 +34,7 @@ extern void transporterAddDroid(DROID* psTransporter, DROID* psDroidToAdd);
 extern BOOL checkTransporterSpace(DROID* psTransporter, DROID* psAssigned);
 /*calculates how much space is remaining on the transporter - allows droids to take 
 up different amount depending on their body size - currently all are set to one!*/
-extern UDWORD calcRemainingCapacity(const DROID* psTransporter);
+extern UDWORD calcRemainingCapacity(DROID* psTransporter);
 
 /*launches the defined transporter to the offworld map*/
 extern BOOL launchTransporter(DROID* psTransporter);
@@ -48,7 +48,7 @@ extern BOOL OrderDroidsToEmbark(void);
 // Order a single droid to embark any available transporters.
 extern BOOL OrderDroidToEmbark(DROID* psDroid);
 
-extern void intUpdateTransCapacity(struct _widget* psWidget, const struct W_CONTEXT* psContext);
+extern void intUpdateTransCapacity(WIDGET* psWidget, struct W_CONTEXT* psContext);
 
 /* Remove the Transporter Launch widget from the screen*/
 extern void intRemoveTransporterLaunch(void);
@@ -71,7 +71,7 @@ extern DROID* transporterGetScriptCurrent(void);
 //extern BOOL transporterOnMission( void );
 
 /*called when a Transporter has arrived back at the LZ when sending droids to safety*/
-extern void resetTransporter(const DROID* psTransporter);
+extern void resetTransporter(DROID* psTransporter);
 
 /* get time transporter launch button was pressed */
 extern UDWORD transporterGetLaunchTime(void);

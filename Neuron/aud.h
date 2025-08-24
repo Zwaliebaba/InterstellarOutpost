@@ -9,6 +9,8 @@
 #ifndef _AUD_H_
 #define _AUD_H_
 
+#include "audio.h"
+
 void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
 void audio_GetStaticPos(SDWORD iWorldX, SDWORD iWorldY, SDWORD* piX, SDWORD* piY, SDWORD* piZ);
 BOOL audio_ObjectDead(void* psObj);

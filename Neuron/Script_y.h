@@ -1,4 +1,4 @@
-typedef union
+using YYSTYPE = union
 {
   /* Types returned by the lexer */
   BOOL bval;
@@ -24,8 +24,7 @@ typedef union
   TRIGGER_DECL* tdecl;
   VAR_DECL* vdecl;
   VAR_IDENT_DECL* videcl;
-} YYSTYPE;
-
+};
 #define FUNCTION	257
 #define TRIGGER	258
 #define EVENT	259

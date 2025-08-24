@@ -1,33 +1,29 @@
-#ifndef i_BSPIMD
-#define i_BSPIMD
+#pragma once
 
-#include "fractions.h"
-#include "pieTypes.h"
+#include "ivisdef.h"
 
 #ifdef PIETOOL				// only needed when generating the tree
 typedef double HDVAL;
 typedef struct {HDVAL x, y, z;} iVectorHD;
 #endif
 
-typedef uint16 BSPPOLYID;			 
+using WORLDCOORD = UDWORD;
+using ANGLE = SWORD;
 
-typedef UDWORD WORLDCOORD;
-typedef SWORD ANGLE;
-
-typedef struct
+using OBJPOS = struct
 {
   WORLDCOORD x, y, z;
   ANGLE pitch, yaw, roll;
-} OBJPOS;
+};
 
-typedef struct NODE
+struct NODE
 {
   struct NODE* pPrev;
   struct NODE* pNext;
   void* pData;
-} NODE;
+};
 
-typedef NODE* PSNODE;
+using PSNODE = NODE*;
 
 typedef struct BSPPTRLIST
 {
@@ -36,8 +32,10 @@ typedef struct BSPPTRLIST
   PSNODE pHead;
   PSNODE pTail;
   PSNODE pCurPosition;
-} *PSBSPPTRLIST;
+} BSPPTRLIST,* PSBSPPTRLIST;
 
+#define	TREE_OK		(0)
+#define	TREE_FAIL	(-1)
 #define	LEFT		1
 #define	RIGHT		0
 
@@ -46,7 +44,9 @@ typedef struct BSPPTRLIST
 typedef struct BNODE
 {
   BINTREE_STUFF(BNODE);
-} BNODE, *PSBNODE;
+} BNODE,* PSBNODE;
+
+#define TOLERANCE (10)
 
 typedef struct PLANE
 {
@@ -56,7 +56,7 @@ typedef struct PLANE
   FRACT c;
   FRACT d;
   iVector vP;	// a point on the plane - in normal non-fract format
-} PLANE, *PSPLANE;
+} PLANE,* PSPLANE;
 
 #ifdef PIETOOL
 enum BINTREEORDER	{ PREORDER, INORDER, POSTORDER };
@@ -104,10 +104,14 @@ typedef struct BSPTREENODE
 	PSBSPPTRLIST	psTriSameDir;
 	PSBSPPTRLIST	psTriOppoDir;
 #endif
-} BSPTREENODE, *PSBSPTREENODE;
+} BSPTREENODE,* PSBSPTREENODE;
 
 #define		OPPOSITE_SIDE						0
 #define		IN_PLANE							1
 #define		SAME_SIDE							2
+#define		SPLIT_BY_PLANE						3
+#define		INTERSECTION_INSIDE_LINE_SEGMENT	4
+#define		INTERSECTION_OUTSIDE_LINE_SEGMENT	5
 
-#endif
+#define SPLITTING_ERROR (-1)
+

@@ -13,7 +13,7 @@
 #define     NOT_CURRENT_LIST        1
 
 /* The memory heaps for the different object types */
-extern OBJ_HEAP *psDroidHeap, *psStructHeap, *psFeatureHeap;
+extern OBJ_HEAP* psDroidHeap,* psStructHeap,* psFeatureHeap;
 
 // the memory heap for templates
 extern OBJ_HEAP* psTemplateHeap;
@@ -27,8 +27,8 @@ extern FLAG_POSITION* apsFlagPosLists[MAX_PLAYERS];
 /* The list of destroyed objects */
 extern BASE_OBJECT* psDestroyedObj;
 
-/* Initialize the object heaps */
-extern BOOL objmemInitialize(void);
+/* Initialise the object heaps */
+extern BOOL objmemInitialise(void);
 
 /* Release the object heaps */
 extern void objmemShutdown(void);
@@ -103,9 +103,9 @@ extern void removeStructFunc(FUNCTIONALITY* psDel);
 extern BASE_OBJECT* getBaseObjFromId(UDWORD id);
 extern BOOL checkValidId(UDWORD id);
 
-extern UDWORD getRepairIdFromFlag(const FLAG_POSITION* psFlag);
+extern UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag);
 
-#ifdef _DEBUG
+#ifdef DEBUG
 extern void checkFactoryFlags(void);
 #endif
 #endif

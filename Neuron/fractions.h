@@ -1,9 +1,9 @@
 #pragma once
 
-#ifdef _DEBUG
+#ifdef DEBUG
 
-SDWORD PercentFunc(char* File, UDWORD Line, SDWORD a, SDWORD b);
-SDWORD PerNumFunc(char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b);
+SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b);
+SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b);
 
 #define PERCENT(a,b) PercentFunc(__FILE__,__LINE__,a,b)
 #define PERNUM(range,a,b) PerNumFunc(__FILE__,__LINE__,range,a,b)
@@ -15,8 +15,8 @@ SDWORD PerNumFunc(char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b);
 
 #endif
 
-typedef float FRACT;
-typedef float FRACT_D;
+using FRACT = float;
+using FRACT_D = float;
 
 #define ROUND(x) ((x)>=0 ? (SDWORD)((x) + 0.5) : (SDWORD)((x) - 0.5))
 
@@ -52,6 +52,8 @@ __inline SDWORD MAKEINT_D(float f)
 }
 
 //changed definitions
+//#define MAKEINT(x) ((SDWORD)(x))
+//#define MAKEINT(x) (ftol(x))
 __inline SDWORD MAKEINT(float f)
 {
   SDWORD i;
@@ -62,6 +64,10 @@ __inline SDWORD MAKEINT(float f)
 
 //#define fastRoot(x,y) (sqrt(x * x + y * y))
 #define fastRoot(x,y) ((abs(x) > abs(y)) ? (abs(x) + abs(y)/2) : (abs(y) + abs(x)/2))
+
+//unused definitions
+//#define iSQRT_D(x) ((UDWORD)sqrt((double)x))
+//#define iSQRT(x) ((UDWORD)sqrt((double)x))
 
 #else
 

@@ -1,10 +1,3 @@
-/*
- * Definitions exported to anim.h
- */
-
-#ifndef _MAXPIDEF_H_
-#define _MAXPIDEF_H_
+#pragma once
 
 #define	INT_SCALE	1000
-
-#endif	// _MAXPIDEF_H_

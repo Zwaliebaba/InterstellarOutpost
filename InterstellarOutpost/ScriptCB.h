@@ -15,7 +15,7 @@ extern BOOL scrCBDroidTaken(void);
 extern BOOL scrCBNewDroid(void);
 
 // the attacker and target for a CALL_ATTACKED
-extern BASE_OBJECT *psScrCBAttacker, *psScrCBTarget;
+extern BASE_OBJECT* psScrCBAttacker,* psScrCBTarget;
 
 // Deal with a CALL_STRUCT_ATTACKED
 extern BOOL scrCBStructAttacked(void);
@@ -92,3 +92,4 @@ extern BOOL scrCBPlayerLeft(void);
 // alliance offered.
 extern BOOL scrCBAllianceOffer(void);
 extern UDWORD CBallFrom, CBallTo;
+

@@ -8,7 +8,7 @@
 #define _levels_h
 
 // maximum number of WRF/WDG files
-#ifdef _WIN32
+#ifdef WIN32
 #define LEVEL_MAXFILES	9
 #else
 #define LEVEL_MAXFILES	8
@@ -38,13 +38,13 @@ enum _level_type
   //already on one - ****LEAVE AS LAST ONE****
 };
 
-typedef UDWORD LEVEL_TYPE;
+using LEVEL_TYPE = UDWORD;
 
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
-#ifdef _WIN32
-typedef struct _level_dataset
+#ifdef WIN32
+using LEVEL_DATASET = struct _level_dataset
 {
   SWORD type;							// type of map
   SWORD players;						// number of players for the map
@@ -56,7 +56,7 @@ typedef struct _level_dataset
   struct _level_dataset* psChange;		// LEVEL_DATASET used when changing to this level from another
 
   struct _level_dataset* psNext;
-} LEVEL_DATASET;
+};
 
 #else
 
@@ -81,16 +81,19 @@ typedef struct _level_dataset
 // the current level descriptions
 extern LEVEL_DATASET* psLevels;
 
-BOOL levInitialize(void);
-
 // parse a level description data file
 extern BOOL levParse(UBYTE* pBuffer, SDWORD size);
+
+BOOL levInitialise(void);
 
 // shutdown the level system
 extern void levShutDown(void);
 
+// load up the base data set for a level (used by savegames)
+extern BOOL levLoadBaseData(const STRING* pName);
+
 // load up the data for a level
-extern BOOL levLoadData(STRING* pName, STRING* pSaveName, SDWORD saveType);
+extern BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType);
 
 // find the level dataset
 extern BOOL levFindDataSet(const STRING* pName, LEVEL_DATASET** ppsDataSet);
@@ -104,6 +107,6 @@ extern BOOL levReleaseMissionData(void);
 //get the type of level currently being loaded of GTYPE type
 extern SDWORD getLevelLoadType(void);
 
-extern UBYTE* getLevelName(void);
+extern const char* getLevelName(void);
 
 #endif

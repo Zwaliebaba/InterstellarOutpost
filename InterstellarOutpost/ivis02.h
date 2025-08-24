@@ -10,4 +10,11 @@
 /* Includes direct access to render modes */
 #include "ivisdef.h"
 #include "rendmode.h"
+//#include "geo.h"
+//#include "bug.h"
+//#include "pal.h"
+//#include "imd.h"
+//#include "pcx.h"
+//#include "ivisheap.h"
+//#include "tex.h"
 #endif //_ivis02_h

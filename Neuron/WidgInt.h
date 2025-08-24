@@ -3,13 +3,13 @@
 #include "WidgBase.h"
 
 /* Context information to pass into the widget functions */
-typedef struct W_CONTEXT
+struct W_CONTEXT
 {
   W_SCREEN* psScreen;			// Parent screen of the widget
   struct W_FORM* psForm;			// Parent form of the widget
   SDWORD xOffset, yOffset;	// Screen offset of the parent form
   SDWORD mx, my;				// mouse position on the form
-} W_CONTEXT;
+};
 
 /* Set the id number for widgRunScreen to return */
 extern void widgSetReturn(WIDGET* psWidget);
@@ -23,7 +23,7 @@ extern BOOL widgAllocString(STRING** ppStr);
 /* Get a string from the heap and copy in some data.
  * The string to copy will be truncated if it is too long.
  */
-extern BOOL widgAllocCopyString(STRING** ppDest, const STRING* pSrc);
+extern BOOL widgAllocCopyString(STRING** ppDest, STRING* pSrc);
 
 /* Copy one string to another
  * The string to copy will be truncated if it is longer than WIDG_MAXSTR.
@@ -37,7 +37,7 @@ extern void widgFreeString(STRING* pStr);
 extern void widgReleaseWidgetList(WIDGET* psWidgets);
 
 /* Call the correct function for mouse over */
-extern void widgHiLite(WIDGET* psWidget, const W_CONTEXT* psContext);
+extern void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext);
 
 /* Call the correct function for mouse moving off */
 extern void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext);

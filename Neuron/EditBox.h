@@ -1,14 +1,7 @@
-/*
- * EditBox.h
- *
- * Definitions for the edit box functions.
- */
-#ifndef _editbox_h
-#define _editbox_h
+#pragma once
 
-#include "WidgBase.h"
-#include "WidgInt.h"
 #include "Widget.h"
+#include "WidgInt.h"
 
 /* The widget heap */
 extern OBJ_HEAP* psEdbHeap;
@@ -21,7 +14,7 @@ extern OBJ_HEAP* psEdbHeap;
 #define WEDBS_HILITE	0x0010		//
 #define WEDBS_DISABLE   0x0020		// disable button from selection
 
-typedef struct _w_editbox
+using W_EDITBOX = struct _w_editbox
 {
   /* The common widget data */
   WIDGET_BASE;
@@ -39,31 +32,31 @@ typedef struct _w_editbox
   SWORD HilightAudioID;					// Audio ID for form clicked sound
   SWORD ClickedAudioID;					// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;		// Pointer to audio callback function
-} W_EDITBOX;
+};
 
 /* Create an edit box widget data structure */
-extern BOOL editBoxCreate(W_EDITBOX** ppsWidget, const W_EDBINIT* psInit);
+extern BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit);
 
 /* Free the memory used by an edit box */
 extern void editBoxFree(W_EDITBOX* psWidget);
 
-/* Initialize an edit box widget */
-extern void editBoxInitialize(W_EDITBOX* psWidget);
+/* Initialise an edit box widget */
+extern void editBoxInitialise(W_EDITBOX* psWidget);
 
 /* Set the current string for the edit box */
-extern void editBoxSetString(W_EDITBOX* psWidget, STRING* pText);
+extern void editBoxSetString(W_EDITBOX* psWidget, const STRING* pText);
 
 /* Respond to loss of focus */
 extern void editBoxFocusLost(W_EDITBOX* psWidget);
 
 /* Run an edit box widget */
-extern void editBoxRun(W_EDITBOX* psWidget, const W_CONTEXT* psContext);
+extern void editBoxRun(W_EDITBOX * psWidget, W_CONTEXT * psContext);
 
 /* Respond to a mouse click */
-extern void editBoxClicked(W_EDITBOX* psWidget, const W_CONTEXT* psContext);
+extern void editBoxClicked(W_EDITBOX * psWidget, W_CONTEXT * psContext);
 
 /* Respond to a mouse button up */
-extern void editBoxReleased(const W_EDITBOX* psWidget);
+extern void editBoxReleased(W_EDITBOX* psWidget);
 
 /* Respond to a mouse moving over an edit box */
 extern void editBoxHiLite(W_EDITBOX* psWidget);
@@ -76,5 +69,3 @@ extern void editBoxDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
 /* set state of edit box */
 extern void editBoxSetState(W_EDITBOX* psEditBox, UDWORD state);
-
-#endif

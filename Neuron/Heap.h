@@ -11,39 +11,41 @@
 #ifndef _heap_h
 #define _heap_h
 
-#include "Types.h"
+#include "LegacyDebug.h"
 /* Include Mem.h to get the DEBUG_MALLOC #define - this controls whether
-  * normal or debugging memory management is used.
-  */
-
+ * normal or debugging memory management is used.
+ */
+#include "Mem.h"
 
 /* structure used to store the list of free heap objects */
-typedef struct _free_object
+using FREE_OBJECT = struct _free_object
 {
   struct _free_object* psNext;
-} FREE_OBJECT;
+};
 
 /* Header for each object in DEBUG_MALLOC mode */
-typedef struct _heap_objhdr
+using HEAP_OBJHDR = struct _heap_objhdr
 {
-  STRING* pFile;
+  const char* pFile;
   SDWORD line;
   struct _heap_objhdr* psNext;
-} HEAP_OBJHDR;
+};
 
 /* structure used to store the extra space allocated for the heap */
-typedef struct _heap_extension
+using HEAP_EXTENSION = struct _heap_extension
 {
   UBYTE* pMemory;
 
   struct _heap_extension* psNext;
-} HEAP_EXTENSION;
+};
 
-typedef struct _obj_heap
+using OBJ_HEAP = struct _obj_heap
 {
   UDWORD objSize;		// The size of the objects being stored on the heap
   UDWORD initAlloc;		// The initial number of objects allocated
   UDWORD extAlloc;		// The number of objects to allocate after the initial
+  // allocation is used up
+  struct _block_heap* psBlkHeap;		// which block heap (if any) this object heap was allocated from
 
   FREE_OBJECT* psFree;	// The currently free objects
 
@@ -51,14 +53,14 @@ typedef struct _obj_heap
   HEAP_EXTENSION* psExt;		// Extension memory for the heap
 
 #if DEBUG_HEAP
-	UDWORD		maxUsage;		// The maximum number of objects used so far
-	UDWORD		currUsage;		// The number of objects being used at the moment
-	HEAP_OBJHDR	*psInUse;		// The list of headers of objects currently allocated
+  UDWORD maxUsage;		// The maximum number of objects used so far
+  UDWORD currUsage;		// The number of objects being used at the moment
+  HEAP_OBJHDR* psInUse;		// The list of headers of objects currently allocated
 
-	STRING		*pFile;			// The name of the file the heap was created in
-	SDWORD		line;			// The line of the file the heap was created on
+  const char* pFile;			// The name of the file the heap was created in
+  SDWORD line;			// The line of the file the heap was created on
 #endif
-} OBJ_HEAP;
+};
 
 /****************************************************************************************/
 /*                           Function Protoypes                                         */
@@ -66,7 +68,7 @@ typedef struct _obj_heap
 /*      These should not be called directly - use the macros below                      */
 
 /* Store the location in C code at which a call to the heap was made */
-extern void heapSetCallPos(STRING* pFileName, SDWORD lineNumber);
+extern void heapSetCallPos(const char* pFileName, SDWORD lineNumber);
 
 /* Function to create a heap
  * Takes the size of the objects to be managed by the heap,
@@ -90,6 +92,9 @@ extern void heapReset(OBJ_HEAP* psHeap);
 /* Destroy a heap and release all the memory associated with it */
 extern void heapDestroy(OBJ_HEAP* psHeap);
 
+/* Produce a summary report on the heaps ... DEBUG_MALLOC only */
+void heapReport(void);
+
 /****************************************************************************************/
 /*                            Macro definitions                                         */
 
@@ -101,7 +106,7 @@ extern void heapDestroy(OBJ_HEAP* psHeap);
 
 #define HEAP_ALLOC(psHeap, ppObject) \
 	(heapSetCallPos(__FILE__, __LINE__), \
-	 heapAlloc(psHeap, ppObject))
+	 heapAlloc(psHeap, (void**)ppObject))
 
 #else
 

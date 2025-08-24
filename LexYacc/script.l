@@ -252,10 +252,10 @@ INT						{ scr_lval.tval = VAL_INT; return TYPE; }
 	/* object					{ scr_lval.tval = VAL_OBJECT; return TYPE; } */
 
 	/* Match boolean values */
-TRUE					{ scr_lval.bval = TRUE; return BOOLEAN; }
-true					{ scr_lval.bval = TRUE; return BOOLEAN; }
-FALSE					{ scr_lval.bval = FALSE; return BOOLEAN; }
-false					{ scr_lval.bval = FALSE; return BOOLEAN; }
+TRUE					{ scr_lval.bval = TRUE; return _BOOLEAN; }
+true					{ scr_lval.bval = TRUE; return _BOOLEAN; }
+FALSE					{ scr_lval.bval = FALSE; return _BOOLEAN; }
+false					{ scr_lval.bval = FALSE; return _BOOLEAN; }
 
 	/* Match boolean operators */
 "=="					return BOOLEQUAL;

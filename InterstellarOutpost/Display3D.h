@@ -3,11 +3,11 @@
 #ifndef _display3d_h
 #define _display3d_h
 
+#include "display3ddef.h"	// This should be the only place including this file on the PC ... display3d_psx.h on the playstation
+#include "message.h"
 #include "ObjectDef.h"
 #include "PieDef.h"
 #include "PieTypes.h"
-#include "display3ddef.h"	
-#include "message.h"
 
 extern BOOL xInOrder, yInOrder, yBeforeX, spinScene;
 
@@ -20,7 +20,7 @@ extern void scaleMatrix(UDWORD percent);
 extern void setViewPos(UDWORD x, UDWORD y, BOOL Pan);
 extern void getPlayerPos(SDWORD* px, SDWORD* py);
 extern void setPlayerPos(SDWORD x, SDWORD y);
-extern void disp3d_setView(const iView* newView);
+extern void disp3d_setView(iView* newView);
 extern void disp3d_getView(iView* newView);
 
 extern void draw3DScene(void);
@@ -31,8 +31,8 @@ extern void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp);
 extern void drawTerrainTile(UDWORD i, UDWORD j);	//fast version - optimised
 void drawTerrainWaterTile(UDWORD i, UDWORD j);
 extern void drawTexturedTile(UDWORD i, UDWORD j);
-extern void renderProjectile(const PROJ_OBJECT* psCurr);
-extern void renderAnimComponent(const COMPONENT_OBJECT* psObj);
+extern void renderProjectile(PROJ_OBJECT* psCurr);
+extern void renderAnimComponent(COMPONENT_OBJECT* psObj);
 extern void renderDeliveryPoint(FLAG_POSITION* psPosition);
 extern void debugToggleSensorDisplay(void);
 
@@ -49,7 +49,7 @@ extern BOOL doWeDrawRadarBlips(void);
 extern BOOL doWeDrawProximitys(void);
 extern void setBlipDraw(BOOL val);
 extern void setProximityDraw(BOOL val);
-extern void renderShadow(const DROID* psDroid, iIMDShape* psShadowIMD);
+extern void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD);
 
 extern UDWORD getSuggestedPitch(void);
 
@@ -57,7 +57,7 @@ extern BOOL clipXY(SDWORD x, SDWORD y);
 
 extern int init3DView(void);
 extern void initViewPosition(void);
-extern iView g_player, camera;
+extern iView player, camera;
 extern iVector imdRot;
 extern UDWORD distance;
 extern UDWORD terrainOutline;
@@ -111,10 +111,10 @@ extern BOOL bRender3DOnly;
 
 extern UDWORD visibleXTiles;
 extern UDWORD visibleYTiles;
-#ifdef _WIN32
+#ifdef WIN32
 
 // Expanded PIEVERTEX.
-typedef struct
+using SVMESH = struct
 {
   // PIEVERTEX.
   SDWORD sx, sy, sz;
@@ -125,7 +125,7 @@ typedef struct
   PIELIGHT wlight;
   UBYTE drawInfo;
   UBYTE bWater;
-} SVMESH;
+};
 
 extern SVMESH tileScreenInfo[LAND_YGRD][LAND_XGRD];
 #endif
@@ -139,7 +139,7 @@ extern UDWORD getDroidRankGraphic(DROID* psDroid);
 #define	BASE_MUZZLE_FLASH_DURATION	(GAME_TICKS_PER_SEC/10)
 #define	EFFECT_MUZZLE_ADDITIVE		128
 
-#ifdef _WIN32
+#ifdef WIN32
 #define CLOSING_TIME	800
 #define LINE_TIME		600
 #define DOT_TIME		200

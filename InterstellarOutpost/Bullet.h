@@ -12,18 +12,18 @@
 #include "ObjectDef.h"
 
 /* The active bullets */
-PROJ_OBJECT* psActiveBullets;
+inline PROJ_OBJECT* psActiveBullets;
 
 //used for passing data to the checkBurnDamage function
-typedef struct _fire_box
+using FIRE_BOX = struct _fire_box
 {
   SWORD x1, y1;
   SWORD x2, y2;
   SWORD rad;
-} FIRE_BOX;
+};
 
 /* Initilise the bullet system */
-extern BOOL bulletInitialize(void);
+extern BOOL bulletInitialise(void);
 
 /* Shut Down the bullet system */
 extern void bulletShutdown(void);

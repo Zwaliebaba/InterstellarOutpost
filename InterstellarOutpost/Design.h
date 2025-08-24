@@ -2,6 +2,7 @@
 #define _design_h
 
 #include "DroidDef.h"
+#include "WidgBase.h"
 
 /* Design screen ID's */
 #define IDDES_FORM			5000		// The base form for the design screen
@@ -110,11 +111,11 @@ extern void intRemoveDesign(void);
 extern void intProcessDesign(UDWORD id);
 extern void intRunDesign(void);
 
-extern void intDisplayComponentForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void intDisplayComponentForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayDesignForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void intDisplayDesignForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
-extern void intDisplayViewForm(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void intDisplayViewForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 extern void SetDesignWidgetName(char* Name);
 

@@ -1,26 +1,17 @@
-/*
- * MapGrid.h
- *
- * Definitions for storing objects in a grid over the map.
- * The objects are stored in every grid over which they might
- * have some influence.
- *
- */
-#ifndef _mapgrid_h
-#define _mapgrid_h
+#pragma once
 
-#include "BaseObj.h"
+#include "base.h"
 
 // Number of Objects in each chunk of the grid array
 #define MAX_GRID_ARRAY_CHUNK 32
 
 // Objects are stored in an extensible array for each grid
-typedef struct _grid_array
+using GRID_ARRAY = struct _grid_array
 {
   BASE_OBJECT* apsObjects[MAX_GRID_ARRAY_CHUNK];
 
   struct _grid_array* psNext;
-} GRID_ARRAY;
+};
 
 // The number of tiles per grid
 #ifdef PSX
@@ -39,7 +30,7 @@ typedef struct _grid_array
 //extern GRID_ARRAY	*apsMapGrid[GRID_WIDTH][GRID_HEIGHT];
 
 // initialise the grid system
-extern BOOL gridInitialize(void);
+extern BOOL gridInitialise(void);
 
 // shutdown the grid system
 extern void gridShutDown(void);
@@ -74,4 +65,3 @@ extern void gridStartIterate(SDWORD x, SDWORD y);
 // should only be called after gridStartIterate
 extern BASE_OBJECT* gridIterate(void);
 
-#endif

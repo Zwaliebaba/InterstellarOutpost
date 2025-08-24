@@ -1,0 +1,86 @@
+Grammatica
+
+    0 $accept: file $end
+
+    1 file: line
+    2     | file line
+
+    3 line: TEXT QTEXT
+
+
+Eindsymbolen, met de regels waarin ze voorkomen
+
+$end (0) 0
+error (256)
+TEXT (258) 3
+QTEXT (259) 3
+
+
+Niet-eindsymbolen, met de regels waarin ze voorkomen
+
+$accept (5)
+    links: 0
+file (6)
+    links: 1 2, rechts: 0 2
+line (7)
+    links: 3, rechts: 1 2
+
+
+toestand 0
+
+    0 $accept: . file $end
+    1 file: . line
+    2     | . file line
+    3 line: . TEXT QTEXT
+
+    TEXT  shift, en ga naar toestand 1
+
+    file  ga naar toestand 2
+    line  ga naar toestand 3
+
+
+toestand 1
+
+    3 line: TEXT . QTEXT
+
+    QTEXT  shift, en ga naar toestand 4
+
+
+toestand 2
+
+    0 $accept: file . $end
+    2 file: file . line
+    3 line: . TEXT QTEXT
+
+    $end  shift, en ga naar toestand 5
+    TEXT  shift, en ga naar toestand 1
+
+    line  ga naar toestand 6
+
+
+toestand 3
+
+    1 file: line .
+
+    $standaard  reduceren via regel 1 (file)
+
+
+toestand 4
+
+    3 line: TEXT QTEXT .
+
+    $standaard  reduceren via regel 3 (line)
+
+
+toestand 5
+
+    0 $accept: file $end .
+
+    $standaard  accepteer
+
+
+toestand 6
+
+    2 file: file line .
+
+    $standaard  reduceren via regel 2 (file)

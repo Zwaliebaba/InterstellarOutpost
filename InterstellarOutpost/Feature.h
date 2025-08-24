@@ -27,7 +27,7 @@ extern BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize);
 extern void featureStatsShutDown(void);
 
 // Set the tile no draw flags for a structure
-extern void setFeatTileDraw(const FEATURE* psFeat);
+extern void setFeatTileDraw(FEATURE* psFeat);
 
 /* Create a feature on the map */
 extern FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave);
@@ -49,7 +49,7 @@ extern SDWORD getFeatureStatFromName(STRING* pName);
 
 /*looks around the given droid to see if there is any building 
 wreckage to clear*/
-extern FEATURE* checkForWreckage(const DROID* psDroid);
+extern FEATURE* checkForWreckage(DROID* psDroid);
 
 extern BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 

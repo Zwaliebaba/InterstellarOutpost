@@ -1,13 +1,26 @@
-#pragma once
+/*
+ * types.h
+ *
+ * Simple type definitions.
+ *
+ */
+#ifndef _types_h
+#define _types_h
+
+/* Check the header files have been included from frame.h if they
+ * are used outside of the framework library.
+ */
 
 /* Basic numeric types */
-typedef uint8_t UBYTE;
-typedef int8_t SBYTE;
-typedef char STRING;
-typedef uint16_t UWORD;
-typedef int16_t SWORD;
-typedef uint32_t UDWORD;
-typedef int32_t SDWORD;
+using UBYTE = unsigned char;
+using SBYTE = char;
+using STRING = char;
+using UWORD = unsigned short;
+using SWORD = signed short;
+using UDWORD = unsigned int;
+using SDWORD = signed int;
+
+using BOOL = int;
 
 /* Numeric size defines */
 #define UBYTE_MAX	0xff
@@ -20,9 +33,6 @@ typedef int32_t SDWORD;
 #define SDWORD_MIN	(0x80000000)
 #define SDWORD_MAX	0x7fffffff
 
-/* Standard Defines */
-#define nullptr ((void *)0)
-
 /* locale types */
 
 #define LOCAL                   static
@@ -30,7 +40,6 @@ typedef int32_t SDWORD;
 #define REGISTER                register
 #define FAST                    register
 #define IMPORT                  extern
-#define VOID                    void
 
 #define	ONEINTWO				rand()%2==0
 #define ONEINTHREE				rand()%3==0
@@ -71,3 +80,5 @@ typedef int32_t SDWORD;
 /* Break loop construct */
 
 #define FOREVER for (;;)
+
+#endif

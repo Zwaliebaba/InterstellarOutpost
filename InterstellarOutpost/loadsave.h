@@ -5,8 +5,11 @@
 #ifndef _loadsave_h
 #define _loadsave_h
 
+/*
+ *	Global Definitions
+ */
 
-typedef enum _loadsave_mode
+using LOADSAVE_MODE = enum _loadsave_mode
 {
   LOAD_FRONTEND,
   LOAD_MISSIONEND,
@@ -15,7 +18,11 @@ typedef enum _loadsave_mode
   SAVE_INGAME,
   LOAD_FORCE,
   SAVE_FORCE
-} LOADSAVE_MODE;
+};
+
+/*
+ *	Global Variables
+ */
 
 extern BOOL bLoadSaveUp;							// true when interface is up and should be run.
 //the name of the save game to load from the front end
@@ -23,12 +30,16 @@ extern STRING saveGameName[256];
 extern STRING sRequestResult[255];
 extern BOOL bRequestLoad;
 
+/*
+ *	Global ProtoTypes
+ */
+
 extern void drawBlueBox(UDWORD x, UDWORD y, UDWORD w, UDWORD h);
 
-extern BOOL addLoadSave(LOADSAVE_MODE mode, CHAR* defaultdir, CHAR* extension, CHAR* title);
-extern BOOL closeLoadSave(VOID);
+extern BOOL addLoadSave(LOADSAVE_MODE mode, const CHAR* defaultdir, const CHAR* extension, const CHAR* title);
+extern BOOL closeLoadSave(void);
 extern BOOL runLoadSave(BOOL bResetMissionWidgets);
-extern BOOL displayLoadSave(VOID);
+extern BOOL displayLoadSave(void);
 
 extern void removeWildcards(char* pStr);
 
@@ -38,7 +49,7 @@ BOOL saveInMissionRes(void);
 // return whether the save screen was displayed in the middle of a mission
 BOOL saveMidMission(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 extern void deleteSaveGame(char* saveGameName);
 #endif
 #endif/_loadsave_h

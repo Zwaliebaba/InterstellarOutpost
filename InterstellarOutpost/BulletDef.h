@@ -1,32 +1,25 @@
-/*
- * BulletDef.h
- *
- * Structure Definitions for the bullet object.
- *
- */
+#pragma once
 
-#ifndef _bulletdef_h
-#define _bulletdef_h
-
+#include "Base.h"
 #include "StatsDef.h"
 
-typedef enum PROJ_STATE
+using PROJ_STATE = enum PROJ_STATE
 {
   PROJ_INFLIGHT,
   PROJ_IMPACT,
   PROJ_POSTIMPACT
-} PROJ_STATE;
+};
 
 struct PROJ_OBJECT;
 
-typedef void (*PROJECTILE_FUNC)(struct PROJ_OBJECT* psObj);
+using PROJECTILE_FUNC = void(*)(struct PROJ_OBJECT* psObj);
 
-typedef struct PROJECTILE
+using PROJECTILE = struct PROJECTILE
 {
   struct PROJECTILE* psNext;
-} PROJECTILE;
+};
 
-typedef struct PROJ_OBJECT
+using PROJ_OBJECT = struct PROJ_OBJECT
 {
   /* Use only simple object elements */
   SIMPLE_ELEMENTS(struct PROJ_OBJECT);
@@ -52,6 +45,5 @@ typedef struct PROJ_OBJECT
   UDWORD targetRadius;	// needed to backtrack the projectiles.. Apologies to psx..:-(
 
   PROJECTILE_FUNC pInFlightFunc;
-} PROJ_OBJECT;
+};
 
-#endif

@@ -7,11 +7,11 @@
 	temporary world 'effects 
 	Alex McLean, Pumpkin Studios, EIDOS Interactive, 1998.
 */
-#include "pieTypes.h"
 #include "piedef.h"
+#include "pieTypes.h"
 
 /* All the effect groups */
-typedef enum
+using EFFECT_GROUP = enum
 {
   EFFECT_EXPLOSION,
   EFFECT_CONSTRUCTION,
@@ -25,10 +25,10 @@ typedef enum
   EFFECT_DUST_BALL,
   EFFECT_FIRE,
   EFFECT_FIREWORK
-} EFFECT_GROUP;
+};
 
 /* Might not even need this */
-typedef enum
+using EFFECT_TYPE = enum
 {
   EXPLOSION_TYPE_SMALL,
   EXPLOSION_TYPE_VERY_SMALL,
@@ -57,6 +57,7 @@ EXPLOSION_TYPE_RESEARCHMODULE,
   GRAVITON_TYPE_EMITTING_DR,
   GRAVITON_TYPE_EMITTING_ST,
   GRAVITON_TYPE_GIBLET,
+
   SMOKE_TYPE_DRIFTING,
   SMOKE_TYPE_DRIFTING_HIGH,
   SMOKE_TYPE_DRIFTING_SMALL,
@@ -67,7 +68,9 @@ EXPLOSION_TYPE_RESEARCHMODULE,
   FIRE_TYPE_SMOKY,
   FIRE_TYPE_SMOKY_BLUE,
   CONSTRUCTION_TYPE_DRIFTING,
+
   BLOOD_TYPE_NORMAL,
+
   DUST_TYPE_NORMAL,
   DESTRUCTION_TYPE_DROID,
   DESTRUCTION_TYPE_STRUCTURE,
@@ -75,28 +78,31 @@ EXPLOSION_TYPE_RESEARCHMODULE,
   DESTRUCTION_TYPE_WALL_SECTION,
   DESTRUCTION_TYPE_FEATURE,
   DESTRUCTION_TYPE_SKYSCRAPER,
+
   SAT_LASER_STANDARD,
+
   WAYPOINT_TYPE,
+
   FIREWORK_TYPE_STARBURST,
   FIREWORK_TYPE_LAUNCHER,
-} EFFECT_TYPE;
+};
 
 /* Is the slot currently being used and is it active? */
-typedef enum
+using EFFECT_STATUS = enum
 {
   ES_INACTIVE,
   ES_ACTIVE,
   ES_DORMANT
-} EFFECT_STATUS;
+};
 
-typedef enum
+using LAND_LIGHT_SPEC = enum
 {
   LL_MIDDLE,
   LL_INNER,
   LL_OUTER
-} LAND_LIGHT_SPEC;
+};
 
-#ifdef _WIN32
+#ifdef WIN32
 #define MAX_EFFECTS	2500
 #else
 #define MAX_EFFECTS	150
@@ -175,7 +181,7 @@ typedef enum
 	for the PlayStation? 
 */
 
-typedef struct _effect_def
+using EFFECT = struct _effect_def
 {
   UBYTE status;			// what status is the present effect - active/inactive/dormant
   UBYTE control;		// Controls the bits above - essential,flips etc
@@ -195,7 +201,7 @@ typedef struct _effect_def
   UWORD lifeSpan;		// what is it's life expectancy?
   UWORD radius;			// Used for area effects
   struct iIMDShape* imd;			// pointer to the imd the effect uses.
-} EFFECT;
+};
 
 #define KILL_EFFECT(x)	(x)->status = ES_INACTIVE; \
 						(x)->control = (UBYTE) 0
@@ -208,8 +214,8 @@ extern void effectGiveAuxVarSec(UDWORD var); // and so's this
 extern void initEffectsSystem(void);
 extern void processEffects(void);
 extern void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd, BOOL lit);
-extern void addMultiEffect(const iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified,
-                           struct iIMDShape* imd, UDWORD number, BOOL lit, UDWORD size);
+extern void addMultiEffect(iVector* basePos, iVector* scatter, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specified, struct iIMDShape* imd,
+                           UDWORD number, BOOL lit, UDWORD size);
 
 extern void drawEffects(void);
 extern void renderEffect(EFFECT* psEffect);

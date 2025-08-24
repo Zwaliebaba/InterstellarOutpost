@@ -1,10 +1,4 @@
-/*
- * Surface.h
- *
- * Surface utility function prototypes.
- */
-#ifndef _surface_h
-#define _surface_h
+#pragma once
 
 /* Create a DD surface.
  *
@@ -39,12 +33,10 @@ extern BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to 
                                 LPDIRECTDRAWSURFACE4 psSrc);		// The surface to load from
 
 /* Load a BMP file and create a system memory surface to store it in */
-extern BOOL surfCreateFromBMP(STRING* pFileName,	// The BMP file
-                              LPDIRECTDRAWSURFACE4* ppsSurface,// The created surface
-                              UDWORD* pWidth,	// The width of the image
-                              UDWORD* pHeight);	// The height of the image
+extern BOOL surfCreateFromBMP(STRING * pFileName,	// The BMP file
+                              LPDIRECTDRAWSURFACE4 * ppsSurface,// The created surface
+                              UDWORD * pWidth,	// The width of the image
+                              UDWORD * pHeight);	// The height of the image
 
 /* set surface colour key */
 extern HRESULT DDSetColorKey(IDirectDrawSurface4* pdds, COLORREF rgb);
-
-#endif

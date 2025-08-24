@@ -23,8 +23,8 @@ extern UBYTE** apEquivZones;
 
 extern UBYTE* aZoneReachable;
 
-// Initialize the gateway system
-BOOL gwInitialize(void);
+// Initialise the gateway system
+BOOL gwInitialise(void);
 
 // Shutdown the gateway system
 void gwShutDown(void);
@@ -108,7 +108,7 @@ BOOL gwNewEquivTable(SDWORD numZones);
 void gwFreeEquivTable(void);
 
 // set the zone equivalence for a zone
-BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, const UBYTE* pEquiv);
+BOOL gwSetZoneEquiv(SDWORD zone, SDWORD numEquiv, UBYTE* pEquiv);
 
 // see if a zone is reachable
 BOOL gwZoneReachable(SDWORD zone);

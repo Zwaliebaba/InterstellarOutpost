@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DroidDef.h"
+#include "StatsDef.h"
 
 // The number of available command droids for each player
 //extern SWORD	numCommandDroids[MAX_PLAYERS];
@@ -8,14 +9,14 @@
 // The command droids for each player
 //extern COMMAND_DROID	asCommandDroids[MAX_PLAYERS][MAX_CMDDROIDS];
 
-// Initialize the command droids
+// Initialise the command droids
 extern BOOL cmdDroidInit(void);
 
 // ShutDown the command droids
 extern void cmdDroidShutDown(void);
 
 // Make new command droids available
-extern void cmdDroidAvailable(const BRAIN_STATS* psBrainStats, SDWORD player);
+extern void cmdDroidAvailable(BRAIN_STATS* psBrainStats, SDWORD player);
 
 // create a command droid
 //extern BOOL buildCommandDroid(SDWORD player, SDWORD droid, DROID *psDroid);
@@ -42,10 +43,10 @@ extern void cmdDroidClearDesignator(UDWORD player);
 extern SDWORD cmdDroidGetIndex(DROID* psCommander);
 
 // get the experience level of a command droid
-extern SDWORD cmdDroidGetLevel(const DROID* psCommander);
+extern SDWORD cmdDroidGetLevel(DROID* psCommander);
 
 // get the maximum group size for a command droid
-extern SDWORD cmdDroidMaxGroup(const DROID* psCommander);
+extern SDWORD cmdDroidMaxGroup(DROID* psCommander);
 
 // update the kills of a command droid if psKiller is in a command group
 extern void cmdDroidUpdateKills(DROID* psKiller);
@@ -60,7 +61,8 @@ extern SDWORD cmdDroidEvasionMod(DROID* psDroid);
 extern SDWORD cmdGetCommanderLevel(DROID* psDroid);
 
 // Select all droids assigned to the passed in command droids
-extern void cmdSelectSubDroids(const DROID* psDroid);
+extern void cmdSelectSubDroids(DROID* psDroid);
 
 // note that commander experience should be increased
 extern void cmdDroidMultiExpBoost(BOOL bDoit);
+

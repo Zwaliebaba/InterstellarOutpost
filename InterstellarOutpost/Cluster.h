@@ -1,6 +1,5 @@
 #pragma once
 
-#include "BaseObj.h"
 #include "DroidDef.h"
 #include "StructureDef.h"
 
@@ -31,7 +30,7 @@ extern UDWORD aClusterAttacked[CLUSTER_MAX];
 extern UBYTE aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
-extern void clustInitialize(void);
+extern void clustInitialise(void);
 
 // update routine for the cluster system
 extern void clusterUpdate(void);
@@ -61,7 +60,7 @@ extern void clustObjectSeen(BASE_OBJECT* psObj, BASE_OBJECT* psViewer);
 extern void clustObjectAttacked(BASE_OBJECT* psObj);
 
 // get the cluster ID for an object
-extern SDWORD clustGetClusterID(const BASE_OBJECT* psObj);
+extern SDWORD clustGetClusterID(BASE_OBJECT* psObj);
 
 // get the actual cluster number from a cluster ID
 extern SDWORD clustGetClusterFromID(SDWORD clusterID);

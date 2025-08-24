@@ -1,11 +1,4 @@
-/*
- * Structure.h
- *
- * Definitions for the structures.
- *
- */
-#ifndef _structure_h
-#define _structure_h
+#pragma once
 
 #include "ObjectDef.h"
 #include "StructureDef.h"
@@ -31,7 +24,7 @@
 
 /*This should correspond to the structLimits! */
 #define	MAX_FACTORY			5
-#ifdef _WIN32
+#ifdef WIN32
 #define MAX_PROD_RUN	20
 
 #else
@@ -83,13 +76,13 @@ extern STRUCTSTRENGTH_MODIFIER asStructStrengthModifier[WE_NUMEFFECTS][NUM_STRUC
 
 extern BOOL IsPlayerDroidLimitReached(UDWORD PlayerNumber);
 extern BOOL IsPlayerStructureLimitReached(UDWORD PlayerNumber);
-extern BOOL CheckHaltOnMaxUnitsReached(const STRUCTURE* psStructure);
+extern BOOL CheckHaltOnMaxUnitsReached(STRUCTURE* psStructure);
 
 extern BOOL loadStructureStats(SBYTE* pStructData, UDWORD bufferSize);
 extern BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize);
 extern BOOL loadStructureFunctions(SBYTE* pFunctionData, UDWORD bufferSize);
 /*Load the Structure Strength Modifiers from the file exported from Access*/
-extern BOOL loadStructureStrengthModifiers(const char* _pStrengthModData, UDWORD bufferSize);
+extern BOOL loadStructureStrengthModifiers(SBYTE* pStrengthModData, UDWORD bufferSize);
 
 extern BOOL structureStatsShutDown(void);
 
@@ -102,7 +95,7 @@ extern BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, U
 extern void createTestStructures(void);
 
 // Set the tile no draw flags for a structure
-extern void setStructTileDraw(const STRUCTURE* psStruct);
+extern void setStructTileDraw(STRUCTURE* psStruct);
 
 //builds a specified structure at a given location
 extern STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, UDWORD player, BOOL FromSave);
@@ -140,18 +133,18 @@ extern BOOL checkWidth(UDWORD maxRange, UDWORD x, UDWORD y, UDWORD* pDroidX, UDW
 /* check along the length of a structure for an empty space */
 extern BOOL checkLength(UDWORD maxRange, UDWORD x, UDWORD y, UDWORD* pDroidX, UDWORD* pDroidY);
 
-extern SWORD buildFoundation(const STRUCTURE_STATS* psStructStats, UDWORD x, UDWORD y);
+extern SWORD buildFoundation(STRUCTURE_STATS* psStructStats, UDWORD x, UDWORD y);
 
 //initialise the structure limits structure
 extern void initStructLimits(void);
 /* set the current number of structures of each type built */
 extern void setCurrentStructQuantity(BOOL displayError);
 /* get a stat inc based on the name */
-extern SDWORD getStructStatFromName(STRING* pName);
+extern SDWORD getStructStatFromName(const STRING* pName);
 /*check to see if the structure is 'doing' anything  - return TRUE if idle*/
-extern BOOL structureIdle(const STRUCTURE* psBuilding);
+extern BOOL structureIdle(STRUCTURE* psBuilding);
 /*checks to see if any structure exists of a specified type with a specified status */
-extern BOOL checkStructureStatus(const STRUCTURE_STATS* psStats, UDWORD player, UDWORD status);
+extern BOOL checkStructureStatus(STRUCTURE_STATS* psStats, UDWORD player, UDWORD status);
 /*sets the point new droids go to - x/y in world coords for a Factory*/
 extern void setAssemblyPoint(FLAG_POSITION* psAssemblyPoint, UDWORD x, UDWORD y, UDWORD player, BOOL bCheck);
 //extern void createAssemblyPoint(STRUCTURE* psStruct);
@@ -161,7 +154,7 @@ extern void processDeliveryPoint(UDWORD player, UDWORD x, UDWORD y);
 
 /*called when a structure has been built - checks through the list of callbacks 
 for the scripts*/
-extern void structureCompletedCallback(const STRUCTURE_STATS* psStructType);
+extern void structureCompletedCallback(STRUCTURE_STATS* psStructType);
 
 /*initialises the flag before a new data set is loaded up*/
 extern void initFactoryNumFlag(void);
@@ -172,7 +165,7 @@ extern void resetFactoryNumFlag(void);
 extern STRUCTURE_STATS* structGetDemolishStat(void);
 
 /*find a location near to the factory to start the droid of*/
-extern BOOL placeDroid(const STRUCTURE* psStructure, UDWORD* droidX, UDWORD* droidY);
+extern BOOL placeDroid(STRUCTURE* psStructure, UDWORD* droidX, UDWORD* droidY);
 
 /*sets the flag to indicate a Power Generator Exists - so do Oil Derrick anim*/
 //extern void setPowerGenExists(BOOL state, UDWORD player);
@@ -205,11 +198,11 @@ through the list of structures at Home Base when on an offWorld mission map*/
 extern BOOL radarCheckForHQ(UDWORD player);
 
 // Set the command droid that factory production should go to
-//struct COMMAND_DROID;
-extern void assignFactoryCommandDroid(STRUCTURE* psStruct, struct DROID* psCommander);
+//struct _command_droid;
+extern void assignFactoryCommandDroid(STRUCTURE* psStruct, DROID* psCommander);
 
 // remove all factories from a command droid
-void clearCommandDroidFactory(const DROID* psDroid);
+void clearCommandDroidFactory(DROID* psDroid);
 
 /*for a given structure, return a pointer to its module stat */
 extern STRUCTURE_STATS* getModuleStat(STRUCTURE* psStruct);
@@ -229,7 +222,7 @@ extern void printStructureInfo(STRUCTURE* psStructure);
 
 /*Checks the template type against the factory type - returns FALSE 
 if not a good combination!*/
-extern BOOL validTemplateForFactory(const DROID_TEMPLATE* psTemplate, const STRUCTURE* psFactory);
+extern BOOL validTemplateForFactory(DROID_TEMPLATE* psTemplate, STRUCTURE* psFactory);
 
 /*calculates the damage caused to the resistance levels of structures*/
 //extern BOOL electronicDamage(STRUCTURE *psStructure, UDWORD damage, UBYTE attackPlayer);
@@ -245,21 +238,21 @@ extern BOOL checkSpecificStructExists(UDWORD structInc, UDWORD player);
 
 /*Access functions for the upgradeable stats of a structure*/
 extern UDWORD structureBody(STRUCTURE* psStruct);
-extern UDWORD structureArmour(const STRUCTURE_STATS* psStats, UBYTE player);
-extern UDWORD structureResistance(const STRUCTURE_STATS* psStats, UBYTE player);
+extern UDWORD structureArmour(STRUCTURE_STATS* psStats, UBYTE player);
+extern UDWORD structureResistance(STRUCTURE_STATS* psStats, UBYTE player);
 /*this returns the Base Body points of a structure - regardless of upgrade*/
 extern UDWORD structureBaseBody(STRUCTURE* psStructure);
 
 extern void hqReward(UBYTE losingPlayer, UBYTE rewardPlayer);
 
 // Is a structure a factory of somekind?
-extern BOOL StructIsFactory(const STRUCTURE* Struct);
+extern BOOL StructIsFactory(STRUCTURE* Struct);
 
 // Is a flag a factory delivery point?
-extern BOOL FlagIsFactory(const FLAG_POSITION* psCurrFlag);
+extern BOOL FlagIsFactory(FLAG_POSITION* psCurrFlag);
 
 // Find a factories corresonding delivery point.
-extern FLAG_POSITION* FindFactoryDelivery(const STRUCTURE* Struct);
+extern FLAG_POSITION* FindFactoryDelivery(STRUCTURE* Struct);
 
 //Find the factory associated with the delivery point - returns NULL if none exist
 extern STRUCTURE* findDeliveryFactory(FLAG_POSITION* psDelPoint);
@@ -269,13 +262,13 @@ one to build - if any*/
 extern DROID_TEMPLATE* factoryProdUpdate(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate);
 
 //increment the production run for this type
-extern void factoryProdAdjust(const STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, BOOL add);
+extern void factoryProdAdjust(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate, BOOL add);
 
 //returns the quantity of a specific template in the production list
-extern UDWORD getProductionQuantity(const STRUCTURE* psStructure, const DROID_TEMPLATE* psTemplate);
+extern UDWORD getProductionQuantity(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate);
 /*returns the quantity of a specific template in the production list that 
 have already been built*/
-extern UDWORD getProductionBuilt(const STRUCTURE* psStructure, const DROID_TEMPLATE* psTemplate);
+extern UDWORD getProductionBuilt(STRUCTURE* psStructure, DROID_TEMPLATE* psTemplate);
 
 //looks through a players production list to see if a command droid is being built
 extern UBYTE checkProductionForCommand(UBYTE player);
@@ -284,7 +277,7 @@ extern UBYTE checkProductionForCommand(UBYTE player);
 extern void checkDeliveryPoints(UDWORD version);
 
 //adjust the loop quantity for this factory
-extern void factoryLoopAdjust(const STRUCTURE* psStruct, BOOL add);
+extern void factoryLoopAdjust(STRUCTURE* psStruct, BOOL add);
 
 /*cancels the production run for the factory and returns any power that was 
 accrued but not used*/
@@ -294,7 +287,7 @@ extern void cancelProduction(STRUCTURE* psBuilding);
 extern void holdProduction(STRUCTURE* psBuilding);
 
 /*release a factory's production run from hold*/
-extern void releaseProduction(const STRUCTURE* psBuilding);
+extern void releaseProduction(STRUCTURE* psBuilding);
 
 /*This function is called after a game is loaded so that any resource extractors 
 that are active are initialised for when to start*/
@@ -308,37 +301,37 @@ extern FRACT structHeightScale(STRUCTURE* psStruct);
 
 /*compares the structure sensor type with the droid weapon type to see if the 
 FIRE_SUPPORT order can be assigned*/
-extern BOOL structSensorDroidWeapon(const STRUCTURE* psStruct, DROID* psDroid);
+extern BOOL structSensorDroidWeapon(STRUCTURE* psStruct, DROID* psDroid);
 
 /*checks if the structure has a Counter Battery sensor attached - returns 
 TRUE if it has*/
-extern BOOL structCBSensor(const STRUCTURE* psStruct);
+extern BOOL structCBSensor(STRUCTURE* psStruct);
 /*checks if the structure has a Standard Turret sensor attached - returns 
 TRUE if it has*/
-extern BOOL structStandardSensor(const STRUCTURE* psStruct);
+extern BOOL structStandardSensor(STRUCTURE* psStruct);
 
 /*checks if the structure has a VTOL Intercept sensor attached - returns 
 TRUE if it has*/
-extern BOOL structVTOLSensor(const STRUCTURE* psStruct);
+extern BOOL structVTOLSensor(STRUCTURE* psStruct);
 
 /*checks if the structure has a VTOL Counter Battery sensor attached - returns 
 TRUE if it has*/
-extern BOOL structVTOLCBSensor(const STRUCTURE* psStruct);
+extern BOOL structVTOLCBSensor(STRUCTURE* psStruct);
 
 // return the nearest rearm pad
 // if bClear is true it tries to find the nearest clear rearm pad in
 // the same cluster as psTarget
 // psTarget can be NULL
-STRUCTURE* findNearestReArmPad(DROID* psDroid, const STRUCTURE* psTarget, BOOL bClear);
+STRUCTURE* findNearestReArmPad(DROID* psDroid, STRUCTURE* psTarget, BOOL bClear);
 
 // check whether a rearm pad is clear
-BOOL clearRearmPad(const STRUCTURE* psStruct);
+BOOL clearRearmPad(STRUCTURE* psStruct);
 
 // clear a rearm pad for a vtol to land on it
 void ensureRearmPadClear(STRUCTURE* psStruct, DROID* psDroid);
 
 // return whether a rearm pad has a vtol on it
-BOOL vtolOnRearmPad(const STRUCTURE* psStruct, DROID* psDroid);
+BOOL vtolOnRearmPad(STRUCTURE* psStruct, DROID* psDroid);
 
 /* Just returns true if the structure's present body points aren't as high as the original*/
 extern BOOL structIsDamaged(STRUCTURE* psStruct);
@@ -346,11 +339,11 @@ extern BOOL structIsDamaged(STRUCTURE* psStruct);
 // give a structure from one player to another - used in Electronic Warfare
 extern STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, UBYTE attackPlayer, BOOL bFromScript);
 
-/*Initialize the production list and set up the production player*/
+/*Initialise the production list and set up the production player*/
 extern void changeProductionPlayer(UBYTE player);
 
 // La!
-extern BOOL IsStatExpansionModule(const STRUCTURE_STATS* psStats);
+extern BOOL IsStatExpansionModule(STRUCTURE_STATS* psStats);
 
 /*checks that the structure stats have loaded up as expected - must be done after 
 all StructureStats parts have been loaded*/
@@ -364,10 +357,8 @@ extern UDWORD getMaxDroids(UDWORD PlayerNumber);
 // check whether a factory of a certain number and type exists
 extern BOOL checkFactoryExists(UDWORD player, UDWORD factoryType, UDWORD inc);
 
-extern BOOL ptInStructure(const STRUCTURE* psStruct, UDWORD x, UDWORD y);
+extern BOOL ptInStructure(STRUCTURE* psStruct, UDWORD x, UDWORD y);
 
 /*checks the structure passed in is a Las Sat structure which is currently 
 selected - returns TRUE if valid*/
-extern BOOL lasSatStructSelected(const STRUCTURE* psStruct);
-
-#endif
+extern BOOL lasSatStructSelected(STRUCTURE* psStruct);

@@ -1,4 +1,4 @@
-typedef union
+using YYSTYPE = union
 {
   BOOL bval;
   INTERP_TYPE tval;
@@ -7,8 +7,7 @@ typedef union
   SDWORD ival;
   VAR_INIT sInit;
   ARRAY_INDEXES* arrayIndex;
-} YYSTYPE;
-
+};
 #define BOOLEAN	257
 #define INTEGER	258
 #define IDENT	259

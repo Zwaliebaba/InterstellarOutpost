@@ -20,8 +20,8 @@ struct COMPONENT_OBJECT;
 
 /* typedefs */
 
-typedef void (*ANIMOBJDONEFUNC)(struct ANIM_OBJECT* psObj);
-typedef BOOL (*ANIMOBJDIEDTESTFUNC)(void* psParent);
+using ANIMOBJDONEFUNC = void(*)(struct ANIM_OBJECT* psObj);
+using ANIMOBJDIEDTESTFUNC = BOOL(*)(void* psParent);
 
 /* struct member macros */
 
@@ -43,18 +43,18 @@ typedef BOOL (*ANIMOBJDIEDTESTFUNC)(void* psParent);
 	/* this must be the last entry in this structure */		\
 	COMPONENT_OBJECT	apComponents[ANIM_MAX_COMPONENTS];
 
-typedef struct COMPONENT_OBJECT
+using COMPONENT_OBJECT = struct COMPONENT_OBJECT
 {
   COMPONENT_ELEMENTS(struct COMPONENT_OBJECT)
-} COMPONENT_OBJECT;
+};
 
-typedef struct ANIM_OBJECT
+using ANIM_OBJECT = struct ANIM_OBJECT
 {
   struct ANIM_OBJECT* psNext;
 
   /* this must be the last entry in this structure */
   ANIM_OBJECT_ELEMENTS(struct ANIM_OBJECT)
-} ANIM_OBJECT;
+};
 
 BOOL animObj_Init(ANIMOBJDIEDTESTFUNC pDiedFunc);
 void animObj_Update(void);
@@ -65,7 +65,9 @@ void animObj_SetDoneFunc(ANIM_OBJECT* psObj, ANIMOBJDONEFUNC pDoneFunc);
 ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UWORD uwCycles);
 BOOL animObj_Remove(ANIM_OBJECT** ppsObj, int iAnimID);
 
+ANIM_OBJECT* animObj_GetFirst(void);
+ANIM_OBJECT* animObj_GetNext(void);
 ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID);
-UWORD animObj_GetFrame3D(const ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
+UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
 
 #endif	/* _ANIMOBJ_H_ */

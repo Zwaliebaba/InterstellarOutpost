@@ -4,6 +4,7 @@
 
 // --------------- All those keyboard mappable functions */
 extern void kf_HalveHeights(void);
+extern void kf_DebugDroidInfo(void);
 extern void kf_BuildInfo(void);
 extern void kf_UpdateWindow(void);
 extern void kf_FrameRate(void);

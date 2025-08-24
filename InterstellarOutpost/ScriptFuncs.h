@@ -1,6 +1,12 @@
-#pragma once
-
-#include "BaseObj.h"
+/*
+ * ScriptFuncs.h
+ *
+ * All the C functions callable from the script code
+ *
+ */
+#ifndef _scriptfuncs_h
+#define _scriptfuncs_h
+#include "base.h"
 
 // not used in scripts, but used in code.
 extern BOOL objectInRange(BASE_OBJECT* psList, SDWORD x, SDWORD y, SDWORD range);
@@ -173,7 +179,7 @@ extern BOOL scrSetStructureLimits(void);
 // Sets all structure limits for a player to a specified value
 extern BOOL scrSetAllStructureLimits(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 //multiplayer limit handler
 extern BOOL scrApplyLimitSet(void);
 #endif
@@ -192,7 +198,7 @@ extern BOOL scrAddConsoleText(void);
 // same as above - but it doesn't clear what's there and isn't permanent
 extern BOOL scrShowConsoleText(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 /* Adds console text without clearing old */
 extern BOOL scrTagConsoleText(void);
 #endif
@@ -359,7 +365,7 @@ extern BOOL scrSetRadarZoom(void);
 extern BOOL scrSetReinforcementTime(void);
 
 //set how long an offworld mission can last -1 = no limit
-extern scrSetMissionTime(void);
+extern int scrSetMissionTime(void);
 
 // this returns how long is left for the current mission time is 1/100th sec - same units as passed in
 extern BOOL scrMissionTimeRemaining(void);
@@ -419,12 +425,12 @@ extern BOOL scrForceDamage(void);
 
 extern BOOL scrGetGameStatus(void);
 
-typedef enum gamestatus
+using GAMESTATUS = enum gamestatus
 {
   STATUS_ReticuleIsOpen,
   STATUS_BattleMapViewEnabled,
   STATUS_DeliveryReposInProgress
-} GAMESTATUS;
+};
 
 //get the colour number used by a player
 extern BOOL scrGetPlayerColour(void);
@@ -486,3 +492,5 @@ extern BOOL scrResetLimboMission(void);
 
 // skirmish lassat fire.
 extern BOOL scrSkFireLassat(void);
+
+#endif

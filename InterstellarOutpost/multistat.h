@@ -21,43 +21,43 @@ typedef struct
 
   DWORD killsToAdd;					// things to add next time score is updated.
   SDWORD scoreToAdd;
-} PLAYERSTATS, *LPPLAYERSTATS;
+} PLAYERSTATS,* LPPLAYERSTATS;
 
 typedef struct
 {								// complete info.
   STRING name[255];
   PLAYERSTATS stats;
   UBYTE padding[4];					// used to fill encryption array & confuse enduser.
-} SAVEDPLAYERSTATS, *LPSAVEDPLAYERSTATS;
+} SAVEDPLAYERSTATS,* LPSAVEDPLAYERSTATS;
 
-typedef struct _forcemember
+using FORCE_MEMBER = struct _forcemember
 {
   DROID_TEMPLATE* pTempl;			// pointer to template to use for this droid
   struct _forcemember* psNext;			// Pointer to next template
-} FORCE_MEMBER;
+};
 
-typedef struct _force
+using FORCE = struct _force
 {
   DROID_TEMPLATE* pForceTemplates;
   FORCE_MEMBER* pMembers;
-} FORCE;
+};
 
 extern FORCE Force;														// the selected force.
 
 //  Force defs.
 extern BOOL removeFromForce(UDWORD number);					// remove a droid from force
 extern BOOL addToForce(const DROID_TEMPLATE* templ);			// add a droid (templ) to force
-extern VOID useTheForce(BOOL bAddTempl);					// place the force in the game
-extern BOOL saveForce(const char* name, FORCE* pfForce);
-extern BOOL loadForce(const char* name);
+extern void useTheForce(BOOL bAddTempl);					// place the force in the game
+extern BOOL saveForce(char* name, FORCE* pfForce);
+extern BOOL loadForce(char* name);
 
 // stat defs
-extern BOOL saveMultiStats(const STRING* sFName, const STRING* sPlayerName, const PLAYERSTATS* playerStats);	// to disk 
+extern BOOL saveMultiStats(STRING* sFName, STRING* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
 extern BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats);					// form disk
 extern PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal);									// get from net
 extern BOOL setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, BOOL bLocal);			// send to net.
-extern VOID updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
-extern VOID updateMultiStatsGames(void);
-extern VOID updateMultiStatsWins(void);
-extern VOID updateMultiStatsLoses(void);
-extern VOID updateMultiStatsKills(const BASE_OBJECT* psKilled, UDWORD player);
+extern void updateMultiStatsDamage(UDWORD attacker, UDWORD defender, UDWORD inflicted);
+extern void updateMultiStatsGames(void);
+extern void updateMultiStatsWins(void);
+extern void updateMultiStatsLoses(void);
+extern void updateMultiStatsKills(BASE_OBJECT* psKilled, UDWORD player);

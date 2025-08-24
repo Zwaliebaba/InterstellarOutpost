@@ -10,6 +10,7 @@
 #include "group.h"
 #include "map.h"
 #include "missiondef.h"
+#include "power.h"
 
 /*the number of areas that can be defined to prevent buildings being placed - 
 used for Transporter Landing Zones 0-7 are for players, 8 = LIMBO_LANDING*/
@@ -31,7 +32,7 @@ extern void missionDestroyObjects(void);
 //this is called everytime the game is quit
 extern void releaseMission(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 /*on the PC - sets the countdown played flag*/
 extern void setMissionCountDown(void);
 #endif
@@ -110,7 +111,7 @@ the display*/
 extern void addMissionTimerInterface(void);
 extern void intRemoveMissionTimer(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 //access functions for bPlayCountDown flag
 extern void setPlayCountDown(UBYTE set);
 extern BOOL getPlayCountDown(void);
@@ -123,7 +124,7 @@ extern BOOL withinLandingZone(UDWORD x, UDWORD y);
 extern void setLandingZone(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2);
 extern LANDING_ZONE* getLandingZone(SDWORD i);
 
-/*Initializes all the nogo areas to 0*/
+/*Initialises all the nogo areas to 0*/
 extern void initNoGoAreas(void);
 //sets the coords for a no go area
 extern void setNoGoArea(UBYTE x1, UBYTE y1, UBYTE x2, UBYTE y2, UBYTE area);
@@ -175,7 +176,7 @@ extern void placeLimboDroids(void);
 //bCheating = TRUE == start of cheat, bCheating = FALSE == end of cheat
 extern void setMissionCheatTime(BOOL bCheating);
 
-#ifdef _WIN32
+#ifdef WIN32
 
 #define		MISSIONRES_X			20	// pos & size of box.
 #define		MISSIONRES_Y			380

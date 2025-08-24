@@ -1,8 +1,7 @@
 #ifndef _scores_h
 #define _scores_h
-
 // --------------------------------------------------------------------
-typedef enum data_index
+using DATA_INDEX = enum data_index
 {
   WD_UNITS_BUILT,
   WD_UNITS_KILLED,
@@ -15,11 +14,11 @@ typedef enum data_index
   WD_SHOTS_ON_TARGET,
   WD_SHOTS_OFF_TARGET,
   WD_BARBARIANS_MOWED_DOWN
-} DATA_INDEX;
+};
 
 // --------------------------------------------------------------------
 /* The mission results data */
-typedef struct mission_data
+using MISSION_DATA = struct mission_data
 {
   UDWORD unitsBuilt;		// How many units were built
   UDWORD unitsKilled;	// How many enemy units you blew up
@@ -32,10 +31,10 @@ typedef struct mission_data
   UDWORD shotsOnTarget;	// How many hits
   UDWORD shotsOffTarget;	// How many misses
   UDWORD babasMowedDown; // How many barbarians did we mow down?
-} MISSION_DATA;
+};
 
 // Could use widgets, but hey.....
-typedef struct _stat_bar
+using STAT_BAR = struct _stat_bar
 {
   UDWORD topX, topY;		// Obvious
   UDWORD width, height;	// Height down screen and width _unfilled_
@@ -46,7 +45,7 @@ typedef struct _stat_bar
   BOOL bActive;		// Is this one active?
   UDWORD number;			// %d string for the associated text string.
   UDWORD colour;			// What colour is this bar then?
-} STAT_BAR;
+};
 
 enum
 {

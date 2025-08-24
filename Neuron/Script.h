@@ -6,16 +6,19 @@
 #ifndef _script_h
 #define _script_h
 
+#include "CodePrint.h"
 #include "Event.h"
+#include "EvntSave.h"
 #include "Interp.h"
 #include "Parse.h"
+#include "Stack.h"
 
 /* Whether to include debug info when compiling */
-typedef enum _scr_debugtype
+using SCR_DEBUGTYPE = enum _scr_debugtype
 {
   SCR_DEBUGINFO,		// Generate debug info
   SCR_NODEBUG,		// Do not generate debug info
-} SCR_DEBUGTYPE;
+};
 
 // If this is defined we save out the compiled scripts
 #ifdef PSX
@@ -30,8 +33,8 @@ typedef enum _scr_debugtype
 
 #endif
 
-// Initialize the script library
-extern BOOL scriptInitialize(EVENT_INIT* psInit);
+// Initialise the script library
+extern BOOL scriptInitialise(EVENT_INIT* psInit);
 
 // Shutdown the script library
 extern void scriptShutDown(void);
@@ -83,7 +86,7 @@ extern BOOL scriptSaveProg(SCRIPT_CODE* psProg, UDWORD* pSize, UBYTE** ppData);
 extern BOOL scriptLoadProg(UDWORD size, UBYTE* pData, SCRIPT_CODE** ppsProg);
 
 /* Lookup a script variable */
-extern BOOL scriptGetVarIndex(const SCRIPT_CODE* psCode, const STRING* pID, UDWORD* pIndex);
+extern BOOL scriptGetVarIndex(SCRIPT_CODE* psCode, STRING* pID, UDWORD* pIndex);
 
 /* Run a compiled script */
 extern BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, UDWORD index, UDWORD offset);
@@ -94,23 +97,23 @@ extern BOOL interpRunScript(SCRIPT_CONTEXT* psContext, INTERP_RUNTYPE runType, U
  */
 
 // Whether a context is released when there are no active triggers for it
-typedef enum _context_release
+enum CONTEXT_RELEASE
 {
   CR_RELEASE,		// release the context
   CR_NORELEASE,	// do not release the context
-} CONTEXT_RELEASE;
+};
 
 // reset the event system
 extern void eventReset(void);
 
-// Initialize the create/release function array - specify the maximum value type
+// Initialise the create/release function array - specify the maximum value type
 extern BOOL eventInitValueFuncs(SDWORD maxType);
 
 // a create function for data stored in an INTERP_VAL
-typedef BOOL (*VAL_CREATE_FUNC)(INTERP_VAL* psVal);
+using VAL_CREATE_FUNC = BOOL(*)(INTERP_VAL* psVal);
 
 // a release function for data stored in an INTERP_VAL
-typedef void (*VAL_RELEASE_FUNC)(INTERP_VAL* psVal);
+using VAL_RELEASE_FUNC = void(*)(INTERP_VAL* psVal);
 
 // Add a new value create function
 extern BOOL eventAddValueCreate(INTERP_TYPE type, VAL_CREATE_FUNC create);
@@ -132,10 +135,10 @@ extern BOOL eventRunContext(SCRIPT_CONTEXT* psContext, UDWORD time);
 extern void eventRemoveContext(SCRIPT_CONTEXT* psContext);
 
 // Set a global variable value for a context
-extern BOOL eventSetContextVar(const SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE type, UDWORD data);
+extern BOOL eventSetContextVar(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_TYPE type, UDWORD data);
 
 // Get the value pointer for a variable index
-extern BOOL eventGetContextVal(const SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** ppsVal);
+extern BOOL eventGetContextVal(SCRIPT_CONTEXT* psContext, UDWORD index, INTERP_VAL** ppsVal);
 
 // Process all the currently active triggers
 // Time is the application time at which all the triggers are to be processed

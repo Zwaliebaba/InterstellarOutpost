@@ -1,11 +1,9 @@
-/* 
- * Frontend.h
- */
-#ifndef _frontend_h
-#define _frontend_h
+#pragma once
+
+#include "WidgBase.h"
 
 // determines which option screen to use. when in GS_TITLE_SCREEN mode.
-typedef enum _title_mode
+using tMode = enum _title_mode
 {
   TITLE,						// 0 intro mode
   SINGLE,						// 1 single player menu
@@ -28,18 +26,15 @@ typedef enum _title_mode
   //		GRAPHICS,					// 5
   //		VIDEO,
   //	DEMOMODE,					// demo mode. remove for release?
-} tMode;
+};
 
-// This dos'nt compile on the PSX.
-//typedef enum _titlemode tMode;	// define the type
-
-tMode titleMode;					// the global case
+inline tMode titleMode;
 
 #define DEFAULT_LEVEL	"CAM_1A"
 //#define DEFAULT_LEVEL	"CAM_2A"
 #define TUTORIAL_LEVEL	"TUTORIAL3"
 
-#ifdef _WIN32
+#ifdef WIN32
 #define MAX_LEVEL_NAME_SIZE	(256)
 #else
 #define MAX_LEVEL_NAME_SIZE	(22)
@@ -52,40 +47,45 @@ extern BOOL bUsingSlider;
 
 extern BOOL bForceEditorLoaded;
 
-extern VOID changeTitleMode(tMode mode);
-extern BOOL startTitleMenu(VOID);
-extern BOOL runTitleMenu(VOID);
-extern BOOL runSinglePlayerMenu(VOID);
-extern BOOL runMultiPlayerMenu(VOID);
-//extern BOOL runVideoOptionsMenu		(VOID);
-//extern BOOL runGraphicsOptionsMenu	(VOID);
-extern BOOL runGameOptionsMenu(VOID);
-extern BOOL runDemoMenu(VOID);
-extern BOOL runOptionsMenu(VOID);
-extern BOOL runTutorialMenu(VOID);
+extern void changeTitleMode(tMode mode);
+extern BOOL startTitleMenu(void);
+extern BOOL runTitleMenu(void);
+extern BOOL runSinglePlayerMenu(void);
+extern BOOL runMultiPlayerMenu(void);
+//extern BOOL runVideoOptionsMenu		(void);
+//extern BOOL runGraphicsOptionsMenu	(void);
+extern BOOL runGameOptionsMenu(void);
+extern BOOL runDemoMenu(void);
+extern BOOL runOptionsMenu(void);
+extern BOOL runTutorialMenu(void);
 
-extern VOID processFrontendSnap(BOOL bHideCursor);
+extern void processFrontendSnap(BOOL bHideCursor);
 
-extern void addTopForm(VOID);
-extern void addBottomForm(VOID);
-extern void addBackdrop(VOID);
-extern void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, BOOL bAlignLeft, BOOL bGrey);
-extern void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt);
+extern void addTopForm(void);
+extern void addBottomForm(void);
+extern void addBackdrop(void);
+extern void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt, BOOL bAlignLeft, BOOL bGrey);
+extern void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt);
 extern void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID);
 
-extern void displayLogo(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
-extern void displayTitleBitmap(const struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
-extern void displayTextOption(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void displayLogo(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 extern void loadOK(void);
-extern BOOL CancelPressed(VOID);
-#ifdef _WIN32
-BOOL runGameOptions2Menu(VOID);
+extern BOOL CancelPressed(void);
+#ifdef WIN32
+BOOL runGameOptions2Menu(void);
 #endif
 
 extern BOOL GetInFastPlay(void);
 
 BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
+#ifdef PSX
+BOOL addCentreScreen(UDWORD FormID,UDWORD x,UDWORD y);
+void processToggleOptions(UDWORD id);
+void processCentreScreen(UDWORD id);
+#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines.
@@ -93,10 +93,17 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 #define FRONTEND_BACKDROP		20000
 
 #define FRONTEND_TOPFORM		20001
+#ifdef WIN32
 #define FRONTEND_TOPFORMX		80
 #define FRONTEND_TOPFORMY		10
 #define FRONTEND_TOPFORMW		480
 #define FRONTEND_TOPFORMH		150
+#else
+#define FRONTEND_TOPFORMX		80
+#define FRONTEND_TOPFORMY		(10+20)
+#define FRONTEND_TOPFORMW		480
+#define FRONTEND_TOPFORMH		(150-8-6)
+#endif
 
 #define FRONTEND_TOPFORM_WIDEX	28
 #define FRONTEND_TOPFORM_WIDEY	10
@@ -104,7 +111,7 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 #define FRONTEND_TOPFORM_WIDEH	150
 
 #define FRONTEND_BOTFORM		20002
-#ifdef _WIN32
+#ifdef WIN32
 #define FRONTEND_BOTFORMX		80
 #define FRONTEND_BOTFORMY		170
 #define FRONTEND_BOTFORMW		480
@@ -119,7 +126,7 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 #define FRONTEND_BUTWIDTH		FRONTEND_BOTFORMW-40 // text button sizes.
 #define FRONTEND_BUTHEIGHT		30
 
-#ifdef _WIN32
+#ifdef WIN32
 #define FRONTEND_POS1X			20				// button positions
 #define FRONTEND_POS1Y			10
 #define FRONTEND_POS1M			290
@@ -297,19 +304,5 @@ BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style);
 #define FRONTEND_MFLIP			20095
 #define FRONTEND_MFLIP_R		20096
 
-#ifdef _WIN32
 #define FRONTEND_SEQUENCE		20097
 #define FRONTEND_SEQUENCE_R		20098
-#else
-// Used in Playstation version.
-#define FRONTEND_NEWGAME_EASY	20097
-#define FRONTEND_NEWGAME_NORMAL	20098
-#define FRONTEND_NEWGAME_HARD	20099
-#define FRONTEND_SOUNDOPTIONS	20100
-#define FRONTEND_CONTROLOPTIONS	20101
-#define FRONTEND_DISPLAYOPTIONS	20102
-#define FRONTEND_SUBTITLES		20103
-#define FRONTEND_SUBTITLES_BT	20104
-#endif
-
-#endif

@@ -1,6 +1,15 @@
-#pragma once
+/*
+ * Text.h (was Strings.h)
+ *
+ * String management functions
+ *
+ */
+#ifndef _text_h
+#define _text_h
 
-#include "StrRes.h"
+//the two defines below are MUTUALLY EXCLUSIVE! don't have both defined...
+//#define RESOURCE_NAMES
+#define	STORE_RESOURCE_ID
 
 /* ID numbers for all the fixed strings */
 enum _fixed_str_id
@@ -71,7 +80,7 @@ enum _fixed_str_id
   STR_INT_POWERACCRUED,
   STR_INT_POWER,
 
-#ifdef _WIN32		// PSX ... non!
+#ifdef WIN32		// PSX ... non!
   // multiplayer strings
   STR_MUL_PHONENO,
   STR_MUL_IPADDR,
@@ -98,6 +107,7 @@ enum _fixed_str_id
   STR_MUL_LOAD,
   STR_MUL_SAVE,
   STR_MUL_DESIGN,
+
   STR_MUL_SEARCHING,
   STR_MUL_14400,
   STR_MUL_19200,
@@ -110,6 +120,7 @@ enum _fixed_str_id
   STR_MUL_SIDEFORCE,
   STR_MUL_SIDETEMPLATES,
   STR_MUL_SIDEINFO,
+
   STR_MUL_CHAT,
   STR_MUL_STARTING,
   STR_MUL_ALLIANCES,
@@ -148,6 +159,7 @@ enum _fixed_str_id
   STR_LABEL_FOG,
   STR_MUL_PLAYERS,
   STR_MUL_PLAY,
+
   STR_MUL_COMP,
   STR_MUL_COMP_Y,
   STR_MUL_COMP_N,
@@ -156,6 +168,7 @@ enum _fixed_str_id
   STR_MUL_TEAMPLAY,
   STR_MUL_FOG_ON,
   STR_MUL_FOG_OFF,
+
   STR_ALLI_STATE,
   STR_ALLI_VIS,
   STR_ALLI_TEC,
@@ -165,11 +178,14 @@ enum _fixed_str_id
   STR_ALLI_OFF,
   STR_ALLI_BRK,
   STR_ALLI_FRM,
+
   STR_GIFT_VIS,
   STR_GIFT_DRO,
   STR_GIFT_TEC,
   STR_GIFT_POW,
+
   STR_MUL_ARTIF,
+
   STR_COMPATIBLE,
   STR_PLAYER_NAME,
   STR_GAME_NAME,
@@ -207,6 +223,7 @@ enum _fixed_str_id
   STR_FE_CLAN,
   STR_FE_CRAPFOG,
   STR_FE_GOODFOG,
+
   STR_FE_VIDEO,
   STR_FE_SOFTWARE,
   STR_FE_DIRECTX,
@@ -218,13 +235,16 @@ enum _fixed_str_id
   STR_FE_EFFECTS,
   STR_FE_FOG,
   STR_FE_TRANSPARENCY,
+
   STR_FE_DIFFICULTY,
   STR_EASY,
   STR_NORMAL,
   STR_HARD,
+
   STR_MUL_LEAVE,
   STR_MUL_JOINING,
   STR_MUL_RESPOND,
+
   STR_DORD_RANGE1,
   STR_DORD_RANGE2,
   STR_DORD_RANGE3,
@@ -244,6 +264,7 @@ enum _fixed_str_id
   STR_DORD_ARMRECYCLE,
   STR_DORD_RECYCLE,
   STR_DORD_FACTORY,
+
   STR_GAM_DERRICK,
   STR_GAM_DROIDSTATE,
   STR_GAM_UNITLOST,
@@ -299,6 +320,7 @@ enum _fixed_str_id
   STR_MR_SHOTS_ON_TARGET,
   STR_MR_SHOTS_OFF_TARGET,
   STR_MR_BABAS_RUN_OVER,
+
   STR_MR_LEVEL_ROOKIE,
   STR_MR_LEVEL_GREEN,
   STR_MR_LEVEL_TRAINED,
@@ -309,6 +331,7 @@ enum _fixed_str_id
   STR_MR_LEVEL_ELITE,
   STR_MR_LEVEL_SPECIAL,
   STR_MR_LEVEL_ACE,
+
   STR_DL_LEVEL_ROOKIE,
   STR_DL_LEVEL_GREEN,
   STR_DL_LEVEL_TRAINED,
@@ -321,11 +344,13 @@ enum _fixed_str_id
   STR_DL_LEVEL_ACE,
   STR_CD_CHANGE,
   STR_CD_CHANGE_1OR2,
+
   STR_GAME_REPLAY,
   STR_GAME_SAVED,
   STR_GAME_LOADED,
   STR_DORD_CYBORG_FACTORY,
   STR_GAME_RESTART,
+
   STR_GAM_MAXUNITSREACHED,
 
   // keymap editor.
@@ -414,10 +439,12 @@ enum _fixed_str_id
   // something else.
   STR_GAM_DERRICK_BURNING,
   STR_SEL_NO_STRUCTURE,
+
   STR_FE_SSHAKE,
   STR_FE_MFLIP,
   STR_FE_ON,
   STR_FE_OFF,
+
   STR_FE_GREEN,
   STR_FE_ORANGE,
   STR_FE_GREY,
@@ -431,9 +458,11 @@ enum _fixed_str_id
   STR_BIND_CONJ,
   STR_BIND_SENJ,
   STR_BIND_COMJ,
+
   STR_GAM_CONNOTFOUND,
   STR_GAM_SENNOTFOUND,
   STR_GAM_COMNOTFOUND,
+
   STR_BIND_CMD1,
   STR_BIND_CMD2,
   STR_BIND_CMD3,
@@ -443,6 +472,7 @@ enum _fixed_str_id
   STR_BIND_CMD7,
   STR_BIND_CMD8,
   STR_BIND_CMD9,
+
   STR_BIND_SELFACTORY,
   STR_BIND_SELRESEARCH,
   STR_BIND_SELPOWER,
@@ -452,34 +482,42 @@ enum _fixed_str_id
   STR_BIND_DOWN,
   STR_BIND_RIGHT,
   STR_BIND_LEFT,
+
   STR_BIND_SPEED_UP,
   STR_BIND_SLOW_DOWN,
   STR_BIND_NORMAL_SPEED,
   STR_GAM_SPEED_UP,
   STR_GAM_SLOW_DOWN,
   STR_GAM_NORMAL_SPEED,
+
   STR_BIND_RELOAD,
   STR_BIND_RADJUMP,
+
   STR_DORD_FIREDES,
   STR_DORD_VTOL_FACTORY,
+
   STR_FE_SUBTITLES,
   STR_BIND_REOPEN_BUILD,
   STR_GAM_BUILD_REOPEN,
   STR_GAM_BUILD_NO_REOPEN,
   STR_GAM_FORMATION_ON,
   STR_GAM_FORMATION_OFF,
+
   STR_SEQ_PLAYBACK,
   STR_SEQ_FULL,
   STR_SEQ_WINDOW,
   STR_SEQ_MINIMAL,
+
   STR_MAX_ID,			// number of string ID's
 };
 
 /* The string resource object */
 extern STR_RES* psStringRes;
 
-/* Initialize the string system */
-extern BOOL stringsInitialize(void);
+/* Initialise the string system */
+extern BOOL stringsInitialise(void);
 
 /* Shut down the string system */
 extern void stringsShutDown(void);
+
+#endif

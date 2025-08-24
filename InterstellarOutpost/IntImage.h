@@ -1,5 +1,4 @@
-#ifndef __INCLUDED_INTIMAGE__
-#define __INCLUDED_INTIMAGE__
+#pragma once
 
 #include "ivisdef.h"
 
@@ -8,9 +7,9 @@
 #define FILLBLUE 128
 #define FILLTRANS 128
 
-#ifdef _WIN32
+#ifdef WIN32
 // Sprite image structure.
-typedef struct
+using IMAGE = struct
 {
   UDWORD BMPNum;	// Source bitmap index.
   UDWORD Offset;	// byte offset within source bitmap.
@@ -19,7 +18,7 @@ typedef struct
   UDWORD Modulus;	// Width of source bitmap.
   SDWORD XOffset;	// X offset for drawing.
   SDWORD YOffset;	// Y offset for drawing.
-} IMAGE;
+};
 #else
 #include "ImagePSX.h"
 #include "gamefx.h"
@@ -41,16 +40,16 @@ enum
   FR_KEYED,	// Bitmap drawn with colour 0 transparent.
 };
 
-typedef struct
+using FRAMERECT = struct
 {
   UWORD Type;					// One of the FR_... values.
   SWORD TLXOffset, TLYOffset;	// Offsets for the rect fill.
   SWORD BRXOffset, BRYOffset;
   UBYTE ColourIndex;
-} FRAMERECT;
+};
 
 // Frame definition structure.
-typedef struct
+using IMAGEFRAME = struct
 {
   SWORD OffsetX0, OffsetY0;	// Offset top left of frame.
   SWORD OffsetX1, OffsetY1;	// Offset bottom right of frame.
@@ -63,9 +62,9 @@ typedef struct
   SWORD BottomEdge, BottomType;
   SWORD LeftEdge, LeftType;
   FRAMERECT FRect[5];			// Fill rectangles.
-} IMAGEFRAME;
+};
 
-typedef struct
+using TABDEF = struct
 {
   SWORD MajorUp;			// Index of image to use for tab not pressed.
   SWORD MajorDown;		// Index of image to use for tab pressed.
@@ -76,7 +75,7 @@ typedef struct
   SWORD MinorDown;
   SWORD MinorHilight;
   SWORD MinorSelected;
-} TABDEF;
+};
 
 extern IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
 
@@ -97,11 +96,12 @@ extern IMAGEFRAME FrameText;
 // A few useful defined tabs.
 extern TABDEF StandardTab;
 extern TABDEF SystemTab;
-#ifdef _WIN32
+#ifdef WIN32
 extern TABDEF SmallTab;
 #endif
 
-#ifdef _WIN32
+#ifdef WIN32
+#include "intfac.h"		// Interface image id's.
 #else
 #include "intpsx.h"
 #endif
@@ -144,4 +144,3 @@ extern void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Wid
 // Called by RenderWindowFrame and RenderOpaqueWindow but you can call it yourself if you want.
 extern void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height, BOOL Opaque);
 
-#endif

@@ -1,7 +1,6 @@
-#ifndef _miscimd_h
-#define _miscimd_h
+#pragma once
 
-#include "structure.h"
+#include "Structure.h"
 
 extern BOOL initMiscImds(void);
 extern iIMDShape* getImdFromIndex(UDWORD index);
@@ -27,7 +26,6 @@ extern iIMDShape* waterImd;
 extern iIMDShape* droidDamageImd;
 extern iIMDShape* smallSteamImd;
 extern iIMDShape* plasmaImd;
-//extern iIMDShape	*pAssemblyPointIMDs[NUM_FACTORY_TYPES][MAX_FACTORY];
 extern iIMDShape* pAssemblyPointIMDs[NUM_FLAG_TYPES][MAX_FACTORY];
 extern iIMDShape* blipImd;
 extern iIMDShape* shadowImd;
@@ -49,11 +47,11 @@ extern iIMDShape* landingImd;
 extern iIMDShape* shockImd;
 
 /* An imd entry */
-typedef struct _misc_imd
+using MISC_IMD = struct _misc_imd
 {
   iIMDShape* pImd;
-  STRING* pName;
-} MISC_IMD;
+  const STRING* pName;
+};
 
 enum
 {
@@ -90,25 +88,17 @@ enum
   MI_BLIP_ENEMY,
   MI_BLIP_RESOURCE,
   MI_BLIP_ARTEFACT,
-#ifdef _WIN32
   MI_WRECK0,
   MI_WRECK1,
   MI_WRECK2,
   MI_WRECK3,
   MI_WRECK4,
-#endif
   MI_DEBRIS0,
   MI_DEBRIS1,
   MI_DEBRIS2,
   MI_DEBRIS3,
   MI_DEBRIS4,
-#ifdef _WIN32
   MI_FIREWORK,
-#endif
-#ifdef PSX
-MI_MODULE,  
-#endif
   MI_TOO_MANY
 };
 
-#endif

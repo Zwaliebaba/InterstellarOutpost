@@ -1,12 +1,12 @@
 #pragma once
 
-#include "WidgInt.h"
 #include "Widget.h"
+#include "WidgInt.h"
 
 /* The widget heap */
 extern OBJ_HEAP* psBarHeap;
 
-typedef struct W_BARGRAPH
+using W_BARGRAPH = struct _w_bargraph
 {
   /* The common widget data */
   WIDGET_BASE;
@@ -19,7 +19,7 @@ typedef struct W_BARGRAPH
   UBYTE majorCol;			// Colour for the major bar
   UBYTE minorCol;			// Colour for the minor bar
   STRING* pTip;				// The tool tip for the graph
-} W_BARGRAPH;
+};
 
 /* Create a barGraph widget data structure */
 extern BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
@@ -27,20 +27,20 @@ extern BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
 /* Free the memory used by a barGraph */
 extern void barGraphFree(W_BARGRAPH* psWidget);
 
-/* Initialize a barGraph widget before running it */
-extern void barGraphInitialize(const W_BARGRAPH* psWidget);
+/* Initialise a barGraph widget before running it */
+extern void barGraphInitialise(W_BARGRAPH* psWidget);
 
 /* Respond to a mouse moving over a barGraph */
-extern void barGraphHiLite(W_BARGRAPH* psWidget, const W_CONTEXT* psContext);
+extern void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a barGraph */
 extern void barGraphHiLiteLost(W_BARGRAPH* psWidget);
 
 /* The bar graph display function */
-extern void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void barGraphDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The double bar graph display function */
-extern void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void barGraphDisplayDouble(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 /* The trough bar graph display function */
-extern void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void barGraphDisplayTrough(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);

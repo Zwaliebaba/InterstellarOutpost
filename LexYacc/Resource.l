@@ -5,39 +5,24 @@
  * Lex file for parsing res files
  */
 
-#ifdef _WIN32
 #include <stdio.h>
-#else
-/* A few definitions so the lex generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-typedef signed int FILE;
-#define stderr 0
-#define stdin  0
-#define stdout 0
-static int fprintf(FILE* f,char* c,...)
-{
-	return 0;
-}
-#endif
 
 /* Allow frame header files to be singly included */
 #define FRAME_LIB_INCLUDE
 
 #include <string.h>
-#include "types.h"
+
 #include "debug.h"
-#include "ResLY.h"
+#include "resly.h"
 
 /* Get the Yacc definitions */
 #include "resource_y.h"
 
-/* Turn off a couple of warnings that the lex generated code gives */
-#pragma warning ( disable : 4102 4305 )
+void res_error(const char *pMessage,...);
 
-/* Maximum length for any TEXT value */
-#define YYLMAX	255
+#ifndef YYLMAX
+#define YYLMAX 8192
+#endif
 
 /* Store for any string values */
 STRING aText[TEXT_BUFFERS][YYLMAX];		// No longer static ... lets use this area globally
@@ -47,13 +32,21 @@ static UDWORD currText=0;
 static BOOL inComment = FALSE;
 
 /* Pointer to the input buffer */
-static UBYTE *pInputBuffer = NULL;
-static UBYTE *pEndBuffer = NULL;
+static char *pInputBuffer = NULL;
+static char *pEndBuffer = NULL;
 
-#undef res_getc
-#define res_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
+#define YY_INPUT(buf,result,max_size) \
+			if (pInputBuffer != pEndBuffer) { \
+				buf[0] = *(pInputBuffer++); result = 1; \
+			} else { \
+				buf[0] = EOF; result = YY_NULL; \
+			}
 
 %}
+
+%option nounput
+%option prefix="res_"
+%option yylineno
 
 %x COMMENT
 %x QUOTE
@@ -69,7 +62,7 @@ file						{ return FILETOKEN; }
 								strcpy(aText[currText], res_text);
 								res_lval.sval = aText[currText];
 								currText = (currText + 1) % TEXT_BUFFERS;
-								return TEXT;
+								return TEXT_T;
 							}
 
 	/* Match quoted text */
@@ -80,14 +73,14 @@ file						{ return FILETOKEN; }
 								strcpy(aText[currText], res_text);
 								res_lval.sval = aText[currText];
 								currText = (currText + 1) % TEXT_BUFFERS;
-								return QTEXT;
+								return QTEXT_T;
 							}
 \"\"						{
 								aText[currText][0] = '\0';
 								aText[currText][1] = '\0';
 								res_lval.sval = aText[currText];
 								currText = (currText + 1) % TEXT_BUFFERS;
-								return QTEXT;
+								return QTEXT_T;
 							}
 
 	/* Skip white space */
@@ -111,13 +104,13 @@ file						{ return FILETOKEN; }
 %%
 
 /* Set the current input buffer for the lexer */
-void resSetInputBuffer(UBYTE *pBuffer, UDWORD size)
+void resSetInputBuffer(char *pBuffer, UDWORD size)
 {
 	pInputBuffer = pBuffer;
 	pEndBuffer = pBuffer + size;
 
 	/* Reset the lexer incase it's been used before */
-	res__reset();
+	res__flush_buffer(YY_CURRENT_BUFFER);
 	inComment = FALSE;
 }
 
@@ -131,8 +124,8 @@ int res_wrap(void)
 {
 	if (inComment)
 	{
-		DBERROR(("Warning: reched end of file in a comment"));
+		debug( LOG_ERROR, "Warning: reached end of file in a comment" );
+		abort();
 	}
 	return 1;
 }
-

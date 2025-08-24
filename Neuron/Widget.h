@@ -75,13 +75,13 @@
 /***********************************************************************************/
 
 /* Generic widget colour */
-typedef struct _w_colourdef
+using W_COLOURDEF = struct _w_colourdef
 {
   UBYTE red;
   UBYTE green;
   UBYTE blue;
   UBYTE alpha;
-} W_COLOURDEF;
+};
 
 /* Basic initialisation entries common to all widgets */
 #define WINIT_BASE \
@@ -99,10 +99,10 @@ typedef struct _w_colourdef
 	UDWORD				UserData		/* User data (if any) */
 
 /* The basic initialisation structure */
-typedef struct _w_init
+using W_INIT = struct _w_init
 {
   WINIT_BASE;
-} W_INIT;
+};
 
 /* Flags for controlling where the tabs appear on a form - 
  * used in the majorPos and minorPos entries of the W_FORMINIT struct
@@ -128,12 +128,12 @@ typedef struct _w_init
 #define TAB_MINOR 0	// Tab types passed into tab display callbacks.
 #define TAB_MAJOR 1
 
-typedef void (*TAB_DISPLAY)(struct _widget* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight,
-                            UDWORD x, UDWORD y, UDWORD Width, UDWORD Height);
-typedef void (*FONT_DISPLAY)(UDWORD x, UDWORD y, STRING* String);
+using TAB_DISPLAY = void(*)(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Number, BOOL Selected, BOOL Hilight, UDWORD x, UDWORD y,
+                            UDWORD Width, UDWORD Height);
+using FONT_DISPLAY = void(*)(UDWORD x, UDWORD y, STRING* String);
 
 /* Form initialisation structure */
-typedef struct _w_forminit
+using W_FORMINIT = struct _w_forminit
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -157,44 +157,41 @@ typedef struct _w_forminit
   // Tool tips for the minor tabs
   TAB_DISPLAY pTabDisplay;		// Optional callback for displaying a tab.
   WIDGET_DISPLAY pFormDisplay;		// Optional callback to display the form.
-} W_FORMINIT;
+};
 
 /* Label initialisation structure */
-typedef struct _w_labinit
+using W_LABINIT = struct _w_labinit
 {
   /* The basic init entries */
   WINIT_BASE;
 
-  STRING* pText;			// label text
-  STRING* pTip;			// Tool tip for the label.
-  //	PROP_FONT	*psFont;		// label font
-  int FontID;			// ID of the IVIS font to use for this widget.
-} W_LABINIT;
+  const char* pText;
+  STRING* pTip;
+  int FontID;
+};
 
 /* Button initialisation structure */
-typedef struct _w_butinit
+using W_BUTINIT = struct _w_butinit
 {
   /* The basic init entries */
   WINIT_BASE;
 
-  STRING* pText;			// button text
-  STRING* pTip;			// Tool tip text
-  //	PROP_FONT	*psFont;		// button font
-  int FontID;			// ID of the IVIS font to use for this widget.
-} W_BUTINIT;
+  const char* pText;
+  const char* pTip;
+  int FontID;
+};
 
 /* Edit box initialisation structure */
-typedef struct _w_edbinit
+using W_EDBINIT = struct _w_edbinit
 {
   /* The basic init entries */
   WINIT_BASE;
 
-  STRING* pText;			// initial contents of the edit box
-  //	PROP_FONT	*psFont;		// edit box font
+  const char* pText;			// initial contents of the edit box
   int FontID;			// ID of the IVIS font to use for this widget.
   WIDGET_DISPLAY pBoxDisplay;		// Optional callback to display the form.
   FONT_DISPLAY pFontDisplay;	// Optional callback to display a string.
-} W_EDBINIT;
+};
 
 /* Orientation flags for the bar graph */
 #define WBAR_LEFT		0x0001		// Bar graph fills from left to right
@@ -203,7 +200,7 @@ typedef struct _w_edbinit
 #define WBAR_BOTTOM		0x0004		// Bar graph fills from bottom to top
 
 /* Bar Graph initialisation structure */
-typedef struct _w_barinit
+using W_BARINIT = struct _w_barinit
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -215,7 +212,7 @@ typedef struct _w_barinit
   W_COLOURDEF sCol;			// Bar colour
   W_COLOURDEF sMinorCol;		// Minor bar colour
   STRING* pTip;			// Tool tip text
-} W_BARINIT;
+};
 
 /* Orientation of the slider */
 #define WSLD_LEFT		0x0001		// Slider is horizontal and starts at left
@@ -224,7 +221,7 @@ typedef struct _w_barinit
 #define WSLD_BOTTOM		0x0004		// Slider is vertical and starts at the bottom
 
 /* Slider initialisation structure */
-typedef struct _w_sldinit
+using W_SLDINIT = struct _w_sldinit
 {
   /* The basic init entries */
   WINIT_BASE;
@@ -234,12 +231,12 @@ typedef struct _w_sldinit
   UWORD barSize;		// Size of the bar
   UWORD pos;			// Initial position of the slider bar
   STRING* pTip;			// Tip string
-} W_SLDINIT;
+};
 
 /***********************************************************************************/
 
 /* The maximum lenth of strings for the widget system */
-#ifdef _WIN32
+#ifdef WIN32
 #define WIDG_MAXSTR		80
 #else
 #define WIDG_MAXSTR		40
@@ -248,7 +245,7 @@ typedef struct _w_sldinit
 #define WBAR_SCALE		100
 
 /* Structure to specify the heap sizes for the widget library */
-typedef struct _w_heapinit
+using W_HEAPINIT = struct _w_heapinit
 {
   UDWORD barInit, barExt;		// bar graph heap
   UDWORD butInit, butExt;		// button heap
@@ -258,10 +255,10 @@ typedef struct _w_heapinit
   UDWORD tFormInit, tFormExt;	// tab form heap
   UDWORD labInit, labExt;		// label heap
   UDWORD sldInit, sldExt;		// slider heap
-} W_HEAPINIT;
+};
 
-/* Initialize the widget module */
-extern BOOL widgInitialize(W_HEAPINIT* psInit);
+/* Initialise the widget module */
+extern BOOL widgInitialise(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
 extern void widgReset(void);
@@ -312,7 +309,7 @@ extern void widgReveal(W_SCREEN* psScreen, UDWORD id);
 extern STRING* widgGetString(W_SCREEN* psScreen, UDWORD id);
 
 /* Set the text in a widget */
-extern void widgSetString(W_SCREEN* psScreen, UDWORD id, STRING* pText);
+extern void widgSetString(W_SCREEN* psScreen, UDWORD id, const STRING* pText);
 
 /* Set the current tabs for a tab form */
 extern void widgSetTabs(W_SCREEN* psScreen, UDWORD id, UWORD major, UWORD minor);
@@ -336,7 +333,7 @@ extern void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
 extern void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD size);
 
 /* Return the ID of the widget the mouse was over this frame */
-extern UDWORD widgGetMouseOver(const W_SCREEN* psScreen);
+extern UDWORD widgGetMouseOver(W_SCREEN* psScreen);
 
 /* Return the user data for a widget */
 extern void* widgGetUserData(W_SCREEN* psScreen, UDWORD id);
@@ -351,7 +348,7 @@ UDWORD widgGetUserData2(W_SCREEN* psScreen, UDWORD id);
 void widgSetUserData2(W_SCREEN* psScreen, UDWORD id, UDWORD UserData);
 
 /* Return the user data for the returned widget */
-extern void* widgGetLastUserData(const W_SCREEN* psScreen);
+extern void* widgGetLastUserData(W_SCREEN* psScreen);
 
 /* Get widget structure */
 extern WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id);
@@ -401,9 +398,9 @@ extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 #define WKEY_SECONDARY		2
 
 /* Return which key was used to press the last returned widget */
-extern UDWORD widgGetButtonKey(const W_SCREEN* psScreen);
+extern UDWORD widgGetButtonKey(W_SCREEN* psScreen);
 
-/* Initialize the set of widgets that make up a screen.
+/* Initialise the set of widgets that make up a screen.
  * Call this once before calling widgRunScreen and widgDisplayScreen.
  * This should only be called once before calling Run and Display as many times
  * as is required.
@@ -413,7 +410,7 @@ extern void widgStartScreen(W_SCREEN* psScreen);
 /* Clean up after a screen has been run.
  * Call this after the widgRunScreen / widgDisplayScreen cycle.
  */
-extern void widgEndScreen(const W_SCREEN* psScreen);
+extern void widgEndScreen(W_SCREEN* psScreen);
 
 /* Execute a set of widgets for one cycle.
  * Return the id of the widget that was activated, or 0 for none.
@@ -424,7 +421,7 @@ extern UDWORD widgRunScreen(W_SCREEN* psScreen);
  * (Call after calling widgRunScreen, this allows the input
  *  processing to be seperated from the display of the widgets).
  */
-extern void widgDisplayScreen(const W_SCREEN* psScreen);
+extern void widgDisplayScreen(W_SCREEN* psScreen);
 
 #ifdef PSX
 // Set the default ot index used when creating new widgets.

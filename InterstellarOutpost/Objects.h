@@ -7,10 +7,20 @@
 #ifndef _objects_h
 #define _objects_h
 
+#include "Bullet.h"
+#include "Droid.h"
+#include "Feature.h"
 #include "ObjectDef.h"
+#include "ObjMem.h"
+#include "Structure.h"
 
-/* Initialize the object system */
-extern BOOL objInitialize(void);
+#include "AI.h"
+#include "Function.h"
+#include "Move.h"
+#include "Stats.h"
+
+/* Initialise the object system */
+extern BOOL objInitialise(void);
 
 /* Shutdown the object system */
 extern BOOL objShutdown(void);

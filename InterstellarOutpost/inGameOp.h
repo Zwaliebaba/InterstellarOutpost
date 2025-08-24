@@ -16,6 +16,9 @@ extern BOOL ClosingInGameOp;
 extern BOOL InGameOpUp;
 extern BOOL bSubtitles;
 
+// ////////////////////////////////////////////////////////////////////////////
+// defines
+
 // the screen itself.
 #define INTINGAMEOP				10500
 
@@ -25,7 +28,7 @@ extern BOOL bSubtitles;
 // position info for window.
 
 // game options
-#ifdef _WIN32
+#ifdef WIN32
 // initial options
 #define INTINGAMEOP_W			120
 
@@ -75,7 +78,7 @@ extern BOOL bSubtitles;
 #define INTINGAMEOP3_Y			((240-(INTINGAMEOP3_H/2))+D_H)
 #endif
 
-#ifdef _WIN32
+#ifdef WIN32
 #define PAUSEMESSAGE_YOFFSET (0)
 #else
  #define PAUSEMESSAGE_YOFFSET (32)
@@ -116,7 +119,7 @@ extern BOOL bSubtitles;
 #define INTINGAMEOP_SUBTITLES		(INTINGAMEOP+23)
 #define INTINGAMEOP_SUBTITLES_BT	(INTINGAMEOP+24)
 
-#ifdef _WIN32
+#ifdef WIN32
 // positions within option boxes.
 #define INTINGAMEOP_1_X		5
 #define INTINGAMEOP_MID		100

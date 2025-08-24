@@ -8,23 +8,23 @@
 #define __INCLUDED_MULTIMENU__
 
 // requester
-extern VOID addMultiRequest(STRING* ToFind, UDWORD id, UBYTE mapCam);
+extern void addMultiRequest(const STRING* ToFind, UDWORD id, UBYTE mapCam);
 extern BOOL multiRequestUp;
 extern W_SCREEN* psRScreen;			// requester stuff.
 extern BOOL runMultiRequester(UDWORD id, UDWORD* contextmode, STRING* chosen, UDWORD* chosenValue);
-extern void displayRequestOption(struct _widget* psWidget, UDWORD xOffset, UDWORD yOffset, const UDWORD* pColours);
+extern void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
 // multimenu
-extern VOID intProcessMultiMenu(UDWORD id);
-extern BOOL intRunMultiMenu(VOID);
-extern BOOL intCloseMultiMenu(VOID);
-extern VOID intCloseMultiMenuNoAnim(VOID);
-extern BOOL intAddMultiMenu(VOID);
+extern void intProcessMultiMenu(UDWORD id);
+extern BOOL intRunMultiMenu(void);
+extern BOOL intCloseMultiMenu(void);
+extern void intCloseMultiMenuNoAnim(void);
+extern BOOL intAddMultiMenu(void);
 
 extern BOOL MultiMenuUp;
 extern BOOL ClosingMultiMenu;
 
-//extern VOID		intDisplayMiniMultiMenu		(VOID);
+//extern void		intDisplayMiniMultiMenu		(void);
 
 #define MULTIMENU			10600
 #define MULTIMENU_FORM		MULTIMENU

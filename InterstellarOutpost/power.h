@@ -1,11 +1,8 @@
-/*
- * Power.h
- *
- * Definitions for the Power Functionality.
- *
- */
-#ifndef _power_h
-#define _power_h
+#pragma once
+
+#include "Base.h"
+#include "DroidDef.h"
+#include "StructureDef.h"
 
 #define OILDRUM_POWER		100			// free power on collection of oildrum.
 
@@ -14,33 +11,20 @@
 #define REPAIR_POWER_FACTOR 1/5          //% used to determine the power cost of repairing a droid
 //definately DON'T WANT the brackets round 1/2 - it will equate to zero!
 #define POWER_FACTOR        100          //used to multiply all repair calculations by to avaoid rounding errors
-#include "BaseObj.h"
-#include "DroidDef.h"
-#include "StructureDef.h"
-
-//OLD PLAYER_POWER
-//typedef struct _player_power
-//{
-//	UDWORD		availablePower;		/* quantity that can be used from the Generators */
-//	UDWORD		extractedPower;		/* quantity being extracted but not converted 
-//									   by a Generator */
-//	SDWORD		capacity;			/* the spare capacity of the generators */
-//	SDWORD		usedPower;			/* quantity currently being used */
-//} PLAYER_POWER;
 
 //NEW PLAYER_POWER
-typedef struct _player_power
+using PLAYER_POWER = struct _player_power
 {
   //UDWORD		initialPower;	    HAVEN'T FOUND A USE FOR IT YET! AB 26/8/98	
   /* what the initial power level is - set 
-  in script not sure if will need it, but 
-  keeping for now*/
+									    in script not sure if will need it, but 
+									    keeping for now*/
   UDWORD currentPower;		    /* the current amount of power avaialble 
 									    to the player*/
   UDWORD extractedPower;		    /* the power extracted but not converted */
   BASE_OBJECT* psLastPowered;	/*the last object that received power 
 									    before it ran out*/
-} PLAYER_POWER;
+};
 
 /*allocate the space for the playerPower*/
 extern BOOL allocPlayerPower(void);
@@ -69,7 +53,7 @@ extern void addPower(UDWORD player, UDWORD quantity);
 /* Each Resource Extractor yields EXTRACT_POINTS per second until there are none
    left in the resource. */
 //extern void updateExtractedPower(STRUCTURE	*psBuilding);
-extern UDWORD updateExtractedPower(const STRUCTURE* psBuilding);
+extern UDWORD updateExtractedPower(STRUCTURE* psBuilding);
 
 /* Update current power based on what was extracted during the last cycle and 
    what Power Generators exist */
@@ -88,7 +72,7 @@ void setPlayerPower(UDWORD power, UDWORD player);
 void newGameInitPower(void);
 
 //informs the power array that a Object has been destroyed
-extern void powerDestroyObject(const BASE_OBJECT* psObject);
+extern void powerDestroyObject(BASE_OBJECT* psObject);
 
 //extern void spreadPower(UBYTE player);
 /*accrue the power in the facilities that require it*/
@@ -105,7 +89,7 @@ extern void updateLastPowered(BASE_OBJECT* psObject, UBYTE player);
 extern STRUCTURE* getRExtractor(STRUCTURE* psStruct);
 
 /*checks if the object to be powered next - returns TRUE if power*/
-extern BOOL getLastPowered(const BASE_OBJECT* psStructure);
+extern BOOL getLastPowered(BASE_OBJECT* psStructure);
 
 /*defines which structure types draw power - returns TRUE if use power*/
 extern BOOL structUsesPower(STRUCTURE* psStruct);
@@ -113,7 +97,7 @@ extern BOOL structUsesPower(STRUCTURE* psStruct);
 extern BOOL droidUsesPower(DROID* psDroid);
 
 //won't bother with this on PSX unless starts being used too much!
-#ifdef _WIN32
+#ifdef WIN32
 //this is a check cos there is a problem with the power but not sure where!!
 extern void powerCheck(BOOL bBeforePowerUsed, UBYTE player);
 #endif
@@ -122,12 +106,3 @@ extern PLAYER_POWER* asPower[MAX_PLAYERS];
 
 //flag used to check for power calculations to be done or not
 extern BOOL powerCalculated;
-
-//Disused Functions...
-/*Update the extracted power if necessary */
-//extern void extractedPowerUpdate(STRUCTURE *psBuilding);
-
-/*update the generator capacity if necessary */
-//extern void capacityUpdate(STRUCTURE * psBuilding);
-
-#endif //power.h

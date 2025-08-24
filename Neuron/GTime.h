@@ -8,7 +8,7 @@
 #define _gtime_h
 
 /* The number of ticks per second for the game clock */
-#ifdef _WIN32
+#ifdef WIN32
 #define GAME_TICKS_PER_SEC		1000
 #else
 #define GAME_TICKS_PER_SEC		1000
@@ -19,7 +19,6 @@
 // The maximum time for one frame (stops the clock running away when debugging)
 // changed to /6 by ajl. if this needs to go back to ticks/10 then tell me. 
 #define GTIME_MAXFRAME	(GAME_TICKS_PER_SEC/6)
-#include "fractions.h"
 
 /* The current time in the game world */
 extern UDWORD gameTime;
@@ -33,7 +32,7 @@ extern UDWORD gameTime2;	// Never stops.
 /* The time for the last frame */
 extern UDWORD frameTime2;	// Never stops.
 
-/* Initialize the game clock */
+/* Initialise the game clock */
 extern BOOL gameTimeInit(void);
 
 /* Call this each loop to update the game timer */

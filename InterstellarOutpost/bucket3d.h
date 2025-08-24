@@ -3,13 +3,13 @@
 #ifndef _bucket3d_h
 #define _bucket3d_h
 
-#ifdef _WIN32
+#ifdef WIN32
 #define		BUCKET
 #else
 // not working for the playstation yet
 #endif
 
-typedef enum _render_type
+using RENDER_TYPE = enum _render_type
 {
   RENDER_DROID,
   RENDER_STRUCTURE,
@@ -28,14 +28,14 @@ typedef enum _render_type
   RENDER_MIST,
   RENDER_DELIVPOINT,
   RENDER_PARTICLE
-} RENDER_TYPE;
+};
 
-typedef struct _tile_bucket
+using TILE_BUCKET = struct _tile_bucket
 {
   UDWORD i;
   UDWORD j;
   SDWORD depth;
-} TILE_BUCKET;
+};
 
 //function prototypes
 

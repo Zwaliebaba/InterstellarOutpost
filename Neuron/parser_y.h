@@ -1,18 +1,13 @@
-#pragma once
-
-typedef union
+using YYSTYPE = union
 {
   float fval;
   long ival;
   signed char bval;
   char sval[100];
-} YYSTYPE;
-
-#undef TEXT
-
+};
 #define FLOAT	257
 #define INTEGER	258
-#define TEXT	259
+#define TEXTTYPE	259
 #define text	260
 #define QTEXT	261
 #define LOOP	262

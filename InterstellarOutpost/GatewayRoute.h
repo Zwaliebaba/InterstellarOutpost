@@ -12,9 +12,10 @@
 // what type of terrain the unit can move over
 enum _gwr_terrain_types
 {
-  GWR_TER_LAND  = 0x01,
+  GWR_TER_LAND = 0x01,
   GWR_TER_WATER = 0x02,
-  GWR_TER_ALL   = 0xff,
+
+  GWR_TER_ALL = 0xff,
 };
 
 // return codes for the router

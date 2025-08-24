@@ -11,8 +11,11 @@
 #include <ddraw.h>
 #include <dsound.h>
 
+/*
+ *	Global Definitions
+ */
 
-typedef enum VIDEO_MODE
+using VIDEO_MODE = enum _video_mode
 {
   VIDEO_SOFT_WINDOW,			// video size 16bit rgb 555 mode (convert to 8bit from the buffer)
   VIDEO_SOFT_FULLSCREEN,		// directX 640 * 480 16bit rgb mode render through local buffer to back buffer
@@ -20,14 +23,14 @@ typedef enum VIDEO_MODE
   VIDEO_D3D_FULLSCREEN,		// 640 * 480 screen pixel mode
   VIDEO_3DFX_WINDOW,			// video 16bit BGR 565 mode
   VIDEO_3DFX_FULLSCREEN		// 640 * 480 BGR 565 mode
-} VIDEO_MODE;
+};
 
-typedef enum PERF_MODE
+using PERF_MODE = enum _perf_mode
 {
   VIDEO_PERF_FULLSCREEN,		// Normal alternate line video
   VIDEO_PERF_WINDOW,			// 320 240 centred
   VIDEO_PERF_SKIP_FRAMES		// 320 240 centred and display every 4th frame
-} PERF_MODE;
+};
 
 #define MAX_BAD_DATA 20
 
@@ -39,23 +42,32 @@ typedef enum PERF_MODE
 #define VIDEO_SOUND_ERROR -4
 #define VIDEO_SURFACE_ERROR -5
 
+/*
+ *	Global Variables
+ */
+
+/*
+ *	Global ProtoTypes
+ */
+
 //buffer render for software_window 3DFX_window and 3DFX_fullscreen modes
-extern BOOL seq_SetSequenceForBuffer(char* filename, VIDEO_MODE mode, LPDIRECTSOUND lpDS, int startTime,
-                                     DDPIXELFORMAT* DDPixelFormat, PERF_MODE perfMode);
+extern BOOL seq_SetSequenceForBuffer(const char* filename, VIDEO_MODE mode, LPDIRECTSOUND lpDS, int startTime, DDPIXELFORMAT* DDPixelFormat,
+                                     PERF_MODE perfMode);
 extern int seq_RenderOneFrameToBuffer(char* lpSF, int skip, SDWORD boxMin, SDWORD boxMax);
 
 //directX fullscreeen render uses local buffer to store previous frame data
-extern BOOL seq_SetSequence(char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND lpDS, int startTime, char* lpBF,
-                            PERF_MODE perfMode);
+extern BOOL seq_SetSequence(const char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECTSOUND lpDS, int startTime, char* lpBF, PERF_MODE perfMode);
 extern int seq_RenderOneFrame(LPDIRECTDRAWSURFACE4 lpDDSF, int skip, SDWORD boxMin, SDWORD boxMax);
 
 extern int seq_ClearMovie(void);
 
+//setup monitoring and control
 extern BOOL seq_RefreshVideoBuffers(void);
 extern BOOL seq_ShutDown(void);
 extern BOOL seq_GetFrameSize(SDWORD* pWidth, SDWORD* pHeight);
 extern int seq_GetCurrentFrame(void);
 extern int seq_GetFrameTimeInClicks(void);
 extern int seq_GetTotalFrames(void);
+//extern int	seq_ResetMovie(void);
 
 #endif // _sequence_h

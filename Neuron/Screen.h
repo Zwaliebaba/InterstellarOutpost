@@ -7,9 +7,11 @@
 #ifndef _screen_h
 #define _screen_h
 
+#include <ddraw.h>
+
 /* Free up a COM object */
 #undef RELEASE
-#define RELEASE(x) if ((x) != NULL) {(void)(x)->lpVtbl->Release(x); (x) = NULL;}
+#define RELEASE(x) if ((x) != NULL) {(void)(x)->Release(); (x) = NULL;}
 
 /* Return a pointer to the Direct Draw objects */
 extern LPDIRECTDRAW4 screenGetDDObject(void);
@@ -43,14 +45,12 @@ extern void screenToggleMode(void);
 /* Toggle the display between 8 bit and 16 bit */
 extern BOOL screenToggleVideoPlaybackMode(void);
 
-typedef enum _screen_mode
+using SCREEN_MODE = enum _screen_mode
 {
   SCREEN_FULLSCREEN,
   SCREEN_WINDOWED,
   SCREEN_FULLSCREEN_VIDEO
-} SCREEN_MODE;
-
-extern SCREEN_MODE screenMode;
+};
 
 /* get screen window handle */
 extern HWND screenGetHWnd(void);
@@ -65,7 +65,7 @@ extern SCREEN_MODE screenGetMode(void);
  * first specifies the first palette entry. count the number of entries
  * The psPalette should have at least first + count entries in it.
  */
-extern void screenSetPalette(UDWORD first, UDWORD count, const PALETTEENTRY* psPalette);
+extern void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psPalette);
 
 /* Return the best colour match when in a palettised mode */
 extern UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue);
@@ -76,7 +76,7 @@ extern void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue);
 /* Output text to the display screen at location x,y.
  * The remaining arguments are as printf.
  */
-extern void screenTextOut(UDWORD x, UDWORD y, STRING* pFormat, ...);
+extern void screenTextOut(UDWORD x, UDWORD y, const STRING* pFormat, ...);
 
 /* Blit the source rectangle of the surface
  * to the back buffer at the given location.
@@ -91,8 +91,8 @@ extern void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
  * the size of the destination rectangle.
  * This clips to the size of the back buffer.
  */
-extern void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHeight, LPDIRECTDRAWSURFACE4 psSurf,
-                            SDWORD srcX, SDWORD srcY, SDWORD srcWidth, SDWORD srcHeight);
+extern void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHeight, LPDIRECTDRAWSURFACE4 psSurf, SDWORD srcX, SDWORD srcY,
+                            SDWORD srcWidth, SDWORD srcHeight);
 
 /* Blit a tile (rectangle) from the surface
  * to the back buffer at the given location.
@@ -145,7 +145,7 @@ extern void screenFillRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 /* x0,y0 - top left, x1,y1 - bottom right */
 extern void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
 
-extern BOOL screenInitializeGlide(UDWORD width, UDWORD height, HANDLE hWindow);
+extern BOOL screenInitialiseGlide(UDWORD width, UDWORD height, HANDLE hWindow);
 
 extern BOOL screenReInit(void);
 

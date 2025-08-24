@@ -1,10 +1,5 @@
 #pragma once
 
-/*************************************************************************************
- *
- * Definitions for the fixed size font
- *
- */
 #define PRINTABLE_START 32
 #define PRINTABLE_CHARS 97
 
@@ -21,7 +16,7 @@ extern UBYTE aFontData[PRINTABLE_CHARS][FONT_HEIGHT];
 
 // these are file formats ... and hence can not be altered !!!!!
 /* The data for a single proportional font character */
-typedef struct _prop_char
+using PROP_CHAR = struct _prop_char
 {
   /* The number of pixels across the character */
   UWORD width;
@@ -29,23 +24,23 @@ typedef struct _prop_char
   UWORD pitch;
 
   /* The pixel data
-   * This is a square array of bytes wide enough to store width bits
-   * and the same height as the font.
-   */
+	 * This is a square array of bytes wide enough to store width bits
+	 * and the same height as the font.
+	 */
   UBYTE* pData;
-} PROP_CHAR;
+};
 
 /* Store ranges of character codes that are printable */
-typedef struct _prop_printable
+using PROP_PRINTABLE = struct _prop_printable
 {
   UWORD end;		// End of the character code range covered by this struct
   UWORD offset;		// Amount to subtract from char code if this range
   // is printable
   BOOL printable;	// Whether the range is printable
-} PROP_PRINTABLE;
+};
 
 /* The proportional font data */
-typedef struct _prop_font
+using PROP_FONT = struct _prop_font
 {
   UWORD height;			// Number of pixels high
   UWORD spaceWidth;		// Number of pixels gap to leave for a space
@@ -58,7 +53,7 @@ typedef struct _prop_font
 
   PROP_PRINTABLE* psOffset;
   PROP_CHAR* psChars;
-} PROP_FONT;
+};
 
 /* Set the current font */
 extern void fontSet(PROP_FONT* psFont);

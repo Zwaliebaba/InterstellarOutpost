@@ -1,11 +1,4 @@
-/*
- * StatsDef.h
- *
- * Structure definitions for the stats system
- *
- */
-#ifndef _statsdef_h
-#define _statsdef_h
+#pragma once
 
 #ifdef HASH_NAMES
 /* Elements common to all stats structures */
@@ -20,16 +13,16 @@
 #endif
 
 /* Stats common to all stats structs */
-typedef struct _base_stats
+struct BASE_STATS
 {
   STATS_BASE;
-} BASE_STATS;
+};
 
 /*
 if any types are added BEFORE 'COMP_BODY' - then Save/Load Game will have to be 
 altered since it loops through the components from 1->MAX_COMP
 */
-typedef enum _component_type
+using COMPONENT_TYPE = enum _component_type
 {
   COMP_UNKNOWN,
   //COMP_ARMOUR,
@@ -43,13 +36,14 @@ typedef enum _component_type
   COMP_CONSTRUCT,
   //COMP_PROGRAM,		//this needs to be removed when save games changes
   COMP_WEAPON,
+
   COMP_NUMCOMPONENTS
-} COMPONENT_TYPE;
+};
 
 #define NULL_COMP	(-1)
 
 //ALL components and structures and research topics have a tech level to which they belong
-typedef enum _tech_level
+using TECH_LEVEL = enum _tech_level
 {
   TECH_LEVEL_ONE,
   TECH_LEVEL_TWO,
@@ -57,8 +51,9 @@ typedef enum _tech_level
   TECH_LEVEL_ONE_TWO,
   TECH_LEVEL_TWO_THREE,
   TECH_LEVEL_ALL,
+
   MAX_TECH_LEVELS
-} TECH_LEVEL;
+};
 
 /***********************************************************************************
  *
@@ -80,40 +75,41 @@ typedef enum _tech_level
 struct 	iIMDShape		*pIMD				/* The IMD to draw for this component */
 
 /* Stats common to all components */
-typedef struct _comp_base_stats
+using COMP_BASE_STATS = struct _comp_base_stats
 {
   COMPONENT_STATS;
-} COMP_BASE_STATS;
+};
 
 /* LOC used for holding locations for Sensors and ECM's*/
-typedef enum _loc
+using LOC = enum _loc
 {
   LOC_DEFAULT,
   LOC_TURRET
-} LOC;
+};
 
 /* SIZE used for specifying body size */
-typedef enum _size
+using BODY_SIZE = enum _size
 {
   SIZE_LIGHT,
   SIZE_MEDIUM,
   SIZE_HEAVY,
+
   SIZE_SUPER_HEAVY
-} BODY_SIZE;
+};
 
 //only using KINETIC and HEAT for now
-typedef enum _weapon_class
+using WEAPON_CLASS = enum _weapon_class
 {
   WC_KINETIC,		//bullets etc
-  //WC_EXPLOSIVE,	//rockets etc - classed as WC_KINETIC now to save space in struct DROID AB 25/11/98 
+  //WC_EXPLOSIVE,	//rockets etc - classed as WC_KINETIC now to save space in struct _droid AB 25/11/98 
   WC_HEAT,		//laser etc
-  //WC_MISC,		//others we haven't thought of! - classed as WC_HEAT now to save space in struct DROID AB 25/11/98 
+  //WC_MISC,		//others we haven't thought of! - classed as WC_HEAT now to save space in struct _droid AB 25/11/98 
 
   NUM_WEAPON_CLASS,
-} WEAPON_CLASS;
+};
 
 // weapon subclasses used to define which weapons are affected by weapon upgrade functions
-typedef enum _weapon_subclass
+using WEAPON_SUBCLASS = enum _weapon_subclass
 {
   WSC_MGUN,
   WSC_CANNON,
@@ -134,13 +130,14 @@ typedef enum _weapon_subclass
   WSC_BOMB,
   WSC_COMMAND,
   WSC_EMP,
+
   NUM_WEAPON_SUBCLASS,
-} WEAPON_SUBCLASS;
+};
 
 #define INVALID_SUBCLASS		(NUM_WEAPON_SUBCLASS + 1)
 
 // used to define which projectile model to use for the weapon
-typedef enum _movement_model
+using MOVEMENT_MODEL = enum _movement_model
 {
   MM_DIRECT,
   MM_INDIRECT,
@@ -148,13 +145,14 @@ typedef enum _movement_model
   MM_HOMINGINDIRECT,
   MM_ERRATICDIRECT,
   MM_SWEEP,
+
   NUM_MOVEMENT_MODEL,
-} MOVEMENT_MODEL;
+};
 
 #define INVALID_MOVEMENT	(NUM_MOVEMENT_MODEL + 1)
 
 //used to modify the damage to a propuslion type (or structure) based on weapon
-typedef enum _weapon_effect
+using WEAPON_EFFECT = enum _weapon_effect
 {
   WE_ANTI_PERSONNEL,
   WE_ANTI_TANK,
@@ -162,19 +160,20 @@ typedef enum _weapon_effect
   WE_ARTILLERY_ROUND,
   WE_FLAMER,
   WE_ANTI_AIRCRAFT,
+
   WE_NUMEFFECTS,
-} WEAPON_EFFECT;
+};
 
 #define INVALID_WEAPON_EFFECT (WE_NUMEFFECTS + 1)
 
 #define    SHOOT_ON_GROUND  0x01
 #define    SHOOT_IN_AIR     0x02
 
-typedef struct _body_stats
+using BODY_STATS = struct _body_stats
 {
   /* common stats - N.B. system points for a body
-   * are the limit for all other components
-   */
+	 * are the limit for all other components
+	 */
   COMPONENT_STATS;
 
   //UDWORD		configuration;		// Body shape
@@ -189,26 +188,39 @@ typedef struct _body_stats
   UDWORD powerOutput;		// A measure of how much energy the power plant outputs
   struct iIMDShape** ppIMDList;			//list of IMDs to use for propulsion unit - up to numPropulsionStats
   struct iIMDShape* pFlameIMD;     //pointer to which flame graphic to use - for VTOLs only at the moment
-} BODY_STATS;
+};
 
-typedef struct _brain_stats
+using BRAIN_STATS = struct _brain_stats
 {
   /* Common stats */
   COMPONENT_STATS;
 
   UDWORD progCap;			// Program capacity
+  //UDWORD		AICap;				// AI capacity
+  //UDWORD		AISpeed;			// AI Learning Speed
   struct _weapon_stats* psWeaponStat;	//weapon stats associated with this brain - for Command Droids
-} BRAIN_STATS;
+};
+
+#if(0)
+typedef struct _power_stats
+{
+	// Common stats 
+	COMPONENT_STATS;
+
+	UDWORD		output;				// Power output from the power plant
+} POWER_STATS;
+#endif
 
 //defines the left and right sides for propulsion IMDs
-typedef enum _prop_side
+using PROP_SIDE = enum _prop_side
 {
   LEFT_PROP,
   RIGHT_PROP,
-  NUM_PROP_SIDES
-} PROP_SIDE;
 
-typedef enum _propulsion_type
+  NUM_PROP_SIDES
+};
+
+using PROPULSION_TYPE = enum _propulsion_type
 {
   WHEELED,
   TRACKED,
@@ -219,12 +231,13 @@ typedef enum _propulsion_type
   PROPELLOR,
   HALF_TRACKED,
   JUMP,
+
   NUM_PROP_TYPES,
-} PROPULSION_TYPE;
+};
 
 #define INVALID_PROP_TYPE	(NUM_PROP_TYPES + 1)
 
-typedef struct _propulsion_stats
+using PROPULSION_STATS = struct _propulsion_stats
 {
   /* Common stats */
   COMPONENT_STATS;
@@ -232,18 +245,18 @@ typedef struct _propulsion_stats
   UDWORD maxSpeed;			// Max speed for the droid
   UBYTE propulsionType;		// Type of propulsion used - index 
   // into PropulsionTable
-} PROPULSION_STATS;
+};
 
-typedef enum _sensor_type
+using SENSOR_TYPE = enum _sensor_type
 {
   STANDARD_SENSOR,
   INDIRECT_CB_SENSOR,
   VTOL_CB_SENSOR,
   VTOL_INTERCEPT_SENSOR,
   SUPER_SENSOR,           //works as all of the above together! - new for updates - added 11/06/99 AB
-} SENSOR_TYPE;
+};
 
-typedef struct _sensor_stats
+using SENSOR_STATS = struct _sensor_stats
 {
   /* Common stats */
   COMPONENT_STATS;
@@ -255,9 +268,9 @@ typedef struct _sensor_stats
   UDWORD time;				//time delay before associated weapon droids 'know' where the
   //attack is from
   struct iIMDShape* pMountGraphic;		// The turret mount to use
-} SENSOR_STATS;
+};
 
-typedef struct _ecm_stats
+using ECM_STATS = struct _ecm_stats
 {
   /* Common stats */
   COMPONENT_STATS;
@@ -266,14 +279,25 @@ typedef struct _ecm_stats
   UDWORD power;				// ECM power (put against sensor power)
   UDWORD location;			// specifies whether the ECM is default or for the Turret
   struct iIMDShape* pMountGraphic;		// The turret mount to use
-} ECM_STATS;
+};
+
+#if (0)
+typedef struct _armour_stats
+{
+	// Common stats 
+	COMPONENT_STATS;
+
+	UDWORD		strength;			// How much protection the armour provides
+} ARMOUR_STATS;
+
+#endif
 
 /* Adjustment to armour damage for non-penetrating hit */
 #define ARMOUR_DAMAGE_FACTOR 50
 /* Adjustment to armour damage for penetrating hit */
 #define PEN_ARMOUR_DAMAGE_FACTOR 10
 
-typedef struct _repair_stats
+using REPAIR_STATS = struct _repair_stats
 {
   /* Common stats */
   COMPONENT_STATS;
@@ -284,16 +308,42 @@ typedef struct _repair_stats
   UDWORD location;			// specifies whether the Repair is default or for the Turret
   UDWORD time;				// time delay for repair cycle
   struct iIMDShape* pMountGraphic;		// The turret mount to use
-} REPAIR_STATS;
+};
 
-typedef enum _fireonmove
+//no longer used 7/8/98
+/*typedef struct _program_stats
+{
+	// Common stats - This structure doesn't actually need all the stats
+	COMPONENT_STATS;		
+	UDWORD		slots;				// How many brain slots the program takes
+	UDWORD		order;				// The order activated by the program if any
+	UDWORD		special;			// The special ability that the droid can perform
+									// with this program
+} PROGRAM_STATS;*/
+
+/*these are defined in Access database - if you change them in there,
+  then change them here! (and the rest of the code)
+  They are made up values for now - defined when Jim does it!*/
+/*typedef enum _program_orders
+{
+	ORDER_STOP,
+	ORDER_SCAVANGE,
+	ORDER_ATTACK,
+	ORDER_GUARD,
+	ORDER_AID,
+	ORDER_BUILD,
+	ORDER_DEMOLISH,
+	ORDER_REPAIR,
+} PROGRAM_ORDERS;*/
+
+using FIREONMOVE = enum _fireonmove
 {
   FOM_NO,			//no capability - droid must stop
   FOM_PARTIAL,	//partial capability - droid has 50% chance to hit
   FOM_YES,		//full capability - droid fires normally on move
-} FIREONMOVE;
+};
 
-typedef struct _weapon_stats
+using WEAPON_STATS = struct _weapon_stats
 {
   /* Common stats */
   COMPONENT_STATS;
@@ -354,35 +404,35 @@ typedef struct _weapon_stats
   /* Audio */
   SDWORD iAudioFireID;
   SDWORD iAudioImpactID;
-} WEAPON_STATS;
+};
 
-typedef struct _construct_stats
+using CONSTRUCT_STATS = struct _construct_stats
 {
   /* Common stats */
   COMPONENT_STATS;
 
   UDWORD constructPoints;	/*The number of points contributed each cycle*/
   struct iIMDShape* pMountGraphic;		// The turret mount to use
-} CONSTRUCT_STATS;
+};
 
 /************************************************************************************
 *	Additional stats tables
 ************************************************************************************/
 
-typedef enum _travel_medium
+using TRAVEL_MEDIUM = enum _travel_medium
 {
   GROUND,
   AIR
-} TRAVEL_MEDIUM;
+};
 
-typedef struct _propulsion_types
+using PROPULSION_TYPES = struct _propulsion_types
 {
   //Name isn't used anymore - AB 16/06/98
   /*#ifdef HASH_NAMES
-    UDWORD	NameHash;
-  #else
-    STRING	*pName;				// Text name of the component
-  #endif*/
+	UDWORD	NameHash;
+#else
+	STRING	*pName;				// Text name of the component
+#endif*/
   UWORD powerRatioMult;		// Multiplier for the calculated power ratio of 
   // the droid
   UDWORD travel;				// Which medium the propulsion travels in
@@ -392,24 +442,24 @@ typedef struct _propulsion_types
   SWORD moveID;				//sound to play when this prop type is moving
   SWORD hissID;				//sound to link moveID and idleID
   SWORD shutDownID;			//sound to play when this prop type shuts down
-} PROPULSION_TYPES;
+};
 
-typedef struct _terrain_table
+using TERRAIN_TABLE = struct _terrain_table
 {
   UDWORD speedFactor;		// factor to multiply the speed by depending on the 
   // method of propulsion and the terrain type - to be
   // divided by 100 before use
-} TERRAIN_TABLE;
+};
 
-typedef struct _special_ability
+using SPECIAL_ABILITY = struct _special_ability
 {
   STRING* pName;				// Text name of the component
-} SPECIAL_ABILITY;
+};
 
-typedef UWORD WEAPON_MODIFIER;
+using WEAPON_MODIFIER = UWORD;
 
 /* weapon stats which can be upgraded by research*/
-typedef struct _weapon_upgrade
+using WEAPON_UPGRADE = struct _weapon_upgrade
 {
   UBYTE firePause;
   UWORD shortHit;
@@ -418,39 +468,38 @@ typedef struct _weapon_upgrade
   UWORD radiusDamage;
   UWORD incenDamage;
   UWORD radiusHit;
-} WEAPON_UPGRADE;
+};
 
 /*sensor stats which can be upgraded by research*/
-typedef struct _sensor_upgrade
+using SENSOR_UPGRADE = struct _sensor_upgrade
 {
   UWORD power;
   UWORD range;
-} SENSOR_UPGRADE;
+};
 
 /*ECM stats which can be upgraded by research*/
-typedef struct _ecm_upgrade
+using ECM_UPGRADE = struct _ecm_upgrade
 {
   UWORD power;
-} ECM_UPGRADE;
+};
 
 /*repair stats which can be upgraded by research*/
-typedef struct _repair_upgrade
+using REPAIR_UPGRADE = struct _repair_upgrade
 {
   UWORD repairPoints;
-} REPAIR_UPGRADE;
+};
 
 /*constructor stats which can be upgraded by research*/
-typedef struct _constructor_upgrade
+using CONSTRUCTOR_UPGRADE = struct _constructor_upgrade
 {
   UWORD constructPoints;
-} CONSTRUCTOR_UPGRADE;
+};
 
 /*body stats which can be upgraded by research*/
-typedef struct _body_upgrade
+using BODY_UPGRADE = struct _body_upgrade
 {
   UWORD powerOutput;
   UWORD body;
   UWORD armourValue[NUM_WEAPON_CLASS];
-} BODY_UPGRADE;
+};
 
-#endif

@@ -12,7 +12,9 @@
 #ifndef	__STREAMER_H_INCLUDED__
 #define	__STREAMER_H_INCLUDED__
 
-#ifndef _WIN32
+#include <stddef.h>
+
+#ifndef WIN32
 
 #ifndef TYPEDEFS
 #define TYPEDEFS
@@ -41,7 +43,7 @@ typedef unsigned char *			LPSTR;
 typedef unsigned char  			UBYTE;
 typedef unsigned char *			LPUBYTE;
 
-typedef void					VOID;
+typedef void					void;
 typedef void *					LPVOID;
 
 typedef float					FLOAT;
@@ -73,17 +75,17 @@ struct _ALPHAHANDLE;
 struct _MOVIEHANDLE;
 struct _SOUNDHANDLE;
 
-typedef struct _ALPHAHANDLE FAR * LPALPHAHANDLE;
-typedef struct _VIDEOHANDLE FAR * LPVIDEOHANDLE;
-typedef struct _SOUNDHANDLE FAR * LPSOUNDHANDLE;
-typedef struct _MOVIEHANDLE FAR * LPMOVIEHANDLE;
+using LPALPHAHANDLE = struct _ALPHAHANDLE*;
+using LPVIDEOHANDLE = struct _VIDEOHANDLE*;
+using LPSOUNDHANDLE = struct _SOUNDHANDLE*;
+using LPMOVIEHANDLE = struct _MOVIEHANDLE*;
 
-typedef enum
+using CODECTYPE = enum
 {
   ESCAPEUNKNOWN,
-  ESCAPE124 = 124,
-  ESCAPE130 = 130
-} CODECTYPE;
+  ESCAPE124=124,
+  ESCAPE130=130
+};
 
 #define DFLAG_INVIEWPORT				1
 #define DFLAG_OUTVIEWPORT				0
@@ -227,167 +229,168 @@ typedef enum
 #define STREAMER_BADMOVIEFORMAT							41
 #define STREAMER_130CODECOPENERROR						42
 
-typedef LONG STRESULT;
+using STRESULT = LONG;
 
 #ifdef __cplusplus
 extern "C"
 {
 #endif
 
-LPSTR Movie_GetAuthor(LPMOVIEHANDLE mhandle);
+  LPSTR Movie_GetAuthor(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetColourDepth(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetColourDepth(LPMOVIEHANDLE mhandle);
 
-LPSTR Movie_GetCopyright(LPMOVIEHANDLE mhandle);
+  LPSTR Movie_GetCopyright(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetCurrentAudioChunk(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetCurrentAudioChunk(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetCurrentFrame(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetCurrentFrame(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetCurrentVideoChunk(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetCurrentVideoChunk(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetFormat(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetFormat(LPMOVIEHANDLE mhandle);
 
-FLOAT Movie_GetFrameRate(LPMOVIEHANDLE mhandle);
+  FLOAT Movie_GetFrameRate(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetFramesInBuffer(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetFramesInBuffer(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetFramesPerChunk(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetFramesPerChunk(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetMovieChunks(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetMovieChunks(LPMOVIEHANDLE mhandle);
 
-LPSTR Movie_GetName(LPMOVIEHANDLE mhandle);
+  LPSTR Movie_GetName(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetSoundChannels(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetSoundChannels(LPMOVIEHANDLE mhandle);
 
-LPSTR Movie_GetSoundFormatString(LPMOVIEHANDLE mhandle);
+  LPSTR Movie_GetSoundFormatString(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetSoundPrecision(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetSoundPrecision(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetSoundRate(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetSoundRate(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetSyncAdjust(LPSOUNDHANDLE shandle);
+  LONG Movie_GetSyncAdjust(LPSOUNDHANDLE shandle);
 
-LONG Movie_GetTotalFrames(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetTotalFrames(LPMOVIEHANDLE mhandle);
 
-FLOAT Movie_GetTotalTime(LPMOVIEHANDLE mhandle);
+  FLOAT Movie_GetTotalTime(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetXSize(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetXSize(LPMOVIEHANDLE mhandle);
 
-LONG Movie_GetYSize(LPMOVIEHANDLE mhandle);
+  LONG Movie_GetYSize(LPMOVIEHANDLE mhandle);
 
-VOID Movie_SetFrameRate(LPMOVIEHANDLE mhandle, FLOAT framerate);
+  void Movie_SetFrameRate(LPMOVIEHANDLE mhandle, FLOAT framerate);
 
-VOID Movie_SetSyncAdjust(LPMOVIEHANDLE mhandle, LPSOUNDHANDLE shandle, LONG adjust);
+  void Movie_SetSyncAdjust(LPMOVIEHANDLE mhandle, LPSOUNDHANDLE shandle, LONG adjust);
 
-STRESULT Streamer_AlphaApply(LPVIDEOHANDLE vhandle, LPALPHAHANDLE ahandle, LPBYTE buffer);
+  STRESULT Streamer_AlphaApply(LPVIDEOHANDLE vhandle, LPALPHAHANDLE ahandle, LPBYTE buffer);
 
-STRESULT Streamer_AlphaRemove(LPVIDEOHANDLE vhandle, LPALPHAHANDLE ahandle, LPBYTE buffer);
+  STRESULT Streamer_AlphaRemove(LPVIDEOHANDLE vhandle, LPALPHAHANDLE ahandle, LPBYTE buffer);
 
-STRESULT Streamer_BeforeStreaming(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle);
+  STRESULT Streamer_BeforeStreaming(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle);
 
-STRESULT Streamer_DoPreload(LPMOVIEHANDLE mhandle, LPSOUNDHANDLE shandle);
+  STRESULT Streamer_DoPreload(LPMOVIEHANDLE mhandle, LPSOUNDHANDLE shandle);
 
-unsigned char* Streamer_GetSoundBuffer(LPSOUNDHANDLE shandle, LONG bufferno);
-LONG Streamer_GetSoundDecodeMode(LPSOUNDHANDLE shandle);
+  unsigned char* Streamer_GetSoundBuffer(LPSOUNDHANDLE shandle, LONG bufferno);
+  LONG Streamer_GetSoundDecodeMode(LPSOUNDHANDLE shandle);
 
-STRESULT Streamer_GetVideoPitch(LPVIDEOHANDLE vhandle, LONG* xpitch, LONG* ydepth);
+  STRESULT Streamer_GetVideoPitch(LPVIDEOHANDLE vhandle, LONG* xpitch, LONG* ydepth);
 
-STRESULT Streamer_InitMovie(LPMOVIEHANDLE* handle, VOID (*ProgressCallback)(), LONG progressDelta, LPSTR pathname, ULONG buffersize,
-                            ULONG properties);
+  STRESULT Streamer_InitMovie(LPMOVIEHANDLE* handle, void (*ProgressCallback)(), LONG progressDelta, LPSTR pathname, ULONG buffersize,
+                              ULONG properties);
 
-STRESULT Streamer_InitSound(VOID (*SoundBufferCallback)(LPSOUNDHANDLE), LPSOUNDHANDLE* handle, UINT dbufsize,
-                            UINT compressionfactor, BOOL pcm, UINT transfersize, UINT channels);
+  STRESULT Streamer_InitSound(void (*SoundBufferCallback)(LPSOUNDHANDLE), LPSOUNDHANDLE* handle, UINT dbufsize, UINT compressionfactor, BOOL pcm,
+                              UINT transfersize, UINT channels);
 
-STRESULT Streamer_InitStreaming(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle);
+  STRESULT Streamer_InitStreaming(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle);
 
-STRESULT Streamer_InitVideo(LPVIDEOHANDLE* handle, LPMOVIEHANDLE mhandle, UINT moviexsize, UINT movieysize, INT videoleft,
-                            INT videotop, INT viewportleft, INT viewporttop, UINT viewportwidth, UINT viewportheight,
-                            UINT properties, LPLONG bufferPixelWidth, LPLONG bufferPixelDepth);
+  STRESULT Streamer_InitVideo(LPVIDEOHANDLE* handle, LPMOVIEHANDLE mhandle, UINT moviexsize, UINT movieysize, INT videoleft, INT videotop,
+                              INT viewportleft, INT viewporttop, UINT viewportwidth, UINT viewportheight, UINT properties, LPLONG bufferPixelWidth,
+                              LPLONG bufferPixelDepth);
 
-STRESULT Streamer_MapVideo(LPVIDEOHANDLE vhandle, LPBYTE buffer, LONG defop);
+  STRESULT Streamer_MapVideo(LPVIDEOHANDLE vhandle, LPBYTE buffer, LONG defop);
 
-STRESULT Streamer_NoMalloc_InitMovie(LPMOVIEHANDLE* handle, void (*ProgressCallback)(), LONG progressDelta, LPSTR pathname,
-                                     LPBYTE memoryBuffer, ULONG memoryBufferSize, ULONG properties);
+  STRESULT Streamer_NoMalloc_InitMovie(LPMOVIEHANDLE* handle, void (*ProgressCallback)(), LONG progressDelta, LPSTR pathname, LPBYTE memoryBuffer,
+                                       ULONG memoryBufferSize, ULONG properties);
 
-STRESULT Streamer_NoMalloc_InitSound(void (*SoundBufferCallback)(LPSOUNDHANDLE), LPSOUNDHANDLE* handle, UINT dbufsize,
-                                     UINT compressionfactor, BOOL pcm, UINT transfersize, UINT channels, LPBYTE memoryBuffer,
-                                     LONG memoryBufferSize);
+  STRESULT Streamer_NoMalloc_InitSound(void (*SoundBufferCallback)(LPSOUNDHANDLE), LPSOUNDHANDLE* handle, UINT dbufsize, UINT compressionfactor,
+                                       BOOL pcm, UINT transfersize, UINT channels, LPBYTE memoryBuffer, LONG memoryBufferSize);
 
-STRESULT Streamer_NoMalloc_InitVideo(LPVIDEOHANDLE* handle, LPMOVIEHANDLE mhandle, UINT moviexsize, UINT movieysize, INT videoleft,
-                                     INT videotop, INT viewportleft, INT viewporttop, UINT viewportwidth, UINT viewportheight,
-                                     UINT properties, LPLONG bufferPixelWidth, LPLONG bufferPixelDepth, LPBYTE memoryBuffer,
-                                     LONG memoryBufferSize);
+  STRESULT Streamer_NoMalloc_InitVideo(LPVIDEOHANDLE* handle, LPMOVIEHANDLE mhandle, UINT moviexsize, UINT movieysize, INT videoleft, INT videotop,
+                                       INT viewportleft, INT viewporttop, UINT viewportwidth, UINT viewportheight, UINT properties,
+                                       LPLONG bufferPixelWidth, LPLONG bufferPixelDepth, LPBYTE memoryBuffer, LONG memoryBufferSize);
 
-LONG Streamer_NoMalloc_MovieBufferRequired(void);
+  LONG Streamer_NoMalloc_MovieBufferRequired(void);
 
-STRESULT Streamer_NoMalloc_ShutDownMovie(LPMOVIEHANDLE* handle);
+  STRESULT Streamer_NoMalloc_ShutDownMovie(LPMOVIEHANDLE* handle);
 
-STRESULT Streamer_NoMalloc_ShutDownSound(LPSOUNDHANDLE* handle);
+  STRESULT Streamer_NoMalloc_ShutDownSound(LPSOUNDHANDLE* handle);
 
-STRESULT Streamer_NoMalloc_ShutDownVideo(LPVIDEOHANDLE* handle);
+  STRESULT Streamer_NoMalloc_ShutDownVideo(LPVIDEOHANDLE* handle);
 
-LONG Streamer_NoMalloc_SoundBufferRequired();
+  LONG Streamer_NoMalloc_SoundBufferRequired();
 
-LONG Streamer_NoMalloc_VideoBufferRequired(UINT moviex, UINT moviey, LONG properties, LPLONG bufferPixelWidth,
-                                           LPLONG bufferPixelDepth);
+  LONG Streamer_NoMalloc_VideoBufferRequired(UINT moviex, UINT moviey, LONG properties, LPLONG bufferPixelWidth, LPLONG bufferPixelDepth);
 
-STRESULT Streamer_SetPixelFormat(LPVIDEOHANDLE handle, WORD flags, BYTE ap, BYTE ac, BYTE rp, BYTE rc, BYTE gp, BYTE gc, BYTE bp,
-                                 BYTE bc);
+  STRESULT Streamer_SetPixelFormat(LPVIDEOHANDLE handle, WORD flags, BYTE ap, BYTE ac, BYTE rp, BYTE rc, BYTE gp, BYTE gc, BYTE bp, BYTE bc);
 
-STRESULT Streamer_SetPreloadAmount(LPMOVIEHANDLE mhandle, ULONG amount);
+  STRESULT Streamer_SetPreloadAmount(LPMOVIEHANDLE mhandle, ULONG amount);
 
-STRESULT Streamer_SetVideoMappings(LPVIDEOHANDLE handle, INT videoleft, INT videotop, INT viewportleft, INT viewporttop,
-                                   UINT viewportwidth, UINT viewportheight, UINT properties);
+  STRESULT Streamer_SetVideoMappings(LPVIDEOHANDLE handle, INT videoleft, INT videotop, INT viewportleft, INT viewporttop, UINT viewportwidth,
+                                     UINT viewportheight, UINT properties);
 
-STRESULT Streamer_SetVideoPitch(LPVIDEOHANDLE vhandle, LONG xpitch, LONG ydepth);
+  STRESULT Streamer_SetVideoPitch(LPVIDEOHANDLE vhandle, LONG xpitch, LONG ydepth);
 
-STRESULT Streamer_ShutDownMovie(LPMOVIEHANDLE* handle);
+  STRESULT Streamer_ShutDownMovie(LPMOVIEHANDLE* handle);
 
-STRESULT Streamer_ShutDownSound(LPSOUNDHANDLE* handle);
+  STRESULT Streamer_ShutDownSound(LPSOUNDHANDLE* handle);
 
-STRESULT Streamer_ShutDownVideo(LPVIDEOHANDLE* handle);
+  STRESULT Streamer_ShutDownVideo(LPVIDEOHANDLE* handle);
 
-STRESULT Streamer_Stream(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle, LPALPHAHANDLE ahandle,
-                         LONG framestoplay, LPBYTE videoFrameBuffer, LPBYTE dataFrameBuffer, LPBYTE ovlframe, LONG ovlindex);
+  STRESULT Streamer_Stream(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle, LPALPHAHANDLE ahandle, LONG framestoplay,
+                           LPBYTE videoFrameBuffer, LPBYTE dataFrameBuffer, LPBYTE ovlframe, LONG ovlindex);
 
-STRESULT Streamer_SetSoundBuffer(LPSOUNDHANDLE shandle, LONG bufferno, unsigned char* soundbuffer);
+  STRESULT Streamer_SetSoundBuffer(LPSOUNDHANDLE shandle, LONG bufferno, unsigned char* soundbuffer);
 
-STRESULT Streamer_SetSoundDecodeMode(LPSOUNDHANDLE handle, LONG mode);
+  STRESULT Streamer_SetSoundDecodeMode(LPSOUNDHANDLE handle, LONG mode);
 
-STRESULT Streamer_SwitchToGraphicsMode(VOID);
+  STRESULT Streamer_SwitchToGraphicsMode(void);
 
-STRESULT Streamer_SwitchToTextMode(VOID);
+  STRESULT Streamer_SwitchToTextMode(void);
 
-STRESULT Streamer_ResetMovie(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle);
+  STRESULT Streamer_ResetMovie(LPMOVIEHANDLE mhandle, LPVIDEOHANDLE vhandle, LPSOUNDHANDLE shandle);
 
-LONG Alpha_MapMemReq(LPALPHAHANDLE ahandle);
+  LONG Alpha_MapMemReq(LPALPHAHANDLE ahandle);
 
-LPALPHAHANDLE Alpha_CreateEffects(LONG Width, LONG Height);
+#if 0
+LONG 
+Movie_GetVolume( LPSOUNDHANDLE shandle);
+#endif
 
-VOID Alpha_FreeEffects(LPALPHAHANDLE);
+  LPALPHAHANDLE Alpha_CreateEffects(LONG Width, LONG Height);
 
-LPBYTE Alpha_GetBuffer(LPALPHAHANDLE);
+  void Alpha_FreeEffects(LPALPHAHANDLE);
 
-LONG Alpha_GetBufferSize(LPALPHAHANDLE ahandle);
+  LPBYTE Alpha_GetBuffer(LPALPHAHANDLE);
 
-LONG Alpha_GetHeight(LPALPHAHANDLE);
+  LONG Alpha_GetBufferSize(LPALPHAHANDLE ahandle);
 
-LONG Alpha_GetWidth(LPALPHAHANDLE);
+  LONG Alpha_GetHeight(LPALPHAHANDLE);
 
-LONG Alpha_GetXPos(LPALPHAHANDLE);
+  LONG Alpha_GetWidth(LPALPHAHANDLE);
 
-LONG Alpha_GetYPos(LPALPHAHANDLE);
+  LONG Alpha_GetXPos(LPALPHAHANDLE);
 
-LONG Alpha_SetXPos(LPALPHAHANDLE, LONG XPos);
+  LONG Alpha_GetYPos(LPALPHAHANDLE);
 
-LONG Alpha_SetYPos(LPALPHAHANDLE, LONG YPos);
+  LONG Alpha_SetXPos(LPALPHAHANDLE, LONG XPos);
+
+  LONG Alpha_SetYPos(LPALPHAHANDLE, LONG YPos);
 
 #ifdef __cplusplus
 }
 #endif
 
-#ifdef _DEBUG
+#ifdef DEBUG
 void heap_dump(char* caller);
 #endif
 
@@ -452,10 +455,10 @@ void heap_dump(char* caller);
 #pragma aux ( Streamer_GetVideoPitch, __cdecl);
 #pragma aux ( Streamer_SetVideoPitch, __cdecl);
 
-#ifndef _WIN32
-#ifdef _DEBUG
+#ifndef WIN32
+#ifdef DEBUG
 	#pragma aux (heap_dump, __cdecl);
-#endif // _DEBUG
-#endif // _WIN32
+#endif // DEBUG
+#endif // WIN32
 #endif
 #endif

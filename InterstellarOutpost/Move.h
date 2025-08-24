@@ -7,8 +7,8 @@
 #ifndef _move_h
 #define _move_h
 
-#include "ObjectDef.h"
 #include "audio.h"
+#include "ObjectDef.h"
 
 /* The base movement speed */
 extern FRACT baseSpeed;
@@ -17,8 +17,8 @@ extern FRACT baseSpeed;
 // in a MOVEROUTE state
 extern DROID* psNextRouteDroid;
 
-/* Initialize the movement system */
-extern BOOL moveInitialize(void);
+/* Initialise the movement system */
+extern BOOL moveInitialise(void);
 
 /* Update the base speed for all movement */
 extern void moveUpdateBaseSpeed(void);
@@ -58,7 +58,7 @@ extern void moveSetFormationSpeedLimiting(BOOL);
 extern void moveToggleFormationSpeedLimiting(void);
 extern BOOL moveFormationSpeedLimitingOn(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 /* audio callback used to kill movement sounds */
 extern BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample);
 #endif

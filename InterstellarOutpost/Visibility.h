@@ -1,16 +1,16 @@
-#ifndef _visibility_h
-#define _visibility_h
+#pragma once
+
+#include "Base.h"
+#include "StructureDef.h"
 
 /* Terrain types that could obscure LOS */
 #define LOS_MASK	0 /*TER_STONE*/
 
 /* The distance under which visibility is automatic */
 #define BASE_VISIBILITY  (5*TILE_UNITS/2)
-#include "BaseObj.h"
-#include "StructureDef.h"
 
 // initialise the visibility stuff
-extern BOOL visInitialize(void);
+extern BOOL visInitialise(void);
 
 extern BOOL visTilesPending(BASE_OBJECT* psObj);
 
@@ -50,38 +50,33 @@ extern BOOL bDisplaySensorRange;
 extern void stopSensorDisplay(void);
 extern void startSensorDisplay(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 // fast test for whether obj2 is in range of obj1
-__inline BOOL visObjInRange(const BASE_OBJECT* psObj1, const BASE_OBJECT* psObj2, const SDWORD range)
+__inline BOOL visObjInRange(BASE_OBJECT* psObj1, BASE_OBJECT* psObj2, SDWORD range)
 {
-  SDWORD xdiff = (SDWORD)psObj1->x - (SDWORD)psObj2->x;
+  SDWORD xdiff, ydiff, distSq, rangeSq;
+
+  xdiff = static_cast<SDWORD>(psObj1->x) - static_cast<SDWORD>(psObj2->x);
   if (xdiff < 0)
     xdiff = -xdiff;
   if (xdiff > range)
-  {
     // too far away, reject
     return FALSE;
-  }
 
-  SDWORD ydiff = (SDWORD)psObj1->y - (SDWORD)psObj2->y;
+  ydiff = static_cast<SDWORD>(psObj1->y) - static_cast<SDWORD>(psObj2->y);
   if (ydiff < 0)
     ydiff = -ydiff;
   if (ydiff > range)
-  {
     // too far away, reject
     return FALSE;
-  }
 
-  SDWORD distSq = xdiff * xdiff + ydiff * ydiff;
-  SDWORD rangeSq = range * range;
+  distSq = xdiff * xdiff + ydiff * ydiff;
+  rangeSq = range * range;
   if (distSq > rangeSq)
-  {
     // too far away, reject
     return FALSE;
-  }
 
   return TRUE;
 }
 #endif
 
-#endif

@@ -1,7 +1,7 @@
 #pragma once
 
-#include "BaseObj.h"
-#include "MoveCntl.h"
+#include "base.h"
+#include "MoveDef.h"
 
 #define MAXMOVES			50
 #define WALLHUGSIZE			150
@@ -28,8 +28,8 @@
 extern BOOL blockingTile(UDWORD x, UDWORD y, UDWORD mask);
 
 extern void FindPath(SDWORD StartX, SDWORD StartY, SDWORD DestinationX, SDWORD DestinationY, MOVE_CONTROL* MoveData, UBYTE Mask);
-extern SDWORD WallHug(PATH_POINT* WallPoints, SBYTE DirectionAdjustment, SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY,
-                      SDWORD Direction, UBYTE Mask);
+extern SDWORD WallHug(PATH_POINT* WallPoints, SBYTE DirectionAdjustment, SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, SDWORD Direction,
+                      UBYTE Mask);
 extern BOOL LineOfSight(SDWORD StartX, SDWORD StartY, SDWORD EndX, SDWORD EndY, UBYTE Mask);
 extern BOOL MovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);
 extern BOOL NewMovementUpdate(BASE_OBJECT* Obj, MOVE_CONTROL* MoveData);

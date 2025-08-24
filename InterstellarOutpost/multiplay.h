@@ -2,11 +2,11 @@
 
 #include "FeatureDef.h"
 #include "FunctionDef.h"
-#include "group.h"
+#include "Group.h"
 
 // Different Message Structures allowed to be sent between players. 
 // Each message must have type = to one of these.
-typedef enum MESSAGE_TYPES
+using MESSAGE_TYPES = enum _msgtype
 {
   NET_DROID,				//0 a new droid
   NET_DROIDINFO,			//1 update a droid order.
@@ -63,14 +63,14 @@ typedef enum MESSAGE_TYPES
   NET_LASSAT,				//45 107, lassat firing.
 
   NET_REQUESTMAP			//46 107 dont have map, please send it.
-} MESSAGE_TYPES;
+};
 
 // /////////////////////////////////////////////////////////////////////////////////////////////////
 // holder for gamespy info.
 typedef struct
 {
   BOOL bGameSpy;
-} GAMESPY, *LPGAMESPY;
+} GAMESPY,* LPGAMESPY;
 
 extern GAMESPY gameSpy;
 
@@ -95,7 +95,7 @@ typedef struct
   UBYTE encryptKey;					// key to use for encryption.
   //	UBYTE		skirmishPlayers[MAX_PLAYERS];// players to use in skirmish game.
   UBYTE skDiff[MAX_PLAYERS];			// skirmish game difficulty settings.
-} MULTIPLAYERGAME, *LPMULTIPLAYERGAME;
+} MULTIPLAYERGAME,* LPMULTIPLAYERGAME;
 
 // info used inside games.
 typedef struct
@@ -113,7 +113,7 @@ typedef struct
   UDWORD skScores[MAX_PLAYERS][2];			// score+kills for local skirmish players.
 
   CHAR phrases[5][255];					// 5 favourite text messages.
-} MULTIPLAYERINGAME, *LPMULTIPLAYERINGAME;
+} MULTIPLAYERINGAME,* LPMULTIPLAYERINGAME;
 
 // ////////////////////////////////////////////////////////////////////////////
 // Game Options and stats. 
@@ -125,6 +125,9 @@ extern UDWORD selectedPlayer;
 extern DWORD player2dpid[MAX_PLAYERS];	// note this is of type DPID, not DWORD
 extern BOOL openchannels[MAX_PLAYERS];
 extern UBYTE bDisplayMultiJoiningStatus;	// draw load progress?
+
+// ////////////////////////////////////////////////////////////////////////////
+// defines
 
 // permissable bitrates for connection types. NOTE MUST DIFFER!
 #define DEFAULTBYTESPERSEC		1000		// 1   Ks-1
@@ -182,6 +185,24 @@ extern UBYTE bDisplayMultiJoiningStatus;	// draw load progress?
 #define LEV_HI					700
 
 // ////////////////////////////////////////////////////////////////////////////
+// macros For handling net messages, just copy things in & out of the msg buffer
+/*
+#define NetAdd(m,pos,thing) \
+	memcpy(&(m.body[pos]),&(thing),sizeof(thing)) 
+
+#define NetAdd2(m,pos,thing) \
+	memcpy( &((*m).body[pos]), &(thing), sizeof(thing)) 
+
+#define NetAddSt(m,pos,stri) \
+	strcpy(&(m.body[pos]),stri)
+
+#define NetGet(m,pos,thing) \
+	memcpy(&(thing),&(m->body[pos]),sizeof(thing))
+
+#define NetGetSt(m,pos,stri) \
+	strcpy(stri,&(m->body[pos]))
+*/
+// ////////////////////////////////////////////////////////////////////////////
 // functions
 
 extern BASE_OBJECT* IdToPointer(UDWORD id, UDWORD player);
@@ -189,7 +210,7 @@ extern STRUCTURE* IdToStruct(UDWORD id, UDWORD player);
 extern BOOL IdToDroid(UDWORD id, UDWORD player, DROID** psDroid);
 extern FEATURE* IdToFeature(UDWORD id, UDWORD player);
 extern DROID_TEMPLATE* IdToTemplate(UDWORD tempId, UDWORD player);
-extern DROID_TEMPLATE* NameToTemplate(const CHAR* sName, UDWORD player);
+extern DROID_TEMPLATE* NameToTemplate(CHAR* sName, UDWORD player);
 
 extern STRING* getPlayerName(UDWORD player);
 extern BOOL isHumanPlayer(UDWORD player);				//to tell if the player is a computer or not.
@@ -198,13 +219,13 @@ extern BOOL responsibleFor(UDWORD player, UDWORD playerinquestion);
 extern UDWORD whosResponsible(UDWORD player);
 extern iVector cameraToHome(UDWORD player, BOOL scroll);
 
-extern BOOL multiPlayerLoop(VOID);							// for loop.c						
+extern BOOL multiPlayerLoop(void);							// for loop.c						
 
-extern BOOL recvMessage(VOID);
-extern BOOL sendTemplate(const DROID_TEMPLATE* t);
-extern BOOL SendDestroyTemplate(const DROID_TEMPLATE* t);
+extern BOOL recvMessage(void);
+extern BOOL sendTemplate(DROID_TEMPLATE* t);
+extern BOOL SendDestroyTemplate(DROID_TEMPLATE* t);
 extern BOOL SendResearch(UBYTE player, UDWORD index);
-extern BOOL SendDestroyFeature(const FEATURE* pF);					// send a destruct feature message.      
+extern BOOL SendDestroyFeature(FEATURE* pF);					// send a destruct feature message.      
 extern BOOL sendTextMessage(const char* pStr, BOOL cast);			// send a text message
 
 extern BOOL turnOffMultiMsg(BOOL bDoit);
@@ -217,56 +238,55 @@ extern BOOL multiplayerWinSequence(BOOL firstCall);
 // definitions of functions in multiplay's other c files.
 
 // Buildings . multistruct
-extern BOOL sendBuildStarted(const STRUCTURE* psStruct, const DROID* psDroid);
-extern BOOL SendDestroyStructure(const STRUCTURE* s);
-extern BOOL SendBuildFinished(const STRUCTURE* psStruct);
-extern BOOL sendLasSat(UBYTE player, const STRUCTURE* psStruct, const BASE_OBJECT* psObj);
+extern BOOL sendBuildStarted(STRUCTURE* psStruct, DROID* psDroid);
+extern BOOL SendDestroyStructure(STRUCTURE* s);
+extern BOOL SendBuildFinished(STRUCTURE* psStruct);
+extern BOOL sendLasSat(UBYTE player, STRUCTURE* psStruct, BASE_OBJECT* psObj);
 
 // droids . multibot
-extern BOOL SendDroid(const DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id);
-extern BOOL SendDestroyDroid(const DROID* d);
-extern BOOL SendDemolishFinished(const STRUCTURE* psS, const DROID* psD);
-extern BOOL SendDroidInfo(DROID* psDroid, SDWORD order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
-extern BOOL SendDroidMove(const DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation);
-extern BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, const BASE_OBJECT* psObj);
-extern BOOL SendCmdGroup(const DROID_GROUP* psGroup, UWORD x, UWORD y, const BASE_OBJECT* psObj);
+extern BOOL SendDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UBYTE player, UDWORD id);
+extern BOOL SendDestroyDroid(DROID* d);
+extern BOOL SendDemolishFinished(STRUCTURE* psS, DROID* psD);
+extern BOOL SendDroidInfo(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+extern BOOL SendDroidMove(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation);
+extern BOOL SendGroupOrderSelected(UBYTE player, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
+extern BOOL SendCmdGroup(DROID_GROUP* psGroup, UWORD x, UWORD y, BASE_OBJECT* psObj);
 
-extern BOOL SendGroupOrderGroup(const DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, const BASE_OBJECT* psObj);
+extern BOOL SendGroupOrderGroup(DROID_GROUP* psGroup, DROID_ORDER order, UDWORD x, UDWORD y, BASE_OBJECT* psObj);
 
-//extern BOOL SendDroidWaypoint	(UBYTE player, UDWORD	x, UDWORD y);
-//extern BOOL SendSingleDroidWaypoint(DROID *psDroid, UDWORD x,UDWORD y);
-extern BOOL sendDroidSecondary(DROID* psDroid, SDWORD sec, SDWORD state);
-extern BOOL sendDroidSecondaryAll(const DROID* psDroid);
-extern BOOL sendDroidEmbark(const DROID* psDroid);
-extern BOOL sendDroidDisEmbark(const DROID* psDroid);
-extern BOOL sendDestroyExtra(const BASE_OBJECT* psKilled, const BASE_OBJECT* psKiller);
-extern BOOL sendHappyVtol(const DROID* psDroid);
-extern BOOL sendVtolRearm(const DROID* psDroid, const STRUCTURE* psStruct, UBYTE chosen);
+extern BOOL sendDroidSecondary(DROID* psDroid, SECONDARY_ORDER sec, SECONDARY_STATE state);
+extern BOOL sendDroidSecondaryAll(DROID* psDroid);
+extern BOOL sendDroidEmbark(DROID* psDroid);
+extern BOOL sendDroidDisEmbark(DROID* psDroid);
+extern BOOL sendDestroyExtra(BASE_OBJECT* psKilled, BASE_OBJECT* psKiller);
+extern BOOL sendHappyVtol(DROID* psDroid);
+extern BOOL sendVtolRearm(DROID* psDroid, STRUCTURE* psStruct, UBYTE chosen);
 
 // Startup. mulitopt
-extern BOOL multiTemplateSetup(VOID);
-extern BOOL multiInitialize(VOID);							// for Init.c
-extern BOOL lobbyInitialize(VOID);							// for Init.c
-extern BOOL multiShutdown(VOID);
-extern BOOL sendLeavingMsg(VOID);
+extern BOOL multiTemplateSetup(void);
+extern BOOL multiInitialise(void);							// for Init.c
+extern BOOL lobbyInitialise(void);							// for Init.c
+extern BOOL multiShutdown(void);
+extern BOOL sendLeavingMsg(void);
 
 extern BOOL hostCampaign(STRING* sGame, STRING* sPlayer);
 extern BOOL joinCampaign(UDWORD gameNumber, STRING* playername);
-extern VOID playerResponding(VOID);
-extern BOOL multiGameInit(VOID);
-extern BOOL multiGameShutdown(VOID);
+
+extern void playerResponding(void);
+extern BOOL multiGameInit(void);
+extern BOOL multiGameShutdown(void);
 extern BOOL copyTemplateSet(UDWORD from, UDWORD to);
 extern BOOL addTemplateSet(UDWORD from, UDWORD to);
-extern BOOL addTemplate(UDWORD player, const DROID_TEMPLATE* psNew);
+extern BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
 
 // syncing.
-extern BOOL sendCheck(VOID);							//send/recv  check info
-extern BOOL sendScoreCheck(VOID);							//score check only(frontend)
+extern BOOL sendCheck(void);							//send/recv  check info
+extern BOOL sendScoreCheck(void);							//score check only(frontend)
 extern BOOL sendPowerCheck(BOOL now);
-extern BOOL sendPing(VOID);							// allow game to request pings.
-extern UDWORD averagePing(VOID);
+extern BOOL sendPing(void);							// allow game to request pings.
+extern UDWORD averagePing(void);
 
 // multijoin
-extern VOID modifyResources(POWER_GEN_FUNCTION* psFunction);
+extern void modifyResources(POWER_GEN_FUNCTION* psFunction);
 
-extern BOOL sendReseachStatus(const STRUCTURE* psBuilding, UDWORD index, UBYTE player, BOOL bStart);
+extern BOOL sendReseachStatus(STRUCTURE* psBuilding, UDWORD index, UBYTE player, BOOL bStart);

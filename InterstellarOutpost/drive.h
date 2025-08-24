@@ -1,34 +1,69 @@
-#pragma once
+#ifdef WIN32
+#define DRIVEFUNCINLINE _inline
 
-#include "DroidDef.h"
+#else
+
+#ifdef DEFINE_DRIVE_INLINE
+ #define DRIVEFUNCINLINE 
+#else
+ #define DRIVEFUNCINLINE __inline extern
+#endif
+
+#endif
 
 extern BOOL DirectControl;
 extern DROID* psDrivenDroid;
 
-inline BOOL driveHasDriven(void) { return DirectControl && psDrivenDroid != NULL ? TRUE : FALSE; }
+//DRIVEFUNCINLINE UWORD controlModeGet(void)
+//{
+//	return ControlMode;
+//}
+//
+//
+//DRIVEFUNCINLINE void controlModeSet(UWORD Mode)
+//{
+//	ControlMode = Mode;
+//}
+//
+//
+//DRIVEFUNCINLINE void	setDrivingStatus( BOOL val )
+//{
+//	bDriveMode = val;
+//}
+//
+//DRIVEFUNCINLINE BOOL	getDrivingStatus( void )
+//{
+//	return(bDriveMode);
+//}
+
+DRIVEFUNCINLINE BOOL driveHasDriven(void) { return (DirectControl) && (psDrivenDroid != nullptr) ? TRUE : FALSE; }
 
 // Returns TRUE if drive mode is active.
 //
-inline BOOL driveModeActive(void) { return DirectControl; }
+DRIVEFUNCINLINE BOOL driveModeActive(void) { return DirectControl; }
 
 // Return TRUE if the specified droid is the driven droid.
 //
-inline BOOL driveIsDriven(const DROID* psDroid)
+DRIVEFUNCINLINE BOOL driveIsDriven(DROID* psDroid)
 {
-  return DirectControl && psDrivenDroid != NULL && psDroid == psDrivenDroid ? TRUE : FALSE;
+  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid == psDrivenDroid) ? TRUE : FALSE;
 }
 
-inline BOOL driveIsFollower(const DROID* psDroid)
+DRIVEFUNCINLINE BOOL driveIsFollower(DROID* psDroid)
 {
-  return DirectControl && psDrivenDroid != NULL && psDroid != psDrivenDroid && psDroid->selected ? TRUE : FALSE;
+  return (DirectControl) && (psDrivenDroid != nullptr) && (psDroid != psDrivenDroid) && psDroid->selected ? TRUE : FALSE;
 }
 
-inline DROID* driveGetDriven(void) { return psDrivenDroid; }
+DRIVEFUNCINLINE DROID* driveGetDriven(void) { return psDrivenDroid; }
 
 void driveInitVars(BOOL Restart);
 
-BOOL StartDriverMode(const DROID* psOldDroid);
+BOOL StartDriverMode(DROID* psOldDroid);
 void StopDriverMode(void);
+//BOOL driveHasDriven(void);
+//BOOL driveModeActive(void);
+//BOOL driveIsDriven(DROID *psDroid);
+//BOOL driveIsFollower(DROID *psDroid);
 DROID* driveGetDriven(void);
 BOOL driveDroidKilled(DROID* psDroid);
 void driveSelectionChanged(void);

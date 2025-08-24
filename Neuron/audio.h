@@ -1,10 +1,11 @@
 #ifndef _AUDIO_H_
 #define _AUDIO_H_
 
-#include <dsound.h>
-#include "track.h"
+#ifdef WIN32
+#include "dsound.h"
+#endif
 
-#pragma comment(lib, "winmm.lib")
+#include "track.h"
 
 extern BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback);
 extern BOOL audio_Update();
@@ -15,17 +16,17 @@ extern BOOL audio_LoadTrackFromFile(char szFileName[]);
 extern void* audio_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize);
 extern BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID);
 extern BOOL audio_SetTrackValsHashName(UDWORD hash, BOOL bLoop, int iTrack, int iVol, int iPriority, int iAudibleRadius, int VagID);
-extern void audio_ReleaseTrack(TRACK* psTrack);
+extern void audio_ReleaseTrack(const TRACK* psTrack);
 
 extern BOOL audio_PlayStaticTrack(SDWORD iX, SDWORD iY, int iTrack);
 extern BOOL audio_PlayObjStaticTrack(void* psObj, int iTrack);
 extern BOOL audio_PlayObjStaticTrackCallback(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback);
 extern BOOL audio_PlayObjDynamicTrack(void* psObj, int iTrack, AUDIO_CALLBACK pUserCallback);
 extern BOOL audio_PlayClusterDynamicTrack(void* psClusterObj, int iTrack, AUDIO_CALLBACK pUserCallback);
-extern void audio_StopObjTrack(const void* psObj, int iTrack);
+extern void audio_StopObjTrack(void* psObj, int iTrack);
 extern void audio_PlayTrack(int iTrack);
 extern void audio_PlayCallbackTrack(int iTrack, AUDIO_CALLBACK pUserCallback);
-extern BOOL audio_PlayStream(char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUserCallback);
+extern BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUserCallback);
 extern void audio_QueueTrack(SDWORD iTrack);
 extern void audio_QueueTrackMinDelay(SDWORD iTrack, UDWORD iMinDelay);
 extern void audio_QueueTrackMinDelayPos(SDWORD iTrack, UDWORD iMinDelay, SDWORD iX, SDWORD iY, SDWORD iZ);
@@ -49,11 +50,13 @@ extern SDWORD audio_GetTrackID(char szFileName[]);
 extern SDWORD audio_GetTrackIDFromHash(UDWORD hash);
 extern SDWORD audio_GetAvailableID(void);
 extern SDWORD audio_GetMixVol(SDWORD iVol);
-extern SDWORD audio_GetSampleMixVol(const AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bScale3D);
+extern SDWORD audio_GetSampleMixVol(AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bScale3D);
 
 extern SDWORD audio_Get3DVolume(void);
 extern void audio_Set3DVolume(SDWORD iVol);
 
+#ifdef WIN32
 extern LPDIRECTSOUND audio_GetDirectSoundObj(void);
+#endif
 
 #endif	// _AUDIO_H_

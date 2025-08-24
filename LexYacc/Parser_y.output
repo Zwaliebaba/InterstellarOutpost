@@ -1,0 +1,890 @@
+Eindsymbolen die niet gebruikt worden in de grammatica
+
+   FLOAT_T
+   TEXT
+   ANIM3DFILE
+
+
+Regels die, omwille van conflicten, nutteloos zijn in de grammatica
+
+   23 anim_file_list: /* leeg */
+
+
+Staat 0conflicten: 2 shift/reductie
+Staat 6conflicten: 2 shift/reductie, 1 reductie/reductie
+Staat 10conflicten: 3 shift/reductie, 1 reductie/reductie
+
+
+Grammatica
+
+    0 $accept: data_file $end
+
+    1 data_file: module_file
+    2          | anim_file
+
+    3 module_file: module_file data_list
+    4            | data_list
+
+    5 data_list: audio_module
+    6          | anim_module
+
+    7 audio_header: AUDIO_MODULE '{'
+
+    8 audio_module: audio_header audio_list '}'
+    9             | audio_header '}'
+
+   10 audio_list: audio_list audio_track
+   11           | audio_track
+
+   12 audio_track: AUDIO QTEXT LOOP INTEGER INTEGER INTEGER
+   13            | AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER
+
+   14 anim_module_header: ANIM_MODULE '{'
+
+   15 anim_module: anim_module_header anim_file_list '}'
+   16            | anim_module_header anim_config_list '}'
+   17            | /* leeg */
+
+   18 anim_config_list: anim_config_list anim_config
+   19                 | anim_config
+   20                 | /* leeg */
+
+   21 anim_file_list: anim_file_list anim_file
+   22               | anim_file
+   23               | /* leeg */
+
+   24 anim_file: anim_trans
+   25          | anim_frames
+
+   26 anim_config: QTEXT INTEGER
+
+   27 $@1: /* leeg */
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+
+   29 $@2: /* leeg */
+
+   30 $@3: /* leeg */
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+   32 anim_obj_list: anim_obj anim_obj_list
+   33              | anim_obj
+
+   34 $@4: /* leeg */
+
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT '{' $@4 anim_script '}'
+
+   36 anim_script: anim_script anim_state
+   37            | anim_state
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+
+Eindsymbolen, met de regels waarin ze voorkomen
+
+$end (0) 0
+'{' (123) 7 14 28 31 35
+'}' (125) 8 9 15 16 28 31 35
+error (256)
+FLOAT_T (258)
+INTEGER (259) 12 13 26 28 31 35 38
+QTEXT (260) 12 13 26 28 31 35
+LOOP (261) 12
+ONESHOT (262) 13
+TEXT (263)
+AUDIO (264) 12 13
+ANIM3DFRAMES (265) 31
+ANIM3DTRANS (266) 28
+ANIM3DFILE (267)
+AUDIO_MODULE (268) 7
+ANIM_MODULE (269) 14
+ANIMOBJECT (270) 35
+
+
+Niet-eindsymbolen, met de regels waarin ze voorkomen
+
+$accept (18)
+    links: 0
+data_file (19)
+    links: 1 2, rechts: 0
+module_file (20)
+    links: 3 4, rechts: 1 3
+data_list (21)
+    links: 5 6, rechts: 3 4
+audio_header (22)
+    links: 7, rechts: 8 9
+audio_module (23)
+    links: 8 9, rechts: 5
+audio_list (24)
+    links: 10 11, rechts: 8 10
+audio_track (25)
+    links: 12 13, rechts: 10 11
+anim_module_header (26)
+    links: 14, rechts: 15 16
+anim_module (27)
+    links: 15 16 17, rechts: 6
+anim_config_list (28)
+    links: 18 19 20, rechts: 16 18
+anim_file_list (29)
+    links: 21 22 23, rechts: 15 21
+anim_file (30)
+    links: 24 25, rechts: 2 21 22
+anim_config (31)
+    links: 26, rechts: 18 19
+anim_trans (32)
+    links: 28, rechts: 24
+$@1 (33)
+    links: 27, rechts: 28
+anim_frames (34)
+    links: 31, rechts: 25
+$@2 (35)
+    links: 29, rechts: 31
+$@3 (36)
+    links: 30, rechts: 31
+anim_obj_list (37)
+    links: 32 33, rechts: 28 32
+anim_obj (38)
+    links: 35, rechts: 32 33
+$@4 (39)
+    links: 34, rechts: 35
+anim_script (40)
+    links: 36 37, rechts: 31 35 36
+anim_state (41)
+    links: 38, rechts: 36 37
+
+
+toestand 0
+
+    0 $accept: . data_file $end
+    1 data_file: . module_file
+    2          | . anim_file
+    3 module_file: . module_file data_list
+    4            | . data_list
+    5 data_list: . audio_module
+    6          | . anim_module
+    7 audio_header: . AUDIO_MODULE '{'
+    8 audio_module: . audio_header audio_list '}'
+    9             | . audio_header '}'
+   14 anim_module_header: . ANIM_MODULE '{'
+   15 anim_module: . anim_module_header anim_file_list '}'
+   16            | . anim_module_header anim_config_list '}'
+   17            | .  [$end, AUDIO_MODULE, ANIM_MODULE]
+   24 anim_file: . anim_trans
+   25          | . anim_frames
+   28 anim_trans: . ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+   31 anim_frames: . ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+    ANIM3DFRAMES  shift, en ga naar toestand 1
+    ANIM3DTRANS   shift, en ga naar toestand 2
+    AUDIO_MODULE  shift, en ga naar toestand 3
+    ANIM_MODULE   shift, en ga naar toestand 4
+
+    AUDIO_MODULE  [reduceren via regel 17 (anim_module)]
+    ANIM_MODULE   [reduceren via regel 17 (anim_module)]
+    $standaard    reduceren via regel 17 (anim_module)
+
+    data_file           ga naar toestand 5
+    module_file         ga naar toestand 6
+    data_list           ga naar toestand 7
+    audio_header        ga naar toestand 8
+    audio_module        ga naar toestand 9
+    anim_module_header  ga naar toestand 10
+    anim_module         ga naar toestand 11
+    anim_file           ga naar toestand 12
+    anim_trans          ga naar toestand 13
+    anim_frames         ga naar toestand 14
+
+
+toestand 1
+
+   31 anim_frames: ANIM3DFRAMES . QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+    QTEXT  shift, en ga naar toestand 15
+
+
+toestand 2
+
+   28 anim_trans: ANIM3DTRANS . QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+
+    QTEXT  shift, en ga naar toestand 16
+
+
+toestand 3
+
+    7 audio_header: AUDIO_MODULE . '{'
+
+    '{'  shift, en ga naar toestand 17
+
+
+toestand 4
+
+   14 anim_module_header: ANIM_MODULE . '{'
+
+    '{'  shift, en ga naar toestand 18
+
+
+toestand 5
+
+    0 $accept: data_file . $end
+
+    $end  shift, en ga naar toestand 19
+
+
+toestand 6
+
+    1 data_file: module_file .  [$end]
+    3 module_file: module_file . data_list
+    5 data_list: . audio_module
+    6          | . anim_module
+    7 audio_header: . AUDIO_MODULE '{'
+    8 audio_module: . audio_header audio_list '}'
+    9             | . audio_header '}'
+   14 anim_module_header: . ANIM_MODULE '{'
+   15 anim_module: . anim_module_header anim_file_list '}'
+   16            | . anim_module_header anim_config_list '}'
+   17            | .  [$end, AUDIO_MODULE, ANIM_MODULE]
+
+    AUDIO_MODULE  shift, en ga naar toestand 3
+    ANIM_MODULE   shift, en ga naar toestand 4
+
+    $end          reduceren via regel 1 (data_file)
+    $end          [reduceren via regel 17 (anim_module)]
+    AUDIO_MODULE  [reduceren via regel 17 (anim_module)]
+    ANIM_MODULE   [reduceren via regel 17 (anim_module)]
+    $standaard    reduceren via regel 1 (data_file)
+
+    data_list           ga naar toestand 20
+    audio_header        ga naar toestand 8
+    audio_module        ga naar toestand 9
+    anim_module_header  ga naar toestand 10
+    anim_module         ga naar toestand 11
+
+
+toestand 7
+
+    4 module_file: data_list .
+
+    $standaard  reduceren via regel 4 (module_file)
+
+
+toestand 8
+
+    8 audio_module: audio_header . audio_list '}'
+    9             | audio_header . '}'
+   10 audio_list: . audio_list audio_track
+   11           | . audio_track
+   12 audio_track: . AUDIO QTEXT LOOP INTEGER INTEGER INTEGER
+   13            | . AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER
+
+    AUDIO  shift, en ga naar toestand 21
+    '}'    shift, en ga naar toestand 22
+
+    audio_list   ga naar toestand 23
+    audio_track  ga naar toestand 24
+
+
+toestand 9
+
+    5 data_list: audio_module .
+
+    $standaard  reduceren via regel 5 (data_list)
+
+
+toestand 10
+
+   15 anim_module: anim_module_header . anim_file_list '}'
+   16            | anim_module_header . anim_config_list '}'
+   18 anim_config_list: . anim_config_list anim_config
+   19                 | . anim_config
+   20                 | .  [QTEXT, '}']
+   21 anim_file_list: . anim_file_list anim_file
+   22               | . anim_file
+   23               | .  [ANIM3DFRAMES, ANIM3DTRANS, '}']
+   24 anim_file: . anim_trans
+   25          | . anim_frames
+   26 anim_config: . QTEXT INTEGER
+   28 anim_trans: . ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+   31 anim_frames: . ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+    QTEXT         shift, en ga naar toestand 25
+    ANIM3DFRAMES  shift, en ga naar toestand 1
+    ANIM3DTRANS   shift, en ga naar toestand 2
+
+    QTEXT         [reduceren via regel 20 (anim_config_list)]
+    ANIM3DFRAMES  [reduceren via regel 23 (anim_file_list)]
+    ANIM3DTRANS   [reduceren via regel 23 (anim_file_list)]
+    '}'           reduceren via regel 20 (anim_config_list)
+    '}'           [reduceren via regel 23 (anim_file_list)]
+    $standaard    reduceren via regel 20 (anim_config_list)
+
+    anim_config_list  ga naar toestand 26
+    anim_file_list    ga naar toestand 27
+    anim_file         ga naar toestand 28
+    anim_config       ga naar toestand 29
+    anim_trans        ga naar toestand 13
+    anim_frames       ga naar toestand 14
+
+
+toestand 11
+
+    6 data_list: anim_module .
+
+    $standaard  reduceren via regel 6 (data_list)
+
+
+toestand 12
+
+    2 data_file: anim_file .
+
+    $standaard  reduceren via regel 2 (data_file)
+
+
+toestand 13
+
+   24 anim_file: anim_trans .
+
+    $standaard  reduceren via regel 24 (anim_file)
+
+
+toestand 14
+
+   25 anim_file: anim_frames .
+
+    $standaard  reduceren via regel 25 (anim_file)
+
+
+toestand 15
+
+   31 anim_frames: ANIM3DFRAMES QTEXT . INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+    INTEGER  shift, en ga naar toestand 30
+
+
+toestand 16
+
+   28 anim_trans: ANIM3DTRANS QTEXT . INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+
+    INTEGER  shift, en ga naar toestand 31
+
+
+toestand 17
+
+    7 audio_header: AUDIO_MODULE '{' .
+
+    $standaard  reduceren via regel 7 (audio_header)
+
+
+toestand 18
+
+   14 anim_module_header: ANIM_MODULE '{' .
+
+    $standaard  reduceren via regel 14 (anim_module_header)
+
+
+toestand 19
+
+    0 $accept: data_file $end .
+
+    $standaard  accepteer
+
+
+toestand 20
+
+    3 module_file: module_file data_list .
+
+    $standaard  reduceren via regel 3 (module_file)
+
+
+toestand 21
+
+   12 audio_track: AUDIO . QTEXT LOOP INTEGER INTEGER INTEGER
+   13            | AUDIO . QTEXT ONESHOT INTEGER INTEGER INTEGER
+
+    QTEXT  shift, en ga naar toestand 32
+
+
+toestand 22
+
+    9 audio_module: audio_header '}' .
+
+    $standaard  reduceren via regel 9 (audio_module)
+
+
+toestand 23
+
+    8 audio_module: audio_header audio_list . '}'
+   10 audio_list: audio_list . audio_track
+   12 audio_track: . AUDIO QTEXT LOOP INTEGER INTEGER INTEGER
+   13            | . AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER
+
+    AUDIO  shift, en ga naar toestand 21
+    '}'    shift, en ga naar toestand 33
+
+    audio_track  ga naar toestand 34
+
+
+toestand 24
+
+   11 audio_list: audio_track .
+
+    $standaard  reduceren via regel 11 (audio_list)
+
+
+toestand 25
+
+   26 anim_config: QTEXT . INTEGER
+
+    INTEGER  shift, en ga naar toestand 35
+
+
+toestand 26
+
+   16 anim_module: anim_module_header anim_config_list . '}'
+   18 anim_config_list: anim_config_list . anim_config
+   26 anim_config: . QTEXT INTEGER
+
+    QTEXT  shift, en ga naar toestand 25
+    '}'    shift, en ga naar toestand 36
+
+    anim_config  ga naar toestand 37
+
+
+toestand 27
+
+   15 anim_module: anim_module_header anim_file_list . '}'
+   21 anim_file_list: anim_file_list . anim_file
+   24 anim_file: . anim_trans
+   25          | . anim_frames
+   28 anim_trans: . ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}'
+   31 anim_frames: . ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}'
+
+    ANIM3DFRAMES  shift, en ga naar toestand 1
+    ANIM3DTRANS   shift, en ga naar toestand 2
+    '}'           shift, en ga naar toestand 38
+
+    anim_file    ga naar toestand 39
+    anim_trans   ga naar toestand 13
+    anim_frames  ga naar toestand 14
+
+
+toestand 28
+
+   22 anim_file_list: anim_file .
+
+    $standaard  reduceren via regel 22 (anim_file_list)
+
+
+toestand 29
+
+   19 anim_config_list: anim_config .
+
+    $standaard  reduceren via regel 19 (anim_config_list)
+
+
+toestand 30
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER . INTEGER $@2 '{' $@3 anim_script '}'
+
+    INTEGER  shift, en ga naar toestand 40
+
+
+toestand 31
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER . INTEGER INTEGER $@1 '{' anim_obj_list '}'
+
+    INTEGER  shift, en ga naar toestand 41
+
+
+toestand 32
+
+   12 audio_track: AUDIO QTEXT . LOOP INTEGER INTEGER INTEGER
+   13            | AUDIO QTEXT . ONESHOT INTEGER INTEGER INTEGER
+
+    LOOP     shift, en ga naar toestand 42
+    ONESHOT  shift, en ga naar toestand 43
+
+
+toestand 33
+
+    8 audio_module: audio_header audio_list '}' .
+
+    $standaard  reduceren via regel 8 (audio_module)
+
+
+toestand 34
+
+   10 audio_list: audio_list audio_track .
+
+    $standaard  reduceren via regel 10 (audio_list)
+
+
+toestand 35
+
+   26 anim_config: QTEXT INTEGER .
+
+    $standaard  reduceren via regel 26 (anim_config)
+
+
+toestand 36
+
+   16 anim_module: anim_module_header anim_config_list '}' .
+
+    $standaard  reduceren via regel 16 (anim_module)
+
+
+toestand 37
+
+   18 anim_config_list: anim_config_list anim_config .
+
+    $standaard  reduceren via regel 18 (anim_config_list)
+
+
+toestand 38
+
+   15 anim_module: anim_module_header anim_file_list '}' .
+
+    $standaard  reduceren via regel 15 (anim_module)
+
+
+toestand 39
+
+   21 anim_file_list: anim_file_list anim_file .
+
+    $standaard  reduceren via regel 21 (anim_file_list)
+
+
+toestand 40
+
+   29 $@2: .
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER . $@2 '{' $@3 anim_script '}'
+
+    $standaard  reduceren via regel 29 ($@2)
+
+    $@2  ga naar toestand 44
+
+
+toestand 41
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER . INTEGER $@1 '{' anim_obj_list '}'
+
+    INTEGER  shift, en ga naar toestand 45
+
+
+toestand 42
+
+   12 audio_track: AUDIO QTEXT LOOP . INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 46
+
+
+toestand 43
+
+   13 audio_track: AUDIO QTEXT ONESHOT . INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 47
+
+
+toestand 44
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 . '{' $@3 anim_script '}'
+
+    '{'  shift, en ga naar toestand 48
+
+
+toestand 45
+
+   27 $@1: .
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER . $@1 '{' anim_obj_list '}'
+
+    $standaard  reduceren via regel 27 ($@1)
+
+    $@1  ga naar toestand 49
+
+
+toestand 46
+
+   12 audio_track: AUDIO QTEXT LOOP INTEGER . INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 50
+
+
+toestand 47
+
+   13 audio_track: AUDIO QTEXT ONESHOT INTEGER . INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 51
+
+
+toestand 48
+
+   30 $@3: .
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' . $@3 anim_script '}'
+
+    $standaard  reduceren via regel 30 ($@3)
+
+    $@3  ga naar toestand 52
+
+
+toestand 49
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 . '{' anim_obj_list '}'
+
+    '{'  shift, en ga naar toestand 53
+
+
+toestand 50
+
+   12 audio_track: AUDIO QTEXT LOOP INTEGER INTEGER . INTEGER
+
+    INTEGER  shift, en ga naar toestand 54
+
+
+toestand 51
+
+   13 audio_track: AUDIO QTEXT ONESHOT INTEGER INTEGER . INTEGER
+
+    INTEGER  shift, en ga naar toestand 55
+
+
+toestand 52
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 . anim_script '}'
+   36 anim_script: . anim_script anim_state
+   37            | . anim_state
+   38 anim_state: . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 56
+
+    anim_script  ga naar toestand 57
+    anim_state   ga naar toestand 58
+
+
+toestand 53
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' . anim_obj_list '}'
+   32 anim_obj_list: . anim_obj anim_obj_list
+   33              | . anim_obj
+   35 anim_obj: . ANIMOBJECT INTEGER QTEXT '{' $@4 anim_script '}'
+
+    ANIMOBJECT  shift, en ga naar toestand 59
+
+    anim_obj_list  ga naar toestand 60
+    anim_obj       ga naar toestand 61
+
+
+toestand 54
+
+   12 audio_track: AUDIO QTEXT LOOP INTEGER INTEGER INTEGER .
+
+    $standaard  reduceren via regel 12 (audio_track)
+
+
+toestand 55
+
+   13 audio_track: AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER .
+
+    $standaard  reduceren via regel 13 (audio_track)
+
+
+toestand 56
+
+   38 anim_state: INTEGER . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 62
+
+
+toestand 57
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script . '}'
+   36 anim_script: anim_script . anim_state
+   38 anim_state: . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 56
+    '}'      shift, en ga naar toestand 63
+
+    anim_state  ga naar toestand 64
+
+
+toestand 58
+
+   37 anim_script: anim_state .
+
+    $standaard  reduceren via regel 37 (anim_script)
+
+
+toestand 59
+
+   35 anim_obj: ANIMOBJECT . INTEGER QTEXT '{' $@4 anim_script '}'
+
+    INTEGER  shift, en ga naar toestand 65
+
+
+toestand 60
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list . '}'
+
+    '}'  shift, en ga naar toestand 66
+
+
+toestand 61
+
+   32 anim_obj_list: . anim_obj anim_obj_list
+   32              | anim_obj . anim_obj_list
+   33              | . anim_obj
+   33              | anim_obj .  ['}']
+   35 anim_obj: . ANIMOBJECT INTEGER QTEXT '{' $@4 anim_script '}'
+
+    ANIMOBJECT  shift, en ga naar toestand 59
+
+    $standaard  reduceren via regel 33 (anim_obj_list)
+
+    anim_obj_list  ga naar toestand 67
+    anim_obj       ga naar toestand 61
+
+
+toestand 62
+
+   38 anim_state: INTEGER INTEGER . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 68
+
+
+toestand 63
+
+   31 anim_frames: ANIM3DFRAMES QTEXT INTEGER INTEGER $@2 '{' $@3 anim_script '}' .
+
+    $standaard  reduceren via regel 31 (anim_frames)
+
+
+toestand 64
+
+   36 anim_script: anim_script anim_state .
+
+    $standaard  reduceren via regel 36 (anim_script)
+
+
+toestand 65
+
+   35 anim_obj: ANIMOBJECT INTEGER . QTEXT '{' $@4 anim_script '}'
+
+    QTEXT  shift, en ga naar toestand 69
+
+
+toestand 66
+
+   28 anim_trans: ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $@1 '{' anim_obj_list '}' .
+
+    $standaard  reduceren via regel 28 (anim_trans)
+
+
+toestand 67
+
+   32 anim_obj_list: anim_obj anim_obj_list .
+
+    $standaard  reduceren via regel 32 (anim_obj_list)
+
+
+toestand 68
+
+   38 anim_state: INTEGER INTEGER INTEGER . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 70
+
+
+toestand 69
+
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT . '{' $@4 anim_script '}'
+
+    '{'  shift, en ga naar toestand 71
+
+
+toestand 70
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 72
+
+
+toestand 71
+
+   34 $@4: .
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT '{' . $@4 anim_script '}'
+
+    $standaard  reduceren via regel 34 ($@4)
+
+    $@4  ga naar toestand 73
+
+
+toestand 72
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER . INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 74
+
+
+toestand 73
+
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT '{' $@4 . anim_script '}'
+   36 anim_script: . anim_script anim_state
+   37            | . anim_state
+   38 anim_state: . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 56
+
+    anim_script  ga naar toestand 75
+    anim_state   ga naar toestand 58
+
+
+toestand 74
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER . INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 76
+
+
+toestand 75
+
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT '{' $@4 anim_script . '}'
+   36 anim_script: anim_script . anim_state
+   38 anim_state: . INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 56
+    '}'      shift, en ga naar toestand 77
+
+    anim_state  ga naar toestand 64
+
+
+toestand 76
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER . INTEGER INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 78
+
+
+toestand 77
+
+   35 anim_obj: ANIMOBJECT INTEGER QTEXT '{' $@4 anim_script '}' .
+
+    $standaard  reduceren via regel 35 (anim_obj)
+
+
+toestand 78
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER . INTEGER INTEGER
+
+    INTEGER  shift, en ga naar toestand 79
+
+
+toestand 79
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER . INTEGER
+
+    INTEGER  shift, en ga naar toestand 80
+
+
+toestand 80
+
+   38 anim_state: INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER .
+
+    $standaard  reduceren via regel 38 (anim_state)

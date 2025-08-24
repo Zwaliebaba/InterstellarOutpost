@@ -1,11 +1,7 @@
-/*
- * netlobby.h
- * alex lee , pumpkin studios, nov 97
- */
+#pragma once
 
-// ////////////////////////////////////////////////////////////////////////
-// Prototypes.
+#include "Netplay.h"
 
-extern BOOL NETcheckRegistryEntries(const char* name, const char* guid);
-extern BOOL NETsetRegistryEntries(const char* name, const char* guid, const char* file, const char* cline, const char* path, const char* cdir);
+extern BOOL NETcheckRegistryEntries(char* name, char* guid);
+extern BOOL NETsetRegistryEntries(char* name, char* guid, char* file, char* cline, char* path, char* cdir);
 extern BOOL NETconnectToLobby(LPNETPLAY lpNetPlay);

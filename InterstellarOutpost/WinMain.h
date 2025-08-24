@@ -11,8 +11,8 @@
 #define FILE_PATH "C:\\Deliverance\\data"
 
 //flag to indicate when initialisation is complete
-extern BOOL gameInitialized;
-extern BOOL frontendInitialized;
+extern BOOL gameInitialised;
+extern BOOL frontendInitialised;
 extern BOOL reInit;
 extern BOOL bDisableLobby;
 

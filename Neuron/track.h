@@ -1,10 +1,7 @@
-#ifndef _TRACK_H_
-#define _TRACK_H_
-
-/* defines */
+#pragma once
 
 #ifndef MAX_STR
-#define	MAX_STR			255
+	#define	MAX_STR			255
 #endif
 
 #define	MIN_PITCH				0
@@ -34,12 +31,12 @@ struct AUDIO_SAMPLE;
 /* typedefs
  */
 
-typedef BOOL (*SAMPLEVALIDFUNC)(struct AUDIO_SAMPLE* psSample);
-typedef BOOL (*AUDIO_CALLBACK)(struct AUDIO_SAMPLE* psSample);
+using SAMPLEVALIDFUNC = BOOL(*)(struct AUDIO_SAMPLE* psSample);
+using AUDIO_CALLBACK = BOOL(*)(struct AUDIO_SAMPLE* psSample);
 
 /* structs */
 
-typedef struct AUDIO_SAMPLE
+using AUDIO_SAMPLE = struct AUDIO_SAMPLE
 {
   SDWORD iTrack;
   SDWORD iSample;
@@ -50,9 +47,9 @@ typedef struct AUDIO_SAMPLE
   void* psObj;
   struct AUDIO_SAMPLE* psPrev;
   struct AUDIO_SAMPLE* psNext;
-} AUDIO_SAMPLE;
+};
 
-typedef struct TRACK
+using TRACK = struct TRACK
 {
   BOOL bLoop;
   SDWORD iVol;
@@ -63,14 +60,14 @@ typedef struct TRACK
   UDWORD iNumPlaying;
   BOOL bMemBuffer;				/* memory buffer flag       */
   BOOL bCompressed;			/* compression data flag    */
-#ifdef _WIN32
+#ifdef WIN32
   void* pMem;					/* pointer to audio data    */
   STRING* pName;					// resource name of the track
   UDWORD resID;					// hashed name of the WAV
 #else
 	SDWORD		VAGid;			// on the playstation all we need is the VAG id
 #endif
-} TRACK;
+};
 
 /* functions
  */
@@ -80,12 +77,11 @@ BOOL sound_Shutdown();
 
 BOOL sound_LoadTrackFromFile(char szFileName[]);
 void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize);
-BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius,
-                        SDWORD VagID);
-BOOL sound_ReleaseTrack(TRACK* psTrack);
+BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID);
+BOOL sound_ReleaseTrack(const TRACK* psTrack);
 
 void sound_StopTrack(AUDIO_SAMPLE* psSample);
-void sound_PauseTrack(const AUDIO_SAMPLE* psSample);
+void sound_PauseTrack(AUDIO_SAMPLE* psSample);
 void sound_UpdateSample(AUDIO_SAMPLE* psSample);
 void sound_CheckSample(AUDIO_SAMPLE* psSample);
 void sound_CheckAllUnloaded(void);
@@ -109,7 +105,7 @@ void sound_PlayWithCallback(AUDIO_SAMPLE* psSample, SDWORD iCurTime, AUDIO_CALLB
 void sound_FinishedCallback(AUDIO_SAMPLE* psSample);
 
 BOOL sound_GetSystemActive(void);
-SDWORD sound_GetTrackID(const TRACK* psTrack);
+SDWORD sound_GetTrackID(TRACK* psTrack);
 SDWORD sound_GetAvailableID(void);
 SDWORD sound_GetNumPlaying(SDWORD iTrack);
 
@@ -120,5 +116,3 @@ void sound_SetStoppedCallback(AUDIO_CALLBACK pStopTrackCallback);
 
 UDWORD sound_GetTrackTimeLastFinished(SDWORD iTrack);
 void sound_SetTrackTimeLastFinished(SDWORD iTrack, UDWORD iTime);
-
-#endif	// _TRACK_H_

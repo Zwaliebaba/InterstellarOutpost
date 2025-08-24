@@ -1,14 +1,7 @@
 #pragma once
 
-
-#include "WidgBase.h"
-#include "WidgInt.h"
 #include "Widget.h"
-
-/* The widget heaps */
-extern OBJ_HEAP* psFormHeap;
-extern OBJ_HEAP* psCFormHeap;
-extern OBJ_HEAP* psTFormHeap;
+#include "WidgInt.h"
 
 /* The basic form data */
 #define FORM_BASE \
@@ -25,32 +18,32 @@ extern OBJ_HEAP* psTFormHeap;
 	WIDGET		*psWidgets		/* The widgets on the form */
 
 /* The standard form */
-typedef struct W_FORM
+struct W_FORM
 {
   /* The common form data */
   FORM_BASE;
-} W_FORM;
+};
 
 /* Information for a minor tab */
-typedef struct _w_minortab
+struct W_MINORTAB
 {
   /* Graphics data for the tab will go here */
   WIDGET* psWidgets;			// Widgets on the tab
   STRING* pTip;				// Tool tip
-} W_MINORTAB;
+};
 
 /* Information for a major tab */
-typedef struct _w_majortab
+struct W_MAJORTAB
 {
   /* Graphics data for the tab will go here */
   UWORD lastMinor;					// Store which was the last selected minor tab
   UWORD numMinor;
   W_MINORTAB asMinor[WFORM_MAXMINOR];	// Minor tab information
   STRING* pTip;
-} W_MAJORTAB;
+};
 
 /* The tabbed form data structure */
-typedef struct _w_tabform
+struct W_TABFORM
 {
   /* The common form data */
   FORM_BASE;
@@ -76,7 +69,7 @@ typedef struct _w_tabform
   W_MAJORTAB asMajor[WFORM_MAXMAJOR];	// The major tab information
   TAB_DISPLAY pTabDisplay;			// Optional callback for display tabs.
   WIDGET_DISPLAY pFormDisplay;		// Optional callback to display the form.
-} W_TABFORM;
+};
 
 /* Button states for a clickable form */
 #define WCLICK_NORMAL		0x0000
@@ -89,7 +82,7 @@ typedef struct _w_tabform
 #define WCLICK_FLASHON		0x0040		// Button is flashing
 
 /* The clickable form data structure */
-typedef struct _w_clickform
+struct W_CLICKFORM
 {
   /* The common form data */
   FORM_BASE;
@@ -99,7 +92,7 @@ typedef struct _w_clickform
   SWORD HilightAudioID;				// Audio ID for form clicked sound
   SWORD ClickedAudioID;				// Audio ID for form hilighted sound
   WIDGET_AUDIOCALLBACK AudioCallback;	// Pointer to audio callback function
-} W_CLICKFORM;
+};
 
 /* Create a form widget data structure */
 extern BOOL formCreate(W_FORM** ppsWidget, W_FORMINIT* psInit);
@@ -110,8 +103,8 @@ extern void formFree(W_FORM* psWidget);
 /* Add a widget to a form */
 extern BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
 
-/* Initialize a form widget before running it */
-extern void formInitialize(W_FORM* psWidget);
+/* Initialise a form widget before running it */
+extern void formInitialise(W_FORM* psWidget);
 
 /* Return the widgets currently displayed by a form */
 extern WIDGET* formGetWidgets(W_FORM* psWidget);
@@ -120,15 +113,15 @@ extern WIDGET* formGetWidgets(W_FORM* psWidget);
 extern void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin);
 
 /* Variables for the formGetAllWidgets functions */
-typedef struct _w_formgetall
+struct W_FORMGETALL
 {
   WIDGET* psGAWList;
   W_TABFORM* psGAWForm;
   W_MAJORTAB* psGAWMajor;
   UDWORD GAWMajor, GAWMinor;
-} W_FORMGETALL;
+};
 
-/* Initialize the formGetAllWidgets function */
+/* Initialise the formGetAllWidgets function */
 extern void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
 
 /* Repeated calls to this function will return widget lists
@@ -138,31 +131,30 @@ extern void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
 extern WIDGET* formGetAllWidgets(W_FORMGETALL* psCtrl);
 
 /* Get the button state of a click form */
-extern UDWORD formGetClickState(const W_CLICKFORM* psForm);
+extern UDWORD formGetClickState(W_CLICKFORM* psForm);
 
-void formSetFlash(W_FORM* psWidget);
-
-void formClearFlash(W_FORM* psWidget);
+extern void formSetFlash(W_FORM* psWidget);
 
 /* Set the button state of a click form */
 extern void formSetClickState(W_CLICKFORM* psForm, UDWORD state);
 
 /* Run a form widget */
-extern void formRun(W_FORM* psWidget, const W_CONTEXT* psContext);
+extern void formRun(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Respond to a mouse click */
 extern void formClicked(W_FORM* psWidget, UDWORD key);
 
 /* Respond to a mouse form up */
-extern void formReleased(W_FORM* psWidget, UDWORD key, const W_CONTEXT* psContext);
+extern void formReleased(W_FORM* psWidget, UDWORD key, W_CONTEXT* psContext);
 
 /* Respond to a mouse moving over a form */
-extern void formHiLite(W_FORM* psWidget, const W_CONTEXT* psContext);
+extern void formHiLite(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Respond to the mouse moving off a form */
 extern void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext);
 
 /* Display function prototypes */
-extern void formDisplay(const WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+extern void formDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern void formDisplayClickable(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
+

@@ -1,17 +1,9 @@
-/*
- * Player.h
- *
- * Update code for computer player AI
- *
- */
-
-#ifndef _player_h
-#define _player_h
+#pragma once
 
 #include "DroidDef.h"
 
-/* Initialize the player AI system */
-extern BOOL playerInitialize(void);
+/* Initialise the player AI system */
+extern BOOL playerInitialise(void);
 
 /* Reset the player AI after a load game */
 extern void playerReset(void);
@@ -23,7 +15,7 @@ extern void playerShutDown(void);
 extern void playerUpdate(UDWORD player);
 
 /* deal with a new droid being built by a factory */
-extern void playerNewDroid(const DROID* psDroid);
+extern void playerNewDroid(DROID* psDroid);
 
 /* Get a player to start manufacturing droids */
 //extern void playerStartManufacture(UDWORD player);
@@ -34,4 +26,3 @@ extern void playerNewDroid(const DROID* psDroid);
 /* sends players droids to attack a specified x/y */
 extern void attackLocation(UDWORD x, UDWORD y, UDWORD player);
 
-#endif

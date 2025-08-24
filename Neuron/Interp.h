@@ -1,13 +1,7 @@
-/*
- * Interp.h
- *
- * Script interpreter definitions
- */
-#ifndef _interp_h
-#define _interp_h
+#pragma once
 
 /* The possible value types for scripts */
-typedef enum _interp_type
+using INTERP_TYPE = enum INTERP_TYPE
 {
   // Basic types
   VAL_BOOL,
@@ -21,14 +15,15 @@ typedef enum _interp_type
 
   /* Type used by the compiler for functions that do not return a value */
   VAL_VOID,
+
   VAL_USERTYPESTART,		// user defined types should start with this id
-} INTERP_TYPE;
+};
 
 // flag to specify a variable reference rather than simple value
 #define VAL_REF		0x00100000
 
 /* A value consists of its type and value */
-typedef struct _interp_val
+struct INTERP_VAL
 {
   INTERP_TYPE type;
 
@@ -41,22 +36,22 @@ typedef struct _interp_val
     void* oval;		// VAL_OBJECT
     void* pVoid;		// VAL_VOIDPTR
   } v;
-} INTERP_VAL;
+};
 
 // maximum number of equivalent types for a type
 #define INTERP_MAXEQUIV		10
 
 // type equivalences
-typedef struct _interp_typeequiv
+struct TYPE_EQUIV
 {
   INTERP_TYPE base;		// the type that the others are equivalent to
   SDWORD numEquiv;	// number of equivalent types
   INTERP_TYPE aEquivTypes[INTERP_MAXEQUIV];
   // the equivalent types
-} TYPE_EQUIV;
+};
 
 /* Opcodes for the script interpreter */
-typedef enum _op_code
+enum OPCODE
 {
   OP_PUSH,		// Push value onto stack
   OP_PUSHREF,		// Push a pointer to a variable onto the stack
@@ -102,7 +97,7 @@ typedef enum _op_code
   OP_LESSEQUAL,
   OP_GREATER,
   OP_LESS,
-} OPCODE;
+};
 
 /* How far the opcode is shifted up a UDWORD to allow other data to be
  * stored in the same UDWORD
@@ -120,55 +115,55 @@ typedef enum _op_code
 #define ARRAY_DIMENSION_MASK	0x00f00000
 
 /* The type of function called by an OP_CALL */
-typedef BOOL (*SCRIPT_FUNC)(void);
+using SCRIPT_FUNC = BOOL(*)();
 
 /* The type of function called to access an object or in-game variable */
-typedef BOOL (*SCRIPT_VARFUNC)(UDWORD index);
+using SCRIPT_VARFUNC = BOOL(*)(UDWORD index);
 
 /* The possible storage types for a variable */
-typedef enum _storage_type
+using enum_STORAGE_TYPE = enum _storage_type
 {
   ST_PUBLIC,		// Public variable
   ST_PRIVATE,		// Private variable
   ST_OBJECT,		// A value stored in an objects data space.
   ST_EXTERN,		// An external value accessed by function call
-} enum_STORAGE_TYPE;
+};
 
-typedef UBYTE STORAGE_TYPE;
+using STORAGE_TYPE = UBYTE;
 
 /* Variable debugging info for a script */
-typedef struct _var_debug
+using VAR_DEBUG = struct _var_debug
 {
   STRING* pIdent;
   STORAGE_TYPE storage;
-} VAR_DEBUG;
+};
 
 /* Array info for a script */
-typedef struct _array_data
+using ARRAY_DATA = struct _array_data
 {
   UDWORD base;			// the base index of the array values
   UBYTE type;			// the array data type
   UBYTE dimensions;
   UBYTE elements[VAR_MAX_DIMENSIONS];
-} ARRAY_DATA;
+};
 
 /* Array debug info for a script */
-typedef struct _array_debug
+using ARRAY_DEBUG = struct _array_debug
 {
   STRING* pIdent;
   UBYTE storage;
-} ARRAY_DEBUG;
+};
 
 /* Line debugging information for a script */
-typedef struct _script_debug
+using SCRIPT_DEBUG = struct _script_debug
 {
   UDWORD offset;		// Offset in the compiled script that corresponds to
   UDWORD line;		// this line in the original script.
   STRING* pLabel;	// the trigger/event that starts at this line
-} SCRIPT_DEBUG;
+};
 
 /* Different types of triggers */
-typedef enum _trigger_type
+using TRIGGER_TYPE = enum _trigger_type
 {
   TR_INIT,		// Trigger fires when the script is first run
   TR_CODE,		// Trigger uses script code
@@ -177,18 +172,18 @@ typedef enum _trigger_type
   TR_PAUSE,		// Event has paused for an interval and will restart in the middle of it's code
 
   TR_CALLBACKSTART,	// The user defined callback triggers should start with this id
-} TRIGGER_TYPE;
+};
 
 /* Description of a trigger for the SCRIPT_CODE */
-typedef struct _trigger_data
+using TRIGGER_DATA = struct _trigger_data
 {
   UWORD type;		// Type of trigger
   UWORD code;		// BOOL - is there code with this trigger
   UDWORD time;		// How often to check the trigger
-} TRIGGER_DATA;
+};
 
 /* A compiled script and its associated data */
-typedef struct _script_code
+using SCRIPT_CODE = struct _script_code
 {
   UDWORD size;			// The size (in bytes) of the compiled code
   UDWORD* pCode;			// Pointer to the compiled code
@@ -211,14 +206,14 @@ typedef struct _script_code
 
   UWORD debugEntries;	// Number of entries in psDebug
   SCRIPT_DEBUG* psDebug;		// Debugging info for the script
-} SCRIPT_CODE;
+};
 
 /* What type of code should be run by the interpreter */
-typedef enum _interp_runtype
+using INTERP_RUNTYPE = enum _interp_runtype
 {
   IRT_TRIGGER,					// Run trigger code
   IRT_EVENT,						// Run event code
-} INTERP_RUNTYPE;
+};
 
 /* The size of each opcode */
 extern SDWORD aOpSize[];
@@ -226,10 +221,8 @@ extern SDWORD aOpSize[];
 /* Check if two types are equivalent */
 extern BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
 
-// Initialize the interpreter
-extern BOOL interpInitialize(void);
+// Initialise the interpreter
+extern BOOL interpInitialise(void);
 
 // TRUE if the interpreter is currently running
 extern BOOL interpProcessorActive(void);
-
-#endif

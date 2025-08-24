@@ -7,7 +7,7 @@
 #ifndef _loop_h
 #define _loop_h
 
-typedef enum
+using GAMECODE = enum
 {
   GAMECODE_CONTINUE,
   GAMECODE_RESTARTGAME,
@@ -16,10 +16,10 @@ typedef enum
   GAMECODE_NEWLEVEL,
   GAMECODE_FASTEXIT,
   GAMECODE_LOADGAME,
-} GAMECODE;
+};
 
 // the states the loop goes through before starting a new level
-typedef enum
+using LOOP_MISSION_STATE = enum
 {
   LMS_NORMAL,			// normal state of the loop
   LMS_SETUPMISSION,	// make the call to set up mission
@@ -27,8 +27,7 @@ typedef enum
   LMS_NEWLEVEL,		// start a new level
   LMS_LOADGAME,		// load a savegame
   LMS_CLEAROBJECTS,	// make the call to destroy objects
-} LOOP_MISSION_STATE;
-
+};
 extern LOOP_MISSION_STATE loopMissionState;
 
 // this is set by scrStartMission to say what type of new level is to be started

@@ -1,10 +1,4 @@
-/*
- * Image.h
- *
- * Prototypes for the image file parsing routines
- */
-#ifndef _image_h
-#define _image_h
+#pragma once
 
 /* Take a memory buffer that contains a PCX file and convert it
  * to an image buffer and a palette buffer.
@@ -34,10 +28,8 @@ extern BOOL imageParseBMP(UBYTE* pFileData,			// Original file
  * to a BMP file. 
  */
 extern BOOL imageCreateBMP(UBYTE* pImageData,		// Original file
-                           const PALETTEENTRY* pPaletteData,		// Palette data
+                           PALETTEENTRY* pPaletteData,		// Palette data
                            UDWORD Width,				// Image width
                            UDWORD Height,				// Image height
                            UBYTE** ppBMPFile,		// Image data from file
                            UDWORD* fileSize);			// Generated BMP File size
-
-#endif

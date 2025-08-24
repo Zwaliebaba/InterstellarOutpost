@@ -22,7 +22,6 @@ extern void resSetInputBuffer(UBYTE* pBuffer, UDWORD size);
 /* Give access to the line number and current text for error messages */
 extern void resGetErrorData(int* pLine, char** ppText);
 
-/* Call the yacc parser */
-extern int res_parse(void);
+int res_parse(void);
 
 #endif

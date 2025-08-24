@@ -1,30 +1,28 @@
 #pragma once
 
+#include <dplay.h>
 #include "WidgBase.h"
 
-VOID kickPlayer(DPID dpid);
+extern void runConnectionScreen(void);
+extern BOOL startConnectionScreen(void);
+extern void intProcessConnection(UDWORD id);
 
-extern VOID runConnectionScreen(VOID);
-extern BOOL startConnectionScreen(VOID);
+extern void runGameFind(void);
+extern void startGameFind(void);
 
-extern VOID runGameFind(VOID);
-extern VOID startGameFind(VOID);
-
-extern VOID runMultiOptions(VOID);
+extern void runMultiOptions(void);
 extern BOOL startMultiOptions(BOOL bReenter);
-extern VOID frontendMultiMessages(VOID);
+extern void frontendMultiMessages(void);
 
-extern VOID runForceSelect(VOID);
-extern BOOL startForceSelect(VOID);
+extern void runForceSelect(void);
+extern BOOL startForceSelect(void);
 
 extern BOOL chooseColour(UDWORD);
 
-extern BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres,
-                        UDWORD norm, UDWORD hi, BOOL showmouseover);
+extern BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm,
+                        UDWORD hi, BOOL showmouseover);
 extern char sForceName[256];
-extern UBYTE sPlayer[128];
-
-UDWORD addPlayerBox(BOOL);				// players (mid) box
+extern char sPlayer[128];
 
 // ////////////////////////////////////////////////////////////////
 // Force Select Screen
@@ -300,3 +298,6 @@ UDWORD addPlayerBox(BOOL);				// players (mid) box
 
 #define MULTIOP_BUTW			35
 #define MULTIOP_BUTH			24
+
+void kickPlayer(DPID dpid);
+UDWORD addPlayerBox(BOOL players);

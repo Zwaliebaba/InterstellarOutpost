@@ -3,7 +3,7 @@
 
 /* INGAME AUDIO */
 
-typedef enum
+using INGAME_AUDIO = enum
 {
   NO_SOUND = -1,
 
@@ -476,7 +476,7 @@ typedef enum
 
   /* Last ID */
   ID_MAX_SOUND,
-} INGAME_AUDIO;
+};
 
 extern BOOL audioID_GetIDFromStr(STRING* pWavStr, SDWORD* piID);
 

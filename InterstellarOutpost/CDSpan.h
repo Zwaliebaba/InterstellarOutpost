@@ -1,0 +1,33 @@
+#pragma once
+
+#include "WidgBase.h"
+
+#define	ID_WIDG_CDSPAN_FORM				9800
+#define	ID_WIDG_CDSPAN_LABEL			9801
+#define	ID_WIDG_CDSPAN_BUTTON_OK		9802
+#define	ID_WIDG_CDSPAN_BUTTON_CANCEL	9803
+
+// -----------------------------------------------------------------------
+// Typedefs
+
+/* The types of CD we can use and make sure ye bloody use 'em!! */
+using CD_INDEX = enum
+{
+  DISC_ONE,
+  DISC_TWO,
+  DISC_EITHER,
+  DISC_INVALID
+};
+
+/* callback func to call after CD validated */
+using CDSPAN_CALLBACK = void(*)(void);
+
+extern BOOL cdIsValid(CD_INDEX cdRequired);
+extern CD_INDEX getCDForCampaign(UDWORD camNumber);
+extern void cdspan_RemoveChangeCDBox(void);
+extern BOOL cdspan_ProcessCDChange(UDWORD iID);
+extern BOOL cdspan_initialCDcheck();
+extern BOOL cdspan_DontTest(void);
+extern const STRING* cdspan_GetDiskLabel(CD_INDEX cdIndex);
+
+extern void cdspan_PlayInGameAudio(char szFileName[], SDWORD iVol);

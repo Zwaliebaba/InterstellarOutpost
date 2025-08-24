@@ -9,14 +9,14 @@
 
 #include "FormationDef.h"
 
-typedef enum _formation_type
+using FORMATION_TYPE = enum _formation_type
 {
   FT_LINE,
   FT_COLUMN,
-} FORMATION_TYPE;
+};
 
-// Initialize the formation system
-extern BOOL formationInitialize(void);
+// Initialise the formation system
+extern BOOL formationInitialise(void);
 
 // Shutdown the formation system
 extern void formationShutDown(void);
@@ -43,7 +43,7 @@ extern void formationReorder(FORMATION* psFormation);
 extern BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, BOOL bCheckLOS);
 
 // See if a unit is a member of a formation (i.e. it has a position assigned)
-extern BOOL formationMember(FORMATION* psFormation, const BASE_OBJECT* psObj);
+extern BOOL formationMember(FORMATION* psFormation, BASE_OBJECT* psObj);
 
 extern SDWORD formationObjRadius(BASE_OBJECT* psObj);
 

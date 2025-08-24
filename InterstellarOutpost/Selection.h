@@ -1,13 +1,13 @@
 #ifndef _selection_h
 #define _selection_h
 
-typedef enum _selection_class
+using SELECTION_CLASS = enum _selection_class
 {
   DS_ALL_UNITS,
   DS_BY_TYPE
-} SELECTION_CLASS;
+};
 
-typedef enum _selectiontype
+using SELECTIONTYPE = enum _selectiontype
 {
   DST_UNUSED,
   DST_VTOL,
@@ -18,7 +18,7 @@ typedef enum _selectiontype
   DST_ALL_COMBAT,
   DST_ALL_DAMAGED,
   DST_ALL_SAME
-} SELECTIONTYPE;
+};
 
 // ---------------------------------------------------------------------
 // EXTERNALLY REFERENCED FUNCTIONS

@@ -19,7 +19,7 @@
 #define	TIB_VIS7		=	0x80,
 
 /* The different types of terrain as far as the game is concerned */
-typedef enum _terrain_type
+using TYPE_OF_TERRAIN = enum _terrain_type
 {
   TER_SAND,
   TER_SANDYBRUSH,
@@ -33,19 +33,19 @@ typedef enum _terrain_type
   TER_RUBBLE,
   TER_SHEETICE,
   TER_SLUSH,
+
   TER_MAX,
-} TYPE_OF_TERRAIN;
+};
 
 /* change these if you change above - maybe wrap up in enumerate? */
 #define	TERRAIN_TYPES	TER_MAX
 
-typedef enum _tts
+using TYPE_SPEEDS = enum _tts
 {
   TILE_TYPE,
   SPEED,
   MARKER,
-} TYPE_SPEEDS;
-
+};
 extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 
 #define TALLOBJECT_YMAX		(200)
@@ -75,7 +75,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define BITS_GATEWAY	0x40		// bit set to show a gateway on the tile
 #define BITS_TALLSTRUCTURE 0x80		// bit set to show a tall structure which camera needs to avoid.
 
-/*#ifdef _WIN32	// Extra tile info bits.... _WIN32 only
+/*#ifdef WIN32	// Extra tile info bits.... WIN32 only
 #define	EXTRA_BITS_SENSOR	0x1
 #define	EXTRA_BITS_2		0x2
 #define	EXTRA_BITS_3		0x4
@@ -104,7 +104,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define TILE_HAS_SMALLSTRUCTURE(x)	(x->tileInfoBits & BITS_SMALLSTRUCTURE)
 
 /*
-#ifdef _WIN32		// I've even set them up for you...:-)
+#ifdef WIN32		// I've even set them up for you...:-)
 #define TILE_IN_SENSORRANGE(x)	(x->tileExtraBits & EXTRA_BITS_SENSOR)
 #define TILE_EXTRA_BIT2_SET(x)	(x->tileExtraBits & EXTRA_BITS_2)
 #define TILE_EXTRA_BIT3_SET(x)	(x->tileExtraBits & EXTRA_BITS_3)
@@ -131,7 +131,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define CLEAR_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits & (~BITS_SMALLSTRUCTURE)))
 
 /*
-#ifdef _WIN32	// again, done for you again!
+#ifdef WIN32	// again, done for you again!
 #define SET_TILE_SENSOR(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_SENSOR))
 #define CLEAR_TILE_SENSOR(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_SENSOR)))
 #define SET_TILE_BIT2(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_2))
@@ -164,7 +164,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 /* Set a tile to be visible for a player */
 #define SET_TILE_VISIBLE(p,t) t->tileVisBits = (UBYTE)(t->tileVisBits | (1<<p))
 
-/*#ifdef _WIN32
+/*#ifdef WIN32
 #define SET_TILE_DOOR(p,t) t->tileDoorBits = (UBYTE) (t->tileDoorBits | (1<<p))
 #define CLEAR_TILE_DOOR(p,t) t->tileDoorBits = (UBYTE) (t->tileDoorBits & (~(1<<p))) // check logic
 // Is there a door here for the player?
@@ -172,7 +172,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #endif*/
 /* Arbitrary maximum number of terrain textures - used in look up table for terrain type */
 
-#ifdef _WIN32
+#ifdef WIN32
 #define MAX_TILE_TEXTURES	255
 #else
 #define MAX_TILE_TEXTURES	81
@@ -185,20 +185,20 @@ extern UBYTE terrainTypes[MAX_TILE_TEXTURES];
 /* Information stored with each tile */
 // The name is now changed to MAPTILE to allow correct compilation on the PlayStation
 
-typedef struct _maptile
+using MAPTILE = struct _maptile
 {
   UBYTE tileInfoBits;
-  /*#ifdef _WIN32
-    UBYTE			tileExtraBits;	// We've got more than you... We've got more than you..;-)
-  #endif*/
+  /*#ifdef WIN32
+	UBYTE			tileExtraBits;	// We've got more than you... We've got more than you..;-)
+#endif*/
   UBYTE tileVisBits;	// COMPRESSED - bit per player
-  /*#ifdef _WIN32
-    UBYTE			tileDoorBits;   // same thing - bit per player
-  #endif*/
+  /*#ifdef WIN32
+	UBYTE			tileDoorBits;   // same thing - bit per player
+#endif*/
   UBYTE height;			// The height at the top left of the tile
   UBYTE illumination;	// How bright is this tile?
   UWORD texture;		// Which graphics texture is on this tile
-#ifdef _WIN32
+#ifdef WIN32
   UBYTE bMaxed;
   UBYTE level;
 
@@ -213,10 +213,10 @@ typedef struct _maptile
   //	BOOL			tileVisible[MAX_PLAYERS]; // Which players can see the tile?
   //	BOOL			triangleFlip;	// Is the triangle flipped?
   //	TYPE_OF_TERRAIN	type;			// The terrain type for the tile
-} MAPTILE;
+};
 
 /* The maximum map size */
-#ifdef _WIN32
+#ifdef WIN32
 #define MAP_MAXWIDTH	256
 #define MAP_MAXHEIGHT	256
 #define MAP_MAXAREA		(256*256)
@@ -276,7 +276,7 @@ extern void mapSaveTexture(void);
 /* A post process for the water tiles in map to ensure height integrity */
 extern void mapWaterProcess(void);
 
-#ifdef _WIN32
+#ifdef WIN32
 #define FUNCINLINE _inline
 #else
 
@@ -292,11 +292,11 @@ extern void mapWaterProcess(void);
 /* Return a pointer to the tile structure at x,y */
 FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
 {
-#ifdef _WIN32
-  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
-  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
+#ifdef WIN32
+  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
+  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
 #else
-#ifdef _DEBUG
+#ifdef DEBUG
 	assert(psMapTiles);		// make sure it's not zero
 	if((x>=mapWidth) || (y>=mapHeight)) 
 	{
@@ -307,18 +307,18 @@ FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
 #endif
 #endif
   //return psMapTiles + x + (y << mapShift); //width no longer a power of 2
-  return psMapTiles + x + y * mapWidth;
+  return psMapTiles + x + (y * mapWidth);
 }
 
 /* Return height of tile at x,y */
 //FUNCINLINE SDWORD map_TileHeight(UDWORD x, UDWORD y)
 FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
 {
-  x = x >= mapWidth ? mapWidth - 1 : x;
-  y = y >= mapHeight ? mapHeight - 1 : y;
-#ifdef _WIN32
-  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
-  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
+  x = x >= (mapWidth) ? (mapWidth - 1) : x;
+  y = y >= (mapHeight) ? (mapHeight - 1) : y;
+#ifdef WIN32
+  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
+  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
 #else
 	if((x>=mapWidth) || (y>=mapHeight)) {
 		printf("mapTileHeight: invalid XY (%d,%d)\n",x,y);
@@ -327,15 +327,15 @@ FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
 #endif
 
   //	return ((psMapTiles[x + (y << mapShift)].height) * ELEVATION_SCALE);//width no longer a power of 2
-  return (SWORD)(psMapTiles[x + y * mapWidth].height * ELEVATION_SCALE);
+  return static_cast<SWORD>((psMapTiles[x + (y * mapWidth)].height) * ELEVATION_SCALE);
 }
 
 /*sets the tile height */
-FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, const UDWORD height)
+FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
 {
-#ifdef _WIN32
-  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
-  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
+#ifdef WIN32
+  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
+  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
 #else
 	if((x>=mapWidth) || (y>=mapHeight)) {
 		printf("setTileHeight: invalid XY (%d,%d)\n",x,y);
@@ -343,7 +343,7 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, const UDWORD height)
 	}
 #endif
   //psMapTiles[x + (y << mapShift)].height = height;//width no longer a power of 2
-  psMapTiles[x + y * mapWidth].height = (UBYTE)(height / ELEVATION_SCALE);
+  psMapTiles[x + (y * mapWidth)].height = static_cast<UBYTE>(height / ELEVATION_SCALE);
 }
 
 /*increases the tile height by one */
@@ -359,23 +359,23 @@ FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, const UDWORD height)
 }*/
 
 /* Return whether a tile coordinate is on the map */
-FUNCINLINE BOOL tileOnMap(const SDWORD x, const SDWORD y)
+FUNCINLINE BOOL tileOnMap(SDWORD x, SDWORD y)
 {
-  return x >= 0 && x < (SDWORD)mapWidth && y >= 0 && y < (SDWORD)mapHeight;
+  return (x >= 0) && (x < static_cast<SDWORD>(mapWidth)) && (y >= 0) && (y < static_cast<SDWORD>(mapHeight));
 }
 
 /* Return whether a world coordinate is on the map */
-FUNCINLINE BOOL worldOnMap(const SDWORD x, const SDWORD y)
+FUNCINLINE BOOL worldOnMap(SDWORD x, SDWORD y)
 {
-  return x >= 0 && x < (SDWORD)mapWidth << TILE_SHIFT && y >= 0 && y < (SDWORD)mapHeight << TILE_SHIFT;
+  return (x >= 0) && (x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT)) && (y >= 0) && (y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT));
 }
 
 /* Store a map coordinate and it's associated tile, used by mapCalcLine */
-typedef struct _tile_coord
+using TILE_COORD = struct _tile_coord
 {
   UDWORD x, y;
   MAPTILE* psTile;
-} TILE_COORD;
+};
 
 /* The map tiles generated by map calc line */
 extern TILE_COORD* aMapLinePoints;
@@ -394,7 +394,7 @@ extern void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pN
 extern SWORD map_Height(UDWORD x, UDWORD y);
 
 /* returns TRUE if object is above ground */
-extern BOOL mapObjIsAboveGround(const BASE_OBJECT* psObj);
+extern BOOL mapObjIsAboveGround(BASE_OBJECT* psObj);
 
 /* returns the max and min height of a tile by looking at the four corners 
    in tile coords */

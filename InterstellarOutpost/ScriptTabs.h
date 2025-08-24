@@ -1,21 +1,27 @@
-#pragma once
-
-#include "Interp.h"
-#include "Parse.h"
+/*
+ * ScriptTabs.h
+ *
+ * All the tables for the script compiler
+ *
+ */
+#ifndef _scripttabs_h
+#define _scripttabs_h
 
 // How many game ticks for one event tick
 #define SCR_TICKRATE	100
 
-#ifdef _WIN32
+#ifdef WIN32
 #define BARB1		6
 #define BARB2		7
 #else
 #define BARB1		2
 #define BARB2		3
 #endif
+#include "Interp.h"
+#include "Parse.h"
 
 // ID numbers for each user type
-typedef enum SCR_USER_TYPES
+using SCR_USER_TYPES = enum _scr_user_types
 {
   ST_INTMESSAGE = VAL_USERTYPESTART,		// Intelligence message ?? (6)
   ST_BASEOBJECT,							// Base object
@@ -50,9 +56,9 @@ typedef enum SCR_USER_TYPES
   ST_POINTER_S,								// NULL stats
 
   ST_MAXTYPE,									// maximum possible type - should always be last
-} SCR_USER_TYPES;
+};
 
-typedef enum SCR_CALLBACK_TYPES
+using SCR_CALLBACK_TYPES = enum _scr_callback_types
 {
   CALL_GAMEINIT = TR_CALLBACKSTART,
   CALL_DELIVPOINTMOVED,
@@ -71,6 +77,7 @@ typedef enum SCR_CALLBACK_TYPES
   CALL_TRANSPORTER_REINFORCE,
   CALL_MISSION_TIME,
   CALL_ELECTRONIC_TAKEOVER,
+
   CALL_BUILDLIST,
   CALL_BUILDGRID,
   CALL_RESEARCHLIST,
@@ -84,6 +91,7 @@ typedef enum SCR_CALLBACK_TYPES
   CALL_DESIGN_COMMAND,
   CALL_DESIGN_BODY,
   CALL_DESIGN_PROPULSION,
+
   CALL_RESEARCHCOMPLETED,
   CALL_NEWDROID,
   CALL_STRUCT_ATTACKED,
@@ -108,7 +116,7 @@ typedef enum SCR_CALLBACK_TYPES
   CALL_UNITTAKEOVER,
   CALL_PLAYERLEFT,
   CALL_ALLIANCEOFFER,
-} SCR_CALLBACK_TYPES;
+};
 
 // The table of user types for the compiler
 extern TYPE_SYMBOL asTypeTable[];
@@ -125,8 +133,10 @@ extern VAR_SYMBOL asObjTable[];
 // The table of constant values
 extern CONST_SYMBOL asConstantTable[];
 
-// Initialize the script system
-extern BOOL scrTabInitialize(void);
+// Initialise the script system
+extern BOOL scrTabInitialise(void);
 
 // Shut down the script system
 extern void scrShutDown(void);
+
+#endif

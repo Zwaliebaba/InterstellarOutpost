@@ -8,11 +8,11 @@
 #ifndef _display_h
 #define _display_h
 
-#include "BaseObj.h"
+#include "base.h"
 #include "Structure.h"
 
-/* Initialize the display system */
-extern BOOL dispInitialize(void);
+/* Initialise the display system */
+extern BOOL dispInitialise(void);
 
 extern void shakeStart(void);
 
@@ -55,7 +55,7 @@ UDWORD getTargetType(void);
 extern void displayWorld(void);
 
 // Illumination value for standard light level "as the artist drew it" ... not darker, not lighter
-#ifdef _WIN32
+#ifdef WIN32
 #define ILLUMINATION_NONE (13)
 #else
 #define ILLUMINATION_NONE (128)
@@ -88,7 +88,7 @@ struct _dragBox
 
 extern struct _dragBox dragBox3D, wallDrag;
 
-typedef enum _pointer
+using MOUSE_POINTER = enum _pointer
 {
   MP_ATTACH = 99,
   MP_ATTACK,
@@ -105,9 +105,9 @@ typedef enum _pointer
   MP_LOCKON,
   MP_MENSELECT,
   MP_BOMB
-} MOUSE_POINTER;
+};
 
-typedef enum _selectionTypes
+using SELECTION_TYPE = enum _selectionTypes
 {
   SC_DROID_CONSTRUCT,
   SC_DROID_DIRECT,
@@ -123,9 +123,9 @@ typedef enum _selectionTypes
   SC_DROID_DEMOLISH,
   SC_DROID_REPAIR,
   SC_INVALID,
-} SELECTION_TYPE;
+};
 
-typedef enum _targets
+using MOUSE_TARGET = enum _targets
 {
   MT_TERRAIN,
   MT_RESOURCE,
@@ -150,8 +150,9 @@ typedef enum _targets
   MT_CONSTRUCT,
   MT_SENSORSTRUCT,
   MT_SENSORSTRUCTDAM,
+
   MT_NOTARGET		//leave as last one
-} MOUSE_TARGET;
+};
 
 extern BOOL mouseAtEdge;
 extern BOOL edgeOfMap;
@@ -191,7 +192,7 @@ extern BOOL GetDeliveryRepos(UDWORD* xPos, UDWORD* yPos);
 extern BOOL DeliveryReposValid(void);
 
 extern void StartTacticalScroll(BOOL driveActive);
-extern void StartTacticalScrollObj(BOOL driveActive, const BASE_OBJECT* psObj);
+extern void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj);
 extern void CancelTacticalScroll(void);
 extern void MoveTacticalScroll(SDWORD xVel, SDWORD yVel);
 extern BOOL getRotActive(void);

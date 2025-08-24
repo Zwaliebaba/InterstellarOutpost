@@ -10,6 +10,9 @@
 #ifndef _game_h
 #define _game_h							  
 
+/*
+ *	Global Definitions
+ */
 
 //the version number used in save games
 //#define VERSION_1				1				//demo save games
@@ -71,25 +74,29 @@ enum
   GTYPE_SAVE_MIDMISSION,	// User saved game - in the middle of a level
 };
 
-typedef struct _vis_save_header
+using VIS_SAVEHEADER = struct _vis_save_header
 {
   STRING aFileType[4];
   UDWORD version;
-} VIS_SAVEHEADER;
+};
 
-typedef struct _fx_save_header
+using FX_SAVEHEADER = struct _fx_save_header
 {
   STRING aFileType[4];
   UDWORD version;
   UDWORD entries;
-} FX_SAVEHEADER;
+};
 
-typedef struct _score_save_header
+using SCORE_SAVEHEADER = struct _score_save_header
 {
   STRING aFileType[4];
   UDWORD version;
   UDWORD entries;	// should always be one for this?
-} SCORE_SAVEHEADER;
+};
+
+/*
+ *	Global ProtoTypes
+ */
 
 extern BOOL
 loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem,
@@ -99,7 +106,7 @@ so can be called in levLoadData when starting a game from a load save game*/
 // GameIsLevelStart is TRUE when we are starting a new level from the game data (i.e. WDG data not memcard on PSX)
 extern BOOL loadGameInit(STRING* pGameToLoad, BOOL GameIsLevelStart);
 
-extern BOOL loadMissionExtras(const STRING* pGameToLoad, SWORD levelType);
+extern BOOL loadMissionExtras(STRING* pGameToLoad, SWORD levelType);
 
 // load the script state given a .gam name
 extern BOOL loadScriptState(STRING* pFileName);
@@ -110,10 +117,10 @@ extern BOOL gameLoad(UBYTE* pFileData, UDWORD filesize);
 extern BOOL saveGame(STRING* aFileName, SDWORD saveType);
 
 // Get the campaign number for loadGameInit game
-extern UDWORD getCampaign(STRING* pGameToLoad);
+extern UDWORD getCampaign(STRING* pGameToLoad, BOOL* bSkipCDCheck);
 
 /*calls windows find file tree*/
-extern BOOL getSaveGameName(STRING* pName);
+extern BOOL getSaveGameName(const STRING* pName);
 
 /*set validty keys for save game debugging*/
 extern void game_SetValidityKey(UDWORD keys);

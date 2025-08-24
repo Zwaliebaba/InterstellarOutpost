@@ -1,24 +1,22 @@
-/*
- * pieState.h
- *
- * render State controlr all pumpkin image library functions.
- *
- */
-
-#ifndef _piestate_h
-#define _piestate_h
+#pragma once
 
 #include "piedef.h"
 
+/*
+ *	Global Definitions
+ */
 
-typedef enum REND_ENGINE
+using REND_ENGINE = enum REND_ENGINE
 {
   ENGINE_UNDEFINED,
+  ENGINE_16Bit,
   ENGINE_4101,
+  ENGINE_SR,
+  ENGINE_GLIDE,
   ENGINE_D3D
-} REND_ENGINE;
+};
 
-typedef enum REND_MODE
+using REND_MODE = enum REND_MODE
 {
   REND_GOURAUD_TEX,
   REND_ALPHA_TEX,
@@ -30,45 +28,56 @@ typedef enum REND_MODE
   REND_ALPHA_ITERATED,
   REND_FILTER_FLAT,
   REND_FILTER_ITERATED
-} REND_MODE;
+};
 
-typedef enum DEPTH_MODE
+using DEPTH_MODE = enum DEPTH_MODE
 {
+  DEPTH_UNKNOWN = -1,
   DEPTH_CMP_LEQ_WRT_ON,
   DEPTH_CMP_ALWAYS_WRT_ON,
   DEPTH_CMP_LEQ_WRT_OFF,
   DEPTH_CMP_ALWAYS_WRT_OFF
-} DEPTH_MODE;
+};
 
-typedef enum TRANSLUCENCY_MODE
+enum TRANSLUCENCY_MODE
 {
+  TRANS_UNKNOWN = -1,
   TRANS_DECAL,
   TRANS_DECAL_FOG,
   TRANS_FILTER,
   TRANS_ALPHA,
   TRANS_ADDITIVE
-} TRANSLUCENCY_MODE;
+};
 
-typedef enum FOG_CAP
+using FOG_CAP = enum FOG_CAP
 {
   FOG_CAP_NO,
   FOG_CAP_GREY,
   FOG_CAP_COLOURED,
   FOG_CAP_UNDEFINED
-} FOG_CAP;
+};
 
-typedef enum TEX_CAP
+using TEX_CAP = enum TEX_CAP
 {
   TEX_CAP_2M,
   TEX_CAP_8BIT,
   TEX_CAP_FULL,
   TEX_CAP_UNDEFINED
-} TEX_CAP;
+};
 
 #define NO_TEXPAGE -1
 #define RADAR_TEXPAGE_D3D 31
+#define D3D_CLIP_IN_SOFTWARE
+
+/*
+ *	Global Variables
+ */
 
 extern SDWORD pieStateCount;
+
+/*
+ *	Global ProtoTypes
+ */
 
 extern void pie_SetDefaultStates();//Sets all states
 //render engine
@@ -77,8 +86,9 @@ extern REND_ENGINE pie_GetRenderEngine(void);
 extern BOOL pie_Hardware(void);
 extern void pie_SetDepthBufferStatus(DEPTH_MODE depthMode);
 extern void pie_SetGammaValue(float val);
-
-extern void pie_SetDirect3DDeviceName(char* pD3DDeviceName);
+extern void pie_SetDirectDrawDeviceName(char* pDDDeviceName);
+extern char* pie_GetDirectDrawDeviceName(void);
+extern void pie_SetDirect3DDeviceName(const char* pD3DDeviceName);
 extern char* pie_GetDirect3DDeviceName(void);
 //renderer capability
 extern void pie_SetTranslucent(BOOL val);
@@ -86,7 +96,7 @@ extern BOOL pie_Translucent(void);
 extern void pie_SetAdditive(BOOL val);
 extern BOOL pie_Additive(void);
 extern void pie_SetFogCap(FOG_CAP val);
-
+extern FOG_CAP pie_GetFogCap(void);
 extern void pie_SetTexCap(TEX_CAP val);
 extern TEX_CAP pie_GetTexCap(void);
 //fog available
@@ -94,7 +104,7 @@ extern void pie_EnableFog(BOOL val);
 extern BOOL pie_GetFogEnabled(void);
 //fog currently on
 extern void pie_SetFogStatus(BOOL val);
-
+extern BOOL pie_GetFogStatus(void);
 extern void pie_SetFogColour(UDWORD colour);
 extern UDWORD pie_GetFogColour(void);
 //render states
@@ -108,9 +118,9 @@ extern UDWORD pie_GetColour(void);
 //mouse states
 extern void pie_DrawMouse(int x, int y);
 extern void pie_SetMouse(IMAGEFILE* ImageFile, UWORD ImageID);
-
+extern UDWORD pie_GetMouseID(void);
+extern BOOL pie_SwirlyBoxes(void);
 extern void pie_SetSwirlyBoxes(BOOL val);
-
-//Sets all states
-
-#endif // _pieState_h
+extern BOOL pie_WaveBlit(void);
+extern void pie_SetWaveBlit(BOOL val);
+void pie_ResetStates(void);//Sets all states

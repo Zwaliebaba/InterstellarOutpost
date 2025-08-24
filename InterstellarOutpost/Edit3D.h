@@ -1,5 +1,4 @@
-#ifndef _edit3d_h
-#define _edit3d_h
+#pragma once
 
 #include "Map.h"
 
@@ -8,7 +7,7 @@
 #define MAX_TILE_HEIGHT 255
 #define MIN_TILE_HEIGHT	0
 
-typedef void (*BUILDCALLBACK)(UDWORD xPos, UDWORD yPos, void* UserData);
+using BUILDCALLBACK = void(*)(UDWORD xPos, UDWORD yPos, void* UserData);
 
 extern void Edit3DInitVars(void);
 extern BOOL found3DBuilding(UDWORD* x, UDWORD* y);
@@ -22,11 +21,11 @@ extern void raiseTile(UDWORD tile3dX, UDWORD tile3dY);
 extern void lowerTile(UDWORD tile3dX, UDWORD tile3dY);
 BOOL inHighlight(UDWORD realX, UDWORD realY);
 
-typedef struct HIGHLIGHT
+using HIGHLIGHT = struct _highlight
 {
   UWORD xTL, yTL;		// Top left of box to highlight
   UWORD xBR, yBR;		// Bottom right of box to highlight
-} HIGHLIGHT;
+};
 
 extern HIGHLIGHT buildSite;
 
@@ -35,21 +34,19 @@ extern HIGHLIGHT buildSite;
 #define BUILD3D_FINISHED	101
 #define BUILD3D_VALID		102
 
-typedef struct BUILDDETAILS
+using BUILDDETAILS = struct _build_details
 {
   BUILDCALLBACK CallBack;
   void* UserData;  //this holds the OBJECT_POSITION pointer for a Deliv Point
   UDWORD x, y;
   UDWORD width, height;
   BASE_STATS* psStats;
-} BUILDDETAILS;
+};
 
 extern BUILDDETAILS sBuildDetails;
 
 extern UDWORD buildState;
-extern UDWORD g_temp;
+extern UDWORD temp;
 
 /*returns true if the build state is not equal to BUILD3D_NONE*/
 extern BOOL tryingToGetLocation();
-
-#endif

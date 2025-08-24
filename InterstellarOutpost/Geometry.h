@@ -1,6 +1,5 @@
 #pragma once
 
-#include "BaseObj.h"
 #include "DroidDef.h"
 #include "FeatureDef.h"
 #include "StructureDef.h"
@@ -11,15 +10,15 @@
 #define deg pi/SIZE_SINE_TABLE
 #define RESTRICT_iV_ANGLE(x)		((x) & (iV_RMULTP - 1))
 
-typedef struct _t_tri
+using TRI = struct _t_tri
 {
   POINT coords[3];
-} TRI;
+};
 
-typedef struct _t_quad
+using QUAD = struct _t_quad
 {
   POINT coords[4];
-} QUAD;
+};
 
 extern void processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcross);
 extern UDWORD getTileOwner(UDWORD x, UDWORD y);
@@ -27,16 +26,16 @@ extern BASE_OBJECT* getTileOccupier(UDWORD x, UDWORD y);
 extern STRUCTURE* getTileStructure(UDWORD x, UDWORD y);
 extern FEATURE* getTileFeature(UDWORD x, UDWORD y);
 
-extern void baseObjScreenCoords(const BASE_OBJECT* baseObj, iPoint* pt);
-extern void WorldPointToScreen(const iPoint* worldPt, iPoint* screenPt);
+extern void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt);
+extern void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt);
 extern UDWORD adjustDirection(SDWORD present, SDWORD difference);
 extern SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 extern void initBulletTable(void);
-extern int inQuad(const POINT* pt, const QUAD* quad);
+extern int inQuad(POINT* pt, QUAD* quad);
 extern DROID* getNearestDroid(UDWORD x, UDWORD y, BOOL bSelected);
 
 extern UBYTE sineHeightTable[SIZE_SINE_TABLE];
-extern BOOL droidOnScreen(const DROID* psDroid, SDWORD tolerance);
+extern BOOL droidOnScreen(DROID* psDroid, SDWORD tolerance);
 
 #define BOTLEFT		11
 #define BOTRIGHT	21
@@ -52,3 +51,4 @@ extern BOOL droidOnScreen(const DROID* psDroid, SDWORD tolerance);
  */
 extern SDWORD directionDiff(SDWORD a, SDWORD b);
 extern UDWORD dirtySqrt(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2);
+
