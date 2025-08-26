@@ -46,7 +46,6 @@
 #include "mission.h"
 #include "mixer.h"
 #include "multiplay.h"
-#include "multiWDG.h"
 #include "Objects.h"
 #include "piedef.h"
 #include "pieMode.h"
@@ -66,7 +65,6 @@
 #include "TextDraw.h"
 #include "Transporter.h"
 #include "warzoneConfig.h"
-#include "wdg.h"
 #include "WinMain.h"
 #include "Wrappers.h"
 
@@ -695,30 +693,11 @@ BOOL systemInitialise()
 
   // load up the level discription file
   // used for the script stuff .... !
-  // loop through all addon.lev files loading each one
-  {
-    WDG_FINDFILE sFindFile;
-
-    // load the original gamedesc.lev
-    if (!loadFile("GameDesc.lev", &pBuffer, &size))
-      return FALSE;
-    if (!levParse(pBuffer, size))
-      return FALSE;
-    FREE(pBuffer);
-
-    wdgFindFirstFileRev(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase("addon.lev"), &sFindFile);
-
-    while (sFindFile.psCurrCache != nullptr)
-    {
-      if (!loadFileFromWDGCache(&sFindFile, &pBuffer, &size, WDG_ALLOCATEMEM))
-        return FALSE;
-      if (!levParse(pBuffer, size))
-        return FALSE;
-      FREE(pBuffer);
-
-      wdgFindNextFileRev(&sFindFile);
-    }
-  }
+  if (!loadFile("GameDesc.lev", &pBuffer, &size))
+    return FALSE;
+  if (!levParse(pBuffer, size))
+    return FALSE;
+  FREE(pBuffer);
 
   //initialize render engine
   switch (war_GetRendMode())
@@ -726,40 +705,35 @@ BOOL systemInitialise()
     case REND_MODE_GLIDE:
       if (!pie_Initialise(REND_GLIDE_3DFX))
       {
-        ASSERT((FALSE,"Unable to initialise 3DFX hardware"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"Unable to initialise 3DFX hardware");
       }
       break;
     case REND_MODE_HAL:
       pie_SetDirect3DDeviceName("Direct3D HAL");
       if (!pie_Initialise(REND_D3D_HAL))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
       }
       break;
     case REND_MODE_RGB:
       pie_SetDirect3DDeviceName("RGB Emulation");
       if (!pie_Initialise(REND_D3D_RGB))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX RGB Renderer"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"Unable to initialise DirectX RGB Renderer");
       }
       break;
     case REND_MODE_REF:
       pie_SetDirect3DDeviceName("Reference Rasterizer");
       if (!pie_Initialise(REND_D3D_REF))
       {
-        ASSERT((FALSE,"Unable to initialise DirectX Reference Renderer"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"Unable to initialise DirectX Reference Renderer");
       }
       break;
     case REND_MODE_SOFTWARE: default:
       war_SetFog(FALSE);
       if (!pie_Initialise(iV_MODE_4101))
       {
-        ASSERT((FALSE,"Unable to initialise software renderer"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"Unable to initialise software renderer");
       }
       break;
   }
@@ -767,14 +741,12 @@ BOOL systemInitialise()
   pie_SetTranslucent(war_GetTranslucent());
   pie_SetAdditive(war_GetAdditive());
 
-  //	displayBufferSize = iV_GetDisplayWidth()*iV_GetDisplayHeight()*iV_GetDisplayBytesPP();
   displayBufferSize = DISP_WIDTH() * DISP_HEIGHT * 2;
   displayBufferSize = std::max(displayBufferSize, 1500000);
   DisplayBuffer = static_cast<UBYTE*>(MALLOC(displayBufferSize));
   if (DisplayBuffer == nullptr)
   {
     DBERROR(("Unable to allocate memory for display buffer"));
-    return FALSE;
   }
 
 #ifdef AUDIO_DISABLED
@@ -876,8 +848,7 @@ BOOL init_ObjectDead(void* psObj)
   STRUCTURE* psStructure;
 
   /* check is valid pointer */
-  ASSERT((PTRVALID(psBaseObj, sizeof(BASE_OBJECT)), "init_ObjectDead: game object pointer invalid\n"));
-
+  
   if (psBaseObj->died == TRUE)
     switch (psBaseObj->type)
     {
@@ -903,9 +874,6 @@ BOOL frontendInitialise(const char* ResourceFile)
 
   // allocate memory from the pre data heap
   memSetBlockHeap(psGameHeap);
-
-  // reset the multiple wdg stuff
-  wdgEnableAddonWDG();
 
   if (!InitialiseGlobals())				// Initialise all globals and statics everywhere.
     return FALSE;
@@ -1030,11 +998,6 @@ BOOL stageOneInitialise(void)
   if (!InitialiseGlobals())
     return FALSE;
 
-#ifdef PSX
-	NextCDAudioTrack = MIN_CDAUDIO_TRACK;
-	InitAreas();				// Initialise VRAM allocation system.
-#endif
-
   iV_Reset(FALSE);			// Reset the IV library. (but not the palette)
 
   if (!stringsInitialise())	/* Initialise the string system */
@@ -1044,9 +1007,6 @@ BOOL stageOneInitialise(void)
     return FALSE;
 
   if (!droidInit())
-    return FALSE;
-
-  if (!initViewData())
     return FALSE;
 
   if (!grpInitialise())
@@ -1172,21 +1132,9 @@ BOOL stageOneShutDown(void)
   if (!animObj_Shutdown())
     return FALSE;
 
-#ifdef DISP2D
-	if (!disp2DShutdown())
-	{
-		return FALSE;
-	}
-#endif
-
   pie_TexShutDown();
 
-  viewDataHeapShutDown();
-
   initMiscVars();
-
-  // reset the multiple wdg stuff
-  wdgEnableAddonWDG();
 
   return TRUE;
 }
@@ -1216,7 +1164,6 @@ BOOL stageTwoInitialise(void)
   {
     iV_ShutDown();
     DBERROR(("Can't find all the explosions PCX's"));
-    return FALSE;
   }
 
   if (!cmdDroidInit())

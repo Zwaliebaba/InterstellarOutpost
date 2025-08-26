@@ -72,7 +72,6 @@ static int res__base[] = {
   455, 490, 618, 172, 618
 };
 
-#line 1 "d:/usr/mks-ly/etc/yylex.c"
 /*
  * Copyright 1988, 1992 by Mortice Kern Systems Inc.  All rights reserved.
  * All rights reserved.
@@ -225,7 +224,6 @@ static UBYTE* pEndBuffer = nullptr;
 #undef res_getc
 #define res_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
 
-#line 127 "d:/usr/mks-ly/etc/yylex.c"
 
 #ifndef YYLMAX
 #define	YYLMAX		100		/* token and pushback buffer size */
@@ -449,7 +447,6 @@ YYDECL
   int res_oldi, res_oleng;	/* base i, res_leng before look-ahead */
   int res_eof;		/* 1 if eof has already been read */
 
-#line 350 "d:/usr/mks-ly/etc/yylex.c"
 
 #if !YY_STATIC_STDIO
   if (res_in == static_cast<FILE*>(nullptr))
@@ -588,25 +585,21 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       }
       break;
     case 3:
-#line 76 "Resource.l"
       {
         BEGIN QUOTE;
       }
       break;
     case 4:
-#line 77 "Resource.l"
       {
         BEGIN 0;
       }
       break;
     case 5:
-#line 78 "Resource.l"
       {
         res_error("Unexpected end of line in string");
       }
       break;
     case 6:
-#line 79 "Resource.l"
       {
         strcpy(aText[currText], res_text);
         res_lval.sval = aText[currText];
@@ -615,7 +608,6 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       }
       break;
     case 7:
-#line 85 "Resource.l"
       {
         aText[currText][0] = '\0';
         aText[currText][1] = '\0';
@@ -625,11 +617,9 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       }
       break;
     case 8:
-#line 94 "Resource.l"
       ;
       break;
     case 9:
-#line 97 "Resource.l"
       {
         inComment = TRUE;
         BEGIN COMMENT;
@@ -637,7 +627,6 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       break;
     case 10:
     case 11:
-#line 99 "Resource.l"
       {
         inComment = FALSE;
         BEGIN 0;
@@ -645,31 +634,25 @@ res__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2"
       break;
     case 12:
     case 13:
-#line 101 "Resource.l"
       ;
       break;
     case 14:
-#line 104 "Resource.l"
       {
         BEGIN SLCOMMENT;
       }
       break;
     case 15:
-#line 105 "Resource.l"
       {
         BEGIN 0;
       }
       break;
     case 16:
-#line 106 "Resource.l"
       ;
       break;
     case 17:
-#line 109 "Resource.l"
       return res_text[0];
       break;
 
-#line 472 "d:/usr/mks-ly/etc/yylex.c"
   }
   YY_SCANNER;
   i = res_leng;
@@ -808,7 +791,6 @@ YY_DECL int unput(int c)
   return c;
 }
 
-#line 112 "Resource.l"
 
 /* Set the current input buffer for the lexer */
 void resSetInputBuffer(UBYTE* pBuffer, UDWORD size)

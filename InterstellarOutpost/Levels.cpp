@@ -1,16 +1,14 @@
 #include "pch.h"
 #include "Levels.h"
 #include "Data.h"
-#include "game.h"
 #include "HCI.h"
 #include "Init.h"
-#include "ivi.h"
 #include "LevelInt.h"
-#include "mission.h"
-#include "multiWDG.h"
-#include "pieState.h"
 #include "Script.h"
 #include "ScriptTabs.h"
+#include "game.h"
+#include "ivi.h"
+#include "mission.h"
 
 // minimum type number for a type instruction
 #define MULTI_TYPE_START	10
@@ -100,11 +98,7 @@ void levError(const char* pError)
 
   levGetErrorData(&line, &pText);
 
-#ifdef DEBUG
-  ASSERT((FALSE, "Level File parse error:\n%s at line %d text %s\n", pError, line, pText));
-#else
-	DBERROR(("Level File parse error:\n%s at line %d text %s\n", pError, line, pText));
-#endif
+  Fatal("Level File parse error:\n%s at line %d text %s\n", pError, line, pText);
 }
 
 // find the level dataset
@@ -198,7 +192,7 @@ BOOL levParse(UBYTE* pBuffer, SDWORD size)
               psDataSet->type = LDS_MKEEP_LIMBO;
               break;
 #endif
-            default: ASSERT((FALSE,"eh?"));
+            default: ASSERT_TEXT(FALSE,"eh?");
               break;
           }
         }
@@ -607,10 +601,6 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
     psBaseData = nullptr;
   }
 
-  // if this is a single player level - disable the multiple WDG
-  if (psNewLevel->type < LDS_NONE)
-    wdgDisableAddonWDG();
-
   // reset the old mission data if necessary
   if (psCurrLevel != nullptr)
   {
@@ -662,7 +652,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
   {
     //#ifndef COVERMOUNT
 
-    ASSERT((psNewLevel->type == LDS_BETWEEN, "levLoadData: only BETWEEN missions do not need a .gam file"));
+    ASSERT_TEXT(psNewLevel->type == LDS_BETWEEN, "levLoadData: only BETWEEN missions do not need a .gam file");
     //#endif
     DBP0(("levLoadData: no .gam file for level: BETWEEN mission\n"));
     if (pSaveName != nullptr)
@@ -850,7 +840,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
               return FALSE;
             break;
 #endif
-          default: ASSERT((psNewLevel->type >= MULTI_TYPE_START, "levLoadData: Unexpected mission type"));
+          default: ASSERT_TEXT(psNewLevel->type >= MULTI_TYPE_START, "levLoadData: Unexpected mission type");
             DBPRINTF(("MULTIPLAYER\n"));
           //if (!startMission(MISSION_CAMPSTART, psNewLevel->apDataFiles[i]))
             if (!startMission(LDS_CAMSTART, psNewLevel->apDataFiles[i]))
@@ -893,7 +883,6 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
     DBP0(("levLoadData: setting mission heap\n"));
     BLOCK_RESET(psMissionHeap);
     memSetBlockHeap(psMissionHeap);
-    psCurrHeap = psMissionHeap;
   }
 
   //if (pSaveName != NULL && saveType == GTYPE_SAVE_MIDMISSION)

@@ -18,16 +18,14 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
 {
   if (psInit->style & ~(WBUT_PLAIN | WIDG_HIDDEN | WFORM_NOCLICKMOVE | WBUT_NOPRIMARY | WBUT_SECONDARY | WBUT_TXTCENTRE))
   {
-    ASSERT((FALSE, "Unknown button style"));
-    return FALSE;
+    Fatal("Unknown button style");
   }
 
   /* Allocate the required memory */
 	*ppsWidget = (W_BUTTON *)MALLOC(sizeof(W_BUTTON));
 	if (*ppsWidget == NULL)
   {
-    ASSERT((FALSE, "buttonCreate: Out of memory"));
-    return FALSE;
+    Fatal("buttonCreate: Out of memory");
   }
   /* Allocate memory for the text and copy it if necessary */
   if (psInit->pText)
@@ -115,7 +113,7 @@ void buttonClearFlash(W_BUTTON* psButton)
 /* Set a button's state */
 void buttonSetState(W_BUTTON* psButton, UDWORD state)
 {
-  ASSERT((!((state & WBUT_LOCK) && (state & WBUT_CLICKLOCK)), "widgSetButtonState: Cannot have WBUT_LOCK and WBUT_CLICKLOCK"));
+  ASSERT_TEXT(!((state & WBUT_LOCK) && (state & WBUT_CLICKLOCK)), "widgSetButtonState: Cannot have WBUT_LOCK and WBUT_CLICKLOCK");
 
   if (state & WBUT_DISABLE)
     psButton->state |= WBUTS_GREY;
@@ -205,8 +203,7 @@ void buttonDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
 {
   SDWORD fx, fy, fw;
 
-  ASSERT((PTRVALID(psWidget, sizeof(W_BUTTON)), "buttonDisplay: Invalid widget pointer"));
-
+  
   auto psButton = (W_BUTTON*)psWidget;
 
   SDWORD x0 = psButton->x + xOffset;

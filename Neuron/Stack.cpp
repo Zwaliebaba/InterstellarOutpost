@@ -94,7 +94,7 @@ BOOL stackPop(INTERP_VAL* psVal)
 {
   if ((psCurrChunk->psPrev == nullptr) && (currEntry == 0))
   {
-    ASSERT((FALSE, "stackPop: stack empty"));
+    Fatal("stackPop: stack empty");
     return FALSE;
   }
 
@@ -121,7 +121,7 @@ BOOL stackPopType(INTERP_VAL* psVal)
 
   if ((psCurrChunk->psPrev == nullptr) && (currEntry == 0))
   {
-    ASSERT((FALSE, "stackPopType: stack empty"));
+    Fatal("stackPopType: stack empty");
     return FALSE;
   }
 
@@ -138,8 +138,7 @@ BOOL stackPopType(INTERP_VAL* psVal)
   psTop = psCurrChunk->aVals + currEntry;
   if (!interpCheckEquiv(psVal->type, psTop->type))
   {
-    ASSERT((FALSE, "stackPopType: type mismatch"));
-    return FALSE;
+    Fatal("stackPopType: type mismatch");
   }
 
   /* copy the value off the stack */
@@ -190,7 +189,7 @@ BOOL stackPopParams(SDWORD numParams, ...)
   }
   if (!psCurr)
   {
-    ASSERT((FALSE, "stackPopParams: not enough parameters on stack"));
+    Fatal("stackPopParams: not enough parameters on stack");
     return FALSE;
   }
 
@@ -204,7 +203,7 @@ BOOL stackPopParams(SDWORD numParams, ...)
     psVal = psCurr->aVals + index;
     if (!interpCheckEquiv(type, psVal->type))
     {
-      ASSERT((FALSE, "stackPopParams: type mismatch"));
+      Fatal("stackPopParams: type mismatch");
       va_end(args);
       return FALSE;
     }
@@ -269,7 +268,7 @@ BOOL stackPeek(INTERP_VAL* psVal, UDWORD index)
   }
 
   /* If we got here the index is off the bottom of the stack */
-  ASSERT((FALSE, "stackPeek: index too large"));
+  Fatal("stackPeek: index too large");
   return FALSE;
 }
 
@@ -296,7 +295,7 @@ BOOL stackBinaryOp(OPCODE opcode)
   // Get the parameters
   if (psCurrChunk->psPrev == nullptr && currEntry < 2)
   {
-    ASSERT((FALSE, "stackBinaryOp: not enough entries on stack"));
+    Fatal("stackBinaryOp: not enough entries on stack");
     return FALSE;
   }
 
@@ -325,7 +324,7 @@ BOOL stackBinaryOp(OPCODE opcode)
 
   if (!interpCheckEquiv(psV1->type, psV2->type))
   {
-    ASSERT((FALSE, "stackBinaryOp: type mismatch"));
+    Fatal("stackBinaryOp: type mismatch");
     return FALSE;
   }
 
@@ -374,7 +373,7 @@ BOOL stackBinaryOp(OPCODE opcode)
       psV1->type = VAL_BOOL;
       psV1->v.bval = psV1->v.ival < psV2->v.ival;
       break;
-    default: ASSERT((FALSE, "stackBinaryOp: unknown opcode"));
+    default: Fatal("stackBinaryOp: unknown opcode");
       return FALSE;
       break;
   }
@@ -393,7 +392,7 @@ BOOL stackUnaryOp(OPCODE opcode)
   // Get the value
   if (psCurrChunk->psPrev == nullptr && currEntry == 0)
   {
-    ASSERT((FALSE, "stackUnaryOp: not enough entries on stack"));
+    Fatal("stackUnaryOp: not enough entries on stack");
     return FALSE;
   }
 
@@ -415,7 +414,7 @@ BOOL stackUnaryOp(OPCODE opcode)
         case VAL_INT:
           psVal->v.ival = - psVal->v.ival;
           break;
-        default: ASSERT((FALSE, "stackUnaryOp: invalid type for negation"));
+        default: Fatal("stackUnaryOp: invalid type for negation");
           break;
       }
       break;
@@ -425,11 +424,11 @@ BOOL stackUnaryOp(OPCODE opcode)
         case VAL_BOOL:
           psVal->v.bval = !psVal->v.bval;
           break;
-        default: ASSERT((FALSE, "stackUnaryOp: invalid type for NOT"));
+        default: Fatal("stackUnaryOp: invalid type for NOT");
           break;
       }
       break;
-    default: ASSERT((FALSE, "stackUnaryOp: unknown opcode"));
+    default: Fatal("stackUnaryOp: unknown opcode");
       break;
   }
 
@@ -481,7 +480,7 @@ void stackShutDown(void)
 /* Reset the stack to an empty state */
 void stackReset(void)
 {
-  ASSERT(( ((psCurrChunk == psStackBase) && (currEntry == 0)), "stackReset: stack is not empty"));
+  ASSERT_TEXT( ((psCurrChunk == psStackBase) && (currEntry == 0)), "stackReset: stack is not empty");
 
   psCurrChunk = psStackBase;
   currEntry = 0;
@@ -497,7 +496,7 @@ void stackReset(void)
 
 	if (psCurrChunk->psPrev == NULL && currEntry == 0)
 	{
-		ASSERT((FALSE, "stackGetTop: not enough entries on stack"));
+		Fatal("stackGetTop: not enough entries on stack"));
 		return FALSE;
 	}
 
@@ -527,7 +526,7 @@ void stackReset(void)
 
 	if (psCurrChunk->psPrev == NULL && currEntry == 0)
 	{
-		ASSERT((FALSE, "stackSetTop: not enough entries on stack"));
+		Fatal("stackSetTop: not enough entries on stack"));
 		return FALSE;
 	}
 
@@ -559,7 +558,7 @@ void stackReset(void)
 
 	if (psCurrChunk->psPrev == NULL && currEntry < 2)
 	{
-		ASSERT((FALSE, "stackGetSecond: not enough entries on stack"));
+		Fatal("stackGetSecond: not enough entries on stack"));
 		return FALSE;
 	}
 
@@ -588,7 +587,7 @@ void stackReset(void)
 
 	if (psCurrChunk->psPrev == NULL && currEntry < 2)
 	{
-		ASSERT((FALSE, "stackGetSecond: not enough entries on stack"));
+		Fatal("stackGetSecond: not enough entries on stack"));
 		return FALSE;
 	}
 
@@ -625,7 +624,7 @@ void stackReset(void)
 
 	if (psCurrChunk->psPrev == NULL && currEntry < 2)
 	{
-		ASSERT((FALSE, "stackGetSecond: not enough entries on stack"));
+		Fatal("stackGetSecond: not enough entries on stack"));
 		return FALSE;
 	}
 

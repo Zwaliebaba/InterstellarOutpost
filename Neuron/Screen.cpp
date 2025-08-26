@@ -218,8 +218,8 @@ static BOOL getWindowsPixelFormat(void)
 {
   DDSURFACEDESC2 ddsd;		// Direct Draw surface description
 
-  ASSERT((psDD != NULL, "getWindowsPixelFormat: NULL Direct Draw object"));
-  ASSERT(((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "getWindowsPixelFormat: DD objects have not been released"));
+  ASSERT_TEXT(psDD != NULL, "getWindowsPixelFormat: NULL Direct Draw object");
+  ASSERT_TEXT((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "getWindowsPixelFormat: DD objects have not been released");
 
   /* Set the cooperative level - windowed */
   HRESULT ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_NORMAL);
@@ -342,8 +342,8 @@ static BOOL createDDWindowed(void)
   DDSURFACEDESC2 ddsd;		// Direct Draw surface description
   RECT sWinSize;
 
-  ASSERT((psDD != NULL, "createDDWindowed: NULL Direct Draw object"));
-  ASSERT(((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDWindowed: DD objects have not been released"));
+  ASSERT_TEXT(psDD != NULL, "createDDWindowed: NULL Direct Draw object");
+  ASSERT_TEXT((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDWindowed: DD objects have not been released");
 
   /* Set the cooperative level - windowed */
   ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_NORMAL);
@@ -539,8 +539,8 @@ static BOOL createDDFullScreen(void)
 	DDSCAPS				ddscaps;
 #endif
 
-  ASSERT((psDD != NULL, "createDDFullScreen: No Direct Draw Object"));
-  ASSERT(((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDFullScreen: DD objects have not been released"));
+  ASSERT_TEXT(psDD != NULL, "createDDFullScreen: No Direct Draw Object");
+  ASSERT_TEXT((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDFullScreen: DD objects have not been released");
 
   /* Make the app window completely undecorated so GDI is
    * effectively shut out.
@@ -691,8 +691,8 @@ static BOOL releaseDDFullScreen(void)
   if (psDD == nullptr)
     return TRUE;
 
-  ASSERT((screenMode == SCREEN_FULLSCREEN, "releaseDDFullScreen: Attempt to release when not in full screen mode"));
-  ASSERT((psClipper == NULL, "releaseDDFullScreen: Clipper object not released"));
+  ASSERT_TEXT(screenMode == SCREEN_FULLSCREEN, "releaseDDFullScreen: Attempt to release when not in full screen mode");
+  ASSERT_TEXT(psClipper == NULL, "releaseDDFullScreen: Clipper object not released");
 
   /* Clear up exclusive mode */
   screenFlipToGDI();
@@ -862,8 +862,8 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   else
   {
     screenMode = SCREEN_FULLSCREEN;
-    ASSERT((psDD != NULL, "createDDFullScreen: No Direct Draw Object"));
-    ASSERT(((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDFullScreen: DD objects have not been released"));
+    ASSERT_TEXT(psDD != NULL, "createDDFullScreen: No Direct Draw Object");
+    ASSERT_TEXT((psFront == NULL) && (psBack == NULL) && (psClipper == NULL), "createDDFullScreen: DD objects have not been released");
 
     /* Make the app window completely undecorated so GDI is
      * effectively shut out.
@@ -1658,7 +1658,7 @@ void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psEntries)
   /*	LPDIRECTDRAWPALETTE		psTmpPal;
 	PALETTEENTRY			aTmpEntries[PAL_MAX];*/
 
-  ASSERT(((first+count-1 < PAL_MAX), "screenSetPalette: invalid entry range"));
+  ASSERT_TEXT((first+count-1 < PAL_MAX), "screenSetPalette: invalid entry range");
 
   if (count == 0)
     return;
@@ -1719,7 +1719,7 @@ void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psEntries)
 /* Return the best colour match when in a palettised mode */
 UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue)
 {
-  ASSERT((sBackBufferPixelFormat.dwRGBBitCount == 8, "screenSetPalette: not in a palettised mode"));
+  ASSERT_TEXT(sBackBufferPixelFormat.dwRGBBitCount == 8, "screenSetPalette: not in a palettised mode");
 
   UDWORD minDist = 0xff * 0xff * 0xff;
   UBYTE colour = 0;
@@ -1778,7 +1778,7 @@ void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue)
       textColour |= (green >> gPalShift) << gShift;
       textColour |= (blue >> bPalShift) << bShift;
       break;
-    default: ASSERT((FALSE,"Unknown display pixel format"));
+    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
       break;
   }
 }
@@ -1826,7 +1826,7 @@ void screenTextOut(UDWORD x, UDWORD y, const STRING* pFormat, ...)
   ddrval = psBack->Lock(nullptr, &sDDSD, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE,"screenTextOut: Couldn't lock back buffer"));
+    ASSERT_TEXT(FALSE,"screenTextOut: Couldn't lock back buffer");
     return;
   }
 
@@ -1870,17 +1870,17 @@ void screenTextOut(UDWORD x, UDWORD y, const STRING* pFormat, ...)
             p16Dest += FONT_WIDTH;
       }
       break;
-    case 24: ASSERT((FALSE,"24 bit text output not implemented"));
+    case 24: ASSERT_TEXT(FALSE,"24 bit text output not implemented");
       break;
-    case 32: ASSERT((FALSE,"32 bit text output not implemented"));
+    case 32: ASSERT_TEXT(FALSE,"32 bit text output not implemented");
       break;
-    default: ASSERT((FALSE,"Unknown display pixel format"));
+    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
       break;
   }
 
   ddrval = psBack->Unlock(nullptr);
   if (ddrval != DD_OK)
-    ASSERT((FALSE,"screenTextOut: Couldn;t unlock back buffer"));
+    ASSERT_TEXT(FALSE,"screenTextOut: Couldn;t unlock back buffer");
 }
 
 /* Blit the source rectangle of the surface
@@ -1922,8 +1922,8 @@ void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
     /* clip bottom */
     height = static_cast<SDWORD>(screenHeight) - destY;
 
-  ASSERT(( (destX >= 0) && (destX+width <= static_cast<SDWORD>(screenWidth)) && (destY >= 0) && (destY+height <= static_cast<SDWORD>(screenHeight)),
-           "screenBlit: Clipping failed"));
+  ASSERT_TEXT( (destX >= 0) && (destX+width <= static_cast<SDWORD>(screenWidth)) && (destY >= 0) && (destY+height <= static_cast<SDWORD>(screenHeight)),
+           "screenBlit: Clipping failed");
 
   /* now do the blit */
   (void)SetRect(&sSrcRect, srcX, srcY, srcX + width, srcY + height);
@@ -1936,7 +1936,7 @@ void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
                                //						DDBLT_WAIT,
                                DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
   if (ddrval != DD_OK)
-    ASSERT((FALSE,"Blit failed:\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"Blit failed:\n%s", DDErrorToString(ddrval));
 }
 
 /*
@@ -1984,8 +1984,8 @@ void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHe
     destHeight -= lowShrink + highShrink;
   }
 
-  ASSERT(((destX >= 0) && (destX + destWidth < static_cast<SDWORD>(screenWidth)) && (destY >= 0) && (destY + destHeight < static_cast<SDWORD>(
-           screenHeight)), "screenScaleBlit: Clip failed"));
+  ASSERT_TEXT((destX >= 0) && (destX + destWidth < static_cast<SDWORD>(screenWidth)) && (destY >= 0) && (destY + destHeight < static_cast<SDWORD>(
+           screenHeight)), "screenScaleBlit: Clip failed");
 
   /* now do the blit */
   (void)SetRect(&sSrcRect, srcX, srcY, srcX + srcWidth, srcY + srcHeight);
@@ -1996,7 +1996,7 @@ void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHe
   sBltFX.ddckSrcColorkey.dwColorSpaceHighValue = 0;
   HRESULT ddrval = psBack->Blt(&sDestRect, psSurf, &sSrcRect, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
   if (ddrval != DD_OK)
-    ASSERT((FALSE,"scaleBlit failed\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"scaleBlit failed\n%s", DDErrorToString(ddrval));
 }
 
 /* Blit a tile (rectangle) from the surface
@@ -2021,7 +2021,7 @@ void screenBlitTile(SDWORD destX, SDWORD destY,	// The location on screen
   UDWORD srcX = (tile % tilesPerLine) * width;
   UDWORD srcY = (tile / tilesPerLine) * height;
 
-  ASSERT((((srcX + width) <= ddsd.dwWidth) && ((srcY + height) <= ddsd.dwHeight), "screenBlitTile: Tile off source surface"));
+  ASSERT_TEXT(((srcX + width) <= ddsd.dwWidth) && ((srcY + height) <= ddsd.dwHeight), "screenBlitTile: Tile off source surface");
 
   /* blit the tile */
   screenBlit(destX, destY, psSurf, srcX, srcY, width, height);
@@ -2072,7 +2072,7 @@ UDWORD screenGetCacheColour(UBYTE red, UBYTE green, UBYTE blue)
       colour |= (green >> gPalShift) << gShift;
       colour |= (blue >> bPalShift) << bShift;
       break;
-    default: ASSERT((FALSE,"Unknown display pixel format"));
+    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
       break;
   }
 
@@ -2144,7 +2144,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   /* Loop until the line is accepted. return if the line is rejected */
   do
   {
-    ASSERT((loops++ < 20, "screenDrawLine: clipping loop reached 20 iterations\n" "                 - possible infinite loop ?"));
+    ASSERT_TEXT(loops++ < 20, "screenDrawLine: clipping loop reached 20 iterations\n" "                 - possible infinite loop ?");
     if ((code0 == 0) && (code1 == 0))
       /* trivial acceptance */
       clipped = TRUE;
@@ -2196,8 +2196,8 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   }
   while (!clipped);
 
-  ASSERT(((x0 >= 0) && (x0 < static_cast<SDWORD>(screenWidth)) && (x1 >= 0) && (x1 < static_cast<SDWORD>(screenWidth)) && (y0 >= 0) && (y0 <
-           static_cast<SDWORD>(screenHeight)) && (y1 >= 0) && (y1 < static_cast<SDWORD>(screenHeight)), "screenDrawLine: Failed to clip to screen"));
+  ASSERT_TEXT((x0 >= 0) && (x0 < static_cast<SDWORD>(screenWidth)) && (x1 >= 0) && (x1 < static_cast<SDWORD>(screenWidth)) && (y0 >= 0) && (y0 <
+           static_cast<SDWORD>(screenHeight)) && (y1 >= 0) && (y1 < static_cast<SDWORD>(screenHeight)), "screenDrawLine: Failed to clip to screen");
 
   /* Lock the texture surface to draw the line */
   memset(&ddsd, 0, sizeof(DDSURFACEDESC2));
@@ -2205,7 +2205,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   ddrval = psBack->Lock(nullptr, &ddsd, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE,"Lock failed for line draw:\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"Lock failed for line draw:\n%s", DDErrorToString(ddrval));
     return;
   }
 
@@ -2327,17 +2327,17 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
         }
       }
       break;
-    case 24: ASSERT((FALSE,"24 bit line drawing not implemented"));
+    case 24: ASSERT_TEXT(FALSE,"24 bit line drawing not implemented");
       break;
-    case 32: ASSERT((FALSE,"32 bit line drawing not implemented"));
+    case 32: ASSERT_TEXT(FALSE,"32 bit line drawing not implemented");
       break;
-    default: ASSERT((FALSE,"Unknown display pixel format"));
+    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
       break;
   }
 
   ddrval = psBack->Unlock(nullptr);
   if (ddrval != DD_OK)
-    ASSERT((FALSE,"Unlock failed for line draw:\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"Unlock failed for line draw:\n%s", DDErrorToString(ddrval));
 }
 
 /* Draw a rectangle (unfilled) */
@@ -2398,7 +2398,7 @@ void screenFillRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   (void)SetRect(&sDestRect, x0, y0, x1 + 1, y1 + 1);
   HRESULT ddrval = psBack->Blt(&sDestRect, nullptr, nullptr, DDBLT_COLORFILL | DDBLT_WAIT, &sDDBlitFX);
   if (ddrval != DD_OK)
-    ASSERT((FALSE,"Fill rect failed:\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"Fill rect failed:\n%s", DDErrorToString(ddrval));
 }
 
 /* Draw a circle/ellipse */
@@ -2416,7 +2416,7 @@ void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   /* Were we successfull? */
   if (ddrval != DD_OK)
   /* If not, then report the error */
-    ASSERT((FALSE,"Elipse draw failed - couldn't get device context:\n%s", DDErrorToString(ddrval)));
+    ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't get device context:\n%s", DDErrorToString(ddrval));
 
   /* Otherwise draw the ellipse */
   else
@@ -2431,7 +2431,7 @@ void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
     /* Everything fine? */
     if (ddrval != DD_OK)
       /* No -report the error */
-      ASSERT((FALSE,"Elipse draw failed - couldn't release context:\n%s", DDErrorToString(ddrval)));
+      ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't release context:\n%s", DDErrorToString(ddrval));
 
     DeleteObject(hpen);
   }

@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "Objects.h"
-
 #include "ScriptObj.h"
 #include "Audio.h"
 #include "Cluster.h"
@@ -11,9 +10,7 @@
 #include "ResearchDef.h"
 #include "Script.h"
 #include "ScriptTabs.h"
-#ifdef WIN32
 #include "Multiplay.h"
-#endif
 #include "Levels.h"
 #include "Research.h"
 #include "ScriptVals.h"
@@ -23,9 +20,9 @@
 BOOL scrBaseObjGet(UDWORD index)
 {
   //	INTERP_VAL		sVal;
-  INTERP_TYPE type;
+  INTERP_TYPE type = {};
   BASE_OBJECT* psObj;
-  SDWORD val;
+  SDWORD val = 0;
   DROID* psDroid;
   STRUCTURE* psStruct;
   FEATURE* psFeature;
@@ -36,13 +33,13 @@ BOOL scrBaseObjGet(UDWORD index)
   // Check this is a valid pointer
   if (psObj == nullptr)
   {
-    ASSERT((FALSE, "scrBaseObjGet: was passed an invalid pointer"));
+    Fatal("scrBaseObjGet: was passed an invalid pointer");
     return FALSE;
   }
   // Check this is a valid pointer
   if (psObj->type != OBJ_DROID && psObj->type != OBJ_STRUCTURE && psObj->type != OBJ_FEATURE)
   {
-    ASSERT((FALSE, "scrBaseObjGet: invalid object"));
+    Fatal("scrBaseObjGet: invalid object");
     return FALSE;
   }
 
@@ -76,19 +73,18 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_ORDER:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: order only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
         return FALSE;
       }
       type = VAL_INT;
       val = ((DROID*)psObj)->order;
-      if ((val == DORDER_GUARD) && (((DROID*)psObj)->psTarget == nullptr))
+      if (val == DORDER_GUARD && ((DROID*)psObj)->psTarget == nullptr)
         val = DORDER_NONE;
       break;
     case OBJID_ORDERX:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: order only valid for a droid"));
-        return FALSE;
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
       }
       type = VAL_INT;
       val = static_cast<SDWORD>(((DROID*)psObj)->orderX);
@@ -96,7 +92,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_ORDERY:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: order only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: order only valid for a droid");
         return FALSE;
       }
       type = VAL_INT;
@@ -105,7 +101,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_DROIDTYPE:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: droidType only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: droidType only valid for a droid");
         return FALSE;
       }
       type = VAL_INT;
@@ -114,7 +110,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_CLUSTERID:
       if (psObj->type == OBJ_FEATURE)
       {
-        ASSERT((FALSE,"scrBaseObjGet: clusterID not valid for features"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: clusterID not valid for features");
         return FALSE;
       }
       type = VAL_INT;
@@ -147,7 +143,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_BODY:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: body only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: body only valid for a droid");
         return FALSE;
       }
       type = static_cast<INTERP_TYPE>(ST_BODY);
@@ -156,7 +152,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_PROPULSION:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: propulsion only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: propulsion only valid for a droid");
         return FALSE;
       }
       type = static_cast<INTERP_TYPE>(ST_PROPULSION);
@@ -165,7 +161,7 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_WEAPON:
       if (psObj->type != OBJ_DROID)
       {
-        ASSERT((FALSE,"scrBaseObjGet: weapon only valid for a droid"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: weapon only valid for a droid");
         return FALSE;
       }
       type = static_cast<INTERP_TYPE>(ST_WEAPON);
@@ -178,13 +174,13 @@ BOOL scrBaseObjGet(UDWORD index)
     case OBJID_STRUCTSTAT:
       if (psObj->type != OBJ_STRUCTURE)
       {
-        ASSERT((FALSE,"scrBaseObjGet: stat only valid for a structure"));
+        ASSERT_TEXT(FALSE,"scrBaseObjGet: stat only valid for a structure");
         return FALSE;
       }
       type = static_cast<INTERP_TYPE>(ST_STRUCTURESTAT);
       val = ((STRUCTURE*)psObj)->pStructureType - asStructureStats;
       break;
-    default: ASSERT((FALSE, "scrBaseObjGet: unknown variable index"));
+    default: Fatal("scrBaseObjGet: unknown variable index");
       return FALSE;
       break;
   }
@@ -270,7 +266,6 @@ BOOL scrGroupObjGet(UDWORD index)
   INTERP_TYPE type;
   DROID_GROUP* psGroup;
   SDWORD val;
-  DROID* psCurr;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
     return FALSE;
@@ -283,12 +278,12 @@ BOOL scrGroupObjGet(UDWORD index)
     lgMembers = 0;
     lgHealth = 0;
     lgX = lgY = 0;
-    for (psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
+    for (DROID* psCurr = psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
     {
       lgMembers += 1;
       lgX += static_cast<SDWORD>(psCurr->x);
       lgY += static_cast<SDWORD>(psCurr->y);
-      lgHealth += static_cast<SDWORD>((100 * psCurr->body) / psCurr->originalBody);
+      lgHealth += static_cast<SDWORD>(100 * psCurr->body / psCurr->originalBody);
     }
     if (lgMembers > 0)
     {
@@ -317,9 +312,7 @@ BOOL scrGroupObjGet(UDWORD index)
       type = VAL_INT;
       val = lgHealth;
       break;
-    default: ASSERT((FALSE, "scrGroupObjGet: unknown variable index"));
-      return FALSE;
-      break;
+    default: Fatal("scrGroupObjGet: unknown variable index");
   }
 
   // Return the value
@@ -329,13 +322,12 @@ BOOL scrGroupObjGet(UDWORD index)
   return TRUE;
 }
 
-#ifdef WIN32
 // get the name from a stat pointer
 STRING* scrGetStatName(INTERP_TYPE type, UDWORD data)
 {
   STRING* pName = nullptr;
 
-  switch (type)
+  switch ((SCR_USER_TYPES)type)
   {
     case ST_STRUCTURESTAT:
       if (data < numStructureStats)
@@ -395,12 +387,9 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
   VIEWDATA* psIntMessage;
   STRING* pName;
   RESEARCH* psResearch;
-  UBYTE* pPos;
-  DROID* psCDroid;
   SDWORD members;
-  DROID_GROUP* psGroup;
   BASE_OBJECT* psObj;
-  switch (type)
+  switch ((SCR_USER_TYPES)type)
   {
     case ST_INTMESSAGE:
       // save the name
@@ -426,13 +415,13 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
       if (pBuffer)
       {
         if (data == 0)
-          *((UDWORD*)pBuffer) = UDWORD_MAX;
+          *(UDWORD*)pBuffer = UDWORD_MAX;
         else
         {
-          *((UDWORD*)pBuffer) = ((BASE_OBJECT*)data)->id;
+          *(UDWORD*)pBuffer = ((BASE_OBJECT*)data)->id;
 #ifdef _DEBUG
           psObj = getBaseObjFromId(((BASE_OBJECT*)data)->id);
-          ASSERT((psObj == (BASE_OBJECT *)data,"scrValDefSave failed to find object, continue"));
+          ASSERT_TEXT(psObj == (BASE_OBJECT *)data,"scrValDefSave failed to find object, continue");
 #endif
         }
       }
@@ -464,9 +453,9 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
       if (pBuffer)
       {
         if (data == 0)
-          *((UDWORD*)pBuffer) = UDWORD_MAX;
+          *(UDWORD*)pBuffer = UDWORD_MAX;
         else
-          *((UDWORD*)pBuffer) = ((DROID_TEMPLATE*)data)->multiPlayerID;
+          *(UDWORD*)pBuffer = ((DROID_TEMPLATE*)data)->multiPlayerID;
       }
       *pSize = sizeof(UDWORD);
       break;
@@ -474,9 +463,9 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
       if (pBuffer)
       {
         if (data == 0)
-          *((UDWORD*)pBuffer) = UDWORD_MAX;
+          *(UDWORD*)pBuffer = UDWORD_MAX;
         else
-          *((UDWORD*)pBuffer) = strresGetIDfromString(psStringRes, (STRING*)data);
+          *(UDWORD*)pBuffer = strresGetIDfromString(psStringRes, (STRING*)data);
       }
       *pSize = sizeof(UDWORD);
       break;
@@ -516,52 +505,41 @@ BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE* pBuffer, UDWORD* pSize)
         members = 0;
       if (pBuffer != nullptr)
       {
-        pPos = pBuffer;
-        psGroup = (DROID_GROUP*)data;
+        UBYTE* pPos = pBuffer;
+        DROID_GROUP* psGroup = (DROID_GROUP*)data;
 
         // store the run data
-        *((SDWORD*)pPos) = psGroup->sRunData.sPos.x;
+        *(SDWORD*)pPos = psGroup->sRunData.sPos.x;
         pPos += sizeof(SDWORD);
-        *((SDWORD*)pPos) = psGroup->sRunData.sPos.y;
+        *(SDWORD*)pPos = psGroup->sRunData.sPos.y;
         pPos += sizeof(SDWORD);
-        *((SDWORD*)pPos) = psGroup->sRunData.forceLevel;
+        *(SDWORD*)pPos = psGroup->sRunData.forceLevel;
         pPos += sizeof(SDWORD);
-        *((SDWORD*)pPos) = psGroup->sRunData.leadership;
+        *(SDWORD*)pPos = psGroup->sRunData.leadership;
         pPos += sizeof(SDWORD);
-        *((SDWORD*)pPos) = psGroup->sRunData.healthLevel;
+        *(SDWORD*)pPos = psGroup->sRunData.healthLevel;
         pPos += sizeof(SDWORD);
 
         // now store the droids
-        for (psCDroid = ((DROID_GROUP*)data)->psList; psCDroid; psCDroid = psCDroid->psGrpNext)
+        for (DROID* psCDroid = ((DROID_GROUP*)data)->psList; psCDroid; psCDroid = psCDroid->psGrpNext)
         {
           checkValidId(psCDroid->id);
-          *((UDWORD*)pPos) = psCDroid->id;
+          *(UDWORD*)pPos = psCDroid->id;
           pPos += sizeof(UDWORD);
         }
       }
       *pSize = sizeof(UDWORD) * members + sizeof(SDWORD) * 5;
       break;
     case ST_SOUND:
-      /*		pName = sound_GetTrackName((SDWORD)data);
-          if (pName == NULL)
-          {
-            DBERROR(("scrValDefSave: couldn't get sound track name"));
-            return FALSE;
-          }
-          if (pBuffer)
-          {
-            strcpy((char *)pBuffer, pName);
-          }
-          *pSize = strlen((char *)pName) + 1;*/
       if (pBuffer)
-        *((UDWORD*)pBuffer) = sound_GetTrackHashName(static_cast<SDWORD>(data));
+        *(UDWORD*)pBuffer = sound_GetTrackHashName(static_cast<SDWORD>(data));
       *pSize = sizeof(UDWORD);
       break;
     case ST_STRUCTUREID:
-    case ST_DROIDID: default: ASSERT(( (type == ST_STRUCTUREID) || (type == ST_DROIDID), "scrValDefSave: unknown script variable type for save"));
+    case ST_DROIDID: default: ASSERT_TEXT( type == ST_STRUCTUREID || type == ST_DROIDID, "scrValDefSave: unknown script variable type for save");
     // just save the variable contents directly
       if (pBuffer)
-        *((UDWORD*)pBuffer) = data;
+        *(UDWORD*)pBuffer = data;
       *pSize = sizeof(UDWORD);
       break;
   }
@@ -578,10 +556,10 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
   LEVEL_DATASET* psLevel;
   DROID_GROUP* psGroup;
 
-  switch (type)
+  switch ((SCR_USER_TYPES)type)
   {
     case ST_INTMESSAGE:
-      if ((size == 1) && (*pBuffer == 0))
+      if (size == 1 && *pBuffer == 0)
         *pData = 0;
       else
       {
@@ -594,13 +572,13 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
     case ST_DROID:
     case ST_STRUCTURE:
     case ST_FEATURE:
-      id = *((UDWORD*)pBuffer);
+      id = *(UDWORD*)pBuffer;
       if (id == UDWORD_MAX)
         *pData = 0;
       else
       {
-        if (!scrvGetBaseObj(*((UDWORD*)pBuffer), (BASE_OBJECT**)pData))
-          DBERROR(("scrValDefLoad: couldn't find object id %d", *((UDWORD*)pBuffer)));
+        if (!scrvGetBaseObj(*(UDWORD*)pBuffer, (BASE_OBJECT**)pData))
+          DBERROR(("scrValDefLoad: couldn't find object id %d", *(UDWORD*)pBuffer));
       }
       break;
     case ST_BASESTATS:
@@ -610,8 +588,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getStructStatFromName((char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find structure stat %s", pBuffer));
-        index = 0;
+        DBERROR(("scrValDefLoad: couldn't find structure stat {}", (char*)pBuffer));
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -619,8 +596,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getFeatureStatFromName((char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find feature stat %s", pBuffer));
-        index = 0;
+        DBERROR(("scrValDefLoad: couldn't find feature stat %s", (char*)pBuffer));
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -628,8 +604,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_BODY, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find body component %s", pBuffer));
-        index = 0;
+        DBERROR(("scrValDefLoad: couldn't find body component %s", (char*)pBuffer));
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -637,8 +612,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_PROPULSION, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find propulsion component %s", pBuffer));
-        index = 0;
+        DBERROR(("scrValDefLoad: couldn't find propulsion component %s", (char*)pBuffer));
       }
       *pData = static_cast<UDWORD>(index);
       break;
@@ -646,7 +620,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_ECM, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find ECM component %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find ECM component %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -655,7 +629,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_SENSOR, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find sensor component %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find sensor component %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -664,7 +638,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_CONSTRUCT, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find constructor component %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find constructor component %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -673,7 +647,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_WEAPON, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find weapon %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find weapon %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -682,7 +656,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_REPAIRUNIT, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find repair component %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find repair component %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
@@ -691,46 +665,46 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       index = getCompFromResName(COMP_BRAIN, (char*)pBuffer);
       if (index == -1)
       {
-        DBERROR(("scrValDefLoad: couldn't find repair brain %s", pBuffer));
+        DBERROR(("scrValDefLoad: couldn't find repair brain %s", (char*)pBuffer));
         index = 0;
       }
       *pData = static_cast<UDWORD>(index);
       break;
     case ST_TEMPLATE:
-      id = *((UDWORD*)pBuffer);
+      id = *(UDWORD*)pBuffer;
       if (id == UDWORD_MAX)
-        *((DROID_TEMPLATE**)pData) = nullptr;
+        *(DROID_TEMPLATE**)pData = nullptr;
       else
       {
-        *((DROID_TEMPLATE**)pData) = IdToTemplate(id, ANYPLAYER);
+        *(DROID_TEMPLATE**)pData = IdToTemplate(id, ANYPLAYER);
         if (*pData == 0)
-          DBERROR(("scrValDefLoad: couldn't find template id %d", *((UDWORD *)pBuffer)));
+          DBERROR(("scrValDefLoad: couldn't find template id %d", *(UDWORD *)pBuffer));
       }
       break;
     case ST_TEXTSTRING:
-      if (*((UDWORD*)pBuffer) == UDWORD_MAX)
+      if (*(UDWORD*)pBuffer == UDWORD_MAX)
         *pData = 0;
       else
-        *pData = (UDWORD)(strresGetString(psStringRes, *((UDWORD*)pBuffer)));
+        *pData = (UDWORD)strresGetString(psStringRes, *(UDWORD*)pBuffer);
       break;
     case ST_LEVEL:
-      if ((size == 1) && (*pBuffer == 0))
+      if (size == 1 && *pBuffer == 0)
         *pData = 0;
       else
       {
         if (!levFindDataSet((char*)pBuffer, &psLevel))
-          DBERROR(("scrValDefLoad: couldn't find level dataset %s", pBuffer));
-        *((STRING**)pData) = psLevel->pName;
+          DBERROR(("scrValDefLoad: couldn't find level dataset %s", (char*)pBuffer));
+        *(STRING**)pData = psLevel->pName;
       }
       break;
     case ST_RESEARCH:
-      if ((size == 1) && (*pBuffer == 0))
+      if (size == 1 && *pBuffer == 0)
         *pData = 0;
       else
       {
         *pData = (UDWORD)getResearch((char*)pBuffer, TRUE);
         if (*pData == 0)
-          DBERROR(("scrValDefLoad: couldn't find research %s", pBuffer));
+          DBERROR(("scrValDefLoad: couldn't find research %s", (char*)pBuffer));
       }
       break;
     case ST_GROUP:
@@ -741,7 +715,7 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
           DBERROR(("scrValDefLoad: out of memory"));
           break;
         }
-        grpJoin(*((DROID_GROUP**)pData), nullptr);
+        grpJoin(*(DROID_GROUP**)pData, nullptr);
       }
 
       if (version == 1)
@@ -755,14 +729,14 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
         pPos = pBuffer;
 
         // load the retreat data
-        psGroup = *((DROID_GROUP**)pData);
-        psGroup->sRunData.sPos.x = *((SDWORD*)pPos);
+        psGroup = *(DROID_GROUP**)pData;
+        psGroup->sRunData.sPos.x = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.sPos.y = *((SDWORD*)pPos);
+        psGroup->sRunData.sPos.y = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*((SDWORD*)pPos));
+        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.leadership = static_cast<UBYTE>(*((SDWORD*)pPos));
+        psGroup->sRunData.leadership = static_cast<UBYTE>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
       }
       else
@@ -771,26 +745,26 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
         pPos = pBuffer;
 
         // load the retreat data
-        psGroup = *((DROID_GROUP**)pData);
-        psGroup->sRunData.sPos.x = *((SDWORD*)pPos);
+        psGroup = *(DROID_GROUP**)pData;
+        psGroup->sRunData.sPos.x = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.sPos.y = *((SDWORD*)pPos);
+        psGroup->sRunData.sPos.y = *(SDWORD*)pPos;
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*((SDWORD*)pPos));
+        psGroup->sRunData.forceLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.leadership = static_cast<UBYTE>(*((SDWORD*)pPos));
+        psGroup->sRunData.leadership = static_cast<UBYTE>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
-        psGroup->sRunData.healthLevel = static_cast<UBYTE>(*((SDWORD*)pPos));
+        psGroup->sRunData.healthLevel = static_cast<UBYTE>(*(SDWORD*)pPos);
         pPos += sizeof(SDWORD);
       }
 
     // load the droids
       while (members > 0)
       {
-        if (!scrvGetBaseObj(*((UDWORD*)pPos), (BASE_OBJECT**)&psCDroid))
-          DBERROR(("scrValDefLoad: couldn't find object id %d", *((UDWORD*)pBuffer)));
+        if (!scrvGetBaseObj(*(UDWORD*)pPos, (BASE_OBJECT**)&psCDroid))
+          DBERROR(("scrValDefLoad: couldn't find object id %d", *(UDWORD*)pBuffer));
         else
-          grpJoin(*((DROID_GROUP**)pData), psCDroid);
+          grpJoin(*(DROID_GROUP**)pData, psCDroid);
 
         pPos += sizeof(UDWORD);
         members -= 1;
@@ -798,38 +772,27 @@ BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE* pBuffer, UDWORD size
       break;
     case ST_SOUND:
       // find audio id
-      index = audio_GetTrackIDFromHash(*((UDWORD*)pBuffer));
+      index = audio_GetTrackIDFromHash(*(UDWORD*)pBuffer);
       if (index == SAMPLE_NOT_FOUND)
       {
         // find empty id
         index = audio_GetAvailableID();
         if (index == SAMPLE_NOT_ALLOCATED)
         {
-          DBERROR(("Sound ID not available %s not found", pBuffer));
+          DBERROR(("Sound ID not available %s not found", (char*)pBuffer));
           break;
         }
         // set track vals
-        audio_SetTrackValsHashName(*((UDWORD*)pBuffer), FALSE, index, 100, 1, 1800, 0);
+        audio_SetTrackValsHashName(*(UDWORD*)pBuffer, FALSE, index, 100, 1, 1800, 0);
       }
       *pData = static_cast<UDWORD>(index);
       break;
     case ST_STRUCTUREID:
     case ST_DROIDID: default:
       // just set the contents directly
-      *pData = *((UDWORD*)pBuffer);
+      *pData = *(UDWORD*)pBuffer;
       break;
   }
 
   return TRUE;
 }
-
-#else
-BOOL scrValDefSave(INTERP_TYPE type, UDWORD data, UBYTE *pBuffer, UDWORD *pSize)
-{
-	DBERROR(("scrValDefSave: not implemented for PSX"));
-}
-BOOL scrValDefLoad(SDWORD version, INTERP_TYPE type, UBYTE *pBuffer, UDWORD size, UDWORD *pData)
-{
-	DBERROR(("scrValDefLoad: not implemented for PSX"));
-}
-#endif

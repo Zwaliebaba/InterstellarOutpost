@@ -48,7 +48,6 @@
 #include "Visibility.h"
 #include "WarCAM.h"
 #include "Widget.h"
-#include "WidgInt.h"
 #include "Wrappers.h"
 
 extern CURSORSNAP InterfaceSnap;
@@ -63,9 +62,6 @@ extern CURSORSNAP InterfaceSnap;
 /*mission timer position*/
 
 #define		TIMER_X					(568 + E_W)
-//#define		TIMER_Y					22
-//#define		TIMER_WIDTH				38
-//#define		TIMER_HEIGHT			20
 #define		TIMER_LABELX			15
 #define		TIMER_LABELY			0
 /*Transporter Timer form position */
@@ -1126,7 +1122,7 @@ void saveMissionLimboData(void)
   pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
   if (pickRes == NO_FREE_TILE )
   {
-    ASSERT((FALSE, "saveMissionLimboData: Unable to find a free location"));
+    Fatal("saveMissionLimboData: Unable to find a free location"));
   }
   psDroid->x = (UWORD)(droidX << TILE_SHIFT);
   psDroid->y = (UWORD)(droidY << TILE_SHIFT);
@@ -1191,7 +1187,7 @@ void placeLimboDroids(void)
       droidY = getLandingY(LIMBO_LANDING) >> TILE_SHIFT;
       pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
       if (pickRes == NO_FREE_TILE)
-        ASSERT((FALSE, "placeLimboUnits: Unable to find a free location"));
+        Fatal("placeLimboUnits: Unable to find a free location");
       psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
       psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
       if (pickRes == HALF_FREE_TILE)
@@ -1213,7 +1209,7 @@ void placeLimboDroids(void)
       psDroid->died = FALSE;
     }
     else
-      ASSERT((FALSE, "placeLimboUnits: Unable to remove unit from Limbo list"));
+      Fatal("placeLimboUnits: Unable to remove unit from Limbo list");
   }
 }
 
@@ -1238,7 +1234,7 @@ void restoreMissionLimboData(void)
       //the location of the droid should be valid!
     }
   }
-  ASSERT((mission.apsDroidLists[selectedPlayer] == NULL, "restoreMissionLimboData: list should be empty"));
+  ASSERT_TEXT(mission.apsDroidLists[selectedPlayer] == NULL, "restoreMissionLimboData: list should be empty");
 }
 
 /*Saves the necessary data when moving from one campaign to the start of the 
@@ -1287,7 +1283,7 @@ void saveCampaignData(void)
             }
         }*/
         //empty the transporter into the mission list
-        ASSERT((psDroid->psGroup != NULL, "saveCampaignData: Transporter does not have a group"));
+        ASSERT_TEXT(psDroid->psGroup != NULL, "saveCampaignData: Transporter does not have a group");
 
         for (psCurr = psDroid->psGroup->psList; psCurr != nullptr AND psCurr != psDroid; psCurr = psCurrNext)
         {
@@ -1555,7 +1551,7 @@ void processMission()
 
       pickRes = pickHalfATile(&droidX, &droidY,LOOK_FOR_EMPTY_TILE);
       if (pickRes == NO_FREE_TILE)
-        ASSERT((FALSE, "processMission: Unable to find a free location"));
+        Fatal("processMission: Unable to find a free location");
       psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
       psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
       if (pickRes == HALF_FREE_TILE)
@@ -1914,11 +1910,10 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
   DROID_TEMPLATE* psNextTemplate;
 #endif
 
-  ASSERT((PTRVALID(psStructure, sizeof(STRUCTURE)), "aiUpdateMissionStructure: invalid Structure pointer"));
-
-  ASSERT(((psStructure->pStructureType->type == REF_FACTORY OR psStructure->pStructureType->type == REF_CYBORG_FACTORY OR psStructure->pStructureType
+  
+  ASSERT_TEXT((psStructure->pStructureType->type == REF_FACTORY OR psStructure->pStructureType->type == REF_CYBORG_FACTORY OR psStructure->pStructureType
              ->type == REF_VTOL_FACTORY OR psStructure->pStructureType->type == REF_RESEARCH),
-           "aiUpdateMissionStructure: Structure is not a Factory or Research Facility"));
+           "aiUpdateMissionStructure: Structure is not a Factory or Research Facility");
 
   //only interested if the Structure "does" something!
   if (psStructure->pFunctionality == nullptr)
@@ -2135,8 +2130,7 @@ void aiUpdateMissionStructure(STRUCTURE* psStructure)
 /* The update routine for all Structures left back at base during a Mission*/
 void missionStructureUpdate(STRUCTURE* psBuilding)
 {
-  ASSERT((PTRVALID(psBuilding, sizeof(STRUCTURE)), "structureUpdate: Invalid Structure pointer"));
-
+  
   //update the manufacture/research of the building
   //	if (psBuilding->pStructureType->type == REF_FACTORY OR
   //		psBuilding->pStructureType->type == REF_CYBORG_FACTORY OR
@@ -2151,8 +2145,7 @@ void missionStructureUpdate(STRUCTURE* psBuilding)
 Only interested in Transporters at present*/
 void missionDroidUpdate(DROID* psDroid)
 {
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "unitUpdate: Invalid unit pointer"));
-
+  
   /*This is required for Transporters that are moved offWorld so the 
   saveGame doesn't try to set their position in the map - especially important
   for endCam2 where there isn't a valid map!*/
@@ -2285,7 +2278,7 @@ void missionResetDroids()
         pickRes = pickHalfATile(&x, &y,LOOK_FOR_EMPTY_TILE);
         if (pickRes == NO_FREE_TILE)
         {
-          ASSERT((FALSE, "missionResetUnits: Unable to find a free location"));
+          Fatal("missionResetUnits: Unable to find a free location");
           psStruct = nullptr;
         }
         else
@@ -2316,7 +2309,7 @@ void missionResetDroids()
             pickRes = pickHalfATile(&x, &y,LOOK_FOR_EMPTY_TILE);
             if (pickRes == NO_FREE_TILE)
             {
-              ASSERT((FALSE, "missionResetUnits: Unable to find a free location"));
+              Fatal("missionResetUnits: Unable to find a free location");
               psStruct = nullptr;
             }
             else
@@ -2388,7 +2381,7 @@ void missionResetDroids()
       else
       {
         //can't put it down so get rid of this droid!!
-        ASSERT((FALSE,"missionResetUnits: can't place unit - cancel to continue"));
+        ASSERT_TEXT(FALSE,"missionResetUnits: can't place unit - cancel to continue");
         vanishDroid(psDroid);
       }
     }
@@ -2462,7 +2455,7 @@ void unloadTransporter(DROID* psTransporter, UDWORD x, UDWORD y, BOOL goingHome)
         //swap the droid and map pointers
         swapMissionPointers();
       if (!pickATileGen(&droidX, &droidY,LOOK_FOR_EMPTY_TILE, zonedPAT))
-        ASSERT((FALSE, "unloadTransporter: Unable to find a valid location"));
+        Fatal("unloadTransporter: Unable to find a valid location");
       psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
       psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
       psDroid->z = map_Height(psDroid->x, psDroid->y);
@@ -2897,7 +2890,7 @@ void intUpdateMissionTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
   //check not gone over more than 5 hours - arbitary number of hours
   if (timeElapsed > 5 * 60 * 60 * GAME_TICKS_PER_SEC)
   {
-    ASSERT((FALSE,"You've taken too long for this mission!"));
+    ASSERT_TEXT(FALSE,"You've taken too long for this mission!");
     return;
   }
 
@@ -2976,8 +2969,7 @@ void intUpdateTransporterTimer(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psTransporter = static_cast<DROID*>(Label->pUserData);
   if (psTransporter != nullptr)
   {
-    ASSERT((PTRVALID(psTransporter, sizeof(DROID)), "intUpdateTransporterTimer: invalid Droid pointer"));
-
+    
     if (psTransporter->action == DACTION_TRANSPORTIN || psTransporter->action == DACTION_TRANSPORTWAITTOFLYIN)
     {
       if (mission.ETA == LZ_COMPROMISED_TIME)
@@ -3053,7 +3045,6 @@ void intRemoveTransporterTimer(void)
 // ////////////////////////////////////////////////////////////
 // mission result functions for the interface.
 
-#ifdef WIN32
 void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   UNUSEDPARAMETER(pColours);
@@ -3071,264 +3062,6 @@ void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   }
   scoreDataToScreen();
 }
-
-#else	// PSX version.
-
-#define ENABLE_BACKDROPS
-#define USEPRIMBUFFERS	TRUE
-
-//UBYTE *OldCacheStart;
-//UDWORD OldCacheSize;
-//UBYTE *BDropData = NULL;
-extern void UpdateVRAM(void);
-
-void intDisplayMissionBackDrop(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours)
-{
-	UNUSEDPARAMETER(pColours);
-	UNUSEDPARAMETER(yOffset);
-	UNUSEDPARAMETER(xOffset);
-	UNUSEDPARAMETER(psWidget);
-
-	if(bDisplayScores) {
-		scoreDataToScreen();
-	}
-}
-
-
-static UBYTE *CurrentBackdrop = NULL;
-static BOOL	CurrentBackdropIsValid = FALSE;
-static BOOL CurrentIsPrimBuffer = FALSE;
-
-void UpdateBackdrop(void)
-{
-#ifdef ENABLE_BACKDROPS
-	if(CurrentBackdrop) {
-		TIM_IMAGE TimInfo;
-		RECT CurrentImage;
-
-		OpenTIM((void*)CurrentBackdrop);
-		ReadTIM(&TimInfo);
-
-		CurrentImage.x=0;
-		CurrentImage.y=GetDBIndex()*GetDisplayHeight();
-		CurrentImage.w=TimInfo.prect->w;
-		CurrentImage.h=TimInfo.prect->h;
-
-		DrawSync(0);
-		LoadImage(&CurrentImage,TimInfo.paddr);
-		DrawSync(0);
-	}
-#endif
-}
-
-
-//void DisplayBackdrop(void)
-//{
-//	if(CurrentBackdrop) {
-//		TIM_IMAGE TimInfo;
-//		RECT CurrentImage;
-//
-//		OpenTIM((void*)CurrentBackdrop);
-//		ReadTIM(&TimInfo);
-//
-//		CurrentImage.x=0;
-//		CurrentImage.y=0;
-//		CurrentImage.w=TimInfo.prect->w;
-//		CurrentImage.h=TimInfo.prect->h;
-//
-//		DrawSync(0);
-//		VSync(0);
-//		LoadImage(&CurrentImage,TimInfo.paddr);
-//		DrawSync(0);
-//
-//		CurrentImage.y=GetDisplayHeight();
-//
-//		DrawSync(0);
-//		VSync(0);
-//		LoadImage(&CurrentImage,TimInfo.paddr);
-//		DrawSync(0);
-//	}
-//}
-
-
-
-BOOL GetBackdropActive(void)
-{
-	return BackdropActive;
-}
-
-
-BOOL IsBackdropLoaded(void)
-{
-	return CurrentBackdropIsValid;
-}
-
-void StartBackdropDisplay(void)
-{
-	SetDisplaySize(DISPLAY_WIDTH,DISPLAY_HEIGHT);		// flip to lowres for this screen - needed for end of level (was staying in hi-res for results screen)
-#ifdef ENABLE_BACKDROPS
-	SetVRAMUpdateCallback(UpdateBackdrop);
-#endif
-	BackdropActive = TRUE;
-}
-
-
-void StopBackdropDisplay(void)
-{
-#ifdef ENABLE_BACKDROPS
-	SetVRAMUpdateCallback(NULL);
-#endif
-	BackdropActive = FALSE;
-}
-
-extern BOOL SetWDGCache(UBYTE *CacheStart, UDWORD CacheSize);
-extern BOOL GetWDGCache(UBYTE **CacheStart,UDWORD *CacheSize);
-extern BOOL FreeCurrentWDG(void);
-
-
-#ifdef DISPLAYMODE_PAL
-#define BDROPDIR "bdropspal"
-#else
-#define BDROPDIR "bdrops"
-#endif
-
-UBYTE LastBackdropFname[32];
-
-UBYTE *GetLastBackdropName(void)
-{
-	return LastBackdropFname;
-}
-
-// Load a backdrop bitmap from BDROP.WDG
-//
-// Filename 		backdrop to load.
-// UsePrimBuffer	If this is TRUE then the backdrop is stored at the begining of the primitive
-//					buffer. In this case you must be carefull that the primitive buffer is not in use
-//					when this function is called.
-// 					If UsePrimBuffer = FALSE then memory is allocated for the bitmap.
-//
-// Assumes bitmap to be loaded is a 320 x 256 x 16 bit TIM.
-// Assumes WDG cache points to begining of primative buffers.
-// Assumes primative buffers are big enought to hold the bitmap.
-//
-UBYTE *LoadBackdrop(char *FileName,BOOL UsePrimBuffer)
-{
-	BOOL Result;
-	UBYTE *FileData = NULL;
-	UDWORD FileSize;
-	UBYTE fname[32];
-	UBYTE AllocateMode;
-	
-#ifdef ENABLE_BACKDROPS
-
-	if(CurrentBackdropIsValid) 
-	{
-		UnloadBackdrop();
-	}
-	CurrentIsPrimBuffer = UsePrimBuffer;
-
-	DrawSync(0);		// Ensure anything being drawn has finished before continueing.
-
-	// we need to take a backup copy of the backdrop name so that we can restore it if needed
-	strcpy(LastBackdropFname,FileName);
-	sprintf(fname,"%s\\%s",BDROPDIR,FileName);
-
-/*
-	if(UsePrimBuffer==TRUE) 
-	{
-		// Allocate memory at the beggining of the primative buffer for our picture.
-		// This means that the primitive buffer will be smaller but still usable for
-		// drawing GPU stuff.
-		FileData=AllocInPrimBuffers(320*256*2+128);
-		// This will also invalidate the file cache .. and it will need to be reloaded
-	}
-*/
-
-	DBPRINTF(("Loading backdrop %s useprimbuffer=%d\n",fname,UsePrimBuffer));
-	if (UsePrimBuffer==TRUE)
-	{
-//		AllocateMode=WDG_USESUPPLIED;
-		AllocateMode=WDG_RETURNCACHE;	// return the pointer in the cache where the file is stored
-	}
-	else
-	{
-		AllocateMode=WDG_ALLOCATEMEM;
-	}
-
-	FILE_InvalidateCache();			// This line MUST be included so that we make sure that the backdrop is loaded into cache
-	Result = loadFileFromWDG(fname, &FileData, &FileSize, AllocateMode);
-	if(Result != TRUE) 
-	{
-		// Backdrop not in WDG loading from mem
-		if (!loadFile(fname, &FileData, &FileSize))
-		{
-			DBPRINTF(("Error loading %s from WDG (%d)\n",fname,Result));
-			FileData = NULL;
-		}
-
-	}
-
-
-	if(UsePrimBuffer==TRUE) 
-	{
-		UBYTE *FileStart;		// Where in the cache is the file stored
-		// Allocate memory at the beggining of the primative buffer for our picture.
-		// This means that the primitive buffer will be smaller but still usable for
-		// drawing GPU stuff.
-#define BACKDROPSIZE (320*256*2+128)
-
-		FileStart=FileData;	 //
-		FileData=AllocInPrimBuffers(BACKDROPSIZE);
-
-//		// Fill the source bitmap for testing.
-//		{
-//			UDWORD i;
-//			for(i=20; i<BACKDROPSIZE; i++) {
-//				FileStart[i] = 0x1f;
-//			}
-//		}
-
-		// memmove must be used because both are in the primative buffer area ... it should get sorted out though
-DBPRINTF(("filedata=%p filestart=%p size=%p\n",FileData,FileStart,BACKDROPSIZE));
-		memmove(FileData,FileStart,BACKDROPSIZE);	   // copy the data from the cache into the start of the primative buffer
-		FILE_InvalidateCache();
-	}
-
-
-	CurrentBackdrop = FileData;
-	CurrentBackdropIsValid = TRUE;
-
-	DBPRINTF(("OK\n",FileName));
-#endif
-	return FileData;
-}
-
-
-// Unload a backdrop bitmap.
-// if the bitmap was loaded with UsePrimBuffer = TRUE then call
-// this function with UsePrimBuffer = TRUE.
-//
-BOOL UnloadBackdrop(void)
-{
-#ifdef ENABLE_BACKDROPS
-	if(CurrentBackdropIsValid) {
-		DBPRINTF(("Unloading backdrop\n"));
-		if(CurrentIsPrimBuffer) {
-			DrawSync(0);		// Ensure anything being drawn has finished before continueing.
-			ResetPrimBuffers();
-		} else {
-			if(CurrentBackdrop) {
-				FREE(CurrentBackdrop);
-			}
-		}
-
-		CurrentBackdropIsValid = FALSE;
-	}
-#endif
-	return TRUE;
-}
-
-#endif
 
 void missionResetInGameState(void)
 {
@@ -3963,7 +3696,7 @@ void resetMissionPauseState(void)
 //gets the coords for a no go area
 LANDING_ZONE* getLandingZone(SDWORD i)
 {
-  ASSERT(((i >= 0) && (i < MAX_NOGO_AREAS), "getLandingZone out of range."));
+  ASSERT_TEXT((i >= 0) && (i < MAX_NOGO_AREAS), "getLandingZone out of range.");
   return &sLandingZone[i];
 }
 
@@ -4103,8 +3836,8 @@ BOOL withinLandingZone(UDWORD x, UDWORD y)
 {
   UDWORD inc;
 
-  ASSERT(( x < mapWidth, "withinLandingZone: x coord bigger than mapWidth"));
-  ASSERT(( y < mapHeight, "withinLandingZone: y coord bigger than mapHeight"));
+  ASSERT_TEXT( x < mapWidth, "withinLandingZone: x coord bigger than mapWidth");
+  ASSERT_TEXT( y < mapHeight, "withinLandingZone: y coord bigger than mapHeight");
 
   for (inc = 0; inc < MAX_NOGO_AREAS; inc++)
     if ((x >= static_cast<UDWORD>(sLandingZone[inc].x1) AND x <= static_cast<UDWORD>(sLandingZone[inc].x2)) AND (y >= static_cast<UDWORD>(sLandingZone
@@ -4116,14 +3849,14 @@ BOOL withinLandingZone(UDWORD x, UDWORD y)
 //returns the x coord for where the Transporter can land (for player 0)
 UWORD getLandingX(SDWORD iPlayer)
 {
-  ASSERT((iPlayer<MAX_NOGO_AREAS, "getLandingX: player %i out of range"));
+  ASSERT_TEXT(iPlayer<MAX_NOGO_AREAS, "getLandingX: player %i out of range");
   return static_cast<UWORD>((sLandingZone[iPlayer].x1 + (sLandingZone[iPlayer].x2 - sLandingZone[iPlayer].x1) / 2) << TILE_SHIFT);
 }
 
 //returns the y coord for where the Transporter can land
 UWORD getLandingY(SDWORD iPlayer)
 {
-  ASSERT((iPlayer<MAX_NOGO_AREAS, "getLandingY: player %i out of range"));
+  ASSERT_TEXT(iPlayer<MAX_NOGO_AREAS, "getLandingY: player %i out of range");
   return static_cast<UWORD>((sLandingZone[iPlayer].y1 + (sLandingZone[iPlayer].y2 - sLandingZone[iPlayer].y1) / 2) << TILE_SHIFT);
 }
 
@@ -4145,7 +3878,7 @@ UDWORD getHomeLandingY(void)
 
 void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntryTileY)
 {
-  ASSERT((iPlayer<MAX_PLAYERS, "missionSetTransporterEntry: player %i too high", iPlayer));
+  ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterEntry: player %i too high", iPlayer);
 
   if ((iEntryTileX > scrollMinX) && (iEntryTileX < scrollMaxX))
     mission.iTranspEntryTileX[iPlayer] = static_cast<UWORD>(iEntryTileX);
@@ -4166,7 +3899,7 @@ void missionSetTransporterEntry(SDWORD iPlayer, SDWORD iEntryTileX, SDWORD iEntr
 
 void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTileY)
 {
-  ASSERT((iPlayer<MAX_PLAYERS, "missionSetTransporterExit: player %i too high", iPlayer));
+  ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionSetTransporterExit: player %i too high", iPlayer);
 
   if ((iExitTileX > scrollMinX) && (iExitTileX < scrollMaxX))
     mission.iTranspExitTileX[iPlayer] = static_cast<UWORD>(iExitTileX);
@@ -4187,7 +3920,7 @@ void missionSetTransporterExit(SDWORD iPlayer, SDWORD iExitTileX, SDWORD iExitTi
 
 void missionGetTransporterEntry(SDWORD iPlayer, UWORD* iX, UWORD* iY)
 {
-  ASSERT((iPlayer<MAX_PLAYERS, "missionGetTransporterEntry: player %i too high", iPlayer));
+  ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionGetTransporterEntry: player %i too high", iPlayer);
 
   *iX = static_cast<UWORD>(mission.iTranspEntryTileX[iPlayer] << TILE_SHIFT);
   *iY = static_cast<UWORD>(mission.iTranspEntryTileY[iPlayer] << TILE_SHIFT);
@@ -4195,7 +3928,7 @@ void missionGetTransporterEntry(SDWORD iPlayer, UWORD* iX, UWORD* iY)
 
 void missionGetTransporterExit(SDWORD iPlayer, UWORD* iX, UWORD* iY)
 {
-  ASSERT((iPlayer<MAX_PLAYERS, "missionGetTransporterExit: player %i too high", iPlayer));
+  ASSERT_TEXT(iPlayer<MAX_PLAYERS, "missionGetTransporterExit: player %i too high", iPlayer);
 
   *iX = static_cast<UWORD>(mission.iTranspExitTileX[iPlayer] << TILE_SHIFT);
   *iY = static_cast<UWORD>(mission.iTranspExitTileY[iPlayer] << TILE_SHIFT);
@@ -4306,7 +4039,7 @@ void processPreviousCampDroids(void)
                   bPlaced = pickATileGen(&droidX, &droidY,LOOK_FOR_EMPTY_TILE,normalPAT);
                   if (!bPlaced)
               {
-                ASSERT((FALSE, "processPreviousCampDroids: Unable to find a free location \
+                Fatal("processPreviousCampDroids: Unable to find a free location \
                           cancel to continue"));
                       vanishDroid(psDroid);
               }
@@ -4363,7 +4096,7 @@ void moveDroidsToSafety(DROID* psTransporter)
 {
   DROID* psDroid,* psNext;
 
-  ASSERT((psTransporter->droidType == DROID_TRANSPORTER, "moveUnitsToSafety: unit not a Transporter"));
+  ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "moveUnitsToSafety: unit not a Transporter");
 
   //move droids out of Transporter into mission list
   for (psDroid = psTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psTransporter; psDroid = psNext)
@@ -4435,7 +4168,7 @@ void resetMissionWidgets(void)
 
 void setCampaignNumber(UDWORD number)
 {
-  ASSERT((number<4,"Campaign Number too high!"));
+  ASSERT_TEXT(number<4,"Campaign Number too high!");
   camNumber = number;
 }
 

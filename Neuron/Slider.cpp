@@ -15,42 +15,38 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
 {
   if (psInit->style & ~(WBAR_PLAIN | WIDG_HIDDEN))
   {
-    ASSERT((FALSE, "sliderCreate: Unknown style"));
+    Fatal("sliderCreate: Unknown style");
     return FALSE;
   }
 
   if (psInit->orientation < WSLD_LEFT || psInit->orientation > WSLD_BOTTOM)
   {
-    ASSERT((FALSE, "sliderCreate: Unknown orientation"));
+    Fatal("sliderCreate: Unknown orientation");
     return FALSE;
   }
 
   if (((psInit->orientation == WSLD_LEFT || psInit->orientation == WSLD_RIGHT) && psInit->numStops > (psInit->width - psInit->barSize)) || ((psInit->
     orientation == WSLD_TOP || psInit->orientation == WSLD_BOTTOM) && psInit->numStops > (psInit->height - psInit->barSize)))
   {
-    ASSERT((FALSE, "sliderCreate: Too many stops for slider length"));
-    return FALSE;
+    Fatal("sliderCreate: Too many stops for slider length");
   }
 
   if (psInit->pos > psInit->numStops)
   {
-    ASSERT((FALSE, "sliderCreate: slider position greater than stops"));
-    return FALSE;
+    Fatal("sliderCreate: slider position greater than stops");
   }
 
   if (((psInit->orientation == WSLD_LEFT || psInit->orientation == WSLD_RIGHT) && psInit->barSize > psInit->width) || ((psInit->orientation ==
     WSLD_TOP || psInit->orientation == WSLD_BOTTOM) && psInit->barSize > psInit->height))
   {
-    ASSERT((FALSE, "sliderCreate: slider bar is larger than slider width"));
-    return FALSE;
+    Fatal("sliderCreate: slider bar is larger than slider width");
   }
 
   /* Allocate the required memory */
 	*ppsWidget = (W_SLIDER *)MALLOC(sizeof(W_SLIDER));
 	if (*ppsWidget == NULL)
   {
-    ASSERT((FALSE, "sliderCreate: Out of memory"));
-    return FALSE;
+    Fatal("sliderCreate: Out of memory");
   }
   /* Allocate the memory for the tip and copy it if necessary */
   if (psInit->pTip)

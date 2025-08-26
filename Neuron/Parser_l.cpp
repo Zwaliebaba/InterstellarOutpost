@@ -196,33 +196,10 @@ YY_DECL int input YY_ARGS((void));
 YY_DECL int unput YY_ARGS((int c));
 
 /* functions defined in libl.lib */
-extern int audp_wrap YY_ARGS((void));
-extern void audp_error YY_ARGS((char *fmt, ...));
-extern void audp_comment YY_ARGS((char *term));
-extern int audp_mapch YY_ARGS((int delim, int escape));
-
-#ifdef WIN32
-
-#else
-/* A few definitions so the lex generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-#ifndef _FILE_
-typedef signed int FILE;
-#define _FILE_
-#endif
-#define stderr 0
-#define stdin  0
-#define stdout 0
-static int fprintf(FILE* f,char* c,...)
-{
-	return 0;
-}
-#endif
-
-/* Turn off a couple of warnings that the lex generated code gives */
-#pragma warning ( disable : 4102 4129 4305 )
+extern int audp_wrap ();
+extern void audp_error (const char *fmt, ...);
+extern void audp_comment (char *term);
+extern int audp_mapch (int delim, int escape);
 
 /* include framework */
 
@@ -598,68 +575,57 @@ audp__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
   switch (audp__la_act[audp_fmin] & 0777)
   {
     case 0:
-#line 60 ".\parser.l"
       {
         return ONESHOT;
       }
       break;
     case 1:
-#line 61 ".\parser.l"
       {
         return LOOP;
       }
       break;
     case 2:
-#line 62 ".\parser.l"
       {
         return AUDIO;
       }
       break;
     case 3:
-#line 63 ".\parser.l"
       {
         return ANIM3DFILE;
       }
       break;
     case 4:
-#line 64 ".\parser.l"
       {
         return AUDIO_MODULE;
       }
       break;
     case 5:
-#line 65 ".\parser.l"
       {
         return ANIM_MODULE;
       }
       break;
     case 6:
-#line 66 ".\parser.l"
       {
         return ANIM3DFRAMES;
       }
       break;
     case 7:
-#line 67 ".\parser.l"
       {
         return ANIM3DTRANS;
       }
       break;
     case 8:
-#line 68 ".\parser.l"
       {
         return ANIMOBJECT;
       }
       break;
     case 9:
-#line 78 ".\parser.l"
       {
         audp_lval.ival = atoi(audp_text);
         return INTEGER;
       }
       break;
     case 10:
-#line 83 ".\parser.l"
       {
         /* skip opening quote */
         strcpy(audp_lval.sval, audp_text + 1);
@@ -679,40 +645,33 @@ audp__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       }
       break;
     case 11:
-#line 102 ".\parser.l"
       {
         strcpy(audp_lval.sval, audp_text);
         return TEXTTYPE;
       }
       break;
     case 12:
-#line 107 ".\parser.l"
       ;
       break;
     case 13:
-#line 110 ".\parser.l"
       {
         BEGIN COMMENT;
       }
       break;
     case 14:
     case 15:
-#line 112 ".\parser.l"
       {
         BEGIN 0;
       }
       break;
     case 16:
     case 17:
-#line 114 ".\parser.l"
       ;
       break;
     case 18:
-#line 117 ".\parser.l"
       return audp_text[0];
       break;
 
-#line 472 "d:\mks-ly/etc/yylex.c"
   }
   YY_SCANNER;
   i = audp_leng;
@@ -851,7 +810,6 @@ YY_DECL int unput(int c)
   return c;
 }
 
-#line 121 ".\parser.l"
 
 BOOL ParseFile(char szFileName[])
 {

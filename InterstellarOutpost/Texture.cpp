@@ -113,7 +113,7 @@ int remakeTileTextures(void)
 
   w = tilesPCX.width / TILE_WIDTH;
   h = tilesPCX.height / TILE_HEIGHT;
-  ASSERT((numPCXTiles >= w * h,"remakeTileTextures: New Tertiles larger than existing version"));
+  ASSERT_TEXT(numPCXTiles >= w * h,"remakeTileTextures: New Tertiles larger than existing version");
 
   //tilesRAW is already set up
   t = 0;
@@ -323,7 +323,7 @@ void remakeTileTexturePages(UDWORD srcWidth, UDWORD srcHeight, UDWORD tileWidth,
   }
 
   //check numTexturePages == pageNumber;
-  ASSERT((numTexturePages >= (SDWORD)pageNumber,"New Tertiles too large"));
+  ASSERT_TEXT(numTexturePages >= (SDWORD)pageNumber,"New Tertiles too large");
 
 exit: FREE(tileStorage);
   buildTileIndexes();

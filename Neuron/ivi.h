@@ -20,14 +20,14 @@
 #define iV_DIVMULTP_2		(1<<(iV_DIVSHIFT-1))
 
 // Simple derived types
-using iPointer = union
+union iPointer
 {
   uint32* dp;
   uint8* bp;
   uint16* wp;
 };
 
-extern void iV_Error(long n, char* msge, ...);
+extern void iV_Error(long n, const char* msge, ...);
 
 // If its a final build we need to undefine iv_error so that it doesn't generate any code !
 #ifdef FINALBUILD

@@ -200,7 +200,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
     return;
   }
 
-  //	ASSERT((!psObj->died,"intUpdateProgressBar: object is dead"));
+  //	ASSERT_TEXT(!psObj->died,"intUpdateProgressBar: object is dead"));
   if (psObj->died AND psObj->died != NOT_CURRENT_LIST)
     return;
 
@@ -211,9 +211,9 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
       if (DroidIsBuilding(Droid))
       {		// Is it building.
-        ASSERT((Droid->asBits[COMP_CONSTRUCT].nStat,"intUpdateProgressBar: invalid droid type"));
+        ASSERT_TEXT(Droid->asBits[COMP_CONSTRUCT].nStat,"intUpdateProgressBar: invalid droid type");
         Structure = DroidGetBuildStructure(Droid);				// Get the structure it's building.
-        //				ASSERT((Structure != NULL,"intUpdateProgressBar : NULL Structure pointer."));
+        //				ASSERT_TEXT(Structure != NULL,"intUpdateProgressBar : NULL Structure pointer."));
         if (Structure)
         {
           //check if have all the power to build yet
@@ -350,7 +350,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
       break;
 
-    default: ASSERT((FALSE, "intUpdateProgressBar: invalid object type"));
+    default: Fatal("intUpdateProgressBar: invalid object type");
   }
 }
 
@@ -369,7 +369,7 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
   if ((psObj != nullptr) && (psObj->type == OBJ_STRUCTURE) && (StructureIsManufacturing(Structure)))
   {
-    ASSERT((!psObj->died,"intUpdateQuantity: object is dead"));
+    ASSERT_TEXT(!psObj->died,"intUpdateQuantity: object is dead");
 
     /*Quantity = StructureGetFactory(Structure)->quantity;
     if (Quantity == NON_STOP_PRODUCTION)
@@ -416,14 +416,13 @@ void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
-    ASSERT((PTRVALID(psObj, sizeof(STRUCTURE)) && psObj->type == OBJ_STRUCTURE, "intAddFactoryInc: invalid structure pointer"));
-
-    ASSERT((!psObj->died,"intAddFactoryInc: object is dead"));
+    
+    ASSERT_TEXT(!psObj->died,"intAddFactoryInc: object is dead");
 
     Structure = (STRUCTURE*)psObj;
 
-    ASSERT(((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->
-             type == REF_VTOL_FACTORY), "intAddFactoryInc: structure is not a factory"));
+    ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->
+             type == REF_VTOL_FACTORY), "intAddFactoryInc: structure is not a factory");
 
     Label->aText[0] = static_cast<UBYTE>('0' + (((FACTORY*)Structure->pFunctionality)->psAssemblyPoint->factoryInc + 1));
     Label->aText[1] = static_cast<UBYTE>('\0');
@@ -452,8 +451,7 @@ void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psStat = static_cast<BASE_STATS*>(Label->pUserData);
   if (psStat != nullptr)
   {
-    ASSERT((PTRVALID(psStat, sizeof(DROID_TEMPLATE)), "intAddProdQuantity: invalid template pointer"));
-
+    
     psTemplate = (DROID_TEMPLATE*)psStat;
 
     psObj = getCurrentSelected();
@@ -534,13 +532,12 @@ void intUpdateCommandSize(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
-    ASSERT((PTRVALID(psObj, sizeof(DROID)) && psObj->type == OBJ_DROID, "intUpdateCommandSize: invalid droid pointer"));
-
-    ASSERT((!psObj->died,"intUpdateCommandSize: droid has died"));
+    
+    ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
     psDroid = (DROID*)psObj;
 
-    ASSERT((psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid"));
+    ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
     sprintf(Label->aText, "%d/%d", psDroid->psGroup ? grpNumMembers(psDroid->psGroup) : 0, cmdDroidMaxGroup(psDroid));
     Label->style &= ~WIDG_HIDDEN;
@@ -566,13 +563,12 @@ void intUpdateCommandExp(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
-    ASSERT((PTRVALID(psObj, sizeof(DROID)) && psObj->type == OBJ_DROID, "intUpdateCommandSize: invalid droid pointer"));
-
-    ASSERT((!psObj->died,"intUpdateCommandSize: droid has died"));
+    
+    ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
     psDroid = (DROID*)psObj;
 
-    ASSERT((psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid"));
+    ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
     numStars = cmdDroidGetLevel(psDroid);
     numStars = (numStars >= 1) ? (numStars - 1) : 0;
@@ -602,13 +598,12 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
   psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
-    ASSERT((PTRVALID(psObj, sizeof(DROID)) && psObj->type == OBJ_DROID, "intUpdateCommandSize: invalid droid pointer"));
-
-    ASSERT((!psObj->died,"intUpdateCommandSize: droid has died"));
+    
+    ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
     psDroid = (DROID*)psObj;
 
-    ASSERT((psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid"));
+    ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
     // see which type of factory this is for
     if (Label->id >= IDOBJ_COUNTSTART && Label->id < IDOBJ_COUNTEND)
@@ -901,7 +896,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
           else if (DroidGoingToBuild(Droid))
           {
             Stats = DroidGetBuildStats(Droid);
-            ASSERT((Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer."));
+            ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
             Object = static_cast<void*>(Stats);	//StatGetStructureIMD(Stats,selectedPlayer);
             Player = selectedPlayer;
             IMDType = IMDTYPE_STRUCTURESTAT;
@@ -910,7 +905,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
           else if (orderState(Droid, DORDER_DEMOLISH))
           {
             Stats = (BASE_STATS*)structGetDemolishStat();
-            ASSERT((Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer."));
+            ASSERT_TEXT(Stats!=NULL,"intDisplayStatusButton : NULL Stats pointer.");
             Object = static_cast<void*>(Stats);
             Player = selectedPlayer;
             IMDType = IMDTYPE_STRUCTURESTAT;
@@ -986,7 +981,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
                       }
                       else
                       {
-                        ASSERT((FALSE, "intDisplayStatsButton:Invalid Stat for research button"));
+                        Fatal("intDisplayStatsButton:Invalid Stat for research button");
                         Object = nullptr;
                         IMDType = IMDTYPE_RESEARCH;
                       }
@@ -1011,7 +1006,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
           }
           break;
 
-        default: ASSERT((FALSE, "intDisplayObjectButton: invalid structure type"));
+        default: Fatal("intDisplayObjectButton: invalid structure type");
       }
     else
       RENDERBUTTON_INITIALISED(Buffer);
@@ -1145,7 +1140,7 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
           Object = static_cast<void*>(psObj);
           break;
 
-        default: ASSERT((FALSE, "intDisplayStatusButton: invalid structure type"));
+        default: Fatal("intDisplayStatusButton: invalid structure type");
       }
 
     ButtonDrawXOffset = ButtonDrawYOffset = 0;
@@ -1300,7 +1295,7 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
               }
               else
               {
-                ASSERT((FALSE, "intDisplayStatsButton:Invalid Stat for research button"));
+                Fatal("intDisplayStatsButton:Invalid Stat for research button");
                 Object = nullptr;
                 IMDType = IMDTYPE_RESEARCH;
               }
@@ -1990,7 +1985,7 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   UWORD ImageID;
   UNUSEDPARAMETER(pColours);
 
-  ASSERT((psWidget->type == WIDG_BUTTON,"intDisplayButtonFlash : Not a button"));
+  ASSERT_TEXT(psWidget->type == WIDG_BUTTON,"intDisplayButtonFlash : Not a button");
 
   if (((W_BUTTON*)psWidget)->state & WBUTS_HILITE)
     Hilight = TRUE;
@@ -2046,7 +2041,7 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   UWORD ImageID;
   UNUSEDPARAMETER(pColours);
 
-  ASSERT((psWidget->type == WIDG_BUTTON,"intDisplayReticuleButton : Not a button"));
+  ASSERT_TEXT(psWidget->type == WIDG_BUTTON,"intDisplayReticuleButton : Not a button");
 
 #ifdef PSX
 	if(((W_BUTTON*)psWidget)->state & WBUTS_GREY) {
@@ -2165,7 +2160,7 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
   UNUSEDPARAMETER(Height);
   UNUSEDPARAMETER(Number);
 
-  //	ASSERT((Number < 4,"intDisplayTab : Too many tabs."));
+  //	ASSERT_TEXT(Number < 4,"intDisplayTab : Too many tabs."));
   //Number represents which tab we are on but not interested since they all look the same now - AB 25/01/99
   /*if(Number > 3) {
     Number = 3;
@@ -2234,7 +2229,7 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
 //	UWORD ImageID;
 //#endif
 //
-////	ASSERT((Number < 4,"intDisplaySystemTab : Too many tabs."));
+////	ASSERT_TEXT(Number < 4,"intDisplaySystemTab : Too many tabs."));
 //	UNUSEDPARAMETER(Position);
 //	UNUSEDPARAMETER(Width);
 //	UNUSEDPARAMETER(Height);
@@ -2257,7 +2252,7 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
 //	}
 //	else
 //	{
-//		//ASSERT((FALSE,"intDisplaySystemTab : NOT CATERED FOR!!!"));
+//		//ASSERT_TEXT(FALSE,"intDisplaySystemTab : NOT CATERED FOR!!!"));
 //		iV_DrawTransImage(IntImages,(UWORD)(Tab->MinorUp),x,y);
 //
 //		if(Hilight) 
@@ -2380,7 +2375,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   psStruct = static_cast<STRUCTURE*>(psButton->pUserData);
   if (psStruct)
   {
-    ASSERT((StructIsFactory(psStruct), "intDisplayDPButton: structure is not a factory"));
+    ASSERT_TEXT(StructIsFactory(psStruct), "intDisplayDPButton: structure is not a factory");
 
     if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
       down = TRUE;
@@ -2678,7 +2673,7 @@ void intDeleteGraphics(void)
 //{
 //	TestButtonBuffer.InUse=FALSE;
 //  	TestButtonBuffer.Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);	// This allocates the surface in psx VRAM
-//	ASSERT((TestButtonBuffer.Surface!=NULL,"intInitialise : Failed to create TestButton surface"));
+//	ASSERT_TEXT(TestButtonBuffer.Surface!=NULL,"intInitialise : Failed to create TestButton surface"));
 //}
 //
 //#endif
@@ -2690,7 +2685,7 @@ static RENDERED_BUTTON* CurrentOpenButton = nullptr;
 void StartButtonRendering(void)
 {
 #ifndef BUTTONS_ALWAYS
-	assert(CurrentOpenButton==NULL);
+	ASSERT(CurrentOpenButton==NULL);
 	CurrentOpenButton=NULL;
 
 	SetIMDRenderingMode(USE_FIXEDZ,ORDERING_BUTTONRENDERING);		// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
@@ -2752,9 +2747,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_OBJECTSURFACES; i++)
   {
     ObjectSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT((ObjectSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Object surface"));
+    ASSERT_TEXT(ObjectSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Object surface");
     ObjectSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, ObjectSurfaces[i].Buffer);
-    ASSERT((ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface"));
+    ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface");
   }
 
   for (i = 0; i < NUM_OBJECTBUFFERS; i++)
@@ -2766,9 +2761,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_SYSTEM0SURFACES; i++)
   {
     System0Surfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT((System0Surfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate System0 surface"));
+    ASSERT_TEXT(System0Surfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate System0 surface");
     System0Surfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, System0Surfaces[i].Buffer);
-    ASSERT((System0Surfaces[i].Surface!=NULL,"intInitialise : Failed to create System0 surface"));
+    ASSERT_TEXT(System0Surfaces[i].Surface!=NULL,"intInitialise : Failed to create System0 surface");
   }
 
   for (i = 0; i < NUM_SYSTEM0BUFFERS; i++)
@@ -2780,9 +2775,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_TOPICSURFACES; i++)
   {
     TopicSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(WidthTopic*HeightTopic));
-    ASSERT((TopicSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Topic surface"));
+    ASSERT_TEXT(TopicSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Topic surface");
     TopicSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, WidthTopic, HeightTopic, 10, 10, TopicSurfaces[i].Buffer);
-    ASSERT((TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface"));
+    ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface");
   }
 
   for (i = 0; i < NUM_TOPICBUFFERS; i++)
@@ -2794,9 +2789,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_STATSURFACES; i++)
   {
     StatSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT((StatSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Stats surface"));
+    ASSERT_TEXT(StatSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Stats surface");
     StatSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, StatSurfaces[i].Buffer);
-    ASSERT((StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface"));
+    ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface");
   }
 
   for (i = 0; i < NUM_STATBUFFERS; i++)
@@ -2825,7 +2820,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_OBJECTSURFACES; i++) {
 		ObjectSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT((ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface"));
+		ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface"));
 	}
 
 	for(i=0; i<NUM_OBJECTBUFFERS; i++) {
@@ -2850,7 +2845,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_TOPICSURFACES; i++) {
 		TopicSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,WidthTopic,HeightTopic,0,0,NULL);
-		ASSERT((TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface"));
+		ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface"));
 	}
 
 	for(i=0; i<NUM_TOPICBUFFERS; i++) {
@@ -2860,7 +2855,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_STATSURFACES; i++) {
 		StatSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT((StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface"));
+		ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface"));
 	}
 
 	for(i=0; i<NUM_STATBUFFERS; i++) {
@@ -3119,8 +3114,6 @@ void CloseButtonRender(void)
 #endif
 }
 
-#ifdef WIN32
-
 // Clear a button bitmap. ( copy the button background ).
 //
 void ClearButton(BOOL Down, UDWORD Size, UDWORD buttonType)
@@ -3188,7 +3181,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
 
     Size = 2;
     scale = DROID_BUT_SCALE;
-    ASSERT((Radius <= 128,"create PIE button big component found"));
+    ASSERT_TEXT(Radius <= 128,"create PIE button big component found");
 
     ClearButton(Down, Size, buttonType);
 
@@ -3271,7 +3264,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
       Size = 2;//small structure
       scale = rescaleButtonObject(Radius, COMP_BUT_SCALE, COMPONENT_RADIUS);
       //scale = COMP_BUT_SCALE;
-      //ASSERT((Radius <= OBJECT_RADIUS,"Object too big for button - %s", 
+      //ASSERT_TEXT(Radius <= OBJECT_RADIUS,"Object too big for button - %s", 
       //		((BASE_STATS*)Object)->pName));
     }
     else if (IMDType == IMDTYPE_RESEARCH)
@@ -3457,453 +3450,6 @@ void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType)
   if (!pie_Hardware())
     iV_RenderAssign(iV_MODE_4101, &rendSurface);
 }
-
-#else	// Start of playstation button rendering code.
-
-// Clear a button bitmap. ( copy the button background ).
-//
-void ClearButton(BOOL Down,UDWORD Size, UDWORD buttonType)
-{
-//	if(Down) {
-//		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_UP+(Size*2)+(buttonType*6)),ButXPos,ButYPos);
-//	} else {
-//		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_DOWN+(Size*2)+(buttonType*6)),ButXPos,ButYPos);
-//	}
-	if(Down) {
-		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_DOWN+buttonType),ButXPos,ButYPos);
-//		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_UP+buttonType*2),ButXPos,ButYPos);
-	} else {
-//		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_DOWN+buttonType),ButXPos,ButYPos);
-//		SetImagePalMode(PALMODE_NORMAL);
-//		iV_DrawImage(IntImages,(UWORD)(IMAGE_BUT0_DOWN+buttonType*2),ButXPos,ButYPos);
-	}
-}
-
-
-// Create a button by rendering an IMD object into it.
-//
-void CreateIMDButton(IMAGEFILE *ImageFile,UWORD ImageID,void *Object,UDWORD Player,RENDERED_BUTTON *Buffer,BOOL Down,
-					 UDWORD IMDType,UDWORD buttonType)
-{
-	UDWORD Size;
-	iVector Rotation,Position, NullVector;
-	UDWORD ox,oy;
-//	BUTTON_SURFACE *ButSurf;
-	UDWORD Radius;
-	UDWORD basePlateSize;
-	SDWORD scale;
-	UDWORD rx,ry;
-
-#ifdef WIN32
-	ButSurf = Buffer->ButSurf;	 // is this used ?
-#endif
-	if(Down) {
-		ox = oy = 2;
-	} else {
-		ox = oy = 0;
-	}
-
-	// The case where we have to render a composite droid.
-	if((IMDType == IMDTYPE_DROID) || (IMDType == IMDTYPE_DROIDTEMPLATE)) {
-//		if (!pie_Hardware())
-//		{
-//			iV_RenderAssign(iV_MODE_SURFACE,ButSurf->Surface);
-//		}
-
-		if(Down) 
-		{
-			//the top button is smaller than the bottom button
-			if (buttonType == TOPBUTTON)
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUT0_DOWN)/2) + ButtonDrawXOffset + 1;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUT0_DOWN)/2) + 1 + 4 + ButtonDrawYOffset;
-			}
-			else
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUTB0_DOWN)/2) + ButtonDrawXOffset + 1; 
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUTB0_DOWN)/2) + 1 + 6 + ButtonDrawYOffset;
-			}
-		} 
-		else 
-		{
-			//the top button is smaller than the bottom button
-			if (buttonType == TOPBUTTON)
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUT0_DOWN)/2) + ButtonDrawXOffset;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUT0_DOWN)/2) + 4  + ButtonDrawYOffset;
-			}
-			else
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUT0_DOWN)/2) + ButtonDrawXOffset;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUTB0_DOWN)/2) + 6  + ButtonDrawYOffset;
-			}
-		}
-
-		SetGeomOffset(XToPSX(rx),YToPSX(ry));
-
-		if(IMDType == IMDTYPE_DROID)
-		{
-			Radius = getComponentDroidRadius((DROID*)Object);
-		}
-		else
-		{
-			Radius = getComponentDroidTemplateRadius((DROID_TEMPLATE*)Object);
-		}
-
-		Size = 2;
-		scale = DROID_BUT_SCALE;
-		ASSERT((Radius <= 128,"create PIE button big component found"));
-
-//		ClearButton(Down, Size, buttonType);
-
-		Rotation.x = -30;
-		Rotation.y = (UDWORD)Buffer->ImdRotation;
-		Rotation.z = 0;
-
-		NullVector.x = 0;
-		NullVector.y = 0;
-		NullVector.z = 0;
-
-		if(IMDType == IMDTYPE_DROID)
-		{
-			if(((DROID*)Object)->droidType == DROID_TRANSPORTER) {
-				Position.x = 0;
-				Position.y = 0;//BUT_TRANSPORTER_ALT;
-				Position.z = BUTTON_DEPTH;
-				scale = DROID_BUT_SCALE/2;
-			}
-			else
-			{
-				Position.x = Position.y = 0;
-				Position.z = BUTTON_DEPTH;
-			}
-		}
-		else//(IMDType == IMDTYPE_DROIDTEMPLATE)
-		{
-			if(((DROID_TEMPLATE*)Object)->droidType == DROID_TRANSPORTER) {
-				Position.x = 0;
-				Position.y = 0;//BUT_TRANSPORTER_ALT;
-				Position.z = BUTTON_DEPTH;
-				scale = DROID_BUT_SCALE/2;
-			}
-			else
-			{
-				Position.x = Position.y = 0;
-				Position.z = BUTTON_DEPTH;
-			}
-		}
-		
-#ifdef BUTTONS_ALWAYS
-	 	UpdateTPageID(0,iV_GetOTIndex_PSX());
-#endif
-
-		//lefthand display droid buttons
-		if(IMDType == IMDTYPE_DROID)
-		{
-			if ((Buffer->State& WCLICK_HILITE )!=0)		// Is the hilite bit set ?
-			{
-				getDroidName( (DROID*)Object );
-			}
-			displayComponentButtonObject((DROID*)Object,&Rotation,&Position,TRUE, scale);
-		}
-		else
-		{
-// Generate the droids name based on its components
-// This is generated here because we only have one buffer for the names (can only display one at once)
-
-// Is the state active (highlighted)								
-//	DBPRINTF(("indisplay temp=%p bufferstate=%d\n",Object,Buffer->State);
-			if ((Buffer->State& WCLICK_HILITE )!=0)		// Is the hilite bit set ?
-			{
-				getTemplateName( (DROID_TEMPLATE*)Object );
-			}
-			displayComponentButtonTemplate((DROID_TEMPLATE*)Object,&Rotation,&Position,TRUE, scale);
-		}
-
-#ifndef BUTTONS_ALWAYS
-		iV_EnableTPageUpdates_PSX(FALSE);
-		TmpOT = iV_GetOTIndex_PSX();
-		iV_SetOTIndex_PSX(ORDERING_BUTTONRENDERING);
-#endif
-		ClearButton(Down, Size, buttonType);
-
-#ifndef BUTTONS_ALWAYS
-		iV_SetOTIndex_PSX(TmpOT);
-		iV_EnableTPageUpdates_PSX(TRUE);
-#endif
-
-//		if(!pie_Hardware())
-//		{
-//			iV_RenderAssign(iV_MODE_4101,&rendSurface);
-//		}
-	}
-	else
-	{	// Just drawing a single IMD.
-//		if(!pie_Hardware())
-//		{
-//			iV_RenderAssign(iV_MODE_SURFACE,ButSurf->Surface);
-//		}
-
-	 
-		
-		if(Down) 
-		{
-			if (buttonType == TOPBUTTON)
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUT0_DOWN)/2) + ButtonDrawXOffset + 1;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUT0_DOWN)/2) + 1 + 4 + ButtonDrawYOffset;
-			}
-			else
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUTB0_DOWN)/2) + ButtonDrawXOffset + 1;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUTB0_DOWN)/2) + 1 + 6 + ButtonDrawYOffset;
-			}
-		} 
-		else 
-		{
-			if (buttonType == TOPBUTTON)
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUT0_DOWN)/2) + ButtonDrawXOffset;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUT0_DOWN)/2) + 4  + ButtonDrawYOffset;
-			}
-			else
-			{
-					rx = ButXPos + (iV_GetImageWidth(IntImages,IMAGE_BUTB0_DOWN)/2) + ButtonDrawXOffset;
-					ry = ButYPos + (iV_GetImageHeight(IntImages,IMAGE_BUTB0_DOWN)/2) + 6  + ButtonDrawYOffset;
-			}
-		}
-
-		SetGeomOffset(XToPSX(rx),YToPSX(ry));
-
-	// Decide which button grid size to use.
-		if(IMDType == IMDTYPE_COMPONENT)
-		{
-			Radius = getComponentRadius((BASE_STATS*)Object);
-			Size = 2;//small structure
-			scale = rescaleButtonObject(Radius, COMP_BUT_SCALE, COMPONENT_RADIUS);
-			//scale = COMP_BUT_SCALE;
-			//ASSERT((Radius <= OBJECT_RADIUS,"Object too big for button - %s", 
-			//		((BASE_STATS*)Object)->pName));
-		}
-		else if(IMDType == IMDTYPE_RESEARCH)
-		{
-			Radius = getResearchRadius((BASE_STATS*)Object);
-			if(Radius <= 100)
-			{
-				Size = 2;//small structure
-				scale = rescaleButtonObject(Radius, COMP_BUT_SCALE, COMPONENT_RADIUS);
-				//scale = COMP_BUT_SCALE;
-			}
-			else if(Radius <= 128)
-			{
-				Size = 2;//small structure
-				scale = SMALL_STRUCT_SCALE;
-			}
-			else if(Radius <= 256)
-			{
-				Size = 1;//med structure
-				scale = MED_STRUCT_SCALE;
-			}
-			else
-			{
-				Size = 0;
-				scale = LARGE_STRUCT_SCALE;
-			}
-		}
-		else if(IMDType == IMDTYPE_STRUCTURE)
-		{
-			basePlateSize = getStructureSize((STRUCTURE*)Object);
-			if(basePlateSize == 1)
-			{
-				Size = 2;//small structure
-				scale = SMALL_STRUCT_SCALE;
-			}
-			else if(basePlateSize == 2)
-			{
-				Size = 1;//med structure
-				scale = MED_STRUCT_SCALE;
-			}
-			else
-			{
-				Size = 0;
-				scale = LARGE_STRUCT_SCALE;
-			}
-		}
-		else if(IMDType == IMDTYPE_STRUCTURESTAT)
-		{
-			basePlateSize= getStructureStatSize((STRUCTURE_STATS*)Object);
-			if(basePlateSize == 1)
-			{
-				Size = 2;//small structure
-				scale = SMALL_STRUCT_SCALE;
-			}
-			else if(basePlateSize == 2)
-			{
-				Size = 1;//med structure
-				scale = MED_STRUCT_SCALE;
-			}
-			else
-			{
-				Size = 0;
-				scale = LARGE_STRUCT_SCALE;
-			}
-		}
-		else
-		{
-#ifdef WIN32
-			Radius = ((iIMDShape*)Object)->sradius;
-#else
-			Radius = ((iIMDShape*)Object)->radius;
-#endif
-			if(Radius <= 128) {
-				Size = 2;//small structure
-				scale = SMALL_STRUCT_SCALE;
-			} else if(Radius <= 256) {
-				Size = 1;//med structure
-				scale = MED_STRUCT_SCALE;
-			} else {
-				Size = 0;
-				scale = LARGE_STRUCT_SCALE;
-			}
-		}
-
-
-
-//		ClearButton(Down,Size, buttonType);
-
-		Rotation.x = -30;
-		Rotation.y =(UDWORD) Buffer->ImdRotation;
-		Rotation.z = 0;
-
-		NullVector.x = 0;
-		NullVector.y = 0;
-		NullVector.z = 0;
-
-		Position.x = 0;
-		Position.y = 0;
-		Position.z = BUTTON_DEPTH; //was 		Position.z = Radius*30;
-
-  //		pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-
-		if(ImageFile) {
-			SetImagePalMode(PALMODE_NORMAL);
-			iV_DrawTransImage(ImageFile,ImageID,ButXPos+ox+2,ButYPos+oy+2);
-			if(!Down) {
-				SetImagePalMode(PALMODE_DARKER);
-			}
-		}
-
-#ifdef BUTTONS_ALWAYS
-	 	UpdateTPageID(0,iV_GetOTIndex_PSX());
-#endif
-
-		/* all non droid buttons */
-		if(IMDType == IMDTYPE_COMPONENT) {
-			displayComponentButton((BASE_STATS*)Object,&Rotation,&Position,TRUE, scale);
-		} else if(IMDType == IMDTYPE_RESEARCH) {
-			displayResearchButton((BASE_STATS*)Object,&Rotation,&Position,TRUE, scale);
-		} else if(IMDType == IMDTYPE_STRUCTURE) {
-			displayStructureButton((STRUCTURE*)Object,&Rotation,&Position,TRUE, scale);
-		} else if(IMDType == IMDTYPE_STRUCTURESTAT) {
-			displayStructureStatButton((STRUCTURE_STATS*)Object,Player,&Rotation,&Position,TRUE, scale);
-		} else {
-			displayIMDButton((iIMDShape*)Object,&Rotation,&Position,TRUE, scale);
-		}
-
-#ifndef BUTTONS_ALWAYS
-		iV_EnableTPageUpdates_PSX(FALSE);
-		TmpOT = iV_GetOTIndex_PSX();
-		iV_SetOTIndex_PSX(ORDERING_BUTTONRENDERING);
-#endif
-
-		ClearButton(Down,Size, buttonType);
-
-
-#ifndef BUTTONS_ALWAYS
-		iV_SetOTIndex_PSX(TmpOT);
-		iV_EnableTPageUpdates_PSX(TRUE);
-#endif
-
-//		pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-//
-//		/* Reassign the render buffer to be back to normal */
-//		if(!pie_Hardware())
-//		{
-//			iV_RenderAssign(iV_MODE_4101,&rendSurface);
-//		}
-	}
-#ifdef BUTTONS_ALWAYS
-	SetGeomOffset(GetDisplayWidth()/2,GetDisplayHeight()/2);
-#endif
-}
-
-
-// Create a button by rendering an image into it.
-//
-void CreateImageButton(IMAGEFILE *ImageFile,UWORD ImageID,RENDERED_BUTTON *Buffer,BOOL Down, UDWORD buttonType)
-{
-	UDWORD ox,oy;
-	UWORD TmpOT;
-
-	ox = oy = 0;
-	/*if(Down) 
-	{
-		ox = oy = 2;
-	} */
-
-#ifndef BUTTONS_ALWAYS
-	iV_EnableTPageUpdates_PSX(FALSE);
-	TmpOT = iV_GetOTIndex_PSX();
-	iV_SetOTIndex_PSX(ORDERING_BUTTONRENDERING);
-#endif
-	iV_DrawImage(ImageFile,ImageID,ButXPos+ox,ButYPos+oy);
-
-	ClearButton(Down,0, buttonType);
-
-#ifndef BUTTONS_ALWAYS
-	if(TmpOT > 128) {
-		DBPRINTF(("CreateImageButton %d\n",TmpOT);
-	}
-	iV_SetOTIndex_PSX(TmpOT);
-#endif
-	iV_EnableTPageUpdates_PSX(TRUE);
-}
-
-
-// Create a blank button.
-//
-void CreateBlankButton(RENDERED_BUTTON *Buffer,BOOL Down, UDWORD buttonType)
-{
-	UWORD TmpOT;
-	UDWORD ox,oy;
-
-	if(Down) {
-		ox = oy = 1;
-	} else {
-		ox = oy = 0;
-	}
-
-	iV_EnableTPageUpdates_PSX(FALSE);
-#ifndef BUTTONS_ALWAYS
-	TmpOT = iV_GetOTIndex_PSX();
-	iV_SetOTIndex_PSX(ORDERING_BUTTONRENDERING);
-#endif
-
-// Draw a question mark, bit of quick hack this.
-	iV_DrawTransImage(IntImages,IMAGE_QUESTION_MARK,ButXPos+ox+4,ButYPos+oy+3);
-
-	ClearButton(Down,0, buttonType);
-
-#ifndef BUTTONS_ALWAYS
-	if(TmpOT > 128) {
-		DBPRINTF(("CreateBlankButton %d\n",TmpOT);
-	}
-	iV_SetOTIndex_PSX(TmpOT);
-#endif
-	iV_EnableTPageUpdates_PSX(TRUE);
-}
-#endif
 
 // Render a button to display memory.
 //
@@ -4210,7 +3756,7 @@ BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, i
     return componentIMDs[ID];
   }
 
-  ASSERT((0,"StatGetComponent : Unknown component"));*/
+  ASSERT_TEXT(0,"StatGetComponent : Unknown component"));*/
 
   //	COMP_BASE_STATS *CompStat = (COMP_BASE_STATS *)Stat;
   //	DBPRINTF(("%s\n",Stat->pName));
@@ -4226,7 +3772,7 @@ BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, i
     //		return ((COMP_BASE_STATS *)Stat)->pIMD;
 
     case COMP_BRAIN:
-      //		ASSERT(( ((UBYTE*)Stat >= (UBYTE*)asCommandDroids) &&
+      //		ASSERT_TEXT( ((UBYTE*)Stat >= (UBYTE*)asCommandDroids) &&
       //				 ((UBYTE*)Stat < (UBYTE*)asCommandDroids + sizeof(asCommandDroids)),
       //				 "StatGetComponentIMD: This 'BRAIN_STATS' is actually meant to be a 'COMMAND_DROID'"));
 
@@ -4267,15 +3813,12 @@ BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, i
 
     default:
       //COMP_UNKNOWN should be an error
-      ASSERT((FALSE, "StatGetComponent : Unknown component"));
+      Fatal("StatGetComponent : Unknown component");
   }
-
-  return FALSE;
 }
 
 BOOL StatIsResearch(BASE_STATS* Stat) { return (Stat->ref >= REF_RESEARCH_START && Stat->ref < REF_RESEARCH_START + REF_RANGE); }
 
-//void StatGetResearchImage(BASE_STATS *psStat, SDWORD *Image,iIMDShape **Shape, BOOL drawTechIcon)
 void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, BASE_STATS** ppGraphicData, BOOL drawTechIcon)
 {
   *Image = -1;
@@ -4611,8 +4154,7 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   //allocate this outside of the if so the rank icons are always draw
   psDroid = static_cast<DROID*>(Buffer->Data);
   //there should always be a droid associated with the button
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "intDisplayTransportButton: invalid droid pointer"));
-
+  
 #ifdef WIN32
   /*	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || 
     (Form->state!=Buffer->State) ) 
@@ -4639,8 +4181,7 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
     //psDroid = (DROID*)Buffer->Data;
 
     //there should always be a droid associated with the button
-    //ASSERT((PTRVALID(psDroid, sizeof(DROID)),
-    //	"intDisplayTransportButton: invalid droid pointer"));
+    //    //	"intDisplayTransportButton: invalid droid pointer"));
 
     if (psDroid)
       RenderToButton(nullptr, 0, psDroid, psDroid->player, Buffer, Down, IMDTYPE_DROID,TOPBUTTON);
@@ -4916,7 +4457,7 @@ void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   UNUSEDPARAMETER(xOffset);
   UNUSEDPARAMETER(yOffset);
 
-  ASSERT((psMsg->type == MSG_PROXIMITY, "Invalid message type"));
+  ASSERT_TEXT(psMsg->type == MSG_PROXIMITY, "Invalid message type");
 
   //if no data - ignore message
   if (psMsg->pViewData == nullptr)

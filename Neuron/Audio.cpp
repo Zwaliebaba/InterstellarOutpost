@@ -67,7 +67,7 @@ BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback)
 
 BOOL audio_Shutdown()
 {
-  AUDIO_SAMPLE* psSample = nullptr,* psSampleTemp = nullptr;
+  AUDIO_SAMPLE *psSample = nullptr, *psSampleTemp = nullptr;
   BOOL bOK;
 
   /* if audio not enabled return TRUE to carry on game without audio */
@@ -122,7 +122,8 @@ void audio_PlayPreviousQueueTrack(void)
 
 BOOL audio_GetPreviousQueueTrackPos(SDWORD* iX, SDWORD* iY, SDWORD* iZ)
 {
-  if (g_sPreviousSample.x != SAMPLE_COORD_INVALID && g_sPreviousSample.y != SAMPLE_COORD_INVALID && g_sPreviousSample.z != SAMPLE_COORD_INVALID)
+  if (g_sPreviousSample.x != SAMPLE_COORD_INVALID && g_sPreviousSample.y != SAMPLE_COORD_INVALID && g_sPreviousSample.z !=
+    SAMPLE_COORD_INVALID)
   {
     *iX = g_sPreviousSample.x;
     *iY = g_sPreviousSample.y;
@@ -233,7 +234,7 @@ AUDIO_SAMPLE* audio_QueueSample(SDWORD iTrack)
   if (g_bAudioEnabled == FALSE || g_bAudioPaused == TRUE || g_bStopAll == TRUE)
     return nullptr;
 
-  ASSERT(( sound_CheckTrack( iTrack ) == TRUE, "audio_QueueSample: track %i outside limits\n", iTrack ));
+  ASSERT_TEXT(sound_CheckTrack( iTrack ) == TRUE, "audio_QueueSample: track %i outside limits\n", iTrack);
 
   /* reject track if too many of same ID already in queue */
   if (audio_CheckSameQueueTracksPlaying(iTrack) == FALSE)
@@ -395,6 +396,7 @@ BOOL audio_Update(void)
   /* loop through 3D sounds and remove if finished or update position */
   AUDIO_SAMPLE* psSample = g_psSampleList;
   while (psSample != nullptr)
+  {
     /* remove finished samples from list */
     if (psSample->bRemove == TRUE)
     {
@@ -424,6 +426,7 @@ BOOL audio_Update(void)
       /* next sample */
       psSample = psSample->psNext;
     }
+  }
 
   sound_Update();
 
@@ -469,7 +472,7 @@ BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int 
     return TRUE;
 
   /* get track pointer from resource */
-  TRACK* psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
+  auto psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
 
   if (psTrack == nullptr)
   {
@@ -487,14 +490,12 @@ BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int 
   }
   return sound_SetTrackVals(psTrack, bLoop, *piID, iVol, iPriority, iAudibleRadius, VagID);
 #else
-{
-	UDWORD TrackID;
+  {
+    UDWORD TrackID;
 
-	sscanf(szFileName,"%d",&TrackID);
-	printf("audio_SetTrackVals [%s] TrackNum=%d VagID=%d\n",szFileName,TrackID);
-	
-}	
-		return(TRUE);		
+    sscanf(szFileName, "%d", &TrackID);
+    printf("audio_SetTrackVals [%s] TrackNum=%d VagID=%d\n", szFileName, TrackID);
+  } return (TRUE);
 #endif
 }
 
@@ -505,7 +506,7 @@ BOOL audio_SetTrackValsHashName(UDWORD hash, BOOL bLoop, int iTrack, int iVol, i
     return TRUE;
 
   /* get track pointer from resource */
-  TRACK* psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
+  auto psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
 
   if (psTrack == nullptr)
     return FALSE;
@@ -673,7 +674,7 @@ BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUser
 
   return FALSE;
 #else
-	return TRUE;
+  return TRUE;
 #endif
 }
 
@@ -713,7 +714,7 @@ void audio_PlayTrack(int iTrack)
     return;
 
 #ifdef PSX
-	KeyOnSFX(iTrack,0);	// play sfx to try it out
+  KeyOnSFX(iTrack, 0);	// play sfx to try it out
 #else
 
   HEAP_ALLOC(g_psSampleHeap, (void**)&psSample);
@@ -795,7 +796,7 @@ void audio_ResumeAll(void)
 
 void audio_StopAll(void)
 {
-  AUDIO_SAMPLE* psSample,* psSampleTemp;
+  AUDIO_SAMPLE *psSample, *psSampleTemp;
 
   /* return if audio not enabled */
   if (g_bAudioEnabled == FALSE)
@@ -850,7 +851,7 @@ SDWORD audio_GetTrackID(char szFileName[])
   /* return if audio not enabled */
   if (g_bAudioEnabled == FALSE)
     return SAMPLE_NOT_FOUND;
-  TRACK* psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
+  auto psTrack = static_cast<TRACK*>(resGetData("WAV", szFileName));
 
   if (psTrack == nullptr)
     return SAMPLE_NOT_FOUND;
@@ -863,7 +864,7 @@ SDWORD audio_GetTrackIDFromHash(UDWORD hash)
   /* return if audio not enabled */
   if (g_bAudioEnabled == FALSE)
     return SAMPLE_NOT_FOUND;
-  TRACK* psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
+  auto psTrack = static_cast<TRACK*>(resGetDataFromHash("WAV", hash));
 
   if (psTrack == nullptr)
     return SAMPLE_NOT_FOUND;

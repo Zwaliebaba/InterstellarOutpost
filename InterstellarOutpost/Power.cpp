@@ -276,43 +276,10 @@ STRUCTURE* powerStructList(UBYTE player)
   return (apsStructLists[player]);
 }
 
-//returns the relevant list based on OffWorld or OnWorld for the accruePower function
-/*STRUCTURE* powerUpdateStructList(UBYTE player)
-{
-	static BYTE		first[MAX_PLAYERS] = {TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE};
-
-	if (offWorldKeepLists)
-	{
-		if (first[player])
-		{
-			first[player] = FALSE;
-			return (mission.apsStructLists[player]);
-		}
-		else
-		{
-			first[player] = TRUE;
-			return (apsStructLists[player]);
-		}
-	}
-	else
-	{
-		return (apsStructLists[player]);
-	}
-}*/
-
 /* Update current power based on what Power Generators exist */
 void updatePlayerPower(UDWORD player)
 {
   STRUCTURE* psStruct;//, *psList;
-
-  /*if (offWorldKeepLists)
-  {
-    psList = mission.apsStructLists[player];
-  }
-  else
-  {
-    psList = apsStructLists[player];
-  }*/
 
   //for (psStruct = psList; psStruct != NULL; psStruct = psStruct->psNext)
   for (psStruct = powerStructList(static_cast<UBYTE>(player)); psStruct != nullptr; psStruct = psStruct->psNext)
@@ -322,32 +289,6 @@ void updatePlayerPower(UDWORD player)
   if (asPower[player]->psLastPowered AND asPower[player]->psLastPowered->died)
     asPower[player]->psLastPowered = nullptr;
 }
-
-/* Update current power based on what was extracted during the last cycle and 
-   what Power Generators exist */
-/*void updatePlayerPower(UDWORD player)
-{
-	STRUCTURE		*psStruct;
-
-	if (asPower[player]->extractedPower == 0)
-	{
-		return;
-	}
-
-	/*may need to order the structures so that the Power Gen with the highest 
-	multiplier is used first so that the player gets maximum power output. For now
-	all multiplier are the same*/
-
-/*for (psStruct = apsStructLists[player]; psStruct != NULL AND 
-  asPower[player]->extractedPower != 0; psStruct = psStruct->psNext)
-{
-  if (psStruct->pStructureType->type == REF_POWER_GEN AND psStruct->
-    status == SS_BUILT)
-  {
-    updateCurrentPower((POWER_GEN *)psStruct->pFunctionality, player);
-  }
-}
-}*/
 
 /* Updates the current power based on the extracted power and a Power Generator*/
 void updateCurrentPower(POWER_GEN* psPowerGen, UDWORD player)
@@ -444,77 +385,6 @@ void newGameInitPower(void)
     //add as opposed to set
     addPower(inc, 400);
 }
-
-/*this keeps track of which object was the last to receive power. Power is 
-passed through the object lists each cycle whilst there is some*/
-/*void spreadPower(UBYTE player)
-{
-	STRUCTURE	*psLastPowered = NULL, *psStartStruct;
-	UDWORD		lastPower = asPower[player]->currentPower;
-	UBYTE		first = TRUE, warning = 0;
-
-	psStartStruct = asPower[player]->psLastPowered;
-	//if (!psStartStruct OR psStartStruct->died)
-	//if (!psStartStruct)
-	//{
-	//	psStartStruct = powerUpdateStructList(player);
-	//}
-
-	//got to have the minimum power
-	while ((asPower[player]->currentPower > POWER_PER_CYCLE) OR (!powerCalculated))
-	{
-		//little test to see if we're looping indefinately!
-		warning++;
-		if (warning > 1000)
-		{
-			ASSERT((FALSE, 
-				"spreading power round more than 1000 buildings for player %d?", 
-				player));
-			warning = 0;
-		}
-
-		//if haven't used any power and been through the whole list of 
-		//structures then jump out
-		if (!first)
-		{
-			if (psStartStruct == asPower[player]->psLastPowered)
-			{
-				//back to the start struct
-				if (lastPower == asPower[player]->currentPower)
-				{
-					return;
-				}
-				lastPower = asPower[player]->currentPower;
-			}
-		}
-		first = FALSE;
-		//determine which object is to receive the power
-		//check for last in list or nothing available
-		if (asPower[player]->psLastPowered == NULL)
-		{
-			//back to top of list
-			psNextPowered = powerUpdateStructList(player);
-			psStartStruct = psNextPowered;
-			warning = 0;
-		}
-		else
-		{
-			//get the next in the list
-			psNextPowered = asPower[player]->psLastPowered->psNext;
-			//check for last in list
-			if (psNextPowered == NULL)
-			{
-				psNextPowered = powerUpdateStructList(player);
-				warning = 0;
-			}
-		}
-		if (psNextPowered)
-		{
-			accruePower(psNextPowered);
-			asPower[player]->psLastPowered = psNextPowered;
-		}
-	}
-}*/
 
 /*accrue the power in the facilities that require it - returns TRUE if use some power*/
 BOOL accruePower(BASE_OBJECT* psObject)
@@ -715,7 +585,7 @@ BOOL accruePower(BASE_OBJECT* psObject)
           break;
       }
       break;
-    default: ASSERT((FALSE, "accruePower: Invalid object type"));
+    default: Fatal("accruePower: Invalid object type");
   }
 
   return bPowerUsed;
@@ -732,7 +602,7 @@ void powerDestroyObject(BASE_OBJECT* psObject)
 /*checks if the Object to be powered next - returns TRUE if power*/
 BOOL getLastPowered(BASE_OBJECT* psObject)
 {
-  ASSERT((psObject != NULL, "getLastPowered - invalid object"));
+  ASSERT_TEXT(psObject != NULL, "getLastPowered - invalid object");
 
   if (asPower[psObject->player]->psLastPowered == nullptr)
     return TRUE;
@@ -774,8 +644,7 @@ BOOL structUsesPower(STRUCTURE* psStruct)
 {
   BOOL bUsesPower = FALSE;
 
-  ASSERT((PTRVALID(psStruct, sizeof(STRUCTURE)), "structUsesPower: Invalid Structure pointer"));
-
+  
   switch (psStruct->pStructureType->type)
   {
     case REF_FACTORY:
@@ -798,8 +667,7 @@ BOOL droidUsesPower(DROID* psDroid)
 {
   BOOL bUsesPower = FALSE;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "unitUsesPower: Invalid unit pointer"));
-
+  
   switch (psDroid->droidType)
   {
     case DROID_CONSTRUCT:
@@ -840,379 +708,10 @@ void powerCheck(BOOL bBeforePowerUsed, UBYTE player)
     there was some power at the start of the loop to use*/
     if (psLastPowered != nullptr AND psLastPowered == asPower[player]->psLastPowered AND bPowerBefore)
     {
-      ASSERT((FALSE, "powerCheck: trouble at mill!"));
+      Fatal("powerCheck: trouble at mill!");
       //initialise so something can have some power next cycle
       asPower[player]->psLastPowered = nullptr;
     }
   }
 }
 #endif
-
-/*initialise the PlayerPower based on what structures are available*/
-/*BOOL initPlayerPower(void)
-{
-	UDWORD		player, usedPower;
-	STRUCTURE	*psBuilding;
-
-	//total up the resources
-	for (player = 0; player < MAX_PLAYERS; player++)
-	{
-		asPower[player]->extractedPower = 0;
-		for (psBuilding = apsStructLists[player]; psBuilding != NULL; psBuilding =
-			psBuilding->psNext)
-		{
-			if (psBuilding->pStructureType->type == REF_RESOURCE_EXTRACTOR OR
-				psBuilding->pStructureType->type == REF_HQ)
-			{
-				extractedPowerUpdate(psBuilding);
-			}
-		}
-	}
-	
-	//calculate the total available and capacity
-	for (player = 0; player < MAX_PLAYERS; player++)
-	{
-		asPower[player]->availablePower = 0;
-		asPower[player]->capacity = 0;
-		for (psBuilding = apsStructLists[player]; psBuilding != NULL; psBuilding =
-			psBuilding->psNext)
-		{
-			if (psBuilding->pStructureType->type == REF_POWER_GEN OR
-				psBuilding->pStructureType->type == REF_HQ)
-			{
-				capacityUpdate(psBuilding);
-			}
-		}
-	}
-
-	//adjust for the power already used 
-	for (player = 0; player < MAX_PLAYERS; player++)
-	{
-		usedPower = calcPlayerUsedPower(player);
-		if (usedPower > 0)
-		{
-			if ((SDWORD)asPower[player]->availablePower < usedPower)
-			{
-				asPower[player]->usedPower = asPower[player]->availablePower - 
-					usedPower;
-				asPower[player]->availablePower = 0;
-//				audio_PlayTrack( ID_SOUND_POWER_LOW );
-			}
-			else
-			{
-				asPower[player]->availablePower -= usedPower;
-				asPower[player]->usedPower = usedPower;
-			}
-		}
-	}
-
-	return TRUE;
-}*/
-
-/*check the available power - if enough return true, else return false */
-/*BOOL checkPower(UDWORD player, UDWORD quantity, BOOL playAudio)
-{
-	//if not doing a check on the power - just return TRUE
-	if (!powerCalculated)
-	{
-		return TRUE;
-	}
-
-	if (asPower[player]->availablePower >= quantity)
-	{
-		return TRUE;
-	}
-	else if (player == selectedPlayer)
-	{
-#ifdef PSX
-#warning POWER LOW IS DISABLED
-		return TRUE;
-#endif
-		if (playAudio && player == selectedPlayer)
-		{
-			audio_QueueTrack( ID_SOUND_POWER_LOW );
-			return FALSE;
-		}
-	}
-	return FALSE;
-}*/
-
-/*check the available power - if enough subtracts the amount
- required to perform the task and returns true, else returns
- false */
-/*BOOL usePower(UDWORD player, UDWORD quantity)
-{
-	//if not doing a check on the power - just use the power and return TRUE
-	if (!powerCalculated)
-	{
-		if (asPower[player]->usedPower >= 0)
-		{
-			asPower[player]->usedPower += quantity;
-		}
-		else
-		{
-			asPower[player]->usedPower -= quantity;
-		}
-
-		return TRUE;
-	}
-
-	//check there is enough first
-	if (asPower[player]->availablePower >= quantity)
-	{
-		asPower[player]->availablePower -= quantity;
-		asPower[player]->usedPower += quantity;
-		return TRUE;
-	}
-	else if (player == selectedPlayer)
-	{
-#ifdef PSX
-#warning POWER LOW IS DISABLED
-		return TRUE;
-#endif
-
-		if(titleMode == FORCESELECT) //|| (titleMode == DESIGNSCREEN))
-		{
-			return FALSE;
-		}
-
-		if(player == selectedPlayer)
-		{
-			audio_QueueTrack( ID_SOUND_POWER_LOW );
-		}
-
-		return FALSE;
-	}
-}*/
-
-//return the power when a structure/droid is destroyed
-/*void returnPower(UDWORD player, UDWORD quantity)
-{
-	if (asPower[player]->usedPower < 0)
-	{
-		asPower[player]->usedPower += quantity;
-	}
-	else
-	{
-		asPower[player]->usedPower -= quantity;
-		asPower[player]->availablePower += quantity;
-	}
-}*/
-
-/*Update the available power if necessary */
-/*void availablePowerUpdate(STRUCTURE *psBuilding)
-{
-	UDWORD			power;
-
-	//check its the correct type of building
-	if (psBuilding->pStructureType->type == REF_POWER_GEN OR 
-		psBuilding->pStructureType->type == REF_HQ)
-	{
-		if ((SDWORD)(asPower[psBuilding->player]->extractedPower) > asPower[psBuilding->
-			player]->capacity)
-		{
-			power = asPower[psBuilding->player]->capacity;
-			asPower[psBuilding->player]->extractedPower -= power;
-		}
-		else
-		{
-			power = asPower[psBuilding->player]->extractedPower;
-			asPower[psBuilding->player]->extractedPower = 0;
-		}
-
-		//for power gens need to use the multiplier
-		//if (psBuilding->pStructureType->type == REF_POWER_GEN)
-		//{
-		//	power = power * ((POWER_GEN *)psBuilding->pFunctionality)->multiplier;
-		//}
-		
-		asPower[psBuilding->player]->capacity -= power;
-		asPower[psBuilding->player]->availablePower += power ;
-	}
-}*/
-
-/*Update the extracted power if necessary */
-/*void extractedPowerUpdate(STRUCTURE *psBuilding)
-{
-	STRUCTURE	*psStruct;
-	UDWORD		power = 0;
-
-	if (psBuilding->pStructureType->type == REF_RESOURCE_EXTRACTOR)
-	{
-		power = ((RES_EXTRACTOR *)psBuilding->pFunctionality)->power;
-	}
-	if (psBuilding->pStructureType->type == REF_HQ)
-	{
-		power = ((HQ_FUNCTION *)psBuilding->pStructureType->asFuncList[0])->power;
-	}
-	if (power)
-	{
-		asPower[psBuilding->player]->extractedPower += power;
-
-		//increase in extracted power might lead to more power being available.
-		if (asPower[psBuilding->player]->capacity != 0)
-		{
-			for (psStruct = apsStructLists[psBuilding->player]; psStruct != NULL AND
-				asPower[psBuilding->player]->extractedPower != 0; psStruct = 
-				psStruct->psNext)
-			{
-				if (psStruct->pStructureType->type == REF_POWER_GEN OR 
-					psStruct->pStructureType->type == REF_HQ)
-				{
-					availablePowerUpdate(psStruct);
-				}
-			}
-		}
-	}
-}*/
-
-/*update the generator capacity if necessary. This function is called whenever 
-  a Power Generator or Power Module is built or HQ is built*/
-/*void capacityUpdate(STRUCTURE * psBuilding)
-{
-	UDWORD		power = 0;
- 
-	if (psBuilding->pStructureType->type == REF_POWER_GEN)
-	{
-		//only add on module power if this is what has been built BIT OF A HACK REALLY!
-		if (((POWER_GEN*)psBuilding->pFunctionality)->power != ((POWER_GEN_FUNCTION*)
-			psBuilding->pStructureType->asFuncList[0])->powerOutput)
-		{
-			//subtract the power output without modules
-			asPower[psBuilding->player]->capacity -= ((POWER_GEN_FUNCTION*)
-				psBuilding->pStructureType->asFuncList[0])->powerOutput;
-		}
-		//asPower[psBuilding->player]->capacity += (((POWER_GEN *)psBuilding->
-		//	pFunctionality)->power * ((POWER_GEN *)psBuilding->pFunctionality)->
-		//	multiplier);
-
-		power = (((POWER_GEN *)psBuilding->pFunctionality)->power * 
-			((POWER_GEN *)psBuilding->pFunctionality)->multiplier);
-	}
-	else
-	{
-		if (psBuilding->pStructureType->type == REF_HQ)
-		{
-			power = ((HQ_FUNCTION *)psBuilding->pStructureType->asFuncList[0])->power;
-		}
-	}
-	if (power)
-	{
-		asPower[psBuilding->player]->capacity += power;
-
-		//now check if there is any spare extracted power
-		if (asPower[psBuilding->player]->extractedPower != 0)
-		{
-			availablePowerUpdate(psBuilding);
-		}
-	}
-}*/
-
-/*reset the power levels when a power_gen or resource_extractor is destroyed */
-/*BOOL resetPlayerPower(UDWORD player, STRUCTURE *psStruct)
-{
-	STRUCTURE	*psBuilding;
-	UDWORD		usedPower;
-
-
-	asPower[player]->extractedPower = 0;
-	asPower[player]->capacity = 0;
-
-	//total up the resources
-	for (psBuilding = apsStructLists[player]; psBuilding != NULL; psBuilding =
-		psBuilding->psNext)
-	{
-		if (psStruct != psBuilding)
-		{
-			if (psBuilding->pStructureType->type == REF_RESOURCE_EXTRACTOR OR
-				psBuilding->pStructureType->type == REF_HQ)
-			{
-				extractedPowerUpdate(psBuilding);
-			}
-		}
-	}
-
-	asPower[player]->availablePower = 0;
-	
-	// add multiplayer allowances if a multiplayer game.
-#ifdef WIN32
-	if(bMultiPlayer && (game.dmatch || game.base == CAMP_CLEAN))
-	{
-		asPower[player]->availablePower = game.power+RESIDUAL_POW;		
-	}
-#endif
-
-	//calculate the total available and capacity
-	for (psBuilding = apsStructLists[player]; psBuilding != NULL; psBuilding =
-		psBuilding->psNext)
-	{
-		if (psStruct != psBuilding)
-		{
-			if (psBuilding->pStructureType->type == REF_POWER_GEN OR
-				psBuilding->pStructureType->type == REF_HQ)
-			{
-				capacityUpdate(psBuilding);
-			}
-		}
-	}
-
-	//adjust for the power already used
-	usedPower = calcPlayerUsedPower(player);
-	if ((SDWORD)asPower[player]->availablePower < usedPower)
-	{
-		asPower[player]->usedPower = asPower[player]->availablePower - 
-			usedPower;
-		asPower[player]->availablePower = 0;
-		if (player == selectedPlayer)
-		{
-			audio_QueueTrack( ID_SOUND_POWER_LOW );
-		}
-	}
-	else
-	{
-		asPower[player]->availablePower -= usedPower;
-		asPower[player]->usedPower = usedPower;
-	}
-
-	return TRUE;
-}*/
-
-/*looks through the player's list of droids and structures to see what power 
-has been used*/
-/*UDWORD calcPlayerUsedPower(UDWORD player)
-{
-	DROID		*psDroid;
-	STRUCTURE	*psStruct;
-	UDWORD		used = 0;
-
-	for (psDroid = apsDroidLists[player]; psDroid != NULL; psDroid = psDroid->
-		psNext)
-	{
-		used += psDroid->power;
-	}
-	for (psStruct = apsStructLists[player]; psStruct != NULL; psStruct = 
-		psStruct->psNext)
-	{
-		used += psStruct->pStructureType->powerToBuild;
-	}
-	return used;
-}*/
-
-/*resets the power levels for all players when power is turned back on*/
-/*void powerCalc(BOOL on)
-{
-	UDWORD		inc;
-
-	if (on)
-	{
-		powerCalculated = TRUE;
-		for (inc=0; inc < MAX_PLAYERS; inc++)
-		{
-			resetPlayerPower(inc, NULL);
-		}
-	}
-	else
-	{
-		powerCalculated = FALSE;
-	}
-}*/

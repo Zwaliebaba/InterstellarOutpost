@@ -159,12 +159,10 @@ BOOL sound_QueueSamplePlaying(void) { return !QSOUND(IsChannelDone( g_hQMixer, Q
 
 static void sound_SaveTrackData(TRACK* psTrack, QMIXWAVEPARAMS* psQMixParams, LPMIXWAVE psMixWave)
 {
-  RIFFDATA* psRiffData;
-
   psTrack->iTime = psMixWave->wh.dwBufferLength * 1000 / g_qMixConfig.dwSamplingRate + 1;
 
   /* add to riff data list */
-  psRiffData = static_cast<RIFFDATA*>(MALLOC(sizeof(RIFFDATA)));
+  RIFFDATA* psRiffData = static_cast<RIFFDATA*>(MALLOC(sizeof(RIFFDATA)));
   psRiffData->pWaveFormat = psQMixParams->Resident.Format;
   psRiffData->pubData = (UBYTE*)psQMixParams->Resident.Data;
   psRiffData->psMixWave = psMixWave;
@@ -176,11 +174,10 @@ static void sound_SaveTrackData(TRACK* psTrack, QMIXWAVEPARAMS* psQMixParams, LP
 BOOL sound_ReadTrackFromFile(TRACK* psTrack, char szFileName[])
 {
   QMIXWAVEPARAMS sQMixParams;
-  LPMIXWAVE psMixWave;
 
   memset(&sQMixParams, 0, sizeof(QMIXWAVEPARAMS));
   sQMixParams.FileName = szFileName;
-  psMixWave = QSOUND(OpenWaveEx( g_hQMixer, &sQMixParams, QMIX_FILE ));
+  LPMIXWAVE psMixWave = QSOUND(OpenWaveEx( g_hQMixer, &sQMixParams, QMIX_FILE ));
 
   if (psMixWave)
   {
@@ -197,7 +194,6 @@ static BOOL sound_ReadRiffMemResFile(QMIXWAVEPARAMS* pQMixParams, void* pBuffer,
 {
   MMIOINFO mmioInfo;
   MMCKINFO waveChunk, factChunk, formatChunk, dataChunk;
-  HMMIO hmmio;
 
   memset(pQMixParams, 0, sizeof(QMIXWAVEPARAMS));
 
@@ -206,7 +202,7 @@ static BOOL sound_ReadRiffMemResFile(QMIXWAVEPARAMS* pQMixParams, void* pBuffer,
   mmioInfo.cchBuffer = udwSize;
   mmioInfo.pchBuffer = static_cast<HPSTR>(pBuffer);
 
-  hmmio = mmioOpen(nullptr, &mmioInfo, MMIO_READ);
+  HMMIO hmmio = mmioOpen(nullptr, &mmioInfo, MMIO_READ);
   if (!hmmio)
     return FALSE;
 
@@ -265,12 +261,11 @@ static BOOL sound_ReadRiffMemResFile(QMIXWAVEPARAMS* pQMixParams, void* pBuffer,
 BOOL sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, UDWORD udwSize)
 {
   QMIXWAVEPARAMS sQMixParams;
-  LPMIXWAVE psMixWave;
 
   if (!sound_ReadRiffMemResFile(&sQMixParams, pBuffer, udwSize, &psTrack->bCompressed))
     return FALSE;
 
-  psMixWave = QSOUND(OpenWaveEx( g_hQMixer, &sQMixParams, QMIX_RESIDENT ));
+  LPMIXWAVE psMixWave = QSWaveMixOpenWaveEx( g_hQMixer, &sQMixParams, QMIX_RESIDENT );
 
   if (psMixWave)
   {
@@ -279,19 +274,12 @@ BOOL sound_ReadTrackFromBuffer(TRACK* psTrack, void* pBuffer, UDWORD udwSize)
   }
   g_iError = QSOUND(GetLastError());
   QSOUND(GetErrorText( g_iError, g_szErrMsg, MAX_STR ));
-  DBERROR(("sound_ReadTrackFromBuffer: %s", g_szErrMsg));
-  return FALSE;
+  DBERROR(("sound_ReadTrackFromBuffer: {}", g_szErrMsg));
 }
 
 void sound_FreeTrack(const TRACK* psTrack)
 {
   auto psRiffData = static_cast<RIFFDATA*>(psTrack->pMem);
-
-  if constexpr (!PTRVALID(psRiffData, sizeof(RIFFDATA)))
-  {
-    DBPRINTF(("sound_FreeTrack: invalid data pointer"));
-    return;
-  }
 
   g_uiRet = QSOUND(FreeWave( g_hQMixer, psRiffData->psMixWave ));
   if (g_uiRet != 0)
@@ -338,7 +326,7 @@ static void sound_SetupChannel(AUDIO_SAMPLE* psSample, QMIXPLAYPARAMS* pParams, 
 
 BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued)
 {
-  SDWORD iLoops, iPan;
+  SDWORD iLoops;
   QMIXPLAYPARAMS params;
   auto psRiffData = static_cast<RIFFDATA*>(psTrack->pMem);
 
@@ -351,7 +339,7 @@ BOOL sound_Play2DSample(TRACK* psTrack, AUDIO_SAMPLE* psSample, BOOL bQueued)
 
   sound_SetSampleVol(psSample, AUDIO_VOL_MAX, FALSE);
 
-  iPan = (AUDIO_PAN_MAX - AUDIO_PAN_MIN) / 2;
+  SDWORD iPan = (AUDIO_PAN_MAX - AUDIO_PAN_MIN) / 2;
   sound_SetSamplePan(psSample, iPan);
 
   g_uiRet = QSOUND(PlayEx( g_hQMixer, psSample->iSample, QMIX_QUEUEWAVE | QMIX_PLAY_NOTIFYSTOP, psRiffData->psMixWave, iLoops, &params ));

@@ -2,12 +2,9 @@
 #include "CmdDroid.h"
 #include "CmdDroidDef.h"
 #include "Group.h"
-#include "GTime.h"
 #include "Objects.h"
 #include "Order.h"
-#ifdef WIN32
 #include "multiplay.h"
-#endif
 
 extern UDWORD selectedPlayer;
 
@@ -146,8 +143,7 @@ void cmdDroidUpdateKills(DROID* psKiller)
 {
   DROID* psCommander;
 
-  ASSERT((PTRVALID(psKiller, sizeof(DROID)), "cmdUnitUpdateKills: invalid Unit pointer"));
-
+  
   if ((psKiller->psGroup != nullptr) && (psKiller->psGroup->type == GT_COMMAND))
   {
     psCommander = psKiller->psGroup->psCommander;
@@ -160,8 +156,7 @@ SDWORD cmdGetCommanderLevel(DROID* psDroid)
 {
   DROID* psCommander;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "cmdGetCommanderLevel: invalid droid pointer"));
-
+  
   if ((psDroid->psGroup != nullptr) && (psDroid->psGroup->type == GT_COMMAND))
   {
     psCommander = psDroid->psGroup->psCommander;
@@ -187,8 +182,8 @@ void cmdSelectSubDroids(DROID* psDroid)
 // set the number of command droids for a player
 void cmdDroidSetAvailable(SDWORD player, SDWORD num)
 {
-  ASSERT(((player >= 0) && (player < MAX_PLAYERS), "cmdUnitSetAvailable: invalid player number"));
-  ASSERT(((num > 0) && (num < MAX_CMDDROIDS), "cmdUnitSetAvailable: invalid player number"));
+  ASSERT_TEXT((player >= 0) && (player < MAX_PLAYERS), "cmdUnitSetAvailable: invalid player number");
+  ASSERT_TEXT((num > 0) && (num < MAX_CMDDROIDS), "cmdUnitSetAvailable: invalid player number");
 
   UNUSEDPARAMETER(player);
   UNUSEDPARAMETER(num);

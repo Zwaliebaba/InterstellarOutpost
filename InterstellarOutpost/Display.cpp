@@ -1037,14 +1037,14 @@ void processMouseClickInput(void)
   }
 
   selection = establishSelection(selectedPlayer);
-  ASSERT((selection<=POSSIBLE_SELECTIONS,"Weirdy selection!"));
+  ASSERT_TEXT(selection<=POSSIBLE_SELECTIONS,"Weirdy selection!");
 
   if ((selection != SC_INVALID) && !gamePaused())
   {
     BASE_OBJECT* ObjUnderMouse;
 
     item = itemUnderMouse(&ObjUnderMouse);
-    ASSERT((item<POSSIBLE_TARGETS,"Weirdy target!"));
+    ASSERT_TEXT(item<POSSIBLE_TARGETS,"Weirdy target!");
 
     // alliance override. If in alli then just use the move icon. - but not if its the same player
     //in single player, the genexp script defaults to setting an alliance between player 0 and selectedPlayer
@@ -1144,7 +1144,7 @@ void processMouseClickInput(void)
       BASE_OBJECT* ObjUnderMouse;
 
       item = itemUnderMouse(&ObjUnderMouse);
-      ASSERT((item<POSSIBLE_TARGETS,"Weirdy target!"));
+      ASSERT_TEXT(item<POSSIBLE_TARGETS,"Weirdy target!");
       if (item == MT_ENEMYDROID OR item == MT_ENEMYSTR OR item == MT_DAMFEATURE)
       {
         //display attack cursor
@@ -1691,446 +1691,12 @@ BASE_OBJECT* mouseTarget(void)
 
 UWORD lastangle;	// debugging only
 
-#ifdef PSX
-//BOOL IgnoreNextMouseClick = FALSE;
-#endif
-
 // Dummy structure stats used for positioning delivery points.
 static STRUCTURE_STATS ReposStats;
 static BOOL ReposValid = FALSE;
 static BOOL BVReposValid = FALSE;
 static FLAG_POSITION* ReposFlag;
 static BASE_OBJECT ReposObj;
-
-#ifdef PSX
-
-// Dummy structure stats used for positioning delivery points.
-//static STRUCTURE_STATS ReposStats;
-// Dummy base object used for camera tracking when repositioning delivery points in drive mode.
-static BOOL StructPosValid = FALSE;
-
-// Dummy base object used for camera tracking when in tactical mode.
-static BASE_OBJECT TacticalObj;
-static BOOL TacticalValid = FALSE;
-
-// Dummy base object used for camera orbiting a structure.
-static BASE_OBJECT OrbitObj;
-static BOOL OrbitValid = FALSE;
-
-
-
-
-BOOL OrbitIsValid(void)
-{
-	return OrbitValid;
-}
-
-
-void StartCameraMode(void)
-{
-	if(getWarCamStatus() == FALSE) {
-		shakeStop();	// Ensure screen shake stopped before starting camera mode.
-		setDrivingStatus(FALSE);
-
-		if(camFindDroidTarget() == NULL) {
-			intGotoNextDroidType(NULL,DROID_ANY,TRUE);
-		}
-		camToggleStatus();
-		camSetMode(CAMMODE_BEHIND);
-
-#ifndef MOUSE_EMULATION_ALLOWED
-		intRemoveReticule();
-#endif
-#ifdef PSX
-		EnableMouseDraw(FALSE);
-#endif
-	}
-}
-
-
-void StopCameraMode(void)
-{
-	if(getWarCamStatus() == TRUE) {
-		camToggleStatus();
-#ifndef MOUSE_EMULATION_ALLOWED
-		intAddReticule();
-#endif
-		StopDriverMode();
-#ifdef PSX
-		EnableMouseDraw(TRUE);
-#endif
-	}
-}
-
-
-// Start the camera orbiting around an object.
-//
-BOOL StartObjectOrbit(BASE_OBJECT *psObj)
-{
-	if(psObj != NULL) {
-		OrbitObj.type = OBJ_DROID;
-		OrbitObj.selected = TRUE;
-		OrbitObj.died = FALSE;
-		OrbitObj.direction = 0;
-		OrbitObj.x = psObj->x;
-		OrbitObj.y = psObj->y;
-		OrbitObj.z = psObj->z;
-		OrbitValid = TRUE;
-
-		camAllignWithTarget(&OrbitObj);
-
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
-
-// Stop the camera orbiting around an object.
-//
-void CancelObjectOrbit(void)
-{
-	DBPRINTF(("CancelObjectOrbit\n"));
-	if(OrbitValid)
-	{
-		DBPRINTF(("Orbit canceled\n"));
-#ifdef PSX
-		camSetMode(CAMMODE_BEHIND);
-#endif
-		if(driveModeActive())
-		{
-			DROID *Driven = driveGetDriven();
-			if(Driven != NULL) {
-//				Driven->selected = TRUE;
-				SelectDroid(Driven);
-				camAllignWithTarget(Driven);
-			}
-			driveEnableControl();
-		}
-		OrbitValid = FALSE;
-	}
-}
-
-// Get the current screen position of the delivery point.
-//
-BOOL GetDeliveryRepos(UDWORD *xPos,UDWORD *yPos)
-{
-	if((ReposValid) && (ReposFlag!=NULL))
-	{
-		*xPos = scoord_PC2PSXx(ReposFlag->screenX);
-		*yPos = scoord_PC2PSXy(ReposFlag->screenY);
-		return TRUE;
-	}
-
-	return FALSE;
-}
-
-
-// Is there a valid delivery point repositioning going on.
-//
-//BOOL DeliveryReposValid(void)
-//{
-//	return ReposValid && (ReposFlag !=NULL);
-//}
-
-// User control of delivery point repositioning.
-//
-/*void MoveDeliveryRepos(SDWORD xVel,SDWORD yVel)
-{
-	if((ReposValid) && (ReposFlag!=NULL)) {
-		FRACT	cosine, sine;
-		FRACT	xDif,yDif;
-		UDWORD	direction;
-
-		direction = angle_IVIS2PSX(65536 - player.r.y);
-
-		cosine = (FRACT)rcos(direction);
-		sine = (FRACT)rsin(direction);
-
-		yVel = -yVel;
-		xDif =  cosine*xVel + sine*yVel;
-		yDif =  sine*xVel - cosine*yVel;
-
-//		DBPRINTF(("%d %d : %d %d\n",xVel,yVel,xDif,yDif);
-
-		SetMousePos(0,iV_GetDisplayWidth()/2,iV_GetDisplayHeight()/2);
-		ReposObj.x += MAKEINT(xDif);
-		ReposObj.y += MAKEINT(yDif);
-//DBPRINTF(("%d %d\n",ReposObj.x,ReposObj.y);
-//		ReposFlag->coords.x += xVel;
-//		ReposFlag->coords.y += yVel;
-	}
-}*/
-
-// Start tactical scroll.
-//
-void StartTacticalScroll(BOOL driveActive)
-{
-	TacticalValid = FALSE;
-
-	// Setup dummy object structure so warcam can follow the scroll.
-	if(driveActive) {
-		UDWORD XPos,YPos;
-		GetRadarPlayerPos(&XPos,&YPos);
-		TacticalObj.type = OBJ_DROID;
-		TacticalObj.selected = TRUE;
-		TacticalObj.died = FALSE;
-		TacticalObj.direction = 0;
-		TacticalObj.x = XPos;	//player.p.x;
-		TacticalObj.y = YPos;	//player.p.z;
-		TacticalObj.z = 0;		//player.p.y;
-		TacticalValid = TRUE;
-
-		camAllignWithTarget(&TacticalObj);
-		camSetMode(CAMMODE_TOPDOWN);
-		camSetDamping(2,8,8);
-	}
-}
-
-
-void StartTacticalScrollObj(BOOL driveActive,BASE_OBJECT *psObj)
-{
-	TacticalValid = FALSE;
-
-	// Setup dummy object structure so warcam can follow the scroll.
-	if(driveActive) {
-		UDWORD XPos,YPos;
-		GetRadarPlayerPos(&XPos,&YPos);
-		TacticalObj.type = OBJ_DROID;
-		TacticalObj.selected = TRUE;
-		TacticalObj.died = FALSE;
-		TacticalObj.direction = 0;
-		TacticalObj.x = psObj->x;
-		TacticalObj.y = psObj->y;
-		TacticalObj.z = 0;
-		TacticalValid = TRUE;
-
-		camAllignWithTarget(&TacticalObj);
-		camSetMode(CAMMODE_TOPDOWN);
-		camSetDamping(2,8,8);
-	}
-}
-
-
-// Cancel tactical scroll.
-//
-void CancelTacticalScroll(void)
-{
-	if(TacticalValid)
-	{
-#ifdef PSX
-		camSetMode(CAMMODE_BEHIND);
-		camResetDamping();
-//		camSetDamping(TRUE);
-#endif
-		if(driveModeActive())
-		{
-			DROID *Driven = driveGetDriven();
-			if(Driven != NULL) {
-//				Driven->selected = TRUE;
-				SelectDroid(Driven);
-				camAllignWithTarget(Driven);
-			}
-			driveEnableControl();
-		}
-		TacticalValid = FALSE;
-		dragBox3D.status == DRAG_INACTIVE;
-	}
-}
-
-
-void MoveInDirection(UDWORD direction,SDWORD xVel,SDWORD yVel,SDWORD *dx,SDWORD *dy)
-{
-	FRACT	cosine, sine;
-	FRACT	xDif,yDif;
-
-	cosine = (FRACT)rcos(direction);
-	sine = (FRACT)rsin(direction);
-
-	yVel = -yVel;
-	xDif =  cosine*xVel + sine*yVel;
-	yDif =  sine*xVel - cosine*yVel;
-
-	SetMousePos(0,iV_GetDisplayWidth()/2,iV_GetDisplayHeight()/2);
-
-	*dx = MAKEINT(xDif);
-	*dy = MAKEINT(yDif);
-}
-
-
-#define TBOXSTEP	32
-#define TBOXMINSIZE	0
-#define TBOXMAXSIZE	192
-
-static SWORD TBoxSize;
-static UWORD TBoxColourIndex;
-
-// Initialise the 3d grow selection box thing.
-//
-void tboxInitialise(void)
-{
-	TBoxSize = 0;
-	TBoxColourIndex = 0;
-}
-
-
-// Grow the box.
-//
-void tboxGrow(void)
-{
-	TBoxSize += TBOXSTEP;
-
-	if(TBoxSize > TBOXMAXSIZE)  {
-		TBoxSize = 0;
-	}
-}
-
-
-// Return TRUE if selection box has non zero size.
-//
-BOOL tboxValid(void)
-{
-	return TBoxSize > 0 ? TRUE:FALSE;
-}
-
-
-// Select all units within the box.
-//
-void tboxSelect(void)
-{
-	DROID *psCurr,*psCurr2;
-	QUAD Quad;
-	POINT pt;
-	BOOL GotOne = FALSE;
-
-	if(TBoxSize > 0) {
-
-	   	for(psCurr = apsDroidLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext) {
-
-			if(psCurr->player == selectedPlayer) {
-
-				// Get the droids screen position.
-				pt.x = psCurr->sDisplay.screenX;
-				pt.y = psCurr->sDisplay.screenY;
-
-				// Get the selection box quad.
-				Quad.coords[0].x = mouseX()-TBoxSize; // TOP LEFT
-				Quad.coords[0].y = mouseY()-TBoxSize;
-				Quad.coords[1].x = mouseX()+TBoxSize; // TOP RIGHT
-				Quad.coords[1].y = mouseY()-TBoxSize;
-				Quad.coords[2].x = mouseX()+TBoxSize; // BOTTOM RIGHT
-				Quad.coords[2].y = mouseY()+TBoxSize;
-				Quad.coords[3].x = mouseX()-TBoxSize; // BOTTOM LEFT
-				Quad.coords[3].y = mouseY()+TBoxSize;
-
-				// Do the is a point in a quad thing.
-				if(inQuad(&pt,&Quad)) {
-//					psCurr->selected = TRUE;
-					SelectDroid(psCurr);
-
-
-					// If we got one and it's the first one we got then de-select all the others.
-					if(GotOne == FALSE) {
-
-						// if its the first selected droid, then call the tutorial callback to inform it.
-						if (bInTutorial)
-						{
-							psCBSelectedDroid = psCurr;
-							eventFireCallbackTrigger(CALL_DROID_SELECTED);
-							psCBSelectedDroid = NULL;
-						}
-
-					   	for(psCurr2 = apsDroidLists[selectedPlayer]; psCurr2; psCurr2 = psCurr2->psNext) {
-							if(psCurr2 != psCurr) {
-								psCurr2->selected = FALSE;
-							}
-						}
-					}
-
-					GotOne = TRUE;
-				}
-			}
-		}
-
-		TBoxSize = 0;
-	}
-}
-
-
-// Draw the selection box.
-//
-void tboxDraw(void)
-{
-	if(TBoxSize > 0) {
-		TBoxColourIndex++;
-
-		iV_Box( mouseX()-TBoxSize,mouseY()-TBoxSize,
-				mouseX()+TBoxSize,mouseY()+TBoxSize,
-				boxPulseColours[TBoxColourIndex % BOX_PULSE_SIZE] );
-		TransBoxFillRGB_psx(mouseX()-TBoxSize,mouseY()-TBoxSize,
-							mouseX()+TBoxSize,mouseY()+TBoxSize,
-							64,64,64 );
-	}
-}
-
-
-
-
-
-// User control of tactical view.
-//
-void MoveTacticalScroll(SDWORD xVel,SDWORD yVel)
-{
-	if(TacticalValid && !driveInterfaceEnabled()) {
-		SDWORD dx,dy;
-		SDWORD x,y;
-
-		MoveInDirection(angle_IVIS2PSX(65536 - player.r.y),xVel/TD_SCROLL_DIV,yVel/TD_SCROLL_DIV,&dx,&dy);
-		TacticalObj.x += dx;
-		TacticalObj.y += dy;
-		CheckObjInScrollLimits(&TacticalObj.x,&TacticalObj.y);
-
-		// if square pressed then grow the selection box.
-		if(VPadTriggered(VPAD_SELECTIONBOX)) {
-			tboxGrow();
-		}
-
-		// if the selection box is defined ie has non zero size then...
-		if(tboxValid()) {
-			// if x pressed , select things within the selection box.
-//			if(VPadTriggered(VPAD_MOUSELB)) {
-			if(MouseLeftPressed()) {
-				tboxSelect();
-			}
-
-			// if triangle pressed, cancel the selection box.
-//			if(VPadTriggered(VPAD_CLOSE)) {
-			if(VPadTriggered(VPAD_BATTLEVIEW)) {
-				tboxInitialise();
-			}
-
-			tboxDraw();
-		}
-	}
-}
-
-
-// User control of delivery point repositioning.
-//
-void MoveDeliveryRepos(SDWORD xVel,SDWORD yVel)
-{
-	if((ReposValid) && (ReposFlag!=NULL)) {
-		SDWORD dx,dy;
-
-		MoveInDirection(angle_IVIS2PSX(65536 - player.r.y),xVel/TD_SCROLL_DIV,yVel/TD_SCROLL_DIV,&dx,&dy);
-		ReposObj.x += dx;
-		ReposObj.y += dy;
-		CheckObjInScrollLimits(&ReposObj.x,&ReposObj.y);
-	}
-}
-
-
-#else
 
 void StartTacticalScroll(BOOL driveActive)
 {
@@ -2144,8 +1710,6 @@ void StartTacticalScrollObj(BOOL driveActive, BASE_OBJECT* psObj)
 }
 
 void CancelTacticalScroll(void) {}
-
-#endif
 
 void displayInitVars(void)
 {
@@ -2922,7 +2486,7 @@ void dealWithLMB(void)
       driveDisableTactical();
     }
     else
-      ASSERT((FALSE,"Weirdy selection from LMB?!"));
+      ASSERT_TEXT(FALSE,"Weirdy selection from LMB?!");
   }
   else if (!driveModeActive() || driveTacticalActive())
   {
@@ -2936,7 +2500,7 @@ void dealWithLMB(void)
           if (psLocation->player == selectedPlayer)
             StartDeliveryPosition(psLocation,FALSE);
           break;
-        default: ASSERT((FALSE, "Unknown type from checkMouseLoc"));
+        default: Fatal("Unknown type from checkMouseLoc");
       }
     else
     {
@@ -3186,7 +2750,7 @@ void dealWithRMB(void)
     }	// end if its a structure
     /* And if it's not a feature, then we're in trouble! */
     else if (psClickedOn->type != OBJ_FEATURE)
-      ASSERT((FALSE,"Weirdy selection from RMB?!"));
+      ASSERT_TEXT(FALSE,"Weirdy selection from RMB?!");
   }
   else
   {
@@ -3205,34 +2769,9 @@ void dealWithRMB(void)
               setViewPos(psStructure->x >> TILE_SHIFT, psStructure->y >> TILE_SHIFT,TRUE);
           }
           break;
-        default: ASSERT((FALSE, "Unknown type from checkMouseLoc"));
+        default: Fatal("Unknown type from checkMouseLoc");
       }
     else
-    /* We've just clicked on an area of terrain. A 'send to' operation 
-            for Transporter in multiPlay mode*/
-    /*if (bMultiPlayer)
-            {
-                //there may be more than one Transporter selected
-                for (psDroid = apsDroidLists[selectedPlayer]; psDroid != NULL; 
-                    psDroid = psDroid->psNext)
-                {
-                    if (psDroid->selected)
-                    {
-                        if (psDroid->droidType == DROID_TRANSPORTER)
-                        {
-                            orderDroidLoc(psDroid, DORDER_DISEMBARK, mouseTileX *
-                                TILE_UNITS + TILE_UNITS/2, mouseTileY * TILE_UNITS +
-                                TILE_UNITS/2);
-                        }
-                        else
-                        {
-                            //de-select any other units
-                			psDroid->selected = FALSE;
-                        }
-                    }
-                 }
-            }
-            else*/
     {
       clearSelection();
       intObjectSelected(nullptr);
@@ -3516,7 +3055,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
     // droid types and find the dominant selection.
     if (psDroid->selected)
     {
-      ASSERT((psDroid->droidType < NUM_DROID_WEIGHTS, "establishSelection : droidType exceeds NUM_DROID_WEIGHTS"));
+      ASSERT_TEXT(psDroid->droidType < NUM_DROID_WEIGHTS, "establishSelection : droidType exceeds NUM_DROID_WEIGHTS");
 
       atLeastOne = TRUE;
       if (DroidSelectionWeights[psDroid->droidType] < CurrWeight)
@@ -3588,8 +3127,7 @@ SELECTION_TYPE establishSelection(UDWORD selectedPlayer)
         selectionClass = SC_DROID_REPAIR;
         break;
 
-      default: ASSERT((FALSE,"Weirdy droid type on what you've clicked on!!!"));
-        break;
+      default: ASSERT_TEXT(FALSE,"Weirdy droid type on what you've clicked on!!!");
     }
   }
   return (selectionClass);

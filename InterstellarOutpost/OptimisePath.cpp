@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "OptimisePath.h"
-#include "Base.h"
 #include "DroidDef.h"
 #include "PieTypes.h"
 
@@ -179,7 +178,7 @@ UDWORD getBisectingDirectionAway(UDWORD angleA, UDWORD angleB)
 
   /* And make it point the other way - into larger arc */
   retVal = (retVal + 180) % 360;
-  ASSERT((retVal<360,"Weird angle found"));
+  ASSERT_TEXT(retVal<360,"Weird angle found");
 
   return (retVal);
 }
@@ -196,7 +195,7 @@ UDWORD getStepIndexFromAngle(UDWORD angle)
 
   accA = MAKEFRACT(angle);
 
-  ASSERT((angle<360,"Angle's too big!!!"));
+  ASSERT_TEXT(angle<360,"Angle's too big!!!");
 
   if (accA <= 22.5 OR accA > 337.0)
     retVal = 0;

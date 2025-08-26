@@ -25,7 +25,7 @@
 #define iV_DEBUG11(S,A,B,C,D,E,F,G,H,I,J,K) 		iV_Debug((S),(A),(B),(C),(D),(E),(F),(G),(H),(I),(J),(K))
 #define iV_DEBUG12(S,A,B,C,D,E,F,G,H,I,J,K,L)	iV_Debug((S),(A),(B),(C),(D),(E),(F),(G),(H),(I),(J),(K),(L))
 #define iV_DEBUG_CREATE_LOG							_debug_create_log()
-#define iV_ASSERT(A)										assert((A))
+#define iV_ASSERT(A)										ASSERT_TEXT(A))
 
 #else
 
@@ -42,7 +42,7 @@ extern char dbgbuffer[MAXDBGSIZE];
 #define iV_DEBUG7(S,A,b,c,d,e,f,g)  { sprintf(dbgbuffer,(S),(A),(b),(c),(d),(e),(f),(g)); iV_Debug(dbgbuffer); }
 #define iV_DEBUG12(S,A,b,c,d,e,f,g,h,i,j,k,l)  { sprintf(dbgbuffer,(S),(A),(b),(c),(d),(e),(f),(g),(h),(i),(j),(k),(l)); iV_Debug(dbgbuffer); }
 #define iV_DEBUG_CREATE_LOG							_debug_create_log()
-#define iV_ASSERT(A)										assert((A))
+#define iV_ASSERT(A)										ASSERT_TEXT(A))
 
 #endif
 

@@ -21,7 +21,7 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
 
   LPDIRECTDRAW4 psDD = screenGetDDObject();
 
-  ASSERT((psDD != NULL, "surfCreate: NULL DD object - framework not initialised?"));
+  ASSERT_TEXT(psDD != NULL, "surfCreate: NULL DD object - framework not initialised?");
 
   if ((screenMode == SCREEN_WINDOWED) && (displayMode == MODE_8BITFUDGE))
     /* Can't store the surfaces in video memory when we're fudging 8bit mode */
@@ -84,7 +84,7 @@ void surfRelease(LPDIRECTDRAWSURFACE4 psSurface)
   {
     for (psCurr = psSurfaces; (psCurr != nullptr) && (psCurr->psSurface != psSurface); psCurr = psCurr->psNext)
       psPrev = psCurr;
-    ASSERT((psCurr != NULL, "surfRelease: Couldn't find surface"));
+    ASSERT_TEXT(psCurr != NULL, "surfRelease: Couldn't find surface");
     if (psCurr != nullptr)
     {
       psPrev->psNext = psCurr->psNext;
@@ -117,7 +117,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   HRESULT ddrval = (*ppsSurface)->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Couldn't get surface description:\n%s", DDErrorToString(ddrval)));
+    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
 
@@ -147,7 +147,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   ddrval = psDD->CreateSurface(&ddsd, ppsSurface, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Create surface failed:\n%s", DDErrorToString(ddrval)));
+    Fatal("Create surface failed:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
 
@@ -157,7 +157,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   ddrval = (*ppsSurface)->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Couldn't get surface description:\n%s", DDErrorToString(ddrval)));
+    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
   DBP1(("New bpp for surface : %d\n", ddsd.ddpfPixelFormat.dwRGBBitCount));
@@ -198,7 +198,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psDest->GetSurfaceDesc(&ddsdDest);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Couldn't get surface description:\n%s", DDErrorToString(ddrval)));
+    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
   sDestRect.left = 0;
@@ -212,7 +212,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psSrc->GetSurfaceDesc(&ddsdSrc);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Couldn't get surface description:\n%s", DDErrorToString(ddrval)));
+    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
   sSrcRect.left = 0;
@@ -235,7 +235,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psDest->Blt(&sDestRect, psSrc, &sSrcRect, DDBLT_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "Couldn't do the blit:\n%s", DDErrorToString(ddrval)));
+    Fatal("Couldn't do the blit:\n%s", DDErrorToString(ddrval));
     return FALSE;
   }
 
@@ -303,14 +303,12 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   UWORD r, g, b;
 
   /* Validate the arguments */
-  ASSERT((psSurf != NULL, "NULL surface pointer"));
-  ASSERT((PTRVALID(pImageData, width*height), "Invalid image data pointer."));
-  ASSERT((PTRVALID(psPalette, NUM_8BIT_PAL_ENTRIES*sizeof(PALETTEENTRY)), "Invalid palette pointer."));
-
+  ASSERT_TEXT(psSurf != NULL, "NULL surface pointer");
+    
   /* Get the DD object */
   psDD = screenGetDDObject();
 
-  ASSERT((psDD != NULL, "surfLoadFrom8Bit: NULL DD object - framework not initialised?"));
+  ASSERT_TEXT(psDD != NULL, "surfLoadFrom8Bit: NULL DD object - framework not initialised?");
 
   /* Get the pixel format for the surface */
   memset(&sPixelFormat, 0, sizeof(DDPIXELFORMAT));
@@ -322,7 +320,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
     return FALSE;
   }
 
-  ASSERT((sPixelFormat.dwRGBBitCount >= 8, "surfLoadFrom8Bit: less than 8 bit palettised not yet implemented"));
+  ASSERT_TEXT(sPixelFormat.dwRGBBitCount >= 8, "surfLoadFrom8Bit: less than 8 bit palettised not yet implemented");
 
   /* Create a palette for the texture if necessary */
   if (sPixelFormat.dwRGBBitCount <= 8)

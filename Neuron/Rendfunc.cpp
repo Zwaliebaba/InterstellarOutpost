@@ -263,7 +263,7 @@ void DrawImage(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   iBitmap* Bmp;
   UDWORD Modulus;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   Modulus = ImageFile->TexturePages[Image->TPageID].width;
@@ -290,7 +290,7 @@ void DrawImageRect(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0,
   iBitmap* Bmp;
   UDWORD Modulus;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   Modulus = ImageFile->TexturePages[Image->TPageID].width;
@@ -354,7 +354,7 @@ void DrawTransImage(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   iBitmap* Bmp;
   UDWORD Modulus;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   Modulus = ImageFile->TexturePages[Image->TPageID].width;
@@ -381,7 +381,7 @@ void DrawTransImageRect(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, in
   iBitmap* Bmp;
   UDWORD Modulus;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   Modulus = ImageFile->TexturePages[Image->TPageID].width;
@@ -447,7 +447,7 @@ void DrawTransColourImage(IMAGEFILE* ImageFile, UWORD ID, int x, int y, SWORD Co
   SDWORD width;
   SDWORD height;
   SDWORD delta;
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   width = Image->Width;
@@ -516,7 +516,7 @@ void DrawTransColourImage(IMAGEFILE* ImageFile, UWORD ID, int x, int y, SWORD Co
 
 void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID)
 {
-  ASSERT((ImageID < ImageFile->Header.NumImages,"iV_SetMousePointer : Invalid image id"));
+  ASSERT_TEXT(ImageID < ImageFile->Header.NumImages,"iV_SetMousePointer : Invalid image id");
 
   MouseImageFile = ImageFile;
   MouseImageID = ImageID;
@@ -748,7 +748,7 @@ void pie_BuildTransTable(UDWORD tableNo)
 
         break;
 
-      default: ASSERT((FALSE,"Invalid transparency filter selection"));
+      default: ASSERT_TEXT(FALSE,"Invalid transparency filter selection");
         break;
     }
 

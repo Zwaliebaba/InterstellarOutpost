@@ -195,8 +195,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
   UDWORD heightVariance;
   WEAPON_STATS* psWeapStats = &asWeaponStats[psWeap->nStat];
 
-  ASSERT((PTRVALID(psWeapStats,sizeof(WEAPON_STATS)), "proj_SendProjectile: invalid weapon stats"));
-
+  
   /* get unused projectile object from hashtable*/
   psObj = static_cast<PROJ_OBJECT*>(hashTable_GetElement(g_pProjObjTable));
 
@@ -463,11 +462,9 @@ void proj_InFlightDirectFunc(PROJ_OBJECT* psObj)
   SDWORD rad;
   iVector pos;
 
-  ASSERT((PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_InFlightDirectFunc: invalid projectile pointer"));
-
+  
   psStats = psObj->psWStats;
-  ASSERT((PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_InFlightDirectFunc: Invalid weapon stats pointer"));
-
+  
   timeSoFar = gameTime - psObj->born;
 
   //we want a delay between Las-Sats firing and actually hitting in multiPlayer
@@ -633,11 +630,9 @@ void proj_InFlightIndirectFunc(PROJ_OBJECT* psObj)
   FRACT fVVert;
   BOOL bOver = FALSE;
 
-  ASSERT((PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_InFlightIndirectFunc: invalid projectile pointer"));
-
+  
   psStats = psObj->psWStats;
-  ASSERT((PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_InFlightIndirectFunc: Invalid weapon stats pointer"));
-
+  
   iTime = gameTime - psObj->born;
 
   dx = static_cast<SDWORD>(psObj->tarX) - static_cast<SDWORD>(psObj->startX);
@@ -782,11 +777,9 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   iVector position, scatter;
   UDWORD damage;	//optimisation - were all being calculated twice on PC
 
-  ASSERT((PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_ImpactFunc: invalid projectile pointer"));
-
+  
   psStats = psObj->psWStats;
-  ASSERT((PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_ImpactFunc: Invalid weapon stats pointer"));
-
+  
   /* play impact audio */
   if (gfxVisible(psObj))
   {
@@ -848,8 +841,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
   /* Nothings been killed */
   bKilled = FALSE;
   if (psObj->psDest != nullptr)
-    ASSERT((PTRVALID(psObj->psDest, sizeof(BASE_OBJECT)), "proj_ImpactFunc: Invalid destination object pointer"));
-
+    
   if (psObj->psDest == nullptr)
   //		 (psObj->x != psObj->psDest->x) || (psObj->y != psObj->psDest->y) )
   {
@@ -971,7 +963,7 @@ void proj_ImpactFunc(PROJ_OBJECT* psObj)
             }
             /*else
 						{
-							ASSERT((FALSE, "proj_ImpactFunc: EW Weapon not attached to a droid"));
+							Fatal("proj_ImpactFunc: EW Weapon not attached to a droid"));
 						}*/
             else if (psObj->psSource->type == OBJ_STRUCTURE)
               //the droid has lost all resistance - init the structures target
@@ -1322,11 +1314,9 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
   SDWORD i, age;
   FIRE_BOX flame;
 
-  ASSERT((PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_PostImpactFunc: invalid projectile pointer"));
-
+  
   psStats = psObj->psWStats;
-  ASSERT((PTRVALID(psStats, sizeof(WEAPON_STATS)), "proj_PostImpactFunc: Invalid weapon stats pointer"));
-
+  
   age = static_cast<SDWORD>(gameTime) - static_cast<SDWORD>(psObj->born);
 
   /* Time to finish postimpact effect? */
@@ -1361,8 +1351,7 @@ void proj_PostImpactFunc(PROJ_OBJECT* psObj)
 
 void proj_Update(PROJ_OBJECT* psObj)
 {
-  ASSERT((PTRVALID(psObj, sizeof(PROJ_OBJECT)), "proj_Update: Invalid bullet pointer"));
-
+  
   /* See if any of the stored objects have died
    * since the projectile was created
    */
@@ -1509,7 +1498,7 @@ BOOL proj_Direct(WEAPON_STATS* psStats)
     case MM_HOMINGINDIRECT:
       return FALSE;
       break;
-    default: ASSERT((FALSE,"proj_Direct: unknown movement model"));
+    default: ASSERT_TEXT(FALSE,"proj_Direct: unknown movement model");
       break;
   }
 
@@ -1616,7 +1605,6 @@ UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* ps
   return damage;
 }
 
-#ifdef WIN32
 BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
 {
   switch (psObj->type)
@@ -1630,31 +1618,10 @@ BOOL objectDamage(BASE_OBJECT* psObj, UDWORD damage, UDWORD weaponClass, UDWORD 
     case OBJ_FEATURE:
       return featureDamage((FEATURE*)psObj, damage, weaponClass, weaponSubClass);
       break;
-    default: ASSERT((FALSE, "objectDamage - unknown object type"));
+    default: Fatal("objectDamage - unknown object type");
   }
   return FALSE;
 }
-#else
-BOOL objectDamage(BASE_OBJECT *psObj, UDWORD damage, UDWORD weaponClass)
-{
-	switch (psObj->type)
-	{
-		case OBJ_DROID:
-			return droidDamage((DROID *)psObj, damage, weaponClass);
-			break;
-		case OBJ_STRUCTURE:
-			return structureDamage((STRUCTURE *)psObj, damage, weaponClass);
-			break;
-		case OBJ_FEATURE:
-			return featureDamage((FEATURE *)psObj, damage, weaponClass);
-			break;
-		default:
-			ASSERT((FALSE, "objectDamage - unknown object type"));
-	}
-	return FALSE;
-}
-
-#endif
 
 #ifdef WIN32
 #define HIT_THRESHOLD	(GAME_TICKS_PER_SEC/6)	// got to be over 5 frames per sec.

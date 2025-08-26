@@ -76,36 +76,6 @@ extern CURSORSNAP InterfaceSnap;
 #define	INTMAP_RESEARCHWIDTH	440
 #define INTMAP_RESEARCHHEIGHT	200
 #endif
-//#else
-//// PSX versions need to be a multiple of 16 pixels wide and high as thats the
-//// clipping rectangle limitations ( I Think? ). So far only tested for CAMPAIGN windows.
-//#define	INTMAP_RESEARCHX		(32*2)
-//#define INTMAP_RESEARCHY		(32)
-//#define	INTMAP_RESEARCHWIDTH	(320-(32*2))
-//#define INTMAP_RESEARCHHEIGHT	(16*11)
-//#endif
-
-//define the 3D View sizes and positions that are required - relative to INTMAP_FORM
-/*#define INTMAP_MISSIONX			(OBJ_BACKX)
-#define INTMAP_MISSIONY			(46)
-#define INTMAP_MISSIONWIDTH		(OBJ_WIDTH)
-#define INTMAP_MISSIONHEIGHT	(215)
-#define INTMAP_PROXIMITYX		(350)
-#define INTMAP_PROXIMITYY		(70)
-#define INTMAP_PROXIMITYWIDTH	(200)
-#define INTMAP_PROXIMITYHEIGHT	(175)*/
-//#else
-// PSX versions need to be a multiple of 16 pixels wide and high as thats the
-// clipping rectangle limitations ( I Think? ). So far only tested for CAMPAIGN windows.
-/*#define INTMAP_MISSIONX			(OBJ_BACKX)
-#define INTMAP_MISSIONY			(40)
-#define INTMAP_MISSIONWIDTH		(OBJ_WIDTH)
-#define INTMAP_MISSIONHEIGHT	(240)
-#define INTMAP_PROXIMITYX		(350)
-#define INTMAP_PROXIMITYY		(70)
-#define INTMAP_PROXIMITYWIDTH	(200)
-#define INTMAP_PROXIMITYHEIGHT	(200)*/
-//#endif
 
 /*dimensions for Title view section relative to IDINTMAP_MSGVIEW*/
 /*dimensions for PIE view section relative to IDINTMAP_MSGVIEW*/
@@ -280,13 +250,7 @@ BOOL _intAddIntelMap(void)
   else
     audio_StopAll();
 
-#ifdef PSX
-	// Since were loading the strings from CD we need to stop the CD audio.
-	cdAudio_StopTrack();
-	LoadResearchStrings();
-#else
   cdAudio_Pause();
-#endif
 
   //add message to indicate game is paused - single player mode
   if (PAUSE_DISPLAY_CONDITION)
@@ -437,7 +401,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
     /*if (psMessage->type == MSG_TUTORIAL)
     {
       //tutorial cases should never happen
-      ASSERT((FALSE, "Tutorial message in Intelligence screen!"));
+      Fatal("Tutorial message in Intelligence screen!"));
       continue;
     }*/
     if (psMessage->type == MSG_PROXIMITY)
@@ -464,7 +428,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
     }
 
     BufferID = GetObjectBuffer();
-    ASSERT((BufferID >= 0,"Unable to acquire object buffer."));
+    ASSERT_TEXT(BufferID >= 0,"Unable to acquire object buffer.");
     RENDERBUTTON_INUSE(&ObjectBuffers[BufferID]);
     ObjectBuffers[BufferID].Data = static_cast<void*>(psMessage);
     sBFormInit.pUserData = static_cast<void*>(&ObjectBuffers[BufferID]);
@@ -490,7 +454,7 @@ static BOOL intAddMessageForm(BOOL playCurrent)
     if (sBFormInit.id > IDINTMAP_MSGEND)
       break;
 
-    ASSERT((sBFormInit.id < (IDINTMAP_MSGEND+1),"Too many message buttons"));
+    ASSERT_TEXT(sBFormInit.id < (IDINTMAP_MSGEND+1),"Too many message buttons");
 
     sBFormInit.x += OBJ_BUTWIDTH + OBJ_GAP;
     if (sBFormInit.x + OBJ_BUTWIDTH + OBJ_GAP > INTMAP_MSGWIDTH)
@@ -528,7 +492,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   BOOL Animate = FALSE;
   RESEARCH* psResearch;
 
-  ASSERT((psMessage->type == MSG_RESEARCH, "intAddMessageView: invalid message type"));
+  ASSERT_TEXT(psMessage->type == MSG_RESEARCH, "intAddMessageView: invalid message type");
 
   // Is the form already up?
   if (widgGetFromID(psWScreen,IDINTMAP_MSGVIEW) != nullptr)
@@ -576,7 +540,7 @@ BOOL intAddMessageView(MESSAGE* psMessage)
     sFormInit.y = INTMAP_PROXIMITYY;
     break;
   default:
-    ASSERT((FALSE, "Unknown message type"));
+    Fatal("Unknown message type"));
     return FALSE;
   }*/
 
@@ -640,11 +604,11 @@ BOOL intAddMessageView(MESSAGE* psMessage)
   sLabInit.height = INTMAP_TITLEHEIGHT;
   //print research name in title bar
 
-  ASSERT((psMessage->type != MSG_PROXIMITY, "intAddMessageView:Invalid message type for research"));
+  ASSERT_TEXT(psMessage->type != MSG_PROXIMITY, "intAddMessageView:Invalid message type for research");
 
   psResearch = getResearchForMsg((VIEWDATA*)psMessage->pViewData);
 
-  ASSERT((psResearch!=NULL,"Research not found"));
+  ASSERT_TEXT(psResearch!=NULL,"Research not found");
   //sLabInit.pText=psResearch->pName;
   sLabInit.pText = getStatName(psResearch);
 
@@ -733,8 +697,7 @@ void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  ASSERT((PTRVALID(psMessage->pViewData, sizeof(VIEWDATA)), "StartMessageSequences: invalid ViewData pointer"));
-
+  
   if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RPL)
   {
     VIEW_REPLAY* psViewReplay;
@@ -814,7 +777,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
 
   UNUSEDPARAMETER(proxMsg);
 
-  ASSERT((proxMsg = TRUE, "intIntelButtonPressed: Shouldn't be able to get a proximity message!"));
+  ASSERT_TEXT(proxMsg = TRUE, "intIntelButtonPressed: Shouldn't be able to get a proximity message!");
 
   /* message button has been pressed - clear the old button and messageView*/
   if (messageID != 0)
@@ -896,7 +859,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
       /*
             if (((VIEW_RESEARCH *)((VIEWDATA *)psMessage->pViewData)->pData)->pAudio != NULL)
             {
-              ASSERT((strlen(((VIEW_RESEARCH *)((VIEWDATA *)psMessage->pViewData)->
+              ASSERT_TEXT(strlen(((VIEW_RESEARCH *)((VIEWDATA *)psMessage->pViewData)->
                 pData)->pAudio)<244,"sequence path+name greater than max string"));
               strcpy(aAudioName,"sequenceAudio\\");
               strcat(aAudioName,((VIEW_RESEARCH *)((VIEWDATA *)psMessage->
@@ -1144,7 +1107,7 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
           }
           else
           {
-            ASSERT((FALSE, "intDisplayMessageButton: invalid stat"));
+            Fatal("intDisplayMessageButton: invalid stat");
             IMDType = IMDTYPE_RESEARCH;
             psResGraphic = (BASE_STATS*)pResearch;
           }
@@ -1269,7 +1232,7 @@ void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
     if (((VIEWDATA*)psMessage->pViewData)->type != VIEW_RES)
     {
-      ASSERT((FALSE, "intDisplayPIEView: Invalid message type"));
+      Fatal("intDisplayPIEView: Invalid message type");
       return;
     }
 
@@ -1343,7 +1306,7 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
     if (((VIEWDATA*)psMessage->pViewData)->type != VIEW_RES)
     {
-      ASSERT((FALSE, "intDisplayFLICView: Invalid message type"));
+      Fatal("intDisplayFLICView: Invalid message type");
       return;
     }
     //render a frame of the current movie
@@ -1397,7 +1360,6 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     ty += 3;
     /* Fix for spacing.... */
 
-#ifdef WIN32
     iV_SetTextColour(iV_PaletteNearestColour(255, 255, 255));
     //add each message
     for (i = 0; i < ((VIEWDATA*)psMessage->pViewData)->numText; i++)
@@ -1406,84 +1368,13 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
       //check haven't run out of room first!
       if (i * linePitch > Form->height)
       {
-        ASSERT((FALSE, "intDisplayTEXTView: Run out of room!"));
+        Fatal("intDisplayTEXTView: Run out of room!");
         return;
       }
       //need to check the string will fit!
       iV_DrawText(((VIEWDATA*)psMessage->pViewData)->ppTextMsg[i], x0 + TEXT_XINDENT, (ty + TEXT_YINDENT * 3) + (i * linePitch));
     }
-#else
-		iV_SetTextColour(-1);
-		// add each message
-		// skip the first one on PSX.
-		// This is used for the research text messages
-
-		// First we get the maximum width for all the messages
-		// if the largest is greater than the width of the box, then we
-		// need to concatenate all the strings together and draw them formatted.
-		// otherwise we just splat them on the screen
-
-
-		ResetMaxStringWidth();
-		for (i = 1; i < ((VIEWDATA *)psMessage->pViewData)->numText; i++)
-		{
-			AddMaxStringWidth(ResearchStrings,(UDWORD)((VIEWDATA *)psMessage->pViewData)->ppTextMsg[i]);
-		}
-
-#define RESEARCHRESULTS_WIDTH (550)
-
-
-
-//		DBPRINTF(("Max research string width = %d\n\n\n\n\n\n\n",GetMaxStringWidth() ));
-
-		if (GetMaxStringWidth() > RESEARCHRESULTS_WIDTH )
-		{
-			// concatenate the strings and draw them as formatted text
-
-			char StringBuffer[300];		// max length of string
-
-			StringBuffer[0]=0;
-			for (i = 1; i < ((VIEWDATA *)psMessage->pViewData)->numText; i++)
-			{
-				strcat(StringBuffer,strresGetString(ResearchStrings,(UDWORD)((VIEWDATA *)psMessage->pViewData)->ppTextMsg[i]) );
-				strcat(StringBuffer,". ");
-			}
-
-			pie_DrawFormattedText(StringBuffer, 20, (ty + TEXT_YINDENT*2-linePitch/3)+(linePitch), RESEARCHRESULTS_WIDTH,FTEXT_LEFTJUSTIFY,FALSE);
-
-		}
-		else
-		{
-			for (i = 1; i < ((VIEWDATA *)psMessage->pViewData)->numText; i++)
-			{
-				int x;
-				char *String;
-
-				//displayIntelligenceMessage(psMessage);
-				//check haven't run out of room first!
-				if ((i-1) * linePitch > Form->height)
-				{
-					ASSERT((FALSE, "intDisplayTEXTView: Run out of room!"));
-					return;
-				}
-
-				String = strresGetString(ResearchStrings,
-										(UDWORD)((VIEWDATA *)psMessage->pViewData)->ppTextMsg[i]);
-				x = 320-iV_GetTextWidth(String)/2;
-				iV_DrawText(String,
-					x, (ty + TEXT_YINDENT*2-linePitch/3) + (i * linePitch));
-
-			}
-		}
-
-
-
-#endif
   }
-
-#ifdef PSX
-	RenderWindowFrame(&FrameNormal,x0,y0,x1-x0,y1-y0);
-#endif
 }
 
 #ifdef WIN32
@@ -1559,117 +1450,6 @@ DBPRINTF(("[%s]\n",TextString));
 }
 #endif
 
-/*rotate the view so looking directly down if forward = TRUE or
- back to previous view if forward = FALSE */
-/*void intelMapView(BOOL forward)
-{
-	if (forward)
-	{
-		//save the current viewing angle
-		viewAngle = player.r.x;
-		viewHeight = player.p.y;
-		//rotate to top down view
-		player.r.x = DEG(-90);
-#ifdef WIN32
-		player.p.y = INTELMAP_VIEWHEIGHT;
-#else
-		camera.p.y = INTELMAP_VIEWHEIGHT;
-#endif
-	}
-	else
-	{
-		//rotate back to previous view angle
-		player.r.x = viewAngle;
-		player.p.y = viewHeight;
-	}
-}*/
-
-/*this sets the width and height for the Intel map surface so that it fill the 
-appropriate sized image for the view*/
-/*void setIntelBufferSize(UDWORD type)
-{
-	switch (type)
-	{
-	case MSG_CAMPAIGN:
-	case MSG_RESEARCH:
-		pIntelMapSurface->width = INTMAP_CAMPAIGNWIDTH;
-		pIntelMapSurface->height = INTMAP_CAMPAIGNHEIGHT;
-		break;
-	case MSG_MISSION:
-	//case MSG_TUTORIAL:
-		pIntelMapSurface->width = INTMAP_MISSIONWIDTH;
-		pIntelMapSurface->height = INTMAP_MISSIONHEIGHT;
-		break;
-	case MSG_PROXIMITY:
-		pIntelMapSurface->width = INTMAP_PROXIMITYWIDTH;
-		pIntelMapSurface->height = INTMAP_PROXIMITYHEIGHT;
-		break;
-	default:
-		ASSERT((FALSE, "Invalid message type"));
-	}
-}
-*/
-/*sets the intel map surface back to the size it was created with */
-/*void resetIntelBufferSize(void)
-{
-	pIntelMapSurface->width = MSG_BUFFER_WIDTH;
-	pIntelMapSurface->height = MSG_BUFFER_HEIGHT;
-}*/
-
-/* draws the text message in the message window - only allows for one at the moment!*/
-/*void displayIntelligenceMessage(MESSAGE *psMessage)
-{
-	UDWORD	x1, x2, y, indent = 10;
-
-
-	x1 = INTMAP_TEXTX;
-	x2 = INTMAP_TEXTX + INTMAP_TEXTWIDTH;
-	y = INTMAP_TEXTY + INTMAP_TEXTHEIGHT + indent;
-
-	//size and position depends on the type of message
-	/*switch (psMessage->type)
-	{
-	case MSG_RESEARCH:
-		x1 = INTMAP_RESEARCHX;
-		x2 = INTMAP_RESEARCHX + INTMAP_RESEARCHWIDTH;
-		y = INTMAP_RESEARCHY + INTMAP_RESEARCHHEIGHT + indent;
-		break;
-	case MSG_MISSION:
-      case MSG_CAMPAIGN:
-	//case MSG_TUTORIAL:
-		x1 = INTMAP_MISSIONX;
-		x2 = INTMAP_MISSIONX + INTMAP_MISSIONWIDTH;
-		y = INTMAP_MISSIONY + INTMAP_MISSIONHEIGHT + indent;// + INTMAP_TEXTWINDOWHEIGHT;// - indent;
-		break;
-	case MSG_PROXIMITY:
-		x1 = INTMAP_PROXIMITYX;
-		x2 = INTMAP_PROXIMITYX + INTMAP_PROXIMITYWIDTH;
-		y = INTMAP_PROXIMITYY + INTMAP_PROXIMITYHEIGHT + indent;// + INTMAP_TEXTWINDOWHEIGHT;// - indent;
-		break;
-	default:
-		ASSERT((FALSE, "Unknown message type"));
-	}
-	
-#ifdef PSX
-	DisplayControlDiag();
-#endif
-
-//#ifdef PSX
-//	iV_DrawText(psMessage->pViewData->pTextMsg,x1,y);
-//#else
-//	screenSetTextColour(255,255,255);
-//	screenTextOut(x+1,y+1,psMessage->pViewData->pTextMsg);
-	//scrollMessage(psMessage->pViewData->pTextMsg, x2, x1, y, 5);
-
-#ifdef PSX	
-	setConsoleSizePos(x1+2,y-32-iV_GetTextLineSize()*2,(x2-x1)-4);
-#else
-	setConsoleSizePos(x1, y, (x2-x1));
-#endif
-	setConsolePermanence(TRUE);
-	addConsoleMessage(psMessage->pViewData->pTextMsg, LEFT_JUSTIFY);
-}
-*/
 /*sets psCurrentMsg for the Intelligence screen*/
 void setCurrentMsg(void)
 {
@@ -1681,317 +1461,6 @@ void setCurrentMsg(void)
       psLastMsg = psMsg;
   psCurrentMsg = psLastMsg;
 }
-
-//initialise the text display stats for the current message
-/*void initTextDisplay(MESSAGE *psMessage, UDWORD fontID, UWORD fontColour)
-{
-	UDWORD		width, currentLength, strLen, frames, inc;
-
-	currentTextDisplay.font = fontID;
-	currentTextDisplay.fontColour = fontColour;
-	currentTextDisplay.startTime = 0;
-	currentTextDisplay.text[0] = '\0';
-
-	if (psMessage == NULL OR psMessage->pViewData->pTextMsg == NULL)
-	{
-		currentTextDisplay.totalFrames = 0;
-		return;
-	}
-
-	//size of the text window depends on the message type
-	switch (psMessage->type)
-	{
-	//case MSG_CAMPAIGN:
-	case MSG_RESEARCH:
-		width = INTMAP_RESEARCHWIDTH;
-		break;
-	//case MSG_MISSION:
-	//case MSG_TUTORIAL:
-	//	width = INTMAP_MISSIONWIDTH;
-	//	break;
-	//case MSG_PROXIMITY:
-	//	width = INTMAP_PROXIMITYWIDTH;
-	//	break;
-	default:
-		ASSERT((FALSE, "Unknown message type"));
-		return;
-	}
-	
-	currentLength = 0;
-	strLen = strlen(psMessage->pViewData->pTextMsg);
-	frames = 0;
-	currentTextDisplay.totalFrames = 0;
-
-	//get the length of the text message
-	for (inc=0; inc < strLen; inc++)
-	{
-		currentLength += iV_GetCharWidth(psMessage->pViewData->pTextMsg[inc]);
-	}
-
-	width += currentLength;
-
-	currentLength = 0;
-	//how long for string to completely pass along width of view
-	for (inc=0; inc < MAX_STR_LENGTH; inc++)
-	{
-		if (inc < strLen)
-		{
-			currentLength += iV_GetCharWidth(psMessage->pViewData->pTextMsg[inc]);
-		}
-		else
-		{
-			currentLength += iV_GetCharWidth(' ');
-		}
-
-		if (currentLength > width)
-		{
-			break;
-		}
-		currentTextDisplay.totalFrames++;
-	}
-	currentTextDisplay.startTime = gameTime2;
-}*/
-
-/* scroll the text message from right to left - aka tickertape messages */
-/*void scrollMessage(STRING *pText, UDWORD startX, UDWORD endX, UDWORD y, UDWORD gap)
-{
-	UDWORD			frames, inc, strLen;
-	SDWORD			position, startChar, currentLength;
-	UDWORD			endChar, text;
-			
-	//work out current frame
-	frames = 20 * (gameTime2 - currentTextDisplay.startTime)/GAME_TICKS_PER_SEC;
-
-	//get the number of chars in the string
-	strLen = strlen(pText);
-
-	currentLength = 0;
-
-	//work out position of the string
-	for (inc = 0; inc < frames; inc++)
-	{	
-		//framesMinus1 = frames - 1;
-		if ((frames - 1 - inc) > (strLen-1))
-		{
-			//add a blank for 'characters' at the end of the sentence
-			currentLength += iV_GetCharWidth(' ');
-			//nothing to draw so go to next inc
-			continue;
-		}
-	
-		//increment the current amount drawn
-		currentLength += iV_GetCharWidth(pText[frames - 1 - inc]);
-
-		if (((SDWORD)startX - currentLength) < (SDWORD)endX)
-		{
-			//ignore this character since off the scale
-			inc--;
-			break;
-		}
-		position = startX - currentLength;
-	}
-	startChar = frames - 1 - inc;
-	if (startChar < 0)
-	{
-		startChar = 0;
-	}
-	endChar = frames;
-	if (endChar > strLen)
-	{
-		endChar = strLen;
-	}
-	text = 0;
-	for (inc = startChar; inc != endChar AND inc < strLen; inc++)
-	{
-		currentTextDisplay.text[text++] = pText[inc];
-	}
-	currentTextDisplay.text[text] = '\0';
-	iV_SetFont(currentTextDisplay.font);
-	iV_SetTextColour(currentTextDisplay.fontColour);
-	iV_DrawText(currentTextDisplay.text, position, y);
-
-	//time to redo message
-	if (frames > currentTextDisplay.totalFrames + gap)
-	{
-		//start again
-		currentTextDisplay.startTime = gameTime2;
-	}
-}*/
-
-/* Process return code from the Message View for Tutorial Mode*/
-/*void intProcessMessageView(UDWORD id)
-{
-	if (id == IDINTMAP_CLOSE)
-	{
-		//if close button pressed on 3D View then close the view only
-		psCurrentMsg = NULL;
-		initTextDisplay(psCurrentMsg, WFont, 255);
-		//intRemoveMessageView();
-		intRemoveMessageViewNoAnim();
-		intResetScreen(TRUE);
-	}
-}*/
-
-/* Add the Proximity message buttons */
-/*BOOL intAddProximityButton(MESSAGE *pMessage, UDWORD inc)
-{
-	W_FORMINIT		sBFormInit;
-	VIEW_LOCATION	*pViewLocation = (VIEW_LOCATION*)pMessage->pViewData->pData;
-
-	memset(&sBFormInit, 0, sizeof(W_FORMINIT));
-	sBFormInit.formID = 0;
-	sBFormInit.id = IDINTMAP_PROXSTART + inc;
-	ASSERT((sBFormInit.id < IDINTMAP_PROXEND,"Too many message buttons"));
-	sBFormInit.majorID = 0;
-	sBFormInit.minorID = 0;
-	sBFormInit.style = WFORM_CLICKABLE;
-	//width and height is dependant on the state of the message - see intDisplayProximityButton
-	//the x and y need to be set up each time the button is drawn - see intDisplayProximityButton
-
-	sBFormInit.pDisplay = intDisplayProximityButton;
-	//set the data for this button
-	sBFormInit.pUserData = pMessage;
-
-	if (!widgAddForm(psWScreen, &sBFormInit))
-	{
-		return FALSE;
-	}
-	return TRUE;
-}*/
-
-/*Displays the proximity messages used on the intelligence map */
-/*void intDisplayProximityButton(WIDGET *psWidget, UDWORD xOffset, 
-							  UDWORD yOffset, UDWORD *pColours)
-{
-	W_CLICKFORM			*psButton = (W_CLICKFORM*)psWidget;
-	MESSAGE				*psMsg = (MESSAGE*)psButton->pUserData;
-	PROXIMITY_DISPLAY	*psProximityDisplay;
-	BOOL				Hilight = FALSE;
-	VIEW_LOCATION		*psViewLocation;
-	UBYTE				imageID;
-	UDWORD				delay = 100;
-
-	(void)pColours;
-	(void)xOffset;
-	(void)yOffset;
-
-	// Get the object associated with this widget.
-	psMsg = (MESSAGE *)psButton->pUserData;
-	ASSERT((psMsg->type == MSG_PROXIMITY, "Invalid message type"));
-
-	psViewLocation = (VIEW_LOCATION *)psMsg->pViewData->pData;
-
-	//if not within view ignore message
-	if (!clipXY(psViewLocation->location.x,	psViewLocation->location.z))
-	{
-		return;
-	}
-
-	psProximityDisplay = getProximityDisplay(psMsg);
-	psButton->x = (SWORD)psProximityDisplay->screenX;
-	psButton->y = (SWORD)psProximityDisplay->screenY;
-
-	//get the screen coords for the message - check not 'off' the screen
-	if (psButton->x < 0 OR psButton->x > DISP_WIDTH() OR psButton->y < 0 OR
-		psButton->y > DISP_HEIGHT)
-	{
-		return;
-	}
-
-	Hilight = psButton->state & WBUTS_HILITE;
-
-	//if hilighted
-	if (Hilight)
-	{
-		imageID = IMAGE_INTEL_PROXHILI;
-		psButton->width = iV_GetImageWidth(IntImages,IMAGE_INTEL_PROXHILI);
-		psButton->height = iV_GetImageHeight(IntImages,IMAGE_INTEL_PROXHILI);
-	}
-	else if (psMsg->read)
-	{
-		//if the message is read - don't animate
-		imageID = IMAGE_INTEL_PROXREAD;
-		psButton->width = iV_GetImageWidth(IntImages,IMAGE_INTEL_PROXREAD);
-		psButton->height = iV_GetImageHeight(IntImages,IMAGE_INTEL_PROXREAD);
-	}
-	else
-	{
-		//draw animated
-		if ((GetTickCount() - psProximityDisplay->timeLastDrawn) > delay)
-		{
-			psProximityDisplay->strobe++;
-			if (psProximityDisplay->strobe > 2)
-			{
-				psProximityDisplay->strobe = 0;
-			}
-			psProximityDisplay->timeLastDrawn = GetTickCount();
-		}
-		imageID = (UBYTE)(IMAGE_INTEL_PROXIMITY + psProximityDisplay->strobe);
-		psButton->width = iV_GetImageWidth(IntImages,IMAGE_INTEL_PROXIMITY);
-		psButton->height = iV_GetImageHeight(IntImages,IMAGE_INTEL_PROXIMITY);
-	}
-	//adjust button x and y for width and height of button
-	psButton->x = (SWORD)(psButton->x - psButton->width/(UWORD)2);
-	psButton->y = (SWORD)(psButton->y - psButton->height/(UWORD)2);
-	if (psButton->x < 0 OR psButton->x > DISP_WIDTH() OR psButton->y < 0 OR
-		psButton->y > DISP_HEIGHT)
-	{
-		return;
-	}
-
-	//if there is a message 3Dview up - don't draw the proximity messages underneath
-	if (psCurrentMsg AND psCurrentMsg->pViewData)
-	{
-		if (!checkMessageOverlap(psCurrentMsg, psButton->x, psButton->y))
-		{
-			return;
-		}
-	}
-
-	//draw the 'button'
-	iV_DrawTransImage(IntImages,imageID, psButton->x, psButton->y);
-}*/
-/*check the x and y are within the messages 3D view if on screen */
-/*BOOL checkMessageOverlap(MESSAGE *psMessage, SWORD x, SWORD y)
-{
-	SWORD		messageX, messageY, messageWidth, messageHeight;
-
-	switch (psMessage->type)
-	{
-	case MSG_CAMPAIGN:
-	case MSG_RESEARCH:
-		messageX = INTMAP_CAMPAIGNX;
-		messageY = INTMAP_CAMPAIGNY;
-		messageWidth = INTMAP_CAMPAIGNWIDTH;
-		messageHeight = INTMAP_CAMPAIGNHEIGHT;
-		break;
-	case MSG_MISSION:
-		messageX = INTMAP_MISSIONX;
-		messageY = INTMAP_MISSIONY;
-		messageWidth = INTMAP_MISSIONWIDTH;
-		messageHeight = INTMAP_MISSIONHEIGHT;
-		break;
-	case MSG_PROXIMITY:
-		messageX = INTMAP_PROXIMITYX;
-		messageY = INTMAP_PROXIMITYY;
-		messageWidth = INTMAP_PROXIMITYWIDTH;
-		messageHeight = INTMAP_PROXIMITYHEIGHT;
-		break;
-	default:
-		ASSERT((FALSE, "Unknown message type"));
-		return FALSE;
-	}
-
-	if ((x > messageX AND x < (messageX + messageWidth)) AND
-		(y > messageY AND y < (messageY + messageHeight)))
-	{
-		return FALSE;
-	}
-	else
-	{
-		return TRUE;
-	}
-}*/
 
 /*sets which states need to be paused when the intelligence screen is up*/
 void setIntelligencePauseState(void)
@@ -2033,9 +1502,6 @@ void resetIntelligencePauseState(void)
 #endif
 }
 
-static BOOL ResearchStringsAreLoaded = FALSE;	 // this really doesn't need to be a static ..
-// play this message immediately, but definitely donot tell the intelligence screen to start 
-
 void _displayImmediateMessage(MESSAGE* psMessage)
 {
   /*
@@ -2046,55 +1512,12 @@ void _displayImmediateMessage(MESSAGE* psMessage)
   DBPRINTF(("\n\n\n\n\n\nDisplayImmedMessage\n\n\n\n\n"));
 
   // Need to unload the research strings because the movies need the memory.
-#ifdef PSX
-		if (ResearchStrings != NULL)
-		{
-			ResearchStringsAreLoaded=TRUE;
-		}
-		else
-		{
-			ResearchStringsAreLoaded=FALSE;
-		}
-
-
-		if (ResearchStringsAreLoaded==TRUE)
-		{
-			UnloadResearchStrings();
-		}
-#endif
 
   StartMessageSequences(psMessage,TRUE);
-
-#ifdef PSX
-
-		// Wait for the movies to finish, this should do the trick.
-		seq_WaitSequenceListEmpty();
-
-		if (ResearchStringsAreLoaded==TRUE)
-		{
-			LoadResearchStrings();
-		}
-#endif
 }
 
 void displayImmediateMessage(MESSAGE* psMessage)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static MESSAGE *_psMessage;
-
-		_psMessage = psMessage;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		_displayImmediateMessage(_psMessage);
-		SetSpAltNormal();
-
-		return;
-	}
-#endif
-
   _displayImmediateMessage(psMessage);
 }
 
@@ -2106,275 +1529,10 @@ void setMessageImmediate(BOOL state) { immediateMessage = state; }
 
 BOOL intAddIntelMap(void)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intAddIntelMap();
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
   return _intAddIntelMap();
 }
 
 void intIntelButtonPressed(BOOL proxMsg, UDWORD id)
 {
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL _proxMsg;
-		static UDWORD _id;
-
-		_proxMsg = proxMsg;
-		_id = id;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		_intIntelButtonPressed(_proxMsg,_id);
-		SetSpAltNormal();
-
-		return;
-	}
-#endif
-
   _intIntelButtonPressed(proxMsg, id);
 }
-
-#ifdef PSX
-
-#define ROTATE_ANGLE	2
-
-void renderResearchToBuffer(iSurface *pSurface, RESEARCH *psResearch, 
-                            UDWORD OriginX, UDWORD OriginY)
-{
-	static UDWORD   angle = 0;
-    
-    BASE_STATS      *psResGraphic;
-    UDWORD          compID, IMDType;
-	iVector         Rotation,Position;
-	UDWORD          basePlateSize, Radius;
-    SDWORD          scale;
-	UDWORD			OldBias;
-	
-	SetIMDRenderingMode(USE_FIXEDZ,0);			// When rendering buttons we need to write to a constant entry in the OT ... this is set by the second param
-	setComponentButtonOTIndex(OT2D_FARFARFORE);	// Force draw depth to foreground.
-
-	// Stop the renderer playing with the OTZ.
-	OldBias = psxiv_GetZBias();		// Store the current Z Bias.
-	psxiv_SetZBias(0);				// Don't want the renderer to add anything to the OtZ.
-	psxiv_EnableZCheck(FALSE);		// Rendering over the 2d so don't check for this in the renderer.
-
-	// Flush the current TPageID at this OT index.
-	UpdateTPageID(0,OT2D_FARFARFORE);	
-
-	SetGeomOffset(XToPSX(OriginX),YToPSX(OriginY+10));
-
-    // Rotate round
-	angle += ROTATE_ANGLE;
-	if (angle > 360)
-	{
-		angle -= 360;
-	}
-	
-    Position.x = 0;
-	Position.y = 0;
-	Position.z = BUTTON_DEPTH;
-
-    // Rotate round
-	Rotation.x = -30;
-	Rotation.y = angle;
-	Rotation.z = 0;
-
-    //draw the IMD for the research
-    if (psResearch->psStat)
-    {
-        //we have a Stat associated with this research topic
-        if  (StatIsStructure(psResearch->psStat))
-        {
-            //this defines how the button is drawn
-			IMDType = IMDTYPE_STRUCTURESTAT;
-            psResGraphic = psResearch->psStat;
-            //set up the scale
-			basePlateSize= getStructureStatSize((STRUCTURE_STATS*)psResearch->psStat);
-			if(basePlateSize == 1)
-			{
-				scale = RESEARCH_COMPONENT_SCALE / 2;
-                /*HACK HACK HACK! 
-                if its a 'tall thin (ie tower)' structure stat with something on 
-                the top - offset the position to show the object on top*/
-                if (((STRUCTURE_STATS*)psResearch->psStat)->pIMD->nconnectors AND 
-                    getStructureStatHeight((STRUCTURE_STATS*)psResearch->psStat) > TOWER_HEIGHT)
-                {
-                    Position.y += 40;
-                }
-			}
-			else if(basePlateSize == 2)
-			{
-				scale = RESEARCH_COMPONENT_SCALE / 4;
-			}
-			else
-			{
-				scale = RESEARCH_COMPONENT_SCALE / 5;
-			}
-        }
-        else
-        {
-            compID = StatIsComponent(psResearch->psStat);
-			if (compID != COMP_UNKNOWN)
-			{
-                //this defines how the button is drawn
-	    		IMDType = IMDTYPE_COMPONENT;
-                psResGraphic = psResearch->psStat;
-		    	scale = RESEARCH_COMPONENT_SCALE;
-		    }
-            else
-            {
-                ASSERT((FALSE, "intDisplayMessageButton: invalid stat"));
-                IMDType = IMDTYPE_RESEARCH;
-                psResGraphic = (BASE_STATS *)psResearch;
-            }
-        }
-    }
-    else
-    {
-        //no Stat for this research topic so use the research topic to define what is drawn
-        psResGraphic = (BASE_STATS *)psResearch;
-        IMDType = IMDTYPE_RESEARCH;
-    }
-
-    //scale the research according to size of IMD
-    if (IMDType == IMDTYPE_RESEARCH)
-    {
-       	Radius = getResearchRadius((BASE_STATS*)psResGraphic);
-		if(Radius <= 100)
-		{
-			scale = RESEARCH_COMPONENT_SCALE / 2;
-		}
-		else if(Radius <= 128)
-		{
-			scale = RESEARCH_COMPONENT_SCALE / 3;
-		}
-		else if(Radius <= 256)
-		{
-			scale = RESEARCH_COMPONENT_SCALE / 4;
-		}
-		else
-		{
-			scale = RESEARCH_COMPONENT_SCALE / 5;
-		}
-    }
-
-
-	compSetTransMode(TRUE,TRANSMODE_TRANSLUCENT);
-
-	/* display the IMDs */
-	if(IMDType == IMDTYPE_COMPONENT) {
-		displayComponentButton(psResGraphic,&Rotation,&Position,TRUE, scale);
-	} else if(IMDType == IMDTYPE_RESEARCH) {
-		displayResearchButton(psResGraphic,&Rotation,&Position,TRUE, scale);
-	} else if(IMDType == IMDTYPE_STRUCTURESTAT) {
-		displayStructureStatButton((STRUCTURE_STATS *)psResGraphic,selectedPlayer,&Rotation,
-            &Position,TRUE, scale);
-	} else {
-		ASSERT((FALSE, "renderResearchToBuffer: Unknown PIEType"));
-	}
-
-	compSetTransMode(FALSE,0);
-
-	SetGeomOffset(GetDisplayWidth()/2,GetDisplayHeight()/2);
-
-	psxiv_SetZBias(OldBias);			// Restore the renderers z bias.
-	psxiv_EnableZCheck(TRUE);			// And re-enable OtZ range checks
-	SetIMDRenderingMode(USE_MAXZ,0); 	// Set OT position calculation back to using the max Z value
-	setComponentButtonOTIndex(ORDERING_BUTTONRENDERING);	// Restore draw depth for button rendering.
-}
-
-#define RESSTRINGSIZE (64*1024) //should be enough.
-//#define RESSTRINGNAME "messages\\strings\\ResStrings.txr"
-
-#define RESSTRINGDIR "messages\\strings"
-#define RESSTRINGFILE "\\ResStrings.txr"
-
-// Load up the research strings for the intelligence screen.
-//
-BOOL LoadResearchStrings(void)
-{
-	UBYTE *FileData = NULL;
-	UDWORD FileSize;
-	UBYTE *FileStart;
-	BOOL Result;
-	SBYTE TextResourceID;
-#ifndef FINALBUILD
-	BOOL FromFile = FALSE;
-#endif
-	CHAR ResourceName[64];
-
-	DBPRINTF(("Loading Research Strings\n"));
-	// Were going to use the primitive buffer both for the WDG load and to store the
-	// strings so ensure anything being drawn has finished before continuing.
-	DrawSync(0);
-
-	strcpy(ResourceName,RESSTRINGDIR);
-	AddLanguageSuffix(ResourceName);
-	strcat(ResourceName,RESSTRINGFILE);
-	// Load it from the WDG.
-	Result = loadFileFromWDG(ResourceName, &FileData, &FileSize, WDG_RETURNCACHE);
-#ifndef FINALBUILD
-	if(Result == FALSE) {
-		// File not in WDG loading from file.
-		if (!loadFile(ResourceName, &FileData, &FileSize))
-		{
-			DBPRINTF(("Error loading %s\n",ResourceName));
-			FileData = NULL;
-			return FALSE;
-		}
-		FromFile = TRUE;
-	}
-#else
-	if(Result == FALSE) {
-		// A short error message "Research Strings Load Failed".
-		prnt(1,"RSLF\n",0,0);
-		return FALSE;
-	}
-#endif
-	// Now allocate memory in the prim buffer and copy the strings there.
-	FileStart=FileData;
-	FileData=AllocInPrimBuffers(RESSTRINGSIZE);
-	// memmove must be used because both are in the primative buffer area ... it should get sorted out though
-	memmove(FileData,FileStart,RESSTRINGSIZE);	   // copy the data from the cache into the start of the primative buffer
-#ifndef FINALBUILD
-	// If loaded it from a file then free up the memory allocated by loadFile2().
-	if(FromFile) {
-		FREE(FileStart);
-	}
-#endif
-
-	ResearchStrings = FileData;
-
-	return TRUE;
-}
-
-
-// Free up the research strings.
-//
-BOOL UnloadResearchStrings(void)
-{
-	DBPRINTF(("Un-Loading Research Strings\n"));
-	DrawSync(0);
-	ResetPrimBuffers();
-	ResearchStrings = NULL;
-}
-
-
-void intRunIntelMap(void)
-{
-	intProcessTabs();
-}
-
-
-#endif

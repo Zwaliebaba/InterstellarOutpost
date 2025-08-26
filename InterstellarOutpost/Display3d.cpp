@@ -897,7 +897,7 @@ void drawTiles(iView* camera, iView* player)
         zMax = pie_MAX(zMax, tileScreenInfo[i][j + 1].sz);
         tileIJ[i][j].depth = zMax;
         if (static_cast<UDWORD>(i) > mapHeight OR static_cast<UDWORD>(j) > mapWidth)
-          ASSERT((FALSE,"Weirdy tile coords"));
+          ASSERT_TEXT(FALSE,"Weirdy tile coords");
         bucketAddTypeToList(RENDER_TILE, &tileIJ[i][j]);
         if (pie_Hardware())
           bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
@@ -1279,8 +1279,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
   UDWORD brightness, specular;
   //	SDWORD		centreX, centreZ;
 
-  ASSERT((PTRVALID(psParentObj, sizeof(SIMPLE_OBJECT)), "renderAnimComponent: invalid parent object pointer"));
-
+  
   /* only draw visible bits */
   if ((psParentObj->type == OBJ_DROID) AND !godMode AND !demoGetStatus())
     if (((DROID*)psParentObj)->visible[selectedPlayer] != UBYTE_MAX)
@@ -1839,7 +1838,7 @@ void getPlayerPos(SDWORD* px, SDWORD* py)
 
 void setPlayerPos(SDWORD x, SDWORD y)
 {
-  ASSERT(((x > 0) && (x < (SDWORD)(mapWidth*TILE_UNITS)) && (y > 0) && (y < (SDWORD)(mapHeight*TILE_UNITS)), "setPlayerPos: position off map"));
+  ASSERT_TEXT((x > 0) && (x < (SDWORD)(mapWidth*TILE_UNITS)) && (y > 0) && (y < (SDWORD)(mapHeight*TILE_UNITS)), "setPlayerPos: position off map");
 
   // Find centre of grid thats actually DRAWN
   SDWORD midX = (x >> TILE_SHIFT) - (visibleXTiles / 2);
@@ -1977,7 +1976,7 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
     dv.y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->z + 64;
   }
   else
-    ASSERT((FALSE,"Buggered proximity message type"));
+    ASSERT_TEXT(FALSE,"Buggered proximity message type");
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - msgX, getCentreZ() - msgY, &specular);
@@ -2009,13 +2008,13 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
       case PROX_ARTEFACT:
         proxImd = getImdFromIndex(MI_BLIP_ARTEFACT);
         break;
-      default: ASSERT((FALSE,"Buggered proximity message type"));
+      default: ASSERT_TEXT(FALSE,"Buggered proximity message type");
         break;
     }
   else
   {
     //object Proximity displays are for oil resources and artefacts
-    ASSERT(( ((BASE_OBJECT *)psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature" ));
+    ASSERT_TEXT( ((BASE_OBJECT *)psProxDisp->psMessage->pViewData)->type == OBJ_FEATURE, "renderProximityMsg: invalid feature" );
 
     if (((FEATURE*)psProxDisp->psMessage->pViewData)->psStats->subType == FEAT_OIL_RESOURCE)
       //resource
@@ -2647,15 +2646,12 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
   }
 }
 
-//---
-
 /*draw the delivery points */
 void renderDeliveryPoint(FLAG_POSITION* psPosition)
 {
   iVector dv;
   SDWORD x, y, r;
   iVector* temp = nullptr;
-  //	SDWORD			centreX, centreZ;
   SDWORD specular;
   //store the frame number for when deciding what has been clicked on
   psPosition->frameNumber = currentGameFrame;
@@ -2663,9 +2659,6 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   dv.x = (psPosition->coords.x - player.p.x) - terrainMidX * TILE_UNITS;
   dv.z = terrainMidY * TILE_UNITS - (psPosition->coords.y - player.p.z);
   dv.y = psPosition->coords.z;
-
-  // world x,y,z coord of deliv point ... this is needed for the BSP code
-  //SetBSPObjectPos(posX,dv.y,posY);	
 
   /* Push the indentity matrix */
   iV_MatrixBegin();
@@ -2680,8 +2673,7 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   iV_TRANSLATE(rx, 0, -rz);
 
   //quick check for invalid data
-  //ASSERT((psPosition->factoryType < NUM_FACTORY_TYPES AND 
-  ASSERT((psPosition->factoryType < NUM_FLAG_TYPES AND psPosition->factoryInc < MAX_FACTORY, "Invalid assembly point"));
+  ASSERT_TEXT(psPosition->factoryType < NUM_FLAG_TYPES AND psPosition->factoryInc < MAX_FACTORY, "Invalid assembly point");
 
   if (!psPosition->selected)
   {
@@ -2691,16 +2683,11 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
 
   scaleMatrix(50);				//they are all big now so make this one smaller too
 
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-
   SDWORD buildingBrightness = pie_MAX_BRIGHT_LEVEL;
 
   buildingBrightness = lightDoFogAndIllumination(buildingBrightness, getCentreX() - psPosition->coords.x, getCentreZ() - psPosition->coords.y,
                                                  (UDWORD*)&specular);
 
-  //	pie_Draw3DShape(pAssemblyPointIMDs[psPosition->factoryInc], 0, 0, 
-  //	buildingBrightness, 0, pie_TRANSLUCENT | pie_NO_BILINEAR, EFFECT_DELIVERY_POINT_TRANSPARENCY);
   pie_Draw3DShape(pAssemblyPointIMDs[psPosition->factoryType][psPosition->factoryInc], 0, 0, buildingBrightness, specular, pie_NO_BILINEAR, 0);
 
   if (!psPosition->selected)
@@ -2908,7 +2895,7 @@ void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
 void renderDroid(DROID* psDroid)
 {
   //PROPULSION_STATS	*psPropStats;
-  //	ASSERT((psDroid->x != 0 && psDroid->y != 0,
+  //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
   //		"moveUpdateUnit: unit at (0,0)"));
 
   //	psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
@@ -3046,7 +3033,7 @@ void drawWeaponReloadBar(BASE_OBJECT* psObj, WEAPON* psWeap)
         scrY += scale * 10 - 1;
         scrR = scale * 20;
         break;
-      default: ASSERT((FALSE, "drawWeaponReloadBars: invalid object type"));
+      default: Fatal("drawWeaponReloadBars: invalid object type");
         damLevel = 100;
         break;
     }
@@ -3451,7 +3438,7 @@ void drawDroidSelections(void)
       bEnergyBars = FALSE;
       bTinyBars = TRUE;
       break;
-    default: ASSERT((FALSE,"Invalid energy bar display value"));
+    default: ASSERT_TEXT(FALSE,"Invalid energy bar display value");
       break;
   }
 
@@ -4300,7 +4287,7 @@ iIMDShape* flattenImd(iIMDShape* imd, UDWORD structX, UDWORD structY, UDWORD dir
 
   // CHECK WHETHER THE NUMBER OF POINTS IN THE IMD WILL FIT IN THE ARRAY
 
-  ASSERT((imd->npoints < MAX_FLATTEN_POINTS, "flattenImd: too many points in the PIE to flatten it"));
+  ASSERT_TEXT(imd->npoints < MAX_FLATTEN_POINTS, "flattenImd: too many points in the PIE to flatten it");
 
   /* Get a copy of the points */
   memcpy(alteredPoints, imd->points, imd->npoints * sizeof(iVector));
@@ -4353,29 +4340,9 @@ iIMDShape* flattenImd(iIMDShape* imd, UDWORD structX, UDWORD structY, UDWORD dir
         }
       break;
 
-    default: DBERROR((FALSE,"Weirdy direction for a structure in renderWall"));
+    default: DBERROR(("Weirdy direction for a structure in renderWall"));
       break;
   }
-  /*
-        if (psStructure-> direction == 90)
-        {
-          for(i=0; i<imd->npoints; i++)
-            {
-              pointHeight = map_Height(structX-alteredPoints[i].z,structY-alteredPoints[i].x);
-                shift = centreHeight - pointHeight;
-              alteredPoints[i].y -= shift;
-            }
-        }
-        else
-        {
-          for(i=0; i<imd->npoints; i++)
-            {
-              pointHeight = map_Height(structX+alteredPoints[i].x,structY-alteredPoints[i].z);
-                shift = centreHeight - pointHeight;
-              alteredPoints[i].y -= shift;
-            }
-        }
-  */
   imd->points = alteredPoints;
   return (imd);
 }
@@ -4419,8 +4386,8 @@ SDWORD	zone;
   /* Get the correct tile index for the y coordinate */
   actualY = playerZTile + i;
 
-  //	ASSERT((actualX<mapWidth,"X Coordinate invalid in tile draw"));
-  //	ASSERT((actualY<mapWidth,"Y Coordinate invalid in tile draw"));
+  //	ASSERT_TEXT(actualX<mapWidth,"X Coordinate invalid in tile draw"));
+  //	ASSERT_TEXT(actualY<mapWidth,"Y Coordinate invalid in tile draw"));
 
 #ifdef SHOW_ZONES
 	zone = 0;
@@ -5297,81 +5264,9 @@ UDWORD getDroidRankGraphic(DROID* psDroid)
     case 8:
       gfxId = IMAGE_LEV_7;
       break;
-    default: ASSERT((FALSE, "Weird droid level in drawDroidRank"));
+    default: Fatal("Weird droid level in drawDroidRank");
       break;
   }
-  //#else
-  /*
-switch(getDroidLevel(psDroid))
-{
-  case 0:
-//			gfxId = IMAGE_GN_0;	// Unexperienced 
-    break;
-  case 1:
-    gfxId = IMAGE_GN_1;
-    break;
-  case 2:
-    gfxId = IMAGE_GN_2;
-    break;
-  case 3:
-    gfxId = IMAGE_GN_3;
-    break;
-  case 4:
-    gfxId = IMAGE_GN_4;
-    break;
-  case 5:
-    gfxId = IMAGE_GN_5;
-    break;
-  case 6:
-    gfxId = IMAGE_GN_6;	// Experienced
-    break;
-  case 7:
-    gfxId = IMAGE_GN_7;
-    break;
-  case 8:
-    gfxId = IMAGE_GN_8;
-    break;
-  default:
-    ASSERT((FALSE, "Weird droid level in drawDroidRank"));
-  break;
-}
-*/
-  //#endif
-
-  /*	John's routing debug code
-    switch (psDroid->sMove.Status)
-    {
-      case MOVEINACTIVE:
-        gfxId = IMAGE_GN_0;	// Unexperienced 
-        break;
-      case MOVENAVIGATE:
-        gfxId = IMAGE_GN_1;
-        break;
-      case MOVETURN:
-        gfxId = IMAGE_GN_2;
-        break;
-      case MOVEPAUSE:
-        gfxId = IMAGE_GN_3;
-        break;
-      case MOVEPOINTTOPOINT:
-        gfxId = IMAGE_GN_4;
-        break;
-      case MOVEROUTE:
-        gfxId = IMAGE_GN_5;
-        break;
-      case MOVEWAITROUTE:
-        gfxId = IMAGE_GN_6;	// Experienced
-        break;
-      case MOVESHUFFLE:
-        gfxId = IMAGE_GN_7;
-        break;
-      case MOVEROUTESHUFFLE:
-        gfxId = IMAGE_GN_8;
-        break;
-      default:
-      break;
-    }*/
-
   return gfxId;
 }
 

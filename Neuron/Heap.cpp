@@ -47,7 +47,7 @@ static void heapCreateFreeList(OBJ_HEAP* psHeap)
   UBYTE* pBase;
 
 #ifdef PSX
-	assert((size&3) == 0);	// The size MUST be on a 4 byte boundry
+	ASSERT_TEXT(size&3) == 0);	// The size MUST be on a 4 byte boundry
 #endif
 
   // Set up the main memory block
@@ -105,7 +105,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
 #if DEBUG_HEAP
   int Heap;
 #endif
-  ASSERT((size >= sizeof(FREE_OBJECT), "heapCreate: object is too small to be stored in free list"));
+  ASSERT_TEXT(size >= sizeof(FREE_OBJECT), "heapCreate: object is too small to be stored in free list");
 
 #if DEBUG_HEAP
   /* Increase the object size to store the call position */
@@ -209,8 +209,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
   HEAP_OBJHDR* psHdr;
 #endif
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapAlloc: Invalid heap pointer"));
-
+  
   if (psHeap->psFree == nullptr)
   {
     if (psHeap->extAlloc == 0)
@@ -294,7 +293,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     for (pBase = static_cast<UBYTE*>(*ppObject) + sizeof(FREE_OBJECT); pBase < static_cast<UBYTE*>(*ppObject) + psHeap->objSize; pBase++)
       if (*pBase != FREE_BYTE)
         break;
-    ASSERT((pBase == static_cast<UBYTE*>(*ppObject) + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten"));
+    ASSERT_TEXT(pBase == static_cast<UBYTE*>(*ppObject) + psHeap->objSize, "heapAlloc: unallocated object memory has been overwritten");
   }
 
   /* Store the call position */
@@ -320,8 +319,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
 #endif
   FREE_OBJECT* psFree;
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapFree: Invalid heap pointer"));
-
+  
 #if DEBUG_HEAP
   /* Adjust the pointer to include the call position */
   pObject = static_cast<UBYTE*>(pObject) - sizeof(HEAP_OBJHDR);
@@ -352,14 +350,14 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
       }
       psPrevHdr = psCurrHdr;
     }
-  ASSERT((found, "heapFree: object not allocated on this heap"));
+  ASSERT_TEXT(found, "heapFree: object not allocated on this heap");
 
   /* Check the object hasn't been freed already */
   found = FALSE;
   for (psFree = psHeap->psFree; psFree != nullptr; psFree = psFree->psNext)
     if (pObject == static_cast<void*>(psFree))
       found = TRUE;
-  ASSERT((!found, "heapFree: Object has already been freed"));
+  ASSERT_TEXT(!found, "heapFree: Object has already been freed");
 
   /* On the debug build we'll trash the memory as well - just to be sure */
   memset(pObject, FREE_BYTE, psHeap->objSize);
@@ -397,8 +395,7 @@ void heapDestroy(OBJ_HEAP* psHeap)
   BOOL clean;
 #endif
 
-  ASSERT((PTRVALID(psHeap, sizeof(OBJ_HEAP)), "heapDestroy: invalid heap pointer"));
-
+  
 #if DEBUG_HEAP
   /* Warn about any unfreed objects */
   if (psHeap->currUsage > 0)
@@ -425,7 +422,7 @@ void heapDestroy(OBJ_HEAP* psHeap)
       if (*pStart != FREE_BYTE)
         clean = FALSE;
   }
-  ASSERT((clean, "heapDestroy: unallocated memory has been overwritten"));
+  ASSERT_TEXT(clean, "heapDestroy: unallocated memory has been overwritten");
 
 #if HEAP_USAGE_REPORT
 	DBPRINTF(("heapDestory: %s, line %d : Max usage %d (Init %d Ext %d)\n",
@@ -476,7 +473,7 @@ BOOL heapIntegrityCheck(OBJ_HEAP* psHeap)
     for (pBase = (UBYTE*)psCurr + sizeof(FREE_OBJECT); pBase < (UBYTE*)psCurr + psHeap->objSize; pBase++)
       if (*pBase != FREE_BYTE)
         break;
-    ASSERT((pBase == (UBYTE *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten"));
+    ASSERT_TEXT(pBase == (UBYTE *)psCurr + psHeap->objSize, "heapIntegrityCheck: unallocated object memory has been overwritten");
   }
 #else
 	psHeap = psHeap;

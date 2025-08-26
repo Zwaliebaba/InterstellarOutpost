@@ -145,13 +145,6 @@ void toggleConsoleDrop(void)
     dropState = DROP_CLOSING;
     audio_PlayTrack(ID_SOUND_WINDOWCLOSE);
   }
-
-  return;
-  if (!bConsoleDropped) { bConsoleDropped = !bConsoleDropped; }
-  /* Are they opening it? */
-
-  if (bConsoleDropped) { dropState = DROP_DROPPING; }
-  else { dropState = DROP_CLOSING; }
 }
 
 /* Adds a string to the console. */
@@ -170,7 +163,7 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
   textLength = strlen(messageText);
 
 #ifdef WIN32
-  ASSERT(( textLength<MAX_CONSOLE_STRING_LENGTH, "Attempt to add a message to the console that exceeds MAX_CONSOLE_STRING_LENGTH"));
+  ASSERT_TEXT( textLength<MAX_CONSOLE_STRING_LENGTH, "Attempt to add a message to the console that exceeds MAX_CONSOLE_STRING_LENGTH");
 #else
 	if(textLength >= MAX_CONSOLE_STRING_LENGTH) {
 		addConsoleMessage("bad length",jusType);
@@ -670,7 +663,7 @@ BOOL mouseOverConsoleBox(void)
 /* Sets up how many lines are allowed and how many are visible */
 void setConsoleLineInfo(UDWORD vis)
 {
-  ASSERT((vis<=MAX_CONSOLE_MESSAGES,"Request for more visible lines in the console than exist"));
+  ASSERT_TEXT(vis<=MAX_CONSOLE_MESSAGES,"Request for more visible lines in the console than exist");
   consoleVisibleLines = vis;
 }
 

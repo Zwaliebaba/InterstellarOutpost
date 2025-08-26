@@ -127,7 +127,7 @@ BOOL widgCreateScreen(W_SCREEN** ppsScreen)
   *ppsScreen = static_cast<W_SCREEN*>(MALLOC(sizeof(W_SCREEN)));
   if (*ppsScreen == nullptr)
   {
-    ASSERT((FALSE, "Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
 
@@ -176,7 +176,7 @@ void widgReleaseWidgetList(WIDGET* psWidgets)
       case WIDG_SLIDER:
         sliderFree((W_SLIDER*)psCurr);
         break;
-      default: ASSERT((FALSE,"widgReleaseWidgetList: Unknown widget type"));
+      default: ASSERT_TEXT(FALSE,"widgReleaseWidgetList: Unknown widget type");
         break;
     }
   }
@@ -185,8 +185,7 @@ void widgReleaseWidgetList(WIDGET* psWidgets)
 /* Release a screen and all its associated data */
 void widgReleaseScreen(W_SCREEN* psScreen)
 {
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgReleaseScreen: Invalid screen pointer"));
-
+  
   formFree((W_FORM*)psScreen->psForm);
 
   FREE(psScreen);
@@ -215,7 +214,7 @@ void widgRelease(WIDGET* psWidget)
     case WIDG_SLIDER:
       sliderFree((W_SLIDER*)psWidget);
       break;
-    default: ASSERT((FALSE,"widgRelease: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgRelease: Unknown widget type");
       break;
   }
 }
@@ -259,9 +258,8 @@ static BOOL widgCheckID(W_SCREEN *psScreen, UDWORD id)
 ///* Set the tool tip font for a screen */
 //void widgSetTipFont(W_SCREEN *psScreen, PROP_FONT *psFont)
 //{
-//	ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)),
-//		"widgSetTipFont: Invalid screen pointer"));
-//	ASSERT((psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
+//	//		"widgSetTipFont: Invalid screen pointer"));
+//	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
 //		"widgSetTipFont: Invalid font pointer"));
 //
 //	psScreen->psTipFont = psFont;
@@ -270,8 +268,7 @@ static BOOL widgCheckID(W_SCREEN *psScreen, UDWORD id)
 /* Set the tool tip font for a screen */
 void widgSetTipFont(W_SCREEN* psScreen, int FontID)
 {
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetTipFont: Invalid screen pointer"));
-  //	ASSERT((psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
+    //	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
   //		"widgSetTipFont: Invalid font pointer"));
 
   psScreen->TipFontID = FontID;
@@ -282,11 +279,10 @@ BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
 {
   W_FORM* psParent,* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddForm: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgAddForm: ID number has already been used"));
+    Fatal("widgAddForm: ID number has already been used");
     return FALSE;
   }
 
@@ -299,7 +295,7 @@ BOOL widgAddForm(W_SCREEN* psScreen, W_FORMINIT* psInit)
     psParent = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (!psParent || psParent->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddForm: Could not find parent form from formID"));
+      Fatal("widgAddForm: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -321,11 +317,10 @@ BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit)
   W_LABEL* psLabel;
   W_FORM* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddLabel: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgAddLabel: ID number has already been used"));
+    Fatal("widgAddLabel: ID number has already been used");
     return FALSE;
   }
 
@@ -337,7 +332,7 @@ BOOL widgAddLabel(W_SCREEN* psScreen, W_LABINIT* psInit)
     psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (psForm == nullptr || psForm->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddLabel: Could not find parent form from formID"));
+      Fatal("widgAddLabel: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -359,11 +354,10 @@ BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit)
   W_BUTTON* psButton;
   W_FORM* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddButton: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgAddButton: ID number has already been used"));
+    Fatal("widgAddButton: ID number has already been used");
     return FALSE;
   }
 
@@ -375,7 +369,7 @@ BOOL widgAddButton(W_SCREEN* psScreen, W_BUTINIT* psInit)
     psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (psForm == nullptr || psForm->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddButton: Could not find parent form from formID"));
+      Fatal("widgAddButton: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -397,11 +391,10 @@ BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit)
   W_EDITBOX* psEdBox;
   W_FORM* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgAddEditBox: ID number has already been used"));
+    Fatal("widgAddEditBox: ID number has already been used");
     return FALSE;
   }
 
@@ -413,7 +406,7 @@ BOOL widgAddEditBox(W_SCREEN* psScreen, W_EDBINIT* psInit)
     psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (!psForm || psForm->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddEditBox: Could not find parent form from formID"));
+      Fatal("widgAddEditBox: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -435,11 +428,10 @@ BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit)
   W_BARGRAPH* psBarGraph;
   W_FORM* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgAddBarGraph: ID number has already been used"));
+    Fatal("widgAddBarGraph: ID number has already been used");
     return FALSE;
   }
 
@@ -451,7 +443,7 @@ BOOL widgAddBarGraph(W_SCREEN* psScreen, W_BARINIT* psInit)
     psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (!psForm || psForm->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddBarGraph: Could not find parent form from formID"));
+      Fatal("widgAddBarGraph: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -473,11 +465,10 @@ BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit)
   W_SLIDER* psSlider;
   W_FORM* psForm;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgAddEditBox: Invalid screen pointer"));
-
+  
   if (widgCheckIDForm((W_FORM*)psScreen->psForm, psInit->id))
   {
-    ASSERT((FALSE, "widgSlider: ID number has already been used"));
+    Fatal("widgSlider: ID number has already been used");
     return FALSE;
   }
 
@@ -489,7 +480,7 @@ BOOL widgAddSlider(W_SCREEN* psScreen, W_SLDINIT* psInit)
     psForm = (W_FORM*)widgGetFromID(psScreen, psInit->formID);
     if (!psForm || psForm->type != WIDG_FORM)
     {
-      ASSERT((FALSE, "widgAddSlider: Could not find parent form from formID"));
+      Fatal("widgAddSlider: Could not find parent form from formID");
       return FALSE;
     }
   }
@@ -525,8 +516,7 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
   if (psForm->style & WFORM_TABBED)
   {
     psTabForm = (W_TABFORM*)psForm;
-    ASSERT((PTRVALID(psTabForm, sizeof(W_TABFORM)), "widgDeleteFromForm: Invalid form pointer"));
-
+    
     /* loop through all the tabs */
     psMajor = psTabForm->asMajor;
     for (major = 0; major < psTabForm->numMajor; major++)
@@ -573,8 +563,7 @@ BOOL widgDeleteFromForm(W_FORM* psForm, UDWORD id, W_CONTEXT* psContext)
   }
   else
   {
-    ASSERT((PTRVALID(psForm, sizeof(W_FORM)), "widgDeleteFromForm: Invalid form pointer"));
-
+    
     /* Delete from a normal form */
     if (psForm->psWidgets && psForm->psWidgets->id == id)
     {
@@ -619,8 +608,7 @@ void widgDelete(W_SCREEN* psScreen, UDWORD id)
 {
   W_CONTEXT sContext;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgDelete: Invalid screen pointer"));
-
+  
   /* Clear the keyboard focus if necessary */
   if ((psScreen->psFocus != nullptr) && (psScreen->psFocus->id == id))
     screenClearFocus(psScreen);
@@ -667,7 +655,7 @@ static void widgStartForm(W_FORM* psForm)
       case WIDG_SLIDER:
         sliderInitialise((W_SLIDER*)psCurr);
         break;
-      default: ASSERT((FALSE,"widgStartScreen: Unknown widget type"));
+      default: ASSERT_TEXT(FALSE,"widgStartScreen: Unknown widget type");
         break;
     }
 
@@ -721,8 +709,7 @@ static WIDGET* widgFormGetFromID(W_FORM* psForm, UDWORD id)
 /* Find a widget in a screen from its ID number */
 WIDGET* widgGetFromID(W_SCREEN* psScreen, UDWORD id)
 {
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgGetFromID: Invalid screen pointer"));
-
+  
   return widgFormGetFromID((W_FORM*)psScreen->psForm, id);
 }
 
@@ -732,8 +719,7 @@ void widgHide(W_SCREEN* psScreen, UDWORD id)
   WIDGET* psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  ASSERT((PTRVALID(psWidget, sizeof(WIDGET)), "widgHide: couldn't find widget from id"));
-  if (psWidget)
+    if (psWidget)
     psWidget->style |= WIDG_HIDDEN;
 }
 
@@ -743,8 +729,7 @@ void widgReveal(W_SCREEN* psScreen, UDWORD id)
   WIDGET* psWidget;
 
   psWidget = widgGetFromID(psScreen, id);
-  ASSERT((PTRVALID(psWidget, sizeof(WIDGET)), "widgReveal: couldn't find widget from id"));
-  if (psWidget)
+    if (psWidget)
     psWidget->style &= ~WIDG_HIDDEN;
 }
 
@@ -762,7 +747,7 @@ void widgGetPos(W_SCREEN* psScreen, UDWORD id, SWORD* pX, SWORD* pY)
   }
   else
   {
-    ASSERT((FALSE, "widgGetPos: Couldn't find widget from ID"));
+    Fatal("widgGetPos: Couldn't find widget from ID");
     *pX = 0;
     *pY = 0;
   }
@@ -853,9 +838,9 @@ void widgSetTip(W_SCREEN* psScreen, UDWORD id, STRING* pTip)
         if (psWidget->style & WFORM_CLICKABLE)
           ((W_CLICKFORM*)psWidget)->pTip = pTip;
         else if (psWidget->style & WFORM_TABBED)
-          ASSERT((FALSE, "widgSetTip: tabbed forms do not have a tip"));
+          Fatal("widgSetTip: tabbed forms do not have a tip");
         else
-          ASSERT((FALSE, "widgSetTip: plain forms do not have a tip"));
+          Fatal("widgSetTip: plain forms do not have a tip");
         break;
 
       case WIDG_LABEL:
@@ -874,10 +859,10 @@ void widgSetTip(W_SCREEN* psScreen, UDWORD id, STRING* pTip)
         ((W_SLIDER*)psWidget)->pTip = pTip;
         break;
 
-      case WIDG_EDITBOX: ASSERT((FALSE, "widgSetTip: edit boxes do not have a tip"));
+      case WIDG_EDITBOX: Fatal("widgSetTip: edit boxes do not have a tip");
         break;
 
-      default: ASSERT((FALSE,"widgSetTip: Unknown widget type"));
+      default: ASSERT_TEXT(FALSE,"widgSetTip: Unknown widget type");
         break;
     }
 }
@@ -901,14 +886,14 @@ UDWORD widgGetButtonState(W_SCREEN* psScreen, UDWORD id)
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget == nullptr)
-    ASSERT((FALSE, "widgGetButtonState: Couldn't find button/click form from ID"));
+    Fatal("widgGetButtonState: Couldn't find button/click form from ID");
   else if (psWidget->type == WIDG_BUTTON)
     return buttonGetState((W_BUTTON*)psWidget);
   else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
     return formGetClickState((W_CLICKFORM*)psWidget);
   else
   {
-    ASSERT((FALSE, "widgGetButtonState: Couldn't find button/click form from ID"));
+    Fatal("widgGetButtonState: Couldn't find button/click form from ID");
     return 0;
   }
   return 0;
@@ -921,7 +906,7 @@ void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id)
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget == nullptr)
-    ASSERT((FALSE, "widgSetButtonFlash: Couldn't find button/click form from ID"));
+    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
   else if (psWidget->type == WIDG_BUTTON)
     buttonSetFlash((W_BUTTON*)psWidget);
   else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
@@ -931,7 +916,7 @@ void widgSetButtonFlash(W_SCREEN* psScreen, UDWORD id)
     //		editBoxSetState((W_EDITBOX *)psWidget, state);
   }
   else
-    ASSERT((FALSE, "widgSetButtonFlash: Couldn't find button/click form from ID"));
+    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
 }
 
 void formClearFlash(W_FORM* psWidget);
@@ -943,14 +928,14 @@ void widgClearButtonFlash(W_SCREEN* psScreen, UDWORD id)
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget == nullptr)
-    ASSERT((FALSE, "widgSetButtonFlash: Couldn't find button/click form from ID"));
+    Fatal("widgSetButtonFlash: Couldn't find button/click form from ID");
   else if (psWidget->type == WIDG_BUTTON)
     buttonClearFlash((W_BUTTON*)psWidget);
   else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
     formClearFlash((W_FORM*)psWidget);
   else if ((psWidget->type == WIDG_EDITBOX)) { }
   else
-    ASSERT((FALSE, "widgClearButtonFlash: Couldn't find button/click form from ID"));
+    Fatal("widgClearButtonFlash: Couldn't find button/click form from ID");
 }
 
 /* Set a button or clickable form's state */
@@ -961,7 +946,7 @@ void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state)
   /* Get the button */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget == nullptr)
-    ASSERT((FALSE, "widgSetButtonState: Couldn't find button/click form from ID"));
+    Fatal("widgSetButtonState: Couldn't find button/click form from ID");
   else if (psWidget->type == WIDG_BUTTON)
     buttonSetState((W_BUTTON*)psWidget, state);
   else if ((psWidget->type == WIDG_FORM) && (psWidget->style & WFORM_CLICKABLE))
@@ -969,7 +954,7 @@ void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state)
   else if ((psWidget->type == WIDG_EDITBOX))
     editBoxSetState((W_EDITBOX*)psWidget, state);
   else
-    ASSERT((FALSE, "widgSetButtonState: Couldn't find button/click form from ID"));
+    Fatal("widgSetButtonState: Couldn't find button/click form from ID");
 }
 
 /* Return a pointer to a buffer containing the current string of a widget.
@@ -979,14 +964,13 @@ STRING* widgGetString(W_SCREEN* psScreen, UDWORD id)
 {
   WIDGET* psWidget;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgGetString: Invalid screen pointer"));
-
+  
   /* Get the widget */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget != nullptr)
     switch (psWidget->type)
     {
-      case WIDG_FORM: ASSERT((FALSE, "widgGetString: Forms do not have a string"));
+      case WIDG_FORM: Fatal("widgGetString: Forms do not have a string");
         aStringRetBuffer[0] = 0;
         break;
       case WIDG_LABEL:
@@ -1001,19 +985,19 @@ STRING* widgGetString(W_SCREEN* psScreen, UDWORD id)
       case WIDG_EDITBOX:
         strcpy(aStringRetBuffer, ((W_EDITBOX*)psWidget)->aText);
         break;
-      case WIDG_BARGRAPH: ASSERT((FALSE, "widgGetString: Bar Graphs do not have a string"));
+      case WIDG_BARGRAPH: Fatal("widgGetString: Bar Graphs do not have a string");
         aStringRetBuffer[0] = 0;
         break;
-      case WIDG_SLIDER: ASSERT((FALSE, "widgGetString: Sliders do not have a string"));
+      case WIDG_SLIDER: Fatal("widgGetString: Sliders do not have a string");
         aStringRetBuffer[0] = 0;
         break;
-      default: ASSERT((FALSE,"widgGetString: Unknown widget type"));
+      default: ASSERT_TEXT(FALSE,"widgGetString: Unknown widget type");
         aStringRetBuffer[0] = 0;
         break;
     }
   else
   {
-    ASSERT((FALSE, "widgGetString: couldn't get widget from id"));
+    Fatal("widgGetString: couldn't get widget from id");
     aStringRetBuffer[0] = 0;
   }
 
@@ -1025,14 +1009,13 @@ void widgSetString(W_SCREEN* psScreen, UDWORD id, const STRING* pText)
 {
   WIDGET* psWidget;
 
-  ASSERT((PTRVALID(psScreen, sizeof(W_SCREEN)), "widgSetString: Invalid screen pointer"));
-
+  
   /* Get the widget */
   psWidget = widgGetFromID(psScreen, id);
   if (psWidget != nullptr)
     switch (psWidget->type)
     {
-      case WIDG_FORM: ASSERT((FALSE, "widgSetString: forms do not have a string"));
+      case WIDG_FORM: Fatal("widgSetString: forms do not have a string");
         break;
       case WIDG_LABEL:
         widgCopyString(((W_LABEL*)psWidget)->aText, pText);
@@ -1056,15 +1039,15 @@ void widgSetString(W_SCREEN* psScreen, UDWORD id, const STRING* pText)
           screenClearFocus(psScreen);
         editBoxSetString((W_EDITBOX*)psWidget, pText);
         break;
-      case WIDG_BARGRAPH: ASSERT((FALSE, "widgGetString: Bar graphs do not have a string"));
+      case WIDG_BARGRAPH: Fatal("widgGetString: Bar graphs do not have a string");
         break;
-      case WIDG_SLIDER: ASSERT((FALSE, "widgGetString: Sliders do not have a string"));
+      case WIDG_SLIDER: Fatal("widgGetString: Sliders do not have a string");
         break;
-      default: ASSERT((FALSE,"widgSetString: Unknown widget type"));
+      default: ASSERT_TEXT(FALSE,"widgSetString: Unknown widget type");
         break;
     }
   else
-    ASSERT((FALSE, "widgSetString: couldn't get widget from id"));
+    Fatal("widgSetString: couldn't get widget from id");
 }
 
 /* Call any callbacks for the widgets on a form */
@@ -1412,7 +1395,7 @@ void widgFocusLost(WIDGET* psWidget)
       break;
     case WIDG_SLIDER:
       break;
-    default: ASSERT((FALSE,"widgFocusLost: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgFocusLost: Unknown widget type");
       break;
   }
 }
@@ -1441,7 +1424,7 @@ void widgHiLite(WIDGET* psWidget, W_CONTEXT* psContext)
     case WIDG_SLIDER:
       sliderHiLite((W_SLIDER*)psWidget);
       break;
-    default: ASSERT((FALSE,"widgHiLite: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgHiLite: Unknown widget type");
       break;
   }
 }
@@ -1470,7 +1453,7 @@ void widgHiLiteLost(WIDGET* psWidget, W_CONTEXT* psContext)
     case WIDG_SLIDER:
       sliderHiLiteLost((W_SLIDER*)psWidget);
       break;
-    default: ASSERT((FALSE,"widgHiLiteLost: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgHiLiteLost: Unknown widget type");
       break;
   }
 }
@@ -1496,7 +1479,7 @@ static void widgClicked(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext)
     case WIDG_SLIDER:
       sliderClicked((W_SLIDER*)psWidget, psContext);
       break;
-    default: ASSERT((FALSE,"widgClicked: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgClicked: Unknown widget type");
       break;
   }
 }
@@ -1522,7 +1505,7 @@ static void widgReleased(WIDGET* psWidget, UDWORD key, W_CONTEXT* psContext)
     case WIDG_SLIDER:
       sliderReleased((W_SLIDER*)psWidget);
       break;
-    default: ASSERT((FALSE,"widgReleased: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgReleased: Unknown widget type");
       break;
   }
 }
@@ -1548,7 +1531,7 @@ static void widgRun(WIDGET* psWidget, W_CONTEXT* psContext)
     case WIDG_SLIDER:
       sliderRun((W_SLIDER*)psWidget, psContext);
       break;
-    default: ASSERT((FALSE,"widgRun: Unknown widget type"));
+    default: ASSERT_TEXT(FALSE,"widgRun: Unknown widget type");
       break;
   }
 }

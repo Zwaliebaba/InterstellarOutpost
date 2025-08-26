@@ -19,7 +19,7 @@ static UWORD LoadClutFile(UBYTE *FileName,UWORD *ClutIDs);
 
 UWORD iV_GetImageWidth(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].Width;
 #else
@@ -29,7 +29,7 @@ UWORD iV_GetImageWidth(IMAGEFILE* ImageFile, UWORD ID)
 
 UWORD iV_GetImageHeight(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].Height;
 #else
@@ -41,7 +41,7 @@ UWORD iV_GetImageHeight(IMAGEFILE* ImageFile, UWORD ID)
 //
 UWORD iV_GetImageWidthNoCC(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
 }
 
@@ -49,13 +49,13 @@ UWORD iV_GetImageWidthNoCC(IMAGEFILE* ImageFile, UWORD ID)
 //
 UWORD iV_GetImageHeightNoCC(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
 }
 
 SWORD iV_GetImageXOffset(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].XOffset;
 #else
@@ -65,7 +65,7 @@ SWORD iV_GetImageXOffset(IMAGEFILE* ImageFile, UWORD ID)
 
 SWORD iV_GetImageYOffset(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].YOffset;
 #else
@@ -75,7 +75,7 @@ SWORD iV_GetImageYOffset(IMAGEFILE* ImageFile, UWORD ID)
 
 UWORD iV_GetImageCenterX(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width / 2;
 #else
@@ -85,7 +85,7 @@ UWORD iV_GetImageCenterX(IMAGEFILE* ImageFile, UWORD ID)
 
 UWORD iV_GetImageCenterY(IMAGEFILE* ImageFile, UWORD ID)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
   return ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height / 2;
 #else

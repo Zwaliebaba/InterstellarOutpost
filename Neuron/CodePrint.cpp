@@ -43,7 +43,7 @@ void cpPrintType(INTERP_TYPE type)
             DBPRINTF(("%s", asScrTypeTab[i].pIdent ));
             return;
           }
-      ASSERT((FALSE, "cpPrintType: Unknown type"));
+      Fatal("cpPrintType: Unknown type");
       break;
   }
 
@@ -86,7 +86,7 @@ void cpPrintVal(INTERP_VAL* psVal)
             DBPRINTF(("type: %s value: %x", asScrTypeTab[i].pIdent, psVal->v.ival ));
             return;
           }
-      ASSERT((FALSE, "cpPrintVal: Unknown value type"));
+      Fatal("cpPrintVal: Unknown value type");
       break;
   }
 }
@@ -129,7 +129,7 @@ void cpPrintPackedVal(UDWORD* ip)
             DBPRINTF(("type: %s value: %x", asScrTypeTab[i].pIdent, data ));
             return;
           }
-      ASSERT((FALSE, "cpPrintVal: Unknown value type"));
+      Fatal("cpPrintVal: Unknown value type");
       break;
   }
 }
@@ -167,7 +167,7 @@ void cpPrintMathsOp(UDWORD opcode)
       break;
     case OP_LESS: DBPRINTF(("LESS        "));
       break;
-    default: ASSERT((FALSE, "cpPrintMathsOp: unknown operator"));
+    default: Fatal("cpPrintMathsOp: unknown operator");
       break;
   }
 }
@@ -274,8 +274,7 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
   SCRIPT_DEBUG* psCurrDebug = nullptr;
   UDWORD jumpOffset;
 
-  ASSERT((PTRVALID(psProg, sizeof(SCRIPT_CODE)), "cpPrintProgram: Invalid program pointer"));
-
+  
   BOOL debugInfo = psProg->psDebug != nullptr;
 
   if (debugInfo)
@@ -287,8 +286,8 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       VAR_DEBUG* psCurrVar = psProg->psVarDebug;
       for (i = 0; i < psProg->numGlobals; i++)
       {
-        DBPRINTF(("%-6d %s  %-4d %s\n", psCurrVar - psProg->psVarDebug, psCurrVar->storage == ST_PUBLIC ? "Public " : "Private", psProg-> pGlobals
-                   [i], psCurrVar->pIdent));
+        DBPRINTF(("{:-6x} {}  %-4d %s\n", (uintptr_t)psCurrVar - (uintptr_t)psProg->psVarDebug, psCurrVar->storage == ST_PUBLIC ? "Public " : "Private", 
+          (int)psProg-> pGlobals[i], psCurrVar->pIdent));
         psCurrVar++;
       }
     }
@@ -442,11 +441,9 @@ void cpPrintProgram(SCRIPT_CODE* psProg)
       case OP_PAUSE: DBPRINTF(("PAUSE       %d\n", data));
         ip += aOpSize[opcode];
         break;
-      default: ASSERT((FALSE,"cpPrintProgram: Unknown opcode: %x", *ip));
+      default: ASSERT_TEXT(FALSE,"cpPrintProgram: Unknown opcode: %x", *ip);
         break;
     }
-
-    ASSERT(((ip <= end) || PTRVALID(ip, sizeof(UDWORD)), "cpPrintProgram: instruction pointer no longer valid"));
 
     opcode = static_cast<OPCODE>((*ip) >> OPCODE_SHIFT);
     data = (*ip) & OPCODE_DATAMASK;

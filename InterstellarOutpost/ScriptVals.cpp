@@ -147,7 +147,7 @@ void scrvReleaseGroup(INTERP_VAL* psVal)
   auto psGroup = static_cast<DROID_GROUP*>(psVal->v.oval);
   grpReset(psGroup);
 
-  ASSERT((psGroup->refCount == 1, "scrvReleaseGroup: ref count is wrong"));
+  ASSERT_TEXT(psGroup->refCount == 1, "scrvReleaseGroup: ref count is wrong");
 
   // do a final grpLeave to free the group
   grpLeave(psGroup, nullptr);

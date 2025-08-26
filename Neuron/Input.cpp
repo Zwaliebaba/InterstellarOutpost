@@ -1,9 +1,7 @@
 #include "pch.h"
 #include "Input.h"
-#include "LegacyDebug.h"
-#include "fractions.h"
 #include "FrameInt.h"
-#include "Screen.h"
+#include "LegacyDebug.h"
 
 /* The possible states for keys */
 enum KEY_STATE
@@ -51,17 +49,13 @@ static UDWORD* pStartBuffer,* pEndBuffer;
 
 void keyScanToString(KEY_CODE code, STRING* ascii, UDWORD maxStringSize)
 {
-#ifdef PSX
-	DBPRINTF(("keyscantostring ... not installed\n"));
-#else
   if (code == KEY_MAXSCAN)
   {
     strcpy(ascii, "???");
     return;
   }
-  ASSERT(((code >= 0) && (code <= KEY_MAXSCAN), "Invalid key code: %d", code));
-  GetKeyNameText(static_cast<UDWORD>(static_cast<UWORD>(code) << 16), ascii, maxStringSize);
-#endif
+  ASSERT_TEXT(code >= 0 && (code <= KEY_MAXSCAN), "Invalid key code: {}", (int)code);
+  GetKeyNameTextA(static_cast<UDWORD>(static_cast<UWORD>(code) << 16), ascii, maxStringSize);
 }
 
 /* Initialise the input module */
@@ -86,10 +80,8 @@ void inputInitialise(void)
 /* add count copies of the characater code to the input buffer */
 void inputAddBuffer(UDWORD code, UDWORD count)
 {
-  UDWORD* pNext;
-
   /* Calculate what pEndBuffer will be set to next */
-  pNext = pEndBuffer + 1;
+  UDWORD* pNext = pEndBuffer + 1;
   if (pNext >= pInputBuffer + INPUT_MAXSTR)
     pNext = pInputBuffer;
 
@@ -140,15 +132,10 @@ UDWORD inputGetKey(void)
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
 void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
 {
-  UDWORD code, i, repeat, vk;
-  FRACT divX, divY;
-  UDWORD scrX, scrY;
-
-  /* Loose the warning message */
-  (void)wParam;
+  UDWORD i, repeat, vk;
 
   /* Calculate the scan code for the key */
-  code = (lParam >> 16) & 0x1ff;
+  UDWORD code = lParam >> 16 & 0x1ff;
 
   switch (message)
   {
@@ -210,44 +197,12 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
     /*************************************************************/
     case WM_SYSKEYDOWN:
 
-#ifdef PSX
-		DBPRINTF(("WM_KEYDOWN %d\n",code));
-#endif
-
-      if ((aKeyState[code] == KEY_UP) || (aKeyState[code] == KEY_RELEASED) || (aKeyState[code] == KEY_PRESSRELEASE))
+      if (aKeyState[code] == KEY_UP || aKeyState[code] == KEY_RELEASED || aKeyState[code] == KEY_PRESSRELEASE)
         aKeyState[code] = KEY_PRESSED;
       break;
 
-    /*
-  case WM_MOUSEWHEEL:	// not defined in non-NT.....bugger.
-    wheelVal = HIWORD(wParam);
-    if(wheelVal<0)
-    {
-      bMouseWheelForward = TRUE;
-      bMouseWheelBackwards = FALSE;
-      bMouseWheelStatic = FALSE;
-    }
-    if(wheelVal>0)
-    {
-       bMouseWheelForward = FALSE;
-      bMouseWheelBackwards = TRUE;
-      bMouseWheelStatic = FALSE;
-    }
-    else
-    {
-      bMouseWheelForward = FALSE;
-      bMouseWheelBackwards = FALSE;
-      bMouseWheelStatic = TRUE;
-    }
-
-    break;
-     */
     case WM_KEYUP:
     case WM_SYSKEYUP:
-
-#ifdef PSX
-		DBPRINTF(("WM_KEYUP %d\n",code));
-#endif
 
       if (aKeyState[code] == KEY_PRESSED)
         aKeyState[code] = KEY_PRESSRELEASE;
@@ -271,7 +226,7 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
       }
       break;
     case WM_LBUTTONDOWN:
-      if ((aMouseState[MOUSE_LMB] == KEY_UP) || (aMouseState[MOUSE_LMB] == KEY_RELEASED) || (aMouseState[MOUSE_LMB] == KEY_PRESSRELEASE))
+      if (aMouseState[MOUSE_LMB] == KEY_UP || aMouseState[MOUSE_LMB] == KEY_RELEASED || aMouseState[MOUSE_LMB] == KEY_PRESSRELEASE)
       {
         aMouseState[MOUSE_LMB] = KEY_PRESSED;
         dragKey = MOUSE_LMB;
@@ -289,7 +244,7 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
       aMouseState[MOUSE_LMB] = KEY_DOUBLECLICK;
       break;
     case WM_RBUTTONDOWN:
-      if ((aMouseState[MOUSE_RMB] == KEY_UP) || (aMouseState[MOUSE_RMB] == KEY_RELEASED) || (aMouseState[MOUSE_RMB] == KEY_PRESSRELEASE))
+      if (aMouseState[MOUSE_RMB] == KEY_UP || aMouseState[MOUSE_RMB] == KEY_RELEASED || aMouseState[MOUSE_RMB] == KEY_PRESSRELEASE)
       {
         aMouseState[MOUSE_RMB] = KEY_PRESSED;
         dragKey = MOUSE_RMB;
@@ -307,7 +262,7 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
       aMouseState[MOUSE_RMB] = KEY_DOUBLECLICK;
       break;
     case WM_MBUTTONDOWN:
-      if ((aMouseState[MOUSE_MMB] == KEY_UP) || (aMouseState[MOUSE_MMB] == KEY_RELEASED) || (aMouseState[MOUSE_MMB] == KEY_PRESSRELEASE))
+      if (aMouseState[MOUSE_MMB] == KEY_UP || aMouseState[MOUSE_MMB] == KEY_RELEASED || aMouseState[MOUSE_MMB] == KEY_PRESSRELEASE)
       {
         aMouseState[MOUSE_MMB] = KEY_PRESSED;
         dragKey = MOUSE_MMB;
@@ -327,10 +282,10 @@ void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam)
     case WM_KILLFOCUS:
       /* Lost the window focus, have to take this as a global key up */
       for (i = 0; i < KEY_MAXSCAN; i++)
-        if ((aKeyState[i] == KEY_PRESSED) || (aKeyState[i] == KEY_DOWN))
+        if (aKeyState[i] == KEY_PRESSED || aKeyState[i] == KEY_DOWN)
           aKeyState[i] = KEY_RELEASED;
       for (i = 0; i < 3; i++)
-        if ((aMouseState[i] == KEY_PRESSED) || (aMouseState[i] == KEY_DOWN) || (aMouseState[i] == KEY_DRAG))
+        if (aMouseState[i] == KEY_PRESSED || aMouseState[i] == KEY_DOWN || aMouseState[i] == KEY_DRAG)
           aMouseState[i] = KEY_RELEASED;
       break;
     case WM_CHAR: DBP1(("Code: %d\n", wParam));
@@ -362,7 +317,7 @@ void inputNewFrame(void)
   for (i = 0; i < KEY_MAXSCAN; i++)
     if (aKeyState[i] == KEY_PRESSED)
       aKeyState[i] = KEY_DOWN;
-    else if ((aKeyState[i] == KEY_RELEASED) || (aKeyState[i] == KEY_PRESSRELEASE))
+    else if (aKeyState[i] == KEY_RELEASED || aKeyState[i] == KEY_PRESSRELEASE)
       aKeyState[i] = KEY_UP;
 #else
 	/* Do the keyboard */
@@ -376,29 +331,29 @@ void inputNewFrame(void)
   for (i = 0; i < 3; i++)
     if (aMouseState[i] == KEY_PRESSED)
       aMouseState[i] = KEY_DOWN;
-    else if ((aMouseState[i] == KEY_RELEASED) || (aMouseState[i] == KEY_DOUBLECLICK) || (aMouseState[i] == KEY_PRESSRELEASE))
+    else if (aMouseState[i] == KEY_RELEASED || aMouseState[i] == KEY_DOUBLECLICK || aMouseState[i] == KEY_PRESSRELEASE)
       aMouseState[i] = KEY_UP;
 }
 
 /* This returns true if the key is currently depressed */
 BOOL keyDown(KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < KEY_MAXSCAN), "Invalid key code: %d", code));
-  return (aKeyState[code] != KEY_UP);
+  ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
+  return aKeyState[code] != KEY_UP;
 }
 
 /* This returns true if the key went from being up to being down this frame */
 BOOL keyPressed(KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < KEY_MAXSCAN), "Invalid key code: %d", code));
-  return ((aKeyState[code] == KEY_PRESSED) || (aKeyState[code] == KEY_PRESSRELEASE));
+  ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
+  return aKeyState[code] == KEY_PRESSED || aKeyState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the key went from being down to being up this frame */
 BOOL keyReleased(KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < KEY_MAXSCAN), "Invalid key code: %d", code));
-  return ((aKeyState[code] == KEY_RELEASED) || (aKeyState[code] == KEY_PRESSRELEASE));
+  ASSERT_TEXT(code >= 0 && (code < KEY_MAXSCAN), "Invalid key code: %d", (int)code);
+  return aKeyState[code] == KEY_RELEASED || aKeyState[code] == KEY_PRESSRELEASE;
 }
 
 /* Return the X coordinate of the mouse */
@@ -410,46 +365,46 @@ SDWORD mouseY(void) { return mouseYPos; }
 /* The next three are mutually exclusive */
 
 /* True if mouse wheel moved forward in last frame */
-BOOL mouseWheelForward(void) { return (bMouseWheelForward); }
+BOOL mouseWheelForward(void) { return bMouseWheelForward; }
 
 /* True if mouse wheel moved backwards in last frame */
-BOOL mouseWheelBackwards(void) { return (bMouseWheelBackwards); }
+BOOL mouseWheelBackwards(void) { return bMouseWheelBackwards; }
 
 /* True if mouse wheel remained still in last frame */
-BOOL mouseWheelStatic(void) { return (bMouseWheelStatic); }
+BOOL mouseWheelStatic(void) { return bMouseWheelStatic; }
 
 /* This returns true if the mouse key is currently depressed */
 BOOL mouseDown(MOUSE_KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < 3), "Invalid mouse key code: %d", code));
-  return (aMouseState[code] != KEY_UP);
+  ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
+  return aMouseState[code] != KEY_UP;
 }
 
 /* This returns true if the mouse key was double clicked */
 BOOL mouseDClicked(MOUSE_KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < 3), "Invalid mouse key code: %d", code));
-  return (aMouseState[code] == KEY_DOUBLECLICK);
+  ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
+  return aMouseState[code] == KEY_DOUBLECLICK;
 }
 
 /* This returns true if the mouse key went from being up to being down this frame */
 BOOL mousePressed(MOUSE_KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < 3), "Invalid mouse key code: %d", code));
-  return ((aMouseState[code] == KEY_PRESSED) || (aMouseState[code] == KEY_PRESSRELEASE));
+  ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
+  return aMouseState[code] == KEY_PRESSED || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* This returns true if the mouse key went from being down to being up this frame */
 BOOL mouseReleased(MOUSE_KEY_CODE code)
 {
-  ASSERT(((code >= 0) && (code < 3), "Invalid mouse key code: %d", code));
-  return ((aMouseState[code] == KEY_RELEASED) || (aMouseState[code] == KEY_DOUBLECLICK) || (aMouseState[code] == KEY_PRESSRELEASE));
+  ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
+  return aMouseState[code] == KEY_RELEASED || aMouseState[code] == KEY_DOUBLECLICK || aMouseState[code] == KEY_PRESSRELEASE;
 }
 
 /* Check for a mouse drag, return the drag start coords if dragging */
 BOOL mouseDrag(MOUSE_KEY_CODE code, UDWORD* px, UDWORD* py)
 {
-  ASSERT(((code >= 0) && (code < 3), "Invalid mouse key code: %d", code));
+  ASSERT_TEXT(code >= 0 && code < 3, "Invalid mouse key code: %d", (int)code);
   if (aMouseState[code] == KEY_DRAG)
   {
     *px = dragX;

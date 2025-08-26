@@ -1,7 +1,4 @@
 #include "pch.h"
-#include "multijoin.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "Component.h"
 #include "Console.h"
 #include "Data.h"
@@ -10,20 +7,19 @@
 #include "HCI.h"
 #include "IntImage.h"
 #include "Map.h"
-#include "Message.h"
+#include "Netplay.h"
+#include "ObjMem.h"
+#include "Script.h"
+#include "ScriptTabs.h"
+#include "Text.h"
+#include "TextDraw.h"
+#include "audio.h"
+#include "audio_id.h"
 #include "multiint.h"
+#include "multijoin.h"
 #include "multiplay.h"
 #include "multirecv.h"
 #include "multistat.h"
-#include "Netplay.h"
-#include "ObjMem.h"
-#include "Order.h"
-#include "projectile.h"
-#include "Script.h"
-#include "ScriptTabs.h"
-#include "StatsDef.h"
-#include "Text.h"
-#include "TextDraw.h"
 
 // ////////////////////////////////////////////////////////////////////////////
 // External Variables
@@ -41,11 +37,6 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil);// what to do when
 BOOL MultiPlayerLeave(DPID dp);								// remote player has left.
 BOOL MultiPlayerJoin(DPID dp);								// remote player has just joined.
 void setupNewPlayer(DPID dpid, UDWORD player);				// stuff to do when player joins.	
-//BOOL multiPlayerRequest	(NETMSG *pMsg);							// remote player has requested info 
-//BOOL UpdateClient		(DPID dest, UDWORD playerToSend);		// send information to a remote player
-//BOOL ProcessDroidOrders	(void);									// ince setup, this player issues each droid order.
-//BOOL SendFeatures		(FEATURE *pFeature, DPID player);
-//BOOL recvFeatures		(NETMSG *pMsg);
 void resetMultiVisibility(UDWORD player);
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -109,8 +100,8 @@ BOOL intDisplayMultiJoiningStatus(UBYTE joinCount)
   RenderWindowFrame(&FrameNormal, x, y, w, h);		// draw a wee blu box.
 
   // display how far done..
-  pie_DrawText(strresGetString(psStringRes, STR_GAM_JOINING), x + (w / 2) - (iV_GetTextWidth(strresGetString(psStringRes, STR_GAM_JOINING)) / 2),
-               y + (h / 2) - 8);
+  pie_DrawText(strresGetString(psStringRes, STR_GAM_JOINING),
+               x + (w / 2) - (iV_GetTextWidth(strresGetString(psStringRes, STR_GAM_JOINING)) / 2), y + (h / 2) - 8);
   sprintf(sTmp, "%d%%", PERCENT((NetPlay.playercount-joinCount), NetPlay.playercount));
   pie_DrawText(sTmp, x + (w / 2) - 10, y + (h / 2) + 10);
 
@@ -122,7 +113,7 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
 {
   UDWORD i;
   BOOL bTemp;
-  STRUCTURE* psStruct,* psNext;
+  STRUCTURE *psStruct, *psNext;
 
   player2dpid[player] = 0;					// remove player, make computer controlled
   ingame.JoiningInProgress[player] = FALSE;	// if they never joined, reset the flag
@@ -134,10 +125,12 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
   }
 
   while (apsDroidLists[player])				// delete all droids
+  {
     if (quietly)
       killDroid(apsDroidLists[player]);
     else
       destroyDroid(apsDroidLists[player]);
+  }
 
   psStruct = apsStructLists[player];
   while (psStruct)				// delete all structs
@@ -146,8 +139,10 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
     bTemp = FALSE;
 
     if (removeOil)
+    {
       if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR)
         bTemp = TRUE;
+    }
 
     if (quietly)
       removeStruct(psStruct, TRUE);
@@ -158,8 +153,10 @@ void clearPlayer(UDWORD player, BOOL quietly, BOOL removeOil)
     }
 
     if (bTemp)
+    {
       if (apsFeatureLists[0]->psStats->subType == FEAT_OIL_RESOURCE)
         removeFeature(apsFeatureLists[0]);
+    }
     psStruct = psNext;
   }
 }
@@ -172,6 +169,7 @@ void resetMultiVisibility(UDWORD player)
   STRUCTURE* pStruct;
 
   for (owned = 0; owned < MAX_PLAYERS; owned++)		// for each player
+  {
     if (owned != player)								// done reset own stuff..
     {
       //droids
@@ -182,6 +180,7 @@ void resetMultiVisibility(UDWORD player)
       for (pStruct = apsStructLists[owned]; pStruct; pStruct = pStruct->psNext)
         pStruct->visible[player] = FALSE;
     }
+  }
 }
 
 // A remote player has left the game
@@ -228,28 +227,28 @@ BOOL MultiPlayerJoin(DPID dpid)
     audio_QueueTrack(ID_CLAN_ENTER);
 
   if (widgGetFromID(psWScreen,MULTIOP_PLAYERS))	// if in multimenu.
-    if (!multiRequestUp && (bHosted || (ingame.localJoiningInProgress && !NetPlay.bLobbyLaunched) || (NetPlay.bLobbyLaunched && ingame.
-      localOptionsReceived)))
+  {
+    if (!multiRequestUp && (bHosted || (ingame.localJoiningInProgress && !NetPlay.bLobbyLaunched) || (NetPlay.bLobbyLaunched &&
+      ingame.localOptionsReceived)))
       addPlayerBox(TRUE);				// update the player box.
+  }
 
   if (NetPlay.bHost)		// host responsible for welcoming this player.
   {
     // if we've already received a request from this player don't reallocate.
     for (i = 0; (i < MAX_PLAYERS); i++)
+    {
       if ((player2dpid[i] == dpid) && ingame.JoiningInProgress[i])
         return TRUE;
-    ASSERT((NetPlay.playercount<=MAX_PLAYERS,"Too many players!"));
+    }
+    ASSERT_TEXT(NetPlay.playercount<=MAX_PLAYERS, "Too many players!");
 
     // setup data for this player, then broadcast it to the other players.
-#if 0
-		for(i=0; player2dpid[i]!= 0 ;i++);			// find a zero entry, for a new player. MAKE RANDOM!!!
-#else
     do
     {											// randomly allocate a player to this new machine.
       i = rand() % game.maxPlayers;
     }
     while (player2dpid[i] != 0);
-#endif
 
     setPlayerColour(i,MAX_PLAYERS);				// force a colourchoice
     chooseColour(i);							// pick an unused colour.
@@ -297,270 +296,6 @@ void setupNewPlayer(DPID dpid, UDWORD player)
   addConsoleMessage(buf, DEFAULT_JUSTIFY);
 }
 
-// ////////////////////////////////////////////////////////////////////////////
-// CAMPAIGN STUFF
-
-// ////////////////////////////////////////////////////////////////////////////
-// ARENA STUFF
-
-// ////////////////////////////////////////////////////////////////////////////
-// a remote player has requested information about another player.
-
-/*
-BOOL multiPlayerRequest(NETMSG *pMsg)
-{		
-	DPID dp;
-	UDWORD pl,newpl;//,rpl;
-	BOOL responsible = FALSE;
-
-	NetGet(pMsg,0,dp);			// player dpid requesting info
-	NetGet(pMsg,4,pl);			// player they require.
-	
-	for(newpl=0;(player2dpid[newpl] != dp) &&(newpl<MAX_PLAYERS);newpl++);		// find player
-
-
-	if( (pl == selectedPlayer) )
-	{
-		responsible = TRUE;
-	}
-
-	if( NetPlay.bHost && ingame.JoiningInProgress[pl]  )
-	{
-		responsible = TRUE;
-	}
-
-	if( NetPlay.bHost && !isHumanPlayer(pl) )
-	{
-		responsible = TRUE;
-	}
-
-	if(responsible)
-	{
-		UpdateClient(dp,pl);
-	}
-	return TRUE;
-}
-
-
-// /////////////////////////////////////////////////////////////////////////////////////
-// send information to allow player 'dest' to update their game state to the current one.
-BOOL UpdateClient(DPID dest, UDWORD playerToSend)
-{
-	NETMSG			 m;
-	DROID			*pD;
-	UDWORD			 i=0;
-//	STRUCTURE		*pS;
-//	DROID_TEMPLATE	*pT;
-//	PLAYER_RESEARCH	*pR;
-
-	for(pD = apsDroidLists[playerToSend]; pD; pD=pD->psNext)	// **DROIDS**
-	{
-		sendWholeDroid(pD,dest);
-	}
-
-	if(playerToSend == 0)										// **FEATURES** SEND ONLY ONCE (BIG MSG!)
-	{
-		SendFeatures(apsFeatureLists[0],dest);
-	}
-
-//	pR = asPlayerResList[playerToSend];							// **RESEARCH** 
-//	for(i=0; i<numResearch; i++)								// do for each topic.
-//	{
-//		if(pR[i].researched == RESEARCHED)						// send if researched
-//		{
-//			NetAdd(m,0,(char)playerToSend);					
-//			NetAdd(m,1,i);										// reference into topic.
-//			m.size =1+sizeof(UDWORD);
-//			m.type = NET_RESEARCH;
-//			NETsend(m,dest,TRUE);
-//		}
-//	}
-
-//	pT = apsDroidTemplates[playerToSend];						// **TEMPLATES**
-//	while(pT)
-//	{
-//		m.body[0]= (char) playerToSend;							//player to attach template to
-//		memcpy(&(m.body[1]),pT,	sizeof(DROID_TEMPLATE));		//the template itself
-//		strcpy(&(m.body[1+sizeof(DROID_TEMPLATE)]),	pT->pName );//the name to give the template
-//		m.size =(UWORD)(sizeof(DROID_TEMPLATE)+ strlen(pT->pName) +2);
-//		m.type=NET_TEMPLATE;		
-//		NETsend(m,dest,TRUE);
-//		pT=pT->psNext;											// onto next template
-//	}
-	
-//	for(pS=apsStructLists[playerToSend]; pS; pS=pS->psNext)		//  **STRUCTURES**
-//	{
-	// NOTE SEND WHOLE STRUCTURE DOESNT WORK! need to do as sendwholedroids.
-//		SendWholeStructure(pS,dest);
-//	}
-	
-
-
-	m.type = NET_PLAYERCOMPLETE;								// completed message
-	NetAdd(m,0,player2dpid[selectedPlayer]);
-	m.size = sizeof(player2dpid[selectedPlayer]);
-	NETsend(m,dest,TRUE);
-
-	return TRUE;
-}
-
-
-// ////////////////////////////////////////////////////////////////////////////
-// Send/Recv Features when a player joins the game.
-
-// send a list of features on this machine.
-BOOL SendFeatures(FEATURE *pFeature, DPID player)
-{
-	NETMSG msg;
-	
-	msg.size = 0;
-	msg.type = NET_FEATURES;
-	
-	for(;pFeature;pFeature=pFeature->psNext)
-	{
-		NetAdd(msg,msg.size,pFeature->id);				//id
-		msg.size += sizeof(pFeature->id);
-
-		NetAdd(msg,msg.size,pFeature->x);				// x
-		msg.size += sizeof(pFeature->x);
-
-		NetAdd(msg,msg.size,pFeature->y);				// y
-		msg.size += sizeof(pFeature->y);
-
-		NetAdd(msg,msg.size,pFeature->psStats->ref);	// type
-		msg.size += sizeof(pFeature->psStats->ref);
-
-		NetAdd(msg,msg.size,pFeature->body);			// body points
-		msg.size += sizeof(pFeature->body);
-
-		NetAdd(msg,msg.size,((UBYTE)pFeature->player) );			// player.
-		msg.size += 1;
-
-	}
-
-	return(	NETsend(msg,player,TRUE));
-}
-
-// ////////////////////////////////////////////////////////////////////////////
-//   features not found on other machines.
-BOOL recvFeatures(NETMSG *pMsg)
-{
-	UDWORD		id,type,msgdepth,i,body,player;
-	UWORD		x,y;
-	for(msgdepth=0; msgdepth<pMsg->size ;msgdepth+=17) 							// go down the list	
-	{	
-		NetGet(pMsg,msgdepth,   id);											// Recv Msg.
-		NetGet(pMsg,msgdepth+4, x);
-		NetGet(pMsg,msgdepth+6, y);
-		NetGet(pMsg,msgdepth+8,type);
-		NetGet(pMsg,msgdepth+12,body);
-		player = pMsg->body[msgdepth+16];
-		
-		for(i=0; (i<numFeatureStats) && (asFeatureStats[i].ref != type); i++);  // find structure target
-		if(asFeatureStats[i].ref == type)
-		{
-			buildFeature(&(asFeatureStats[i]),x,y,TRUE);						// build a feature.
-			apsFeatureLists[0]->id = id;										//set id, naughty i know.
-			apsFeatureLists[0]->body = body;
-			apsFeatureLists[0]->player = (UBYTE)player;
-		}
-	}
-	return TRUE;
-}
-
-
-
-// ////////////////////////////////////////////////////////////////////////////
-// Process the droids we previously recevied, issuing the orders..
-BOOL ProcessDroidOrders(void)
-{
-	UDWORD		i;
-	DROID		*pD;
-	UDWORD		TarRef;	
-	DROID_ORDER_DATA	sOrder;
-	DROIDSTORE *pStore;
-
-	if(tempDroidList == NULL)
-	{
-		DBPRINTF(("MULTIJOIN: NO DROIDS AT ALL! GULP!\n"));
-		return TRUE;
-	}
-
-	pD = tempDroidList->psDroid;	//apsDroidLists[i];							// look at player i's droids.
-	while( pD )
-	{
-		if(pD->psTarget)														// check for a target.
-		{
-			TarRef = (UDWORD) pD->psTarget;
-			pD->psTarget = IdToPointer(TarRef,ANYPLAYER);
-				
-			if(pD->psTarget == NULL)											// target wasn't found. check list of things to add.
-			{
-				for(pStore = tempDroidList;pStore;pStore = pStore->psNext)
-				{
-					if(pStore->psDroid->id == TarRef)
-					{
-						pD->psTarget = (BASE_OBJECT*)pStore->psDroid;
-						break;
-					}
-				}
-			}
-		}
-		if( pD->psTarStats )													// if target has stats then find them
-		{
-			TarRef = (UDWORD) pD->psTarStats;
-			pD->psTarStats = NULL;
-			for(i=0; ( i<numStructureStats ) && (asStructureStats[i].ref != TarRef); i++);  // find structure target
-
-			if(asStructureStats[i].ref == TarRef)
-			{
-				pD->psTarStats = (BASE_STATS *) &(asStructureStats[i]);
-			}
-			else
-			{// wasn't a structure target. Must be a feature
-				for(i=0; (i<numFeatureStats) && (asFeatureStats[i].ref != TarRef); i++);  // find structure target
-				if(asFeatureStats[i].ref == TarRef)
-				{
-					pD->psTarStats = (BASE_STATS *) &(asFeatureStats[i]);
-				}
-			}
-		}
-				
-		sOrder.order	= pD->order;											// set the order
-		sOrder.x		= pD->orderX;
-		sOrder.y		= pD->orderY;
-		sOrder.psObj	= pD->psTarget;
-		sOrder.psStats	= pD->psTarStats;
-
-		if(pD->psTarget)											// double check to see if we caught it!
-		{	
-			orderDroidBase(pD,&sOrder);								// issue the order.
-		}
-		else if(pD->order == DORDER_BUILD)							// building has no 
-		{															//	target in the early stages.
-			orderDroidBase(pD,&sOrder);		
-		}
-
-		addDroid(pD, apsDroidLists);								// add the droid to the world.
-
-		pStore = tempDroidList->psNext;								// goto next droid.
-		FREE(tempDroidList);
-		tempDroidList = pStore;
-		
-		if(tempDroidList)
-		{
-			pD=tempDroidList->psDroid;
-		}
-		else
-		{
-			pD=NULL;
-		}
-
-	}
-
-	return TRUE;
-}
-*/
 // ////////////////////////////////////////////////////////////////////////////
 // reduce the amount of oil that can be extracted.
 void modifyResources(POWER_GEN_FUNCTION* psFunction)

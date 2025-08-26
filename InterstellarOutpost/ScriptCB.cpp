@@ -63,7 +63,7 @@ BOOL scrCBNewDroid(void)
   if (psScrCBNewDroid == nullptr)
   {
     // eh? got called without setting the new droid
-    ASSERT((FALSE, "scrCBNewUnit: no unit has been set"));
+    Fatal("scrCBNewUnit: no unit has been set");
     triggered = FALSE;
     *ppsDroid = nullptr;
     *ppsStructure = nullptr;
@@ -94,7 +94,7 @@ BOOL scrCBStructAttacked(void)
 
   if (psLastStructHit == nullptr)
   {
-    ASSERT((FALSE, "scrCBStructAttacked: no target has been set"));
+    Fatal("scrCBStructAttacked: no target has been set");
     triggered = FALSE;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
@@ -131,7 +131,7 @@ BOOL scrCBDroidAttacked(void)
 
   if (psLastDroidHit == nullptr)
   {
-    ASSERT((FALSE, "scrCBUnitAttacked: no target has been set"));
+    Fatal("scrCBUnitAttacked: no target has been set");
     triggered = FALSE;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
@@ -168,7 +168,7 @@ BOOL scrCBAttacked(void)
 
   if (psScrCBTarget == nullptr)
   {
-    ASSERT((FALSE, "scrCBAttacked: no target has been set"));
+    Fatal("scrCBAttacked: no target has been set");
     triggered = FALSE;
     *ppsAttacker = nullptr;
     *ppsTarget = nullptr;
@@ -223,8 +223,7 @@ BOOL scrCBDroidSelected(void)
   if (!stackPopParams(1, VAL_REF | ST_DROID, &ppsDroid))
     return FALSE;
 
-  ASSERT((PTRVALID(psCBSelectedDroid, sizeof(DROID)), "scrSCUnitSelected: invalid unit pointer"));
-
+  
   *ppsDroid = psCBSelectedDroid;
 
   if (!stackPushResult(VAL_BOOL, TRUE))
@@ -361,7 +360,7 @@ BOOL scrCBObjectSeen(SDWORD callback)
 
   if (psScrCBObjSeen == nullptr)
   {
-    ASSERT((FALSE,"scrCBObjectSeen: no object set"));
+    ASSERT_TEXT(FALSE,"scrCBObjectSeen: no object set");
     return FALSE;
   }
 
@@ -403,12 +402,11 @@ BOOL scrCBTransporterOffMap(void)
 {
   SDWORD player;
   BOOL retval;
-  DROID* psTransporter;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
 
-  psTransporter = transporterGetScriptCurrent();
+  DROID* psTransporter = transporterGetScriptCurrent();
 
   if ((psTransporter != nullptr) && (psTransporter->player == static_cast<UDWORD>(player)))
     retval = TRUE;
@@ -425,13 +423,13 @@ BOOL scrCBTransporterLanded(void)
 {
   SDWORD player;
   DROID_GROUP* psGroup;
-  DROID* psTransporter,* psDroid,* psNext;
+  DROID* psNext;
   BOOL retval;
 
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &player))
     return FALSE;
 
-  psTransporter = transporterGetScriptCurrent();
+  DROID* psTransporter = transporterGetScriptCurrent();
 
   if ((psTransporter == nullptr) || (psTransporter->player != static_cast<UDWORD>(player)))
     retval = FALSE;
@@ -440,7 +438,7 @@ BOOL scrCBTransporterLanded(void)
     /* if not selectedPlayer unload droids */
     if (static_cast<UDWORD>(player) != selectedPlayer)
       /* transfer droids from transporter group to current group */
-      for (psDroid = psTransporter->psGroup->psList; psDroid; psDroid = psNext)
+      for (DROID* psDroid = psTransporter->psGroup->psList; psDroid; psDroid = psNext)
       {
         psNext = psDroid->psGrpNext;
         if (psDroid != psTransporter)
@@ -485,18 +483,17 @@ BOOL scrCBVtolOffMap(void)
 {
   SDWORD player;
   DROID** ppsVtol;
-  BOOL retval;
 
   if (!stackPopParams(2, VAL_INT, &player, VAL_REF | ST_DROID, &ppsVtol))
     return FALSE;
 
   if (psScrCBVtolOffMap == nullptr)
   {
-    ASSERT((FALSE, "scrCBVtolAtBase: NULL vtol pointer"));
+    Fatal("scrCBVtolAtBase: NULL vtol pointer");
     return FALSE;
   }
 
-  retval = FALSE;
+  BOOL retval = FALSE;
   if (psScrCBVtolOffMap->player == player)
   {
     retval = TRUE;
@@ -514,22 +511,17 @@ BOOL scrCBVtolOffMap(void)
 BOOL scrCBResCompleted(void)
 {
   RESEARCH** ppsResearch;
-  BOOL retVal;
 
   if (!stackPopParams(1, VAL_REF | ST_RESEARCH, &ppsResearch))
     return FALSE;
 
   if (psCBLastResearch == nullptr)
   {
-    ASSERT((FALSE, "scrCBResCompleted: no research has been set"));
-    retVal = FALSE;
-    *ppsResearch = nullptr;
+    Fatal("scrCBResCompleted: no research has been set");
   }
-  else
-  {
-    retVal = TRUE;
-    *ppsResearch = psCBLastResearch;
-  }
+
+  BOOL retVal = TRUE;
+  *ppsResearch = psCBLastResearch;
 
   if (!stackPushResult(VAL_BOOL, retVal))
     return FALSE;

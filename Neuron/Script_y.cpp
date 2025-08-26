@@ -717,10 +717,8 @@ CODE_ERROR scriptCodeFunction(FUNC_SYMBOL* psFSymbol,		// The function being cal
   BOOL typeError = FALSE;
   STRING aErrorString[255];
 
-  ASSERT((psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer"));
-  ASSERT((PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeFunction: Invalid param block pointer"));
-  ASSERT(((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size), "scriptCodeFunction: Invalid parameter code pointer"));
-  ASSERT((ppsCBlock != NULL, "scriptCodeFunction: Invalid generated code block pointer"));
+  ASSERT_TEXT(psFSymbol != NULL, "ais_CodeFunction: Invalid function symbol pointer");
+  ASSERT_TEXT(ppsCBlock != NULL, "scriptCodeFunction: Invalid generated code block pointer");
 
   /* Check the parameter types match what the function needs */
   for (i = 0; (i < psFSymbol->numParams) && (i < psPBlock->numParams); i++)
@@ -795,10 +793,8 @@ CODE_ERROR scriptCodeCallbackParams(CALLBACK_SYMBOL* psCBSymbol,	// The callback
   BOOL typeError = FALSE;
   STRING aErrorString[255];
 
-  ASSERT((PTRVALID(psPBlock, sizeof(PARAM_BLOCK)), "scriptCodeCallbackParams: Invalid param block pointer"));
-  ASSERT(((psPBlock->size == 0) || PTRVALID(psPBlock->pCode, psPBlock->size), "scriptCodeCallbackParams: Invalid parameter code pointer"));
-  ASSERT((ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer"));
-  ASSERT((psCBSymbol->pFunc != NULL, "scriptCodeCallbackParams: Expected function pointer for callback symbol"));
+  ASSERT_TEXT(ppsTDecl != NULL, "scriptCodeCallbackParams: Invalid generated code block pointer");
+  ASSERT_TEXT(psCBSymbol->pFunc != NULL, "scriptCodeCallbackParams: Expected function pointer for callback symbol");
 
   /* Check the parameter types match what the function needs */
   for (i = 0; (i < psCBSymbol->numParams) && (i < psPBlock->numParams); i++)
@@ -855,10 +851,8 @@ CODE_ERROR scriptCodeAssignment(VAR_SYMBOL* psVariable,	// The variable to assig
 {
   SDWORD size;
 
-  ASSERT((psVariable != NULL, "scriptCodeAssignment: Invalid variable symbol pointer"));
-  ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeAssignment: Invalid value code block pointer"));
-  ASSERT((PTRVALID(psValue->pCode, psValue->size), "scriptCodeAssignment: Invalid value code pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeAssignment: Invalid generated code block pointer"));
+  ASSERT_TEXT(psVariable != NULL, "scriptCodeAssignment: Invalid variable symbol pointer");
+      ASSERT_TEXT(ppsBlock != NULL, "scriptCodeAssignment: Invalid generated code block pointer");
 
   size = psValue->size + sizeof(OPCODE);
   if (psVariable->storage == ST_EXTERN)
@@ -906,12 +900,8 @@ CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to a
                                    // assign
                                    CODE_BLOCK** ppsBlock)	// Generated code
 {
-  ASSERT((PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer"));
-  ASSERT((PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer"));
-  ASSERT((psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-  ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer"));
-  ASSERT((PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+      ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check there is an access function for the variable
   if (psVariable->psObjVar->set == nullptr)
@@ -944,10 +934,8 @@ CODE_ERROR scriptCodeObjAssignment(OBJVAR_BLOCK* psVariable,// The variable to a
 CODE_ERROR scriptCodeObjGet(OBJVAR_BLOCK* psVariable,// The variable to get from
                             CODE_BLOCK** ppsBlock)	// Generated code
 {
-  ASSERT((PTRVALID(psVariable, sizeof(OBJVAR_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer"));
-  ASSERT((PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer"));
-  ASSERT((psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVariable->psObjVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check there is an access function for the variable
   if (psVariable->psObjVar->get == nullptr)
@@ -982,12 +970,8 @@ CODE_ERROR scriptCodeArrayAssignment(ARRAY_BLOCK* psVariable,// The variable to 
   //	SDWORD		elementDWords, i;
   //	UBYTE		*pElement;
 
-  ASSERT((PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer"));
-  ASSERT((PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer"));
-  ASSERT((psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-  ASSERT((PTRVALID(psValue, sizeof(CODE_BLOCK)), "scriptCodeObjAssignment: Invalid value code block pointer"));
-  ASSERT((PTRVALID(psValue->pCode, psValue->size), "scriptCodeObjAssignment: Invalid value code pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+      ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check this is an array
   if (psVariable->psArrayVar->dimensions == 0)
@@ -1036,10 +1020,8 @@ CODE_ERROR scriptCodeArrayGet(ARRAY_BLOCK* psVariable,// The variable to get fro
   //	SDWORD		elementDWords, i;
   //	UBYTE		*pElement;
 
-  ASSERT((PTRVALID(psVariable, sizeof(ARRAY_BLOCK)), "scriptCodeObjAssignment: Invalid object variable block pointer"));
-  ASSERT((PTRVALID(psVariable->pCode, psVariable->size), "scriptCodeObjAssignment: Invalid object variable code pointer"));
-  ASSERT((psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVariable->psArrayVar != NULL, "scriptCodeObjAssignment: Invalid object variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjAssignment: Invalid generated code block pointer");
 
   // Check this is an array
   if (psVariable->psArrayVar->dimensions == 0)
@@ -1084,9 +1066,7 @@ CODE_ERROR scriptCodeConditional(COND_BLOCK* psCondBlock,	// The intermediate co
 {
   UDWORD i;
 
-  ASSERT((PTRVALID(psCondBlock, sizeof(CODE_BLOCK)), "scriptCodeConditional: Invalid conditional code block pointer"));
-  ASSERT((PTRVALID(psCondBlock->pCode, psCondBlock->size), "scriptCodeConditional: Invalid conditional code pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeConditional: Invalid generated code block pointer"));
+      ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConditional: Invalid generated code block pointer");
 
   /* Allocate the final block */
   ALLOC_BLOCK(*ppsBlock, psCondBlock->size);
@@ -1119,9 +1099,7 @@ CODE_ERROR scriptCodeParameter(CODE_BLOCK* psParam,		// Code for the parameter
                                INTERP_TYPE type,			// Parameter type
                                PARAM_BLOCK** ppsBlock)		// Generated code
 {
-  ASSERT((PTRVALID(psParam, sizeof(CODE_BLOCK)), "scriptCodeParameter: Invalid parameter code block pointer"));
-  ASSERT((PTRVALID(psParam->pCode, psParam->size), "scriptCodeParameter: Invalid parameter code pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeParameter: Invalid generated code block pointer"));
+      ASSERT_TEXT(ppsBlock != NULL, "scriptCodeParameter: Invalid generated code block pointer");
 
   ALLOC_PBLOCK(*ppsBlock, psParam->size, 1);
   ip = (*ppsBlock)->pCode;
@@ -1166,10 +1144,8 @@ CODE_ERROR scriptCodeObjectVariable(CODE_BLOCK* psObjCode,	// Code for the objec
                                     VAR_SYMBOL* psVar,		// The object variable symbol
                                     OBJVAR_BLOCK** ppsBlock) // Generated code
 {
-  ASSERT((PTRVALID(psObjCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer"));
-  ASSERT((PTRVALID(psObjCode->pCode, psObjCode->size), "scriptCodeObjectVariable: Invalid object code pointer"));
-  ASSERT((psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
   ALLOC_OBJVARBLOCK(*ppsBlock, psObjCode->size, psVar);
   ip = (*ppsBlock)->pCode;
@@ -1196,10 +1172,8 @@ CODE_ERROR scriptCodeArrayVariable(ARRAY_BLOCK* psArrayCode,	// Code for the arr
                                    VAR_SYMBOL* psVar,			// The array variable symbol
                                    ARRAY_BLOCK** ppsBlock)		// Generated code
 {
-  ASSERT((PTRVALID(psArrayCode, sizeof(CODE_BLOCK)), "scriptCodeObjectVariable: Invalid object code block pointer"));
-  ASSERT((PTRVALID(psArrayCode->pCode, psArrayCode->size), "scriptCodeObjectVariable: Invalid object code pointer"));
-  ASSERT((psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer"));
+      ASSERT_TEXT(psVar != NULL, "scriptCodeObjectVariable: Invalid variable symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeObjectVariable: Invalid generated code block pointer");
 
   /*	ALLOC_ARRAYBLOCK(*ppsBlock, psArrayCode->size, psVar);
     ip = (*ppsBlock)->pCode;
@@ -1225,8 +1199,8 @@ CODE_ERROR scriptCodeArrayVariable(ARRAY_BLOCK* psArrayCode,	// Code for the arr
 CODE_ERROR scriptCodeConstant(CONST_SYMBOL* psConst,	// The object variable symbol
                               CODE_BLOCK** ppsBlock)	// Generated code
 {
-  ASSERT((psConst != NULL, "scriptCodeConstant: Invalid constant symbol pointer"));
-  ASSERT((ppsBlock != NULL, "scriptCodeConstant: Invalid generated code block pointer"));
+  ASSERT_TEXT(psConst != NULL, "scriptCodeConstant: Invalid constant symbol pointer");
+  ASSERT_TEXT(ppsBlock != NULL, "scriptCodeConstant: Invalid generated code block pointer");
 
   ALLOC_BLOCK(*ppsBlock, sizeof(OPCODE) + sizeof(UDWORD));
   ip = (*ppsBlock)->pCode;
@@ -2379,7 +2353,7 @@ void scr_error(const char* pMessage, ...)
   va_end(args);
   scriptGetErrorData(&line, &text);
 #ifdef DEBUG
-  ASSERT((FALSE, "script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aBuff, line, scr_char, text));
+  Fatal("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", aBuff, line, scr_char, text);
 #else
 	DBERROR(("script parse error:\n%s at line %d\nToken: %d, Text: '%s'\n",
 			  pMessage, line, scr_char, text));
@@ -2766,7 +2740,7 @@ void scriptSetTypeTab(TYPE_SYMBOL* psTypeTab)
 
   for (i = 0, type = VAL_USERTYPESTART; psTypeTab[i].typeID != 0; i++)
   {
-    ASSERT((psTypeTab[i].typeID == type, "scriptSetTypeTab: ID's must be >= VAL_USERTYPESTART and sequential"));
+    ASSERT_TEXT(psTypeTab[i].typeID == type, "scriptSetTypeTab: ID's must be >= VAL_USERTYPESTART and sequential");
     type = static_cast<INTERP_TYPE>((int)type + 1);
   }
 #endif
@@ -2795,7 +2769,7 @@ void scriptSetCallbackTab(CALLBACK_SYMBOL* psCallTab)
 
   for (i = 0, type = TR_CALLBACKSTART; psCallTab[i].type != 0; i++)
   {
-    ASSERT((psCallTab[i].type == type, "scriptSetCallbackTab: ID's must be >= VAL_CALLBACKSTART and sequential"));
+    ASSERT_TEXT(psCallTab[i].type == type, "scriptSetCallbackTab: ID's must be >= VAL_CALLBACKSTART and sequential");
     type = static_cast<TRIGGER_TYPE>((int)type + 1);
   }
 #endif
@@ -3619,7 +3593,6 @@ yyEncore:
 
     case YYr38:
       {	/* event_decl :  event_subdecl '(' INACTIVE ')' '{' statement_list '}' */
-#line 2116 "Script.y"
 
         if (!scriptDefineEvent(yypvt[-6].eSymbol, yypvt[-1].cblock, -1)) { YYABORT; }
 
@@ -3630,7 +3603,6 @@ yyEncore:
 
     case YYr39:
       {	/* statement_list :  */
-#line 2133 "Script.y"
 
         // Allocate a dummy code block
         ALLOC_BLOCK(psCurrBlock, 1);
@@ -3642,7 +3614,6 @@ yyEncore:
 
     case YYr40:
       {	/* statement_list :  statement */
-#line 2141 "Script.y"
 
         yyval.cblock = yypvt[0].cblock;
       }
@@ -3650,7 +3621,6 @@ yyEncore:
 
     case YYr41:
       {	/* statement_list :  statement_list statement */
-#line 2145 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, yypvt[-1].cblock->size + yypvt[0].cblock->size);
         ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries + yypvt[0].cblock->debugEntries);
@@ -3671,7 +3641,6 @@ yyEncore:
 
     case YYr42:
       {	/* statement :  assignment ';' */
-#line 2167 "Script.y"
 
         UDWORD line;
         STRING* pDummy;
@@ -3690,7 +3659,6 @@ yyEncore:
 
     case YYr43:
       {	/* statement :  func_call ';' */
-#line 2183 "Script.y"
 
         UDWORD line;
         STRING* pDummy;
@@ -3711,7 +3679,6 @@ yyEncore:
 
     case YYr44:
       {	/* statement :  conditional */
-#line 2201 "Script.y"
 
         yyval.cblock = yypvt[0].cblock;
       }
@@ -3719,7 +3686,6 @@ yyEncore:
 
     case YYr45:
       {	/* statement :  loop */
-#line 2205 "Script.y"
 
         yyval.cblock = yypvt[0].cblock;
       }
@@ -3727,7 +3693,6 @@ yyEncore:
 
     case YYr46:
       {	/* statement :  EXIT ';' */
-#line 2209 "Script.y"
 
         UDWORD line;
         STRING* pDummy;
@@ -3751,7 +3716,6 @@ yyEncore:
 
     case YYr47:
       {	/* statement :  PAUSE '(' INTEGER ')' ';' */
-#line 2232 "Script.y"
 
         UDWORD line;
         STRING* pDummy;
@@ -3782,7 +3746,6 @@ yyEncore:
 
     case YYr48:
       {	/* assignment :  NUM_VAR '=' expression */
-#line 2267 "Script.y"
 
         codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3793,7 +3756,6 @@ yyEncore:
 
     case YYr49:
       {	/* assignment :  BOOL_VAR '=' boolexp */
-#line 2275 "Script.y"
 
         codeRet = scriptCodeAssignment(yypvt[-2].vSymbol, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3804,7 +3766,6 @@ yyEncore:
 
     case YYr50:
       {	/* assignment :  OBJ_VAR '=' objexp */
-#line 2283 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
         {
@@ -3820,7 +3781,6 @@ yyEncore:
 
     case YYr51:
       {	/* assignment :  VAR '=' userexp */
-#line 2296 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].vSymbol->type, yypvt[0].cblock->type))
         {
@@ -3836,7 +3796,6 @@ yyEncore:
 
     case YYr52:
       {	/* assignment :  num_objvar '=' expression */
-#line 2309 "Script.y"
 
         codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3847,7 +3806,6 @@ yyEncore:
 
     case YYr53:
       {	/* assignment :  bool_objvar '=' boolexp */
-#line 2317 "Script.y"
 
         codeRet = scriptCodeObjAssignment(yypvt[-2].objVarBlock, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3858,7 +3816,6 @@ yyEncore:
 
     case YYr54:
       {	/* assignment :  user_objvar '=' userexp */
-#line 2325 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type, yypvt[0].cblock->type))
         {
@@ -3874,7 +3831,6 @@ yyEncore:
 
     case YYr55:
       {	/* assignment :  obj_objvar '=' objexp */
-#line 2338 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].objVarBlock->psObjVar->type, yypvt[0].cblock->type))
         {
@@ -3890,7 +3846,6 @@ yyEncore:
 
     case YYr56:
       {	/* assignment :  num_array_var '=' expression */
-#line 2351 "Script.y"
 
         codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3901,7 +3856,6 @@ yyEncore:
 
     case YYr57:
       {	/* assignment :  bool_array_var '=' boolexp */
-#line 2359 "Script.y"
 
         codeRet = scriptCodeArrayAssignment(yypvt[-2].arrayBlock, yypvt[0].cblock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -3912,7 +3866,6 @@ yyEncore:
 
     case YYr58:
       {	/* assignment :  user_array_var '=' userexp */
-#line 2367 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type, yypvt[0].cblock->type))
         {
@@ -3928,7 +3881,6 @@ yyEncore:
 
     case YYr59:
       {	/* assignment :  obj_array_var '=' objexp */
-#line 2380 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].arrayBlock->psArrayVar->type, yypvt[0].cblock->type))
         {
@@ -3944,7 +3896,6 @@ yyEncore:
 
     case YYr60:
       {	/* func_call :  NUM_FUNC '(' param_list ')' */
-#line 2401 "Script.y"
 
         DBP0(("[compile] NUM_FUNC\n"));
 
@@ -3957,7 +3908,6 @@ yyEncore:
 
     case YYr61:
       {	/* func_call :  BOOL_FUNC '(' param_list ')' */
-#line 2412 "Script.y"
 
         DBP0(("[compile] BOOL_FUNC\n"));
 
@@ -3970,7 +3920,6 @@ yyEncore:
 
     case YYr62:
       {	/* func_call :  USER_FUNC '(' param_list ')' */
-#line 2423 "Script.y"
 
         DBP0(("[compile] USER_FUNC\n"));
 
@@ -3983,7 +3932,6 @@ yyEncore:
 
     case YYr63:
       {	/* func_call :  OBJ_FUNC '(' param_list ')' */
-#line 2434 "Script.y"
 
         DBP0(("[compile] OBJ_FUNC\n"));
 
@@ -3996,7 +3944,6 @@ yyEncore:
 
     case YYr64:
       {	/* func_call :  FUNC '(' param_list ')' */
-#line 2445 "Script.y"
 
         DBP0(("[compile] FUNC\n"));
 
@@ -4009,7 +3956,6 @@ yyEncore:
 
     case YYr65:
       {	/* param_list :  */
-#line 2464 "Script.y"
 
         ALLOC_PBLOCK(psCurrPBlock, sizeof(UDWORD), 1);
         psCurrPBlock->size = 0;
@@ -4021,7 +3967,6 @@ yyEncore:
 
     case YYr66:
       {	/* param_list :  parameter */
-#line 2473 "Script.y"
 
         DBP0(("[compile] parameter\n"));
         yyval.pblock = yypvt[0].pblock;
@@ -4030,7 +3975,6 @@ yyEncore:
 
     case YYr67:
       {	/* param_list :  param_list ',' parameter */
-#line 2478 "Script.y"
 
         DBP0(("[compile] param_list , parameter\n"));
 
@@ -4052,7 +3996,6 @@ yyEncore:
 
     case YYr68:
       {	/* parameter :  expression */
-#line 2505 "Script.y"
 
         codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_INT, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4063,7 +4006,6 @@ yyEncore:
 
     case YYr69:
       {	/* parameter :  boolexp */
-#line 2514 "Script.y"
 
         codeRet = scriptCodeParameter(yypvt[0].cblock, VAL_BOOL, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4074,7 +4016,6 @@ yyEncore:
 
     case YYr70:
       {	/* parameter :  userexp */
-#line 2523 "Script.y"
 
         codeRet = scriptCodeParameter(yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4085,7 +4026,6 @@ yyEncore:
 
     case YYr71:
       {	/* parameter :  objexp */
-#line 2532 "Script.y"
 
         codeRet = scriptCodeParameter(yypvt[0].cblock, yypvt[0].cblock->type, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4096,7 +4036,6 @@ yyEncore:
 
     case YYr72:
       {	/* parameter :  var_ref */
-#line 2541 "Script.y"
 
         yyval.pblock = yypvt[0].pblock;
       }
@@ -4104,7 +4043,6 @@ yyEncore:
 
     case YYr73:
       {	/* var_ref :  REF NUM_VAR */
-#line 2548 "Script.y"
 
         codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4115,7 +4053,6 @@ yyEncore:
 
     case YYr74:
       {	/* var_ref :  REF BOOL_VAR */
-#line 2556 "Script.y"
 
         codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4126,7 +4063,6 @@ yyEncore:
 
     case YYr75:
       {	/* var_ref :  REF VAR */
-#line 2564 "Script.y"
 
         codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4137,7 +4073,6 @@ yyEncore:
 
     case YYr76:
       {	/* var_ref :  REF OBJ_VAR */
-#line 2572 "Script.y"
 
         codeRet = scriptCodeVarRef(yypvt[0].vSymbol, &psCurrPBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4148,7 +4083,6 @@ yyEncore:
 
     case YYr77:
       {	/* conditional :  cond_clause_list */
-#line 2587 "Script.y"
 
         codeRet = scriptCodeConditional(yypvt[0].condBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4159,7 +4093,6 @@ yyEncore:
 
     case YYr78:
       {	/* conditional :  cond_clause_list ELSE terminal_cond */
-#line 2594 "Script.y"
 
         ALLOC_CONDBLOCK(psCondBlock, yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
                         yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
@@ -4189,7 +4122,6 @@ yyEncore:
 
     case YYr79:
       {	/* cond_clause_list :  cond_clause */
-#line 2630 "Script.y"
 
         yyval.condBlock = yypvt[0].condBlock;
       }
@@ -4197,7 +4129,6 @@ yyEncore:
 
     case YYr80:
       {	/* cond_clause_list :  cond_clause_list ELSE cond_clause */
-#line 2634 "Script.y"
 
         ALLOC_CONDBLOCK(psCondBlock, yypvt[-2].condBlock->numOffsets + yypvt[0].condBlock->numOffsets,
                         yypvt[-2].condBlock->size + yypvt[0].condBlock->size);
@@ -4225,7 +4156,6 @@ yyEncore:
 
     case YYr81:
       {	/* terminal_cond :  '{' statement_list '}' */
-#line 2668 "Script.y"
 
         ALLOC_CONDBLOCK(psCondBlock, 1, yypvt[-1].cblock->size);
         ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries);
@@ -4243,7 +4173,6 @@ yyEncore:
 
     case YYr82:
       {	/* cond_clause :  IF '(' boolexp ')' */
-#line 2687 "Script.y"
 
         STRING* pDummy;
 
@@ -4253,7 +4182,6 @@ yyEncore:
 
     case YYr83:
       {	/* cond_clause :  IF '(' boolexp ')' $82 '{' statement_list '}' */
-#line 2695 "Script.y"
 
         ALLOC_CONDBLOCK(psCondBlock, 1, yypvt[-5].cblock->size + yypvt[-1].cblock->size + sizeof(OPCODE)*2);
         ALLOC_DEBUG(psCondBlock, yypvt[-1].cblock->debugEntries + 1);
@@ -4286,7 +4214,6 @@ yyEncore:
 
     case YYr84:
       {	/* loop :  WHILE '(' boolexp ')' */
-#line 2751 "Script.y"
 
         STRING* pDummy;
 
@@ -4296,7 +4223,6 @@ yyEncore:
 
     case YYr85:
       {	/* loop :  WHILE '(' boolexp ')' $84 '{' statement_list '}' */
-#line 2759 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, yypvt[-5].cblock->size + yypvt[-1].cblock->size + sizeof(OPCODE) * 2);
         ALLOC_DEBUG(psCurrBlock, yypvt[-1].cblock->debugEntries + 1);
@@ -4327,7 +4253,6 @@ yyEncore:
 
     case YYr86:
       {	/* expression :  expression '+' expression */
-#line 2800 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_ADD, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4338,7 +4263,6 @@ yyEncore:
 
     case YYr87:
       {	/* expression :  expression '-' expression */
-#line 2808 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_SUB, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4349,7 +4273,6 @@ yyEncore:
 
     case YYr88:
       {	/* expression :  expression '*' expression */
-#line 2816 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_MUL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4360,7 +4283,6 @@ yyEncore:
 
     case YYr89:
       {	/* expression :  expression '/' expression */
-#line 2824 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_DIV, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4371,7 +4293,6 @@ yyEncore:
 
     case YYr90:
       {	/* expression :  '-' expression */
-#line 2832 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
         ip = psCurrBlock->pCode;
@@ -4388,7 +4309,6 @@ yyEncore:
 
     case YYr91:
       {	/* expression :  '(' expression ')' */
-#line 2849 "Script.y"
 
         yyval.cblock = yypvt[-1].cblock;
       }
@@ -4396,7 +4316,6 @@ yyEncore:
 
     case YYr92:
       {	/* expression :  NUM_FUNC '(' param_list ')' */
-#line 2854 "Script.y"
 
         codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4407,7 +4326,6 @@ yyEncore:
 
     case YYr93:
       {	/* expression :  NUM_VAR */
-#line 2863 "Script.y"
 
         codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4418,7 +4336,6 @@ yyEncore:
 
     case YYr94:
       {	/* expression :  NUM_CONSTANT */
-#line 2871 "Script.y"
 
         codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4429,7 +4346,6 @@ yyEncore:
 
     case YYr95:
       {	/* expression :  num_objvar */
-#line 2879 "Script.y"
 
         codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4440,7 +4356,6 @@ yyEncore:
 
     case YYr96:
       {	/* expression :  num_array_var */
-#line 2887 "Script.y"
 
         codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4451,7 +4366,6 @@ yyEncore:
 
     case YYr97:
       {	/* expression :  INTEGER */
-#line 2895 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
         ip = psCurrBlock->pCode;
@@ -4465,7 +4379,6 @@ yyEncore:
 
     case YYr98:
       {	/* boolexp :  boolexp _AND boolexp */
-#line 2914 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_AND, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4476,7 +4389,6 @@ yyEncore:
 
     case YYr99:
       {	/* boolexp :  boolexp _OR boolexp */
-#line 2922 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_OR, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4487,7 +4399,6 @@ yyEncore:
 
     case YYr100:
       {	/* boolexp :  boolexp BOOLEQUAL boolexp */
-#line 2930 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4498,7 +4409,6 @@ yyEncore:
 
     case YYr101:
       {	/* boolexp :  boolexp NOTEQUAL boolexp */
-#line 2938 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4509,7 +4419,6 @@ yyEncore:
 
     case YYr102:
       {	/* boolexp :  _NOT boolexp */
-#line 2946 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, yypvt[0].cblock->size + sizeof(OPCODE));
         ip = psCurrBlock->pCode;
@@ -4526,7 +4435,6 @@ yyEncore:
 
     case YYr103:
       {	/* boolexp :  '(' boolexp ')' */
-#line 2963 "Script.y"
 
         yyval.cblock = yypvt[-1].cblock;
       }
@@ -4534,7 +4442,6 @@ yyEncore:
 
     case YYr104:
       {	/* boolexp :  BOOL_FUNC '(' param_list ')' */
-#line 2968 "Script.y"
 
         codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4545,7 +4452,6 @@ yyEncore:
 
     case YYr105:
       {	/* boolexp :  BOOL_VAR */
-#line 2977 "Script.y"
 
         codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4556,7 +4462,6 @@ yyEncore:
 
     case YYr106:
       {	/* boolexp :  BOOL_CONSTANT */
-#line 2985 "Script.y"
 
         codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4567,7 +4472,6 @@ yyEncore:
 
     case YYr107:
       {	/* boolexp :  bool_objvar */
-#line 2993 "Script.y"
 
         codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4578,7 +4482,6 @@ yyEncore:
 
     case YYr108:
       {	/* boolexp :  bool_array_var */
-#line 3001 "Script.y"
 
         codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4589,7 +4492,6 @@ yyEncore:
 
     case YYr109:
       {	/* boolexp :  BOOLEAN */
-#line 3009 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
         ip = psCurrBlock->pCode;
@@ -4603,7 +4505,6 @@ yyEncore:
 
     case YYr110:
       {	/* boolexp :  expression BOOLEQUAL expression */
-#line 3021 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_EQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4614,7 +4515,6 @@ yyEncore:
 
     case YYr111:
       {	/* boolexp :  userexp BOOLEQUAL userexp */
-#line 3029 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
         {
@@ -4630,7 +4530,6 @@ yyEncore:
 
     case YYr112:
       {	/* boolexp :  objexp BOOLEQUAL objexp */
-#line 3042 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
         {
@@ -4646,7 +4545,6 @@ yyEncore:
 
     case YYr113:
       {	/* boolexp :  expression NOTEQUAL expression */
-#line 3055 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_NOTEQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4657,7 +4555,6 @@ yyEncore:
 
     case YYr114:
       {	/* boolexp :  userexp NOTEQUAL userexp */
-#line 3063 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
         {
@@ -4673,7 +4570,6 @@ yyEncore:
 
     case YYr115:
       {	/* boolexp :  objexp NOTEQUAL objexp */
-#line 3076 "Script.y"
 
         if (!interpCheckEquiv(yypvt[-2].cblock->type, yypvt[0].cblock->type))
         {
@@ -4689,7 +4585,6 @@ yyEncore:
 
     case YYr116:
       {	/* boolexp :  expression LESSEQUAL expression */
-#line 3089 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESSEQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4700,7 +4595,6 @@ yyEncore:
 
     case YYr117:
       {	/* boolexp :  expression GREATEQUAL expression */
-#line 3097 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATEREQUAL, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4711,7 +4605,6 @@ yyEncore:
 
     case YYr118:
       {	/* boolexp :  expression GREATER expression */
-#line 3105 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_GREATER, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4722,7 +4615,6 @@ yyEncore:
 
     case YYr119:
       {	/* boolexp :  expression LESS expression */
-#line 3113 "Script.y"
 
         codeRet = scriptCodeBinaryOperator(yypvt[-2].cblock, yypvt[0].cblock, OP_LESS, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4733,7 +4625,6 @@ yyEncore:
 
     case YYr120:
       {	/* userexp :  VAR */
-#line 3128 "Script.y"
 
         codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4744,7 +4635,6 @@ yyEncore:
 
     case YYr121:
       {	/* userexp :  USER_CONSTANT */
-#line 3136 "Script.y"
 
         codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4755,7 +4645,6 @@ yyEncore:
 
     case YYr122:
       {	/* userexp :  user_objvar */
-#line 3144 "Script.y"
 
         codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4766,7 +4655,6 @@ yyEncore:
 
     case YYr123:
       {	/* userexp :  user_array_var */
-#line 3151 "Script.y"
 
         codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4777,7 +4665,6 @@ yyEncore:
 
     case YYr124:
       {	/* userexp :  USER_FUNC '(' param_list ')' */
-#line 3159 "Script.y"
 
         codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4788,7 +4675,6 @@ yyEncore:
 
     case YYr125:
       {	/* userexp :  TRIG_SYM */
-#line 3168 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
         ip = psCurrBlock->pCode;
@@ -4804,7 +4690,6 @@ yyEncore:
 
     case YYr126:
       {	/* userexp :  INACTIVE */
-#line 3182 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
         ip = psCurrBlock->pCode;
@@ -4820,7 +4705,6 @@ yyEncore:
 
     case YYr127:
       {	/* userexp :  EVENT_SYM */
-#line 3196 "Script.y"
 
         ALLOC_BLOCK(psCurrBlock, sizeof(OPCODE) + sizeof(UDWORD));
         ip = psCurrBlock->pCode;
@@ -4836,7 +4720,6 @@ yyEncore:
 
     case YYr128:
       {	/* objexp :  OBJ_VAR */
-#line 3217 "Script.y"
 
         codeRet = scriptCodeVarGet(yypvt[0].vSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4847,7 +4730,6 @@ yyEncore:
 
     case YYr129:
       {	/* objexp :  OBJ_CONSTANT */
-#line 3225 "Script.y"
 
         codeRet = scriptCodeConstant(yypvt[0].cSymbol, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4858,7 +4740,6 @@ yyEncore:
 
     case YYr130:
       {	/* objexp :  OBJ_FUNC '(' param_list ')' */
-#line 3233 "Script.y"
 
         codeRet = scriptCodeFunction(yypvt[-3].fSymbol, yypvt[-1].pblock, TRUE, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4869,7 +4750,6 @@ yyEncore:
 
     case YYr131:
       {	/* objexp :  obj_objvar */
-#line 3242 "Script.y"
 
         codeRet = scriptCodeObjGet(yypvt[0].objVarBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4880,7 +4760,6 @@ yyEncore:
 
     case YYr132:
       {	/* objexp :  obj_array_var */
-#line 3250 "Script.y"
 
         codeRet = scriptCodeArrayGet(yypvt[0].arrayBlock, &psCurrBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4891,7 +4770,6 @@ yyEncore:
 
     case YYr133:
       {	/* objexp_dot :  objexp '.' */
-#line 3264 "Script.y"
 
         // Store the object type for the variable lookup
         objVarContext = yypvt[-1].cblock->type;
@@ -4900,7 +4778,6 @@ yyEncore:
 
     case YYr134:
       {	/* num_objvar :  objexp_dot NUM_OBJVAR */
-#line 3275 "Script.y"
 
         codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4914,7 +4791,6 @@ yyEncore:
 
     case YYr135:
       {	/* bool_objvar :  objexp_dot BOOL_OBJVAR */
-#line 3288 "Script.y"
 
         codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4928,7 +4804,6 @@ yyEncore:
 
     case YYr136:
       {	/* user_objvar :  objexp_dot USER_OBJVAR */
-#line 3301 "Script.y"
 
         codeRet = scriptCodeObjectVariable(yypvt[-1].cblock, yypvt[0].vSymbol, &psObjVarBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -4991,7 +4866,6 @@ yyEncore:
 
     case YYr141:
       {	/* num_array_var :  NUM_ARRAY array_index_list */
-#line 3366 "Script.y"
 
         codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -5002,7 +4876,6 @@ yyEncore:
 
     case YYr142:
       {	/* bool_array_var :  BOOL_ARRAY array_index_list */
-#line 3376 "Script.y"
 
         codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -5013,7 +4886,6 @@ yyEncore:
 
     case YYr143:
       {	/* obj_array_var :  OBJ_ARRAY array_index_list */
-#line 3386 "Script.y"
 
         codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -5024,7 +4896,6 @@ yyEncore:
 
     case YYr144:
       {	/* user_array_var :  VAR_ARRAY array_index_list */
-#line 3396 "Script.y"
 
         codeRet = scriptCodeArrayVariable(yypvt[0].arrayBlock, yypvt[-1].vSymbol, &psCurrArrayBlock);
         CHECK_CODE_ERROR(codeRet);
@@ -5032,7 +4903,6 @@ yyEncore:
         yyval.arrayBlock = psCurrArrayBlock;
       }
       break;
-#line 314 "e:/usr/mks-ly/etc/yyparse.c"
     case YYrACCEPT: YYACCEPT;
     case YYrERROR:
       goto yyError;

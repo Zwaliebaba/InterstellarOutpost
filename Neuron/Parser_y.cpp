@@ -449,7 +449,7 @@ static char *	yygetState YY_ARGS((int));
 
 /* A simple error reporting routine */
 
-void audp_error(char* pMessage, ...)
+void audp_error(const char* pMessage, ...)
 {
   int line;
   char* pText;
@@ -479,110 +479,6 @@ BOOL ParseResourceFile(UBYTE* pData, UDWORD fileSize)
   return TRUE;
 }
 
-#ifdef YACC_WINDOWS
-
-/*
- * the following is the audp_parse() function that will be
- * callable by a windows type program. It in turn will
- * load all needed resources, obtain pointers to these
- * resources, and call a statically defined function
- * win_yyparse(), which is the original audp_parse() fn
- * When win_yyparse() is complete, it will return a
- * value to the new audp_parse(), where it will be stored
- * away temporarily, all resources will be freed, and
- * that return value will be given back to the caller
- * audp_parse(), as expected.
- */
-
-static int win_yyparse();			/* prototype */
-
-audp_parse() 
-{
-	int wReturnValue;
-	HANDLE hRes_table;		/* handle of resource after loading */
-	short far *old_yydef;		/* the following are used for saving */
-	short far *old_yyex;		/* the current pointers */
-	short far *old_yyact;
-	short far *old_yypact;
-	short far *old_yygo;
-	short far *old_yypgo;
-	short far *old_yyrlen;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (1);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the parser
-	 * (also, save the current pointer values first)
-	 */
-
-	old_yydef = yydef;
-	old_yyex = yyex;
-	old_yyact = yyact;
-	old_yypact = yypact;
-	old_yygo = yygo;
-	old_yypgo = yypgo;
-	old_yyrlen = yyrlen;
-
-	yydef = (short far *)LockResource (hRes_table);
-	yyex = (short far *)(yydef + Sizeof_yydef);
-	yyact = (short far *)(yyex + Sizeof_yyex);
-	yypact = (short far *)(yyact + Sizeof_yyact);
-	yygo = (short far *)(yypact + Sizeof_yypact);
-	yypgo = (short far *)(yygo + Sizeof_yygo);
-	yyrlen = (short far *)(yypgo + Sizeof_yypgo);
-
-	/*
-	 * call the official audp_parse() function
-	 */
-
-	wReturnValue = win_yyparse();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previous pointer values
-	 */
-
-	yydef = old_yydef;
-	yyex = old_yyex;
-	yyact = old_yyact;
-	yypact = old_yypact;
-	yygo = old_yygo;
-	yypgo = old_yypgo;
-	yyrlen = old_yyrlen;
-
-	return (wReturnValue);
-}	/* end audp_parse */
-
-static int win_yyparse() 
-
-#else /* YACC_WINDOWS */
-
 /*
  * we are not compiling a windows resource
  * based parser, so call audp_parse() the old
@@ -590,9 +486,6 @@ static int win_yyparse()
  */
 
 int audp_parse()
-
-#endif /* YACC_WINDOWS */
-
 {
 #ifdef YACC_WINDOWS
 	register short far	*yyp;	/* for table lookup */
@@ -834,7 +727,6 @@ yyEncore:
 
     case YYr12:
       {	/* audio_track :  AUDIO QTEXT LOOP INTEGER INTEGER INTEGER */
-#line 78 ".\parser.y"
 
         audio_SetTrackVals(yypvt[-4].sval, TRUE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0);
       }
@@ -842,7 +734,6 @@ yyEncore:
 
     case YYr13:
       {	/* audio_track :  AUDIO QTEXT ONESHOT INTEGER INTEGER INTEGER */
-#line 82 ".\parser.y"
 
         audio_SetTrackVals(yypvt[-4].sval, FALSE, &g_iDummy, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, 0);
       }
@@ -850,13 +741,11 @@ yyEncore:
 
     case YYr14:
       {	/* anim_module_header :  ANIM_MODULE "{" */
-#line 88 ".\parser.y"
       }
       break;
 
     case YYr26:
       {	/* anim_config :  QTEXT INTEGER */
-#line 121 ".\parser.y"
 
         g_iCurAnimID = yypvt[0].ival;
         anim_SetVals(yypvt[-1].sval, yypvt[0].ival);
@@ -865,7 +754,6 @@ yyEncore:
 
     case YYr27:
       {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER */
-#line 133 ".\parser.y"
 
         anim_Create3D(yypvt[-3].sval, yypvt[-2].ival, yypvt[-1].ival, yypvt[0].ival, ANIM_3D_TRANS, g_iCurAnimID);
       }
@@ -873,7 +761,6 @@ yyEncore:
 
     case YYr28:
       {	/* anim_trans :  ANIM3DTRANS QTEXT INTEGER INTEGER INTEGER $27 "{" anim_obj_list "}" */
-#line 137 ".\parser.y"
 
         g_iCurAnimID++;
       }
@@ -881,7 +768,6 @@ yyEncore:
 
     case YYr29:
       {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER */
-#line 143 ".\parser.y"
 
         anim_Create3D(yypvt[-2].sval, yypvt[-1].ival, yypvt[0].ival, 1, ANIM_3D_FRAMES, g_iCurAnimID);
       }
@@ -889,7 +775,6 @@ yyEncore:
 
     case YYr30:
       {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" */
-#line 147 ".\parser.y"
 
         anim_BeginScript();
       }
@@ -897,7 +782,6 @@ yyEncore:
 
     case YYr31:
       {	/* anim_frames :  ANIM3DFRAMES QTEXT INTEGER INTEGER $29 "{" $30 anim_script "}" */
-#line 151 ".\parser.y"
 
         anim_EndScript();
         g_iCurAnimID++;
@@ -906,7 +790,6 @@ yyEncore:
 
     case YYr34:
       {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" */
-#line 162 ".\parser.y"
 
         anim_BeginScript();
       }
@@ -914,7 +797,6 @@ yyEncore:
 
     case YYr35:
       {	/* anim_obj :  ANIMOBJECT INTEGER QTEXT "{" $34 anim_script "}" */
-#line 166 ".\parser.y"
 
         anim_EndScript();
       }
@@ -922,7 +804,6 @@ yyEncore:
 
     case YYr38:
       {	/* anim_state :  INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER INTEGER */
-#line 176 ".\parser.y"
 
         vecPos.x = yypvt[-8].ival;
         vecPos.y = yypvt[-7].ival;
@@ -936,7 +817,6 @@ yyEncore:
         anim_AddFrameToAnim(yypvt[-9].ival, vecPos, vecRot, vecScale);
       }
       break;
-#line 314 "d:\mks-ly/etc/yyparse.c"
     case YYrACCEPT: YYACCEPT;
     case YYrERROR:
       goto yyError;

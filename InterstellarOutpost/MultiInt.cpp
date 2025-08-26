@@ -47,7 +47,6 @@ DEFINE_GUID(SpguidMplayer, 0xd8d29744, 0x208a, 0x11d0, 0xbc, 0x9d, 0x0, 0xa0, 0x
 // vars 
 extern IMAGEFILE* FrontImages;
 extern CURSORSNAP InterfaceSnap;
-extern BOOL bSendingMap;
 
 extern void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
@@ -1825,39 +1824,6 @@ static void processMultiopWidgets(UDWORD id)
           sendOptions(0, 0);
         break;
 
-      /*		case MULTIOP_TECH_LOW:
-            widgSetButtonState(psWScreen, MULTIOP_TECH_LOW,WBUT_LOCK);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_MED,0);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_HI ,0);
-            game.techLevel = 1;
-            if(bHosted)
-            {
-              sendOptions(0,0);
-            }
-            break;
-            
-          case MULTIOP_TECH_MED:
-            widgSetButtonState(psWScreen, MULTIOP_TECH_LOW,0);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_MED,WBUT_LOCK);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_HI ,0);
-            game.techLevel = 2;
-            if(bHosted)
-            {
-              sendOptions(0,0);
-            }
-            break;
-          
-          case MULTIOP_TECH_HI:
-            widgSetButtonState(psWScreen, MULTIOP_TECH_LOW,0);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_MED,0);
-            widgSetButtonState(psWScreen, MULTIOP_TECH_HI ,WBUT_LOCK);
-            game.techLevel = 3;
-            if(bHosted)
-            {
-              sendOptions(0,0);
-            }
-            break;
-      */
       case MULTIOP_CLEAN:
         game.base = CAMP_CLEAN;
         addGameOptions(FALSE);
@@ -2169,9 +2135,6 @@ void frontendMultiMessages(void)
       case NET_REQUESTMAP:
         recvMapFileRequested(&msg);
         break;
-      case FILEMSG:
-        recvMapFileData(&msg);
-        break;
 
       case NET_OPTIONS:					// incoming options file.
         recvOptions(&msg);
@@ -2267,10 +2230,6 @@ void runMultiOptions(void)
   processFrontendSnap(FALSE);
 
   frontendMultiMessages();
-
-  // keep sending the map if required.
-  if (bSendingMap)
-    sendMap();
 
   // update boxes?
   if (lastrefresh > gameTime)
@@ -2456,31 +2415,7 @@ BOOL startMultiOptions(BOOL bReenter)
     initPlayerColours();			 // force a colour clearout.
 
     for (UBYTE i = 0; i < MAX_PLAYERS; i++)
-      //			game.skirmishPlayers[i] = 1; // clear out skirmish setting
-      //			game.skDiff[i] = (rand()%19)+1;	//1-20
       game.skDiff[i] = 10;
-
-    /*		//set defaults for game.
-    game.power					= LEV_MED;
-    if(NetPlay.bComms)
-    {
-      game.type				= CAMPAIGN;
-      strcpy(game.map, DEFAULTCAMPAIGNMAP);
-    }
-    else
-    {
-      game.type				= SKIRMISH;
-      strcpy(game.map, DEFAULTSKIRMISHMAP);
-    }
-    game.techLevel				= 1;
-    game.base					= CAMP_BASE;
-//		game.bHaveServer			= FALSE;
-    game.limit					= NOLIMIT;
-//		game.packetsPerSec			= 6;	
-    game.maxPlayers				= 4;	
-    game.bComputerPlayers		= FALSE;
-    strcpy(sForceName,	"Default");
-*/
 
     // set the encrypt key.	
     if (NetPlay.bHost)
@@ -2501,11 +2436,6 @@ BOOL startMultiOptions(BOOL bReenter)
       ingame.numStructureLimits = 0;
       FREE(ingame.pStructureLimits);
     }
-
-    // check the registry for setup entries and set game options.
-    //#ifndef NOREGCHECK
-    //		NETcheckRegistryEntries("Warzone2100",S_WARZONEGUID);		// check for registry entries.. warn if not ok...
-    //#endif
 
     if (NetPlay.bLobbyLaunched)
     {
@@ -2630,7 +2560,7 @@ static void CurrentForce(void)
     sButInit.pTip = getTemplateName(pF->pTempl);
 
     BufferID = GetObjectBuffer();
-    ASSERT((BufferID >= 0,"Unable to aquire Obj Buffer."));
+    ASSERT_TEXT(BufferID >= 0,"Unable to aquire Obj Buffer.");
     RENDERBUTTON_INUSE(&ObjectBuffers[BufferID]);
     ObjectBuffers[BufferID].Data = static_cast<void*>(pF->pTempl);
     sButInit.pUserData = static_cast<void*>(&ObjectBuffers[BufferID]);

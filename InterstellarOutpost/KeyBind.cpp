@@ -296,9 +296,9 @@ void kf_FrameRate(void)
                 (ConsoleString,"GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d", frameGetFrameRate(),loopPieCount,loopPolyCount,
                   loopTileCount,loopStateChanges));
     }
-    //		ASSERT((war_GetFog(),"Fog is Disabled"));
-    //		ASSERT((war_GetTranslucent(),"Transparency is Disabled"));
-    //		ASSERT((war_GetAdditive(),"Additive Transpaency is Disabled"));
+    //		ASSERT_TEXT(war_GetFog(),"Fog is Disabled"));
+    //		ASSERT_TEXT(war_GetTranslucent(),"Transparency is Disabled"));
+    //		ASSERT_TEXT(war_GetAdditive(),"Additive Transpaency is Disabled"));
     DBPRINTF(("GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d;", frameGetFrameRate(),loopPieCount,loopPolyCount,loopTileCount,
                loopStateChanges));
   }

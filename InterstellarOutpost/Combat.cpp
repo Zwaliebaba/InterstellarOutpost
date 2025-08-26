@@ -55,10 +55,7 @@ void combFire(WEAPON* psWeap, BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget)
   UDWORD dice, damLevel;
   DROID* psDroid = nullptr;
 
-  ASSERT((PTRVALID(psWeap, sizeof(WEAPON)), "combFire: Invalid weapon pointer"));
-  ASSERT((PTRVALID(psAttacker, sizeof(BASE_OBJECT)), "combFire: Invalid attacker pointer"));
-  ASSERT((PTRVALID(psTarget, sizeof(BASE_OBJECT)), "combFire: Invalid target pointer"));
-
+      
   /* Get the stats for the weapon */
   WEAPON_STATS* psStats = asWeaponStats + psWeap->nStat;
 

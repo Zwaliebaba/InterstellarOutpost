@@ -25,7 +25,7 @@ UDWORD dirDiff(SDWORD start, SDWORD end)
       retval = 360 + diff;
   }
 
-  ASSERT((retval >=0 && retval <=180, "dirDiff: result out of range"));
+  ASSERT_TEXT(retval >=0 && retval <=180, "dirDiff: result out of range");
 
   return retval;
 }

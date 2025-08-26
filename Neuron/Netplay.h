@@ -36,21 +36,20 @@ using PROTO = struct
 
 // ////////////////////////////////////////////////////////////////////////
 // Message information. ie. the packets sent between machines.
-typedef struct
+typedef struct NETMSG
 {
   unsigned short size;
   unsigned char paddedBytes;		// numberofbytes appended for encryption
   unsigned char type;
   char body[MaxMsgSize];
-} NETMSG,* LPNETMSG;
+} *LPNETMSG;
 
 #define		ENCRYPTFLAG		100			// added to type to determine packet is encrypted.
 #define		AUDIOMSG		255			// an audio packet (special message);
-#define		FILEMSG			254			// a file packet
 
 // ////////////////////////////////////////////////////////////////////////
 // Player information. Update using NETplayerinfo
-using PLAYER = struct
+struct PLAYER
 {
   DPID dpid;
   char name[StringSize];
@@ -60,7 +59,7 @@ using PLAYER = struct
 
 // ////////////////////////////////////////////////////////////////////////
 // all the luvly Netplay info....
-typedef struct
+typedef struct NETPLAY
 {
   PROTO protocols[MaxProtocols];	// the array of available protocols.
   GAMESTRUCT games[MaxGames];			// the collection of games
@@ -82,7 +81,7 @@ typedef struct
   BOOL bCaptureInUse;				// true if someone is speaking.
   BOOL bAllowCaptureRecord;		// true if speech can be recorded.
   BOOL bAllowCapturePlay;			// true if speech can be played.
-} NETPLAY,* LPNETPLAY;
+} *LPNETPLAY;
 
 // ////////////////////////////////////////////////////////////////////////
 // variables

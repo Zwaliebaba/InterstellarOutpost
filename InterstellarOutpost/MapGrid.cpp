@@ -194,7 +194,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
           for (i = 0; i < MAX_GRID_ARRAY_CHUNK; i++)
             if (psCurr->apsObjects[i] == psObj)
             {
-              ASSERT((FALSE,"gridRemoveObject: grid out of sync"));
+              ASSERT_TEXT(FALSE,"gridRemoveObject: grid out of sync");
               psCurr->apsObjects[i] = nullptr;
             }
   }
@@ -205,10 +205,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
 // could affect a location (x,y in world coords)
 void gridStartIterate(SDWORD x, SDWORD y)
 {
-  //	ASSERT(( (x >= 0) && (x < GRID_WIDTH*GRID_UNITS) &&
-  //			 (y >= 0) && (y < GRID_WIDTH*GRID_UNITS),
-  //		"gridStartIterate: coords off grid"));
-  ASSERT(( (x >= 0) && (x < gridWidth*GRID_UNITS) && (y >= 0) && (y < gridHeight*GRID_UNITS), "gridStartIterate: coords off grid"));
+  ASSERT_TEXT( (x >= 0) && (x < gridWidth*GRID_UNITS) && (y >= 0) && (y < gridHeight*GRID_UNITS), "gridStartIterate: coords off grid");
 
   x = x / GRID_UNITS;
   y = y / GRID_UNITS;

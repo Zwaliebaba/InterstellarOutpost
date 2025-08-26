@@ -142,7 +142,7 @@ BOOL formationNew(FORMATION** ppsFormation, FORMATION_TYPE type, SDWORD x, SDWOR
       psNew->asLines[0].dir = static_cast<SWORD>(adjustDirection(dir, 180));
       psNew->asLines[0].member = -1;
       break;
-    default: ASSERT((FALSE,"fmNewFormation: unknown formation type"));
+    default: ASSERT_TEXT(FALSE,"fmNewFormation: unknown formation type");
       break;
   }
 
@@ -207,8 +207,7 @@ void formationJoin(FORMATION* psFormation, BASE_OBJECT* psObj)
 
   UNUSEDPARAMETER(psObj);
 
-  ASSERT((PTRVALID(psFormation, sizeof(FORMATION)), "formationJoin: invalid formation"));
-
+  
   DBP0(("formationJoin: %p, obj %d\n", psFormation, psObj->id));
 
   psFormation->refCount += 1;
@@ -233,8 +232,7 @@ void formationLeave(FORMATION* psFormation, BASE_OBJECT* psObj)
   F_MEMBER* asMembers;
   FORMATION* psCurr,* psPrev;
 
-  ASSERT((PTRVALID(psFormation, sizeof(FORMATION)), "formationLeave: invalid formation"));
-  ASSERT((psFormation->refCount > 0, "formationLeave: refcount is zero"));
+    ASSERT_TEXT(psFormation->refCount > 0, "formationLeave: refcount is zero");
 
   DBP0(("formationLeave: %p, obj %d\n", psFormation, psObj->id));
 
@@ -303,7 +301,7 @@ void formationReset(FORMATION* psFormation)
         case OBJ_DROID:
           ((DROID*)psObj)->sMove.psFormation = nullptr;
           break;
-        default: ASSERT((FALSE, "formationReset: unknown unit type"));
+        default: Fatal("formationReset: unknown unit type");
           break;
       }
     }
@@ -342,10 +340,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
 
   if (psFormation->free == -1)
   {
-    ASSERT((FALSE, "formationFindFree: no members left to allocate"));
-    *pX = psFormation->x;
-    *pY = psFormation->y;
-    return;
+    Fatal("formationFindFree: no members left to allocate");
   }
 
   objRadius = formationObjRadius(psObj);
@@ -367,7 +362,7 @@ void formationFindFree(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, S
     found = FALSE;
     while (!found && rank <= MAX_RANK)
     {
-      ASSERT((unit < F_MAXMEMBERS, "formationFindFree: unit out of range"));
+      ASSERT_TEXT(unit < F_MAXMEMBERS, "formationFindFree: unit out of range");
 
       if (unit != -1)
       {
@@ -521,163 +516,12 @@ void formationReorder(FORMATION* psFormation)
   }
 }
 
-// re-insert all the units in the formation
-/*void formationReorder(FORMATION *psFormation)
-{
-	SDWORD		numObj, i,j, rank;
-	F_MEMBER	*asMembers;
-	F_LINE		*asLines;
-	BASE_OBJECT *apsObjects[F_MAXMEMBERS];
-	SDWORD		aDist[F_MAXLINES][F_MAXMEMBERS];
-	struct
-	{
-		SDWORD	rank, dist, prev, x,y;
-	}			aFreePos[F_MAXLINES];
-	SDWORD		xdiff,ydiff, line,dist,obj, unit;
-
-	// first find all the units to insert
-	asMembers = psFormation->asMembers;
-	asLines = psFormation->asLines;
-	numObj = 0;
-	memset(apsObjects, 0, sizeof(apsObjects));
-	for(i=0; i<F_MAXMEMBERS; i++)
-	{
-		if (asMembers[i].psObj != NULL)
-		{
-			apsObjects[numObj] = asMembers[i].psObj;
-			numObj += 1;
-		}
-	}
-
-	// reset the free list
-	psFormation->free = 0;
-	memset(psFormation->asMembers, 0, sizeof(psFormation->asMembers));
-	for(i=0; i<F_MAXMEMBERS; i++)
-	{
-		psFormation->asMembers[i].next = (SBYTE)(i+1);
-	}
-	psFormation->asMembers[F_MAXMEMBERS - 1].next = -1;
-	for(i=0; i<psFormation->numLines; i++)
-	{
-		psFormation->asLines[i].member = -1;
-	}
-	psFormation->maxRank = 0;
-
-	// initialise the free positions in the formation
-	for(i=0; i< psFormation->numLines; i++)
-	{
-		aFreePos[i].rank = 1;
-		aFreePos[i].dist = 0;
-		aFreePos[i].prev = -1;
-		formationCalcPos(psFormation, i, 0,
-			&aFreePos[i].x, &aFreePos[i].y);
-	}
-
-	// now insert all the objects into the formation
-	while (numObj > 0)
-	{
-		// decide which rank to use
-		rank = SDWORD_MAX;
-		for(i=0; i< psFormation->numLines; i++)
-		{
-			if (aFreePos[i].rank < rank)
-			{
-				rank = aFreePos[i].rank;
-			}
-		}
-		if (psFormation->maxRank < rank)
-		{
-			psFormation->maxRank = (UBYTE)rank;
-		}
-
-		// now calculate the distance between each object and the free positions
-		for(i=0; i<psFormation->numLines; i++)
-		{
-			for(j=0; j<F_MAXMEMBERS; j++)
-			{
-				if ((apsObjects[j] == NULL) || (aFreePos[i].rank != rank) )
-				{
-					aDist[i][j] = SDWORD_MAX;
-				}
-				else
-				{
-					xdiff = aFreePos[i].x - (SDWORD)apsObjects[j]->x;
-					ydiff = aFreePos[i].y - (SDWORD)apsObjects[j]->y;
-					aDist[i][j] = xdiff*xdiff + ydiff*ydiff;
-				}
-			}
-		}
-
-		// find the object nearest to a free position
-		dist = SDWORD_MAX;
-		for(i=0; i<psFormation->numLines; i++)
-		{
-			for(j=0; j<F_MAXMEMBERS; j++)
-			{
-				if (aDist[i][j] < dist)
-				{
-					dist = aDist[i][j];
-					line = i;
-					obj = j;
-				}
-			}
-		}
-
-		// put the object into the formation
-		unit = psFormation->free;
-		psFormation->free = asMembers[unit].next;
-		asMembers[unit].line = (SBYTE)line;
-		asMembers[unit].dist = (SWORD)(aFreePos[line].dist + formationObjRadius(apsObjects[obj]));
-		if (asMembers[unit].dist >= psFormation->size * aFreePos[line].rank)
-		{
-			asMembers[unit].dist = (SWORD)(psFormation->size * aFreePos[line].rank + 
-						formationObjRadius(apsObjects[obj]));
-		}
-		asMembers[unit].psObj = apsObjects[obj];
-
-		// insert the unit into the list
-		if (aFreePos[line].prev == -1)
-		{
-			asMembers[unit].next = asLines[line].member;
-			asLines[line].member = (SBYTE)unit;
-		}
-		else
-		{
-			asMembers[unit].next = asMembers[aFreePos[line].prev].next;
-			asMembers[aFreePos[line].prev].next = (SBYTE)unit;
-		}
-
-		// update the free position
-		aFreePos[line].dist = asMembers[unit].dist + formationObjRadius(apsObjects[obj]);
-		aFreePos[line].prev = unit;
-		if (aFreePos[line].dist >= psFormation->size * aFreePos[line].rank)
-		{
-			aFreePos[line].dist = psFormation->size * aFreePos[line].rank;
-//				+ formationObjRadius(apsObjects[obj]);
-			aFreePos[line].rank += 1;
-		}
-		formationCalcPos(psFormation, line, aFreePos[line].dist,
-			&aFreePos[line].x, &aFreePos[line].y);
-
-		apsObjects[obj] = NULL;
-		numObj -= 1;
-	}
-}*/
-
 // get a target position to move into a formation
 BOOL formationGetPos(FORMATION* psFormation, BASE_OBJECT* psObj, SDWORD* pX, SDWORD* pY, BOOL bCheckLOS)
 {
   SDWORD xdiff, ydiff, distSq;//,rangeSq;
   SDWORD member, x, y;
   F_MEMBER* asMembers;
-
-  ASSERT((PTRVALID(psFormation, sizeof(FORMATION)), "formationGetPos: invalid formation pointer"));
-
-  /*	if (psFormation->refCount == 1)
-    {
-      // nothing else in the formation so don't do anything
-      return FALSE;
-    }*/
 
   // see if the unit is close enough to join the formation
   xdiff = psFormation->x - static_cast<SDWORD>(psObj->x);
@@ -784,7 +628,7 @@ SDWORD formationObjRadius(BASE_OBJECT* psObj)
       //		radius = psObj->sDisplay.imd->visRadius;
       radius = psObj->sDisplay.imd->radius / 2;
       break;
-    default: ASSERT((FALSE,"formationObjRadius: unknown object type"));
+    default: ASSERT_TEXT(FALSE,"formationObjRadius: unknown object type");
       radius = 0;
       break;
   }

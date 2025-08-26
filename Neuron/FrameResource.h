@@ -132,6 +132,6 @@ BOOL OpenWDG(char* WDGname);
 BOOL IsWDGopen(void);
 void CloseWDG(void);
 
-void SetLastResourceHash(char* fname);
+void SetLastResourceHash(const char* fname);
 
 #endif

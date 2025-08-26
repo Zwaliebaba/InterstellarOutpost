@@ -11,12 +11,10 @@
 #include "gtime.h"
 #include "HCI.h"
 #include "keybind.h"
-#include "Levels.h"
 #include "Map.h"
 #include "multigifts.h"
 #include "multijoin.h"
 #include "multirecv.h"
-#include "multiwdg.h"
 #include "Netplay.h"
 #include "power.h"
 #include "Research.h"
@@ -38,8 +36,6 @@ GAMESPY gameSpy;
 
 MULTIPLAYERGAME game;									//info to describe game.
 MULTIPLAYERINGAME ingame;
-
-BOOL bSendingMap = FALSE;	// map broadcasting.
 
 STRING tempString[12];
 
@@ -84,7 +80,6 @@ BOOL recvDestroyExtra(NETMSG* pMsg);
 BOOL recvAudioMsg(NETMSG* pMsg);
 
 BOOL recvMapFileRequested(NETMSG* pMsg);
-UBYTE sendMap(void);
 BOOL recvMapFileData(NETMSG* pMsg);
 
 // temporarily disable multiplayer mode.
@@ -1015,7 +1010,7 @@ BOOL recvTemplate(NETMSG* m)
 
   player = static_cast<UBYTE>(m->body[0]);
 
-  ASSERT((player < MAX_PLAYERS, "recvtemplate: invalid player size:%d"));
+  ASSERT_TEXT(player < MAX_PLAYERS, "recvtemplate: invalid player size:%d");
 
   if (m->size < sizeof(DROID_TEMPLATE))
   {
@@ -1214,103 +1209,6 @@ BOOL recvMapFileRequested(NETMSG* pMsg)
   // another player is requesting the map
   if (!NetPlay.bHost)
     return TRUE;
-
-#ifndef DISABLEMAPSEND
-  // start sending the map to the other players.
-  if (!bSendingMap)
-  {
-    bSendingMap = TRUE;
-    addConsoleMessage("SENDING MAP!", DEFAULT_JUSTIFY);
-
-    strcpy(mapName, game.map);
-    // chop off the -T1
-    mapName[strlen(game.map) - 3] = 0;		// chop off the -T1 etc..
-
-    // chop off the sk- if required.
-    if (strncmp(mapName, "Sk-", 3) == 0)
-    {
-      strcpy(mapStr, &(mapName[3]));
-      strcpy(mapName, mapStr);
-    }
-
-    sprintf(mapStr, "%dc-%s", game.maxPlayers, mapName);
-    strcat(mapStr, ".wdg");
-
-    NETsendFile(TRUE, mapStr, 0);
-  }
-#endif
-  return TRUE;
-}
-
-// continue sending the map
-UBYTE sendMap(void)
-{
-  UBYTE done;
-  static UDWORD lastCall;
-
-  if (lastCall > gameTime)
-    lastCall = 0;
-  if ((gameTime - lastCall) < 200)
-    return 0;
-  lastCall = gameTime;
-
-  done = NETsendFile(FALSE, game.map, 0);
-
-  if (done == 100)
-  {
-    addConsoleMessage("MAP SENT!", DEFAULT_JUSTIFY);
-    bSendingMap = FALSE;
-  }
-
-  return done;
-}
-
-// another player is broadcasting a map, recv a chunk
-BOOL recvMapFileData(NETMSG* pMsg)
-{
-  UBYTE done;
-  done = NETrecvFile(pMsg);
-  if (done == 100)
-  {
-    addConsoleMessage("MAP DOWNLOADED!", DEFAULT_JUSTIFY);
-    sendTextMessage("MAP DOWNLOADED", TRUE);					//send
-
-    // clear out the old level list.
-    WDG_SetCurrentWDG(nullptr);
-    wdgMultiShutdown();
-    wdgMultiInit();
-    wdgLoadAllWDGCatalogs();
-    levShutDown();
-    levInitialise();
-    // reload the map lists.
-    {
-      WDG_FINDFILE sFindFile;
-      UBYTE* pBuffer;
-      UDWORD size;
-      if (!loadFile("GameDesc.lev", &pBuffer, &size))		// load the original gamedesc.lev
-        return FALSE;
-      if (!levParse(pBuffer, size))
-        return FALSE;
-      FREE(pBuffer);
-      wdgFindFirstFileRev(HashStringIgnoreCase("MISCDATA"), HashString("MISCDATA"), HashStringIgnoreCase("addon.lev"), &sFindFile);
-
-      while (sFindFile.psCurrCache != nullptr)
-      {
-        if (!loadFileFromWDGCache(&sFindFile, &pBuffer, &size, WDG_ALLOCATEMEM))
-          return FALSE;
-        if (!levParse(pBuffer, size))
-          return FALSE;
-        FREE(pBuffer);
-
-        wdgFindNextFileRev(&sFindFile);
-      }
-    }
-  }
-  else
-  {
-    flushConsoleMessages();
-    CONPRINTF(ConsoleString, (ConsoleString, "MAP:%d%%", done));
-  }
 
   return TRUE;
 }

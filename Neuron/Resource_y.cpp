@@ -156,7 +156,6 @@ typedef struct yyTraceItems_tag {
 } yyTraceItems;
 #endif
 
-#line 2 "d:/usr/mks-ly/etc/yyparse.c"
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -334,7 +333,6 @@ static char *	yygetState YY_ARGS((int));
 #define yyassert(condition, msg, arg)
 #endif
 
-#line 101 "Resource.y"
 /*
  * A simple error reporting routine
  */

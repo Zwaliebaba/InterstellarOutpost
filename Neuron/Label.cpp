@@ -15,7 +15,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   /* Do some validation on the initialisation struct */
   if (psInit->style & ~(WLAB_PLAIN | WLAB_ALIGNLEFT | WLAB_ALIGNRIGHT | WLAB_ALIGNCENTRE | WIDG_HIDDEN))
   {
-    ASSERT((FALSE, "Unknown button style"));
+    Fatal("Unknown button style");
     return FALSE;
   }
 
@@ -23,7 +23,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
 	*ppsWidget = (W_LABEL *)MALLOC(sizeof(W_LABEL));
 	if (*ppsWidget == NULL)
   {
-    ASSERT((FALSE, "Out of memory"));
+    Fatal("Out of memory");
     return FALSE;
   }
   /* Allocate the memory for the tip and copy it if necessary */

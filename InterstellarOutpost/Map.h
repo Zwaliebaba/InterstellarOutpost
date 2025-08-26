@@ -130,26 +130,6 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define SET_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits | BITS_SMALLSTRUCTURE))
 #define CLEAR_TILE_SMALLSTRUCTURE(x)	(x->tileInfoBits = (UBYTE)((x)->tileInfoBits & (~BITS_SMALLSTRUCTURE)))
 
-/*
-#ifdef WIN32	// again, done for you again!
-#define SET_TILE_SENSOR(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_SENSOR))
-#define CLEAR_TILE_SENSOR(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_SENSOR)))
-#define SET_TILE_BIT2(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_2))
-#define CLEAR_TILE_BIT2(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_2)))
-#define SET_TILE_BIT3(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_3))
-#define CLEAR_TILE_BIT3(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_3)))
-#define SET_TILE_BIT4(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_4))
-#define CLEAR_TILE_BIT4(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_4)))
-#define SET_TILE_BIT5(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_5))
-#define CLEAR_TILE_BIT5(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_5)))
-#define SET_TILE_BIT6(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_6))
-#define CLEAR_TILE_BIT6(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_6)))
-#define SET_TILE_BIT7(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_7))
-#define CLEAR_TILE_BIT7(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_7)))
-#define SET_TILE_BIT8(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits | EXTRA_BITS_8))
-#define CLEAR_TILE_BIT8(x)	(x->tileExtraBits = (UBYTE)((x)->tileExtraBits & (~EXTRA_BITS_8)))
-#endif
-*/
 // Multiplier for the tile height
 #define	ELEVATION_SCALE	2
 
@@ -164,19 +144,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 /* Set a tile to be visible for a player */
 #define SET_TILE_VISIBLE(p,t) t->tileVisBits = (UBYTE)(t->tileVisBits | (1<<p))
 
-/*#ifdef WIN32
-#define SET_TILE_DOOR(p,t) t->tileDoorBits = (UBYTE) (t->tileDoorBits | (1<<p))
-#define CLEAR_TILE_DOOR(p,t) t->tileDoorBits = (UBYTE) (t->tileDoorBits & (~(1<<p))) // check logic
-// Is there a door here for the player?
-#define TEST_TILE_DOOR(p,t) ( (t->tileDoorBits) & (1<<p) )
-#endif*/
-/* Arbitrary maximum number of terrain textures - used in look up table for terrain type */
-
-#ifdef WIN32
 #define MAX_TILE_TEXTURES	255
-#else
-#define MAX_TILE_TEXTURES	81
-#endif
 
 extern UBYTE terrainTypes[MAX_TILE_TEXTURES];
 
@@ -188,13 +156,7 @@ extern UBYTE terrainTypes[MAX_TILE_TEXTURES];
 using MAPTILE = struct _maptile
 {
   UBYTE tileInfoBits;
-  /*#ifdef WIN32
-	UBYTE			tileExtraBits;	// We've got more than you... We've got more than you..;-)
-#endif*/
   UBYTE tileVisBits;	// COMPRESSED - bit per player
-  /*#ifdef WIN32
-	UBYTE			tileDoorBits;   // same thing - bit per player
-#endif*/
   UBYTE height;			// The height at the top left of the tile
   UBYTE illumination;	// How bright is this tile?
   UWORD texture;		// Which graphics texture is on this tile
@@ -204,15 +166,6 @@ using MAPTILE = struct _maptile
 
   UBYTE inRange;		// sensor range display.
 #endif
-
-  // This is also used to store the tile flip flags
-  //  What's been removed - 46 bytes per tile so far
-  //	BASE_OBJECT		*psObject;		// Any object sitting on the location (e.g. building)
-  //	UBYTE			onFire;			// Is tile on fire?
-  //	UBYTE			rippleIndex;	// Current value in ripple table?
-  //	BOOL			tileVisible[MAX_PLAYERS]; // Which players can see the tile?
-  //	BOOL			triangleFlip;	// Is the triangle flipped?
-  //	TYPE_OF_TERRAIN	type;			// The terrain type for the tile
 };
 
 /* The maximum map size */
@@ -292,21 +245,9 @@ extern void mapWaterProcess(void);
 /* Return a pointer to the tile structure at x,y */
 FUNCINLINE MAPTILE* mapTile(UDWORD x, UDWORD y)
 {
-#ifdef WIN32
-  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
-  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
-#else
-#ifdef DEBUG
-	assert(psMapTiles);		// make sure it's not zero
-	if((x>=mapWidth) || (y>=mapHeight)) 
-	{
-		printf("mapTile: invalid XY (%d,%d)\n",x,y);
-		return psMapTiles;
-	}
+  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
+  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
 
-#endif
-#endif
-  //return psMapTiles + x + (y << mapShift); //width no longer a power of 2
   return psMapTiles + x + (y * mapWidth);
 }
 
@@ -316,47 +257,20 @@ FUNCINLINE SWORD map_TileHeight(UDWORD x, UDWORD y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
   y = y >= (mapHeight) ? (mapHeight - 1) : y;
-#ifdef WIN32
-  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
-  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
-#else
-	if((x>=mapWidth) || (y>=mapHeight)) {
-		printf("mapTileHeight: invalid XY (%d,%d)\n",x,y);
-		return 0;
-	}
-#endif
 
-  //	return ((psMapTiles[x + (y << mapShift)].height) * ELEVATION_SCALE);//width no longer a power of 2
+  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
+  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
+
   return static_cast<SWORD>((psMapTiles[x + (y * mapWidth)].height) * ELEVATION_SCALE);
 }
 
 /*sets the tile height */
 FUNCINLINE void setTileHeight(UDWORD x, UDWORD y, UDWORD height)
 {
-#ifdef WIN32
-  ASSERT((x < mapWidth, "mapTile: x coordinate bigger than map width"));
-  ASSERT((y < mapHeight, "mapTile: y coordinate bigger than map height"));
-#else
-	if((x>=mapWidth) || (y>=mapHeight)) {
-		printf("setTileHeight: invalid XY (%d,%d)\n",x,y);
-		return;
-	}
-#endif
-  //psMapTiles[x + (y << mapShift)].height = height;//width no longer a power of 2
+  ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
+  ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
   psMapTiles[x + (y * mapWidth)].height = static_cast<UBYTE>(height / ELEVATION_SCALE);
 }
-
-/*increases the tile height by one */
-/*FUNCINLINE void incTileHeight(UDWORD x, UDWORD y)
-{
-	psMapTiles[x + (y << mapShift)].height++;
-}*/
-
-/*decreases the tile height by one */
-/*FUNCINLINE void decTileHeight(UDWORD x, UDWORD y)
-{
-	psMapTiles[x + (y << mapShift)].height--;
-}*/
 
 /* Return whether a tile coordinate is on the map */
 FUNCINLINE BOOL tileOnMap(SDWORD x, SDWORD y)

@@ -325,7 +325,7 @@ void _bank_off_4101(void)
   HRESULT hResult = psBack->Lock(nullptr, &ddsd,DDLOCK_WAIT | DDLOCK_SURFACEMEMORYPTR | DDLOCK_WRITEONLY, nullptr);
 
   if (hResult != D3D_OK)
-    ASSERT((FALSE,"_bank_off_4101: lock back surface failed\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE,"_bank_off_4101: lock back surface failed\n%s",DDErrorToString(hResult));
 
   psRendSurface->buffer = static_cast<unsigned char*>(ddsd.lpSurface);
 
@@ -347,7 +347,7 @@ void _bank_on_4101(void)
   HRESULT hResult = psBack->Unlock(nullptr);
 
   if (hResult != D3D_OK)
-    ASSERT((FALSE,"_bank_on_4101: unlock back surface failed\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE,"_bank_on_4101: unlock back surface failed\n%s",DDErrorToString(hResult));
 
 #endif
 }

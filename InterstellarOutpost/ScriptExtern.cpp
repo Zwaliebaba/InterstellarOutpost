@@ -116,7 +116,7 @@ BOOL scrGenExternGet(UDWORD index)
       val = game.base;
       break;
 #endif
-    default: ASSERT((FALSE, "scrGenExternGet: unknown variable index"));
+    default: Fatal("scrGenExternGet: unknown variable index");
       return FALSE;
       break;
   }
@@ -145,7 +145,7 @@ BOOL scrGenExternSet(UDWORD index)
     case EXTID_GAMELEVEL:
       if (type != VAL_INT)
       {
-        ASSERT((FALSE,"invalid type for gameLevel"));
+        ASSERT_TEXT(FALSE,"invalid type for gameLevel");
         return FALSE;
       }
       scrGameLevel = val;
@@ -153,7 +153,7 @@ BOOL scrGenExternSet(UDWORD index)
     case EXTID_TUTORIAL:
       if (type != VAL_BOOL)
       {
-        ASSERT((FALSE,"invalid type for inTutorial"));
+        ASSERT_TEXT(FALSE,"invalid type for inTutorial");
         return FALSE;
       }
       bInTutorial = val;
@@ -161,7 +161,7 @@ BOOL scrGenExternSet(UDWORD index)
     case EXTID_EXTRAVICTORYFLAG:
       if (type != VAL_BOOL)
       {
-        ASSERT((FALSE,"invalid type for extraVictoryFlag"));
+        ASSERT_TEXT(FALSE,"invalid type for extraVictoryFlag");
         return FALSE;
       }
       bExtraVictoryFlag = val;
@@ -169,12 +169,12 @@ BOOL scrGenExternSet(UDWORD index)
     case EXTID_EXTRAFAILFLAG:
       if (type != VAL_BOOL)
       {
-        ASSERT((FALSE,"invalid type for extraFailFlag"));
+        ASSERT_TEXT(FALSE,"invalid type for extraFailFlag");
         return FALSE;
       }
       bExtraFailFlag = val;
       break;
-    default: ASSERT((FALSE, "scrGenExternSet: unknown variable index"));
+    default: Fatal("scrGenExternSet: unknown variable index");
       return FALSE;
       break;
   }

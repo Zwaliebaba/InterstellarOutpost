@@ -246,7 +246,7 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   SDWORD height;
   SDWORD delta;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   Image = &ImageFile->ImageDefs[ID];
 
   switch (pie_GetRenderEngine())
@@ -340,7 +340,7 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
   SDWORD height;
   SDWORD delta;
 
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
   if (pie_GetAdditiveSprites())
@@ -436,10 +436,10 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   SDWORD hRep, hRemainder, vRep, vRemainder;
   PIEIMAGE pieImage;
   PIERECT dest;
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 
-  assert(x0 == 0);
-  assert(y0 == 0);
+  ASSERT(x0 == 0);
+  ASSERT(y0 == 0);
 
   Image = &ImageFile->ImageDefs[ID];
 
@@ -529,7 +529,7 @@ void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Wi
   IMAGEDEF* Image;
   PIEIMAGE pieImage;
   PIERECT dest;
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
 
   Image = &ImageFile->ImageDefs[ID];
 

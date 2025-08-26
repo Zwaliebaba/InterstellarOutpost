@@ -2,19 +2,19 @@
 #include "ScriptAI.h"
 #include "Cluster.h"
 #include "CmdDroid.h"
-#include "gateway.h"
 #include "Geometry.h"
 #include "Group.h"
 #include "Map.h"
-#include "multiplay.h"
 #include "NetPlay.h"
 #include "Objects.h"
 #include "Order.h"
-#include "power.h"
 #include "Projectile.h"
-#include "research.h"
 #include "Script.h"
 #include "ScriptTabs.h"
+#include "gateway.h"
+#include "multiplay.h"
+#include "power.h"
+#include "research.h"
 
 // Add a droid to a group
 BOOL scrGroupAddDroid(void)
@@ -25,18 +25,16 @@ BOOL scrGroupAddDroid(void)
   if (!stackPopParams(2, ST_GROUP, &psGroup, ST_DROID, &psDroid))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrGroupAdd: Invalid group pointer"));
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrGroupAdd: Invalid droid pointer"));
   if (psDroid == nullptr)
     return FALSE;
   if (psDroid->droidType == DROID_COMMAND)
   {
-    ASSERT((FALSE, "scrGroupAdd: cannot add a command droid to a group"));
+    Fatal("scrGroupAdd: cannot add a command droid to a group");
     return FALSE;
   }
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
-    ASSERT((FALSE, "scrGroupAdd: cannot add a transporter to a group"));
+    Fatal("scrGroupAdd: cannot add a transporter to a group");
     return FALSE;
   }
 
@@ -49,27 +47,27 @@ BOOL scrGroupAddDroid(void)
 BOOL scrGroupAddArea(void)
 {
   DROID_GROUP* psGroup;
-  DROID* psDroid;
   SDWORD x1, y1, x2, y2, player;
 
   if (!stackPopParams(6, ST_GROUP, &psGroup, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrGroupAdd: Invalid group pointer"));
-
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGroupAddArea: invalid player"));
+    Fatal("scrGroupAddArea: invalid player");
     return FALSE;
   }
 
   DBP0(("groupAddArea: player %d (%d,%d) -> (%d,%d)\n", player, x1,y1,x2,y2));
 
-  for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
-    if ((static_cast<SDWORD>(psDroid->x) >= x1) && (static_cast<SDWORD>(psDroid->x) <= x2) && (static_cast<SDWORD>(psDroid->y) >= y1) && (static_cast<
-      SDWORD>(psDroid->y) <= y2) && psDroid->droidType != DROID_COMMAND && psDroid->droidType != DROID_TRANSPORTER)
+  for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+  {
+    if (static_cast<SDWORD>(psDroid->x) >= x1 && static_cast<SDWORD>(psDroid->x) <= x2 && static_cast<SDWORD>(psDroid->y) >=
+      y1 && static_cast<SDWORD>(psDroid->y) <= y2 && psDroid->droidType != DROID_COMMAND && psDroid->droidType !=
+      DROID_TRANSPORTER)
 
       grpJoin(psGroup, psDroid);
+  }
 
   return TRUE;
 }
@@ -78,24 +76,24 @@ BOOL scrGroupAddArea(void)
 BOOL scrGroupAddAreaNoGroup(void)
 {
   DROID_GROUP* psGroup;
-  DROID* psDroid;
   SDWORD x1, y1, x2, y2, player;
 
   if (!stackPopParams(6, ST_GROUP, &psGroup, VAL_INT, &player, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrGroupAddNoGroup: Invalid group pointer"));
-
   if (player < 0 || player >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrGroupAddAreaNoGroup: invalid player"));
+    Fatal("scrGroupAddAreaNoGroup: invalid player");
     return FALSE;
   }
 
-  for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
-    if ((static_cast<SDWORD>(psDroid->x) >= x1) && (static_cast<SDWORD>(psDroid->x) <= x2) && (static_cast<SDWORD>(psDroid->y) >= y1) && (static_cast<
-      SDWORD>(psDroid->y) <= y2) && psDroid->droidType != DROID_COMMAND && psDroid->droidType != DROID_TRANSPORTER && psDroid->psGroup == nullptr)
+  for (DROID* psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
+  {
+    if (static_cast<SDWORD>(psDroid->x) >= x1 && static_cast<SDWORD>(psDroid->x) <= x2 && static_cast<SDWORD>(psDroid->y) >=
+      y1 && static_cast<SDWORD>(psDroid->y) <= y2 && psDroid->droidType != DROID_COMMAND && psDroid->droidType !=
+      DROID_TRANSPORTER && psDroid->psGroup == nullptr)
       grpJoin(psGroup, psDroid);
+  }
 
   return TRUE;
 }
@@ -103,16 +101,13 @@ BOOL scrGroupAddAreaNoGroup(void)
 // Move the droids from one group to another
 BOOL scrGroupAddGroup(void)
 {
-  DROID_GROUP* psTo,* psFrom;
-  DROID* psDroid,* psNext;
+  DROID_GROUP *psTo, *psFrom;
+  DROID* psNext;
 
   if (!stackPopParams(2, ST_GROUP, &psTo, ST_GROUP, &psFrom))
     return FALSE;
 
-  ASSERT((PTRVALID(psTo, sizeof(DROID_GROUP)), "scrGroupAddGroup: Invalid group pointer"));
-  ASSERT((PTRVALID(psFrom, sizeof(DROID_GROUP)), "scrGroupAddGroup: Invalid group pointer"));
-
-  for (psDroid = psFrom->psList; psDroid; psDroid = psNext)
+  for (DROID* psDroid = psFrom->psList; psDroid; psDroid = psNext)
   {
     psNext = psDroid->psGrpNext;
     grpJoin(psTo, psDroid);
@@ -131,8 +126,6 @@ BOOL scrGroupMember(void)
   if (!stackPopParams(2, ST_GROUP, &psGroup, ST_DROID, &psDroid))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrGroupMember: Invalid group pointer"));
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrGroupMember: Invalid droid pointer"));
   if (psDroid == nullptr)
     return FALSE;
 
@@ -151,17 +144,16 @@ BOOL scrGroupMember(void)
 BOOL scrIdleGroup(void)
 {
   DROID_GROUP* psGroup;
-  DROID* psDroid;
   UDWORD count = 0;
 
   if (!stackPopParams(1, ST_GROUP, &psGroup))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrIdleGroup: invalid group pointer"));
-
-  for (psDroid = psGroup->psList; psDroid; psDroid = psDroid->psGrpNext)
+  for (DROID* psDroid = psGroup->psList; psDroid; psDroid = psDroid->psGrpNext)
+  {
     if (psDroid->order == DORDER_NONE || (psDroid->order == DORDER_GUARD && psDroid->psTarget == nullptr))
       count++;
+  }
 
   if (!stackPushResult(VAL_INT, count))
     return FALSE;
@@ -180,8 +172,6 @@ BOOL scrInitIterateGroup(void)
   if (!stackPopParams(1, ST_GROUP, &psGroup))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrInitGroupIterate: invalid group pointer"));
-
   psScrIterateGroup = psGroup;
   psScrIterateGroupDroid = psGroup->psList;
 
@@ -199,7 +189,7 @@ BOOL scrIterateGroup(void)
 
   if (psGroup != psScrIterateGroup)
   {
-    ASSERT((FALSE, "scrIterateGroup: invalid group, InitGroupIterate not called?"));
+    Fatal("scrIterateGroup: invalid group, InitGroupIterate not called?");
     return FALSE;
   }
 
@@ -233,9 +223,7 @@ BOOL scrInitIterateCluster(void)
 // iterate a cluster
 BOOL scrIterateCluster(void)
 {
-  BASE_OBJECT* psObj;
-
-  psObj = clustIterate();
+  BASE_OBJECT* psObj = clustIterate();
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), (SDWORD)psObj))
     return FALSE;
@@ -266,12 +254,10 @@ BOOL scrOrderGroup(void)
   if (!stackPopParams(2, ST_GROUP, &psGroup, VAL_INT, &order))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrOrderGroup: Invalid group pointer"));
-
-  if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB && order !=
-    DORDER_RUN)
+  if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB &&
+    order != DORDER_RUN)
   {
-    ASSERT((FALSE, "scrOrderGroup: Invalid order"));
+    Fatal("scrOrderGroup: Invalid order");
     return FALSE;
   }
 
@@ -290,16 +276,14 @@ BOOL scrOrderGroupLoc(void)
   if (!stackPopParams(4, ST_GROUP, &psGroup, VAL_INT, &order, VAL_INT, &x, VAL_INT, &y))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrOrderGroupLoc: Invalid group pointer"));
-
   if (order != DORDER_MOVE && order != DORDER_SCOUT)
   {
-    ASSERT((FALSE, "scrOrderGroupLoc: Invalid order"));
+    Fatal("scrOrderGroupLoc: Invalid order");
     return FALSE;
   }
   if (x < 0 || x > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || y < 0 || y > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
   {
-    ASSERT((FALSE, "scrOrderGroupLoc: Invalid location"));
+    Fatal("scrOrderGroupLoc: Invalid location");
     return FALSE;
   }
 
@@ -319,18 +303,15 @@ BOOL scrOrderGroupObj(void)
   if (!stackPopParams(3, ST_GROUP, &psGroup, VAL_INT, &order, ST_BASEOBJECT, &psObj))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrOrderGroupObj: Invalid group pointer"));
-  ASSERT((PTRVALID(psObj, sizeof(BASE_OBJECT)), "scrOrderGroupObj: Invalid object pointer"));
-
-  if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order != DORDER_OBSERVE && order !=
-    DORDER_EMBARK && order != DORDER_FIRESUPPORT)
+  if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order !=
+    DORDER_OBSERVE && order != DORDER_EMBARK && order != DORDER_FIRESUPPORT)
   {
-    ASSERT((FALSE, "scrOrderGroupObj: Invalid order"));
+    Fatal("scrOrderGroupObj: Invalid order");
     return FALSE;
   }
 
-  DBP1(("scrOrderGroupObj: group %p (%d) order %d,  obj type %d player %d id %d\n", psGroup, grpNumMembers(psGroup), order, psObj->type, psObj->player
-         , psObj->id));
+  DBP1(("scrOrderGroupObj: group %p (%d) order %d,  obj type %d player %d id %d\n", psGroup, grpNumMembers(psGroup), order, psObj->
+    type, psObj->player , psObj->id));
   orderGroupObj(psGroup, static_cast<DROID_ORDER>(order), psObj);
 
   return TRUE;
@@ -345,14 +326,13 @@ BOOL scrOrderDroid(void)
   if (!stackPopParams(2, ST_DROID, &psDroid, VAL_INT, &order))
     return FALSE;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrOrderUnit: Invalid unit pointer"));
   if (psDroid == nullptr)
     return FALSE;
 
-  if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB && order !=
-    DORDER_RUN)
+  if (order != DORDER_STOP && order != DORDER_RETREAT && order != DORDER_DESTRUCT && order != DORDER_RTR && order != DORDER_RTB &&
+    order != DORDER_RUN)
   {
-    ASSERT((FALSE, "scrOrderUnit: Invalid order"));
+    Fatal("scrOrderUnit: Invalid order");
     return FALSE;
   }
 
@@ -370,18 +350,17 @@ BOOL scrOrderDroidLoc(void)
   if (!stackPopParams(4, ST_DROID, &psDroid, VAL_INT, &order, VAL_INT, &x, VAL_INT, &y))
     return FALSE;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrOrderUnitLoc: Invalid unit pointer"));
   if (psDroid == nullptr)
     return FALSE;
 
   if (order != DORDER_MOVE && order != DORDER_SCOUT)
   {
-    ASSERT((FALSE, "scrOrderUnitLoc: Invalid order"));
+    Fatal("scrOrderUnitLoc: Invalid order");
     return FALSE;
   }
   if (x < 0 || x > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || y < 0 || y > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
   {
-    ASSERT((FALSE, "scrOrderUnitLoc: Invalid location"));
+    Fatal("scrOrderUnitLoc: Invalid location");
     return FALSE;
   }
 
@@ -400,15 +379,13 @@ BOOL scrOrderDroidObj(void)
   if (!stackPopParams(3, ST_DROID, &psDroid, VAL_INT, &order, ST_BASEOBJECT, &psObj))
     return FALSE;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrOrderUnitObj: Invalid unit pointer"));
-  ASSERT((PTRVALID(psObj, sizeof(BASE_OBJECT)), "scrOrderUnitObj: Invalid object pointer"));
   if (psDroid == nullptr || psObj == nullptr)
     return FALSE;
 
-  if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order != DORDER_OBSERVE && order !=
-    DORDER_EMBARK && order != DORDER_FIRESUPPORT)
+  if (order != DORDER_ATTACK && order != DORDER_HELPBUILD && order != DORDER_DEMOLISH && order != DORDER_REPAIR && order !=
+    DORDER_OBSERVE && order != DORDER_EMBARK && order != DORDER_FIRESUPPORT)
   {
-    ASSERT((FALSE, "scrOrderUnitObj: Invalid order"));
+    Fatal("scrOrderUnitObj: Invalid order");
     return FALSE;
   }
 
@@ -422,32 +399,29 @@ BOOL scrOrderDroidStatsLoc(void)
 {
   DROID* psDroid;
   SDWORD order, x, y, statIndex;
-  BASE_STATS* psStats;
 
   if (!stackPopParams(5, ST_DROID, &psDroid, VAL_INT, &order, ST_STRUCTURESTAT, &statIndex, VAL_INT, &x, VAL_INT, &y))
     return FALSE;
 
   if (statIndex < 0 || statIndex >= static_cast<SDWORD>(numStructureStats))
   {
-    ASSERT((FALSE, "scrOrderUnitStatsLoc: invalid structure stat"));
+    Fatal("scrOrderUnitStatsLoc: invalid structure stat");
     return FALSE;
   }
-  psStats = (BASE_STATS*)(asStructureStats + statIndex);
+  auto psStats = (BASE_STATS*)(asStructureStats + statIndex);
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrOrderUnitStatsLoc: Invalid Unit pointer"));
-  ASSERT((PTRVALID(psStats, sizeof(BASE_STATS)), "scrOrderUnitStatsLoc: Invalid object pointer"));
   if (psDroid == nullptr)
     return FALSE;
 
-  if ((x < 0) || (x > static_cast<SDWORD>(mapWidth) * TILE_UNITS) || (y < 0) || (y > static_cast<SDWORD>(mapHeight) * TILE_UNITS))
+  if (x < 0 || x > static_cast<SDWORD>(mapWidth) * TILE_UNITS || y < 0 || y > static_cast<SDWORD>(mapHeight) * TILE_UNITS)
   {
-    ASSERT((FALSE, "scrOrderUnitStatsLoc: Invalid location"));
+    Fatal("scrOrderUnitStatsLoc: Invalid location");
     return FALSE;
   }
 
   if (order != DORDER_BUILD)
   {
-    ASSERT((FALSE, "scrOrderUnitStatsLoc: Invalid order"));
+    Fatal("scrOrderUnitStatsLoc: Invalid order");
     return FALSE;
   }
 
@@ -473,7 +447,6 @@ BOOL scrSetDroidSecondary(void)
   if (!stackPopParams(3, ST_DROID, &psDroid, VAL_INT, &sec, VAL_INT, &state))
     return FALSE;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "scrSetUnitSecondary: invalid unit pointer"));
   if (psDroid == nullptr)
     return FALSE;
 
@@ -491,8 +464,6 @@ BOOL scrSetGroupSecondary(void)
   if (!stackPopParams(3, ST_GROUP, &psGroup, VAL_INT, &sec, VAL_INT, &state))
     return FALSE;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "scrSetGroupSecondary: invalid group pointer"));
-
   grpSetSecondary(psGroup, static_cast<SECONDARY_ORDER>(sec), static_cast<SECONDARY_STATE>(state));
 
   return TRUE;
@@ -501,7 +472,7 @@ BOOL scrSetGroupSecondary(void)
 // add a droid to a commander
 BOOL scrCmdDroidAddDroid(void)
 {
-  DROID* psDroid,* psCommander;
+  DROID *psDroid, *psCommander;
 
   if (!stackPopParams(2, ST_DROID, &psCommander, ST_DROID, &psDroid))
     return FALSE;
@@ -541,10 +512,9 @@ BOOL scrSetStructTarPref(void)
   if (!stackPopParams(1, VAL_INT, &pref))
     return FALSE;
 
-  ASSERT(( (SCR_ST_HQ == pref) || (SCR_ST_FACTORY == pref) || (SCR_ST_POWER_GEN == pref) || (SCR_ST_RESOURCE_EXTRACTOR == pref) || (SCR_ST_WALL ==
-           pref) || (SCR_ST_RESEARCH == pref) || (SCR_ST_REPAIR_FACILITY == pref) || (SCR_ST_COMMAND_CONTROL == pref) || (SCR_ST_CYBORG_FACTORY ==
-           pref) || (SCR_ST_VTOL_FACTORY == pref) || (SCR_ST_REARM_PAD == pref) || (SCR_ST_SENSOR == pref) || (SCR_ST_DEF_GROUND == pref) || (
-           SCR_ST_DEF_AIR == pref) || (SCR_ST_DEF_IDF == pref) || (SCR_ST_DEF_ALL == pref) , "scrSetStructTarPref: unknown target preference"));
+  ASSERT_TEXT(
+    SCR_ST_HQ == pref || SCR_ST_FACTORY == pref || SCR_ST_POWER_GEN == pref || SCR_ST_RESOURCE_EXTRACTOR == pref || SCR_ST_WALL == pref || SCR_ST_RESEARCH == pref || SCR_ST_REPAIR_FACILITY == pref || SCR_ST_COMMAND_CONTROL == pref || SCR_ST_CYBORG_FACTORY == pref || SCR_ST_VTOL_FACTORY == pref || SCR_ST_REARM_PAD == pref || SCR_ST_SENSOR == pref || SCR_ST_DEF_GROUND == pref || SCR_ST_DEF_AIR == pref || SCR_ST_DEF_IDF == pref || SCR_ST_DEF_ALL == pref,
+    "scrSetStructTarPref: unknown target preference");
 
   scrStructPref |= pref;
 
@@ -559,10 +529,9 @@ BOOL scrSetStructTarIgnore(void)
   if (!stackPopParams(1, VAL_INT, &pref))
     return FALSE;
 
-  ASSERT(( (SCR_ST_HQ == pref) || (SCR_ST_FACTORY == pref) || (SCR_ST_POWER_GEN == pref) || (SCR_ST_RESOURCE_EXTRACTOR == pref) || (SCR_ST_WALL ==
-           pref) || (SCR_ST_RESEARCH == pref) || (SCR_ST_REPAIR_FACILITY == pref) || (SCR_ST_COMMAND_CONTROL == pref) || (SCR_ST_CYBORG_FACTORY ==
-           pref) || (SCR_ST_VTOL_FACTORY == pref) || (SCR_ST_REARM_PAD == pref) || (SCR_ST_SENSOR == pref) || (SCR_ST_DEF_GROUND == pref) || (
-           SCR_ST_DEF_AIR == pref) || (SCR_ST_DEF_IDF == pref) || (SCR_ST_DEF_ALL == pref) , "scrSetStructTarIgnore: unknown ignore target"));
+  ASSERT_TEXT(
+    SCR_ST_HQ == pref || SCR_ST_FACTORY == pref || SCR_ST_POWER_GEN == pref || SCR_ST_RESOURCE_EXTRACTOR == pref || SCR_ST_WALL == pref || SCR_ST_RESEARCH == pref || SCR_ST_REPAIR_FACILITY == pref || SCR_ST_COMMAND_CONTROL == pref || SCR_ST_CYBORG_FACTORY == pref || SCR_ST_VTOL_FACTORY == pref || SCR_ST_REARM_PAD == pref || SCR_ST_SENSOR == pref || SCR_ST_DEF_GROUND == pref || SCR_ST_DEF_AIR == pref || SCR_ST_DEF_IDF == pref || SCR_ST_DEF_ALL == pref,
+    "scrSetStructTarIgnore: unknown ignore target");
 
   scrStructIgnore |= pref;
 
@@ -577,13 +546,9 @@ BOOL scrSetDroidTarPref(void)
   if (!stackPopParams(1, VAL_INT, &pref))
     return FALSE;
 
-  ASSERT(( (SCR_DT_COMMAND == pref) || (SCR_DT_SENSOR == pref) || (SCR_DT_CONSTRUCT == pref) || (SCR_DT_REPAIR == pref) || (SCR_DT_WEAP_GROUND == pref
-           ) || (SCR_DT_WEAP_AIR == pref) || (SCR_DT_WEAP_IDF == pref) || (SCR_DT_WEAP_ALL == pref) || (SCR_DT_LIGHT == pref) || (SCR_DT_MEDIUM ==
-             pref)
-           || (SCR_DT_HEAVY == pref) || (SCR_DT_SUPER_HEAVY == pref) || (SCR_DT_TRACK == pref) || (SCR_DT_HTRACK == pref) || (SCR_DT_WHEEL == pref) ||
-           (
-             SCR_DT_LEGS == pref) || (SCR_DT_GROUND == pref) || (SCR_DT_VTOL == pref) || (SCR_DT_HOVER == pref) ,
-           "scrSetUnitTarPref: unknown target preference"));
+  ASSERT_TEXT(
+    SCR_DT_COMMAND == pref || SCR_DT_SENSOR == pref || SCR_DT_CONSTRUCT == pref || SCR_DT_REPAIR == pref || SCR_DT_WEAP_GROUND == pref || SCR_DT_WEAP_AIR == pref || SCR_DT_WEAP_IDF == pref || SCR_DT_WEAP_ALL == pref || SCR_DT_LIGHT == pref || SCR_DT_MEDIUM == pref || SCR_DT_HEAVY == pref || SCR_DT_SUPER_HEAVY == pref || SCR_DT_TRACK ==
+      pref || SCR_DT_HTRACK == pref || SCR_DT_WHEEL == pref || SCR_DT_LEGS == pref || SCR_DT_GROUND == pref || SCR_DT_VTOL == pref || SCR_DT_HOVER == pref, "scrSetUnitTarPref: unknown target preference");
 
   scrDroidPref |= pref;
 
@@ -598,13 +563,9 @@ BOOL scrSetDroidTarIgnore(void)
   if (!stackPopParams(1, VAL_INT, &pref))
     return FALSE;
 
-  ASSERT(( (SCR_DT_COMMAND == pref) || (SCR_DT_SENSOR == pref) || (SCR_DT_CONSTRUCT == pref) || (SCR_DT_REPAIR == pref) || (SCR_DT_WEAP_GROUND == pref
-           ) || (SCR_DT_WEAP_AIR == pref) || (SCR_DT_WEAP_IDF == pref) || (SCR_DT_WEAP_ALL == pref) || (SCR_DT_LIGHT == pref) || (SCR_DT_MEDIUM ==
-             pref)
-           || (SCR_DT_HEAVY == pref) || (SCR_DT_SUPER_HEAVY == pref) || (SCR_DT_TRACK == pref) || (SCR_DT_HTRACK == pref) || (SCR_DT_WHEEL == pref) ||
-           (
-             SCR_DT_LEGS == pref) || (SCR_DT_GROUND == pref) || (SCR_DT_VTOL == pref) || (SCR_DT_HOVER == pref) ,
-           "scrSetUnitTarIgnore: unknown ignore target"));
+  ASSERT_TEXT(
+    SCR_DT_COMMAND == pref || SCR_DT_SENSOR == pref || SCR_DT_CONSTRUCT == pref || SCR_DT_REPAIR == pref || SCR_DT_WEAP_GROUND == pref || SCR_DT_WEAP_AIR == pref || SCR_DT_WEAP_IDF == pref || SCR_DT_WEAP_ALL == pref || SCR_DT_LIGHT == pref || SCR_DT_MEDIUM == pref || SCR_DT_HEAVY == pref || SCR_DT_SUPER_HEAVY == pref || SCR_DT_TRACK ==
+      pref || SCR_DT_HTRACK == pref || SCR_DT_WHEEL == pref || SCR_DT_LEGS == pref || SCR_DT_GROUND == pref || SCR_DT_VTOL == pref || SCR_DT_HOVER == pref, "scrSetUnitTarIgnore: unknown ignore target");
 
   scrDroidIgnore |= pref;
 
@@ -615,10 +576,8 @@ BOOL scrSetDroidTarIgnore(void)
 UDWORD scrStructTargetMask(STRUCTURE* psStruct)
 {
   UDWORD mask = 0;
-  STRUCTURE_STATS* psStats;
-  WEAPON_STATS* psWStats;
 
-  psStats = psStruct->pStructureType;
+  STRUCTURE_STATS* psStats = psStruct->pStructureType;
   switch (psStats->type)
   {
     case REF_HQ:
@@ -643,7 +602,7 @@ UDWORD scrStructTargetMask(STRUCTURE* psStruct)
       else if (psStats->psWeapStat != nullptr)
       {
         //psWStats = psStats->asWeapList[0];
-        psWStats = psStats->psWeapStat;
+        WEAPON_STATS* psWStats = psStats->psWeapStat;
         if (!proj_Direct(psWStats))
           mask = SCR_ST_DEF_IDF;
         else if (psWStats->surfaceToAir & SHOOT_IN_AIR)
@@ -682,9 +641,8 @@ UDWORD scrStructTargetMask(STRUCTURE* psStruct)
     case REF_LAB:
     case REF_BRIDGE:
     case REF_DEMOLISH:
-    case REF_BLASTDOOR: default: ASSERT((FALSE, "scrStructTargetMask: unknown or invalid target structure type"));
-      mask = 0;
-      break;
+    case REF_BLASTDOOR: default:
+      Fatal("scrStructTargetMask: unknown or invalid target structure type");
   }
 
   return mask;
@@ -694,16 +652,14 @@ UDWORD scrStructTargetMask(STRUCTURE* psStruct)
 void scrStructTargetPriority(STRUCTURE** ppsTarget, STRUCTURE* psCurr)
 {
   // skip walls unless they are explicitly asked for
-  if ((scrStructPref & SCR_ST_WALL) || ((psCurr->pStructureType->type != REF_WALL) && (psCurr->pStructureType->type != REF_WALLCORNER)))
+  if (scrStructPref & SCR_ST_WALL || (psCurr->pStructureType->type != REF_WALL && psCurr->pStructureType->type !=
+    REF_WALLCORNER))
     *ppsTarget = psCurr;
 }
 
 UDWORD scrDroidTargetMask(DROID* psDroid)
 {
   UDWORD mask = 0;
-  WEAPON_STATS* psWStats;
-  BODY_STATS* psBStats;
-  PROPULSION_STATS* psPStats;
 
   // get the turret type
   switch (psDroid->droidType)
@@ -715,7 +671,7 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
       //if (psDroid->numWeaps > 0)
       if (psDroid->asWeaps[0].nStat > 0)
       {
-        psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+        WEAPON_STATS* psWStats = asWeaponStats + psDroid->asWeaps[0].nStat;
         if (!proj_Direct(psWStats))
           mask |= SCR_DT_WEAP_IDF;
         else if (psWStats->surfaceToAir & SHOOT_IN_AIR)
@@ -744,12 +700,13 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
     case DROID_TRANSPORTER:
       break;
     case DROID_DEFAULT:
-    case DROID_ANY: default: ASSERT((FALSE, "scrUnitTargetMask: unknown or invalid target unit type"));
+    case DROID_ANY: default:
+      Fatal("scrUnitTargetMask: unknown or invalid target unit type");
       break;
   }
 
   // get the body type
-  psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
+  BODY_STATS* psBStats = asBodyStats + psDroid->asBits[COMP_BODY].nStat;
   switch (psBStats->size)
   {
     case SIZE_LIGHT:
@@ -764,12 +721,13 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
     case SIZE_SUPER_HEAVY:
       mask |= SCR_DT_SUPER_HEAVY;
       break;
-    default: ASSERT((FALSE, "scrUnitTargetMask: unknown or invalid target body size"));
+    default:
+      Fatal("scrUnitTargetMask: unknown or invalid target body size");
       break;
   }
 
   // get the propulsion type
-  psPStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
+  PROPULSION_STATS* psPStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
   switch (psPStats->propulsionType)
   {
     case WHEELED:
@@ -792,7 +750,8 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
       mask |= SCR_DT_HTRACK;
       break;
     case PROPELLOR:
-    case SKI: default: ASSERT((FALSE, "scrUnitTargetMask: unknown or invalid target unit propulsion type"));
+    case SKI: default:
+      Fatal("scrUnitTargetMask: unknown or invalid target unit propulsion type");
       break;
   }
 
@@ -803,9 +762,9 @@ UDWORD scrDroidTargetMask(DROID* psDroid)
 void scrDroidTargetPriority(DROID** ppsTarget, DROID* psCurr)
 {
   // priority to things with weapons
-  if (((*ppsTarget) == nullptr) ||
+  if (*ppsTarget == nullptr ||
     //((*ppsTarget)->numWeaps == 0) )
-    ((*ppsTarget)->asWeaps[0].nStat == 0))
+    (*ppsTarget)->asWeaps[0].nStat == 0)
     *ppsTarget = psCurr;
 }
 
@@ -823,19 +782,19 @@ using TARGET_MASK = UDWORD(*)(BASE_OBJECT*);
 using TARGET_PREF = void(*)(BASE_OBJECT**, BASE_OBJECT*);
 
 // generic find a target in an area given preference data
-BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType, SDWORD cluster, SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
+BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType, SDWORD cluster, SDWORD x1, SDWORD y1, SDWORD x2,
+                             SDWORD y2)
 {
-  BASE_OBJECT* psTarget,* psCurr;
+  BASE_OBJECT *psTarget, *psCurr;
   SDWORD temp;
   BOOL bVisCheck;
-  UDWORD tarMask;
   TARGET_MASK getTargetMask;
   TARGET_PREF targetPriority;
   UDWORD prefer, ignore;
 
   if (tarPlayer < 0 || tarPlayer >= MAX_PLAYERS)
   {
-    ASSERT((FALSE, "scrTargetInArea: invalid target player number"));
+    Fatal("scrTargetInArea: invalid target player number");
     return nullptr;
   }
 
@@ -876,16 +835,19 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
       ignore = scrDroidIgnore;
       psCurr = (BASE_OBJECT*)apsDroidLists[tarPlayer];
       break;
-    default: ASSERT((FALSE, "scrTargetInArea: invalid target type"));
+    default:
+      Fatal("scrTargetInArea: invalid target type");
       return nullptr;
   }
 
   psTarget = nullptr;
   for (; psCurr; psCurr = psCurr->psNext)
-    if ((!bVisCheck || psCurr->visible[visPlayer]) && (cluster == 0 || psCurr->cluster == cluster) && (static_cast<SDWORD>(psCurr->x) >= x1) && (
-      static_cast<SDWORD>(psCurr->x) <= x2) && (static_cast<SDWORD>(psCurr->y) >= y1) && (static_cast<SDWORD>(psCurr->y) <= y2))
+  {
+    if ((!bVisCheck || psCurr->visible[visPlayer]) && (cluster == 0 || psCurr->cluster == cluster) && static_cast<SDWORD>(psCurr->
+      x) >= x1 && static_cast<SDWORD>(psCurr->x) <= x2 && static_cast<SDWORD>(psCurr->y) >= y1 && static_cast<SDWORD>(psCurr->
+      y) <= y2)
     {
-      tarMask = getTargetMask(psCurr);
+      UDWORD tarMask = getTargetMask(psCurr);
       if (tarMask & ignore)
         // skip any that match ignore
         continue;
@@ -898,6 +860,7 @@ BASE_OBJECT* scrTargetInArea(SDWORD tarPlayer, SDWORD visPlayer, SDWORD tarType,
       // see if the current target has priority over the previous one
       targetPriority(&psTarget, psCurr);
     }
+  }
 
   return psTarget;
 }
@@ -907,12 +870,11 @@ BOOL scrStructTargetInArea(void)
 {
   SDWORD x1, y1, x2, y2;
   SDWORD tarPlayer, visPlayer;
-  STRUCTURE* psTarget;
 
   if (!stackPopParams(6, VAL_INT, &tarPlayer, VAL_INT, &visPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, x1, y1, x2, y2);
+  auto psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, x1, y1, x2, y2);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psTarget))
     return FALSE;
@@ -924,13 +886,12 @@ BOOL scrStructTargetInArea(void)
 BOOL scrStructTargetOnMap(void)
 {
   SDWORD tarPlayer, visPlayer;
-  STRUCTURE* psTarget;
 
   if (!stackPopParams(2, VAL_INT, &tarPlayer, VAL_INT, &visPlayer))
     return FALSE;
 
-  psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS,
-                                         scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
+  auto psTarget = (STRUCTURE*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_STRUCT, 0, scrollMinX * TILE_UNITS,
+                                              scrollMinY * TILE_UNITS, scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_STRUCTURE), (UDWORD)psTarget))
     return FALSE;
@@ -943,12 +904,11 @@ BOOL scrDroidTargetInArea(void)
 {
   SDWORD x1, y1, x2, y2;
   SDWORD tarPlayer, visPlayer;
-  DROID* psTarget;
 
   if (!stackPopParams(6, VAL_INT, &tarPlayer, VAL_INT, &visPlayer, VAL_INT, &x1, VAL_INT, &y1, VAL_INT, &x2, VAL_INT, &y2))
     return FALSE;
 
-  psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, x1, y1, x2, y2);
+  auto psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, x1, y1, x2, y2);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (UDWORD)psTarget))
     return FALSE;
@@ -960,13 +920,12 @@ BOOL scrDroidTargetInArea(void)
 BOOL scrDroidTargetOnMap(void)
 {
   SDWORD tarPlayer, visPlayer;
-  DROID* psTarget;
 
   if (!stackPopParams(2, VAL_INT, &tarPlayer, VAL_INT, &visPlayer))
     return FALSE;
 
-  psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS,
-                                     scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
+  auto psTarget = (DROID*)scrTargetInArea(tarPlayer, visPlayer, SCR_TAR_DROID, 0, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS,
+                                          scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_DROID), (UDWORD)psTarget))
     return FALSE;
@@ -977,24 +936,23 @@ BOOL scrDroidTargetOnMap(void)
 // get a target from a cluster using the preferences
 BOOL scrTargetInCluster(void)
 {
-  SDWORD tarPlayer, tarType, visPlayer, clusterID, cluster;
-  BASE_OBJECT* psTarget;
+  SDWORD visPlayer, clusterID;
 
   if (!stackPopParams(2, VAL_INT, &clusterID, VAL_INT, &visPlayer))
     return FALSE;
 
   if (clusterID < 0 || clusterID >= CLUSTER_MAX)
   {
-    ASSERT((FALSE, "scrTargetInCluster: invalid clusterID"));
+    Fatal("scrTargetInCluster: invalid clusterID");
     return FALSE;
   }
 
-  cluster = aClusterMap[clusterID];
-  tarPlayer = aClusterInfo[cluster] & CLUSTER_PLAYER_MASK;
-  tarType = (aClusterInfo[cluster] & CLUSTER_DROID) ? SCR_TAR_DROID : SCR_TAR_STRUCT;
+  SDWORD cluster = aClusterMap[clusterID];
+  SDWORD tarPlayer = aClusterInfo[cluster] & CLUSTER_PLAYER_MASK;
+  SDWORD tarType = aClusterInfo[cluster] & CLUSTER_DROID ? SCR_TAR_DROID : SCR_TAR_STRUCT;
 
-  psTarget = scrTargetInArea(tarPlayer, visPlayer, tarType, cluster, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS, scrollMaxX * TILE_UNITS,
-                             scrollMaxY * TILE_UNITS);
+  BASE_OBJECT* psTarget = scrTargetInArea(tarPlayer, visPlayer, tarType, cluster, scrollMinX * TILE_UNITS, scrollMinY * TILE_UNITS,
+                                          scrollMaxX * TILE_UNITS, scrollMaxY * TILE_UNITS);
 
   if (!stackPushResult(static_cast<INTERP_TYPE>(ST_BASEOBJECT), (UDWORD)psTarget))
     return FALSE;
@@ -1010,16 +968,13 @@ BOOL scrTargetInCluster(void)
 
 BOOL scrSkCanBuildTemplate(void)
 {
-  STRUCTURE* psStructure;
-  DROID_TEMPLATE* psTempl;
-
   SDWORD player, structure, templ;
 
   if (!stackPopParams(3, VAL_INT, &player, ST_STRUCTURE, &structure, ST_TEMPLATE, &templ))
     return FALSE;
 
-  psTempl = (DROID_TEMPLATE*)templ;
-  psStructure = (STRUCTURE*)structure;
+  auto psTempl = (DROID_TEMPLATE*)templ;
+  auto psStructure = (STRUCTURE*)structure;
 
   // is factory big enough?
   if (!validTemplateForFactory(psTempl, psStructure))
@@ -1076,7 +1031,8 @@ BOOL scrSkCanBuildTemplate(void)
     return FALSE;
   return TRUE;
 
-failTempl: if (!stackPushResult(VAL_BOOL, FALSE))		// no
+failTempl:
+  if (!stackPushResult(VAL_BOOL, FALSE))		// no
     return FALSE;
   return TRUE;
 }
@@ -1093,8 +1049,9 @@ BOOL scrSkLocateEnemy(void)
     return FALSE;
 
   // find where the player has some structures..	// factories or hq.
-  for (psStruct = apsStructLists[player]; psStruct && !(psStruct->pStructureType->type == REF_HQ || psStruct->pStructureType->type == REF_FACTORY ||
-         psStruct->pStructureType->type == REF_CYBORG_FACTORY || psStruct->pStructureType->type == REF_VTOL_FACTORY); psStruct = psStruct->psNext);
+  for (psStruct = apsStructLists[player]; psStruct && !(psStruct->pStructureType->type == REF_HQ || psStruct->pStructureType->type
+         == REF_FACTORY || psStruct->pStructureType->type == REF_CYBORG_FACTORY || psStruct->pStructureType->type ==
+         REF_VTOL_FACTORY); psStruct = psStruct->psNext);
 
   // set the x and y accordingly..
   if (psStruct)
@@ -1114,17 +1071,17 @@ BOOL scrSkLocateEnemy(void)
 
 BOOL skTopicAvail(UWORD inc, UDWORD player)
 {
-  UDWORD incPR, incS;
   PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player];
-  BOOL bPRFound, bStructFound;
 
   //if the topic is possible and has not already been researched - add to list
-  if ((IsResearchPossible(&pPlayerRes[inc])))
-    if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+  if (IsResearchPossible(&pPlayerRes[inc]))
+  {
+    if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
       return TRUE;
+  }
 
   // make sure that the research is not completed  or started by another researchfac 
-  if ((IsResearchCompleted(&pPlayerRes[inc]) == FALSE) && (IsResearchStarted(&pPlayerRes[inc]) == FALSE))
+  if (IsResearchCompleted(&pPlayerRes[inc]) == FALSE && IsResearchStarted(&pPlayerRes[inc]) == FALSE)
   {
     // Research is not completed  ... also  it has not been started by another researchfac
 
@@ -1133,21 +1090,24 @@ BOOL skTopicAvail(UWORD inc, UDWORD player)
       return FALSE;
 
     //check for pre-requisites
-    bPRFound = TRUE;
-    for (incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
-      if (IsResearchCompleted(&(pPlayerRes[asResearch[inc].pPRList[incPR]])) == 0)
+    BOOL bPRFound = TRUE;
+    for (UDWORD incPR = 0; incPR < asResearch[inc].numPRRequired; incPR++)
+    {
+      if (IsResearchCompleted(&pPlayerRes[asResearch[inc].pPRList[incPR]]) == 0)
       {
         //if haven't pre-requisite - quit checking rest
         bPRFound = FALSE;
         break;
       }
+    }
     if (!bPRFound)
       //if haven't pre-requisites, skip the rest of the checks
       return FALSE;
 
     //check for structure effects
-    bStructFound = TRUE;
-    for (incS = 0; incS < asResearch[inc].numStructures; incS++)
+    BOOL bStructFound = TRUE;
+    for (UDWORD incS = 0; incS < asResearch[inc].numStructures; incS++)
+    {
       //if (!checkStructureStatus(asStructureStats + asResearch[inc].
       //	pStructList[incS], playerID, SS_BUILT))
       if (!checkSpecificStructExists(asResearch[inc].pStructList[incS], player))
@@ -1156,6 +1116,7 @@ BOOL skTopicAvail(UWORD inc, UDWORD player)
         bStructFound = FALSE;
         break;
       }
+    }
     if (!bStructFound)
       //if haven't all structs built, skip to next topic
       return FALSE;
@@ -1172,16 +1133,12 @@ BOOL scrSkDoResearch(void)
   UWORD i;
 
   STRING sTemp[128];
-  STRUCTURE* psBuilding;
-  RESEARCH_FACILITY* psResFacilty;
-  PLAYER_RESEARCH* pPlayerRes;
-  RESEARCH* pResearch;
 
   if (!stackPopParams(3, ST_STRUCTURE, &structure, VAL_INT, &player, VAL_INT, &bias))
     return FALSE;
 
-  psBuilding = (STRUCTURE*)structure;
-  psResFacilty = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
+  auto psBuilding = (STRUCTURE*)structure;
+  auto psResFacilty = (RESEARCH_FACILITY*)psBuilding->pFunctionality;
 
   if (psResFacilty->psSubject != nullptr)
     // not finshed yet..
@@ -1189,13 +1146,15 @@ BOOL scrSkDoResearch(void)
 
   // choose a topic to complete.
   for (i = 0; i < numResearch; i++)
+  {
     if (skTopicAvail(i, player))
       break;
+  }
 
   if (i != numResearch)
   {
-    pResearch = (asResearch + i);
-    pPlayerRes = asPlayerResList[player] + i;
+    RESEARCH* pResearch = asResearch + i;
+    PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player] + i;
     psResFacilty->psSubject = (BASE_STATS*)pResearch;		  //set the subject up
 
     if (IsResearchCancelled(pPlayerRes))
@@ -1251,16 +1210,20 @@ BOOL scrSkVtolEnableCheck(void)
     return FALSE;
 
   // vtol factory
-  for (i = 0; (i < numStructureStats) && (asStructureStats[i].type != REF_VTOL_FACTORY); i++);
-  if ((i < numStructureStats) && (apStructTypeLists[player][i] == AVAILABLE))
+  for (i = 0; i < numStructureStats && asStructureStats[i].type != REF_VTOL_FACTORY; i++);
+  if (i < numStructureStats && apStructTypeLists[player][i] == AVAILABLE)
+  {
     // vtol propulsion
-    for (i = 0; (i < numPropulsionStats); i++)
-      if ((asPropulsionStats[i].propulsionType == LIFT) && apCompLists[player][COMP_PROPULSION][i] == AVAILABLE)
+    for (i = 0; i < numPropulsionStats; i++)
+    {
+      if (asPropulsionStats[i].propulsionType == LIFT && apCompLists[player][COMP_PROPULSION][i] == AVAILABLE)
       {
         if (!stackPushResult(VAL_BOOL, TRUE))		// success!
           return FALSE;
         return TRUE;
       }
+    }
+  }
 
   if (!stackPushResult(VAL_BOOL, FALSE))		// success!
     return FALSE;
@@ -1271,11 +1234,10 @@ BOOL scrSkVtolEnableCheck(void)
 BOOL scrSkGetFactoryCapacity(void)
 {
   SDWORD count = 0, structure;
-  STRUCTURE* psStructure;
 
   if (!stackPopParams(1, ST_STRUCTURE, &structure))
     return FALSE;
-  psStructure = (STRUCTURE*)structure;
+  auto psStructure = (STRUCTURE*)structure;
 
   if (psStructure && StructIsFactory(psStructure))
     count = ((FACTORY*)psStructure->pFunctionality)->capacity;
@@ -1288,27 +1250,25 @@ BOOL scrSkGetFactoryCapacity(void)
 // ********************************************************************************************
 BOOL scrSkDifficultyModifier(void)
 {
-  SDWORD amount, player;
-  RESEARCH_FACILITY* psResFacility;
-  STRUCTURE* psStr;
-  PLAYER_RESEARCH* pPlayerRes;
+  SDWORD player;
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
 
   // power modifier
-  amount = game.skDiff[player] * 40;		//(0-20)*25			
+  SDWORD amount = game.skDiff[player] * 40;		//(0-20)*25			
   if (amount > 0)
     addPower(player, amount);
   else
-    usePower(player, (0 - amount));
+    usePower(player, 0 - amount);
 
   //research modifier.??
-  for (psStr = apsStructLists[player]; psStr; psStr = psStr->psNext)
+  for (STRUCTURE* psStr = apsStructLists[player]; psStr; psStr = psStr->psNext)
+  {
     //		subtract 0 - 60% off the time to research.
     if (psStr->pStructureType->type == REF_RESEARCH)
     {
-      psResFacility = (RESEARCH_FACILITY*)psStr->pFunctionality;
+      auto psResFacility = (RESEARCH_FACILITY*)psStr->pFunctionality;
 
       /*if(psResFacility->timeToResearch )
 			{
@@ -1319,10 +1279,11 @@ BOOL scrSkDifficultyModifier(void)
       //add 0-60% to the amount required to research
       if (psResFacility->psSubject)
       {
-        pPlayerRes = asPlayerResList[player] + (((RESEARCH*)psResFacility->psSubject)->ref - REF_RESEARCH_START);
-        pPlayerRes->currentPoints += ((((RESEARCH*)psResFacility->psSubject)->researchPoints * 3 * game.skDiff[player]) / 100);
+        PLAYER_RESEARCH* pPlayerRes = asPlayerResList[player] + (((RESEARCH*)psResFacility->psSubject)->ref - REF_RESEARCH_START);
+        pPlayerRes->currentPoints += ((RESEARCH*)psResFacility->psSubject)->researchPoints * 3 * game.skDiff[player] / 100;
       }
     }
+  }
 
   //free stuff??
 
@@ -1334,26 +1295,22 @@ BOOL scrSkDifficultyModifier(void)
 
 BOOL scrSkDefenseLocation(void)
 {
-  SDWORD* pX,* pY, statIndex, statIndex2;
+  SDWORD *pX, *pY, statIndex, statIndex2;
   UDWORD x, y, gX, gY, dist, player, nearestSoFar, count;
-  GATEWAY* psGate,* psChosenGate;
+  GATEWAY* psChosenGate;
   DROID* psDroid;
-  BASE_STATS* psStats,* psWStats;
   UDWORD x1, x2, x3, x4, y1, y2, y3, y4;
   BOOL noWater;
 
-  if (!stackPopParams(6, VAL_REF | VAL_INT, &pX, VAL_REF | VAL_INT, &pY, ST_STRUCTURESTAT, &statIndex, ST_STRUCTURESTAT, &statIndex2, ST_DROID,
-                      &psDroid, VAL_INT, &player))
+  if (!stackPopParams(6, VAL_REF | VAL_INT, &pX, VAL_REF | VAL_INT, &pY, ST_STRUCTURESTAT, &statIndex, ST_STRUCTURESTAT,
+                      &statIndex2, ST_DROID, &psDroid, VAL_INT, &player))
     return FALSE;
 
   if (player >= MAX_PLAYERS)
-  {
-    ASSERT((FALSE, "scrSkDefenseLocation:player number is too high"));
-    return FALSE;
-  }
+    Fatal("scrSkDefenseLocation:player number is too high");
 
-  psStats = (BASE_STATS*)(asStructureStats + statIndex);
-  psWStats = (BASE_STATS*)(asStructureStats + statIndex2);
+  auto psStats = (BASE_STATS*)(asStructureStats + statIndex);
+  auto psWStats = (BASE_STATS*)(asStructureStats + statIndex2);
 
   // check for wacky coords.
   if (*pX < 0 || *pX > static_cast<SDWORD>(mapWidth << TILE_SHIFT) || *pY < 0 || *pY > static_cast<SDWORD>(mapHeight << TILE_SHIFT))
@@ -1365,7 +1322,7 @@ BOOL scrSkDefenseLocation(void)
   // go down the gateways, find the nearest gateway with >1 empty tiles
   nearestSoFar = UDWORD_MAX;
   psChosenGate = nullptr;
-  for (psGate = psGateways; psGate; psGate = psGate->psNext)
+  for (GATEWAY* psGate = psGateways; psGate; psGate = psGate->psNext)
   {
     count = 0;
     noWater = TRUE;
@@ -1375,7 +1332,7 @@ BOOL scrSkDefenseLocation(void)
       gX = psGate->x1;
       for (gY = psGate->y1; gY <= psGate->y2; gY++)
       {
-        if (! TILE_OCCUPIED(mapTile(gX,gY)))
+        if (!TILE_OCCUPIED(mapTile(gX,gY)))
           count++;
         if (TERRAIN_TYPE(mapTile(gX,gY)) == TER_WATER)
           noWater = FALSE;
@@ -1386,7 +1343,7 @@ BOOL scrSkDefenseLocation(void)
       gY = psGate->y1;
       for (gX = psGate->x1; gX <= psGate->x2; gX++)
       {
-        if (! TILE_OCCUPIED(mapTile(gX,gY)))
+        if (!TILE_OCCUPIED(mapTile(gX,gY)))
           count++;
         if (TERRAIN_TYPE(mapTile(gX,gY)) == TER_WATER)
           noWater = FALSE;
@@ -1417,28 +1374,32 @@ BOOL scrSkDefenseLocation(void)
   {// vert
     gX = psChosenGate->x1;
     for (gY = psChosenGate->y1; gY <= psChosenGate->y2; gY++)
-      if (! TILE_OCCUPIED(mapTile(gX,gY)))
+    {
+      if (!TILE_OCCUPIED(mapTile(gX,gY)))
       {
         y = gY;
         x = gX;
         break;
       }
+    }
   }
   else
   {// horiz
     gY = psChosenGate->y1;
     for (gX = psChosenGate->x1; gX <= psChosenGate->x2; gX++)
-      if (! TILE_OCCUPIED(mapTile(gX,gY)))
+    {
+      if (!TILE_OCCUPIED(mapTile(gX,gY)))
       {
         y = gY;
         x = gX;
         break;
       }
+    }
   }
 
   // back to world coords and store result.
-  *pX = (x << TILE_SHIFT) + (TILE_UNITS / 2);		// return centre of tile.
-  *pY = (y << TILE_SHIFT) + (TILE_UNITS / 2);
+  *pX = (x << TILE_SHIFT) + TILE_UNITS / 2;		// return centre of tile.
+  *pY = (y << TILE_SHIFT) + TILE_UNITS / 2;
 
   if (!stackPushResult(VAL_BOOL,TRUE))		// success
     return FALSE;
@@ -1449,25 +1410,25 @@ BOOL scrSkDefenseLocation(void)
   x = (psChosenGate->x1 + psChosenGate->x2) / 2;
   y = (psChosenGate->y1 + psChosenGate->y2) / 2;
 
-  x1 = (psChosenGate->x1 << TILE_SHIFT) + (TILE_UNITS / 2);
-  y1 = (psChosenGate->y1 << TILE_SHIFT) + (TILE_UNITS / 2);
+  x1 = (psChosenGate->x1 << TILE_SHIFT) + TILE_UNITS / 2;
+  y1 = (psChosenGate->y1 << TILE_SHIFT) + TILE_UNITS / 2;
 
   if (psChosenGate->x1 == psChosenGate->x2)
   {
     x2 = x1;
-    y2 = ((y - 1) << TILE_SHIFT) + (TILE_UNITS / 2);
+    y2 = ((y - 1) << TILE_SHIFT) + TILE_UNITS / 2;
     x3 = x1;
-    y3 = ((y + 1) << TILE_SHIFT) + (TILE_UNITS / 2);
+    y3 = ((y + 1) << TILE_SHIFT) + TILE_UNITS / 2;
   }
   else
   {
-    x2 = ((x - 1) << TILE_SHIFT) + (TILE_UNITS / 2);
+    x2 = ((x - 1) << TILE_SHIFT) + TILE_UNITS / 2;
     y2 = y1;
-    x3 = ((x + 1) << TILE_SHIFT) + (TILE_UNITS / 2);
+    x3 = ((x + 1) << TILE_SHIFT) + TILE_UNITS / 2;
     y3 = y1;
   }
-  x4 = (psChosenGate->x2 << TILE_SHIFT) + (TILE_UNITS / 2);
-  y4 = (psChosenGate->y2 << TILE_SHIFT) + (TILE_UNITS / 2);
+  x4 = (psChosenGate->x2 << TILE_SHIFT) + TILE_UNITS / 2;
+  y4 = (psChosenGate->y2 << TILE_SHIFT) + TILE_UNITS / 2;
 
   // first section.
   if (x1 == x2 && y1 == y2)
@@ -1483,7 +1444,8 @@ BOOL scrSkDefenseLocation(void)
 
   return TRUE;
 
-failed: if (!stackPushResult(VAL_BOOL,FALSE))		// failed!
+failed:
+  if (!stackPushResult(VAL_BOOL,FALSE))		// failed!
     return FALSE;
   return TRUE;
 }

@@ -23,16 +23,10 @@ extern struct iIMDShape* pProximityMsgIMD;
 /* The list of proximity displays allocated */
 extern PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 
-//allocates the viewdata heap
-extern BOOL initViewData(void);
-
 /* Initialise the message heaps */
 extern BOOL initMessage(void);
 /* Release the message heaps */
 extern BOOL messageShutdown(void);
-
-//destroys the viewdata heap
-extern void viewDataHeapShutDown(void);
 
 /*Add a messgae to the list */
 extern MESSAGE* addMessage(UDWORD msgType, BOOL proxPos, UDWORD player);

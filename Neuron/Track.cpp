@@ -28,7 +28,6 @@ static AUDIO_CALLBACK g_pStopTrackCallback = nullptr;
 BOOL sound_CheckDevice(void)
 {
   WAVEOUTCAPS waveCaps;
-  MMRESULT mmRes;
 
   /* check wave out device(s) present */
   if (waveOutGetNumDevs() == 0)
@@ -38,7 +37,7 @@ BOOL sound_CheckDevice(void)
   }
 
   /* default to using first device: check volume control caps */
-  mmRes = waveOutGetDevCaps(0, &waveCaps, sizeof(WAVEOUTCAPS));
+  MMRESULT mmRes = waveOutGetDevCaps(0, &waveCaps, sizeof(WAVEOUTCAPS));
   if (mmRes != MMSYSERR_NOERROR)
   {
     DBPRINTF(("sound_CheckDevice: error in waveOutGetDevCaps\n"));
@@ -57,8 +56,6 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 #if USE_COMPRESSED_SPEECH
 	LPVOID	lpMsgBuf;
 #endif
-
-  SDWORD i;
 
   hWnd;
   g_iMaxSameSamples = iMaxSameSamples;
@@ -93,7 +90,7 @@ BOOL sound_Init(HWND hWnd, SDWORD iMaxSameSamples)
 
   /* init audio array */
   g_apTrack = static_cast<TRACK**>(MALLOC(sizeof(TRACK *) * MAX_TRACKS));
-  for (i = 0; i < MAX_TRACKS; i++)
+  for (SDWORD i = 0; i < MAX_TRACKS; i++)
     g_apTrack[i] = nullptr;
 
   /* set system active flag for callbacks */
@@ -123,7 +120,7 @@ BOOL sound_GetSystemActive(void) { return g_bSystemActive; }
 
 BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, SDWORD iPriority, SDWORD iAudibleRadius, SDWORD VagID)
 {
-  ASSERT((iPriority>=LOW_PRIORITY && iPriority<=HIGH_PRIORITY, "sound_CreateTrack: priority %i out of bounds\n", iPriority));
+  ASSERT_TEXT(iPriority>=LOW_PRIORITY && iPriority<=HIGH_PRIORITY, "sound_CreateTrack: priority %i out of bounds\n", iPriority);
 
   /* add to sound array */
   if (iTrack < MAX_TRACKS)
@@ -131,7 +128,6 @@ BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, 
     if (g_apTrack[iTrack] != nullptr)
     {
       DBERROR(("sound_SetTrackVals: track %i already set\n", iTrack ));
-      return FALSE;
     }
 
     /* set track members */
@@ -141,12 +137,6 @@ BOOL sound_SetTrackVals(TRACK* psTrack, BOOL bLoop, SDWORD iTrack, SDWORD iVol, 
     psTrack->iAudibleRadius = iAudibleRadius;
     psTrack->iTimeLastFinished = 0;
     psTrack->iNumPlaying = 0;
-
-#ifdef WIN32
-    VagID;
-#else
-		psTrack->VAGid=VagID;	// set the vag id for the playstation
-#endif
 
     /* set global */
     g_apTrack[iTrack] = psTrack;
@@ -180,10 +170,9 @@ BOOL sound_AddTrack(TRACK* pTrack)
 void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
 {
 #ifdef WIN32
-  TRACK* pTrack;
 
   /* allocate track */
-  pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
+  TRACK* pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
 
   if (pTrack == nullptr)
   {
@@ -216,11 +205,8 @@ void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
 
 BOOL sound_LoadTrackFromFile(char szFileName[])
 {
-#ifdef WIN32
-  TRACK* pTrack;
-
   /* allocate track */
-  pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
+  TRACK* pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
 
   if (pTrack != nullptr)
   {
@@ -241,19 +227,14 @@ BOOL sound_LoadTrackFromFile(char szFileName[])
   }
 
   return FALSE;
-#else
-	printf("sound_LoadTrackFromFile() called\n");
-#endif
 }
 
 BOOL sound_ReleaseTrack(const TRACK* psTrack)
 {
-  SDWORD iTrack;
-
   if (psTrack->pName != nullptr)
     FREE(psTrack->pName);
 
-  for (iTrack = 0; iTrack < g_iCurTracks; iTrack++)
+  for (SDWORD iTrack = 0; iTrack < g_iCurTracks; iTrack++)
     if (g_apTrack[iTrack] == psTrack)
       g_apTrack[iTrack] = nullptr;
 
@@ -265,7 +246,7 @@ BOOL sound_ReleaseTrack(const TRACK* psTrack)
 void sound_CheckAllUnloaded(void)
 {
   for (SDWORD iTrack = 0; iTrack < MAX_TRACKS; iTrack++)
-    ASSERT((g_apTrack[iTrack] == NULL, "sound_CheckAllUnloaded: check audio.cfg for duplicate IDs\n"));
+    ASSERT_TEXT(g_apTrack[iTrack] == NULL, "sound_CheckAllUnloaded: check audio.cfg for duplicate IDs\n");
 }
 
 BOOL sound_TrackLooped(SDWORD iTrack)
@@ -291,11 +272,7 @@ SDWORD sound_GetNumPlaying(SDWORD iTrack)
 
 void sound_CheckSample(AUDIO_SAMPLE* psSample)
 {
-  ASSERT((PTRVALID(psSample,sizeof(AUDIO_SAMPLE)), "sound_CheckSample: sample pointer invalid\n"));
-
-  ASSERT(( psSample->iSample >=0 || psSample->iSample == SAMPLE_NOT_ALLOCATED, "sound_CheckSample: sample %i out of range\n", psSample->iSample ));
-
-  psSample;
+  ASSERT_TEXT(psSample->iSample >=0 || psSample->iSample == SAMPLE_NOT_ALLOCATED, "sound_CheckSample: sample %i out of range\n", psSample->iSample);
 }
 
 BOOL sound_CheckTrack(SDWORD iTrack)
@@ -345,7 +322,7 @@ SDWORD sound_GetTrackAudibleRadius(SDWORD iTrack)
 
 char* sound_GetTrackName(SDWORD iTrack)
 {
-  ASSERT((g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track"));
+  ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
 #ifdef WIN32
   return g_apTrack[iTrack]->pName;
 #else
@@ -356,7 +333,7 @@ char* sound_GetTrackName(SDWORD iTrack)
 
 UDWORD sound_GetTrackHashName(SDWORD iTrack)
 {
-  ASSERT((g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track"));
+  ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
 #ifdef WIN32
   return g_apTrack[iTrack]->resID;
 #else
@@ -367,9 +344,7 @@ UDWORD sound_GetTrackHashName(SDWORD iTrack)
 
 BOOL sound_Play2DTrack(AUDIO_SAMPLE* psSample, BOOL bQueued)
 {
-  TRACK* psTrack;
-
-  psTrack = g_apTrack[psSample->iTrack];
+  TRACK* psTrack = g_apTrack[psSample->iTrack];
 
   /* check only playing compressed audio on queue channel */
 #if USE_COMPRESSED_SPEECH
@@ -398,9 +373,7 @@ BOOL sound_Play2DTrack(AUDIO_SAMPLE* psSample, BOOL bQueued)
 
 BOOL sound_Play3DTrack(AUDIO_SAMPLE* psSample)
 {
-  TRACK* psTrack;
-
-  psTrack = g_apTrack[psSample->iTrack];
+  TRACK* psTrack = g_apTrack[psSample->iTrack];
 
   if (psTrack->bCompressed)
   {
@@ -470,7 +443,7 @@ SDWORD sound_GetAvailableID(void)
     if (g_apTrack[i] == nullptr)
       break;
 
-  ASSERT((i<MAX_TRACKS, "sound_GetTrackID: unused track not found!\n"));
+  ASSERT_TEXT(i<MAX_TRACKS, "sound_GetTrackID: unused track not found!\n");
 
   if (i < MAX_TRACKS)
     return i;
@@ -479,13 +452,12 @@ SDWORD sound_GetAvailableID(void)
 
 SDWORD sound_GetGlobalVolume(void)
 {
-  MMRESULT mmRes;
   SDWORD iVol;
   SDWORD iGlobVol = AUDIO_VOL_MAX;
 
   if (g_bDevVolume == TRUE)
   {
-    mmRes = waveOutGetVolume(nullptr, (LPDWORD)&iVol);
+    MMRESULT mmRes = waveOutGetVolume(nullptr, (LPDWORD)&iVol);
     if (mmRes == MMSYSERR_NOERROR)
       iGlobVol = static_cast<SDWORD>(LOWORD(iVol)) * AUDIO_VOL_MAX / 0xFFFF;
     else
@@ -497,15 +469,12 @@ SDWORD sound_GetGlobalVolume(void)
 
 void sound_SetGlobalVolume(SDWORD iVol)
 {
-  MMRESULT mmRes;
-  SDWORD iNewVol, iWinVol;
-
   if (g_bDevVolume == TRUE)
   {
-    iWinVol = iVol * 0xFFFF / AUDIO_VOL_MAX;
-    iNewVol = (iWinVol << 16) | iWinVol;
+    SDWORD iWinVol = iVol * 0xFFFF / AUDIO_VOL_MAX;
+    SDWORD iNewVol = (iWinVol << 16) | iWinVol;
 
-    mmRes = waveOutSetVolume(nullptr, iNewVol);
+    MMRESULT mmRes = waveOutSetVolume(nullptr, iNewVol);
     if (mmRes != MMSYSERR_NOERROR)
       DBPRINTF(("sound_GetGlobalVolume: waveOutSetVolume failed\n"));
   }

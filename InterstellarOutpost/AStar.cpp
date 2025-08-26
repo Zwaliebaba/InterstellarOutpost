@@ -1,13 +1,7 @@
 #include "pch.h"
 #include "FPath.h"
 #include "Map.h"
-#include "Objects.h"
 #include "RayCast.h"
-
-#ifdef TEST_BED
-#include "main.h"
-#endif
-
 #include "AStar.h"
 
 // open list storage methods :
@@ -90,7 +84,7 @@ void astarResetCounters(void)
 
 void ClearAstarNodes(void)
 {
-  assert(apsNodes);
+  ASSERT(apsNodes);
   memset(apsNodes, 0, sizeof(FP_NODE*) * FPATH_TABLESIZE);
 }
 
@@ -429,7 +423,7 @@ void fpathOpenRemove(FP_NODE *psNode)
 				psCurr = psCurr->psRight;
 			}
 		}
-		ASSERT((psCurr != NULL,
+		ASSERT_TEXT(psCurr != NULL,
 			"fpathOpenRemove: couldn't find node"));
 	}
 
@@ -642,7 +636,7 @@ void fpathOpenRemove(FP_NODE* psNode)
 
   if (psOpen == nullptr)
   {
-    ASSERT((FALSE, "fpathOpenRemove: NULL list"));
+    Fatal("fpathOpenRemove: NULL list");
     return;
   }
   if (psNode == psOpen)
@@ -656,7 +650,7 @@ void fpathOpenRemove(FP_NODE* psNode)
       psPrev = psCurr;
     if (psCurr)
       psPrev->psOpen = psCurr->psOpen;
-    else { ASSERT((FALSE, "fpathOpenRemove: failed to find node")); }
+    else { Fatal("fpathOpenRemove: failed to find node"); }
   }
 }
 
@@ -785,7 +779,7 @@ void fpathOptimise(FP_NODE* psRoute)
   FP_NODE* psCurr,* psSearch,* psTest;
   BOOL los;
 
-  ASSERT((psRoute != NULL, "fpathOptimise: NULL route pointer"));
+  ASSERT_TEXT(psRoute != NULL, "fpathOptimise: NULL route pointer");
 
   psCurr = psRoute;
   do
@@ -894,7 +888,7 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 
 			// See if this is in the closed list
 			psCFound = fpathHashCondRemove(apsClosed, x,y, currDist);
-			ASSERT((!(psOFound && psCFound),
+			ASSERT_TEXT(!(psOFound && psCFound),
 				"fpathAStarRoute: found point in open and closed lists"));
 			if (psCFound && psCFound->dist <= currDist)
 			{
@@ -941,11 +935,11 @@ BOOL fpathAStarRoute(ASTAR_ROUTE *psRoutePoints,
 			}
 			else
 			{
-				ASSERT((FALSE,"fpathAStarRoute: the open and closed lists are f***ed"));
+				ASSERT_TEXT(FALSE,"fpathAStarRoute: the open and closed lists are f***ed"));
 			}
 		}
 
-//		ASSERT((fpathValidateTree(psOpen),
+//		ASSERT_TEXT(fpathValidateTree(psOpen),
 //			"fpathAStarRoute: Invalid open tree"));
 
 		// add the current point to the closed nodes
@@ -1186,10 +1180,10 @@ SDWORD fpathAStarRoute(SDWORD routeMode, ASTAR_ROUTE* psRoutePoints, SDWORD sx, 
         DBP0(("replace closed   : %3d, %3d dist %d\n", x,y, currDist, psFound->est, currDist + psFound->est));
       }
       else
-        ASSERT((FALSE,"fpathAStarRoute: the open and closed lists are f***ed"));
+        ASSERT_TEXT(FALSE,"fpathAStarRoute: the open and closed lists are f***ed");
     }
 
-    //		ASSERT((fpathValidateTree(psOpen),
+    //		ASSERT_TEXT(fpathValidateTree(psOpen),
     //			"fpathAStarRoute: Invalid open tree"));
 
     // add the current point to the closed nodes

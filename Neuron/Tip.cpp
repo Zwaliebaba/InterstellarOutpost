@@ -63,13 +63,9 @@ void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
 //void tipStart(WIDGET *psSource, STRING *pNewTip, PROP_FONT *psNewFont,
 void TipStart(WIDGET* psSource, const STRING* pNewTip, int NewFontID, UDWORD* pNewColours, SDWORD x, SDWORD y, UDWORD width, UDWORD height)
 {
-  ASSERT((PTRVALID(psSource, sizeof(WIDGET)), "tipStart: Invalid widget pointer"));
-  //	ASSERT((PTRVALID(pNewTip, WIDG_MAXSTR),
-  //		"tipStart: Invalid tip pointer"));
-  //	ASSERT((PTRVALID(psNewFont, sizeof(PROP_FONT)),
-  //		"tipStart: Invalid font pointer"));
-  ASSERT((PTRVALID(pNewColours, sizeof(UDWORD) * WCOL_MAX), "tipStart: Invalid colours pointer"));
-
+    //	  //		"tipStart: Invalid tip pointer"));
+  //	  //		"tipStart: Invalid font pointer"));
+  
   tipState = TIP_WAIT;
   startTime = GetTickCount();
   mx = mouseX();
@@ -89,8 +85,7 @@ void TipStart(WIDGET* psSource, const STRING* pNewTip, int NewFontID, UDWORD* pN
  */
 void tipStop(WIDGET* psSource)
 {
-  ASSERT((PTRVALID(psSource, sizeof(WIDGET)), "tipStop: Invalid widget pointer"));
-
+  
   if (tipState != TIP_NONE && psSource == psWidget)
     tipState = TIP_NONE;
 }

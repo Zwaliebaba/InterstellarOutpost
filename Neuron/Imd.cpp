@@ -113,7 +113,7 @@ void CountTriangleList(PSBSPPTRLIST TriList)
 {
 	iIMDPoly *Triangle;
 
-	assert(BSPPolys<iV_IMD_MAX_POLYS);
+	ASSERT(BSPPolys<iV_IMD_MAX_POLYS);
 
 	if (TriList==NULL) return;
 	if (TriList->iNumNodes==0) return;
@@ -196,7 +196,7 @@ void DumpTriangleList(FILE *fp,PSBSPPTRLIST TriList)
 	
 	iIMDPoly *Triangle;
 
-	assert(BSPPolys<iV_IMD_MAX_POLYS);
+	ASSERT(BSPPolys<iV_IMD_MAX_POLYS);
 
 
 //	DBPRINTF(("Dumping TriList %p\n",TriList));

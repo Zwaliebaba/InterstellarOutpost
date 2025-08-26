@@ -108,8 +108,8 @@ static	char NotUsedString[50];	// Dummy area for scanf
 
 /* Macro to allocate memory for a set of stats */
 #define ALLOC_STATS(numEntries, list, listSize, type) \
-	ASSERT(((numEntries) < REF_RANGE, \
-	"allocStats: number of stats entries too large for " #type ));\
+	ASSERT_TEXT((numEntries) < REF_RANGE, \
+	"allocStats: number of stats entries too large for " #type );\
 	(list) = (type *)MALLOC(sizeof(type) * (numEntries)); \
 	if ((list) == NULL) \
 	{ \
@@ -259,8 +259,7 @@ BOOL statsShutDown(void)
  * index the correct array entry
  */
 #define SET_STATS(stats, list, index, type, refStart) \
-	ASSERT(( ((stats)->ref >= (refStart)) && ((stats)->ref < (refStart) + REF_RANGE), \
-		"setStats: Invalid " #type " ref number")); \
+	ASSERT_TEXT( ((stats)->ref >= (refStart)) && ((stats)->ref < (refStart) + REF_RANGE), "setStats: Invalid " #type " ref number"); \
 	memcpy((list) + (index), (stats), sizeof(type))
 
 /* Return the number of newlines in a file buffer */
@@ -699,7 +698,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the effect size
     if (effectSize > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: effectSize is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->effectSize = static_cast<UBYTE>(effectSize);
@@ -707,7 +706,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the rotate angle
     if (rotate > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: rotate is greater than 255 for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->rotate = static_cast<UBYTE>(rotate);
@@ -715,7 +714,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the minElevation
     if (minElevation > SBYTE_MAX OR minElevation < SBYTE_MIN)
     {
-      ASSERT((FALSE, "loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: minElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->minElevation = static_cast<SBYTE>(minElevation);
@@ -723,7 +722,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the maxElevation
     if (maxElevation > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: maxElevation is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->maxElevation = static_cast<UBYTE>(maxElevation);
@@ -731,7 +730,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the surfaceAir 
     if (surfaceToAir > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: Surface to Air is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: Surface to Air is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     if (surfaceToAir == 0)
@@ -744,7 +743,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
     //set the attackRuns for VTOLs
     if (numAttackRuns > UBYTE_MAX)
     {
-      ASSERT((FALSE, "loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats)));
+      Fatal("loadWeaponStats: num of attack runs is outside of limits for weapon %s", getStatName(psStats));
       return FALSE;
     }
     psStats->vtolAttackRuns = static_cast<UBYTE>(numAttackRuns);
@@ -938,7 +937,7 @@ BOOL loadBodyStats(SBYTE* pBodyData, UDWORD bufferSize)
 
     if (!getBodySize(size, &psStats->size))
     {
-      ASSERT((FALSE, "loadBodyStats: unknown body size for %s", getStatName(psStats)));
+      Fatal("loadBodyStats: unknown body size for %s", getStatName(psStats));
       return FALSE;
     }
 
@@ -1358,7 +1357,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid Sensor location"));
+      Fatal("Invalid Sensor location");
 
     if (!strcmp(type, "STANDARD"))
       psStats->type = STANDARD_SENSOR;
@@ -1371,7 +1370,7 @@ BOOL loadSensorStats(SBYTE* pSensorData, UDWORD bufferSize)
     else if (!strcmp(type, "SUPER"))
       psStats->type = SUPER_SENSOR;
     else
-      ASSERT((FALSE, "Invalid Sensor type"));
+      Fatal("Invalid Sensor type");
 
     //multiply time stats
     psStats->time *= WEAPON_TIME;
@@ -1489,7 +1488,7 @@ BOOL loadECMStats(SBYTE* pECMData, UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid ECM location"));
+      Fatal("Invalid ECM location");
 
     //set design flag
     if (designable)
@@ -1597,7 +1596,7 @@ BOOL loadRepairStats(SBYTE* pRepairData, UDWORD bufferSize)
     else if (!strcmp(location, "TURRET"))
       psStats->location = LOC_TURRET;
     else
-      ASSERT((FALSE, "Invalid Repair location"));
+      Fatal("Invalid Repair location");
 
     //multiply time stats
     psStats->time *= WEAPON_TIME;
@@ -1606,9 +1605,9 @@ BOOL loadRepairStats(SBYTE* pRepairData, UDWORD bufferSize)
     if (psStats->time == 0)
     {
 #ifdef WIN32
-      ASSERT((FALSE, "loadRepairStats: the delay time cannot be zero for %s", psStats->pName));
+      Fatal("loadRepairStats: the delay time cannot be zero for %s", psStats->pName);
 #else
-      ASSERT((FALSE, "loadRepairStats: the delay time cannot be zero "));
+      Fatal("loadRepairStats: the delay time cannot be zero "));
 #endif
       psStats->time = 1;
     }
@@ -1891,13 +1890,13 @@ BOOL loadPropulsionTypes(SBYTE* pPropTypeData, UDWORD bufferSize)
     else if (!strcmp(flightName, "AIR"))
       pPropType->travel = AIR;
     else
-      ASSERT((FALSE, "Invalid travel type for Propulsion"));
+      Fatal("Invalid travel type for Propulsion");
 
     //don't care about this anymore! AB FRIDAY 13/11/98
     //want it back again! AB 27/11/98
     if (multiplier > UWORD_MAX)
     {
-      ASSERT((FALSE, "loadPropulsionTypes: power Ratio multiplier too high"));
+      Fatal("loadPropulsionTypes: power Ratio multiplier too high");
       //set to a default value since not life threatening!
       multiplier = 100;
     }
@@ -2056,8 +2055,8 @@ BOOL loadBodyPropulsionIMDs(SBYTE* pData, UDWORD bufferSize)
 #endif
   //check that the body and propulsion stats have already been read in
 
-  ASSERT((asBodyStats != NULL, "Body Stats have not been set up"));
-  ASSERT((asPropulsionStats != NULL, "Propulsion Stats have not been set up"));
+  ASSERT_TEXT(asBodyStats != NULL, "Body Stats have not been set up");
+  ASSERT_TEXT(asPropulsionStats != NULL, "Propulsion Stats have not been set up");
 
   psBodyStat = asBodyStats;
   psPropulsionStat = asPropulsionStats;
@@ -2227,7 +2226,7 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, UDWORD bufferSize)
 
   NumRecords = numCR((UBYTE*)pSoundData, bufferSize);
 
-  ASSERT((asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded"));
+  ASSERT_TEXT(asWeaponStats != NULL, "loadWeaponSounds: Weapon stats not loaded");
 
   for (i = 0; i < NumRecords; i++)
   {
@@ -2367,7 +2366,7 @@ BOOL loadPropulsionSounds(SBYTE* pPropSoundData, UDWORD bufferSize)
 
   NumRecords = numCR((UBYTE*)pPropSoundData, bufferSize);
 
-  ASSERT((asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded"));
+  ASSERT_TEXT(asPropulsionTypes != NULL, "loadPropulsionSounds: Propulsion type stats not loaded");
 
   for (i = 0; i < NumRecords; i++)
   {
@@ -2438,11 +2437,6 @@ void statsSetWeapon(WEAPON_STATS* psStats, UDWORD index)
   SET_STATS(psStats, asWeaponStats, index, WEAPON_STATS, REF_WEAPON_START);
 }
 
-/* Set the stats for a particular armour type */
-/*void statsSetArmour(ARMOUR_STATS	*psStats, UDWORD index)
-{
-  SET_STATS(psStats, asArmourStats, index, ARMOUR_STATS, REF_ARMOUR_START);
-}*/
 /* Set the stats for a particular body type */
 void statsSetBody(BODY_STATS* psStats, UDWORD index)
 {
@@ -2501,19 +2495,19 @@ void statsSetConstruct(CONSTRUCT_STATS* psStats, UDWORD index)
 WEAPON_STATS* statsGetWeapon(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_WEAPON_START) && (ref < REF_WEAPON_START + REF_RANGE), "statsGetWeapon: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_WEAPON_START) && (ref < REF_WEAPON_START + REF_RANGE), "statsGetWeapon: Invalid reference number: %x", ref);
 
   for (index = 0; index < numWeaponStats; index++)
     if (asWeaponStats[index].ref == ref)
       return &asWeaponStats[index];
-  ASSERT((FALSE, "statsGetWeapon: Reference number not found in list: %x", ref));
+  Fatal("statsGetWeapon: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 /*ARMOUR_STATS *statsGetArmour(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(( (ref >= REF_ARMOUR_START) && (ref < REF_ARMOUR_START + REF_RANGE),
+  ASSERT_TEXT( (ref >= REF_ARMOUR_START) && (ref < REF_ARMOUR_START + REF_RANGE),
     "statsGetArmour: Invalid reference number: %x", ref));
 
   for (index = 0; index < numArmourStats; index++)
@@ -2523,37 +2517,37 @@ WEAPON_STATS* statsGetWeapon(UDWORD ref)
       return &asArmourStats[index];
     }
   }
-  ASSERT(( FALSE, "statsGetArmour: Reference number not found in list: %x", ref));
+  ASSERT_TEXT( FALSE, "statsGetArmour: Reference number not found in list: %x", ref));
 }*/
 
 BODY_STATS* statsGetBody(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_BODY_START) && (ref < REF_BODY_START + REF_RANGE), "statsGetBody: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_BODY_START) && (ref < REF_BODY_START + REF_RANGE), "statsGetBody: Invalid reference number: %x", ref);
 
   for (index = 0; index < numBodyStats; index++)
     if (asBodyStats[index].ref == ref)
       return &asBodyStats[index];
-  ASSERT((FALSE, "statsGetBody: Reference number not found in list: %x", ref));
+  Fatal("statsGetBody: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 BRAIN_STATS* statsGetBrain(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_BRAIN_START) && (ref < REF_BRAIN_START + REF_RANGE), "statsGetBrain: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_BRAIN_START) && (ref < REF_BRAIN_START + REF_RANGE), "statsGetBrain: Invalid reference number: %x", ref);
 
   for (index = 0; index < numBrainStats; index++)
     if (asBrainStats[index].ref == ref)
       return &asBrainStats[index];
-  ASSERT((FALSE, "statsGetBrain: Reference number not found in list: %x", ref));
+  Fatal("statsGetBrain: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 /*POWER_STATS *statsGetPower(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(( (ref >= REF_POWER_START) && (ref < REF_POWER_START + REF_RANGE),
+  ASSERT_TEXT( (ref >= REF_POWER_START) && (ref < REF_POWER_START + REF_RANGE),
     "statsGetPower: Invalid reference number: %x", ref));
 
   for (index = 0; index < numPowerStats; index++)
@@ -2563,61 +2557,61 @@ BRAIN_STATS* statsGetBrain(UDWORD ref)
       return &asPowerStats[index];
     }
   }
-  ASSERT(( FALSE, "statsGetPower: Reference number not found in list: %x", ref));
+  ASSERT_TEXT( FALSE, "statsGetPower: Reference number not found in list: %x", ref));
 }*/
 
 PROPULSION_STATS* statsGetPropulsion(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_PROPULSION_START) && (ref < REF_PROPULSION_START + REF_RANGE), "statsGetPropulsion: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_PROPULSION_START) && (ref < REF_PROPULSION_START + REF_RANGE), "statsGetPropulsion: Invalid reference number: %x", ref);
 
   for (index = 0; index < numPropulsionStats; index++)
     if (asPropulsionStats[index].ref == ref)
       return &asPropulsionStats[index];
-  ASSERT((FALSE, "statsGetPropulsion: Reference number not found in list: %x", ref));
+  Fatal("statsGetPropulsion: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 SENSOR_STATS* statsGetSensor(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_SENSOR_START) && (ref < REF_SENSOR_START + REF_RANGE), "statsGetSensor: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_SENSOR_START) && (ref < REF_SENSOR_START + REF_RANGE), "statsGetSensor: Invalid reference number: %x", ref);
 
   for (index = 0; index < numSensorStats; index++)
     if (asSensorStats[index].ref == ref)
       return &asSensorStats[index];
-  ASSERT((FALSE, "statsGetSensor: Reference number not found in list: %x", ref));
+  Fatal("statsGetSensor: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 ECM_STATS* statsGetECM(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_ECM_START) && (ref < REF_ECM_START + REF_RANGE), "statsGetECM: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_ECM_START) && (ref < REF_ECM_START + REF_RANGE), "statsGetECM: Invalid reference number: %x", ref);
 
   for (index = 0; index < numECMStats; index++)
     if (asECMStats[index].ref == ref)
       return &asECMStats[index];
-  ASSERT((FALSE, "statsGetECM: Reference number not found in list: %x", ref));
+  Fatal("statsGetECM: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 REPAIR_STATS* statsGetRepair(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_REPAIR_START) && (ref < REF_REPAIR_START + REF_RANGE), "statsGetRepair: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_REPAIR_START) && (ref < REF_REPAIR_START + REF_RANGE), "statsGetRepair: Invalid reference number: %x", ref);
 
   for (index = 0; index < numRepairStats; index++)
     if (asRepairStats[index].ref == ref)
       return &asRepairStats[index];
-  ASSERT((FALSE, "statsGetRepair: Reference number not found in list: %x", ref));
+  Fatal("statsGetRepair: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
 /*PROGRAM_STATS *statsGetProgram(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(( (ref >= REF_PROGRAM_START) && (ref < REF_PROGRAM_START + REF_RANGE),
+  ASSERT_TEXT( (ref >= REF_PROGRAM_START) && (ref < REF_PROGRAM_START + REF_RANGE),
     "statsGetProgram: Invalid reference number: %x", ref));
 
   for (index = 0; index < numProgramStats; index++)
@@ -2627,18 +2621,18 @@ REPAIR_STATS* statsGetRepair(UDWORD ref)
       return &asProgramStats[index];
     }
   }
-  ASSERT(( FALSE, "statsGetProgram: Reference number not found in list: %x", ref));
+  ASSERT_TEXT( FALSE, "statsGetProgram: Reference number not found in list: %x", ref));
 }*/
 
 CONSTRUCT_STATS* statsGetConstruct(UDWORD ref)
 {
   UDWORD index;
-  ASSERT(((ref >= REF_CONSTRUCT_START) && (ref < REF_CONSTRUCT_START + REF_RANGE), "statsGetConstruct: Invalid reference number: %x", ref));
+  ASSERT_TEXT((ref >= REF_CONSTRUCT_START) && (ref < REF_CONSTRUCT_START + REF_RANGE), "statsGetConstruct: Invalid reference number: %x", ref);
 
   for (index = 0; index < numConstructStats; index++)
     if (asConstructStats[index].ref == ref)
       return &asConstructStats[index];
-  ASSERT((FALSE, "statsGetConstruct: Reference number not found in list: %x", ref));
+  Fatal("statsGetConstruct: Reference number not found in list: %x", ref);
   return nullptr;	// should never get here, but this stops the compiler complaining.
 }
 
@@ -2682,10 +2676,8 @@ void storeSpeedFactor(UDWORD terrainType, UDWORD propulsionType, UDWORD speedFac
 {
   TERRAIN_TABLE* pTerrainTable = asTerrainTable;
 
-  //ASSERT((propulsionType < numPropulsionTypes, 
-  ASSERT((propulsionType < NUM_PROP_TYPES, "The propulsion type is too large"));
+  ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
-  //pTerrainTable += terrainType*numPropulsionTypes + propulsionType;
   pTerrainTable += (terrainType * NUM_PROP_TYPES + propulsionType);
   pTerrainTable->speedFactor = speedFactor;
 }
@@ -2696,54 +2688,9 @@ UDWORD getSpeedFactor(UDWORD type, UDWORD propulsionType)
   //	UBYTE	type;
   TERRAIN_TABLE* pTerrainTable = asTerrainTable;
 
-  //ASSERT((propulsionType < numPropulsionTypes, 
-  ASSERT((propulsionType < NUM_PROP_TYPES, "The propulsion type is too large"));
-
-  /*	switch (terrainType)
-    {
-      case TER_GRASS:
-      {
-        type = 0;
-        break;
-      }
-      case TER_STONE:
-      {
-        type = 1;
-        break;
-      }
-      case TER_SAND:
-      {
-        type = 2;
-        break;
-      }
-      case TER_WATER:
-      {
-        type = 3;
-        break;
-      }
-      default:
-      {
-        ASSERT((FALSE, "The terrain type is unknown"));
-        return 0;
-      }
-     }*/
-  //pTerrainTable += type*numPropulsionTypes + propulsionType;
+  ASSERT_TEXT(propulsionType < NUM_PROP_TYPES, "The propulsion type is too large");
 
   pTerrainTable += (type * NUM_PROP_TYPES + propulsionType);
-
-#ifdef PSX
-  {
-    // Limit min speed factor on PSX.
-    UWORD Factor = pTerrainTable->speedFactor;
-
-    if (Factor < 100)
-    {
-      Factor = 100;
-    }
-
-    return Factor;
-}
-#endif
 
   return pTerrainTable->speedFactor;
 }
@@ -2783,8 +2730,7 @@ UDWORD statType(UDWORD ref)
   if (ref >= REF_CONSTRUCT_START && ref < REF_CONSTRUCT_START + REF_RANGE)
     return COMP_CONSTRUCT;
   //else
-  ASSERT((FALSE, "Invalid stat pointer - cannot determine Stat Type"));
-  return COMP_UNKNOWN;
+  Fatal("Invalid stat pointer - cannot determine Stat Type");
 }
 
 //return the REF_START value of this type of stat
@@ -2882,7 +2828,7 @@ UDWORD componentType(const char* pType)
     return COMP_WEAPON;
   if (!strcmp(pType, "CONSTRUCT"))
     return COMP_CONSTRUCT;
-  ASSERT((FALSE, "Unknown Component Type"));
+  Fatal("Unknown Component Type");
 
   return 0;	// Should never get here.
 }
@@ -3005,67 +2951,16 @@ SDWORD	getCompFromName(UDWORD compType, STRING* pName)
 
 #endif
 
-#ifdef HASH_NAMES
-//get the component Inc for a stat based on the name and type
-//returns -1 if record not found
-SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
-{
-  BASE_STATS* psStats = NULL;
-  UDWORD		numStats = 0, count, statSize = 0;
-
-
-
-  getStatsDetails(compType, &psStats, &numStats, &statSize);
-
-  //find the stat with the same name
-
-//	DBPRINTF(("hunting %d stats for hash %x\n",numStats,HashedName);
-
-  for (count = 0; count < numStats; count++)
-  {
-    //	DBPRINTF(("%x ",psStats->NameHash);
-    if (HashedName == psStats->NameHash)
-    {
-      //			DBPRINTF(("found at %d\n",count);
-      return count;
-    }
-    psStats = (BASE_STATS*)((UDWORD)psStats + statSize);
-  }
-  //	DBPRINTF(("not found\n");
-    //return -1 if record not found or an invalid component type is passed in
-  return -1;
-}
-#endif
-
     //converts the name read in from Access into the name which is used in the Stat lists
     BOOL getResourceName(const STRING* pName)
     {
-#ifdef RESOURCE_NAMES
-
-  UDWORD		id;
-
-  //see if the name has a resource associated with it by trying to get the ID for the string
-  if (!strresGetIDNum(psStringRes, pName, &id))
-  {
-    DBERROR(("Unable to find string resource for %s", pName));
-    return FALSE;
-  }
-  //get the string from the id
-  strcpy(pName, strresGetString(psStringRes, id));
-
-#endif
-
       UNUSEDPARAMETER(pName);
       return TRUE;
     }
 
     STRING* getNameFromStat(BASE_STATS* pStat)
     {
-#ifdef HASH_NAMES
-  return(strresGetString(NULL, pStat->NameHash));
-#else
       return (getName(pStat->pName));
-#endif
     }
 
     /*return the name to display for the interface - valid for OBJECTS and STATS*/
@@ -3116,7 +3011,7 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
       //invalid tech level passed in
       else
       {
-        ASSERT((FALSE, "Unknown Technology Level - %s", pLevel));
+        Fatal("Unknown Technology Level - %s", pLevel);
         return FALSE;
       }
 
@@ -3131,9 +3026,9 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
       else
       {
 #ifdef HASH_NAMES
-    ASSERT((FALSE, "Invalid stat id for %x", psStats->NameHash));
+    Fatal("Invalid stat id for %x", psStats->NameHash));
 #else
-        ASSERT((FALSE, "Invalid stat id for %s", psStats->pName));
+        Fatal("Invalid stat id for %s", psStats->pName);
 #endif
         return FALSE;
       }
@@ -3162,10 +3057,6 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
     {
       if (!strcmp(pSubClass, "CANNON"))
         return WSC_CANNON;
-      /*if (!strcmp(pSubClass,"ARTILLARY"))
-      {
-        return WSC_ARTILLARY;
-      }*/
       if (!strcmp(pSubClass, "MORTARS"))
         return WSC_MORTARS;
       if (!strcmp(pSubClass, "MISSILE"))
@@ -3178,10 +3069,6 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
         return WSC_GAUSS;
       if (!strcmp(pSubClass, "FLAME"))
         return WSC_FLAME;
-      /*if (!strcmp(pSubClass,"CLOSECOMBAT"))
-      {
-        return WSC_CLOSECOMBAT;
-      }*/
       if (!strcmp(pSubClass, "HOWITZERS"))
         return WSC_HOWITZERS;
       if (!strcmp(pSubClass, "MACHINE GUN"))
@@ -3204,7 +3091,7 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
         return WSC_EMP;
 
       //problem if we've got to here
-      ASSERT((FALSE, "Invalid weapon sub class - %s", pSubClass));
+      Fatal("Invalid weapon sub class - %s", pSubClass);
       return INVALID_SUBCLASS;
     }
 
@@ -3224,8 +3111,7 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
       if (!strcmp(pMovement, "SWEEP"))
         return MM_SWEEP;
       //problem if we've got to here
-      ASSERT((FALSE, "Invalid movement model - ", pMovement));
-      return INVALID_MOVEMENT;
+      Fatal("Invalid movement model - ", pMovement);
     }
 
     /*returns the weapon effect based on the string name passed in */
@@ -3323,7 +3209,7 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
       //---
       val =  (psStats->radiusDamage + (psStats->radiusDamage * asWeaponUpgrade[player][
         psStats->weaponSubClass].radiusDamage)/100);
-      ASSERT((val<512,"Big range!!!!"));
+      ASSERT_TEXT(val<512,"Big range!!!!"));
       return(val);
     }
     */
@@ -3392,7 +3278,7 @@ SDWORD	getCompFromHash(UDWORD compType, UDWORD HashedName)
           break;
       }
 
-      ASSERT((FALSE, "bodyArmour() : Unknown weapon class"));
+      Fatal("bodyArmour() : Unknown weapon class");
       return 0;	// Should never get here.
     }
 

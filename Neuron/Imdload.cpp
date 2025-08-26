@@ -322,7 +322,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   if (sscanf(pFileData, "%s %d%n", buffer, &_IMD_VER, &cnt) != 2)
   {
     iV_Error(0xff, "(IMDLoad) file corrupt -A");
-    assert(2+2==5);		// always fail
+    ASSERT(2+2==5);		// always fail
     return nullptr;
   }
   pFileData += cnt;
@@ -697,8 +697,8 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         pFileData += cnt;
 
 #ifndef PIEPSX   // was #ifndef PSX
-        ASSERT((tWidth>0, "_imd_load_polys: texture width = %i", tWidth));
-        ASSERT((tHeight>0, "_imd_load_polys: texture height = %i", tHeight));
+        ASSERT_TEXT(tWidth>0, "_imd_load_polys: texture width = %i", tWidth);
+        ASSERT_TEXT(tHeight>0, "_imd_load_polys: texture height = %i", tHeight);
 
         poly->pTexAnim->nFrames = nFrames;
 

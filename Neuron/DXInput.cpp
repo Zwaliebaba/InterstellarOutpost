@@ -93,7 +93,7 @@ BOOL DInpMouseAcc(UDWORD aquireType)
         hr = psDIMouse->Acquire();
         if (FAILED(hr))
         {
-          ASSERT((FALSE, "DInpMouseAcc: failed to aquire mouse"));
+          Fatal("DInpMouseAcc: failed to aquire mouse");
           return FALSE;
         }
         DIMouseAcquired = TRUE;
@@ -105,13 +105,14 @@ BOOL DInpMouseAcc(UDWORD aquireType)
         hr = psDIMouse->Unacquire();
         if (FAILED(hr))
         {
-          ASSERT((FALSE, "DInpMouseAcc: failed to unaquire mouse"));
+          Fatal("DInpMouseAcc: failed to unaquire mouse");
           return FALSE;
         }
         DIMouseAcquired = FALSE;
       }
       break;
-    default: ASSERT((FALSE, "DInpMouseAcc: unknown aquire type"));
+    default:
+      Fatal("DInpMouseAcc: unknown aquire type");
       return FALSE;
   }
   return TRUE;
@@ -132,7 +133,7 @@ BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
   }
   if (FAILED(hr))
   {
-    ASSERT((FALSE, "DInpGetMouseState: failed to get mouse state\n%s", DIErrorToString(hr)));
+    Fatal("DInpGetMouseState: failed to get mouse state\n%s", DIErrorToString(hr));
     return FALSE;
   }
 
@@ -162,7 +163,7 @@ BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons)
 }
 
 // convert a direct input error to a string
-STRING* DIErrorToString(HRESULT dierror)
+const STRING* DIErrorToString(HRESULT dierror)
 {
   switch (dierror)
   {
@@ -170,8 +171,8 @@ STRING* DIErrorToString(HRESULT dierror)
       return "Access to the device has been lost.\nIt must be re-acquired.";
       break;
     case DIERR_INVALIDPARAM:
-      return "An invalid parameter was passed to the returning function,\n" "or the object was not in a state that admitted the function\n"
-          "to be called.";
+      return "An invalid parameter was passed to the returning function,\n"
+        "or the object was not in a state that admitted the function\n" "to be called.";
       break;
     case DIERR_NOTACQUIRED:
       return "The operation cannot be performed unless the device is acquired.";

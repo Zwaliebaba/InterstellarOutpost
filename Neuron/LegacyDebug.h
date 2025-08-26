@@ -108,14 +108,6 @@ extern void dbg_SetErrorBoxCallback(DB_MBCALLBACK callback);
 // Set the assert box callback
 extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
 
-/* Get PCLint to check the printf args of these functions */
-/*lint -printf(1,dbg_printf,dbg_MessageBox,dbg_ErrorBox) */
-/*lint -printf(2,dbg_Assert) */
-
-#ifdef PSX
-extern char DBGstring[256];
-#endif
-
 #ifdef DEBUG
 /* Debugging output required */
 
@@ -133,20 +125,7 @@ extern char DBGstring[256];
  * to be used :
  *		DBPRINTF(("Example output string with a variable: %d\n", Variable));
  */
-#ifdef WIN32
-#define DBPRINTF(x)				dbg_printf x
-#else
-/*#define DBPRINTF(x) \
-	printf("DBPRINTF @ %s,%d:\n",__FILE__,__LINE__);\
-	printf x;\
-	printf("\n") */
-
-//	#ifdef FINALBUILD
-//		#define DBPRINTF(x);
-//	#else
-		#define DBPRINTF(x) printf x;
-//	#endif
-#endif
+#define DBPRINTF(x)				DebugTrace x
 
 /*
  *
@@ -192,19 +171,6 @@ extern char DBGstring[256];
 
 /*
  *
- * ASSERT
- *
- * Rewritten version of assert that allows a printf format text string to be passed
- * to ASSERT along with the condition.
- *
- * Arguments:	ASSERT((condition, "Format string with variables: %d, %d", var1, var2));
- */
-#define ASSERT(x) \
-	dbg_AssertPosition(__FILE__, __LINE__), \
-	dbg_Assert x
-
-/*
- *
  * DBERROR
  *
  * Error message macro - use this if the error should be reported even in
@@ -212,13 +178,7 @@ extern char DBGstring[256];
  *
  * Arguments as for printf
  */
-#ifdef PSX
-#define DBERROR(x) printf x; printf("\n...DBERROR in line %d of %s\n",__LINE__,__FILE__);
-#else
-#define DBERROR(x) \
-	dbg_ErrorPosition(__FILE__, __LINE__), \
-	dbg_ErrorBox x
-#endif
+#define DBERROR(x)  Fatal x
 
 /****************************************************************************************
  *

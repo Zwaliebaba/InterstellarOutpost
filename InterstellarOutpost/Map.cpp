@@ -200,7 +200,7 @@ MAPTILE* GetCurrentMap(void)	// returns a pointer to the current loaded map data
 BOOL mapNew(UDWORD width, UDWORD height)
 {
   //	UDWORD	numPoints;
-  UDWORD i;//, tmp, bitCount, widthShift;
+  //, tmp, bitCount, widthShift;
   MAPTILE* psTile;
 
   /* See if a map has already been allocated */
@@ -260,43 +260,15 @@ BOOL mapNew(UDWORD width, UDWORD height)
   mapWidth = width;
   mapHeight = height;
 
-  for (i = 0; i < MAX_TILE_TEXTURES; i++)
+  for (UDWORD i = 0; i < MAX_TILE_TEXTURES; i++)
     terrainTypes[i] = TER_SANDYBRUSH;
-
-  /* Calculate the shift to use on y when indexing into the map array - USES mapWidth NOW*/
-  //	mapShift = widthShift;
-
-  /* Allocate a buffer for the LOS routines points */
-
-  /*	numPoints = iSQRT(mapWidth * mapWidth +  mapHeight * mapHeight) + 1;
-  
-  
-  
-    aMapLinePoints = (TILE_COORD *)MALLOC(sizeof(TILE_COORD) * numPoints);
-    if (!aMapLinePoints)
-    {
-      DBERROR(("Out of memory"));
-      return FALSE;
-    }
-    maxLinePoints = numPoints;
-  */
-  /* Initialise the root table for aaLine */
-  //	mapRootTblInit();
-  //	mapPixTblInit();
 
   intSetMapPos(mapWidth * TILE_UNITS / 2, mapHeight * TILE_UNITS / 2);
 
   /* Initialise the map terrain type */
   psTile = psMapTiles;
-  /*
-  for(i=mapWidth * mapHeight; i>0; i--)
-  {
-    psTile->type = TER_GRASS;
-    psTile++;
-  }
-  */
+
 #ifdef WIN32
-  //environInit();
   environReset();
 #else
 	//initLighting();
@@ -312,16 +284,11 @@ BOOL mapNew(UDWORD width, UDWORD height)
 /* load the map data - for version 1 */
 BOOL mapLoadV1(UBYTE* pFileData, UDWORD fileSize)
 {
-  UDWORD i, j;
-  MAP_SAVETILEV1* psTileData;
-
   /* Load in the map data */
-  psTileData = (MAP_SAVETILEV1*)(pFileData + SAVE_HEADER_SIZE);
-  for (i = 0; i < mapWidth * mapHeight; i++)
+  MAP_SAVETILEV1* psTileData = (MAP_SAVETILEV1*)(pFileData + SAVE_HEADER_SIZE);
+  for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
   {
-    UDWORD DataTexture;
-
-    DataTexture = GETTILE_TEXTURE(psTileData);
+    UDWORD DataTexture = GETTILE_TEXTURE(psTileData);
     // get the texture number
     psMapTiles[i].texture = static_cast<UWORD>(DataTexture & 0xffff);
     // get the flip bits
@@ -332,7 +299,7 @@ BOOL mapLoadV1(UBYTE* pFileData, UDWORD fileSize)
     // Changed line - alex
     //		psMapTiles[i].rippleIndex = (UBYTE) (i%RIP_SIZE);
     //end of change - alex
-    for (j = 0; j < MAX_PLAYERS; j++)
+    for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       //			psMapTiles[i].tileVisible[j]=FALSE;
       psMapTiles[i].tileVisBits = static_cast<UBYTE>(((psMapTiles[i].tileVisBits) & ~ static_cast<UBYTE>(1 << j)));
     psTileData = (MAP_SAVETILEV1*)(((UBYTE*)psTileData) + SAVE_TILE_SIZEV1);
@@ -352,12 +319,9 @@ BOOL mapLoadV1(UBYTE* pFileData, UDWORD fileSize)
 /* load the map data - for version 1 */
 BOOL mapLoadV2(UBYTE* pFileData, UDWORD fileSize)
 {
-  UDWORD i, j;
-  MAP_SAVETILEV2* psTileData;
-
   /* Load in the map data */
-  psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
-  for (i = 0; i < mapWidth * mapHeight; i++)
+  MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
+  for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
   {
 #ifdef WIN32
     psMapTiles[i].texture = GETTILE_TEXTURE2(psTileData);
@@ -378,7 +342,7 @@ BOOL mapLoadV2(UBYTE* pFileData, UDWORD fileSize)
     // Changed line - alex
     //		psMapTiles[i].rippleIndex = (UBYTE) (i%RIP_SIZE);
     //end of change - alex
-    for (j = 0; j < MAX_PLAYERS; j++)
+    for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       //			psMapTiles[i].tileVisible[j]=FALSE;
       psMapTiles[i].tileVisBits = static_cast<UBYTE>(((psMapTiles[i].tileVisBits) & ~ static_cast<UBYTE>(1 << j)));
     psTileData = (MAP_SAVETILEV2*)(((UBYTE*)psTileData) + SAVE_TILE_SIZE);
@@ -400,16 +364,10 @@ BOOL mapLoadV2(UBYTE* pFileData, UDWORD fileSize)
 BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
 {
   UDWORD i, j;
-  MAP_SAVETILEV2* psTileData;
-  GATEWAY_SAVEHEADER* psGateHeader;
-  GATEWAY_SAVE* psGate;
-  ZONEMAP_SAVEHEADER* psZoneHeader;
-  UWORD ZoneSize;
   UBYTE* pZone;
-  UBYTE* pDestZone;
 
   /* Load in the map data */
-  psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
+  MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
 #ifdef WIN32
@@ -437,10 +395,10 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
     psTileData = (MAP_SAVETILEV2*)(((UBYTE*)psTileData) + SAVE_TILE_SIZE);
   }
 
-  psGateHeader = (GATEWAY_SAVEHEADER*)psTileData;
-  psGate = (GATEWAY_SAVE*)(psGateHeader + 1);
+  GATEWAY_SAVEHEADER* psGateHeader = (GATEWAY_SAVEHEADER*)psTileData;
+  GATEWAY_SAVE* psGate = (GATEWAY_SAVE*)(psGateHeader + 1);
 
-  ASSERT((psGateHeader->version == 1,"Invalid gateway version"));
+  ASSERT_TEXT(psGateHeader->version == 1,"Invalid gateway version");
 
   for (i = 0; i < psGateHeader->numGateways; i++)
   {
@@ -464,9 +422,9 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
   //		return FALSE;
   //	}
   //#else
-  psZoneHeader = (ZONEMAP_SAVEHEADER*)psGate;
+  ZONEMAP_SAVEHEADER* psZoneHeader = (ZONEMAP_SAVEHEADER*)psGate;
 
-  ASSERT(( (psZoneHeader->version == 1) || (psZoneHeader->version == 2), "Invalid zone map version"));
+  ASSERT_TEXT( (psZoneHeader->version == 1) || (psZoneHeader->version == 2), "Invalid zone map version");
 
   if (!gwNewZoneMap())
     return FALSE;
@@ -481,9 +439,9 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
 
   for (i = 0; i < psZoneHeader->numZones; i++)
   {
-    ZoneSize = *((UWORD*)(pZone));
+    UWORD ZoneSize = *((UWORD*)(pZone));
 
-    pDestZone = gwNewZoneLine(i, ZoneSize);
+    UBYTE* pDestZone = gwNewZoneLine(i, ZoneSize);
 
     if (pDestZone == nullptr)
       return FALSE;
@@ -549,13 +507,10 @@ BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
 {
   //	UDWORD				i;
   //	UDWORD	tmp, bitCount, widthShift;
-  UDWORD width, height;
-  MAP_SAVEHEADER* psHeader;
-  BOOL mapAlloc;
   //	UDWORD				i;
 
   /* Check the file type */
-  psHeader = (MAP_SAVEHEADER*)pFileData;
+  MAP_SAVEHEADER* psHeader = (MAP_SAVEHEADER*)pFileData;
   if (psHeader->aFileType[0] != 'm' || psHeader->aFileType[1] != 'a' || psHeader->aFileType[2] != 'p' || psHeader->aFileType[3] != ' ')
   {
     DBERROR(("mapLoad: Incorrect file type"));
@@ -583,8 +538,8 @@ BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
   }
 
   /* Get the width and height */
-  width = psHeader->width;
-  height = psHeader->height;
+  UDWORD width = psHeader->width;
+  UDWORD height = psHeader->height;
 
   //	if (width > MAP_MAXWIDTH || height > MAP_MAXHEIGHT)
   if (width * height > MAP_MAXAREA)
@@ -615,7 +570,7 @@ BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
   */
 
   /* See if this is the first time a map has been loaded */
-  mapAlloc = TRUE;
+  BOOL mapAlloc = TRUE;
   if (psMapTiles != nullptr)
   {
     if (mapWidth == width && mapHeight == height)
@@ -675,46 +630,12 @@ BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
 
     mapWidth = width;
     mapHeight = height;
-
-    /*		a terrain type is loaded when necessary - so don't reset
-        for (i=0; i<MAX_TILE_TEXTURES; i++)
-        {
-          terrainTypes[i] = TER_SANDYBRUSH;
-        }*/
-    /* Calculate the shift to use on y when indexing into the map array */
-    //		mapShift = widthShift;
-
-    /* Allocate a buffer for the LOS routines points */
-
-    /*		numPoints = iSQRT(mapWidth * mapWidth +  mapHeight * mapHeight) + 1;
-    
-    
-    
-        aMapLinePoints = (TILE_COORD *)MALLOC(sizeof(TILE_COORD) * numPoints);
-        if (!aMapLinePoints)
-        {
-          DBERROR(("Out of memory"));
-          return FALSE;
-        }
-        maxLinePoints = numPoints;
-    */
-    /* Initialise the root table for aaLine */
-    //		mapRootTblInit();
-    //removed for NEW_SAVE //V11 Save
-    //		intSetMapPos(mapWidth * TILE_UNITS/2, mapHeight * TILE_UNITS/2);
   }
 
   //load in the map data itself
   pLoadMapFunc(pFileData, fileSize);
 
-  //	mapPixTblInit();
-#ifdef WIN32
-  //environInit();
   environReset();
-#else
-	//initLighting();
-    initLighting(0, 0, mapWidth, mapHeight);
-#endif
 
   /* set up the scroll mins and maxs - set values to valid ones for any new map */
   scrollMinX = scrollMinY = 0;
@@ -728,19 +649,11 @@ BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
 BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
 {
   UDWORD i;
-  MAP_SAVEHEADER* psHeader;
-  MAP_SAVETILE* psTileData;
-  MAPTILE* psTile;
   GATEWAY* psCurrGate;
-  GATEWAY_SAVEHEADER* psGateHeader;
-  GATEWAY_SAVE* psGate;
-  ZONEMAP_SAVEHEADER* psZoneHeader;
-  UBYTE* psZone;
   UBYTE* psLastZone = nullptr;
-  SDWORD numGateways;
 
   // find the number of non water gateways
-  numGateways = 0;
+  SDWORD numGateways = 0;
   for (psCurrGate = gwGetGateways(); psCurrGate; psCurrGate = psCurrGate->psNext)
     if (!(psCurrGate->flags & GWR_WATERLINK))
       numGateways += 1;
@@ -766,7 +679,7 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
   }
 
   /* Put the file header on the file */
-  psHeader = (MAP_SAVEHEADER*)*ppFileData;
+  MAP_SAVEHEADER* psHeader = (MAP_SAVEHEADER*)*ppFileData;
   psHeader->aFileType[0] = 'm';
   psHeader->aFileType[1] = 'a';
   psHeader->aFileType[2] = 'p';
@@ -776,8 +689,8 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
   psHeader->height = mapHeight;
 
   /* Put the map data into the buffer */
-  psTileData = (MAP_SAVETILE*)(*ppFileData + SAVE_HEADER_SIZE);
-  psTile = psMapTiles;
+  MAP_SAVETILE* psTileData = (MAP_SAVETILE*)(*ppFileData + SAVE_HEADER_SIZE);
+  MAPTILE* psTile = psMapTiles;
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
 #ifdef WIN32
@@ -797,11 +710,11 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
   }
 
   // Put the gateway header.
-  psGateHeader = (GATEWAY_SAVEHEADER*)psTileData;
+  GATEWAY_SAVEHEADER* psGateHeader = (GATEWAY_SAVEHEADER*)psTileData;
   psGateHeader->version = 1;
   psGateHeader->numGateways = numGateways;
 
-  psGate = (GATEWAY_SAVE*)(psGateHeader + 1);
+  GATEWAY_SAVE* psGate = (GATEWAY_SAVE*)(psGateHeader + 1);
 
   i = 0;
   // Put the gateway data.
@@ -817,13 +730,13 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
     }
 
   // Put the zone header.
-  psZoneHeader = (ZONEMAP_SAVEHEADER*)psGate;
+  ZONEMAP_SAVEHEADER* psZoneHeader = (ZONEMAP_SAVEHEADER*)psGate;
   psZoneHeader->version = 2;
   psZoneHeader->numZones = static_cast<UWORD>(gwNumZoneLines());
   psZoneHeader->numEquivZones = static_cast<UWORD>(gwNumZones);
 
   // Put the zone data.
-  psZone = (UBYTE*)(psZoneHeader + 1);
+  UBYTE* psZone = (UBYTE*)(psZoneHeader + 1);
   for (i = 0; i < gwNumZoneLines(); i++)
   {
     psLastZone = psZone;
@@ -847,7 +760,7 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
       }
     }
 
-  ASSERT(( ( ((UDWORD)psLastZone) - ((UDWORD)*ppFileData) ) < *pFileSize,"Buffer overflow saving map"));
+  ASSERT_TEXT( ( ((UDWORD)psLastZone) - ((UDWORD)*ppFileData) ) < *pFileSize,"Buffer overflow saving map");
 
   return TRUE;
 }
@@ -895,28 +808,23 @@ void mapCalcAALine(SDWORD X1, SDWORD Y1, SDWORD X2, SDWORD Y2, UDWORD* pNumPoint
 extern SWORD map_Height(UDWORD x, UDWORD y)
 {
   SDWORD retVal;
-  UDWORD tileX, tileY, tileYOffset;
-  SDWORD h0, hx, hy, hxy, wTL, wTR, wBL, wBR;
-  //SDWORD	lowerHeightOffset,upperHeightOffset;
-  SDWORD dx, dy, ox, oy;
+  UDWORD tileYOffset;
+  SDWORD h0, hx, hy, hxy, wTL, wTR, wBL = 0, wBR;
+  SDWORD dx, dy;
   BOOL bWaterTile = FALSE;
-  /*	ASSERT((x < (mapWidth << TILE_SHIFT),
-      "mapHeight: x coordinate bigger than map width"));
-    ASSERT((y < (mapHeight<< TILE_SHIFT),
-      "mapHeight: y coordinate bigger than map height"));
-  */
+
   x = x > SDWORD_MAX ? 0 : x;//negative SDWORD passed as UDWORD
   x = x >= (mapWidth << TILE_SHIFT) ? ((mapWidth - 1) << TILE_SHIFT) : x;
   y = y > SDWORD_MAX ? 0 : y;//negative SDWORD passed as UDWORD
   y = y >= (mapHeight << TILE_SHIFT) ? ((mapHeight - 1) << TILE_SHIFT) : y;
 
   /* Tile comp */
-  tileX = x >> TILE_SHIFT;
-  tileY = y >> TILE_SHIFT;
+  UDWORD tileX = x >> TILE_SHIFT;
+  UDWORD tileY = y >> TILE_SHIFT;
 
   /* Inter tile comp */
-  ox = (x & (TILE_UNITS - 1));
-  oy = (y & (TILE_UNITS - 1));
+  SDWORD ox = (x & (TILE_UNITS - 1));
+  SDWORD oy = (y & (TILE_UNITS - 1));
 
 #ifdef WIN32
   if (TERRAIN_TYPE(mapTile(tileX,tileY)) == TER_WATER)
@@ -940,13 +848,10 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
 
   tileYOffset = (tileY * mapWidth);
 
-  //	ox = (SDWORD)x - (SDWORD)(tileX << TILE_SHIFT);
-  //	oy = (SDWORD)y - (SDWORD)(tileY << TILE_SHIFT);
-
-  ASSERT((ox < TILE_UNITS, "mapHeight: x offset too big"));
-  ASSERT((oy < TILE_UNITS, "mapHeight: y offset too big"));
-  ASSERT((ox >= 0, "mapHeight: x offset too small"));
-  ASSERT((oy >= 0, "mapHeight: y offset too small"));
+  ASSERT_TEXT(ox < TILE_UNITS, "mapHeight: x offset too big");
+  ASSERT_TEXT(oy < TILE_UNITS, "mapHeight: y offset too big");
+  ASSERT_TEXT(ox >= 0, "mapHeight: x offset too small");
+  ASSERT_TEXT(oy >= 0, "mapHeight: y offset too small");
 
   //different code for 4 different triangle cases
   if (psMapTiles[tileX + tileYOffset].texture & TILE_TRIFLIP)
@@ -969,7 +874,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
       dy = ((hx - hxy) * oy) / TILE_UNITS;
 
       retVal = (hxy + dx + dy) * ELEVATION_SCALE;
-      ASSERT((retVal<MAX_HEIGHT,"Map height's gone weird!!!"));
+      ASSERT_TEXT(retVal<MAX_HEIGHT,"Map height's gone weird!!!");
       return static_cast<SWORD>(retVal);
     }
     //tile split top right to bottom left object if in top left half
@@ -987,7 +892,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
     dy = ((hy - h0) * oy) / TILE_UNITS;
 
     retVal = (h0 + dx + dy) * ELEVATION_SCALE;
-    ASSERT((retVal<MAX_HEIGHT,"Map height's gone weird!!!"));
+    ASSERT_TEXT(retVal<MAX_HEIGHT,"Map height's gone weird!!!");
     return static_cast<SWORD>(retVal);
   }
   if (ox > oy) //tile split topleft to bottom right object if in top right half
@@ -1005,7 +910,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
     dx = ((hx - h0) * ox) / TILE_UNITS;
     dy = ((hxy - hx) * oy) / TILE_UNITS;
     retVal = (h0 + dx + dy) * ELEVATION_SCALE;
-    ASSERT((retVal<MAX_HEIGHT,"Map height's gone weird!!!"));
+    ASSERT_TEXT(retVal<MAX_HEIGHT,"Map height's gone weird!!!");
     return static_cast<SWORD>(retVal);
   }
   //tile split topleft to bottom right object if in bottom left half
@@ -1023,7 +928,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
   dy = ((hy - h0) * oy) / TILE_UNITS;
 
   retVal = (h0 + dx + dy) * ELEVATION_SCALE;
-  ASSERT((retVal<MAX_HEIGHT,"Map height's gone weird!!!"));
+  ASSERT_TEXT(retVal<MAX_HEIGHT,"Map height's gone weird!!!");
   return static_cast<SWORD>(retVal);
   return 0;
 }
@@ -1031,7 +936,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
 /* returns TRUE if object is above ground */
 extern BOOL mapObjIsAboveGround(BASE_OBJECT* psObj)
 {
-  SDWORD iZ, tileX = psObj->x >> TILE_SHIFT, tileY = psObj->y >> TILE_SHIFT, tileYOffset1 = (tileY * mapWidth), tileYOffset2 = ((tileY + 1) *
+  SDWORD tileX = psObj->x >> TILE_SHIFT, tileY = psObj->y >> TILE_SHIFT, tileYOffset1 = (tileY * mapWidth), tileYOffset2 = ((tileY + 1) *
            mapWidth), h1 = psMapTiles[tileYOffset1 + tileX].height, h2 = psMapTiles[tileYOffset1 + tileX + 1].height, h3 = psMapTiles[tileYOffset2 +
            tileX].height, h4 = psMapTiles[tileYOffset2 + tileX + 1].height;
 
@@ -1044,7 +949,7 @@ extern BOOL mapObjIsAboveGround(BASE_OBJECT* psObj)
     return FALSE;
 
   /* exhaustive test */
-  iZ = map_Height(psObj->x, psObj->y);
+  SDWORD iZ = map_Height(psObj->x, psObj->y);
   if (psObj->z > iZ)
     return TRUE;
   return FALSE;
@@ -1054,15 +959,13 @@ extern BOOL mapObjIsAboveGround(BASE_OBJECT* psObj)
    in tile coords */
 void getTileMaxMin(UDWORD x, UDWORD y, UDWORD* pMax, UDWORD* pMin)
 {
-  UDWORD height, i, j;
-
   *pMin = TILE_MAX_HEIGHT;
   *pMax = TILE_MIN_HEIGHT;
 
-  for (j = 0; j < 2; j++)
-    for (i = 0; i < 2; i++)
+  for (UDWORD j = 0; j < 2; j++)
+    for (UDWORD i = 0; i < 2; i++)
     {
-      height = map_TileHeight(x + i, y + j);
+      UDWORD height = map_TileHeight(x + i, y + j);
       if (*pMin > height)
         *pMin = height;
       if (*pMax < height)
@@ -1079,22 +982,21 @@ UDWORD GetHeightOfMap(void) { return mapHeight; }
 /* This will save out the visibility data */
 BOOL writeVisibilityData(STRING* pFileName)
 {
-  UBYTE* pFileData;		// Pointer to the necessary allocated memory
-  UBYTE* pVisData;		// Pointer to the start of the map data
-  UDWORD fileSize;		// How many bytes we need - depends on compression
-  FILE* pFile;			// File pointer
-  VIS_SAVEHEADER* psHeader;		// Pointer to the header part of the file
-  UDWORD mapEntries;		// Effectively, how many tiles are there?
-  UDWORD i;
+  // Pointer to the necessary allocated memory
+  // Pointer to the start of the map data
+  // How many bytes we need - depends on compression
+  // File pointer
+  // Pointer to the header part of the file
+  // Effectively, how many tiles are there?
 
   /* How many tiles do we write out data from? */
-  mapEntries = mapWidth * mapHeight;
+  UDWORD mapEntries = mapWidth * mapHeight;
 
   /* Calculate memory required */
-  fileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(UBYTE)));
+  UDWORD fileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(UBYTE)));
 
   /* Try and allocate it - freed up in same function */
-  pFileData = static_cast<UBYTE*>(MALLOC(fileSize));
+  UBYTE* pFileData = static_cast<UBYTE*>(MALLOC(fileSize));
 
   /* Did we get it? */
   if (!pFileData)
@@ -1105,7 +1007,7 @@ BOOL writeVisibilityData(STRING* pFileName)
   }
 
   /* We got the memory, so put the file header on the file */
-  psHeader = (VIS_SAVEHEADER*)pFileData;
+  VIS_SAVEHEADER* psHeader = (VIS_SAVEHEADER*)pFileData;
   psHeader->aFileType[0] = 'v';
   psHeader->aFileType[1] = 'i';
   psHeader->aFileType[2] = 's';
@@ -1115,13 +1017,13 @@ BOOL writeVisibilityData(STRING* pFileName)
   psHeader->version = CURRENT_VERSION_NUM;
 
   /* Skip past the header to the raw data area */
-  pVisData = pFileData + sizeof(struct _vis_save_header);
+  UBYTE* pVisData = pFileData + sizeof(struct _vis_save_header);
 
-  for (i = 0; i < mapWidth * mapHeight; i++)
+  for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
     pVisData[i] = psMapTiles[i].tileVisBits;
 
   /* Have a bash at opening the file to write */
-  pFile = fopen(pFileName, "wb");
+  FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
   {
     DBERROR(("Saving visibility data : couldn't open file %s", pFileName));
@@ -1153,14 +1055,8 @@ BOOL writeVisibilityData(STRING* pFileName)
 /* This will read in the visibility data */
 BOOL readVisibilityData(UBYTE* pFileData, UDWORD fileSize)
 {
-  UDWORD expectedFileSize;
-  UDWORD mapEntries;
-  VIS_SAVEHEADER* psHeader;
-  UDWORD i;
-  UBYTE* pVisData;
-
   /* See if we've been given the right file type? */
-  psHeader = (VIS_SAVEHEADER*)pFileData;
+  VIS_SAVEHEADER* psHeader = (VIS_SAVEHEADER*)pFileData;
   if (psHeader->aFileType[0] != 'v' || psHeader->aFileType[1] != 'i' || psHeader->aFileType[2] != 's' || psHeader->aFileType[3] != 'd')
   {
     DBERROR(("Read visibility data : Weird file type found? Has header letters \
@@ -1169,8 +1065,8 @@ BOOL readVisibilityData(UBYTE* pFileData, UDWORD fileSize)
   }
 
   /* How much data are we expecting? */
-  mapEntries = (mapWidth * mapHeight);
-  expectedFileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(UBYTE)));
+  UDWORD mapEntries = (mapWidth * mapHeight);
+  UDWORD expectedFileSize = (sizeof(struct _vis_save_header) + (mapEntries * sizeof(UBYTE)));
 
   /* Is that what we've been given? */
   if (fileSize != expectedFileSize)
@@ -1181,10 +1077,10 @@ BOOL readVisibilityData(UBYTE* pFileData, UDWORD fileSize)
   }
 
   /* Skip past the header gubbins - can check version number here too */
-  pVisData = pFileData + sizeof(struct _vis_save_header);
+  UBYTE* pVisData = pFileData + sizeof(struct _vis_save_header);
 
   /* For every tile... */
-  for (i = 0; i < mapWidth * mapHeight; i++)
+  for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
     /* Get the visibility data */
     psMapTiles[i].tileVisBits = pVisData[i];
 

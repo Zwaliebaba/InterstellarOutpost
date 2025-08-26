@@ -87,7 +87,7 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize
 {
   int Height;
 
-  assert(NumFonts < MAX_IVIS_FONTS-1);
+  ASSERT(NumFonts < MAX_IVIS_FONTS-1);
 
   IVIS_FONT* Font = &iVFonts[NumFonts];
 
@@ -134,7 +134,7 @@ int iV_CreateFont(IMAGEFILE *ImageFile,UWORD StartID,UWORD EndID,int SpaceSize, 
 	UWORD i;
 	IVIS_FONT *Font;
 
-	assert(NumFonts < MAX_IVIS_FONTS-1);
+	ASSERT(NumFonts < MAX_IVIS_FONTS-1);
 	
 	Font = &iVFonts[NumFonts];
 
@@ -176,7 +176,7 @@ int iV_CreateFont(IMAGEFILE *ImageFile,UWORD StartID,UWORD EndID,int SpaceSize, 
 
 void iV_SetFont(int FontID)
 {
-  assert(FontID < NumFonts);
+  ASSERT(FontID < NumFonts);
   ActiveFontID = FontID;
 }
 
@@ -893,7 +893,7 @@ void pie_DrawText(unsigned char *String,int XPos,int YPos)
 #ifdef PSX
 void pie_RenderBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow)
 {
-	assert(2+2==5);
+	ASSERT(2+2==5);
 	// ffs
 	DBPRINTF(("RenderBlueTintedBitmap called\n"));
 }
@@ -901,7 +901,7 @@ void pie_RenderBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow
 void pie_RenderDeepBlueTintedBitmap(iBitmap *bmp, int x, int y, int w, int h, int ow)
 {
 	// ffs
-	assert(2+2==5);
+	ASSERT(2+2==5);
 	DBPRINTF(("RenderDeepBlueTintedBitmap called\n"));
 }
 
@@ -950,7 +950,7 @@ void pie_RenderDeepBlueTintedBitmap(iBitmap* bmp, int x, int y, int w, int h, in
 
 void pie_RenderCharToSurface(UDWORD* lpSurface, SDWORD pitch, IMAGEFILE* ImageFile, UWORD ID, int x, int y, UWORD colour)
 {
-  assert(ID < ImageFile->Header.NumImages);
+  ASSERT(ID < ImageFile->Header.NumImages);
   IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
   UDWORD Modulus = ImageFile->TexturePages[Image->TPageID].width;
@@ -1214,7 +1214,7 @@ void TextRender270(IMAGEFILE* ImageFile, UWORD ImageID, int x, int y)
 {
   uint8* bp;
 
-  assert(ImageID < ImageFile->Header.NumImages);				// setup the image
+  ASSERT(ImageID < ImageFile->Header.NumImages);				// setup the image
   IMAGEDEF* Image = &ImageFile->ImageDefs[ImageID];
   int Modulus = ImageFile->TexturePages[Image->TPageID].width;
 

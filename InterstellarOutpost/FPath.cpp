@@ -1,11 +1,10 @@
 #include "pch.h"
-#include "Action.h"
 #include "AStar.h"
+#include "Action.h"
 #include "Findpath.h"
 #include "Formation.h"
 #include "Gateway.h"
 #include "GatewayRoute.h"
-#include "HCI.h"
 #include "Map.h"
 #include "Objects.h"
 #include "RayCast.h"
@@ -63,8 +62,8 @@ BOOL fpathInitialise(void)
 // update routine for the findpath system
 void fpathUpdate(void)
 {
-  if ((psPartialRouteObj != nullptr) && ((psPartialRouteObj->died) || (((DROID*)psPartialRouteObj)->sMove.Status != MOVEWAITROUTE) || ((
-    lastPartialFrame + 5) < static_cast<SDWORD>(frameGetFrameNumber()))))
+  if ((psPartialRouteObj != nullptr) && ((psPartialRouteObj->died) || (((DROID*)psPartialRouteObj)->sMove.Status != MOVEWAITROUTE)
+    || ((lastPartialFrame + 5) < static_cast<SDWORD>(frameGetFrameNumber()))))
     psPartialRouteObj = nullptr;
 }
 
@@ -98,7 +97,8 @@ BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y)
       return TRUE;
   }
 
-  ASSERT(( !(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1), "fpathBlockingTile: off map" ));
+  ASSERT_TEXT(!(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1),
+              "fpathBlockingTile: off map");
 
   psTile = mapTile(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
   /*
@@ -125,10 +125,10 @@ BOOL fpathGroundBlockingTile(SDWORD x, SDWORD y)
   //#endif
 
 #ifndef TEST_BED
-  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile) == TER_CLIFFFACE)
-    || (TERRAIN_TYPE(psTile) == TER_WATER))
+  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile)
+    == TER_CLIFFFACE) || (TERRAIN_TYPE(psTile) == TER_WATER))
 #else
-	if (psTile->tileInfoBits & BLOCKED)
+  if (psTile->tileInfoBits & BLOCKED)
 #endif
     return TRUE;
   return FALSE;
@@ -144,11 +144,13 @@ BOOL fpathHoverBlockingTile(SDWORD x, SDWORD y)
     // coords off map - auto blocking tile
     return TRUE;
 
-  ASSERT(( !(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1), "fpathBlockingTile: off map" ));
+  ASSERT_TEXT(!(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1),
+              "fpathBlockingTile: off map");
 
   psTile = mapTile(static_cast<UDWORD>(x), static_cast<UDWORD>(y));
 
-  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile) == TER_CLIFFFACE))
+  if ((psTile->tileInfoBits & BITS_FPATHBLOCK) || (TILE_OCCUPIED(psTile) && !TILE_IS_NOTBLOCKING(psTile)) || (TERRAIN_TYPE(psTile)
+    == TER_CLIFFFACE))
     return TRUE;
   return FALSE;
 }
@@ -159,9 +161,6 @@ BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y)
   MAPTILE* psTile;
   SDWORD iLiftHeight, iBlockingHeight;
   auto psDroid = (DROID*)g_psObjRoute;
-
-  ASSERT((PTRVALID(g_psObjRoute, sizeof(BASE_OBJECT)), "fpathLiftBlockingTile: invalid object pointer"));
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "fpathLiftBlockingTile: invalid droid pointer"));
 
   if (psDroid->droidType == DROID_TRANSPORTER)
   {
@@ -175,12 +174,13 @@ BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y)
     return FALSE;
   }
 
-  if (x < VTOL_MAP_EDGE_TILES || y < VTOL_MAP_EDGE_TILES || x >= static_cast<SDWORD>(mapWidth) - VTOL_MAP_EDGE_TILES || y >= static_cast<SDWORD>(
-    mapHeight) - VTOL_MAP_EDGE_TILES)
+  if (x < VTOL_MAP_EDGE_TILES || y < VTOL_MAP_EDGE_TILES || x >= static_cast<SDWORD>(mapWidth) - VTOL_MAP_EDGE_TILES || y >=
+    static_cast<SDWORD>(mapHeight) - VTOL_MAP_EDGE_TILES)
     // coords off map - auto blocking tile
     return TRUE;
 
-  ASSERT(( !(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1), "fpathLiftBlockingTile: off map" ));
+  ASSERT_TEXT(!(x <1 || y < 1 || x >= static_cast<SDWORD>(mapWidth)-1 || y >= static_cast<SDWORD>(mapHeight)-1),
+              "fpathLiftBlockingTile: off map");
 
   /* no tiles are blocking if returning to rearm */
   if (psDroid->action == DACTION_MOVETOREARM)
@@ -207,8 +207,8 @@ BOOL fpathLiftBlockingTile(SDWORD x, SDWORD y)
     }
 
     /* approaching cliff face; block if below it */
-    iLiftHeight = static_cast<SDWORD>(map_Height(x << TILE_SHIFT, y << TILE_SHIFT)) - static_cast<SDWORD>(
-      map_Height(g_psObjRoute->x, g_psObjRoute->y));
+    iLiftHeight = static_cast<SDWORD>(map_Height(x << TILE_SHIFT, y << TILE_SHIFT)) - static_cast<SDWORD>(map_Height(
+      g_psObjRoute->x, g_psObjRoute->y));
     if (iLiftHeight > iBlockingHeight)
       return TRUE;
     return FALSE;
@@ -237,8 +237,8 @@ SDWORD fpathDistToTile(SDWORD tileX, SDWORD tileY, SDWORD pointX, SDWORD pointY)
   xdiff = tileX - (pointX >> TILE_SHIFT);
   ydiff = tileY - (pointY >> TILE_SHIFT);
 
-  ASSERT(((xdiff >= -1 && xdiff <= 1 && ydiff >= -1 && ydiff <= 1), "fpathDistToTile: points are more than one tile apart"));
-  ASSERT((xdiff != 0 || ydiff != 0, "fpathDistToTile: points are on same tile"));
+  ASSERT_TEXT((xdiff >= -1 && xdiff <= 1 && ydiff >= -1 && ydiff <= 1), "fpathDistToTile: points are more than one tile apart");
+  ASSERT_TEXT(xdiff != 0 || ydiff != 0, "fpathDistToTile: points are on same tile");
 
   // not the most elegant solution but it works
   switch (xdiff + ydiff * 10)
@@ -275,7 +275,8 @@ SDWORD fpathDistToTile(SDWORD tileX, SDWORD tileY, SDWORD pointX, SDWORD pointY)
       ty = TILE_UNITS - (pointY & TILE_MASK);
       dist = tx > ty ? tx + ty / 2 : tx / 2 + ty;
       break;
-    default: ASSERT((FALSE, "fpathDistToTile: unexpected point relationship"));
+    default:
+      Fatal("fpathDistToTile: unexpected point relationship");
       dist = TILE_UNITS;
       break;
   }
@@ -316,8 +317,6 @@ BOOL fpathEndPointCallback(SDWORD x, SDWORD y, SDWORD dist)
 void fpathSetDirectRoute(BASE_OBJECT* psObj, SDWORD targetX, SDWORD targetY)
 {
   MOVE_CONTROL* psMoveCntl;
-
-  ASSERT((PTRVALID(psObj, sizeof(BASE_OBJECT)), "fpathSetDirectRoute: invalid object pointer\n"));
 
   if (psObj->type == OBJ_DROID)
   {
@@ -451,21 +450,28 @@ void fpathSetGatewayBlock(SDWORD zone, GATEWAY* psLast, GATEWAY* psNext)
   MAPTILE* psTile;
 
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
-    if ((psCurr != psLast) && (psCurr != psNext) && !(psCurr->flags & GWR_WATERLINK) && ((psCurr->zone1 == zone) || (psCurr->zone2 == zone)))
+  {
+    if ((psCurr != psLast) && (psCurr != psNext) && !(psCurr->flags & GWR_WATERLINK) && ((psCurr->zone1 == zone) || (psCurr->zone2
+      == zone)))
     {
       if (psCurr->x1 == psCurr->x2)
+      {
         for (pos = psCurr->y1; pos <= psCurr->y2; pos += 1)
         {
           psTile = mapTile(psCurr->x1, pos);
           psTile->tileInfoBits |= BITS_FPATHBLOCK;
         }
+      }
       else
+      {
         for (pos = psCurr->x1; pos <= psCurr->x2; pos += 1)
         {
           psTile = mapTile(pos, psCurr->y1);
           psTile->tileInfoBits |= BITS_FPATHBLOCK;
         }
+      }
     }
+  }
 
   // now set the blocking flags next to the two gateways that the route
   // is going through
@@ -474,25 +480,33 @@ void fpathSetGatewayBlock(SDWORD zone, GATEWAY* psLast, GATEWAY* psNext)
   {
     blockZone = (psLast->flags & GWR_ZONE1) ? psLast->zone1 : psLast->zone2;
     DBP2((" %d", blockZone));
-    for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx ++)
-      for (ty = psLast->y1 - 1; ty <= psLast->y2 + 1; ty ++)
+    for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx++)
+    {
+      for (ty = psLast->y1 - 1; ty <= psLast->y2 + 1; ty++)
+      {
         if (!fpathPointInGateway(tx << TILE_SHIFT, ty << TILE_SHIFT, psLast) && tileOnMap(tx, ty) && gwGetZone(tx, ty) == blockZone)
         {
           psTile = mapTile(tx, ty);
           psTile->tileInfoBits |= BITS_FPATHBLOCK;
         }
+      }
+    }
   }
   if (psNext != nullptr)
   {
     blockZone = (psNext->flags & GWR_ZONE1) ? psNext->zone2 : psNext->zone1;
     DBP2((" %d", blockZone));
-    for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx ++)
-      for (ty = psNext->y1 - 1; ty <= psNext->y2 + 1; ty ++)
+    for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx++)
+    {
+      for (ty = psNext->y1 - 1; ty <= psNext->y2 + 1; ty++)
+      {
         if (!fpathPointInGateway(tx << TILE_SHIFT, ty << TILE_SHIFT, psNext) && tileOnMap(tx, ty) && gwGetZone(tx, ty) == blockZone)
         {
           psTile = mapTile(tx, ty);
           psTile->tileInfoBits |= BITS_FPATHBLOCK;
         }
+      }
+    }
   }
   DBP2(("\n"));
 }
@@ -505,43 +519,57 @@ void fpathClearGatewayBlock(SDWORD zone, GATEWAY* psLast, GATEWAY* psNext)
   MAPTILE* psTile;
 
   for (psCurr = psGateways; psCurr; psCurr = psCurr->psNext)
+  {
     if (!(psCurr->flags & GWR_WATERLINK) && ((psCurr->zone1 == zone) || (psCurr->zone2 == zone)))
     {
       if (psCurr->x1 == psCurr->x2)
+      {
         for (pos = psCurr->y1; pos <= psCurr->y2; pos += 1)
         {
           psTile = mapTile(psCurr->x1, pos);
           psTile->tileInfoBits &= ~BITS_FPATHBLOCK;
         }
+      }
       else
+      {
         for (pos = psCurr->x1; pos <= psCurr->x2; pos += 1)
         {
           psTile = mapTile(pos, psCurr->y1);
           psTile->tileInfoBits &= ~BITS_FPATHBLOCK;
         }
+      }
     }
+  }
   // clear the flags around the route gateways
   if (psLast != nullptr)
   {
     blockZone = (psLast->flags & GWR_ZONE1) ? psLast->zone1 : psLast->zone2;
-    for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx ++)
-      for (ty = psLast->y1 - 1; ty <= psLast->y2 + 1; ty ++)
+    for (tx = psLast->x1 - 1; tx <= psLast->x2 + 1; tx++)
+    {
+      for (ty = psLast->y1 - 1; ty <= psLast->y2 + 1; ty++)
+      {
         if (!fpathPointInGateway(tx << TILE_SHIFT, ty << TILE_SHIFT, psLast) && tileOnMap(tx, ty) && gwGetZone(tx, ty) == blockZone)
         {
           psTile = mapTile(tx, ty);
           psTile->tileInfoBits &= ~BITS_FPATHBLOCK;
         }
+      }
+    }
   }
   if (psNext != nullptr)
   {
     blockZone = (psNext->flags & GWR_ZONE1) ? psNext->zone2 : psNext->zone1;
-    for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx ++)
-      for (ty = psNext->y1 - 1; ty <= psNext->y2 + 1; ty ++)
+    for (tx = psNext->x1 - 1; tx <= psNext->x2 + 1; tx++)
+    {
+      for (ty = psNext->y1 - 1; ty <= psNext->y2 + 1; ty++)
+      {
         if (!fpathPointInGateway(tx << TILE_SHIFT, ty << TILE_SHIFT, psNext) && tileOnMap(tx, ty) && gwGetZone(tx, ty) == blockZone)
         {
           psTile = mapTile(tx, ty);
           psTile->tileInfoBits &= ~BITS_FPATHBLOCK;
         }
+      }
+    }
   }
 }
 
@@ -556,7 +584,7 @@ void fpathClearIgnore(void)
     psCurr->flags &= ~GWR_IGNORE;
     numLinks = psCurr->zone1Links + psCurr->zone2Links;
     for (link = 0; link < numLinks; link += 1)
-      psCurr->psLinks[link].flags &= ~ GWRL_BLOCKED;
+      psCurr->psLinks[link].flags &= ~GWRL_BLOCKED;
   }
 }
 
@@ -572,21 +600,27 @@ void fpathGatewayCoords(GATEWAY* psGate, SDWORD* px, SDWORD* py)
   if (psGate->x1 == psGate->x2)
   {
     for (pos = psGate->y1; pos <= psGate->y2; pos += 1)
+    {
       if (!fpathBlockingTile(psGate->x1, pos) && (fabs(pos - my) < dist))
       {
         x = psGate->x1;
         y = pos;
         dist = fabs(pos - my);
       }
+    }
   }
   else
+  {
     for (pos = psGate->x1; pos <= psGate->x2; pos += 1)
+    {
       if (!fpathBlockingTile(pos, psGate->y1) && (fabs(pos - mx) < dist))
       {
         x = pos;
         y = psGate->y1;
         dist = fabs(pos - mx);
       }
+    }
+  }
 
   // if no clear tile is found just return the middle
   if (dist == SDWORD_MAX)
@@ -636,20 +670,24 @@ void fpathBlockGatewayLink(GATEWAY* psLast, GATEWAY* psCurr)
     DBP2(("   Blocking link between gateways"));
     numLinks = psLast->zone1Links + psLast->zone2Links;
     for (link = 0; link < numLinks; link += 1)
+    {
       //			if (psLast->psLinks[link].psGateway == psCurr)
       if (psLast->psLinks[link].flags & GWRL_CHILD)
       {
         DBP2((" last link %d", link));
         psLast->psLinks[link].flags |= GWRL_BLOCKED;
       }
+    }
     numLinks = psCurr->zone1Links + psCurr->zone2Links;
     for (link = 0; link < numLinks; link += 1)
+    {
       //			if (psCurr->psLinks[link].psGateway == psLast)
       if (psCurr->psLinks[link].flags & GWRL_PARENT)
       {
         DBP2((" curr link %d", link));
         psCurr->psLinks[link].flags |= GWRL_BLOCKED;
       }
+    }
     DBP2(("\n"));
   }
 }
@@ -684,12 +722,13 @@ BOOL fpathRouteCloser(MOVE_CONTROL* psMoveCntl, ASTAR_ROUTE* psAStarRoute, SDWOR
 }
 
 // create a final route from a gateway route
-SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, SDWORD GWTerrain, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy, MOVE_CONTROL* psMoveCntl)
+SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, SDWORD GWTerrain, SDWORD sx, SDWORD sy, SDWORD fx, SDWORD fy,
+                         MOVE_CONTROL* psMoveCntl)
 {
   static SDWORD linkx, linky, gwx, gwy, asret, routex, routey, matchPoints;
   static ASTAR_ROUTE sAStarRoute;
   SDWORD retval = FPR_OK, gwRet, zone;
-  static GATEWAY* psCurrRoute,* psGWRoute,* psLastGW;
+  static GATEWAY *psCurrRoute, *psGWRoute, *psLastGW;
   BOOL bRouting, bFinished;
   static BOOL bFirstRoute;
 
@@ -789,7 +828,8 @@ SDWORD fpathGatewayRoute(BASE_OBJECT* psObj, SDWORD routeMode, SDWORD GWTerrain,
       {
         //				psMoveCntl->numPoints = (UBYTE)matchPoints;
 
-        DBP2(("   astar route : (%d,%d) -> (%d,%d) zone %d\n", linkx>>TILE_SHIFT, linky>>TILE_SHIFT, gwx>>TILE_SHIFT, gwy>>TILE_SHIFT, zone));
+        DBP2(("   astar route : (%d,%d) -> (%d,%d) zone %d\n", linkx>>TILE_SHIFT, linky>>TILE_SHIFT, gwx>>TILE_SHIFT, gwy>>
+          TILE_SHIFT, zone));
         fpathSetGatewayBlock(zone, psLastGW, psCurrRoute);
         asret = fpathAStarRoute(routeMode, &sAStarRoute, linkx, linky, gwx, gwy);
         fpathClearGatewayBlock(zone, psLastGW, psCurrRoute);
@@ -901,7 +941,7 @@ void fpathSetBlockingTile(UBYTE ubPropulsionType)
       fpathBlockingTile = fpathGroundBlockingTile;
   }
 #else
-	fpathBlockingTile = fpathGroundBlockingTile;
+  fpathBlockingTile = fpathGroundBlockingTile;
 #endif
 }
 
@@ -927,8 +967,8 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
     startX = static_cast<SDWORD>(psObj->x);
     startY = static_cast<SDWORD>(psObj->y);
   }
-  else if (psObj->type == OBJ_DROID && ((DROID*)psObj)->sMove.Status == MOVEWAITROUTE && (((DROID*)psObj)->sMove.DestinationX != tX || ((DROID*)psObj)
-    ->sMove.DestinationX != tX))
+  else if (psObj->type == OBJ_DROID && ((DROID*)psObj)->sMove.Status == MOVEWAITROUTE && (((DROID*)psObj)->sMove.DestinationX != tX
+    || ((DROID*)psObj)->sMove.DestinationX != tX))
   {
     psPartialRouteObj = nullptr;
     targetX = tX;
@@ -958,7 +998,6 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
   {
     psDroid = (DROID*)psObj;
     psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-    ASSERT((PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "fpathRoute: invalid propulsion stats pointer"));
 
     fpathSetBlockingTile(psPropStats->propulsionType);
 
@@ -1074,12 +1113,15 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
     }
   }
 
-  ASSERT((startX >= 0 && startX < static_cast<SDWORD>(mapWidth)*TILE_UNITS && startY >= 0 && startY < static_cast<SDWORD>(mapHeight)*TILE_UNITS,
-           "fpathRoute: start coords off map"));
-  ASSERT((targetX >= 0 && targetX < static_cast<SDWORD>(mapWidth)*TILE_UNITS && targetY >= 0 && targetY < static_cast<SDWORD>(mapHeight)*TILE_UNITS,
-           "fpathRoute: target coords off map"));
-  ASSERT((fpathBlockingTile == fpathGroundBlockingTile || fpathBlockingTile == fpathHoverBlockingTile || fpathBlockingTile == fpathLiftBlockingTile,
-           "fpathRoute: invalid blocking function"));
+  ASSERT_TEXT(
+    startX >= 0 && startX < static_cast<SDWORD>(mapWidth)*TILE_UNITS && startY >= 0 && startY < static_cast<SDWORD>(mapHeight)*
+    TILE_UNITS, "fpathRoute: start coords off map");
+  ASSERT_TEXT(
+    targetX >= 0 && targetX < static_cast<SDWORD>(mapWidth)*TILE_UNITS && targetY >= 0 && targetY < static_cast<SDWORD>(mapHeight)*
+    TILE_UNITS, "fpathRoute: target coords off map");
+  ASSERT_TEXT(
+    fpathBlockingTile == fpathGroundBlockingTile || fpathBlockingTile == fpathHoverBlockingTile || fpathBlockingTile ==
+    fpathLiftBlockingTile, "fpathRoute: invalid blocking function");
 
   if (astarInner > FPATH_LOOP_LIMIT)
   {
@@ -1092,8 +1134,8 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
     retVal = FPR_RESCHEDULE;
     goto exit;
   }
-  if (((psPartialRouteObj != nullptr) && (psPartialRouteObj != psObj)) || ((psPartialRouteObj != psObj) && (psNextRouteDroid != nullptr) && (
-    psNextRouteDroid != (DROID*)psObj)))
+  if (((psPartialRouteObj != nullptr) && (psPartialRouteObj != psObj)) || ((psPartialRouteObj != psObj) && (psNextRouteDroid !=
+    nullptr) && (psNextRouteDroid != (DROID*)psObj)))
   {
     retVal = FPR_RESCHEDULE;
     goto exit;
@@ -1101,12 +1143,14 @@ FPATH_RETVAL fpathRoute(BASE_OBJECT* psObj, MOVE_CONTROL* psMoveCntl, SDWORD tX,
 
   DBP0(("Unit %d: ", psObj->id));
   if (psPartialRouteObj == nullptr)
-    retVal = static_cast<FPATH_RETVAL>(fpathGatewayRoute(psObj, ASR_NEWROUTE, GWTerrain, startX, startY, targetX, targetY, psMoveCntl));
+    retVal = static_cast<FPATH_RETVAL>(fpathGatewayRoute(psObj, ASR_NEWROUTE, GWTerrain, startX, startY, targetX, targetY,
+                                                         psMoveCntl));
   else
   {
     //		DBPRINTF(("Partial Route: %d\n", psDroid->id));
     psPartialRouteObj = nullptr;
-    retVal = static_cast<FPATH_RETVAL>(fpathGatewayRoute(psObj, ASR_CONTINUE, GWTerrain, startX, startY, targetX, targetY, psMoveCntl));
+    retVal = static_cast<FPATH_RETVAL>(fpathGatewayRoute(psObj, ASR_CONTINUE, GWTerrain, startX, startY, targetX, targetY,
+                                                         psMoveCntl));
   }
   if (retVal == FPR_WAIT)
   {
@@ -1144,35 +1188,35 @@ exit:
   fpathSetCurrentObject(nullptr);
 
 #if defined(JOHN) && defined(DEBUG)
-	{
-		MAPTILE				*psTile;
+  {
+    MAPTILE* psTile;
 
-		psTile = psMapTiles;
-		for(x=0; x<(SDWORD)(mapWidth*mapHeight); x+= 1)
-		{
-			if (psTile->tileInfoBits & BITS_FPATHBLOCK)
-			{
-				ASSERT((FALSE,"fpathRoute: blocking flags still in the map"));
-			}
-			psTile += 1;
-		}
-	}
+    psTile = psMapTiles;
+    for (x = 0; x < (SDWORD)(mapWidth * mapHeight); x += 1)
+    {
+      if (psTile->tileInfoBits & BITS_FPATHBLOCK)
+      {
+        ASSERT_TEXT(FALSE, "fpathRoute: blocking flags still in the map")
+        )
+        ;
+      }
+      psTile += 1;
+    }
+  }
 #endif
 
 #ifdef DEBUG_GROUP1
-	{
-		SDWORD	pos;
+  {
+    SDWORD pos;
 
-		DBP1(("Waypoints:"));
+    DBP1(("Waypoints:"));
 
-		for(pos = 0; pos < psMoveCntl->numPoints; pos += 1)
-		{
-			DBP1(("  (%d,%d)",
-				psMoveCntl->asPath[pos].x,
-				psMoveCntl->asPath[pos].y));
-		}
-		DBP1(("\n"));
-	}
+    for (pos = 0; pos < psMoveCntl->numPoints; pos += 1)
+    {
+      DBP1(("  (%d,%d)", psMoveCntl->asPath[pos].x, psMoveCntl->asPath[pos].y));
+    }
+    DBP1(("\n"));
+  }
 #endif
 
   return retVal;
@@ -1183,7 +1227,7 @@ BOOL fpathFindFirstRoutePoint(MOVE_CONTROL* psMove, SDWORD* pIndex, SDWORD x1, S
 {
   SDWORD vx1, vy1, vx2, vy2;
 
-  for (*pIndex = 0; *pIndex < psMove->numPoints; (*pIndex) ++)
+  for (*pIndex = 0; *pIndex < psMove->numPoints; (*pIndex)++)
   {
     vx1 = x1 - psMove->asPath[*pIndex].x;
     vy1 = y1 - psMove->asPath[*pIndex].y;
@@ -1210,7 +1254,9 @@ BOOL fpathFindRoute(DROID* psDroid, SDWORD sX, SDWORD sY, SDWORD tX, SDWORD tY)
 
   // now look for a unit in this formation with a route that can be used
   for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
-    if ((psCurr != psDroid) && (psCurr != (DROID*)psPartialRouteObj) && (psCurr->sMove.psFormation == psFormation) && (psCurr->sMove.numPoints > 0))
+  {
+    if ((psCurr != psDroid) && (psCurr != (DROID*)psPartialRouteObj) && (psCurr->sMove.psFormation == psFormation) && (psCurr->sMove
+      .numPoints > 0))
     {
       // find the first route point
       if (!fpathFindFirstRoutePoint(&psCurr->sMove, &index, sX, sY, psCurr->x, psCurr->y))
@@ -1243,6 +1289,7 @@ BOOL fpathFindRoute(DROID* psDroid, SDWORD sX, SDWORD sY, SDWORD tX, SDWORD tY)
         return TRUE;
       }
     }
+  }
 
   return FALSE;
 }

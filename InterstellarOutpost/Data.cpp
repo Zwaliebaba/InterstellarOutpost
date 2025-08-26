@@ -646,8 +646,6 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-#ifdef WIN32	// PC Specific IMGPAGE loader.
-
 BOOL dataIMGPAGELoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
   UNUSEDPARAMETER(size);
@@ -809,218 +807,6 @@ static void dataHWTERTILESRelease(const void* pData)
   pie_TexShutDown();
 }
 
-#else	// PSX Specific IMGPAGE loader.
-
-BOOL dataIMGPAGELoad(UBYTE *pBuffer,UDWORD Size, void **ppData)
-{
-	UWORD TPageID;
-
-	int Mode;
-	RECT VramArea;
-
-	iV_LoadTexturePage_PSX(pBuffer,&VramArea,&Mode,NULL);
- 	TPageID = GetTPage(Mode,0,VramArea.x,VramArea.y);
-
-	*ppData = (void*)TPageID;
-
-	return TRUE;
-}
-
-
-void dataIMGPAGERelease(void *pData)
-{
-	return;
-}
-
-
-BOOL dataIMGCLUTLoad(UBYTE *pBuffer, UDWORD Size, void **ppData)
-{
-	CLUTLIST *ClutList;
-
-	iV_LoadClut_PSX(pBuffer,&ClutList,FALSE);
-	*ppData = (void*)ClutList;
-
-	return TRUE;
-}
-
-
-void dataIMGCLUTRelease(void *pData)
-{
-	iV_FreeClut_PSX((CLUTLIST*)pData);
-}
-
-
-BOOL dataIMGCLUTHBLoad(UBYTE *pBuffer, UDWORD Size, void **ppData)
-{
-	CLUTLIST *ClutList;
-
-	iV_LoadClut_PSX(pBuffer,&ClutList,TRUE);	
-	*ppData = (void*)ClutList;
-
-	return TRUE;
-}
-
-
-void dataIMGCLUTHBRelease(void *pData)
-{
-	iV_FreeClut_PSX((CLUTLIST*)pData);
-}
-
-
-
-
-
-
-BOOL dataPSXPALLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	pal_SetgamePalette(pBuffer);		// in display.c ... sets gamePalette global
-	
-	*ppData=0;
-	return(TRUE);
-}
-
-
-
-BOOL dataPSXTILLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	DumpVRAM();
-	InstallTerrainGraphics(pBuffer,NULL);
-	DumpVRAM();
-	*ppData = 1;		// This must be a non-null value so that it will free up the tiles
-
-	return(TRUE);
-
-}
-
-
-// format in the file MUST be "vabname"   - with double quotes ... and with the first quote must be the first entry
-BOOL dataPSXVAGLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-// This is now hard coded in stageTwoInitialise(); this routine shouldn't be called
-
-	assert(2+2==5);	 // not used anymore
-#if(0)
-#define MAXNAME (32)
-
-	UBYTE Filename[MAXNAME];
-	UDWORD i;		 
-
-	if (pBuffer[0]!=0x22)
-	{
-		DBPRINTF(("Bad format in PSXVAG load entry!\n"));
-		return(FALSE);
-		
-	}
-
-	for (i=0;i<MAXNAME;i++)
-	{
-		char Letter;
-
-		Letter=pBuffer[i+1];
-
-		if (Letter==0x22)
-		{
-			break;
-		}
-		Filename[i]=Letter;		
-	}
-	if (i>=MAXNAME)
-	{
-		DBPRINTF(("Bad format in PSXVAG load entry-1!\n"));
-		return(FALSE);
-	}
-	Filename[i]=0;
-
-	audio_UploadNewVab(Filename);		// load vab from special WDG
-
-	*ppData = NULL;
-	return(TRUE);
-#endif
-}
-
-
-BOOL dataXATracksLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if ((GetCurrentLanguage()==LANGUAGE_GERMAN) || (GetCurrentLanguage()==LANGUAGE_FRENCH))
-	{
-		*ppData=NULL;
-
-	}
-	else
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	return (TRUE);
-}
-
-BOOL dataXATracksLoad_ger(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if (GetCurrentLanguage()==LANGUAGE_GERMAN)
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return (TRUE);
-}
-
-BOOL dataXATracksLoad_fre(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-	if (GetCurrentLanguage()==LANGUAGE_FRENCH)
-	{
-		InstallXATracks(pBuffer);
-		*ppData=1;
-	}
-	else
-	{
-		*ppData=NULL;
-	}
-	return (TRUE);
-}
-
-
-
-BOOL dataXATracksRelease(void *pData)
-{
-	ResetXATracks();
-}
-/*
-BOOL dataPSXVAGLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-	InitialiseVab(pBuffer);
-
-	*ppData = NULL;
-
-	return(TRUE);
-
-}
-*/
-
-
-
-BOOL dataPSXDUMMYLoad(UBYTE *pBuffer, UDWORD size, void **ppData)
-{
-
-// This file is just a dummy file that is just included in the .WRF file so that it is included in the .WDG file
-// ... no processing is done to it
-	
-	*ppData = NULL;
-
-	return(TRUE);
-}
-
-
-
-#endif
-
 static BOOL dataIMGLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
   IMAGEFILE* ImageFile = iV_LoadImageFile(pBuffer, size);
@@ -1093,7 +879,7 @@ static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   {
     // replace the old texture page with the new one
     SDWORD id = pie_ReloadTexPage(texfile, pBuffer);
-    ASSERT((id >=0,"pie_ReloadTexPage failed"));
+    ASSERT_TEXT(id >=0,"pie_ReloadTexPage failed");
     *ppData = nullptr;
   }
   else
@@ -1144,31 +930,6 @@ static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   return TRUE;
 }
 
-static BOOL bufferTexPageLoadSoftOnly(UBYTE* pBuffer, UDWORD size, void** ppData)
-{
-  if (!war_GetTranslucent())
-    return bufferTexPageLoad(pBuffer, size, ppData);
-  *ppData = nullptr;
-  return TRUE;
-}
-
-static BOOL bufferTexPageLoadHardOnly(UBYTE* pBuffer, UDWORD size, void** ppData)
-{
-  if (war_GetTranslucent())
-    return bufferTexPageLoad(pBuffer, size, ppData);
-  *ppData = nullptr;
-  return TRUE;
-}
-
-/* Release an iSprite */
-static void dataISpriteRelease(void* pData)
-{
-  auto psSprite = static_cast<iSprite*>(pData);
-
-  FREE(psSprite->bmp);
-  FREE(psSprite);
-}
-
 /* Release a texPage */
 static void dataTexPageRelease(const void* pData)
 {
@@ -1217,8 +978,7 @@ static void dataAudioRelease(const void* pData)
   {
     auto psTrack = static_cast<const TRACK*>(pData);
 
-    ASSERT((PTRVALID(psTrack, sizeof(TRACK)), "dataAudioRelease: invalid track pointer"));
-
+    
     audio_ReleaseTrack(psTrack);
     FREE((void*)psTrack);
   }

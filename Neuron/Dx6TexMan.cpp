@@ -1,7 +1,6 @@
 #include "pch.h"
-#include "dx6TexMan.h"
 #include "d3drender.h"
-#include "piedef.h"
+#include "dx6TexMan.h"
 #include "piePalette.h"
 #include "pieState.h"
 #include "tex.h"
@@ -106,13 +105,13 @@ BOOL dtm_Initialise(void)
 
   if (hResult != D3D_OK)
   {
-    ASSERT((FALSE,"dtm_Initialise: EnumTextureFormats failed\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE, "dtm_Initialise: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
     return FALSE;
   }
 
   if (!texInfo.bFoundGoodFormat)
   {
-    ASSERT((FALSE,"dtm_Initialise: RGB texture mode not found\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE, "dtm_Initialise: RGB texture mode not found\n%s", DDErrorToString(hResult));
     return FALSE;
   }
 
@@ -122,58 +121,58 @@ BOOL dtm_Initialise(void)
   hResult = pDD4->GetAvailableVidMem(&ddsCaps2, &totalVideoMemory, &freeVideoMemory);
   if (hResult != D3D_OK)
   {
-    ASSERT((FALSE,"dtm_Initialise: GetAvailableVidMem failed\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE, "dtm_Initialise: GetAvailableVidMem failed\n%s", DDErrorToString(hResult));
     return FALSE;
   }
 
   switch (pie_GetTexCap())
   {
     default: case TEX_CAP_UNDEFINED:
+    {
+      if (freeVideoMemory < MIN_TEX_MEMORY)
       {
-        if (freeVideoMemory < MIN_TEX_MEMORY)
+        texSize = LOW_16BIT;
+        DBERROR(("DX6 has reported insufficient texture space %d.", freeVideoMemory));
+        return FALSE;
+      }
+      if (((freeVideoMemory >= REQ_8BIT_TEX_MEMORY) && (freeVideoMemory < REQ_TEX_MEMORY)) && texInfo.b8BPPAvailable)
+      {
+#ifdef JEREMY
+        DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to 8 bit texture mode.", freeVideoMemory));
+#endif
+        texSize = FULL_8BIT;
+        texInfo.requestedPaletteMode = DDPF_PALETTEINDEXED8;
+        texInfo.requestedBPP = 8;
+        texInfo.bFoundGoodFormat = FALSE;
+        // Enumerate the texture formats, and find the closest device-supported
+        // texture pixel format
+        hResult = pD3D3->EnumTextureFormats(TextureSearchCallback, &texInfo);
+
+        if (hResult != D3D_OK)
         {
-          texSize = LOW_16BIT;
-          DBERROR(("DX6 has reported insufficient texture space %d.", freeVideoMemory));
+          DBERROR(("DX6 Initialise: EnumTextureFormats failed\n%s",DDErrorToString(hResult)));
           return FALSE;
         }
-        if (((freeVideoMemory >= REQ_8BIT_TEX_MEMORY) && (freeVideoMemory < REQ_TEX_MEMORY)) && texInfo.b8BPPAvailable)
+
+        if (!texInfo.bFoundGoodFormat)
         {
-#ifdef JEREMY
-				DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to 8 bit texture mode.", freeVideoMemory));
-#endif
-          texSize = FULL_8BIT;
-          texInfo.requestedPaletteMode = DDPF_PALETTEINDEXED8;
-          texInfo.requestedBPP = 8;
-          texInfo.bFoundGoodFormat = FALSE;
-          // Enumerate the texture formats, and find the closest device-supported
-          // texture pixel format
-          hResult = pD3D3->EnumTextureFormats(TextureSearchCallback, &texInfo);
-
-          if (hResult != D3D_OK)
-          {
-            DBERROR(("DX6 Initialise: EnumTextureFormats failed\n%s",DDErrorToString(hResult)));
-            return FALSE;
-          }
-
-          if (!texInfo.bFoundGoodFormat)
-          {
-            DBERROR(("DX6 Initialise: RGB texture mode not found\n%s",DDErrorToString(hResult)));
-            return FALSE;
-          }
-
-          hResult = pDD4->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, nullptr);
-          if (hResult != DD_OK)
-          {
-            DBERROR(("DX6 Initialise: CreatePalette failed for palettised mode.\n%s",DDErrorToString(hResult)));
-            return FALSE;
-          }
+          DBERROR(("DX6 Initialise: RGB texture mode not found\n%s",DDErrorToString(hResult)));
+          return FALSE;
         }
-        else if (freeVideoMemory < REQ_TEX_MEMORY)
+
+        hResult = pDD4->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, nullptr);
+        if (hResult != DD_OK)
         {
-          texSize = MED_16BIT;
-          DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to low texture mode.", freeVideoMemory));
+          DBERROR(("DX6 Initialise: CreatePalette failed for palettised mode.\n%s",DDErrorToString(hResult)));
+          return FALSE;
         }
       }
+      else if (freeVideoMemory < REQ_TEX_MEMORY)
+      {
+        texSize = MED_16BIT;
+        DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to low texture mode.", freeVideoMemory));
+      }
+    }
       break;
     case TEX_CAP_2M:
       texSize = MED_16BIT;
@@ -182,7 +181,7 @@ BOOL dtm_Initialise(void)
       if (texInfo.b8BPPAvailable)
       {
 #ifdef JEREMY
-				DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to 8 bit texture mode.", freeVideoMemory));
+        DBPRINTF(("DX6 has reported limited texture space %d.\nSwitching to 8 bit texture mode.", freeVideoMemory));
 #endif
         texSize = FULL_8BIT;
         texInfo.requestedPaletteMode = DDPF_PALETTEINDEXED8;
@@ -228,7 +227,8 @@ BOOL dtm_Initialise(void)
     bSpace = TRUE;
     for (i = 0; ((i < MAX_TEX_PAGES) & bSpace); i++)
     {
-      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), videoTextureSize, DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
+      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), videoTextureSize,
+                                        DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
 
       if (bSpace)
       {
@@ -279,7 +279,8 @@ BOOL dtm_Initialise(void)
     bSpace = TRUE;
     for (i = 0; ((i < HIGH_RES_PAGES) & bSpace); i++)
     {
-      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), videoTextureSize, DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
+      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), videoTextureSize,
+                                        DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
 
       if (bSpace)
       {
@@ -302,7 +303,8 @@ BOOL dtm_Initialise(void)
 
     for (i = HIGH_RES_PAGES; ((i < MAX_TEX_PAGES) & bSpace); i++)
     {
-      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), SMALL_TEXTURE_SIZE, DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
+      bSpace = dtm_CreateTextureSurface(&(aTextures[i].psSurface4), SMALL_TEXTURE_SIZE,
+                                        DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
 
       if (bSpace)
       {
@@ -356,11 +358,13 @@ BOOL dtm_ReleaseTextures(void)
 {
   //free them and try for MED textures
   for (SDWORD i = 0; (i < MAX_TEX_PAGES); i++)
+  {
     if (aTextures[i].psSurface4 != nullptr)
     {
       aTextures[i].psSurface4->Release();
       aTextures[i].psSurface4 = nullptr;
     }
+  }
 
   /* release upload surfaces */
   if (psImage256Surface4 != nullptr)
@@ -391,9 +395,11 @@ BOOL dtm_ReloadAllTextures(void)
 {
   //free them and try for MED textures
   for (SDWORD i = 0; (i < MAX_TEX_PAGES); i++)
+  {
     /* set pie texture pointer */
     if ((_TEX_PAGE[i].tex.bmp != nullptr) && (i != RADAR_TEXPAGE_D3D))
       dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
+  }
   return TRUE;
 }
 
@@ -401,6 +407,7 @@ BOOL dtm_RestoreTextures(void)
 {
   //free them and try for MED textures
   for (SDWORD i = 0; (i < MAX_TEX_PAGES); i++)
+  {
     if (aTextures[i].psSurface4->IsLost() != DD_OK)
     {
       aTextures[i].psSurface4->Restore();
@@ -408,6 +415,7 @@ BOOL dtm_RestoreTextures(void)
       if ((_TEX_PAGE[i].tex.bmp != nullptr) && (i != RADAR_TEXPAGE_D3D))
         dtm_LoadTexSurface(&_TEX_PAGE[i].tex, i);
     }
+  }
   return TRUE;
 }
 
@@ -568,16 +576,16 @@ void dx6_SetBilinear(BOOL bBilinearOn)
   if (bBilinearOn)
   {
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
-    ASSERT(( hResult == D3D_OK,"dx6_SetBilinear: bilinear SetRenderState failed\n%s",DDErrorToString(hResult) ));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-    ASSERT(( hResult == D3D_OK,"dx6_SetBilinear: bilinear SetRenderState failed\n%s",DDErrorToString(hResult) ));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
   }
   else
   {
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
-    ASSERT(( hResult == D3D_OK,"dx6_SetBilinear: bilinear SetRenderState failed\n%s",DDErrorToString(hResult) ));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
-    ASSERT(( hResult == D3D_OK,"dx6_SetBilinear: bilinear SetRenderState failed\n%s",DDErrorToString(hResult) ));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
   }
 }
 
@@ -589,7 +597,7 @@ void SetMaterial(void)
   HRESULT hResult = pd3d3->CreateMaterial(&psMtrl3, nullptr);
   if (hResult != DD_OK)
   {
-    ASSERT((FALSE,"dtm SetMaterial: CreateMaterial failed\n%s",DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE, "dtm SetMaterial: CreateMaterial failed\n%s", DDErrorToString(hResult));
     return;
   }
   ZeroMemory(&mtrl, sizeof(D3DMATERIAL));
@@ -617,7 +625,7 @@ void dtm_SetSurfaceAlpha(LPDIRECTDRAWSURFACE4 psSurf4)
   HRESULT hResult = psSurf4->GetSurfaceDesc(&ddsd);
   if (hResult != DD_OK)
   {
-    ASSERT((FALSE,"dtm_SetSurfaceAlpha: GetSurfaceDesc failed\n%s", DDErrorToString(hResult)));
+    ASSERT_TEXT(FALSE, "dtm_SetSurfaceAlpha: GetSurfaceDesc failed\n%s", DDErrorToString(hResult));
     return;
   }
 
@@ -673,7 +681,7 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
   //mar7	if (!dtm_surfLoadFrom8Bit(psSurf4, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, (texSize == FULL_8BIT)))
   if (!surfLoadFrom8Bit(psSurf4, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, pie_GetWinPal()))
   {
-    ASSERT((FALSE,"dtm SetMaterial: CreateMaterial failed."));
+    ASSERT_TEXT(FALSE, "dtm SetMaterial: CreateMaterial failed.");
     return FALSE;
   }
 
@@ -692,11 +700,11 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 BOOL dtm_BLTRadarToTex(void)
 {
 #if 0 //alpaha is set for palette used in dtm_surfLoadFrom8Bit
-	if ( D3DGetAlphaKey() == TRUE )
-	{
-		/* set transparent bits for textures with real alpha (not palettized) */
-		dtm_SetSurfaceAlpha( psRadarSurf4 );
-	}
+  if (D3DGetAlphaKey() == TRUE)
+  {
+    /* set transparent bits for textures with real alpha (not palettized) */
+    dtm_SetSurfaceAlpha(psRadarSurf4);
+  }
 #endif
 
   aTextures[RADAR_TEXPAGE_D3D].psSurface4->Blt(nullptr, psRadarSurf4, nullptr, DDBLT_WAIT, nullptr);
@@ -712,7 +720,7 @@ BOOL dtm_LoadRadarSurface(BYTE* radarBuffer)
 
   if (!dtm_surfLoadFrom8Bit(psRadarSurf4, 128, 128, radarBuffer, (texSize == FULL_8BIT)))
   {
-    ASSERT((FALSE,"dtm SetMaterial: CreateMaterial failed."));
+    ASSERT_TEXT(FALSE, "dtm SetMaterial: CreateMaterial failed.");
     return FALSE;
   }
   return dtm_BLTRadarToTex();
@@ -771,7 +779,7 @@ BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat)
   // Cannot convert iof not 16bit mode 
   */
 
-  ASSERT((DDPixelFormat->dwRGBBitCount == 16, "dtm_Build16BitTexturePalette RGB bit count not 16"));
+  ASSERT_TEXT(DDPixelFormat->dwRGBBitCount == 16, "dtm_Build16BitTexturePalette RGB bit count not 16");
 
   iColour* psPal = pie_GetGamePal();
 
@@ -786,11 +794,13 @@ BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat)
     ULONG mask = DDPixelFormat->dwRGBAlphaBitMask;
 
     if (mask != 0)
+    {
       while (!(mask & 1))
       {
         mask >>= 1;
         ap++;
       }
+    }
 
     while ((mask & 1))
     {
@@ -801,11 +811,13 @@ BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat)
     mask = DDPixelFormat->dwRBitMask;
 
     if (mask != 0)
+    {
       while (!(mask & 1))
       {
         mask >>= 1;
         rp++;
       }
+    }
 
     while ((mask & 1))
     {
@@ -816,11 +828,13 @@ BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat)
     mask = DDPixelFormat->dwGBitMask;
 
     if (mask != 0)
+    {
       while (!(mask & 1))
       {
         mask >>= 1;
         gp++;
       }
+    }
 
     while ((mask & 1))
     {
@@ -831,11 +845,13 @@ BOOL dtm_Build16BitTexturePalette(const DDPIXELFORMAT* DDPixelFormat)
     mask = DDPixelFormat->dwBBitMask;
 
     if (mask != 0)
+    {
       while (!(mask & 1))
       {
         mask >>= 1;
         bp++;
       }
+    }
 
     while ((mask & 1))
     {

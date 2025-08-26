@@ -7,7 +7,7 @@
 #include "Combat.h"
 #include "Display.h"
 #include "Display3D.h"
-#include "Effects.h"	// for waypoint display
+#include "Effects.h"	
 #include "Findpath.h"
 #include "Formation.h"
 #include "FPath.h"
@@ -16,7 +16,7 @@
 #include "HCI.h"
 #include "Map.h"
 #include "mission.h"
-#include "multiplay.h"  //ajl
+#include "multiplay.h"  
 #include "Objects.h"
 #include "orderdef.h"
 #include "projectile.h"
@@ -116,7 +116,7 @@ BASE_OBJECT* checkForRepairRange(DROID* psDroid, DROID* psTarget)
   //UDWORD		sRange;
   //	UDWORD		sensorDist;
 
-  ASSERT((psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR, "checkForRepairRange:Invalid droid type"));
+  ASSERT_TEXT(psDroid->droidType == DROID_REPAIR OR psDroid->droidType == DROID_CYBORG_REPAIR, "checkForRepairRange:Invalid droid type");
 
   if (psTarget != nullptr && psTarget->died)
     psTarget = nullptr;
@@ -153,8 +153,8 @@ BASE_OBJECT* checkForDamagedStruct(DROID* psDroid, STRUCTURE* psTarget)
 {
   STRUCTURE* psCurr;
 
-  //ASSERT((psDroid->droidType == DROID_CONSTRUCT, 
-  ASSERT((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT, "checkForDamagedStruct:Invalid unit type"));
+  //ASSERT_TEXT(psDroid->droidType == DROID_CONSTRUCT, 
+  ASSERT_TEXT(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT, "checkForDamagedStruct:Invalid unit type");
 
   if (psTarget != nullptr && psTarget->died)
     psTarget = nullptr;
@@ -618,10 +618,8 @@ void orderUpdateDroid(DROID* psDroid)
       {
         /* get repair facility pointer */
         auto psStruct = (STRUCTURE*)psDroid->psTarget;
-        ASSERT((PTRVALID(psStruct, sizeof(STRUCTURE)), "orderUpdateUnit: invalid structure pointer"));
-        auto psRepairFac = (REPAIR_FACILITY*)psStruct->pFunctionality;
-        ASSERT((PTRVALID(psRepairFac, sizeof(REPAIR_FACILITY)), "orderUpdateUnit: invalid repair facility pointer"));
-
+                auto psRepairFac = (REPAIR_FACILITY*)psStruct->pFunctionality;
+        
         xdiff = static_cast<SDWORD>(psDroid->x) - static_cast<SDWORD>(psDroid->psTarget->x);
         ydiff = static_cast<SDWORD>(psDroid->y) - static_cast<SDWORD>(psDroid->psTarget->y);
         if (xdiff * xdiff + ydiff * ydiff < (TILE_UNITS * 8) * (TILE_UNITS * 8))
@@ -683,7 +681,7 @@ void orderUpdateDroid(DROID* psDroid)
         }
         else
         {
-          ASSERT((FALSE, "orderUpdateUnit: LINEBUILD order on diagonal line"));
+          Fatal("orderUpdateUnit: LINEBUILD order on diagonal line");
           break;
         }
 
@@ -869,7 +867,7 @@ void orderUpdateDroid(DROID* psDroid)
           actionDroidObj(psDroid, DACTION_REPAIR, psObj);
       }
       break;
-    default: ASSERT((FALSE, "orderUpdateUnit: unknown order"));
+    default: Fatal("orderUpdateUnit: unknown order");
   }
 
   // catch any vtol that is rearming but has finished his order
@@ -880,7 +878,7 @@ void orderUpdateDroid(DROID* psDroid)
     psDroid->psTarget = psDroid->psActionTarget;
   }
 
-  //	ASSERT((psDroid->x != 0 && psDroid->y != 0,
+  //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
   //		"orderUpdateUnit: unit at (0,0)"));
 }
 
@@ -890,8 +888,7 @@ void orderCmdGroupBase(DROID_GROUP* psGroup, DROID_ORDER_DATA* psData)
   DROID* psCurr,* psChosen;
   SDWORD xdiff, ydiff, currdist, mindist;
 
-  ASSERT((PTRVALID(psGroup, sizeof(DROID_GROUP)), "cmdUnitOrderGroupBase: invalid unit group"));
-
+  
 #ifdef WIN32
   if (bMultiPlayer && SendCmdGroup(psGroup, psData->x, psData->y, psData->psObj))
     // turn off multiplay messages,since we've send a group one instead.
@@ -1017,15 +1014,13 @@ static void orderPlayFireSupportAudio(BASE_OBJECT* psObj)
   {
     case OBJ_DROID:
       psDroid = (DROID*)psObj;
-      ASSERT((PTRVALID(psObj, sizeof(DROID)), "orderPlayFireSupportAudio: invalid droid pointer"));
-      if (psDroid->droidType == DROID_COMMAND)
+            if (psDroid->droidType == DROID_COMMAND)
         iAudioID = ID_SOUND_ASSIGNED_TO_COMMANDER;
       else if (psDroid->droidType == DROID_SENSOR)
         iAudioID = ID_SOUND_ASSIGNED_TO_SENSOR;
       break;
 
-    case OBJ_STRUCTURE: ASSERT((PTRVALID(psObj, sizeof(STRUCTURE)), "orderPlayFireSupportAudio: invalid structure pointer"));
-      psStruct = (STRUCTURE*)psObj;
+    case OBJ_STRUCTURE:       psStruct = (STRUCTURE*)psObj;
     //check for non-CB first
       if (structStandardSensor(psStruct) || structVTOLSensor(psStruct))
         iAudioID = ID_SOUND_ASSIGNED_TO_SENSOR;
@@ -1196,8 +1191,7 @@ case DORDER_BUILD:
   //if (psDroid->droidType != DROID_CONSTRUCT)
   if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
-  ASSERT((PTRVALID(psOrder->psStats, sizeof(STRUCTURE_STATS)), "orderUnitBase: invalid structure stats pointer"));
-#if 0
+  #if 0
     // quick hack to get the droid to choose the location itself
     psRepairFac = NULL;
     iRepairFacDistSq = 0;
@@ -1254,7 +1248,7 @@ case DORDER_BUILDMODULE:
     psDroid->orderY = psOrder->psObj->y;
     psDroid->psTarget = nullptr;
     psDroid->psTarStats = (BASE_STATS*)getModuleStat((STRUCTURE*)psOrder->psObj);
-    ASSERT((psDroid->psTarStats != NULL, "orderUnitBase: should have found a module stats"));
+    ASSERT_TEXT(psDroid->psTarStats != NULL, "orderUnitBase: should have found a module stats");
     actionDroidLoc(psDroid, DACTION_BUILD, psOrder->psObj->x, psOrder->psObj->y);
   }
   break;
@@ -1263,8 +1257,7 @@ case DORDER_LINEBUILD:
   //if (psDroid->droidType != DROID_CONSTRUCT)
   if (!(psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT))
     break;
-  ASSERT((PTRVALID(psOrder->psStats, sizeof(STRUCTURE_STATS)), "orderUnitBase: invalid structure stats pointer"));
-//if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
+  //if (getDroidDestination((STRUCTURE_STATS *)psOrder->psStats,
 //		if (getDroidDestination(psOrder->psStats,
 //								psOrder->x,psOrder->y, &actionX,&actionY))
   {
@@ -1590,7 +1583,7 @@ if (!electronicDroid(psDroid))
   break;
 if (psOrder->psObj->type != OBJ_STRUCTURE)
 {
-  ASSERT((FALSE, "orderDroidBase: invalid object type for Restore order"));
+  Fatal("orderDroidBase: invalid object type for Restore order");
   break;
 }
 psDroid->order = DORDER_RESTORE;
@@ -1617,7 +1610,7 @@ psDroid->psTarget = psOrder->psObj;
 actionDroidObj(psDroid, DACTION_MOVETOREARM, psOrder->psObj);
 assignVTOLPad(psDroid, (STRUCTURE*)psOrder->psObj);
 break;
-default: ASSERT((FALSE, "orderUnitBase: unknown order"));
+default: Fatal("orderUnitBase: unknown order");
 break;
 }
 }
@@ -1627,11 +1620,10 @@ void orderDroid(DROID* psDroid, DROID_ORDER order)
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnit: Invalid unit pointer"));
-  ASSERT((order == DORDER_NONE || order == DORDER_RETREAT || order == DORDER_DESTRUCT || order == DORDER_RTR || order == DORDER_RTB || order
+    ASSERT_TEXT(order == DORDER_NONE || order == DORDER_RETREAT || order == DORDER_DESTRUCT || order == DORDER_RTR || order == DORDER_RTB || order
            == DORDER_RECYCLE || order == DORDER_RUN || order == DORDER_RUNBURN || order == DORDER_TRANSPORTIN || order == DORDER_STOP
            ,		// Added this PD.
-           "orderUnit: Invalid order"));
+           "orderUnit: Invalid order");
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -1664,10 +1656,9 @@ void orderDroidLoc(DROID* psDroid, DROID_ORDER order, UDWORD x, UDWORD y)
   //	DBPRINTF(("droid=%p\n",psDroid);
   //	memMemoryReport(NULL);
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitLoc: Invalid unit pointer"));
-  ASSERT((order == DORDER_NONE || order == DORDER_MOVE || order == DORDER_GUARD || order == DORDER_SCOUT || order == DORDER_RUN || order ==
+    ASSERT_TEXT(order == DORDER_NONE || order == DORDER_MOVE || order == DORDER_GUARD || order == DORDER_SCOUT || order == DORDER_RUN || order ==
            DORDER_PATROL || order == DORDER_TRANSPORTOUT || order == DORDER_TRANSPORTIN || order == DORDER_TRANSPORTRETURN || order ==
-           DORDER_DISEMBARK, "orderUnitLoc: Invalid order for location"));
+           DORDER_DISEMBARK, "orderUnitLoc: Invalid order for location");
 
   orderClearDroidList(psDroid);
 
@@ -1716,12 +1707,11 @@ void orderDroidObj(DROID* psDroid, DROID_ORDER order, BASE_OBJECT* psObj)
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitObj: Invalid unit pointer"));
-  ASSERT((order == DORDER_NONE || order == DORDER_HELPBUILD || order == DORDER_DEMOLISH || order == DORDER_REPAIR || order == DORDER_ATTACK
+    ASSERT_TEXT(order == DORDER_NONE || order == DORDER_HELPBUILD || order == DORDER_DEMOLISH || order == DORDER_REPAIR || order == DORDER_ATTACK
            || order == DORDER_FIRESUPPORT || order == DORDER_OBSERVE || order == DORDER_ATTACKTARGET || order == DORDER_RTR || order ==
            DORDER_RTR_SPECIFIED || order == DORDER_EMBARK || order == DORDER_GUARD || order == DORDER_DROIDREPAIR || order == DORDER_RESTORE
            || order == DORDER_BUILDMODULE || order == DORDER_REARM || order == DORDER_CLEARWRECK || order == DORDER_RECOVER,
-           "orderUnitObj: Invalid order for object"));
+           "orderUnitObj: Invalid order for object");
 
   orderClearDroidList(psDroid);
 
@@ -1814,8 +1804,7 @@ void orderDroidStatsLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStats, 
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsLoc: Invalid unit pointer"));
-  ASSERT((order == DORDER_BUILD, "orderUnitStatsLoc: Invalid order for location"));
+    ASSERT_TEXT(order == DORDER_BUILD, "orderUnitStatsLoc: Invalid order for location");
 
   //	Right, now due to some extra special weirdness, we must enusure that the coordinates
   //	are snapped to tile EDGE coordinates, so we need to mask off the bottom 6 bits
@@ -1838,8 +1827,7 @@ void orderDroidStatsLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStat
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsLoc: Invalid unit pointer"));
-
+  
   // can only queue build orders with this function
   if (order != DORDER_BUILD)
     return;
@@ -1857,9 +1845,8 @@ void orderDroidStatsTwoLoc(DROID* psDroid, DROID_ORDER order, BASE_STATS* psStat
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsTwoLoc: Invalid unit pointer"));
-  ASSERT((order == DORDER_LINEBUILD, "orderUnitStatsTwoLoc: Invalid order for location"));
-  ASSERT((x1 == x2 || y1 == y2, "orderUnitStatsTwoLoc: Invalid locations for LINEBUILD"));
+    ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLoc: Invalid order for location");
+  ASSERT_TEXT(x1 == x2 || y1 == y2, "orderUnitStatsTwoLoc: Invalid locations for LINEBUILD");
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -1876,9 +1863,8 @@ void orderDroidStatsTwoLocAdd(DROID* psDroid, DROID_ORDER order, BASE_STATS* psS
 {
   DROID_ORDER_DATA sOrder;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitStatsTwoLocAdd: Invalid unit pointer"));
-  ASSERT((order == DORDER_LINEBUILD, "orderUnitStatsTwoLocAdd: Invalid order for location"));
-  ASSERT((x1 == x2 || y1 == y2, "orderUnitStatsTwoLocAdd: Invalid locations for LINEBUILD"));
+    ASSERT_TEXT(order == DORDER_LINEBUILD, "orderUnitStatsTwoLocAdd: Invalid order for location");
+  ASSERT_TEXT(x1 == x2 || y1 == y2, "orderUnitStatsTwoLocAdd: Invalid locations for LINEBUILD");
 
   memset(&sOrder, 0, sizeof(DROID_ORDER_DATA));
   sOrder.order = order;
@@ -1940,8 +1926,7 @@ void orderDroidAdd(DROID* psDroid, DROID_ORDER_DATA* psOrder)
 #ifdef WIN32
   iVector position;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "orderUnitAdd: invalid unit pointer"));
-
+  
   if (psDroid->listSize >= ORDER_LIST_MAX)
     // no room to store the order, quit
     return;
@@ -2012,7 +1997,7 @@ BOOL orderDroidList(DROID* psDroid)
         sOrder.psObj = nullptr;
         sOrder.psStats = static_cast<BASE_STATS*>(psDroid->asOrderList[0].psOrderTarget);
         break;
-      default: ASSERT((FALSE, "orderDroidList: Invalid order"));
+      default: Fatal("orderDroidList: Invalid order");
         return FALSE;
     }
     sOrder.x = psDroid->asOrderList[0].x;
@@ -2224,8 +2209,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
             {
               psStruct = (STRUCTURE*)psObj;
-              ASSERT((PTRVALID(psObj, sizeof(STRUCTURE)), "chooseOrderObj: invalid structure pointer"));
-              if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
+                            if (psStruct->pStructureType->type == REF_REPAIR_FACILITY && psStruct->status == SS_BUILT)
                 order = DORDER_RTR_SPECIFIED;
             }
             return (order);
@@ -2316,8 +2300,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           else if (psObj->player == psDroid->player && psObj->type == OBJ_STRUCTURE)
           {
             psStruct = (STRUCTURE*)psObj;
-            ASSERT((PTRVALID(psObj, sizeof(STRUCTURE)), "chooseOrderObj: invalid structure pointer"));
-
+            
             /* check whether construction droid */
             order = DORDER_NONE;
             if (psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT)
@@ -2408,8 +2391,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           else if ((psDroid->droidType == DROID_CONSTRUCT OR psDroid->droidType == DROID_CYBORG_CONSTRUCT) && psObj->type == OBJ_FEATURE)
           {
             auto psFeature = (FEATURE*)psObj;
-            ASSERT((PTRVALID(psObj, sizeof(FEATURE)), "chooseOrderObj: invalid feature pointer"));
-            if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
+                        if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
               order = DORDER_CLEARWRECK;
             else
               order = DORDER_NONE;
@@ -2554,7 +2536,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
           //
           STRUCTURE* FindAFactory(UDWORD player, UDWORD factoryType)
           {
-            ASSERT((player < MAX_PLAYERS, "FindAFactory: invalid player number"));
+            ASSERT_TEXT(player < MAX_PLAYERS, "FindAFactory: invalid player number");
 
             for (STRUCTURE* psStruct = apsStructLists[player]; psStruct != nullptr; psStruct = psStruct->psNext)
               if (psStruct->pStructureType->type == factoryType)
@@ -3314,7 +3296,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             {
               if (!StructIsFactory(psStruct))
               {
-                ASSERT((FALSE, "setFactoryState: structure is not a factory"));
+                Fatal("setFactoryState: structure is not a factory");
                 return FALSE;
               }
 
@@ -3374,7 +3356,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
             {
               if (!StructIsFactory(psStruct))
               {
-                ASSERT((FALSE, "getFactoryState: structure is not a factory"));
+                Fatal("getFactoryState: structure is not a factory");
                 return FALSE;
               }
 

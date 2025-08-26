@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "Effects.h"
 #include "MessageDef.h"
 #include "miscImd.h"
 #include "structure.h"
@@ -88,7 +87,7 @@ BOOL multiLoadMiscImds(void)
     {
       /* Say which one and return FALSE */
       DBERROR(("Can't find misselaneous PIE file : %s",miscImds[i].pName));
-      ASSERT((0,"NULL PIE"));
+      ASSERT_TEXT(0,"NULL PIE");
       return (FALSE);
     }
     /*	If the next one's the end one, then get out now.
@@ -103,7 +102,7 @@ BOOL multiLoadMiscImds(void)
 // Returns a pointer to the imd from a #define number passed in - see above
 iIMDShape* getImdFromIndex(UDWORD index)
 {
-  ASSERT((index<MI_TOO_MANY,"Out of range index in getImdFromIndex"));
+  ASSERT_TEXT(index<MI_TOO_MANY,"Out of range index in getImdFromIndex");
 
   return (miscImds[index].pImd);
 }
@@ -121,7 +120,7 @@ iIMDShape* getRandomWreckageImd(void)
   if (WreckageIMD == nullptr)
     WreckageIMD = (getImdFromIndex(MI_WRECK0));
   // check to make sure one exists  (will fail on renderfeature if null)
-  assert(WreckageIMD);
+  ASSERT(WreckageIMD);
 
   return (WreckageIMD);
 }
@@ -133,7 +132,7 @@ iIMDShape* getRandomDebrisImd(void)
 
   DebrisIMD = getImdFromIndex(MI_DEBRIS0 + rand() % ((MI_DEBRIS4 - MI_DEBRIS0) + 1));
 
-  ASSERT((DebrisIMD != NULL,"getRandomDebrisImd : NULL PIE"));
+  ASSERT_TEXT(DebrisIMD != NULL,"getRandomDebrisImd : NULL PIE");
 
   return DebrisIMD;
 }

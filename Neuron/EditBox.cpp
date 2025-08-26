@@ -33,7 +33,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
 {
   if (psInit->style & ~(WEDB_PLAIN | WIDG_HIDDEN | WEDB_DISABLED))
   {
-    ASSERT((FALSE, "Unknown edit box style"));
+    Fatal("Unknown edit box style");
     return FALSE;
   }
 
@@ -95,7 +95,7 @@ static void insertChar(STRING* pBuffer, UDWORD* pPos, STRING ch)
   STRING* pSrc,* pDest;
   UDWORD len, count;
 
-  ASSERT((*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point"));
+  ASSERT_TEXT(*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point");
 
   len = strlen(pBuffer);
 
@@ -123,7 +123,7 @@ static void overwriteChar(STRING* pBuffer, UDWORD* pPos, STRING ch)
   STRING* pDest;
   UDWORD len;
 
-  ASSERT((*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point"));
+  ASSERT_TEXT(*pPos <= strlen(pBuffer), "insertChar: Invalid insertion point");
 
   len = strlen(pBuffer);
 
@@ -149,7 +149,7 @@ static void delCharLeft(STRING* pBuffer, UDWORD* pPos)
   STRING* pSrc,* pDest;
   UDWORD len, count;
 
-  ASSERT((*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point"));
+  ASSERT_TEXT(*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point");
 
   /* Can't delete if we are at the start of the string */
   if (*pPos == 0)
@@ -174,7 +174,7 @@ static void delCharRight(STRING* pBuffer, UDWORD* pPos)
   STRING* pSrc,* pDest;
   UDWORD len, count;
 
-  ASSERT((*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point"));
+  ASSERT_TEXT(*pPos <= strlen(pBuffer), "delCharLeft: Invalid insertion point");
 
   len = strlen(pBuffer);
 
@@ -396,7 +396,6 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
         editBoxFocusLost(psWidget);
         screenClearFocus(psContext->psScreen);
         return;
-        break;
       case INPBUF_ESC:
         break;
 
@@ -437,8 +436,7 @@ void editBoxRun(W_EDITBOX* psWidget, W_CONTEXT* psContext)
 /* Set the current string for the edit box */
 void editBoxSetString(W_EDITBOX* psWidget, const STRING* pText)
 {
-  ASSERT((PTRVALID(psWidget, sizeof(W_EDITBOX)), "editBoxSetString: Invalid edit box pointer"));
-
+  
   widgCopyString(psWidget->aText, pText);
   psWidget->state = WEDBS_FIXED;
   psWidget->printStart = 0;
@@ -481,7 +479,7 @@ void editBoxClicked(W_EDITBOX* psWidget, W_CONTEXT* psContext)
 /* Respond to loss of focus */
 void editBoxFocusLost(W_EDITBOX* psWidget)
 {
-  ASSERT(( !(psWidget->state & WEDBS_DISABLE), "editBoxFocusLost: disabled edit box"));
+  ASSERT_TEXT( !(psWidget->state & WEDBS_DISABLE), "editBoxFocusLost: disabled edit box");
 
   /* Stop editing the widget */
   psWidget->state = WEDBS_FIXED;

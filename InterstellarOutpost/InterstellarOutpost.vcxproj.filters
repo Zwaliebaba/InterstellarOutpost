@@ -441,6 +441,9 @@
     <Filter Include="Assets\WRF\Cam3\Sub3-X">
       <UniqueIdentifier>{06e52578-9717-4056-a814-13fb5261ba4c}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Assets\Cursors">
+      <UniqueIdentifier>{56b77912-1640-41f1-84d2-bc6cd7a28c11}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <Manifest Include="app.manifest">
@@ -4599,6 +4602,78 @@
     <None Include="Assets\WRF\Cam3\Sub3-X\TTypes.ttp">
       <Filter>Assets\WRF\Cam3\Sub3-X</Filter>
     </None>
+    <None Include="Assets\Cursors\cur00001.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00002.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00003.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00004.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00005.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00006.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00007.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00008.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00009.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00010.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00011.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00012.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00013.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00014.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00015.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00016.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00017.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00018.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00019.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00020.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cur00021.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cursor1.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cursor2.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
+    <None Include="Assets\Cursors\cursor3.cur">
+      <Filter>Assets\Cursors</Filter>
+    </None>
   </ItemGroup>
   <ItemGroup>
     <Natvis Include="$(MSBuildThisFileDirectory)..\..\natvis\wil.natstepfilter">
@@ -7150,5 +7225,8 @@
     <ClInclude Include="Weapons.h" />
     <ClInclude Include="WinMain.h" />
     <ClInclude Include="Wrappers.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="InterstellarOutpost.rc" />
   </ItemGroup>
 </Project>

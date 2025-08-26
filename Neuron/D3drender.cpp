@@ -5,10 +5,7 @@
 #include "pieClip.h"
 #include "piePalette.h"
 #include "pieState.h"
-#include "rendmode.h"
 #include "texd3d.h"
-
-#ifndef PIEPSX		// was #ifdef WIN32
 
 /* Defines */
 //set hardware clipping control
@@ -214,7 +211,7 @@ void BeginSceneD3D(void)
   if (hResult != D3D_OK)
     if (!bFirstError)
     {
-      ASSERT((bFirstError, "BeginSceneD3D: BeginScene failed\n%s", DDErrorToString(hResult)));
+      ASSERT_TEXT(bFirstError, "BeginSceneD3D: BeginScene failed\n%s", DDErrorToString(hResult));
       bFirstError = TRUE;
     }
 }
@@ -227,7 +224,7 @@ void EndSceneD3D(void)
   hResult = g_sD3DGlob.psD3DDevice3->EndScene();
   if (hResult != D3D_OK)
   {
-    ASSERT((bFirstError, "EndSceneD3D: EndScene failed\n%s", DDErrorToString(hResult)));
+    ASSERT_TEXT(bFirstError, "EndSceneD3D: EndScene failed\n%s", DDErrorToString(hResult));
     bFirstError = TRUE;
   }
 }
@@ -251,7 +248,7 @@ void D3DDrawPoly(int nVerts, D3DTLVERTEX* psVert)
 
   if (hResult != D3D_OK)
   {
-    ASSERT((bFirstError, "DrawTriD3D: DrawPrimitive failed\n%s", DDErrorToString(hResult)));
+    ASSERT_TEXT(bFirstError, "DrawTriD3D: DrawPrimitive failed\n%s", DDErrorToString(hResult));
     bFirstError = TRUE;
   }
 }
@@ -789,7 +786,7 @@ DWORD BitsPerPixelToBitDepth(int iBpp)
   }
 
   /* assert if got to here */
-  ASSERT((bValFound == TRUE, "BitsPerPixelToBitDepth: Unknown bitsperpixel\n"));
+  ASSERT_TEXT(bValFound == TRUE, "BitsPerPixelToBitDepth: Unknown bitsperpixel\n");
 
   return static_cast<DWORD>(0);
 }
@@ -1203,7 +1200,7 @@ LPDDPIXELFORMAT d3d_GetCurTexSurfDesc(void)
 {
   if ((g_sD3DGlob.uwNumTextureFormats == 0) || (g_sD3DGlob.uwCurrTextureFormat > g_sD3DGlob.uwNumTextureFormats))
   {
-    ASSERT((FALSE, "d3d_GetCurTexSurfDesc, Surface not initialised"));
+    Fatal("d3d_GetCurTexSurfDesc, Surface not initialised");
     return nullptr;
   }
   return &g_sD3DGlob.TextureFormat[g_sD3DGlob.uwCurrTextureFormat].ddsd;
@@ -1211,7 +1208,7 @@ LPDDPIXELFORMAT d3d_GetCurTexSurfDesc(void)
 
 LPDIRECT3DDEVICE3 d3d_GetpsD3DDevice3(void)
 {
-  ASSERT((g_sD3DGlob.psD3DDevice3 != NULL, "dx6_GetpsD3DDevice3(), Device not set."));
+  ASSERT_TEXT(g_sD3DGlob.psD3DDevice3 != NULL, "dx6_GetpsD3DDevice3(), Device not set.");
   return g_sD3DGlob.psD3DDevice3;
 }
 
@@ -1229,8 +1226,6 @@ BOOL CreateDevice(int iDriver)
 {
   HRESULT hResult;
   DDSURFACEDESC2 sDDSurfDesc;
-
-  iDriver;
 
   /* release previous device (if any) */
   RELEASE(g_sD3DGlob.psD3DDevice3);
@@ -1567,4 +1562,3 @@ void D3DTestCooperativeLevel(BOOL bGotFocus)
   }
 }
 
-#endif		// #ifndef PIEPSX - at the top of the file - FFS JS/TC - GJ

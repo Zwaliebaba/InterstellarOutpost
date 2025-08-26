@@ -15,24 +15,24 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
 {
   if (psInit->style & ~(WBAR_PLAIN | WBAR_TROUGH | WBAR_DOUBLE | WIDG_HIDDEN))
   {
-    ASSERT((FALSE, "Unknown bar graph style"));
+    Fatal("Unknown bar graph style");
     return FALSE;
   }
 
   if (psInit->orientation < WBAR_LEFT || psInit->orientation > WBAR_BOTTOM)
   {
-    ASSERT((FALSE, "barGraphCreate: Unknown orientation"));
+    Fatal("barGraphCreate: Unknown orientation");
     return FALSE;
   }
 
   if (psInit->size > WBAR_SCALE)
   {
-    ASSERT((FALSE, "barGraphCreate: Bar size out of range"));
+    Fatal("barGraphCreate: Bar size out of range");
     return FALSE;
   }
   if ((psInit->style & WBAR_DOUBLE) && (psInit->minorSize > WBAR_SCALE))
   {
-    ASSERT((FALSE, "barGraphCreate: Minor bar size out of range"));
+    Fatal("barGraphCreate: Minor bar size out of range");
     return FALSE;
   }
 
@@ -103,7 +103,7 @@ void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
   psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
   {
-    ASSERT((FALSE, "widgSetBarSize: Couldn't find widget from id"));
+    Fatal("widgSetBarSize: Couldn't find widget from id");
     return;
   }
 
@@ -112,7 +112,7 @@ void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
   else
     psBGraph->iValue = psBGraph->iRange;
 
-  size = WBAR_SCALE * psBGraph->iValue / psBGraph->iRange;
+  size = WBAR_SCALE * psBGraph->iValue / WBAR_SCALE;
 
   psBGraph->majorSize = static_cast<UWORD>(size);
 }
@@ -126,7 +126,7 @@ void widgSetMinorBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)
   psBGraph = (W_BARGRAPH*)widgGetFromID(psScreen, id);
   if (psBGraph == nullptr || psBGraph->type != WIDG_BARGRAPH)
   {
-    ASSERT((FALSE, "widgSetBarSize: Couldn't find widget from id"));
+    Fatal("widgSetBarSize: Couldn't find widget from id");
     return;
   }
 

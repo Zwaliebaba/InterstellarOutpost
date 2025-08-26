@@ -230,8 +230,6 @@ extern BOOL sendTextMessage(const char* pStr, BOOL cast);			// send a text messa
 
 extern BOOL turnOffMultiMsg(BOOL bDoit);
 
-extern UBYTE sendMap(void);
-
 extern BOOL multiplayerWinSequence(BOOL firstCall);
 
 /////////////////////////////////////////////////////////

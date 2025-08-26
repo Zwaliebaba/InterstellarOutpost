@@ -183,7 +183,7 @@ BOOL pie_PCXLoadToBuffer(char* file, iSprite* s, iColour* pal)
   _load_image(s->bmp, bsize);
 
   if (pal)
-    //		ASSERT((FALSE,"warning palette is being loaded for %s",file));
+    //		ASSERT_TEXT(FALSE,"warning palette is being loaded for %s",file));
     _load_palette(pal);
 
   iV_FileClose(_PCX_FI);
@@ -246,7 +246,7 @@ iBool iV_PCXLoad(char* file, iSprite* s, iColour* pal)
 
   if (pal)
   {
-    ASSERT((FALSE,"warning palette is being loaded for %s",file));
+    ASSERT_TEXT(FALSE,"warning palette is being loaded for %s",file);
     _load_palette(pal);
   }
 
@@ -293,7 +293,7 @@ iBool iV_PCXLoadMem(int8* pcximge, iSprite* s, iColour* pal)
 
   if (pal)
   {
-    ASSERT((FALSE,"warning palette is being loaded in iV_PCXLoadMem"));
+    ASSERT_TEXT(FALSE,"warning palette is being loaded in iV_PCXLoadMem");
     _load_palette_mem(pal);
   }
 
@@ -344,7 +344,7 @@ BOOL pie_PCXLoadMemToBuffer(int8* pcximge, iSprite* s, iColour* pal)
 
   if (pal)
   {
-    ASSERT((FALSE,"warning palette is being loaded in iV_PCXLoadMem"));
+    DebugTrace("warning palette is being loaded in iV_PCXLoadMem\n");
     _load_palette_mem(pal);
   }
 

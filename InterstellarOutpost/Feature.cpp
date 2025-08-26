@@ -1,9 +1,7 @@
 #include "pch.h"
 #include "Feature.h"
-#include "anim_id.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "Console.h"
 #include "display.h"
 #include "Effects.h"
 #include "Geometry.h"
@@ -12,23 +10,14 @@
 #include "Map.h"
 #include "MiscImd.h"
 #include "Objects.h"
-#include "Order.h"
-#include "Power.h"
 #include "Scores.h"
-#include "Structure.h"
 #include "text.h"
 #include "Visibility.h"
-#ifdef WIN32
 #include "AdvVis.h"
 #include "MultiPlay.h"
-#endif
 #include "display3d.h"
 #include "Gateway.h"
 #include "MapGrid.h"
-
-#ifdef PSX
-extern  BOOL EnableVibration;
-#endif
 
 /* The statistics for the features */
 FEATURE_STATS* asFeatureStats;
@@ -125,20 +114,17 @@ void featureType(FEATURE_STATS* psFeature, char* pType)
     psFeature->subType = FEAT_SKYSCRAPER;
     return;
   }
-  ASSERT((FALSE, "Unknown Feature Type"));
+  Fatal("Unknown Feature Type");
 }
 
 /* Load the feature stats */
 BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize)
 {
-  SBYTE* pData;
-  FEATURE_STATS* psFeature;
-  UDWORD i;
   STRING featureName[MAX_NAME_SIZE], GfxFile[MAX_NAME_SIZE], type[MAX_NAME_SIZE];
   //compName[MAX_NAME_SIZE], compType[MAX_NAME_SIZE];
 
   //keep the start so we release it at the end
-  pData = pFeatureData;
+  SBYTE* pData = pFeatureData;
 
   numFeatureStats = numCR((UBYTE*)pFeatureData, bufferSize);
 
@@ -150,8 +136,8 @@ BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize)
     return FALSE;
   }
 
-  psFeature = asFeatureStats;
-  for (i = 0; i < numFeatureStats; i++)
+  FEATURE_STATS* psFeature = asFeatureStats;
+  for (UDWORD i = 0; i < numFeatureStats; i++)
   {
     UDWORD Width, Breadth;
 
@@ -223,380 +209,13 @@ BOOL loadFeatureStats(SBYTE* pFeatureData, UDWORD bufferSize)
     psFeature++;
   }
 
-  //	FREE(pData);
-
   return TRUE;
-
-  /* Allocate the stats Array */
-  /*	numFeatureStats = 19;
-    asFeatureStats = (FEATURE_STATS *)MALLOC(sizeof(FEATURE_STATS) * numFeatureStats);
-    if (!asFeatureStats)
-    {
-      DBERROR(("Out of memory"));
-      return FALSE;
-    }
-    memset(asFeatureStats, 0, sizeof(FEATURE_STATS) * numFeatureStats);
-  
-    /* Create some simple stats 
-    ref = REF_FEATURE_START;
-    psStats = asFeatureStats;
-    psStats->pName = "Mesa Feature";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_MESA;
-    psStats->baseWidth = 6;
-    psStats->baseBreadth = 4;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mimesa1.imd");
-  
-    psStats++;
-    psStats->pName = "Mesa Feature 2";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_MESA2;
-    psStats->baseWidth = 5;
-    psStats->baseBreadth = 4;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mimesa2.imd");
-    
-    psStats++;
-    psStats->pName = "Cliff";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_CLIFF;
-    psStats->baseWidth = 7;
-    psStats->baseBreadth = 7;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "micliff.imd");
-  
-    psStats++;
-    psStats->pName = "Stack";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_STACK;
-    psStats->baseWidth = 2;
-    psStats->baseBreadth = 2;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mistack.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Building";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_BUILD_WRECK1;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miwreck.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Hovercraft";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_HOVER;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miarthov.imd");
-  
-    /* Find the hover component for it 
-    psStats->compType = COMP_PROPULSION;
-    for(comp=0; comp<numPropulsionStats; comp++)
-    {
-      if (strcmp(asPropulsionStats[comp].pName, "Hover Propulsion") == 0)
-      {
-        psStats->compIndex = comp;
-      }
-    }
-    
-    psStats++;
-    psStats->pName = "Wrecked Tank";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_TANK;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miartecm.imd");
-    
-    /* Find the ecm component for it 
-    psStats->compType = COMP_ECM;
-    for(comp=0; comp<numECMStats; comp++)
-    {
-      if (strcmp(asECMStats[comp].pName, "Heavy ECM #1") == 0)
-      {
-        psStats->compIndex = comp;
-      }
-    }
-  
-    psStats++;
-    psStats->pName = "Generic Artefact";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_GEN_ARTE;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "miartgen.imd");
-  
-    psStats++;
-    psStats->pName = "Oil Resource";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_OIL_RESOURCE;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "mislick.imd");
-  
-    psStats++;
-    psStats->pName = "Boulder 1";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_BOULDER1;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mibould1.imd");
-  
-    psStats++;
-    psStats->pName = "Boulder 2";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_BOULDER2;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mibould2.imd");
-    
-    psStats++;
-    psStats->pName = "Boulder 3";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_BOULDER3;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mibould3.imd");
-  
-    psStats++;
-    psStats->pName = "Futuristic Car";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_FUTCAR;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mifutcar.imd");
-  
-    psStats++;
-    psStats->pName = "Fururistic Van";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_FUTVAN;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "mifutvan.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Droid Hub";
-    psStats->ref = ref ++;
-    psStats->subType = FEAT_DROID;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "drwreck.imd");
-    //Value is stored for easy access to this feature in destroyDroid()
-    droidFeature = psStats - asFeatureStats;
-  
-    psStats++;
-    //Value is stored for easy access to this feature in destroyStruct
-    structFeature = psStats - asFeatureStats;
-    psStats->pName = "Wrecked Building1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_BUILD_WRECK1;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miwrek1.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Building2";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_BUILD_WRECK2;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miwrek2.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Building3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_BUILD_WRECK3;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miwrek3.imd");
-  
-    psStats++;
-    psStats->pName = "Wrecked Building4";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_BUILD_WRECK4;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = FALSE;
-    psStats->allowLOS = TRUE;
-    psStats->psImd = resGetData("IMD", "miwrek4.imd");
-  
-    /* These are test features for the LOS code 
-  /*	psStats++;
-    psStats->pName = "Cube 1,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_1_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cube 1,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_1_3.imd");
-  
-    psStats++;
-    psStats->pName = "Cube 2,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 2;
-    psStats->baseBreadth = 2;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_2_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cube 2,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 2;
-    psStats->baseBreadth = 2;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_2_3.imd");
-  
-    psStats++;
-    psStats->pName = "Cube 3,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 3;
-    psStats->baseBreadth = 3;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_3_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cube 3,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 3;
-    psStats->baseBreadth = 3;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cube_3_3.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 1,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_1_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 1,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 1;
-    psStats->baseBreadth = 1;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_1_3.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 2,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 2;
-    psStats->baseBreadth = 2;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_2_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 2,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 2;
-    psStats->baseBreadth = 2;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_2_3.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 3,1";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 3;
-    psStats->baseBreadth = 3;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_3_1.imd");
-  
-    psStats++;
-    psStats->pName = "Cyl 3,3";
-    psStats->ref = ref++;
-    psStats->subType = FEAT_LOS_OBJ;
-    psStats->baseWidth = 3;
-    psStats->baseBreadth = 3;
-    psStats->tileDraw = TRUE;
-    psStats->allowLOS = FALSE;
-    psStats->psImd = resGetData("IMD", "cyl_3_3.imd");
-  
-    psStats++;
-    ASSERT((psStats - asFeatureStats == (SDWORD)numFeatureStats,
-      "loadFeatureStats: incorrect number of features"));
-  
-    return TRUE;*/
 }
 
 /* Release the feature stats memory */
 void featureStatsShutDown(void)
 {
   FEATURE_STATS* psFeature = asFeatureStats;
-
-  //#ifndef RESOURCE_NAMES
-#if !defined(RESOURCE_NAMES) && !defined(STORE_RESOURCE_ID)
-	
-	UDWORD			inc;
-
-	for(inc=0; inc < numFeatureStats; inc++, psFeature++)
-	{
-		FREE(psFeature->pName);
-	}
-
-#endif
 
   if (numFeatureStats)
     FREE(asFeatureStats);
@@ -605,14 +224,11 @@ void featureStatsShutDown(void)
 /* Deal with damage to a feature */
 BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
 {
-  UDWORD penDamage;
-
   /* this is ignored for features */
   //(void)weaponClass;
   UNUSEDPARAMETER(weaponClass);
 
-  ASSERT((PTRVALID(psFeature, sizeof(FEATURE)), "featureDamage: Invalid feature pointer"));
-
+  
   DBP1(("featureDamage(%d): body %d armour %d damage: %d\n", psFeature->id, psFeature->body, psFeature->psStats->armour, damage));
 
   //EMP cannons do not work on Features
@@ -622,7 +238,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
   if (damage > psFeature->psStats->armour)
   {
     /* Damage has penetrated - reduce body points */
-    penDamage = damage - psFeature->psStats->armour;
+    UDWORD penDamage = damage - psFeature->psStats->armour;
     DBP1(("        penetrated: %d\n", penDamage));
     if (penDamage >= psFeature->body)
     {
@@ -658,13 +274,12 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
 void setFeatTileDraw(FEATURE* psFeat)
 {
   FEATURE_STATS* psStats = psFeat->psStats;
-  UDWORD width, breadth, mapX, mapY;
 
-  mapX = (psFeat->x >> TILE_SHIFT) - (psStats->baseWidth / 2);
-  mapY = (psFeat->y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
+  UDWORD mapX = (psFeat->x >> TILE_SHIFT) - (psStats->baseWidth / 2);
+  UDWORD mapY = (psFeat->y >> TILE_SHIFT) - (psStats->baseBreadth / 2);
   if (!psStats->tileDraw)
-    for (width = 0; width < psStats->baseWidth; width++)
-      for (breadth = 0; breadth < psStats->baseBreadth; breadth++)
+    for (UDWORD width = 0; width < psStats->baseWidth; width++)
+      for (UDWORD breadth = 0; breadth < psStats->baseBreadth; breadth++)
         SET_TILE_NODRAW(mapTile(mapX+width,mapY+breadth));
 }
 
@@ -673,10 +288,9 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
 {
   FEATURE* psFeature;
   UDWORD mapX, mapY;
-  UDWORD width, breadth, foundationMin, foundationMax, height;
+  UDWORD width, breadth;
   MAPTILE* psTile;
-  UDWORD startX, startY, max, min;
-  SDWORD i;
+  UDWORD max, min;
   UBYTE vis;
 
   //try and create the Feature
@@ -686,10 +300,10 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
   addFeature(psFeature);
 
   // get the terrain average height
-  startX = x >> TILE_SHIFT;
-  startY = y >> TILE_SHIFT;
-  foundationMin = TILE_MAX_HEIGHT;
-  foundationMax = TILE_MIN_HEIGHT;
+  UDWORD startX = x >> TILE_SHIFT;
+  UDWORD startY = y >> TILE_SHIFT;
+  UDWORD foundationMin = TILE_MAX_HEIGHT;
+  UDWORD foundationMax = TILE_MIN_HEIGHT;
   for (breadth = 0; breadth < psStats->baseBreadth; breadth++)
     for (width = 0; width < psStats->baseWidth; width++)
     {
@@ -700,7 +314,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
         foundationMax = max;
     }
   //return the average of max/min height
-  height = (foundationMin + foundationMax) / 2;
+  UDWORD height = (foundationMin + foundationMax) / 2;
 
   // check you can reach an oil resource
   if ((psStats->subType == FEAT_OIL_RESOURCE) && !gwZoneReachable(gwGetZone(startX, startY)))
@@ -758,7 +372,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
       vis = 0;
   }
 #endif
-  for (i = 0; i < MAX_PLAYERS; i++)
+  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
     psFeature->visible[i] = 0;//vis;
   //load into the map data
 
@@ -782,28 +396,28 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
 #else
 		psFeature->sDisplay.imd = NULL;
 		DBPRINTF(("buildFeature: NO WRECKS ON PSX\n"));
-		assert(0);
+		ASSERT(0);
 #endif
   }
   else
     psFeature->sDisplay.imd = psStats->psImd;
   //DBPRINTF(("%d %d\n",psStats->psImd->ymin,psStats->psImd->ymax);
 
-  assert(psFeature->sDisplay.imd);		// make sure we have an imd.
+  ASSERT(psFeature->sDisplay.imd);		// make sure we have an imd.
 
   for (width = 0; width <= psStats->baseWidth; width++)
     for (breadth = 0; breadth <= psStats->baseBreadth; breadth++)
     {
       //check not outside of map - for load save game
 #ifdef WIN32
-      ASSERT(((mapX+width) < mapWidth, "x coord bigger than map width - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id));
-      ASSERT(((mapY+breadth) < mapHeight, "y coord bigger than map height - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id));
+      ASSERT_TEXT((mapX+width) < mapWidth, "x coord bigger than map width - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id);
+      ASSERT_TEXT((mapY+breadth) < mapHeight, "y coord bigger than map height - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id);
 #endif
       psTile = mapTile(mapX + width, mapY + breadth);
       if (width != psStats->baseWidth && breadth != psStats->baseBreadth)
       {
-        ASSERT((!(TILE_HAS_FEATURE(mapTile(mapX+width,mapY+breadth))), "buildFeature - feature- %d already found at %d, %d", psFeature->id, mapX+width
-                 ,mapY+breadth));
+        ASSERT_TEXT(!(TILE_HAS_FEATURE(mapTile(mapX+width,mapY+breadth))), "buildFeature - feature- %d already found at %d, %d", psFeature->id, mapX+width
+                 ,mapY+breadth);
 
         SET_TILE_FEATURE(psTile);
         // if it's a tall feature then flag it in the map.
@@ -874,7 +488,7 @@ void featureUpdate(FEATURE* psFeat)
 // free up a feature with no visual effects
 void removeFeature(FEATURE* psDel)
 {
-  UDWORD mapX, mapY, width, breadth, player;
+  UDWORD mapX, mapY;
   MAPTILE* psTile;
   MESSAGE* psMessage;
   iVector pos;
@@ -883,12 +497,11 @@ void removeFeature(FEATURE* psDel)
   //	UWORD		uwFlameCycles, uwFlameAnims, i;
   //	UDWORD		x, y, udwFlameDelay;
 
-  ASSERT((PTRVALID(psDel, sizeof(FEATURE)), "removeFeature: invalid feature pointer\n"));
-
+  
   if (psDel->died)
   {
     // feature has already been killed, quit
-    ASSERT((FALSE, "removeFeature: feature already dead"));
+    Fatal("removeFeature: feature already dead");
     return;
   }
 
@@ -900,8 +513,8 @@ void removeFeature(FEATURE* psDel)
   //remove from the map data
   mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
   mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
-  for (width = 0; width < psDel->psStats->baseWidth; width++)
-    for (breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
+  for (UDWORD width = 0; width < psDel->psStats->baseWidth; width++)
+    for (UDWORD breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
     {
       //psor		mapTile(mapX+width, mapY+breadth)->psObject = NULL;
       psTile = mapTile(mapX + width, mapY + breadth);
@@ -925,7 +538,7 @@ void removeFeature(FEATURE* psDel)
 
   if ((psDel->psStats->subType == FEAT_GEN_ARTE) || (psDel->psStats->subType == FEAT_OIL_RESOURCE))
     // have to check all players cos if you cheat you'll get em.
-    for (player = 0; player < MAX_PLAYERS; player ++)
+    for (UDWORD player = 0; player < MAX_PLAYERS; player ++)
     {
       //see if there is a proximity message FOR THE SELECTED PLAYER at this location
       psMessage = findMessage((MSG_VIEWDATA*)psDel, MSG_PROXIMITY, selectedPlayer);
@@ -966,24 +579,20 @@ void removeFeature(FEATURE* psDel)
 /* Remove a Feature and free it's memory */
 void destroyFeature(FEATURE* psDel)
 {
-  UDWORD widthScatter, breadthScatter, heightScatter, i, explosionSize;
+  UDWORD explosionSize;
   iVector pos;
-  UDWORD width, breadth;
-  UDWORD mapX, mapY;
-  MAPTILE* psTile;
   UDWORD texture;
 
-  ASSERT((PTRVALID(psDel, sizeof(FEATURE)), "destroyFeature: invalid feature pointer\n"));
-
+  
   //---------------------------------------------------------------------------------------
   /* Only add if visible and damageable*/
   if (psDel->visible[selectedPlayer] AND psDel->psStats->damageable)
   {
     /* Set off a destruction effect */
     /* First Explosions */
-    widthScatter = TILE_UNITS / 2;
-    breadthScatter = TILE_UNITS / 2;
-    heightScatter = TILE_UNITS / 4;
+    UDWORD widthScatter = TILE_UNITS / 2;
+    UDWORD breadthScatter = TILE_UNITS / 2;
+    UDWORD heightScatter = TILE_UNITS / 4;
     //set which explosion to use based on size of feature
     if (psDel->psStats->baseWidth < 2 AND psDel->psStats->baseBreadth < 2)
       explosionSize = EXPLOSION_TYPE_SMALL;
@@ -991,7 +600,7 @@ void destroyFeature(FEATURE* psDel)
       explosionSize = EXPLOSION_TYPE_MEDIUM;
     else
       explosionSize = EXPLOSION_TYPE_LARGE;
-    for (i = 0; i < 4; i++)
+    for (UDWORD i = 0; i < 4; i++)
     {
       pos.x = psDel->x + widthScatter - rand() % (2 * widthScatter);
       pos.z = psDel->y + breadthScatter - rand() % (2 * breadthScatter);
@@ -1010,15 +619,15 @@ void destroyFeature(FEATURE* psDel)
 
       // ----- Flip all the tiles under the skyscraper to a rubble tile
       // smoke effect should disguise this happening
-      mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
-      mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
+      UDWORD mapX = (psDel->x - psDel->psStats->baseWidth * TILE_UNITS / 2) >> TILE_SHIFT;
+      UDWORD mapY = (psDel->y - psDel->psStats->baseBreadth * TILE_UNITS / 2) >> TILE_SHIFT;
       //			if(psDel->sDisplay.imd->ymax>300)
       if (psDel->psStats->subType == FEAT_SKYSCRAPER)
       {
-        for (width = 0; width < psDel->psStats->baseWidth; width++)
-          for (breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
+        for (UDWORD width = 0; width < psDel->psStats->baseWidth; width++)
+          for (UDWORD breadth = 0; breadth < psDel->psStats->baseBreadth; breadth++)
           {
-            psTile = mapTile(mapX + width, mapY + breadth);
+            MAPTILE* psTile = mapTile(mapX + width, mapY + breadth);
             // stops water texture chnaging for underwateer festures
             if (TERRAIN_TYPE(psTile) != TER_WATER)
             {
@@ -1071,7 +680,6 @@ void destroyFeature(FEATURE* psDel)
 
 SDWORD getFeatureStatFromName(STRING* pName)
 {
-  UDWORD inc;
   FEATURE_STATS* psStat;
 
 #ifdef HASH_NAMES
@@ -1087,7 +695,7 @@ SDWORD getFeatureStatFromName(STRING* pName)
 
 #endif
 
-  for (inc = 0; inc < numFeatureStats; inc++)
+  for (UDWORD inc = 0; inc < numFeatureStats; inc++)
   {
     psStat = &asFeatureStats[inc];
 #ifdef HASH_NAMES
@@ -1105,17 +713,17 @@ wreckage to clear*/
 FEATURE* checkForWreckage(DROID* psDroid)
 {
   FEATURE* psFeature;
-  UDWORD startX, startY, incX, incY;
-  SDWORD x = 0, y = 0;
+  UDWORD incX, incY;
+  SDWORD x = 0;
 
-  startX = psDroid->x >> TILE_SHIFT;
-  startY = psDroid->y >> TILE_SHIFT;
+  UDWORD startX = psDroid->x >> TILE_SHIFT;
+  UDWORD startY = psDroid->y >> TILE_SHIFT;
 
   //look around the droid - max 2 tiles distance
   for (incX = 1, incY = 1; incX < WRECK_SEARCH; incX++, incY++)
   {
     /* across the top */
-    y = startY - incY;
+    SDWORD y = startY - incY;
     for (x = startX - incX; x < static_cast<SDWORD>(startX + incX); x++)
       if (TILE_HAS_FEATURE(mapTile(x,y)))
       {

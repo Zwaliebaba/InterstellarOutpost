@@ -1,10 +1,10 @@
 #include "pch.h"
 #include "Effects.h"
 #include "Map.h"
-#include "multiplay.h"
-#include "multistat.h"
 #include "Netplay.h"
 #include "ObjMem.h"
+#include "multiplay.h"
+#include "multistat.h"
 #include "power.h"
 
 FORCE Force;														// the selected force.
@@ -138,7 +138,7 @@ void useTheForce(BOOL bAddTempl)//Luke
     y = y1;
 
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
-      ASSERT((FALSE, "UseTheForce: Unable to find a free location"));
+      Fatal("UseTheForce: Unable to find a free location");
     DBPRINTF(("force droid dropping at :%d,%d\n",x,y));
 
     // copy template

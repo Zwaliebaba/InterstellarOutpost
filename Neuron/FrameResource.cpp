@@ -1,8 +1,6 @@
 #include "pch.h"
 #include "FrameResource.h"
-#include "multiWDG.h"
 #include "ResLY.h"
-#include "wdg.h"
 
 #define SINGLE_BUFFER_LOAD
 
@@ -58,7 +56,7 @@ BOOL resInitialise(void)
 {
   //	BOOL res;
 
-  ASSERT((psResTypes == NULL, "resInitialise: resource module hasn't been shut down??"));
+  ASSERT_TEXT(psResTypes == NULL, "resInitialise: resource module hasn't been shut down??");
   psResTypes = nullptr;
 
   resBlockID = 0;
@@ -77,21 +75,12 @@ BOOL resInitialise(void)
 	AddBinaryResourceType("SCRIPT");
 #endif
 
-  FILE_InitialiseCache(2 * 1024 * 1024);		// set the cache to be 2meg for the time being ...!
-  //		WDG_SetCurrentWDG("warzone.wdg");
-  if (!wdgMultiInit())
-    return FALSE;
-
   return TRUE;
 }
 
 /* Shutdown the resource module */
 void resShutDown(void)
 {
-  FILE_ShutdownCache();
-  WDG_SetCurrentWDG(nullptr);
-  wdgMultiShutdown();
-
   if (psResTypes != nullptr)
   {
     DBPRINTF(("resShutDown: warning resources still allocated"));
@@ -109,8 +98,6 @@ BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD 
   UDWORD size;
   BLOCK_HEAP* psOldHeap;
 
-  //	FILE_SetupCache(pLoadBuffer,bufferSize);
-
   strcpy(aCurrResDir, aResDir);
 
   // Note the buffer for file data
@@ -119,52 +106,26 @@ BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD 
   // Note the block id number
   resBlockID = blockID;
 
-  BOOL bAllowWRFProcessing = WDG_AllowWRFs();
+  // make sure the WRF doesn't get loaded into a block heap
+  psOldHeap = memGetBlockHeap();
+  memSetBlockHeap(nullptr);
 
-  // Do we want to check to see if the file is in the current WDG ?
-  if (WDG_AllowWDGs() == TRUE)
-  {
-    psOldHeap = memGetBlockHeap();
+  // Load the RES file
+  if (!LoadWRF(pResFile, &pBuffer, &size))
+    return FALSE;
 
-    memSetBlockHeap(psMemHeap);
+  // now set the memory system to use the block heap
+  memSetBlockHeap(psMemHeap);
 
-    BOOL bResult =
-        WDG_ProcessWRF(pResFile, TRUE);	// we might need to return a little more than just a TRUE or FALSE here ... so that we know if the failed finding a wdg or at a later stage
+  // and parse it
+  resSetInputBuffer(pBuffer, size);
+  if (res_parse() != 0)
+    return FALSE;
 
-    memSetBlockHeap(psOldHeap);
+  // reset the memory system
+  memSetBlockHeap(psOldHeap);
 
-    // We we got all the files from the WDG we don't need to even consider the WRF
-    if (bResult == TRUE)
-      bAllowWRFProcessing = FALSE;
-  }
-
-  if (bAllowWRFProcessing == TRUE)
-  {
-#ifndef FINALBUILD		// don't allow wrf's on final build
-    // make sure the WRF doesn't get loaded into a block heap
-    psOldHeap = memGetBlockHeap();
-    memSetBlockHeap(nullptr);
-
-    // Load the RES file
-    if (!LoadWRF(pResFile, &pBuffer, &size))
-      return FALSE;
-
-    // now set the memory system to use the block heap
-    memSetBlockHeap(psMemHeap);
-
-    // and parse it
-    resSetInputBuffer(pBuffer, size);
-    if (res_parse() != 0)
-      return FALSE;
-
-    // reset the memory system
-    memSetBlockHeap(psOldHeap);
-
-    ReleaseWRF(&pBuffer);
-#else
-		return FALSE;
-#endif
-  }
+  ReleaseWRF(&pBuffer);
 
   return TRUE;
 }
@@ -179,7 +140,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 #ifdef DEBUG
   // Check for a duplicate type
   for (psT = psResTypes; psT; psT = psT->psNext)
-    ASSERT((strcmp(psT->aType, pType) != 0, "resAlloc: Duplicate function for type: %s", pType));
+    ASSERT_TEXT(strcmp(psT->aType, pType) != 0, "resAlloc: Duplicate function for type: %s", pType);
 #endif
 
   // Allocate the memory
@@ -187,7 +148,6 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
   if (!psT)
   {
     DBERROR(("resAlloc: Out of memory"));
-    return FALSE;
   }
 
   // setup the structure
@@ -275,8 +235,6 @@ UDWORD GetLastHashName(void) { return (LastHashName); }
 // Set the resource name of the last resource file loaded
 void SetLastHashName(UDWORD HashName) { LastHashName = HashName; }
 
-#ifdef WIN32
-
 // load a file from disk into a fixed memory buffer
 BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
 {
@@ -285,19 +243,18 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   *ppBuffer = pFileBuffer;
 
   // try and open the file
-  HANDLE hFile = CreateFile(pFileName, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
+  auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));
+  HANDLE hFile = CreateFile(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
   {
-    DBERROR(("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError())));
-    return FALSE;
+    DBERROR(("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError())));
   }
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
   if (*pSize >= static_cast<UDWORD>(fileBufferSize))
   {
-    DBERROR(("file too big !!:%s size %d\n", pFileName, *pSize));
-    return FALSE;
+    DBERROR(("file too big !!:{} size {}n", pFileName, *pSize));
   }
 
   // load the file into the buffer
@@ -305,7 +262,6 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   if (!retVal || *pSize != bytesRead)
   {
     DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
-    return FALSE;
   }
   pFileBuffer[*pSize] = 0;
 
@@ -319,10 +275,8 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   return TRUE;
 }
 
-#endif
-
 // Structure for each file currently in use in the resource  ... probably only going to be one ... but we will handle upto MAXLOADEDRESOURCE
-using RESOURCEFILE = struct
+struct RESOURCEFILE
 {
   UBYTE* pBuffer;	// a pointer to the data
   UDWORD size;	// number of bytes
@@ -425,8 +379,8 @@ void ResetBinaryResourceTypeCount(void) { BinaryResourceTypeCount = 0; }
 
 void AddBinaryResourceType(char* ResourceType)
 {
-  assert(strlen(ResourceType)<=MAXBINTYPENAME);		// Type name is too long (can only be 3 letters)
-  assert(BinaryResourceTypeCount<=(MAXBINTYPES-1));	// too many types of binary file
+  ASSERT(strlen(ResourceType)<=MAXBINTYPENAME);		// Type name is too long (can only be 3 letters)
+  ASSERT(BinaryResourceTypeCount<=(MAXBINTYPES-1));	// too many types of binary file
 
   strcpy(BinaryTypeNames[BinaryResourceTypeCount], ResourceType);
   BinaryResourceTypeCount++;
@@ -497,7 +451,7 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
 #else
 					DBPRINTF(("resLoadFile: Duplicate file name: %s (hash %x) for type %x",pFile, HashedName, psT->HashedType));
 #endif
-          //assert(2+2==5);
+          //ASSERT(2+2==5);
 
           // assume that they are actually both the same and silently fail
           // lovely little hack to allow some files to be loaded from disk (believe it or not!).
@@ -607,7 +561,7 @@ void* resGetDataFromHash(const char* pType, UDWORD HashedID)
 #ifdef PSX
 		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
 #endif
-    ASSERT((FALSE, "resGetData: Unknown type: %s", pType));
+    Fatal("resGetData: Unknown type: %s", pType);
     return nullptr;
   }
 
@@ -624,7 +578,7 @@ void* resGetDataFromHash(const char* pType, UDWORD HashedID)
 #ifdef PSX
 		DBPRINTF(("resGetDataFromHash: Unknown ID:"));
 #endif
-    ASSERT((FALSE, "resGetDataFromHash: Unknown ID:"));
+    Fatal("resGetDataFromHash: Unknown ID:");
     return nullptr;
   }
 
@@ -652,7 +606,7 @@ void* resGetData(const char* pType, const STRING* pID)
 #ifdef PSX
 		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
 #endif
-    ASSERT((FALSE, "resGetData: Unknown type: %s", pType));
+    Fatal("resGetData: Unknown type: %s", pType);
     return nullptr;
   }
 
@@ -669,7 +623,7 @@ void* resGetData(const char* pType, const STRING* pID)
 #ifdef PSX
 		DBPRINTF(("resGetData: Unknown ID: %s\n", pID));
 #endif
-    ASSERT((FALSE, "resGetData: Unknown ID: %s", pID));
+    Fatal("resGetData: Unknown ID: %s", pID);
     return nullptr;
   }
 
@@ -694,7 +648,7 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 
   if (psT == nullptr)
   {
-    ASSERT((FALSE, "resGetHashfromData: Unknown type: %x", HashedType));
+    Fatal("resGetHashfromData: Unknown type: %x", HashedType);
     return FALSE;
   }
 
@@ -705,7 +659,7 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 
   if (psRes == nullptr)
   {
-    ASSERT((FALSE, "resGetHashfromData:: couldn't find data for type %x\n", HashedType));
+    Fatal("resGetHashfromData:: couldn't find data for type %x\n", HashedType);
     return FALSE;
   }
 
@@ -737,7 +691,7 @@ BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID)
 #ifdef PSX
 		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
 #endif
-		ASSERT((FALSE, "resGetData: Unknown type: %s", pType));
+		Fatal("resGetData: Unknown type: %s", pType));
 		return FALSE;
 	}
 
@@ -757,7 +711,7 @@ BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID)
 #ifdef PSX
 		DBPRINTF(("resGetIDfromData: couldn't find data for type %s\n", pType));
 #endif
-		ASSERT((FALSE, "resGetIDfromData: couldn't find data for type %s\n", pType));
+		Fatal("resGetIDfromData: couldn't find data for type %s\n", pType));
 		return FALSE;
 	}
 
@@ -786,7 +740,7 @@ BOOL resPresent(const char* pType, const STRING* pID)
 
   /* Bow out if unrecognised type */
   if (psT == nullptr)
-    //		ASSERT((FALSE, "resPresent: Unknown type"));
+    //		Fatal("resPresent: Unknown type"));
     return FALSE;
 
   {
@@ -829,7 +783,7 @@ void resReleaseAll(void)
       if (psT->release != nullptr)
         psT->release(resGetResDataPointer(psRes));
       else
-        ASSERT((FALSE,"resReleaseAll: NULL release function"));
+        ASSERT_TEXT(FALSE,"resReleaseAll: NULL release function");
       psNRes = psRes->psNext;
       FREE(psRes);
     }
@@ -853,7 +807,7 @@ void resReleaseBlockData(SDWORD blockID)
     RES_DATA* psPRes = nullptr;
     for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
-      ASSERT((psRes != NULL,"resReleaseBlockData: null pointer passed into loop"));
+      ASSERT_TEXT(psRes != NULL,"resReleaseBlockData: null pointer passed into loop");
 
       if (resGetResBlockID(psRes) == blockID)
       {
@@ -870,7 +824,7 @@ void resReleaseBlockData(SDWORD blockID)
         if (psT->release != nullptr)
           psT->release(resGetResDataPointer(psRes));
         else
-          ASSERT((FALSE,"resReleaseAllData: NULL release function"));
+          ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
 
         psNRes = psRes->psNext;
         FREE(psRes);
@@ -885,10 +839,10 @@ void resReleaseBlockData(SDWORD blockID)
         psPRes = psRes;
         psNRes = psRes->psNext;
       }
-      ASSERT((psNRes != (RES_DATA *)0xdddddddd,"resReleaseBlockData: next data (next pointer) already freed"));
+      ASSERT_TEXT(psNRes != (RES_DATA *)0xdddddddd,"resReleaseBlockData: next data (next pointer) already freed");
     }
     psNT = resNextType(psT);
-    ASSERT((psNT != (RES_TYPE *)0xdddddddd,"resReleaseBlockData: next data (next pointer) already freed"));
+    ASSERT_TEXT(psNT != (RES_TYPE *)0xdddddddd,"resReleaseBlockData: next data (next pointer) already freed");
   }
 }
 
@@ -916,7 +870,7 @@ void resReleaseAllData(void)
       if (psT->release != nullptr)
         psT->release(resGetResDataPointer(psRes));
       else
-        ASSERT((FALSE,"resReleaseAllData: NULL release function"));
+        ASSERT_TEXT(FALSE,"resReleaseAllData: NULL release function");
 
       psNRes = psRes->psNext;
       FREE(psRes);
@@ -960,62 +914,4 @@ void resDefineLoadFuncTable(RES_TYPE* ResourceTypes)
   }
 }
 
-// Now call the correct routine based on the file type
-BOOL FILE_ProcessFile(WRFINFO* CurrentFile, UBYTE* pRetreivedFile)
-{
-  RES_TYPE* psT;
-  void* pData;	// return data from buffer loading ... is this used any more ?
-
-  // first scan through all the types finding a matching one
-  for (psT = psResTypes; resValidType(psT); psT = resNextType(psT))
-    if (psT->HashedType == CurrentFile->type)
-      break;
-  if (psT == nullptr)		// none found then error and panic
-  {
-    DBPRINTF(("Unknown resource type %x\n",CurrentFile->type));
-    return FALSE;
-  }
-
-  // This is the normal hash value that is used to indentify the resource
-  // it is normally just a hased version of the filename
-  // however sometime the filename can change in buffload (e.g. when loading texture pages)
-  // we need the ability to adjust the hash value as well! - absoulutly insane!
-  CurrentFileNameHash = CurrentFile->name;
-
-  // Now process the buffer data by calling the relevant buffer command
-  if (!psT->buffLoad(pRetreivedFile, CurrentFile->filesize, &pData))
-  {
-#ifdef WIN32
-    DBPRINTF(("No buffer command for this type %s\n",psT->aType));
-#else
-		DBPRINTF(("No buffer command for this type %x\n",psT->HashedType));
-#endif
-    return FALSE;
-  }
-
-  if (pData != nullptr)
-  {
-    auto psRes = static_cast<RES_DATA*>(MALLOC(sizeof(RES_DATA)));
-    if (!psRes)
-    {
-      DBERROR(("resLoadFile: Out of memory"));
-      psT->release(pData);
-      return FALSE;
-    }
-
-    // LastResourceFilename may have been changed (e.g. by TEXPAGE loading)
-    // So we need to adjust the hashed name as well
-
-    //		resDataInit(psRes,CurrentFile->name,pData,resBlockID);
-
-    resDataInit(psRes, "a wdg file", CurrentFileNameHash, pData, resBlockID);
-
-    // Add the resource to the list
-    psRes->psNext = psT->psRes;
-    psT->psRes = psRes;
-  }
-
-  return TRUE;
-}
-
-void SetLastResourceHash(char* fname) { CurrentFileNameHash = HashStringIgnoreCase(fname); }
+void SetLastResourceHash(const char* fname) { CurrentFileNameHash = HashStringIgnoreCase(fname); }

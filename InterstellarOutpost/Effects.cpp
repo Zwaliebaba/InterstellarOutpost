@@ -432,7 +432,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
     case EFFECT_FIREWORK:
       effectSetUpFirework(&asEffectsList[freeEffect]);
       break;
-    default: ASSERT((FALSE,"Weirdy group type for an effect"));
+    default: ASSERT_TEXT(FALSE,"Weirdy group type for an effect");
       break;
   }
 
@@ -445,13 +445,13 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
 
   /* Looks like we didn't establish an imd for the effect */
   /*
-  ASSERT((asEffectsList[freeEffect].imd != NULL OR group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER,
+  ASSERT_TEXT(asEffectsList[freeEffect].imd != NULL OR group == EFFECT_DESTRUCTION OR group == EFFECT_FIRE OR group == EFFECT_SAT_LASER,
     "null effect imd"));
   */
 
 #ifdef DEBUG
   if (validatePie(group, type, asEffectsList[freeEffect].imd) == FALSE)
-    ASSERT((FALSE,"No PIE found or specified for an effect"));
+    ASSERT_TEXT(FALSE,"No PIE found or specified for an effect");
 #endif
 
   /* No more slots available? */
@@ -1286,7 +1286,7 @@ void updateDestruction(EFFECT* psEffect)
         breadthScatter = TILE_UNITS / 6;
         heightScatter = TILE_UNITS / 6;
         break;
-      default: ASSERT((FALSE,"Weirdy destruction type effect"));
+      default: ASSERT_TEXT(FALSE,"Weirdy destruction type effect");
         break;
     }
 
@@ -2220,7 +2220,7 @@ void effectSetupSmoke(EFFECT* psEffect)
       psEffect->velocity.y = MAKEFRACT((5+rand()%10));
       psEffect->baseScale = 25;
       break;
-    default: ASSERT((FALSE,"Weird smoke type"));
+    default: ASSERT_TEXT(FALSE,"Weird smoke type");
       break;
   }
 
@@ -2261,7 +2261,7 @@ void effectSetupGraviton(EFFECT* psEffect)
       psEffect->velocity.z = GRAVITON_INIT_VEL_Z / 2;
       psEffect->velocity.y = GRAVITON_INIT_VEL_Y;
       break;
-    default: ASSERT((FALSE,"Weirdy type of graviton"));
+    default: ASSERT_TEXT(FALSE,"Weirdy type of graviton");
       break;
   }
 
@@ -2611,7 +2611,7 @@ UDWORD EffectGetNumFrames(EFFECT* psEffect)
 	if(psEffect->imd->flags & iV_IMD_XEFFECT) {
 		return ((iIMDShapeEffect*)psEffect->imd)->numframes;
 	} else {
-//		assert(2+2==5);			// no normal imd shape effects on psx
+//		ASSERT(2+2==5);			// no normal imd shape effects on psx
 		DBPRINTF(("1 no normal imd shape effects on psx\n"));
 		return 0;
 
@@ -2629,7 +2629,7 @@ UDWORD IMDGetNumFrames(iIMDShape* Shape)
 		return ((iIMDShapeEffect*)Shape)->numframes;
 	} else 
 	{
-//		assert(2+2==5);			// no normal imd shape effects on psx
+//		ASSERT(2+2==5);			// no normal imd shape effects on psx
 		DBPRINTF(("2 no normal imd shape effects on psx\n"));
 		return 0;
 //		return Shape->numFrames;
@@ -2645,7 +2645,7 @@ UDWORD IMDGetAnimInterval(iIMDShape* Shape)
 	if(Shape->flags & iV_IMD_XEFFECT) {
 		return 50;
 	} else {
-		assert(2+2==5);			// no normal imd shape effects on psx
+		ASSERT(2+2==5);			// no normal imd shape effects on psx
 		return 0;
 
 //		return Shape->animInterval;
@@ -2914,22 +2914,6 @@ BOOL writeFXData(STRING* pFileName)
   for (i = 0; i < MAX_EFFECTS; i++)
     if (asEffectsList[i].status == ES_ACTIVE)
     {
-      /*
-			restore = FALSE;
-			// Can't save out the pointer, so hash it first 
-			if(asEffectsList[i].imd)
-			{
-				restore = TRUE;
-				psTemp = asEffectsList[i].imd;
-				psOrig =asEffectsList[i].imd;
-				asEffectsList[i].imd = (iIMDShape*)resGetHashfromData("IMD",psOrig,&imdHashedNumber);
-			}
-			memcpy(pFXData,&asEffectsList[i],sizeof(struct _effect_def));
-			if(restore)
-			{
-				asEffectsList[i].imd = psTemp;
-			}
-			*/
       memcpy(pFXData, &asEffectsList[i], sizeof(struct _effect_def));
       /* Is there an imd? */
       if (asEffectsList[i].imd)
@@ -2947,14 +2931,12 @@ BOOL writeFXData(STRING* pFileName)
   if (!pFile)
   {
     DBERROR(("Saving FX data : couldn't open file %s", pFileName));
-    return (FALSE);
   }
 
   /* Now, try and write it out */
   if (fwrite(pFileData, 1, fileSize, pFile) != fileSize)
   {
     DBERROR(("Saving FX data : write failed for %s", pFileName));
-    return (FALSE);
   }
 
   /* Finally, try and close it */

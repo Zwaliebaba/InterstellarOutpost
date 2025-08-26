@@ -115,7 +115,7 @@ static BOOL pushedKeyCombo(UDWORD subkey)
   KEY_MAPPING* psMapping = keyGetMappingFromFunction(selectedKeyMap->function);
 
   /* Cough if it's not there */
-  ASSERT((psMapping!=NULL,"Trying to patch a non-existant function mapping - whoop whoop!!!"));
+  ASSERT_TEXT(psMapping!=NULL,"Trying to patch a non-existant function mapping - whoop whoop!!!");
 
   /* Now alter it to the new values */
   psMapping->metaKeyCode = metakey;

@@ -184,7 +184,7 @@ BOOL pie_Hardware(void) { return rendStates.bHardware; }
 
 void pie_SetDirectDrawDeviceName(char* pDDDeviceName)
 {
-  ASSERT((strlen(pDDDeviceName) < 255,"DirectDraw device string exceeds max string length."));
+  ASSERT_TEXT(strlen(pDDDeviceName) < 255,"DirectDraw device string exceeds max string length.");
   if (strlen(pDDDeviceName) >= 255)
     pDDDeviceName[255] = 0;
   strcpy(rendStates.DDrawDriverName, pDDDeviceName);
@@ -194,7 +194,7 @@ char* pie_GetDirectDrawDeviceName(void) { return rendStates.DDrawDriverName; }
 
 void pie_SetDirect3DDeviceName(const char* pD3DDeviceName)
 {
-  ASSERT((strlen(pD3DDeviceName) < 255,"Direct3D device string exceeds max string length."));
+  ASSERT_TEXT(strlen(pD3DDeviceName) < 255,"Direct3D device string exceeds max string length.");
   strncpy_s(rendStates.D3DDriverName, pD3DDeviceName, 255);
 }
 

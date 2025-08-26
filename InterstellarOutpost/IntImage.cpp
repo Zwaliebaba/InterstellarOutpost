@@ -2,7 +2,6 @@
 #include "IntImage.h"
 #include "BitImage.h"
 #include "ivisdef.h"
-#include "Map.h"
 #include "pieMode.h"
 #include "pieState.h"
 #include "vid.h"
@@ -14,9 +13,6 @@ static BOOL EnableLocks = TRUE;
 static SDWORD LockRefs = 0;
 
 IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
-#ifdef PSX
-//IMAGEFILE *EffectImages;
-#endif
 
 #ifdef WIN32
 // Form frame definitions.
@@ -128,7 +124,7 @@ void DrawEnd(void)
   {
     LockRefs--;
 
-    ASSERT((LockRefs >= 0,"Inbalanced DrawEnd()"));
+    ASSERT_TEXT(LockRefs >= 0,"Inbalanced DrawEnd()");
 
     if (LockRefs == 0)
       pie_LocalRenderEnd();

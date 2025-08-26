@@ -477,7 +477,7 @@ void pie_InitMaths(void)
     {
       UDWORD bigC = a * b;
       bigC /= UBYTE_MAX;
-      ASSERT((bigC <= UBYTE_MAX,"light_InitMaths; rounding error"));
+      ASSERT_TEXT(bigC <= UBYTE_MAX,"light_InitMaths; rounding error");
       UBYTE c = static_cast<UBYTE>(bigC);
       aByteScale[a][b] = c;
     }

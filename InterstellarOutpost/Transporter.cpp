@@ -114,7 +114,6 @@ extern CURSORSNAP InterfaceSnap;
 extern W_SCREEN* psWScreen;
 
 /* Static variables */
-//static	UDWORD			transID;
 static DROID* psCurrTransporter;
 static DROID* g_psCurScriptTransporter = nullptr;
 static BOOL onMission;
@@ -124,15 +123,10 @@ static BOOL bFirstTransporter;
 //the tab positions of the DroidsAvail window
 static UWORD objMajor = 0, objMinor = 0;
 
-/**********TEST************/
-//static  UDWORD      addCount = 0;
-static UDWORD removeCount = 0;
-
 /*functions */
 static BOOL intAddTransporterContents(void);
 static void transporterRemoveDroid(UDWORD id);
 static void setCurrentTransporter(UDWORD id);
-//static void intUpdateTransCapacity(WIDGET *psWidget, struct W_CONTEXT *psContext);
 static void intRemoveTransContentNoAnim(void);
 static BOOL intAddTransButtonForm(void);
 static BOOL intAddTransContentsForm(void);
@@ -616,7 +610,7 @@ BOOL intAddTransButtonForm(void)
       sBFormInit.pTip = droidGetName(psDroid);
 
       BufferID = sBFormInit.id - IDTRANS_START;
-      ASSERT((BufferID < NUM_TOPICBUFFERS,"BufferID > NUM_TOPICBUFFERS"));
+      ASSERT_TEXT(BufferID < NUM_TOPICBUFFERS,"BufferID > NUM_TOPICBUFFERS");
       ClearTopicButtonBuffer(BufferID);
       RENDERBUTTON_INUSE(&TopicBuffers[BufferID]);
       TopicBuffers[BufferID].Data = static_cast<void*>(psDroid);
@@ -645,7 +639,7 @@ BOOL intAddTransButtonForm(void)
       sBFormInit2.pTip = nullptr;
 
       BufferID = (sBFormInit2.id - IDTRANS_STATSTART) * 2 + 1;
-      ASSERT((BufferID < NUM_OBJECTBUFFERS,"BufferID > NUM_OBJECTBUFFERS"));
+      ASSERT_TEXT(BufferID < NUM_OBJECTBUFFERS,"BufferID > NUM_OBJECTBUFFERS");
       ClearObjectButtonBuffer(BufferID);
       RENDERBUTTON_INUSE(&ObjectBuffers[BufferID]);
       sBFormInit2.pUserData = static_cast<void*>(&ObjectBuffers[BufferID]);
@@ -662,7 +656,7 @@ BOOL intAddTransButtonForm(void)
 
       /* Update the init struct for the next buttons */
       sBFormInit.id += 1;
-      ASSERT((sBFormInit.id < IDTRANS_END,"Too many Transporter buttons"));
+      ASSERT_TEXT(sBFormInit.id < IDTRANS_END,"Too many Transporter buttons");
 
       sBFormInit.x += OBJ_BUTWIDTH + OBJ_GAP;
       if (sBFormInit.x + OBJ_BUTWIDTH + OBJ_GAP > OBJ_WIDTH)
@@ -672,7 +666,7 @@ BOOL intAddTransButtonForm(void)
       }
 
       sBFormInit2.id += 1;
-      ASSERT((sBFormInit2.id < IDTRANS_STATEND,"Too many Transporter status buttons"));
+      ASSERT_TEXT(sBFormInit2.id < IDTRANS_STATEND,"Too many Transporter status buttons");
 
       sBFormInit2.x += OBJ_BUTWIDTH + OBJ_GAP;
       if (sBFormInit2.x + OBJ_BUTWIDTH + OBJ_GAP > OBJ_WIDTH)
@@ -756,7 +750,7 @@ BOOL intAddTransContentsForm(void)
       //			sBFormInit.pTip = psDroid->pName;
       sBFormInit.pTip = droidGetName(psDroid);
       BufferID = GetStatBuffer();
-      ASSERT((BufferID >= 0,"Unable to acquire stat buffer."));
+      ASSERT_TEXT(BufferID >= 0,"Unable to acquire stat buffer.");
       RENDERBUTTON_INUSE(&StatBuffers[BufferID]);
       StatBuffers[BufferID].Data = static_cast<void*>(psDroid);
       sBFormInit.pUserData = static_cast<void*>(&StatBuffers[BufferID]);
@@ -768,7 +762,7 @@ BOOL intAddTransContentsForm(void)
 
       /* Update the init struct for the next button */
       sBFormInit.id += 1;
-      ASSERT((sBFormInit.id < IDTRANS_CONTEND,"Too many Transporter Droid buttons"));
+      ASSERT_TEXT(sBFormInit.id < IDTRANS_CONTEND,"Too many Transporter Droid buttons");
 
       sBFormInit.x += OBJ_BUTWIDTH + OBJ_GAP;
       if (sBFormInit.x + OBJ_BUTWIDTH + OBJ_GAP > TRANSCONT_WIDTH)
@@ -963,7 +957,7 @@ BOOL intAddDroidsAvailForm(void)
       /* Set the tip and add the button 
       sBFormInit.pTip = psDroid->pName;
       BufferID = GetSystem0Buffer();
-      ASSERT((BufferID >= 0,"Unable to acquire stat buffer."));
+      ASSERT_TEXT(BufferID >= 0,"Unable to acquire stat buffer."));
       RENDERBUTTON_INUSE(&System0Buffers[BufferID]);
       System0Buffers[BufferID].Data = (void*)psDroid;
       sBFormInit.pUserData = (void*)&System0Buffers[BufferID];
@@ -976,7 +970,7 @@ BOOL intAddDroidsAvailForm(void)
 
       /* Update the init struct for the next button 
       sBFormInit.id += 1;
-      ASSERT((sBFormInit.id < IDTRANS_DROIDEND,"Too many Droids Built buttons"));
+      ASSERT_TEXT(sBFormInit.id < IDTRANS_DROIDEND,"Too many Droids Built buttons"));
 
       sBFormInit.x += OBJ_BUTWIDTH + OBJ_GAP;
       if (sBFormInit.x + OBJ_BUTWIDTH + OBJ_GAP > TRANSDROID_TABWIDTH)
@@ -1005,7 +999,7 @@ BOOL intAddDroidsAvailForm(void)
       //			sBFormInit.pTip = psDroid->pName;
       sBFormInit.pTip = droidGetName(psDroid);
       BufferID = GetSystem0Buffer();
-      ASSERT((BufferID >= 0,"Unable to acquire stat buffer."));
+      ASSERT_TEXT(BufferID >= 0,"Unable to acquire stat buffer.");
       RENDERBUTTON_INUSE(&System0Buffers[BufferID]);
       System0Buffers[BufferID].Data = static_cast<void*>(psDroid);
       sBFormInit.pUserData = static_cast<void*>(&System0Buffers[BufferID]);
@@ -1030,7 +1024,7 @@ BOOL intAddDroidsAvailForm(void)
 
       /* Update the init struct for the next button */
       sBFormInit.id += 1;
-      ASSERT((sBFormInit.id < IDTRANS_DROIDEND,"Too many Droids Built buttons"));
+      ASSERT_TEXT(sBFormInit.id < IDTRANS_DROIDEND,"Too many Droids Built buttons");
 
       sBFormInit.x += OBJ_BUTWIDTH + OBJ_GAP;
       if (sBFormInit.x + OBJ_BUTWIDTH + OBJ_GAP > TRANSDROID_TABWIDTH)
@@ -1101,7 +1095,7 @@ BOOL OrderDroidsToEmbark(void)
     {
       psTransporters[NumTransporters] = psDroid;
       NumTransporters++;
-      ASSERT((NumTransporters <= MAX_TRANSPORTERS,"MAX_TRANSPORTERS Exceeded"));
+      ASSERT_TEXT(NumTransporters <= MAX_TRANSPORTERS,"MAX_TRANSPORTERS Exceeded");
     }
 
   // Now order any selected droids to embark them.
@@ -1370,7 +1364,7 @@ void transporterRemoveDroid(UDWORD id)
   UDWORD droidX, droidY;
   DROID_GROUP* psGroup;
 
-  ASSERT((psCurrTransporter != NULL, "transporterRemoveUnit:can't remove units"));
+  ASSERT_TEXT(psCurrTransporter != NULL, "transporterRemoveUnit:can't remove units");
 
   currID = IDTRANS_CONTSTART;
   for (psDroid = psCurrTransporter->psGroup->psList; psDroid != nullptr AND psDroid != psCurrTransporter; psDroid = psNext)
@@ -1404,7 +1398,7 @@ void transporterRemoveDroid(UDWORD id)
         droidY = getLandingY(0) >> TILE_SHIFT;
       }
       if (!pickATileGen(&droidX, &droidY,LOOK_FOR_EMPTY_TILE, zonedPAT))
-        ASSERT((FALSE, "transporterRemoveUnit: Unable to find a valid location"));
+        Fatal("transporterRemoveUnit: Unable to find a valid location");
       psDroid->x = static_cast<UWORD>(droidX << TILE_SHIFT);
       psDroid->y = static_cast<UWORD>(droidY << TILE_SHIFT);
       psDroid->z = map_Height(psDroid->x, psDroid->y);
@@ -1443,7 +1437,7 @@ void intTransporterAddDroid(UDWORD id)
   DROID* psDroid,* psNext;
   UDWORD currID;
 
-  ASSERT((psCurrTransporter != NULL, "intTransporterAddUnit:can't remove units"));
+  ASSERT_TEXT(psCurrTransporter != NULL, "intTransporterAddUnit:can't remove units");
 
   currID = IDTRANS_DROIDSTART;
   for (psDroid = transInterfaceDroidList(); psDroid != nullptr; psDroid = psNext)
@@ -1490,10 +1484,8 @@ BOOL checkTransporterSpace(DROID* psTransporter, DROID* psAssigned)
   DROID* psDroid,* psNext;
   UDWORD capacity;
 
-  ASSERT((PTRVALID(psTransporter, sizeof(DROID)), "checkTransporterSpace: Invalid droid pointer"));
-  ASSERT((PTRVALID(psAssigned, sizeof(DROID)), "checkTransporterSpace: Invalid droid pointer"));
-  ASSERT((psTransporter->droidType == DROID_TRANSPORTER, "checkTransporterSpace: Droid is not a Transporter"));
-  ASSERT((psTransporter->psGroup != NULL, "checkTransporterSpace: tranporter doesn't have a group"));
+      ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "checkTransporterSpace: Droid is not a Transporter");
+  ASSERT_TEXT(psTransporter->psGroup != NULL, "checkTransporterSpace: tranporter doesn't have a group");
 
   //work out how much space is currently left
   capacity = TRANSPORTER_CAPACITY;
@@ -1529,7 +1521,7 @@ UDWORD transporterSpaceRequired(DROID* psDroid)
     case SIZE_SUPER_HEAVY:
       size = HEAVY_DROID;
       break;
-    default: ASSERT((FALSE, "transporterSpaceRequired: Unknown Droid size"));
+    default: Fatal("transporterSpaceRequired: Unknown Droid size");
       size = 0;
       break;
   }
@@ -1602,7 +1594,7 @@ BOOL launchTransporter(DROID* psTransporter)
   {
     if (psTransporter->droidType != DROID_TRANSPORTER)
     {
-      ASSERT((FALSE, "launchTransporter: Invalid Transporter Droid"));
+      Fatal("launchTransporter: Invalid Transporter Droid");
       return FALSE;
     }
 
@@ -1630,11 +1622,10 @@ BOOL launchTransporter(DROID* psTransporter)
 have arrived - returns TRUE when there*/
 BOOL updateTransporter(DROID* psTransporter)
 {
-  ASSERT((PTRVALID(psTransporter, sizeof(DROID)), "updateTransporter: Invalid droid pointer"));
-
+  
   if (psTransporter->droidType != DROID_TRANSPORTER)
   {
-    ASSERT((FALSE, "updateTransporter: Invalid droid type"));
+    Fatal("updateTransporter: Invalid droid type");
     return TRUE;
   }
 
@@ -1780,7 +1771,7 @@ void flashMissionButton(UDWORD buttonID)
         break;
       default:
         //do nothing other than in debug
-        ASSERT((FALSE, "flashMissionButton: Unknown button ID"));
+        Fatal("flashMissionButton: Unknown button ID");
         break;
     }
 #endif
@@ -1805,7 +1796,7 @@ void stopMissionButtonFlash(UDWORD buttonID)
         break;
       default:
         //do nothing other than in debug
-        ASSERT((FALSE, "stopMissionButtonFlash: Unknown button ID"));
+        Fatal("stopMissionButtonFlash: Unknown button ID");
         break;
     }
 #endif
@@ -1840,8 +1831,7 @@ void resetTransporter(DROID* psTransporter)
 /*checks the order of the droid to see if its currently flying*/
 BOOL transporterFlying(DROID* psTransporter)
 {
-  ASSERT((PTRVALID(psTransporter, sizeof(DROID)), "transporterFlying: Invalid droid pointer"));
-  ASSERT((psTransporter->droidType == DROID_TRANSPORTER, "transporterFlying: Droid is not a Transporter"));
+    ASSERT_TEXT(psTransporter->droidType == DROID_TRANSPORTER, "transporterFlying: Droid is not a Transporter");
 
   if (psTransporter->order == DORDER_TRANSPORTOUT OR psTransporter->order == DORDER_TRANSPORTIN OR psTransporter->order == DORDER_TRANSPORTRETURN OR
     //in multiPlayer mode the Transporter can be moved around

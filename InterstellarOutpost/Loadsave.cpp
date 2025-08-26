@@ -323,7 +323,7 @@ void deleteSaveGame(char* saveGameName)
   CHAR sTemp2[MAX_STR_LENGTH], sToDel[MAX_STR_LENGTH];
   WIN32_FIND_DATAA found;
 
-  ASSERT((strlen(saveGameName) < MAX_STR_LENGTH,"deleteSaveGame; save game name too long"));
+  ASSERT_TEXT(strlen(saveGameName) < MAX_STR_LENGTH,"deleteSaveGame; save game name too long");
 
   DeleteFileA(saveGameName);					// remove old file.
 

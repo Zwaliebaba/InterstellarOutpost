@@ -1,25 +1,13 @@
 #include "pch.h"
 #include "Geometry.h"
-#include "display.h"
 #include "Display3D.h"
-#include "geo.h"
 #include "HCI.h"
-#include "ivisdef.h"
 #include "Map.h"
 #include "ObjectDef.h"
+#include "display.h"
+#include "geo.h"
 
 void testAngles(void);
-void processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcross);
-//UDWORD	getTileOwner(UDWORD	x, UDWORD y);
-//BASE_OBJECT	*getTileOccupier(UDWORD x, UDWORD y);
-//STRUCTURE	*getTileStructure(UDWORD x, UDWORD y);
-//FEATURE		*getTileFeature(UDWORD x, UDWORD y);
-void baseObjScreenCoords(BASE_OBJECT* baseObj, iPoint* pt);
-SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
-UDWORD adjustDirection(SDWORD present, SDWORD difference);
-
-void initBulletTable(void);
-int inQuad(POINT* pt, QUAD* quad);
 
 /* The arc over which bullets fly */
 UBYTE sineHeightTable[SIZE_SINE_TABLE];
@@ -55,7 +43,7 @@ SDWORD calcDirection(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
   if (angleInt < 0)
     angleInt += 360;
 
-  ASSERT((angleInt >= 0 && angleInt < 360, "calcDirection: droid direction out of range"));
+  ASSERT_TEXT(angleInt >= 0 && angleInt < 360, "calcDirection: droid direction out of range");
 
   return (angleInt);
 }
@@ -414,7 +402,7 @@ void processImpact(UDWORD worldX, UDWORD worldY, UBYTE severity, UDWORD tilesAcr
   UDWORD maxDisplacement;
   UDWORD maxDistance;
 
-  ASSERT((severity<MAX_TILE_DAMAGE,"Damage is too severe"));
+  ASSERT_TEXT(severity<MAX_TILE_DAMAGE,"Damage is too severe");
   /* Make sure it's odd */
   if (!(tilesAcross & 0x01))
     tilesAcross -= 1;

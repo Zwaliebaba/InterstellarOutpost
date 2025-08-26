@@ -3,14 +3,14 @@
 #include "CmdDroid.h"
 #include "Drive.h"
 #include "FindPath.h"
-#include "group.h"
 #include "HCI.h"
 #include "MapGrid.h"
-#include "multiplay.h"
 #include "Objects.h"
 #include "Order.h"
 #include "Player.h"
 #include "Projectile.h"
+#include "group.h"
+#include "multiplay.h"
 
 // alliances
 UBYTE alliances[MAX_PLAYERS][MAX_PLAYERS];
@@ -30,10 +30,8 @@ BOOL aiCheckAlliances(UDWORD s1, UDWORD s2)
 /* Initialise the AI system */
 BOOL aiInitialise(void)
 {
-  SDWORD i, j;
-
-  for (i = 0; i < MAX_PLAYERS; i++)
-    for (j = 0; j < MAX_PLAYERS; j++)
+  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
+    for (SDWORD j = 0; j < MAX_PLAYERS; j++)
       alliances[i][j] = ALLIANCE_BROKEN;
 
   if (!playerInitialise())
@@ -53,10 +51,6 @@ BOOL aiShutdown(void)
 // Find the nearest target to a droid
 BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
 {
-  UDWORD i;
-  BASE_OBJECT* psTarget,* psObj;
-  BOOL electronic = FALSE;
-
   if ((psDroid->id % 8) == (frameGetFrameNumber() % 8))
     droidGetNaybors(psDroid);
   else
@@ -67,13 +61,13 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
     return FALSE;
 
   //electronic warfare can only be used against structures at present - not any more! AB 6/11/98
-  electronic = electronicDroid(psDroid);
-  psTarget = nullptr;
-  for (i = 0; i < numNaybors; i++)
+  BOOL electronic = electronicDroid(psDroid);
+  BASE_OBJECT* psTarget = nullptr;
+  for (UDWORD i = 0; i < numNaybors; i++)
     if (asDroidNaybors[i].psObj->player != psDroid->player && (asDroidNaybors[i].psObj->type == OBJ_DROID || asDroidNaybors[i].psObj->type ==
       OBJ_STRUCTURE) && asDroidNaybors[i].psObj->visible[psDroid->player] && !aiCheckAlliances(asDroidNaybors[i].psObj->player, psDroid->player))
     {
-      psObj = asDroidNaybors[i].psObj;
+      BASE_OBJECT* psObj = asDroidNaybors[i].psObj;
       if (!validTarget((BASE_OBJECT*)psDroid, psObj))
         continue;
       if (psObj->type == OBJ_DROID)
@@ -138,18 +132,15 @@ BOOL aiNearestTarget(DROID* psDroid, BASE_OBJECT** ppsObj)
 // see if a structure has the range to fire on a target
 BOOL aiStructHasRange(STRUCTURE* psStruct, BASE_OBJECT* psTarget)
 {
-  WEAPON_STATS* psWStats;
-  SDWORD xdiff, ydiff, longRange;
-
   if (psStruct->asWeaps[0].nStat == 0)
     // Can't attack without a weapon
     return FALSE;
 
-  psWStats = psStruct->asWeaps[0].nStat + asWeaponStats;
+  WEAPON_STATS* psWStats = psStruct->asWeaps[0].nStat + asWeaponStats;
 
-  xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psTarget->x);
-  ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psTarget->y);
-  longRange = proj_GetLongRange(psWStats, 0);
+  SDWORD xdiff = static_cast<SDWORD>(psStruct->x) - static_cast<SDWORD>(psTarget->x);
+  SDWORD ydiff = static_cast<SDWORD>(psStruct->y) - static_cast<SDWORD>(psTarget->y);
+  SDWORD longRange = proj_GetLongRange(psWStats, 0);
   if (xdiff * xdiff + ydiff * ydiff < longRange * longRange)
     // in range
     return TRUE;
@@ -174,13 +165,8 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   UDWORD radSquared;
   //	UDWORD	player;
-  BASE_OBJECT* psCurr,* psTarget;
-  SDWORD xdiff, ydiff, distSq, tarDist, minDist;//, longRange;
-  WEAPON_STATS* psWStats;
-  BOOL bCBTower;
-  STRUCTURE* psCStruct;
-  DROID* psCommander;
-  BOOL bCommanderBlock;
+  BASE_OBJECT* psTarget;
+  SDWORD xdiff, ydiff, distSq;//, longRange;
   UDWORD sensorRange;
 
   /* Get the sensor range */
@@ -232,14 +218,14 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   }
   else if (psObj->type == OBJ_STRUCTURE)
   {
-    //ASSERT((((STRUCTURE *)psObj)->numWeaps > 0,
-    ASSERT((((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure"));
-    psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats;
+    //ASSERT_TEXT(((STRUCTURE *)psObj)->numWeaps > 0,
+    ASSERT_TEXT(((STRUCTURE *)psObj)->asWeaps[0].nStat > 0, "aiChooseTarget: no weapons on structure");
+    WEAPON_STATS* psWStats = ((STRUCTURE*)psObj)->asWeaps[0].nStat + asWeaponStats;
 
     // see if there is a target from the command droids
     psTarget = nullptr;
-    psCommander = cmdDroidGetDesignator(psObj->player);
-    bCommanderBlock = FALSE;
+    DROID* psCommander = cmdDroidGetDesignator(psObj->player);
+    BOOL bCommanderBlock = FALSE;
     if (!proj_Direct(psWStats) && (psCommander != nullptr) && aiStructHasRange((STRUCTURE*)psObj, (BASE_OBJECT*)psCommander))
     {
       // there is a commander that can fire designate for this structure
@@ -259,11 +245,11 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     }
 
     // indirect fire structures use sensor towers first
-    tarDist = SDWORD_MAX;
-    minDist = psWStats->minRange * psWStats->minRange;
-    bCBTower = FALSE;
+    SDWORD tarDist = SDWORD_MAX;
+    SDWORD minDist = psWStats->minRange * psWStats->minRange;
+    BOOL bCBTower = FALSE;
     if (psTarget == nullptr && !bCommanderBlock && !proj_Direct(psWStats))
-      for (psCStruct = apsStructLists[psObj->player]; psCStruct; psCStruct = psCStruct->psNext)
+      for (STRUCTURE* psCStruct = apsStructLists[psObj->player]; psCStruct; psCStruct = psCStruct->psNext)
       {
         // skip incomplete structures
         if (psCStruct->status != SS_BUILT)
@@ -303,7 +289,7 @@ BOOL aiChooseTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     if ((psTarget == nullptr) && !bCommanderBlock)
     {
       gridStartIterate(psObj->x, psObj->y);
-      psCurr = gridIterate();
+      BASE_OBJECT* psCurr = gridIterate();
       while (psCurr != nullptr)
       {
         //don't target features
@@ -391,8 +377,8 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
 {
   UDWORD radSquared;
   //	UDWORD	player;
-  BASE_OBJECT* psCurr,* psTarget;
-  SDWORD xdiff, ydiff, distSq, tarDist;
+  BASE_OBJECT* psTarget;
+  SDWORD xdiff, ydiff;
   //    BOOL    bSuperSensor = FALSE;
 
   /* Get the sensor range */
@@ -487,10 +473,10 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
     }
     else*/
     {
-      tarDist = SDWORD_MAX;
+      SDWORD tarDist = SDWORD_MAX;
       psTarget = nullptr;
       gridStartIterate(psObj->x, psObj->y);
-      psCurr = gridIterate();
+      BASE_OBJECT* psCurr = gridIterate();
       while (psCurr != nullptr)
       {
         //don't target features
@@ -500,7 +486,7 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
             // See if in sensor range and visible
             xdiff = psCurr->x - psObj->x;
             ydiff = psCurr->y - psObj->y;
-            distSq = xdiff * xdiff + ydiff * ydiff;
+            SDWORD distSq = xdiff * xdiff + ydiff * ydiff;
             if (distSq < static_cast<SDWORD>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
             {
               psTarget = psCurr;
@@ -526,12 +512,8 @@ void aiUpdateDroid(DROID* psDroid)
 {
   BASE_OBJECT* psTarget;
   SECONDARY_STATE state;
-  BOOL lookForTarget;
-  //	BOOL		bTemp;
 
-  ASSERT((PTRVALID(psDroid, sizeof(DROID)), "updateUnitAI: invalid Unit pointer"));
-
-  lookForTarget = TRUE;
+  BOOL lookForTarget = TRUE;
   // don't look for a target if sulking
   if (psDroid->action == DACTION_SULK)
     lookForTarget = FALSE;
@@ -604,10 +586,10 @@ void aiUpdateDroid(DROID* psDroid)
 can fire on the propulsion type of the target*/
 BOOL validTarget(BASE_OBJECT* psObject, BASE_OBJECT* psTarget)
 {
-  BOOL bTargetInAir, bValidTarget;
+  BOOL bTargetInAir;
   UBYTE surfaceToAir;
 
-  bValidTarget = FALSE;
+  BOOL bValidTarget = FALSE;
 
   //need to check propulsion type of target
   switch (psTarget->type)

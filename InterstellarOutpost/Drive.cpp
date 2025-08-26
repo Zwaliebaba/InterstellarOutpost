@@ -205,7 +205,7 @@ void ChangeDriver(void)
     for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
       if ((psDroid->sMove.Status == MOVEDRIVE))
       {
-        ASSERT(((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter"));
+        ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter");
         secondarySetState(psDroid, DSO_HALTTYPE, DSS_HALT_GUARD);
         psDroid->sMove.Status = MOVEINACTIVE;
       }
@@ -227,7 +227,7 @@ void StopDriverMode(void)
     for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
       if ((psDroid->sMove.Status == MOVEDRIVE))
       {
-        ASSERT(((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter"));
+        ASSERT_TEXT((psDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter");
         secondarySetState(psDroid, DSO_HALTTYPE, DSS_HALT_GUARD);
         psDroid->sMove.Status = MOVEINACTIVE;
       }
@@ -478,7 +478,7 @@ void driveUpdate(void)
         if (psDrivenDroid->sMove.Status != MOVEDRIVE)
         {
           psDrivenDroid->sMove.Status = MOVEDRIVE;
-          ASSERT(((psDrivenDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter"));
+          ASSERT_TEXT((psDrivenDroid->droidType != DROID_TRANSPORTER),"Tried to control a transporter");
           driveDir = psDrivenDroid->direction % 360;
         }
 

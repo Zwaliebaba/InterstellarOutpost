@@ -5,30 +5,10 @@
 #include "Map.h"
 #include "mission.h"
 #include "Objects.h"
-#include "power.h"
 #include "Script.h"
 #include "ScriptCB.h"
 #include "ScriptTabs.h"
 #include "ScriptVals.h"
-
-/* Allocation sizes for the droid, structure and feature heaps */
-#ifdef PSX
-
-#define DROID_INIT		150		// scream !
-#define STRUCTURE_INIT	150		// Must include walls ... ekkk ! +350 for 1c (!)
-
-#define DROID_EXT		15
-#define STRUCTURE_EXT	15
-#define STRUCTFUNC_INIT	50
-#define STRUCTFUNC_EXT	5
-#define FEATURE_INIT	145		// Surely this can be reduced.
-#define FEATURE_EXT		15
-#define FLAGPOS_INIT	20
-#define FLAGPOS_EXT		5
-#define TEMPLATE_INIT	120		// was 40 but this there is 116 templates in template.txt alone ... Arse ... 84 bytes each as well ... arse ...
-#define TEMPLATE_EXT	10
-
-#else
 
 #define DROID_INIT		400
 #define STRUCTURE_INIT	200
@@ -43,8 +23,6 @@
 #define FLAGPOS_EXT		5
 #define TEMPLATE_INIT	120		// was 40 but this there is 116 templates in template.txt alone ... Arse ... 84 bytes each as well ... arse ...
 #define TEMPLATE_EXT	10
-
-#endif
 
 /* The memory heaps for the different object types */
 OBJ_HEAP* psDroidHeap,* psStructHeap,* psFeatureHeap;
@@ -103,10 +81,7 @@ void initMorgue(void)
 
 void embalm(BASE_OBJECT* psDead)
 {
-  MORGUE* psSlot;
-  STRING* pName;
-
-  psSlot = asMorgue + morgueEnd;
+  MORGUE* psSlot = asMorgue + morgueEnd;
 
   memset(psSlot, 0, sizeof(MORGUE));
 
@@ -116,7 +91,7 @@ void embalm(BASE_OBJECT* psDead)
   psSlot->player = psDead->player;
   psSlot->died = psDead->died;
 
-  pName = nullptr;
+  STRING* pName = nullptr;
 #ifndef HASH_NAMES
   switch (psDead->type)
   {
@@ -198,7 +173,7 @@ void objmemShutdown(void)
 /* General housekeeping for the object system */
 void objmemUpdate(void)
 {
-  BASE_OBJECT* psCurr,* psNext,* psPrev;
+  BASE_OBJECT * psNext,* psPrev;
 
   // tell the script system about any destroyed objects
   if (psDestroyedObj != nullptr)
@@ -228,14 +203,14 @@ void objmemUpdate(void)
         featureRelease((FEATURE*)psDestroyedObj);
         HEAP_FREE(psFeatureHeap, psDestroyedObj);
         break;
-      default: ASSERT((FALSE, "objmemUpdate: unknown object type in destroyed list"));
+      default: Fatal("objmemUpdate: unknown object type in destroyed list");
     }
     psDestroyedObj = psNext;
   }
 
   /* Now see if there are any further down the list 
   Keep track of the previous object to set its Next pointer*/
-  for (psCurr = psPrev = psDestroyedObj; psCurr != nullptr; psCurr = psNext)
+  for (BASE_OBJECT* psCurr = psPrev = psDestroyedObj; psCurr != nullptr; psCurr = psNext)
   {
     psNext = psCurr->psNext;
     if (psCurr->died != gameTime)
@@ -256,7 +231,7 @@ void objmemUpdate(void)
           featureRelease((FEATURE*)psDestroyedObj);
           HEAP_FREE(psFeatureHeap, psCurr);
           break;
-        default: ASSERT((FALSE, "objmemUpdate: unknown object type in destroyed list"));
+        default: Fatal("objmemUpdate: unknown object type in destroyed list");
       }
       /*set the linked list up - you will never be deleting the top
       of the list, so don't have to check*/
@@ -301,7 +276,7 @@ void objmemUpdate(void)
 // ajl modified for netplaying..
 
 #define CREATE(plyr, heap, new, objType, structType) \
-	ASSERT((plyr<MAX_PLAYERS, "addObject: invalid player number")); \
+	ASSERT_TEXT(plyr<MAX_PLAYERS, "addObject: invalid player number"); \
 	if (!HEAP_ALLOC(heap, new)) \
 	{ \
 		return FALSE; \
@@ -317,8 +292,6 @@ void objmemUpdate(void)
  * list is a pointer to the object list
  */
 #define ADD(list, objType, type) \
-	ASSERT((PTRVALID((objType), sizeof(type)), \
-		"addObject: Invalid " #type " pointer")); \
 	(objType)->psNext = list[(objType)->player]; \
 	list[(objType)->player] = (objType)
 
@@ -328,8 +301,6 @@ void objmemUpdate(void)
  * type is the type of the object
  */
 #define _DESTROY(list, del, type) \
-	ASSERT((PTRVALID((del), sizeof(type)), \
-		"destroyObject: Invalid " #type " pointer")); \
 	if (list[(del)->player] == (del)) \
 	{ \
 		list[(del)->player] = list[(del)->player]->psNext; \
@@ -345,8 +316,8 @@ void objmemUpdate(void)
 		{ \
 			psPrev = psCurr; \
 		} \
-		ASSERT((psCurr != NULL, \
-			"destroyObject:" #type " object not found")); \
+		ASSERT_TEXT(psCurr != NULL, \
+			"destroyObject:" #type " object not found"); \
 		if (psCurr != NULL) \
 		{ \
 			psPrev->psNext = psCurr->psNext; \
@@ -356,16 +327,8 @@ void objmemUpdate(void)
 		} \
 	}
 
-// turn off the list integrity check for all builds
-//#ifdef DEBUG
-#if 0
-#define DESTROY(list, del, type) \
-	_DESTROY(list, del, type); \
-	objListIntegCheck()
-#else
 #define DESTROY(list, del, type) \
 	_DESTROY(list, del, type)
-#endif
 
 /* Remove an object from the active list
  * list is a pointer to the object list
@@ -373,8 +336,6 @@ void objmemUpdate(void)
  * type is the type of the object
  */
 #define REMOVE(list, remove, type) \
-	ASSERT((PTRVALID((remove), sizeof(type)), \
-		"removeObject: Invalid " #type " pointer")); \
 	if (list[(remove)->player] == (remove)) \
 	{ \
 		list[(remove)->player] = list[(remove)->player]->psNext; \
@@ -387,8 +348,8 @@ void objmemUpdate(void)
 		{ \
 			psPrev = psCurr; \
 		} \
-		ASSERT((psCurr != NULL, \
-			"removeObject:" #type " object not found")); \
+		ASSERT_TEXT(psCurr != NULL, \
+			"removeObject:" #type " object not found"); \
 		if (psCurr != NULL) \
 		{ \
 			psPrev->psNext = psCurr->psNext; \
@@ -463,8 +424,8 @@ void addDroid(DROID* psDroidToAdd, DROID* pList[MAX_PLAYERS])
 /*destroy a droid */
 void killDroid(DROID* psDel)
 {
-  ASSERT((psDel->type == OBJ_DROID, "killUnit: pointer is not a unit"));
-  ASSERT((psDel->player < MAX_PLAYERS, "killUnit: invalid player for unit"));
+  ASSERT_TEXT(psDel->type == OBJ_DROID, "killUnit: pointer is not a unit");
+  ASSERT_TEXT(psDel->player < MAX_PLAYERS, "killUnit: invalid player for unit");
   DESTROY(apsDroidLists, psDel, DROID);
 }
 
@@ -477,8 +438,8 @@ void freeAllDroids(void)
 /*Remove a single Droid from a list*/
 void removeDroid(DROID* psDroidToRemove, DROID* pList[MAX_PLAYERS])
 {
-  ASSERT((psDroidToRemove->type == OBJ_DROID, "removeUnit: pointer is not a unit"));
-  ASSERT((psDroidToRemove->player < MAX_PLAYERS, "removeUnit: invalid player for unit"));
+  ASSERT_TEXT(psDroidToRemove->type == OBJ_DROID, "removeUnit: pointer is not a unit");
+  ASSERT_TEXT(psDroidToRemove->player < MAX_PLAYERS, "removeUnit: invalid player for unit");
   REMOVE(pList, psDroidToRemove, DROID);
 
   /*whenever a droid is removed from the current list its died 
@@ -517,8 +478,8 @@ void addStructure(STRUCTURE* psStructToAdd)
 /* Destroy a structure */
 void killStruct(STRUCTURE* psDel)
 {
-  ASSERT((psDel->type == OBJ_STRUCTURE, "killStruct: pointer is not a droid"));
-  ASSERT((psDel->player < MAX_PLAYERS, "killStruct: invalid player for stucture"));
+  ASSERT_TEXT(psDel->type == OBJ_STRUCTURE, "killStruct: pointer is not a droid");
+  ASSERT_TEXT(psDel->player < MAX_PLAYERS, "killStruct: invalid player for stucture");
   DESTROY(apsStructLists, psDel, STRUCTURE);
 }
 
@@ -531,8 +492,8 @@ void freeAllStructs(void)
 /*Remove a single Structure from a list*/
 void removeStructureFromList(STRUCTURE* psStructToRemove, STRUCTURE* pList[MAX_PLAYERS])
 {
-  ASSERT((psStructToRemove->type == OBJ_STRUCTURE, "removeStructureFromList: pointer is not a structure"));
-  ASSERT((psStructToRemove->player < MAX_PLAYERS, "removeStructureFromList: invalid player for structure"));
+  ASSERT_TEXT(psStructToRemove->type == OBJ_STRUCTURE, "removeStructureFromList: pointer is not a structure");
+  ASSERT_TEXT(psStructToRemove->player < MAX_PLAYERS, "removeStructureFromList: invalid player for structure");
   REMOVE(pList, psStructToRemove, STRUCTURE);
 }
 
@@ -555,7 +516,7 @@ void addFeature(FEATURE* psFeatureToAdd)
 // it's a bit of a hack, but hey, it works
 void killFeature(FEATURE* psDel)
 {
-  ASSERT((psDel->type == OBJ_FEATURE, "killFeature: pointer is not a feature"));
+  ASSERT_TEXT(psDel->type == OBJ_FEATURE, "killFeature: pointer is not a feature");
   psDel->player = 0;
   DESTROY(apsFeatureLists, psDel, FEATURE);
 }
@@ -571,7 +532,7 @@ void freeAllFeatures(void)
 /* Create a new Flag Position */
 BOOL createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player)
 {
-  ASSERT((player<MAX_PLAYERS, "createFlagPosition: invalid player number"));
+  ASSERT_TEXT(player<MAX_PLAYERS, "createFlagPosition: invalid player number");
 
   if (!HEAP_ALLOC(psFlagPosHeap, ppsNew))
     return FALSE;
@@ -585,8 +546,7 @@ BOOL createFlagPosition(FLAG_POSITION** ppsNew, UDWORD player)
 /* add the Flag Position to the Flag Position Lists */
 void addFlagPosition(FLAG_POSITION* psFlagPosToAdd)
 {
-  ASSERT((PTRVALID((psFlagPosToAdd), sizeof(FLAG_POSITION)), "addFlagPosition: Invalid FlagPosition pointer"));
-
+  
   psFlagPosToAdd->psNext = apsFlagPosLists[psFlagPosToAdd->player];
   apsFlagPosLists[psFlagPosToAdd->player] = psFlagPosToAdd;
 }
@@ -596,8 +556,7 @@ void removeFlagPosition(FLAG_POSITION* psDel)
 {
   FLAG_POSITION* psPrev = nullptr,* psCurr;
 
-  ASSERT((PTRVALID((psDel), sizeof(FLAG_POSITION)), "removeFlagPosition: Invalid Flag Positionpointer"));
-
+  
   if (apsFlagPosLists[psDel->player] == psDel)
   {
     apsFlagPosLists[psDel->player] = apsFlagPosLists[psDel->player]->psNext;
@@ -607,7 +566,7 @@ void removeFlagPosition(FLAG_POSITION* psDel)
   {
     for (psCurr = apsFlagPosLists[psDel->player]; (psCurr != psDel) && (psCurr != nullptr); psCurr = psCurr->psNext)
       psPrev = psCurr;
-    ASSERT((psCurr != NULL, "removeFlagPosition:object not found"));
+    ASSERT_TEXT(psCurr != NULL, "removeFlagPosition:object not found");
     if (psCurr != nullptr)
       psPrev->psNext = psCurr->psNext;
     HEAP_FREE(psFlagPosHeap, psCurr);
@@ -617,13 +576,10 @@ void removeFlagPosition(FLAG_POSITION* psDel)
 // free all flag positions
 void freeAllFlagPositions(void)
 {
-  FLAG_POSITION* psNext;
-  SDWORD player;
-
-  for (player = 0; player < MAX_PLAYERS; player++)
+  for (SDWORD player = 0; player < MAX_PLAYERS; player++)
     while (apsFlagPosLists[player])
     {
-      psNext = apsFlagPosLists[player]->psNext;
+      FLAG_POSITION* psNext = apsFlagPosLists[player]->psNext;
       HEAP_FREE(psFlagPosHeap, apsFlagPosLists[player]);
       apsFlagPosLists[player] = psNext;
     }
@@ -633,7 +589,6 @@ void freeAllFlagPositions(void)
 // check all flag positions for duplicate delivery points
 void checkFactoryFlags(void)
 {
-  FLAG_POSITION* psFlag;
   SDWORD player, type, factory;
 
   //clear the check array	
@@ -646,7 +601,7 @@ void checkFactoryFlags(void)
   //check the flags
   for (player = 0; player < MAX_PLAYERS; player++)
   {
-    psFlag = apsFlagPosLists[player];
+    FLAG_POSITION* psFlag = apsFlagPosLists[player];
     while (psFlag)
     {
       if ((psFlag->type == POS_DELIVERY) &&//check this is attached to a unique factory
@@ -654,7 +609,7 @@ void checkFactoryFlags(void)
       {
         type = psFlag->factoryType;
         factory = psFlag->factoryInc;
-        ASSERT((factoryDeliveryPointCheck[player][type][factory] == 0,"DUPLICATE FACTORY DELIVERY POINT FOUND"));
+        ASSERT_TEXT(factoryDeliveryPointCheck[player][type][factory] == 0,"DUPLICATE FACTORY DELIVERY POINT FOUND");
         factoryDeliveryPointCheck[player][type][factory] = 1;
       }
       psFlag = psFlag->psNext;
@@ -685,13 +640,10 @@ void removeStructFunc(FUNCTIONALITY* psDel)
 //this function is similar to BOOL scrvGetBaseObj(UDWORD id, BASE_OBJECT **ppsObj)
 BASE_OBJECT* getBaseObjFromId(UDWORD id)
 {
-  UDWORD i;
-  UDWORD player;
   BASE_OBJECT* psObj;
-  DROID* psTrans;
 
-  for (i = 0; i < 7; i++)
-    for (player = 0; player < MAX_PLAYERS; player++)
+  for (UDWORD i = 0; i < 7; i++)
+    for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
       switch (i)
       {
@@ -735,28 +687,25 @@ BASE_OBJECT* getBaseObjFromId(UDWORD id)
           return psObj;
         // if transporter check any droids in the grp
         if ((psObj->type == OBJ_DROID) && (((DROID*)psObj)->droidType == DROID_TRANSPORTER))
-          for (psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
+          for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
             if (psTrans->id == id)
               return (BASE_OBJECT*)psTrans;
         psObj = psObj->psNext;
       }
     }
-  ASSERT((FALSE,"getBaseObjFromId() failed for id %d", id));
+  ASSERT_TEXT(FALSE,"getBaseObjFromId() failed for id %d", id);
 
   return nullptr;
 }
 
 UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
 {
-  UDWORD i;
-  UDWORD player;
   STRUCTURE* psObj;
-  REPAIR_FACILITY* psRepair;
 
-  player = psFlag->player;
+  UDWORD player = psFlag->player;
 
   //probably dont need to check mission list
-  for (i = 0; i < 2; i++)
+  for (UDWORD i = 0; i < 2; i++)
   {
     switch (i)
     {
@@ -776,14 +725,14 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
         if (psObj->pStructureType->type == REF_REPAIR_FACILITY)
         {
           //check for matching delivery point
-          psRepair = ((REPAIR_FACILITY*)psObj->pFunctionality);
+          REPAIR_FACILITY* psRepair = ((REPAIR_FACILITY*)psObj->pFunctionality);
           if (psRepair->psDeliveryPoint == psFlag)
             return psObj->id;
         }
       psObj = psObj->psNext;
     }
   }
-  ASSERT((FALSE,"getRepairIdFromFlag() failed"));
+  ASSERT_TEXT(FALSE,"getRepairIdFromFlag() failed");
 
   return UDWORD_MAX;
 }
@@ -791,13 +740,10 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
 // check a base object exists for an ID
 BOOL checkValidId(UDWORD id)
 {
-  UDWORD i;
-  UDWORD player;
   BASE_OBJECT* psObj;
-  DROID* psTrans;
 
-  for (i = 0; i < 7; i++)
-    for (player = 0; player < MAX_PLAYERS; player++)
+  for (UDWORD i = 0; i < 7; i++)
+    for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
       switch (i)
       {
@@ -841,13 +787,13 @@ BOOL checkValidId(UDWORD id)
           return TRUE;
         // if transporter check any droids in the grp
         if ((psObj->type == OBJ_DROID) && (((DROID*)psObj)->droidType == DROID_TRANSPORTER))
-          for (psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
+          for (DROID* psTrans = ((DROID*)psObj)->psGroup->psList; psTrans != nullptr; psTrans = psTrans->psGrpNext)
             if (psTrans->id == id)
               return TRUE;
         psObj = psObj->psNext;
       }
     }
-  ASSERT((FALSE,"checkValidId() failed for id %d", id));
+  ASSERT_TEXT(FALSE,"checkValidId() failed for id %d", id);
 
   return FALSE;
 }
@@ -860,12 +806,12 @@ void objListIntegCheck(void)
 
   for (player = 0; player < MAX_PLAYERS; player += 1)
     for (psCurr = (BASE_OBJECT*)apsDroidLists[player]; psCurr; psCurr = psCurr->psNext)
-      ASSERT((psCurr->type == OBJ_DROID && static_cast<SDWORD>(psCurr->player) == player,
-             "objListIntegCheck: misplaced object in the droid list for player %d", player));
+      ASSERT_TEXT(psCurr->type == OBJ_DROID && static_cast<SDWORD>(psCurr->player) == player,
+             "objListIntegCheck: misplaced object in the droid list for player %d", player);
   for (player = 0; player < MAX_PLAYERS; player += 1)
     for (psCurr = (BASE_OBJECT*)apsStructLists[player]; psCurr; psCurr = psCurr->psNext)
-      ASSERT((psCurr->type == OBJ_STRUCTURE && static_cast<SDWORD>(psCurr->player) == player,
-             "objListIntegCheck: misplaced object in the structure list for player %d", player));
+      ASSERT_TEXT(psCurr->type == OBJ_STRUCTURE && static_cast<SDWORD>(psCurr->player) == player,
+             "objListIntegCheck: misplaced object in the structure list for player %d", player);
   for (psCurr = (BASE_OBJECT*)apsFeatureLists[0]; psCurr; psCurr = psCurr->psNext)
-    ASSERT((psCurr->type == OBJ_FEATURE, "objListIntegCheck: misplaced object in the feature list for player %d"));
+    ASSERT_TEXT(psCurr->type == OBJ_FEATURE, "objListIntegCheck: misplaced object in the feature list for player %d");
 }

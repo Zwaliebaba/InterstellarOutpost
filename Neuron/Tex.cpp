@@ -149,7 +149,7 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
 #endif
   return (i);
 #else
-	assert(2+2==5);
+	ASSERT(2+2==5);
 #endif
 }
 
@@ -193,7 +193,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 
 #ifdef WIN32
   /* Ensure upper case for tex file names */
-  ASSERT((strlen(filename)<MAX_FILE_PATH,"Texture file path too long"));
+  ASSERT_TEXT(strlen(filename)<MAX_FILE_PATH,"Texture file path too long");
 
   /* Get a copy of the name */
   // if we convert it to upper case ... the resource loading will not work
@@ -256,7 +256,7 @@ int pie_ReloadTexPage(char* filename, UBYTE* pBuffer)
   iSprite s;
 
   /* Ensure upper case for tex file names */
-  ASSERT((strlen(filename)<MAX_FILE_PATH,"Texture file path too long"));
+  ASSERT_TEXT(strlen(filename)<MAX_FILE_PATH,"Texture file path too long");
 
   /* Get a copy of the name */
   // if we convert it to upper case ... the resource loading will not work
@@ -321,7 +321,7 @@ int iV_TexLoad(char* path, char* filename, int type, iBool palkeep, iBool bColou
   //	iPalette		pal, *pPal;
 
   // ensure upper case for tex file names
-  ASSERT((strlen(filename)<MAX_FILE_PATH,"Texture file path too long"));
+  ASSERT_TEXT(strlen(filename)<MAX_FILE_PATH,"Texture file path too long");
 
   for (i = 0; i < static_cast<int>(strlen(filename)); i++)
     fname[i] = filename[i];

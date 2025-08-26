@@ -879,8 +879,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
 
   /* get propulsion stats */
   PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-  ASSERT((PTRVALID(psPropStats, sizeof(PROPULSION_STATS)), "moveUpdateUnit: invalid propulsion stats pointer"));
-
+  
   /* render vtol jet if flying - horrible hack - GJ */
   if (((psPropStats->propulsionType == LIFT) &&
     //(psDroid->droidType != DROID_CYBORG)) && (!bButton))
@@ -1132,7 +1131,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
       case DROID_PERSON:
         // no extra mounts for people
         break;
-      default: ASSERT((FALSE, "Whoa! Weirdy type of droid found in drawComponentObject!!!"));
+      default: Fatal("Whoa! Weirdy type of droid found in drawComponentObject!!!");
         break;
       }
     }

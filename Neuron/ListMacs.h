@@ -46,7 +46,6 @@
 #define LIST_REMOVE(psHead, psEntry, TYPE) \
 { \
 	TYPE	*psPrev, *psCurr; \
-\
 	psPrev = NULL; \
 	for(psCurr = (psHead); psCurr; psCurr = psCurr->psNext) \
 	{ \
@@ -56,7 +55,7 @@
 		} \
 		psPrev = psCurr; \
 	} \
-	ASSERT((psCurr!=NULL, "LIST_REMOVE: " __FILE__ "(%d): entry not found", __LINE__)); \
+	ASSERT_TEXT(psCurr!=NULL, "LIST_REMOVE: " __FILE__ "(%d): entry not found", __LINE__); \
 	if (psPrev == NULL) \
 	{ \
 		(psHead) = (psHead)->psNext; \

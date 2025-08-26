@@ -38,8 +38,7 @@ static UDWORD fontColour;
 /* Set the current font */
 void fontSet(PROP_FONT* psFont)
 {
-  ASSERT((PTRVALID(psFont, sizeof(PROP_FONT)), "fontSet: Invalid font pointer"));
-
+  
   psCurrFont = psFont;
 }
 
@@ -64,8 +63,7 @@ UWORD fontGetCharIndex(UWORD code)
   UDWORD i;
   PROP_PRINTABLE* psOffset;
 
-  ASSERT((PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontGetCharIndex: Invalid font pointer"));
-
+  
   /* If there is no offset data return the code */
   if (psCurrFont->numOffset == 0)
     return code;
@@ -93,8 +91,7 @@ UDWORD fontPixelWidth(STRING* pString)
   STRING* pCurr;
   UDWORD width;
 
-  ASSERT((PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontPixelWidth: Invalid font pointer"));
-
+  
   width = 0;
   for (pCurr = pString; *pCurr != '\0'; pCurr ++)
     width += psCurrFont->psChars[fontGetCharIndex(*pCurr)].width;
@@ -125,8 +122,7 @@ void fontPrint(SDWORD x, SDWORD y, STRING* pFormat, ...)
 
 #endif
 
-  ASSERT((PTRVALID(psCurrFont, sizeof(PROP_FONT)), "fontPrint: Invalid font pointer"));
-
+  
   /* See if the string is offscreen */
   if ((y < 0) || (y >= static_cast<SDWORD>(screenHeight) - static_cast<SDWORD>(psCurrFont->height)))
     return;
@@ -165,7 +161,7 @@ void fontPrint(SDWORD x, SDWORD y, STRING* pFormat, ...)
   ddrval = psBack->Lock(nullptr, &sDDSD, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "fontPrint: Couldn't lock back buffer"));
+    Fatal("fontPrint: Couldn't lock back buffer");
     return;
   }
 
@@ -229,16 +225,16 @@ void fontPrint(SDWORD x, SDWORD y, STRING* pFormat, ...)
         }
       }
       break;
-    case 24: ASSERT((FALSE, "24 bit text output not implemented"));
+    case 24: Fatal("24 bit text output not implemented");
       break;
-    case 32: ASSERT((FALSE, "32 bit text output not implemented"));
+    case 32: Fatal("32 bit text output not implemented");
       break;
-    default: ASSERT((FALSE, "Unknown display pixel format"));
+    default: Fatal("Unknown display pixel format");
       break;
   }
 
   ddrval = psBack->Unlock(nullptr);
-  if (ddrval != DD_OK) { ASSERT((FALSE, "fontPrint: Couldn;t unlock back buffer")); }
+  if (ddrval != DD_OK) { Fatal("fontPrint: Couldn;t unlock back buffer"); }
 }
 
 /* Directly print a single font character from the PROP_CHAR struct */
@@ -250,10 +246,8 @@ void fontPrintChar(SDWORD x, SDWORD y, PROP_CHAR* psChar, UDWORD height)
   UWORD* p16Dest;
   UDWORD px, py, bit;
 
-  ASSERT((PTRVALID(psChar, sizeof(PROP_CHAR)), "fontPrintChar: Invalid character pointer"));
-  /* The data buffer may well be bigger than this, but the test is easier this way */
-  ASSERT((PTRVALID(psChar->pData, height), "fontPrintChar: Invalid character data pointer"));
-
+    /* The data buffer may well be bigger than this, but the test is easier this way */
+  
   /* See if the character is on screen */
   if (x + psChar->width < 0 || x >= static_cast<SDWORD>(screenWidth))
     return;
@@ -265,7 +259,7 @@ void fontPrintChar(SDWORD x, SDWORD y, PROP_CHAR* psChar, UDWORD height)
   ddrval = psBack->Lock(nullptr, &sDDSD, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT((FALSE, "fontPrintChar: Couldn't lock back buffer"));
+    Fatal("fontPrintChar: Couldn't lock back buffer");
     return;
   }
 
@@ -306,16 +300,16 @@ void fontPrintChar(SDWORD x, SDWORD y, PROP_CHAR* psChar, UDWORD height)
         }
       }
       break;
-    case 24: ASSERT((FALSE, "24 bit text output not implemented"));
+    case 24: Fatal("24 bit text output not implemented");
       break;
-    case 32: ASSERT((FALSE, "32 bit text output not implemented"));
+    case 32: Fatal("32 bit text output not implemented");
       break;
-    default: ASSERT((FALSE, "Unknown display pixel format"));
+    default: Fatal("Unknown display pixel format");
       break;
   }
 
   ddrval = psBack->Unlock(nullptr);
-  if (ddrval != DD_OK) { ASSERT((FALSE, "screenTextOut: Couldn;t unlock back buffer")); }
+  if (ddrval != DD_OK) { Fatal("screenTextOut: Couldn;t unlock back buffer"); }
 }
 
 /* Save font information into a file buffer */
@@ -327,10 +321,7 @@ BOOL fontSave(PROP_FONT* psFont, UBYTE** ppFileData, UDWORD* pFileSize)
   PROP_CHAR* psCurrC,* psSaveC;
   UBYTE* pData,* pSave;
 
-  ASSERT((PTRVALID(psFont, sizeof(PROP_FONT)), "fontSave: Invalid font pointer"));
-  ASSERT((PTRVALID(psFont->psOffset, sizeof(PROP_PRINTABLE)*psFont->numOffset), "fontSave: Invalid offset data"));
-  ASSERT((PTRVALID(psFont->psChars, sizeof(PROP_CHAR) * psFont->numChars), "fontSave: Invalid character data"));
-
+      
   /* First off calculate the size of the font file */
   *pFileSize = sizeof(FONT_SAVEHDR);
   *pFileSize += sizeof(PROP_PRINTABLE) * psFont->numOffset;
@@ -378,7 +369,7 @@ BOOL fontSave(PROP_FONT* psFont, UBYTE** ppFileData, UDWORD* pFileSize)
     psCurrC++;
   }
 
-  ASSERT((pSave == *ppFileData + *pFileSize, "fontSave: Incorrect file size"));
+  ASSERT_TEXT(pSave == *ppFileData + *pFileSize, "fontSave: Incorrect file size");
 
   return TRUE;
 }
@@ -393,8 +384,7 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
   UBYTE* pData,* pLoad;
 
   (void)fileSize;
-  ASSERT((PTRVALID(pFileData, fileSize), "fontLoad: Invalid file data pointer"));
-
+  
   *ppsFont = nullptr;
 
   /* Check the file type and version */

@@ -132,7 +132,7 @@ FRACT trigCos(SDWORD angle)
 
 FRACT trigInvSin(FRACT val)
 {
-	assert(FALSE);
+	ASSERT(FALSE);
 	return(0);
 }
 
@@ -263,7 +263,7 @@ FRACT trigIntSqrt(UDWORD val)
     val <<= SQRT_ACCBITS - 1 - exp;
 
   // now generate the fractional part for the lookup table
-  ASSERT((val < SQRT_ACCURACY, "trigIntSqrt: aargh - table index out of range"));
+  ASSERT_TEXT(val < SQRT_ACCURACY, "trigIntSqrt: aargh - table index out of range");
   return aSqrt[val] * static_cast<FRACT>(static_cast<UDWORD>(1) << (exp / 2));
 #else
 
@@ -303,8 +303,8 @@ FRACT ArcCos(FRACT Input)
 	FRACT Theta,value;
 	FRACT *pTab;
 
-	assert(Input>=0);
-	assert(Input<=4096);
+	ASSERT(Input>=0);
+	ASSERT(Input<=4096);
 
 
 	X1 = Input /ARCGAP;			 // first table entry

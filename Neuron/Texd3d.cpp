@@ -50,7 +50,7 @@ UWORD NearestPowerOf2(UDWORD i)
 
   while (i < static_cast<UDWORD>(1 << lShift))
     lShift ++;
-  ASSERT(((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i));
+  ASSERT_TEXT((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i);
   return (1 << lShift);
 }
 
@@ -61,7 +61,7 @@ UWORD NearestPowerOf2withShift(UDWORD i, SWORD* shift)
   while (i > static_cast<UDWORD>(1 << lShift))
     lShift ++;
   *shift = lShift;
-  ASSERT(((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i));
+  ASSERT_TEXT((lShift < 11),"NearestPowerOf2: value %i out of bounds\n", i);
   return (1 << lShift);
 }
 
@@ -81,7 +81,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
 
   psDD = screenGetDDObject();
 
-  ASSERT((psDD != NULL, "surfCreateFromPCX: NULL DD object - framework not initialised?"));
+  ASSERT_TEXT(psDD != NULL, "surfCreateFromPCX: NULL DD object - framework not initialised?");
 
   /* get next power of 2 for width and height of surface */
   psTexPage->iWidth = NearestPowerOf2withShift(psIvisTex->width, &(psTexPage->widthShift));

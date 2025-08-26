@@ -1,18 +1,18 @@
 #include "pch.h"
 #include "Visibility.h"
 #include "AdvVis.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "Cluster.h"
-#include "Geometry.h"
 #include "GTime.h"
+#include "Geometry.h"
 #include "HCI.h"
-#include "map.h"
 #include "MapGrid.h"
-#include "multiplay.h"
 #include "Objects.h"
 #include "RayCast.h"
 #include "ScriptExtern.h"
+#include "audio.h"
+#include "audio_id.h"
+#include "map.h"
+#include "multiplay.h"
 #include "structure.h"
 
 // accuracy for the height gradient
@@ -36,7 +36,6 @@ static SDWORD numTestObjects = 0;
 static BASE_OBJECT* apsRayObjects[MAX_RAYOBJ];
 static SDWORD aRayObjDist[MAX_RAYOBJ];
 static SDWORD numRayObjects = 0;
-static BOOL gotRayObjects = FALSE;
 // which object is being considered by the callback
 static SDWORD currObj;
 
@@ -121,7 +120,7 @@ static SDWORD visObjRadius(BASE_OBJECT* psObject)
     case OBJ_FEATURE:
       radius = psObject->sDisplay.imd->radius;
       break;
-    default: ASSERT((FALSE,"visObjRadius: unknown object type"));
+    default: ASSERT_TEXT(FALSE,"visObjRadius: unknown object type");
       radius = 0;
       break;
   }
@@ -145,7 +144,7 @@ static SDWORD visObjHeight(BASE_OBJECT* psObject)
     case OBJ_FEATURE:
       height = psObject->sDisplay.imd->ymax;
       break;
-    default: ASSERT((FALSE,"visObjHeight: unknown object type"));
+    default: ASSERT_TEXT(FALSE,"visObjHeight: unknown object type");
       height = 0;
       break;
   }
@@ -159,8 +158,8 @@ static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
   SDWORD newH, newG;		// The new gradient
   MAPTILE* psTile;
 
-  ASSERT((x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
-           "rayTerrainCallback: coords off map"));
+  ASSERT_TEXT(x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
+           "rayTerrainCallback: coords off map");
 
   psTile = mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT);
 
@@ -222,8 +221,8 @@ static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
   SDWORD tileX, tileY;
   MAPTILE* psTile;
 
-  ASSERT((x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
-           "rayLOSCallback: coords off map"));
+  ASSERT_TEXT(x >= 0 && x < (static_cast<SDWORD>(mapWidth) << TILE_SHIFT) && y >= 0 && y < (static_cast<SDWORD>(mapHeight) << TILE_SHIFT),
+           "rayLOSCallback: coords off map");
 
   /*	if(dist == 0) {	//Complete hack PD.. John what should happen if dist is 0 ???
   #ifdef WIN32
@@ -306,7 +305,7 @@ void visTilesUpdateLoadSpread(void)
 
 BOOL visTilesPending(BASE_OBJECT* psObj)
 {
-  ASSERT((psObj->type == OBJ_DROID,"visTilesPending : Only implemented for droids"));
+  ASSERT_TEXT(psObj->type == OBJ_DROID,"visTilesPending : Only implemented for droids");
 
   return (((DROID*)psObj)->updateFlags & DUPF_SCANTERRAIN);
 }
@@ -324,10 +323,10 @@ void visTilesUpdate(BASE_OBJECT* psObj, BOOL SpreadLoad)
       range = ((DROID*)psObj)->sensorRange;
       break;
     case OBJ_STRUCTURE:	// Only done when structure initialy built.
-      ASSERT((SpreadLoad == FALSE,"visTilesUpdate : Can only spread load for droids"));	// can't spread load for structures.
+      ASSERT_TEXT(SpreadLoad == FALSE,"visTilesUpdate : Can only spread load for droids");	// can't spread load for structures.
       range = ((STRUCTURE*)psObj)->sensorRange;
       break;
-    default: ASSERT((FALSE, "visTilesUpdate: visibility checking is only implemented for" "units and structures"));
+    default: Fatal("visTilesUpdate: visibility checking is only implemented for" "units and structures");
       return;
   }
 
@@ -440,7 +439,7 @@ BOOL visibleObject(BASE_OBJECT* psViewer, BASE_OBJECT* psTarget)
         range = 3 * range / 2;
 
       break;
-    default: ASSERT((FALSE, "visibleObject: visibility checking is only implemented for" "units and structures"));
+    default: Fatal("visibleObject: visibility checking is only implemented for" "units and structures");
       return FALSE;
       break;
   }
@@ -687,126 +686,6 @@ found: *ppsWall = psWall;
 /* Find out what can see this object */
 void processVisibility(BASE_OBJECT* psObj)
 {
-#ifdef _OLD_PSX_VISIBILITY_METHOD_
-// Simple version. if the tile the object is on is visible then the object is visible.
-	MAPTILE *psTile;
-	int Player;
-	BOOL changed;
-	BOOL prevVis[MAX_PLAYERS];
-	BOOL currVis[MAX_PLAYERS];
-	MESSAGE *psMessage;
-	int i;
-
-	if ((psObj->id % 8) != (frameGetFrameNumber() % 8)) {
-		return;
-	}
-
-	changed = FALSE;
-
-	for (i=0; i<MAX_PLAYERS; i++)
-	{
-		prevVis[i] = psObj->visible[i] != 0;
-	}
-
-	if (psObj->type == OBJ_DROID)
-	{
-		memset (currVis, 0, sizeof(BOOL) * MAX_PLAYERS);
-
-		// one can trivially see oneself
-		currVis[psObj->player]=TRUE;
-	}
-	else
-	{
-		memcpy(currVis, prevVis, sizeof(BOOL) * MAX_PLAYERS);
-	}
-
-
-	if (psObj->type == OBJ_DROID || psObj->type == OBJ_STRUCTURE || psObj->type == OBJ_FEATURE)
-	{
-		for(Player = 0; Player < MAX_PLAYERS; Player++) {
-			if (!psObj->visible[Player])
-			{
-				psTile = &psMapTiles[(psObj->x>>TILE_SHIFT) + ((psObj->y>>TILE_SHIFT) * mapWidth)];
-				if( TEST_TILE_VISIBLE(Player,psTile) ) {
-					psObj->visible[Player] = UBYTE_MAX;
-
-		 			currVis[Player]=TRUE;
-					if (!prevVis[Player])
-					{
-						if (psObj->visible[Player] == 0)
-						{
-							psObj->visible[Player] = 1;
-						}
-						clustObjectSeen(psObj, NULL);
-					}
-
-					changed = TRUE;
-				}
-			}
-		}
-	}
-
-	if(changed)
-	{
-//		if (psObj->type != OBJ_FEATURE)
-//		{
-//			clustObjectSeen(psObj, NULL);
-//		}
-
-		// if a structure has just become visible set the tile flags
-		if (psObj->type == OBJ_STRUCTURE && !prevVis[selectedPlayer] && psObj->visible[selectedPlayer])
-		{
-			setStructTileDraw((STRUCTURE *)psObj);
-		}
-
-		// if a feature has just become visible set the tile flags
-		if (psObj->type == OBJ_FEATURE && !prevVis[selectedPlayer] && psObj->visible[selectedPlayer])
-		{
-			setFeatTileDraw((FEATURE *)psObj);
-
-			/*if this is an oil resource we want to add a proximity message for 
-			the selected Player - if there isn't an Resource Extractor on it*/
-			if (((FEATURE *)psObj)->psStats->subType == FEAT_OIL_RESOURCE)
-			{
-				if(!TILE_HAS_STRUCTURE(mapTile(psObj->x >> TILE_SHIFT,
-					psObj->y >> TILE_SHIFT)))
-				{
-					psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
-					if (psMessage)
-					{
-						psMessage->pViewData = (MSG_VIEWDATA *)psObj;
-					}
-					if(!bInTutorial)
-					{
-						//play message to indicate been seen
-						audio_QueueTrackPos( ID_SOUND_RESOURCE_HERE,
-							psObj->x, psObj->y, psObj->z );
-					}
-				}
-			}
-			/*if this is an artefact we want to add a proximity message for 
-				the selected Player*/
-				if (((FEATURE *)psObj)->psStats->subType == FEAT_GEN_ARTE)
-				{
-					psMessage = addMessage(MSG_PROXIMITY, TRUE, selectedPlayer);
-					if (psMessage)
-					{
-						psMessage->pViewData = (MSG_VIEWDATA *)psObj;
-					}
-					if(!bInTutorial)
-					{
-						//play message to indicate been seen
-						audio_QueueTrackPos( ID_SOUND_ARTEFACT_DISC,
-							psObj->x, psObj->y, psObj->z );
-					}
-				}
-		}
-	}
-
-	return;
-
-#else
-
   //	DROID		*psCount;
   DROID* psDroid;
   STRUCTURE* psBuilding;
@@ -983,7 +862,6 @@ void processVisibility(BASE_OBJECT* psObj)
         audio_QueueTrackPos(ID_SOUND_ARTEFACT_DISC, psObj->x, psObj->y, psObj->z);
     }
   }
-#endif // End of #ifdef PSX ( simple version ).
 }
 
 void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player)
@@ -1100,7 +978,7 @@ void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
         furthest = j;
         dist = aObjDist[j];
       }
-    ASSERT((furthest != -1, "visGetRayObjects: reordering failed"));
+    ASSERT_TEXT(furthest != -1, "visGetRayObjects: reordering failed");
 
     apsRayObjects[i] = apsObjs[furthest];
     aRayObjDist[i] = aObjDist[furthest];

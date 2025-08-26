@@ -80,7 +80,6 @@ static int scrv__base[] = {
   651, 369, 651, 487, 498, 651, 651, 616, 651
 };
 
-#line 1 "d:/usr/mks-ly/etc/yylex.c"
 /*
  * Copyright 1988, 1992 by Mortice Kern Systems Inc.  All rights reserved.
  * All rights reserved.
@@ -207,7 +206,6 @@ extern void scrv_error YY_ARGS((char *fmt, ...));
 extern void scrv_comment YY_ARGS((char *term));
 extern int scrv_mapch YY_ARGS((int delim, int escape));
 
-#line 1 "ScriptVals.l"
 
 /*
  * ScriptVals.l
@@ -262,7 +260,6 @@ static UBYTE* pEndBuffer = nullptr;
 #undef scrv_getc
 #define scrv_getc() (pInputBuffer != pEndBuffer ? *(pInputBuffer++) : EOF)
 
-#line 127 "d:/usr/mks-ly/etc/yylex.c"
 
 #ifndef YYLMAX
 #define	YYLMAX		100		/* token and pushback buffer size */
@@ -486,7 +483,6 @@ YYDECL
   int scrv_oldi, scrv_oleng;	/* base i, scrv_leng before look-ahead */
   int scrv_eof;		/* 1 if eof has already been read */
 
-#line 350 "d:/usr/mks-ly/etc/yylex.c"
 
 #if !YY_STATIC_STDIO
   if (scrv_in == static_cast<FILE*>(nullptr))
@@ -614,75 +610,63 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
   switch (scrv__la_act[scrv_fmin] & 0777)
   {
     case 0:
-#line 65 "ScriptVals.l"
       {
         scrv_lval.tval = VAL_INT;
         return TYPE;
       }
       break;
     case 1:
-#line 66 "ScriptVals.l"
       {
         scrv_lval.tval = VAL_INT;
         return TYPE;
       }
       break;
     case 2:
-#line 67 "ScriptVals.l"
       {
         scrv_lval.tval = VAL_BOOL;
         return TYPE;
       }
       break;
     case 3:
-#line 68 "ScriptVals.l"
       {
         scrv_lval.tval = VAL_BOOL;
         return TYPE;
       }
       break;
     case 4:
-#line 69 "ScriptVals.l"
       return SCRIPT;
       break;
     case 5:
-#line 70 "ScriptVals.l"
       return STORE;
       break;
     case 6:
-#line 71 "ScriptVals.l"
       return RUN;
       break;
     case 7:
-#line 73 "ScriptVals.l"
       {
         scrv_lval.bval = TRUE;
         return BOOLEAN;
       }
       break;
     case 8:
-#line 74 "ScriptVals.l"
       {
         scrv_lval.bval = TRUE;
         return BOOLEAN;
       }
       break;
     case 9:
-#line 75 "ScriptVals.l"
       {
         scrv_lval.bval = FALSE;
         return BOOLEAN;
       }
       break;
     case 10:
-#line 76 "ScriptVals.l"
       {
         scrv_lval.bval = FALSE;
         return BOOLEAN;
       }
       break;
     case 11:
-#line 79 "ScriptVals.l"
       {
         INTERP_TYPE type;
         UDWORD index;
@@ -710,32 +694,27 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       }
       break;
     case 12:
-#line 109 "ScriptVals.l"
       {
         scrv_lval.ival = atol(scrv_text);
         return INTEGER;
       }
       break;
     case 13:
-#line 112 "ScriptVals.l"
       {
         BEGIN QUOTE;
       }
       break;
     case 14:
-#line 113 "ScriptVals.l"
       {
         BEGIN 0;
       }
       break;
     case 15:
-#line 114 "ScriptVals.l"
       {
         scrv_error("Unexpected end of line in string");
       }
       break;
     case 16:
-#line 115 "ScriptVals.l"
       {
         strcpy(aText[currText], scrv_text);
         scrv_lval.sval = aText[currText];
@@ -744,11 +723,9 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       }
       break;
     case 17:
-#line 123 "ScriptVals.l"
       ;
       break;
     case 18:
-#line 126 "ScriptVals.l"
       {
         inComment = TRUE;
         BEGIN COMMENT;
@@ -756,7 +733,6 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       break;
     case 19:
     case 20:
-#line 128 "ScriptVals.l"
       {
         inComment = FALSE;
         BEGIN 0;
@@ -764,31 +740,25 @@ scrv__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
       break;
     case 21:
     case 22:
-#line 130 "ScriptVals.l"
       ;
       break;
     case 23:
-#line 133 "ScriptVals.l"
       {
         BEGIN SLCOMMENT;
       }
       break;
     case 24:
-#line 134 "ScriptVals.l"
       {
         BEGIN 0;
       }
       break;
     case 25:
-#line 135 "ScriptVals.l"
       ;
       break;
     case 26:
-#line 138 "ScriptVals.l"
       return scrv_text[0];
       break;
 
-#line 472 "d:/usr/mks-ly/etc/yylex.c"
   }
   YY_SCANNER;
   i = scrv_leng;

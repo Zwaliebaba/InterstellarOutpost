@@ -64,16 +64,13 @@ iSurface* setUpMapSurface(UDWORD width, UDWORD height)
   memset(bufSpace, 0, (width * height));
 
   /* Exit if we can't get it! */
-  ASSERT((bufSpace!=NULL,"Can't get the memory for the map buffer"));
+  ASSERT_TEXT(bufSpace!=NULL,"Can't get the memory for the map buffer");
 
   /* Build our new surface */
   iSurface* pMapSurface = iV_SurfaceCreate(REND_SURFACE_USR, width, height, 10, 10, static_cast<uint8*>(bufSpace));
 
   /* Exit if we can't get it! */
-  ASSERT((pMapSurface!=NULL,"Whoa - can't make surface for map"));
-
-  //set up the intel colours
-  //setUpIntelColours();
+  ASSERT_TEXT(pMapSurface!=NULL,"Whoa - can't make surface for map");
 
   /*	Return a pointer to our surface - from this they can get the rendered buffer
     as well as info about width and height etc. */
@@ -94,11 +91,6 @@ void releaseMapSurface(iSurface* pSurface)
   }
 }
 
-#ifdef WIN32
-
-/* Draws the world into the current surface - set using 
-   iV_RenderAssign(iV_MODE_SURFACE,pSurface) */
-//void	drawMapWorld(iSurface *pSurface)
 void drawMapWorld(void)
 {
   SDWORD i, j;
@@ -170,196 +162,10 @@ void drawMapWorld(void)
   pie_MatEnd();
 }
 
-/* unused
-void	drawMapTile(SDWORD i, SDWORD j)
-{
-#ifdef PSX
-		iV_SetOTIndex_PSX(OT2D_EXTREMEBACK);
-		DBPRINTF(("drawMapTile called\n");
-#endif
-
-		 iV_Line(tileScreenCoords[i+0][j+0].x,tileScreenCoords[i+0][j+0].y,
-    	 		tileScreenCoords[i+0][j+1].x,tileScreenCoords[i+0][j+1].y,255);
-    	 iV_Line(tileScreenCoords[i+0][j+1].x,tileScreenCoords[i+0][j+1].y,
-		 		tileScreenCoords[i+1][j+1].x,tileScreenCoords[i+1][j+1].y,255);
-    	 iV_Line(tileScreenCoords[i+1][j+1].x,tileScreenCoords[i+1][j+1].y,
-    	 		tileScreenCoords[i+1][j+0].x,tileScreenCoords[i+1][j+0].y,255);
-    	 iV_Line(tileScreenCoords[i+1][j+0].x,tileScreenCoords[i+1][j+0].y,
-    	 		tileScreenCoords[i+0][j+0].x,tileScreenCoords[i+0][j+0].y,255); 
-}
-*/
-#else
-
-// PSX version.
-
-/* Draws the world into the current surface - set using 
-   iV_RenderAssign(iV_MODE_SURFACE,pSurface) */
-//void	drawMapWorld(iSurface *pSurface)
-void	drawMapWorld(void)
-{
-	SDWORD i,j;
-	MAPTILE *psTile;
-	iVector tileCoords;
-	iVector BSPCamera;
-	static UDWORD angle = 0;
-
-	/* How many tiles to draw on grid - calculate */
-	mapGridWidth	= BUFFER_GRIDX;
-	mapGridHeight	= BUFFER_GRIDY;
-
-	/* Mid point tiles? */
-	mapGridMidX		= (mapGridWidth>>1);
-	mapGridMidY		= (mapGridHeight>>1);
-
-	/* Where are we positioned? */
-	mapGridX = mapPos.x>>TILE_SHIFT;
-	mapGridZ = mapPos.z>>TILE_SHIFT;
-
-	/* Pixel position inside tile */
-	gridDivX = mapPos.x & (TILE_UNITS-1);
-	gridDivZ = mapPos.z & (TILE_UNITS-1);
-
-	CalcBSPCameraPos(&BSPCamera);
-	SetBSPCameraPos(BSPCamera.x,BSPCamera.y,BSPCamera.z);
-
-	/* Set up context */
-	psxiV_MatrixBegin();
-
-	/* Translate for the camera position */
-	psxiV_ITRANSLATE(0,0,elevation);
-	
-	/* Rotate for the view angle */
-	psxiV_MatrixRotateZ(mapView.z);
-	psxiV_MatrixRotateY(mapView.y);
-	psxiV_MatrixRotateX(mapView.x);
-
-	/* Translate to our location */
-	psxiV_TRANSLATE(-gridDivX,-mapPos.y,gridDivZ);
-
-	/* Rotate round */
-	angle += ROTATE_ANGLE;
-	if (angle > 360)
-	{
-		angle -= 360;
-	}
-	psxiV_MatrixRotateY(DEG(angle) + mapPos.y);
-
-	/* Now we're in camera and viewer context */
-	psxUseMatrix();
-
-	for(i=0; i<mapGridWidth+1; i++)
-	{
-		for (j=0; j<mapGridHeight+1; j++)
-		{
-			psTile = mapTile(mapGridX+j,mapGridZ+i);
-			tileCoords.x	= ((j - mapGridMidX)<<TILE_SHIFT);
-			tileCoords.y	= psTile->height;
-			tileCoords.z	= ((mapGridMidY-i)<<TILE_SHIFT);
-			/* Rotate and project the tile to get its screen coords and distance away */
-//			psxiV_RotateProject(&tileXYZ,&(ScreenVertexMesh[(i*(terrainSizeY+1))+j].Primative.x) );
-			tileScreenCoords[i][j].z = psxiV_RotateProject(&tileCoords,(iPoint *)&tileScreenCoords[i][j]);
-		}
-	}
-	
-	for(i=0; i<mapGridWidth; i++)
-	{
-		for (j=0; j<mapGridHeight; j++)
-		{
-//			drawMapTile2(i,j);
-		}
-	}
-
-	doBucket = FALSE;
-//	displayFeatures();
-//	displayStaticObjects();
-//	displayDynamicObjects();
-	//don't show proximity messages in this view
-	//don't show Delivery Points in this view
-	doBucket = TRUE;
-
-	/* Close matrix context */
-//	iV_MatrixEnd();
-}
-
-/*
-void	drawMapTile(SDWORD i, SDWORD j)
-{
-#ifdef PSX
-		iV_SetOTIndex_PSX(OT2D_EXTREMEBACK);
-		DBPRINTF(("drawMapTile called\n");
-#endif
-
-		 iV_Line(tileScreenCoords[i+0][j+0].x,tileScreenCoords[i+0][j+0].y,
-    	 		tileScreenCoords[i+0][j+1].x,tileScreenCoords[i+0][j+1].y,255);
-    	 iV_Line(tileScreenCoords[i+0][j+1].x,tileScreenCoords[i+0][j+1].y,
-		 		tileScreenCoords[i+1][j+1].x,tileScreenCoords[i+1][j+1].y,255);
-    	 iV_Line(tileScreenCoords[i+1][j+1].x,tileScreenCoords[i+1][j+1].y,
-    	 		tileScreenCoords[i+1][j+0].x,tileScreenCoords[i+1][j+0].y,255);
-    	 iV_Line(tileScreenCoords[i+1][j+0].x,tileScreenCoords[i+1][j+0].y,
-    	 		tileScreenCoords[i+0][j+0].x,tileScreenCoords[i+0][j+0].y,255); 
-}
-*/
-
-#endif
-
-/* Clears the map buffer prior to drawing in it */
-/*void	clearMapBuffer(iSurface *surface)
-{
-	UDWORD		surfaceWidth, extraWidth, height, width;
-	UDWORD		*toClear;
-#ifdef WIN32
-	toClear = (UDWORD *)surface->buffer;
-	//make sure width is multiple of 4
-	surfaceWidth = surface->width & 0xfffc;
-	if (surfaceWidth < (UDWORD) surface->width)
-	{
-		surfaceWidth += 4;
-	}
-	extraWidth = (MSG_BUFFER_WIDTH - surfaceWidth)/4;
-
-	for (height = 0; height < (UDWORD)(surface->height); height++)
-	{
-		for (width=0; width < surfaceWidth/4; width++)
-		{
-			*toClear++ = (UDWORD)0;
-		}
-		toClear += extraWidth;
-	}
-
-#endif
-}
-*/
-/*fills the map buffer with intelColours prior to drawing in it*/
-/*void	fillMapBuffer(iSurface *surface)
-{
-#ifdef PSX
-	DBPRINTF(("fillMapBuffer not defined on psx\n");
-#else
-	UBYTE		*toFill;
-	UDWORD		width, height, extraWidth;
-
-	toFill = surface->buffer;
-	extraWidth = MSG_BUFFER_WIDTH - surface->width;
-	for (height = 0; height < (UDWORD)(surface->height); height++)
-	{
-		for (width=0; width < (UDWORD)(surface->width); width++)
-		{
-			*toFill++ = (UBYTE)intelColours[(MAX_INTEL_SHADES-1) * 
-				height/surface->height];
-		}
-		toFill += extraWidth;
-	}
-#endif
-}*/
-
 //only used in software
 /*fills the map buffer with a bitmap*/
 void fillMapBufferWithBitmap(iSurface* surface)
 {
-#ifdef PSX
-	DBPRINTF(("fillMapBufferWithBitmap not defined on psx\n");
-#else
-
   UBYTE* toFill = surface->buffer;
   UDWORD extraWidth = MSG_BUFFER_WIDTH - surface->width;
 
@@ -388,40 +194,11 @@ void fillMapBufferWithBitmap(iSurface* surface)
     }
     toFill += extraWidth;
   }
-#endif
 }
 
-//clear text message background with gray fill
-/*void clearIntelText(iSurface *surface)
-{
-#ifdef PSX
-	DBPRINTF(("clearIntelText not defined on psx\n");
-#else
-	UBYTE		*toFill;
-	UDWORD		width, height, extraWidth;
-
-	toFill = surface->buffer;
-	toFill += (MSG_BUFFER_WIDTH * surface->height);
-	extraWidth = MSG_BUFFER_WIDTH - surface->width;
-
-	for (height = 0; height < INTMAP_TEXTWINDOWHEIGHT; height++)
-	{
-		for (width=0; width < (UDWORD)(surface->width); width++)
-		{
-			*toFill++ = 224;
-		}
-		toFill += extraWidth;
-	}
-#endif
-}
-*/
 /* This draws the tile regardless of whether the tile should be VISIBLE */
 void drawMapTile2(SDWORD i, SDWORD j)
 {
-#ifdef PSX
-	DBPRINTF(("drawmaptile2 not defined on psx\n");
-#else
-  //UDWORD	n;
   iVertex p[4];
   iPoint offset;
 
@@ -564,7 +341,6 @@ void drawMapTile2(SDWORD i, SDWORD j)
     p[2].g = static_cast<UBYTE>(botL);
   }
   pie_DrawTriangle(p, &texturePage, renderFlag, &offset);
-#endif
 }
 
 void tileLayouts(int texture)
@@ -725,7 +501,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
       }
       else
       {
-        ASSERT((FALSE, "intDisplayMessageButton: invalid stat"));
+        Fatal("intDisplayMessageButton: invalid stat");
         IMDType = IMDTYPE_RESEARCH;
         psResGraphic = (BASE_STATS*)psResearch;
       }
@@ -760,7 +536,7 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
   else if (IMDType == IMDTYPE_STRUCTURESTAT)
     displayStructureStatButton((STRUCTURE_STATS*)psResGraphic, selectedPlayer, &Rotation, &Position,TRUE, scale);
   else
-    ASSERT((FALSE, "renderResearchToBuffer: Unknown PIEType"));
+    Fatal("renderResearchToBuffer: Unknown PIEType");
 
   // close matrix context
   pie_MatEnd();

@@ -70,11 +70,9 @@ BOOL bSeqPlaying = FALSE;
 BOOL bAudioPlaying = FALSE;
 BOOL bHoldSeqForAudio = FALSE;
 BOOL bSeq8Bit = TRUE;
-BOOL bCDPath = FALSE;
 BOOL bHardPath = FALSE;
 BOOL bSeqSubtitles = TRUE;
-char aCDPath[MAX_STR_LENGTH];
-char aHardPath[MAX_STR_LENGTH];
+std::string aHardPath;
 char aVideoName[MAX_STR_LENGTH];
 char aAudioName[MAX_STR_LENGTH];
 char aTextName[MAX_STR_LENGTH];
@@ -91,7 +89,6 @@ static SDWORD currentPlaySeq = -1;
 static SDWORD frameDuration = 40;
 
 static BOOL g_bResumeInGame = FALSE;
-static CD_INDEX g_CDrequired = DISC_EITHER;
 
 static int videoFrameTime = 0;
 static SDWORD frame = 0;
@@ -134,36 +131,17 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
   if (!bSeqPlaying)
   {
     //set a valid video path if there is one
-    if (!bCDPath && !bHardPath)
+    if (!bHardPath)
       seq_SetVideoPath();
 
     if (bHardPath)//use this first
     {
-      ASSERT(((strlen(sequenceName) + strlen(aHardPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-      strcpy(aVideoName, aHardPath);
-      strcat(aVideoName, sequenceName);
-
-      // check it exists. If not then try CD.
-      FILE* pFileHandle = fopen(aVideoName, "rb");
-      if (pFileHandle == nullptr && bCDPath)
-      {
-        ASSERT(((strlen(sequenceName) + strlen(aCDPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-        strcpy(aVideoName, aCDPath);
-        strcat(aVideoName, sequenceName);
-      }
-      else
-        fclose(pFileHandle);
-    }
-    else if (bCDPath)
-    {
-      ASSERT(((strlen(sequenceName) + strlen(aCDPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-      strcpy(aVideoName, aCDPath);
+      strcpy(aVideoName, aHardPath.c_str());
       strcat(aVideoName, sequenceName);
     }
     else
     {
-      ASSERT((FALSE,"seq_StartFullScreenVideo: sequence path not found"));
-      return FALSE;
+      ASSERT_TEXT(FALSE,"seq_StartFullScreenVideo: sequence path not found");
     }
 
     iV_SetFont(WFont);
@@ -199,7 +177,7 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
       if ((bSeqPlaying = seq_SetSequenceForBuffer("noVideo.rpl", videoMode, nullptr, time, pDDPixelFormat, perfMode)) == TRUE)
         return TRUE;
 #endif
-      ASSERT((FALSE,"seq_RenderVideoToBuffer: unable to initialise sequence %s",aVideoName));
+      ASSERT_TEXT(FALSE,"seq_RenderVideoToBuffer: unable to initialise sequence %s",aVideoName);
       return FALSE;
     }
     bSeqPlaying = TRUE;
@@ -305,21 +283,8 @@ BOOL seq_SetupVideoBuffers(void)
 
 void seq_SetVideoPath()
 {
-  WIN32_FIND_DATAA findData;
-
-  /* now set up the hard disc path */
-  if (!bHardPath)
-  {
-    strcpy(aHardPath, "sequences\\");
-    HANDLE fileHandle = FindFirstFileA("sequences\\*.rpl", &findData);
-    if (fileHandle == INVALID_HANDLE_VALUE)
-      bHardPath = FALSE;
-    else
-    {
-      bHardPath = TRUE;
-      FindClose(fileHandle);
-    }
-  }
+  bHardPath = true;
+  aHardPath = to_string(FileSys::GetSubDirectoryA()) + "Sequences\\";
 }
 
 BOOL SeqEndCallBack(AUDIO_SAMPLE* psSample)
@@ -352,42 +317,23 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   }
 
   //set a valid video path if there is one
-  if (!bCDPath && !bHardPath)
+  if (!bHardPath)
     seq_SetVideoPath();
 
   if (bHardPath)//use this first
   {
-    ASSERT(((strlen(videoName) + strlen(aHardPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-    strcpy(aVideoName, aHardPath);
-    strcat(aVideoName, videoName);
-
-    // check it exists. If not then try CD.
-    FILE* pFileHandle = fopen(aVideoName, "rb");
-    if (pFileHandle == nullptr && bCDPath)
-    {
-      ASSERT(((strlen(videoName) + strlen(aCDPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-      strcpy(aVideoName, aCDPath);
-      strcat(aVideoName, videoName);
-    }
-    else
-      fclose(pFileHandle);
-  }
-  else if (bCDPath)
-  {
-    ASSERT(((strlen(videoName) + strlen(aCDPath))<MAX_STR_LENGTH,"sequence path+name greater than max string"));
-    strcpy(aVideoName, aCDPath);
+    strcpy(aVideoName, aHardPath.c_str());
     strcat(aVideoName, videoName);
   }
   else
   {
-    ASSERT((FALSE,"seq_StartFullScreenVideo: sequence path not found"));
-    return FALSE;
+    ASSERT_TEXT(FALSE,"seq_StartFullScreenVideo: sequence path not found");
   }
 
   //set audio path
   if (audioName != nullptr)
   {
-    ASSERT((strlen(audioName)<244,"sequence path+name greater than max string"));
+    ASSERT_TEXT(strlen(audioName)<244,"sequence path+name greater than max string");
     strcpy(aAudioName, "sequenceAudio\\");
     strcat(aAudioName, audioName);
   }
@@ -403,7 +349,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
 
   if (audioName != nullptr)
   {
-    ASSERT((strlen(audioName)<244,"sequence path+name greater than max string"));
+    ASSERT_TEXT(strlen(audioName)<244,"sequence path+name greater than max string");
     strcpy(aAudioName, "sequenceAudio\\");
     strcat(aAudioName, audioName);
   }
@@ -432,7 +378,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
       }
 #endif
       seq_StopFullScreenVideo();
-      DBERROR((FALSE,"Failed to initialise Escape video sequence %s",aVideoName));
+      DBERROR(("Failed to initialise Escape video sequence %s",aVideoName));
       return FALSE;
     }
   }
@@ -452,7 +398,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
       }
 #endif
       seq_StopFullScreenVideo();
-      //			ASSERT((FALSE,"seq_StartFullScreenVideo: unable to initialise sequence %s",aVideoName));
+      //			ASSERT_TEXT(FALSE,"seq_StartFullScreenVideo: unable to initialise sequence %s",aVideoName));
       return FALSE;
     }
   }
@@ -466,7 +412,7 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   else
   {
     bAudioPlaying = audio_PlayStream(aAudioName, AUDIO_VOL_MAX, SeqEndCallBack);
-    ASSERT((bAudioPlaying == TRUE,"seq_StartFullScreenVideo: unable to initialise sound %s",aAudioName));
+    ASSERT_TEXT(bAudioPlaying == TRUE,"seq_StartFullScreenVideo: unable to initialise sound %s",aAudioName);
   }
 
   return TRUE;
@@ -722,7 +668,7 @@ BOOL seq_AddTextForVideo(const char* pText, SDWORD xOffset, SDWORD yOffset, SDWO
 
   iV_SetFont(WFont);
 
-  ASSERT((aSeqList[currentSeq].currentText < MAX_TEXT_OVERLAYS, "seq_AddTextForVideo: too many text lines"));
+  ASSERT_TEXT(aSeqList[currentSeq].currentText < MAX_TEXT_OVERLAYS, "seq_AddTextForVideo: too many text lines");
 
   SDWORD sourceLength = strlen(pText);
   SDWORD currentLength = sourceLength;
@@ -824,14 +770,6 @@ BOOL seq_AddTextFromFile(const STRING* pTextName, BOOL bJustify)
   strcpy(aTextName, "sequenceAudio\\");
   strcat(aTextName, pTextName);
 
-  /*
-    fileHandle = FindFirstFile(aTextName,&findData);
-    if (fileHandle == INVALID_HANDLE_VALUE)
-    {
-      return FALSE;
-    }
-    FindClose(fileHandle);
-  */
   if (loadFileToBufferNoError(aTextName, DisplayBuffer, displayBufferSize, &fileSize) == FALSE)
     return FALSE;
 
@@ -844,11 +782,11 @@ BOOL seq_AddTextFromFile(const STRING* pTextName, BOOL bJustify)
       {
         //get the text
         char* pText = strrchr(pCurrentLine, '"');
-        ASSERT((pText != NULL,"seq_AddTextFromFile error parsing text file"));
+        ASSERT_TEXT(pText != NULL,"seq_AddTextFromFile error parsing text file");
         if (pText != nullptr)
           *pText = static_cast<UBYTE>(0);
         pText = strchr(pCurrentLine, '"');
-        ASSERT((pText != NULL,"seq_AddTextFromFile error parsing text file"));
+        ASSERT_TEXT(pText != NULL,"seq_AddTextFromFile error parsing text file");
         if (pText != nullptr)
           seq_AddTextForVideo(&pText[1], xOffset, yOffset, startFrame, endFrame, bJustify, 0);
       }
@@ -876,7 +814,7 @@ void seq_AddSeqToList(const char* pSeqName, const STRING* pAudioName, const STRI
 
   if ((currentSeq) >= MAX_SEQ_LIST)
   {
-    ASSERT((FALSE, "seq_AddSeqToList: too many sequences"));
+    Fatal("seq_AddSeqToList: too many sequences");
     return;
   }
 #ifdef SEQ_LOOP
@@ -888,17 +826,17 @@ void seq_AddSeqToList(const char* pSeqName, const STRING* pAudioName, const STRI
   aSeqList[currentSeq].pAudio = pAudioName;
   aSeqList[currentSeq].bSeqLoop = bLoop;
   if (pTextName != nullptr)
-    seq_AddTextFromFile(pTextName, FALSE);//SEQ_TEXT_POSITION);//ordinary text not justified
+    seq_AddTextFromFile(pTextName, FALSE);
 
   if (bSeqSubtitles)
   {
     //check for a subtitle file
     strLen = strlen(pSeqName);
-    ASSERT((strLen < MAX_STR_LENGTH,"seq_AddSeqToList: sequence name error"));
+    ASSERT_TEXT(strLen < MAX_STR_LENGTH,"seq_AddSeqToList: sequence name error");
     strcpy(aSubtitleName, pSeqName);
     aSubtitleName[strLen - 4] = 0;
     strcat(aSubtitleName, ".txt");
-    seq_AddTextFromFile(aSubtitleName, TRUE);//SEQ_TEXT_JUSTIFY);//subtitles centre justified
+    seq_AddTextFromFile(aSubtitleName, TRUE);
   }
 }
 

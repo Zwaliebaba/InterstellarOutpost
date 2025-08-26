@@ -139,7 +139,6 @@ typedef struct yyTraceItems_tag {
 } yyTraceItems;
 #endif
 
-#line 2 "d:/usr/mks-ly/etc/yyparse.c"
 
 /*
  * Copyright 1985, 1990 by Mortice Kern Systems Inc.  All rights reserved.
@@ -318,7 +317,6 @@ static char *	yygetState YY_ARGS((int));
 #define yyassert(condition, msg, arg)
 #endif
 
-#line 62 "StrRes.y"
 /*
  * A simple error reporting routine
  */
@@ -332,110 +330,6 @@ void strres_error(const char* pMessage, ...)
   DBERROR(("RES file parse error:\n%s at line %d\nToken: %d, Text: '%s'\n", pMessage, line, strres_char, pText));
 }
 
-#ifdef YACC_WINDOWS
-
-/*
- * the following is the strres_parse() function that will be
- * callable by a windows type program. It in turn will
- * load all needed resources, obtain pointers to these
- * resources, and call a statically defined function
- * win_yyparse(), which is the original strres_parse() fn
- * When win_yyparse() is complete, it will return a
- * value to the new strres_parse(), where it will be stored
- * away temporarily, all resources will be freed, and
- * that return value will be given back to the caller
- * strres_parse(), as expected.
- */
-
-static int win_yyparse();			/* prototype */
-
-strres_parse() 
-{
-	int wReturnValue;
-	HANDLE hRes_table;		/* handle of resource after loading */
-	short far *old_yydef;		/* the following are used for saving */
-	short far *old_yyex;		/* the current pointers */
-	short far *old_yyact;
-	short far *old_yypact;
-	short far *old_yygo;
-	short far *old_yypgo;
-	short far *old_yyrlen;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst, 
-		FindResource (hInst, "UD_RES_yyYACC", "yyYACCTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (1);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the parser
-	 * (also, save the current pointer values first)
-	 */
-
-	old_yydef = yydef;
-	old_yyex = yyex;
-	old_yyact = yyact;
-	old_yypact = yypact;
-	old_yygo = yygo;
-	old_yypgo = yypgo;
-	old_yyrlen = yyrlen;
-
-	yydef = (short far *)LockResource (hRes_table);
-	yyex = (short far *)(yydef + Sizeof_yydef);
-	yyact = (short far *)(yyex + Sizeof_yyex);
-	yypact = (short far *)(yyact + Sizeof_yyact);
-	yygo = (short far *)(yypact + Sizeof_yypact);
-	yypgo = (short far *)(yygo + Sizeof_yygo);
-	yyrlen = (short far *)(yypgo + Sizeof_yypgo);
-
-	/*
-	 * call the official strres_parse() function
-	 */
-
-	wReturnValue = win_yyparse();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previous pointer values
-	 */
-
-	yydef = old_yydef;
-	yyex = old_yyex;
-	yyact = old_yyact;
-	yypact = old_yypact;
-	yygo = old_yygo;
-	yypgo = old_yypgo;
-	yyrlen = old_yyrlen;
-
-	return (wReturnValue);
-}	/* end strres_parse */
-
-static int win_yyparse() 
-
-#else /* YACC_WINDOWS */
-
 /*
  * we are not compiling a windows resource
  * based parser, so call strres_parse() the old
@@ -443,88 +337,16 @@ static int win_yyparse()
  */
 
 int strres_parse()
-
-#endif /* YACC_WINDOWS */
-
 {
-#ifdef YACC_WINDOWS
-	register short far	*yyp;	/* for table lookup */
-	register short far	*yyq;
-#else
   register short* yyp;	/* for table lookup */
   register short* yyq;
-#endif	/* YACC_WINDOWS */
   register short yyi;
   register short* yyps;		/* top of state stack */
   register short yystate;	/* current state */
   register YYSTYPE* yypv;		/* top of value stack */
   register int yyj;
-#if YYDEBUG
-	yyTraceItems	yyx;			/* trace block */
-	short	* yytp;
-	int	yyruletype = 0;
-#endif
-#ifdef YYSTATIC
 	static short	yys[YYSSIZE + 1];
 	static YYSTYPE	yyv[YYSSIZE + 1];
-#if YYDEBUG
-	static short	yytypev[YYSSIZE+1];	/* type assignments */
-#endif
-#else /* ! YYSTATIC */
-#ifdef YYALLOC
-	YYSTYPE *yyv;
-	short	*yys;
-#if YYDEBUG
-	short	*yytypev;
-#endif
-	YYSTYPE save_yylval;
-	YYSTYPE save_yyval;
-	YYSTYPE *save_yypvt;
-	int save_yychar, save_yyerrflag, save_yynerrs;
-	int retval; 			/* return value holder */
-#else
-  short yys[YYSSIZE + 1];
-  static YYSTYPE yyv[YYSSIZE + 1];	/* historically static */
-#if YYDEBUG
-	short	yytypev[YYSSIZE+1];		/* mirror type table */
-#endif
-#endif /* ! YYALLOC */
-#endif /* ! YYSTATIC */
-#ifdef YYDYNAMIC
-	char *envp;
-#endif
-
-#ifdef YYDYNAMIC
-	if ((envp = getenv("YYSTACKSIZE")) != (char *)0) {
-		yyssize = atoi(envp);
-		if (yyssize <= 0)
-			yyssize = YYSSIZE;
-	}
-	if ((envp = getenv("YYSTACKINC")) != (char *)0)
-		yysinc = atoi(envp);
-#endif
-#ifdef YYALLOC
-	yys = (short *) malloc((yyssize + 1) * sizeof(short));
-	yyv = (YYSTYPE *) malloc((yyssize + 1) * sizeof(YYSTYPE));
-#if YYDEBUG
-	yytypev = (short *) malloc((yyssize + 1) * sizeof(short));
-#endif
-	if (yys == (short *)0 || yyv == (YYSTYPE *)0
-#if YYDEBUG
-		|| yytypev == (short *) 0
-#endif
-	) {
-		strres_error(m_textmsg(4967, "Not enough space for parser stacks",
-				  "E"));
-		return 1;
-	}
-	save_yylval = strres_lval;
-	save_yyval = yyval;
-	save_yypvt = yypvt;
-	save_yychar = strres_char;
-	save_yyerrflag = yyerrflag;
-	save_yynerrs = yynerrs;
-#endif
 
   yynerrs = 0;
   yyerrflag = 0;
@@ -532,82 +354,21 @@ int strres_parse()
   yyps = yys;
   yypv = yyv;
   *yyps = yystate = YYS0;		/* start state */
-#if YYDEBUG
-	yytp = yytypev;
-	yyi = yyj = 0;			/* silence compiler warnings */
-#endif
 
 yyStack: yyassert((unsigned)yystate < yynstate, m_textmsg(587, "state %d\n", ""), yystate);
-#ifdef YYDYNAMIC
-	if (++yyps > &yys[yyssize]) {
-		int yynewsize;
-		int yysindex = yyps - yys;
-		int yyvindex = yypv - yyv;
-#if YYDEBUG
-		int yytindex = yytp - yytypev;
-#endif
-		if (yysinc == 0) {		/* no increment */
-			strres_error(m_textmsg(4968, "Parser stack overflow", "E"));
-			YYABORT;
-		} else if (yysinc < 0)		/* binary-exponential */
-			yynewsize = yyssize * 2;
-		else				/* fixed increment */
-			yynewsize = yyssize + yysinc;
-		if (yynewsize < yyssize) {
-			strres_error(m_textmsg(4967,
-					  "Not enough space for parser stacks",
-					  "E"));
-			YYABORT;
-		}
-		yyssize = yynewsize;
-		yys = (short *) realloc(yys, (yyssize + 1) * sizeof(short));
-		yyps = yys + yysindex;
-		yyv = (YYSTYPE *) realloc(yyv, (yyssize + 1) * sizeof(YYSTYPE));
-		yypv = yyv + yyvindex;
-#if YYDEBUG
-		yytypev = (short *)realloc(yytypev,(yyssize + 1)*sizeof(short));
-		yytp = yytypev + yytindex;
-#endif
-		if (yys == (short *)0 || yyv == (YYSTYPE *)0
-#if YYDEBUG
-			|| yytypev == (short *) 0
-#endif
-		) {
-			strres_error(m_textmsg(4967, 
-					  "Not enough space for parser stacks",
-					  "E"));
-			YYABORT;
-		}
-	}
-#else
   if (++yyps > &yys[YYSSIZE])
   {
     strres_error(m_textmsg(4968, "Parser stack overflow", "E"));
     YYABORT;
   }
-#endif /* !YYDYNAMIC */
   *yyps = yystate;	/* stack current state */
   *++yypv = yyval;	/* ... and value */
-#if YYDEBUG
-	*++yytp = yyruletype;	/* ... and type */
-
-	if (strres_debug)
-		YY_TRACE(yyShowState)
-#endif
 
   /*
    *	Look up next action in action table.
    */
 yyEncore:
-#ifdef YYSYNC
-	YYREAD;
-#endif
-
-#ifdef YACC_WINDOWS
-	if (yystate >= Sizeof_yypact) 	/* simple state */
-#else /* YACC_WINDOWS */
   if (yystate >= sizeof yypact / sizeof yypact[0]) 	/* simple state */
-#endif /* YACC_WINDOWS */
     yyi = yystate - YYDELTA;	/* reduce in any case */
   else
   {
@@ -687,12 +448,10 @@ yyEncore:
 
     case YYr3:
       {	/* line :  TEXT QTEXT */
-#line 50 "StrRes.y"
 
         if (!strresStoreString(psCurrRes, yypvt[-1].sval, yypvt[0].sval)) { YYABORT; }
       }
       break;
-#line 314 "d:/usr/mks-ly/etc/yyparse.c"
     case YYrACCEPT: YYACCEPT;
     case YYrERROR:
       goto yyError;
@@ -802,215 +561,4 @@ yyError: switch (yyerrflag)
       goto yyEncore;	/* try again in same state */
   }
   YYABORT;
-
-#ifdef YYALLOC
-yyReturn:
-	strres_lval = save_yylval;
-	yyval = save_yyval;
-	yypvt = save_yypvt;
-	strres_char = save_yychar;
-	yyerrflag = save_yyerrflag;
-	yynerrs = save_yynerrs;
-	free((char *)yys);
-	free((char *)yyv);
-#if YYDEBUG
-	free((char *)yytypev);
-#endif
-	return(retval);
-#endif
 }
-
-#if YYDEBUG
-/*
- * Return type of token
- */
-int
-yyGetType(tok)
-int tok;
-{
-	yyNamedType * tp;
-	for (tp = &yyTokenTypes[yyntoken-1]; tp > yyTokenTypes; tp--)
-		if (tp->token == tok)
-			return tp->type;
-	return 0;
-}
-/*
- * Print a token legibly.
- */
-char *
-yyptok(tok)
-int tok;
-{
-	yyNamedType * tp;
-	for (tp = &yyTokenTypes[yyntoken-1]; tp > yyTokenTypes; tp--)
-		if (tp->token == tok)
-			return tp->name;
-	return "";
-}
-
-/*
- * Read state 'num' from YYStatesFile
- */
-#ifdef YYTRACE
-
-static char *
-yygetState(num)
-int num;
-{
-	int	size;
-	static FILE *yyStatesFile = (FILE *) 0;
-	static char yyReadBuf[YYMAX_READ+1];
-
-	if (yyStatesFile == (FILE *) 0
-	 && (yyStatesFile = fopen(YYStatesFile, "r")) == (FILE *) 0)
-		return "yyExpandName: cannot open states file";
-
-	if (num < yynstate - 1)
-		size = (int)(yyStates[num+1] - yyStates[num]);
-	else {
-		/* length of last item is length of file - ptr(last-1) */
-		if (fseek(yyStatesFile, 0L, 2) < 0)
-			goto cannot_seek;
-		size = (int) (ftell(yyStatesFile) - yyStates[num]);
-	}
-	if (size < 0 || size > YYMAX_READ)
-		return "yyExpandName: bad read size";
-	if (fseek(yyStatesFile, yyStates[num], 0) < 0) {
-	cannot_seek:
-		return "yyExpandName: cannot seek in states file";
-	}
-
-	(void) fread(yyReadBuf, 1, size, yyStatesFile);
-	yyReadBuf[size] = '\0';
-	return yyReadBuf;
-}
-#endif /* YYTRACE */
-/*
- * Expand encoded string into printable representation
- * Used to decode yyStates and yyRules strings.
- * If the expansion of 's' fits in 'buf', return 1; otherwise, 0.
- */
-int
-yyExpandName(num, isrule, buf, len)
-int num, isrule;
-char * buf;
-int len;
-{
-	int	i, n, cnt, type;
-	char	* endp, * cp;
-	char	*s;
-
-	if (isrule)
-		s = yyRules[num].name;
-	else
-#ifdef YYTRACE
-		s = yygetState(num);
-#else
-		s = "*no states*";
-#endif
-
-	for (endp = buf + len - 8; *s; s++) {
-		if (buf >= endp) {		/* too large: return 0 */
-		full:	(void) strcpy(buf, " ...\n");
-			return 0;
-		} else if (*s == '%') {		/* nonterminal */
-			type = 0;
-			cnt = yynvar;
-			goto getN;
-		} else if (*s == '&') {		/* terminal */
-			type = 1;
-			cnt = yyntoken;
-		getN:
-			if (cnt < 100)
-				i = 2;
-			else if (cnt < 1000)
-				i = 3;
-			else
-				i = 4;
-			for (n = 0; i-- > 0; )
-				n = (n * 10) + *++s - '0';
-			if (type == 0) {
-				if (n >= yynvar)
-					goto too_big;
-				cp = yysvar[n];
-			} else if (n >= yyntoken) {
-			    too_big:
-				cp = "<range err>";
-			} else
-				cp = yyTokenTypes[n].name;
-
-			if ((i = strlen(cp)) + buf > endp)
-				goto full;
-			(void) strcpy(buf, cp);
-			buf += i;
-		} else
-			*buf++ = *s;
-	}
-	*buf = '\0';
-	return 1;
-}
-#ifndef YYTRACE
-/*
- * Show current state of strres_parse
- */
-void
-yyShowState(tp)
-yyTraceItems * tp;
-{
-	short * p;
-	YYSTYPE * q;
-
-	printf(
-	    m_textmsg(2828, "state %d (%d), char %s (%d)\n", "I num1 num2 char num3"),
-	      yysmap[tp->state], tp->state,
-	      yyptok(tp->lookahead), tp->lookahead);
-}
-/*
- * show results of reduction
- */
-void
-yyShowReduce(tp)
-yyTraceItems * tp;
-{
-	printf("reduce %d (%d), pops %d (%d)\n",
-		yyrmap[tp->rule], tp->rule,
-		tp->states[tp->nstates - tp->npop],
-		yysmap[tp->states[tp->nstates - tp->npop]]);
-}
-void
-yyShowRead(val)
-int val;
-{
-	printf(m_textmsg(2829, "read %s (%d)\n", "I token num"), yyptok(val), val);
-}
-void
-yyShowGoto(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2830, "goto %d (%d)\n", "I num1 num2"), yysmap[tp->state], tp->state);
-}
-void
-yyShowShift(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2831, "shift %d (%d)\n", "I num1 num2"), yysmap[tp->state], tp->state);
-}
-void
-yyShowErrRecovery(tp)
-yyTraceItems * tp;
-{
-	short	* top = tp->states + tp->nstates - 1;
-
-	printf(
-	m_textmsg(2832, "Error recovery pops state %d (%d), uncovers %d (%d)\n", "I num1 num2 num3 num4"),
-		yysmap[*top], *top, yysmap[*(top-1)], *(top-1));
-}
-void
-yyShowErrDiscard(tp)
-yyTraceItems * tp;
-{
-	printf(m_textmsg(2833, "Error recovery discards %s (%d), ", "I token num"),
-		yyptok(tp->lookahead), tp->lookahead);
-}
-#endif	/* ! YYTRACE */
-#endif	/* YYDEBUG */

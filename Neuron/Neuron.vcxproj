@@ -37,6 +37,7 @@
     <ClCompile Include="Event.cpp" />
     <ClCompile Include="EvntSave.cpp" />
     <ClCompile Include="Fbf.cpp" />
+    <ClCompile Include="FileSys.cpp" />
     <ClCompile Include="Font.cpp" />
     <ClCompile Include="Form.cpp" />
     <ClCompile Include="Frame.cpp" />
@@ -58,7 +59,6 @@
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
     <ClCompile Include="Mono.cpp" />
-    <ClCompile Include="MultiWDG.cpp" />
     <ClCompile Include="NetAudio.cpp" />
     <ClCompile Include="NetCrypt.cpp" />
     <ClCompile Include="NetJoin.cpp" />
@@ -73,6 +73,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="Pcx.cpp" />
+    <ClCompile Include="PersistentState.cpp" />
     <ClCompile Include="PieBlitFunc.cpp" />
     <ClCompile Include="PieClip.cpp" />
     <ClCompile Include="Piedraw.cpp" />
@@ -110,7 +111,6 @@
     <ClCompile Include="V4101.cpp" />
     <ClCompile Include="Vsr.cpp" />
     <ClCompile Include="W95trace.cpp" />
-    <ClCompile Include="Wdg.cpp" />
     <ClCompile Include="Widget.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -131,7 +131,10 @@
     <ClInclude Include="Cursor.h" />
     <ClInclude Include="D3dmode.h" />
     <ClInclude Include="D3drender.h" />
+    <ClInclude Include="d3dx12.h" />
     <ClInclude Include="Dderror.h" />
+    <ClInclude Include="Debug.h" />
+    <ClInclude Include="DirectXHelper.h" />
     <ClInclude Include="Dx6TexMan.h" />
     <ClInclude Include="DXInput.h" />
     <ClInclude Include="EAX.H" />
@@ -139,12 +142,14 @@
     <ClInclude Include="Event.h" />
     <ClInclude Include="EvntSave.h" />
     <ClInclude Include="Fbf.h" />
+    <ClInclude Include="FileSys.h" />
     <ClInclude Include="Font.h" />
     <ClInclude Include="Form.h" />
     <ClInclude Include="Fractions.h" />
     <ClInclude Include="Frame.h" />
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
+    <ClInclude Include="GameMath.h" />
     <ClInclude Include="Geo.h" />
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hashtabl.h" />
@@ -160,12 +165,12 @@
     <ClInclude Include="Label.h" />
     <ClInclude Include="LegacyDebug.h" />
     <ClInclude Include="ListMacs.h" />
+    <ClInclude Include="MathCommon.h" />
     <ClInclude Include="Maxpidef.h" />
     <ClInclude Include="Mem.h" />
     <ClInclude Include="MemInt.h" />
     <ClInclude Include="Mixer.h" />
     <ClInclude Include="Mono.h" />
-    <ClInclude Include="MultiWDG.h" />
     <ClInclude Include="Netlobby.h" />
     <ClInclude Include="Netplay.h" />
     <ClInclude Include="Netprov.h" />
@@ -177,6 +182,7 @@
     <ClInclude Include="Parser_y.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="Pcx.h" />
+    <ClInclude Include="PersistentState.h" />
     <ClInclude Include="PieBlitFunc.h" />
     <ClInclude Include="Pieclip.h" />
     <ClInclude Include="Piedef.h" />
@@ -187,6 +193,7 @@
     <ClInclude Include="PieState.h" />
     <ClInclude Include="PieTexture.h" />
     <ClInclude Include="PieTypes.h" />
+    <ClInclude Include="PixProfiler.h" />
     <ClInclude Include="PQueue.h" />
     <ClInclude Include="Priority.h" />
     <ClInclude Include="Ptrlist.h" />
@@ -194,7 +201,6 @@
     <ClInclude Include="Rendfunc.h" />
     <ClInclude Include="Rendmode.h" />
     <ClInclude Include="ResLY.h" />
-    <ClInclude Include="Resource.h" />
     <ClInclude Include="Resource_y.h" />
     <ClInclude Include="Screen.h" />
     <ClInclude Include="Script.h" />
@@ -210,6 +216,7 @@
     <ClInclude Include="Tex.h" />
     <ClInclude Include="Texd3d.h" />
     <ClInclude Include="TextDraw.h" />
+    <ClInclude Include="TimerCore.h" />
     <ClInclude Include="Tip.h" />
     <ClInclude Include="Track.h" />
     <ClInclude Include="Tracklib.h" />
@@ -221,7 +228,6 @@
     <ClInclude Include="Vid.h" />
     <ClInclude Include="Vsr.h" />
     <ClInclude Include="w95trace.h" />
-    <ClInclude Include="Wdg.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />
     <ClInclude Include="WidgInt.h" />
@@ -263,7 +269,7 @@
     <ClCompile>
       <WarningLevel>Level3</WarningLevel>
       <SDLCheck>true</SDLCheck>
-      <PreprocessorDefinitions>WIN32;_DEBUG;_CRT_SECURE_NO_WARNINGS;YY_STATIC;__STDC__;YY_NEVER_INTERACTIVE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <PreprocessorDefinitions>WIN32;_DEBUG;YY_STATIC;__STDC__;YY_NEVER_INTERACTIVE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ConformanceMode>false</ConformanceMode>
       <PrecompiledHeader>Use</PrecompiledHeader>
       <PrecompiledHeaderFile>pch.h</PrecompiledHeaderFile>
@@ -300,6 +306,7 @@
     <Import Project="..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets" Condition="Exists('..\packages\Microsoft.WindowsAppSDK.1.7.250606001\build\native\Microsoft.WindowsAppSDK.targets')" />
     <Import Project="..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets" Condition="Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets')" />
     <Import Project="..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets" Condition="Exists('..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets')" />
+    <Import Project="..\packages\WinPixEventRuntime.1.0.240308001\build\WinPixEventRuntime.targets" Condition="Exists('..\packages\WinPixEventRuntime.1.0.240308001\build\WinPixEventRuntime.targets')" />
   </ImportGroup>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
@@ -313,5 +320,6 @@
     <Error Condition="!Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.props'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.SDK.BuildTools.10.0.26100.4948\build\Microsoft.Windows.SDK.BuildTools.targets'))" />
     <Error Condition="!Exists('..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Microsoft.Windows.ImplementationLibrary.1.0.250325.1\build\native\Microsoft.Windows.ImplementationLibrary.targets'))" />
+    <Error Condition="!Exists('..\packages\WinPixEventRuntime.1.0.240308001\build\WinPixEventRuntime.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\WinPixEventRuntime.1.0.240308001\build\WinPixEventRuntime.targets'))" />
   </Target>
 </Project>

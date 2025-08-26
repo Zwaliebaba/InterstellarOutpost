@@ -51,11 +51,9 @@ void addLoserGifts(void);
 // recieve gift
 BOOL recvGift(NETMSG* pMsg)
 {
-  UDWORD t, from, to;
-
-  t = pMsg->body[0];	//decode msg
-  from = pMsg->body[1];
-  to = pMsg->body[2];
+  UDWORD t = pMsg->body[0];	//decode msg
+  UDWORD from = pMsg->body[1];
+  UDWORD to = pMsg->body[2];
 
   switch (t)
   {
@@ -170,9 +168,8 @@ static void recvGiftDroids(UDWORD from, UDWORD to, NETMSG* pMsg)
 // give selected droid
 static void sendGiftDroids(UDWORD from, UDWORD to)
 {
-  DROID* next,* psD = apsDroidLists[from];
+  DROID* psD = apsDroidLists[from];
   NETMSG m;
-  UDWORD count;
 
   if (!apsDroidLists[from])
     return;
@@ -183,10 +180,10 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
   m.type = NET_GIFT;
   m.size = 3;
 
-  count = 0;
+  UDWORD count = 0;
   do
   {
-    next = psD->psNext;		// store copy, since droid list may change.
+    DROID* next = psD->psNext;		// store copy, since droid list may change.
 
     if (psD->selected)
       // check if recv has too many droids..
@@ -212,13 +209,12 @@ static void sendGiftDroids(UDWORD from, UDWORD to)
 static void giftResearch(UDWORD from, UDWORD to, BOOL send)
 {
   PLAYER_RESEARCH* pR,* pRto;
-  UDWORD i;
   NETMSG m;
 
   pR = asPlayerResList[from];
   pRto = asPlayerResList[to];
 
-  for (i = 0; i < numResearch; i++)								// do for each topic.
+  for (UDWORD i = 0; i < numResearch; i++)								// do for each topic.
     if (IsResearchCompleted(&pR[i]))
       if (IsResearchCompleted(&pRto[i]) == FALSE)
       {
@@ -324,7 +320,6 @@ void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
 {
   DROID* psDroid;
   CHAR tm1[128];
-  UBYTE i;
 
   // dont add message if already allied,
   if (bMultiPlayer && !(alliances[p1][p2] == ALLIANCE_FORMED))
@@ -350,7 +345,7 @@ void formAlliance(UBYTE p1, UBYTE p2, BOOL prop, BOOL allowAudio)
     giftRadar(p2, p1,FALSE);
 
     // THIS BIT ADDED BY AJL 28th april
-    for (i = 0; i < MAX_PLAYERS; i++)
+    for (UBYTE i = 0; i < MAX_PLAYERS; i++)
       //for each alliance with the selectedPlayer make a new one with the newly allied player
       if (p2 == selectedPlayer)
       {
@@ -447,7 +442,6 @@ void technologyGiveAway(const STRUCTURE* pS)
 {
   UDWORD i;
   UDWORD x, y;
-  FEATURE* pF = nullptr;
   SDWORD type = FEAT_GEN_ARTE;
   NETMSG m;
 
@@ -456,10 +450,10 @@ void technologyGiveAway(const STRUCTURE* pS)
     x = (pS->x >> TILE_SHIFT);
     y = (pS->y >> TILE_SHIFT);
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
-      ASSERT((FALSE, "technologyGiveAway: Unable to find a free location"));
+      Fatal("technologyGiveAway: Unable to find a free location");
 
     for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_GEN_ARTE); i++);
-    pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
     if (pF)
       pF->player = pS->player;
 
@@ -499,9 +493,8 @@ void addLoserGifts(void)
   //	DROID_TEMPLATE	*psTempl;
   //	iVector			position;
   static UDWORD lastgift = 0;
-  UDWORD i, x, y, quantity, count;
+  UDWORD i, x, y;
   NETMSG m;
-  FEATURE* pF;
   SDWORD type = FEAT_OIL_DRUM;
   STRUCTURE* psStruct;
 
@@ -523,7 +516,7 @@ void addLoserGifts(void)
     lastgift = gameTime;
 
     for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != FEAT_OIL_DRUM); i++);
-    quantity = rand() % 5 + 1;
+    UDWORD quantity = rand() % 5 + 1;
 
     m.size = 1;
     m.body[0] = static_cast<UBYTE>(quantity);		// note how many
@@ -531,16 +524,16 @@ void addLoserGifts(void)
     NetAdd(m, m.size, type);
     m.size += sizeof(type);
 
-    for (count = 0; count < quantity; count++)
+    for (UDWORD count = 0; count < quantity; count++)
     {
       x = apsStructLists[selectedPlayer]->x >> TILE_SHIFT;
       y = apsStructLists[selectedPlayer]->y >> TILE_SHIFT;
       if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
-        ASSERT((FALSE, "addlosergifts: Unable to find a free location"));
+        Fatal("addlosergifts: Unable to find a free location");
 
       NETlogEntry("gift", 0, 0);
 
-      pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+      FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
 
       NetAdd(m, m.size, ((UWORD)x));
       m.size += sizeof(UWORD);
@@ -608,8 +601,7 @@ void addLoserGifts(void)
 void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
 {
   NETMSG m;
-  FEATURE* pF;
-  UDWORD i, count;
+  UDWORD i;
   UDWORD x, y;
 
   m.type = NET_ARTIFACTS;
@@ -621,17 +613,17 @@ void addMultiPlayerRandomArtifacts(UDWORD quantity, SDWORD type)
 
   for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != type); i++);
 
-  ASSERT((mapWidth>20,"map not big enough"));
-  ASSERT((mapHeight>20,"map not big enough"));
+  ASSERT_TEXT(mapWidth>20,"map not big enough");
+  ASSERT_TEXT(mapHeight>20,"map not big enough");
 
-  for (count = 0; count < quantity; count++)
+  for (UDWORD count = 0; count < quantity; count++)
   {
     x = (rand() % (mapWidth - 20)) + 10;		//( between 10 and mapwidth-10)
     y = (rand() % (mapHeight - 20)) + 10;
     if (!pickATileGen(&x, &y,LOOK_FOR_EMPTY_TILE, zonedPAT))
-      ASSERT((FALSE, "addMultiPlayerRandomArtifacts: Unable to find a free location"));
+      Fatal("addMultiPlayerRandomArtifacts: Unable to find a free location");
 
-    pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), x << TILE_SHIFT, y << TILE_SHIFT,FALSE);
 
     NetAdd(m, m.size, ((UWORD)x));
     m.size += sizeof(UWORD);
@@ -668,20 +660,19 @@ BOOL addOilDrum(UDWORD count)
 // receive splattered artifacts
 void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 {
-  UDWORD index, count, i, quantity, ref;
+  UDWORD i, ref;
   SDWORD type;
-  FEATURE* pF;
   UWORD tx, ty;
 
-  quantity = static_cast<UDWORD>(pMsg->body[0]);
-  index = 1;
+  UDWORD quantity = static_cast<UDWORD>(pMsg->body[0]);
+  UDWORD index = 1;
 
   NetGet(pMsg, index, type);
   index += sizeof(type);
 
   for (i = 0; (i < numFeatureStats) && (asFeatureStats[i].subType != type); i++);
 
-  for (count = 0; count < quantity; count++)
+  for (UDWORD count = 0; count < quantity; count++)
   {
     NetGet(pMsg, index, tx);
     index += sizeof(tx);
@@ -691,7 +682,7 @@ void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 
     NetGet(pMsg, index, ref);
     index += sizeof(ref);
-    pF = buildFeature((asFeatureStats + i), tx << TILE_SHIFT, ty << TILE_SHIFT,FALSE);
+    FEATURE* pF = buildFeature((asFeatureStats + i), tx << TILE_SHIFT, ty << TILE_SHIFT,FALSE);
     if (pF)
     {
       pF->id = ref;
@@ -705,7 +696,6 @@ void recvMultiPlayerRandomArtifacts(NETMSG* pMsg)
 void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
 {
   PLAYER_RESEARCH* pO,* pR;
-  UDWORD topic = 0;
   pR = asPlayerResList[selectedPlayer];
 
   if (owner == ANYPLAYER)
@@ -718,7 +708,7 @@ void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
   {
     pO = asPlayerResList[owner];
 
-    for (topic = numResearch; topic > 0; topic--)
+    for (UDWORD topic = numResearch; topic > 0; topic--)
       if ((IsResearchCompleted(&pO[topic])) && (IsResearchPossible(&pR[topic]) == FALSE))
       {
         MakeResearchPossible(&pR[topic]);
@@ -732,10 +722,8 @@ void giftArtifact(UDWORD owner, UDWORD x, UDWORD y)
 void processMultiPlayerArtifacts(void)
 {
   static UDWORD lastCall;
-  FEATURE* pF,* pFN;
-  UDWORD x, y, pl;
+  FEATURE* pFN;
   iVector position;
-  BOOL found = FALSE;
 
   // only do this every now and again.
   if (lastCall > gameTime)
@@ -746,13 +734,13 @@ void processMultiPlayerArtifacts(void)
 
   addLoserGifts();
 
-  for (pF = apsFeatureLists[0]; pF; pF = pFN)
+  for (FEATURE* pF = apsFeatureLists[0]; pF; pF = pFN)
   {
     pFN = pF->psNext;
     // artifacts
     if (pF->psStats->subType == FEAT_GEN_ARTE)
     {
-      found = objectInRange((BASE_OBJECT*)apsDroidLists[selectedPlayer], pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
+      BOOL found = objectInRange((BASE_OBJECT*)apsDroidLists[selectedPlayer], pF->x, pF->y, (TILE_UNITS + (TILE_UNITS / 3)));
       if (found)
       {
         position.x = pF->x;				// Add an effect
@@ -770,9 +758,9 @@ void processMultiPlayerArtifacts(void)
         //				}
         //				else
         //				{
-        x = pF->x;
-        y = pF->y;
-        pl = pF->player;
+        UDWORD x = pF->x;
+        UDWORD y = pF->y;
+        UDWORD pl = pF->player;
         removeFeature(pF);			// remove artifact+ send info.
         giftArtifact(pl, x, y);		// reward player.	
         pF->player = 0;
@@ -780,227 +768,5 @@ void processMultiPlayerArtifacts(void)
         //				}
       }
     }
-
-    // oil drums
-    //		if(pF->psStats->subType == FEAT_OIL_DRUM)
-    //		{	
-    //			found = objectInRange((BASE_OBJECT *)apsDroidLists[selectedPlayer], pF->x,pF->y,(TILE_UNITS+(TILE_UNITS/3))  );
-    //			if(found)
-    //			{
-    //				giftPower(ANYPLAYER,selectedPlayer,TRUE);		// give power and tell everyone.
-    //				removeFeature(pF);								// remove artifact+ send info.
-    //				addOilDrum(1);
-    //			}
-    //		}
   }
 }
-
-/*
-// ///////////////////////////////////////////////////////////////
-// deathmatch Stuff find/add droids using artifacts.
-
-// pick a template approximating the normal distribution around powerpoints.
-DROID_TEMPLATE * pickDistribTempl(UDWORD player)
-{
-	DROID_TEMPLATE *psTempl;
-	UDWORD	i,rn,rt,dist,min=UDWORD_MAX,max=0,av=0,num=0;
-
-	// gather data
-	for(psTempl=apsDroidTemplates[player];psTempl;psTempl=psTempl->psNext)
-	{
-		num++;
-		av += psTempl->powerPoints;
-		if(psTempl->powerPoints < min) min = psTempl->powerPoints;
-		if(psTempl->powerPoints > max) max = psTempl->powerPoints;
-	}
-
-	av = av / num; 		// get average build pts.
-	if(av-min > max-av)	// get furthest from average.
-	{
-		max = min;
-	}
-
-	rn = (rand()% fabs(max-av) )+ av;	// pick a test level. av - max.
-	rn = fabs(rn - av);					// rn is now a random distance from av.
-	
-	dist = 0;					//init distn
-
-	while(dist <= rn)
-	{
-		//pick a template
-		rt = (rand()%num);	// template to pick
-		i =0;
-		for(psTempl=apsDroidTemplates[player];i<rt;psTempl=psTempl->psNext)
-		{
-			i++;
-		}
-	
-		// distance of this template
-		dist = fabs(psTempl->powerPoints - av);
-	}
-	return psTempl;
-
-}
-// ///////////////////////////////////////////////////////////////
-// player runs into a dmatch artifact
-BOOL foundDMatchDroid(UDWORD player,UDWORD x,UDWORD y)
-{
-	DROID_TEMPLATE *psTempl;
-	DROID	*psD;
-	UDWORD	count=0;
-
-	// check to see if player has too many droids.
-	for(psD = apsDroidLists[player];psD; psD=psD->psNext)
-	{
-		count++;
-	}
-	if(count >= DMATCH_DROID_LIMIT)
-	{
-		return TRUE;
-	}
-
-	psTempl = pickDistribTempl(player);	//pick a droid
-
-	// no longer need to turn off power, but just in case.
-	powerCalc(FALSE);					//turn off power temporarily.
-
-	psD=buildDroid(	psTempl,  x,  y,  player, FALSE);
-	if(psD)
-	{
-		addDroid(psD,apsDroidLists);	// add droid. telling everyone
-	}
-	powerCalc(TRUE);					// power back on.
-
-	return TRUE;
-}
-*/
-
-/*
-// ///////////////////////////////////////////////////////////////
-// check for respawn or win situations.
-BOOL deathmatchCheck(void)
-{
-	UDWORD			pl,maxScP;
-	SDWORD			maxSc;
-	static BOOL		gameComplete=FALSE;
-	static UDWORD	lastCheck=0;
-	CHAR			sTemp[256];
-
-	// respawn check
-	if(apsDroidLists[selectedPlayer] == NULL)
-	{
-		setPower(selectedPlayer,LEV_HI);		// reset power.
-		sendPowerCheck(TRUE);					// tell everyone.
-
-		strcpy(sTemp, "multiplay\\Forces\\");			
-		strcat(sTemp, sForceName);	
-		strcat(sTemp,".For");	
-		loadForce( sTemp);
-	
-		useTheForce(FALSE);
-
-		cameraToHome(selectedPlayer,FALSE);			// move camera.
-	}
-
-	
-	// go no further if recently called.
-	if(lastCheck > gameTime)lastCheck = 0;
-	if(gameTime-lastCheck < ENDFREQUENCY)
-	{
-		return TRUE;
-	}
-	lastCheck = gameTime;
-
-	// end game conditions.
-	// fraglimit / timelimit.
-	if(NetPlay.bHost && !gameComplete)
-	{	
-		switch(game.limit)
-		{
-		case FRAGLIMIT:		// check for fraglimit => FRAGLIMIT
-			for(pl=0; pl<MAX_PLAYERS;pl++)
-			{
-				if(isHumanPlayer(pl) && getMultiStats(pl,TRUE).recentScore >= MAXFRAGS)
-				{
-					gameComplete = TRUE;
-					dMatchWinner(pl,TRUE);
-					break;
-				}
-			}
-			break;
-
-		case TIMELIMIT:		// check for timelimit exceeded.
-			if(gameTime-ingame.startTime > MAXTIME)
-			{
-				// pick a winner.
-				maxScP = 0;
-				maxSc  = 0;
-				for(pl=0; pl<MAX_PLAYERS;pl++)
-				{
-					if(isHumanPlayer(pl) && getMultiStats(pl,FALSE).recentScore  > maxSc)
-					{
-						maxSc  = getMultiStats(pl,FALSE).recentScore;
-						maxScP = pl;
-					}
-				}
-				gameComplete == TRUE;
-				dMatchWinner(pl,TRUE);
-			}
-			break;
-		
-		default:
-			break;
-		}
-
-	
-	}
-
-	return TRUE;
-}
-
-// ///////////////////////////////////////////////////////////////
-// Winner recieved.
-
-BOOL recvdMatchWinner(NETMSG *pMsg)
-{
-	return dMatchWinner( (UDWORD)pMsg->body[0] ,FALSE);
-}
-
-// ///////////////////////////////////////////////////////////////
-// Winner.
-static BOOL dMatchWinner(UDWORD winplayer,BOOL bcast)
-{
-	NETMSG m;
-
-	if(bcast)
-	{
-		m.type = NET_DMATCHWIN;		// send a netmsg.
-		m.size = 1;
-		m.body[0] = (UBYTE)winplayer;
-		NETbcast(m,TRUE);
-	}
-
-	// declare player winner/looser.
-	if(winplayer == selectedPlayer)
-	{
-		displayGameOver(TRUE);		// winner.
-	}
-	else
-	{
-		displayGameOver(FALSE);		// looooseeer.
-	}
-
-	// throw up the multimenu
-	if(widgGetFromID(psWScreen,MULTIMENU_FORM) == NULL)
-	{
-		intAddMultiMenu();
-	}
-
-	// add some effects??
-
-	// fire up a new level????????
-
-	return TRUE;
-}
-
-*/

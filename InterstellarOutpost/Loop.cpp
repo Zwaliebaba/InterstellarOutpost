@@ -22,7 +22,6 @@
 #include "Levels.h"
 #include "Lighting.h"
 #include "loadsave.h"
-#include "Map.h"
 #include "MapGrid.h"
 #include "Message.h"
 #include "Mission.h"
@@ -480,7 +479,7 @@ GAMECODE gameLoop(void)
                 addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
               else
               {
-                ASSERT((FALSE,"Mission Results: saveGame Failed"));
+                ASSERT_TEXT(FALSE,"Mission Results: saveGame Failed");
                 deleteSaveGame(sRequestResult);
               }
             }
@@ -490,12 +489,12 @@ GAMECODE gameLoop(void)
                 addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
               else
               {
-                ASSERT((FALSE,"Mid Mission: saveGame Failed"));
+                ASSERT_TEXT(FALSE,"Mid Mission: saveGame Failed");
                 deleteSaveGame(sRequestResult);
               }
             }
             else
-              ASSERT((FALSE, "Attempt to save game with incorrect load/save mode"));
+              Fatal("Attempt to save game with incorrect load/save mode");
           }
         }
 #endif
@@ -772,7 +771,7 @@ GAMECODE gameLoop(void)
     case LMS_LOADGAME:
       return GAMECODE_LOADGAME;
       break;
-    default: ASSERT((FALSE, "unknown loopMissionState"));
+    default: Fatal("unknown loopMissionState");
       break;
   }
 
@@ -1013,7 +1012,7 @@ void loop_ClearVideoPlaybackMode(void)
   if (!pie_Hardware())
     screenToggleVideoPlaybackMode();
   cdAudio_Resume();
-  ASSERT((videoMode == 0,"loop_ClearVideoPlaybackMode: out of sync."));
+  ASSERT_TEXT(videoMode == 0,"loop_ClearVideoPlaybackMode: out of sync.");
 }
 
 SDWORD loop_GetVideoMode(void) { return videoMode; }

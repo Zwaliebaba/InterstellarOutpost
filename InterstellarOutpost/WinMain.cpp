@@ -8,7 +8,6 @@
 #include "d3drender.h"
 #include "Display.h"
 #include "dx6texman.h"
-
 #include "frontend.h"
 #include "game.h"
 #include "GTime.h"
@@ -19,7 +18,6 @@
 #include "Loop.h"
 #include "mixer.h"
 #include "multiplay.h"
-#include "MultiWDG.h"
 #include "netplay.h"
 #include "Objects.h"
 #include "pieMode.h"
@@ -57,32 +55,22 @@ DB_MBRETVAL fxMBCallback(SBYTE* pBuffer)
   return DBR_USE_WINDOWS_MB;
 }
 
-int WINAPI WinMain(HINSTANCE hInstance,		// handle to current instance
-                   HINSTANCE hPrevInstance,	// handle to previous instance
-                   LPSTR lpCmdLine,			// pointer to command line
-                   int nShowCmd)		 		// show state of window
+int WINAPI WinMain(HINSTANCE hInstance,		 
+                   HINSTANCE hPrevInstance, 
+                   LPSTR lpCmdLine,			 
+                   int nShowCmd)		 	 
 {
   FRAME_STATUS frameRet;
   BOOL paused = FALSE;//, firstTime = TRUE;
-  BOOL bVidMem = FALSE;
-  SDWORD dispBitDepth = DISP_BITDEPTH;
+  BOOL bVidMem;
+  SDWORD dispBitDepth;
   SDWORD introVideoControl = 3;
   GAMECODE loopStatus;
   iColour* psPaletteBuffer;
   SDWORD pSize;
 
-  (void)nShowCmd;
-  //	(void)lpCmdLine;
-  (void)hPrevInstance;
-
   // initialise all the command line states
   clIntroVideo = FALSE;
-
-  if (!pie_CheckForDX6())
-  {
-    DBERROR(("Unable to create DirectX 6 interface.\nPlease ensure DirectX 6 or later is installed."));
-    return -1;
-  }
 
   war_SetDefaultStates();
 
@@ -150,8 +138,6 @@ init://jump here from the end if re_initialising
   //	frameDDEnumerate();
 
   if (!frameInitialise(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem))
-    return -1;
-  if (!wdgLoadAllWDGCatalogs())
     return -1;
 
   pie_SetFogStatus(FALSE);
@@ -515,8 +501,8 @@ UDWORD GetGameMode(void) { return gameStatus; }
 
 void SetGameMode(UDWORD status)
 {
-  ASSERT((status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
-           "SetGameMode: invalid game mode"));
+  ASSERT_TEXT(status == GS_TITLE_SCREEN || status == GS_MISSION_SCREEN || status == GS_NORMAL || status == GS_VIDEO_MODE || status == GS_SAVEGAMELOAD,
+           "SetGameMode: invalid game mode");
 
   gameStatus = status;
 }

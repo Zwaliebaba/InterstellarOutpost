@@ -172,9 +172,9 @@ iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, 
 #endif
 
 #ifndef PIEPSX		// was #ifdef WIN32
-  assert(buffer!=NULL);	// on playstation this MUST be null
+  ASSERT(buffer!=NULL);	// on playstation this MUST be null
 #else
-  //	assert(buffer==NULL);	// Commented out by Paul as a temp measure to make it work.
+  //	ASSERT(buffer==NULL);	// Commented out by Paul as a temp measure to make it work.
 #endif
 
   if ((s = static_cast<iSurface*>(iV_HeapAlloc(sizeof(iSurface)))) == nullptr)

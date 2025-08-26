@@ -83,8 +83,7 @@ void strresReleaseIDStrings(STR_RES* psRes)
 {
   STR_ID* psID;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   for (psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)); psID; psID = static_cast<STR_ID*>(TREAP_GETSMALLEST(psRes->psIDTreap)))
   {
     TREAP_DEL(psRes->psIDTreap, (UDWORD)psID->pIDStr);
@@ -102,8 +101,7 @@ void strresDestroy(STR_RES* psRes)
   STR_BLOCK* psBlock,* psNext = nullptr;
   UDWORD i;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   // Free the string id's
   strresReleaseIDStrings(psRes);
 
@@ -148,7 +146,7 @@ BOOL strresLoadFixedID(STR_RES* psRes, STR_ID* psID, UDWORD numID)
 
   for (i = 0; i < numID; i++)
   {
-    ASSERT((psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence"));
+    ASSERT_TEXT(psID->id == psRes->nextID, "strresLoadFixedID: id out of sequence");
 
     // Store the ID string
     if (!TREAP_ADD(psRes->psIDTreap, (UDWORD)psID->pIDStr, psID))
@@ -169,8 +167,7 @@ BOOL strresGetIDNum(STR_RES* psRes, const STRING* pIDStr, UDWORD* pIDNum)
 {
   STR_ID* psID;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
   if (!psID)
   {
@@ -190,8 +187,7 @@ BOOL strresGetIDString(STR_RES* psRes, STRING* pIDStr, STRING** ppStoredID)
 {
   STR_ID* psID;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pIDStr));
   if (!psID)
   {
@@ -212,8 +208,7 @@ BOOL strresStoreString(STR_RES* psRes, STRING* pID, STRING* pString)
   STR_BLOCK* psBlock;
   UDWORD id;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   // Find the id for the string
   psID = static_cast<STR_ID*>(TREAP_FIND(psRes->psIDTreap, (UDWORD)pID));
   if (!psID)
@@ -276,19 +271,18 @@ STRING* strresGetString(STR_RES* psRes, UDWORD id)
 {
   STR_BLOCK* psBlock;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresLoadFixedID: Invalid string res pointer"));
-
+  
   // find the block the string is in
   for (psBlock = psRes->psStrings; psBlock && psBlock->idEnd < id; psBlock = psBlock->psNext);
 
   if (!psBlock)
   {
-    ASSERT((FALSE, "strresGetString: String not found"));
+    Fatal("strresGetString: String not found");
     // Return the default string
     return psRes->psStrings->apStrings[0];
   }
 
-  ASSERT((psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found"));
+  ASSERT_TEXT(psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found");
 
 #ifdef DEBUG
   psBlock->aUsage[id - psBlock->idStart] += 1;
@@ -336,8 +330,7 @@ UDWORD strresGetIDfromString(STR_RES* psRes, STRING* pString)
   STR_BLOCK* psBlock,* psNext = nullptr;
   UDWORD i;
 
-  ASSERT((PTRVALID(psRes, sizeof(STR_RES)), "strresGetID: Invalid string res pointer"));
-
+  
   // Search through all the blocks to find the string
   for (psBlock = psRes->psStrings; psBlock; psBlock = psNext)
   {

@@ -89,7 +89,16 @@
 
 using namespace winrt;
 
+#include "Debug.h"
+#include "DirectXHelper.h"
+#include "GameMath.h"
 #include "NeuronHelper.h"
+#include "PixProfiler.h"
+#include "TimerCore.h"
+
+using namespace Neuron;
+
+#include "FileSys.h"
 
 #include <ddraw.h>
 

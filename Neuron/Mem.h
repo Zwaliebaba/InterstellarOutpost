@@ -7,8 +7,6 @@
 #ifndef _mem_h
 #define _mem_h
 
-#include <stdlib.h>
-
 #include "LegacyDebug.h"
 
 /* DEBUG_MALLOC == TRUE uses debugging malloc and free
@@ -29,10 +27,6 @@
 
 #define DEBUG_MALLOC	FALSE
 #define DEBUG_HEAP		FALSE
-
-//#ifdef PSX
-//#warning DEBUG MALLOC DISABLED ON PSX
-//#endif
 
 #endif
 
@@ -66,26 +60,10 @@ extern void memMemoryReport(STRING* pFileName);
 /* Display the memory treap */
 extern void memDisplayTreap(STRING* pFileName);
 
-#if DEBUG_MALLOC
-
 #define MALLOC(size)		malloc(size)
 #define FREE(ptr)			free(ptr)
-#ifndef NO_PTRVALID
 #define PTRVALID(ptr, size)	(true)
-#else
-#define PTRVALID(ptr, size)	(((ptr)==NULL)?FALSE:TRUE)
-#endif
 #define MEMORYREPORT(file)	memMemoryReport(file)
 #define MEMORYTREAP(file)	memDisplayTreap(file)
-
-#else // !DEBUG_MALLOC
-
-#define MALLOC(size)		memMallocRelease(size)
-#define FREE(ptr)			memFreeRelease(ptr); ptr = NULL
-#define PTRVALID(ptr, size)	(TRUE)
-#define MEMORYREPORT(file)
-#define MEMORYTREAP(file)	memDisplayTreap(file)
-
-#endif // DEBUG_MALLOC
 
 #endif
