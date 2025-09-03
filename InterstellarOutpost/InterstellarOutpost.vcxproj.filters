@@ -465,9 +465,6 @@
     <None Include="Assets\keymap.map">
       <Filter>Assets</Filter>
     </None>
-    <None Include="Assets\noVideo.rpl">
-      <Filter>Assets</Filter>
-    </None>
     <None Include="Assets\palette.bin">
       <Filter>Assets</Filter>
     </None>
@@ -1912,9 +1909,6 @@
       <Filter>Assets\Images</Filter>
     </None>
     <None Include="Assets\Images\Intfac4.pcx">
-      <Filter>Assets\Images</Filter>
-    </None>
-    <None Include="Assets\Images\pspbrwse.jbf">
       <Filter>Assets\Images</Filter>
     </None>
     <None Include="Assets\Components\Bodies\cybd_run.pie">
@@ -6979,7 +6973,6 @@
     <ClCompile Include="AudioId.cpp" />
     <ClCompile Include="Bridge.cpp" />
     <ClCompile Include="Bucket3d.cpp" />
-    <ClCompile Include="CdAudio.cpp" />
     <ClCompile Include="CDSpan.cpp" />
     <ClCompile Include="Cheat.cpp" />
     <ClCompile Include="clParse.cpp" />
@@ -7102,7 +7095,6 @@
     <ClInclude Include="Bucket3d.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletDef.h" />
-    <ClInclude Include="Cdaudio.h" />
     <ClInclude Include="CDSpan.h" />
     <ClInclude Include="Cheat.h" />
     <ClInclude Include="clParse.h" />

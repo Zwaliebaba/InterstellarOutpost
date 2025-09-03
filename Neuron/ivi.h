@@ -1,9 +1,3 @@
-//*************************************************************************
-//***	ivi.h iVi engine definitions. [Sam Kerbeck]
-//*	24-04-96.30-07-96 PC
-//*	18-11-96.04-12-96	WIN'95
-//*
-
 #ifndef _ivi_
 #define _ivi_
 
@@ -28,23 +22,6 @@ union iPointer
 };
 
 extern void iV_Error(long n, const char* msge, ...);
-
-// If its a final build we need to undefine iv_error so that it doesn't generate any code !
-#ifdef FINALBUILD
-
-#undef iV_Error
-#define iV_Error(fmt...) ;
-
-#endif
-
-//*************************************************************************
-
-/*
- *	Global Macros
- */
-
-//* Macros:
-//*
 
 #define iV_ASHIFT	  			4
 #define iV_SSHIFT	  			7
@@ -83,23 +60,14 @@ using iBox = struct
   int x0, y0, x1, y1;
 };
 
-//*************************************************************************
-
-#ifdef WIN32
 extern iError _iVERROR;
-#endif
 
-//*************************************************************************
-
-#ifdef PSX
-extern void iV_Initialise(void);
-#endif
 extern void iV_Reset(int bResetPal);
 extern void iV_ShutDown(void);
 extern void iV_Stop(char* string, ...);
 extern void iV_Abort(char* string, ...);
 extern void iV_DisplayLogFile(void);
 
-//*************************************************************************
+
 
 #endif

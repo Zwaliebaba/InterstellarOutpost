@@ -1,24 +1,13 @@
 #include "pch.h"
 #include "Component.h"
-#include "action.h"
 #include "Base.h"
 #include "Droid.h"
-
-#include "geo.h" //ivis matrix code
-#include "ivisdef.h" //ivis matrix code
+#include "action.h"
 #include "Lighting.h"
-#include "piedef.h" //ivis matrix code
-#include "pieState.h" //ivis render code
-
-#define TESTLOWPOLY
-
-#define GAME2PSX(x) (((x)*4096)/360)
-
-#define GetRadius(x) ((x)->sradius)
-
-#include "Stats.h"
-#include "PieMode.h"
-#include "bspfunc.h"
+#include "ivisdef.h"  
+#include "pieMatrix.h" 
+#include "pieState.h"  
+#include "piedef.h" 
 #include "Display.h"
 #include "Display3d.h"
 #include "E3Demo.h"
@@ -29,9 +18,14 @@
 #include "Loop.h"
 #include "Map.h"
 #include "MiscImd.h"
-#include "Objects.h"
+#include "PieMode.h"
 #include "Projectile.h"
+#include "Stats.h"
 #include "Transporter.h"
+#include "bspfunc.h"
+
+#define TESTLOWPOLY
+#define GetRadius(x) ((x)->sradius)
 
 void unsetMatrix(void);
 void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL RotXYZ);
@@ -106,22 +100,17 @@ void updateLightLevels(void)
   }
 }
 
-#ifdef WIN32
-
 void SetBSPObjectRot(SDWORD Yaw, SDWORD Pitch);
 
 void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL RotXYZ)
 {
   iVector BSPCameraPos;
-  OBJPOS Camera = { 0, 0, 0 };
+  OBJPOS Camera = {0, 0, 0};
 
   Camera.pitch = -45;
   Camera.yaw = 0;
 
-  //	Rotation->y=0;
-
   GetRealCameraPos(&Camera, Position->z, &BSPCameraPos);
-  //	SetBSPCameraPos(BSPCameraPos.x,BSPCameraPos.y,BSPCameraPos.z);	
   // Fixes BSP drawing in buttons. eg Player HQ.
   SetBSPCameraPos(BSPCameraPos.x, 500, BSPCameraPos.z);
   SetBSPObjectPos(0, 0, 0);			// For imd button the bsp is sourced at 0,0,0
@@ -147,66 +136,6 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL Ro
 }
 
 void unsetMatrix(void) { pie_MatEnd(); }
-#else
-
-static UWORD ButtonOTIndex = ORDERING_BUTTONRENDERING;
-
-
-void setComponentButtonOTIndex(UWORD OTIndex)
-{
-  ButtonOTIndex = OTIndex;
-}
-
-
-void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL RotXYZ)
-{
-  iVector BSPCameraPos;
-  OBJPOS Camera = { 0,0,0 };
-
-  Camera.pitch = -45;
-  Camera.yaw = 0;
-
-  //	Rotation->y=0;
-
-  GetRealCameraPos(&Camera, Position->z, &BSPCameraPos);
-  //	SetBSPCameraPos(BSPCameraPos.x,BSPCameraPos.y,BSPCameraPos.z);	
-    // Fixes BSP drawing in buttons. eg Player HQ.
-  SetBSPCameraPos(BSPCameraPos.x, 500, BSPCameraPos.z);
-  SetBSPObjectPos(0, 0, 0);			// For imd button the bsp is sourced at 0,0,0
-
-
-  SetBSPObjectRot(GAME2PSX(-Rotation->y), 0);								// Droid rotation
-
-  psxPushMatrix();
-  psxiV_MatrixBegin();
-  psxiV_MatrixAspectCorrect();
-
-  geomTranslate(Position);
-  //	psxiV_TRANSLATE(Position->x,Position->y,Position->z);
-
-  if (RotXYZ) {
-    geomRotateMatrixYXZDeg(Rotation);
-    //		psxiV_MatrixRotateY(DEG(Rotation->y));
-    //		psxiV_MatrixRotateX(DEG(Rotation->x));
-    //		psxiV_MatrixRotateZ(DEG(Rotation->z));
-  }
-  else {
-    geomRotateMatrixXYZDeg(Rotation);
-    //		psxiV_MatrixRotateX(DEG(Rotation->x));
-    //		psxiV_MatrixRotateY(DEG(Rotation->y));
-    //		psxiV_MatrixRotateZ(DEG(Rotation->z));
-  }
-
-  psxiv_SetIMDZ(ButtonOTIndex);
-  psxUseMatrix();
-}
-
-
-void unsetMatrix(void)
-{
-  psxPopMatrix();
-}
-#endif
 
 UDWORD getComponentDroidRadius(DROID* psDroid)
 {
@@ -241,11 +170,7 @@ UDWORD getComponentRadius(BASE_STATS* psComponent)
   if ((StatIsComponent(psComponent) != COMP_WEAPON) || ((WEAPON_STATS*)psComponent)->weaponSubClass != WSC_BOMB)
     DBPRINTF(("ComponentPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
 
-#ifdef WIN32
   return COMPONENT_RADIUS;
-#else
-  return PSX_BUTTON_SCALE;		// ffs 
-#endif
 }
 
 UDWORD getResearchRadius(BASE_STATS* Stat)
@@ -255,7 +180,6 @@ UDWORD getResearchRadius(BASE_STATS* Stat)
   if (ResearchIMD)
     return GetRadius(ResearchIMD);
 
-  //	DBERROR(("Null IMD in getResearchRadius()"));
   DBPRINTF(("ResearchPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
 
   return 100;
@@ -279,15 +203,14 @@ UDWORD getStructureRadius(STRUCTURE* psStructure)
 
   iIMDShape* baseImd = psStructure->pStructureType->pBaseIMD;
   if (baseImd != nullptr)
+  {
     if (GetRadius(baseImd) > Radius)
       Radius = GetRadius(baseImd);
+  }
 
   return Radius;
 }
 
-//#endif
-
-//#ifdef WIN32
 UDWORD getStructureStatSize(STRUCTURE_STATS* Stats)
 {
   //radius based on base plate size
@@ -298,7 +221,6 @@ UDWORD getStructureStatSize(STRUCTURE_STATS* Stats)
   return (size);
 }
 
-//#else
 UDWORD getStructureStatRadius(STRUCTURE_STATS* Stats, UDWORD Player)
 {
   SDWORD Radius = GetRadius(Stats->pIMD);
@@ -307,58 +229,48 @@ UDWORD getStructureStatRadius(STRUCTURE_STATS* Stats, UDWORD Player)
 
   iIMDShape* baseImd = Stats->pBaseIMD;
   if (baseImd != nullptr)
+  {
     if (GetRadius(baseImd) > Radius)
       Radius = GetRadius(baseImd);
+  }
 
   return Radius;
 }
-
-//#endif
 
 UDWORD getStructureHeight(STRUCTURE* psStructure) { return (getStructureStatHeight(psStructure->pStructureType)); }
 
 UDWORD getStructureStatHeight(STRUCTURE_STATS* psStat)
 {
   if (psStat->pIMD)
-  {
-#ifdef WIN32
     return (psStat->pIMD->ymax - psStat->pIMD->ymin);
-#else
-    return (psStat->pIMD->ymax);
-#endif
-  }
   return 0;
 }
 
 void displayIMDButton(iIMDShape* IMDShape, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
 {
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector TmpCamPos = {0, 0, 0};
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 
   pie_SetFogStatus(FALSE);
-  pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0); // ajl changed 0 to selectedPlayer
+  pie_Draw3DShape(IMDShape, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                  0); // ajl changed 0 to selectedPlayer
   unsetMatrix();
 }
 
 void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
 {
-  iIMDShape* baseImd, * strImd, * mountImd, * weaponImd;
+  iIMDShape *baseImd, *strImd, *mountImd, *weaponImd;
   UDWORD nWeaponStat;
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector TmpCamPos = {0, 0, 0};
 
   /*HACK HACK HACK!
   if its a 'tall thin (ie tower)' structure with something on the top - offset the
   position to show the object on top*/
-  if (psStructure->pStructureType->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND getStructureHeight(psStructure) > TOWER_HEIGHT)
-  {
-#ifdef WIN32
+  if (psStructure->pStructureType->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND getStructureHeight(psStructure) >
+    TOWER_HEIGHT)
     Position->y -= 20;
-#else
-    Position->y += 20;	// Not sure why but need to negate it on PSX.
-#endif
-  }
 
   SetBSPObjectPos(0, 0, 0);
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
@@ -368,9 +280,10 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
   baseImd = psStructure->pStructureType->pBaseIMD;
 
   if (baseImd != nullptr)
-    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);		// ajl changed 0 to selectedPlayer
+    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                    0);		// ajl changed 0 to selectedPlayer
   pie_Draw3DShape(psStructure->sDisplay.imd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
-    0);	// ajl changed 0 to selectedPlayer
+                  0);	// ajl changed 0 to selectedPlayer
   //and draw the turret
   if (psStructure->sDisplay.imd->nconnectors)
   {
@@ -379,7 +292,6 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     strImd = psStructure->sDisplay.imd;
     //get an imd to draw on the connector priority is weapon, ECM, sensor
     //check for weapon
-    //if (psStructure->numWeaps > 0)
     if (psStructure->asWeaps[0].nStat > 0)
     {
       nWeaponStat = psStructure->asWeaps[0].nStat;
@@ -388,20 +300,24 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
     }
 
     if (weaponImd == nullptr)
+    {
       //check for ECM
       if (psStructure->pStructureType->pECM != nullptr)
       {
         weaponImd = psStructure->pStructureType->pECM->pIMD;
         mountImd = psStructure->pStructureType->pECM->pMountGraphic;
       }
+    }
 
     if (weaponImd == nullptr)
+    {
       //check for sensor
       if (psStructure->pStructureType->pSensor != nullptr)
       {
         weaponImd = psStructure->pStructureType->pSensor->pIMD;
         mountImd = psStructure->pStructureType->pSensor->pMountGraphic;
       }
+    }
 
     //draw Weapon/ECM/Sensor for structure
     if (weaponImd != nullptr)
@@ -423,13 +339,10 @@ void displayStructureButton(STRUCTURE* psStructure, iVector* Rotation, iVector* 
   unsetMatrix();
 }
 
-void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
+void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* Rotation, iVector* Position, BOOL RotXYZ,
+                                SDWORD scale)
 {
-#ifdef WIN32
-  iVector TmpCamPos = { 0, 0, 0 };
-  //UDWORD			nWeaponStat;
-
-  UNUSEDPARAMETER(Player);
+  iVector TmpCamPos = {0, 0, 0};
 
   /*HACK HACK HACK!
   if its a 'tall thin (ie tower)' structure stat with something on the top - offset the
@@ -444,8 +357,10 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
   iIMDShape* baseImd = Stats->pBaseIMD;
 
   if (baseImd != nullptr)
-    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);// ajl changed 0 to selectedPlayer
-  pie_Draw3DShape(Stats->pIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);// ajl changed 0 to selectedPlayer
+    pie_Draw3DShape(baseImd, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                    0);// ajl changed 0 to selectedPlayer
+  pie_Draw3DShape(Stats->pIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                  0);// ajl changed 0 to selectedPlayer
 
   //and draw the turret
   if (Stats->pIMD->nconnectors)
@@ -453,34 +368,32 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
     iIMDShape* weaponImd = nullptr;//weapon is gun ecm or sensor
     iIMDShape* mountImd = nullptr;
     iIMDShape* strImd = Stats->pIMD;
-    //get an imd to draw on the connector priority is weapon, ECM, sensor
-    //check for weapon
-    //if (Stats->numWeaps > 0)
-    //can only have the one
+
     if (Stats->psWeapStat != nullptr)
     {
-      /*nWeaponStat = Stats->defaultWeap;
-      weaponImd =  Stats->asWeapList[nWeaponStat]->pIMD;
-      mountImd =  Stats->asWeapList[nWeaponStat]->pMountGraphic;*/
       weaponImd = Stats->psWeapStat->pIMD;
       mountImd = Stats->psWeapStat->pMountGraphic;
     }
 
     if (weaponImd == nullptr)
+    {
       //check for ECM
       if (Stats->pECM != nullptr)
       {
         weaponImd = Stats->pECM->pIMD;
         mountImd = Stats->pECM->pMountGraphic;
       }
+    }
 
     if (weaponImd == nullptr)
+    {
       //check for sensor
       if (Stats->pSensor != nullptr)
       {
         weaponImd = Stats->pSensor->pIMD;
         mountImd = Stats->pSensor->pMountGraphic;
       }
+    }
 
     //draw Weapon/ECM/Sensor for structure
     if (weaponImd != nullptr)
@@ -501,46 +414,6 @@ void displayStructureStatButton(STRUCTURE_STATS* Stats, UDWORD Player, iVector* 
   }
 
   unsetMatrix();
-#else
-  iIMDShape* baseImd;
-  iVector TmpCamPos = { 0,0,0 };
-
-  UNUSEDPARAMETER(Player);
-
-  /*HACK HACK HACK!
-  if its a 'tall thin (ie tower)' structure stat with something on the top - offset the
-  position to show the object on top*/
-  if (Stats->pIMD->nconnectors AND scale == SMALL_STRUCT_SCALE AND
-    getStructureStatHeight(Stats) > TOWER_HEIGHT)
-  {
-    Position->y += 20;
-  }
-
-  setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
-  scaleMatrix(scale);
-
-  psxUseMatrix();
-
-
-  /* Draw the building's base first */
-  baseImd = Stats->pBaseIMD;
-
-  PieParams.Flags = 0;
-  if (ComponentTransparent) {
-    PieParams.Flags |= PIE_TRANSPARENT;
-    PieParams.TransMode = ComponentTransMode;
-  }
-
-  if (Stats->pIMD) {
-    renderStructureStatConnectors(Stats);
-    DrawPie(Stats->pIMD, &PieParams);
-  }
-  if (baseImd != NULL) {
-    DrawPie(baseImd, &PieParams);
-  }
-
-  unsetMatrix();
-#endif
 }
 
 // Render a component given a BASE_STATS structure.
@@ -550,7 +423,7 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
   iIMDShape* ComponentIMD = nullptr;
   iIMDShape* MountIMD = nullptr;
   SDWORD compID;
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector TmpCamPos = {0, 0, 0};
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
@@ -558,7 +431,6 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
   compID = StatIsComponent(Stat);
   if (compID > 0)
     StatGetComponentIMD(Stat, compID, &ComponentIMD, &MountIMD);
-  //		ComponentIMD = StatGetComponentIMD(Stat, compID);
   else
   {
     unsetMatrix();
@@ -568,35 +440,13 @@ void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positi
   /* VTOL bombs are only stats allowed to have NULL ComponentIMD */
   if ((ComponentIMD == nullptr) && ((StatIsComponent(Stat) != COMP_WEAPON) || ((WEAPON_STATS*)Stat)->weaponSubClass != WSC_BOMB))
     DBPRINTF(("ComponentPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
-  //		DBERROR(("ComponentIMD == NULL"));
 
-#ifdef WIN32
   if (MountIMD)
-    pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);// ajl changed 0 to selectedPlayer
+    pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                    0);// ajl changed 0 to selectedPlayer
   if (ComponentIMD)
-    pie_Draw3DShape(ComponentIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);// ajl changed 0 to selectedPlayer
-#else
-//	if( (Rotation->y % 360 > 270) || (Rotation->y % 360 < 90) ) {
-  PieParams.Flags = 0;
-  if (ComponentTransparent) {
-    PieParams.Flags |= PIE_TRANSPARENT;
-    PieParams.TransMode = ComponentTransMode;
-  }
-
-  if (ComponentIMD) {
-    DrawPie(ComponentIMD, &PieParams);
-  }
-  if (MountIMD) {
-    DrawPie(MountIMD, &PieParams);
-  }
-  //	} else {
-  //		if(MountIMD) {
-  //			DrawPie(MountIMD,NULL);
-  //		}
-  //		DrawPie(ComponentIMD,NULL);
-  //	}
-
-#endif
+    pie_Draw3DShape(ComponentIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
+                    0);// ajl changed 0 to selectedPlayer
 
   unsetMatrix();
 }
@@ -607,20 +457,15 @@ void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positio
 {
   iIMDShape* ResearchIMD = ((RESEARCH*)Stat)->pIMD;
   iIMDShape* MountIMD = ((RESEARCH*)Stat)->pIMD2;
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector TmpCamPos = {0, 0, 0};
 
   if (ResearchIMD)
   {
     setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
     scaleMatrix(scale);
 
-    if (MountIMD)
-    {
-      pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
-        0);	// ajl, added colourthing using selectedPlayer
-    }
-    pie_Draw3DShape(ResearchIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON,
-      0);		//ajl, added colourthing using selectedPlayer
+    if (MountIMD) { pie_Draw3DShape(MountIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0); }
+    pie_Draw3DShape(ResearchIMD, 0, getPlayerColour(selectedPlayer), pie_MAX_BRIGHT_LEVEL, 0, pie_BUTTON, 0);
 
     unsetMatrix();
   }
@@ -632,8 +477,8 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
 {
   static DROID Droid;	// Made static to reduce stack usage.
   SDWORD difference;
-  iVector mountRotation = { 0, 0, 0 };
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector mountRotation = {0, 0, 0};
+  iVector TmpCamPos = {0, 0, 0};
 
   /* init to NULL */
   memset(&Droid, 0, sizeof(DROID));
@@ -666,8 +511,8 @@ void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotatio
 void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
 {
   SDWORD difference;
-  iVector mountRotation = { 0, 0, 0 };
-  iVector TmpCamPos = { 0, 0, 0 };
+  iVector mountRotation = {0, 0, 0};
+  iVector TmpCamPos = {0, 0, 0};
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
@@ -760,7 +605,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
   }
 
   if (godMode || (psDroid->visible[selectedPlayer] == UBYTE_MAX) OR demoGetStatus())
-    //ingame not button object
+  //ingame not button object
     displayCompObj(psObj, &mountRotation, FALSE);
   else
   {
@@ -774,7 +619,8 @@ void displayComponentObject(BASE_OBJECT* psObj)
       if (TERRAIN_TYPE(psTile) != TER_WATER)
       {
         SDWORD frame = gameTime / BLIP_ANIM_DURATION + psDroid->id; //visible[selectedPlayer];
-        pie_Draw3DShape(getImdFromIndex(MI_BLIP), frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_ADDITIVE, (psDroid->visible[selectedPlayer] / 2));
+        pie_Draw3DShape(getImdFromIndex(MI_BLIP), frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_ADDITIVE,
+                        (psDroid->visible[selectedPlayer] / 2));
         // 	pie_Draw3DShape(blipImd, frame, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, 128);
         /* set up all the screen coords stuff - need to REMOVE FROM THIS LOOP */
       }
@@ -858,15 +704,10 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
       /* draw body if not animating */
       if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == FALSE)
       {
-        // FIXME - hideous....!!!!
         scaleMatrix(75);
-        if (pie_GetRenderEngine() == ENGINE_GLIDE)
-          pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag | pie_NO_BILINEAR, iPieData);
-        else
-          pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
+        pie_Draw3DShape(psShape, 0, psDroid->player - 6, brightness, specular, pieFlag, iPieData);
       }
     }
-    //else if( psDroid->droidType == DROID_CYBORG)
     else if (cyborgDroid(psDroid))
     {
       /* draw body if cyborg not animating */
@@ -879,11 +720,10 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
 
   /* get propulsion stats */
   PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-  
+
   /* render vtol jet if flying - horrible hack - GJ */
-  if (((psPropStats->propulsionType == LIFT) &&
-    //(psDroid->droidType != DROID_CYBORG)) && (!bButton))
-    (!cyborgDroid(psDroid))) && (!bButton))
+  if (((psPropStats->propulsionType == LIFT) && (!cyborgDroid(psDroid))) && (!bButton))
+  {
     /* show flame if above ground */
     if (psDroid->sMove.Status != MOVEINACTIVE)
     {
@@ -893,9 +733,12 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
       iIMDShape* psJet = asBodyStats[psDroid->asBits[COMP_BODY].nStat].pFlameIMD;
 
       if (psJet != nullptr)
-        pie_Draw3DShape(psJet, getStaticTimeValueRange(100, psJet->numFrames), colour /*getPlayerColour(psDroid->player)*/, brightness, specular,
-          pie_ADDITIVE, 200);
+      {
+        pie_Draw3DShape(psJet, getStaticTimeValueRange(100, psJet->numFrames), colour /*getPlayerColour(psDroid->player)*/,
+                        brightness, specular, pie_ADDITIVE, 200);
+      }
     }
+  }
 
   //don't change the screen coords of an object if drawing it in a button
   if (!bButton)
@@ -903,8 +746,8 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
     calcScreenCoords(psDroid);
 
   /* set default components transparent */
-  if (psDroid->asWeaps[0].nStat == 0 && psDroid->asBits[COMP_SENSOR].nStat == 0 && psDroid->asBits[COMP_ECM].nStat == 0 && psDroid->asBits[COMP_BRAIN]
-    .nStat == 0 && psDroid->asBits[COMP_REPAIRUNIT].nStat == 0 && psDroid->asBits[COMP_CONSTRUCT].nStat == 0)
+  if (psDroid->asWeaps[0].nStat == 0 && psDroid->asBits[COMP_SENSOR].nStat == 0 && psDroid->asBits[COMP_ECM].nStat == 0 && psDroid->
+    asBits[COMP_BRAIN].nStat == 0 && psDroid->asBits[COMP_REPAIRUNIT].nStat == 0 && psDroid->asBits[COMP_CONSTRUCT].nStat == 0)
   {
     pieFlag |= pie_TRANSLUCENT;
     iPieData = DEFAULT_COMPONENT_TRANSLUCENCY;
@@ -941,204 +784,199 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
       /* Draw it */
       switch (psDroid->droidType)
       {
-      case DROID_DEFAULT:
-      case DROID_TRANSPORTER:
-      case DROID_CYBORG:
-      case DROID_CYBORG_SUPER:
-      case DROID_WEAPON:
-      case DROID_COMMAND:		// command droids have a weapon to store all the graphics
-        /*	Get the mounting graphic - we've already moved to the right position
-        Allegedly - all droids will have a mount graphic so this shouldn't
-        fall on it's arse......*/
-        /* Double check that the weapon droid actually has any */
-        //if(psDroid->numWeaps)
-        if (psDroid->asWeaps[0].nStat > 0 OR psDroid->droidType == DROID_DEFAULT)
-        {
-          psShape = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
+        case DROID_DEFAULT:
+        case DROID_TRANSPORTER:
+        case DROID_CYBORG:
+        case DROID_CYBORG_SUPER:
+        case DROID_WEAPON:
+        case DROID_COMMAND:		// command droids have a weapon to store all the graphics
+          /*	Get the mounting graphic - we've already moved to the right position
+          Allegedly - all droids will have a mount graphic so this shouldn't
+          fall on it's arse......*/
+          /* Double check that the weapon droid actually has any */
+          //if(psDroid->numWeaps)
+          if (psDroid->asWeaps[0].nStat > 0 OR psDroid->droidType == DROID_DEFAULT)
+          {
+            psShape = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
+            /* Draw it */
+            //if(psDroid->numWeaps) already done this check above?!
+            {
+              pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue / 3);
+            }
+            if (psShape)
+              pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+
+            //if(psDroid->numWeaps) already done this check above?!
+            {
+              pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue);
+            }
+
+            /* translate for weapon mount point if cyborg */
+            //if( psDroid->droidType == DROID_CYBORG &&
+            if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
+            {
+              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+            }
+
+            /* vtol weapons inverted */
+            if (iConnector == 1)
+              //pitch the barrel down
+              pie_MatRotX(DEG(-mountRotation->x));
+            else
+              //pitch the barrel up
+              pie_MatRotX(DEG(mountRotation->x));
+
+            /* Get the weapon (gun?) graphic */
+            psShape = WEAPON_IMD(psDroid, psDroid->player);
+            /* Draw it */
+            if (psShape)
+              pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            //we have a droid weapon so do we draw a muzzle flash
+            if (psShape && psShape->nconnectors)
+            {
+              /* Now we need to move to the end fo the barrel */
+              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+              //and draw the muzzle flash
+              //animate for the duration of the flash only
+              psShape = MUZZLE_FLASH_PIE(psDroid, psDroid->player);
+              if (psShape)
+              {
+                //assume no clan colours formuzzle effects
+                if ((psShape->numFrames == 0) || (psShape->animInterval <= 0))//no anim so display one frame for a fixed time
+                {
+                  if (gameTime < (psDroid->asWeaps->lastFired + BASE_MUZZLE_FLASH_DURATION))
+                    pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
+                  //								pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag, 0);//muzzle flash
+                }
+                else
+                {
+                  SDWORD frame = (gameTime - psDroid->asWeaps->lastFired) / psShape->animInterval;
+                  if (frame < psShape->numFrames)
+                    pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
+                  //								pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag, 0);//muzzle flash
+                }
+              }
+            }
+          }
+          break;
+
+        case DROID_SENSOR:
+          /*	Get the mounting graphic - we've already moved to the right position
+          Allegedly - all droids will have a mount graphic so this shouldn't
+          fall on it's arse......*/
+          psShape = SENSOR_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
-          //if(psDroid->numWeaps) already done this check above?!
-          {
-            pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue / 3);
-          }
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
+            //					pie_MatRotY(DEG(psDroid->turretRotation));
+            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
 
-          //if(psDroid->numWeaps) already done this check above?!
-          {
-            pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue);
-          }
+          /* Get the sensor graphic, assuming it's there */
+          psShape = SENSOR_IMD(psDroid, psDroid->player);
+          /* Draw it */
+          if (psShape)
+            //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
+            //					pie_MatRotY(DEG(psDroid->turretRotation));
+            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+          break;
 
-          /* translate for weapon mount point if cyborg */
-          //if( psDroid->droidType == DROID_CYBORG &&
+        case DROID_CONSTRUCT:
+        case DROID_CYBORG_CONSTRUCT:
+          /*	Get the mounting graphic - we've already moved to the right position
+          Allegedly - all droids will have a mount graphic so this shouldn't
+          fall on it's arse......*/
+          psShape = CONSTRUCT_MOUNT_IMD(psDroid, psDroid->player);
+          /* Draw it */
+          if (psShape)
+            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+
+          /* translate for construct mount point if cyborg */
           if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
           {
             pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
           }
 
-          /* vtol weapons inverted */
-          if (iConnector == 1)
-            //pitch the barrel down
-            pie_MatRotX(DEG(-mountRotation->x));
-          else
-            //pitch the barrel up
-            pie_MatRotX(DEG(mountRotation->x));
+          /* Get the construct graphic assuming it's there */
+          psShape = CONSTRUCT_IMD(psDroid, psDroid->player);
 
-          /* Get the weapon (gun?) graphic */
-          psShape = WEAPON_IMD(psDroid, psDroid->player);
+          /* Draw it */
+          if (psShape)
+            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+
+          break;
+        case DROID_ECM:
+          /*	Get the mounting graphic - we've already moved to the right position
+          Allegedly - all droids will have a mount graphic so this shouldn't
+          fall on it's arse......*/
+          psShape = ECM_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
             pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-          //we have a droid weapon so do we draw a muzzle flash
-          if (psShape && psShape->nconnectors)
+
+          /* Get the ECM graphic assuming it's there.... */
+          psShape = ECM_IMD(psDroid, psDroid->player);
+          /* Draw it */
+          if (psShape)
+            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+          break;
+        case DROID_REPAIR:
+        case DROID_CYBORG_REPAIR:
+          /*	Get the mounting graphic - we've already moved to the right position
+          Allegedly - all droids will have a mount graphic so this shouldn't
+          fall on it's arse......*/
+          psShape = REPAIR_MOUNT_IMD(psDroid, psDroid->player);
+          /* Draw it */
+          if (psShape)
+            pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+
+          /* translate for construct mount point if cyborg */
+          if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
           {
-            /* Now we need to move to the end fo the barrel */
             pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
-            //and draw the muzzle flash
-            //animate for the duration of the flash only
-            psShape = MUZZLE_FLASH_PIE(psDroid, psDroid->player);
-            if (psShape)
+          }
+
+          /* Get the Repair graphic assuming it's there.... */
+          psShape = REPAIR_IMD(psDroid, psDroid->player);
+
+          /* Draw it */
+          if (psShape)
+          {
+            pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            if (psShape->nconnectors AND psDroid->action == DACTION_DROIDREPAIR)
             {
-              //assume no clan colours formuzzle effects
-              if ((psShape->numFrames == 0) || (psShape->animInterval <= 0))//no anim so display one frame for a fixed time
-              {
-                if (gameTime < (psDroid->asWeaps->lastFired + BASE_MUZZLE_FLASH_DURATION))
-                  pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
-                //								pie_Draw3DShape(psShape, 0, 0, brightness, 0, pieFlag, 0);//muzzle flash
-              }
-              else
-              {
-                SDWORD frame = (gameTime - psDroid->asWeaps->lastFired) / psShape->animInterval;
-                if (frame < psShape->numFrames)
-                  pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag | pie_ADDITIVE, EFFECT_MUZZLE_ADDITIVE);//muzzle flash
-                //								pie_Draw3DShape(psShape, frame, 0, brightness, 0, pieFlag, 0);//muzzle flash
-              }
+              pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
+              pie_TRANSLATE(0, -20, 0);
+
+              psShape = getImdFromIndex(MI_FLAME);
+
+              /* Rotate for droid */
+              pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->direction)));
+              pie_MatRotX(DEG(-psDroid->pitch));
+              pie_MatRotZ(DEG(-psDroid->roll));
+              pie_MatRotY(DEG(-mountRotation->y));
+
+              iV_MatrixRotateY(-player.r.y);
+              iV_MatrixRotateX(-player.r.x);
+
+              pie_Draw3DShape(psShape, getStaticTimeValueRange(100, psShape->numFrames), 0, brightness, 0, pie_ADDITIVE, 140);
+
+              iV_MatrixRotateX(player.r.x);
+              iV_MatrixRotateY(player.r.y);
             }
           }
-        }
-        break;
-
-      case DROID_SENSOR:
-        /*	Get the mounting graphic - we've already moved to the right position
-        Allegedly - all droids will have a mount graphic so this shouldn't
-        fall on it's arse......*/
-        psShape = SENSOR_MOUNT_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
-          //					pie_MatRotY(DEG(psDroid->turretRotation));
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-
-        /* Get the sensor graphic, assuming it's there */
-        psShape = SENSOR_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          //					pie_MatRotY(DEG(getStaticTimeValueRange(7920,360)));
-          //					pie_MatRotY(DEG(psDroid->turretRotation));
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-        break;
-
-      case DROID_CONSTRUCT:
-      case DROID_CYBORG_CONSTRUCT:
-        /*	Get the mounting graphic - we've already moved to the right position
-        Allegedly - all droids will have a mount graphic so this shouldn't
-        fall on it's arse......*/
-        psShape = CONSTRUCT_MOUNT_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-
-        /* translate for construct mount point if cyborg */
-        if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
-        {
-          pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
-        }
-
-        /* Get the construct graphic assuming it's there */
-        psShape = CONSTRUCT_IMD(psDroid, psDroid->player);
-
-        /* Draw it */
-        if (psShape)
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-
-        break;
-      case DROID_ECM:
-        /*	Get the mounting graphic - we've already moved to the right position
-        Allegedly - all droids will have a mount graphic so this shouldn't
-        fall on it's arse......*/
-        psShape = ECM_MOUNT_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-
-        /* Get the ECM graphic assuming it's there.... */
-        psShape = ECM_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-        break;
-      case DROID_REPAIR:
-      case DROID_CYBORG_REPAIR:
-        /*	Get the mounting graphic - we've already moved to the right position
-        Allegedly - all droids will have a mount graphic so this shouldn't
-        fall on it's arse......*/
-        psShape = REPAIR_MOUNT_IMD(psDroid, psDroid->player);
-        /* Draw it */
-        if (psShape)
-          pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-
-        /* translate for construct mount point if cyborg */
-        if (cyborgDroid(psDroid) && psShape && psShape->nconnectors)
-        {
-          pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
-        }
-
-        /* Get the Repair graphic assuming it's there.... */
-        psShape = REPAIR_IMD(psDroid, psDroid->player);
-
-        /* Draw it */
-        if (psShape)
-        {
-          pie_Draw3DShape(psShape, 0, colour /*getPlayerColour( psDroid->player)*/, brightness, specular, pieFlag, iPieData);
-          if (psShape->nconnectors AND psDroid->action == DACTION_DROIDREPAIR)
-          {
-            pie_TRANSLATE(psShape->connectors[0].x, psShape->connectors[0].z, psShape->connectors[0].y);
-            pie_TRANSLATE(0, -20, 0);
-
-            psShape = getImdFromIndex(MI_FLAME);
-
-            /* Rotate for droid */
-            pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->direction)));
-            pie_MatRotX(DEG(-psDroid->pitch));
-            pie_MatRotZ(DEG(-psDroid->roll));
-            pie_MatRotY(DEG(-mountRotation->y));
-
-            iV_MatrixRotateY(-player.r.y);
-            iV_MatrixRotateX(-player.r.x);
-            /* Dither on software */
-            if (pie_GetRenderEngine() == ENGINE_4101)
-              pie_SetDitherStatus(TRUE);
-
-            pie_Draw3DShape(psShape, getStaticTimeValueRange(100, psShape->numFrames), 0, brightness, 0, pie_ADDITIVE, 140);
-            /* Dither off software */
-            if (pie_GetRenderEngine() == ENGINE_4101)
-              pie_SetDitherStatus(FALSE);
-
-            iV_MatrixRotateX(player.r.x);
-            iV_MatrixRotateY(player.r.y);
-          }
-        }
-        break;
-      case DROID_PERSON:
-        // no extra mounts for people
-        break;
-      default: Fatal("Whoa! Weirdy type of droid found in drawComponentObject!!!");
-        break;
+          break;
+        case DROID_PERSON:
+          // no extra mounts for people
+          break;
+        default:
+          Fatal("Whoa! Weirdy type of droid found in drawComponentObject!!!");
+          break;
       }
     }
     /*	We've also got a handle on the psShape here for the weapon which has a connector to point to
       muzzle flash attachment points - just grab it from psShape->connectors->[x|y|z] */
 
-      /* Pop Matrix */
+    /* Pop Matrix */
     pie_MatEnd();
   } // end of illustrative indentation - see above
 
@@ -1174,58 +1012,58 @@ void destroyFXDroid(DROID* psDroid)
     pos.y = psDroid->z + 16 + heightScatter;
     switch (i)
     {
-    case 0:
-      switch (psDroid->droidType)
-      {
-      case DROID_DEFAULT:
-      case DROID_CYBORG:
-      case DROID_CYBORG_SUPER:
-      case DROID_CYBORG_CONSTRUCT:
-      case DROID_CYBORG_REPAIR:
-      case DROID_WEAPON:
-      case DROID_COMMAND:
-        //if(psDroid->numWeaps)
-        if (psDroid->asWeaps[0].nStat > 0)
-          psImd = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
-        else
-          //					psImd = debrisImds[rand()%MAX_DEBRIS];
-          psImd = getRandomDebrisImd();
+      case 0:
+        switch (psDroid->droidType)
+        {
+          case DROID_DEFAULT:
+          case DROID_CYBORG:
+          case DROID_CYBORG_SUPER:
+          case DROID_CYBORG_CONSTRUCT:
+          case DROID_CYBORG_REPAIR:
+          case DROID_WEAPON:
+          case DROID_COMMAND:
+            //if(psDroid->numWeaps)
+            if (psDroid->asWeaps[0].nStat > 0)
+              psImd = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
+            else
+              //					psImd = debrisImds[rand()%MAX_DEBRIS];
+              psImd = getRandomDebrisImd();
+            break;
+          default:
+            //				psImd = debrisImds[rand()%MAX_DEBRIS];
+            psImd = getRandomDebrisImd();
+            break;
+        }
         break;
-      default:
-        //				psImd = debrisImds[rand()%MAX_DEBRIS];
+      case 1:
+        switch (psDroid->droidType)
+        {
+          case DROID_DEFAULT:
+          case DROID_CYBORG:
+          case DROID_CYBORG_SUPER:
+          case DROID_CYBORG_CONSTRUCT:
+          case DROID_CYBORG_REPAIR:
+          case DROID_WEAPON:
+          case DROID_COMMAND:
+            //if(psDroid->numWeaps)
+            if (psDroid->asWeaps[0].nStat > 0)
+              psImd = WEAPON_IMD(psDroid, psDroid->player);
+            else
+              //					psImd = debrisImds[rand()%MAX_DEBRIS];
+              psImd = getRandomDebrisImd();
+            break;
+          default:
+            //				psImd = debrisImds[rand()%MAX_DEBRIS];
+            psImd = getRandomDebrisImd();
+            break;
+        }
+        break;
+      case 2:
+      case 3:
+      case 4:
+        //			psImd = debrisImds[rand()%MAX_DEBRIS];
         psImd = getRandomDebrisImd();
         break;
-      }
-      break;
-    case 1:
-      switch (psDroid->droidType)
-      {
-      case DROID_DEFAULT:
-      case DROID_CYBORG:
-      case DROID_CYBORG_SUPER:
-      case DROID_CYBORG_CONSTRUCT:
-      case DROID_CYBORG_REPAIR:
-      case DROID_WEAPON:
-      case DROID_COMMAND:
-        //if(psDroid->numWeaps)
-        if (psDroid->asWeaps[0].nStat > 0)
-          psImd = WEAPON_IMD(psDroid, psDroid->player);
-        else
-          //					psImd = debrisImds[rand()%MAX_DEBRIS];
-          psImd = getRandomDebrisImd();
-        break;
-      default:
-        //				psImd = debrisImds[rand()%MAX_DEBRIS];
-        psImd = getRandomDebrisImd();
-        break;
-      }
-      break;
-    case 2:
-    case 3:
-    case 4:
-      //			psImd = debrisImds[rand()%MAX_DEBRIS];
-      psImd = getRandomDebrisImd();
-      break;
     }
     if (psImd)
       addEffect(&pos, EFFECT_GRAVITON, GRAVITON_TYPE_EMITTING_DR, TRUE, psImd, getPlayerColour(psDroid->player));
@@ -1237,7 +1075,7 @@ void destroyFXDroid(DROID* psDroid)
 void compPersonToBits(DROID* psDroid)
 {
   iVector position;	//,rotation,velocity;
-  iIMDShape* headImd, * legsImd, * armImd, * bodyImd;
+  iIMDShape *headImd, *legsImd, *armImd, *bodyImd;
 
   if (!psDroid->visible[selectedPlayer])
     /* We can't see the person or cyborg - so get out */

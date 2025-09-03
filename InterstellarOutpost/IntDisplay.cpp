@@ -11,7 +11,7 @@
 #include "EditBox.h"
 #include "fractions.h"
 #include "FrontEnd.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "Group.h"
 #include "GTime.h"
 #include "HCI.h"

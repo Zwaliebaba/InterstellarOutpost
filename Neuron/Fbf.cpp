@@ -7,7 +7,7 @@
 #define BUFFERSIZE			1024
 #define CMASK					0377
 
-//*************************************************************************
+
 
 static struct
 {
@@ -20,7 +20,7 @@ static struct
   int buffersize;
 } fbf[MAXBUFFERS];
 
-//*************************************************************************
+
 //*** (internal)
 //* find free file descriptor block
 //*
@@ -39,21 +39,6 @@ static int _fbf_getslot(void)
 
   return (-1);
 }
-
-//*************************************************************************
-//*** open file for read or write (mutually exclusive)
-//*
-//* on entry:	fname = filename to open
-//*					mode = FBF_MODE_ (read/write)
-//*					buffsize >0 -> buffer size to use
-//*			 		<0 -> use BUFFERSIZE (default)
-//* on exit:		iV_FileOpen() >=0 -> file descriptor fd
-//*			   		<0  -> error:
-//*						iV_FBF_UNKNOWNMODE - R/W only
-//*						iV_FBF_TOOMANYOPEN
-//*						iV_FBF_OPENFAILED
-//*						iV_FBF_OUTOFMEMORY - could not claim buffer
-//******
 
 int iV_FileOpen(char* fname, int mode, int buffersize)
 
@@ -99,23 +84,12 @@ int iV_FileOpen(char* fname, int mode, int buffersize)
   return (s);
 }
 
-//*************************************************************************
-//*** read one char from file
-//*
-//* pre:		iV_FileOpen(fd,iV_FBF_MODE_R,...)
-//*
-//* on entry:	fd = file descriptor
-//*
-//* on exit:	iV_FileGet() = char || EOF
-//******
-
 int iV_FileGet(int fd)
 
 {
   if (fbf[fd].n == 0)
   {
     fbf[fd].n = fread(fbf[fd].buffer, sizeof(int8), fbf[fd].buffersize, fbf[fd].fp);
-    //fbf[fd].n = read(fbf[fd].fp,fbf[fd].buffer,fbf[fd].buffersize);
     fbf[fd].b = fbf[fd].buffer;
   }
 
@@ -150,17 +124,6 @@ void iV_FileClose(int fd)
   }
 }
 
-//*************************************************************************
-//*** write one char to file
-//*
-//* pre:			iV_FileOpen(fd,iV_FBF_MODE_W,...)
-//*
-//* on entry:	fd = file descriptor
-//*	 			c  = char to write
-//*
-//* on exit:	iV_FilePut() =
-//******
-
 int iV_FilePut(int fd, int8 c)
 
 {
@@ -180,18 +143,6 @@ int iV_FilePut(int fd, int8 c)
   return (i);
 }
 
-//*************************************************************************
-//*** seek to absolute file position
-//*
-//* pre:			iV_FileOpen(fd,iV_FBF_MODE_R,...)
-//*
-//* on entry:	fd 		= file descriptor
-//*	 			where  	= where in the file to seek to
-//*				seek		= seek mode (iV_FBF_SEEK_SET, iV_FBF_SEEK_END)
-//*
-//* on exit:	iV_FileSeek == -1 -> error
-//******
-
 int iV_FileSeek(int fd, int where, int seek)
 
 {
@@ -199,16 +150,6 @@ int iV_FileSeek(int fd, int where, int seek)
 
   return (fseek(fbf[fd].fp, where, seek));
 }
-
-//*************************************************************************
-//*** find size of an open file
-//*
-//* pre:			iV_FileOpen(fd,iV_FBF_MODE_R,...)
-//*
-//* on entry:	fd	= file descriptor
-//*
-//* returns		size of file or -1 if error
-//******
 
 int32 iV_FileSizeOpen(int fd)
 
@@ -260,17 +201,7 @@ int32 iV_FileSize(char* filename)
   return (size);
 }
 
-//*************************************************************************
-//*** save file
-//*
-//* on entry:	filename = file name to save
-//*				data		= pointer to data to save
-//*				size		= size of data (bytes)
-//*
-//* returns		TRUE if saved ok else FALSE
-//******
-
-iBool iV_FileSave(char* filename, uint8* data, int32 size)
+iBool iV_FileSave(const char* filename, uint8* data, int32 size)
 
 {
   FILE* fp;
@@ -284,15 +215,6 @@ iBool iV_FileSave(char* filename, uint8* data, int32 size)
 
   return TRUE;
 }
-
-//*************************************************************************
-//*** load file
-//*
-//* on entry:	filename = file name to load
-//*				data		= pointer to data to load to
-//*
-//* returns		TRUE if loaded ok else FALSE
-//******
 
 iBool iV_FileLoad(char* filename, uint8* data)
 

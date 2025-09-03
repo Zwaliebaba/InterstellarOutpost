@@ -1,59 +1,23 @@
 #include "pch.h"
-
-/*
-	Spot FX code - will handle every miscellaneous imd render and update for temporary
-	entities except projectiles.
-	Handles stuff like
-	- Smoke sprites on the card.
-	- Explosions
-	- Building body kit - flashing lights etc etc
-	- Construction graphics
-	- Gravitons
-	- Dust
-	- Blood
-
-	It's now PSX friendly in that there's no floats
-
-	************************************************************
-	* STILL NEED TO REMOVE SOME MAGIC NUMBERS INTO #DEFINES!!! *
-	************************************************************
-*/
-
 #include "Bucket3D.h"
 #include "Display3d.h"
-#include "geo.h" //ivis matrix code
+#include "pieMatrix.h" 
 #include "GTime.h"
-#include "ivisdef.h" //ivis matrix code
+#include "ivisdef.h" 
 #include "Map.h"
-#include "piedef.h" //ivis matrix code
+#include "piedef.h" 
 #include "pieState.h"
-#ifdef WIN32
 #include "Mission.h"
 #include "pieMode.h"
-#endif
-
-/*Remove this one!!! :-( */
 #include "Effects.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "Console.h"
 #include "HCI.h"
 #include "Lighting.h"
 #include "Loop.h"
 #include "MiscImd.h"
-#ifdef PSX
-#include "vid.h"
-#include "vpsx.h"
-#include "primatives.h"
-#include "drawIMD_psx.h"
-#include <inline_c.h>
-#include <gtemac.h>
-#else
 #include "MultiPlay.h"
-#endif
-
 #include "Game.h"
-//#define COUNTOFFSCREEN
 
 #ifdef WIN32
 #define DOLIGHTS

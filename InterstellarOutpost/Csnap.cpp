@@ -1,9 +1,5 @@
 #include "pch.h"
 #include "CSnap.h"
-#include "deliverance.h"
-#include "Fractions.h"
-#include "PieClip.h"
-#include "PieState.h"
 #include "Widget.h"
 
 #define V_BIAS 8
@@ -55,36 +51,14 @@ void SetMaxDist(SDWORD MaxX, SDWORD MaxY)
 
 void snapInitVars(void) { EnabledFormID = 0; }
 
-#ifdef WIN32
 void SetMousePos(UDWORD nowt, UDWORD x, UDWORD y)
 {
   POINT point;
-  FRACT divX, divY;
-  UDWORD scrX, scrY;
-  UDWORD mXPos, mYPos;
-
-  UNUSEDPARAMETER(nowt);
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    scrX = GetSystemMetrics(SM_CXFULLSCREEN);
-    scrY = GetSystemMetrics(SM_CYFULLSCREEN);
-
-    divX = MAKEFRACT(x) / pie_GetVideoBufferWidth();
-    divY = MAKEFRACT(y) / pie_GetVideoBufferHeight();
-
-    mXPos = MAKEINT(divX * scrX);
-    mYPos = MAKEINT(divY * scrY);
-    SetCursorPos(mXPos, mYPos);
-  }
-  else
-  {
-    point.x = x;
-    point.y = y;
-    ClientToScreen(frameGetWinHandle(), &point);
-    SetCursorPos(point.x, point.y);
-  }
+  point.x = x;
+  point.y = y;
+  ClientToScreen(frameGetWinHandle(), &point);
+  SetCursorPos(point.x, point.y);
 }
-#endif
 
 void AllocateSnapBuffer(CURSORSNAP* SnapBuffer, UWORD MaxSnaps)
 {

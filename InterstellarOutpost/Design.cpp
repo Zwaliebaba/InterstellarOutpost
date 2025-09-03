@@ -770,14 +770,11 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
 /* set up droid templates before going into design screen */
 void desSetupDesignTemplates(void)
 {
-  DROID_TEMPLATE* psTempl;
-  UDWORD i;
-
   /* init template list */
   memset(apsTemplateList, 0, sizeof(DROID_TEMPLATE*) * MAXTEMPLATES);
   apsTemplateList[0] = &sDefaultDesignTemplate;
-  i = 1;
-  psTempl = apsDroidTemplates[selectedPlayer];
+  UDWORD i = 1;
+  DROID_TEMPLATE* psTempl = apsDroidTemplates[selectedPlayer];
   while ((psTempl != nullptr) && (i < MAXTEMPLATES))
   {
     /* add template to list if not a transporter,
@@ -801,18 +798,17 @@ void desSetupDesignTemplates(void)
 static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
 {
   W_FORMINIT sFormInit;
-  UDWORD numButtons, butPerForm;
   UDWORD i;
 
   /* Count the number of minor tabs needed for the template form */
-  numButtons = 0;
+  UDWORD numButtons = 0;
   for (i = 0; i < MAXTEMPLATES; i++)
     if (apsTemplateList[i] != nullptr)
       numButtons++;
 
   /* Calculate how many buttons will go on a single form */
-  butPerForm = ((DES_LEFTFORMWIDTH - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTWIDTH + DES_TABBUTGAP)) * ((DES_LEFTFORMHEIGHT - DES_TABTHICKNESS
-    - DES_TABBUTGAP) / (DES_TABBUTHEIGHT + DES_TABBUTGAP));
+  UDWORD butPerForm = ((DES_LEFTFORMWIDTH - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTWIDTH + DES_TABBUTGAP)) * ((
+    DES_LEFTFORMHEIGHT - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTHEIGHT + DES_TABBUTGAP));
 
   /* add a form to place the tabbed form on */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -1120,9 +1116,7 @@ static COMP_BASE_STATS* intChooseSystemStats(DROID_TEMPLATE* psTemplate)
 */
 DROID_TEMPLATE* MatchTemplate(DROID_TEMPLATE* SourceTemplate, UDWORD player)
 {
-  DROID_TEMPLATE* pDroidDesign;
-
-  for (pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
+  for (DROID_TEMPLATE* pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
     if (pDroidDesign->asParts[COMP_BODY] == SourceTemplate->asParts[COMP_BODY])
       if (pDroidDesign->asParts[COMP_PROPULSION] == SourceTemplate->asParts[COMP_PROPULSION])
         if (pDroidDesign->numWeaps)
@@ -1133,7 +1127,6 @@ DROID_TEMPLATE* MatchTemplate(DROID_TEMPLATE* SourceTemplate, UDWORD player)
 
 STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 {
-  COMP_BASE_STATS* psStats;
   STRING* pStr;
   /*
     First we check for the special cases of the Transporter & Cyborgs
@@ -1146,7 +1139,7 @@ STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 
   */
   aCurrName[0] = 0;		// Reset string to null
-  psStats = intChooseSystemStats(psTemplate);
+  COMP_BASE_STATS* psStats = intChooseSystemStats(psTemplate);
 
   if (psTemplate->asWeaps[0] != 0 || psTemplate->asParts[COMP_CONSTRUCT] != 0 || psTemplate->asParts[COMP_SENSOR] != 0 || psTemplate->asParts[
     COMP_ECM] != 0 || psTemplate->asParts[COMP_REPAIRUNIT] != 0 || psTemplate->asParts[COMP_BRAIN] != 0)
@@ -1796,12 +1789,9 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
 // count the number of available components
 static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_STATS* asStats, UDWORD size)
 {
-  UDWORD numButtons, i;
-  COMP_BASE_STATS* psCurrStats;
-
-  numButtons = 0;
-  psCurrStats = asStats;
-  for (i = 0; i < numEntries; i++)
+  UDWORD numButtons = 0;
+  COMP_BASE_STATS* psCurrStats = asStats;
+  for (UDWORD i = 0; i < numEntries; i++)
   {
     /*all components have a flag which indicates whether they can be seen 
     in design screen now so don't need to check for default location*/
@@ -1821,11 +1811,10 @@ static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_ST
 static BOOL intAddComponentForm(UDWORD numButtons)
 {
   W_FORMINIT sFormInit;
-  UDWORD i, butPerForm, numFrm;
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-  butPerForm = DES_BUTSPERFORM;
+  UDWORD butPerForm = DES_BUTSPERFORM;
 
   /* add a form to place the tabbed form on */
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
@@ -1849,7 +1838,7 @@ static BOOL intAddComponentForm(UDWORD numButtons)
   sFormInit.y = 40;
   sFormInit.width = DES_RIGHTFORMWIDTH;
   sFormInit.height = DES_RIGHTFORMHEIGHT;
-  numFrm = numForms(numButtons, butPerForm);
+  UDWORD numFrm = numForms(numButtons, butPerForm);
   sFormInit.numMajor = static_cast<UWORD>(numFrm >= WFORM_MAXMAJOR ? WFORM_MAXMAJOR - 1 : numFrm);
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
@@ -1860,7 +1849,7 @@ static BOOL intAddComponentForm(UDWORD numButtons)
   sFormInit.pFormDisplay = intDisplayObjectForm;
   sFormInit.pUserData = static_cast<void*>(&StandardTab);
   sFormInit.pTabDisplay = intDisplayTab;
-  for (i = 0; i < sFormInit.numMajor; i++)
+  for (UDWORD i = 0; i < sFormInit.numMajor; i++)
     sFormInit.aNumMinors[i] = 1;
 
   if (!widgAddForm(psWScreen, &sFormInit))
@@ -1935,14 +1924,9 @@ static BOOL intAddSystemButtons(SDWORD mode)
 static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
 {
   W_FORMINIT sButInit;
-  W_TABFORM* psTabForm;
-  UDWORD i, maxComponents;
-  COMP_BASE_STATS* psCurrStats;
+  UDWORD maxComponents;
   STRING aButText[DES_COMPBUTMAXCHAR + 1];
-  SDWORD BufferID;
-  PROPULSION_STATS* psPropStats;
-  BOOL bVTol, bWeapon, bVtolWeapon;
-  UWORD numTabs;
+  BOOL bWeapon, bVtolWeapon;
 
   ClearObjectBuffers();
 
@@ -1967,7 +1951,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
     maxComponents = MAX_DESIGN_COMPONENTS;
 
   /*if adding weapons - need to check if the propulsion is a VTOL*/
-  bVTol = FALSE;
+  BOOL bVTol = FALSE;
 
   if ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE))
     bWeapon = TRUE;
@@ -1978,7 +1962,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
     //check if the current Template propulsion has been set
     if (sCurrDesign.asParts[COMP_PROPULSION])
     {
-      psPropStats = asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION];
+      PROPULSION_STATS* psPropStats = asPropulsionStats + sCurrDesign.asParts[COMP_PROPULSION];
             if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
         bVTol = TRUE;
     }
@@ -1986,8 +1970,8 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
   /* Add each button */
   desCompID = 0;
   numComponent = 0;
-  psCurrStats = psStats;
-  for (i = 0; i < numEntries; i++)
+  COMP_BASE_STATS* psCurrStats = psStats;
+  for (UDWORD i = 0; i < numEntries; i++)
   {
     /* If we are out of space in the list - stop */
     if (numComponent >= maxComponents)
@@ -2024,7 +2008,7 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
     strncpy(aButText, getStatName(psCurrStats), DES_COMPBUTMAXCHAR);
     sButInit.pTip = getStatName(psCurrStats);
 
-    BufferID = GetObjectBuffer();
+    SDWORD BufferID = GetObjectBuffer();
     ASSERT_TEXT(BufferID >= 0,"Unable to acquire Topic buffer.");
     RENDERBUTTON_INUSE(&ObjectBuffers[BufferID]);
     ObjectBuffers[BufferID].Data = psCurrStats;
@@ -2099,10 +2083,10 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
 
   //hack to sort out the tabs on the weapon form
   //need to check how many buttons have been added to see if need all the tabs that are there
-  psTabForm = (W_TABFORM*)widgGetFromID(psWScreen,IDDES_COMPFORM);
+  W_TABFORM* psTabForm = (W_TABFORM*)widgGetFromID(psWScreen,IDDES_COMPFORM);
   if (psTabForm)
   {
-    numTabs = psTabForm->numMajor;
+    UWORD numTabs = psTabForm->numMajor;
     if (numComponent < static_cast<UDWORD>(numTabs * DES_BUTSPERFORM))
       psTabForm->numMajor = numForms(numComponent, DES_BUTSPERFORM);
   }
@@ -2306,13 +2290,11 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
 /* Set the bar graphs for the system clickable */
 static void intSetSystemStats(COMP_BASE_STATS* psStats)
 {
-  W_FORM* psForm;
-
   /* set form tip to stats string */
   widgSetTip(psWScreen, IDDES_SYSTEMFORM, getStatName(psStats));
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_SYSTEMFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_SYSTEMFORM);
   if (psForm != nullptr)
     psForm->pUserData = psStats;
 
@@ -2420,7 +2402,7 @@ static void intSetSensorStats(SENSOR_STATS* psStats)
 /* Set the shadow bar graphs for the sensor stats */
 static void intSetSensorShadowStats(SENSOR_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(SENSOR_STATS)), "intSetSensorShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetSensorShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_SENSOR_START) && (psStats->ref < REF_SENSOR_START + REF_RANGE)),
            "intSetSensorShadowStats: stats ref is out of range");
 
@@ -2459,7 +2441,7 @@ static void intSetECMStats(ECM_STATS* psStats)
 /* Set the shadow bar graphs for the ECM stats */
 static void intSetECMShadowStats(ECM_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(ECM_STATS)), "intSetECMShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetECMShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_ECM_START) && (psStats->ref < REF_ECM_START + REF_RANGE)),
            "intSetECMShadowStats: stats ref is out of range");
 
@@ -2551,9 +2533,7 @@ static void intSetRepairShadowStats(REPAIR_STATS* psStats)
 /* Set the bar graphs for the Weapon stats */
 static void intSetWeaponStats(WEAPON_STATS* psStats)
 {
-  UDWORD size;
-
-    ASSERT_TEXT((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE), "intSetWeaponStats: stats ref is out of range");
+  ASSERT_TEXT((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE), "intSetWeaponStats: stats ref is out of range");
 
   /* range */
   widgSetBarSize(psWScreen, IDDES_WEAPRANGE, proj_GetLongRange(psStats, 0));
@@ -2563,7 +2543,7 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
     firePause)/100));*/
   //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (UBYTE)selectedPlayer);
   //size = weaponFirePause(psStats, (UBYTE)selectedPlayer);
-  size = weaponROF(psStats);
+  UDWORD size = weaponROF(psStats);
   /*if (size != 0)
   {
     size = ONEMIN / size;
@@ -2585,9 +2565,7 @@ static void intSetWeaponStats(WEAPON_STATS* psStats)
 /* Set the shadow bar graphs for the Weapon stats */
 static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
 {
-  UDWORD size;
-
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(WEAPON_STATS)), "intSetWeaponShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetWeaponShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_WEAPON_START) && (psStats->ref < REF_WEAPON_START + REF_RANGE)),
            "intSetWeaponShadowStats: stats ref is out of range");
 
@@ -2595,18 +2573,7 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
   {
     /* range */
     widgSetMinorBarSize(psWScreen, IDDES_WEAPRANGE, proj_GetLongRange(psStats, 0));
-    /* rate of fire */
-    /*size = (DBAR_WEAPMAXROF - (psStats->firePause + (psStats->
-      firePause *	asWeaponUpgrade[selectedPlayer][psStats->weaponSubClass].
-      firePause)/100));*/
-    //size = DBAR_WEAPMAXROF - weaponFirePause(psStats, (UBYTE)selectedPlayer);
-    //widgSetMinorBarSize(psWScreen, IDDES_WEAPROF, size);
-    /*size = weaponFirePause(psStats, (UBYTE)selectedPlayer);
-    if (size != 0)
-    {
-      size = ONEMIN / size;
-    }*/
-    size = weaponROF(psStats);
+    UDWORD size = weaponROF(psStats);
     //This Hack not needed anymore!!!
     /* Hack to set the ROF to zero for the NULL weapon */
     /*if (psStats == asWeaponStats)
@@ -2633,9 +2600,7 @@ static void intSetWeaponShadowStats(WEAPON_STATS* psStats)
 /* Set the bar graphs for the Body stats */
 static void intSetBodyStats(BODY_STATS* psStats)
 {
-  W_FORM* psForm;
-
-    ASSERT_TEXT((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE), "intSetBodyStats: stats ref is out of range");
+  ASSERT_TEXT((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE), "intSetBodyStats: stats ref is out of range");
 
   /* set form tip to stats string */
   widgSetTip(psWScreen, IDDES_BODYFORM, getStatName(psStats));
@@ -2663,7 +2628,7 @@ static void intSetBodyStats(BODY_STATS* psStats)
   widgSetBarSize(psWScreen, IDDES_BODYWEIGHT, psStats->weight);
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_BODYFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_BODYFORM);
   if (psForm != nullptr)
     psForm->pUserData = psStats;
 }
@@ -2671,28 +2636,17 @@ static void intSetBodyStats(BODY_STATS* psStats)
 /* Set the shadow bar graphs for the Body stats */
 static void intSetBodyShadowStats(BODY_STATS* psStats)
 {
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(BODY_STATS)), "intSetBodyShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetBodyShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_BODY_START) && (psStats->ref < REF_BODY_START + REF_RANGE)),
            "intSetBodyShadowStats: stats ref is out of range");
 
   if (psStats)
   {
     /* armour - kinetic*/
-    //size = WBAR_SCALE * psStats->armourValue/DBAR_BODYMAXARMOUR;
-    //widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_K,psStats->armourValue[WC_KINETIC]);
     widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_K, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_KINETIC));
     //armour - heat 
-    //widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_H,psStats->armourValue[WC_HEAT]);
     widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_H, bodyArmour(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE, WC_HEAT));
-    /* body points */
-    //			size = WBAR_SCALE * psStats->bodyPoints/DBAR_BODYMAXPOINTS;
-    //			if (size > WBAR_SCALE)
-    //			{
-    //				size = WBAR_SCALE;
-    //			}
-    //			widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, size);
     /* power */
-    //widgSetMinorBarSize(psWScreen, IDDES_BODYPOWER, psStats->powerOutput);
     widgSetMinorBarSize(psWScreen, IDDES_BODYPOWER, bodyPower(psStats, static_cast<UBYTE>(selectedPlayer), DROID_BODY_UPGRADE));
 
     /* weight */
@@ -2703,7 +2657,6 @@ static void intSetBodyShadowStats(BODY_STATS* psStats)
     /* Reset the shadow bars */
     widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_K, 0);
     widgSetMinorBarSize(psWScreen, IDDES_BODYARMOUR_H, 0);
-    //		widgSetMinorBarSize(psWScreen, IDDES_BODYPOINTS, 0);
     widgSetMinorBarSize(psWScreen, IDDES_BODYPOWER, 0);
     widgSetMinorBarSize(psWScreen, IDDES_BODYWEIGHT, 0);
   }
@@ -2719,7 +2672,6 @@ static void intSetDesignPower(DROID_TEMPLATE* psTemplate)
 /* Set the shadow bar graphs for the template power points - psStats is new hilited stats*/
 static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
 {
-  UDWORD type;
   //SDWORD				Avail, Used, Total;
   DROID_TEMPLATE compTempl;
 
@@ -2727,7 +2679,7 @@ static void intSetTemplatePowerShadowStats(COMP_BASE_STATS* psStats)
   {
     //create the comparison Template
     memcpy(&compTempl, &sCurrDesign, sizeof(DROID_TEMPLATE));
-    type = statType(psStats->ref);
+    UDWORD type = statType(psStats->ref);
     /*if type = BODY or PROPULSION can do a straight comparison but if the new stat is
     a 'system' stat then need to find out which 'system' is currently in place so the
     comparison is meaningful*/
@@ -2792,14 +2744,13 @@ static void intSetBodyPoints(DROID_TEMPLATE* psTemplate)
 /* Set the shadow bar graphs for the template Body points - psStats is new hilited stats*/
 static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
 {
-  UDWORD type;
   DROID_TEMPLATE compTempl;
 
   if (&sCurrDesign != nullptr AND psStats != nullptr)
   {
     //create the comparison Template
     memcpy(&compTempl, &sCurrDesign, sizeof(DROID_TEMPLATE));
-    type = statType(psStats->ref);
+    UDWORD type = statType(psStats->ref);
     /*if type = BODY or PROPULSION can do a straight comparison but if the new stat is
     a 'system' stat then need to find out which 'system' is currently in place so the
     comparison is meaningful*/
@@ -2858,10 +2809,8 @@ static void intSetTemplateBodyShadowStats(COMP_BASE_STATS* psStats)
 /* Calculate the speed of a droid over a type of terrain */
 static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, PROPULSION_STATS* psProp)
 {
-  UDWORD weight;
-
   /* Calculate the weight */
-  weight = calcDroidWeight(&sCurrDesign);
+  UDWORD weight = calcDroidWeight(&sCurrDesign);
   if (weight == 0)
     return 0;
   //we want the design screen to show zero speed over water for all prop types except Hover and Vtol
@@ -2875,7 +2824,6 @@ static UDWORD intCalcSpeed(TYPE_OF_TERRAIN type, PROPULSION_STATS* psProp)
 /* Set the bar graphs for the Propulsion stats */
 static void intSetPropulsionStats(PROPULSION_STATS* psStats)
 {
-  W_FORM* psForm;
   UDWORD weight;
 
     ASSERT_TEXT((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE),
@@ -2885,7 +2833,7 @@ static void intSetPropulsionStats(PROPULSION_STATS* psStats)
   widgSetTip(psWScreen, IDDES_PROPFORM, getStatName(psStats));
 
   /* set form stats for later display in intDisplayStatForm */
-  psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_PROPFORM);
+  W_FORM* psForm = (W_FORM*)widgGetFromID(psWScreen, IDDES_PROPFORM);
   if (psForm != nullptr)
     psForm->pUserData = psStats;
 
@@ -2922,7 +2870,7 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 {
   UDWORD weight;
 
-  ASSERT_TEXT(psStats == NULL || PTRVALID(psStats, sizeof(PROPULSION_STATS)), "intSetPropulsionShadowStats: Invalid stats pointer");
+  ASSERT_TEXT(psStats == NULL, "intSetPropulsionShadowStats: Invalid stats pointer");
   ASSERT_TEXT(psStats == NULL || ((psStats->ref >= REF_PROPULSION_START) && (psStats->ref < REF_PROPULSION_START + REF_RANGE)),
            "intSetPropulsionShadowStats: stats ref is out of range");
 
@@ -3003,8 +2951,6 @@ static void intSetPropulsionShadowStats(PROPULSION_STATS* psStats)
 /* Check whether a droid template is valid */
 static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
 {
-  UDWORD i;
-
   // set the weapon for a command droid
   if (psTempl->asParts[COMP_BRAIN] != 0)
   {
@@ -3025,7 +2971,7 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
     return FALSE;
 
   /* Check the weapons */
-  for (i = 0; i < psTempl->numWeaps; i++)
+  for (UDWORD i = 0; i < psTempl->numWeaps; i++)
     if (psTempl->asWeaps[i] == 0)
       return FALSE;
 
@@ -3793,13 +3739,11 @@ void intProcessDesign(UDWORD id)
               /* Set the shadow bar graphs for the design screen */
               void intRunDesign(void)
               {
-                UDWORD statID;
                 COMP_BASE_STATS* psStats;
-                BOOL templateButton;
 
                 /* Find out which button was hilited */
-                templateButton = FALSE;
-                statID = widgGetMouseOver(psWScreen);
+                BOOL templateButton = FALSE;
+                UDWORD statID = widgGetMouseOver(psWScreen);
 
                 // Somut around here is casuing a nasty crash.....
                 /* If a component button is hilited get the stats for it */
@@ -3861,23 +3805,19 @@ void intProcessDesign(UDWORD id)
               void intDisplayStatForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
               {
                 auto Form = (W_CLICKFORM*)psWidget;
-                UWORD x0, y0;
                 static UDWORD iRY = 45;
                 //	BOOL			Hilight = FALSE;
-                BASE_STATS* psStats;
                 iVector Rotation, Position;
-                SWORD templateRadius;
-                SDWORD falseScale;
 
                 UNUSEDPARAMETER(pColours);
 
                 /* get stats from userdata pointer in widget stored in
                  * intSetSystemStats, intSetBodyStats, intSetPropulsionStats
                  */
-                psStats = static_cast<BASE_STATS*>(Form->pUserData);
+                BASE_STATS* psStats = static_cast<BASE_STATS*>(Form->pUserData);
 
-                x0 = static_cast<UWORD>(xOffset + Form->x);
-                y0 = static_cast<UWORD>(yOffset + Form->y);
+                UWORD x0 = static_cast<UWORD>(xOffset + Form->x);
+                UWORD y0 = static_cast<UWORD>(yOffset + Form->y);
 
                 DrawBegin();
 
@@ -3901,7 +3841,7 @@ void intProcessDesign(UDWORD id)
                   iRY %= 360;
                 }
 
-                templateRadius = static_cast<SWORD>(getComponentRadius(psStats));
+                SWORD templateRadius = static_cast<SWORD>(getComponentRadius(psStats));
 
                 Position.x = 0;
                 Position.y = -templateRadius / 4;
@@ -3909,7 +3849,7 @@ void intProcessDesign(UDWORD id)
                 Position.z = BUTTON_DEPTH;
 
                 //scale the object around the BUTTON_RADIUS so that half size objects are draw are draw 75% the size of normal objects
-                falseScale = (DESIGN_COMPONENT_SCALE * COMPONENT_RADIUS) / templateRadius;
+                SDWORD falseScale = (DESIGN_COMPONENT_SCALE * COMPONENT_RADIUS) / templateRadius;
                 falseScale = (falseScale / 2) + (DESIGN_COMPONENT_SCALE / 2);
                 //display component in bottom design screen window
                 displayComponentButton(psStats, &Rotation, &Position, TRUE, falseScale);
@@ -3921,7 +3861,6 @@ void intProcessDesign(UDWORD id)
               void intDisplayViewForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
               {
                 auto Form = (W_FORM*)psWidget;
-                UDWORD x0, y0, x1, y1;
                 static UDWORD iRY = 45;
                 iVector Rotation, Position;
                 SWORD templateRadius;
@@ -3929,10 +3868,10 @@ void intProcessDesign(UDWORD id)
 
                 UNUSEDPARAMETER(pColours);
 
-                x0 = xOffset + Form->x;
-                y0 = yOffset + Form->y;
-                x1 = x0 + Form->width;
-                y1 = y0 + Form->height;
+                UDWORD x0 = xOffset + Form->x;
+                UDWORD y0 = yOffset + Form->y;
+                UDWORD x1 = x0 + Form->width;
+                UDWORD y1 = y0 + Form->height;
 
                 RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
 
@@ -4034,13 +3973,12 @@ void intProcessDesign(UDWORD id)
               void intDisplayDesignForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
               {
                 auto Form = (W_TABFORM*)psWidget;
-                UDWORD x0, y0, x1, y1;
                 UNUSEDPARAMETER(pColours);
 
-                x0 = xOffset + Form->x;
-                y0 = yOffset + Form->y;
-                x1 = x0 + Form->width;
-                y1 = y0 + Form->height;
+                UDWORD x0 = xOffset + Form->x;
+                UDWORD y0 = yOffset + Form->y;
+                UDWORD x1 = x0 + Form->width;
+                UDWORD y1 = y0 + Form->height;
 
                 //AdjustTabFormSize(Form,&x0,&y0,&x1,&y1);
 
@@ -4052,9 +3990,9 @@ void intProcessDesign(UDWORD id)
               /* save the current Template if valid. Return TRUE if stored */
               BOOL saveTemplate(void)
               {
-                DROID_TEMPLATE* psTempl = nullptr,* psPlayerTempl,* psPrevTempl;
+                DROID_TEMPLATE* psTempl = nullptr;
                 BOOL stored = FALSE, bTemplateFound = FALSE;
-                UDWORD i, iCurrID;
+                UDWORD i;
 
                 /* if first (New Design) button selected find empty template
                  * else find current button template
@@ -4074,7 +4012,7 @@ void intProcessDesign(UDWORD id)
                 else
                 {
                   /* Find the template for the current button */
-                  iCurrID = IDDES_TEMPLSTART + 1;
+                  UDWORD iCurrID = IDDES_TEMPLSTART + 1;
                   for (i = 1; i < MAXTEMPLATES; i++)
                   {
                     psTempl = apsTemplateList[i];
@@ -4107,8 +4045,8 @@ void intProcessDesign(UDWORD id)
                     apsTemplateList[i] = psTempl;
 
                     /* update player template list */
-                    psPlayerTempl = apsDroidTemplates[selectedPlayer];
-                    psPrevTempl = nullptr;
+                    DROID_TEMPLATE* psPlayerTempl = apsDroidTemplates[selectedPlayer];
+                    DROID_TEMPLATE* psPrevTempl = nullptr;
                     while (psPlayerTempl != nullptr)
                     {
                       psPrevTempl = psPlayerTempl;
@@ -4171,17 +4109,13 @@ void intProcessDesign(UDWORD id)
               the Template buttons*/
               void runTemplateShadowStats(UDWORD id)
               {
-                UDWORD currID;
                 DROID_TEMPLATE* psTempl = nullptr;
-                COMP_BASE_STATS* psStats;
-                DROID_TYPE templType;
-                UDWORD i;
 
                 /* Find the template for the new button */
                 //currID = IDDES_TEMPLSTART;
                 //we're ignoring the Blank Design so start at the second button
-                currID = IDDES_TEMPLSTART + 1;
-                for (i = 1; i < MAXTEMPLATES; i++)
+                UDWORD currID = IDDES_TEMPLSTART + 1;
+                for (UDWORD i = 1; i < MAXTEMPLATES; i++)
                 {
                   psTempl = apsTemplateList[i];
                   if (currID == id)
@@ -4196,8 +4130,8 @@ void intProcessDesign(UDWORD id)
                   intSetBodyShadowStats(asBodyStats + psTempl->asParts[COMP_BODY]);
                   intSetPropulsionShadowStats(asPropulsionStats + psTempl->asParts[COMP_PROPULSION]);
                   //only set the system shadow bar if the same type of droid
-                  psStats = nullptr;
-                  templType = droidTemplateType(psTempl);
+                  COMP_BASE_STATS* psStats = nullptr;
+                  DROID_TYPE templType = droidTemplateType(psTempl);
                   if (templType == droidTemplateType(&sCurrDesign))
                     switch (templType)
                     {
@@ -4290,12 +4224,12 @@ void intProcessDesign(UDWORD id)
               the last and the last entry becomes the first!*/
               void reverseTemplateList(DROID_TEMPLATE** ppsList)
               {
-                DROID_TEMPLATE* psPrev,* psNext,* psCurrent,* psObjList;
+                DROID_TEMPLATE * psNext;
 
                 //initialise the pointers
-                psObjList = *ppsList;
-                psPrev = psNext = nullptr;
-                psCurrent = psObjList;
+                DROID_TEMPLATE* psObjList = *ppsList;
+                DROID_TEMPLATE* psPrev = psNext = nullptr;
+                DROID_TEMPLATE* psCurrent = psObjList;
 
                 while (psCurrent != nullptr)
                 {

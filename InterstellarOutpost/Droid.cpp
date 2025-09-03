@@ -22,7 +22,7 @@
 #include "fractions.h"
 #include "game.h"
 #include "Gateway.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "Geometry.h"
 #include "Group.h"
 #include "GTime.h"
@@ -32,7 +32,7 @@
 #include "MapGrid.h"
 #include "Mission.h"
 #include "move.h"
-#include "MultiPlay.h"		//ajl
+#include "MultiPlay.h"		
 #include "Objects.h"
 #include "order.h"
 #include "power.h"
@@ -47,13 +47,6 @@
 #include "Transporter.h"
 #include "Visibility.h"
 #include "WarCam.h"
-#ifdef PSX
-#include "geo_psx.h"
-#include "dcache.h"
-#include "profile.h"
-
-extern BOOL EnableVibration;
-#endif
 
 #define DEFAULT_RECOIL_TIME	(GAME_TICKS_PER_SEC/4)
 #define	DROID_DAMAGE_SPREAD	(16 - rand()%32)
@@ -84,10 +77,6 @@ UDWORD selectedCommander = UBYTE_MAX;
  */
 NAYBOR_INFO asDroidNaybors[MAX_NAYBORS];
 UDWORD numNaybors = 0;
-
-// store the last time a structure was hit for a side
-// this controls when the CALL_STRUCT_ATTACKED is made
-//UDWORD	aLastDroidHit[MAX_PLAYERS];
 
 // the structure that was last hit
 DROID* psLastDroidHit;
@@ -120,181 +109,6 @@ BOOL droidInit(void)
   return TRUE;
 }
 
-/* Do damage to a droid.
- * Returns TRUE if the droid is destroyed
- */
-#ifdef PSX
-BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass)
-{
-  UDWORD		penDamage, armourDamage;
-  BOOL		penetrated = FALSE;
-  UDWORD		armour = 0;
-  SDWORD		state;
-  SDWORD		level, cmdLevel;
-
-      "unitDamage: Invalid Unit pointer"));
-
-  DBP1(("unitDamage(%d): body %d armour %d damage: %d\n",
-    psDroid->id, psDroid->body, psDroid->armour[WC_KINETIC], damage));
-
-
-  //	if(selectedPlayer==0)
-  if (psDroid->player != selectedPlayer)
-  {
-    // Player inflicting damage on enemy.
-    damage = (UDWORD)modifyForDifficultyLevel((SDWORD)damage, TRUE);
-  } else
-  {
-    // Enemy inflicting damage on player.
-    damage = (UDWORD)modifyForDifficultyLevel((SDWORD)damage, FALSE);
-  }
-
-  // reset the attack level
-  if (secondaryGetState(psDroid, DSO_ATTACK_LEVEL, &state))
-  {
-    if (state == DSS_ALEV_ATTACKED)
-    {
-      secondarySetState(psDroid, DSO_ATTACK_LEVEL, DSS_ALEV_ALWAYS);
-    }
-  }
-
-  switch (weaponClass)
-  {
-  case WC_KINETIC:
-    //case WC_EXPLOSIVE:
-    if (damage > psDroid->armour[WC_KINETIC])
-    {
-      penetrated = TRUE;
-    }
-    armour = psDroid->armour[WC_KINETIC];
-    break;
-  case WC_HEAT:
-    //case WC_MISC:
-    if (damage > psDroid->armour[WC_HEAT])
-    {
-      penetrated = TRUE;
-    }
-    armour = psDroid->armour[WC_HEAT];
-    break;
-  }
-
-  clustObjectAttacked((BASE_OBJECT*)psDroid);
-
-  //	if (damage > psDroid->armour[WC_KINETIC])
-  if (penetrated)
-  {
-    /* Damage has penetrated - reduce armour and body points */
-    //penDamage = damage - psDroid->armour;
-    penDamage = damage - armour;
-
-    level = getDroidLevel(psDroid);
-    cmdLevel = cmdGetCommanderLevel(psDroid);
-    if (level > cmdLevel)
-    {
-      //penDamage = (penDamage * (100 - 5 * level)) / 100;
-      penDamage = (penDamage * (100 - 6 * level)) / 100;
-    } else
-    {
-      //penDamage = (penDamage * (100 - 5 * cmdLevel)) / 100;
-      penDamage = (penDamage * (100 - 6 * cmdLevel)) / 100;
-    }
-
-    DBP1(("        penetrated: %d\n", penDamage));
-    if (penDamage >= psDroid->body)
-    {
-      //hack to prevent Transporter's being blown up
-      if (psDroid->droidType == DROID_TRANSPORTER)
-      {
-        psDroid->body = 1;
-        return FALSE;
-      }
-      /* Droid destroyed */
-      DBP1(("        DESTROYED\n"));
-      if (psDroid->player == selectedPlayer)
-      {
-        CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes, STR_GAM_UNITLOST)));
-        scoreUpdateVar(WD_UNITS_LOST);
-      } else
-      {
-        scoreUpdateVar(WD_UNITS_KILLED);
-      }
-      if (psDroid->droidType == DROID_PERSON AND weaponClass == WC_HEAT)
-      {
-        droidBurn(psDroid);
-      } else
-      {
-        destroyDroid(psDroid);
-      }
-      return TRUE;
-    } else
-    {
-      psDroid->body -= penDamage;
-    }
-
-    /* Do damage to armour */
-//		armourDamage = (damage / PEN_ARMOUR_DAMAGE_FACTOR) + 1;
-
-//		DBP1(("penetrated: %d, armour: %d\n", penDamage, armourDamage));
-  } else
-  {
-    /* Damage didn't penetrate - only reduce armour */
-    armourDamage = (damage / ARMOUR_DAMAGE_FACTOR) + 1;
-
-    /* Do one point of damage to body */
-    DBP1(("        not penetrated - 1 point damage\n"));
-    if (psDroid->droidType == DROID_PERSON AND weaponClass == WC_HEAT)
-    {
-      droidBurn(psDroid);
-    }
-    if (psDroid->body == 1)
-    {
-      //hack to prevent Transporter's being blown up
-      if (psDroid->droidType == DROID_TRANSPORTER)
-      {
-        return FALSE;
-      }
-
-      if (psDroid->player == selectedPlayer)
-      {
-        CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes, STR_GAM_UNITLOST)));
-        scoreUpdateVar(WD_UNITS_LOST);
-      } else
-      {
-        scoreUpdateVar(WD_UNITS_KILLED);
-      }
-      destroyDroid(psDroid);
-      DBP1(("        DESTROYED\n"));
-      return TRUE;
-    } else
-    {
-      psDroid->body -= 1;
-    }
-
-    //		DBP1(("armour: %d\n", armourDamage));
-  }
-
-  /* Actually reduce the droids armour */
-/*	if (armourDamage >= psDroid->armour)
-  {
-    psDroid->armour = 0;
-  }
-  else
-  {
-    psDroid->armour -= armourDamage;
-  }*/
-
-  DBP1(("        body left: %d armour left: %d\n",
-    psDroid->body, psDroid->armour));
-
-  /* now check for auto return on droid's secondary orders */
-  secondaryCheckDamageLevel(psDroid);
-  /* now check for scripted run-away based on health */
-  orderHealthCheck(psDroid);
-
-  return FALSE;
-
-}
-#else
 #define UNIT_LOST_DELAY	(5*GAME_TICKS_PER_SEC)
 
 BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass)
@@ -303,7 +117,7 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   BOOL penetrated = FALSE;
   UDWORD armour = 0;
   SECONDARY_STATE state;
-  SDWORD level, cmdLevel;
+  SDWORD cmdLevel;
 
   
   DBP1(("unitDamage(%d): body %d armour %d damage: %d\n", psDroid->id, psDroid->body, psDroid->armour[WC_KINETIC], damage));
@@ -365,6 +179,7 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   //	if (damage > psDroid->armour[WC_KINETIC])
   if (penetrated)
   {
+    SDWORD level;
     /* Damage has penetrated - reduce armour and body points */
     //penDamage = damage - psDroid->armour;
     penDamage = damage - armour;
@@ -396,7 +211,6 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
         CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes, STR_GAM_UNITLOST)));
         scoreUpdateVar(WD_UNITS_LOST);
         audio_QueueTrackMinDelayPos(ID_SOUND_UNIT_DESTROYED, UNIT_LOST_DELAY, psDroid->x, psDroid->y, psDroid->z);
-        //				"INTEL REPORT : Unit Lost!"));
       }
       else
         scoreUpdateVar(WD_UNITS_KILLED);
@@ -407,17 +221,9 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
       return TRUE;
     }
     psDroid->body -= penDamage;
-
-    /* Do damage to armour */
-    //		armourDamage = (damage / PEN_ARMOUR_DAMAGE_FACTOR) + 1;
-
-    //		DBP1(("penetrated: %d, armour: %d\n", penDamage, armourDamage));
   }
   else
   {
-    /* Damage didn't penetrate - only reduce armour */
-    armourDamage = (damage / ARMOUR_DAMAGE_FACTOR) + 1;
-
     /* Do one point of damage to body */
     DBP1(("        not penetrated - 1 point damage\n"));
     if (psDroid->droidType == DROID_PERSON AND weaponClass == WC_HEAT)
@@ -445,19 +251,7 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
       return TRUE;
     }
     psDroid->body -= 1;
-
-    //		DBP1(("armour: %d\n", armourDamage));
   }
-
-  /* Actually reduce the droids armour */
-  /*	if (armourDamage >= psDroid->armour)
-    {
-      psDroid->armour = 0;
-    }
-    else
-    {
-      psDroid->armour -= armourDamage;
-    }*/
 
   DBP1(("        body left: %d armour left: %d\n", psDroid->body, psDroid->armour));
 
@@ -477,8 +271,6 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   return FALSE;
 }
 
-#endif
-
 void droidDeleteName(DROID* psDroid)
 {
   UNUSEDPARAMETER(psDroid);
@@ -489,14 +281,14 @@ void droidDeleteName(DROID* psDroid)
  */
 void droidRelease(DROID* psDroid)
 {
-  DROID* psCurr,* psNext;
+  DROID* psNext;
 
   droidDeleteName(psDroid);
 
   if (psDroid->droidType == DROID_TRANSPORTER)
     if (psDroid->psGroup)
       //free all droids associated with this Transporter
-      for (psCurr = psDroid->psGroup->psList; psCurr != nullptr AND psCurr != psDroid; psCurr = psNext)
+      for (DROID* psCurr = psDroid->psGroup->psList; psCurr != nullptr AND psCurr != psDroid; psCurr = psNext)
       {
         psNext = psCurr->psGrpNext;
         droidRelease(psCurr);
@@ -522,17 +314,15 @@ void droidRelease(DROID* psDroid)
 // recycle a droid (retain it's experience and some of it's cost)
 void recycleDroid(DROID* psDroid)
 {
-  UDWORD numKills, minKills;
-  SDWORD i, cost, storeIndex;
   iVector position;
 
   // store the droids kills
-  numKills = psDroid->numKills;
+  UDWORD numKills = psDroid->numKills;
   if (numKills > UWORD_MAX)
     numKills = UWORD_MAX;
-  minKills = UWORD_MAX;
-  storeIndex = 0;
-  for (i = 0; i < MAX_RECYCLED_DROIDS; i++)
+  UDWORD minKills = UWORD_MAX;
+  SDWORD storeIndex = 0;
+  for (SDWORD i = 0; i < MAX_RECYCLED_DROIDS; i++)
     if (aDroidExperience[psDroid->player][i] < static_cast<UWORD>(minKills))
     {
       storeIndex = i;
@@ -541,7 +331,7 @@ void recycleDroid(DROID* psDroid)
   aDroidExperience[psDroid->player][storeIndex] = static_cast<UWORD>(numKills);
 
   // return part of the cost of the droid
-  cost = calcDroidPower(psDroid);
+  SDWORD cost = calcDroidPower(psDroid);
   cost = (cost / 2) * psDroid->body / psDroid->originalBody;
   addPower(psDroid->player, static_cast<UDWORD>(cost));
 
@@ -563,10 +353,9 @@ void recycleDroid(DROID* psDroid)
 
 void removeDroidBase(DROID* psDel)
 {
-  DROID* psCurr,* psNext;
+  DROID* psNext;
   BOOL bRet;
   DROID_GROUP* psGroup;
-  STRUCTURE* psStruct;
 
 #ifdef PSX
   intDestroyDroid(psDel);		// Tell the interface it's gone
@@ -614,7 +403,7 @@ void removeDroidBase(DROID* psDel)
   if (psDel->droidType == DROID_TRANSPORTER)
     if (psDel->psGroup)
       //free all droids associated with this Transporter
-      for (psCurr = psDel->psGroup->psList; psCurr != nullptr AND psCurr != psDel; psCurr = psNext)
+      for (DROID* psCurr = psDel->psGroup->psList; psCurr != nullptr AND psCurr != psDel; psCurr = psNext)
       {
         psNext = psCurr->psGrpNext;
 
@@ -653,7 +442,7 @@ void removeDroidBase(DROID* psDel)
 
   /* Put Deliv. Pts back into world when a command droid dies */
   if (psDel->droidType == DROID_COMMAND)
-    for (psStruct = apsStructLists[psDel->player]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct = apsStructLists[psDel->player]; psStruct; psStruct = psStruct->psNext)
       /* Replace the delivery points for the factories assigned to this command droid */
       //			if ( psStruct->pStructureType->type == REF_FACTORY )	/* Is it a factory? */
       //			{
@@ -782,15 +571,12 @@ void destroyDroid(DROID* psDel)
 {
   if (psDel->lastHitWeapon == WSC_LAS_SAT)		// darken tile if lassat.
   {
-    UDWORD width, breadth;
-    MAPTILE* psTile;
-
     mapX = (psDel->x) >> TILE_SHIFT;
     mapY = (psDel->y) >> TILE_SHIFT;
-    for (width = mapX - 1; width <= mapX + 1; width++)
-      for (breadth = mapY - 1; breadth <= mapY + 1; breadth++)
+    for (UDWORD width = mapX - 1; width <= mapX + 1; width++)
+      for (UDWORD breadth = mapY - 1; breadth <= mapY + 1; breadth++)
       {
-        psTile = mapTile(width, breadth);
+        MAPTILE* psTile = mapTile(width, breadth);
         if (TEST_TILE_VISIBLE(selectedPlayer, psTile))
         {
           psTile->illumination /= 2;
@@ -868,9 +654,7 @@ BOOL droidRemove(DROID* psDroid, DROID* pList[MAX_PLAYERS])
 
 void droidFlameFallCallback(ANIM_OBJECT* psObj)
 {
-  DROID* psDroid;
-
-    psDroid = static_cast<DROID*>(psObj->psParent);
+  DROID* psDroid = static_cast<DROID*>(psObj->psParent);
   
   psDroid->psCurAnim = nullptr;
 
@@ -879,9 +663,7 @@ void droidFlameFallCallback(ANIM_OBJECT* psObj)
 
 void droidBurntCallback(ANIM_OBJECT* psObj)
 {
-  DROID* psDroid;
-
-    psDroid = static_cast<DROID*>(psObj->psParent);
+  DROID* psDroid = static_cast<DROID*>(psObj->psParent);
   
   /* add falling anim */
   psDroid->psCurAnim = animObj_Add(psDroid, ID_ANIM_DROIDFLAMEFALL, 0, 1);
@@ -896,9 +678,6 @@ void droidBurntCallback(ANIM_OBJECT* psObj)
 
 void droidBurn(DROID* psDroid)
 {
-  BOOL bRet;
-
-  
   if (psDroid->droidType != DROID_PERSON)
   {
     DBERROR(("unitBurn: can't burn anything except babarians currently!\n"));
@@ -911,7 +690,7 @@ void droidBurn(DROID* psDroid)
     /* return if already burning */
     if (psDroid->psCurAnim->psAnim->uwID == ID_ANIM_DROIDBURN)
       return;
-    bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
+    BOOL bRet = animObj_Remove(&psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID);
     ASSERT_TEXT(bRet == TRUE, "unitBurn: animObj_Remove failed");
     psDroid->psCurAnim = nullptr;
   }
@@ -942,8 +721,6 @@ void droidBurn(DROID* psDroid)
 /* Add a new object to the naybor list */
 static void addNaybor(BASE_OBJECT* psObj, UDWORD distSqr)
 {
-  UDWORD pos;
-
   if (numNaybors >= MAX_NAYBORS)
     //		DBPRINTF(("Naybor list maxed out for id %d\n", psObj->id));
     return;
@@ -964,7 +741,7 @@ static void addNaybor(BASE_OBJECT* psObj, UDWORD distSqr)
   else
   {
     // Move all the objects further away up the list
-    pos = numNaybors;
+    UDWORD pos = numNaybors;
     while (pos > 0 && asDroidNaybors[pos - 1].distSqr > distSqr)
     {
       memcpy(asDroidNaybors + pos, asDroidNaybors + (pos - 1), sizeof(NAYBOR_INFO));
@@ -1023,7 +800,6 @@ void droidGetNaybors(DROID* psDroid)
   SDWORD xdiff, ydiff;
   //	UDWORD		player;
   UDWORD dx, dy, distSqr;
-  BASE_OBJECT* psObj;
 
   // Ensure only called max of once per droid per game cycle.
   if (CurrentNaybors == psDroid && nayborTime == gameTime)
@@ -1070,7 +846,7 @@ void droidGetNaybors(DROID* psDroid)
     }*/
 
   gridStartIterate(static_cast<SDWORD>(dx), static_cast<SDWORD>(dy));
-  for (psObj = gridIterate(); psObj != nullptr; psObj = gridIterate())
+  for (BASE_OBJECT* psObj = gridIterate(); psObj != nullptr; psObj = gridIterate())
     if (psObj != (BASE_OBJECT*)psDroid)
     {
       IN_NAYBOR_RANGE(psObj);
@@ -1086,10 +862,9 @@ void droidGetNaybors(DROID* psDroid)
 /* Display the neigbours of a droid */
 void displayNaybors(void)
 {
-  UDWORD y;
   const STRING* pType = nullptr;
 
-  y = 100;
+  UDWORD y = 100;
   for (UDWORD count = 0; count < numNaybors; count++)
   {
     switch (asDroidNaybors[count].psObj->type)
@@ -1307,12 +1082,10 @@ void droidUpdate(DROID* psDroid)
 /* See if a droid is next to a structure */
 static BOOL droidNextToStruct(DROID* psDroid, BASE_OBJECT* psStruct)
 {
-  SDWORD minX, maxX, maxY, x, y;
-
-  minX = (psDroid->x >> TILE_SHIFT) - 1;
-  y = (psDroid->y >> TILE_SHIFT) - 1;
-  maxX = minX + 2;
-  maxY = y + 2;
+  SDWORD minX = (psDroid->x >> TILE_SHIFT) - 1;
+  SDWORD y = (psDroid->y >> TILE_SHIFT) - 1;
+  SDWORD maxX = minX + 2;
+  SDWORD maxY = y + 2;
   if (minX < 0)
     minX = 0;
   if (maxX >= static_cast<SDWORD>(mapWidth))
@@ -1322,7 +1095,7 @@ static BOOL droidNextToStruct(DROID* psDroid, BASE_OBJECT* psStruct)
   if (maxY >= static_cast<SDWORD>(mapHeight))
     maxY = static_cast<SDWORD>(mapHeight);
   for (; y <= maxY; y++)
-    for (x = minX; x <= maxX; x++)
+    for (SDWORD x = minX; x <= maxX; x++)
       //psor			if (mapTile(x,y)->psObject == psStruct)
       if (TILE_HAS_STRUCTURE(mapTile(static_cast<UWORD>(x), static_cast<UWORD>(y))) && getTileStructure(x, y) == (STRUCTURE*)psStruct)
 
@@ -1350,12 +1123,9 @@ BOOL droidStartFoundation(DROID* psDroid)
 #ifdef WIN32
 BOOL droidCheckBuildStillInProgress(AUDIO_SAMPLE* psSample)
 {
-  DROID* psDroid;
-
-  
   if (psSample->psObj == nullptr)
     return FALSE;
-  psDroid = static_cast<DROID*>(psSample->psObj);
+  DROID* psDroid = static_cast<DROID*>(psSample->psObj);
   
   if (!psDroid->died && psDroid->action == DACTION_BUILD)
     return TRUE;
@@ -1364,10 +1134,7 @@ BOOL droidCheckBuildStillInProgress(AUDIO_SAMPLE* psSample)
 
 static BOOL droidBuildStartAudioCallback(AUDIO_SAMPLE* psSample)
 {
-  DROID* psDroid;
-
-  
-  psDroid = static_cast<DROID*>(psSample->psObj);
+  DROID* psDroid = static_cast<DROID*>(psSample->psObj);
 
   if (psDroid != nullptr)
   {
@@ -1385,7 +1152,6 @@ BOOL droidStartBuild(DROID* psDroid)
 {
   STRUCTURE* psStruct;
   //FEATURE				*psCurr;
-  STRUCTURE_STATS* psStructStat;
   //MESSAGE				*psMessage;
 
   
@@ -1393,7 +1159,7 @@ BOOL droidStartBuild(DROID* psDroid)
   if ((psDroid->psTarget == nullptr) && (psDroid->order == DORDER_BUILD || psDroid->order == DORDER_LINEBUILD))
   {
     //need to check structLimits have not been exceeded
-    psStructStat = (STRUCTURE_STATS*)psDroid->psTarStats;
+    STRUCTURE_STATS* psStructStat = (STRUCTURE_STATS*)psDroid->psTarStats;
     if (asStructLimits[psDroid->player][psStructStat - asStructureStats].currentQuantity >= asStructLimits[psDroid->player][psStructStat -
       asStructureStats].limit)
     {
@@ -1496,7 +1262,6 @@ static void droidAddWeldSound(iVector iVecEffect)
 
 static void addConstructorEffect(STRUCTURE* psStruct)
 {
-  UDWORD widthRange, breadthRange;
   iVector temp;
 
   // We definitly still want this called on the PSX.
@@ -1505,8 +1270,8 @@ static void addConstructorEffect(STRUCTURE* psStruct)
   if ((ONEINTEN)AND(psStruct->visible[selectedPlayer]))
   {
     /* This needs fixing - it's an arse effect! */
-    widthRange = (psStruct->pStructureType->baseWidth * TILE_UNITS) / 4;
-    breadthRange = (psStruct->pStructureType->baseBreadth * TILE_UNITS) / 4;
+    UDWORD widthRange = (psStruct->pStructureType->baseWidth * TILE_UNITS) / 4;
+    UDWORD breadthRange = (psStruct->pStructureType->baseBreadth * TILE_UNITS) / 4;
     temp.x = psStruct->x + ((rand() % (2 * widthRange)) - widthRange);
     temp.y = map_TileHeight(psStruct->x >> TILE_SHIFT, psStruct->y >> TILE_SHIFT) + ((psStruct->sDisplay.imd->ymax) / 6);
     temp.z = psStruct->y + ((rand() % (2 * breadthRange)) - breadthRange);
@@ -1522,13 +1287,12 @@ BOOL droidUpdateBuild(DROID* psDroid)
 {
   //	UDWORD		widthRange,breadthRange;
   //	iVector		temp;
-  UDWORD pointsToAdd, constructPoints;//, powerPercent, buildPercent;
-  STRUCTURE* psStruct;
+  //, powerPercent, buildPercent;
   //UDWORD		mapX, mapY, i, j;
   //UBYTE		prevScale, currScale, current = 0, prev = 0;
 
   ASSERT_TEXT(psDroid->action == DACTION_BUILD, "unitUpdateBuild: unit is not building");
-  psStruct = (STRUCTURE*)psDroid->psTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateBuild: target is not a structure");
   ASSERT_TEXT(psDroid->asBits[COMP_CONSTRUCT].nStat < numConstructStats, "unitUpdateBuild: Invalid construct pointer for unit");
 
@@ -1580,9 +1344,9 @@ BOOL droidUpdateBuild(DROID* psDroid)
 
   //constructPoints = (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
   //	constructPoints;
-  constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
+  UDWORD constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
-  pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
+  UDWORD pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   //these two lines needs to be removed if illumination is put pack in
   psStruct->currentBuildPts = static_cast<SWORD>(psStruct->currentBuildPts + pointsToAdd - psDroid->actionPoints);
@@ -1890,10 +1654,8 @@ BOOL droidUpdateFoundation(DROID* psDroid)
 
 BOOL droidStartDemolishing(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-
   ASSERT_TEXT(psDroid->order == DORDER_DEMOLISH, "unitStartDemolishing: unit is not demolishing");
-  psStruct = (STRUCTURE*)psDroid->psTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitStartDemolishing: target is not a structure");
 
   psDroid->actionStarted = gameTime;
@@ -1916,18 +1678,15 @@ BOOL droidStartDemolishing(DROID* psDroid)
 
 BOOL droidUpdateDemolishing(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-  UDWORD pointsToAdd, constructPoints;
-
   ASSERT_TEXT(psDroid->action == DACTION_DEMOLISH, "unitUpdateDemolishing: unit is not demolishing");
-  psStruct = (STRUCTURE*)psDroid->psTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateDemolishing: target is not a structure");
 
   //constructPoints = (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
   //	constructPoints;
-  constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
+  UDWORD constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
-  pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
+  UDWORD pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   psStruct->currentBuildPts = static_cast<SWORD>(psStruct->currentBuildPts - pointsToAdd - psDroid->actionPoints);
 
@@ -2019,10 +1778,8 @@ addPower(psStruct->player, structPowerToBuild(psStruct) / 2);
 /* Set up a droid to clear a wrecked building feature - returns true if successful */
 BOOL droidStartClearing(DROID* psDroid)
 {
-  FEATURE* psFeature;
-
   ASSERT_TEXT(psDroid->order == DORDER_CLEARWRECK, "unitStartClearing: unit is not clearing wreckage");
-  psFeature = (FEATURE*)psDroid->psTarget;
+  FEATURE* psFeature = (FEATURE*)psDroid->psTarget;
   ASSERT_TEXT(psFeature->type == OBJ_FEATURE, "unitStartClearing: target is not a feature");
   ASSERT_TEXT(psFeature->psStats->subType == FEAT_BUILD_WRECK, "unitStartClearing: feature is not a wrecked building");
 
@@ -2036,19 +1793,16 @@ BOOL droidStartClearing(DROID* psDroid)
    returns TRUE while continues */
 BOOL droidUpdateClearing(DROID* psDroid)
 {
-  FEATURE* psFeature;
-  UDWORD pointsToAdd, constructPoints;
-
   ASSERT_TEXT(psDroid->action == DACTION_CLEARWRECK, "unitUpdateClearing: unit is not clearing wreckage");
-  psFeature = (FEATURE*)psDroid->psTarget;
+  FEATURE* psFeature = (FEATURE*)psDroid->psTarget;
   ASSERT_TEXT(psFeature->type == OBJ_FEATURE, "unitStartClearing: target is not a feature");
   ASSERT_TEXT(psFeature->psStats->subType == FEAT_BUILD_WRECK, "unitStartClearing: feature is not a wrecked building");
 
   if (psFeature->body > 0)
   {
-    constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
+    UDWORD constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
-    pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
+    UDWORD pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
     psFeature->body -= (pointsToAdd - psDroid->actionPoints);
 
@@ -2073,12 +1827,10 @@ BOOL droidUpdateClearing(DROID* psDroid)
 
 BOOL droidStartRepair(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-
   //ASSERT_TEXT(psDroid->order == DORDER_REPAIR,
   //	"droidStartRepair: droid does not have repair order"));
   //psStruct = (STRUCTURE *)psDroid->psTarget;
-  psStruct = (STRUCTURE*)psDroid->psActionTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psActionTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitStartRepair: target is not a structure");
 
   psDroid->actionStarted = gameTime;
@@ -2090,11 +1842,9 @@ BOOL droidStartRepair(DROID* psDroid)
 /*Start a Repair Droid working on a damaged droid*/
 BOOL droidStartDroidRepair(DROID* psDroid)
 {
-  DROID* psDroidToRepair;
-
   //	ASSERT_TEXT(psDroid->order == DORDER_DROIDREPAIR,
   //		"droidStartDroidRepair: droid does not have droid repair order"));
-  psDroidToRepair = (DROID*)psDroid->psActionTarget;
+  DROID* psDroidToRepair = (DROID*)psDroid->psActionTarget;
   ASSERT_TEXT(psDroidToRepair->type == OBJ_DROID, "unitStartUnitRepair: target is not a unit");
 
   psDroid->actionStarted = gameTime;
@@ -2121,10 +1871,8 @@ void droidSelfRepair(DROID* psDroid)
 /*Start a EW weapon droid working on a low resistance structure*/
 BOOL droidStartRestore(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-
   ASSERT_TEXT(psDroid->order == DORDER_RESTORE, "unitStartRestore: unit is not restoring");
-  psStruct = (STRUCTURE*)psDroid->psTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitStartRestore: target is not a structure");
 
   psDroid->actionStarted = gameTime;
@@ -2136,26 +1884,22 @@ BOOL droidStartRestore(DROID* psDroid)
 /*continue restoring a structure*/
 BOOL droidUpdateRestore(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-  UDWORD pointsToAdd, restorePoints;
-  WEAPON_STATS* psStats;
-
   ASSERT_TEXT(psDroid->action == DACTION_RESTORE, "unitUpdateRestore: unit is not restoring");
-  psStruct = (STRUCTURE*)psDroid->psTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateRestore: target is not a structure");
   ASSERT_TEXT(psStruct->pStructureType->resistance != 0, "unitUpdateRestore: invalid structure for EW");
 
   //ASSERT_TEXT(psDroid->numWeaps != 0, 
   ASSERT_TEXT(psDroid->asWeaps[0].nStat > 0, "unitUpdateRestore: droid doean't have any weapons");
 
-  psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
+  WEAPON_STATS* psStats = asWeaponStats + psDroid->asWeaps[0].nStat;
 
   ASSERT_TEXT(psStats->weaponSubClass == WSC_ELECTRONIC, "unitUpdateRestore: unit's weapon is not EW");
 
   //restorePoints = calcDamage(psStats->damage, psStats->weaponEffect,(BASE_OBJECT *)psStruct);
-  restorePoints = calcDamage(weaponDamage(psStats, psDroid->player), psStats->weaponEffect, (BASE_OBJECT*)psStruct);
+  UDWORD restorePoints = calcDamage(weaponDamage(psStats, psDroid->player), psStats->weaponEffect, (BASE_OBJECT*)psStruct);
 
-  pointsToAdd = restorePoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
+  UDWORD pointsToAdd = restorePoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   psStruct->resistance = static_cast<SWORD>(psStruct->resistance + (pointsToAdd - psDroid->actionPoints));
 
@@ -2175,9 +1919,7 @@ BOOL droidUpdateRestore(DROID* psDroid)
 /* Code to have the droid's weapon assembly rock back upon firing */
 void droidUpdateRecoil(DROID* psDroid)
 {
-  UDWORD percent;
   UDWORD recoil;
-  FRACT fraction;
 
   /* Check it's actually got a weapon */
   //if(psDroid->numWeaps == 0)
@@ -2193,7 +1935,7 @@ void droidUpdateRecoil(DROID* psDroid)
   }
 
   /* Where should the assembly be? */
-  percent = PERCENT((gameTime - psDroid->asWeaps[0].lastFired), DEFAULT_RECOIL_TIME);
+  UDWORD percent = PERCENT((gameTime - psDroid->asWeaps[0].lastFired), DEFAULT_RECOIL_TIME);
 
   /* Outward journey */
   if (percent >= 50)
@@ -2202,7 +1944,7 @@ void droidUpdateRecoil(DROID* psDroid)
   else
     recoil = percent / 5;
 
-  fraction = MAKEFRACT(asWeaponStats[psDroid->asWeaps[0].nStat].recoilValue) / (MAKEFRACT(100));
+  FRACT fraction = MAKEFRACT(asWeaponStats[psDroid->asWeaps[0].nStat].recoilValue) / (MAKEFRACT(100));
 
   recoil = MAKEINT(MAKEFRACT(recoil) * fraction);
 
@@ -2212,19 +1954,16 @@ void droidUpdateRecoil(DROID* psDroid)
 
 BOOL droidUpdateRepair(DROID* psDroid)
 {
-  STRUCTURE* psStruct;
-  UDWORD iPointsToAdd, iRepairPoints;
-
   ASSERT_TEXT(psDroid->action == DACTION_REPAIR, "unitUpdateRepair: unit does not have repair order");
   //psStruct = (STRUCTURE *)psDroid->psTarget;
-  psStruct = (STRUCTURE*)psDroid->psActionTarget;
+  STRUCTURE* psStruct = (STRUCTURE*)psDroid->psActionTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateRepair: target is not a structure");
 
   //iRepairPoints = asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
   //	constructPoints;
-  iRepairPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
+  UDWORD iRepairPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
-  iPointsToAdd = iRepairPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
+  UDWORD iPointsToAdd = iRepairPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   /* add points to structure */
   psStruct->body = static_cast<UWORD>(psStruct->body + (iPointsToAdd - psDroid->actionPoints));
@@ -2244,14 +1983,13 @@ BOOL droidUpdateRepair(DROID* psDroid)
 /*Updates a Repair Droid working on a damaged droid*/
 BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
 {
-  DROID* psDroidToRepair;
-  UDWORD iPointsToAdd, iRepairPoints, powerCost;
+  UDWORD iPointsToAdd, powerCost;
   iVector iVecEffect;
 
   ASSERT_TEXT(psRepairDroid->action == DACTION_DROIDREPAIR, "unitUpdateUnitRepair: unit does not have unit repair order");
   ASSERT_TEXT(psRepairDroid->asBits[COMP_REPAIRUNIT].nStat != 0, "unitUpdateUnitRepair: unit does not have a repair turret");
 
-  psDroidToRepair = (DROID*)psRepairDroid->psActionTarget;
+  DROID* psDroidToRepair = (DROID*)psRepairDroid->psActionTarget;
   ASSERT_TEXT(psDroidToRepair->type == OBJ_DROID, "unitUpdateUnitRepair: target is not a unit");
 
   //nah - once more unto the breach my friend...or something like that...
@@ -2296,7 +2034,7 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
 
   //iRepairPoints = asRepairStats[psRepairDroid->asBits[COMP_REPAIRUNIT].
   //	nStat].repairPoints;
-  iRepairPoints = repairPoints(asRepairStats + psRepairDroid->asBits[COMP_REPAIRUNIT].nStat, psRepairDroid->player);
+  UDWORD iRepairPoints = repairPoints(asRepairStats + psRepairDroid->asBits[COMP_REPAIRUNIT].nStat, psRepairDroid->player);
 
   //if self repair then add repair points depending on the time delay for the stat
   if (psRepairDroid == psDroidToRepair)
@@ -2854,11 +2592,8 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
 /*initialise the template build and power points */
 void initTemplatePoints(void)
 {
-  UDWORD player;
-  DROID_TEMPLATE* pDroidDesign;
-
-  for (player = 0; player < MAX_PLAYERS; player++)
-    for (pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
+    for (DROID_TEMPLATE* pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
     {
       //calculate the total build points
       pDroidDesign->buildPoints = calcTemplateBuild(pDroidDesign);
@@ -2964,7 +2699,7 @@ DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate)
 BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 {
   SBYTE* pStartWeaponData;
-  UDWORD NumWeapons = 0, i, player;
+  UDWORD NumWeapons = 0, player;
   STRING WeaponName[MAX_NAME_SIZE], TemplateName[MAX_NAME_SIZE];
   DROID_TEMPLATE* pTemplate;
   WEAPON_STATS* pWeapons = asWeaponStats;
@@ -2984,7 +2719,7 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 
   NumWeapons = numCR((UBYTE*)pWeaponData, bufferSize);
 
-  for (i = 0; i < NumWeapons; i++)
+  for (UDWORD i = 0; i < NumWeapons; i++)
   {
     recFound = FALSE;
     //read the data into the storage - the data is delimeted using comma's
@@ -3226,12 +2961,11 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 //free the storage for the droid templates
 BOOL droidTemplateShutDown()
 {
-  DROID_TEMPLATE* pTemplate,* pNext;
-  UDWORD player;
+  DROID_TEMPLATE* pNext;
 
-  for (player = 0; player < MAX_PLAYERS; player++)
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    for (pTemplate = apsDroidTemplates[player]; pTemplate != nullptr; pTemplate = pNext)
+    for (DROID_TEMPLATE* pTemplate = apsDroidTemplates[player]; pTemplate != nullptr; pTemplate = pNext)
     {
       pNext = pTemplate->psNext;
       HEAP_FREE(psTemplateHeap, pTemplate);
@@ -3244,21 +2978,21 @@ BOOL droidTemplateShutDown()
 /* Calculate the weight of a droid from it's template */
 UDWORD calcDroidWeight(DROID_TEMPLATE* psTemplate)
 {
-  UDWORD weight, i;
-
   /* Get the basic component weight */
-  weight = (asBodyStats + psTemplate->asParts[COMP_BODY])->weight + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->weight +
-      //(asPowerStats + psTemplate->asParts[COMP_POWERPLANT])->weight + 
-      //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->weight + 
-      (asSensorStats + psTemplate->asParts[COMP_SENSOR])->weight + (asECMStats + psTemplate->asParts[COMP_ECM])->weight +
-      //(asArmourStats + psTemplate->asParts[COMP_ARMOUR])->weight + 
-      (asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->weight + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->weight;
+  UDWORD weight = (asBodyStats + psTemplate->asParts[COMP_BODY])->weight + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->weight
+    +
+    //(asPowerStats + psTemplate->asParts[COMP_POWERPLANT])->weight + 
+    //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->weight + 
+    (asSensorStats + psTemplate->asParts[COMP_SENSOR])->weight + (asECMStats + psTemplate->asParts[COMP_ECM])->weight +
+    //(asArmourStats + psTemplate->asParts[COMP_ARMOUR])->weight + 
+    (asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->weight + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->
+    weight;
 
   /* propulsion weight is a percentage of the body weight */
   weight += (((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->weight * (asBodyStats + psTemplate->asParts[COMP_BODY])->weight) / 100);
 
   /* Add the weapon weight */
-  for (i = 0; i < psTemplate->numWeaps; i++)
+  for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
     weight += (asWeaponStats + psTemplate->asWeaps[i])->weight;
 
   return weight;
@@ -3267,21 +3001,19 @@ UDWORD calcDroidWeight(DROID_TEMPLATE* psTemplate)
 /* Calculate the body points of a droid from it's template */
 UDWORD calcTemplateBody(DROID_TEMPLATE* psTemplate, UBYTE player)
 {
-  UDWORD body, i;
-
   if (psTemplate == nullptr)
     return 0;
   /* Get the basic component body points */
-  body = (asBodyStats + psTemplate->asParts[COMP_BODY])->body + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->body +
-      //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->body + 
-      (asSensorStats + psTemplate->asParts[COMP_SENSOR])->body + (asECMStats + psTemplate->asParts[COMP_ECM])->body + (asRepairStats + psTemplate->
-        asParts[COMP_REPAIRUNIT])->body + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->body;
+  UDWORD body = (asBodyStats + psTemplate->asParts[COMP_BODY])->body + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->body +
+    //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->body + 
+    (asSensorStats + psTemplate->asParts[COMP_SENSOR])->body + (asECMStats + psTemplate->asParts[COMP_ECM])->body + (asRepairStats +
+      psTemplate->asParts[COMP_REPAIRUNIT])->body + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->body;
 
   /* propulsion body points are a percentage of the bodys' body points */
   body += (((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->body * (asBodyStats + psTemplate->asParts[COMP_BODY])->body) / 100);
 
   /* Add the weapon body points */
-  for (i = 0; i < psTemplate->numWeaps; i++)
+  for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
     body += (asWeaponStats + psTemplate->asWeaps[i])->body;
 
   //add on any upgrade value that may need to be applied
@@ -3292,14 +3024,15 @@ UDWORD calcTemplateBody(DROID_TEMPLATE* psTemplate, UBYTE player)
 /* Calculate the base body points of a droid without upgrades*/
 UDWORD calcDroidBaseBody(DROID* psDroid)
 {
-  UDWORD body; //, i;
+  //, i;
 
   if (psDroid == nullptr)
     return 0;
   /* Get the basic component body points */
-  body = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->body + (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->body + (asSensorStats + psDroid
-    ->asBits[COMP_SENSOR].nStat)->body + (asECMStats + psDroid->asBits[COMP_ECM].nStat)->body + (asRepairStats + psDroid->asBits[COMP_REPAIRUNIT].
-    nStat)->body + (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->body;
+  UDWORD body = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->body + (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->body +
+    (asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->body + (asECMStats + psDroid->asBits[COMP_ECM].nStat)->body + (
+      asRepairStats + psDroid->asBits[COMP_REPAIRUNIT].nStat)->body + (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
+    body;
 
   /* propulsion body points are a percentage of the bodys' body points */
   body += (((asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat)->body * (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->body) / 100);
@@ -3353,12 +3086,11 @@ UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, UBYTE playe
 /* Calculate the speed of a droid over a terrain */
 UDWORD calcDroidSpeed(UDWORD baseSpeed, UDWORD terrainType, UDWORD propIndex)
 {
-  UDWORD droidSpeed;
   //	return baseSpeed * getSpeedFactor(terrainType,
   //		(asPropulsionStats + propIndex)->propulsionType) / 100;
 
   //need to ensure doesn't go over the max speed possible for this propulsion
-  droidSpeed = baseSpeed * getSpeedFactor(terrainType, (asPropulsionStats + propIndex)->propulsionType) / 100;
+  UDWORD droidSpeed = baseSpeed * getSpeedFactor(terrainType, (asPropulsionStats + propIndex)->propulsionType) / 100;
   if (droidSpeed > (asPropulsionStats + propIndex)->maxSpeed)
     droidSpeed = (asPropulsionStats + propIndex)->maxSpeed;
 
@@ -3368,19 +3100,19 @@ UDWORD calcDroidSpeed(UDWORD baseSpeed, UDWORD terrainType, UDWORD propIndex)
 /* Calculate the points required to build the template - used to calculate time*/
 UDWORD calcTemplateBuild(DROID_TEMPLATE* psTemplate)
 {
-  UDWORD build, i;
-
-  build = (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPoints + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->buildPoints +
-      //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPoints + 
-      (asSensorStats + psTemplate->asParts[COMP_SENSOR])->buildPoints + (asECMStats + psTemplate->asParts[COMP_ECM])->buildPoints + (asRepairStats +
-        psTemplate->asParts[COMP_REPAIRUNIT])->buildPoints + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->buildPoints;
+  UDWORD build = (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPoints + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->
+    buildPoints +
+    //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPoints + 
+    (asSensorStats + psTemplate->asParts[COMP_SENSOR])->buildPoints + (asECMStats + psTemplate->asParts[COMP_ECM])->buildPoints + (
+      asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->buildPoints + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])
+    ->buildPoints;
 
   /* propulsion build points are a percentage of the bodys' build points */
   build += (((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPoints * (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPoints) /
     100);
 
   //add weapon power
-  for (i = 0; i < psTemplate->numWeaps; i++)
+  for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
   {
     ASSERT_TEXT(psTemplate->asWeaps[i] < numWeaponStats,
              //"Invalid Template weapon for %s", psTemplate->pName));
@@ -3430,20 +3162,20 @@ UDWORD calcTemplateBuild(DROID_TEMPLATE* psTemplate)
 /* Calculate the power points required to build/maintain a template */
 UDWORD calcTemplatePower(DROID_TEMPLATE* psTemplate)
 {
-  UDWORD power, i;
-
   //get the component power
-  power = (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPower + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->buildPower +
-      //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPower + 
-      (asSensorStats + psTemplate->asParts[COMP_SENSOR])->buildPower + (asECMStats + psTemplate->asParts[COMP_ECM])->buildPower + (asRepairStats +
-        psTemplate->asParts[COMP_REPAIRUNIT])->buildPower + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->buildPower;
+  UDWORD power = (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPower + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->
+    buildPower +
+    //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPower + 
+    (asSensorStats + psTemplate->asParts[COMP_SENSOR])->buildPower + (asECMStats + psTemplate->asParts[COMP_ECM])->buildPower + (
+      asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->buildPower + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->
+    buildPower;
 
   /* propulsion power points are a percentage of the bodys' power points */
   power += (((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPower * (asBodyStats + psTemplate->asParts[COMP_BODY])->buildPower) /
     100);
 
   //add weapon power
-  for (i = 0; i < psTemplate->numWeaps; i++)
+  for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
     power += (asWeaponStats + psTemplate->asWeaps[i])->buildPower;
 
   //add program power
@@ -3458,13 +3190,15 @@ UDWORD calcTemplatePower(DROID_TEMPLATE* psTemplate)
 /* Calculate the power points required to build/maintain a droid */
 UDWORD calcDroidPower(DROID* psDroid)
 {
-  UDWORD power;//, i;
+  //, i;
 
   //get the component power
-  power = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->buildPower + (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->buildPower +
-      //(asPropulsionStats + psDroid->asBits[COMP_PROPULSION])->buildPower + 
-      (asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->buildPower + (asECMStats + psDroid->asBits[COMP_ECM].nStat)->buildPower + (asRepairStats +
-        psDroid->asBits[COMP_REPAIRUNIT].nStat)->buildPower + (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->buildPower;
+  UDWORD power = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->buildPower + (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->
+    buildPower +
+    //(asPropulsionStats + psDroid->asBits[COMP_PROPULSION])->buildPower + 
+    (asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->buildPower + (asECMStats + psDroid->asBits[COMP_ECM].nStat)->buildPower +
+    (asRepairStats + psDroid->asBits[COMP_REPAIRUNIT].nStat)->buildPower + (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].
+      nStat)->buildPower;
 
   /* propulsion power points are a percentage of the bodys' power points */
   power += (((asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat)->buildPower * (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->buildPower)
@@ -3496,7 +3230,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   UDWORD inc;
   //	UDWORD			mapX, mapY;
   UDWORD numKills;
-  SDWORD i, experienceLoc;
+  SDWORD experienceLoc;
   //	UDWORD			tileX,tileY;
   //	BOOL			gotPos;
   //	UDWORD			numIts;
@@ -3637,7 +3371,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   {
     numKills = 0;
     experienceLoc = 0;
-    for (i = 0; i < MAX_RECYCLED_DROIDS; i++)
+    for (SDWORD i = 0; i < MAX_RECYCLED_DROIDS; i++)
       if (aDroidExperience[player][i] > numKills)
       {
         numKills = aDroidExperience[player][i];
@@ -3847,8 +3581,6 @@ void initDroidMovement(DROID* psDroid)
 //
 void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
 {
-  UDWORD inc;
-
   psDroid->droidType = droidTemplateType(pTemplate);
 
   psDroid->direction = 0;
@@ -3870,7 +3602,7 @@ void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
   {
     //for (inc=0; inc < pTemplate->numWeaps; inc++)
     //can only have one weapon now
-    inc = 0;
+    UDWORD inc = 0;
     {
       psDroid->asWeaps[inc].lastFired = 0;
       psDroid->asWeaps[inc].nStat = pTemplate->asWeaps[inc];
@@ -3963,7 +3695,6 @@ at any one time. Pass back the number available.
 */
 UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD limit)
 {
-  DROID_TEMPLATE* psCurr;
   UDWORD count = 0;
   UDWORD iCapacity = ((FACTORY*)psFactory->pFunctionality)->capacity;
   //BOOL			bCyborg = FALSE, bVtol = FALSE;
@@ -3978,7 +3709,7 @@ UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD li
   }*/
 
   /* Add the templates to the list*/
-  for (psCurr = apsDroidTemplates[psFactory->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+  for (DROID_TEMPLATE* psCurr = apsDroidTemplates[psFactory->player]; psCurr != nullptr; psCurr = psCurr->psNext)
   {
     //must add Command Droid if currently in production
     if (!getProductionQuantity(psFactory, psCurr))
@@ -4236,13 +3967,11 @@ UDWORD fillTemplateList(DROID_TEMPLATE** ppList, STRUCTURE* psFactory, UDWORD li
 /* Make all the droids for a certain player a member of a specific group */
 void assignDroidsToGroup(UDWORD playerNumber, UDWORD groupNumber)
 {
-  DROID* psDroid;
   BOOL bAtLeastOne = FALSE;
-  FLAG_POSITION* psFlagPos;
 
   if (groupNumber < UBYTE_MAX)
     /* Run through all the droids */
-    for (psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Clear out the old ones */
       if (psDroid->group == groupNumber)
@@ -4260,7 +3989,7 @@ void assignDroidsToGroup(UDWORD playerNumber, UDWORD groupNumber)
   {
     setSelectedGroup(groupNumber);
     //clear the Deliv Point if one
-    for (psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
+    for (FLAG_POSITION* psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
       psFlagPos->selected = FALSE;
     groupConsoleInformOfCreation(groupNumber);
     secondarySetAverageGroupState(selectedPlayer, groupNumber);
@@ -4269,14 +3998,12 @@ void assignDroidsToGroup(UDWORD playerNumber, UDWORD groupNumber)
 
 BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
 {
-  DROID* psDroid,* psCentreDroid;
   BOOL Selected = FALSE;
-  FLAG_POSITION* psFlagPos;
 
   if (groupNumber < UBYTE_MAX)
   {
-    psCentreDroid = nullptr;
-    for (psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    DROID* psCentreDroid = nullptr;
+    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Wipe out the ones in the wrong group */
       if (psDroid->selected AND psDroid->group != groupNumber)
@@ -4295,7 +4022,7 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
     if (psCentreDroid)
     {
       //clear the Deliv Point if one
-      for (psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
+      for (FLAG_POSITION* psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
         psFlagPos->selected = FALSE;
 
       Selected = TRUE;
@@ -4340,12 +4067,10 @@ BOOL activateGroupAndMove(UDWORD playerNumber, UDWORD groupNumber)
 
 BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
 {
-  DROID* psDroid;
   BOOL Selected = FALSE;
-  FLAG_POSITION* psFlagPos;
 
   if (groupNumber < UBYTE_MAX)
-    for (psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
+    for (DROID* psDroid = apsDroidLists[playerNumber]; psDroid != nullptr; psDroid = psDroid->psNext)
     {
       /* Wipe out the ones in the wrong group */
       if (psDroid->selected AND psDroid->group != groupNumber)
@@ -4368,7 +4093,7 @@ BOOL activateGroup(UDWORD playerNumber, UDWORD groupNumber)
     //		}
     setSelectedGroup(groupNumber);
     //clear the Deliv Point if one
-    for (psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
+    for (FLAG_POSITION* psFlagPos = apsFlagPosLists[selectedPlayer]; psFlagPos; psFlagPos = psFlagPos->psNext)
       psFlagPos->selected = FALSE;
     groupConsoleInformOfSelection(groupNumber);
   }
@@ -4435,15 +4160,13 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
   //	UDWORD turretType;
   //	UDWORD bodyType;
   iVector barrel;
-  iIMDShape* psShape,* psWeapon,* psWeaponMount;
 
-  psShape = BODY_IMD(psDroid, psDroid->player);
-  psWeapon = WEAPON_IMD(psDroid, psDroid->player);
-  psWeaponMount = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
+  iIMDShape* psShape = BODY_IMD(psDroid, psDroid->player);
+  iIMDShape* psWeapon = WEAPON_IMD(psDroid, psDroid->player);
+  iIMDShape* psWeaponMount = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
 
   if (psShape AND psShape->nconnectors)
   {
-#ifdef WIN32
     // This code has not been translated to the PSX Yet !!!!                                     (sorry)
     pie_MatBegin();
 
@@ -4452,7 +4175,6 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
     pie_MatRotY(DEG(static_cast<SDWORD>(psDroid->direction)));
     pie_MatRotX(DEG(psDroid->pitch));
     pie_MatRotZ(DEG(-static_cast<SDWORD>(psDroid->roll)));
-    //		pie_TRANSLATE(100,0,0);			//	(left,-height,forward)
     pie_TRANSLATE(psShape->connectors->x, -psShape->connectors->z, -psShape->connectors->y);//note y and z flipped
 
     //matrix = the gun and turret mount on the body
@@ -4477,42 +4199,6 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
     muzzle->z = -muzzle->z;
 
     pie_MatEnd();
-
-#else
-
-    // THIS NEEDS FINISHING/MAKEING WORK....
-
-        // psx version of the code
-    psxiV_MatrixBegin();
-
-    psxiV_TRANSLATE(psDroid->x, psDroid->y, psDroid->z);
-
-    geomRotateMatrixYXZ(DEG(psDroid->roll), DEG(psDroid->pitch), DEG(-(SDWORD)psDroid->direction));
-    //		psxiV_MatrixRotateY(DEG(psDroid->pitch));
-    //		psxiV_MatrixRotateX(DEG(psDroid->roll));
-    //		psxiV_MatrixRotateZ(DEG(- (SDWORD) psDroid->direction));
-
-    scaleMatrix(DROID_SCALE);
-
-    psxiV_TRANSLATE(psShape->connectors->x, psShape->connectors->y,
-      psShape->connectors->z);
-
-    geomRotateMatrixYXZ(DEG(psDroid->turretPitch), DEG(-(SDWORD)psDroid->turretRotation), DEG(0));
-    //		psxiV_MatrixRotateY(DEG(-(SDWORD)psDroid->turretRotation));
-    //		psxiV_MatrixRotateX(DEG(psDroid->turretPitch));
-    //		psxiV_MatrixRotateZ(DEG(0));
-
-    psxIV_GetTranslate(&muzzle->x, &muzzle->y, &muzzle->z);
-
-    /*	// hmm
-       barrel.x = 0;
-       barrel.y = 0;
-       barrel.z = 0;
-       psxiV_ROTATE_TRANSLATE(barrel.x, barrel.y, barrel.z, muzzle->x, muzzle->y, muzzle->z);
-       psxiV_MatrixEnd();
-    */
-
-#endif
   }
 
   else
@@ -4524,34 +4210,11 @@ BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
   return TRUE;
 }
 
-#ifdef PSX
-void dumpDroids(void)
-{
-  DROID* psDroid;
-  UDWORD	clan;
-
-  /* Need to go through all the droid lists */
-  for (clan = 0; clan < MAX_PLAYERS; clan++)
-  {
-    for (psDroid = apsDroidLists[clan]; psDroid != NULL;
-      psDroid = psDroid->psNext)
-    {
-      DBPRINTF(("clan %d - droid [%p] height =%d\n", clan, psDroid, psDroid->z));
-      if (PTRVALID(psDroid, sizeof(DROID)) != TRUE) DBPRINTF((" ... non valid pointer\n"));
-
-    } // end for
-  } // end for clan
-} // end Fn
-#endif
-
 /* IF YOU USE THIS FUNCTION - NOTE THAT selectedPlayer's TEMPLATES ARE NOT USED!!!!
    gets a template from its name - relies on the name being unique (or it will
    return the first one it finds!! */
 DROID_TEMPLATE* getTemplateFromName(const STRING* pName)
 {
-  UDWORD player;
-  DROID_TEMPLATE* psCurr;
-
 #ifdef HASH_NAMES
   UDWORD			HashedName = HashString(pName);
 #endif
@@ -4570,23 +4233,14 @@ DROID_TEMPLATE* getTemplateFromName(const STRING* pName)
   getDroidResourceName((STRING*)pName);
 #endif
 
-  for (player = 0; player < MAX_PLAYERS; player++)
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     //OK so we want selectedPlayer's CYBORG templates since they cannot be edited
     //and we don't want to duplicate them for the sake of it! (ha!)
     //don't use selectedPlayer's templates if not multiplayer
     //this was written for use in the scripts and we don't want the scripts to use 
     //selectedPlayer's templates because we cannot guarentee they will exist!
-    /*#ifdef WIN32
-        if (!bMultiPlayer)
-#endif
-        {
-            if (player == selectedPlayer)
-            {
-                continue;
-            }
-        }
-*/
-    for (psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
+
+    for (DROID_TEMPLATE* psCurr = apsDroidTemplates[player]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
 #ifdef HASH_NAMES
       if (psCurr->NameHash == HashedName)
@@ -4613,9 +4267,7 @@ DROID_TEMPLATE* getTemplateFromName(const STRING* pName)
 /*getTemplatefFromSinglePlayerID gets template for unique ID  searching one players list */
 DROID_TEMPLATE* getTemplateFromSinglePlayerID(UDWORD multiPlayerID, UDWORD player)
 {
-  DROID_TEMPLATE* pDroidDesign;
-
-  for (pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
+  for (DROID_TEMPLATE* pDroidDesign = apsDroidTemplates[player]; pDroidDesign != nullptr; pDroidDesign = pDroidDesign->psNext)
     if (pDroidDesign->multiPlayerID == multiPlayerID)
       return pDroidDesign;
   return nullptr;
@@ -4624,12 +4276,9 @@ DROID_TEMPLATE* getTemplateFromSinglePlayerID(UDWORD multiPlayerID, UDWORD playe
 /*getTemplatefFromMultiPlayerID gets template for unique ID  searching all lists */
 DROID_TEMPLATE* getTemplateFromMultiPlayerID(UDWORD multiPlayerID)
 {
-  UDWORD player;
-  DROID_TEMPLATE* pDroidDesign;
-
-  for (player = 0; player < MAX_PLAYERS; player++)
+  for (UDWORD player = 0; player < MAX_PLAYERS; player++)
   {
-    pDroidDesign = getTemplateFromSinglePlayerID(multiPlayerID, player);
+    DROID_TEMPLATE* pDroidDesign = getTemplateFromSinglePlayerID(multiPlayerID, player);
     if (pDroidDesign != nullptr)
       return pDroidDesign;
   }
@@ -4816,20 +4465,20 @@ UDWORD getBound(UDWORD level)
 /* Calculate the system points used by a template - NOT USED AT PRESENT*/
 UDWORD calcTemplateSystemPoints(DROID_TEMPLATE* psTemplate)
 {
-  UDWORD system, i;
-
   //get the component system points
-  system = (asBodyStats + psTemplate->asParts[COMP_BODY])->systemPoints + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->systemPoints +
-      //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPower + 
-      (asSensorStats + psTemplate->asParts[COMP_SENSOR])->systemPoints + (asECMStats + psTemplate->asParts[COMP_ECM])->systemPoints + (asRepairStats +
-        psTemplate->asParts[COMP_REPAIRUNIT])->systemPoints + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])->systemPoints;
+  UDWORD system = (asBodyStats + psTemplate->asParts[COMP_BODY])->systemPoints + (asBrainStats + psTemplate->asParts[COMP_BRAIN])->
+    systemPoints +
+    //(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->buildPower + 
+    (asSensorStats + psTemplate->asParts[COMP_SENSOR])->systemPoints + (asECMStats + psTemplate->asParts[COMP_ECM])->systemPoints +
+    (asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->systemPoints + (asConstructStats + psTemplate->asParts[COMP_CONSTRUCT])
+    ->systemPoints;
 
   /* propulsion system points are a percentage of the bodys' system points */
   system += (((asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->systemPoints * (asBodyStats + psTemplate->asParts[COMP_BODY])->systemPoints)
     / 100);
 
   //add weapon system
-  for (i = 0; i < psTemplate->numWeaps; i++)
+  for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
     system += (asWeaponStats + psTemplate->asWeaps[i])->systemPoints;
 
   //add program system
@@ -4844,12 +4493,13 @@ UDWORD calcTemplateSystemPoints(DROID_TEMPLATE* psTemplate)
 /* Calculate the system points used by a droid - NOT USED AT PRESENT*/
 UDWORD calcDroidSystemPoints(DROID* psDroid)
 {
-  UDWORD system;//, i;
+  //, i;
 
   //get the component system points
-  system = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->systemPoints + (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->systemPoints + (
-    asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->systemPoints + (asECMStats + psDroid->asBits[COMP_ECM].nStat)->systemPoints + (asRepairStats
-    + psDroid->asBits[COMP_REPAIRUNIT].nStat)->systemPoints + (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->systemPoints;
+  UDWORD system = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->systemPoints + (asBrainStats + psDroid->asBits[COMP_BRAIN].
+    nStat)->systemPoints + (asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->systemPoints + (asECMStats + psDroid->asBits[
+    COMP_ECM].nStat)->systemPoints + (asRepairStats + psDroid->asBits[COMP_REPAIRUNIT].nStat)->systemPoints + (asConstructStats +
+    psDroid->asBits[COMP_CONSTRUCT].nStat)->systemPoints;
 
   /* propulsion system points are a percentage of the bodys' system points */
   system += (((asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat)->systemPoints * (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->
@@ -4930,11 +4580,9 @@ void droidSetName(DROID* psDroid, const STRING* pName)
 // returns true when no droid on x,y square.
 BOOL noDroid(UDWORD x, UDWORD y)
 {
-  UDWORD i;
-  DROID* pD;
   // check each droid list
-  for (i = 0; i < MAX_PLAYERS; i++)
-    for (pD = apsDroidLists[i]; pD; pD = pD->psNext)
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+    for (DROID* pD = apsDroidLists[i]; pD; pD = pD->psNext)
       if (static_cast<UDWORD>(pD->x >> TILE_SHIFT) == x)
         if (static_cast<UDWORD>(pD->y >> TILE_SHIFT) == y)
           return FALSE;
@@ -4945,12 +4593,10 @@ BOOL noDroid(UDWORD x, UDWORD y)
 // returns true when one droid on x,y square.
 BOOL oneDroid(UDWORD x, UDWORD y)
 {
-  UDWORD i;
   BOOL bFound = FALSE;
-  DROID* pD;
   // check each droid list
-  for (i = 0; i < MAX_PLAYERS; i++)
-    for (pD = apsDroidLists[i]; pD; pD = pD->psNext)
+  for (UDWORD i = 0; i < MAX_PLAYERS; i++)
+    for (DROID* pD = apsDroidLists[i]; pD; pD = pD->psNext)
       if (static_cast<UDWORD>(pD->x >> TILE_SHIFT) == x)
         if (static_cast<UDWORD>(pD->y >> TILE_SHIFT) == y)
         {
@@ -5030,9 +4676,7 @@ BOOL halfPAT(UDWORD x, UDWORD y)
 
 BOOL pickATileGen(UDWORD* x, UDWORD* y, UBYTE numIterations, BOOL (*function)(UDWORD x, UDWORD y))
 {
-  SDWORD i, j;
-  SDWORD startX, endX, startY, endY;
-  UDWORD passes;
+  SDWORD endX, endY;
 
   ASSERT_TEXT(*x >= 0 AND * x < mapWidth, "x coordinate is off-map for pickATileGen");
   ASSERT_TEXT(*y >= 0 AND * y < mapHeight, "y coordinate is off-map for pickATileGen");
@@ -5042,16 +4686,16 @@ BOOL pickATileGen(UDWORD* x, UDWORD* y, UBYTE numIterations, BOOL (*function)(UD
     return (TRUE);
 
   /* Initial box dimensions and set iteration count to zero */
-  startX = endX = *x;
-  startY = endY = *y;
-  passes = 0;
+  SDWORD startX = endX = *x;
+  SDWORD startY = endY = *y;
+  UDWORD passes = 0;
 
   /* Keep going until we get a tile or we exceed distance */
   while (passes < numIterations)
   {
     /* Process whole box */
-    for (i = startX; i <= endX; i++)
-      for (j = startY; j <= endY; j++)
+    for (SDWORD i = startX; i <= endX; i++)
+      for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
         if (i == startX OR i == endX OR j == startY OR j == endY)
           /* Good enough? */
@@ -5077,9 +4721,7 @@ BOOL pickATileGen(UDWORD* x, UDWORD* y, UBYTE numIterations, BOOL (*function)(UD
 /* AM 22 - 10 - 98 */
 BOOL pickATile(UDWORD* x, UDWORD* y, UBYTE numIterations)
 {
-  SDWORD i, j;
-  SDWORD startX, endX, startY, endY;
-  UDWORD passes;
+  SDWORD endX, endY;
 
   ASSERT_TEXT(*x >= 0 AND * x < mapWidth, "x coordinate is off-map for pickATile");
   ASSERT_TEXT(*y >= 0 AND * y < mapHeight, "y coordinate is off-map for pickATile");
@@ -5089,16 +4731,16 @@ BOOL pickATile(UDWORD* x, UDWORD* y, UBYTE numIterations)
     return (TRUE);
 
   /* Initial box dimensions and set iteration count to zero */
-  startX = endX = *x;
-  startY = endY = *y;
-  passes = 0;
+  SDWORD startX = endX = *x;
+  SDWORD startY = endY = *y;
+  UDWORD passes = 0;
 
   /* Keep going until we get a tile or we exceed distance */
   while (passes < numIterations)
   {
     /* Process whole box */
-    for (i = startX; i <= endX; i++)
-      for (j = startY; j <= endY; j++)
+    for (SDWORD i = startX; i <= endX; i++)
+      for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
         if (i == startX OR i == endX OR j == startY OR j == endY)
           /* Good enough? */
@@ -5123,9 +4765,7 @@ BOOL pickATile(UDWORD* x, UDWORD* y, UBYTE numIterations)
 // pickHalfATile just like improved pickATile but with Double Density Droid Placement
 PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, UBYTE numIterations)
 {
-  SDWORD i, j;
-  SDWORD startX, endX, startY, endY;
-  UDWORD passes;
+  SDWORD endX, endY;
 
   /*
     Why was this written - I wrote pickATileGen to take a function
@@ -5139,16 +4779,16 @@ PICKTILE pickHalfATile(UDWORD* x, UDWORD* y, UBYTE numIterations)
     return (FREE_TILE);
 
   /* Initial box dimensions and set iteration count to zero */
-  startX = endX = *x;
-  startY = endY = *y;
-  passes = 0;
+  SDWORD startX = endX = *x;
+  SDWORD startY = endY = *y;
+  UDWORD passes = 0;
 
   /* Keep going until we get a tile or we exceed distance */
   while (passes < numIterations)
   {
     /* Process whole box */
-    for (i = startX; i <= endX; i++)
-      for (j = startY; j <= endY; j++)
+    for (SDWORD i = startX; i <= endX; i++)
+      for (SDWORD j = startY; j <= endY; j++)
         /* Test only perimeter as internal tested previous iteration */
         if (i == startX OR i == endX OR j == startY OR j == endY)
           /* Good enough? */
@@ -5258,10 +4898,9 @@ location isn't found*/
 building the specified structure - returns TRUE if finds one*/
 BOOL checkDroidsBuilding(STRUCTURE* psStructure)
 {
-  DROID* psDroid;
   STRUCTURE* psStruct = nullptr;
 
-  for (psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
   {
     //check DORDER_BUILD, HELP_BUILD is handled the same
     orderStateObj(psDroid, DORDER_BUILD, (BASE_OBJECT**)&psStruct);
@@ -5275,10 +4914,9 @@ BOOL checkDroidsBuilding(STRUCTURE* psStructure)
 demolishing the specified structure - returns TRUE if finds one*/
 BOOL checkDroidsDemolishing(STRUCTURE* psStructure)
 {
-  DROID* psDroid;
   STRUCTURE* psStruct = nullptr;
 
-  for (psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[psStructure->player]; psDroid != nullptr; psDroid = psDroid->psNext)
   {
     //check DORDER_DEMOLISH
     orderStateObj(psDroid, DORDER_DEMOLISH, (BASE_OBJECT**)&psStruct);
@@ -5292,7 +4930,6 @@ BOOL checkDroidsDemolishing(STRUCTURE* psStructure)
 a module if it can - returns TRUE if order is set */
 BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower)
 {
-  BOOL order;
   UDWORD i = 0;
 
   //	  //		"buildModule: Invalid droid pointer"));
@@ -5300,7 +4937,7 @@ BOOL buildModule(DROID* psDroid, STRUCTURE* psStruct, BOOL bCheckPower)
   UNUSEDPARAMETER(psDroid);
   UNUSEDPARAMETER(bCheckPower);
 
-  order = FALSE;
+  BOOL order = FALSE;
   switch (psStruct->pStructureType->type)
   {
     case REF_POWER_GEN:
@@ -5373,14 +5010,11 @@ if (!checkPower(selectedPlayer, asStructureStats[i].powerToBuild, TRUE))
  - if so, helping to build the current one*/
 void setUpBuildModule(DROID* psDroid)
 {
-  UDWORD tileX, tileY;
-  STRUCTURE* psStruct;
-
-  tileX = psDroid->orderX >> TILE_SHIFT;
-  tileY = psDroid->orderY >> TILE_SHIFT;
+  UDWORD tileX = psDroid->orderX >> TILE_SHIFT;
+  UDWORD tileY = psDroid->orderY >> TILE_SHIFT;
 
   //check not another Truck started
-  psStruct = getTileStructure(tileX, tileY);
+  STRUCTURE* psStruct = getTileStructure(tileX, tileY);
   if (psStruct)
   {
     if (checkDroidsBuilding(psStruct))
@@ -5532,16 +5166,13 @@ BOOL getDroidResourceName(STRING* pName)
 /*checks to see if an electronic warfare weapon is attached to the droid*/
 BOOL electronicDroid(DROID* psDroid)
 {
-  DROID* psCurr;
-
-  
   //if (psDroid->numWeaps AND asWeaponStats[psDroid->asWeaps[0].nStat].
   if (psDroid->asWeaps[0].nStat > 0 AND asWeaponStats[psDroid->asWeaps[0].nStat].weaponSubClass == WSC_ELECTRONIC)
     return TRUE;
 
   if (psDroid->droidType == DROID_COMMAND AND psDroid->psGroup)
     // if a commander has EW units attached it is electronic
-    for (psCurr = psDroid->psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
+    for (DROID* psCurr = psDroid->psGroup->psList; psCurr; psCurr = psCurr->psGrpNext)
       if (electronicDroid(psCurr))
         return TRUE;
 
@@ -5551,13 +5182,10 @@ BOOL electronicDroid(DROID* psDroid)
 /*checks to see if the droid is currently being repaired by another*/
 BOOL droidUnderRepair(DROID* psDroid)
 {
-  DROID* psCurr;
-
-  
   //droid must be damaged
   if (droidIsDamaged(psDroid))
     //look thru the list of players droids to see if any are repairing this droid
-    for (psCurr = apsDroidLists[psDroid->player]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr != nullptr; psCurr = psCurr->psNext)
       //if (psCurr->droidType == DROID_REPAIR AND psCurr->action == 
       if ((psCurr->droidType == DROID_REPAIR OR psCurr->droidType == DROID_CYBORG_REPAIR) AND psCurr->action == DACTION_DROIDREPAIR AND psCurr->
         psTarget == (BASE_OBJECT*)psDroid)
@@ -5568,10 +5196,9 @@ BOOL droidUnderRepair(DROID* psDroid)
 //count how many Command Droids exist in the world at any one moment
 UBYTE checkCommandExist(UBYTE player)
 {
-  DROID* psDroid;
   UBYTE quantity = 0;
 
-  for (psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[player]; psDroid != nullptr; psDroid = psDroid->psNext)
     if (psDroid->droidType == DROID_COMMAND)
       quantity++;
   return quantity;
@@ -5656,15 +5283,12 @@ BOOL droidAttacking(DROID* psDroid)
 // but still rearming
 BOOL allVtolsRearmed(DROID* psDroid)
 {
-  DROID* psCurr;
-  BOOL stillRearming;
-
   // ignore all non vtols
   if (!vtolDroid(psDroid))
     return TRUE;
 
-  stillRearming = FALSE;
-  for (psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
+  BOOL stillRearming = FALSE;
+  for (DROID* psCurr = apsDroidLists[psDroid->player]; psCurr; psCurr = psCurr->psNext)
     if (vtolRearming(psCurr) && psCurr->order == psDroid->order && psCurr->psTarget == psDroid->psTarget)
     {
       stillRearming = TRUE;
@@ -5846,9 +5470,8 @@ BOOL cbSensorDroid(DROID* psDroid)
 DROID* giftSingleDroid(DROID* psD, UDWORD to)
 {
   DROID_TEMPLATE sTemplate;
-  UWORD x, y, numKills, direction, i;
-  DROID* psNewDroid,* psCurr;
-  STRUCTURE* psStruct;
+  UWORD x, y, numKills, direction;
+  DROID* psNewDroid;
   UDWORD body, armourK, armourH;
 
   //leave any group it belongs to  - this gets called in droidRemove()
@@ -5902,12 +5525,12 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
     gridAddObject((BASE_OBJECT*)psD);
 
     //check through the 'to' players list of droids to see if any are targetting it
-    for (psCurr = apsDroidLists[to]; psCurr != nullptr; psCurr = psCurr->psNext)
+    for (DROID* psCurr = apsDroidLists[to]; psCurr != nullptr; psCurr = psCurr->psNext)
     {
       if (psCurr->psTarget == (BASE_OBJECT*)psD OR psCurr->psActionTarget == (BASE_OBJECT*)psD)
         orderDroid(psCurr, DORDER_STOP);
       //check through order list
-      for (i = 0; i < psCurr->listSize; i++)
+      for (UWORD i = 0; i < psCurr->listSize; i++)
         if (psCurr->asOrderList[i].psOrderTarget == (BASE_OBJECT*)psD)
         {
           // move the rest of the list down
@@ -5919,7 +5542,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
         }
     }
     //check through the 'to' players list of structures to see if any are targetting it
-    for (psStruct = apsStructLists[to]; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct = apsStructLists[to]; psStruct != nullptr; psStruct = psStruct->psNext)
       if (psStruct->psTarget == (BASE_OBJECT*)psD)
         psStruct->psTarget = nullptr;
 
@@ -5986,9 +5609,7 @@ DROID* giftSingleDroid(DROID* psD, UDWORD to)
 /*calculates the electronic resistance of a droid based on its experience level*/
 SWORD droidResistance(DROID* psDroid)
 {
-  SWORD resistance;
-
-  resistance = static_cast<SWORD>(psDroid->numKills * DROID_RESISTANCE_FACTOR);
+  SWORD resistance = static_cast<SWORD>(psDroid->numKills * DROID_RESISTANCE_FACTOR);
 
   //ensure base minimum in MP before the upgrade effect
   if (bMultiPlayer)
@@ -6011,12 +5632,9 @@ direct fire. Also check numVTOLattackRuns for the weapon is not zero - return
 TRUE if valid weapon*/
 BOOL checkValidWeaponForProp(DROID_TEMPLATE* psTemplate)
 {
-  PROPULSION_STATS* psPropStats;
-  BOOL bValid;
-
-  bValid = TRUE;
+  BOOL bValid = TRUE;
   //check propulsion stat for vtol
-  psPropStats = asPropulsionStats + psTemplate->asParts[COMP_PROPULSION];
+  PROPULSION_STATS* psPropStats = asPropulsionStats + psTemplate->asParts[COMP_PROPULSION];
     if (asPropulsionTypes[psPropStats->propulsionType].travel == AIR)
   {
     //check weapon stat for indirect
@@ -6042,14 +5660,10 @@ BOOL checkValidWeaponForProp(DROID_TEMPLATE* psTemplate)
 /*called when a Template is deleted in the Design screen*/
 void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, UBYTE player)
 {
-  STRUCTURE* psStruct;
-  UDWORD inc, i;
-  STRUCTURE* psList;
-
   //see if any factory is currently using the template
-  for (i = 0; i < 2; i++)
+  for (UDWORD i = 0; i < 2; i++)
   {
-    psList = nullptr;
+    STRUCTURE* psList = nullptr;
     switch (i)
     {
       case 0:
@@ -6059,16 +5673,15 @@ void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, UBYTE player)
         psList = mission.apsStructLists[player];
         break;
     }
-    for (psStruct = psList; psStruct != nullptr; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct = psList; psStruct != nullptr; psStruct = psStruct->psNext)
       if (StructIsFactory(psStruct))
       {
         auto psFactory = (FACTORY*)psStruct->pFunctionality;
-        DROID_TEMPLATE* psNextTemplate = nullptr;
 
         //if template belongs to the production player - check thru the production list (if struct is busy)
         if (player == productionPlayer AND psFactory->psSubject)
         {
-          for (inc = 0; inc < MAX_PROD_RUN; inc++)
+          for (UDWORD inc = 0; inc < MAX_PROD_RUN; inc++)
             if (asProductionRun[psFactory->psAssemblyPoint->factoryType][psFactory->psAssemblyPoint->factoryInc][inc].psTemplate == psTemplate)
             {
               //if this is the template currently being worked on
@@ -6080,7 +5693,7 @@ void deleteTemplateFromProduction(DROID_TEMPLATE* psTemplate, UBYTE player)
                 //init the factory production
                 psFactory->psSubject = nullptr;
                 //check to see if anything left to produce
-                psNextTemplate = factoryProdUpdate(psStruct, nullptr);
+                DROID_TEMPLATE* psNextTemplate = factoryProdUpdate(psStruct, nullptr);
                 //power is returned by factoryProdAdjust()
                 if (psNextTemplate)
                   structSetManufacture(psStruct, psNextTemplate, psFactory->quantity);
@@ -6136,9 +5749,9 @@ void DeSelectDroid(DROID* psDroid)
 /*calculate the power cost to repair a droid*/
 UWORD powerReqForDroidRepair(DROID* psDroid)
 {
-  UWORD powerReq;//powerPercent;
+  //powerPercent;
 
-  powerReq = static_cast<UWORD>(repairPowerPoint(psDroid) * (psDroid->originalBody - psDroid->body));
+  UWORD powerReq = static_cast<UWORD>(repairPowerPoint(psDroid) * (psDroid->originalBody - psDroid->body));
 
   //powerPercent = (UWORD)(100 - PERCENT(psDroid->body, psDroid->originalBody));
   //by including POWER_FACTOR don't have to worry about rounding errors
@@ -6157,12 +5770,9 @@ UWORD repairPowerPoint(DROID* psDroid)
 #ifdef WIN32
 BOOL droidAudioTrackStopped(AUDIO_SAMPLE* psSample)
 {
-  DROID* psDroid;
-
-  
   if (psSample->psObj != nullptr)
   {
-    psDroid = static_cast<DROID*>(psSample->psObj);
+    DROID* psDroid = static_cast<DROID*>(psSample->psObj);
 
     if (psDroid->type == OBJ_DROID && !psDroid->died)
     {

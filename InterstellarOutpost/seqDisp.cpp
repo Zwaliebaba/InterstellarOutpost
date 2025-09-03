@@ -1,30 +1,28 @@
 #include "pch.h"
 #include "seqDisp.h"
-#include "audio.h"
-#include "cdAudio.h"
 #include "Deliverance.h"
-#include "design.h"
 #include "HCI.h"
-#include "loop.h"
-#include "mission.h"
-#include "multiplay.h"
-#include "piedef.h"
-#include "pieFunc.h"
-#include "pieState.h"
-#include "rendMode.h"
-#include "script.h"
-#include "scriptTabs.h"
-#include "sequence.h"
 #include "TextDraw.h"
 #include "WarzoneConfig.h"
 #include "Wrappers.h"
+#include "audio.h"
+#include "design.h"
+#include "loop.h"
+#include "mission.h"
+#include "multiplay.h"
+#include "pieFunc.h"
+#include "pieState.h"
+#include "piedef.h"
+#include "script.h"
+#include "scriptTabs.h"
+#include "sequence.h"
 
 /*
  *	local Definitions
  */
 
 #define INCLUDE_AUDIO
-#define DUMMY_VIDEO
+
 #define RPL_WIDTH 640
 #define RPL_HEIGHT 480
 #define RPL_DEPTH 4	//bytes, 16bit
@@ -341,7 +339,6 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   //start video mode
   if (loop_GetVideoMode() == 0)
   {
-    cdAudio_Pause();
     loop_SetVideoPlaybackMode();
     iV_SetFont(WFont);
     iV_SetTextColour(-1);
@@ -358,49 +355,10 @@ BOOL seq_StartFullScreenVideo(const char* videoName, const char* audioName)
   frame = 0;
   videoFrameTime = GetTickCount();
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
+  if (!seq_SetSequence(aVideoName, screenGetSurface(), audio_GetDirectSoundObj(), videoFrameTime + VIDEO_PLAYBACK_DELAY, pVideoBuffer, perfMode))
   {
-    if (p3DFXVideoBuffer != nullptr)
-      for (SDWORD i = 0; i < (VIDEO_PLAYBACK_WIDTH * VIDEO_PLAYBACK_HEIGHT); i++)
-        p3DFXVideoBuffer[i] = 0;
-#ifdef INCLUDE_AUDIO
-    if (!seq_SetSequenceForBuffer(aVideoName, VIDEO_3DFX_FULLSCREEN, audio_GetDirectSoundObj(), videoFrameTime + VIDEO_PLAYBACK_DELAY, nullptr,
-                                  perfMode))
-#else
-		if (!seq_SetSequenceForBuffer(aVideoName, VIDEO_3DFX_FULLSCREEN, NULL, videoFrameTime + VIDEO_PLAYBACK_DELAY, NULL, perfMode))
-#endif
-    {
-#ifdef DUMMY_VIDEO
-      if (seq_SetSequenceForBuffer("noVideo.rpl", VIDEO_3DFX_FULLSCREEN, nullptr, videoFrameTime + VIDEO_PLAYBACK_DELAY, nullptr, perfMode))
-      {
-        strcpy(aAudioName, "noVideo.wav");
-        return TRUE;
-      }
-#endif
-      seq_StopFullScreenVideo();
-      DBERROR(("Failed to initialise Escape video sequence %s",aVideoName));
-      return FALSE;
-    }
-  }
-  else
-  {
-#ifdef INCLUDE_AUDIO
-    if (!seq_SetSequence(aVideoName, screenGetSurface(), audio_GetDirectSoundObj(), videoFrameTime + VIDEO_PLAYBACK_DELAY, pVideoBuffer, perfMode))
-#else
-		if (!seq_SetSequence(aVideoName,screenGetSurface(), NULL, videoFrameTime + VIDEO_PLAYBACK_DELAY, pVideoBuffer, perfMode))
-#endif
-    {
-#ifdef DUMMY_VIDEO
-      if (seq_SetSequence("noVideo.rpl", screenGetSurface(), nullptr, videoFrameTime + VIDEO_PLAYBACK_DELAY, pVideoBuffer, perfMode))
-      {
-        strcpy(aAudioName, "noVideo.wav");
-        return TRUE;
-      }
-#endif
-      seq_StopFullScreenVideo();
-      //			ASSERT_TEXT(FALSE,"seq_StartFullScreenVideo: unable to initialise sequence %s",aVideoName));
-      return FALSE;
-    }
+    seq_StopFullScreenVideo();
+    return FALSE;
   }
   if (perfMode != VIDEO_PERF_SKIP_FRAMES)//JPS fix for video problems with some sound cards 9 may 99
     frameDuration = seq_GetFrameTimeInClicks();

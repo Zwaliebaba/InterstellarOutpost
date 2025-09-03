@@ -3,7 +3,7 @@
 #include <animobj.h>
 #include <gtime.h>
 #include "base.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "ObjectDef.h"
 #include "vid.h"
 

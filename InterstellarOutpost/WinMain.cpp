@@ -69,9 +69,6 @@ int WINAPI WinMain(HINSTANCE hInstance,
   iColour* psPaletteBuffer;
   SDWORD pSize;
 
-  // initialise all the command line states
-  clIntroVideo = FALSE;
-
   war_SetDefaultStates();
 
   war_SetRendMode(REND_MODE_HAL);

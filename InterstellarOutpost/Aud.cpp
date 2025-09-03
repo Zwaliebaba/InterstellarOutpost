@@ -18,38 +18,19 @@ extern UDWORD viewY;
 BOOL audio_ObjectDead(void* psObj)
 {
   auto psSimpleObj = static_cast<SIMPLE_OBJECT*>(psObj);
-  BASE_OBJECT* psBaseObj;
-  PROJ_OBJECT* psProj;
-
-  /* check is valid simple object pointer */
-  if constexpr (!PTRVALID(psSimpleObj, sizeof(SIMPLE_OBJECT)))
-  {
-    DBPRINTF(("audio_ObjectDead: simple object pointer invalid\n"));
-    return TRUE;
-  }
 
   /* check projectiles */
   if (psSimpleObj->type == OBJ_BULLET)
   {
-    psProj = (PROJ_OBJECT*)psSimpleObj;
-    if constexpr (!PTRVALID(psProj, sizeof(PROJ_OBJECT)))
-    {
-      DBPRINTF(("audio_ObjectDead: projectile object pointer invalid\n"));
-      return TRUE;
-    }
+    PROJ_OBJECT* psProj = (PROJ_OBJECT*)psSimpleObj;
+
     if (psProj->state == PROJ_POSTIMPACT)
       return TRUE;
     return FALSE;
   }
   /* check base object */
-  psBaseObj = static_cast<BASE_OBJECT*>(psObj);
+  BASE_OBJECT* psBaseObj = static_cast<BASE_OBJECT*>(psObj);
 
-  /* check is valid pointer */
-  if constexpr (!PTRVALID(psBaseObj, sizeof(BASE_OBJECT)))
-  {
-    DBPRINTF(("audio_ObjectDead: base object pointer invalid\n"));
-    return TRUE;
-  }
   return psBaseObj->died;
 }
 
@@ -124,16 +105,15 @@ UWORD audio_GetScreenWidth(void) { return DISP_WIDTH(); }
 
 BOOL audio_GetClusterCentre(void* psClusterObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
 {
-  SDWORD iClusterID, iNumObj;
   auto psDroid = static_cast<DROID*>(psClusterObj);
   BOOL bDroidInClusterMoving = FALSE;
 
   /* check valid pointer */
   
-  iNumObj = *piX = *piY = *piZ = 0;
+  SDWORD iNumObj = *piX = *piY = *piZ = 0;
 
   /* clustGetClusterID returns 0 if cluster is empty or no droids moving */
-  iClusterID = clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj));
+  SDWORD iClusterID = clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj));
   if (iClusterID == 0)
   {
     DBPRINTF(("audio_GetClusterCentre: empty cluster!\n"));

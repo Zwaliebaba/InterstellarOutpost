@@ -21,8 +21,6 @@
 #define DEFAULTSCROLL	800
 #define DEFAULTMAPNAME	"Rush"
 
-BOOL openWarzoneKey(void);
-BOOL closeWarzoneKey(void);
 BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val);
 BOOL getWarzoneKeyString(const STRING* pName, STRING* pString);
 BOOL getWarzoneKeyBinary(const STRING* pName, UCHAR* pData, UDWORD* pSize);
@@ -44,9 +42,6 @@ BOOL loadConfig(BOOL bResourceAvailable)
 {
   DWORD val;
   STRING sBuf[255];
-
-  if (!openWarzoneKey())
-    return FALSE;
 
   //  options screens.
   // //////////////////////////
@@ -340,16 +335,12 @@ BOOL loadConfig(BOOL bResourceAvailable)
     setWarzoneKeyString("phrase3", ingame.phrases[3]);
     setWarzoneKeyString("phrase4", ingame.phrases[4]);
   }
-
-  return closeWarzoneKey();
+  return true;
 }
 
 BOOL loadRenderMode()
 {
   DWORD val;
-
-  if (!openWarzoneKey())
-    return FALSE;
 
   // renderMode
   if (getWarzoneKeyNumeric("renderMode", &val))
@@ -442,16 +433,12 @@ BOOL loadRenderMode()
     D3DSetTexelOffsetState(TRUE);
     setWarzoneKeyNumeric("TexelOffsetOn", 1);
   }
-
-  return closeWarzoneKey();
+    return true;
 }
 
 BOOL saveConfig()
 {
   DBPRINTF(("Writing prefs to registry\n"));
-
-  if (!openWarzoneKey())
-    return FALSE;
 
   // //////////////////////////
   // fxvol and cdvol
@@ -508,28 +495,7 @@ BOOL saveConfig()
     setWarzoneKeyString("phrase3", ingame.phrases[3]);
     setWarzoneKeyString("phrase4", ingame.phrases[4]);
   }
-
-  return closeWarzoneKey();
-}
-
-BOOL openWarzoneKey()
-{
-  DWORD result, ghGameDisp; // key created or opened
-  char keyname[256] = "SOFTWARE\\Pumpkin Studios\\Warzone2100\\";
-
-  result = RegCreateKeyExA(HKEY_LOCAL_MACHINE, keyname, 0, nullptr, REG_OPTION_NON_VOLATILE, KEY_ALL_ACCESS, nullptr,
-                           &ghWarzoneKey, &ghGameDisp);
-
-  if (result == ERROR_SUCCESS)
-    return TRUE;
-  return FALSE;
-}
-
-BOOL closeWarzoneKey()
-{
-  if (RegCloseKey(ghWarzoneKey) == ERROR_SUCCESS)
-    return TRUE;
-  return FALSE;
+    return true;
 }
 
 BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val)
@@ -540,7 +506,6 @@ BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val)
 
   // check guid exists
   if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
-    //		RegCloseKey(ghWarzoneKey);
     return FALSE;
   if (type == REG_DWORD)
   {

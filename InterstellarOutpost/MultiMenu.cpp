@@ -5,7 +5,7 @@
 #include "csnap.h"
 #include "Display3d.h"
 #include "frend.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "gtime.h"
 #include "HCI.h"			// for wFont def.& intmode.
 #include "intDisplay.h"

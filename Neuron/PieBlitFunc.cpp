@@ -16,7 +16,6 @@
  *	Local Definitions
  */
 
-#ifdef WIN32
 UWORD backDropBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT * 2];
 SDWORD gSurfaceOffsetX;
 SDWORD gSurfaceOffsetY;
@@ -24,7 +23,6 @@ UWORD* pgSrcData = nullptr;
 SDWORD gSrcWidth;
 SDWORD gSrcHeight;
 SDWORD gSrcStride;
-#endif
 
 #define COLOURINTENSITY 0xffffffff
 

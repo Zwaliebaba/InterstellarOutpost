@@ -1126,7 +1126,6 @@ BOOL loadStructureWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
     if (!structureFound)
     {
       DBERROR(("Unable to find stats for structure %s", StructureName));
-      return FALSE;
     }
     //increment the pointer to the start of the next record
     pWeaponData = strchr(pWeaponData, '\n') + 1;
@@ -1678,31 +1677,17 @@ void buildFlatten(STRUCTURE_STATS* pStructureType, UDWORD atx, UDWORD aty, UDWOR
 STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, UDWORD player, BOOL FromSave)
 {
   STRUCTURE* psBuilding;
-  FEATURE* psFNext;
-  //MESSAGE		*psMessage;
   UDWORD mapH;
-  UDWORD weapon, capacity, bodyDiff = 0;
-  SDWORD wallType = 0, preScrollMinX, preScrollMinY, preScrollMaxX, preScrollMaxY;
+  UDWORD capacity, bodyDiff = 0;
+  SDWORD preScrollMaxX, preScrollMaxY;
   MAPTILE* psTile;
-  BOOL bTemp = FALSE;
   UDWORD min, max;
-
-  //#ifdef FILTER_WALLS
-  //		if( (pStructureType->type == REF_WALL) || (pStructureType->type == REF_WALLCORNER) ) {
-  //			DBPRINTF(("Filtered out WALL\n"));
-  //			return NULL;
-  //		}
-  //#endif
 
   if (IsStatExpansionModule(pStructureType) == FALSE)
   {
-    //this happends gradually now - AB 5/1/99
-    /*subtract the power required to build
-    if (!usePower(player, pStructureType->powerToBuild))
-    {
-      return NULL;
-    }*/
-
+    SDWORD preScrollMinY = 0;
+    SDWORD preScrollMinX = 0;
+    SDWORD wallType = 0;
     //some prelim tests...
     max = pStructureType - asStructureStats;
     if (max > numStructureStats)
@@ -1943,44 +1928,33 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     //set up the sensor stats
     if (psBuilding->pStructureType->pSensor)
     {
-      //psBuilding->sensorRange = psBuilding->pStructureType->pSensor->range;
-      //psBuilding->sensorPower = psBuilding->pStructureType->pSensor->power;
       psBuilding->sensorRange = static_cast<UWORD>(sensorRange(psBuilding->pStructureType->pSensor, static_cast<UBYTE>(player)));
       psBuilding->sensorPower = static_cast<UWORD>(sensorPower(psBuilding->pStructureType->pSensor, static_cast<UBYTE>(player)));
-      //psBuilding->sensorRange = 6 * BASE_VISIBILITY;
-      //psBuilding->sensorPower = 200;
     }
     else
     {
       //give them the default sensor for droids if not
-      //psBuilding->sensorRange = (asSensorStats + aDefaultSensor[player])->range;
-      //psBuilding->sensorPower = (asSensorStats + aDefaultSensor[player])->power;
       psBuilding->sensorRange = static_cast<UWORD>(sensorRange(asSensorStats + aDefaultSensor[player], static_cast<UBYTE>(player)));
       psBuilding->sensorPower = static_cast<UWORD>(sensorPower(asSensorStats + aDefaultSensor[player], static_cast<UBYTE>(player)));
     }
     //set up the ecm stat
     if (psBuilding->pStructureType->pECM)
-      //psBuilding->ecmPower = psBuilding->pStructureType->pECM->power;
       psBuilding->ecmPower = static_cast<UWORD>(ecmPower(psBuilding->pStructureType->pECM, psBuilding->player));
     else
       psBuilding->ecmPower = 0;
 
     /* Store the weapons */
-    //psBuilding->numWeaps = (UWORD)pStructureType->numWeaps;
-    //        psBuilding->asWeaps[0].nStat = 0;
     memset(psBuilding->asWeaps, 0, sizeof(WEAPON));
-    //for(weapon=0; weapon < pStructureType->numWeaps; weapon++)
     //can only have the one weapon now - AB 24/01/99
     if (pStructureType->psWeapStat)
     {
-      weapon = 0;
+      UDWORD weapon = 0;
       memset(psBuilding->asWeaps + weapon, 0, sizeof(WEAPON));
       psBuilding->asWeaps[weapon].lastFired = 0;
       //in multiPlayer make the Las-Sats require re-loading from the start
       if (bMultiPlayer AND pStructureType->psWeapStat->weaponSubClass == WSC_LAS_SAT)
         psBuilding->asWeaps[weapon].lastFired = gameTime;
-      //psBuilding->asWeaps[weapon].nStat =	pStructureType->
-      //	asWeapList[weapon] - asWeaponStats;
+
       psBuilding->asWeaps[weapon].nStat = pStructureType->psWeapStat - asWeaponStats;
       psBuilding->asWeaps[weapon].hitPoints = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->hitPoints;
       psBuilding->asWeaps[weapon].ammo = (asWeaponStats + psBuilding->asWeaps[weapon].nStat)->numRounds;
@@ -1991,64 +1965,7 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     psBuilding->armour = static_cast<UWORD>(structureArmour(pStructureType, static_cast<UBYTE>(player)));
     psBuilding->resistance = static_cast<UWORD>(structureResistance(pStructureType, static_cast<UBYTE>(player)));
     psBuilding->lastResistance = ACTION_START_TIME;
-    //repair not upgradeable at present!
-    //		psBuilding->repair = (UWORD)pStructureType->repairSystem;
 
-    //psBuilding->body = pStructureType->bodyPoints;
-    //psBuilding->baseBodyPoints = psBuilding->body;
-    //check for upgrades - work backwards since want the most recent
-    /*for (upgrade = numBodyUpgrades-1; upgrade >= 0; upgrade --)
-    {
-      if (apBodyUpgrades[psBuilding->player][upgrade].available)
-      {
-        bodyUpgrade(asFunctions[apBodyUpgrades[psBuilding->player][
-          upgrade].functionInc], psBuilding);
-        break;
-      }
-    }*/
-    //psBuilding->armour = pStructureType->armourValue;
-    //check for upgrades - work backwards since want the most recent
-    /*for (upgrade = numArmourUpgrades-1; upgrade >= 0; upgrade --)
-    {
-      if (apArmourUpgrades[psBuilding->player][upgrade].available)
-      {
-        armourUpgrade(asFunctions[apArmourUpgrades[psBuilding->player][
-          upgrade].functionInc], psBuilding);
-        break;
-      }
-    }*/
-    //psBuilding->resistance = pStructureType->resistance;
-    //check for upgrades - work backwards since want the most recent
-    /*for (upgrade = numResistanceUpgrades-1; upgrade >= 0; upgrade --)
-    {
-      if (apResistanceUpgrades[psBuilding->player][upgrade].available)
-      {
-        resistanceUpgrade(asFunctions[apResistanceUpgrades[psBuilding->player][
-          upgrade].functionInc], psBuilding);
-        break;
-      }
-    }*/
-    //psBuilding->repair = pStructureType->repairSystem;
-    //check for upgrades - work backwards since want the most recent
-    /*for (upgrade = numRepairUpgrades-1; upgrade >= 0; upgrade --)
-    {
-      if (apRepairUpgrades[psBuilding->player][upgrade].available)
-      {
-        repairUpgrade(asFunctions[apRepairUpgrades[psBuilding->player][
-          upgrade].functionInc], psBuilding);
-        break;
-      }
-    }*/
-
-    //		//set up the imd to use for the display
-    //		psBuilding->sDisplay.imd = pStructureType->pIMD;
-    //#ifdef WIN32
-    //		psBuilding->sDisplay.animFrame = 0;
-    //#endif
-
-    //do the visiblilty stiff before setFunctionality - so placement of DP's can work
-    //		memset(psBuilding->visible, 0, sizeof(psBuilding->visible));
-    /* Not sure about above line - it concerns me, so... */
     memset(psBuilding->visible, 0, (sizeof(UBYTE) * MAX_PLAYERS));
 
     /* Structure is trivially visible to the builder (owner) */
@@ -2056,16 +1973,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
 
     if (player == selectedPlayer)
       setStructTileDraw(psBuilding);
-
-    //		if(FromSave)
-    //		{
-    // If we're coming in from a save game, then make buildings visible
-    // if the tile they're on is visible.
-    //		if(TEST_TILE_VISIBLE(selectedPlayer,mapTile(psBuilding->x>>TILE_SHIFT,psBuilding->y>>TILE_SHIFT)))
-    //		{
-    //			psBuilding->visible[selectedPlayer] = UBYTE_MAX;
-    //		}
-    //		}
 
     // Reveal any tiles that can be seen by the structure
     visTilesUpdate((BASE_OBJECT*)psBuilding,FALSE);
@@ -2120,31 +2027,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     //add the structure to the list - this enables it to be drawn whilst being built
     addStructure(psBuilding);
 
-    //		memset(psBuilding->visible, 0, sizeof(psBuilding->visible));
-    /* Not sure about above line - it concerns me, so... 
-    memset(psBuilding->visible, 0, (sizeof(UBYTE) * MAX_PLAYERS) );
-
-    /* Structure is trivially visible to the builder (owner) 
-    psBuilding->visible[player] = UBYTE_MAX;
-    
-    if (player == selectedPlayer)
-    { 
-      setStructTileDraw(psBuilding);
-    }
-
-//		if(FromSave)
-//		{
-      // If we're coming in from a save game, then make buildings visible
-      // if the tile they're on is visible.
-//		if(TEST_TILE_VISIBLE(selectedPlayer,mapTile(psBuilding->x>>TILE_SHIFT,psBuilding->y>>TILE_SHIFT)))
-//		{
-//			psBuilding->visible[selectedPlayer] = UBYTE_MAX;
-//		}
- //		}
-
-    // Reveal any tiles that can be seen by the structure
-    visTilesUpdate((BASE_OBJECT *)psBuilding,FALSE);*/
-
     gridAddObject((BASE_OBJECT*)psBuilding);
 
     clustNewStruct(psBuilding);
@@ -2152,6 +2034,7 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     //if resource extractor - need to remove oil feature and prox Msg
     if (pStructureType->type == REF_RESOURCE_EXTRACTOR)
     {
+      FEATURE* psFNext;
       //find the resource at this point
       for (FEATURE* psFeature = apsFeatureLists[0]; psFeature != nullptr; psFeature = psFNext)
       {
@@ -2160,14 +2043,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
         {
           if ((psFeature->x == psBuilding->x) AND (psFeature->y == psBuilding->y))
           {
-            //	//see if there is a proximity message FOR THE SELECTED PLAYER at this location
-            //	psMessage = findMessage((MSG_VIEWDATA *)psFeature, 
-            //		MSG_PROXIMITY, selectedPlayer);
-            //	if (psMessage)
-            //	{
-            //		removeMessage(psMessage, selectedPlayer);
-            //	}
-
             //remove it from the map
             turnOffMultiMsg(TRUE);			// dont send this one!
             removeFeature(psFeature);
@@ -2177,9 +2052,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
             SET_TILE_STRUCTURE(mapTile(psFeature->x >> TILE_SHIFT, psFeature->y >> TILE_SHIFT));
             // if it's a tall structure then flag it in the map.
             if (psBuilding->sDisplay.imd->ymax > TALLOBJECT_YMAX)
-              //#ifdef PSX
-              //DBPRINTF(("Tall Structure2 %d\n",psBuilding->sDisplay.imd->ymax));
-              //#endif
               SET_TILE_TALLSTRUCTURE(mapTile(psFeature->x >> TILE_SHIFT, psFeature->y >> TILE_SHIFT));
           }
         }
@@ -2207,12 +2079,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
       //increment the capacity and output for the owning structure
       if (((FACTORY*)psBuilding->pFunctionality)->capacity < SIZE_SUPER_HEAVY)
       {
-        //this happends gradually now - AB 5/1/99
-        /*subtract the power required to build BEFORE do anything*/
-        /*if (!usePower(player, pStructureType->powerToBuild))
-        {
-          return NULL;
-        }*/
         //store the % difference in body points before upgrading
         bodyDiff = PERCENT(psBuilding->body, structureBody(psBuilding));
 
@@ -2264,13 +2130,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
       //increment the capacity and research points for the owning structure
       if (((RESEARCH_FACILITY*)psBuilding->pFunctionality)->capacity < NUM_RESEARCH_MODULES)
       {
-        //this happends gradually now - AB 5/1/99
-        /*subtract the power required to build BEFORE do anything*/
-        /*if (!usePower(player, pStructureType->powerToBuild))
-        {
-          return NULL;
-        }*/
-
         //store the % difference in body points before upgrading
         bodyDiff = PERCENT(psBuilding->body, structureBody(psBuilding));
 
@@ -4644,278 +4503,6 @@ UDWORD fillStructureList(STRUCTURE_STATS** ppList, UDWORD selectedPlayer, UDWORD
   return count;
 }
 
-#ifdef PSX
-
-enum
-{
-  WVDIR_POINT,
-  WVDIR_HORIZONTAL,
-  WVDIR_VERTICAL,
-};BOOL WallBlockingTile(int x, int y)
-{
-  STRUCTURE* psStruct;
-
-  if (TILE_HAS_STRUCTURE(mapTile(x, y)))
-  {
-    psStruct = getTileStructure(x, y);
-    if (psStruct)
-    {
-      if (psStruct->pStructureType->type == REF_DEFENSE
-        OR
-      psStruct->pStructureType->type == REF_WALLCORNER
-      )
-      {
-        return FALSE;
-      }
-    }
-
-    return TRUE;
-  }
-
-  return FALSE;
-}BOOL DefenceBlockingTile(int x, int y)
-{
-  STRUCTURE* psStruct;
-
-  if (TILE_HAS_STRUCTURE(mapTile(x, y)))
-  {
-    psStruct = getTileStructure(x, y);
-    if (psStruct)
-    {
-      if (psStruct->pStructureType->type == REF_WALL
-        OR
-      psStruct->pStructureType->type == REF_WALLCORNER
-      )
-      {
-        return FALSE;
-      }
-    }
-
-    return TRUE;
-  }
-
-  return FALSE;
-}
-
-// Walls are a real drag
-//
-BOOL validWallLocation(HIGHLIGHT* site)
-{
-  SDWORD i, j;
-  STRUCTURE* psStruct;
-  FEATURE* psFeat;
-  int Direction;
-  int Len;
-
-  if (site->yBR - site->yTL != 0)
-  {
-    Direction = WVDIR_VERTICAL;
-    Len = site->yBR - site->yTL;
-  }
-  else if (site->xBR - site->xTL != 0)
-  {
-    Direction = WVDIR_HORIZONTAL;
-    Len = site->xBR - site->xTL;
-  }
-  else
-  {
-    Direction = WVDIR_POINT;
-    Len = 1;
-  }
-
-  printf("%d %d %d %d : ", site->xTL, site->yTL, site->xBR, site->yBR);
-  printf("%d\n", Direction);
-
-  if (Direction == WVDIR_HORIZONTAL)
-  {
-    j = site->yTL;
-    for (i = (UWORD)(site->xTL); i <= (UWORD)(site->xBR); i++)
-    {
-      if (((i != site->xTL) && (i != site->xBR)) || (Len < 2))
-      {
-        if (WallBlockingTile(i, j - 1)) { return FALSE; }
-        if (WallBlockingTile(i, j)) { return FALSE; }
-        if (WallBlockingTile(i, j + 1)) { return FALSE; }
-      }
-    }
-  }
-  else if (Direction == WVDIR_VERTICAL)
-  {
-    i = site->xTL;
-    for (j = (UWORD)(site->yTL); j <= (UWORD)(site->yBR); j++)
-    {
-      if (((j != site->yTL) && (j != site->yBR)) || (Len < 2))
-      {
-        if (WallBlockingTile(i - 1, j)) { return FALSE; }
-        if (WallBlockingTile(i, j)) { return FALSE; }
-        if (WallBlockingTile(i + 1, j)) { return FALSE; }
-      }
-    }
-  }
-  else
-  {
-    i = site->xTL;
-    j = site->yTL;
-
-    if (WallBlockingTile(i - 1, j - 1)) { return FALSE; }
-    if (WallBlockingTile(i + 1, j - 1)) { return FALSE; }
-    if (WallBlockingTile(i, j)) { return FALSE; }
-    if (WallBlockingTile(i - 1, j + 1)) { return FALSE; }
-    if (WallBlockingTile(i + 1, j + 1)) { return FALSE; }
-  }
-
-  // Dont allow build within one tile of any structure or a feature ( except walls & defences ).
-  for (i = (UWORD)(site->xTL - 1); i <= (UWORD)(site->xBR + 1); i++)
-  {
-    for (j = (UWORD)(site->yTL - 1); j <= (UWORD)(site->yBR + 1); j++)
-    {
-      if (i < site->xTL
-        OR i
-      >
-      site->xBR
-      OR j <site->yTL OR j> site
-      ->
-      yBR
-      )
-      {
-        if (TILE_HAS_FEATURE(mapTile(i, j)))
-        {
-          psFeat = getTileFeature(i, j);
-          if (psFeat AND psFeat
-          ->
-          psStats->subType == FEAT_OIL_RESOURCE
-          )
-          {
-            return FALSE;
-          }
-        }
-
-        if (TILE_HAS_STRUCTURE(mapTile(i, j)))
-        {
-          psStruct = getTileStructure(i, j);
-          if (psStruct)
-          {
-            if (!(psStruct->pStructureType->type == REF_WALL
-              OR
-            psStruct->pStructureType->type == REF_WALLCORNER
-            OR
-            psStruct->pStructureType->type == REF_DEFENSE
-            )
-            )
-            {
-              return FALSE;
-            }
-          }
-        }
-      }
-    }
-  }
-
-  return TRUE;
-}
-
-// Check against structures already on the map to see if a defence location is valid.
-//
-BOOL validDefenceLocation(HIGHLIGHT* site)
-{
-  SDWORD i, j;
-  STRUCTURE* psStruct;
-  FEATURE* psFeat;
-
-  for (i = (UWORD)(site->xTL - 1); i <= (UWORD)(site->xBR + 1); i++)
-  {
-    for (j = (UWORD)(site->yTL - 1); j <= (UWORD)(site->yBR + 1); j++)
-    {
-      if (i < site->xTL
-        OR i
-      >
-      site->xBR
-      OR j <site->yTL OR j> site
-      ->
-      yBR
-      )
-      {
-        if (DefenceBlockingTile(i, j)) { return FALSE; }
-        //				if (TILE_HAS_STRUCTURE(mapTile(i,j)))
-        //				{
-        //					psStruct = getTileStructure(i,j);
-        //					if (psStruct) {
-        //						if (!(psStruct->pStructureType->type == REF_WALL OR
-        //							psStruct->pStructureType->type == REF_WALLCORNER))
-        //						{
-        //							return FALSE;
-        //						}
-        //					}
-        //				}
-
-        //cannot build within one tile of an oil resource
-        if (TILE_HAS_FEATURE(mapTile(i, j)))
-        {
-          psFeat = getTileFeature(i, j);
-          if (psFeat AND psFeat
-          ->
-          psStats->subType == FEAT_OIL_RESOURCE
-          )
-          {
-            return FALSE;
-          }
-        }
-      }
-    }
-  }
-
-  return TRUE;
-}
-
-// Check against structures already on the map to see if a structure location is valid.
-//
-BOOL validStructureLocation(HIGHLIGHT* site)
-{
-  SDWORD i, j;
-  STRUCTURE* psStruct;
-  FEATURE* psFeat;
-
-  /*need to check there is one tile between buildings*/
-  for (i = (UWORD)(site->xTL - 1); i <= (UWORD)(site->xBR + 1); i++)
-  {
-    for (j = (UWORD)(site->yTL - 1); j <= (UWORD)(site->yBR + 1); j++)
-    {
-      if (i < site->xTL
-        OR i
-      >
-      site->xBR
-      OR j <site->yTL OR j> site
-      ->
-      yBR
-      )
-      {
-        if (TILE_HAS_STRUCTURE(mapTile(i, j)))
-        {
-          psStruct = getTileStructure(i, j);
-          if (psStruct) { return FALSE; }
-        }
-
-        //cannot build within one tile of a oil resource
-        if (TILE_HAS_FEATURE(mapTile(i, j)))
-        {
-          psFeat = getTileFeature(i, j);
-          if (psFeat AND psFeat
-          ->
-          psStats->subType == FEAT_OIL_RESOURCE
-          )
-          {
-            return FALSE;
-          }
-        }
-      }
-    }
-  }
-
-  return TRUE;
-}
-
-#endif
-
 /* checks that the location is a valid one to build on and sets the outline colour
 x and y in tile-coords*/
 BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL bCheckBuildQueue)
@@ -4924,7 +4511,6 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
   FEATURE* psFeat;
   STRUCTURE_STATS* psBuilding;
   BOOL valid = TRUE;
-  //UDWORD				i, j, min, max;
   SDWORD i, j;
   UDWORD min, max;
   HIGHLIGHT site;
@@ -4955,12 +4541,7 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
     //if we're dragging the wall/defense we need to check along the current dragged size
     if (wallDrag.status != DRAG_INACTIVE)
     {
-#ifdef WIN32
       if (psBuilding->type == REF_WALL OR psBuilding->type == REF_DEFENSE)
-#else
-      //only a wall on PSX
-      if (psBuilding->type == REF_WALL)
-#endif
       {
         UWORD dx, dy;
 
@@ -8809,299 +8390,3 @@ BOOL lasSatStructSelected(STRUCTURE* psStruct)
 
   return FALSE;
 }
-
-/******************** demo stuff ************************/
-/*
-#ifdef DEMO
-
-void printAvailStructs(void)
-{
-  UDWORD	stNum;
-
-  for (stNum = 0; stNum<numStructureStats; stNum++)
-  {
-    if (apStructTypeLists[0][stNum] == AVAILABLE)
-    {
-      DBPRINTF(("%s available\n", asStructureStats[stNum].pName));
-    }
-  }
-}
-
-//function to create the structures necessary for the demo. Allocates the IMD models
-BOOL demoStructs(void)
-{
-  UDWORD				count;
-  STRUCTURE_STATS		*psBuilding = asStructureStats;
-  STRUCTURE_STATS		*psNewStructure = asStructureStats + numStructureStats;
-
-  //get the stats for a wall
-  for (count=0; count < numStructureStats; count++, psBuilding++)
-  {
-    if (psBuilding->type == REF_WALL)
-    {
-      //create Corner Wall 1
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats, "Corner Wall 1", REF_CORNER1))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbcr1.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Corner Wall 2
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 1, "Corner Wall 2", REF_CORNER2))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbcr2.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Corner Wall 3
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 2, "Corner Wall 3", REF_CORNER3))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbcr3.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //Create Corner Wall 4
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 3, "Corner Wall 4", REF_CORNER4))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbcr4.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Gate1
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 4, "Gate 1", REF_GATE1))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbgt1.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Gate2
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 5, "Gate 2", REF_GATE2))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbgt2.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Gate3
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 6, "Gate 3", REF_GATE3))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbgt3.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Gate4
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 7, "Gate 4", REF_GATE4))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbgt4.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      break;
-    }
-  }
-
-  psBuilding = asStructureStats;
-  //get the stats for a defense structure
-  for (count=0; count < numStructureStats; count++, psBuilding++)
-  {
-    if (strcmp(psBuilding->pName, "Gun Tower") == 0)
-    {
-      //create Corner Tower 1
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 8, "Corner Tower 1", REF_TOWER1))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbtw1.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Corner Tower 2
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 9, "Corner Tower 2", REF_TOWER2))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbtw2.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-    psNewStructure++;
-
-      //create Corner Tower 3
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 10, "Corner Tower 3", REF_TOWER3))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbtw3.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-
-      //create Corner Tower 4
-      if (!createStructureStat(psBuilding, psNewStructure, REF_STRUCTURE_START + 
-        numStructureStats + 11, "Corner Tower 4", REF_TOWER4))
-      {
-        return FALSE;
-      }
-      //set the IMD for the structure
-      psNewStructure->pIMD = (iIMDShape *) resGetData("IMD", "blbrbtw4.imd");
-      if (psNewStructure->pIMD == NULL)
-      {
-        DBERROR(("Cannot find the structure IMD for record %s", 
-          psNewStructure->pName));
-        return FALSE;
-      }
-      psNewStructure++;
-      break;
-    }
-  }
-  
-  numStructureStats += NUM_DEMO_STRUCTS;
-
-  return TRUE;
-}
-
-BOOL createStructureStat(STRUCTURE_STATS *psBuilding, STRUCTURE_STATS *psNewStructure,
-             UDWORD ref, STRING *pName, UDWORD type)
-{
-  UDWORD		i;
-
-  memcpy(psNewStructure, psBuilding, sizeof(STRUCTURE_STATS));
-  //change the name, ref and type
-  psNewStructure->ref = ref;
-  psNewStructure->type = type;
-
-  //allocate storage for the name
-  psNewStructure->pName = (STRING *) MALLOC(MAX_NAME_SIZE);
-  if (psNewStructure->pName == NULL)
-  {
-    DBERROR(("Structure Stats Name - Out of memory"));
-    return FALSE;
-  }	
-  strcpy(psNewStructure->pName, pName);
-
-  //allocate storage for the weapons and functions - if any
-  if (psNewStructure->numWeaps > 0)
-  {
-    psNewStructure->asWeapList = (WEAPON_STATS **)MALLOC(psNewStructure->
-      weaponSlots * sizeof(WEAPON_STATS*));
-    if (psNewStructure->asWeapList == NULL)
-    {
-      DBERROR(("Out of memory assigning structure weapons"));
-      return FALSE;
-    }
-    //copy the stats across
-    for (i = 0; i < psNewStructure->numWeaps; i++)
-    {
-      psNewStructure->asWeapList[i] = psBuilding->asWeapList[i];
-    }
-  }
-  //allocate storage for the functions - if any
-  if (psNewStructure->numFuncs > 0)
-  {
-    psNewStructure->asFuncList = (FUNCTION **)MALLOC(psNewStructure->
-      numFuncs * sizeof(FUNCTION*));
-    if (psNewStructure->asFuncList == NULL)
-    {
-      DBERROR(("Out of memory assigning structure Functions"));
-      return FALSE;
-    }
-    //copy the stats across
-    for (i = 0; i < psNewStructure->numFuncs; i++)
-    {
-      psNewStructure->asFuncList[i] = psBuilding->asFuncList[i];
-    }
-  }
-  return TRUE;
-}
-
-#endif
-  */

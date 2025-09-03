@@ -24,7 +24,6 @@
 #include "atmos.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "cdaudio.h"
 #include "cdspan.h"
 #include "component.h"
 #include "console.h"
@@ -2586,42 +2585,21 @@ BOOL scrPlayCDAudio(void)
   if (!stackPopParams(1, VAL_INT, &iTrack))
     return FALSE;
 
-#ifdef WIN32
-
-#if defined(WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_PlayTrack(iTrack);
-#endif
-  //#ifdef PSX
-  //	cdAudio_PlayTrack( iTrack );	
-  //
-  //#endif
-#endif	// Playstation CD audio no hardcoded.
   return TRUE;
 }
 
 BOOL scrStopCDAudio(void)
 {
-#ifdef WIN32
-#if defined(WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Stop();
-#endif
-#endif	// Playstation CD audio no hardcoded.
   return TRUE;
 }
 
 BOOL scrPauseCDAudio(void)
 {
-#if defined(WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Pause();
-#endif
   return TRUE;
 }
 
 BOOL scrResumeCDAudio(void)
 {
-#if defined(WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
-  cdAudio_Resume();
-#endif
   return TRUE;
 }
 
@@ -2850,33 +2828,11 @@ BOOL scrStartMission(void)
   }
 
   //set the mission rolling...
-  //nextMissionType = missionType;
   nextMissionType = psNewLevel->type;
-  //	loopMissionState = LMS_SETUPMISSION;
   loopMissionState = LMS_CLEAROBJECTS;
-
-  /*	if (!setUpMission(missionType))
-    {
-      Fatal("Unable to start mission - %s", pGame));
-      return FALSE;
-    }*/
 
   return TRUE;
 }
-
-//end a mission - NO LONGER CALLED FROM SCRIPT
-/*BOOL scrEndMission(void)
-{
-	BOOL	status;
-
-	if (!stackPopParams(1, VAL_BOOL, &status))
-	{
-		return FALSE;
-	}
-
-	endMission(status);
-	return TRUE;
-}*/
 
 //set Snow (enable disable snow)
 BOOL scrSetSnow(void)
@@ -2886,12 +2842,10 @@ BOOL scrSetSnow(void)
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
 
-#ifdef WIN32
   if (bState)
     atmosSetWeatherType(WT_SNOWING);
   else
     atmosSetWeatherType(WT_NONE);
-#endif
   return TRUE;
 }
 

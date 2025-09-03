@@ -17,8 +17,6 @@ BOOL scanGameSpyFlags(LPSTR gflag, LPSTR value);
 
 // whether to start windowed
 BOOL clStartWindowed = TRUE;
-// whether to play the intro video
-BOOL clIntroVideo;
 
 // let the end user into debug mode....
 BOOL bAllowDebugMode = FALSE;

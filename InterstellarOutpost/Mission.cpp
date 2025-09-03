@@ -1,43 +1,30 @@
 #include "pch.h"
 #include "Action.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "BitImage.h"
-#include "cdaudio.h"
 #include "CDSpan.h"
 #include "Cluster.h"
 #include "Console.h"
-#include "csnap.h"
 #include "Display.h"
 #include "Display3D.h"
 #include "Droid.h"
 #include "Effects.h"
 #include "Environ.h"
 #include "FrontEnd.h"
-#include "game.h"
+#include "GTime.h"
 #include "Gateway.h"
 #include "Group.h"
-#include "GTime.h"
 #include "HCI.h"
 #include "IntDisplay.h"
 #include "IntImage.h"
 #include "KeyMap.h"
 #include "Label.h"
 #include "Levels.h"
-#include "loadsave.h"
 #include "Loop.h"
 #include "MapGrid.h"
 #include "Message.h"
-#include "mission.h"
-#include "multiplay.h"
 #include "Order.h"
-#include "pieBlitFunc.h"
-#include "pieState.h"
-#include "power.h"
-#include "projectile.h"
 #include "Radar.h"
 #include "Research.h"
-#include "resource.h"
 #include "Scores.h"
 #include "Script.h"
 #include "ScriptTabs.h"
@@ -49,6 +36,18 @@
 #include "WarCAM.h"
 #include "Widget.h"
 #include "Wrappers.h"
+#include "audio.h"
+#include "audio_id.h"
+#include "csnap.h"
+#include "game.h"
+#include "loadsave.h"
+#include "mission.h"
+#include "multiplay.h"
+#include "pieBlitFunc.h"
+#include "pieState.h"
+#include "power.h"
+#include "projectile.h"
+#include "resource.h"
 
 extern CURSORSNAP InterfaceSnap;
 
@@ -3102,21 +3101,10 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef WIN32
-
-  // add some funky beats
-  cdAudio_PlayTrack(2);	// 2= frontend music.
-
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
     pie_LoadBackDrop(SCREEN_MISSIONEND,TRUE);
   else
     pie_LoadBackDrop(SCREEN_MISSIONEND,FALSE);
-
-#else
-
-	LoadBackdrop("frontend.tim",USEPRIMBUFFERS);
-	StartBackdropDisplay();
-#endif
 
   sFormInit.formID = 0;
   sFormInit.id = IDMISSIONRES_BACKFORM;
@@ -3128,17 +3116,9 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sFormInit.pDisplay = intDisplayMissionBackDrop;
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
-#ifdef PSX
-	bDisplayScores = TRUE;
-#endif
-  //#endif
 
   // TITLE
   sFormInit.formID = IDMISSIONRES_BACKFORM;
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-//	sFormInit.formID		= 0;
-#endif
   sFormInit.id = IDMISSIONRES_TITLE;
   sFormInit.style = WFORM_PLAIN;
   sFormInit.x = MISSIONRES_TITLE_X;
@@ -3148,17 +3128,11 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sFormInit.disableChildren = TRUE;
   sFormInit.pDisplay = intOpenPlainForm;	//intDisplayPlainForm;
   // removed for more space
-  //#ifndef WIN32
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
-  //#endif
 
   // add form 
   sFormInit.formID = IDMISSIONRES_BACKFORM;
-#ifdef PSX
-	WidgSetOTIndex(OT2D_BACK);
-//	sFormInit.formID		= 0;
-#endif
   sFormInit.id = IDMISSIONRES_FORM;
   sFormInit.style = WFORM_PLAIN;
   sFormInit.x = MISSIONRES_X;
@@ -3170,9 +3144,6 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FORE);
-#endif
   // description of success/fail
   memset(&sLabInit, 0, sizeof(W_LABINIT));
   sLabInit.formID = IDMISSIONRES_TITLE;
@@ -3184,33 +3155,16 @@ static BOOL _intAddMissionResult(BOOL result, BOOL bPlaySuccess)
   sLabInit.height = 16;
   if (result)
   {
-#ifdef WIN32
     //don't bother adding the text if haven't played the audio
     if (bPlaySuccess)
       sLabInit.pText = strresGetString(psStringRes, STR_MR_OBJECTIVE_ACHIEVED);//"Objective Achieved";
-#else	// might want to do this on PC as well. Apparently not!
-		// If the've won the game then..
-		if(testPlayerHasWon()) {
-			// In fastplay say "Practice Complete"
-			if(GetInFastPlay()) {
-	  			sLabInit.pText = strresGetString(psStringRes,STR_MR_PRACTICE_COMPLETE);
-			} else {
-				// In the real game say "Victory"
-	  			sLabInit.pText = strresGetString(psStringRes,STR_MR_VICTORY);
-			}
-		} else {
-  			sLabInit.pText = strresGetString(psStringRes,STR_MR_OBJECTIVE_ACHIEVED);//"Objective Achieved";
-		}
-#endif
   }
   else
     sLabInit.pText = strresGetString(psStringRes, STR_MR_OBJECTIVE_FAILED);//"Objective Failed;
   sLabInit.FontID = WFont;
   //removed for more space
-  //#ifndef WIN32
   if (!widgAddLabel(psWScreen, &sLabInit))
     return FALSE;
-  //#endif
   // options.
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDMISSIONRES_FORM;
@@ -3307,20 +3261,6 @@ BOOL intAddMissionResult(BOOL result, BOOL bPlaySuccess)
 {
   /* save result */
   g_bMissionResult = result;
-
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		// Only one parameter so it will be in a register not on the stack so
-		// we don't need to copy into a static.
-		ret = _intAddMissionResult(result, bPlaySuccess);
-		SetSpAltNormal();
-		return ret;
-	}
-#endif
   return _intAddMissionResult(result, bPlaySuccess);
 }
 
@@ -3329,8 +3269,6 @@ void intRemoveMissionResultNoAnim(void)
   widgDelete(psWScreen, IDMISSIONRES_TITLE);
   widgDelete(psWScreen, IDMISSIONRES_FORM);
   widgDelete(psWScreen, IDMISSIONRES_BACKFORM);
-
-  cdAudio_Stop();
 
   MissionResUp = FALSE;
   ClosingMissionRes = FALSE;

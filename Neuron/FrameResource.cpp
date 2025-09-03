@@ -54,8 +54,6 @@ void resDoResLoadCallback()
 /* Initialise the resource module */
 BOOL resInitialise(void)
 {
-  //	BOOL res;
-
   ASSERT_TEXT(psResTypes == NULL, "resInitialise: resource module hasn't been shut down??");
   psResTypes = nullptr;
 
@@ -67,13 +65,6 @@ BOOL resInitialise(void)
   ResetResourceFile();
 
   ResetBinaryResourceTypeCount();		//Reset the binary types
-
-#ifdef BINARY_PIES
-	AddBinaryResourceType("IMD");
-#endif
-#ifdef BINARY_SCRIPTS
-	AddBinaryResourceType("SCRIPT");
-#endif
 
   return TRUE;
 }
@@ -269,7 +260,6 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   if (!retVal)
   {
     DBERROR(("Couldn't close %s\n%s", pFileName, winErrorToString(GetLastError())));
-    return FALSE;
   }
 
   return TRUE;
@@ -440,24 +430,16 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
       return FALSE;
     }
 
-    //	#ifdef DEBUG
-    {
-      UDWORD HashedName = HashStringIgnoreCase(pFile);
-      for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
-        if (psRes->HashedID == HashedName)
-        {
-#ifdef WIN32
-          DBPRINTF(("resLoadFile: Duplicate file name: %s (hash %x) for type %s",pFile, HashedName, psT->aType));
-#else
-					DBPRINTF(("resLoadFile: Duplicate file name: %s (hash %x) for type %x",pFile, HashedName, psT->HashedType));
-#endif
-          //ASSERT(2+2==5);
+    UDWORD HashedName = HashStringIgnoreCase(pFile);
+    for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
+      if (psRes->HashedID == HashedName)
+      {
+        DBPRINTF(("resLoadFile: Duplicate file name: %s (hash %x) for type %s",pFile, HashedName, psT->aType));
 
-          // assume that they are actually both the same and silently fail
-          // lovely little hack to allow some files to be loaded from disk (believe it or not!).
-          return TRUE;
-        }
-    }
+        // assume that they are actually both the same and silently fail
+        // lovely little hack to allow some files to be loaded from disk (believe it or not!).
+        return TRUE;
+      }
 
     //	#endif
 
@@ -465,7 +447,6 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
     if (strlen(aCurrResDir) + strlen(pFile) + 1 >= FILE_MAXCHAR)
     {
       DBERROR(("resLoadFile: Filename too long!!\n%s%s", aCurrResDir, pFile));
-      return FALSE;
     }
     strcpy(aFileName, aCurrResDir);
 
@@ -473,9 +454,6 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
     for (UDWORD BinaryType = 0; BinaryType < BinaryResourceTypeCount; BinaryType++)
       if (strcmp(pType, BinaryTypeNames[BinaryType]) == 0)
       {
-#ifdef DEBUG
-        //			DBPRINTF(("BINARY TYPE FOUND - [%s]\n",pType));
-#endif
         aFileName[strlen(aFileName) - 1] = 0;	// shorten string by 1 character to remove slash
         strcat(aFileName, ".BIN\\");			// add the binary directory extension		
         break;								// exit out of the loop
@@ -496,7 +474,6 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
       if (Result == FALSE)
       {
         DBERROR(("resLoadFile: Unable to retreive resource - %d",aFileName));
-        return (FALSE);
       }
 
       // Now process the buffer data
@@ -529,9 +506,8 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
       if (!psRes)
       {
         DBERROR(("resLoadFile: Out of memory"));
-        psT->release(pData);
-        return FALSE;
       }
+
       // LastResourceFilename may have been changed (e.g. by TEXPAGE loading)
       resDataInit(psRes, LastResourceFilename, HashStringIgnoreCase(LastResourceFilename), pData, resBlockID);
 
@@ -558,28 +534,17 @@ void* resGetDataFromHash(const char* pType, UDWORD HashedID)
       break;
   if (psT == nullptr)
   {
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
-#endif
     Fatal("resGetData: Unknown type: %s", pType);
-    return nullptr;
   }
 
-  {
-    //		UDWORD HashedID=HashStringIgnoreCase(pID);
-    for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
-      if (psRes->HashedID == HashedID)
-        /* We found it */
-        break;
-  }
+  for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
+    if (psRes->HashedID == HashedID)
+      /* We found it */
+      break;
 
   if (psRes == nullptr)
   {
-#ifdef PSX
-		DBPRINTF(("resGetDataFromHash: Unknown ID:"));
-#endif
     Fatal("resGetDataFromHash: Unknown ID:");
-    return nullptr;
   }
 
 #ifdef DEBUG
@@ -603,26 +568,17 @@ void* resGetData(const char* pType, const STRING* pID)
       break;
   if (psT == nullptr)
   {
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
-#endif
     Fatal("resGetData: Unknown type: %s", pType);
-    return nullptr;
   }
 
-  {
-    UDWORD HashedID = HashStringIgnoreCase(pID);
-    for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
-      if (psRes->HashedID == HashedID)
-        /* We found it */
-        break;
-  }
+  UDWORD HashedID = HashStringIgnoreCase(pID);
+  for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
+    if (psRes->HashedID == HashedID)
+      /* We found it */
+      break;
 
   if (psRes == nullptr)
   {
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown ID: %s\n", pID));
-#endif
     Fatal("resGetData: Unknown ID: %s", pID);
     return nullptr;
   }
@@ -648,8 +604,7 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 
   if (psT == nullptr)
   {
-    Fatal("resGetHashfromData: Unknown type: %x", HashedType);
-    return FALSE;
+    Fatal("resGetHashfromData: Unknown type: 0x{:x}", HashedType);
   }
 
   // Find the resource
@@ -659,8 +614,7 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
 
   if (psRes == nullptr)
   {
-    Fatal("resGetHashfromData:: couldn't find data for type %x\n", HashedType);
-    return FALSE;
+    Fatal("resGetHashfromData:: couldn't find data for type 0x{:x}\n", HashedType);
   }
 
   *pHash = psRes->HashedID;
@@ -668,68 +622,11 @@ BOOL resGetHashfromData(const char* pType, void* pData, UDWORD* pHash)
   return TRUE;
 }
 
-#if(0)
-// return the ID string for a piece of data
-// This now no longer works ... this is used for the savegame code ... sorry jeremey
-// now use resGetHashfromData()  instead
-BOOL resGetIDfromData(const char* pType, void *pData, STRING **ppID)
-{
-#ifdef NORESHASH //WIN32
-	RES_TYPE	*psT;
-	RES_DATA	*psRes;
-
-	// Find the correct type
-	for(psT = psResTypes; resValidType(psT); psT = resNextType(psT) )
-	{
-		if (strcmp(psT->aType, pType) == 0)
-		{
-			break;
-		}
-	}
-	if (psT == NULL)
-	{
-#ifdef PSX
-		DBPRINTF(("resGetData: Unknown type: %s\n", pType));
-#endif
-		Fatal("resGetData: Unknown type: %s", pType));
-		return FALSE;
-	}
-
-
-	// Find the resource
-	for(psRes = psT->psRes; psRes; psRes = psRes->psNext)
-	{
-
-		if (resGetResDataPointer(psRes) == pData)
-		{
-			break;
-		}
-	}
-
-	if (psRes == NULL)
-	{
-#ifdef PSX
-		DBPRINTF(("resGetIDfromData: couldn't find data for type %s\n", pType));
-#endif
-		Fatal("resGetIDfromData: couldn't find data for type %s\n", pType));
-		return FALSE;
-	}
-
-	*ppID = psRes->aID;
-
-	return TRUE;
-#else
-	return FALSE;
-#endif
-}
-#endif
-
 /* Simply returns true if a resource is present */
 BOOL resPresent(const char* pType, const STRING* pID)
 {
   RES_TYPE* psT;
   RES_DATA* psRes;
-  //	STRING		aID[RESID_MAXCHAR];
 
   // Find the correct type
   UDWORD HashedType = HashString(pType);
@@ -740,18 +637,13 @@ BOOL resPresent(const char* pType, const STRING* pID)
 
   /* Bow out if unrecognised type */
   if (psT == nullptr)
-    //		Fatal("resPresent: Unknown type"));
     return FALSE;
 
-  {
-    UDWORD HashedID = HashStringIgnoreCase(pID);
-    //		DBPRINTF(("%x - %d\n",HashedID,pID));
-    for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
-      //	DBPRINTF(("!= %x\n",psRes->HashedID));
-      if (psRes->HashedID == HashedID)
-        /* We found it */
-        break;
-  }
+  UDWORD HashedID = HashStringIgnoreCase(pID);
+  for (psRes = psT->psRes; psRes; psRes = psRes->psNext)
+    if (psRes->HashedID == HashedID)
+      /* We found it */
+      break;
 
   /* Did we find it? */
   if (psRes != nullptr)
@@ -773,11 +665,7 @@ void resReleaseAll(void)
 #ifdef DEBUG
       if (psRes->usage == 0)
       {
-#ifdef WIN32
         DBPRINTF(("%s resource: %s(%04x) not used\n", psT->aType, psRes->aID,psRes->HashedID));
-#else
-				DBPRINTF(("type %x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
       }
 #endif
       if (psT->release != nullptr)
@@ -814,11 +702,7 @@ void resReleaseBlockData(SDWORD blockID)
 #ifdef DEBUG
         if (psRes->usage == 0)
         {
-#ifdef WIN32
           DBPRINTF(("%s resource: %x not used\n", psT->aType, psRes->HashedID));
-#else
-					DBPRINTF(("%x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
         }
 #endif
         if (psT->release != nullptr)
@@ -859,11 +743,7 @@ void resReleaseAllData(void)
 #ifdef DEBUG
       if (psRes->usage == 0)
       {
-#ifdef WIN32
         DBPRINTF(("%s resource: %x not used\n", psT->aType, psRes->HashedID));
-#else
-					DBPRINTF(("%x resource: %x not used\n", psT->HashedType, psRes->HashedID));
-#endif
       }
 #endif
 
@@ -908,7 +788,6 @@ void resDefineLoadFuncTable(RES_TYPE* ResourceTypes)
   RES_TYPE* CurrRes = psResTypes;
   while (CurrRes->aType)
   {
-    //		DBPRINTF(("type = [%s]\n",CurrRes->aType));
     CurrRes->HashedType = HashString(CurrRes->aType);
     CurrRes++;
   }

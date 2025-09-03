@@ -42,9 +42,6 @@
     <ClCompile Include="Form.cpp" />
     <ClCompile Include="Frame.cpp" />
     <ClCompile Include="FrameResource.cpp" />
-    <ClCompile Include="Getdxver.cpp">
-      <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">NotUsing</PrecompiledHeader>
-    </ClCompile>
     <ClCompile Include="GTime.cpp" />
     <ClCompile Include="HashTabl.cpp" />
     <ClCompile Include="Heap.cpp" />
@@ -150,7 +147,6 @@
     <ClInclude Include="FrameInt.h" />
     <ClInclude Include="FrameResource.h" />
     <ClInclude Include="GameMath.h" />
-    <ClInclude Include="Geo.h" />
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hashtabl.h" />
     <ClInclude Include="Heap.h" />

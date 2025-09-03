@@ -1449,9 +1449,6 @@
     <None Include="Assets\Images\Intfac4.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Images\pspbrwse.jbf">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
     <None Include="Assets\keymap.map" />
     <None Include="Assets\Misc\arrow.PIE">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
@@ -1801,7 +1798,6 @@
     <None Include="Assets\Multiplay\Maps\8c-MizaMaze\TTypes.ttp">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\noVideo.rpl" />
     <None Include="Assets\palette.bin" />
     <None Include="Assets\Script\Data\basic.vlo">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
@@ -4963,7 +4959,6 @@
     <ClCompile Include="AudioId.cpp" />
     <ClCompile Include="Bridge.cpp" />
     <ClCompile Include="Bucket3d.cpp" />
-    <ClCompile Include="CdAudio.cpp" />
     <ClCompile Include="CDSpan.cpp" />
     <ClCompile Include="Cheat.cpp" />
     <ClCompile Include="clParse.cpp" />
@@ -5088,7 +5083,6 @@
     <ClInclude Include="Bucket3d.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletDef.h" />
-    <ClInclude Include="Cdaudio.h" />
     <ClInclude Include="CDSpan.h" />
     <ClInclude Include="Cheat.h" />
     <ClInclude Include="clParse.h" />

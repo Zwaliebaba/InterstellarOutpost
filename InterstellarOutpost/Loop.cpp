@@ -2,7 +2,6 @@
 #include "Loop.h"
 #include "animobj.h"
 #include "audio.h"
-#include "cdAudio.h"
 #include "Cluster.h"
 #include "cmdDroid.h"
 #include "Console.h"
@@ -385,46 +384,9 @@ GAMECODE gameLoop(void)
 
       DBP1(("loop: Smoke/Explosion Update\n"));
 
-      /* Ensure smoke drifts up! */
-      //			raiseSmoke();
-      //			updateGravitons();
-
       /* update animations */
       animObj_Update();
 
-      /* Raise and increase frames of explosions */
-      //			updateExplosions();
-      /* Update all the temporary world effects */
-      //			processEffects();
-
-      //			flushConsoleMessages();
-      //			clustDisplay();
-
-      //}
-      // Don't update the game world if the design screen is up and single player game
-      //if (((intRetVal != INT_FULLSCREENPAUSE ) || bMultiPlayer) AND ((intRetVal != 
-      //	INT_INTELNOSCROLL) || bMultiPlayer))
-      //{
-      //not any more!
-      //need to be able to scroll and have radar still in Intelligence Screen - 
-      //but only if 3D View is not up
-      /*if(!getWarCamStatus())
-      {
-        scroll();
-      }*/
-      //}
-      // Don't update the game world if the design screen is up and single player game
-      //if ((intRetVal != INT_FULLSCREENPAUSE ) || bMultiPlayer) 
-      //{
-      //			DBP1(("Radar update \n"));
-      //			/* Make radar line sweep and colour cycle */
-      //			updateRadar();
-      //}
-
-      // Don't update the game world if the design screen is up and single player game
-      //if ((intRetVal != INT_FULLSCREENPAUSE AND intRetVal != 
-      //	INT_INTELPAUSE) || bMultiPlayer)
-      //{
       DBP1(("loop: Objmem Update\n"));
 
       objmemUpdate();
@@ -450,7 +412,7 @@ GAMECODE gameLoop(void)
     if (InGameOpUp)		// ingame options menu up, run it!
     {
       intRunInGameOptions();
-      //			processFrontendSnap(FALSE);
+
       widgval = widgRunScreen(psWScreen);
       intProcessInGameOptions(widgval);
       if (widgval == INTINGAMEOP_QUIT_CONFIRM)
@@ -501,7 +463,6 @@ GAMECODE gameLoop(void)
   }
 
   /* Check for quit */
-  //	if (keyPressed(KEY_ESC) || intRetVal == INT_QUIT)
   if ((intRetVal == INT_QUIT) || fastExit)
   {
     if (!video)
@@ -537,18 +498,6 @@ GAMECODE gameLoop(void)
       {
         if (display3D)
         {
-          /*bPlayerHasHQ=FALSE;
-					for (psStructure = apsStructLists[selectedPlayer]; psStructure AND 
-						!bPlayerHasHQ; psStructure = psStructure->psNext)
-					{
-						if (psStructure->pStructureType->type == REF_HQ)
-						{
-							bPlayerHasHQ = TRUE;
-						}
-					}
-					*/
-          //	bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
-
           if ( //(intRetVal != INT_INTELPAUSE) &&
             (dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
           {
@@ -598,11 +547,6 @@ GAMECODE gameLoop(void)
 
 #ifdef WIN32
       if (bMultiPlayer)
-        //				if((game.type == DMATCH) && !MultiMenuUp)
-        //				{
-        //					intDisplayMiniMultiMenu();
-        //				}
-
         if (bDisplayMultiJoiningStatus)
         {
           intDisplayMultiJoiningStatus(bDisplayMultiJoiningStatus);
@@ -638,34 +582,6 @@ GAMECODE gameLoop(void)
       }
       //#endif
     }
-  /*else if (!quitting)
-  {
-    // Display the in game interface 
-//#ifdef PSX
-//		DrawMousePointer(mouseX(),mouseY());	// add the mouse pointer as a primative
-//#endif
-
-    DBP1(("loop: Display widgets\n"));
-    if(widgetsOn)
-    {
-      pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-      pie_SetFogStatus(FALSE);
-
-      intDisplayWidgets();
-
-      pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-      pie_SetFogStatus(TRUE);
-    }
-
-    if(pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-      pie_SetFogStatus(FALSE);
-      pie_DrawMouse(mouseX(),mouseY());
-      pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-      pie_SetFogStatus(TRUE);
-    }
-  }*/
 
   DBP1(("loop: key presses\n"));
 
@@ -679,23 +595,6 @@ GAMECODE gameLoop(void)
       bQuitVideo = FALSE;
     }
   }
-
-  /* Check for pause */
-  //	if (!video)
-  //	{
-  //		if (keyPressed(KEY_F12) && !paused)
-  //		{
-  //			paused = TRUE;
-  //			gameTimeStop();
-  //		addGameMessage("Game Status : PAUSED",1000, TRUE);
-  //			addConsoleMessage("Game has been paused",DEFAULT_JUSTIFY);
-  //		}
-  //		else if (keyPressed(KEY_F12) && paused)
-  //		{
-  //			paused = FALSE;
-  //			gameTimeStart();
-  //		}
-  //	}		// ALL THIS GUBBINS DONE IN A PROPER KEYMAPPING NOW (A DEBUG ONE THOUGH!).
 
   DBP1(("loop: flip\n"));
 
@@ -1008,10 +907,10 @@ void loop_ClearVideoPlaybackMode(void)
   paused = FALSE;
   video = FALSE;
   gameTimeStart();
-  //	pie_SetFogStatus(TRUE);
+
   if (!pie_Hardware())
     screenToggleVideoPlaybackMode();
-  cdAudio_Resume();
+
   ASSERT_TEXT(videoMode == 0,"loop_ClearVideoPlaybackMode: out of sync.");
 }
 

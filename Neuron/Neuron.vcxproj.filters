@@ -193,9 +193,6 @@
     <ClCompile Include="Fbf.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Getdxver.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="Imd.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -490,9 +487,6 @@
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="Fbf.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="Geo.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="Imd.h">

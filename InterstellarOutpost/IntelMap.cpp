@@ -1,28 +1,27 @@
 #include "pch.h"
 #include "IntelMap.h"
-#include "audio.h"
 #include "Button.h"
-#include "cdaudio.h"
 #include "Display.h"
 #include "GTime.h"
 #include "HCI.h"
 #include "IntDisplay.h"
+#include "IntImage.h"
 #include "Loop.h"
 #include "MapDisplay.h"
 #include "Message.h"
-#include "multiplay.h"
 #include "Objects.h"
-#include "piedef.h"
-#include "rendmode.h"
 #include "Research.h"
 #include "ScriptExtern.h"
-#include "seqDisp.h"
 #include "Text.h"
+#include "TextDraw.h"
 #include "Widget.h"
+#include "audio.h"
 #include "csnap.h"
 #include "intfac.h"
-#include "IntImage.h"
-#include "TextDraw.h"
+#include "multiplay.h"
+#include "piedef.h"
+#include "rendmode.h"
+#include "seqDisp.h"
 
 extern CURSORSNAP InterfaceSnap;
 
@@ -56,12 +55,6 @@ extern CURSORSNAP InterfaceSnap;
 #define INTMAP_MSGWIDTH			OBJ_WIDTH
 #define INTMAP_MSGHEIGHT		OBJ_HEIGHT
 
-/*3D View message form screen positions relative to INTMAP_FORM */
-//#define INTMAP_VIEWX			211
-//#define INTMAP_VIEWY			(-260)	
-//#define INTMAP_VIEWWIDTH		MSG_BUFFER_WIDTH
-//#define INTMAP_VIEWHEIGHT		MSG_BUFFER_HEIGHT
-
 /* Length of time the message stays on the bottom of the screen for in milliseconds */
 #define	INTEL_TXT_LIFE			2000
 
@@ -94,29 +87,18 @@ extern CURSORSNAP InterfaceSnap;
 #define	INTMAP_PIEX				((INTMAP_RESEARCHWIDTH-INTMAP_PIEWIDTH)/2)
 #define INTMAP_PIEY				(24+24)	//24	
 #endif
-//#define INTMAP_PIEWIDTH		240
-//#define INTMAP_PIEHEIGHT		169
 /*dimensions for FLIC view section relative to IDINTMAP_MSGVIEW*/
 #define	INTMAP_FLICX			245
 #define INTMAP_FLICY			24
 #define	INTMAP_FLICWIDTH		192
 #define INTMAP_FLICHEIGHT		170
 /*dimensions for TEXT view section relative to IDINTMAP_MSGVIEW*/
-#ifdef WIN32
 #define	INTMAP_TEXTX			0
 #define INTMAP_TEXTY			200
 #define	INTMAP_TEXTWIDTH		INTMAP_RESEARCHWIDTH
 #define INTMAP_TEXTHEIGHT		88
 #define TEXT_XINDENT				5
 #define TEXT_YINDENT				5
-#else
-#define	INTMAP_TEXTX			6
-#define INTMAP_TEXTY			(200+INTMAP_RESEARCHY)
-#define	INTMAP_TEXTWIDTH		(640-32)	//INTMAP_RESEARCHWIDTH
-#define INTMAP_TEXTHEIGHT		88
-#define TEXT_XINDENT			5
-#define TEXT_YINDENT			0
-#endif
 
 //position for text on full screen video
 #ifdef WIN32
@@ -249,8 +231,6 @@ BOOL _intAddIntelMap(void)
   }
   else
     audio_StopAll();
-
-  cdAudio_Pause();
 
   //add message to indicate game is paused - single player mode
   if (PAUSE_DISPLAY_CONDITION)
@@ -924,32 +904,14 @@ void intCleanUpIntelMap(void)
   }
   resetIntelligencePauseState();
   immediateMessage = FALSE;
-
-#ifdef PSX
-	if(GetControllerType(0) == CON_MOUSE) {
-		intAddMouseInterface();
-	}
-	UnloadResearchStrings();
-	// Restart the CD audio.
-	cdAudio_RestartTrack();
-#else
-  cdAudio_Resume();
-#endif
 }
 
 /* Remove the Intelligence Map widgets from the screen */
 void intRemoveIntelMap(void)
 {
-  //UDWORD buttonID;
   WIDGET* Widg;
   W_TABFORM* Form;
-  //MESSAGE		*psMessage, *psNext;
 
-  //remove each proximity button
-  /*for (buttonID = 0; buttonID < numProxMsg; buttonID++)
-  {
-    widgDelete(psWScreen, IDINTMAP_PROXSTART + buttonID);
-  }*/
   //remove 3dView if still there
   Widg = widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
   if (Widg)

@@ -5,7 +5,7 @@
 #include "Display3d.h"
 #include "drive.h"
 #include "E3Demo.h"
-#include "geo.h"
+#include "pieMatrix.h"
 #include "Geometry.h"
 #include "GTime.h"
 #include "HCI.h"

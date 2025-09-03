@@ -86,20 +86,11 @@ TABDEF SmallTab = {
 BOOL imageInitBitmaps(void)
 {
   IntImages = static_cast<IMAGEFILE*>(resGetData("IMG", "intfac.img"));
-#ifdef PSX
-//  	EffectImages = (IMAGEFILE*)resGetData("IMG","gamefx.img");
-	if(GetGameMode() == GS_NORMAL) {
-		InitRadar_PSX(RADWIDTH/2,RADHEIGHT/2);
-	}
-#endif
-  //	IntImages = iV_LoadImageFile("intpc.img");
-
   return TRUE;
 }
 
 void imageDeleteBitmaps(void)
 {
-  //	iV_FreeImageFile(IntImages);
 }
 
 void DrawEnableLocks(BOOL Enable) { EnableLocks = Enable; }
