@@ -25,6 +25,33 @@
     <Image Include="Assets\Texpages\Bdrops\WARZONE2120.BMP">
       <Filter>Assets\Texpages\Bdrops</Filter>
     </Image>
+    <Image Include="Assets\Images\frend0.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\frend1.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\frend2.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\frend3.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\Intfac0.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\Intfac1.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\Intfac2.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\Intfac3.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
+    <Image Include="Assets\Images\Intfac4.dds">
+      <Filter>Assets\Images</Filter>
+    </Image>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Assets">

@@ -626,7 +626,6 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
     if (psIMD == nullptr)
     {
       DBERROR(("IMD load failed - %s", GetLastResourceFilename()));
-      return FALSE;
     }
   }
   else
@@ -638,7 +637,6 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
     if (psIMD == nullptr)
     {
       DBERROR(("BinaryPIE load failed - %s",GetLastResourceFilename() ));
-      return (FALSE);
     }
   }
 

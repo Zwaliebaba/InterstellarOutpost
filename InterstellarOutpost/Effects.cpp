@@ -2569,52 +2569,17 @@ UDWORD getNumEffects(void) { return (numEffects); }
 
 UDWORD EffectGetNumFrames(EFFECT* psEffect)
 {
-#ifdef WIN32
   return psEffect->imd->numFrames;
-#else
-	if(psEffect->imd->flags & iV_IMD_XEFFECT) {
-		return ((iIMDShapeEffect*)psEffect->imd)->numframes;
-	} else {
-//		ASSERT(2+2==5);			// no normal imd shape effects on psx
-		DBPRINTF(("1 no normal imd shape effects on psx\n"));
-		return 0;
-
-//		return psEffect->imd->numFrames;
-	}
-#endif
 }
 
 UDWORD IMDGetNumFrames(iIMDShape* Shape)
 {
-#ifdef WIN32
   return Shape->numFrames;
-#else
-	if(Shape->flags & iV_IMD_XEFFECT) {
-		return ((iIMDShapeEffect*)Shape)->numframes;
-	} else 
-	{
-//		ASSERT(2+2==5);			// no normal imd shape effects on psx
-		DBPRINTF(("2 no normal imd shape effects on psx\n"));
-		return 0;
-//		return Shape->numFrames;
-	}
-#endif
 }
 
 UDWORD IMDGetAnimInterval(iIMDShape* Shape)
 {
-#ifdef WIN32
   return Shape->animInterval;
-#else
-	if(Shape->flags & iV_IMD_XEFFECT) {
-		return 50;
-	} else {
-		ASSERT(2+2==5);			// no normal imd shape effects on psx
-		return 0;
-
-//		return Shape->animInterval;
-	}
-#endif
 }
 
 void effectGiveAuxVar(UDWORD var) { auxVar = var; }

@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "TextDraw.h"
 #include <ddraw.h>
+
+#include <algorithm>
 #include "BitImage.h"
 #include "ivisdef.h"
 #include "ivispatch.h"
@@ -85,8 +87,6 @@ void iV_ClearFonts(void)
 //
 int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize)
 {
-  int Height;
-
   ASSERT(NumFonts < MAX_IVIS_FONTS-1);
 
   IVIS_FONT* Font = &iVFonts[NumFonts];
@@ -104,19 +104,11 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize
     UWORD Index = AsciiTable[c];
     int Above = iV_GetImageYOffset(Font->FontFile, Index);
     int Below = Above + iV_GetImageHeight(Font->FontFile, Index);
-#ifdef PSX
-		Above += 2;
-#endif
-    Height = abs(Above) + abs(Below);
+    int Height = abs(Above) + abs(Below);
 
-    if (Above < Font->FontAbove)
-      Font->FontAbove = Above;
-
-    if (Below > Font->FontBelow)
-      Font->FontBelow = Below;
-
-    if (Height > Font->FontLineSize)
-      Font->FontLineSize = Height;
+    Font->FontAbove = std::min(Above, Font->FontAbove);
+    Font->FontBelow = std::max(Below, Font->FontBelow);
+    Font->FontLineSize = std::max(Height, Font->FontLineSize);
   }
 
   ActiveFontID = NumFonts;
@@ -125,54 +117,6 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize
 
   return NumFonts - 1;
 }
-
-/*
-int iV_CreateFont(IMAGEFILE *ImageFile,UWORD StartID,UWORD EndID,int SpaceSize, BOOL bInGame)
-{
-	int Above,Below;
-	int Height;
-	UWORD i;
-	IVIS_FONT *Font;
-
-	ASSERT(NumFonts < MAX_IVIS_FONTS-1);
-	
-	Font = &iVFonts[NumFonts];
-
-	Font->FontFile = ImageFile;
-	Font->FontStartID = StartID;
-	Font->FontEndID = EndID; 
-	Font->FontSpaceSize = SpaceSize;
-	Font->FontLineSize = 0;
-	Font->FontAbove = 0;
-	Font->FontBelow = 0;
-	Font->bGameFont = bInGame;
-
-	for(i=Font->FontStartID; i<Font->FontEndID; i++) {
-
-		Above = iV_GetImageYOffset(Font->FontFile,i);
-		Below = Above + iV_GetImageHeight(Font->FontFile,i);
-		Height = abs(Above) + abs(Below);
-
-		if(Above  < Font->FontAbove) {
-			Font->FontAbove = Above;
-		}
-
-		if(Below  > Font->FontBelow) {
-			Font->FontBelow = Below;
-		}
-
-		if(Height > Font->FontLineSize) {
-			Font->FontLineSize = Height;
-		}
-	}
-
-	ActiveFontID = NumFonts;
-
-	NumFonts++;
-
-	return NumFonts-1;
-}
-*/
 
 void iV_SetFont(int FontID)
 {

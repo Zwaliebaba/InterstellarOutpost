@@ -30,13 +30,13 @@ struct iSurface
   int32 size;
 };
 
-using iTexAnimFrame = struct
+struct iTexAnimFrame
 {
   int npoints;
   iPoint frame[iV_IMD_ANIM_FRAMES];
 };
 
-using iTexAnim = struct
+struct iTexAnim
 {
   int nFrames;
   int playbackRate;
@@ -49,14 +49,9 @@ using BSPPOLYID = uint16;			// lets hope this can work as a byte ... that will l
 #endif
 #include "bspimd.h" //structure defintions only
 
-#ifdef PIEPSX
-typedef UBYTE VERTEXID;	// lets try it as a byte on the psx ... MAX_POINTS is already set to 256 so all should be ok
-#else
 using VERTEXID = int;	// Size of the entry for vertex id in the imd polygon structure (32bits on pc 16bits on PSX)
-#endif
 
-#ifndef PIEPSX	// for normal WIN32 use ...
-using iIMDPoly = struct
+struct iIMDPoly
 {
   uint32 flags;
   int32 zcentre;
@@ -69,52 +64,8 @@ using iIMDPoly = struct
   BSPPOLYID BSP_NextPoly;	// the polygon number for the next in the BSP list ... or BSPPOLYID_TERMINATE for no more
 #endif
 };
-#else		// playstation poly structure ... slimline version of memory saving
-typedef struct {
-	uint32 flags;
-	UWORD npnts;
-	iVector normal;
-	VERTEXID *pindex;
-	iVertex *vrt;
-#ifdef BSPIMD
-	BSPPOLYID BSP_NextPoly;	// the polygon number for the next in the BSP list ... or BSPPOLYID_TERMINATE for no more
-#endif
-} iIMDPoly;
-#endif
 
-// PlayStation special effect structure ... loaded as a PIE (type 9) and cast to iIMDShape 
-using iIMDShapeEffect = struct iIMDShapeEffect
-{
-  uint32 flags;			// This 'flags' can be used to check if the file is a 3d PIE file or a special effect
-  // the bit that is set is 	iV_IMD_XEFFECT (see	imd.h)
-  void*
-  ImageFile;	// ( cast this to (IMAGEFILE*) when using it). - // When loaded as a binary this contains the hashed value of the text starting frame
-  UWORD firstframe;				//	When loaded as binary this contains the file number of the data file to be loaded (see  iV_ProcessBPIE)
-
-  UWORD numframes;
-  UWORD xsize;
-  UWORD ysize;
-};
-
-#define TRACER_SINGLE 0	// iIMDShapeProjectile types.
-#define TRACER_DOUBLE 1
-
-// PlayStation special effect structure ... loaded as a PIE (type 10) and cast to iIMDShape 
-using iIMDShapeProjectile = struct iIMDShapeProjectile
-{
-  uint32 flags;			// This 'flags' can be used to check if the file is a 3d PIE file or a special effect
-  // the bit that is set is 	iV_IMD_XEFFECT_PROJECTILE (see	imd.h)
-
-  uint8 Type;
-  uint8 Radius;
-  uint8 Seperation;
-  uint8 Pad0;
-  uint8 LRed, LGreen, LBlue, Pad1;
-  uint8 TRed, TGreen, TBlue, Pad2;
-};
-
-// PC version
-using iIMDShape = struct iIMDShape
+struct iIMDShape
 {
   uint32 flags;
   int32 texpage;
@@ -143,7 +94,7 @@ using iIMDShape = struct iIMDShape
 #endif
 };
 
-using CLUTHEADER = struct
+struct CLUTHEADER
 {
   UBYTE Type[4];
   UWORD Version;
@@ -152,7 +103,7 @@ using CLUTHEADER = struct
   UWORD Pad;
 };
 
-using IMAGEHEADER = struct
+struct IMAGEHEADER
 {
   UBYTE Type[4];
   UWORD Version;
@@ -163,10 +114,8 @@ using IMAGEHEADER = struct
   UBYTE PalFile[16];
 };
 
-#ifndef PIEPSX
-using IMAGEDEF = struct
+struct IMAGEDEF
 {
-  //	UDWORD HashValue
   UWORD TPageID;
   UWORD PalID;
   UWORD Tu, Tv;
@@ -175,20 +124,6 @@ using IMAGEDEF = struct
   SWORD XOffset;
   SWORD YOffset;
 };
-#else
-typedef struct {
-	UDWORD HashValue;
-	UWORD TPageID;
-	UWORD PalID;
-	UWORD PalIndex;
-	UBYTE Tu,Tv;
-	UBYTE Width,Height;
-	SBYTE XOffset;
-	SBYTE YOffset;
-//	SWORD XOffset;
-//	SWORD YOffset;
-} IMAGEDEF;
-#endif
 
 struct IMAGEFILE
 {

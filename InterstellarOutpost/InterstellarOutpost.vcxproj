@@ -98,6 +98,15 @@
     <Manifest Include="app.manifest" />
   </ItemGroup>
   <ItemGroup>
+    <Image Include="Assets\Images\frend0.dds" />
+    <Image Include="Assets\Images\frend1.dds" />
+    <Image Include="Assets\Images\frend2.dds" />
+    <Image Include="Assets\Images\frend3.dds" />
+    <Image Include="Assets\Images\Intfac0.dds" />
+    <Image Include="Assets\Images\Intfac1.dds" />
+    <Image Include="Assets\Images\Intfac2.dds" />
+    <Image Include="Assets\Images\Intfac3.dds" />
+    <Image Include="Assets\Images\Intfac4.dds" />
     <Image Include="Assets\LockScreenLogo.scale-200.png" />
     <Image Include="Assets\SplashScreen.scale-200.png" />
     <Image Include="Assets\Square150x150Logo.scale-200.png" />

@@ -17,7 +17,7 @@ static UWORD LoadClutFile(UBYTE *FileName,UWORD *ClutIDs);
 
 #endif
 
-UWORD iV_GetImageWidth(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
@@ -27,7 +27,7 @@ UWORD iV_GetImageWidth(IMAGEFILE* ImageFile, UWORD ID)
 #endif
 }
 
-UWORD iV_GetImageHeight(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageHeight(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32
@@ -39,7 +39,7 @@ UWORD iV_GetImageHeight(IMAGEFILE* ImageFile, UWORD ID)
 
 // Get image width with no coordinate conversion.
 //
-UWORD iV_GetImageWidthNoCC(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageWidthNoCC(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Width;
@@ -47,43 +47,31 @@ UWORD iV_GetImageWidthNoCC(IMAGEFILE* ImageFile, UWORD ID)
 
 // Get image height with no coordinate conversion.
 //
-UWORD iV_GetImageHeightNoCC(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageHeightNoCC(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
   return ImageFile->ImageDefs[ID].Height;
 }
 
-SWORD iV_GetImageXOffset(IMAGEFILE* ImageFile, UWORD ID)
+SWORD iV_GetImageXOffset(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
   return ImageFile->ImageDefs[ID].XOffset;
-#else
-	return PSXToX(ImageFile->ImageDefs[ID].XOffset);	// /2;
-#endif
 }
 
-SWORD iV_GetImageYOffset(IMAGEFILE* ImageFile, UWORD ID)
+SWORD iV_GetImageYOffset(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
   return ImageFile->ImageDefs[ID].YOffset;
-#else
-	return PSXToY(ImageFile->ImageDefs[ID].YOffset);	// /2;
-#endif
 }
 
-UWORD iV_GetImageCenterX(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageCenterX(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
   return ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width / 2;
-#else
-	return PSXToX(ImageFile->ImageDefs[ID].XOffset + ImageFile->ImageDefs[ID].Width/2);	// /2;
-#endif
 }
 
-UWORD iV_GetImageCenterY(IMAGEFILE* ImageFile, UWORD ID)
+UWORD iV_GetImageCenterY(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
 #ifdef WIN32

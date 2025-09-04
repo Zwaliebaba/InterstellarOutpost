@@ -702,7 +702,7 @@ void resReleaseBlockData(SDWORD blockID)
 #ifdef DEBUG
         if (psRes->usage == 0)
         {
-          DBPRINTF(("%s resource: %x not used\n", psT->aType, psRes->HashedID));
+          DBPRINTF(("{} resource: {:x} not used\n", psT->aType, psRes->HashedID));
         }
 #endif
         if (psT->release != nullptr)
