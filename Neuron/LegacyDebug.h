@@ -185,7 +185,7 @@ extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
  * Mono monitor output macros
  *
  */
-#if defined(WIN32) && defined(MONODEBUG)
+#if defined(_WIN32) && defined(MONODEBUG)
 
 /*
  *
@@ -371,7 +371,7 @@ extern void dbg_SetAssertCallback(DB_MBCALLBACK callback);
 #else
 
 /* No Debugging output required */
-#ifdef WIN32
+#ifdef _WIN32
 #define DBPRINTF(x)
 #else	// currently we want DBPRINTF to work on the PSX even on release build
 #define DBPRINTF(x) printf x;

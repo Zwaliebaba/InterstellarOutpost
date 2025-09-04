@@ -495,7 +495,7 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* p
     /* get target distance */
     FRACT fR = trigIntSqrt(dx * dx + dy * dy);
 
-#ifdef WIN32
+#ifdef _WIN32
     targetPitch = static_cast<SDWORD>((RAD_TO_DEG(atan2(dz, fR))));
 #else
     targetPitch = angle_PSX2World(ratan2(dz, fR));
@@ -1198,7 +1198,7 @@ void actionUpdateDroid(DROID* psDroid)
       {
         if (actionInRange(psDroid, psDroid->psActionTarget))
         {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef COVERMOUNT
           if (psDroid->player == selectedPlayer)
             audio_QueueTrackMinDelay(ID_SOUND_COMMENCING_ATTACK_RUN2, VTOL_ATTACK_AUDIO_DELAY);
@@ -2397,7 +2397,7 @@ void moveToRearm(DROID* psDroid)
     orderDroid(psDroid, DORDER_RTB);
     chosen = 3;
   }
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer)
     sendVtolRearm(psDroid, psStruct, chosen);
 #endif

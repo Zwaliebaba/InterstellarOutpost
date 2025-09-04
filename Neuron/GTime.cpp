@@ -5,7 +5,7 @@
 
 #include "GTime.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 #define TIME_FIX
 #endif
 //#define RATE_LIMIT
@@ -24,7 +24,7 @@ UDWORD gameTime2;
 /* The time for the last frame (never stops)*/
 UDWORD frameTime2;
 
-#ifdef WIN32
+#ifdef _WIN32
 // the current clock modifier
 static FRACT modifier;
 #endif
@@ -57,7 +57,7 @@ BOOL gameTimeInit(void)
   timeOffset2 = 0;
   baseTime2 = baseTime;
 
-#ifdef WIN32
+#ifdef _WIN32
   modifier = FRACTCONST(1, 1);
 #endif
 
@@ -88,7 +88,7 @@ UDWORD getStaticTimeValueRange(UDWORD tickFrequency, UDWORD requiredRange)
 void gameTimeUpdate(void)
 {
   UDWORD currTime, fpMod;
-#ifdef WIN32
+#ifdef _WIN32
   unsigned __int64 newTime;
   unsigned __int64 extraTime;
 #else
@@ -111,7 +111,7 @@ void gameTimeUpdate(void)
   //don't update the game time if gameTimeStop has been called
   if (stopCount == 0)
   {
-#ifdef WIN32
+#ifdef _WIN32
     // Calculate the new game time
     newTime = currTime - baseTime;
 
@@ -184,7 +184,7 @@ void gameTimeUpdate(void)
   gameTime2 = static_cast<UDWORD>(newTime);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // reset the game time modifiers
 void gameTimeResetMod(void)
 {
@@ -248,7 +248,7 @@ void gameTimeReset(UDWORD time)
   baseTime = GetTickCount();//used from save game only so GetTickCount is as valid as anything
   baseTime2 = GetTickCount();
 
-#ifdef WIN32
+#ifdef _WIN32
   modifier = FRACTCONST(1, 1);
 #endif
 }

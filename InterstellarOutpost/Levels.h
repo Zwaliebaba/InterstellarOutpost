@@ -8,7 +8,7 @@
 #define _levels_h
 
 // maximum number of WRF/WDG files
-#ifdef WIN32
+#ifdef _WIN32
 #define LEVEL_MAXFILES	9
 #else
 #define LEVEL_MAXFILES	8
@@ -43,7 +43,7 @@ using LEVEL_TYPE = UDWORD;
 // the WRF/WDG files needed for a particular level
 // the WRF/WDG files needed for a particular level
 
-#ifdef WIN32
+#ifdef _WIN32
 using LEVEL_DATASET = struct _level_dataset
 {
   SWORD type;							// type of map

@@ -1,7 +1,7 @@
 #ifndef _AUDIO_H_
 #define _AUDIO_H_
 
-#ifdef WIN32
+#ifdef _WIN32
 #include "dsound.h"
 #endif
 
@@ -55,7 +55,7 @@ extern SDWORD audio_GetSampleMixVol(AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bS
 extern SDWORD audio_Get3DVolume(void);
 extern void audio_Set3DVolume(SDWORD iVol);
 
-#ifdef WIN32
+#ifdef _WIN32
 extern LPDIRECTSOUND audio_GetDirectSoundObj(void);
 #endif
 

@@ -4,7 +4,7 @@
 #include "pieMode.h"
 #include "rendmode.h"
 
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 
 //*************************************************************************
 

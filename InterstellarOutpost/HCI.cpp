@@ -1976,7 +1976,7 @@ static void intRunStats(void)
   STRUCTURE *psStruct;
   FACTORY *psFactory;
 
-#ifdef WIN32 // No looped production on PSX.
+#ifdef _WIN32 // No looped production on PSX.
   if (intMode != INT_EDITSTAT && objMode == IOBJ_MANUFACTURE)
   {
     psOwner = static_cast<BASE_OBJECT *>(widgGetUserData(psWScreen, IDSTAT_LOOP_LABEL));
@@ -2288,7 +2288,7 @@ static void intProcessObject(UDWORD id)
                 {
                   getPlayerPos((SDWORD *)&asJumpPos[butIndex].x, (SDWORD *)&asJumpPos[butIndex].y);
 
-#ifdef WIN32
+#ifdef _WIN32
                   setPlayerPos(psObj->x, psObj->y);
                   if (getWarCamStatus())
                     camToggleStatus();
@@ -2305,7 +2305,7 @@ static void intProcessObject(UDWORD id)
                 }
                 else
                 {
-#ifdef WIN32
+#ifdef _WIN32
                   setPlayerPos(asJumpPos[butIndex].x, asJumpPos[butIndex].y);
                   if (getWarCamStatus())
                     camToggleStatus();
@@ -2355,7 +2355,7 @@ static void intProcessObject(UDWORD id)
     {
       /* Find the object that the stats ID refers to */
       psObj = intGetObject(id);
-#ifdef WIN32
+#ifdef _WIN32
       intResetWindows(psObj);
 #else
       intResetWindows(psObj);
@@ -3192,7 +3192,7 @@ void intDisplayWidgets(void)
   /* Including the edit mode here is pretty nasty - but it will get
    * ripped out for the final version.
    */
-#ifdef WIN32
+#ifdef _WIN32
   if (intMode == INT_EDIT)
   {
 #ifdef DISP2D
@@ -3201,7 +3201,7 @@ void intDisplayWidgets(void)
   }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   // God only knows...
   if (ReticuleUp AND !bInTutorial)
     intCheckReticuleButtons();
@@ -3213,13 +3213,13 @@ void intDisplayWidgets(void)
   /*draw the background for the design screen and the Intelligence screen*/
   if (intMode == INT_DESIGN OR intMode == INT_INTELMAP)
   {
-#ifdef WIN32 // When will they ever learn!!!!
+#ifdef _WIN32 // When will they ever learn!!!!
     if (!bMultiPlayer)
 #endif
     {
       DrawBegin();
 
-#ifdef WIN32
+#ifdef _WIN32
       //		software and glide
       //		turn off the backdrop
       if (pie_GetRenderEngine() != ENGINE_D3D)
@@ -3421,7 +3421,7 @@ void intManufactureFinished(STRUCTURE *psBuilding)
       if ((STRUCTURE *)psObj == psBuilding)
       {
         intSetStats(structureID + IDOBJ_STATSTART, nullptr);
-#ifdef WIN32 // No looped production on PSX.
+#ifdef _WIN32 // No looped production on PSX.
              // clear the loop button if interface is up
         if (widgGetFromID(psWScreen, IDSTAT_LOOP_BUTTON))
           widgSetButtonState(psWScreen, IDSTAT_LOOP_BUTTON, 0);
@@ -3713,7 +3713,7 @@ BOOL _intAddReticule(void)
     if (!widgAddButton(psWScreen, &sButInit))
       return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
     /* Cancel button */
     sButInit.style = WBUT_PLAIN;
     sButInit.id = IDRET_CANCEL;
@@ -3810,7 +3810,7 @@ BOOL intAddPower(void)
   sBarInit.sCol.blue = POW_CLICKBARMAJORBLUE;
   sBarInit.pDisplay = intDisplayPowerBar;
   sBarInit.iRange = POWERBAR_SCALE;
-#ifdef WIN32
+#ifdef _WIN32
   sBarInit.pTip = strresGetString(psStringRes, STR_INT_POWER);
 #endif
   if (!widgAddBarGraph(psWScreen, &sBarInit))
@@ -3834,7 +3834,7 @@ BOOL intAddPower(void)
 // Now just sets the global variable ManuPower which is used in the power bar display callback. PD
 void intSetShadowPower(UDWORD quantity) { ManuPower = quantity; }
 
-#ifdef WIN32
+#ifdef _WIN32
 /* Add the options widgets to the widget screen */
 BOOL _intAddOptions(void)
 {
@@ -3885,7 +3885,7 @@ BOOL _intAddOptions(void)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close box */
   sButInit.formID = IDOPT_FORM;
   sButInit.id = IDOPT_CLOSE;
@@ -4344,7 +4344,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
       else
         psSelected = psFirst;
     }
-    // #ifdef WIN32
+    // #ifdef _WIN32
     // make sure this matches in game once decided - DON'T!
     // clearSelection();
     // psSelected->selected = TRUE;
@@ -4389,7 +4389,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
   WidgSetOTIndex(OT2D_FARFORE);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDOBJ_FORM;
@@ -4562,7 +4562,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
             sBarInit2.size = WBAR_SCALE;
         }
         //				sBFormInit.pTip = ((DROID *)psObj)->pName;
-#ifdef WIN32
+#ifdef _WIN32
         sBFormInit.pTip = droidGetName((DROID *)psObj);
 #else
         sBFormInit.pTip = getDroidName((DROID *)psObj);
@@ -4872,7 +4872,7 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
     // We don't want to be locking the button for command droids.
     //		widgSetButtonState(psWScreen, statID, WBUT_CLICKLOCK);
     // Don't want it to automaticly open order screen on PSX.
-#ifdef WIN32
+#ifdef _WIN32
     // changed to a BASE_OBJECT to accomodate the factories - AB 21/04/99
     // intAddOrder((DROID *)psSelected);
     intAddOrder(psSelected);
@@ -5192,7 +5192,7 @@ void HandleClosingWindows(void)
   //	}
   // }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (ClosingMultiMenu)
   {
     Widg = widgGetFromID(psWScreen, MULTIMENU_FORM);
@@ -5610,7 +5610,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
   // Add the quantity slider ( if it's a factory ).
   if (objMode == IOBJ_MANUFACTURE)
   {
-#ifdef WIN32 // No delivery point button on PSX.
+#ifdef _WIN32 // No delivery point button on PSX.
              // add the Factory DP button
     memset(&sButInit, 0, sizeof(W_BUTINIT));
     sButInit.formID = IDSTAT_FORM;
@@ -5632,7 +5632,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
     // #endif
 #endif
 
-#ifdef WIN32 // No looped production on PSX thank you.
+#ifdef _WIN32 // No looped production on PSX thank you.
              // add the Factory Loop button!
     memset(&sButInit, 0, sizeof(W_BUTINIT));
     sButInit.formID = IDSTAT_FORM;
@@ -5662,7 +5662,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
     sLabInit.formID = IDSTAT_FORM;
     sLabInit.id = IDSTAT_LOOP_LABEL;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-    // #ifdef WIN32
+    // #ifdef _WIN32
     sLabInit.x = static_cast<UWORD>(sButInit.x - 15);
     sLabInit.y = sButInit.y;
     // #else
@@ -5676,14 +5676,14 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
     sLabInit.pCallback = intAddLoopQuantity;
     if (!widgAddLabel(psWScreen, &sLabInit))
       return FALSE;
-#endif // End of WIN32 specific LOOPED production interface code.
+#endif // End of _WIN32 specific LOOPED production interface code.
 
     /* store the common values for the text labels for the quantity
     to produce (on each button).*/
     memset(&sLabInit, 0, sizeof(W_LABINIT));
     sLabInit.id = IDSTAT_PRODSTART;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-#ifdef WIN32
+#ifdef _WIN32
     sLabInit.x = STAT_BUTWIDTH - 12;
     sLabInit.y = 2;
 #else
@@ -5704,7 +5704,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
   WidgSetOTIndex(OT2D_FARFORE);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDSTAT_FORM;
@@ -5861,7 +5861,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
       sLabInit.formID = sBFormInit.id;
       sLabInit.id = IDSTAT_RESICONSTART + (sBFormInit.id - IDSTAT_START);
       sLabInit.style = WLAB_PLAIN;
-#ifdef WIN32
+#ifdef _WIN32
       sLabInit.x = STAT_BUTWIDTH - 16;
       sLabInit.y = 3;
 #else
@@ -6482,7 +6482,7 @@ static BOOL intAddBuild(DROID *psSelected)
   objMode = IOBJ_BUILD;
 
   /* Create the object screen with the required data */
-#ifdef WIN32
+#ifdef _WIN32
   return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer], (BASE_OBJECT *)psSelected, TRUE);
 #else
   return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer],
@@ -6526,7 +6526,7 @@ static BOOL intAddManufacture(STRUCTURE *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-#ifdef WIN32
+#ifdef _WIN32
   return intAddObject((BASE_OBJECT *)interfaceStructList(), (BASE_OBJECT *)psSelected, TRUE);
 #else
   return intAddObject((BASE_OBJECT *)interfaceStructList(),
@@ -6569,7 +6569,7 @@ static BOOL intAddResearch(STRUCTURE *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-#ifdef WIN32
+#ifdef _WIN32
   return intAddObject((BASE_OBJECT *)interfaceStructList(), (BASE_OBJECT *)psSelected, TRUE);
 #else
   return intAddObject((BASE_OBJECT *)interfaceStructList(),
@@ -6612,7 +6612,7 @@ static BOOL intAddCommand(DROID *psSelected)
 
   /* Create the object screen with the required data */
   // return intAddObject((BASE_OBJECT *)apsStructLists[selectedPlayer],
-#ifdef WIN32
+#ifdef _WIN32
   return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer], (BASE_OBJECT *)psSelected, TRUE);
 #else
   return intAddObject((BASE_OBJECT *)apsDroidLists[selectedPlayer],
@@ -6696,12 +6696,12 @@ static void intStatsRMBPressed(UDWORD id)
     // open up the design screen
     widgSetButtonState(psWScreen, IDRET_DESIGN, WBUT_CLICKLOCK);
 
-    /*#ifdef WIN32
+    /*#ifdef _WIN32
         if( !bMultiPlayer)
         {
     #endif
         gameTimeStop();
-    #ifdef WIN32
+    #ifdef _WIN32
         }
     #endif*/
 
@@ -6747,7 +6747,7 @@ static void intObjStatRMBPressed(UDWORD id)
   psObj = intGetObject(id);
   if (psObj)
   {
-    // #ifdef WIN32
+    // #ifdef _WIN32
     intResetWindows(psObj);
     // #else
     //		intAddObjectStats(psObj, id);
@@ -6795,7 +6795,7 @@ static void intObjStatRMBPressed(UDWORD id)
 // void addIntelScreen(BOOL playImmediate)
 void addIntelScreen(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   BOOL radOnScreen;
 #endif
 
@@ -6807,13 +6807,13 @@ void addIntelScreen(void)
 
   intResetScreen(FALSE);
 
-  /*#ifdef WIN32
+  /*#ifdef _WIN32
     if(!bMultiPlayer)
     {
   #endif
       gameTimeStop();
 
-  #ifdef WIN32
+  #ifdef _WIN32
     }
   #endif*/
 
@@ -6826,7 +6826,7 @@ void addIntelScreen(void)
   intShowPowerBar();
 
   // get the background image for the Intelligence screen
-#ifdef WIN32
+#ifdef _WIN32
   // Only do this in main game.
   if ((GetGameMode() == GS_NORMAL) && !bMultiPlayer)
   {
@@ -6899,7 +6899,7 @@ STRUCTURE *interfaceStructList(void)
 /*causes a reticule button to start flashing*/
 void flashReticuleButton(UDWORD buttonID)
 {
-#ifdef WIN32
+#ifdef _WIN32
   W_TABFORM *psButton;
   UDWORD flash;
 
@@ -6917,7 +6917,7 @@ void flashReticuleButton(UDWORD buttonID)
 // stop a reticule button flashing
 void stopReticuleButtonFlash(UDWORD buttonID)
 {
-#ifdef WIN32
+#ifdef _WIN32
   WIDGET *psButton;
   UBYTE DownTime;
   UBYTE Index;
@@ -7047,7 +7047,7 @@ void processProximityButtons(UDWORD id)
 {
   PROXIMITY_DISPLAY *psProxDisp;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (!doWeDrawProximitys())
     return;
 #endif
@@ -7160,7 +7160,7 @@ void intCheckReticuleButtons(void)
   DROID *psDroid;
   int i;
 
-  // #ifdef WIN32
+  // #ifdef _WIN32
   ReticuleEnabled[RETBUT_CANCEL].Enabled = TRUE;
   // #endif
   ReticuleEnabled[RETBUT_FACTORY].Enabled = FALSE;
@@ -7783,7 +7783,7 @@ BASE_OBJECT *getCurrentSelected(void) { return psObjSelected; }
 //
 // Stack friendly wrappers for those greedy interface initialisation functions.
 //
-#ifdef WIN32
+#ifdef _WIN32
 BOOL intAddOptions(void)
 {
   // #ifdef PSX

@@ -26,12 +26,12 @@ void iV_ShutDown(void)
 #endif
 
   iV_DEBUG0("4\n");
-#ifdef WIN32
+#ifdef _WIN32
   pie_ShutDown();
 #endif
   iV_DEBUG0("5\n");
 
-#ifdef WIN32
+#ifdef _WIN32
   iV_VideoMemoryUnlock();
 #endif
 

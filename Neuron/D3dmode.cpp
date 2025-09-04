@@ -10,7 +10,7 @@
 #define SIZE_D3D		(WIDTH_D3D * HEIGHT_D3D)
 
 // whole file is not needed when using PSX data
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 
 static SCREEN_MODE g_ScreenMode;
 static D3DINFO g_sD3Dinfo;

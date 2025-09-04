@@ -6,7 +6,7 @@
 #ifndef _TRACKLIB_H_
 #define _TRACKLIB_H_
 
-#ifdef WIN32
+#ifdef _WIN32
 #include "dsound.h"
 #endif
 
@@ -60,7 +60,7 @@ void sound_Update(void);
 
 UDWORD sound_GetGameTime(void);
 
-#ifdef WIN32
+#ifdef _WIN32
 LPDIRECTSOUND sound_GetDirectSoundObj(void);
 #endif
 

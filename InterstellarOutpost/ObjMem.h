@@ -13,7 +13,7 @@
 #define     NOT_CURRENT_LIST        1
 
 /* The memory heaps for the different object types */
-extern OBJ_HEAP* psDroidHeap,* psStructHeap,* psFeatureHeap;
+extern OBJ_HEAP* psStructHeap,* psFeatureHeap;
 
 // the memory heap for templates
 extern OBJ_HEAP* psTemplateHeap;

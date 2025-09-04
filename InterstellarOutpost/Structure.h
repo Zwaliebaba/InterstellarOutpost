@@ -24,7 +24,7 @@
 
 /*This should correspond to the structLimits! */
 #define	MAX_FACTORY			5
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_PROD_RUN	20
 
 #else

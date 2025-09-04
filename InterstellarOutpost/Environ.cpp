@@ -316,7 +316,7 @@ FUNCINLINE UDWORD map_TileMistValue(UDWORD x, UDWORD y)
 {
   x = x >= (mapWidth) ? (mapWidth - 1) : x;
   y = y >= (mapHeight) ? (mapHeight - 1) : y;
-#ifdef WIN32
+#ifdef _WIN32
   ASSERT_TEXT(x < mapWidth, "mapTile: x coordinate bigger than map width");
   ASSERT_TEXT(y < mapHeight, "mapTile: y coordinate bigger than map height");
 #else

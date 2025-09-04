@@ -102,7 +102,7 @@ BOOL scrGenExternGet(UDWORD index)
       val = bExtraFailFlag;
       break;
 
-#ifdef WIN32
+#ifdef _WIN32
     case EXTID_MULTIGAMETYPE:		// multiplayer variable..
       type = VAL_INT;
       val = game.type;

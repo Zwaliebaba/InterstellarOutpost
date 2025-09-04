@@ -1,24 +1,24 @@
 #include "pch.h"
 #include "inGameOp.h"
-#include "audio.h"				 
 #include "Display3D.h"
-#include "FrontEnd.h"	 
-#include "HCI.h"			 
+#include "FrontEnd.h"
+#include "HCI.h"
 #include "IntDisplay.h"
 #include "IntImage.h"
 #include "KeyBind.h"
-#include "loadsave.h"		 
 #include "Loop.h"
-#include "mission.h"
-#include "mixer.h"
-#include "multiplay.h"
 #include "Netplay.h"
-#include "pieState.h"		 
-#include "resource.h"
-#include "ScriptExtern.h"	 
+#include "ScriptExtern.h"
 #include "Text.h"
 #include "TextDraw.h"
 #include "Widget.h"
+#include "audio.h"
+#include "loadsave.h"
+#include "mission.h"
+#include "mixer.h"
+#include "multiplay.h"
+#include "pieState.h"
+#include "resource.h"
 
 extern void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, UDWORD attachID, BOOL* State);
 
@@ -54,23 +54,19 @@ static BOOL addQuitOptions(void)
   sFormInit.x = static_cast<SWORD>(INTINGAMEOP3_X);
   sFormInit.y = static_cast<SWORD>(INTINGAMEOP3_Y);
   sFormInit.height = INTINGAMEOP3_H;
-#ifdef WIN32
+#ifdef _WIN32
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = TRUE;
 #else
-	sFormInit.pDisplay	= intDisplayPlainForm;
+  sFormInit.pDisplay = intDisplayPlainForm;
 #endif
   widgAddForm(psWScreen, &sFormInit);
 
   //resume
   addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_1_Y, STR_GAME_RESUME,OPALIGN);
 
-  SetCurrentSnapID(&InterfaceSnap,INTINGAMEOP_RESUME);
-
   //  quit
   addIGTextButton(INTINGAMEOP_QUIT_CONFIRM,INTINGAMEOP_2_Y, STR_GAME_QUIT,OPALIGN);
-
-  SetMousePos(0,INTINGAMEOP3_X + INTINGAMEOP_1_X,INTINGAMEOP3_Y + INTINGAMEOP_1_Y); // move mouse to resume.
 
   return TRUE;
 }
@@ -92,164 +88,66 @@ static BOOL _addSlideOptions()
   sFormInit.y = static_cast<SWORD>(INTINGAMEOP2_Y);
   sFormInit.width = INTINGAMEOP2_W;
   sFormInit.height = INTINGAMEOP2_H;
-#ifdef WIN32
+#ifdef _WIN32
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = TRUE;
 #else
-	sFormInit.pDisplay	= intDisplayPlainForm;
+  sFormInit.pDisplay = intDisplayPlainForm;
 #endif
   widgAddForm(psWScreen, &sFormInit);
 
 #ifdef PSX
-	addIGTextButton(FRONTEND_CENTRESCREEN,INTINGAMEOP_7_Y,STR_FE_CENTRESCREEN,WBUT_PLAIN);
-	addCentreScreen(INTINGAMEOP,
-					INTINGAMEOP_1_X+iV_GetTextWidth(strresGetString(psStringRes, STR_FE_CENTRESCREEN)) + 16,
-					INTINGAMEOP_7_Y-5);	//-10);
-	addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_8_Y,STR_GAME_RESUME,WBUT_PLAIN);
+  addIGTextButton(FRONTEND_CENTRESCREEN, INTINGAMEOP_7_Y, STR_FE_CENTRESCREEN, WBUT_PLAIN); addCentreScreen(
+    INTINGAMEOP, INTINGAMEOP_1_X + iV_GetTextWidth(strresGetString(psStringRes, STR_FE_CENTRESCREEN)) + 16,
+    INTINGAMEOP_7_Y - 5);	//-10);
+  addIGTextButton(INTINGAMEOP_RESUME, INTINGAMEOP_8_Y, STR_GAME_RESUME, WBUT_PLAIN);
 
-	// fx vol
-	addIGTextButton(INTINGAMEOP_FXVOL,INTINGAMEOP_1_Y,STR_FE_FX,WBUT_PLAIN);
-	// cd vol
-	addIGTextButton(INTINGAMEOP_CDVOL,INTINGAMEOP_2_Y,STR_FE_MUSIC,WBUT_PLAIN);
-	// cursor speed
-	addIGTextButton(INTINGAMEOP_CURSOR_S,INTINGAMEOP_3_Y,STR_FE_CURSORSPEED,WBUT_PLAIN);
-
-	bx = INTINGAMEOP_1_X+128;
-	{
-		if( (GetCurrentLanguage() == LANGUAGE_SPANISH) ||
-			(GetCurrentLanguage() == LANGUAGE_ITALIAN) ) {
-			bx += 64;
-		}
-	}
+  // fx vol
+  addIGTextButton(INTINGAMEOP_FXVOL, INTINGAMEOP_1_Y, STR_FE_FX, WBUT_PLAIN);
+  // cd vol
+  addIGTextButton(INTINGAMEOP_CDVOL, INTINGAMEOP_2_Y, STR_FE_MUSIC, WBUT_PLAIN);
+  // cursor speed
+  addIGTextButton(INTINGAMEOP_CURSOR_S, INTINGAMEOP_3_Y, STR_FE_CURSORSPEED, WBUT_PLAIN); bx = INTINGAMEOP_1_X + 128;
+  {
+    if ((GetCurrentLanguage() == LANGUAGE_SPANISH) || (GetCurrentLanguage() == LANGUAGE_ITALIAN)) { bx += 64; }
+  }
 
 #if COUNTRY == COUNTRY_GERMAN
-	addFESlider(FRONTEND_FX_SL, INTINGAMEOP , INTINGAMEOP_1_X + 128+64, INTINGAMEOP_1_Y,	//-5,
-				AUDIO_VOL_MAX/2,sound_GetGlobalVolume()/2,INTINGAMEOP_FXVOL);
-	addFESlider(FRONTEND_MUSIC_SL,INTINGAMEOP , INTINGAMEOP_1_X + 128+64,INTINGAMEOP_2_Y,	//-5,
-				AUDIO_VOL_MAX/2,cdAudio_GetVolume()/2,INTINGAMEOP_CDVOL);
-	addFESlider(FRONTEND_CURSOR_SL,INTINGAMEOP , INTINGAMEOP_1_X + 128+64,INTINGAMEOP_3_Y,	//-5,
-				getCursorSpeedRange(),getCursorSpeedModifier(),INTINGAMEOP_CURSOR_S);
+  addFESlider(FRONTEND_FX_SL, INTINGAMEOP, INTINGAMEOP_1_X + 128 + 64, INTINGAMEOP_1_Y,	//-5,
+              AUDIO_VOL_MAX / 2, sound_GetGlobalVolume() / 2, INTINGAMEOP_FXVOL); addFESlider(
+    FRONTEND_MUSIC_SL, INTINGAMEOP, INTINGAMEOP_1_X + 128 + 64, INTINGAMEOP_2_Y,	//-5,
+    AUDIO_VOL_MAX / 2, cdAudio_GetVolume() / 2, INTINGAMEOP_CDVOL); addFESlider(
+    FRONTEND_CURSOR_SL, INTINGAMEOP, INTINGAMEOP_1_X + 128 + 64, INTINGAMEOP_3_Y,	//-5,
+    getCursorSpeedRange(), getCursorSpeedModifier(), INTINGAMEOP_CURSOR_S);
 #else
-	addFESlider(FRONTEND_FX_SL, INTINGAMEOP , bx, INTINGAMEOP_1_Y,	//-5,
-				AUDIO_VOL_MAX/2,sound_GetGlobalVolume()/2,INTINGAMEOP_FXVOL);
-	addFESlider(FRONTEND_MUSIC_SL,INTINGAMEOP , bx,INTINGAMEOP_2_Y,	//-5,
-				AUDIO_VOL_MAX/2,cdAudio_GetVolume()/2,INTINGAMEOP_CDVOL);
-	addFESlider(FRONTEND_CURSOR_SL,INTINGAMEOP , bx,INTINGAMEOP_3_Y,	//-5,
-				getCursorSpeedRange(),getCursorSpeedModifier(),INTINGAMEOP_CURSOR_S);
+  addFESlider(FRONTEND_FX_SL, INTINGAMEOP, bx, INTINGAMEOP_1_Y,	//-5,
+              AUDIO_VOL_MAX / 2, sound_GetGlobalVolume() / 2, INTINGAMEOP_FXVOL); addFESlider(
+    FRONTEND_MUSIC_SL, INTINGAMEOP, bx, INTINGAMEOP_2_Y,	//-5,
+    AUDIO_VOL_MAX / 2, cdAudio_GetVolume() / 2, INTINGAMEOP_CDVOL); addFESlider(
+    FRONTEND_CURSOR_SL, INTINGAMEOP, bx, INTINGAMEOP_3_Y,	//-5,
+    getCursorSpeedRange(), getCursorSpeedModifier(), INTINGAMEOP_CURSOR_S);
 #endif
 
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_3_Y, STR_GAME_RESUME,WBUT_PLAIN);
 
   // fx vol
   addIGTextButton(INTINGAMEOP_FXVOL,INTINGAMEOP_1_Y, STR_FE_FX,WBUT_PLAIN);
-  addFESlider(INTINGAMEOP_FXVOL_S, INTINGAMEOP, INTINGAMEOP_MID, INTINGAMEOP_1_Y - 5, AUDIO_VOL_MAX, sound_GetGlobalVolume(),INTINGAMEOP_FXVOL);
+  addFESlider(INTINGAMEOP_FXVOL_S, INTINGAMEOP, INTINGAMEOP_MID, INTINGAMEOP_1_Y - 5, AUDIO_VOL_MAX, sound_GetGlobalVolume(),
+              INTINGAMEOP_FXVOL);
 
   // cd vol
   addIGTextButton(INTINGAMEOP_CDVOL,INTINGAMEOP_2_Y, STR_FE_MUSIC,WBUT_PLAIN);
-  addFESlider(INTINGAMEOP_CDVOL_S,INTINGAMEOP, INTINGAMEOP_MID,INTINGAMEOP_2_Y - 5, AUDIO_VOL_MAX, mixer_GetCDVolume(),INTINGAMEOP_CDVOL);
+  addFESlider(INTINGAMEOP_CDVOL_S,INTINGAMEOP, INTINGAMEOP_MID,INTINGAMEOP_2_Y - 5, AUDIO_VOL_MAX, mixer_GetCDVolume(),
+              INTINGAMEOP_CDVOL);
 #endif
-
-  SetCurrentSnapID(&InterfaceSnap,INTINGAMEOP_RESUME);
-
-#ifdef PSX
-	//Screen shake?
-	addIGTextButton(FRONTEND_SCREENSHAKE,INTINGAMEOP_4_Y,STR_FE_SCREENSHAKE,WBUT_PLAIN);
-	if(bShakingPermitted) {
-		StateString = OnString;
-	} else {
-		StateString = OffString;
-	}
-#if COUNTRY == COUNTRY_FRENCH
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SCREENSHAKE_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_4_Y-9,	//14,
-			StateString,FRONTEND_SCREENSHAKE,&bShakingPermitted);
-#else
-	bx = INTINGAMEOP_1_X+128;
-	{
-		if( GetCurrentLanguage() == LANGUAGE_SPANISH) {
-			bx += 96;
-		}
-	}
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SCREENSHAKE_BT, bx,INTINGAMEOP_4_Y-9,	//14,
-			StateString,FRONTEND_SCREENSHAKE,&bShakingPermitted);
-#endif
-
-	//Screen shake?
-	addIGTextButton(FRONTEND_SUBTITLES,INTINGAMEOP_5_Y,STR_FE_SUBTITLES,WBUT_PLAIN);
-	if(bSubtitles) {
-		StateString = OnString;
-	} else {
-		StateString = OffString;
-	}
-#if COUNTRY == COUNTRY_FRENCH
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SUBTITLES_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_5_Y-9,	//14,
-			StateString,FRONTEND_SUBTITLES,&bSubtitles);
-#else
-	addText(WFont,INTINGAMEOP,INTINGAMEOP_SUBTITLES_BT, INTINGAMEOP_1_X+128,INTINGAMEOP_5_Y-9,	//14,
-			StateString,FRONTEND_SUBTITLES,&bSubtitles);
-#endif
-
-#ifdef LIBPAD
-
-	if( (GetProtocolType(0) == PADPROT_EXPANDED) ) {
-		//Dual Shock Vibration?
-		addIGTextButton(FRONTEND_VIBRO,INTINGAMEOP_6_Y,STR_FE_VIBRATION,WBUT_PLAIN);
-		if(EnableVibration) {
-			StateString = OnString;
-		} else {
-			StateString = OffString;
-		}
-#if COUNTRY == COUNTRY_FRENCH
-		addText(WFont,INTINGAMEOP,INTINGAMEOP_VIBRATION_BT, INTINGAMEOP_1_X+128+32,INTINGAMEOP_6_Y-9,	//-14,
-				StateString,FRONTEND_VIBRO,&EnableVibration);
-#else
-		addText(WFont,INTINGAMEOP,INTINGAMEOP_VIBRATION_BT, INTINGAMEOP_1_X+128,INTINGAMEOP_6_Y-9,	//-14,
-				StateString,FRONTEND_VIBRO,&EnableVibration);
-#endif
-		intSetVibroOnID(INTINGAMEOP_VIBRATION);
-	}
-
-#endif
-#endif
-
-  /*
-#ifdef WIN32
-  // gamma
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    addIGTextButton(INTINGAMEOP_GAMMA,INTINGAMEOP_3_Y,STR_FE_GAMMA,WBUT_PLAIN);
-    
-    if(gamma>3)	   gamma = (float)2.9;
-    if(gamma<0.5)  gamma = (float).5;
-  
-    addFESlider(INTINGAMEOP_GAMMA_S,INTINGAMEOP , INTINGAMEOP_MID,INTINGAMEOP_3_Y-5,60,(UDWORD)(gamma*25),INTINGAMEOP_GAMMA );
-
-  }
-#endif
-*/
 
   return TRUE;
 }
 
-static BOOL addSlideOptions(void)
-{
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _addSlideOptions();
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
-  return _addSlideOptions();
-}
+static BOOL addSlideOptions(void) { return _addSlideOptions(); }
 
 // ////////////////////////////////////////////////////////////////////////////
 
@@ -271,7 +169,7 @@ static BOOL _intAddInGameOptions(void)
   UWORD WindowWidth;
   W_FORMINIT sFormInit;
 
-#ifdef WIN32
+#ifdef _WIN32
   audio_StopAll();
 
   //clear out any mission widgets - timers etc that may be on the screen
@@ -290,15 +188,10 @@ static BOOL _intAddInGameOptions(void)
   intResetScreen(FALSE);
 
 #ifdef PSX
-	// Store current option settings in case they cancel.
-	StoreGameOptions();
-	setGamePauseStatus(TRUE);		
-	gameTimeStop();
-	if(driveModeActive()) {
-		driveDisableControl();
-	}
-	// Enable interface snap.
-	StartInterfaceSnap();
+  // Store current option settings in case they cancel.
+  StoreGameOptions(); setGamePauseStatus(TRUE); gameTimeStop(); if (driveModeActive()) { driveDisableControl(); }
+  // Enable interface snap.
+  StartInterfaceSnap();
 #else
   // Pause the game.
   if (!gamePaused())
@@ -308,19 +201,16 @@ static BOOL _intAddInGameOptions(void)
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
 #ifdef PSX
-	WidgSetOTIndex(OT2D_FORE);
-/*
-
-	Calc the max width of the strings used in the option menu  - so that it will work in any language
-
-*/
-	ResetMaxStringWidth();
-	AddMaxStringWidth(psStringRes,STR_FE_OPTIONS);
-	AddMaxStringWidth(psStringRes,STR_GAME_RESUME);
-	AddMaxStringWidth(psStringRes,STR_GAME_QUIT);
-	WindowWidth=GetMaxStringWidth()+40;
-	if (WindowWidth<INTINGAMEOP_W) WindowWidth=INTINGAMEOP_W;	  // set the min value
-	sFormInit.width=WindowWidth;
+  WidgSetOTIndex(OT2D_FORE);
+  /*
+  
+    Calc the max width of the strings used in the option menu  - so that it will work in any language
+  
+  */
+  ResetMaxStringWidth(); AddMaxStringWidth(psStringRes, STR_FE_OPTIONS); AddMaxStringWidth(psStringRes, STR_GAME_RESUME);
+  AddMaxStringWidth(psStringRes, STR_GAME_QUIT); WindowWidth = GetMaxStringWidth() + 40; if (WindowWidth < INTINGAMEOP_W)
+    WindowWidth = INTINGAMEOP_W;	  // set the min value
+  sFormInit.width = WindowWidth;
 #else
 
   sFormInit.width = INTINGAMEOP_W;
@@ -333,17 +223,17 @@ static BOOL _intAddInGameOptions(void)
   sFormInit.y = static_cast<SWORD>(INTINGAMEOP_Y);
   sFormInit.height = INTINGAMEOP_H;
 
-#ifdef WIN32
-  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial) { }
+#ifdef _WIN32
+  if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial) {}
   else
     sFormInit.height = INTINGAMEOP_HS;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   sFormInit.pDisplay = intOpenPlainForm;
   sFormInit.disableChildren = TRUE;
 #else
-	sFormInit.pDisplay	= intDisplayPlainForm;
+  sFormInit.pDisplay = intDisplayPlainForm;
 #endif
   widgAddForm(psWScreen, &sFormInit);
 
@@ -356,23 +246,18 @@ static BOOL _intAddInGameOptions(void)
   // add 'resume'
   addIGTextButton(INTINGAMEOP_RESUME,INTINGAMEOP_1_Y, STR_GAME_RESUME,OPALIGN);
 
-  SetCurrentSnapID(&InterfaceSnap,INTINGAMEOP_RESUME);
-
   // add 'options'
   addIGTextButton(INTINGAMEOP_OPTIONS,INTINGAMEOP_2_Y, STR_FE_OPTIONS,OPALIGN);
 
-#ifdef WIN32
   if ((!bMultiPlayer || (NetPlay.bComms == 0)) && !bInTutorial)
   {		// add 'load'
     addIGTextButton(INTINGAMEOP_LOAD,INTINGAMEOP_3_Y, STR_MISC_LOADGAME,OPALIGN);
     // add 'save'
     addIGTextButton(INTINGAMEOP_SAVE,INTINGAMEOP_4_Y, STR_MISC_SAVEGAME,OPALIGN);
   }
-#endif
 
   intMode = INT_INGAMEOP;			// change interface mode.
   InGameOpUp = TRUE;					// inform interface.
-  SetMousePos(0,INTINGAMEOP_X + INTINGAMEOP_1_X,INTINGAMEOP_Y + INTINGAMEOP_1_Y); // move mouse to resume.
 
   pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);			// reset cursor (hw)
   frameSetCursorFromRes(IDC_DEFAULT);						// reset cursor	(sw)
@@ -380,23 +265,7 @@ static BOOL _intAddInGameOptions(void)
   return TRUE;
 }
 
-BOOL intAddInGameOptions(void)
-{
-#ifdef PSX
-	// If the stacks in the dcache then..
-	if(SpInDCache()) {
-		static BOOL ret;
-
-		// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-		SetSpAlt();
-		ret = _intAddInGameOptions();
-		SetSpAltNormal();
-
-		return ret;
-	}
-#endif
-  return _intAddInGameOptions();
-}
+BOOL intAddInGameOptions(void) { return _intAddInGameOptions(); }
 
 // ////////////////////////////////////////////////////////////////////////////
 
@@ -425,15 +294,9 @@ void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets)
 // ////////////////////////////////////////////////////////////////////////////
 BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets)
 {
-#ifdef PSX
-	intCloseInGameOptionsNoAnim(bResetMissionWidgets);
-#else
-  W_TABFORM* Form;
-  WIDGET* widg;
-
   if (bPutUpLoadSave)
   {
-    widg = widgGetFromID(psWScreen,INTINGAMEOP);
+    WIDGET* widg = widgGetFromID(psWScreen,INTINGAMEOP);
     if (widg)
       widgDelete(psWScreen,INTINGAMEOP);
 
@@ -444,7 +307,7 @@ BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets)
   {
     // close the form.
     // Start the window close animation.
-    Form = (W_TABFORM*)widgGetFromID(psWScreen,INTINGAMEOP);
+    auto Form = (W_TABFORM*)widgGetFromID(psWScreen,INTINGAMEOP);
     if (Form)
     {
       Form->display = intClosePlainForm;
@@ -461,7 +324,7 @@ BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets)
   if (bResetMissionWidgets)
     //put any widgets back on for the missions
     resetMissionWidgets();
-#endif
+
   return TRUE;
 }
 
@@ -469,9 +332,6 @@ BOOL intCloseInGameOptions(BOOL bPutUpLoadSave, BOOL bResetMissionWidgets)
 // In Game Options house keeping stuff.
 BOOL intRunInGameOptions(void)
 {
-#ifdef WIN32
-  processFrontendSnap(FALSE);
-#endif
   return TRUE;
 }
 
@@ -479,19 +339,6 @@ BOOL intRunInGameOptions(void)
 // process clicks made by user.
 void intProcessInGameOptions(UDWORD id)
 {
-#ifdef PSX
-	if(CancelPressed()) {
-		RestoreGameOptions();
-		intCloseInGameOptions(FALSE, TRUE);
-		return;
-	}
-	if(VPadTriggered(VPAD_PAUSE)) {
-		VPadClearTrig(VPAD_PAUSE);
-		intCloseInGameOptions(FALSE, TRUE);
-		return;
-	}
-#endif
-
   switch (id)
   {
     // NORMAL KEYS
@@ -511,35 +358,23 @@ void intProcessInGameOptions(UDWORD id)
       intCloseInGameOptions(FALSE, TRUE);
       break;
 
-#ifdef WIN32
-    //	case INTINGAMEOP_REPLAY:
-    //		intCloseInGameOptions(TRUE, FALSE);
-    //		if(0!=strcmp(getLevelName(),"CAM_1A"))
-    //		{
-    //			loopMissionState = LMS_LOADGAME;
-    //			strcpy(saveGameName, "replay\\replay.gam");
-    //			addConsoleMessage(strresGetString(psStringRes, STR_GAME_SAVED), LEFT_JUSTIFY);
-    //		}
-    //		break;
     case INTINGAMEOP_LOAD:
       intCloseInGameOptions(TRUE, FALSE);
       addLoadSave(LOAD_INGAME, "savegame\\", "gam",
-                  strresGetString(psStringRes, STR_MR_LOAD_GAME));	// change mode when loadsave returns//		if(runLoadSave())// check for file name.
+                  strresGetString(
+                    psStringRes,
+                    STR_MR_LOAD_GAME));	// change mode when loadsave returns//		if(runLoadSave())// check for file name.
       break;
     case INTINGAMEOP_SAVE:
       intCloseInGameOptions(TRUE, FALSE);
       addLoadSave(SAVE_INGAME, "savegame\\", "gam", strresGetString(psStringRes, STR_MR_SAVE_GAME));
       break;
-#endif
 
     // GAME OPTIONS KEYS 
     case INTINGAMEOP_FXVOL:
     case INTINGAMEOP_CDVOL:
-      //	case INTINGAMEOP_GAMMA:	
-      SetMousePos(0,INTINGAMEOP2_X + INTINGAMEOP_MID + 5, mouseY());	// move mouse
       break;
 
-#ifdef WIN32
     case INTINGAMEOP_FXVOL_S:
       mixer_SetWavVolume(widgGetSliderPos(psWScreen,INTINGAMEOP_FXVOL_S));
       break;
@@ -547,20 +382,7 @@ void intProcessInGameOptions(UDWORD id)
       mixer_SetCDVolume(widgGetSliderPos(psWScreen,INTINGAMEOP_CDVOL_S));
       break;
 
-    //	case INTINGAMEOP_GAMMA_S:
-    //		gamma = (float)(widgGetSliderPos(psWScreen,INTINGAMEOP_GAMMA_S))/25  ;
-    //		if(gamma<0.5)  gamma = (float).5;
-    //		pie_SetGammaValue(gamma);
-    //		break;
-#endif
-
     default:
       break;
   }
-
-#ifdef PSX
-	processSliderOptions(id);
-	processToggleOptions(id);
-	processCentreScreen(id);
-#endif
 }

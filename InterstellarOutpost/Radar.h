@@ -3,14 +3,14 @@
 
 #include "pieTypes.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 extern void calcRadarColour(iBitmap* tileBitmap, UDWORD tileNumber);
 #else
 extern void	calcRadarColour(iBitmap *tileBitmap,UWORD *tileClut, UDWORD tileNumber);
 #endif
 
 #define RGB_ENTRIES	3
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_RADARZOOM 2
 #else
 #define MAX_RADARZOOM 1

@@ -20,7 +20,7 @@ void setModifiers(FRACT Player, FRACT Enemy)
 /* Sets the game difficulty level */
 void setDifficultyLevel(DIFFICULTY_LEVEL lev)
 {
-#ifdef WIN32
+#ifdef _WIN32
   switch (lev)
   {
     case DL_EASY:

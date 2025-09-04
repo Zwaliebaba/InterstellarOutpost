@@ -134,7 +134,7 @@ SDWORD ButDistances[] = {
 
 UDWORD ManuPower = 0;	// Power required to manufacture the current item.
 
-#ifdef WIN32
+#ifdef _WIN32
 // Display surfaces for rendered buttons.
 BUTTON_SURFACE TopicSurfaces[NUM_TOPICSURFACES];
 BUTTON_SURFACE ObjectSurfaces[NUM_OBJECTSURFACES];
@@ -324,14 +324,14 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
             BuildPoints = ((RESEARCH_FACILITY*)Structure->pFunctionality)->researchPoints * (gameTime - (Research->timeStarted + (gameTime - Research
               ->timeStartHold))) / GAME_TICKS_PER_SEC;
 
-#ifdef WIN32
+#ifdef _WIN32
             BuildPoints += pPlayerRes->currentPoints;
 #endif
           }
           else
           {
             BuildPoints = ((RESEARCH_FACILITY*)Structure->pFunctionality)->researchPoints * (gameTime - Research->timeStarted) / GAME_TICKS_PER_SEC;
-#ifdef WIN32
+#ifdef _WIN32
             BuildPoints += pPlayerRes->currentPoints;
 #endif
           }
@@ -629,7 +629,7 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
   }
 }
 
-//#ifdef WIN32
+//#ifdef _WIN32
 #define DRAW_POWER_BAR_TEXT TRUE
 //#endif
 
@@ -721,7 +721,7 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 //	Empty = WidthToPSX(Empty) & 0xfffe;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   //	pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
@@ -733,7 +733,7 @@ void intDisplayPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   iX = x0 + 3;
   iY = y0 + 9;
 #else
-#ifdef WIN32
+#ifdef _WIN32
  	iX = x0;
  	iY = y0;
 #endif
@@ -839,7 +839,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef WIN32
+#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
   if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
@@ -1076,7 +1076,7 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef WIN32
+#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
   if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
@@ -1177,7 +1177,7 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
-#ifdef WIN32
+#ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
   if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
@@ -1341,7 +1341,7 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   }
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 void RenderToButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD Player, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD IMDType,
                     UDWORD buttonType) { CreateIMDButton(ImageFile, ImageID, Object, Player, Buffer, Down, IMDType, buttonType); }
@@ -1624,7 +1624,7 @@ void intDisplayImage(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   iV_DrawTransImage(IntImages, static_cast<UWORD>((UDWORD)psWidget->pUserData), x, y);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 //draws the mission clock - flashes when below a predefined time
 void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
@@ -1685,7 +1685,7 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
 
-#ifdef WIN32
+#ifdef _WIN32
   //need to flash the button if Full Transporter
   flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
   if (flash AND psWidget->id == IDTRANS_LAUNCH)
@@ -1813,7 +1813,7 @@ void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   //			Hilight = FALSE;
   //	}
 
-#ifdef WIN32
+#ifdef _WIN32
   if (Grey)
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
@@ -1866,7 +1866,7 @@ void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 
   GetButtonState(psWidget, &Hilight, &Down, &Grey);
 
-#ifdef WIN32
+#ifdef _WIN32
   if (Grey)
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData)));
@@ -1925,7 +1925,7 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   if (((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
     Down = 1;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (Down && ((gameTime2 / 250) % 2 == 0))
   {
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)));
@@ -2010,7 +2010,7 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
     }
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   iV_DrawTransImage(IntImages, ImageID, x, y);
 
   if (Hilight)
@@ -2070,7 +2070,7 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
     Number = 3;
   }*/
 
-#ifdef WIN32
+#ifdef _WIN32
   if (TabType == TAB_MAJOR)
   {
     //iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorUp+Number),x,y);
@@ -2144,7 +2144,7 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   //		Hilight = 1;
   //	}
 
-#ifdef WIN32
+#ifdef _WIN32
   iV_DrawTransImage(IntImages, ImageID, x, y);
   if (Hilight)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget-> pUserData)), x, y);
@@ -2206,7 +2206,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
         return;
     }
 
-#ifdef WIN32
+#ifdef _WIN32
     iV_DrawTransImage(IntImages, imageID, x, y);
     if (hilight)
     {
@@ -2235,7 +2235,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   }
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Slider = (W_SLIDER*)psWidget;
@@ -2254,7 +2254,7 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
     screenDrawLine(x0,y0, x1,y0);
   */
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   sx = static_cast<SWORD>((Slider->width - Slider->barSize) * Slider->pos / Slider->numStops);
   //#else
   //	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
@@ -2269,7 +2269,7 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 /* display highlighted edit box from left, middle and end edit box graphics */
 void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-#ifdef WIN32
+#ifdef _WIN32
   auto psEditBox = (W_EDITBOX*)psWidget;
   UWORD iImageIDLeft, iImageIDMid, iImageIDRight;
   UDWORD iX, iY, iDX, iXRight;
@@ -2386,7 +2386,7 @@ void intDisplayNum(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pCo
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Label = (W_LABEL*)psWidget;
@@ -2426,7 +2426,7 @@ void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 
     while (Label->aText[i])
     {
-#ifdef WIN32
+#ifdef _WIN32
       iV_DrawTransImage(IntImages, static_cast<UWORD>(IMAGE_0 + (Label->aText[i] - '0')), x, y);
       x += iV_GetImageWidth(IntImages, static_cast<UWORD>(IMAGE_0 + (Label->aText[i] - '0'))) + 1;
 #else
@@ -2521,7 +2521,7 @@ void SetButtonToRender(RENDERED_BUTTON *Button)
 
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // Initialise data for interface buttons.
 //
@@ -2799,7 +2799,7 @@ SDWORD GetSystem0Buffer(void)
   return -1;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // Free up data for interface buttons.
 //
 void DeleteButtonData(void)
@@ -2853,7 +2853,7 @@ UWORD ButXPos = 0;
 UWORD ButYPos = 0;
 UWORD ButWidth, ButHeight;
 
-#ifdef WIN32
+#ifdef _WIN32
 void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height)
 {
   if (pie_Hardware())
@@ -2893,7 +2893,7 @@ void OpenButtonRender(UWORD XPos,UWORD YPos,UWORD Width,UWORD Height)
 
 void CloseButtonRender(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (pie_Hardware())
     pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, psRendSurface->width - CLIP_BORDER, psRendSurface->height - CLIP_BORDER);
 #else
@@ -3123,7 +3123,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     }
     else
     {
-#ifdef WIN32
+#ifdef _WIN32
       Radius = static_cast<iIMDShape*>(Object)->sradius;
 #else
 			Radius = ((iIMDShape*)Object)->radius;
@@ -3246,7 +3246,7 @@ void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType)
 //
 void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y, UDWORD buttonType, BOOL Down)
 {
-#ifdef WIN32
+#ifdef _WIN32
 
   BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
   UWORD ImageID;
@@ -3679,7 +3679,7 @@ void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, 
 
 #define	DRAW_BAR_TEXT	1
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* Draws a stats bar for the design screen */
 void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -3763,7 +3763,7 @@ void intDisplayStatsBar(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 
 #endif	// intDisplayStatsBar() : end of PSX version.
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* Draws a Template Power Bar for the Design Screen */
 void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -3943,7 +3943,7 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   psDroid = static_cast<DROID*>(Buffer->Data);
   //there should always be a droid associated with the button
   
-#ifdef WIN32
+#ifdef _WIN32
   /*	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || 
     (Form->state!=Buffer->State) ) 
   */
@@ -4013,14 +4013,14 @@ void drawRadarBlips()
   PROX_TYPE proxType;
   BOOL bGlide;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
     bGlide = TRUE;
   else
     bGlide = FALSE;
 
 #endif
-  /*#ifdef WIN32
+  /*#ifdef _WIN32
     SDWORD				radarX,radarY;		// for multiplayer blips
     //FEATURE				*psFeature;			// ditto. Needed always now!
   #endif*/
@@ -4055,7 +4055,7 @@ void drawRadarBlips()
       //if the message is read - don't animate
       if (psProxDisp->psMessage->read)
       {
-#ifdef WIN32
+#ifdef _WIN32
         //imageID = (UWORD)(IMAGE_RAD_ENM3 + (pViewProximity->
         //	proxType * (NUM_PULSES + 1)));
         imageID = static_cast<UWORD>(IMAGE_RAD_ENM3 + (proxType * (NUM_PULSES + 1)));
@@ -4073,7 +4073,7 @@ void drawRadarBlips()
             psProxDisp->strobe = 0;
           psProxDisp->timeLastDrawn = gameTime2;
         }
-#ifdef WIN32
+#ifdef _WIN32
         //imageID = (UWORD)(IMAGE_RAD_ENM1 + psProxDisp->strobe + (
         //	pViewProximity->proxType * (NUM_PULSES + 1)));
         imageID = static_cast<UWORD>(IMAGE_RAD_ENM1 + psProxDisp->strobe + (proxType * (NUM_PULSES + 1)));
@@ -4082,7 +4082,7 @@ void drawRadarBlips()
 #endif
       }
       //draw the 'blip'
-#ifdef WIN32
+#ifdef _WIN32
       if (bGlide == TRUE)
       {
         pie_SetAdditiveSprites(TRUE);
@@ -4134,7 +4134,7 @@ void drawRadarBlips()
 				//draw the 'blip'
 				if (imageID)
 				{
-#ifdef WIN32
+#ifdef _WIN32
 					iV_DrawTransImage(IntImages,imageID, psBuilding->radarX + RADTLX, 
 						psBuilding->radarY + RADTLY);
 #else
@@ -4148,7 +4148,7 @@ void drawRadarBlips()
 	*/
 
   // deathmatch code
-  //#ifdef WIN32	
+  //#ifdef _WIN32	
   //	if(bMultiPlayer && (game.type == DMATCH))
   //	{
   //		for (psFeature = apsFeatureLists[0]; psFeature != NULL; psFeature = 
@@ -4288,7 +4288,7 @@ void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   }
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 static UDWORD sliderMousePos(W_SLIDER* Slider)
 {
@@ -4323,7 +4323,6 @@ void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext)
       {
         Slider->pos = static_cast<UWORD>(Slider->pos - sliderMouseUnit(Slider));
         bUsingSlider = TRUE;
-        SetMousePos(0, sliderMousePos(Slider), mouseY());	// move mouse				
       }
     }
     else if (keyDown(KEY_RIGHTARROW))
@@ -4331,8 +4330,6 @@ void intUpdateQuantitySlider(WIDGET* psWidget, struct W_CONTEXT* psContext)
       {
         Slider->pos = static_cast<UWORD>(Slider->pos + sliderMouseUnit(Slider));
         bUsingSlider = TRUE;
-
-        SetMousePos(0, sliderMousePos(Slider), mouseY());	// move mouse		
       }
   }
 }

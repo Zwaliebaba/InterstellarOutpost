@@ -120,7 +120,7 @@ BOOL templateIsIDF(DROID_TEMPLATE* psTemplate);
 BOOL idfDroid(DROID* psDroid);
 
 /* Do damage to a droid */
-#ifdef WIN32
+#ifdef _WIN32
 extern BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weaponSubClass);
 #else
 extern BOOL droidDamage(DROID *psDroid, UDWORD damage, UDWORD weaponClass);
@@ -289,7 +289,7 @@ extern void setSelectedGroup(UDWORD groupNumber);
 extern UDWORD getSelectedCommander(void);
 extern void setSelectedCommander(UDWORD commander);
 
-#ifdef WIN32
+#ifdef _WIN32
 extern BOOL getDroidResourceName(STRING* pName);
 #endif
 

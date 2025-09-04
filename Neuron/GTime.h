@@ -8,7 +8,7 @@
 #define _gtime_h
 
 /* The number of ticks per second for the game clock */
-#ifdef WIN32
+#ifdef _WIN32
 #define GAME_TICKS_PER_SEC		1000
 #else
 #define GAME_TICKS_PER_SEC		1000

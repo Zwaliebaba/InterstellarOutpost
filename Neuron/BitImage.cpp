@@ -7,7 +7,7 @@
 #include "rendmode.h"
 #include "tex.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 static BOOL LoadTextureFile(char* FileName, iSprite* TPage, int* TPageID);
 
 #else
@@ -20,7 +20,7 @@ static UWORD LoadClutFile(UBYTE *FileName,UWORD *ClutIDs);
 UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
+#ifdef _WIN32
   return ImageFile->ImageDefs[ID].Width;
 #else
 	return PSXToWidth(ImageFile->ImageDefs[ID].Width);	// /2;
@@ -30,7 +30,7 @@ UWORD iV_GetImageWidth(const IMAGEFILE* ImageFile, UWORD ID)
 UWORD iV_GetImageHeight(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
+#ifdef _WIN32
   return ImageFile->ImageDefs[ID].Height;
 #else
 	return PSXToHeight(ImageFile->ImageDefs[ID].Height);	// /2;
@@ -74,14 +74,14 @@ UWORD iV_GetImageCenterX(const IMAGEFILE* ImageFile, UWORD ID)
 UWORD iV_GetImageCenterY(const IMAGEFILE* ImageFile, UWORD ID)
 {
   ASSERT(ID < ImageFile->Header.NumImages);
-#ifdef WIN32
+#ifdef _WIN32
   return ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height / 2;
 #else
 	return PSXToY(ImageFile->ImageDefs[ID].YOffset + ImageFile->ImageDefs[ID].Height/2);	// /2;
 #endif
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 IMAGEFILE* iV_LoadImageFile(UBYTE* FileData, UDWORD FileSize)
 {

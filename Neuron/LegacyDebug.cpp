@@ -208,7 +208,7 @@ void dbg_AssertPosition(const char* pFile, UDWORD Line)
 {
   if (pFile == nullptr)
   {
-#ifdef WIN32
+#ifdef _WIN32
     /* Ensure the box can be seen */
     screenFlipToGDI();
 
@@ -226,7 +226,7 @@ void dbg_AssertPosition(const char* pFile, UDWORD Line)
   AssertLine = Line;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 void dbg_Assert(BOOL Expression, const char* pFormat, ...)
 {
   if (!Expression)

@@ -27,7 +27,7 @@ KEY_MAPPING* keyGetMappingFromFunction(void* function)
 
 // ----------------------------------------------------------------------------------
 /* Some win32 specific stuff allowing the user to add key mappings themselves */
-#ifdef WIN32
+#ifdef _WIN32
 #define	NUM_QWERTY_KEYS	26
 
 using KEYMAP_MARKER = struct _keymap_Marker
@@ -56,7 +56,7 @@ static BOOL bKeyProcessing = TRUE;
 // ----------------------------------------------------------------------------------
 // Adding a mapped function ? add a save pointer! Thank AlexL.
 // don't bugger around with the order either. new ones go at the end! DEBUG in debug section..
-#ifdef WIN32
+#ifdef _WIN32
 //typedef void (*_keymapsave)(void);
 _keymapsave keyMapSaveTable[] = {
   kf_ChooseManufacture, kf_ChooseResearch, kf_ChooseBuild, kf_ChooseDesign, kf_ChooseIntelligence, kf_ChooseCommand, kf_ToggleRadar, kf_ToggleConsole,
@@ -99,7 +99,7 @@ void keyInitMappings(BOOL bForceDefaults)
   bKeyProcessing = TRUE;
   processDebugMappings(FALSE);
 
-#ifdef WIN32
+#ifdef _WIN32
   for (i = 0; i < NUM_QWERTY_KEYS; i++)
     qwertyKeyMappings[i].psMapping = nullptr;
 
@@ -400,7 +400,7 @@ KEY_MAPPING* keyAddMapping(KEY_STATUS status, KEY_CODE metaCode, KEY_CODE subCod
 
   /* Plus one for the terminator */
 
-#ifdef WIN32
+#ifdef _WIN32
 
   newMapping->pName = static_cast<STRING*>(MALLOC(strlen(name) + 1));
   ASSERT_TEXT((int)newMapping->pName, "Couldn't allocate the memory for the string in a mapping");
@@ -549,7 +549,7 @@ void keyProcessMappings(BOOL bExclude)
   if (!keyMappings OR !numActiveMappings OR !bKeyProcessing)
     return;
 
-#ifdef WIN32
+#ifdef _WIN32
 
   /* Jump out if we've got a new mapping */
   (void)checkQwertyKeys();
@@ -572,7 +572,7 @@ void keyProcessMappings(BOOL bExclude)
     /* Skip innappropriate ones when necessary */
     if (bExclude AND keyToProcess->status != KEYMAP_ALWAYS_PROCESS)
       break;
-#ifdef WIN32
+#ifdef _WIN32
     if (keyToProcess->subKeyCode == KEY_MAXSCAN)
       continue;
 #endif
@@ -645,7 +645,7 @@ void keyProcessMappings(BOOL bExclude)
 }
 
 // ----------------------------------------------------------------------------------
-#ifdef WIN32
+#ifdef _WIN32
 /* Allows _new_ mappings to be made at runtime */
 BOOL checkQwertyKeys(void)
 {
@@ -681,7 +681,7 @@ BOOL checkQwertyKeys(void)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 // ----------------------------------------------------------------------------------
 // this function isn't really module static - should be removed - debug only
 void keyShowMappings(void)
@@ -745,7 +745,7 @@ void keyAllMappingsActive(void)
 /* Allows us to make active/inactive specific mappings */
 void keySetMappingStatus(KEY_MAPPING* psMapping, BOOL state) { psMapping->active = state; }
 
-#ifdef WIN32
+#ifdef _WIN32
 /* Returns the key code of the first ascii key that its finds has been PRESSED */
 KEY_CODE getQwertyKey(void)
 {

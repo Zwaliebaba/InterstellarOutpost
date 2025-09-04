@@ -47,7 +47,7 @@ int StartWithGame = 1;	// New game starts in Cam 1.
 char OnString[] = {"On "};
 char OffString[] = {"Off"};
 
-#ifdef WIN32
+#ifdef _WIN32
 STRING strFog[MAX_STR_LENGTH];
 STRING strTrans[MAX_STR_LENGTH];
 #endif
@@ -143,7 +143,7 @@ void changeTitleMode(tMode mode)
     case GAME:
       startGameOptionsMenu();
       break;
-#ifdef WIN32
+#ifdef _WIN32
     case GAME2:
       startGameOptions2Menu();
       break;
@@ -152,7 +152,7 @@ void changeTitleMode(tMode mode)
       startTutorialMenu();
       break;
     case OPTIONS:
-      //#ifdef WIN32
+      //#ifdef _WIN32
       startOptionsMenu();
       //#else
       //		startGameOptionsMenu();
@@ -161,7 +161,7 @@ void changeTitleMode(tMode mode)
     case TITLE:
       startTitleMenu();
       break;
-#ifdef WIN32
+#ifdef _WIN32
 
     //	case GRAPHICS:
     //		startGraphicsOptionsMenu();
@@ -228,7 +228,7 @@ BOOL startTitleMenu(void)
   addTopForm();
   addBottomForm();
 
-#ifdef WIN32
+#ifdef _WIN32
 #ifdef COVERMOUNT	// no multiplayer								
   addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS2X, FRONTEND_POS2Y, "Demo", FALSE, FALSE);
 #ifdef  MULTIDEMO
@@ -1027,7 +1027,7 @@ void addTopForm(void)
   sFormInit.formID = FRONTEND_BACKDROP;
   sFormInit.id = FRONTEND_TOPFORM;
   sFormInit.style = WFORM_PLAIN;
-#ifdef WIN32
+#ifdef _WIN32
   if (titleMode == MULTIOPTION)
   {
     sFormInit.x = FRONTEND_TOPFORM_WIDEX;
@@ -1077,7 +1077,7 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bA
   {
     sButInit.style = WBUT_PLAIN;
     sButInit.width = static_cast<short>(iV_GetTextWidth(txt) + 10);//FRONTEND_BUTWIDTH;
-#ifdef WIN32
+#ifdef _WIN32
     sButInit.x += 35;
 #endif
   }
@@ -1103,7 +1103,7 @@ void addTextButton(UDWORD id, UDWORD PosX, UDWORD PosY, const char* txt, BOOL bA
 void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDWORD pos, UDWORD attachID)
 {
   W_SLDINIT sSldInit;
-#ifdef WIN32
+#ifdef _WIN32
   attachID;
 
   memset(&sSldInit, 0, sizeof(W_SLDINIT));
@@ -1141,7 +1141,7 @@ void addFESlider(UDWORD id, UDWORD parent, UDWORD x, UDWORD y, UDWORD stops, UDW
 // ////////////////////////////////////////////////////////////////////////////
 void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt)
 {
-#if defined(WIN32) || defined(ROTATEDTEXT)
+#if defined(_WIN32) || defined(ROTATEDTEXT)
   W_LABINIT sLabInit;
   memset(&sLabInit, 0, sizeof(W_LABINIT));
 #ifdef PSX
@@ -1154,7 +1154,7 @@ void addSideText(UDWORD id, UDWORD PosX, UDWORD PosY, const STRING* txt)
   sLabInit.y = static_cast<short>(PosY);
   sLabInit.width = 30;
   sLabInit.height = FRONTEND_BOTFORMH;
-#ifdef WIN32
+#ifdef _WIN32
   sLabInit.FontID = FEFont;
 #else
   sLabInit.FontID = FEFont;
@@ -1206,7 +1206,7 @@ void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   iV_SetFont(WFont);
   iV_SetTextColour(-1);
 
-#ifdef WIN32
+#ifdef _WIN32
 
   switch (war_GetRendMode())
   {
@@ -1291,7 +1291,7 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-#if defined(WIN32) || defined(ROTATEDTEXT)
+#if defined(_WIN32) || defined(ROTATEDTEXT)
 
 // show text written on its side.
 void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -1306,7 +1306,7 @@ void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   iV_SetTextColour(PIE_TEXT_WHITE);
 
   fx = xOffset + psWidget->x;
-#ifdef WIN32
+#ifdef _WIN32
   fy = yOffset + psWidget->y + iV_GetTextWidth(psLab->aText);
 #else
   fy = psWidget->y + PSXToHeight(WidthToPSX(iV_GetTextWidth(psLab->aText)));

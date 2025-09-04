@@ -563,8 +563,6 @@ void runConnectionScreen(void)
   static char telno[128];
   LPVOID finalconnection;
 
-  processFrontendSnap(TRUE);
-
   if (SettingsUp == 1)
     id = widgRunScreen(psConScreen);				// Run the current set of widgets 
   else
@@ -846,8 +844,6 @@ void runGameFind(void)
       NETfindGame(TRUE);						// find games asynchronously
     addGames();									//redraw list
   }
-
-  processFrontendSnap(FALSE);
 
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
@@ -2224,8 +2220,6 @@ void runMultiOptions(void)
 
   STRING str[3];
 
-  processFrontendSnap(FALSE);
-
   frontendMultiMessages();
 
   // update boxes?
@@ -2655,11 +2649,6 @@ void runForceSelect(void)
   UDWORD currID;
   DROID_TEMPLATE* psTempl;
   STRING dir[256];
-
-  UDWORD posx = 5;
-  UDWORD posy = 5;
-
-  processFrontendSnap(FALSE);
 
   if (bLoadSaveUp)
   {

@@ -17,7 +17,7 @@ static int g_mode = REND_UNDEFINED;
 
 //*************************************************************************
 
-#ifdef WIN32
+#ifdef _WIN32
 static uint8* _VIDEO_MEM;
 static int32 _VIDEO_SIZE;
 static iBool _VIDEO_LOCK;
@@ -39,7 +39,7 @@ void (*iV_ppBitmapColourTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow,
 
 BOOL weHave3DNow() { return false; }
 
-#ifdef WIN32
+#ifdef _WIN32
 int32 iV_VideoMemorySize(int mode)
 
 {
@@ -171,7 +171,7 @@ iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, 
 	AREA *SurfaceVram;
 #endif
 
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
   ASSERT(buffer!=NULL);	// on playstation this MUST be null
 #else
   //	ASSERT(buffer==NULL);	// Commented out by Paul as a temp measure to make it work.
@@ -338,7 +338,7 @@ void iV_RenderAssign(int mode, iSurface* s)
 
   switch (mode)
   {
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
     case iV_MODE_SURFACE:
       _clear_sr(0);
     //			pie_Draw3DShape				= pie_Draw3DIntelShape;
@@ -723,7 +723,7 @@ void iV_RenderAssign(int mode, iSurface* s)
   }
 
   iV_DEBUG0("vid[RenderAssign] = assigned renderer :\n");
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
   iV_DEBUG5("usr %d\nflags %x\nxcentre, ycentre %d\nbuffer %p\n", s->usr, s->flags, s->xcentre, s->ycentre, s->buffer);
 #endif
 }

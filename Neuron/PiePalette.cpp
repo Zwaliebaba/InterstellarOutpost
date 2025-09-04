@@ -20,7 +20,7 @@ PALETTEENTRY* psWinPal = nullptr;
 uint8 palShades[PALETTE_SIZE * PALETTE_SHADE_LEVEL];
 int bPaletteInitialised = FALSE;
 uint8 colours[16];
-#ifdef WIN32
+#ifdef _WIN32
 uint8 transLookup[PALETTE_SIZE][PALETTE_SIZE];
 #endif
 UWORD palette16Bit[PALETTE_SIZE];	//16 bit version of the present palette
@@ -305,7 +305,7 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
   return static_cast<uint8>(best_colour);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 void pie_BuildSoftwareTransparency(void)
 {
   for (int i = 0; i < PALETTE_SIZE; i++)

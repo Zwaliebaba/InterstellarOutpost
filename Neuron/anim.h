@@ -81,7 +81,7 @@ using ANIM3D = struct ANIM3D
   ANIM_3D_ELEMENTS
 };
 
-using GETSHAPEFUNC = void* (*)(STRING* pStr);
+using GETSHAPEFUNC = void* (*)(const char* pStr);
 
 using ANIMGLOBALS = struct ANIMGLOBALS
 {

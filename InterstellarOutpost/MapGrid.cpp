@@ -180,7 +180,7 @@ void gridRemoveObject(BASE_OBJECT* psObj)
 {
   gridCalcCoverage(psObj, psObj->x, psObj->y, GRID_REMOVEOBJECT);
 
-#if defined(DEBUG) && defined(WIN32)
+#if defined(DEBUG) && defined(_WIN32)
   {
     GRID_ARRAY* psCurr;
     SDWORD i, x, y;

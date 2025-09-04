@@ -94,7 +94,7 @@ using DES_PROPMODE = enum _des_propmode
 };
 DES_PROPMODE desPropMode;
 
-#ifdef WIN32
+#ifdef _WIN32
 #define STRING_BUFFER_SIZE (32 * MAX_NAME_SIZE)
 char StringBuffer[STRING_BUFFER_SIZE];
 #endif
@@ -218,7 +218,7 @@ char StringBuffer[STRING_BUFFER_SIZE];
 #define DES_SYSTEMBUTTON_Y		10
 
 // Stat bar y positions.
-#ifdef WIN32
+#ifdef _WIN32
 #define	DES_STATBAR_Y1	(DES_CLICKBARY)
 #define	DES_STATBAR_Y2	(DES_CLICKBARY+DES_CLICKBARHEIGHT + DES_CLICKGAP)
 #define	DES_STATBAR_Y3	(DES_CLICKBARY+(DES_CLICKBARHEIGHT + DES_CLICKGAP)*2)
@@ -865,7 +865,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
   STRING aButText[DES_COMPBUTMAXCHAR + 1];
   SDWORD BufferID;
   UDWORD i;
-#ifdef WIN32
+#ifdef _WIN32
   char TempString[256];
   int BufferPos = 0;
 #endif
@@ -1184,7 +1184,7 @@ STRING* GetDefaultTemplateName(DROID_TEMPLATE* psTemplate)
 static void intSetEditBoxTextFromTemplate(DROID_TEMPLATE* psTemplate)
 {
 #if SHOWTEMPLATENAME
-#ifdef WIN32
+#ifdef _WIN32
 	widgSetString(psWScreen, IDDES_NAMEBOX, getStatName(psTemplate));
 #endif
 #else
@@ -3034,7 +3034,7 @@ static BOOL intValidTemplate(DROID_TEMPLATE* psTempl)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // ajl. above function is static. A quick wrapper for the net stuff
 BOOL MultiPlayValidTemplate(DROID_TEMPLATE* psTempl) { return (intValidTemplate(psTempl)); }
 #endif
@@ -3060,7 +3060,7 @@ void intRemoveDesign(void)
   newTemplate = FALSE;
 
   widgDelete(psWScreen, IDDES_POWERFORM);
-#ifdef WIN32
+#ifdef _WIN32
   widgDelete(psWScreen, IDDES_NAMEBOX);
 #endif
   widgDelete(psWScreen, IDDES_TEMPLFORM);
@@ -3506,7 +3506,7 @@ void intProcessDesign(UDWORD id)
           /* remove template if found */
             if (psTempl)
             {
-#ifdef WIN32
+#ifdef _WIN32
               if (bMultiPlayer)		//ajl. inform others of template destruction.
                 SendDestroyTemplate(psTempl);
 #endif
@@ -3877,7 +3877,7 @@ void intProcessDesign(UDWORD id)
 
                 if (CurrentStatsTemplate)
                 {
-#ifdef WIN32
+#ifdef _WIN32
                   pie_SetGeometricOffset((DES_CENTERFORMX + DES_3DVIEWX) + (DES_3DVIEWWIDTH / 2),
                                          (DES_CENTERFORMY + DES_3DVIEWY) + (DES_3DVIEWHEIGHT / 4) + 32);
 #else
@@ -3894,7 +3894,7 @@ void intProcessDesign(UDWORD id)
                   iRY += (BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC;
                   iRY %= 360;
 
-#ifdef WIN32
+#ifdef _WIN32
                   //fixed depth scale the pie
                   Position.x = 0;
                   Position.y = -100;

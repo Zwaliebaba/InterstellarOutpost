@@ -32,7 +32,7 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
   {nullptr, "mirain"},	// rainImd				MI_RAIN                  
   {nullptr, "misnow"},	// snowImd				MI_SNOW                  
   {nullptr, "fxssplsh"},	// splashImd			MI_SPLASH                
-#ifdef WIN32
+#ifdef _WIN32
   {nullptr, "fxexpdrt"},	// kickImd				MI_KICK                  
   {nullptr, "fxlightr"},	// landingImd			MI_LANDING               
   {nullptr, "fxl3dshk"},	// shockImd				MI_SHOCK  
@@ -45,7 +45,7 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
   {nullptr, "blipenm"},	// proximityImds[0]	   	MI_BLIP_ENEMY    
   {nullptr, "blipres"},	// proximityImds[1]	   	MI_BLIP_RESOURCE 
   {nullptr, "blipart"},	// proximityImds[2]	   	MI_BLIP_ARTEFACT 
-#ifdef WIN32
+#ifdef _WIN32
   {nullptr, "miwrek1"},	// wreckageImds[0]		MI_WRECK0 
   {nullptr, "miwrek2"},	// wreckageImds[1]		MI_WRECK1 
   {nullptr, "miwrek3"},	// wreckageImds[2]		MI_WRECK2 
@@ -57,7 +57,7 @@ MISC_IMD miscImds[] = {						// Previous imd pointer names
   {nullptr, "midebr3"},	// debrisImds[2]		MI_DEBRIS2  
   {nullptr, "midebr4"},	// debrisImds[3]		MI_DEBRIS3  
   {nullptr, "midebr5"},	// debrisImds[4]		MI_DEBRIS4  
-#ifdef WIN32
+#ifdef _WIN32
   {nullptr, "fxflecht"},	// met hit - for repair centre MI_FIREWORK
 #endif
 #ifdef PSX
@@ -108,7 +108,7 @@ iIMDShape* getImdFromIndex(UDWORD index)
 }
 
 // -------------------------------------------------------------------------------
-#ifdef WIN32
+#ifdef _WIN32
 iIMDShape* getRandomWreckageImd(void)
 {
   iIMDShape* WreckageIMD;
@@ -163,7 +163,7 @@ BOOL initMiscImds(void)
       DBERROR(("Can't find assembly point graphic for factory"));
       return (FALSE);
     }
-    //#ifdef WIN32
+    //#ifdef _WIN32
     cybName[6] = *pieNum;
     pAssemblyPointIMDs[CYBORG_FLAG][i] = static_cast<iIMDShape*>(resGetData("IMD", cybName));
     if (!pAssemblyPointIMDs[CYBORG_FLAG][i])

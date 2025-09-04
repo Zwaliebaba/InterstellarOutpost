@@ -5,7 +5,7 @@
 #include "utils.h"	// prototypes for GetWord()
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* The header on a font file */
 using FONT_SAVEHDR = struct _font_savehdr
@@ -112,7 +112,7 @@ void fontPrint(SDWORD x, SDWORD y, STRING* pFormat, ...)
   UDWORD px, py, bit;
   PROP_CHAR* psChar;
 
-#ifdef WIN32
+#ifdef _WIN32
   va_start(pArgs, pFormat);
   vsprintf(aTxtBuff, pFormat, pArgs);
 #else
@@ -446,7 +446,7 @@ BOOL fontLoad(UBYTE* pFileData, UDWORD fileSize, PROP_FONT** ppsFont)
     psLoadC = (PROP_CHAR*)pLoad;
 
     // These are word width ... accessed on a odd-byte boundry ... the Playstation does not like this at all ... so we have to write special code
-#ifdef WIN32
+#ifdef _WIN32
     psCurrC->width = psLoadC->width;
     psCurrC->pitch = psLoadC->pitch;
 #else
@@ -510,7 +510,7 @@ void fontFree(PROP_FONT* psFont)
   FREE(psFont);
 }
 
-#ifdef WIN32		// don't want this on the psx
+#ifdef _WIN32		// don't want this on the psx
 UBYTE aFontData[PRINTABLE_CHARS][FONT_HEIGHT] = {
   {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,},
   {0x00, 0x00, 0x18, 0x3c, 0x3c, 0x3c, 0x18, 0x18, 0x00, 0x18, 0x18, 0x00, 0x00, 0x00,},

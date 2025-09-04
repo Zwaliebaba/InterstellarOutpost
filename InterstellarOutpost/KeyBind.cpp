@@ -24,7 +24,7 @@
 #include "WarCAM.h"
 #include "WarzoneConfig.h"
 #include "Wrappers.h"
-#ifdef WIN32
+#ifdef _WIN32
 #include "AdvVis.h"
 #include "Atmos.h"
 #include "Cheat.h"
@@ -76,7 +76,7 @@ STRUCTURE* psOldRE = nullptr;
 extern void shakeStop(void);
 STRING sTextToSend[MAX_CONSOLE_STRING_LENGTH];
 
-#ifdef WIN32
+#ifdef _WIN32
 int fogCol = 0;//start in nicks mode
 #endif
 
@@ -192,7 +192,7 @@ void kf_BuildInfo(void)
 /* Toggles whether the windows surface gets updated */
 void kf_UpdateWindow(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   updateVideoCard = !updateVideoCard;
 #endif
   addConsoleMessage("Windows surface update toggled", DEFAULT_JUSTIFY);
@@ -280,7 +280,7 @@ void kf_SetToughUnitsLevel(void)
 /* Writes out the frame rate */
 void kf_FrameRate(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
@@ -399,7 +399,7 @@ void kf_ToggleOutline(void)
 /* Toggles infinite power on/off */
 void kf_TogglePower(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer)
 {
@@ -432,7 +432,7 @@ void kf_RecalcLighting(void)
 /* Raises the 3dfx gamma value */
 void kf_RaiseGamma(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
     if (gamma < static_cast<float>(5.0))
@@ -452,7 +452,7 @@ void kf_RaiseGamma(void)
 /* Lowers the threedfx gamma value */
 void kf_LowerGamma(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (pie_GetRenderEngine() == ENGINE_GLIDE)
   {
     if (gamma > static_cast<float>(0.2))
@@ -484,7 +484,7 @@ void kf_ScreenDump(void)
 /* Make all functions available */
 void kf_AllAvailable(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
@@ -519,7 +519,7 @@ void kf_TriFlip(void)
 // --------------------------------------------------------------------------
 void kf_ToggleBackgroundFog(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -544,7 +544,7 @@ void kf_ToggleBackgroundFog(void)
 
 extern void kf_ToggleDistanceFog(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -569,7 +569,7 @@ extern void kf_ToggleDistanceFog(void)
 
 void kf_ToggleMistFog(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   static BOOL bEnabled = TRUE;//start in nicks mode
 
   if (bEnabled)//true, so go to false
@@ -594,7 +594,7 @@ void kf_ToggleMistFog(void)
 
 void kf_ToggleFogColour(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   fogCol++;
   if (fogCol > 4)
     fogCol = 0;
@@ -622,7 +622,7 @@ void kf_ToggleFogColour(void)
 
 void kf_ToggleFog(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   static BOOL fogEnabled = FALSE;
 
   if (fogEnabled)
@@ -673,7 +673,7 @@ void kf_ToggleCamera(void)
 /*
 void	kf_SimCloseDown( void )
 {
-#ifdef WIN32
+#ifdef _WIN32
   		bScreenClose = TRUE;
 		audio_PlayTrack( ID_SOUND_THX_SHUTDOWN );
 
@@ -690,7 +690,7 @@ void	kf_SimCloseDown( void )
 /* Toggles on/off gouraud shading */
 void kf_ToggleGouraud(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   gouraudShading = !gouraudShading;
   addConsoleMessage("Gouraud shading toggled", DEFAULT_JUSTIFY);
   texPage++;
@@ -716,7 +716,7 @@ void kf_LowerTile(void)
 /* Quick game exit */
 void kf_SystemClose(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   //	ExitProcess(4);
   loopFastExit();
 #endif
@@ -930,7 +930,7 @@ void kf_ShowMappings(void) { keyShowMappings(); }
 void kf_SelectPlayer(void)
 {
   UDWORD playerNumber, prevPlayer;
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
@@ -954,7 +954,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 
 // --------------------------------------------------------------------------
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* Selects the player's groups 1..9 */
 void kf_SelectGrouping(void)
@@ -1070,7 +1070,7 @@ void kf_AssignGrouping(void)
 {
   UDWORD groupNumber;
 
-#ifdef WIN32
+#ifdef _WIN32
   groupNumber = (getLastSubKey() - KEY_1) + 1;
 #else
 	groupNumber = (getLastSubKey()-KEY_1) + 1;
@@ -1087,7 +1087,7 @@ void kf_SelectCommander(void)
 {
   SDWORD cmdNumber;
 
-#ifdef WIN32
+#ifdef _WIN32
   cmdNumber = (getLastSubKey() - KEY_1) + 1;
 #else
 	cmdNumber = (getLastSubKey()-KEY_1) + 1;
@@ -1105,7 +1105,7 @@ void kf_SelectMoveGrouping(void)
 {
   UDWORD groupNumber;
 
-#ifdef WIN32
+#ifdef _WIN32
   groupNumber = (getLastSubKey() - KEY_1) + 1;
 #else
 	groupNumber = (getLastSubKey()-KEY_A) + 1;
@@ -1126,7 +1126,7 @@ void kf_addInGameOptions(void)
 /* Tell the scripts to start a mission*/
 void kf_AddMissionOffWorld(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer)
 {
@@ -1142,7 +1142,7 @@ if(bMultiPlayer)
 /* Tell the scripts to end a mission*/
 void kf_EndMissionOffWorld(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer)
 {
@@ -1157,7 +1157,7 @@ if(bMultiPlayer)
 /* Initialise the player power levels*/
 void kf_NewPlayerPower(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer)
 {
@@ -1172,7 +1172,7 @@ if(bMultiPlayer)
 // Display multiplayer guff.
 void kf_addMultiMenu(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer)
     intAddMultiMenu();
 #endif
@@ -1180,7 +1180,7 @@ void kf_addMultiMenu(void)
 
 // --------------------------------------------------------------------------
 // start/stop capturing audio for multiplayer
-#ifdef WIN32
+#ifdef _WIN32
 void kf_multiAudioStart(void)
 {
   if (bMultiPlayer							// multiplayer game
@@ -1199,7 +1199,7 @@ void kf_multiAudioStop(void)
 
 void kf_JumpToMapMarker(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   KEY_CODE entry;
   if (!getRadarTrackingStatus())
   {
@@ -1219,7 +1219,7 @@ void kf_JumpToMapMarker(void)
 /* Raises the G Offset */
 void kf_UpGeoOffset(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   geoOffset++;
 #endif
 }
@@ -1228,7 +1228,7 @@ void kf_UpGeoOffset(void)
 /* Lowers the geoOffset */
 void kf_DownGeoOffset(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   geoOffset--;
 #endif
 }
@@ -1251,7 +1251,7 @@ void kf_TogglePowerBar(void) { togglePowerBar(); }
 /* Toggles whether we process debug key mappings */
 void kf_ToggleDebugMappings(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
@@ -1276,7 +1276,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
       CONPRINTF(ConsoleString, (ConsoleString,"ALL Debug Key Mappings - PERMITTED"));
       CONPRINTF(ConsoleString, (ConsoleString,"DISCLAIMER: YOU HAVE NOW CHEATED"));
     }
-#ifdef WIN32
+#ifdef _WIN32
     if (bMultiPlayer)
       sendTextMessage("Presses Debug. CHEAT",TRUE);
 #endif
@@ -1287,7 +1287,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 
 void kf_ToggleGodMode(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
@@ -1325,7 +1325,7 @@ void kf_SeekNorth(void)
 // --------------------------------------------------------------------------
 void kf_TogglePauseMode(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer && (NetPlay.bComms != 0))
     return;
 #endif
@@ -1381,7 +1381,7 @@ void kf_FinishResearch(void)
 // --------------------------------------------------------------------------
 void kf_ToggleEnergyBars(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   toggleEnergyBars();
   CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
 #endif
@@ -1390,7 +1390,7 @@ void kf_ToggleEnergyBars(void)
 // --------------------------------------------------------------------------
 void kf_ToggleReloadBars(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   toggleReloadBarDisplay();
   CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
 #endif
@@ -1426,7 +1426,7 @@ void kf_ChooseOptions(void)
   intAddOptions();
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // --------------------------------------------------------------------------
 void kf_ToggleBlips(void)
 {
@@ -1743,7 +1743,7 @@ void kf_KillSelected(void)
   DROID* psCDroid,* psNDroid;
   STRUCTURE* psCStruct,* psNStruct;
 
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef DEBUG
 if(bMultiPlayer)
 {
@@ -1792,7 +1792,7 @@ void kf_ShowGridInfo(void)
 // --------------------------------------------------------------------------
 void kf_GiveTemplateSet(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   addTemplateSet(4, 0);
   addTemplateSet(4, 1);
   addTemplateSet(4, 2);
@@ -1804,7 +1804,7 @@ void kf_GiveTemplateSet(void)
 // Chat message. NOTE THIS FUNCTION CAN DISABLE ALL OTHER KEYPRESSES
 void kf_SendTextMessage(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   CHAR ch;
 
   if (/*bMultiPlayer || */!bAllowOtherKeyPresses OR getCheatCodeStatus())
@@ -2237,7 +2237,7 @@ void kf_CentreOnBase(void)
 
 void kf_ToggleFormationSpeedLimiting(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer)
     return;
 #endif

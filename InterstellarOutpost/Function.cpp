@@ -619,7 +619,7 @@ BOOL loadPowerGenFunction(SBYTE* pData)
   sscanf(pData, "%[^','],%d,%d,%d,%d,%d,%d", &functionName, &psFunction->powerOutput, &psFunction->powerMultiplier, &psFunction->criticalMassChance,
          &psFunction->criticalMassRadius, &psFunction->criticalMassDamage, &psFunction->radiationDecayTime);
 
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer)
     modifyResources(psFunction);
 #endif

@@ -505,7 +505,7 @@ CONST_SYMBOL asConstantTable[] = {
   // Cursor types
   {"IMAGE_CURSOR_SELECT", VAL_INT, 0, IMAGE_CURSOR_SELECT, nullptr}, {"IMAGE_CURSOR_ATTACK", VAL_INT, 0, IMAGE_CURSOR_ATTACK, nullptr},
   {"IMAGE_CURSOR_MOVE", VAL_INT, 0, IMAGE_CURSOR_MOVE, nullptr},
-#ifdef WIN32
+#ifdef _WIN32
   {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_ECM, nullptr}, {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_REPAIR, nullptr},
 #else
   { "IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_JAM, 0 },
@@ -519,11 +519,11 @@ CONST_SYMBOL asConstantTable[] = {
 
   // game mode types  (possible values for intMode)
   {"INT_NORMAL", VAL_INT, 0, INT_NORMAL, nullptr},		// Standard mode (just the reticule)
-#ifdef WIN32
+#ifdef _WIN32
   {"INT_OPTION", VAL_INT, 0, INT_OPTION, nullptr},	// Option screen
 #endif
   {"INT_EDITSTAT", VAL_INT, 0, INT_EDITSTAT, nullptr},	// Stat screen up for placing objects
-#ifdef WIN32
+#ifdef _WIN32
   {"INT_EDIT", VAL_INT, 0, INT_EDIT, nullptr},		// Edit mode
 #endif
   {"INT_OBJECT", VAL_INT, 0, INT_OBJECT, nullptr},	// Object screen
@@ -575,7 +575,7 @@ CONST_SYMBOL asConstantTable[] = {
   {"DT_GROUND", VAL_INT, 0, SCR_DT_GROUND, nullptr}, {"DT_VTOL", VAL_INT, 0, SCR_DT_VTOL, nullptr}, {"DT_HOVER", VAL_INT, 0, SCR_DT_HOVER, nullptr},
 
   // multiplayer
-#ifdef WIN32
+#ifdef _WIN32
   //	{ "DMATCH",				VAL_INT,	0,		DMATCH,					0 },
   {"CAMPAIGN", VAL_INT, 0, CAMPAIGN, nullptr}, {"TEAMPLAY", VAL_INT, 0, TEAMPLAY, nullptr}, {"SKIRMISH", VAL_INT, 0, SKIRMISH, nullptr},
   {"CAMP_CLEAN", VAL_INT, 0, CAMP_CLEAN, nullptr}, {"CAMP_BASE", VAL_INT, 0, CAMP_BASE, nullptr}, {"CAMP_WALLS", VAL_INT, 0, CAMP_WALLS, nullptr},

@@ -26,7 +26,7 @@ using MAP_SAVEHEADER = struct _map_save_header
   UDWORD height;
 };
 
-#ifdef WIN32
+#ifdef _WIN32
 #define SAVE_MAP_V2 \
 	UWORD		texture; \
 	UBYTE		height
@@ -81,7 +81,7 @@ using ZONEMAP_SAVEHEADER = struct _zonemap_save_header
 //
 // - I couldn't bring myself to rewrite John's execellent fixed/floating point code
 //
-#ifdef WIN32
+#ifdef _WIN32
 using AAFLOAT = float;
 #elif defined(PSX)
 typedef SDWORD AAFLOAT;
@@ -94,7 +94,7 @@ typedef SDWORD AAFLOAT;
 #define SAVE_TILE_SIZEV2	3
 
 /* Floating point constants for aaLine */
-#ifdef WIN32
+#ifdef _WIN32
 /* Windows fpu version */
 #define AA_ZERO				0.0F
 #define AA_ONE				1.0F
@@ -176,13 +176,13 @@ static int orth_pixinc[4];
 /* Look up table that returns the terrain type of a given tile texture */
 UBYTE terrainTypes[MAX_TILE_TEXTURES];
 
-#ifdef WIN32
+#ifdef _WIN32
 #define GETTILE_TEXTURE(tile) (tile->texture)
 #else
 #define GETTILE_TEXTURE(tile) (GetDword(&tile->texture))
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 #define GETTILE_TEXTURE2(tile) (tile->texture)
 #else
 #define GETTILE_TEXTURE2(tile) (GetWord(&tile->texture))
@@ -268,7 +268,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
   /* Initialise the map terrain type */
   psTile = psMapTiles;
 
-#ifdef WIN32
+#ifdef _WIN32
   environReset();
 #else
 	//initLighting();
@@ -323,7 +323,7 @@ BOOL mapLoadV2(UBYTE* pFileData, UDWORD fileSize)
   MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
   for (UDWORD i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef WIN32
+#ifdef _WIN32
     psMapTiles[i].texture = GETTILE_TEXTURE2(psTileData);
 #else
 		{
@@ -370,7 +370,7 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
   MAP_SAVETILEV2* psTileData = (MAP_SAVETILEV2*)(pFileData + SAVE_HEADER_SIZE);
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef WIN32
+#ifdef _WIN32
     psMapTiles[i].texture = GETTILE_TEXTURE2(psTileData);
 #else
 		{
@@ -410,7 +410,7 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
     psGate++;
   }
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if (!gwProcessMap())
   //	{
   //		return FALSE;
@@ -495,7 +495,7 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-#if defined(DEBUG) && defined(WIN32)
+#if defined(DEBUG) && defined(_WIN32)
   gwCheckZoneSizes();
 #endif
 
@@ -693,7 +693,7 @@ BOOL mapSave(UBYTE** ppFileData, UDWORD* pFileSize)
   MAPTILE* psTile = psMapTiles;
   for (i = 0; i < mapWidth * mapHeight; i++)
   {
-#ifdef WIN32
+#ifdef _WIN32
     // don't save the noblock flag as it gets set again when the objects are loaded
     psTileData->texture = static_cast<UWORD>(psTile->texture & static_cast<UWORD>(~TILE_NOTBLOCKING));
 #else
@@ -826,7 +826,7 @@ extern SWORD map_Height(UDWORD x, UDWORD y)
   SDWORD ox = (x & (TILE_UNITS - 1));
   SDWORD oy = (y & (TILE_UNITS - 1));
 
-#ifdef WIN32
+#ifdef _WIN32
   if (TERRAIN_TYPE(mapTile(tileX,tileY)) == TER_WATER)
   {
     bWaterTile = TRUE;
@@ -977,7 +977,7 @@ UDWORD GetWidthOfMap(void) { return mapWidth; }
 
 UDWORD GetHeightOfMap(void) { return mapHeight; }
 
-#ifdef WIN32
+#ifdef _WIN32
 // -----------------------------------------------------------------------------------
 /* This will save out the visibility data */
 BOOL writeVisibilityData(STRING* pFileName)

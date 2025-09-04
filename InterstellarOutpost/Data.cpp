@@ -428,7 +428,7 @@ static void dataRESCHRelease(const void* pData)
 /* Load the Research stats */
 static BOOL bufferRESCHLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RESCH);
 #endif
 
@@ -448,7 +448,7 @@ static BOOL bufferRESCHLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research pre-requisites */
 static BOOL bufferRPREREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RPREREQ);
 #endif
 
@@ -478,7 +478,7 @@ static BOOL bufferRPREREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research components made redundant */
 static BOOL bufferRCOMPREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRED);
 #endif
 
@@ -493,7 +493,7 @@ static BOOL bufferRCOMPREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research component results */
 static BOOL bufferRCOMPRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RCOMPRES);
 #endif
 
@@ -508,7 +508,7 @@ static BOOL bufferRCOMPRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research structures required */
 static BOOL bufferRSTRREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRREQ);
 #endif
 
@@ -523,7 +523,7 @@ static BOOL bufferRSTRREQLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research structures made redundant */
 static BOOL bufferRSTRREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRRED);
 #endif
 
@@ -538,7 +538,7 @@ static BOOL bufferRSTRREDLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research structure results */
 static BOOL bufferRSTRRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RSTRRES);
 #endif
 
@@ -553,7 +553,7 @@ static BOOL bufferRSTRRESLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 /* Load the research functions */
 static BOOL bufferRFUNCLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   calcCheatHash(pBuffer, size,CHEAT_RFUNC);
 #endif
 

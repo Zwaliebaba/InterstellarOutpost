@@ -383,7 +383,7 @@ void draw3DScene(void)
 
   BOOL bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if(radarOnScreen AND (bPlayerHasHQ || (bMultiPlayer && (game.type == DMATCH)) ))
   //#else
   if (radarOnScreen AND bPlayerHasHQ)
@@ -823,7 +823,7 @@ void drawTiles(iView* camera, iView* player)
     averageCentreTerrainHeight = 128 * ELEVATION_SCALE;
   /* This is done here as effects can light the terrain - pause mode problems though */
   processEffects();
-#ifdef WIN32
+#ifdef _WIN32
   atmosUpdateSystem();
   if (waterOnMap())
   {
@@ -883,7 +883,7 @@ void drawTiles(iView* camera, iView* player)
   display3DProjectiles();//bucket render implemented
 
   drawEffects();
-#ifdef WIN32
+#ifdef _WIN32
   atmosDrawParticles();
 #endif
 #ifdef BUCKET
@@ -958,7 +958,7 @@ BOOL init3DView(void)
   /* Initialise the effects system */
   //	initEffectsSystem();
 
-#ifdef WIN32
+#ifdef _WIN32
   atmosInitSystem();
 #endif
 
@@ -1333,7 +1333,7 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
     else
       brightness = pie_MAX_BRIGHT_LEVEL;
 
-#ifdef WIN32
+#ifdef _WIN32
     if (getRevealStatus() && !godMode)
       brightness = avGetObjLightLevel(psParentObj, brightness);
 #endif
@@ -1613,7 +1613,7 @@ void displayStaticObjects(void)
               else if (((RES_EXTRACTOR*)psStructure->pFunctionality)->active)
               {
                 displayAnimation(psAnimObj, FALSE);
-#ifdef WIN32
+#ifdef _WIN32
                 if (selectedPlayer == psStructure->player)
                   audio_PlayObjStaticTrack(psStructure, ID_SOUND_OIL_PUMP_2);
 #endif
@@ -1622,7 +1622,7 @@ void displayStaticObjects(void)
               {
                 /* hold anim on first frame */
                 displayAnimation(psAnimObj, TRUE);
-#ifdef WIN32
+#ifdef _WIN32
                 audio_StopObjTrack(psStructure, ID_SOUND_OIL_PUMP_2);
 #endif
               }
@@ -1889,7 +1889,7 @@ void renderFeature(FEATURE* psFeature)
     if (psFeature->psStats->subType == FEAT_SKYSCRAPER)
       objectShimmy((BASE_OBJECT*)psFeature);
 
-#ifdef WIN32
+#ifdef _WIN32
     if (godMode OR demoGetStatus() OR bForceDraw)
       brightness = 200;
     else if (getRevealStatus())
@@ -2069,7 +2069,7 @@ void renderStructure(STRUCTURE* psStructure)
 
   // -------------------------------------------------------------------------------
   /* Power stations and factories have pulsing lights  */
-#ifdef WIN32	// not on the playstation they dont
+#ifdef _WIN32	// not on the playstation they dont
   if (psStructure->sDisplay.imd->numFrames > 0)
   {
     /*OK, so we've got a hack for a new structure - its a 2x2 wall but 
@@ -2142,7 +2142,7 @@ void renderStructure(STRUCTURE* psStructure)
       buildingBrightness = 200 + brightVar;
     }
 
-#ifdef WIN32
+#ifdef _WIN32
     if (godMode OR demoGetStatus())
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
@@ -2462,7 +2462,7 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
 
       buildingBrightness = 200 + brightVar;
     }
-#ifdef WIN32
+#ifdef _WIN32
     if (godMode OR demoGetStatus())
       buildingBrightness = buildingBrightness;
     else if (getRevealStatus())
@@ -2742,7 +2742,7 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       buildingBrightness = 200 + brightVar;
     }
 
-#ifdef WIN32
+#ifdef _WIN32
     if (godMode OR demoGetStatus())
     {
       /* NOP */

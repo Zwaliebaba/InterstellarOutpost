@@ -7,7 +7,7 @@ static BOOL bMixerOK = FALSE;
 
 static BOOL mixer_GetVolumeControlID(DWORD dwComponentType, DWORD* pdwControlID, DWORD* piVolRange)
 {
-#ifndef WIN32
+#ifndef _WIN32
 	return TRUE;
 #else
   MMRESULT mmRes;
@@ -67,7 +67,7 @@ static BOOL mixer_GetVolumeControlID(DWORD dwComponentType, DWORD* pdwControlID,
 
 void mixer_SaveWinVols()
 {
-#ifdef WIN32
+#ifdef _WIN32
   g_iWinVolWav = mixer_GetWavVolume();
   g_iWinVolCD = mixer_GetCDVolume();
 #endif
@@ -75,7 +75,7 @@ void mixer_SaveWinVols()
 
 void mixer_RestoreWinVols()
 {
-#ifdef WIN32
+#ifdef _WIN32
   /* restore Windows volumes */
   mixer_SetWavVolume(g_iWinVolWav);
   mixer_SetCDVolume(g_iWinVolCD);
@@ -84,7 +84,7 @@ void mixer_RestoreWinVols()
 
 void mixer_SaveIngameVols()
 {
-#ifdef WIN32
+#ifdef _WIN32
   g_iInGameVolWav = mixer_GetWavVolume();
   g_iInGameVolCD = mixer_GetCDVolume();
 #endif
@@ -92,7 +92,7 @@ void mixer_SaveIngameVols()
 
 void mixer_RestoreIngameVols()
 {
-#ifdef WIN32
+#ifdef _WIN32
   mixer_SetWavVolume(g_iInGameVolWav);
   mixer_SetCDVolume(g_iInGameVolCD);
 #endif
@@ -100,7 +100,7 @@ void mixer_RestoreIngameVols()
 
 BOOL mixer_Open(void)
 {
-#ifndef WIN32
+#ifndef _WIN32
 	return TRUE;
 #else
   MIXERCAPS mixerCaps;
@@ -140,7 +140,7 @@ BOOL mixer_Open(void)
 
 void mixer_Close(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   mixer_RestoreWinVols();
 
   if (bMixerOK == TRUE)
@@ -150,7 +150,7 @@ void mixer_Close(void)
 
 static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
 {
-#ifndef WIN32
+#ifndef _WIN32
 	return 100;
 #else
   SDWORD iVol = 0;
@@ -179,7 +179,7 @@ static SDWORD mixer_GetVolume(DWORD dwControlID, DWORD iVolRange)
 
 static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
 {
-#ifndef WIN32
+#ifndef _WIN32
 	return;
 #else
   MMRESULT mmRes;
@@ -207,28 +207,28 @@ static void mixer_SetVolume(DWORD dwControlID, DWORD iVolRange, SDWORD iVol)
 
 SDWORD mixer_GetCDVolume(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   return mixer_GetVolume(g_dwCDControlID, g_iVolRangeCD);
 #endif
 }
 
 void mixer_SetCDVolume(SDWORD iVol)
 {
-#ifdef WIN32
+#ifdef _WIN32
   mixer_SetVolume(g_dwCDControlID, g_iVolRangeCD, iVol);
 #endif
 }
 
 SDWORD mixer_GetWavVolume(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   return mixer_GetVolume(g_dwWavControlID, g_iVolRangeWav);
 #endif
 }
 
 void mixer_SetWavVolume(SDWORD iVol)
 {
-#ifdef WIN32
+#ifdef _WIN32
   mixer_SetVolume(g_dwWavControlID, g_iVolRangeWav, iVol);
 #endif
 }

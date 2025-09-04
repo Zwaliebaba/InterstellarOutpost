@@ -261,7 +261,7 @@ BOOL featureDamage(FEATURE* psFeature, UDWORD damage, UDWORD weaponClass, UDWORD
     }
     psFeature->body -= 1;
   }
-#ifdef WIN32
+#ifdef _WIN32
   //	if(psFeature->sDisplay.imd->ymax > 300)
   //	{
   psFeature->timeLastHit = gameTime;
@@ -353,12 +353,12 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
   //psFeature->subType = psStats->subType;
   psFeature->body = psStats->body;
   psFeature->player = MAX_PLAYERS + 1;	//set the player out of range to avoid targeting confusions
-#ifdef WIN32
+#ifdef _WIN32
   psFeature->bTargetted = FALSE;
   psFeature->timeLastHit = 0;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   if (getRevealStatus())
     vis = 0;
   else
@@ -390,7 +390,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
   // set up the imd for the feature
   if (psFeature->psStats->subType == FEAT_BUILD_WRECK)
   {
-#ifdef WIN32
+#ifdef _WIN32
     //		psFeature->sDisplay.imd = wreckageImds[rand()%MAX_WRECKAGE];
     psFeature->sDisplay.imd = getRandomWreckageImd();
 #else
@@ -409,7 +409,7 @@ FEATURE* buildFeature(FEATURE_STATS* psStats, UDWORD x, UDWORD y, BOOL FromSave)
     for (breadth = 0; breadth <= psStats->baseBreadth; breadth++)
     {
       //check not outside of map - for load save game
-#ifdef WIN32
+#ifdef _WIN32
       ASSERT_TEXT((mapX+width) < mapWidth, "x coord bigger than map width - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id);
       ASSERT_TEXT((mapY+breadth) < mapHeight, "y coord bigger than map height - %s, id = %d", getName(psFeature->psStats->pName), psFeature->id);
 #endif
@@ -505,7 +505,7 @@ void removeFeature(FEATURE* psDel)
     return;
   }
 
-#ifdef WIN32	// dont send if starting up, all players do this anyway.
+#ifdef _WIN32	// dont send if starting up, all players do this anyway.
   if (bMultiPlayer && !ingame.localJoiningInProgress)
     SendDestroyFeature(psDel);	// inform other players of destruction
 #endif
@@ -554,7 +554,7 @@ void removeFeature(FEATURE* psDel)
 
   killFeature(psDel);
 
-#ifdef WIN32	// No wrecks on PSX please.
+#ifdef _WIN32	// No wrecks on PSX please.
   //once a feature of type FEAT_BUILDING is destroyed - it leaves a wrecked 
   //struct FEATURE in its place - ?!
   if (psDel->psStats->subType == FEAT_BUILDING)
@@ -661,7 +661,7 @@ void destroyFeature(FEATURE* psDel)
     addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_FEATURE,FALSE, nullptr, 0);
 
     //play sound
-#ifdef WIN32		// ffs gj
+#ifdef _WIN32		// ffs gj
     if (psDel->psStats->subType == FEAT_SKYSCRAPER)
       audio_PlayStaticTrack(psDel->x, psDel->y, ID_SOUND_BUILDING_FALL);
     else

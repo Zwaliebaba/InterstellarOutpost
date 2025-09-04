@@ -34,7 +34,7 @@ inline tMode titleMode;
 //#define DEFAULT_LEVEL	"CAM_2A"
 #define TUTORIAL_LEVEL	"TUTORIAL3"
 
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_LEVEL_NAME_SIZE	(256)
 #else
 #define MAX_LEVEL_NAME_SIZE	(22)
@@ -59,8 +59,6 @@ extern BOOL runDemoMenu(void);
 extern BOOL runOptionsMenu(void);
 extern BOOL runTutorialMenu(void);
 
-extern void processFrontendSnap(BOOL bHideCursor);
-
 extern void addTopForm(void);
 extern void addBottomForm(void);
 extern void addBackdrop(void);
@@ -74,7 +72,7 @@ extern void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 
 extern void loadOK(void);
 extern BOOL CancelPressed(void);
-#ifdef WIN32
+#ifdef _WIN32
 BOOL runGameOptions2Menu(void);
 #endif
 
@@ -93,7 +91,7 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_BACKDROP		20000
 
 #define FRONTEND_TOPFORM		20001
-#ifdef WIN32
+#ifdef _WIN32
 #define FRONTEND_TOPFORMX		80
 #define FRONTEND_TOPFORMY		10
 #define FRONTEND_TOPFORMW		480
@@ -111,7 +109,7 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_TOPFORM_WIDEH	150
 
 #define FRONTEND_BOTFORM		20002
-#ifdef WIN32
+#ifdef _WIN32
 #define FRONTEND_BOTFORMX		80
 #define FRONTEND_BOTFORMY		170
 #define FRONTEND_BOTFORMW		480
@@ -126,7 +124,7 @@ void processCentreScreen(UDWORD id);
 #define FRONTEND_BUTWIDTH		FRONTEND_BOTFORMW-40 // text button sizes.
 #define FRONTEND_BUTHEIGHT		30
 
-#ifdef WIN32
+#ifdef _WIN32
 #define FRONTEND_POS1X			20				// button positions
 #define FRONTEND_POS1Y			10
 #define FRONTEND_POS1M			290

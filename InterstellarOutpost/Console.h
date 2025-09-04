@@ -1,7 +1,7 @@
 #ifndef _console_h
 #define _console_h
 
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_CONSOLE_MESSAGES			(64)
 #define MAX_CONSOLE_STRING_LENGTH		(255)
 #define MAX_CONSOLE_TMP_STRING_LENGTH	(255)
@@ -42,7 +42,7 @@ using CONSOLE_MESSAGE = struct _console_message
   UDWORD timeAdded;								// When was it added to our list?
   //UDWORD	screenIndex;							// Info for justification
   UDWORD JustifyType;
-#ifdef WIN32
+#ifdef _WIN32
   UDWORD id;
 #endif
   struct _console_message* psNext;

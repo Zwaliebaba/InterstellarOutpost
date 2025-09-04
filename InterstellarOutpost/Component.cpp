@@ -42,7 +42,7 @@ void setMatrix(iVector* Position, iVector* Rotation, iVector* CameraPos, BOOL Ro
 UDWORD droidScale = 100;
 void displayComponentTemplate(DROID_TEMPLATE* psTemplate);
 //void displayComponentObject(BASE_OBJECT *psObj);
-#ifdef WIN32
+#ifdef _WIN32
 static void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton);
 #else
 // Returns false if nothing rendered.
@@ -185,7 +185,7 @@ UDWORD getResearchRadius(BASE_STATS* Stat)
   return 100;
 }
 
-//#ifdef WIN32
+//#ifdef _WIN32
 UDWORD getStructureSize(STRUCTURE* psStructure)
 {
   //radius based on base plate size

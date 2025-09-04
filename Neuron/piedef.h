@@ -30,7 +30,7 @@
 #define TEXTURE_SIZE			(256.0f)
 #define INV_TEX_SIZE			(0.00390625f)
 
-#ifdef WIN32
+#ifdef _WIN32
 
 #define MAX_FILE_PATH		256
 #define pie_MAX_POLY_SIZE	16
@@ -128,7 +128,7 @@ using PIEVERTEX = struct
   UWORD tu, tv;
   PIELIGHT light, specular;
 };
-#ifdef WIN32
+#ifdef _WIN32
 using PIEPIXEL = struct
 {
   float d3dx, d3dy, d3dz;
@@ -164,7 +164,7 @@ using TEXTUREPAGE = struct
   iPalette* Palette;
 };
 
-#ifdef WIN32
+#ifdef _WIN32
 using PIED3DPOLY = struct
 {
   UDWORD flags;

@@ -216,7 +216,6 @@ BOOL startLimitScreen(void)
 
 void runLimitScreen(void)
 {
-  processFrontendSnap(FALSE);
   frontendMultiMessages();							// network stuff.
 
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 

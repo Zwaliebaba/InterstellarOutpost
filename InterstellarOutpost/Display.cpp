@@ -249,7 +249,7 @@ SDWORD screenShakeTable[100] = {
   4, 5, 3, 3, 2, 1, 1, 0, -1, -1, -2, -1, 1, 0, 1, 0
 };
 
-#ifdef WIN32
+#ifdef _WIN32
 PALETTEENTRY gamePalette[255];		// another game palette (yawn)
 #endif
 
@@ -283,7 +283,7 @@ void setShakeStatus(BOOL val) { bShakingPermitted = val; }
 
 void shakeStart(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (bShakingPermitted)
     if (!bScreenShakeActive)
     {
@@ -344,7 +344,7 @@ void shakeUpdate(void)
 
 BOOL LoadLevelGraphics(UBYTE LevelNumber)
 {
-#ifdef WIN32
+#ifdef _WIN32
   (void)LevelNumber;
 #else
   //	InstallLevelTextures(LevelNumber);	// Playstation texture for level load & install into VRAM
@@ -360,7 +360,7 @@ BOOL dispInitialise(void)
     UDWORD	fileSize, width,height;
     UDWORD i;*/
 
-#ifdef WIN32
+#ifdef _WIN32
   /*	Build the transparency table that's
     used for the rgb filter rectangle plotter in ivis */
   iV_SetTransFilter(TRANS_BLUE, 0);		// set the table.
@@ -420,7 +420,7 @@ void ProcessRadarInput(void)
     {
       mouseOverRadar = TRUE;
 
-#ifdef WIN32
+#ifdef _WIN32
       if (mousePressed(MOUSE_LMB))
 #else
 //			if(VPadTriggered(VPAD_MOUSELB))
@@ -439,7 +439,7 @@ void ProcessRadarInput(void)
           CalcRadarPosition(x, y, (UDWORD*)&PosX, (UDWORD*)&PosY);
           if (mouseOverRadar)
           {
-#ifdef WIN32
+#ifdef _WIN32
             //	requestRadarTrack(PosX*TILE_UNITS,PosY*TILE_UNITS);
             // MARKER
             // Send all droids to that location
@@ -457,7 +457,7 @@ void ProcessRadarInput(void)
         }
       }
 
-#ifdef WIN32
+#ifdef _WIN32
       if (mouseDrag(MOUSE_RMB, &temp1, &temp2) AND !rotActive)
       {
         CalcRadarPosition(x, y, (UDWORD*)&PosX, (UDWORD*)&PosY);
@@ -578,7 +578,7 @@ void processInput(void)
 #endif
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 
   /* Process all of our key mappings */
   //	keyProcessMappings();	// done later - see below.
@@ -661,7 +661,7 @@ void processInput(void)
 //		selectAttempt = TRUE;
 //	}
 //
-//#ifdef WIN32
+//#ifdef _WIN32
 //	if(mouseDown(MOUSE_RMB) AND	rotActive)
 //	{
 //  		if(fabs(mX-rotX)>8)
@@ -711,7 +711,7 @@ void CheckFinishedDrag(void)
 				{
 					//if(((STRUCTURE_STATS *)sBuildDetails.psStats)->type >= REF_WALLH AND
 					//	((STRUCTURE_STATS *)sBuildDetails.psStats)->type <= REF_WALLV)
-#ifdef WIN32
+#ifdef _WIN32
 			    	if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL ||
 			    		(((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
@@ -739,7 +739,7 @@ void CheckFinishedDrag(void)
         //if invalid location keep looking for a valid one
         if (buildState == BUILD3D_VALID OR buildState == BUILD3D_FINISHED)
         {
-#ifdef WIN32
+#ifdef _WIN32
           if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
 			    	if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
@@ -751,7 +751,7 @@ void CheckFinishedDrag(void)
           }
         }
 
-#ifdef WIN32
+#ifdef _WIN32
       /* Only clear if shift isn't down - this is for the drag selection box for units*/
       if (!keyDown(KEY_LCTRL) AND !keyDown(KEY_RCTRL) AND !keyDown(KEY_LSHIFT) AND !keyDown(KEY_RSHIFT) AND wallDrag.status == DRAG_INACTIVE)
         clearSelection();
@@ -804,7 +804,7 @@ void CheckStartWallDrag(void)
     {
       //if(((STRUCTURE_STATS *)sBuildDetails.psStats)->type >= REF_WALLH AND
       //	((STRUCTURE_STATS *)sBuildDetails.psStats)->type <= REF_WALLV)
-#ifdef WIN32
+#ifdef _WIN32
       if ((((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL) || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
 			if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
@@ -838,7 +838,7 @@ BOOL CheckFinishedFindPosition(void)
   if (mouseReleased(MOUSE_LMB) AND !OverRadar)
     if (buildState == BUILD3D_VALID)
     {
-#ifdef WIN32
+#ifdef _WIN32
       if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
 				if ( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
@@ -880,7 +880,7 @@ void HandleDrag(void)
     if (mouseDown(MOUSE_LMB))
       if (buildState == BUILD3D_VALID)
       {
-#ifdef WIN32
+#ifdef _WIN32
         if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
 				if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL)
@@ -915,7 +915,7 @@ void HandleDrag(void)
 
     if (buildState == BUILD3D_VALID)
     {
-#ifdef WIN32
+#ifdef _WIN32
       if (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_WALL || (((STRUCTURE_STATS*)sBuildDetails.psStats)->type == REF_DEFENSE))
 #else
 			if( ((STRUCTURE_STATS *)sBuildDetails.psStats)->type == REF_WALL )
@@ -970,7 +970,7 @@ void processMouseClickInput(void)
 
   CheckFinishedDrag();
   //
-#ifdef WIN32
+#ifdef _WIN32
   if ((mouseReleased(MOUSE_LMB) /*|| keyPressed(KEY_RCTRL)*/) AND !OverRadar AND dragBox3D.status != DRAG_RELEASED AND !ignoreOrder AND !
     mouseOverConsole AND !bDisplayMultiJoiningStatus)
     dealWithLMB();
@@ -1005,7 +1005,7 @@ void processMouseClickInput(void)
         //			printf("Cancel Wall Drag\n");
         bRadarDragging = FALSE;
         dealWithRMB();
-#ifdef WIN32
+#ifdef _WIN32
         // Why?
         if (getWarCamStatus())
           camToggleStatus();
@@ -1167,7 +1167,7 @@ void processMouseClickInput(void)
   CurrentItemUnderMouse = item;
 }
 
-#ifdef WIN32	// playstation version is handled differently in display3d_psx.c
+#ifdef _WIN32	// playstation version is handled differently in display3d_psx.c
 void scroll(void)
 {
   float radians;
@@ -1512,7 +1512,7 @@ void displayWorld(void)
   //	}
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 #ifndef NON_INTERACT
   if (mouseDown(MOUSE_RMB) AND rotActive)
   {
@@ -1660,7 +1660,7 @@ BASE_OBJECT* mouseTarget(void)
     {
       dispX = psDroid->sDisplay.screenX;
       dispY = psDroid->sDisplay.screenY;
-      //#ifdef WIN32
+      //#ifdef _WIN32
       dispR = psDroid->sDisplay.screenR;
       //#else
       //			dispR = psDroid->sDisplay.screenR*4;
@@ -1728,7 +1728,7 @@ void displayInitVars(void)
 //
 void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive)
 {
-#ifdef WIN32
+#ifdef _WIN32
   FLAG_POSITION* psFlagPos;
   UNUSEDPARAMETER(driveActive);
   /* clear the selection */
@@ -1796,7 +1796,7 @@ void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive)
 //
 void FinishDeliveryPosition(UDWORD xPos, UDWORD yPos, void* UserData)
 {
-#ifdef WIN32
+#ifdef _WIN32
   //This deals with adding waypoints and moving the primary
   processDeliveryPoint(static_cast<FLAG_POSITION*>(UserData)->player, xPos << TILE_SHIFT, yPos << TILE_SHIFT);
 #else
@@ -1998,7 +1998,7 @@ BOOL droidHasLeader(DROID* psDroid)
 // deal with selecting a droid
 void dealWithDroidSelect(DROID* psDroid, BOOL bDragBox)
 {
-#ifdef WIN32
+#ifdef _WIN32
   DROID* psD;
 
   /*	Toggle selection on and off - allows you drag around a big
@@ -2454,7 +2454,7 @@ void dealWithLMB(void)
         {
           case FEAT_GEN_ARTE:
           case FEAT_OIL_DRUM:
-            //#ifdef WIN32
+            //#ifdef _WIN32
             psNearestUnit = getNearestDroid(mouseTileX * TILE_UNITS + TILE_UNITS / 2, mouseTileY * TILE_UNITS + TILE_UNITS / 2,TRUE);
           /* If so then find the nearest unit! */
             if (psNearestUnit)	// bloody well should be!!!
@@ -2691,7 +2691,7 @@ void dealWithRMB(void)
           }
         }
       }
-#ifdef WIN32
+#ifdef _WIN32
       else
       {
         if (bMultiPlayer)
@@ -2723,7 +2723,7 @@ void dealWithRMB(void)
           // We don't actually wan't to select structures, just inform the interface weve clicked on it,
           // might wan't to do this on PC as well as it fixes the problem with the interface locking multiple
           // buttons in the object window.
-#ifdef WIN32
+#ifdef _WIN32
           //					clearSelection();
           /* Clear old building selection(s) - should only be one */
           for (psSLoop = apsStructLists[selectedPlayer]; psSLoop; psSLoop = psSLoop->psNext)

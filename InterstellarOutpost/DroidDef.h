@@ -102,7 +102,7 @@ struct DROID
   /* The common structure elements for all objects */
   BASE_ELEMENTS(DROID);
 
-#ifdef WIN32
+#ifdef _WIN32
   //Ascii name of the droid - This is generated from the droid template and can not be changed by the game player after creation.
   STRING aName[DROID_MAXNAME];
 #else
@@ -166,7 +166,7 @@ struct DROID
   //for vtols its the rearming pad
 
   // queued orders
-#ifdef WIN32
+#ifdef _WIN32
   SDWORD listSize;
   ORDER_LIST asOrderList[ORDER_LIST_MAX];
 #endif
@@ -175,7 +175,7 @@ struct DROID
   SDWORD order;
   UWORD orderX, orderY;
   UWORD orderX2, orderY2;
-#ifdef WIN32
+#ifdef _WIN32
   // 	BASE_OBJECT	*psLastAttacker;
   UDWORD lastHitWeapon;
   UDWORD timeLastHit;
@@ -205,7 +205,7 @@ struct DROID
   MOVE_CONTROL sMove;
   ANIM_OBJECT* psCurAnim;
 
-#ifdef WIN32
+#ifdef _WIN32
   SDWORD iAudioID;
 #endif
 };

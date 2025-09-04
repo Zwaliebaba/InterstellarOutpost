@@ -38,14 +38,14 @@ BOOL moveDoMessage;
 #endif
 
 /* system definitions */
-#ifdef WIN32
+#ifdef _WIN32
 #define	DROID_RUN_SOUND			1
 #else
 #define	DROID_RUN_SOUND			0	// No droid movement sounds on PSX.
 #endif
 
 // get rid of the fast rounding for the movement code
-#ifdef WIN32
+#ifdef _WIN32
 #define MAKEINT(x) ((SDWORD)(x))
 #endif
 
@@ -249,7 +249,7 @@ enum MOVESOUNDTYPE
 
 extern UDWORD selectedPlayer;
 
-#ifdef WIN32
+#ifdef _WIN32
 static BOOL g_bFormationSpeedLimitingOn = TRUE;
 #else
 static BOOL	g_bFormationSpeedLimitingOn = FALSE;
@@ -320,7 +320,7 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
   SDWORD fmx1, fmy1, fmx2, fmy2;
 
   
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer && (psDroid->sMove.Status != MOVEWAITROUTE))
     if (SendDroidMove(psDroid, x, y, bFormation) == FALSE)
       // dont make the move since we'll recv it anyway
@@ -369,7 +369,7 @@ BOOL _moveDroidToBase(DROID* psDroid, UDWORD x, UDWORD y, BOOL bFormation)
     psDroid->sMove.Position = 0;
     psDroid->sMove.fx = MAKEFRACT(psDroid->x);
     psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-#ifdef WIN32
+#ifdef _WIN32
     psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
 
@@ -693,7 +693,7 @@ void moveShuffleDroid(DROID* psDroid, UDWORD shuffleStart, SDWORD sx, SDWORD sy)
   psDroid->sMove.Position = 0;
   psDroid->sMove.fx = MAKEFRACT(psDroid->x);
   psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-#ifdef WIN32
+#ifdef _WIN32
   psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
   moveCalcBoundary(psDroid);
@@ -883,7 +883,7 @@ void updateDroidOrientation(DROID* psDroid)
 static FRACT vectorToAngle(FRACT vx, FRACT vy)
 {
   FRACT angle;	// Angle in degrees (0->360)
-#ifdef WIN32
+#ifdef _WIN32
   angle = static_cast<float>((TRIG_DEGREES * atan2(-vy, vx) / PI / 2));
   angle += TRIG_DEGREES / 4;
   if (angle < 0)
@@ -952,7 +952,7 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, UDWORD rate)
     change = FRACTCONST(1, 1);	// HACK to solve issue of when framerate so high
   // that integer angle to turn per frame is less than 1
 
-#ifdef WIN32
+#ifdef _WIN32
   DBP2(("change : %f\n", change));
 #else
 	DBP2(("change : $%x\n", change));
@@ -1001,7 +1001,7 @@ static void moveCalcTurn(FRACT* pCurr, FRACT target, UDWORD rate)
   if (*pCurr >= MKF(TRIG_DEGREES))
     *pCurr -= MKF(TRIG_DEGREES);
 
-#ifdef WIN32
+#ifdef _WIN32
   DBP2(("path %d: diff %f\n", path, diff));
 #else
 	DBP2(("path %d: diff $%x\n", path, diff));
@@ -1132,7 +1132,7 @@ static SDWORD moveObjRadius(BASE_OBJECT* psObj)
 	FRACT		xdiff,ydiff, distSq;
 	NAYBOR_INFO	*psInfo;
 	SDWORD		distSq1;
-#ifndef WIN32
+#ifndef _WIN32
 	SDWORD		x1,y1;
 #endif
 
@@ -1155,7 +1155,7 @@ static SDWORD moveObjRadius(BASE_OBJECT* psObj)
 
 		xdiff = MAKEFRACT(psDroid->x) + mx - MAKEFRACT(psInfo->psObj->x);
 		ydiff = MAKEFRACT(psDroid->y) + my - MAKEFRACT(psInfo->psObj->y);
-#ifdef WIN32
+#ifdef _WIN32
 
 		distSq = FRACTmul(xdiff,xdiff) + FRACTmul(ydiff,ydiff);
 		distSq1 = MAKEINT(distSq);
@@ -1285,7 +1285,7 @@ BOOL moveBlocked(DROID* psDroid)
 
     // if the unit cannot see the next way point - reroute it's got stuck
     if ((
-#ifdef WIN32
+#ifdef _WIN32
         bMultiPlayer ||
 #endif
         (psDroid->player == selectedPlayer)) && (psDroid->sMove.Position != psDroid->sMove.numPoints) &&
@@ -2175,7 +2175,7 @@ void moveGetObstVector2(DROID* psDroid, FRACT* pX, FRACT* pY)
   }
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // get an obstacle avoidance vector
 void moveGetObstVector3(DROID* psDroid, FRACT* pX, FRACT* pY)
 {
@@ -2650,7 +2650,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
   SDWORD mag;
   FRACT root;
   BOOL bNoVector;
-#ifdef WIN32
+#ifdef _WIN32
   SDWORD ndx, ndy, ntx, nty, nmag;
   FRACT nroot;
 #endif
@@ -2665,7 +2665,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
   mag = dx * dx + dy * dy;
 
   bNoVector = TRUE;
-#ifdef WIN32
+#ifdef _WIN32
   // fade in the next target point if we arn't at the end of the waypoints
   if ((psDroid->sMove.Position != psDroid->sMove.numPoints) && (mag < WAYPOINT_DSQ))
   {
@@ -2698,7 +2698,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
   if (bNoVector)
 #endif
   {
-#ifdef WIN32
+#ifdef _WIN32
     root = fSQRT(MAKEFRACT(mag));
     *pX = FRACTdiv(MKF(dx), root);
     *pY = FRACTdiv(MKF(dy), root);
@@ -2740,7 +2740,7 @@ static void moveGetDirection(DROID* psDroid, FRACT* pX, FRACT* pY)
 #endif
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (psDroid->droidType != DROID_TRANSPORTER)
     moveGetObstVector4(psDroid, pX, pY);
 #else
@@ -2831,7 +2831,7 @@ BOOL moveReachedWayPoint(DROID* psDroid)
   {
     if (psDroid->droidType == DROID_TRANSPORTER)
     {
-#ifdef WIN32
+#ifdef _WIN32
       iRange = TILE_UNITS / 4;
 #else
 			iRange = TILE_UNITS*2;
@@ -2893,7 +2893,7 @@ SDWORD moveCalcDroidSpeed(DROID* psDroid)
       speed /= 2;
     }*/
 
-#ifdef WIN32
+#ifdef _WIN32
   pitch = psDroid->pitch;
   if (pitch > MAX_SPEED_PITCH)
     pitch = MAX_SPEED_PITCH;
@@ -2909,7 +2909,7 @@ SDWORD moveCalcDroidSpeed(DROID* psDroid)
   //	pitch=0;		// hack for the demo
   //#endif
 
-#ifdef WIN32
+#ifdef _WIN32
   // slow down damaged droids
   damLevel = PERCENT(psDroid->body, psDroid->originalBody);
   if (damLevel < HEAVY_DAMAGE_LEVEL)
@@ -3445,7 +3445,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
       // on the psx we remove the animation totally, and reallocate it when it is next needed
       //    ... this is so we can allow the playstation to use far fewer animation entries
 
-#ifdef WIN32
+#ifdef _WIN32
       psDroid->psCurAnim->bVisible = FALSE;
 #else
 			bRet = animObj_Remove( &psDroid->psCurAnim, psDroid->psCurAnim->psAnim->uwID );
@@ -3482,7 +3482,7 @@ void moveUpdatePersonModel(DROID* psDroid, SDWORD speed, SDWORD direction)
 
   //set the droid height here so other routines can use it
   psDroid->z = map_Height(psDroid->x, psDroid->y);//jps 21july96
-#ifdef WIN32
+#ifdef _WIN32
   psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
 
@@ -3568,7 +3568,7 @@ void moveUpdateVtolModel(DROID* psDroid, SDWORD speed, SDWORD direction)
 {
   FRACT fPerpSpeed, fNormalSpeed, dx, dy, fSpeed;
   SDWORD iDroidDir, iMapZ, iRoll, slideDir, iSpinSpeed, iTurnSpeed;
-#ifdef WIN32
+#ifdef _WIN32
   FRACT fDZ, fDroidZ, fMapZ;
 #endif
 
@@ -3616,7 +3616,7 @@ void moveUpdateVtolModel(DROID* psDroid, SDWORD speed, SDWORD direction)
   iMapZ = map_Height(psDroid->x, psDroid->y);
 
   /* do vertical movement */
-#ifdef WIN32
+#ifdef _WIN32
   fDZ = static_cast<FRACT>(psDroid->sMove.iVertSpeed * static_cast<SDWORD>(frameTime)) / GAME_TICKS_PER_SEC;
   fDroidZ = psDroid->sMove.fz;
   fMapZ = static_cast<FRACT>(map_Height(psDroid->x, psDroid->y));
@@ -3778,7 +3778,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, UBY
     if ((psDroid->z >= (iMapZ + CYBORG_MAX_JUMP_HEIGHT)) && (psDroid->sMove.iVertSpeed > 0))
       psDroid->sMove.iVertSpeed = static_cast<SWORD>(-CYBORG_VERTICAL_SPEED);
 
-#ifdef WIN32
+#ifdef _WIN32
     psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
   }
@@ -3868,7 +3868,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, UBY
 
 BOOL moveDescending(DROID* psDroid, UDWORD iMapHeight)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (psDroid->z > iMapHeight)
 #else
 	// Hack to stop it going into the ground.
@@ -3893,7 +3893,7 @@ BOOL moveDescending(DROID* psDroid, UDWORD iMapHeight)
   return FALSE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
 {
   DROID* psDroid;
@@ -3914,7 +3914,7 @@ BOOL moveCheckDroidMovingAndVisible(AUDIO_SAMPLE* psSample)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 void movePlayDroidMoveAudio(DROID* psDroid)
 {
   SDWORD iAudioID = NO_SOUND;
@@ -3945,7 +3945,7 @@ void movePlayDroidMoveAudio(DROID* psDroid)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 BOOL moveDroidStartCallback(AUDIO_SAMPLE* psSample)
 {
   DROID* psDroid;
@@ -3962,7 +3962,7 @@ BOOL moveDroidStartCallback(AUDIO_SAMPLE* psSample)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 void movePlayAudio(DROID* psDroid, BOOL bStarted, BOOL bStoppedBefore, SDWORD iMoveSpeed)
 {
   UBYTE propType;
@@ -4048,7 +4048,7 @@ static void checkLocalFeatures(DROID* psDroid)
       // object too far away to worry about
       continue;
 
-#ifdef WIN32
+#ifdef _WIN32
     if (bMultiPlayer && (psObj->player == ANYPLAYER))
     {
       giftPower(ANYPLAYER, selectedPlayer,TRUE);			// give power and tell everyone.
@@ -4145,7 +4145,7 @@ void moveUpdateDroid(DROID* psDroid)
                  gameTime));
           psNextRouteDroid = psDroid;
         }
-#ifdef WIN32
+#ifdef _WIN32
         else if (bMultiPlayer && (psNextRouteDroid->sMove.bumpTime > psDroid->sMove.bumpTime))
         {
           DBP6(("Waiting droid set to %d (player %d) started at %d now %d (mulitplayer)\n", psDroid->id, psDroid->player, psDroid->sMove.bumpTime,
@@ -4174,7 +4174,7 @@ void moveUpdateDroid(DROID* psDroid)
       {
         psDroid->sMove.fx = MAKEFRACT(psDroid->x);
         psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-#ifdef WIN32
+#ifdef _WIN32
         psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
         //			psDroid->sMove.bumpTime = 0;
@@ -4233,7 +4233,7 @@ void moveUpdateDroid(DROID* psDroid)
     //		moveCalcVector(psDroid, tarX,tarY, &psDroid->sMove.dx,&psDroid->sMove.dy)
       psDroid->sMove.fx = MAKEFRACT(psDroid->x);
       psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-#ifdef WIN32
+#ifdef _WIN32
       psDroid->sMove.fz = MAKEFRACT(psDroid->z);
 #endif
 
@@ -4480,7 +4480,7 @@ void moveUpdateDroid(DROID* psDroid)
   else
     moveUpdateGroundModel(psDroid, moveSpeed, moveDir);
 
-#ifdef WIN32
+#ifdef _WIN32
   if (static_cast<SDWORD>(oldx) >> TILE_SHIFT != psDroid->x >> TILE_SHIFT || static_cast<SDWORD>(oldy) >> TILE_SHIFT != psDroid->y >> TILE_SHIFT)
 #else
 	if ( (oldx >> TILE_SHIFT != psDroid->x >> TILE_SHIFT ||
@@ -4526,7 +4526,7 @@ void moveUpdateDroid(DROID* psDroid)
   //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
   //		"moveUpdateUnit (end): unit at (0,0)"));
 
-#ifdef WIN32
+#ifdef _WIN32
   /* If it's sitting in water then it's got to go with the flow! */
   if (TERRAIN_TYPE(mapTile(psDroid->x/TILE_UNITS,psDroid->y/TILE_UNITS)) == TER_WATER)
     updateDroidOrientation(psDroid);
@@ -4541,7 +4541,7 @@ void moveUpdateDroid(DROID* psDroid)
     addEffect(&pos, EFFECT_EXPLOSION, EXPLOSION_TYPE_SMALL,FALSE, nullptr, 0);
   }
 
-#ifdef WIN32
+#ifdef _WIN32
 #if DROID_RUN_SOUND
   movePlayAudio(psDroid, bStarted, bStopped, moveSpeed);
 #endif

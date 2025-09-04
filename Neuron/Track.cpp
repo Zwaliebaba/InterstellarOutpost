@@ -169,7 +169,7 @@ BOOL sound_AddTrack(TRACK* pTrack)
 
 void* sound_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
 {
-#ifdef WIN32
+#ifdef _WIN32
 
   /* allocate track */
   TRACK* pTrack = static_cast<TRACK*>(MALLOC(sizeof(TRACK)));
@@ -323,7 +323,7 @@ SDWORD sound_GetTrackAudibleRadius(SDWORD iTrack)
 char* sound_GetTrackName(SDWORD iTrack)
 {
   ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
-#ifdef WIN32
+#ifdef _WIN32
   return g_apTrack[iTrack]->pName;
 #else
 	DBERROR(("sound_GetTrackName: not valid on PSX"));
@@ -334,7 +334,7 @@ char* sound_GetTrackName(SDWORD iTrack)
 UDWORD sound_GetTrackHashName(SDWORD iTrack)
 {
   ASSERT_TEXT(g_apTrack[iTrack] != NULL, "sound_GetTrackName: unallocated track");
-#ifdef WIN32
+#ifdef _WIN32
   return g_apTrack[iTrack]->resID;
 #else
 	DBERROR(("sound_GetTrackHashName: not valid on PSX"));

@@ -1274,7 +1274,7 @@ error: DBPRINTF(("loadgame: ERROR\n"));
   /* Start the game clock */
   gameTimeStart();
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if (multiPlayerInUse)
   //	{
   //		bMultiPlayer = TRUE;				// reenable multi player messages.
@@ -1556,9 +1556,6 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
         setPlayerHasWon(saveGameData.bPlayerHasWon);
       if (saveGameData.bPlayerHasLost <= 1)
         setPlayerHasLost(saveGameData.bPlayerHasLost);
-      /*			setPlayCountDown(saveGameData.bPlayCountDown);
-			setPlayerHasWon(saveGameData.bPlayerHasWon);
-			setPlayerHasLost(saveGameData.bPlayerHasLost);*/
     }
 
     if (saveGameVersion >= VERSION_27)//V27
@@ -1610,34 +1607,9 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
   if ((gameType != GTYPE_SAVE_START) AND (gameType != GTYPE_SAVE_MIDMISSION) AND (!keepObjects))
     clearPlayerPower();
 
-  //initialise the scroll values
-  //startX = startY = width = height = 0;
-
   //before loading the data - turn power off so don't get any power low warnings
   powerCalculated = FALSE;
-  /* Load in the chosen file data */
-  /*#ifdef WIN32
-    pFileData = DisplayBuffer;
-    if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
-    {
-      DBPRINTF(("loadgame: Fail2\n"));
-      goto error;
-    }
-  #else
-    if (loadFileFromWDG(aFileName,&pFileData,&fileSize,WDG_USESUPPLIED)!=WDG_OK)
-    {
-      DBPRINTF(("loadgame: Fail3\n"));
-      goto error;
-    }
-  #endif
-    if (!gameLoad(pFileData, fileSize))
-    {
-      DBPRINTF(("loadgame: Fail4\n"));
-      goto error;
-    }
-    //aFileName[fileExten - 1] = '\0';
-    //strcat(aFileName, "\\");
-  */
+
   strcpy(aFileName, pGameToLoad);
   fileExten = strlen(aFileName) - 3;			// hack - !
   aFileName[fileExten - 1] = '\0';
@@ -1669,17 +1641,9 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
   }
 
   //load up the Droid Templates BEFORE any structures are loaded
-  LOADBARCALLBACK();	//	loadingScreenCallback();
+  LOADBARCALLBACK();	
   if (IsScenario == FALSE)
   {
-    //NOT ANY MORE - use multiPlayerID (unique template id) to prevent duplicate's being loaded
-    //Only want to clear the lists in the final version of the game
-
-    //#ifdef FINAL
-    //first clear the templates
-    //		droidTemplateShutDown();
-    // only free player 0 templates - keep all the others from the stats
-    //#define ALLOW_ACCESS_TEMPLATES
 #ifndef ALLOW_ACCESS_TEMPLATES
     {
       DROID_TEMPLATE* pTemplate,* pNext;
@@ -1704,7 +1668,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
         }
 
     //load in the templates
-    LOADBARCALLBACK();	//	loadingScreenCallback();
+    LOADBARCALLBACK();	
     aFileName[fileExten] = '\0';
     strcat(aFileName, "templ.bjo");
     /* Load in the chosen file data */
@@ -1737,9 +1701,6 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
       missionScrollMaxY = static_cast<UWORD>(mission.scrollMaxY);
     }
 
-    //load the map and the droids then swap pointers
-    //		psMapTiles = NULL;
-    //		aMapLinePoints = NULL;
     //load in the map file 
     aFileName[fileExten] = '\0';
     strcat(aFileName, "mission.map");
@@ -1910,7 +1871,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
     /*		aFileName[fileExten] = '\0';
         strcat(aFileName, "gates.txt");
         // Load in the chosen file data
-    #ifdef WIN32
+    #ifdef _WIN32
         pFileData = DisplayBuffer;
         if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
         {
@@ -1951,7 +1912,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
     aFileName[fileExten] = '\0';
     strcat(aFileName, "resState.bjo");
     // Load in the chosen file data 
-    //#ifdef WIN32
+    //#ifdef _WIN32
     pFileData = DisplayBuffer;
     if (!loadFileToBuffer(aFileName, pFileData, displayBufferSize, &fileSize))
     {
@@ -2438,7 +2399,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
   //after the clock has been reset need to check if any res_extractors are active
   checkResExtractorsActive();
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if (multiPlayerInUse)
   //	{
   //		bMultiPlayer = TRUE;				// reenable multi player messages.
@@ -2505,7 +2466,7 @@ error: DBPRINTF(("loadgame: ERROR\n"));
 
   /* Start the game clock */
   gameTimeStart();
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if (multiPlayerInUse)
   //	{
   //		bMultiPlayer = TRUE;				// reenable multi player messages.
@@ -3710,7 +3671,6 @@ BOOL loadSaveDroid(UBYTE* pFileData, UDWORD filesize, DROID** ppsCurrentDroidLis
   else
   {
     DBERROR(("UnitLoad: undefined save format version %d",psHeader->version));
-    return FALSE;
   }
 
   return TRUE;
@@ -4300,7 +4260,7 @@ BOOL loadSaveDroidV11(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
 {
   SAVE_DROID_V11 sSaveDroid;
   UDWORD NumberOfSkippedDroids = 0;
-  UDWORD sizeOfSaveDroid;
+  UDWORD sizeOfSaveDroid = 0;
   DROID_GROUP* psGrp;
 
   DROID_GROUP* psCurrentTransGroup = nullptr;
@@ -4456,13 +4416,11 @@ BOOL loadSaveDroidV19(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWOR
 BOOL loadSaveDroidV(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD version, DROID** ppsCurrentDroidLists)
 {
   SAVE_DROID* psSaveDroid, sSaveDroid;
-  //	DROID_TEMPLATE			*psTemplate, sTemplate;
   DROID* psDroid;
   DROID_GROUP* psCurrentTransGroup;
   UDWORD count;
   UDWORD NumberOfSkippedDroids = 0;
   UDWORD sizeOfSaveDroid;
-  //	DROID_GROUP				*psGrp;
 
   psCurrentTransGroup = nullptr;
 
@@ -4477,7 +4435,6 @@ BOOL loadSaveDroidV(UBYTE* pFileData, UDWORD filesize, UDWORD numDroids, UDWORD 
   if ((sizeOfSaveDroid * numDroids + DROID_HEADER_SIZE) > filesize)
   {
     DBERROR(("unitLoad: unexpected end of file"));
-    return FALSE;
   }
 
   /* Load in the droid data */

@@ -112,7 +112,7 @@ extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, i
 
 extern int iV_GetDisplayWidth(void);
 extern int iV_GetDisplayHeight(void);
-#ifdef WIN32
+#ifdef _WIN32
 extern BOOL weHave3DNow(void);	// called whenever - returns a boolean
 
 #endif

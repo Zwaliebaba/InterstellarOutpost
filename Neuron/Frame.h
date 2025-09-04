@@ -106,7 +106,7 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
 /* Save the data in the buffer into the given file */
 extern BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize);
 
-#ifdef WIN32
+#ifdef _WIN32
 // load a file from disk into a fixed memory buffer
 extern BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
 // as above but returns quietly if no file found

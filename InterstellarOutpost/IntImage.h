@@ -7,7 +7,7 @@
 #define FILLBLUE 128
 #define FILLTRANS 128
 
-#ifdef WIN32
+#ifdef _WIN32
 // Sprite image structure.
 using IMAGE = struct
 {
@@ -96,11 +96,11 @@ extern IMAGEFRAME FrameText;
 // A few useful defined tabs.
 extern TABDEF StandardTab;
 extern TABDEF SystemTab;
-#ifdef WIN32
+#ifdef _WIN32
 extern TABDEF SmallTab;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 #include "intfac.h"		// Interface image id's.
 #else
 #include "intpsx.h"

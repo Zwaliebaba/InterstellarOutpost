@@ -9,7 +9,6 @@
 #include "Component.h"
 #include "Console.h"
 #include "Data.h"
-#include "Deliverance.h"
 #include "Display.h"
 #include "Display3D.h"
 #include "Edit3D.h"
@@ -97,7 +96,7 @@ BLOCK_HEAP* psMissionHeap;
 #define GAME_BLOCKID	100
 
 // Ascii to font image id lookup table for frontend font.
-// Same for WIN32 and PSX.
+// Same for _WIN32 and PSX.
 //
 UWORD FEAsciiLookup[256] = {
   IMAGE_TFONT_63,	//0		0..32 are all mapped to question marks
@@ -359,9 +358,9 @@ UWORD FEAsciiLookup[256] = {
 };
 
 // Ascii to font image id lookup table for in game font.
-// Same for WIN32 and PSX.
+// Same for _WIN32 and PSX.
 //
-//#ifdef WIN32
+//#ifdef _WIN32
 //UWORD AsciiLookup[256] = 
 //#else
 //// We can use bytes as long as we ensure the font images are the 1st 256 in the image file.
@@ -375,7 +374,7 @@ UWORD AsciiLookup[256] =
     IMAGE_ASCII63,	//4
     IMAGE_ASCII63,	//5
     IMAGE_ASCII63,	//6
-#ifdef WIN32
+#ifdef _WIN32
     IMAGE_ASCII42,	//7		//weird mapping - an asterisk mapping
 #else
     IMAGE_ASCII63,	//8
@@ -414,7 +413,7 @@ UWORD AsciiLookup[256] =
     IMAGE_ASCII39,	//39	'
     IMAGE_ASCII40,	//40	(
     IMAGE_ASCII41,	//41	)
-#ifdef WIN32
+#ifdef _WIN32
     IMAGE_ASTERISK,	//42	*
 #else
     IMAGE_ASCII42,	//42	*
@@ -656,7 +655,6 @@ BOOL InitialiseGlobals(void)
   radarInitVars();
   Edit3DInitVars();
 
-  snapInitVars();
   driveInitVars(TRUE);
 
   return TRUE;
@@ -796,21 +794,21 @@ BOOL systemShutdown(void)
   BLOCK_DESTROY(psMapHeap);
   BLOCK_DESTROY(psMissionHeap);
 
-#ifdef WIN32
+#ifdef _WIN32
   if (!bDisableLobby && !multiShutdown())		// ajl. init net stuff
     return FALSE;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   if (audio_Disabled() == FALSE && !audio_Shutdown())
     return FALSE;
 #endif
 
-#if defined(WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
+#if defined(_WIN32) && !defined(I_LIKE_LISTENING_TO_CDS)
   mixer_Close();
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   FREE(DisplayBuffer);
 #endif
 
@@ -925,7 +923,7 @@ BOOL frontendInitialise(const char* ResourceFile)
 
 // ////////////////////////////////////////////////////////////////////////////
 // ////////////////////////////////////////////////////////////////////////////
-// WIN32 version. Called at frontend Shutdown, before game runs.
+// _WIN32 version. Called at frontend Shutdown, before game runs.
 //
 BOOL frontendShutdown(void)
 {
@@ -967,7 +965,7 @@ BOOL frontendShutdown(void)
 
 BOOL stageOneInitialise(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   BLOCK_HEAP* psHeap;
 #endif
 
@@ -998,7 +996,7 @@ BOOL stageOneInitialise(void)
   if (!aiInitialise()) /* Initialise the AI system */ // pregame
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   // debug mode only so use normal MALLOC
   psHeap = memGetBlockHeap();
   memSetBlockHeap(nullptr);
@@ -1037,7 +1035,7 @@ BOOL stageOneInitialise(void)
   if (!gridInitialise())
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (!environInit())
     return FALSE;
   // reset speed limiter
@@ -1056,26 +1054,15 @@ BOOL stageOneInitialise(void)
   //need to reset the event timer too - AB 14/01/99
   eventTimeReset(gameTime / SCR_TICKRATE);
 
-  // Set the cursor snap max distances.
-  SetMaxDist(64, 64);
-
   return TRUE;
 }
-
-/******************************************************************************/
-/*                       Shutdown after data is released                      */
 
 BOOL stageOneShutDown(void)
 {
   DBPRINTF(("stageOneShutDown\n"));
 
-#ifdef WIN32		// ffs
-  //do this before shutting down the iV library
-  //	D3DFreeTexturePages();
-
   if (audio_Disabled() == FALSE)
     audio_CheckAllUnloaded();
-#endif
 
   proj_Shutdown();
 
@@ -1209,7 +1196,7 @@ BOOL stageTwoShutDown(void)
   if (!mechShutdown())
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (!ShutdownRadar())
     return FALSE;
 #endif
@@ -1280,7 +1267,7 @@ BOOL stageThreeInitialise(void)
 
   loopMissionState = LMS_NORMAL;
 
-#ifdef WIN32
+#ifdef _WIN32
   // reset the clock to normal speed
   gameTimeResetMod();
 #endif
@@ -1292,7 +1279,7 @@ BOOL stageThreeInitialise(void)
   //initLighting();
   initLighting(0, 0, mapWidth, mapHeight);
 
-#ifdef WIN32
+#ifdef _WIN32
 
   if (bMultiPlayer)
   {
@@ -1319,7 +1306,7 @@ BOOL stageThreeInitialise(void)
   if (MissionResUp)
     intRemoveMissionResultNoAnim();
 
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	if(bMultiPlayer)
   //	{
   //		multiGameInit();
@@ -1339,32 +1326,12 @@ BOOL stageThreeInitialise(void)
 
   // Re-inititialise some static variables.
 
-#ifdef PSX
-  if (GetControllerType(0) == CON_MOUSE) { EnableMouseDraw(TRUE); }
-  else { EnableMouseDraw(FALSE); } camInitVars(); SoundEnable(TRUE);				// re-enable the sound - this was disabled in main.c
-
-#endif
-  snapInitVars();
   driveInitVars(FALSE);
   displayInitVars();
 
   setAllPauseStates(FALSE);
 
-#ifdef PSX
-  if (!FromLoad)
-  {
-    closeLoadingScreen();			// reset the loading screen.
-  }
-
-  //	DBPRINTF(("Playing XA Music Track %d\n",NextCDAudioTrack));
-  //	cdAudio_PlayTrack(NextCDAudioTrack);	// Range 1-3
-  //	NextCDAudioTrack++;
-  //	if(NextCDAudioTrack > MAX_CDAUDIO_TRACK) {
-  //		NextCDAudioTrack = MIN_CDAUDIO_TRACK;
-  //	}
-#endif
-
-#ifdef WIN32		// ffs JS   (and its a global!)
+#ifdef _WIN32		// ffs JS   (and its a global!)
   if (getLevelLoadType() != GTYPE_SAVE_MIDMISSION)
 #endif
     eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_GAMEINIT));

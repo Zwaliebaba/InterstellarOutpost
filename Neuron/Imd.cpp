@@ -33,7 +33,7 @@
 //*************************************************************************
 
 //*************************************************************************
-#ifdef WIN32
+#ifdef _WIN32
 void iV_IMDDrawTextureRaise(iIMDShape* shape, float scale);
 void iV_IMDDrawTexturedHeightScaled(iIMDShape* shape, float scale);
 #endif
@@ -413,7 +413,7 @@ iBool iV_IMDSave(char *filename, iIMDShape *s, BOOL PieIMD)
 
 void iV_IMDDebug(iIMDShape* s)
 {
-#ifdef WIN32
+#ifdef _WIN32
   iIMDShape* sp;
   iIMDPoly* poly;
   int nlevel, i, j, d;
@@ -514,7 +514,7 @@ void iV_IMDRelease(iIMDShape* s)
         {
           if (s->polys[i].pindex)
             iV_HeapFree(s->polys[i].pindex, s->polys[i].npnts * sizeof(int));
-#ifndef PIEPSX   // was #ifdef WIN32
+#ifndef PIEPSX   // was #ifdef _WIN32
           if (s->polys[i].pTexAnim)
             iV_HeapFree(s->polys[i].pTexAnim, sizeof(iTexAnim));
 #endif

@@ -25,7 +25,7 @@ BOOL mechShutdown(void)
     if (psObj->type == OBJ_DROID)
     {
       droidRelease((DROID*)psObj);
-      heapFree(psDroidHeap, psObj);
+      delete psObj;
     }
     if (psObj->type == OBJ_STRUCTURE)
     {

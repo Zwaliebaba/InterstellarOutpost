@@ -41,7 +41,7 @@ void tipInitialise(void) { tipState = TIP_NONE; }
 // Set the global toop tip text colour.
 void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)
 {
-#ifdef WIN32
+#ifdef _WIN32
   TipColour = -1;					// use bitmap colourings.
 #else
 //	TipColour = screenGetCacheColour(red,green,blue);
@@ -90,7 +90,7 @@ void tipStop(WIDGET* psSource)
     tipState = TIP_NONE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 #define RIGHTBORDER		(0)
 #define BOTTOMBORDER	(0)
 #else

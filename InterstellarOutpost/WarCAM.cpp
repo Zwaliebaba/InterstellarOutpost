@@ -17,7 +17,7 @@
 #include "RayCast.h"
 #include "Selection.h"
 
-#ifdef WIN32
+#ifdef _WIN32
 #define MODFRACT(value,mod) \
 	while((value) < 0)	{ (value) += (mod); } \
 	while((value) > (mod)) { (value) -= (mod); }
@@ -53,7 +53,7 @@ SDWORD presAvAngle = 0;;
 /*	These are the DEFAULT offsets that make us track _behind_ a droid and allow
 	it to be pretty far _down_ the screen, so we can see more 
 */
-#ifdef WIN32
+#ifdef _WIN32
 #define	CAM_DEFAULT_X_OFFSET	-400
 #define CAM_DEFAULT_Y_OFFSET	-400
 #define	MINCAMROTX	-20
@@ -216,7 +216,7 @@ BOOL processWarCam(void)
         else
           trackingCamera.status = CAM_RESET;
       }
-#ifdef WIN32
+#ifdef _WIN32
       processLeaderSelection();
 #endif
       break;
@@ -373,7 +373,7 @@ void camAllignWithTarget(BASE_OBJECT* psTarget)
 
 //-----------------------------------------------------------------------------------
 
-#ifdef WIN32
+#ifdef _WIN32
 
 //-----------------------------------------------------------------------------------
 /* How this all works */
@@ -1190,7 +1190,7 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
 SDWORD getPresAngle(void) { return (presAvAngle); }
 //-----------------------------------------------------------------------------------
 
-#ifdef WIN32
+#ifdef _WIN32
 //-----------------------------------------------------------------------------------
 UDWORD getNumDroidsSelected(void)
 {
@@ -2058,7 +2058,7 @@ BOOL getRadarTrackingStatus(void)
 /* Displays a spinning MTV style logo in the top right of the screen */
 void dispWarCamLogo(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   //iVector		dv;
   //
   //	if(gamePaused())

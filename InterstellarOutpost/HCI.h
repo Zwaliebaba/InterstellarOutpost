@@ -181,7 +181,7 @@
 
 #define OBJ_BUTWIDTH		60		// Button width.
 #define OBJ_BUTHEIGHT		46		// Button height.
-#ifdef WIN32
+#ifdef _WIN32
 #define OBJ_TEXTX			2
 #else
 #define OBJ_TEXTX			4
@@ -194,7 +194,7 @@
 #define STAT_SLD_OX	(0)			// Stat window slider offset.
 #define STAT_SLD_OY	(0)
 #define STAT_SLDSTOPS		10	// Slider number of stops.
-#ifdef WIN32
+#ifdef _WIN32
 #define STAT_PROGBARX			3
 #define STAT_PROGBARY			36
 #define STAT_PROGBARWIDTH		(OBJ_BUTWIDTH-8)
@@ -237,7 +237,7 @@
 using INTMODE = enum
 {
   INT_NORMAL,		// Standard mode (just the reticule)
-#ifdef WIN32
+#ifdef _WIN32
   INT_OPTION,		// Option screen
   INT_EDIT,		// Edit mode
 #endif
@@ -259,11 +259,11 @@ using INTMODE = enum
 };
 
 //NOT ANYMORE! 10/08/98 AB
-//#ifdef WIN32
+//#ifdef _WIN32
 //#define INCLUDE_PRODSLIDER	// Include quantity slider in manufacture window.
 //#endif
 
-//#ifdef WIN32
+//#ifdef _WIN32
 #define INCLUDE_FACTORYLISTS
 //#endif
 
@@ -314,7 +314,7 @@ as big as Pie View in Research Msg now*/
 /* pointer to hold the imd to use for a new template in the design screen */
 extern iIMDShape* pNewDesignIMD;
 
-#ifdef WIN32
+#ifdef _WIN32
 extern uint8_t* DisplayBuffer;
 extern SDWORD displayBufferSize;
 #endif
@@ -417,7 +417,7 @@ extern STRUCTURE* interfaceStructList(void);
 //sets up the Transporter Screen as far as the interface is concerned
 extern void addTransporterInterface(DROID* psSelected, BOOL onMission);
 
-#ifdef WIN32
+#ifdef _WIN32
 /* CD change box */
 extern void addCDChangeInterface(CD_INDEX CDrequired, CDSPAN_CALLBACK fpOKCallback, CDSPAN_CALLBACK fpCancelCallback);
 #endif

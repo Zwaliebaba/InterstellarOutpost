@@ -16,7 +16,7 @@
 #define SHOW_KB_LIMIT	(0x400)
 
 /* What functions to use for the real malloc and free */
-#ifdef WIN32
+#ifdef _WIN32
 #define RMALLOC		malloc
 #define RFREE		free
 #else

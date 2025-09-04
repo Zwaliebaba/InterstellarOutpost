@@ -13,7 +13,7 @@
 
 //*************************************************************************
 
-#ifdef WIN32
+#ifdef _WIN32
 
 #define PCX_BUFFER_SIZE		65536
 //#define PCX_PIXEL(s,x,y)	(* ((uint8 *) ((s)->bmp + (x) + ((y) * (s)->width))))

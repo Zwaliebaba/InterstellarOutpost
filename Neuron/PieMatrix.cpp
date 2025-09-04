@@ -83,7 +83,7 @@ void pie_SurfaceNormal(iVector* p1, iVector* p2, iVector* p3, iVector* v)
   pie_VectorNormalise(v);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 #define SC_TABLESIZE	4096
 
@@ -305,7 +305,7 @@ void pie_SetGeometricOffset(int x, int y)
   psRendSurface->ycentre = y;
 }
 
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 // all these routines use the PC format of iVertex ... and are not used on the PSX
 //*************************************************************************
 
@@ -340,7 +340,7 @@ void pie_VectorInverseRotate0(iVector* v1, iVector* v2)
 //*
 //******
 
-#ifdef WIN32
+#ifdef _WIN32
 void pie_MatInit(void)
 {
   // sin/cos table

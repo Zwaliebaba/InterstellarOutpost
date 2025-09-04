@@ -831,7 +831,7 @@ BOOL scrEnableStructure(void)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // Check if a structure can be built.
 // currently PC skirmish only.
@@ -934,7 +934,7 @@ BOOL scrAddReticuleButton(void)
 	return(TRUE);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   //set the appropriate flag to 'draw' the button
   switch (val)
   {
@@ -976,11 +976,11 @@ BOOL scrAddReticuleButton(void)
 BOOL scrRemoveReticuleButton(void)
 {
   SDWORD val;
-#ifdef WIN32
+#ifdef _WIN32
   BOOL bReset;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   if (!stackPopParams(2, VAL_INT, &val, VAL_BOOL, &bReset))
     return FALSE;
 #else
@@ -990,7 +990,7 @@ BOOL scrRemoveReticuleButton(void)
 		return FALSE;
 	}
 #endif
-#ifdef WIN32
+#ifdef _WIN32
   if (bInTutorial)
     if (bReset)	// not always desirable
       intResetScreen(TRUE);
@@ -1617,7 +1617,7 @@ BOOL scrStructureBeingBuilt(void)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // multiplayer skirmish only for now.
 // returns TRUE if a specific struct is complete. I know it's like the previous func, 
@@ -2193,13 +2193,13 @@ BOOL scrSetStructureLimits(void)
 
   STRUCTURE_LIMITS* psStructLimits = asStructLimits[player];
   psStructLimits[structInc].limit = static_cast<UBYTE>(limit);
-#ifdef WIN32
+#ifdef _WIN32
   psStructLimits[structInc].globalLimit = static_cast<UBYTE>(limit);
 #endif
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // multiplayer limit handler.
 BOOL scrApplyLimitSet()
@@ -2303,7 +2303,7 @@ BOOL scrAddConsoleText(void)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* add a text message to the top of the screen for the selected player - without clearing whats there*/
 BOOL scrTagConsoleText(void)
@@ -2332,7 +2332,7 @@ BOOL scrTagConsoleText(void)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 BOOL scrClearConsole(void)
 {
   flushConsoleMessages();
@@ -2467,7 +2467,7 @@ BOOL scrGameOver(void)
 
   /*this function will only be called with gameOver = TRUE when at the end of 
     the game so we'll just hard-code what happens!*/
-#ifdef WIN32
+#ifdef _WIN32
   //don't want this in multiplayer...
   if (!bMultiPlayer)
 #endif
@@ -2477,7 +2477,7 @@ BOOL scrGameOver(void)
       setScriptWinLoseVideo(PLAY_WIN);
 
       seq_ClearSeqList();
-#ifdef WIN32
+#ifdef _WIN32
       seq_AddSeqToList("outro.rpl", nullptr, "outro.txa", FALSE, 0);
       seq_StartNextFullScreenVideo();
 #else
@@ -2570,7 +2570,7 @@ BOOL scrPlayBackgroundAudio(void)
   if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &iVol))
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   cdspan_PlayInGameAudio(pText, iVol);
 #endif
 
@@ -2857,7 +2857,7 @@ BOOL scrSetRain(void)
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (bState)
     atmosSetWeatherType(WT_RAINING);
   else
@@ -2873,7 +2873,7 @@ BOOL scrSetBackgroundFog(void)
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
-#ifdef WIN32
+#ifdef _WIN32
   //jps 17 feb 99 just set the status let other code worry about fogEnable/reveal
   if (bState)//true, so go to false
   {
@@ -2939,7 +2939,7 @@ BOOL scrSetDepthFog(void)
 
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
-#ifdef WIN32		// ffs am
+#ifdef _WIN32		// ffs am
   //jps 17 feb 99 just set the status let other code worry about fogEnable/reveal
   if (bState)//true, so go to false
   {
@@ -3006,7 +3006,7 @@ BOOL scrSetFogColour(void)
   if (!stackPopParams(3, VAL_INT, &red, VAL_INT, &green, VAL_INT, &blue))
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   //	if (pie_GetRenderEngine() == ENGINE_GLIDE)
   //	{
   red &= 0xff;
@@ -3035,7 +3035,7 @@ BOOL scrRefTest(void)
 }
 
 // is player a human or computer player? (multiplayer only)
-#ifdef WIN32
+#ifdef _WIN32
 BOOL scrIsHumanPlayer(void)
 {
   SDWORD player;
@@ -3071,7 +3071,7 @@ BOOL scrCreateAlliance(void)
   formAlliance(player1, player2,TRUE,FALSE);
 
   /*
-  #ifdef WIN32	
+  #ifdef _WIN32	
     if(bMultiPlayer) 
     {
   
@@ -3096,7 +3096,7 @@ BOOL scrCreateAlliance(void)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // offer an alliance
 BOOL scrOfferAlliance(void)
@@ -3160,7 +3160,7 @@ BOOL scrBreakAlliance(void)
 // returns true if 2 or more players are in alliance.
 BOOL scrAllianceExists(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       if (alliances[i][j] == ALLIANCE_FORMED)
@@ -3220,7 +3220,7 @@ BOOL scrPlayerInAlliance(void)
 // returns true if a single alliance is dominant.
 BOOL scrDominatingAlliance(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   for (UDWORD i = 0; i < MAX_PLAYERS; i++)
     for (UDWORD j = 0; j < MAX_PLAYERS; j++)
       if (isHumanPlayer(j) && isHumanPlayer(i) && i != j && alliances[i][j] != ALLIANCE_FORMED)
@@ -3244,7 +3244,7 @@ BOOL scrMyResponsibility(void)
 
   if (!stackPopParams(1, VAL_INT, &player))
     return FALSE;
-#ifdef WIN32
+#ifdef _WIN32
   if (myResponsibility(player))
   {
     if (!stackPushResult(VAL_BOOL, TRUE))
@@ -3414,7 +3414,7 @@ BOOL scrCompleteResearch(void)
 
   researchResult(researchIndex, player, FALSE);
 
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer && (gameTime > 2))
     SendResearch(player, researchIndex);
 #endif
@@ -3430,7 +3430,7 @@ BOOL scrFlashOn(void)
 
   if (!stackPopParams(1, VAL_INT, &button))
     return FALSE;
-#ifdef WIN32
+#ifdef _WIN32
   // For the time being ... we will perform the old code for the reticule ...
   if (button >= IDRET_OPTIONS && button <= IDRET_CANCEL)
   {
@@ -3451,7 +3451,7 @@ BOOL scrFlashOff(void)
 
   if (!stackPopParams(1, VAL_INT, &button))
     return FALSE;
-#ifdef WIN32
+#ifdef _WIN32
   if (button >= IDRET_OPTIONS && button <= IDRET_CANCEL)
   {
     stopReticuleButtonFlash(button);
@@ -3710,7 +3710,7 @@ BOOL scrSetMissionTime(void)
   }
   //store the value
   mission.time = time;
-#ifdef WIN32		// ffs ab    ... but shouldn't this be on the psx ?
+#ifdef _WIN32		// ffs ab    ... but shouldn't this be on the psx ?
   setMissionCountDown();
 #endif
 
@@ -3782,7 +3782,7 @@ BOOL scrSetReinforcementTime(void)
   //make sure the timer is not there if the reinforcement time has been set to < 0
   if (time < 0)
   {
-#ifdef WIN32
+#ifdef _WIN32
     intRemoveTransporterTimer();
 #endif
     /*only remove the launch if haven't got a transporter droid since the 
@@ -3830,7 +3830,7 @@ BOOL scrSetAllStructureLimits(void)
   for (UDWORD i = 0; i < numStructureStats; i++)
   {
     psStructLimits[i].limit = static_cast<UBYTE>(limit);
-#ifdef WIN32
+#ifdef _WIN32
     psStructLimits[i].globalLimit = static_cast<UBYTE>(limit);
 #endif
   }
@@ -4087,7 +4087,7 @@ BOOL scrSetWaterTile(void)
     return (FALSE);
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE,"SCRIPT : Water tile number too high in scrSetWaterTile");
@@ -4109,7 +4109,7 @@ BOOL scrSetRubbleTile(void)
     return (FALSE);
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (tileNum > 96)
   {
     ASSERT_TEXT(FALSE,"SCRIPT : Rubble tile number too high in scrSetWaterTile");
@@ -4131,13 +4131,13 @@ BOOL scrSetCampaignNumber(void)
     return (FALSE);
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   setCampaignNumber(campaignNumber);
 #endif
   return (TRUE);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 BOOL scrGetUnitCount(void) { return TRUE; }
 
 #endif
@@ -4950,7 +4950,7 @@ BOOL scrSetPlayCountDown(void)
   if (!stackPopParams(1, VAL_BOOL, &bState))
     return FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   setPlayCountDown(bState);
 #endif
 
@@ -5111,7 +5111,7 @@ BOOL scrResetLimboMission(void)
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // skirmish only.
 BOOL scrIsVtol(void)
 {
@@ -5131,7 +5131,7 @@ BOOL scrIsVtol(void)
 
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 // do the setting up of the template list for the tutorial.
 BOOL scrTutorialTemplates(void)
 {

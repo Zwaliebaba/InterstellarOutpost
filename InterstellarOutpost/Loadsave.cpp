@@ -541,7 +541,7 @@ static void displayLoadBanner(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
   else
     col = COL_RED;
 
-#ifdef WIN32
+#ifdef _WIN32
   iV_BoxFill(x, y, x + psWidget->width, y + psWidget->height, col);
   iV_BoxFill(x + 2, y + 2, x + psWidget->width - 2, y + psWidget->height - 2,COL_BLUE);
 #else
@@ -566,7 +566,7 @@ static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()+1);
 	}
 #endif
-#ifdef WIN32
+#ifdef _WIN32
   drawBlueBox(x, y, psWidget->width, psWidget->height);	//draw box
 #endif
   if (((W_BUTTON*)psWidget)->pTip)
@@ -593,7 +593,7 @@ static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
   UDWORD h = psWidget->height;
   UNUSEDPARAMETER(pColours);
 
-#ifdef WIN32
+#ifdef _WIN32
   iV_BoxFill(x, y, x + w, y + h,COL_RED);
   iV_BoxFill(x + 1, y + 1, x + w - 1, y + h - 1,COL_BLUE);
 #else

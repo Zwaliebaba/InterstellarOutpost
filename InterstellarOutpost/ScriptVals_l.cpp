@@ -214,7 +214,7 @@ extern int scrv_mapch YY_ARGS((int delim, int escape));
  *
  */
 
-#ifdef WIN32
+#ifdef _WIN32
 
 #else
 /* A few definitions so the lex generated code will compile on the PSX.

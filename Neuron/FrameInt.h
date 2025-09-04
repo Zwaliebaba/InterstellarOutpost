@@ -19,7 +19,7 @@ extern HWND hWndMain;
 
 /* Initialise the double buffered display */
 
-#ifdef WIN32
+#ifdef _WIN32
 extern BOOL screenInitialise(UDWORD width,			// Display width
                              UDWORD height,			// Display height
                              UDWORD bitDepth,		// Display bit depth
@@ -121,7 +121,7 @@ using FLIP_STATE = enum _flip_state
 };
 extern FLIP_STATE screenFlipState;
 
-#ifdef WIN32
+#ifdef _WIN32
 // The critical section for the screen flipping
 extern CRITICAL_SECTION sScreenFlipCritical;
 

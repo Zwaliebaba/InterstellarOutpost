@@ -99,7 +99,7 @@ void targetCloseList(void)
 //
 void targetSetTargetable(UWORD DroidType) { TargetingType = DroidType; }
 
-#ifdef WIN32
+#ifdef _WIN32
 void targetAdd(BASE_OBJECT* psObj)
 {
   UNUSEDPARAMETER(psObj);

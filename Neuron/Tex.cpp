@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "ivisdef.h"
 #include "pieState.h"
-#ifdef WIN32
+#ifdef _WIN32
 #include "dx6TexMan.h"
 #endif
 #include "bug.h"
@@ -13,7 +13,7 @@
 #ifdef INC_GLIDE
 #include "3dfxText.h"
 #endif
-#ifdef WIN32
+#ifdef _WIN32
 #include "d3drender.h"
 #endif
 
@@ -100,7 +100,7 @@ int pie_AddBMPtoTexPages(iSprite* s, const char* filename, int type, iBool bColo
 {
   int i3d = 0;
   int i;
-#ifdef WIN32
+#ifdef _WIN32
   /* Get next available texture page */
   i = _TEX_INDEX;
   /* Have we used up too many? */
@@ -165,7 +165,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 	return pie_AddBMPtoTexPages(NULL, filename, type, bColourKeyed, TRUE);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* If it's not a resource - use old way!  - PSX does not need this check because it MUST have been loaded allready by the resource loader */
   if (!resPresent("TEXPAGE", filename))
   {
@@ -191,7 +191,7 @@ int iV_TexLoadNew(char* path, char* filename, int type, iBool palkeep, iBool bCo
 	}
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Ensure upper case for tex file names */
   ASSERT_TEXT(strlen(filename)<MAX_FILE_PATH,"Texture file path too long");
 
@@ -460,7 +460,7 @@ SBYTE GetTextureNumber(char* Name)
 void pie_TexShutDown(void)
 
 {
-#ifdef WIN32
+#ifdef _WIN32
   int i, j;
 
   i = 0;
@@ -485,7 +485,7 @@ void pie_TexShutDown(void)
 
 void pie_TexInit(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   int i;
 
   i = 0;

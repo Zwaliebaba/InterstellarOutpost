@@ -82,7 +82,7 @@ SDWORD proj_GetLongRange(WEAPON_STATS* psStats, SDWORD dz);
 extern UDWORD calcDamage(UDWORD baseDamage, WEAPON_EFFECT weaponEffect, BASE_OBJECT* psTarget);
 extern BOOL gfxVisible(PROJ_OBJECT* psObj);
 
-#ifdef WIN32
+#ifdef _WIN32
 extern BOOL justBeenHitByEW(BASE_OBJECT* psObj);
 extern void objectShimmy(BASE_OBJECT* psObj);
 

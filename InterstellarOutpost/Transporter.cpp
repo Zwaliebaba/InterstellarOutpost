@@ -101,7 +101,7 @@
 #define HEAVY_DROID					1//3
 
 //max that can be available from home
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_DROIDS					80
 #else
 #define MAX_DROIDS					40
@@ -235,7 +235,7 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
     Animate = FALSE;
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
 #else
@@ -272,7 +272,7 @@ static BOOL _intAddTransporter(DROID* psSelected, BOOL offWorld)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_FORM;
@@ -325,7 +325,7 @@ BOOL intAddTransporterContents(void)
     AlreadyUp = TRUE;
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
 #else
@@ -362,7 +362,7 @@ BOOL intAddTransporterContents(void)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_CONTENTFORM;
@@ -393,7 +393,7 @@ BOOL intAddTransporterContents(void)
     sLabInit.formID = IDTRANS_CONTENTFORM;
     sLabInit.id = IDTRANS_CAPACITY;
     sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-  #ifdef WIN32
+  #ifdef _WIN32
     sLabInit.x = STAT_SLDX + STAT_SLDWIDTH + 4;
     sLabInit.y = STAT_SLDY + 3;
   #else
@@ -412,7 +412,7 @@ BOOL intAddTransporterContents(void)
   }*/
 
   //add the Launch button - if on a mission, or all the time on the PSX
-#ifdef WIN32
+#ifdef _WIN32
   if (onMission)
 #endif
   {
@@ -432,8 +432,6 @@ BOOL intAddTransporterContents(void)
     sButFInit.pUserData = (void*)PACKDWORD_TRI(0, IMAGE_LAUNCHDOWN, IMAGE_LAUNCHUP);
     if (!widgAddForm(psWScreen, &sButFInit))
       return FALSE;
-    if (!AlreadyUp)
-      intSetCurrentCursorPosition(&InterfaceSnap, sButFInit.id);
   }
 
   if (!intAddTransContentsForm())
@@ -445,7 +443,7 @@ BOOL intAddTransporterContents(void)
 /*This is used to display the transporter button and capacity when at the home base ONLY*/
 BOOL intAddTransporterLaunch(DROID* psDroid)
 {
-#ifdef WIN32
+#ifdef _WIN32
   //W_BUTINIT		sButInit;
   W_FORMINIT sButInit;		//needs to be a clickable form now
   W_LABINIT sLabInit;
@@ -785,7 +783,7 @@ BOOL intAddDroidsAvailForm(void)
     Animate = FALSE;
   }
 
-#ifdef WIN32
+#ifdef _WIN32
   if (intIsRefreshing())
     Animate = FALSE;
 #else
@@ -824,7 +822,7 @@ BOOL intAddDroidsAvailForm(void)
   ////	SetMouseFormPosition(&sFormInit);
   //#endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Add the close button */
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDTRANS_DROIDS;
@@ -854,7 +852,7 @@ BOOL intAddDroidsAvailForm(void)
 
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
-#ifdef WIN32
+#ifdef _WIN32
   sFormInit.majorSize = (OBJ_TABWIDTH / 2);
 #else
 	sFormInit.majorSize = OBJ_TABWIDTH;
@@ -886,7 +884,7 @@ BOOL intAddDroidsAvailForm(void)
     sFormInit.aNumMinors[i] = 1;
 
   sFormInit.pFormDisplay = intDisplayObjectForm;
-#ifdef WIN32
+#ifdef _WIN32
   sFormInit.pUserData = static_cast<void*>(&SmallTab);
 #else
 	sFormInit.pUserData = (void*)&StandardTab;
@@ -992,10 +990,6 @@ BOOL intAddDroidsAvailForm(void)
 
       if (!widgAddForm(psWScreen, &sBFormInit))
         return FALSE;
-
-      // Snap to the first button in the form.
-      if (sBFormInit.id == IDTRANS_DROIDSTART)
-        intSetCurrentCursorPosition(&InterfaceSnap, sBFormInit.id);
 
       //add bar to indicate stare of repair
       sBarInit.size = static_cast<UWORD>(PERCENT(psDroid->body, psDroid->originalBody));
@@ -1697,7 +1691,7 @@ void processLaunchTransporter(void)
       psForm = (W_CLICKFORM*)widgGetFromID(psWScreen,IDTRANS_LAUNCH);
       if (psForm)
         formSetClickState(psForm, WBUT_LOCK);
-#ifdef WIN32
+#ifdef _WIN32
       //disable the form so can't add any more droids into the transporter
       psForm = (W_CLICKFORM*)widgGetFromID(psWScreen,IDTRANTIMER_BUTTON);
       if (psForm)
@@ -1724,7 +1718,7 @@ SDWORD bobTransporterHeight(void)
   // it will not 'bounce' off the top _and_ bottom of
   // it's movemment arc.
 
-#ifdef WIN32
+#ifdef _WIN32
   angle = gameTime % 4320;
   val = angle / 12;
   val = 10 * (SIN(DEG(val)));
@@ -1740,7 +1734,7 @@ SDWORD bobTransporterHeight(void)
 /*causes one of the mission buttons (Launch Button or Mission Timer) to start flashing*/
 void flashMissionButton(UDWORD buttonID)
 {
-#ifdef WIN32
+#ifdef _WIN32
   W_TABFORM* psForm;
 
   //get the button from the id
@@ -1765,7 +1759,7 @@ void flashMissionButton(UDWORD buttonID)
 /*stops one of the mission buttons (Launch Button or Mission Timer) flashing*/
 void stopMissionButtonFlash(UDWORD buttonID)
 {
-#ifdef WIN32
+#ifdef _WIN32
   W_TABFORM* psForm;
 
   //get the button from the id

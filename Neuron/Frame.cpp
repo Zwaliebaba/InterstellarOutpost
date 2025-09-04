@@ -209,7 +209,7 @@ static STRING winErrorString[255];
 // Return a string for a windows error code
 STRING* winErrorToString(SDWORD error)
 {
-#ifdef WIN32
+#ifdef _WIN32
   char* lpMsgBuf;
 
   FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, error,
@@ -725,7 +725,7 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 // load a file from disk into a fixed memory buffer
 BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
@@ -809,7 +809,7 @@ BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
   {
-#ifdef WIN32	// ffs
+#ifdef _WIN32	// ffs
     DBERROR(("Write failed for %s: %s", pFileName, winErrorToString(GetLastError())));
 #else
     DBERROR(("Write failed for %s", pFileName));

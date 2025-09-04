@@ -21,7 +21,7 @@ HIGHLIGHT buildSite;
 //
 void Edit3DInitVars(void) { buildState = BUILD3D_NONE; }
 
-#ifdef WIN32
+#ifdef _WIN32
 /* Raises a tile by a #defined height */
 void raiseTile(UDWORD tile3dX, UDWORD tile3dY)
 {

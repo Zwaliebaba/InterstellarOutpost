@@ -14,7 +14,7 @@ static SDWORD LockRefs = 0;
 
 IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
 
-#ifdef WIN32
+#ifdef _WIN32
 // Form frame definitions.
 IMAGEFRAME FrameNormal = {
   0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB,
@@ -97,7 +97,7 @@ void DrawEnableLocks(BOOL Enable) { EnableLocks = Enable; }
 
 void DrawBegin(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (EnableLocks)
   {
     if (LockRefs == 0)
@@ -110,7 +110,7 @@ void DrawBegin(void)
 
 void DrawEnd(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (EnableLocks)
   {
     LockRefs--;
@@ -196,7 +196,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Masked = TRUE;
           }
 
-#ifdef WIN32
+#ifdef _WIN32
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
                                (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
@@ -226,7 +226,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef WIN32
+#ifdef _WIN32
 
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
@@ -247,7 +247,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef WIN32
+#ifdef _WIN32
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
             iV_UniTransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
                                y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
@@ -269,7 +269,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef WIN32
+#ifdef _WIN32
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset,
                                (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
@@ -289,7 +289,7 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef WIN32
+#ifdef _WIN32
           if (pie_GetRenderEngine() == ENGINE_GLIDE)
             iV_UniTransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
                                y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);

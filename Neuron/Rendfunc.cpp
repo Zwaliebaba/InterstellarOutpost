@@ -8,7 +8,7 @@
 
 #ifndef PIETOOL
 
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 UBYTE aTransTable[256];
 UBYTE aTransTable2[256];		// 2 trans tabels so we can have 2 transparancy colours without slowdown.
 UBYTE aTransTable3[256];		// 3 trans tabels so we can have 3 transparancy colours without slowdown.
@@ -29,7 +29,7 @@ void pie_BuildTransTable(UDWORD tableNo);
 void (*iV_pBox)(int x0, int y0, int x1, int y1, uint32 colour);
 void (*iV_pBoxFill)(int x0, int y0, int x1, int y1, uint32 colour);
 
-#if(1) 	//#ifndef PIEPSX		// was #ifdef WIN32
+#if(1) 	//#ifndef PIEPSX		// was #ifdef _WIN32
 
 //*************************************************************************
 //*** line plot 2D line - clipped
@@ -524,7 +524,7 @@ void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID)
 
 UDWORD iV_GetMouseFrame(void) { return MouseImageID; }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 void iV_DrawMousePointer(int x, int y)
 {
@@ -573,7 +573,7 @@ void DownLoadRadar(unsigned char* buffer) {}
 //
 void UploadDisplayBuffer(const char* DisplayBuffer)
 {
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
   auto Source = (UDWORD*)rendSurface.buffer;
   auto Dest = (UDWORD*)DisplayBuffer;
   UDWORD Size = rendSurface.size / 4;
@@ -593,7 +593,7 @@ void UploadDisplayBuffer(const char* DisplayBuffer)
 /*
 void DownloadDisplayBuffer(const char* DisplayBuffer)
 {
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 	UDWORD *Source = (UDWORD*)DisplayBuffer;
 	UDWORD *Dest = (UDWORD*) rendSurface.buffer;
 	UDWORD Size = rendSurface.size / 4;
@@ -608,7 +608,7 @@ void DownloadDisplayBuffer(const char* DisplayBuffer)
 }
  */
 
-#ifdef WIN32
+#ifdef _WIN32
 //*************************************************************************
 
 void DownloadDisplayBuffer(const char* DisplayBuffer)
@@ -669,7 +669,7 @@ void ScaleBitmapRGB(const char* DisplayBuffer, int Width, int Height, int ScaleR
 
 void iVBlitPixelTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1)
 {
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
   UBYTE* screen;
   UBYTE present;
   UDWORD i, j;

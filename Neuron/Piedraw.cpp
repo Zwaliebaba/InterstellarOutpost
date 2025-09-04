@@ -13,7 +13,7 @@
 #include "tex.h"
 #include "v4101.h"
 
-#ifndef PIEPSX		// was #ifdef WIN32
+#ifndef PIEPSX		// was #ifdef _WIN32
 #define MIST
 
 static PIEPIXEL scrPoints[pie_MAX_POINTS];
@@ -361,7 +361,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
       }
       imdPoly.npnts = pPolys->npnts;
       imdPoly.vrt = &imdVrts[0];
-#ifndef PIEPSX   // was #ifdef WIN32
+#ifndef PIEPSX   // was #ifdef _WIN32
       imdPoly.pTexAnim = pPolys->pTexAnim;
 #endif
       if (imdPoly.flags > 0)
@@ -394,7 +394,7 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
       }
       piePoly.nVrts = pPolys->npnts;
       piePoly.pVrts = &pieVrts[0];
-#ifndef PIEPSX   // was #ifdef WIN32
+#ifndef PIEPSX   // was #ifdef _WIN32
       piePoly.pTexAnim = pPolys->pTexAnim;
 #endif
       if (piePoly.flags > 0)
@@ -701,7 +701,7 @@ static void pie_PiePolyFrame(PIEPOLY* poly, int frame, BOOL bClip)
 
   if ((poly->flags & iV_IMD_TEXANIM) && (frame != 0))
   {
-#ifndef PIEPSX   // was #ifdef WIN32
+#ifndef PIEPSX   // was #ifdef _WIN32
     if (poly->pTexAnim != nullptr)
     {
       if (poly->pTexAnim->nFrames >= 0)
@@ -878,7 +878,7 @@ static void pie_IvisPolyFrame(SDWORD texPage, iIMDPoly* poly, int frame, BOOL bC
 
   if ((poly->flags & iV_IMD_TEXANIM) && (frame != 0))
   {
-#ifndef PIEPSX   // was #ifdef WIN32
+#ifndef PIEPSX   // was #ifdef _WIN32
     if (poly->pTexAnim != nullptr)
     {
       if (poly->pTexAnim->nFrames >= 0)

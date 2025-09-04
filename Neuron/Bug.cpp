@@ -51,7 +51,7 @@ void iV_Debug(char* string, ...)
 void iV_DisplayLogFile(void)
 
 {
-#ifdef WIN32
+#ifdef _WIN32
   FILE* fp;
   int c;
 

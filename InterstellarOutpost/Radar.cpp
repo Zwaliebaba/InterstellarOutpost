@@ -46,7 +46,7 @@ static UDWORD sweep;
 static UBYTE colBlack, colWhite, colRadarBorder, colGrey;
 
 // colours for each clan on the radar map.
-#ifdef WIN32
+#ifdef _WIN32
 #define CAMPAIGNS	3
 static UDWORD clanColours[CAMPAIGNS][MAX_PLAYERS] = {
   {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195}, {81, 243, 231, 1, 182, 187, 207, 195},
@@ -141,7 +141,7 @@ UBYTE *getRadarBuffer(void)
 
 BOOL InitRadar(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   radarBuffer = static_cast<UBYTE*>(MALLOC(RADWIDTH*RADHEIGHT));
   if (radarBuffer == nullptr)
     return FALSE;
@@ -188,7 +188,7 @@ BOOL InitRadar(void)
   //	clanColours[7] = (UDWORD)iV_PaletteNearestColour(255,255,0);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   pie_InitRadar();
 #endif
   return TRUE;
@@ -196,7 +196,7 @@ BOOL InitRadar(void)
 
 BOOL ShutdownRadar(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   pie_ShutdownRadar();
 #endif
   FREE(radarBuffer);
@@ -208,7 +208,7 @@ void SetRadarZoom(UWORD ZoomLevel)
 {
   ASSERT_TEXT(ZoomLevel <= MAX_RADARZOOM,"SetRadarZoom: Max radar zoom exceeded");
 
-#ifdef WIN32
+#ifdef _WIN32
   if (ZoomLevel != RadarZoom)
   {
     RadarZoom = ZoomLevel;
@@ -221,7 +221,7 @@ void SetRadarZoom(UWORD ZoomLevel)
 
 UDWORD GetRadarZoom(void)
 {
-#ifdef WIN32
+#ifdef _WIN32
   return RadarZoom;
 #else
 	return 1;
@@ -295,7 +295,7 @@ void SetRadarStrobe(UDWORD x, UDWORD y)
 //
 static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV)
 {
-#ifdef WIN32
+#ifdef _WIN32
   UWORD Size = 1 << RadarZoom;
 #else
 	UWORD Size = (UWORD)(1<<(RadarZoom+1));
@@ -304,7 +304,7 @@ static void CalcRadarPixelSize(UWORD* SizeH, UWORD* SizeV)
   *SizeV = Size;
 
   //#ifdef FORCEPIXELSIZE
-  //#ifdef WIN32
+  //#ifdef _WIN32
   //	*SizeH = 2;
   //	*SizeV = 2;
   //#else
@@ -557,7 +557,7 @@ static void DrawRadarTiles(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWORD 
 
   Scr = screen + OffsetX + OffsetY * Modulus;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (pie_Hardware())//was  == ENGINE_GLIDE)
     ShadeDiv = 4;
 #else
@@ -700,7 +700,7 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
   if ((SweepPos < 0) || (SweepPos >= RadVisHeight))
     return;
 
-#ifdef WIN32
+#ifdef _WIN32
   camNum = getCampaignNumber() - 1;
 #else
 	camNum = getLevelDataSetNum();
@@ -732,7 +732,7 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
           if ((x < VisWidth) && (y < VisHeight) && (x >= 0) && (y >= 0))
           {
             Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
-#ifdef WIN32	// 	
+#ifdef _WIN32	// 	
             if ((clan == selectedPlayer) AND (gameTime - psDroid->timeLastHit < HIT_NOTIFICATION))
               /*
             if(gameTime%250<125)
@@ -962,7 +962,7 @@ SDWORD getLengthAdjust(void)
   return (dif / 2);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 /* Draws a Myth/FF7 style viewing window */
 void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
 {
@@ -1051,7 +1051,7 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
       }	
     }
     */
-#ifndef WIN32
+#ifndef _WIN32
 		// Draw the sweep line.
 		iV_Line(RADTLX,RADTLY+sweep,
 			RADTLX+RadarWidth,RADTLY+sweep,
@@ -1059,7 +1059,7 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
 #endif
   }
 
-#ifndef WIN32
+#ifndef _WIN32
 		// Make sure box stays within radar window.
 		if(viewX < 0) viewX = 0;
 		if(viewY < 0) viewY = 0;
@@ -1067,7 +1067,7 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
 		if(viewY+(visibleYTiles*boxSizeV) > RADHEIGHT) viewY = RADHEIGHT-(visibleYTiles*boxSizeV);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   drawViewingWindow(viewX, viewY, boxSizeH, boxSizeV);
   DrawEnableLocks(FALSE);
   RenderWindowFrame(&FrameRadar,RADTLX - 1,RADTLY - 1,RADWIDTH + 2,RADHEIGHT + 2);
@@ -1111,7 +1111,7 @@ BOOL CoordInRadar(int x, int y)
   return FALSE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 void calcRadarColour(UBYTE* tileBitmap, UDWORD tileNumber)
 {
   UBYTE penNumber;

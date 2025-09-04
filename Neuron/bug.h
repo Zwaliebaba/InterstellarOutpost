@@ -9,7 +9,7 @@
 
 #ifdef iV_DEBUG
 
-#ifdef WIN32
+#ifdef _WIN32
 
 #define iV_DEBUG0(S)										iV_Debug((S))
 #define iV_DEBUG1(S,A)									iV_Debug((S),(A))

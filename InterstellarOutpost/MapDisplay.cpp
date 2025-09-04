@@ -82,7 +82,7 @@ void releaseMapSurface(iSurface* pSurface)
   /* Free up old alloaction if necessary */
   if (pSurface != nullptr)
   {
-#ifdef WIN32
+#ifdef _WIN32
     /* Free up old buffer if necessary */
     if (pSurface->buffer != nullptr)
       FREE(pSurface->buffer);
@@ -410,7 +410,7 @@ void tileLayouts(int texture)
 // Render a Map Surface to display memory.
 void renderMapSurface(iSurface* pSurface, UDWORD x, UDWORD y, UDWORD width, UDWORD height)
 {
-#ifdef WIN32
+#ifdef _WIN32
   if (!pie_Hardware())
   {
     pie_LocalRenderBegin();

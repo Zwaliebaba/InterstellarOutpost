@@ -21,7 +21,7 @@
 #define ORDER_BUTGAP	4
 #define ORDER_BOTTOMY	318	+ E_H
 
-#ifdef WIN32
+#ifdef _WIN32
 #define MAX_SELECTED_DROIDS	100	// Max size of selected droids list.
 #else
 #define MAX_SELECTED_DROIDS	16	// Max size of selected droids list.
@@ -137,7 +137,7 @@ ORDERBUTTONS OrderButtons[NUM_ORDERS] = {
     {IMAGE_ORD_FIREDES_UP, 0, 0}, {IMAGE_ORD_FIREDES_UP, 0, 0}, {IMAGE_DES_HILIGHT, 0, 0}, {STR_DORD_FIREDES, 0, 0},
     {DSS_FIREDES_SET, static_cast<SECONDARY_STATE>(0), static_cast<SECONDARY_STATE>(0)}
   },
-#ifdef WIN32	// No patrol button on PSX.
+#ifdef _WIN32	// No patrol button on PSX.
   {
     ORDBUTCLASS_NORMAL, DSO_PATROL, DSS_PATROL_MASK, ORD_BTYPE_BOOLEAN, ORD_JUSTIFY_COMBINE, IDORDER_PATROL, 1, 0, {IMAGE_ORD_PATROLUP, 0, 0},
     {IMAGE_ORD_PATROLUP, 0, 0}, {IMAGE_DES_HILIGHT, 0, 0}, {STR_DORD_PATROL, 0, 0},
@@ -153,7 +153,7 @@ ORDERBUTTONS OrderButtons[NUM_ORDERS] = {
   {
     ORDBUTCLASS_NORMAL, DSO_RETURN_TO_LOC, DSS_RTL_MASK, ORD_BTYPE_RADIO, static_cast<ORDBUTTONJUSTIFY>(ORD_JUSTIFY_CENTER | ORD_JUSTIFY_NEWLINE),
     IDORDER_RETURN, 3, 0,
-#ifdef WIN32
+#ifdef _WIN32
     {IMAGE_ORD_RTRUP, IMAGE_ORD_GOTOHQUP, IMAGE_ORD_EMBARKUP}, {IMAGE_ORD_RTRUP, IMAGE_ORD_GOTOHQUP, IMAGE_ORD_EMBARKUP},
 #else
 		{IMAGE_ORD_GOTOREPAIR,	IMAGE_ORD_GOTOHQUP,	IMAGE_ORD_EMBARK},
@@ -270,7 +270,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
   DROID* Droid;
   STRUCTURE* psStructure;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (bInTutorial)
     // No RMB orders in tutorial!!
     return (FALSE);
@@ -384,7 +384,7 @@ BOOL _intAddOrder(BASE_OBJECT* psObj)
 	WidgSetOTIndex(OT2D_FARFORE);
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   // Add the close button.
   memset(&sButInit, 0, sizeof(W_BUTINIT));
   sButInit.formID = IDORDER_FORM;

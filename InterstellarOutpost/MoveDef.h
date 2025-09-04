@@ -61,7 +61,7 @@ using MOVE_CONTROL = struct _move_control
   UWORD iAttackRuns;
 
   // added for vtol movement
-#ifdef WIN32
+#ifdef _WIN32
   FRACT fz;
 #endif
 

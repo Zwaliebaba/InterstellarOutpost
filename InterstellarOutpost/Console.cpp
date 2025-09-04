@@ -67,7 +67,7 @@ static int allowNewMessages;
 /* What's the default justification */
 static CONSOLE_TEXT_JUSTIFICATION defJustification;
 
-#ifdef WIN32
+#ifdef _WIN32
 static UDWORD messageId;	// unique ID
 #endif
 
@@ -162,7 +162,7 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
   /* Is the string too long? */
   textLength = strlen(messageText);
 
-#ifdef WIN32
+#ifdef _WIN32
   ASSERT_TEXT(textLength<MAX_CONSOLE_STRING_LENGTH,
               "Attempt to add a message to the console that exceeds MAX_CONSOLE_STRING_LENGTH");
 #else
@@ -210,7 +210,7 @@ static BOOL _addConsoleMessage(const STRING* messageText, CONSOLE_TEXT_JUSTIFICA
   /* This is the present newest message */
   consoleStorage[messageIndex].psNext = nullptr;
 
-#ifdef WIN32
+#ifdef _WIN32
   consoleStorage[messageIndex].id = 0;
 #endif
 
@@ -282,7 +282,7 @@ void updateConsoleMessages(void)
   /* Time to kill the top one ?*/
   if (gameTime2 - consoleMessages->timeAdded > messageDuration)
   {
-#ifdef WIN32
+#ifdef _WIN32
     consoleMessages->id = messageId++;
 #endif
     /* Is this the only message? */
@@ -338,7 +338,7 @@ void flushConsoleMessages(void)
 {
   consoleMessages = nullptr;
   numActiveMessages = 0;
-#ifdef WIN32
+#ifdef _WIN32
   messageId = 0;
 #endif
 }
@@ -372,13 +372,13 @@ void displayConsoleMessages(void)
   /* Get the travel to the next line */
   linePitch = iV_GetTextLineSize();
 
-#ifdef WIN32
+#ifdef _WIN32
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
 #endif
   iV_SetTextColour(-1);
 
-#ifdef WIN32
+#ifdef _WIN32
   drop = 0;
   if (bConsoleDropped)
     drop = displayOldMessages();
@@ -386,7 +386,7 @@ void displayConsoleMessages(void)
     return;
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
   /* Do we want a box under it? */
   if (bTextBoxActive)
   {
@@ -444,7 +444,7 @@ void displayConsoleMessages(void)
 #endif
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 /* Do up to the last 8 messages.... Returns how many it did... */
 UDWORD displayOldMessages(void)
 {

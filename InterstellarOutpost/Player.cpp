@@ -84,7 +84,7 @@ void playerUpdate(UDWORD player)
   //	DROID		*psCurr;
   //	STRUCTURE	*psStruct;
 
-#ifdef WIN32
+#ifdef _WIN32
   if ((!bMultiPlayer) && (player == 0))		// this'll have to come out to allow p1 AI
     // currently stops the whole thing crashing. 
     return;

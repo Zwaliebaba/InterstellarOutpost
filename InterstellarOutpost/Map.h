@@ -75,7 +75,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define BITS_GATEWAY	0x40		// bit set to show a gateway on the tile
 #define BITS_TALLSTRUCTURE 0x80		// bit set to show a tall structure which camera needs to avoid.
 
-/*#ifdef WIN32	// Extra tile info bits.... WIN32 only
+/*#ifdef _WIN32	// Extra tile info bits.... _WIN32 only
 #define	EXTRA_BITS_SENSOR	0x1
 #define	EXTRA_BITS_2		0x2
 #define	EXTRA_BITS_3		0x4
@@ -104,7 +104,7 @@ extern UDWORD relativeSpeeds[TERRAIN_TYPES][MARKER];
 #define TILE_HAS_SMALLSTRUCTURE(x)	(x->tileInfoBits & BITS_SMALLSTRUCTURE)
 
 /*
-#ifdef WIN32		// I've even set them up for you...:-)
+#ifdef _WIN32		// I've even set them up for you...:-)
 #define TILE_IN_SENSORRANGE(x)	(x->tileExtraBits & EXTRA_BITS_SENSOR)
 #define TILE_EXTRA_BIT2_SET(x)	(x->tileExtraBits & EXTRA_BITS_2)
 #define TILE_EXTRA_BIT3_SET(x)	(x->tileExtraBits & EXTRA_BITS_3)
@@ -160,7 +160,7 @@ using MAPTILE = struct _maptile
   UBYTE height;			// The height at the top left of the tile
   UBYTE illumination;	// How bright is this tile?
   UWORD texture;		// Which graphics texture is on this tile
-#ifdef WIN32
+#ifdef _WIN32
   UBYTE bMaxed;
   UBYTE level;
 
@@ -169,7 +169,7 @@ using MAPTILE = struct _maptile
 };
 
 /* The maximum map size */
-#ifdef WIN32
+#ifdef _WIN32
 #define MAP_MAXWIDTH	256
 #define MAP_MAXHEIGHT	256
 #define MAP_MAXAREA		(256*256)
@@ -229,7 +229,7 @@ extern void mapSaveTexture(void);
 /* A post process for the water tiles in map to ensure height integrity */
 extern void mapWaterProcess(void);
 
-#ifdef WIN32
+#ifdef _WIN32
 #define FUNCINLINE _inline
 #else
 

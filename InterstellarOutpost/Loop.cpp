@@ -116,17 +116,11 @@ GAMECODE gameLoop(void)
 {
   DROID* psCurr,* psNext;
   STRUCTURE* psCBuilding,* psNBuilding;
-  //	BOOL		bPlayerHasHQ = FALSE;
   FEATURE* psCFeat,* psNFeat;
   UDWORD i, widgval;
   BOOL quitting = FALSE;
   INT_RETVAL intRetVal;
   CLEAR_MODE clearMode;
-  //	DumpVRAM();	// use mouse to scroll through vram
-
-  //	dumpimdpoints();
-
-  //	heapIntegrityCheck(psDroidHeap);
 
   //JPS 24 feb???
   if (fogStatus & FOG_BACKGROUND)
@@ -179,22 +173,8 @@ GAMECODE gameLoop(void)
         {
           pie_SetMouse(IntImages, IMAGE_CURSOR_DEFAULT);
           frameSetCursorFromRes(IDC_DEFAULT);
-          //if( (intRetVal != INT_FULLSCREENPAUSE) && (
-          //	intRetVal != INT_INTELPAUSE) ) 
-          //{
           intRetVal = INT_INTERCEPT;
-          //}
         }
-      //}
-
-      //		intRetVal = INT_NONE;
-
-      // we need two versions of the loop conditions, since PSX doesn't have
-      // multiplayer stuff.
-
-      // Don't update the game world if the design screen is up and single player game
-      //if (((intRetVal != INT_FULLSCREENPAUSE) || bMultiPlayer) AND ((intRetVal != 
-      //	INT_INTELPAUSE) || bMultiPlayer))
 
 #ifdef DEBUG
       // check all flag positions for duplicate delivery points
@@ -407,7 +387,7 @@ GAMECODE gameLoop(void)
       bQuitVideo = !seq_UpdateFullScreenVideo(nullptr);
     if (dragBox3D.status != DRAG_DRAGGING)
       scroll();
-#ifdef WIN32
+#ifdef _WIN32
     if (InGameOpUp)		// ingame options menu up, run it!
     {
       intRunInGameOptions();
@@ -544,7 +524,7 @@ GAMECODE gameLoop(void)
       pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
       pie_SetFogStatus(FALSE);
 
-#ifdef WIN32
+#ifdef _WIN32
       if (bMultiPlayer)
         if (bDisplayMultiJoiningStatus)
         {
@@ -574,7 +554,6 @@ GAMECODE gameLoop(void)
           BASE_OBJECT* psObj = targetGetCurrent();
           if (psObj != nullptr)
           {
-            SetMousePos(0, psObj->sDisplay.screenX, psObj->sDisplay.screenY);
             pie_DrawMouse(psObj->sDisplay.screenX, psObj->sDisplay.screenY);
           }
         }
@@ -867,7 +846,7 @@ GAMECODE videoLoop(void)
   /* restore volume after video quit */
   if (bVolKilled == TRUE)
   {
-#ifdef WIN32
+#ifdef _WIN32
     mixer_SetWavVolume(g_iGlobalVol);
 #else
 		sound_SetGlobalVolume( g_iGlobalVol );

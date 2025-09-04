@@ -121,7 +121,7 @@ BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD 
   return TRUE;
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* Allocate a RES_TYPE structure */
 static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
@@ -155,7 +155,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 }
 #endif
 
-#ifdef WIN32
+#ifdef _WIN32
 
 /* Add a buffer load function for a file type */
 BOOL resAddBufferLoad(const char* pType, RES_BUFFERLOAD buffLoad, RES_FREE release)
@@ -310,7 +310,7 @@ BOOL RetreiveResourceFile(char* ResourceName, RESOURCEFILE** NewResource)
   RESOURCEFILE* ResData = &LoadedResourceFiles[ResID];
   *NewResource = ResData;
 
-#ifdef WIN32
+#ifdef _WIN32
 
   if (pFileBuffer && resLoadFromDisk(ResourceName, &pBuffer, &size))
   {
@@ -378,7 +378,7 @@ void AddBinaryResourceType(char* ResourceType)
 
 void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void* pData, UDWORD BlockID)
 {
-#ifdef WIN32
+#ifdef _WIN32
 
   psRes->pData = pData;
   psRes->blockID = resBlockID;
@@ -393,7 +393,7 @@ void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void
   psRes->HashedID = DataIDHash;
 
 #ifdef DEBUG
-#ifdef WIN32
+#ifdef _WIN32
   strcpy(psRes->aID, DebugName);
 #endif
   psRes->usage = 0;
@@ -484,7 +484,7 @@ BOOL resLoadFile(const char* pType, STRING* pFile)
 
       resDoResLoadCallback();		// do callback.
     }
-#ifdef NORESHASH //WIN32
+#ifdef NORESHASH //_WIN32
 		else if (psT->fileLoad)
 		{
 			if (!psT->fileLoad(aFileName, &pData))
@@ -676,7 +676,7 @@ void resReleaseAll(void)
       FREE(psRes);
     }
     psNT = resNextType(psT);
-#ifdef WIN32
+#ifdef _WIN32
     FREE(psT);
 #endif
   }

@@ -520,7 +520,7 @@ void aiUpdateDroid(DROID* psDroid)
   // don't look for a target if doing something else
   if (!orderState(psDroid, DORDER_NONE) && !orderState(psDroid, DORDER_GUARD))
     lookForTarget = FALSE;
-#ifdef WIN32		// ffs je
+#ifdef _WIN32		// ffs je
   // don't look for a target if there are any queued orders
   if (psDroid->listSize > 0)
     lookForTarget = FALSE;
@@ -535,7 +535,7 @@ void aiUpdateDroid(DROID* psDroid)
   if (psDroid->droidType != DROID_COMMAND && psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND)
     lookForTarget = FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   if (bMultiPlayer && vtolDroid(psDroid) && isHumanPlayer(psDroid->player))
     lookForTarget = FALSE;
 #endif
@@ -555,7 +555,7 @@ void aiUpdateDroid(DROID* psDroid)
 
   // only computer senosr droids in the single player game aquire targets
   if ((psDroid->droidType == DROID_SENSOR && psDroid->player == selectedPlayer)
-#ifdef WIN32
+#ifdef _WIN32
     && !bMultiPlayer
 #endif
   )

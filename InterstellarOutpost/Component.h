@@ -24,7 +24,7 @@ extern UDWORD getResearchRadius(BASE_STATS* Stat);
 extern UDWORD getStructureSize(STRUCTURE* psStructure);
 extern UDWORD getStructureStatSize(STRUCTURE_STATS* Stats);
 
-//#ifdef WIN32
+//#ifdef _WIN32
 #define OBJECT_RADIUS				(128)
 #define COMPONENT_RADIUS			(64)
 #define DESIGN_DROID_SCALE			(200)
@@ -47,7 +47,7 @@ extern void displayComponentButton(BASE_STATS* Stat, iVector* Rotation, iVector*
 extern void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
 extern void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
 extern void displayComponentButtonObject(DROID* psDroid, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale);
-#ifdef WIN32
+#ifdef _WIN32
 extern void displayComponentObject(BASE_OBJECT* psObj);
 #else
 // Returns false if nothing rendered.

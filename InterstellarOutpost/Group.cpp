@@ -213,7 +213,7 @@ void grpReset(DROID_GROUP* psGroup)
 
 //	//		"orderGroupBase: invalid droid group"));
 //
-//#ifdef WIN32
+//#ifdef _WIN32
 //	if (bMultiPlayer && SendGroupOrder(	psGroup, psData->x,	psData->y,	psData->psObj) )
 //	{	// turn off multiplay messages,since we've send a group one instead.
 //		bMultiPlayer =FALSE;
@@ -226,7 +226,7 @@ void grpReset(DROID_GROUP* psGroup)
 //		orderDroidBase(psCurr, psData);
 //	}
 
-//#ifdef WIN32
+//#ifdef _WIN32
 //	if( usedgrouporder)
 //	{
 //		bMultiPlayer = TRUE;

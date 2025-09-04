@@ -45,7 +45,7 @@ extern BOOL seq_AnySeqLeft(void);
 extern void seq_SetSubtitles(BOOL bNewState);
 extern BOOL seq_GetSubtitles(void);
 
-#ifdef WIN32
+#ifdef _WIN32
 /*returns the next sequence in the list to play*/
 extern void seq_StartNextFullScreenVideo(void);
 #else

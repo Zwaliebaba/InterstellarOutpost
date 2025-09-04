@@ -109,7 +109,7 @@ SDWORD cmdDroidGetLevel(DROID* psCommander)
 {
   SDWORD numKills = psCommander->numKills;
 
-#ifdef WIN32
+#ifdef _WIN32
   // commanders do not need as much experience in multiplayer
   if (bMultiExpBoost)
     numKills *= 2;

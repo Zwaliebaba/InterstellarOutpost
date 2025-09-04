@@ -166,32 +166,6 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
 
   // Now create the free object list
   heapCreateFreeList(*ppsHeap);
-  /*
-    if (PTRVALID((*ppsHeap)->pMemory,10)==FALSE)
-    {
-      DBPRINTF(("Allocated heap memory is not valid!\n"));
-    }
-    else
-    {
-      DBPRINTF(("valid\n"));
-    }
-  */
-  /*
-#if DEBUG_MALLOC
-  // Initialise the memory to a fixed value to check for memory overwrites
-  memset((*ppsHeap)->pMemory, FREE_BYTE, size * init);
-#endif
-
-  // Now create the free object list
-  (*ppsHeap)->psFree = (FREE_OBJECT *)((*ppsHeap)->pMemory);
-  pBase = (*ppsHeap)->pMemory;
-  for(i=0; i<init; i++)
-  {
-    psCurr = (FREE_OBJECT *)(pBase + i*size);
-    psCurr->psNext = (FREE_OBJECT *)((UBYTE *)psCurr + size);
-  }
-  psCurr->psNext = NULL;
-  */
 
   return TRUE;
 }
@@ -214,11 +188,6 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
   {
     if (psHeap->extAlloc == 0)
     {
-#ifdef PSX
-#ifdef DEBUG
-			prnt(1,"Heap Full\n",0,0);
-#endif
-#endif
       // heap doesn't expand
 #if DEBUG_HEAP && COPY_FILE_STRING
 			FREE(pCFile);
@@ -229,19 +198,12 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     /* No objects left - need to add a heap extension */
     psCurrBlk = memGetBlockHeap();
     memSetBlockHeap(psHeap->psBlkHeap);
-#ifdef PSX
-		prnt(1,"Heap Extended\n",0,0);
-#else
 #if DEBUG_HEAP
-    DBPRINTF(("Heap %s, line %d extended. Max use: %d\n", psHeap->pFile, psHeap->line, psHeap->maxUsage));
-#endif
+    DBPRINTF(("Heap {}, line {} extended. Max use: {}\n", psHeap->pFile, psHeap->line, psHeap->maxUsage));
 #endif
     psNew = static_cast<HEAP_EXTENSION*>(MALLOC(sizeof(HEAP_EXTENSION)));
     if (psNew == nullptr)
     {
-#ifdef PSX
-			prnt(1,"OOM (ha2)\n",0,0);
-#endif
       /* Out of memory */
       return FALSE;
     }

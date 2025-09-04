@@ -216,7 +216,7 @@ void anim_SetVals(char szFileName[], UWORD uwAnimID)
   strcpy(psAnim->szFileName, szFileName);
 }
 
-#ifdef WIN32
+#ifdef _WIN32
 // the playstation version uses sscanf's ... see animload.c
 BASEANIM* anim_LoadFromBuffer(UBYTE* pBuffer, UDWORD size)
 {

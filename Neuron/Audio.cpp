@@ -74,7 +74,7 @@ BOOL audio_Shutdown()
   if (g_bAudioEnabled == FALSE)
     return TRUE;
 
-#ifdef WIN32
+#ifdef _WIN32
   sound_StopAll();
 #endif
 
@@ -465,7 +465,7 @@ void* audio_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
 //
 BOOL audio_SetTrackVals(char szFileName[], BOOL bLoop, int* piID, int iVol, int iPriority, int iAudibleRadius, int VagID)
 {
-#ifdef WIN32		// F.F.S.
+#ifdef _WIN32		// F.F.S.
 
   /* if audio not enabled return TRUE to carry on game without audio */
   if (g_bAudioEnabled == FALSE)
@@ -652,7 +652,7 @@ BOOL audio_PlayObjDynamicTrack(void* psObj, int iTrack, AUDIO_CALLBACK pUserCall
 
 BOOL audio_PlayStream(const char szFileName[], SDWORD iVol, AUDIO_CALLBACK pUserCallback)
 {
-#ifdef WIN32
+#ifdef _WIN32
   AUDIO_SAMPLE* psSample;
 
   /* if audio not enabled return TRUE to carry on game without audio */
@@ -789,7 +789,7 @@ void audio_ResumeAll(void)
 
   g_bAudioPaused = FALSE;
 
-#ifdef WIN32
+#ifdef _WIN32
   sound_ResumeAll();
 #endif
 }
@@ -802,7 +802,7 @@ void audio_StopAll(void)
   if (g_bAudioEnabled == FALSE)
     return;
 
-#ifdef WIN32
+#ifdef _WIN32
   DBPRINTF(("audio_StopAll called\n"));
 
   g_bStopAll = TRUE;
@@ -835,7 +835,7 @@ void audio_StopAll(void)
 
 void audio_CheckAllUnloaded() { sound_CheckAllUnloaded(); }
 
-#ifdef WIN32
+#ifdef _WIN32
 LPDIRECTSOUND audio_GetDirectSoundObj(void)
 {
   /* return if audio not enabled */

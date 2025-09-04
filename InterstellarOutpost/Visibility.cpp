@@ -175,7 +175,7 @@ static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 
   if (dist == 0)
   {	//Complete hack PD.. John what should happen if dist is 0 ???
-#ifdef WIN32
+#ifdef _WIN32
     DBPRINTF(("rayTerrainCallback: dist == 0, will divide by zero\n"));
 #endif
     dist = 1;
@@ -197,7 +197,7 @@ static BOOL rayTerrainCallback(SDWORD x, SDWORD y, SDWORD dist)
 
     // new - ask Alex M
     /* Not true visibility - done on sensor range */
-#ifdef WIN32
+#ifdef _WIN32
     if (getRevealStatus())
       if ((static_cast<UDWORD>(rayPlayer) == selectedPlayer) OR
         // new - ask AM
@@ -225,7 +225,7 @@ static BOOL rayLOSCallback(SDWORD x, SDWORD y, SDWORD dist)
            "rayLOSCallback: coords off map");
 
   /*	if(dist == 0) {	//Complete hack PD.. John what should happen if dist is 0 ???
-  #ifdef WIN32
+  #ifdef _WIN32
       DBPRINTF(("rayTerrainCallback: dist == 0, will divide by zero\n"));
   #endif
       dist = 1;
@@ -659,7 +659,7 @@ found: *ppsWall = psWall;
 		return(FALSE);
 }*/
 
-//#ifdef WIN32
+//#ifdef _WIN32
 //
 //void processVisibility(BASE_OBJECT *psObj)
 //{
@@ -895,7 +895,7 @@ void setUnderTilesVis(BASE_OBJECT* psObj, UDWORD player)
   for (i = 0; i < width; i++)
     for (j = 0; j < breadth; j++)
     {
-#ifdef WIN32
+#ifdef _WIN32
       /* Slow fade up */
       if (getRevealStatus())
         if (player == selectedPlayer)

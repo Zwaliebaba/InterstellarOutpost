@@ -164,7 +164,7 @@ TITLECODE titleLoop(void)
       runGameOptionsMenu();
       break;
 
-#ifdef WIN32
+#ifdef _WIN32
     case GAME2:
       runGameOptions2Menu();
       break;
@@ -176,14 +176,14 @@ TITLECODE titleLoop(void)
 
     case STARTGAME:
     case LOADSAVEGAME:
-#ifdef WIN32
+#ifdef _WIN32
       initLoadingScreen(TRUE,TRUE);//render active
 #endif
       if (titleMode == LOADSAVEGAME)
         RetCode = TITLECODE_SAVEGAMELOAD;
       else
         RetCode = TITLECODE_STARTGAME;
-#ifdef WIN32
+#ifdef _WIN32
       pie_GlobalRenderEnd(TRUE);//force to black
 #endif
       return RetCode;			// don't flip!

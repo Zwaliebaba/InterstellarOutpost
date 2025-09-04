@@ -269,7 +269,7 @@ static void gwCalcZoneCenter(SDWORD zone, SDWORD* px, SDWORD* py)
 }
 
 // check all the zones are of reasonable sizes
-#ifdef WIN32
+#ifdef _WIN32
 void gwCheckZoneSizes(void)
 {
   SDWORD ysum, numtiles, inzone;
@@ -650,7 +650,7 @@ BOOL gwLinkGateways(void)
                  ->x1,psCurr->y1, psCurr->x2,psCurr->y2, bZone1 ? "zone1" : "zone2", psLink->x1,psLink->y1, psLink->x2,psLink->y2));
           psCurr->psLinks[link].psGateway = psLink;
           psCurr->psLinks[link].flags = 0;
-#ifdef WIN32
+#ifdef _WIN32
           psCurr->psLinks[link].dist = static_cast<SWORD>(gwRouteLength(psCurr, psLink));
 #else
 					x = (psLink->x1 + psLink->x2)/2;

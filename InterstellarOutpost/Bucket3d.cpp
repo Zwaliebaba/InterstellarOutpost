@@ -130,7 +130,7 @@ extern BOOL bucketAddTypeToList(RENDER_TYPE objectType, void* pObject)
     else if (objectType == RENDER_PROXMSG)
       z = bucketCalculateZ(objectType, pObject);
 
-#ifdef WIN32
+#ifdef _WIN32
       //		else if(objectType == RENDER_PARTICLE)
       //		{
       //			z = bucketCalculateZ(objectType, pObject);
@@ -207,7 +207,7 @@ extern BOOL bucketRenderCurrentList(void)
     {
       switch (thisTag->objectType)
       {
-#ifdef WIN32
+#ifdef _WIN32
         case RENDER_PARTICLE:
           renderParticle(static_cast<ATPART*>(thisTag->pObject));
           break;
@@ -236,7 +236,7 @@ extern BOOL bucketRenderCurrentList(void)
 #endif
           break;
         case RENDER_TILE:
-#ifdef WIN32
+#ifdef _WIN32
           if (pie_Hardware())
             drawTerrainTile(static_cast<TILE_BUCKET*>(thisTag->pObject)->i, static_cast<TILE_BUCKET*>(thisTag->pObject)->j);
           else
@@ -304,7 +304,7 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 
   switch (objectType)
   {
-#ifdef WIN32
+#ifdef _WIN32
     case RENDER_PARTICLE:
       px = player.p.x & (TILE_UNITS - 1);
       pz = player.p.z & (TILE_UNITS - 1);

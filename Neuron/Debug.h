@@ -2,7 +2,7 @@
 
 #if defined(_DEBUG)
 #include <crtdbg.h>
-#define NEW new ( _NORMAL_BLOCK , __FILE__ , __LINE__ )
+#define NEW new( _NORMAL_BLOCK , __FILE__ , __LINE__ )
 #else
 #define NEW new
 #endif

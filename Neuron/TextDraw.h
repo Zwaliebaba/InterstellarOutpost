@@ -27,7 +27,7 @@ extern void iV_SetTextColour(SWORD Index);
 
 #define ASCII_SPACE			(32)
 #define ASCII_NEWLINE		('@')
-#ifdef WIN32
+#ifdef _WIN32
 #define ASCII_COLOURMODE	('#')
 #else
 #define ASCII_COLOURMODE	('^')
