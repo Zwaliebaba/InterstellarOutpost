@@ -2,7 +2,6 @@
 #include "ai.h"
 #include "Button.h"
 #include "component.h"		// for disaplycomponentobj.
-#include "csnap.h"
 #include "Display3d.h"
 #include "frend.h"
 #include "pieMatrix.h"
@@ -32,8 +31,6 @@
 
 W_SCREEN* psRScreen;			// requester stuff.
 
-extern CURSORSNAP InterfaceSnap;
-//extern W_SCREEN *psWScreen;
 extern IMAGEFILE* FrontImages;
 extern void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 
@@ -207,8 +204,6 @@ void displayRequestOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
   // if map, then draw no. of players.
   for (count = 0; count < (UDWORD)psWidget->pUserData; count++)
     iV_DrawTransImage(FrontImages, IMAGE_WEE_GUY, (x + (6 * count) + 8), y + 28);
-
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + 5), static_cast<SWORD>(y + 5), psWidget->formID, psWidget->id, nullptr);
 }
 
 // ////////////////////////////////////////////////////////////////////////////

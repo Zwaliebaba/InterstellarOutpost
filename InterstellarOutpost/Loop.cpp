@@ -5,7 +5,6 @@
 #include "Cluster.h"
 #include "cmdDroid.h"
 #include "Console.h"
-#include "csnap.h"
 #include "Display.h"
 #include "Display3d.h"
 #include "drive.h"

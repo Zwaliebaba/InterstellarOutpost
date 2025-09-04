@@ -16,14 +16,11 @@
 #include "TextDraw.h"
 #include "Widget.h"
 #include "audio.h"
-#include "csnap.h"
 #include "intfac.h"
 #include "multiplay.h"
 #include "piedef.h"
 #include "rendmode.h"
 #include "seqDisp.h"
-
-extern CURSORSNAP InterfaceSnap;
 
 /* Intelligence Map screen IDs */
 #define IDINTMAP_MSGFORM		6001	//The intelligence map tabbed form
@@ -1134,26 +1131,13 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 
   // Draw the button.
   RenderButton(psWidget, psBuffer, xOffset + psButton->x, yOffset + psButton->y, TOPBUTTON, Down);
-#ifdef PSX
-	AddCursorSnap(&InterfaceSnap,
-					xOffset+psButton->x+psButton->width/2,
-					yOffset+psButton->y+psButton->height/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
 
   CloseButtonRender();
 
   if (Hilight)
   {
-#ifdef PSX
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
     iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + psButton->x, yOffset + psButton->y);
   }
-
-#ifdef PSX
-	SetImagePalMode(PALMODE_NORMAL);
-#endif
 }
 
 /* displays the PIE view for the current message */

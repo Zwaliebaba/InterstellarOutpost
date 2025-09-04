@@ -48,7 +48,6 @@
 #include "audio_id.h"
 #include "bucket3d.h"
 #include "config.h"
-#include "csnap.h"
 #include "drive.h"
 #include "frend.h"
 #include "game.h"

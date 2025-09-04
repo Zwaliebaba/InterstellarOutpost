@@ -6,7 +6,6 @@
 #include "Button.h"
 #include "CmdDroid.h"
 #include "Component.h"
-#include "csnap.h"
 #include "Display3D.h"
 #include "EditBox.h"
 #include "fractions.h"
@@ -1035,24 +1034,10 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
     else
       RenderBlankToButton(Buffer, Down,TOPBUTTON);
 
-#ifdef PSX
-		SetImagePalMode(PALMODE_NORMAL);
-#endif
-
-    //						RENDERBUTTON_INITIALISED(Buffer);
   }
-
-  //	DBPRINTF(("%d\n",iV_GetOTIndex_PSX());
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
-
-#ifdef PSX
-	AddCursorSnap(&InterfaceSnap,
-					xOffset+Form->x+Form->width/2,
-					yOffset+Form->y+Form->height/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
 
   CloseButtonRender();
 
@@ -1068,9 +1053,6 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   {
     if (Hilight)
     {
-#ifdef PSX
-			iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
       iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
     }
   }
@@ -1167,20 +1149,10 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, BTMBUTTON, Down);
 
-#ifdef PSX
-	AddCursorSnap(&InterfaceSnap,
-					xOffset+Form->x+Form->width/2,
-					yOffset+Form->y+Form->height/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
-
   CloseButtonRender();
 
   if (Hilight)
   {
-#ifdef PSX
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
     iV_DrawTransImage(IntImages, IMAGE_BUTB_HILITE, xOffset + Form->x, yOffset + Form->y);
   }
 }
@@ -1360,20 +1332,11 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
-#ifdef PSX
-	AddCursorSnap(&InterfaceSnap,
-					xOffset+Form->x+Form->width/2,
-					yOffset+Form->y+Form->height/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
 
   CloseButtonRender();
 
   if (Hilight)
   {
-#ifdef PSX
-		iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
     iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
   }
 }
@@ -1744,22 +1707,8 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 	}
 
 
-#ifdef PSX
-	if(buttonIsFlashing(psWidget)) {
-		SetImagePalMode(PALMODE_DARKER);
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-		SetImagePalMode(PALMODE_NORMAL);
-	} else {
-		iV_DrawTransImage(IntImages,ImageID,x,y);
-	}
-#else
 	iV_DrawTransImage(IntImages,ImageID,x,y);
-#endif
 
-	AddCursorSnap(&InterfaceSnap,
-					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-					psWidget->formID,psWidget->id,NULL);
 #endif
 }
 
@@ -1900,13 +1849,6 @@ void intDisplayButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 	}
 	SetImagePalMode(PALMODE_NORMAL);
 
-//	iV_DrawTransImage(IntImages,ImageID,x,y);
-//	SetImagePalMode(PALMODE_NORMAL);
-
-	AddCursorSnap(&InterfaceSnap,
-					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-					psWidget->formID,psWidget->id,NULL);
 #endif
 }
 
@@ -1960,16 +1902,6 @@ void intDisplayAltButtonHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset
 		iV_DrawTransImage(IntImages,ImageID,x,y);
 	}
 	SetImagePalMode(PALMODE_NORMAL);
-
-//	iV_DrawTransImage(IntImages,ImageID,x,y);
-//	SetImagePalMode(PALMODE_NORMAL);
-
-	if(!Grey) {
-		AddCursorSnap(&InterfaceSnap,
-						x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-						y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-						psWidget->formID,psWidget->id,&ReticuleBias);
-	}
 #endif
 }
 
@@ -2019,13 +1951,6 @@ void intDisplayButtonFlash(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 	}
 	iV_DrawTransImage(IntImages,ImageID,x,y);
 #endif
-
-#ifndef WIN32
-	AddCursorSnap(&InterfaceSnap,
-					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
 }
 
 void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -2043,28 +1968,11 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 
   ASSERT_TEXT(psWidget->type == WIDG_BUTTON,"intDisplayReticuleButton : Not a button");
 
-#ifdef PSX
-	if(((W_BUTTON*)psWidget)->state & WBUTS_GREY) {
-		SetImagePalMode(PALMODE_GREY);
-// Even if the buttons greyed out we still wan't to process it and add it as a cursor
-// snap so that the snapping still works predictably.
-//		iV_DrawTransImage(IntImages,Index,x,y);
-//		SetImagePalMode(PALMODE_NORMAL);
-
-//		AddCursorSnap(&InterfaceSnap,
-//					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-//					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-//					psWidget->formID,psWidget->id,&ReticuleBias);
-//		return;
-	}
-#else
-  //	iV_DrawTransImage(IntImages,ImageID,x,y);
   if (((W_BUTTON*)psWidget)->state & WBUTS_GREY)
   {
     iV_DrawTransImage(IntImages, IMAGE_RETICULE_GREY, x, y);
     return;
   }
-#endif
 
   Down = ((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
   //	Hilight = ((W_BUTTON*)psWidget)->state & WBUTS_HILITE;
@@ -2137,10 +2045,6 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 		iV_DrawTransImage(IntImages,ImageID,x,y);
 	}
 
-	AddCursorSnap(&InterfaceSnap,
-					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-					psWidget->formID,psWidget->id,&ReticuleBias);
 	SetImagePalMode(PALMODE_NORMAL);
 #endif
 
@@ -2214,101 +2118,8 @@ void intDisplayTab(WIDGET* psWidget, UDWORD TabType, UDWORD Position, UDWORD Num
 		ImageID = (UWORD)(Tab->MinorUp);
 	}
 
-	AddCursorSnap(&InterfaceSnap,
-					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-					psWidget->formID,psWidget->id,&TabBias);
 #endif
 }
-
-//void intDisplaySystemTab(WIDGET *psWidget,UDWORD TabType, UDWORD Position,
-//				   UDWORD Number,BOOL Selected,BOOL Hilight,UDWORD x,UDWORD y,UDWORD Width,UDWORD Height)
-//{
-//	TABDEF *Tab = (TABDEF*)psWidget->pUserData;
-//#ifdef PSX
-//	UWORD ImageID;
-//#endif
-//
-////	ASSERT_TEXT(Number < 4,"intDisplaySystemTab : Too many tabs."));
-//	UNUSEDPARAMETER(Position);
-//	UNUSEDPARAMETER(Width);
-//	UNUSEDPARAMETER(Height);
-//
-//	Number = Number%4;	// Make sure number never gets bigger than 3.
-//
-//#ifdef WIN32
-//	if(TabType == TAB_MAJOR) 
-//	{
-//		iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorUp+Number),x,y);
-//
-//		if(Hilight) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MajorHilight,x,y);
-//		} 
-//		else if(Selected) 
-//		{
-//			iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorSelected+Number),x,y);
-//		}
-//	}
-//	else
-//	{
-//		//ASSERT_TEXT(FALSE,"intDisplaySystemTab : NOT CATERED FOR!!!"));
-//		iV_DrawTransImage(IntImages,(UWORD)(Tab->MinorUp),x,y);
-//
-//		if(Hilight) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MinorHilight,x,y);
-//		} 
-//		else if(Selected) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MinorSelected,x,y);
-//		}
-//	}
-//#else
-//	if(TabType == TAB_MAJOR) 
-//	{
-//		if(Hilight) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MajorHilight,x,y);
-//		} 
-//		else if(Selected) 
-//		{
-//			iV_DrawTransImage(IntImages,(UWORD)(Tab->MajorSelected+Number),x,y);
-//		}
-//
-//		ImageID = (UWORD)(Tab->MajorUp+Number);
-//		iV_DrawTransImage(IntImages,ImageID,x,y);
-//	}
-//	else
-//	{
-//		if(Hilight) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MinorHilight,x,y);
-//		} 
-//		else if(Selected) 
-//		{
-//			iV_DrawTransImage(IntImages,Tab->MinorSelected,x,y);
-//		}
-//
-//		ImageID = (UWORD)(Tab->MinorUp);
-//		iV_DrawTransImage(IntImages,ImageID,x,y);
-//	}
-//
-//	AddCursorSnap(&InterfaceSnap,
-//					x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-//					y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-//					psWidget->formID,psWidget->id,NULL);
-//#endif
-//}
-
-//static void intUpdateSliderCount(WIDGET *psWidget, struct W_CONTEXT *psContext)
-//{
-//	W_SLIDER *Slider = (W_SLIDER*)psWidget;
-//	UDWORD Quantity = Slider->pos + 1;
-//
-//	W_LABEL *Label = (W_LABEL*)widgGetFromID(psWScreen,IDSTAT_SLIDERCOUNT);
-//	Label->pUserData = (void*)Quantity;
-//}
 
 // Display one of three images depending on if the widget is currently depressed (ah!).
 //
@@ -2351,12 +2162,6 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 	} else {
 		iV_DrawTransImage(IntImages,ImageID,x,y);
 	}
-//	iV_DrawTransImage(IntImages,ImageID,x,y);
-
-	AddCursorSnap(&InterfaceSnap,
-		x+(iV_GetImageXOffset(IntImages,ImageID))+iV_GetImageWidth(IntImages,ImageID)/2,
-		y+(iV_GetImageYOffset(IntImages,ImageID))+iV_GetImageHeight(IntImages,ImageID)/2,
-		psWidget->formID,psWidget->id,NULL);
 #endif
 }
 
@@ -2426,12 +2231,6 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
 		} else {
 			iV_DrawTransImage(IntImages,imageID,x,y);
 		}
-//		iV_DrawTransImage(IntImages,imageID,x,y);
-
-		AddCursorSnap(&InterfaceSnap,
-			x+(iV_GetImageXOffset(IntImages,imageID))+iV_GetImageWidth(IntImages,imageID)/2,
-			y+(iV_GetImageYOffset(IntImages,imageID))+iV_GetImageHeight(IntImages,imageID)/2,
-			psWidget->formID,psWidget->id,NULL);
 #endif
   }
 }
@@ -2464,14 +2263,6 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   //#endif
 
   iV_DrawTransImage(IntImages, IMAGE_SLIDER_BUT, x + sx, y - 2);
-
-  //#ifdef PSX
-  //	AddCursorSnap(&InterfaceSnap,
-  //					x+iV_GetImageCenterX(IntImages,IMAGE_SLIDER_BACK),
-  //					y+iV_GetImageCenterY(IntImages,IMAGE_SLIDER_BACK),
-  //					psWidget->formID,psWidget->id,NULL);
-  //#endif
-  //DisplayQuantity = Slider->pos + 1;
 }
 #endif
 
@@ -3497,9 +3288,6 @@ void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y,
 		iV_GetOTIndex_PSX());
 #endif
 
-  //	AddCursorSnap(&InterfaceSnap,
-  //					x+Buffer->ButSurf->Surface->VRAMLocation.w,
-  //					y+Buffer->ButSurf->Surface->VRAMLocation.h,psWidget->formID,psWidget->id,NULL);
 #endif
 }
 
@@ -4192,18 +3980,8 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
-#ifdef PSX
-	AddCursorSnap(&InterfaceSnap,
-					xOffset+Form->x+Form->width/2,
-					yOffset+Form->y+Form->height/2,
-					psWidget->formID,psWidget->id,NULL);
-#endif
 
   CloseButtonRender();
-
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
 
   if (Hilight)
     iV_DrawTransImage(IntImages, IMAGE_BUT_HILITE, xOffset + Form->x, yOffset + Form->y);
@@ -4215,24 +3993,12 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
     gfxId = getDroidRankGraphic(psDroid);
     if (gfxId != UDWORD_MAX)
     {
-#ifdef PSX
-		    /* Render the rank graphic at the correct location */
-		    iV_DrawTransImage(IntImages,(UWORD)gfxId,xOffset+Form->x+46,yOffset+Form->y+36);
-#else
       /* Render the rank graphic at the correct location */
       iV_DrawTransImage(IntImages, static_cast<UWORD>(gfxId), xOffset + Form->x + 50, yOffset + Form->y + 30);
-#endif
     }
   }
 
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()+1);
-#endif
 }
-
-#ifdef PSX
-extern void DrawImageParam_PSX(IMAGEFILE *ImageFile,UWORD ID,int x,int y,PIE *Params);
-#endif
 
 /*draws blips on radar to represent Proximity Display and damaged structures*/
 void drawRadarBlips()

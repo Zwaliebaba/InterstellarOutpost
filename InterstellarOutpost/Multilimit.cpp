@@ -3,7 +3,6 @@
 #include "bitimage.h"
 #include "component.h"
 #include "console.h"
-#include "csnap.h"
 #include "frend.h"
 #include "frontend.h"
 #include "gtime.h"
@@ -30,7 +29,6 @@
 // ////////////////////////////////////////////////////////////////////////////
 // externs
 extern IMAGEFILE* FrontImages;
-extern CURSORSNAP InterfaceSnap;
 
 // ////////////////////////////////////////////////////////////////////////////
 // defines
@@ -257,8 +255,6 @@ void runLimitScreen(void)
         break;
     }
 
-  StartCursorSnap(&InterfaceSnap);
-
   DrawBegin();
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
@@ -387,7 +383,4 @@ void displayStructureBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
   // draw limit
   sprintf(str, "%d", ((W_SLIDER*)(widgGetFromID(psWScreen, psWidget->id + 1)))->pos);
   iV_DrawText(str, x + 270, y + (psWidget->height / 2) + 3);
-
-  // add snap
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + 10), static_cast<SWORD>(y + 10), psWidget->formID, psWidget->id, nullptr);
 }

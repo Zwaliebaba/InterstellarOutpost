@@ -37,7 +37,6 @@
 #include "Transporter.h"
 #include "vid.h"
 #include "WarCAM.h"
-
 #include "multiplay.h"
 #include "pieclip.h"		// ffs am
 
