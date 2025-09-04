@@ -6,7 +6,6 @@
 #include "BitImage.h"
 #include "cdspan.h"
 #include "Console.h"
-#include "CSnap.h" // cursor snapping
 #include "deliverance.h"
 #include "Design.h"
 #include "Display.h"
@@ -54,9 +53,6 @@
 #include "WidgInt.h"
 #include "WinMain.h"
 #include "Wrappers.h"
-
-#define MAX_INTERFACE_SNAPS 64
-#define MAX_RADAR_SNAPS 1
 
 #define RETXOFFSET (0) // Reticule button offset
 #define RETYOFFSET (0)
@@ -117,8 +113,6 @@ void SetReticuleButPos(UWORD ButId, W_BUTINIT *sButInit)
   sButInit->x = static_cast<SWORD>(ReticuleOffsets[ButId].x + RETXOFFSET);
   sButInit->y = static_cast<SWORD>(ReticuleOffsets[ButId].y + RETYOFFSET);
 }
-
-CURSORSNAP InterfaceSnap;
 
 static BOOL ClosingObject = FALSE;
 static BOOL ClosingStats = FALSE;
@@ -597,8 +591,6 @@ BOOL intInitialise(void)
 {
   UDWORD comp, inc;
 
-  AllocateSnapBuffer(&InterfaceSnap, MAX_INTERFACE_SNAPS);
-
   intInitialiseReticule();
 
   widgSetTipColour(psWScreen, 0, 164, 0);
@@ -797,8 +789,6 @@ void intShutDown(void)
   ed2dShutDown();
 #endif
 
-  ReleaseSnapBuffer(&InterfaceSnap);
-
   FREE(apsStructStatsList);
   FREE(ppResearchList);
   FREE(pList);
@@ -827,10 +817,6 @@ static BOOL IntRefreshPending = FALSE;
 // Set widget refresh pending flag.
 //
 void intRefreshScreen(void) { IntRefreshPending = TRUE; }
-
-void intSetCurrentCursorPosition(CURSORSNAP *Snap, UDWORD id)
-{
-}
 
 BOOL intIsRefreshing(void) { return Refreshing; }
 
@@ -1243,8 +1229,6 @@ INT_RETVAL intRunWidgets(void)
         }
       }
   }
-  else if (InGameOpUp)
-    intRunInGameOptions();
 
   if (MissionResUp)
   {
@@ -3263,22 +3247,10 @@ void intDisplayWidgets(void)
     }
   }
 
-  // draw the proximity blips onto the world - done as buttons on the interface now
-  // drawProximityBlips();
-
-  StartCursorSnap(&InterfaceSnap);
-
-  // 19 #ifdef PSX
-  // 19 	if(KeyboardIsActive()) {
-  // 19 		widgDisplayScreen(psKeyScreen);
-  // 19 	}
-  // 19 #endif
   widgDisplayScreen(psWScreen);
 
-#ifdef WIN32
   if (bLoadSaveUp)
     displayLoadSave();
-#endif
 }
 
 /* Tell the interface when an object is created - it may have to be added to a screen */
@@ -4885,14 +4857,11 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
       objStatID = statID;
       intAddObjectStats(psSelected, statID);
       intMode = INT_STAT;
-      if (!bForceStats)
-        intSetCurrentCursorPosition(&InterfaceSnap, statID);
     }
     else
     {
       widgSetButtonState(psWScreen, statID, WBUT_CLICKLOCK);
       intMode = INT_OBJECT;
-      intSetCurrentCursorPosition(&InterfaceSnap, statID);
     }
   }
   else if (psSelected)
@@ -4910,12 +4879,10 @@ static BOOL _intAddObjectWindow(BASE_OBJECT *psObjects, BASE_OBJECT *psSelected,
     widgSetButtonState(psWScreen, statID, WBUT_CLICKLOCK);
 #endif
     intMode = INT_CMDORDER;
-    intSetCurrentCursorPosition(&InterfaceSnap, statID);
   }
   else
   {
     intMode = INT_OBJECT;
-    intSetCurrentCursorPosition(&InterfaceSnap, statID);
   }
 
 #ifdef PSX
@@ -4988,10 +4955,6 @@ void intRemoveObject(void)
     ClosingObject = TRUE;
   }
 
-#ifdef PSX
-  RemoveCursorSnap(&InterfaceSnap, IDOBJ_FORM);
-#endif
-
   ClearObjectBuffers();
   ClearTopicBuffers();
 
@@ -5012,20 +4975,10 @@ static void intRemoveObjectNoAnim(void)
   widgDelete(psWScreen, IDOBJ_CLOSE);
   widgDelete(psWScreen, IDOBJ_FORM);
 
-#ifdef PSX
-  RemoveCursorSnap(&InterfaceSnap, IDOBJ_FORM);
-#endif
-
   ClearObjectBuffers();
   ClearTopicBuffers();
 
   intHidePowerBar();
-
-  /*	if (bInTutorial)
-    {
-      DBPRINTF(("Go with object close callback!(noanim)\n"));
-       eventFireCallbackTrigger(CALL_OBJECTCLOSE);
-    }*/
 }
 
 /* Remove the stats widgets from the widget screen */
@@ -5864,26 +5817,12 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
     sBFormInit.pUserData = static_cast<void *>(&StatBuffers[BufferID]);
     sBFormInit.pDisplay = intDisplayStatsButton;
 
-#ifdef PSX
-    WidgSetOTIndex(OT2D_FARFORE);
-#endif
     if (!widgAddForm(psWScreen, &sBFormInit))
       return FALSE;
     widgSetColour(psWScreen, sBFormInit.id, WCOL_BKGRND, 0, 0, 0);
-#ifdef PSX
-    if ((psSelected == NULL) && (sBFormInit.majorID == 0) && (sBFormInit.minorID == 0))
-    {
-      intSetCurrentCursorPosition(&InterfaceSnap, sBFormInit.id);
-    }
 
-    WidgSetOTIndex(OT2D_FARFARFORE);
-#endif
-    // Stat = ppsStatsList[i];
     if (Stat->ref >= REF_STRUCTURE_START && Stat->ref < REF_STRUCTURE_START + REF_RANGE)
     { // It's a structure.
-
-      // sBarInit.pTip = strresGetString(psStringRes, STR_INT_BLDSPEED);
-      // sBarInit.size = (UWORD)(((STRUCTURE_STATS*)Stat)->buildPoints / BUILDPOINTS_STRUCTDIV);
       sBarInit.size = static_cast<UWORD>(((STRUCTURE_STATS *)Stat)->powerToBuild / POWERPOINTS_DROIDDIV);
       if (sBarInit.size > 100)
         sBarInit.size = 100;
@@ -6007,13 +5946,7 @@ static BOOL _intAddStats(BASE_STATS **ppsStatsList, UDWORD numStats, BASE_STATS 
   {
     widgSetTabs(psWScreen, IDSTAT_TABFORM, static_cast<UWORD>(statForm), 0);
     widgSetButtonState(psWScreen, statID, WBUT_CLICKLOCK);
-    intSetCurrentCursorPosition(&InterfaceSnap, statID);
   }
-
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FORE);
-//	DBPRINTF(("Added stats form\n");
-#endif
 
   StatsUp = TRUE;
 
@@ -7735,398 +7668,6 @@ DROID *intGotoNextDroidType(DROID *CurrDroid, UDWORD droidType, BOOL AllowGroup)
 
   return nullptr;
 }
-
-#if (0)
-void GotoNextObject(void)
-{
-  BASE_OBJECT *psObj;
-  //	iPoint World,Screen;
-
-  if (ObjectSnap == NULL)
-  {
-    // ObjectSnap = apsStructLists[selectedPlayer];
-    ObjectSnap = (BASE_OBJECT *)interfaceStructList();
-    SnapType = SNAP_TO_STRUCTURES;
-
-    if (ObjectSnap == NULL)
-    {
-      ObjectSnap = (BASE_OBJECT *)apsDroidLists[selectedPlayer];
-      SnapType = SNAP_TO_DROIDS;
-    }
-  }
-  else
-  {
-    ObjectSnap = ObjectSnap->psNext;
-  }
-
-  psObj = ObjectSnap;
-
-  if (ObjectSnap == NULL)
-  {
-    if (SnapType == SNAP_TO_STRUCTURES)
-    {
-      ObjectSnap = (BASE_OBJECT *)apsDroidLists[selectedPlayer];
-      SnapType = SNAP_TO_DROIDS;
-
-      if (ObjectSnap == NULL)
-      {
-        // ObjectSnap = apsStructLists[selectedPlayer];
-        ObjectSnap = (BASE_OBJECT *)interfaceStructList();
-        SnapType = SNAP_TO_STRUCTURES;
-      }
-    }
-    else
-    {
-      // ObjectSnap = apsStructLists[selectedPlayer];
-      ObjectSnap = (BASE_OBJECT *)interfaceStructList();
-      SnapType = SNAP_TO_STRUCTURES;
-
-      if (ObjectSnap == NULL)
-      {
-        ObjectSnap = (BASE_OBJECT *)apsDroidLists[selectedPlayer];
-        SnapType = SNAP_TO_DROIDS;
-      }
-    }
-  }
-
-  psObj = ObjectSnap;
-  if (ObjectSnap)
-  {
-    //		DBPRINTF(("Next Object, ");
-    intSetMapPos(psObj->x, psObj->y);
-
-    //		World.x = psObj->x;
-    //		World.y = psObj->y;
-    //		WorldPointToScreen(&World,&Screen);
-    //		DBPRINTF(("%d,%d : ",Screen.x,Screen.y);
-    //		SetMousePos(0,Screen.x,Screen.y);
-
-    if (psObj->type == OBJ_STRUCTURE)
-    { // If it's a structure...
-      clearSelection();
-      ((STRUCTURE *)psObj)->selected = TRUE;
-      // DBPRINTF(("Structure: %s\n",((STRUCTURE*)psObj)->pStructureType->pName);
-      //			DBPRINTF(("Structure: %s\n",getName(((STRUCTURE*)psObj)->pStructureType->pName));
-    }
-
-    if (psObj->type == OBJ_DROID)
-    { // If it's a droid...
-      clearSelection();
-      //			((DROID*)psObj)->selected = TRUE;
-      SelectDroid((DROID *)psObj);
-      //			DBPRINTF(("Droid\n");
-    }
-  }
-}
-#endif
-
-#if (0)
-void GotoPrevObject(void)
-{
-  BASE_OBJECT *psObj;
-  BASE_OBJECT *psDroidListEnd = NULL;
-  BASE_OBJECT *psStructListEnd = NULL;
-  iPoint World, Screen;
-
-  if (apsDroidLists[selectedPlayer])
-  {
-    apsDroidLists[selectedPlayer]->psPrev = NULL;
-    for (psObj = apsDroidLists[selectedPlayer]; psObj; psObj = psObj->psNext)
-    {
-      if (psObj->psNext)
-      {
-        psObj->psNext->psPrev = psObj;
-      }
-      psDroidListEnd = psObj;
-    }
-  }
-
-  // if(apsStructLists[selectedPlayer]) {
-  if (interfaceStructList())
-  {
-    // apsStructLists[selectedPlayer]->psPrev = NULL;
-    interfaceStructList()->psPrev = NULL;
-    // for(psObj = apsStructLists[selectedPlayer]; psObj; psObj = psObj->psNext) {
-    for (psObj = interfaceStructList(); psObj; psObj = psObj->psNext)
-    {
-      if (psObj->psNext)
-      {
-        psObj->psNext->psPrev = psObj;
-      }
-      psStructListEnd = psObj;
-    }
-  }
-
-  if (ObjectSnap == NULL)
-  {
-    ObjectSnap = psStructListEnd;
-    SnapType = SNAP_TO_STRUCTURES;
-
-    if (ObjectSnap == NULL)
-    {
-      ObjectSnap = psDroidListEnd;
-      SnapType = SNAP_TO_DROIDS;
-    }
-  }
-  else
-  {
-    ObjectSnap = ObjectSnap->psPrev;
-  }
-
-  psObj = ObjectSnap;
-
-  if (ObjectSnap == NULL)
-  {
-    if (SnapType == SNAP_TO_STRUCTURES)
-    {
-      ObjectSnap = psDroidListEnd;
-      SnapType = SNAP_TO_DROIDS;
-
-      if (ObjectSnap == NULL)
-      {
-        ObjectSnap = psStructListEnd;
-        SnapType = SNAP_TO_STRUCTURES;
-      }
-    }
-    else
-    {
-      ObjectSnap = psStructListEnd;
-      SnapType = SNAP_TO_STRUCTURES;
-
-      if (ObjectSnap == NULL)
-      {
-        ObjectSnap = psDroidListEnd;
-        SnapType = SNAP_TO_DROIDS;
-      }
-    }
-  }
-
-  psObj = ObjectSnap;
-  if (ObjectSnap)
-  {
-    //		DBPRINTF(("Prev Object, ");
-    intSetMapPos(psObj->x, psObj->y);
-
-    //		World.x = psObj->x;
-    //		World.y = psObj->y;
-    //		WorldPointToScreen(&World,&Screen);
-    //		DBPRINTF(("%d,%d : ",Screen.x,Screen.y);
-    //		SetMousePos(0,Screen.x,Screen.y);
-
-    if (psObj->type == OBJ_STRUCTURE)
-    { // If it's a structure...
-      clearSelection();
-      ((STRUCTURE *)psObj)->selected = TRUE;
-      // DBPRINTF(("Structure: %s\n",((STRUCTURE*)psObj)->pStructureType->pName);
-      //			DBPRINTF(("Structure: %s\n",getName(((STRUCTURE*)psObj)->pStructureType->pName));
-    }
-
-    if (psObj->type == OBJ_DROID)
-    { // If it's a droid...
-      clearSelection();
-      //			((DROID*)psObj)->selected = TRUE;
-      SelectDroid((DROID *)psObj);
-      //			DBPRINTF(("Droid\n");
-    }
-  }
-}
-#endif
-
-#ifdef PSX
-
-// void SetMouseFormPosition(W_FORMINIT *sFormInit)
-//{
-//// Position the mouse in the center of this form.
-//	RetMousePosX = sFormInit->x+(sFormInit->width/2);
-//	RetMousePosY = sFormInit->y+(sFormInit->height/2);
-//	SetMousePos(0,RetMousePosX,RetMousePosY);
-//}
-
-void processFrontendSnap(BOOL bNotUsed)
-{
-  UNUSEDPARAMETER(bNotUsed);
-
-  if (GetControllerType(0) != CON_MOUSE)
-  {
-    MouseMovement(FALSE);
-
-    if (VPadPressed(VPAD_MOUSERIGHT))
-    {
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_RIGHT, 0, 0);
-    }
-    else if (VPadPressed(VPAD_MOUSELEFT))
-    {
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_LEFT, 0, 0);
-    }
-    else if (VPadPressed(VPAD_MOUSEUP))
-    {
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_UP, 0, 0);
-    }
-    else if (VPadPressed(VPAD_MOUSEDOWN))
-    {
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_DOWN, 0, 0);
-    }
-
-    GotoSnap(&InterfaceSnap);
-  }
-}
-
-void StartInterfaceSnap(void)
-{
-#ifdef PSX
-  if (GetControllerType(0) != CON_MOUSE)
-  {
-    if (!SnapEnabled)
-    {
-      MouseMovement(FALSE);
-      if (!driveModeActive())
-      {
-        EnableMouseDraw(FALSE);
-      }
-      GetMousePos(0, &RetMousePosX, &RetMousePosY);
-      GotoSnap(&InterfaceSnap);
-      SnapEnabled = TRUE;
-      sliderEnableDrag(FALSE); // Dissable slider dragging in widget library.
-    }
-  }
-#else
-  if (!SnapEnabled)
-  {
-    MouseMovement(FALSE);
-    GetMousePos(0, &RetMousePosX, &RetMousePosY);
-    GotoSnap(&InterfaceSnap);
-    SnapEnabled = TRUE;
-    sliderEnableDrag(FALSE); // Dissable slider dragging in widget library.
-  }
-#endif
-}
-
-void CancelInterfaceSnap(void)
-{
-  if (SnapEnabled)
-  {
-    SetMousePos(0, RetMousePosX, RetMousePosY);
-// 29		MouseMovement(TRUE);
-#ifdef PSX
-    if (!driveModeActive())
-    {
-      EnableMouseDraw(TRUE);
-      MouseMovement(TRUE);
-    }
-    printf("CancelInterfaceSnap\n");
-#endif
-    SnapEnabled = FALSE;
-    sliderEnableDrag(TRUE); // Dissable slider dragging in widget library.
-  }
-}
-
-BOOL InterfaceSnapEnabled(void)
-{
-  return SnapEnabled;
-}
-
-void ProcessCursorSnap(void)
-{
-  if (GetControllerType(0) != CON_MOUSE)
-  {
-    static SWORD NewSnapValid = 0;
-    static UWORD NewSnapX, NewSnapY;
-
-    // PD	if(driveModeActive()) {
-    // PD//		driveProcessCursorSnap();
-    // PD	} else if(VPadPressed(VPAD_RETICULE)) {
-    // PD		StartInterfaceSnap();
-    // PD	} else if(VPadPressed(VPAD_RADAR)) {
-    // PD		CancelInterfaceSnap();
-    // PD		SetMouseRange(0,RADTLX,RADTLY,RADTLX+RADWIDTH,RADTLY+RADHEIGHT);
-    // PD		SetMousePos(0,RADTLX+RADWIDTH/2,RADTLY+RADHEIGHT/2);
-    // PD	} else if(VPadPressed(VPAD_ORDER)) {
-    // PD		StartInterfaceSnap();
-    // PD		if(!OrderUp) {
-    // PD			intResetScreen(FALSE);
-    // PD		}
-    // PD		if(!intAddOrder(NULL)) {
-    // PD			CancelInterfaceSnap();
-    // PD		} else {
-    // PD			NewSnapX = GetOrderCenterX();
-    // PD			NewSnapY = GetOrderCenterY();
-    // PD			NewSnapValid = 2;
-    // PD			intMode = INT_ORDER;
-    // PD		}
-    // PD	} //else if(VPadPressed(VPAD_TARGET)) {
-    //		AquireNextTarget(
-    //		BASE_OBJECT *psObj;
-    // BOOL aiNearestTarget(DROID *psDroid, BASE_OBJECT **ppsObj)
-    // BOOL aiChooseTarget(BASE_OBJECT *psObj,
-    //					BASE_OBJECT **ppsTarget)
-    //		orderSelectedObj(selectedPlayer,psClickedOn);	// Tell the droid to attack it.
-    //	}
-
-#ifdef PSX
-    // Haaaaaaaaaacccccccccccccccccccccckkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk! Oh Yes!
-    if ((ReticuleUp == TRUE) && (SnapEnabled == FALSE))
-    {
-      DBPRINTF(("Uh oh, reticule up but no cursor snap so fix it.\n"));
-      // Uh oh, reticule up but no cursor snap so fix it.
-      SnapEnabled = TRUE;
-    }
-#endif
-
-    if (SnapEnabled)
-    {
-      MouseMovement(FALSE);
-      if (SnapEnabled && (NewSnapValid > 0))
-      {
-        SetMousePos(0, NewSnapX, NewSnapY);
-        GotoDirectionalSnap(&InterfaceSnap, SNAP_NEAREST, NewSnapX, NewSnapY);
-        NewSnapValid--;
-      }
-      else
-      {
-        if (VPadPressed(VPAD_MOUSERIGHT))
-        {
-#ifdef PSX
-          audio_PlayTrack(ID_SOUND_SELECT);
-#endif
-          GotoDirectionalSnap(&InterfaceSnap, SNAP_RIGHT, 0, 0);
-        }
-        else if (VPadPressed(VPAD_MOUSELEFT))
-        {
-#ifdef PSX
-          audio_PlayTrack(ID_SOUND_SELECT);
-#endif
-          GotoDirectionalSnap(&InterfaceSnap, SNAP_LEFT, 0, 0);
-        }
-        else if (VPadPressed(VPAD_MOUSEUP))
-        {
-#ifdef PSX
-          audio_PlayTrack(ID_SOUND_SELECT);
-#endif
-          GotoDirectionalSnap(&InterfaceSnap, SNAP_UP, 0, 0);
-        }
-        else if (VPadPressed(VPAD_MOUSEDOWN))
-        {
-#ifdef PSX
-          audio_PlayTrack(ID_SOUND_SELECT);
-#endif
-          GotoDirectionalSnap(&InterfaceSnap, SNAP_DOWN, 0, 0);
-        }
-        else
-        {
-          GotoDirectionalSnap(&InterfaceSnap, SNAP_NEAREST, mouseX(), mouseY());
-        }
-      }
-
-      GotoSnap(&InterfaceSnap);
-    }
-    else
-    {
-      // 29		MouseMovement(TRUE);
-    }
-  }
-}
-
-#endif
 
 /*order the objects in the bottom bar according to their type*/
 void orderObjectInterface(void)

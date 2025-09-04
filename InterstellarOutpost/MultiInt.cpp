@@ -6,7 +6,6 @@
 #include "Component.h"
 #include "config.h"
 #include "Console.h"
-#include "csnap.h"
 #include "Data.h"
 #include "Design.h"
 #include "Display3D.h"
@@ -46,7 +45,6 @@ DEFINE_GUID(SpguidMplayer, 0xd8d29744, 0x208a, 0x11d0, 0xbc, 0x9d, 0x0, 0xa0, 0x
 
 // vars 
 extern IMAGEFILE* FrontImages;
-extern CURSORSNAP InterfaceSnap;
 
 extern void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
@@ -772,7 +770,6 @@ void runConnectionScreen(void)
       DBPRINTF(("Protocol Init Failed."));
   }
 
-  StartCursorSnap(&InterfaceSnap);
   DrawBegin();
 
   widgDisplayScreen(psWScreen);							// show the widgets currently running
@@ -884,7 +881,7 @@ void runGameFind(void)
     }
   }
 
-FAIL: StartCursorSnap(&InterfaceSnap);
+FAIL: 
 
   DrawBegin();
   widgDisplayScreen(psWScreen);								// show the widgets currently running
@@ -2378,8 +2375,6 @@ void runMultiOptions(void)
     processMultiopWidgets(id);
   }
 
-  StartCursorSnap(&InterfaceSnap);
-
   DrawBegin();
   widgDisplayScreen(psWScreen);									// show the widgets currently running
 
@@ -2777,8 +2772,6 @@ void runForceSelect(void)
     }
   }
 
-  StartCursorSnap(&InterfaceSnap);
-
   DrawBegin();
   widgDisplayScreen(psWScreen);							// show the widgets currently running	
   if (bLoadSaveUp)
@@ -3039,9 +3032,6 @@ void displayChatEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
   UDWORD y = yOffset + psWidget->y - 4;			// 4 is the magic number.
   UNUSEDPARAMETER(pColours);
   iV_Line(x, y, x + psWidget->width, y, iV_PaletteNearestColour(100, 100, 160));
-
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + (psWidget->width / 2)), static_cast<SWORD>(y + (psWidget->height / 2)), psWidget->formID,
-                psWidget->id, nullptr);
 }
 
 void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -3110,9 +3100,6 @@ void displayRemoteGame(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
     sprintf(tmp, "%d/%d", NetPlay.games[i].desc.dwCurrentPlayers, NetPlay.games[i].desc.dwMaxPlayers);
     iV_DrawText(tmp, x + 17, y + 33);
   }
-
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + (psWidget->width / 2)), static_cast<SWORD>(y + (psWidget->height / 2)), psWidget->formID,
-                psWidget->id, nullptr);
 }
 
 static UDWORD bestPlayer(UDWORD player)
@@ -3301,8 +3288,6 @@ void displayPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pCo
     if (game.type == SKIRMISH && game.skDiff[i])
       iV_DrawTransImage(FrontImages, IMAGE_PLAYER_PC, x + 2, y + 9);
   }
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + (psWidget->width / 2)), static_cast<SWORD>(y + (psWidget->height / 2)), psWidget->formID,
-                psWidget->id, nullptr);
 }
 
 // Display blue box
@@ -3337,9 +3322,6 @@ void displayMultiEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWOR
     pie_UniTransBoxFill(x, y, x + psWidget->width + psWidget->height, y + psWidget->height, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
     pie_SetSwirlyBoxes(TRUE);
   }
-
-  AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + (psWidget->width / 2)), static_cast<SWORD>(y + (psWidget->height / 2)), psWidget->formID,
-                psWidget->id, nullptr);
 }
 
 // Display one of two images depending on if the widget is hilighted by the mouse.
@@ -3431,14 +3413,6 @@ void displayMultiBut(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* p
     else
       iV_TransBoxFill(x, y, x + psWidget->width, y + psWidget->height);
   }
-
-  if (!Grey)					// add a snap.
-    AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(x + (psWidget->width / 2)), static_cast<SWORD>(y + (psWidget->height / 2)), psWidget->formID,
-                  psWidget->id, nullptr);
-
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
 }
 
 /////////////////////////////////////////////////////////////////////////////////////////

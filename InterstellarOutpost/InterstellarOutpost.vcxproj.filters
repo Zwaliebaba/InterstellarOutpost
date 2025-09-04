@@ -7009,7 +7009,6 @@
     <ClCompile Include="Component.cpp" />
     <ClCompile Include="Config.cpp" />
     <ClCompile Include="Console.cpp" />
-    <ClCompile Include="Csnap.cpp" />
     <ClCompile Include="Data.cpp" />
     <ClCompile Include="Design.cpp" />
     <ClCompile Include="Difficulty.cpp" />
@@ -7132,7 +7131,6 @@
     <ClInclude Include="Component.h" />
     <ClInclude Include="Config.h" />
     <ClInclude Include="Console.h" />
-    <ClInclude Include="Csnap.h" />
     <ClInclude Include="Data.h" />
     <ClInclude Include="Deliverance.h" />
     <ClInclude Include="Design.h" />

@@ -2,7 +2,6 @@
 #include "FrontEnd.h"
 #include "BitImage.h"
 #include "Button.h"
-#include "CSnap.h"
 #include "Frend.h"
 #include "InGameOp.h"
 #include "Init.h"
@@ -37,30 +36,11 @@
 #include "winMain.h"
 #include "wrappers.h"
 
-#ifdef PSX
-#include "initpsx.h"
-#include "Primatives.h"
-#include "ctrlpsx.h"
-#include "VPad.h"
-#include "Frend16.h"
-#include "IntLoadSave.h"
-#include "locale.h"
-#include "assert.h"
-
-#define IMAGE_RETURN	IMAGE_7
-#define IMAGE_RETURN_HI	IMAGE_8
-extern void processFrontendSnap(BOOL bHideCursor);extern void intUpdateOptionSlider(WIDGET* psWidget, struct W_CONTEXT* psContext);
-extern BOOL DirectControl;extern BOOL EnableVibration;extern BOOL QACheatMode;extern BOOL bShakingPermitted;
-#endif
-
 #define VERSION_STRING	"VER 1.10"
 
 extern void intUpdateOptionText(WIDGET* psWidget, struct W_CONTEXT* psContext);
 static void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 static void startSinglePlayerMenu(void);
-
-extern CURSORSNAP InterfaceSnap;
-extern void ProcessCursorSnap(void);
 
 int StartWithGame = 1;	// New game starts in Cam 1.
 
@@ -145,67 +125,6 @@ BOOL CancelPressed(void)
 
   return FALSE;
 }
-
-// ////////////////////////////////////////////////////////////////////////////
-// for cursorsnap stuff on pc
-#ifdef WIN32
-void processFrontendSnap(BOOL bHideCursor)
-{
-  static POINT point, opoint;
-
-  GetCursorPos(&point);
-
-  if (point.x != opoint.x || point.y != opoint.y)
-    bUsingKeyboard = FALSE;
-
-  if (!bUsingSlider)
-  {
-    if (keyPressed(KEY_RIGHTARROW))
-    {
-      bUsingKeyboard = TRUE;
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_RIGHT, 0, 0);
-    }
-    else if (keyPressed(KEY_LEFTARROW))
-    {
-      bUsingKeyboard = TRUE;
-      GotoDirectionalSnap(&InterfaceSnap, SNAP_LEFT, 0, 0);
-    }
-  }
-  if (keyPressed(KEY_UPARROW))
-  {
-    bUsingKeyboard = TRUE;
-    bUsingSlider = FALSE;
-    GotoDirectionalSnap(&InterfaceSnap, SNAP_UP, 0, 0);
-  }
-  else if (keyPressed(KEY_DOWNARROW))
-  {
-    bUsingKeyboard = TRUE;
-    bUsingSlider = FALSE;
-    GotoDirectionalSnap(&InterfaceSnap, SNAP_DOWN, 0, 0);
-  }
-
-  if (!keyDown(KEY_LALT) && !keyDown(KEY_RALT)/* Check for toggling display mode */
-    && (psWScreen->psFocus == nullptr))
-  {
-    if (keyPressed(KEY_RETURN))
-    {
-      bUsingKeyboard = TRUE;
-      SendMessage(frameGetWinHandle(),WM_LBUTTONDOWN,MK_LBUTTON,MAKELONG(mouseX(), mouseY()));
-    }
-
-    if (keyReleased(KEY_RETURN))
-    {
-      bUsingKeyboard = TRUE;
-      SendMessage(frameGetWinHandle(),WM_LBUTTONUP,MK_LBUTTON,MAKELONG(mouseX(), mouseY()));
-    }
-  }
-
-  if (!bHideCursor)
-    bUsingKeyboard = FALSE;
-
-  GetCursorPos(&opoint);
-}
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // Change Mode
@@ -355,18 +274,11 @@ BOOL startTitleMenu(void)
 #endif
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEMAIN));
 
-#ifdef WIN32
-  SetMousePos(0, 320,FRONTEND_BOTFORMY + FRONTEND_POS2Y);
-  SnapToID(&InterfaceSnap, 4);
-#endif
-
   return TRUE;
 }
 
 BOOL runTitleMenu(void)
 {
-  processFrontendSnap(TRUE);
-
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
   if (!cdspan_ProcessCDChange(id))
@@ -397,7 +309,6 @@ BOOL runTitleMenu(void)
   }
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
@@ -415,14 +326,11 @@ BOOL startTutorialMenu(void)
   addSideText(FRONTEND_SIDETEXT,FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDETUT));
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
 
-  SetCurrentSnapID(&InterfaceSnap,FRONTEND_FASTPLAY);
-
   return TRUE;
 }
 
 BOOL runTutorialMenu(void)
 {
-  processFrontendSnap(TRUE);
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
@@ -449,7 +357,6 @@ BOOL runTutorialMenu(void)
     changeTitleMode(TITLE);
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
   return TRUE;
@@ -467,7 +374,6 @@ void startSinglePlayerMenu(void)
   addTextButton(FRONTEND_LOADGAME, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_LOAD),FALSE,FALSE);
   addTextButton(FRONTEND_NEWGAME, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_NEW),FALSE,FALSE);
   addSideText(FRONTEND_SIDETEXT,FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDESINGLE1));
-  SetCurrentSnapID(&InterfaceSnap,FRONTEND_LOADGAME);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
 }
 
@@ -503,40 +409,30 @@ void frontEndNewGame(void)
 
 void loadOK(void)
 {
-#ifdef WIN32
   if (strlen(sRequestResult))
   {
     strcpy(saveGameName, sRequestResult);
     changeTitleMode(LOADSAVEGAME);
   }
-  SetCurrentSnapID(&InterfaceSnap,FRONTEND_LOADGAME);
-#endif
 }
 
 BOOL runSinglePlayerMenu(void)
 {
   UDWORD id;
 
-  processFrontendSnap(TRUE);
-
-#ifdef WIN32
   if (bLoadSaveUp)
   {
     if (runLoadSave(FALSE))// check for file name.
     {
       loadOK();
-      SetCurrentSnapID(&InterfaceSnap,FRONTEND_LOADGAME);
     }
   }
   else
-#endif
   {
     id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
-#ifdef WIN32
     /* GJ to TC - this call processes the CD change widget box */
     if (!cdspan_ProcessCDChange(id))
-#endif
     {
       switch (id)
       {
@@ -585,119 +481,19 @@ BOOL runSinglePlayerMenu(void)
   }
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
-#ifdef WIN32
   if (!bLoadSaveUp)										// if save/load screen is up
     widgDisplayScreen(psWScreen);						// show the widgets currently running
+
   if (bLoadSaveUp)										// if save/load screen is up
     displayLoadSave();
-#endif
-
-#ifdef PSX	// reversed on the psx
-  widgDisplayScreen(psWScreen);						// show the widgets currently running
-#endif
 
   DrawEnd();
   return TRUE;
 }
-
-// ////////////////////////////////////////////////////////////////////////////
-// Demo menus, remove for release.
-/*
-BOOL startDemoMenu(void)
-{
-  addBackdrop();
-  addTopForm();
-  addBottomForm();
-  
-  addSideText	 (FRONTEND_SIDETEXT ,	FRONTEND_SIDEX,FRONTEND_SIDEY,"DEMO");
-
-#ifdef PSX
-#if(0)		// none of these demos work anymore !
-  addTextButton(FRONTEND_DEMO1,	FRONTEND_POS2X,FRONTEND_POS2Y, "Rocky Mountains",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO2,   FRONTEND_POS3X,FRONTEND_POS3Y, "New Paradigm HQ",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO3,	FRONTEND_POS4X,FRONTEND_POS4Y, "City Dam",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO4,	FRONTEND_POS5X,FRONTEND_POS5Y, "City Crater",FALSE,FALSE);
-#endif
-#endif
-
-#ifdef WIN32
-  addTextButton(FRONTEND_DEMO1,	FRONTEND_POS2X,FRONTEND_POS2Y, "Rocky Mountains",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO2,   FRONTEND_POS3X,FRONTEND_POS3Y, "New Paradigm HQ",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO3,	FRONTEND_POS4X,FRONTEND_POS4Y, "City Dam",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO4,	FRONTEND_POS5X,FRONTEND_POS5Y, "City Crater",FALSE,FALSE);
-  addTextButton(FRONTEND_DEMO5,	FRONTEND_POS6X,FRONTEND_POS6Y, "Empty",FALSE,FALSE);
-#endif
-
-
-#ifdef WIN32
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT,10,10,30,29, STR_FE_RETURN,IMAGE_RETURN,IMAGE_RETURN_HI,TRUE);
-#else
-  addTextButton(FRONTEND_QUIT,FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_RETURN),TRUE,FALSE);
-#endif
-  return TRUE;
-}
-
-BOOL runDemoMenu(void)
-{
-  UDWORD id;
-
-  processFrontendSnap(FALSE);
-
-  id = widgRunScreen(psWScreen);						// Run the current set of widgets 
-  switch(id)
-  {
-//#ifdef PSX
-//	case FRONTEND_DEMO1:
-//		strcpy(pLevelName,"FASTPLAY");
-//		changeTitleMode(STARTGAME);
-//		break;
-//#else
-  case FRONTEND_DEMO1:
-    strcpy(pLevelName,"DEMO1");
-    changeTitleMode(STARTGAME);
-    break;
-  case FRONTEND_DEMO2:
-    strcpy(pLevelName,"DEMO2");
-    changeTitleMode(STARTGAME);
-    break;
-  case FRONTEND_DEMO3:
-    strcpy(pLevelName,"DEMO3");
-    changeTitleMode(STARTGAME);
-    break;
-  case FRONTEND_DEMO4:
-    strcpy(pLevelName,"DEMO4");
-    changeTitleMode(STARTGAME);
-    break;
-  case FRONTEND_DEMO5:
-    strcpy(pLevelName,"DEMO5");
-    changeTitleMode(STARTGAME);
-    break;
-//#endif
-  case FRONTEND_QUIT:
-    changeTitleMode(TITLE);
-    break;
-  default:
-    break;
-  }
-
-  // If close button pressed then return from this menu.
-  if(CancelPressed()) {
-    changeTitleMode(TITLE);
-  }
-
-  DrawBegin();	
-  StartCursorSnap(&InterfaceSnap);
-  widgDisplayScreen(psWScreen);						// show the widgets currently running
-  DrawEnd();
-  return TRUE;
-}
-*/
 
 // ////////////////////////////////////////////////////////////////////////////
 // Multi Player Menu
 
-#ifdef WIN32
 BOOL startMultiPlayerMenu(void)
 {
   addBackdrop();
@@ -718,15 +514,11 @@ BOOL startMultiPlayerMenu(void)
 #endif
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
 
-  SetMousePos(0, 320,FRONTEND_BOTFORMY + FRONTEND_POS3Y);
-  SnapToID(&InterfaceSnap, 3);
   return TRUE;
 }
 
 BOOL runMultiPlayerMenu(void)
 {
-  processFrontendSnap(TRUE);
-
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
@@ -772,46 +564,11 @@ BOOL runMultiPlayerMenu(void)
   }
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);					// show the widgets currently running
   DrawEnd();
 
   return TRUE;
 }
-#endif
-
-#ifdef PSX
-
-static UDWORD OldFXVolume;static UDWORD OldCDVolume;static UDWORD OldCursorSpeed;static BOOL OldShakingPermitted;static BOOL
-OldEnableVibration;static BOOL OldSubtitles;static SWORD OldScreenX, OldScreenY;
-
-// Store current game options.
-//
-void StoreGameOptions(void)
-{
-  OldFXVolume = sound_GetGlobalVolume();
-  OldCDVolume = cdAudio_GetVolume();
-  OldCursorSpeed = getCursorSpeedModifier();
-  OldShakingPermitted = bShakingPermitted;
-  OldSubtitles = bSubtitles;
-  OldEnableVibration = EnableVibration;
-  GetDisplayPos(&OldScreenX, &OldScreenY);
-}
-
-// Restore current game options.
-//
-void RestoreGameOptions(void)
-{
-  sound_SetGlobalVolume(OldFXVolume);
-  cdAudio_SetVolume(OldCDVolume);
-  setCursorSpeedModifier(OldCursorSpeed);
-  bShakingPermitted = OldShakingPermitted;
-  bSubtitles = OldSubtitles;
-  EnableVibration = OldEnableVibration;
-  SetDisplayPos(OldScreenX, OldScreenY);
-}
-
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // Options Menu
@@ -820,47 +577,26 @@ BOOL startOptionsMenu(void)
   addBackdrop();
   addTopForm();
   addBottomForm();
-#ifdef WIN32
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEOPTIONS));
   addTextButton(FRONTEND_GAMEOPTIONS2,FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_GRAPHICS),FALSE,FALSE);
   addTextButton(FRONTEND_GAMEOPTIONS, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_GAME),FALSE,FALSE);
   addTextButton(FRONTEND_KEYMAP, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_KM_KEYMAP),FALSE,FALSE);
   addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
 
-  SetMousePos(0, 320,FRONTEND_BOTFORMY + FRONTEND_POS3Y);
-  SnapToID(&InterfaceSnap, 3);
-#else
-  addTextButton(FRONTEND_SOUNDOPTIONS, FRONTEND_POS3X, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SOUNDOPT), FALSE, FALSE);
-  addTextButton(FRONTEND_CONTROLOPTIONS, FRONTEND_POS3X, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_CONTROLOPT), FALSE,
-                FALSE); addTextButton(FRONTEND_DISPLAYOPTIONS, FRONTEND_POS3X, FRONTEND_POS4Y,
-                                      strresGetString(psStringRes, STR_FE_DISPLAYOPT), FALSE, FALSE); addTextButton(
-    FRONTEND_QUIT, FRONTEND_POS6X, FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_RETURN), FALSE,
-    FALSE); SetCurrentSnapID(&InterfaceSnap, FRONTEND_SOUNDOPTIONS); OptionMenuDepth = 0;
-#endif
-
   return TRUE;
 }
 
 BOOL runOptionsMenu(void)
 {
-  processFrontendSnap(TRUE);
-
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
-#ifdef WIN32
     case FRONTEND_GAMEOPTIONS:
       changeTitleMode(GAME);
       break;
     case FRONTEND_GAMEOPTIONS2:
       changeTitleMode(GAME2);
       break;
-    //	case FRONTEND_VIDEO:
-    //		changeTitleMode(VIDEO);
-    //		break;
-    //	case FRONTEND_GRAPHICS:
-    //		changeTitleMode(GRAPHICS);
-    //		break;
     case FRONTEND_KEYMAP:
       changeTitleMode(KEYMAP);
       break;
@@ -868,52 +604,24 @@ BOOL runOptionsMenu(void)
     case FRONTEND_QUIT:
       changeTitleMode(TITLE);
       break;
-#else
-    case FRONTEND_SOUNDOPTIONS:
-      OptionMenuDepth = 1; endMenu(); startSoundOptionsMenu(); break; case FRONTEND_CONTROLOPTIONS:
-      OptionMenuDepth = 1; endMenu(); startControlOptionsMenu(); break; case FRONTEND_DISPLAYOPTIONS:
-      OptionMenuDepth = 1; endMenu(); startDisplayOptionsMenu(); break; case FRONTEND_QUIT:
-      if (OptionMenuDepth == 0) { changeTitleMode(TITLE); }
-      else
-      {
-        OptionMenuDepth = 0;
-        changeTitleMode(OPTIONS);
-      } break;
-#endif
 
     default:
       break;
   }
 
-#ifdef PSX
-  processSliderOptions(id); processToggleOptions(id); processCentreScreen(id);
-#endif
-
   // If close button pressed then return from this menu.
   if (CancelPressed())
   {
-#ifdef PSX
-    if (OptionMenuDepth == 0) { changeTitleMode(TITLE); }
-    else
-    {
-      OptionMenuDepth = 0;
-      RestoreGameOptions();
-      changeTitleMode(OPTIONS);
-    }
-#else
     changeTitleMode(TITLE);
-#endif
   }
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
   return TRUE;
 }
 
-#ifdef WIN32
 // ////////////////////////////////////////////////////////////////////////////
 // Game Options Menu 2!
 BOOL startGameOptions2Menu(void)
@@ -988,8 +696,6 @@ BOOL startGameOptions2Menu(void)
 
 BOOL runGameOptions2Menu(void)
 {
-  processFrontendSnap(FALSE);
-
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
@@ -1055,42 +761,6 @@ BOOL runGameOptions2Menu(void)
       }
       break;
 
-    /*	case FRONTEND_FOG:
-      case FRONTEND_FOG_R:
-        if (war_GetFog())
-        {
-          war_SetFog(FALSE);
-          widgSetString(psWScreen,FRONTEND_FOG_R,strresGetString(psStringRes,STR_FE_OFF));
-        }
-        else
-        {
-          war_SetFog(TRUE);
-          widgSetString(psWScreen,FRONTEND_FOG_R,strresGetString(psStringRes,STR_FE_ON));
-        }
-        break;
-    */
-
-    //	case FRONTEND_TRANSPARENCY:
-    //	case FRONTEND_TRANSPARENCY_R:
-    //		if (!war_GetTranslucent())
-    //		{
-    //			war_SetTranslucent(TRUE);
-    //			war_SetAdditive(FALSE);
-    //			widgSetString(psWScreen,FRONTEND_TRANSPARENCY_R, strresGetString(psStringRes,STR_COMPATIBLE));
-    //		}
-    //		else if (!war_GetAdditive())
-    //		{
-    //			war_SetTranslucent(TRUE);
-    //			war_SetAdditive(TRUE);
-    //			widgSetString(psWScreen,FRONTEND_TRANSPARENCY_R,strresGetString(psStringRes,STR_FE_ON));
-    //		}
-    //		else
-    //		{
-    //			war_SetTranslucent(FALSE);
-    //			war_SetAdditive(FALSE);
-    //			widgSetString(psWScreen,FRONTEND_TRANSPARENCY_R,strresGetString(psStringRes,STR_FE_OFF));
-    //		}
-    //		break;
     case FRONTEND_SEQUENCE:
     case FRONTEND_SEQUENCE_R:
       if (war_GetSeqMode() == SEQ_FULL)
@@ -1119,13 +789,11 @@ BOOL runGameOptions2Menu(void)
     changeTitleMode(OPTIONS);
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
   return TRUE;
 }
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // Game Options Menu
@@ -1196,35 +864,13 @@ BOOL startGameOptionsMenu(void)
 
 BOOL runGameOptionsMenu(void)
 {
-  processFrontendSnap(FALSE);
-
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
   switch (id)
   {
-#ifdef WIN32
-    //	case FRONTEND_GAMMA:
     case FRONTEND_SCROLLSPEED:
     case FRONTEND_FX:
     case FRONTEND_MUSIC:
-      SetMousePos(0,FRONTEND_BOTFORMX + FRONTEND_POS1M + 5, mouseY() - 3);	// move mouse
       break;
-
-    /*	case FRONTEND_FOGTYPE:
-      case FRONTEND_FOGTYPE_R:
-      if( war_GetFog()	)
-      {	// turn off crap fog, turn on vis fog.
-        war_SetFog(FALSE);
-        avSetStatus(TRUE);
-        widgSetString(psWScreen,FRONTEND_FOGTYPE_R, strresGetString(psStringRes,STR_FE_GOODFOG));
-      }
-      else
-      {	// turn off vis fog, turn on normal crap fog.
-        avSetStatus(FALSE);
-        war_SetFog(TRUE);
-        widgSetString(psWScreen,FRONTEND_FOGTYPE_R, strresGetString(psStringRes,STR_FE_CRAPFOG));
-      }	
-      break;
-    */
 
     case FRONTEND_DIFFICULTY:
     case FRONTEND_DIFFICULTY_R:
@@ -1245,13 +891,6 @@ BOOL runGameOptionsMenu(void)
       }
       break;
 
-    /*	case FRONTEND_GAMMA_SL:
-        // gamma range = 0.4 - 3 
-        gamma = (float)( widgGetSliderPos(psWScreen,FRONTEND_GAMMA_SL) )/25  ;
-        if(gamma<0.5)  gamma = (float).5;
-        pie_SetGammaValue(gamma);
-        break;
-    */
     case FRONTEND_SCROLLSPEED_SL:
       scroll_speed_accel = widgGetSliderPos(psWScreen,FRONTEND_SCROLLSPEED_SL) * 100; //0-1600
       if (scroll_speed_accel == 0)		// make sure you CAN scroll.
@@ -1264,21 +903,11 @@ BOOL runGameOptionsMenu(void)
     case FRONTEND_MUSIC_SL:
       mixer_SetCDVolume(widgGetSliderPos(psWScreen,FRONTEND_MUSIC_SL));
       break;
-#endif
 
     case FRONTEND_QUIT:
-      //#ifdef PSX
-      //		cdAudio_StopTrack();
-      //#endif
-
       changeTitleMode(OPTIONS);
       break;
 
-      //	case FRONTEND_VIDEO:
-      //		changeTitleMode(VIDEO);
-      //		break;
-
-#ifdef WIN32
     case FE_P0:
       widgSetButtonState(psWScreen, FE_P0, WBUT_LOCK);
       //		widgSetButtonState(psWScreen, FE_P1, 0);		
@@ -1325,16 +954,12 @@ BOOL runGameOptionsMenu(void)
       break;
     case FE_P7:
       widgSetButtonState(psWScreen, FE_P0, 0);
-      //	widgSetButtonState(psWScreen, FE_P1, 0);		
-      //	widgSetButtonState(psWScreen, FE_P2, 0);		
-      //	widgSetButtonState(psWScreen, FE_P3, 0);		
       widgSetButtonState(psWScreen, FE_P4, 0);
       widgSetButtonState(psWScreen, FE_P5, 0);
       widgSetButtonState(psWScreen, FE_P6, 0);
       widgSetButtonState(psWScreen, FE_P7, WBUT_LOCK);
       setPlayerColour(0, 7);
       break;
-#endif
     default:
       break;
   }
@@ -1344,7 +969,6 @@ BOOL runGameOptionsMenu(void)
     changeTitleMode(TITLE);
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
   return TRUE;
@@ -1664,16 +1288,6 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   }
 
   iV_DrawText(psBut->pText, fx, fy);
-
-  if (!greyOut)													// dont snap to unavailable buttons.
-  {
-    if (psWidget->style & WBUT_TXTCENTRE) //check for centering, calculate offset.
-      AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(fx + fw / 2), static_cast<short>(fy), psWidget->formID, psWidget->id,
-                    &FrontendBias);
-    else
-      AddCursorSnap(&InterfaceSnap, static_cast<SWORD>(fx + 10), static_cast<short>(fy), psWidget->formID, psWidget->id,
-                    &FrontendBias);
-  }
 }
 
 // ////////////////////////////////////////////////////////////////////////////

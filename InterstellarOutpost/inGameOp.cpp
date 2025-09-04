@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "inGameOp.h"
 #include "audio.h"				 
-#include "csnap.h"
 #include "Display3D.h"
 #include "FrontEnd.h"	 
 #include "HCI.h"			 
@@ -21,8 +20,6 @@
 #include "TextDraw.h"
 #include "Widget.h"
 
-//extern W_SCREEN *psWScreen;
-extern CURSORSNAP InterfaceSnap;
 extern void addText(int FontID, UDWORD FormID, UDWORD id, UDWORD PosX, UDWORD PosY, STRING* txt, UDWORD attachID, BOOL* State);
 
 //status bools.(for hci.h)
@@ -43,32 +40,13 @@ static BOOL addQuitOptions(void)
   W_FORMINIT sFormInit;
   UWORD WindowWidth;
 
-  DisableCursorSnapsExcept(INTINGAMEOP);
-
   if (widgGetFromID(psWScreen,INTINGAMEOP))
     widgDelete(psWScreen, INTINGAMEOP);		// get rid of the old stuff.
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FORE);
-
-
-/*
-
-	Calc the max width of the strings used in the option menu  - so that it will work in any language
-
-*/
-	ResetMaxStringWidth();
-	AddMaxStringWidth(psStringRes,STR_GAME_RESUME);
-	AddMaxStringWidth(psStringRes,STR_GAME_QUIT);
-	WindowWidth=GetMaxStringWidth()+40;
-	if (WindowWidth<INTINGAMEOP3_W) WindowWidth=INTINGAMEOP3_W;	  // set the min value
-	sFormInit.width=WindowWidth;
-
-#else
   sFormInit.width = INTINGAMEOP3_W;
-#endif
+
   // add form
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
@@ -100,20 +78,12 @@ static BOOL addQuitOptions(void)
 static BOOL _addSlideOptions()
 {
   W_FORMINIT sFormInit;
-#ifdef PSX
-	char *StateString;
-	int bx;
-#endif
-  DisableCursorSnapsExcept(INTINGAMEOP);
 
   if (widgGetFromID(psWScreen,INTINGAMEOP))
     widgDelete(psWScreen, INTINGAMEOP);		// get rid of the old stuff.
 
   memset(&sFormInit, 0, sizeof(W_FORMINIT));
 
-#ifdef PSX
-	WidgSetOTIndex(OT2D_FARFORE);
-#endif
   // add form
   sFormInit.formID = 0;
   sFormInit.id = INTINGAMEOP;
@@ -309,7 +279,6 @@ static BOOL _intAddInGameOptions(void)
 #endif
 
   setWidgetsStatus(TRUE);
-  DisableCursorSnapsExcept(INTINGAMEOP);
 
   //if already open, then close!
   if (widgGetFromID(psWScreen,INTINGAMEOP))
@@ -435,28 +404,9 @@ void ProcessOptionFinished(void)
 {
   intMode = INT_NORMAL;
 
-#ifdef PSX
-	CancelInterfaceSnap();
-	// Unpause the game.
-//	setGameUpdatePause(FALSE);
-	setGamePauseStatus(FALSE);
-	gameTimeStart();
-	if(driveModeActive()) {
-		driveEnableControl();
-	}
-
-	if(DirectControl) {
-		StartCameraMode();
-	} else {
-		StopCameraMode();
-	}
-#else
   //unpause.
   if (gamePaused())
     kf_TogglePauseMode();
-#endif
-
-  EnableAllCursorSnaps();
 }
 
 void intCloseInGameOptionsNoAnim(BOOL bResetMissionWidgets)

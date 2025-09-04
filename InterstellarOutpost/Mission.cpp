@@ -38,7 +38,6 @@
 #include "Wrappers.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "csnap.h"
 #include "game.h"
 #include "loadsave.h"
 #include "mission.h"
@@ -48,8 +47,6 @@
 #include "power.h"
 #include "projectile.h"
 #include "resource.h"
-
-extern CURSORSNAP InterfaceSnap;
 
 #define		IDMISSIONRES_TXT		11004
 #define     IDMISSIONRES_LOAD		11005
@@ -2707,96 +2704,6 @@ BOOL intAddTransporterTimer(void)
 #endif
   return TRUE;
 }
-
-/*
-//add the Transporter timer into the top left hand corner of the screen
-BOOL intAddTransporterTimer(void)
-{
-#ifdef WIN32
-	W_FORMINIT		sFormInit;
-	W_LABINIT		sLabInit;
-	W_BUTINIT		sButInit;
-
-	// Add the background - invisible since the button image caters for this
-	memset(&sFormInit, 0, sizeof(W_FORMINIT));
-//#ifdef PSX
-//	WidgSetOTIndex(OT2D_FARBACK);
-//#endif
-	sFormInit.formID = 0;
-	sFormInit.id = IDTRANSTIMER_FORM;
-	sFormInit.style = WFORM_PLAIN | WFORM_INVISIBLE;
-	sFormInit.x = TRAN_FORM_X;
-	sFormInit.y = TRAN_FORM_Y;
-	sFormInit.width = iV_GetImageWidth(IntImages,IMAGE_TRANSETA_UP);//TRAN_FORM_WIDTH;
-	sFormInit.height = iV_GetImageHeight(IntImages,IMAGE_TRANSETA_UP);//TRAN_FORM_HEIGHT;
-	//sFormInit.pDisplay = intDisplayPlainForm;
-
-	if (!widgAddForm(psWScreen, &sFormInit))
-	{
-		return FALSE;
-	}
-
-//#ifdef PSX
-//	WidgSetOTIndex(OT2D_BACK);
-//#endif
-
-	//add labels for the time display
-	memset(&sLabInit,0,sizeof(W_LABINIT));
-	sLabInit.formID = IDTRANSTIMER_FORM;
-	sLabInit.id = IDTRANTIMER_DISPLAY;
-	sLabInit.style = WLAB_PLAIN | WIDG_HIDDEN;
-	sLabInit.x = TRAN_TIMER_X;
-	sLabInit.y = TRAN_TIMER_Y;
-	sLabInit.width = TRAN_TIMER_WIDTH;
-	sLabInit.height = sFormInit.height;//TRAN_TIMER_HEIGHT;
-	//sLabInit.pText = "00.00";
-	//if (mission.ETA < 0)
-	//{
-	//	sLabInit.pText = "00:00";
-	//}
-	//else
-	//{
-	//	fillTimeDisplay(sLabInit.pText, mission.ETA);
-	}
-	sLabInit.FontID = WFont;
-	sLabInit.pCallback = intUpdateTransporterTimer;
-	if (!widgAddLabel(psWScreen, &sLabInit))
-	{
-		return FALSE;
-	}
-
-//#ifdef PSX
-//	WidgSetOTIndex(OT2D_FARBACK);
-//#endif
-	//set up button data 
-	memset(&sButInit, 0, sizeof(W_BUTINIT));
-	sButInit.formID = IDTRANSTIMER_FORM;
-	sButInit.id = IDTRANTIMER_BUTTON;
-	sButInit.x = 0;//TRAN_FORM_X;
-	sButInit.y = 0;//TRAN_FORM_Y;
-	sButInit.width = sFormInit.width;
-	sButInit.height = sFormInit.height;
-	sButInit.FontID = WFont;
-	sButInit.style = WBUT_PLAIN;
-	//sButInit.pText = "T";
-	sButInit.pTip = strresGetString(psStringRes, STR_INT_TRANSPORTER);
-	sButInit.pDisplay = intDisplayImageHilight;
-	sButInit.pUserData = (void*)PACKDWORD_TRI(0,IMAGE_TRANSETA_DOWN,
-		IMAGE_TRANSETA_UP);
-//#ifdef PSX
-//	AddCursorSnap(&InterfaceSnap,
-//					sFormInit.x+sButInit.x+sButInit.width/2,
-//					sFormInit.y+sButInit.y+sButInit.height/2,sButInit.formID);
-//#endif
-	if (!widgAddButton(psWScreen, &sButInit))
-	{
-		return FALSE;
-	}
-
-#endif
-	return TRUE;
-}
-*/
 
 void missionSetReinforcementTime(UDWORD iTime) { g_iReinforceTime = iTime; }
 

@@ -3871,7 +3871,7 @@ DROID* buildDroidFromSaveDroidV19(SAVE_DROID_V18* psSaveDroid, UDWORD version)
   /*create the Droid */
 
   // ignore brains for now
-  // not any *$£&!!! more - JOHN
+  // not any *$ï¿½&!!! more - JOHN
   //	psTemplate->asParts[COMP_BRAIN] = 0;
 
   if (psSaveDroid->x == INVALID_XY)
@@ -4083,7 +4083,7 @@ DROID* buildDroidFromSaveDroid(SAVE_DROID* psSaveDroid, UDWORD version)
   /*create the Droid */
 
   // ignore brains for now
-  // not any *$£&!!! more - JOHN
+  // not any *$ï¿½&!!! more - JOHN
   //	psTemplate->asParts[COMP_BRAIN] = 0;
 
   turnOffMultiMsg(TRUE);
@@ -4234,7 +4234,7 @@ BOOL loadDroidSetPointers(void)
 
   for (UDWORD list = 0; list < 3; list++)
   {
-    DBPRINTF(("List %d\n",list));
+    DBPRINTF(("List {}\n",list));
     for (UDWORD player = 0; player < MAX_PLAYERS; player++)
     {
       auto psDroid = ppsDroidLists[list][player];
@@ -4242,7 +4242,6 @@ BOOL loadDroidSetPointers(void)
       {
         //Target rebuild the object pointer from the ID
         UDWORD id = (UDWORD)(psDroid->psTarget);
-        ASSERT_TEXT(id != 0xdddddddd,"LoadUnit found freed target");
         if (id != UDWORD_MAX)
         {
           psDroid->psTarget = getBaseObjFromId(id);
@@ -4254,7 +4253,6 @@ BOOL loadDroidSetPointers(void)
           psDroid->psTarget = nullptr;//psSaveDroid->targetID		
         //ActionTarget rebuild the object pointer from the ID
         id = (UDWORD)(psDroid->psActionTarget);
-        ASSERT_TEXT(id != 0xdddddddd,"LoadUnit found freed action target");
         if (id != UDWORD_MAX)
         {
           psDroid->psActionTarget = getBaseObjFromId(id);
@@ -4266,7 +4264,6 @@ BOOL loadDroidSetPointers(void)
           psDroid->psActionTarget = nullptr;//psSaveDroid->targetID		
         //BaseStruct rebuild the object pointer from the ID
         id = (UDWORD)(psDroid->psBaseStruct);
-        ASSERT_TEXT(id != 0xdddddddd,"LoadUnit found freed baseStruct");
         if (id != UDWORD_MAX)
         {
           psDroid->psBaseStruct = (STRUCTURE*)getBaseObjFromId(id);
@@ -4283,7 +4280,6 @@ BOOL loadDroidSetPointers(void)
             id = (UDWORD)(psDroid->psGroup);
             psDroid->psGroup = nullptr;
             psDroid->psGrpNext = nullptr;
-            ASSERT_TEXT(id != 0xdddddddd,"LoadUnit found freed commander");
             if (id != UDWORD_MAX)
             {
               auto psCommander = (DROID*)getBaseObjFromId(id);
@@ -4294,51 +4290,8 @@ BOOL loadDroidSetPointers(void)
           }
         psDroid = psDroid->psNext;
       }
-      /*
-      for(psDroid = ppsDroidLists[list][i]; psDroid; psDroid = psDroid->psNext)
-      {
-        id = (UDWORD)(psDroid->psTarget);
-        psDroid->psTarget = (id==UDWORD_MAX ? NULL : getBaseObjFromId(id));
-        id = (UDWORD)(psDroid->psActionTarget);
-        psDroid->psActionTarget = ( id==UDWORD_MAX ? NULL : getBaseObjFromId(id));
-        ASSERT_TEXT(((UDWORD)psDroid->psTarget)!=UDWORD_MAX,"Found invalid target"));
-        ASSERT_TEXT(((UDWORD)psDroid->psActionTarget)!=UDWORD_MAX,"Found invalid action target"));
-        DBPRINTF(("psDroid->psTarget = %d\n",psDroid->psTarget));
-      }
-      */
     }
   }
-
-  /*	
-   for(player=0; player<MAX_PLAYERS; player++)
-   {
-     psDroid=(DROID *)apsDroidLists[player];
-     while (psDroid)
-     {
-       //rebuild the object pointer from the ID
-       id = (UDWORD)(psDroid->psTarget);
-       if (id != UDWORD_MAX)
-       {
-         psDroid->psTarget			= getBaseObjFromId(id);
-       }
-       else
-       {
-         psDroid->psTarget			= NULL;//psSaveDroid->targetID		
-       }
-       //rebuild the object pointer from the ID
-       id = (UDWORD)(psDroid->psActionTarget);
-       if (id != UDWORD_MAX)
-       {
-         psDroid->psActionTarget			= getBaseObjFromId(id);
-       }
-       else
-       {
-         psDroid->psActionTarget			= NULL;//psSaveDroid->targetID		
-       }
-       psDroid = psDroid->psNext;
-     }
-   }
- */
   return TRUE;
 }
 

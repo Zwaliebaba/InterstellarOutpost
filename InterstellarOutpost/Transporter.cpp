@@ -5,7 +5,6 @@
 #include "audio_id.h"
 #include "BitImage.h"
 #include "Console.h"
-#include "csnap.h"
 #include "display.h"
 #include "Display3d.h"
 #include "FindPath.h"
@@ -28,8 +27,6 @@
 #include "Stats.h"
 #include "Text.h"
 #include "Widget.h"
-
-extern CURSORSNAP InterfaceSnap;
 
 //#define IDTRANS_FORM			9000	//The Transporter base form
 #define IDTRANS_TABFORM			9001	//The Transporter tabbed form
@@ -617,12 +614,6 @@ BOOL intAddTransButtonForm(void)
       sBFormInit.pUserData = static_cast<void*>(&TopicBuffers[BufferID]);
       sBFormInit.pDisplay = intDisplayObjectButton;
 
-#ifdef PSX
-			WidgSetOTIndex(OT2D_FARFARFORE);
-//			AddCursorSnap(&InterfaceSnap,
-//					FormX+sBFormInit.x+sBFormInit.width/2,
-//					FormY+sBFormInit.y+sBFormInit.height/2,sBFormInit.formID);
-#endif
       if (!widgAddForm(psWScreen, &sBFormInit))
         return FALSE;
 
@@ -645,12 +636,6 @@ BOOL intAddTransButtonForm(void)
       sBFormInit2.pUserData = static_cast<void*>(&ObjectBuffers[BufferID]);
       sBFormInit2.pDisplay = intDisplayStatusButton;
 
-#ifdef PSX
-			WidgSetOTIndex(OT2D_FARFORE);
-//			AddCursorSnap(&InterfaceSnap,
-//					FormX+sBFormInit2.x+sBFormInit2.width/2,
-//					FormY+sBFormInit2.y+sBFormInit2.height/2,sBFormInit2.formID);
-#endif
       if (!widgAddForm(psWScreen, &sBFormInit2))
         return FALSE;
 

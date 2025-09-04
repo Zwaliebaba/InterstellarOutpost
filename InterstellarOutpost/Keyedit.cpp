@@ -2,7 +2,6 @@
 #include "audio.h"
 #include "Audio_id.h"
 #include "bitimage.h"
-#include "csnap.h"
 #include "frend.h"
 #include "frontend.h"
 #include "hci.h"
@@ -43,7 +42,6 @@
 // ////////////////////////////////////////////////////////////////////////////
 // variables
 extern IMAGEFILE* FrontImages;
-extern CURSORSNAP InterfaceSnap;
 
 static KEY_MAPPING* selectedKeyMap;
 // ////////////////////////////////////////////////////////////////////////////
@@ -167,7 +165,6 @@ BOOL runKeyMapEditor(void)
   }
 
   DrawBegin();
-  StartCursorSnap(&InterfaceSnap);
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 

@@ -8,11 +8,8 @@
 
 #include "Message.h"
 #include "widget.h"
-#ifdef WIN32
 #include "cdspan.h"
 #include "PieClip.h"
-#endif
-//#include "IntImage.h"
 
 // store the objects that are being used for the object bar
 #define			MAX_OBJECTS		15//10 we need at least 15 for the 3 different types of factory
@@ -20,19 +17,12 @@
 #define	BASE_COORDS_X	(640)
 #define	BASE_COORDS_Y	(480)
 
-#ifdef WIN32
 #define	BASE_COORDS_X	(640)
 #define	BASE_COORDS_Y	(480)
 #define E_W (DISP_WIDTH() - BASE_COORDS_X)
 #define E_H (DISP_HEIGHT - BASE_COORDS_Y)
 #define	D_W	((DISP_WIDTH() - BASE_COORDS_X)/2)
 #define	D_H ((DISP_HEIGHT - BASE_COORDS_Y)/2)
-#else
-#define	D_W (0)
-#define	D_H	(0)
-#define E_W (0)
-#define E_H (0)
-#endif
 
 #define IDRET_FORM				1		// The reticule form
 #define IDRET_OPTIONS			2		// option button

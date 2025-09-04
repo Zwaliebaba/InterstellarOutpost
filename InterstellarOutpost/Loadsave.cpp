@@ -582,15 +582,7 @@ static void displayLoadSlot(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
     //draw text								
     iV_DrawText(butString, x + 4, y + 17);
 
-#ifdef PSX
-		AddCursorSnap(&InterfaceSnap,
-						x+(psWidget->width/2),
-						y+(psWidget->height/2),psWidget->formID,psWidget->id,NULL);
-#endif
   }
-#ifdef PSX
-	drawBlueBox(x,y,psWidget->width,psWidget->height);	//draw box
-#endif
 }
 
 static void displayLoadSaveEdit(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
