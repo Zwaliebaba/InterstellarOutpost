@@ -52,7 +52,6 @@
     <ClCompile Include="Interp.cpp" />
     <ClCompile Include="Ivi.cpp" />
     <ClCompile Include="Label.cpp" />
-    <ClCompile Include="LegacyDebug.cpp" />
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
     <ClCompile Include="Mono.cpp" />

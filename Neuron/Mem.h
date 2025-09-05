@@ -11,7 +11,7 @@
 
 /* DEBUG_MALLOC == TRUE uses debugging malloc and free
    DEBUG_MALLOC == FALSE uses normal malloc and free */
-#ifdef DEBUG
+#ifdef _DEBUG
 
 #define DEBUG_MALLOC	TRUE
 

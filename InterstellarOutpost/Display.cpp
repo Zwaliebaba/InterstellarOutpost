@@ -2396,7 +2396,7 @@ void dealWithLMB(void)
     {
       //some features are targetable
       psFeature = (FEATURE*)psClickedOn;
-#ifdef	DEBUG
+#ifdef	_DEBUG
       CONPRINTF(ConsoleString, (ConsoleString,"%s -  ID %d",psFeature->psStats->pName, psFeature->id));
 #endif
       //check for constructor droid trying to remove wrecked building first

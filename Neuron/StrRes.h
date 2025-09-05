@@ -13,7 +13,7 @@ using STR_BLOCK = struct _str_block
   STRING** apStrings;
   UDWORD idStart, idEnd;
 
-#ifdef DEBUG
+#ifdef _DEBUG
   UDWORD* aUsage;
 #endif
 

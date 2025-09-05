@@ -31,7 +31,7 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
   }
   memset((*ppsBlock)->apStrings, 0, sizeof(STRING*) * size);
 
-#ifdef DEBUG
+#ifdef _DEBUG
   (*ppsBlock)->aUsage = static_cast<UDWORD*>(MALLOC(sizeof(UDWORD) * size));
   memset((*ppsBlock)->aUsage, 0, sizeof(UDWORD) * size);
 #endif
@@ -121,14 +121,14 @@ void strresDestroy(STR_RES* psRes)
 #endif
       if (psBlock->apStrings[i - psBlock->idStart])
         FREE(psBlock->apStrings[i - psBlock->idStart]);
-#ifdef DEBUG
+#ifdef _DEBUG
       else if (i < psRes->nextID)
         DBPRINTF(("strresDestroy: No string loaded for id %d\n", i));
 #endif
     }
     psNext = psBlock->psNext;
     FREE(psBlock->apStrings);
-#ifdef DEBUG
+#ifdef _DEBUG
     FREE(psBlock->aUsage);
 #endif
     FREE(psBlock);
@@ -284,7 +284,7 @@ STRING* strresGetString(STR_RES* psRes, UDWORD id)
 
   ASSERT_TEXT(psBlock->apStrings[id - psBlock->idStart] != NULL, "strresGetString: String not found");
 
-#ifdef DEBUG
+#ifdef _DEBUG
   psBlock->aUsage[id - psBlock->idStart] += 1;
 #endif
 

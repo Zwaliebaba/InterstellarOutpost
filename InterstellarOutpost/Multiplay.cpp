@@ -988,7 +988,7 @@ BOOL sendTemplate(DROID_TEMPLATE* pTempl)
 
   if (pTempl == nullptr)
   {
-#ifdef DEBUG
+#ifdef _DEBUG
     DBERROR(("sendTemplate: TELL ALEXL NOW!!!THIS IS THE BUG THAT ISNT FIXED!!!"));
 #endif
     return TRUE;
@@ -1014,7 +1014,7 @@ BOOL recvTemplate(NETMSG* m)
 
   if (m->size < sizeof(DROID_TEMPLATE))
   {
-#ifdef DEBUG
+#ifdef _DEBUG
     DBERROR(("recvTemplate: invalid template recvd. THIS IS THE BUG THAT ISNT FIXED!!!"));
 #endif
     return TRUE;

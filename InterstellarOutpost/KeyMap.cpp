@@ -55,7 +55,7 @@ static BOOL bKeyProcessing = TRUE;
 
 // ----------------------------------------------------------------------------------
 // Adding a mapped function ? add a save pointer! Thank AlexL.
-// don't bugger around with the order either. new ones go at the end! DEBUG in debug section..
+// don't bugger around with the order either. new ones go at the end! _DEBUG in debug section..
 #ifdef _WIN32
 //typedef void (*_keymapsave)(void);
 _keymapsave keyMapSaveTable[] = {
@@ -73,7 +73,7 @@ _keymapsave keyMapSaveTable[] = {
   kf_FaceNorth, kf_FaceSouth, kf_FaceWest, kf_FaceEast, kf_SpeedUp, kf_SlowDown, kf_NormalSpeed, kf_ToggleRadarJump, kf_MovePause,
   kf_ToggleReopenBuildMenu, kf_SensorDisplayOn, kf_SensorDisplayOff,
 
-  //#ifdef DEBUG	// debug mappings only
+  //#ifdef _DEBUG	// debug mappings only
   kf_AllAvailable, kf_ToggleDebugMappings, kf_NewPlayerPower, kf_TogglePauseMode, kf_MaxScrollLimits, kf_DebugDroidInfo, kf_RecalcLighting,
   kf_ToggleFog, kf_ChooseOptions, kf_TogglePower, kf_ToggleWeather, kf_SelectPlayer, kf_ToggleMistFog, kf_ToggleFogColour, kf_AddMissionOffWorld,
   kf_KillSelected, kf_ShowMappings, kf_GiveTemplateSet, kf_ToggleVisibility,
@@ -201,7 +201,7 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_TAB, KEYMAP_PRESSED, kf_ToggleOverlays, strresGetString(psStringRes, STR_BIND_OVERL));
   keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_BACKQUOTE, KEYMAP_PRESSED, kf_ToggleConsoleDrop, strresGetString(psStringRes, STR_BIND_CONSOLE));
   //                                **********************************
-  // IN GAME MAPPINGS - Single key presses - ALL __DEBUG keymappings will be removed for master
+  // IN GAME MAPPINGS - Single key presses - ALL _DEBUG keymappings will be removed for master
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_B, KEYMAP_PRESSED, kf_CentreOnBase, strresGetString(psStringRes, STR_BIND_CENTV));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_C, KEYMAP_PRESSED, kf_SetDroidAttackCease, strresGetString(psStringRes, STR_BIND_CEASE));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_D, KEYMAP_PRESSED, kf_JumpToUnassignedUnits, strresGetString(psStringRes, STR_BIND_UNITJ));
@@ -243,7 +243,7 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_LCTRL, KEY_Z, KEYMAP_PRESSED, kf_SelectAllSameType, strresGetString(psStringRes, STR_BIND_ASIMIL));
   //                                **********************************
   //                                **********************************
-  //									SELECT PLAYERS - DEBUG ONLY
+  //									SELECT PLAYERS - _DEBUG ONLY
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_MAXSCAN, KEYMAP_PRESSED, kf_SelectNextFactory, strresGetString(psStringRes, STR_BIND_SELFACTORY));
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_MAXSCAN, KEYMAP_PRESSED, kf_SelectNextResearch,
                 strresGetString(psStringRes, STR_BIND_SELRESEARCH));
@@ -254,7 +254,7 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_MAXSCAN, KEYMAP_PRESSED, kf_ToggleReopenBuildMenu,
                 strresGetString(psStringRes, STR_BIND_REOPEN_BUILD));
 
-#ifndef DEBUG
+#ifndef _DEBUG
   if (bAllowDebugMode)
   {
 #endif
@@ -292,7 +292,7 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F6, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  5");
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F7, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  6");
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F8, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  7");
-#ifndef DEBUG
+#ifndef _DEBUG
   }
 #endif
 
@@ -639,7 +639,7 @@ void keyProcessMappings(BOOL bExclude)
     if (bKeyProcessed)
       if (keyToProcess->status == KEYMAP__DEBUG AND bDoingDebugMappings)
       {
-        CONPRINTF(ConsoleString, (ConsoleString, "DEBUG MAPPING : %s", keyToProcess->pName));
+        CONPRINTF(ConsoleString, (ConsoleString, "_DEBUG MAPPING : %s", keyToProcess->pName));
       }
   }
 }

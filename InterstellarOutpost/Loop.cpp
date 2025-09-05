@@ -46,7 +46,7 @@
 #include "WarCam.h"
 #include "wrappers.h"
 
-#ifdef DEBUG
+#ifdef _DEBUG
 #include "objMem.h"
 #endif
 
@@ -176,7 +176,7 @@ GAMECODE gameLoop(void)
           intRetVal = INT_INTERCEPT;
         }
 
-#ifdef DEBUG
+#ifdef _DEBUG
       // check all flag positions for duplicate delivery points
       checkFactoryFlags();
 #endif
@@ -721,7 +721,7 @@ GAMECODE videoLoop(void)
   CLEAR_MODE bClear;
   static BOOL bActiveBackDrop = FALSE;
 
-#ifdef DEBUG
+#ifdef _DEBUG
   screen_GetBackDrop();//test only remove JPS feb26
 #endif
 
@@ -858,7 +858,7 @@ GAMECODE videoLoop(void)
 
 void loop_SetVideoPlaybackMode(void)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
   screen_GetBackDrop();//test only remove JPS feb26
 #endif
   videoMode += 1;

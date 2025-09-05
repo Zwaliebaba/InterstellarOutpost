@@ -176,16 +176,16 @@ using STRUCT_STATES = enum _struct_states
 //this is sizeof(FACTORY) the largest at present 11-2-99 - increased AB 22-04-99
 #define	MAX_FUNCTIONALITY_SIZE	40
 
-using FUNCTIONALITY = UBYTE[MAX_FUNCTIONALITY_SIZE];
+using FUNCTIONALITY = std::array<UBYTE, MAX_FUNCTIONALITY_SIZE>;
 
-using RESEARCH_FACILITY = struct _research_facility
+struct RESEARCH_FACILITY
 {
-  struct BASE_STATS* psSubject;		/* the subject the structure is working on*/
+  BASE_STATS* psSubject;		/* the subject the structure is working on*/
   UDWORD capacity;				/* Number of upgrade modules added*/
   UDWORD timeStarted;			/* The time the building started on the subject*/
   UDWORD researchPoints;			/* Research Points produced per research cycle*/
   UDWORD timeToResearch;			/* Time taken to research the topic*/
-  struct BASE_STATS* psBestTopic;	/* The topic with the most research points 
+  BASE_STATS* psBestTopic;	/* The topic with the most research points 
 										   that was last performed*/
   UDWORD powerAccrued;			/* used to keep track of power before 
 										   researching a topic*/

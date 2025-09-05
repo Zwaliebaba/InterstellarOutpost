@@ -2668,7 +2668,7 @@ DROID_ORDER chooseOrderLoc(DROID* psDroid, UDWORD x, UDWORD y)
               return TRUE;
             }
 
-#ifdef DEBUG
+#ifdef _DEBUG
             STRING* secondaryPrintFactories(UDWORD state)
             {
               static STRING aBuff[255];

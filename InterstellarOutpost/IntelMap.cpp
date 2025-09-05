@@ -780,7 +780,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
     }
 
 #ifdef DBG_RESEARCH_ENTRY
-#warning DEBUG MESSAGE CODE ADDED ---- REMOVE BEFORE FINAL BUILD !!!!!!
+#warning _DEBUG MESSAGE CODE ADDED ---- REMOVE BEFORE FINAL BUILD !!!!!!
 	ButtonPresses++;
 	if (ButtonPresses>=2)	// 2nd time only !!!
 	{

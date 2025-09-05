@@ -478,7 +478,7 @@ exit_with_error:
 /* Set the type equivalence table */
 void scriptSetTypeEquiv(TYPE_EQUIV* psTypeTab)
 {
-#ifdef DEBUG
+#ifdef _DEBUG
   SDWORD i;
 
   for (i = 0; psTypeTab[i].base != 0; i++)

@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef DEBUG
+#ifdef _DEBUG
 
 SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b);
 SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b);

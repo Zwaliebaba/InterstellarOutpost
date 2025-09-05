@@ -689,7 +689,7 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
       sscanf(pViewMsgData, ",%d,%d,%d,%d,%d%n", &LocX, &LocY, &LocZ,
         &audioID, &proxType, &cnt);
       pViewMsgData += cnt;
-#ifdef DEBUG
+#ifdef _DEBUG
       if (((audioID < 0) || (audioID >= ID_MAX_SOUND)) &&
         (audioID != NO_SOUND))
       {

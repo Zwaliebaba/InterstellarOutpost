@@ -7,7 +7,7 @@
 // Control whether a heap usage report is printed out when a heap is destroyed
 #define HEAP_USAGE_REPORT	FALSE
 
-// Control whether a copy for the filename string is taken in DEBUG mode
+// Control whether a copy for the filename string is taken in _DEBUG mode
 #define COPY_FILE_STRING	FALSE
 
 /* Store the call position */

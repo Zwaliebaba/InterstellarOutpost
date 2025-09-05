@@ -1,49 +1,47 @@
 #include "pch.h"
-
 #include <direct.h>
-
-#include "action.h"
-#include "anim_id.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "CmdDroid.h"
 #include "Component.h"
-#include "design.h"
 #include "Display.h"
 #include "Display3d.h"
-#include "droid.h"
 #include "Effects.h"
 #include "Formation.h"
 #include "FormationDef.h"
 #include "FrontEnd.h"
-#include "game.h"
-#include "Geometry.h"
 #include "GTime.h"
+#include "Geometry.h"
 #include "HCI.h"
-#include "init.h"
-#include "ivis02.h"
 #include "Levels.h"
-#include "lighting.h"
 #include "LoadSave.h"
 #include "Map.h"
-#include "message.h"
-#include "mission.h"
 #include "MultiPlay.h"
-#include "multistat.h"
 #include "NetPlay.h"
-#include "pieState.h"
 #include "Player.h"
-#include "power.h"
-#include "projectile.h"
 #include "Radar.h"
-#include "research.h"
 #include "Scores.h"
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
+#include "Wrappers.h"
+#include "action.h"
+#include "anim_id.h"
+#include "audio.h"
+#include "audio_id.h"
+#include "design.h"
+#include "droid.h"
+#include "game.h"
+#include "init.h"
+#include "ivis02.h"
+#include "lighting.h"
+#include "message.h"
+#include "mission.h"
+#include "multistat.h"
+#include "pieState.h"
+#include "power.h"
+#include "projectile.h"
+#include "research.h"
 #include "text.h"
 #include "warzoneConfig.h"
-#include "Wrappers.h"
 
 #define ALLOWSAVE
 #define MAX_SAVE_NAME_SIZE_V19	40
@@ -3547,35 +3545,23 @@ BOOL loadSaveDroidInitV2(UBYTE* pFileData, UDWORD filesize, UDWORD quantity)
 
     if (psTemplate == nullptr)
     {
-      DBMB(("loadSaveUnitInitV2:\nUnable to find template for %s player %d", pDroidInit->name,pDroidInit->player));
-
-#ifdef DEBUG
-      //			DumpDroidTemplates();
-#endif
+      DBMB(("loadSaveUnitInitV2:\nUnable to find template for {} player {}\n", pDroidInit->name,pDroidInit->player));
     }
     else
     {
-      
-      // Need to set apCompList[pDroidInit->player][componenttype][compid] = AVAILABLE for each droid.
-
+      DROID* psDroid = buildDroid(psTemplate, (pDroidInit->x & (~TILE_MASK)) + TILE_UNITS / 2, (pDroidInit->y & (~TILE_MASK)) + TILE_UNITS / 2,
+                                  pDroidInit->player, FALSE);
+      if (psDroid)
       {
-        DROID* psDroid = buildDroid(psTemplate, (pDroidInit->x & (~TILE_MASK)) + TILE_UNITS / 2, (pDroidInit->y & (~TILE_MASK)) + TILE_UNITS / 2,
-                                    pDroidInit->player, FALSE);
-
-        if (psDroid)
-        {
-          psDroid->id = pDroidInit->id;
-          psDroid->direction = static_cast<UWORD>(pDroidInit->direction);
-          addDroid(psDroid, apsDroidLists);
-        }
-        else
-          DBERROR(("This droid cannot be built - %s", pDroidInit->name));
+        psDroid->id = pDroidInit->id;
+        psDroid->direction = static_cast<UWORD>(pDroidInit->direction);
+        addDroid(psDroid, apsDroidLists);
       }
+      else
+        DBERROR(("This droid cannot be built - {}", pDroidInit->name));
     }
     pDroidInit++;
   }
-
-  //	powerCalculated = TRUE;
 
   if (NumberOfSkippedDroids)
     DBERROR(("unitLoad: Bad Player number in %d unit(s)... assigned to the last player!\n", NumberOfSkippedDroids));
@@ -3586,30 +3572,10 @@ DROID_TEMPLATE* FindDroidTemplate(STRING* name, UDWORD player)
 {
   UDWORD id;
 
-  UNUSEDPARAMETER(player);
-
-  /*#ifdef RESOURCE_NAMES
-  
-    //get the name from the resource associated with it 
-    if (!strresGetIDNum(psStringRes, name, &id))
-    {
-      DBERROR(("Cannot find resource for template - %s", name));
-      return NULL;
-    }
-    //get the string from the id
-    name = strresGetString(psStringRes, id);
-  
-  #else
-  
-    UNUSEDPARAMETER(id);
-  
-  #endif*/
-
   //get the name from the resource associated with it 
   if (!strresGetIDNum(psStringRes, name, &id))
   {
     DBERROR(("Cannot find resource for template - %s", name));
-    return nullptr;
   }
   //get the string from the id
   name = strresGetString(psStringRes, id);
@@ -3620,9 +3586,7 @@ DROID_TEMPLATE* FindDroidTemplate(STRING* name, UDWORD player)
 
     while (Template)
     {
-      //if(strcmp(name,Template->pName)==0) {
       if (strcmp(name, Template->aName) == 0)
-        //				DBPRINTF(("%s %d , %d\n",name,player,TempPlayer));
         return Template;
       Template = Template->psNext;
     }
@@ -3641,7 +3605,6 @@ BOOL loadSaveDroid(UBYTE* pFileData, UDWORD filesize, DROID** ppsCurrentDroidLis
   if (psHeader->aFileType[0] != 'd' || psHeader->aFileType[1] != 'r' || psHeader->aFileType[2] != 'o' || psHeader->aFileType[3] != 'd')
   {
     DBERROR(("loadSaveUnit: Incorrect file type"));
-    return FALSE;
   }
 
   //increment to the start of the data
@@ -3733,7 +3696,6 @@ DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
   DROID* psDroid = buildDroid(psTemplate, psSaveDroid->x, psSaveDroid->y, psSaveDroid->player, FALSE);
 
   //copy the droid's weapon stats
-  //for (i=0; i < DROID_MAXWEAPS; i++)
   if (psDroid->asWeaps[0].nStat > 0)
   {
     //only one weapon now
@@ -3749,8 +3711,7 @@ DROID* buildDroidFromSaveDroidV11(SAVE_DROID_V11* psSaveDroid)
 
   psDroid->direction = static_cast<UWORD>(psSaveDroid->direction);
   psDroid->body = psSaveDroid->body;
-  if (psDroid->body > psDroid->originalBody)
-    psDroid->body = psDroid->originalBody;
+  psDroid->body = std::min(psDroid->body, psDroid->originalBody);
 
   psDroid->inFire = psSaveDroid->inFire;
   psDroid->burnDamage = psSaveDroid->burnDamage;

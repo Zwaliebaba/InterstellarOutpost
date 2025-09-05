@@ -967,7 +967,7 @@ void visGetRayObjects(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   for (i = 0; i < numRayObjects; i++)
   {
     dist = SDWORD_MAX;
-#ifdef DEBUG
+#ifdef _DEBUG
     furthest = -1;
 #else
 		furthest = 0;

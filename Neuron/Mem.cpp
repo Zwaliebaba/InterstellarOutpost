@@ -214,7 +214,7 @@ void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree)
 
 #ifdef PSX
 
-#ifdef DEBUG
+#ifdef _DEBUG
 
 		if (pFileName==NULL)
 		{

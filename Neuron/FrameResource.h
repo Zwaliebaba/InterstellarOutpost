@@ -30,14 +30,14 @@ struct RES_DATA
 {
   // aID[]  is not initialised ... but for debug reasons it should be valid for PC WRF loading .... PLEASE WRITE THE CODE SOON !!!!
   // This is for debug use only !!!!!!!!!!
-#ifdef DEBUG
+#ifdef _DEBUG
   STRING aID[RESID_MAXCHAR];	// ID of the resource - filename from the .wrf - e.g. "TRON.PIE"
 #endif
   void* pData;				// pointer to the acutal data
   SDWORD blockID;			// which of the blocks is it in (so we can clear some of them...)
   UDWORD HashedID;				// hashed version of the name of the id
   RES_DATA* psNext;		// next entry - most likely to be following on!
-#ifdef DEBUG
+#ifdef _DEBUG
   UDWORD usage;
 #endif
 };

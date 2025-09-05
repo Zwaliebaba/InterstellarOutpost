@@ -904,7 +904,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
     return FALSE;
 
   //want to test with release build too
-  //#ifdef DEBUG
+  //#ifdef _DEBUG
   //this enables us to to start cam2/cam3 without going via a save game and get the extra droids
   //in from the script-controlled Transporters
   if (!pSaveName AND psNewLevel->type == LDS_CAMSTART)

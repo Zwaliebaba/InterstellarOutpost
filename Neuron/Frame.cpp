@@ -1,5 +1,4 @@
 #include "pch.h"
-#include "fractions.h"
 #include "FrameInt.h"
 
 #define MAX_CURSORS 26
@@ -546,10 +545,6 @@ BOOL frameInitialise(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, U
   if (!resInitialise())
     return FALSE;
 
-  dbg_SetMessageBoxCallback(nullptr);
-  dbg_SetErrorBoxCallback(nullptr);
-  dbg_SetAssertCallback(nullptr);
-
   return TRUE;
 }
 
@@ -666,7 +661,7 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   // Not in WDG so we try to load it the old fashion way !
   // This will never work on the final build of the PSX because we can *ONLY* load files
   // directly from CD, i.e. from the WDG's normal fopen/fread calls will never work!
-#ifdef DEBUG
+#ifdef _DEBUG
   DBPRINTF(("FOPEN ! %s\n", pFileName));
 #endif
 
@@ -932,7 +927,7 @@ void ScanFilename(char* Fullname, int* PosOfDot, int* PosOfSlash)
     *PosOfSlash = SlashPos;
 }
 
-#ifdef DEBUG
+#ifdef _DEBUG
 
 SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
 {

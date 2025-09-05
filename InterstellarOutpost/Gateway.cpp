@@ -422,7 +422,7 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
   SDWORD ret, sx, sy, ex, ey, xdiff, ydiff;
   ASTAR_ROUTE sRoute;
   SDWORD routeMode, dist;
-#ifdef DEBUG
+#ifdef _DEBUG
   SDWORD zone;
 #endif
 
@@ -449,7 +449,7 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
 
   ASSERT_TEXT(ret != ASR_FAILED, "gwRouteLength: no route between gateways at (%d,%d) and (%d,%d)", sx,sy, ex,ey);
 
-#ifdef DEBUG
+#ifdef _DEBUG
   if (ret == ASR_NEAREST)
   {
     zone = (psStart->zone1 == psEnd->zone1) || (psStart->zone1 == psEnd->zone2) ? psStart->zone1 : psStart->zone2;
@@ -480,9 +480,9 @@ SDWORD gwRouteLength(GATEWAY* psStart, GATEWAY* psEnd)
 #endif
 }
 
-#ifdef DEBUG
+#ifdef _DEBUG
 // check that the initial flood fill tiles are not on a blocking tile
-BOOL gwCheckFloodTiles(GATEWAY* psGate)
+BOOL gwCheckFloodTiles(const GATEWAY* psGate)
 {
   SDWORD floodX, floodY;
 
@@ -567,7 +567,7 @@ BOOL gwLinkGateways(void)
     }
     psCurr->zone2 = static_cast<UBYTE>(gwGetZone(x, y));
 
-    ASSERT_TEXT((psCurr->flags & GWR_WATERLINK) || gwCheckFloodTiles(psCurr),
+    ASSERT_TEXT(psCurr->flags & GWR_WATERLINK || gwCheckFloodTiles(psCurr),
              "gwLinkGateways: Gateway at (%d,%d)->(%d,%d) is too close to a blocking tile. Zones %d, %d", psCurr->x1,psCurr->y1, psCurr->x2,psCurr->y2
              , psCurr->zone1, psCurr->zone2);
 

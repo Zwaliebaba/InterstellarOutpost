@@ -469,10 +469,10 @@ void draw3DScene(void)
   //----------------------------------------------------------
   //----------------------------------------------------------
   if (getDebugMappingStatus() AND !demoGetStatus() AND !gamePaused())
-    iV_DrawText("DEBUG ",RET_X + 134, 440 + E_H);
+    iV_DrawText("_DEBUG ",RET_X + 134, 440 + E_H);
   else
   {
-#ifdef DEBUG
+#ifdef _DEBUG
     if (!gamePaused())
     {
       iV_DrawText(getLevelName(),RET_X + 134, 420 + E_H);

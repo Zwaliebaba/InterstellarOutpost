@@ -434,7 +434,7 @@ static BOOL createDDWindowed(void)
     ddsd.ddpfPixelFormat.dwRGBBitCount = 16;
     ddsd.ddsCaps.dwCaps = DDSCAPS_OFFSCREENPLAIN | DDSCAPS_3DDEVICE;
     /* Force the back buffer into system memory for a debug build */
-#ifdef DEBUG
+#ifdef _DEBUG
     if (!g_bVidMem)
       ddsd.ddsCaps.dwCaps |= DDSCAPS_SYSTEMMEMORY;
 #endif
@@ -2130,14 +2130,14 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   BOOL clipped;
   OUTCODE code0, code1, code;
   float cx, cy;
-#ifdef DEBUG
+#ifdef _DEBUG
   UDWORD loops;
 #endif
 
   clipped = FALSE;
   compOutCode(x0, y0, &code0);
   compOutCode(x1, y1, &code1);
-#ifdef DEBUG
+#ifdef _DEBUG
   loops = 0;
 #endif
 

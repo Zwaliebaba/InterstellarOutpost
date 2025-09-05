@@ -390,7 +390,7 @@ Movie_GetVolume( LPSOUNDHANDLE shandle);
 }
 #endif
 
-#ifdef DEBUG
+#ifdef _DEBUG
 void heap_dump(char* caller);
 #endif
 
@@ -456,9 +456,9 @@ void heap_dump(char* caller);
 #pragma aux ( Streamer_SetVideoPitch, __cdecl);
 
 #ifndef _WIN32
-#ifdef DEBUG
+#ifdef _DEBUG
 	#pragma aux (heap_dump, __cdecl);
-#endif // DEBUG
+#endif // _DEBUG
 #endif // _WIN32
 #endif
 #endif

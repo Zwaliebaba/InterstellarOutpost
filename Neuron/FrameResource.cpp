@@ -128,7 +128,7 @@ static BOOL resAlloc(const char* pType, RES_TYPE** ppsFunc)
 {
   RES_TYPE* psT;
 
-#ifdef DEBUG
+#ifdef _DEBUG
   // Check for a duplicate type
   for (psT = psResTypes; psT; psT = psT->psNext)
     ASSERT_TEXT(strcmp(psT->aType, pType) != 0, "resAlloc: Duplicate function for type: %s", pType);
@@ -392,7 +392,7 @@ void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void
 #endif
   psRes->HashedID = DataIDHash;
 
-#ifdef DEBUG
+#ifdef _DEBUG
 #ifdef _WIN32
   strcpy(psRes->aID, DebugName);
 #endif
@@ -547,7 +547,7 @@ void* resGetDataFromHash(const char* pType, UDWORD HashedID)
     Fatal("resGetDataFromHash: Unknown ID:");
   }
 
-#ifdef DEBUG
+#ifdef _DEBUG
   psRes->usage += 1;
 #endif
 
@@ -583,7 +583,7 @@ void* resGetData(const char* pType, const STRING* pID)
     return nullptr;
   }
 
-#ifdef DEBUG
+#ifdef _DEBUG
   psRes->usage += 1;
 #endif
 
@@ -662,7 +662,7 @@ void resReleaseAll(void)
   {
     for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
-#ifdef DEBUG
+#ifdef _DEBUG
       if (psRes->usage == 0)
       {
         DBPRINTF(("%s resource: %s(%04x) not used\n", psT->aType, psRes->aID,psRes->HashedID));
@@ -699,7 +699,7 @@ void resReleaseBlockData(SDWORD blockID)
 
       if (resGetResBlockID(psRes) == blockID)
       {
-#ifdef DEBUG
+#ifdef _DEBUG
         if (psRes->usage == 0)
         {
           DBPRINTF(("{} resource: {:x} not used\n", psT->aType, psRes->HashedID));
@@ -740,7 +740,7 @@ void resReleaseAllData(void)
   {
     for (RES_DATA* psRes = psT->psRes; psRes; psRes = psNRes)
     {
-#ifdef DEBUG
+#ifdef _DEBUG
       if (psRes->usage == 0)
       {
         DBPRINTF(("%s resource: %x not used\n", psT->aType, psRes->HashedID));

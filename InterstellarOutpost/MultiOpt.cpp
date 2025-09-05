@@ -146,7 +146,7 @@ void recvOptions(NETMSG* pMsg)
   pos += sizeof(game);
   if (strncmp((CHAR*)game.version, buildTime, 8) != 0)
   {
-#ifndef DEBUG
+#ifndef _DEBUG
 		DBERROR(("Host is running a different version of Warzone2100."));
 #endif
 #ifdef COVERMOUNT
@@ -438,7 +438,7 @@ BOOL lobbyInitialise(void)
   // setup the encryption key 
 
   // hash the file to get the key.and catch out the exe patchers.
-#ifdef DEBUG
+#ifdef _DEBUG
   NETsetKey(0xdaf456, 0xb72a5, 0x114d0, 0x2a17);
 #else
 	NETsetKey(NEThashFile("warzone.exe"), 0xb72a5, 0x114d0, 0x2a7);

@@ -413,7 +413,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
     "null effect imd"));
   */
 
-#ifdef DEBUG
+#ifdef _DEBUG
   if (validatePie(group, type, asEffectsList[freeEffect].imd) == FALSE)
     ASSERT_TEXT(FALSE,"No PIE found or specified for an effect");
 #endif
@@ -424,7 +424,7 @@ void addEffect(iVector* pos, EFFECT_GROUP group, EFFECT_TYPE type, BOOL specifie
     freeEffect = 0;
 }
 
-#ifdef DEBUG
+#ifdef _DEBUG
 
 BOOL validatePie(EFFECT_GROUP group, EFFECT_TYPE type, iIMDShape* pie)
 {

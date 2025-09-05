@@ -44,7 +44,6 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="LegacyDebug.cpp" />
     <ClCompile Include="pch.cpp" />
     <ClCompile Include="Audio.cpp">
       <Filter>Sound</Filter>

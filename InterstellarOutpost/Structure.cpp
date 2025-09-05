@@ -3273,10 +3273,10 @@ BOOL CheckHaltOnMaxUnitsReached(STRUCTURE* psStructure)
       lastMaxUnitMessage = gameTime;
     }
     /*
-#ifdef DEBUG
+#ifdef _DEBUG
     else
     {
-      addConsoleMessage("DEBUG:OPPONENT HAS REACHED DROID LIMIT",DEFAULT_JUSTIFY);
+      addConsoleMessage("_DEBUG:OPPONENT HAS REACHED DROID LIMIT",DEFAULT_JUSTIFY);
     }
 #endif*/
 
@@ -4624,7 +4624,7 @@ BOOL validLocation(BASE_STATS* psStats, UDWORD x, UDWORD y, UDWORD player, BOOL 
     for (j = site.yTL; j <= site.yBR AND valid; j++)
     {
       //do this after the off-map check
-      /*#ifdef DEBUG
+      /*#ifdef _DEBUG
       if( gwZoneReachable(gwGetZone(i,j)) == FALSE)
       {
         // Can't ever drive there 
@@ -6016,7 +6016,7 @@ void setFlagPositionInc(void* pFunctionality, UDWORD player, UBYTE factoryType)
   UBYTE inc;
   UBYTE mask = 1;
   REPAIR_FACILITY* psRepair;
-#ifdef DEBUG
+#ifdef _DEBUG
 #endif
 
   ASSERT_TEXT(player < MAX_PLAYERS, "setFlagPositionInc: invalid player number");
@@ -6032,7 +6032,7 @@ void setFlagPositionInc(void* pFunctionality, UDWORD player, UBYTE factoryType)
   {
     const STRING* pType;
     //this may happen now with electronic warfare
-#ifdef DEBUG
+#ifdef _DEBUG
     switch (factoryType)
     {
       case FACTORY_FLAG:
@@ -6669,7 +6669,7 @@ void printStructureInfo(STRUCTURE* psStructure)
   switch (psStructure->pStructureType->type)
   {
     case REF_RESOURCE_EXTRACTOR:
-      /*#ifdef DEBUG
+      /*#ifdef _DEBUG
           CONPRINTF(ConsoleString,(ConsoleString,"%s - Resource Remaining %d - Unique ID %d",
             getStatName(psStructure->pStructureType), ((RES_EXTRACTOR *)psStructure->
             pFunctionality)->power,psStructure->id));
@@ -6678,7 +6678,7 @@ void printStructureInfo(STRUCTURE* psStructure)
             getStatName(psStructure->pStructureType), ((RES_EXTRACTOR *)psStructure->
             pFunctionality)->power));
       #endif*/
-#ifdef DEBUG
+#ifdef _DEBUG
       CONPRINTF(ConsoleString, (ConsoleString,"%s - Unique ID %d", getStatName(psStructure->pStructureType), psStructure->id));
 #else
       CONPRINTF(ConsoleString, (ConsoleString, getStatName(psStructure->pStructureType)));
@@ -6692,7 +6692,7 @@ void printStructureInfo(STRUCTURE* psStructure)
         if (psPowerGen->apResExtractors[i])
           numConnected++;
       }
-#ifdef DEBUG
+#ifdef _DEBUG
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s -  Connected %d of %d - Unique ID %d", getStatName(psStructure->pStructureType), numConnected ,
                   NUM_POWER_MODULES, psStructure->id));
@@ -6703,7 +6703,7 @@ void printStructureInfo(STRUCTURE* psStructure)
 #endif
       break;
     default:
-#ifdef DEBUG
+#ifdef _DEBUG
       CONPRINTF(ConsoleString,
                 (ConsoleString,"%s - Damage %d%% - Unique ID %d", getStatName(psStructure->pStructureType), 100 - PERCENT(
                   psStructure->body,

@@ -495,7 +495,7 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-#if defined(DEBUG) && defined(_WIN32)
+#if defined(_DEBUG) && defined(_WIN32)
   gwCheckZoneSizes();
 #endif
 

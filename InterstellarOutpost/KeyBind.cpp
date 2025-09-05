@@ -400,7 +400,7 @@ void kf_ToggleOutline(void)
 void kf_TogglePower(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer)
 {
 	return;
@@ -485,7 +485,7 @@ void kf_ScreenDump(void)
 void kf_AllAvailable(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
 	return;
@@ -931,7 +931,7 @@ void kf_SelectPlayer(void)
 {
   UDWORD playerNumber, prevPlayer;
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
 	return;
@@ -1127,7 +1127,7 @@ void kf_addInGameOptions(void)
 void kf_AddMissionOffWorld(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer)
 {
 	return;
@@ -1143,7 +1143,7 @@ if(bMultiPlayer)
 void kf_EndMissionOffWorld(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer)
 {
 	return;
@@ -1158,7 +1158,7 @@ if(bMultiPlayer)
 void kf_NewPlayerPower(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer)
 {
 	return;
@@ -1252,7 +1252,7 @@ void kf_TogglePowerBar(void) { togglePowerBar(); }
 void kf_ToggleDebugMappings(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
 	return;
@@ -1260,7 +1260,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 #endif
 #endif
 
-#ifndef DEBUG
+#ifndef _DEBUG
 	if(bAllowDebugMode)
 #endif
   {
@@ -1288,7 +1288,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 void kf_ToggleGodMode(void)
 {
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer && (NetPlay.bComms != 0) )
 {
 	return;
@@ -1744,7 +1744,7 @@ void kf_KillSelected(void)
   STRUCTURE* psCStruct,* psNStruct;
 
 #ifdef _WIN32
-#ifndef DEBUG
+#ifndef _DEBUG
 if(bMultiPlayer)
 {
 	return;

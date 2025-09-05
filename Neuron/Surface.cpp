@@ -153,7 +153,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
 
   DBP1(("to %p\n", *ppsSurface));
 
-#ifdef DEBUG
+#ifdef _DEBUG
   ddrval = (*ppsSurface)->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {

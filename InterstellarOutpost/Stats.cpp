@@ -503,7 +503,7 @@ BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize)
 
     psStats->numRounds = static_cast<UBYTE>(numRounds);
 
-    //#ifdef DEBUG
+    //#ifdef _DEBUG
     // Hack to get the current stats working... a zero flight speed value will cause an assert in projectile.c line 957
     //  I'm not sure if this should be on debug only...
     //    ... the last thing we want is for a zero value to get through on release (with no asserts!)
@@ -2250,7 +2250,7 @@ BOOL loadWeaponSounds(SBYTE* pSoundData, UDWORD bufferSize)
     if (weaponSoundID == 0) weaponSoundID = NO_SOUND;
     if (explosionSoundID == 0) explosionSoundID = NO_SOUND;
 
-#ifdef DEBUG
+#ifdef _DEBUG
     DBPRINTF(("%s : %d %d\n", WeaponName, weaponSoundID, explosionSoundID));
 
     if (((weaponSoundID < 0) || (weaponSoundID >= ID_MAX_SOUND)) &&

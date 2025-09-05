@@ -475,114 +475,6 @@ static	char *scr__push = scr__save+YYLMAX;
 
 #endif
 
-#ifdef LEX_WINDOWS
-
-/*
- * When using the windows features of lex,
- * it is necessary to load in the resources being
- * used, and when done with them, the resources must
- * be freed up, otherwise we have a windows app that
- * is not following the rules. Thus, to make scr_lex()
- * behave in a windows environment, create a new
- * scr_lex() which will call the original scr_lex() as
- * another function call. Observe ...
- */
-
-/*
- * The actual lex scanner (usually scr_lex(void)).
- * NOTE: you should invoke scr__init() if you are calling scr_lex()
- * with new input; otherwise old lookaside will get in your way
- * and scr_lex() will die horribly.
- */
-static int win_scr_lex();			/* prototype for windows scr_lex handler */
-
-YYDECL {
-	int wReturnValue;
-	HANDLE hRes_table;
-	unsigned short far *old_scr__la_act;	/* remember previous pointer values */
-	short far *old_scr__final;
-	scr__state_t far *old_scr__begin;
-	scr__state_t far *old_scr__next;
-	scr__state_t far *old_scr__check;
-	scr__state_t far *old_scr__default;
-	short far *old_scr__base;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst,
-		FindResource (hInst, "UD_RES_scr_LEX", "scr_LEXTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (0);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the scanner
-	 * (and remember previous pointer locations)
-	 */
-
-	old_scr__la_act = scr__la_act;
-	old_scr__final = scr__final;
-	old_scr__begin = scr__begin;
-	old_scr__next = scr__next;
-	old_scr__check = scr__check;
-	old_scr__default = scr__default;
-	old_scr__base = scr__base;
-
-	scr__la_act = (unsigned short far *)LockResource (hRes_table);
-	scr__final = (short far *)(scr__la_act + Sizeof_scr__la_act);
-	scr__begin = (scr__state_t far *)(scr__final + Sizeof_scr__final);
-	scr__next = (scr__state_t far *)(scr__begin + Sizeof_scr__begin);
-	scr__check = (scr__state_t far *)(scr__next + Sizeof_scr__next);
-	scr__default = (scr__state_t far *)(scr__check + Sizeof_scr__check);
-	scr__base = (scr__state_t far *)(scr__default + Sizeof_scr__default);
-
-
-	/*
-	 * call the standard scr_lex() code
-	 */
-
-	wReturnValue = win_scr_lex();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previously saved pointers
-	 */
-
-	scr__la_act = old_scr__la_act;
-	scr__final = old_scr__final;
-	scr__begin = old_scr__begin;
-	scr__next = old_scr__next;
-	scr__check = old_scr__check;
-	scr__default = old_scr__default;
-	scr__base = old_scr__base;
-
-	return (wReturnValue);
-}	/* end function */
-
-static int win_scr_lex() {
-
-#else /* LEX_WINDOWS */
-
 /*
  * The actual lex scanner (usually scr_lex(void)).
  * NOTE: you should invoke scr__init() if you are calling scr_lex()
@@ -591,8 +483,6 @@ static int win_scr_lex() {
  */
 YYDECL
 {
-#endif /* LEX_WINDOWS */
-
   register int c, i, scr_base;
   unsigned scr_st;	/* state */
   int scr_fmin, scr_fmax;	/* scr__la_act indices of final states */
@@ -1108,6 +998,6 @@ void scriptGetErrorData(int* pLine, char** ppText)
 int scr_wrap(void)
 {
   if (inComment)
-    dbg_ErrorBox("Warning: reched end of file in a comment");
+    Fatal("Warning: reched end of file in a comment");
   return 1;
 }

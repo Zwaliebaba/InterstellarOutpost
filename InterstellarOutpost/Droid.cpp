@@ -812,7 +812,7 @@ void droidGetNaybors(DROID* psDroid)
 
   // reset the naybor array
   numNaybors = 0;
-#ifdef DEBUG
+#ifdef _DEBUG
   memset(asDroidNaybors, 0xcd, sizeof(asDroidNaybors));
 #endif
 

@@ -1187,7 +1187,7 @@ exit:
   /* reset global pointer for object being routed */
   fpathSetCurrentObject(nullptr);
 
-#if defined(JOHN) && defined(DEBUG)
+#if defined(JOHN) && defined(_DEBUG)
   {
     MAPTILE* psTile;
 

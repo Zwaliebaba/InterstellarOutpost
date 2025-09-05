@@ -3082,7 +3082,7 @@ BOOL scrCreateAlliance(void)
   
       if(alliances[player1][player2] != ALLIANCE_FORMED)
       {
-  #ifdef DEBUG
+  #ifdef _DEBUG
         CONPRINTF(ConsoleString,(ConsoleString,"%d and %d form an alliance.",player1,player2));
   #endif
         sendAlliance((UBYTE)player1,(UBYTE)player2,ALLIANCE_FORMED,0);

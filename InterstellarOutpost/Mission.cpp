@@ -3113,7 +3113,7 @@ void missionContineButtonPressed(void)
   //	intRemoveMissionResultNoAnim();
 
   //just being paranoid here - definately don't want this in the final build
-#ifdef DEBUG
+#ifdef _DEBUG
   //in the final build we won't be able to get here beciase the CONTINUE button will not be available
   //if we're in debug mode and we've lost it is preferred if we just return to the game
   if (getDebugMappingStatus() AND testPlayerHasLost())

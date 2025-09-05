@@ -177,7 +177,7 @@ void blkReport(void)
 #endif
 #endif
 
-#ifdef DEBUG
+#ifdef _DEBUG
   UDWORD BlockNumber = 0;
 
   DBPRINTF(("\n\nBlock Report. Current Block={}:\n",(void*)memGetBlockHeap() ));
@@ -489,7 +489,7 @@ void blockUnsuspendUsage(void)
 
 void blockCurrentBlockInfo()
 {
-#ifdef DEBUG
+#ifdef _DEBUG
 
   BLOCK_HEAP* psCurHeap = memGetBlockHeap();
   if (psCurHeap == nullptr)

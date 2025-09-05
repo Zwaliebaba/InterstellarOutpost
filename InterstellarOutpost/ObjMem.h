@@ -12,12 +12,6 @@
 //the died flag for a droid is set to this when it gets added to the non-current list
 #define     NOT_CURRENT_LIST        1
 
-/* The memory heaps for the different object types */
-extern OBJ_HEAP* psStructHeap,* psFeatureHeap;
-
-// the memory heap for templates
-extern OBJ_HEAP* psTemplateHeap;
-
 /* The lists of objects allocated */
 extern DROID* apsDroidLists[MAX_PLAYERS];
 extern STRUCTURE* apsStructLists[MAX_PLAYERS];
@@ -105,7 +99,7 @@ extern BOOL checkValidId(UDWORD id);
 
 extern UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag);
 
-#ifdef DEBUG
+#ifdef _DEBUG
 extern void checkFactoryFlags(void);
 #endif
 #endif

@@ -235,7 +235,7 @@ BOOL treapDel(TREAP* psTreap, UDWORD key)
     return FALSE;
 
   // Release the node
-#ifdef DEBUG
+#ifdef _DEBUG
   FREE((void*)psDel->pFile);
 #endif
   HEAP_FREE(psTreap->psNodes, psDel);
