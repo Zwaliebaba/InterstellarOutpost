@@ -54,12 +54,6 @@ extern void memFreeRelease(void* pMemToFree);
 /* Check a pointer refers to a valid block of memory */
 extern BOOL memPointerValid(void* pPtr, size_t Size);
 
-/* Report on currently allocated memory */
-extern void memMemoryReport(STRING* pFileName);
-
-/* Display the memory treap */
-extern void memDisplayTreap(STRING* pFileName);
-
 #define MALLOC(size)		malloc(size)
 #define FREE(ptr)			free(ptr)
 #define PTRVALID(ptr, size)	(true)

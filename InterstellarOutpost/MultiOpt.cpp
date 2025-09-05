@@ -310,98 +310,6 @@ BOOL joinCampaign(UDWORD gameNumber, STRING* sPlayer)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-// HostArena
-/*
-BOOL hostArena(STRING *sGame, STRING *sPlayer)
-{
-	PLAYERSTATS playerStats;
-	UDWORD		numpl,i,j,pl;
-
-	game.type = DMATCH;
-	
-	freeMessages();		
-	if(!NetPlay.bLobbyLaunched)
-	{
-		NEThostGame(sGame,sPlayer,DMATCH,0,0,0,game.maxPlayers);			// temporary stuff  	
-	}
-	else
-	{
-		NETsetGameFlags(1,DMATCH);
-	// 2 is average ping
-		NETsetGameFlags(3,0);
-		NETsetGameFlags(4,0);
-	}
-
-	bMultiPlayer = TRUE;
-
-	for(i=0;i<MAX_PLAYERS;i++)
-	{
-		player2dpid[i] =0;
-	}
-
-	//pick a player
-#if 0
-	pl =0;
-#else
-	pl = rand()%game.maxPlayers;
-#endif
-
-	player2dpid[pl] = NetPlay.dpidPlayer;							// add ourselves to the array.
-	selectedPlayer = pl;	
-
-	ingame.localJoiningInProgress = TRUE;
-	ingame.JoiningInProgress[selectedPlayer] = TRUE;
-
-	loadMultiStats(sPlayer,&playerStats);						// load player stats!
-	setMultiStats(NetPlay.dpidPlayer,playerStats,FALSE);
-	setMultiStats(NetPlay.dpidPlayer,playerStats,TRUE);
-
-	numpl = NETplayerInfo(NULL);	
-
-	// may be more than one player already. check and resolve!
-	if(numpl >1)
-	{
-		for(j = 0;j<MAX_PLAYERS;j++)
-		{
-			if(NetPlay.players[j].dpid && (NetPlay.players[j].dpid != NetPlay.dpidPlayer))
-			{
-				for(i = 0;player2dpid[i] != 0;i++);
-				player2dpid[i] = NetPlay.players[j].dpid;
-				ingame.JoiningInProgress[i] = TRUE;
-			}
-		}
-	}
-
-	return TRUE;
-}
-
-// ////////////////////////////////////////////////////////////////////////////
-// JoinArena.
-BOOL joinArena(UDWORD gameNumber, STRING *playerName)
-{
-	PLAYERSTATS	playerStats;
-
-	if(!ingame.localJoiningInProgress)
-	{
-		game.type = DMATCH;
-		if(!NetPlay.bLobbyLaunched)
-		{
-			NETjoinGame(NetPlay.games[gameNumber].desc.guidInstance,playerName);	// join 
-		}
-		ingame.localJoiningInProgress	= TRUE;
-
-		loadMultiStats(playerName,&playerStats);
-		setMultiStats(NetPlay.dpidPlayer,playerStats,FALSE);
-		setMultiStats(NetPlay.dpidPlayer,playerStats,TRUE);
-		return FALSE;
-	}
-
-	bMultiPlayer = TRUE;
-	return TRUE;
-}
-*/
-
-// ////////////////////////////////////////////////////////////////////////////
 // Lobby launched. fires the correct routine when the game was lobby launched.
 BOOL LobbyLaunched(void)
 {
@@ -521,10 +429,8 @@ BOOL multiShutdown(void)
 
 BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew)
 {
-  DROID_TEMPLATE* psTempl;
+  DROID_TEMPLATE* psTempl = NEW DROID_TEMPLATE();
 
-  if (!HEAP_ALLOC(psTemplateHeap, &psTempl))
-    return FALSE;
   memcpy(psTempl, psNew, sizeof(DROID_TEMPLATE));
 
   psTempl->pName = (CHAR*)&psTempl->aName;
@@ -560,7 +466,7 @@ BOOL copyTemplateSet(UDWORD from, UDWORD to)
   while (apsDroidTemplates[to])				// clear the old template out.
   {
     psTempl = apsDroidTemplates[to]->psNext;
-    HEAP_FREE(psTemplateHeap, apsDroidTemplates[to]);
+    delete apsDroidTemplates[to];
     apsDroidTemplates[to] = psTempl;
   }
 

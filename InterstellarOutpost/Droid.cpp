@@ -2133,12 +2133,8 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
 
   for (UDWORD i = 0; i < NumDroids; i++)
   {
-    if (!HEAP_ALLOC(psTemplateHeap, (void**)&pDroidDesign))
-    {
-      DBERROR(("Out of memory - Droid Templates"));
-      return FALSE;
-    }
-    memset(pDroidDesign, 0, sizeof(DROID_TEMPLATE));
+    pDroidDesign = NEW DROID_TEMPLATE();
+    *pDroidDesign = {};
 
 #ifndef HASH_NAMES
     //pDroidDesign->pName = pDroidDesign->aName;
@@ -2157,36 +2153,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
     pDroidDesign->NameHash = HashedName;
     strcpy(droidName, strresGetString(NULL, HashedName));
 #else
-
-    //We ain't EVER going back to the way it was so..just store the long (translated) name in aName
-    /*#ifdef RESOURCE_NAMES
-        //get the name associated with the resource
-        if (!strresGetIDNum(psStringRes, componentName, &id))
-        {
-          DBERROR(("Unable to find string resource for %s", componentName));
-          return FALSE;
-        }
-
-        //get the string from the id and copy into the MALLOC'ed area
-        strcpy(droidName,strresGetString(psStringRes, id));
-
-    #elif defined STORE_RESOURCE_ID
-        //find the pointer where the string ID is stored
-        if (!strresGetIDString(psStringRes, componentName, &pDroidName))
-        {
-          DBERROR(("Unable to find string resource for %s", componentName));
-          return FALSE;
-        }
-        strcpy(droidName,pDroidName);
-    #else
-        strcpy(droidName,componentName);
-    #endif
-        //get the string from the id and copy into the MALLOC'ed area
-        strcpy(droidName,strresGetString(psStringRes, id));
-
-        //allocate storage for the name - constant array now (aName)
-        strncpy(pDroidDesign->pName,droidName, DROID_MAXNAME);
-        pDroidDesign->pName[DROID_MAXNAME-1]=0;*/
 
     /*ALWAYS get the name associated with the resource for PC regardless
     of STORE_RESOURCE_ID or RESOURCE_NAMES! - 25/06/98 AB*/
@@ -2283,8 +2249,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!found)
       {
         DBERROR(("Brain component not found for droid %s", getTemplateName(pDroidDesign)));
-        //				DBERROR(("Brain component not found for droid %s", pDroidDesign->pName));
-        return FALSE;
       }
     }
 
@@ -2537,35 +2501,14 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
 #else
       DBERROR(("Too many weapons have been allocated for droid Template: %s", pDroidDesign->aName));
 #endif
-
-      return FALSE;
     }
-    //check that not allocating more programs than allowed
-    /*if (((asBrainStats + pDroidDesign->asParts[COMP_BRAIN])->progCap <
-       pDroidDesign->numProgs) ||
-      pDroidDesign->numProgs > DROID_MAXPROGS)
-    {
-#ifdef HASH_NAMES
-      DBERROR(("Too many programs have been allocated for droid Template: %s",strresGetString(NULL,pDroidDesign->NameHash)));
-#else
-      DBERROR(("Too many programs have been allocated for droid Template: %s",getName(pDroidDesign->pName)));
-#endif
-      return FALSE;
-    }*/
 
     pDroidDesign->ref = REF_TEMPLATE_START + i;
-    /*	Loaded in from the database now AB 29/10/98
-    #ifndef PSX
-          pDroidDesign->multiPlayerID = i;			// another unique number, just for multiplayer stuff.
-    #endif
-    */
-    /* store global default design if found else
-     * store in the appropriate array
-     */
+
     if (pDroidDesign->droidType == DROID_DEFAULT)
     {
       memcpy(&sDefaultDesignTemplate, pDroidDesign, sizeof(DROID_TEMPLATE));
-      HEAP_FREE(psTemplateHeap, pDroidDesign);
+      pDroidDesign = NEW DROID_TEMPLATE();
     }
     else
     {
@@ -2582,7 +2525,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
   if (bDefaultTemplateFound == FALSE)
   {
     DBERROR(("loadUnitTemplates: default template not found\n"));
-    return FALSE;
   }
 
   return TRUE;
@@ -2605,7 +2547,6 @@ void initTemplatePoints(void)
 BOOL idfDroid(DROID* psDroid)
 {
   //add Cyborgs
-  //if (psDroid->droidType != DROID_WEAPON)
   if (!(psDroid->droidType == DROID_WEAPON || psDroid->droidType == DROID_CYBORG || psDroid->droidType == DROID_CYBORG_SUPER))
     return FALSE;
 
@@ -2619,7 +2560,6 @@ BOOL idfDroid(DROID* psDroid)
 BOOL templateIsIDF(DROID_TEMPLATE* psTemplate)
 {
   //add Cyborgs
-  //if (psTemplate->droidType != DROID_WEAPON)
   if (!(psTemplate->droidType == DROID_WEAPON || psTemplate->droidType == DROID_CYBORG || psTemplate->droidType == DROID_CYBORG_SUPER))
     return FALSE;
 
@@ -2632,25 +2572,6 @@ BOOL templateIsIDF(DROID_TEMPLATE* psTemplate)
 /* Return the type of a droid */
 DROID_TYPE droidType(DROID* psDroid)
 {
-  /*	DROID_TYPE	type;
-
-    if ((asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->location == LOC_TURRET)
-    {
-      type = DROID_SENSOR;
-    }
-    else if ((asECMStats + psDroid->asBits[COMP_ECM].nStat)->location == LOC_TURRET)
-    {
-      type = DROID_ECM;
-    }
-    else if (psDroid->asBits[COMP_CONSTRUCT].nStat != 0)
-    {
-      type = DROID_CONSTRUCT;
-    }
-    else
-    {
-      type = DROID_WEAPON;
-    }*/
-
   return psDroid->droidType;
 }
 
@@ -2659,10 +2580,6 @@ DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate)
 {
   DROID_TYPE type;
 
-  //	if (strcmp(psTemplate->pName, "BaBa People") == 0)
-  //	{
-  //		type = DROID_PERSON;
-  //	}
   if (psTemplate->droidType == DROID_PERSON)
     type = DROID_PERSON;
   else if (psTemplate->droidType == DROID_CYBORG)
@@ -2683,7 +2600,6 @@ DROID_TYPE droidTemplateType(DROID_TEMPLATE* psTemplate)
     type = DROID_ECM;
   else if (psTemplate->asParts[COMP_CONSTRUCT] != 0)
     type = DROID_CONSTRUCT;
-    //else if (psTemplate->asParts[COMP_REPAIRUNIT] != 0)
   else if ((asRepairStats + psTemplate->asParts[COMP_REPAIRUNIT])->location == LOC_TURRET)
     type = DROID_REPAIR;
   else if (psTemplate->asWeaps[0] != 0)
@@ -2729,10 +2645,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 
     player = RemapPlayerNumber(player);	// for psx ...
 
-    /*if (!getResourceName(TemplateName))
-    {
-      return FALSE;
-    }*/
 #ifdef _WIN32
     if (!getDroidResourceName(TemplateName))
       return FALSE;
@@ -2751,7 +2663,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 #ifdef HASH_NAMES
         if (pTemplate->NameHash == HashedName)
 #else
-        //if (!(strcmp(TemplateName, pTemplate->pName)))
         if (!(strcmp(TemplateName, pTemplate->aName)))
 #endif
         {
@@ -2794,12 +2705,7 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
       //check valid weapon/propulsion
       if (!checkValidWeaponForProp(pTemplate))
       {
-#ifdef _WIN32			// ffs
         DBERROR(("Weapon is invalid for air propulsion for template %s", pTemplate->aName));
-#else
-          DBERROR(("Weapon is invalid for air propulsion for template %p", pTemplate));
-#endif
-        return FALSE;
       }
 
       pTemplate->storeCount++;
@@ -2824,139 +2730,6 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
   return TRUE;
 }
 
-//Load the programs assigned to Droids in the Access database
-/*BOOL loadDroidPrograms(SBYTE *pProgramData, UDWORD bufferSize)
-{
-  SBYTE				*pStartProgramData;
-  UDWORD				NumPrograms = 0, i, incP, player;
-  STRING				ProgramName[MAX_NAME_SIZE], TemplateName[MAX_NAME_SIZE];
-  DROID_TEMPLATE		*pTemplate;
-  PROGRAM_STATS		*pPrograms = asProgramStats;
-  BOOL				recFound;
-  UWORD				SkippedProgramCount=0;
-
-#ifdef HASH_NAMES
-  UDWORD				HashedTemplateName,HashedProgramName;
-#endif
-
-  //initialise the store count variable
-  for (player=0; player < MAX_PLAYERS; player++)
-  {
-    for(pTemplate = apsDroidTemplates[player]; pTemplate != NULL;
-      pTemplate = pTemplate->psNext)
-    {
-      //clear the storage flags
-      pTemplate->storeCount = 0;
-    }
-  }
-
-  pStartProgramData = pProgramData;
-
-  NumPrograms = numCR((UBYTE *)pProgramData, bufferSize);
-
-  for (i=0; i < NumPrograms; i++)
-  {
-    recFound = FALSE;
-    //read the data into the storage - the data is delimeted using comma's
-    TemplateName[0] = '\0';
-    ProgramName[0] = '\0';
-    sscanf(pProgramData,"%[^','],%[^','],%d", &TemplateName, &ProgramName, &player);
-
-    //if (!getResourceName(TemplateName))
-    //{
-    //	return FALSE;
-    //}
-#ifdef _WIN32
-    if (!getDroidResourceName(TemplateName))
-    {
-      return FALSE;
-    }
-#endif
-    if (!getResourceName(ProgramName))
-    {
-      return FALSE;
-    }
-#ifdef HASH_NAMES
-    HashedTemplateName=HashString(TemplateName);
-    HashedProgramName=HashString(ProgramName);
-#endif
-
-    if (player < MAX_PLAYERS)
-    {
-      //loop through each droid to compare the name
-      for(pTemplate = apsDroidTemplates[player]; pTemplate != NULL; pTemplate =
-        pTemplate->psNext)
-      {
-
-#ifdef HASH_NAMES
-        if (pTemplate->NameHash==HashedTemplateName)
-#else
-        //if (!(strcmp(TemplateName, pTemplate->pName)))
-        if (!(strcmp(TemplateName, pTemplate->aName)))
-#endif
-        {
-
-          //Template found
-          for (incP=0; incP < numProgramStats; incP++)
-          {
-#ifdef HASH_NAMES
-            if (pPrograms[incP].NameHash==HashedProgramName)
-#else
-            if (!(strcmp(ProgramName, pPrograms[incP].pName)))
-#endif
-            {
-              //Program found, alloc this to the current Template
-              pTemplate->asProgs[pTemplate->storeCount] = incP;
-              recFound = TRUE;
-              //check not allocating more than allowed
-              if (pTemplate->storeCount > (SDWORD)pTemplate->numProgs)
-              {
-                DBERROR(("Trying to allocate more programs than allowed for Template"));
-                return FALSE;
-              }
-              pTemplate->storeCount++;
-              break;
-            }
-          }
-          //if program not found - error
-          if (!recFound)
-          {
-            DBERROR(("Unable to find Program"));
-            return FALSE;
-          }
-          else
-          {
-            break;
-          }
-        }
-      }
-
-      //if Template not found - error
-      if (!recFound)
-      {
-        DBERROR(("Unable to allocate all Template programs"));
-        return FALSE;
-      }
-
-    }
-    else
-    {
-      SkippedProgramCount++;
-    }
-
-    //increment the pointer to the start of the next record
-    pProgramData = strchr(pProgramData,'\n') + 1;
-  }
-
-  if (SkippedProgramCount>0)
-  {
-    DBERROR(("Illegal player number in %d droid programs",SkippedProgramCount));
-  }
-
-//	FREE(pStartProgramData);
-  return TRUE;
-}*/
-
 //free the storage for the droid templates
 BOOL droidTemplateShutDown()
 {
@@ -2967,7 +2740,7 @@ BOOL droidTemplateShutDown()
     for (DROID_TEMPLATE* pTemplate = apsDroidTemplates[player]; pTemplate != nullptr; pTemplate = pNext)
     {
       pNext = pTemplate->psNext;
-      HEAP_FREE(psTemplateHeap, pTemplate);
+      pTemplate = NEW DROID_TEMPLATE();
     }
     apsDroidTemplates[player] = nullptr;
   }
@@ -3037,9 +2810,7 @@ UDWORD calcDroidBaseBody(DROID* psDroid)
   body += (((asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat)->body * (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->body) / 100);
 
   /* Add the weapon body points */
-  //for(i=0; i<psDroid->numWeaps; i++)
   if (psDroid->asWeaps[0].nStat > 0)
-    //body += (asWeaponStats + psDroid->asWeaps[i].nStat)->body;
     body += (asWeaponStats + psDroid->asWeaps[0].nStat)->body;
 
   return body;
@@ -3050,18 +2821,6 @@ UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, UBYTE playe
 {
   UDWORD speed;
 
-  //return ((asBodyStats + psTemplate->asParts[COMP_BODY])->
-  //	powerOutput * 100) / weight;
-  /*if (psTemplate->droidType == DROID_CYBORG)
-  {
-    return (bodyPower(asBodyStats + psTemplate->asParts[COMP_BODY],
-      player, CYBORG_BODY_UPGRADE) * 100) / weight;
-  }
-  else
-  {
-    return (bodyPower(asBodyStats + psTemplate->asParts[COMP_BODY],
-      player, DROID_BODY_UPGRADE) * 100) / weight;
-  }*/
   if (psTemplate->droidType == DROID_CYBORG OR psTemplate->droidType == DROID_CYBORG_SUPER OR psTemplate->droidType == DROID_CYBORG_CONSTRUCT OR
     psTemplate->droidType == DROID_CYBORG_REPAIR)
     speed = (asPropulsionTypes[(asPropulsionStats + psTemplate->asParts[COMP_PROPULSION])->propulsionType].powerRatioMult *
@@ -3085,9 +2844,6 @@ UDWORD calcDroidBaseSpeed(DROID_TEMPLATE* psTemplate, UDWORD weight, UBYTE playe
 /* Calculate the speed of a droid over a terrain */
 UDWORD calcDroidSpeed(UDWORD baseSpeed, UDWORD terrainType, UDWORD propIndex)
 {
-  //	return baseSpeed * getSpeedFactor(terrainType,
-  //		(asPropulsionStats + propIndex)->propulsionType) / 100;
-
   //need to ensure doesn't go over the max speed possible for this propulsion
   UDWORD droidSpeed = baseSpeed * getSpeedFactor(terrainType, (asPropulsionStats + propIndex)->propulsionType) / 100;
   if (droidSpeed > (asPropulsionStats + propIndex)->maxSpeed)
@@ -3119,44 +2875,8 @@ UDWORD calcTemplateBuild(DROID_TEMPLATE* psTemplate)
     build += (asWeaponStats + psTemplate->asWeaps[i])->buildPoints;
   }
 
-  //add program power
-  /*for(i=0; i<psTemplate->numProgs; i++)
-  {
-    ASSERT_TEXT(psTemplate->asProgs[i]<numProgramStats,
-      //"Invalid Template program for %s", psTemplate->pName));
-      "Invalid Template program for %s", getTemplateName(psTemplate)));
-    build += (asProgramStats + psTemplate->asProgs[i])->buildPoints;
-  }*/
-
   return build;
 }
-
-/* Calculate the points required to build the droid */
-/*UDWORD calcDroidBuild(DROID *psDroid)
-{
-  UDWORD	build, i;
-
-  build = (asBodyStats + psDroid->asBits[COMP_BODY].nStat)->buildPoints +
-  (asBrainStats + psDroid->asBits[COMP_BRAIN].nStat)->buildPoints +
-  (asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat)->buildPoints +
-  (asSensorStats + psDroid->asBits[COMP_SENSOR].nStat)->buildPoints +
-  (asECMStats + psDroid->asBits[COMP_ECM].nStat)->buildPoints +
-  (asRepairStats + psDroid->asBits[COMP_REPAIRUNIT].nStat)->buildPoints;
-
-  //add weapon power
-  for(i=0; i<psDroid->numWeaps; i++)
-  {
-    build += (asWeaponStats + psDroid->asWeaps[i].nStat)->buildPoints;
-  }
-
-  //add program power
-  for(i=0; i<psDroid->numProgs; i++)
-  {
-    build += psDroid->asProgs[i].psStats->buildPoints;
-  }
-
-  return build;
-}*/
 
 /* Calculate the power points required to build/maintain a template */
 UDWORD calcTemplatePower(DROID_TEMPLATE* psTemplate)
@@ -3176,12 +2896,6 @@ UDWORD calcTemplatePower(DROID_TEMPLATE* psTemplate)
   //add weapon power
   for (UDWORD i = 0; i < psTemplate->numWeaps; i++)
     power += (asWeaponStats + psTemplate->asWeaps[i])->buildPower;
-
-  //add program power
-  /*for(i=0; i<psTemplate->numProgs; i++)
-  {
-    power += (asProgramStats + psTemplate->asProgs[i])->buildPower;
-  }*/
 
   return power;
 }
@@ -3204,16 +2918,8 @@ UDWORD calcDroidPower(DROID* psDroid)
     / 100);
 
   //add weapon power
-  //for(i=0; i<psDroid->numWeaps; i++)
   if (psDroid->asWeaps[0].nStat > 0)
-    //power += (asWeaponStats + psDroid->asWeaps[i].nStat)->buildPower;
     power += (asWeaponStats + psDroid->asWeaps[0].nStat)->buildPower;
-
-  //add program power
-  /*	for(i=0; i<psDroid->numProgs; i++)
-    {
-      power += (asProgramStats + psDroid->asProgs[i])->buildPower;
-    }*/
 
   return power;
 }
@@ -3225,48 +2931,9 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
 {
   DROID* psDroid;
   DROID_GROUP* psGrp;
-  //DROID_TEMPLATE	*psCurrTempl, *psPrevTempl;
   UDWORD inc;
-  //	UDWORD			mapX, mapY;
   UDWORD numKills;
   SDWORD experienceLoc;
-  //	UDWORD			tileX,tileY;
-  //	BOOL			gotPos;
-  //	UDWORD			numIts;
-
-#ifdef _WIN32
-  /*
-  if(bMultiPlayer)
-  {
-    for(psDroid=apsDroidLists[selectedPlayer],i=0;
-    psDroid; psDroid = psDroid->psNext,i++)
-    {
-    }
-    if(i>=80)
-    {
-      if(player == selectedPlayer)
-      {
-        addConsoleMessage("Cannot build new unit - Command Control limit reached (DEMO)",LEFT_JUSTIFY);
-        return(NULL);
-      }
-    }
-  }
-  */
-#endif
-
-  //don't worry if not on homebase cos not being drawn yet
-  // this check no longer required coz John says so JPS 7Jan99
-  /*
-    if (!onMission)
-    {
-      if ( TILE_OCCUPIED(mapTile(x >> TILE_SHIFT, y >> TILE_SHIFT)) )
-      {
-        DBPRINTF(("droid build: tile occupied\n"));
-        ASSERT_TEXT(FALSE,"Can't build a droid cos there's somthing here"));
-        return NULL;
-      }
-    }
-  */
 
   //allocate memory
   if (!createDroid(player, &psDroid))
@@ -3326,8 +2993,6 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   psDroid->lastSync = 0;
 #endif
 
-  //	psDroid->activeWeapon = -1;
-  //psDroid->activeProg = -1;
   psDroid->psCurAnim = nullptr;
   psDroid->group = UBYTE_MAX;
   psDroid->psBaseStruct = nullptr;
@@ -3350,20 +3015,6 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   else
     psDroid->numKills = 0;
 
-  //	//create the droids weapons	- done in droidSetBits()
-
-  //create the droids programs
-  /*psDroid->numProgs = pTemplate->numProgs;
-  if (pTemplate->numProgs > 0)
-  {
-    for (inc=0; inc < pTemplate->numProgs; inc++)
-    {
-      psDroid->asProgs[inc].psStats = asProgramStats + pTemplate->asProgs[inc];
-    }
-    //set the first program to be the current one
-    psDroid->activeProg = 0;
-  }*/
-
   droidSetBits(pTemplate, psDroid);
 
   //calculate the droids total weight
@@ -3373,20 +3024,6 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   psDroid->baseSpeed = calcDroidBaseSpeed(pTemplate, psDroid->weight, static_cast<UBYTE>(player));
 
   initDroidMovement(psDroid);
-  /*psDroid->sMove.fx = MAKEFRACT(psDroid->x);
-  psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-//	psDroid->sMove.Speed = 0;
-  psDroid->sMove.speed = MAKEFRACT(0);
-  psDroid->sMove.dir = 0;
-  psDroid->sMove.bumpDir = 0;
-  psDroid->sMove.speed = MAKEFRACT(0);
-  psDroid->sMove.Status = MOVEINACTIVE;
-//	psDroid->sMove.speedChange = FALSE;
-//	psDroid->sMove.lastTime=0;
-  psDroid->sMove.Direction=0;
-  psDroid->sMove.Direction3D=0;
-  psDroid->sMove.psFormation = NULL;*/
-
   psDroid->direction = 0;
   psDroid->pitch = 0;
   psDroid->roll = 0;
@@ -3400,30 +3037,16 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   psDroid->timeLastHit = UDWORD_MAX;
   psDroid->lastHitWeapon = UDWORD_MAX;	// no such weapon
 #endif
-  //allocate 'easy-access' data!
-  //psDroid->sensorRange = (asSensorStats + pTemplate->asParts
-  //	[COMP_SENSOR])->range;
-  //psDroid->sensorPower = (asSensorStats + pTemplate->asParts
-  //	[COMP_SENSOR])->power;
   psDroid->sensorRange = sensorRange((asSensorStats + pTemplate->asParts[COMP_SENSOR]), static_cast<UBYTE>(player));
   psDroid->sensorPower = sensorPower((asSensorStats + pTemplate->asParts[COMP_SENSOR]), static_cast<UBYTE>(player));
 
-  /*psDroid->power = (asPowerStats + pTemplate->asParts
-    [COMP_POWERPLANT])->output;
-  psDroid->power = (asBodyStats + pTemplate->asParts[COMP_BODY])->
-    powerOutput;*/
-
-  //psDroid->ECMMod = (asECMStats + pTemplate->asParts[COMP_ECM])->power;
   psDroid->ECMMod = ecmPower((asECMStats + pTemplate->asParts[COMP_ECM]), static_cast<UBYTE>(player));
 
-  //psDroid->body = (asBodyStats + pTemplate->asParts[COMP_BODY])->bodyPoints;
   psDroid->body = calcTemplateBody(pTemplate, static_cast<UBYTE>(player));
   psDroid->originalBody = psDroid->body;
 
-  //if (psDroid->droidType == DROID_CYBORG)
   if (cyborgDroid(psDroid))
     for (inc = 0; inc < NUM_WEAPON_CLASS; inc++)
-      //psDroid->armour[inc] = (asBodyStats + pTemplate->asParts[COMP_BODY])->armourValue[inc];
       psDroid->armour[inc] = bodyArmour(asBodyStats + pTemplate->asParts[COMP_BODY], static_cast<UBYTE>(player), CYBORG_BODY_UPGRADE,
                                         static_cast<WEAPON_CLASS>(inc));
   else
@@ -3431,25 +3054,15 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
       psDroid->armour[inc] = bodyArmour(asBodyStats + pTemplate->asParts[COMP_BODY], static_cast<UBYTE>(player), DROID_BODY_UPGRADE,
                                         static_cast<WEAPON_CLASS>(inc));
 
-  /*(asArmourStats + pTemplate->asParts[COMP_ARMOUR])->
-  strength;*/
-
-  //allocate the power points
-  //psDroid->power = pTemplate->powerPoints;
   //init the resistance to indicate no EW performed on this droid
   psDroid->resistance = ACTION_START_TIME;
 
   memset(psDroid->visible, 0, sizeof(psDroid->visible));
   psDroid->visible[psDroid->player] = UBYTE_MAX;
-  //psDroid->damage = droidDamage;
   psDroid->died = 0;
   psDroid->inFire = FALSE;
   psDroid->burnStart = 0;
   psDroid->burnDamage = 0;
-  //	psDroid->sAI.state = AI_PAUSE;
-  //	psDroid->sAI.psTarget = NULL;
-  //	psDroid->sAI.psSelectedWeapon = NULL;
-  //	psDroid->sAI.psStructToBuild = NULL;
   psDroid->sDisplay.screenX = OFF_SCREEN;
   psDroid->sDisplay.screenY = OFF_SCREEN;
   psDroid->sDisplay.screenR = 0;
@@ -3469,12 +3082,10 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
     clustNewDroid(psDroid);
   }
 
-#ifdef _WIN32
   // ajl. droid will be created, so inform others
   if (bMultiPlayer)
     if (SendDroid(pTemplate, x, y, static_cast<UBYTE>(player), psDroid->id) == FALSE)
       return nullptr;
-#endif
 
   /* transporter-specific stuff */
   if (psDroid->droidType == DROID_TRANSPORTER)
@@ -3503,9 +3114,7 @@ void initDroidMovement(DROID* psDroid)
 
   psDroid->sMove.fx = MAKEFRACT(psDroid->x);
   psDroid->sMove.fy = MAKEFRACT(psDroid->y);
-#ifdef _WIN32
   psDroid->sMove.fz = MAKEFRACT(psDroid->z);
-#endif
 }
 
 // Set the asBits in a DROID structure given it's template.
@@ -3517,21 +3126,16 @@ void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
   psDroid->direction = 0;
   psDroid->pitch = 0;
   psDroid->roll = 0;
-  //psDroid->turretRotRate = 360;
   psDroid->turretRotation = 0;
   psDroid->turretPitch = 0;
-
-  //	psDroid->ECMMod = (asECMStats + pTemplate->asParts[COMP_ECM])->power;
 
   psDroid->body = calcTemplateBody(pTemplate, psDroid->player);
   psDroid->originalBody = psDroid->body;
 
   //create the droids weapons	
-  //psDroid->numWeaps = pTemplate->numWeaps;
   psDroid->asWeaps[0].nStat = 0;
   if (pTemplate->numWeaps > 0)
   {
-    //for (inc=0; inc < pTemplate->numWeaps; inc++)
     //can only have one weapon now
     UDWORD inc = 0;
     {
@@ -3541,13 +3145,9 @@ void droidSetBits(DROID_TEMPLATE* pTemplate, DROID* psDroid)
       psDroid->asWeaps[inc].recoilValue = 0;
       psDroid->asWeaps[inc].ammo = (asWeaponStats + psDroid->asWeaps[inc].nStat)->numRounds;
     }
-    //set the first weapon to be the current one
-    //		psDroid->activeWeapon = 0;
   }
   //allocate the components hit points
   psDroid->asBits[COMP_BODY].nStat = static_cast<UBYTE>(pTemplate->asParts[COMP_BODY]);
-  //psDroid->asBits[COMP_BODY].hitPoints = 
-  //	(asBodyStats + pTemplate->asParts[COMP_BODY])->hitPoints;
 
   // ajl - changed this to init brains for all droids (crashed)
   psDroid->asBits[COMP_BRAIN].nStat = 0;
@@ -4088,13 +3688,10 @@ void setSelectedCommander(UDWORD commander)
 /* calculate muzzle tip location in 3d world */
 BOOL calcDroidMuzzleLocation(DROID* psDroid, iVector* muzzle)
 {
-  //	UDWORD turretType;
-  //	UDWORD bodyType;
   iVector barrel;
 
   iIMDShape* psShape = BODY_IMD(psDroid, psDroid->player);
   iIMDShape* psWeapon = WEAPON_IMD(psDroid, psDroid->player);
-  iIMDShape* psWeaponMount = WEAPON_MOUNT_IMD(psDroid, psDroid->player);
 
   if (psShape AND psShape->nconnectors)
   {

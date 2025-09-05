@@ -424,77 +424,27 @@ BOOL aiChooseSensorTarget(BASE_OBJECT* psObj, BASE_OBJECT** ppsTarget)
   }
   else
   {
-    //AB 3/9/99 - the SUPER_SENSOR now uses the stat defined range - same as all other sensors
-    //new for the SUPER sensor which can see EVERYWHERE!
-    /*if (bSuperSensor)
+    SDWORD tarDist = SDWORD_MAX;
+    psTarget = nullptr;
+    gridStartIterate(psObj->x, psObj->y);
+    BASE_OBJECT* psCurr = gridIterate();
+    while (psCurr != nullptr)
     {
-        DROID       *psDroid;
-        STRUCTURE   *psStruct;
-        UBYTE       player;
-
-        tarDist = SDWORD_MAX;
-        psTarget = NULL;
-        /*just go through the list of droids/structures for the oppositions 
-        and get the nearest target. This might be REAL slow...*
-        for (player = 0; player < MAX_PLAYERS; player++)
+      //don't target features
+      if (psCurr->type != OBJ_FEATURE)
+        if (psObj->player != psCurr->player && !aiCheckAlliances(psCurr->player, psObj->player) && !aiObjIsWall(psCurr))
         {
-            //ignore the Sensor Structure's objects
-            if ((player == psObj->player) OR (aiCheckAlliances(player,psObj->player)))
-            {
-                continue;
-            }
-            for (psDroid = apsDroidLists[player]; psDroid; psDroid = psDroid->psNext)
-            {
-                //everything is visible!
-      xdiff = psDroid->x - psObj->x;
-      ydiff = psDroid->y - psObj->y;
-      distSq = xdiff*xdiff + ydiff*ydiff;
-                //store if nearer
-                if (distSq < tarDist)
-                {
-          psTarget = (BASE_OBJECT *)psDroid;
-          tarDist = distSq;
-                }
-            }
-            for (psStruct = apsStructLists[player]; psStruct; psStruct = psStruct->psNext)
-            {
-                //everything is visible!
-      xdiff = psStruct->x - psObj->x;
-      ydiff = psStruct->y - psObj->y;
-      distSq = xdiff*xdiff + ydiff*ydiff;
-                //store if nearer
-                if (distSq < tarDist)
-                {
-          psTarget = (BASE_OBJECT *)psStruct;
-          tarDist = distSq;
-                }
-            }
-        }
-    }
-    else*/
-    {
-      SDWORD tarDist = SDWORD_MAX;
-      psTarget = nullptr;
-      gridStartIterate(psObj->x, psObj->y);
-      BASE_OBJECT* psCurr = gridIterate();
-      while (psCurr != nullptr)
-      {
-        //don't target features
-        if (psCurr->type != OBJ_FEATURE)
-          if (psObj->player != psCurr->player && !aiCheckAlliances(psCurr->player, psObj->player) && !aiObjIsWall(psCurr))
+          // See if in sensor range and visible
+          xdiff = psCurr->x - psObj->x;
+          ydiff = psCurr->y - psObj->y;
+          SDWORD distSq = xdiff * xdiff + ydiff * ydiff;
+          if (distSq < static_cast<SDWORD>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
           {
-            // See if in sensor range and visible
-            xdiff = psCurr->x - psObj->x;
-            ydiff = psCurr->y - psObj->y;
-            SDWORD distSq = xdiff * xdiff + ydiff * ydiff;
-            if (distSq < static_cast<SDWORD>(radSquared) && psCurr->visible[psObj->player] && distSq < tarDist)
-            {
-              psTarget = psCurr;
-              tarDist = distSq;
-            }
+            psTarget = psCurr;
+            tarDist = distSq;
           }
-        psCurr = gridIterate();
-      }
+        }
+      psCurr = gridIterate();
     }
 
     if (psTarget)
@@ -577,7 +527,7 @@ void aiUpdateDroid(DROID* psDroid)
       orderDroidObj(psDroid, DORDER_OBSERVE, psTarget);
     else
       orderDroidObj(psDroid, DORDER_ATTACKTARGET, psTarget);
-    DBP1(("Unit(%s) attacking : %d\n", psDroid->pName, psTarget->id));
+
     turnOffMultiMsg(FALSE);
   }
 }

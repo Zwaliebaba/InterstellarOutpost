@@ -60,9 +60,6 @@ static void memTreapDestroy(TREAP_NODE* psRoot)
 /* Shutdown the memory system */
 void memShutDown(void)
 {
-  // Report any memory still allocated
-  memMemoryReport(nullptr);
-
   // Free up the allocated memory
   memTreapDestroy((TREAP_NODE*)psMemRoot);
 }
@@ -427,58 +424,5 @@ void memMemoryDump(MEM_NODE* Node)
   DBPRINTF(("----------------\nMemory Summary\n%d Bytes allocated in %d handy size chunks\n\n", MemTotalAllocated,MemTotalEntries));
   for (i = 0; i < static_cast<SDWORD>(MemTotalModules); i++)
     DBPRINTF(("%d) [%s] %ld allocations totalling %ld bytes\n",i,MemModuleInfo[i].pFile,MemModuleInfo[i].Count,MemModuleInfo[i].Total));
-#endif
-}
-
-/* Report on currently allocated memory.
- * If pFileName is not NULL send the report to the specified file.
- * If pFileName is NULL the report goes to DBPRINTF
- */
-void memMemoryReport(STRING* pFileName)
-{
-#if DEBUG_MALLOC
-  SDWORD TotMem;
-
-  if (pFileName)
-  {
-    DBOUTPUTFILE(pFileName);
-    DBNOOUTPUTSTRING();
-  }
-
-  DBPRINTF(("\nMemory Allocation Report\n\n"));
-  if (!psMemRoot)
-    DBPRINTF(("No memory Allocated\n\n"));
-  else
-  {
-    TotMem = memRecReport(psMemRoot);
-
-    DBPRINTF(("\nTotal memory allocated : "));
-    if (TotMem < SHOW_KB_LIMIT)
-      DBPRINTF(("%d Bytes\n\n", TotMem));
-    else
-      DBPRINTF(("%d Kb\n\n", (TotMem/1024)));
-  }
-
-  DBNOOUTPUTFILE();
-  DBSETOUTPUTSTRING();
-#endif
-}
-
-/* Display the memory treap */
-void memDisplayTreap(STRING* pFileName)
-{
-#if DEBUG_MALLOC
-  if (pFileName)
-  {
-    DBOUTPUTFILE(pFileName);
-    DBNOOUTPUTSTRING();
-  }
-
-  DBPRINTF(("\nMemory Allocation Treap\n\n"));
-
-  treapDisplayRec((TREAP_NODE*)psMemRoot, 0);
-
-  DBNOOUTPUTFILE();
-  DBSETOUTPUTSTRING();
 #endif
 }

@@ -2,7 +2,6 @@
 #include "WinMain.h"
 #include <direct.h>
 #include "audio.h"
-#include "cdSpan.h"
 #include "clParse.h"
 #include "config.h"
 #include "d3drender.h"
@@ -46,14 +45,6 @@ BOOL frontendInitialised = FALSE;
 BOOL reInit = FALSE;
 BOOL bGlideFound = FALSE;
 BOOL bDisableLobby;
-
-// callback functions for message boxes and assert boxes
-DB_MBRETVAL fxMBCallback(SBYTE* pBuffer)
-{
-  (void)pBuffer;
-
-  return DBR_USE_WINDOWS_MB;
-}
 
 int WINAPI WinMain(HINSTANCE hInstance,		 
                    HINSTANCE hPrevInstance, 

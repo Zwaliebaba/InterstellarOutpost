@@ -3544,7 +3544,7 @@ void intProcessDesign(UDWORD id)
               // Delete the template.
               //before deleting the template, need to make sure not being used in production
               deleteTemplateFromProduction(psTempl, static_cast<UBYTE>(selectedPlayer));
-              HEAP_FREE(psTemplateHeap, psTempl);
+              delete psTempl;
 
               /* get previous template and set as current */
               psTempl = apsTemplateList[i - 1];
@@ -4033,12 +4033,7 @@ void intProcessDesign(UDWORD id)
                   if (psTempl == nullptr)
                   {
                     /* The design needs a new template in the list */
-                    if (!HEAP_ALLOC(psTemplateHeap, &psTempl))
-                    {
-                      DBPRINTF(("saveTemplate: heap alloc failed\n"));
-                      return FALSE;
-                    }
-
+                    psTempl = NEW DROID_TEMPLATE();
                     psTempl->ref = REF_TEMPLATE_START;
                     newTemplate = TRUE;
                     /* Add it to temp array */

@@ -1648,7 +1648,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
       for (pTemplate = apsDroidTemplates[0]; pTemplate != nullptr; pTemplate = pNext)
       {
         pNext = pTemplate->psNext;
-        HEAP_FREE(psTemplateHeap, pTemplate);
+        delete pTemplate;
       }
       apsDroidTemplates[0] = nullptr;
     }
@@ -1661,7 +1661,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
         {
           DROID_TEMPLATE* psTempl;
           psTempl = apsDroidTemplates[inc]->psNext;
-          HEAP_FREE(psTemplateHeap, apsDroidTemplates[inc]);
+          delete apsDroidTemplates[inc];
           apsDroidTemplates[inc] = psTempl;
         }
 
@@ -6425,7 +6425,6 @@ BOOL loadSaveTemplate(UBYTE* pFileData, UDWORD filesize)
 BOOL loadSaveTemplateV7(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE_V2 sSaveTemplate;
-  DROID_TEMPLATE* psTemplate;
   UDWORD i;
   SDWORD compInc;
 
@@ -6447,11 +6446,7 @@ BOOL loadSaveTemplateV7(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
       continue;
 
     //create the Template
-    if (!HEAP_ALLOC(psTemplateHeap, &psTemplate))
-    {
-      DBERROR(("Out of memory"));
-      goto error;
-    }
+    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6461,7 +6456,6 @@ BOOL loadSaveTemplateV7(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     psTemplate->ref = psSaveTemplate->ref;
     psTemplate->droidType = static_cast<DROID_TYPE>(psSaveTemplate->droidType);
     BOOL found = TRUE;
-    //for (i=0; i < DROID_MAXCOMP; i++) - not intestested in the first comp - COMP_UNKNOWN
     for (i = 1; i < DROID_MAXCOMP; i++)
     {
       //DROID_MAXCOMP has changed to remove COMP_PROGRAM so hack here to load old save games!
@@ -6483,7 +6477,7 @@ BOOL loadSaveTemplateV7(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+      delete psTemplate;
       continue;
     }
     psTemplate->numWeaps = psSaveTemplate->numWeaps;
@@ -6505,7 +6499,7 @@ BOOL loadSaveTemplateV7(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+     delete psTemplate;
       continue;
     }
 
@@ -6531,7 +6525,6 @@ error: droidTemplateShutDown();
 BOOL loadSaveTemplateV14(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE_V14 sSaveTemplate;
-  DROID_TEMPLATE* psTemplate,* psDestTemplate;
   UDWORD i;
   SDWORD compInc;
 
@@ -6555,11 +6548,7 @@ BOOL loadSaveTemplateV14(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
       continue;
 
     //create the Template
-    if (!HEAP_ALLOC(psTemplateHeap, &psTemplate))
-    {
-      DBERROR(("Out of memory"));
-      goto error;
-    }
+    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6592,7 +6581,7 @@ BOOL loadSaveTemplateV14(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+      delete psTemplate;
       continue;
     }
     psTemplate->numWeaps = psSaveTemplate->numWeaps;
@@ -6614,7 +6603,7 @@ BOOL loadSaveTemplateV14(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+      delete psTemplate;
       continue;
     }
 
@@ -6625,17 +6614,10 @@ BOOL loadSaveTemplateV14(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     psTemplate->buildPoints = calcTemplateBuild(psTemplate);
     psTemplate->powerPoints = calcTemplatePower(psTemplate);
 
-#ifdef NEW_SAVE_V14
-    //		if (psSaveTemplate->player == 0)
-    //		{
-    //			DBPRINTF(("building from save %s %d\n",psTemplate->aName,psTemplate->multiPlayerID));
-    //		}
-#endif
-
     //store it in the apropriate player' list
     //if a template with the same multiplayerID exists overwrite it
     //else add this template to the top of the list
-    psDestTemplate = apsDroidTemplates[psSaveTemplate->player];
+    DROID_TEMPLATE* psDestTemplate = apsDroidTemplates[psSaveTemplate->player];
     while (psDestTemplate != nullptr)
     {
       if (psTemplate->multiPlayerID == psDestTemplate->multiPlayerID)
@@ -6667,7 +6649,7 @@ error: droidTemplateShutDown();
 BOOL loadSaveTemplateV(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
 {
   SAVE_TEMPLATE sSaveTemplate;
-  DROID_TEMPLATE* psTemplate,* psDestTemplate;
+  DROID_TEMPLATE* psDestTemplate;
   UDWORD i;
   SDWORD compInc;
 
@@ -6691,11 +6673,7 @@ BOOL loadSaveTemplateV(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
       continue;
 
     //create the Template
-    if (!HEAP_ALLOC(psTemplateHeap, &psTemplate))
-    {
-      DBERROR(("Out of memory"));
-      goto error;
-    }
+    DROID_TEMPLATE* psTemplate = NEW DROID_TEMPLATE();
     //copy the values across
 
     psTemplate->pName = nullptr;
@@ -6739,7 +6717,7 @@ BOOL loadSaveTemplateV(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+      delete psTemplate;
       continue;
     }
     psTemplate->numWeaps = psSaveTemplate->numWeaps;
@@ -6761,23 +6739,13 @@ BOOL loadSaveTemplateV(UBYTE* pFileData, UDWORD filesize, UDWORD numTemplates)
     if (!found)
     {
       //ignore this record
-      HEAP_FREE(psTemplateHeap, psTemplate);
+      delete psTemplate;
       continue;
     }
-
-    //no! put brains back in 10Feb //ignore brains and programs for now
-    //psTemplate->asParts[COMP_BRAIN] = 0;
 
     //calculate the total build points
     psTemplate->buildPoints = calcTemplateBuild(psTemplate);
     psTemplate->powerPoints = calcTemplatePower(psTemplate);
-
-#ifdef NEW_SAVE_V14
-    //		if (psSaveTemplate->player == 0)
-    //		{
-    //			DBPRINTF(("building from save %s %d\n",psTemplate->aName,psTemplate->multiPlayerID));
-    //		}
-#endif
 
     //store it in the apropriate player' list
     //if a template with the same multiplayerID exists overwrite it

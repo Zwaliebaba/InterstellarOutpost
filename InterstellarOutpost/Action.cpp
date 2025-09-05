@@ -291,11 +291,6 @@ void actionAlignTurret(BASE_OBJECT* psObj)
       break;
   }
 
-  //	DBP1(("rotrate=%d framTime=%d rotation=%d\n",psDroid->turretRotRate,frameTime,rotation));
-
-  //DBP1(("droid=%x turret=%x\n",psDroid,psDroid->turretRotation));
-  DBP1(("unit=%x turret=%x\n",psDroid,ACTION_TURRET_ROTATION_RATE));
-
   if (rotation > 180)//crop to 180 degrees, no point in turning more than all the way round
     rotation = 180;
   if (tRot < 180)// +ve angle 0 - 179 degrees
@@ -422,19 +417,10 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* p
   if (pitchRate <= 0)
     pitchRate = 1;
 
-  /*	if ( (psAttacker->type == OBJ_STRUCTURE) &&
-		 (((STRUCTURE *)psAttacker)->pStructureType->type == REF_DEFENSE) &&
-		 (asWeaponStats[((STRUCTURE *)psAttacker)->asWeaps[0].nStat].surfaceToAir == SHOOT_IN_AIR) )
-	{
-		rotRate = 180;
-		pitchRate = 180;
-	}*/
-
   //and point the turret at target
   SDWORD targetRotation = calcDirection(psAttacker->x, psAttacker->y, psTarget->x, psTarget->y);
 
-  //DBP1(("att: rotrate=%d framTime=%d rotation=%d target=%d   startrot=%d ",psAttacker->turretRotRate,frameTime,rotation,targetRotation,tRotation));
-  DBP1(("att: rotrate=%d framTime=%d rotation=%d target=%d   startrot=%d ", ACTION_TURRET_ROTATION_RATE,frameTime,rotation,
+  DBP1(("att: rotrate=%d framTime=%d target=%d   startrot=%d ", ACTION_TURRET_ROTATION_RATE,frameTime,
     targetRotation,tRotation));
 
   SDWORD rotationError = targetRotation - (tRotation + psAttacker->direction);

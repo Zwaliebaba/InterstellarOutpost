@@ -1,15 +1,10 @@
 #include "pch.h"
 #include "Mechanics.h"
-#include "AStar.h"
 #include "deliverance.h"
-#include "game.h"
-#include "message.h"
-#include "Move.h"
 #include "power.h"
 #include "projectile.h"
 #include "Stats.h"
 #include "Structure.h"
-#include "visibility.h"
 
 BOOL gameStatStart(void);
 void gameStatEnd(void);
@@ -30,18 +25,15 @@ BOOL mechShutdown(void)
     if (psObj->type == OBJ_STRUCTURE)
     {
       structureRelease((STRUCTURE*)psObj);
-      heapFree(psStructHeap, psObj);
+      delete psObj;
     }
     if (psObj->type == OBJ_FEATURE)
     {
       featureRelease((FEATURE*)psObj);
-      heapFree(psFeatureHeap, psObj);
+      delete psObj;
     }
   }
   psDestroyedObj = nullptr;
-
-  //Free the space allocated for the players lists
-  //	gameStatEnd();
 
   return TRUE;
 }
