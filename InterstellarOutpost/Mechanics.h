@@ -18,8 +18,8 @@
 #include "Stats.h"
 #include "Visibility.h"
 
-/* Initialise the mechanics system */
-//extern BOOL mechInitialise(void);
+/* Initialize the mechanics system */
+//extern BOOL mechInitialize(void);
 
 /* Shutdown the mechanics system */
 extern BOOL mechShutdown(void);

@@ -1,10 +1,10 @@
 #include "pch.h"
 #include "Objects.h"
 
-/* Initialise the object system */
-BOOL objInitialise(void)
+/* Initialize the object system */
+BOOL objInitialize(void)
 {
-  if (!objmemInitialise())
+  if (!objmemInitialize())
     return FALSE;
 
   return TRUE;

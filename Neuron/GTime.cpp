@@ -43,7 +43,7 @@ static SDWORD pauseStart;
 /* Count how many times gameTimeStop has been called without a game time start */
 static UDWORD stopCount;
 
-/* Initialise the game clock */
+/* Initialize the game clock */
 BOOL gameTimeInit(void)
 {
   //gameTime = 0;

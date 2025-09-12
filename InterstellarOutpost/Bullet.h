@@ -23,7 +23,7 @@ using FIRE_BOX = struct _fire_box
 };
 
 /* Initilise the bullet system */
-extern BOOL bulletInitialise(void);
+extern BOOL bulletInitialize(void);
 
 /* Shut Down the bullet system */
 extern void bulletShutdown(void);

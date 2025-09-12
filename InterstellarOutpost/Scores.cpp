@@ -71,7 +71,7 @@ static char text[255];
 static char text2[255];
 
 // --------------------------------------------------------------------
-/* Initialise the mission data info - done before each mission */
+/* Initialize the mission data info - done before each mission */
 BOOL scoreInitSystem(void)
 {
   missionData.unitsBuilt = 0;

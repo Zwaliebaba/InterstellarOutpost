@@ -1,10 +1,6 @@
-#ifndef _AUDIO_H_
-#define _AUDIO_H_
+#pragma once
 
-#ifdef _WIN32
-#include "dsound.h"
-#endif
-
+#include <dsound.h>
 #include "track.h"
 
 extern BOOL audio_Init(HWND hWnd, BOOL bEnabled, AUDIO_CALLBACK pStopTrackCallback);
@@ -55,8 +51,4 @@ extern SDWORD audio_GetSampleMixVol(AUDIO_SAMPLE* psSample, SDWORD iVol, BOOL bS
 extern SDWORD audio_Get3DVolume(void);
 extern void audio_Set3DVolume(SDWORD iVol);
 
-#ifdef _WIN32
 extern LPDIRECTSOUND audio_GetDirectSoundObj(void);
-#endif
-
-#endif	// _AUDIO_H_

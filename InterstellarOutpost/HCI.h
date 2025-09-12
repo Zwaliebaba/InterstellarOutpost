@@ -325,8 +325,8 @@ extern BOOL ClosingTrans;
 extern BOOL ClosingTransCont;
 extern BOOL ClosingTransDroids;
 
-/* Initialise the in game interface */
-extern BOOL intInitialise(void);
+/* Initialize the in game interface */
+extern BOOL intInitialize(void);
 
 /* Shut down the in game interface */
 extern void intShutDown(void);

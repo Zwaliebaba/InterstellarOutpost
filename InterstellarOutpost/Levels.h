@@ -84,7 +84,7 @@ extern LEVEL_DATASET* psLevels;
 // parse a level description data file
 extern BOOL levParse(UBYTE* pBuffer, SDWORD size);
 
-BOOL levInitialise(void);
+BOOL levInitialize(void);
 
 // shutdown the level system
 extern void levShutDown(void);

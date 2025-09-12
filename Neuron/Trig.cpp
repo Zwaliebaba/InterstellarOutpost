@@ -40,8 +40,8 @@ static FRACT* aSqrt;
 static FRACT* aInvSin;
 #endif
 
-/* Initialise the Trig tables */
-BOOL trigInitialise(void)
+/* Initialize the Trig tables */
+BOOL trigInitialize(void)
 {
 #ifdef _WIN32
   FRACT val, inc;
@@ -67,7 +67,7 @@ BOOL trigInitialise(void)
   if (!aSqrt)
     return FALSE;
 
-  // Initialise the tables
+  // Initialize the tables
   // inc = 2*PI/TRIG_DEGREES
   inc = FRACTmul(FRACTCONST(2,1), FRACTCONST(PI,TRIG_DEGREES));
   val = FRACTCONST(0, 1);

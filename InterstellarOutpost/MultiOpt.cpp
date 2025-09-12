@@ -49,8 +49,8 @@ BOOL joinCampaign(UDWORD gameNumber, STRING* playername);
 //BOOL		joinArena			(UDWORD gameNumber, STRING *playername);
 BOOL LobbyLaunched(void);
 void playerResponding(void);
-BOOL multiInitialise(void);		//only once.
-BOOL lobbyInitialise(void);		//only once.
+BOOL multiInitialize(void);		//only once.
+BOOL lobbyInitialize(void);		//only once.
 BOOL sendLeavingMsg(void);
 BOOL multiShutdown(void);
 BOOL addTemplate(UDWORD player, DROID_TEMPLATE* psNew);
@@ -337,7 +337,7 @@ BOOL LobbyLaunched(void)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Init and shutdown routines 
-BOOL lobbyInitialise(void)
+BOOL lobbyInitialize(void)
 {
   if (!NETinit(WARZONEGUID,TRUE))								// initialise, may change guid.
     return FALSE;
@@ -373,7 +373,7 @@ BOOL lobbyInitialise(void)
   return TRUE;
 }
 
-BOOL multiInitialise(void)
+BOOL multiInitialize(void)
 {
   // NET AUDIO CAPTURE 
   NETinitAudioCapture();

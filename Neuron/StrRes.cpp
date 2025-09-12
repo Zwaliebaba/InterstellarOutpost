@@ -39,7 +39,7 @@ static BOOL strresAllocBlock(STR_BLOCK** ppsBlock, UDWORD size)
   return TRUE;
 }
 
-/* Initialise the string system */
+/* Initialize the string system */
 BOOL strresCreate(STR_RES** ppsRes, UDWORD init, UDWORD ext)
 {
   STR_RES* psRes;

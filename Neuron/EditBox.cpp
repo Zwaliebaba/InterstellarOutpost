@@ -40,7 +40,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
   /* Allocate the required memory */
 	*ppsWidget = (W_EDITBOX *)MALLOC(sizeof(W_EDITBOX));
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_EDITBOX;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -69,7 +69,7 @@ BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit)
   else
     (*ppsWidget)->aText[0] = 0;
 
-  editBoxInitialise(*ppsWidget);
+  editBoxInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -80,8 +80,8 @@ void editBoxFree(W_EDITBOX* psWidget)
 	FREE(psWidget);
 }
 
-/* Initialise an edit box widget */
-void editBoxInitialise(W_EDITBOX* psWidget)
+/* Initialize an edit box widget */
+void editBoxInitialize(W_EDITBOX* psWidget)
 {
   psWidget->state = WEDBS_FIXED;
   psWidget->printStart = 0;

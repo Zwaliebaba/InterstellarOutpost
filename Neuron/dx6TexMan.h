@@ -2,7 +2,7 @@
 
 #include "pieTypes.h"
 
-extern BOOL dtm_Initialise(void);
+extern BOOL dtm_Initialize(void);
 extern BOOL dtm_ReleaseTextures(void);
 extern BOOL dtm_RestoreTextures(void);
 extern BOOL dtm_ReloadAllTextures(void);

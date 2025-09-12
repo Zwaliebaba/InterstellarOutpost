@@ -306,8 +306,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   {
 #ifdef _WIN32
     case RENDER_PARTICLE:
-      px = player.p.x & (TILE_UNITS - 1);
-      pz = player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & (TILE_UNITS - 1);
+      pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
       iV_TRANSLATE(px, 0, -pz);
@@ -316,8 +316,8 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       position.y = static_cast<UDWORD>(MAKEINT(static_cast<ATPART*>(pObject)->position.y));
       position.z = static_cast<UDWORD>(MAKEINT(static_cast<ATPART*>(pObject)->position.z));
 
-      position.x = position.x - player.p.x - terrainMidX * TILE_UNITS;
-      position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (position.z - player.p.z));
+      position.x = position.x - g_player.p.x - terrainMidX * TILE_UNITS;
+      position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (position.z - g_player.p.z));
       position.y = position.y;
 
     /* 16 below is HACK!!! */
@@ -349,15 +349,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
         //the weapon stats holds the reference to which graphic to use
         pImd = static_cast<PROJ_OBJECT*>(pObject)->psWStats->pInFlightGraphic;
 
-        px = player.p.x & (TILE_UNITS - 1);
-        pz = player.p.z & (TILE_UNITS - 1);
+        px = g_player.p.x & (TILE_UNITS - 1);
+        pz = g_player.p.z & (TILE_UNITS - 1);
 
         /* Translate */
         iV_TRANSLATE(px, 0, -pz);
 
         psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
-        position.x = (psSimpObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-        position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - player.p.z);
+        position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+        position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
         position.y = psSimpObj->z;
 
@@ -377,15 +377,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
       }
       break;
     case RENDER_STRUCTURE://not depth sorted
-      px = player.p.x & (TILE_UNITS - 1);
-      pz = player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & (TILE_UNITS - 1);
+      pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
-      position.x = (psSimpObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - player.p.z);
+      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
     //if((objectType == RENDER_STRUCTURE) AND (((STRUCTURE*)pObject)->
     //	pStructureType->type >= REF_DEFENSE) AND
@@ -420,15 +420,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 #endif
       break;
     case RENDER_FEATURE://not depth sorted
-      px = player.p.x & (TILE_UNITS - 1);
-      pz = player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & (TILE_UNITS - 1);
+      pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
-      position.x = (psSimpObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - player.p.z);
+      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
 
       position.y = psSimpObj->z + 2;
 
@@ -447,16 +447,16 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 #endif
       break;
     case RENDER_ANIMATION://not depth sorted
-      px = player.p.x & (TILE_UNITS - 1);
-      pz = player.p.z & (TILE_UNITS - 1);
+      px = g_player.p.x & (TILE_UNITS - 1);
+      pz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
       iV_TRANSLATE(px, 0, -pz);
 
       psCompObj = static_cast<COMPONENT_OBJECT*>(pObject);
       psSimpObj = static_cast<SIMPLE_OBJECT*>(psCompObj->psParent);
-      position.x = (psSimpObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - player.p.z);
+      position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
       position.y = psSimpObj->z;
 
     /* object offset translation */
@@ -493,15 +493,15 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
   case RENDER_DROID:
   case RENDER_SHADOW:
     psDroid = static_cast<DROID*>(pObject);
-    px = player.p.x & (TILE_UNITS - 1);
-    pz = player.p.z & (TILE_UNITS - 1);
+    px = g_player.p.x & (TILE_UNITS - 1);
+    pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
     iV_TRANSLATE(px, 0, -pz);
 
     psSimpObj = static_cast<SIMPLE_OBJECT*>(pObject);
-    position.x = (psSimpObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-    position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - player.p.z);
+    position.x = (psSimpObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    position.z = terrainMidY * TILE_UNITS - (psSimpObj->y - g_player.p.z);
     position.y = psSimpObj->z;
     if (objectType == RENDER_SHADOW)
       position.y += 4;
@@ -523,23 +523,23 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
 #endif
     break;
   case RENDER_PROXMSG:
-    px = player.p.x & (TILE_UNITS - 1);
-    pz = player.p.z & (TILE_UNITS - 1);
+    px = g_player.p.x & (TILE_UNITS - 1);
+    pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
     iV_TRANSLATE(px, 0, -pz);
     if (static_cast<PROXIMITY_DISPLAY*>(pObject)->type == POS_PROXDATA)
     {
-      position.x = (static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->pData)->x - player
+      position.x = (static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->pData)->x - g_player
         .p.x) - terrainMidX * TILE_UNITS;
       position.z = terrainMidY * TILE_UNITS - (static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->
-        pViewData)->pData)->y - player.p.z);
+        pViewData)->pData)->y - g_player.p.z);
       position.y = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->pData)->z;
     }
     else if (static_cast<PROXIMITY_DISPLAY*>(pObject)->type == POS_PROXOBJ)
     {
-      position.x = (((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->x - player.p.x) - terrainMidX * TILE_UNITS;
-      position.z = terrainMidY * TILE_UNITS - (((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->y - player.p.z);
+      position.x = (((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+      position.z = terrainMidY * TILE_UNITS - (((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->y - g_player.p.z);
       position.y = ((BASE_OBJECT*)static_cast<PROXIMITY_DISPLAY*>(pObject)->psMessage->pViewData)->z;
     }
     z = pie_RotProj(&position, &pixel);
@@ -566,14 +566,14 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     break;
 
   case RENDER_EFFECT:
-    px = player.p.x & (TILE_UNITS - 1);
-    pz = player.p.z & (TILE_UNITS - 1);
+    px = g_player.p.x & (TILE_UNITS - 1);
+    pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
     iV_TRANSLATE(px, 0, -pz);
 
-    position.x = static_cast<SDWORD>(static_cast<EFFECT*>(pObject)->position.x - player.p.x) - terrainMidX * TILE_UNITS;
-    position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (static_cast<EFFECT*>(pObject)->position.z - player.p.z));
+    position.x = static_cast<SDWORD>(static_cast<EFFECT*>(pObject)->position.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    position.z = static_cast<SDWORD>(terrainMidY * TILE_UNITS - (static_cast<EFFECT*>(pObject)->position.z - g_player.p.z));
     position.y = static_cast<SDWORD>(static_cast<EFFECT*>(pObject)->position.y);
 
   /* 16 below is HACK!!! */
@@ -597,13 +597,13 @@ SDWORD bucketCalculateZ(RENDER_TYPE objectType, void* pObject)
     break;
 
   case RENDER_DELIVPOINT:
-    px = player.p.x & (TILE_UNITS - 1);
-    pz = player.p.z & (TILE_UNITS - 1);
+    px = g_player.p.x & (TILE_UNITS - 1);
+    pz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
     iV_TRANSLATE(px, 0, -pz);
-    position.x = (static_cast<FLAG_POSITION*>(pObject)->coords.x - player.p.x) - terrainMidX * TILE_UNITS;
-    position.z = terrainMidY * TILE_UNITS - (static_cast<FLAG_POSITION*>(pObject)->coords.y - player.p.z);
+    position.x = (static_cast<FLAG_POSITION*>(pObject)->coords.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    position.z = terrainMidY * TILE_UNITS - (static_cast<FLAG_POSITION*>(pObject)->coords.y - g_player.p.z);
     position.y = static_cast<FLAG_POSITION*>(pObject)->coords.z;
 
     z = pie_RotProj(&position, &pixel);

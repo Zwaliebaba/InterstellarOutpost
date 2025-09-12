@@ -311,7 +311,7 @@ trigger stopTransTrig2((numStructsButNotWallsInArea(enemy2, 8512, 9792, 9664, 10
 
 trigger obj0Trig(droidInRange(player, 6848, 13888, 5*128), 20);
 
-/* Events: Initialise */
+/* Events: Initialize */
 event timeUp;
 
 /* Events: Start */

@@ -184,7 +184,7 @@ UDWORD mapX = 45, mapY = 80;
 /* Have we made a selection by clicking the mouse - used for dragging etc */
 BOOL selectAttempt = FALSE;
 /* Vectors that hold the player and camera directions and positions */
-iView player, camera;
+iView g_player, camera;
 /* Temporary rotation vectors to store rotations for droids etc */
 iVector imdRot, imdRot2;
 /* How far away are we from the terrain */
@@ -345,8 +345,8 @@ void draw3DScene(void)
   mY = mouseY();
 
   // the world centre - used for decaying lighting etc
-  gridCentreX = (player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  gridCentreZ = (player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  gridCentreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  gridCentreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 
   /* What frame number are we on? */
   currentGameFrame = frameGetFrameNumber();
@@ -482,8 +482,8 @@ void draw3DScene(void)
 #endif
   }
 
-  while (player.r.y > DEG(360))
-    player.r.y -= DEG(360);
+  while (g_player.r.y > DEG(360))
+    g_player.r.y -= DEG(360);
 
   /* If we don't have an active camera track, then track terrain height! */
   if (!getWarCamStatus())
@@ -557,7 +557,7 @@ void displayTerrain(void)
   preprocessTiles();
 
   /* Now, draw the terrain */
-  drawTiles(&camera, &player);
+  drawTiles(&camera, &g_player);
 
   /* Show the drag Box if necessary */
   drawDragBox();
@@ -573,12 +573,12 @@ void CalcBSPCameraPos(iVector* NewBSPCamera)
   OBJPOS Camera;
 
   /* The 128's should really be TILE_UNITS - sort this out later ! */
-  Camera.x = player.p.x + (terrainMidX * 128);
-  Camera.y = player.p.y;
-  Camera.z = player.p.z + (terrainMidY * 128);
+  Camera.x = g_player.p.x + (terrainMidX * 128);
+  Camera.y = g_player.p.y;
+  Camera.z = g_player.p.z + (terrainMidY * 128);
 
-  Camera.pitch = static_cast<SWORD>(player.r.x);
-  Camera.yaw = static_cast<SWORD>(player.r.y);
+  Camera.pitch = static_cast<SWORD>(g_player.r.x);
+  Camera.yaw = static_cast<SWORD>(g_player.r.y);
 
   GetRealCameraPos(&Camera, GetCameraDistance(), NewBSPCamera);
 }
@@ -915,8 +915,8 @@ BOOL init3DView(void)
   //	barMode = BAR_FULL;		now from registry.
 
   // the world centre - used for decaying lighting etc
-  gridCentreX = (player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  gridCentreZ = (player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  gridCentreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  gridCentreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 
   pie_SetGammaValue(gamma);
 
@@ -955,7 +955,7 @@ BOOL init3DView(void)
   /* Init the game messaging system */
   initConsoleMessages();
 
-  /* Initialise the effects system */
+  /* Initialize the effects system */
   //	initEffectsSystem();
 
 #ifdef _WIN32
@@ -992,7 +992,7 @@ BOOL init3DView(void)
 
   bRender3DOnly = FALSE;
 
-  targetInitialise();
+  targetInitialize();
 
   /* Set up the fog tbale for the 3dfx */
   //	pie_SetFogTable(0x00000000,65536,65536);
@@ -1003,10 +1003,10 @@ BOOL init3DView(void)
 }
 
 // set the view position from save game
-void disp3d_setView(iView* newView) { memcpy(&player, newView, sizeof(iView)); }
+void disp3d_setView(iView* newView) { memcpy(&g_player, newView, sizeof(iView)); }
 
 // get the view position for save game
-void disp3d_getView(iView* newView) { memcpy(newView, &player, sizeof(iView)); }
+void disp3d_getView(iView* newView) { memcpy(newView, &g_player, sizeof(iView)); }
 
 /* John's routine - deals with flipping around the vertex ordering for source textures
    when flips and rotations are being done */
@@ -1077,8 +1077,8 @@ void flipsAndRots(int texture)
 /* Establishes whether it's worth trying to render a droid - is it actually on the grid? */
 BOOL clipDroid(DROID* psDroid)
 {
-  if (psDroid->x >= static_cast<UDWORD>(player.p.x) AND psDroid->x < static_cast<UDWORD>(player.p.x) + (visibleXTiles * TILE_UNITS)
-    AND psDroid->y >= static_cast<UDWORD>(player.p.z) AND psDroid->y < static_cast<UDWORD>(player.p.z) + (visibleYTiles *
+  if (psDroid->x >= static_cast<UDWORD>(g_player.p.x) AND psDroid->x < static_cast<UDWORD>(g_player.p.x) + (visibleXTiles * TILE_UNITS)
+    AND psDroid->y >= static_cast<UDWORD>(g_player.p.z) AND psDroid->y < static_cast<UDWORD>(g_player.p.z) + (visibleYTiles *
       TILE_UNITS))
     return (TRUE);
   return (FALSE);
@@ -1087,8 +1087,8 @@ BOOL clipDroid(DROID* psDroid)
 /* Clips anything - not necessarily a droid */
 BOOL clipXY(SDWORD x, SDWORD y)
 {
-  if (x > player.p.x AND x < static_cast<SDWORD>(player.p.x + (visibleXTiles * TILE_UNITS)) AND y > player.p.z AND y < static_cast<
-    SDWORD>(player.p.z + (visibleYTiles * TILE_UNITS)))
+  if (x > g_player.p.x AND x < static_cast<SDWORD>(g_player.p.x + (visibleXTiles * TILE_UNITS)) AND y > g_player.p.z AND y < static_cast<
+    SDWORD>(g_player.p.z + (visibleYTiles * TILE_UNITS)))
     return (TRUE);
   return (FALSE);
 }
@@ -1191,10 +1191,10 @@ void renderProjectile(PROJ_OBJECT* psCurr)
   if (clipXY(psCurr->x, psCurr->y))
   {
     /* Get bullet's x coord */
-    dv.x = (psCurr->x - player.p.x) - terrainMidX * TILE_UNITS;
+    dv.x = (psCurr->x - g_player.p.x) - terrainMidX * TILE_UNITS;
 
     /* Get it's y coord (z coord in the 3d world */
-    dv.z = terrainMidY * TILE_UNITS - (psCurr->y - player.p.z);
+    dv.z = terrainMidY * TILE_UNITS - (psCurr->y - g_player.p.z);
 
     /* What's the present height of the bullet? */
     dv.y = psCurr->z;
@@ -1204,8 +1204,8 @@ void renderProjectile(PROJ_OBJECT* psCurr)
     /* Translate to the correct position */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1267,16 +1267,16 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
     iV_MatrixBegin();
 
     /* get parent object translation */
-    dv.x = (psParentObj->x - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (psParentObj->y - player.p.z);
+    dv.x = (psParentObj->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (psParentObj->y - g_player.p.z);
     dv.y = psParentObj->z;
 
     /* parent object translation */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1796,9 +1796,9 @@ void setViewPos(UDWORD x, UDWORD y, BOOL Pan)
   SDWORD midX = x - (visibleXTiles / 2);
   SDWORD midY = y - (visibleYTiles / 2);
 
-  player.p.x = midX * TILE_UNITS;
-  player.p.z = midY * TILE_UNITS;
-  player.r.z = 0;
+  g_player.p.x = midX * TILE_UNITS;
+  g_player.p.z = midY * TILE_UNITS;
+  g_player.r.z = 0;
 
   if (getWarCamStatus())
     camToggleStatus();
@@ -1809,8 +1809,8 @@ void setViewPos(UDWORD x, UDWORD y, BOOL Pan)
 
 void getPlayerPos(SDWORD* px, SDWORD* py)
 {
-  *px = player.p.x + (visibleXTiles / 2) * TILE_UNITS;
-  *py = player.p.z + (visibleYTiles / 2) * TILE_UNITS;
+  *px = g_player.p.x + (visibleXTiles / 2) * TILE_UNITS;
+  *py = g_player.p.z + (visibleYTiles / 2) * TILE_UNITS;
 }
 
 void setPlayerPos(SDWORD x, SDWORD y)
@@ -1822,14 +1822,14 @@ void setPlayerPos(SDWORD x, SDWORD y)
   SDWORD midX = (x >> TILE_SHIFT) - (visibleXTiles / 2);
   SDWORD midY = (y >> TILE_SHIFT) - (visibleYTiles / 2);
 
-  player.p.x = midX * TILE_UNITS;
-  player.p.z = midY * TILE_UNITS;
-  player.r.z = 0;
+  g_player.p.x = midX * TILE_UNITS;
+  g_player.p.z = midY * TILE_UNITS;
+  g_player.r.z = 0;
 
   SetRadarStrobe(midX, midY);
 }
 
-void setViewAngle(SDWORD angle) { player.r.x = DEG(360 + angle); }
+void setViewAngle(SDWORD angle) { g_player.r.x = DEG(360 + angle); }
 
 UDWORD getViewDistance(void) { return distance; }
 
@@ -1858,8 +1858,8 @@ void renderFeature(FEATURE* psFeature)
     /* Daft hack to get around the oild derrick issue */
     if (!TILE_HAS_FEATURE(mapTile(featX>>TILE_SHIFT,featY>>TILE_SHIFT)))
       return;
-    dv.x = (featX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (featY - player.p.z);
+    dv.x = (featX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (featY - g_player.p.z);
 
     /* features sits at the height of the tile it's centre is on */
     dv.y = psFeature->z;
@@ -1872,8 +1872,8 @@ void renderFeature(FEATURE* psFeature)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -1960,8 +1960,8 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - msgX, getCentreZ() - msgY, &specular);
 
-  dv.x = (msgX - player.p.x) - terrainMidX * TILE_UNITS;
-  dv.z = terrainMidY * TILE_UNITS - (msgY - player.p.z);
+  dv.x = (msgX - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.z = terrainMidY * TILE_UNITS - (msgY - g_player.p.z);
 
   /* Push the indentity matrix */
   iV_MatrixBegin();
@@ -1969,8 +1969,8 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   /* Translate the message */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2006,8 +2006,8 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
   }
 
   //	iV_MatrixRotateY(DEG(gameTime/10));
-  iV_MatrixRotateY(-player.r.y);
-  iV_MatrixRotateX(-player.r.x);
+  iV_MatrixRotateY(-g_player.r.y);
+  iV_MatrixRotateX(-g_player.r.x);
 
   if (!gamePaused())
     pie_Draw3DShape(proxImd, getTimeValueRange(1000, 4), 0, brightness, specular, pie_ADDITIVE, 192);
@@ -2097,8 +2097,8 @@ void renderStructure(STRUCTURE* psStructure)
     /* Get it's x and y coordinates so we don't have to deref. struct later */
     structX = psStructure->x;
     structY = psStructure->y;
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
 
     dv.y = map_TileHeight(structX >> TILE_SHIFT, structY >> TILE_SHIFT);
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2109,8 +2109,8 @@ void renderStructure(STRUCTURE* psStructure)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2262,8 +2262,8 @@ void renderStructure(STRUCTURE* psStructure)
 
               pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
 
-              iV_MatrixRotateY(-player.r.y);
-              iV_MatrixRotateX(-player.r.x);
+              iV_MatrixRotateY(-g_player.r.y);
+              iV_MatrixRotateX(-g_player.r.x);
               /* Dither on software */
               if (pie_GetRenderEngine() == ENGINE_4101)
                 pie_SetDitherStatus(TRUE);
@@ -2273,8 +2273,8 @@ void renderStructure(STRUCTURE* psStructure)
               if (pie_GetRenderEngine() == ENGINE_4101)
                 pie_SetDitherStatus(FALSE);
 
-              iV_MatrixRotateX(player.r.x);
-              iV_MatrixRotateY(player.r.y);
+              iV_MatrixRotateX(g_player.r.x);
+              iV_MatrixRotateY(g_player.r.y);
               pie_MatRotY(DEG(static_cast<SDWORD>(psStructure->turretRotation)));
             }
           }
@@ -2425,8 +2425,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
       }
     }
 
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = psStructure->z;//map_TileHeight(structX>>TILE_SHIFT, structY>>TILE_SHIFT)+64;  
 
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2437,8 +2437,8 @@ void renderDefensiveStructure(STRUCTURE* psStructure)
        buildings to face different ways - Don't know if this is necessary - should be IMO */
     iV_TRANSLATE(dv.x, dv.y, dv.z);
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2656,8 +2656,8 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   //store the frame number for when deciding what has been clicked on
   psPosition->frameNumber = currentGameFrame;
 
-  dv.x = (psPosition->coords.x - player.p.x) - terrainMidX * TILE_UNITS;
-  dv.z = terrainMidY * TILE_UNITS - (psPosition->coords.y - player.p.z);
+  dv.x = (psPosition->coords.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.z = terrainMidY * TILE_UNITS - (psPosition->coords.y - g_player.p.z);
   dv.y = psPosition->coords.z;
 
   /* Push the indentity matrix */
@@ -2666,8 +2666,8 @@ void renderDeliveryPoint(FLAG_POSITION* psPosition)
   iV_TRANSLATE(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
@@ -2774,8 +2774,8 @@ BOOL renderWallSection(STRUCTURE* psStructure)
       }
     }
     /* Establish where it is in the world */
-    dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-    dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+    dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+    dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
     dv.y = map_Height(structX, structY);
 
     SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -2787,8 +2787,8 @@ BOOL renderWallSection(STRUCTURE* psStructure)
     iV_TRANSLATE(dv.x, dv.y, dv.z);
 
     /* Get the x,z translation components */
-    rx = player.p.x & (TILE_UNITS - 1);
-    rz = player.p.z & (TILE_UNITS - 1);
+    rx = g_player.p.x & (TILE_UNITS - 1);
+    rz = g_player.p.z & (TILE_UNITS - 1);
 
     /* Translate */
     iV_TRANSLATE(rx, 0, -rz);
@@ -2846,10 +2846,10 @@ void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
   UDWORD specular;
   //	SDWORD centreX, centreZ;
 
-  dv.x = (psDroid->x - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (psDroid->x - g_player.p.x) - terrainMidX * TILE_UNITS;
   if (psDroid->droidType == DROID_TRANSPORTER)
     dv.x -= bobTransporterHeight() / 2;
-  dv.z = terrainMidY * TILE_UNITS - (psDroid->y - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (psDroid->y - g_player.p.z);
   dv.y = map_Height(psDroid->x, psDroid->y);
 
   /* Push the indentity matrix */
@@ -2858,8 +2858,8 @@ void renderShadow(DROID* psDroid, iIMDShape* psShadowIMD)
   iV_TRANSLATE(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(rx, 0, -rz);
@@ -3877,16 +3877,16 @@ void draw3dLine(iVector* src, iVector* dest, UBYTE col)
   iPoint srcS, destS;
 
   null.x = null.y = null.z = 0;
-  vec.x = (src->x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (src->z - player.p.z);
+  vec.x = (src->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (src->z - g_player.p.z);
   vec.y = src->y;
 
   pie_MatBegin();
 
   /* Translate */
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   pie_TRANSLATE(rx, 0, -rz);
@@ -3895,16 +3895,16 @@ void draw3dLine(iVector* src, iVector* dest, UBYTE col)
   pie_RotProj(&null, &srcS);
   pie_MatEnd();
 
-  vec.x = (dest->x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (dest->z - player.p.z);
+  vec.x = (dest->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (dest->z - g_player.p.z);
   vec.y = dest->y;
 
   iV_MatrixBegin();
 
   /* Translate */
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   pie_TRANSLATE(rx, 0, -rz);
@@ -4254,7 +4254,7 @@ void renderSky(void)
   SDWORD width;
   skyShift += 2;
 
-  SDWORD index = (player.r.y + skyShift) / 20;
+  SDWORD index = (g_player.r.y + skyShift) / 20;
 
   while (index > 0)
     index -= 256;
@@ -4270,7 +4270,7 @@ void renderSky(void)
     index += 256;
   }
 
-  index = (player.r.y + (skyShift / 2)) / 15;
+  index = (g_player.r.y + (skyShift / 2)) / 15;
 
   while (index > 0)
     index -= 256;
@@ -4785,11 +4785,11 @@ UDWORD getSuggestedPitch(void)
 {
   SDWORD pitch;
 
-  UDWORD worldAngle = static_cast<UDWORD>(player.r.y) / DEG_1 % 360;
+  UDWORD worldAngle = static_cast<UDWORD>(g_player.r.y) / DEG_1 % 360;
   /* Now, we need to track angle too - to avoid near z clip! */
 
-  UDWORD xPos = (player.p.x + ((visibleXTiles / 2) * TILE_UNITS));
-  UDWORD yPos = (player.p.z + ((visibleYTiles / 2) * TILE_UNITS));
+  UDWORD xPos = (g_player.p.x + ((visibleXTiles / 2) * TILE_UNITS));
+  UDWORD yPos = (g_player.p.z + ((visibleYTiles / 2) * TILE_UNITS));
   // 	getBestPitchToEdgeOfGrid(xPos,yPos,360-worldAngle,&pitch);
   getPitchToHighestPoint(xPos, yPos, 360 - worldAngle, 0, &pitch);
 
@@ -4809,7 +4809,7 @@ void trackHeight(SDWORD desiredHeight)
   FRACT fraction = (MAKEFRACT(frameTime2) / static_cast<FRACT>(GAME_TICKS_PER_SEC));
 
   /* How far are we from desired hieght? */
-  separation = static_cast<FRACT>(desiredHeight - player.p.y);
+  separation = static_cast<FRACT>(desiredHeight - g_player.p.y);
 
   /* Work out accelertion... */
   acceleration = MAKEINT(((ACCEL_CONSTANT * 2) * separation - (VELOCITY_CONSTANT) * static_cast<FRACT>(heightSpeed)));
@@ -4818,7 +4818,7 @@ void trackHeight(SDWORD desiredHeight)
   heightSpeed += MAKEINT((static_cast<FRACT>(acceleration) * fraction));
 
   /* Adjust the height accordingly */
-  player.p.y += MAKEINT((static_cast<FRACT>(heightSpeed) * fraction));
+  g_player.p.y += MAKEINT((static_cast<FRACT>(heightSpeed) * fraction));
 
   /* Now do auto pitch as well, but only if we're not using mouselook and not tracking */
   if (!getWarCamStatus() AND !getRotActive())
@@ -4827,12 +4827,12 @@ void trackHeight(SDWORD desiredHeight)
     UDWORD pitch = getSuggestedPitch();
 
     /* Make sure this isn't negative */
-    while (player.r.x < 0)
-      player.r.x += DEG(360);
+    while (g_player.r.x < 0)
+      g_player.r.x += DEG(360);
 
     /* Or too much */
-    while (player.r.x > DEG(360))
-      player.r.x -= DEG(360);
+    while (g_player.r.x > DEG(360))
+      g_player.r.x -= DEG(360);
 
     /* What's the desired pitch from the player */
     UDWORD desPitch = (360 - getDesiredPitch());
@@ -4847,19 +4847,19 @@ void trackHeight(SDWORD desiredHeight)
     else if (pitch > desPitch)
     {
       angConcern = DEG(360-pitch);
-      aSep = static_cast<FRACT>(angConcern - player.r.x);
+      aSep = static_cast<FRACT>(angConcern - g_player.r.x);
       aAccel = MAKEINT((((ACCEL_CONSTANT)) * aSep - (VELOCITY_CONSTANT) * static_cast<FRACT>(aSpeed)));
       aSpeed += MAKEINT((static_cast<FRACT>(aAccel) * fraction));
-      player.r.x += MAKEINT((static_cast<FRACT>(aSpeed) * fraction));
+      g_player.r.x += MAKEINT((static_cast<FRACT>(aSpeed) * fraction));
     }
     else
     {
       /* Else, move towards player's last selected pitch */
       angConcern = DEG(360-desPitch);
-      aSep = static_cast<FRACT>(angConcern - player.r.x);
+      aSep = static_cast<FRACT>(angConcern - g_player.r.x);
       aAccel = MAKEINT((((ACCEL_CONSTANT)) * aSep - (VELOCITY_CONSTANT) * static_cast<FRACT>(aSpeed)));
       aSpeed += MAKEINT((static_cast<FRACT>(aAccel) * fraction));
-      player.r.x += MAKEINT((static_cast<FRACT>(aSpeed) * fraction));
+      g_player.r.x += MAKEINT((static_cast<FRACT>(aSpeed) * fraction));
     }
 
     //			flushConsoleMessages();
@@ -5312,14 +5312,14 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   each.y = psDroid->z + 24;
   each.z = psDroid->y;
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt1Z = pie_RotProj(&null, &pt1);
   pie_MatEnd();
@@ -5345,15 +5345,15 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
     //		}
   }
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
 
-  rz = player.p.z & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt2Z = pie_RotProj(&null, &pt2);
   pie_MatEnd();
@@ -5366,14 +5366,14 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   each.y = psStructure->z + realY;
   each.z = psStructure->y - point->z;
 
-  vec.x = (each.x - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (each.z - player.p.z);
+  vec.x = (each.x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (each.z - g_player.p.z);
   vec.y = each.y;
 
   pie_MatBegin();
   pie_TRANSLATE(vec.x, vec.y, vec.z);
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
   pie_TRANSLATE(rx, 0, -rz);
   UDWORD pt3Z = pie_RotProj(&null, &pt3);
   pie_MatEnd();

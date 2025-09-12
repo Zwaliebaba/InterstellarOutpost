@@ -1,13 +1,13 @@
 #pragma once
 
-using LISTNODE = struct LISTNODE
+struct LISTNODE
 {
   void* psElement;
   SDWORD sdwKey;
   struct LISTNODE* psNext;
 };
 
-using PTRLIST = struct sPTRLIST
+struct PTRLIST
 {
   OBJ_HEAP* psNodeHeap;
   OBJ_HEAP* psElementHeap;

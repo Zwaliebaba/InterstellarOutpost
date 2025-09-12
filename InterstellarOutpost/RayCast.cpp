@@ -33,8 +33,8 @@ static SDWORD rayFPInvCos[NUM_RAYS], rayFPInvSin[NUM_RAYS];
 #define MAX_FRACT (0x7fffffff)
 #define angle_PSX2WORLD(ang) ((((ang)%4096)*360)/4096)
 
-/* Initialise the ray tables */
-BOOL rayInitialise(void)
+/* Initialize the ray tables */
+BOOL rayInitialize(void)
 {
   SDWORD i;
   FRACT angle = MAKEFRACT(0);

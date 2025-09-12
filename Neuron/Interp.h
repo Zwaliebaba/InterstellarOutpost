@@ -1,7 +1,7 @@
 #pragma once
 
 /* The possible value types for scripts */
-using INTERP_TYPE = enum INTERP_TYPE
+enum INTERP_TYPE
 {
   // Basic types
   VAL_BOOL,
@@ -221,8 +221,8 @@ extern SDWORD aOpSize[];
 /* Check if two types are equivalent */
 extern BOOL interpCheckEquiv(INTERP_TYPE to, INTERP_TYPE from);
 
-// Initialise the interpreter
-extern BOOL interpInitialise(void);
+// Initialize the interpreter
+extern BOOL interpInitialize(void);
 
 // TRUE if the interpreter is currently running
 extern BOOL interpProcessorActive(void);

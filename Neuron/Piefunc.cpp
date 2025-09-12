@@ -527,7 +527,7 @@ void pie_RenderImageToSurface(LPDIRECTDRAWSURFACE4 lpDDS4, SDWORD surfaceOffsetX
 
   HRESULT hRes = lpDDS4->Lock(nullptr, &DD_sd,DDLOCK_WAIT, nullptr);
   if (hRes != DD_OK)
-    DBERROR(("pie_RenderImageToSurface buffer lock failed:\n%s", DDErrorToString(hRes)));
+    DBERROR(("pie_RenderImageToSurface buffer lock failed:({})", hRes));
 
   auto pSurface = static_cast<WORD*>(DD_sd.lpSurface);
   UWORD* pSrc = pSrcData;

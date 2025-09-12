@@ -1,10 +1,4 @@
-/*
- * Widget.h
- *
- * Definitions for the Widget library
- */
-#ifndef _widget_h
-#define _widget_h
+#pragma once
 
 #include "WidgBase.h"
 
@@ -75,7 +69,7 @@
 /***********************************************************************************/
 
 /* Generic widget colour */
-using W_COLOURDEF = struct _w_colourdef
+struct W_COLOURDEF
 {
   UBYTE red;
   UBYTE green;
@@ -99,7 +93,7 @@ using W_COLOURDEF = struct _w_colourdef
 	UDWORD				UserData		/* User data (if any) */
 
 /* The basic initialisation structure */
-using W_INIT = struct _w_init
+struct W_INIT
 {
   WINIT_BASE;
 };
@@ -118,11 +112,7 @@ using W_INIT = struct _w_init
  * management MUCH simpler.
  */
 
-#ifdef PSX
-#define WFORM_MAXMAJOR		5
-#else
 #define WFORM_MAXMAJOR		9	   //15		// Maximum number of major tabs on a tab form
-#endif
 #define WFORM_MAXMINOR		5	   //15		// Maximum number of minor tabs off a major
 
 #define TAB_MINOR 0	// Tab types passed into tab display callbacks.
@@ -257,8 +247,8 @@ using W_HEAPINIT = struct _w_heapinit
   UDWORD sldInit, sldExt;		// slider heap
 };
 
-/* Initialise the widget module */
-extern BOOL widgInitialise(W_HEAPINIT* psInit);
+/* Initialize the widget module */
+extern BOOL widgInitialize(W_HEAPINIT* psInit);
 
 /* Reset the widget module */
 extern void widgReset(void);
@@ -400,7 +390,7 @@ extern void widgSetButtonState(W_SCREEN* psScreen, UDWORD id, UDWORD state);
 /* Return which key was used to press the last returned widget */
 extern UDWORD widgGetButtonKey(W_SCREEN* psScreen);
 
-/* Initialise the set of widgets that make up a screen.
+/* Initialize the set of widgets that make up a screen.
  * Call this once before calling widgRunScreen and widgDisplayScreen.
  * This should only be called once before calling Run and Display as many times
  * as is required.
@@ -423,14 +413,6 @@ extern UDWORD widgRunScreen(W_SCREEN* psScreen);
  */
 extern void widgDisplayScreen(W_SCREEN* psScreen);
 
-#ifdef PSX
-// Set the default ot index used when creating new widgets.
-extern void WidgSetOTIndex(UWORD OTIndex);
-
-// Get the default ot index used when creating new widgets.
-extern UWORD WidgGetOTIndex(void);
-#endif
-
 // Set the current audio callback function and audio id's.
 extern void WidgSetAudio(WIDGET_AUDIOCALLBACK Callback, SWORD HilightID, SWORD ClickedID);
 
@@ -447,5 +429,3 @@ void sliderEnableDrag(BOOL Enable);
 
 void setWidgetsStatus(BOOL var);
 BOOL getWidgetsStatus(void);
-
-#endif

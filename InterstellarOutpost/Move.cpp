@@ -260,12 +260,12 @@ UWORD	angle_World2PSX(SDWORD WorldAngle);	// defined in scroll_psx.c
 UWORD	angle_PSX2World(SDWORD PSXAngle);	// defined in scroll_psx.c
 #endif
 
-/* Initialise the movement system */
-BOOL moveInitialise(void)
+/* Initialize the movement system */
+BOOL moveInitialize(void)
 {
   UDWORD i;
 
-  // Initialise the base speed counters
+  // Initialize the base speed counters
   baseSpeed = BASE_SPEED_INIT;
   baseTurn = BASE_TURN_INIT;
   for (i = 0; i < BASE_FRAMES; i++)

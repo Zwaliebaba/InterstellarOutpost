@@ -17,8 +17,8 @@ extern FRACT baseSpeed;
 // in a MOVEROUTE state
 extern DROID* psNextRouteDroid;
 
-/* Initialise the movement system */
-extern BOOL moveInitialise(void);
+/* Initialize the movement system */
+extern BOOL moveInitialize(void);
 
 /* Update the base speed for all movement */
 extern void moveUpdateBaseSpeed(void);

@@ -1,11 +1,4 @@
-/*
- * DXInput.h
- *
- * Input functions using Direct Input.
- *
- */
-#ifndef _DXInput_h
-#define _DXInput_h
+#pragma once
 
 #include <dinput.h>
 
@@ -15,11 +8,11 @@ extern LPDIRECTINPUT8 psDI;
 // The direct input mouse object
 extern LPDIRECTINPUTDEVICE8 psDIMouse;
 
-// Initialise the Direct X Input system
-extern BOOL DInpInitialise(void);
+// Initialize the Direct X Input system
+BOOL DInpInitialize(void);
 
 // Shut down the DX input system
-extern void DInpShutDown(void);
+void DInpShutDown(void);
 
 // Aquire or release the mouse
 #define DINP_MOUSEACQUIRE       0
@@ -32,9 +25,8 @@ extern BOOL DInpMouseAcc(UDWORD aquireType);
 #define DINP_RMB		0x04
 
 // Get the current state of the mouse
-extern BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons);
+BOOL DInpGetMouseState(SDWORD* pX, SDWORD* pY, SDWORD* pButtons);
 
 // convert a direct input error to a string
-extern const STRING* DIErrorToString(HRESULT dierror);
+const STRING* DIErrorToString(HRESULT dierror);
 
-#endif

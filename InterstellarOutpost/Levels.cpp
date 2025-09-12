@@ -61,7 +61,7 @@ static STRING	aTokenBuff[TOKEN_MAX];
 */
 
 // initialise the level system
-BOOL levInitialise(void)
+BOOL levInitialize(void)
 {
   psLevels = nullptr;
   psBaseData = nullptr;
@@ -454,7 +454,7 @@ BOOL levLoadSingleWRF(const STRING* pName)
   sSingleWRF.pName = (STRING*)pName;
 
   // load up the WRF
-  if (!stageOneInitialise())
+  if (!stageOneInitialize())
     return FALSE;
   BLOCK_RESET(psGameHeap);
   memSetBlockHeap(psGameHeap);
@@ -466,7 +466,7 @@ BOOL levLoadSingleWRF(const STRING* pName)
   BLOCK_RESET(psMissionHeap);
   memSetBlockHeap(psMissionHeap);
 
-  if (!stageThreeInitialise())
+  if (!stageThreeInitialize())
     return FALSE;
 
   psCurrLevel = &sSingleWRF;
@@ -507,7 +507,7 @@ BOOL levLoadBaseData(const STRING* pName)
 
   // initialise
   BLOCK_RESET(psGameHeap);
-  if (!stageOneInitialise())
+  if (!stageOneInitialize())
     return FALSE;
 
   // load up the base dataset
@@ -626,7 +626,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
   {
     DBP0(("levLoadData: reset game heap\n"));
     BLOCK_RESET(psGameHeap);
-    if (!stageOneInitialise())
+    if (!stageOneInitialize())
       return FALSE;
   }
 
@@ -658,7 +658,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
     if (pSaveName != nullptr)
     {
       if (psBaseData != nullptr)
-        if (!stageTwoInitialise())
+        if (!stageTwoInitialize())
           return FALSE;
 
       DBP0(("levLoadData: setting map heap\n"));
@@ -680,7 +680,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
       if (!loadGame(pSaveName, FALSE, TRUE,TRUE))
         return FALSE;
 
-      if (!newMapInitialise())
+      if (!newMapInitialize())
         return FALSE;
     }
 
@@ -703,7 +703,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
     if (pSaveName != nullptr)
     {
       if (psBaseData != nullptr)
-        if (!stageTwoInitialise())
+        if (!stageTwoInitialize())
           return FALSE;
 
       DBP0(("levLoadData: setting map heap\n"));
@@ -736,7 +736,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
       if (psNewLevel->type == LDS_COMPLETE || psNewLevel->type >= MULTI_TYPE_START || (psBaseData != nullptr AND !bCamChangeSaveGame))
       {
         iV_Reset(FALSE);//unload font, to avoid crash on 8th load... ajl 15/sep/99
-        if (!stageTwoInitialise())
+        if (!stageTwoInitialize())
           return FALSE;
 
         DBP0(("levLoadData: setting map heap\n"));
@@ -855,7 +855,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
         && (psNewLevel->type != LDS_EXPAND) && (psNewLevel->type != LDS_EXPAND_LIMBO)
 #endif
       )
-        if (!newMapInitialise())
+        if (!newMapInitialize())
           return FALSE;
 
       // set the mission heap now if it isn't already being used
@@ -900,7 +900,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
       return FALSE;
   }
 
-  if (!stageThreeInitialise())
+  if (!stageThreeInitialize())
     return FALSE;
 
   //want to test with release build too

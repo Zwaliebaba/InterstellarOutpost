@@ -1,13 +1,4 @@
-/*
- * Anim.h
- *
- * Animation types and function headers
- *
- * Gareth Jones 11/7/97
- */
-
-#ifndef _ANIM_H_
-#define _ANIM_H_
+#pragma once
 
 #include "imd.h"
 
@@ -104,5 +95,3 @@ iIMDShape* anim_GetShapeFromID(UWORD uwID);
 UWORD anim_GetFrame3D(ANIM3D* psAnim, UWORD uwObj, UDWORD udwGameTime, UDWORD udwStartTime, UDWORD udwStartDelay, VECTOR3D* psVecPos,
                       VECTOR3D* psVecRot, VECTOR3D* psVecScale);
 void anim_SetVals(char szFileName[], UWORD uwAnimID);
-
-#endif	/* _ANIM_H_ */

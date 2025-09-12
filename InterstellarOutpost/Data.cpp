@@ -1030,7 +1030,7 @@ static BOOL dataStrResLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   // recreate the string resource if it was freed by a WRF release
   if (psStringRes == nullptr)
   {
-    if (!stringsInitialise())
+    if (!stringsInitialize())
       return FALSE;
   }
 
@@ -1103,7 +1103,7 @@ static BOOL dataScriptLoadVals(UBYTE* pBuffer, UDWORD size, void** ppData)
 
 static BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
 {
-  if (!stageTwoInitialise())
+  if (!stageTwoInitialize())
     return FALSE;
 
   if (!loadGameInit(pFile,TRUE))
@@ -1111,7 +1111,7 @@ static BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
   if (!loadGame(pFile, !KEEPOBJECTS, FREEMEM,TRUE))
     return FALSE;
 
-  if (!newMapInitialise())
+  if (!newMapInitialize())
     return FALSE;
 
   //not interested in this value

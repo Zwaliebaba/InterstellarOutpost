@@ -56,7 +56,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   else
     (*ppsWidget)->pTip = nullptr;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_SLIDER;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -77,7 +77,7 @@ BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit)
   (*ppsWidget)->numStops = psInit->numStops;
   (*ppsWidget)->barSize = psInit->barSize;
 
-  sliderInitialise(*ppsWidget);
+  sliderInitialize(*ppsWidget);
 
   (*ppsWidget)->pos = psInit->pos;
 
@@ -90,8 +90,8 @@ void sliderFree(W_SLIDER* psWidget)
 	FREE(psWidget);
 }
 
-/* Initialise a slider widget before running it */
-void sliderInitialise(W_SLIDER* psWidget)
+/* Initialize a slider widget before running it */
+void sliderInitialize(W_SLIDER* psWidget)
 {
   psWidget->state = 0;
   psWidget->pos = 0;

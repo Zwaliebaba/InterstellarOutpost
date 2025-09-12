@@ -1,16 +1,12 @@
 #pragma once
 
 #include "Widget.h"
-#include "WidgInt.h"
 
 /* The widget heap */
 extern OBJ_HEAP* psBarHeap;
 
-using W_BARGRAPH = struct _w_bargraph
+struct W_BARGRAPH : public WIDGET
 {
-  /* The common widget data */
-  WIDGET_BASE;
-
   UWORD barPos;				// Orientation of the bar on the widget
   UWORD majorSize;			// Percentage of the main bar that is filled
   UWORD minorSize;			// Percentage of the minor bar if there is one
@@ -27,8 +23,8 @@ extern BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit);
 /* Free the memory used by a barGraph */
 extern void barGraphFree(W_BARGRAPH* psWidget);
 
-/* Initialise a barGraph widget before running it */
-extern void barGraphInitialise(W_BARGRAPH* psWidget);
+/* Initialize a barGraph widget before running it */
+extern void barGraphInitialize(W_BARGRAPH* psWidget);
 
 /* Respond to a mouse moving over a barGraph */
 extern void barGraphHiLite(W_BARGRAPH* psWidget, W_CONTEXT* psContext);

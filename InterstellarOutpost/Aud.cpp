@@ -44,9 +44,9 @@ void audio_Get2DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
 void audio_Get3DPlayerPos(SDWORD* piX, SDWORD* piY, SDWORD* piZ)
 {
   /* player's y and z interchanged */
-  *piX = player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
-  *piY = player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
-  *piZ = player.p.y;
+  *piX = g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT);
+  *piY = g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT);
+  *piZ = g_player.p.y;
 
 #ifdef _WIN32		// What a drag !
   /* invert y to match QSOUND axes */
@@ -64,7 +64,7 @@ void audio_Get2DPlayerRotAboutVerticalAxis(SDWORD* piA) { *piA = static_cast<SWO
  * get player direction vector - angle about vertical (y) ivis axis
  */
 
-void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA) { *piA = player.r.y / DEG_1; }
+void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA) { *piA = g_player.r.y / DEG_1; }
 
 BOOL audio_Display3D(void) { return display3D; }
 

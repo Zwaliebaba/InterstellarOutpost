@@ -43,8 +43,8 @@ using BUL_DIR = struct _bul_dir
 #define BUL_MAXSCATTERDIR 8
 static BUL_DIR aScatterDir[BUL_MAXSCATTERDIR] = {{0, -1}, {1, -1}, {1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, -1},};
 
-/* Initialise the combat system */
-BOOL combInitialise(void) { return TRUE; }
+/* Initialize the combat system */
+BOOL combInitialize(void) { return TRUE; }
 
 /* Shutdown the combat system */
 BOOL combShutdown(void) { return TRUE; }

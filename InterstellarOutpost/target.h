@@ -13,7 +13,7 @@
 #define TARGET_TYPE_FRIEND		0x0080
 #define	TARGET_TYPE_ANY			0xffff
 
-void targetInitialise(void);
+void targetInitialize(void);
 void targetOpenList(BASE_OBJECT* psTargeting);
 void targetCloseList(void);
 void targetSetTargetable(UWORD DroidType);

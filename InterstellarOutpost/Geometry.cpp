@@ -140,8 +140,8 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   int32 rx, rz;
   /* Get into game context */
   /* Get the x,z translation components */
-  rx = player.p.x & (TILE_UNITS - 1);
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);
+  rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Push identity matrix onto stack */
   iV_MatrixBegin();
@@ -150,12 +150,12 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   pie_MATTRANS(camera.p.x, camera.p.y, camera.p.z);
 
   /* Rotate for the player */
-  iV_MatrixRotateZ(player.r.z);
-  iV_MatrixRotateX(player.r.x);
-  iV_MatrixRotateY(player.r.y);
+  iV_MatrixRotateZ(g_player.r.z);
+  iV_MatrixRotateX(g_player.r.x);
+  iV_MatrixRotateY(g_player.r.y);
 
   /* Translate */
-  iV_TRANSLATE(-rx, -player.p.y, rz);
+  iV_TRANSLATE(-rx, -g_player.p.y, rz);
 
   /* No rotation is necessary*/
   null.x = 0;
@@ -167,8 +167,8 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
   worldY = worldPt->y;
 
   /* Get the coordinates of the object into the grid */
-  vec.x = (worldX - player.p.x) - terrainMidX * TILE_UNITS;
-  vec.z = terrainMidY * TILE_UNITS - (worldY - player.p.z);
+  vec.x = (worldX - g_player.p.x) - terrainMidX * TILE_UNITS;
+  vec.z = terrainMidY * TILE_UNITS - (worldY - g_player.p.z);
 
   /* Which tile is it on? - In order to establish height (y coordinate in 3 space) */
   //	psTile = mapTile(worldX/TILE_UNITS,worldY/TILE_UNITS);
@@ -180,8 +180,8 @@ void WorldPointToScreen(iPoint* worldPt, iPoint* screenPt)
 
   /* Translate */
   iV_TRANSLATE(vec.x, vec.y, vec.z);
-  xShift = player.p.x & (TILE_UNITS - 1);
-  zShift = player.p.z & (TILE_UNITS - 1);
+  xShift = g_player.p.x & (TILE_UNITS - 1);
+  zShift = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   iV_TRANSLATE(xShift, 0, -zShift);

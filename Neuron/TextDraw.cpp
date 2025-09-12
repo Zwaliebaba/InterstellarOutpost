@@ -98,7 +98,7 @@ int iV_CreateFontIndirect(IMAGEFILE* ImageFile, UWORD* AsciiTable, int SpaceSize
   Font->FontAbove = 0;
   Font->FontBelow = 0;
 
-  // Initialise the font metrics.
+  // Initialize the font metrics.
   for (UWORD c = 0; c < 256; c++)
   {
     UWORD Index = AsciiTable[c];
@@ -953,7 +953,7 @@ void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, char* String, int XPos, 
   HRESULT hRes = lpDDSF->Lock(nullptr, &DD_sd,DDLOCK_WAIT, nullptr);
   if (hRes != DD_OK)
   {
-    DBERROR(("Sequence player text draw buffer lock failed:\n%s", DDErrorToString(hRes)));
+    DBERROR(("Sequence player text draw buffer lock failed:({})", hRes));
     return;
   }
 

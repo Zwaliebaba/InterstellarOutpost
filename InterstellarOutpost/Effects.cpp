@@ -1498,13 +1498,13 @@ void renderWaypointEffect(EFFECT* psEffect)
   UDWORD specular;
   //SDWORD centreX, centreZ;
 
-  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   // set up lighting
@@ -1539,17 +1539,17 @@ void renderFirework(EFFECT* psEffect)
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
     return;
 
-  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
-  iV_MatrixRotateY(-player.r.y);
-  iV_MatrixRotateX(-player.r.x);
+  iV_MatrixRotateY(-g_player.r.y);
+  iV_MatrixRotateX(-g_player.r.x);
 
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
@@ -1578,16 +1578,16 @@ void renderBloodEffect(EFFECT* psEffect)
   UDWORD specular;
   //SDWORD centreX, centreZ;
 
-  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
-  iV_MatrixRotateY(-player.r.y);
-  iV_MatrixRotateX(-player.r.x);
+  iV_MatrixRotateY(-g_player.r.y);
+  iV_MatrixRotateX(-g_player.r.x);
   scaleMatrix(psEffect->size);
 
   // set up lighting
@@ -1618,13 +1618,13 @@ void renderDestructionEffect(EFFECT* psEffect)
   if (psEffect->type != DESTRUCTION_TYPE_SKYSCRAPER)
     return;
 
-  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   FRACT div = MAKEFRACT(gameTime - psEffect->birthTime) / psEffect->lifeSpan;
@@ -1699,13 +1699,13 @@ void renderExplosionEffect(EFFECT* psEffect)
     if (rejectLandLight(static_cast<LAND_LIGHT_SPEC>(psEffect->specific)))
       return;
 
-  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
 
   /* Tesla explosions diminish in size */
@@ -1801,9 +1801,9 @@ void renderGravitonEffect(EFFECT* psEffect)
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
 
   /* Establish world position */
-  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   vec.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
   iV_MatrixBegin();
@@ -1812,8 +1812,8 @@ void renderGravitonEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -1860,9 +1860,9 @@ void renderConstructionEffect(EFFECT* psEffect)
   null.x = null.y = null.z = 0;
 
   /* Establish world position */
-  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   vec.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
   iV_MatrixBegin();
@@ -1871,8 +1871,8 @@ void renderConstructionEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -1881,9 +1881,9 @@ void renderConstructionEffect(EFFECT* psEffect)
   if (TEST_FACING(psEffect))
   {
     /*		TEST_FLIPPED_Y(psEffect) ? iV_MatrixRotateY(-player.r.y+iV_DEG(180)) :*/
-    iV_MatrixRotateY(-player.r.y);
+    iV_MatrixRotateY(-g_player.r.y);
     /*		TEST_FLIPPED_X(psEffect) ? iV_MatrixRotateX(-player.r.x+iV_DEG(180)) :*/
-    iV_MatrixRotateX(-player.r.x);
+    iV_MatrixRotateX(-g_player.r.x);
   }
 
   /* Scale size according to age */
@@ -1949,9 +1949,9 @@ void renderSmokeEffect(EFFECT* psEffect)
   //SDWORD centreX, centreZ;
 
   /* Establish world position */
-  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - player.p.x) - terrainMidX * TILE_UNITS;
+  vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   vec.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
-  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - player.p.z);
+  vec.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(MAKEINT(psEffect->position.z)) - g_player.p.z);
 
   /* Push matrix */
   iV_MatrixBegin();
@@ -1960,8 +1960,8 @@ void renderSmokeEffect(EFFECT* psEffect)
   iV_TRANSLATE(vec.x, vec.y, vec.z);
 
   /* Offset from camera */
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Move to camera reference */
   iV_TRANSLATE(rx, 0, -rz);
@@ -1971,9 +1971,9 @@ void renderSmokeEffect(EFFECT* psEffect)
   {
     /* Always face the viewer! */
     /*		TEST_FLIPPED_Y(psEffect) ? iV_MatrixRotateY(-player.r.y+iV_DEG(180)) : */
-    iV_MatrixRotateY(-player.r.y);
+    iV_MatrixRotateY(-g_player.r.y);
     /*		TEST_FLIPPED_X(psEffect) ? iV_MatrixRotateX(-player.r.x+iV_DEG(180)) : */
-    iV_MatrixRotateX(-player.r.x);
+    iV_MatrixRotateX(-g_player.r.x);
   }
 
   /* Small smoke - used for the droids */

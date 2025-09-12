@@ -1,4 +1,6 @@
-using YYSTYPE = union
+#pragma once
+
+union YYSTYPE
 {
   float fval;
   long ival;

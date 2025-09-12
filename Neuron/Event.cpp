@@ -56,7 +56,7 @@ static SDWORD eventTraceLevel = 3;
 #define DB_TRACE(x,level)
 #endif
 
-// Initialise a trigger
+// Initialize a trigger
 static BOOL eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, UDWORD event, SDWORD trigger, UDWORD currTime);
 
 // Add a trigger to the list in order
@@ -68,8 +68,8 @@ static void eventFreeTrigger(ACTIVE_TRIGGER* psTrigger);
 //resets the event timer - updateTime
 void eventTimeReset(UDWORD initTime) { updateTime = initTime; }
 
-/* Initialise the event system */
-BOOL eventInitialise(EVENT_INIT* psInit)
+/* Initialize the event system */
+BOOL eventInitialize(EVENT_INIT* psInit)
 {
   // Create the value heap
   if (!HEAP_CREATE(&psValHeap, sizeof(VAL_CHUNK), psInit->valInit, psInit->valExt))
@@ -244,7 +244,7 @@ void eventPrintTriggerInfo(ACTIVE_TRIGGER* psTrigger)
     DBPRINTF((" %d", psTrigger->offset));
 }
 
-// Initialise the create/release function array - specify the maximum value type
+// Initialize the create/release function array - specify the maximum value type
 BOOL eventInitValueFuncs(SDWORD maxType)
 {
   ASSERT_TEXT(asReleaseFuncs == NULL, "eventInitValueFuncs: array already initialised");
@@ -308,7 +308,7 @@ BOOL eventNewContext(SCRIPT_CODE* psCode, CONTEXT_RELEASE release, SCRIPT_CONTEX
   if (!HEAP_ALLOC(psContHeap, (void**)&psContext))
     return FALSE;
 
-  // Initialise the context
+  // Initialize the context
   psContext->psCode = psCode;
   psContext->triggerCount = 0;
   psContext->release = static_cast<CONTEXT_RELEASE>(release == CR_RELEASE ? TRUE : FALSE);
@@ -620,7 +620,7 @@ static void eventAddTrigger(ACTIVE_TRIGGER* psTrigger)
   }
 }
 
-// Initialise a trigger
+// Initialize a trigger
 static BOOL eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psContext, UDWORD event, SDWORD trigger, UDWORD currTime)
 {
   ACTIVE_TRIGGER* psNewTrig;
@@ -634,7 +634,7 @@ static BOOL eventInitTrigger(ACTIVE_TRIGGER** ppsTrigger, SCRIPT_CONTEXT* psCont
   if (!HEAP_ALLOC(psTrigHeap, (void**)&psNewTrig))
     return FALSE;
 
-  // Initialise the trigger
+  // Initialize the trigger
   psNewTrig->psContext = psContext;
   psContext->triggerCount += 1;
   TRIGGER_DATA* psTrigData = psContext->psCode->psTriggerData + trigger;
@@ -665,7 +665,7 @@ BOOL eventLoadTrigger(UDWORD time, SCRIPT_CONTEXT* psContext, SDWORD type, SDWOR
     return FALSE;
   }
 
-  // Initialise the trigger
+  // Initialize the trigger
   psNewTrig->psContext = psContext;
   psContext->triggerCount += 1;
   TRIGGER_DATA* psTrigData = psContext->psCode->psTriggerData + trigger;
@@ -710,7 +710,7 @@ BOOL eventAddPauseTrigger(SCRIPT_CONTEXT* psContext, UDWORD event, UDWORD offset
       break;
   }
 
-  // Initialise the trigger
+  // Initialize the trigger
   psNewTrig->psContext = psContext;
   psContext->triggerCount += 1;
   psNewTrig->testTime = updateTime + time;

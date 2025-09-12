@@ -35,8 +35,8 @@ static WIDGET* psWidget;			// The button the tip is for
 static int FontID = 0;	// ID for the Ivis Font.
 static int TipColour;
 
-/* Initialise the tool tip module */
-void tipInitialise(void) { tipState = TIP_NONE; }
+/* Initialize the tool tip module */
+void tipInitialize(void) { tipState = TIP_NONE; }
 
 // Set the global toop tip text colour.
 void widgSetTipColour(W_SCREEN* psScreen, UBYTE red, UBYTE green, UBYTE blue)

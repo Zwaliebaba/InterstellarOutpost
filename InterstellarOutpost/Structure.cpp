@@ -267,7 +267,7 @@ void structureInitVars(void)
   productionPlayer = static_cast<SBYTE>(selectedPlayer);
 }
 
-/*Initialise the production list and set up the production player*/
+/*Initialize the production list and set up the production player*/
 void changeProductionPlayer(UBYTE player)
 {
   //clear the production run

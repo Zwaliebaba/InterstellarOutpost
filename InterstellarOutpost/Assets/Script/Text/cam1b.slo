@@ -166,7 +166,7 @@ trigger enm2Start1Trig(droidInRange(player, enm2.x, enm2.y, 2000),10);
 trigger enm2Fact1Trig(every,100);
 
 
-/* Events: Initialise */
+/* Events: Initialize */
 event enm2DeadEvnt;
 event wonYetEvnt;
 event timeUp;

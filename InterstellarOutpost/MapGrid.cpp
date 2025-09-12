@@ -44,7 +44,7 @@ void gridCompactArray(SDWORD x, SDWORD y);
 SDWORD gridObjRange(BASE_OBJECT* psObj);
 
 // initialise the grid system
-BOOL gridInitialise(void)
+BOOL gridInitialize(void)
 {
   if (!HEAP_CREATE(&psGridHeap, sizeof(GRID_ARRAY), GRID_HEAPINIT, GRID_HEAPEXT))
     return FALSE;

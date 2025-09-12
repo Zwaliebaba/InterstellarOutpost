@@ -14,7 +14,7 @@ DROID* apsCmdDesignator[MAX_PLAYERS];
 // whether experience should be boosted due to a multi game
 BOOL bMultiExpBoost = FALSE;
 
-// Initialise the command droids
+// Initialize the command droids
 BOOL cmdDroidInit(void)
 {
   memset(apsCmdDesignator, 0, sizeof(DROID*) * MAX_PLAYERS);

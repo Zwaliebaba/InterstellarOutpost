@@ -32,8 +32,8 @@ struct PLAYER_AI
 
 PLAYER_AI* asPlayerAI;
 
-/* Initialise the player AI system */
-BOOL playerInitialise(void)
+/* Initialize the player AI system */
+BOOL playerInitialize(void)
 {
   asPlayerAI = static_cast<PLAYER_AI*>(MALLOC(sizeof(PLAYER_AI) * MAX_PLAYERS));
   if (!asPlayerAI)

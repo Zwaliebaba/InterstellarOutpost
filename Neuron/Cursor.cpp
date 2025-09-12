@@ -42,20 +42,20 @@ static CRITICAL_SECTION sSurfaceCritical;
 // The cursor thread update routine
 static DWORD WINAPI cursorThreadUpdate(LPVOID param);
 
-// Initialise the cursor system, specifying the maximum size of cursor bitmap
-BOOL cursorInitialise(SDWORD width, SDWORD height)
+// Initialize the cursor system, specifying the maximum size of cursor bitmap
+BOOL cursorInitialize(SDWORD width, SDWORD height)
 {
   // Create the cursor surface
   if (!surfCreate(&psCursorSurface, width, height, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY, screenGetBackBufferPixelFormat(), FALSE, TRUE))
   {
-    DBERROR(("cursorInitialise: couldn't create surface"));
+    DBERROR(("cursorInitialize: couldn't create surface"));
   }
 
   // Create the save buffer
   if (!surfCreate(&psCursorSave, CURSOR_SAVEWIDTH, CURSOR_SAVEHEIGHT, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY, screenGetBackBufferPixelFormat(),
                   FALSE, TRUE))
   {
-    DBERROR(("cursorInitialise: couldn't create surface"));
+    DBERROR(("cursorInitialize: couldn't create surface"));
   }
 
   cursorWidth = 0;
@@ -64,7 +64,7 @@ BOOL cursorInitialise(SDWORD width, SDWORD height)
   cursorExitThread = FALSE;
   saveValid = FALSE;
 
-  // Initialise the surface critical section
+  // Initialize the surface critical section
   InitializeCriticalSection(&sSurfaceCritical);
 
   // Create the Thread
@@ -72,11 +72,11 @@ BOOL cursorInitialise(SDWORD width, SDWORD height)
                                &cursorThreadID);
   if (hCursorThread == nullptr)
   {
-    DBERROR(("cursorInitialise: couldn't create thread"));
+    DBERROR(("cursorInitialize: couldn't create thread"));
   }
   if (!SetThreadPriority(hCursorThread, THREAD_PRIORITY_TIME_CRITICAL))
   {
-    DBERROR(("cursorInitialise: couldn't set thread priority"));
+    DBERROR(("cursorInitialize: couldn't set thread priority"));
   }
 
   return TRUE;
@@ -175,7 +175,6 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
     sSaveRect.right = CURSOR_SAVEWIDTH;
     sSaveRect.bottom = CURSOR_SAVEHEIGHT;
 
-    //		SleepEx(13);
     waitRet = WaitForSingleObjectEx(hScreenFlipSemaphore, 15, FALSE);
     if (waitRet == WAIT_TIMEOUT)
     {
@@ -187,7 +186,7 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
       {
         setRects(&sScreenRect, &sSaveRect, saveX, saveY, CURSOR_SAVEWIDTH, CURSOR_SAVEHEIGHT);
         ddrval = psFront->Blt(&sScreenRect, psCursorSave, &sSaveRect, DDBLT_WAIT, nullptr);
-        ASSERT_TEXT(ddrval == DD_OK, "cursorThread: save buffer restore failed:\n%s", DDErrorToString(ddrval));
+        ASSERT_TEXT(ddrval == DD_OK, "cursorThread: save buffer restore failed");
       }
 
       LeaveCriticalSection(&sScreenFlipCritical);
@@ -202,7 +201,7 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
     if (sScreenRect.left != sScreenRect.right && sScreenRect.top != sScreenRect.bottom)
     {
       ddrval = psCursorSave->Blt(&sSaveRect, psFront, &sScreenRect, DDBLT_WAIT, nullptr);
-      ASSERT_TEXT(ddrval == DD_OK, "cursorThread: save buffer copy failed:\n%s", DDErrorToString(ddrval));
+      ASSERT_TEXT(ddrval == DD_OK, "cursorThread: save buffer copy failed");
       saveX = mx;
       saveY = my;
       saveValid = TRUE;
@@ -233,7 +232,7 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
         sBltFX.ddckSrcColorkey.dwColorSpaceHighValue = 0;
 
         ddrval = psFront->Blt(&sScreenRect, psCursorSurface, &sCursorRect, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
-        ASSERT_TEXT(ddrval == DD_OK, "cursorThread: cursor blit failed:\n%s", DDErrorToString(ddrval));
+        ASSERT_TEXT(ddrval == DD_OK, "cursorThread: cursor blit failed");
       }
     }
     LeaveCriticalSection(&sSurfaceCritical);

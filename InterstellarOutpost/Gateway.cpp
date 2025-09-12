@@ -25,14 +25,14 @@ UBYTE* aZoneReachable;
 // link all the gateways together
 BOOL gwLinkGateways(void);
 
-// Initialise the gateway system
-BOOL gwInitialise(void)
+// Initialize the gateway system
+BOOL gwInitialize(void)
 {
 #ifdef EDITORWORLD
 	int i;
 #endif
 
-  ASSERT_TEXT(psGateways == NULL, "gwInitialise: gatway list has not been reset");
+  ASSERT_TEXT(psGateways == NULL, "gwInitialize: gatway list has not been reset");
 
   psGateways = nullptr;
 

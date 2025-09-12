@@ -39,9 +39,9 @@
 UDWORD gameStatus = GS_TITLE_SCREEN;	// Start game in title mode.
 UDWORD lastStatus = GS_TITLE_SCREEN;
 //flag to indicate when initialisation is complete
-BOOL videoInitialised = FALSE;
-BOOL gameInitialised = FALSE;
-BOOL frontendInitialised = FALSE;
+BOOL videoInitialized = FALSE;
+BOOL gameInitialized = FALSE;
+BOOL frontendInitialized = FALSE;
 BOOL reInit = FALSE;
 BOOL bGlideFound = FALSE;
 BOOL bDisableLobby;
@@ -67,10 +67,10 @@ int WINAPI WinMain(HINSTANCE hInstance,
 init://jump here from the end if re_initialising
 
   // initialise memory stuff, moved out of frameinit by ajl. 
-  if (!memInitialise())
+  if (!memInitialize())
     return FALSE;
 
-  if (!blkInitialise())
+  if (!blkInitialize())
     return FALSE;
 
   loadRenderMode();//get the registry entry for clRendMode
@@ -87,7 +87,7 @@ init://jump here from the end if re_initialising
 
   // find out if the lobby stuff has been disabled
   //	bDisableLobby = checkDisableLobby();
-  if (!bDisableLobby && !lobbyInitialise())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
+  if (!bDisableLobby && !lobbyInitialize())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
   reInit = FALSE;//just so we dont restart again
@@ -125,7 +125,7 @@ init://jump here from the end if re_initialising
 
   //	frameDDEnumerate();
 
-  if (!frameInitialise(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem))
+  if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem))
     return -1;
 
   pie_SetFogStatus(FALSE);
@@ -172,7 +172,7 @@ init://jump here from the end if re_initialising
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);
 
-  if (!systemInitialise())
+  if (!systemInitialize())
     return -1;
 
   //set all the pause states to false
@@ -187,10 +187,10 @@ init://jump here from the end if re_initialising
       case GS_TITLE_SCREEN:
         screen_RestartBackDrop();
 
-        if (!frontendInitialise("wrf\\frontend.wrf"))
+        if (!frontendInitialize("wrf\\frontend.wrf"))
           goto exit;
 
-        frontendInitialised = TRUE;
+        frontendInitialized = TRUE;
         frontendInitVars();
       //if intro required set up the video
         if (introVideoControl <= 1)
@@ -234,12 +234,12 @@ init://jump here from the end if re_initialising
         }
 
       //set a flag for the trigger/event system to indicate initialisation is complete
-        gameInitialised = TRUE;
+        gameInitialized = TRUE;
         screen_StopBackDrop();
         break;
       case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
         if (introVideoControl == 0)
-          videoInitialised = TRUE;
+          videoInitialized = TRUE;
         break;
 
       default: DBERROR(("Unknown game status on startup!"));
@@ -407,7 +407,7 @@ init://jump here from the end if re_initialising
                 if (introVideoControl == 2)//finished playing intro video
                 {
                   gameStatus = GS_TITLE_SCREEN;
-                  if (videoInitialised)
+                  if (videoInitialized)
                     Restart = TRUE;
                   introVideoControl = 3;
                 }
@@ -432,7 +432,7 @@ init://jump here from the end if re_initialising
       case GS_TITLE_SCREEN:
         if (!frontendShutdown())
           goto exit;
-        frontendInitialised = FALSE;
+        frontendInitialized = FALSE;
         break;
 
       case GS_NORMAL:
@@ -444,12 +444,12 @@ init://jump here from the end if re_initialising
           if (loopStatus != GAMECODE_LOADGAME)
             levReleaseAll();
         }
-        gameInitialised = FALSE;
+        gameInitialized = FALSE;
         break;
 
       case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
-        if (videoInitialised)
-          videoInitialised = FALSE;
+        if (videoInitialized)
+          videoInitialized = FALSE;
         break;
 
       default: DBERROR(("Unknown game status on shutdown!"));

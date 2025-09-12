@@ -1,13 +1,4 @@
-/*
- * Aud.h
- *
- * Audio wrapper functions
- *
- * Gareth Jones 16/12/97
- */
-
-#ifndef _AUD_H_
-#define _AUD_H_
+#pragma once
 
 #include "audio.h"
 
@@ -25,5 +16,3 @@ void audio_Get3DPlayerRotAboutVerticalAxis(SDWORD* piA);
 BOOL audio_Display3D(void);
 UWORD audio_GetScreenWidth(void);
 BOOL audio_GetIDFromStr(STRING* pWavStr, SDWORD* piID);
-
-#endif		/* _AUD_H_ */

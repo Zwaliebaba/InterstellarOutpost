@@ -3020,7 +3020,7 @@ DROID* buildDroid(DROID_TEMPLATE* pTemplate, UDWORD x, UDWORD y, UDWORD player, 
   //calculate the droids total weight
   psDroid->weight = calcDroidWeight(pTemplate);
 
-  // Initialise the movement stuff
+  // Initialize the movement stuff
   psDroid->baseSpeed = calcDroidBaseSpeed(pTemplate, psDroid->weight, static_cast<UBYTE>(player));
 
   initDroidMovement(psDroid);

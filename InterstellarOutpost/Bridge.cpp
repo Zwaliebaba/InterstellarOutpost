@@ -88,8 +88,8 @@ BOOL renderBridgeSection(const STRUCTURE* _psStructure)
   SDWORD structZ = _psStructure->z;
 
   /* Establish where it is in the world */
-  dv.x = (structX - player.p.x) - terrainMidX * TILE_UNITS;
-  dv.z = terrainMidY * TILE_UNITS - (structY - player.p.z);
+  dv.x = (structX - g_player.p.x) - terrainMidX * TILE_UNITS;
+  dv.z = terrainMidY * TILE_UNITS - (structY - g_player.p.z);
   dv.y = structZ;
 
   SetBSPObjectPos(structX, dv.y, structY);	// world x,y,z coord of structure ... this is needed for the BSP code
@@ -101,8 +101,8 @@ BOOL renderBridgeSection(const STRUCTURE* _psStructure)
   pie_TRANSLATE(dv.x, dv.y, dv.z);
 
   /* Get the x,z translation components */
-  SDWORD rx = player.p.x & (TILE_UNITS - 1);
-  SDWORD rz = player.p.z & (TILE_UNITS - 1);
+  SDWORD rx = g_player.p.x & (TILE_UNITS - 1);
+  SDWORD rz = g_player.p.z & (TILE_UNITS - 1);
 
   /* Translate */
   pie_TRANSLATE(rx, 0, -rz);

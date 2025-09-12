@@ -467,7 +467,7 @@ BOOL startMission(LEVEL_TYPE missionType, STRING* pGame)
   }
 
   // reset the cluster stuff
-  clustInitialise();
+  clustInitialize();
   initEffectsSystem();
 
   //load the game file for all types of mission except a Between Mission
@@ -900,8 +900,8 @@ void saveMissionData(void)
     mission.apsFlagPosLists[inc] = apsFlagPosLists[inc];
   }
 
-  mission.playerX = player.p.x;
-  mission.playerY = player.p.z;
+  mission.playerX = g_player.p.x;
+  mission.playerY = g_player.p.z;
 
   //save the power settings
   saveMissionPower();
@@ -3418,7 +3418,7 @@ LANDING_ZONE* getLandingZone(SDWORD i)
   return &sLandingZone[i];
 }
 
-/*Initialises all the nogo areas to 0 - DOESN'T INIT THE LIMBO AREA because we 
+/*Initializes all the nogo areas to 0 - DOESN'T INIT THE LIMBO AREA because we 
 have to set this up in the mission BEFORE*/
 void initNoGoAreas(void)
 {

@@ -14,23 +14,23 @@
 // the size of the file loading buffer
 #define FILE_LOAD_BUFF_SIZE		(1024*1024)
 
-extern BOOL InitialiseGlobals(void);
-extern BOOL systemInitialise(void);
+extern BOOL InitializeGlobals(void);
+extern BOOL systemInitialize(void);
 extern BOOL systemShutdown(void);
-extern BOOL frontendInitialise(const char* ResourceFile);
+extern BOOL frontendInitialize(const char* ResourceFile);
 extern BOOL frontendShutdown(void);
-extern BOOL stageOneInitialise(void);
+extern BOOL stageOneInitialize(void);
 extern BOOL stageOneShutDown(void);
-extern BOOL stageTwoInitialise(void);
+extern BOOL stageTwoInitialize(void);
 extern BOOL stageTwoShutDown(void);
 #ifdef PSX
-extern BOOL stageThreeInitialise(BOOL FromLoad);
+extern BOOL stageThreeInitialize(BOOL FromLoad);
 #else
-extern BOOL stageThreeInitialise(void);
+extern BOOL stageThreeInitialize(void);
 #endif
 extern BOOL stageThreeShutDown(void);
 extern BOOL gameReset(void);
-extern BOOL newMapInitialise(void);
+extern BOOL newMapInitialize(void);
 // Reset the game between campaigns
 extern BOOL campaignReset(void);
 // Reset the game when loading a save game

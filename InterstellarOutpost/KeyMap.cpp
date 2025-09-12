@@ -672,9 +672,9 @@ BOOL checkQwertyKeys(void)
       aquired = TRUE;
 
       /* Store away the position and view angle */
-      qwertyKeyMappings[tableEntry].xPos = player.p.x;
-      qwertyKeyMappings[tableEntry].yPos = player.p.z;
-      qwertyKeyMappings[tableEntry].spin = player.r.y;
+      qwertyKeyMappings[tableEntry].xPos = g_player.p.x;
+      qwertyKeyMappings[tableEntry].yPos = g_player.p.z;
+      qwertyKeyMappings[tableEntry].spin = g_player.r.y;
     }
   }
   return (aquired);

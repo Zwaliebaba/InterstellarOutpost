@@ -67,15 +67,15 @@ using BUTTON_SURFACE = struct
 #ifdef PSX
 
 #define RENDERED_BUTTON_InUse (1)
-#define RENDERED_BUTTON_Initialised (2)
+#define RENDERED_BUTTON_Initialized (2)
 
 #define RENDERBUTTON_INUSE(x)  ((x)->flags|=RENDERED_BUTTON_InUse)
 #define RENDERBUTTON_NOTINUSE(x)  ((x)->flags&=(~RENDERED_BUTTON_InUse))
 
-#define RENDERBUTTON_INITIALISED(x)  ((x)->flags|=RENDERED_BUTTON_Initialised)
-#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->flags&=(~RENDERED_BUTTON_Initialised))
+#define RENDERBUTTON_INITIALISED(x)  ((x)->flags|=RENDERED_BUTTON_Initialized)
+#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->flags&=(~RENDERED_BUTTON_Initialized))
 
-#define IsBufferInitialised(x) ((x)->flags&RENDERED_BUTTON_Initialised==RENDERED_BUTTON_Initialised)
+#define IsBufferInitialized(x) ((x)->flags&RENDERED_BUTTON_Initialized==RENDERED_BUTTON_Initialized)
 #define IsBufferInUse(x) ((x)->flags&RENDERED_BUTTON_InUse==RENDERED_BUTTON_InUse)
 
 typedef struct {
@@ -95,16 +95,16 @@ typedef struct {
 #define RENDERBUTTON_INUSE(x)  ((x)->InUse=TRUE)
 #define RENDERBUTTON_NOTINUSE(x)  ((x)->InUse=FALSE)
 
-#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialised=TRUE)
-#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialised=FALSE)
+#define RENDERBUTTON_INITIALISED(x)  ((x)->Initialized=TRUE)
+#define RENDERBUTTON_NOTINITIALISED(x)  ((x)->Initialized=FALSE)
 
-#define IsBufferInitialised(x) ((x)->Initialised)
+#define IsBufferInitialized(x) ((x)->Initialized)
 #define IsBufferInUse(x) ((x)->InUse)
 
 using RENDERED_BUTTON = struct
 {
   BOOL InUse;			// Is it in use.
-  BOOL Initialised;	// Is it initialised.
+  BOOL Initialized;	// Is it initialised.
   SDWORD ImdRotation;	// Rotation if button is an IMD.
   UDWORD State;		// Copy of widget's state so we know if state has changed.
   void* Data;			// Any data we want to attach.
@@ -137,14 +137,14 @@ extern BASE_STATS* CurrentStatsTemplate;
 // Set audio IDs for form opening/closing anims.
 void SetFormAudioIDs(int OpenID, int CloseID);
 
-// Initialise interface graphics.
-void intInitialiseGraphics(void);
+// Initialize interface graphics.
+void intInitializeGraphics(void);
 
 // Free up interface graphics.
 void intDeleteGraphics(void);
 
 // Intialise button surfaces.
-void InitialiseButtonData(void);
+void InitializeButtonData(void);
 
 // Free up button surfaces.
 void DeleteButtonData(void);

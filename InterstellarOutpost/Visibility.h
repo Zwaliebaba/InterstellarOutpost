@@ -10,7 +10,7 @@
 #define BASE_VISIBILITY  (5*TILE_UNITS/2)
 
 // initialise the visibility stuff
-extern BOOL visInitialise(void);
+extern BOOL visInitialize(void);
 
 extern BOOL visTilesPending(BASE_OBJECT* psObj);
 

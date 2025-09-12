@@ -590,21 +590,21 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD*
   else
     umbra = 255 - (((distance - umbraRadius) * 255) / (UMBRA_RADIUS));
 #ifdef EDGE_FOG
-	if(player.p.x < penumbraRadius)//fog lefthand edge
+	if(g_player.p.x < penumbraRadius)//fog lefthand edge
 	{
 		if (pie_GetFogEnabled())
 		{
-			if (player.p.x - dx + penumbraRadius < 0)
+			if (g_player.p.x - dx + penumbraRadius < 0)
 			{
 				edge = 0;
 			}
-			else if (player.p.x - dx + penumbraRadius > UMBRA_RADIUS)
+			else if (g_player.p.x - dx + penumbraRadius > UMBRA_RADIUS)
 			{
 				edge = 255;
 			}
 			else 
 			{
-				edge = (((player.p.x - dx + penumbraRadius)*255)/(UMBRA_RADIUS));
+				edge = (((g_player.p.x - dx + penumbraRadius)*255)/(UMBRA_RADIUS));
 			}
 		}
 		else
@@ -632,8 +632,8 @@ UDWORD lightDoFogAndIllumination(UBYTE brightness, SDWORD dx, SDWORD dz, UDWORD*
     //add fog
     if (pie_GetFogEnabled())
     {
-      cosA = COS(player.r.y);
-      sinA = SIN(player.r.y);
+      cosA = COS(g_player.r.y);
+      sinA = SIN(g_player.r.y);
       depth = sinA * dx + cosA * dz;
       depth >>= FP12_SHIFT;
       depth += FOG_START;

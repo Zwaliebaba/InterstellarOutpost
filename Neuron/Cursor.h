@@ -1,15 +1,7 @@
-/*
- * Cursor.h
- *
- * A thread based cursor implementation that allows a cursor to update faster
- * than the program framerate.
- *
- */
-#ifndef _cursor_h
-#define _cursor_h
+#pragma once
 
 // data required to load a new cursor description
-using CURSOR_LOAD = struct _cursor_load
+struct CURSOR_LOAD
 {
   SDWORD cursorWidth, cursorHeight;	// cursor size
   SDWORD numFrames;					// number of frames (1 for no animation)
@@ -19,8 +11,8 @@ using CURSOR_LOAD = struct _cursor_load
   PALETTEENTRY* psPalette;					// palette data
 };
 
-// Initialise the cursor system, specifying the maximum size of cursor bitmap
-extern BOOL cursorInitialise(SDWORD width, SDWORD height);
+// Initialize the cursor system, specifying the maximum size of cursor bitmap
+extern BOOL cursorInitialize(SDWORD width, SDWORD height);
 
 // Shutdown the cursor system
 extern void cursorShutDown(void);
@@ -34,4 +26,3 @@ extern BOOL cursorDisplay(void);
 // Stop displaying the cursor
 extern BOOL cursorHide(void);
 
-#endif

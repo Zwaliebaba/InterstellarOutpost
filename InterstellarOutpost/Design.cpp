@@ -454,7 +454,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
 
   CurrentStatsTemplate = nullptr;
 
-  /* Initialise the current design */
+  /* Initialize the current design */
   if (psCurrTemplate != nullptr)
   {
     memcpy(&sCurrDesign, psCurrTemplate, sizeof(DROID_TEMPLATE));
@@ -1284,7 +1284,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  /* Initialise the bargraph struct */
+  /* Initialize the bargraph struct */
   sBarInit.formID = IDDES_SYSTEMFORM;
   sBarInit.style = WBAR_PLAIN;//WBAR_DOUBLE;
   sBarInit.orientation = WBAR_LEFT;
@@ -1300,7 +1300,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sBarInit.sMinorCol.blue = DES_CLICKBARMINORBLUE;
   sBarInit.pDisplay = intDisplayStatsBar;
 
-  /* Initialise the label struct */
+  /* Initialize the label struct */
   sLabInit.formID = IDDES_SYSTEMFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1309,7 +1309,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sLabInit.height = DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
 
-  //	/* Initialise the title label struct */
+  //	/* Initialize the title label struct */
   //	sTitleInit.formID = IDDES_SYSTEMFORM;
   //	sTitleInit.style = WLAB_ALIGNCENTRE;
   //	sTitleInit.x = DES_CLICKGAP;
@@ -1637,7 +1637,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  /* Initialise the bargraph struct */
+  /* Initialize the bargraph struct */
   sBarInit.formID = IDDES_PROPFORM;
   sBarInit.style = WBAR_PLAIN;//WBAR_DOUBLE;
   sBarInit.orientation = WBAR_LEFT;
@@ -1653,7 +1653,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sBarInit.sMinorCol.blue = DES_CLICKBARMINORBLUE;
   sBarInit.pDisplay = intDisplayStatsBar;
 
-  /* Initialise the label struct */
+  /* Initialize the label struct */
   sLabInit.formID = IDDES_PROPFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1662,7 +1662,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sLabInit.height = DES_CLICKBARNAMEHEIGHT;	//DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
 
-  //	/* Initialise the title label struct */
+  //	/* Initialize the title label struct */
   //	sTitleInit.formID = IDDES_PROPFORM;
   //	sTitleInit.style = WLAB_ALIGNCENTRE;
   //	sTitleInit.x = DES_CLICKGAP;

@@ -74,14 +74,14 @@ static void SetMaterial(void);
  */
 
 /*
- *	BOOL dtm_Initialise(void)
+ *	BOOL dtm_Initialize(void)
  *
  *	called after screen and z buffers alloacted and after d3dDevices initialised
  *	Allocates 32 256 * 256 16bit texture pages 4Mb if possible
  *	else tries to Allocate 8 bit pages else chooses a compression ratio
  */
 
-BOOL dtm_Initialise(void)
+BOOL dtm_Initialize(void)
 {
   BOOL bSpace = TRUE;
   SDWORD i, j;
@@ -105,13 +105,13 @@ BOOL dtm_Initialise(void)
 
   if (hResult != D3D_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: EnumTextureFormats failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(FALSE, "dtm_Initialize: EnumTextureFormats failed ({})", hResult);
     return FALSE;
   }
 
   if (!texInfo.bFoundGoodFormat)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: RGB texture mode not found\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(FALSE, "dtm_Initialize: RGB texture mode not found({})", hResult);
     return FALSE;
   }
 
@@ -121,7 +121,7 @@ BOOL dtm_Initialise(void)
   hResult = pDD4->GetAvailableVidMem(&ddsCaps2, &totalVideoMemory, &freeVideoMemory);
   if (hResult != D3D_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm_Initialise: GetAvailableVidMem failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(FALSE, "dtm_Initialize: GetAvailableVidMem failed ({})", hResult);
     return FALSE;
   }
 
@@ -150,20 +150,20 @@ BOOL dtm_Initialise(void)
 
         if (hResult != D3D_OK)
         {
-          DBERROR(("DX6 Initialise: EnumTextureFormats failed\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: EnumTextureFormats failed ({})", hResult));
           return FALSE;
         }
 
         if (!texInfo.bFoundGoodFormat)
         {
-          DBERROR(("DX6 Initialise: RGB texture mode not found\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: RGB texture mode not found ({})", hResult));
           return FALSE;
         }
 
         hResult = pDD4->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, nullptr);
         if (hResult != DD_OK)
         {
-          DBERROR(("DX6 Initialise: CreatePalette failed for palettised mode.\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: CreatePalette failed for palettised mode. ({})", hResult));
           return FALSE;
         }
       }
@@ -193,20 +193,20 @@ BOOL dtm_Initialise(void)
 
         if (hResult != D3D_OK)
         {
-          DBERROR(("DX6 Initialise: EnumTextureFormats failed\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: EnumTextureFormats failed ({})", hResult));
           return FALSE;
         }
 
         if (!texInfo.bFoundGoodFormat)
         {
-          DBERROR(("DX6 Initialise: texture mode not found\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: texture mode not found ({})", hResult));
           return FALSE;
         }
 
         hResult = pDD4->CreatePalette(DDPCAPS_8BIT | DDPCAPS_ALLOW256, pie_GetWinPal(), &pDDPal, nullptr);
         if (hResult != DD_OK)
         {
-          DBERROR(("DX6 Initialise: CreatePalette failed for palettised mode.\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: CreatePalette failed for palettised mode. ({})", hResult));
           return FALSE;
         }
       }
@@ -236,7 +236,7 @@ BOOL dtm_Initialise(void)
         hResult = aTextures[i].psSurface4->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          DBERROR(("DX6 Initialise: Query Interfacefailed for Texture Surface\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: Query Interfacefailed for Texture Surface ({})", hResult));
           return FALSE;
         }
       }
@@ -259,13 +259,13 @@ BOOL dtm_Initialise(void)
 
           if (hResult != D3D_OK)
           {
-            DBERROR(("dtm_Initialise: EnumTextureFormats failed on second pass\n%s",DDErrorToString(hResult)));
+            DBERROR(("dtm_Initialize: EnumTextureFormats failed on second pass ({})", hResult));
             return FALSE;
           }
 
           if (!texInfo.bFoundGoodFormat)
           {
-            DBERROR(("dtm_Initialise: RGB texture mode failed after 8bit fail\n%s",DDErrorToString(hResult)));
+            DBERROR(("dtm_Initialize: RGB texture mode failed after 8bit fail ({})", hResult));
             return FALSE;
           }
         }
@@ -288,7 +288,7 @@ BOOL dtm_Initialise(void)
         hResult = aTextures[i].psSurface4->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          DBERROR(("DX6 Initialise: Query Interface failed for Texture Surface (2)\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: Query Interface failed for Texture Surface (2) ({})", hResult));
           return FALSE;
         }
       }
@@ -312,7 +312,7 @@ BOOL dtm_Initialise(void)
         hResult = aTextures[i].psSurface4->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&aTextures[i].psTexture2);
         if (hResult != D3D_OK)
         {
-          DBERROR(("DX6 Initialise: Query Interface failed for Texture Surface (3)\n%s",DDErrorToString(hResult)));
+          DBERROR(("DX6 Initialize: Query Interface failed for Texture Surface (3) ({})", hResult));
           return FALSE;
         }
       }
@@ -443,7 +443,7 @@ BOOL dtm_CreateTextureSurface(LPDIRECTDRAWSURFACE4* ppsSurface4, SDWORD size, DW
   HRESULT hResult = pDD4->CreateSurface(&ddSurfDesc2, ppsSurface4, nullptr);
   if (hResult != DD_OK)
   {
-    DBPRINTF(("dtm_CreateTextureSurface: Create texture surface failed:\n%s", DDErrorToString(hResult)));
+    DBPRINTF(("dtm_CreateTextureSurface: Create texture surface failed ({})", hResult));
     DBPRINTF(("Unable to allocate sufficient texture space.\nSwitching to low texture mode."));
     return FALSE;
   }
@@ -454,7 +454,7 @@ BOOL dtm_CreateTextureSurface(LPDIRECTDRAWSURFACE4* ppsSurface4, SDWORD size, DW
     hResult = (*ppsSurface4)->SetPalette(pDDPal);
     if (hResult != DD_OK)
     {
-      DBPRINTF(("dtm_CreateTextureSurface: SetPalette failed for texture surface:\n%s",DDErrorToString(hResult)));
+      DBPRINTF(("dtm_CreateTextureSurface: SetPalette failed for texture surface: ({})", hResult));
       return FALSE;
     }
   }
@@ -465,7 +465,7 @@ BOOL dtm_CreateTextureSurface(LPDIRECTDRAWSURFACE4* ppsSurface4, SDWORD size, DW
     hResult = (*ppsSurface4)->SetColorKey(DDCKEY_SRCBLT, &blackKey);
     if (hResult != DD_OK)
     {
-      DBPRINTF(("dtm_CreateTextureSurface: SetColorKey failed for texture surface:\n%s", DDErrorToString(hResult)));
+      DBPRINTF(("dtm_CreateTextureSurface: SetColorKey failed for texture surface({})", hResult));
       return FALSE;
     }
   }
@@ -576,16 +576,16 @@ void dx6_SetBilinear(BOOL bBilinearOn)
   if (bBilinearOn)
   {
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_LINEAR);
-    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed ({})", hResult);
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
-    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed ({})", hResult);
   }
   else
   {
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MINFILTER, D3DTFN_POINT);
-    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed ({})", hResult);
     hResult = pd3dDevice3->SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTFG_POINT);
-    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(hResult == D3D_OK, "dx6_SetBilinear: bilinear SetRenderState failed ({})", hResult);
   }
 }
 
@@ -597,7 +597,7 @@ void SetMaterial(void)
   HRESULT hResult = pd3d3->CreateMaterial(&psMtrl3, nullptr);
   if (hResult != DD_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm SetMaterial: CreateMaterial failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(FALSE, "dtm SetMaterial: CreateMaterial failed ({})", hResult);
     return;
   }
   ZeroMemory(&mtrl, sizeof(D3DMATERIAL));
@@ -625,7 +625,7 @@ void dtm_SetSurfaceAlpha(LPDIRECTDRAWSURFACE4 psSurf4)
   HRESULT hResult = psSurf4->GetSurfaceDesc(&ddsd);
   if (hResult != DD_OK)
   {
-    ASSERT_TEXT(FALSE, "dtm_SetSurfaceAlpha: GetSurfaceDesc failed\n%s", DDErrorToString(hResult));
+    ASSERT_TEXT(FALSE, "dtm_SetSurfaceAlpha: GetSurfaceDesc failed ({})", hResult);
     return;
   }
 

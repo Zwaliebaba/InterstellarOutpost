@@ -32,16 +32,16 @@
 
 /* Function Prototypes */
 
-/* Initialise the memory system */
-extern BOOL memInitialise(void);
+/* Initialize the memory system */
+extern BOOL memInitialize(void);
 /* Shutdown the memory system */
 extern void memShutDown(void);
 
 /* Set a block heap to use for all memory allocation rather than standard malloc/free */
-struct _block_heap;
-extern void memSetBlockHeap(struct _block_heap* psHeap);
+struct BLOCK_HEAP;
+extern void memSetBlockHeap(struct BLOCK_HEAP* psHeap);
 /* Get the current block heap */
-extern struct _block_heap* memGetBlockHeap(void);
+extern struct BLOCK_HEAP* memGetBlockHeap(void);
 
 /* malloc replacements */
 extern void* memMalloc(const char* pFileName, SDWORD LineNumber, size_t Size);

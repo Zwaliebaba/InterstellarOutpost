@@ -225,7 +225,7 @@ static BOOL getWindowsPixelFormat(void)
   HRESULT ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_NORMAL);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set cooperative level failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Set cooperative level failed"));
     return FALSE;
   }
 
@@ -237,7 +237,7 @@ static BOOL getWindowsPixelFormat(void)
   ddrval = psDD->CreateSurface(&ddsd, &psFront, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create Primary Surface failed"));
     return FALSE;
   }
 
@@ -247,7 +247,7 @@ static BOOL getWindowsPixelFormat(void)
   ddrval = psFront->GetPixelFormat(&sFrontBufferPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -255,7 +255,7 @@ static BOOL getWindowsPixelFormat(void)
   ddrval = psFront->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get primary surface description:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get primary surface description"));
     return FALSE;
   }
 
@@ -265,7 +265,7 @@ static BOOL getWindowsPixelFormat(void)
   ddrval = psFront->GetPixelFormat(&sWinPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -349,7 +349,7 @@ static BOOL createDDWindowed(void)
   ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_NORMAL);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set cooperative level failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Set cooperative level failed"));
     return FALSE;
   }
 
@@ -364,7 +364,7 @@ static BOOL createDDWindowed(void)
   ddrval = psDD->CreateSurface(&ddsd, &psFront, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create Primary Surface failed"));
     return FALSE;
   }
 
@@ -374,7 +374,7 @@ static BOOL createDDWindowed(void)
   ddrval = psFront->GetPixelFormat(&sFrontBufferPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -384,7 +384,7 @@ static BOOL createDDWindowed(void)
   ddrval = psFront->GetPixelFormat(&sWinPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -419,7 +419,7 @@ static BOOL createDDWindowed(void)
     ddrval = psDD->CreateSurface(&ddsd, &psBack, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Create Back surface failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Create Back surface failed"));
       return FALSE;
     }
   }
@@ -441,7 +441,7 @@ static BOOL createDDWindowed(void)
     ddrval = psDD->CreateSurface(&ddsd, &psBack, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Create Back surface failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Create Back surface failed"));
       return FALSE;
     }
   }
@@ -450,19 +450,19 @@ static BOOL createDDWindowed(void)
   ddrval = psDD->CreateClipper(0, &psClipper, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Failed to create clipper:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Failed to create clipper"));
     return FALSE;
   }
   ddrval = psClipper->SetHWnd(0, hWndMain);
   if (ddrval != DD_OK)
   {
-    DBERROR(("SetHWnd failed for clipper:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("SetHWnd failed for clipper"));
     return FALSE;
   }
   ddrval = psFront->SetClipper(psClipper);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Failed to set clipper for front buffer:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Failed to set clipper for front buffer"));
     return FALSE;
   }
 
@@ -473,7 +473,7 @@ static BOOL createDDWindowed(void)
     ddrval = psDD->CreatePalette(DDPCAPS_8BIT, asPalEntries, &psPalette, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Failed to create palette:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Failed to create palette"));
       return FALSE;
     }
 
@@ -482,13 +482,13 @@ static BOOL createDDWindowed(void)
     {
       ddrval = psFront->SetPalette(psPalette);
       if (ddrval != DD_OK)
-        DBERROR(("Couldn't set palette for front buffer:\n%s", DDErrorToString(ddrval)));
+        DBERROR(("Couldn't set palette for front buffer"));
     }
 
     /* Assign the palette to the back buffer */
     ddrval = psBack->SetPalette(psPalette);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for back buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette for back buffer"));
   }
 
   /* Reset the style of the window to have title bars, etc. */
@@ -552,16 +552,14 @@ static BOOL createDDFullScreen(void)
   ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set cooperative level failed:\n%s", DDErrorToString(ddrval)));
-    return FALSE;
+    Fatal ("Set cooperative level failed");
   }
 
   /* Set the display mode */
   ddrval = psDD->SetDisplayMode(screenWidth, screenHeight, screenDepth, 0, 0);		// Set these so the DD1 version is used
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set display mode failed:\n%s", DDErrorToString(ddrval)));
-    return FALSE;
+    Fatal ("Set display mode failed");
   }
 
 #if FULL_SCREEN_SYSTEM
@@ -573,8 +571,7 @@ static BOOL createDDFullScreen(void)
   ddrval = psDD->CreateSurface(&ddsd, &psFront, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
-    return FALSE;
+    Fatal ("Create Primary Surface failed");
   }
 
   //copy the palette
@@ -583,8 +580,7 @@ static BOOL createDDFullScreen(void)
   ddrval = psFront->GetPixelFormat(&sFrontBufferPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
-    return FALSE;
+    Fatal ("Couldn't get pixel format");
   }
 
   /* Create the back buffer */
@@ -600,7 +596,7 @@ static BOOL createDDFullScreen(void)
   ddrval = psDD->CreateSurface(&ddsd, &psBack, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Back surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create Back surface failed"));
     return FALSE;
   }
 #else
@@ -619,7 +615,7 @@ static BOOL createDDFullScreen(void)
 					NULL);
 	if (ddrval != DD_OK)
 	{
-		DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
+		DBERROR(("Create Primary Surface failed"));
 		return FALSE;
 	}
 
@@ -645,7 +641,7 @@ static BOOL createDDFullScreen(void)
 				&psBack);
 	if (ddrval != DD_OK)
 	{
-		DBERROR(("Get Back surface failed:\n%s", DDErrorToString(ddrval)));
+		DBERROR(("Get Back surface failed"));
 		return FALSE;
 	}
 #endif
@@ -656,7 +652,7 @@ static BOOL createDDFullScreen(void)
   ddrval = psFront->GetPixelFormat(&sWinPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -667,19 +663,19 @@ static BOOL createDDFullScreen(void)
     ddrval = psDD->CreatePalette(DDPCAPS_8BIT, asPalEntries, &psPalette, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Failed to create palette:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Failed to create palette"));
       return FALSE;
     }
 
     /* Assign the palette to the front buffer */
     ddrval = psFront->SetPalette(psPalette);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for front buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette for front buffer"));
 
     /* Assign the palette to the back buffer */
     ddrval = psFront->SetPalette(psPalette);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for back buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette for back buffer"));
   }
 
   return TRUE;
@@ -699,7 +695,7 @@ static BOOL releaseDDFullScreen(void)
   HRESULT ddrval = psDD->RestoreDisplayMode();
   if (ddrval != DD_OK)
   {
-    DBERROR(("RestoreDisplayMode failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("RestoreDisplayMode failed"));
     return FALSE;
   }
 
@@ -707,7 +703,7 @@ static BOOL releaseDDFullScreen(void)
   ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_NORMAL);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set cooperative level failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Set cooperative level failed"));
     return FALSE;
   }
 
@@ -721,7 +717,7 @@ static BOOL releaseDDFullScreen(void)
 /* get screen window handle */
 HWND screenGetHWnd(void) { return hWndMain; }
 
-BOOL screenInitialiseGlide(UDWORD width, UDWORD height, HANDLE hWindow)
+BOOL screenInitializeGlide(UDWORD width, UDWORD height, HANDLE hWindow)
 {
   /* Store the screen information */
   screenWidth = width;
@@ -730,8 +726,8 @@ BOOL screenInitialiseGlide(UDWORD width, UDWORD height, HANDLE hWindow)
   return (TRUE);
 }
 
-/* Initialise the double buffered display */
-BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen, BOOL bVidMem, BOOL bDDraw, HWND hWindow)
+/* Initialize the double buffered display */
+BOOL screenInitialize(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen, BOOL bVidMem, BOOL bDDraw, HWND hWindow)
 {
   UDWORD i, index;
 
@@ -752,7 +748,7 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   HRESULT ddrval = DirectDrawCreate(nullptr, &psDD1, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create DD object failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create DD object failed"));
     return FALSE;
   }
 
@@ -760,7 +756,7 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
   ddrval = psDD1->QueryInterface(IID_IDirectDraw4, (LPVOID*)&psDD);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create DD2 object failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create DD2 object failed"));
     return FALSE;
   }
 #if 0
@@ -783,7 +779,7 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
 						enumModesCallback);		// the callback function
 	if (ddrval != DD_OK)
 	{
-		DBERROR(("Enumerate display modes failed:\n%s", DDErrorToString(ddrval)));
+		DBERROR(("Enumerate display modes failed"));
 		return FALSE;
 	}
 #endif
@@ -875,14 +871,14 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     ddrval = psDD->SetCooperativeLevel(hWndMain, DDSCL_EXCLUSIVE | DDSCL_FULLSCREEN);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Set cooperative level failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Set cooperative level failed"));
       return FALSE;
     }
     /* Set the display mode */
     ddrval = psDD->SetDisplayMode(screenWidth, screenHeight, screenDepth, 0, 0);		// Set these so the DD1 version is used
     if (ddrval != DD_OK)
     {
-      DBERROR(("Set display mode failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Set display mode failed"));
       return FALSE;
     }
   }
@@ -895,7 +891,7 @@ BOOL screenInitialise(UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScr
     ddrval = psBack->GetPixelFormat(&sBackBufferPixelFormat);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't get pixel format"));
       return FALSE;
     }
 
@@ -937,7 +933,7 @@ BOOL screenReInit(void)
 
   screenShutDown();
 
-  return screenInitialise(screenWidth, screenHeight, screenDepth, bFullScreen, g_bVidMem, TRUE, hWndMain);
+  return screenInitialize(screenWidth, screenHeight, screenDepth, bFullScreen, g_bVidMem, TRUE, hWndMain);
 }
 
 /* Return a pointer to the Direct Draw 2 object */
@@ -979,7 +975,7 @@ void screenRestoreSurfaces(void)
     ddrval = psFront->Restore();
     if (ddrval != DD_OK)
     {
-      DBERROR(("Couldn't restore front buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't restore front buffer"));
       frameShutDown();
     }
   }
@@ -989,7 +985,7 @@ void screenRestoreSurfaces(void)
     ddrval = psBack->Restore();
     if (ddrval != DD_OK)
     {
-      DBERROR(("Couldn't restore back buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't restore back buffer"));
       frameShutDown();
     }
   }
@@ -1001,7 +997,7 @@ void screenRestoreSurfaces(void)
       ddrval = psCurr->psSurface->Restore();
       if ((ddrval != DD_OK) && (ddrval != DDERR_WRONGMODE))
       {
-        DBERROR(("Couldn't restore surface:\n%s", DDErrorToString(ddrval)));
+        DBERROR(("Couldn't restore surface"));
         frameShutDown();
       }
     }
@@ -1050,7 +1046,7 @@ void screen_Upload(UWORD* newBackDropBmp)
   HRESULT ddrval = psBack->Lock(nullptr, &ddsdBack, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Back buffer lock failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Back buffer lock failed"));
     return;
   }
 
@@ -1084,7 +1080,7 @@ void screen_Upload(UWORD* newBackDropBmp)
   /* Unlock the back buffer */
   ddrval = psBack->Unlock(nullptr);
   if (ddrval != DD_OK)
-    DBERROR(("Back buffer unlock failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Back buffer unlock failed"));
 }
 
 void screen_SetFogColour(UDWORD newFogColour)
@@ -1189,7 +1185,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psBack->Lock(nullptr, &ddsdBack, DDLOCK_WAIT, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Back buffer lock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Back buffer lock failed"));
       return;
     }
 
@@ -1198,7 +1194,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psFront->Lock(nullptr, &ddsdFront, DDLOCK_WAIT, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Front buffer lock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Front buffer lock failed"));
       return;
     }
 
@@ -1245,7 +1241,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psFront->Unlock(nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Front buffer unlock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Front buffer unlock failed"));
       return;
     }
 
@@ -1253,7 +1249,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psBack->Unlock(nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Back buffer unlock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Back buffer unlock failed"));
       return;
     }
 
@@ -1265,7 +1261,7 @@ void screenFlip(BOOL clearBackBuffer)
     /* Wait for the VBlank */
     ddrval = psDD->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, nullptr);
     if ((ddrval != DD_OK) && (ddrval != DDERR_UNSUPPORTED))
-      DBERROR(("Wait for VBlank failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Wait for VBlank failed"));
 
     /* Get the screen coords of the window */
     sWinOrigin.x = sWinOrigin.y = 0;
@@ -1286,7 +1282,7 @@ void screenFlip(BOOL clearBackBuffer)
       ddrval = psFront->Blt(&sDestRect, psBack, &sSrcRect, DDBLT_WAIT, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Page flip (blit) failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Page flip (blit) failed"));
       return;
     }
   }
@@ -1296,7 +1292,7 @@ void screenFlip(BOOL clearBackBuffer)
     /* Wait for the VBlank */
     ddrval = psDD->WaitForVerticalBlank(DDWAITVB_BLOCKBEGIN, nullptr);
     if ((ddrval != DD_OK) && (ddrval != DDERR_UNSUPPORTED))
-      DBERROR(("Wait for VBlank failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Wait for VBlank failed"));
 
     (void)SetRect(&sSrcRect, 0, 0, screenWidth, screenHeight);
     ddrval = psFront->Blt(&sSrcRect, psBack, &sSrcRect, DDBLT_WAIT, nullptr);
@@ -1310,7 +1306,7 @@ void screenFlip(BOOL clearBackBuffer)
         }*/
     if (ddrval != DD_OK)
     {
-      DBERROR(("Page flip (blit) failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Page flip (blit) failed"));
       return;
     }
 #else
@@ -1329,7 +1325,7 @@ void screenFlip(BOOL clearBackBuffer)
 		}*/
 		if (ddrval != DD_OK)
 		{
-			DBERROR(("Page flip failed:\n%s", DDErrorToString(ddrval)));
+			DBERROR(("Page flip failed"));
 			return;
 		}
 #endif
@@ -1349,7 +1345,7 @@ void screenFlip(BOOL clearBackBuffer)
       ddrval = psBack->Blt(&sDestRect, nullptr, nullptr, DDBLT_COLORFILL | DDBLT_WAIT, &sDDBlitFX);
       if (ddrval != DD_OK)
       {
-        DBERROR(("Clear back buffer failed:\n%s", DDErrorToString(ddrval)));
+        DBERROR(("Clear back buffer failed"));
         return;
       }
     }
@@ -1359,7 +1355,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psBack->Lock(nullptr, &ddsdBack, DDLOCK_WAIT, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Back buffer lock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Back buffer lock failed"));
       return;
     }
 
@@ -1396,7 +1392,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psBack->Unlock(nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Back buffer unlock failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Back buffer unlock failed"));
       return;
     }
   }
@@ -1409,7 +1405,7 @@ void screenFlip(BOOL clearBackBuffer)
     ddrval = psBack->Blt(&sDestRect, nullptr, nullptr, DDBLT_COLORFILL | DDBLT_WAIT, &sDDBlitFX);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Clear back buffer failed:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Clear back buffer failed"));
       return;
     }
   }
@@ -1494,7 +1490,7 @@ BOOL screenToggleVideoPlaybackMode(void)
   ddrval = psDD->SetDisplayMode(screenWidth, screenHeight, screenDepth, 0, 0);		// Set these so the DD1 version is used
   if (ddrval != DD_OK)
   {
-    DBERROR(("Set display mode failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Set display mode failed"));
     return FALSE;
   }
 
@@ -1507,7 +1503,7 @@ BOOL screenToggleVideoPlaybackMode(void)
   ddrval = psDD->CreateSurface(&ddsd, &psFront, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create Primary Surface failed"));
     return FALSE;
   }
 
@@ -1517,7 +1513,7 @@ BOOL screenToggleVideoPlaybackMode(void)
   ddrval = psFront->GetPixelFormat(&sFrontBufferPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format"));
     return FALSE;
   }
 
@@ -1534,7 +1530,7 @@ BOOL screenToggleVideoPlaybackMode(void)
   ddrval = psDD->CreateSurface(&ddsd, &psBack, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create Back surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create Back surface failed"));
     return FALSE;
   }
 #else
@@ -1553,7 +1549,7 @@ BOOL screenToggleVideoPlaybackMode(void)
 					NULL);
 	if (ddrval != DD_OK)
 	{
-		DBERROR(("Create Primary Surface failed:\n%s", DDErrorToString(ddrval)));
+		DBERROR(("Create Primary Surface failed"));
 		return FALSE;
 	}
 	
@@ -1579,7 +1575,7 @@ BOOL screenToggleVideoPlaybackMode(void)
 				&psBack);
 	if (ddrval != DD_OK)
 	{
-		DBERROR(("Get Back surface failed:\n%s", DDErrorToString(ddrval)));
+		DBERROR(("Get Back surface failed"));
 		return FALSE;
 	}
 #endif
@@ -1590,19 +1586,19 @@ BOOL screenToggleVideoPlaybackMode(void)
     ddrval = psDD->CreatePalette(DDPCAPS_8BIT, asPalEntries, &psPalette, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("Failed to create palette:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Failed to create palette"));
       return FALSE;
     }
 
     /* Assign the palette to the front buffer */
     ddrval = psFront->SetPalette(psPalette);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for front buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette for front buffer"));
 
     /* Assign the palette to the back buffer */
     ddrval = psFront->SetPalette(psPalette);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette for back buffer:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette for back buffer"));
   }
 
   return TRUE;
@@ -1643,7 +1639,7 @@ void screenFlipToGDI(void)
 			/* Can't use a message box here as this function gets called by
 			 * the message box routine.
 			 */
-			DBPRINTF(("Flip to GDI failed:\n%s", DDErrorToString(ddrval)));
+			DBPRINTF(("Flip to GDI failed"));
 		}
 	}
 #endif
@@ -1681,7 +1677,7 @@ void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psEntries)
   {
     HRESULT ddrval = psPalette->SetEntries(0, 0,PAL_MAX, asPalEntries);
     if (ddrval != DD_OK)
-      DBERROR(("Couldn't set palette entries:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("Couldn't set palette entries"));
 
     /* Update the true colour version of the palette for the windowed display */
     updateWindowsPalette(first, count);
@@ -1706,12 +1702,12 @@ void screenSetPalette(UDWORD first, UDWORD count, PALETTEENTRY* psEntries)
       ddrval = psFront->GetPalette(&psTmpPal);
       if (ddrval != DD_OK)
       {
-        DBERROR(("Couldn't get palette:\n%s", DDErrorToString(ddrval)));
+        DBERROR(("Couldn't get palette"));
       }
       ddrval = psTmpPal->GetEntries(psTmpPal, 0,0, PAL_MAX, aTmpEntries);
       if (ddrval != DD_OK)
       {
-        DBERROR(("Couldn't get palette entries:\n%s", DDErrorToString(ddrval)));
+        DBERROR(("Couldn't get palette entries"));
       }
     }*/
 }
@@ -1936,7 +1932,7 @@ void screenBlit(SDWORD destX, SDWORD destY,		// The location on screen
                                //						DDBLT_WAIT,
                                DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
   if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"Blit failed:\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"Blit failed");
 }
 
 /*
@@ -1996,7 +1992,7 @@ void screenScaleBlit(SDWORD destX, SDWORD destY, SDWORD destWidth, SDWORD destHe
   sBltFX.ddckSrcColorkey.dwColorSpaceHighValue = 0;
   HRESULT ddrval = psBack->Blt(&sDestRect, psSurf, &sSrcRect, DDBLT_WAIT | DDBLT_KEYSRCOVERRIDE, &sBltFX);
   if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"scaleBlit failed\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"scaleBlit failed ({})", ddrval);
 }
 
 /* Blit a tile (rectangle) from the surface
@@ -2205,7 +2201,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   ddrval = psBack->Lock(nullptr, &ddsd, DDLOCK_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    ASSERT_TEXT(FALSE,"Lock failed for line draw:\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"Lock failed for line draw");
     return;
   }
 
@@ -2337,7 +2333,7 @@ void screenDrawLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 
   ddrval = psBack->Unlock(nullptr);
   if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"Unlock failed for line draw:\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"Unlock failed for line draw");
 }
 
 /* Draw a rectangle (unfilled) */
@@ -2398,7 +2394,7 @@ void screenFillRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   (void)SetRect(&sDestRect, x0, y0, x1 + 1, y1 + 1);
   HRESULT ddrval = psBack->Blt(&sDestRect, nullptr, nullptr, DDBLT_COLORFILL | DDBLT_WAIT, &sDDBlitFX);
   if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"Fill rect failed:\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"Fill rect failed");
 }
 
 /* Draw a circle/ellipse */
@@ -2416,7 +2412,7 @@ void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
   /* Were we successfull? */
   if (ddrval != DD_OK)
   /* If not, then report the error */
-    ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't get device context:\n%s", DDErrorToString(ddrval));
+    ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't get device context");
 
   /* Otherwise draw the ellipse */
   else
@@ -2431,7 +2427,7 @@ void screenDrawEllipse(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
     /* Everything fine? */
     if (ddrval != DD_OK)
       /* No -report the error */
-      ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't release context:\n%s", DDErrorToString(ddrval));
+      ASSERT_TEXT(FALSE,"Elipse draw failed - couldn't release context");
 
     DeleteObject(hpen);
   }

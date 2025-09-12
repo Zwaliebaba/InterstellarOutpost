@@ -1,10 +1,4 @@
-/*
- * Script.h
- *
- * Interface to the script library
- */
-#ifndef _script_h
-#define _script_h
+#pragma once
 
 #include "CodePrint.h"
 #include "Event.h"
@@ -33,8 +27,8 @@ using SCR_DEBUGTYPE = enum _scr_debugtype
 
 #endif
 
-// Initialise the script library
-extern BOOL scriptInitialise(EVENT_INIT* psInit);
+// Initialize the script library
+extern BOOL scriptInitialize(EVENT_INIT* psInit);
 
 // Shutdown the script library
 extern void scriptShutDown(void);
@@ -106,7 +100,7 @@ enum CONTEXT_RELEASE
 // reset the event system
 extern void eventReset(void);
 
-// Initialise the create/release function array - specify the maximum value type
+// Initialize the create/release function array - specify the maximum value type
 extern BOOL eventInitValueFuncs(SDWORD maxType);
 
 // a create function for data stored in an INTERP_VAL
@@ -196,4 +190,3 @@ extern BOOL eventSetTrigger(void);
 //   3 - as 2 but show tested but not fired triggers as well
 extern BOOL eventSetTraceLevel(void);
 
-#endif

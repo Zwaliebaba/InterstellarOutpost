@@ -68,8 +68,8 @@ using RESPRELOAD_CALLBACK = BOOL(*)(const char* type, char* name, char* director
 /* set the function to call when loading files with resloadfile*/
 extern void resSetPreLoadCallback(RESPRELOAD_CALLBACK funcToCall);
 
-/* Initialise the resource module */
-extern BOOL resInitialise(void);
+/* Initialize the resource module */
+extern BOOL resInitialize(void);
 
 /* Shutdown the resource module */
 extern void resShutDown(void);
@@ -78,8 +78,8 @@ extern void resShutDown(void);
 extern void resSetBaseDir(STRING* pResDir);
 
 /* Parse the res file */
-struct _block_heap;
-extern BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize, struct _block_heap* psMemHeap);
+struct BLOCK_HEAP;
+extern BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize, struct BLOCK_HEAP* psMemHeap);
 
 /* Release all the resources currently loaded and the resource load functions */
 extern void resReleaseAll(void);

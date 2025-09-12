@@ -24,8 +24,8 @@ static SCRV_STORE* psContextStore = nullptr;
 #define MAX_BASEPOINTER		200
 static INTERP_VAL* asBasePointers[MAX_BASEPOINTER];
 
-// Initialise the script value module
-BOOL scrvInitialise(void)
+// Initialize the script value module
+BOOL scrvInitialize(void)
 {
   psContextStore = nullptr;
   memset(asBasePointers, 0, sizeof(asBasePointers));

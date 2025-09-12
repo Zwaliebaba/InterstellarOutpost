@@ -225,7 +225,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
     //muzzle.z = psAttacker->z + psAttacker->sDisplay.imd->ymax;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   psObj->type = OBJ_BULLET;
   psObj->state = PROJ_INFLIGHT;
   psObj->psWStats = asWeaponStats + psWeap->nStat;

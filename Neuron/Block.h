@@ -6,28 +6,28 @@
 /**********************************************************************************/
 /*                    type definitions                                            */
 
-using BLOCK_HEAP_MEM = struct _block_heap_mem
+struct BLOCK_HEAP_MEM
 {
   SDWORD size;		// size of block
   UBYTE* pFree;		// pointer to the start of the free memory section
   UBYTE* pMem;		// pointer to the base of the memory block
   UBYTE* pLastAllocated;	// The start of the last allocated block (so that it can be freed by blkSpecialFree
 
-  struct _block_heap_mem* psNext;
+  struct BLOCK_HEAP_MEM* psNext;
 };
 
-using BLOCK_HEAP = struct _block_heap
+using BLOCK_HEAP = struct BLOCK_HEAP
 {
   SDWORD init, ext;		// initial and extension block sizes
   BLOCK_HEAP_MEM* psBlocks;
-  struct _block_heap* psNext;
+  struct BLOCK_HEAP* psNext;
 };
 
 /**********************************************************************************/
 /*                    function prototypes                                         */
 
 // initialise the block system
-extern BOOL blkInitialise(void);
+extern BOOL blkInitialize(void);
 
 // shutdown the block system
 extern void blkShutDown(void);

@@ -69,8 +69,7 @@ BOOL setPlayerColour(UDWORD player, UDWORD col)
 {
   if (player > MAX_PLAYERS || col > MAX_PLAYERS)
   {
-    DBERROR(("setplayercolour: wrong values"));
-    return FALSE;
+    Fatal ("setplayercolour: wrong values");
   }
   PlayerColour[static_cast<UBYTE>(player)] = static_cast<UBYTE>(col);
   return TRUE;
@@ -541,7 +540,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
   auto psDroid = (DROID*)psObj;
   PROPULSION_STATS* psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
 
-  UDWORD worldAngle = static_cast<UDWORD>(player.r.y) / DEG_1 % 360;
+  UDWORD worldAngle = static_cast<UDWORD>(g_player.r.y) / DEG_1 % 360;
   SDWORD difference = (worldAngle - psObj->direction);
 
   if ((difference > 0 AND difference < 180) OR difference < -180)
@@ -553,15 +552,15 @@ void displayComponentObject(BASE_OBJECT* psObj)
   pie_MatBegin();
 
   /* Get internal tile units coordinates */
-  int32 xShift = player.p.x & (TILE_UNITS - 1);
-  int32 zShift = player.p.z & (TILE_UNITS - 1);
+  int32 xShift = g_player.p.x & (TILE_UNITS - 1);
+  int32 zShift = g_player.p.z & (TILE_UNITS - 1);
 
   /* Mask out to tile_units resolution */
   pie_TRANSLATE(xShift, 0, -zShift);
 
   /* Get the real position */
-  position.x = (psDroid->x - player.p.x) - terrainMidX * TILE_UNITS;
-  position.z = terrainMidY * TILE_UNITS - (psDroid->y - player.p.z);
+  position.x = (psDroid->x - g_player.p.x) - terrainMidX * TILE_UNITS;
+  position.z = terrainMidY * TILE_UNITS - (psDroid->y - g_player.p.z);
   position.y = psDroid->z;
 
   //{
@@ -955,13 +954,13 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
               pie_MatRotZ(DEG(-psDroid->roll));
               pie_MatRotY(DEG(-mountRotation->y));
 
-              iV_MatrixRotateY(-player.r.y);
-              iV_MatrixRotateX(-player.r.x);
+              iV_MatrixRotateY(-g_player.r.y);
+              iV_MatrixRotateX(-g_player.r.x);
 
               pie_Draw3DShape(psShape, getStaticTimeValueRange(100, psShape->numFrames), 0, brightness, 0, pie_ADDITIVE, 140);
 
-              iV_MatrixRotateX(player.r.x);
-              iV_MatrixRotateY(player.r.y);
+              iV_MatrixRotateX(g_player.r.x);
+              iV_MatrixRotateY(g_player.r.y);
             }
           }
           break;

@@ -840,12 +840,12 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
-  if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
+  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
 #else
 #ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
+	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
 #else
 	if(1) {
 #endif
@@ -1077,12 +1077,12 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
-  if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
+  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
 #else
 #ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
+	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
 #else
 	if(1) {
 #endif
@@ -1178,12 +1178,12 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
   Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
-  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
-  if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
+  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
   {
 #else
 #ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialised(Buffer)==FALSEd) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
+	if( (IsBufferInitialized(Buffer)==FALSEd) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
 #else
 	if(1) {
 #endif
@@ -2439,15 +2439,15 @@ void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 }
 #endif
 
-// Initialise all the surfaces,graphics etc. used by the interface.
+// Initialize all the surfaces,graphics etc. used by the interface.
 //
-void intInitialiseGraphics(void)
+void intInitializeGraphics(void)
 {
-  // Initialise any bitmaps used by the interface.
+  // Initialize any bitmaps used by the interface.
   imageInitBitmaps();
 
-  // Initialise button surfaces.
-  InitialiseButtonData();
+  // Initialize button surfaces.
+  InitializeButtonData();
 }
 
 // Free up all surfaces,graphics etc. used by the interface.
@@ -2460,11 +2460,11 @@ void intDeleteGraphics(void)
 
 //#ifdef PSX
 //// This sets up a test button for rendering on the playstation
-//void InitialiseTestButton(UDWORD Width,UDWORD Height)
+//void InitializeTestButton(UDWORD Width,UDWORD Height)
 //{
 //	TestButtonBuffer.InUse=FALSE;
 //  	TestButtonBuffer.Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);	// This allocates the surface in psx VRAM
-//	ASSERT_TEXT(TestButtonBuffer.Surface!=NULL,"intInitialise : Failed to create TestButton surface"));
+//	ASSERT_TEXT(TestButtonBuffer.Surface!=NULL,"intInitialize : Failed to create TestButton surface"));
 //}
 //
 //#endif
@@ -2523,9 +2523,9 @@ void SetButtonToRender(RENDERED_BUTTON *Button)
 
 #ifdef _WIN32
 
-// Initialise data for interface buttons.
+// Initialize data for interface buttons.
 //
-void InitialiseButtonData(void)
+void InitializeButtonData(void)
 {
   // Allocate surfaces for rendered buttons.
   UDWORD Width = (iV_GetImageWidth(IntImages, IMAGE_BUT0_UP) + 3) & 0xfffffffc;	// Ensure width is whole number of dwords.
@@ -2538,9 +2538,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_OBJECTSURFACES; i++)
   {
     ObjectSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT_TEXT(ObjectSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Object surface");
+    ASSERT_TEXT(ObjectSurfaces[i].Buffer!=NULL,"intInitialize : Failed to allocate Object surface");
     ObjectSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, ObjectSurfaces[i].Buffer);
-    ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface");
+    ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Object surface");
   }
 
   for (i = 0; i < NUM_OBJECTBUFFERS; i++)
@@ -2552,9 +2552,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_SYSTEM0SURFACES; i++)
   {
     System0Surfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT_TEXT(System0Surfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate System0 surface");
+    ASSERT_TEXT(System0Surfaces[i].Buffer!=NULL,"intInitialize : Failed to allocate System0 surface");
     System0Surfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, System0Surfaces[i].Buffer);
-    ASSERT_TEXT(System0Surfaces[i].Surface!=NULL,"intInitialise : Failed to create System0 surface");
+    ASSERT_TEXT(System0Surfaces[i].Surface!=NULL,"intInitialize : Failed to create System0 surface");
   }
 
   for (i = 0; i < NUM_SYSTEM0BUFFERS; i++)
@@ -2566,9 +2566,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_TOPICSURFACES; i++)
   {
     TopicSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(WidthTopic*HeightTopic));
-    ASSERT_TEXT(TopicSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Topic surface");
+    ASSERT_TEXT(TopicSurfaces[i].Buffer!=NULL,"intInitialize : Failed to allocate Topic surface");
     TopicSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, WidthTopic, HeightTopic, 10, 10, TopicSurfaces[i].Buffer);
-    ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface");
+    ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Topic surface");
   }
 
   for (i = 0; i < NUM_TOPICBUFFERS; i++)
@@ -2580,9 +2580,9 @@ void InitialiseButtonData(void)
   for (i = 0; i < NUM_STATSURFACES; i++)
   {
     StatSurfaces[i].Buffer = static_cast<uint8_t*>(MALLOC(Width*Height));
-    ASSERT_TEXT(StatSurfaces[i].Buffer!=NULL,"intInitialise : Failed to allocate Stats surface");
+    ASSERT_TEXT(StatSurfaces[i].Buffer!=NULL,"intInitialize : Failed to allocate Stats surface");
     StatSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR, Width, Height, 10, 10, StatSurfaces[i].Buffer);
-    ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface");
+    ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Stat surface");
   }
 
   for (i = 0; i < NUM_STATBUFFERS; i++)
@@ -2594,9 +2594,9 @@ void InitialiseButtonData(void)
 
 #else
 
-// Initialise data for interface buttons.
+// Initialize data for interface buttons.
 //
-void InitialiseButtonData(void)
+void InitializeButtonData(void)
 {
 #ifndef BUTTONS_ALWAYS
 	// Allocate surfaces for rendered buttons.
@@ -2611,7 +2611,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_OBJECTSURFACES; i++) {
 		ObjectSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Object surface"));
+		ASSERT_TEXT(ObjectSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Object surface"));
 	}
 
 	for(i=0; i<NUM_OBJECTBUFFERS; i++) {
@@ -2636,7 +2636,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_TOPICSURFACES; i++) {
 		TopicSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,WidthTopic,HeightTopic,0,0,NULL);
-		ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Topic surface"));
+		ASSERT_TEXT(TopicSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Topic surface"));
 	}
 
 	for(i=0; i<NUM_TOPICBUFFERS; i++) {
@@ -2646,7 +2646,7 @@ void InitialiseButtonData(void)
 
 	for(i=0; i<NUM_STATSURFACES; i++) {
 		StatSurfaces[i].Surface = iV_SurfaceCreate(REND_SURFACE_USR,Width,Height,0,0,NULL);
-		ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialise : Failed to create Stat surface"));
+		ASSERT_TEXT(StatSurfaces[i].Surface!=NULL,"intInitialize : Failed to create Stat surface"));
 	}
 
 	for(i=0; i<NUM_STATBUFFERS; i++) {
@@ -3944,13 +3944,13 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
   //there should always be a droid associated with the button
   
 #ifdef _WIN32
-  /*	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || 
+  /*	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || 
     (Form->state!=Buffer->State) ) 
   */
-  if (pie_Hardware() || (IsBufferInitialised(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
+  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
 #else
 #ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialised(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  )
+	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  )
 #else
 	if(1)
 #endif

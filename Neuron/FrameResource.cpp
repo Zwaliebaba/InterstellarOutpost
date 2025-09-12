@@ -51,10 +51,10 @@ void resDoResLoadCallback()
     resLoadCallback();
 }
 
-/* Initialise the resource module */
-BOOL resInitialise(void)
+/* Initialize the resource module */
+BOOL resInitialize(void)
 {
-  ASSERT_TEXT(psResTypes == NULL, "resInitialise: resource module hasn't been shut down??");
+  ASSERT_TEXT(psResTypes == NULL, "resInitialize: resource module hasn't been shut down??");
   psResTypes = nullptr;
 
   resBlockID = 0;

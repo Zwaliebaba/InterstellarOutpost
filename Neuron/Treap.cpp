@@ -74,7 +74,7 @@ BOOL treapCreate(TREAP** ppsTreap, TREAP_CMP cmp, UDWORD init, UDWORD ext)
   else
     (*ppsTreap)->cmp = defaultCmp;
 
-  // Initialise the tree to nothing
+  // Initialize the tree to nothing
   (*ppsTreap)->psRoot = nullptr;
 
 #if DEBUG_TREAP

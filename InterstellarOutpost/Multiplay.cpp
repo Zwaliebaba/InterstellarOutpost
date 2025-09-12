@@ -138,7 +138,7 @@ BOOL multiplayerWinSequence(BOOL firstCall)
   {
     fraction = MAKEFRACT(frameTime) / GAME_TICKS_PER_SEC;
     rotAmount = fraction * MAP_SPIN_RATE / 12;
-    player.r.y += MAKEINT(rotAmount);
+    g_player.r.y += MAKEINT(rotAmount);
   }
 
   if (last > gameTime)

@@ -36,7 +36,7 @@ UDWORD aClusterAttacked[CLUSTER_MAX];
 UBYTE aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
-void clustInitialise(void)
+void clustInitialize(void)
 {
   DROID* psDroid;
   STRUCTURE* psStruct;

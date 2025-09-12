@@ -175,7 +175,7 @@ trigger	scavtrig2(droidInArea(player, 2496, 6080, 4928, 7232), 5);
 trigger	scavtrig3(wait, 1);	//go immediately
 trigger obj1Trig(droidInRange(player, 4928, 6592, 5*128), 20);
 
-/* Events: Initialise */
+/* Events: Initialize */
 event enm2SeenEvnt;
 event enm2DeadEvnt;
 event wonYetEvnt;

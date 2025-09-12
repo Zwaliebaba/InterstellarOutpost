@@ -1,15 +1,9 @@
-/*
- * Tip.h
- *
- * Interface to the tool tip display module
- *
- */
-#ifndef _tip_h
-#define _tip_h
+#pragma once
+
 #include "WidgBase.h"
 
-/* Initialise the tool tip module */
-extern void tipInitialise(void);
+/* Initialize the tool tip module */
+extern void tipInitialize(void);
 
 /*
  * Setup a tool tip.
@@ -31,5 +25,3 @@ extern void tipStop(WIDGET* psSource);
 
 /* Update and possibly display the tip */
 extern void tipDisplay(void);
-
-#endif

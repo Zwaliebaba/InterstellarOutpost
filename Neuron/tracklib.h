@@ -1,15 +1,6 @@
-/*
- * Library-specific sound library functions;
- * these need to be re-written for each library.
- */
+#pragma once
 
-#ifndef _TRACKLIB_H_
-#define _TRACKLIB_H_
-
-#ifdef _WIN32
-#include "dsound.h"
-#endif
-
+#include <dsound.h>
 #include "track.h"
 
 #define	KHZ22					(22050L)
@@ -60,8 +51,4 @@ void sound_Update(void);
 
 UDWORD sound_GetGameTime(void);
 
-#ifdef _WIN32
 LPDIRECTSOUND sound_GetDirectSoundObj(void);
-#endif
-
-#endif	// _TRACKLIB_H_

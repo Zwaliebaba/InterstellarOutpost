@@ -313,7 +313,7 @@ void shakeStart(void)
 void shakeStop(void)
 {
   bScreenShakeActive = FALSE;
-  player.r.z = 0;
+  g_player.r.z = 0;
 }
 
 void shakeUpdate(void)
@@ -328,17 +328,17 @@ void shakeUpdate(void)
     //		screenShakePercentage = screenShakePercentage >> 8;
 
     if (screenShakePercentage < 100)
-      player.r.z = 0 + DEG(screenShakeTable[screenShakePercentage]);
+      g_player.r.z = 0 + DEG(screenShakeTable[screenShakePercentage]);
     if (gameTime > (screenShakeStarted + screenShakeLength))
     {
       bScreenShakeActive = FALSE;
-      player.r.z = 0;
+      g_player.r.z = 0;
     }
   }
   else
   {
     if (!getWarCamStatus())
-      player.r.z = 0;
+      g_player.r.z = 0;
   }
 }
 
@@ -353,8 +353,8 @@ BOOL LoadLevelGraphics(UBYTE LevelNumber)
   return TRUE;
 }
 
-/* Initialise the display system */
-BOOL dispInitialise(void)
+/* Initialize the display system */
+BOOL dispInitialize(void)
 {
   /*	UBYTE	*pFileData, *pImageData;
     UDWORD	fileSize, width,height;
@@ -464,7 +464,7 @@ void ProcessRadarInput(void)
         setViewPos(PosX, PosY,TRUE);
         bRadarDragging = TRUE;
         if (keyDown(KEY_LCTRL) OR keyDown(KEY_RCTRL))
-          player.r.y = 0;
+          g_player.r.y = 0;
       }
       else if (mousePressed(MOUSE_RMB))
       {
@@ -1025,8 +1025,8 @@ void processMouseClickInput(void)
 #ifndef NON_INTERACT
       if (mouseDrag(MOUSE_RMB, (UDWORD*)&rotX, (UDWORD*)&rotY) AND !rotActive AND !bRadarDragging)
       {
-        rotInitial = player.r.y;
-        rotInitialUp = player.r.x;
+        rotInitial = g_player.r.y;
+        rotInitialUp = g_player.r.x;
         xMoved = 0;
         yMoved = 0;
         rotActive = TRUE;
@@ -1336,7 +1336,7 @@ void scroll(void)
   scrollStepUpDown = scrollSpeedUpDown * static_cast<float>(timeDiff) / static_cast<float>(GAME_TICKS_PER_SEC);
 
   /* Get angle vector to scroll along */
-  worldAngle = static_cast<UDWORD>(player.r.y) / DEG_1 % 360;
+  worldAngle = static_cast<UDWORD>(g_player.r.y) / DEG_1 % 360;
   direction = (360) - worldAngle;
 
   /* Convert to radians */
@@ -1351,36 +1351,36 @@ void scroll(void)
 
   /* Adjust player's position by these components */
 #ifdef VISIBLE_SCROLL
-	newx = player.p.x + xDif;
-	newy = player.p.z + yDif;
+	newx = g_player.p.x + xDif;
+	newy = g_player.p.z + yDif;
 	if (mapTile((((VISIBLE_XTILES/2)<<TILE_SHIFT) + newx) >> TILE_SHIFT,
 				(((VISIBLE_YTILES/2)<<TILE_SHIFT) + newy) >> TILE_SHIFT)->tileVisBits & (1 << selectedPlayer))
 	{
-		player.p.x = newx;
-		player.p.z = newy;
+		g_player.p.x = newx;
+		g_player.p.z = newy;
 	}
 	else
 	{
-		if (player.p.x >> TILE_SHIFT != newx >> TILE_SHIFT)
+		if (g_player.p.x >> TILE_SHIFT != newx >> TILE_SHIFT)
 		{
 			scrollSpeedLeftRight = 0;
 		}
 		else
 		{
-			player.p.x = newx;
+			g_player.p.x = newx;
 		}
-		if (player.p.z >> TILE_SHIFT != newy >> TILE_SHIFT)
+		if (g_player.p.z >> TILE_SHIFT != newy >> TILE_SHIFT)
 		{
 			scrollSpeedUpDown = 0;
 		}
 		else
 		{
-			player.p.z = newy;
+			g_player.p.z = newy;
 		}
 	}
 #else
-  player.p.x += xDif;
-  player.p.z += yDif;
+  g_player.p.x += xDif;
+  g_player.p.z += yDif;
 #endif
 
   edgeOfMap = CheckScrollLimits();
@@ -1477,12 +1477,12 @@ BOOL CheckInScrollLimits(SDWORD* xPos, SDWORD* zPos)
 BOOL CheckScrollLimits(void)
 {
   // need to be carefull here, player position uses SDWORD's on PC and SWORDS on PSX.
-  SDWORD xp = player.p.x;
-  SDWORD zp = player.p.z;
+  SDWORD xp = g_player.p.x;
+  SDWORD zp = g_player.p.z;
   BOOL ret = CheckInScrollLimits(&xp, &zp);
 
-  player.p.x = xp;
-  player.p.z = zp;
+  g_player.p.x = xp;
+  g_player.p.z = zp;
 
   return ret;
 }
@@ -1520,9 +1520,9 @@ void displayWorld(void)
     {
       xMoved += (fabs(mX - rotX));
       if (mX < rotX)
-        player.r.y = rotInitial + (((rotX - mX) / 2) * DEG(1));
+        g_player.r.y = rotInitial + (((rotX - mX) / 2) * DEG(1));
       else
-        player.r.y = rotInitial - (((mX - rotX) / 2) * DEG(1));
+        g_player.r.y = rotInitial - (((mX - rotX) / 2) * DEG(1));
     }
     if ((fabs(mY - rotY) > 8) OR yMoved > 8)
     {
@@ -1530,23 +1530,23 @@ void displayWorld(void)
       if (bInvertMouse)
       {
         if (mY < rotY)
-          player.r.x = rotInitialUp + (((rotY - mY) / 3) * DEG(1));
+          g_player.r.x = rotInitialUp + (((rotY - mY) / 3) * DEG(1));
         else
-          player.r.x = rotInitialUp - (((mY - rotY) / 3) * DEG(1));
+          g_player.r.x = rotInitialUp - (((mY - rotY) / 3) * DEG(1));
       }
       else
       {
         if (mY < rotY)
-          player.r.x = rotInitialUp - (((rotY - mY) / 3) * DEG(1));
+          g_player.r.x = rotInitialUp - (((rotY - mY) / 3) * DEG(1));
         else
-          player.r.x = rotInitialUp + (((mY - rotY) / 3) * DEG(1));
+          g_player.r.x = rotInitialUp + (((mY - rotY) / 3) * DEG(1));
       }
-      if (player.r.x > DEG(360 + MAX_PLAYER_X_ANGLE))
-        player.r.x = DEG(360 + MAX_PLAYER_X_ANGLE);
-      if (player.r.x < DEG(360 + MIN_PLAYER_X_ANGLE))
-        player.r.x = DEG(360 + MIN_PLAYER_X_ANGLE);
+      if (g_player.r.x > DEG(360 + MAX_PLAYER_X_ANGLE))
+        g_player.r.x = DEG(360 + MAX_PLAYER_X_ANGLE);
+      if (g_player.r.x < DEG(360 + MIN_PLAYER_X_ANGLE))
+        g_player.r.x = DEG(360 + MIN_PLAYER_X_ANGLE);
 
-      setDesiredPitch(player.r.x / DEG_1);
+      setDesiredPitch(g_player.r.x / DEG_1);
     }
   }
 #endif
@@ -1558,9 +1558,9 @@ void displayWorld(void)
     rotActive = FALSE;
     xMoved = yMoved = 0;
     ignoreRMBC = TRUE;
-    pos.x = player.r.x;
-    pos.y = player.r.y;
-    pos.z = player.r.z;
+    pos.x = g_player.r.x;
+    pos.y = g_player.r.y;
+    pos.z = g_player.r.z;
     camInformOfRotation(&pos);
     bRadarDragging = FALSE;
   }
@@ -1774,8 +1774,8 @@ void StartDeliveryPosition(OBJECT_POSITION* psLocation, BOOL driveActive)
 		ReposObj.selected = TRUE;
 		ReposObj.died = FALSE;
 		ReposObj.direction = 0;
-		ReposObj.x = player.p.x + ((visibleXTiles/2)*TILE_UNITS);
-		ReposObj.y = player.p.z + ((visibleYTiles/2)*TILE_UNITS);
+		ReposObj.x = g_player.p.x + ((visibleXTiles/2)*TILE_UNITS);
+		ReposObj.y = g_player.p.z + ((visibleYTiles/2)*TILE_UNITS);
 		ReposObj.z = map_Height(ReposObj.x,ReposObj.y);
 //		ReposObj.x = psFlag->coords.x;
 //		ReposObj.y = psFlag->coords.y;
@@ -1862,7 +1862,7 @@ BOOL DeliveryReposValid(void)
 
 #ifdef PSX
 
-// Initialise structure positioning view.
+// Initialize structure positioning view.
 //
 void StartStructurePosition(DROID *psDroid)
 {
@@ -1875,8 +1875,8 @@ void StartStructurePosition(DROID *psDroid)
 //		ReposObj.x = psDroid->x;
 //		ReposObj.y = psDroid->y;
 //		ReposObj.z = psDroid->z;
-		ReposObj.x = player.p.x + ((visibleXTiles/2)*TILE_UNITS);
-		ReposObj.y = player.p.z + ((visibleYTiles/2)*TILE_UNITS);
+		ReposObj.x = g_player.p.x + ((visibleXTiles/2)*TILE_UNITS);
+		ReposObj.y = g_player.p.z + ((visibleYTiles/2)*TILE_UNITS);
 		ReposObj.z = map_Height(ReposObj.x,ReposObj.y);
 		StructPosValid = TRUE;
 
@@ -1931,7 +1931,7 @@ void MoveStructurePos(SDWORD xVel,SDWORD yVel)
 		SDWORD dx,dy;
 		SDWORD x,y;
 
-		MoveInDirection(angle_IVIS2PSX(65536 - player.r.y),xVel/TD_SCROLL_DIV,yVel/TD_SCROLL_DIV,&dx,&dy);
+		MoveInDirection(angle_IVIS2PSX(65536 - g_player.r.y),xVel/TD_SCROLL_DIV,yVel/TD_SCROLL_DIV,&dx,&dy);
 		ReposObj.x += dx;
 		ReposObj.y += dy;
 		CheckObjInScrollLimits(&ReposObj.x,&ReposObj.y);

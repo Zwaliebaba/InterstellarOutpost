@@ -1,10 +1,4 @@
-/*
- * Priority queue code
- *
- */
-
-#ifndef _PQUEUE_H_
-#define _PQUEUE_H_
+#pragma once
 
 using QUEUE_CLEAR_FUNC = void(*)(void* psElement);
 
@@ -42,5 +36,3 @@ extern void* queue_GetNext(QUEUE* pQueue);
 extern BOOL queue_RemoveCurrent(QUEUE* pQueue);
 extern BOOL queue_RemoveNode(QUEUE* pQueue, QUEUE_NODE* psNode);
 extern SDWORD queue_GetFreeElements(QUEUE* pQueue);
-
-#endif	// _PQUEUE_H_

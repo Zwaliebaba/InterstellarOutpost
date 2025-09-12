@@ -121,8 +121,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
   hResult = psSurfaceSrc->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&psTextureSrc);
   if (hResult != DD_OK)
   {
-    DBERROR(("Failed to obtain D3D texture interface for src texture.\n%s", DDErrorToString(hResult)));
-    goto exit_with_error;
+    DBERROR(("Failed to obtain D3D texture interface for src texture ({})", hResult));
   }
 
   /* set destination caps */
@@ -158,7 +157,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
     hResult = psDD->CreatePalette(pcaps, psPal, &psTexPage->psPalette, nullptr);
     if (hResult != DD_OK)
     {
-      DBERROR(("Failed to create a palette for the destination texture.\n%s", DDErrorToString(hResult)));
+      DBERROR(("Failed to create a palette for the destination texture ({})", hResult));
       goto exit_with_error;
     }
 
@@ -169,7 +168,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
     hResult = psTexPage->psSurface->SetPalette(psTexPage->psPalette);
     if (hResult != DD_OK)
     {
-      DBERROR(("Failed to set the destination texture's palette.\n%s", DDErrorToString(hResult)));
+      DBERROR(("Failed to set the destination texture's palette ({})", hResult));
       goto exit_with_error;
     }
   }
@@ -178,7 +177,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
   hResult = psTexPage->psSurface->QueryInterface(IID_IDirect3DTexture2, (LPVOID*)&psTexPage->psTexture);
   if (hResult != DD_OK)
   {
-    DBERROR(("Failed to obtain D3D texture interface for a destination texture.\n%s", DDErrorToString(hResult)));
+    DBERROR(("Failed to obtain D3D texture interface for a destination texture ({})", hResult));
     goto exit_with_error;
   }
 
@@ -204,7 +203,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
     hResult = DDSetColorKey(psTexPage->psSurface, dwColourKey);
     if (hResult != DD_OK)
     {
-      DBERROR(("D3DTexCreateFromIvisTex: couldn't set dest colour key.\n%s", DDErrorToString(hResult)));
+      DBERROR(("D3DTexCreateFromIvisTex: couldn't set dest colour key ({})", hResult));
       goto exit_with_error;
     }
   }
@@ -213,7 +212,7 @@ BOOL D3DTexCreateFromIvisTex(TEXPAGE_D3D* psTexPage, iTexture* psIvisTex, iColou
   hResult = d3dGetSurfDesc(&ddsd, psTexPage->psSurface);
   if (hResult != DD_OK)
   {
-    DBERROR(("D3DTexCreateFromIvisTex: couldn't get dest surface desc.\n%s", DDErrorToString(hResult)));
+    DBERROR(("D3DTexCreateFromIvisTex: couldn't get dest surface desc ({})", hResult));
     goto exit_with_error;
   }
 

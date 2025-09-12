@@ -18,7 +18,7 @@ void pie_SetColourDefines(void);
 iColour* psGamePal = nullptr;
 PALETTEENTRY* psWinPal = nullptr;
 uint8 palShades[PALETTE_SIZE * PALETTE_SHADE_LEVEL];
-int bPaletteInitialised = FALSE;
+int bPaletteInitialized = FALSE;
 uint8 colours[16];
 #ifdef _WIN32
 uint8 transLookup[PALETTE_SIZE][PALETTE_SIZE];
@@ -148,7 +148,7 @@ BOOL pal_Make16BitPalette(void)
 
 BOOL pal_AddNewPalette(iColour* pal)
 {
-  bPaletteInitialised = TRUE;
+  bPaletteInitialized = TRUE;
   if (psGamePal == nullptr)
   {
     psGamePal = static_cast<iColour*>(MALLOC(PALETTE_SIZE * sizeof(iColour)));
@@ -263,9 +263,9 @@ void pal_Init(void) {}
 
 void pal_ShutDown(void)
 {
-  if (bPaletteInitialised)
+  if (bPaletteInitialized)
   {
-    bPaletteInitialised = FALSE;
+    bPaletteInitialized = FALSE;
     FREE(psGamePal);
     FREE(psWinPal);
   }
@@ -276,7 +276,7 @@ uint8 pal_GetNearestColour(uint8 r, uint8 g, uint8 b)
   int32 distance_r, distance_g, distance_b, squared_distance;
   int32 best_colour;
 
-  ASSERT_TEXT(bPaletteInitialised,"pal_GetNearestColour, palette not initialised.");
+  ASSERT_TEXT(bPaletteInitialized,"pal_GetNearestColour, palette not initialised.");
 
   int32 best_squared_distance = 0x10000;
 
@@ -321,7 +321,7 @@ void pie_BuildSoftwareTransparency(void)
 
 void pal_BuildAdjustedShadeTable(void)
 {
-  ASSERT_TEXT(bPaletteInitialised,"pal_BuildAdjustedShadeTable, palette not initialised.");
+  ASSERT_TEXT(bPaletteInitialized,"pal_BuildAdjustedShadeTable, palette not initialised.");
 
   for (int numColours = 0; numColours < 255; numColours++)
   {
@@ -350,12 +350,12 @@ void pal_BuildAdjustedShadeTable(void)
 
 iColour* pie_GetGamePal(void)
 {
-  ASSERT_TEXT(bPaletteInitialised,"pie_GetGamePal, palette not initialised");
+  ASSERT_TEXT(bPaletteInitialized,"pie_GetGamePal, palette not initialised");
   return psGamePal;
 }
 
 PALETTEENTRY* pie_GetWinPal(void)
 {
-  ASSERT_TEXT(bPaletteInitialised,"pie_GetWinPal, palette not initialised");
+  ASSERT_TEXT(bPaletteInitialized,"pie_GetWinPal, palette not initialised");
   return psWinPal;
 }

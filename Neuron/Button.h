@@ -1,7 +1,7 @@
 #pragma once
 
-#include "Widget.h"
 #include "WidgInt.h"
+#include "Widget.h"
 
 /* The widget heap */
 extern OBJ_HEAP* psButHeap;
@@ -16,11 +16,8 @@ extern OBJ_HEAP* psButHeap;
 #define WBUTS_FLASH		0x0020		// Button flashing is enabled
 #define WBUTS_FLASHON	0x0040		// Button is flashing
 
-using W_BUTTON = struct _w_button
+struct W_BUTTON : public WIDGET
 {
-  /* The common widget data */
-  WIDGET_BASE;
-
   UDWORD state;				// The current button state
   const char* pText;				// The text for the button
   const STRING* pTip;				// The tool tip for the button
@@ -31,7 +28,7 @@ using W_BUTTON = struct _w_button
   int FontID;
 };
 
-/* Initialise the button module */
+/* Initialize the button module */
 extern BOOL buttonStartUp(void);
 
 /* Create a button widget data structure */
@@ -40,8 +37,8 @@ extern BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit);
 /* Free the memory used by a button */
 extern void buttonFree(W_BUTTON* psWidget);
 
-/* Initialise a button widget before running it */
-extern void buttonInitialise(W_BUTTON* psWidget);
+/* Initialize a button widget before running it */
+extern void buttonInitialize(W_BUTTON* psWidget);
 
 /* Run a button widget */
 extern void buttonRun(W_BUTTON* psWidget);

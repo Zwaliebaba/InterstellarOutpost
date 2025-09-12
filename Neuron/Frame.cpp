@@ -504,7 +504,7 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
   return TRUE;
 }
 
-BOOL frameInitialise(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth,
+BOOL frameInitialize(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth,
                      BOOL fullScreen, BOOL bVidMem)
 {
   HWND hWndPrev;
@@ -524,25 +524,25 @@ BOOL frameInitialise(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, U
   hInstance = hInst;
   bActiveDDraw = true;
 
-  /* Initialise the trig stuff */
-  if (!trigInitialise())
+  /* Initialize the trig stuff */
+  if (!trigInitialize())
     return FALSE;
 
-  /* Initialise the windows stuff and open a window */
+  /* Initialize the windows stuff and open a window */
   if (!winInitApp(hInstance, pWindowName, width, height))
     return FALSE;
 
-  /* Initialise the Direct Draw Buffers */
-  if (!screenInitialise(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
+  /* Initialize the Direct Draw Buffers */
+  if (!screenInitialize(width, height, bitDepth, fullScreen, bVidMem, bActiveDDraw, hWndMain))
     return FALSE;
 
-  /* Initialise the input system */
-  inputInitialise();
-  /* Initialise the frame rate stuff */
+  /* Initialize the input system */
+  inputInitialize();
+  /* Initialize the frame rate stuff */
   InitFrameStuff();
 
-  // Initialise the resource stuff
-  if (!resInitialise())
+  // Initialize the resource stuff
+  if (!resInitialize())
     return FALSE;
 
   return TRUE;

@@ -86,7 +86,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
     return FALSE;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   memset(*ppsWidget, 0, sizeof(W_FORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
@@ -109,7 +109,7 @@ static BOOL formCreatePlain(W_FORM** ppsWidget, W_FORMINIT* psInit)
   (*ppsWidget)->psLastHiLite = nullptr;
   formSetDefaultColours(*ppsWidget);
 
-  formInitialise(*ppsWidget);
+  formInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -127,7 +127,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
   /* Allocate the required memory */
   *ppsWidget = (W_CLICKFORM*)MALLOC(sizeof(W_CLICKFORM));
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   memset(*ppsWidget, 0, sizeof(W_CLICKFORM));
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
@@ -160,7 +160,7 @@ static BOOL formCreateClickable(W_CLICKFORM** ppsWidget, W_FORMINIT* psInit)
     (*ppsWidget)->pTip = nullptr;
   formSetDefaultColours((W_FORM*)*ppsWidget);
 
-  formInitialise((W_FORM*)*ppsWidget);
+  formInitialize((W_FORM*)*ppsWidget);
 
   return TRUE;
 }
@@ -229,7 +229,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
     psMajor++;
   }
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_FORM;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -271,7 +271,7 @@ static BOOL formCreateTabbed(W_TABFORM** ppsWidget, W_FORMINIT* psInit)
   for (major = 0; major < psInit->numMajor; major++)
     (*ppsWidget)->asMajor[major].numMinor = psInit->aNumMinors[major];
 
-  formInitialise((W_FORM*)*ppsWidget);
+  formInitialize((W_FORM*)*ppsWidget);
 
   return TRUE;
 }
@@ -432,7 +432,7 @@ WIDGET* formGetWidgets(W_FORM* psWidget)
   return psWidget->psWidgets;
 }
 
-/* Initialise the formGetAllWidgets function */
+/* Initialize the formGetAllWidgets function */
 void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl)
 {
   if (psWidget->style & WFORM_TABBED)
@@ -590,8 +590,8 @@ void formGetOrigin(W_FORM* psWidget, SDWORD* pXOrigin, SDWORD* pYOrigin)
   }
 }
 
-/* Initialise a form widget before running it */
-void formInitialise(W_FORM* psWidget)
+/* Initialize a form widget before running it */
+void formInitialize(W_FORM* psWidget)
 {
   W_TABFORM* psTabForm;
   W_CLICKFORM* psClickForm;

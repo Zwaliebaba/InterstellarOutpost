@@ -218,7 +218,7 @@ BOOL scanGameSpyFlags(LPSTR gflag, LPSTR value)
   count++;
   if (count == 1)
   {
-    lobbyInitialise();
+    lobbyInitialize();
     bDisableLobby = TRUE;				// dont reset everything on boot!
     gameSpy.bGameSpy = TRUE;
   }

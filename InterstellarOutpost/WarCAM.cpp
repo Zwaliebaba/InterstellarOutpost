@@ -340,14 +340,14 @@ void camAllignWithTarget(BASE_OBJECT* psTarget)
   trackingCamera.target = psTarget;
 
   /* Save away all the view angles */
-  trackingCamera.oldView.r.x = trackingCamera.rotation.x = MAKEFRACT(player.r.x);
-  trackingCamera.oldView.r.y = trackingCamera.rotation.y = MAKEFRACT(player.r.y);
-  trackingCamera.oldView.r.z = trackingCamera.rotation.z = MAKEFRACT(player.r.z);
+  trackingCamera.oldView.r.x = trackingCamera.rotation.x = MAKEFRACT(g_player.r.x);
+  trackingCamera.oldView.r.y = trackingCamera.rotation.y = MAKEFRACT(g_player.r.y);
+  trackingCamera.oldView.r.z = trackingCamera.rotation.z = MAKEFRACT(g_player.r.z);
 
   /* Store away the old positions and set the start position too */
-  trackingCamera.oldView.p.x = trackingCamera.position.x = MAKEFRACT(player.p.x);
-  trackingCamera.oldView.p.y = trackingCamera.position.y = MAKEFRACT(player.p.y);
-  trackingCamera.oldView.p.z = trackingCamera.position.z = MAKEFRACT(player.p.z);
+  trackingCamera.oldView.p.x = trackingCamera.position.x = MAKEFRACT(g_player.p.x);
+  trackingCamera.oldView.p.y = trackingCamera.position.y = MAKEFRACT(g_player.p.y);
+  trackingCamera.oldView.p.z = trackingCamera.position.z = MAKEFRACT(g_player.p.z);
 
   //	trackingCamera.rotation.x = player.r.x = DEG(-90);
   /* No initial velocity for moving */
@@ -431,7 +431,7 @@ void updateCameraAcceleration(UBYTE update)
   //SDWORD	pitch;
   SDWORD angle;
 
-  angle = fabs(((player.r.x / 182) % 90));
+  angle = fabs(((g_player.r.x / 182) % 90));
   angle = 90 - angle;
 
   bFlying = FALSE;
@@ -782,8 +782,8 @@ BOOL nearEnough(void)
   SDWORD xPos;
   SDWORD yPos;
 
-  xPos = player.p.x + (VISIBLE_XTILES * TILE_UNITS) / 2;
-  yPos = player.p.z + (VISIBLE_YTILES * TILE_UNITS) / 2;
+  xPos = g_player.p.x + (VISIBLE_XTILES * TILE_UNITS) / 2;
+  yPos = g_player.p.z + (VISIBLE_YTILES * TILE_UNITS) / 2;
 
   if ((fabs(xPos - trackingCamera.target->x) <= 256) AND (fabs(yPos - trackingCamera.target->y) <= 256))
     retVal = TRUE;
@@ -869,29 +869,29 @@ BOOL camTrackCamera(void)
   }
 
   /* Record the old positions for comparison */
-  oldPosition.x = player.p.x;
-  oldPosition.y = player.p.y;
-  oldPosition.z = player.p.z;
+  oldPosition.x = g_player.p.x;
+  oldPosition.y = g_player.p.y;
+  oldPosition.z = g_player.p.z;
 
   /* Update the position that's now stored in trackingCamera.position (iVector) */
-  player.p.x = trackingCamera.position.x;
-  player.p.y = trackingCamera.position.y;
-  player.p.z = trackingCamera.position.z;
+  g_player.p.x = trackingCamera.position.x;
+  g_player.p.y = trackingCamera.position.y;
+  g_player.p.z = trackingCamera.position.z;
 
   /* Record the old positions for comparison */
-  oldRotation.x = player.r.x;
-  oldRotation.y = player.r.y;
-  oldRotation.z = player.r.z;
+  oldRotation.x = g_player.r.x;
+  oldRotation.y = g_player.r.y;
+  oldRotation.z = g_player.r.z;
 
   /* Update the rotations that're now stored in trackingCamera.rotation (iVector) */
-  player.r.x = trackingCamera.rotation.x;
+  g_player.r.x = trackingCamera.rotation.x;
   /*if(!bIsBuilding)*/
-  player.r.y = trackingCamera.rotation.y;
-  player.r.z = trackingCamera.rotation.z;
+  g_player.r.y = trackingCamera.rotation.y;
+  g_player.r.z = trackingCamera.rotation.z;
 
   /* There's a minimum for this - especially when John's VTOL code lets them land vertically on cliffs */
-  if (player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
-    player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
+  if (g_player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
+    g_player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
 
   /*
     if(bIsBuilding)
@@ -1064,7 +1064,7 @@ SDWORD getGroupAverageTrackAngle(UDWORD groupNumber, BOOL bCheckOnScreen)
   SDWORD droidCount, averageAngle;
   SDWORD retVal;
 
-  /* Initialise all the stuff */
+  /* Initialize all the stuff */
   droidCount = 0;
   averageAngle = 0;
   /* Set totals to zero */
@@ -1130,7 +1130,7 @@ SDWORD getAverageTrackAngle(BOOL bCheckOnScreen)
   SDWORD droidCount, averageAngle;
   SDWORD retVal;
 
-  /* Initialise all the stuff */
+  /* Initialize all the stuff */
   droidCount = 0;
   averageAngle = 0;
   /* Set totals to zero */
@@ -1332,7 +1332,7 @@ DROID *getTrackingDroid( void )
 }
 
 
-// Initialise statics.
+// Initialize statics.
 //
 void camInitVars(void)
 
@@ -1396,9 +1396,9 @@ void camPanToLocation(int x,int y)
 
 	// Only set new target rotation and distance if were not interupting a current pan.
 	if(CameraMode != CAMMODE_PANTOLOCATION) {
-		PanTarget.direction = player.r.y;
-		PanTarget.pitch = player.r.x;
-		PanTarget.roll = player.r.z;
+		PanTarget.direction = g_player.r.y;
+		PanTarget.pitch = g_player.r.x;
+		PanTarget.roll = g_player.r.z;
 		PanTargetDistance = getViewDistance();
 	}
 	PanTarget.type = OBJ_TARGET;
@@ -1532,9 +1532,9 @@ printf("camTrackCamera : NO\n");
 	}
 
 	/* Record the old positions for comparison */
-	oldPosition.x = player.p.x;
-	oldPosition.y = player.p.y;
-	oldPosition.z = player.p.z;
+	oldPosition.x = g_player.p.x;
+	oldPosition.y = g_player.p.y;
+	oldPosition.z = g_player.p.z;
 
 
 	// Handle camera user control.
@@ -1679,7 +1679,7 @@ printf("camTrackCamera : NO\n");
 			}
 
 			getBestPitchToEdgeOfGrid(trackingCamera.target->x,trackingCamera.target->y,
-									360-(((player.r.y*360)>>16)%360),&Pitch);
+									360-(((g_player.r.y*360)>>16)%360),&Pitch);
 
 //printf("%d %d %d : ",trackingCamera.target->x,trackingCamera.target->y,trackingCamera.target->z);
 //printf("%d %d\n",camPitch,Pitch);
@@ -1845,12 +1845,12 @@ printf("camTrackCamera : NO\n");
 //	DBPRINTF(("%d\n",MaxRotDelta);
 
 	// Set position with damping.
-	DeltaX = ForceValRange((targPos.x - player.p.x)/ViewPosDamp,-MaxDelta,MaxDelta);
-	DeltaY = ForceValRange((targPos.y - player.p.y)/ViewPosDamp,-MaxDelta,MaxDelta);
-	DeltaZ = ForceValRange((targPos.z - player.p.z)/ViewPosDamp,-MaxDelta,MaxDelta);
-	player.p.x += DeltaX;
-	player.p.y += DeltaY;
-	player.p.z += DeltaZ;
+	DeltaX = ForceValRange((targPos.x - g_player.p.x)/ViewPosDamp,-MaxDelta,MaxDelta);
+	DeltaY = ForceValRange((targPos.y - g_player.p.y)/ViewPosDamp,-MaxDelta,MaxDelta);
+	DeltaZ = ForceValRange((targPos.z - g_player.p.z)/ViewPosDamp,-MaxDelta,MaxDelta);
+	g_player.p.x += DeltaX;
+	g_player.p.y += DeltaY;
+	g_player.p.z += DeltaZ;
 
 //printf("%d %d %d\n",DeltaX,DeltaY,DeltaZ);
 
@@ -1943,14 +1943,14 @@ void camSwitchOff(void)
   /* Restore the angles */
 #ifdef PSX
 	if(OldViewValid) {
-		player.r.x = trackingCamera.oldView.r.x;
-		player.r.y = trackingCamera.oldView.r.y;
-		player.r.z = trackingCamera.oldView.r.z;
+		g_player.r.x = trackingCamera.oldView.r.x;
+		g_player.r.y = trackingCamera.oldView.r.y;
+		g_player.r.z = trackingCamera.oldView.r.z;
 		setViewDistance(trackingCamera.oldDistance);
 	}
 #else
   //	player.r.x = trackingCamera.oldView.r.x;
-  player.r.z = trackingCamera.oldView.r.z;
+  g_player.r.z = trackingCamera.oldView.r.z;
 
   /* And height */
   /* Is this desirable??? */
@@ -2013,7 +2013,7 @@ void setUpRadarTarget(SDWORD x, SDWORD y)
     radarTarget.z = 128 * ELEVATION_SCALE;
   else
     radarTarget.z = map_Height(x, y);
-  radarTarget.direction = static_cast<UWORD>(calcDirection(player.p.x, player.p.z, x, y));
+  radarTarget.direction = static_cast<UWORD>(calcDirection(g_player.p.x, g_player.p.z, x, y));
   radarTarget.pitch = 0;
   radarTarget.roll = 0;
   radarTarget.type = OBJ_TARGET;
@@ -2123,9 +2123,9 @@ UDWORD getPositionMagnitude(void)
   iVector dif;
   UDWORD val;
 
-  dif.x = fabs(player.p.x - oldPosition.x);
-  dif.y = fabs(player.p.y - oldPosition.y);
-  dif.z = fabs(player.p.z - oldPosition.z);
+  dif.x = fabs(g_player.p.x - oldPosition.x);
+  dif.y = fabs(g_player.p.y - oldPosition.y);
+  dif.z = fabs(g_player.p.z - oldPosition.z);
   val = (dif.x * dif.x) + (dif.y * dif.y) + (dif.z * dif.z);
   return (val);
 }
@@ -2136,9 +2136,9 @@ UDWORD getRotationMagnitude(void)
   iVector dif;
   UDWORD val;
 
-  dif.x = fabs(player.r.x - oldRotation.x);
-  dif.y = fabs(player.r.y - oldRotation.y);
-  dif.z = fabs(player.r.z - oldRotation.z);
+  dif.x = fabs(g_player.r.x - oldRotation.x);
+  dif.y = fabs(g_player.r.y - oldRotation.y);
+  dif.z = fabs(g_player.r.z - oldRotation.z);
   val = (dif.x * dif.x) + (dif.y * dif.y) + (dif.z * dif.z);
   return (val);
 }

@@ -642,9 +642,9 @@ extern int FEFont;
 // any globals and statics to there default values each time the game
 // or frontend restarts.
 //
-BOOL InitialiseGlobals(void)
+BOOL InitializeGlobals(void)
 {
-  frontendInitVars();	// Initialise frontend globals and statics.
+  frontendInitVars();	// Initialize frontend globals and statics.
   statsInitVars();
   structureInitVars();
   if (!messageInitVars())
@@ -660,7 +660,7 @@ BOOL InitialiseGlobals(void)
   return TRUE;
 }
 
-BOOL systemInitialise()
+BOOL systemInitialize()
 {
   W_HEAPINIT sWInit;
   UBYTE* pBuffer;
@@ -683,7 +683,7 @@ BOOL systemInitialise()
   sWInit.labExt = 3;
   sWInit.sldInit = 2;
   sWInit.sldExt = 1;
-  if (!widgInitialise(&sWInit))
+  if (!widgInitialize(&sWInit))
     return FALSE;
 
   // load up the level discription file
@@ -698,27 +698,27 @@ BOOL systemInitialise()
   switch (war_GetRendMode())
   {
     case REND_MODE_GLIDE:
-      if (!pie_Initialise(REND_GLIDE_3DFX))
+      if (!pie_Initialize(REND_GLIDE_3DFX))
         ASSERT_TEXT(FALSE, "Unable to initialise 3DFX hardware");
       break;
     case REND_MODE_HAL:
       pie_SetDirect3DDeviceName("Direct3D HAL");
-      if (!pie_Initialise(REND_D3D_HAL))
+      if (!pie_Initialize(REND_D3D_HAL))
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
       break;
     case REND_MODE_RGB:
       pie_SetDirect3DDeviceName("RGB Emulation");
-      if (!pie_Initialise(REND_D3D_RGB))
+      if (!pie_Initialize(REND_D3D_RGB))
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX RGB Renderer");
       break;
     case REND_MODE_REF:
       pie_SetDirect3DDeviceName("Reference Rasterizer");
-      if (!pie_Initialise(REND_D3D_REF))
+      if (!pie_Initialize(REND_D3D_REF))
         ASSERT_TEXT(FALSE, "Unable to initialise DirectX Reference Renderer");
       break;
     case REND_MODE_SOFTWARE: default:
       war_SetFog(FALSE);
-      if (!pie_Initialise(iV_MODE_4101))
+      if (!pie_Initialize(iV_MODE_4101))
         ASSERT_TEXT(FALSE, "Unable to initialise software renderer");
       break;
   }
@@ -743,18 +743,18 @@ BOOL systemInitialise()
   mixer_Open();
 #endif
 
-  if (!bDisableLobby && !multiInitialise())			// ajl. Init net stuff
+  if (!bDisableLobby && !multiInitialize())			// ajl. Init net stuff
     return FALSE;
 
   if (!dataInitLoadFuncs())				// Pass all the data loading functions to the framework library 
     return FALSE;
 
-  if (!rayInitialise())		/* Initialise the ray tables */
+  if (!rayInitialize())		/* Initialize the ray tables */
     return FALSE;
 
-  if (!fpathInitialise())
+  if (!fpathInitialize())
     return FALSE;
-  if (!astarInitialise())		// Initialise the findpath system
+  if (!astarInitialize())		// Initialize the findpath system
     return FALSE;
 
   loadConfig(FALSE);			// get favourite settings from the registry
@@ -850,25 +850,25 @@ BOOL init_ObjectDead(void* psObj)
   return psBaseObj->died;
 }
 
-BOOL frontendInitialise(const char* ResourceFile)
+BOOL frontendInitialize(const char* ResourceFile)
 {
   DBPRINTF(("Initialising frontend : %s\n",ResourceFile));
 
   // allocate memory from the pre data heap
   memSetBlockHeap(psGameHeap);
 
-  if (!InitialiseGlobals())				// Initialise all globals and statics everywhere.
+  if (!InitializeGlobals())				// Initialize all globals and statics everywhere.
     return FALSE;
 
   iV_Reset(TRUE);								// Reset the IV library.
 
-  if (!scrTabInitialise())				// Initialise the script system
+  if (!scrTabInitialize())				// Initialize the script system
     return FALSE;
 
-  if (!stringsInitialise())				// Initialise the string system 
+  if (!stringsInitialize())				// Initialize the string system 
     return FALSE;
 
-  if (!objInitialise())					// Initialise the object system 
+  if (!objInitialize())					// Initialize the object system 
     return FALSE;
 
   if (!anim_Init(anim_GetShapeFunc))
@@ -880,11 +880,11 @@ BOOL frontendInitialise(const char* ResourceFile)
   if (!allocPlayerPower())	 //set up the PlayerPower for each player - this should only be done ONCE now
     return FALSE;
 
-  DBPRINTF(("frontEndInitialise: loading resource file ....."));
+  DBPRINTF(("frontEndInitialize: loading resource file ....."));
   if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize, psGameHeap))
     return FALSE;
 
-  if (!dispInitialise())					// Initialise the display system 
+  if (!dispInitialize())					// Initialize the display system 
     return FALSE;
 
 #ifdef BUCKET
@@ -897,7 +897,7 @@ BOOL frontendInitialise(const char* ResourceFile)
 
   /* Shift the interface initialisation here temporarily so that it
      can pick up the stats after they have been loaded */
-  if (!intInitialise())
+  if (!intInitialize())
     return FALSE;
 
   loadConfig(TRUE);			// get favourite settings from the registry
@@ -963,7 +963,7 @@ BOOL frontendShutdown(void)
 /******************************************************************************/
 /*                       Initialisation before data is loaded                 */
 
-BOOL stageOneInitialise(void)
+BOOL stageOneInitialize(void)
 {
 #ifdef _WIN32
   BLOCK_HEAP* psHeap;
@@ -975,25 +975,25 @@ BOOL stageOneInitialise(void)
   tpInit();
 #endif
 
-  // Initialise all globals and statics everwhere.
-  if (!InitialiseGlobals())
+  // Initialize all globals and statics everwhere.
+  if (!InitializeGlobals())
     return FALSE;
 
   iV_Reset(FALSE);			// Reset the IV library. (but not the palette)
 
-  if (!stringsInitialise())	/* Initialise the string system */
+  if (!stringsInitialize())	/* Initialize the string system */
     return FALSE;
 
-  if (!objInitialise())		/* Initialise the object system */
+  if (!objInitialize())		/* Initialize the object system */
     return FALSE;
 
   if (!droidInit())
     return FALSE;
 
-  if (!grpInitialise())
+  if (!grpInitialize())
     return FALSE;
 
-  if (!aiInitialise()) /* Initialise the AI system */ // pregame
+  if (!aiInitialize()) /* Initialize the AI system */ // pregame
     return FALSE;
 
 #ifdef _WIN32
@@ -1001,7 +1001,7 @@ BOOL stageOneInitialise(void)
   psHeap = memGetBlockHeap();
   memSetBlockHeap(nullptr);
 #ifdef DISP2D
-  if (!disp2DInitialise()) { return FALSE; }
+  if (!disp2DInitialize()) { return FALSE; }
 #endif
   memSetBlockHeap(psHeap);
 #endif
@@ -1015,24 +1015,24 @@ BOOL stageOneInitialise(void)
   if (!allocPlayerPower())	/*set up the PlayerPower for each player - this should only be done ONCE now*/
     return FALSE;
 
-  if (!formationInitialise())		// Initialise the formation system
+  if (!formationInitialize())		// Initialize the formation system
     return FALSE;
 
   // initialise the visibility stuff
-  if (!visInitialise())
+  if (!visInitialize())
     return FALSE;
 
-  /* Initialise the movement system */
-  if (!moveInitialise())
+  /* Initialize the movement system */
+  if (!moveInitialize())
     return FALSE;
 
   if (!proj_InitSystem())
     return FALSE;
 
-  if (!scrTabInitialise())	// Initialise the script system
+  if (!scrTabInitialize())	// Initialize the script system
     return FALSE;
 
-  if (!gridInitialise())
+  if (!gridInitialize())
     return FALSE;
 
 #ifdef _WIN32
@@ -1107,9 +1107,9 @@ BOOL stageOneShutDown(void)
 }
 
 // ////////////////////////////////////////////////////////////////////////////
-// Initialise after the base data is loaded but before final level data is loaded
+// Initialize after the base data is loaded but before final level data is loaded
 
-BOOL stageTwoInitialise(void)
+BOOL stageTwoInitialize(void)
 {
   DBPRINTF(("stageTwoInitalise\n"));
 
@@ -1119,7 +1119,7 @@ BOOL stageTwoInitialise(void)
       return FALSE;
   }
 
-  if (!dispInitialise())		/* Initialise the display system */
+  if (!dispInitialize())		/* Initialize the display system */
     return FALSE;
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
@@ -1150,15 +1150,15 @@ BOOL stageTwoInitialise(void)
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-  if (!intInitialise())
+  if (!intInitialize())
     return FALSE;
 
   LOADBARCALLBACK();	//	loadingScreenCallback();
 
-  if (!initMessage())			/* Initialise the message heaps */
+  if (!initMessage())			/* Initialize the message heaps */
     return FALSE;
 
-  if (!gwInitialise())
+  if (!gwInitialize())
     return FALSE;
 
   // keymappings
@@ -1172,7 +1172,7 @@ BOOL stageTwoInitialise(void)
 
   SetFormAudioIDs(ID_SOUND_WINDOWOPEN, ID_SOUND_WINDOWCLOSE);
 
-  DBPRINTF(("stageTwoInitialise: done\n"));
+  DBPRINTF(("stageTwoInitialize: done\n"));
 
   return TRUE;
 }
@@ -1215,7 +1215,7 @@ BOOL stageTwoShutDown(void)
 }
 
 /*****************************************************************************/
-/*      Initialise after all data is loaded                                  */
+/*      Initialize after all data is loaded                                  */
 
 void SetAllTilesVisible(void)
 {
@@ -1249,13 +1249,13 @@ void SetScrollLimitsTilesVisible(void)
 }
 
 // FromLoad flag used to indicate that this is the first call
-// to stageThreeInitialise when loading a saved game so don't close the
+// to stageThreeInitialize when loading a saved game so don't close the
 // loading screen, onlyt relevant on PSX.
 //
 #ifdef PSX
-BOOL stageThreeInitialise(BOOL FromLoad)
+BOOL stageThreeInitialize(BOOL FromLoad)
 #else
-BOOL stageThreeInitialise(void)
+BOOL stageThreeInitialize(void)
 #endif
 {
   //MAPTILE	*psTile;
@@ -1272,7 +1272,7 @@ BOOL stageThreeInitialise(void)
   gameTimeResetMod();
 #endif
 
-  if (!init3DView())	// Initialise 3d view stuff. After resLoad cause it needs the game palette initialised.
+  if (!init3DView())	// Initialize 3d view stuff. After resLoad cause it needs the game palette initialised.
     return FALSE;
 
   effectResetUpdates();
@@ -1295,10 +1295,10 @@ BOOL stageThreeInitialise(void)
   closeLoadingScreen();			// reset the loading screen.
 #endif
 
-  if (!fpathInitialise())
+  if (!fpathInitialize())
     return FALSE;
 
-  clustInitialise();
+  clustInitialize();
 
   gridReset();
 
@@ -1444,9 +1444,9 @@ BOOL saveGameReset(void)
   return TRUE;
 }
 
-BOOL newMapInitialise()
+BOOL newMapInitialize()
 {
-  DBPRINTF(("newMapInitialise\n"));
+  DBPRINTF(("newMapInitialize\n"));
   return TRUE;
 }
 

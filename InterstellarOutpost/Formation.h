@@ -15,8 +15,8 @@ using FORMATION_TYPE = enum _formation_type
   FT_COLUMN,
 };
 
-// Initialise the formation system
-extern BOOL formationInitialise(void);
+// Initialize the formation system
+extern BOOL formationInitialize(void);
 
 // Shutdown the formation system
 extern void formationShutDown(void);

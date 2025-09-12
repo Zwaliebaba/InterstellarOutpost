@@ -27,14 +27,14 @@ BOOL aiCheckAlliances(UDWORD s1, UDWORD s2)
   return FALSE;
 }
 
-/* Initialise the AI system */
-BOOL aiInitialise(void)
+/* Initialize the AI system */
+BOOL aiInitialize(void)
 {
   for (SDWORD i = 0; i < MAX_PLAYERS; i++)
     for (SDWORD j = 0; j < MAX_PLAYERS; j++)
       alliances[i][j] = ALLIANCE_BROKEN;
 
-  if (!playerInitialise())
+  if (!playerInitialize())
     return FALSE;
 
   return TRUE;

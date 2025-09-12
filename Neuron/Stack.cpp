@@ -435,8 +435,8 @@ BOOL stackUnaryOp(OPCODE opcode)
   return TRUE;
 }
 
-/* Initialise the stack */
-BOOL stackInitialise(void)
+/* Initialize the stack */
+BOOL stackInitialize(void)
 {
   psStackBlock = memGetBlockHeap();
 

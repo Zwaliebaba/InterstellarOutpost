@@ -60,7 +60,7 @@ BOOL seq_SetSequenceForBuffer(const char* filename, VIDEO_MODE mode, LPDIRECTSOU
     bSmallVideo = TRUE;
 
   /*
-  // Initialise the movie with a 2MB buffersize
+  // Initialize the movie with a 2MB buffersize
   */
   if (Streamer_InitMovie(&mhandle, nullptr, 0, (LPSTR)filename, 2 << 20, SIM_NONE) != STREAMER_OK)
     return FALSE;
@@ -69,7 +69,7 @@ BOOL seq_SetSequenceForBuffer(const char* filename, VIDEO_MODE mode, LPDIRECTSOU
   movieHeight = Movie_GetYSize(mhandle);
 
   /*
-  // Initialise the video playback environment
+  // Initialize the video playback environment
   */
   //		Streamer_InitVideo( 	LPVIDEOHANDLE *handle,LPMOVIEHANDLE mhandle,UINT moviexsize,UINT movieysize,INT videoleft,INT videotop,INT viewportleft,INT viewporttop,UINT viewportwidth,UINT viewportheight,UINT properties,LPLONG  bufferPixelWidth,LPLONG  bufferPixelDepth)
 
@@ -331,7 +331,7 @@ BOOL seq_SetSequence(const char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECT
     return FALSE;
 
   /*
-  // Initialise the movie with a 2MB buffersize
+  // Initialize the movie with a 2MB buffersize
   */
   if (Streamer_InitMovie(&mhandle, nullptr, 0, (char*)filename, 2 << 20, SIM_NONE) != STREAMER_OK)
     return FALSE;
@@ -343,7 +343,7 @@ BOOL seq_SetSequence(const char* filename, LPDIRECTDRAWSURFACE4 lpDDSF, LPDIRECT
   localBuffer = (LPBYTE)lpBF;//always 16bit
   memset(localBuffer, 0, VIDEO_WIDTH * VIDEO_HEIGHT * sizeof(WORD));
   /*
-  // Initialise the video playback environment
+  // Initialize the video playback environment
   */
   //		Streamer_InitVideo( 	LPVIDEOHANDLE *handle,LPMOVIEHANDLE mhandle,UINT moviexsize,UINT movieysize,INT videoleft,INT videotop,INT viewportleft,INT viewporttop,UINT viewportwidth,UINT viewportheight,UINT properties,LPLONG  bufferPixelWidth,LPLONG  bufferPixelDepth)
   if (((movieWidth <= (VIDEO_WIDTH / 2)) && (movieHeight <= (VIDEO_HEIGHT / 2))) && !bSmallVideo)//render doubled
@@ -698,7 +698,7 @@ int seq_RenderOneFrame(LPDIRECTDRAWSURFACE4 lpDDSF, int skip, SDWORD subMin, SDW
   hRes = lpDDSF->Lock(nullptr, &DD_sd, DDLOCK_WAIT, nullptr);
   if (hRes != DD_OK)
   {
-    DBERROR(("Sequence player back  buffer lock failed:\n%s", DDErrorToString(hRes)));
+    DBERROR(("Sequence player back  buffer lock failed:({})", hRes));
     return VIDEO_SURFACE_ERROR;
   }
 

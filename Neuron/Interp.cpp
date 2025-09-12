@@ -182,8 +182,8 @@ BOOL interpGetArrayVarData(UDWORD** pip, VAL_CHUNK* psGlobals, SCRIPT_CODE* psPr
   return TRUE;
 }
 
-// Initialise the interpreter
-BOOL interpInitialise(void)
+// Initialize the interpreter
+BOOL interpInitialize(void)
 {
   asInterpTypeEquiv = nullptr;
 

@@ -61,7 +61,7 @@ BOOL scrGenExternGet(UDWORD index)
       break;
     case EXTID_GAMEINIT:
       type = VAL_BOOL;
-      val = gameInitialised;
+      val = gameInitialized;
       break;
     case EXTID_SELECTEDPLAYER:
       type = VAL_INT;

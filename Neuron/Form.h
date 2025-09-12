@@ -1,27 +1,17 @@
 #pragma once
 
 #include "Widget.h"
-#include "WidgInt.h"
-
-/* The basic form data */
-#define FORM_BASE \
-	WIDGET_BASE;				/* The common widget data */ \
-	\
-	BOOL		disableChildren;	/* Disable all child widgets if TRUE */ \
-	UWORD		Ax0,Ay0,Ax1,Ay1; 	/* Working coords for animations. */ \
-	UDWORD		animCount; 			/* Animation counter. */ \
-	UDWORD		startTime;			/* Animation start time */ \
-	SDWORD		aColours[WCOL_MAX];		/* Colours for the form and its widgets. signed since aColours -1 means use bitmap. */ \
-	WIDGET		*psLastHiLite;	/* The last widget to be hilited */ \
-								/* This is used to track when the mouse moves */ \
-								/* off something */ \
-	WIDGET		*psWidgets		/* The widgets on the form */
 
 /* The standard form */
-struct W_FORM
+struct W_FORM : WIDGET
 {
-  /* The common form data */
-  FORM_BASE;
+  BOOL disableChildren;
+  UWORD Ax0, Ay0, Ax1, Ay1;
+  UDWORD animCount;
+  UDWORD startTime;
+  SDWORD aColours[WCOL_MAX];
+  WIDGET* psLastHiLite;
+  WIDGET* psWidgets;
 };
 
 /* Information for a minor tab */
@@ -43,11 +33,8 @@ struct W_MAJORTAB
 };
 
 /* The tabbed form data structure */
-struct W_TABFORM
+struct W_TABFORM : W_FORM
 {
-  /* The common form data */
-  FORM_BASE;
-
   UWORD majorPos, minorPos;		// Position of the tabs on the form
   UWORD majorSize, minorSize;	// the size of tabs horizontally and vertically
   UWORD tabMajorThickness;			// The thickness of the tabs
@@ -82,11 +69,8 @@ struct W_TABFORM
 #define WCLICK_FLASHON		0x0040		// Button is flashing
 
 /* The clickable form data structure */
-struct W_CLICKFORM
+struct W_CLICKFORM : W_FORM
 {
-  /* The common form data */
-  FORM_BASE;
-
   UDWORD state;					// Button state of the form
   STRING* pTip;					// Tip for the form
   SWORD HilightAudioID;				// Audio ID for form clicked sound
@@ -103,8 +87,8 @@ extern void formFree(W_FORM* psWidget);
 /* Add a widget to a form */
 extern BOOL formAddWidget(W_FORM* psForm, WIDGET* psWidget, W_INIT* psInit);
 
-/* Initialise a form widget before running it */
-extern void formInitialise(W_FORM* psWidget);
+/* Initialize a form widget before running it */
+extern void formInitialize(W_FORM* psWidget);
 
 /* Return the widgets currently displayed by a form */
 extern WIDGET* formGetWidgets(W_FORM* psWidget);
@@ -121,7 +105,7 @@ struct W_FORMGETALL
   UDWORD GAWMajor, GAWMinor;
 };
 
-/* Initialise the formGetAllWidgets function */
+/* Initialize the formGetAllWidgets function */
 extern void formInitGetAllWidgets(W_FORM* psWidget, W_FORMGETALL* psCtrl);
 
 /* Repeated calls to this function will return widget lists
@@ -157,4 +141,3 @@ extern void formHiLiteLost(W_FORM* psWidget, W_CONTEXT* psContext);
 extern void formDisplay(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern void formDisplayClickable(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 extern void formDisplayTabbed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-

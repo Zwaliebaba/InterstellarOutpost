@@ -19,8 +19,8 @@
 #include "Trig.h"
 #include "w95trace.h"
 
-/* Initialise the frame work library */
-extern BOOL frameInitialise(HINSTANCE hInstance, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
+/* Initialize the frame work library */
+extern BOOL frameInitialize(HINSTANCE hInstance, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
                             BOOL bVidMem);
 
 /* Shut down the framework library.

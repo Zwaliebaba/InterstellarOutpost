@@ -1,12 +1,4 @@
-/*
- * sequence.h
- *
- * video streaming to game surfaces.
- *
- */
-
-#ifndef _sequence_h
-#define _sequence_h
+#pragma once
 
 #include <ddraw.h>
 #include <dsound.h>
@@ -68,6 +60,3 @@ extern BOOL seq_GetFrameSize(SDWORD* pWidth, SDWORD* pHeight);
 extern int seq_GetCurrentFrame(void);
 extern int seq_GetFrameTimeInClicks(void);
 extern int seq_GetTotalFrames(void);
-//extern int	seq_ResetMovie(void);
-
-#endif // _sequence_h

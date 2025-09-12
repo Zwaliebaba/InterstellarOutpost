@@ -31,11 +31,11 @@ static MEM_NODE* psMemRoot = nullptr;
 static BLOCK_HEAP* psCurrBlockHeap;
 void memMemoryDump(MEM_NODE* Node);
 
-/* Initialise the memory system */
-BOOL memInitialise(void)
+/* Initialize the memory system */
+BOOL memInitialize(void)
 {
   if (psMemRoot != nullptr)
-    DBPRINTF(("memInitialise: *** WARNING *** : memory still allocated??\n"));
+    DBPRINTF(("memInitialize: *** WARNING *** : memory still allocated??\n"));
   psMemRoot = nullptr;
 
   psCurrBlockHeap = nullptr;

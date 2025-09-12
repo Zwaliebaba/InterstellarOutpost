@@ -12,7 +12,7 @@
 OBJ_HEAP* psGrpHeap;
 
 // initialise the group system
-BOOL grpInitialise(void)
+BOOL grpInitialize(void)
 {
   if (!HEAP_CREATE(&psGrpHeap, sizeof(DROID_GROUP), GRP_HEAP_INIT, GRP_HEAP_EXT))
     return FALSE;

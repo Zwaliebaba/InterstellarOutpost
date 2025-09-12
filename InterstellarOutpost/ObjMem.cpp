@@ -121,8 +121,8 @@ void embalm(BASE_OBJECT* psDead)
 
 void objListIntegCheck(void);
 
-/* Initialise the object heaps */
-BOOL objmemInitialise(void)
+/* Initialize the object heaps */
+BOOL objmemInitialize(void)
 {
   // reset the object ID number
   objID = OBJ_ID_INIT;

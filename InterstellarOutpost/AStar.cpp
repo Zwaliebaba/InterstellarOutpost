@@ -90,8 +90,8 @@ void ClearAstarNodes(void)
 
 UDWORD GetApsNodesSize(void) { return (sizeof(FP_NODE*) * FPATH_TABLESIZE); }
 
-// Initialise the findpath routine
-BOOL astarInitialise(void)
+// Initialize the findpath routine
+BOOL astarInitialize(void)
 {
   // Create the node heap
   if (!HEAP_CREATE(&psFPNodeHeap, sizeof(FP_NODE), FPATH_NODEINIT, FPATH_NODEEXT))
@@ -761,7 +761,7 @@ BOOL fpathTileLOS(SDWORD x1, SDWORD y1, SDWORD x2, SDWORD y2)
   x2 = (x2 << TILE_SHIFT) + TILE_UNITS / 2;
   y2 = (y2 << TILE_SHIFT) + TILE_UNITS / 2;
 
-  // Initialise the callback variables
+  // Initialize the callback variables
   finalX = x2;
   finalY = y2;
   vectorX = x1 - x2;

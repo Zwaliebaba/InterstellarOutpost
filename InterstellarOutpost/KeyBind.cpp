@@ -116,7 +116,7 @@ void kf_NoFaults(void) { audio_QueueTrack(ID_SOUND_NOFAULTS); }
 void kf_ToggleDimension(void)
 {
   display3D = FALSE;
-  intSetMapPos(player.p.x + ((visibleXTiles / 2) << TILE_SHIFT), player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  intSetMapPos(g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT), g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
 }
 
 // --------------------------------------------------------------------------
@@ -138,7 +138,7 @@ void kf_HalveHeights(void)
 // --------------------------------------------------------------------------
 void kf_FaceNorth(void)
 {
-  player.r.y = 0;
+  g_player.r.y = 0;
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -146,7 +146,7 @@ void kf_FaceNorth(void)
 // --------------------------------------------------------------------------
 void kf_FaceSouth(void)
 {
-  player.r.y = DEG(180);
+  g_player.r.y = DEG(180);
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -154,7 +154,7 @@ void kf_FaceSouth(void)
 // --------------------------------------------------------------------------
 void kf_FaceEast(void)
 {
-  player.r.y = DEG(90);
+  g_player.r.y = DEG(90);
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -162,7 +162,7 @@ void kf_FaceEast(void)
 // --------------------------------------------------------------------------
 void kf_FaceWest(void)
 {
-  player.r.y = DEG(270);
+  g_player.r.y = DEG(270);
   if (getWarCamStatus())
     camToggleStatus();
 }
@@ -837,7 +837,7 @@ void kf_RotateLeft(void)
 
   fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   rotAmount = fraction * MAP_SPIN_RATE;
-  player.r.y += MAKEINT(rotAmount);
+  g_player.r.y += MAKEINT(rotAmount);
 }
 
 // --------------------------------------------------------------------------
@@ -849,9 +849,9 @@ void kf_RotateRight(void)
 
   fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   rotAmount = fraction * MAP_SPIN_RATE;
-  player.r.y -= MAKEINT(rotAmount);
-  if (player.r.y < 0)
-    player.r.y += DEG(360);
+  g_player.r.y -= MAKEINT(rotAmount);
+  if (g_player.r.y < 0)
+    g_player.r.y += DEG(360);
 }
 
 // --------------------------------------------------------------------------
@@ -877,7 +877,7 @@ void kf_PitchBack(void)
   //	{
   //#endif
 
-  player.r.x += MAKEINT(pitchAmount);
+  g_player.r.x += MAKEINT(pitchAmount);
 
   //#ifdef ALEXM
   //	}
@@ -887,10 +887,10 @@ void kf_PitchBack(void)
   //#endif
 
   //	{
-  if (player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
-    player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
+  if (g_player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
+    g_player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
   //	}
-  setDesiredPitch(player.r.x / DEG_1);
+  setDesiredPitch(g_player.r.x / DEG_1);
 }
 
 // --------------------------------------------------------------------------
@@ -902,22 +902,22 @@ void kf_PitchForward(void)
 
   fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
   pitchAmount = fraction * MAP_PITCH_RATE;
-  player.r.x -= MAKEINT(pitchAmount);
+  g_player.r.x -= MAKEINT(pitchAmount);
   //#ifdef ALEXM
   //	if(getDebugMappingStatus() == FALSE)
   //#endif
   //	{
-  if (player.r.x < DEG(360+MIN_PLAYER_X_ANGLE))
-    player.r.x = DEG(360+MIN_PLAYER_X_ANGLE);
+  if (g_player.r.x < DEG(360+MIN_PLAYER_X_ANGLE))
+    g_player.r.x = DEG(360+MIN_PLAYER_X_ANGLE);
   //	}
-  setDesiredPitch(player.r.x / DEG_1);
+  setDesiredPitch(g_player.r.x / DEG_1);
 }
 
 // --------------------------------------------------------------------------
 /* Resets pitch to default */
 void kf_ResetPitch(void)
 {
-  player.r.x = DEG(360-20);
+  g_player.r.x = DEG(360-20);
   distance = START_DISTANCE;
 }
 
@@ -1154,7 +1154,7 @@ if(bMultiPlayer)
 }
 
 // --------------------------------------------------------------------------
-/* Initialise the player power levels*/
+/* Initialize the player power levels*/
 void kf_NewPlayerPower(void)
 {
 #ifdef _WIN32
@@ -1205,9 +1205,9 @@ void kf_JumpToMapMarker(void)
   {
     entry = getLastSubKey();
     //		CONPRINTF(ConsoleString,(ConsoleString,"Restoring map position %d:%d",getMarkerX(entry),getMarkerY(entry)));
-    player.p.x = getMarkerX(entry);
-    player.p.z = getMarkerY(entry);
-    player.r.y = getMarkerSpin(entry);
+    g_player.p.x = getMarkerX(entry);
+    g_player.p.z = getMarkerY(entry);
+    g_player.r.y = getMarkerSpin(entry);
     /* A fix to stop the camera continuing when marker code is called */
     if (getWarCamStatus())
       camToggleStatus();
@@ -1316,7 +1316,7 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 /* Aligns the view to north - some people can't handle the world spinning */
 void kf_SeekNorth(void)
 {
-  player.r.y = 0;
+  g_player.r.y = 0;
   if (getWarCamStatus())
     camToggleStatus();
   CONPRINTF(ConsoleString, (ConsoleString,strresGetString(psStringRes,STR_GAM_NORTH)));
@@ -1456,9 +1456,9 @@ void kf_JumpToResourceExtractor(void)
   {
     xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
     yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
-    player.p.x = xJump;
-    player.p.z = yJump;
-    player.r.y = 0; // face north
+    g_player.p.x = xJump;
+    g_player.p.z = yJump;
+    g_player.r.y = 0; // face north
     setViewPos(psStruct->x >> TILE_SHIFT, psStruct->y >> TILE_SHIFT,TRUE);
     psOldRE = psStruct;
   }
@@ -2222,9 +2222,9 @@ void kf_CentreOnBase(void)
   if (bGotHQ)
   {
     addConsoleMessage(strresGetString(psStringRes, STR_GAM_GOHQ), LEFT_JUSTIFY);
-    player.p.x = xJump;
-    player.p.z = yJump;
-    player.r.y = 0; // face north
+    g_player.p.x = xJump;
+    g_player.p.z = yJump;
+    g_player.r.y = 0; // face north
     /* A fix to stop the camera continuing when marker code is called */
     if (getWarCamStatus())
       camToggleStatus();

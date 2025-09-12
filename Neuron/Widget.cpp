@@ -46,8 +46,8 @@ static OBJ_HEAP* psStrHeap;
 /* Buffer to return strings in */
 static STRING aStringRetBuffer[WIDG_MAXSTR];
 
-/* Initialise the widget module */
-BOOL widgInitialise(W_HEAPINIT* psInit)
+/* Initialize the widget module */
+BOOL widgInitialize(W_HEAPINIT* psInit)
 {
 #if W_USE_STRHEAP
 	// Create the string heap
@@ -57,7 +57,7 @@ BOOL widgInitialise(W_HEAPINIT* psInit)
 	}
 #endif
 
-  tipInitialise();
+  tipInitialize();
 
 	psInit = psInit;
   return TRUE;
@@ -65,7 +65,7 @@ BOOL widgInitialise(W_HEAPINIT* psInit)
 
 // Reset the widgets.
 //
-void widgReset(void) { tipInitialise(); }
+void widgReset(void) { tipInitialize(); }
 
 /* Shut down the widget module */
 void widgShutDown(void)
@@ -623,16 +623,16 @@ void widgDelete(W_SCREEN* psScreen, UDWORD id)
   (void)widgDeleteFromForm((W_FORM*)psScreen->psForm, id, &sContext);
 }
 
-/* Initialise a form and all it's widgets */
+/* Initialize a form and all it's widgets */
 static void widgStartForm(W_FORM* psForm)
 {
   WIDGET* psCurr;
   W_FORMGETALL sGetAll;
 
-  /* Initialise this form */
-  formInitialise(psForm);
+  /* Initialize this form */
+  formInitialize(psForm);
 
-  /*Initialise the widgets on the form */
+  /*Initialize the widgets on the form */
   formInitGetAllWidgets(psForm, &sGetAll);
   psCurr = formGetAllWidgets(&sGetAll);
   while (psCurr != nullptr)
@@ -645,15 +645,15 @@ static void widgStartForm(W_FORM* psForm)
       case WIDG_LABEL:
         break;
       case WIDG_BUTTON:
-        buttonInitialise((W_BUTTON*)psCurr);
+        buttonInitialize((W_BUTTON*)psCurr);
         break;
       case WIDG_EDITBOX:
-        editBoxInitialise((W_EDITBOX*)psCurr);
+        editBoxInitialize((W_EDITBOX*)psCurr);
         break;
       case WIDG_BARGRAPH:
         break;
       case WIDG_SLIDER:
-        sliderInitialise((W_SLIDER*)psCurr);
+        sliderInitialize((W_SLIDER*)psCurr);
         break;
       default: ASSERT_TEXT(FALSE,"widgStartScreen: Unknown widget type");
         break;
@@ -666,7 +666,7 @@ static void widgStartForm(W_FORM* psForm)
   }
 }
 
-/* Initialise the set of widgets that make up a screen */
+/* Initialize the set of widgets that make up a screen */
 void widgStartScreen(W_SCREEN* psScreen)
 {
   psScreen->psFocus = nullptr;
@@ -1058,10 +1058,10 @@ static void widgProcessCallbacks(W_CONTEXT* psContext)
   SDWORD xOrigin, yOrigin;
   W_FORMGETALL sFormCtl;
 
-  /* Initialise the form context */
+  /* Initialize the form context */
   sFormContext.psScreen = psContext->psScreen;
 
-  /* Initialise widget context */
+  /* Initialize widget context */
   formGetOrigin(psContext->psForm, &xOrigin, &yOrigin);
   sWidgContext.psScreen = psContext->psScreen;
   sWidgContext.psForm = psContext->psForm;
@@ -1130,10 +1130,10 @@ static void widgProcessForm(W_CONTEXT* psContext)
   xOffset = psContext->xOffset;
   yOffset = psContext->yOffset;
 
-  /* Initialise the form context */
+  /* Initialize the form context */
   sFormContext.psScreen = psContext->psScreen;
 
-  /* Initialise widget context */
+  /* Initialize widget context */
   formGetOrigin(psForm, &xOrigin, &yOrigin);
   sWidgContext.psScreen = psContext->psScreen;
   sWidgContext.psForm = psForm;
@@ -1251,7 +1251,7 @@ UDWORD widgRunScreen(W_SCREEN* psScreen)
     else if (mouseReleased(MOUSE_RMB))
       released = WKEY_SECONDARY;
   }
-  /* Initialise the context */
+  /* Initialize the context */
   sContext.psScreen = psScreen;
   sContext.psForm = (W_FORM*)psScreen->psForm;
   sContext.xOffset = 0;

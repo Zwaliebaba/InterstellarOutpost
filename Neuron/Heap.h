@@ -1,17 +1,5 @@
-/*
- * Heap.h
- *
- * Interface to the heap memory routines.
- *
- * Overhead of using the heap is :
- *			24 bytes for the initial block
- *           4 bytes for the extension blocks
- *
- */
-#ifndef _heap_h
-#define _heap_h
+#pragma once
 
-#include "LegacyDebug.h"
 /* Include Mem.h to get the DEBUG_MALLOC #define - this controls whether
  * normal or debugging memory management is used.
  */
@@ -45,7 +33,7 @@ using OBJ_HEAP = struct _obj_heap
   UDWORD initAlloc;		// The initial number of objects allocated
   UDWORD extAlloc;		// The number of objects to allocate after the initial
   // allocation is used up
-  struct _block_heap* psBlkHeap;		// which block heap (if any) this object heap was allocated from
+  struct BLOCK_HEAP* psBlkHeap;		// which block heap (if any) this object heap was allocated from
 
   FREE_OBJECT* psFree;	// The currently free objects
 
@@ -126,5 +114,3 @@ void heapReport(void);
 
 #define HEAP_DESTROY(psHeap)  \
 	heapDestroy(psHeap)
-
-#endif

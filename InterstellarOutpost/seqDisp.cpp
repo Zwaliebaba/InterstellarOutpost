@@ -121,7 +121,7 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
 
   if (!bSeqInit)
   {
-    //this is done in HCI intInitialise() now
+    //this is done in HCI intInitialize() now
     //if ((bSeqInit = seq_SetupVideoBuffers()) == FALSE)
     //	return FALSE;
   }

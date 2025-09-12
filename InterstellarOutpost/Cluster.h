@@ -30,7 +30,7 @@ extern UDWORD aClusterAttacked[CLUSTER_MAX];
 extern UBYTE aClusterInfo[CLUSTER_MAX];
 
 // initialise the cluster system
-extern void clustInitialise(void);
+extern void clustInitialize(void);
 
 // update routine for the cluster system
 extern void clusterUpdate(void);

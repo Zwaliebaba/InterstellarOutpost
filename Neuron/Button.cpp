@@ -10,7 +10,7 @@
 /* The widget heap */
 OBJ_HEAP* psButHeap;
 
-/* Initialise the button module */
+/* Initialize the button module */
 BOOL buttonStartUp(void) { return TRUE; }
 
 /* Create a button widget data structure */
@@ -42,7 +42,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   else
     (*ppsWidget)->pTip = nullptr;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_BUTTON;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -65,7 +65,7 @@ BOOL buttonCreate(W_BUTTON** ppsWidget, W_BUTINIT* psInit)
   //	(*ppsWidget)->psFont = psInit->psFont;
   (*ppsWidget)->FontID = psInit->FontID;
 
-  buttonInitialise(*ppsWidget);
+  buttonInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -76,8 +76,8 @@ void buttonFree(W_BUTTON* psWidget)
 	FREE(psWidget);
 }
 
-/* Initialise a button widget before it is run */
-void buttonInitialise(W_BUTTON* psWidget)
+/* Initialize a button widget before it is run */
+void buttonInitialize(W_BUTTON* psWidget)
 {
   psWidget->state = WBUTS_NORMAL;
 }

@@ -17,21 +17,21 @@ static BOOL DIMouseAcquired = FALSE;
 // mouse coordinates
 static SDWORD mickeyX, mickeyY, mickeyScale;
 
-// Initialise the DXInput system
-BOOL DInpInitialise(void)
+// Initialize the DXInput system
+BOOL DInpInitialize(void)
 {
   // Create the direct input object;
   HRESULT hr = DirectInput8Create(hInstance, DIRECTINPUT_VERSION,IID_IDirectInput8, (LPVOID*)&psDI, nullptr);
   if (FAILED(hr))
   {
-    DBERROR(("DXInpInitialise: couldn't create DI object"));
+    DBERROR(("DXInpInitialize: couldn't create DI object"));
     return FALSE;
   }
 
   hr = psDI->CreateDevice(GUID_SysMouse, &psDIMouse, nullptr);
   if (FAILED(hr))
   {
-    DBERROR(("DXInpInitialise: couldn't create mouse object"));
+    DBERROR(("DXInpInitialize: couldn't create mouse object"));
     return FALSE;
   }
 
@@ -45,21 +45,21 @@ BOOL DInpInitialise(void)
   hr = psDIMouse->SetDataFormat(&c_dfDIMouse);//&sDataFormat);
   if (FAILED(hr))
   {
-    DBERROR(("DXInpInitialise: couldn't set mouse format"));
+    DBERROR(("DXInpInitialize: couldn't set mouse format"));
     return FALSE;
   }
 
   hr = psDIMouse->SetCooperativeLevel(hWndMain, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
   if (FAILED(hr))
   {
-    DBERROR(("DXInpInitialise: couldn't set mouse cooperative level"));
+    DBERROR(("DXInpInitialize: couldn't set mouse cooperative level"));
     return FALSE;
   }
 
   DIMouseAcquired = FALSE;
   if (!DInpMouseAcc(DINP_MOUSEACQUIRE))
   {
-    DBERROR(("DXInpInitialise: couldn't acquire mouse"));
+    DBERROR(("DXInpInitialize: couldn't acquire mouse"));
     return FALSE;
   }
 

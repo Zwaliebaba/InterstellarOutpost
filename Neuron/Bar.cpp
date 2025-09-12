@@ -47,7 +47,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   else
     (*ppsWidget)->pTip = nullptr;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_BARGRAPH;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;
@@ -80,7 +80,7 @@ BOOL barGraphCreate(W_BARGRAPH** ppsWidget, W_BARINIT* psInit)
   if (psInit->style & WBAR_DOUBLE)
     (*ppsWidget)->majorCol = pal_GetNearestColour(psInit->sMinorCol.red, psInit->sMinorCol.green, psInit->sMinorCol.blue);
 
-  barGraphInitialise(*ppsWidget);
+  barGraphInitialize(*ppsWidget);
 
   return TRUE;
 }
@@ -91,8 +91,8 @@ void barGraphFree(W_BARGRAPH* psWidget)
 	FREE(psWidget);
 }
 
-/* Initialise a barGraph widget before running it */
-void barGraphInitialise(W_BARGRAPH* psWidget) { (void)psWidget; }
+/* Initialize a barGraph widget before running it */
+void barGraphInitialize(W_BARGRAPH* psWidget) { (void)psWidget; }
 
 /* Set the current size of a bar graph */
 void widgSetBarSize(W_SCREEN* psScreen, UDWORD id, UDWORD iValue)

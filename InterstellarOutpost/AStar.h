@@ -18,8 +18,8 @@ extern SDWORD astarInner, astarOuter, astarRemove;
 // reset the astar counters
 extern void astarResetCounters(void);
 
-// Initialise the findpath routine
-extern BOOL astarInitialise(void);
+// Initialize the findpath routine
+extern BOOL astarInitialize(void);
 
 // Shutdown the findpath routine
 extern void fpathShutDown(void);

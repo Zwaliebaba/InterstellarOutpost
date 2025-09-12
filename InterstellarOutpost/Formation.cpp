@@ -41,8 +41,8 @@ FORMATION* psFormationList;
 
 SDWORD formationObjRadius(BASE_OBJECT* psObj);
 
-// Initialise the formation system
-BOOL formationInitialise(void)
+// Initialize the formation system
+BOOL formationInitialize(void)
 {
   if (!HEAP_CREATE(&psFHeap, sizeof(FORMATION), F_HEAPINIT, F_HEAPEXT))
     return FALSE;

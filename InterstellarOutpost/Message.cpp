@@ -354,7 +354,7 @@ void releaseAllProxDisp(void)
   currentNumProxDisplays = 0;
 }
 
-/* Initialise the message heaps */
+/* Initialize the message heaps */
 BOOL initMessage(void)
 {
 #ifdef VIDEO_TEST

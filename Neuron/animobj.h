@@ -1,13 +1,4 @@
-/*
- * Animobj.h
- *
- * Animation object types and function headers
- *
- * Gareth Jones 14/11/97
- */
-
-#ifndef _ANIMOBJ_H_
-#define _ANIMOBJ_H_
+#pragma once
 
 #include "anim.h"
 
@@ -69,5 +60,3 @@ ANIM_OBJECT* animObj_GetFirst(void);
 ANIM_OBJECT* animObj_GetNext(void);
 ANIM_OBJECT* animObj_Find(void* pParentObj, int iAnimID);
 UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale);
-
-#endif	/* _ANIMOBJ_H_ */

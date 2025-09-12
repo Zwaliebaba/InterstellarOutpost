@@ -78,14 +78,14 @@ void scriptSetTypeTab(TYPE_SYMBOL *psTypeTab)
 
 #endif
 
-// Initialise the script library
-BOOL scriptInitialise(EVENT_INIT* psInit)
+// Initialize the script library
+BOOL scriptInitialize(EVENT_INIT* psInit)
 {
-  if (!stackInitialise())
+  if (!stackInitialize())
     return FALSE;
-  if (!interpInitialise())
+  if (!interpInitialize())
     return FALSE;
-  if (!eventInitialise(psInit))
+  if (!eventInitialize(psInit))
     return FALSE;
 
   return TRUE;

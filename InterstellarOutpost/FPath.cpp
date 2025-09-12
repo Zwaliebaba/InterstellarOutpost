@@ -51,7 +51,7 @@ SDWORD astarMaxRoute = FPATH_MAX_ROUTE_INIT;
 BOOL fpathFindRoute(DROID* psDroid, SDWORD sX, SDWORD sY, SDWORD tX, SDWORD tY);
 
 // initialise the findpath module
-BOOL fpathInitialise(void)
+BOOL fpathInitialize(void)
 {
   fpathBlockingTile = fpathGroundBlockingTile;
   psPartialRouteObj = nullptr;

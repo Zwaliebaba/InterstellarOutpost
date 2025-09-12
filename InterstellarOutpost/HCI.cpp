@@ -574,7 +574,7 @@ static void intObjStatRMBPressed(UDWORD id);
 // proximity display stuff
 static void processProximityButtons(UDWORD id);
 
-static void intInitialiseReticule(void);
+static void intInitializeReticule(void);
 static DROID *intCheckForDroid(UDWORD droidType);
 static STRUCTURE *intCheckForStructure(UDWORD structType);
 
@@ -586,12 +586,12 @@ SDWORD intNumSelectedDroids(UDWORD droidType);
 extern UWORD AsciiLookup[256];
 
 /***************************GAME CODE ****************************/
-/* Initialise the in game interface */
-BOOL intInitialise(void)
+/* Initialize the in game interface */
+BOOL intInitialize(void)
 {
   UDWORD comp, inc;
 
-  intInitialiseReticule();
+  intInitializeReticule();
 
   widgSetTipColour(psWScreen, 0, 164, 0);
 
@@ -682,9 +682,9 @@ BOOL intInitialise(void)
     return FALSE;
   }
 
-  /* Initialise the edit module */
+  /* Initialize the edit module */
 #ifdef DISP2D
-  if (!ed2dInitialise())
+  if (!ed2dInitialize())
   {
     return FALSE;
   }
@@ -692,7 +692,7 @@ BOOL intInitialise(void)
 
   LOADBARCALLBACK(); //	loadingScreenCallback();
 
-  intInitialiseGraphics();
+  intInitializeGraphics();
 
   LOADBARCALLBACK(); //	loadingScreenCallback();
 
@@ -700,7 +700,7 @@ BOOL intInitialise(void)
 
   if (!widgCreateScreen(&psWScreen))
   {
-    DBERROR(("intInitialise: Couldn't create widget screen (Out of memory ?)"));
+    DBERROR(("intInitialize: Couldn't create widget screen (Out of memory ?)"));
     return FALSE;
   }
 
@@ -710,18 +710,18 @@ BOOL intInitialise(void)
   {
     if (!intAddReticule())
     {
-      DBERROR(("intInitialise: Couldn't create reticule widgets (Out of memory ?)"));
+      DBERROR(("intInitialize: Couldn't create reticule widgets (Out of memory ?)"));
       return FALSE;
     }
 
     if (!intAddPower())
     {
-      DBERROR(("intInitialise: Couldn't create power Bar widget(Out of memory ?)"));
+      DBERROR(("intInitialize: Couldn't create power Bar widget(Out of memory ?)"));
       return FALSE;
     }
   }
 
-  /* Initialise the screen to be run */
+  /* Initialize the screen to be run */
   widgStartScreen(psWScreen);
 
   /* Note the current screen state */
@@ -740,10 +740,10 @@ BOOL intInitialise(void)
 
   LOADBARCALLBACK(); //	loadingScreenCallback();
 
-  /*Initialise the video playback buffer*/
+  /*Initialize the video playback buffer*/
   if (!seq_SetupVideoBuffers())
   {
-    DBERROR(("intInitialise: Unable to initialise video playback buffer"));
+    DBERROR(("intInitialize: Unable to initialise video playback buffer"));
     return FALSE;
   }
 
@@ -7143,7 +7143,7 @@ void intShowReticuleButton(UDWORD id, BOOL Show)
     }
 }
 
-static void intInitialiseReticule(void)
+static void intInitializeReticule(void)
 {
   int i;
 

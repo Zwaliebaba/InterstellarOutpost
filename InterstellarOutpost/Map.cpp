@@ -167,10 +167,10 @@ static int adj_pixinc[4];
 static int diag_pixinc[4];
 static int orth_pixinc[4];
 
-/* Initialise the sqrt(1/(1+x*x)) lookup table */
+/* Initialize the sqrt(1/(1+x*x)) lookup table */
 //static void mapRootTblInit(void);
 
-/* Initialise the pixel offset tabels for aaLine */
+/* Initialize the pixel offset tabels for aaLine */
 //static void mapPixTblInit(void);
 
 /* Look up table that returns the terrain type of a given tile texture */
@@ -265,7 +265,7 @@ BOOL mapNew(UDWORD width, UDWORD height)
 
   intSetMapPos(mapWidth * TILE_UNITS / 2, mapHeight * TILE_UNITS / 2);
 
-  /* Initialise the map terrain type */
+  /* Initialize the map terrain type */
   psTile = psMapTiles;
 
 #ifdef _WIN32
@@ -502,7 +502,7 @@ BOOL mapLoadV3(UBYTE* pFileData, UDWORD fileSize)
   return TRUE;
 }
 
-/* Initialise the map structure */
+/* Initialize the map structure */
 BOOL mapLoad(UBYTE* pFileData, UDWORD fileSize)
 {
   //	UDWORD				i;
@@ -787,10 +787,10 @@ void mapCalcLine(UDWORD startX, UDWORD startY, UDWORD endX, UDWORD endY, UDWORD*
   UNUSEDPARAMETER(pNumPoints);
 }
 
-/* Initialise the sqrt(1/(1+x*x)) lookup table */
+/* Initialize the sqrt(1/(1+x*x)) lookup table */
 void mapRootTblInit(void) {}
 
-/* Initialise the pixel offset tabels for aaLine */
+/* Initialize the pixel offset tabels for aaLine */
 void mapPixTblInit(void) {}
 
 /* Fill in the aa line */

@@ -31,9 +31,9 @@ static UWORD TargetingType;
 
 extern UDWORD currentGameFrame;
 
-// Initialise the targeting system.
+// Initialize the targeting system.
 //
-void targetInitialise(void)
+void targetInitialize(void)
 {
   TargetCurrent = 0;
   TargetCurrentID = UDWORD_MAX;

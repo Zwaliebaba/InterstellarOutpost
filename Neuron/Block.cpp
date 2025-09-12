@@ -33,9 +33,9 @@ SDWORD callLine;
 static BLOCK_HEAP* psBlockList = nullptr;
 
 // initialise the block system
-BOOL blkInitialise(void)
+BOOL blkInitialize(void)
 {
-  ASSERT_TEXT(psBlockList==NULL, "blkInitialise: Blocks already initialised");	
+  ASSERT_TEXT(psBlockList==NULL, "blkInitialize: Blocks already initialised");	
 
   LIST_INIT(psBlockList);
 

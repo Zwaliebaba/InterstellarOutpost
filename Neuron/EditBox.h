@@ -14,11 +14,8 @@ extern OBJ_HEAP* psEdbHeap;
 #define WEDBS_HILITE	0x0010		//
 #define WEDBS_DISABLE   0x0020		// disable button from selection
 
-using W_EDITBOX = struct _w_editbox
+struct W_EDITBOX : public WIDGET
 {
-  /* The common widget data */
-  WIDGET_BASE;
-
   UDWORD state;						// The current edit box state
   STRING aText[WIDG_MAXSTR];			// The text in the edit box
   //	PROP_FONT	*psFont;					// The font for the edit box
@@ -40,8 +37,8 @@ extern BOOL editBoxCreate(W_EDITBOX** ppsWidget, W_EDBINIT* psInit);
 /* Free the memory used by an edit box */
 extern void editBoxFree(W_EDITBOX* psWidget);
 
-/* Initialise an edit box widget */
-extern void editBoxInitialise(W_EDITBOX* psWidget);
+/* Initialize an edit box widget */
+extern void editBoxInitialize(W_EDITBOX* psWidget);
 
 /* Set the current string for the edit box */
 extern void editBoxSetString(W_EDITBOX* psWidget, const STRING* pText);

@@ -133,8 +133,8 @@ extern VAR_SYMBOL asObjTable[];
 // The table of constant values
 extern CONST_SYMBOL asConstantTable[];
 
-// Initialise the script system
-extern BOOL scrTabInitialise(void);
+// Initialize the script system
+extern BOOL scrTabInitialize(void);
 
 // Shut down the script system
 extern void scrShutDown(void);

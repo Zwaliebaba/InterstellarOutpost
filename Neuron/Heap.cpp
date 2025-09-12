@@ -52,7 +52,7 @@ static void heapCreateFreeList(OBJ_HEAP* psHeap)
 
   // Set up the main memory block
 #if DEBUG_HEAP
-  // Initialise the memory to a fixed value to check for memory overwrites
+  // Initialize the memory to a fixed value to check for memory overwrites
   memset(psHeap->pMemory, FREE_BYTE, size * init);
 #endif
   psHeap->psFree = (FREE_OBJECT*)(psHeap->pMemory);
@@ -69,7 +69,7 @@ static void heapCreateFreeList(OBJ_HEAP* psHeap)
   for (HEAP_EXTENSION* psExt = psHeap->psExt; psExt; psExt = psExt->psNext)
   {
 #if DEBUG_HEAP
-    // Initialise the memory to check for overwrites
+    // Initialize the memory to check for overwrites
     memset(psExt->pMemory, FREE_BYTE, extSize);
 #endif
 
@@ -139,7 +139,7 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
     return FALSE;
   }
 
-  /* Initialise the object */
+  /* Initialize the object */
   (*ppsHeap)->objSize = size;
   (*ppsHeap)->initAlloc = init;
   (*ppsHeap)->extAlloc = ext;
@@ -220,7 +220,7 @@ BOOL heapAlloc(OBJ_HEAP* psHeap, void** ppObject)
     memSetBlockHeap(psCurrBlk);
 
 #if DEBUG_HEAP
-    /* Initialise the memory to check for overwrites */
+    /* Initialize the memory to check for overwrites */
     memset(psNew->pMemory, FREE_BYTE, psHeap->objSize * psHeap->extAlloc);
 #endif
 
@@ -338,7 +338,7 @@ BOOL heapFree(OBJ_HEAP* psHeap, void* pObject)
 /* Reset the heap, i.e. free all the objects in the heap */
 void heapReset(OBJ_HEAP* psHeap)
 {
-  /* Initialise the object */
+  /* Initialize the object */
 #if DEBUG_HEAP
   psHeap->currUsage = 0;
   psHeap->psInUse = nullptr;

@@ -13,7 +13,7 @@ iError _iVERROR;
 void iV_Reset(int bPalReset)
 {
   _TEX_INDEX = 0;
-  iV_ClearFonts();		// Initialise the IVIS font module.
+  iV_ClearFonts();		// Initialize the IVIS font module.
 }
 
 void iV_ShutDown(void)

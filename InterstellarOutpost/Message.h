@@ -23,7 +23,7 @@ extern struct iIMDShape* pProximityMsgIMD;
 /* The list of proximity displays allocated */
 extern PROXIMITY_DISPLAY* apsProxDisp[MAX_PLAYERS];
 
-/* Initialise the message heaps */
+/* Initialize the message heaps */
 extern BOOL initMessage(void);
 /* Release the message heaps */
 extern BOOL messageShutdown(void);

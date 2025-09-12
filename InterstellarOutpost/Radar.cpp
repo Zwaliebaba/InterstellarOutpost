@@ -383,8 +383,8 @@ static void CalcRadarScroll(UWORD boxSizeH, UWORD boxSizeV)
   else if (BorderY < 0)
     BorderY = 0;
 
-  SDWORD viewX = ((player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX);
-  SDWORD viewY = ((player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY);
+  SDWORD viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX);
+  SDWORD viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY);
 
   if (viewX < BorderX)
     RadarScrollX += viewX - BorderX;
@@ -932,8 +932,8 @@ void RotateVector2D(iVector* Vector, iVector* TVector, iVector* Pos, int Angle, 
 //
 void GetRadarPlayerPos(UDWORD* XPos, UDWORD* YPos)
 {
-  *XPos = player.p.x + (visibleXTiles / 2) * TILE_UNITS;
-  *YPos = player.p.z + (visibleYTiles / 2) * TILE_UNITS;
+  *XPos = g_player.p.x + (visibleXTiles / 2) * TILE_UNITS;
+  *YPos = g_player.p.z + (visibleYTiles / 2) * TILE_UNITS;
 }
 
 SDWORD getDistanceAdjust(void)
@@ -948,7 +948,7 @@ SDWORD getDistanceAdjust(void)
 
 SDWORD getLengthAdjust(void)
 {
-  SDWORD pitch = 360 - (player.r.x / DEG_1);
+  SDWORD pitch = 360 - (g_player.r.x / DEG_1);
 
   // Max at 
   UDWORD lookingDown = (0 - MIN_PLAYER_X_ANGLE);
@@ -991,7 +991,7 @@ void drawViewingWindow(UDWORD x, UDWORD y, UDWORD boxSizeH, UDWORD boxSizeV)
   centre.x = RADTLX + x + (visibleXTiles * boxSizeH) / 2;
   centre.y = RADTLY + y + (visibleYTiles * boxSizeV) / 2;
 
-  RotateVector2D(v, tv, &centre, player.r.y, 4);
+  RotateVector2D(v, tv, &centre, g_player.r.y, 4);
   //	iV_Line(tv[0].x,tv[0].y,tv[1].x,tv[1].y,colWhite);
   //	iV_Line(tv[1].x,tv[1].y,tv[3].x,tv[3].y,colWhite);
   //	iV_Line(tv[3].x,tv[3].y,tv[2].x,tv[2].y,colWhite);
@@ -1026,8 +1026,8 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
 	iV_SetOTIndex_PSX(OT2D_FARFORE);
 #endif
 
-  viewX = ((player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX) * boxSizeH;
-  viewY = ((player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY) * boxSizeV;
+  viewX = ((g_player.p.x / TILE_UNITS) - RadarScrollX - RadarMapOriginX) * boxSizeH;
+  viewY = ((g_player.p.z / TILE_UNITS) - RadarScrollY - RadarMapOriginY) * boxSizeV;
   viewX += RadarOffsetX;
   viewY += RadarOffsetY;
 
@@ -1091,7 +1091,7 @@ static void DrawRadarExtras(UWORD boxSizeH, UWORD boxSizeV)
 		v[2].x = -boxSizeH*RADAR_TRIANGLE_WIDTH/2;
 		v[2].y = boxSizeV*RADAR_TRIANGLE_HEIGHT/2;
 
-		RotateVector2D(v,tv,&ov,player.r.y,3);
+		RotateVector2D(v,tv,&ov,g_player.r.y,3);
 
    		iV_Line(tv[0].x,tv[0].y,tv[1].x,tv[1].y,colWhite);
 		iV_Line(tv[1].x,tv[1].y,tv[2].x,tv[2].y,colWhite);

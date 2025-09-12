@@ -45,7 +45,7 @@ BOOL surfCreate(LPDIRECTDRAWSURFACE4* ppsSurface,	// The created surface
   HRESULT ddrval = psDD->CreateSurface(&ddsd, ppsSurface, nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Create surface failed:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Create surface failed"));
     return FALSE;
   }
 
@@ -117,7 +117,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   HRESULT ddrval = (*ppsSurface)->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {
-    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
+    Fatal("Couldn't get surface description");
     return FALSE;
   }
 
@@ -147,7 +147,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   ddrval = psDD->CreateSurface(&ddsd, ppsSurface, nullptr);
   if (ddrval != DD_OK)
   {
-    Fatal("Create surface failed:\n%s", DDErrorToString(ddrval));
+    Fatal("Create surface failed");
     return FALSE;
   }
 
@@ -157,7 +157,7 @@ BOOL surfRecreate(LPDIRECTDRAWSURFACE4* ppsSurface)
   ddrval = (*ppsSurface)->GetSurfaceDesc(&ddsd);
   if (ddrval != DD_OK)
   {
-    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
+    Fatal("Couldn't get surface description");
     return FALSE;
   }
   DBP1(("New bpp for surface : %d\n", ddsd.ddpfPixelFormat.dwRGBBitCount));
@@ -198,7 +198,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psDest->GetSurfaceDesc(&ddsdDest);
   if (ddrval != DD_OK)
   {
-    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
+    Fatal("Couldn't get surface description");
     return FALSE;
   }
   sDestRect.left = 0;
@@ -212,7 +212,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psSrc->GetSurfaceDesc(&ddsdSrc);
   if (ddrval != DD_OK)
   {
-    Fatal("Couldn't get surface description:\n%s", DDErrorToString(ddrval));
+    Fatal("Couldn't get surface description");
     return FALSE;
   }
   sSrcRect.left = 0;
@@ -235,7 +235,7 @@ BOOL surfLoadFromSurface(LPDIRECTDRAWSURFACE4 psDest,		// The surface to load to
   ddrval = psDest->Blt(&sDestRect, psSrc, &sSrcRect, DDBLT_WAIT, nullptr);
   if (ddrval != DD_OK)
   {
-    Fatal("Couldn't do the blit:\n%s", DDErrorToString(ddrval));
+    Fatal("Couldn't do the blit");
     return FALSE;
   }
 
@@ -316,7 +316,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   ddrval = psSurf->GetPixelFormat(&sPixelFormat);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Couldn't get pixel format for surface load:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Couldn't get pixel format for surface load"));
     return FALSE;
   }
 
@@ -374,14 +374,14 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
     ddrval = psDD->CreatePalette(palFlags, psPalette, &psPal, nullptr);
     if (ddrval != DD_OK)
     {
-      DBERROR(("CreatePalette failed for image surface:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("CreatePalette failed for image surface"));
       goto exit_with_error;
     }
     /* Set the palette on the texture surface */
     ddrval = psSurf->SetPalette(psPal);
     if (ddrval != DD_OK)
     {
-      DBERROR(("SetPalette failed for image surface:\n%s", DDErrorToString(ddrval)));
+      DBERROR(("SetPalette failed for image surface"));
       goto exit_with_error;
     }
   }
@@ -394,7 +394,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   //	ddsd.lPitch = surfWidth;
   if (ddrval != DD_OK)
   {
-    DBERROR(("Lock failed for surface image load:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Lock failed for surface image load"));
     goto exit_with_error;
   }
 
@@ -546,7 +546,7 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   ddrval = psSurf->Unlock(nullptr);
   if (ddrval != DD_OK)
   {
-    DBERROR(("Unlock failed for texture page load:\n%s", DDErrorToString(ddrval)));
+    DBERROR(("Unlock failed for texture page load"));
     goto exit_with_error;
   }
 

@@ -7,8 +7,8 @@
 #define _stack_h
 #include "Interp.h"
 
-/* Initialise the stack */
-extern BOOL stackInitialise(void);
+/* Initialize the stack */
+extern BOOL stackInitialize(void);
 
 /* Shutdown the stack */
 extern void stackShutDown(void);

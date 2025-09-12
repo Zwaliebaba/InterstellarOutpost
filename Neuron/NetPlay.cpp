@@ -353,7 +353,7 @@ BOOL NETselectProtocol(LPVOID lpConnection)
       return TRUE;
     }
 
-    DBPRINTF(("NETPLAY: Protocol Already Initialised trying restart\n"));
+    DBPRINTF(("NETPLAY: Protocol Already Initialized trying restart\n"));
 
     NETshutdown();													// try restart
     NETinit(GAME_GUID,FALSE);

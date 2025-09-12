@@ -58,8 +58,8 @@ void keyScanToString(KEY_CODE code, STRING* ascii, UDWORD maxStringSize)
   GetKeyNameTextA(static_cast<UDWORD>(static_cast<UWORD>(code) << 16), ascii, maxStringSize);
 }
 
-/* Initialise the input module */
-void inputInitialise(void)
+/* Initialize the input module */
+void inputInitialize(void)
 {
   UDWORD i;
 

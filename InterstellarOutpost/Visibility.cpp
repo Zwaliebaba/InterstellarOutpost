@@ -83,7 +83,7 @@ static SDWORD numWalls;				// Whether the LOS has hit a wall
 static SDWORD wallX, wallY;			// the position of a wall if it is on the LOS
 
 // initialise the visibility stuff
-BOOL visInitialise(void)
+BOOL visInitialize(void)
 {
   visLevelIncAcc = MAKEFRACT(0);
   visLevelDecAcc = MAKEFRACT(0);

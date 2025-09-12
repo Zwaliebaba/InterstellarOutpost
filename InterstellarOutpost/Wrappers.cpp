@@ -56,7 +56,7 @@ void initStars(void)
 }
 
 // //////////////////////////////////////////////////////////////////
-// Initialise frontend globals and statics.
+// Initialize frontend globals and statics.
 //
 BOOL frontendInitVars(void)
 {

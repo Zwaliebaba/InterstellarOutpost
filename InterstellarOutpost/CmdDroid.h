@@ -9,7 +9,7 @@
 // The command droids for each player
 //extern COMMAND_DROID	asCommandDroids[MAX_PLAYERS][MAX_CMDDROIDS];
 
-// Initialise the command droids
+// Initialize the command droids
 extern BOOL cmdDroidInit(void);
 
 // ShutDown the command droids

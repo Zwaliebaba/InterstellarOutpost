@@ -34,7 +34,7 @@ BOOL labelCreate(W_LABEL** ppsWidget, W_LABINIT* psInit)
   else
     (*ppsWidget)->pTip = nullptr;
 
-  /* Initialise the structure */
+  /* Initialize the structure */
   (*ppsWidget)->type = WIDG_LABEL;
   (*ppsWidget)->id = psInit->id;
   (*ppsWidget)->formID = psInit->formID;

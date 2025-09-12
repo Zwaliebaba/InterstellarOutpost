@@ -19,8 +19,8 @@
 #include "Move.h"
 #include "Stats.h"
 
-/* Initialise the object system */
-extern BOOL objInitialise(void);
+/* Initialize the object system */
+extern BOOL objInitialize(void);
 
 /* Shutdown the object system */
 extern BOOL objShutdown(void);

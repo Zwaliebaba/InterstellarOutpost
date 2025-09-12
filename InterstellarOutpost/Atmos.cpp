@@ -100,8 +100,8 @@ void atmosUpdateSystem(void)
     /* Temporary stuff - just adds a few particles! */
     for (i = 0; i < numberToAdd; i++)
     {
-      pos.x = player.p.x + ((visibleXTiles / 2) * TILE_UNITS);
-      pos.z = player.p.z + ((visibleYTiles / 2) * TILE_UNITS);
+      pos.x = g_player.p.x + ((visibleXTiles / 2) * TILE_UNITS);
+      pos.z = g_player.p.z + ((visibleYTiles / 2) * TILE_UNITS);
       pos.x += (((visibleXTiles / 2) - rand() % visibleXTiles) * TILE_UNITS);
       pos.z += (((visibleXTiles / 2) - rand() % visibleXTiles) * TILE_UNITS);
       pos.y = 1000;
@@ -294,22 +294,22 @@ void renderParticle(ATPART* psPart)
   y = MAKEINT(psPart->position.y);
   z = MAKEINT(psPart->position.z);
   /* Transform it */
-  dv.x = (static_cast<UDWORD>(x) - player.p.x) - terrainMidX * TILE_UNITS;
+  dv.x = (static_cast<UDWORD>(x) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(y);
-  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(z) - player.p.z);
+  dv.z = terrainMidY * TILE_UNITS - (static_cast<UDWORD>(z) - g_player.p.z);
   iV_MatrixBegin();							/* Push the indentity matrix */
   iV_TRANSLATE(dv.x, dv.y, dv.z);
-  rx = player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
-  rz = player.p.z & (TILE_UNITS - 1);
+  rx = g_player.p.x & (TILE_UNITS - 1);			/* Get the x,z translation components */
+  rz = g_player.p.z & (TILE_UNITS - 1);
   iV_TRANSLATE(rx, 0, -rz);						/* Translate */
   /* Make it face camera */
-  iV_MatrixRotateY(-player.r.y);
-  iV_MatrixRotateX(-player.r.x);
+  iV_MatrixRotateY(-g_player.r.y);
+  iV_MatrixRotateX(-g_player.r.x);
   /* Scale it... */
   scaleMatrix(psPart->size);
   /* Draw it... */
-  centreX = (player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
-  centreZ = (player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
+  centreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
+  centreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
   brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, centreX - x, centreZ - z, &specular);
   pie_Draw3DShape(psPart->imd, 0, 0, brightness, 0, pie_NO_BILINEAR, 0);
   iV_MatrixEnd();
@@ -321,19 +321,19 @@ void renderParticle(ATPART* psPart)
 void testParticleWrap(ATPART* psPart)
 {
   /* Gone off left side */
-  if (psPart->position.x<player.p.x)
+  if (psPart->position.x<g_player.p.x)
                          psPart->position.x += (visibleXTiles * TILE_UNITS);
 
       /* Gone off right side */
-    else if (psPart->position.x > (player.p.x + (visibleXTiles * TILE_UNITS)))
+    else if (psPart->position.x > (g_player.p.x + (visibleXTiles * TILE_UNITS)))
       psPart->position.x -= (visibleXTiles * TILE_UNITS);
 
   /* Gone off top */
-  if (psPart->position.z<player.p.z)
+  if (psPart->position.z<g_player.p.z)
                          psPart->position.z += (visibleYTiles * TILE_UNITS);
 
       /* Gone off bottom */
-    else if (psPart->position.z > (player.p.z + (visibleYTiles * TILE_UNITS)))
+    else if (psPart->position.z > (g_player.p.z + (visibleYTiles * TILE_UNITS)))
       psPart->position.z -= (visibleYTiles * TILE_UNITS);
 }
 

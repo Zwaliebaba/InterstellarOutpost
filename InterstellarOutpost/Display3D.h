@@ -57,7 +57,7 @@ extern BOOL clipXY(SDWORD x, SDWORD y);
 
 extern int init3DView(void);
 extern void initViewPosition(void);
-extern iView player, camera;
+extern iView g_player, camera;
 extern iVector imdRot;
 extern UDWORD distance;
 extern UDWORD terrainOutline;
@@ -66,7 +66,7 @@ extern SDWORD mouseTileY;
 extern UDWORD xOffset, yOffset;
 extern BOOL selectAttempt;
 extern BOOL draggingTile;
-extern struct iIMDShape* g_imd;
+extern iIMDShape* g_imd;
 extern UDWORD cursor3D;
 extern BOOL droidSelected;
 extern UDWORD terrainMidX, terrainMidY;

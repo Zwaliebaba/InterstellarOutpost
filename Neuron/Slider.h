@@ -2,7 +2,6 @@
 
 #include "WidgBase.h"
 #include "Widget.h"
-#include "WidgInt.h"
 
 /* The widget heaps */
 extern OBJ_HEAP* psSldHeap;
@@ -11,11 +10,8 @@ extern OBJ_HEAP* psSldHeap;
 #define SLD_DRAG		0x0001		// Slider is being dragged
 #define SLD_HILITE		0x0002		// Slider is hilited
 
-using W_SLIDER = struct _w_slider
+struct W_SLIDER : public WIDGET
 {
-  /* The common widget data */
-  WIDGET_BASE;
-
   UWORD orientation;		// The orientation of the slider
   UWORD numStops;			// Number of stop positions on the slider
   UWORD barSize;			// Thickness of slider bar
@@ -30,8 +26,8 @@ extern BOOL sliderCreate(W_SLIDER** ppsWidget, W_SLDINIT* psInit);
 /* Free the memory used by a slider */
 extern void sliderFree(W_SLIDER* psWidget);
 
-/* Initialise a slider widget before running it */
-extern void sliderInitialise(W_SLIDER* psWidget);
+/* Initialize a slider widget before running it */
+extern void sliderInitialize(W_SLIDER* psWidget);
 
 /* Run a slider widget */
 extern void sliderRun(W_SLIDER* psWidget, W_CONTEXT* psContext);

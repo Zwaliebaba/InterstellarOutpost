@@ -339,7 +339,7 @@ extern BOOL structIsDamaged(STRUCTURE* psStruct);
 // give a structure from one player to another - used in Electronic Warfare
 extern STRUCTURE* giftSingleStructure(STRUCTURE* psStructure, UBYTE attackPlayer, BOOL bFromScript);
 
-/*Initialise the production list and set up the production player*/
+/*Initialize the production list and set up the production player*/
 extern void changeProductionPlayer(UBYTE player);
 
 // La!
