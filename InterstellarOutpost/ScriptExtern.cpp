@@ -81,8 +81,8 @@ BOOL scrGenExternGet(UDWORD index)
       break;
     case EXTID_CURSOR:
       type = VAL_INT;
-      val = iV_GetMouseFrame();	// from  rendfunc.c 
-    //		DBPRINTF(("CURSOR = %d val\n",val));
+      val = 0;              // not being used anymore
+      __debugbreak();       // break, need to remove
       break;
     case EXTID_INTMODE:
       type = VAL_INT;

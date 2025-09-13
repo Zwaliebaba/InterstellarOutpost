@@ -234,9 +234,6 @@
     <ClCompile Include="Rendfunc.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
-    <ClCompile Include="Rendmode.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
     <ClCompile Include="Tex.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
@@ -244,12 +241,6 @@
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="TextDraw.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="V4101.cpp">
-      <Filter>ivis02</Filter>
-    </ClCompile>
-    <ClCompile Include="Vsr.cpp">
       <Filter>ivis02</Filter>
     </ClCompile>
     <ClCompile Include="CodePrint.cpp">
@@ -308,6 +299,9 @@
     </ClCompile>
     <ClCompile Include="PersistentState.cpp">
       <Filter>Core</Filter>
+    </ClCompile>
+    <ClCompile Include="Rendmode.cpp">
+      <Filter>ivis02</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -461,13 +455,7 @@
     <ClInclude Include="Netsupp.h">
       <Filter>netplay</Filter>
     </ClInclude>
-    <ClInclude Include="Amd3d.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="BitImage.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="Bspfunc.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="Bspimd.h">
@@ -539,9 +527,6 @@
     <ClInclude Include="Rendfunc.h">
       <Filter>ivis02</Filter>
     </ClInclude>
-    <ClInclude Include="Rendmode.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="Tex.h">
       <Filter>ivis02</Filter>
     </ClInclude>
@@ -551,13 +536,7 @@
     <ClInclude Include="TextDraw.h">
       <Filter>ivis02</Filter>
     </ClInclude>
-    <ClInclude Include="v4101.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
     <ClInclude Include="Vid.h">
-      <Filter>ivis02</Filter>
-    </ClInclude>
-    <ClInclude Include="Vsr.h">
       <Filter>ivis02</Filter>
     </ClInclude>
     <ClInclude Include="CodePrint.h">
@@ -650,6 +629,9 @@
     </ClInclude>
     <ClInclude Include="PixProfiler.h">
       <Filter>Graphics</Filter>
+    </ClInclude>
+    <ClInclude Include="rendmode.h">
+      <Filter>ivis02</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

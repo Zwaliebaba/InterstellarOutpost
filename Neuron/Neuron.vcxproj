@@ -104,13 +104,10 @@
     <ClCompile Include="Track.cpp" />
     <ClCompile Include="Treap.cpp" />
     <ClCompile Include="Trig.cpp" />
-    <ClCompile Include="V4101.cpp" />
-    <ClCompile Include="Vsr.cpp" />
     <ClCompile Include="W95trace.cpp" />
     <ClCompile Include="Widget.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="Amd3d.h" />
     <ClInclude Include="Ani.h" />
     <ClInclude Include="Anim.h" />
     <ClInclude Include="Animobj.h" />
@@ -119,7 +116,6 @@
     <ClInclude Include="Bar.h" />
     <ClInclude Include="BitImage.h" />
     <ClInclude Include="Block.h" />
-    <ClInclude Include="Bspfunc.h" />
     <ClInclude Include="Bspimd.h" />
     <ClInclude Include="Bug.h" />
     <ClInclude Include="Button.h" />
@@ -194,7 +190,7 @@
     <ClInclude Include="Ptrlist.h" />
     <ClInclude Include="QMIXER.H" />
     <ClInclude Include="Rendfunc.h" />
-    <ClInclude Include="Rendmode.h" />
+    <ClInclude Include="rendmode.h" />
     <ClInclude Include="ResLY.h" />
     <ClInclude Include="Resource_y.h" />
     <ClInclude Include="Screen.h" />
@@ -219,9 +215,7 @@
     <ClInclude Include="TreapInt.h" />
     <ClInclude Include="Trig.h" />
     <ClInclude Include="Types.h" />
-    <ClInclude Include="v4101.h" />
     <ClInclude Include="Vid.h" />
-    <ClInclude Include="Vsr.h" />
     <ClInclude Include="w95trace.h" />
     <ClInclude Include="WidgBase.h" />
     <ClInclude Include="Widget.h" />

@@ -196,25 +196,12 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Masked = TRUE;
           }
 
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
-                               (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-          else
-#endif
             iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset);
         }
         else
         {
-#ifdef PSX
-					iV_BoxFill( x+Rect->TLXOffset,
-								y+Rect->TLYOffset,
-								x+Width-INCEND+Rect->BRXOffset,
-								y+Height-INCEND+Rect->BRYOffset,Rect->ColourIndex);
-#else
           pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
                            Rect->ColourIndex);
-#endif
         }
         break;
 

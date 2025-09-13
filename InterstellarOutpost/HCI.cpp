@@ -3185,55 +3185,21 @@ void BoxBlueWash(UWORD x, UWORD y, UWORD w, UWORD h, BOOL Animate)
 /* Display the widgets for the in game interface */
 void intDisplayWidgets(void)
 {
-  // STRUCTURE	*psStructure;
   BOOL bPlayerHasHQ;
-  //	int	i;
 
-  /* Including the edit mode here is pretty nasty - but it will get
-   * ripped out for the final version.
-   */
-#ifdef _WIN32
-  if (intMode == INT_EDIT)
-  {
-#ifdef DISP2D
-    ed2dDisplay();
-#endif
-  }
-#endif
-
-#ifdef _WIN32
   // God only knows...
   if (ReticuleUp AND !bInTutorial)
     intCheckReticuleButtons();
-#else
-  // ...but I know this is what we need on the Playstation
-  intCheckReticuleButtons();
-#endif
 
   /*draw the background for the design screen and the Intelligence screen*/
   if (intMode == INT_DESIGN OR intMode == INT_INTELMAP)
   {
-#ifdef _WIN32 // When will they ever learn!!!!
     if (!bMultiPlayer)
-#endif
     {
       DrawBegin();
 
-#ifdef _WIN32
-      //		software and glide
-      //		turn off the backdrop
-      if (pie_GetRenderEngine() != ENGINE_D3D)
-        screen_StopBackDrop();
-      else
         screen_RestartBackDrop();
-      // Download buffer in system memory to the display back buffer.
-      iV_DownloadDisplayBuffer((const char *)DisplayBuffer);
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        // On 3fdx, overlay a black transparency to make it darker.
-        iV_UniTransBoxFill(0, 0, DISP_WIDTH(), DISP_HEIGHT, (1 << 16) | (1 << 8) | 1, 64);
-#else
-      ClearBlueWash(TRUE);
-#endif
+
       bPlayerHasHQ = radarCheckForHQ(selectedPlayer);
 
       if (bPlayerHasHQ)

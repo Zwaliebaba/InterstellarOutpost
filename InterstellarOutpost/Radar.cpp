@@ -167,40 +167,12 @@ BOOL InitRadar(void)
   colGrey = COL_DARKGREY;
   colWhite = COL_WHITE;
 
-#ifdef PSX
-	{
-		int i;
-		for(i=0; i<4; i++) {
-			clanColours[i][0] = (UDWORD)iV_PaletteNearestColour(48,236,104);
-			clanColours[i][1] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-			clanColours[i][2] = (UDWORD)iV_PaletteNearestColour(223,62,98);
-			clanColours[i][3] = (UDWORD)iV_PaletteNearestColour(47,62,238);
-		}
-	}
-#else
-  //	clanColours[0] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[1] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[2] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[3] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[4] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[5] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[6] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-  //	clanColours[7] = (UDWORD)iV_PaletteNearestColour(255,255,0);
-#endif
-
-#ifdef _WIN32
-  pie_InitRadar();
-#endif
   return TRUE;
 }
 
 BOOL ShutdownRadar(void)
 {
-#ifdef _WIN32
-  pie_ShutdownRadar();
-#endif
   FREE(radarBuffer);
-
   return TRUE;
 }
 

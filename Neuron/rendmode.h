@@ -3,7 +3,6 @@
 #include "ivisdef.h"
 #include "pieBlitFunc.h"
 
-
 //patch
 
 #define iV_RenderBegin			pie_LocalRenderBegin
@@ -30,7 +29,7 @@
 #define pie_DrawMouse			iV_DrawMousePointer
 #define pie_LocalRenderBegin	_bank_off_psx
 #define pie_LocalRenderEnd		_bank_on_psx
-#define	pie_Line				_line_psx	
+#define	pie_Line				_line_psx
 #define	pie_Box					_box_psx
 #define	pie_BoxFillIndex		_boxf_psx
 #define	pie_TransBoxFill		TransBoxFill_psx
@@ -49,7 +48,6 @@
 
 #endif
 
-
 #define iV_MODE_4101		0x4101			// DDX 640x480x256
 #define REND_D3D_RGB		0x133			// Direct3D 640x480x16bit RGB renderer (mmx)
 #define REND_D3D_HAL		0x143			// Direct3D 640x480x16bit hardware
@@ -59,7 +57,6 @@
 #define iV_MODE_SURFACE		0x10000			// off-screen surface
 #define REND_PSX			0x20000			// PlayStation - added by tjc
 #define REND_UNDEFINED		-1				// undefined mode
-
 
 // polygon flags	b0..b7: col, b24..b31: anim index
 
@@ -75,15 +72,9 @@
 #define PIE_NOHALFPSXTEX	0x00020000
 #define PIE_ALPHA			0x00040000
 
-
-
 #define REND_SURFACE_UNDEFINED	0
 #define REND_SURFACE_SCREEN		1
 #define REND_SURFACE_USR		2
-
-#ifdef PSX
-#define pie_GetVideoBufferWidth()	(640)
-#endif
 
 #define REND_MAX_X			pie_GetVideoBufferWidth()
 #define iV_SCREEN_Y_MAX		pie_GetVideoBufferHeight()
@@ -91,8 +82,6 @@
 #define iV_SCREEN_WIDTH		(rendSurface.width)
 #define iV_SCREEN_HEIGHT	(rendSurface.height)
 #define iV_SCREEN_BUFFER	(rendSurface.buffer)
-
-
 
 extern iSurface rendSurface;
 extern iSurface* psRendSurface;
@@ -108,76 +97,23 @@ extern void iV_RenderAssign(int mode, iSurface* s);
 extern void iV_SurfaceDestroy(iSurface* s);
 extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
 
-
-
 extern int iV_GetDisplayWidth(void);
 extern int iV_GetDisplayHeight(void);
-#ifdef _WIN32
-extern BOOL weHave3DNow(void);	// called whenever - returns a boolean
-
-#endif
-
 
 // vid stuff still to be cut down
-
-
-//extern void (*pie_VideoShutDown)(void);
-//extern void (*pie_Draw3DShape)(iIMDShape *shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
-extern void (*iV_VSync)(void);
-//extern void (*iV_Clear)(uint32 colour);
-//extern void (*iV_RenderEnd)(void);
-//extern void (*iV_RenderBegin)(void);
-//extern void (*iV_Palette)(int i, int r, int g, int b);
-
-extern void (*iV_pLine)(int x0, int y0, int x1, int y1, uint32 colour);
-//extern void (*iV_Line)(int x0, int y0, int x1, int y1, uint32 colour);
-//extern void (*iV_Polygon)(int npoints, iVertex *vrt, iTexture *tex, uint32 type);
-//extern void (*iV_Triangle)(iVertex *vrt, iTexture *tex, uint32 type);
-//extern void (*iV_TransPolygon)(int num, iVertex *vrt);
-extern void (*iV_TransTriangle)(iVertex* vrt);
-//extern void (*iV_Box)(int x0,int y0, int x1, int y1, uint32 colour);
-//extern void (*iV_BoxFill)(int x0, int y0, int x1, int y1, uint32 colour);
-
-extern char* (*iV_ScreenDumpToDisk)(void);
-
-//extern void (*iV_DownloadDisplayBuffer)(const char* DisplayBuffer);
-//extern void (*pie_DownLoadRadar)(unsigned char *buffer);
-
-//extern void (*iV_TransBoxFill)(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-//extern void (*iV_UniTransBoxFill)(SDWORD x0,SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency);
-
-//extern void (*iV_DrawImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-//extern void (*iV_DrawImageRect)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int x0,int y0,int Width,int Height);
-//extern void (*iV_DrawTransImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-//extern void (*iV_DrawTransImageRect)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int x0,int y0,int Width,int Height);
-//extern void (*iV_DrawSemiTransImageDef)(IMAGEDEF *Image,iBitmap *Bmp,UDWORD Modulus,int x,int y,int TransRate);
-
-//extern void (*iV_DrawStretchImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int Width,int Height);
 
 extern void (*iV_ppBitmap)(iBitmap* bmp, int x, int y, int w, int h, int ow);
 extern void (*iV_ppBitmapTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow);
 
 extern void (*iV_SetTransFilter)(UDWORD rgb, UDWORD tablenumber);
-//extern void (*iV_DrawColourTransImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,UWORD ColourIndex);
-
-extern void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, int x, int y, int destWidth, int destHeight,
-                                 unsigned char brightness, int depth);
-
-//extern void (*iV_SetGammaValue)(float val);
-//extern void (*iV_SetFogStatus)(BOOL val);
-//extern void (*iV_SetFogTable)(UDWORD color, UDWORD zMin, UDWORD zMax);
+extern void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, int x, int y, int destWidth,
+                                 int destHeight, unsigned char brightness, int depth);
 extern void (*iV_SetTransImds)(BOOL trans);
 
 //mapdisplay
 
 extern void (*iV_tgTriangle)(iVertex* vrt, iTexture* tex);
 extern void (*iV_tgPolygon)(int num, iVertex* vrt, iTexture* tex);
-
-//extern void (*iV_DrawImageDef)(IMAGEDEF *Image,iBitmap *Bmp,UDWORD Modulus,int x,int y);
-
-//design
-//extern void (*iV_UploadDisplayBuffer)(const char* DisplayBuffer);
-//extern void (*iV_ScaleBitmapRGB)(const char* DisplayBuffer,int Width,int Height,int ScaleR,int ScaleG,int ScaleB);
 
 /* Blit a transparent rectangle to the back buffer */
 extern void iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);
@@ -194,4 +130,3 @@ extern void iVFBlitTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 
 extern void iV_DrawMousePointer(int x, int y);
 extern void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);
-extern void (*iV_ppBitmapColourTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow, int ColourIndex);

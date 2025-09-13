@@ -1,6 +1,7 @@
 #include "pch.h"
 #include "Component.h"
 #include "Base.h"
+#include "Bspimd.h"
 #include "Droid.h"
 #include "action.h"
 #include "Lighting.h"
@@ -18,11 +19,9 @@
 #include "Loop.h"
 #include "Map.h"
 #include "MiscImd.h"
-#include "PieMode.h"
 #include "Projectile.h"
 #include "Stats.h"
 #include "Transporter.h"
-#include "bspfunc.h"
 
 #define TESTLOWPOLY
 #define GetRadius(x) ((x)->sradius)

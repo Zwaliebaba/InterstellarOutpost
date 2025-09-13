@@ -47,7 +47,6 @@ struct iTexAnim
 #ifdef BSPIMD
 using BSPPOLYID = uint16;			// lets hope this can work as a byte ... that will limit it to 255 polygons in 1 imd
 #endif
-#include "bspimd.h" //structure defintions only
 
 using VERTEXID = int;	// Size of the entry for vertex id in the imd polygon structure (32bits on pc 16bits on PSX)
 

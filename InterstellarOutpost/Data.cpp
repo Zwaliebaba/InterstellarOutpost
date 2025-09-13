@@ -581,20 +581,6 @@ static BOOL bufferSMSGLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 static void dataSMSGRelease(const void* pData) { viewDataShutDown(static_cast<const VIEWDATA*>(pData)); }
 
 /* Load an imd */
-static BOOL dataIMDLoad(STRING* pFile, void** ppData)
-{
-  iIMDShape* psIMD = iV_IMDLoad(pFile,FALSE);
-  if (psIMD == nullptr)
-  {
-    DBERROR(("Please check that both file %s and it's texture file are present", pFile));
-    return FALSE;
-  }
-
-  *ppData = psIMD;
-  return TRUE;
-}
-
-/* Load an imd */
 static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 {
   iIMDShape* psIMD;
@@ -625,7 +611,7 @@ static BOOL dataIMDBufferLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
 #endif
     if (psIMD == nullptr)
     {
-      DBERROR(("IMD load failed - %s", GetLastResourceFilename()));
+      DBERROR(("IMD load failed - {}", GetLastResourceFilename()));
     }
   }
   else

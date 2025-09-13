@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Bspimd.h"
 #include "bug.h"
 #include "imd.h"	// for imd structures
 #include "ivisdef.h"	// for imd structures
@@ -6,8 +7,6 @@
 #include "piematrix.h" //for surface normals
 #include "rendmode.h"
 #include "tex.h"		// texture page loading
-
-#include "bspfunc.h"	// for imd functions
 #include "imdLoad.h"
 
 #ifndef FINALBUILD
@@ -54,57 +53,6 @@ BOOL TESTDEBUG = FALSE;
 
 #define POST_LEVEL_TEXTURELOAD			// load the polygon level ... then load the texture     .... Gareths code
 
-iIMDShape* iV_IMDLoad(char* filename, iBool palkeep)
-{
-  UBYTE* pFileData;
-  UDWORD FileSize;
-  char path[MAX_FILE_PATH];
-
-  iV_DEBUG1("imd[IMDLoad] = loading shape file '%s':", filename);
-
-  strcpy(_IMD_NAME, filename);
-  _strlwr(_IMD_NAME);
-
-  _imd_get_path(filename, path);
-
-  if (strlen(path) != 0)
-    if (strlen(imagePath) != 0)
-    {
-      if ((strlen(path) + strlen(imagePath)) > MAX_FILE_PATH)
-      {
-        iV_Error(0xff, "(iv_IMDLoad) image path too long for load file");
-        return nullptr;
-      }
-      strcat(imagePath, path);
-    }
-
-  BOOL res = loadFile(_IMD_NAME, &pFileData, &FileSize);
-  if (res == FALSE)
-  {
-    iV_Error(0xff, "(iv_IMDLoad) unable to load file");
-    return nullptr;
-  }
-
-  {
-    auto tp = (UDWORD*)pFileData;
-
-    UDWORD tt = *tp;
-    //         'BPIE'
-    if (tt == 0x45495042)
-    {
-      FREE(pFileData);	// free the file up
-      return nullptr;
-    }
-  }
-
-  UBYTE* pFileDataStart = pFileData;
-  iIMDShape* pIMD = iV_ProcessIMD(&pFileData, pFileData + FileSize, (UBYTE*)path, (UBYTE*)imagePath, palkeep);
-
-  FREE(pFileDataStart);	// free the file up
-
-  return (pIMD);
-}
-
 static UDWORD IMDcount = 0;
 static UDWORD IMDPolycount = 0;
 static UDWORD IMDVertexcount = 0;
@@ -138,8 +86,6 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
 #ifdef BSPIMD
   UDWORD level;
 #endif
-
-  //	char *t;
 
   IMDcount++;
 
@@ -177,24 +123,6 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   // get texture page if specified
   if (_IMD_FLAGS & iV_IMD_XTEX)
   {
-#ifdef PSX		// psx fscanf support %t which loads crappy filenames with spaces
-		if (_IMD_VER == 1 || _IMD_VER==2)
-		{
-			if (sscanf(pFileData,"%s %d %t %d %d%n",buffer,&ptype,&texfile,&pwidth,&pheight,&cnt) != 5) 
-			{
-				iV_Error(0xff,"(IMDLoad) file corrupt -C");
-				return NULL;
-			}
-                        pFileData += cnt;
-			if (strcmp(buffer,"TEXTURE") != 0) 
-			{
-				iV_Error(0xff,"(IMDLoad) expecting 'TEXTURE' directive");
-				return NULL;
-			}
-			bTextured = TRUE;
-
-		}
-#else	// we definately don't want any of this bollocks on the Playstation thank you very much
     if (_IMD_VER == 1)
     {
       if (sscanf(pFileData, "%s %d %s %d %d%n", buffer, &ptype, &texfile, &pwidth, &pheight, &cnt) != 5)
@@ -266,7 +194,6 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
         return nullptr;
       }
     }
-#endif	// psx/pc TEXTURE command
 
 #ifndef PSX
 #ifndef PIETOOL		// The BSP tool should not reduce the texture page name down (please)
@@ -283,31 +210,6 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
       }
     }
 #endif
-#endif
-
-#ifdef PRE_LEVEL_TEXTURELOAD
-		if (bTextured)
-		{
-			texpage = iV_TexLoadNew(IMDpath,texfile,ptype,palkeep,FALSE);
-			if (texpage < 0) 
-			{
-				texpage = iV_TexLoadNew(PCXpath,texfile,ptype,palkeep,FALSE);
-			}
-			if (texpage < 0) 
-			{
-#ifdef ALLOW_NONTEXTURED
-				TESTDEBUG=TRUE;
-				texpage=-1;
-#else
-				iV_Error(0xff,"(IMDLoad) could not load/alloc tex page %s or %s/%s",IMDpath,PCXpath,texfile);
-				return NULL;
-#endif
-			}
-		}
-		else
-		{
-			texpage = -1;
-		}
 #endif
   }
 
@@ -346,9 +248,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   // load texture page if specified
   if ((s != nullptr) && (_IMD_FLAGS & iV_IMD_XTEX))
   {
-#ifndef PSX
-    bColourKey = TRUE;// CheckColourKey( s );//TRUE not the only imd using this texture
-#endif
+    bColourKey = TRUE; 
     if (bTextured)
     {
       /* Note call to new texture page loader that doesn't actually load!!!!!!!!!! */
@@ -403,9 +303,6 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
   iVector p0, p1, p2,* points;
   iIMDPoly* poly;
   int nFrames, pbRate, tWidth, tHeight;
-#ifdef PIEPSX
-	UWORD Tpage;				
-#endif
 
   //assumes points already set
   points = s->points;
@@ -485,7 +382,6 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         p2.z = points[poly->pindex[poly->npnts - 1]].z;
 
         pie_SurfaceNormal(&p0, &p1, &p2, &poly->normal);
-        //iV_DEBUG3("normal %d %d %d\n",poly->normal.x,poly->normal.y,poly->normal.z);
       }
       else
         poly->normal.x = poly->normal.y = poly->normal.z = 0;
@@ -553,134 +449,6 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
 
 #ifdef BSPIMD
       poly->BSP_NextPoly = BSPPOLYID_TERMINATE;	// make it end end of the BSP chain by default
-#endif
-
-#ifdef PIEPSX	// must be playstation only because we need a slightly different vertex format
-
-      /*
-         Special version for PlayStation that correctly handles loading into VRAM
-      */
-			// Check for specific playstation texture format
-			if (poly->vrt && (poly->flags & (iV_IMD_PSXTEX|iV_IMD_TEX))) 
-			{
-#define MAXPOLYPOINTS (4)
-				UDWORD TexturePoints[MAXPOLYPOINTS][2];
-				int32 VertexU,VertexV;
-				SWORD PolyTPage=0;
-  
-				DebugAssert(poly->npnts<=MAXPOLYPOINTS);
-
-				// Read in the points and adjust them so that the right & bottom edges refer the the last pixel - not the begining of the next one 
-				//     - this probably was carried over from MAX, or maybe the PC-IMD code needed it.
-				for (j=0; j<poly->npnts; j++)
-				{
-					if (sscanf(pFileData,"%d %d%n",&VertexU,&VertexV,&cnt) != 2) 
-					{
-						iV_Error(0xff,"(_load_polys) [poly %d] error reading tex outline",i);
-
-						DBPRINTF(("IMD name=%s poly %d  point %d\n",_IMD_NAME,i,j));
-						return FALSE;
-					}
-                                        pFileData += cnt;
-
-/*
-	
-					The IMD's textures coords have the range 0 -> 256.
-					 This indicates the pixel range 0.0000 to 255.9999
-
-					If we allow a texture coord of 256 on the playstation this will wrap around to 0 and produce totally wrong textures.
-
-					As a quick fix for the moment lets clamp the coord if it overflows. This might cause some weird problems at the edge of polygons
-
-*/
-
-					if (VertexU>255) VertexU=255;
-					if (VertexV>255) VertexV=255;
-
-					TexturePoints[j][0]=VertexU;
-					TexturePoints[j][1]=VertexV;
-
-					if (j>0)
-					{
-						// Check for right/bottom edges of polygon
-						if ( TexturePoints[j-1][0] < TexturePoints[j][0])
-							TexturePoints[j][0]--;
-
-						if ( TexturePoints[j-1][1] < TexturePoints[j][1])
-							TexturePoints[j][1]--;
-					}
-				}					
-				// After reading in the last point, we must check the last point against the first			
-				if (  TexturePoints[poly->npnts-1][0] < TexturePoints[0][0])
-					TexturePoints[0][0]--;
-
-			    if (  TexturePoints[poly->npnts-1][1] < TexturePoints[0][1])
-					TexturePoints[0][1]--;
-
-				// Now go through the list translating them into playstation VRAM coords
-				for (j=0; j<poly->npnts; j++)
-				{
-					UBYTE TxtrU,TxtrV;
-					UWORD Clut;
-
-					VertexU=TexturePoints[j][0];
-					VertexV=TexturePoints[j][1];
-
-
-					// This routine does the translating, it no longer sends the graphics to VRAM when needed 
-					if (IVIStoVRAMtranslate(VertexU,VertexV,&Tpage,&Clut,&TxtrU,&TxtrV,s->texpage,poly->flags)==FALSE)
-					{
-						DBPRINTF(("ERROR translating texture coords (%d,%d)\n",VertexU,VertexV));
-						continue;
-					}
-
-
-					poly->vrt[j].u=TxtrU;
-					poly->vrt[j].v=TxtrV;
-//					poly->vrt[j].tpage=Tpage;	// not needed for every vertex - only once per polygon !
-
-      //					poly->tpage=Tpage;			// not needed for every polygon - only once per shape
-//					poly->clut=Clut;
-
-
-					s->tpage=Tpage;	
-					s->clut=Clut;
-
-					if (PolyTPage==0)
-					{
-						PolyTPage=Tpage;
-					}
-					else
-					{
-						if (PolyTPage!=Tpage)
-						{
-							DBPRINTF(("WARNING: Polygon tpage mismatch ...\n"));
-						}
-					}
-#if(0)
-					DBPRINTF(("(%d,%d) -> %d,%d @ ",VertexU,VertexV,TxtrU,TxtrV));
-					DBPRINTF(("tpage: (%d,%d,%d,%d)\n",				
-					   ((Tpage)>>7)&0x003,((Tpage)>>5)&0x003,	
-					   ((Tpage)<<6)&0x7c0,	
-					   (((Tpage)<<4)&0x100)+(((Tpage)>>2)&0x200)));
-#endif
-				}
-
-/*
-				if (Tpage == 0)		// random colouring for non-texture imd
-				{
-					UWORD LightLevel;
-					LightLevel=CalcLightLevel(& poly->normal);	// returns light level 0->255
-
-	LightLevel+=32;
-	if (LightLevel>255) LightLevel=255;
-					poly->vrt[0].u=LightLevel;	// red
-					poly->vrt[1].u=LightLevel;		// green
-					poly->vrt[2].u=LightLevel;		// blue
-				}
-*/
-
-			}
 #endif
     }
   }
@@ -761,12 +529,10 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
       IMDTri->BSP_NextPoly = psNode->TriSameDir;
       psNode->TriSameDir = PolygonID;
-      //			list_Add( psNode->psTriSameDir , &(s->polys[PolygonID]) );
     }
 
     // Generate the plane equation - if weve got any polygons
     if (FirstPolygonID != -1)
-      //			GetPlane(&(s->polys[FirstPolygonID]),&(psNode->Plane));
       GetPlane(s, FirstPolygonID, &(psNode->Plane));
     else
       memset(&psNode->Plane, 0, sizeof(PLANE));	// Clear the plane equation 
@@ -796,8 +562,6 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
       IMDTri->BSP_NextPoly = psNode->TriOppoDir;
       psNode->TriOppoDir = PolygonID;
-
-      //			list_Add( psNode->psTriOppoDir , &(s->polys[PolygonID]) );
     }
 
     if (sscanf(pFileData, "%d%n", &NodeID, &cnt) != 1)	// Check that we read 1 parameter ok
@@ -1375,11 +1139,6 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
   int n;
   int npolys;
 
-#ifdef BSPIMD
-  //		UWORD NumberOfParameters;
-  //		UDWORD count;
-#endif
-
   if (nlevels == 0)
     return nullptr;
 
@@ -1456,11 +1215,9 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
     if (strcmp(buffer, "POLYGONS") != 0)
     {
       iV_Error(0xff, "(_load_level) expecting 'POLYGONS' directive");
-      //			DBPRINTF(("buffer=[%s] npolys=%d\n",buffer,npolys));
       return nullptr;
     }
 
-    //			DBPRINTF(("loading polygons - %d\n",s->npolys));
     _imd_load_polys((UBYTE**)&pFileData, FileDataEnd, s);
 
     //NOW load optional stuff

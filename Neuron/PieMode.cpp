@@ -1,15 +1,13 @@
 #include "pch.h"
-#include "pieMode.h"
-#include "d3dmode.h"
 #include "Pieclip.h"
-#include "piedef.h"
+#include "d3dmode.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"
+#include "pieMode.h"
 #include "pieState.h"
+#include "piedef.h"
 #include "rendmode.h"
 #include "tex.h"
-#include "v4101.h"
-#include "vSR.h"
 
 /*
  *	Local Definitions
@@ -88,16 +86,9 @@ BOOL pie_Initialize(SDWORD mode)
     rendSurface.usr = mode;
     r = _mode_D3D_RGB();
   }
-  else//REND_MODE_SOFTWARE
-  {
-    pie_SetRenderEngine(ENGINE_4101);
-    r = _mode_4101();	// we always want success as jon's stuff does the init
-  }
 
-#ifdef _WIN32
   if (r)
     pie_SetDefaultStates();
-#endif
 
   if (r)
   {
@@ -115,34 +106,12 @@ BOOL pie_Initialize(SDWORD mode)
 
 void pie_ShutDown(void)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-      _close_4101();
-      break;
-    case ENGINE_SR:
-      _close_sr();
-      break;
-    case ENGINE_D3D:
-      _close_D3D();
-      break;
-    default:
-      break;
-  }
+  _close_D3D();
   pie_SetRenderEngine(ENGINE_UNDEFINED);
 }
 
 void pie_ScreenFlip(CLEAR_MODE clearMode)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-      if (clearMode == CLEAR_OFF OR clearMode == CLEAR_OFF_AND_NO_BUFFER_DOWNLOAD)
-        screenFlip(FALSE);//automatically downloads active backdrop and never fogs
-      else
-        screenFlip(TRUE);//automatically downloads active backdrop and never fogs
-      break;
-    case ENGINE_D3D:
       pie_D3DRenderForFlip();
 
       switch (clearMode)
@@ -163,58 +132,28 @@ void pie_ScreenFlip(CLEAR_MODE clearMode)
           screenFlip(TRUE);
           break;
       }
-      break;
-    case ENGINE_SR: default:
-      break;
-  }
 }
 
 void pie_Clear(UDWORD colour)
 {
-#ifndef PIEPSX    // Arse	
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_SR:
-      _clear_sr(colour);
-      break;
-    case ENGINE_4101:
-    case ENGINE_D3D:
-    case ENGINE_GLIDE: default:
-      break;
-  }
-#endif
 }
 
 void pie_GlobalRenderBegin(void)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_D3D:
       if (d3dActive == 0)
       {
         d3dActive = 1;
         _renderBegin_D3D();
       }
-      break;
-    default:
-      break;
-  }
 }
 
 void pie_GlobalRenderEnd(BOOL bForceClearToBlack)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_D3D:
       if (d3dActive != 0)
       {
         d3dActive = 0;
         _renderEnd_D3D();
       }
-      break;
-    default:
-      break;
-  }
 }
 
 UDWORD pie_GetResScalingFactor(void)
@@ -250,32 +189,10 @@ UDWORD pie_GetResScalingFactor(void)
 
 void pie_LocalRenderBegin(void)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-      _bank_off_4101();
-      break;
-    case ENGINE_SR:
-      _bank_off_sr();
-      break;
-    default:
-      break;
-  }
 }
 
 void pie_LocalRenderEnd(void)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-      _bank_on_4101();
-      break;
-    case ENGINE_SR:
-      _bank_on_sr();
-      break;
-    default:
-      break;
-  }
 }
 
 void pie_RenderSetup(void) {}

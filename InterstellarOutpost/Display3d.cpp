@@ -2,6 +2,7 @@
 #include "Action.h"
 #include "AdvVis.h"
 #include "Atmos.h"
+#include "Bspimd.h"
 #include "CmdDroid.h"
 #include "Combat.h"
 #include "Component.h"
@@ -40,7 +41,6 @@
 #include "animobj.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "bspfunc.h"
 #include "bucket3d.h"
 #include "drive.h"
 #include "fractions.h"
@@ -783,35 +783,29 @@ void drawTiles(iView* camera, iView* player)
         tileScreenInfo[i][j].light.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,
                                                                     rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
 
-        if (pie_GetRenderEngine() == ENGINE_D3D)
           tileScreenInfo[i][j].specular.argb = specular;
 
-#ifdef ENABLE_WATER
-        if (pie_Hardware())
+        // If it's any water tile..
+        if (IsWaterTile)
         {
-          // If it's any water tile..
-          if (IsWaterTile)
-          {
-            // If it's the main water tile then bring it back up because it was pushed down
-            // for the river bed calc.
-            if (PushedDown) //TextNum == WaterTileID) {
-              tileXYZ.y += (shiftVal + (2 * altVal));
+          // If it's the main water tile then bring it back up because it was pushed down
+          // for the river bed calc.
+          if (PushedDown) //TextNum == WaterTileID) {
+            tileXYZ.y += (shiftVal + (2 * altVal));
 
-            // Transform it into the wx,wy mesh members.
-            tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].wx);
-            tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,		  // cos altval can go to 20
-                                                                         rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
-          }
-          else
-          {
-            // If it was'nt a water tile then need to ensure wx,wy are valid because
-            // a water tile might be sharing verticies with it.
-            tileScreenInfo[i][j].wx = tileScreenInfo[i][j].sx;
-            tileScreenInfo[i][j].wy = tileScreenInfo[i][j].sy;
-            tileScreenInfo[i][j].wz = tileScreenInfo[i][j].sz;
-          }
+          // Transform it into the wx,wy mesh members.
+          tileScreenInfo[i][j].wz = pie_RotProj(&tileXYZ, (iPoint*)&tileScreenInfo[i][j].wx);
+          tileScreenInfo[i][j].wlight.argb = lightDoFogAndIllumination(TileIllum, rx - tileXYZ.x,		  // cos altval can go to 20
+                                                                       rz - ((i - terrainMidY) << TILE_SHIFT), &specular);
         }
-#endif
+        else
+        {
+          // If it was'nt a water tile then need to ensure wx,wy are valid because
+          // a water tile might be sharing verticies with it.
+          tileScreenInfo[i][j].wx = tileScreenInfo[i][j].sx;
+          tileScreenInfo[i][j].wy = tileScreenInfo[i][j].sy;
+          tileScreenInfo[i][j].wz = tileScreenInfo[i][j].sz;
+        }
       }
     }
   }
@@ -1351,9 +1345,9 @@ void renderAnimComponent(COMPONENT_OBJECT* psObj)
 void drawTexturedTile(UDWORD i, UDWORD j)
 {
   UDWORD tileNumber;
-  //UDWORD	n;
+
   iVertex p[4];
-  //iVertex clip[iV_POLY_MAX_POINTS];
+
   MAPTILE* psTile;
   BOOL tileOutlined = FALSE;
   UDWORD topL, botL, topR, botR;
@@ -1387,18 +1381,10 @@ void drawTexturedTile(UDWORD i, UDWORD j)
       topL = botL = botR = topR = 0;
     else
     {
-      //penumbra
       topL = tileScreenInfo[i + 0][j + 0].light.argb;
       botL = tileScreenInfo[i + 1][j + 0].light.argb;
       botR = tileScreenInfo[i + 1][j + 1].light.argb;
       topR = tileScreenInfo[i + 0][j + 1].light.argb;
-      //no penumbra
-      /*
-      topL = mapTile(realX,realY)->illumination;
-      botL = mapTile(realX,realY+1)->illumination;
-      botR = mapTile(realX+1,realY+1)->illumination;
-      topR = mapTile(realX+1,realY)->illumination;
-      */
     }
     /* get the appropriate tile texture */
     if (TILE_HIGHLIGHT(psTile))
@@ -1410,15 +1396,8 @@ void drawTexturedTile(UDWORD i, UDWORD j)
     }
     else
       tileNumber = psTile->texture;
-    if (pie_Hardware())
-      pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
-    else
-      texturePage.bmp = tilesRAW[tileNumber & TILE_NUMMASK];
 
-    //temp
-    //			pie_DrawTile(&tileScreenInfo[0][0],&tileScreenInfo[0][1],&tileScreenInfo[1][0],
-    //				&tileScreenInfo[1][1],tileTexInfo[tileNumber & 0xff].texPage);
-    //temp
+    pie_SetTexturePage(tileTexInfo[tileNumber & TILE_NUMMASK].texPage);
 
     /* Check for flipped and rotated tiles */
     flipsAndRots(tileNumber & ~TILE_NUMMASK);
@@ -1539,14 +1518,6 @@ void drawTexturedTile(UDWORD i, UDWORD j)
     // -------------------------------------------------------------------------
     if (terrainOutline OR tileOutlined)
     {
-      /*iV_Line(tileScreenInfo[i+0][j+0].sx,tileScreenInfo[i+0][j+0].sy,
-          tileScreenInfo[i+0][j+1].sx,tileScreenInfo[i+0][j+1].sy,255);
-        iV_Line(tileScreenInfo[i+0][j+1].sx,tileScreenInfo[i+0][j+1].sy,
-          tileScreenInfo[i+1][j+1].sx,tileScreenInfo[i+1][j+1].sy,255);
-        iV_Line(tileScreenInfo[i+1][j+1].sx,tileScreenInfo[i+1][j+1].sy,
-          tileScreenInfo[i+1][j+0].sx,tileScreenInfo[i+1][j+0].sy,255);
-        iV_Line(tileScreenInfo[i+1][j+0].sx,tileScreenInfo[i+1][j+0].sy,
-          tileScreenInfo[i+0][j+0].sx,tileScreenInfo[i+0][j+0].sy,255);*/
       iV_Line(tileScreenInfo[i + 0][j + 0].sx, tileScreenInfo[i + 0][j + 0].sy, tileScreenInfo[i + 0][j + 1].sx,
               tileScreenInfo[i + 0][j + 1].sy, outlineColour3D);
       iV_Line(tileScreenInfo[i + 0][j + 1].sx, tileScreenInfo[i + 0][j + 1].sy, tileScreenInfo[i + 1][j + 1].sx,
@@ -1555,18 +1526,6 @@ void drawTexturedTile(UDWORD i, UDWORD j)
               tileScreenInfo[i + 1][j + 0].sy, outlineColour3D);
       iV_Line(tileScreenInfo[i + 1][j + 0].sx, tileScreenInfo[i + 1][j + 0].sy, tileScreenInfo[i + 0][j + 0].sx,
               tileScreenInfo[i + 0][j + 0].sy, outlineColour3D);
-      /*
-                     if(TRI_FLIPPED(psTile))
-                  {
-                    iV_Line(tileScreenInfo[i+0][j+0].x,tileScreenInfo[i+0][j+0].y,
-                        tileScreenInfo[i+1][j+1].x,tileScreenInfo[i+1][j+1].y,255);
-                  }
-                  else
-                  {
-                    iV_Line(tileScreenInfo[i+0][j+1].x,tileScreenInfo[i+0][j+1].y,
-                      tileScreenInfo[i+1][j+0].x,tileScreenInfo[i+1][j+0].y,255);
-                  }
-      */
     }
   }
 }
@@ -2264,14 +2223,8 @@ void renderStructure(STRUCTURE* psStructure)
 
               iV_MatrixRotateY(-g_player.r.y);
               iV_MatrixRotateX(-g_player.r.x);
-              /* Dither on software */
-              if (pie_GetRenderEngine() == ENGINE_4101)
-                pie_SetDitherStatus(TRUE);
               pie_Draw3DShape(pRepImd, getStaticTimeValueRange(100, pRepImd->numFrames), 0, buildingBrightness, 0, pie_ADDITIVE,
                               192);
-              /* Dither on software */
-              if (pie_GetRenderEngine() == ENGINE_4101)
-                pie_SetDitherStatus(FALSE);
 
               iV_MatrixRotateX(g_player.r.x);
               iV_MatrixRotateY(g_player.r.y);
@@ -5378,44 +5331,16 @@ static void addConstructionLine(DROID* psDroid, STRUCTURE* psStructure)
   UDWORD pt3Z = pie_RotProj(&null, &pt3);
   pie_MatEnd();
 
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
-
-  //	colour = lightDoFogAndIllumination(255,centreX - psDroid->x, centreZ - psDroid->z,&specular);
-  //	   rx-tileXYZ.x,rz - ((i-terrainMidY)<<TILE_SHIFT),&specular);
-
   // set the colour
   UDWORD colour = UBYTE_MAX;
   colour = lightDoFogAndIllumination(colour, getCentreX() - psDroid->x, getCentreZ() - psDroid->y, &specular);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (war_GetFog())
-    {
-      trans = colour >> 24;//alpha 
-      trans &= 0xff;
-      trans = UBYTE_MAX - trans;
-    }
-    else
-      trans = colour & 0xff;
-    trans >>= 1;//divide by 2
-    if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
-      colour = 0x00ff0000;//red
-    else
-      colour = 0x000000ff;//blue
-    pts[0].light.argb = 0x00000000;
-    pts[1].light.argb = 0x00000000;
-    pts[2].light.argb = 0x00000000;
-  }
-  else
-  {
-    colour &= 0xff;
-    if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
-      colour <<= 16;//red
-    pts[0].light.argb = 0xff000000;
-    pts[1].light.argb = 0xff000000;
-    pts[2].light.argb = 0xff000000;
-  }
+  colour &= 0xff;
+  if ((psDroid->action == DACTION_DEMOLISH) OR (psDroid->action == DACTION_CLEARWRECK))
+    colour <<= 16;//red
+  pts[0].light.argb = 0xff000000;
+  pts[1].light.argb = 0xff000000;
+  pts[2].light.argb = 0xff000000;
 
   pts[0].sx = pt1.x;
   pts[0].sy = pt1.y;

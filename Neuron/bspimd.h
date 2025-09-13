@@ -2,11 +2,6 @@
 
 #include "ivisdef.h"
 
-#ifdef PIETOOL				// only needed when generating the tree
-typedef double HDVAL;
-typedef struct {HDVAL x, y, z;} iVectorHD;
-#endif
-
 using WORLDCOORD = UDWORD;
 using ANGLE = SWORD;
 
@@ -18,8 +13,8 @@ using OBJPOS = struct
 
 struct NODE
 {
-  struct NODE* pPrev;
-  struct NODE* pNext;
+  NODE* pPrev;
+  NODE* pNext;
   void* pData;
 };
 
@@ -32,7 +27,7 @@ typedef struct BSPPTRLIST
   PSNODE pHead;
   PSNODE pTail;
   PSNODE pCurPosition;
-} BSPPTRLIST,* PSBSPPTRLIST;
+} BSPPTRLIST, *PSBSPPTRLIST;
 
 #define	TREE_OK		(0)
 #define	TREE_FAIL	(-1)
@@ -44,11 +39,11 @@ typedef struct BSPPTRLIST
 typedef struct BNODE
 {
   BINTREE_STUFF(BNODE);
-} BNODE,* PSBNODE;
+} BNODE, *PSBNODE;
 
 #define TOLERANCE (10)
 
-typedef struct PLANE
+using PSPLANE = struct PLANE
 {
   // These 1st three entries can NOT NOW be cast into a iVectorf *   (iVectorf on PC are doubles)
   FRACT a;	// these values form the plane equation ax+by+cz=d
@@ -56,42 +51,9 @@ typedef struct PLANE
   FRACT c;
   FRACT d;
   iVector vP;	// a point on the plane - in normal non-fract format
-} PLANE,* PSPLANE;
+}*;
 
-#ifdef PIETOOL
-enum BINTREEORDER	{ PREORDER, INORDER, POSTORDER };
-
-
-typedef struct HDPLANE
-{
-	// These 1st three entries can NOT NOW be cast into a iVectorf *   (iVectorf on PC are doubles)
-	HDVAL		a;	// these values form the plane equation ax+by+cz=d
-	HDVAL		b;
-	HDVAL		c;
-	HDVAL		d;
-	iVectorHD	vP;	// a point on the plane - in normal non-fract format
-}
-HDPLANE;
-
-
-typedef int	(*COMPFUNC) ( void *node1, void *node2 );
-typedef int	(*DOFUNC)   ( void *node,  int level   );
-typedef int	(*DELETEFUNC) ( void *node );
-
-typedef struct BINTREE
-{
-	PSBNODE		psBNodeDummyHead;
-	COMPFUNC	Compare;
-	int			DuplicatesOK;
-	int			NodeSize;
-}
-BINTREE, *PSBINTREE;
-
-
-
-#endif
-
-typedef struct BSPTREENODE
+using PSBSPTREENODE = struct BSPTREENODE
 {
   BINTREE_STUFF(BSPTREENODE);
 
@@ -99,12 +61,7 @@ typedef struct BSPTREENODE
   // points to first polygon in the BSP tree entry ... BSP_NextPoly in the iIMDPoly structure will point to the next entry
   BSPPOLYID TriSameDir;	// id of the first polygon in the list ... or BSPPOLYID_TERMINATE for none
   BSPPOLYID TriOppoDir;	// id of the first polygon in the list ... or BSPPOLYID_TERMINATE for none
-#ifdef PIETOOL				// only needed when generating the tree
-	HDPLANE		*psPlane;		// High def version of the plane equation 
-	PSBSPPTRLIST	psTriSameDir;
-	PSBSPPTRLIST	psTriOppoDir;
-#endif
-} BSPTREENODE,* PSBSPTREENODE;
+}*;
 
 #define		OPPOSITE_SIDE						0
 #define		IN_PLANE							1
@@ -114,4 +71,10 @@ typedef struct BSPTREENODE
 #define		INTERSECTION_OUTSIDE_LINE_SEGMENT	5
 
 #define SPLITTING_ERROR (-1)
+
+extern void GetRealCameraPos(OBJPOS* Camera, SDWORD Distance, iVector* CameraLoc);
+
+PSBSPTREENODE InitNode(PSBSPTREENODE psBSPNode);
+
+void GetPlane(iIMDShape* s, UDWORD PolygonID, PSPLANE psPlane);
 

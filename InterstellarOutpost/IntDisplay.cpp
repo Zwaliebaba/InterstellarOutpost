@@ -1,6 +1,5 @@
 #include "pch.h"
 #include "IntDisplay.h"
-#include "audio.h"
 #include "Bar.h"
 #include "BitImage.h"
 #include "Button.h"
@@ -8,22 +7,14 @@
 #include "Component.h"
 #include "Display3D.h"
 #include "EditBox.h"
-#include "fractions.h"
 #include "FrontEnd.h"
-#include "pieMatrix.h"
-#include "Group.h"
 #include "GTime.h"
+#include "Group.h"
 #include "HCI.h"
 #include "IntImage.h"
-#include "ivisdef.h"
 #include "Label.h"
-#include "mission.h"
 #include "Objects.h"
 #include "Order.h"
-#include "pieBlitFunc.h"
-#include "pieclip.h"			// ffs 
-#include "pieState.h"
-#include "power.h"
 #include "Research.h"
 #include "Slider.h"
 #include "Stats.h"
@@ -31,6 +22,15 @@
 #include "Text.h"
 #include "TextDraw.h"
 #include "Transporter.h"
+#include "audio.h"
+#include "fractions.h"
+#include "ivisdef.h"
+#include "mission.h"
+#include "pieBlitFunc.h"
+#include "pieMatrix.h"
+#include "pieState.h"
+#include "pieclip.h"			
+#include "power.h"
 #include "vid.h"
 
 // Is a clickable form widget hilited, either because the cursor is over it or it is flashing.
@@ -180,18 +180,14 @@ void SetFormAudioIDs(int OpenID, int CloseID)
 //
 void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
   DROID* Droid;
   STRUCTURE* Structure;
-  FACTORY* Manufacture;
-  RESEARCH_FACILITY* Research;
-  PLAYER_RESEARCH* pPlayerRes;
-  UDWORD BuildPoints, Range, BuildPower;
+  UDWORD BuildPoints, Range;
   auto BarGraph = (W_BARGRAPH*)psWidget;
 
   UNUSEDPARAMETER(psContext);
 
-  psObj = static_cast<BASE_OBJECT*>(BarGraph->pUserData);	// Get the object associated with this widget.
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(BarGraph->pUserData);	// Get the object associated with this widget.
 
   if (psObj == nullptr)
   {
@@ -216,7 +212,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
         if (Structure)
         {
           //check if have all the power to build yet
-          BuildPower = structPowerToBuild(Structure);
+          UDWORD BuildPower = structPowerToBuild(Structure);
           //if (Structure->currentPowerAccrued < (SWORD)Structure->pStructureType->powerToBuild)
           if (Structure->currentPowerAccrued < static_cast<SWORD>(BuildPower))
           {
@@ -262,7 +258,7 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
       if (StructureIsManufacturing(Structure))
       {			// Is it manufacturing.
-        Manufacture = StructureGetFactory(Structure);
+        FACTORY* Manufacture = StructureGetFactory(Structure);
         //check started to build
         if (Manufacture->timeStarted == ACTION_START_TIME)
         {
@@ -295,8 +291,8 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
       }
       else if (StructureIsResearching(Structure))
       {		// Is it researching.
-        Research = StructureGetResearch(Structure);
-        pPlayerRes = asPlayerResList[selectedPlayer] + ((RESEARCH*)Research->psSubject - asResearch);
+        RESEARCH_FACILITY* Research = StructureGetResearch(Structure);
+        PLAYER_RESEARCH* pPlayerRes = asPlayerResList[selectedPlayer] + ((RESEARCH*)Research->psSubject - asResearch);
         //this is no good if you change which lab is researching the topic and one lab is faster
         //Range = Research->timeToResearch;
         Range = ((RESEARCH*)((RESEARCH_FACILITY*)Structure->pFunctionality)->psSubject)->researchPoints;
@@ -355,16 +351,12 @@ void intUpdateProgressBar(WIDGET* psWidget, struct W_CONTEXT* psContext)
 
 void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
-  STRUCTURE* Structure;
-  DROID_TEMPLATE* psTemplate;
   auto Label = (W_LABEL*)psWidget;
-  UDWORD Quantity, Remaining;
 
   UNUSEDPARAMETER(psContext);
 
-  psObj = static_cast<BASE_OBJECT*>(Label->pUserData);	// Get the object associated with this widget.
-  Structure = (STRUCTURE*)psObj;
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Label->pUserData);	// Get the object associated with this widget.
+  STRUCTURE* Structure = (STRUCTURE*)psObj;
 
   if ((psObj != nullptr) && (psObj->type == OBJ_STRUCTURE) && (StructureIsManufacturing(Structure)))
   {
@@ -382,11 +374,11 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
       Label->aText[1] = (UBYTE)('0'+Quantity % 10);
     }*/
 
-    psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
+    DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)StructureGetFactory(Structure)->psSubject;
     //Quantity = getProductionQuantity(Structure, psTemplate) - 
     //					getProductionBuilt(Structure, psTemplate);
-    Quantity = getProductionQuantity(Structure, psTemplate);
-    Remaining = getProductionBuilt(Structure, psTemplate);
+    UDWORD Quantity = getProductionQuantity(Structure, psTemplate);
+    UDWORD Remaining = getProductionBuilt(Structure, psTemplate);
     if (Quantity > Remaining)
       Quantity -= Remaining;
     else
@@ -405,20 +397,18 @@ void intUpdateQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 //callback to display the factory number
 void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
-  STRUCTURE* Structure;
   auto Label = (W_LABEL*)psWidget;
 
   UNUSEDPARAMETER(psContext);
 
   // Get the object associated with this widget.
-  psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
     
     ASSERT_TEXT(!psObj->died,"intAddFactoryInc: object is dead");
 
-    Structure = (STRUCTURE*)psObj;
+    STRUCTURE* Structure = (STRUCTURE*)psObj;
 
     ASSERT_TEXT((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->
              type == REF_VTOL_FACTORY), "intAddFactoryInc: structure is not a factory");
@@ -437,23 +427,20 @@ void intAddFactoryInc(WIDGET* psWidget, struct W_CONTEXT* psContext)
 //callback to display the production quantity number for a template
 void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_STATS* psStat;
-  DROID_TEMPLATE* psTemplate;
   STRUCTURE* psStructure = nullptr;
-  BASE_OBJECT* psObj = nullptr;
   auto Label = (W_LABEL*)psWidget;
   UDWORD quantity = 0;
 
   UNUSEDPARAMETER(psContext);
 
   // Get the object associated with this widget.
-  psStat = static_cast<BASE_STATS*>(Label->pUserData);
+  BASE_STATS* psStat = static_cast<BASE_STATS*>(Label->pUserData);
   if (psStat != nullptr)
   {
     
-    psTemplate = (DROID_TEMPLATE*)psStat;
+    DROID_TEMPLATE* psTemplate = (DROID_TEMPLATE*)psStat;
 
-    psObj = getCurrentSelected();
+    BASE_OBJECT* psObj = getCurrentSelected();
     if (psObj != nullptr AND psObj->type == OBJ_STRUCTURE)
       psStructure = (STRUCTURE*)psObj;
 
@@ -477,7 +464,6 @@ void intAddProdQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 //callback to display the production loop quantity number for a factory
 void intAddLoopQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  FACTORY* psFactory = nullptr;
   auto Label = (W_LABEL*)psWidget;
 
   UNUSEDPARAMETER(psContext);
@@ -485,7 +471,7 @@ void intAddLoopQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
   //loop depends on the factory
   if (Label->pUserData != nullptr)
   {
-    psFactory = (FACTORY*)static_cast<STRUCTURE*>(Label->pUserData)->pFunctionality;
+    FACTORY* psFactory = (FACTORY*)static_cast<STRUCTURE*>(Label->pUserData)->pFunctionality;
 
     if (psFactory->quantity)
     {
@@ -521,20 +507,18 @@ void intAddLoopQuantity(WIDGET* psWidget, struct W_CONTEXT* psContext)
 // callback to update the command droid size label
 void intUpdateCommandSize(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
-  DROID* psDroid;
   auto Label = (W_LABEL*)psWidget;
 
   UNUSEDPARAMETER(psContext);
 
   // Get the object associated with this widget.
-  psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
     
     ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
@@ -551,25 +535,23 @@ void intUpdateCommandSize(WIDGET* psWidget, struct W_CONTEXT* psContext)
 // callback to update the command droid experience
 void intUpdateCommandExp(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
-  DROID* psDroid;
   auto Label = (W_LABEL*)psWidget;
-  SDWORD i, numStars;
+  SDWORD i;
 
   UNUSEDPARAMETER(psContext);
 
   // Get the object associated with this widget.
-  psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
     
     ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
-    numStars = cmdDroidGetLevel(psDroid);
+    SDWORD numStars = cmdDroidGetLevel(psDroid);
     numStars = (numStars >= 1) ? (numStars - 1) : 0;
     for (i = 0; i < numStars; i++)
       Label->aText[i] = '*';
@@ -586,21 +568,19 @@ void intUpdateCommandExp(WIDGET* psWidget, struct W_CONTEXT* psContext)
 // callback to update the command droid factories
 void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
 {
-  BASE_OBJECT* psObj;
-  DROID* psDroid;
   auto Label = (W_LABEL*)psWidget;
-  SDWORD i, cIndex, start;
+  SDWORD start;
 
   UNUSEDPARAMETER(psContext);
 
   // Get the object associated with this widget.
-  psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
+  BASE_OBJECT* psObj = static_cast<BASE_OBJECT*>(Label->pUserData);
   if (psObj != nullptr)
   {
     
     ASSERT_TEXT(!psObj->died,"intUpdateCommandSize: droid has died");
 
-    psDroid = (DROID*)psObj;
+    DROID* psDroid = (DROID*)psObj;
 
     ASSERT_TEXT(psDroid->droidType == DROID_COMMAND, "intUpdateCommandSize: droid is not a command droid");
 
@@ -612,8 +592,8 @@ void intUpdateCommandFact(WIDGET* psWidget, struct W_CONTEXT* psContext)
     else
       start = DSS_ASSPROD_VTOL_SHIFT;
 
-    cIndex = 0;
-    for (i = 0; i < MAX_FACTORY; i++)
+    SDWORD cIndex = 0;
+    for (SDWORD i = 0; i < MAX_FACTORY; i++)
       if (psDroid->secondaryOrder & (1 << (i + start)))
       {
         Label->aText[cIndex] = static_cast<STRING>('0' + i + 1);
@@ -824,7 +804,6 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
   BASE_OBJECT* psObj;
   STRUCTURE* Structure;
   DROID* Droid;
-  BOOL Down;
   SDWORD Image;
   BOOL Hilight = FALSE;
   BASE_STATS* Stats,* psResGraphic;
@@ -837,7 +816,7 @@ void intDisplayStatusButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
 
-  Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+  BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
@@ -1064,7 +1043,6 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 {
   auto Form = (W_CLICKFORM*)psWidget;
   BASE_OBJECT* psObj;
-  BOOL Down;
   BOOL Hilight = FALSE;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
   UDWORD IMDType = 0;
@@ -1074,7 +1052,7 @@ void intDisplayObjectButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 
   OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, static_cast<UWORD>(Form->height + 9));
 
-  Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+  BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  ) {
@@ -1163,7 +1141,6 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 {
   auto Form = (W_CLICKFORM*)psWidget;
   BASE_STATS* Stat,* psResGraphic;
-  BOOL Down;
   SDWORD Image, compID;
   BOOL Hilight = FALSE;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
@@ -1175,7 +1152,7 @@ void intDisplayStatsButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDW
 
   OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
 
-  Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+  BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
 #ifdef _WIN32
   //	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State) ) {
@@ -1469,17 +1446,12 @@ void intDisplayObjectForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWO
 void intOpenPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
-  UDWORD Tx0, Ty0, Tx1, Ty1;
-  UDWORD Range;
-  UDWORD Duration;
-  UDWORD APos;
-  SDWORD Ay0, Ay1;
   UNUSEDPARAMETER(pColours);
 
-  Tx0 = xOffset + Form->x;
-  Ty0 = yOffset + Form->y;
-  Tx1 = Tx0 + Form->width;
-  Ty1 = Ty0 + Form->height;
+  UDWORD Tx0 = xOffset + Form->x;
+  UDWORD Ty0 = yOffset + Form->y;
+  UDWORD Tx1 = Tx0 + Form->width;
+  UDWORD Ty1 = Ty0 + Form->height;
 
   if (Form->animCount == 0)
   {
@@ -1501,12 +1473,12 @@ void intOpenPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 
   Form->animCount++;
 
-  Range = (Form->height / 2) - 4;
-  Duration = (gameTime2 - Form->startTime) << 16;
-  APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
+  UDWORD Range = (Form->height / 2) - 4;
+  UDWORD Duration = (gameTime2 - Form->startTime) << 16;
+  UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
 
-  Ay0 = Ty0 + (Form->height / 2) - 4 - APos;
-  Ay1 = Ty0 + (Form->height / 2) + 4 + APos;
+  SDWORD Ay0 = Ty0 + (Form->height / 2) - 4 - APos;
+  SDWORD Ay1 = Ty0 + (Form->height / 2) + 4 + APos;
 
   if (Ay0 <= static_cast<SDWORD>(Ty0))
     Ay0 = Ty0;
@@ -1533,16 +1505,12 @@ void intOpenPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
 void intClosePlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
-  UDWORD Tx0, Ty0, Tx1, Ty1;
-  UDWORD Range;
-  UDWORD Duration;
-  UDWORD APos;
   UNUSEDPARAMETER(pColours);
 
-  Tx0 = xOffset + Form->x;
-  Tx1 = Tx0 + Form->width;
-  Ty0 = yOffset + Form->y + (Form->height / 2) - 4;
-  Ty1 = yOffset + Form->y + (Form->height / 2) + 4;
+  UDWORD Tx0 = xOffset + Form->x;
+  UDWORD Tx1 = Tx0 + Form->width;
+  UDWORD Ty0 = yOffset + Form->y + (Form->height / 2) - 4;
+  UDWORD Ty1 = yOffset + Form->y + (Form->height / 2) + 4;
 
   if (Form->animCount == 0)
   {
@@ -1564,9 +1532,9 @@ void intClosePlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 
   Form->animCount++;
 
-  Range = (Form->height / 2) - 4;
-  Duration = (gameTime2 - Form->startTime) << 16;
-  APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
+  UDWORD Range = (Form->height / 2) - 4;
+  UDWORD Duration = (gameTime2 - Form->startTime) << 16;
+  UDWORD APos = (Range * (Duration / FORM_OPEN_ANIM_DURATION)) >> 16;
 
   Form->Ay0 = static_cast<UWORD>(yOffset + Form->y + APos);
   Form->Ay1 = static_cast<UWORD>(yOffset + Form->y + Form->height - APos);
@@ -1586,13 +1554,12 @@ void intClosePlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 void intDisplayPlainForm(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_TABFORM*)psWidget;
-  UDWORD x0, y0, x1, y1;
   UNUSEDPARAMETER(pColours);
 
-  x0 = xOffset + Form->x;
-  y0 = yOffset + Form->y;
-  x1 = x0 + Form->width;
-  y1 = y0 + Form->height;
+  UDWORD x0 = xOffset + Form->x;
+  UDWORD y0 = yOffset + Form->y;
+  UDWORD x1 = x0 + Form->width;
+  UDWORD y1 = y0 + Form->height;
 
   RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
 }
@@ -1630,14 +1597,13 @@ void intDisplayMissionClock(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  UDWORD flash;
 
   UNUSEDPARAMETER(pColours);
 
   //draw the background image
   iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_B((UDWORD)psWidget->pUserData)), x, y);
   //need to flash the timer when < 5 minutes remaining, but > 4 minutes
-  flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
+  UDWORD flash = UNPACKDWORD_TRI_A((UDWORD)psWidget->pUserData);
   if (flash AND ((gameTime2 / 250) % 2) == 0)
     iV_DrawTransImage(IntImages, static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)), x, y);
 }
@@ -1649,7 +1615,6 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y, flash;
-  UWORD ImageID;
   BOOL Hilight = FALSE;
   UNUSEDPARAMETER(pColours);
 
@@ -1683,7 +1648,7 @@ void intDisplayImageHilight(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UD
       Hilight = FALSE;
   }
 
-  ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
+  UWORD ImageID = static_cast<UWORD>(UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData));
 
 #ifdef _WIN32
   //need to flash the button if Full Transporter
@@ -1957,8 +1922,6 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
 {
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  BOOL Hilight = FALSE;
-  BOOL Down = FALSE;
   UBYTE DownTime = static_cast<UBYTE>(UNPACKDWORD_QUAD_C((UDWORD)psWidget->pUserData));
   UBYTE Index = static_cast<UBYTE>(UNPACKDWORD_QUAD_D((UDWORD)psWidget->pUserData));
   UBYTE flashing = static_cast<UBYTE>(UNPACKDWORD_QUAD_A((UDWORD)psWidget->pUserData));
@@ -1974,9 +1937,9 @@ void intDisplayReticuleButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, 
     return;
   }
 
-  Down = ((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
+  BOOL Down = ((W_BUTTON*)psWidget)->state & (WBUTS_DOWN | WBUTS_CLICKLOCK);
   //	Hilight = ((W_BUTTON*)psWidget)->state & WBUTS_HILITE;
-  Hilight = buttonIsHilite(psWidget);
+  BOOL Hilight = buttonIsHilite(psWidget);
 
   if (Down)
   {
@@ -2128,7 +2091,6 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   auto psButton = (W_BUTTON*)psWidget;
   UDWORD x = xOffset + psButton->x;
   UDWORD y = yOffset + psButton->y;
-  UBYTE Hilight = 0;
   UWORD ImageID;
 
   UNUSEDPARAMETER(pColours);
@@ -2138,7 +2100,7 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   else
     ImageID = static_cast<UWORD>((UNPACKDWORD_TRI_C((UDWORD)psWidget->pUserData)));
 
-  Hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
+  UBYTE Hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
   //	if (psButton->state & WBUTS_HILITE) 
   //	{
   //		Hilight = 1;
@@ -2169,15 +2131,14 @@ void intDisplayButtonPressed(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto psButton = (W_BUTTON*)psWidget;
-  STRUCTURE* psStruct;
   UDWORD x = xOffset + psButton->x;
   UDWORD y = yOffset + psButton->y;
-  UBYTE hilight = 0, down = 0;
+  UBYTE down = 0;
   UWORD imageID;
 
   UNUSEDPARAMETER(pColours);
 
-  psStruct = static_cast<STRUCTURE*>(psButton->pUserData);
+  STRUCTURE* psStruct = static_cast<STRUCTURE*>(psButton->pUserData);
   if (psStruct)
   {
     ASSERT_TEXT(StructIsFactory(psStruct), "intDisplayDPButton: structure is not a factory");
@@ -2185,7 +2146,7 @@ void intDisplayDPButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     if (psButton->state & (WBUTS_DOWN | WBUTS_LOCKED | WBUTS_CLICKLOCK))
       down = TRUE;
 
-    hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
+    UBYTE hilight = static_cast<UBYTE>(buttonIsHilite(psButton));
     //		if (psButton->state & WBUTS_HILITE) 
     //		{
     //			hilight = TRUE;
@@ -2241,7 +2202,6 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   auto Slider = (W_SLIDER*)psWidget;
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  SWORD sx;
   //SWORD x0,y0, x1;
 
   UNUSEDPARAMETER(pColours);
@@ -2255,7 +2215,7 @@ void intDisplaySlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   */
 
   //#ifdef _WIN32
-  sx = static_cast<SWORD>((Slider->width - Slider->barSize) * Slider->pos / Slider->numStops);
+  SWORD sx = static_cast<SWORD>((Slider->width - Slider->barSize) * Slider->pos / Slider->numStops);
   //#else
   //	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
   //	sx = (SWORD)((Slider->width-12 - Slider->barSize)
@@ -2272,7 +2232,6 @@ void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 #ifdef _WIN32
   auto psEditBox = (W_EDITBOX*)psWidget;
   UWORD iImageIDLeft, iImageIDMid, iImageIDRight;
-  UDWORD iX, iY, iDX, iXRight;
   UDWORD iXLeft = xOffset + psWidget->x, iYLeft = yOffset + psWidget->y;
 
   UNUSEDPARAMETER(pColours);
@@ -2291,14 +2250,14 @@ void intDisplayEditBox(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   }
 
   /* draw left side of bar */
-  iX = iXLeft;
-  iY = iYLeft;
+  UDWORD iX = iXLeft;
+  UDWORD iY = iYLeft;
   iV_DrawTransImage(IntImages, iImageIDLeft, iX, iY);
 
   /* draw middle of bar */
   iX += iV_GetImageWidth(IntImages, iImageIDLeft);
-  iDX = iV_GetImageWidth(IntImages, iImageIDMid);
-  iXRight = xOffset + psWidget->width - iV_GetImageWidth(IntImages, iImageIDRight);
+  UDWORD iDX = iV_GetImageWidth(IntImages, iImageIDMid);
+  UDWORD iXRight = xOffset + psWidget->width - iV_GetImageWidth(IntImages, iImageIDRight);
   while (iX < iXRight)
   {
     iV_DrawTransImage(IntImages, iImageIDMid, iX, iY);
@@ -2393,18 +2352,16 @@ void intDisplayNumber(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   UDWORD i = 0;
   UDWORD x = Label->x + xOffset;
   UDWORD y = Label->y + yOffset;
-  UDWORD Quantity;// = (UDWORD)Label->pUserData;
-  STRUCTURE* psStruct;
-  FACTORY* psFactory;
+  // = (UDWORD)Label->pUserData;
 
   UNUSEDPARAMETER(pColours);
 
   //Quantity depends on the factory
-  Quantity = 1;
+  UDWORD Quantity = 1;
   if (Label->pUserData != nullptr)
   {
-    psStruct = static_cast<STRUCTURE*>(Label->pUserData);
-    psFactory = (FACTORY*)psStruct->pFunctionality;
+    STRUCTURE* psStruct = static_cast<STRUCTURE*>(Label->pUserData);
+    FACTORY* psFactory = (FACTORY*)psStruct->pFunctionality;
     //psFactory = (FACTORY *)((STRUCTURE *)Label->pUserData)->pFunctionality;
     //if (psFactory->psSubject)
     {
@@ -2659,49 +2616,37 @@ void InitializeButtonData(void)
 
 void RefreshObjectButtons(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_OBJECTBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_OBJECTBUFFERS; i++)
     RENDERBUTTON_NOTINITIALISED(&ObjectBuffers[i]);
 }
 
 void RefreshSystem0Buttons(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_SYSTEM0BUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_SYSTEM0BUFFERS; i++)
     RENDERBUTTON_NOTINITIALISED(&System0Buffers[i]);
 }
 
 void RefreshTopicButtons(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_TOPICBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_TOPICBUFFERS; i++)
     RENDERBUTTON_NOTINITIALISED(&TopicBuffers[i]);
 }
 
 void RefreshStatsButtons(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_STATBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_STATBUFFERS; i++)
     RENDERBUTTON_NOTINITIALISED(&StatBuffers[i]);
 }
 
 void ClearObjectBuffers(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_OBJECTBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_OBJECTBUFFERS; i++)
     ClearObjectButtonBuffer(i);
 }
 
 void ClearTopicBuffers(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_TOPICBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_TOPICBUFFERS; i++)
     ClearTopicButtonBuffer(i);
 }
 
@@ -2725,9 +2670,7 @@ void ClearTopicButtonBuffer(SDWORD BufferID)
 
 SDWORD GetObjectBuffer(void)
 {
-  SDWORD i;
-
-  for (i = 0; i < NUM_OBJECTBUFFERS; i++)
+  for (SDWORD i = 0; i < NUM_OBJECTBUFFERS; i++)
     if (IsBufferInUse(&ObjectBuffers[i]) == FALSE)
       return i;
 
@@ -2736,9 +2679,7 @@ SDWORD GetObjectBuffer(void)
 
 SDWORD GetTopicBuffer(void)
 {
-  SDWORD i;
-
-  for (i = 0; i < NUM_TOPICBUFFERS; i++)
+  for (SDWORD i = 0; i < NUM_TOPICBUFFERS; i++)
     if (IsBufferInUse(&TopicBuffers[i]) == FALSE)
       return i;
 
@@ -2747,9 +2688,7 @@ SDWORD GetTopicBuffer(void)
 
 void ClearStatBuffers(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_STATBUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_STATBUFFERS; i++)
   {
     RENDERBUTTON_NOTINITIALISED(&StatBuffers[i]);	//  what have I done
     RENDERBUTTON_NOTINUSE(&StatBuffers[i]);
@@ -2760,9 +2699,7 @@ void ClearStatBuffers(void)
 
 SDWORD GetStatBuffer(void)
 {
-  SDWORD i;
-
-  for (i = 0; i < NUM_STATBUFFERS; i++)
+  for (SDWORD i = 0; i < NUM_STATBUFFERS; i++)
     if (IsBufferInUse(&StatBuffers[i]) == FALSE)
       return i;
 
@@ -2773,9 +2710,7 @@ SDWORD GetStatBuffer(void)
 NB On the PC there are 80!!!!!*/
 void ClearSystem0Buffers(void)
 {
-  UDWORD i;
-
-  for (i = 0; i < NUM_SYSTEM0BUFFERS; i++)
+  for (UDWORD i = 0; i < NUM_SYSTEM0BUFFERS; i++)
     ClearSystem0ButtonBuffer(i);
 }
 
@@ -2790,16 +2725,13 @@ void ClearSystem0ButtonBuffer(SDWORD BufferID)
 
 SDWORD GetSystem0Buffer(void)
 {
-  SDWORD i;
-
-  for (i = 0; i < NUM_SYSTEM0BUFFERS; i++)
+  for (SDWORD i = 0; i < NUM_SYSTEM0BUFFERS; i++)
     if (IsBufferInUse(&System0Buffers[i]) == FALSE)
       return i;
 
   return -1;
 }
 
-#ifdef _WIN32
 // Free up data for interface buttons.
 //
 void DeleteButtonData(void)
@@ -2829,31 +2761,11 @@ void DeleteButtonData(void)
     iV_SurfaceDestroy(System0Surfaces[i].Surface);
   }
 }
-#else
-// Free up data for interface buttons.
-//
-void DeleteButtonData(void)
-{
-//	UDWORD i;
-//	for(i=0; i<NUM_OBJECTSURFACES; i++) {
-//		iV_SurfaceDestroy(ObjectSurfaces[i].Surface);
-//	}
-//
-//	for(i=0; i<NUM_TOPICSURFACES; i++) {
-//		iV_SurfaceDestroy(TopicSurfaces[i].Surface);
-//	}
-//
-//	for(i=0; i<NUM_STATSURFACES; i++) {
-//		iV_SurfaceDestroy(StatSurfaces[i].Surface);
-//	}
-}
-#endif
 
 UWORD ButXPos = 0;
 UWORD ButYPos = 0;
 UWORD ButWidth, ButHeight;
 
-#ifdef _WIN32
 void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height)
 {
   if (pie_Hardware())
@@ -2871,38 +2783,9 @@ void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height)
   }
 }
 
-#else
-
-void OpenButtonRender(UWORD XPos,UWORD YPos,UWORD Width,UWORD Height)
-{
-
-		ButXPos = XPos;
-		ButYPos = YPos;
-		ButWidth = Width;
-		ButHeight = Height;
-//		pie_Set2DClip(XPos,YPos,(UWORD)(XPos+Width),(UWORD)(YPos+Height));		// dont think this is needed
-
-// Set up the clip area stuff
-//  - this defines where the clip is used
-		SetButtonClipDetails(XPos,YPos,Width,Height);
-//		DBPRINTF(("openbuttonrender @ (%d,%d - %d,%d)  %d\n",XPos,YPos,Width,Height,psxiv_GetIMDZ()));
-}
-	
-
-#endif
-
 void CloseButtonRender(void)
 {
-#ifdef _WIN32
-  if (pie_Hardware())
     pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, psRendSurface->width - CLIP_BORDER, psRendSurface->height - CLIP_BORDER);
-#else
-	ClearButtonClipDetails();
-
-
-
-//	DBPRINTF(("closebuttonrender @  %d\n",psxiv_GetIMDZ()));
-#endif
 }
 
 // Clear a button bitmap. ( copy the button background ).
@@ -2927,12 +2810,10 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
   UDWORD Size;
   iVector Rotation, Position, NullVector;
   UDWORD ox, oy;
-  BUTTON_SURFACE* ButSurf;
   UDWORD Radius;
-  UDWORD basePlateSize;
   SDWORD scale;
 
-  ButSurf = Buffer->ButSurf;
+  BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
   if (Down)
     ox = oy = 2;
@@ -3025,7 +2906,9 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
       iV_RenderAssign(iV_MODE_4101, &rendSurface);
   }
   else
-  {	// Just drawing a single IMD.
+  {
+    UDWORD basePlateSize;
+    // Just drawing a single IMD.
     if (!pie_Hardware())
       iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
 
@@ -3054,9 +2937,6 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
       Radius = getComponentRadius(static_cast<BASE_STATS*>(Object));
       Size = 2;//small structure
       scale = rescaleButtonObject(Radius, COMP_BUT_SCALE, COMPONENT_RADIUS);
-      //scale = COMP_BUT_SCALE;
-      //ASSERT_TEXT(Radius <= OBJECT_RADIUS,"Object too big for button - %s", 
-      //		((BASE_STATS*)Object)->pName));
     }
     else if (IMDType == IMDTYPE_RESEARCH)
     {
@@ -3123,11 +3003,7 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     }
     else
     {
-#ifdef _WIN32
       Radius = static_cast<iIMDShape*>(Object)->sradius;
-#else
-			Radius = ((iIMDShape*)Object)->radius;
-#endif
       if (Radius <= 128)
       {
         Size = 2;//small structure
@@ -3161,14 +3037,6 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
 
     if (ImageFile)
       iV_DrawTransImage(ImageFile, ImageID, ButXPos + ox, ButYPos + oy);
-    //there may be an extra icon for research buttons now - AB 9/1/99
-    /*if (IMDType == IMDTYPE_RESEARCH)
-          {
-              if (((RESEARCH *)Object)->subGroup != NO_RESEARCH_ICON)
-              {
-                  iV_DrawTransImage(ImageFile,((RESEARCH *)Object)->subGroup,ButXPos+ox + 40,ButYPos+oy);
-              }
-          }*/
 
     pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
 
@@ -3185,10 +3053,6 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
       displayIMDButton(static_cast<iIMDShape*>(Object), &Rotation, &Position,TRUE, scale);
 
     pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
-
-    /* Reassign the render buffer to be back to normal */
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_4101, &rendSurface);
   }
 }
 
@@ -3196,26 +3060,18 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
 //
 void CreateImageButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType)
 {
-  UDWORD ox, oy;
+  UDWORD oy;
 
   BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
   if (!pie_Hardware())
     iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
 
-  ox = oy = 0;
-  /*if(Down) 
-  {
-    ox = oy = 2;
-  } */
+  UDWORD ox = oy = 0;
 
   ClearButton(Down, 0, buttonType);
 
   iV_DrawTransImage(ImageFile, ImageID, ButXPos + ox, ButYPos + oy);
-  //	DrawTransImageSR(Image,ox,oy);
-
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_4101, &rendSurface);
 }
 
 // Create a blank button.
@@ -3237,58 +3093,13 @@ void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType)
 
   // Draw a question mark, bit of quick hack this.
   iV_DrawTransImage(IntImages, IMAGE_QUESTION_MARK, ButXPos + ox + 10, ButYPos + oy + 3);
-
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_4101, &rendSurface);
 }
 
 // Render a button to display memory.
 //
 void RenderButton(WIDGET* psWidget, RENDERED_BUTTON* Buffer, UDWORD x, UDWORD y, UDWORD buttonType, BOOL Down)
 {
-#ifdef _WIN32
-
-  BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
-  UWORD ImageID;
   UNUSEDPARAMETER(psWidget);
-
-  if (!pie_Hardware())
-  {
-    DrawBegin();
-
-    if (Down)
-    {
-      if (buttonType == TOPBUTTON)
-        ImageID = IMAGE_BUT0_DOWN;
-      else
-        ImageID = IMAGE_BUTB0_DOWN;
-    }
-    else
-    {
-      if (buttonType == TOPBUTTON)
-        ImageID = IMAGE_BUT0_UP;
-      else
-        ImageID = IMAGE_BUTB0_UP;
-    }
-
-    iV_ppBitmapTrans(ButSurf->Buffer, x, y, iV_GetImageWidth(IntImages, ImageID), iV_GetImageHeight(IntImages, ImageID), ButSurf->Surface->width);
-
-    DrawEnd();
-  }
-
-#else
-
-#ifndef BUTTONS_ALWAYS
-	x = XToPSX(x);	///2;
-	y = YToPSX(y);	///2;
-
-	AddSprt32k(x,y,
-		Buffer->ButSurf->Surface->VRAMLocation.w, Buffer->ButSurf->Surface->VRAMLocation.h,
-		Buffer->ButSurf->Surface->VRAMLocation.x, Buffer->ButSurf->Surface->VRAMLocation.y,
-		iV_GetOTIndex_PSX());
-#endif
-
-#endif
 }
 
 // Returns TRUE if the droid is currently demolishing something or moving to demolish something.
@@ -3342,8 +3153,6 @@ BOOL DroidIsBuilding(DROID* Droid)
     return FALSE;
   if (orderStateObj(Droid, DORDER_BUILD, (BASE_OBJECT**)&Structure) ||	// Is building or helping?
     orderStateObj(Droid, DORDER_HELPBUILD, (BASE_OBJECT**)&Structure))
-    //		DBPRINTF(("%p : %d %d\n",Droid,orderStateObj(Droid, DORDER_BUILD,(BASE_OBJECT**)&Structure),
-    //						orderStateObj(Droid, DORDER_HELPBUILD,(BASE_OBJECT**)&Structure)));
 
     return TRUE;
 
@@ -3382,10 +3191,9 @@ STRUCTURE* DroidGetBuildStructure(DROID* Droid)
 // Get the first factory assigned to a command droid
 STRUCTURE* droidGetCommandFactory(DROID* psDroid)
 {
-  SDWORD inc;
   STRUCTURE* psCurr;
 
-  for (inc = 0; inc < MAX_FACTORY; inc++)
+  for (SDWORD inc = 0; inc < MAX_FACTORY; inc++)
   {
     if (psDroid->secondaryOrder & (1 << (inc + DSS_ASSPROD_SHIFT)))
       // found an assigned factory - look for it in the lists
@@ -3422,11 +3230,6 @@ BASE_STATS* DroidGetBuildStats(DROID* Droid)
 
 iIMDShape* DroidGetIMD(DROID* Droid) { return Droid->sDisplay.imd; }
 
-/*UDWORD DroidGetIMDIndex(DROID *Droid)
-{
-	return Droid->imdNum;
-}*/
-
 BOOL StructureIsManufacturing(STRUCTURE* Structure)
 {
   return ((Structure->pStructureType->type == REF_FACTORY OR Structure->pStructureType->type == REF_CYBORG_FACTORY OR Structure->pStructureType->type
@@ -3444,29 +3247,10 @@ RESEARCH_FACILITY* StructureGetResearch(STRUCTURE* Structure) { return (RESEARCH
 
 iIMDShape* StructureGetIMD(STRUCTURE* Structure)
 {
-  //	return buildingIMDs[aBuildingIMDs[Structure->player][Structure->pStructureType->type]];
   return Structure->pStructureType->pIMD;
 }
 
 DROID_TEMPLATE* FactoryGetTemplate(FACTORY* Factory) { return (DROID_TEMPLATE*)Factory->psSubject; }
-
-//iIMDShape *TemplateGetIMD(DROID_TEMPLATE *Template,UDWORD Player)
-//{
-////	return droidIMDs[GetIMDFromTemplate(Template,Player)];
-//	return NULL;
-//}
-//
-///*UDWORD TemplateGetIMDIndex(DROID_TEMPLATE *Template,UDWORD Player)
-//{
-//	return GetIMDFromTemplate(Template,Player);
-//}*/
-//
-//SDWORD ResearchGetImage(RESEARCH_FACILITY *Research)
-//{
-//	UNUSEDPARAMETER(Research);
-//
-//	return 0;	//IMAGE_RESITEM;
-//}
 
 BOOL StatIsStructure(BASE_STATS* Stat) { return (Stat->ref >= REF_STRUCTURE_START && Stat->ref < REF_STRUCTURE_START + REF_RANGE); }
 
@@ -3475,27 +3259,13 @@ BOOL StatIsFeature(BASE_STATS* Stat) { return (Stat->ref >= REF_FEATURE_START &&
 iIMDShape* StatGetStructureIMD(BASE_STATS* Stat, UDWORD Player)
 {
   (void)Player;
-  //return buildingIMDs[aBuildingIMDs[Player][((STRUCTURE_STATS*)Stat)->type]];
   return ((STRUCTURE_STATS*)Stat)->pIMD;
 }
 
 BOOL StatIsTemplate(BASE_STATS* Stat) { return (Stat->ref >= REF_TEMPLATE_START && Stat->ref < REF_TEMPLATE_START + REF_RANGE); }
 
-//iIMDShape *StatGetTemplateIMD(BASE_STATS *Stat,UDWORD Player)
-//{
-//	return TemplateGetIMD((DROID_TEMPLATE*)Stat,Player);
-//}
-//
-///*UDWORD StatGetTemplateIMDIndex(BASE_STATS *Stat,UDWORD Player)
-//{
-//	return TemplateGetIMDIndex((DROID_TEMPLATE*)Stat,Player);
-//}*/
-
-//BOOL StatIsComponent(BASE_STATS *Stat)
 SDWORD StatIsComponent(BASE_STATS* Stat)
 {
-  SDWORD compID = -1;
-
   if (Stat->ref >= REF_BODY_START && Stat->ref < REF_BODY_START + REF_RANGE)
     //return TRUE;
     return COMP_BODY;
@@ -3532,22 +3302,9 @@ SDWORD StatIsComponent(BASE_STATS* Stat)
   return COMP_UNKNOWN;
 }
 
-//iIMDShape *StatGetComponentIMD(BASE_STATS *Stat)
-//iIMDShape *StatGetComponentIMD(BASE_STATS *Stat, SDWORD compID)
 BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, iIMDShape** MountIMD)
 {
   WEAPON_STATS* psWStat;
-  /*SWORD ID;
-
-  ID = GetTokenID(CompIMDIDs,Stat->pName);
-  if(ID >= 0) {
-    return componentIMDs[ID];
-  }
-
-  ASSERT_TEXT(0,"StatGetComponent : Unknown component"));*/
-
-  //	COMP_BASE_STATS *CompStat = (COMP_BASE_STATS *)Stat;
-  //	DBPRINTF(("%s\n",Stat->pName));
 
   *CompIMD = nullptr;
   *MountIMD = nullptr;
@@ -3557,14 +3314,8 @@ BOOL StatGetComponentIMD(BASE_STATS* Stat, SDWORD compID, iIMDShape** CompIMD, i
     case COMP_BODY:
       *CompIMD = ((COMP_BASE_STATS*)Stat)->pIMD;
       return TRUE;
-    //		return ((COMP_BASE_STATS *)Stat)->pIMD;
 
     case COMP_BRAIN:
-      //		ASSERT_TEXT( ((UBYTE*)Stat >= (UBYTE*)asCommandDroids) &&
-      //				 ((UBYTE*)Stat < (UBYTE*)asCommandDroids + sizeof(asCommandDroids)),
-      //				 "StatGetComponentIMD: This 'BRAIN_STATS' is actually meant to be a 'COMMAND_DROID'"));
-
-      //		psWStat = asWeaponStats + ((COMMAND_DROID *)Stat)->nWeapStat;
       psWStat = ((BRAIN_STATS*)Stat)->psWeaponStat;
       *MountIMD = psWStat->pMountGraphic;
       *CompIMD = psWStat->pIMD;
@@ -3629,85 +3380,27 @@ void StatGetResearchImage(BASE_STATS* psStat, SDWORD* Image, iIMDShape** Shape, 
   }
 }
 
-// Find a token in the specified token list and return it's ID.
-//
-/*SWORD GetTokenID(TOKENID *Tok,STRING *Token)
-{
-	while(Tok->Token!=NULL) {
-		if(strcmp(Tok->Token,Token) == 0) {
-			return Tok->ID;
-		}
-		Tok++;
-	}
-
-	//test for all - AB		
-//	return IMD_DEFAULT;
-	return -1;
-}*/
-
-// Find a token in the specified token list and return it's Index.
-//
-/*SWORD FindTokenID(TOKENID *Tok,STRING *Token)
-{
-	SWORD Index = 0;
-	while(Tok->Token!=NULL) {
-		if(strcmp(Tok->Token,Token) == 0) {
-			return Index;
-		}
-		Index++;
-		Tok++;
-	}
-
-	return -1;
-}*/
-
-//void intDisplayBorderForm(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours)
-//{
-//	W_TABFORM *Form = (W_TABFORM*)psWidget;
-//	UDWORD x0,y0,x1,y1;
-//	UNUSEDPARAMETER(pColours);
-//
-//	x0 = xOffset+Form->x;
-//	y0 = yOffset+Form->y;
-//	x1 = x0 + Form->width;
-//	y1 = y0 + Form->height;
-//
-//	AdjustTabFormSize(Form,&x0,&y0,&x1,&y1);
-//
-//	RenderWindowFrame(&FrameNormal,x0,y0,x1-x0,y1-y0);
-//}
-
 #define	DRAW_BAR_TEXT	1
-
-#ifdef _WIN32
 
 /* Draws a stats bar for the design screen */
 void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto BarGraph = (W_BARGRAPH*)psWidget;
-  SDWORD x0, y0, iX, iY;
+  SDWORD iX, iY;
   static char szVal[6], szCheckWidth[6] = "00000";
 
   UNUSEDPARAMETER(pColours);
 
-  x0 = xOffset + BarGraph->x;
-  y0 = yOffset + BarGraph->y;
-
-  //	//draw the background image
-  //	iV_DrawTransImage(IntImages,IMAGE_DES_STATSBACK,x0,y0);
+  SDWORD x0 = xOffset + BarGraph->x;
+  SDWORD y0 = yOffset + BarGraph->y;
 
   //increment for the position of the level indicator
   x0 += 3;
   y0 += 3;
 
   /* indent to allow text value */
-#if	DRAW_BAR_TEXT && !defined(PSX)
   iX = x0 + iV_GetTextWidth(szCheckWidth);
   iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
-#else
-	iX = x0;
-	iY = y0;
-#endif
 
   //draw current value section
   iV_DrawImageRect(IntImages, IMAGE_DES_STATSCURR, iX, y0, 0, 0, BarGraph->majorSize, iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR));
@@ -3727,87 +3420,34 @@ void intDisplayStatsBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   }
 }
 
-#else	// Start of PSX version.
-
-/* Draws a stats bar for the design screen */
-void intDisplayStatsBar(WIDGET *psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD *pColours)
-{
-	W_BARGRAPH *BarGraph = (W_BARGRAPH*)psWidget;
-	SDWORD x0, y0;
-	SDWORD MinorWidth,MajorWidth;
-	UNUSEDPARAMETER(pColours);
-
-	x0 = xOffset + BarGraph->x + 3;
-	y0 = yOffset + BarGraph->y + 3;
-//	y0 = y0&0xfffe;
-
-	x0 = XToPSX(x0);
-	y0 = YToPSX(y0);
-	MajorWidth = WidthToPSX(BarGraph->majorSize);
-	MinorWidth = WidthToPSX(BarGraph->minorSize);
-
-	iV_SetScaleFlags_PSX(IV_SCALE_NONE);	//IV_SCALE_POSITION | IV_SCALE_WIDTH);
-
-	//draw current value section
-	iV_DrawImageRect( IntImages, IMAGE_DES_STATSCURR, x0, y0, 0, 0,
-			MajorWidth, iV_GetImageHeightNoCC(IntImages,IMAGE_DES_STATSCURR));
-
-	//draw the comparison value - only if not zero
-	if (BarGraph->minorSize != 0)
-	{
-		iV_DrawTransImage(IntImages,IMAGE_DES_STATSCOMP,x0+MinorWidth ,y0-1);
-	}
-
-	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);
-}
-
-#endif	// intDisplayStatsBar() : end of PSX version.
-
-#ifdef _WIN32
-
 /* Draws a Template Power Bar for the Design Screen */
 void intDisplayDesignPowerBar(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto BarGraph = (W_BARGRAPH*)psWidget;
-  SDWORD x0, y0, iX, iY;
+  SDWORD iX, iY;
   UDWORD width, barWidth;
   static char szVal[6], szCheckWidth[6] = "00000";
-  UBYTE arbitaryOffset;
 
   UNUSEDPARAMETER(pColours);
 
-  x0 = xOffset + BarGraph->x;
-  y0 = yOffset + BarGraph->y;
-
-  //this is a % so need to work out how much of the bar to draw
-  /*
-// If power required is greater than Design Power bar then set to max
-if (BarGraph->majorSize > BarGraph->width)
-{
-  BarGraph->majorSize = BarGraph->width;
-}*/
+  SDWORD x0 = xOffset + BarGraph->x;
+  SDWORD y0 = yOffset + BarGraph->y;
 
   DrawBegin();
 
   //draw the background image
   iV_DrawImage(IntImages, IMAGE_DES_POWERBAR_LEFT, x0, y0);
   iV_DrawImage(IntImages, IMAGE_DES_POWERBAR_RIGHT,
-               //xOffset+psWidget->width-iV_GetImageWidth(IntImages, IMAGE_DES_POWERBAR_RIGHT),y0);
                x0 + psWidget->width - iV_GetImageWidth(IntImages, IMAGE_DES_POWERBAR_RIGHT), y0);
 
   //increment for the position of the bars within the background image
-  arbitaryOffset = 3;
+  UBYTE arbitaryOffset = 3;
   x0 += arbitaryOffset;
   y0 += arbitaryOffset;
 
   /* indent to allow text value */
-#if	DRAW_BAR_TEXT && !defined(PSX)
   iX = x0 + iV_GetTextWidth(szCheckWidth);
   iY = y0 + (iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR) - iV_GetTextLineSize()) / 2 - iV_GetTextAboveBase();
-#else
-	iX = x0;
-	iY = y0;
-#endif
 
   //adjust the width based on the text drawn
   barWidth = BarGraph->width - (iX - x0 + arbitaryOffset);
@@ -3818,7 +3458,6 @@ if (BarGraph->majorSize > BarGraph->width)
 
   //draw current value section
   iV_DrawImageRect(IntImages, IMAGE_DES_STATSCURR, iX, y0, 0, 0,
-                   //BarGraph->majorSize, iV_GetImageHeight(IntImages,IMAGE_DES_STATSCURR));
                    width, iV_GetImageHeight(IntImages, IMAGE_DES_STATSCURR));
 
   /* draw text value */
@@ -3835,68 +3474,12 @@ if (BarGraph->majorSize > BarGraph->width)
     width = BarGraph->minorSize * barWidth / 100;
     if (width > barWidth)
       width = barWidth;
-    //iV_DrawTransImage(IntImages,IMAGE_DES_STATSCOMP,x0+BarGraph->minorSize ,y0);
     iV_DrawTransImage(IntImages, IMAGE_DES_STATSCOMP, iX + width, y0);
   }
 
   DrawEnd();
 }
 
-#else // PSX Version
-
-/* Draws a Template Power Bar for the Design Screen */
-void intDisplayDesignPowerBar(WIDGET *psWidget, UDWORD xOffset, 
-							  UDWORD yOffset, UDWORD *pColours)
-{
-	W_BARGRAPH *BarGraph = (W_BARGRAPH*)psWidget;
-	SDWORD		x0,y0;
-	SDWORD MinorWidth,MajorWidth;
-	UNUSEDPARAMETER(pColours);
-
-	// If power required is greater than Design Power bar then set to max
-	if (BarGraph->majorSize > BarGraph->width)
-	{
-		BarGraph->majorSize = BarGraph->width;
-	}
-
-	x0 = xOffset + BarGraph->x+3;
-	y0 = yOffset + BarGraph->y+3;
-	y0 = y0&0xfffe;
-
-	x0 = XToPSX(x0);
-	y0 = YToPSX(y0);
-	MajorWidth = WidthToPSX(BarGraph->majorSize);
-	MinorWidth = WidthToPSX(BarGraph->minorSize);
-
-	iV_SetScaleFlags_PSX(IV_SCALE_NONE);	//IV_SCALE_POSITION | IV_SCALE_SIZE);	//WIDTH);
-
-	//draw current value section
-	iV_DrawImageRect(IntImages,IMAGE_DES_STATSCURR,	x0, y0, 0, 0,
-						MajorWidth, iV_GetImageHeightNoCC(IntImages,IMAGE_DES_STATSCURR));
-
-	//draw the comparison value - only if not zero
-	if (BarGraph->minorSize != 0)
-	{
-		iV_DrawTransImage(IntImages,IMAGE_DES_STATSCOMP,x0+MinorWidth ,y0-1);
-	}
-
-	x0 -= 3;
-	//draw the background image
-	iV_DrawImage(IntImages,IMAGE_DES_POWERBARLEFT,x0,y0);
-
-	iV_DrawImage(IntImages,IMAGE_DES_POWERBARRIGHT,
-		x0+WidthToPSX(psWidget->width)-iV_GetImageWidthNoCC(IntImages, IMAGE_DES_POWERBARRIGHT)-12,y0);
-
-	iV_DrawImageRect(IntImages,IMAGE_DES_POWERBACK,
-						x0+iV_GetImageWidthNoCC(IntImages, IMAGE_DES_POWERBARLEFT), y0,
-						0, 0,
-						WidthToPSX(psWidget->width)-iV_GetImageWidthNoCC(IntImages, IMAGE_DES_POWERBARRIGHT)-12,
-						iV_GetImageHeightNoCC(IntImages,IMAGE_DES_POWERBACK));
-
-	iV_SetScaleFlags_PSX(IV_SCALE_POSITION | IV_SCALE_SIZE);
-}
-
-#endif	// intDisplayDesignPowerBar() : End of PSX version.
 
 // Widget callback function to play an audio track.
 //
@@ -3907,18 +3490,13 @@ void WidgetAudioCallback(int AudioID)
   static SDWORD LastTimeAudio;
   if (AudioID >= 0)
   {
-    //		DBPRINTF(("%d\n",AudioID));
-
-    SDWORD TimeSinceLastWidgetBeep;
-
     // Don't allow a widget beep if one was made in the last WIDGETBEEPGAP milliseconds
     // This stops double beeps happening (which seems to happen all the time)
-    TimeSinceLastWidgetBeep = gameTime2 - LastTimeAudio;
+    SDWORD TimeSinceLastWidgetBeep = gameTime2 - LastTimeAudio;
     if (TimeSinceLastWidgetBeep < 0 || TimeSinceLastWidgetBeep > WIDGETBEEPGAP)
     {
       LastTimeAudio = gameTime2;
       audio_PlayTrack(AudioID);
-      //			DBPRINTF(("AudioID %d\n",AudioID));
     }
   }
 }
@@ -3927,56 +3505,34 @@ void WidgetAudioCallback(int AudioID)
 void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
   auto Form = (W_CLICKFORM*)psWidget;
-  BOOL Down;
   BOOL Hilight = FALSE;
   auto Buffer = static_cast<RENDERED_BUTTON*>(Form->pUserData);
-  DROID* psDroid = nullptr;
   UDWORD gfxId;
 
   UNUSEDPARAMETER(pColours);
 
   OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
 
-  Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
+  BOOL Down = Form->state & (WCLICK_DOWN | WCLICK_LOCKED | WCLICK_CLICKLOCK);
 
   //allocate this outside of the if so the rank icons are always draw
-  psDroid = static_cast<DROID*>(Buffer->Data);
+  DROID* psDroid = static_cast<DROID*>(Buffer->Data);
   //there should always be a droid associated with the button
-  
-#ifdef _WIN32
-  /*	if( (pie_GetRenderEngine() == ENGINE_GLIDE) || (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || 
-    (Form->state!=Buffer->State) ) 
-  */
-  if (pie_Hardware() || (IsBufferInitialized(Buffer) == FALSE) || (Form->state & WCLICK_HILITE) || (Form->state != Buffer->State))
-#else
-#ifndef BUTTONS_ALWAYS
-	if( (IsBufferInitialized(Buffer)==FALSE) || (Form->state & WCLICK_HILITE) || (Form->state!=Buffer->State)  )
-#else
-	if(1)
-#endif
-#endif
 
-  {
-    Hilight = Form->state & WCLICK_HILITE;
+  Hilight = Form->state & WCLICK_HILITE;
 
-    if (Hilight)
-      Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
+  if (Hilight)
+    Buffer->ImdRotation += static_cast<UWORD>((BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC);
 
-    Hilight = formIsHilite(Form);
+  Hilight = formIsHilite(Form);
 
-    Buffer->State = Form->state;
+  Buffer->State = Form->state;
 
-    //psDroid = (DROID*)Buffer->Data;
-
-    //there should always be a droid associated with the button
-    //    //	"intDisplayTransportButton: invalid droid pointer"));
-
-    if (psDroid)
-      RenderToButton(nullptr, 0, psDroid, psDroid->player, Buffer, Down, IMDTYPE_DROID,TOPBUTTON);
-    else
-      RenderBlankToButton(Buffer, Down,TOPBUTTON);
-    RENDERBUTTON_INITIALISED(Buffer);
-  }
+  if (psDroid)
+    RenderToButton(nullptr, 0, psDroid, psDroid->player, Buffer, Down, IMDTYPE_DROID,TOPBUTTON);
+  else
+    RenderBlankToButton(Buffer, Down,TOPBUTTON);
+  RENDERBUTTON_INITIALISED(Buffer);
 
   // Draw the button.
   RenderButton(psWidget, Buffer, xOffset + Form->x, yOffset + Form->y, TOPBUTTON, Down);
@@ -4003,48 +3559,23 @@ void intDisplayTransportButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
 /*draws blips on radar to represent Proximity Display and damaged structures*/
 void drawRadarBlips()
 {
-  PROXIMITY_DISPLAY* psProxDisp;
-  //	STRUCTURE			*psBuilding;
-  FEATURE* psFeature;
-  //VIEW_PROXIMITY		*pViewProximity;
-  //SDWORD				x, y;
   UWORD imageID;
-  UDWORD VisWidth, VisHeight, delay = 150;
+  UDWORD delay = 150;
   PROX_TYPE proxType;
-  BOOL bGlide;
 
-#ifdef _WIN32
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    bGlide = TRUE;
-  else
-    bGlide = FALSE;
-
-#endif
-  /*#ifdef _WIN32
-    SDWORD				radarX,radarY;		// for multiplayer blips
-    //FEATURE				*psFeature;			// ditto. Needed always now!
-  #endif*/
-
-#ifdef PSX
-	VisWidth = RADWIDTH / 2;
-	VisHeight = RADHEIGHT / 2;
-#else
-  VisWidth = RADWIDTH;
-  VisHeight = RADHEIGHT;
-#endif
+  UDWORD VisWidth = RADWIDTH;
+  UDWORD VisHeight = RADHEIGHT;
 
   /* Go through all the proximity Displays*/
-  for (psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
+  for (PROXIMITY_DISPLAY* psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
     //check it is within the radar coords
     if (psProxDisp->radarX > 0 AND psProxDisp->radarX < VisWidth AND psProxDisp->radarY > 0 AND psProxDisp->radarY < VisHeight)
     {
-      //pViewProximity = (VIEW_PROXIMITY*)psProxDisp->psMessage->
-      //	pViewData->pData;
       if (psProxDisp->type == POS_PROXDATA)
         proxType = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData)->proxType;
       else
       {
-        psFeature = (FEATURE*)psProxDisp->psMessage->pViewData;
+        FEATURE* psFeature = (FEATURE*)psProxDisp->psMessage->pViewData;
         if (psFeature AND psFeature->psStats->subType == FEAT_OIL_RESOURCE)
           proxType = PROX_RESOURCE;
         else
@@ -4055,13 +3586,7 @@ void drawRadarBlips()
       //if the message is read - don't animate
       if (psProxDisp->psMessage->read)
       {
-#ifdef _WIN32
-        //imageID = (UWORD)(IMAGE_RAD_ENM3 + (pViewProximity->
-        //	proxType * (NUM_PULSES + 1)));
         imageID = static_cast<UWORD>(IMAGE_RAD_ENM3 + (proxType * (NUM_PULSES + 1)));
-#else
-				imageID = (UWORD)(IMAGE_RAD_ENM3);
-#endif
       }
       else
       {
@@ -4073,139 +3598,12 @@ void drawRadarBlips()
             psProxDisp->strobe = 0;
           psProxDisp->timeLastDrawn = gameTime2;
         }
-#ifdef _WIN32
-        //imageID = (UWORD)(IMAGE_RAD_ENM1 + psProxDisp->strobe + (
-        //	pViewProximity->proxType * (NUM_PULSES + 1)));
         imageID = static_cast<UWORD>(IMAGE_RAD_ENM1 + psProxDisp->strobe + (proxType * (NUM_PULSES + 1)));
-#else
-				imageID = (UWORD)(IMAGE_RAD_ENM1 + psProxDisp->strobe);
-#endif
       }
       //draw the 'blip'
-#ifdef _WIN32
-      if (bGlide == TRUE)
-      {
-        pie_SetAdditiveSprites(TRUE);
-        pie_SetAdditiveSpriteLevel(0xc0ffffff);
-      }
-
       iV_DrawImage(IntImages, imageID, psProxDisp->radarX + RADTLX, psProxDisp->radarY + RADTLY);
-
-      if (bGlide == TRUE)
-        pie_SetAdditiveSprites(FALSE);
-#else
-			{
-				PIE PieParams;
-
-				PieParams.Flags = PIE_COLOURED;
-				//SetColourByProxType(pViewProximity->proxType,&PieParams);
-				SetColourByProxType(proxType,&PieParams);
-				DrawImageParam_PSX(IntImages,imageID, psProxDisp->radarX*2 + RADTLX, 
-					psProxDisp->radarY*2 + RADTLY,&PieParams);
-
-			}
-#endif
     }
-
-  /*
-	for (psBuilding = apsStructLists[selectedPlayer]; psBuilding != NULL; 
-		psBuilding = psBuilding->psNext)
-	{
-		//check it is within the radar coords
-		if (psBuilding->radarX > 0 AND psBuilding->radarX < VisWidth AND 
-			psBuilding->radarY > 0 AND psBuilding->radarY < VisHeight)
-		{
-			//check if recently damaged
-			if (psBuilding->timeLastHit)
-			{
-				if (((gameTime/250) % 2) == 0)
-				{
-					imageID = IMAGE_RAD_ENMREAD;
-				}
-				else
-				{
-					imageID = 0;//IMAGE_RAD_ENM1;
-				}
-				//turn blips off if been on for long enough
-				if (psBuilding->timeLastHit + ATTACK_CB_PAUSE < gameTime)
-				{
-					psBuilding->timeLastHit = 0;
-				}
-				//draw the 'blip'
-				if (imageID)
-				{
-#ifdef _WIN32
-					iV_DrawTransImage(IntImages,imageID, psBuilding->radarX + RADTLX, 
-						psBuilding->radarY + RADTLY);
-#else
-					iV_DrawTransImage(IntImages,imageID, psBuilding->radarX*2 + RADTLX, 
-									psBuilding->radarY*2 + RADTLY);
-#endif
-				}
-			}
-		}
-	}
-	*/
-
-  // deathmatch code
-  //#ifdef _WIN32	
-  //	if(bMultiPlayer && (game.type == DMATCH))
-  //	{
-  //		for (psFeature = apsFeatureLists[0]; psFeature != NULL; psFeature = 
-  //			psFeature->psNext)
-  //		{
-  //			if( psFeature->psStats->subType == FEAT_GEN_ARTE)	// it's an artifact.
-  //			{
-  //				worldPosToRadarPos(psFeature->x >> TILE_SHIFT ,
-  //								   psFeature->y >> TILE_SHIFT,  &radarX,&radarY);
-  //				if (radarX > 0 && radarX < (SDWORD)VisWidth &&			// it's visable.
-  //					radarY > 0 && radarY < (SDWORD)VisHeight)
-  //				{
-  //					iV_DrawTransImage(IntImages,(UWORD)(IMAGE_RAD_ENM3),radarX + RADTLX, radarY + RADTLY);
-  //				}
-  //			}
-  //		}
-  //	}
-  //#endif
 }
-
-/*draws blips on world to represent Proximity Messages - no longer the Green Arrow!*/
-/*void drawProximityBlips()
-{
-	PROXIMITY_DISPLAY	*psProxDisp;
-	VIEW_PROXIMITY		*pViewProximity;
-	UWORD				imageID;
-	UDWORD				VisWidth, VisHeight, delay = 150;
-
-	// Go through all the proximity Displays
-	for (psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != NULL; 
-		psProxDisp = psProxDisp->psNext)
-	{
-		pViewProximity = (VIEW_PROXIMITY*)psProxDisp->psMessage->pViewData->pData;
-		// Is the Message worth rendering? 
-		if(clipXY(pViewProximity->x,pViewProximity->y))
-		{
-			//if the message is read - don't draw
-			if (!psProxDisp->psMessage->read)
-			{
-				//draw animated - use same timings as radar blips
-				if ((gameTime2 - psProxDisp->timeLastDrawn) > delay)
-				{
-					psProxDisp->strobe++;
-					if (psProxDisp->strobe > (NUM_PULSES-1))
-					{
-						psProxDisp->strobe = 0;
-					}
-					psProxDisp->timeLastDrawn = gameTime2;
-				}
-				imageID = (UWORD)(IMAGE_GAM_ENM1 + psProxDisp->strobe + 
-					(pViewProximity->proxType * (NUM_PULSES + 1)));
-			}
-			//draw the 'blip'
-			iV_DrawTransImage(IntImages,imageID, psProxDisp->screenX, psProxDisp->screenY);
-		}
-	}
-}*/
 
 /*Displays the proximity messages blips over the world*/
 void intDisplayProximityBlips(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -4543,8 +3941,4 @@ void intDisplayAllyIcon(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   UNUSEDPARAMETER(pColours);
 
   iV_DrawTransImage(IntImages, IMAGE_DES_BODYPOINTS, x, y);
-
-  //	iV_SetTextColour(-1);
-  //	sprintf(&str,"%d",i);
-  //	pie_DrawText(&str, x+6, y-1 );
 }

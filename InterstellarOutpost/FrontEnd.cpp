@@ -423,9 +423,7 @@ BOOL runSinglePlayerMenu(void)
   if (bLoadSaveUp)
   {
     if (runLoadSave(FALSE))// check for file name.
-    {
       loadOK();
-    }
   }
   else
   {
@@ -611,9 +609,7 @@ BOOL runOptionsMenu(void)
 
   // If close button pressed then return from this menu.
   if (CancelPressed())
-  {
     changeTitleMode(TITLE);
-  }
 
   DrawBegin();
   widgDisplayScreen(psWScreen);						// show the widgets currently running
@@ -666,14 +662,18 @@ BOOL startGameOptions2Menu(void)
   else if (war_GetSeqMode() == SEQ_SMALL)
     addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_WINDOW),TRUE,FALSE);
   else
+  {
     addTextButton(FRONTEND_SEQUENCE_R, FRONTEND_POS6M - 55,FRONTEND_POS6Y, strresGetString(psStringRes, STR_SEQ_MINIMAL),TRUE,
                   FALSE);
+  }
 
   ////////////
   //subtitle mode.
   if (bAllowSubtitles)
+  {
     addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),TRUE,
                   FALSE);
+  }
   else
     addTextButton(FRONTEND_SUBTITLES, FRONTEND_POS5X - 35,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_SUBTITLES),TRUE,TRUE);
 
@@ -1206,44 +1206,8 @@ void displayTitleBitmap(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   iV_SetFont(WFont);
   iV_SetTextColour(-1);
 
-#ifdef _WIN32
-
-  switch (war_GetRendMode())
-  {
-    case REND_MODE_SOFTWARE:
-      if (weHave3DNow())
-        sprintf(sTmp, VERSION_STRING " - Build: %s SW (With AMD 3DNow!)",__DATE__);
-      else
-        sprintf(sTmp, VERSION_STRING " - Build: %s SW",__DATE__);
-      break;
-
-    case REND_MODE_GLIDE:
-      if (weHave3DNow())
-        sprintf(sTmp, VERSION_STRING " - Build: %s 3DFX (With AMD 3DNow!)",__DATE__);
-      else
-        sprintf(sTmp, VERSION_STRING " - Build: %s 3DFX",__DATE__);
-      break;
-
-    case REND_MODE_HAL:
-      if (weHave3DNow())
-        sprintf(sTmp, VERSION_STRING " - Build: %s D3D (With AMD 3DNow!)",__DATE__);
-      else
-        sprintf(sTmp, VERSION_STRING " - Build: %s D3D",__DATE__);
-      break;
-    default:
-      sprintf(sTmp, VERSION_STRING " - Build: %s ???",__DATE__);
-      break;
-  }
+  sprintf(sTmp, VERSION_STRING " - Build: %s D3D",__DATE__);
   pie_DrawText270(sTmp, DISP_WIDTH() - 10,DISP_HEIGHT - 15);
-
-#else
-#ifdef COVERMOUNT
-  sprintf(sTmp, "Pumpkin Studios,Eidos Interactive"); iV_DrawText(sTmp, (640 - iV_GetTextWidth(sTmp)) / 2, 160);
-#else
-  //	sprintf(sTmp,"BETA %s : %s",__DATE__,__TIME__);
-  //	iV_DrawText(sTmp,(640-iV_GetTextWidth(sTmp))/2,160);
-#endif
-#endif
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -1263,7 +1227,7 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   BOOL greyOut = (BOOL)psWidget->pUserData;			// if option is unavailable.
 
   UNUSEDPARAMETER(pColours);
-  auto psBut = (W_BUTTON*)psWidget;
+  auto psBut = static_cast<W_BUTTON*>(psWidget);
   iV_SetFont(psBut->FontID);
 
   if (widgGetMouseOver(psWScreen) == psBut->id)					// if mouse is over text then hilight. 
@@ -1290,9 +1254,6 @@ void displayTextOption(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   iV_DrawText(psBut->pText, fx, fy);
 }
 
-// ////////////////////////////////////////////////////////////////////////////
-#if defined(_WIN32) || defined(ROTATEDTEXT)
-
 // show text written on its side.
 void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
@@ -1306,21 +1267,16 @@ void displayTextAt270(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* 
   iV_SetTextColour(PIE_TEXT_WHITE);
 
   fx = xOffset + psWidget->x;
-#ifdef _WIN32
   fy = yOffset + psWidget->y + iV_GetTextWidth(psLab->aText);
-#else
-  fy = psWidget->y + PSXToHeight(WidthToPSX(iV_GetTextWidth(psLab->aText)));
-#endif
 
   iV_DrawText270(psLab->aText, fx, fy);
 }
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // show, well have a guess..
 static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-  auto Slider = (W_SLIDER*)psWidget;
+  auto Slider = static_cast<W_SLIDER*>(psWidget);
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
   SWORD sx;
@@ -1336,27 +1292,18 @@ static void displayBigSlider(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
 //
 BOOL addIGTextButton(UDWORD id, UWORD y, UDWORD StringID, UDWORD Style)
 {
-  W_BUTINIT sButInit;
+  W_BUTINIT sButInit = {};
 
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
-#ifdef PSX
-  WidgSetOTIndex(OT2D_FARFARFORE);
-#endif
   //resume
   sButInit.formID = INTINGAMEOP;
   sButInit.id = id;
   sButInit.style = Style;
-  //	SetTextButtonExt(&sButInit,INTINGAMEOP_1_X,y,StringID);
-#ifdef PSX
-  // You might want to do this on the PC as well.
-  sButInit.x = INTINGAMEOP_1_X; sButInit.y = y; sButInit.width = iV_GetTextWidth(strresGetString(psStringRes, StringID)) + 2;
-  sButInit.height = iV_GetTextLineSize();
-#else
+
   sButInit.x = INTINGAMEOP_1_X;
   sButInit.y = y;
   sButInit.width = INTINGAMEOP_OP_W;
   sButInit.height = INTINGAMEOP_OP_H;
-#endif
+
   sButInit.FontID = WFont;
   sButInit.pDisplay = displayTextOption;
   sButInit.pText = strresGetString(psStringRes, StringID);

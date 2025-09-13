@@ -145,21 +145,8 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
     iV_SetFont(WFont);
     iV_SetTextColour(-1);
 
-    if (pie_GetRenderEngine() == ENGINE_4101)
-    {
-      videoMode = VIDEO_SOFT_WINDOW;
-      pDDPixelFormat = nullptr;
-    }
-    else if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      videoMode = VIDEO_3DFX_WINDOW;
-      pDDPixelFormat = nullptr;
-    }
-    else
-    {
-      videoMode = VIDEO_D3D_WINDOW;
-      pDDPixelFormat = screenGetBackBufferPixelFormat();
-    }
+    videoMode = VIDEO_D3D_WINDOW;
+    pDDPixelFormat = screenGetBackBufferPixelFormat();
 
     //for new timing
     frame = 0;
@@ -171,16 +158,10 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
 		if ((bSeqPlaying = seq_SetSequenceForBuffer(aVideoName, videoMode, NULL, videoFrameTime, pDDPixelFormat, perfMode)) == FALSE)
 #endif
     {
-#ifdef DUMMY_VIDEO
-      if ((bSeqPlaying = seq_SetSequenceForBuffer("noVideo.rpl", videoMode, nullptr, time, pDDPixelFormat, perfMode)) == TRUE)
-        return TRUE;
-#endif
       ASSERT_TEXT(FALSE,"seq_RenderVideoToBuffer: unable to initialise sequence %s",aVideoName);
-      return FALSE;
     }
     bSeqPlaying = TRUE;
     frameDuration = seq_GetFrameTimeInClicks();
-    //jps 18 feb 99		seq_RenderOneFrameToBuffer(pVideoBuffer, 1);//skip frame if behind
   }
 
   if (frame != VIDEO_FINISHED)

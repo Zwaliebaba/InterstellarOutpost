@@ -11,20 +11,16 @@
 #include "Effects.h"
 #include "Geometry.h"
 #include "HCI.h"
-#include "inGameOp.h"
 #include "Lighting.h"
 #include "Map.h"
 #include "MapDisplay.h"
 #include "Mechanics.h"
 #include "Objects.h"
-#include "Objects.h"
-#include "oPrint.h"
 #include "Power.h"
 #include "Radar.h"
 #include "WarCAM.h"
-#include "WarzoneConfig.h"
-#include "Wrappers.h"
-#ifdef _WIN32
+#include "inGameOp.h"
+#include "oPrint.h"
 #include "AdvVis.h"
 #include "Atmos.h"
 #include "Cheat.h"
@@ -34,33 +30,21 @@
 #include "multimenu.h"
 #include "multiplay.h"
 #include "netplay.h"
-#endif
-
-#include "bar.h"
-#include "Button.h"
-#include "form.h"
-#include "intorder.h"
-#include "label.h"
 #include "Order.h"
-#include "pieMatrix.h"
-#include "pieState.h"
-#include "rendmode.h"
 #include "Widget.h"
-#include "WidgInt.h"
-
-#include "Difficulty.h"
+#include "intorder.h"
+#include "pieState.h"
 #include "Drive.h"
 #include "KeyMap.h"
 #include "Loop.h"
 #include "MapGrid.h"
 #include "Mission.h"
-#include "Order.h"
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
 #include "Selection.h"
-#include "text.h"
 #include "TextDraw.h"
+#include "text.h"
 
 #define	MAP_ZOOM_RATE	(500)
 
@@ -124,15 +108,14 @@ void kf_ToggleDimension(void)
 /* Halves all the heights of the map tiles */
 void kf_HalveHeights(void)
 {
-  UDWORD i, j;
-  MAPTILE* psTile;
-
-  for (i = 0; i < mapWidth; i++)
-    for (j = 0; j < mapHeight; j++)
+  for (UDWORD i = 0; i < mapWidth; i++)
+  {
+    for (UDWORD j = 0; j < mapHeight; j++)
     {
-      psTile = mapTile(i, j);
+      MAPTILE* psTile = mapTile(i, j);
       psTile->height /= 2;
     }
+  }
 }
 
 // --------------------------------------------------------------------------
@@ -172,20 +155,17 @@ void kf_FaceWest(void)
 /* Writes out debug info about all the selected droids */
 void kf_DebugDroidInfo(void)
 {
-  DROID* psDroid;
-
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  {
     if (psDroid->selected)
       printDroidInfo(psDroid);
+  }
 }
 
 // --------------------------------------------------------------------------
 //
 ///* Prints out the date and time of the build of the game */
-void kf_BuildInfo(void)
-{
-  CONPRINTF(ConsoleString, (ConsoleString,"Built at %s on %s",__TIME__,__DATE__));
-}
+void kf_BuildInfo(void) { CONPRINTF(ConsoleString, (ConsoleString,"Built at %s on %s",__TIME__,__DATE__)); }
 
 // --------------------------------------------------------------------------
 
@@ -282,61 +262,13 @@ void kf_FrameRate(void)
 {
 #ifdef _WIN32
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    if (weHave3DNow())
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"GLIDE (With AMD 3DNow!) fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d", frameGetFrameRate(),
-                  loopPieCount,loopPolyCount,loopTileCount,loopStateChanges));
-    }
-    else
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d", frameGetFrameRate(),loopPieCount,loopPolyCount,
-                  loopTileCount,loopStateChanges));
-    }
-    //		ASSERT_TEXT(war_GetFog(),"Fog is Disabled"));
-    //		ASSERT_TEXT(war_GetTranslucent(),"Transparency is Disabled"));
-    //		ASSERT_TEXT(war_GetAdditive(),"Additive Transpaency is Disabled"));
-    DBPRINTF(("GLIDE fps - %d; PIEs - %d; polys - %d; Terr. polys - %d; States %d;", frameGetFrameRate(),loopPieCount,loopPolyCount,loopTileCount,
-               loopStateChanges));
-  }
-  else if (pie_GetRenderEngine() == ENGINE_D3D)
-  {
-    if (weHave3DNow())
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"DIRECT3D (With AMD 3DNow!) fps %d; PIEs %d; polys %d; Terr. polys %d; States %d", frameGetFrameRate(),loopPieCount,
-                  loopPolyCount,loopTileCount,loopStateChanges));
-    }
-    else
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"DIRECT3D fps %d; PIEs %d; polys %d; Terr. polys %d; States %d", frameGetFrameRate(),loopPieCount,loopPolyCount,
-                  loopTileCount,loopStateChanges));
-    }
-  }
-  else
-  {
-    if (weHave3DNow())
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"SOFTWARE (With AMD 3DNow!) fps - %d; pie's - %d; polys - %d; Terr. polys - %d;", frameGetFrameRate(),loopPieCount,
-                  loopPolyCount,loopTileCount));
-    }
-    else
-    {
-      CONPRINTF(ConsoleString,
-                (ConsoleString,"SOFTWARE fps - %d; pie's - %d; polys - %d; Terr. polys - %d;", frameGetFrameRate(),loopPieCount,loopPolyCount,
-                  loopTileCount));
-    }
-  }
+  CONPRINTF(ConsoleString, (ConsoleString,"DIRECT3D fps %d; PIEs %d; polys %d; Terr. polys %d; States %d", frameGetFrameRate(),loopPieCount, loopPolyCount, loopTileCount,loopStateChanges));
+
   if (bMultiPlayer)
   {
     CONPRINTF(ConsoleString,
-              (ConsoleString, "NETWORK:  Bytes: s-%d r-%d  Packets: s-%d r-%d", NETgetBytesSent(), NETgetBytesRecvd(), NETgetPacketsSent(),
-                NETgetPacketsRecvd() ));
+              (ConsoleString, "NETWORK:  Bytes: s-%d r-%d  Packets: s-%d r-%d", NETgetBytesSent(), NETgetBytesRecvd(),
+                NETgetPacketsSent(), NETgetPacketsRecvd() ));
   }
   gameStats = !gameStats;
 
@@ -350,24 +282,19 @@ void kf_FrameRate(void)
 // display the total number of objects in the world
 void kf_ShowNumObjects(void)
 {
-  SDWORD i, droids, structures, features;
-  DROID* psDroid;
-  STRUCTURE* psStruct;
-  FEATURE* psFeat;
-
-  droids = 0;
-  structures = 0;
-  features = 0;
-  for (i = 0; i < MAX_PLAYERS; i++)
+  SDWORD droids = 0;
+  SDWORD structures = 0;
+  SDWORD features = 0;
+  for (SDWORD i = 0; i < MAX_PLAYERS; i++)
   {
-    for (psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
+    for (DROID* psDroid = apsDroidLists[i]; psDroid; psDroid = psDroid->psNext)
       droids += 1;
 
-    for (psStruct = apsStructLists[i]; psStruct; psStruct = psStruct->psNext)
+    for (STRUCTURE* psStruct = apsStructLists[i]; psStruct; psStruct = psStruct->psNext)
       structures += 1;
   }
 
-  for (psFeat = apsFeatureLists[0]; psFeat; psFeat = psFeat->psNext)
+  for (FEATURE* psFeat = apsFeatureLists[0]; psFeat; psFeat = psFeat->psNext)
     features += 1;
 
   CONPRINTF(ConsoleString, (ConsoleString, "Num Droids: %d  Num Structures: %d  Num Features: %d", droids, structures, features));
@@ -401,10 +328,7 @@ void kf_TogglePower(void)
 {
 #ifdef _WIN32
 #ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
+  if (bMultiPlayer) { return; }
 #endif
 #endif
   powerCalculated = !powerCalculated;
@@ -472,30 +396,13 @@ void kf_LowerGamma(void)
 /* Sends the 3dfx screen buffer to disk */
 void kf_ScreenDump(void)
 {
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
-  {
-    CONPRINTF(ConsoleString, (ConsoleString,"3dfx 24 bit raw screen dump written to working directory : %s",iV_ScreenDumpToDisk()));
-  }
-  else { CONPRINTF(ConsoleString, (ConsoleString,"Screen dump function presently only works on 3dfx based cards.")); }
+  CONPRINTF(ConsoleString, (ConsoleString,"Screen dump function presently only works on 3dfx based cards."));
 }
 
 // --------------------------------------------------------------------------
 
 /* Make all functions available */
-void kf_AllAvailable(void)
-{
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer && (NetPlay.bComms != 0) )
-{
-	return;
-}
-#endif
-#endif
-
-  //		addConsoleMessage("All items made available",DEFAULT_JUSTIFY);
-  makeAllAvailable();
-}
+void kf_AllAvailable(void) { makeAllAvailable(); }
 
 // --------------------------------------------------------------------------
 
@@ -503,10 +410,6 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
 void kf_TriFlip(void)
 {
   iVector pos;
-  //MAPTILE	*psTile;
-  //		psTile = mapTile(mouseTileX,mouseTileY);
-  //		TOGGLE_TRIFLIP(psTile);
-  //		addConsoleMessage("Triangle flip status toggled",DEFAULT_JUSTIFY);
   pos.x = mouseTileX * TILE_UNITS + TILE_UNITS / 2;
   pos.z = mouseTileY * TILE_UNITS + TILE_UNITS / 2;
   pos.y = map_Height(pos.x, pos.x);
@@ -614,7 +517,7 @@ void kf_ToggleFogColour(void)
       break;
     case 0: default:
       pie_SetFogColour(0x00B08f5f);//nicks colour Arizona 
-    //pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
+      //pie_SetFogColour(0x0078684f);//(nicks colour + 404040)/2
       break;
   }
 #endif
@@ -667,26 +570,6 @@ void kf_ToggleCamera(void)
   camToggleStatus();
 }
 
-// --------------------------------------------------------------------------
-
-/* Simulates a close down */
-/*
-void	kf_SimCloseDown( void )
-{
-#ifdef _WIN32
-  		bScreenClose = TRUE;
-		audio_PlayTrack( ID_SOUND_THX_SHUTDOWN );
-
-		closingTimeStart = gameTime;
-//		widgetsOn = FALSE;
-		spinScene = TRUE;
-		radarOnScreen = FALSE;
-		screenCloseState = SC_CLOSING_DOWN;
-#endif
-}
-*/
-// --------------------------------------------------------------------------
-
 /* Toggles on/off gouraud shading */
 void kf_ToggleGouraud(void)
 {
@@ -726,11 +609,8 @@ void kf_SystemClose(void)
 /* Zooms out from display */
 void kf_ZoomOut(void)
 {
-  FRACT fraction;
-  FRACT zoomInterval;
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  zoomInterval = fraction * MAP_ZOOM_RATE;
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT zoomInterval = fraction * MAP_ZOOM_RATE;
   distance += MAKEINT(zoomInterval);
   /* If we're debugging, limit to a bit more */
 
@@ -773,11 +653,8 @@ void kf_RadarZoomOut(void)
 /* Zooms in the map */
 void kf_ZoomIn(void)
 {
-  FRACT fraction;
-  FRACT zoomInterval;
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  zoomInterval = fraction * MAP_ZOOM_RATE;
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT zoomInterval = fraction * MAP_ZOOM_RATE;
   distance -= MAKEINT(zoomInterval);
 
   if (distance < MINDISTANCE)
@@ -793,50 +670,11 @@ void kf_MaxScrollLimits(void)
 }
 
 // --------------------------------------------------------------------------
-// Shrink the screen down
-/*
-void	kf_ShrinkScreen( void )
-{
-	// nearest multiple of 8 plus 1 
-	if (xOffset<73)
-	{
-		xOffset+=8;
-  		distance+=170;
-		if (yOffset<200)
-		{
-			yOffset+=8;
-		}
-	}
-}
-*/
-// --------------------------------------------------------------------------
-// Expand the screen
-/*
-void	kf_ExpandScreen( void )
-{
-	if(xOffset)
-	{
-   		if (distance>DISTANCE)
-   		{
-   			distance-=170;
-   		}
-   		xOffset-=8;
-   		if(yOffset)
-   		{
-   			yOffset-=8;
-   		}
-	}
-}
-*/
-// --------------------------------------------------------------------------
 /* Spins the world round left */
 void kf_RotateLeft(void)
 {
-  FRACT fraction;
-  FRACT rotAmount;
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  rotAmount = fraction * MAP_SPIN_RATE;
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT rotAmount = fraction * MAP_SPIN_RATE;
   g_player.r.y += MAKEINT(rotAmount);
 }
 
@@ -844,11 +682,8 @@ void kf_RotateLeft(void)
 /* Spins the world right */
 void kf_RotateRight(void)
 {
-  FRACT fraction;
-  FRACT rotAmount;
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  rotAmount = fraction * MAP_SPIN_RATE;
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT rotAmount = fraction * MAP_SPIN_RATE;
   g_player.r.y -= MAKEINT(rotAmount);
   if (g_player.r.y < 0)
     g_player.r.y += DEG(360);
@@ -858,38 +693,14 @@ void kf_RotateRight(void)
 /* Pitches camera back */
 void kf_PitchBack(void)
 {
-  FRACT fraction;
-  FRACT pitchAmount;
-
-  //#ifdef ALEXM
-  //SDWORD	pitch;
-  //SDWORD	angConcern;
-  //#endif
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  pitchAmount = fraction * MAP_PITCH_RATE;
-
-  //#ifdef ALEXM
-  //	pitch = getSuggestedPitch();
-  //	angConcern = DEG(360-pitch);
-  //
-  //	if(player.r.x < angConcern) 
-  //	{
-  //#endif
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT pitchAmount = fraction * MAP_PITCH_RATE;
 
   g_player.r.x += MAKEINT(pitchAmount);
 
-  //#ifdef ALEXM
-  //	}
-  //#endif
-  //#ifdef ALEXM
-  //	if(getDebugMappingStatus() == FALSE)
-  //#endif
-
-  //	{
   if (g_player.r.x > DEG(360+MAX_PLAYER_X_ANGLE))
     g_player.r.x = DEG(360+MAX_PLAYER_X_ANGLE);
-  //	}
+
   setDesiredPitch(g_player.r.x / DEG_1);
 }
 
@@ -897,19 +708,13 @@ void kf_PitchBack(void)
 /* Pitches camera foward */
 void kf_PitchForward(void)
 {
-  FRACT fraction;
-  FRACT pitchAmount;
-
-  fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
-  pitchAmount = fraction * MAP_PITCH_RATE;
+  FRACT fraction = MAKEFRACT(frameTime2) / GAME_TICKS_PER_SEC;
+  FRACT pitchAmount = fraction * MAP_PITCH_RATE;
   g_player.r.x -= MAKEINT(pitchAmount);
-  //#ifdef ALEXM
-  //	if(getDebugMappingStatus() == FALSE)
-  //#endif
-  //	{
+
   if (g_player.r.x < DEG(360+MIN_PLAYER_X_ANGLE))
     g_player.r.x = DEG(360+MIN_PLAYER_X_ANGLE);
-  //	}
+
   setDesiredPitch(g_player.r.x / DEG_1);
 }
 
@@ -930,14 +735,7 @@ void kf_ShowMappings(void) { keyShowMappings(); }
 void kf_SelectPlayer(void)
 {
   UDWORD playerNumber, prevPlayer;
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer && (NetPlay.bComms != 0) )
-{
-	return;
-}
-#endif
-#endif
+
   //store the current player
   prevPlayer = selectedPlayer;
 
@@ -952,29 +750,24 @@ if(bMultiPlayer && (NetPlay.bComms != 0) )
     changeProductionPlayer(static_cast<UBYTE>(selectedPlayer));
 }
 
-// --------------------------------------------------------------------------
-
-#ifdef _WIN32
-
 /* Selects the player's groups 1..9 */
 void kf_SelectGrouping(void)
 {
-  UDWORD groupNumber;
-  BOOL bAlreadySelected;
-  DROID* psDroid;
   BOOL Selected;
 
-  bAlreadySelected = FALSE;
-  groupNumber = (getLastSubKey() - KEY_1) + 1;
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
+  BOOL bAlreadySelected = FALSE;
+  UDWORD groupNumber = (getLastSubKey() - KEY_1) + 1;
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid != nullptr; psDroid = psDroid->psNext)
   {
     /* Wipe out the ones in the wrong group */
     if (psDroid->selected AND psDroid->group != groupNumber)
       psDroid->selected = FALSE;
     /* Get the right ones */
     if (psDroid->group == groupNumber)
+    {
       if (psDroid->selected)
         bAlreadySelected = TRUE;
+    }
   }
   if (bAlreadySelected)
     Selected = activateGroupAndMove(selectedPlayer, groupNumber);
@@ -994,90 +787,13 @@ void kf_SelectGrouping(void)
 #endif
 }
 
-#else	// Start of PSX version.
-
-/* Selects the player's groups 1..9 */
-void	kf_SelectGrouping( void )
-{
-	UDWORD	groupNumber;
-	BOOL	bAlreadySelected;
-	DROID	*psDroid;
-	BOOL	Selected = FALSE;
-
-	bAlreadySelected = FALSE;
-	groupNumber = (getLastSubKey()-KEY_Q) + 1;
-
-	printf("G# %d ",groupNumber);
-	if(groupNumber <= 2) {	// Only allow 2 groups on L1&L2, R1&R2 reserved for droid cycle and cluster selection.
-		for(psDroid = apsDroidLists[selectedPlayer]; psDroid!=NULL; psDroid = psDroid->psNext)
-		{
-			/* Wipe out the ones in the wrong group */
-			if(psDroid->selected AND psDroid->group!=groupNumber)
-			{
-				psDroid->selected = FALSE;
-			}
-			/* Get the right ones */
-			if(psDroid->group == groupNumber)
-			{
-				if(psDroid->selected)
-				{
-					bAlreadySelected = TRUE;
-				}
-			}
-		}
-		if(bAlreadySelected)
-		{
-			Selected = activateGroupAndMove(selectedPlayer,groupNumber);
-		}
-		else
-		{
-			Selected = activateGroup(selectedPlayer,groupNumber);
-		}
-		printf("Selected %d\n",Selected);
-	}
-
-	// Did'nt get anything?
-	if(!Selected) {
-		switch(groupNumber) {
-			case	1:
-			case	2:
-			case	3:
-				intGotoNextDroidType(DROID_ANY);
-				// Tell the driving system that the selection may have changed.
-				driveSelectionChanged();
-				break;
-			case	4:
-				if(driveModeActive()) {
-					intSelectDroidsInDroidCluster(driveGetDriven());
-				}	// Need to make this work in point'n'click mode as well.
-				break;
-		}
-	} else {
-		// Tell the driving system that the selection may have changed.
-		driveSelectionChanged();
-	}
-}
-
-#endif	// End of PSX version.
-
 // --------------------------------------------------------------------------
-
-#ifdef PSX
-extern BOOL IgnoreNextMouseClick;
-#endif
 
 void kf_AssignGrouping(void)
 {
   UDWORD groupNumber;
 
-#ifdef _WIN32
   groupNumber = (getLastSubKey() - KEY_1) + 1;
-#else
-	groupNumber = (getLastSubKey()-KEY_1) + 1;
-	IgnoreNextMouseClick = TRUE;
-//	IgnoreNextMouseRelease();	// Tell framework to ignore the next mouse button released message.
-	dragBox3D.status = DRAG_INACTIVE;
-#endif
   assignDroidsToGroup(selectedPlayer, groupNumber);
 }
 
@@ -1087,14 +803,7 @@ void kf_SelectCommander(void)
 {
   SDWORD cmdNumber;
 
-#ifdef _WIN32
   cmdNumber = (getLastSubKey() - KEY_1) + 1;
-#else
-	cmdNumber = (getLastSubKey()-KEY_1) + 1;
-	IgnoreNextMouseClick = TRUE;
-//	IgnoreNextMouseRelease();	// Tell framework to ignore the next mouse button released message.
-	dragBox3D.status = DRAG_INACTIVE;
-#endif
 
   // now select the appropriate commander
   selCommander(cmdNumber);
@@ -1105,11 +814,7 @@ void kf_SelectMoveGrouping(void)
 {
   UDWORD groupNumber;
 
-#ifdef _WIN32
   groupNumber = (getLastSubKey() - KEY_1) + 1;
-#else
-	groupNumber = (getLastSubKey()-KEY_A) + 1;
-#endif
   activateGroupAndMove(selectedPlayer, groupNumber);
 }
 
@@ -1126,14 +831,6 @@ void kf_addInGameOptions(void)
 /* Tell the scripts to start a mission*/
 void kf_AddMissionOffWorld(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   game_SetValidityKey(VALIDITYKEY_CTRL_M);
   eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_MISSION_START));
 }
@@ -1142,14 +839,6 @@ if(bMultiPlayer)
 /* Tell the scripts to end a mission*/
 void kf_EndMissionOffWorld(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_MISSION_END));
 }
 
@@ -1157,14 +846,6 @@ if(bMultiPlayer)
 /* Initialize the player power levels*/
 void kf_NewPlayerPower(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
-#endif
-#endif
   newGameInitPower();
 }
 
@@ -1172,10 +853,8 @@ if(bMultiPlayer)
 // Display multiplayer guff.
 void kf_addMultiMenu(void)
 {
-#ifdef _WIN32
   if (bMultiPlayer)
     intAddMultiMenu();
-#endif
 }
 
 // --------------------------------------------------------------------------
@@ -1200,10 +879,9 @@ void kf_multiAudioStop(void)
 void kf_JumpToMapMarker(void)
 {
 #ifdef _WIN32
-  KEY_CODE entry;
   if (!getRadarTrackingStatus())
   {
-    entry = getLastSubKey();
+    KEY_CODE entry = getLastSubKey();
     //		CONPRINTF(ConsoleString,(ConsoleString,"Restoring map position %d:%d",getMarkerX(entry),getMarkerY(entry)));
     g_player.p.x = getMarkerX(entry);
     g_player.p.z = getMarkerY(entry);
@@ -1253,15 +931,12 @@ void kf_ToggleDebugMappings(void)
 {
 #ifdef _WIN32
 #ifndef _DEBUG
-if(bMultiPlayer && (NetPlay.bComms != 0) )
-{
-	return;
-}
+  if (bMultiPlayer && (NetPlay.bComms != 0)) { return; }
 #endif
 #endif
 
 #ifndef _DEBUG
-	if(bAllowDebugMode)
+  if (bAllowDebugMode)
 #endif
   {
     if (getDebugMappingStatus())
@@ -1289,10 +964,7 @@ void kf_ToggleGodMode(void)
 {
 #ifdef _WIN32
 #ifndef _DEBUG
-if(bMultiPlayer && (NetPlay.bComms != 0) )
-{
-	return;
-}
+  if (bMultiPlayer && (NetPlay.bComms != 0)) { return; }
 #endif
 #endif
 
@@ -1358,10 +1030,9 @@ void kf_TogglePauseMode(void)
 // finish all the research for the selected player
 void kf_FinishResearch(void)
 {
-  STRUCTURE* psCurr;
-
   //for (psCurr=apsStructLists[selectedPlayer]; psCurr; psCurr = psCurr->psNext)
-  for (psCurr = interfaceStructList(); psCurr; psCurr = psCurr->psNext)
+  for (STRUCTURE* psCurr = interfaceStructList(); psCurr; psCurr = psCurr->psNext)
+  {
     if (psCurr->pStructureType->type == REF_RESEARCH)
     {
       //((RESEARCH_FACILITY *)psCurr->pFunctionality)->timeStarted = 0;
@@ -1369,6 +1040,7 @@ void kf_FinishResearch(void)
       //set power accrued to high value so that will trigger straight away
       ((RESEARCH_FACILITY*)psCurr->pFunctionality)->powerAccrued = 10000;
     }
+  }
 }
 
 // --------------------------------------------------------------------------
@@ -1448,14 +1120,11 @@ void kf_ToggleProximitys(void)
 // --------------------------------------------------------------------------
 void kf_JumpToResourceExtractor(void)
 {
-  STRUCTURE* psStruct;
-  SDWORD xJump, yJump;
-
-  psStruct = getRExtractor(psOldRE);
+  STRUCTURE* psStruct = getRExtractor(psOldRE);
   if (psStruct)
   {
-    xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
-    yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
+    SDWORD xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
+    SDWORD yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
     g_player.p.x = xJump;
     g_player.p.z = yJump;
     g_player.r.y = 0; // face north
@@ -1717,18 +1386,21 @@ void kf_SelectNextCyborgFactory(void) { selNextSpecifiedBuilding(REF_CYBORG_FACT
 
 void kf_KillEnemy(void)
 {
-  UDWORD player;
-  DROID* psCDroid,* psNDroid;
-  STRUCTURE* psCStruct,* psNStruct;
+  DROID*psNDroid;
+  STRUCTURE *psCStruct, *psNStruct;
 
-  for (player = 0; player < MAX_PLAYERS AND !bMultiPlayer; player++)
+  for (UDWORD player = 0; player < MAX_PLAYERS AND !bMultiPlayer; player++)
+  {
     if (player != selectedPlayer)
+    {
       // wipe out all the droids
-      for (psCDroid = apsDroidLists[player]; psCDroid; psCDroid = psNDroid)
+      for (DROID* psCDroid = apsDroidLists[player]; psCDroid; psCDroid = psNDroid)
       {
         psNDroid = psCDroid->psNext;
         destroyDroid(psCDroid);
       }
+    }
+  }
   // wipe out all their structures
   //	for(psCStruct=apsStructLists[player]; psCStruct; psCStruct=psNStruct)
   //	{
@@ -1740,26 +1412,23 @@ void kf_KillEnemy(void)
 // kill all the selected objects
 void kf_KillSelected(void)
 {
-  DROID* psCDroid,* psNDroid;
-  STRUCTURE* psCStruct,* psNStruct;
+  DROID*psNDroid;
+  STRUCTURE*psNStruct;
 
 #ifdef _WIN32
 #ifndef _DEBUG
-if(bMultiPlayer)
-{
-	return;
-}
+  if (bMultiPlayer) { return; }
 #endif
 #endif
 
-  for (psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
+  for (DROID* psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
   {
     psNDroid = psCDroid->psNext;
     if (psCDroid->selected)
       //		  	removeDroid(psCDroid);
       destroyDroid(psCDroid);
   }
-  for (psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
+  for (STRUCTURE* psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
   {
     psNStruct = psCStruct->psNext;
     if (psCStruct->selected)
@@ -1772,16 +1441,16 @@ if(bMultiPlayer)
 // display the grid info for all the selected objects
 void kf_ShowGridInfo(void)
 {
-  DROID* psCDroid,* psNDroid;
-  STRUCTURE* psCStruct,* psNStruct;
+  DROID*psNDroid;
+  STRUCTURE*psNStruct;
 
-  for (psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
+  for (DROID* psCDroid = apsDroidLists[selectedPlayer]; psCDroid; psCDroid = psNDroid)
   {
     psNDroid = psCDroid->psNext;
     if (psCDroid->selected)
       gridDisplayCoverage((BASE_OBJECT*)psCDroid);
   }
-  for (psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
+  for (STRUCTURE* psCStruct = apsStructLists[selectedPlayer]; psCStruct; psCStruct = psNStruct)
   {
     psNStruct = psCStruct->psNext;
     if (psCStruct->selected)
@@ -1805,7 +1474,6 @@ void kf_GiveTemplateSet(void)
 void kf_SendTextMessage(void)
 {
 #ifdef _WIN32
-  CHAR ch;
 
   if (/*bMultiPlayer || */!bAllowOtherKeyPresses OR getCheatCodeStatus())
   {
@@ -1816,11 +1484,12 @@ void kf_SendTextMessage(void)
       inputClearBuffer();
     }
 
-    ch = static_cast<CHAR>(inputGetKey());
+    CHAR ch = static_cast<CHAR>(inputGetKey());
     while (ch != 0)												// in progress
     {
       // Kill if they hit return - it maxes out console or it's more than one line long
-      if ((ch == INPBUF_CR) || (strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH - 16) // Prefixes with ERROR: and terminates with '?'
+      if ((ch == INPBUF_CR) || (strlen(sTextToSend) >= MAX_CONSOLE_STRING_LENGTH -
+          16) // Prefixes with ERROR: and terminates with '?'
         OR iV_GetTextWidth(sTextToSend) > (DISP_WIDTH() - 64))// sendit
       //	if((ch == INPBUF_CR) || (strlen(sTextToSend)==MAX_TYPING_LENGTH) 
       {
@@ -1912,7 +1581,6 @@ void kf_SendTextMessage(void)
         bAllowOtherKeyPresses = TRUE;
         //	flushConsoleMessages();					
         sendTextMessage(sTextToSend,FALSE);
-        return;
       }
     }
   }
@@ -2156,11 +1824,11 @@ void kf_ToggleVisibility(void)
 // --------------------------------------------------------------------------
 void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 {
-  DROID* psDroid;
-
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
+  {
     if (psDroid->selected)
       secondarySetState(psDroid, sec, state);
+  }
   /* Kick him out of group if he's going for repair */	  // Now done in secondarySetState
   //	if ((sec == DSO_RETURN_TO_LOC) && (state == DSS_RTL_REPAIR))
   //	{
@@ -2172,17 +1840,15 @@ void kfsf_SetSelectedDroidsState(SECONDARY_ORDER sec, SECONDARY_STATE state)
 // --------------------------------------------------------------------------
 void kf_TriggerRayCast(void)
 {
-  DROID* psDroid;
-  BOOL found;
-  DROID* psOther;
-
-  found = FALSE;
-  for (psDroid = apsDroidLists[selectedPlayer]; psDroid AND !found; psDroid = psDroid->psNext)
+  BOOL found = FALSE;
+  for (DROID* psDroid = apsDroidLists[selectedPlayer]; psDroid AND !found; psDroid = psDroid->psNext)
+  {
     if (psDroid->selected)
     {
       found = TRUE;
-      psOther = psDroid;
+      DROID* psOther = psDroid;
     }
+  }
   /* NOP */
 
   if (found)
@@ -2210,6 +1876,7 @@ void kf_CentreOnBase(void)
   for (psStruct = apsStructLists[selectedPlayer], bGotHQ = FALSE;	// start
        psStruct AND !bGotHQ;											// terminate
        psStruct = psStruct->psNext)									// iteration
+  {
     /* Have we got a HQ? */
     if (psStruct->pStructureType->type == REF_HQ)
     {
@@ -2217,6 +1884,7 @@ void kf_CentreOnBase(void)
       xJump = (psStruct->x - ((visibleXTiles / 2) * TILE_UNITS));
       yJump = (psStruct->y - ((visibleYTiles / 2) * TILE_UNITS));
     }
+  }
 
   /* If we found it, then jump to it! */
   if (bGotHQ)
@@ -2251,7 +1919,7 @@ void kf_ToggleFormationSpeedLimiting(void)
 // --------------------------------------------------------------------------
 void kf_RightOrderMenu(void)
 {
-  DROID* psDroid,* psGotOne = nullptr;
+  DROID *psDroid, *psGotOne = nullptr;
   BOOL bFound;
 
   // if menu open, then close it!
@@ -2262,11 +1930,13 @@ void kf_RightOrderMenu(void)
   }
 
   for (psDroid = apsDroidLists[selectedPlayer], bFound = FALSE; psDroid AND !bFound; psDroid = psDroid->psNext)
+  {
     if (psDroid->selected)// AND droidOnScreen(psDroid,0))
     {
       bFound = TRUE;
       psGotOne = psDroid;
     }
+  }
   if (bFound)
   {
     intResetScreen(TRUE);

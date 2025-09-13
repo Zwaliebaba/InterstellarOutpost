@@ -1530,10 +1530,8 @@ void renderWaypointEffect(EFFECT* psEffect)
 
 void renderFirework(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   /* these don't get rendered */
   if (psEffect->type == FIREWORK_TYPE_LAUNCHER)
@@ -1551,23 +1549,12 @@ void renderFirework(EFFECT* psEffect)
   iV_MatrixRotateY(-g_player.r.y);
   iV_MatrixRotateX(-g_player.r.x);
 
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
-
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(TRUE);
 
   scaleMatrix(psEffect->size);
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
   iV_MatrixEnd();
-
-  /* Dither on software OFF */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(FALSE);
-#endif
 }
 
 /* drawing func for blood. */
@@ -1576,7 +1563,6 @@ void renderBloodEffect(EFFECT* psEffect)
 #ifdef _WIN32
   iVector dv;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   dv.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
   dv.y = static_cast<UDWORD>(MAKEINT(psEffect->position.y));
@@ -1690,7 +1676,6 @@ BOOL rejectLandLight(LAND_LIGHT_SPEC type)
 /* Renders the standard explosion effect */
 void renderExplosionEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector dv;
   SDWORD percent;
   UDWORD specular;
@@ -1725,15 +1710,9 @@ void renderExplosionEffect(EFFECT* psEffect)
   }
   else
     scaleMatrix(psEffect->size);
-  //get fog value
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
+
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
-
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(TRUE);
 
   if (psEffect->type == EXPLOSION_TYPE_PLASMA)
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_PLASMA_ADDITIVE);
@@ -1743,62 +1722,13 @@ void renderExplosionEffect(EFFECT* psEffect)
   else
     pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, 0, pie_ADDITIVE, EFFECT_EXPLOSION_ADDITIVE);
 
-  /* Dither on software OFF */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(FALSE);
-
   iV_MatrixEnd();
-#else
-	PIE PieParams;
-	int Size = psEffect->size;
-
-
-	if(psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
-	{
-		if(rejectLandLight(psEffect->specific))
-		{
-			return;
-		}
-	}
-
-
-	PieParams.Flags = PIE_COLOURED | PIE_TRANSPARENT;
-	if(psEffect->type == EXPLOSION_TYPE_LASER) {
-		PieParams.ColourRGB[0] = rand()&255;
-		PieParams.ColourRGB[1] = rand()&255;
-		PieParams.ColourRGB[2] = rand()&255;
-	} else if(psEffect->type == EXPLOSION_TYPE_POWERMODULE) {
-		PieParams.ColourRGB[0] = 32;
-		PieParams.ColourRGB[1] = 32;
-		PieParams.ColourRGB[2] = 128;
-	} else if(psEffect->type == EXPLOSION_TYPE_RESEARCHMODULE) {
-		PieParams.ColourRGB[0] = 32;
-		PieParams.ColourRGB[1] = 128;
-		PieParams.ColourRGB[2] = 32;
-	} else if(psEffect->type == EXPLOSION_TYPE_LAND_LIGHT) {
-		PieParams.ColourRGB[0] = 		//64; 
-		PieParams.ColourRGB[1] = 		//0;
-		PieParams.ColourRGB[2] = 64;	//0;
-		Size /= 4;
-	} else {
-		PieParams.ColourRGB[0] = 
-		PieParams.ColourRGB[1] = 
-		PieParams.ColourRGB[2] = 64;
-	}
-	PieParams.TransMode = TRANSMODE_ADDITIVE;
-
-	rendEffect(psEffect,Size,&PieParams);
-#endif
 }
 
 void renderGravitonEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32
   iVector vec;
   UDWORD specular;
-  //SDWORD	centreX,centreZ;
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
 
   /* Establish world position */
   vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -1835,26 +1765,13 @@ void renderGravitonEffect(EFFECT* psEffect)
 
   /* Pop the matrix */
   iV_MatrixEnd();
-#else
-	PIE PieParams;
-
-	PieParams.Flags=PIE_PALETTEID;
-	PieParams.PaletteID = psEffect->frameNumber&3;
-
-	rendEffect(psEffect,100,&PieParams);	//NULL);
-#endif
 }
 
-/* 
-renderConstructionEffect:-
-Renders the standard construction effect */
 void renderConstructionEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32		// not on psx yet
   iVector vec, null;
   UDWORD translucency;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   /* No rotation about arbitrary axis */
   null.x = null.y = null.z = 0;
@@ -1904,35 +1821,13 @@ void renderConstructionEffect(EFFECT* psEffect)
     size = 90;
   scaleMatrix(size);
 
-  // set up lighting
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(TRUE);
 
   pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<UBYTE>(translucency));
-  //	pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, (UBYTE)(40+percent));
-  //	pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, pie_MAX_BRIGHT_LEVEL, 0, pie_TRANSLUCENT, (UBYTE)(130-percent));
-
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(FALSE);
 
   /* Pop the matrix */
   iV_MatrixEnd();
-#else // Start of PSX version.
-	PIE PieParams;
-
-	PieParams.Flags = PIE_COLOURED | PIE_TRANSPARENT;
-	PieParams.ColourRGB[0] = (rand()%64)+16;	// Any sufficiently advanced technology
-	PieParams.ColourRGB[1] = (rand()%64)+16;	// is indistinguishable from magic! ( so there! )
-	PieParams.ColourRGB[2] = (rand()%64)+16;
-	PieParams.TransMode = TRANSMODE_ADDITIVE;
-	rendEffect(psEffect,100,&PieParams);
-#endif
 }
 
 /*
@@ -1941,12 +1836,9 @@ Renders the standard smoke effect - it is now scaled in real-time as well
 */
 void renderSmokeEffect(EFFECT* psEffect)
 {
-#ifdef _WIN32		// not on psx yet
-  UDWORD percent;
-  UDWORD transparency;
+  UDWORD transparency = 0;
   iVector vec;
   UDWORD specular;
-  //SDWORD centreX, centreZ;
 
   /* Establish world position */
   vec.x = (static_cast<UDWORD>(MAKEINT(psEffect->position.x)) - g_player.p.x) - terrainMidX * TILE_UNITS;
@@ -1970,57 +1862,22 @@ void renderSmokeEffect(EFFECT* psEffect)
   if (TEST_FACING(psEffect))
   {
     /* Always face the viewer! */
-    /*		TEST_FLIPPED_Y(psEffect) ? iV_MatrixRotateY(-player.r.y+iV_DEG(180)) : */
     iV_MatrixRotateY(-g_player.r.y);
-    /*		TEST_FLIPPED_X(psEffect) ? iV_MatrixRotateX(-player.r.x+iV_DEG(180)) : */
     iV_MatrixRotateX(-g_player.r.x);
   }
 
-  /* Small smoke - used for the droids */
-  //		if(psEffect->type == SMOKE_TYPE_DRIFTING_SMALL OR psEffect->type == SMOKE_TYPE_TRAIL)
-
   if (TEST_SCALED(psEffect))
   {
-#ifdef _WIN32
-    if (pie_Hardware())
-    {
-#ifdef HARDWARE_TEST//test additive
-			percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime),psEffect->lifeSpan)));
-			if(percent<10 AND psEffect->type == SMOKE_TYPE_TRAIL)
-			{
-				scaleMatrix((3 * percent/10 * psEffect->baseScale)/100);
-				transparency = (EFFECT_SMOKE_ADDITIVE * (100 - 10))/100;
-			}
-			else
-			{
-				scaleMatrix((4 * percent * psEffect->baseScale)/100);
-				transparency = (EFFECT_SMOKE_ADDITIVE * (100 - percent))/100;
-			}
-#else//Constant alpha
-      percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan)));
-      scaleMatrix(percent + psEffect->baseScale);
-      transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
-#endif
-    }
-    else
-#endif
-    {//software
-      percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan))) / 2;
-      scaleMatrix(percent + psEffect->baseScale);
-      transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
-    }
+    UDWORD percent;
+    percent = (MAKEINT(PERCENT((gameTime - psEffect->birthTime), psEffect->lifeSpan)));
+    scaleMatrix(percent + psEffect->baseScale);
+    transparency = (EFFECT_SMOKE_TRANSPARENCY * (100 - percent)) / 100;
   }
 
   // set up lighting
-  //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
-  //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - MAKEINT(psEffect->position.x),
                                                 getCentreZ() - MAKEINT(psEffect->position.z), &specular);
 
-  /* Dither on software */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(TRUE);
-  else if (pie_GetRenderEngine() == ENGINE_D3D)//JPS smoke strength increased for d3d 12 may 99
     transparency = (transparency * 3) / 2;
 
   /* Make imds be transparent on 3dfx */
@@ -2034,41 +1891,9 @@ void renderSmokeEffect(EFFECT* psEffect)
     else
       pie_Draw3DShape(psEffect->imd, psEffect->frameNumber, 0, brightness, specular, pie_TRANSLUCENT, static_cast<UBYTE>(transparency) / 2);
   }
-  /* Dither on software OFF */
-  if (pie_GetRenderEngine() == ENGINE_4101)
-    pie_SetDitherStatus(FALSE);
 
   /* Pop the matrix */
   iV_MatrixEnd();
-#else // Start of PSX version.
-	UDWORD percent;
-	UBYTE  offset;
-	UDWORD Scale = 100;
-	PIE PieParams;
-
-	if(TEST_SCALED(psEffect))
-	{
-		percent = PERCENT((gameTime - psEffect->birthTime),psEffect->lifeSpan);
-		Scale = percent + psEffect->baseScale;
-	}
-
-	PieParams.Flags = PIE_COLOURED | PIE_TRANSPARENT;
-	if(psEffect->type == SMOKE_TYPE_TRAIL)
-	{
-		PieParams.ColourRGB[0] = 
-		PieParams.ColourRGB[1] = 
-		PieParams.ColourRGB[2] = 64;
-	} else {
-		PieParams.ColourRGB[0] = 
-		PieParams.ColourRGB[1] = 
-		PieParams.ColourRGB[2] = 16;
-	}
-	PieParams.TransMode = TRANSMODE_ADDITIVE;
-
-//	PieParams.Flags = PIE_TRANSPARENT;
-//	PieParams.TransMode = TRANSMODE_TRANSLUCENT;
-	rendEffect(psEffect,Scale,&PieParams);
-#endif
 }
 
 // ALL THE SETUP FUNCTIONS

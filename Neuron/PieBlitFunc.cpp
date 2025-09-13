@@ -1,12 +1,12 @@
 #include "pch.h"
-#include "pieBlitFunc.h"
 #include "dx6TexMan.h"
 #include "pcx.h"
+#include "pieBlitFunc.h"
+#include "pieMode.h"
+#include "pieState.h"
 #include "pieclip.h"
 #include "piedef.h"
 #include "piefunc.h"
-#include "pieMode.h"
-#include "pieState.h"
 #include "rendfunc.h"
 #include "rendmode.h"
 
@@ -44,61 +44,39 @@ POINT rectVerts[4];
 void pie_Line(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
-  iColour* psPalette;
 
   pie_SetRendMode(REND_FLAT);
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      line(x0, y0, x1, y1, colour);
-      break;
-    case ENGINE_D3D:
-      /* Get our colour values from the ivis palette */
-      psPalette = pie_GetGamePal();
-      light.byte.r = psPalette[colour].r;
-      light.byte.g = psPalette[colour].g;
-      light.byte.b = psPalette[colour].b;
-      light.byte.a = MAX_UB_LIGHT;
-      pie_DrawLine(x0, y0, x1, y1, light.argb, TRUE);
-    default:
-      break;
-  }
+  /* Get our colour values from the ivis palette */
+  iColour* psPalette = pie_GetGamePal();
+  light.byte.r = psPalette[colour].r;
+  light.byte.g = psPalette[colour].g;
+  light.byte.b = psPalette[colour].b;
+  light.byte.a = MAX_UB_LIGHT;
+  pie_DrawLine(x0, y0, x1, y1, light.argb, TRUE);
 }
 
 void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
 {
   PIELIGHT light;
-  iColour* psPalette;
 
   pie_SetRendMode(REND_FLAT);
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip.top)
+  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+    .top)
     return;
 
-  if (x0 < psRendSurface->clip.left)
-    x0 = psRendSurface->clip.left;
-  if (x1 > psRendSurface->clip.right)
-    x1 = psRendSurface->clip.right;
-  if (y0 < psRendSurface->clip.top)
-    y0 = psRendSurface->clip.top;
-  if (y1 > psRendSurface->clip.bottom)
-    y1 = psRendSurface->clip.bottom;
+  x0 = std::max(x0, psRendSurface->clip.left);
+  x1 = std::min(x1, psRendSurface->clip.right);
+  y0 = std::max(y0, psRendSurface->clip.top);
+  y1 = std::min(y1, psRendSurface->clip.bottom);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      box(x0, y0, x1, y1, colour);
-      break;
-    case ENGINE_D3D:
-      psPalette = pie_GetGamePal();
-    /* Get our colour values from the ivis palette */
+  iColour* psPalette = pie_GetGamePal();
+      /* Get our colour values from the ivis palette */
       light.byte.r = psPalette[colour].r;
       light.byte.g = psPalette[colour].g;
       light.byte.b = psPalette[colour].b;
@@ -107,48 +85,31 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
       pie_DrawLine(x1, y0, x1, y1, light.argb, FALSE);
       pie_DrawLine(x1, y1, x0, y1, light.argb, FALSE);
       pie_DrawLine(x0, y1, x0, y0, light.argb, FALSE);
-    default:
-      break;
-  }
 }
 
 void pie_BoxFillIndex(int x0, int y0, int x1, int y1, UBYTE colour)
 {
   PIELIGHT light;
-  iColour* psPalette;
 
   pie_SetRendMode(REND_FLAT);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip.top)
+  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+    .top)
     return;
 
-  if (x0 < psRendSurface->clip.left)
-    x0 = psRendSurface->clip.left;
-  if (x1 > psRendSurface->clip.right)
-    x1 = psRendSurface->clip.right;
-  if (y0 < psRendSurface->clip.top)
-    y0 = psRendSurface->clip.top;
-  if (y1 > psRendSurface->clip.bottom)
-    y1 = psRendSurface->clip.bottom;
+  x0 = std::max(x0, psRendSurface->clip.left);
+  x1 = std::min(x1, psRendSurface->clip.right);
+  y0 = std::max(y0, psRendSurface->clip.top);
+  y1 = std::min(y1, psRendSurface->clip.bottom);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      iV_pBoxFill(x0, y0, x1, y1, colour);
-      break;
-    case ENGINE_D3D:
       /* Get our colour values from the ivis palette */
-      psPalette = pie_GetGamePal();
+      iColour* psPalette = pie_GetGamePal();
       light.byte.r = psPalette[colour].r;
       light.byte.g = psPalette[colour].g;
       light.byte.b = psPalette[colour].b;
       light.byte.a = MAX_UB_LIGHT;
       pie_DrawRect(x0, y0, x1, y1, light.argb, FALSE);
-    default:
-      break;
-  }
 }
 
 void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
@@ -158,152 +119,55 @@ void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
   pie_SetRendMode(REND_FLAT);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip.top)
+  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+    .top)
     return;
 
-  if (x0 < psRendSurface->clip.left)
-    x0 = psRendSurface->clip.left;
-  if (x1 > psRendSurface->clip.right)
-    x1 = psRendSurface->clip.right;
-  if (y0 < psRendSurface->clip.top)
-    y0 = psRendSurface->clip.top;
-  if (y1 > psRendSurface->clip.bottom)
-    y1 = psRendSurface->clip.bottom;
+  x0 = std::max(x0, psRendSurface->clip.left);
+  x1 = std::min(x1, psRendSurface->clip.right);
+  y0 = std::max(y0, psRendSurface->clip.top);
+  y1 = std::min(y1, psRendSurface->clip.bottom);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      light.argb = colour;
-      iV_pBoxFill(x0, y0, x1, y1, pal_GetNearestColour(light.byte.r, light.byte.g, light.byte.b));
-      break;
-    case ENGINE_D3D:
       /* Get our colour values from the ivis palette */
       light.argb = colour;
       light.byte.a = MAX_UB_LIGHT;
       pie_DrawRect(x0, y0, x1, y1, light.argb, FALSE);
-    default:
-      break;
-  }
 }
 
 void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 {
-  UDWORD rgb;
-  UDWORD transparency;
-  rgb = (pie_FILLRED << 16) | (pie_FILLGREEN << 8) | pie_FILLBLUE;//blue
-  transparency = pie_FILLTRANS;
+  UDWORD rgb = (pie_FILLRED << 16) | (pie_FILLGREEN << 8) | pie_FILLBLUE;//blue
+  UDWORD transparency = pie_FILLTRANS;
   pie_UniTransBoxFill(x0, y0, x1, y1, rgb, transparency);
-  //	pie_doWeirdBoxFX(x0,y0,x1,y1);
 }
 
 void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency)
 {
-  UDWORD light;
-  //  	pie_doWeirdBoxFX(x0,y0,x1,y1);
-  //	return;
-
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip.top)
+  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+                                                                                                                              .top)
     return;
 
-  if (x0 < psRendSurface->clip.left)
-    x0 = psRendSurface->clip.left;
-  if (x1 > psRendSurface->clip.right)
-    x1 = psRendSurface->clip.right;
-  if (y0 < psRendSurface->clip.top)
-    y0 = psRendSurface->clip.top;
-  if (y1 > psRendSurface->clip.bottom)
-    y1 = psRendSurface->clip.bottom;
+  x0 = std::max(x0, psRendSurface->clip.left);
+  x1 = std::min(x1, psRendSurface->clip.right);
+  y0 = std::max(y0, psRendSurface->clip.top);
+  y1 = std::min(y1, psRendSurface->clip.bottom);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      TransBoxFill(x0, y0, x1, y1);
-      break;
-    case ENGINE_D3D:
       if (transparency == 0)
         transparency = 127;
       pie_SetTexturePage(-1);
       pie_SetRendMode(REND_ALPHA_FLAT);
-      light = (rgb & 0x00ffffff) + (transparency << 24);
+      UDWORD light = (rgb & 0x00ffffff) + (transparency << 24);
       pie_DrawRect(x0, y0, x1, y1, light, FALSE);
-    default:
-      break;
-  }
 }
 
 void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
 {
-  IMAGEDEF* Image;
-  iBitmap* bmp;
-  UDWORD modulus;
   PIEIMAGE pieImage;
   PIERECT dest;
-  SDWORD width;
-  SDWORD height;
-  SDWORD delta;
 
   ASSERT(ID < ImageFile->Header.NumImages);
-  Image = &ImageFile->ImageDefs[ID];
+  IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      width = Image->Width;
-      height = Image->Height;
-      modulus = ImageFile->TexturePages[Image->TPageID].width;
-      bmp = ImageFile->TexturePages[Image->TPageID].bmp;
-
-      bmp += static_cast<UDWORD>(Image->Tu) + static_cast<UDWORD>(Image->Tv) * modulus;
-      x += Image->XOffset;
-      y += Image->YOffset;
-    //clip
-      if (x < psRendSurface->clip.left)//off left hand edge
-      {
-        delta = psRendSurface->clip.left - x;
-        if (delta < width)
-        {
-          bmp += delta;
-          x += delta;
-          width -= delta;
-        }
-        else
-          return;
-      }
-      if ((x + width) > (psRendSurface->clip.right + 1))
-      {
-        delta = (x + width) - (psRendSurface->clip.right + 1);
-        if (delta < width)
-          width -= delta;
-        else
-          return;
-      }
-      if (y < psRendSurface->clip.top)
-      {
-        delta = psRendSurface->clip.top - y;
-        if (delta < height)
-        {
-          bmp += delta * modulus;
-          y += delta;
-          height -= delta;
-        }
-        else
-          return;
-      }
-      if ((y + height) > (psRendSurface->clip.bottom + 1))
-      {
-        delta = (y + height) - (psRendSurface->clip.bottom + 1);
-        if (delta < height)
-          height -= delta;
-        else
-          return;
-      }
-
-      iV_ppBitmapTrans(bmp, x, y, width, height, modulus);
-      break;
-    case ENGINE_D3D:
       pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
       pieImage.tu = Image->Tu;
       pieImage.tv = Image->Tv;
@@ -314,9 +178,6 @@ void pie_DrawImageFileID(IMAGEFILE* ImageFile, UWORD ID, int x, int y)
       dest.w = Image->Width;
       dest.h = Image->Height;
       pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
 }
 
 BOOL bAddSprites = FALSE;
@@ -355,64 +216,7 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
     pie_SetColour(COLOURINTENSITY);
     pie_SetColourKeyedBlack(TRUE);
   }
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      width = Image->Width;
-      height = Image->Height;
-      modulus = ImageFile->TexturePages[Image->TPageID].width;
-      bmp = ImageFile->TexturePages[Image->TPageID].bmp;
 
-      bmp += static_cast<UDWORD>(Image->Tu) + static_cast<UDWORD>(Image->Tv) * modulus;
-      x += Image->XOffset;
-      y += Image->YOffset;
-    //clip
-    //clip
-      if (x < psRendSurface->clip.left)//off left hand edge
-      {
-        delta = psRendSurface->clip.left - x;
-        if (delta < width)
-        {
-          bmp += delta;
-          x += delta;
-          width -= delta;
-        }
-        else
-          return;
-      }
-      if ((x + width) > (psRendSurface->clip.right + 1))
-      {
-        delta = (x + width) - (psRendSurface->clip.right + 1);
-        if (delta < width)
-          width -= delta;
-        else
-          return;
-      }
-      if (y < psRendSurface->clip.top)
-      {
-        delta = psRendSurface->clip.top - y;
-        if (delta < height)
-        {
-          bmp += delta * modulus;
-          y += delta;
-          height -= delta;
-        }
-        else
-          return;
-      }
-      if ((y + height) > (psRendSurface->clip.bottom + 1))
-      {
-        delta = (y + height) - (psRendSurface->clip.bottom + 1);
-        if (delta < height)
-          height -= delta;
-        else
-          return;
-      }
-
-      iV_ppBitmapTrans(bmp, x, y, width, height, modulus);
-      break;
-    case ENGINE_D3D:
       pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
       pieImage.tu = Image->Tu;
       pieImage.tv = Image->Tv;
@@ -423,14 +227,10 @@ void pie_ImageFileID(const IMAGEFILE* ImageFile, UWORD ID, int x, int y)
       dest.w = Image->Width;
       dest.h = Image->Height;
       pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
 }
 
 void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, int y0, int Width, int Height)
 {
-  IMAGEDEF* Image;
   SDWORD hRep, hRemainder, vRep, vRemainder;
   PIEIMAGE pieImage;
   PIERECT dest;
@@ -439,20 +239,13 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
   ASSERT(x0 == 0);
   ASSERT(y0 == 0);
 
-  Image = &ImageFile->ImageDefs[ID];
+  IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
   pie_SetBilinear(FALSE);
   pie_SetRendMode(REND_GOURAUD_TEX);
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      DrawImageRect(ImageFile, ID, x, y, x0, y0, Width, Height);
-      break;
-    case ENGINE_D3D:
       pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
       pieImage.tu = Image->Tu;
       pieImage.tv = Image->Tv;
@@ -477,7 +270,7 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
         while (hRep > 0)
         {
           pie_DrawImage(&pieImage, &dest, &rendStyle);
-          hRep --;
+          hRep--;
           dest.x += Image->Width;
         }
         //draw remainder
@@ -487,10 +280,10 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
           dest.w = hRemainder;
           pie_DrawImage(&pieImage, &dest, &rendStyle);
         }
-        vRep --;
+        vRep--;
         dest.y += Image->Height;
       }
-    //draw remainder
+      //draw remainder
       if (vRemainder > 0)
       {
         hRep = Width / Image->Width;
@@ -505,7 +298,7 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
           while (hRep > 0)
           {
             pie_DrawImage(&pieImage, &dest, &rendStyle);
-            hRep --;
+            hRep--;
             dest.x += Image->Width;
           }
           //draw remainder
@@ -517,31 +310,21 @@ void pie_ImageFileIDTile(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int x0, i
           }
         }
       }
-    default:
-      break;
-  }
 }
 
 void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Width, int Height)
 {
-  IMAGEDEF* Image;
   PIEIMAGE pieImage;
   PIERECT dest;
   ASSERT(ID < ImageFile->Header.NumImages);
 
-  Image = &ImageFile->ImageDefs[ID];
+  IMAGEDEF* Image = &ImageFile->ImageDefs[ID];
 
   pie_SetBilinear(FALSE);
   pie_SetRendMode(REND_GOURAUD_TEX);
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      break;
-    case ENGINE_D3D:
       pieImage.texPage = ImageFile->TPageIDs[Image->TPageID];
       pieImage.tu = Image->Tu;
       pieImage.tv = Image->Tv;
@@ -553,9 +336,6 @@ void pie_ImageFileIDStretch(IMAGEFILE* ImageFile, UWORD ID, int x, int y, int Wi
       dest.w = Width;
       dest.h = Height;
       pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
 }
 
 void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, BOOL bBilinear)
@@ -568,16 +348,6 @@ void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, B
   pie_SetColour(COLOURINTENSITY);
   pie_SetColourKeyedBlack(TRUE);
 
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      //		Modulus = ImageFile->TexturePages[Image->TPageID].width;
-      //		Bmp = ImageFile->TexturePages[Image->TPageID].bmp;
-      Bmp += static_cast<UDWORD>(Image->Tu) + static_cast<UDWORD>(Image->Tv) * Modulus;
-      iV_ppBitmapTrans(Bmp, x + Image->XOffset, y + Image->YOffset, Image->Width, Image->Height, Modulus);
-      break;
-    case ENGINE_D3D:
       pieImage.texPage = Image->TPageID;
       pieImage.tu = Image->Tu;
       pieImage.tv = Image->Tv;
@@ -588,113 +358,43 @@ void pie_ImageDef(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, B
       dest.w = Image->Width;
       dest.h = Image->Height;
       pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
-  pie_SetBilinear(FALSE);	//changed by alex 19 oct 98
+
+  pie_SetBilinear(FALSE);	 
 }
 
-void pie_ImageDefTrans(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int TransRate) { pie_ImageDef(Image, Bmp, Modulus, x, y,FALSE); }
+void pie_ImageDefTrans(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int TransRate)
+{
+  pie_ImageDef(Image, Bmp, Modulus, x, y,FALSE);
+}
 
 void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      UploadDisplayBuffer(DisplayBuffer);
-      break;
-    case ENGINE_D3D:
       //only call inside D3D render
       pie_GlobalRenderEnd(FALSE);
       screen_Upload((UWORD*)DisplayBuffer);
       screen_SetBackDrop((UWORD*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
       pie_GlobalRenderBegin();
-    default:
-      break;
-  }
-}
-
-void pie_DownloadDisplayBuffer(const char* DisplayBuffer)
-{
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      DownloadDisplayBuffer(DisplayBuffer);
-      break;
-    case ENGINE_D3D:
-      //screen_SetBackDropFullWidth();//set when background sets
-    default:
-      break;
-  }
 }
 
 void pie_ScaleBitmapRGB(const char* DisplayBuffer, int Width, int Height, int ScaleR, int ScaleG, int ScaleB)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      ScaleBitmapRGB(DisplayBuffer, Width, Height, ScaleR, ScaleG, ScaleB);
-      break;
-    case ENGINE_D3D: default:
-      break;
-  }
-}
-
-BOOL pie_InitRadar(void) { return TRUE; }
-
-BOOL pie_ShutdownRadar(void)
-{
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      break;
-    case ENGINE_GLIDE:
-      break;
-    case ENGINE_D3D: default:
-      break;
-  }
-  return TRUE;
 }
 
 void pie_DownLoadRadar(unsigned char* buffer, UDWORD texPageID)
 {
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      DownLoadRadar(buffer);
-      break;
-    case ENGINE_D3D:
       dtm_LoadRadarSurface(buffer);
-    default:
-      break;
-  }
 }
 
 void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
-  //special case of pie_ImageDef
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      pie_ImageDef(Image, Bmp, Modulus, x, y,FALSE);
-      break;
-    case ENGINE_GLIDE:
-      pie_ImageDef(Image, Bmp, Modulus, x, y,TRUE);
-      break;
-    case ENGINE_D3D:
+
       pie_SetBilinear(TRUE);
       pie_SetRendMode(REND_GOURAUD_TEX);
       pie_SetColour(COLOURINTENSITY);
       pie_SetColourKeyedBlack(TRUE);
-    //special case function because texture is held outside of texture list
+      //special case function because texture is held outside of texture list
       pieImage.texPage = RADAR_TEXPAGE_D3D;
       pieImage.tu = 0;
       pieImage.tv = 0;
@@ -705,44 +405,28 @@ void pie_RenderRadar(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y
       dest.w = 128;
       dest.h = 128;
       pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
 }
 
 void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int y, int angle)
 {
   PIEIMAGE pieImage;
   PIERECT dest;
-  //special case of pie_ImageDef
-  switch (pie_GetRenderEngine())
-  {
-    case ENGINE_4101:
-    case ENGINE_SR:
-      pie_ImageDef(Image, Bmp, Modulus, x, y,FALSE);
-      break;
-    case ENGINE_GLIDE:
-      pie_ImageDef(Image, Bmp, Modulus, x, y,TRUE);
-      break;
-    case ENGINE_D3D:
-      pie_SetBilinear(TRUE);
-      pie_SetRendMode(REND_GOURAUD_TEX);
-      pie_SetColour(COLOURINTENSITY);
-      pie_SetColourKeyedBlack(TRUE);
-    //special case function because texture is held outside of texture list
-      pieImage.texPage = RADAR_TEXPAGE_D3D;
-      pieImage.tu = 0;
-      pieImage.tv = 0;
-      pieImage.tw = dtm_GetRadarTexImageSize();
-      pieImage.th = dtm_GetRadarTexImageSize();
-      dest.x = x;
-      dest.y = y;
-      dest.w = 128;
-      dest.h = 128;
-      pie_DrawImage(&pieImage, &dest, &rendStyle);
-    default:
-      break;
-  }
+
+  pie_SetBilinear(TRUE);
+  pie_SetRendMode(REND_GOURAUD_TEX);
+  pie_SetColour(COLOURINTENSITY);
+  pie_SetColourKeyedBlack(TRUE);
+  //special case function because texture is held outside of texture list
+  pieImage.texPage = RADAR_TEXPAGE_D3D;
+  pieImage.tu = 0;
+  pieImage.tv = 0;
+  pieImage.tw = dtm_GetRadarTexImageSize();
+  pieImage.th = dtm_GetRadarTexImageSize();
+  dest.x = x;
+  dest.y = y;
+  dest.w = 128;
+  dest.h = 128;
+  pie_DrawImage(&pieImage, &dest, &rendStyle);
 }
 
 /*	Converts an 8 bit raw (palettised) source image to
@@ -750,15 +434,7 @@ void pie_RenderRadarRotated(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x
 */
 void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 {
-  UBYTE paletteIndex;
-  UWORD newColour;
-  UWORD gun;
-  UDWORD i;
-  DDPIXELFORMAT* DDPixelFormat;
-  ULONG mask;
   BYTE ap = 0, ac = 0, rp = 0, rc = 0, gp = 0, gc = 0, bp = 0, bc = 0;
-  iColour* psPalette;
-  UDWORD size;
 
   if (b3DFX)
   {
@@ -774,7 +450,7 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
   }
   else
   {
-    DDPixelFormat = screenGetBackBufferPixelFormat();
+    DDPIXELFORMAT* DDPixelFormat = screenGetBackBufferPixelFormat();
     /*
     // Cannot playback if not 16bit mode 
     */
@@ -783,13 +459,15 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
       /*
       // Find out the RGB type of the surface and tell the codec...
       */
-      mask = DDPixelFormat->dwRGBAlphaBitMask;
+      ULONG mask = DDPixelFormat->dwRGBAlphaBitMask;
       if (mask != 0)
+      {
         while (!(mask & 1))
         {
           mask >>= 1;
           ap++;
         }
+      }
       while ((mask & 1))
       {
         mask >>= 1;
@@ -798,11 +476,13 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 
       mask = DDPixelFormat->dwRBitMask;
       if (mask != 0)
+      {
         while (!(mask & 1))
         {
           mask >>= 1;
           rp++;
         }
+      }
       while ((mask & 1))
       {
         mask >>= 1;
@@ -811,11 +491,13 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 
       mask = DDPixelFormat->dwGBitMask;
       if (mask != 0)
+      {
         while (!(mask & 1))
         {
           mask >>= 1;
           gp++;
         }
+      }
       while ((mask & 1))
       {
         mask >>= 1;
@@ -824,11 +506,13 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
 
       mask = DDPixelFormat->dwBBitMask;
       if (mask != 0)
+      {
         while (!(mask & 1))
         {
           mask >>= 1;
           bp++;
         }
+      }
       while ((mask & 1))
       {
         mask >>= 1;
@@ -841,16 +525,16 @@ void bufferTo16Bit(UBYTE* origBuffer, UWORD* newBuffer, BOOL b3DFX)
     640*480, 8 bit colour source image 
     640*480, 16 bit colour destination image
   */
-  size = BACKDROP_WIDTH * BACKDROP_HEIGHT;//pie_GetVideoBufferWidth()*pie_GetVideoBufferHeight();
-  for (i = 0; i < size; i++)
+  UDWORD size = BACKDROP_WIDTH * BACKDROP_HEIGHT;//pie_GetVideoBufferWidth()*pie_GetVideoBufferHeight();
+  for (UDWORD i = 0; i < size; i++)
   {
-    psPalette = pie_GetGamePal();
+    iColour* psPalette = pie_GetGamePal();
     /* Get the next colour */
-    paletteIndex = *origBuffer++;
+    UBYTE paletteIndex = *origBuffer++;
     /* Flush out destination word (and alpha bits) */
-    newColour = 0;
+    UWORD newColour = 0;
     /* Get red bits - 5 */
-    gun = static_cast<UWORD>(psPalette[paletteIndex].r >> (8 - rc));
+    UWORD gun = static_cast<UWORD>(psPalette[paletteIndex].r >> (8 - rc));
     gun = gun << rp;
     newColour += gun;
     /* Get green bits - 6 */
@@ -872,8 +556,6 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
 {
   iSprite backDropSprite;
   iBitmap tempBmp[BACKDROP_WIDTH * BACKDROP_HEIGHT];
-  DDPIXELFORMAT* pDDPixelFormat;
-  UDWORD chooser0, chooser1;
   CHAR backd[128];
   SDWORD bitDepth;
 
@@ -881,7 +563,7 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
     bitDepth = 16;
   else
   {
-    pDDPixelFormat = screenGetBackBufferPixelFormat();
+    DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
     if (pDDPixelFormat->dwRGBBitCount == 16)
       bitDepth = 16;
     else
@@ -889,10 +571,10 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
   }
 
   //randomly load in a backdrop piccy.
-  srand(static_cast<unsigned>(time(NULL)));
+  srand(static_cast<unsigned>(time(nullptr)));
 
-  chooser0 = 0;
-  chooser1 = rand() % 7;
+  UDWORD chooser0 = 0;
+  UDWORD chooser1 = rand() % 7;
 
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
@@ -945,7 +627,8 @@ void pie_LoadBackDrop(SCREENTYPE screenType, BOOL b3DFX)
   screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
 }
 
-void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight, SDWORD srcStride)
+void pie_D3DSetupRenderForFlip(SDWORD surfaceOffsetX, SDWORD surfaceOffsetY, UWORD* pSrcData, SDWORD srcWidth, SDWORD srcHeight,
+                               SDWORD srcStride)
 {
   gSurfaceOffsetX = surfaceOffsetX;
   gSurfaceOffsetY = surfaceOffsetY;

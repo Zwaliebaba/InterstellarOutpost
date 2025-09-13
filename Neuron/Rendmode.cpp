@@ -1,15 +1,9 @@
 #include "pch.h"
 #include "rendmode.h"
-#include <dos.h>
 #include "bug.h"
 #include "d3dmode.h"
 #include "ivispatch.h"
 #include "pieclip.h"
-#include "rendfunc.h"
-#include "v4101.h"
-#include "vsr.h"
-
-void (*iV_VSync)(void);
 
 iSurface rendSurface;
 iSurface* psRendSurface;
@@ -23,23 +17,6 @@ static int32 _VIDEO_SIZE;
 static iBool _VIDEO_LOCK;
 #endif
 
-//*************************************************************************
-//temporary definition
-//void (*iV_pPolygon)(int npoints, iVertex *vrt, iTexture *tex, uint32 type); 
-//void (*iV_pTriangle)(iVertex *vrt, iTexture *tex, uint32 type);
-void (*iV_ppBitmapColourTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow, int ColourIndex);
-//void (*iV_DrawStretchImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int Width,int Height);
-//*************************************************************************
-
-//*************************************************************************
-//*** return mode size in bytes
-//*
-//*
-//******
-
-BOOL weHave3DNow() { return false; }
-
-#ifdef _WIN32
 int32 iV_VideoMemorySize(int mode)
 
 {
@@ -161,21 +138,13 @@ uint8* iV_VideoMemoryAlloc(int mode)
 
   return _VIDEO_MEM;
 }
-#endif
 
 iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer)
 {
   iSurface* s;
   int i;
-#ifdef PSX
-	AREA *SurfaceVram;
-#endif
 
-#ifndef PIEPSX		// was #ifdef _WIN32
   ASSERT(buffer!=NULL);	// on playstation this MUST be null
-#else
-  //	ASSERT(buffer==NULL);	// Commented out by Paul as a temp measure to make it work.
-#endif
 
   if ((s = static_cast<iSurface*>(iV_HeapAlloc(sizeof(iSurface)))) == nullptr)
     return nullptr;
@@ -232,30 +201,6 @@ void rend_Assign(int mode, iSurface* s)
 // pre VideoOpen
 void rend_AssignScreen(void) { iV_RenderAssign(rendSurface.usr, &rendSurface); }
 
-#ifdef PSX
-iBool iV_VideoOpen(int mode)
-{
-	iBool r;
-
-	switch (mode) {
-		case REND_PSX:
-			r = _mode_psx();
-			break;
-		default:
-			r = FALSE;
-
-	}
-
-
-	if (r) {
-		iV_RenderAssign(mode,&rendSurface);
-		pal_Init();
-	}
-
-	return r;
-}
-#endif
-
 int iV_GetDisplayWidth(void) { return rendSurface.width; }
 
 int iV_GetDisplayHeight(void) { return rendSurface.height; }
@@ -266,44 +211,12 @@ int iV_GetDisplayHeight(void) { return rendSurface.height; }
 //
 //*************************************************************************
 
-//void (*pie_Draw3DShape)(iIMDShape *shape, int frame, int team, UDWORD colour, UDWORD specular, int pieFlag, int pieData);
-void (*iV_pLine)(int x0, int y0, int x1, int y1, uint32 colour);
-//void (*iV_Line)(int x0, int y0, int x1, int y1, uint32 colour);
-//void (*iV_Polygon)(int npoints, iVertex *vrt, iTexture *tex, uint32 type);
-//void (*iV_Triangle)(iVertex *vrt, iTexture *tex, uint32 type);
-//void (*iV_TransPolygon)(int num, iVertex *vrt);
-void (*iV_TransTriangle)(iVertex* vrt);
-//void (*iV_Box)(int x0,int y0, int x1, int y1, uint32 colour);
-//void (*iV_BoxFill)(int x0, int y0, int x1, int y1, uint32 colour);
-
-char* (*iV_ScreenDumpToDisk)(void);
-
-//void (*iV_DownloadDisplayBuffer)(const char* DisplayBuffer);
-//void (*pie_DownLoadRadar)(unsigned char *buffer);
-
-//void (*iV_TransBoxFill)(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1);
-//void (*iV_UniTransBoxFill)(SDWORD x0,SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency);
-
-//void (*iV_DrawImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-//void (*iV_DrawImageRect)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int x0,int y0,int Width,int Height);
-//void (*iV_DrawTransImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-//void (*iV_DrawTransImageRect)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int x0,int y0,int Width,int Height);
-//void (*iV_DrawSemiTransImageDef)(IMAGEDEF *Image,iBitmap *Bmp,UDWORD Modulus,int x,int y,int TransRate);
-
-//void (*iV_DrawStretchImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,int Width,int Height);
-
 void (*iV_ppBitmap)(iBitmap* bmp, int x, int y, int w, int h, int ow);
 void (*iV_ppBitmapTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow);
 
 void (*iV_SetTransFilter)(UDWORD rgb, UDWORD tablenumber);
-//void (*iV_DrawColourTransImage)(IMAGEFILE *ImageFile,UWORD ID,int x,int y,UWORD ColourIndex);
-
 void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, int x, int y, int destWidth, int destHeight,
                           unsigned char brightness, int depth);
-
-//void (*iV_SetGammaValue)(float val);
-//void (*iV_SetFogStatus)(BOOL val);
-//void (*iV_SetFogTable)(UDWORD color, UDWORD zMin, UDWORD zMax);
 void (*iV_SetTransImds)(BOOL trans);
 
 //mapdisplay
@@ -311,24 +224,6 @@ void (*iV_SetTransImds)(BOOL trans);
 void (*iV_tgTriangle)(iVertex* vrt, iTexture* tex);
 void (*iV_tgPolygon)(int num, iVertex* vrt, iTexture* tex);
 
-//void (*iV_DrawImageDef)(IMAGEDEF *Image,iBitmap *Bmp,UDWORD Modulus,int x,int y);
-
-//design
-//void (*iV_UploadDisplayBuffer)(const char* DisplayBuffer);
-//void (*iV_ScaleBitmapRGB)(const char* DisplayBuffer,int Width,int Height,int ScaleR,int ScaleG,int ScaleB);
-
-//text
-//void (*iV_BeginTextRender)(SWORD ColourIndex);
-//void (*iV_TextRender)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-//void (*iV_TextRender270)(IMAGEFILE *ImageFile,UWORD ID,int x,int y);
-
-//*************************************************************************
-//
-// function pointers for render assign
-//
-//*************************************************************************
-
-#ifndef PIETOOL
 void iV_RenderAssign(int mode, iSurface* s)
 {
   /* Need to look into this - won't the unwanted called still set render surface? */
@@ -338,393 +233,15 @@ void iV_RenderAssign(int mode, iSurface* s)
 
   switch (mode)
   {
-#ifndef PIEPSX		// was #ifdef _WIN32
-    case iV_MODE_SURFACE:
-      _clear_sr(0);
-    //			pie_Draw3DShape				= pie_Draw3DIntelShape;
-    //setup
-    //			pie_VideoShutDown 				= _close_sr;
-      iV_VSync = _vsync_sr;
-    //			iV_Clear 					= _clear_sr;
-    //			iV_RenderEnd 				= _bank_on_sr;
-    //			iV_RenderBegin 			= _bank_off_sr;
-    //			iV_Palette 					= _palette_sr;
-
-      iV_SetTransFilter = SetTransFilter;
-    //rend	
-      iV_pLine = _line_sr;
-    //			iV_Line 					= line;
-    //			iV_Polygon					= iV_pPolygon;
-    //			iV_Triangle					= iV_pTriangle;
-
-    //box
-    //			iV_Box 						= box;
-    //			iV_BoxFill 					= boxf;
-    //			iV_TransBoxFill	   			= TransBoxFill;
-    //blit	
-      iV_ppBitmap = _bitmap_sr;
-      iV_ppBitmapTrans = _tbitmap_sr;
-    //			iV_DrawImageDef			= DrawImageDef;
-    //			iV_DrawSemiTransImageDef = DrawSemiTransImageDef;
-    //			iV_DrawImage			= DrawImage;
-    //			iV_DrawImageRect		= DrawImageRect;
-    //			iV_DrawTransImage		= DrawTransImage;
-    //			iV_DrawTransImageRect	= DrawTransImageRect;
-    //			iV_DrawColourTransImage	= DrawTransColourImage;
-    //			iV_DrawStretchImage		= NULL;
-    //			iV_ScaleBitmapRGB		= ScaleBitmapRGB;
-    //text
-    //			iV_BeginTextRender		= BeginTextRender;
-    //			iV_TextRender			= TextRender;
-    //			iV_TextRender270		= TextRender270;
-    //			iV_EndTextRender		= EndTextRender;
-    //buffer
-    //			pie_DownLoadRadar		= DownLoadRadar;
-    //			iV_UploadDisplayBuffer	= UploadDisplayBuffer;
-    //			iV_DownloadDisplayBuffer = DownloadDisplayBuffer;
-
-    // indirect
-
-      iV_pBox = _box_sr;
-    //			iV_pPolygon 	  			= _polygon_sr;
-    //			iV_pTriangle 				= _triangle_sr;
-
-    //			iV_pPixel 					= _pixel_sr;
-    //			iV_pHLine 					= _hline_sr;
-    //			iV_pVLine 					= _vline_sr;
-    //			iV_pCircle 					= _circle_sr;
-    //			iV_pCircleFill 			= _circlef_sr;
-    //			iV_pQuad						= _quad_sr;
-    //			iV_pBoxFill 				= _boxf_sr;
-    //			iV_ppBitmapColour			= _bitmapcolour_sr;
-    //			iV_ppBitmapColourTrans		= _tbitmapcolour_sr;
-    //			iV_pBitmap					= pbitmap;
-    //			iV_pBitmapResize 			= _rbitmap_sr;
-    //			iV_pBitmapResizeRot90	= _rbitmapr90_sr;
-    //			iV_pBitmapResizeRot180	= _rbitmapr180_sr;
-    //			iV_pBitmapResizeRot270	= _rbitmapr270_sr;
-    //			iV_pBitmapGet 				= _gbitmap_sr;
-    //			iV_pBitmapTrans			= ptbitmap;
-    //			iV_ppBitmapShadow			= _sbitmap_sr;
-    //			iV_pBitmapShadow			= psbitmap;
-    //			iV_ppBitmapRot90			= _bitmapr90_sr;
-    //			iV_pBitmapRot90			= pbitmapr90;
-    //   		iV_ppBitmapRot180			= _bitmapr180_sr;
-    //			iV_pBitmapRot180			= pbitmapr180;
-    //   		iV_ppBitmapRot270			= _bitmapr270_sr;
-    //			iV_pBitmapRot270			= pbitmapr270;
-    //			iV_HLine 					= hline;
-    //			iV_VLine 		  			= vline;
-    //			iV_Circle 		  			= circle;
-    //			iV_CircleFill 				= circlef;
-    //			iV_Quad						= ivquad;
-
-    //			iV_Bitmap 					= bitmap;
-    //			iV_BitmapResize 			= rbitmap;
-    //			iV_BitmapResizeRot90		= rbitmapr90;
-    //			iV_BitmapResizeRot180	= rbitmapr180;
-    //			iV_BitmapResizeRot270 	= rbitmapr270;
-    //			iV_BitmapGet 				= gbitmap;
-    //			iV_BitmapTrans				= tbitmap;
-    //			iV_BitmapShadow			= sbitmap;
-    //			iV_BitmapRot90				= bitmapr90;
-    //			iV_BitmapRot180			= bitmapr180;
-    //			iV_BitmapRot270			= bitmapr270;
-    //			iV_DrawColourImage		= DrawColourImage;
-    /*
-          iV_pPolygon3D 		= _p_polygon3d;
-          iV_pLine3D 			= _p_line3d;
-          iV_pPixel3D 		= _p_pixel3d;
-          iV_pTriangle3D 	= _p_triangle3d;
-    
-          iV_Polygon3D 		= _polygon3d;
-          iV_Line3D 			= _line3d;
-          iV_Pixel3D 			= _pixel3d;
-          iV_Triangle3D 		= _triangle3d;
-    */
-      break;
-
-    case iV_MODE_4101:
-      //			pie_Draw3DShape				= pie_Draw3DIntelShape;
-      //			pie_VideoShutDown 		 		= _close_4101;
-      iV_VSync = _vsync_4101;
-    //			iV_Clear 			 		= _clear_4101;
-    //			iV_RenderEnd 				= _bank_on_4101;
-    //			iV_RenderBegin 			= _bank_off_4101;
-    //			iV_Palette 			 		= _palette_4101;
-    //			iV_Pixel 			 		= _pixel_4101;
-    //			iV_pPixel 			 		= _pixel_4101;
-      iV_pLine = _line_4101;
-    //			iV_pHLine 			 		= _hline_4101;
-    //			iV_pVLine 			 		= _vline_4101;
-    //			iV_pCircle 			 		= _circle_4101;
-    //			iV_pCircleFill 	 		= _circlef_4101;
-    //			iV_pPolygon 		 		= _polygon_4101;
-    //			iV_pQuad				 		= _quad_4101;
-    //			iV_pTriangle 		 		= _triangle_4101;
-    //			iV_tTriangle				=  _ttriangle_4101;
-      iV_tgTriangle = _tgtriangle_4101;
-    //			iV_tPolygon					= _tpolygon_4101;
-      iV_tgPolygon = _tgpolygon_4101;
-      iV_pBox = _box_4101;
-      iV_pBoxFill = _boxf_4101;
-      iV_ppBitmap = _bitmap_4101;
-    //			iV_ppBitmapColour			= _bitmapcolour_4101;
-      iV_ppBitmapColourTrans = _tbitmapcolour_4101;
-    //			iV_pBitmap			 		= pbitmap;
-    //			iV_pBitmapResize 	 		= _rbitmap_4101;
-    //			iV_pBitmapResizeRot90 	= _rbitmapr90_4101;
-    //			iV_pBitmapResizeRot180	= _rbitmapr180_4101;
-    //			iV_pBitmapResizeRot270	= _rbitmapr270_4101;
-    //			iV_pBitmapGet 				= _gbitmap_4101;
-      iV_ppBitmapTrans = _tbitmap_4101;
-    //			iV_pBitmapTrans			= ptbitmap;
-    //			iV_ppBitmapShadow			= _sbitmap_4101;
-    //			iV_pBitmapShadow			= psbitmap;
-    //			iV_ppBitmapRot90			= _bitmapr90_4101;
-    //			iV_pBitmapRot90			= pbitmapr90;
-    //			iV_ppBitmapRot180			= _bitmapr180_4101;
-    //			iV_pBitmapRot180			= pbitmapr180;
-    //			iV_ppBitmapRot270			= _bitmapr270_4101;
-    //			iV_pBitmapRot270			= pbitmapr270;
-
-    //			iV_Line 					= line;
-    //			iV_HLine 					= hline;
-    //			iV_VLine 					= vline;
-    //			iV_Circle 					= circle;
-    //			iV_CircleFill 				= circlef;
-    //			iV_Polygon 					= iV_pPolygon;
-    //			iV_Quad						= ivquad;
-    //			iV_Triangle 				= iV_pTriangle;
-    //			iV_Box 						= box;
-    //			iV_BoxFill 					= boxf;
-    //			iV_Bitmap 					= bitmap;
-    //			iV_BitmapResize 			= rbitmap;
-    //			iV_BitmapResizeRot90		= rbitmapr90;
-    //			iV_BitmapResizeRot180		= rbitmapr180;
-    //			iV_BitmapResizeRot270 		= rbitmapr270;
-    //			iV_BitmapGet 				= gbitmap;
-    //			iV_BitmapTrans				= tbitmap;
-    //			iV_BitmapShadow				= sbitmap;
-    //			iV_BitmapRot90				= bitmapr90;
-    //			iV_BitmapRot180				= bitmapr180;
-    //			iV_BitmapRot270				= bitmapr270;
-      iV_SetTransFilter = SetTransFilter;
-    //			iV_TransBoxFill	   			= TransBoxFill;
-
-    //			iV_DrawImageDef			= DrawImageDef;
-    //			iV_DrawSemiTransImageDef = DrawSemiTransImageDef;
-    //			iV_DrawImage			= DrawImage;
-    //			iV_DrawImageRect		= DrawImageRect;
-    //			iV_DrawTransImage		= DrawTransImage;
-    //			iV_DrawTransImageRect	= DrawTransImageRect;
-    //			iV_DrawColourImage		= DrawColourImage;
-    //			iV_DrawColourTransImage	= DrawTransColourImage;
-    //			iV_DrawStretchImage		= NULL;
-
-    //			iV_BeginTextRender		= BeginTextRender;
-    //			iV_TextRender			= TextRender;
-    //			iV_TextRender270		= TextRender270;
-    //			iV_EndTextRender		= EndTextRender;
-
-    //			pie_DownLoadRadar		= DownLoadRadar;
-
-    //			iV_UploadDisplayBuffer	= UploadDisplayBuffer;
-    //			iV_DownloadDisplayBuffer = DownloadDisplayBuffer;
-    //			iV_ScaleBitmapRGB		= ScaleBitmapRGB;
-
-    /*
-          iV_pPolygon3D 		= _p_polygon3d;
-          iV_pLine3D 			= _p_line3d;
-          iV_pPixel3D 		= _p_pixel3d;
-          iV_pTriangle3D 	= _p_triangle3d;
-    
-          iV_Polygon3D 		= _polygon3d;
-          iV_Line3D 			= _line3d;
-          iV_Pixel3D 			= _pixel3d;
-          iV_Triangle3D 		= _triangle3d;
-    */
-      break;
-
     case REND_D3D_RGB:
     case REND_D3D_HAL:
     case REND_D3D_REF:
-      //			pie_Draw3DShape				= pie_Draw3DIntelShape;
-      //			pie_VideoShutDown 		 	= _close_D3D;
-      //			iV_RenderBegin				= _renderBegin_D3D;
-      //			iV_RenderEnd 				= _renderEnd_D3D;
-      //			iV_pPolygon 		 		= _polygon_D3D;
-      //			iV_pQuad			 		= _quad_D3D;
-      //			iV_pTriangle 		 		= _triangle_D3D;
-      iV_VSync = _vsync_4101;
-    //			iV_Clear 			 		= _clear_4101;
-    //			iV_Palette 			 		= _palette_D3D;
-    //			iV_Pixel 			 		= _dummyFunc1_D3D;
-    //			iV_pPixel 			 		= _dummyFunc1_D3D;
-      iV_pLine = _dummyFunc2_D3D;
-    //			iV_pHLine 			 		= _dummyFunc3_D3D;
-    //			iV_pVLine 			 		= _dummyFunc3_D3D;
-    //			iV_pCircle 			 		= _dummyFunc3_D3D;
-    //			iV_pCircleFill 		 		= _dummyFunc3_D3D;
-      iV_pBox = _dummyFunc2_D3D;
-      iV_pBoxFill = _dummyFunc2_D3D;
       iV_ppBitmap = _dummyFunc5_D3D;
-    //			iV_ppBitmapColour			= _dummyFunc6_D3D;
-      iV_ppBitmapColourTrans = _dummyFunc6_D3D;
-    //			iV_pBitmap			 		= _dummyFunc4_D3D;
-    //			iV_pBitmapResize 	 		= _dummyFunc6_D3D;
-    //			iV_pBitmapResizeRot90		= _dummyFunc6_D3D;
-    //			iV_pBitmapResizeRot180		= _dummyFunc6_D3D;
-    //			iV_pBitmapResizeRot270		= _dummyFunc6_D3D;
-    //			iV_pBitmapGet 				= _dummyFunc4_D3D;
       iV_ppBitmapTrans = _dummyFunc5_D3D;
-    //			iV_pBitmapTrans				= _dummyFunc4_D3D;
-    //			iV_ppBitmapShadow			= _dummyFunc5_D3D;
-    //			iV_pBitmapShadow			= _dummyFunc4_D3D;
-    //			iV_ppBitmapRot90			= _dummyFunc5_D3D;
-    //			iV_pBitmapRot90				= _dummyFunc4_D3D;
-    //			iV_ppBitmapRot180			= _dummyFunc5_D3D;
-    //			iV_pBitmapRot180			= _dummyFunc4_D3D;
-    //			iV_ppBitmapRot270			= _dummyFunc5_D3D;
-    //			iV_pBitmapRot270			= _dummyFunc4_D3D;
-
-    //			iV_Line 					= _dummyFunc2_D3D;
-    //			iV_HLine 					= _dummyFunc3_D3D;
-    //			iV_VLine 					= _dummyFunc3_D3D;
-    //			iV_Circle 					= _dummyFunc3_D3D;
-    //			iV_CircleFill 				= _dummyFunc3_D3D;
-    //			iV_Polygon 					= iV_pPolygon;
-    //			iV_Quad						= _dummyFunc8_D3D;
-    //			iV_Triangle 				= iV_pTriangle;
-    //			iV_Box 						= _dummyFunc2_D3D;
-    //			iV_BoxFill 					= _dummyFunc2_D3D;
-    //			iV_Bitmap 					= _dummyFunc4_D3D;
-    //			iV_BitmapResize 			= _dummyFunc6_D3D;
-    //			iV_BitmapResizeRot90		= _dummyFunc6_D3D;
-    //			iV_BitmapResizeRot180		= _dummyFunc6_D3D;
-    //			iV_BitmapResizeRot270 		= _dummyFunc6_D3D;
-    //			iV_BitmapGet 				= _dummyFunc4_D3D;
-    //			iV_BitmapTrans				= _dummyFunc4_D3D;
-    //			iV_BitmapShadow				= _dummyFunc4_D3D;
-    //			iV_BitmapRot90				= _dummyFunc4_D3D;
-    //			iV_BitmapRot180				= _dummyFunc4_D3D;
-    //			iV_BitmapRot270				= _dummyFunc4_D3D;
       iV_SetTransFilter = SetTransFilter_D3D;
-    //			iV_TransBoxFill	   			= TransBoxFill_D3D;
-
-    //			iV_DrawImageDef			= _dummyFunc4_D3D;//DrawImageDef;
-    //			iV_DrawSemiTransImageDef = _dummyFunc4_D3D;//DrawSemiTransImageDef;
-    //			iV_DrawImage			= _dummyFunc4_D3D;//DrawImage;
-    //			iV_DrawImageRect		= _dummyFunc4_D3D;//DrawImageRect;
-    //			iV_DrawTransImage		= _dummyFunc4_D3D;//DrawTransImage;
-    //			iV_DrawTransImageRect	= _dummyFunc4_D3D;//DrawTransImageRect;
-    //			iV_DrawStretchImage		= NULL;
-
-    //			iV_BeginTextRender		= _dummyFunc4_D3D;//BeginTextRender;
-    //			iV_TextRender270		= _dummyFunc4_D3D;//TextRender270;
-    //			iV_TextRender			= _dummyFunc4_D3D;//TextRender;
-    //			iV_EndTextRender		= _dummyFunc4_D3D;//EndTextRender;
-
-    //			pie_DownLoadRadar		= _dummyFunc4_D3D;//DownLoadRadar;
-
-    //			iV_UploadDisplayBuffer	= _dummyFunc1_D3D;
-    //			iV_DownloadDisplayBuffer = _dummyFunc1_D3D;
-    //			iV_ScaleBitmapRGB		= _dummyFunc4_D3D;
-
       break;
-
-#else
-			case REND_PSX:
-//			pie_VideoShutDown 		 		= _close_psx;
-			iV_VSync 			 		= _vsync_psx;
-//			iV_Clear 			 		= _clear_psx;
-//			iV_RenderEnd 				= _bank_on_psx;
-//			iV_RenderBegin 			= _bank_off_psx;
-//			iV_Palette 			 		= _palette_psx;
-//			iV_Pixel 			 		= _pixel_psx;
-//			iV_pPixel 			 		= _pixel_psx;
-			iV_pLine 			 		= _line_psx;
-//			iV_pHLine 			 		= _hline_psx;
-//			iV_pVLine 			 		= _vline_psx;
-//			iV_pCircle 			 		= _circle_psx;
-//			iV_pCircleFill 	 		= _circlef_psx;
-//			iV_pPolygon 		 		= _polygon_psx;
-//			iV_pQuad				 		= _quad_psx;
-//			iV_pTriangle 		 		= _triangle_psx;
-			iV_pBox 				 		= _box_psx;
-			iV_pBoxFill 		 		= _boxf_psx;
-			iV_ppBitmap 		 		= _bitmap_psx;
-//			iV_ppBitmapColour			= _bitmapcolour_psx;
-			iV_ppBitmapColourTrans		= _tbitmapcolour_psx;
-//			iV_pBitmap			 		= pbitmap;
-//			iV_pBitmapResize 	 		= _rbitmap_psx;
-//			iV_pBitmapResizeRot90 	= _rbitmapr90_psx;
-//			iV_pBitmapResizeRot180	= _rbitmapr180_psx;
-//			iV_pBitmapResizeRot270	= _rbitmapr270_psx;
-//			iV_pBitmapGet 				= _gbitmap_psx;
-			iV_ppBitmapTrans			= _tbitmap_psx;
-//			iV_pBitmapTrans			= ptbitmap;
-//			iV_ppBitmapShadow			= _sbitmap_psx;
-//			iV_pBitmapShadow			= psbitmap;
-//			iV_ppBitmapRot90			= _bitmapr90_psx;
-//			iV_pBitmapRot90			= pbitmapr90;
-//			iV_ppBitmapRot180			= _bitmapr180_psx;
-//			iV_pBitmapRot180			= pbitmapr180;
-//			iV_ppBitmapRot270			= _bitmapr270_psx;
-//			iV_pBitmapRot270			= pbitmapr270;
-
-//			iV_Line 					= line;
-//			iV_HLine 					= hline;
-//			iV_VLine 					= vline;
-//			iV_Circle 					= circle;
-//			iV_CircleFill 				= circlef;
-//			iV_Polygon 					= iV_pPolygon;
-//			iV_Quad						= ivquad;
-//			iV_Triangle 				= iV_pTriangle;
-//			iV_Box 						= box;
-//			iV_BoxFill 					= boxf;
-//			iV_Bitmap 					= bitmap;
-//			iV_BitmapResize 			= rbitmap;
-//			iV_BitmapResizeRot90		= rbitmapr90;
-//			iV_BitmapResizeRot180	= rbitmapr180;
-//			iV_BitmapResizeRot270 	= rbitmapr270;
-//			iV_BitmapGet 				= gbitmap;
-//			iV_BitmapTrans				= tbitmap;
-//			iV_BitmapShadow			= sbitmap;
-//			iV_BitmapRot90				= bitmapr90;
-//			iV_BitmapRot180			= bitmapr180;
-//			iV_BitmapRot270			= bitmapr270;
-			iV_SetTransFilter			= SetTransFilter_psx;
-//			iV_TransBoxFill				= TransBoxFill_psx;
-
-//			iV_DrawImageDef			= DrawImageDef_PSX;
-//			iV_DrawSemiTransImageDef = DrawSemiTransImageDef_PSX;
-//			iV_DrawImage			= DrawImage_PSX;
-//			iV_DrawImageRect		= DrawImageRect_PSX;
-//			iV_DrawTransImage		= DrawTransImage_PSX;
-//			iV_DrawTransImageRect	= DrawTransImageRect_PSX;
-//			iV_DrawColourImage		= DrawColourImage_PSX;
-//			iV_DrawColourTransImage	= DrawTransColourImage_PSX;
-//			iV_DrawStretchImage		= DrawStretchImage_PSX;
-
-//			iV_BeginTextRender		= BeginTextRender;
-//			iV_TextRender270		= TextRender270;
-//			iV_TextRender			= TextRender;
-//			iV_EndTextRender		= EndTextRender;
-
-//			pie_DownLoadRadar		= DownLoadRadar;
-
-//			iV_UploadDisplayBuffer	= UploadDisplayBuffer_PSX;
-//			iV_DownloadDisplayBuffer = DownloadDisplayBuffer_PSX;
-//			iV_ScaleBitmapRGB		= ScaleBitmapRGB_PSX;
-
-			break;
-#endif
   }
 
   iV_DEBUG0("vid[RenderAssign] = assigned renderer :\n");
-#ifndef PIEPSX		// was #ifdef _WIN32
   iV_DEBUG5("usr %d\nflags %x\nxcentre, ycentre %d\nbuffer %p\n", s->usr, s->flags, s->xcentre, s->ycentre, s->buffer);
-#endif
 }
-#endif	// don't want this function at all if we have PIETOOL defined

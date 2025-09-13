@@ -84,13 +84,7 @@ static UDWORD hideTime = 0;
 
 extern int FEFont;
 
-/// end of globals.
-
-// Function protos
-
 // widget functions
-BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD width, UDWORD height, UDWORD tipres, UDWORD norm, UDWORD hi,
-                 BOOL showmouseover);
 BOOL addMultiEditBox(UDWORD formid, UDWORD id, UDWORD x, UDWORD y, UDWORD tip, STRING tipres[128], UDWORD icon, UDWORD iconid);
 static void addBlueForm(UDWORD parent, UDWORD id, const STRING* txt, UDWORD x, UDWORD y, UDWORD w, UDWORD h);
 
@@ -111,7 +105,6 @@ void startGameFind(void);
 // Connection option functions
 static BOOL OptionsUnknown(UDWORD);
 static BOOL OptionsIPX(UDWORD);
-static BOOL Options(UDWORD);
 static BOOL OptionsInet(UDWORD);
 static BOOL OptionsCable(UDWORD);
 static void addConnections(UDWORD);
@@ -164,7 +157,6 @@ void loadMapPreview(void)
 
   if (psMapTiles)
     mapShutdown();
-  //		gwShutDown();
 
   levFindDataSet(game.map, &psLevel);
   strcpy(aFileName, psLevel->apDataFiles[0]);
@@ -185,16 +177,11 @@ void loadMapPreview(void)
   for (col = 0; col < 16; col += 1)
     coltab[col] = pal_GetNearestColour(col * 16, col * 16, col * 16);
 
-  if (pie_GetRenderEngine() == ENGINE_GLIDE)
+  DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
+  if (pDDPixelFormat->dwRGBBitCount == 16)
     bitDepth = 16;
   else
-  {
-    DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
-    if (pDDPixelFormat->dwRGBBitCount == 16)
-      bitDepth = 16;
-    else
-      bitDepth = 8;
-  }
+    bitDepth = 8;
 
   backDropSprite.width = BACKDROP_WIDTH;
   backDropSprite.height = BACKDROP_HEIGHT;
@@ -248,47 +235,6 @@ void loadMapPreview(void)
   hideTime = gameTime;
   mapShutdown();
 }
-
-/*
-void displayMapPreview()
-{
-	UDWORD i,j,height;
-	UBYTE col,coltab[16];
-	MAPTILE *psTile,*WTile;
-	FEATURE *psFeat;
-
-//	build col table;
-	for (col=0; col<16; col+=1)
-	{
-		coltab[col] = pal_GetNearestColour( col*16,col*16, col*16);
-	}
-
-	//	for each tile, calc the height and draw a grayscale value 0-16
-	psTile = psMapTiles;
-	for (i=0; i<mapHeight; i+=2)
-	{
-		WTile = psTile;
-		for (j=0; j<mapWidth; j+=2)	//Wtile is tile considering at i,j.
-		{
-			
-			height = WTile->height;
-			
-			col = coltab[height/16];
-//				pal_GetNearestColour( height, height, height);
-			
-			pie_BoxFillIndex(j,i,j+2,i+2,col);
-		
-
-			WTile+=2;
-		}
-		psTile += mapWidth*2;
-	}
-	
-
-
-
-}
-*/
 
 // helper func
 

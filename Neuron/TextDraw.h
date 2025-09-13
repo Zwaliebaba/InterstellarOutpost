@@ -62,8 +62,6 @@ extern UDWORD pie_DrawFormattedText(const char* String, UDWORD x, UDWORD y, UDWO
 extern void pie_DrawText(const char* string, UDWORD x, UDWORD y);
 extern void pie_DrawTextToSurface(LPDIRECTDRAWSURFACE4 lpDDSF, char* String, int XPos, int YPos);
 extern void pie_DrawText270(const char* String, int XPos, int YPos);
-extern void pie_RenderBlueTintedBitmap(iBitmap* bmp, int x, int y, int w, int h, int ow);
-extern void pie_RenderDeepBlueTintedBitmap(iBitmap* bmp, int x, int y, int w, int h, int ow);
 
 void InitClut24(UWORD* InputClut);
 

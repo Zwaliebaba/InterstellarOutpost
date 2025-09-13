@@ -2,7 +2,7 @@
 
 #include "ivisdef.h"
 
-using CLUTLIST = struct
+struct CLUTLIST
 {
   UWORD NumCluts;
   UWORD* ClutIDs;

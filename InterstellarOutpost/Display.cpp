@@ -356,10 +356,6 @@ BOOL LoadLevelGraphics(UBYTE LevelNumber)
 /* Initialize the display system */
 BOOL dispInitialize(void)
 {
-  /*	UBYTE	*pFileData, *pImageData;
-    UDWORD	fileSize, width,height;
-    UDWORD i;*/
-
 #ifdef _WIN32
   /*	Build the transparency table that's
     used for the rgb filter rectangle plotter in ivis */
