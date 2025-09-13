@@ -56,12 +56,12 @@ extern SDWORD aSinTable[];
 				psMatrix->k;												\
 	_ivz = (x) * psMatrix->c + (y) * psMatrix->f + (z) * psMatrix->i +	\
 				psMatrix->l;												\
-	_ivzfx = _ivz >> psRendSurface->xpshift;							\
-	_ivzfy = _ivz >> psRendSurface->ypshift;							\
+	_ivzfx = _ivz >> rendSurface.xpshift;							\
+	_ivzfy = _ivz >> rendSurface.ypshift;							\
 	if ((_ivzfx > 0) && (_ivzfy > 0))										\
 	{																		\
-		(xs) = psRendSurface->xcentre + (int32) (_ivx / _ivzfx);		\
-		(ys) = psRendSurface->ycentre - (int32) (_ivy / _ivzfy);		\
+		(xs) = rendSurface.xcentre + (int32) (_ivx / _ivzfx);		\
+		(ys) = rendSurface.ycentre - (int32) (_ivy / _ivzfy);		\
 	}																		\
 	else																	\
 	{																		\

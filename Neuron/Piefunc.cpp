@@ -73,7 +73,7 @@ void pie_DrawViewingWindow(iVector* v, UDWORD x1, UDWORD y1, UDWORD x2, UDWORD y
 
     pie_Set2DClip(x1, y1, x2 - 1, y2 - 1);
     SDWORD clip = pie_ClipTextured(4, &pieVrts[0], &clippedVrts[0], FALSE);
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, psRendSurface->width - CLIP_BORDER, psRendSurface->height - CLIP_BORDER);
+    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 
 #ifndef NO_RENDER
 
@@ -185,8 +185,8 @@ void pie_DrawBoundingDisc(iIMDShape* shape, int pieFlag)
 
     pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-    int32 tzx = rz >> psRendSurface->xpshift;
-    int32 tzy = rz >> psRendSurface->ypshift;
+    int32 tzx = rz >> rendSurface.xpshift;
+    int32 tzy = rz >> rendSurface.ypshift;
 
     if ((tzx <= 0) || (tzy <= 0))
     {
@@ -200,8 +200,8 @@ void pie_DrawBoundingDisc(iIMDShape* shape, int pieFlag)
     }
     else
     {
-      pPixels->d3dx = D3DVAL((psRendSurface->xcentre + (rx / tzx)));
-      pPixels->d3dy = D3DVAL((psRendSurface->ycentre - (ry / tzy)));
+      pPixels->d3dx = D3DVAL((rendSurface.xcentre + (rx / tzx)));
+      pPixels->d3dy = D3DVAL((rendSurface.ycentre - (ry / tzy)));
     }
   }
 
@@ -267,28 +267,22 @@ void pie_Blit(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
     d3dVrts[i].color = static_cast<D3DCOLOR>((255 << 24) + (255 << 16) + (255 << 8) + 255);
     d3dVrts[i].specular = 0;
   }
-  if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX)) { }
-  else
-  {
+
     renderPoly.flags = PIE_NO_CULL | PIE_TEXTURED;
     renderPoly.nVrts = 4;
     renderPoly.pVrts = &d3dVrts[0];
     pie_SetTexturePage(texPage);
     pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
-  }
 }
 
 void pie_Sky(SDWORD texPage, PIEVERTEX* aSky)
 {
   PIED3DPOLY renderPoly;
 
-  if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX)) { }
-  else
-  {
-    renderPoly.flags = PIE_NO_CULL | PIE_TEXTURED;
-    renderPoly.nVrts = 4;
-    renderPoly.pVrts = &d3dVrts[0];
-  }
+  renderPoly.flags = PIE_NO_CULL | PIE_TEXTURED;
+  renderPoly.nVrts = 4;
+  renderPoly.pVrts = &d3dVrts[0];
+
   for (SDWORD i = 0; i < 4; i++)
   {
     d3dVrts[i].sx = static_cast<float>(aSky[i].sx);
@@ -302,12 +296,8 @@ void pie_Sky(SDWORD texPage, PIEVERTEX* aSky)
     d3dVrts[i].color = static_cast<D3DCOLOR>((255 << 24) + (255 << 16) + (255 << 8) + 255);
     d3dVrts[i].specular = 0;
   }
-  if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX)) { }
-  else
-  {
-    pie_SetTexturePage(texPage);
-    pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
-  }
+  pie_SetTexturePage(texPage);
+  pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
 }
 
 void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWORD height, SDWORD translucency)
@@ -318,13 +308,9 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
 
   vertex.y = height;
 
-  if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX)) { }
-  else
-  {
-    renderPoly.flags = PIE_NO_CULL | PIE_TEXTURED | PIE_COLOURKEYED | PIE_ALPHA;
-    renderPoly.nVrts = 4;
-    renderPoly.pVrts = &d3dVrts[0];
-  }
+  renderPoly.flags = PIE_NO_CULL | PIE_TEXTURED | PIE_COLOURKEYED | PIE_ALPHA;
+  renderPoly.nVrts = 4;
+  renderPoly.pVrts = &d3dVrts[0];
 
   for (SDWORD i = 0; i < 4; i++)
   {
@@ -361,8 +347,8 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
 
     pPixel.d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-    int32 tzx = rz >> psRendSurface->xpshift;
-    int32 tzy = rz >> psRendSurface->ypshift;
+    int32 tzx = rz >> rendSurface.xpshift;
+    int32 tzy = rz >> rendSurface.ypshift;
 
     if ((tzx <= 0) || (tzy <= 0))
     {
@@ -376,8 +362,8 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
     }
     else
     {
-      pPixel.d3dx = D3DVAL((psRendSurface->xcentre + (rx / tzx)));
-      pPixel.d3dy = D3DVAL((psRendSurface->ycentre - (ry / tzy)));
+      pPixel.d3dx = D3DVAL((rendSurface.xcentre + (rx / tzx)));
+      pPixel.d3dy = D3DVAL((rendSurface.ycentre - (ry / tzy)));
     }
 
     d3dVrts[i].sx = pPixel.d3dx;
@@ -389,12 +375,9 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
     d3dVrts[i].color = static_cast<D3DCOLOR>((translucency << 24) + (translucency << 16) + (translucency << 8) + translucency);
     d3dVrts[i].specular = 0;
   }
-  if ((rendSurface.usr == iV_MODE_4101) || (rendSurface.usr == REND_GLIDE_3DFX)) { }
-  else
-  {
-    pie_SetTexturePage(texPage);
-    pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
-  }
+
+  pie_SetTexturePage(texPage);
+  pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
 }
 
 #define FOG_RED 00
@@ -410,64 +393,6 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
 
 void pie_AddFogandMist(SDWORD depth, SDWORD height, PIELIGHT* pColour, PIELIGHT* pSpecular)
 {
-#if SPECULAR_FOG_AND_MIST
-	SDWORD fogLevel;//0 to 256
-	SDWORD mistLevel;//0 to 256
-	DWORD cRed,cGreen,cBlue;
-	DWORD sRed,sGreen,sBlue;
-
-	/// get colour components
-/*	cRed = pColour->r;
-	cGreen = pColour->g;
-	cBlue = pColour->b;
-*/
-	/// get specular components
-/*	sRed = pSpecular->r;
-	sGreen = pSpecular->g;
-	sBlue = pSpecular->b;
-*/
-	// fog level is gradual upto FOG_DEPTH then ramps up suddenly
-	if (depth < (FOG_DEPTH/2))
-	{
-		fogLevel = 256;
-	}
-	else if (depth < FOG_DEPTH)
-	{
-		depth -= (FOG_DEPTH/2);
-		fogLevel = 192 * depth/(FOG_DEPTH/2);
-	}
-	else
-	{
-		depth -= FOG_DEPTH;
-		fogLevel = 64 * depth/FOG_RATE;
-		fogLevel += 192;
-		if (fogLevel > 256)
-		{
-			fogLevel = 256;
-		}
-	}
-
-	pColour->a = fogLevel;
-/*
-	cRed = (cRed * (256 - fogLevel))>>8;
-	cGreen = (cGreen * (256 - fogLevel))>>8;
-	cBlue = (cBlue * (256 - fogLevel))>>8;
-
-	sRed += (FOG_RED * fogLevel)>>8;
-	sGreen += (FOG_GREEN * fogLevel)>>8;
-	sBlue += (FOG_BLUE * fogLevel)>>8;
-
-	// set colour components
-	pColour->r = cRed;
-	pColour->g = cGreen;
-	pColour->b = cBlue; 
-	// set specular components
-	pSpecular->r = sRed;
-	pSpecular->g = sGreen;
-	pSpecular->b = sBlue; 
-*/
-	// mist level is high upto MIST_HEIGHT then ramps up gently
-#endif
 }
 
 void pie_InitMaths(void)
@@ -497,17 +422,6 @@ void pie_doWeirdBoxFX(UDWORD x, UDWORD y, UDWORD x2, UDWORD y2, UDWORD trans)
 
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_CornerBox(x, y, x2, y2, trans, 20 + (radius + xDif), 20 + (radius + yDif), 20 + (radius - xDif), 20 + (radius - yDif));
-  /*
-  val = 360-getTimeValueRange(2880,360);   
-  xDif = radius * (SIN(DEG(val)));
-  yDif = radius * (COS(DEG(val)));
-
-  xDif = xDif/4096;	 // cos it's fixed point
-  yDif = yDif/4096;
-//	pie_BoxFill(100,100,200,200,234);
-     pie_CornerBox(x,y,x2,y2,trans,20+(radius+xDif),20+(radius+yDif),20+(radius-xDif),20+(radius-yDif));
-     pie_SetDepthBufferStatus(DEPTH_CMP_LEQ_WRT_ON);
-  */
 }
 
 //render raw data in system memory to direct draw surface 

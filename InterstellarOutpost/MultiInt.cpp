@@ -3398,18 +3398,6 @@ BOOL addMultiBut(W_SCREEN* screen, UDWORD formid, UDWORD id, UDWORD x, UDWORD y,
     sButInit.pTip = strresGetString(psStringRes, tipres);
   sButInit.FontID = WFont;
   sButInit.pDisplay = displayMultiBut;
-  /*
-    if (hiIt == 1)
-    {
-      sButInit.pUserData = (void*)PACKDWORD_TRI(0,norm , hi);
-    }
-    else if (hiIt == 0)
-    {	
-      sButInit.pUserData = (void*)PACKDWORD_TRI(1,norm , hi);
-    }
-    else 
-    {}
-    */
   sButInit.pUserData = (void*)PACKDWORD_TRI(hiIt, norm, hi);
 
   if (!widgAddButton(screen, &sButInit))
@@ -3447,6 +3435,5 @@ void displayForceDroid(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
   if (Force.pMembers)
     displayComponentButtonTemplate(Force.pMembers->pTempl, &Rotation, &Position,TRUE, 2 * DROID_BUT_SCALE);
 
-  if (pie_Hardware())
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, psRendSurface->width - CLIP_BORDER, psRendSurface->height - CLIP_BORDER);
+    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }

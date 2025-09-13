@@ -127,14 +127,6 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
   iVector Rotation, Position;
   SDWORD scale;
 
-  if (!pie_Hardware())
-  {
-    //Ensure all rendering is done to our bitmap and not to back or primary buffer
-    iV_RenderAssign(iV_MODE_SURFACE, pSurface);
-    //fill with IMAGE_BUT0 graphic
-    fillMapBufferWithBitmap(pSurface);
-  }
-
   // Set identity (present) context
   pie_MatBegin();
 
@@ -236,8 +228,4 @@ void renderResearchToBuffer(iSurface* pSurface, RESEARCH* psResearch, UDWORD Ori
 
   // close matrix context
   pie_MatEnd();
-
-  if (!pie_Hardware())
-    // Tell renderer we're back to back buffer 
-    iV_RenderAssign(iV_MODE_4101, &rendSurface);
 }

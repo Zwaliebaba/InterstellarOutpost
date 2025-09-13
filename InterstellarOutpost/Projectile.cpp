@@ -295,7 +295,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
 
   /* get target distance */
   iRadSq = dx * dx + dy * dy + dz * dz;
-  fR = trigIntSqrt(iRadSq);
+  fR = sqrt(iRadSq);
   iMinSq = static_cast<SDWORD>(psWeapStats->minRange * psWeapStats->minRange);
 
   if (proj_Direct(psObj->psWStats) || (!proj_Direct(psWeapStats) && (iRadSq <= iMinSq)))
@@ -329,24 +329,15 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
       /* set optimal pitch */
       psObj->pitch = PROJ_MAX_PITCH;
 
-      /* increase velocity: tan angle could be hard-coded but is variable here */
-      //			fS = trigSin(PROJ_MAX_PITCH);
-      //			fC = trigCos(PROJ_MAX_PITCH);
-      //			fT = FRACTdiv( fS, fC );
-      //			fS = ACC_GRAVITY*(1+(fT*fT)) / (MAKEFRACT(2) * (fR*fT - MAKEFRACT(dz)));
-      //			iVel = MAKEINT_D( trigIntSqrt(MAKEINT(fS*fR*fR)) );
-
       fS = trigSin(PROJ_MAX_PITCH);
       fC = trigCos(PROJ_MAX_PITCH);
       fT = FRACTdiv_D(fS, fC);
-      //			fS = ACC_GRAVITY*(1+(fT*fT)) / (MAKEFRACT(2) * (fR*fT - MAKEFRACT(dz)));
-      //			iVel = MAKEINT( trigIntSqrt(MAKEINT(fS*fR*fR)) );
       fS = ACC_GRAVITY * (MAKEFRACT_D(1) + FRACTmul_D(fT, fT));
       fS = FRACTdiv_D(fS, (2 * (FRACTmul_D(fR,fT) - MAKEFRACT_D(dz))));
       {
         FRACT_D Tmp;
         Tmp = FRACTmul_D(fR, fR);
-        iVel = MAKEINT_D(trigIntSqrt(MAKEINT_D(FRACTmul_D(fS, Tmp))));
+        iVel = MAKEINT_D(sqrt(MAKEINT_D(FRACTmul_D(fS, Tmp))));
       }
     }
     else
@@ -355,7 +346,7 @@ BOOL proj_SendProjectile(WEAPON* psWeap, BASE_OBJECT* psAttacker, SDWORD player,
       iVel = psObj->psWStats->flightSpeed;
 
       /* get floating point square root */
-      fS = trigIntSqrt(MAKEINT_D(fS));
+      fS = sqrt(MAKEINT_D(fS));
 
 #ifdef _WIN32
       fT = atan2(fR + fS, 2 * fA);

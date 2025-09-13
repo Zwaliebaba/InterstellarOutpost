@@ -735,7 +735,7 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
       // do some more initialising if necessary
       if (psNewLevel->type == LDS_COMPLETE || psNewLevel->type >= MULTI_TYPE_START || (psBaseData != nullptr AND !bCamChangeSaveGame))
       {
-        iV_Reset(FALSE);//unload font, to avoid crash on 8th load... ajl 15/sep/99
+        iV_Reset(); 
         if (!stageTwoInitialize())
           return FALSE;
 

@@ -580,7 +580,7 @@ GAMECODE gameLoop(void)
 
   if (fogStatus & FOG_BACKGROUND)
   {
-    pie_GlobalRenderEnd(FALSE);//screen clear to fog colour 3DFX
+    pie_GlobalRenderEnd();//screen clear to fog colour 3DFX
     clearMode = CLEAR_FOG;//screen clear to fog colour D3D
     if (loopMissionState == LMS_SAVECONTINUE)
     {
@@ -590,7 +590,7 @@ GAMECODE gameLoop(void)
   }
   else
   {
-    pie_GlobalRenderEnd(TRUE);//force to black 3DFX
+    pie_GlobalRenderEnd();//force to black 3DFX
     clearMode = CLEAR_BLACK;//force to black 3DFX
   }
 
@@ -820,7 +820,7 @@ GAMECODE videoLoop(void)
     }
   }
 
-  pie_GlobalRenderEnd(TRUE);//force to black
+  pie_GlobalRenderEnd();//force to black
 
   if (clearCount < 1)
   {

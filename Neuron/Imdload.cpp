@@ -2,12 +2,12 @@
 #include "Bspimd.h"
 #include "bug.h"
 #include "imd.h"	// for imd structures
+#include "imdLoad.h"
 #include "ivisdef.h"	// for imd structures
 #include "ivispatch.h"
 #include "piematrix.h" //for surface normals
 #include "rendmode.h"
 #include "tex.h"		// texture page loading
-#include "imdLoad.h"
 
 #ifndef FINALBUILD
 #define ALLOW_TEXTPIES	// With this define enabled we are allowed to load and process ascii pie files ... with it removed we are only allowed binary ones !
@@ -80,7 +80,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   int cnt;
   char buffer[MAX_FILE_PATH], texType[MAX_FILE_PATH], ch; //, *str;
   int i, nlevels, ptype, pwidth, pheight, texpage;
-  iIMDShape* s,* psShape;
+  iIMDShape *s, *psShape;
   BOOL bColourKey = TRUE;
   BOOL bTextured = FALSE;
 #ifdef BSPIMD
@@ -90,32 +90,21 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   IMDcount++;
 
   if (sscanf(pFileData, "%s %d%n", buffer, &_IMD_VER, &cnt) != 2)
-  {
-    iV_Error(0xff, "(IMDLoad) file corrupt -A");
-    ASSERT(2+2==5);		// always fail
-    return nullptr;
-  }
+    Fatal("(IMDLoad) file corrupt -A");
   pFileData += cnt;
 
   if ((strcmp(IMD_NAME, buffer) != 0) && (strcmp(PIE_NAME, buffer) != 0))
   {
     DBPRINTF(("(%s %d)\n",buffer,_IMD_VER));
-    iV_Error(0xff, "(IMDLoad) not an IMD file!");
-    return nullptr;
+    Fatal("(IMDLoad) not an IMD file!");
   }
 
   //Now supporting version 4 files
   if ((_IMD_VER < 1) || (_IMD_VER > 4))
-  {
-    iV_Error(0xff, "(IMDLoad) file version not supported");
-    return nullptr;
-  }
+    Fatal("(IMDLoad) file version not supported");
 
   if (sscanf(pFileData, "%s %x%n", buffer, &_IMD_FLAGS, &cnt) != 2)
-  {
-    iV_Error(0xff, "(IMDLoad) file corrupt -B");
-    return nullptr;
-  }
+    Fatal("(IMDLoad) file corrupt -B");
   pFileData += cnt;
 
   texpage = -1;
@@ -126,25 +115,16 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
     if (_IMD_VER == 1)
     {
       if (sscanf(pFileData, "%s %d %s %d %d%n", buffer, &ptype, &texfile, &pwidth, &pheight, &cnt) != 5)
-      {
-        iV_Error(0xff, "(IMDLoad) file corrupt -C");
-        return nullptr;
-      }
+        Fatal("(IMDLoad) file corrupt -C");
       pFileData += cnt;
       if (strcmp(buffer, "TEXTURE") != 0)
-      {
-        iV_Error(0xff, "(IMDLoad) expecting 'TEXTURE' directive");
-        return nullptr;
-      }
+        Fatal("(IMDLoad) expecting 'TEXTURE' directive");
       bTextured = TRUE;
     }
     else//version 2 copes with long file names
     {
       if (sscanf(pFileData, "%s %d%n", buffer, &ptype, &cnt) != 2)
-      {
-        iV_Error(0xff, "(IMDLoad) file corrupt -D");
-        return nullptr;
-      }
+        Fatal("(IMDLoad) file corrupt -D");
       pFileData += cnt;
 
       if (strcmp(buffer, "TEXTURE") == 0)
@@ -156,14 +136,14 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
 
         if (sscanf(pFileData, "%s%n", texType, &cnt) != 1)
         {
-          iV_Error(0xff, "(IMDLoad) file corrupt -E");
+          Fatal("(IMDLoad) file corrupt -E");
           return nullptr;
         }
         pFileData += cnt;
 
         if (strcmp(texType, "pcx") != 0)
         {
-          iV_Error(0xff, "(IMDLoad) file corrupt -F");
+          Fatal("(IMDLoad) file corrupt -F");
           return nullptr;
         }
 
@@ -173,7 +153,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
 
         if (sscanf(pFileData, "%d %d%n", &pwidth, &pheight, &cnt) != 2)
         {
-          iV_Error(0xff, "(IMDLoad) file corrupt -G");
+          Fatal("(IMDLoad) file corrupt -G");
           return nullptr;
         }
         pFileData += cnt;
@@ -183,14 +163,14 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
       {
         if (sscanf(pFileData, "%s %d %d%n", &texfile, &pwidth, &pheight, &cnt) != 3)
         {
-          iV_Error(0xff, "(IMDLoad) file corrupt -H");
+          Fatal("(IMDLoad) file corrupt -H");
           return nullptr;
         }
         pFileData += cnt;
       }
       else
       {
-        iV_Error(0xff, "(IMDLoad) expecting 'TEXTURE' directive");
+        Fatal("(IMDLoad) expecting 'TEXTURE' directive");
         return nullptr;
       }
     }
@@ -204,8 +184,10 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
       if (strncmp(texfile, "page-", 5) == 0)
       {
         for (i = 5; i < static_cast<SDWORD>(strlen(texfile)); i++)
+        {
           if (!isdigit(texfile[i]))
             break;
+        }
         texfile[i] = 0;
       }
     }
@@ -215,14 +197,14 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
 
   if (sscanf(pFileData, "%s %d%n", buffer, &nlevels, &cnt) != 2)
   {
-    iV_Error(0xff, "(IMDLoad) file corrupt -I");
+    Fatal("(IMDLoad) file corrupt -I");
     return nullptr;
   }
   pFileData += cnt;
 
   if (strcmp(buffer, "LEVELS") != 0)
   {
-    iV_Error(0xff, "(IMDLoad) expecting 'LEVELS' directive");
+    Fatal("(IMDLoad) expecting 'LEVELS' directive");
     return nullptr;
   }
 
@@ -230,14 +212,14 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   // if we might have BSP then we need to preread the LEVEL directive
   if (sscanf(pFileData, "%s %d%n", buffer, &level, &cnt) != 2)
   {
-    iV_Error(0xff, "(_load_level) file corrupt -J");
+    Fatal("(_load_level) file corrupt -J");
     return nullptr;
   }
   pFileData += cnt;
 
   if (strcmp(buffer, "LEVEL") != 0)
   {
-    iV_Error(0xff, "(_load_level) expecting 'LEVEL' directive");
+    Fatal("(_load_level) expecting 'LEVEL' directive");
     return nullptr;
   }
 #endif
@@ -248,7 +230,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
   // load texture page if specified
   if ((s != nullptr) && (_IMD_FLAGS & iV_IMD_XTEX))
   {
-    bColourKey = TRUE; 
+    bColourKey = TRUE;
     if (bTextured)
     {
       /* Note call to new texture page loader that doesn't actually load!!!!!!!!!! */
@@ -257,10 +239,7 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
         texpage = iV_TexLoadNew((char*)PCXpath, texfile, ptype, palkeep, bColourKey);
 
       if (texpage < 0)
-      {
-        iV_Error(0xff, "(IMDLoad) could not load/alloc tex page %s or %s/%s", IMDpath, PCXpath, texfile);
-        return nullptr;
-      }
+        Fatal("(IMDLoad) could not load/alloc tex page {} or {}/{}", (char*)IMDpath, (char*)PCXpath, texfile);
     }
     else
       texpage = -1;
@@ -273,8 +252,6 @@ iIMDShape* iV_ProcessIMD(UBYTE** ppFileData, UBYTE* FileDataEnd, UBYTE* IMDpath,
     }
   }
 #endif
-
-  if (s) iV_DEBUG0("imd[IMDLoad] = ********** successful *********\n");
 
   *ppFileData = (UBYTE*)pFileData;
   return (s);
@@ -300,7 +277,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
   auto pFileData = (char*)*ppFileData;
   int cnt;
   int j; //, anim;
-  iVector p0, p1, p2,* points;
+  iVector p0, p1, p2, *points;
   iIMDPoly* poly;
   int nFrames, pbRate, tWidth, tHeight;
 
@@ -324,7 +301,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         UDWORD flags, npnts;
 
         if (sscanf(pFileData, "%x %d%n", &flags, &npnts, &cnt) != 2)
-          iV_Error(0xff, "(_load_polys) [poly %d] error loading flags and npoints", i);
+          Fatal("(_load_polys) [poly %d] error loading flags and npoints", i);
         pFileData += cnt;
 
         poly->flags = flags;
@@ -341,11 +318,12 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
 
       if ((poly->vrt = static_cast<iVertex*>(iV_HeapAlloc(sizeof(iVertex) * poly->npnts))) == nullptr)
       {
-        iV_Error(0xff, "(_load_polys) [poly %d] memory alloc fail (vertex struct)", i);
+        Fatal("(_load_polys) [poly %d] memory alloc fail (vertex struct)", i);
         return FALSE;
       }
 
       if (poly->pindex)
+      {
         for (j = 0; j < poly->npnts; j++)
         {
           int NewID;
@@ -354,15 +332,16 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
           {
             DBPRINTF(("failed poly %d. point %d [%s]\n",i,j,_IMD_NAME));
 
-            iV_Error(0xff, "(_load_polys) [poly %d] error reading poly indices", i);
+            Fatal("(_load_polys) [poly %d] error reading poly indices", i);
             return FALSE;
           }
           pFileData += cnt;
           poly->pindex[j] = vertexTable[NewID];
         }
+      }
       else
       {
-        iV_Error(0xff, "(_load_polys) [poly %d] memory alloc fail (poly indices)", i);
+        Fatal("(_load_polys) [poly %d] memory alloc fail (poly indices)", i);
         return FALSE;
       }
 
@@ -392,14 +371,14 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
 #ifndef PIEPSX   // was #ifndef PSX
         if ((poly->pTexAnim = static_cast<iTexAnim*>(iV_HeapAlloc(sizeof(iTexAnim)))) == nullptr)
         {
-          iV_Error(0xff, "(_load_polys) [poly %d] memory alloc fail (iTexAnim struct)", i);
+          Fatal("(_load_polys) [poly %d] memory alloc fail (iTexAnim struct)", i);
           return FALSE;
         }
 #endif
         // even the psx needs to skip the data
         if (sscanf(pFileData, "%d %d %d %d%n", &nFrames, &pbRate, &tWidth, &tHeight, &cnt) != 4)
         {
-          iV_Error(0xff, "(_load_polys) [poly %d] error reading texanim data", i);
+          Fatal("(_load_polys) [poly %d] error reading texanim data", i);
           return FALSE;
         }
         pFileData += cnt;
@@ -420,7 +399,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
         poly->pTexAnim->textureWidth = tWidth;
         poly->pTexAnim->textureHeight = tHeight;
 #else
-				poly->flags&=(~iV_IMD_TEXANIM);		// remove the flag on the psx ... cause it won't be saved out
+        poly->flags &= (~iV_IMD_TEXANIM);		// remove the flag on the psx ... cause it won't be saved out
 #endif
       }
       else
@@ -431,12 +410,13 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
       }
 #ifndef PIEPSX		// PC texture coord routine
       if (poly->vrt && (poly->flags & (iV_IMD_TEX | iV_IMD_PSXTEX)))
+      {
         for (j = 0; j < poly->npnts; j++)
         {
           int32 VertexU, VertexV;
           if (sscanf(pFileData, "%d %d%n", &VertexU, &VertexV, &cnt) != 2)
           {
-            iV_Error(0xff, "(_load_polys) [poly %d] error reading tex outline", i);
+            Fatal("(_load_polys) [poly %d] error reading tex outline", i);
             return FALSE;
           }
           pFileData += cnt;
@@ -445,6 +425,7 @@ static iBool _imd_load_polys(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* 
           poly->vrt[j].v = VertexV;
           poly->vrt[j].g = 255;
         }
+      }
 #endif
 
 #ifdef BSPIMD
@@ -475,7 +456,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
   iV_DEBUG1("imd[_load_bsp] = number of nodes =%d\n", BSPNodeCount);
 
   if (s->npolys > BSPPOLYID_MAXPOLYID)
-    iV_Error(0xff, "(_imd_load_bsp) Too many polygons in IMD for BSP to handle");
+    Fatal("(_imd_load_bsp) Too many polygons in IMD for BSP to handle");
 
   // Build table of nodes - we sort out the links later 
   auto NodeList = static_cast<BSPTREENODE*>(MALLOC((sizeof(BSPTREENODE))*BSPNodeCount));	// Allocate the entire node tree
@@ -495,7 +476,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
     if (sscanf(pFileData, "%d%n", &NodeID, &cnt) != 1)	// Check that we read 1 parameter ok
     {
-      iV_Error(0xff, "(_load_bsp) - needed a left node!");
+      Fatal("(_load_bsp) - needed a left node!");
       return FALSE;
     }
     pFileData += cnt;
@@ -506,7 +487,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
     {
       if (sscanf(pFileData, "%d%n", &PolygonID, &cnt) != 1) 	// Get a valid polygon number
       {
-        iV_Error(0xff, "(_load_bsp) - needed a polygon number");
+        Fatal("(_load_bsp) - needed a polygon number");
         return FALSE;
       }
       pFileData += cnt;
@@ -516,7 +497,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
       if ((PolygonID < 0) || (PolygonID >= s->npolys))
       {
-        iV_Error(0xff, "(_load_bsp) - bad polygon number");
+        Fatal("(_load_bsp) - bad polygon number");
         return FALSE;
       }
 
@@ -525,7 +506,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
       IMDTri = GETBSPTRIANGLE(PolygonID);
       if (IMDTri->BSP_NextPoly != BSPPOLYID_TERMINATE)
-        iV_Error(0xff, "(_load_bsp) - Polygon is mentioned more than once in the BSP");
+        Fatal("(_load_bsp) - Polygon is mentioned more than once in the BSP");
 
       IMDTri->BSP_NextPoly = psNode->TriSameDir;
       psNode->TriSameDir = PolygonID;
@@ -542,7 +523,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
     {
       if (sscanf(pFileData, "%d%n", &PolygonID, &cnt) != 1) 	// Get a valid polygon number
       {
-        iV_Error(0xff, "(_load_bsp) - needed a polygon number");
+        Fatal("(_load_bsp) - needed a polygon number");
         return FALSE;
       }
       pFileData += cnt;
@@ -551,14 +532,14 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
         break;
       if ((PolygonID < 0) || (PolygonID >= s->npolys))
       {
-        iV_Error(0xff, "(_load_bsp) - bad polygon number");
+        Fatal("(_load_bsp) - bad polygon number");
         return FALSE;
       }
 
       // Insert into the list 
       IMDTri = GETBSPTRIANGLE(PolygonID);
       if (IMDTri->BSP_NextPoly != BSPPOLYID_TERMINATE)
-        iV_Error(0xff, "(_load_bsp) - Polygon is mentioned more than once in the BSP");
+        Fatal("(_load_bsp) - Polygon is mentioned more than once in the BSP");
 
       IMDTri->BSP_NextPoly = psNode->TriOppoDir;
       psNode->TriOppoDir = PolygonID;
@@ -566,7 +547,7 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
 
     if (sscanf(pFileData, "%d%n", &NodeID, &cnt) != 1)	// Check that we read 1 parameter ok
     {
-      iV_Error(0xff, "(_load_bsp) - needed a right node!");
+      Fatal("(_load_bsp) - needed a right node!");
       return FALSE;
     }
     pFileData += cnt;
@@ -597,7 +578,8 @@ static iBool _imd_load_bsp(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s,
     }
   }
 
-  s->BSPNode = &NodeList[0];	// Set the shape node list to the root node ... this can be used to FREE up the BSP memory if we needed to
+  s->BSPNode = &NodeList[
+    0];	// Set the shape node list to the root node ... this can be used to FREE up the BSP memory if we needed to
 
   iV_DEBUG0("BSP Loaded AOK\n");
 
@@ -621,7 +603,7 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
   {
     if (sscanf(pFileData, "%ld %ld %ld%n", &(newX), &(newY), &(newZ), &cnt) != 3)
     {
-      iV_Error(0xff, "(_load_points) file corrupt -K");
+      Fatal("(_load_points) file corrupt -K");
       return FALSE;
     }
     pFileData += cnt;
@@ -636,9 +618,13 @@ BOOL ReadPoints(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
     //		while((j < i) && (match == -1))
     {
       if (newX == p[j].x)
+      {
         if (newY == p[j].y)
+        {
           if (newZ == p[j].z)
             match = j;
+        }
+      }
       j++;
     }
 
@@ -801,7 +787,7 @@ static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape*
 
   s->radius = pie_MAX(xmax, (pie_MAX(ymax,zmax)));
 
-  s->sradius = static_cast<SDWORD>((float)sqrt(xmax * xmax + ymax * ymax + zmax * zmax));
+  s->sradius = static_cast<SDWORD>(static_cast<float>(sqrt(xmax * xmax + ymax * ymax + zmax * zmax)));
 
   // START: tight bounding sphere
 
@@ -906,135 +892,117 @@ static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape*
 // Yo! Heres the PlayStation version - this should work on either, but is untested on the PC, and as it uses floating point code...
 //  ... I have included it just as a PSX version
 
-static iBool _imd_load_points(UBYTE **ppFileData, UBYTE *FileDataEnd, iIMDShape *s)
+static iBool _imd_load_points(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
 {
-	iVector *p;
-	int i;
+  iVector* p;
+  int i;
 
-	FRACT dx, dy, dz, rad_sq, rad, old_to_p_sq, old_to_p, old_to_new;
-	FRACT xspan, yspan, zspan, maxspan;
-	SWORD xmax,ymax,zmax;
-	SWORD xmin,ymin,zmin;
+  FRACT dx, dy, dz, rad_sq, rad, old_to_p_sq, old_to_p, old_to_new;
+  FRACT xspan, yspan, zspan, maxspan;
+  SWORD xmax, ymax, zmax;
+  SWORD xmin, ymin, zmin;
 
-	iVectorf dia1, dia2, vxmin, vymin, vzmin, vxmax, vymax, vzmax, cen;
+  iVectorf dia1, dia2, vxmin, vymin, vzmin, vxmax, vymax, vzmax, cen;
 
-	IMDPoints+=s->npoints;
+  IMDPoints += s->npoints;
 
-	s->points = p = (iVector *) iV_HeapAlloc(sizeof(iVector) * s->npoints);
+  s->points = p = (iVector*)iV_HeapAlloc(sizeof(iVector) * s->npoints);
 
-	if (p == NULL)
-		return FALSE;
+  if (p == NULL)
+    return FALSE;
 
-	// Read in points and remove duplicates (!)
-	if (ReadPoints(ppFileData,FileDataEnd, s)==FALSE) return FALSE;
+  // Read in points and remove duplicates (!)
+  if (ReadPoints(ppFileData, FileDataEnd, s) == FALSE)
+    return FALSE;
 
 #define MAXPOINTVAL (32767)
 
-	vxmax.x = vymax.y = vzmax.z =  MAKEFRACT(-MAXPOINTVAL);
-	vxmin.x = vymin.y = vzmin.z =  MAKEFRACT(MAXPOINTVAL);
+  vxmax.x = vymax.y = vzmax.z = MAKEFRACT(-MAXPOINTVAL);
+  vxmin.x = vymin.y = vzmin.z = MAKEFRACT(MAXPOINTVAL);
 
-	xmax=ymax=zmax=-MAXPOINTVAL;
-	xmin=ymin=zmin=MAXPOINTVAL;
+  xmax = ymax = zmax = -MAXPOINTVAL;
+  xmin = ymin = zmin = MAXPOINTVAL;
 
+  for (i = 0; i < s->npoints; i++, p++)
+  {
+    if (p->x > xmax)
+      xmax = p->x;
+    if (p->y > ymax)
+      ymax = p->y;
+    if (p->z > zmax)
+      zmax = p->z;
 
-		for (i=0; i<s->npoints; i++, p++)
-		{
-			if (p->x > xmax)	xmax = p->x;
-			if (p->y > ymax)	ymax = p->y;
-			if (p->z > zmax)	zmax = p->z;
-
-			if (p->x < xmin)	xmin = p->x;
-			if (p->y < ymin)	ymin = p->y;
-			if (p->z < zmin)	zmin = p->z;
-
-
+    if (p->x < xmin)
+      xmin = p->x;
+    if (p->y < ymin)
+      ymin = p->y;
+    if (p->z < zmin)
+      zmin = p->z;
 
 #ifndef PIEPSX
-			// for tight sphere calculations
-			if ( MAKEFRACT(p->x) < vxmin.x) {
+// for tight sphere calculations
+if (MAKEFRACT(p->x) < vxmin.x) {
 
 				vxmin.x = MAKEFRACT(p->x); vxmin.y = MAKEFRACT(p->y); vxmin.z = MAKEFRACT(p->z);
 			}
 
-			if ( MAKEFRACT(p->x) > vxmax.x) {
+			if (MAKEFRACT(p->x) > vxmax.x) {
 				vxmax.x = MAKEFRACT(p->x); vxmax.y = MAKEFRACT(p->y); vxmax.z = MAKEFRACT(p->z);
 			}
 
-			if ( MAKEFRACT(p->y) < vymin.y) {
+			if (MAKEFRACT(p->y) < vymin.y) {
 				vymin.x = MAKEFRACT(p->x); vymin.y = MAKEFRACT(p->y); vymin.z = MAKEFRACT(p->z);
 			}
 
-			if ( MAKEFRACT(p->y) > vymax.y) {
+			if (MAKEFRACT(p->y) > vymax.y) {
 				vymax.x = MAKEFRACT(p->x); vymax.y = MAKEFRACT(p->y); vymax.z = MAKEFRACT(p->z);
 			}
 
-			if ( MAKEFRACT(p->z) < vzmin.z) {
+			if (MAKEFRACT(p->z) < vzmin.z) {
 				vzmin.x = MAKEFRACT(p->x); vzmin.y = MAKEFRACT(p->y); vzmin.z = MAKEFRACT(p->z);
 			}
 
-			if ( MAKEFRACT(p->z) > vzmax.z) {
+			if (MAKEFRACT(p->z) > vzmax.z) {
 				vzmax.x = MAKEFRACT(p->x); vzmax.y = MAKEFRACT(p->y); vzmax.z = MAKEFRACT(p->z);
 			}
 #endif
 
 #ifdef FAT_N_FAST_IMD
-			p->y = -p->y;	// Playstation uses y coord +ve down ... pc uses y coord +ve up
+p->y=-p->y;	// Playstation uses y coord +ve down ... pc uses y coord +ve up
 #endif
-		}
+}
 
-		// no need to scale an IMD shape (only FSD)
+// no need to scale an IMD shape (only FSD)
 
-		xmax = pie_MAX(xmax,-xmin);
-		ymax = pie_MAX(ymax,-ymin);
-		zmax = pie_MAX(zmax,-zmin);
+xmax= pie_MAX(xmax,-xmin); ymax= pie_MAX(ymax,-ymin); zmax= pie_MAX(zmax,-zmin);
 
 //		s->radius = pie_MAX(xmax,(pie_MAX(ymax,zmax)));
 
 // the radius on the psx 
-		s->radius =  iSQRT( xmax*xmax + ymax*ymax + zmax*zmax);
-
-		s->xmax=xmax;
-		s->ymax=ymax;
-		s->zmax=zmax;
+s->radius= iSQRT(xmax*xmax+ ymax* ymax+ zmax* zmax); s->xmax=xmax; s->ymax=ymax; s->zmax=zmax;
 
 #ifndef PIEPSX
-		s->sradius =  iSQRT( xmax*xmax + ymax*ymax + zmax*zmax);
-		s->xmin=xmin;
-		s->ymin=ymin;
-		s->zmin=zmin;
+s->sradius= iSQRT(xmax*xmax+ ymax* ymax+ zmax* zmax); s->xmin=xmin; s->ymin=ymin; s->zmin=zmin;
 
 // START: tight bounding sphere
 
-		// set xspan = distance between 2 points xmin & xmax (squared)
+// set xspan = distance between 2 points xmin & xmax (squared)
 
-		dx = vxmax.x - vxmin.x;
-		dy = vxmax.y - vxmin.y;
-		dz = vxmax.z - vxmin.z;
-		xspan = FRACTmul(dx,dx) + FRACTmul(dy,dy) + FRACTmul(dz,dz);
+dx= vxmax.x- vxmin.x; dy= vxmax.y- vxmin.y; dz= vxmax.z- vxmin.z; xspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
 
-		// same for yspan
+// same for yspan
 
-		dx = vymax.x - vymin.x;
-		dy = vymax.y - vymin.y;
-		dz = vymax.z - vymin.z;
-		yspan = FRACTmul(dx,dx) + FRACTmul(dy,dy) + FRACTmul(dz,dz);
+dx= vymax.x- vymin.x; dy= vymax.y- vymin.y; dz= vymax.z- vymin.z; yspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
 
-		// and ofcourse zspan
+// and ofcourse zspan
 
-		dx = vzmax.x - vzmin.x;
-		dy = vzmax.y - vzmin.y;
-		dz = vzmax.z - vzmin.z;
-		zspan = FRACTmul(dx,dx) + FRACTmul(dy,dy) + FRACTmul(dz,dz);
+dx= vzmax.x- vzmin.x; dy= vzmax.y- vzmin.y; dz= vzmax.z- vzmin.z; zspan= FRACTmul(dx,dx) + FRACTmul(dy, dy)+ FRACTmul(dz, dz);
 
-		// set points dia1 & dia2 to maximally seperated pair
+// set points dia1 & dia2 to maximally seperated pair
 
-		// assume xspan biggest
+// assume xspan biggest
 
-		dia1 = vxmin;
-		dia2 = vxmax;
-		maxspan = xspan;
-
-		if (yspan>maxspan) {
+dia1= vxmin; dia2= vxmax; maxspan= xspan;if (yspan>maxspan) {
 			maxspan = yspan;
 			dia1 = vymin;
 			dia2 = vymax;
@@ -1046,40 +1014,24 @@ static iBool _imd_load_points(UBYTE **ppFileData, UBYTE *FileDataEnd, iIMDShape 
 			dia2 = vzmax;
 		}
 
-		// dia1, dia2 diameter of initial sphere
-		cen.x = (dia1.x + dia2.x)/2;
-		cen.y = (dia1.y + dia2.y)/2;
-		cen.z = (dia1.z + dia2.z)/2;
+// dia1, dia2 diameter of initial sphere
+cen.x= (dia1.x+ dia2.x)/2; cen.y= (dia1.y+ dia2.y)/2; cen.z= (dia1.z+ dia2.z)/2;
 
-		// calc initial radius
+// calc initial radius
 
-		dx = dia2.x - cen.x;
-		dy = dia2.y - cen.y;
-		dz = dia2.z - cen.z;
+dx= dia2.x- cen.x; dy= dia2.y- cen.y; dz= dia2.z- cen.z; rad_sq= FRACTmul(dx,dx)+FRACTmul(dy, dy)+FRACTmul(dz, dz); rad= fSQRT(
+  rad_sq);
 
-		rad_sq =  FRACTmul(dx,dx)+FRACTmul(dy,dy)+FRACTmul(dz,dz) ;
-		rad = fSQRT(rad_sq);
-
-
-
-		// second pass (find tight sphere)
-		s->ocen.x = MAKEINT(cen.x);
-		s->ocen.y = MAKEINT(cen.y);
-		s->ocen.z = MAKEINT(cen.z);
-
-		s->oradius = MAKEINT(rad);
-
-		iV_DEBUG2("radius, sradius, %d, %d\n",s->radius,s->sradius);
-		iV_DEBUG4("SPHERE: cen,rad = %d %d %d,  %d\n",s->ocen.x,s->ocen.y,s->ocen.z,s->oradius);
+// second pass (find tight sphere)
+s->ocen.x= MAKEINT(cen.x); s->ocen.y= MAKEINT(cen.y); s->ocen.z= MAKEINT(cen.z); s->oradius= MAKEINT(rad); iV_DEBUG2 (
+"radius, sradius, %d, %d\n",s->radius,s->sradius); iV_DEBUG4 ("SPHERE: cen,rad = %d %d %d,  %d\n",s->ocen.x,s->ocen.y,s->ocen.z,s
+->oradius);
 
 #endif
 
 // END: tight bounding sphere
 
-
-
-	return TRUE;
-}
+return TRUE;}
 #endif
 
 static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDShape* s)
@@ -1092,7 +1044,7 @@ static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDSh
 
   if ((s->connectors = static_cast<iVector*>(iV_HeapAlloc(sizeof(iVector) * s->nconnectors))) == nullptr)
   {
-    iV_Error(0xff, "(_load_connectors) iV_HeapAlloc fail");
+    Fatal("(_load_connectors) iV_HeapAlloc fail");
     return FALSE;
   }
 
@@ -1102,7 +1054,7 @@ static iBool _imd_load_connectors(UBYTE** ppFileData, UBYTE* FileDataEnd, iIMDSh
   {
     if (sscanf(pFileData, "%ld %ld %ld%n", &(newX), &(newY), &(newZ), &cnt) != 3)
     {
-      iV_Error(0xff, "(_load_connectors) file corrupt -M");
+      Fatal("(_load_connectors) file corrupt -M");
       return FALSE;
     }
     pFileData += cnt;
@@ -1155,28 +1107,11 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
 #endif
     s->next = nullptr;
 
-    // if we can be sure that there is no bsp ... the we check for level number at this point
-#ifndef BSPIMD
-		if (sscanf(pFileData,"%s %d%n",buffer,&level,&cnt) != 2) {
-			iV_Error(0xff,"(_load_level) file corrupt");
-			return NULL;
-		}
-                pFileData += cnt;
-
-		if (strcmp(buffer,"LEVEL") != 0) {
-			iV_Error(0xff,"(_load_level) expecting 'LEVEL' directive");
-			return NULL;
-		}
-#endif
-
     s->flags = _IMD_FLAGS;
     s->texpage = texpage;
 
     if (sscanf(pFileData, "%s %d%n", buffer, &n, &cnt) != 2)
-    {
-      iV_Error(0xff, "(_load_level) file corrupt");
-      return nullptr;
-    }
+      Fatal("(_load_level) file corrupt");
     pFileData += cnt;
 
     // load texture anims if specified
@@ -1184,96 +1119,60 @@ static iIMDShape* _imd_load_level(UBYTE** ppFileData, UBYTE* FileDataEnd, int nl
     // load points
 
     if (strcmp(buffer, "POINTS") != 0)
-    {
-      iV_Error(0xff, "(_load_level) expecting 'POINTS' directive");
-      return nullptr;
-    }
+      Fatal("(_load_level) expecting 'POINTS' directive");
 
     if (n > iV_IMD_MAX_POINTS)
-      iV_Error(0xff, "(_load_level) Too many points in IMD");
+      Fatal("(_load_level) Too many points in IMD");
 
     s->npoints = n;
-
-    //	DBPRINTF(("%s %d , %d \n",buffer,n,s->npoints));
-
-    // Some imd/pie's were greater than the max number of points causing all sorts of memory overflows (blfact2)
-    //
-    // There was no check / error handling!
-    //
 
     _imd_load_points((UBYTE**)&pFileData, FileDataEnd, s);
 
     if (sscanf(pFileData, "%s %d%n", buffer, &npolys, &cnt) != 2)
-    {
-      iV_Error(0xff, "(_load_level) file corrupt");
-      return nullptr;
-    }
+      Fatal("(_load_level) file corrupt");
     pFileData += cnt;
 
     s->npolys = npolys;
 
     if (strcmp(buffer, "POLYGONS") != 0)
     {
-      iV_Error(0xff, "(_load_level) expecting 'POLYGONS' directive");
+      Fatal("(_load_level) expecting 'POLYGONS' directive");
       return nullptr;
     }
 
     _imd_load_polys((UBYTE**)&pFileData, FileDataEnd, s);
 
-    //NOW load optional stuff
+    s->BSPNode = nullptr;	// Zero the bsp node pointer to zero as a default
+    s->nconnectors = 0;	// Default number of connectors must be 0 ( this was'nt being done PBD. )
+
+    while (true)
     {
-      BOOL OptionalsCompleted;
-#ifdef BSPIMD
-      s->BSPNode = nullptr;	// Zero the bsp node pointer to zero as a default
-#endif
+      // check for end of file (give or take white space)
+      if (AtEndOfFile(pFileData, (char*)FileDataEnd) == TRUE)
+        break;
 
-      s->nconnectors = 0;	// Default number of connectors must be 0 ( this was'nt being done PBD. )
+      // Scans in the line ... if we don't get 2 parameters then quit
+      if (sscanf(pFileData, "%s %d%n", buffer, &n, &cnt) != 2)
+        break;
+      pFileData += cnt;
 
-      OptionalsCompleted = FALSE;
-
-      while (OptionalsCompleted == FALSE)
+      // check for next level ... or might be a BSP      - This should handle an imd if it has a BSP tree attached to it
+      // might be "BSP" or "LEVEL"
+      if (strcmp(buffer, "LEVEL") == 0)
       {
-        //				DBPRINTF(("current file pos = %p (%x)(%x)(%x)  - endoffile = %p\n",*ppFileData,**ppFileData,*((*ppFileData)+1),*((*ppFileData)+2),FileDataEnd));
-
-        // check for end of file (give or take white space)
-        if (AtEndOfFile(*&pFileData, (char*)FileDataEnd) == TRUE)
-        {
-          OptionalsCompleted = TRUE;
-          break;
-        }
-
-        // Scans in the line ... if we don't get 2 parameters then quit
-        if (sscanf(pFileData, "%s %d%n", buffer, &n, &cnt) != 2)
-        {
-          OptionalsCompleted = TRUE;
-          break;
-        }
-        pFileData += cnt;
-
-        // check for next level ... or might be a BSP      - This should handle an imd if it has a BSP tree attached to it
-        // might be "BSP" or "LEVEL"
-        if (strcmp(buffer, "LEVEL") == 0)
-        {
-          iV_DEBUG2("imd[_load_level] = npoints %d, npolys %d\n", s->npoints, s->npolys);
-          s->next = _imd_load_level((UBYTE**)&pFileData, FileDataEnd, nlevels - 1, texpage);
-        }
-#ifdef BSPIMD
-        else if (strcmp(buffer, "BSP") == 0)
-          _imd_load_bsp((UBYTE**)&pFileData, FileDataEnd, s, static_cast<UWORD>(n));
-#endif
-        else if (strcmp(buffer, "CONNECTORS") == 0)
-        {
-          //load connector stuff
-          s->nconnectors = n;
-          _imd_load_connectors((UBYTE**)&pFileData, FileDataEnd, s);
-        }
-        else
-        {
-          iV_Error(0xff, "(_load_level) unexpected directive %s %d", buffer, &n);
-          OptionalsCompleted = TRUE;
-          break;
-        }
+        iV_DEBUG2("imd[_load_level] = npoints %d, npolys %d\n", s->npoints, s->npolys);
+        s->next = _imd_load_level((UBYTE**)&pFileData, FileDataEnd, nlevels - 1, texpage);
       }
+      else if (strcmp(buffer, "BSP") == 0)
+        _imd_load_bsp((UBYTE**)&pFileData, FileDataEnd, s, static_cast<UWORD>(n));
+      else if (strcmp(buffer, "CONNECTORS") == 0)
+      {
+        //load connector stuff
+        s->nconnectors = n;
+        _imd_load_connectors((UBYTE**)&pFileData, FileDataEnd, s);
+      }
+      else
+        Fatal("(_load_level) unexpected directive %s %d", buffer, n);
     }
   }
   *ppFileData = (UBYTE*)pFileData;
@@ -1325,9 +1224,11 @@ BOOL CheckColourKey(iIMDShape* psShape)
     {
       /* loop over polys in level */
       for (int i = 0; i < psShape->npolys; i++)
+      {
         /* break if transparent poly found */
         if (psShape->polys[i].flags & PIE_COLOURKEYED)
           return TRUE;
+      }
 
       /* next level */
       psShape = psShape->next;
@@ -1338,10 +1239,7 @@ BOOL CheckColourKey(iIMDShape* psShape)
 }
 
 // Load a binary pie file - now handles multiple levels !
-iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData)
-{
-  return (nullptr);	
-}
+iIMDShape* iV_ProcessBPIE(iIMDShape* InputPie, UDWORD SizeOfInputData) { return (nullptr); }
 
 #ifndef FINALBUILD
 
@@ -1380,8 +1278,6 @@ void tpAddPIE(char* FileName, iIMDShape* pIMD)
         pIMD2 = pIMD2->next;
       }
     }
-
-    //		DBPRINTF(("Added PIE %d \"%s\" @ %p\n",tp_NumPies,FileName,pIMD));
 
     tp_NumPies++;
   }

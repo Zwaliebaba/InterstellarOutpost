@@ -243,8 +243,8 @@ int32 pie_RotProj(iVector* v3d, iPoint* v2d)
 
   int32 zz = z >> STRETCHED_Z_SHIFT;
 
-  int32 zfx = z >> psRendSurface->xpshift;
-  int32 zfy = z >> psRendSurface->ypshift;
+  int32 zfx = z >> rendSurface.xpshift;
+  int32 zfy = z >> rendSurface.ypshift;
 
   if ((zfx <= 0) || (zfy <= 0))
   {
@@ -258,8 +258,8 @@ int32 pie_RotProj(iVector* v3d, iPoint* v2d)
   }
   else
   {
-    v2d->x = psRendSurface->xcentre + (x / zfx);
-    v2d->y = psRendSurface->ycentre - (y / zfy);
+    v2d->x = rendSurface.xcentre + (x / zfx);
+    v2d->y = rendSurface.ycentre - (y / zfy);
   }
 
   return zz;
@@ -301,8 +301,8 @@ void pie_MatCreate(iVector* r, SDMATRIX* m)
 void pie_SetGeometricOffset(int x, int y)
 
 {
-  psRendSurface->xcentre = x;
-  psRendSurface->ycentre = y;
+  rendSurface.xcentre = x;
+  rendSurface.ycentre = y;
 }
 
 #ifndef PIEPSX		// was #ifdef _WIN32

@@ -699,27 +699,27 @@ BOOL systemInitialize()
   {
     case REND_MODE_GLIDE:
       if (!pie_Initialize(REND_GLIDE_3DFX))
-        ASSERT_TEXT(FALSE, "Unable to initialise 3DFX hardware");
+        Fatal("Unable to initialise 3DFX hardware");
       break;
     case REND_MODE_HAL:
       pie_SetDirect3DDeviceName("Direct3D HAL");
       if (!pie_Initialize(REND_D3D_HAL))
-        ASSERT_TEXT(FALSE, "Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
+        Fatal("Unable to initialise DirectX HAL, ensure the correct DirectDraw device is selected");
       break;
     case REND_MODE_RGB:
       pie_SetDirect3DDeviceName("RGB Emulation");
       if (!pie_Initialize(REND_D3D_RGB))
-        ASSERT_TEXT(FALSE, "Unable to initialise DirectX RGB Renderer");
+        Fatal("Unable to initialise DirectX RGB Renderer");
       break;
     case REND_MODE_REF:
       pie_SetDirect3DDeviceName("Reference Rasterizer");
       if (!pie_Initialize(REND_D3D_REF))
-        ASSERT_TEXT(FALSE, "Unable to initialise DirectX Reference Renderer");
+        Fatal("Unable to initialise DirectX Reference Renderer");
       break;
     case REND_MODE_SOFTWARE: default:
       war_SetFog(FALSE);
       if (!pie_Initialize(iV_MODE_4101))
-        ASSERT_TEXT(FALSE, "Unable to initialise software renderer");
+        Fatal("Unable to initialise software renderer");
       break;
   }
 
@@ -771,7 +771,7 @@ BOOL systemInitialize()
   if (!BLOCK_CREATE(&psMissionHeap, MISSIONBLOCK_INIT, MISSIONBLOCK_EXT))
     return FALSE;
 
-  iV_Reset(TRUE);								// Reset the IV library.
+        iV_Reset(); 
   initLoadingScreen(TRUE, FALSE);
 
   return TRUE;
@@ -860,7 +860,7 @@ BOOL frontendInitialize(const char* ResourceFile)
   if (!InitializeGlobals())				// Initialize all globals and statics everywhere.
     return FALSE;
 
-  iV_Reset(TRUE);								// Reset the IV library.
+        iV_Reset(); 
 
   if (!scrTabInitialize())				// Initialize the script system
     return FALSE;
@@ -965,10 +965,6 @@ BOOL frontendShutdown(void)
 
 BOOL stageOneInitialize(void)
 {
-#ifdef _WIN32
-  BLOCK_HEAP* psHeap;
-#endif
-
   DBPRINTF(("stageOneInitalise\n"));
 
 #ifndef FINALBUILD
@@ -979,7 +975,7 @@ BOOL stageOneInitialize(void)
   if (!InitializeGlobals())
     return FALSE;
 
-  iV_Reset(FALSE);			// Reset the IV library. (but not the palette)
+  iV_Reset();			
 
   if (!stringsInitialize())	/* Initialize the string system */
     return FALSE;
@@ -995,16 +991,6 @@ BOOL stageOneInitialize(void)
 
   if (!aiInitialize()) /* Initialize the AI system */ // pregame
     return FALSE;
-
-#ifdef _WIN32
-  // debug mode only so use normal MALLOC
-  psHeap = memGetBlockHeap();
-  memSetBlockHeap(nullptr);
-#ifdef DISP2D
-  if (!disp2DInitialize()) { return FALSE; }
-#endif
-  memSetBlockHeap(psHeap);
-#endif
 
   if (!anim_Init(anim_GetShapeFunc))
     return FALSE;
@@ -1252,15 +1238,8 @@ void SetScrollLimitsTilesVisible(void)
 // to stageThreeInitialize when loading a saved game so don't close the
 // loading screen, onlyt relevant on PSX.
 //
-#ifdef PSX
-BOOL stageThreeInitialize(BOOL FromLoad)
-#else
 BOOL stageThreeInitialize(void)
-#endif
 {
-  //MAPTILE	*psTile;
-  //UDWORD	i,j;
-
   DBPRINTF(("stageThreeInitalise\n"));
 
   bTrackingTransporter = FALSE;
@@ -1305,13 +1284,6 @@ BOOL stageThreeInitialize(void)
   //if mission screen is up, close it.
   if (MissionResUp)
     intRemoveMissionResultNoAnim();
-
-  //#ifdef _WIN32
-  //	if(bMultiPlayer)
-  //	{
-  //		multiGameInit();
-  //	}
-  //#endif
 
   // determine if to use radar
   for (STRUCTURE* psStr = apsStructLists[selectedPlayer]; psStr; psStr = psStr->psNext)
@@ -1375,16 +1347,6 @@ BOOL stageThreeShutDown(void)
 
   //reset the run data so that doesn't need to be initialised in the scripts
   initRunData();
-
-  // Remove any remaining enemy objects.
-  // Now done in mission state loop.
-  //	missionDestroyObjects();	
-
-#ifdef PSX
-  CancelObjectOrbit();
-  // the previous game may have left the pause state true ie, if the player died.
-  setGamePauseStatus(FALSE);
-#endif
 
   resetVTOLLandingPos();
 

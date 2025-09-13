@@ -14,7 +14,6 @@ static SDWORD LockRefs = 0;
 
 IMAGEFILE* IntImages;	// All the 2d graphics for the user interface.
 
-#ifdef _WIN32
 // Form frame definitions.
 IMAGEFRAME FrameNormal = {
   0, 0, 0, 0, IMAGE_FRAME_C0, IMAGE_FRAME_C1, IMAGE_FRAME_C3, IMAGE_FRAME_C2, IMAGE_FRAME_HT, FR_SOLID, IMAGE_FRAME_VR, FR_SOLID, IMAGE_FRAME_HB,
@@ -27,25 +26,6 @@ IMAGEFRAME FrameRadar = {
   FR_SOLID, IMAGE_FRAME_VL, FR_SOLID,
   {{FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}, {FR_IGNORE, 0, 0, 0, 0, 0}},
 };
-#else
-// Form frame definitions.
-IMAGEFRAME FrameNormal = {
-	0,0, 0,0,
-	0,
-	0,
-	0,
-	0,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	0, FR_SOLID,
-	{{FR_FRAME,	0,1, 0,-1 ,190},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0},
-	{FR_IGNORE, 0,0, 0,0 ,0}},
-};
-#endif
 
 // Tab definitions, defines graphics to use for major and minor tabs.
 TABDEF StandardTab = {
@@ -97,64 +77,25 @@ void DrawEnableLocks(BOOL Enable) { EnableLocks = Enable; }
 
 void DrawBegin(void)
 {
-#ifdef _WIN32
   if (EnableLocks)
   {
-    if (LockRefs == 0)
-      pie_LocalRenderBegin();
-
     LockRefs++;
   }
-#endif
 }
 
 void DrawEnd(void)
 {
-#ifdef _WIN32
   if (EnableLocks)
   {
     LockRefs--;
 
     ASSERT_TEXT(LockRefs >= 0,"Inbalanced DrawEnd()");
-
-    if (LockRefs == 0)
-      pie_LocalRenderEnd();
   }
-#endif
 }
 
 void RenderWindowFrame(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,FALSE); }
 
 void RenderOpaqueWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD Height) { RenderWindow(Frame, x, y, Width, Height,TRUE); }
-
-#define INCEND	(0)
-
-#ifdef PSX
-
-// Much smaller PSX version without the legacy stuff.
-
-void RenderBorder(UDWORD x,UDWORD y,UDWORD Width,UDWORD Height)
-{
-	iV_Line(x,y,x+Width,y,COL_BLACK);
-	iV_Line(x+Width,y,x+Width,y+Height,COL_BLACK);
-	iV_Line(x+Width,y+Height,x,y+Height,COL_BLACK);
-	iV_Line(x,y+Height,x,y,COL_BLACK);
-}
-
-void RenderWindow(IMAGEFRAME *Frame,UDWORD x,UDWORD y,UDWORD Width,UDWORD Height,BOOL Opaque)
-{
-	RenderBorder(x,y,Width,Height);
-
-	if(Opaque)
-	{
-		iV_BoxFill( x,y,x+Width,y+Height,190);
-	}
-	else
-	{
-		iV_TransBoxFill( x,y,x+Width,y+Height );
-	}
-}
-#else
 
 // Render a window frame.
 //
@@ -168,8 +109,6 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   SWORD HTopLeft = 0;
   SWORD HBottomRight = 0;
   SWORD HBottomLeft = 0;
-  UWORD RectI;
-  FRAMERECT* Rect;
   BOOL Masked = FALSE;
 
   x += Frame->OffsetX0;
@@ -177,13 +116,9 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   Width -= Frame->OffsetX1 + Frame->OffsetX0;
   Height -= Frame->OffsetY1 + Frame->OffsetY0;
 
-  for (RectI = 0; RectI < 5; RectI++)
+  for (UWORD RectI = 0; RectI < 5; RectI++)
   {
-    Rect = &Frame->FRect[RectI];
-
-    //		if(Opaque==FALSE) {
-    //			screenSetFillCacheColour(Rect->ColourIndex);
-    //		}
+    FRAMERECT* Rect = &Frame->FRect[RectI];
 
     switch (Rect->Type)
     {
@@ -196,11 +131,11 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Masked = TRUE;
           }
 
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset);
+            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
         else
         {
-          pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
+          pie_BoxFillIndex(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Height + Rect->BRYOffset,
                            Rect->ColourIndex);
         }
         break;
@@ -213,17 +148,10 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset,
-                               (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-          else
-#endif
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset);
+            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset);
         }
         else
-          iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height - INCEND + Rect->BRYOffset, Rect->ColourIndex);
+          iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Rect->BRXOffset, y + Height + Rect->BRYOffset, Rect->ColourIndex);
         break;
 
       case FR_RIGHT:
@@ -234,18 +162,12 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            iV_UniTransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-          else
-#endif
-            iV_TransBoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                            y + Height - INCEND + Rect->BRYOffset);
+            iV_TransBoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset,
+                            y + Height + Rect->BRYOffset);
         }
         else
-          iV_BoxFill(x + Width - INCEND + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                     y + Height - INCEND + Rect->BRYOffset, Rect->ColourIndex);
+          iV_BoxFill(x + Width + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset,
+                     y + Height + Rect->BRYOffset, Rect->ColourIndex);
         break;
 
       case FR_TOP:
@@ -256,16 +178,10 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset,
-                               (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-          else
-#endif
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset);
+            iV_TransBoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset);
         }
         else
-          iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset, y + Rect->BRYOffset, Rect->ColourIndex);
+          iV_BoxFill(x + Rect->TLXOffset, y + Rect->TLYOffset, x + Width + Rect->BRXOffset, y + Rect->BRYOffset, Rect->ColourIndex);
         break;
 
       case FR_BOTTOM:
@@ -276,27 +192,17 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
             Width &= 0xfffc;	// Software transboxfill needs to be a multiple of 4 pixels.
             Masked = TRUE;
           }
-#ifdef _WIN32
-          if (pie_GetRenderEngine() == ENGINE_GLIDE)
-            iV_UniTransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                               y + Height - INCEND + Rect->BRYOffset, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
-          else
-#endif
-            iV_TransBoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                            y + Height - INCEND + Rect->BRYOffset);
+            iV_TransBoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset,
+                            y + Height + Rect->BRYOffset);
         }
         else
-          iV_BoxFill(x + Rect->TLXOffset, y + Height - INCEND + Rect->TLYOffset, x + Width - INCEND + Rect->BRXOffset,
-                     y + Height - INCEND + Rect->BRYOffset, Rect->ColourIndex);
+          iV_BoxFill(x + Rect->TLXOffset, y + Height + Rect->TLYOffset, x + Width + Rect->BRXOffset,
+                     y + Height + Rect->BRYOffset, Rect->ColourIndex);
         break;
     }
   }
 
   DrawBegin();
-
-#ifdef PSX
-	iV_SetOTIndex_PSX(iV_GetOTIndex_PSX()-1);
-#endif
 
   if (Frame->TopLeft >= 0)
   {
@@ -369,4 +275,3 @@ void RenderWindow(IMAGEFRAME* Frame, UDWORD x, UDWORD y, UDWORD Width, UDWORD He
   DrawEnd();
 }
 
-#endif

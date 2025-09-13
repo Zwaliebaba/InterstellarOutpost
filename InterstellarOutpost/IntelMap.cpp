@@ -905,7 +905,6 @@ void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD*
 /* displays the FLIC view for the current message */
 void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
 {
-#ifdef _WIN32
   auto Form = (W_TABFORM*)psWidget;
   auto psMessage = static_cast<MESSAGE*>(Form->pUserData);
   UNUSEDPARAMETER(pColours);
@@ -930,13 +929,12 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     }
     //render a frame of the current movie
     VIEW_RESEARCH* psViewResearch = static_cast<VIEW_RESEARCH*>(((VIEWDATA*)psCurrentMsg->pViewData)->pData);
-    //#ifdef _WIN32
+
     seq_RenderVideoToBuffer(nullptr, psViewResearch->sequenceName, gameTime2, SEQUENCE_HOLD);
     //download to screen now
     seq_BlitBufferToScreen((SBYTE*)rendSurface.buffer, rendSurface.scantable[1], x0, y0);
     CloseButtonRender();
   }
-#endif
 }
 
 /* displays the TEXT view for the current message */

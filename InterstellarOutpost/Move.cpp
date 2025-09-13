@@ -3787,7 +3787,7 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, UBY
   iDx = psDroid->sMove.DestinationX - static_cast<SDWORD>(psDroid->x);
   iDy = psDroid->sMove.DestinationY - static_cast<SDWORD>(psDroid->y);
   iDz = static_cast<SDWORD>(psDroid->z) - static_cast<SDWORD>(iMapZ);
-  iDist = MAKEINT(trigIntSqrt( iDx*iDx + iDy*iDy ));
+  iDist = MAKEINT(sqrt( iDx*iDx + iDy*iDy ));
 
   /* set jumping cyborg walking short distances */
   if ((psPropStats->propulsionType != JUMP) || ((psDroid->sMove.iVertSpeed == 0) && (iDist < CYBORG_MIN_JUMP_DISTANCE)))
@@ -3797,16 +3797,6 @@ void moveUpdateCyborgModel(DROID* psDroid, SDWORD moveSpeed, SDWORD moveDir, UBY
       // Only add the animation if the droid is on screen, saves memory and time.
       if (clipXY(psDroid->x, psDroid->y))
       {
-        //DBPRINTF(("Added cyborg run anim\n"));
-        //What about my new cyborg droids?????!!!!!!!
-        /*if ( psDroid->droidType == DROID_CYBORG )
-        {
-          psDroid->psCurAnim = animObj_Add( psObj, ID_ANIM_CYBORG_RUN, 0, 0 );
-        }
-        else if ( psDroid->droidType == DROID_CYBORG_SUPER )
-        {
-          psDroid->psCurAnim = animObj_Add( psObj, ID_ANIM_SUPERCYBORG_RUN, 0, 0 );
-        }*/
         if (psDroid->droidType == DROID_CYBORG_SUPER)
           psDroid->psCurAnim = animObj_Add(psObj, ID_ANIM_SUPERCYBORG_RUN, 0, 0);
         else if (cyborgDroid(psDroid))

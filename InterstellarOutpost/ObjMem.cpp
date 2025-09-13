@@ -761,7 +761,7 @@ BASE_OBJECT* getBaseObjFromId(UDWORD id)
       }
     }
   }
-  ASSERT_TEXT(FALSE, "getBaseObjFromId() failed for id %d", id);
+  Fatal("getBaseObjFromId() failed for id %d", id);
 
   return nullptr;
 }
@@ -802,7 +802,7 @@ UDWORD getRepairIdFromFlag(FLAG_POSITION* psFlag)
       psObj = psObj->psNext;
     }
   }
-  ASSERT_TEXT(FALSE, "getRepairIdFromFlag() failed");
+  Fatal("getRepairIdFromFlag() failed");
 
   return UDWORD_MAX;
 }
@@ -869,7 +869,7 @@ BOOL checkValidId(UDWORD id)
       }
     }
   }
-  ASSERT_TEXT(FALSE, "checkValidId() failed for id %d", id);
+  Fatal("checkValidId() failed for id %d", id);
 }
 
 // integrity check the lists

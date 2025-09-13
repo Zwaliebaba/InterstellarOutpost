@@ -202,8 +202,8 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
 
     pPixels->d3dz = D3DVAL((rz>>STRETCHED_Z_SHIFT));
 
-    tzx = rz >> psRendSurface->xpshift;
-    tzy = rz >> psRendSurface->ypshift;
+    tzx = rz >> rendSurface.xpshift;
+    tzy = rz >> rendSurface.ypshift;
 
     if ((tzx <= 0) || (tzy <= 0))
     {
@@ -217,8 +217,8 @@ void pie_Draw3DShape(iIMDShape* shape, int frame, int team, UDWORD col, UDWORD s
     }
     else
     {
-      pPixels->d3dx = D3DVAL((psRendSurface->xcentre + (rx / tzx)));
-      pPixels->d3dy = D3DVAL((psRendSurface->ycentre - (ry / tzy)));
+      pPixels->d3dx = D3DVAL((rendSurface.xcentre + (rx / tzx)));
+      pPixels->d3dy = D3DVAL((rendSurface.ycentre - (ry / tzy)));
     }
   }
 
@@ -421,17 +421,17 @@ void pie_DrawRect(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD colour, BOO
 
   if (bClip)
   {
-    if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip.top)
+    if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip.top)
       return;
 
-    if (x0 < psRendSurface->clip.left)
-      x0 = psRendSurface->clip.left;
-    if (x1 > psRendSurface->clip.right)
-      x1 = psRendSurface->clip.right;
-    if (y0 < psRendSurface->clip.top)
-      y0 = psRendSurface->clip.top;
-    if (y1 > psRendSurface->clip.bottom)
-      y1 = psRendSurface->clip.bottom;
+    if (x0 < rendSurface.clip.left)
+      x0 = rendSurface.clip.left;
+    if (x1 > rendSurface.clip.right)
+      x1 = rendSurface.clip.right;
+    if (y0 < rendSurface.clip.top)
+      y0 = rendSurface.clip.top;
+    if (y1 > rendSurface.clip.bottom)
+      y1 = rendSurface.clip.bottom;
   }
 
   if (x1 < x0)

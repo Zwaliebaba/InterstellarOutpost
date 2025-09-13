@@ -79,41 +79,18 @@
 #define REND_MAX_X			pie_GetVideoBufferWidth()
 #define iV_SCREEN_Y_MAX		pie_GetVideoBufferHeight()
 #define iV_SCREEN_SIZE_MAX	(iV_SCREEN_X_MAX * iV_SCREEN_Y_MAX)
+
 #define iV_SCREEN_WIDTH		(rendSurface.width)
 #define iV_SCREEN_HEIGHT	(rendSurface.height)
 #define iV_SCREEN_BUFFER	(rendSurface.buffer)
 
 extern iSurface rendSurface;
-extern iSurface* psRendSurface;
 
-extern int32 iV_VideoMemorySize(int mode);
-extern iBool iV_VideoMemoryLock(int mode);
-extern void iV_VideoMemoryFree(void);
-extern void iV_VideoMemoryUnlock(void);
-extern uint8* iV_VideoMemoryAlloc(int mode);
-extern void rend_AssignScreen(void);
-extern void rend_Assign(int mode, iSurface* s);
-extern void iV_RenderAssign(int mode, iSurface* s);
 extern void iV_SurfaceDestroy(iSurface* s);
 extern iSurface* iV_SurfaceCreate(uint32 flags, int width, int height, int xp, int yp, uint8* buffer);
 
 extern int iV_GetDisplayWidth(void);
 extern int iV_GetDisplayHeight(void);
-
-// vid stuff still to be cut down
-
-extern void (*iV_ppBitmap)(iBitmap* bmp, int x, int y, int w, int h, int ow);
-extern void (*iV_ppBitmapTrans)(iBitmap* bmp, int x, int y, int w, int h, int ow);
-
-extern void (*iV_SetTransFilter)(UDWORD rgb, UDWORD tablenumber);
-extern void (*iV_UniBitmapDepth)(int texPage, int u, int v, int srcWidth, int srcHeight, int x, int y, int destWidth,
-                                 int destHeight, unsigned char brightness, int depth);
-extern void (*iV_SetTransImds)(BOOL trans);
-
-//mapdisplay
-
-extern void (*iV_tgTriangle)(iVertex* vrt, iTexture* tex);
-extern void (*iV_tgPolygon)(int num, iVertex* vrt, iTexture* tex);
 
 /* Blit a transparent rectangle to the back buffer */
 extern void iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);

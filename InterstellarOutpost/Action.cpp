@@ -472,21 +472,14 @@ BOOL actionTargetTurret(BASE_OBJECT* psAttacker, BASE_OBJECT* psTarget, UWORD* p
   {
     // difference between muzzle position and droid origin is unlikely to affect aiming
     // particularly as target origin is used
-    //		calcDroidMuzzleLocation( psAttacker, &muzzle); 
     SDWORD dx = psTarget->x - psAttacker->x;//muzzle.x;
     SDWORD dy = psTarget->y - psAttacker->y;//muzzle.y;
-    //		dz = map_Height(psTarget->x, psTarget->y) - psAttacker->z;//muzzle.z;
     SDWORD dz = psTarget->z - psAttacker->z;//muzzle.z;
 
     /* get target distance */
-    FRACT fR = trigIntSqrt(dx * dx + dy * dy);
+    FRACT fR = sqrt(dx * dx + dy * dy);
 
-#ifdef _WIN32
     targetPitch = static_cast<SDWORD>((RAD_TO_DEG(atan2(dz, fR))));
-#else
-    targetPitch = angle_PSX2World(ratan2(dz, fR));
-#endif
-    //tPitch = tPitch;
     if (tPitch > 180)
       tPitch -= 360;
 
@@ -593,7 +586,7 @@ void actionAddVtolAttackRun(DROID* psDroid)
   iVNy = psTarget->y - psDroid->y;
 
   /* get magnitude of normal vector */
-  fA = trigIntSqrt(iVNx * iVNx + iVNy * iVNy);
+  fA = sqrt(iVNx * iVNx + iVNy * iVNy);
   iA = MAKEINT(fA);
 
   /* add waypoint behind target attack length away*/

@@ -176,16 +176,13 @@ TITLECODE titleLoop(void)
 
     case STARTGAME:
     case LOADSAVEGAME:
-#ifdef _WIN32
       initLoadingScreen(TRUE,TRUE);//render active
-#endif
       if (titleMode == LOADSAVEGAME)
         RetCode = TITLECODE_SAVEGAMELOAD;
       else
         RetCode = TITLECODE_STARTGAME;
-#ifdef _WIN32
-      pie_GlobalRenderEnd(TRUE);//force to black
-#endif
+
+      pie_GlobalRenderEnd();
       return RetCode;			// don't flip!
       break;
 
@@ -202,7 +199,7 @@ TITLECODE titleLoop(void)
 
   audio_Update();
 
-  pie_GlobalRenderEnd(TRUE);//force to black
+  pie_GlobalRenderEnd();
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);//title loop
 
@@ -249,7 +246,7 @@ void loadingScreenCallback(void)
   }
 
   DrawEnd();
-  pie_GlobalRenderEnd(TRUE);//force to black
+  pie_GlobalRenderEnd();//force to black
   pie_ScreenFlip(CLEAR_OFF_AND_NO_BUFFER_DOWNLOAD);//loading callback		// dont clear.
 }
 
@@ -268,7 +265,7 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
     return;
   }
   if (bRenderActive)
-    pie_GlobalRenderEnd(TRUE);//force to black
+    pie_GlobalRenderEnd();//force to black
 
   pie_ResetBackDrop();
 
@@ -302,7 +299,7 @@ void startCreditsScreen(BOOL bRenderActive)
   pie_LoadBackDrop(screen,FALSE);
 
   if (bRenderActive)
-    pie_GlobalRenderEnd(TRUE);//force to black
+    pie_GlobalRenderEnd();//force to black
 
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);//flip to set back buffer

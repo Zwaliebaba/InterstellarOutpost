@@ -2785,7 +2785,7 @@ void OpenButtonRender(UWORD XPos, UWORD YPos, UWORD Width, UWORD Height)
 
 void CloseButtonRender(void)
 {
-    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, psRendSurface->width - CLIP_BORDER, psRendSurface->height - CLIP_BORDER);
+    pie_Set2DClip(CLIP_BORDER,CLIP_BORDER, rendSurface.width - CLIP_BORDER, rendSurface.height - CLIP_BORDER);
 }
 
 // Clear a button bitmap. ( copy the button background ).
@@ -2821,10 +2821,8 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
     ox = oy = 0;
 
   if ((IMDType == IMDTYPE_DROID) || (IMDType == IMDTYPE_DROIDTEMPLATE))
-  {	// The case where we have to render a composite droid.
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
-
+  {
+    // The case where we have to render a composite droid.
     if (Down)
     {
       //the top button is smaller than the bottom button
@@ -2901,16 +2899,10 @@ void CreateIMDButton(IMAGEFILE* ImageFile, UWORD ImageID, void* Object, UDWORD P
       displayComponentButtonObject(static_cast<DROID*>(Object), &Rotation, &Position,TRUE, scale);
     else
       displayComponentButtonTemplate(static_cast<DROID_TEMPLATE*>(Object), &Rotation, &Position,TRUE, scale);
-
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_4101, &rendSurface);
   }
   else
   {
     UDWORD basePlateSize;
-    // Just drawing a single IMD.
-    if (!pie_Hardware())
-      iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
 
     if (Down)
     {
@@ -3064,9 +3056,6 @@ void CreateImageButton(IMAGEFILE* ImageFile, UWORD ImageID, RENDERED_BUTTON* Buf
 
   BUTTON_SURFACE* ButSurf = Buffer->ButSurf;
 
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
-
   UDWORD ox = oy = 0;
 
   ClearButton(Down, 0, buttonType);
@@ -3085,9 +3074,6 @@ void CreateBlankButton(RENDERED_BUTTON* Buffer, BOOL Down, UDWORD buttonType)
     ox = oy = 1;
   else
     ox = oy = 0;
-
-  if (!pie_Hardware())
-    iV_RenderAssign(iV_MODE_SURFACE, ButSurf->Surface);
 
   ClearButton(Down, 0, buttonType);
 

@@ -73,10 +73,10 @@ void pie_Set2DClip(int x0, int y0, int x1, int y1)
     else
   */
   {
-    psRendSurface->clip.left = x0;
-    psRendSurface->clip.top = y0;
-    psRendSurface->clip.right = x1;
-    psRendSurface->clip.bottom = y1;
+    rendSurface.clip.left = x0;
+    rendSurface.clip.top = y0;
+    rendSurface.clip.right = x1;
+    rendSurface.clip.bottom = y1;
   }
 }
 
@@ -242,19 +242,19 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
   if (s2->x >= s1->x)
   {
-    if (s1->x < psRendSurface->clip.left)
+    if (s1->x < rendSurface.clip.left)
     {
-      if (s2->x <= psRendSurface->clip.left)
+      if (s2->x <= rendSurface.clip.left)
         return 0;
 
       dx = s2->x - s1->x;
 
       if (dx != 0)
-        clip->y = s1->y + (s2->y - s1->y) * (psRendSurface->clip.left - s1->x) / dx;
+        clip->y = s1->y + (s2->y - s1->y) * (rendSurface.clip.left - s1->x) / dx;
       else
         clip->y = s1->y;
 
-      clip->x = psRendSurface->clip.left;
+      clip->x = rendSurface.clip.left;
 
       // clip uv
       t = ((clip->x - s1->x) << iV_DIVSHIFT) / dx;
@@ -267,9 +267,9 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     else
       *clip = *s1;
 
-    if (s2->x > psRendSurface->clip.right)
+    if (s2->x > rendSurface.clip.right)
     {
-      if (s1->x > psRendSurface->clip.right)
+      if (s1->x > rendSurface.clip.right)
         return 0;
 
       clip++;
@@ -277,11 +277,11 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
       dx = s2->x - s1->x;
 
       if (dx != 0)
-        clip->y = s2->y - (s2->y - s1->y) * (s2->x - psRendSurface->clip.right) / dx;
+        clip->y = s2->y - (s2->y - s1->y) * (s2->x - rendSurface.clip.right) / dx;
       else
         clip->y = s2->y;
 
-      clip->x = psRendSurface->clip.right;
+      clip->x = rendSurface.clip.right;
 
       // clip uv
       t = ((clip->x - s1->x) << iV_DIVSHIFT) / dx;
@@ -295,19 +295,19 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
     return n;
   }
-  if (s1->x > psRendSurface->clip.right)
+  if (s1->x > rendSurface.clip.right)
   {
-    if (s2->x >= psRendSurface->clip.right)
+    if (s2->x >= rendSurface.clip.right)
       return 0;
 
     dx = s1->x - s2->x;
 
     if (dx != 0)
-      clip->y = s1->y - (s1->y - s2->y) * (s1->x - psRendSurface->clip.right) / dx;
+      clip->y = s1->y - (s1->y - s2->y) * (s1->x - rendSurface.clip.right) / dx;
     else
       clip->y = s1->y;
 
-    clip->x = psRendSurface->clip.right;
+    clip->x = rendSurface.clip.right;
 
     // clip uv
     t = ((clip->x - s1->x) << iV_DIVSHIFT) / dx;
@@ -319,9 +319,9 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
   else
     *clip = *s1;
 
-  if (s2->x < psRendSurface->clip.left)
+  if (s2->x < rendSurface.clip.left)
   {
-    if (s1->x < psRendSurface->clip.left)
+    if (s1->x < rendSurface.clip.left)
       return 0;
 
     clip++;
@@ -329,11 +329,11 @@ static int _xtclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     dx = s1->x - s2->x;
 
     if (dx != 0)
-      clip->y = s2->y + (s1->y - s2->y) * (psRendSurface->clip.left - s2->x) / dx;
+      clip->y = s2->y + (s1->y - s2->y) * (rendSurface.clip.left - s2->x) / dx;
     else
       clip->y = s2->y;
 
-    clip->x = psRendSurface->clip.left;
+    clip->x = rendSurface.clip.left;
 
     // clip uv
     t = ((clip->x - s1->x) << iV_DIVSHIFT) / dx;
@@ -359,19 +359,19 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
   if (s2->sx >= s1->sx)
   {
-    if (s1->sx < psRendSurface->clip.left)
+    if (s1->sx < rendSurface.clip.left)
     {
-      if (s2->sx <= psRendSurface->clip.left)
+      if (s2->sx <= rendSurface.clip.left)
         return 0;
 
       dx = s2->sx - s1->sx;
 
       if (dx != 0)
-        clip->sy = s1->sy + (s2->sy - s1->sy) * (psRendSurface->clip.left - s1->sx) / dx;
+        clip->sy = s1->sy + (s2->sy - s1->sy) * (rendSurface.clip.left - s1->sx) / dx;
       else
         clip->sy = s1->sy;
 
-      clip->sx = psRendSurface->clip.left;
+      clip->sx = rendSurface.clip.left;
 
       // clip uv
       t = ((clip->sx - s1->sx) << iV_DIVSHIFT) / dx;
@@ -394,9 +394,9 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
     else
       *clip = *s1;
 
-    if (s2->sx > psRendSurface->clip.right)
+    if (s2->sx > rendSurface.clip.right)
     {
-      if (s1->sx > psRendSurface->clip.right)
+      if (s1->sx > rendSurface.clip.right)
         return 0;
 
       clip++;
@@ -404,11 +404,11 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
       dx = s2->sx - s1->sx;
 
       if (dx != 0)
-        clip->sy = s2->sy - (s2->sy - s1->sy) * (s2->sx - psRendSurface->clip.right) / dx;
+        clip->sy = s2->sy - (s2->sy - s1->sy) * (s2->sx - rendSurface.clip.right) / dx;
       else
         clip->sy = s2->sy;
 
-      clip->sx = psRendSurface->clip.right;
+      clip->sx = rendSurface.clip.right;
 
       // clip uv
       t = ((clip->sx - s1->sx) << iV_DIVSHIFT) / dx;
@@ -432,19 +432,19 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
     return n;
   }
-  if (s1->sx > psRendSurface->clip.right)
+  if (s1->sx > rendSurface.clip.right)
   {
-    if (s2->sx >= psRendSurface->clip.right)
+    if (s2->sx >= rendSurface.clip.right)
       return 0;
 
     dx = s1->sx - s2->sx;
 
     if (dx != 0)
-      clip->sy = s1->sy - (s1->sy - s2->sy) * (s1->sx - psRendSurface->clip.right) / dx;
+      clip->sy = s1->sy - (s1->sy - s2->sy) * (s1->sx - rendSurface.clip.right) / dx;
     else
       clip->sy = s1->sy;
 
-    clip->sx = psRendSurface->clip.right;
+    clip->sx = rendSurface.clip.right;
 
     // clip uv
     t = ((clip->sx - s1->sx) << iV_DIVSHIFT) / dx;
@@ -466,9 +466,9 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
   else
     *clip = *s1;
 
-  if (s2->sx < psRendSurface->clip.left)
+  if (s2->sx < rendSurface.clip.left)
   {
-    if (s1->sx < psRendSurface->clip.left)
+    if (s1->sx < rendSurface.clip.left)
       return 0;
 
     clip++;
@@ -476,11 +476,11 @@ static int pie_ClipXT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
     dx = s1->sx - s2->sx;
 
     if (dx != 0)
-      clip->sy = s2->sy + (s1->sy - s2->sy) * (psRendSurface->clip.left - s2->sx) / dx;
+      clip->sy = s2->sy + (s1->sy - s2->sy) * (rendSurface.clip.left - s2->sx) / dx;
     else
       clip->sy = s2->sy;
 
-    clip->sx = psRendSurface->clip.left;
+    clip->sx = rendSurface.clip.left;
 
     // clip uv
     t = ((clip->sx - s1->sx) << iV_DIVSHIFT) / dx;
@@ -517,19 +517,19 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
   if (s2->y >= s1->y)
   {
-    if (s1->y < psRendSurface->clip.top)
+    if (s1->y < rendSurface.clip.top)
     {
-      if (s2->y <= psRendSurface->clip.top)
+      if (s2->y <= rendSurface.clip.top)
         return 0;
 
       dy = s2->y - s1->y;
 
       if (dy != 0)
-        clip->x = s1->x + (s2->x - s1->x) * (psRendSurface->clip.top - s1->y) / dy;
+        clip->x = s1->x + (s2->x - s1->x) * (rendSurface.clip.top - s1->y) / dy;
       else
         clip->x = s1->x;
 
-      clip->y = psRendSurface->clip.top;
+      clip->y = rendSurface.clip.top;
 
       // clip uv
       t = ((clip->y - s1->y) << iV_DIVSHIFT) / dy;
@@ -541,9 +541,9 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     else
       *clip = *s1;
 
-    if (s2->y > psRendSurface->clip.bottom)
+    if (s2->y > rendSurface.clip.bottom)
     {
-      if (s1->y > psRendSurface->clip.bottom)
+      if (s1->y > rendSurface.clip.bottom)
         return 0;
 
       clip++;
@@ -551,11 +551,11 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
       dy = s2->y - s1->y;
 
       if (dy != 0)
-        clip->x = s2->x - (s2->x - s1->x) * (s2->y - psRendSurface->clip.bottom) / dy;
+        clip->x = s2->x - (s2->x - s1->x) * (s2->y - rendSurface.clip.bottom) / dy;
       else
         clip->x = s2->x;
 
-      clip->y = psRendSurface->clip.bottom;
+      clip->y = rendSurface.clip.bottom;
 
       // clip uv
       t = ((clip->y - s1->y) << iV_DIVSHIFT) / dy;
@@ -569,19 +569,19 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
     return n;
   }
-  if (s1->y > psRendSurface->clip.bottom)
+  if (s1->y > rendSurface.clip.bottom)
   {
-    if (s2->y >= psRendSurface->clip.bottom)
+    if (s2->y >= rendSurface.clip.bottom)
       return 0;
 
     dy = s1->y - s2->y;
 
     if (dy != 0)
-      clip->x = s1->x - (s1->x - s2->x) * (s1->y - psRendSurface->clip.bottom) / dy;
+      clip->x = s1->x - (s1->x - s2->x) * (s1->y - rendSurface.clip.bottom) / dy;
     else
       clip->x = s1->x;
 
-    clip->y = psRendSurface->clip.bottom;
+    clip->y = rendSurface.clip.bottom;
 
     // clip uv
     t = ((clip->y - s1->y) << iV_DIVSHIFT) / dy;
@@ -593,9 +593,9 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
   else
     *clip = *s1;
 
-  if (s2->y < psRendSurface->clip.top)
+  if (s2->y < rendSurface.clip.top)
   {
-    if (s1->y < psRendSurface->clip.top)
+    if (s1->y < rendSurface.clip.top)
       return 0;
 
     clip++;
@@ -603,11 +603,11 @@ static int _ytclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     dy = s1->y - s2->y;
 
     if (dy != 0)
-      clip->x = s2->x + (s1->x - s2->x) * (psRendSurface->clip.top - s2->y) / dy;
+      clip->x = s2->x + (s1->x - s2->x) * (rendSurface.clip.top - s2->y) / dy;
     else
       clip->x = s2->x;
 
-    clip->y = psRendSurface->clip.top;
+    clip->y = rendSurface.clip.top;
 
     // clip uv
     t = ((clip->y - s1->y) << iV_DIVSHIFT) / dy;
@@ -635,19 +635,19 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
   if (s2->sy >= s1->sy)
   {
-    if (s1->sy < psRendSurface->clip.top)
+    if (s1->sy < rendSurface.clip.top)
     {
-      if (s2->sy <= psRendSurface->clip.top)
+      if (s2->sy <= rendSurface.clip.top)
         return 0;
 
       dy = s2->sy - s1->sy;
 
       if (dy != 0)
-        clip->sx = s1->sx + (s2->sx - s1->sx) * (psRendSurface->clip.top - s1->sy) / dy;
+        clip->sx = s1->sx + (s2->sx - s1->sx) * (rendSurface.clip.top - s1->sy) / dy;
       else
         clip->sx = s1->sx;
 
-      clip->sy = psRendSurface->clip.top;
+      clip->sy = rendSurface.clip.top;
 
       // clip uv
       t = ((clip->sy - s1->sy) << iV_DIVSHIFT) / dy;
@@ -669,9 +669,9 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
     else
       *clip = *s1;
 
-    if (s2->sy > psRendSurface->clip.bottom)
+    if (s2->sy > rendSurface.clip.bottom)
     {
-      if (s1->sy > psRendSurface->clip.bottom)
+      if (s1->sy > rendSurface.clip.bottom)
         return 0;
 
       clip++;
@@ -679,11 +679,11 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
       dy = s2->sy - s1->sy;
 
       if (dy != 0)
-        clip->sx = s2->sx - (s2->sx - s1->sx) * (s2->sy - psRendSurface->clip.bottom) / dy;
+        clip->sx = s2->sx - (s2->sx - s1->sx) * (s2->sy - rendSurface.clip.bottom) / dy;
       else
         clip->sx = s2->sx;
 
-      clip->sy = psRendSurface->clip.bottom;
+      clip->sy = rendSurface.clip.bottom;
 
       // clip uv
       t = ((clip->sy - s1->sy) << iV_DIVSHIFT) / dy;
@@ -707,19 +707,19 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
 
     return n;
   }
-  if (s1->sy > psRendSurface->clip.bottom)
+  if (s1->sy > rendSurface.clip.bottom)
   {
-    if (s2->sy >= psRendSurface->clip.bottom)
+    if (s2->sy >= rendSurface.clip.bottom)
       return 0;
 
     dy = s1->sy - s2->sy;
 
     if (dy != 0)
-      clip->sx = s1->sx - (s1->sx - s2->sx) * (s1->sy - psRendSurface->clip.bottom) / dy;
+      clip->sx = s1->sx - (s1->sx - s2->sx) * (s1->sy - rendSurface.clip.bottom) / dy;
     else
       clip->sx = s1->sx;
 
-    clip->sy = psRendSurface->clip.bottom;
+    clip->sy = rendSurface.clip.bottom;
 
     // clip uv
     t = ((clip->sy - s1->sy) << iV_DIVSHIFT) / dy;
@@ -741,9 +741,9 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
   else
     *clip = *s1;
 
-  if (s2->sy < psRendSurface->clip.top)
+  if (s2->sy < rendSurface.clip.top)
   {
-    if (s1->sy < psRendSurface->clip.top)
+    if (s1->sy < rendSurface.clip.top)
       return 0;
 
     clip++;
@@ -751,11 +751,11 @@ static int pie_ClipYT(PIEVERTEX* s1, PIEVERTEX* s2, PIEVERTEX* clip)
     dy = s1->sy - s2->sy;
 
     if (dy != 0)
-      clip->sx = s2->sx + (s1->sx - s2->sx) * (psRendSurface->clip.top - s2->sy) / dy;
+      clip->sx = s2->sx + (s1->sx - s2->sx) * (rendSurface.clip.top - s2->sy) / dy;
     else
       clip->sx = s2->sx;
 
-    clip->sy = psRendSurface->clip.top;
+    clip->sy = rendSurface.clip.top;
 
     // clip uv
     t = ((clip->sy - s1->sy) << iV_DIVSHIFT) / dy;
@@ -790,26 +790,26 @@ static int _xclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
   if (s2->x >= s1->x)
   {
-    if (s1->x < psRendSurface->clip.left)
+    if (s1->x < rendSurface.clip.left)
     {
-      if (s2->x <= psRendSurface->clip.left)
+      if (s2->x <= rendSurface.clip.left)
         return 0;
 
       dx = s2->x - s1->x;
 
       if (dx != 0)
-        clip->y = s1->y + (s2->y - s1->y) * (psRendSurface->clip.left - s1->x) / dx;
+        clip->y = s1->y + (s2->y - s1->y) * (rendSurface.clip.left - s1->x) / dx;
       else
         clip->y = s1->y;
 
-      clip->x = psRendSurface->clip.left;
+      clip->x = rendSurface.clip.left;
     }
     else
       *clip = *s1;
 
-    if (s2->x > psRendSurface->clip.right)
+    if (s2->x > rendSurface.clip.right)
     {
-      if (s1->x > psRendSurface->clip.right)
+      if (s1->x > rendSurface.clip.right)
         return 0;
 
       clip++;
@@ -817,37 +817,37 @@ static int _xclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
       dx = s2->x - s1->x;
 
       if (dx != 0)
-        clip->y = s2->y - (s2->y - s1->y) * (s2->x - psRendSurface->clip.right) / dx;
+        clip->y = s2->y - (s2->y - s1->y) * (s2->x - rendSurface.clip.right) / dx;
       else
         clip->y = s2->y;
 
-      clip->x = psRendSurface->clip.right;
+      clip->x = rendSurface.clip.right;
 
       n = 2;
     }
 
     return n;
   }
-  if (s1->x > psRendSurface->clip.right)
+  if (s1->x > rendSurface.clip.right)
   {
-    if (s2->x >= psRendSurface->clip.right)
+    if (s2->x >= rendSurface.clip.right)
       return 0;
 
     dx = s1->x - s2->x;
 
     if (dx != 0)
-      clip->y = s1->y - (s1->y - s2->y) * (s1->x - psRendSurface->clip.right) / dx;
+      clip->y = s1->y - (s1->y - s2->y) * (s1->x - rendSurface.clip.right) / dx;
     else
       clip->y = s1->y;
 
-    clip->x = psRendSurface->clip.right;
+    clip->x = rendSurface.clip.right;
   }
   else
     *clip = *s1;
 
-  if (s2->x < psRendSurface->clip.left)
+  if (s2->x < rendSurface.clip.left)
   {
-    if (s1->x < psRendSurface->clip.left)
+    if (s1->x < rendSurface.clip.left)
       return 0;
 
     clip++;
@@ -855,11 +855,11 @@ static int _xclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     dx = s1->x - s2->x;
 
     if (dx != 0)
-      clip->y = s2->y + (s1->y - s2->y) * (psRendSurface->clip.left - s2->x) / dx;
+      clip->y = s2->y + (s1->y - s2->y) * (rendSurface.clip.left - s2->x) / dx;
     else
       clip->y = s2->y;
 
-    clip->x = psRendSurface->clip.left;
+    clip->x = rendSurface.clip.left;
 
     n = 2;
   }
@@ -879,26 +879,26 @@ static int _yclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
 
   if (s2->y >= s1->y)
   {
-    if (s1->y < psRendSurface->clip.top)
+    if (s1->y < rendSurface.clip.top)
     {
-      if (s2->y <= psRendSurface->clip.top)
+      if (s2->y <= rendSurface.clip.top)
         return 0;
 
       dy = s2->y - s1->y;
 
       if (dy != 0)
-        clip->x = s1->x + (s2->x - s1->x) * (psRendSurface->clip.top - s1->y) / dy;
+        clip->x = s1->x + (s2->x - s1->x) * (rendSurface.clip.top - s1->y) / dy;
       else
         clip->x = s1->x;
 
-      clip->y = psRendSurface->clip.top;
+      clip->y = rendSurface.clip.top;
     }
     else
       *clip = *s1;
 
-    if (s2->y > psRendSurface->clip.bottom)
+    if (s2->y > rendSurface.clip.bottom)
     {
-      if (s1->y > psRendSurface->clip.bottom)
+      if (s1->y > rendSurface.clip.bottom)
         return 0;
 
       clip++;
@@ -906,37 +906,37 @@ static int _yclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
       dy = s2->y - s1->y;
 
       if (dy != 0)
-        clip->x = s2->x - (s2->x - s1->x) * (s2->y - psRendSurface->clip.bottom) / dy;
+        clip->x = s2->x - (s2->x - s1->x) * (s2->y - rendSurface.clip.bottom) / dy;
       else
         clip->x = s2->x;
 
-      clip->y = psRendSurface->clip.bottom;
+      clip->y = rendSurface.clip.bottom;
 
       n = 2;
     }
 
     return n;
   }
-  if (s1->y > psRendSurface->clip.bottom)
+  if (s1->y > rendSurface.clip.bottom)
   {
-    if (s2->y >= psRendSurface->clip.bottom)
+    if (s2->y >= rendSurface.clip.bottom)
       return 0;
 
     dy = s1->y - s2->y;
 
     if (dy != 0)
-      clip->x = s1->x - (s1->x - s2->x) * (s1->y - psRendSurface->clip.bottom) / dy;
+      clip->x = s1->x - (s1->x - s2->x) * (s1->y - rendSurface.clip.bottom) / dy;
     else
       clip->x = s1->x;
 
-    clip->y = psRendSurface->clip.bottom;
+    clip->y = rendSurface.clip.bottom;
   }
   else
     *clip = *s1;
 
-  if (s2->y < psRendSurface->clip.top)
+  if (s2->y < rendSurface.clip.top)
   {
-    if (s1->y < psRendSurface->clip.top)
+    if (s1->y < rendSurface.clip.top)
       return 0;
 
     clip++;
@@ -944,11 +944,11 @@ static int _yclip_edge2d(iVertex* s1, iVertex* s2, iVertex* clip)
     dy = s1->y - s2->y;
 
     if (dy != 0)
-      clip->x = s2->x + (s1->x - s2->x) * (psRendSurface->clip.top - s2->y) / dy;
+      clip->x = s2->x + (s1->x - s2->x) * (rendSurface.clip.top - s2->y) / dy;
     else
       clip->x = s2->x;
 
-    clip->y = psRendSurface->clip.top;
+    clip->y = rendSurface.clip.top;
 
     n = 2;
   }
@@ -968,66 +968,66 @@ int pie_ClipFlat2dLine(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
     return (0);
 
   //check x0
-  if (x0 < psRendSurface->clip.left)
+  if (x0 < rendSurface.clip.left)
   {
-    if (x1 < psRendSurface->clip.left)
+    if (x1 < rendSurface.clip.left)
       return (0);
     //relign left edge
 
-    y0 = y0 + ((y1 - y0) * (psRendSurface->clip.left - x0)) / (x1 - x0);
-    x0 = psRendSurface->clip.left;
+    y0 = y0 + ((y1 - y0) * (rendSurface.clip.left - x0)) / (x1 - x0);
+    x0 = rendSurface.clip.left;
   }
-  else if (x0 > psRendSurface->clip.right)
+  else if (x0 > rendSurface.clip.right)
   {
-    if (x1 > psRendSurface->clip.right)
+    if (x1 > rendSurface.clip.right)
       return (0);
     //relign right edge
-    y0 = y0 - ((y1 - y0) * (psRendSurface->clip.right - x0)) / (x1 - x0);
-    x0 = psRendSurface->clip.right;
+    y0 = y0 - ((y1 - y0) * (rendSurface.clip.right - x0)) / (x1 - x0);
+    x0 = rendSurface.clip.right;
   }
   //check y0
-  if (y0 < psRendSurface->clip.top)
+  if (y0 < rendSurface.clip.top)
   {
-    if (y1 < psRendSurface->clip.top)
+    if (y1 < rendSurface.clip.top)
       return (0);
     //relign top
 
-    x0 = x0 + ((x1 - x0) * (psRendSurface->clip.top - y0)) / (y1 - y0);
-    y0 = psRendSurface->clip.top;
+    x0 = x0 + ((x1 - x0) * (rendSurface.clip.top - y0)) / (y1 - y0);
+    y0 = rendSurface.clip.top;
   }
-  else if (y0 > psRendSurface->clip.bottom)
+  else if (y0 > rendSurface.clip.bottom)
   {
-    if (y1 > psRendSurface->clip.bottom)
+    if (y1 > rendSurface.clip.bottom)
       return (0);
     //relign bottom
-    x0 = x0 - ((x1 - x0) * (psRendSurface->clip.bottom - y0)) / (y1 - y0);
-    y0 = psRendSurface->clip.bottom;
+    x0 = x0 - ((x1 - x0) * (rendSurface.clip.bottom - y0)) / (y1 - y0);
+    y0 = rendSurface.clip.bottom;
   }
   //check x1 (v1 is on screen)
-  if (x1 < psRendSurface->clip.left)
+  if (x1 < rendSurface.clip.left)
   {
     //relign left edge
-    y1 = y1 + ((y0 - y1) * (psRendSurface->clip.left - x1)) / (x0 - x1);
-    x1 = psRendSurface->clip.left;
+    y1 = y1 + ((y0 - y1) * (rendSurface.clip.left - x1)) / (x0 - x1);
+    x1 = rendSurface.clip.left;
   }
-  else if (x1 > psRendSurface->clip.right)
+  else if (x1 > rendSurface.clip.right)
   {
     //relign right edge
-    y1 = y1 - ((y0 - y1) * (psRendSurface->clip.right - x1)) / (x0 - x1);
-    x1 = psRendSurface->clip.right;
+    y1 = y1 - ((y0 - y1) * (rendSurface.clip.right - x1)) / (x0 - x1);
+    x1 = rendSurface.clip.right;
   }
   //check y1
-  if (y1 < psRendSurface->clip.top)
+  if (y1 < rendSurface.clip.top)
   {
     //relign top
-    x1 = x1 + ((x0 - x1) * (psRendSurface->clip.top - y1)) / (y0 - y1);
-    y1 = psRendSurface->clip.top;
+    x1 = x1 + ((x0 - x1) * (rendSurface.clip.top - y1)) / (y0 - y1);
+    y1 = rendSurface.clip.top;
   }
-  else if (y1 > psRendSurface->clip.bottom)
+  else if (y1 > rendSurface.clip.bottom)
   {
     //relign bottom
-    x1 = x1 - ((x0 - x1) * (psRendSurface->clip.bottom - y1)) / (y0 - y1);
-    y1 = psRendSurface->clip.bottom;
+    x1 = x1 - ((x0 - x1) * (rendSurface.clip.bottom - y1)) / (y0 - y1);
+    y1 = rendSurface.clip.bottom;
   }
   return 2;
 }

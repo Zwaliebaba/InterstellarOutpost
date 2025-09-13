@@ -21,8 +21,6 @@ union iPointer
   uint16* wp;
 };
 
-extern void iV_Error(long n, const char* msge, ...);
-
 #define iV_ASHIFT	  			4
 #define iV_SSHIFT	  			7
 #define iV_RSHIFT	  	 		12
@@ -60,13 +58,8 @@ using iBox = struct
   int x0, y0, x1, y1;
 };
 
-extern iError _iVERROR;
-
-extern void iV_Reset(int bResetPal);
+extern void iV_Reset();
 extern void iV_ShutDown(void);
-extern void iV_Stop(char* string, ...);
-extern void iV_Abort(char* string, ...);
-extern void iV_DisplayLogFile(void);
 
 
 

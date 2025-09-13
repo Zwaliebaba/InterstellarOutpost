@@ -102,14 +102,12 @@ void trackHeight(SDWORD desiredHeight);
 void setViewAngle(SDWORD angle);
 void setViewDistance(UDWORD dist);
 void getDefaultColours(void);
-void renderSky(void);
 void showShadePalette(void);
 /* Function prototypes:- */
 void scaleMatrix(UDWORD percent);
 void screenSlideDown(void);
 void locateMouse(void);
 void preprocessTiles(void);
-//void	postprocessTiles(void);
 BOOL renderWallSection(STRUCTURE* psStructure);
 void buildTileTextures(void);
 void draw3dLine(iVector* src, iVector* dest, UBYTE col);
@@ -354,8 +352,6 @@ void draw3DScene(void)
   /* Lock the surface */
   pie_GlobalRenderBegin();//only begins scene if it wasn't already begun
 
-  pie_LocalRenderBegin();
-
   /* Build the drag quad */
   if (dragBox3D.status == DRAG_RELEASED)
   {
@@ -402,36 +398,17 @@ void draw3DScene(void)
     pie_SetFogStatus(TRUE);
   }
 
-  /* Unlock the surface */
-  pie_LocalRenderEnd();
-
   if (!bRender3DOnly)
   {
-    if (gameStats)
-    {
-#ifdef DISP2D
-      showGameStats();
-#endif
-    }
 
     /* Ensure that any text messages are displayed at bottom of screen */
-    if (pie_Hardware())
-      pie_SetFogStatus(FALSE);
+    pie_SetFogStatus(FALSE);
     displayConsoleMessages();
-    //		if(getWarCamStatus())
-    //		{
-    //			dispWarCamLogo();
-    //		}
   }
   //	scoreDataToScreen();
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_OFF);
   pie_SetFogStatus(FALSE);
   iV_SetTextColour(-1);
-
-  //	if(widgetsOn)
-  //	{
-  //		iV_DrawText("Warzone 2100 - Pumpkin Studios - QA(4) ",190,470);
-  //	}
 
   //----------------------------------------------------------
   //----------------------------------------------------------
@@ -448,26 +425,6 @@ void draw3DScene(void)
     }
   }
 
-  /*
-  if(mousePressed(MOUSE_LMB))
-  {
-    {
-      if(apsDroidLists[0])
-      {
-        iVector	pos;
-        UDWORD	i;
-        pos.x = apsDroidLists[0]->x;
-        pos.z = apsDroidLists[0]->y;
-        pos.y = map_Height(pos.x,pos.z);
-        addEffect(&pos,EFFECT_SAT_LASER,SAT_LASER_STANDARD,FALSE,NULL,0);
-      }
-
-    }
-  }
-  */
-  //----------------------------------------------------------
-  //----------------------------------------------------------
-  //----------------------------------------------------------
   if (getDebugMappingStatus() AND !demoGetStatus() AND !gamePaused())
     iV_DrawText("_DEBUG ",RET_X + 134, 440 + E_H);
   else
@@ -521,29 +478,14 @@ void draw3DScene(void)
 void displayTerrain(void)
 
 {
-  //	SDWORD	x,y;
   tileZ = 8000;
 
-  //	x = ((visibleXTiles/2)*128);
-  //	y = ((visibleYTiles/2)*128);
-
-  //	x += player.p.x;
-  //	y += player.p.z;
   camera.p.z = distance;
   camera.p.y = 0;
   camera.p.x = 0;
 
   /* SetUpClipping window - to below the backdrop */
-  if (pie_Hardware())
-    pie_Set2DClip(xOffset, yOffset, psRendSurface->width - xOffset, psRendSurface->height - yOffset);
-  else
-    pie_Set2DClip(xOffset, yOffset, psRendSurface->width - xOffset - 1, psRendSurface->height - yOffset - 1);
-
-  /* Render the sky here */
-  //	if(!bScreenClose)
-  //	{
-  //		renderSky();
-  //	}
+  pie_Set2DClip(xOffset, yOffset, rendSurface.width - xOffset, rendSurface.height - yOffset);
 
   /* Set 3D world origins */
   pie_SetGeometricOffset((iV_SCREEN_WIDTH >> 1), geoOffset);
@@ -852,7 +794,7 @@ void drawTiles(iView* camera, iView* player)
         zMax = pie_MAX(zMax, tileScreenInfo[i][j + 1].sz);
         tileIJ[i][j].depth = zMax;
         if (static_cast<UDWORD>(i) > mapHeight OR static_cast<UDWORD>(j) > mapWidth)
-          ASSERT_TEXT(FALSE, "Weirdy tile coords");
+          Fatal("Weirdy tile coords");
         bucketAddTypeToList(RENDER_TILE, &tileIJ[i][j]);
         if (pie_Hardware())
           bucketAddTypeToList(RENDER_WATERTILE, &tileIJ[i][j]);
@@ -877,9 +819,7 @@ void drawTiles(iView* camera, iView* player)
   display3DProjectiles();//bucket render implemented
 
   drawEffects();
-#ifdef _WIN32
   atmosDrawParticles();
-#endif
 #ifdef BUCKET
   bucketRenderCurrentList();
 #endif
@@ -906,8 +846,6 @@ void drawTiles(iView* camera, iView* player)
 
 BOOL init3DView(void)
 {
-  //	barMode = BAR_FULL;		now from registry.
-
   // the world centre - used for decaying lighting etc
   gridCentreX = (g_player.p.x + ((visibleXTiles / 2) << TILE_SHIFT));
   gridCentreZ = (g_player.p.z + ((visibleYTiles / 2) << TILE_SHIFT));
@@ -938,10 +876,6 @@ BOOL init3DView(void)
   /* Maximum map size */
   terrainMaxX = 128;
   terrainMaxY = 128;
-  //	terrainSizeX = distance/100;
-  //	terrainSizeY = distance/100;
-  //	terrainMidX = (terrainSizeX>>1);
-  //	terrainMidY = terrainSizeY>>1;
 
   /* Get all the init stuff out of here? */
   initWarCam();
@@ -949,12 +883,7 @@ BOOL init3DView(void)
   /* Init the game messaging system */
   initConsoleMessages();
 
-  /* Initialize the effects system */
-  //	initEffectsSystem();
-
-#ifdef _WIN32
   atmosInitSystem();
-#endif
 
   initDemoCamera();
 
@@ -1914,7 +1843,7 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
     dv.y = ((BASE_OBJECT*)psProxDisp->psMessage->pViewData)->z + 64;
   }
   else
-    ASSERT_TEXT(FALSE, "Buggered proximity message type");
+    Fatal("Buggered proximity message type");
   //	centreX = ( player.p.x + ((visibleXTiles/2)<<TILE_SHIFT) );
   //	centreZ = ( player.p.z + ((visibleYTiles/2)<<TILE_SHIFT) );
   UDWORD brightness = lightDoFogAndIllumination(pie_MAX_BRIGHT_LEVEL, getCentreX() - msgX, getCentreZ() - msgY, &specular);
@@ -1947,7 +1876,7 @@ void renderProximityMsg(PROXIMITY_DISPLAY* psProxDisp)
       case PROX_ARTEFACT:
         proxImd = getImdFromIndex(MI_BLIP_ARTEFACT);
         break;
-      default: ASSERT_TEXT(FALSE, "Buggered proximity message type");
+      default: Fatal("Buggered proximity message type");
         break;
     }
   }
@@ -3144,22 +3073,10 @@ void drawStructureSelections(void)
           {
             if (psStruct->sDisplay.frameNumber == currentGameFrame)
             {
-              //health = PERCENT(psStruct->body, psStruct->baseBodyPoints);
-              //						health = PERCENT(psStruct->body, structureBody(psStruct));
               psStruct->targetted = 0;
               scrX = psStruct->sDisplay.screenX;
               scrY = psStruct->sDisplay.screenY - (psStruct->sDisplay.imd->ymax / 4);
               iV_DrawTransImage(IntImages, getTargettingGfx(), scrX, scrY);
-
-              /*
-                scrR = (gameTime%1000)/50;
-                if(health>REPAIRLEV_HIGH) powerCol = COL_GREEN;
-                else if(health>REPAIRLEV_LOW) powerCol = COL_YELLOW;
-                else powerCol = COL_RED;
-  
-                iV_Line(scrX-scrR,scrY,scrX+scrR,scrY,255);//powerCol);
-                iV_Line(scrX,scrY-scrR,scrX,scrY+scrR,255);//powerCol);
-                */
             }
           }
         }
@@ -3378,7 +3295,7 @@ void drawDroidSelections(void)
       bEnergyBars = FALSE;
       bTinyBars = TRUE;
       break;
-    default: ASSERT_TEXT(FALSE, "Invalid energy bar display value");
+    default: Fatal("Invalid energy bar display value");
       break;
   }
 
@@ -4197,47 +4114,6 @@ void scaleMatrix(UDWORD percent)
   psMatrix->g = (psMatrix->g * scaleFactor) / 4096;
   psMatrix->h = (psMatrix->h * scaleFactor) / 4096;
   psMatrix->i = (psMatrix->i * scaleFactor) / 4096;
-}
-
-/*
-HACK for IAN VISIT, but works....
-*/
-void renderSky(void)
-{
-  SDWORD width;
-  skyShift += 2;
-
-  SDWORD index = (g_player.r.y + skyShift) / 20;
-
-  while (index > 0)
-    index -= 256;
-
-  while (index < 640)
-  {
-    if (index >= 384)
-      width = 640 - index;
-    else
-      width = 256;
-    if (pie_Hardware())
-      iV_UniBitmapDepth(texPage, 0, 0, width, 128, index, 0, width, 192, 200, 65000);
-    index += 256;
-  }
-
-  index = (g_player.r.y + (skyShift / 2)) / 15;
-
-  while (index > 0)
-    index -= 256;
-
-  while (index < 640)
-  {
-    if (index >= 384)
-      width = 640 - index;
-    else
-      width = 256;
-    if (pie_Hardware())
-      iV_UniBitmapDepth(texPage, 0, 128, width, 127, index, 0, width, 192, 200, 64000);
-    index += 256;
-  }
 }
 
 /* Flattens an imd to the landscape and handles 4 different rotations */

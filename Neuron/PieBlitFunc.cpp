@@ -66,14 +66,14 @@ void pie_Box(int x0, int y0, int x1, int y1, uint32 colour)
   pie_SetColour(colour);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+  if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip
     .top)
     return;
 
-  x0 = std::max(x0, psRendSurface->clip.left);
-  x1 = std::min(x1, psRendSurface->clip.right);
-  y0 = std::max(y0, psRendSurface->clip.top);
-  y1 = std::min(y1, psRendSurface->clip.bottom);
+  x0 = std::max(x0, rendSurface.clip.left);
+  x1 = std::min(x1, rendSurface.clip.right);
+  y0 = std::max(y0, rendSurface.clip.top);
+  y1 = std::min(y1, rendSurface.clip.bottom);
 
   iColour* psPalette = pie_GetGamePal();
       /* Get our colour values from the ivis palette */
@@ -94,14 +94,14 @@ void pie_BoxFillIndex(int x0, int y0, int x1, int y1, UBYTE colour)
   pie_SetRendMode(REND_FLAT);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+  if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip
     .top)
     return;
 
-  x0 = std::max(x0, psRendSurface->clip.left);
-  x1 = std::min(x1, psRendSurface->clip.right);
-  y0 = std::max(y0, psRendSurface->clip.top);
-  y1 = std::min(y1, psRendSurface->clip.bottom);
+  x0 = std::max(x0, rendSurface.clip.left);
+  x1 = std::min(x1, rendSurface.clip.right);
+  y0 = std::max(y0, rendSurface.clip.top);
+  y1 = std::min(y1, rendSurface.clip.bottom);
 
       /* Get our colour values from the ivis palette */
       iColour* psPalette = pie_GetGamePal();
@@ -119,14 +119,14 @@ void pie_BoxFill(int x0, int y0, int x1, int y1, uint32 colour)
   pie_SetRendMode(REND_FLAT);
   pie_SetTexturePage(-1);
 
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+  if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip
     .top)
     return;
 
-  x0 = std::max(x0, psRendSurface->clip.left);
-  x1 = std::min(x1, psRendSurface->clip.right);
-  y0 = std::max(y0, psRendSurface->clip.top);
-  y1 = std::min(y1, psRendSurface->clip.bottom);
+  x0 = std::max(x0, rendSurface.clip.left);
+  x1 = std::min(x1, rendSurface.clip.right);
+  y0 = std::max(y0, rendSurface.clip.top);
+  y1 = std::min(y1, rendSurface.clip.bottom);
 
       /* Get our colour values from the ivis palette */
       light.argb = colour;
@@ -143,14 +143,14 @@ void pie_TransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1)
 
 void pie_UniTransBoxFill(SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, UDWORD rgb, UDWORD transparency)
 {
-  if (x0 > psRendSurface->clip.right || x1 < psRendSurface->clip.left || y0 > psRendSurface->clip.bottom || y1 < psRendSurface->clip
+  if (x0 > rendSurface.clip.right || x1 < rendSurface.clip.left || y0 > rendSurface.clip.bottom || y1 < rendSurface.clip
                                                                                                                               .top)
     return;
 
-  x0 = std::max(x0, psRendSurface->clip.left);
-  x1 = std::min(x1, psRendSurface->clip.right);
-  y0 = std::max(y0, psRendSurface->clip.top);
-  y1 = std::min(y1, psRendSurface->clip.bottom);
+  x0 = std::max(x0, rendSurface.clip.left);
+  x1 = std::min(x1, rendSurface.clip.right);
+  y0 = std::max(y0, rendSurface.clip.top);
+  y1 = std::min(y1, rendSurface.clip.bottom);
 
       if (transparency == 0)
         transparency = 127;
@@ -370,7 +370,7 @@ void pie_ImageDefTrans(IMAGEDEF* Image, iBitmap* Bmp, UDWORD Modulus, int x, int
 void pie_UploadDisplayBuffer(const char* DisplayBuffer)
 {
       //only call inside D3D render
-      pie_GlobalRenderEnd(FALSE);
+      pie_GlobalRenderEnd();
       screen_Upload((UWORD*)DisplayBuffer);
       screen_SetBackDrop((UWORD*)DisplayBuffer, pie_GetVideoBufferWidth(), pie_GetVideoBufferHeight());
       pie_GlobalRenderBegin();

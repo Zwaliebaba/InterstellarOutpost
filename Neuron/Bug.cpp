@@ -47,23 +47,3 @@ void iV_Debug(char* string, ...)
 #endif
 #endif
 }
-
-void iV_DisplayLogFile(void)
-
-{
-#ifdef _WIN32
-  FILE* fp;
-  int c;
-
-  fp = fopen(iV_DEBUG_FILE, "r");
-
-  if (fp)
-  {
-    while ((c = getc(fp)) != EOF)
-      DBPRINTF(("%c",c));
-    fclose(fp);
-  }
-#else
-	DBPRINTF(("iv_debug output\n"));
-#endif
-}

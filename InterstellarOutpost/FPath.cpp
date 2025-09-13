@@ -1196,7 +1196,7 @@ exit:
     {
       if (psTile->tileInfoBits & BITS_FPATHBLOCK)
       {
-        ASSERT_TEXT(FALSE, "fpathRoute: blocking flags still in the map")
+        Fatal("fpathRoute: blocking flags still in the map")
         )
         ;
       }

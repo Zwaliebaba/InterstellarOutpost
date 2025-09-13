@@ -1,19 +1,14 @@
 #include "pch.h"
 #include "Display.h"
-#include "audio.h"
-#include "audio_id.h"
 #include "Component.h"
 #include "Console.h"
 #include "Display3D.h"
-#include "drive.h"
 #include "Edit3D.h"
 #include "Effects.h"
-#include "fractions.h"
+#include "GTime.h"
 #include "Gateway.h"
 #include "Geometry.h"
-#include "GTime.h"
 #include "HCI.h"
-#include "inGameOp.h"
 #include "IntImage.h"
 #include "IntOrder.h"
 #include "KeyBind.h"
@@ -22,23 +17,27 @@
 #include "Map.h"
 #include "Mechanics.h"
 #include "Order.h"
-#include "piedef.h"
-#include "pieState.h"
-#include "projectile.h"
 #include "Radar.h"
-#include "resource.h"
 #include "Script.h"
 #include "ScriptCB.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
 #include "Selection.h"
-#include "target.h"
 #include "Text.h"
 #include "Transporter.h"
-#include "vid.h"
 #include "WarCAM.h"
+#include "audio.h"
+#include "audio_id.h"
+#include "drive.h"
+#include "fractions.h"
+#include "inGameOp.h"
 #include "multiplay.h"
+#include "pieState.h"
 #include "pieclip.h"		// ffs am
+#include "piedef.h"
+#include "projectile.h"
+#include "resource.h"
+#include "target.h"
 
 #define	SHAKE_TIME	(1500)
 
@@ -283,7 +282,6 @@ void setShakeStatus(BOOL val) { bShakingPermitted = val; }
 
 void shakeStart(void)
 {
-#ifdef _WIN32
   if (bShakingPermitted)
     if (!bScreenShakeActive)
     {
@@ -291,23 +289,6 @@ void shakeStart(void)
       screenShakeStarted = gameTime;
       screenShakeLength = SHAKE_TIME;//1500;
     }
-#else
-	if(!bScreenShakeActive)
-	{
-		if(bShakingPermitted)
-		{
-			bScreenShakeActive = TRUE;
-			screenShakeStarted = gameTime;
-			screenShakeLength = SHAKE_TIME;//1500;
-		}
-
-#ifdef LIBPAD
-		if(EnableVibration) {
-			SetVibro1(0,150,512);
-		}
-#endif
-	}
-#endif
 }
 
 void shakeStop(void)
@@ -344,47 +325,17 @@ void shakeUpdate(void)
 
 BOOL LoadLevelGraphics(UBYTE LevelNumber)
 {
-#ifdef _WIN32
-  (void)LevelNumber;
-#else
-  //	InstallLevelTextures(LevelNumber);	// Playstation texture for level load & install into VRAM
-#endif
-
   return TRUE;
 }
 
 /* Initialize the display system */
 BOOL dispInitialize(void)
 {
-#ifdef _WIN32
-  /*	Build the transparency table that's
-    used for the rgb filter rectangle plotter in ivis */
-  iV_SetTransFilter(TRANS_BLUE, 0);		// set the table.
-  iV_SetTransFilter(TRANS_BRITE, 1);		// set the other table.
-  iV_SetTransFilter(TINT_BLUE, 2);		// set the other other table.
-  iV_SetTransFilter(TINT_DEEPBLUE, 3);		// set the other other table.
-
-  //	screenSetTextColour(0xff,0xff,0xff);
-#endif
-
   noDrag3D = FALSE;
   RadarZoomLevel = 0;
 
   return TRUE;
 }
-
-#ifdef PSX
-/* Shutdown the display system */
-BOOL dispShutdown(void)
-{
-//ivis heap no longer used
-//	_iv_heap_tidy();
-//all textures loaded as resources, so no tidy required
-//	_iv_tex_tidy();
-//	freeGamePalette();
-	return TRUE;
-}
-#endif
 
 /* Tidy up after a mode change */
 BOOL dispModeChange() { return TRUE; }
