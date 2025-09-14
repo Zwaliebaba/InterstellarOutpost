@@ -38,7 +38,6 @@
     <ClCompile Include="EvntSave.cpp" />
     <ClCompile Include="Fbf.cpp" />
     <ClCompile Include="FileSys.cpp" />
-    <ClCompile Include="Font.cpp" />
     <ClCompile Include="Form.cpp" />
     <ClCompile Include="Frame.cpp" />
     <ClCompile Include="FrameResource.cpp" />
@@ -54,7 +53,6 @@
     <ClCompile Include="Label.cpp" />
     <ClCompile Include="Mem.cpp" />
     <ClCompile Include="Mixer.cpp" />
-    <ClCompile Include="Mono.cpp" />
     <ClCompile Include="NetAudio.cpp" />
     <ClCompile Include="NetCrypt.cpp" />
     <ClCompile Include="NetJoin.cpp" />
@@ -135,7 +133,6 @@
     <ClInclude Include="EvntSave.h" />
     <ClInclude Include="Fbf.h" />
     <ClInclude Include="FileSys.h" />
-    <ClInclude Include="Font.h" />
     <ClInclude Include="Form.h" />
     <ClInclude Include="Fractions.h" />
     <ClInclude Include="Frame.h" />
@@ -161,7 +158,6 @@
     <ClInclude Include="Mem.h" />
     <ClInclude Include="MemInt.h" />
     <ClInclude Include="Mixer.h" />
-    <ClInclude Include="Mono.h" />
     <ClInclude Include="Netlobby.h" />
     <ClInclude Include="Netplay.h" />
     <ClInclude Include="Netprov.h" />

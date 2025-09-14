@@ -22,6 +22,7 @@
 #include "pieMode.h"
 #include "pieState.h"
 #include "RendMode.h"
+#include "Screen.h"
 #include "research.h"
 #include "seqdisp.h"
 #include "warzoneConfig.h"
@@ -65,10 +66,6 @@ int WINAPI WinMain(HINSTANCE hInstance,
   war_SetRendMode(REND_MODE_HAL);
 
 init://jump here from the end if re_initialising
-
-  // initialise memory stuff, moved out of frameinit by ajl. 
-  if (!memInitialize())
-    return FALSE;
 
   if (!blkInitialize())
     return FALSE;
@@ -212,9 +209,6 @@ init://jump here from the end if re_initialising
       // load up a save game
         if (!loadGameInit(saveGameName,FALSE))
           goto exit;
-      /*if (!levLoadData(pLevelName, saveGameName)) {
-					return -1;
-				}*/
         screen_StopBackDrop();
         break;
       case GS_NORMAL:

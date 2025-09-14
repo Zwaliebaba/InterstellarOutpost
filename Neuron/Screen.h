@@ -73,11 +73,6 @@ extern UBYTE screenGetPalEntry(UBYTE red, UBYTE green, UBYTE blue);
 /* Set the colour for text */
 extern void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue);
 
-/* Output text to the display screen at location x,y.
- * The remaining arguments are as printf.
- */
-extern void screenTextOut(UDWORD x, UDWORD y, const STRING* pFormat, ...);
-
 /* Blit the source rectangle of the surface
  * to the back buffer at the given location.
  * The blit is clipped to the screen size.

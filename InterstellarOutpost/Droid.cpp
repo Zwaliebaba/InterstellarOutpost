@@ -179,12 +179,11 @@ BOOL droidDamage(DROID* psDroid, UDWORD damage, UDWORD weaponClass, UDWORD weapo
   //	if (damage > psDroid->armour[WC_KINETIC])
   if (penetrated)
   {
-    SDWORD level;
     /* Damage has penetrated - reduce armour and body points */
     //penDamage = damage - psDroid->armour;
     penDamage = damage - armour;
 
-    level = getDroidLevel(psDroid);
+    SDWORD level = getDroidLevel(psDroid);
     cmdLevel = cmdGetCommanderLevel(psDroid);
     if (level > cmdLevel)
       //penDamage = (penDamage * (100 - 5 * level)) / 100;
@@ -793,12 +792,8 @@ void droidResetNaybors(void) { CurrentNaybors = nullptr; }
 /* Find all the objects close to the droid */
 void droidGetNaybors(DROID* psDroid)
 {
-  //	DROID		*psCurrD;
-  //	STRUCTURE	*psCurrS;
-  //	FEATURE		*psCurrF;
   SDWORD xdiff, ydiff;
-  //	UDWORD		player;
-  UDWORD dx, dy, distSqr;
+  UDWORD distSqr;
 
   // Ensure only called max of once per droid per game cycle.
   if (CurrentNaybors == psDroid && nayborTime == gameTime)
@@ -806,43 +801,13 @@ void droidGetNaybors(DROID* psDroid)
   CurrentNaybors = psDroid;
   nayborTime = gameTime;
 
-#ifdef PSX
-  PROFILE_START(1);
-#endif
-
   // reset the naybor array
   numNaybors = 0;
-#ifdef _DEBUG
   memset(asDroidNaybors, 0xcd, sizeof(asDroidNaybors));
-#endif
 
   // search for naybor objects
-  dx = psDroid->x;
-  dy = psDroid->y;
-  /*	for(player = 0; player < MAX_PLAYERS; player++)
-    {
-      for (psCurrD = apsDroidLists[player]; psCurrD; psCurrD = psCurrD->psNext)
-      {
-        if (psCurrD != psDroid)
-        {
-          IN_NAYBOR_RANGE(psCurrD);
-
-          addNaybor((BASE_OBJECT *)psCurrD, distSqr);
-        }
-      }
-      for (psCurrS = apsStructLists[player]; psCurrS; psCurrS = psCurrS->psNext)
-      {
-        IN_NAYBOR_RANGE(psCurrS);
-
-        addNaybor((BASE_OBJECT *)psCurrS, distSqr);
-      }
-    }
-    for (psCurrF = apsFeatureLists[0]; psCurrF; psCurrF = psCurrF->psNext)
-    {
-      IN_NAYBOR_RANGE(psCurrF);
-
-      addNaybor((BASE_OBJECT *)psCurrF, distSqr);
-    }*/
+  UDWORD dx = psDroid->x;
+  UDWORD dy = psDroid->y;
 
   gridStartIterate(static_cast<SDWORD>(dx), static_cast<SDWORD>(dy));
   for (BASE_OBJECT* psObj = gridIterate(); psObj != nullptr; psObj = gridIterate())
@@ -852,74 +817,20 @@ void droidGetNaybors(DROID* psDroid)
 
       addNaybor(psObj, distSqr);
     }
-
-#ifdef PSX
-  PROFILE_END(1);
-#endif
 }
-
-/* Display the neigbours of a droid */
-void displayNaybors(void)
-{
-  const STRING* pType = nullptr;
-
-  UDWORD y = 100;
-  for (UDWORD count = 0; count < numNaybors; count++)
-  {
-    switch (asDroidNaybors[count].psObj->type)
-    {
-      case OBJ_DROID:
-        pType = "UNIT  ";
-        break;
-      case OBJ_STRUCTURE:
-        pType = "STRUCT ";
-        break;
-      case OBJ_FEATURE:
-        pType = "FEATURE";
-        break;
-    }
-#ifdef _WIN32
-    screenTextOut(450, y, "%s %d", pType, asDroidNaybors[count].psObj->id);
-#endif
-    y += 15;
-  }
-}
-
-//static DROID *psTmpDroid;
 
 /* The main update routine for all droids */
 void droidUpdate(DROID* psDroid)
 {
   iVector dv;
-  UDWORD percentDamage, emissionInterval;
-  BASE_OBJECT* psBeingTargetted = nullptr;
-  SDWORD damageToDo;
+  BASE_OBJECT* psBeingTargetted;
 
-#ifdef PSX
-  static DROID* psTmpDroid;
-  psTmpDroid = psDroid;
-#endif
-  
-  //	ASSERT_TEXT(psDroid->x != 0 && psDroid->y != 0,
-  //		"unitUpdate: Unit at (0,0)"));
-
-  // Slap the stack in the DCache.
-
-  // Find all the objects close to the droid
-  //	droidGetNaybors(psTmpDroid);	// Now done when needed.
-
-#ifdef _WIN32
-  /* Clear down every droid as attacker could get killed */
-  //	psDroid->bTargetted = FALSE;
-#endif
   // update the cluster of the droid
   if (psDroid->id % 20 == frameGetFrameNumber() % 20)
     clustUpdateObject((BASE_OBJECT*)psDroid);
 
   //may need power 
   if (droidUsesPower(psDroid))
-    //	    if ((asPower[psDroid->player]->currentPower > POWER_PER_CYCLE) OR 
-    //		    (!powerCalculated))
     if (checkPower(psDroid->player, POWER_PER_CYCLE, FALSE))
       //check if this droid is due some power
       if (getLastPowered((BASE_OBJECT*)psDroid))
@@ -928,16 +839,7 @@ void droidUpdate(DROID* psDroid)
           updateLastPowered((BASE_OBJECT*)psDroid, psDroid->player);
 
   // ai update droid
-  //#ifdef _WIN32
   aiUpdateDroid(psDroid);
-  //#else
-  //	PROFILE_START(4);
-  //	psTmpDroid = psDroid;
-  //	SetSpDCache();
-  //	aiUpdateDroid(psTmpDroid);
-  //	SetSpNormal();
-  //	PROFILE_END(4);
-  //#endif
 
   // update the droids order
   orderUpdateDroid(psDroid);
@@ -945,31 +847,19 @@ void droidUpdate(DROID* psDroid)
   // update the action of the droid
   actionUpdateDroid(psDroid);
 
-  //#ifdef _WIN32
   // update the move system
   moveUpdateDroid(psDroid);
-  //#else
-  //	PROFILE_START(5);
-  //	psTmpDroid = psDroid;
-  //	SetSpDCache();
-  //	moveUpdateDroid(psTmpDroid);
-  //	SetSpNormal();
-  //	PROFILE_END(5);
-  //#endif
 
   /* Only add smoke if they're visible */
   if ((psDroid->visible[selectedPlayer]) AND psDroid->droidType != DROID_PERSON)
   {
-    //percentDamage= PERCENT(psDroid->body,(asBodyStats + psDroid->asBits[COMP_BODY].nStat)->bodyPoints );
-    percentDamage = (100 - PERCENT(psDroid->body, psDroid->originalBody));
+    UDWORD percentDamage = (100 - PERCENT(psDroid->body, psDroid->originalBody));
     // Is there any damage? 
     if (percentDamage >= 25)
     {
       if (percentDamage >= 100)
         percentDamage = 99;
-      //psDroid->emissionInterval = CALC_DROID_SMOKE_INTERVAL(percentDamage);
-      emissionInterval = CALC_DROID_SMOKE_INTERVAL(percentDamage);
-      //if(gameTime > (psDroid->lastEmission+psDroid->emissionInterval))
+      UDWORD emissionInterval = CALC_DROID_SMOKE_INTERVAL(percentDamage);
       if (gameTime > (psDroid->lastEmission + emissionInterval))
       {
         dv.x = psDroid->x + DROID_DAMAGE_SPREAD;
@@ -1038,7 +928,7 @@ void droidUpdate(DROID* psDroid)
       else
       {
         // do burn damage
-        damageToDo = BURN_DAMAGE * (static_cast<SDWORD>(gameTime) - static_cast<SDWORD>(psDroid->burnStart)) / GAME_TICKS_PER_SEC;
+        SDWORD damageToDo = BURN_DAMAGE * (static_cast<SDWORD>(gameTime) - static_cast<SDWORD>(psDroid->burnStart)) / GAME_TICKS_PER_SEC;
         damageToDo -= static_cast<SDWORD>(psDroid->burnDamage);
         if (damageToDo > 0)
         {
@@ -2103,81 +1993,51 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
 /* load the Droid stats for the components from the Access database */
 BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
 {
-  SBYTE* pStartDroidData;
   int cnt;
-  UDWORD NumDroids = 0, player;
-  STRING componentName[MAX_NAME_SIZE], droidName[MAX_NAME_SIZE];
-  BOOL found = FALSE; //,EndOfFile;
-  DROID_TEMPLATE* pDroidDesign;
+  UDWORD player;
+  STRING componentName[MAX_NAME_SIZE];
   COMP_BASE_STATS* pStats;
   UDWORD size, inc, templateID;
   BOOL bDefaultTemplateFound = FALSE;
-#ifdef STORE_RESOURCE_ID
-  STRING* pDroidName = droidName;
-#endif
-#ifdef RESOURCE_NAMES
-  UDWORD				id;
-#endif
-#ifdef HASH_NAMES
-  UDWORD				HashedName;
-#else
   UDWORD id;
-#endif
 
   /* init default template */
-  memset(&sDefaultDesignTemplate, 0, sizeof(DROID_TEMPLATE));
+  sDefaultDesignTemplate = {};
 
-  pStartDroidData = pDroidData;
-
-  NumDroids = numCR((UBYTE*)pDroidData, bufferSize);
+  UDWORD NumDroids = numCR((UBYTE*)pDroidData, bufferSize);
 
   for (UDWORD i = 0; i < NumDroids; i++)
   {
-    pDroidDesign = NEW DROID_TEMPLATE();
+    DROID_TEMPLATE* pDroidDesign = NEW DROID_TEMPLATE();
     *pDroidDesign = {};
 
-#ifndef HASH_NAMES
-    //pDroidDesign->pName = pDroidDesign->aName;
-    //only fill in aName now
     pDroidDesign->pName = nullptr;
-#endif
 
     //read the data into the storage - the data is delimeted using comma's
     componentName[0] = '\0';
     sscanf(pDroidData, "%[^','],%d,%n", &componentName, &templateID, &cnt);
     pDroidData += cnt;
 
-    // Hideous mishmash of ifdef's ... sorry about that
-#ifdef HASH_NAMES
-    HashedName = HashString(componentName);
-    pDroidDesign->NameHash = HashedName;
-    strcpy(droidName, strresGetString(NULL, HashedName));
-#else
-
     /*ALWAYS get the name associated with the resource for PC regardless
     of STORE_RESOURCE_ID or RESOURCE_NAMES! - 25/06/98 AB*/
     if (!strresGetIDNum(psStringRes, componentName, &id))
     {
-      DBERROR(("Unable to find string resource for %s", componentName));
-      return FALSE;
+      DBERROR(("Unable to find string resource for {}", componentName));
     }
 
     //get the string from the id and copy into the Name space
     strcpy(pDroidDesign->aName, strresGetString(psStringRes, id));
     pDroidDesign->aName[DROID_MAXNAME - 1] = 0;
-#endif
 
     //store the unique template id - NOT ON PSX
-#ifndef PSX
     pDroidDesign->multiPlayerID = templateID;
-#endif
 
     //read in Body Name
     componentName[0] = '\0';
     sscanf(pDroidData, "%[^','],%n", &componentName, &cnt);
     pDroidData += cnt;
 
-    found = FALSE;
+    BOOL found = FALSE;
     //get the Body stats pointer
     if (!strcmp(componentName, "0"))
       pDroidDesign->asParts[COMP_BODY] = NULL_COMP;
@@ -2188,17 +2048,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!getResourceName(componentName))
         return FALSE;
 
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numBodyStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_BODY] = inc;
           found = TRUE;
@@ -2209,7 +2062,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!found)
       {
         DBERROR(("Body component not found for droid %s", getTemplateName(pDroidDesign)));
-        return FALSE;
       }
     }
 
@@ -2228,17 +2080,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       size = sizeof(BRAIN_STATS);
       if (!getResourceName(componentName))
         return FALSE;
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numBrainStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_BRAIN] = inc;
           found = TRUE;
@@ -2263,21 +2108,14 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       pDroidDesign->asParts[COMP_CONSTRUCT] = NULL_COMP;
     else
     {
-      pStats = (COMP_BASE_STATS*)asConstructStats;
+      pStats = asConstructStats;
       size = sizeof(CONSTRUCT_STATS);
       if (!getResourceName(componentName))
         return FALSE;
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numConstructStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_CONSTRUCT] = inc;
           found = TRUE;
@@ -2287,8 +2125,7 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Construct component not found for droid %s", getTemplateName(pDroidDesign)));
-        return FALSE;
+        Fatal ("Construct component not found for droid {}", getTemplateName(pDroidDesign));
       }
     }
 
@@ -2307,17 +2144,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       size = sizeof(ECM_STATS);
       if (!getResourceName(componentName))
         return FALSE;
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numECMStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_ECM] = inc;
           found = TRUE;
@@ -2328,17 +2158,12 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!found)
       {
         DBERROR(("ECM component not found for droid %s", getTemplateName(pDroidDesign)));
-        return FALSE;
       }
     }
 
     //read in player id - Access decides the order -crap hey?
     sscanf(pDroidData, "%d,%n", &player, &cnt);
     pDroidData += cnt;
-
-#ifdef PSX
-    player = RemapPlayerNumber(player);	// remap player id for PSX version
-#endif
 
     //read in Propulsion Name
     found = FALSE;
@@ -2355,17 +2180,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       size = sizeof(PROPULSION_STATS);
       if (!getResourceName(componentName))
         return FALSE;
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numPropulsionStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_PROPULSION] = inc;
           found = TRUE;
@@ -2375,8 +2193,7 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-        DBERROR(("Propulsion component not found for droid %s", getTemplateName(pDroidDesign)));
-        return FALSE;
+        DBERROR(("Propulsion component not found for droid {}", getTemplateName(pDroidDesign)));
       }
     }
 
@@ -2395,17 +2212,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       size = sizeof(REPAIR_STATS);
       if (!getResourceName(componentName))
         return FALSE;
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
       for (inc = 0; inc < numRepairStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_REPAIRUNIT] = inc;
           found = TRUE;
@@ -2416,7 +2226,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!found)
       {
         DBERROR(("Repair component not found for droid %s", getTemplateName(pDroidDesign)));
-        return FALSE;
       }
     }
 
@@ -2441,7 +2250,6 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       pDroidDesign->droidType = DROID_DEFAULT;
       bDefaultTemplateFound = TRUE;
     }
-    //pDroidData += (strlen(componentName)+1);
 
     //read in Sensor Name
     found = FALSE;
@@ -2459,18 +2267,10 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       if (!getResourceName(componentName))
         return FALSE;
 
-#ifdef HASH_NAMES
-      HashedName = HashString(componentName);
-#endif
-
       for (inc = 0; inc < numSensorStats; inc++)
       {
         //compare the names
-#ifdef HASH_NAMES
-        if (pStats->NameHash == HashedName)
-#else
         if (!strcmp(componentName, pStats->pName))
-#endif
         {
           pDroidDesign->asParts[COMP_SENSOR] = inc;
           found = TRUE;
@@ -2480,27 +2280,16 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
       }
       if (!found)
       {
-#ifdef HASH_NAMES
-        DBERROR(("Sensor not found for droid Template: %s", strresGetString(NULL, pDroidDesign->NameHash)));
-#else
         DBERROR(("Sensor not found for droid Template: %s", pDroidDesign->aName));
-#endif
-        return FALSE;
       }
     }
 
     //read in totals
-    /*sscanf(pDroidData,"%d,%d",
-      &pDroidDesign->numProgs, &pDroidDesign->numWeaps);*/
     sscanf(pDroidData, "%d", &pDroidDesign->numWeaps);
     //check that not allocating more weapons than allowed
     if (((asBodyStats + pDroidDesign->asParts[COMP_BODY])->weaponSlots < pDroidDesign->numWeaps) || pDroidDesign->numWeaps > DROID_MAXWEAPS)
     {
-#ifdef HASH_NAMES
-      DBERROR(("Too many weapons have been allocated for droid Template: %s (%x)", strresGetString(NULL, pDroidDesign->NameHash), pDroidDesign->NameHash));
-#else
       DBERROR(("Too many weapons have been allocated for droid Template: %s", pDroidDesign->aName));
-#endif
     }
 
     pDroidDesign->ref = REF_TEMPLATE_START + i;
@@ -2518,9 +2307,7 @@ BOOL loadDroidTemplates(SBYTE* pDroidData, UDWORD bufferSize)
 
     //increment the pointer to the start of the next record
     pDroidData = strchr(pDroidData, '\n') + 1;
-    pDroidDesign++;
   }
-  //	FREE(pStartDroidData);
 
   if (bDefaultTemplateFound == FALSE)
   {

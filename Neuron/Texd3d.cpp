@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Screen.h"
 #include "texd3d.h"
 #include "d3drender.h"
 

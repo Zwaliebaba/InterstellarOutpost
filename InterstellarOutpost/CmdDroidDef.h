@@ -1,20 +1,10 @@
-/*
- * CmdDroidDef.h
- *
- * Typedef's for command droids
- *
- */
-#ifndef _cmddroiddef_h
-#define _cmddroiddef_h
+#pragma once
 
 // the maximum number of command droids per side
 #define MAX_CMDDROIDS	5
 
-using COMMAND_DROID = struct _command_droid
+struct COMMAND_DROID : COMP_BASE_STATS
 {
-  COMPONENT_STATS;		// define the command droid as a COMPONENT
-  // so it fits into the design screen
-
   UDWORD died;
   SWORD aggression;
   SWORD survival;
@@ -22,5 +12,3 @@ using COMMAND_DROID = struct _command_droid
   UWORD kills;
   DROID* psDroid;
 };
-
-#endif

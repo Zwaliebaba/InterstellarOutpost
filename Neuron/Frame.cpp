@@ -256,7 +256,7 @@ void frameSetCursorFromRes(WORD resID)
   if (resID != currentCursorResID)
   {
     //if its loaded then get cursor handle
-    for (SDWORD i = 0; (i < nextCursor && hNewCursor == nullptr); i++)
+    for (SDWORD i = 0; i < nextCursor && hNewCursor == nullptr; i++)
     {
       if (aCursors[i].resID == resID)
         hNewCursor = aCursors[i].hCursor;
@@ -299,25 +299,25 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
 {
   SDWORD res;
 
-  if ((message >= WM_MOUSEFIRST) && (message <= WM_MOUSELAST) || (message >= WM_KEYFIRST) && (message <= WM_KEYLAST))
+  if (message >= WM_MOUSEFIRST && message <= WM_MOUSELAST || message >= WM_KEYFIRST && message <= WM_KEYLAST)
   {
     inputProcessMessages(message, wParam, lParam);
     return 0;
   }
   switch (message)
   {
-    case WM_SETFOCUS: DBP1(("WM_SETFOCUS\n"));
+    case WM_SETFOCUS: DBP1("WM_SETFOCUS\n");
       if (focusState != FOCUS_IN)
       {
-        DBP1(("FOCUS_SET\n"));
+        DBP1("FOCUS_SET\n");
         focusState = FOCUS_SET;
         DInpMouseAcc(DINP_MOUSEACQUIRE);
       }
       return 0;
-    case WM_KILLFOCUS: DBP1(("WM_KILLFOCUS\n"));
+    case WM_KILLFOCUS: DBP1("WM_KILLFOCUS\n");
       if (focusState != FOCUS_OUT)
       {
-        DBP1(("FOCUS_KILL\n"));
+        DBP1("FOCUS_KILL\n");
         focusState = FOCUS_KILL;
         DInpMouseAcc(DINP_MOUSERELEASE);
       }
@@ -344,13 +344,13 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
       if (static_cast<BOOL>(wParam))
       {
         /* We are being activated */
-        DBP1(("WM_ACTIVATEAPP  TRUE\n"));
+        DBP1("WM_ACTIVATEAPP  TRUE\n");
         PostMessage(hWndMain, WM_SETFOCUS, 0, 0);
       }
       else
       {
         /* We are being deactivated */
-        DBP1(("WM_ACTIVATEAPP  FALSE\n"));
+        DBP1("WM_ACTIVATEAPP  FALSE\n");
         PostMessage(hWndMain, WM_KILLFOCUS, 0, 0);
       }
       return 0;
@@ -576,20 +576,20 @@ FRAME_STATUS frameUpdate(void)
   FRAME_STATUS retVal = FRAME_OK;
   if (winQuit)
     retVal = FRAME_QUIT;
-  else if ((focusState == FOCUS_SET) && (focusLast == FOCUS_OUT))
+  else if (focusState == FOCUS_SET && focusLast == FOCUS_OUT)
   {
-    DBP1(("Returning SETFOCUS\n"));
+    DBP1("Returning SETFOCUS\n");
     focusState = FOCUS_IN;
     retVal = FRAME_SETFOCUS;
   }
-  else if ((focusState == FOCUS_KILL) && (focusLast == FOCUS_IN))
+  else if (focusState == FOCUS_KILL && focusLast == FOCUS_IN)
   {
-    DBP1(("Returning KILLFOCUS\n"));
+    DBP1("Returning KILLFOCUS\n");
     focusState = FOCUS_OUT;
     retVal = FRAME_KILLFOCUS;
   }
 
-  if ((focusState == FOCUS_SET) || (focusState == FOCUS_KILL))
+  if (focusState == FOCUS_SET || focusState == FOCUS_KILL)
     /* Got a SET or KILL when we were already in or out of
        focus respectively */
     focusState = focusLast;
@@ -600,7 +600,7 @@ FRAME_STATUS frameUpdate(void)
   }
 
   /* If things are running normally, restore the surfaces and update the framerate */
-  if ((!winQuit) && (focusState == FOCUS_IN))
+  if (!winQuit && focusState == FOCUS_IN)
   {
     /* Restore any surfaces that have been lost */
     if (bActiveDDraw)
@@ -647,7 +647,7 @@ void frameShutDown(void)
 
 BOOL loadFile(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize)
 {
-  return (loadFile2(pFileName, ppFileData, pFileSize, TRUE));
+  return loadFile2(pFileName, ppFileData, pFileSize, TRUE);
 }
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
@@ -685,10 +685,7 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
 
   if (AllocateMem == TRUE)
   {
-    /* Allocate a buffer to store the data and a terminating zero */
-    // we don't want this popping up in the tools (makewdg)
-    //		DBPRINTF(("#############FILELOAD MALLOC - size=%d\n",(FileSize)+1));
-    *ppFileData = static_cast<UBYTE*>(MALLOC((FileSize)+1));
+    *ppFileData = static_cast<UBYTE*>(malloc(FileSize+1));
     if (*ppFileData == nullptr)
     {
       DBERROR(("Out of memory"));
@@ -711,16 +708,13 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   if (fclose(pFileHandle) != 0)
   {
     DBERROR(("Close failed for %s", pFileName));
-    return FALSE;
   }
 
   // Add the terminating zero
-  *((*ppFileData) + FileSize) = 0;
+  *(*ppFileData + FileSize) = 0;
   *pFileSize = FileSize; // always set to correct size
   return TRUE;
 }
-
-#ifdef _WIN32
 
 // load a file from disk into a fixed memory buffer
 BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
@@ -789,7 +783,6 @@ BOOL loadFileToBufferNoError(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD
 
   return TRUE;
 }
-#endif
 
 /* Save the data in the buffer into the given file */
 BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
@@ -799,46 +792,26 @@ BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
   if (!pFile)
   {
     DBERROR(("Couldn't open %s", pFileName));
-    return FALSE;
   }
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
   {
-#ifdef _WIN32	// ffs
     DBERROR(("Write failed for %s: %s", pFileName, winErrorToString(GetLastError())));
-#else
-    DBERROR(("Write failed for %s", pFileName));
-#endif
-    return FALSE;
   }
 
   if (fclose(pFile) != 0)
   {
     DBERROR(("Close failed for %s", pFileName));
-    return FALSE;
   }
 
   return TRUE;
 }
-
-static UBYTE* WDGCacheStart = nullptr;
-static UDWORD WDGCacheSize = 0;
-
-#define MAXWDGDIRSIZE (7300)
-
-static UBYTE WDGDirectory[MAXWDGDIRSIZE]; // Directory for current WDG file (MALLOCed)
-
-static SDWORD WDGCacheStartPos = -1;
-static SDWORD WDGCacheEndPos = -1;
 
 /* next four used in HashPJW */
 #define	BITS_IN_int		32
 #define	THREE_QUARTERS	((UINT) ((BITS_IN_int * 3) / 4))
 #define	ONE_EIGHTH		((UINT) (BITS_IN_int / 8))
 #define	HIGH_BITS		( ~((UINT)(~0) >> ONE_EIGHTH ))
-
-//#define	HIGH_BITS		((UINT)(0xf0000000))
-//#define	LOW_BITS		((UINT)(0x0fffffff))
 
 ///////////////////////////////////////////////////////////////////
 
@@ -864,7 +837,7 @@ UINT HashString(const char* String)
     iHashValue = (iHashValue << ONE_EIGHTH) + *c;
 
     if ((i = iHashValue & HIGH_BITS) != 0)
-      iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS;
+      iHashValue = (iHashValue ^ i >> THREE_QUARTERS) & ~HIGH_BITS;
   }
 
   return iHashValue;
@@ -880,51 +853,13 @@ UINT HashStringIgnoreCase(const char* String)
 
   for (iHashValue = 0; *c; ++c)
   {
-    iHashValue = (iHashValue << ONE_EIGHTH) + ((*c) & (0xdf));
+    iHashValue = (iHashValue << ONE_EIGHTH) + (*c & 0xdf);
 
     if ((i = iHashValue & HIGH_BITS) != 0)
-      iHashValue = (iHashValue ^ (i >> THREE_QUARTERS)) & ~HIGH_BITS;
+      iHashValue = (iHashValue ^ i >> THREE_QUARTERS) & ~HIGH_BITS;
   }
 
   return iHashValue;
-}
-
-// Examine a filename for the last dot and slash
-// and so giving the extension of the file and the directory
-//
-// PosOfDot and/of PosOfSlash can be NULL and then nothing will be stored
-//
-void ScanFilename(char* Fullname, int* PosOfDot, int* PosOfSlash)
-{
-  int DotPos = -1;
-  int SlashPos = -1;
-  int Pos;
-
-  int Namelength = strlen(Fullname);
-
-  for (Pos = Namelength; Pos >= 0; Pos--)
-  {
-    if (Fullname[Pos] == '.')
-    {
-      DotPos = Pos;
-      break;
-    }
-  }
-
-  for (Pos = Namelength; Pos >= 0; Pos--)
-  {
-    if (Fullname[Pos] == '\\')
-    {
-      SlashPos = Pos;
-      break;
-    }
-  }
-
-  if (PosOfDot != nullptr)
-    *PosOfDot = DotPos;
-
-  if (PosOfSlash != nullptr)
-    *PosOfSlash = SlashPos;
 }
 
 #ifdef _DEBUG
@@ -932,7 +867,7 @@ void ScanFilename(char* Fullname, int* PosOfDot, int* PosOfSlash)
 SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
 {
   if (b)
-    return (a * 100) / b;
+    return a * 100 / b;
   DBPRINTF(("Divide by 0 (PERCENT) in %s,line %d\n", File, Line));
 
   return 100;
@@ -941,7 +876,7 @@ SDWORD PercentFunc(const char* File, UDWORD Line, SDWORD a, SDWORD b)
 SDWORD PerNumFunc(const char* File, UDWORD Line, SDWORD range, SDWORD a, SDWORD b)
 {
   if (b)
-    return (a * range) / b;
+    return a * range / b;
 
   DBPRINTF(("Divide by 0 (PERNUM) in %s,line %d\n", File, Line));
 

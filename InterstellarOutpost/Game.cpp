@@ -1687,8 +1687,7 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
 
   if (saveGameOnMission && UserSaveGame)
   {
-    LOADBARCALLBACK();	//		loadingScreenCallback();
-    memSetBlockHeap(psMapHeap);//should be set
+    LOADBARCALLBACK();	
 
     //the scroll limits for the mission map have already been written
     if (saveGameVersion >= VERSION_29)
@@ -1725,15 +1724,6 @@ BOOL loadGame(STRING* pGameToLoad, BOOL keepObjects, BOOL freeMem, BOOL UserSave
           goto error;
         }
 
-    //set mission heap
-    memSetBlockHeap(psMissionHeap);
-
-    // reload the objects that were in the mission list 
-    //except droids these are always loaded directly to the mission.apsDroidList
-    /*
-      *apsFlagPosLists[MAX_PLAYERS];
-      asPower[MAX_PLAYERS];
-    */
     LOADBARCALLBACK();	//		loadingScreenCallback();
     //load in the features -do before the structures
     aFileName[fileExten] = '\0';

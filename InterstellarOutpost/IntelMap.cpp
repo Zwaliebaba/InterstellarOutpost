@@ -56,34 +56,20 @@
 #define	INTEL_TXT_LIFE			2000
 
 //define the 3D View sizes and positions that are required - relative to INTMAP_FORM
-//#ifdef _WIN32
 #define	INTMAP_RESEARCHX		(100 + D_W)
 #define INTMAP_RESEARCHY		(30	+ D_H)
-#ifdef _WIN32
 #define	INTMAP_RESEARCHWIDTH	440
 #define INTMAP_RESEARCHHEIGHT	288
-#else
-#define	INTMAP_RESEARCHWIDTH	440
-#define INTMAP_RESEARCHHEIGHT	200
-#endif
 
 /*dimensions for Title view section relative to IDINTMAP_MSGVIEW*/
 /*dimensions for PIE view section relative to IDINTMAP_MSGVIEW*/
-#ifdef _WIN32
 #define	INTMAP_TITLEX			0
 #define INTMAP_TITLEY			0
 #define	INTMAP_TITLEWIDTH		INTMAP_RESEARCHWIDTH
 #define INTMAP_TITLEHEIGHT		18
 #define	INTMAP_PIEX				3
 #define INTMAP_PIEY				24
-#else
-#define	INTMAP_TITLEX			0
-#define INTMAP_TITLEY			24
-#define	INTMAP_TITLEWIDTH		INTMAP_RESEARCHWIDTH
-#define INTMAP_TITLEHEIGHT		18
-#define	INTMAP_PIEX				((INTMAP_RESEARCHWIDTH-INTMAP_PIEWIDTH)/2)
-#define INTMAP_PIEY				(24+24)	//24	
-#endif
+
 /*dimensions for FLIC view section relative to IDINTMAP_MSGVIEW*/
 #define	INTMAP_FLICX			245
 #define INTMAP_FLICY			24
@@ -98,33 +84,11 @@
 #define TEXT_YINDENT				5
 
 //position for text on full screen video
-#ifdef _WIN32
 #define VIDEO_TEXT_TOP_X				20
 #define VIDEO_TEXT_TOP_Y				20
 #define VIDEO_TEXT_BOTTOM_X				20
 #define VIDEO_TEXT_BOTTOM_Y				444
-#else
 
-#ifdef 	DISPLAYMODE_PAL
-
-#define VIDEO_TEXT_TOP_X			    LEFTMARGIN
-#define VIDEO_TEXT_TOP_Y				28
-#define VIDEO_TEXT_BOTTOM_X			    LEFTMARGIN
-#define VIDEO_TEXT_BOTTOM_Y				400	//	SUBTITLES_Y_POS		// 999 indicates that the text should be formatted at the bottom of the screen
-
-
-#else		// ntsc then !!
-
-
-#define VIDEO_TEXT_TOP_X				LEFTMARGIN
-#define VIDEO_TEXT_TOP_Y				50
-#define VIDEO_TEXT_BOTTOM_X				LEFTMARGIN
-#define VIDEO_TEXT_BOTTOM_Y				400 //SUBTITLES_Y_POS		// 999 indicates that the text should be formatted at the bottom of the screen
-
-
-#endif
-
-#endif
 #define TEXT_START_FRAME	0
 #define TEXT_END_FRAME			9999
 
@@ -134,7 +98,6 @@ extern W_SCREEN* psWScreen;
 /* Static variables ********************/
 static UDWORD messageID;
 static BOOL immediateMessage = FALSE;
-static UWORD PSXSequencesCountdown;
 
 //flags whether to open the Intel Screen with a message
 static BOOL playCurrent;
@@ -160,20 +123,10 @@ MESSAGE* psCurrentMsg = nullptr;
 // The display stats for the current messages' text
 TEXT_DISPLAY currentTextDisplay;
 
-#ifdef _WIN32
-
 #define PAUSE_DISPLAY_CONDITION (!bMultiPlayer)
 #define PAUSEMESSAGE_YOFFSET (0)
 
-#else
-
-#define PAUSE_DISPLAY_CONDITION (!bInTutorial)
-#define PAUSEMESSAGE_YOFFSET (32)
-
-#endif
-
 /* Add the Intelligence Map widgets to the widget screen */
-//BOOL intAddIntelMap(BOOL playCurrent)
 BOOL _intAddIntelMap(void)
 {
   W_FORMINIT sFormInit;
@@ -216,7 +169,7 @@ BOOL _intAddIntelMap(void)
   //set pause states before putting the interface up
   setIntelligencePauseState();
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
 
   // Add the main Intelligence Map form 
   sFormInit.formID = 0;
@@ -532,16 +485,15 @@ void intProcessIntelMap(UDWORD id)
 // Add all the Video Sequences for a message ... works on PC &  PSX
 void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
 {
-  BOOL bLoop = FALSE;
   //should never have a proximity message here
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  
   if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RPL)
   {
+    BOOL bLoop;
+
     // Surely we don't need to set up psCurrentMsg when we pass the message into this routine ... tim
-    //		psViewReplay = (VIEW_REPLAY *)((VIEWDATA *)psCurrentMsg->pViewData)->pData;
     VIEW_REPLAY* psViewReplay = static_cast<VIEW_REPLAY*>(((VIEWDATA*)psMessage->pViewData)->pData);
 
     seq_ClearSeqList();
@@ -586,7 +538,6 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
   MESSAGE* psMessage;
   //, i;
   //	char aAudioName[MAX_STR_LENGTH];	// made static to reduce stack usage.
-  RESEARCH* psResearch;
 
   UNUSEDPARAMETER(proxMsg);
 
@@ -637,7 +588,7 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
     }
     else if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RES)
     {
-      psResearch = getResearchForMsg((VIEWDATA*)psMessage->pViewData);
+      RESEARCH* psResearch = getResearchForMsg((VIEWDATA*)psMessage->pViewData);
       if (psResearch != nullptr)
         switch (psResearch->iconID)
         {
@@ -726,14 +677,12 @@ void intRemoveIntelMapNoAnim(void)
 /* Remove the Message View from the Intelligence screen */
 void intRemoveMessageView(BOOL animated)
 {
-  VIEW_RESEARCH* psViewResearch;
-
   //remove 3dView if still there
   W_TABFORM* Form = (W_TABFORM*)widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
   if (Form)
   {
     //stop the video
-    psViewResearch = static_cast<VIEW_RESEARCH*>(Form->pUserData);
+    VIEW_RESEARCH* psViewResearch = static_cast<VIEW_RESEARCH*>(Form->pUserData);
     seq_RenderVideoToBuffer(nullptr, psViewResearch->sequenceName, gameTime2, SEQUENCE_KILL);
 
     if (animated)
@@ -763,8 +712,6 @@ void intDisplayMessageButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, U
   RESEARCH* pResearch = nullptr;
   BASE_STATS* psResGraphic = nullptr;
   BOOL MovieButton = FALSE;
-
-  pColours;
 
   OpenButtonRender(static_cast<UWORD>(xOffset + psButton->x), static_cast<UWORD>(yOffset + psButton->y), psButton->width, psButton->height);
 

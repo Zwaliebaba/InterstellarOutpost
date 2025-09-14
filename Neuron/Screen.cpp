@@ -691,7 +691,6 @@ static BOOL releaseDDFullScreen(void)
   ASSERT_TEXT(psClipper == NULL, "releaseDDFullScreen: Clipper object not released");
 
   /* Clear up exclusive mode */
-  screenFlipToGDI();
   HRESULT ddrval = psDD->RestoreDisplayMode();
   if (ddrval != DD_OK)
   {
@@ -1777,106 +1776,6 @@ void screenSetTextColour(UBYTE red, UBYTE green, UBYTE blue)
     default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
       break;
   }
-}
-
-/* Output text to the display screen at location x,y.
- * The remaining arguments are as printf.
- */
-void screenTextOut(UDWORD x, UDWORD y, const STRING* pFormat, ...)
-{
-  HRESULT ddrval;
-  STRING aTxtBuff[1024];
-  va_list pArgs;
-  DDSURFACEDESC2 sDDSD;
-  UDWORD strLen;
-  UBYTE* pSrc,* pDest, font;
-  UWORD* p16Dest;
-  UDWORD px, py;
-
-  va_start(pArgs, pFormat);
-  vsprintf(aTxtBuff, pFormat, pArgs);
-
-  /* See if the string is offscreen */
-  if ((y < 0) || (y >= screenHeight - FONT_HEIGHT))
-    return;
-  if ((static_cast<SDWORD>(x) < - (static_cast<SDWORD>(strlen(aTxtBuff)) + 1) * FONT_HEIGHT) || (x >= screenWidth))
-    return;
-
-  /* Clip the string to the size of the screen */
-  if (x < 0)
-  {
-    /* Chop off the start of the string */
-    pSrc = (UBYTE*)aTxtBuff - (x / FONT_WIDTH) + 1;
-    x = FONT_WIDTH - ((-static_cast<SDWORD>(x)) % FONT_WIDTH);
-    pDest = (UBYTE*)aTxtBuff;
-    while (*pSrc != '\0')
-      *pDest++ = *pSrc++;
-    *pDest = '\0';
-  }
-  strLen = strlen(aTxtBuff);
-  if (x + strLen * FONT_WIDTH >= screenWidth)
-    /* Chop off the end of the string */
-    aTxtBuff[strLen - 1 - ((x + strLen * FONT_WIDTH) - screenWidth) / FONT_WIDTH] = '\0';
-
-  sDDSD.dwSize = sizeof(DDSURFACEDESC2);
-  ddrval = psBack->Lock(nullptr, &sDDSD, DDLOCK_WAIT, nullptr);
-  if (ddrval != DD_OK)
-  {
-    ASSERT_TEXT(FALSE,"screenTextOut: Couldn't lock back buffer");
-    return;
-  }
-
-  switch (sBackBufferPixelFormat.dwRGBBitCount)
-  {
-    case 8:
-      for (py = 0; py < FONT_HEIGHT; py ++)
-      {
-        pDest = static_cast<UBYTE*>(sDDSD.lpSurface) + (y + py) * sDDSD.lPitch + x;
-        for (pSrc = (UBYTE*)aTxtBuff; *pSrc != '\0'; pSrc++)
-          if ((*pSrc >= PRINTABLE_START) && (*pSrc < PRINTABLE_START + PRINTABLE_CHARS))
-          {
-            font = aFontData[*pSrc - PRINTABLE_START][py];
-            for (px = 0; px < FONT_WIDTH; px ++)
-            {
-              if (font & (1 << px))
-                *pDest = static_cast<UBYTE>(textColour);
-              pDest ++;
-            }
-          }
-          else
-            pDest += FONT_WIDTH;
-      }
-      break;
-    case 16:
-      for (py = 0; py < FONT_HEIGHT; py ++)
-      {
-        p16Dest = (UWORD*)(static_cast<UBYTE*>(sDDSD.lpSurface) + (y + py) * sDDSD.lPitch) + x;
-        for (pSrc = (UBYTE*)aTxtBuff; *pSrc != '\0'; pSrc++)
-          if ((*pSrc >= PRINTABLE_START) && (*pSrc < PRINTABLE_START + PRINTABLE_CHARS))
-          {
-            font = aFontData[*pSrc - PRINTABLE_START][py];
-            for (px = 0; px < FONT_WIDTH; px ++)
-            {
-              if (font & (1 << px))
-                *p16Dest = static_cast<UWORD>(textColour);
-              p16Dest ++;
-            }
-          }
-          else
-            p16Dest += FONT_WIDTH;
-      }
-      break;
-    case 24: ASSERT_TEXT(FALSE,"24 bit text output not implemented");
-      break;
-    case 32: ASSERT_TEXT(FALSE,"32 bit text output not implemented");
-      break;
-    default: ASSERT_TEXT(FALSE,"Unknown display pixel format");
-      break;
-  }
-
-  ddrval = psBack->Unlock(nullptr);
-  if (ddrval != DD_OK)
-    ASSERT_TEXT(FALSE,"screenTextOut: Couldn;t unlock back buffer");
 }
 
 /* Blit the source rectangle of the surface

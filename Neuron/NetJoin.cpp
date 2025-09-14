@@ -72,8 +72,7 @@ BOOL NEThaltJoining(void)
     hr = IDirectPlayX_SetSessionDesc(glpDP, sessionDesc, 0);				// write it back
   }
 
-  if constexpr (PTRVALID(mempointer, size))
-    FREE(mempointer);
+  FREE(mempointer);
   return TRUE;
 }
 

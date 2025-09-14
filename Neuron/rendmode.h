@@ -17,36 +17,10 @@
 #define	iV_DrawTransImage		pie_ImageFileID
 #define	iV_DrawTransImageRect	pie_ImageFileIDTile
 #define	iV_DrawStretchImage		pie_ImageFileIDStretch
-//#define	iV_DrawColourTransImage	pie_ImageFileIDColour
 #define	iV_DrawImageDef				pie_ImageDef
 #define	iV_DrawSemiTransImageDef	pie_ImageDefTrans
 #define iV_UploadDisplayBuffer		pie_UploadDisplayBuffer
 #define iV_DownloadDisplayBuffer	pie_DownloadDisplayBuffer
-#define iV_ScaleBitmapRGB			pie_ScaleBitmapRGB
-
-#ifdef PSX
-#define pie_SetMouse			iV_SetMousePointer
-#define pie_DrawMouse			iV_DrawMousePointer
-#define pie_LocalRenderBegin	_bank_off_psx
-#define pie_LocalRenderEnd		_bank_on_psx
-#define	pie_Line				_line_psx
-#define	pie_Box					_box_psx
-#define	pie_BoxFillIndex		_boxf_psx
-#define	pie_TransBoxFill		TransBoxFill_psx
-#define	pie_UniTransBoxFill		FORCED_ERROR
-#define	pie_ImageFileID			DrawImage_PSX
-#define	pie_ImageFileIDTile		DrawImageRect_PSX
-#define	pie_ImageFileID			DrawTransImage_PSX
-#define	pie_ImageFileIDTile		DrawTransImageRect_PSX
-#define	pie_ImageFileIDStretch	DrawStretchImage_PSX
-//#define	pie_ImageFileIDColour	DrawTransColourImage_PSX
-#define	pie_ImageDef			DrawImageDef_PSX
-#define	pie_ImageDefTrans		DrawSemiTransImageDef_PSX
-#define	pie_DownLoadRadar		DownLoadRadar
-#define pie_UploadDisplayBuffer		UploadDisplayBuffer_PSX
-#define pie_ScaleBitmapRGB		ScaleBitmapRGB_PSX
-
-#endif
 
 #define iV_MODE_4101		0x4101			// DDX 640x480x256
 #define REND_D3D_RGB		0x133			// Direct3D 640x480x16bit RGB renderer (mmx)

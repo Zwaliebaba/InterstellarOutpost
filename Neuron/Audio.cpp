@@ -433,15 +433,6 @@ BOOL audio_Update(void)
   return TRUE;
 }
 
-BOOL audio_LoadTrackFromFile(char szFileName[])
-{
-  /* if audio not enabled return TRUE to carry on game without audio */
-  if (g_bAudioEnabled == FALSE)
-    return TRUE;
-
-  return sound_LoadTrackFromFile(szFileName);
-}
-
 void* audio_LoadTrackFromBuffer(UBYTE* pBuffer, UDWORD udwSize)
 {
   /* if audio not enabled return TRUE to carry on game without audio */

@@ -3,7 +3,7 @@
 #include "Base.h"
 #include "StatsDef.h"
 
-using FEATURE_TYPE = enum _feature_type
+enum FEATURE_TYPE
 {
   FEAT_BUILD_WRECK,
   FEAT_HOVER,
@@ -21,20 +21,13 @@ using FEATURE_TYPE = enum _feature_type
 };
 
 /* Stats for a feature */
-using FEATURE_STATS = struct _feature_stats
+struct FEATURE_STATS : BASE_STATS
 {
-  STATS_BASE;
-
   FEATURE_TYPE subType;		/* The type of feature */
 
   iIMDShape* psImd;				// Graphic for the feature
   UWORD baseWidth;			/*The width of the base in tiles*/
   UWORD baseBreadth;		/*The breadth of the base in tiles*/
-
-  //done in script files now
-  /* component type activated if a FEAT_GEN_ARTE */
-  //UDWORD			compType;			// type of component activated
-  //UDWORD			compIndex;			// index of component
 
   BOOL tileDraw;			/* Flag to indicated whether the tile needs to be drawn
 										   TRUE = draw tile */
@@ -47,17 +40,15 @@ using FEATURE_STATS = struct _feature_stats
   UDWORD armour;				// Feature armour
 };
 
-using FEATURE = struct _feature
+struct FEATURE
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct _feature);
+  BASE_ELEMENTS(FEATURE);
   FEATURE_STATS* psStats;
   UDWORD startTime;		/*time the feature was created - valid for 
 									  wrecked droids and structures */
   UDWORD body;			/* current body points */
   UWORD gfxScaling;			// how much to scale the graphic by - for variation - spice of life 'n all that
-#ifdef _WIN32
   UDWORD timeLastHit;
   BOOL bTargetted;
-#endif
 };

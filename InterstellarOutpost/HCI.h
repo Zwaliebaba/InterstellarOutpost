@@ -8,7 +8,6 @@
 
 #include "Message.h"
 #include "widget.h"
-#include "cdspan.h"
 #include "PieClip.h"
 
 // store the objects that are being used for the object bar
@@ -237,10 +236,8 @@
 using INTMODE = enum
 {
   INT_NORMAL,		// Standard mode (just the reticule)
-#ifdef _WIN32
   INT_OPTION,		// Option screen
   INT_EDIT,		// Edit mode
-#endif
   INT_EDITSTAT,	// Stat screen up for placing objects
   INT_OBJECT,		// Object screen
   INT_STAT,		// Object screen with stat screen
@@ -249,11 +246,9 @@ using INTMODE = enum
   INT_INTELMAP,	// Intelligence Map
   INT_ORDER,
   INT_INGAMEOP,	// in game options.
-  //INT_TUTORIAL,	// Tutorial mode - message display
   INT_TRANSPORTER, //Loading/unloading a Transporter
   INT_MISSIONRES,	// Results of a mission display.
   INT_MULTIMENU,	// multiplayer only, player stats etc...
-  INT_CDCHANGE,		// CD Change message box 
 
   INT_MAXMODE,   //leave as last so we can start the objMode at this value
 };
@@ -417,11 +412,6 @@ extern STRUCTURE* interfaceStructList(void);
 //sets up the Transporter Screen as far as the interface is concerned
 extern void addTransporterInterface(DROID* psSelected, BOOL onMission);
 
-#ifdef _WIN32
-/* CD change box */
-extern void addCDChangeInterface(CD_INDEX CDrequired, CDSPAN_CALLBACK fpOKCallback, CDSPAN_CALLBACK fpCancelCallback);
-#endif
-
 /*causes a reticule button to start flashing*/
 extern void flashReticuleButton(UDWORD buttonID);
 
@@ -434,9 +424,6 @@ extern void togglePowerBar(void);
 //displays the Power Bar
 extern void intShowPowerBar(void);
 
-//hides the power bar from the display
-//extern void intHidePowerBar(void);
-
 //hides the power bar from the display - regardless of what player requested!
 extern void forceHidePowerBar(void);
 
@@ -448,15 +435,6 @@ extern void intRemoveProximityButton(PROXIMITY_DISPLAY* psProxDisp);
 
 /* Allows us to fool the widgets with a keypress */
 void setKeyButtonMapping(UDWORD val);
-
-#ifdef PSX
-void SetMouseFormPosition(W_FORMINIT *sFormInit);
-
-void intDestroyStructure(STRUCTURE *psStruct);
-void intDestroyDroid(DROID *psDroid);
-
-void intInitObjectCycle(void);
-#endif
 
 STRUCTURE* intFindAStructure(void);
 STRUCTURE* intGotoNextStructureType(UDWORD structType, BOOL JumpTo, BOOL CancelDrive);

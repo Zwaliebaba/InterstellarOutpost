@@ -132,8 +132,6 @@ static BOOL _addLoadSave(BOOL bLoad, const CHAR* sSearchPath, const CHAR* sExten
 
         pie_UploadDisplayBuffer((const char*)DisplayBuffer);			// Upload the current display back buffer into system memory.
 
-        iV_ScaleBitmapRGB((const char*)DisplayBuffer, iV_GetDisplayWidth(), iV_GetDisplayHeight(), 2, 2, 2);	// Make it darker.
-
         radarOnScreen = radOnScreen;
         bRender3DOnly = FALSE;
       }
@@ -366,9 +364,6 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
 
   UDWORD id = widgRunScreen(psRequestScreen);
 
-  if (cdspan_ProcessCDChange(id))
-    return bRequestLoad;
-
   strcpy(sRequestResult, "");					// set returned filename to null;
 
   // cancel this operation...
@@ -429,10 +424,6 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
       context.my = mouseY();
       editBoxClicked((W_EDITBOX*)(widgGetFromID(psRequestScreen,SAVEENTRY_EDIT)), &context);
     }
-    else
-    {
-      // clicked in a different box. shouldnt be possible!(since we autoclicked in editbox)
-    }
   }
 
   // finished entering a name.
@@ -456,7 +447,6 @@ static BOOL _runLoadSave(BOOL bResetMissionWidgets)
           widgDelete(psRequestScreen,SAVEENTRY_EDIT);	//unselect this box, and go back ..
           widgReveal(psRequestScreen, chosenSlotId);
           // move mouse to same box..
-          //	SetMousePos(widgGetFromID(psRequestScreen,i)->x ,widgGetFromID(psRequestScreen,i)->y);
           audio_PlayTrack(ID_SOUND_BUILD_FAIL);
           return TRUE;
         }

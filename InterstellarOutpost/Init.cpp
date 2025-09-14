@@ -881,7 +881,7 @@ BOOL frontendInitialize(const char* ResourceFile)
     return FALSE;
 
   DBPRINTF(("frontEndInitialize: loading resource file ....."));
-  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize, psGameHeap))
+  if (!resLoad(ResourceFile, 0, DisplayBuffer, displayBufferSize))
     return FALSE;
 
   if (!dispInitialize())					// Initialize the display system 

@@ -124,7 +124,7 @@ extern BOOL statsAllocConstruct(UDWORD numEntries);
 *		Load stats functions
 *******************************************************************************/
 /* Return the number of newlines in a file buffer */
-extern UDWORD numCR(UBYTE* pFileBuffer, UDWORD fileSize);
+extern UDWORD numCR(const UBYTE* pFileBuffer, UDWORD fileSize);
 
 /*Load the weapon stats from the file exported from Access*/
 extern BOOL loadWeaponStats(SBYTE* pWeaponData, UDWORD bufferSize);
@@ -282,11 +282,11 @@ extern STRING* getStatName(void* pStat);
 /*returns the propulsion type based on the string name passed in */
 extern UBYTE getPropulsionType(const char* pType);
 /*returns the weapon effect based on the string name passed in */
-extern UBYTE getWeaponEffect(STRING* pWeaponEffect);
+extern UBYTE getWeaponEffect(const STRING* pWeaponEffect);
 
 /*Access functions for the upgradeable stats of a weapon*/
-extern UDWORD weaponFirePause(WEAPON_STATS* psStats, UBYTE player);
-extern UDWORD weaponShortHit(WEAPON_STATS* psStats, UBYTE player);
+extern UDWORD weaponFirePause(const WEAPON_STATS* psStats, UBYTE player);
+extern UDWORD weaponShortHit(const WEAPON_STATS* psStats, UBYTE player);
 extern UDWORD weaponLongHit(WEAPON_STATS* psStats, UBYTE player);
 extern UDWORD weaponDamage(WEAPON_STATS* psStats, UBYTE player);
 extern UDWORD weaponRadDamage(WEAPON_STATS* psStats, UBYTE player);

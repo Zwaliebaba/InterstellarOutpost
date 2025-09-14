@@ -79,7 +79,7 @@ extern void resSetBaseDir(STRING* pResDir);
 
 /* Parse the res file */
 struct BLOCK_HEAP;
-extern BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize, struct BLOCK_HEAP* psMemHeap);
+extern BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize);
 
 /* Release all the resources currently loaded and the resource load functions */
 extern void resReleaseAll(void);

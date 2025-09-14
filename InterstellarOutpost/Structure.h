@@ -165,7 +165,7 @@ extern void resetFactoryNumFlag(void);
 extern STRUCTURE_STATS* structGetDemolishStat(void);
 
 /*find a location near to the factory to start the droid of*/
-extern BOOL placeDroid(STRUCTURE* psStructure, UDWORD* droidX, UDWORD* droidY);
+extern BOOL placeDroid(const STRUCTURE* psStructure, UDWORD* droidX, UDWORD* droidY);
 
 /*sets the flag to indicate a Power Generator Exists - so do Oil Derrick anim*/
 //extern void setPowerGenExists(BOOL state, UDWORD player);
@@ -198,7 +198,7 @@ through the list of structures at Home Base when on an offWorld mission map*/
 extern BOOL radarCheckForHQ(UDWORD player);
 
 // Set the command droid that factory production should go to
-//struct _command_droid;
+//struct COMMAND_DROID;
 extern void assignFactoryCommandDroid(STRUCTURE* psStruct, DROID* psCommander);
 
 // remove all factories from a command droid

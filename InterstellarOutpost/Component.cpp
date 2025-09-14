@@ -473,20 +473,16 @@ void displayResearchButton(BASE_STATS* Stat, iVector* Rotation, iVector* Positio
 //
 void displayComponentButtonTemplate(DROID_TEMPLATE* psTemplate, iVector* Rotation, iVector* Position, BOOL RotXYZ, SDWORD scale)
 {
-  static DROID Droid;	// Made static to reduce stack usage.
-  SDWORD difference;
+  static DROID Droid = {};	// Made static to reduce stack usage.
   iVector mountRotation = {0, 0, 0};
   iVector TmpCamPos = {0, 0, 0};
-
-  /* init to NULL */
-  memset(&Droid, 0, sizeof(DROID));
 
   setMatrix(Position, Rotation, &TmpCamPos, RotXYZ);
   scaleMatrix(scale);
 
   // Decide how to sort it.
 
-  difference = Rotation->y % 360;
+  SDWORD difference = Rotation->y % 360;
 
   if ((difference > 0 AND difference < 180) OR difference < -180)
     leftFirst = FALSE;

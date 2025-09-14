@@ -94,8 +94,6 @@ event startup(CALL_GAMEINIT)
 	removeReticuleButton(DESIGN);	//don't allow design, since no parts!
 	removeReticuleButton(RESEARCH);
 	removeReticuleButton(COMMAND);
-//start music
-	playCDAudio(1);
 
 //set structure limits
 	setStructureLimits (powerGen, numPow, player0);

@@ -10,15 +10,14 @@
 #include "StatsDef.h"
 
 /* Research struct type definitions */
-using TECH_CODE = enum
+enum TECH_CODE
 {
   TC_MAJOR,
   TC_MINOR,
 };
 
-using RESEARCH = struct research_stats
+struct RESEARCH : BASE_STATS
 {
-  STATS_BASE;
   UBYTE techCode;
   //STRING			*pTechnologyName;	/* Text name of the group the research is a 
   //									   member of */
@@ -42,7 +41,7 @@ using RESEARCH = struct research_stats
   UWORD* pStructList;		/* List of structures that when built would 
 										   enable this research */
   UBYTE numFunctions;
-  struct _function** pFunctionList; /* List of functions that can be performed 
+  struct FUNCTION** pFunctionList; /* List of functions that can be performed 
 										   on completion of research */
   UBYTE numRedStructs;
   //UDWORD			*pRedStructs;		/* List of Structures that become redundant */

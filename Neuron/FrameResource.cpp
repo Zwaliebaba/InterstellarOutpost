@@ -83,11 +83,10 @@ void resShutDown(void)
 void resSetBaseDir(STRING* pResDir) { strncpy(aResDir, pResDir, FILE_MAXCHAR - 1); }
 
 /* Parse the res file */
-BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize, BLOCK_HEAP* psMemHeap)
+BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD bufferSize)
 {
   UBYTE* pBuffer;
   UDWORD size;
-  BLOCK_HEAP* psOldHeap;
 
   strcpy(aCurrResDir, aResDir);
 
@@ -97,24 +96,14 @@ BOOL resLoad(const STRING* pResFile, SDWORD blockID, UBYTE* pLoadBuffer, SDWORD 
   // Note the block id number
   resBlockID = blockID;
 
-  // make sure the WRF doesn't get loaded into a block heap
-  psOldHeap = memGetBlockHeap();
-  memSetBlockHeap(nullptr);
-
   // Load the RES file
   if (!LoadWRF(pResFile, &pBuffer, &size))
     return FALSE;
-
-  // now set the memory system to use the block heap
-  memSetBlockHeap(psMemHeap);
 
   // and parse it
   resSetInputBuffer(pBuffer, size);
   if (res_parse() != 0)
     return FALSE;
-
-  // reset the memory system
-  memSetBlockHeap(psOldHeap);
 
   ReleaseWRF(&pBuffer);
 

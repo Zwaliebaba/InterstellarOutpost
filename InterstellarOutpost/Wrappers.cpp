@@ -3,6 +3,7 @@
 #include "FrontEnd.h"
 #include "Multiint.h"
 #include "Objects.h"
+#include "Screen.h"
 #include "audio.h"
 #include "gtime.h"
 #include "hci.h"		
@@ -202,9 +203,6 @@ TITLECODE titleLoop(void)
   pie_GlobalRenderEnd();
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);//title loop
-
-  if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) &&	keyPressed(KEY_RETURN))
-    screenToggleMode();
 
   return RetCode;
 }

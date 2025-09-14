@@ -2,6 +2,7 @@
 #include "seqDisp.h"
 #include "Deliverance.h"
 #include "HCI.h"
+#include "Screen.h"
 #include "TextDraw.h"
 #include "WarzoneConfig.h"
 #include "Wrappers.h"
@@ -114,16 +115,7 @@ BOOL seq_RenderVideoToBuffer(iSurface* pSurface, char* sequenceName, int time, i
     //stop the movie
     seq_ShutDown();
     bSeqPlaying = FALSE;
-    //		bSeqInit = FALSE;
-    //return seq_ReleaseVideoBuffers();
     return TRUE;
-  }
-
-  if (!bSeqInit)
-  {
-    //this is done in HCI intInitialize() now
-    //if ((bSeqInit = seq_SetupVideoBuffers()) == FALSE)
-    //	return FALSE;
   }
 
   if (!bSeqPlaying)

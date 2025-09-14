@@ -36,6 +36,7 @@
 #include "Radar.h"
 #include "rendmode.h"
 #include "Resource.h"
+#include "Screen.h"
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
@@ -594,31 +595,6 @@ GAMECODE gameLoop(void)
     clearMode = CLEAR_BLACK;//force to black 3DFX
   }
 
-  if (!quitting && !fastExit)
-    //JPS 24 feb???		pie_ScreenFlip(clearMode);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
-    /* Check for toggling display mode */
-    if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
-    {
-      screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
-      dispModeChange();
-    }
-
-  /*	if(missionComplete)
-	{
-		if (gameTime>(mcTime+MISSION_COMPLETE_DELAY))
-		{
-			quitting = TRUE;
-		}
-	}*/
-
   // deal with the mission state
   switch (loopMissionState)
   {
@@ -657,22 +633,6 @@ GAMECODE gameLoop(void)
     pie_SetFogStatus(FALSE);
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
-    {
-      /* Check for toggling display mode */
-      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
-      {
-        screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
-        dispModeChange();
-      }
-    }
     return GAMECODE_FASTEXIT;
   }
   if (quitting)
@@ -680,22 +640,6 @@ GAMECODE gameLoop(void)
     pie_SetFogStatus(FALSE);
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
-    //	if(pie_Hardware())
-    //	{
-    /* Needs to be handled! */
-    //	}
-    //	else
-    {
-      /* Check for toggling display mode */
-      if ((keyDown(KEY_LALT) || keyDown(KEY_RALT)) && keyPressed(KEY_RETURN) AND pie_GetRenderEngine() != ENGINE_GLIDE)
-      {
-        screenToggleMode();
-#ifdef DISP2D
-				disp2DModeChange();
-#endif
-        dispModeChange();
-      }
-    }
     return GAMECODE_QUITGAME;
   }
   if (video)
@@ -812,11 +756,6 @@ GAMECODE videoLoop(void)
         pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
       if (bActiveBackDrop)
         screen_RestartBackDrop();
-      // remove the intelligence screen if necessary
-      /*if (messageIsImmediate())
-      {
-        intResetScreen(TRUE);
-      }*/
     }
   }
 
@@ -868,15 +807,6 @@ void loop_SetVideoPlaybackMode(void)
   gameTimeStop();
   pie_SetFogStatus(FALSE);
   audio_StopAll();
-  if (!pie_Hardware())
-  {
-    screenToggleVideoPlaybackMode();
-    if (!bSoftVideoPalette)
-    {
-      pal_Make16BitPalette();//now we are in 16bit mode
-      bSoftVideoPalette = TRUE;
-    }
-  }
 }
 
 void loop_ClearVideoPlaybackMode(void)
@@ -885,9 +815,6 @@ void loop_ClearVideoPlaybackMode(void)
   paused = FALSE;
   video = FALSE;
   gameTimeStart();
-
-  if (!pie_Hardware())
-    screenToggleVideoPlaybackMode();
 
   ASSERT_TEXT(videoMode == 0,"loop_ClearVideoPlaybackMode: out of sync.");
 }

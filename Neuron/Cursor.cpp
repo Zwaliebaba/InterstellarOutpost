@@ -1,10 +1,8 @@
 #include "pch.h"
 #include "Cursor.h"
-#include "DDError.h"
-#include "LegacyDebug.h"
 #include "DXInput.h"
 #include "FrameInt.h"
-#include "Screen.h"
+#include "LegacyDebug.h"
 #include "Surface.h"
 
 // The size of the cursor save buffer

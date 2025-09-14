@@ -24,7 +24,6 @@
 #include "atmos.h"
 #include "audio.h"
 #include "audio_id.h"
-#include "cdspan.h"
 #include "component.h"
 #include "console.h"
 #include "display.h"
@@ -2558,48 +2557,6 @@ BOOL scrAnyStructButWallsLeft(void)
   if (!stackPushResult(VAL_BOOL, structuresLeft))
     return FALSE;
 
-  return TRUE;
-}
-
-//defines the background audio to play
-BOOL scrPlayBackgroundAudio(void)
-{
-  STRING* pText;
-  SDWORD iVol;
-
-  if (!stackPopParams(2, ST_TEXTSTRING, &pText, VAL_INT, &iVol))
-    return FALSE;
-
-#ifdef _WIN32
-  cdspan_PlayInGameAudio(pText, iVol);
-#endif
-
-  return TRUE;
-}
-
-//defines the CD audio to play
-BOOL scrPlayCDAudio(void)
-{
-  SDWORD iTrack;
-
-  if (!stackPopParams(1, VAL_INT, &iTrack))
-    return FALSE;
-
-  return TRUE;
-}
-
-BOOL scrStopCDAudio(void)
-{
-  return TRUE;
-}
-
-BOOL scrPauseCDAudio(void)
-{
-  return TRUE;
-}
-
-BOOL scrResumeCDAudio(void)
-{
   return TRUE;
 }
 

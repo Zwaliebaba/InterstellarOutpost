@@ -10,6 +10,7 @@
 #define WIN_STYLE (WS_CAPTION | WS_MINIMIZEBOX | WS_VISIBLE | WS_SYSMENU)
 
 #define WIN_EXSTYLE	 WS_EX_APPWINDOW	// Go on task bar when iconified
+#include "Screen.h"
 
 /* Program hInstance */
 extern HINSTANCE hInstance;
@@ -47,13 +48,6 @@ extern void screenShutDown(void);
 /* Restore the direct draw surfaces - internal use only */
 extern void screenRestoreSurfaces(void);
 
-/* In full screen mode flip to the GDI buffer.
- * Use this if you want the user to see any GDI output.
- * This is mainly used so that ASSERTs and message boxes appear
- * even in full screen mode.
- */
-extern void screenFlipToGDI(void);
-
 /* Deal with windows messages to maintain the state of the keyboard and mouse */
 extern void inputProcessMessages(UINT message, WPARAM wParam, LPARAM lParam);
 
@@ -87,7 +81,7 @@ extern UDWORD screenHeight;
 extern UDWORD screenDepth;
 
 /* Which modes the library can run in */
-using DISPLAY_MODES = enum _display_modes
+enum DISPLAY_MODES
 {
   MODE_BOTH,			// Can run both windowed and full screen
   MODE_WINDOWED,		// Can only run windowed, not full screen

@@ -4,7 +4,6 @@
 #include "Button.h"
 #include "Frend.h"
 #include "InGameOp.h"
-#include "Init.h"
 #include "IntImage.h"
 #include "Label.h"
 #include "Objects.h"
@@ -17,7 +16,7 @@
 #include "difficulty.h"
 #include "display.h"
 #include "display3d.h"
-#include "hci.h"					// for intShowPower
+#include "hci.h"				 
 #include "intdisplay.h"
 #include "ivisdef.h"
 #include "keyedit.h"
@@ -29,7 +28,7 @@
 #include "netplay.h"
 #include "pieFunc.h"
 #include "seqDisp.h"
-#include "text.h"					// to get at string resources.
+#include "text.h"					 
 #include "vid.h"
 #include "warzoneConfig.h"
 #include "widget.h"
@@ -47,35 +46,18 @@ int StartWithGame = 1;	// New game starts in Cam 1.
 char OnString[] = {"On "};
 char OffString[] = {"Off"};
 
-#ifdef _WIN32
 STRING strFog[MAX_STR_LENGTH];
 STRING strTrans[MAX_STR_LENGTH];
-#endif
-
-#ifdef PSX
-#define PSX_DIFFICULTY_MENU		// Enable difficulty levels on PSX.
-
-UWORD OptionMenuDepth = 0;UWORD StartMenuDepth = 0;
-#endif
 
 // ////////////////////////////////////////////////////////////////////////////
 // Local Definitions
 // iPalette			titlePalette;
 int FEFont;
-//int				FEBigFont;
-#ifndef NON_INTERACT
 char pLevelName[MAX_LEVEL_NAME_SIZE + 1];	//256];			// vital! the wrf file to use.
-#else
-char pLevelName[] = "ROCKIES";
-#endif
-//#ifdef PSX
-//STRING			saveGameName[256];			//the name of the save game to load from the front end
-//#endif
 BOOL bForceEditorLoaded = FALSE;
 BOOL bUsingKeyboard = FALSE;		// to disable mouse pointer when using keys.
 BOOL bUsingSlider = FALSE;
 
-static tMode g_tModeNext;
 static BOOL bInFastPlay = FALSE;
 
 // This is used on the PSX so that things like the mission result screen
@@ -83,11 +65,7 @@ static BOOL bInFastPlay = FALSE;
 // Currently just returns FALSE on the PC.
 BOOL GetInFastPlay(void)
 {
-#ifdef PSX
-  return bInFastPlay;
-#else
   return FALSE;
-#endif
 }
 
 // ////////////////////////////////////////////////////////////////////////////
@@ -281,31 +259,28 @@ BOOL runTitleMenu(void)
 {
   UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
-  if (!cdspan_ProcessCDChange(id))
+  switch (id)
   {
-    switch (id)
-    {
-      case FRONTEND_QUIT:
-        changeTitleMode(CREDITS);
-        break;
-      case FRONTEND_MULTIPLAYER:
-        changeTitleMode(MULTI);
-        break;
-      case FRONTEND_SINGLEPLAYER:
-        changeTitleMode(SINGLE);
-        break;
-      case FRONTEND_OPTIONS:
-        changeTitleMode(OPTIONS);
-        break;
-      case FRONTEND_PLAYINTRO:
-        changeTitleMode(SHOWINTRO);
-        break;
-      case FRONTEND_TUTORIAL:
-        changeTitleMode(TUTORIAL);
-        break;
-      default:
-        break;
-    }
+    case FRONTEND_QUIT:
+      changeTitleMode(CREDITS);
+      break;
+    case FRONTEND_MULTIPLAYER:
+      changeTitleMode(MULTI);
+      break;
+    case FRONTEND_SINGLEPLAYER:
+      changeTitleMode(SINGLE);
+      break;
+    case FRONTEND_OPTIONS:
+      changeTitleMode(OPTIONS);
+      break;
+    case FRONTEND_PLAYINTRO:
+      changeTitleMode(SHOWINTRO);
+      break;
+    case FRONTEND_TUTORIAL:
+      changeTitleMode(TUTORIAL);
+      break;
+    default:
+      break;
   }
 
   DrawBegin();
@@ -429,52 +404,27 @@ BOOL runSinglePlayerMenu(void)
   {
     id = widgRunScreen(psWScreen);						// Run the current set of widgets 
 
-    /* GJ to TC - this call processes the CD change widget box */
-    if (!cdspan_ProcessCDChange(id))
+    switch (id)
     {
-      switch (id)
-      {
-        case FRONTEND_NEWGAME:
-          frontEndNewGame();
-          break;
+      case FRONTEND_NEWGAME:
+        frontEndNewGame();
+        break;
 
-        case FRONTEND_LOADGAME:
-          addLoadSave(LOAD_FRONTEND, "savegame\\", "gam",
-                      strresGetString(psStringRes, STR_MR_LOAD_GAME));	// change mode when loadsave returns
-          break;
-          //#endif
+      case FRONTEND_LOADGAME:
+        addLoadSave(LOAD_FRONTEND, "savegame\\", "gam",
+                    strresGetString(psStringRes, STR_MR_LOAD_GAME));	// change mode when loadsave returns
+        break;
+      case FRONTEND_QUIT:
+        changeTitleMode(TITLE);
+        break;
 
-#ifdef PSX
-        case FRONTEND_QUIT:
-          if (StartMenuDepth == 0) { changeTitleMode(TITLE); }
-          else
-          {
-            StartMenuDepth = 0;
-            changeTitleMode(SINGLE);
-          } break;
-#else
-        case FRONTEND_QUIT:
-          changeTitleMode(TITLE);
-          break;
-#endif
-
-        default:
-          break;
-      }
+      default:
+        break;
     }
 
     if (CancelPressed())
     {
-#ifdef PSX
-      if (StartMenuDepth == 0) { changeTitleMode(TITLE); }
-      else
-      {
-        StartMenuDepth = 0;
-        changeTitleMode(SINGLE);
-      }
-#else
       changeTitleMode(TITLE);
-#endif
     }
   }
 
@@ -533,10 +483,10 @@ BOOL runMultiPlayerMenu(void)
       if (!bForceEditorLoaded)
       {
         initLoadingScreen(TRUE, TRUE);
-        if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize, psGameHeap))
+        if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))
           return FALSE;
 
-        if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize, psGameHeap))
+        if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))
           return FALSE;
 
         bForceEditorLoaded = TRUE;

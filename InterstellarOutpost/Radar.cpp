@@ -1,8 +1,8 @@
 #include "pch.h"
 #include "Radar.h"
-#include "component.h"
 #include "Display.h"
 #include "Display3D.h"
+#include "component.h"
 
 #include "GTime.h"
 #include "Hci.h"
@@ -10,15 +10,14 @@
 #include "Loop.h"
 #include "Map.h"
 #include "Mission.h"
-#include "multiplay.h"
 #include "Objects.h"
-#include "piedef.h"
+#include "multiplay.h"
 #include "pieFunc.h"
-#include "piematrix.h"
 #include "piePalette.h"
 #include "pieState.h"
+#include "piedef.h"
+#include "piematrix.h"
 #include "rendmode.h"
-#include "Screen.h"
 
 #define HIT_NOTIFICATION	(GAME_TICKS_PER_SEC*2)
 

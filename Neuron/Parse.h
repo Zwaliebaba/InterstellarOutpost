@@ -104,7 +104,7 @@ using ARRAY_BLOCK = struct _array_block
 /* Type for a constant symbol */
 using CONST_SYMBOL = struct _const_symbol
 {
-  STRING* pIdent;	// variable's identifier
+  const STRING* pIdent;	// variable's identifier
   INTERP_TYPE type;		// variable type
 
   /* The actual value of the constant. 

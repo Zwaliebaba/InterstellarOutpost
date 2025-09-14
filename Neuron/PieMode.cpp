@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "Pieclip.h"
+#include "Screen.h"
 #include "d3dmode.h"
 #include "pieFunc.h"
 #include "pieMatrix.h"

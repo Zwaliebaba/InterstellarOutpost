@@ -30,6 +30,7 @@
 #include "Netplay.h"
 #include "netprov.h"
 #include "Objects.h"
+#include "Screen.h"
 #include "pieclip.h"
 #include "piedef.h"
 #include "pieMatrix.h"
@@ -178,7 +179,7 @@ void loadMapPreview(void)
     coltab[col] = pal_GetNearestColour(col * 16, col * 16, col * 16);
 
   DDPIXELFORMAT* pDDPixelFormat = screenGetBackBufferPixelFormat();
-  if (pDDPixelFormat->dwRGBBitCount == 16)
+  if (pDDPixelFormat->dwRGBBitCount >= 16)
     bitDepth = 16;
   else
     bitDepth = 8;
@@ -229,7 +230,7 @@ void loadMapPreview(void)
   plotStructurePreview(&backDropSprite, scale, offX, offY);
 
   if (bitDepth != 8)
-    bufferTo16Bit(tempBmp, backDropBmp, (pie_GetRenderEngine() == ENGINE_GLIDE));		// convert
+    bufferTo16Bit(tempBmp, backDropBmp, false);		// convert
 
   screen_SetBackDrop(backDropBmp, BACKDROP_WIDTH, BACKDROP_HEIGHT);
   hideTime = gameTime;

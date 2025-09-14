@@ -1,10 +1,10 @@
 #pragma once
 
-#include "animobj.h"
 #include "Base.h"
+#include "DroidDef.h"
 #include "StatsDef.h"
 #include "Weapons.h"
-#include "DroidDef.h"
+#include "animobj.h"
 
 #define NUM_FACTORY_MODULES	2
 #define NUM_RESEARCH_MODULES 4
@@ -38,30 +38,10 @@ enum
   REF_MISSILE_SILO,
   REF_SAT_UPLINK,         //added for updates - AB 8/6/99
 
-  //REF_WALLH,     //the following are needed for the demo
-  //REF_WALLV,		
-  //REF_CORNER1,
-  //REF_CORNER2,
-  //REF_CORNER3,
-  //REF_CORNER4,
-  //REF_GATE1,
-  //REF_GATE2,
-  //REF_GATE3,
-  //REF_GATE4,
-  //REF_TOWER1,
-  //REF_TOWER2,
-  //REF_TOWER3,
-  //REF_TOWER4,
-  //REF_VANH,
-  //REF_VANV,
-  //REF_JEEP,
-  //REF_TANKERH,
-  //REF_TANKERV,
-
   NUM_DIFF_BUILDINGS,		//need to keep a count of how many types for IMD loading
 };
 
-using POSITION_TYPE = enum _position_type
+enum POSITION_TYPE
 {
   POS_DELIVERY,		//Delivery Points NOT wayPoints
   POS_PROXDATA,	//proximity messages that are data generated
@@ -69,22 +49,18 @@ using POSITION_TYPE = enum _position_type
   POS_TEMPDELIVERY //SAVE ONLY delivery point for factory currently assigned to commander
 };
 
-#define POSITION_OBJ \
-	POSITION_TYPE	type;				/*the type of position obj - FlagPos or ProxDisp*/ \
-	UDWORD			frameNumber;		/*when the Position was last drawn*/ \
-	UDWORD			screenX;			/*screen coords and radius of Position imd */ \
-	UDWORD			screenY; \
-	UDWORD			screenR; \
-	UDWORD			player;				/*which player the Position belongs to*/ \
-	BOOL			selected			/*flag to indicate whether the Position 
-										is to be highlighted*/
-
 struct OBJECT_POSITION
 {
-  POSITION_OBJ;
+  POSITION_TYPE type;
+  UDWORD frameNumber;
+  UDWORD screenX;
+  UDWORD screenY;
+  UDWORD screenR;
+  UDWORD player;
+  BOOL selected;
 };
 
-struct FLAG_POSITION : public OBJECT_POSITION
+struct FLAG_POSITION : OBJECT_POSITION
 {
   iVector coords;							//the world coords of the Position
   //Position is to be highlighted
@@ -96,13 +72,12 @@ struct FLAG_POSITION : public OBJECT_POSITION
 //only allowed one weapon per structure (more memory for Tim) 
 #define STRUCT_MAXWEAPS		1
 
-using STRUCT_STRENGTH = enum _struct_strength
+enum STRUCT_STRENGTH
 {
   STRENGTH_SOFT,
   STRENGTH_MEDIUM,
   STRENGTH_HARD,
   STRENGTH_BUNKER,
-
   NUM_STRUCT_STRENGTH,
 };
 
@@ -111,62 +86,35 @@ using STRUCT_STRENGTH = enum _struct_strength
 using STRUCTSTRENGTH_MODIFIER = UWORD;
 
 //this structure is used to hold the permenant stats for each type of building
-struct STRUCTURE_STATS
+struct STRUCTURE_STATS : BASE_STATS
 {
-  STATS_BASE;						/* basic stats */
   UDWORD type;				/* the type of structure */
   TECH_LEVEL techLevel;			/* technology level of the structure */
   STRUCT_STRENGTH strength;		/* strength against the weapon effects */
-  UDWORD terrainType;		/*The type of terrain the structure has to be 
-									  built next to - may be none*/
+  UDWORD terrainType;		/*The type of terrain the structure has to be built next to - may be none*/
   UDWORD baseWidth;			/*The width of the base in tiles*/
   UDWORD baseBreadth;		/*The breadth of the base in tiles*/
   UDWORD foundationType;		/*The type of foundation for the structure*/
-  UDWORD buildPoints;		/*The number of build points required to build
-									  the structure*/
-  UDWORD height;				/*The height above/below the terrain - negative
-									  values denote below the terrain*/
-  UDWORD armourValue;		/*The armour value for the structure - can be 
-									  upgraded */
-  UDWORD bodyPoints;			/*The structure's body points - A structure goes
-									  off-line when 50% of its body points are lost*/
-  UDWORD repairSystem;		/*The repair system points are added to the body
-									  points until fully restored . The points are 
-									  then added to the Armour Points*/
+  UDWORD buildPoints;		/*The number of build points required to build the structure*/
+  UDWORD height;				/*The height above/below the terrain - negative values denote below the terrain*/
+  UDWORD armourValue;		/*The armour value for the structure - can be  upgraded */
+  UDWORD bodyPoints;			/*The structure's body points - A structure goes off-line when 50% of its body points are lost*/
+  UDWORD repairSystem;		/*The repair system points are added to the body points until fully restored . After added to the Armour Points*/
   UDWORD powerToBuild;		/*How much power the structure requires to build*/
-  //NOT USED ANYMORE - AB 24/01/99
-  /*UDWORD		minimumPower;		The minimum power requirement to start building
-                      the structure*/
-  UDWORD resistance;			/*The number used to determine whether a 
-									  structure can resist an enemy takeover - 
-									  0 = cannot be attacked electrically*/
-  //NOT USED ANYMORE - AB 24/01/99
-  /*UDWORD		quantityLimit;		The maximum number that a player can have - 
-                    0 = no limit 1 = only 1 allowed etc*/
+  UDWORD resistance;			/*The number used if a structure can resist an enemy takeover - 0 = cannot be attacked electrically*/
   UDWORD sizeModifier;		/*The larger the target, the easier to hit*/
   struct iIMDShape* pIMD;		/*The IMD to draw for this structure */
   struct iIMDShape* pBaseIMD;	/*The base IMD to draw for this structure */
-  struct _ecm_stats* pECM;		/*Which ECM is standard for the structure - 
-									  if any*/
-  struct _sensor_stats* pSensor;	/*Which Sensor is standard for the structure - 
-									  if any*/
-  //NOT USED ANYMORE - AB 24/01/99
-  /*UDWORD		weaponSlots;		/Number of weapons that can be attached to the
-                    building/
-  UDWORD		numWeaps;			/Number of weapons for default /
-  SDWORD		defaultWeap;		/The default weapon/
-    
-  struct _weapon_stats **asWeapList;		/List of pointers to default weapons/
-    */
-  struct _weapon_stats* psWeapStat;    //can only have one weapon now
+  struct ECM_STATS* pECM;		/*Which ECM is standard for the structure - if any*/
+  struct SENSOR_STATS* pSensor;	/*Which Sensor is standard for the structure - if any*/
+  struct WEAPON_STATS* psWeapStat;    //can only have one weapon now
 
   UDWORD numFuncs;			/*Number of functions for default*/
   SDWORD defaultFunc;		/*The default function*/
-  struct _function** asFuncList;		/*List of pointers to allowable functions - 
-									  unalterable*/
+  struct FUNCTION** asFuncList;		// List of pointers to allowable functions - unalterable
 };
 
-using STRUCT_STATES = enum _struct_states
+enum STRUCT_STATES
 {
   SS_BEING_BUILT,
   SS_BUILT,
@@ -185,25 +133,17 @@ struct RESEARCH_FACILITY
   UDWORD timeStarted;			/* The time the building started on the subject*/
   UDWORD researchPoints;			/* Research Points produced per research cycle*/
   UDWORD timeToResearch;			/* Time taken to research the topic*/
-  BASE_STATS* psBestTopic;	/* The topic with the most research points 
-										   that was last performed*/
-  UDWORD powerAccrued;			/* used to keep track of power before 
-										   researching a topic*/
+  BASE_STATS* psBestTopic;	/* The topic with the most research points that was last performed*/
+  UDWORD powerAccrued;			/* used to keep track of power before researching a topic*/
   UDWORD timeStartHold;		    /* The time the research facility was put on hold*/
 };
 
-using FACTORY = struct _factory
+struct FACTORY
 {
-  UBYTE capacity;			/* The max size of body the factory 
-											   can produce*/
-  UBYTE quantity;			/* The number of droids to produce OR for 
-											   selectedPlayer, how many loops to perform*/
+  UBYTE capacity;			/* The max size of body the factory can produce*/
+  UBYTE quantity;			/* The number of droids to produce OR for selectedPlayer, how many loops to perform*/
   UBYTE loopsPerformed;		/* how many times the loop has been performed*/
-  //struct _propulsion_types*	propulsionType;		
-  //UBYTE				propulsionType;		/* The type of propulsion the facility 
-  //										   can produce*/
-  UBYTE productionOutput;	/* Droid Build Points Produced Per 
-											   Build Cycle*/
+  UBYTE productionOutput;	/* Droid Build Points Produced Per  Build Cycle*/
   UDWORD powerAccrued;		/* used to keep track of power before building a droid*/
   BASE_STATS* psSubject;			/* the subject the structure is working on */
   UDWORD timeStarted;		/* The time the building started on the subject*/
@@ -213,30 +153,24 @@ using FACTORY = struct _factory
   struct FORMATION* psFormation;		// formation for the droids that are produced
   DROID* psCommander;	    // command droid to produce droids for (if any)
   UDWORD secondaryOrder;     // secondary order state for all units coming out of the factory
-  // added AB 22/04/99
-
-  //these are no longer required - yipee!
-  // The group the droids produced by this factory belong to - used for Missions
-  //struct _droid_group		*psGroup;
-  //struct _droid			*psGrpNext;
 };
 
-using RES_EXTRACTOR = struct _res_extractor
+struct RES_EXTRACTOR
 {
   UDWORD power;				/*The max amount of power that can be extracted*/
   UDWORD timeLastUpdated;	/*time the Res Extr last got points*/
   BOOL active;				/*indicates when the extractor is on ie digging up oil*/
-  struct _structure* psPowerGen;		/*owning power generator*/
+  struct STRUCTURE* psPowerGen;		/*owning power generator*/
 };
 
-using POWER_GEN = struct _power_gen
+struct POWER_GEN
 {
   UDWORD power;				/*The max power that can be used - NOT USED 21/04/98*/
   UDWORD multiplier;			/*Factor to multiply output by - percentage*/
   UDWORD capacity;			/* Number of upgrade modules added*/
 
-  //struct _structure	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
-  struct _structure* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
+  //struct STRUCTURE	*apResExtractors[NUM_POWER_MODULES + 1];/*pointers to the res ext
+  struct STRUCTURE* apResExtractors[NUM_POWER_MODULES];/*pointers to the res ext
 																associated with this gen*/
 };
 
@@ -267,10 +201,10 @@ using REARM_PAD = struct _rearm_pad
 };
 
 //this structure is used whenever an instance of a building is required in game
-using STRUCTURE = struct _structure
+using STRUCTURE = struct STRUCTURE
 {
   /* The common structure elements for all objects */
-  BASE_ELEMENTS(struct _structure);
+  BASE_ELEMENTS(struct STRUCTURE);
 
   //	UDWORD		ref;
   STRUCTURE_STATS* pStructureType;		/* pointer to the structure stats for this 

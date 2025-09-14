@@ -29,42 +29,25 @@ enum FUNCTION_TYPES
   NUMFUNCTIONS,
 };
 
-/*Common stats for all Structure Functions*/
-
-#ifdef HASH_NAMES
-#define FUNCTION_STATS \
-	UDWORD		ref;			/* Unique ID of the item */ \
-	UDWORD		NameHash;	/* Hashed version of Text name of the component */ \
-	UBYTE		type			/* The type of Function */
-#else
-#define FUNCTION_STATS \
-	UDWORD		ref;			/* Unique ID of the item */ \
-	STRING*		pName;			/* Text name of the component */ \
-	UBYTE		type			/* The type of Function */
-#endif
 /*Common struct for all functions*/
-using FUNCTION = struct _function
+struct FUNCTION
 {
-  FUNCTION_STATS;
+  UDWORD ref;
+  STRING* pName;
+  UBYTE type;
 };
 
 /*To repair droids that enter the repair facility*/
-using REPAIR_DROID_FUNCTION = struct _repair_droid_function
+struct REPAIR_DROID_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UDWORD repairPoints;	/*The number of repair points used to reduce 
 									  damage to the droid. These repair points can 
 									  restore even destroyed droid components*/
 };
 
 /*To generate and supply power to other structures*/
-using POWER_GEN_FUNCTION = struct _power_gen_function
+struct POWER_GEN_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UDWORD powerOutput;		/*How much power is generated per power cycle*/
   UDWORD powerMultiplier;	/*Multiplies the output - upgradeable*/
   UDWORD criticalMassChance;	/*The % chance of an explosion when the power 
@@ -76,34 +59,22 @@ using POWER_GEN_FUNCTION = struct _power_gen_function
 };
 
 /*function used by walls to define which corner to use*/
-using WALL_FUNCTION = struct _wall_function
+struct WALL_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-#ifdef HASH_NAMES
-	UDWORD						StructNameHash;
-#else
   STRING* pStructName;		//storage space for the name so can work out
-#endif
   //which stat when structs are loaded in
   struct STRUCTURE_STATS* pCornerStat;		//pointer to which stat to use as a corner wall
 };
 
 /*function used by Resource Extractor to indicate how much resource is available*/
-using RESOURCE_FUNCTION = struct _resource_function
+using RESOURCE_FUNCTION = struct _resource_function : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UDWORD maxPower;			/*The max amount output from the resource*/
 };
 
 /*To increase a production facilities output*/
-using PRODUCTION_UPGRADE_FUNCTION = struct _production_upgrade_function
+struct PRODUCTION_UPGRADE_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UBYTE outputModifier;		/*The amount added to a facility's Output*/
 
   UBYTE factory;			/*flag to indicate upgrades standard factories*/
@@ -112,48 +83,28 @@ using PRODUCTION_UPGRADE_FUNCTION = struct _production_upgrade_function
 };
 
 /*To manufacture droids designed previously*/
-using PRODUCTION_FUNCTION = struct _production_function
+struct PRODUCTION_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
-  UWORD capacity;			/*The max size of body the factory 
-												  can produce*/
-  UWORD productionOutput;	/*Droid Build Points Produced Per 
-												  Build Cycle*/
-  //struct _propulsion_types*		propulsionType;		
-  //UBYTE					propulsionType;		/*The type of propulsion the facility 
-  //											  can produce*/
+  UWORD capacity;			/*The max size of body the factory can produce*/
+  UWORD productionOutput;	/*Droid Build Points Produced Per Build Cycle*/
 };
 
 /*To research topics available*/
-using RESEARCH_FUNCTION = struct _research_function
+struct RESEARCH_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UDWORD researchPoints;	/*The number of research points added per 
 									  research cycle*/
 };
 
 /*To rearm VTOLs*/
-using REARM_FUNCTION = struct _rearm_function
+struct REARM_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UDWORD reArmPoints;	/*The number of reArm points added per cycle*/
 };
 
-/*Generic upgrade function*/
-#define UPGRADE_FUNCTION_STATS \
-	FUNCTION_STATS;						/*common stats*/ \
-    UWORD			upgradePoints	/*The % to add to the action points*/
-//UBYTE			upgradePoints	/*The % to add to the action points*/
-
-using UPGRADE_FUNCTION = struct _upgrade_function
+struct UPGRADE_FUNCTION : FUNCTION
 {
-  UPGRADE_FUNCTION_STATS;
+  UWORD upgradePoints;
 };
 
 using RESEARCH_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
@@ -162,13 +113,10 @@ using POWER_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
 using REARM_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
 
 /*Upgrade the weapon ROF and accuracy for the weapons of a particular class*/
-using WEAPON_UPGRADE_FUNCTION = struct _weapon_upgrade_function
+struct WEAPON_UPGRADE_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   // GNU C complains about this...
-  //	enum _weapon_class	subClass;		/*which weapons are affected */
+  //	enum WEAPON_CLASS	subClass;		/*which weapons are affected */
   // So need to do it this way...
   WEAPON_CLASS subClass;			/*which weapons are affected */
   UBYTE firePause;			/*The % to decrease the fire pause */
@@ -181,22 +129,16 @@ using WEAPON_UPGRADE_FUNCTION = struct _weapon_upgrade_function
 };
 
 /*Upgrade the structure stats for all non wall and defence structures*/
-using STRUCTURE_UPGRADE_FUNCTION = struct _structure_upgrade_function
+struct STRUCTURE_UPGRADE_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UWORD armour;			/*The % to increase the armour value*/
   UWORD body;			/*The % to increase the body points*/
   UWORD resistance;		/*The % to increase the resistance*/
 };
 
 /*Upgrade the structure stats for all wall and defence structures*/
-using WALLDEFENCE_UPGRADE_FUNCTION = struct _wallDefence_upgrade_function
+struct WALLDEFENCE_UPGRADE_FUNCTION : FUNCTION
 {
-  //common stats
-  FUNCTION_STATS;
-
   UWORD armour;			/*The % to increase the armour value*/
   UWORD body;			/*The % to increase the body points*/
 };
@@ -205,9 +147,8 @@ using DROIDREPAIR_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
 using DROIDECM_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
 using DROIDCONSTR_UPGRADE_FUNCTION = UPGRADE_FUNCTION;
 
-using DROIDBODY_UPGRADE_FUNCTION = struct _droidBody_upgrade_function
+struct DROIDBODY_UPGRADE_FUNCTION : UPGRADE_FUNCTION
 {
-  UPGRADE_FUNCTION_STATS;
   UWORD body;		//The % to increase the whole vehicle body points by*/
   UWORD armourValue[NUM_WEAPON_CLASS];
   UBYTE cyborg;		//flag to specify the upgrade is valid for cyborgs
@@ -215,8 +156,7 @@ using DROIDBODY_UPGRADE_FUNCTION = struct _droidBody_upgrade_function
 										  for droids (non cyborgs!)*/
 };
 
-using DROIDSENSOR_UPGRADE_FUNCTION = struct _droidsensor_upgrade_function
+struct DROIDSENSOR_UPGRADE_FUNCTION : UPGRADE_FUNCTION
 {
-  UPGRADE_FUNCTION_STATS;
   UWORD range;		// % to increase range by
 };

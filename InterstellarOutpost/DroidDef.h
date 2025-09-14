@@ -1,11 +1,11 @@
 #pragma once
 
-#include "animobj.h"
 #include "Base.h"
 #include "Deliverance.h"
 #include "MoveDef.h"
 #include "StatsDef.h"
 #include "Weapons.h"
+#include "animobj.h"
 
 /* The number of components in the asParts / asBits arrays */
 #define DROID_MAXCOMP		(COMP_NUMCOMPONENTS - 1)//(COMP_NUMCOMPONENTS - 2)
@@ -18,9 +18,10 @@
 #define	CALC_DROID_SMOKE_INTERVAL(x) ((((100-x)+10)/10) * DROID_DAMAGE_SCALING)
 
 //defines how many times to perform the iteration on looking for a blank location
-#define LOOK_FOR_EMPTY_TILE		20
+constexpr UBYTE LOOK_FOR_EMPTY_TILE = 20;
+
 //used to get a location next to a droid - withinh one tile
-#define LOOK_NEXT_TO_DROID		8
+constexpr UBYTE LOOK_NEXT_TO_DROID = 8;
 
 /* The different types of droid */
 // NOTE, if you add to, or change this list then you'll need
@@ -50,18 +51,12 @@ struct COMPONENT
   UBYTE nStat;				// Allowing a maximum of 255 stats per file
 };
 
-struct PROGRAM
-{
-  struct _program_stats* psStats;
-};
-
 // maximum number of queued orders
 #define ORDER_LIST_MAX		10
 
 struct ORDER_LIST
 {
   SDWORD order;
-  //BASE_OBJECT	*psObj;
   void* psOrderTarget; //this needs to cope with objects and stats
   UWORD x, y, x2, y2;      //line build requires two sets of coords
 };
@@ -71,8 +66,7 @@ struct ORDER_LIST
 
 struct DROID_TEMPLATE : BASE_STATS
 {
-  // on the PC this contains the full editable ascii name of the template
-  // on the PSX this is not used, the full name is NON-EDITABLE and is generated from the template components e.g. Viper Mk I
+  // this contains the full editable ascii name of the template
   STRING aName[DROID_MAXNAME];
 
   UBYTE NameVersion;			// Version number used in name (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied to droid structure
@@ -83,13 +77,12 @@ struct DROID_TEMPLATE : BASE_STATS
    */
   SDWORD asParts[DROID_MAXCOMP];
 
-  UDWORD buildPoints;				/*total build points required to manufacture 
-												  the droid*/
-  UDWORD powerPoints;				/*total power points required to build/maintain
-												  the droid */
-  UDWORD storeCount;					/*used to load in weaps and progs*/
-  /* The weapon systems */
-  UDWORD numWeaps;					/* Number of weapons*/
+  UDWORD buildPoints;				// total build points required to manufacture the droid
+  UDWORD powerPoints;				// total power points required to build/maintain the droid 
+  UDWORD storeCount;					// used to load in weaps and progs
+
+  // The weapon systems 
+  UDWORD numWeaps;					// Number of weapons
   UDWORD asWeaps[DROID_MAXWEAPS];	/* weapon indices */
 
   DROID_TYPE droidType;					// The type of droid
@@ -102,22 +95,10 @@ struct DROID
   /* The common structure elements for all objects */
   BASE_ELEMENTS(DROID);
 
-#ifdef _WIN32
   //Ascii name of the droid - This is generated from the droid template and can not be changed by the game player after creation.
   STRING aName[DROID_MAXNAME];
-#else
-	// If the droid is from the database a hashed value pointing to its name is stored, if it is user created then it is NULL, and its name must be created from the droids components (see templates)
-	UDWORD		HashedDroidName;
-#endif
-  //	UBYTE 		NameVersion;			// Version number used for generating on-the-fly names (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied from droid template
 
   DROID_TYPE droidType;			// The type of droid
-
-  /* Possibly a set of function pointers here to be called when
-   * damage is done to a component, power is low ...
-   */
-
-  //	DROID_TEMPLATE	*pTemplate;		//defines the droids components
 
   /* Holds the specifics for the component parts - allows damage
    * per part to be calculated. Indexed by COMPONENT_TYPE.
@@ -137,50 +118,35 @@ struct DROID
   UDWORD originalBody;		//the original body points
   UDWORD body;				// the current body points
   UDWORD armour[NUM_WEAPON_CLASS];
-  //UDWORD		power;
-  //tjc	UDWORD		imdNum;
   UWORD numKills;
-  //UWORD		turretRotRate; THIS IS A CONSTANT
   UWORD turretRotation;
   UWORD turretPitch;	//*
   UBYTE
   NameVersion;			// Version number used for generating on-the-fly names (e.g. Viper Mk "I" would be stored as 1 - Viper Mk "X" as 10)  - copied from droid template
   UBYTE currRayAng;
-  //	UDWORD		numKills;
 
   SWORD resistance;             //used in Electronic Warfare
 
-  //	SDWORD		activeWeapon;		// The currently selected weapon
-  //UDWORD		numWeaps;
   WEAPON asWeaps[DROID_MAXWEAPS];
-
-  //SDWORD		activeProg;			// The currently running program
-  //UDWORD		numProgs;
-  //PROGRAM		asProgs[DROID_MAXPROGS];
 
   // The group the droid belongs to
   struct _droid_group* psGroup;
   DROID* psGrpNext;
 
-  struct _structure* psBaseStruct;      //a structure that this droid might be associated with
+  struct STRUCTURE* psBaseStruct;      //a structure that this droid might be associated with
   //for vtols its the rearming pad
 
   // queued orders
-#ifdef _WIN32
   SDWORD listSize;
   ORDER_LIST asOrderList[ORDER_LIST_MAX];
-#endif
 
   /* Order data */
   SDWORD order;
   UWORD orderX, orderY;
   UWORD orderX2, orderY2;
-#ifdef _WIN32
-  // 	BASE_OBJECT	*psLastAttacker;
   UDWORD lastHitWeapon;
   UDWORD timeLastHit;
   BOOL bTargetted;
-#endif
 
   BASE_OBJECT* psTarget;
   struct BASE_STATS* psTarStats;
@@ -205,7 +171,5 @@ struct DROID
   MOVE_CONTROL sMove;
   ANIM_OBJECT* psCurAnim;
 
-#ifdef _WIN32
   SDWORD iAudioID;
-#endif
 };

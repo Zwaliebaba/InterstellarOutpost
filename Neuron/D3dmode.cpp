@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Screen.h"
 #include "d3d.h"
 #include "d3drender.h"
 #include "pieClip.h"

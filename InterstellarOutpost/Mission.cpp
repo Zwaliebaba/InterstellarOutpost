@@ -1,7 +1,6 @@
 #include "pch.h"
 #include "Action.h"
 #include "BitImage.h"
-#include "CDSpan.h"
 #include "Cluster.h"
 #include "Console.h"
 #include "Display.h"
@@ -3125,10 +3124,6 @@ void intProcessMissionResult(UDWORD id)
 {
   W_BUTINIT sButInit;
 
-#ifdef _WIN32
-  /* GJ to TC - this call processes the CD change widget box */
-  if (!cdspan_ProcessCDChange(id))
-#endif
     switch (id)
     {
 #ifdef _WIN32

@@ -7000,7 +7000,6 @@
     <ClCompile Include="AudioId.cpp" />
     <ClCompile Include="Bridge.cpp" />
     <ClCompile Include="Bucket3d.cpp" />
-    <ClCompile Include="CDSpan.cpp" />
     <ClCompile Include="Cheat.cpp" />
     <ClCompile Include="clParse.cpp" />
     <ClCompile Include="Cluster.cpp" />
@@ -7121,7 +7120,6 @@
     <ClInclude Include="Bucket3d.h" />
     <ClInclude Include="Bullet.h" />
     <ClInclude Include="BulletDef.h" />
-    <ClInclude Include="CDSpan.h" />
     <ClInclude Include="Cheat.h" />
     <ClInclude Include="clParse.h" />
     <ClInclude Include="Cluster.h" />

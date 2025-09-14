@@ -69,9 +69,6 @@
     <ClCompile Include="DXInput.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
-    <ClCompile Include="Font.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
     <ClCompile Include="Frame.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -88,9 +85,6 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Mem.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Mono.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Resource_l.cpp">
@@ -338,9 +332,6 @@
     <ClInclude Include="DXInput.h">
       <Filter>Framework</Filter>
     </ClInclude>
-    <ClInclude Include="Font.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
     <ClInclude Include="Fractions.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -369,9 +360,6 @@
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="MemInt.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Mono.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="ResLY.h">

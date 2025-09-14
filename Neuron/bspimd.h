@@ -39,7 +39,7 @@ typedef struct BSPPTRLIST
 typedef struct BNODE
 {
   BINTREE_STUFF(BNODE);
-} BNODE, *PSBNODE;
+} *PSBNODE;
 
 #define TOLERANCE (10)
 

@@ -1,13 +1,6 @@
 #include "pch.h"
 #include "ScriptTabs.h"
-#include "design.h"			// for the iddes_...
-#include "display.h"		// for the MT_...  
 #include "HCI.h"
-#include "intfac.h"
-#include "levels.h"
-#include "message.h"
-#include "mission.h"
-#include "multiplay.h"
 #include "Order.h"
 #include "Script.h"
 #include "ScriptAI.h"
@@ -16,7 +9,13 @@
 #include "ScriptFuncs.h"
 #include "ScriptObj.h"
 #include "ScriptVals.h"
-#include "widget.h"
+#include "design.h"			// for the iddes_...
+#include "display.h"		// for the MT_...  
+#include "intfac.h"
+#include "levels.h"
+#include "message.h"
+#include "mission.h"
+#include "multiplay.h"
 
 /* The table of user defined types
  * The format is :
@@ -26,25 +25,38 @@
  * The access type controls whether the type is a simple data type or an object type.
  */
 TYPE_SYMBOL asTypeTable[] = {
-  {ST_INTMESSAGE, AT_SIMPLE, "INTMESSAGE", scrValDefSave, scrValDefLoad}, {ST_BASEOBJECT, AT_OBJECT, "BASEOBJ", scrValDefSave, scrValDefLoad},
-  {ST_DROID, AT_OBJECT, "DROID", scrValDefSave, scrValDefLoad}, {ST_STRUCTURE, AT_OBJECT, "STRUCTURE", scrValDefSave, scrValDefLoad},
-  {ST_FEATURE, AT_OBJECT, "FEATURE", scrValDefSave, scrValDefLoad}, {ST_BASESTATS, AT_SIMPLE, "BASESTATS", scrValDefSave, scrValDefLoad},
+  {ST_INTMESSAGE, AT_SIMPLE, "INTMESSAGE", scrValDefSave, scrValDefLoad},
+  {ST_BASEOBJECT, AT_OBJECT, "BASEOBJ", scrValDefSave, scrValDefLoad},
+  {ST_DROID, AT_OBJECT, "DROID", scrValDefSave, scrValDefLoad},
+  {ST_STRUCTURE, AT_OBJECT, "STRUCTURE", scrValDefSave, scrValDefLoad},
+  {ST_FEATURE, AT_OBJECT, "FEATURE", scrValDefSave, scrValDefLoad},
+  {ST_BASESTATS, AT_SIMPLE, "BASESTATS", scrValDefSave, scrValDefLoad},
 
   // Component types
-  {ST_COMPONENT, AT_SIMPLE, "COMPONENT", scrValDefSave, scrValDefLoad}, {ST_BODY, AT_SIMPLE, "BODY", scrValDefSave, scrValDefLoad},
-  {ST_PROPULSION, AT_SIMPLE, "PROPULSION", scrValDefSave, scrValDefLoad}, {ST_ECM, AT_SIMPLE, "ECM", scrValDefSave, scrValDefLoad},
-  {ST_SENSOR, AT_SIMPLE, "SENSOR", scrValDefSave, scrValDefLoad}, {ST_CONSTRUCT, AT_SIMPLE, "CONSTRUCT", scrValDefSave, scrValDefLoad},
-  {ST_WEAPON, AT_SIMPLE, "WEAPON", scrValDefSave, scrValDefLoad}, {ST_REPAIR, AT_SIMPLE, "REPAIR", scrValDefSave, scrValDefLoad},
-  {ST_BRAIN, AT_SIMPLE, "BRAIN", scrValDefSave, scrValDefLoad}, {ST_TEMPLATE, AT_SIMPLE, "TEMPLATE", scrValDefSave, scrValDefLoad},
+  {ST_COMPONENT, AT_SIMPLE, "COMPONENT", scrValDefSave, scrValDefLoad},
+  {ST_BODY, AT_SIMPLE, "BODY", scrValDefSave, scrValDefLoad},
+  {ST_PROPULSION, AT_SIMPLE, "PROPULSION", scrValDefSave, scrValDefLoad},
+  {ST_ECM, AT_SIMPLE, "ECM", scrValDefSave, scrValDefLoad},
+  {ST_SENSOR, AT_SIMPLE, "SENSOR", scrValDefSave, scrValDefLoad},
+  {ST_CONSTRUCT, AT_SIMPLE, "CONSTRUCT", scrValDefSave, scrValDefLoad},
+  {ST_WEAPON, AT_SIMPLE, "WEAPON", scrValDefSave, scrValDefLoad},
+  {ST_REPAIR, AT_SIMPLE, "REPAIR", scrValDefSave, scrValDefLoad},
+  {ST_BRAIN, AT_SIMPLE, "BRAIN", scrValDefSave, scrValDefLoad},
+  {ST_TEMPLATE, AT_SIMPLE, "TEMPLATE", scrValDefSave, scrValDefLoad},
   {ST_STRUCTUREID, AT_SIMPLE, "STRUCTUREID", scrValDefSave, scrValDefLoad},
   {ST_STRUCTURESTAT, AT_SIMPLE, "STRUCTURESTAT", scrValDefSave, scrValDefLoad},
-  {ST_FEATURESTAT, AT_SIMPLE, "FEATURESTAT", scrValDefSave, scrValDefLoad}, {ST_DROIDID, AT_SIMPLE, "DROIDID", scrValDefSave, scrValDefLoad},
-  {ST_TEXTSTRING, AT_SIMPLE, "TEXTSTRING", scrValDefSave, scrValDefLoad}, {ST_SOUND, AT_SIMPLE, "SOUND", scrValDefSave, scrValDefLoad},
-  {ST_LEVEL, AT_SIMPLE, "LEVEL", scrValDefSave, scrValDefLoad}, {ST_GROUP, AT_OBJECT, "GROUP", scrValDefSave, scrValDefLoad},
+  {ST_FEATURESTAT, AT_SIMPLE, "FEATURESTAT", scrValDefSave, scrValDefLoad},
+  {ST_DROIDID, AT_SIMPLE, "DROIDID", scrValDefSave, scrValDefLoad},
+  {ST_TEXTSTRING, AT_SIMPLE, "TEXTSTRING", scrValDefSave, scrValDefLoad},
+  {ST_SOUND, AT_SIMPLE, "SOUND", scrValDefSave, scrValDefLoad},
+  {ST_LEVEL, AT_SIMPLE, "LEVEL", scrValDefSave, scrValDefLoad},
+  {ST_GROUP, AT_OBJECT, "GROUP", scrValDefSave, scrValDefLoad},
   {ST_RESEARCH, AT_SIMPLE, "RESEARCHSTAT", scrValDefSave, scrValDefLoad},
 
   //private types for code - NOT used in the scripts - hence the ""
-  {ST_POINTER_O, AT_OBJECT, ""}, {ST_POINTER_T, AT_SIMPLE, ""}, {ST_POINTER_S, AT_SIMPLE, ""},
+  {ST_POINTER_O, AT_OBJECT, ""},
+  {ST_POINTER_T, AT_SIMPLE, ""},
+  {ST_POINTER_S, AT_SIMPLE, ""},
 
   /* This final entry marks the end of the type list */
   {0, AT_SIMPLE, "END OF TYPE LIST"},
@@ -57,13 +69,16 @@ TYPE_SYMBOL asTypeTable[] = {
  */
 FUNC_SYMBOL asFuncTable[] = {
   // These functions are part of the script library
-  {"traceOn", interpTraceOn, VAL_VOID, 0, {VAL_VOID}}, {"traceOff", interpTraceOff, VAL_VOID, 0, {VAL_VOID}},
-  {"setEventTrigger", eventSetTrigger, VAL_VOID, 2, {VAL_EVENT, VAL_TRIGGER}}, {"eventTraceLevel", eventSetTraceLevel, VAL_VOID, 1, {VAL_INT}},
+  {"traceOn", interpTraceOn, VAL_VOID, 0, {VAL_VOID}},
+  {"traceOff", interpTraceOff, VAL_VOID, 0, {VAL_VOID}},
+  {"setEventTrigger", eventSetTrigger, VAL_VOID, 2, {VAL_EVENT, VAL_TRIGGER}},
+  {"eventTraceLevel", eventSetTraceLevel, VAL_VOID, 1, {VAL_INT}},
 
   // Trigger functions
   {"objectInRange", scrObjectInRange, VAL_BOOL, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"droidInRange", scrDroidInRange, VAL_BOOL, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"structInRange", scrStructInRange, VAL_BOOL, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}}, {"playerPower", scrPlayerPower, VAL_INT, 1, {VAL_INT}},
+  {"structInRange", scrStructInRange, VAL_BOOL, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
+  {"playerPower", scrPlayerPower, VAL_INT, 1, {VAL_INT}},
   {"objectInArea", scrObjectInArea, VAL_BOOL, 5, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"droidInArea", scrDroidInArea, VAL_BOOL, 5, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"structInArea", scrStructInArea, VAL_BOOL, 5, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
@@ -79,24 +94,51 @@ FUNC_SYMBOL asFuncTable[] = {
   {"structureIdle", scrStructureIdle, VAL_BOOL, 1, {static_cast<INTERP_TYPE>(ST_STRUCTURE)}},
   {"initEnumStruct", scrInitEnumStruct, VAL_VOID, 4, {VAL_BOOL, static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT, VAL_INT}},
   {"enumStruct", scrEnumStruct, static_cast<INTERP_TYPE>(ST_STRUCTURE), 0, {VAL_VOID}},
-  {"structureBeingBuilt", scrStructureBeingBuilt, VAL_BOOL, 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}}, {
-    "structureComplete", scrStructureComplete, VAL_BOOL,		// pc multiplayer only
-    1, {static_cast<INTERP_TYPE>(ST_STRUCTURE)}
+  {"structureBeingBuilt", scrStructureBeingBuilt, VAL_BOOL, 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}},
+  {
+    "structureComplete",
+    scrStructureComplete,
+    VAL_BOOL,		// pc multiplayer only
+    1,
+    {static_cast<INTERP_TYPE>(ST_STRUCTURE)}
   },
   {"structureBuilt", scrStructureBuilt, VAL_BOOL, 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}},
-  {"anyDroidsLeft", scrAnyDroidsLeft, VAL_BOOL, 1, {VAL_INT}}, {"anyStructButWallsLeft", scrAnyStructButWallsLeft, VAL_BOOL, 1, {VAL_INT}},
+  {"anyDroidsLeft", scrAnyDroidsLeft, VAL_BOOL, 1, {VAL_INT}},
+  {"anyStructButWallsLeft", scrAnyStructButWallsLeft, VAL_BOOL, 1, {VAL_INT}},
   {"anyFactoriesLeft", scrAnyFactoriesLeft, VAL_BOOL, 1, {VAL_INT}},
 
   // event functions
   {"enableComponent", scrEnableComponent, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_COMPONENT), VAL_INT}},
   {"makeComponentAvailable", scrMakeComponentAvailable, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_COMPONENT), VAL_INT}},
-  {"enableStructure", scrEnableStructure, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}}, {
-    "isStructureAvailable", scrIsStructureAvailable, VAL_BOOL,	// pc multiplay only
-    2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}
+  {"enableStructure", scrEnableStructure, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}},
+  {
+    "isStructureAvailable",
+    scrIsStructureAvailable,
+    VAL_BOOL,	// pc multiplay only
+    2,
+    {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}
   },
-  {"addDroid", scrAddDroid, static_cast<INTERP_TYPE>(ST_DROID), 4, {static_cast<INTERP_TYPE>(ST_TEMPLATE), VAL_INT, VAL_INT, VAL_INT}},
-  {"addDroidToMissionList", scrAddDroidToMissionList, static_cast<INTERP_TYPE>(ST_DROID), 2, {static_cast<INTERP_TYPE>(ST_TEMPLATE), VAL_INT}},
-  {"buildDroid", scrBuildDroid, VAL_VOID, 4, {static_cast<INTERP_TYPE>(ST_TEMPLATE), static_cast<INTERP_TYPE>(ST_STRUCTURE), VAL_INT, VAL_INT}},
+  {
+    "addDroid",
+    scrAddDroid,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    4,
+    {static_cast<INTERP_TYPE>(ST_TEMPLATE), VAL_INT, VAL_INT, VAL_INT}
+  },
+  {
+    "addDroidToMissionList",
+    scrAddDroidToMissionList,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    2,
+    {static_cast<INTERP_TYPE>(ST_TEMPLATE), VAL_INT}
+  },
+  {
+    "buildDroid",
+    scrBuildDroid,
+    VAL_VOID,
+    4,
+    {static_cast<INTERP_TYPE>(ST_TEMPLATE), static_cast<INTERP_TYPE>(ST_STRUCTURE), VAL_INT, VAL_INT}
+  },
   {"addTemplate", scrAddTemplate, VAL_BOOL, 2, {static_cast<INTERP_TYPE>(ST_TEMPLATE), VAL_INT}},
   {"addReticuleButton", scrAddReticuleButton, VAL_VOID, 1, {VAL_INT}},
   {"removeReticuleButton", scrRemoveReticuleButton, VAL_VOID, 2, {VAL_INT, VAL_BOOL}},
@@ -111,39 +153,56 @@ FUNC_SYMBOL asFuncTable[] = {
   {"attackLocation", scrAttackLocation, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
   {"initGetFeature", scrInitGetFeature, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_FEATURESTAT), VAL_INT, VAL_INT}},
   {"getFeature", scrGetFeature, static_cast<INTERP_TYPE>(ST_FEATURE), 1, {VAL_INT}},
-  {"addFeature", scrAddFeature, static_cast<INTERP_TYPE>(ST_FEATURE), 3, {static_cast<INTERP_TYPE>(ST_FEATURESTAT), VAL_INT, VAL_INT}},
+  {
+    "addFeature",
+    scrAddFeature,
+    static_cast<INTERP_TYPE>(ST_FEATURE),
+    3,
+    {static_cast<INTERP_TYPE>(ST_FEATURESTAT), VAL_INT, VAL_INT}
+  },
   {"destroyFeature", scrDestroyFeature, VAL_VOID, 1, {static_cast<INTERP_TYPE>(ST_FEATURE)}},
   {
-    "addStructure", scrAddStructure, static_cast<INTERP_TYPE>(ST_STRUCTURE), 4,
+    "addStructure",
+    scrAddStructure,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    4,
     {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT, VAL_INT, VAL_INT}
   },
   {"destroyStructure", scrDestroyStructure, VAL_VOID, 1, {static_cast<INTERP_TYPE>(ST_STRUCTURE)}},
   {"centreView", scrCentreView, VAL_VOID, 1, {static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
   {"centreViewPos", scrCentreViewPos, VAL_VOID, 2, {VAL_INT, VAL_INT}},
-  {"getStructure", scrGetStructure, static_cast<INTERP_TYPE>(ST_STRUCTURE), 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}},
+  {
+    "getStructure",
+    scrGetStructure,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    2,
+    {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT}
+  },
   {"getTemplate", scrGetTemplate, static_cast<INTERP_TYPE>(ST_TEMPLATE), 2, {static_cast<INTERP_TYPE>(ST_COMPONENT), VAL_INT}},
   {"getDroid", scrGetDroid, static_cast<INTERP_TYPE>(ST_DROID), 2, {static_cast<INTERP_TYPE>(ST_COMPONENT), VAL_INT}},
   {"setScrollParams", scrSetScrollParams, VAL_VOID, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"setScrollMinX", scrSetScrollMinX, VAL_VOID, 1, {VAL_INT}}, {"setScrollMinY", scrSetScrollMinY, VAL_VOID, 1, {VAL_INT}},
-  {"setScrollMaxX", scrSetScrollMaxX, VAL_VOID, 1, {VAL_INT}}, {"setScrollMaxY", scrSetScrollMaxY, VAL_VOID, 1, {VAL_INT}},
+  {"setScrollMinX", scrSetScrollMinX, VAL_VOID, 1, {VAL_INT}},
+  {"setScrollMinY", scrSetScrollMinY, VAL_VOID, 1, {VAL_INT}},
+  {"setScrollMaxX", scrSetScrollMaxX, VAL_VOID, 1, {VAL_INT}},
+  {"setScrollMaxY", scrSetScrollMaxY, VAL_VOID, 1, {VAL_INT}},
   {"setDefaultSensor", scrSetDefaultSensor, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_SENSOR), VAL_INT}},
   {"setDefaultECM", scrSetDefaultECM, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_ECM), VAL_INT}},
   {"setDefaultRepair", scrSetDefaultRepair, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_REPAIR), VAL_INT}},
   {"setStructureLimits", scrSetStructureLimits, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT, VAL_INT}},
-  {"setAllStructureLimits", scrSetAllStructureLimits, VAL_VOID, 2, {VAL_INT, VAL_INT}}, {"applyLimitSet", scrApplyLimitSet, VAL_VOID, 0, {VAL_VOID}},
+  {"setAllStructureLimits", scrSetAllStructureLimits, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"applyLimitSet", scrApplyLimitSet, VAL_VOID, 0, {VAL_VOID}},
   {"playSound", scrPlaySound, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_SOUND), VAL_INT}},
   {"playSoundPos", scrPlaySoundPos, VAL_VOID, 5, {static_cast<INTERP_TYPE>(ST_SOUND), VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"addConsoleText", scrAddConsoleText, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), VAL_INT}},
   {"showConsoleText", scrShowConsoleText, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), VAL_INT}},
   {"tagConsoleText", scrTagConsoleText, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), VAL_INT}},
-  {"turnPowerOn", scrTurnPowerOn, VAL_VOID, 0, {VAL_VOID}}, {"turnPowerOff", scrTurnPowerOff, VAL_VOID, 0, {VAL_VOID}},
-  {"tutorialEnd", scrTutorialEnd, VAL_VOID, 0, {VAL_VOID}}, {"clearConsole", scrClearConsole, VAL_VOID, 0, {VAL_VOID}},
+  {"turnPowerOn", scrTurnPowerOn, VAL_VOID, 0, {VAL_VOID}},
+  {"turnPowerOff", scrTurnPowerOff, VAL_VOID, 0, {VAL_VOID}},
+  {"tutorialEnd", scrTutorialEnd, VAL_VOID, 0, {VAL_VOID}},
+  {"clearConsole", scrClearConsole, VAL_VOID, 0, {VAL_VOID}},
   {"playVideo", scrPlayVideo, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), static_cast<INTERP_TYPE>(ST_TEXTSTRING)}},
   {"gameOverMessage", scrGameOverMessage, VAL_VOID, 4, {static_cast<INTERP_TYPE>(ST_INTMESSAGE), VAL_INT, VAL_INT, VAL_BOOL}},
   {"gameOver", scrGameOver, VAL_VOID, 1, {VAL_BOOL}},
-  {"playBackgroundAudio", scrPlayBackgroundAudio, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), VAL_INT}},
-  {"playCDAudio", scrPlayCDAudio, VAL_VOID, 1, {VAL_INT}}, {"stopCDAudio", scrStopCDAudio, VAL_VOID, 0, {VAL_VOID}},
-  {"pauseCDAudio", scrPauseCDAudio, VAL_VOID, 0, {VAL_VOID}}, {"resumeCDAudio", scrResumeCDAudio, VAL_VOID, 0, {VAL_VOID}},
   {"setRetreatPoint", scrSetRetreatPoint, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
   {"setRetreatForce", scrSetRetreatForce, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"setRetreatLeadership", scrSetRetreatLeadership, VAL_VOID, 2, {VAL_INT, VAL_INT}},
@@ -152,36 +211,55 @@ FUNC_SYMBOL asFuncTable[] = {
   {"setGroupRetreatPoint", scrSetGroupRetreatPoint, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT}},
   {"setRetreatHealth", scrSetRetreatHealth, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"setGroupRetreatHealth", scrSetGroupRetreatHealth, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT}},
-  {"startMission", scrStartMission, VAL_VOID, 2, {VAL_INT, static_cast<INTERP_TYPE>(ST_LEVEL)}}, {"setSnow", scrSetSnow, VAL_VOID, 1, {VAL_BOOL}},
-  {"setRain", scrSetRain, VAL_VOID, 1, {VAL_BOOL}}, {"setBackgroundFog", scrSetBackgroundFog, VAL_VOID, 1, {VAL_BOOL}},
-  {"setDepthFog", scrSetDepthFog, VAL_VOID, 1, {VAL_BOOL}}, {"setFogColour", scrSetFogColour, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
+  {"startMission", scrStartMission, VAL_VOID, 2, {VAL_INT, static_cast<INTERP_TYPE>(ST_LEVEL)}},
+  {"setSnow", scrSetSnow, VAL_VOID, 1, {VAL_BOOL}},
+  {"setRain", scrSetRain, VAL_VOID, 1, {VAL_BOOL}},
+  {"setBackgroundFog", scrSetBackgroundFog, VAL_VOID, 1, {VAL_BOOL}},
+  {"setDepthFog", scrSetDepthFog, VAL_VOID, 1, {VAL_BOOL}},
+  {"setFogColour", scrSetFogColour, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
   {"setTransporterExit", scrSetTransporterExit, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
   {"flyTransporterIn", scrFlyTransporterIn, VAL_VOID, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_BOOL}},
-  {"addDroidToTransporter", scrAddDroidToTransporter, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_DROID), static_cast<INTERP_TYPE>(ST_DROID)}},
-
-  /*{ "endMission",			scrEndMission,				VAL_VOID,
-    1, { VAL_BOOL } },*/
+  {
+    "addDroidToTransporter",
+    scrAddDroidToTransporter,
+    VAL_VOID,
+    2,
+    {static_cast<INTERP_TYPE>(ST_DROID), static_cast<INTERP_TYPE>(ST_DROID)}
+  },
 
   {
-    "structureBuiltInRange", scrStructureBuiltInRange, static_cast<INTERP_TYPE>(ST_STRUCTURE), 5,
+    "structureBuiltInRange",
+    scrStructureBuiltInRange,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    5,
     {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), VAL_INT, VAL_INT, VAL_INT, VAL_INT}
   },
-  {"random", scrRandom, VAL_INT, 1, {VAL_INT}}, {"randomiseSeed", scrRandomiseSeed, VAL_VOID, 0, {VAL_VOID}},
+  {"random", scrRandom, VAL_INT, 1, {VAL_INT}},
+  {"randomiseSeed", scrRandomiseSeed, VAL_VOID, 0, {VAL_VOID}},
   {"enableResearch", scrEnableResearch, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_RESEARCH), VAL_INT}},
   {"completeResearch", scrCompleteResearch, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_RESEARCH), VAL_INT}},
-  {"flashOn", scrFlashOn, VAL_VOID, 1, {VAL_INT}}, {"flashOff", scrFlashOff, VAL_VOID, 1, {VAL_INT}},
-  {"setPowerLevel", scrSetPowerLevel, VAL_VOID, 2, {VAL_INT, VAL_INT}}, {"addPower", scrAddPower, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"flashOn", scrFlashOn, VAL_VOID, 1, {VAL_INT}},
+  {"flashOff", scrFlashOff, VAL_VOID, 1, {VAL_INT}},
+  {"setPowerLevel", scrSetPowerLevel, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"addPower", scrAddPower, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"setLandingZone", scrSetLandingZone, VAL_VOID, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"setLimboLanding", scrSetLimboLanding, VAL_VOID, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
   {"setNoGoArea", scrSetNoGoArea, VAL_VOID, 5, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"initAllNoGoAreas", scrInitAllNoGoAreas, VAL_VOID, 0, {VAL_VOID}}, {"setRadarZoom", scrSetRadarZoom, VAL_VOID, 1, {VAL_INT}},
-  {"setReinforcementTime", scrSetReinforcementTime, VAL_VOID, 1, {VAL_INT}}, {"setMissionTime", scrSetMissionTime, VAL_VOID, 1, {VAL_INT}},
+  {"initAllNoGoAreas", scrInitAllNoGoAreas, VAL_VOID, 0, {VAL_VOID}},
+  {"setRadarZoom", scrSetRadarZoom, VAL_VOID, 1, {VAL_INT}},
+  {"setReinforcementTime", scrSetReinforcementTime, VAL_VOID, 1, {VAL_INT}},
+  {"setMissionTime", scrSetMissionTime, VAL_VOID, 1, {VAL_INT}},
   {"missionTimeRemaining", scrMissionTimeRemaining, VAL_INT, 0, {VAL_VOID}},
   {"flushConsoleMessages", scrFlushConsoleMessages, VAL_VOID, 0, {VAL_VOID}},
   {
-    "pickStructLocation", scrPickStructLocation, VAL_BOOL, 4,
+    "pickStructLocation",
+    scrPickStructLocation,
+    VAL_BOOL,
+    4,
     {
-      static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)), static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)),
+      static_cast<INTERP_TYPE>(ST_STRUCTURESTAT),
+      static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)),
+      static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)),
       VAL_INT
     }
   },
@@ -189,7 +267,13 @@ FUNC_SYMBOL asFuncTable[] = {
   // AI functions
   {"groupAddDroid", scrGroupAddDroid, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_GROUP), static_cast<INTERP_TYPE>(ST_DROID)}},
   {"groupAddArea", scrGroupAddArea, VAL_VOID, 6, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"groupAddAreaNoGroup", scrGroupAddArea, VAL_VOID, 6, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
+  {
+    "groupAddAreaNoGroup",
+    scrGroupAddArea,
+    VAL_VOID,
+    6,
+    {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}
+  },
   {"groupAddGroup", scrGroupAddGroup, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_GROUP), static_cast<INTERP_TYPE>(ST_GROUP)}},
   {"groupMember", scrGroupMember, VAL_BOOL, 2, {static_cast<INTERP_TYPE>(ST_GROUP), static_cast<INTERP_TYPE>(ST_DROID)}},
   {"idleGroup", scrIdleGroup, VAL_INT, 1, {static_cast<INTERP_TYPE>(ST_GROUP)}},
@@ -198,14 +282,29 @@ FUNC_SYMBOL asFuncTable[] = {
   {"droidLeaveGroup", scrDroidLeaveGroup, VAL_VOID, 1, {static_cast<INTERP_TYPE>(ST_DROID)}},
   {"orderDroid", scrOrderDroid, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT}},
   {"orderDroidLoc", scrOrderDroidLoc, VAL_VOID, 4, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT, VAL_INT, VAL_INT}},
-  {"orderDroidObj", scrOrderDroidObj, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT, static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
   {
-    "orderDroidStatsLoc", scrOrderDroidStatsLoc, VAL_VOID, 5,
+    "orderDroidObj",
+    scrOrderDroidObj,
+    VAL_VOID,
+    3,
+    {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT, static_cast<INTERP_TYPE>(ST_BASEOBJECT)}
+  },
+  {
+    "orderDroidStatsLoc",
+    scrOrderDroidStatsLoc,
+    VAL_VOID,
+    5,
     {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT, static_cast<INTERP_TYPE>(ST_BASESTATS), VAL_INT, VAL_INT}
   },
   {"orderGroup", scrOrderGroup, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT}},
   {"orderGroupLoc", scrOrderGroupLoc, VAL_VOID, 4, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT, VAL_INT}},
-  {"orderGroupObj", scrOrderGroupObj, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
+  {
+    "orderGroupObj",
+    scrOrderGroupObj,
+    VAL_VOID,
+    3,
+    {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, static_cast<INTERP_TYPE>(ST_BASEOBJECT)}
+  },
   {"setDroidSecondary", scrSetDroidSecondary, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT, VAL_INT}},
   {"setGroupSecondary", scrSetGroupSecondary, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT, VAL_INT}},
   {"initIterateCluster", scrInitIterateCluster, VAL_VOID, 1, {VAL_INT}},
@@ -213,19 +312,43 @@ FUNC_SYMBOL asFuncTable[] = {
   {"cmdDroidAddDroid", scrCmdDroidAddDroid, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_DROID), static_cast<INTERP_TYPE>(ST_DROID)}},
 
   // a couple of example functions
-  {"numMessageBox", scrNumMB, VAL_VOID, 1, {VAL_INT}}, {"debugBox", scrNumMB, VAL_VOID, 1, {VAL_INT}},
-  {"approxRoot", scrApproxRoot, VAL_INT, 2, {VAL_INT, VAL_INT}}, {"refTest", scrRefTest, VAL_VOID, 1, {VAL_INT}},
+  {"numMessageBox", scrNumMB, VAL_VOID, 1, {VAL_INT}},
+  {"debugBox", scrNumMB, VAL_VOID, 1, {VAL_INT}},
+  {"approxRoot", scrApproxRoot, VAL_INT, 2, {VAL_INT, VAL_INT}},
+  {"refTest", scrRefTest, VAL_VOID, 1, {VAL_INT}},
 
   // geo funcs
   {"distBetweenTwoPoints", scrDistanceTwoPts, VAL_INT, 4, {VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"losTwoObjects", scrLOSTwoBaseObjects, VAL_BOOL, 3, {static_cast<INTERP_TYPE>(ST_BASEOBJECT), static_cast<INTERP_TYPE>(ST_BASEOBJECT), VAL_BOOL}},
-  {"killStructsInArea", scrDestroyStructuresInArea, VAL_VOID, 8, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_BOOL, VAL_BOOL}},
-  {"getThreatInArea", scrThreatInArea, VAL_INT, 10, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_BOOL}},
   {
-    "getNearestGateway", scrGetNearestGateway, VAL_BOOL, 4,
+    "losTwoObjects",
+    scrLOSTwoBaseObjects,
+    VAL_BOOL,
+    3,
+    {static_cast<INTERP_TYPE>(ST_BASEOBJECT), static_cast<INTERP_TYPE>(ST_BASEOBJECT), VAL_BOOL}
+  },
+  {
+    "killStructsInArea",
+    scrDestroyStructuresInArea,
+    VAL_VOID,
+    8,
+    {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_BOOL, VAL_BOOL}
+  },
+  {
+    "getThreatInArea",
+    scrThreatInArea,
+    VAL_INT,
+    10,
+    {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_BOOL}
+  },
+  {
+    "getNearestGateway",
+    scrGetNearestGateway,
+    VAL_BOOL,
+    4,
     {VAL_INT, VAL_INT, static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)), static_cast<INTERP_TYPE>((VAL_REF | VAL_INT))}
   },
-  {"setWaterTile", scrSetWaterTile, VAL_VOID, 1, {VAL_INT}}, {"setRubbleTile", scrSetRubbleTile, VAL_VOID, 1, {VAL_INT}},
+  {"setWaterTile", scrSetWaterTile, VAL_VOID, 1, {VAL_INT}},
+  {"setRubbleTile", scrSetRubbleTile, VAL_VOID, 1, {VAL_INT}},
   {"setCampaignNumber", scrSetCampaignNumber, VAL_VOID, 1, {VAL_INT}},
   {"testStructureModule", scrTestStructureModule, VAL_BOOL, 3, {VAL_INT, static_cast<INTERP_TYPE>(ST_STRUCTURE), VAL_INT}},
   {"killDroidsInArea", scrDestroyUnitsInArea, VAL_INT, 5, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
@@ -233,11 +356,14 @@ FUNC_SYMBOL asFuncTable[] = {
   {"forceDamageObject", scrForceDamage, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_BASEOBJECT), VAL_INT}},
 
   //multiplayer stuff.
-  {"isHumanPlayer", scrIsHumanPlayer, VAL_BOOL, 1, {VAL_INT}}, {"offerAlliance", scrOfferAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}},
-  {"createAlliance", scrCreateAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}}, {"breakAlliance", scrBreakAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"isHumanPlayer", scrIsHumanPlayer, VAL_BOOL, 1, {VAL_INT}},
+  {"offerAlliance", scrOfferAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"createAlliance", scrCreateAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"breakAlliance", scrBreakAlliance, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"allianceExists", scrAllianceExists, VAL_BOOL, 0, {VAL_VOID}},
   {"allianceExistsBetween", scrAllianceExistsBetween, VAL_BOOL, 2, {VAL_INT, VAL_INT}},
-  {"playerInAlliance", scrPlayerInAlliance, VAL_BOOL, 1, {VAL_INT}}, {"dominatingAlliance", scrDominatingAlliance, VAL_BOOL, 0, {VAL_VOID}},
+  {"playerInAlliance", scrPlayerInAlliance, VAL_BOOL, 1, {VAL_INT}},
+  {"dominatingAlliance", scrDominatingAlliance, VAL_BOOL, 0, {VAL_VOID}},
   {"myResponsibility", scrMyResponsibility, VAL_BOOL, 1, {VAL_INT}},
 
   // object conversion routines
@@ -247,47 +373,97 @@ FUNC_SYMBOL asFuncTable[] = {
   {"getGameStatus", scrGetGameStatus, VAL_BOOL, 1, {VAL_INT}},
 
   //player colour access functions
-  {"getPlayerColour", scrGetPlayerColour, VAL_INT, 1, {VAL_INT}}, {"setPlayerColour", scrSetPlayerColour, VAL_VOID, 2, {VAL_INT, VAL_INT}},
+  {"getPlayerColour", scrGetPlayerColour, VAL_INT, 1, {VAL_INT}},
+  {"setPlayerColour", scrSetPlayerColour, VAL_VOID, 2, {VAL_INT, VAL_INT}},
   {"takeOverDroidsInArea", scrTakeOverDroidsInArea, VAL_INT, 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"takeOverDroidsInAreaExp", scrTakeOverDroidsInAreaExp, VAL_INT, 8, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"takeOverStructsInArea", scrTakeOverStructsInArea, VAL_INT, 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
-  {"takeOverSingleDroid", scrTakeOverSingleDroid, static_cast<INTERP_TYPE>(ST_DROID), 2, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT}},
   {
-    "takeOverSingleStructure", scrTakeOverSingleStructure, static_cast<INTERP_TYPE>(ST_STRUCTURE), 2,
+    "takeOverDroidsInAreaExp",
+    scrTakeOverDroidsInAreaExp,
+    VAL_INT,
+    8,
+    {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}
+  },
+  {"takeOverStructsInArea", scrTakeOverStructsInArea, VAL_INT, 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT}},
+  {
+    "takeOverSingleDroid",
+    scrTakeOverSingleDroid,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    2,
+    {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT}
+  },
+  {
+    "takeOverSingleStructure",
+    scrTakeOverSingleStructure,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    2,
     {static_cast<INTERP_TYPE>(ST_STRUCTURE), VAL_INT}
   },
-  {"resetStructTargets", scrResetStructTargets, VAL_VOID, 0, {VAL_VOID},}, {"resetDroidTargets", scrResetDroidTargets, VAL_VOID, 0, {VAL_VOID},},
-  {"setStructTarPref", scrSetStructTarPref, VAL_VOID, 1, {VAL_INT},}, {"setStructTarIgnore", scrSetStructTarIgnore, VAL_VOID, 1, {VAL_INT},},
-  {"setDroidTarPref", scrSetDroidTarPref, VAL_VOID, 1, {VAL_INT},}, {"setDroidTarIgnore", scrSetDroidTarIgnore, VAL_VOID, 1, {VAL_INT},},
-  {"structTargetInArea", scrStructTargetInArea, static_cast<INTERP_TYPE>(ST_STRUCTURE), 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT,},},
+  {"resetStructTargets", scrResetStructTargets, VAL_VOID, 0, {VAL_VOID},},
+  {"resetDroidTargets", scrResetDroidTargets, VAL_VOID, 0, {VAL_VOID},},
+  {"setStructTarPref", scrSetStructTarPref, VAL_VOID, 1, {VAL_INT},},
+  {"setStructTarIgnore", scrSetStructTarIgnore, VAL_VOID, 1, {VAL_INT},},
+  {"setDroidTarPref", scrSetDroidTarPref, VAL_VOID, 1, {VAL_INT},},
+  {"setDroidTarIgnore", scrSetDroidTarIgnore, VAL_VOID, 1, {VAL_INT},},
+  {
+    "structTargetInArea",
+    scrStructTargetInArea,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    6,
+    {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT,},
+  },
   {"structTargetOnMap", scrStructTargetOnMap, static_cast<INTERP_TYPE>(ST_STRUCTURE), 2, {VAL_INT, VAL_INT},},
-  {"droidTargetInArea", scrDroidTargetInArea, static_cast<INTERP_TYPE>(ST_DROID), 6, {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT,},},
+  {
+    "droidTargetInArea",
+    scrDroidTargetInArea,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    6,
+    {VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT, VAL_INT,},
+  },
   {"droidTargetOnMap", scrDroidTargetOnMap, static_cast<INTERP_TYPE>(ST_DROID), 2, {VAL_INT, VAL_INT},},
   {"targetInCluster", scrTargetInCluster, static_cast<INTERP_TYPE>(ST_DROID), 2, {VAL_INT, VAL_INT},},
-  {"setDroidsToSafetyFlag", scrSetDroidsToSafetyFlag, VAL_VOID, 1, {VAL_BOOL}}, {"setPlayCountDown", scrSetPlayCountDown, VAL_VOID, 1, {VAL_BOOL}},
+  {"setDroidsToSafetyFlag", scrSetDroidsToSafetyFlag, VAL_VOID, 1, {VAL_BOOL}},
+  {"setPlayCountDown", scrSetPlayCountDown, VAL_VOID, 1, {VAL_BOOL}},
   {"getDroidCount", scrGetDroidCount, VAL_INT, 1, {VAL_INT}},
-  {"fireWeaponAtObj", scrFireWeaponAtObj, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_WEAPON), static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
+  {
+    "fireWeaponAtObj",
+    scrFireWeaponAtObj,
+    VAL_VOID,
+    2,
+    {static_cast<INTERP_TYPE>(ST_WEAPON), static_cast<INTERP_TYPE>(ST_BASEOBJECT)}
+  },
   {"fireWeaponAtLoc", scrFireWeaponAtLoc, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_WEAPON), VAL_INT, VAL_INT}},
   {"setDroidKills", scrSetDroidKills, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_DROID), VAL_INT}},
   {"resetPlayerVisibility", scrResetPlayerVisibility, VAL_VOID, 1, {VAL_INT}},
   {"setVTOLReturnPos", scrSetVTOLReturnPos, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},
-  {"isVtol", scrIsVtol, VAL_BOOL, 1, {static_cast<INTERP_TYPE>(ST_DROID)}}, {"tutorialTemplates", scrTutorialTemplates, VAL_VOID, 0, {VAL_VOID}},
+  {"isVtol", scrIsVtol, VAL_BOOL, 1, {static_cast<INTERP_TYPE>(ST_DROID)}},
+  {"tutorialTemplates", scrTutorialTemplates, VAL_VOID, 0, {VAL_VOID}},
   {"resetLimboMission", scrResetLimboMission, VAL_VOID, 0, {VAL_VOID}},
 
   //ajl skirmish funcs
   {"skDoResearch", scrSkDoResearch, VAL_VOID, 3, {static_cast<INTERP_TYPE>(ST_STRUCTURE), VAL_INT, VAL_INT}},
   {"skLocateEnemy", scrSkLocateEnemy, static_cast<INTERP_TYPE>(ST_BASEOBJECT), 1, {VAL_INT}},
   {
-    "skCanBuildTemplate", scrSkCanBuildTemplate, VAL_BOOL, 3, {VAL_INT, static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<INTERP_TYPE>(ST_TEMPLATE)}
+    "skCanBuildTemplate",
+    scrSkCanBuildTemplate,
+    VAL_BOOL,
+    3,
+    {VAL_INT, static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<INTERP_TYPE>(ST_TEMPLATE)}
   },
   {"skVtolEnableCheck", scrSkVtolEnableCheck, VAL_BOOL, 1, {VAL_INT}},
   {"skGetFactoryCapacity", scrSkGetFactoryCapacity, VAL_INT, 1, {static_cast<INTERP_TYPE>(ST_STRUCTURE)}},
   {"skDifficultyModifier", scrSkDifficultyModifier, VAL_VOID, 1, {VAL_INT}},
   {
-    "skDefenseLocation", scrSkDefenseLocation, VAL_BOOL, 6,
+    "skDefenseLocation",
+    scrSkDefenseLocation,
+    VAL_BOOL,
+    6,
     {
-      static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)), static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)), static_cast<INTERP_TYPE>(ST_STRUCTURESTAT),
-      static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), static_cast<INTERP_TYPE>(ST_DROID), VAL_INT
+      static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)),
+      static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)),
+      static_cast<INTERP_TYPE>(ST_STRUCTURESTAT),
+      static_cast<INTERP_TYPE>(ST_STRUCTURESTAT),
+      static_cast<INTERP_TYPE>(ST_DROID),
+      VAL_INT
     }
   },
   {"skFireLassat", scrSkFireLassat, VAL_VOID, 2, {VAL_INT, static_cast<INTERP_TYPE>(ST_BASEOBJECT)}},
@@ -360,13 +536,37 @@ VAR_SYMBOL asObjTable[] = {
   {"order", VAL_INT, ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_ORDER, scrBaseObjGet, nullptr},
   {"droidType", VAL_INT, ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_DROIDTYPE, scrBaseObjGet, nullptr},
   {"body", static_cast<INTERP_TYPE>(ST_BODY), ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_BODY, scrBaseObjGet, nullptr},
-  {"propulsion", static_cast<INTERP_TYPE>(ST_PROPULSION), ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_PROPULSION, scrBaseObjGet, nullptr},
-  {"weapon", static_cast<INTERP_TYPE>(ST_WEAPON), ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_WEAPON, scrBaseObjGet, nullptr},
+  {
+    "propulsion",
+    static_cast<INTERP_TYPE>(ST_PROPULSION),
+    ST_OBJECT,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    OBJID_PROPULSION,
+    scrBaseObjGet,
+    nullptr
+  },
+  {
+    "weapon",
+    static_cast<INTERP_TYPE>(ST_WEAPON),
+    ST_OBJECT,
+    static_cast<INTERP_TYPE>(ST_DROID),
+    OBJID_WEAPON,
+    scrBaseObjGet,
+    nullptr
+  },
   {"orderx", VAL_INT, ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_ORDERX, scrBaseObjGet, nullptr},
   {"ordery", VAL_INT, ST_OBJECT, static_cast<INTERP_TYPE>(ST_DROID), OBJID_ORDERY, scrBaseObjGet, nullptr},
 
   // structure variables
-  {"stat", static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), ST_OBJECT, static_cast<INTERP_TYPE>(ST_STRUCTURE), OBJID_STRUCTSTAT, scrBaseObjGet, nullptr},
+  {
+    "stat",
+    static_cast<INTERP_TYPE>(ST_STRUCTURESTAT),
+    ST_OBJECT,
+    static_cast<INTERP_TYPE>(ST_STRUCTURE),
+    OBJID_STRUCTSTAT,
+    scrBaseObjGet,
+    nullptr
+  },
 
   // group variables
   {"x", VAL_INT, ST_OBJECT, static_cast<INTERP_TYPE>(ST_GROUP), GROUPID_POSX, scrGroupObjGet, nullptr},
@@ -391,25 +591,34 @@ VAR_SYMBOL asObjTable[] = {
  * Any user-type constants should use the object pointer value.
  */
 CONST_SYMBOL asConstantTable[] = {
-  /*	{ "TEST_BOOL_CONST",	VAL_BOOL, TRUE,		0,		0 },
-    { "TEST_INT_CONST",		VAL_INT,	0,		10,		0 },*/
-
   //reticule button IDs	- for scrFlashOn & Off
   // original annette styley
-  {"OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr}, {"CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr}, {"BUILD", VAL_INT, 0, IDRET_BUILD, nullptr},
-  {"MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr}, {"RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr},
-  {"INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr}, {"DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr}, {"COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
+  {"OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr},
+  {"CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr},
+  {"BUILD", VAL_INT, 0, IDRET_BUILD, nullptr},
+  {"MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr},
+  {"RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr},
+  {"INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr},
+  {"DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr},
+  {"COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
 
   // new styley that supports many other buttons
-  {"IDRET_OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr}, {"IDRET_CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr},
-  {"IDRET_BUILD", VAL_INT, 0, IDRET_BUILD, nullptr}, {"IDRET_MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr},
-  {"IDRET_RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr}, {"IDRET_INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr},
-  {"IDRET_DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr}, {"IDRET_COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
-  {"IDRET_ORDER", VAL_INT, 0, IDRET_ORDER, nullptr}, {"IDRET_TRANSPORTER", VAL_INT, 0, IDRET_TRANSPORTER, nullptr},
+  {"IDRET_OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr},
+  {"IDRET_CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr},
+  {"IDRET_BUILD", VAL_INT, 0, IDRET_BUILD, nullptr},
+  {"IDRET_MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr},
+  {"IDRET_RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr},
+  {"IDRET_INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr},
+  {"IDRET_DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr},
+  {"IDRET_COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
+  {"IDRET_ORDER", VAL_INT, 0, IDRET_ORDER, nullptr},
+  {"IDRET_TRANSPORTER", VAL_INT, 0, IDRET_TRANSPORTER, nullptr},
 
   // Design screen buttons
-  {"IDDES_TEMPLSTART", VAL_INT, 0, IDDES_TEMPLSTART, nullptr}, {"IDDES_SYSTEMBUTTON", VAL_INT, 0, IDDES_SYSTEMBUTTON, nullptr},
-  {"IDDES_BODYBUTTON", VAL_INT, 0, IDDES_BODYBUTTON, nullptr}, {"IDDES_PROPBUTTON", VAL_INT, 0, IDDES_PROPBUTTON, nullptr},
+  {"IDDES_TEMPLSTART", VAL_INT, 0, IDDES_TEMPLSTART, nullptr},
+  {"IDDES_SYSTEMBUTTON", VAL_INT, 0, IDDES_SYSTEMBUTTON, nullptr},
+  {"IDDES_BODYBUTTON", VAL_INT, 0, IDDES_BODYBUTTON, nullptr},
+  {"IDDES_PROPBUTTON", VAL_INT, 0, IDDES_PROPBUTTON, nullptr},
 
   // the first (top-left)  button on the object window (right of the reticule window)
   {"IDOBJ_STATSTART", VAL_INT, 0, IDOBJ_STATSTART, nullptr},
@@ -421,22 +630,28 @@ CONST_SYMBOL asConstantTable[] = {
   {"IDSTAT_START", VAL_INT, 0, IDSTAT_START, nullptr},
 
   //message Types
-  {"RES_MSG", VAL_INT, 0, MSG_RESEARCH, nullptr}, {"CAMP_MSG", VAL_INT, 0, MSG_CAMPAIGN, nullptr}, {"MISS_MSG", VAL_INT, 0, MSG_MISSION, nullptr},
+  {"RES_MSG", VAL_INT, 0, MSG_RESEARCH, nullptr},
+  {"CAMP_MSG", VAL_INT, 0, MSG_CAMPAIGN, nullptr},
+  {"MISS_MSG", VAL_INT, 0, MSG_MISSION, nullptr},
   {"PROX_MSG", VAL_INT, 0, MSG_PROXIMITY, nullptr},
   //{ "TUT_MSG",	VAL_INT,	0,		MSG_TUTORIAL,		0}, NOT NEEDED
 
   //used for null pointers
-  {"NULLTEMPLATE", static_cast<INTERP_TYPE>(ST_POINTER_T), 0, 0, nullptr}, {"NULLOBJECT", static_cast<INTERP_TYPE>(ST_POINTER_O), 0, 0, nullptr},
-  {"NULLSTAT", static_cast<INTERP_TYPE>(ST_POINTER_S), 0, 0, nullptr}, {"NULLSTRING", static_cast<INTERP_TYPE>(ST_TEXTSTRING), 0, 0, nullptr},
+  {"NULLTEMPLATE", static_cast<INTERP_TYPE>(ST_POINTER_T), 0, 0, nullptr},
+  {"NULLOBJECT", static_cast<INTERP_TYPE>(ST_POINTER_O), 0, 0, nullptr},
+  {"NULLSTAT", static_cast<INTERP_TYPE>(ST_POINTER_S), 0, 0, nullptr},
+  {"NULLSTRING", static_cast<INTERP_TYPE>(ST_TEXTSTRING), 0, 0, nullptr},
 
   //barbarian player ids
-  {"BARBARIAN1", VAL_INT, 0, BARB1, nullptr}, {"BARBARIAN2", VAL_INT, 0, BARB2, nullptr},
+  {"BARBARIAN1", VAL_INT, 0, BARB1, nullptr},
+  {"BARBARIAN2", VAL_INT, 0, BARB2, nullptr},
 
   //#define used to set the reinforcement timer with
   {"LZ_COMPROMISED_TIME", VAL_INT, 0, SCR_LZ_COMPROMISED_TIME, nullptr},
 
   // BASEOBJ types
-  {"OBJ_DROID", VAL_INT, 0, OBJ_DROID, nullptr}, {"OBJ_STRUCTURE", VAL_INT, 0, OBJ_STRUCTURE, nullptr},
+  {"OBJ_DROID", VAL_INT, 0, OBJ_DROID, nullptr},
+  {"OBJ_STRUCTURE", VAL_INT, 0, OBJ_STRUCTURE, nullptr},
   {"OBJ_FEATURE", VAL_INT, 0, OBJ_FEATURE, nullptr},
   //mission Types
   {"CAMP_START", VAL_INT, 0, LDS_CAMSTART, nullptr},
@@ -449,72 +664,114 @@ CONST_SYMBOL asConstantTable[] = {
 #endif
   {"BETWEEN", VAL_INT, 0, LDS_BETWEEN, nullptr},
   // droid types
-  {"DROID_WEAPON", VAL_INT, 0, DROID_WEAPON, nullptr}, {"DROID_SENSOR", VAL_INT, 0, DROID_SENSOR, nullptr},
-  {"DROID_ECM", VAL_INT, 0, DROID_ECM, nullptr}, {"DROID_CONSTRUCT", VAL_INT, 0, DROID_CONSTRUCT, nullptr},
-  {"DROID_PERSON", VAL_INT, 0, DROID_PERSON, nullptr}, {"DROID_CYBORG", VAL_INT, 0, DROID_CYBORG, nullptr},
-  {"DROID_TRANSPORTER", VAL_INT, 0, DROID_TRANSPORTER, nullptr}, {"DROID_COMMAND", VAL_INT, 0, DROID_COMMAND, nullptr},
+  {"DROID_WEAPON", VAL_INT, 0, DROID_WEAPON, nullptr},
+  {"DROID_SENSOR", VAL_INT, 0, DROID_SENSOR, nullptr},
+  {"DROID_ECM", VAL_INT, 0, DROID_ECM, nullptr},
+  {"DROID_CONSTRUCT", VAL_INT, 0, DROID_CONSTRUCT, nullptr},
+  {"DROID_PERSON", VAL_INT, 0, DROID_PERSON, nullptr},
+  {"DROID_CYBORG", VAL_INT, 0, DROID_CYBORG, nullptr},
+  {"DROID_TRANSPORTER", VAL_INT, 0, DROID_TRANSPORTER, nullptr},
+  {"DROID_COMMAND", VAL_INT, 0, DROID_COMMAND, nullptr},
   {"DROID_REPAIR", VAL_INT, 0, DROID_REPAIR, nullptr},
 
   // structure types
-  {"REF_HQ", VAL_INT, 0, REF_HQ, nullptr}, {"REF_FACTORY", VAL_INT, 0, REF_FACTORY, nullptr},
-  {"REF_FACTORY_MODULE", VAL_INT, 0, REF_FACTORY_MODULE, nullptr}, {"REF_POWER_GEN", VAL_INT, 0, REF_POWER_GEN, nullptr},
-  {"REF_POWER_MODULE", VAL_INT, 0, REF_POWER_MODULE, nullptr}, {"REF_RESOURCE_EXTRACTOR", VAL_INT, 0, REF_RESOURCE_EXTRACTOR, nullptr},
-  {"REF_DEFENSE", VAL_INT, 0, REF_DEFENSE, nullptr}, {"REF_WALL", VAL_INT, 0, REF_WALL, nullptr},
-  {"REF_WALLCORNER", VAL_INT, 0, REF_WALLCORNER, nullptr}, {"REF_RESEARCH", VAL_INT, 0, REF_RESEARCH, nullptr},
-  {"REF_RESEARCH_MODULE", VAL_INT, 0, REF_RESEARCH_MODULE, nullptr}, {"REF_REPAIR_FACILITY", VAL_INT, 0, REF_REPAIR_FACILITY, nullptr},
-  {"REF_COMMAND_CONTROL", VAL_INT, 0, REF_COMMAND_CONTROL, nullptr}, {"REF_CYBORG_FACTORY", VAL_INT, 0, REF_CYBORG_FACTORY, nullptr},
-  {"REF_VTOL_FACTORY", VAL_INT, 0, REF_VTOL_FACTORY, nullptr}, {"REF_REARM_PAD", VAL_INT, 0, REF_REARM_PAD, nullptr},
+  {"REF_HQ", VAL_INT, 0, REF_HQ, nullptr},
+  {"REF_FACTORY", VAL_INT, 0, REF_FACTORY, nullptr},
+  {"REF_FACTORY_MODULE", VAL_INT, 0, REF_FACTORY_MODULE, nullptr},
+  {"REF_POWER_GEN", VAL_INT, 0, REF_POWER_GEN, nullptr},
+  {"REF_POWER_MODULE", VAL_INT, 0, REF_POWER_MODULE, nullptr},
+  {"REF_RESOURCE_EXTRACTOR", VAL_INT, 0, REF_RESOURCE_EXTRACTOR, nullptr},
+  {"REF_DEFENSE", VAL_INT, 0, REF_DEFENSE, nullptr},
+  {"REF_WALL", VAL_INT, 0, REF_WALL, nullptr},
+  {"REF_WALLCORNER", VAL_INT, 0, REF_WALLCORNER, nullptr},
+  {"REF_RESEARCH", VAL_INT, 0, REF_RESEARCH, nullptr},
+  {"REF_RESEARCH_MODULE", VAL_INT, 0, REF_RESEARCH_MODULE, nullptr},
+  {"REF_REPAIR_FACILITY", VAL_INT, 0, REF_REPAIR_FACILITY, nullptr},
+  {"REF_COMMAND_CONTROL", VAL_INT, 0, REF_COMMAND_CONTROL, nullptr},
+  {"REF_CYBORG_FACTORY", VAL_INT, 0, REF_CYBORG_FACTORY, nullptr},
+  {"REF_VTOL_FACTORY", VAL_INT, 0, REF_VTOL_FACTORY, nullptr},
+  {"REF_REARM_PAD", VAL_INT, 0, REF_REARM_PAD, nullptr},
   {"REF_MISSILE_SILO", VAL_INT, 0, REF_MISSILE_SILO, nullptr},
 
   // primary orders
-  {"DORDER_NONE", VAL_INT, 0, DORDER_NONE, nullptr}, {"DORDER_STOP", VAL_INT, 0, DORDER_STOP, nullptr},
-  {"DORDER_MOVE", VAL_INT, 0, DORDER_MOVE, nullptr}, {"DORDER_ATTACK", VAL_INT, 0, DORDER_ATTACK, nullptr},
-  {"DORDER_BUILD", VAL_INT, 0, DORDER_BUILD, nullptr}, {"DORDER_HELPBUILD", VAL_INT, 0, DORDER_HELPBUILD, nullptr},
-  {"DORDER_LINEBUILD", VAL_INT, 0, DORDER_LINEBUILD, nullptr}, {"DORDER_DEMOLISH", VAL_INT, 0, DORDER_DEMOLISH, nullptr},
-  {"DORDER_REPAIR", VAL_INT, 0, DORDER_REPAIR, nullptr}, {"DORDER_OBSERVE", VAL_INT, 0, DORDER_OBSERVE, nullptr},
-  {"DORDER_FIRESUPPORT", VAL_INT, 0, DORDER_FIRESUPPORT, nullptr}, {"DORDER_RETREAT", VAL_INT, 0, DORDER_RETREAT, nullptr},
-  {"DORDER_DESTRUCT", VAL_INT, 0, DORDER_DESTRUCT, nullptr}, {"DORDER_RTB", VAL_INT, 0, DORDER_RTB, nullptr},
-  {"DORDER_RTR", VAL_INT, 0, DORDER_RTR, nullptr}, {"DORDER_RUN", VAL_INT, 0, DORDER_RUN, nullptr},
-  {"DORDER_EMBARK", VAL_INT, 0, DORDER_EMBARK, nullptr}, {"DORDER_DISEMBARK", VAL_INT, 0, DORDER_DISEMBARK, nullptr},
+  {"DORDER_NONE", VAL_INT, 0, DORDER_NONE, nullptr},
+  {"DORDER_STOP", VAL_INT, 0, DORDER_STOP, nullptr},
+  {"DORDER_MOVE", VAL_INT, 0, DORDER_MOVE, nullptr},
+  {"DORDER_ATTACK", VAL_INT, 0, DORDER_ATTACK, nullptr},
+  {"DORDER_BUILD", VAL_INT, 0, DORDER_BUILD, nullptr},
+  {"DORDER_HELPBUILD", VAL_INT, 0, DORDER_HELPBUILD, nullptr},
+  {"DORDER_LINEBUILD", VAL_INT, 0, DORDER_LINEBUILD, nullptr},
+  {"DORDER_DEMOLISH", VAL_INT, 0, DORDER_DEMOLISH, nullptr},
+  {"DORDER_REPAIR", VAL_INT, 0, DORDER_REPAIR, nullptr},
+  {"DORDER_OBSERVE", VAL_INT, 0, DORDER_OBSERVE, nullptr},
+  {"DORDER_FIRESUPPORT", VAL_INT, 0, DORDER_FIRESUPPORT, nullptr},
+  {"DORDER_RETREAT", VAL_INT, 0, DORDER_RETREAT, nullptr},
+  {"DORDER_DESTRUCT", VAL_INT, 0, DORDER_DESTRUCT, nullptr},
+  {"DORDER_RTB", VAL_INT, 0, DORDER_RTB, nullptr},
+  {"DORDER_RTR", VAL_INT, 0, DORDER_RTR, nullptr},
+  {"DORDER_RUN", VAL_INT, 0, DORDER_RUN, nullptr},
+  {"DORDER_EMBARK", VAL_INT, 0, DORDER_EMBARK, nullptr},
+  {"DORDER_DISEMBARK", VAL_INT, 0, DORDER_DISEMBARK, nullptr},
   {"DORDER_SCOUT", VAL_INT, 0, DORDER_SCOUT, nullptr},
 
   // secondary orders
-  {"DSO_ATTACK_RANGE", VAL_INT, 0, DSO_ATTACK_RANGE, nullptr}, {"DSO_REPAIR_LEVEL", VAL_INT, 0, DSO_REPAIR_LEVEL, nullptr},
-  {"DSO_ATTACK_LEVEL", VAL_INT, 0, DSO_ATTACK_LEVEL, nullptr}, {"DSO_RECYCLE", VAL_INT, 0, DSO_RECYCLE, nullptr},
-  {"DSO_PATROL", VAL_INT, 0, DSO_PATROL, nullptr}, {"DSO_HALTTYPE", VAL_INT, 0, DSO_HALTTYPE, nullptr},
+  {"DSO_ATTACK_RANGE", VAL_INT, 0, DSO_ATTACK_RANGE, nullptr},
+  {"DSO_REPAIR_LEVEL", VAL_INT, 0, DSO_REPAIR_LEVEL, nullptr},
+  {"DSO_ATTACK_LEVEL", VAL_INT, 0, DSO_ATTACK_LEVEL, nullptr},
+  {"DSO_RECYCLE", VAL_INT, 0, DSO_RECYCLE, nullptr},
+  {"DSO_PATROL", VAL_INT, 0, DSO_PATROL, nullptr},
+  {"DSO_HALTTYPE", VAL_INT, 0, DSO_HALTTYPE, nullptr},
   {"DSO_RETURN_TO_LOC", VAL_INT, 0, DSO_RETURN_TO_LOC, nullptr},
 
   // secondary order stats
-  {"DSS_ARANGE_SHORT", VAL_INT, 0, DSS_ARANGE_SHORT, nullptr}, {"DSS_ARANGE_LONG", VAL_INT, 0, DSS_ARANGE_LONG, nullptr},
-  {"DSS_ARANGE_DEFAULT", VAL_INT, 0, DSS_ARANGE_DEFAULT, nullptr}, {"DSS_REPLEV_LOW", VAL_INT, 0, DSS_REPLEV_LOW, nullptr},
-  {"DSS_REPLEV_HIGH", VAL_INT, 0, DSS_REPLEV_HIGH, nullptr}, {"DSS_REPLEV_NEVER", VAL_INT, 0, DSS_REPLEV_NEVER, nullptr},
-  {"DSS_ALEV_ALWAYS", VAL_INT, 0, DSS_ALEV_ALWAYS, nullptr}, {"DSS_ALEV_ATTACKED", VAL_INT, 0, DSS_ALEV_ATTACKED, nullptr},
-  {"DSS_ALEV_NEVER", VAL_INT, 0, DSS_ALEV_NEVER, nullptr}, {"DSS_HALT_HOLD", VAL_INT, 0, DSS_HALT_HOLD, nullptr},
-  {"DSS_HALT_GUARD", VAL_INT, 0, DSS_HALT_GUARD, nullptr}, {"DSS_HALT_PERSUE", VAL_INT, 0, DSS_HALT_PERSUE, nullptr},
-  {"DSS_RECYCLE_SET", VAL_INT, 0, DSS_RECYCLE_SET, nullptr}, {"DSS_ASSPROD_START", VAL_INT, 0, DSS_ASSPROD_START, nullptr},
-  {"DSS_ASSPROD_END ", VAL_INT, 0, DSS_ASSPROD_END, nullptr}, {"DSS_RTL_REPAIR", VAL_INT, 0, DSS_RTL_REPAIR, nullptr},
-  {"DSS_RTL_BASE", VAL_INT, 0, DSS_RTL_BASE, nullptr}, {"DSS_RTL_TRANSPORT", VAL_INT, 0, DSS_RTL_TRANSPORT, nullptr},
+  {"DSS_ARANGE_SHORT", VAL_INT, 0, DSS_ARANGE_SHORT, nullptr},
+  {"DSS_ARANGE_LONG", VAL_INT, 0, DSS_ARANGE_LONG, nullptr},
+  {"DSS_ARANGE_DEFAULT", VAL_INT, 0, DSS_ARANGE_DEFAULT, nullptr},
+  {"DSS_REPLEV_LOW", VAL_INT, 0, DSS_REPLEV_LOW, nullptr},
+  {"DSS_REPLEV_HIGH", VAL_INT, 0, DSS_REPLEV_HIGH, nullptr},
+  {"DSS_REPLEV_NEVER", VAL_INT, 0, DSS_REPLEV_NEVER, nullptr},
+  {"DSS_ALEV_ALWAYS", VAL_INT, 0, DSS_ALEV_ALWAYS, nullptr},
+  {"DSS_ALEV_ATTACKED", VAL_INT, 0, DSS_ALEV_ATTACKED, nullptr},
+  {"DSS_ALEV_NEVER", VAL_INT, 0, DSS_ALEV_NEVER, nullptr},
+  {"DSS_HALT_HOLD", VAL_INT, 0, DSS_HALT_HOLD, nullptr},
+  {"DSS_HALT_GUARD", VAL_INT, 0, DSS_HALT_GUARD, nullptr},
+  {"DSS_HALT_PERSUE", VAL_INT, 0, DSS_HALT_PERSUE, nullptr},
+  {"DSS_RECYCLE_SET", VAL_INT, 0, DSS_RECYCLE_SET, nullptr},
+  {"DSS_ASSPROD_START", VAL_INT, 0, DSS_ASSPROD_START, nullptr},
+  {"DSS_ASSPROD_END ", VAL_INT, 0, DSS_ASSPROD_END, nullptr},
+  {"DSS_RTL_REPAIR", VAL_INT, 0, DSS_RTL_REPAIR, nullptr},
+  {"DSS_RTL_BASE", VAL_INT, 0, DSS_RTL_BASE, nullptr},
+  {"DSS_RTL_TRANSPORT", VAL_INT, 0, DSS_RTL_TRANSPORT, nullptr},
   {"DSS_PATROL_SET", VAL_INT, 0, DSS_PATROL_SET, nullptr},
 
   // button id's
-  {"IDRET_OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr}, {"IDRET_BUILD", VAL_INT, 0, IDRET_BUILD, nullptr},
-  {"IDRET_MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr}, {"IDRET_RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr},
-  {"IDRET_INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr}, {"IDRET_DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr},
-  {"IDRET_CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr}, {"IDRET_COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
+  {"IDRET_OPTIONS", VAL_INT, 0, IDRET_OPTIONS, nullptr},
+  {"IDRET_BUILD", VAL_INT, 0, IDRET_BUILD, nullptr},
+  {"IDRET_MANUFACTURE", VAL_INT, 0, IDRET_MANUFACTURE, nullptr},
+  {"IDRET_RESEARCH", VAL_INT, 0, IDRET_RESEARCH, nullptr},
+  {"IDRET_INTELMAP", VAL_INT, 0, IDRET_INTEL_MAP, nullptr},
+  {"IDRET_DESIGN", VAL_INT, 0, IDRET_DESIGN, nullptr},
+  {"IDRET_CANCEL", VAL_INT, 0, IDRET_CANCEL, nullptr},
+  {"IDRET_COMMAND", VAL_INT, 0, IDRET_COMMAND, nullptr},
 
   // Cursor types
-  {"IMAGE_CURSOR_SELECT", VAL_INT, 0, IMAGE_CURSOR_SELECT, nullptr}, {"IMAGE_CURSOR_ATTACK", VAL_INT, 0, IMAGE_CURSOR_ATTACK, nullptr},
+  {"IMAGE_CURSOR_SELECT", VAL_INT, 0, IMAGE_CURSOR_SELECT, nullptr},
+  {"IMAGE_CURSOR_ATTACK", VAL_INT, 0, IMAGE_CURSOR_ATTACK, nullptr},
   {"IMAGE_CURSOR_MOVE", VAL_INT, 0, IMAGE_CURSOR_MOVE, nullptr},
 #ifdef _WIN32
-  {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_ECM, nullptr}, {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_REPAIR, nullptr},
+  {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_ECM, nullptr},
+  {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_REPAIR, nullptr},
 #else
-  { "IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_JAM, 0 },
-  { "IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_SEEKREPAIR, 0 },
+  {"IMAGE_CURSOR_ECM", VAL_INT, 0, IMAGE_CURSOR_JAM, 0}, {"IMAGE_CURSOR_REPAIR", VAL_INT, 0, IMAGE_CURSOR_SEEKREPAIR, 0},
 #endif
-  {"IMAGE_CURSOR_PICKUP", VAL_INT, 0, IMAGE_CURSOR_PICKUP, nullptr}, {"IMAGE_CURSOR_DEFAULT", VAL_INT, 0, IMAGE_CURSOR_DEFAULT, nullptr},
-  {"IMAGE_CURSOR_BUILD", VAL_INT, 0, IMAGE_CURSOR_BUILD, nullptr}, {"IMAGE_CURSOR_GUARD", VAL_INT, 0, IMAGE_CURSOR_GUARD, nullptr},
-  {"IMAGE_CURSOR_BRIDGE", VAL_INT, 0, IMAGE_CURSOR_BRIDGE, nullptr}, {"IMAGE_CURSOR_ATTACH", VAL_INT, 0, IMAGE_CURSOR_ATTACH, nullptr},
-  {"IMAGE_CURSOR_LOCKON", VAL_INT, 0, IMAGE_CURSOR_LOCKON, nullptr}, {"IMAGE_CURSOR_FIX", VAL_INT, 0, IMAGE_CURSOR_FIX, nullptr},
+  {"IMAGE_CURSOR_PICKUP", VAL_INT, 0, IMAGE_CURSOR_PICKUP, nullptr},
+  {"IMAGE_CURSOR_DEFAULT", VAL_INT, 0, IMAGE_CURSOR_DEFAULT, nullptr},
+  {"IMAGE_CURSOR_BUILD", VAL_INT, 0, IMAGE_CURSOR_BUILD, nullptr},
+  {"IMAGE_CURSOR_GUARD", VAL_INT, 0, IMAGE_CURSOR_GUARD, nullptr},
+  {"IMAGE_CURSOR_BRIDGE", VAL_INT, 0, IMAGE_CURSOR_BRIDGE, nullptr},
+  {"IMAGE_CURSOR_ATTACH", VAL_INT, 0, IMAGE_CURSOR_ATTACH, nullptr},
+  {"IMAGE_CURSOR_LOCKON", VAL_INT, 0, IMAGE_CURSOR_LOCKON, nullptr},
+  {"IMAGE_CURSOR_FIX", VAL_INT, 0, IMAGE_CURSOR_FIX, nullptr},
   {"IMAGE_CURSOR_EMBARK", VAL_INT, 0, IMAGE_CURSOR_EMBARK, nullptr},
 
   // game mode types  (possible values for intMode)
@@ -531,7 +788,8 @@ CONST_SYMBOL asConstantTable[] = {
   {"INT_CMDORDER", VAL_INT, 0, INT_CMDORDER, nullptr},	// Object screen with command droids and orders screen
   {"INT_DESIGN", VAL_INT, 0, INT_DESIGN, nullptr},		// Design screen
   {"INT_INTELMAP", VAL_INT, 0, INT_INTELMAP, nullptr},	// Intelligence Map
-  {"INT_ORDER", VAL_INT, 0, INT_ORDER, nullptr}, {"INT_INGAMEOP", VAL_INT, 0, INT_INGAMEOP, nullptr},	// in game options.
+  {"INT_ORDER", VAL_INT, 0, INT_ORDER, nullptr},
+  {"INT_INGAMEOP", VAL_INT, 0, INT_INGAMEOP, nullptr},	// in game options.
   {"INT_TRANSPORTER", VAL_INT, 0, INT_TRANSPORTER, nullptr}, //Loading/unloading a Transporter
   {"INT_MISSIONRES", VAL_INT, 0, INT_MISSIONRES, nullptr},	// Results of a mission display.
   {"INT_MULTIMENU", VAL_INT, 0, INT_MULTIMENU, nullptr},	// multiplayer only, player stats etc...
@@ -539,46 +797,89 @@ CONST_SYMBOL asConstantTable[] = {
   // parameters for getGameStatus
   {"STATUS_ReticuleIsOpen", VAL_INT, 0, STATUS_ReticuleIsOpen, nullptr},		// is the reticule current being displayed (TRUE=yes)
   {
-    "STATUS_BattleMapViewEnabled", VAL_INT, 0, STATUS_BattleMapViewEnabled, nullptr
+    "STATUS_BattleMapViewEnabled",
+    VAL_INT,
+    0,
+    STATUS_BattleMapViewEnabled,
+    nullptr
   },	// Are we currently in the battlemap view (tactical display) true=yes
-  {"STATUS_DeliveryReposInProgress", VAL_INT, 0, STATUS_DeliveryReposInProgress, nullptr},	// Are we currently in the delivery repos mode
+  {
+    "STATUS_DeliveryReposInProgress",
+    VAL_INT,
+    0,
+    STATUS_DeliveryReposInProgress,
+    nullptr
+  },	// Are we currently in the delivery repos mode
 
   //possible values for externed 	targetedObjectType
-  {"MT_TERRAIN", VAL_INT, 0, MT_TERRAIN, nullptr}, {"MT_RESOURCE", VAL_INT, 0, MT_RESOURCE, nullptr},
-  {"MT_BLOCKING", VAL_INT, 0, MT_BLOCKING, nullptr}, {"MT_RIVER", VAL_INT, 0, MT_RIVER, nullptr}, {"MT_TRENCH", VAL_INT, 0, MT_TRENCH, nullptr},
-  {"MT_OWNSTRDAM", VAL_INT, 0, MT_OWNSTRDAM, nullptr}, {"MT_OWNSTROK", VAL_INT, 0, MT_OWNSTROK, nullptr},
-  {"MT_OWNSTRINCOMP", VAL_INT, 0, MT_OWNSTRINCOMP, nullptr}, {"MT_REPAIR", VAL_INT, 0, MT_REPAIR, nullptr},
-  {"MT_REPAIRDAM", VAL_INT, 0, MT_REPAIRDAM, nullptr}, {"MT_ENEMYSTR", VAL_INT, 0, MT_ENEMYSTR, nullptr},
-  {"MT_TRANDROID", VAL_INT, 0, MT_TRANDROID, nullptr}, {"MT_OWNDROID", VAL_INT, 0, MT_OWNDROID, nullptr},
-  {"MT_OWNDROIDDAM", VAL_INT, 0, MT_OWNDROIDDAM, nullptr}, {"MT_ENEMYDROID", VAL_INT, 0, MT_ENEMYDROID, nullptr},
-  {"MT_COMMAND", VAL_INT, 0, MT_COMMAND, nullptr}, {"MT_ARTIFACT", VAL_INT, 0, MT_ARTIFACT, nullptr},
-  {"MT_DAMFEATURE", VAL_INT, 0, MT_DAMFEATURE, nullptr}, {"MT_SENSOR", VAL_INT, 0, MT_SENSOR, nullptr},
+  {"MT_TERRAIN", VAL_INT, 0, MT_TERRAIN, nullptr},
+  {"MT_RESOURCE", VAL_INT, 0, MT_RESOURCE, nullptr},
+  {"MT_BLOCKING", VAL_INT, 0, MT_BLOCKING, nullptr},
+  {"MT_RIVER", VAL_INT, 0, MT_RIVER, nullptr},
+  {"MT_TRENCH", VAL_INT, 0, MT_TRENCH, nullptr},
+  {"MT_OWNSTRDAM", VAL_INT, 0, MT_OWNSTRDAM, nullptr},
+  {"MT_OWNSTROK", VAL_INT, 0, MT_OWNSTROK, nullptr},
+  {"MT_OWNSTRINCOMP", VAL_INT, 0, MT_OWNSTRINCOMP, nullptr},
+  {"MT_REPAIR", VAL_INT, 0, MT_REPAIR, nullptr},
+  {"MT_REPAIRDAM", VAL_INT, 0, MT_REPAIRDAM, nullptr},
+  {"MT_ENEMYSTR", VAL_INT, 0, MT_ENEMYSTR, nullptr},
+  {"MT_TRANDROID", VAL_INT, 0, MT_TRANDROID, nullptr},
+  {"MT_OWNDROID", VAL_INT, 0, MT_OWNDROID, nullptr},
+  {"MT_OWNDROIDDAM", VAL_INT, 0, MT_OWNDROIDDAM, nullptr},
+  {"MT_ENEMYDROID", VAL_INT, 0, MT_ENEMYDROID, nullptr},
+  {"MT_COMMAND", VAL_INT, 0, MT_COMMAND, nullptr},
+  {"MT_ARTIFACT", VAL_INT, 0, MT_ARTIFACT, nullptr},
+  {"MT_DAMFEATURE", VAL_INT, 0, MT_DAMFEATURE, nullptr},
+  {"MT_SENSOR", VAL_INT, 0, MT_SENSOR, nullptr},
 
   // structure target types
-  {"ST_HQ", VAL_INT, 0, SCR_ST_HQ, nullptr}, {"ST_FACTORY", VAL_INT, 0, SCR_ST_FACTORY, nullptr},
-  {"ST_POWER_GEN", VAL_INT, 0, SCR_ST_POWER_GEN, nullptr}, {"ST_RESOURCE_EXTRACTOR", VAL_INT, 0, SCR_ST_RESOURCE_EXTRACTOR, nullptr},
-  {"ST_WALL", VAL_INT, 0, SCR_ST_WALL, nullptr}, {"ST_RESEARCH", VAL_INT, 0, SCR_ST_RESEARCH, nullptr},
-  {"ST_REPAIR_FACILITY", VAL_INT, 0, SCR_ST_REPAIR_FACILITY, nullptr}, {"ST_COMMAND_CONTROL", VAL_INT, 0, SCR_ST_COMMAND_CONTROL, nullptr},
-  {"ST_CYBORG_FACTORY", VAL_INT, 0, SCR_ST_CYBORG_FACTORY, nullptr}, {"ST_VTOL_FACTORY", VAL_INT, 0, SCR_ST_VTOL_FACTORY, nullptr},
-  {"ST_REARM_PAD", VAL_INT, 0, SCR_ST_REARM_PAD, nullptr}, {"ST_SENSOR", VAL_INT, 0, SCR_ST_SENSOR, nullptr},
-  {"ST_DEF_GROUND", VAL_INT, 0, SCR_ST_DEF_GROUND, nullptr}, {"ST_DEF_AIR", VAL_INT, 0, SCR_ST_DEF_AIR, nullptr},
-  {"ST_DEF_IDF", VAL_INT, 0, SCR_ST_DEF_IDF, nullptr}, {"ST_DEF_ALL", VAL_INT, 0, SCR_ST_DEF_ALL, nullptr},
+  {"ST_HQ", VAL_INT, 0, SCR_ST_HQ, nullptr},
+  {"ST_FACTORY", VAL_INT, 0, SCR_ST_FACTORY, nullptr},
+  {"ST_POWER_GEN", VAL_INT, 0, SCR_ST_POWER_GEN, nullptr},
+  {"ST_RESOURCE_EXTRACTOR", VAL_INT, 0, SCR_ST_RESOURCE_EXTRACTOR, nullptr},
+  {"ST_WALL", VAL_INT, 0, SCR_ST_WALL, nullptr},
+  {"ST_RESEARCH", VAL_INT, 0, SCR_ST_RESEARCH, nullptr},
+  {"ST_REPAIR_FACILITY", VAL_INT, 0, SCR_ST_REPAIR_FACILITY, nullptr},
+  {"ST_COMMAND_CONTROL", VAL_INT, 0, SCR_ST_COMMAND_CONTROL, nullptr},
+  {"ST_CYBORG_FACTORY", VAL_INT, 0, SCR_ST_CYBORG_FACTORY, nullptr},
+  {"ST_VTOL_FACTORY", VAL_INT, 0, SCR_ST_VTOL_FACTORY, nullptr},
+  {"ST_REARM_PAD", VAL_INT, 0, SCR_ST_REARM_PAD, nullptr},
+  {"ST_SENSOR", VAL_INT, 0, SCR_ST_SENSOR, nullptr},
+  {"ST_DEF_GROUND", VAL_INT, 0, SCR_ST_DEF_GROUND, nullptr},
+  {"ST_DEF_AIR", VAL_INT, 0, SCR_ST_DEF_AIR, nullptr},
+  {"ST_DEF_IDF", VAL_INT, 0, SCR_ST_DEF_IDF, nullptr},
+  {"ST_DEF_ALL", VAL_INT, 0, SCR_ST_DEF_ALL, nullptr},
 
   // droid target types
-  {"DT_COMMAND", VAL_INT, 0, SCR_DT_COMMAND, nullptr}, {"DT_SENSOR", VAL_INT, 0, SCR_DT_SENSOR, nullptr},
-  {"DT_CONSTRUCT", VAL_INT, 0, SCR_DT_CONSTRUCT, nullptr}, {"DT_REPAIR", VAL_INT, 0, SCR_DT_REPAIR, nullptr},
-  {"DT_WEAP_GROUND", VAL_INT, 0, SCR_DT_WEAP_GROUND, nullptr}, {"DT_WEAP_AIR", VAL_INT, 0, SCR_DT_WEAP_AIR, nullptr},
-  {"DT_WEAP_IDF", VAL_INT, 0, SCR_DT_WEAP_IDF, nullptr}, {"DT_WEAP_ALL", VAL_INT, 0, SCR_DT_WEAP_ALL, nullptr},
-  {"DT_LIGHT", VAL_INT, 0, SCR_DT_LIGHT, nullptr}, {"DT_MEDIUM", VAL_INT, 0, SCR_DT_MEDIUM, nullptr}, {"DT_HEAVY", VAL_INT, 0, SCR_DT_HEAVY, nullptr},
-  {"DT_SUPER_HEAVY", VAL_INT, 0, SCR_DT_SUPER_HEAVY, nullptr}, {"DT_TRACK", VAL_INT, 0, SCR_DT_TRACK, nullptr},
-  {"DT_HTRACK", VAL_INT, 0, SCR_DT_HTRACK, nullptr}, {"DT_WHEEL", VAL_INT, 0, SCR_DT_WHEEL, nullptr}, {"DT_LEGS", VAL_INT, 0, SCR_DT_LEGS, nullptr},
-  {"DT_GROUND", VAL_INT, 0, SCR_DT_GROUND, nullptr}, {"DT_VTOL", VAL_INT, 0, SCR_DT_VTOL, nullptr}, {"DT_HOVER", VAL_INT, 0, SCR_DT_HOVER, nullptr},
+  {"DT_COMMAND", VAL_INT, 0, SCR_DT_COMMAND, nullptr},
+  {"DT_SENSOR", VAL_INT, 0, SCR_DT_SENSOR, nullptr},
+  {"DT_CONSTRUCT", VAL_INT, 0, SCR_DT_CONSTRUCT, nullptr},
+  {"DT_REPAIR", VAL_INT, 0, SCR_DT_REPAIR, nullptr},
+  {"DT_WEAP_GROUND", VAL_INT, 0, SCR_DT_WEAP_GROUND, nullptr},
+  {"DT_WEAP_AIR", VAL_INT, 0, SCR_DT_WEAP_AIR, nullptr},
+  {"DT_WEAP_IDF", VAL_INT, 0, SCR_DT_WEAP_IDF, nullptr},
+  {"DT_WEAP_ALL", VAL_INT, 0, SCR_DT_WEAP_ALL, nullptr},
+  {"DT_LIGHT", VAL_INT, 0, SCR_DT_LIGHT, nullptr},
+  {"DT_MEDIUM", VAL_INT, 0, SCR_DT_MEDIUM, nullptr},
+  {"DT_HEAVY", VAL_INT, 0, SCR_DT_HEAVY, nullptr},
+  {"DT_SUPER_HEAVY", VAL_INT, 0, SCR_DT_SUPER_HEAVY, nullptr},
+  {"DT_TRACK", VAL_INT, 0, SCR_DT_TRACK, nullptr},
+  {"DT_HTRACK", VAL_INT, 0, SCR_DT_HTRACK, nullptr},
+  {"DT_WHEEL", VAL_INT, 0, SCR_DT_WHEEL, nullptr},
+  {"DT_LEGS", VAL_INT, 0, SCR_DT_LEGS, nullptr},
+  {"DT_GROUND", VAL_INT, 0, SCR_DT_GROUND, nullptr},
+  {"DT_VTOL", VAL_INT, 0, SCR_DT_VTOL, nullptr},
+  {"DT_HOVER", VAL_INT, 0, SCR_DT_HOVER, nullptr},
 
   // multiplayer
 #ifdef _WIN32
   //	{ "DMATCH",				VAL_INT,	0,		DMATCH,					0 },
-  {"CAMPAIGN", VAL_INT, 0, CAMPAIGN, nullptr}, {"TEAMPLAY", VAL_INT, 0, TEAMPLAY, nullptr}, {"SKIRMISH", VAL_INT, 0, SKIRMISH, nullptr},
-  {"CAMP_CLEAN", VAL_INT, 0, CAMP_CLEAN, nullptr}, {"CAMP_BASE", VAL_INT, 0, CAMP_BASE, nullptr}, {"CAMP_WALLS", VAL_INT, 0, CAMP_WALLS, nullptr},
+  {"CAMPAIGN", VAL_INT, 0, CAMPAIGN, nullptr},
+  {"TEAMPLAY", VAL_INT, 0, TEAMPLAY, nullptr},
+  {"SKIRMISH", VAL_INT, 0, SKIRMISH, nullptr},
+  {"CAMP_CLEAN", VAL_INT, 0, CAMP_CLEAN, nullptr},
+  {"CAMP_BASE", VAL_INT, 0, CAMP_BASE, nullptr},
+  {"CAMP_WALLS", VAL_INT, 0, CAMP_WALLS, nullptr},
 #endif
 
   /* This entry marks the end of the constant list */
@@ -617,9 +918,16 @@ CALLBACK_SYMBOL asCallbackTable[] = {
   {"CALL_BUILDLIST", static_cast<TRIGGER_TYPE>(CALL_BUILDLIST), nullptr, 0},
   {"CALL_BUILDGRID", static_cast<TRIGGER_TYPE>(CALL_BUILDGRID), nullptr, 0},
   {"CALL_RESEARCHLIST", static_cast<TRIGGER_TYPE>(CALL_RESEARCHLIST), nullptr, 0},
-  {"CALL_MANURUN", static_cast<TRIGGER_TYPE>(CALL_MANURUN), nullptr, 0}, {"CALL_MANULIST", static_cast<TRIGGER_TYPE>(CALL_MANULIST), nullptr, 0},
+  {"CALL_MANURUN", static_cast<TRIGGER_TYPE>(CALL_MANURUN), nullptr, 0},
+  {"CALL_MANULIST", static_cast<TRIGGER_TYPE>(CALL_MANULIST), nullptr, 0},
   {"CALL_BUTTON_PRESSED", static_cast<TRIGGER_TYPE>(CALL_BUTTON_PRESSED), scrCBButtonPressed, 1, {VAL_INT}},
-  {"CALL_DROID_SELECTED", static_cast<TRIGGER_TYPE>(CALL_DROID_SELECTED), scrCBDroidSelected, 1, {static_cast<INTERP_TYPE>(VAL_REF | ST_DROID)}},
+  {
+    "CALL_DROID_SELECTED",
+    static_cast<TRIGGER_TYPE>(CALL_DROID_SELECTED),
+    scrCBDroidSelected,
+    1,
+    {static_cast<INTERP_TYPE>(VAL_REF | ST_DROID)}
+  },
   {"CALL_DESIGN_QUIT", static_cast<TRIGGER_TYPE>(CALL_DESIGN_QUIT), nullptr, 0},
   {"CALL_DESIGN_WEAPON", static_cast<TRIGGER_TYPE>(CALL_DESIGN_WEAPON), nullptr, 0},
   {"CALL_DESIGN_SYSTEM", static_cast<TRIGGER_TYPE>(CALL_DESIGN_SYSTEM), nullptr, 0},
@@ -629,72 +937,135 @@ CALLBACK_SYMBOL asCallbackTable[] = {
 
   // callback triggers with parameters
   {
-    "CALL_RESEARCHCOMPLETED", static_cast<TRIGGER_TYPE>(CALL_RESEARCHCOMPLETED), scrCBResCompleted, 1,
+    "CALL_RESEARCHCOMPLETED",
+    static_cast<TRIGGER_TYPE>(CALL_RESEARCHCOMPLETED),
+    scrCBResCompleted,
+    1,
     {static_cast<INTERP_TYPE>(VAL_REF | ST_RESEARCH)}
   },
   {
-    "CALL_NEWDROID", static_cast<TRIGGER_TYPE>(CALL_NEWDROID), scrCBNewDroid, 3,
+    "CALL_NEWDROID",
+    static_cast<TRIGGER_TYPE>(CALL_NEWDROID),
+    scrCBNewDroid,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_DROID), static_cast<INTERP_TYPE>(VAL_REF | ST_STRUCTURE)}
   },
   {
-    "CALL_STRUCT_ATTACKED", static_cast<TRIGGER_TYPE>(CALL_STRUCT_ATTACKED), scrCBStructAttacked, 3,
+    "CALL_STRUCT_ATTACKED",
+    static_cast<TRIGGER_TYPE>(CALL_STRUCT_ATTACKED),
+    scrCBStructAttacked,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_STRUCTURE), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_DROID_ATTACKED", static_cast<TRIGGER_TYPE>(CALL_DROID_ATTACKED), scrCBDroidAttacked, 3,
+    "CALL_DROID_ATTACKED",
+    static_cast<TRIGGER_TYPE>(CALL_DROID_ATTACKED),
+    scrCBDroidAttacked,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_DROID), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_ATTACKED", static_cast<TRIGGER_TYPE>(CALL_ATTACKED), scrCBAttacked, 3,
+    "CALL_ATTACKED",
+    static_cast<TRIGGER_TYPE>(CALL_ATTACKED),
+    scrCBAttacked,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_STRUCT_SEEN", static_cast<TRIGGER_TYPE>(CALL_STRUCT_SEEN), scrCBStructSeen, 3,
+    "CALL_STRUCT_SEEN",
+    static_cast<TRIGGER_TYPE>(CALL_STRUCT_SEEN),
+    scrCBStructSeen,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_STRUCTURE), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_DROID_SEEN", static_cast<TRIGGER_TYPE>(CALL_DROID_SEEN), scrCBDroidSeen, 3,
+    "CALL_DROID_SEEN",
+    static_cast<TRIGGER_TYPE>(CALL_DROID_SEEN),
+    scrCBDroidSeen,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_DROID), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_FEATURE_SEEN", static_cast<TRIGGER_TYPE>(CALL_FEATURE_SEEN), scrCBFeatureSeen, 3,
+    "CALL_FEATURE_SEEN",
+    static_cast<TRIGGER_TYPE>(CALL_FEATURE_SEEN),
+    scrCBFeatureSeen,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_FEATURE), static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_OBJ_SEEN", static_cast<TRIGGER_TYPE>(CALL_OBJ_SEEN), scrCBObjSeen, 3,
+    "CALL_OBJ_SEEN",
+    static_cast<TRIGGER_TYPE>(CALL_OBJ_SEEN),
+    scrCBObjSeen,
+    3,
     {VAL_INT, static_cast<INTERP_TYPE>((VAL_REF | ST_BASEOBJECT)), static_cast<INTERP_TYPE>((VAL_REF | ST_BASEOBJECT))}
   },
   {
-    "CALL_OBJ_DESTROYED", static_cast<TRIGGER_TYPE>(CALL_OBJ_DESTROYED), scrCBObjDestroyed, 2,
+    "CALL_OBJ_DESTROYED",
+    static_cast<TRIGGER_TYPE>(CALL_OBJ_DESTROYED),
+    scrCBObjDestroyed,
+    2,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_BASEOBJECT)}
   },
   {
-    "CALL_STRUCT_DESTROYED", static_cast<TRIGGER_TYPE>(CALL_STRUCT_DESTROYED), scrCBStructDestroyed, 2,
+    "CALL_STRUCT_DESTROYED",
+    static_cast<TRIGGER_TYPE>(CALL_STRUCT_DESTROYED),
+    scrCBStructDestroyed,
+    2,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_STRUCTURE)}
   },
   {
-    "CALL_DROID_DESTROYED", static_cast<TRIGGER_TYPE>(CALL_DROID_DESTROYED), scrCBDroidDestroyed, 2,
+    "CALL_DROID_DESTROYED",
+    static_cast<TRIGGER_TYPE>(CALL_DROID_DESTROYED),
+    scrCBDroidDestroyed,
+    2,
     {VAL_INT, static_cast<INTERP_TYPE>(VAL_REF | ST_DROID)}
   },
   {
-    "CALL_FEATURE_DESTROYED", static_cast<TRIGGER_TYPE>(CALL_FEATURE_DESTROYED), scrCBFeatureDestroyed, 1,
+    "CALL_FEATURE_DESTROYED",
+    static_cast<TRIGGER_TYPE>(CALL_FEATURE_DESTROYED),
+    scrCBFeatureDestroyed,
+    1,
     {static_cast<INTERP_TYPE>(VAL_REF | ST_FEATURE)}
   },
   {"CALL_OBJECTOPEN", static_cast<TRIGGER_TYPE>(CALL_OBJECTOPEN), nullptr, 0},
   {"CALL_OBJECTCLOSE", static_cast<TRIGGER_TYPE>(CALL_OBJECTCLOSE), nullptr, 0},
   {"CALL_TRANSPORTER_OFFMAP", static_cast<TRIGGER_TYPE>(CALL_TRANSPORTER_OFFMAP), scrCBTransporterOffMap, 1, {VAL_INT}},
   {
-    "CALL_TRANSPORTER_LANDED", static_cast<TRIGGER_TYPE>(CALL_TRANSPORTER_LANDED), scrCBTransporterLanded, 2,
+    "CALL_TRANSPORTER_LANDED",
+    static_cast<TRIGGER_TYPE>(CALL_TRANSPORTER_LANDED),
+    scrCBTransporterLanded,
+    2,
     {static_cast<INTERP_TYPE>(ST_GROUP), VAL_INT}
   },
   {"CALL_ALL_ONSCREEN_DROIDS_SELECTED", static_cast<TRIGGER_TYPE>(CALL_ALL_ONSCREEN_DROIDS_SELECTED), nullptr, 0},
   {"CALL_NO_REINFORCEMENTS_LEFT", static_cast<TRIGGER_TYPE>(CALL_NO_REINFORCEMENTS_LEFT), nullptr, 0},
-  {"CALL_CLUSTER_EMPTY", static_cast<TRIGGER_TYPE>(CALL_CLUSTER_EMPTY), scrCBClusterEmpty, 1, {static_cast<INTERP_TYPE>((VAL_REF | VAL_INT))}},
-  {"CALL_VTOL_OFF_MAP", static_cast<TRIGGER_TYPE>(CALL_VTOL_OFF_MAP), scrCBVtolOffMap, 2, {VAL_INT, static_cast<INTERP_TYPE>((VAL_REF | ST_DROID))}},
-  {"CALL_UNITTAKEOVER", static_cast<TRIGGER_TYPE>(CALL_UNITTAKEOVER), scrCBDroidTaken, 1, {static_cast<INTERP_TYPE>((VAL_REF | ST_DROID))}},
+  {
+    "CALL_CLUSTER_EMPTY",
+    static_cast<TRIGGER_TYPE>(CALL_CLUSTER_EMPTY),
+    scrCBClusterEmpty,
+    1,
+    {static_cast<INTERP_TYPE>((VAL_REF | VAL_INT))}
+  },
+  {
+    "CALL_VTOL_OFF_MAP",
+    static_cast<TRIGGER_TYPE>(CALL_VTOL_OFF_MAP),
+    scrCBVtolOffMap,
+    2,
+    {VAL_INT, static_cast<INTERP_TYPE>((VAL_REF | ST_DROID))}
+  },
+  {
+    "CALL_UNITTAKEOVER",
+    static_cast<TRIGGER_TYPE>(CALL_UNITTAKEOVER),
+    scrCBDroidTaken,
+    1,
+    {static_cast<INTERP_TYPE>((VAL_REF | ST_DROID))}
+  },
   {"CALL_PLAYERLEFT", static_cast<TRIGGER_TYPE>(CALL_PLAYERLEFT), scrCBPlayerLeft, 1, {VAL_INT}},
   {
-    "CALL_ALLIANCEOFFER", static_cast<TRIGGER_TYPE>(CALL_ALLIANCEOFFER), scrCBAllianceOffer, 2,
+    "CALL_ALLIANCEOFFER",
+    static_cast<TRIGGER_TYPE>(CALL_ALLIANCEOFFER),
+    scrCBAllianceOffer,
+    2,
     {static_cast<INTERP_TYPE>((VAL_REF | VAL_INT)), static_cast<INTERP_TYPE>((VAL_REF | VAL_INT))}
   },
 
@@ -710,18 +1081,29 @@ CALLBACK_SYMBOL asCallbackTable[] = {
  */
 TYPE_EQUIV asEquivTable[] = {
   {
-    static_cast<INTERP_TYPE>(ST_BASEOBJECT), 3,
+    static_cast<INTERP_TYPE>(ST_BASEOBJECT),
+    3,
     {static_cast<INTERP_TYPE>(ST_DROID), static_cast<INTERP_TYPE>(ST_STRUCTURE), static_cast<INTERP_TYPE>(ST_FEATURE),}
   },
   {
-    static_cast<INTERP_TYPE>(ST_COMPONENT), 8,
+    static_cast<INTERP_TYPE>(ST_COMPONENT),
+    8,
     {
-      static_cast<INTERP_TYPE>(ST_BODY), static_cast<INTERP_TYPE>(ST_PROPULSION), static_cast<INTERP_TYPE>(ST_ECM),
-      static_cast<INTERP_TYPE>(ST_SENSOR), static_cast<INTERP_TYPE>(ST_CONSTRUCT), static_cast<INTERP_TYPE>(ST_WEAPON),
-      static_cast<INTERP_TYPE>(ST_REPAIR), static_cast<INTERP_TYPE>(ST_BRAIN)
+      static_cast<INTERP_TYPE>(ST_BODY),
+      static_cast<INTERP_TYPE>(ST_PROPULSION),
+      static_cast<INTERP_TYPE>(ST_ECM),
+      static_cast<INTERP_TYPE>(ST_SENSOR),
+      static_cast<INTERP_TYPE>(ST_CONSTRUCT),
+      static_cast<INTERP_TYPE>(ST_WEAPON),
+      static_cast<INTERP_TYPE>(ST_REPAIR),
+      static_cast<INTERP_TYPE>(ST_BRAIN)
     }
   },
-  {static_cast<INTERP_TYPE>(ST_BASESTATS), 2, {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), static_cast<INTERP_TYPE>(ST_FEATURESTAT)}},
+  {
+    static_cast<INTERP_TYPE>(ST_BASESTATS),
+    2,
+    {static_cast<INTERP_TYPE>(ST_STRUCTURESTAT), static_cast<INTERP_TYPE>(ST_FEATURESTAT)}
+  },
   {static_cast<INTERP_TYPE>(ST_DROID), 1, {static_cast<INTERP_TYPE>(ST_POINTER_O),}},
   {static_cast<INTERP_TYPE>(ST_STRUCTURE), 1, {static_cast<INTERP_TYPE>(ST_POINTER_O),}},
   {static_cast<INTERP_TYPE>(ST_FEATURE), 1, {static_cast<INTERP_TYPE>(ST_POINTER_O),}},

@@ -1,5 +1,6 @@
 #include "pch.h"
-#include "multilimit.h"
+#include "Script.h"
+#include "Slider.h"
 #include "bitimage.h"
 #include "component.h"
 #include "console.h"
@@ -7,19 +8,17 @@
 #include "frontend.h"
 #include "gtime.h"
 #include "hci.h"
-#include "init.h"
 #include "intdisplay.h"
 #include "intimage.h"
 #include "loadsave.h"
 #include "multiint.h"
+#include "multilimit.h"
 #include "multiplay.h"
 #include "multirecv.h"
 #include "netplay.h"
-#include "piematrix.h"
 #include "pieMode.h"
+#include "piematrix.h"
 #include "piestate.h"
-#include "Script.h"
-#include "Slider.h"
 #include "stats.h"
 #include "text.h"
 #include "textdraw.h"
@@ -89,19 +88,11 @@ BOOL startLimitScreen(void)
   if (!bForceEditorLoaded)
   {
     initLoadingScreen(TRUE, TRUE);//changed by jeremy mar8
-    /*		if (!resLoad("wrf\\forcedit.wrf", 500,
-               DisplayBuffer, displayBufferSize,
-               psGameHeap))				//need the object heaps to have been set up before loading 
-        {
-          return FALSE;
-        }
-    */
-    if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize,
-                 psGameHeap))				//need the object heaps to have been set up before loading 
+
+    if (!resLoad("wrf\\piestats.wrf", 501, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
       return FALSE;
 
-    if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize,
-                 psGameHeap))				//need the object heaps to have been set up before loading 
+    if (!resLoad("wrf\\forcedit2.wrf", 502, DisplayBuffer, displayBufferSize))				//need the object heaps to have been set up before loading 
       return FALSE;
 
     pie_GlobalRenderBegin();//force to black

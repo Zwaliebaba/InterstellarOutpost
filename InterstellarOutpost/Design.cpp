@@ -383,12 +383,6 @@ extern BOOL bRender3DOnly;
 /* Add the design widgets to the widget screen */
 BOOL _intAddDesign(BOOL bShowCentreScreen)
 {
-  W_FORMINIT sFormInit;
-  W_LABINIT sLabInit;
-  W_EDBINIT sEdInit;
-  W_BUTINIT sButInit;
-  W_BARINIT sBarInit;
-
   desSetupDesignTemplates();
 
   //set which states are to be paused while design screen is up
@@ -405,8 +399,6 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     displayWorld();
     // Upload the current display back buffer into system memory.
     pie_UploadDisplayBuffer((const char*)DisplayBuffer);
-    // Make it darker.
-    iV_ScaleBitmapRGB((const char*)DisplayBuffer, iV_GetDisplayWidth(), iV_GetDisplayHeight(), 2, 2, 2);
 
     radarOnScreen = radOnScreen;
     bRender3DOnly = FALSE;
@@ -415,30 +407,21 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   //initialise flags
   newTemplate = FALSE;
 
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
-  memset(&sEdInit, 0, sizeof(W_EDBINIT));
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
-
   /* Add the main design form */
+  W_FORMINIT sFormInit = {};
   sFormInit.formID = 0;
   sFormInit.id = IDDES_FORM;
   sFormInit.style = WFORM_PLAIN;
-  sFormInit.x = static_cast<SWORD>(DES_CENTERFORMX);	//0;
-  sFormInit.y = static_cast<SWORD>(DES_CENTERFORMY);	//0;
-  sFormInit.width = DES_CENTERFORMWIDTH;	//DISP_WIDTH()-1;
-  sFormInit.height = DES_CENTERFORMHEIGHT;	//DES_BASEHEIGHT;
-  sFormInit.pDisplay = intDisplayPlainForm;		//intDisplayStatusForm;
+  sFormInit.x = static_cast<SWORD>(DES_CENTERFORMX);	 
+  sFormInit.y = static_cast<SWORD>(DES_CENTERFORMY);	 
+  sFormInit.width = DES_CENTERFORMWIDTH;	 
+  sFormInit.height = DES_CENTERFORMHEIGHT; 
+  sFormInit.pDisplay = intDisplayPlainForm;		 
   if (!widgAddForm(psWScreen, &sFormInit))
     return FALSE;
 
-  //	widgSetColour(psWScreen, 0, WCOL_TEXT,
-  //				255,255,255);
-  //	widgSetColour(psWScreen, 0, WCOL_CURSOR,
-  //				255,255,0);
-
   /* add the edit name box */
+  W_EDBINIT sEdInit = {};
   sEdInit.formID = IDDES_FORM;
   sEdInit.id = IDDES_NAMEBOX;
   sEdInit.style = WEDB_PLAIN;
@@ -501,6 +484,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return FALSE;
 
   // add the body part button
+  W_BUTINIT sButInit = {};
   sButInit.formID = IDDES_PARTFORM;
   sButInit.id = IDDES_BODYBUTTON;
   sButInit.style = WBUT_PLAIN;
@@ -510,11 +494,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sButInit.height = iV_GetImageHeight(IntImages, IMAGE_DES_BODY);
   sButInit.pTip = strresGetString(psStringRes, STR_DES_BODY);
   sButInit.FontID = WFont;
-#ifdef FLASH_BUTTONS
   sButInit.pDisplay = intDisplayButtonFlash;
-#else
-	sButInit.pDisplay = intDisplayButtonHilight;
-#endif
   sButInit.pUserData = (void*)PACKDWORD_TRI(1, IMAGE_DES_BODYH, IMAGE_DES_BODY);
   if (!widgAddButton(psWScreen, &sButInit))
     return FALSE;
@@ -598,6 +578,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return FALSE;
 
   /* Add the graphs for the Body */
+  W_BARINIT sBarInit = {};
   sBarInit.formID = IDDES_BODYFORM;
   sBarInit.id = IDDES_BODYARMOUR_K;
   sBarInit.style = WBAR_PLAIN;
@@ -640,6 +621,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return TRUE;
 
   /* Add the labels for the Body */
+  W_LABINIT sLabInit = {};
   sLabInit.formID = IDDES_BODYFORM;
   sLabInit.id = IDDES_BODYARMOURKLAB;
   sLabInit.style = WLAB_PLAIN;
@@ -682,7 +664,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
     return TRUE;
 
   /* add power/points bar subform */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   sFormInit.formID = IDDES_FORM;
   sFormInit.id = IDDES_POWERFORM;
   sFormInit.style = WFORM_PLAIN;
@@ -708,7 +690,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return TRUE;
 
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+  sBarInit = {};
   sBarInit.formID = IDDES_POWERFORM;
   sBarInit.id = IDDES_POWERBAR;
   sBarInit.style = WBAR_PLAIN;
@@ -734,7 +716,7 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   if (!widgAddLabel(psWScreen, &sLabInit))
     return TRUE;
 
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+  sBarInit = {};
   sBarInit.formID = IDDES_POWERFORM;
   sBarInit.id = IDDES_BODYPOINTS;
   sBarInit.style = WBAR_PLAIN;
@@ -743,9 +725,9 @@ BOOL _intAddDesign(BOOL bShowCentreScreen)
   sBarInit.y = static_cast<SWORD>((DES_POWERY + DES_POWERSEPARATIONY + 4 + iV_GetImageHeight(IntImages, IMAGE_DES_BODYPOINTS)));
   sBarInit.width = static_cast<SWORD>((DES_POWERFORMWIDTH - 15 - iV_GetImageWidth(IntImages, IMAGE_DES_BODYPOINTS)));
   sBarInit.height = iV_GetImageHeight(IntImages, IMAGE_DES_POWERBACK);
-  sBarInit.pDisplay = intDisplayDesignPowerBar;//intDisplayStatsBar;
+  sBarInit.pDisplay = intDisplayDesignPowerBar; 
   sBarInit.pTip = strresGetString(psStringRes, STR_DES_TEMPBODY);
-  sBarInit.iRange = DBAR_TEMPLATEMAXPOINTS;//(UWORD)getMaxBodyPoints();//DBAR_BODYMAXPOINTS;
+  sBarInit.iRange = DBAR_TEMPLATEMAXPOINTS; 
   if (!widgAddBarGraph(psWScreen, &sBarInit))
     return FALSE;
 
@@ -811,7 +793,7 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
     DES_LEFTFORMHEIGHT - DES_TABTHICKNESS - DES_TABBUTGAP) / (DES_TABBUTHEIGHT + DES_TABBUTGAP));
 
   /* add a form to place the tabbed form on */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   sFormInit.formID = 0;
   sFormInit.id = IDDES_TEMPLBASE;
   sFormInit.style = WFORM_PLAIN;
@@ -824,22 +806,22 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
     return FALSE;
 
   /* Add the design templates form */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  sFormInit.formID = IDDES_TEMPLBASE;	//IDDES_FORM;
+  sFormInit = {};
+  sFormInit.formID = IDDES_TEMPLBASE; 
   sFormInit.id = IDDES_TEMPLFORM;
   sFormInit.style = WFORM_TABBED;
-  sFormInit.x = 2;//DES_LEFTFORMX;	//DES_TEMPLX;
-  sFormInit.y = 2;//DES_LEFTFORMY;		//DES_TEMPLY;
-  sFormInit.width = DES_LEFTFORMWIDTH;	//DES_TEMPLWIDTH;
-  sFormInit.height = DES_LEFTFORMHEIGHT;	//DES_TEMPLHEIGHT;
+  sFormInit.x = 2; 
+  sFormInit.y = 2; 
+  sFormInit.width = DES_LEFTFORMWIDTH;	 
+  sFormInit.height = DES_LEFTFORMHEIGHT; 
   sFormInit.numMajor = numForms(numButtons, butPerForm);
   sFormInit.majorPos = WFORM_TABTOP;
   sFormInit.minorPos = WFORM_TABNONE;
   sFormInit.majorSize = DES_TAB_WIDTH;
   sFormInit.majorOffset = DES_TAB_LEFTOFFSET;
-  sFormInit.tabVertOffset = (DES_TAB_HEIGHT / 2);			//(DES_TAB_HEIGHT/2)+2;
+  sFormInit.tabVertOffset = DES_TAB_HEIGHT / 2;			 
   sFormInit.tabMajorThickness = DES_TAB_HEIGHT;
-  sFormInit.pFormDisplay = intDisplayObjectForm;		//intDisplayTemplateForm;
+  sFormInit.pFormDisplay = intDisplayObjectForm;		 
   sFormInit.pUserData = static_cast<void*>(&StandardTab);
   sFormInit.pTabDisplay = intDisplayTab;
   for (i = 0; i < sFormInit.numMajor; i++)
@@ -859,33 +841,29 @@ static BOOL _intAddTemplateForm(DROID_TEMPLATE* psSelected)
 BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, UDWORD butWidth, UDWORD butHeight, UDWORD gap,
                            DROID_TEMPLATE* psSelected)
 {
-  W_FORMINIT sButInit;
-  W_BARINIT sBarInit;
   DROID_TEMPLATE* psTempl = nullptr;
   STRING aButText[DES_COMPBUTMAXCHAR + 1];
   SDWORD BufferID;
   UDWORD i;
-#ifdef _WIN32
   char TempString[256];
   int BufferPos = 0;
-#endif
 
   ClearStatBuffers();
 
   memset(aButText, 0, DES_COMPBUTMAXCHAR + 1);
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
 
   /* Set up the button struct */
+  W_FORMINIT sButInit = {};
   sButInit.formID = formID;
   sButInit.id = IDDES_TEMPLSTART;
   sButInit.style = WFORM_CLICKABLE;
   sButInit.x = DES_LEFTFORMBUTX;
   sButInit.y = DES_LEFTFORMBUTY;
-  sButInit.width = OBJ_BUTWIDTH;			//DES_TABBUTWIDTH;
-  sButInit.height = OBJ_BUTHEIGHT;		//DES_TABBUTHEIGHT;
+  sButInit.width = OBJ_BUTWIDTH;			 
+  sButInit.height = OBJ_BUTHEIGHT;		 
 
   /* Add each button */
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
+  W_BARINIT sBarInit = {};
   sBarInit.id = IDDES_BARSTART;
   sBarInit.style = WBAR_PLAIN;
   sBarInit.orientation = WBAR_LEFT;
@@ -909,13 +887,7 @@ BOOL intAddTemplateButtons(UDWORD formID, UDWORD formWidth, UDWORD formHeight, U
       psTempl = apsTemplateList[i];
 
       /* Set the tip and add the button */
-
-      // On the playstation the tips are additionaly setup when they are displayed ... because we only have one text name buffer
-#ifdef HASH_NAMES
-			strncpy(aButText, "TempTip", DES_COMPBUTMAXCHAR);
-#else
       strncpy(aButText, getTemplateName(psTempl), DES_COMPBUTMAXCHAR);
-#endif
       sButInit.pTip = getTemplateName(psTempl);
 
       BufferID = GetStatBuffer();
@@ -1222,15 +1194,7 @@ static void intSetDesignStats(DROID_TEMPLATE* psTemplate)
 /* Set up the system clickable form of the design screen given a set of stats */
 static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
 {
-  W_FORMINIT sFormInit;
-  W_BARINIT sBarInit;
-  W_LABINIT sLabInit;
   auto newSysMode = static_cast<DES_SYSMODE>(0);
-
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
-  //	memset(&sTitleInit, 0, sizeof(W_LABINIT));
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
 
   /* Figure out what the new mode should be */
   switch (statType(psStats->ref))
@@ -1271,13 +1235,14 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   desSysMode = newSysMode;
 
   /* Add the system form */
+  W_FORMINIT sFormInit = {};
   sFormInit.formID = IDDES_STATSFORM;
   sFormInit.id = IDDES_SYSTEMFORM;
   sFormInit.style = (WFORM_CLICKABLE | WFORM_NOCLICKMOVE);
   sFormInit.x = DES_BARFORMX;
   sFormInit.y = DES_BARFORMY;
-  sFormInit.width = DES_BARFORMWIDTH;	//COMPBUTWIDTH;
-  sFormInit.height = DES_BARFORMHEIGHT;	//COMPBUTHEIGHT;
+  sFormInit.width = DES_BARFORMWIDTH; 
+  sFormInit.height = DES_BARFORMHEIGHT;	 
   sFormInit.pTip = getStatName(psStats);	/* set form tip to stats string */
   sFormInit.pUserData = psStats;			/* store component stats */
   sFormInit.pDisplay = intDisplayStatForm;
@@ -1285,6 +1250,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
     return FALSE;
 
   /* Initialize the bargraph struct */
+  W_BARINIT sBarInit = {};
   sBarInit.formID = IDDES_SYSTEMFORM;
   sBarInit.style = WBAR_PLAIN;//WBAR_DOUBLE;
   sBarInit.orientation = WBAR_LEFT;
@@ -1301,6 +1267,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sBarInit.pDisplay = intDisplayStatsBar;
 
   /* Initialize the label struct */
+  W_LABINIT sLabInit = {};
   sLabInit.formID = IDDES_SYSTEMFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1309,15 +1276,6 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
   sLabInit.height = DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
 
-  //	/* Initialize the title label struct */
-  //	sTitleInit.formID = IDDES_SYSTEMFORM;
-  //	sTitleInit.style = WLAB_ALIGNCENTRE;
-  //	sTitleInit.x = DES_CLICKGAP;
-  //	sTitleInit.y = DES_CLICKGAP;
-  //	sTitleInit.width = DES_COMPBUTWIDTH - DES_CLICKGAP*2;
-  //	sTitleInit.height = DES_CLICKLABELHEIGHT;
-  //	sTitleInit.psFont = psWFont;
-
   /* See what type of system stats we've got */
   if (psStats->ref >= REF_SENSOR_START && psStats->ref < REF_SENSOR_START + REF_RANGE)
   {
@@ -1325,24 +1283,22 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
 
     /* Add the bar graphs*/
     sBarInit.id = IDDES_SENSORRANGE;
-    sBarInit.iRange = static_cast<UWORD>(getMaxSensorRange());//DBAR_SENSORMAXRANGE;
+    sBarInit.iRange = static_cast<UWORD>(getMaxSensorRange()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
       return FALSE;
     sBarInit.id = IDDES_SENSORPOWER;
-    sBarInit.y = DES_STATBAR_Y2;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    //printf("%d\n",DES_STATBAR_Y2);	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    sBarInit.iRange = static_cast<UWORD>(getMaxSensorPower());//DBAR_SENSORMAXPOWER;
+    sBarInit.y = DES_STATBAR_Y2;	 
+    sBarInit.iRange = static_cast<UWORD>(getMaxSensorPower()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
       return FALSE;
     sBarInit.id = IDDES_SENSORWEIGHT;
-    sBarInit.y = DES_STATBAR_Y3;	//+= DES_CLICKBARHEIGHT + DES_CLICKGAP;
-    sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight());//DBAR_MAXWEIGHT;
+    sBarInit.y = DES_STATBAR_Y3;	 
+    sBarInit.iRange = static_cast<UWORD>(getMaxComponentWeight()); 
     if (!widgAddBarGraph(psWScreen, &sBarInit))
       return FALSE;
 
     /* Add the labels */
     sLabInit.id = IDDES_SENSORRANGELAB;
-    //		sLabInit.pText = "Sensor Range";
     sLabInit.pTip = strresGetString(psStringRes, STR_DES_SENSOR_RANGE);
     sLabInit.pDisplay = intDisplayImage;
     sLabInit.pUserData = (void*)IMAGE_DES_RANGE;
@@ -1587,17 +1543,7 @@ static BOOL _intSetSystemForm(COMP_BASE_STATS* psStats)
 /* Set up the propulsion clickable form of the design screen given a set of stats */
 static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
 {
-  W_FORMINIT sFormInit;
-  W_BARINIT sBarInit;
-  W_LABINIT sLabInit;
-  //	W_LABINIT		sTitleInit;
   auto newPropMode = static_cast<DES_PROPMODE>(0);
-
-  
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-  memset(&sLabInit, 0, sizeof(W_LABINIT));
-  //	memset(&sTitleInit, 0, sizeof(W_LABINIT));
-  memset(&sBarInit, 0, sizeof(W_BARINIT));
 
   /* figure out what the new mode should be */
   switch (asPropulsionTypes[psStats->propulsionType].travel)
@@ -1625,6 +1571,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   desPropMode = newPropMode;
 
   /* Add the propulsion form */
+  W_FORMINIT sFormInit = {};
   sFormInit.formID = IDDES_STATSFORM;
   sFormInit.id = IDDES_PROPFORM;
   sFormInit.style = WFORM_CLICKABLE | WFORM_NOCLICKMOVE;
@@ -1638,6 +1585,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
     return FALSE;
 
   /* Initialize the bargraph struct */
+  W_BARINIT sBarInit = {};
   sBarInit.formID = IDDES_PROPFORM;
   sBarInit.style = WBAR_PLAIN;//WBAR_DOUBLE;
   sBarInit.orientation = WBAR_LEFT;
@@ -1654,6 +1602,7 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sBarInit.pDisplay = intDisplayStatsBar;
 
   /* Initialize the label struct */
+  W_LABINIT sLabInit = {};
   sLabInit.formID = IDDES_PROPFORM;
   sLabInit.style = WLAB_PLAIN;
   sLabInit.x = DES_CLICKBARNAMEX;
@@ -1661,15 +1610,6 @@ static BOOL intSetPropulsionForm(PROPULSION_STATS* psStats)
   sLabInit.width = DES_CLICKBARNAMEWIDTH;
   sLabInit.height = DES_CLICKBARNAMEHEIGHT;	//DES_CLICKBARHEIGHT;
   sLabInit.FontID = WFont;
-
-  //	/* Initialize the title label struct */
-  //	sTitleInit.formID = IDDES_PROPFORM;
-  //	sTitleInit.style = WLAB_ALIGNCENTRE;
-  //	sTitleInit.x = DES_CLICKGAP;
-  //	sTitleInit.y = DES_CLICKGAP;
-  //	sTitleInit.width = DES_COMPBUTWIDTH - DES_CLICKGAP*2;
-  //	sTitleInit.height = DES_CLICKLABELHEIGHT;
-  //	sTitleInit.psFont = psWFont;
 
   /* See what type of propulsion we've got */
   switch (desPropMode)
@@ -1810,14 +1750,10 @@ static UDWORD intNumAvailable(UBYTE* aAvailable, UDWORD numEntries, COMP_BASE_ST
 /* Add the component tab form to the design screen */
 static BOOL intAddComponentForm(UDWORD numButtons)
 {
-  W_FORMINIT sFormInit;
-
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
-
   UDWORD butPerForm = DES_BUTSPERFORM;
 
   /* add a form to place the tabbed form on */
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  W_FORMINIT sFormInit = {};
   sFormInit.formID = 0;
   sFormInit.id = IDDES_RIGHTBASE;
   sFormInit.style = WFORM_PLAIN;
@@ -1830,7 +1766,7 @@ static BOOL intAddComponentForm(UDWORD numButtons)
     return FALSE;
 
   //now a single form
-  memset(&sFormInit, 0, sizeof(W_FORMINIT));
+  sFormInit = {};
   sFormInit.formID = IDDES_RIGHTBASE;
   sFormInit.id = IDDES_COMPFORM;
   sFormInit.style = WFORM_TABBED;
@@ -1861,11 +1797,8 @@ static BOOL intAddComponentForm(UDWORD numButtons)
 /* Add the system buttons (weapons, command droid, etc) to the design screen */
 static BOOL intAddSystemButtons(SDWORD mode)
 {
-  W_BUTINIT sButInit;
-
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
-
   // add the weapon button
+  W_BUTINIT sButInit = {};
   sButInit.formID = IDDES_RIGHTBASE;
   sButInit.id = IDDES_WEAPONS;
   sButInit.style = WBUT_PLAIN;
@@ -1906,15 +1839,10 @@ static BOOL intAddSystemButtons(SDWORD mode)
       widgSetButtonState(psWScreen, IDDES_WEAPONS, WBUT_LOCK);
       break;
     case IDES_BRAIN:
-    /*
-        widgSetButtonState(psWScreen, IDDES_COMMAND, WBUT_LOCK);
-        break;
-    */
     case IDES_SYSTEM:
       widgSetButtonState(psWScreen, IDDES_SYSTEMS, WBUT_LOCK);
       break;
     default: Fatal("intAddSystemButtons: unexpected mode");
-      break;
   }
 
   return TRUE;
@@ -1923,7 +1851,6 @@ static BOOL intAddSystemButtons(SDWORD mode)
 /* Add the component buttons to the main tab of the component form */
 static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE* aAvailable, UDWORD numEntries, UDWORD compID, UDWORD WhichTab)
 {
-  W_FORMINIT sButInit;
   UDWORD maxComponents;
   STRING aButText[DES_COMPBUTMAXCHAR + 1];
   BOOL bWeapon, bVtolWeapon;
@@ -1931,9 +1858,9 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
   ClearObjectBuffers();
 
   memset(aButText, 0, DES_COMPBUTMAXCHAR + 1);
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
 
   /* Set up the button struct */
+  W_FORMINIT sButInit = {};
   sButInit.formID = IDDES_COMPFORM;
   sButInit.majorID = IDES_MAINTAB;
   sButInit.minorID = 0;
@@ -2119,7 +2046,6 @@ static BOOL intAddComponentButtons(COMP_BASE_STATS* psStats, UDWORD size, UBYTE*
 /* Add the component buttons to the main tab of the component form */
 static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD constIndex, UDWORD repairIndex, UDWORD brainIndex)
 {
-  W_FORMINIT sButInit;
   UDWORD i, buttonType, size = 0;
   UDWORD compIndex = 0, numStats = 0;
   COMP_BASE_STATS* psCurrStats = nullptr;
@@ -2128,9 +2054,9 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
   SDWORD BufferID;
 
   memset(aButText, 0, DES_COMPBUTMAXCHAR + 1);
-  memset(&sButInit, 0, sizeof(W_BUTINIT));
 
   // Set up the button struct
+  W_FORMINIT sButInit = {};
   sButInit.formID = IDDES_COMPFORM;
   sButInit.majorID = 0;
   sButInit.minorID = 0;
@@ -2141,12 +2067,6 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
   sButInit.width = DES_TABBUTWIDTH;
   sButInit.height = DES_TABBUTHEIGHT;
 
-  // Add the buttons :
-  // buttonType == 0  -  Sensor Buttons
-  // buttonType == 1  -  ECM Buttons
-  // buttonType == 2  -  Constructor Buttons
-  // buttonType == 3  -  Repair Buttons
-  // buttonType == 4  -  Brain Buttons
   numExtraSys = 0;
   for (buttonType = 0; buttonType < 5; buttonType++)
   {
@@ -2157,7 +2077,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         psCurrStats = (COMP_BASE_STATS*)asSensorStats;
         size = sizeof(SENSOR_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_SENSOR];
-      //numStats = MaxComponents(numSensorStats);
+
         numStats = numSensorStats;
         compIndex = sensorIndex;
         break;
@@ -2166,7 +2086,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         psCurrStats = (COMP_BASE_STATS*)asECMStats;
         size = sizeof(ECM_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_ECM];
-      //numStats = MaxComponents(numECMStats);
+
         numStats = numECMStats;
         compIndex = ecmIndex;
         break;
@@ -2175,7 +2095,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         psCurrStats = (COMP_BASE_STATS*)asConstructStats;
         size = sizeof(CONSTRUCT_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_CONSTRUCT];
-      //numStats = MaxComponents(numConstructStats);
+
         numStats = numConstructStats;
         compIndex = constIndex;
         break;
@@ -2184,7 +2104,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         psCurrStats = (COMP_BASE_STATS*)asRepairStats;
         size = sizeof(REPAIR_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_REPAIRUNIT];
-      //numStats = MaxComponents(numECMStats);
+
         numStats = numRepairStats;
         compIndex = repairIndex;
         break;
@@ -2193,7 +2113,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
         psCurrStats = (COMP_BASE_STATS*)asBrainStats;
         size = sizeof(BRAIN_STATS);
         aAvailable = apCompLists[selectedPlayer][COMP_BRAIN];
-      //numStats = MaxComponents(numECMStats);
+
         numStats = numBrainStats;
         compIndex = brainIndex;
         break;
@@ -2204,17 +2124,13 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
       if (numExtraSys >= MAXEXTRASYS)
       {
         Fatal("intAddExtraSystemButtons: Too many components for the list");
-        return FALSE;
       }
 
       // Skip unavailable entries or non-design ones
-      if (!(aAvailable[i] & AVAILABLE) ||
-        //intGetLocation(psCurrStats) == LOC_DEFAULT)
-        !psCurrStats->design)
+      if (!(aAvailable[i] & AVAILABLE) || !psCurrStats->design)
       {
         // Update the stats pointer for the next button
         psCurrStats = (COMP_BASE_STATS*)(((UBYTE*)psCurrStats) + size);
-
         continue;
       }
 
@@ -2224,23 +2140,7 @@ static BOOL intAddExtraSystemButtons(UDWORD sensorIndex, UDWORD ecmIndex, UDWORD
 
       BufferID = sButInit.id - IDDES_EXTRASYSSTART;
       ASSERT_TEXT(BufferID < NUM_OBJECTBUFFERS,"BufferID > NUM_OBJECTBUFFERS");
-      /*switch(buttonType) {
-        case 0:
-          RENDERBUTTON_INUSE(&System0Buffers[BufferID]);
-          System0Buffers[BufferID].Data = psCurrStats;
-          sButInit.pUserData = (void*)&System0Buffers[BufferID];
-          break;
-        case 1:
-          RENDERBUTTON_INUSE(&System1Buffers[BufferID]);
-          System1Buffers[BufferID].Data = psCurrStats;
-          sButInit.pUserData = (void*)&System1Buffers[BufferID];
-          break;
-        case 2:
-          RENDERBUTTON_INUSE(&System2Buffers[BufferID]);
-          System2Buffers[BufferID].Data = psCurrStats;
-          sButInit.pUserData = (void*)&System2Buffers[BufferID];
-          break;
-      }*/
+
       //just use one set of buffers for mixed system form
       RENDERBUTTON_INUSE(&System0Buffers[BufferID]);
       if (statType(psCurrStats->ref) == COMP_BRAIN)

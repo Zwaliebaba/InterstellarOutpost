@@ -1,4 +1,5 @@
 #include "pch.h"
+#include "Screen.h"
 #include "d3drender.h"
 #include "dx6TexMan.h"
 #include "ivi.h"
@@ -9,11 +10,7 @@
 
 /* Defines */
 //set hardware clipping control
-#ifdef D3D_CLIP_IN_SOFTWARE
-#define CLIP_STATUS				D3DDP_DONOTCLIP
-#else
 #define CLIP_STATUS				0
-#endif
 
 #define	MAX_STR					128
 
@@ -279,10 +276,6 @@ void D3DGetCaps(void)
       check_hresult(psDev->SetRenderState(D3DRENDERSTATE_STIPPLEDALPHA, TRUE));
     }
   }
-
-  return;
-
-exit_with_error: DBERROR(("D3DGetCaps: ({})", hRes));
 }
 
 void D3DEnableFog(BOOL bEnable)
@@ -906,10 +899,6 @@ BOOL CreateZBuffer(int w, int h, int driver)
   {
     if (hResult == DDERR_OUTOFMEMORY || hResult == DDERR_OUTOFVIDEOMEMORY)
     {
-      if (screenGetMode() == SCREEN_FULLSCREEN)
-        DBERROR(("There was not enough video memory to create the Z-buffer surface.\nPlease restart the program and try another fullscreen mode with less resolution or lower bit depth."
-              ));
-      else
         DBERROR(("There was not enough video memory to create the Z-buffer surface.\nTo run this program in a window of this size, please adjust your display settings for a smaller desktop area or a lower palette size and restart the program."
               ));
     }
@@ -1430,7 +1419,6 @@ void D3DTestCooperativeLevel(BOOL bGotFocus)
     bReInit = TRUE;
   else if (bGotFocus == TRUE && bReInit == TRUE)
   {
-    screenReInit();
     D3DReInit();
     bReInit = FALSE;
   }

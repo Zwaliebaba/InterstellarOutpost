@@ -209,7 +209,7 @@ BOOL dtm_Initialize(void)
   if (texSize == FULL_16BIT || texSize == FULL_8BIT)
   {
     bSpace = TRUE;
-    for (i = 0; i < MAX_TEX_PAGES & bSpace; i++)
+    for (i = 0; i < MAX_TEX_PAGES && bSpace; i++)
     {
       bSpace = dtm_CreateTextureSurface(&aTextures[i].psSurface4, videoTextureSize,
                                         DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
@@ -258,7 +258,7 @@ BOOL dtm_Initialize(void)
   if (texSize == MED_16BIT)
   {
     bSpace = TRUE;
-    for (i = 0; i < HIGH_RES_PAGES & bSpace; i++)
+    for (i = 0; i < HIGH_RES_PAGES && bSpace; i++)
     {
       bSpace = dtm_CreateTextureSurface(&aTextures[i].psSurface4, videoTextureSize,
                                         DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
@@ -282,7 +282,7 @@ BOOL dtm_Initialize(void)
       }
     }
 
-    for (i = HIGH_RES_PAGES; i < MAX_TEX_PAGES & bSpace; i++)
+    for (i = HIGH_RES_PAGES; i < MAX_TEX_PAGES && bSpace; i++)
     {
       bSpace = dtm_CreateTextureSurface(&aTextures[i].psSurface4, SMALL_TEXTURE_SIZE,
                                         DDSCAPS_TEXTURE | DDSCAPS_LOCALVIDMEM | DDSCAPS_VIDEOMEMORY);
@@ -310,7 +310,6 @@ BOOL dtm_Initialize(void)
   if (texSize == LOW_16BIT)
   {
     DBERROR(("DX6 has reported insufficient texture space %d.", freeVideoMemory));//mar10!!jps
-    return FALSE;//mar10!!jps
   }
 
   dtm_CreateTextureSurface(&psImage256Surface4, BIG_TEXTURE_SIZE, DDSCAPS_TEXTURE | DDSCAPS_ALLOCONLOAD | DDSCAPS_SYSTEMMEMORY);
@@ -532,7 +531,6 @@ void dtm_SetTexturePage(SDWORD i)
     pd3dDevice3->SetTexture(0, aTextures[i].psTexture2);
   else
     pd3dDevice3->SetTexture(0, nullptr);
-  //	SetTextureStageStates();
 }
 
 void SetTextureStageStates(void)
@@ -579,7 +577,6 @@ void SetMaterial(void)
   if (hResult != DD_OK)
   {
     Fatal("dtm SetMaterial: CreateMaterial failed ({})", hResult);
-    return;
   }
   ZeroMemory(&mtrl, sizeof(D3DMATERIAL));
   mtrl.dwSize = sizeof(D3DMATERIAL);
@@ -607,7 +604,6 @@ void dtm_SetSurfaceAlpha(LPDIRECTDRAWSURFACE4 psSurf4)
   if (hResult != DD_OK)
   {
     Fatal("dtm_SetSurfaceAlpha: GetSurfaceDesc failed ({})", hResult);
-    return;
   }
 
   if (ddsd.ddpfPixelFormat.dwRGBAlphaBitMask)
@@ -650,27 +646,20 @@ void dtm_SetSurfaceAlpha(LPDIRECTDRAWSURFACE4 psSurf4)
 BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 {
   LPDIRECTDRAWSURFACE4 psSurf4;
-  DDCOLORKEY blackKey;
-
-  blackKey.dwColorSpaceLowValue = 0;
-  blackKey.dwColorSpaceHighValue = 0;
 
   if (texSize == LOW_16BIT || (texSize == MED_16BIT && index >= HIGH_RES_PAGES))
     psSurf4 = psImage128Surface4;
   else
     psSurf4 = psImage256Surface4;
-  //mar7	if (!dtm_surfLoadFrom8Bit(psSurf4, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, (texSize == FULL_8BIT)))
+
   if (!surfLoadFrom8Bit(psSurf4, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, pie_GetWinPal()))
   {
     Fatal("dtm SetMaterial: CreateMaterial failed.");
-    return FALSE;
   }
 
-#if 1 //alpaha is set for palette used in dtm_surfLoadFrom8Bit
   if (D3DGetAlphaKey() == TRUE)
     /* set transparent bits for textures with real alpha (not palettized) */
     dtm_SetSurfaceAlpha(psSurf4);
-#endif
 
   /* copy texture to on-card surface */
   aTextures[index].psSurface4->Blt(nullptr, psSurf4, nullptr, DDBLT_WAIT, nullptr);
@@ -680,14 +669,6 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 
 BOOL dtm_BLTRadarToTex(void)
 {
-#if 0 //alpaha is set for palette used in dtm_surfLoadFrom8Bit
-  if (D3DGetAlphaKey() == TRUE)
-  {
-    /* set transparent bits for textures with real alpha (not palettized) */
-    dtm_SetSurfaceAlpha(psRadarSurf4);
-  }
-#endif
-
   aTextures[RADAR_TEXPAGE_D3D].psSurface4->Blt(nullptr, psRadarSurf4, nullptr, DDBLT_WAIT, nullptr);
   return TRUE;
 }
@@ -702,7 +683,6 @@ BOOL dtm_LoadRadarSurface(BYTE* radarBuffer)
   if (!dtm_surfLoadFrom8Bit(psRadarSurf4, 128, 128, radarBuffer, texSize == FULL_8BIT))
   {
     Fatal("dtm SetMaterial: CreateMaterial failed.");
-    return FALSE;
   }
   return dtm_BLTRadarToTex();
 }
