@@ -3786,7 +3786,6 @@ void intProcessDesign(UDWORD id)
 #endif
 
                   Rotation.x = -30;
-                  //		Rotation.y = ViewRotation;
                   Rotation.y = iRY;
                   Rotation.z = 0;
 
@@ -3794,7 +3793,6 @@ void intProcessDesign(UDWORD id)
                   iRY += (BUTTONOBJ_ROTSPEED * frameTime2) / GAME_TICKS_PER_SEC;
                   iRY %= 360;
 
-#ifdef _WIN32
                   //fixed depth scale the pie
                   Position.x = 0;
                   Position.y = -100;
@@ -3806,49 +3804,7 @@ void intProcessDesign(UDWORD id)
 
                   //display large droid view in the design screen
                   displayComponentButtonTemplate(&sCurrDesign, &Rotation, &Position,TRUE, falseScale);
-#else// PSX
-		templateRadius = (SWORD)(getComponentDroidTemplateRadius((DROID_TEMPLATE*)
-			CurrentStatsTemplate));
-		Position.x = 0;
-		Position.y = 0;
-		Position.z = templateRadius * 7;
-#ifdef LIMITBUTZ
-		if (Position.z > (INTERFACE_DEPTH- templateRadius))
-		{
-			Position.z = INTERFACE_DEPTH - templateRadius;
-		}
-#endif
-		SetIMDRenderingMode(USE_FIXEDZ,0);			// Render to a fixed OtZ.
-		setComponentButtonOTIndex(OT2D_FARFARFORE);	// Set OtZ to render to.
-
-		// Stop the renderer playing with the OTZ.
-		OldBias = psxiv_GetZBias();		// Store the current Z Bias.
-		psxiv_SetZBias(0);				// Don't want the renderer to add anything to the OtZ.
-		psxiv_EnableZCheck(FALSE);		// Rendering over the 2d so don't check for this in the renderer.
-
-		// Flush the current TPageID at this OT index.
-		UpdateTPageID(0,OT2D_FARFARFORE);	
-
-
-//		if(((DROID_TEMPLATE*)&sCurrDesign)->droidType == DROID_DEFAULT) {
-			compSetTransMode(TRUE,TRANSMODE_TRANSLUCENT);
-//		}
-
-
-
-
-		displayComponentButtonTemplate((DROID_TEMPLATE*)&sCurrDesign,&Rotation,&Position,TRUE, PSX_BUTTON_SCALE);
-
-		compSetTransMode(FALSE,0);
-
-		psxiv_SetZBias(OldBias);			// Restore the renderers z bias.
-		psxiv_EnableZCheck(TRUE);			// And re-enable OtZ range checks
-		SetIMDRenderingMode(USE_MAXZ,0); 	// Set OT position calculation back to using the max Z value
-		setComponentButtonOTIndex(ORDERING_BUTTONRENDERING);	// Restore draw depth for button rendering.
-#endif
                 }
-
-                //	ViewRotation+=2;
               }
 
               void intDisplayTemplateButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
@@ -3858,15 +3814,10 @@ void intProcessDesign(UDWORD id)
 
               void intDisplayComponentButton(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours)
               {
-                //	iIMDShape *OldCurShape = CurrentStatsShape;
-                //	SWORD OldCurIndex = CurrentStatsIndex;
                 BASE_STATS* OldCurStatsTemplate = CurrentStatsTemplate;
 
                 intDisplayStatsButton(psWidget, xOffset, yOffset, pColours);
-
                 CurrentStatsTemplate = OldCurStatsTemplate;
-                //	CurrentStatsShape = OldCurShape;
-                //	CurrentStatsIndex = OldCurIndex;
               }
 
               /* General display window for the design form  SOLID BACKGROUND - NOT TRANSPARENT*/
@@ -3880,9 +3831,6 @@ void intProcessDesign(UDWORD id)
                 UDWORD x1 = x0 + Form->width;
                 UDWORD y1 = y0 + Form->height;
 
-                //AdjustTabFormSize(Form,&x0,&y0,&x1,&y1);
-
-                //RenderWindowFrame(&FrameDesignView,x0,y0,x1-x0,y1-y0);
                 RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
               }
 

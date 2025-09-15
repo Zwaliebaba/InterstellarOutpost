@@ -195,12 +195,6 @@ BOOL audio_ClusterEmpty(void* psClusterObj)
 
 SDWORD audio_GetClusterIDFromObj(void* psClusterObj) { return clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj)); }
 
-#ifdef _WIN32
 BOOL audio_GetIDFromStr(STRING* pWavStr, SDWORD* piID) { return audioID_GetIDFromStr(pWavStr, piID); }
-#else
-#warning "audio_GetIDFromStr : NOT IMPLEMENTED ON PSX"
-#endif
 
-#ifdef _WIN32
 UDWORD sound_GetGameTime(void) { return gameTime; }
-#endif

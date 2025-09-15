@@ -1646,90 +1646,6 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
           break;
         }
 
-      /*case(ARMOUR_UPGRADE_TYPE):
-      {
-        //for each structure in the player's list, upgrade the armour type
-        for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr =
-          psCurr->psNext)
-        {
-          armourUpgrade(pFunction, psCurr);
-        }
-        //set the function upgrade flag for future factories being built
-        for (upgrade = 0; upgrade < numArmourUpgrades; upgrade++)
-        {
-          if (apArmourUpgrades[player][upgrade].functionInc == pFunction->
-            ref - REF_FUNCTION_START)
-          {
-            apArmourUpgrades[player][upgrade].available = TRUE;
-            break;
-          }
-        }
-        // message/sound in here for armour upgrade
-        break;
-      }*/
-      /*case(REPAIR_UPGRADE_TYPE):
-      {
-        //for each structure in the player's list, upgrade the armour type
-        for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr =
-          psCurr->psNext)
-        {
-          repairUpgrade(pFunction, psCurr);
-        }
-        //set the function upgrade flag for future factories being built
-        for (upgrade = 0; upgrade < numRepairUpgrades; upgrade++)
-        {
-          if (apRepairUpgrades[player][upgrade].functionInc == pFunction->
-            ref - REF_FUNCTION_START)
-          {
-            apRepairUpgrades[player][upgrade].available = TRUE;
-            break;
-          }
-        }
-           //message/sound in here for repair points upgraded
-        break;
-      }*/
-      /*case(BODY_UPGRADE_TYPE):
-      {
-        //for each structure in the player's list, upgrade the armour type
-        for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr =
-          psCurr->psNext)
-        {
-          bodyUpgrade(pFunction, psCurr);
-        }
-        //set the function upgrade flag for future factories being built
-        for (upgrade = 0; upgrade < numBodyUpgrades; upgrade++)
-        {
-          if (apBodyUpgrades[player][upgrade].functionInc == pFunction->
-            ref - REF_FUNCTION_START)
-          {
-            apBodyUpgrades[player][upgrade].available = TRUE;
-            break;
-          }
-        }
-           // message/sound in here for body points upgrade
-        break;
-      }*/
-    /*case(RESISTANCE_UPGRADE_TYPE):
-    {
-      //for each structure in the player's list, upgrade the armour type
-      for (psCurr = apsStructLists[player]; psCurr != NULL; psCurr =
-        psCurr->psNext)
-      {
-        resistanceUpgrade(pFunction, psCurr);
-      }
-      //set the function upgrade flag for future factories being built
-      for (upgrade = 0; upgrade < numResistanceUpgrades; upgrade++)
-      {
-        if (apResistanceUpgrades[player][upgrade].functionInc == pFunction->
-          ref - REF_FUNCTION_START)
-        {
-          apResistanceUpgrades[player][upgrade].available = TRUE;
-          break;
-        }
-      }
-      // message/sound for resistance upgrade
-      break;
-    }*/
   default: { ASSERT_TEXT(FALSE,"Invalid function type"); }
     }//end of switch
     }//end of function loop
@@ -1809,61 +1725,6 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
     /*This function is called when the research files are reloaded*/
     BOOL ResearchShutDown(void)
     {
-      //we don't malloc these anymore this way - 10/12/98
-      /*UDWORD inc;
-      RESEARCH* pList = asResearch;
-    
-      for (inc=0; inc < numResearch; inc++)
-      {
-    #if !defined (RESOURCE_NAMES) && !defined (STORE_RESOURCE_ID)
-        FREE(pList->pName);
-    #endif
-        //FREE(pList->pTechnologyName);
-    //		FREE(pList->pSubGroupName);
-        if (pList->numRedArtefacts > 0)
-        {
-          FREE(pList->pRedArtefacts);
-        }
-        if (pList->numArteResults > 0)
-        {
-          FREE(pList->pArtefactResults);
-          FREE(pList->pReplacedArtefacts);
-        }
-        if (pList->numPRRequired > 0)
-        {
-          FREE(pList->pPRList);
-        }
-        if (pList->numStructures > 0)
-        {
-          FREE(pList->pStructList);
-        }
-        if (pList->numRedStructs > 0)
-        {
-          FREE(pList->pRedStructs);
-        }
-        if (pList->numStructResults > 0)
-        {
-          FREE(pList->pStructureResults);
-        }
-        if (pList->numFunctions > 0)
-        {
-          FREE(pList->pFunctionList);
-        }
-        pList++;
-      }
-    
-      if(numResearch) {
-        FREE (asResearch);
-      }
-    
-      //free up the lists for each player
-      for (inc = 0; inc < MAX_PLAYERS; inc++)
-      {
-        if(asPlayerResList[inc]) {
-          FREE (asPlayerResList[inc]);
-        }
-      }*/
-
       UBYTE i;
 
       //don't allocate the memory now - done in initResearch, so just initialise it
@@ -1875,7 +1736,6 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
       //and init all the other arrays used
       //needs to be UWORD sized for the Patches
       memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UWORD)));
-      //memset(pResearchPR, 0, (MAX_RESEARCH_PR * sizeof(UBYTE)));
       memset(pResearchStructPR, 0, (MAX_RESEARCH_STRUCT_PR * sizeof(UWORD)));
       memset(pResearchFunc, 0, (MAX_RESEARCH_FUNC * sizeof(FUNCTION*)));
       memset(pResearchStructRed, 0, (MAX_RESEARCH_STRUCT_RED * sizeof(UWORD)));
@@ -1911,7 +1771,6 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
     /*puts research facility on hold*/
     void holdResearch(STRUCTURE* psBuilding)
     {
-#ifdef _WIN32
       RESEARCH_FACILITY* psResFac;
 
       ASSERT_TEXT(psBuilding->pStructureType->type == REF_RESEARCH, "holdResearch: structure not a research facility");
@@ -1926,9 +1785,6 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
         if (psBuilding->player == selectedPlayer)
           audio_PlayTrack(ID_SOUND_WINDOWCLOSE);
       }
-#else
-	cancelResearch(psBuilding);
-#endif
     }
 
     /*release a research facility from hold*/
@@ -1950,9 +1806,7 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
     }
 
     /*
-    
       Cancel All Research for player 0
-    
     */
     void CancelAllResearch(UDWORD pl)
     {
@@ -1967,8 +1821,7 @@ void researchResult(UDWORD researchIndex, UBYTE player, BOOL bDisplay)
           }
     }
 
-    /* sets the status of the topic to cancelled and stores the current research
-       points accquired */
+    /* sets the status of the topic to cancelled and stores the current research points accquired */
     void cancelResearch(STRUCTURE* psBuilding)
     {
       UDWORD topicInc;

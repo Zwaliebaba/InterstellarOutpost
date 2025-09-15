@@ -355,14 +355,8 @@ void removeDroidBase(DROID* psDel)
   BOOL bRet;
   DROID_GROUP* psGroup;
 
-#ifdef PSX
-  intDestroyDroid(psDel);		// Tell the interface it's gone
-#endif
   if (!driveDroidKilled(psDel))
   {	// Tell the driver system it's gone.
-#ifdef PSX
-    intAddReticule();	// driving mode canceled so ensure reticule is up.
-#endif
   }
 
   //tell the power system its gone
@@ -548,20 +542,11 @@ void removeDroidFX(DROID* psDel)
   else if (psDel->visible[selectedPlayer])
   {
     destroyFXDroid(psDel);
-#ifdef _WIN32		// this sounds a bit crap on the psx
     pos.x = psDel->x;
     pos.z = psDel->y;
     pos.y = psDel->z;
     addEffect(&pos, EFFECT_DESTRUCTION, DESTRUCTION_TYPE_DROID, FALSE, nullptr, 0);
     audio_PlayStaticTrack(psDel->x, psDel->y, ID_SOUND_EXPLOSION);
-#endif
-#if defined(PSX) && defined(LIBPAD)
-    if (EnableVibration)
-    {
-      DBPRINTF(("SetVibro1\n"));
-      SetVibro1(0, 100, 512);
-    }
-#endif
   }
 }
 
@@ -1208,102 +1193,13 @@ BOOL droidUpdateBuild(DROID* psDroid)
     psDroid->actionStarted = gameTime;
     return TRUE;
   }
-  //the amount of power accrued limits how much of the work can have been done
-  /*if (psStruct->pStructureType->powerToBuild)
-  {
-      powerPercent = 100 * psStruct->currentPowerAccrued / psStruct->
-          pStructureType->powerToBuild;
-  }
-  else
-  {
-      powerPercent = 100;
-  }
-  buildPercent = 100 * psStruct->currentBuildPts / psStruct->
-      pStructureType->buildPoints;
 
-  //check if enough power to do more
-  if (buildPercent > powerPercent)
-  {
-      //reset the actionStarted time and actionPoints added so the correct
-      //amount of points are added when there is more power
-      psDroid->actionStarted = gameTime;
-      psDroid->actionPoints = 0;
-      return TRUE;
-  }*/
-
-  //constructPoints = (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
-  //	constructPoints;
   UDWORD constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
   UDWORD pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   //these two lines needs to be removed if illumination is put pack in
   psStruct->currentBuildPts = static_cast<SWORD>(psStruct->currentBuildPts + pointsToAdd - psDroid->actionPoints);
-  //psStruct->heightScale = (MAKEFRACT(psStruct->currentBuildPts))/(psStruct->pStructureType->buildPoints);
-  //ILLUMINATION ISN'T BEING DONE ANYMORE
-  /*
-  //reserve the previous value
-  prevScale= (UBYTE) MAKEINT(psStruct->heightScale*100);
-  prev = (UBYTE)(prevScale / (UBYTE)10);
-
-  psStruct->currentBuildPts += (pointsToAdd - psDroid->actionPoints);
-  psStruct->heightScale = (MAKEFRACT(psStruct->currentBuildPts))/(psStruct->pStructureType->buildPoints);
-
-  currScale = (UBYTE) MAKEINT(psStruct->heightScale * 100);
-  current = (UBYTE)(currScale / (UBYTE)10);
-
-  if (current != prev)
-  {
-    prev *= 10;
-    current *= 10;
-  }
-
-  if (current != prev)
-  {
-#ifdef PSX
-    FRACT divisor1,divisor2;
-    divisor1= (MAKEFRACT(FOUNDATION_ILLUMIN + prev) - ((MAKEFRACT(FOUNDATION_ILLUMIN * prev))/100))/100;
-    divisor2= (MAKEFRACT(FOUNDATION_ILLUMIN + current) - ((MAKEFRACT(FOUNDATION_ILLUMIN * current))/100))/100;
-#endif
-    //set the illumination of the tiles back to original value as building is completed
-
-    mapX = (psStruct->x - psStruct->pStructureType->baseWidth *
-      TILE_UNITS / 2) >> TILE_SHIFT;
-    mapY = (psStruct->y - psStruct->pStructureType->baseBreadth *
-      TILE_UNITS / 2) >> TILE_SHIFT;
-
-
-
-    for (i = 0; i < psStruct->pStructureType->baseWidth+1; i++)
-    {
-      for (j = 0; j < psStruct->pStructureType->baseBreadth+1; j++)
-      {
-#ifdef _WIN32
-        FRACT	divisor,illumin, currentIllumin;
-
-        divisor = (FOUNDATION_ILLUMIN + prev -
-          (FOUNDATION_ILLUMIN * prev)/(FRACT)100) / (FRACT)100;
-        //work out what the initial value was before modifier was applied
-        currentIllumin = mapTile(mapX+i, mapY+j)->illumination;
-        illumin = currentIllumin / divisor;
-        divisor = ( FOUNDATION_ILLUMIN+current-(FOUNDATION_ILLUMIN*current)/(FRACT)100 )
-                                      / (FRACT)100;
-        illumin = illumin * divisor;
-        mapTile(mapX+i, mapY+j)->illumination = (UBYTE)illumin;
-
-#else
-        FRACT	illumin;
-        MAPTILE *map;
-
-        map=mapTile(mapX+i,mapY+j);
-        illumin = FRACTdiv_1(MAKEFRACT(map->illumination),divisor1);	// Calculate the old illumination before we built
-        map->illumination = (UBYTE)MAKEINT(FRACTmul_1(illumin,divisor2)); // new calculate the new adjust illumination
-#endif
-      }
-    }
-    prev = current;
-  }
-  */
 
   //store the amount just added
   psDroid->actionPoints = pointsToAdd;
@@ -1314,31 +1210,11 @@ BOOL droidUpdateBuild(DROID* psDroid)
     psStruct->currentBuildPts = static_cast<SWORD>(psStruct->pStructureType->buildPoints);
     psStruct->status = SS_BUILT;
     buildingComplete(psStruct);
-    // update the power if necessary
-    /*if (psStruct->pStructureType->type == REF_POWER_GEN)
-    {
-      capacityUpdate(psStruct);
-    }
-    else if (psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR OR
-      psStruct->pStructureType->type == REF_HQ)
-    {
-      extractedPowerUpdate(psStruct);
-    }*/
 
     intBuildFinished(psDroid);
 
-    /* This is done in buildingComplete now - AB 14/09/98
-    GJ HACK! - add anim to deriks
-    if ( psStruct->pStructureType->type == REF_RESOURCE_EXTRACTOR &&
-        psStruct->psCurAnim == NULL )
-    {
-      psStruct->psCurAnim = animObj_Add( psStruct, ID_ANIM_DERIK, 0, 0 );
-    }*/
-
-#ifdef _WIN32
     if ((bMultiPlayer) && myResponsibility(psStruct->player))
       SendBuildFinished(psStruct);
-#endif
 
     //only play the sound if selected player
     if ((psStruct->player == selectedPlayer) && (psDroid->order != DORDER_LINEBUILD || (psDroid->orderX >> TILE_SHIFT == psDroid->orderX2 >>
@@ -1349,31 +1225,9 @@ BOOL droidUpdateBuild(DROID* psDroid)
     }
     structureCompletedCallback(psStruct->pStructureType);
 
-#ifdef _WIN32
     audio_StopObjTrack(psDroid, ID_SOUND_CONSTRUCTION_LOOP);
-#endif
     return FALSE;
   }
-  //		//FIXME
-  //		if((ONEINTEN) AND (psStruct->visible[selectedPlayer]))
-  //			{
-  //				/* This needs fixing - it's an arse effect! */
-  //				widthRange = (psStruct->pStructureType->baseWidth*TILE_UNITS)/3;
-  //				breadthRange = (psStruct->pStructureType->baseBreadth*TILE_UNITS)/3;
-  //				temp.x = psStruct->x+((rand()%(2*widthRange)) - widthRange);
-  //				temp.y = map_TileHeight(psStruct->x>>TILE_SHIFT, psStruct->y>>TILE_SHIFT)+
-  //								((psStruct->sDisplay.imd->ymax)/2);
-  //				temp.z = psStruct->y+((rand()%(2*breadthRange)) - breadthRange);
-  ////FIXFX				addExplosion(&temp,TYPE_EXPLOSION_SMOKE_CLOUD,NULL);
-  //				if(rand()%2)
-  //				{
-  //					addEffect(&temp,EFFECT_EXPLOSION,EXPLOSION_TYPE_PLASMA,FALSE,NULL,0);
-  //				}
-  //				else
-  //				{
-  //					addEffect(&temp,EFFECT_CONSTRUCTION,CONSTRUCTION_TYPE_DRIFTING,FALSE,NULL,0);
-  //				}
-  //			}
   addConstructorEffect(psStruct);
   return TRUE;
 }
@@ -1383,163 +1237,9 @@ BOOL droidUpdateBuild(DROID* psDroid)
    foundation. Returns TRUE whilst foundation continues */
 BOOL droidUpdateFoundation(DROID* psDroid)
 {
-  //UBYTE				width, breadth;
-  //	STRUCTURE_STATS		*psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-  //UDWORD				x;
-  //UDWORD				y;
-
   ASSERT_TEXT(psDroid->action == DACTION_BUILD_FOUNDATION, "unitUpdateFoundation: unit is not building foundation");
-  /*x = (SDWORD)psDroid->orderX - (SDWORD)(psStructStats->baseWidth * TILE_UNITS)/2;
-  y = (SDWORD)psDroid->orderY - (SDWORD)(psStructStats->baseBreadth * TILE_UNITS)/2;
-
-  x = (x >> TILE_SHIFT);
-  y = (y >> TILE_SHIFT);
-
-  //find a section that is not at the actionHeight
-  for (breadth = 0; breadth < (UBYTE)(psStructStats->baseBreadth + 1); breadth++)
-  {
-    for (width = 0; width < (UBYTE)(psStructStats->baseWidth + 1); width++)
-    {
-      //set the tile to the required foundation height
-      setTileHeight(x + width, y + breadth, psDroid->actionHeight);
-      // We need to raise features on raised tiles to the new height
-      if(TILE_HAS_FEATURE(mapTile(x+width,y+breadth)))
-      {
-        getTileFeature(x+width, y+breadth)->z =
-          psDroid->actionHeight;
-      }
-    }
-  }
-  //all must be at actionHeight
-  return FALSE;*/
-
-  //don't do this anymore since happens in one go and is called by buildStructure - see buildFlatten()!!
   return FALSE;
 }
-
-//OLD VERSION WHEREBY THE GROUND IS LOWERED/RAISED TILE BY TILE
-/* Update a construction droid while it is building a
-   foundation. Returns TRUE whilst foundation continues */
-/*BOOL droidUpdateFoundation(DROID *psDroid)
-{
-  UBYTE				width, breadth, buildSpeed = 160, illumin;
-  STRUCTURE_STATS		*psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-  UDWORD				x = psDroid->orderX >> TILE_SHIFT;
-  UDWORD				y = psDroid->orderY >> TILE_SHIFT;
-  UDWORD				pointsToAdd, height;
-  SDWORD				newHeight;
-
-  ASSERT_TEXT(psDroid->action == DACTION_BUILD_FOUNDATION,
-    "droidUpdateFoundation: droid is not building foundation"));
-
-  //we want this to happen almost immediately...so add lots each cycle
-  //pointsToAdd = 40 * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
-  pointsToAdd = gameTime - psDroid->actionStarted;
-
-  //if time to raise a new section
-  if (pointsToAdd > psDroid->actionPoints)
-  {
-    //find a section that is not at the actionHeight
-    breadth = (UBYTE)(psDroid->tileNumber / (psStructStats->baseBreadth + 1));
-    for (; breadth < (UBYTE)(psStructStats->baseBreadth + 1); breadth++)
-    {
-      width = (UBYTE)(psDroid->tileNumber % (psStructStats->baseWidth + 1));
-      for (; width < (UBYTE)(psStructStats->baseWidth + 1); width++)
-      {
-
-        //set the illumination of the tile to FOUNDATION_ILLUM% darker
-        illumin = mapTile(x + width, y + breadth)->illumination;
-        DBPRINTF(("Start illum=%d\n",illumin);
-        illumin = (UBYTE)((FOUNDATION_ILLUMIN * illumin) / 100);
-        mapTile(x + width, y + breadth)->illumination = illumin;
-
-        height = map_TileHeight(x + width, y + breadth);
-        if (height < psDroid->actionHeight)
-        {
-          newHeight = height + (buildSpeed * (pointsToAdd -
-            psDroid->actionPoints));
-          if (newHeight > (SDWORD)psDroid->actionHeight)
-          {
-            //got to the right height
-            newHeight = psDroid->actionHeight;
-            //psDroid->tileNumber++;
-            moveToNewTile(psDroid);
-          }
-          setTileHeight(x + width, y + breadth, newHeight);
-          // We need to raise features on raised tiles to the new height
-          if(TILE_HAS_FEATURE(mapTile(x+width,y+breadth)))
-          {
-            getTileFeature(x+width,y+breadth)->z = newHeight;
-          }
-          psDroid->actionPoints = pointsToAdd;
-          return TRUE;
-        }
-        else if (height > psDroid->actionHeight)
-        {
-          newHeight = (SDWORD)(height - (buildSpeed * (pointsToAdd -
-            psDroid->actionPoints)));
-          if (newHeight < (SDWORD)psDroid->actionHeight)
-          {
-            //got to the right height
-            newHeight = psDroid->actionHeight;
-            //psDroid->tileNumber++;
-            moveToNewTile(psDroid);
-          }
-          setTileHeight(x + width, y + breadth, newHeight);
-          if(TILE_HAS_FEATURE(mapTile(x+width,y+breadth)))
-          {
-            getTileFeature(x+width,y+breadth)->z = newHeight;
-          }
-          psDroid->actionPoints = pointsToAdd;
-          return TRUE;
-        }
-        else
-        {
-          //already at the right height
-          //psDroid->tileNumber++;
-          moveToNewTile(psDroid);
-        }
-      }
-    }
-    //all must be at actionHeight
-    return FALSE;
-  }
-  //still building
-  return TRUE;
-}*/
-
-/*time to move to a new location (when building foundation) */
-/*void moveToNewTile(DROID *psDroid)
-{
-  UBYTE				breadth, width;
-  UDWORD				newX, newY;
-  STRUCTURE_STATS		*psStructStats = (STRUCTURE_STATS *)psDroid->psTarStats;
-  UDWORD				x = psDroid->orderX >> TILE_SHIFT;
-  UDWORD				y = psDroid->orderY >> TILE_SHIFT;
-
-  //increment the tile index
-  psDroid->tileNumber++;
-
-  //determine the tile now working on
-  breadth = (UBYTE)(psDroid->tileNumber / (psStructStats->baseBreadth + 1));
-  width = (UBYTE)(psDroid->tileNumber % (psStructStats->baseWidth + 1));
-  newX = x + width;
-  newY = y + breadth;
-
-  //find a free location near the tile
-  if (!pickATile(&newX, &newY,LOOK_FOR_EMPTY_TILE))
-  {
-    Fatal("moveToNewTile: Unable to find a free location"));
-  }
-
-  //order the droid to move
-  psDroid->action = DACTION_FOUNDATION_WANDER;
-  newX = newX << TILE_SHIFT;
-  newY = newY << TILE_SHIFT;
-  psDroid->actionX = newX;
-  psDroid->actionY = newY;
-  moveDroidTo(psDroid, newX, newY);
-}*/
 
 BOOL droidStartDemolishing(DROID* psDroid)
 {
@@ -1554,10 +1254,6 @@ BOOL droidStartDemolishing(DROID* psDroid)
   //psStruct->currentBuildPts = psStruct->pStructureType->buildPoints;
   psStruct->status = SS_BEING_DEMOLISHED;
 
-  // Set height scale for demolishing
-  //psStruct->heightScale = (MAKEFRACT(psStruct->currentBuildPts))/(
-  //	psStruct->pStructureType->buildPoints);
-
   //if start to demolish a power gen need to inform the derricks
   if (psStruct->pStructureType->type == REF_POWER_GEN)
     releasePowerGen(psStruct);
@@ -1571,15 +1267,11 @@ BOOL droidUpdateDemolishing(DROID* psDroid)
   STRUCTURE* psStruct = (STRUCTURE*)psDroid->psTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateDemolishing: target is not a structure");
 
-  //constructPoints = (asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
-  //	constructPoints;
   UDWORD constructPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
   UDWORD pointsToAdd = constructPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
 
   psStruct->currentBuildPts = static_cast<SWORD>(psStruct->currentBuildPts - pointsToAdd - psDroid->actionPoints);
-
-  //psStruct->heightScale = (MAKEFRACT(psStruct->currentBuildPts))/(psStruct->pStructureType->buildPoints);
 
   //store the amount just subtracted
   psDroid->actionPoints = pointsToAdd;
@@ -1587,10 +1279,8 @@ BOOL droidUpdateDemolishing(DROID* psDroid)
   /* check if structure is demolished */
   if (psStruct->currentBuildPts <= 0)
   {
-#ifdef _WIN32
     if (bMultiPlayer)
       SendDemolishFinished(psStruct, psDroid);
-#endif
 
     if (psStruct->pStructureType->type == REF_POWER_GEN)
     {
@@ -1612,26 +1302,6 @@ BOOL droidUpdateDemolishing(DROID* psDroid)
     }
     else
     {
-      /* CAN'T assume completely built
-//put back half the power required to build this structure (=power to build)
-addPower(psStruct->player, structPowerToBuild(psStruct) / 2);
-      //if it had a module attached, need to add the power for the base struct as well
-      if (StructIsFactory(psStruct))
-      {
-          if (((FACTORY *)psStruct->pFunctionality)->capacity)
-          {
-              addPower(psStruct->player, psStruct->pStructureType->
-                  powerToBuild / 2);
-          }
-      }
-      else if (psStruct->pStructureType->type == REF_RESEARCH)
-      {
-          if (((RESEARCH_FACILITY *)psStruct->pFunctionality)->capacity)
-          {
-              addPower(psStruct->player, psStruct->pStructureType->
-                  powerToBuild / 2);
-          }
-      }*/
       //if it had a module attached, need to add the power for the base struct as well
       if (StructIsFactory(psStruct))
       {
@@ -1731,8 +1401,6 @@ BOOL droidStartRepair(DROID* psDroid)
 /*Start a Repair Droid working on a damaged droid*/
 BOOL droidStartDroidRepair(DROID* psDroid)
 {
-  //	ASSERT_TEXT(psDroid->order == DORDER_DROIDREPAIR,
-  //		"droidStartDroidRepair: droid does not have droid repair order"));
   DROID* psDroidToRepair = (DROID*)psDroid->psActionTarget;
   ASSERT_TEXT(psDroidToRepair->type == OBJ_DROID, "unitStartUnitRepair: target is not a unit");
 
@@ -1750,7 +1418,6 @@ void droidSelfRepair(DROID* psDroid)
       if (psDroid->asBits[COMP_REPAIRUNIT].nStat != 0)
       {
         psDroid->action = DACTION_DROIDREPAIR;
-        //			    psDroid->psTarget = (BASE_OBJECT *)psDroid;
         psDroid->psActionTarget = (BASE_OBJECT*)psDroid;
         psDroid->actionStarted = gameTime;
         psDroid->actionPoints = 0;
@@ -1796,11 +1463,9 @@ BOOL droidUpdateRestore(DROID* psDroid)
   psDroid->actionPoints = pointsToAdd;
 
   /* check if structure is restored */
-  //if ( psStruct->resistance < (SDWORD)(psStruct->pStructureType->resistance))
   if (psStruct->resistance < static_cast<SDWORD>(structureResistance(psStruct->pStructureType, psStruct->player)))
     return TRUE;
   addConsoleMessage(strresGetString(psStringRes, STR_GAM_STRREST), DEFAULT_JUSTIFY);
-  //psStruct->resistance = psStruct->pStructureType->resistance;
   psStruct->resistance = static_cast<UWORD>(structureResistance(psStruct->pStructureType, psStruct->player));
   return FALSE;
 }
@@ -1811,7 +1476,6 @@ void droidUpdateRecoil(DROID* psDroid)
   UDWORD recoil;
 
   /* Check it's actually got a weapon */
-  //if(psDroid->numWeaps == 0)
   if (psDroid->asWeaps[0].nStat == 0)
     return;
 
@@ -1844,12 +1508,9 @@ void droidUpdateRecoil(DROID* psDroid)
 BOOL droidUpdateRepair(DROID* psDroid)
 {
   ASSERT_TEXT(psDroid->action == DACTION_REPAIR, "unitUpdateRepair: unit does not have repair order");
-  //psStruct = (STRUCTURE *)psDroid->psTarget;
   STRUCTURE* psStruct = (STRUCTURE*)psDroid->psActionTarget;
   ASSERT_TEXT(psStruct->type == OBJ_STRUCTURE, "unitUpdateRepair: target is not a structure");
 
-  //iRepairPoints = asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat)->
-  //	constructPoints;
   UDWORD iRepairPoints = constructorPoints(asConstructStats + psDroid->asBits[COMP_CONSTRUCT].nStat, psDroid->player);
 
   UDWORD iPointsToAdd = iRepairPoints * (gameTime - psDroid->actionStarted) / GAME_TICKS_PER_SEC;
@@ -1881,18 +1542,6 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
   DROID* psDroidToRepair = (DROID*)psRepairDroid->psActionTarget;
   ASSERT_TEXT(psDroidToRepair->type == OBJ_DROID, "unitUpdateUnitRepair: target is not a unit");
 
-  //nah - once more unto the breach my friend...or something like that...
-
-  //Changed again so waits until got enough power to do the repair work - AB 5/3/99
-  //Do repair gradually as power comes in
-  //for now wait until have enough power to repair
-  /*if (powerReqForDroidRepair(psDroidToRepair) > psDroidToRepair->powerAccrued)
-  {
-      psRepairDroid->actionStarted = gameTime;
-      psRepairDroid->actionPoints = 0;
-      return TRUE;
-  }*/
-
   //the amount of power accrued limits how much of the work can be done
   //self-repair doesn't cost power
   if (psRepairDroid == psDroidToRepair)
@@ -1901,7 +1550,6 @@ BOOL droidUpdateDroidRepair(DROID* psRepairDroid)
   {
     //check if enough power to do any
     //powerCost = (powerReqForDroidRepair(psDroidToRepair) - 
-    //    psDroidToRepair->powerAccrued) / POWER_FACTOR;
     powerCost = powerReqForDroidRepair(psDroidToRepair);
     if (powerCost > psDroidToRepair->powerAccrued)
       powerCost = (powerCost - psDroidToRepair->powerAccrued) / POWER_FACTOR;
@@ -2506,11 +2154,7 @@ BOOL loadDroidWeapons(SBYTE* pWeaponData, UDWORD bufferSize)
 
   if (SkippedWeaponCount > 0)
   {
-#ifdef PSX
-    DBPRINTF(("Illegal player number in %d droid weapons\n", SkippedWeaponCount));
-#else
     DBERROR(("Illegal player number in %d droid weapons", SkippedWeaponCount));
-#endif
   }
 
   //	FREE(pStartWeaponData);
@@ -4391,44 +4035,8 @@ STRING* getDroidName(DROID* psDroid)
 a string ID or something the user types in*/
 STRING* getTemplateName(DROID_TEMPLATE* psTemplate)
 {
-#ifdef HASH_NAMES
-  STRING* TempName;
-
-  STRING* NewName;
-  /*  - Performed in 	GetDefaultTemplateName   - with other droids
-
-    // On the PSX the NameHash entry points to the name for database generated templates
-    // - user generated templates are NULL'ed
-    // We only want database name if it's a cyborg.
-    if(psTemplate->droidType == DROID_CYBORG) {
-      if (psTemplate->NameHash!=NULL)
-      {
-        TempName=(strresGetString(psStringRes, psTemplate->NameHash));
-        if (TempName!=NULL)
-        {
-  //				DBPRINTF(("name1 [%s]\n",TempName));
-          return(TempName);
-        }
-      }
-    }
-  */
-  // If the above failed or it's not a cyborg then construct the name from the components.
-  NewName = GetDefaultTemplateName(psTemplate);
-
-  if (NewName == NULL || NewName[0] == 0)
-  {
-    // No name ... we assume its the NEW VEHICLE BUTTON 
-    strcpy(ConstructedName, strresGetString(psStringRes, STR_DES_NEWVEH));
-  } else
-  {
-    strncpy(ConstructedName, NewName, MAXCONNAME);
-  }
-  return(ConstructedName);
-
-#else
   //STRING *pNameID=psTemplate->pName;
   STRING* pNameID = psTemplate->aName;
-#ifdef STORE_RESOURCE_ID
   UDWORD id;
   STRING* pName = nullptr;
   static STRING Unknown[] = "Name Unknown";
@@ -4446,11 +4054,6 @@ STRING* getTemplateName(DROID_TEMPLATE* psTemplate)
   if (!pName)
     return pNameID;
 
-#else
-  //just return the name passed in
-  return pNameID;
-#endif
-#endif
   return nullptr;
 }
 

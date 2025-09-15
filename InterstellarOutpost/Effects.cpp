@@ -809,10 +809,8 @@ void updateExplosion(EFFECT* psEffect)
   UDWORD range;
   FRACT scaling;
 
-#ifdef _WIN32
-  if (pie_Hardware())//pc only on hardware, always on PSX
+  if (pie_Hardware())
   {
-#endif
     if (TEST_LIT(psEffect))
     {
       if (psEffect->lifeSpan)
@@ -839,24 +837,7 @@ void updateExplosion(EFFECT* psEffect)
       processLight(&light);
       //#endif
     }
-#ifdef _WIN32
   }
-#endif
-
-#ifdef DOLIGHTS
-  /*
-    if(psEffect->type == EXPLOSION_TYPE_LAND_LIGHT)
-    {
-      light.position.x = MAKEINT(psEffect->position.x);
-      light.position.y = MAKEINT(psEffect->position.y);
-      light.position.z = MAKEINT(psEffect->position.z);
-      light.range = getTimeValueRange(1024,512);
-      if(light.range>256) light.range = 512-light.range;
-      light.colour = LIGHT_RED;
-      processLight(&light);
-    }
-  */
-#endif
 
   if (psEffect->type == EXPLOSION_TYPE_SHOCKWAVE)
   {
@@ -899,18 +880,9 @@ void updateExplosion(EFFECT* psEffect)
 
   if (!gamePaused())
   {
-#ifdef _WIN32
     /* Tesla explosions are the only ones that rise, or indeed move */
     if (psEffect->type == EXPLOSION_TYPE_TESLA)
       psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
-#else
-		if( (psEffect->type == EXPLOSION_TYPE_TESLA) ||
-			(psEffect->type == EXPLOSION_TYPE_POWERMODULE) ||
-			(psEffect->type == EXPLOSION_TYPE_RESEARCHMODULE) ) 
-		{
-			psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
-		}
-#endif
   }
 }
 
@@ -930,15 +902,9 @@ void updateBlood(EFFECT* psEffect)
     }
   }
   /* Move it about in the world */
-#ifdef _WIN32
   psEffect->position.x += (psEffect->velocity.x * fraction);
   psEffect->position.y += (psEffect->velocity.y * fraction);
   psEffect->position.z += (psEffect->velocity.z * fraction);
-#else
-	psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
-	psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
-	psEffect->position.z += (MAKEINT(psEffect->velocity.z) * fraction);
-#endif
 }
 
 /* Processes all the drifting smoke 
@@ -978,15 +944,9 @@ void updatePolySmoke(EFFECT* psEffect)
   }
 
   /* Update position */
-#if _WIN32
   psEffect->position.x += (psEffect->velocity.x * fraction);
   psEffect->position.y += (psEffect->velocity.y * fraction);
   psEffect->position.z += (psEffect->velocity.z * fraction);
-#else
-	psEffect->position.x += (FRACTmul(psEffect->velocity.x,fraction));
-	psEffect->position.y += (FRACTmul(psEffect->velocity.y,fraction));
-	psEffect->position.z += (FRACTmul(psEffect->velocity.z,fraction));
-#endif
 
   /* If it doesn't get killed by frame number, then by age */
   if (TEST_CYCLIC(psEffect))
@@ -1009,10 +969,8 @@ void updateGraviton(EFFECT* psEffect)
   UDWORD groundHeight;
   MAPTILE* psTile;
 
-#ifdef _WIN32
-  if (pie_Hardware())//pc only on hardware, always on PSX
+  if (pie_Hardware())
   {
-#endif
     LIGHT light;
 #ifdef DOLIGHTS
     if (psEffect->type != GRAVITON_TYPE_GIBLET)
@@ -1025,23 +983,16 @@ void updateGraviton(EFFECT* psEffect)
       processLight(&light);
     }
 #endif
-#ifdef _WIN32
   }
-#endif
 
   if (gamePaused())
     /* Only update the lights if it's paused */
     return;
   /* Move it about in the world */
-#ifdef _WIN32
   psEffect->position.x += (psEffect->velocity.x * fraction);
   psEffect->position.y += (psEffect->velocity.y * fraction);
   psEffect->position.z += (psEffect->velocity.z * fraction);
-#else
-		psEffect->position.x += (MAKEINT(psEffect->velocity.x) * fraction);
-		psEffect->position.y += (MAKEINT(psEffect->velocity.y) * fraction);
-		psEffect->position.z += (MAKEINT(psEffect->velocity.z) * fraction);
-#endif
+
   /* If it's bounced/drifted off the map then kill it */
   if ((static_cast<UDWORD>(MAKEINT(psEffect->position.x)) / TILE_UNITS >= mapWidth) OR static_cast<UDWORD>(MAKEINT(psEffect->position.z)) / TILE_UNITS
     >= mapHeight)
@@ -1125,13 +1076,7 @@ void updateGraviton(EFFECT* psEffect)
       {
         psEffect->specific++;
         /* Half it's velocity */
-#ifdef _WIN32
-        //				psEffect->velocity.x/=(FRACT)(2);
         psEffect->velocity.y /= static_cast<FRACT>(-2); // only y gets flipped
-        //				psEffect->velocity.z/=(FRACT)(2);
-#else
-				psEffect->velocity.y/=((FRACT)-4);	// Don't know why but -4 works much better on PSX.
-#endif
         /* Set it at ground level - may have gone through */
         psEffect->position.y = MAKEFRACT(groundHeight);
       }

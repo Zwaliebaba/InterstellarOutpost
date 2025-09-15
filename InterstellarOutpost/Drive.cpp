@@ -580,9 +580,6 @@ void driveDisableInterface(void)
 //
 void driveDisableInterface2(void)
 {
-#ifdef PSX
-	CancelInterfaceSnap();
-#endif
   DriveInterfaceEnabled = FALSE;
 }
 
@@ -597,8 +594,6 @@ void driveProcessAquireButton(void)
   if (mouseReleased(MOUSE_RMB) || keyPressed(KEY_S))
   {
     BASE_OBJECT* psObj;
-    //		psObj = targetAquireNext(TARGET_TYPE_ANY);
-    //		psObj = targetAquireNearestObj(targetGetCrosshair(),TARGET_TYPE_ANY);
     psObj = targetAquireNearestObjView((BASE_OBJECT*)psDrivenDroid,TARGET_TYPE_ANY);
   }
 }
@@ -607,12 +602,8 @@ void driveProcessAquireButton(void)
 //
 void driveStartBuild(void)
 {
-#ifdef PSX
-	CancelInterfaceSnap();
-#endif
   intRemoveReticule();
   DriveInterfaceEnabled = FALSE;
-  //	driveDisableInterface();
   driveEnableControl();
 }
 

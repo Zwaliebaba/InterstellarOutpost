@@ -25,7 +25,6 @@
 #include "Atmos.h"
 #include "Cheat.h"
 #include "Difficulty.h"
-#include "E3Demo.h"	// will this be on PSX?
 #include "game.h"
 #include "multimenu.h"
 #include "multiplay.h"
@@ -962,26 +961,6 @@ void kf_ToggleDebugMappings(void)
 
 void kf_ToggleGodMode(void)
 {
-#ifdef _WIN32
-#ifndef _DEBUG
-  if (bMultiPlayer && (NetPlay.bComms != 0)) { return; }
-#endif
-#endif
-
-  if (godMode)
-  {
-    godMode = FALSE;
-    //		setDifficultyLevel(getDifficultyLevel());
-    CONPRINTF(ConsoleString, (ConsoleString,"God Mode OFF"));
-    demoProcessTilesOut();
-  }
-  else
-  {
-    godMode = TRUE;
-    //		setModifiers(FRACTCONST(1000,100),FRACTCONST(100,1000));
-    CONPRINTF(ConsoleString, (ConsoleString,"God Mode ON"));
-    demoProcessTilesIn();
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -1066,27 +1045,6 @@ void kf_ToggleReloadBars(void)
   toggleReloadBarDisplay();
   CONPRINTF(ConsoleString, (ConsoleString, strresGetString(psStringRes,STR_GAM_ENERGY ) ));
 #endif
-}
-
-// --------------------------------------------------------------------------
-void kf_ToggleDemoMode(void)
-{
-  if (demoGetStatus() == FALSE)
-  {
-    /* Switch on demo mode */
-    toggleDemoStatus();
-    enableConsoleDisplay(TRUE);
-  }
-  else
-  {
-    toggleDemoStatus();
-    flushConsoleMessages();
-    setConsolePermanence(FALSE,TRUE);
-    permitNewConsoleMessages(TRUE);
-    addConsoleMessage("Demo Mode OFF - Returning to normal game mode", LEFT_JUSTIFY);
-    if (getWarCamStatus())
-      camToggleStatus();
-  }
 }
 
 // --------------------------------------------------------------------------
@@ -1299,7 +1257,7 @@ void kf_ToggleDrivingMode(void)
       StopDriverMode();
     else
     {
-      if ((driveModeActive() == FALSE) && (demoGetStatus() == FALSE) && !bMultiPlayer)
+      if ((driveModeActive() == FALSE) && !bMultiPlayer)
         StartDriverMode(nullptr);
     }
   }

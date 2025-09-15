@@ -56,8 +56,7 @@ static BOOL bKeyProcessing = TRUE;
 // ----------------------------------------------------------------------------------
 // Adding a mapped function ? add a save pointer! Thank AlexL.
 // don't bugger around with the order either. new ones go at the end! _DEBUG in debug section..
-#ifdef _WIN32
-//typedef void (*_keymapsave)(void);
+
 _keymapsave keyMapSaveTable[] = {
   kf_ChooseManufacture, kf_ChooseResearch, kf_ChooseBuild, kf_ChooseDesign, kf_ChooseIntelligence, kf_ChooseCommand, kf_ToggleRadar, kf_ToggleConsole,
   kf_ToggleEnergyBars, kf_ToggleReloadBars, kf_ScreenDump, kf_MoveToLastMessagePos, kf_AssignGrouping, kf_SelectGrouping, kf_addMultiMenu,
@@ -77,13 +76,10 @@ _keymapsave keyMapSaveTable[] = {
   kf_AllAvailable, kf_ToggleDebugMappings, kf_NewPlayerPower, kf_TogglePauseMode, kf_MaxScrollLimits, kf_DebugDroidInfo, kf_RecalcLighting,
   kf_ToggleFog, kf_ChooseOptions, kf_TogglePower, kf_ToggleWeather, kf_SelectPlayer, kf_ToggleMistFog, kf_ToggleFogColour, kf_AddMissionOffWorld,
   kf_KillSelected, kf_ShowMappings, kf_GiveTemplateSet, kf_ToggleVisibility,
-  //	kf_ToggleSensorDisplay,
-  kf_FinishResearch, kf_LowerTile, kf_ToggleDemoMode, kf_ToggleGodMode, kf_EndMissionOffWorld, kf_SystemClose,
-  //#endif
+  kf_FinishResearch, kf_LowerTile, kf_ToggleGodMode, kf_EndMissionOffWorld, kf_SystemClose,
 
   nullptr// last function!
 };
-#endif
 
 // ----------------------------------------------------------------------------------
 /*
@@ -99,7 +95,6 @@ void keyInitMappings(BOOL bForceDefaults)
   bKeyProcessing = TRUE;
   processDebugMappings(FALSE);
 
-#ifdef _WIN32
   for (i = 0; i < NUM_QWERTY_KEYS; i++)
     qwertyKeyMappings[i].psMapping = nullptr;
 
@@ -254,11 +249,6 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP_ASSIGNABLE, KEY_IGNORE, KEY_MAXSCAN, KEYMAP_PRESSED, kf_ToggleReopenBuildMenu,
                 strresGetString(psStringRes, STR_BIND_REOPEN_BUILD));
 
-#ifndef _DEBUG
-  if (bAllowDebugMode)
-  {
-#endif
-  // NOTE THIS!!!!!!!
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_A, KEYMAP_PRESSED, kf_AllAvailable, "Make all items available");
   keyAddMapping(KEYMAP___HIDE, KEY_LSHIFT, KEY_FORWARDSLASH, KEYMAP_PRESSED, kf_ToggleDebugMappings, "TOGGLE Debug Mappings");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_X, KEYMAP_PRESSED, kf_FinishResearch, "Complete current research");
@@ -269,8 +259,6 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_N, KEYMAP_PRESSED, kf_GiveTemplateSet, "Give template set(s) to player 0 ");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_V, KEYMAP_PRESSED, kf_ToggleVisibility, "Toggle visibility");
   keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_W, KEYMAP_DOWN, kf_LowerTile, "Lower tile height");
-  keyAddMapping(KEYMAP__DEBUG, KEY_IGNORE, KEY_Y, KEYMAP_PRESSED, kf_ToggleDemoMode, "Toggles on/off DEMO Mode");
-  //	keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ToggleSensorDisplay,			"Toggle Sensor display");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_B, KEYMAP_PRESSED, kf_EndMissionOffWorld, "End Mission");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_KP_MINUS, KEYMAP_PRESSED, kf_SystemClose, "System Close (EXIT)");
   keyAddMapping(KEYMAP__DEBUG, KEY_LCTRL, KEY_E, KEYMAP_PRESSED, kf_DebugDroidInfo, "Show unit info");
@@ -292,86 +280,8 @@ void keyInitMappings(BOOL bForceDefaults)
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F6, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  5");
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F7, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  6");
   keyAddMapping(KEYMAP__DEBUG, KEY_LALT, KEY_F8, KEYMAP_PRESSED, kf_SelectPlayer, "Select player  7");
-#ifndef _DEBUG
-  }
-#endif
 
   saveKeyMap();	// save out the default key mappings.
-
-  //  ------------------------ OLD STUFF - Store here! 
-  /*
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F6,KEYMAP_DOWN,kf_UpGeoOffset,"Raise the geometric offset");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F7,KEYMAP_DOWN,kf_DownGeoOffset,"Lower the geometric offset");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F8,KEYMAP_DOWN,kf_UpDroidScale,"Increase droid Scaling");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F9,KEYMAP_DOWN,kf_DownDroidScale,"Decrease droid Scaling");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_A,KEYMAP_PRESSED,kf_AllAvailable,"Make all avilable");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_B,KEYMAP_PRESSED,kf_MaxScrollLimits,"Allows full area map viewing");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_C,KEYMAP_PRESSED,kf_SimCloseDown,"Simulate Screen Close Down");
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_D,KEYMAP_PRESSED,kf_ToggleDrivingMode,"Toggle Driving Mode");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_E,KEYMAP_PRESSED,kf_ToggleDroidInfo,"Display droid info whilst tracking");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_F,KEYMAP_PRESSED,kf_TriFlip,"Flip terrain triangle");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_G,KEYMAP_PRESSED,kf_ToggleGouraud,"Toggle Gouraud Shading");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_I,KEYMAP_PRESSED,kf_ToggleWidgets,"Toggle Widgets");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_ToggleRadarAllign,"Toggles Radar allignment");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_K,KEYMAP_PRESSED,kf_KillSelected,"Kill Selected Droid");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_L,KEYMAP_PRESSED,kf_RecalcLighting,"Recalculate Lighting");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_M,KEYMAP_PRESSED,kf_ShowMappings,"Show Keyboard mappings");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_N,KEYMAP_PRESSED,kf_GiveTemplateSet,"Give Template Set");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_O,KEYMAP_PRESSED,kf_ToggleOutline,"Tile Outline");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_P,KEYMAP_PRESSED,kf_TogglePower,"Infinite power");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Q,KEYMAP_DOWN,kf_RaiseTile,"Raise tile height");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_R,KEYMAP_PRESSED,kf_ShowNumObjects,"Show number of Objects");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_S,KEYMAP_PRESSED,kf_FrameRate,"Show Frame Rate");
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_T,KEYMAP_PRESSED,kf_SendTextMessage,"Send Text Message");
-  keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_U,KEYMAP_PRESSED,kf_ToggleBackgroundFog,"Toggle Background Fog");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_V,KEYMAP_PRESSED,kf_BuildInfo,"Build date and time");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_W,KEYMAP_DOWN,kf_LowerTile,"Lower tile height");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_X,KEYMAP_PRESSED,kf_DebugDroidInfo,"Droid Debug Info");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Y,KEYMAP_PRESSED,kf_ToggleDemoMode,"Toggles on/off DEMO Mode");
-  keyAddMapping(KEYMAP__DEBUG,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ShowGridInfo,"DBPRINTF map grid coverage");
-  */
-
-  //  ------------------------ OLD STUFF - Store here!
-
-#else	// PSX key mapings.
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_T,KEYMAP_PRESSED,kf_SelectNaybors,"");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_A, KEYMAP_PRESSED, kf_NextGroup, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_D, KEYMAP_PRESSED, kf_PrevGroup, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_N, KEYMAP_PRESSED, kf_NextUnit, "");
-
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_1, KEYMAP_PRESSED, kf_AssignGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_2, KEYMAP_PRESSED, kf_AssignGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_3, KEYMAP_PRESSED, kf_AssignGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_4, KEYMAP_PRESSED, kf_AssignGrouping, "");
-
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_Q, KEYMAP_PRESSED, kf_SelectGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_W, KEYMAP_PRESSED, kf_SelectGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_E, KEYMAP_PRESSED, kf_SelectGrouping, "");
-  keyAddMapping(KEYMAP_ALWAYS, KEY_IGNORE, KEY_R, KEYMAP_PRESSED, kf_SelectGrouping, "");
-
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_A,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_S,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_D,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_F,KEYMAP_PRESSED,kf_SelectMoveGrouping,"");
-
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_ToggleCamera,"");
-  //#ifdef COVERMOUNT
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_J,KEYMAP_PRESSED,kf_SystemClose,"");
-  //#endif
-
-  // Diagnostic controls.
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_P,KEYMAP_PRESSED,kf_TogglePauseMode,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_X,KEYMAP_PRESSED,kf_addInGameOptions,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_Z,KEYMAP_PRESSED,kf_ToggleGodMode,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_G,KEYMAP_PRESSED,kf_MaxScrollLimits,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_V,KEYMAP_PRESSED,kf_TogglePower,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_B,KEYMAP_PRESSED,kf_AllAvailable,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_M,KEYMAP_PRESSED,kf_AddMissionOffWorld,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_Y,KEYMAP_PRESSED,kf_ToggleDemoMode,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_O,KEYMAP_PRESSED,kf_ChooseOptions,"");
-  //	keyAddMapping(KEYMAP_ALWAYS,KEY_IGNORE,KEY_C,KEYMAP_PRESSED,kf_FinishResearch,"");
-
-#endif
 }
 
 // ----------------------------------------------------------------------------------

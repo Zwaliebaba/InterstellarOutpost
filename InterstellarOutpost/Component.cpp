@@ -11,7 +11,6 @@
 #include "piedef.h" 
 #include "Display.h"
 #include "Display3d.h"
-#include "E3Demo.h"
 #include "Effects.h"
 #include "FindPath.h"
 #include "GTime.h"
@@ -598,7 +597,7 @@ void displayComponentObject(BASE_OBJECT* psObj)
     addEffect(&position, EFFECT_EXPLOSION, EXPLOSION_TYPE_PLASMA, FALSE, nullptr, 0);
   }
 
-  if (godMode || (psDroid->visible[selectedPlayer] == UBYTE_MAX) OR demoGetStatus())
+  if (godMode || (psDroid->visible[selectedPlayer] == UBYTE_MAX))
   //ingame not button object
     displayCompObj(psObj, &mountRotation, FALSE);
   else

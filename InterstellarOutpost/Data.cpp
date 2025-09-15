@@ -1105,7 +1105,7 @@ static BOOL dataSaveGameLoad(STRING* pFile, void** ppData)
   return TRUE;
 }
 
-// New reduced resource type ... specially for PSX
+// New reduced resource type ... 
 // These are statically defined in data.c
 // this is also defined in frameresource.c - needs moving to a .h file
 using RES_TYPE_MIN = struct

@@ -372,21 +372,16 @@ void displayConsoleMessages(void)
   /* Get the travel to the next line */
   linePitch = iV_GetTextLineSize();
 
-#ifdef _WIN32
   pie_SetDepthBufferStatus(DEPTH_CMP_ALWAYS_WRT_ON);
   pie_SetFogStatus(FALSE);
-#endif
   iV_SetTextColour(-1);
 
-#ifdef _WIN32
   drop = 0;
   if (bConsoleDropped)
     drop = displayOldMessages();
   if (consoleMessages == nullptr)
     return;
-#endif
 
-#ifdef _WIN32
   /* Do we want a box under it? */
   if (bTextBoxActive)
   {
@@ -418,30 +413,6 @@ void displayConsoleMessages(void)
     /* Move on */
     numProcessed++;
   }
-#else // PSX version does it backwords.
-  iV_SetOTIndex_PSX(OT2D_EXTREMEFORE);
-
-  /* Stop when we've drawn enough or we're at the end */
-  pie_StartTextExtents(); MesY = mainConsole.topY; for (
-    psMessage = consoleMessages; psMessage AND numProcessed<consoleVisibleLines; psMessage = psMessage->psNext)
-  {
-    /* Draw the text string */
-    MesY = pie_DrawFormattedText(psMessage->text, mainConsole.topX, MesY, mainConsole.width, psMessage->JustifyType, TRUE);
-    /* Move on */
-    numProcessed++;
-  } pie_FillTextExtents(0, 16, 16, 128, TRUE);
-  /* Do we want a box under it? */
-  //	if(bTextBoxActive)
-  //	{
-  //		/* How big a box is necessary? */
-  //		boxDepth = (numActiveMessages> consoleVisibleLines ? consoleVisibleLines-1 : numActiveMessages-1);
-  //		/* GET RID OF THE MAGIC NUMBERS BELOW */
-  //		iV_TransBoxFill(mainConsole.topX - CON_BORDER_WIDTH,
-  //						mainConsole.topY-mainConsole.textDepth+iV_GetTextBelowBase()-CON_BORDER_HEIGHT,
-  //						mainConsole.topX+mainConsole.width ,
-  //						mainConsole.topY+(boxDepth*linePitch)+iV_GetTextBelowBase()+CON_BORDER_HEIGHT);
-  //	}
-#endif
 }
 
 #ifdef _WIN32
