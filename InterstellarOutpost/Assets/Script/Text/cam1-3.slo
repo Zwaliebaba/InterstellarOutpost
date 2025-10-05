@@ -32,7 +32,6 @@ public		SOUND		attackSnd1;
 public		int		entryX, entryY, exitX, exitY;
 
 /* Briefing stuff */
-public		INTMESSAGE		MissionBrief;
 public		INTMESSAGE		NewParadigm_MSG1, NewParadigm_MSG2;
 public		SOUND			incomingSnd;
 public		TEXTSTRING		RetLZMsg;
@@ -466,16 +465,13 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	}
 
 	gameLevel=gameLevel+1;		//flag next part of map
-	//setLandingZone(10, 51, 12, 53);
-//enable research
+
+  //enable research
 	enableResearch(art1Comp, player);
 	enableResearch(art2Comp, player);
 	enableResearch(art3Comp, player);
 	enableResearch(art4Comp, player);
-	//removeMessage(MissionBrief, MISS_MSG, player);
 	startMission(CAMP_EXPAND, NextLev);
-	//End game here for now! (don't try next mission)
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }
@@ -483,9 +479,6 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 
 event gameLost(inactive)
 {
-//	addMessage(endMsg, MISS_MSG, 0, true);
-//	pause(10);
-//	gameOver(false);
 	gameOverMessage(endMsg, MISS_MSG, 0, false);
 	setEventTrigger(gameLost, inactive);
 }

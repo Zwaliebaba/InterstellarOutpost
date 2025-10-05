@@ -36,8 +36,6 @@ private		TEMPLATE	reinforceTemplate;
 private		BOOL		transFlag;	//has transport been triggered?
 
 /* Briefing stuff */
-public		INTMESSAGE		MissionBrief, MissionBrief2;
-public		INTMESSAGE		endMsg;	//, winMsg;
 public		SOUND			incomingSnd;
 
 /* LZ Message */
@@ -284,9 +282,7 @@ event startEvnt(CALL_GAMEINIT)
 		count = count +1;
 	}
 
-
 	setEventTrigger(startEvnt, inactive);
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
 }
 
@@ -392,10 +388,8 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	gameLevel=gameLevel+1;		//flag next part of map
 	//setLandingZone(10, 51, 12, 53);
 	enableResearch(art1Comp, player);
-	removeMessage(MissionBrief, MISS_MSG, player);
+
 	startMission(BETWEEN, NextLev);
-	//End game here for now! (don't try next mission)
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }
@@ -769,7 +763,6 @@ event warnPlayer(inactive)
 {
 	playSound(incomingSnd, player);
 	pause(20);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
 	setEventTrigger(warnPlayer, inactive);
 }
 

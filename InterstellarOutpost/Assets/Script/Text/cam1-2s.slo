@@ -10,10 +10,6 @@ public	STRUCTURESTAT		factory, research, oilDerrick, powerGen;
 public	STRUCTURESTAT		command;
 public	INT			numPow, numExt, numFac, numRes;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief;
-public	INTMESSAGE		endMsg;	//, winMsg;
-
 /* Win or lose */
 public		LEVEL		NextLev;
 public		TEMPLATE	transporter;
@@ -33,8 +29,6 @@ event nextLevEvnt;
 
 event startEvnt(CALL_GAMEINIT)
 {
-//set scroll limits
-//	setScrollParams(0, 0, 64, 128);			//limit scroll
 	centreViewPos(1728, 6720);			//centre near transport
 	addDroid(transporter,1472,6720,player);		//place transporter!!!
 	setTransporterExit(player, exitX, exitY);
@@ -55,17 +49,11 @@ event startEvnt(CALL_GAMEINIT)
 	enableStructure(oilDerrick,0);
 	enableStructure(research,0);
 	enableStructure(factory,0);
-	//enableStructure(powerModuleHack, 0);
-//give player briefing
-	//setEventTrigger(nextLevEvnt, vidEndTrig);	//flag next stuff after briefing over
-	addMessage(MissionBrief, MISS_MSG, 0, true);
 	setEventTrigger(startEvnt, inactive);
 }
 
 event nextLevEvnt(CALL_START_NEXT_LEVEL)
 {
-	//removeMessage(MissionBrief, MISS_MSG, 0);
-	//setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
 	startMission(OFF_KEEP, NextLev);
 	setEventTrigger(nextLevEvnt, inactive);
 }

@@ -572,7 +572,6 @@
     <ClInclude Include="WidgInt.h">
       <Filter>Widget</Filter>
     </ClInclude>
-    <ClInclude Include="d3dx12.h" />
     <ClInclude Include="GameMath.h">
       <Filter>GameMath</Filter>
     </ClInclude>
@@ -602,6 +601,9 @@
     </ClInclude>
     <ClInclude Include="rendmode.h">
       <Filter>ivis02</Filter>
+    </ClInclude>
+    <ClInclude Include="d3dx12.h">
+      <Filter>Graphics</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

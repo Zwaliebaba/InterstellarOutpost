@@ -120,7 +120,6 @@ event timeUp;
 event start2Evnt(CALL_VIDEO_QUIT)
 {
 //remove first part of two part message, and play second part
-	removeMessage(MissionBrief, MISS_MSG, 0);
 	setEventTrigger(start2Evnt, inactive);
 //test how close to edge can go!
 	//addDroid(scorpRkt, reinfPosX2, reinfPosY2, enemy2);

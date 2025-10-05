@@ -1,0 +1,1721 @@
+Neuron\Neuron.h(15): information: Include file: <algorithm> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(16): information: Include file: <array> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(17): information: Include file: <cstddef> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(18): information: Include file: <cstdint> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(19): information: Include file: <cstdio> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(20): information: Include file: <cstring> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(21): information: Include file: <cwchar> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(22): information: Include file: <exception> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(23): information: Include file: <format> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(24): information: Include file: <functional> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(25): information: Include file: <future> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(26): information: Include file: <iterator> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(27): information: Include file: <map> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(28): information: Include file: <mdspan> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(29): information: Include file: <memory> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(30): information: Include file: <queue> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(31): information: Include file: <ranges> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(32): information: Include file: <set> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(33): information: Include file: <stack> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(34): information: Include file: <stdexcept> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(35): information: Include file: <string> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(36): information: Include file: <string_view> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(37): information: Include file: <system_error> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(38): information: Include file: <type_traits> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(39): information: Include file: <unordered_map> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(40): information: Include file: <unordered_set> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(41): information: Include file: <vector> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(64): information: Include file: <Windows.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(65): information: Include file: <hstring.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(66): information: Include file: <restrictederrorinfo.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(67): information: Include file: <unknwn.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(73): information: Include file: <winrt/Microsoft.Windows.ApplicationModel.Resources.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(74): information: Include file: <winrt/Windows.ApplicationModel.Core.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(75): information: Include file: <winrt/Windows.Data.Json.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(76): information: Include file: <winrt/Windows.Devices.Enumeration.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(77): information: Include file: <winrt/Windows.Devices.Input.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(78): information: Include file: <winrt/Windows.Foundation.Collections.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(79): information: Include file: <winrt/Windows.Globalization.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(80): information: Include file: <winrt/Windows.Networking.Connectivity.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(81): information: Include file: <winrt/Windows.Networking.Sockets.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(82): information: Include file: <winrt/Windows.Storage.Streams.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(83): information: Include file: <winrt/Windows.System.Threading.Core.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(84): information: Include file: <winrt/Windows.System.UserProfile.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(85): information: Include file: <winrt/Windows.System.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(86): information: Include file: <winrt/Windows.UI.Core.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(87): information: Include file: <winrt/Windows.UI.Input.Core.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Neuron.h(88): information: Include file: <winrt/Windows.UI.Popups.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Debug.h(4): information: Include file: <crtdbg.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\DirectXHelper.h(3): information: Include file: <d3d12.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\DirectXHelper.h(4): information: Include file: <dxgi1_6.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\DirectXHelper.h(11): information: Include file: <dxgidebug.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\d3dx12.h(15): information: Include file: "d3d12.h" not found.
+Neuron\DirectXHelper.h(17): information: Include file: <DirectXColors.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\GameMath.h(3): information: Include file: <DirectXCollision.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\GameMath.h(4): information: Include file: <DirectXMath.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\NeuronHelper.h(3): information: Include file: <type_traits> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\ddraw.h(36): information: Include file: <objbase.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\d3d.h(21): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\d3d.h(24): information: Include file: <objbase.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\d3dtypes.h(21): information: Include file: <windows.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\d3dtypes.h(23): information: Include file: <float.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\dinput.h(17): information: Include file: <objbase.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\dsound.h(11): information: Include file: <objbase.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+DX9\Include\dsound.h(12): information: Include file: <float.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\d3dx12.h(1632): error: There is an unknown macro here somewhere. Configuration is required. If _In_range_ is a macro then please configure it.
+InterstellarOutpost\pch.h(3): information: Include file: "Neuron.h" not found.
+InterstellarOutpost\DisplayDef.h(3): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\DisplayDef.h(4): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\DroidDef.h(8): information: Include file: "animobj.h" not found.
+InterstellarOutpost\ObjectDef.h(3): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\StructureDef.h(7): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Droid.h(11): information: Include file: "track.h" not found.
+InterstellarOutpost\Move.h(10): information: Include file: "audio.h" not found.
+InterstellarOutpost\Action.cpp(6): information: Include file: "GTime.h" not found.
+InterstellarOutpost\HCI.h(10): information: Include file: "widget.h" not found.
+InterstellarOutpost\HCI.h(11): information: Include file: "PieClip.h" not found.
+InterstellarOutpost\IntDisplay.h(5): information: Include file: "form.h" not found.
+InterstellarOutpost\IntDisplay.h(6): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\IntDisplay.h(7): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\IntDisplay.h(10): information: Include file: "Widget.h" not found.
+InterstellarOutpost\Action.cpp(14): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptTabs.h(20): information: Include file: "Interp.h" not found.
+InterstellarOutpost\ScriptTabs.h(21): information: Include file: "Parse.h" not found.
+InterstellarOutpost\Transporter.h(11): information: Include file: "Widget.h" not found.
+InterstellarOutpost\projectile.h(10): information: Include file: "anim.h" not found.
+InterstellarOutpost\Action.cpp(842): information: Limiting ValueFlow analysis in function 'actionUpdateDroid' since it is too complex. Please specify --check-level=exhaustive to perform full analysis.
+InterstellarOutpost\Action.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Action.cpp(2051): style: Comparing expression of type 'bool' against value 6. Condition is always false.
+InterstellarOutpost\Action.cpp(1775): style: Condition 'psDroid->psTarget->type==OBJ_DROID OR psDroid->psTarget->type==OBJ_STRUCTURE' is always true
+InterstellarOutpost\Action.cpp(2051): style: Condition 'psAction->psObj->type==OBJ_DROID AND((DROID*)psAction->psObj)->droidType==DROID_TRANSPORTER' is always false
+InterstellarOutpost\Action.cpp(952): style: C-style pointer casting
+InterstellarOutpost\Action.cpp(277): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(278): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(281): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(282): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(332): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(333): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(339): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(340): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(389): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(390): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(394): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(459): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(544): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(549): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(563): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(662): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(670): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(673): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(720): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(721): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(725): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(726): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(761): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(762): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(766): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(767): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(831): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(934): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(939): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1057): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1074): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1082): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1085): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1108): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1113): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1146): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1149): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1168): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1187): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1190): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1194): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1243): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1255): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1274): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1279): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1309): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1314): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1328): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1372): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1404): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1429): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1432): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1435): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1479): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1482): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1485): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1546): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1561): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1577): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1652): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1660): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1675): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1679): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1695): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1704): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1706): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1729): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1744): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1753): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1756): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1830): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1848): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1849): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1875): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1876): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1907): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1911): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1916): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1946): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2029): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2044): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2051): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2091): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2171): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2185): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2245): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2265): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2276): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2364): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(2369): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Action.cpp(1775): style: Same expression on both sides of '=='.
+InterstellarOutpost\Action.cpp(850): style: Local variable 'dirDiff' shadows outer function
+InterstellarOutpost\Action.cpp(176): style: Variable 'psStats' can be declared as pointer to const
+InterstellarOutpost\Action.cpp(575): style: Variable 'psTarget' can be declared as pointer to const
+InterstellarOutpost\Action.cpp(609): style: Variable 'psWeapStats' can be declared as pointer to const
+InterstellarOutpost\Action.cpp(855): style: Variable 'psPropStats' can be declared as pointer to const
+InterstellarOutpost\Display3D.h(9): information: Include file: "PieDef.h" not found.
+InterstellarOutpost\Display3D.h(10): information: Include file: "PieTypes.h" not found.
+InterstellarOutpost\AdvVis.cpp(6): information: Include file: "GTime.h" not found.
+InterstellarOutpost\AdvVis.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\AI.cpp(394): error: There is an unknown macro here somewhere. Configuration is required. If structStandardSensor is a macro then please configure it.
+InterstellarOutpost\Ani.cpp(2): information: Include file: "ani.h" not found.
+InterstellarOutpost\Arrow.h(3): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Arrow.cpp(3): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Arrow.cpp(4): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\AStar.cpp(228): style: The scope of the variable 'psPrev' can be reduced.
+InterstellarOutpost\AStar.cpp(256): style: The scope of the variable 'psPrev' can be reduced.
+InterstellarOutpost\AStar.cpp(635): style: The scope of the variable 'psPrev' can be reduced.
+InterstellarOutpost\AStar.cpp(780): style: The scope of the variable 'los' can be reduced.
+InterstellarOutpost\AStar.cpp(318): style: Parameter 'psFirst' can be declared as pointer to const
+InterstellarOutpost\AStar.cpp(318): style: Parameter 'psSecond' can be declared as pointer to const
+InterstellarOutpost\AStar.cpp(633): style: Parameter 'psNode' can be declared as pointer to const
+InterstellarOutpost\Atmos.h(3): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Atmos.h(4): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Effects.h(10): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Effects.h(11): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Atmos.cpp(7): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Atmos.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Lighting.h(3): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Atmos.cpp(14): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Atmos.cpp(204): error: syntax error
+InterstellarOutpost\Aud.cpp(2): information: Include file: "aud.h" not found.
+InterstellarOutpost\Aud.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Aud.cpp(10): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Aud.cpp(25): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Aud.cpp(125): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Aud.cpp(176): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Aud.cpp(25): style: Variable 'psProj' can be declared as pointer to const
+InterstellarOutpost\Aud.cpp(32): style: Variable 'psBaseObj' can be declared as pointer to const
+InterstellarOutpost\Aud.cpp(108): style: Variable 'psDroid' can be declared as pointer to const
+InterstellarOutpost\Bridge.cpp(5): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Bridge.cpp(7): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\MapDisplay.h(3): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Bridge.cpp(10): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Bridge.cpp(82): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Bucket3d.cpp(2): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Bucket3d.cpp(3): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Bucket3d.cpp(4): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Bucket3d.cpp(5): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Bucket3d.cpp(393): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\Cheat.cpp(72): style: The scope of the variable 'xored' can be reduced.
+InterstellarOutpost\Cheat.cpp(68): style: Parameter 'pName' can be declared as pointer to const
+InterstellarOutpost\Cheat.cpp(72): style: Variable 'xored' can be declared as pointer to const
+InterstellarOutpost\clParse.cpp(4): information: Include file: "Direct.h" not found.
+DX9\Include\dplay.h(13): information: Include file: <ole2.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\FrontEnd.h(3): information: Include file: "WidgBase.h" not found.
+InterstellarOutpost\multiint.h(3): information: Include file: <dplay.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\multiint.h(4): information: Include file: "WidgBase.h" not found.
+InterstellarOutpost\clParse.cpp(9): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\clParse.cpp(10): information: Include file: "netprov.h" not found.
+InterstellarOutpost\clParse.cpp(11): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\clParse.cpp(12): information: Include file: "pieState.h" not found.
+InterstellarOutpost\clParse.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\clParse.cpp(27): style: Variable 'seps' can be declared as const array
+InterstellarOutpost\clParse.cpp(29): style: Variable 'seps2' can be declared as const array
+InterstellarOutpost\clParse.cpp(37): style: Variable 'pXor' can be declared as pointer to const
+InterstellarOutpost\clParse.cpp(37): style: Variable 'pXor' is assigned a value that is never used.
+InterstellarOutpost\clParse.cpp(199): style: Variable 'bCrippleD3D' is assigned a value that is never used.
+InterstellarOutpost\Cluster.cpp(4): information: Include file: "Gtime.h" not found.
+InterstellarOutpost\Cluster.cpp(8): information: Include file: "Script.h" not found.
+InterstellarOutpost\Cluster.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Cluster.cpp(64): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(185): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(237): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(282): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(427): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(430): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(474): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(476): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(512): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(515): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(594): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(599): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Cluster.cpp(438): style: Parameter 'psObj' can be declared as pointer to const
+InterstellarOutpost\CmdDroid.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\CmdDroid.cpp(69): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\CmdDroid.cpp(144): style: The scope of the variable 'psCommander' can be reduced.
+InterstellarOutpost\CmdDroid.cpp(157): style: The scope of the variable 'psCommander' can be reduced.
+InterstellarOutpost\CmdDroid.cpp(31): warning: Unused variable value 'psBrainStats'
+InterstellarOutpost\CmdDroid.cpp(32): warning: Unused variable value 'player'
+InterstellarOutpost\CmdDroid.cpp(188): warning: Unused variable value 'player'
+InterstellarOutpost\CmdDroid.cpp(189): warning: Unused variable value 'num'
+InterstellarOutpost\CmdDroid.cpp(89): style: Parameter 'psCommander' can be declared as pointer to const
+InterstellarOutpost\CmdDroid.cpp(108): style: Parameter 'psCommander' can be declared as pointer to const
+InterstellarOutpost\CmdDroid.cpp(171): style: Parameter 'psDroid' can be declared as pointer to const
+InterstellarOutpost\Combat.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Combat.cpp(378): error: There is an unknown macro here somewhere. Configuration is required. If structCBSensor is a macro then please configure it.
+InterstellarOutpost\Component.cpp(4): information: Include file: "Bspimd.h" not found.
+InterstellarOutpost\Component.cpp(8): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Component.cpp(9): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Component.cpp(10): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Component.cpp(11): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Component.cpp(16): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Component.cpp(607): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Config.cpp(5): information: Include file: "d3drender.h" not found.
+InterstellarOutpost\Config.cpp(10): information: Include file: "mixer.h" not found.
+InterstellarOutpost\Config.cpp(12): information: Include file: "netplay.h" not found.
+InterstellarOutpost\Config.cpp(13): information: Include file: "piestate.h" not found.
+InterstellarOutpost\Config.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Config.cpp(545): warning: Assignment of function parameter has no effect outside the function. Did you forget dereferencing it?
+InterstellarOutpost\Config.cpp(133): style: Comparing expression of type 'unsigned long' against value 0. Condition is always true.
+InterstellarOutpost\Config.cpp(450): style: Comparing expression of type 'bool' against value 3. Condition is always false.
+InterstellarOutpost\Config.cpp(450): style: Condition 'getDifficultyLevel()==DL_KILLER OR getDifficultyLevel()==DL_TOUGH' is always false
+InterstellarOutpost\Config.cpp(498): style: C-style pointer casting
+InterstellarOutpost\Config.cpp(515): style: C-style pointer casting
+InterstellarOutpost\Config.cpp(520): style: C-style pointer casting
+InterstellarOutpost\Config.cpp(533): style: C-style pointer casting
+InterstellarOutpost\Config.cpp(192): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(204): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(215): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(305): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(551): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(557): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Config.cpp(133): style: Unsigned expression 'val' can't be negative so it is unnecessary to test it.
+InterstellarOutpost\Console.cpp(4): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Console.cpp(5): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Console.cpp(6): information: Include file: "audio.h" not found.
+InterstellarOutpost\Console.cpp(8): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Console.cpp(9): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Console.cpp(10): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Console.cpp(561): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Data.cpp(3): information: Include file: "anim.h" not found.
+InterstellarOutpost\Data.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\Data.cpp(5): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\Data.cpp(10): information: Include file: "FrameResource.h" not found.
+InterstellarOutpost\Data.cpp(13): information: Include file: "imdLoad.h" not found.
+InterstellarOutpost\Mechanics.h(13): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Data.cpp(18): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Data.cpp(19): information: Include file: "parser.h" not found.
+InterstellarOutpost\Data.cpp(20): information: Include file: "pcx.h" not found.
+InterstellarOutpost\Data.cpp(21): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Data.cpp(22): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Data.cpp(24): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptVals.h(4): information: Include file: "Event.h" not found.
+InterstellarOutpost\ScriptVals.h(5): information: Include file: "Interp.h" not found.
+InterstellarOutpost\Data.cpp(28): information: Include file: "tex.h" not found.
+InterstellarOutpost\Data.cpp(657): style: C-style pointer casting
+InterstellarOutpost\Data.cpp(935): style: C-style pointer casting
+InterstellarOutpost\Data.cpp(967): style: C-style pointer casting
+InterstellarOutpost\Data.cpp(63): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(86): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(101): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(117): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(133): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(149): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(165): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(181): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(197): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(208): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(219): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(232): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(243): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(254): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(267): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(280): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(302): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(315): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(340): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(353): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(366): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(379): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(400): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(440): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(455): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(485): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(500): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(515): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(530): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(545): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(560): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(571): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(608): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(619): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(641): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(676): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(685): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(747): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(756): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(886): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Data.cpp(70): portability: Casting non-zero decimal integer literal to pointer.
+InterstellarOutpost\Data.cpp(284): portability: Casting non-zero decimal integer literal to pointer.
+InterstellarOutpost\Data.cpp(322): portability: Casting non-zero decimal integer literal to pointer.
+InterstellarOutpost\Data.cpp(383): portability: Casting non-zero decimal integer literal to pointer.
+InterstellarOutpost\Data.cpp(407): portability: Casting non-zero decimal integer literal to pointer.
+InterstellarOutpost\Data.cpp(76): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(291): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(329): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(390): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(414): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(422): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(635): warning: Unused variable value 'size'
+InterstellarOutpost\Data.cpp(663): warning: Unused variable value 'size'
+InterstellarOutpost\Data.cpp(734): warning: Unused variable value 'size'
+InterstellarOutpost\Data.cpp(817): warning: Unused variable value 'size'
+InterstellarOutpost\Data.cpp(960): warning: Unused variable value 'pData'
+InterstellarOutpost\Data.cpp(986): warning: Unused variable value 'size'
+InterstellarOutpost\Data.cpp(587): style: Variable 'BinaryPieLetters' can be declared as const array
+InterstellarOutpost\Data.cpp(1116): style: struct member 'RES_TYPE_MIN::ResourceData' is never used.
+InterstellarOutpost\Design.h(5): information: Include file: "WidgBase.h" not found.
+InterstellarOutpost\Design.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\Design.cpp(9): information: Include file: "Form.h" not found.
+InterstellarOutpost\Design.cpp(10): information: Include file: "GTime.h" not found.
+InterstellarOutpost\IntImage.h(3): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Design.cpp(14): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Design.cpp(18): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Design.cpp(21): information: Include file: "Script.h" not found.
+InterstellarOutpost\Design.cpp(24): information: Include file: "Slider.h" not found.
+InterstellarOutpost\Design.cpp(27): information: Include file: "vid.h" not found.
+InterstellarOutpost\Design.cpp(28): information: Include file: "Widget.h" not found.
+InterstellarOutpost\Design.cpp(1910): error: Syntax Error: AST broken, 'psCurrStats' doesn't have a parent.
+InterstellarOutpost\Display.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Radar.h(4): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Display.cpp(21): information: Include file: "Script.h" not found.
+InterstellarOutpost\WarCAM.h(5): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Display.cpp(29): information: Include file: "audio.h" not found.
+InterstellarOutpost\Display.cpp(32): information: Include file: "fractions.h" not found.
+InterstellarOutpost\Display.cpp(35): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Display.cpp(36): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\Display.cpp(37): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Display.cpp(1231): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Display3d.cpp(5): information: Include file: "Bspimd.h" not found.
+InterstellarOutpost\Display3d.cpp(16): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Display3d.cpp(34): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Display3d.cpp(40): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Display3d.cpp(41): information: Include file: "audio.h" not found.
+InterstellarOutpost\Display3d.cpp(45): information: Include file: "fractions.h" not found.
+InterstellarOutpost\Display3d.cpp(48): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Display3d.cpp(49): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\Display3d.cpp(50): information: Include file: "piePalette.h" not found.
+InterstellarOutpost\Display3d.cpp(51): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Display3d.cpp(52): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\Display3d.cpp(53): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Display3d.cpp(54): information: Include file: "piefunc.h" not found.
+InterstellarOutpost\Display3d.cpp(56): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Display3d.cpp(1458): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\Drive.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Drive.cpp(18): information: Include file: "vid.h" not found.
+InterstellarOutpost\Drive.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Drive.cpp(678): style: C-style pointer casting
+InterstellarOutpost\Drive.cpp(183): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Drive.cpp(304): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Drive.cpp(318): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Drive.cpp(597): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Drive.cpp(665): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Drive.cpp(112): style: Parameter 'psOldDroid' can be declared as pointer to const
+InterstellarOutpost\Drive.cpp(115): style: Variable 'psLastDriven' can be declared as pointer to const
+InterstellarOutpost\Drive.cpp(403): style: Parameter 'psDroid' can be declared as pointer to const
+InterstellarOutpost\Drive.cpp(451): style: Variable 'psPropStats' can be declared as pointer to const
+InterstellarOutpost\Drive.cpp(596): style: Variable 'psObj' can be declared as pointer to const
+InterstellarOutpost\drive.h(47): style: Parameter 'psDroid' can be declared as pointer to const
+InterstellarOutpost\drive.h(52): style: Parameter 'psDroid' can be declared as pointer to const
+InterstellarOutpost\Drive.cpp(597): style: Variable 'psObj' is assigned a value that is never used.
+InterstellarOutpost\Droid.cpp(3): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Droid.cpp(5): information: Include file: "audio.h" not found.
+InterstellarOutpost\Droid.cpp(22): information: Include file: "fractions.h" not found.
+InterstellarOutpost\Droid.cpp(25): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Droid.cpp(28): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Droid.cpp(42): information: Include file: "Script.h" not found.
+InterstellarOutpost\Droid.cpp(3616): error: There is an unknown macro here somewhere. Configuration is required. If sensiblePlace is a macro then please configure it.
+InterstellarOutpost\Edit3D.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Edit3D.cpp(67): warning: Comparison of a boolean expression with an integer other than 0 or 1.
+InterstellarOutpost\Edit3D.cpp(67): style: Comparing expression of type 'bool' against value 255. Condition is always true.
+InterstellarOutpost\Edit3D.cpp(94): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(95): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(99): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(107): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(108): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(144): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(203): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(217): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Edit3D.cpp(161): style: Variable 'bX' is reassigned a value before the old one has been used.
+InterstellarOutpost\Edit3D.cpp(170): style: Variable 'bY' is reassigned a value before the old one has been used.
+InterstellarOutpost\Edit3D.cpp(165): style: Variable 'bX' is reassigned a value before the old one has been used.
+InterstellarOutpost\Edit3D.cpp(174): style: Variable 'bY' is reassigned a value before the old one has been used.
+InterstellarOutpost\Effects.cpp(4): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Effects.cpp(5): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Effects.cpp(6): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Effects.cpp(8): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Effects.cpp(9): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Effects.cpp(11): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\Effects.cpp(13): information: Include file: "audio.h" not found.
+InterstellarOutpost\Effects.cpp(2474): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Environ.cpp(3): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Environ.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Environ.cpp(310): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\Feature.cpp(3): information: Include file: "audio.h" not found.
+InterstellarOutpost\Feature.cpp(8): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Feature.cpp(589): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Formation.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Formation.cpp(242): warning: Possible null pointer dereference: psPrev
+InterstellarOutpost\Formation.cpp(158): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Formation.cpp(167): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Formation.cpp(260): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Formation.cpp(533): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Formation.cpp(153): style: Variable 'psDroid' can be declared as pointer to const
+InterstellarOutpost\Formation.cpp(513): style: Parameter 'psObj' can be declared as pointer to const
+InterstellarOutpost\Formation.cpp(516): style: Variable 'asMembers' can be declared as pointer to const
+InterstellarOutpost\Formation.cpp(527): style: Variable 'psBdyStats' can be declared as pointer to const
+InterstellarOutpost\FPath.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\FPath.cpp(971): style: Condition '((DROID*)psObj)->sMove.DestinationX!=tX' is always false
+InterstellarOutpost\FPath.cpp(992): error: Null pointer dereference: psDroid
+InterstellarOutpost\FPath.cpp(65): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(163): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(323): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(777): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(850): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(970): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(971): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(999): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(1138): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(1164): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(1258): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\FPath.cpp(319): style: The scope of the variable 'psMoveCntl' can be reduced.
+InterstellarOutpost\FPath.cpp(163): style: Variable 'psDroid' can be declared as pointer to const
+InterstellarOutpost\FPath.cpp(434): style: Parameter 'psGate' can be declared as pointer to const
+InterstellarOutpost\FPath.cpp(637): style: Parameter 'psMoveCntl' can be declared as pointer to const
+InterstellarOutpost\FrontEnd.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\FrontEnd.cpp(4): information: Include file: "Button.h" not found.
+InterstellarOutpost\FrontEnd.cpp(8): information: Include file: "Label.h" not found.
+InterstellarOutpost\FrontEnd.cpp(10): information: Include file: "Slider.h" not found.
+InterstellarOutpost\FrontEnd.cpp(11): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\FrontEnd.cpp(13): information: Include file: "audio.h" not found.
+InterstellarOutpost\FrontEnd.cpp(21): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\FrontEnd.cpp(24): information: Include file: "mixer.h" not found.
+InterstellarOutpost\FrontEnd.cpp(28): information: Include file: "netplay.h" not found.
+InterstellarOutpost\FrontEnd.cpp(29): information: Include file: "pieFunc.h" not found.
+InterstellarOutpost\FrontEnd.cpp(31): information: Include file: "vid.h" not found.
+InterstellarOutpost\FrontEnd.cpp(33): information: Include file: "widget.h" not found.
+InterstellarOutpost\FrontEnd.cpp(913): style: C-style pointer casting
+InterstellarOutpost\FrontEnd.cpp(548): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\FrontEnd.cpp(930): warning: Unused variable value 'attachID'
+InterstellarOutpost\FrontEnd.cpp(1024): warning: Unused variable value 'pColours'
+InterstellarOutpost\FrontEnd.cpp(1025): warning: Unused variable value 'yOffset'
+InterstellarOutpost\FrontEnd.cpp(1026): warning: Unused variable value 'xOffset'
+InterstellarOutpost\FrontEnd.cpp(1027): warning: Unused variable value 'psWidget'
+InterstellarOutpost\FrontEnd.cpp(1040): warning: Unused variable value 'pColours'
+InterstellarOutpost\FrontEnd.cpp(1052): warning: Unused variable value 'pColours'
+InterstellarOutpost\FrontEnd.cpp(1084): warning: Unused variable value 'pColours'
+InterstellarOutpost\FrontEnd.cpp(1085): warning: Unused variable value 'yOffset'
+InterstellarOutpost\FrontEnd.cpp(1106): warning: Unused variable value 'pColours'
+InterstellarOutpost\FrontEnd.cpp(1038): style: Parameter 'psWidget' can be declared as pointer to const. However it seems that 'displayLogo' is a callback function, if 'psWidget' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\FrontEnd.cpp(1102): style: Variable 'Slider' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Function.cpp(55): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(113): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(160): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(209): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(241): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(332): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(374): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(428): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(472): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(530): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(576): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(619): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(657): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(689): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(723): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Function.cpp(101): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(116): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(118): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(150): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(164): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(199): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(212): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(231): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(244): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(322): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(335): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(364): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(377): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(418): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(431): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(461): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(476): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(520): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(533): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(566): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(579): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(609): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(628): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(647): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(660): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(679): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(692): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(712): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(726): style: C-style pointer casting
+InterstellarOutpost\Function.cpp(38): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(753): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(769): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(778): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(787): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(796): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(813): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(816): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(840): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(843): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(857): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(887): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(889): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(896): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(905): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(907): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(914): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(921): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(923): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(931): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(933): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(940): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(947): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(949): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(994): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1015): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1042): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1054): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1064): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1074): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1086): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1114): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(1128): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Function.cpp(71): style: Parameter 'pNameToStore' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(87): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadProduction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(134): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadProductionUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(185): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadResearchFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(217): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadReArmFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(307): style: Parameter 'pData' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(349): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadDroidBodyUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(402): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadDroidSensorUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(446): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadWeaponUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(505): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadStructureUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(550): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadWallDefenceUpgradeFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(595): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadPowerGenFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(633): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadResourceFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(665): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadRepairDroidFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(698): style: Parameter 'pData' can be declared as pointer to const. However it seems that 'loadWallFunction' is a callback function, if 'pData' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Function.cpp(753): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(769): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(778): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(787): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(796): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(889): style: Variable 'pFactFunc' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(907): style: Variable 'pResFunc' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(923): style: Variable 'pPadFunc' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(933): style: Variable 'pPGFunc' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(949): style: Variable 'pRepairFunc' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1042): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1054): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1064): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1074): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1114): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1128): style: Variable 'pUpgrade' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1138): style: Parameter 'psTransporter' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(1176): style: Parameter 'pType' can be declared as pointer to const
+InterstellarOutpost\Function.cpp(36): style: Variable 'pStartFunctionData' is assigned a value that is never used.
+InterstellarOutpost\Game.cpp(2): information: Include file: <direct.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Game.cpp(11): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Game.cpp(18): information: Include file: "NetPlay.h" not found.
+InterstellarOutpost\Game.cpp(22): information: Include file: "Script.h" not found.
+InterstellarOutpost\Game.cpp(28): information: Include file: "audio.h" not found.
+InterstellarOutpost\ivis02.h(11): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\ivis02.h(12): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Game.cpp(39): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Game.cpp(1605): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Gateway.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Gateway.cpp(383): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Gateway.cpp(389): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Gateway.cpp(419): style: Parameter 'psStart' can be declared as pointer to const
+InterstellarOutpost\Gateway.cpp(419): style: Parameter 'psEnd' can be declared as pointer to const
+InterstellarOutpost\Gateway.cpp(692): style: Variable 'pCode' can be declared as pointer to const
+InterstellarOutpost\Gateway.cpp(842): style: Parameter 'pEquiv' can be declared as pointer to const
+InterstellarOutpost\GatewayRoute.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\GatewayRoute.cpp(83): warning: Unused variable value 'player'
+InterstellarOutpost\GatewayRoute.cpp(16): style: Parameter 'psGate' can be declared as pointer to const
+InterstellarOutpost\GatewayRoute.cpp(301): style: Variable 'psPrev' can be declared as pointer to const
+InterstellarOutpost\GatewaySup.cpp(2): information: Include file: "assert.h" not found.
+InterstellarOutpost\GatewaySup.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\GatewaySup.cpp(474): style: Array index 'bufPos' is used before limits check.
+InterstellarOutpost\GatewaySup.cpp(64): style: Local variable 'stack' shadows outer variable
+InterstellarOutpost\GatewaySup.cpp(64): style: Local variable 'sp' shadows outer variable
+InterstellarOutpost\GatewaySup.cpp(333): style: Parameter 'aEquiv' can be declared as pointer to const
+InterstellarOutpost\GatewaySup.cpp(464): style: Parameter 'pBuffer' can be declared as pointer to const
+InterstellarOutpost\GatewaySup.cpp(11): style: struct member 'FRect::x0' is never used.
+InterstellarOutpost\GatewaySup.cpp(11): style: struct member 'FRect::y0' is never used.
+InterstellarOutpost\GatewaySup.cpp(12): style: struct member 'FRect::x1' is never used.
+InterstellarOutpost\GatewaySup.cpp(12): style: struct member 'FRect::y1' is never used.
+InterstellarOutpost\Geometry.cpp(8): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Geometry.cpp(236): error: syntax error
+InterstellarOutpost\Group.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Group.cpp(88): style: The scope of the variable 'psPrev' can be reduced.
+InterstellarOutpost\Group.cpp(131): style: The scope of the variable 'psPrev' can be reduced.
+InterstellarOutpost\HCI.cpp(4): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\HCI.cpp(10): information: Include file: "GTime.h" not found.
+InterstellarOutpost\HCI.cpp(22): information: Include file: "Screen.h" not found.
+InterstellarOutpost\HCI.cpp(23): information: Include file: "Script.h" not found.
+InterstellarOutpost\HCI.cpp(30): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\HCI.cpp(33): information: Include file: "Widget.h" not found.
+InterstellarOutpost\HCI.cpp(36): information: Include file: "audio.h" not found.
+InterstellarOutpost\HCI.cpp(41): information: Include file: "form.h" not found.
+InterstellarOutpost\HCI.cpp(46): information: Include file: "label.h" not found.
+InterstellarOutpost\HCI.cpp(50): information: Include file: "piedef.h" not found.
+InterstellarOutpost\HCI.cpp(52): information: Include file: "vid.h" not found.
+InterstellarOutpost\HCI.cpp(2450): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\inGameOp.cpp(10): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\inGameOp.cpp(13): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\inGameOp.cpp(14): information: Include file: "Widget.h" not found.
+InterstellarOutpost\inGameOp.cpp(15): information: Include file: "audio.h" not found.
+InterstellarOutpost\inGameOp.cpp(18): information: Include file: "mixer.h" not found.
+InterstellarOutpost\inGameOp.cpp(20): information: Include file: "pieState.h" not found.
+InterstellarOutpost\inGameOp.cpp(310): style: C-style pointer casting
+InterstellarOutpost\inGameOp.cpp(299): style: Variable 'widg' can be declared as pointer to const
+InterstellarOutpost\Init.cpp(35): information: Include file: "Script.h" not found.
+InterstellarOutpost\Init.cpp(40): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Init.cpp(44): information: Include file: "ani.h" not found.
+InterstellarOutpost\Init.cpp(45): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Init.cpp(46): information: Include file: "audio.h" not found.
+InterstellarOutpost\Init.cpp(53): information: Include file: "imdLoad.h" not found.
+InterstellarOutpost\Init.cpp(54): information: Include file: "ivi.h" not found.
+InterstellarOutpost\Init.cpp(56): information: Include file: "mixer.h" not found.
+InterstellarOutpost\Init.cpp(58): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\Init.cpp(59): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Init.cpp(60): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Init.cpp(63): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Init.cpp(65): information: Include file: "tex.h" not found.
+InterstellarOutpost\Init.cpp(837): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Init.cpp(842): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Init.cpp(827): style: The scope of the variable 'psDroid' can be reduced.
+InterstellarOutpost\Init.cpp(828): style: The scope of the variable 'psStructure' can be reduced.
+InterstellarOutpost\Init.cpp(1356): style: Local variable 'temp' shadows outer variable
+InterstellarOutpost\IntDisplay.cpp(3): information: Include file: "Bar.h" not found.
+InterstellarOutpost\IntDisplay.cpp(4): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\IntDisplay.cpp(5): information: Include file: "Button.h" not found.
+InterstellarOutpost\IntDisplay.cpp(9): information: Include file: "EditBox.h" not found.
+InterstellarOutpost\IntDisplay.cpp(11): information: Include file: "GTime.h" not found.
+InterstellarOutpost\IntDisplay.cpp(15): information: Include file: "Label.h" not found.
+InterstellarOutpost\IntDisplay.cpp(19): information: Include file: "Slider.h" not found.
+InterstellarOutpost\IntDisplay.cpp(23): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\IntDisplay.cpp(25): information: Include file: "audio.h" not found.
+InterstellarOutpost\IntDisplay.cpp(26): information: Include file: "fractions.h" not found.
+InterstellarOutpost\IntDisplay.cpp(27): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\IntDisplay.cpp(29): information: Include file: "pieBlitFunc.h" not found.
+InterstellarOutpost\IntDisplay.cpp(30): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\IntDisplay.cpp(31): information: Include file: "pieState.h" not found.
+InterstellarOutpost\IntDisplay.cpp(32): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\IntDisplay.cpp(34): information: Include file: "vid.h" not found.
+InterstellarOutpost\IntDisplay.cpp(847): error: Syntax Error: AST broken, 'psObj' doesn't have a parent.
+InterstellarOutpost\IntelMap.cpp(3): information: Include file: "Button.h" not found.
+InterstellarOutpost\IntelMap.cpp(5): information: Include file: "GTime.h" not found.
+InterstellarOutpost\IntelMap.cpp(16): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\IntelMap.cpp(17): information: Include file: "Widget.h" not found.
+InterstellarOutpost\IntelMap.cpp(18): information: Include file: "audio.h" not found.
+InterstellarOutpost\IntelMap.cpp(21): information: Include file: "piedef.h" not found.
+InterstellarOutpost\IntelMap.cpp(22): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\IntelMap.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\IntelMap.cpp(281): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(414): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(490): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(492): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(550): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(552): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(612): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(642): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(687): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(716): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(793): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(798): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(803): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(824): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(860): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(868): style: C-style pointer casting
+InterstellarOutpost\IntelMap.cpp(665): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntelMap.cpp(773): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntelMap.cpp(812): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntelMap.cpp(835): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntelMap.cpp(509): warning: Unused variable value 'proxMsg'
+InterstellarOutpost\IntelMap.cpp(775): warning: Unused variable value 'pColours'
+InterstellarOutpost\IntelMap.cpp(814): warning: Unused variable value 'pColours'
+InterstellarOutpost\IntelMap.cpp(838): warning: Unused variable value 'pColours'
+InterstellarOutpost\IntelMap.cpp(484): style: Parameter 'psMessage' can be declared as pointer to const
+InterstellarOutpost\IntelMap.cpp(492): style: Variable 'psViewReplay' can be declared as pointer to const
+InterstellarOutpost\IntelMap.cpp(552): style: Variable 'psResearch' can be declared as pointer to const
+InterstellarOutpost\IntelMap.cpp(607): style: Variable 'Widg' can be declared as pointer to const
+InterstellarOutpost\IntelMap.cpp(627): style: Variable 'Widg' can be declared as pointer to const
+InterstellarOutpost\IntelMap.cpp(492): style: Variable 'psViewReplay' is assigned a value that is never used.
+InterstellarOutpost\IntImage.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\IntImage.cpp(4): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\IntImage.cpp(5): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\IntImage.cpp(6): information: Include file: "pieState.h" not found.
+InterstellarOutpost\IntImage.cpp(7): information: Include file: "vid.h" not found.
+InterstellarOutpost\IntOrder.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\IntOrder.cpp(5): information: Include file: "Form.h" not found.
+InterstellarOutpost\IntOrder.cpp(13): information: Include file: "Widget.h" not found.
+InterstellarOutpost\IntOrder.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\IntOrder.cpp(601): style: C-style pointer casting
+InterstellarOutpost\IntOrder.cpp(886): style: C-style pointer casting
+InterstellarOutpost\IntOrder.cpp(1241): style: C-style pointer casting
+InterstellarOutpost\IntOrder.cpp(1246): style: C-style pointer casting
+InterstellarOutpost\IntOrder.cpp(244): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntOrder.cpp(295): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntOrder.cpp(301): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntOrder.cpp(1270): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntOrder.cpp(1274): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\IntOrder.cpp(981): style: The scope of the variable 'Sorted' can be reduced.
+InterstellarOutpost\IntOrder.cpp(1066): style: The scope of the variable 'Found' can be reduced.
+InterstellarOutpost\IntOrder.cpp(1067): style: The scope of the variable 'Sorted' can be reduced.
+InterstellarOutpost\IntOrder.cpp(1158): style: The scope of the variable 'State' can be reduced.
+InterstellarOutpost\IntOrder.cpp(1157): style: Variable 'Animate' is assigned a value that is never used.
+InterstellarOutpost\KeyBind.cpp(3): information: Include file: "Audio.h" not found.
+InterstellarOutpost\KeyBind.cpp(31): information: Include file: "netplay.h" not found.
+InterstellarOutpost\KeyBind.cpp(33): information: Include file: "Widget.h" not found.
+InterstellarOutpost\KeyBind.cpp(35): information: Include file: "pieState.h" not found.
+InterstellarOutpost\KeyBind.cpp(41): information: Include file: "Script.h" not found.
+InterstellarOutpost\KeyBind.cpp(45): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\KeyBind.cpp(1284): error: syntax error
+InterstellarOutpost\Keyedit.cpp(2): information: Include file: "audio.h" not found.
+InterstellarOutpost\Keyedit.cpp(4): information: Include file: "bitimage.h" not found.
+InterstellarOutpost\Keyedit.cpp(13): information: Include file: "pieBlitFunc.h" not found.
+InterstellarOutpost\Keyedit.cpp(15): information: Include file: "textdraw.h" not found.
+InterstellarOutpost\Keyedit.cpp(16): information: Include file: "widget.h" not found.
+InterstellarOutpost\Keyedit.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Keyedit.cpp(103): style: Comparing expression of type 'bool' against value 3. Condition is always false.
+InterstellarOutpost\Keyedit.cpp(209): style: Comparing expression of type 'bool' against value 3. Condition is always false.
+InterstellarOutpost\Keyedit.cpp(103): style: Condition 'pExist->status==KEYMAP_ALWAYS OR pExist->status==KEYMAP_ALWAYS_PROCESS' is always false
+InterstellarOutpost\Keyedit.cpp(209): style: Condition 'psMapping->status==KEYMAP_ALWAYS OR psMapping->status==KEYMAP_ALWAYS_PROCESS' is always false
+InterstellarOutpost\Keyedit.cpp(487): style: C-style pointer casting
+InterstellarOutpost\Keyedit.cpp(183): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Keyedit.cpp(186): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Keyedit.cpp(540): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Keyedit.cpp(103): style: Same expression on both sides of '=='.
+InterstellarOutpost\Keyedit.cpp(209): style: Same expression on both sides of '=='.
+InterstellarOutpost\Keyedit.cpp(205): warning: Unused variable value 'pColours'
+InterstellarOutpost\Keyedit.cpp(102): style: Variable 'pExist' can be declared as pointer to const
+InterstellarOutpost\KeyMap.cpp(5): information: Include file: "GTime.h" not found.
+InterstellarOutpost\KeyMap.cpp(469): error: There is an unknown macro here somewhere. Configuration is required. If keyDown is a macro then please configure it.
+InterstellarOutpost\Levels.cpp(7): information: Include file: "Script.h" not found.
+InterstellarOutpost\Levels.cpp(10): information: Include file: "ivi.h" not found.
+InterstellarOutpost\Levels.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Levels.cpp(867): style: Comparing expression of type 'bool' against value 2. Condition is always false.
+InterstellarOutpost\Levels.cpp(867): style: Condition '!pSaveName AND psNewLevel->type==LDS_CAMSTART' is always false
+InterstellarOutpost\Levels.cpp(445): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Levels.cpp(504): style: Local variable 'psBaseData' shadows outer variable
+InterstellarOutpost\Levels.cpp(524): style: Local variable 'psBaseData' shadows outer variable
+InterstellarOutpost\Level_l.cpp(12): information: Include file: <stdio.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Level_l.cpp(106): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Level_l.cpp(156): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Level_l.cpp(13): information: Include file: "Types.h" not found.
+InterstellarOutpost\Level_l.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Level_l.cpp(551): style: Condition 'lev_wrap()' is always true
+InterstellarOutpost\Level_l.cpp(666): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\Level_l.cpp(688): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\Level_l.cpp(694): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\Level_l.cpp(736): style: Label 'lev__reject' is not used. There is #if in function body so the label might be used in code that is removed by the preprocessor.
+InterstellarOutpost\Level_l.cpp(743): style: Label 'lev__more' is not used. There is #if in function body so the label might be used in code that is removed by the preprocessor.
+InterstellarOutpost\Level_l.cpp(595): style: Variable 'bv' can be declared as pointer to const
+InterstellarOutpost\Level_l.cpp(596): style: Variable 'bits' can be declared as const array
+InterstellarOutpost\Lighting.cpp(5): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Lighting.cpp(6): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Lighting.cpp(8): information: Include file: "pieFunc.h" not found.
+InterstellarOutpost\Lighting.cpp(9): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Lighting.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Lighting.cpp(430): warning: Comparison of a boolean expression with an integer.
+InterstellarOutpost\Lighting.cpp(540): warning: Comparison of a boolean expression with an integer.
+InterstellarOutpost\Lighting.cpp(540): style: Comparing expression of type 'bool' against value 1. Condition is always true.
+InterstellarOutpost\Lighting.cpp(430): style: Condition 'xIndex>=0 AND yIndex>=0 ' is always true
+InterstellarOutpost\Lighting.cpp(540): style: Condition 'tileX<=1 OR tileX>=mapWidth-2 OR tileY<=1 ' is always true
+InterstellarOutpost\Lighting.cpp(430): style: Same expression on both sides of '>='.
+InterstellarOutpost\Lighting.cpp(580): style: Local variable 'distance' shadows outer variable
+InterstellarOutpost\Lighting.cpp(217): style: Variable 'tileRight' can be declared as pointer to const
+InterstellarOutpost\Lighting.cpp(217): style: Variable 'tileDownRight' can be declared as pointer to const
+InterstellarOutpost\Lighting.cpp(217): style: Variable 'tileDown' can be declared as pointer to const
+InterstellarOutpost\Lighting.cpp(436): style: Parameter 'pos' can be declared as pointer to const
+InterstellarOutpost\Loadsave.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\Loadsave.cpp(4): information: Include file: "Button.h" not found.
+InterstellarOutpost\Loadsave.cpp(7): information: Include file: "EditBox.h" not found.
+InterstellarOutpost\Loadsave.cpp(10): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Loadsave.cpp(18): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Loadsave.cpp(19): information: Include file: "piePalette.h" not found.
+InterstellarOutpost\Loadsave.cpp(20): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Loadsave.cpp(22): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Loadsave.cpp(23): information: Include file: "Widget.h" not found.
+InterstellarOutpost\Loadsave.cpp(133): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(176): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(251): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(252): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(378): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(379): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(405): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(410): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(420): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(425): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(441): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(445): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(455): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(457): style: C-style pointer casting
+InterstellarOutpost\Loadsave.cpp(116): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Loadsave.cpp(562): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Loadsave.cpp(564): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Loadsave.cpp(321): style: The scope of the variable 'sToDel' can be reduced.
+InterstellarOutpost\Loadsave.cpp(527): warning: Unused variable value 'pColours'
+InterstellarOutpost\Loadsave.cpp(551): warning: Unused variable value 'pColours'
+InterstellarOutpost\Loadsave.cpp(584): warning: Unused variable value 'pColours'
+InterstellarOutpost\Loadsave.cpp(520): style: Parameter 'psWidget' can be declared as pointer to const. However it seems that 'displayLoadBanner' is a callback function, if 'psWidget' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Loadsave.cpp(578): style: Parameter 'psWidget' can be declared as pointer to const. However it seems that 'displayLoadSaveEdit' is a callback function, if 'psWidget' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\Loop.cpp(3): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Loop.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\Loop.cpp(14): information: Include file: "GTime.h" not found.
+InterstellarOutpost\multijoin.h(4): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Loop.cpp(28): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\Loop.cpp(29): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Loop.cpp(35): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Loop.cpp(37): information: Include file: "Screen.h" not found.
+InterstellarOutpost\Loop.cpp(38): information: Include file: "Script.h" not found.
+InterstellarOutpost\Loop.cpp(160): error: There is an unknown macro here somewhere. Configuration is required. If gameUpdatePaused is a macro then please configure it.
+InterstellarOutpost\Map.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Map.cpp(288): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(305): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(307): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(323): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(348): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(351): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(370): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(395): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(398): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(399): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(425): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(435): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(438): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(442): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(513): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(682): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(692): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(708): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(713): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(717): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(733): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(739): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(743): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(1010): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(1059): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Map.cpp(933): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\Map.cpp(783): warning: Unused variable value 'startX'
+InterstellarOutpost\Map.cpp(784): warning: Unused variable value 'startY'
+InterstellarOutpost\Map.cpp(785): warning: Unused variable value 'endX'
+InterstellarOutpost\Map.cpp(786): warning: Unused variable value 'endY'
+InterstellarOutpost\Map.cpp(787): warning: Unused variable value 'pNumPoints'
+InterstellarOutpost\Map.cpp(799): warning: Unused variable value 'X1'
+InterstellarOutpost\Map.cpp(800): warning: Unused variable value 'Y1'
+InterstellarOutpost\Map.cpp(801): warning: Unused variable value 'X2'
+InterstellarOutpost\Map.cpp(802): warning: Unused variable value 'Y2'
+InterstellarOutpost\Map.cpp(803): warning: Unused variable value 'pNumPoints'
+InterstellarOutpost\Map.cpp(204): style: Variable 'psTile' can be declared as pointer to const
+InterstellarOutpost\Map.cpp(1080): style: Variable 'pVisData' can be declared as pointer to const
+InterstellarOutpost\Map.cpp(269): style: Variable 'psTile' is assigned a value that is never used.
+InterstellarOutpost\MapDisplay.cpp(9): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\MapDisplay.cpp(11): information: Include file: "piedef.h" not found.
+InterstellarOutpost\MapDisplay.cpp(12): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\MapDisplay.cpp(13): information: Include file: "piestate.h" not found.
+InterstellarOutpost\MapDisplay.cpp(15): information: Include file: "vid.h" not found.
+InterstellarOutpost\MapDisplay.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\MapDisplay.cpp(194): style: C-style pointer casting
+InterstellarOutpost\MapDisplay.cpp(201): style: C-style pointer casting
+InterstellarOutpost\MapDisplay.cpp(165): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapDisplay.cpp(172): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapDisplay.cpp(225): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapDisplay.cpp(97): style: Variable 'pBitmapBuffer' can be declared as pointer to const
+InterstellarOutpost\MapDisplay.cpp(121): style: Parameter 'pSurface' can be declared as pointer to const
+InterstellarOutpost\MapGrid.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\MapGrid.cpp(296): style: C-style pointer casting
+InterstellarOutpost\MapGrid.cpp(105): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapGrid.cpp(107): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapGrid.cpp(109): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MapGrid.cpp(391): warning: Unused variable value 'psObj'
+InterstellarOutpost\MapGrid.cpp(315): style: Parameter 'psObj' can be declared as pointer to const
+InterstellarOutpost\MapGrid.cpp(466): style: Parameter 'psObj' can be declared as pointer to const
+InterstellarOutpost\Mechanics.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Mechanics.cpp(22): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Mechanics.cpp(27): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Mechanics.cpp(32): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Mechanics.cpp(121): style: Variable 'builtRes' is assigned a value that is never used.
+InterstellarOutpost\Mechanics.cpp(121): style: Variable 'builtGen' is assigned a value that is never used.
+InterstellarOutpost\Message.cpp(2): information: Include file: "audio.h" not found.
+InterstellarOutpost\Message.cpp(9): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Message.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Message.cpp(124): style: Comparing expression of type 'bool' against value 3. Condition is always false.
+InterstellarOutpost\Message.cpp(145): style: Comparing expression of type 'bool' against value 3. Condition is always false.
+InterstellarOutpost\Message.cpp(124): style: Condition 'psCurr->type==MSG_MISSION OR psCurr->type==MSG_RESEARCH OR psCurr->type==MSG_PROXIMITY' is always false
+InterstellarOutpost\Message.cpp(145): style: Condition 'psCurr->type==MSG_RESEARCH OR psCurr->type==MSG_PROXIMITY' is always false
+InterstellarOutpost\Message.cpp(429): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Message.cpp(458): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Message.cpp(491): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Message.cpp(540): warning: sscanf() without field width limits can crash with huge input data.
+InterstellarOutpost\Message.cpp(238): warning: Either the condition '!psMsgToAdd' is redundant or there is possible null pointer dereference: psMsgToAdd.
+InterstellarOutpost\Message.cpp(660): style: C-style pointer casting
+InterstellarOutpost\Message.cpp(711): style: C-style pointer casting
+InterstellarOutpost\Message.cpp(725): style: C-style pointer casting
+InterstellarOutpost\Message.cpp(728): style: C-style pointer casting
+InterstellarOutpost\Message.cpp(803): style: C-style pointer casting
+InterstellarOutpost\Message.cpp(400): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Message.cpp(124): style: Same expression on both sides of '=='.
+InterstellarOutpost\Message.cpp(145): style: Same expression on both sides of '=='.
+InterstellarOutpost\Message.cpp(300): style: Parameter 'psMessage' can be declared as pointer to const
+InterstellarOutpost\Message.cpp(334): style: Variable 'psCurr' can be declared as pointer to const
+InterstellarOutpost\Message.cpp(757): style: Parameter 'psMessage' can be declared as pointer to const
+InterstellarOutpost\Mission.cpp(3): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\Mission.cpp(12): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Mission.cpp(19): information: Include file: "Label.h" not found.
+InterstellarOutpost\Mission.cpp(28): information: Include file: "Script.h" not found.
+InterstellarOutpost\Mission.cpp(36): information: Include file: "Widget.h" not found.
+InterstellarOutpost\Mission.cpp(38): information: Include file: "audio.h" not found.
+InterstellarOutpost\Mission.cpp(44): information: Include file: "pieBlitFunc.h" not found.
+InterstellarOutpost\Mission.cpp(45): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Mission.cpp(2095): error: There is an unknown macro here somewhere. Configuration is required. If StructIsFactory is a macro then please configure it.
+InterstellarOutpost\Move.cpp(4): information: Include file: "animobj.h" not found.
+InterstellarOutpost\Move.cpp(7): information: Include file: "audio.h" not found.
+InterstellarOutpost\Move.cpp(18): information: Include file: "fractions.h" not found.
+InterstellarOutpost\Move.cpp(20): information: Include file: "GTime.h" not found.
+InterstellarOutpost\multigifts.h(3): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Move.cpp(3898): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\mpdpxtra.h(153): information: Include file: "dplay.h" not found.
+InterstellarOutpost\Mpdpxtra.cpp(126): style: C-style pointer casting
+InterstellarOutpost\Mplayer.cpp(5): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multibot.cpp(16): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multibot.cpp(893): error: syntax error
+InterstellarOutpost\Multigifts.cpp(3): information: Include file: "audio.h" not found.
+InterstellarOutpost\Multigifts.cpp(8): information: Include file: "gtime.h" not found.
+InterstellarOutpost\Multigifts.cpp(13): information: Include file: "netplay.h" not found.
+InterstellarOutpost\Multigifts.cpp(17): information: Include file: "Script.h" not found.
+InterstellarOutpost\Multigifts.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Multigifts.cpp(473): warning: Either the condition 'pF' is redundant or there is possible null pointer dereference: pF.
+InterstellarOutpost\Multigifts.cpp(542): warning: Either the condition 'pF' is redundant or there is possible null pointer dereference: pF.
+InterstellarOutpost\Multigifts.cpp(633): warning: Either the condition 'pF' is redundant or there is possible null pointer dereference: pF.
+InterstellarOutpost\Multigifts.cpp(743): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multigifts.cpp(303): style: The scope of the variable 'tm1' can be reduced.
+InterstellarOutpost\Multigifts.cpp(322): style: The scope of the variable 'tm1' can be reduced.
+InterstellarOutpost\MultiInt.cpp(2): information: Include file: <initguid.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\MultiInt.cpp(4): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\MultiInt.cpp(5): information: Include file: "Button.h" not found.
+InterstellarOutpost\MultiInt.cpp(12): information: Include file: "EditBox.h" not found.
+InterstellarOutpost\MultiInt.cpp(16): information: Include file: "GTime.h" not found.
+InterstellarOutpost\multirecv.h(3): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\MultiInt.cpp(30): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\MultiInt.cpp(31): information: Include file: "netprov.h" not found.
+InterstellarOutpost\MultiInt.cpp(33): information: Include file: "Screen.h" not found.
+InterstellarOutpost\MultiInt.cpp(34): information: Include file: "pieclip.h" not found.
+InterstellarOutpost\MultiInt.cpp(35): information: Include file: "piedef.h" not found.
+InterstellarOutpost\MultiInt.cpp(36): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\MultiInt.cpp(37): information: Include file: "pieState.h" not found.
+InterstellarOutpost\MultiInt.cpp(39): information: Include file: "Script.h" not found.
+InterstellarOutpost\MultiInt.cpp(41): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\MultiInt.cpp(42): information: Include file: "vid.h" not found.
+InterstellarOutpost\MultiInt.cpp(43): information: Include file: "Widget.h" not found.
+InterstellarOutpost\MultiInt.cpp(3178): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Multijoin.cpp(10): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multijoin.cpp(12): information: Include file: "Script.h" not found.
+InterstellarOutpost\Multijoin.cpp(15): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Multijoin.cpp(16): information: Include file: "audio.h" not found.
+InterstellarOutpost\Multijoin.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Multijoin.cpp(192): warning: Either the condition 'i!=8' is redundant or the array 'player2dpid[8]' is accessed at index 8, which is out of bounds.
+InterstellarOutpost\Multijoin.cpp(192): style: Array index 'i' is used before limits check.
+InterstellarOutpost\Multijoin.cpp(257): style: Redundant condition: NetPlay.bLobbyLaunched. '!A || (A && B)' is equivalent to '!A || B'
+InterstellarOutpost\Multijoin.cpp(115): style: The scope of the variable 'bTemp' can be reduced.
+InterstellarOutpost\Multijoin.cpp(190): style: The scope of the variable 'buf' can be reduced.
+InterstellarOutpost\Multilimit.cpp(2): information: Include file: "Script.h" not found.
+InterstellarOutpost\Multilimit.cpp(3): information: Include file: "Slider.h" not found.
+InterstellarOutpost\Multilimit.cpp(4): information: Include file: "bitimage.h" not found.
+InterstellarOutpost\Multilimit.cpp(9): information: Include file: "gtime.h" not found.
+InterstellarOutpost\Multilimit.cpp(18): information: Include file: "netplay.h" not found.
+InterstellarOutpost\Multilimit.cpp(19): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\Multilimit.cpp(20): information: Include file: "piematrix.h" not found.
+InterstellarOutpost\Multilimit.cpp(21): information: Include file: "piestate.h" not found.
+InterstellarOutpost\Multilimit.cpp(24): information: Include file: "textdraw.h" not found.
+InterstellarOutpost\Multilimit.cpp(25): information: Include file: "widget.h" not found.
+InterstellarOutpost\Multilimit.cpp(322): style: Condition 'ingame.numStructureLimits' is always true
+InterstellarOutpost\Multilimit.cpp(186): style: C-style pointer casting
+InterstellarOutpost\Multilimit.cpp(219): style: C-style pointer casting
+InterstellarOutpost\Multilimit.cpp(374): style: C-style pointer casting
+InterstellarOutpost\Multilimit.cpp(343): warning: Unused variable value 'pColours'
+InterstellarOutpost\MultiMenu.cpp(3): information: Include file: "Button.h" not found.
+InterstellarOutpost\MultiMenu.cpp(7): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\MultiMenu.cpp(8): information: Include file: "gtime.h" not found.
+InterstellarOutpost\MultiMenu.cpp(20): information: Include file: "netplay.h" not found.
+InterstellarOutpost\MultiMenu.cpp(22): information: Include file: "piedef.h" not found.
+InterstellarOutpost\MultiMenu.cpp(25): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\MultiMenu.cpp(26): information: Include file: "vid.h" not found.
+InterstellarOutpost\MultiMenu.cpp(27): information: Include file: "widget.h" not found.
+InterstellarOutpost\MultiMenu.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\MultiMenu.cpp(573): warning: sprintf format string requires 1 parameter but 2 are given.
+InterstellarOutpost\MultiMenu.cpp(617): portability: %d in format string (no. 1) requires 'int' but the argument type is 'DWORD {aka unsigned long}'.
+InterstellarOutpost\MultiMenu.cpp(631): portability: %d in format string (no. 1) requires 'int' but the argument type is 'DWORD {aka unsigned long}'.
+InterstellarOutpost\MultiMenu.cpp(220): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(350): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(392): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(469): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(476): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(711): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(735): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(758): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(781): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(796): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(922): style: C-style pointer casting
+InterstellarOutpost\MultiMenu.cpp(191): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiMenu.cpp(238): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiMenu.cpp(189): warning: Unused variable value 'pColours'
+InterstellarOutpost\MultiMenu.cpp(217): warning: Unused variable value 'pColours'
+InterstellarOutpost\MultiMenu.cpp(559): warning: Unused variable value 'pColours'
+InterstellarOutpost\MultiMenu.cpp(551): style: Parameter 'psWidget' can be declared as pointer to const. However it seems that 'displayMultiPlayer' is a callback function, if 'psWidget' is declared with const you might also need to cast function pointer(s).
+InterstellarOutpost\MultiOpt.cpp(25): information: Include file: <INITGUID.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\MultiOpt.cpp(2): information: Include file: "audio.h" not found.
+InterstellarOutpost\MultiOpt.cpp(8): information: Include file: "gtime.h" not found.
+InterstellarOutpost\MultiOpt.cpp(18): information: Include file: "NetPlay.h" not found.
+InterstellarOutpost\MultiOpt.cpp(20): information: Include file: "widget.h" not found.
+InterstellarOutpost\MultiOpt.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\MultiOpt.cpp(843): error: Array 'player2dpid[8]' accessed at index 8, which is out of bounds.
+InterstellarOutpost\MultiOpt.cpp(584): style: Comparing expression of type 'bool' against value 10. Condition is always false.
+InterstellarOutpost\MultiOpt.cpp(584): style: Condition '!(psD->droidType==DROID_CONSTRUCT OR psD->droidType==DROID_CYBORG_CONSTRUCT)' is always true
+InterstellarOutpost\MultiOpt.cpp(584): style: Condition 'psD->droidType==DROID_CONSTRUCT OR psD->droidType==DROID_CYBORG_CONSTRUCT' is always false
+InterstellarOutpost\MultiOpt.cpp(147): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(436): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(614): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(616): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(617): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(636): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(638): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(639): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(649): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(651): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(652): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(653): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiOpt.cpp(584): style: Same expression on both sides of '=='.
+InterstellarOutpost\MultiOpt.cpp(481): style: The scope of the variable 'sTemp' can be reduced.
+InterstellarOutpost\MultiOpt.cpp(114): style: Parameter 'nm' can be declared as pointer to const
+InterstellarOutpost\MultiOpt.cpp(430): style: Parameter 'psNew' can be declared as pointer to const
+InterstellarOutpost\Multiplay.cpp(3): information: Include file: "audio.h" not found.
+InterstellarOutpost\Multiplay.cpp(11): information: Include file: "gtime.h" not found.
+InterstellarOutpost\Multiplay.cpp(18): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multiplay.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Multiplay.cpp(1186): style: Condition 'psKiller' is always true
+InterstellarOutpost\Multiplay.cpp(867): style: C-style pointer casting
+InterstellarOutpost\Multiplay.cpp(132): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(342): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(347): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(352): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(863): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(888): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(889): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(971): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(1185): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multiplay.cpp(745): style: The scope of the variable 'pPlayerRes' can be reduced.
+InterstellarOutpost\Multiplay.cpp(781): style: The scope of the variable 'pResearch' can be reduced.
+InterstellarOutpost\Multiplay.cpp(845): style: The scope of the variable 'psResFacilty' can be reduced.
+InterstellarOutpost\Multiplay.cpp(1152): style: The scope of the variable 'psSrc' can be reduced.
+InterstellarOutpost\Multiplay.cpp(1155): style: The scope of the variable 'psKiller' can be reduced.
+InterstellarOutpost\Multiplay.cpp(1126): warning: Unused variable value 'psKilled'
+InterstellarOutpost\Multiplay.cpp(1207): warning: Unused variable value 'pMsg'
+InterstellarOutpost\Multiplay.cpp(323): style: Parameter 'sName' can be declared as pointer to const
+InterstellarOutpost\Multiplay.cpp(985): style: Parameter 'pTempl' can be declared as pointer to const
+InterstellarOutpost\Multiplay.cpp(757): style: Variable 'pPlayerRes' is assigned a value that is never used.
+InterstellarOutpost\Multiplay.cpp(758): style: Variable 'pPlayerRes' is assigned a value that is never used.
+InterstellarOutpost\Multiplay.cpp(1205): style: Unused variable: mapStr
+InterstellarOutpost\Multiplay.cpp(1205): style: Unused variable: mapName
+InterstellarOutpost\Multistat.cpp(4): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multistat.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Multistat.cpp(74): warning: Possible null pointer dereference: pF2
+InterstellarOutpost\Multistat.cpp(403): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multistat.cpp(444): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multistat.cpp(118): warning: Unused variable value 'bAddTempl'
+InterstellarOutpost\Multistat.cpp(331): warning: Unused variable value 'fcount'
+InterstellarOutpost\Multistat.cpp(516): warning: Unused variable value 'psKilled'
+InterstellarOutpost\Multistat.cpp(176): style: Parameter 'name' can be declared as pointer to const
+InterstellarOutpost\Multistat.cpp(251): style: Parameter 'name' can be declared as pointer to const
+InterstellarOutpost\Multistat.cpp(255): style: Variable 'psTempl' can be declared as pointer to const
+InterstellarOutpost\Multistat.cpp(430): style: Parameter 'sPlayerName' can be declared as pointer to const
+InterstellarOutpost\Multistat.cpp(430): style: Parameter 'playerStats' can be declared as pointer to const
+InterstellarOutpost\Multistat.cpp(392): style: Unused variable: pFileData
+InterstellarOutpost\Multistruct.cpp(13): information: Include file: "Netplay.h" not found.
+InterstellarOutpost\Multistruct.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Multistruct.cpp(116): style: C-style pointer casting
+InterstellarOutpost\Multistruct.cpp(123): style: C-style pointer casting
+InterstellarOutpost\Multistruct.cpp(78): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Multistruct.cpp(139): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(5): information: Include file: "gtime.h" not found.
+InterstellarOutpost\MultiSync.cpp(11): information: Include file: "netplay.h" not found.
+InterstellarOutpost\MultiSync.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\MultiSync.cpp(364): style: The statement 'if (psDroid->secondaryOrder!=state) psDroid->secondaryOrder=state' is logically equivalent to 'psDroid->secondaryOrder=state'.
+InterstellarOutpost\MultiSync.cpp(560): style: Comparing expression of type 'bool' against value 17. Condition is always false.
+InterstellarOutpost\MultiSync.cpp(560): style: Condition 'pS->pStructureType->type==REF_FACTORY OR pS->pStructureType->type==REF_VTOL_FACTORY' is always false
+InterstellarOutpost\MultiSync.cpp(628): warning: Either the condition 'pS' is redundant or there is possible null pointer dereference: pS.
+InterstellarOutpost\MultiSync.cpp(707): warning: Either the condition 'pS' is redundant or there is possible null pointer dereference: pS.
+InterstellarOutpost\MultiSync.cpp(736): warning: Either the condition 'pS' is redundant or there is possible null pointer dereference: pS.
+InterstellarOutpost\MultiSync.cpp(435): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(451): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(555): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(562): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(567): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(689): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(694): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(697): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\MultiSync.cpp(160): style: The scope of the variable 'pD' can be reduced.
+InterstellarOutpost\MultiSync.cpp(246): style: The scope of the variable 'ord' can be reduced.
+InterstellarOutpost\MultiSync.cpp(386): warning: Unused variable value 'order'
+InterstellarOutpost\MultiSync.cpp(387): warning: Unused variable value 'x'
+InterstellarOutpost\MultiSync.cpp(388): warning: Unused variable value 'y'
+InterstellarOutpost\MultiSync.cpp(389): warning: Unused variable value 'fy'
+InterstellarOutpost\MultiSync.cpp(390): warning: Unused variable value 'fx'
+InterstellarOutpost\MultiSync.cpp(391): warning: Unused variable value 'dir'
+InterstellarOutpost\MultiSync.cpp(383): style: Variable 'psClickedOn' can be declared as pointer to const
+InterstellarOutpost\MultiSync.cpp(412): style: Variable 'psPropStats' can be declared as pointer to const
+InterstellarOutpost\ObjMem.cpp(3): information: Include file: "GTime.h" not found.
+InterstellarOutpost\ObjMem.cpp(7): information: Include file: "Script.h" not found.
+InterstellarOutpost\ObjMem.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\ObjMem.cpp(556): style: Operator '|' with one operand equal to zero is redundant.
+InterstellarOutpost\ObjMem.cpp(160): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(164): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(168): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(189): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(193): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(197): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(404): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(501): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(502): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(514): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(515): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(573): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(714): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(717): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(721): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(726): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(729): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(733): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(739): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(752): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(754): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(757): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(797): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(822): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(825): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(829): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(834): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(837): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(841): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(847): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(860): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(862): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(883): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(889): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(893): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ObjMem.cpp(540): style: Parameter 'psStructToRemove' can be declared as pointer to const
+InterstellarOutpost\ObjMem.cpp(769): style: Parameter 'psFlag' can be declared as pointer to const
+InterstellarOutpost\ObjMem.cpp(797): style: Variable 'psRepair' can be declared as pointer to const
+InterstellarOutpost\oPrint.cpp(159): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(217): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(228): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(237): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(249): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(262): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(273): style: C-style pointer casting
+InterstellarOutpost\oPrint.cpp(193): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\oPrint.cpp(39): style: Redundant assignment of 'psStats' to itself.
+InterstellarOutpost\oPrint.cpp(12): style: Parameter 'psObj' can be declared as pointer to const
+InterstellarOutpost\oPrint.cpp(14): style: Variable 'pType' can be declared as pointer to const
+InterstellarOutpost\oPrint.cpp(50): style: Variable 'pWC' can be declared as pointer to const
+InterstellarOutpost\oPrint.cpp(50): style: Variable 'pWSC' can be declared as pointer to const
+InterstellarOutpost\oPrint.cpp(50): style: Variable 'pMM' can be declared as pointer to const
+InterstellarOutpost\OptimisePath.cpp(4): information: Include file: "PieTypes.h" not found.
+InterstellarOutpost\OptimisePath.cpp(26): warning: Unused variable value 'psDroid'
+InterstellarOutpost\Order.cpp(15): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Order.cpp(23): information: Include file: "Script.h" not found.
+InterstellarOutpost\Order.cpp(2797): error: syntax error
+InterstellarOutpost\Player.cpp(104): warning: Unused variable value 'psDroid'
+InterstellarOutpost\Player.cpp(111): warning: Unused variable value 'x'
+InterstellarOutpost\Player.cpp(112): warning: Unused variable value 'y'
+InterstellarOutpost\Player.cpp(113): warning: Unused variable value 'player'
+InterstellarOutpost\Power.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\Power.cpp(7): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Power.cpp(517): error: There is an unknown macro here somewhere. Configuration is required. If DroidIsBuilding is a macro then please configure it.
+InterstellarOutpost\PowerCrypt.cpp(4): information: Include file: "GTime.h" not found.
+InterstellarOutpost\PowerCrypt.cpp(6): information: Include file: "NetPlay.h" not found.
+InterstellarOutpost\PowerCrypt.cpp(42): style: C-style pointer casting
+InterstellarOutpost\PowerCrypt.cpp(32): style: Variable 'pPower' can be declared as pointer to const
+InterstellarOutpost\Projectile.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\Projectile.cpp(14): information: Include file: "gtime.h" not found.
+InterstellarOutpost\Projectile.cpp(15): information: Include file: "hashtabl.h" not found.
+InterstellarOutpost\Projectile.cpp(21): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Projectile.cpp(101): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Radar.cpp(7): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Radar.cpp(15): information: Include file: "pieFunc.h" not found.
+InterstellarOutpost\Radar.cpp(16): information: Include file: "piePalette.h" not found.
+InterstellarOutpost\Radar.cpp(17): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Radar.cpp(18): information: Include file: "piedef.h" not found.
+InterstellarOutpost\Radar.cpp(19): information: Include file: "piematrix.h" not found.
+InterstellarOutpost\Radar.cpp(20): information: Include file: "rendmode.h" not found.
+InterstellarOutpost\Radar.cpp(688): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\RayCast.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\RayCast.cpp(419): style: Variable 'HasTallStructure' is assigned a value that is never used.
+InterstellarOutpost\Research.cpp(3): information: Include file: "audio.h" not found.
+InterstellarOutpost\Research.cpp(7): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Research.cpp(15): information: Include file: "Script.h" not found.
+InterstellarOutpost\Research.cpp(1330): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\Scores.cpp(3): information: Include file: "Audio.h" not found.
+InterstellarOutpost\Scores.cpp(9): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Scores.cpp(14): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Scores.cpp(15): information: Include file: "RendMode.h" not found.
+InterstellarOutpost\Scores.cpp(17): information: Include file: "TextDraw.h" not found.
+InterstellarOutpost\Scores.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\Scores.cpp(282): warning: Comparison of a boolean expression with an integer other than 0 or 1.
+InterstellarOutpost\Scores.cpp(282): style: Comparing expression of type 'bool' against value 16. Condition is always true.
+InterstellarOutpost\Scores.cpp(282): style: Condition 'index>=STAT_GREEN AND index<=STAT_ACE' is always true
+InterstellarOutpost\Scores.cpp(454): error: Resource leak: pFile
+InterstellarOutpost\Scores.cpp(304): style: C-style pointer casting
+InterstellarOutpost\Scores.cpp(309): style: C-style pointer casting
+InterstellarOutpost\Scores.cpp(426): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Scores.cpp(437): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Scores.cpp(480): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Scores.cpp(500): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Scores.cpp(321): style: Local variable 'numUnits' shadows outer variable
+InterstellarOutpost\Scores.cpp(477): style: Variable 'pScoreData' can be declared as pointer to const
+InterstellarOutpost\ScriptAI.cpp(8): information: Include file: "NetPlay.h" not found.
+InterstellarOutpost\ScriptAI.cpp(12): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptAI.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\ScriptAI.cpp(411): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(976): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(977): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(1140): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(1158): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(1240): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(1312): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(1313): style: C-style pointer casting
+InterstellarOutpost\ScriptAI.cpp(829): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(836): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(877): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(893): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(911): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(927): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(983): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(1141): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(1243): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(1271): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(1282): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(1283): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptAI.cpp(819): style: Variable 'bVisCheck' is reassigned a value before the old one has been used.
+InterstellarOutpost\ScriptAI.cpp(709): style: Variable 'psBStats' can be declared as pointer to const
+InterstellarOutpost\ScriptAI.cpp(730): style: Variable 'psPStats' can be declared as pointer to const
+InterstellarOutpost\ScriptAI.cpp(1312): style: Variable 'psStats' can be declared as pointer to const
+InterstellarOutpost\ScriptAI.cpp(1312): style: Variable 'psStats' is assigned a value that is never used.
+InterstellarOutpost\ScriptCB.cpp(8): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptCB.cpp(409): style: Variable 'psTransporter' can be declared as pointer to const
+InterstellarOutpost\ScriptExtern.cpp(4): information: Include file: "GTime.h" not found.
+InterstellarOutpost\ScriptExtern.cpp(8): information: Include file: "rendfunc.h" not found.
+InterstellarOutpost\ScriptExtern.cpp(9): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(7): information: Include file: "GTime.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(18): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(23): information: Include file: "Widget.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(25): information: Include file: "audio.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(39): information: Include file: "pieState.h" not found.
+InterstellarOutpost\ScriptFuncs.cpp(4165): error: There is an unknown macro here somewhere. Configuration is required. If StructIsFactory is a macro then please configure it.
+InterstellarOutpost\ScriptObj.h(3): information: Include file: "Interp.h" not found.
+InterstellarOutpost\ScriptObj.cpp(4): information: Include file: "Audio.h" not found.
+InterstellarOutpost\ScriptObj.cpp(7): information: Include file: "GTime.h" not found.
+InterstellarOutpost\ScriptObj.cpp(11): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptObj.cpp(396): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(421): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(458): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(468): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(476): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(477): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(487): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(503): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(509): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(524): style: C-style pointer casting
+InterstellarOutpost\ScriptObj.cpp(80): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(81): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(90): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(99): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(108): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(123): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(128): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(136): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(150): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(159): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(169): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(172): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(181): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(400): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(418): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(421): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(446): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(456): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(458): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(466): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(468): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(476): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(491): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(512): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(514): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(516): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(518): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(520): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(527): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(535): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(542): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(566): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(575): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(580): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(581): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(588): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(591): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(596): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(599): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(604): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(607): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(612): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(615): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(620): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(623): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(629): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(632): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(638): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(641): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(647): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(650): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(656): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(659): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(665): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(668): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(674): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(676): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(679): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(681): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(685): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(688): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(695): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(696): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(697): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(705): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(707): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(713): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(718): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(732): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(733): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(735): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(737): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(739): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(748): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(749): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(751): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(753): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(755): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(757): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(764): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(765): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(767): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(775): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(782): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(786): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(793): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\ScriptObj.cpp(557): style: The scope of the variable 'psGroup' can be reduced.
+InterstellarOutpost\ScriptObj.cpp(26): style: Variable 'psDroid' can be declared as pointer to const
+InterstellarOutpost\ScriptObj.cpp(387): style: Variable 'psIntMessage' can be declared as pointer to const
+InterstellarOutpost\ScriptObj.cpp(388): style: Variable 'pName' can be declared as pointer to const
+InterstellarOutpost\ScriptObj.cpp(389): style: Variable 'psResearch' can be declared as pointer to const
+InterstellarOutpost\ScriptObj.cpp(391): style: Unused variable: psObj
+InterstellarOutpost\ScriptTabs.cpp(5): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptVals.cpp(6): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptVals.cpp(66): style: Parameter 'pID' can be declared as pointer to const
+InterstellarOutpost\ScriptVals.cpp(104): style: Parameter 'psVal' can be declared as pointer to const
+InterstellarOutpost\ScriptVals.cpp(121): style: Variable 'psObj' can be declared as pointer to const
+InterstellarOutpost\ScriptVals_l.cpp(90): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\ScriptVals_l.cpp(141): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\ScriptVals_l.cpp(237): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptVals_l.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\ScriptVals_l.cpp(547): style: Condition 'scrv_wrap()' is always true
+InterstellarOutpost\ScriptVals_l.cpp(617): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(623): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(629): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(635): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(650): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(656): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(662): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(668): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(695): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(701): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(724): style: Consecutive return, break, continue, goto or throw statements are unnecessary.
+InterstellarOutpost\ScriptVals_l.cpp(767): style: Label 'scrv__reject' is not used. There is #if in function body so the label might be used in code that is removed by the preprocessor.
+InterstellarOutpost\ScriptVals_l.cpp(774): style: Label 'scrv__more' is not used. There is #if in function body so the label might be used in code that is removed by the preprocessor.
+InterstellarOutpost\ScriptVals_l.cpp(592): style: Variable 'bv' can be declared as pointer to const
+InterstellarOutpost\ScriptVals_l.cpp(593): style: Variable 'bits' can be declared as const array
+InterstellarOutpost\ScriptVals_y.cpp(74): information: Include file: "audio.h" not found.
+InterstellarOutpost\ScriptVals_y.cpp(76): information: Include file: "GTime.h" not found.
+InterstellarOutpost\ScriptVals_y.cpp(81): information: Include file: "Script.h" not found.
+InterstellarOutpost\ScriptVals_y.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\ScriptVals_y.cpp(1516): style: Label 'yyerrlabel' is not used. There is #if in function body so the label might be used in code that is removed by the preprocessor.
+InterstellarOutpost\ScriptVals_y.cpp(472): style: Parameter 'pIdent' can be declared as pointer to const
+InterstellarOutpost\ScriptVals_y.cpp(485): style: Parameter 'pIdent' can be declared as pointer to const
+InterstellarOutpost\ScriptVals_y.cpp(501): style: Parameter 'pIdent' can be declared as pointer to const
+InterstellarOutpost\Selection.cpp(279): error: syntax error
+InterstellarOutpost\Stats.cpp(2862): error: Syntax Error: AST broken, 'psStats' doesn't have a parent.
+InterstellarOutpost\Structure.cpp(23): information: Include file: "PieMatrix.h" not found.
+InterstellarOutpost\Structure.cpp(27): information: Include file: "Script.h" not found.
+InterstellarOutpost\Structure.cpp(35): information: Include file: "audio.h" not found.
+InterstellarOutpost\Structure.cpp(42): information: Include file: "fractions.h" not found.
+InterstellarOutpost\Structure.cpp(43): information: Include file: "gTime.h" not found.
+InterstellarOutpost\Structure.cpp(52): information: Include file: "netplay.h" not found.
+InterstellarOutpost\Structure.cpp(3706): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\Target.cpp(3): information: Include file: <animobj.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Target.cpp(4): information: Include file: <gtime.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\Target.cpp(6): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Target.cpp(8): information: Include file: "vid.h" not found.
+InterstellarOutpost\Target.cpp(105): warning: Unused variable value 'psObj'
+InterstellarOutpost\Target.cpp(303): warning: Unused variable value 'psObj'
+InterstellarOutpost\Texture.cpp(2): information: Include file: "pieTypes.h" not found.
+InterstellarOutpost\Texture.cpp(3): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Texture.cpp(4): information: Include file: "dx6TexMan.h" not found.
+InterstellarOutpost\Texture.cpp(5): information: Include file: "pieTexture.h" not found.
+InterstellarOutpost\Texture.cpp(6): information: Include file: "piePalette.h" not found.
+InterstellarOutpost\Texture.cpp(10): information: Include file: "tex.h" not found.
+InterstellarOutpost\Texture.cpp(465): style: Operator '|' with one operand equal to zero is redundant.
+InterstellarOutpost\Texture.cpp(350): style: Condition 's' is always true
+InterstellarOutpost\Texture.cpp(73): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(88): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(183): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(184): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(219): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(255): style: C-style pointer casting
+InterstellarOutpost\Texture.cpp(67): style: The scope of the variable 'saved' can be reduced.
+InterstellarOutpost\Texture.cpp(112): style: The scope of the variable 'saved' can be reduced.
+InterstellarOutpost\Texture.cpp(419): style: Parameter 'src' can be declared as pointer to const
+InterstellarOutpost\Texture.cpp(445): style: Parameter 'origBuffer' can be declared as pointer to const
+InterstellarOutpost\Transporter.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\Transporter.cpp(6): information: Include file: "BitImage.h" not found.
+InterstellarOutpost\Transporter.cpp(12): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Transporter.cpp(17): information: Include file: "Label.h" not found.
+InterstellarOutpost\Transporter.cpp(24): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\Transporter.cpp(25): information: Include file: "Script.h" not found.
+InterstellarOutpost\Transporter.cpp(29): information: Include file: "Widget.h" not found.
+InterstellarOutpost\Transporter.cpp(1817): error: There is an unknown macro here somewhere. Configuration is required. If OR is a macro then please configure it.
+InterstellarOutpost\Visibility.cpp(5): information: Include file: "GTime.h" not found.
+InterstellarOutpost\Visibility.cpp(12): information: Include file: "audio.h" not found.
+InterstellarOutpost\Visibility.cpp(835): error: There is an unknown macro here somewhere. Configuration is required. If AND is a macro then please configure it.
+InterstellarOutpost\WarCAM.cpp(7): information: Include file: "pieMatrix.h" not found.
+InterstellarOutpost\WarCAM.cpp(9): information: Include file: "GTime.h" not found.
+InterstellarOutpost\WarCAM.cpp(15): information: Include file: "piedef.h" not found.
+InterstellarOutpost\WarCAM.cpp(728): error: There is an unknown macro here somewhere. Configuration is required. If nearEnough is a macro then please configure it.
+InterstellarOutpost\WarzoneConfig.cpp(4): information: Include file: "pieState.h" not found.
+InterstellarOutpost\WarzoneConfig.cpp(67): style: The statement 'if (warGlobs.bFog!=val) warGlobs.bFog=val' is logically equivalent to 'warGlobs.bFog=val'.
+InterstellarOutpost\WarzoneConfig.cpp(83): style: The statement 'if (warGlobs.bTranslucent!=val) warGlobs.bTranslucent=val' is logically equivalent to 'warGlobs.bTranslucent=val'.
+InterstellarOutpost\WarzoneConfig.cpp(92): style: The statement 'if (warGlobs.bAdditive!=val) warGlobs.bAdditive=val' is logically equivalent to 'warGlobs.bAdditive=val'.
+InterstellarOutpost\WinMain.cpp(3): information: Include file: <direct.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\WinMain.cpp(4): information: Include file: "audio.h" not found.
+InterstellarOutpost\WinMain.cpp(7): information: Include file: "d3drender.h" not found.
+InterstellarOutpost\WinMain.cpp(9): information: Include file: "dx6texman.h" not found.
+InterstellarOutpost\WinMain.cpp(12): information: Include file: "GTime.h" not found.
+InterstellarOutpost\WinMain.cpp(18): information: Include file: "mixer.h" not found.
+InterstellarOutpost\WinMain.cpp(20): information: Include file: "netplay.h" not found.
+InterstellarOutpost\WinMain.cpp(22): information: Include file: "pieMode.h" not found.
+InterstellarOutpost\WinMain.cpp(23): information: Include file: "pieState.h" not found.
+InterstellarOutpost\WinMain.cpp(24): information: Include file: "RendMode.h" not found.
+InterstellarOutpost\WinMain.cpp(25): information: Include file: "Screen.h" not found.
+InterstellarOutpost\WinMain.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+InterstellarOutpost\WinMain.cpp(126): style: C-style pointer casting
+InterstellarOutpost\WinMain.cpp(126): warning: Potentially invalid type conversion in old-style C cast, clarify/fix with C++ cast
+InterstellarOutpost\Wrappers.cpp(6): information: Include file: "Screen.h" not found.
+InterstellarOutpost\Wrappers.cpp(7): information: Include file: "audio.h" not found.
+InterstellarOutpost\Wrappers.cpp(10): information: Include file: "ivisdef.h" not found.
+InterstellarOutpost\Wrappers.cpp(16): information: Include file: "netPlay.h" not found.
+InterstellarOutpost\Wrappers.cpp(17): information: Include file: "pieFunc.h" not found.
+InterstellarOutpost\Wrappers.cpp(18): information: Include file: "pieState.h" not found.
+InterstellarOutpost\Wrappers.cpp(19): information: Include file: "piemode.h" not found.
+InterstellarOutpost\Wrappers.cpp(21): information: Include file: "vid.h" not found.
+InterstellarOutpost\Wrappers.cpp(0): information: Limiting analysis of branches. Use --check-level=exhaustive to analyze all branches.
+Neuron\Neuron.h(103): information: Include file: <ddraw.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Dderror.h(3): information: Include file: <d3d.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\DXInput.h(3): information: Include file: <dinput.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\piedef.h(3): information: Include file: "d3d.h" not found.
+Neuron\audio.h(3): information: Include file: <dsound.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\tracklib.h(3): information: Include file: <dsound.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Screen.h(10): information: Include file: <ddraw.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\D3dmode.cpp(3): information: Include file: "d3d.h" not found.
+Neuron\d3drender.h(3): information: Include file: "d3d.h" not found.
+Neuron\Fbf.cpp(2): information: Include file: <dos.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\GTime.cpp(2): information: Include file: <time.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\HashTabl.cpp(2): information: Include file: <limits.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Imd.cpp(2): information: Include file: <stdarg.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\NetAudio.cpp(2): information: Include file: "dsound.h" not found.
+Neuron\Netplay.h(4): information: Include file: <dplay.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Netplay.h(5): information: Include file: <dplobby.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Netplay.h(6): information: Include file: <dsound.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\NetLobby.cpp(2): information: Include file: <windowsx.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\NetPlay.cpp(5): information: Include file: "time.h" not found.
+Neuron\Parser_l.cpp(85): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Parser_l.cpp(136): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\PersistentState.h(3): information: Include file: <DirectXMath.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\piefunc.h(3): information: Include file: "d3d.h" not found.
+Neuron\Piedraw.cpp(2): information: Include file: "d3d.h" not found.
+Neuron\Piefunc.cpp(2): information: Include file: "d3d.h" not found.
+Neuron\QStrack.cpp(2): information: Include file: <mmreg.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Resource_l.cpp(82): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Resource_l.cpp(133): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Screen.cpp(1999): error: Analysis failed. If the code is valid then please report this failure.
+Neuron\Script_l.cpp(108): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Script_l.cpp(159): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Script_y.cpp(69): information: Include file: <limits.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\Script_y.cpp(70): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\StrRes_l.cpp(101): information: Include file: <stdlib.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\StrRes_l.cpp(152): information: Include file: <string.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\TextDraw.cpp(3): information: Include file: <algorithm> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\TextDraw.cpp(4): information: Include file: <ddraw.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\W95trace.cpp(2): information: Include file: <process.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+Neuron\W95trace.cpp(3): information: Include file: <stdarg.h> not found. Please note: Cppcheck does not need standard library headers to get proper results.
+InterstellarOutpost\AStar.cpp(91): style: The function 'GetApsNodesSize' is never used.
+InterstellarOutpost\AStar.cpp(225): style: The function 'fpathHashRemove' is never used.
+InterstellarOutpost\AStar.cpp(253): style: The function 'fpathHashCondRemove' is never used.
+InterstellarOutpost\AStar.cpp(633): style: The function 'fpathOpenRemove' is never used.
+InterstellarOutpost\Action.cpp(2322): style: The function 'actionDroidObjLoc' is never used.
+InterstellarOutpost\Arrow.cpp(15): style: The function 'arrowAdd' is never used.
+InterstellarOutpost\Arrow.cpp(35): style: The function 'arrowDrawAll' is never used.
+InterstellarOutpost\Aud.cpp(18): style: The function 'audio_ObjectDead' is never used.
+InterstellarOutpost\Aud.cpp(37): style: The function 'audio_Get2DPlayerPos' is never used.
+InterstellarOutpost\Aud.cpp(44): style: The function 'audio_Get3DPlayerPos' is never used.
+InterstellarOutpost\Aud.cpp(61): style: The function 'audio_Get2DPlayerRotAboutVerticalAxis' is never used.
+InterstellarOutpost\Aud.cpp(67): style: The function 'audio_Get3DPlayerRotAboutVerticalAxis' is never used.
+InterstellarOutpost\Aud.cpp(69): style: The function 'audio_Display3D' is never used.
+InterstellarOutpost\Aud.cpp(77): style: The function 'audio_GetStaticPos' is never used.
+InterstellarOutpost\Aud.cpp(85): style: The function 'audio_GetObjectPos' is never used.
+InterstellarOutpost\Aud.cpp(98): style: The function 'audio_GetScreenWidth' is never used.
+InterstellarOutpost\Aud.cpp(106): style: The function 'audio_GetClusterCentre' is never used.
+InterstellarOutpost\Aud.cpp(157): style: The function 'audio_GetNewClusterObject' is never used.
+InterstellarOutpost\Aud.cpp(188): style: The function 'audio_ClusterEmpty' is never used.
+InterstellarOutpost\Aud.cpp(196): style: The function 'audio_GetClusterIDFromObj' is never used.
+InterstellarOutpost\Aud.cpp(198): style: The function 'audio_GetIDFromStr' is never used.
+InterstellarOutpost\Aud.cpp(200): style: The function 'sound_GetGameTime' is never used.
+InterstellarOutpost\Cluster.cpp(70): style: The function 'clustValidateUsage' is never used.
+InterstellarOutpost\CmdDroid.cpp(183): style: The function 'cmdDroidSetAvailable' is never used.
+InterstellarOutpost\Config.cpp(526): style: The function 'getWarzoneKeyBinary' is never used.
+InterstellarOutpost\Config.cpp(561): style: The function 'setWarzoneKeyBinary' is never used.
+InterstellarOutpost\Difficulty.cpp(8): style: The function 'getModifiers' is never used.
+InterstellarOutpost\Drive.cpp(102): style: The function 'controlModeGet' is never used.
+InterstellarOutpost\Drive.cpp(104): style: The function 'controlModeSet' is never used.
+InterstellarOutpost\Drive.cpp(108): style: The function 'getDrivingStatus' is never used.
+InterstellarOutpost\Drive.cpp(192): style: The function 'StopEngineNoise' is never used.
+InterstellarOutpost\Drive.cpp(217): style: The function 'StopDriverMode' is never used.
+InterstellarOutpost\Drive.cpp(244): style: The function 'driveDroidKilled' is never used.
+InterstellarOutpost\Drive.cpp(266): style: The function 'driveDroidIsBusy' is never used.
+InterstellarOutpost\Drive.cpp(448): style: The function 'driveUpdate' is never used.
+InterstellarOutpost\Drive.cpp(538): style: The function 'driveGetMoveSpeed' is never used.
+InterstellarOutpost\Drive.cpp(540): style: The function 'driveGetMoveDir' is never used.
+InterstellarOutpost\Drive.cpp(542): style: The function 'driveSetDroidMove' is never used.
+InterstellarOutpost\Drive.cpp(551): style: The function 'driveDisableControl' is never used.
+InterstellarOutpost\Drive.cpp(559): style: The function 'driveControlEnabled' is never used.
+InterstellarOutpost\Drive.cpp(563): style: The function 'driveEnableInterface' is never used.
+InterstellarOutpost\Drive.cpp(572): style: The function 'driveDisableInterface' is never used.
+InterstellarOutpost\Drive.cpp(581): style: The function 'driveDisableInterface2' is never used.
+InterstellarOutpost\Drive.cpp(588): style: The function 'driveInterfaceEnabled' is never used.
+InterstellarOutpost\Drive.cpp(592): style: The function 'driveProcessAquireButton' is never used.
+InterstellarOutpost\Drive.cpp(603): style: The function 'driveStartBuild' is never used.
+InterstellarOutpost\Drive.cpp(610): style: The function 'driveStartDemolish' is never used.
+InterstellarOutpost\Drive.cpp(619): style: The function 'driveStopBuild' is never used.
+InterstellarOutpost\Drive.cpp(623): style: The function 'driveAllowControl' is never used.
+InterstellarOutpost\Drive.cpp(635): style: The function 'driveEnableTactical' is never used.
+InterstellarOutpost\Drive.cpp(644): style: The function 'driveDisableTactical' is never used.
+InterstellarOutpost\Drive.cpp(659): style: The function 'driveTacticalActive' is never used.
+InterstellarOutpost\Drive.cpp(672): style: The function 'driveProcessRadarInput' is never used.
+InterstellarOutpost\Edit3D.cpp(72): style: The function 'inHighlight' is never used.
+InterstellarOutpost\Environ.cpp(55): style: The function 'waterOnMap' is never used.
+InterstellarOutpost\Environ.cpp(105): style: The function 'environUpdate' is never used.
+InterstellarOutpost\FPath.cpp(637): style: The function 'fpathCheckRouteMatch' is never used.
+InterstellarOutpost\FrontEnd.cpp(244): style: The function 'endSinglePlayerMenu' is never used.
+InterstellarOutpost\FrontEnd.cpp(992): style: The function 'addText' is never used.
+InterstellarOutpost\Gateway.cpp(273): style: The function 'gwCheckZoneSizes' is never used.
+InterstellarOutpost\Gateway.cpp(339): style: The function 'gwNumGateways' is never used.
+InterstellarOutpost\Gateway.cpp(377): style: The function 'gwLoadGateways' is never used.
+InterstellarOutpost\Gateway.cpp(912): style: The function 'gwZoneReachable' is never used.
+InterstellarOutpost\GatewaySup.cpp(153): style: The function 'gwProcessMap' is never used.
+InterstellarOutpost\Group.cpp(86): style: The function 'grpJoinEnd' is never used.
+InterstellarOutpost\Init.cpp(1206): style: The function 'SetAllTilesVisible' is never used.
+InterstellarOutpost\Init.cpp(1224): style: The function 'SetScrollLimitsTilesVisible' is never used.
+InterstellarOutpost\IntOrder.cpp(237): style: The function 'intUpdateOrder' is never used.
+InterstellarOutpost\IntOrder.cpp(619): style: The function 'intRunOrder' is never used.
+InterstellarOutpost\IntOrder.cpp(812): style: The function 'intRefreshOrder' is never used.
+InterstellarOutpost\IntOrder.cpp(855): style: The function 'intProcessOrder' is never used.
+InterstellarOutpost\IntOrder.cpp(1265): style: The function 'intAddFactoryOrder' is never used.
+InterstellarOutpost\Level_l.cpp(765): style: The function 'lev_SaveScan' is never used.
+InterstellarOutpost\Level_l.cpp(791): style: The function 'lev_RestoreScan' is never used.
+InterstellarOutpost\Level_l.cpp(818): style: The function 'input' is never used.
+InterstellarOutpost\Level_l.cpp(843): style: The function 'unput' is never used.
+InterstellarOutpost\Levels.cpp(64): style: The function 'levInitialize' is never used.
+InterstellarOutpost\Loadsave.cpp(72): style: The function 'saveInMissionRes' is never used.
+InterstellarOutpost\Loadsave.cpp(75): style: The function 'saveMidMission' is never used.
+InterstellarOutpost\Loadsave.cpp(289): style: The function 'loadSaveCDOK' is never used.
+InterstellarOutpost\Loadsave.cpp(296): style: The function 'loadSaveCDCancel' is never used.
+InterstellarOutpost\Map.cpp(194): style: The function 'GetCurrentMap' is never used.
+InterstellarOutpost\Map.cpp(285): style: The function 'mapLoadV1' is never used.
+InterstellarOutpost\Map.cpp(791): style: The function 'mapRootTblInit' is never used.
+InterstellarOutpost\Map.cpp(794): style: The function 'mapPixTblInit' is never used.
+InterstellarOutpost\Map.h(268): style: The function 'setTileHeight' is never used.
+InterstellarOutpost\Map.h(282): style: The function 'worldOnMap' is never used.
+InterstellarOutpost\MapDisplay.cpp(89): style: The function 'fillMapBufferWithBitmap' is never used.
+InterstellarOutpost\Mechanics.cpp(119): style: The function 'gameStatStart' is never used.
+InterstellarOutpost\Mechanics.cpp(297): style: The function 'gameStatEnd' is never used.
+InterstellarOutpost\Multigifts.cpp(646): style: The function 'addDMatchDroid' is never used.
+InterstellarOutpost\Multiplay.cpp(500): style: The function 'DirectPlaySystemMessageHandler' is never used.
+InterstellarOutpost\ObjMem.cpp(494): style: The function 'killStruct' is never used.
+InterstellarOutpost\ObjMem.cpp(569): style: The function 'killFeature' is never used.
+InterstellarOutpost\ObjMem.cpp(876): style: The function 'objListIntegCheck' is never used.
+InterstellarOutpost\OptimisePath.cpp(24): style: The function 'optimisePathForDroid' is never used.
+InterstellarOutpost\OptimisePath.cpp(163): style: The function 'getBisectingDirectionAway' is never used.
+InterstellarOutpost\OptimisePath.cpp(191): style: The function 'getStepIndexFromAngle' is never used.
+InterstellarOutpost\PowerCrypt.cpp(30): style: The function 'pwrcSetPlayerCryptPower' is never used.
+InterstellarOutpost\PowerCrypt.cpp(55): style: The function 'pwrcGetPlayerCryptPower' is never used.
+InterstellarOutpost\PowerCrypt.cpp(63): style: The function 'pwrcCheckPlayerCryptPower' is never used.
+InterstellarOutpost\PowerCrypt.cpp(98): style: The function 'pwrcUpdate' is never used.
+InterstellarOutpost\RayCast.cpp(372): style: The function 'getTileTallObj' is never used.
+InterstellarOutpost\Readfiles.cpp(3): style: The function 'ReadFiles' is never used.
+InterstellarOutpost\ScriptVals_l.cpp(796): style: The function 'scrv_SaveScan' is never used.
+InterstellarOutpost\ScriptVals_l.cpp(822): style: The function 'scrv_RestoreScan' is never used.
+InterstellarOutpost\Target.cpp(36): style: The function 'targetInitialize' is never used.
+InterstellarOutpost\Target.cpp(44): style: The function 'targetOpenList' is never used.
+InterstellarOutpost\Target.cpp(51): style: The function 'targetCloseList' is never used.
+InterstellarOutpost\Target.cpp(100): style: The function 'targetSetTargetable' is never used.
+InterstellarOutpost\Target.cpp(103): style: The function 'targetAdd' is never used.
+InterstellarOutpost\Target.cpp(301): style: The function 'targetKilledObject' is never used.
+InterstellarOutpost\Target.cpp(467): style: The function 'targetGetCurrent' is never used.
+InterstellarOutpost\Target.cpp(481): style: The function 'targetMarkCurrent' is never used.
+InterstellarOutpost\Visibility.h(55): style: The function 'visObjInRange' is never used.
+InterstellarOutpost\drive.h(39): style: The function 'driveHasDriven' is never used.
+InterstellarOutpost\drive.h(47): style: The function 'driveIsDriven' is never used.
+InterstellarOutpost\drive.h(52): style: The function 'driveIsFollower' is never used.
+InterstellarOutpost\drive.h(57): style: The function 'driveGetDriven' is never used.
+InterstellarOutpost\inGameOp.cpp(156): style: The function 'ResetMaxStringWidth' is never used.
+InterstellarOutpost\inGameOp.cpp(158): style: The function 'AddMaxStringWidth' is never used.
+InterstellarOutpost\inGameOp.cpp(165): style: The function 'GetMaxStringWidth' is never used.
+nofile(0): information: Active checkers: There was critical errors (use --checkers-report=<filename> to see details)

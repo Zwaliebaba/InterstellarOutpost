@@ -10,10 +10,6 @@ public	STRUCTURESTAT		factory, research, oilDerrick, powerGen;
 public	STRUCTURESTAT		command;
 public	INT			numPow, numExt, numFac, numRes;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief, MissionBrief2;
-public	INTMESSAGE		InFlight;
-public	INTMESSAGE		endMsg;	//, winMsg;
 /* Win or lose */
 public		LEVEL		NextLev;
 public		TEMPLATE	transporter;
@@ -56,20 +52,16 @@ event startEvnt(CALL_GAMEINIT)
 	enableStructure(oilDerrick,0);
 	enableStructure(research,0);
 	enableStructure(factory,0);
-	//enableStructure(powerModuleHack, 0);
+
 	setMissionTime(-1);			//reset Mission time limit
-//give player briefing
-	//setEventTrigger(nextLevEvnt, vidEndTrig);	//flag next stuff after briefing over
 
 	//has the player already built a power module? (skip 1st briefing, go straight to main briefing)
 	if (testStructureModule(player, NULLOBJECT, temp))
 	{
 		setEventTrigger(waitForPow, skipTrig);
-		//setEventTrigger(powModCheck, inactive);
 	}
 	else
 	{
-		addMessage(MissionBrief, MISS_MSG, 0, true);
 		powFlag = TRUE;
 	}
 	setEventTrigger(startEvnt, inactive);
@@ -78,12 +70,7 @@ event startEvnt(CALL_GAMEINIT)
 //needs to trigger when power gen updated or timed out (5 mins?)
 event waitForPow(powModTrig)	//(wait, 3000)
 {
-	if (powFlag)
-	{
-		removeMessage(MissionBrief, MISS_MSG, 0);
-	}
 	setEventTrigger(waitForPow, inactive);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
 	addDroid(transporter,1472,6720,player);		//place transporter!!!
 
 	setTransporterExit(player, exitX, exitY);
@@ -92,14 +79,6 @@ event waitForPow(powModTrig)	//(wait, 3000)
 	centreViewPos(1728, 6720);			//centre near transport
 }
 
-/*
-event powModCheck(powModTrig)
-{
-		setEventTrigger(waitForPow, skipTrig);
-		setEventTrigger(powModCheck, inactive);
-}
-*/
-
 //allow skip past delay
 event cheatEvnt(CALL_MISSION_START)	//cheat button ctrl M
 {
@@ -107,23 +86,8 @@ event cheatEvnt(CALL_MISSION_START)	//cheat button ctrl M
 	setEventTrigger(cheatEvnt, inactive);
 }
 
-/* not needed since inFlight played in next script!
-event nextLevEvnt2(inactive)
-{
-	removeMessage(InFlight, MISS_MSG, 0);
-	//setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
-	startMission(OFF_KEEP, NextLev);
-	setEventTrigger(nextLevEvnt2, inactive);
-}
-*/
-
 event nextLevEvnt(CALL_START_NEXT_LEVEL)		//assumes victory already checked
 {
-	//removeMessage(MissionBrief2, MISS_MSG, 0);
-	//setEventTrigger(nextLevEvnt2, vidEndTrig);	//flag actual load after in flight vid finished
-	//addMessage(InFlight, MISS_MSG, 0, true);	//removed, in next script instead!
-
-	//setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
 	startMission(OFF_KEEP, NextLev);
 
 	setEventTrigger(nextLevEvnt, inactive);
@@ -131,8 +95,6 @@ event nextLevEvnt(CALL_START_NEXT_LEVEL)		//assumes victory already checked
 
 event gameLost(inactive)
 {
-//	addMessage(endMsg, MISS_MSG, 0, true);
-//	gameOver(false);
 	gameOverMessage(endMsg, MISS_MSG, 0, false);
 	setEventTrigger(gameLost, inactive);
 }

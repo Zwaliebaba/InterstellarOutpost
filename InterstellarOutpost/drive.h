@@ -14,30 +14,6 @@
 extern BOOL DirectControl;
 extern DROID* psDrivenDroid;
 
-//DRIVEFUNCINLINE UWORD controlModeGet(void)
-//{
-//	return ControlMode;
-//}
-//
-//
-//DRIVEFUNCINLINE void controlModeSet(UWORD Mode)
-//{
-//	ControlMode = Mode;
-//}
-//
-//
-//DRIVEFUNCINLINE void	setDrivingStatus( BOOL val )
-//{
-//	bDriveMode = val;
-//}
-//
-//DRIVEFUNCINLINE BOOL	getDrivingStatus( void )
-//{
-//	return(bDriveMode);
-//}
-
-DRIVEFUNCINLINE BOOL driveHasDriven(void) { return (DirectControl) && (psDrivenDroid != nullptr) ? TRUE : FALSE; }
-
 // Returns TRUE if drive mode is active.
 //
 DRIVEFUNCINLINE BOOL driveModeActive(void) { return DirectControl; }
@@ -60,10 +36,6 @@ void driveInitVars(BOOL Restart);
 
 BOOL StartDriverMode(DROID* psOldDroid);
 void StopDriverMode(void);
-//BOOL driveHasDriven(void);
-//BOOL driveModeActive(void);
-//BOOL driveIsDriven(DROID *psDroid);
-//BOOL driveIsFollower(DROID *psDroid);
 DROID* driveGetDriven(void);
 BOOL driveDroidKilled(DROID* psDroid);
 void driveSelectionChanged(void);

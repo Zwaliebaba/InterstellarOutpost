@@ -762,49 +762,6 @@ using YY_SAVED = struct lev__save_block_tag
   lev__state_t savestate[YYLMAX + 1];
 };
 
-YY_SAVED* lev_SaveScan(FILE* fp)
-{
-  YY_SAVED* p;
-
-  if ((p = static_cast<YY_SAVED*>(malloc(sizeof(*p)))) == nullptr)
-    return p;
-
-  p->oldfp = lev_in;
-  p->oldline = lev_lineno;
-  p->oldend = lev__end;
-  p->oldstart = lev__start;
-  p->oldlastc = lev__lastc;
-  p->oldleng = lev_leng;
-  (void)memcpy(p->savetext, lev_text, sizeof lev_text);
-  (void)memcpy(p->savestate, lev__sbuf, sizeof lev__sbuf);
-
-  lev_in = fp;
-  lev_lineno = 1;
-  YY_INIT;
-
-  return p;
-}
-
-/*f
- * Restore previous LEX state
- */
-void lev_RestoreScan(YY_SAVED* p)
-{
-  if (p == nullptr)
-    return;
-
-  lev_in = p->oldfp;
-  lev_lineno = p->oldline;
-  lev__end = p->oldend;
-  lev__start = p->oldstart;
-  lev__lastc = p->oldlastc;
-  lev_leng = p->oldleng;
-
-  (void)memcpy(lev_text, p->savetext, sizeof lev_text);
-  (void)memcpy(lev__sbuf, p->savestate, sizeof lev__sbuf);
-  free(p);
-}
-
 /*
  * User-callable re-initialization of lev_lex()
  */

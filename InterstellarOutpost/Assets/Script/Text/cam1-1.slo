@@ -259,13 +259,8 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	}
 
 	gameLevel=gameLevel+1;		//flag next part of map
-	//setLandingZone(10, 51, 12, 53);
 	enableResearch(art1Comp, player);
-	//removeMessage(MissionBrief, MISS_MSG, player);
 	startMission(BETWEEN, NextLev);
-
-	//End game here for now! (don't try next mission)
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }

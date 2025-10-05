@@ -22,10 +22,8 @@
 
 BOOL getWarzoneKeyNumeric(const STRING* pName, DWORD* val);
 BOOL getWarzoneKeyString(const STRING* pName, STRING* pString);
-BOOL getWarzoneKeyBinary(const STRING* pName, UCHAR* pData, UDWORD* pSize);
 BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val);
 BOOL setWarzoneKeyString(const STRING* pName, STRING* pString);
-BOOL setWarzoneKeyBinary(const STRING* pName, void* pData, UDWORD size);
 BOOL loadRenderMode(void);
 BOOL loadConfig(BOOL bResourceAvailable);
 BOOL saveConfig(void);
@@ -523,29 +521,6 @@ BOOL getWarzoneKeyString(const STRING* pName, STRING* pString)
   return FALSE;
 }
 
-BOOL getWarzoneKeyBinary(const STRING* pName, UCHAR* pData, UDWORD* pSize)
-{
-  UCHAR result[2048];      // buffer
-  DWORD resultsize = 2048; // buffersize
-  DWORD type;              // type of reg entry.
-
-  // check guid exists
-  if (RegQueryValueExA(ghWarzoneKey, pName, nullptr, &type, (UCHAR*)&result, &resultsize) != ERROR_SUCCESS)
-  {
-    //	RegCloseKey(ghWarzoneKey);
-    *pSize = 0;
-    return FALSE;
-  }
-  if (type == REG_BINARY)
-  {
-    memcpy(pData, &result[0], resultsize);
-    *pSize = resultsize;
-    return TRUE;
-  }
-  pSize = nullptr;
-  return FALSE;
-}
-
 BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val)
 {
   RegSetValueExA(ghWarzoneKey, pName, 0,REG_DWORD, (UBYTE*)&val, sizeof(val));
@@ -555,11 +530,5 @@ BOOL setWarzoneKeyNumeric(const STRING* pName, DWORD val)
 BOOL setWarzoneKeyString(const STRING* pName, STRING* pString)
 {
   RegSetValueExA(ghWarzoneKey, pName, 0, REG_SZ, (UBYTE*)pString, strlen(pString));
-  return TRUE;
-}
-
-BOOL setWarzoneKeyBinary(const STRING* pName, void* pData, UDWORD size)
-{
-  RegSetValueExA(ghWarzoneKey, pName, 0, REG_BINARY, static_cast<const BYTE*>(pData), size);
   return TRUE;
 }

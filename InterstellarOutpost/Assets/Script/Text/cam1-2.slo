@@ -42,10 +42,6 @@ private		BOOL		transOnMap;
 /* Transport Entry/Exit coords */
 public		int		entryX, entryY, exitX, exitY;
 
-/* Briefing stuff */
-public		INTMESSAGE		endMsg;	//, winMsg;
-//public		INTMESSAGE		InFlight;
-public		INTMESSAGE		MissionBrief, MissionBrief2;
 public		SOUND			incomingSnd;
 private		BOOL			brief2Flag;
 
@@ -154,11 +150,7 @@ event	periodicRTLZ;
 
 event startEvnt(CALL_GAMEINIT)
 {
-	//centreView(enm1);		//temporary solution for thin maps
-	//removeMessage(InFlight, MISS_MSG, 0);
 	centreViewPos(52*128, 55*128);
-//set scroll limits
-//	setScrollParams(0, 0, 64, 64);			//limit scroll
 //set zoom Level 64x64
 	setRadarZoom(1);
 //set landing zone
@@ -172,7 +164,6 @@ event startEvnt(CALL_GAMEINIT)
 //set starting power
 	setPowerLevel(pow1, enemy1);
 	setPowerLevel(pow2, enemy2);
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
 
 //Blip Given at start
@@ -359,7 +350,6 @@ event brief2Evnt(brief2Trig)
 {
 	playSound(incomingSnd, player);
 	pause(20);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
 	setEventTrigger(brief2Evnt, inactive);
 }
 
@@ -369,9 +359,6 @@ event giveLZmess(retLZTrig)
 	addMessage(LZ_MSG, PROX_MSG, player, false);
 
 	setEventTrigger(periodicRTLZ,RTLZStart);
-//	addConsoleText(RetLZMsg, player);
-	//playSound(LZSnd, player);
-//	playSoundPos(LZSnd, player, 6848, 7104, 0);
 	setEventTrigger(giveLZmess, inactive);
 }
 
@@ -406,21 +393,13 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 //enable research
 	enableResearch(art1Comp, player);
 	enableResearch(art2Comp, player);
-	//removeMessage(MissionBrief, MISS_MSG, player);
 	startMission(BETWEEN, NextLev);
-	//End game here for now! (don't try next mission)
-	//addMessage(winMsg, MISS_MSG, 0, true);
-	//pause(10);
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }
 
 event gameLost(inactive)
 {
-//	addMessage(endMsg, MISS_MSG, 0, true);
-//	pause(10);
-//	gameOver(false);
 	gameOverMessage(endMsg, MISS_MSG, 0, false);
 	setEventTrigger(gameLost, inactive);
 }

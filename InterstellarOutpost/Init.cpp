@@ -1200,40 +1200,6 @@ BOOL stageTwoShutDown(void)
   return TRUE;
 }
 
-/*****************************************************************************/
-/*      Initialize after all data is loaded                                  */
-
-void SetAllTilesVisible(void)
-{
-  // Make all the tiles visible
-  MAPTILE* psTile = psMapTiles;
-
-  for (int i = 0; i < mapWidth * mapHeight; i++)
-  {
-    SET_TILE_VISIBLE(selectedPlayer, psTile);
-    psTile++;
-  }
-}
-
-/*
-
-	Set all tiles within the scroll limits visible
-	- this is for the playstation, so that at the end of each level everything is set to visible
-	- this means that we don't have to save the visibilty area in the save game (this is good)
-*/
-void SetScrollLimitsTilesVisible(void)
-{
-  for (UWORD MapY = scrollMinY; MapY < scrollMaxY; MapY++)
-  {
-    MAPTILE* psTile = mapTile(scrollMinX, MapY);
-    for (UWORD MapX = scrollMinX; MapX < scrollMaxX; MapX++)
-    {
-      SET_TILE_VISIBLE(selectedPlayer, psTile);
-      psTile++;
-    }
-  }
-}
-
 // FromLoad flag used to indicate that this is the first call
 // to stageThreeInitialize when loading a saved game so don't close the
 // loading screen, onlyt relevant on PSX.

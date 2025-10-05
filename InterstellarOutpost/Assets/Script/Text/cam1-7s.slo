@@ -10,10 +10,6 @@ public	STRUCTURESTAT		factory, research, oilDerrick, powerGen;
 public	STRUCTURESTAT		command, comRelay;
 public	INT			numPow, numExt, numFac, numRes;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief, MissionBrief2;
-public	INTMESSAGE		endMsg;	//, winMsg;
-
 /* Win or lose */
 public		LEVEL		NextLev;
 public		TEMPLATE	transporter;
@@ -36,7 +32,6 @@ event start2Evnt(CALL_VIDEO_QUIT)
 //remove first part of two part message, and play second part
 	removeMessage(MissionBrief, MISS_MSG, 0);
 	setEventTrigger(start2Evnt, inactive);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
 }
 
 event startEvnt(CALL_GAMEINIT)
@@ -67,8 +62,6 @@ event startEvnt(CALL_GAMEINIT)
 	//enableStructure(powerModuleHack, 0);
 //give player briefing
 
-	//setEventTrigger(nextLevEvnt, vidEndTrig);	//flag next stuff after briefing over
-	addMessage(MissionBrief, MISS_MSG, 0, true);
 	setEventTrigger(startEvnt, inactive);
 }
 

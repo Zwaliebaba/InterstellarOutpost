@@ -738,16 +738,12 @@ void drawTiles(iView* camera, iView* player)
     averageCentreTerrainHeight = 128 * ELEVATION_SCALE;
   /* This is done here as effects can light the terrain - pause mode problems though */
   processEffects();
-#ifdef _WIN32
   atmosUpdateSystem();
   if (waterOnMap())
   {
-    //		environUpdate();
   }
   if (getRevealStatus())
     avUpdateTiles();
-
-#endif
 
   //	doBuildingLights();
   /* ---------------------------------------------------------------- */
@@ -758,11 +754,6 @@ void drawTiles(iView* camera, iView* player)
   {
     for (j = 0; j < static_cast<SDWORD>(visibleXTiles); j++)
     {
-#ifndef BUCKET
-      //bucket?
-      drawTexturedTile(i, j);
-#else
-
       if (tileScreenInfo[i][j].drawInfo == TRUE)
       {
         tileIJ[i][j].i = i;
@@ -780,7 +771,6 @@ void drawTiles(iView* camera, iView* player)
       }
       else
         tilesRejected++;
-#endif //bucket
     }
   }
 
@@ -876,22 +866,12 @@ BOOL init3DView(void)
   imdRot.y = 0;
   imdRot2.z = 0;
 
-  /* Set up the player */
-  /*	player.p.y = 0;
-    player.p.x = mapWidth/2*TILE_UNITS;
-    player.p.z = mapHeight/2*TILE_UNITS;
-  
-    setViewAngle(-30);
-    player.r.y = DEG(-45); */
-
   bRender3DOnly = FALSE;
 
   targetInitialize();
 
   /* Set up the fog tbale for the 3dfx */
-  //	pie_SetFogTable(0x00000000,65536,65536);
   return TRUE;
-  CONPRINTF(ConsoleString, (ConsoleString, "This build : %s, %s",__TIME__,__DATE__));
 }
 
 // set the view position from save game
@@ -3269,22 +3249,7 @@ void drawDroidSelections(void)
     if ((eitherSelected(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame) OR (bMouseOverOwnDroid AND psDroid == (
       DROID*)psClickedOn) OR (droidUnderRepair(psDroid) AND psDroid->sDisplay.frameNumber == currentGameFrame))
     {
-      //show resistance values if CTRL/SHIFT depressed (now done in reload bar)
-      //            if (ctrlShiftDown())
-      //          {
-      //                if (psDroid->resistance)
-      //                {
-      //                    damage = PERCENT(psDroid->resistance, droidResistance(psDroid));
-      //                }
-      //                else
-      //                {
-      //                    damage = 100;
-      //                }
-      //            }
-      //            else
-      //            {
       damage = PERCENT(psDroid->body, psDroid->originalBody);
-      //            }
 
       if (pie_Hardware())
       {
@@ -3304,23 +3269,10 @@ void drawDroidSelections(void)
         else
           powerCol = defaultColours.red;
       }
-      //show resistance values if CTRL/SHIFT depressed(now done in reload bar)
-      //            if (ctrlShiftDown())
-      //          {
-      //                if (psDroid->resistance)
-      //                {
-      //                    mulH = MAKEFRACT(psDroid->resistance) / MAKEFRACT(droidResistance(psDroid));
-      //                }
-      //                else
-      //                {
-      //                    mulH = 100;
-      //                }
-      //            }
-      //            else
-      //            {
+
       mulH = MAKEFRACT(psDroid->body) / MAKEFRACT(psDroid->originalBody);
-      //            }
-      damage = MAKEINT(mulH * MAKEFRACT(psDroid->sDisplay.screenR));// (((psDroid->sDisplay.screenR*10000)/100)*damage)/10000;
+
+      damage = MAKEINT(mulH * MAKEFRACT(psDroid->sDisplay.screenR));
       if (damage > psDroid->sDisplay.screenR)
         damage = psDroid->sDisplay.screenR;
 
@@ -3329,103 +3281,97 @@ void drawDroidSelections(void)
       scrY = psDroid->sDisplay.screenY;
       scrR = psDroid->sDisplay.screenR;
 
-      /* Yeah, yeah yeah - hardcoded palette entries - need to change to #defined colour names */
-      /* Three DFX clips properly right now - not sure if software does */
-      //			if((scrX+scrR)>0 AND (scrY+scrR)>0 AND (scrX-scrR)<DISP_WIDTH()
-      //				AND (scrY-scrR)<DISP_HEIGHT)
+      if (!driveModeActive() || driveIsDriven(psDroid))
       {
-        if (!driveModeActive() || driveIsDriven(psDroid))
+        boxCol = defaultColours.white;
+        longBoxCol = 0x00ffffff;
+      }
+      else
+      {
+        boxCol = defaultColours.green;
+        longBoxCol = 0x0000ff00;
+      }
+
+      if (psDroid->selected)
+      {
+        /* Selection Lines */
+        if (pie_Hardware())
         {
-          boxCol = defaultColours.white;
-          longBoxCol = 0x00ffffff;
+          if (bEnergyBars)
+          {
+            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
+            pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
+            pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
+            pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
+          }
+          else
+          {
+            if (bTinyBars)
+            {
+              pie_BoxFill(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
+              pie_BoxFill(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
+            }
+            else
+            {
+              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
+              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
+              pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
+              pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
+            }
+          }
         }
         else
         {
-          boxCol = defaultColours.green;
-          longBoxCol = 0x0000ff00;
-        }
-
-        if (psDroid->selected)
-        {
-          /* Selection Lines */
-          if (pie_Hardware())
+          if (bEnergyBars)
           {
-            if (bEnergyBars)
-            {
-              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longBoxCol);
-              pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longBoxCol);
-              pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longBoxCol);
-              pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longBoxCol);
-            }
-            else
-            {
-              if (bTinyBars)
-              {
-                pie_BoxFill(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 0x00010101);
-                pie_BoxFill(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, longPowerCol);
-              }
-              else
-              {
-                pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 1, scrY + scrR - 7, longPowerCol);
-                pie_BoxFill(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR + 1, longPowerCol);
-                pie_BoxFill(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR + 1, longPowerCol);
-                pie_BoxFill(scrX + scrR, scrY + scrR + 1, scrX + scrR + 1, scrY + scrR - 7, longPowerCol);
-              }
-            }
+            pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, boxCol);
+            pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, boxCol);
+            pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, boxCol);
+            pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, boxCol);
           }
           else
           {
-            if (bEnergyBars)
+            if (bTinyBars)
             {
-              pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, boxCol);
-              pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, boxCol);
-              pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, boxCol);
-              pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, boxCol);
+              pie_BoxFillIndex(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 1);
+              pie_BoxFillIndex(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, powerCol);
             }
             else
             {
-              if (bTinyBars)
-              {
-                pie_BoxFillIndex(scrX - scrR - 3, scrY - 3, scrX - scrR + 3, scrY + 3, 1);
-                pie_BoxFillIndex(scrX - scrR - 2, scrY - 2, scrX - scrR + 2, scrY + 2, powerCol);
-              }
-              else
-              {
-                pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, powerCol);
-                pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, powerCol);
-                pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, powerCol);
-                pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, powerCol);
-              }
+              pie_BoxFillIndex(scrX - scrR, scrY + scrR - 7, scrX - scrR, scrY + scrR, powerCol);
+              pie_BoxFillIndex(scrX - scrR, scrY + scrR, scrX - scrR + 7, scrY + scrR, powerCol);
+              pie_BoxFillIndex(scrX + scrR - 7, scrY + scrR, scrX + scrR, scrY + scrR, powerCol);
+              pie_BoxFillIndex(scrX + scrR, scrY + scrR - 7, scrX + scrR, scrY + scrR + 1, powerCol);
             }
           }
         }
-        if (bEnergyBars)
+      }
+      if (bEnergyBars)
+      {
+        if (pie_Hardware())
         {
-          if (pie_Hardware())
-          {
-            /* Power bars */
-            pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
-            pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
-          }
-          else
-          {
-            /* Power bars */
-            pie_BoxFillIndex(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 1);
-            pie_BoxFillIndex(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, powerCol);
-          }
+          /* Power bars */
+          pie_BoxFill(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 0x00020202);
+          pie_BoxFill(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, longPowerCol);
         }
-
-        /* Write the droid rank out */
-        if (scrX + scrR > 0 AND scrY + scrR > 0 AND scrX - scrR < DISP_WIDTH() AND scrY - scrR < DISP_HEIGHT)
+        else
         {
-          drawDroidRank(psDroid);
-          drawDroidSensorLock(psDroid);
-
-          if (psDroid->droidType == DROID_COMMAND || (psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND))
-            drawDroidCmndNo(psDroid);
-          else if (psDroid->group != UBYTE_MAX)
-            drawDroidGroupNumber(psDroid);
+          /* Power bars */
+          pie_BoxFillIndex(scrX - scrR - 1, scrY + scrR + 2, scrX + scrR + 1, scrY + scrR + 5, 1);
+          pie_BoxFillIndex(scrX - scrR, scrY + scrR + 3, scrX - scrR + damage, scrY + scrR + 4, powerCol);
         }
+      }
+
+      /* Write the droid rank out */
+      if (scrX + scrR > 0 AND scrY + scrR > 0 AND scrX - scrR < DISP_WIDTH() AND scrY - scrR < DISP_HEIGHT)
+      {
+        drawDroidRank(psDroid);
+        drawDroidSensorLock(psDroid);
+
+        if (psDroid->droidType == DROID_COMMAND || (psDroid->psGroup != nullptr && psDroid->psGroup->type == GT_COMMAND))
+          drawDroidCmndNo(psDroid);
+        else if (psDroid->group != UBYTE_MAX)
+          drawDroidGroupNumber(psDroid);
       }
 
       if (bReloadBars)

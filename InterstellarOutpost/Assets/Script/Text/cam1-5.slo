@@ -38,10 +38,6 @@ private		BOOL		transFlag;	//has transport been triggered?
 public		INT		numScout, numHeavy;
 public		TEMPLATE	scout[3], heavy[3];
 
-/* Briefing stuff */
-public		INTMESSAGE		MissionBrief;
-public		INTMESSAGE		endMsg;	//, winMsg;
-
 /* LZ Message */
 public		INTMESSAGE		LZ_MSG;
 public		SOUND			LZSnd;
@@ -322,7 +318,6 @@ event startEvnt(CALL_GAMEINIT)
 
 //Give Briefing (again!)
 	setEventTrigger(startEvnt, inactive);
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
 }
 
@@ -584,24 +579,15 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	//setLandingZone(10, 51, 12, 53);
 	enableResearch(art1Comp, player);
 	enableResearch(art2Comp, player);
-	//enableResearch(art3Comp, player);
-	//enableResearch(art4Comp, player);
-	//enableResearch(art5Comp, player);
 	enableResearch(art6Comp, player);
 	enableResearch(art7Comp, player);
-	//removeMessage(MissionBrief, MISS_MSG, player);
 	startMission(CAMP_EXPAND, NextLev);
-	//End game here for now! (don't try next mission)
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }
 
 event gameLost(inactive)
 {
-//	addMessage(endMsg, MISS_MSG, 0, true);
-//	pause(10);
-//	gameOver(false);
 	gameOverMessage(endMsg, MISS_MSG, 0, false);
 	setEventTrigger(gameLost, inactive);
 }

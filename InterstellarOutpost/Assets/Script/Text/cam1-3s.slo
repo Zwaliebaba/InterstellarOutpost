@@ -10,10 +10,6 @@ public	STRUCTURESTAT		factory, research, oilDerrick, powerGen;
 public	STRUCTURESTAT		command;
 public	INT			numPow, numExt, numFac, numRes;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief, MissionUpdate;
-public	INTMESSAGE		endMsg;	//, winMsg;
-
 /* Win or lose */
 public		LEVEL		NextLev;
 public		TEMPLATE	transporter;
@@ -68,13 +64,10 @@ event nextLevEvnt2(vidEndTrig)
 {
 	setEventTrigger(nextLevEvnt2, inactive);
 	removeMessage(MissionUpdate, MISS_MSG, 0);	//only get to see once
-	addMessage(MissionBrief, MISS_MSG, 0, false);	//shorter briefing
 }
 
 event nextLevEvnt(CALL_START_NEXT_LEVEL)
 {
-	//removeMessage(MissionBrief, MISS_MSG, 0);
-	//setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
 	startMission(OFF_KEEP, NextLev);
 	setEventTrigger(nextLevEvnt, inactive);
 }

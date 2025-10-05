@@ -31,10 +31,7 @@ public		SOUND		attackSnd1;
 public		int		entryX, entryY, exitX, exitY;
 
 /* Briefing stuff */
-public		INTMESSAGE		MissionBrief, MissionBrief2;
-//public		INTMESSAGE		NewParadigm_MSG1, NewParadigm_MSG2;
 public		SOUND			incomingSnd;
-public	INTMESSAGE		endMsg;	//, winMsg;
 
 /* LZ Message */
 public		INTMESSAGE		LZ_MSG;
@@ -306,7 +303,6 @@ event startEvnt(CALL_GAMEINIT)
 
 
 	setEventTrigger(startEvnt, inactive);
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
 }
 
@@ -484,10 +480,7 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	enableResearch(art2Comp, player);
 	enableResearch(art3Comp, player);
 	enableResearch(art4Comp, player);
-	//removeMessage(MissionBrief, MISS_MSG, player);
 	startMission(BETWEEN, NextLev);
-	//End game here for now! (don't try next mission)
-	//gameOver(true);
 
 	setEventTrigger(nextLevEvnt, inactive);
 }
@@ -604,7 +597,6 @@ event reachedLZEvnt(inactive)	//check player has at least one droid in LZ, befor
 	removeMessage(LZ_MSG, PROX_MSG, player);
 	playSound(incomingSnd,0);
 	pause(40);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
 //add extra Mission time limit
 	timeLimit = timeLimit + missionTimeRemaining();
 	setMissionTime(timeLimit);

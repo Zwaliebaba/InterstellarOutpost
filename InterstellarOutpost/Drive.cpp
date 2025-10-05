@@ -99,10 +99,6 @@ void driveInitVars(BOOL Restart)
   }
 }
 
-UWORD controlModeGet(void) { return ControlMode; }
-
-void controlModeSet(UWORD Mode) { ControlMode = Mode; }
-
 void setDrivingStatus(BOOL val) { bDriveMode = val; }
 
 BOOL getDrivingStatus(void) { return (bDriveMode); }
