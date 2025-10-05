@@ -5,8 +5,6 @@
 
 //patch
 
-#define iV_RenderBegin			pie_LocalRenderBegin
-#define iV_RenderEnd			pie_LocalRenderEnd
 #define	iV_Line					pie_Line
 #define	iV_Box					pie_Box
 #define	iV_BoxFill				pie_BoxFillIndex
@@ -16,20 +14,12 @@
 #define	iV_DrawImageRect		pie_ImageFileIDTile
 #define	iV_DrawTransImage		pie_ImageFileID
 #define	iV_DrawTransImageRect	pie_ImageFileIDTile
-#define	iV_DrawStretchImage		pie_ImageFileIDStretch
-#define	iV_DrawImageDef				pie_ImageDef
-#define	iV_DrawSemiTransImageDef	pie_ImageDefTrans
-#define iV_UploadDisplayBuffer		pie_UploadDisplayBuffer
-#define iV_DownloadDisplayBuffer	pie_DownloadDisplayBuffer
 
 #define iV_MODE_4101		0x4101			// DDX 640x480x256
 #define REND_D3D_RGB		0x133			// Direct3D 640x480x16bit RGB renderer (mmx)
 #define REND_D3D_HAL		0x143			// Direct3D 640x480x16bit hardware
 #define REND_D3D_REF		0x153			// Direct3D 640x480x16bit hardware
 #define REND_GLIDE_3DFX		0x200			// 3dfx Glide API
-#define REND_16BIT			0x400			// 16bit software mode for video
-#define iV_MODE_SURFACE		0x10000			// off-screen surface
-#define REND_PSX			0x20000			// PlayStation - added by tjc
 #define REND_UNDEFINED		-1				// undefined mode
 
 // polygon flags	b0..b7: col, b24..b31: anim index
@@ -41,22 +31,14 @@
 //#define PIE_GOURAUD			0x00001000
 #define PIE_NO_CULL			0x00002000
 //#define PIE_TEXANIM			0x00004000	// PIE_TEX must be set also
-#define PIE_PSXTEX			0x00008000	// - use playstation texture allocation method
-#define PIE_BSPFRESH		0x00010000	// Freshly created by the BSP 
-#define PIE_NOHALFPSXTEX	0x00020000
 #define PIE_ALPHA			0x00040000
 
-#define REND_SURFACE_UNDEFINED	0
 #define REND_SURFACE_SCREEN		1
 #define REND_SURFACE_USR		2
 
-#define REND_MAX_X			pie_GetVideoBufferWidth()
 #define iV_SCREEN_Y_MAX		pie_GetVideoBufferHeight()
-#define iV_SCREEN_SIZE_MAX	(iV_SCREEN_X_MAX * iV_SCREEN_Y_MAX)
 
 #define iV_SCREEN_WIDTH		(rendSurface.width)
-#define iV_SCREEN_HEIGHT	(rendSurface.height)
-#define iV_SCREEN_BUFFER	(rendSurface.buffer)
 
 extern iSurface rendSurface;
 
@@ -73,11 +55,7 @@ extern void iVBlitTransRect(UDWORD x0, UDWORD x1, UDWORD y0, UDWORD y1);
 extern void iVFBlitTransRect(UDWORD x0, UDWORD y0, UDWORD x1, UDWORD y1);
 
 /* Possible filter colours for the transparency rectangle blit */
-#define TINT_BLUE	0
 #define TRANS_GREY	1
-#define TRANS_BLUE	2
-#define TRANS_BRITE	3
-#define TINT_DEEPBLUE	4
 
 extern void iV_DrawMousePointer(int x, int y);
 extern void iV_SetMousePointer(IMAGEFILE* ImageFile, UWORD ImageID);

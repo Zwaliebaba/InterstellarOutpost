@@ -291,10 +291,6 @@ void D3DEnableFog(BOOL bEnable)
     bFirst = FALSE;
 
   bEnableLast = bEnable;
-
-  return;
-
-exit_with_error: DBERROR(("D3DEnableFog: ({})", hRes));
 }
 
 void D3DSetFogColour(D3DCOLOR dwColor)
@@ -303,10 +299,6 @@ void D3DSetFogColour(D3DCOLOR dwColor)
   HRESULT hRes;
 
   check_hresult(hRes = psDev->SetRenderState(D3DRENDERSTATE_FOGCOLOR, dwColor));
-
-  return;
-
-exit_with_error: DBERROR(("D3DSetFogColour: ({})", hRes));
 }
 
 void D3DSetTexelOffsetState(BOOL bOffsetOn) { g_bTexelOffsetOn = bOffsetOn; }
@@ -413,8 +405,6 @@ void D3DSetTranslucencyMode(TRANSLUCENCY_MODE transMode)
 exit_with_error: DBERROR(("D3DSetTranslucencyMode:\n%s\n", DDErrorToString(hResult)));
 }
 
-void D3DSetAlphaKey(BOOL bAlphaOn) { g_sD3Dinfo.bAlphaKey = bAlphaOn; }
-
 BOOL D3DGetAlphaKey(void) { return g_sD3Dinfo.bAlphaKey; }
 
 void D3DSetColourKeying(BOOL bKeyingOn)
@@ -437,16 +427,6 @@ void D3DSetColourKeying(BOOL bKeyingOn)
     if (hResult != D3D_OK)
       DBERROR(("D3DSetColourKeying: colour key SetRenderState failed ({})", hResult));
   }
-}
-
-void D3DSetDepthBuffer(BOOL bDepthBufferOn)
-{
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-
-  HRESULT hResult = psDev->SetRenderState(D3DRENDERSTATE_ZENABLE,
-                                          bDepthBufferOn && g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bDoesZBuffer);
-  if (hResult != D3D_OK)
-    DBERROR(("D3DSetDepthBuffer: bZBufferOn SetRenderState failed ({})", hResult));
 }
 
 void D3DSetDepthWrite(BOOL bWriteEnable)
@@ -481,26 +461,6 @@ void D3DSetCulling(BOOL bCullingOn)
   HRESULT hResult = psDev->SetRenderState(D3DRENDERSTATE_CULLMODE, cullMode);
   if (hResult != D3D_OK)
     DBERROR(("D3DSetCulling: cull mode SetRenderState failed ({})", hResult));
-}
-
-void D3DSetClipWindow(SDWORD xMin, SDWORD yMin, SDWORD xMax, SDWORD yMax)
-{
-  LPDIRECT3DDEVICE3 psDev = g_sD3DGlob.psD3DDevice3;
-  D3DCLIPSTATUS status;
-
-  status.dwFlags = D3DCLIPSTATUS_EXTENTS2;
-  status.dwStatus = 0;
-  status.maxx = static_cast<float>(xMax);
-  status.minx = static_cast<float>(xMin);
-  status.maxy = static_cast<float>(yMax);
-  status.miny = static_cast<float>(yMin);
-  status.maxz = 0.0f;
-  status.minz = 0.0f;
-
-  /* set clip state */
-  HRESULT hResult = psDev->SetClipStatus(&status);
-  if (hResult != D3D_OK)
-    DBERROR(("D3DSetClipWindow: failed ({})", hResult));
 }
 
 /*
@@ -747,8 +707,8 @@ static HRESULT WINAPI EnumDeviceFunc(LPGUID lpGuid, LPSTR lpDeviceDescription, L
    */
 
   memcpy(&g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].Guid, lpGuid, sizeof(GUID));
-  lstrcpy(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szAbout, lpDeviceDescription);
-  lstrcpy(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szName, lpDeviceName);
+  lstrcpyA(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szAbout, lpDeviceDescription);
+  lstrcpyA(g_sD3DGlob.Driver[g_sD3DGlob.uwNumDrivers].szName, lpDeviceName);
 
   /*
    * Is this a hardware device or software emulation?  Checking the color
@@ -1069,18 +1029,6 @@ static HRESULT CALLBACK EnumTextureFormatsCallback(LPDDPIXELFORMAT lpDDPF, LPVOI
   return DDENUMRET_OK;
 }
 
-extern BOOL d3d_bHardware(void) { return g_sD3DGlob.Driver[g_sD3DGlob.uwCurrDriver].bIsHardware; }
-
-LPDDPIXELFORMAT d3d_GetCurTexSurfDesc(void)
-{
-  if (g_sD3DGlob.uwNumTextureFormats == 0 || g_sD3DGlob.uwCurrTextureFormat > g_sD3DGlob.uwNumTextureFormats)
-  {
-    Fatal("d3d_GetCurTexSurfDesc, Surface not initialised");
-    return nullptr;
-  }
-  return &g_sD3DGlob.TextureFormat[g_sD3DGlob.uwCurrTextureFormat].ddsd;
-}
-
 LPDIRECT3DDEVICE3 d3d_GetpsD3DDevice3(void)
 {
   ASSERT_TEXT(g_sD3DGlob.psD3DDevice3 != NULL, "dx6_GetpsD3DDevice3(), Device not set.");
@@ -1248,79 +1196,6 @@ static BOOL CreateViewport(DWORD dwWidth, DWORD dwHeight)
   return TRUE;
 
 exit_with_error: RELEASE(g_sD3DGlob.psD3DViewport3);
-
-  return FALSE;
-}
-
-/*
- * CreateMaterial
- *
- * Create a Direct3D material
- */
-
-BOOL CreateMaterial(LPDIRECT3D3 lpD3D, D3DMATERIALHANDLE* hMat, LPDIRECT3DMATERIAL3* ppsMat, D3DTEXTUREHANDLE hTexture)
-{
-  D3DMATERIAL sMat;
-  HRESULT hResult;
-
-  hResult = lpD3D->CreateMaterial(ppsMat, nullptr);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("CreateMaterial: Couldn't create material ({})", hResult));
-
-    goto exit_with_error;
-  }
-
-  /* init structure */
-  memset(&sMat, 0, sizeof(D3DMATERIAL));
-
-  sMat.diffuse.r = D3DVAL(1);
-  sMat.diffuse.g = D3DVAL(1);
-  sMat.diffuse.b = D3DVAL(1);
-  sMat.diffuse.a = D3DVAL(1);
-
-  sMat.ambient.r = D3DVAL(1);
-  sMat.ambient.g = D3DVAL(1);
-  sMat.ambient.b = D3DVAL(1);
-  sMat.ambient.a = D3DVAL(0);
-
-  sMat.specular.r = D3DVAL(0);
-  sMat.specular.g = D3DVAL(0);
-  sMat.specular.b = D3DVAL(0);
-  sMat.specular.a = D3DVAL(1);
-
-  sMat.emissive.r = D3DVAL(0);
-  sMat.emissive.g = D3DVAL(0);
-  sMat.emissive.b = D3DVAL(0);
-  sMat.emissive.a = D3DVAL(1);
-
-  sMat.hTexture = hTexture;
-  sMat.dwSize = sizeof(D3DMATERIAL);
-  sMat.power = D3DVAL(1);
-
-  sMat.dwRampSize = RAMP_SIZE_D3D;
-
-  /* set material */
-  hResult = (*ppsMat)->SetMaterial(&sMat);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("CreateMaterial: Couldn't set material ({})", hResult));
-
-    goto exit_with_error;
-  }
-
-  /* get handle to it */
-  hResult = (*ppsMat)->GetHandle(g_sD3DGlob.psD3DDevice3, hMat);
-  if (hResult != DD_OK)
-  {
-    DBERROR(("CreateMaterial: Couldn't get material handle ({})", hResult));
-
-    goto exit_with_error;
-  }
-
-  return TRUE;
-
-exit_with_error: RELEASE((*ppsMat));
 
   return FALSE;
 }

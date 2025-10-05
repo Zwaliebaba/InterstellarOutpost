@@ -41,81 +41,8 @@ static CRITICAL_SECTION sSurfaceCritical;
 static DWORD WINAPI cursorThreadUpdate(LPVOID param);
 
 // Initialize the cursor system, specifying the maximum size of cursor bitmap
-BOOL cursorInitialize(SDWORD width, SDWORD height)
-{
-  // Create the cursor surface
-  if (!surfCreate(&psCursorSurface, width, height, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY, screenGetBackBufferPixelFormat(), FALSE, TRUE))
-  {
-    DBERROR(("cursorInitialize: couldn't create surface"));
-  }
-
-  // Create the save buffer
-  if (!surfCreate(&psCursorSave, CURSOR_SAVEWIDTH, CURSOR_SAVEHEIGHT, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_VIDEOMEMORY, screenGetBackBufferPixelFormat(),
-                  FALSE, TRUE))
-  {
-    DBERROR(("cursorInitialize: couldn't create surface"));
-  }
-
-  cursorWidth = 0;
-  cursorHeight = 0;
-  cursorFrames = 0;
-  cursorExitThread = FALSE;
-  saveValid = FALSE;
-
-  // Initialize the surface critical section
-  InitializeCriticalSection(&sSurfaceCritical);
-
-  // Create the Thread
-  hCursorThread = CreateThread(nullptr, 1024, cursorThreadUpdate, nullptr, 0,//CREATE_SUSPENDED,
-                               &cursorThreadID);
-  if (hCursorThread == nullptr)
-  {
-    DBERROR(("cursorInitialize: couldn't create thread"));
-  }
-  if (!SetThreadPriority(hCursorThread, THREAD_PRIORITY_TIME_CRITICAL))
-  {
-    DBERROR(("cursorInitialize: couldn't set thread priority"));
-  }
-
-  return TRUE;
-}
-
-// Shutdown the cursor system
-void cursorShutDown(void)
-{
-  // Tell the thread to exit
-  cursorExitThread = TRUE;
-
-  // Wait for a max of 3 seconds for the thread to terminate
-  WaitForSingleObjectEx(hCursorThread, 3000, FALSE);
-
-  // Free the cursor surface
-  surfRelease(psCursorSurface);
-  surfRelease(psCursorSave);
-
-  DeleteCriticalSection(&sSurfaceCritical);
-}
 
 // Load the cursor image data
-BOOL cursorLoad(CURSOR_LOAD* psLoadData)
-{
-  // ensure the thread isn't accessing the surface
-  EnterCriticalSection(&sSurfaceCritical);
-
-  // Load the data into the surface
-  if (!surfLoadFrom8Bit(psCursorSurface, psLoadData->imgWidth, psLoadData->imgHeight, psLoadData->pImageData, psLoadData->psPalette))
-    return FALSE;
-
-  cursorWidth = psLoadData->cursorWidth;
-  cursorHeight = psLoadData->cursorHeight;
-  cursorFrames = psLoadData->numFrames;
-  frameTime = psLoadData->frameTime;
-
-  // allow the thread to access the surface again
-  LeaveCriticalSection(&sSurfaceCritical);
-
-  return TRUE;
-}
 
 // Set the screen and cursor surface rectangles
 static void setRects(RECT* psScreen, RECT* psCursor, SDWORD x, SDWORD y, SDWORD width, SDWORD height)
@@ -244,7 +171,5 @@ static DWORD WINAPI cursorThreadUpdate(LPVOID param)
 }
 
 // Start displaying the cursor
-BOOL cursorDisplay(void) { return TRUE; }
 
 // Stop displaying the cursor
-BOOL cursorHide(void) { return TRUE; }

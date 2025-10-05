@@ -62,16 +62,6 @@ UDWORD pie_GetVideoBufferHeight(void) { return (videoBufferHeight); }
 
 void pie_Set2DClip(int x0, int y0, int x1, int y1)
 {
-  /*	if (pie_GetRenderEngine() == ENGINE_GLIDE)
-    {
-      grClipWindow((FxU32)x0,(FxU32)y0,(FxU32)x1,(FxU32)y1);
-    }
-    else if (pie_GetRenderEngine() == ENGINE_D3D)
-    {
-      D3DSetClipWindow(x0,y0,x1,y1);
-    }
-    else
-  */
   {
     rendSurface.clip.left = x0;
     rendSurface.clip.top = y0;

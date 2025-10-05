@@ -19,7 +19,7 @@ UDWORD selDroidDeselect(UDWORD player);
 UDWORD selNumSelected(UDWORD player);
 
 // ---------------------------------------------------------------------
-// STATIC SUPPORT FUNCTIONS
+//  SUPPORT FUNCTIONS
 UDWORD selSelectAllUnits(UDWORD player, BOOL bOnScreen);
 UDWORD selSelectAllSameProp(UDWORD player, PROPULSION_TYPE propType, BOOL bOnScreen);
 UDWORD selSelectAllCombat(UDWORD player, BOOL bOnScreen);

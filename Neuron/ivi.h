@@ -13,14 +13,6 @@
 #define iV_DIVMULTP			(1<<iV_DIVSHIFT)
 #define iV_DIVMULTP_2		(1<<(iV_DIVSHIFT-1))
 
-// Simple derived types
-union iPointer
-{
-  uint32* dp;
-  uint8* bp;
-  uint16* wp;
-};
-
 #define iV_ASHIFT	  			4
 #define iV_SSHIFT	  			7
 #define iV_RSHIFT	  	 		12

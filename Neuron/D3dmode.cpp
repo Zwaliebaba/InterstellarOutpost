@@ -7,12 +7,10 @@
 
 #define WIDTH_D3D		pie_GetVideoBufferWidth()
 #define HEIGHT_D3D		pie_GetVideoBufferHeight()
-#define DEPTH_D3D		16
 #define SIZE_D3D		(WIDTH_D3D * HEIGHT_D3D)
 
 static SCREEN_MODE g_ScreenMode;
 static D3DINFO g_sD3Dinfo;
-static D3DTLVERTEX d3dVrts[pie_MAX_POLY_VERTS];
 
 iBool _mode_D3D(void)
 {
@@ -82,19 +80,5 @@ void _renderBegin_D3D(void)
 }
 
 void _renderEnd_D3D(void) { EndSceneD3D(); }
-
-void SetD3DFlags(uint32 type, int* iFlags)
-{
-  *iFlags = 0;
-
-  if (type & PIE_ALPHA)
-    *iFlags |= D3D_TRI_ALPHABLEND;
-
-  if (type & PIE_COLOURKEYED)
-    *iFlags |= D3D_TRI_COLOURKEY;
-
-  if (type & PIE_NO_CULL)
-    *iFlags |= D3D_TRI_NOCULL;
-}
 
 void TransBoxFill_D3D(UDWORD a, UDWORD b, UDWORD c, UDWORD d) {}

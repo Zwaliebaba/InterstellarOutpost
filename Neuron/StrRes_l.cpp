@@ -98,41 +98,7 @@ static int strres__base[] = {
  * $Header: /u/rd/src/lex/rcs/strres_lex.c 1.57 1995/12/11 22:14:06 fredw Exp $
  *
  */
-#include <stdlib.h>
-
-#if	__STDC__
 #define YY_ARGS(args)	args
-#else
-#define YY_ARGS(args)	()
-#endif
-
-#ifdef LEX_WINDOWS
-#include <windows.h>
-
-/*
- * define, if not already defined
- * the flag YYEXIT, which will allow
- * graceful exits from strres_lex()
- * without resorting to calling exit();
- */
-
-#ifndef YYEXIT
-#define YYEXIT	1
-#endif
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling strres_lex must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* LEX_WINDOWS */
 
 /*
  * Define m_textmsg() to an appropriate function for internationalized messages
@@ -751,60 +717,6 @@ void strres__reset()
   YY_INIT;
   strres_lineno = 1;		/* line number */
 }
-
-/* get input char with pushback */
-YY_DECL int input()
-{
-  int c;
-#ifndef YY_PRESERVE
-  if (strres__end > strres_leng)
-  {
-    strres__end--;
-    memmove(strres_text + strres_leng, strres_text + strres_leng + 1, static_cast<size_t>(strres__end - strres_leng));
-    c = strres__save;
-    YY_USER;
-#else
-	if (strres__push < strres__save+YYLMAX) {
-		c = *strres__push++;
-#endif
-  }
-  else
-    c = strres_getc();
-  strres__lastc = c;
-  if (c == YYNEWLINE)
-    strres_lineno++;
-  if (c == EOF) /* strres_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
-    return 0;
-  return c;
-}
-
-/*f
- * pushback char
- */
-YY_DECL int unput(int c)
-{
-#ifndef YY_PRESERVE
-  if (strres__end >= YYLMAX) { YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E")); }
-  if (strres__end > strres_leng)
-  {
-    strres_text[strres_leng] = strres__save;
-    memmove(strres_text + strres_leng + 1, strres_text + strres_leng, static_cast<size_t>(strres__end - strres_leng));
-    strres_text[strres_leng] = 0;
-  }
-  strres__end++;
-  strres__save = static_cast<char>(c);
-#else
-	if (strres__push <= strres__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		*--strres__push = c;
-#endif
-  if (c == YYNEWLINE)
-    strres_lineno--;
-  /* endif */
-  return c;
-}
-
 
 /* Set the current input buffer for the lexer */
 void strresSetInputBuffer(UBYTE* pBuffer, UDWORD size)

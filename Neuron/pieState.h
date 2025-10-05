@@ -65,7 +65,6 @@ using TEX_CAP = enum TEX_CAP
   TEX_CAP_UNDEFINED
 };
 
-#define NO_TEXPAGE -1
 #define RADAR_TEXPAGE_D3D 31
 
 /*

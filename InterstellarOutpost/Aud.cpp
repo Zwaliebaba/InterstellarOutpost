@@ -98,57 +98,6 @@ void audio_GetObjectPos(void* psObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
 UWORD audio_GetScreenWidth(void) { return DISP_WIDTH(); }
 
 /*
- * audio_GetClusterCentre
- *
- * returns FALSE if no droids moving
- */
-
-BOOL audio_GetClusterCentre(void* psClusterObj, SDWORD* piX, SDWORD* piY, SDWORD* piZ)
-{
-  auto psDroid = static_cast<DROID*>(psClusterObj);
-  BOOL bDroidInClusterMoving = FALSE;
-
-  /* check valid pointer */
-  
-  SDWORD iNumObj = *piX = *piY = *piZ = 0;
-
-  /* clustGetClusterID returns 0 if cluster is empty or no droids moving */
-  SDWORD iClusterID = clustGetClusterID(static_cast<BASE_OBJECT*>(psClusterObj));
-  if (iClusterID == 0)
-  {
-    DBPRINTF(("audio_GetClusterCentre: empty cluster!\n"));
-    return FALSE;
-  }
-  clustInitIterate(iClusterID);
-  do
-  {
-    psDroid = (DROID*)clustIterate();
-    if (psDroid != nullptr && psDroid->sMove.Status != MOVEINACTIVE)
-    {
-      iNumObj++;
-      *piX += psDroid->x;
-      *piY += psDroid->y;
-      *piZ += psDroid->z;
-      bDroidInClusterMoving = TRUE;
-    }
-  }
-  while (psDroid != nullptr);
-
-  /* get average */
-  if (bDroidInClusterMoving == TRUE)
-  {
-    *piX /= iNumObj;
-    *piY /= iNumObj;
-    *piZ /= iNumObj;
-
-    /* invert y to match QSOUND axes */
-    *piY = (GetHeightOfMap() << TILE_SHIFT) - *piY;
-  }
-
-  return bDroidInClusterMoving;
-}
-
-/*
  * audio_GetNewClusterObject
  *
  * get next droid in cluster if current object dead

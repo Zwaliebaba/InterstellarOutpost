@@ -2,7 +2,6 @@
 
 /* lex -p scr_ -o Script_l.c Script.l */
 #define YYNEWLINE 10
-#define INITIAL 0
 #define COMMENT 2
 #define SLCOMMENT 4
 #define QUOTE 6
@@ -924,60 +923,6 @@ void scr__reset()
   YY_INIT;
   scr_lineno = 1;		/* line number */
 }
-
-/* get input char with pushback */
-YY_DECL int input()
-{
-  int c;
-#ifndef YY_PRESERVE
-  if (scr__end > scr_leng)
-  {
-    scr__end--;
-    memmove(scr_text + scr_leng, scr_text + scr_leng + 1, static_cast<size_t>(scr__end - scr_leng));
-    c = scr__save;
-    YY_USER;
-#else
-	if (scr__push < scr__save+YYLMAX) {
-		c = *scr__push++;
-#endif
-  }
-  else
-    c = scr_getc();
-  scr__lastc = c;
-  if (c == YYNEWLINE)
-    scr_lineno++;
-  if (c == EOF) /* scr_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
-    return 0;
-  return c;
-}
-
-/*f
- * pushback char
- */
-YY_DECL int unput(int c)
-{
-#ifndef YY_PRESERVE
-  if (scr__end >= YYLMAX) { YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E")); }
-  if (scr__end > scr_leng)
-  {
-    scr_text[scr_leng] = scr__save;
-    memmove(scr_text + scr_leng + 1, scr_text + scr_leng, static_cast<size_t>(scr__end - scr_leng));
-    scr_text[scr_leng] = 0;
-  }
-  scr__end++;
-  scr__save = static_cast<char>(c);
-#else
-	if (scr__push <= scr__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		*--scr__push = c;
-#endif
-  if (c == YYNEWLINE)
-    scr_lineno--;
-  /* endif */
-  return c;
-}
-
 
 /* Set the current input buffer for the lexer */
 void scriptSetInputBuffer(UBYTE* pBuffer, UDWORD size)

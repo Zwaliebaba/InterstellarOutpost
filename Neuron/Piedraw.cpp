@@ -26,8 +26,6 @@ static SDWORD polyCount = 0;
 static void pie_PiePoly(PIEPOLY* poly, BOOL bClip);
 static void pie_PiePolyFrame(PIEPOLY* poly, SDWORD frame, BOOL bClip);
 
-void DrawTriangleList(BSPPOLYID PolygonNumber);
-
 /*
  *	Source
  */

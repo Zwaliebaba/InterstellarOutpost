@@ -380,16 +380,7 @@ void pie_Water(SDWORD texPage, SDWORD x0, SDWORD y0, SDWORD x1, SDWORD y1, SDWOR
   pie_D3DPoly(&renderPoly);	   // draw the polygon ... this is an inline function
 }
 
-#define FOG_RED 00
-#define FOG_GREEN 00
-#define FOG_BLUE 80
-#define MIST_RED 00
-#define MIST_GREEN 80
-#define MIST_BLUE 00
-#define FOG_DEPTH 3000
 #define FOG_RATE 4
-#define MIST_HEIGHT 100
-#define SPECULAR_FOG_AND_MIST 0
 
 void pie_AddFogandMist(SDWORD depth, SDWORD height, PIELIGHT* pColour, PIELIGHT* pSpecular)
 {

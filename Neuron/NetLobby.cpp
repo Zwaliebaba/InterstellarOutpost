@@ -28,7 +28,7 @@ BOOL NETsetRegistryEntries(char* name, char* guid, char* file, char* cline, char
 
   strcat(keyname, name);							// add the app name to the key
 
-  RegCreateKeyEx(									// create/open key.
+  RegCreateKeyExA(									// create/open key.
                  HKEY_LOCAL_MACHINE,							// handle of an open key 
                  keyname,									// address of subkey name 
                  0,											// reserved 
@@ -42,11 +42,11 @@ BOOL NETsetRegistryEntries(char* name, char* guid, char* file, char* cline, char
 
   if (ghGameDisp == REG_CREATED_NEW_KEY)			// set the key values.
   {
-    RegSetValueEx(ghGameKey, "Guid", 0, REG_SZ, (const BYTE*)guid, strlen(guid) + 1);	//guid
-    RegSetValueEx(ghGameKey, "File", 0, REG_SZ, (const BYTE*)file, strlen(file) + 1);	//file
-    RegSetValueEx(ghGameKey, "CommandLine", 0, REG_SZ, (const BYTE*)cline, strlen(cline) + 1);	//commandline
-    RegSetValueEx(ghGameKey, "Path", 0, REG_SZ, (const BYTE*)path, strlen(path) + 1);	//path
-    RegSetValueEx(ghGameKey, "CurrentDirectory", 0, REG_SZ, (const BYTE*)cdir, strlen(cdir) + 1);	//currentdir
+    RegSetValueExA(ghGameKey, "Guid", 0, REG_SZ, (const BYTE*)guid, strlen(guid) + 1);	//guid
+    RegSetValueExA(ghGameKey, "File", 0, REG_SZ, (const BYTE*)file, strlen(file) + 1);	//file
+    RegSetValueExA(ghGameKey, "CommandLine", 0, REG_SZ, (const BYTE*)cline, strlen(cline) + 1);	//commandline
+    RegSetValueExA(ghGameKey, "Path", 0, REG_SZ, (const BYTE*)path, strlen(path) + 1);	//path
+    RegSetValueExA(ghGameKey, "CurrentDirectory", 0, REG_SZ, (const BYTE*)cdir, strlen(cdir) + 1);	//currentdir
   }
 
   RegCloseKey(ghGameKey);
@@ -64,7 +64,7 @@ BOOL NETcheckRegistryEntries(char* name, char* guid)
   strcat(basekey, name);		// form base path
 
   // check app exists in registry
-  if (RegOpenKeyEx(HKEY_LOCAL_MACHINE, basekey, 0,KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
+  if (RegOpenKeyExA(HKEY_LOCAL_MACHINE, basekey, 0,KEY_ALL_ACCESS, &key) != ERROR_SUCCESS)
   {
     DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Exist. No Lobby Support"));
     RegCloseKey(key);
@@ -73,7 +73,7 @@ BOOL NETcheckRegistryEntries(char* name, char* guid)
 
   // check guid exists
   resultsize = 256;
-  if (RegQueryValueEx(key, "Guid", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
+  if (RegQueryValueExA(key, "Guid", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
   {
     DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have Guid Entry. No Lobby Support"));
     RegCloseKey(key);
@@ -90,7 +90,7 @@ BOOL NETcheckRegistryEntries(char* name, char* guid)
 
   // check File exists on disk
   resultsize = 256;
-  if (RegQueryValueEx(key, "Path", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
+  if (RegQueryValueExA(key, "Path", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
   {
     DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have An Path Entry. No Lobby Support"));
     RegCloseKey(key);
@@ -98,7 +98,7 @@ BOOL NETcheckRegistryEntries(char* name, char* guid)
   }
   strcpy(path, result);
   resultsize = 256;
-  if (RegQueryValueEx(key, "File", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
+  if (RegQueryValueExA(key, "File", nullptr, &type, (LPBYTE)&result, &resultsize) != ERROR_SUCCESS)
   {
     DBERROR(("NETPLAY: DirectPlay Registry Key Does Not Have An File Entry. No Lobby Support"));
     RegCloseKey(key);

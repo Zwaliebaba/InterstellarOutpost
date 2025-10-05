@@ -20,7 +20,7 @@ using WARZONE_GLOBALS = struct _warzoneGlobals
  *	Local Variables
  */
 
-static WARZONE_GLOBALS warGlobs;//STATIC use or write an access function if you need any of this
+static WARZONE_GLOBALS warGlobs;// use or write an access function if you need any of this
 
 /*
  *	Local ProtoTypes

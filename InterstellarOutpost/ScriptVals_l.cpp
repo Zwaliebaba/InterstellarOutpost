@@ -87,41 +87,7 @@ static int scrv__base[] = {
  * $Header: /u/rd/src/lex/rcs/scrv_lex.c 1.57 1995/12/11 22:14:06 fredw Exp $
  *
  */
-#include <stdlib.h>
-
-#if	__STDC__
 #define YY_ARGS(args)	args
-#else
-#define YY_ARGS(args)	()
-#endif
-
-#ifdef LEX_WINDOWS
-#include <windows.h>
-
-/*
- * define, if not already defined
- * the flag YYEXIT, which will allow
- * graceful exits from scrv_lex()
- * without resorting to calling exit();
- */
-
-#ifndef YYEXIT
-#define YYEXIT	1
-#endif
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling scrv_lex must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* LEX_WINDOWS */
 
 /*
  * Define m_textmsg() to an appropriate function for internationalized messages
@@ -197,8 +163,6 @@ extern int	yt_getc YY_ARGS((void));
 			else { YY_SCANNER; scrv_leng = (n); YY_USER; }
 
 YY_DECL void scrv__reset YY_ARGS((void));
-YY_DECL int input YY_ARGS((void));
-YY_DECL int unput YY_ARGS((int c));
 
 /* functions defined in libl.lib */
 extern int scrv_wrap YY_ARGS((void));
@@ -842,59 +806,6 @@ void scrv__reset()
 {
   YY_INIT;
   scrv_lineno = 1;		/* line number */
-}
-
-/* get input char with pushback */
-YY_DECL int input()
-{
-  int c;
-#ifndef YY_PRESERVE
-  if (scrv__end > scrv_leng)
-  {
-    scrv__end--;
-    memmove(scrv_text + scrv_leng, scrv_text + scrv_leng + 1, static_cast<size_t>(scrv__end - scrv_leng));
-    c = scrv__save;
-    YY_USER;
-#else
-	if (scrv__push < scrv__save+YYLMAX) {
-		c = *scrv__push++;
-#endif
-  }
-  else
-    c = scrv_getc();
-  scrv__lastc = c;
-  if (c == YYNEWLINE)
-    scrv_lineno++;
-  if (c == EOF) /* scrv_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
-    return 0;
-  return c;
-}
-
-/*f
- * pushback char
- */
-YY_DECL int unput(int c)
-{
-#ifndef YY_PRESERVE
-  if (scrv__end >= YYLMAX) { YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E")); }
-  if (scrv__end > scrv_leng)
-  {
-    scrv_text[scrv_leng] = scrv__save;
-    memmove(scrv_text + scrv_leng + 1, scrv_text + scrv_leng, static_cast<size_t>(scrv__end - scrv_leng));
-    scrv_text[scrv_leng] = 0;
-  }
-  scrv__end++;
-  scrv__save = static_cast<char>(c);
-#else
-	if (scrv__push <= scrv__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		*--scrv__push = c;
-#endif
-  if (c == YYNEWLINE)
-    scrv_lineno--;
-  /* endif */
-  return c;
 }
 
 /* Set the current input buffer for the lexer */

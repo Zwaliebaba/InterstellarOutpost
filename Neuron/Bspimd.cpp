@@ -10,10 +10,7 @@
 static iVector* CurrentVertexList = nullptr;
 static int CurrentVertexListCount = 0;
 
-void DrawTriangleList(BSPPOLYID PolygonNumber);
-
 // Local prototypes
-_inline int IsPointOnPlane(PSPLANE psPlane, iVector* vP);
 
 iIMDShape* BSPimd = nullptr;		// This is a global ... it is used in imddraw.c (for speed)
 

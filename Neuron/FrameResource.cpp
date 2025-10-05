@@ -4,11 +4,9 @@
 
 #define SINGLE_BUFFER_LOAD
 
-extern void InitWDG(char* WdgFileName);
-
 // Local prototypes
 void ResetBinaryResourceTypeCount(void);
-void AddBinaryResourceType(char* ResourceType);
+
 static void ReleaseWRF(UBYTE** pBuffer);
 
 static RES_TYPE* psResTypes = nullptr;
@@ -223,8 +221,8 @@ BOOL resLoadFromDisk(STRING* pFileName, UBYTE** ppBuffer, UDWORD* pSize)
   *ppBuffer = pFileBuffer;
 
   // try and open the file
-  auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));
-  HANDLE hFile = CreateFile(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
+  std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
+  HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
   {
     DBERROR(("Couldn't open {}\n{}", pFileName, winErrorToString(GetLastError())));
@@ -341,7 +339,7 @@ void FreeResourceFile(RESOURCEFILE* OldResource)
 
 /*
 	Some routines to handle the loading of binary format files
-	- any type of file that is added to the list using AddBinaryResourceType() will be presummed to be
+	- any type of file that is added to the list using AddBinaResourceType() will be presummed to be
 	binary, and will be loaded from the directory called "olddirectoryname.bin"
 
 	- This is currently only used for files of type IMD on the PSX (when ADD_PIEBINDIR is defined)
@@ -355,15 +353,6 @@ UDWORD BinaryResourceTypeCount = 0;
 
 // Clear out the table of resource types that are stored as binary
 void ResetBinaryResourceTypeCount(void) { BinaryResourceTypeCount = 0; }
-
-void AddBinaryResourceType(char* ResourceType)
-{
-  ASSERT(strlen(ResourceType)<=MAXBINTYPENAME);		// Type name is too long (can only be 3 letters)
-  ASSERT(BinaryResourceTypeCount<=(MAXBINTYPES-1));	// too many types of binary file
-
-  strcpy(BinaryTypeNames[BinaryResourceTypeCount], ResourceType);
-  BinaryResourceTypeCount++;
-}
 
 void resDataInit(RES_DATA* psRes, const char* DebugName, UDWORD DataIDHash, void* pData, UDWORD BlockID)
 {
@@ -766,19 +755,5 @@ static void ReleaseWRF(UBYTE** pBuffer)
 #endif
 
 static UDWORD CurrentFileNameHash;
-
-// Define the table of resource load functions - PSX only
-void resDefineLoadFuncTable(RES_TYPE* ResourceTypes)
-{
-  psResTypes = ResourceTypes;
-
-  // Generate the hashed names of the ascii types
-  RES_TYPE* CurrRes = psResTypes;
-  while (CurrRes->aType)
-  {
-    CurrRes->HashedType = HashString(CurrRes->aType);
-    CurrRes++;
-  }
-}
 
 void SetLastResourceHash(const char* fname) { CurrentFileNameHash = HashStringIgnoreCase(fname); }

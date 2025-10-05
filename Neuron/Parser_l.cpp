@@ -82,41 +82,8 @@ static int audp__base[] = {
  * $Header: /u/rd/src/lex/rcs/audp_lex.c 1.57 1995/12/11 22:14:06 fredw Exp $
  *
  */
-#include <stdlib.h>
 
-#if	__STDC__
 #define YY_ARGS(args)	args
-#else
-#define YY_ARGS(args)	()
-#endif
-
-#ifdef LEX_WINDOWS
-#include <windows.h>
-
-/*
- * define, if not already defined
- * the flag YYEXIT, which will allow
- * graceful exits from audp_lex()
- * without resorting to calling exit();
- */
-
-#ifndef YYEXIT
-#define YYEXIT	1
-#endif
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling audp_lex must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* LEX_WINDOWS */
 
 /*
  * Define m_textmsg() to an appropriate function for internationalized messages
@@ -292,8 +259,6 @@ YY_DECL int audp_leng = 0;		/* audp_text token length */
 static	int audp_LexFatal;
 #endif /* YYEXIT */
 
-#ifndef YY_PRESERVE	/* the efficient default push-back scheme */
-
 static char audp__save;	/* saved audp_text[audp_leng] */
 
 #define	YY_USER	{ /* set up audp_text for user */ \
@@ -304,135 +269,6 @@ static char audp__save;	/* saved audp_text[audp_leng] */
 		audp_text[audp_leng] = audp__save; \
 	}
 
-#else		/* not-so efficient push-back for audp_text mungers */
-
-static	char audp__save [YYLMAX];
-static	char *audp__push = audp__save+YYLMAX;
-
-#define	YY_USER { \
-		size_t n = audp__end - audp_leng; \
-		audp__push = audp__save+YYLMAX - n; \
-		if (n > 0) \
-			memmove(audp__push, audp_text+audp_leng, n); \
-		audp_text[audp_leng] = 0; \
-	}
-#define	YY_SCANNER { \
-		size_t n = audp__save+YYLMAX - audp__push; \
-		if (n > 0) \
-			memmove(audp_text+audp_leng, audp__push, n); \
-		audp__end = audp_leng + n; \
-	}
-
-#endif
-
-#ifdef LEX_WINDOWS
-
-/*
- * When using the windows features of lex,
- * it is necessary to load in the resources being
- * used, and when done with them, the resources must
- * be freed up, otherwise we have a windows app that
- * is not following the rules. Thus, to make audp_lex()
- * behave in a windows environment, create a new
- * audp_lex() which will call the original audp_lex() as
- * another function call. Observe ...
- */
-
-/*
- * The actual lex scanner (usually audp_lex(void)).
- * NOTE: you should invoke audp__init() if you are calling audp_lex()
- * with new input; otherwise old lookaside will get in your way
- * and audp_lex() will die horribly.
- */
-static int win_audp_lex();			/* prototype for windows audp_lex handler */
-
-YYDECL {
-	int wReturnValue;
-	HANDLE hRes_table;
-	unsigned short far *old_audp__la_act;	/* remember previous pointer values */
-	short far *old_audp__final;
-	audp__state_t far *old_audp__begin;
-	audp__state_t far *old_audp__next;
-	audp__state_t far *old_audp__check;
-	audp__state_t far *old_audp__default;
-	short far *old_audp__base;
-
-	/*
-	 * the following code will load the required
-	 * resources for a Windows based parser.
-	 */
-
-	hRes_table = LoadResource (hInst,
-		FindResource (hInst, "UD_RES_audp_LEX", "audp_LEXTBL"));
-	
-	/*
-	 * return an error code if any
-	 * of the resources did not load
-	 */
-
-	if (hRes_table == NULL)
-		return (0);
-	
-	/*
-	 * the following code will lock the resources
-	 * into fixed memory locations for the scanner
-	 * (and remember previous pointer locations)
-	 */
-
-	old_audp__la_act = audp__la_act;
-	old_audp__final = audp__final;
-	old_audp__begin = audp__begin;
-	old_audp__next = audp__next;
-	old_audp__check = audp__check;
-	old_audp__default = audp__default;
-	old_audp__base = audp__base;
-
-	audp__la_act = (unsigned short far *)LockResource (hRes_table);
-	audp__final = (short far *)(audp__la_act + Sizeof_audp__la_act);
-	audp__begin = (audp__state_t far *)(audp__final + Sizeof_audp__final);
-	audp__next = (audp__state_t far *)(audp__begin + Sizeof_audp__begin);
-	audp__check = (audp__state_t far *)(audp__next + Sizeof_audp__next);
-	audp__default = (audp__state_t far *)(audp__check + Sizeof_audp__check);
-	audp__base = (audp__state_t far *)(audp__default + Sizeof_audp__default);
-
-
-	/*
-	 * call the standard audp_lex() code
-	 */
-
-	wReturnValue = win_audp_lex();
-
-	/*
-	 * unlock the resources
-	 */
-
-	UnlockResource (hRes_table);
-
-	/*
-	 * and now free the resource
-	 */
-
-	FreeResource (hRes_table);
-
-	/*
-	 * restore previously saved pointers
-	 */
-
-	audp__la_act = old_audp__la_act;
-	audp__final = old_audp__final;
-	audp__begin = old_audp__begin;
-	audp__next = old_audp__next;
-	audp__check = old_audp__check;
-	audp__default = old_audp__default;
-	audp__base = old_audp__base;
-
-	return (wReturnValue);
-}	/* end function */
-
-static int win_audp_lex() {
-
-#else /* LEX_WINDOWS */
-
 /*
  * The actual lex scanner (usually audp_lex(void)).
  * NOTE: you should invoke audp__init() if you are calling audp_lex()
@@ -441,8 +277,6 @@ static int win_audp_lex() {
  */
 YYDECL
 {
-#endif /* LEX_WINDOWS */
-
   int c, i, audp_base;
   unsigned audp_st;	/* state */
   int audp_fmin, audp_fmax;	/* audp__la_act indices of final states */
@@ -676,19 +510,6 @@ audp__found: YY_DEBUG(m_textmsg(1551, "<final state %d, i = %d>\n", "I num1 num2
   YY_SCANNER;
   i = audp_leng;
   goto audp__again;			/* action fell though */
-
-audp__reject: YY_SCANNER;
-  i = audp_oleng;			/* restore original audp_text */
-  if (++audp_fmin < audp_fmax)
-    goto audp__found;		/* another final state, same length */
-  else
-    goto audp__search;		/* try shorter audp_text */
-
-audp__more: YY_SCANNER;
-  i = audp_leng;
-  if (i > 0)
-    audp__lastc = audp_text[i - 1];
-  goto audp__contin;
 }
 
 /*

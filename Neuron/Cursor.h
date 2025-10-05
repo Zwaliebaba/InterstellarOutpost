@@ -11,18 +11,3 @@ struct CURSOR_LOAD
   PALETTEENTRY* psPalette;					// palette data
 };
 
-// Initialize the cursor system, specifying the maximum size of cursor bitmap
-extern BOOL cursorInitialize(SDWORD width, SDWORD height);
-
-// Shutdown the cursor system
-extern void cursorShutDown(void);
-
-// Load the cursor image data
-extern BOOL cursorLoad(CURSOR_LOAD* psLoadData);
-
-// Start displaying the cursor
-extern BOOL cursorDisplay(void);
-
-// Stop displaying the cursor
-extern BOOL cursorHide(void);
-

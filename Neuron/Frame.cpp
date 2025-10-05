@@ -19,7 +19,7 @@ HWND hWndMain;
 static BOOL bActiveDDraw;
 
 // window class name
-#define WINDOW_CLASS_NAME	"Framework"
+#define WINDOW_CLASS_NAME	"Neuron"
 
 /* Handle for the cursor */
 static HCURSOR hCursor;
@@ -38,10 +38,14 @@ static BOOL winQuit = FALSE;
 
 using FOCUS_STATE = enum _focus_state
 {
-  FOCUS_OUT,  // Window does not have the focus
-  FOCUS_SET,  // Just received WM_SETFOCUS
-  FOCUS_IN,   // Window has got the focus
-  FOCUS_KILL, // Just received WM_KILLFOCUS
+  FOCUS_OUT,
+  // Window does not have the focus
+  FOCUS_SET,
+  // Just received WM_SETFOCUS
+  FOCUS_IN,
+  // Window has got the focus
+  FOCUS_KILL,
+  // Just received WM_KILLFOCUS
 };
 
 FOCUS_STATE focusState, focusLast;
@@ -58,72 +62,13 @@ static BOOL displayMouse = TRUE;
 #define DEF_CURSOR_X		0
 #define DEF_CURSOR_Y		0
 static UDWORD aCursorData[DEF_CURSOR_HEIGHT] = {
-  0x00000000,
-  0x00000000,
-  0x00000040,
-  0x00000060,
-  0x00000070,
-  0x00000078,
-  0x0000007C,
-  0x0000007E,
-  0x0000007F,
-  0x0000807F,
-  0x0000007C,
-  0x0000006C,
-  0x00000046,
-  0x00000006,
-  0x00000003,
-  0x00000003,
-  0x00008001,
-  0x00008001,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
+  0x00000000, 0x00000000, 0x00000040, 0x00000060, 0x00000070, 0x00000078, 0x0000007C, 0x0000007E, 0x0000007F, 0x0000807F, 0x0000007C,
+  0x0000006C, 0x00000046, 0x00000006, 0x00000003, 0x00000003, 0x00008001, 0x00008001, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 };
 static UDWORD aCursorMask[DEF_CURSOR_HEIGHT] = {
-  0xffffff7f,
-  0xffffff3f,
-  0xffffff1f,
-  0xffffff0f,
-  0xffffff07,
-  0xffffff03,
-  0xffffff01,
-  0xffffff00,
-  0xffff7f00,
-  0xffff3f00,
-  0xffff1f00,
-  0xffffff01,
-  0xffffff10,
-  0xffffff30,
-  0xffff7f78,
-  0xffff7ff8,
-  0xffff3ffc,
-  0xffff3ffc,
-  0xffff7ffe,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
-  0xffffffff,
+  0xffffff7f, 0xffffff3f, 0xffffff1f, 0xffffff0f, 0xffffff07, 0xffffff03, 0xffffff01, 0xffffff00, 0xffff7f00, 0xffff3f00, 0xffff1f00,
+  0xffffff01, 0xffffff10, 0xffffff30, 0xffff7f78, 0xffff7ff8, 0xffff3ffc, 0xffff3ffc, 0xffff7ffe, 0xffffffff, 0xffffffff, 0xffffffff,
+  0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff,
 };
 
 /************************************************************************************
@@ -142,7 +87,7 @@ static SDWORD FrameCounts[TIMESPAN];
 static SDWORD Frames; // Number of frames elapsed since start
 static SDWORD LastFrames;
 static SDWORD RecentFrames; // Number of frames in last second
-static SDWORD PresSeconds;  // Number of seconds since execution started
+static SDWORD PresSeconds; // Number of seconds since execution started
 static SDWORD LastSeconds;
 static SDWORD FrameRate; // Average frame rate since start
 static SDWORD FrameIndex;
@@ -191,12 +136,6 @@ static void MaintainFrameStuff(void)
 /* Return the current frame rate */
 UDWORD frameGetFrameRate(void) { return RecentAverage; }
 
-/* Return the overall frame rate */
-UDWORD frameGetOverallRate(void) { return FrameRate; }
-
-/* Return the frame rate for the last second */
-UDWORD frameGetRecentRate(void) { return RecentFrames; }
-
 UDWORD frameGetFrameNumber(void) { return Frames; }
 
 /* Return the handle for the application window */
@@ -211,8 +150,8 @@ STRING* winErrorToString(SDWORD error)
 #ifdef _WIN32
   char* lpMsgBuf;
 
-  FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, error,
-                MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), // Default language
+  FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, error, MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
+                // Default language
                 (LPTSTR)&lpMsgBuf, 0, nullptr);
 
   // Copy the string.
@@ -227,11 +166,6 @@ STRING* winErrorToString(SDWORD error)
 
   return winErrorString;
 }
-
-/* If cursor on is TRUE the windows cursor will be displayed over the game window
- * (and in full screen mode).  If it is FALSE the cursor will not be displayed.
- */
-void frameShowCursor(BOOL cursorOn) { displayMouse = cursorOn; }
 
 /* Set the current cursor from a cursor handle */
 void frameSetCursor(HCURSOR hNewCursor)
@@ -269,7 +203,7 @@ void frameSetCursorFromRes(WORD resID)
 
       if (nextCursor >= MAX_CURSORS)
         nextCursor = MAX_CURSORS - 1;
-      hNewCursor = LoadCursorA(hInstance, MAKEINTRESOURCE(resID));
+      hNewCursor = LoadCursorA(hInstance, MAKEINTRESOURCEA(resID));
       if (hNewCursor != nullptr)
       {
         //store it
@@ -306,59 +240,59 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
   }
   switch (message)
   {
-    case WM_SETFOCUS: DBP1("WM_SETFOCUS\n");
-      if (focusState != FOCUS_IN)
-      {
-        DBP1("FOCUS_SET\n");
-        focusState = FOCUS_SET;
-        DInpMouseAcc(DINP_MOUSEACQUIRE);
-      }
-      return 0;
-    case WM_KILLFOCUS: DBP1("WM_KILLFOCUS\n");
-      if (focusState != FOCUS_OUT)
-      {
-        DBP1("FOCUS_KILL\n");
-        focusState = FOCUS_KILL;
-        DInpMouseAcc(DINP_MOUSERELEASE);
-      }
-      /* Have to tell the input system that we've lost focus */
-      inputProcessMessages(message, wParam, lParam);
-      return 0;
-    /* might need to catch this as well for direct input
-         - but I think it is covered by WM_ACTIVATEAPP
+  case WM_SETFOCUS: DBP1("WM_SETFOCUS\n");
+    if (focusState != FOCUS_IN)
+    {
+      DBP1("FOCUS_SET\n");
+      focusState = FOCUS_SET;
+      DInpMouseAcc(DINP_MOUSEACQUIRE);
+    }
+    return 0;
+  case WM_KILLFOCUS: DBP1("WM_KILLFOCUS\n");
+    if (focusState != FOCUS_OUT)
+    {
+      DBP1("FOCUS_KILL\n");
+      focusState = FOCUS_KILL;
+      DInpMouseAcc(DINP_MOUSERELEASE);
+    }
+    /* Have to tell the input system that we've lost focus */
+    inputProcessMessages(message, wParam, lParam);
+    return 0;
+  /* might need to catch this as well for direct input
+       - but I think it is covered by WM_ACTIVATEAPP
 
-          case WM_ACTIVATE:
-            res = LOWORD(wParam);
-            if (res == WA_ACTIVE || res == WA_CLICKACTIVE)
-            {
-            }
-            else
-            {
-            }
-            break;*/
-    case WM_ACTIVATEAPP:
-      /* Surprise Surprise windows doesn't always sent a WM_SETFOCUS
-       * or WM_KILLFOCUS when the active application changes, so we've
-       * got to look at WM_ACTIVATEAPP as well.
-       */
-      if (static_cast<BOOL>(wParam))
-      {
-        /* We are being activated */
-        DBP1("WM_ACTIVATEAPP  TRUE\n");
-        PostMessage(hWndMain, WM_SETFOCUS, 0, 0);
-      }
-      else
-      {
-        /* We are being deactivated */
-        DBP1("WM_ACTIVATEAPP  FALSE\n");
-        PostMessage(hWndMain, WM_KILLFOCUS, 0, 0);
-      }
+        case WM_ACTIVATE:
+          res = LOWORD(wParam);
+          if (res == WA_ACTIVE || res == WA_CLICKACTIVE)
+          {
+          }
+          else
+          {
+          }
+          break;*/
+  case WM_ACTIVATEAPP:
+    /* Surprise Surprise windows doesn't always sent a WM_SETFOCUS
+     * or WM_KILLFOCUS when the active application changes, so we've
+     * got to look at WM_ACTIVATEAPP as well.
+     */
+    if (static_cast<BOOL>(wParam))
+    {
+      /* We are being activated */
+      DBP1("WM_ACTIVATEAPP  TRUE\n");
+      PostMessage(hWndMain, WM_SETFOCUS, 0, 0);
+    }
+    else
+    {
+      /* We are being deactivated */
+      DBP1("WM_ACTIVATEAPP  FALSE\n");
+      PostMessage(hWndMain, WM_KILLFOCUS, 0, 0);
+    }
+    return 0;
+  case WM_SYSCOMMAND:
+    if ((wParam & 0xfff0) == SC_SCREENSAVE)
       return 0;
-    case WM_SYSCOMMAND:
-      if ((wParam & 0xfff0) == SC_SCREENSAVE)
-        return 0;
-      break;
-    case WM_SETCURSOR:
+    break;
+  case WM_SETCURSOR:
     {
       if (LOWORD(lParam) == HTCLIENT)
       {
@@ -367,9 +301,7 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
         {
           res = ShowCursor(FALSE);
           if (res >= 0)
-          {
             Fatal("WM_SETCURSOR off: cursor count out of sync");
-          }
           mouseOn = FALSE;
         }
         //				if (GetCursor() != hCursor)
@@ -384,9 +316,7 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
         {
           res = ShowCursor(TRUE);
           if (res < 0)
-          {
             Fatal("WM_SETCURSOR on: cursor count out of sync");
-          }
           mouseOn = TRUE;
         }
         SetCursor(hInternalCursor);
@@ -394,24 +324,24 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
       }
     }
     break;
-    case WM_CLOSE:
-      /* Request for the application to end */
-      res = MessageBox(hWndMain, "Do you want to quit?", "Confirmation", MB_ICONQUESTION | MB_YESNO);
-      if (res == IDYES)
-        winQuit = TRUE;
-      return 0;
-    case WM_DESTROY:
-      /* Shut down the game and quit */
+  case WM_CLOSE:
+    /* Request for the application to end */
+    res = MessageBoxA(hWndMain, "Do you want to quit?", "Confirmation", MB_ICONQUESTION | MB_YESNO);
+    if (res == IDYES)
       winQuit = TRUE;
-      return 0;
-    case WM_SIZE:
-      /* Just ignore this */
-      return 0;
-    case WM_ERASEBKGND:
-      // Tell windows we have erased the background - cos we will when we draw next.
-      return 1;
-    default:
-      break;
+    return 0;
+  case WM_DESTROY:
+    /* Shut down the game and quit */
+    winQuit = TRUE;
+    return 0;
+  case WM_SIZE:
+    /* Just ignore this */
+    return 0;
+  case WM_ERASEBKGND:
+    // Tell windows we have erased the background - cos we will when we draw next.
+    return 1;
+  default:
+    break;
   }
 
   /* Default behaviour for any messages not dealt with above */
@@ -422,21 +352,14 @@ static long FAR PASCAL Wndproc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lP
   return DefWindowProc(hWnd, message, wParam, lParam);
 }
 
-/* The default window procedure for the library.
- * This is initially set to the standard DefWindowProc, but can be changed
- * by this function
- */
-extern void frameSetWindowProc(DEFWINPROCTYPE winProc) { frameWinProc = winProc; }
-
 static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD width, UDWORD height)
 {
-  WNDCLASS wc;
+  WNDCLASSA wc;
   RECT sWinSize;
   STRING* pMsgBuf;
 
   /* Create the default cursor for the app - a simple arrow */
-  hInternalCursor = CreateCursor(hInstance, DEF_CURSOR_X, DEF_CURSOR_Y, DEF_CURSOR_WIDTH, DEF_CURSOR_HEIGHT,
-                                 aCursorMask, aCursorData);
+  hInternalCursor = CreateCursor(hInstance, DEF_CURSOR_X, DEF_CURSOR_Y, DEF_CURSOR_WIDTH, DEF_CURSOR_HEIGHT, aCursorMask, aCursorData);
   if (hInternalCursor == nullptr)
   {
     FormatMessage(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM, nullptr, GetLastError(),
@@ -452,20 +375,19 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
 
   /* Create a windows class for the application */
   wc.style = CS_DBLCLKS | // Want to get double click messages
-    CS_PARENTDC;          // Single DC for the window - should speed things
+    CS_PARENTDC; // Single DC for the window - should speed things
   // up a bit
   wc.lpfnWndProc = Wndproc;
   wc.cbClsExtra = 0;
   wc.cbWndExtra = 0;
   wc.hInstance = hInstance;
   wc.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
-  wc.hCursor = nullptr; //hCursor;
+  wc.hCursor = nullptr;
   wc.hbrBackground = static_cast<HBRUSH>(GetStockObject(NULL_BRUSH));
-  //(COLOR_WINDOW+1); //GetStockObject( WHITE_BRUSH );
   wc.lpszMenuName = nullptr;
   wc.lpszClassName = WINDOW_CLASS_NAME;
 
-  BOOL rc = RegisterClass(&wc);
+  BOOL rc = RegisterClassA(&wc);
   if (!rc)
   {
     DBERROR(("Failed to register windows class"));
@@ -486,11 +408,8 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
   sWinSize.top = 0;
 
   /* Create the main window */
-  hWndMain = CreateWindowEx(WIN_EXSTYLE,                         // Extended window style, defined in WinMain.h
-                            "Framework", pWindowName, WIN_STYLE, // Window style, defined in WinMain.h
-                            0, 0,                                // Initial window location
-                            sWinSize.right, sWinSize.bottom,     // Initial window size
-                            nullptr, nullptr, hInstance, nullptr);
+  hWndMain = CreateWindowExA(WIN_EXSTYLE, WINDOW_CLASS_NAME, pWindowName, WIN_STYLE, 0, 0, sWinSize.right, sWinSize.bottom, nullptr,
+                             nullptr, hInstance, nullptr);
 
   if (!hWndMain)
   {
@@ -504,13 +423,13 @@ static BOOL winInitApp(HINSTANCE hInstance, const STRING* pWindowName, UDWORD wi
   return TRUE;
 }
 
-BOOL frameInitialize(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth,
-                     BOOL fullScreen, BOOL bVidMem)
+BOOL frameInitialize(HINSTANCE hInst, const STRING* pWindowName, UDWORD width, UDWORD height, UDWORD bitDepth, BOOL fullScreen,
+                     BOOL bVidMem)
 {
   HWND hWndPrev;
 
   /* exit if existing window with pWindowName name (i.e. only run one version) */
-  if ((hWndPrev = FindWindow(WINDOW_CLASS_NAME, pWindowName)) != nullptr)
+  if ((hWndPrev = FindWindowA(WINDOW_CLASS_NAME, pWindowName)) != nullptr)
   {
     SetForegroundWindow(hWndPrev);
     return FALSE;
@@ -642,13 +561,10 @@ void frameShutDown(void)
   memShutDown();
 
   //unregister the windows class (incase we want to recreate it
-  UnregisterClass(WINDOW_CLASS_NAME, hInstance);
+  UnregisterClassA(WINDOW_CLASS_NAME, hInstance);
 }
 
-BOOL loadFile(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize)
-{
-  return loadFile2(pFileName, ppFileData, pFileSize, TRUE);
-}
+BOOL loadFile(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize) { return loadFile2(pFileName, ppFileData, pFileSize, TRUE); }
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 // if allocate mem is true then the memory is allocated ... else it is already in ppFileData, and the max size is in pFileSize ... this is adjusted to the actual loaded file size
@@ -665,50 +581,36 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   DBPRINTF(("FOPEN ! {}\n", pFileName));
 #endif
 
-  auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));
+  std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
   pFileHandle = fopen(fullname.c_str(), "rb");
   if (pFileHandle == nullptr)
-  {
     DBERROR(("Couldn't open {}", pFileName));
-  }
 
   /* Get the length of the file */
   if (fseek(pFileHandle, 0, SEEK_END) != 0)
-  {
     DBERROR(("SEEK_END failed for %s", pFileName));
-  }
   FileSize = ftell(pFileHandle);
   if (fseek(pFileHandle, 0, SEEK_SET) != 0)
-  {
     DBERROR(("SEEK_SET failed for %s", pFileName));
-  }
 
   if (AllocateMem == TRUE)
   {
     *ppFileData = static_cast<UBYTE*>(malloc(FileSize+1));
     if (*ppFileData == nullptr)
-    {
       DBERROR(("Out of memory"));
-    }
   }
   else
   {
     if (FileSize > *pFileSize)
-    {
       DBERROR(("no room for file"));
-    }
     ASSERT(*ppFileData != NULL);
   }
   /* Load the file data */
   if (fread(*ppFileData, 1, FileSize, pFileHandle) != FileSize)
-  {
     DBERROR(("Read failed for %s", pFileName));
-  }
 
   if (fclose(pFileHandle) != 0)
-  {
     DBERROR(("Close failed for %s", pFileName));
-  }
 
   // Add the terminating zero
   *(*ppFileData + FileSize) = 0;
@@ -722,67 +624,30 @@ BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD buffer
   DWORD bytesRead;
 
   // try and open the file
-  auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));
-  HANDLE hFile = CreateFile(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
-                            nullptr);
+  const std::string fullname = to_string(FileSys::GetSubDirectoryA()) + pFileName;
+  HANDLE hFile = CreateFileA(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, nullptr);
   if (hFile == INVALID_HANDLE_VALUE)
-  {
     DBERROR(("Couldn't open %s\n%s", pFileName, winErrorToString(GetLastError())));
-  }
 
   // get the size of the file
   *pSize = GetFileSize(hFile, nullptr);
   if (*pSize >= bufferSize)
-  {
     DBERROR(("file too big !!:%s size %d\n", pFileName, *pSize));
-  }
 
   // load the file into the buffer
   BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
   if (!retVal || *pSize != bytesRead)
-  {
     DBERROR(("Couldn't read data from %s\n%s", pFileName, winErrorToString(GetLastError())));
-  }
   pFileBuffer[*pSize] = 0;
 
   retVal = CloseHandle(hFile);
   if (!retVal)
-  {
     DBERROR(("Couldn't close {}\n%s", pFileName, winErrorToString(GetLastError())));
-  }
 
   return TRUE;
 }
 
 // as above but returns quietly if no file found
-BOOL loadFileToBufferNoError(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize)
-{
-  DWORD bytesRead;
-
-  // try and open the file
-  auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));
-  HANDLE hFile = CreateFile(fullname.c_str(), GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN,
-                            nullptr);
-  if (hFile == INVALID_HANDLE_VALUE)
-    return FALSE;
-
-  // get the size of the file
-  *pSize = GetFileSize(hFile, nullptr);
-  if (*pSize >= bufferSize)
-    return FALSE;
-
-  // load the file into the buffer
-  BOOL retVal = ReadFile(hFile, pFileBuffer, *pSize, &bytesRead, nullptr);
-  if (!retVal || *pSize != bytesRead)
-    return FALSE;
-  pFileBuffer[*pSize] = 0;
-
-  retVal = CloseHandle(hFile);
-  if (!retVal)
-    return FALSE;
-
-  return TRUE;
-}
 
 /* Save the data in the buffer into the given file */
 BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
@@ -790,19 +655,13 @@ BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize)
   /* open the file */
   FILE* pFile = fopen(pFileName, "wb");
   if (!pFile)
-  {
     DBERROR(("Couldn't open %s", pFileName));
-  }
 
   if (fwrite(pFileData, fileSize, 1, pFile) != 1)
-  {
     DBERROR(("Write failed for %s: %s", pFileName, winErrorToString(GetLastError())));
-  }
 
   if (fclose(pFile) != 0)
-  {
     DBERROR(("Close failed for %s", pFileName));
-  }
 
   return TRUE;
 }

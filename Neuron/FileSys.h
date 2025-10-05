@@ -3,7 +3,7 @@
 #if (defined(WINAPI_FAMILY) && (WINAPI_FAMILY == WINAPI_FAMILY_DESKTOP_APP))
 constexpr std::wstring_view BaseDirectory{L"Assets"};
 #else
-constexpr std::wstring_view BaseDirectory {L"C:\\Users\\zwali\\source\\InterstellarOutpost\\InterstellarOutpost\\Assets\\"};
+constexpr std::wstring_view BaseDirectory {L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\Assets\\"};
 #endif
 
 namespace Neuron
@@ -17,7 +17,7 @@ namespace Neuron
 
       [[nodiscard]] static hstring GetSubDirectoryA()
       {
-        return L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\InterstellarOutpost\\AppX\\Assets\\";
+        return L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\Assets\\";
       }
 
       static void SetSubdirectory(const hstring& _subdir = L"");

@@ -42,11 +42,6 @@ enum FRAME_STATUS
  */
 extern FRAME_STATUS frameUpdate(void);
 
-/* If cursor on is TRUE the windows cursor will be displayed over the game window
- * (and in full screen mode).  If it is FALSE the cursor will not be displayed.
- */
-extern void frameShowCursor(BOOL cursorOn);
-
 /* Set the current cursor from a cursor handle */
 extern void frameSetCursor(HCURSOR hNewCursor);
 
@@ -62,12 +57,6 @@ extern UDWORD frameGetFrameNumber(void);
 
 /* Return the current frame rate */
 extern UDWORD frameGetFrameRate(void);
-
-/* Return the overall frame rate */
-extern UDWORD frameGetOverallRate(void);
-
-/* Return the frame rate for the last second */
-extern UDWORD frameGetRecentRate(void);
 
 /* The handle for the application window */
 extern HWND frameGetWinHandle(void);
@@ -88,7 +77,6 @@ extern STRING* winErrorToString(SDWORD error);
  * Call this function with NULL to reset to DefWindowProc.
  */
 using DEFWINPROCTYPE = LRESULT(*)(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
-extern void frameSetWindowProc(DEFWINPROCTYPE winProc);
 
 /* Load the file with name pointed to by pFileName into a memory buffer. */
 extern BOOL loadFile(const STRING* pFileName,		// The filename
@@ -105,10 +93,6 @@ extern BOOL saveFile(STRING* pFileName, UBYTE* pFileData, UDWORD fileSize);
 
 // load a file from disk into a fixed memory buffer
 extern BOOL loadFileToBuffer(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
-// as above but returns quietly if no file found
-extern BOOL loadFileToBufferNoError(const STRING* pFileName, UBYTE* pFileBuffer, UDWORD bufferSize, UDWORD* pSize);
-
-extern SDWORD ftol(float f);
 
 UINT HashString(const char* String);
 UINT HashStringIgnoreCase(const char* String);

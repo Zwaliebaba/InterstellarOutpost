@@ -58,19 +58,6 @@ typedef struct yyTypedRules_tag {	/* Typed rule table */
  *
  */
 
-#ifdef PSX
-/* A few definitions so the yacc generated code will compile on the PSX.
- * These shouldn't actually be used by any code that is run on the PSX, it
- * just keeps the compiler happy.
- */
-
-//static int printf(char* c, ...)
-//{
-//	return 0;
-//}
-
-#endif
-
 #include "audio.h"
 #include "droid.h"
 #include "GTime.h"
@@ -135,7 +122,7 @@ BOOL scrvCheckArrayIndex(SDWORD base, ARRAY_INDEXES* psIndexes, UDWORD* pIndex)
   return TRUE;
 }
 
-using YYSTYPE = union
+union YYSTYPE
 {
   BOOL bval;
   INTERP_TYPE tval;
@@ -157,54 +144,7 @@ using YYSTYPE = union
 #define RUN	266
 extern int scrv_char;
 extern YYSTYPE scrv_lval;
-#if YYDEBUG
-enum YY_Types { YY_t_NoneDefined, YY_t_bval, YY_t_ival, YY_t_sval, YY_t_tval, YY_t_vindex, YY_t_sInit, YY_t_arrayIndex
-};
-#endif
-#if YYDEBUG
-yyTypedRules yyRules[] = {
-	{ "&00: %06 &00",  0},
-	{ "%06: %07",  0},
-	{ "%06: %06 %07",  0},
-	{ "%08:",  0},
-	{ "%07: %01 &11 %08 &12 %09 &13",  0},
-	{ "%10:",  0},
-	{ "%07: %01 &10 &05 %10 &12 %09 &13",  0},
-	{ "%01: &09 &05",  3},
-	{ "%09:",  0},
-	{ "%09: %11",  0},
-	{ "%09: %09 %11",  0},
-	{ "%11: %03 &06 %02",  0},
-	{ "%04: &14 &03 &15",  7},
-	{ "%05: %04",  7},
-	{ "%05: %05 &14 &03 &15",  7},
-	{ "%03: &07",  5},
-	{ "%03: &08 %05",  5},
-	{ "%02: &02",  6},
-	{ "%02: &03",  6},
-	{ "%02: &05",  6},
-{ "$accept",  0},{ "error",  0}
-};
-yyNamedType yyTokenTypes[] = {
-	{ "$end",  0,  0},
-	{ "error",  256,  0},
-	{ "BOOLEAN",  257,  1},
-	{ "INTEGER",  258,  2},
-	{ "IDENT",  259,  3},
-	{ "QTEXT",  260,  3},
-	{ "TYPE",  261,  4},
-	{ "VAR",  262,  5},
-	{ "ARRAY",  263,  5},
-	{ "SCRIPT",  264,  0},
-	{ "STORE",  265,  0},
-	{ "RUN",  266,  0},
-	{ "'{'",  123,  0},
-	{ "'}'",  125,  0},
-	{ "'['",  91,  0},
-	{ "']'",  93,  0}
 
-};
-#endif
 static short yydef[] = {65535, 65531, 65527, 3};
 static short yyex[] = {0, 0, 65535, 1, 125, 21, 65535, 1, 125, 21, 65535, 1};
 static short yyact[] = {
@@ -446,27 +386,7 @@ YYSTYPE scrv_lval;				/* scrv_lex() sets this */
 int scrv_char;
 static int yynerrs;
 
-#if YYDEBUG
-int scrv_debug = 0;		/* debug if this flag is set */
-extern char	*yysvar[];	/* table of non-terminals (aka 'variables') */
-extern yyNamedType yyTokenTypes[];	/* table of terminals & their types */
-extern short	yyrmap[], yysmap[];	/* map internal rule/states */
-extern int	yynstate, yynvar, yyntoken, yynrule;
-
-extern int	yyGetType YY_ARGS((int));	/* token type */
-extern char	*yyptok YY_ARGS((int));	/* printable token string */
-extern int	yyExpandName YY_ARGS((int, int, char *, int));
-				  /* expand yyRules[] or yyStates[] */
-static char *	yygetState YY_ARGS((int));
-
-#define yyassert(condition, msg, arg) \
-	if (!(condition)) { \
-		printf(m_textmsg(2824, "\nyacc bug: ", "E")); \
-		printf(msg, arg); \
-		YYABORT; }
-#else /* !YYDEBUG */
 #define yyassert(condition, msg, arg)
-#endif
 
 // Lookup a type
 BOOL scrvLookUpType(STRING* pIdent, INTERP_TYPE* pType)

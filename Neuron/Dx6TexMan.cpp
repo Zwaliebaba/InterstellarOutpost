@@ -9,8 +9,6 @@
 #define HIGH_RES_PAGES 9
 #define BIG_TEXTURE_SIZE 256
 #define SMALL_TEXTURE_SIZE 128
-#define RADAR_TEXTURE_SIZE 256
-#define RADAR_SIZE 128
 #define MIN_TEX_MEMORY 1048576
 #define REQ_8BIT_TEX_MEMORY (2*1048576)
 #define REQ_TEX_MEMORY (4*1048576)
@@ -43,7 +41,6 @@ enum TEX_MAN_MODE
  */
 
 TEXTURECONTAINER aTextures[MAX_TEX_PAGES];
-TEXTURECONTAINER radarTexture;
 
 TEXSEARCHINFO texInfo;
 
@@ -576,7 +573,7 @@ void SetMaterial(void)
   HRESULT hResult = pd3d3->CreateMaterial(&psMtrl3, nullptr);
   if (hResult != DD_OK)
   {
-    Fatal("dtm SetMaterial: CreateMaterial failed ({})", hResult);
+    Fatal("dtm SetMaterial: Create Material failed ({})", hResult);
   }
   ZeroMemory(&mtrl, sizeof(D3DMATERIAL));
   mtrl.dwSize = sizeof(D3DMATERIAL);
@@ -654,7 +651,7 @@ BOOL dtm_LoadTexSurface(iTexture* psIvisTex, SDWORD index)
 
   if (!surfLoadFrom8Bit(psSurf4, psIvisTex->width, psIvisTex->height, psIvisTex->bmp, pie_GetWinPal()))
   {
-    Fatal("dtm SetMaterial: CreateMaterial failed.");
+    Fatal("dtm SetMaterial: Create Material failed.");
   }
 
   if (D3DGetAlphaKey() == TRUE)
@@ -682,7 +679,7 @@ BOOL dtm_LoadRadarSurface(BYTE* radarBuffer)
 
   if (!dtm_surfLoadFrom8Bit(psRadarSurf4, 128, 128, radarBuffer, texSize == FULL_8BIT))
   {
-    Fatal("dtm SetMaterial: CreateMaterial failed.");
+    Fatal("dtm SetMaterial: Create Material failed.");
   }
   return dtm_BLTRadarToTex();
 }

@@ -5,7 +5,6 @@
 
 #define	KHZ22					(22050L)
 #define	KHZ11					(11025L)
-#define	MAX_AUDIO_SAMPLES		20
 
 #define	USE_COMPRESSED_SPEECH	0
 

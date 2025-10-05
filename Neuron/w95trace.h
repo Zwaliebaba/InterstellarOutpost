@@ -5,26 +5,23 @@
 // redefine all the MFC macros to point to us
 
 #undef  TRACE
-#define TRACE   OutputDebugStringW95
+#define TRACE   DebugTrace
 
 #undef  TRACE0
-#define TRACE0   OutputDebugStringW95
+#define TRACE0   DebugTrace
 
 #undef  TRACE1
-#define TRACE1   OutputDebugStringW95
+#define TRACE1   DebugTrace
 
 #undef  TRACE2
-#define TRACE2   OutputDebugStringW95
+#define TRACE2   DebugTrace
 
 #undef  TRACE3
-#define TRACE3   OutputDebugStringW95
+#define TRACE3   DebugTrace
 
 // redefine OutputDebugStringA so that it works with 
 // API calls
 #undef OutputDebugString
-#define OutputDebugString   OutputDebugStringW95
-
-// function declarations
-void OutputDebugStringW95(LPCTSTR lpOutputString, ...);
+#define OutputDebugString   DebugTrace
 
 #endif

@@ -150,9 +150,6 @@ BOOL InitRadar(void)
 	memset(radarBuffer,0,(RADWIDTH/2)*(RADHEIGHT/2));
 #endif
 
-  // Set up an image structure for the radar bitmap so we can draw
-  // it useing iV_DrawImageDef().
-
   RadarImage.TPageID = RADAR_3DFX_TPAGEID;	// 3dfx only,radar is hard coded to texture page 31 - sort this out?
   RadarImage.Tu = 0;
   RadarImage.Tv = 0;
@@ -418,8 +415,6 @@ void drawRadar(void)
     iV_UniTransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT, (FILLRED << 16) | (FILLGREEN << 8) | FILLBLUE, FILLTRANS);
   else
     iV_TransBoxFill(RADTLX,RADTLY, RADTLX + RADWIDTH,RADTLY + RADHEIGHT);
-
-  //iV_DrawSemiTransImageDef(&RadarImage,radarBuffer,RadarWidth,RADTLX,RADTLY,192);
 
   pie_RenderRadar(&RadarImage, radarBuffer, RadarWidth,RADTLX,RADTLY);
 
@@ -766,16 +761,8 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         x = x & (~(boxSizeH - 1));
         y = y & (~(boxSizeV - 1));
 
-        //				if( ((y >= sweep) && (y <= sweep+(bh*boxSizeV))) || (RadarRedraw) ) {
-#ifdef PSX
-					x >>= 1;
-					y >>= 1;
-					SSizeH = (SWORD)(boxSizeH*bh) >> 1;
-					SSizeV = (SWORD)(boxSizeV*bw) >> 1;
-#else
         SSizeH = static_cast<SWORD>(boxSizeH) * bh;
         SSizeV = static_cast<SWORD>(boxSizeV) * bw;
-#endif
 
         // Clip the structure box.
         if (x < 0)
@@ -800,16 +787,6 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
         {
           Ptr = screen + x + y * Modulus + OffsetX + OffsetY * Modulus;
           if ((clan == selectedPlayer) AND (gameTime - psStruct->timeLastHit < HIT_NOTIFICATION))
-            /*
-            if(gameTime%250<125)
-            {
-              col = playerCol;
-            }
-            else
-            {
-              col = 165;//COL_RED;
-               }
-            */
             col = flashCol;
           else
             col = playerCol;
@@ -832,14 +809,13 @@ static void DrawRadarObjects(UBYTE* screen, UDWORD Modulus, UWORD boxSizeH, UWOR
           psStruct->radarX = static_cast<UWORD>(x + OffsetX);
           psStruct->radarY = static_cast<UWORD>(y + OffsetY);
         }
-        //				}
       }
   }
 
   //now set up coords for Proximity Messages - but only for selectedPlayer
   for (psProxDisp = apsProxDisp[selectedPlayer]; psProxDisp != nullptr; psProxDisp = psProxDisp->psNext)
   {
-    if (psProxDisp->type == POS_PROXDATA)
+    if (psProxDisp->type == POS_PROXDATA && psProxDisp->psMessage->pViewData)
     {
       psViewProx = static_cast<VIEW_PROXIMITY*>(((VIEWDATA*)psProxDisp->psMessage->pViewData)->pData);
       x = (psViewProx->x / TILE_UNITS) - RadarScrollX;

@@ -2857,7 +2857,6 @@ void intDisplayMissionBackDrop(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset,
     UNUSEDPARAMETER(yOffset);
     UNUSEDPARAMETER(xOffset);
     UNUSEDPARAMETER(psWidget);
-    //		iV_DownloadDisplayBuffer(pMissionBackDrop->bmp);
   }
   scoreDataToScreen();
 }

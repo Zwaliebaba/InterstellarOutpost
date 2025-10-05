@@ -181,19 +181,19 @@ BOOL frameDDEnumerate(void)
 {
   // Do a GetModuleHandle and GetProcAddress in order to get the
   // DirectDrawEnumerateEx function
-  HINSTANCE hDDrawDLL = GetModuleHandle("DDRAW");
+  HINSTANCE hDDrawDLL = GetModuleHandleA("DDRAW");
   if (!hDDrawDLL)
     return FALSE;
 
   numDevices = 0;
 
-  auto pDirectDrawEnumerateEx = (LPDIRECTDRAWENUMERATEEX)GetProcAddress(hDDrawDLL, "DirectDrawEnumerateExA");
+  auto pDirectDrawEnumerateEx = (LPDIRECTDRAWENUMERATEEXA)GetProcAddress(hDDrawDLL, "DirectDrawEnumerateExA");
   if (pDirectDrawEnumerateEx)
     pDirectDrawEnumerateEx(DDEnumCallbackEx, &aDDDeviceGUID[0],
                            DDENUM_ATTACHEDSECONDARYDEVICES | DDENUM_DETACHEDSECONDARYDEVICES | DDENUM_NONDISPLAYDEVICES);
   else
     // Old DirectDraw, so do it the old way
-    DirectDrawEnumerate(DDEnumCallback, &aDDDeviceGUID[0]);
+    DirectDrawEnumerateA(DDEnumCallback, &aDDDeviceGUID[0]);
 
   if (numDevices == 0)
     return FALSE;

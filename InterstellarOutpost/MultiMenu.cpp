@@ -494,11 +494,6 @@ BOOL runMultiRequester(UDWORD id, UDWORD* mode, STRING* chosen, UDWORD* chosenVa
     closeMultiRequester();
     addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP, 3);
   }
-  //	if( id == M_REQUEST_CA)
-  //	{
-  //		closeMultiRequester();
-  //		addMultiRequest("\\multiplay\\customMaps\\*.wrf",MULTIOP_MAP,0);
-  //	}
 
   return FALSE;
 }
@@ -553,7 +548,7 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   char str[128];
   UDWORD x = xOffset + psWidget->x;
   UDWORD y = yOffset + psWidget->y;
-  UDWORD player;//,pl2;
+  UDWORD player;
   iVector Rotation, Position;
 
   UNUSEDPARAMETER(pColours);
@@ -570,40 +565,35 @@ void displayMultiPlayer(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   {
     //c2:name, 
 
-    sprintf(str, "%d:", player, getPlayerName(player));
+    sprintf(str, "%d:%s", player, getPlayerName(player));
 
     strcat(str, getPlayerName(player));
     while (iV_GetTextWidth(str) >= (MULTIMENU_C0 - MULTIMENU_C2 - 10))
       str[strlen(str) - 1] = '\0';
     iV_DrawText(str, x + MULTIMENU_C2, y + MULTIMENU_FONT_OSET);
 
-    //c3-7 alliance
-    //manage buttons by showing or hiding them. gifts only in campaign,
-    //		if(game.type != DMATCH)
+    if (game.alliance != NO_ALLIANCES)
     {
-      if (game.alliance != NO_ALLIANCES)
+      if (alliances[selectedPlayer][player] == ALLIANCE_FORMED)
       {
-        if (alliances[selectedPlayer][player] == ALLIANCE_FORMED)
+        if (player != selectedPlayer && !giftsUp[player])
         {
-          if (player != selectedPlayer && !giftsUp[player])
-          {
-            widgReveal(psWScreen,MULTIMENU_GIFT_RAD + player);
-            widgReveal(psWScreen,MULTIMENU_GIFT_RES + player);
-            widgReveal(psWScreen,MULTIMENU_GIFT_DRO + player);
-            widgReveal(psWScreen,MULTIMENU_GIFT_POW + player);
-            giftsUp[player] = TRUE;
-          }
+          widgReveal(psWScreen,MULTIMENU_GIFT_RAD + player);
+          widgReveal(psWScreen,MULTIMENU_GIFT_RES + player);
+          widgReveal(psWScreen,MULTIMENU_GIFT_DRO + player);
+          widgReveal(psWScreen,MULTIMENU_GIFT_POW + player);
+          giftsUp[player] = TRUE;
         }
-        else
+      }
+      else
+      {
+        if (player != selectedPlayer && giftsUp[player])
         {
-          if (player != selectedPlayer && giftsUp[player])
-          {
-            widgHide(psWScreen,MULTIMENU_GIFT_RAD + player);
-            widgHide(psWScreen,MULTIMENU_GIFT_RES + player);
-            widgHide(psWScreen,MULTIMENU_GIFT_DRO + player);
-            widgHide(psWScreen,MULTIMENU_GIFT_POW + player);
-            giftsUp[player] = FALSE;
-          }
+          widgHide(psWScreen,MULTIMENU_GIFT_RAD + player);
+          widgHide(psWScreen,MULTIMENU_GIFT_RES + player);
+          widgHide(psWScreen,MULTIMENU_GIFT_DRO + player);
+          widgHide(psWScreen,MULTIMENU_GIFT_POW + player);
+          giftsUp[player] = FALSE;
         }
       }
     }

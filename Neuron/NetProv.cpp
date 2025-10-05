@@ -83,7 +83,7 @@ BOOL NETsetupTCPIP(LPVOID* addr, const char* machine)
 
   // and the destination address is.....
   elements[count].guidDataType = DPAID_INet;
-  elements[count].dwDataSize = lstrlen(machine) + 1;
+  elements[count].dwDataSize = lstrlenA(machine) + 1;
   elements[count].lpData = (LPVOID)machine;
   count++;
 
@@ -236,7 +236,7 @@ BOOL NETsetupModem(LPVOID* addr, char* Phoneno, UDWORD modemToUse)
 
   // Phone Number
   elements[count].guidDataType = DPAID_Phone;
-  elements[count].dwDataSize = lstrlen(Phoneno) + 1;				// +1 for terminal
+  elements[count].dwDataSize = lstrlenA(Phoneno) + 1;				// +1 for terminal
   elements[count].lpData = Phoneno;
   count++;
 

@@ -9,8 +9,6 @@
 #define lev__endst 111
 #define lev__nxtmax 692
 #define YY_LA_SIZE 14
-#include <stdio.h>
-#include "Types.h"
 
 static unsigned int lev__la_act[] = {
   15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 15, 30, 16, 30, 30, 20, 30, 21, 30, 21, 30, 30, 22, 27, 20, 15, 15, 15, 15,
@@ -95,48 +93,7 @@ static int lev__base[] = {
   693, 159, 177, 171, 693, 280, 361, 693, 693, 399, 693, 410, 693, 528, 539, 693, 658, 657, 693
 };
 
-/*
- * Copyright 1988, 1992 by Mortice Kern Systems Inc.  All rights reserved.
- * All rights reserved.
- *
- * $Header: /u/rd/src/lex/rcs/lev_lex.c 1.57 1995/12/11 22:14:06 fredw Exp $
- *
- */
-
-#include <stdlib.h>
-#if	__STDC__
 #define YY_ARGS(args)	args
-#else
-#define YY_ARGS(args)	()
-#endif
-
-#ifdef LEX_WINDOWS
-#include <windows.h>
-
-/*
- * define, if not already defined
- * the flag YYEXIT, which will allow
- * graceful exits from lev_lex()
- * without resorting to calling exit();
- */
-
-#ifndef YYEXIT
-#define YYEXIT	1
-#endif
-
-/*
- * the following is the handle to the current
- * instance of a windows program. The user
- * program calling lev_lex must supply this!
- */
-
-#ifdef STRICT
-extern HINSTANCE hInst;	
-#else
-extern HANDLE hInst;	
-#endif
-
-#endif	/* LEX_WINDOWS */
 
 /*
  * Define m_textmsg() to an appropriate function for internationalized messages
@@ -769,56 +726,6 @@ void lev__reset()
 {
   YY_INIT;
   lev_lineno = 1;		/* line number */
-}
-
-/* get input char with pushback */
-YY_DECL int input()
-{
-  int c;
-#ifndef YY_PRESERVE
-  if (lev__end > lev_leng)
-  {
-    lev__end--;
-    memmove(lev_text + lev_leng, lev_text + lev_leng + 1, lev__end - lev_leng);
-    c = lev__save;
-    YY_USER;
-#else
-	if (lev__push < lev__save+YYLMAX) {
-		c = *lev__push++;
-#endif
-  }
-  else
-    c = lev_getc();
-  lev__lastc = c;
-  if (c == YYNEWLINE)
-    lev_lineno++;
-  if (c == EOF) /* lev_getc() can set c=EOF vsc4 wants c==EOF to return 0 */
-    return 0;
-  return c;
-}
-
-YY_DECL int unput(int c)
-{
-#ifndef YY_PRESERVE
-  if (lev__end >= YYLMAX) { YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E")); }
-  if (lev__end > lev_leng)
-  {
-    lev_text[lev_leng] = lev__save;
-    memmove(lev_text + lev_leng + 1, lev_text + lev_leng, lev__end - lev_leng);
-    lev_text[lev_leng] = 0;
-  }
-  lev__end++;
-  lev__save = static_cast<char>(c);
-#else
-	if (lev__push <= lev__save) {
-		YY_FATAL(m_textmsg(1552, "Push-back buffer overflow", "E"));
-	} else {
-		*--lev__push = c;
-#endif
-  if (c == YYNEWLINE)
-    lev_lineno--;
-  /* endif */
-  return c;
 }
 
 /* Set the current input buffer for the lexer */

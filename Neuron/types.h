@@ -27,7 +27,6 @@ using BOOL = int;
 #define SBYTE_MIN	(-128) //(0x80)
 #define SBYTE_MAX	0x7f
 #define UWORD_MAX	0xffff
-#define SWORD_MIN	(-32768) //(0x8000)
 #define SWORD_MAX	0x7fff
 #define UDWORD_MAX	0xffffffff
 #define SDWORD_MIN	(0x80000000)
@@ -35,8 +34,6 @@ using BOOL = int;
 
 /* locale types */
 
-#define LOCAL                   static
-#define STATIC                  static
 #define REGISTER                register
 #define FAST                    register
 #define IMPORT                  extern

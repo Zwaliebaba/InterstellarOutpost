@@ -20,8 +20,6 @@ using FRACT_D = float;
 
 #define ROUND(x) ((x)>=0 ? (SDWORD)((x) + 0.5) : (SDWORD)((x) - 0.5))
 
-#define FAST_FRACTS
-
 #ifdef FAST_FRACTS
 
 #define MAKEFRACT(x) ((FRACT)(x))
@@ -52,8 +50,6 @@ __inline SDWORD MAKEINT_D(float f)
 }
 
 //changed definitions
-//#define MAKEINT(x) ((SDWORD)(x))
-//#define MAKEINT(x) (ftol(x))
 __inline SDWORD MAKEINT(float f)
 {
   SDWORD i;
@@ -62,12 +58,7 @@ __inline SDWORD MAKEINT(float f)
   return i;
 }
 
-//#define fastRoot(x,y) (sqrt(x * x + y * y))
 #define fastRoot(x,y) ((abs(x) > abs(y)) ? (abs(x) + abs(y)/2) : (abs(y) + abs(x)/2))
-
-//unused definitions
-//#define iSQRT_D(x) ((UDWORD)sqrt((double)x))
-//#define iSQRT(x) ((UDWORD)sqrt((double)x))
 
 #else
 
