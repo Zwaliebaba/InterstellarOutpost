@@ -524,14 +524,14 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
   LEVEL_DATASET* psNewLevel,* psBaseData;
   SDWORD i;
 
-  DBPRINTF(("Loading level %s\n", pName));
+  DebugTrace ("Loading level {}\n", pName);
 
   levelLoadType = saveType;
 
   // find the level dataset
   if (!levFindDataSet(pName, &psNewLevel))
   {
-    DBMB(("levLoadData: dataset %s not found - trying to load as WRF", pName));
+    DebugTrace ("levLoadData: dataset {} not found - trying to load as WRF", pName);
     return levLoadSingleWRF(pName);
   }
 
@@ -616,12 +616,12 @@ BOOL levLoadData(const STRING* pName, STRING* pSaveName, SDWORD saveType)
   // load up a base dataset if necessary
   if (psBaseData != nullptr)
   {
-    DBP0(("levLoadData: loading base dataset %s\n", psBaseData->pName));
+    DBP0(("levLoadData: loading base dataset {}\n", psBaseData->pName));
     for (i = 0; i < LEVEL_MAXFILES; i++)
       if (psBaseData->apDataFiles[i])
       {
         // load the data
-        DBPRINTF(("Loading %s ...\n", psBaseData->apDataFiles[i]));
+        DBPRINTF(("Loading {} ...\n", psBaseData->apDataFiles[i]));
         if (!resLoad(psBaseData->apDataFiles[i], i, DisplayBuffer, displayBufferSize))
           return FALSE;
       }

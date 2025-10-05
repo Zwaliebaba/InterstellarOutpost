@@ -80,13 +80,6 @@ startTech[1][0]	RESEARCHSTAT	"R-Vehicle-Body01"
 startTech[1][1]	RESEARCHSTAT	"R-Sys-Spade1Mk1"
 startTech[1][2]	RESEARCHSTAT	"R-Vehicle-Prop-Wheels"
 
-
-/* Briefings */
-//Pete Johnson handles these so please leave setup as he has them!
-numBriefs	int		1	//MAX 2. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB2A_MSG"
-briefVal[0]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-
 /* Objectives */
 //any blips placed at the start of a mission are done here
 numObjectives	int		1			//MAX 3. Needs to be the same as the number of objective blips given next

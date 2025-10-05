@@ -28,7 +28,6 @@ private		BOOL		powFlag;
 public		int		exitX, exitY;
 
 /* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
 trigger skipTrig(wait, 10);
 trigger powModTrig(testStructureModule(player, NULLOBJECT, temp), 30);
 trigger gameLostTrig(every, 20);

@@ -58,7 +58,7 @@ struct RESEARCH : BASE_STATS
   COMP_BASE_STATS** pReplacedArtefacts;/*List of artefacts that are replaced by the above 
 										  result - not necessarily any! 1 to 1 relation with 
 										  above list */
-  struct _viewdata* pViewData;		/*data used to display a message in the 
+  struct VIEWDATA* pViewData;		/*data used to display a message in the 
 										  Intelligence Screen*/
   UWORD iconID;				/* the ID from 'Framer' for which graphic to draw in interface*/
   BASE_STATS* psStat;            /* A stat used to define which graphic is 

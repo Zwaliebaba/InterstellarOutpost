@@ -27,12 +27,10 @@
 #include "multiplay.h"
 #include "netplay.h"
 #include "pieFunc.h"
-#include "seqDisp.h"
 #include "text.h"					 
 #include "vid.h"
 #include "warzoneConfig.h"
 #include "widget.h"
-#include "winMain.h"
 #include "wrappers.h"
 
 #define VERSION_STRING	"VER 1.10"
@@ -76,7 +74,6 @@ BOOL GetInFastPlay(void)
 extern BOOL firstcall;
 extern IMAGEFILE* FrontImages;
 
-BOOL startTutorialMenu(void);
 BOOL startMultiPlayerMenu(void);
 BOOL startOptionsMenu(void);
 BOOL startGameOptionsMenu(void);
@@ -121,33 +118,15 @@ void changeTitleMode(tMode mode)
     case GAME:
       startGameOptionsMenu();
       break;
-#ifdef _WIN32
     case GAME2:
       startGameOptions2Menu();
       break;
-#endif
-    case TUTORIAL:
-      startTutorialMenu();
-      break;
     case OPTIONS:
-      //#ifdef _WIN32
       startOptionsMenu();
-      //#else
-      //		startGameOptionsMenu();
-      //#endif
       break;
     case TITLE:
       startTitleMenu();
       break;
-#ifdef _WIN32
-
-    //	case GRAPHICS:
-    //		startGraphicsOptionsMenu();
-    //		break;
-    case CREDITS:
-      startCreditsScreen(FALSE);
-      break;
-
     case MULTI:
       startMultiPlayerMenu();		// goto multiplayer menu
       break;
@@ -177,7 +156,6 @@ void changeTitleMode(tMode mode)
       bUsingKeyboard = FALSE;
       startKeyMapEditor(TRUE);
       break;
-#endif
     case STARTGAME:
     case QUIT:
     case LOADSAVEGAME:
@@ -206,50 +184,11 @@ BOOL startTitleMenu(void)
   addTopForm();
   addBottomForm();
 
-#ifdef _WIN32
-#ifdef COVERMOUNT	// no multiplayer								
-  addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS2X, FRONTEND_POS2Y, "Demo", FALSE, FALSE);
-#ifdef  MULTIDEMO
-  addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI), FALSE, FALSE);
-#else
-  addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI), FALSE, TRUE);
-#endif
-  addTextButton(FRONTEND_SINGLEPLAYER, FRONTEND_POS4X, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_SINGLE), FALSE, TRUE);
-  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS5X, FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OPTIONS), FALSE, FALSE);
-  addTextButton(FRONTEND_PLAYINTRO, FRONTEND_POS6X, FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_INTRO), FALSE, TRUE);
-#else		// normal
   addTextButton(FRONTEND_SINGLEPLAYER,FRONTEND_POS2X,FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE),FALSE,FALSE);
-  if (!bDisableLobby)
-    addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),FALSE,FALSE);
-  else
-    addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),FALSE,TRUE);
-  addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_TUT),FALSE,FALSE);
+  addTextButton(FRONTEND_MULTIPLAYER, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_MULTI),FALSE,FALSE);
   addTextButton(FRONTEND_OPTIONS, FRONTEND_POS5X,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OPTIONS),FALSE,FALSE);
   addTextButton(FRONTEND_PLAYINTRO, FRONTEND_POS6X,FRONTEND_POS6Y, strresGetString(psStringRes, STR_FE_INTRO),FALSE,FALSE);
-#endif
-
   addTextButton(FRONTEND_QUIT, FRONTEND_POS7X,FRONTEND_POS7Y, strresGetString(psStringRes, STR_FE_QUIT),FALSE,FALSE);
-
-#else
-  // PlayStation 
-#ifdef COVERMOUNT
-  addTextButton(FRONTEND_SINGLEPLAYER, FRONTEND_POS2X, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE2), FALSE, FALSE);
-  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS3X, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_OPTIONS), FALSE, FALSE);
-  addTextButton(FRONTEND_QUIT, FRONTEND_POS4X, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_QUIT), FALSE, FALSE);
-#else
-  addTextButton(FRONTEND_SINGLEPLAYER, FRONTEND_POS2X, FRONTEND_POS2Y, strresGetString(psStringRes, STR_FE_SINGLE2), FALSE, FALSE);
-  addTextButton(FRONTEND_OPTIONS, FRONTEND_POS3X, FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_OPTIONS), FALSE, FALSE);
-#ifdef PSXTUTORIAL
-  addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS4X, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_TUT), FALSE, FALSE);
-#else
-  addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS4X, FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_PRACTICE), FALSE, FALSE);
-#endif
-  //		addTextButton(FRONTEND_DEMO,		FRONTEND_POS4X,FRONTEND_POS4Y, "Demo Mode",FALSE,FALSE);		// remove on release
-  addTextButton(FRONTEND_PLAYINTRO, FRONTEND_POS5X, FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_INTRO), FALSE, FALSE);
-#endif
-  addSelectHelp(); SetCurrentSnapID(&InterfaceSnap, FRONTEND_SINGLEPLAYER);
-
-#endif
   addSideText(FRONTEND_SIDETEXT, FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDEMAIN));
 
   return TRUE;
@@ -262,7 +201,7 @@ BOOL runTitleMenu(void)
   switch (id)
   {
     case FRONTEND_QUIT:
-      changeTitleMode(CREDITS);
+      changeTitleMode(QUIT);
       break;
     case FRONTEND_MULTIPLAYER:
       changeTitleMode(MULTI);
@@ -276,9 +215,6 @@ BOOL runTitleMenu(void)
     case FRONTEND_PLAYINTRO:
       changeTitleMode(SHOWINTRO);
       break;
-    case FRONTEND_TUTORIAL:
-      changeTitleMode(TUTORIAL);
-      break;
     default:
       break;
   }
@@ -287,53 +223,6 @@ BOOL runTitleMenu(void)
   widgDisplayScreen(psWScreen);						// show the widgets currently running
   DrawEnd();
 
-  return TRUE;
-}
-
-BOOL startTutorialMenu(void)
-{
-  addBackdrop();
-  addTopForm();
-  addBottomForm();
-
-  addTextButton(FRONTEND_TUTORIAL, FRONTEND_POS3X,FRONTEND_POS3Y, strresGetString(psStringRes, STR_FE_TUT),FALSE,FALSE);
-  addTextButton(FRONTEND_FASTPLAY, FRONTEND_POS4X,FRONTEND_POS4Y, strresGetString(psStringRes, STR_FE_FASTPLAY),FALSE,FALSE);
-  addSideText(FRONTEND_SIDETEXT,FRONTEND_SIDEX,FRONTEND_SIDEY, strresGetString(psStringRes, STR_FE_SIDETUT));
-  addMultiBut(psWScreen,FRONTEND_BOTFORM,FRONTEND_QUIT, 10, 10, 30, 29, STR_FE_RETURN, IMAGE_RETURN, IMAGE_RETURN_HI,TRUE);
-
-  return TRUE;
-}
-
-BOOL runTutorialMenu(void)
-{
-  UDWORD id = widgRunScreen(psWScreen);						// Run the current set of widgets 
-  switch (id)
-  {
-    case FRONTEND_TUTORIAL:
-      strcpy(pLevelName,TUTORIAL_LEVEL);
-      changeTitleMode(STARTGAME);
-      break;
-
-    case FRONTEND_FASTPLAY:
-      strcpy(pLevelName, "FASTPLAY");
-      changeTitleMode(STARTGAME);
-      break;
-
-    case FRONTEND_QUIT:
-      changeTitleMode(TITLE);
-      break;
-
-    default:
-      break;
-  }
-
-  // If close button pressed then return from this menu.
-  if (CancelPressed())
-    changeTitleMode(TITLE);
-
-  DrawBegin();
-  widgDisplayScreen(psWScreen);						// show the widgets currently running
-  DrawEnd();
   return TRUE;
 }
 
@@ -365,9 +254,6 @@ void frontEndNewGame(void)
   {
     case 1:
       strcpy(pLevelName,DEFAULT_LEVEL);
-      seq_ClearSeqList();
-      seq_AddSeqToList("CAM1\\c001.rpl", nullptr, "CAM1\\c001.txa",FALSE, 0);
-      seq_StartNextFullScreenVideo();
       break;
 
     case 2:
@@ -629,10 +515,7 @@ BOOL startGameOptions2Menu(void)
 
   if (bAllowSubtitles)
   {
-    if (!seq_GetSubtitles())
-      addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS5M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OFF),TRUE,FALSE);
-    else
-      addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS5M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_ON),TRUE,FALSE);
+     addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS5M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_ON),TRUE,FALSE);
   }
   else
     addTextButton(FRONTEND_SUBTITLES_R, FRONTEND_POS6M - 55,FRONTEND_POS5Y, strresGetString(psStringRes, STR_FE_OFF),TRUE,TRUE);
@@ -699,16 +582,6 @@ BOOL runGameOptions2Menu(void)
 
     case FRONTEND_SUBTITLES:
     case FRONTEND_SUBTITLES_R:
-      if (seq_GetSubtitles())
-      {// turn off
-        seq_SetSubtitles(FALSE);
-        widgSetString(psWScreen,FRONTEND_SUBTITLES_R, strresGetString(psStringRes, STR_FE_OFF));
-      }
-      else
-      {// turn on
-        seq_SetSubtitles(TRUE);
-        widgSetString(psWScreen,FRONTEND_SUBTITLES_R, strresGetString(psStringRes, STR_FE_ON));
-      }
       break;
 
     case FRONTEND_SEQUENCE:

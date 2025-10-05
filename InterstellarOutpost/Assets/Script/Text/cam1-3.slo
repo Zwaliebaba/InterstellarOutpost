@@ -183,21 +183,7 @@ private		GROUP		scout1Rep, enemy2GuardRep;
 trigger winLoseTrig(every, 5);
 trigger gameLostTrig(every, 20);
 
-/* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
-trigger obj1Trig(droidInRange(player, 448, 6592, 5*128), 20);
-trigger obj2Trig(droidInRange(player, 7616, 7744, 5*128), 20);
-trigger obj3Trig(droidInRange(player, 5312, 704, 5*128), 20);
-trigger obj4Trig(droidInRange(player, 6848, 3008, 5*128), 20);
-
-/* Triggers: Resource */
-/*
-trigger res1SeenTrig(droidHasSeen(res1, player), 10);
-trigger res1UsedTrig(every, 10);
-*/
-
 /* Triggers: Artifacts */
-//trigger art1SeenTrig(droidHasSeen(art1ID, player), 5);
 trigger art1TakeTrig(droidInRange(player, art1X, art1Y, 171), 5);
 trigger art1PlaceTrig((art1Get==NULLOBJECT), 5);
 

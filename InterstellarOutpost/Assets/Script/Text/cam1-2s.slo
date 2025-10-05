@@ -27,7 +27,6 @@ public		int		exitX, exitY;
 
 
 /* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
 trigger gameLostTrig(every, 20);
 
 event nextLevEvnt;

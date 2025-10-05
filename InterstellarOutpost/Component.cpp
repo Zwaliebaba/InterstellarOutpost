@@ -157,15 +157,13 @@ UDWORD getComponentRadius(BASE_STATS* psComponent)
   if (compID > 0)
   {
     StatGetComponentIMD(psComponent, compID, &ComponentIMD, &MountIMD);
-    //		ComponentIMD = StatGetComponentIMD(psComponent, compID);
     if (ComponentIMD)
       return GetRadius(ComponentIMD);// NULL component,should this be an error?
   }
 
-  //	DBERROR(("Not a valid component"));
   /* VTOL bombs are only stats allowed to have NULL ComponentIMD */
   if ((StatIsComponent(psComponent) != COMP_WEAPON) || ((WEAPON_STATS*)psComponent)->weaponSubClass != WSC_BOMB)
-    DBPRINTF(("ComponentPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
+    DBPRINTF(("ComponentPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__));
 
   return COMPONENT_RADIUS;
 }
@@ -177,7 +175,7 @@ UDWORD getResearchRadius(BASE_STATS* Stat)
   if (ResearchIMD)
     return GetRadius(ResearchIMD);
 
-  DBPRINTF(("ResearchPIE == NULL : File : %s Line : %d\n", __FILE__, __LINE__));
+  DBPRINTF(("ResearchPIE == NULL : File : {} Line : {}\n", __FILE__, __LINE__));
 
   return 100;
 }
@@ -673,7 +671,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
 
   iIMDShape* psShape = (leftFirst ? getLeftPropulsionIMD(psDroid) : getRightPropulsionIMD(psDroid));
   if (psShape != nullptr)
-    pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+    pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
   /* set default components transparent */
   if (psDroid->asBits[COMP_BODY].nStat == 0)
@@ -691,7 +689,6 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
   psShape = BODY_IMD(psDroid, psDroid->player);
   if (psShape != nullptr)
   {
-    // FIXME
     if (psDroid->droidType == DROID_PERSON)
     {
       /* draw body if not animating */
@@ -705,10 +702,10 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
     {
       /* draw body if cyborg not animating */
       if (psDroid->psCurAnim == nullptr || psDroid->psCurAnim->bVisible == FALSE)
-        pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+        pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
     }
     else
-      pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+      pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
   }
 
   /* get propulsion stats */
@@ -727,7 +724,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
 
       if (psJet != nullptr)
       {
-        pie_Draw3DShape(psJet, getStaticTimeValueRange(100, psJet->numFrames), colour /*getPlayerColour(psDroid->player)*/,
+        pie_Draw3DShape(psJet, getStaticTimeValueRange(100, psJet->numFrames), colour ,
                         brightness, specular, pie_ADDITIVE, 200);
       }
     }
@@ -797,7 +794,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
               pie_TRANSLATE(0, 0, psDroid->asWeaps[0].recoilValue / 3);
             }
             if (psShape)
-              pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+              pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
             //if(psDroid->numWeaps) already done this check above?!
             {
@@ -823,7 +820,7 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
             psShape = WEAPON_IMD(psDroid, psDroid->player);
             /* Draw it */
             if (psShape)
-              pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+              pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
             //we have a droid weapon so do we draw a muzzle flash
             if (psShape && psShape->nconnectors)
             {
@@ -904,13 +901,13 @@ void displayCompObj(BASE_OBJECT* psObj, iVector* mountRotation, BOOL bButton)
           psShape = ECM_MOUNT_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
 
           /* Get the ECM graphic assuming it's there.... */
           psShape = ECM_IMD(psDroid, psDroid->player);
           /* Draw it */
           if (psShape)
-            pie_Draw3DShape(psShape, 0, colour/*getPlayerColour(psDroid->player)*/, brightness, specular, pieFlag, iPieData);
+            pie_Draw3DShape(psShape, 0, colour, brightness, specular, pieFlag, iPieData);
           break;
         case DROID_REPAIR:
         case DROID_CYBORG_REPAIR:

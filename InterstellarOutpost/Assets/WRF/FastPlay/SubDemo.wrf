@@ -6,7 +6,6 @@
 /* Directory for Proximity messages and mission briefs */
 directory	"messages"
 
-file		SMSG		"briefsub.txt"
 file		SMSG		"prox1-2.txt"
 
 /* Directory for uncompiled script files */
@@ -16,9 +15,6 @@ file		SCRIPT		"s-demo.slo"
 file		SCRIPT		"s-demo-ai.slo"
 directory       "script\text"
 file		SCRIPT		"cam1daynight.slo"
-
-/* Directory for compiled script files*/
-directory       "script\binary"
 
 /* Directory for script value files*/
 directory       "script\fastplay"

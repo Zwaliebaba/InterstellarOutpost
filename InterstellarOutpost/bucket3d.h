@@ -3,13 +3,9 @@
 #ifndef _bucket3d_h
 #define _bucket3d_h
 
-#ifdef _WIN32
 #define		BUCKET
-#else
-// not working for the playstation yet
-#endif
 
-using RENDER_TYPE = enum _render_type
+enum RENDER_TYPE
 {
   RENDER_DROID,
   RENDER_STRUCTURE,

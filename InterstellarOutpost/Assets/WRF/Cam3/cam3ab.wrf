@@ -6,7 +6,6 @@
 /* Directory for Proximity messages and mission briefs */
 directory	"messages"
 
-file		SMSG		"brief3A-B.txt"
 file		SMSG		"prox3AB.txt"
 
 /* Directory for uncompiled script files */

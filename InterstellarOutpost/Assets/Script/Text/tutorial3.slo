@@ -1082,8 +1082,6 @@ event	firstDroidBuilt(droidBuilt)
 	// Remove Button
 	removeReticuleButton(MANUFACTURE,TRUE);
 
-	playVideo(factoryRPL,NULLSTRING);
-
 	setEventTrigger(firstDroidBuilt,inactive);
 }
 

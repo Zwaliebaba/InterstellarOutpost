@@ -277,35 +277,6 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
     psCurr->psNext = psNew;
   }
 
-#ifdef DEBUG_BLOCK
-  if (!pAlloc) { 
-  // failed to allocate the memory
-#ifdef PSX
-
-  DBPRINTF(("[%s - %d] %d bytes\n", pCallFileName, callLine, size)); blkReport();
-#endif
-  Fatal("Warning: malloc returning NULL - [%s - %d] %d bytes", pCallFileName, callLine, size)); return nullptr;
-  }
-
-  // add the allocated memory into the treap
-  psNode = static_cast<MEM_NODE*>(pAlloc); psNode->pFile = pCallFileName; psNode->line = callLine; psNode->size = allocSize;
-
-  /* Store the new entry in the memory treap */
-  psNode->priority = static_cast<UDWORD>(rand()); psNode->key = (UDWORD)psNode; psNode->pObj = psNode; psNode->psLeft = nullptr;
-  psNode->psRight = nullptr; treapAddNode((TREAP_NODE**)&psHeap->psMemTreap, (TREAP_NODE*)psNode, memBlockCmp);
-
-  /* Now initialise the memory - try to catch unitialised variables */
-  memset((UBYTE*)(psNode) + sizeof(MEM_NODE), SAFETY_ZONE_BYTE, SAFETY_ZONE_SIZE); memset(
-    (UBYTE*)(psNode) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE + allocSize, SAFETY_ZONE_BYTE, SAFETY_ZONE_SIZE);
-#if MEMORY_SET
-  /* The PC initialises malloc'ed memory already, no need to do it again */
-  memset((UBYTE*)(psNode) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE, INITIALISE_BYTE, allocSize);
-#endif
-
-  // offset the return value by the header size
-  pAlloc = (static_cast<UBYTE*>(pAlloc) + sizeof(MEM_NODE) + SAFETY_ZONE_SIZE);
-#endif
-
   psCurr->pLastAllocated = static_cast<UBYTE*>(pAlloc);
   ///* - error trapping an out-of-mem allocation !!!
 
@@ -318,64 +289,6 @@ void* blkAlloc(BLOCK_HEAP* psHeap, SDWORD size)
 // this only does anything whith DEBUG_BLOCK defined
 void blkFree(BLOCK_HEAP* psHeap, void* pMemToFree)
 {
-#ifdef DEBUG_BLOCK
-  MEM_NODE sNode, *psDeleted; SDWORD i, InvalidBottom, InvalidTop; UBYTE* pMemBase;
-#if MEMORY_SET
-  SDWORD Size;
-#endif
-
-  // note the call to free
-  psHeap->free = TRUE; psHeap->pFreeFile = pCallFileName; psHeap->freeLine = callLine;
-
-  // Create a dummy node for the search
-  // This is only looked at by memBlockCmp so only need to set the object and size
-  sNode.pObj = static_cast<UBYTE*>(pMemToFree) - sizeof(MEM_NODE) - SAFETY_ZONE_SIZE; sNode.size = 1;
-
-  /* Get the node for the memory block */
-  psDeleted = (MEM_NODE*)treapDelRec((TREAP_NODE**)&psHeap->psMemTreap, (UDWORD)&sNode, memBlockCmp);
-#ifdef PSX
-  if (psDeleted == NULL)
-  {
-    DBPRINTF(("Invalid pointer passed to blkFree by:\nFile: %s\nLine: %d\n\nAttempt to free already freed pointer?\n",
-      pCallFileName, callLine));
-  }
-#endif
-  ASSERT(
-  (psDeleted != NULL, "Invalid pointer passed to mem_Free by:\n" "File: %s\nLine: %d\n\n" "Attempt to free already freed pointer?"
-    , pCallFileName, callLine)); if (psDeleted)
-  {
-    /* The pointer is valid, check the buffer zones */
-    pMemBase = static_cast<UBYTE*>(pMemToFree) - SAFETY_ZONE_SIZE;
-    InvalidBottom = InvalidTop = 0;
-    for (i = 0; i < SAFETY_ZONE_SIZE; i++)
-    {
-      if (pMemBase[i] != SAFETY_ZONE_BYTE)
-        InvalidBottom++;
-      if (pMemBase[i + psDeleted->size + SAFETY_ZONE_SIZE] != SAFETY_ZONE_BYTE)
-        InvalidTop++;
-    }
-#ifdef PSX
-  if (!(!InvalidBottom && !InvalidTop))
-  {
-    DBPRINTF(("Safety zone on memory overwritten.\n"
-      "%d Invalid bytes (of %d) found below memory buffer.\n" "%d Invalid bytes (of %d) found above memory buffer.\n\n",
-      InvalidBottom, SAFETY_ZONE_SIZE, InvalidTop, SAFETY_ZONE_SIZE));
-    DBPRINTF(("Memory allocated by:\nFile: %s\nLine: %d\n"
-      "Memory freed by:\nFile: %s\nLine: %d\n\n", psDeleted->pFile, psDeleted->line, pCallFileName, callLine));
-  }
-#endif
-  ASSERT(
-  (!InvalidBottom && !InvalidTop, "Safety zone on memory overwritten.\n" "%d Invalid bytes (of %d) found below memory buffer.\n"
-    "%d Invalid bytes (of %d) found above memory buffer.\n\n" "Memory allocated by:\nFile: %s\nLine: %d\n"
-    "Memory freed by:\nFile: %s\nLine: %d\n", InvalidBottom, SAFETY_ZONE_SIZE, InvalidTop, SAFETY_ZONE_SIZE, psDeleted->pFile,
-    psDeleted->line, pCallFileName, callLine));
-
-  /* Trash the memory before it is freed */
-#if MEMORY_SET
-  Size = psDeleted->size; memset(pMemToFree, FREE_BYTE, Size);
-#endif
-  }
-#endif
 }
 
 // Reset a block heap
@@ -386,16 +299,7 @@ void blkReset(BLOCK_HEAP* psHeap)
   SDWORD block = 0, alloc = 0;
 #endif
 
-#ifdef DEBUG_BLOCK
-  if (psHeap->psMemTreap != nullptr)
-  {
-    DBPRINTF(("blkReset: %s at %d: memory allocated :\n", psHeap->pFileName, psHeap->line));
-    memRecReport(psHeap->psMemTreap);
-  } psHeap->psMemTreap = nullptr; psHeap->free = FALSE; psHeap->TotalAllocated = 0; DBP0(
-    ("blkReset: %s at %d: memory usage:\n", psHeap->pFileName, psHeap->line));
-#else
   DBP0(("blkReset: memory usage:\n"));
-#endif
 
   psCurr = psHeap->psBlocks;
   while (psCurr)

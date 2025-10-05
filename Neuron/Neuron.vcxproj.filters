@@ -10,9 +10,6 @@
     <Filter Include="Sound">
       <UniqueIdentifier>{87bb5375-e99c-4d00-b469-82c0d192482c}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Sequence">
-      <UniqueIdentifier>{559c13c2-c39d-47e3-9c73-ab856fb4f7ff}</UniqueIdentifier>
-    </Filter>
     <Filter Include="Script">
       <UniqueIdentifier>{b6de4a82-b7aa-4926-bded-ff35460a100f}</UniqueIdentifier>
     </Filter>
@@ -54,9 +51,6 @@
     <ClCompile Include="Button.cpp">
       <Filter>Widget</Filter>
     </ClCompile>
-    <ClCompile Include="Sequence.cpp">
-      <Filter>Sequence</Filter>
-    </ClCompile>
     <ClCompile Include="Block.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
@@ -76,9 +70,6 @@
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Heap.cpp">
-      <Filter>Framework</Filter>
-    </ClCompile>
-    <ClCompile Include="Image.cpp">
       <Filter>Framework</Filter>
     </ClCompile>
     <ClCompile Include="Input.cpp">
@@ -314,12 +305,6 @@
     <ClInclude Include="Button.h">
       <Filter>Widget</Filter>
     </ClInclude>
-    <ClInclude Include="STREAMER.H">
-      <Filter>Sequence</Filter>
-    </ClInclude>
-    <ClInclude Include="Sequence.h">
-      <Filter>Sequence</Filter>
-    </ClInclude>
     <ClInclude Include="Block.h">
       <Filter>Framework</Filter>
     </ClInclude>
@@ -345,9 +330,6 @@
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="Heap.h">
-      <Filter>Framework</Filter>
-    </ClInclude>
-    <ClInclude Include="Image.h">
       <Filter>Framework</Filter>
     </ClInclude>
     <ClInclude Include="Input.h">

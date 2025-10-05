@@ -43,8 +43,6 @@ file		SSTRMOD		"StructureModifier.txt"
 
 file		SFEAT		"Features.txt"
 
-/*The PC has them all loaded thoroughout the game now*/
-/*messages must be read in before research */
 directory 	"messages"
 file		SMSG		"messages.txt"
 file		SMSG		"ResMessages1.txt"

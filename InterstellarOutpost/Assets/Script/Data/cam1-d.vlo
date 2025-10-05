@@ -93,13 +93,6 @@ startTech	[0]	[18]	RESEARCHSTAT	"R-Wpn-RocketSlow-Accuracy03"
 startTech	[0]	[19]	RESEARCHSTAT	"R-Wpn-RocketSlow-Damage03"
 startTech	[0]	[20]	RESEARCHSTAT	"R-Struc-RprFac-Upgrade03"
 
-
-/* Briefings */
-numBriefs	int		1	//MAX 2. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB1D_MSG2"
-briefVal[0]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
-
 /* Objectives */
 numObjectives	int		1	//MAX 3. Needs to be the same as the number of objective blips given next
 objective[0]	INTMESSAGE	"C1D_OBJ1"

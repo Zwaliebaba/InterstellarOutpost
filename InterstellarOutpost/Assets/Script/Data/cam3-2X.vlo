@@ -36,8 +36,6 @@ droids[10]	DROID	379
 droids[11]	DROID	380
 droids[12]	DROID	381
 
-MissionBrief1	INTMESSAGE	"MB3_2_MSG3"	//warning about VTOL strike
-MissionBrief2	INTMESSAGE	"MB3_2_MSG4"	//Team Alpha OK, lead to LZ
 incomingSnd	SOUND		"PCV456.wav"
 
 badSnd		SOUND		"PCV622.wav"	//"Objective destroyed"

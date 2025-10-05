@@ -30,19 +30,6 @@ lostSnd		SOUND		"PCV470.wav"			//mision failed
 NextLev		LEVEL		"CAM_1CA"	
 timeLimit	INT		72000		//(2 hours) number of seconds*10 for mission, -1 for unlimited
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"MB1C_MSG"
-MissionBrief2		INTMESSAGE		"MB1C2_MSG"
-MissionBrief3		INTMESSAGE		"MB1C3_MSG"
-MissionBrief4		INTMESSAGE		"MB1C4_MSG"
-incomingSnd		SOUND		"PCV456.wav"
-warnSnd		SOUND		"PCV395.wav"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-obj0Msg			INTMESSAGE	"C1C_OBJ1"	//first objective
-obj1Msg			INTMESSAGE	"C1C_LZ1"	//enemy LZ blip
-obj2Msg			INTMESSAGE	"C1C_LZ2"	//enemy LZ blip
-
 transporter	TEMPLATE	"Transporter"	//for enemy transports
 
 /* Proximity: Artifacts */

@@ -882,7 +882,7 @@ BOOL multiGameShutdown(void)
 
   st = getMultiStats(selectedPlayer,TRUE);	// save stats
 
-  saveMultiStats(getPlayerName(selectedPlayer), getPlayerName(selectedPlayer), &st);
+  defaultMultiStats(getPlayerName(selectedPlayer), getPlayerName(selectedPlayer), &st);
   mplayerSubmit();
 
   NETclose();									// close game.

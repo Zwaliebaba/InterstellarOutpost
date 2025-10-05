@@ -3,11 +3,6 @@
  *
  */
 
-/* Directory for Proximity messages and mission briefs */
-directory	"messages"
-
-file		SMSG		"briefsub.txt"
-
 /* Directory for uncompiled script files */
 directory       "script\fastplay"
 

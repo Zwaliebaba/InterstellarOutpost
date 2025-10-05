@@ -15,9 +15,7 @@ data		"wrf\cam1.wrf"
 data		"wrf\audio.wrf"
 data		"wrf\piestats.wrf"
 data		"wrf\stats.wrf"
-//data		"wrf\cam1Res.wrf"
 game		"multiplay\maps\4c-rush.gam"
-//data		"wrf\multi\cm1.wrf"
 data		"wrf\prog.wrf"
 
 level		DEMO
@@ -433,11 +431,6 @@ between		CAM_3_4S
 dataset		CAM_3
 data		"wrf\cam3\sub3-4s.wrf"
 
-//camstart	CAM_3_4
-//dataset		CAM_3
-//game		"wrf\cam3\cam3-4.gam"
-//data		"wrf\cam3\sub3-4.wrf"
-
 miss_keep	CAM_3_4
 dataset		CAM_3
 game		"wrf\cam3\cam3-4.gam"
@@ -449,9 +442,6 @@ data		"wrf\cam3\sub3-4.wrf"
 
 camstart	FASTPLAY
 dataset		CAM_1
-//game		"wrf\FastPlay\fastplay.gam"
-//data		"wrf\FastPlay\fastplay.wrf"
-//changed for demo!
 game		"wrf\FastPlay\fastdemo.gam"
 data		"wrf\FastPlay\fastdemo.wrf"
 

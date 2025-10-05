@@ -23,9 +23,6 @@ droids[3]	DROID	1307	//539
 droids[4]	DROID	540
 droids[5]	DROID	541
 
-//MissionBrief	INTMESSAGE	"MB3_C_MSG3"
-
-
 limboX1		int	8	//limbo area (tiles)
 limboY1		int	137
 limboX2		int	10

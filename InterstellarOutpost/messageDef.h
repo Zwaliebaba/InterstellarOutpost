@@ -15,12 +15,10 @@ enum MESSAGE_TYPE
 
 enum VIEW_TYPE 
 {
-  VIEW_RES,		 
-  VIEW_RPL,			 
-  VIEW_PROX,		 
-  VIEW_RPLX,			 
+  VIEW_RES = 0,		 
+  VIEW_PROX = 2,
 
-  VIEW_TYPES,
+  VIEW_TYPES = 4,
 };
 
 enum PROX_TYPE
@@ -42,27 +40,8 @@ struct VIEW_RESEARCH
   UWORD numFrames;					
 };
 
-using SEQ_DISPLAY = struct _seq_display
-{
-  STRING sequenceName[MAX_STR_LENGTH];
-
-  UBYTE flag;			//flag data to control video playback 1 = loop till audio finish 
-  UBYTE numText;		//the number of textmessages associated with 
-  //this sequence
-  STRING** ppTextMsg;	//Pointer to text messages - if any
-  STRING* pAudio;		/*name of audio track to play (for this seq)*/
-  UWORD numFrames;		
-};
-
-//info required to view a flic in Intelligence Screen
-struct VIEW_REPLAY
-{
-  UBYTE numSeq;
-  SEQ_DISPLAY* pSeqList;
-};
-
 // info required to view a proximity message
-using VIEW_PROXIMITY = struct _view_proximity
+struct VIEW_PROXIMITY
 {
   UDWORD x;			//world coords for position of Proximity message
   UDWORD y;
@@ -71,14 +50,13 @@ using VIEW_PROXIMITY = struct _view_proximity
   SDWORD audioID;	/*ID of the audio track to play - if any */
 };
 
-using VIEWDATA = struct _viewdata
+struct VIEWDATA
 {
   STRING* pName;		//name ID of the message - used for loading in and identifying
   VIEW_TYPE type;		//the type of view
   UBYTE numText;	//the number of textmessages associated with this data
   STRING** ppTextMsg;	//Pointer to text messages - if any
-  void* pData;		/*the data required to view - either a 
-							  VIEW_RESEARCH, VIEW_PROXIMITY or VIEW_REPLAY*/
+  void* pData;		/*the data required to view - either a VIEW_RESEARCH, VIEW_PROXIMITY*/
 };
 
 using MSG_VIEWDATA = void*;

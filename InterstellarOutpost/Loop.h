@@ -12,7 +12,6 @@ using GAMECODE = enum
   GAMECODE_CONTINUE,
   GAMECODE_RESTARTGAME,
   GAMECODE_QUITGAME,
-  GAMECODE_PLAYVIDEO,
   GAMECODE_NEWLEVEL,
   GAMECODE_FASTEXIT,
   GAMECODE_LOADGAME,
@@ -41,11 +40,6 @@ extern SDWORD loopPolyCount;
 extern SDWORD loopStateChanges;
 
 extern GAMECODE gameLoop(void);
-extern GAMECODE videoLoop(void);
-extern void loop_SetVideoPlaybackMode(void);
-extern void loop_ClearVideoPlaybackMode(void);
-extern BOOL loop_GetVideoStatus(void);
-extern SDWORD loop_GetVideoMode(void);
 extern BOOL gamePaused(void);
 extern void setGamePauseStatus(BOOL val);
 extern void loopFastExit(void);

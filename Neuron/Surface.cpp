@@ -375,14 +375,12 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
     if (ddrval != DD_OK)
     {
       DBERROR(("CreatePalette failed for image surface"));
-      goto exit_with_error;
     }
     /* Set the palette on the texture surface */
     ddrval = psSurf->SetPalette(psPal);
     if (ddrval != DD_OK)
     {
       DBERROR(("SetPalette failed for image surface"));
-      goto exit_with_error;
     }
   }
 
@@ -395,7 +393,6 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
   if (ddrval != DD_OK)
   {
     DBERROR(("Lock failed for surface image load"));
-    goto exit_with_error;
   }
 
   surfWidth = ddsd.dwWidth;
@@ -427,7 +424,6 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
     else
     {
       DBERROR(("Unknown surface format : Palettised with BitCount >= 16 ?!?"));
-      goto exit_with_error;
     }
     if (sPixelFormat.dwRGBAlphaBitMask > 0)
     {
@@ -540,78 +536,12 @@ BOOL surfLoadFrom8Bit(LPDIRECTDRAWSURFACE4 psSurf,			// The surface to load to
       }
       break;
     default: DBERROR(("Unsupported surface pixel format"));
-      goto exit_with_error;
   }
 
   ddrval = psSurf->Unlock(nullptr);
   if (ddrval != DD_OK)
   {
     DBERROR(("Unlock failed for texture page load"));
-    goto exit_with_error;
-  }
-
-  return TRUE;
-
-exit_with_error: RELEASE(psPal);
-  RELEASE(psSurf);
-
-  return FALSE;
-}
-
-/* Load a BMP file and create a system memory surface to store it in.
- * If pWidth or pHeight is NULL the size of the image will not be returned.
- */
-BOOL surfCreateFromBMP(STRING* pFileName,	// The BMP file
-                       LPDIRECTDRAWSURFACE4* ppsSurface,// The created surface
-                       UDWORD* pWidth,	// The width of the image
-                       UDWORD* pHeight)	// The height of the image
-{
-  UBYTE* pImageFile,* pImageData;
-  UDWORD imageFileSize, width, height;
-  PALETTEENTRY* psImagePalette;
-
-  if (!loadFile(pFileName, &pImageFile, &imageFileSize))
-    return FALSE;
-
-  if (!imageParseBMP(pImageFile, imageFileSize, &width, &height, &pImageData, &psImagePalette))
-  {
-    FREE(pImageFile);
-    return FALSE;
-  }
-
-  FREE(pImageFile);
-
-  if (!surfCreate(ppsSurface, width, height, DDSCAPS_OFFSCREENPLAIN | DDSCAPS_SYSTEMMEMORY, screenGetBackBufferPixelFormat(), FALSE, TRUE))
-  {
-    FREE(pImageData);
-    if (psImagePalette)
-      FREE(psImagePalette);
-    return FALSE;
-  }
-
-  if (psImagePalette)
-  {
-    if (!surfLoadFrom8Bit(*ppsSurface, width, height, pImageData, psImagePalette))
-    {
-      FREE(pImageData);
-      FREE(psImagePalette);
-      return FALSE;
-    }
-    FREE(pImageData);
-    FREE(psImagePalette);
-  }
-  else
-  {
-    DBERROR(("Surface loading from true colour images not implemented"));
-    FREE(pImageData);
-    return FALSE;
-  }
-
-  /* Return the size of the image if it is needed */
-  if (pWidth && pHeight)
-  {
-    *pWidth = width;
-    *pHeight = height;
   }
 
   return TRUE;

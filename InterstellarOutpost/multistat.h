@@ -52,7 +52,7 @@ extern BOOL saveForce(char* name, FORCE* pfForce);
 extern BOOL loadForce(char* name);
 
 // stat defs
-extern BOOL saveMultiStats(STRING* sFName, STRING* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
+extern SAVEDPLAYERSTATS defaultMultiStats(STRING* sFName, STRING* sPlayerName, PLAYERSTATS* playerStats);	// to disk 
 extern BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats);					// form disk
 extern PLAYERSTATS getMultiStats(UDWORD player, BOOL bLocal);									// get from net
 extern BOOL setMultiStats(DWORD playerDPID, PLAYERSTATS plStats, BOOL bLocal);			// send to net.

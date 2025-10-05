@@ -30,14 +30,6 @@ attackSnd1	SOUND		"PCV337.wav"
 lostSnd		SOUND		"PCV470.wav"			//mision failed
 NextLev		LEVEL		"CAM_1C"	
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"SB1_3_MSG"
-NewParadigm_MSG1	INTMESSAGE		"SB1_3_MSG3"
-NewParadigm_MSG2	INTMESSAGE		"SB1_3_MSG4"
-incomingSnd	SOUND		"PCV455.wav"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-
 /* Return to LZ Message */
 
 LZ_MSG		INTMESSAGE	"C1-3_LZ"

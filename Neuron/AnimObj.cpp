@@ -84,15 +84,11 @@ static void animObj_HashFreeElementFunc(void* psElement)
 
 void animObj_Update(void)
 {
-  ANIM_OBJECT* psObj;
-  SDWORD dwTime;
-  BOOL bRemove;
-
-  psObj = static_cast<ANIM_OBJECT*>(hashTable_GetFirst(g_pAnimObjTable));
+  ANIM_OBJECT* psObj = static_cast<ANIM_OBJECT*>(hashTable_GetFirst(g_pAnimObjTable));
 
   while (psObj != nullptr)
   {
-    bRemove = FALSE;
+    BOOL bRemove = FALSE;
 
     /* test whether parent object has died */
     if (g_pDiedFunc != nullptr)
@@ -101,7 +97,7 @@ void animObj_Update(void)
     /* remove any expired (non-looping) animations */
     if ((bRemove == FALSE) && (psObj->uwCycles != 0))
     {
-      dwTime = gameTime - psObj->udwStartTime - psObj->udwStartDelay;
+      SDWORD dwTime = gameTime - psObj->udwStartTime - psObj->udwStartDelay;
 
       if (dwTime > (psObj->psAnim->uwAnimTime * psObj->uwCycles))
       {
@@ -130,14 +126,13 @@ void animObj_Update(void)
 
 ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UWORD uwCycles)
 {
-  ANIM_OBJECT* psObj;
   BASEANIM* psAnim = anim_GetAnim(static_cast<UWORD>(iAnimID));
-  UWORD i, uwObj;
+  UWORD uwObj;
 
   ASSERT_TEXT(psAnim != NULL, "anim_AddAnimObject: anim id %i not found\n", iAnimID );
 
   /* get object from table */
-  psObj = static_cast<ANIM_OBJECT*>(hashTable_GetElement(g_pAnimObjTable));
+  ANIM_OBJECT* psObj = static_cast<ANIM_OBJECT*>(hashTable_GetElement(g_pAnimObjTable));
 
   if (psObj == nullptr)
   {
@@ -165,7 +160,7 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
     DBERROR(("animObj_Add: number of components too small\n"));
 
   /* set parent pointer and shape pointer */
-  for (i = 0; i < uwObj; i++)
+  for (UWORD i = 0; i < uwObj; i++)
   {
     psObj->apComponents[i].psParent = pParentObj;
     psObj->apComponents[i].psShape = psObj->psAnim->apFrame[i];
@@ -185,22 +180,15 @@ ANIM_OBJECT* animObj_Add(void* pParentObj, int iAnimID, UDWORD udwStartDelay, UW
 
 UWORD animObj_GetFrame3D(ANIM_OBJECT* psObj, UWORD uwObj, VECTOR3D* psVecPos, VECTOR3D* psVecRot, VECTOR3D* psVecScale)
 {
-  ANIM3D* psAnim;
-
   /* get local anim pointer */
-  psAnim = psObj->psAnim;
+  ANIM3D* psAnim = psObj->psAnim;
 
   return anim_GetFrame3D(psAnim, uwObj, gameTime, psObj->udwStartTime, psObj->udwStartDelay, psVecPos, psVecRot, psVecScale);
 }
 
 ANIM_OBJECT* animObj_GetFirst(void)
 {
-  ANIM_OBJECT* psObj;
-
-  psObj = static_cast<ANIM_OBJECT*>(hashTable_GetFirst(g_pAnimObjTable));
-
-  ASSERT_TEXT(psObj == NULL || PTRVALID(psObj, sizeof(ANIM_OBJECT)), "animObj_GetFirst: object pointer not valid\n");
-
+  ANIM_OBJECT* psObj = static_cast<ANIM_OBJECT*>(hashTable_GetFirst(g_pAnimObjTable));
   return psObj;
 }
 

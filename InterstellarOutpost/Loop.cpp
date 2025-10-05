@@ -14,7 +14,6 @@
 #include "GTime.h"
 #include "HCI.h"
 #include "ingameop.h"
-#include "IntelMap.h"
 #include "IntImage.h"
 #include "keyBind.h"
 #include "Levels.h"
@@ -23,7 +22,6 @@
 #include "MapGrid.h"
 #include "Message.h"
 #include "Mission.h"
-#include "mixer.h"
 #include "multijoin.h"
 #include "MultiPlay.h" //ajl
 #include "Objects.h"
@@ -40,16 +38,11 @@
 #include "Script.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
-#include "SeqDisp.h"
 #include "target.h"
 #include "text.h"
 #include "Visibility.h"
 #include "WarCam.h"
-#include "wrappers.h"
-
-#ifdef _DEBUG
 #include "objMem.h"
-#endif
 
 #define MISSION_COMPLETE_DELAY	4000
 
@@ -65,13 +58,10 @@ SDWORD loopStateChanges;
  */
 
 static BOOL paused = FALSE;
-static BOOL video = FALSE;
-static BOOL bQuitVideo = FALSE;
 static SDWORD clearCount = 0;
-static BOOL bSoftVideoPalette = FALSE;
 
 //holds which pause is valid at any one time
-using PAUSE_STATE = struct _pause_state
+struct PAUSE_STATE
 {
   unsigned gameUpdatePause : 1;
   unsigned audioPause : 1;
@@ -115,7 +105,7 @@ void loopFastExit(void) { fastExit = TRUE; }
 /* The main game loop */
 GAMECODE gameLoop(void)
 {
-  DROID* psCurr,* psNext;
+  DROID* psNext;
   STRUCTURE* psCBuilding,* psNBuilding;
   FEATURE* psCFeat,* psNFeat;
   UDWORD i, widgval;
@@ -169,6 +159,7 @@ GAMECODE gameLoop(void)
     //don't process the object lists if paused or about to quit to the front end
     if (!(gameUpdatePaused() OR intRetVal == INT_QUIT))
     {
+      DROID* psCurr;
       if ((dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
         if ((intRetVal == INT_INTERCEPT) || (radarOnScreen && CoordInRadar(mouseX(), mouseY()) AND getHQExists(selectedPlayer)))
         {
@@ -214,7 +205,7 @@ GAMECODE gameLoop(void)
       //ajl. get the incoming netgame messages and process them.
       if (bMultiPlayer)
         multiPlayerLoop();
-      //		RecvMessage();
+
       for (i = 0; i < MAX_PLAYERS; i++)
       {
         //update the current power available for a player
@@ -222,9 +213,6 @@ GAMECODE gameLoop(void)
 
         //this is a check cos there is a problem with the power but not sure where!!
         powerCheck(TRUE, static_cast<UBYTE>(i));
-
-        //spread the power out...done in aiUpdateStructure now
-        //spreadPower((UBYTE)i);
 
         //set the flag for each player
         //setPowerGenExists(FALSE, i);
@@ -384,8 +372,6 @@ GAMECODE gameLoop(void)
   else//paused
   {
     intRetVal = INT_NONE;
-    if (video)
-      bQuitVideo = !seq_UpdateFullScreenVideo(nullptr);
     if (dragBox3D.status != DRAG_DRAGGING)
       scroll();
 #ifdef _WIN32
@@ -445,40 +431,18 @@ GAMECODE gameLoop(void)
   /* Check for quit */
   if ((intRetVal == INT_QUIT) || fastExit)
   {
-    if (!video)
-    {
-      //quitting from the game to the front end
-      //so get a new backdrop
-      quitting = TRUE;
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,TRUE);
-#else
-        pie_LoadBackDrop(SCREEN_RANDOMBDROP,TRUE);
-#endif
-      }
-      else
-      {
-#ifdef COVERMOUNT
-				pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
-#else
-        pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-#endif
-      }
-    }
-    else //if in video mode esc kill video
-      bQuitVideo = TRUE;
+    //quitting from the game to the front end
+    //so get a new backdrop
+    quitting = TRUE;
+    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
   }
-  if (!video)
-    //if (!quitting && intRetVal != INT_FULLSCREENPAUSE)
     if (!quitting)
     {
       if (!gameUpdatePaused())
       {
         if (display3D)
         {
-          if ( //(intRetVal != INT_INTELPAUSE) &&
+          if ( 
             (dragBox3D.status != DRAG_DRAGGING) && (wallDrag.status != DRAG_DRAGGING))
           {
 #ifndef NON_INTERACT
@@ -564,17 +528,6 @@ GAMECODE gameLoop(void)
 
   DBP1(("loop: key presses\n"));
 
-  /* Check for toggling video playbackmode */
-  if (bQuitVideo)
-  {
-    if (!video) { }
-    else
-    {
-      seq_StopFullScreenVideo();
-      bQuitVideo = FALSE;
-    }
-  }
-
   DBP1(("loop: flip\n"));
 
   pie_GetResetCounts(&loopPieCount, &loopTileCount, &loopPolyCount, &loopStateChanges);
@@ -642,186 +595,9 @@ GAMECODE gameLoop(void)
     pie_ScreenFlip(CLEAR_BLACK);//gameloopflip
     return GAMECODE_QUITGAME;
   }
-  if (video)
-  {
-    audio_StopAll();
-    return GAMECODE_PLAYVIDEO;
-  }
-
-  /*
-	if( (intMode == INT_NORMAL) AND (forceWidgetsOn == TRUE) )
-	{
-		forceWidgetsOn = FALSE;
-	}
-	*/
-  return GAMECODE_CONTINUE;
-}
-
-/* The video playback loop */
-GAMECODE videoLoop(void)
-{
-  BOOL bVolKilled = FALSE;
-
-  CLEAR_MODE bClear;
-  static BOOL bActiveBackDrop = FALSE;
-
-#ifdef _DEBUG
-  screen_GetBackDrop();//test only remove JPS feb26
-#endif
-
-  pie_GlobalRenderBegin();
-
-  bClear = CLEAR_OFF;
-
-  if (video)
-    bQuitVideo = !seq_UpdateFullScreenVideo(&bClear);
-
-  if ((keyPressed(KEY_ESC) || bQuitVideo) && !seq_AnySeqLeft())
-  {
-    /* zero volume before video quit - restore later */
-    g_iGlobalVol = sound_GetGlobalVolume();
-    mixer_SetWavVolume(0);
-    bVolKilled = TRUE;
-  }
-
-  //toggling display mode disabled in video mode
-  // Check for quit
-  if (keyPressed(KEY_ESC))// || bQuitVideo)
-  {
-    seq_StopFullScreenVideo();
-    bQuitVideo = FALSE;
-
-    // remove the intelligence screen if necessary
-    if (messageIsImmediate())
-    {
-      intResetScreen(TRUE);
-      setMessageImmediate(FALSE);
-    }
-    //Script callback for video over
-#ifdef SCRIPTS
-    //don't do the callback if we're playing the win/lose video
-    if (!getScriptWinLoseVideo())
-      eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_VIDEO_QUIT));
-    else
-      displayGameOver(getScriptWinLoseVideo() == PLAY_WIN);
-#endif
-    //		clearCount = 0;
-    pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-    if (pie_GetRenderEngine() == ENGINE_GLIDE)
-      pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-    if (bActiveBackDrop)
-      screen_RestartBackDrop();
-    // remove the intelligence screen if necessary
-    /*if (messageIsImmediate())
-    {
-      intResetScreen(TRUE);
-    }*/
-  }
-
-  //if the video finished...
-  if (bQuitVideo)
-  {
-    seq_StopFullScreenVideo();
-    bQuitVideo = FALSE;
-
-    //set the next video off - if any
-    if (seq_AnySeqLeft())
-    {
-      pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (bActiveBackDrop)
-        screen_RestartBackDrop();
-      //bClear = CLEAR_BLACK;
-      seq_StartNextFullScreenVideo();
-    }
-    else
-    {
-      // remove the intelligence screen if necessary
-      if (messageIsImmediate())
-      {
-        intResetScreen(TRUE);
-        setMessageImmediate(FALSE);
-      }
-#ifdef SCRIPTS
-      //don't do the callback if we're playing the win/lose video
-      if (!getScriptWinLoseVideo())
-        eventFireCallbackTrigger(static_cast<TRIGGER_TYPE>(CALL_VIDEO_QUIT));
-      else
-        displayGameOver(getScriptWinLoseVideo() == PLAY_WIN);
-#endif
-      //		    clearCount = 0;
-      pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (pie_GetRenderEngine() == ENGINE_GLIDE)
-        pie_ScreenFlip(CLEAR_BLACK);// videoloopflip extra mar10
-      if (bActiveBackDrop)
-        screen_RestartBackDrop();
-    }
-  }
-
-  pie_GlobalRenderEnd();//force to black
-
-  if (clearCount < 1)
-  {
-    bClear = CLEAR_BLACK;
-    if (screen_GetBackDrop() != nullptr)
-    {
-      bActiveBackDrop = TRUE;
-      screen_StopBackDrop();
-    }
-    else
-    {
-      bActiveBackDrop = FALSE;
-      screen_StopBackDrop();
-    }
-  }
-  else if (clearCount < 2)
-    bClear = CLEAR_BLACK;
-
-  clearCount++;
-
-  pie_ScreenFlip(bClear);// videoloopflip
-
-  /* restore volume after video quit */
-  if (bVolKilled == TRUE)
-  {
-#ifdef _WIN32
-    mixer_SetWavVolume(g_iGlobalVol);
-#else
-		sound_SetGlobalVolume( g_iGlobalVol );
-#endif
-  }
 
   return GAMECODE_CONTINUE;
 }
-
-void loop_SetVideoPlaybackMode(void)
-{
-#ifdef _DEBUG
-  screen_GetBackDrop();//test only remove JPS feb26
-#endif
-  videoMode += 1;
-  paused = TRUE;
-  video = TRUE;
-  clearCount = 0;
-  gameTimeStop();
-  pie_SetFogStatus(FALSE);
-  audio_StopAll();
-}
-
-void loop_ClearVideoPlaybackMode(void)
-{
-  videoMode -= 1;
-  paused = FALSE;
-  video = FALSE;
-  gameTimeStart();
-
-  ASSERT_TEXT(videoMode == 0,"loop_ClearVideoPlaybackMode: out of sync.");
-}
-
-SDWORD loop_GetVideoMode(void) { return videoMode; }
-
-BOOL loop_GetVideoStatus(void) { return video; }
 
 BOOL gamePaused(void) { return (paused); }
 

@@ -94,14 +94,6 @@ startTech	[0]	[24]	RESEARCHSTAT	"R-Sys-Sensor-Upgrade01"
 startTech	[0]	[25]	RESEARCHSTAT	"R-Sys-NEXUSrepair"
 startTech	[0]	[26]	RESEARCHSTAT	"R-Wpn-Flamer-Damage06"
 
-/* Briefings */
-numBriefs	int		2	//MAX 5. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB3_4_MSG3"
-brief[1]	INTMESSAGE	"MB3_4_MSG2"
-briefVal[0]	int		0	//0 remove after playing, 1 keep, 2 don't play immediately
-briefVal[1]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
-
 /* Objectives */
 numObjectives	int		1	//MAX 3. Needs to be the same as the number of objective blips given next
 //done as a base blip as well for now

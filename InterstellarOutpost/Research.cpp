@@ -433,7 +433,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         pResearch->psStat = (BASE_STATS*)(asStructureStats + structID);
       else
       {
-        DBERROR(("Cannot find the structure Stat for Research %s", getResearchName(pResearch)));
+        DBERROR(("Cannot find the structure Stat for Research {}", getResearchName(pResearch)));
         return FALSE;
       }
     }
@@ -445,7 +445,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
         pResearch->psStat = (BASE_STATS*)psComp;
       else
       {
-        DBERROR(("Cannot find the component Stat for Research %s", getResearchName(pResearch)));
+        DBERROR(("Cannot find the component Stat for Research {}", getResearchName(pResearch)));
         return FALSE;
       }
     }
@@ -456,7 +456,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       pResearch->pIMD = static_cast<iIMDShape*>(resGetData("IMD", imdName));
       if (pResearch->pIMD == nullptr)
       {
-        DBERROR(("Cannot find the research PIE for record %s", getResearchName(pResearch)));
+        DBERROR(("Cannot find the research PIE for record {}", getResearchName(pResearch)));
         return FALSE;
       }
     }
@@ -480,7 +480,7 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     {
       //check its a major tech code
       if (pResearch->techCode != TC_MAJOR)
-        DBERROR(("This research should not have a message associated with it, %s the message will be ignored!", getResearchName(pResearch)));
+        DBERROR(("This research should not have a message associated with it, {} the message will be ignored!", getResearchName(pResearch)));
       else
         pResearch->pViewData = getViewData(msgName);
     }
@@ -488,13 +488,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //redundancies - artefacts
     if (pResearch->numRedArtefacts > 0)
     {
-      /*pResearch->pRedArtefacts = (COMP_BASE_STATS **) MALLOC(pResearch->
-        numRedArtefacts*sizeof(COMP_BASE_STATS *));
-        if (pResearch->pRedArtefacts == NULL)
-        {
-           DBERROR(("Out of memory assigning research artefacts - redundancies"));
-          return FALSE;
-      }*/
       if (numResearchArteRed >= MAX_RESEARCH_ARTE_RED)
       {
         DBERROR(("Out of memory assigning research artefacts - redundancies"));
@@ -509,13 +502,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //results
     if (pResearch->numArteResults > 0)
     {
-      /*pResearch->pArtefactResults = (COMP_BASE_STATS **) MALLOC(pResearch->
-        numArteResults*sizeof(COMP_BASE_STATS *));
-      if (pResearch->pArtefactResults == NULL)
-      {
-        DBERROR(("Out of memory assigning research artefacts - results"));
-        return FALSE;
-      }*/
       if (numResearchArteRed >= MAX_RESEARCH_ARTE_RES)
       {
         DBERROR(("Out of memory assigning research artefacts - results"));
@@ -523,7 +509,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pArtefactResults = pResearchArteRes + numResearchArteRes;
-      //pResearchArteRes += pResearch->numArteResults;
       //keep track on how many are being allocated
       numResearchArteRes = static_cast<UBYTE>(numResearchArteRes + pResearch->numArteResults);
     }
@@ -531,13 +516,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //replacements
     if (pResearch->numArteResults > 0)
     {
-      /*pResearch->pReplacedArtefacts = (COMP_BASE_STATS **) MALLOC(pResearch->
-        numArteResults*sizeof(COMP_BASE_STATS *));
-      if (pResearch->pReplacedArtefacts == NULL)
-      {
-        DBERROR(("Out of memory assigning research artefacts - replacements"));
-        return FALSE;
-      }*/
       if (numResearchArteRep >= MAX_RESEARCH_ARTE_RES)
       {
         DBERROR(("Out of memory assigning research artefacts - replacements"));
@@ -545,7 +523,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pReplacedArtefacts = pResearchArteRep + numResearchArteRep;
-      //pResearchArteRep += pResearch->numArteResults;
       //keep track on how many are being allocated
       numResearchArteRep = static_cast<UBYTE>(numResearchArteRep + pResearch->numArteResults);
     }
@@ -553,13 +530,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //allocate storage for the functions
     if (pResearch->numFunctions > 0)
     {
-      /*pResearch->pFunctionList = (FUNCTION**)MALLOC(pResearch->
-        numFunctions*sizeof(FUNCTION*));
-      if (pResearch->pFunctionList == NULL)
-      {
-        DBERROR(("Out of memory assigning research functions"));
-        return FALSE;
-      }*/
       if (numResearchFunc >= MAX_RESEARCH_FUNC)
       {
         DBERROR(("Out of memory assigning research functions"));
@@ -575,13 +545,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //allocate storage for the pre-requisities
     if (pResearch->numPRRequired > 0)
     {
-      /*pResearch->pPRList = (UDWORD*)MALLOC(pResearch->
-        numPRRequired*sizeof(UDWORD));
-      if (pResearch->pPRList == NULL)
-      {
-        DBERROR(("Out of memory assigning research pre-requisities"));
-        return FALSE;
-      }*/
       if (numResearchPR >= MAX_RESEARCH_PR)
       {
         DBERROR(("Out of memory assigning research pre-requisities"));
@@ -602,13 +565,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //requirements
     if (pResearch->numStructures > 0)
     {
-      /*pResearch->pStructList = (UDWORD *) MALLOC(pResearch->
-        numStructures*sizeof(UDWORD));
-      if (pResearch->pStructList == NULL)
-      {
-        DBERROR(("Out of memory assigning research structures - requirements"));
-        return FALSE;
-      }*/
       if (numResearchStructPR >= MAX_RESEARCH_STRUCT_PR)
       {
         DBERROR(("Out of memory assigning research structures - requirements"));
@@ -616,7 +572,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
       }
       //don't MALLOC - get them from the pre-defined arrays
       pResearch->pStructList = pResearchStructPR + numResearchStructPR;
-      //pResearchStructPR += pResearch->numStructures;
       //keep track on how many are being allocated
       numResearchStructPR = static_cast<UBYTE>(numResearchStructPR + pResearch->numStructures);
     }
@@ -624,13 +579,6 @@ BOOL loadResearch(SBYTE* pResearchData, UDWORD bufferSize)
     //redundancies
     if (pResearch->numRedStructs > 0)
     {
-      /*pResearch->pRedStructs = (UDWORD *) MALLOC(pResearch->
-        numRedStructs*sizeof(UDWORD));
-      if (pResearch->pRedStructs == NULL)
-      {
-        DBERROR(("Out of memory assigning research structures - redundancies"));
-        return FALSE;
-      }*/
       if (numResearchStructRed >= MAX_RESEARCH_STRUCT_RED)
       {
         DBERROR(("Out of memory assigning research structures - redundancies"));

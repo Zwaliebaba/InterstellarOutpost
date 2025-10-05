@@ -200,7 +200,6 @@ FUNC_SYMBOL asFuncTable[] = {
   {"turnPowerOff", scrTurnPowerOff, VAL_VOID, 0, {VAL_VOID}},
   {"tutorialEnd", scrTutorialEnd, VAL_VOID, 0, {VAL_VOID}},
   {"clearConsole", scrClearConsole, VAL_VOID, 0, {VAL_VOID}},
-  {"playVideo", scrPlayVideo, VAL_VOID, 2, {static_cast<INTERP_TYPE>(ST_TEXTSTRING), static_cast<INTERP_TYPE>(ST_TEXTSTRING)}},
   {"gameOverMessage", scrGameOverMessage, VAL_VOID, 4, {static_cast<INTERP_TYPE>(ST_INTMESSAGE), VAL_INT, VAL_INT, VAL_BOOL}},
   {"gameOver", scrGameOver, VAL_VOID, 1, {VAL_BOOL}},
   {"setRetreatPoint", scrSetRetreatPoint, VAL_VOID, 3, {VAL_INT, VAL_INT, VAL_INT}},

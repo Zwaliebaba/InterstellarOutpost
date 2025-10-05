@@ -33,11 +33,6 @@ public	INTMESSAGE		LZ_MSG;
 public	INTMESSAGE		obj1;
 public	TEXTSTRING		RetLZMsg;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief;
-public	INTMESSAGE		InFlight;
-public	INTMESSAGE		endMsg;	//, winMsg;
-
 /* Proximity: Resources */
 /*
 public		FEATURE		res1;
@@ -104,9 +99,6 @@ trigger gameLostTrig(every, 20);
 trigger	RTLZStart(wait,0);
 trigger	RTLZFreq(every,300);
 
-/* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
-
 /* Triggers: Resource */
 /*
 trigger res1SeenTrig(droidHasSeen(res1, player), 10);
@@ -142,7 +134,7 @@ event	periodicRTLZ;
 
 /* Events: Start */
 
-event startEvnt(CALL_VIDEO_QUIT)	//(CALL_GAMEINIT)
+event startEvnt(CALL_GAMEINIT)	
 {
 	removeMessage(InFlight, MISS_MSG, 0);
 	centreViewPos(1152, 10752);
@@ -156,16 +148,7 @@ event startEvnt(CALL_VIDEO_QUIT)	//(CALL_GAMEINIT)
 	flyTransporterIn(player, entryX, entryY, false);
 	setTransporterExit(player, exitX, exitY);
 
-//make sure all buttons available/unavailable
-	//removeReticuleButton(MANUFACTURE);
-	//removeReticuleButton(RESEARCH);
-	//removeReticuleButton(DESIGN);
-	//removeReticuleButton(BUILD);
-//give player briefing again (stored)
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
-//Blip Given at start
-	addMessage(obj1, PROX_MSG, player, false);
 //allow to build stuff
 	setStructureLimits (powerGen,numPow,0);
 	setStructureLimits (oilDerrick,numExt,0);

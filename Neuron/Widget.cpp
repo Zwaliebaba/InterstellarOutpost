@@ -247,30 +247,9 @@ static BOOL widgCheckIDForm(W_FORM* psForm, UDWORD id)
   return FALSE;
 }
 
-#if 0
-/* Check whether an ID number has been used on a screen */
-static BOOL widgCheckID(W_SCREEN *psScreen, UDWORD id)
-{
-	return widgCheckIDForm((W_FORM *)psScreen->psForm, id);
-}
-#endif
-
-///* Set the tool tip font for a screen */
-//void widgSetTipFont(W_SCREEN *psScreen, PROP_FONT *psFont)
-//{
-//	//		"widgSetTipFont: Invalid screen pointer"));
-//	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
-//		"widgSetTipFont: Invalid font pointer"));
-//
-//	psScreen->psTipFont = psFont;
-//}
-
 /* Set the tool tip font for a screen */
 void widgSetTipFont(W_SCREEN* psScreen, int FontID)
 {
-    //	ASSERT_TEXT(psFont == NULL || PTRVALID(psFont, sizeof(PROP_FONT)),
-  //		"widgSetTipFont: Invalid font pointer"));
-
   psScreen->TipFontID = FontID;
 }
 

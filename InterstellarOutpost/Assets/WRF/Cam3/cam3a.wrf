@@ -6,8 +6,6 @@
 /* Directory for Proximity messages and mission briefs */
 directory	"messages"
 
-file		SMSG		"brief3-a.txt"
-//file		SMSG		"brief3intro.txt" //will be hard coded
 file		SMSG		"prox3a.txt"
 
 /* Directory for uncompiled script files */
@@ -20,9 +18,6 @@ file			SCRIPT		"cam3aX.slo"
 file       		SCRIPT		"vtols.slo"
 file			SCRIPT		"reinforcement.slo"	
 file			SCRIPT		"Tech.slo"
-
-/* Directory for compiled script files*/
-directory       "script\binary"
 
 /* Directory for script value files*/
 directory       "script\data"

@@ -38,12 +38,6 @@ run
 	tarX2		int		3700
 	tarY2		int		7300
 
-	// sub3-1a breifing - so we can remove it when we get to sub3-1b
-    cam3_1ABrief	INTMESSAGE		"MB3_1A_MSG2"
-	// sub3-1b breifing
-	briefing		INTMESSAGE		"MB3_1B_MSG"
-	briefing2		INTMESSAGE		"MB3_1B_MSG2"
-
 	// time for the next mission
 	secondMissionTime	INT			15000
 

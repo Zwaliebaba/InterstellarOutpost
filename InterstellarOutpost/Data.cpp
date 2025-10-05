@@ -821,7 +821,7 @@ static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   texfile[254] = 0;
   resToLower(texfile);
 
-  DBPRINTF(("%s texturepage ...\n",texfile));
+  DBPRINTF(("{} texturepage ...\n",texfile));
 
   if (war_GetAdditive()) //(war_GetTranslucent())
   {
@@ -856,7 +856,7 @@ static BOOL bufferTexPageLoad(UBYTE* pBuffer, UDWORD size, void** ppData)
   SetLastResourceFilename(texfile);
   SetLastResourceHash(texfile);
 
-  DBPRINTF(("%s texturepage added (len=%d)\n",texfile,strlen(texfile)));
+  DBPRINTF(("{} texturepage added (len=%d)\n",texfile,strlen(texfile)));
 
   // see if this texture page has already been loaded
   if (resPresent("TEXPAGE", texfile))
@@ -1162,9 +1162,7 @@ static RES_TYPE_MIN ResourceTypes[] = {
   {"STR_RES", dataStrResLoad, dataStrResRelease},
   {"IMGPAGE", dataIMGPAGELoad, dataIMGPAGERelease},
   {"TERTILES", dataTERTILESLoad, dataTERTILESRelease},
-  // freed by 3d shutdow},// Tertiles Files. This version used when running with software renderer.
   {"HWTERTILES", dataHWTERTILESLoad, dataHWTERTILESRelease},
-  // freed by 3d shutdow},// Tertiles Files. This version used when running with hardware renderer.
   {"AUDIOCFG", dataAudioCfgLoad, nullptr},
   {"WAV", dataAudioLoad, dataAudioRelease},
   {"ANI", dataAnimLoad, dataAnimRelease},

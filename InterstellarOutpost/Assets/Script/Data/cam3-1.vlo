@@ -88,17 +88,9 @@ startTech	[0]	[18]	RESEARCHSTAT	"R-Wpn-Rail-ROF01"
 startTech	[0]	[19]	RESEARCHSTAT	"R-Sys-Sensor-Upgrade01"
 startTech	[0]	[20]	RESEARCHSTAT	"R-Sys-NEXUSrepair"
 startTech	[0]	[21]	RESEARCHSTAT	"R-Wpn-Flamer-Damage06"
-/* Briefings */
-numBriefs	int		1	//MAX 5. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB3_1A_MSG2"
-briefVal[0]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
 
 /* Objectives */
 numObjectives	int		0	//MAX 3. Needs to be the same as the number of objective blips given next
-//objective[0]	INTMESSAGE	"FAST_OBJ1"
-//objectiveX[0]	int		1728	//doesn't use index to array, use world coords
-//objectiveY[0]	int		1216
 
 /* Victory Conditions */
 //NOTE: always assumes victory condition of: number of artifacts collected = victoryArt

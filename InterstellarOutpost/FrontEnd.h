@@ -5,34 +5,27 @@
 // determines which option screen to use. when in GS_TITLE_SCREEN mode.
 using tMode = enum _title_mode
 {
-  TITLE,						// 0 intro mode
-  SINGLE,						// 1 single player menu
-  MULTI,						// 2 multiplayer menu
-  OPTIONS,					// 3 options menu	
-  GAME,						// 4
-  TUTORIAL,					// 5  tutorial/fastplay	
-  CREDITS,					// 6  credits
-  PROTOCOL,					// 7  MULTIPLAYER, select proto
-  MULTIOPTION,				// 8 MULTIPLAYER, select game options
-  FORCESELECT,				// 9 MULTIPLAYER, Force design screen
-  GAMEFIND,					// 10 MULTIPLAYER, gamefinder.
-  MULTILIMIT,					// 11 MULTIPLAYER, Limit the multistuff.
-  STARTGAME,					// 12 Fire up the game
-  SHOWINTRO,					// 13 reshow the intro
-  QUIT,						// 14 leaving game
-  LOADSAVEGAME,				// 15 loading a save game
-  KEYMAP,						// 16 keymap editor
-  GAME2,						// 17 second options menu.
-  //		GRAPHICS,					// 5
-  //		VIDEO,
-  //	DEMOMODE,					// demo mode. remove for release?
+  TITLE = 0,						// 0 intro mode
+  SINGLE = 1,						// 1 single player menu
+  MULTI = 2,						// 2 multiplayer menu
+  OPTIONS = 3,					// 3 options menu	
+  GAME = 4,						// 4
+  PROTOCOL = 7,					// 7  MULTIPLAYER, select proto
+  MULTIOPTION = 8,				// 8 MULTIPLAYER, select game options
+  FORCESELECT = 9,				// 9 MULTIPLAYER, Force design screen
+  GAMEFIND = 10,					// 10 MULTIPLAYER, gamefinder.
+  MULTILIMIT = 11,					// 11 MULTIPLAYER, Limit the multistuff.
+  STARTGAME = 12,					// 12 Fire up the game
+  SHOWINTRO = 13,					// 13 reshow the intro
+  QUIT = 14,						// 14 leaving game
+  LOADSAVEGAME = 15,				// 15 loading a save game
+  KEYMAP = 16,						// 16 keymap editor
+  GAME2 = 17,						// 17 second options menu.
 };
 
 inline tMode titleMode;
 
 #define DEFAULT_LEVEL	"CAM_1A"
-//#define DEFAULT_LEVEL	"CAM_2A"
-#define TUTORIAL_LEVEL	"TUTORIAL3"
 
 #ifdef _WIN32
 #define MAX_LEVEL_NAME_SIZE	(256)
@@ -52,12 +45,9 @@ extern BOOL startTitleMenu(void);
 extern BOOL runTitleMenu(void);
 extern BOOL runSinglePlayerMenu(void);
 extern BOOL runMultiPlayerMenu(void);
-//extern BOOL runVideoOptionsMenu		(void);
-//extern BOOL runGraphicsOptionsMenu	(void);
 extern BOOL runGameOptionsMenu(void);
 extern BOOL runDemoMenu(void);
 extern BOOL runOptionsMenu(void);
-extern BOOL runTutorialMenu(void);
 
 extern void addTopForm(void);
 extern void addBottomForm(void);
@@ -206,10 +196,6 @@ void processCentreScreen(UDWORD id);
 //#define FRONTEND_GAMMA			20016
 #define FRONTEND_FX				20017
 #define FRONTEND_MUSIC			20018
-
-#define FRONTEND_TUTORIAL		20019
-#define FRONTEND_FASTPLAY		20020
-//#define FRONTEND_FOGTYPE		20021
 
 //#define FRONTEND_MOUSESPEED_SL	20021		// options sliders
 #define FRONTEND_SCROLLSPEED_SL	20022

@@ -662,7 +662,7 @@ BOOL loadFile2(const STRING* pFileName, UBYTE** ppFileData, UDWORD* pFileSize, B
   // This will never work on the final build of the PSX because we can *ONLY* load files
   // directly from CD, i.e. from the WDG's normal fopen/fread calls will never work!
 #ifdef _DEBUG
-  DBPRINTF(("FOPEN ! %s\n", pFileName));
+  DBPRINTF(("FOPEN ! {}\n", pFileName));
 #endif
 
   auto fullname = to_string(FileSys::GetSubDirectoryA() + to_hstring(pFileName));

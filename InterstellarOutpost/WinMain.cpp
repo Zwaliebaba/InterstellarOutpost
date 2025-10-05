@@ -24,7 +24,6 @@
 #include "RendMode.h"
 #include "Screen.h"
 #include "research.h"
-#include "seqdisp.h"
 #include "warzoneConfig.h"
 #include "Wrappers.h"
 
@@ -56,8 +55,7 @@ int WINAPI WinMain(HINSTANCE hInstance,
   BOOL paused = FALSE;//, firstTime = TRUE;
   BOOL bVidMem;
   SDWORD dispBitDepth;
-  SDWORD introVideoControl = 3;
-  GAMECODE loopStatus;
+  GAMECODE loopStatus = {};
   iColour* psPaletteBuffer;
   SDWORD pSize;
 
@@ -75,23 +73,15 @@ init://jump here from the end if re_initialising
   bDisableLobby = FALSE;
 
   // parse the command line
-  //	if (bDisableLobby || !NetPlay.bLobbyLaunched)
-  //	{
   if (!reInit)
     if (!ParseCommandLine(lpCmdLine, bGlideFound))
       return -1;
-  //	}
 
   // find out if the lobby stuff has been disabled
-  //	bDisableLobby = checkDisableLobby();
   if (!bDisableLobby && !lobbyInitialize())			// ajl. Init net stuff. Lobby can modify startup conditions like commandline.
     return -1;
 
   reInit = FALSE;//just so we dont restart again
-
-#ifdef USE_FILE_PATH
-	_chdir(FILE_PATH);
-#endif
 
   //always start windowed toggle to fullscreen later
   if (war_GetRendMode() == REND_MODE_HAL)
@@ -109,29 +99,20 @@ init://jump here from the end if re_initialising
     bVidMem = FALSE;
     dispBitDepth = DISP_HARDBITDEPTH;
   }
-  else if (war_GetRendMode() == REND_MODE_GLIDE)
-  {
-    bVidMem = FALSE;
-    dispBitDepth = DISP_HARDBITDEPTH;
-  }
   else
   {
     bVidMem = FALSE;
     dispBitDepth = DISP_BITDEPTH;
   }
 
-  //	frameDDEnumerate();
-
   if (!frameInitialize(hInstance, "Warzone 2100", DISP_WIDTH(),DISP_HEIGHT, dispBitDepth, !clStartWindowed, bVidMem))
     return -1;
 
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);
-  pie_ScreenFlip(CLEAR_BLACK);
 
   if (gameStatus == GS_VIDEO_MODE)
   {
-    introVideoControl = 0;//play video
     gameStatus = GS_TITLE_SCREEN;
   }
 
@@ -150,22 +131,7 @@ init://jump here from the end if re_initialising
   pal_AddNewPalette(psPaletteBuffer);
   FREE(psPaletteBuffer);
 
-  if (war_GetRendMode() == REND_MODE_GLIDE)
-  {
-#ifdef COVERMOUNT
-		pie_LoadBackDrop(SCREEN_COVERMOUNT,TRUE);
-#else
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,TRUE);
-#endif
-  }
-  else
-  {
-#ifdef COVERMOUNT
-		pie_LoadBackDrop(SCREEN_COVERMOUNT,FALSE);
-#else
-    pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
-#endif
-  }
+  pie_LoadBackDrop(SCREEN_RANDOMBDROP,FALSE);
   pie_SetFogStatus(FALSE);
   pie_ScreenFlip(CLEAR_BLACK);
 
@@ -189,18 +155,6 @@ init://jump here from the end if re_initialising
 
         frontendInitialized = TRUE;
         frontendInitVars();
-      //if intro required set up the video
-        if (introVideoControl <= 1)
-        {
-          seq_ClearSeqList();
-          seq_AddSeqToList("eidos-logo.rpl", nullptr, nullptr, FALSE, 0);
-          seq_AddSeqToList("pumpkin.rpl", nullptr, nullptr, FALSE, 0);
-          seq_AddSeqToList("titles.rpl", nullptr, nullptr, FALSE, 0);
-          seq_AddSeqToList("devastation.rpl", nullptr, "devastation.txa", FALSE, 0);
-
-          seq_StartNextFullScreenVideo();
-          introVideoControl = 2;
-        }
         break;
 
       case GS_SAVEGAMELOAD:
@@ -224,16 +178,14 @@ init://jump here from the end if re_initialising
         if (!checkStructureStats())
         {
           DBERROR(("Invalid Structure Stats"));
-          goto exit;
         }
 
       //set a flag for the trigger/event system to indicate initialisation is complete
         gameInitialized = TRUE;
         screen_StopBackDrop();
         break;
-      case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
-        if (introVideoControl == 0)
-          videoInitialized = TRUE;
+      case GS_VIDEO_MODE:
+      Fatal ("Video_mode no longer valid");
         break;
 
       default: DBERROR(("Unknown game status on startup!"));
@@ -272,7 +224,6 @@ init://jump here from the end if re_initialising
             quit = TRUE;
             Restart = TRUE;
           }
-          if (pie_GetRenderEngine() == ENGINE_D3D)
             dtm_RestoreTextures();
           mixer_SaveWinVols();
           mixer_RestoreIngameVols();
@@ -291,19 +242,12 @@ init://jump here from the end if re_initialising
         {
           case GS_TITLE_SCREEN:
             pie_SetSwirlyBoxes(TRUE);
-            if (loop_GetVideoStatus())
-              videoLoop();
-            else
               switch (titleLoop())
               {
                 case TITLECODE_QUITGAME: DBPRINTF(("TITLECODE_QUITGAME\n"));
                   Restart = TRUE;
                   quit = TRUE;
                   break;
-
-                //						case TITLECODE_ATTRACT:
-                //							DBPRINTF(("TITLECODE_ATTRACT\n"));
-                //							break;
 
                 case TITLECODE_SAVEGAMELOAD: DBPRINTF(("TITLECODE_SAVEGAMELOAD\n"));
                   gameStatus = GS_SAVEGAMELOAD;
@@ -315,13 +259,6 @@ init://jump here from the end if re_initialising
                   break;
 
                 case TITLECODE_SHOWINTRO: DBPRINTF(("TITLECODE_SHOWINTRO\n"));
-                  seq_ClearSeqList();
-                  seq_AddSeqToList("eidos-logo.rpl", nullptr, nullptr, FALSE, 0);
-                  seq_AddSeqToList("pumpkin.rpl", nullptr, nullptr, FALSE, 0);
-                  seq_AddSeqToList("titles.rpl", nullptr, nullptr, FALSE, 0);
-                  seq_AddSeqToList("devastation.rpl", nullptr, "devastation.txa", FALSE, 0);
-                  seq_StartNextFullScreenVideo();
-                  introVideoControl = 2;//play the video but dont init the sound system
                   break;
 
                 case TITLECODE_CONTINUE:
@@ -333,84 +270,43 @@ init://jump here from the end if re_initialising
             break;
 
           case GS_NORMAL:
-            if (loop_GetVideoStatus())
-              videoLoop();
-            else
+            loopStatus = gameLoop();
+            switch (loopStatus)
             {
-              loopStatus = gameLoop();
-              switch (loopStatus)
-              {
-                case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
-                  gameStatus = GS_TITLE_SCREEN;
-                  Restart = TRUE;
-#ifdef NON_INTERACT
-								quit = TRUE;
-#endif
+            case GAMECODE_QUITGAME: DBPRINTF(("GAMECODE_QUITGAME\n"));
+              gameStatus = GS_TITLE_SCREEN;
+              Restart = TRUE;
+              if (NetPlay.bLobbyLaunched)
+                quit = TRUE;
+              break;
+            case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
+              Restart = TRUE;
+              quit = TRUE;
+              break;
 
-                  if (NetPlay.bLobbyLaunched)
-                    quit = TRUE;
-                  break;
-                case GAMECODE_FASTEXIT: DBPRINTF(("GAMECODE_FASTEXIT\n"));
-                  Restart = TRUE;
-                  quit = TRUE;
-                  break;
+            case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
+              Restart = TRUE;
+              gameStatus = GS_SAVEGAMELOAD;
+              break;
 
-                case GAMECODE_LOADGAME: DBPRINTF(("GAMECODE_LOADGAME\n"));
-                  Restart = TRUE;
-                  gameStatus = GS_SAVEGAMELOAD;
-                  break;
+            case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
+              // gameStatus is unchanged, just loading additional data
+              Restart = TRUE;
+              break;
 
-                case GAMECODE_PLAYVIDEO: DBPRINTF(("GAMECODE_PLAYVIDEO\n"));
-                //dont schange mode any more								gameStatus = GS_VIDEO_MODE;
-                  Restart = FALSE;
-                  break;
+            case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
+              Restart = TRUE;
+              break;
 
-                case GAMECODE_NEWLEVEL: DBPRINTF(("GAMECODE_NEWLEVEL\n"));
-                // gameStatus is unchanged, just loading additional data
-                  Restart = TRUE;
-                  break;
+            case GAMECODE_CONTINUE:
+              break;
 
-                case GAMECODE_RESTARTGAME: DBPRINTF(("GAMECODE_RESTARTGAME\n"));
-                  Restart = TRUE;
-                  break;
-
-                case GAMECODE_CONTINUE:
-                  break;
-
-                default: DBERROR(("Unknown code returned by gameLoop"));
-              }
+            default: DBERROR(("Unknown code returned by gameLoop"));
             }
             break;
 
-          case GS_VIDEO_MODE: DBERROR(("Video_mode no longer valid"));
-            if (loop_GetVideoStatus())
-              videoLoop();
-            else
-            {
-              if (introVideoControl <= 1)
-              {
-                seq_ClearSeqList();
-
-                seq_AddSeqToList("factory.rpl", nullptr, nullptr, FALSE, 0);
-                seq_StartNextFullScreenVideo();
-                introVideoControl = 2;
-              }
-              else
-              {
-                DBPRINTF(("VIDEO_QUIT\n"));
-                if (introVideoControl == 2)//finished playing intro video
-                {
-                  gameStatus = GS_TITLE_SCREEN;
-                  if (videoInitialized)
-                    Restart = TRUE;
-                  introVideoControl = 3;
-                }
-                else
-                  gameStatus = GS_NORMAL;
-              }
-            }
-
-            break;
+          case GS_VIDEO_MODE:
+          Fatal ("Video_mode no longer valid");
 
           default: DBERROR(("Weirdy game status I'm afraid!!"));
             break;

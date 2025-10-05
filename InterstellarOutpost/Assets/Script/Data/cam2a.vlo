@@ -103,14 +103,6 @@ numVideos       int     1
 video[0]        TEXTSTRING      "CAM2_BEG_RPL"
 videoText[0]    TEXTSTRING      "CAM2_BEG_TXT"
 
-/* Briefings */
-numBriefs	int		1	//MAX 2. Needs to be same as the number of briefings given next
-//brief[0]	INTMESSAGE	"CAM2_INT"
-//brief[1]	INTMESSAGE	"CAM2_INT2"
-brief[0]	INTMESSAGE	"MB2A_MSG"
-briefVal[0]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
-
 /* Objectives */
 numObjectives	int		0	//MAX 3. Needs to be the same as the number of objective blips given next
 //objective[0]	INTMESSAGE	"C2A_BASE1"

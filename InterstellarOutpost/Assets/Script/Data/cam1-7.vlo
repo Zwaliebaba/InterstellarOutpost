@@ -31,12 +31,6 @@ NextLev		LEVEL		"SUB_1_DS"
 transporter	TEMPLATE	"Transporter"
 ReinforceTime	INT		600	//(1 min) number of seconds*10 for transport, -1 for no reinforcements
 
-
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"SB1_7_MSG2"
-MissionBrief2		INTMESSAGE		"SB1_7_MSG3"
-incomingSnd	SOUND		"PCV456.wav"
-
 endMsg		INTMESSAGE	"END"
 
 /* Return to LZ Message */

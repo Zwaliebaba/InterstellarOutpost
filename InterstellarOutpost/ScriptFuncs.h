@@ -212,9 +212,6 @@ extern BOOL scrTurnPowerOn(void);
 //flags when the tutorial is over so that console messages can be turned on again
 extern BOOL scrTutorialEnd(void);
 
-//function to play a full-screen video in the middle of the game for the selected player
-extern BOOL scrPlayVideo(void);
-
 //checks to see if there are any droids for the specified player
 extern BOOL scrAnyDroidsLeft(void);
 

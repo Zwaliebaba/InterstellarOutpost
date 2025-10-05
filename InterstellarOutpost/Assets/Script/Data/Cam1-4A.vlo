@@ -31,14 +31,6 @@ lostSnd		SOUND		"PCV470.wav"			//mision failed
 NextLev		LEVEL		"SUB_1_5S"	
 timeLimit		INT			18000	//30mins rest of mission
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"SB1_4_MSG"
-MissionBrief2		INTMESSAGE		"SB1_4_B"
-//NewParadigm_MSG1	INTMESSAGE		"SB1_3_MSG3"
-incomingSnd	SOUND		"PCV456.wav"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-
 /* Return to LZ Message */
 
 LZ_MSG		INTMESSAGE	"C1-4_LZ"

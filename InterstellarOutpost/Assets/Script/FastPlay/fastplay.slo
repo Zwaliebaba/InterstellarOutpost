@@ -16,11 +16,6 @@ private		STRUCTURE	newDroidFactory;
 /* Build Templates */
 public		TEMPLATE	build[3];	//must be same as numFacts
 
-
-//briefing
-public		INTMESSAGE	briefMsg;
-public		SOUND		briefSnd1, briefSnd2;
-
 //bases
 public		INTMESSAGE	enm1Msg;
 public		SOUND		enm1Snd1;
@@ -244,19 +239,8 @@ event wonYetEvnt(winTrig) // have all enemies lost yet?
 	}
 }
 
-event objective(wait, 10)
-{
-	addMessage(briefMsg, PROX_MSG, player0, false);
-	playSound(briefSnd1, player0);
-	pause(30);
-	playSound(briefSnd2, player0);
-	setEventTrigger(objective, inactive);
-
-}
-
 event removeObj(nearObj)
 {
-	removeMessage(briefMsg, PROX_MSG, player0);
 	setEventTrigger(removeObj, inactive);
 
 }

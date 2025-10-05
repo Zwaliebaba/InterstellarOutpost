@@ -1275,13 +1275,6 @@ BOOL structureDamage(STRUCTURE* psStructure, UDWORD damage, UDWORD weaponClass, 
 /* Set the type of droid for a factory to build */
 BOOL structSetManufacture(STRUCTURE* psStruct, DROID_TEMPLATE* psTempl, UBYTE quantity)
 {
-  ASSERT(
-  (PTRVALID(psStruct, sizeof(STRUCTURE)) && psStruct->type == OBJ_STRUCTURE && (psStruct->pStructureType->type == REF_FACTORY OR
-      psStruct-> pStructureType->type == REF_CYBORG_FACTORY OR psStruct->pStructureType->type == REF_VTOL_FACTORY),
-    "structSetManufacture: invalid Factory pointer"));
-  /* psTempl might be NULL if the build is being cancelled in the middle */
-  ASSERT_TEXT(psTempl == NULL || PTRVALID(psTempl, sizeof(DROID_TEMPLATE)), "structSetManufacture: invalid Template pointer");
-
   //assign it to the Factory
   auto psFact = (FACTORY*)psStruct->pFunctionality;
   psFact->psSubject = static_cast<BASE_STATS*>(psTempl);
@@ -1523,7 +1516,7 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
   if (IsStatExpansionModule(pStructureType) == FALSE)
   {
     SDWORD preScrollMaxX = 0;
-    SDWORD preScrollMaxY;
+    SDWORD preScrollMaxY = 0;
     SDWORD preScrollMinY = 0;
     SDWORD preScrollMinX = 0;
     SDWORD wallType = 0;
@@ -1532,7 +1525,6 @@ STRUCTURE* buildStructure(STRUCTURE_STATS* pStructureType, UDWORD x, UDWORD y, U
     if (max > numStructureStats)
     {
       Fatal("buildStructure:Invalid structure type");
-      return nullptr;
     }
 
     if (player == selectedPlayer)
@@ -2335,7 +2327,6 @@ BOOL setFunctionality(STRUCTURE* psBuilding, UDWORD functionType)
 #else
         DBERROR(("There must be a function assigned to this building - %s", getName(psBuilding->pStructureType->pName)));
 #endif
-        return FALSE;
       }
       break;
     }
@@ -3205,34 +3196,6 @@ void aiUpdateStructure(STRUCTURE* psStructure)
       /* select next droid if none being repaired */
       if (psChosenObj == nullptr)
       {
-        ASSERT(
-          (PTRVALID( psRepairFac->psGroup, sizeof(DROID_GROUP) ), "aiUpdateStructure: invalid repair facility group pointer" ));
-
-        // get droid next in repair queue
-        /*				changed this just to scan for the first droid waiting for repair
-                cos using groups here causes all sorts of problems elsewhere. John
-                while ( (psRepairFac->psGroup != NULL) &&
-                    (psRepairFac->psGroup->psList != NULL) )
-                {
-                  psDroid = psRepairFac->psGroup->psList;
-                  iPower = (psDroid->originalBody - psDroid->body) *
-                        REPAIR_FACILITY_COST_PERCENT / 100;
-        
-                  // only move to repair if droid still waiting else remove from group
-                  if ( psDroid->order != DORDER_RTR ||
-                     !checkPower( psStructure->player, iPower, TRUE ) )
-                  {
-                    grpLeave( psRepairFac->psGroup, psDroid );
-                    // return droid back to front of repair facility 
-                    orderDroidLoc( psDroid, DORDER_MOVE, psStructure->x,
-                    psStructure->y +
-                    (psStructure->pStructureType->baseBreadth<<TILE_SHIFT)/2 + 2*TILE_UNITS );
-                  }
-                  else
-                  {
-                    break;
-                  }
-                }*/
         mindist = SDWORD_MAX;
         for (psDroid = apsDroidLists[psStructure->player]; psDroid; psDroid = psDroid->psNext)
         {
@@ -6711,9 +6674,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
   {
     //modules may be attached
     case REF_FACTORY:
-    case REF_VTOL_FACTORY: ASSERT(
-      (PTRVALID(psStructure->pFunctionality, sizeof(FUNCTIONALITY)), "structureBaseBody: invalid structure functionality pointer"
-      ));
+    case REF_VTOL_FACTORY: 
       if (((FACTORY*)psStructure->pFunctionality)->capacity > 0)
       {
         body = 0;
@@ -6730,9 +6691,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
       //no modules
       return psStats->bodyPoints;
       break;
-    case REF_RESEARCH: ASSERT(
-      (PTRVALID(psStructure->pFunctionality, sizeof(FUNCTIONALITY)), "structureBaseBody: invalid structure functionality pointer"
-      ));
+    case REF_RESEARCH: 
       if (((RESEARCH_FACILITY*)psStructure->pFunctionality)->capacity > 0)
       {
         body = 0;
@@ -6744,9 +6703,7 @@ UDWORD structureBaseBody(STRUCTURE* psStructure)
       //no modules
       return psStats->bodyPoints;
       break;
-    case REF_POWER_GEN: ASSERT(
-      (PTRVALID(psStructure->pFunctionality, sizeof(FUNCTIONALITY)), "structureBaseBody: invalid structure functionality pointer"
-      ));
+    case REF_POWER_GEN: 
       if (((POWER_GEN*)psStructure->pFunctionality)->capacity > 0)
       {
         body = 0;

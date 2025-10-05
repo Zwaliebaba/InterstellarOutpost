@@ -389,32 +389,18 @@ BOOL setMultiStats(DWORD dp, PLAYERSTATS plStats, BOOL bLocal)
 // Load Player Stats
 BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
 {
-  STRING fileName[255] = "";
-  DWORD size;
   UBYTE* pFileData;
   PLAYERSTATS blankstats = {0};
   SAVEDPLAYERSTATS st;
   UDWORD tmp[4];
 
-  strcpy(fileName, "multiplay\\Players\\");
-  CreateDirectoryA(fileName, nullptr);			// make dir, no problem if fails!
-  strcat(fileName, sPlayerName);
-  strcat(fileName, ".sta");
-
   // check player already exists 
-  FILE* pFileHandle = fopen(fileName, "rb");
-  if (pFileHandle == nullptr)
-    saveMultiStats(sPlayerName, sPlayerName, &blankstats);		// didnt exist so create.
-  else
-    fclose(pFileHandle);
-
-  loadFile(fileName, &pFileData, (UDWORD*)&size);
-  auto codedst = (SAVEDPLAYERSTATS*)pFileData;
+  auto codedst = defaultMultiStats(sPlayerName, sPlayerName, &blankstats);		// alaways create.
 
   //decode packet;
   memcpy(&tmp, &NetPlay.cryptKey, sizeof tmp);
   NETsetKey(11974, 224351, 2023901, 21080);
-  NETunmangleData((long*)codedst, (long*)&st, sizeof(SAVEDPLAYERSTATS));
+  NETunmangleData((long*)&codedst, (long*)&st, sizeof(SAVEDPLAYERSTATS));
   NETsetKey(tmp[0], tmp[1], tmp[2], tmp[3]);
 
   //set stats.
@@ -423,8 +409,6 @@ BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
   //set the name. ASSUME STRING IS LONG ENOUGH!
   strcpy(sPlayerName, st.name);
 
-  FREE(pFileData);
-
   // reset recent scores
   playerStats->recentKills = 0;
   playerStats->recentScore = 0;
@@ -432,7 +416,7 @@ BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
   playerStats->scoreToAdd = 0;
 
   // clear any skirmish stats.
-  for (size = 0; size < MAX_PLAYERS; size++)
+  for (DWORD size = 0; size < MAX_PLAYERS; size++)
   {
     ingame.skScores[size][0] = 0;
     ingame.skScores[size][1] = 0;
@@ -443,9 +427,8 @@ BOOL loadMultiStats(STRING* sPlayerName, PLAYERSTATS* playerStats)
 
 // ////////////////////////////////////////////////////////////////////////////
 // Save Player Stats
-BOOL saveMultiStats(STRING* sFileName, STRING* sPlayerName, PLAYERSTATS* playerStats)
+SAVEDPLAYERSTATS defaultMultiStats(STRING* sFileName, STRING* sPlayerName, PLAYERSTATS* playerStats)
 {
-  STRING fileName[255] = "";
   SAVEDPLAYERSTATS codedst, st;
   UDWORD tmp[4];
 
@@ -461,12 +444,13 @@ BOOL saveMultiStats(STRING* sFileName, STRING* sPlayerName, PLAYERSTATS* playerS
   NETmangleData((long*)&st, (long*)&codedst, sizeof(SAVEDPLAYERSTATS));
   NETsetKey(tmp[0], tmp[1], tmp[2], tmp[3]);
 
-  strcpy(fileName, "multiplay\\Players\\");
-  strcat(fileName, sFileName);
-  strcat(fileName, ".sta");
-  saveFile(fileName, (UBYTE*)&codedst, sizeof(SAVEDPLAYERSTATS));
+  // do not save 
+  //strcpy(fileName, "multiplay\\Players\\");
+  //strcat(fileName, sFileName);
+  //strcat(fileName, ".sta");
+  //saveFile(fileName, (UBYTE*)&codedst, sizeof(SAVEDPLAYERSTATS));
 
-  return TRUE;
+  return codedst;
 }
 
 // ////////////////////////////////////////////////////////////////////////////

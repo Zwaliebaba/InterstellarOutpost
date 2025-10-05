@@ -390,22 +390,17 @@ BOOL addToViewDataList(VIEWDATA* psViewData, UBYTE numData)
 /*load the view data for the messages from the file */
 VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
 {
-  //SBYTE				*pData;
-  UDWORD id, dataInc, numFrames, count, count2;
+  UDWORD id, numFrames;
   VIEW_RESEARCH* psViewRes;
-  VIEW_REPLAY* psViewReplay;
   STRING name[MAX_STR_LENGTH], imdName[MAX_NAME_SIZE], string[MAX_STR_LENGTH], imdName2[MAX_NAME_SIZE];
   STRING audioName[MAX_STR_LENGTH];
   SDWORD LocX, LocY, LocZ, proxType, audioID;
   int cnt;
-  //keep the start so we release it at the end
-  //pData = pViewMsgData;
 
   UDWORD numData = numCR((UBYTE*)pViewMsgData, bufferSize);
   if (numData > UBYTE_MAX)
   {
     DBERROR(("loadViewData: Didn't expect 256 viewData messages!"));
-    return nullptr;
   }
 
   //allocate space for the data
@@ -419,7 +414,6 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
   //add to array list
   addToViewDataList(psViewData, static_cast<UBYTE>(numData));
 
-  //psViewData = asViewData;
   //save so can pass the value back
   VIEWDATA* pData = psViewData;
 
@@ -457,31 +451,28 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
       psViewData->ppTextMsg = static_cast<STRING**>(MALLOC(psViewData->numText * sizeof(STRING*)));
 
     //read in the data for the text strings
-    for (dataInc = 0; dataInc < psViewData->numText; dataInc++)
+    for (UDWORD dataInc = 0; dataInc < psViewData->numText; dataInc++)
     {
       name[0] = '\0';
       //sscanf(pViewMsgData,"%[^',']", &name);
       sscanf(pViewMsgData, ",%[^',']%n", &name, &cnt);
       pViewMsgData += cnt;
 
-#ifndef PSX
       //get the ID for the string
       if (!strresGetIDNum(psStringRes, name, &id))
       {
-        DBERROR(("Cannot find the view data string id %s ", name));
+        DBERROR(("Cannot find the view data string id {} ", name));
         return nullptr;
       }
       //get the string from the id
       psViewData->ppTextMsg[dataInc] = strresGetString(psStringRes, id);
-#else
-      // Playstation version stores the hash of the string id.
-      psViewData->ppTextMsg[dataInc] = (STRING*)HashString(name);
-#endif
     }
 
-    //sscanf(pViewMsgData,"%d", &psViewData->type);
     sscanf(pViewMsgData, ",%d%n", &psViewData->type, &cnt);
-    pViewMsgData += cnt;
+    if (psViewData->type == 1 || psViewData->type == 3)
+      __debugbreak();
+
+      pViewMsgData += cnt;
 
     //allocate data according to type
     switch (psViewData->type)
@@ -497,8 +488,6 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
       imdName2[0] = '\0';
       string[0] = '\0';
       audioName[0] = '\0';
-      //sscanf(pViewMsgData, "%[^','],%[^','],%[^','],%[^','],%d", 
-      //	&imdName, &imdName2, &string, &audioName, &numFrames);
       sscanf(pViewMsgData, ",%[^','],%[^','],%[^','],%[^','],%d%n", &imdName, &imdName2, &string, &audioName,
         &numFrames, &cnt);
       pViewMsgData += cnt;
@@ -515,7 +504,6 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
         if (psViewRes->pIMD2 == nullptr)
         {
           DBERROR(("Cannot find the 2nd PIE for message %s", name));
-          return nullptr;
         }
       }
       else
@@ -537,122 +525,6 @@ VIEWDATA* loadViewData(SBYTE* pViewMsgData, UDWORD bufferSize)
         psViewRes->pAudio = nullptr;
       //this is for the PSX only
       psViewRes->numFrames = static_cast<UWORD>(numFrames);
-      break;
-    case VIEW_RPL:
-    case VIEW_RPLX:
-      // This is now also used for the stream playing on the PSX 
-      // NOTE: on the psx the last entry (audioID) is used as the number of frames in the stream
-      psViewData->pData = static_cast<VIEW_REPLAY*>(MALLOC(sizeof(VIEW_REPLAY)));
-      if (psViewData->pData == nullptr)
-      {
-        DBERROR(("Unable to allocate memory"));
-        return nullptr;
-      }
-      psViewReplay = static_cast<VIEW_REPLAY*>(psViewData->pData);
-
-      //read in number of sequences for this message
-      //sscanf(pViewMsgData, "%d", &psViewReplay->numSeq);
-      sscanf(pViewMsgData, ",%d%n", &count, &cnt);
-      pViewMsgData += cnt;
-
-      if (count > MAX_DATA)
-      {
-        DBERROR(("loadViewData: too many sequence for %s", psViewData->pName));
-        return nullptr;
-      }
-
-      psViewReplay->numSeq = static_cast<UBYTE>(count);
-
-      //allocate space for the sequences
-      psViewReplay->pSeqList = static_cast<SEQ_DISPLAY*>(MALLOC(psViewReplay->numSeq * sizeof(SEQ_DISPLAY)));
-
-      //read in the data for the sequences
-      for (dataInc = 0; dataInc < psViewReplay->numSeq; dataInc++)
-      {
-        name[0] = '\0';
-        //load extradat for extended type only
-        if (psViewData->type == VIEW_RPL)
-        {
-          sscanf(pViewMsgData, ",%[^','],%d%n", &name, &count, &cnt);
-          pViewMsgData += cnt;
-          if (count > MAX_DATA)
-          {
-            DBERROR(("loadViewData: too many strings for %s", psViewData->pName));
-            return nullptr;
-          }
-          psViewReplay->pSeqList[dataInc].numText = static_cast<UBYTE>(count);
-          //set the flag to default
-          psViewReplay->pSeqList[dataInc].flag = 0;
-        }
-        else //extended type
-        {
-          sscanf(pViewMsgData, ",%[^','],%d,%d%n", &name, &count, &count2, &cnt);
-          pViewMsgData += cnt;
-          if (count > MAX_DATA)
-          {
-            DBERROR(("loadViewData: invalid video playback flag %s", psViewData->pName));
-            return nullptr;
-          }
-          psViewReplay->pSeqList[dataInc].flag = static_cast<UBYTE>(count);
-          //check not loading up too many text strings
-          if (count2 > MAX_DATA)
-          {
-            DBERROR(("loadViewData: too many text strings for seq for %s", psViewData->pName));
-            return nullptr;
-          }
-          psViewReplay->pSeqList[dataInc].numText = static_cast<UBYTE>(count2);
-        }
-        strcpy(psViewReplay->pSeqList[dataInc].sequenceName, name);
-
-        //get the text strings for this sequence - if any
-        //allocate space for text strings
-        if (psViewReplay->pSeqList[dataInc].numText)
-          psViewReplay->pSeqList[dataInc].ppTextMsg = static_cast<STRING**>(MALLOC(
-            psViewReplay->pSeqList[dataInc].numText * sizeof(STRING*)));
-        //read in the data for the text strings
-        for (UDWORD seqInc = 0; seqInc < psViewReplay->pSeqList[dataInc].numText; seqInc++)
-        {
-          name[0] = '\0';
-          sscanf(pViewMsgData, ",%[^',']%n", &name, &cnt);
-          pViewMsgData += cnt;
-          //get the ID for the string
-          if (!strresGetIDNum(psStringRes, name, &id))
-          {
-            DBERROR(("Cannot find the view data string id %s ", name));
-            return nullptr;
-          }
-#ifndef PSX
-          //get the string from the id
-          psViewReplay->pSeqList[dataInc].ppTextMsg[seqInc] = strresGetString(psStringRes, id);
-#else
-          // Playstation version stored the hashname and resolves it later 
-      // This is because we have to load the researchstrings
-          psViewReplay->pSeqList[dataInc].ppTextMsg[seqInc] = (STRING*)HashString(name);
-#endif
-        }
-        //get the audio text string
-        sscanf(pViewMsgData, ",%[^','],%d%n", &audioName, &count, &cnt);
-        pViewMsgData += cnt;
-
-        ASSERT_TEXT(count < UWORD_MAX, "loadViewData: numFrames too high for ", name);
-
-        psViewReplay->pSeqList[dataInc].numFrames = static_cast<UWORD>(count);
-
-        if (strcmp(audioName, "0"))
-        {
-          //allocate space
-          psViewReplay->pSeqList[dataInc].pAudio = static_cast<STRING*>(MALLOC(strlen(audioName) + 1));
-          if (psViewReplay->pSeqList[dataInc].pAudio == nullptr)
-          {
-            DBERROR(("loadViewData - Out of memory"));
-            return nullptr;
-          }
-          strcpy(psViewReplay->pSeqList[dataInc].pAudio, audioName);
-        }
-        else
-          psViewReplay->pSeqList[dataInc].pAudio = nullptr;
-      }
-      psViewData->type = VIEW_RPL; //no longer need to know if it is extended type
       break;
 
     case VIEW_PROX:
@@ -759,7 +631,7 @@ VIEWDATA* getViewData(const STRING* pName)
     }
   }
 
-  DBERROR(("Unable to find viewdata for message %s", pName));
+  DBERROR(("Unable to find viewdata for message {}", pName));
 }
 
 /* Release the message heaps */
@@ -792,24 +664,7 @@ void viewDataShutDown(const VIEWDATA* psViewData)
         if (psViewData->numText)
           FREE(psViewData->ppTextMsg);
 
-        //free the space allocated for multiple sequences
-        if (psViewData->type == VIEW_RPL)
-        {
-          auto psViewReplay = static_cast<VIEW_REPLAY*>(psViewData->pData);
-          if (psViewReplay->numSeq)
-          {
-            for (UDWORD seqInc = 0; seqInc < psViewReplay->numSeq; seqInc++)
-            {
-              //free the space allocated for the text messages
-              if (psViewReplay->pSeqList[seqInc].numText)
-                FREE(psViewReplay->pSeqList[seqInc].ppTextMsg);
-              if (psViewReplay->pSeqList[seqInc].pAudio)
-                FREE(psViewReplay->pSeqList[seqInc].pAudio);
-            }
-            FREE(psViewReplay->pSeqList);
-          }
-        }
-        else if (psViewData->type == VIEW_RES)
+        if (psViewData->type == VIEW_RES)
         {
           auto psViewRes = static_cast<VIEW_RESEARCH*>(psViewData->pData);
           if (psViewRes->pAudio)

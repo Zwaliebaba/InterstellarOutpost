@@ -31,11 +31,6 @@ public		int		numTechs[2];
 public		RESEARCHSTAT	startTech[2][10];
 
 
-/* Briefings */
-public		int		numBriefs;
-public		INTMESSAGE	brief[2];
-public		INTMESSAGE		endMsg, winMsg;
-
 /* Victory Conditions */
 public		int		numVictory, victoryX[2], victoryY[2];
 public		BOOL		victory[2];
@@ -305,29 +300,7 @@ event	start(CALL_GAMEINIT)
 		count = count + 1;
 	}
 
-
-//play mission brief(s)
-	if (numBriefs > 0)
-	{
-		addMessage(brief[0], MISS_MSG, 0, true);
-		countBriefs = 1;
-	}
 }
-
-event	briefings(CALL_VIDEO_QUIT)		//need to rework this better!!
-{
-	if (countBriefs >= numBriefs)	//last briefing?
-	{
-		setEventTrigger(briefings, inactive);
-	}
-	if (countBriefs < numBriefs)		//remove last, add next?
-	{
-		removeMessage(brief[countBriefs - 1], MISS_MSG, 0);
-		addMessage(brief[countBriefs], MISS_MSG, 0, true);
-		countBriefs = countBriefs + 1;
-	}
-}
-
 
 /* Base Under Attack */
 event baseHit(CALL_STRUCT_ATTACKED, selectedPlayer, ref hitStruc, ref attackerObj)
@@ -521,11 +494,6 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 		enableResearch(artComp[count], 0);
 		count = count +1;
 	}
-	// *required for sub missions*
-	//setLandingZone(10, 51, 12, 53);
-	// *no longer need to remove briefings?*
-	//removeMessage(MissionBrief, MISS_MSG, player);
-	//startMission(CAMP_EXPAND, NextLev);
 	//End game here for now! (don't try next mission)
 	gameOverMessage(winMsg, MISS_MSG, 0, true);
 
@@ -553,7 +521,6 @@ event lostYetEvnt(lostTrig)	//triggered on (not anyDroidsLeft(player))
 		setEventTrigger(wonYetEvnt,inactive);
 		setEventTrigger(timeUp, inactive);
 		setEventTrigger(gameLost, gameLostTrig);	//waits 2 seconds before ending
-		//playSound(lostSnd,0);
 		setEventTrigger(lostYetEvnt, inactive);
 	}
 }

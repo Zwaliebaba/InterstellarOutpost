@@ -27,8 +27,6 @@ extern void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive);
 extern void closeLoadingScreen(void);
 extern void loadingScreenCallback(void);
 
-extern void startCreditsScreen(BOOL bRenderActive);
-
 extern BOOL displayGameOver(BOOL success);
 extern void setPlayerHasLost(BOOL val);
 extern BOOL testPlayerHasLost(void);

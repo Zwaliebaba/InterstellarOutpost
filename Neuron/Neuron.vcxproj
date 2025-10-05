@@ -44,7 +44,6 @@
     <ClCompile Include="GTime.cpp" />
     <ClCompile Include="HashTabl.cpp" />
     <ClCompile Include="Heap.cpp" />
-    <ClCompile Include="Image.cpp" />
     <ClCompile Include="Imd.cpp" />
     <ClCompile Include="Imdload.cpp" />
     <ClCompile Include="Input.cpp" />
@@ -88,7 +87,6 @@
     <ClCompile Include="Script.cpp" />
     <ClCompile Include="Script_l.cpp" />
     <ClCompile Include="Script_y.cpp" />
-    <ClCompile Include="Sequence.cpp" />
     <ClCompile Include="Slider.cpp" />
     <ClCompile Include="Stack.cpp" />
     <ClCompile Include="StrRes.cpp" />
@@ -142,7 +140,6 @@
     <ClInclude Include="GTime.h" />
     <ClInclude Include="Hashtabl.h" />
     <ClInclude Include="Heap.h" />
-    <ClInclude Include="Image.h" />
     <ClInclude Include="Imd.h" />
     <ClInclude Include="ImdLoad.h" />
     <ClInclude Include="Input.h" />
@@ -192,10 +189,8 @@
     <ClInclude Include="Screen.h" />
     <ClInclude Include="Script.h" />
     <ClInclude Include="Script_y.h" />
-    <ClInclude Include="Sequence.h" />
     <ClInclude Include="Slider.h" />
     <ClInclude Include="Stack.h" />
-    <ClInclude Include="STREAMER.H" />
     <ClInclude Include="StrRes.h" />
     <ClInclude Include="StrResLY.h" />
     <ClInclude Include="StrRes_y.h" />

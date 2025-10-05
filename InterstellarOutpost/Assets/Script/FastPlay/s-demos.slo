@@ -10,10 +10,6 @@ public	STRUCTURESTAT		factory, research, oilDerrick, powerGen;
 public	STRUCTURESTAT		command;
 public	INT			numPow, numExt, numFac, numRes;
 
-/* Briefing stuff */
-public	INTMESSAGE		MissionBrief;
-public		INTMESSAGE		endMsg;
-
 /* Win or lose */
 public		LEVEL		NextLev;
 public		TEMPLATE	transporter;
@@ -26,7 +22,6 @@ public		int		exitX, exitY;
 
 
 /* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
 trigger gameLostTrig	(every, 20);
 
 event nextLevEvnt;
@@ -56,16 +51,10 @@ event startEvnt(CALL_GAMEINIT)
 	enableStructure(oilDerrick,0);
 	enableStructure(research,0);
 	enableStructure(factory,0);
-	//enableStructure(powerModuleHack, 0);
-//give player briefing
-	//setEventTrigger(nextLevEvnt, vidEndTrig);	//flag next stuff after briefing over
-	addMessage(MissionBrief, MISS_MSG, 0, true);
-	setEventTrigger(startEvnt, inactive);
 }
 
 event nextLevEvnt(CALL_LAUNCH_TRANSPORTER)		//click LAUNCH Button
 {
-	removeMessage(MissionBrief, MISS_MSG, 0);
 	setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
 	startMission(OFF_KEEP, NextLev);
 	setEventTrigger(nextLevEvnt, inactive);

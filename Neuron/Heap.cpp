@@ -122,17 +122,6 @@ BOOL heapCreate(OBJ_HEAP** ppsHeap, UDWORD size, UDWORD init, UDWORD ext)
   }
   (*ppsHeap)->pMemory = static_cast<UBYTE*>(MALLOC(size * init));
 
-  /*
-    if (PTRVALID((*ppsHeap)->pMemory,size*init)==FALSE)
-    {
-      DBPRINTF(("Allocated heap memory is not valid!\n"));
-    }
-    else
-    {
-      DBPRINTF(("valid\n"));
-    }
-  */
-
   if ((*ppsHeap)->pMemory == nullptr)
   {
     DBERROR(("heapCreate: Out of memory"));

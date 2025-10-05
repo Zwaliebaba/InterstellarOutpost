@@ -50,20 +50,6 @@ LZY[0]		int		54
 numTechs[0]	int		0
 startTech[0][0]	RESEARCHSTAT	"R-Wpn-MG-Damage03"
 startTech[0][1]	RESEARCHSTAT	"R-Wpn-Rocket-Damage02"
-/*
-numTechs[1]	int		3
-startTech[1][0]	RESEARCHSTAT	"R-Vehicle-Body01"
-startTech[1][1]	RESEARCHSTAT	"R-Sys-Spade1Mk1"
-startTech[1][2]	RESEARCHSTAT	"R-Vehicle-Prop-Wheels"
-//startTech[1][3]	RESEARCHSTAT	"R-Wpn-MG1Mk1"	//done as makeComponent available!
-*/
-
-/* Briefings */
-numBriefs	int		1	//MAX 2. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MBDEMO_MSG"
-//brief[1]	INTMESSAGE	"MB1C2_MSG"
-endMsg		INTMESSAGE	"END"
-winMsg		INTMESSAGE	"WIN"
 
 /* Objectives */
 numObjectives	int		1	//MAX 3. Needs to be the same as the number of objective blips given next

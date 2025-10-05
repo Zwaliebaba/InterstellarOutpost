@@ -1112,11 +1112,6 @@ void kf_JumpToUnassignedUnits(void) { selNextUnassignedUnit(); }
 
 void kf_ToggleOverlays(void)
 {
-  /* Make sure they're both the same */
-  //		radarOnScreen = widgetsOn;
-  /* Flip their states */
-  //		radarOnScreen = !radarOnScreen;
-
   if (getWidgetsStatus())
     setWidgetsStatus(FALSE);
   else
@@ -1125,35 +1120,15 @@ void kf_ToggleOverlays(void)
 
 void kf_SensorDisplayOn(void)
 {
-  //	debugToggleSensorDisplay();
   startSensorDisplay();
 }
 
 void kf_SensorDisplayOff(void) { stopSensorDisplay(); }
 
-// --------------------------------------------------------------------------
-/*
-#define IDRET_OPTIONS		2		// option button
-#define IDRET_BUILD			3		// build button
-#define IDRET_MANUFACTURE	4		// manufacture button
-#define IDRET_RESEARCH		5		// research button
-#define IDRET_INTEL_MAP		6		// intelligence map button
-#define IDRET_DESIGN		7		// design droids button
-#define IDRET_CANCEL		8		// central cancel button
-*/
-// --------------------------------------------------------------------------
 void kf_ChooseCommand(void)
 {
   if (intCheckReticuleButEnabled(IDRET_COMMAND))
     setKeyButtonMapping(IDRET_COMMAND);
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-
-	psWidg = widgGetFromID(psWScreen,IDRET_COMMAND);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	*/
 }
 
 // --------------------------------------------------------------------------
@@ -1161,15 +1136,6 @@ void kf_ChooseManufacture(void)
 {
   if (intCheckReticuleButEnabled(IDRET_MANUFACTURE))
     setKeyButtonMapping(IDRET_MANUFACTURE);
-
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-
-	psWidg = widgGetFromID(psWScreen,IDRET_MANUFACTURE);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	*/
 }
 
 // --------------------------------------------------------------------------
@@ -1177,14 +1143,6 @@ void kf_ChooseResearch(void)
 {
   if (intCheckReticuleButEnabled(IDRET_RESEARCH))
     setKeyButtonMapping(IDRET_RESEARCH);
-
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-	psWidg = widgGetFromID(psWScreen,IDRET_RESEARCH);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	 */
 }
 
 // --------------------------------------------------------------------------
@@ -1192,14 +1150,6 @@ void kf_ChooseBuild(void)
 {
   if (intCheckReticuleButEnabled(IDRET_BUILD))
     setKeyButtonMapping(IDRET_BUILD);
-
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-	psWidg = widgGetFromID(psWScreen,IDRET_BUILD);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	*/
 }
 
 // --------------------------------------------------------------------------
@@ -1207,14 +1157,6 @@ void kf_ChooseDesign(void)
 {
   if (intCheckReticuleButEnabled(IDRET_DESIGN))
     setKeyButtonMapping(IDRET_DESIGN);
-
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-	psWidg = widgGetFromID(psWScreen,IDRET_DESIGN);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	*/
 }
 
 // --------------------------------------------------------------------------
@@ -1222,14 +1164,6 @@ void kf_ChooseIntelligence(void)
 {
   if (intCheckReticuleButEnabled(IDRET_INTEL_MAP))
     setKeyButtonMapping(IDRET_INTEL_MAP);
-
-  /*
-WIDGET *psWidg;
-W_BUTTON *psButton;
-	psWidg = widgGetFromID(psWScreen,IDRET_INTEL_MAP);
-	psButton = (W_BUTTON*)psWidg;
-	buttonClicked(psButton,WKEY_PRIMARY);
-	*/
 }
 
 // --------------------------------------------------------------------------
@@ -1667,24 +1601,6 @@ void kf_SelectAllCombatUnits(void)
 void kfsf_SelectAllSameProp(PROPULSION_TYPE propType)
 {
   UNUSEDPARAMETER(propType);
-  /*
-PROPULSION_STATS	*psPropStats;
-DROID	*psDroid;
-
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    if(!psDroid->selected)
-    {
-      psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-      ASSERT( (PTRVALID(psPropStats, sizeof(PROPULSION_STATS)),
-          "moveUpdateDroid: invalid propulsion stats pointer") );
-      if ( psPropStats->propulsionType == propType )
-      {
-        psDroid->selected = TRUE;
-      }
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------
@@ -1693,41 +1609,12 @@ DROID	*psDroid;
 void kf_SelectAllSameType(void)
 {
   selDroidSelection(selectedPlayer, DS_BY_TYPE, DST_ALL_SAME,FALSE);
-  /*
-DROID	*psDroid;
-//PROPULSION_STATS	*psPropStats;
-
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    if(psDroid->selected)
-    {
-//			psPropStats = asPropulsionStats + psDroid->asBits[COMP_PROPULSION].nStat;
-//			kfsf_SelectAllSameProp(psPropStats->propulsionType);	// non optimal - multiple assertion!?
-      kfsf_SelectAllSameName(psDroid->aName);
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------
 void kfsf_SelectAllSameName(STRING* droidName)
 {
   UNUSEDPARAMETER(droidName);
-
-  /*
-DROID	*psDroid;
-  for(psDroid = apsDroidLists[selectedPlayer]; psDroid; psDroid = psDroid->psNext)
-  {
-    // already selected - ignore
-    if(!psDroid->selected)
-    {
-      if(!strcmp(droidName,psDroid->aName))
-      {
-        psDroid->selected = TRUE;
-      }
-    }
-  }
-  */
 }
 
 // --------------------------------------------------------------------------

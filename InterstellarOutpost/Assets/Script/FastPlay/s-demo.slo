@@ -45,7 +45,6 @@ public		int		entryX, entryY, exitX, exitY;
 /* Briefing stuff */
 public		INTMESSAGE		endMsg, winMsg;
 public		INTMESSAGE		InFlight;
-public		INTMESSAGE		MissionBrief;	//, MissionBrief2;
 public		SOUND			incomingSnd;
 private		BOOL			brief2Flag;
 
@@ -106,9 +105,6 @@ public		SOUND		guard1Snd1, guard2Snd1, guard1Snd2, guard2Snd2;
 /* Triggers: Win or Lose */
 trigger winLoseTrig(every, 5);
 
-/* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
-
 /* Triggers: Resource */
 /*
 trigger res1SeenTrig(droidHasSeen(res1, player), 10);
@@ -153,11 +149,8 @@ trigger gameLostTrig	(every, 20);
 
 trigger researchTrig(every, 1200);	//2 minute delay between topics completed
 
-event startEvnt(CALL_VIDEO_QUIT)	//(CALL_GAMEINIT)
+event startEvnt(CALL_GAMEINIT)
 {
-	//setLandingZone(LZ_X1, LZ_Y1, LZ_X2, LZ_Y2);
-	//centreView(enm1);		//temporary solution for thin maps
-	removeMessage(InFlight, MISS_MSG, 0);
 	centreViewPos(52*128, 55*128);
 //set scroll limits
 	setScrollParams(0, 0, 64, 64);			//limit scroll
@@ -166,17 +159,11 @@ event startEvnt(CALL_VIDEO_QUIT)	//(CALL_GAMEINIT)
 //call in transport
 	flyTransporterIn(player, entryX, entryY, false);
 	setTransporterExit(player, exitX, exitY);
-//make sure all buttons available/unavailable
-	//removeReticuleButton(DESIGN);
-	//removeReticuleButton(BUILD);
 //set starting power
 	setPowerLevel(pow1, enemy1);
 	setPowerLevel(pow2, enemy2);
-	addMessage(MissionBrief, MISS_MSG, 0, false);
 	flashOff(INTELMAP);
 
-//Blip Given at start
-	addMessage(obj1, PROX_MSG, player, false);
 //allow to build stuff
 	setStructureLimits (powerGen,numPow,0);
 	setStructureLimits (oilDerrick,numExt,0);
@@ -349,16 +336,6 @@ event guard2SeenEvnt(guard2SeenTrig)			//base 2 seen
 	setEventTrigger(guard2SeenEvnt, inactive);
 }
 
-/* Disabled for demo
-event brief2Evnt(brief2Trig)
-{
-	playSound(incomingSnd, player);
-	pause(20);
-	addMessage(MissionBrief2, MISS_MSG, 0, true);
-	setEventTrigger(brief2Evnt, inactive);
-}
-*/
-
 event giveLZmess(inactive)	//don't use for demo!
 //(retLZTrig)
 {
@@ -393,13 +370,7 @@ event nextLevEvnt(inactive)		//assumes victory already checked
 	setLandingZone(10, 51, 12, 53);
 //enable research
 	enableResearch(art1Comp, player);
-	removeMessage(MissionBrief, MISS_MSG, player);
-	//startMission(BETWEEN, NextLev);
 
-	//End game here for now! (don't try next mission)
-//	addMessage(winMsg, MISS_MSG, 0, true);
-//	pause(10);
-//	gameOver(true);
 	gameOverMessage(winMsg, MISS_MSG, 0, true);
 
 	setEventTrigger(nextLevEvnt, inactive);

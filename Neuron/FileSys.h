@@ -17,7 +17,7 @@ namespace Neuron
 
       [[nodiscard]] static hstring GetSubDirectoryA()
       {
-        return L"C:\\Users\\zwali\\source\\InterstellarOutpost\\InterstellarOutpost\\Assets\\";
+        return L"C:\\Users\\zwali\\source\\repos\\InterstellarOutpost\\Debug\\InterstellarOutpost\\AppX\\Assets\\";
       }
 
       static void SetSubdirectory(const hstring& _subdir = L"");

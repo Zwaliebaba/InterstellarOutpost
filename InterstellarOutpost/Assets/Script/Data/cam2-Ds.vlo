@@ -42,14 +42,6 @@ LZY[1]		int		100	//97	//no longer req'd
 exitX		int		1
 exitY		int		100
 
-/* Briefings */
-numBriefs	int		2	//MAX 5. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB2_DI_MSG"
-brief[1]	INTMESSAGE	"MB2_DI_MSG2"
-briefVal[0]	int		1	//0 remove after playing, 1 keep, 2 don't play immediately
-briefVal[1]	int		0	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
-
 /* Time Limit for this and Sub map */
 timeLimit	int		45000	//1hrs15mins	//set -1 for no time limit, otherwise time in 1/10s
 

@@ -101,9 +101,6 @@ public		SOUND		guard1Snd1, guard2Snd1, guard1Snd2, guard2Snd2;
 /* Triggers: Win or Lose */
 trigger winLoseTrig(every, 5);
 
-/* Triggers: Briefing */
-trigger vidEndTrig(CALL_VIDEO_QUIT);
-
 /* Triggers: Resource */
 /*
 trigger res1SeenTrig(droidHasSeen(res1, player), 10);

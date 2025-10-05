@@ -127,7 +127,6 @@ trigger transGone1Trig	(CALL_TRANSPORTER_OFFMAP, enemy[transGroupPlayer]);
 /* ********************	*/
 
 /* Declared Events */
-event briefings;
 event timeUp;
 event droidBuilt;
 event transLanded;
@@ -222,53 +221,6 @@ event	start(CALL_GAMEINIT)
 			factFlagGo[count] = TRUE;	//set factory to produce
 		}
 		count = count + 1;
-	}
-
-
-//play mission brief(s)
-	if (numBriefs > 0)
-	{
-		if (briefVal[0] < 2)	//cope with don't play immediately
-		{
-			addMessage(brief[0], MISS_MSG, 0, true);
-		}
-		else
-		{
-			addMessage(brief[0], MISS_MSG, 0, false);
-			if (countBriefs >= numBriefs)	//last briefing?
-			{
-				setEventTrigger(briefings, inactive);
-			}
-		}
-		countBriefs = 1;
-	}
-
-
-}
-
-event	briefings(CALL_VIDEO_QUIT)		//need to rework this better!!
-{
-	if (briefVal[countBriefs - 1] == 0)	//check to see if needs removing
-	{
-		removeMessage(brief[countBriefs - 1], MISS_MSG, 0);
-	}
-
-	if (countBriefs >= numBriefs)	//last briefing?
-	{
-		setEventTrigger(briefings, inactive);
-	}
-
-	if (countBriefs < numBriefs)		//add next brief
-	{
-		if (briefVal[countBriefs] < 2)		//cope with don't play immediately
-		{
-			addMessage(brief[countBriefs], MISS_MSG, 0, true);
-		}
-		else
-		{
-			addMessage(brief[countBriefs], MISS_MSG, 0, false);
-		}
-		countBriefs = countBriefs + 1;
 	}
 }
 

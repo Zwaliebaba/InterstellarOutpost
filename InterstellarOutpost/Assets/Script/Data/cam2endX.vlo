@@ -45,16 +45,6 @@ transY[1]	int		55	//60
 
 ReinforceTime	INT		4200	//7mins (+1 min for transport move)	5400	// (9 minute) number of seconds*10 for transport, -1 for no reinforcements
 
-/* Briefings */
-numBriefs	int		2	//MAX 5. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"MB2_DII_MSG"
-brief[1]	INTMESSAGE	"MB2_DII_MSG2"
-brief[2]	INTMESSAGE	"CAM2_OUT"	//played at end, so not part of normal briefs
-briefVal[0]	int		0	//0 remove after playing, 1 keep, 2 don't play immediately
-briefVal[1]	int		1	//0 remove after playing, 1 keep, 2 don't play immediately
-//briefVal[2]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-endMsg		INTMESSAGE	"END"
-
 /* Time Limit for this and Sub map */
 timeLimit	int		18000	       //30mins //45 mins (set -1 for no time limit, otherwise time in 1/10s)
 

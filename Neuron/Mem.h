@@ -43,21 +43,7 @@ extern void memSetBlockHeap(struct BLOCK_HEAP* psHeap);
 /* Get the current block heap */
 extern struct BLOCK_HEAP* memGetBlockHeap(void);
 
-/* malloc replacements */
-extern void* memMalloc(const char* pFileName, SDWORD LineNumber, size_t Size);
-extern void* memMallocRelease(size_t Size);
-
-/* free replacements */
-extern void memFree(STRING* pFileName, SDWORD LineNumber, void* pMemToFree);
-extern void memFreeRelease(void* pMemToFree);
-
-/* Check a pointer refers to a valid block of memory */
-extern BOOL memPointerValid(void* pPtr, size_t Size);
-
 #define MALLOC(size)		malloc(size)
 #define FREE(ptr)			free(ptr)
-#define PTRVALID(ptr, size)	(true)
-#define MEMORYREPORT(file)	memMemoryReport(file)
-#define MEMORYTREAP(file)	memDisplayTreap(file)
 
 #endif

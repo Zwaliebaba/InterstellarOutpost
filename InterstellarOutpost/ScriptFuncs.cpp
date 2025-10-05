@@ -41,7 +41,6 @@
 #include "power.h"
 #include "projectile.h"
 #include "research.h"
-#include "seqDisp.h"
 #include "structure.h"
 #include "warzoneConfig.h"
 #include "wrappers.h"
@@ -989,7 +988,7 @@ BOOL scrRemoveReticuleButton(void)
 		return FALSE;
 	}
 #endif
-#ifdef _WIN32
+
   if (bInTutorial)
     if (bReset)	// not always desirable
       intResetScreen(TRUE);
@@ -1023,11 +1022,6 @@ BOOL scrRemoveReticuleButton(void)
     default: Fatal("scrAddReticuleButton: Invalid reticule Button ID");
       return FALSE;
   }
-#else
-		intShowReticuleButton(val,FALSE);
-
-//		widgHide(psWScreen, val);
-#endif
   return TRUE;
 }
 
@@ -1036,27 +1030,14 @@ BOOL scrAddMessage(void)
 {
   SDWORD msgType, player;
   BOOL playImmediate;
-  //	INTERP_VAL		sVal;
   VIEWDATA* psViewData;
 
   if (!stackPopParams(4, ST_INTMESSAGE, &psViewData, VAL_INT, &msgType, VAL_INT, &player, VAL_BOOL, &playImmediate))
     return FALSE;
-  /*
-	if (!stackPop(&sVal))
-	{
-		return FALSE;
-	}
 
-	if (sVal.type != ST_INTMESSAGE)
-	{
-		Fatal("scrAddMessage: type mismatch for object"));
-		return FALSE;
-	}
-*/
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrAddMessage:player number is too high");
-    return FALSE;
   }
 
   //create the message
@@ -1065,7 +1046,7 @@ BOOL scrAddMessage(void)
   {
     //set the data
     psMessage->pViewData = (MSG_VIEWDATA*)psViewData;
-    if (msgType == MSG_PROXIMITY)
+    if (msgType == MSG_PROXIMITY && psMessage->pViewData)
     {
       //check the z value is at least the height of the terrain
       UDWORD height = map_Height(static_cast<VIEW_PROXIMITY*>(psViewData->pData)->x, static_cast<VIEW_PROXIMITY*>(psViewData->pData)->y);
@@ -1075,10 +1056,6 @@ BOOL scrAddMessage(void)
 
     if (playImmediate)
     {
-      //		psCurrentMsg = psMessage;
-      //initTextDisplay(psCurrentMsg, WFont, 255);
-      //addIntelScreen(TRUE);
-      //		addIntelScreen();
       displayImmediateMessage(psMessage);
       stopReticuleButtonFlash(IDRET_INTEL_MAP);
     }
@@ -1099,7 +1076,6 @@ BOOL scrRemoveMessage(void)
   if (player >= MAX_PLAYERS)
   {
     Fatal("scrAddMessage:player number is too high");
-    return FALSE;
   }
 
   //find the message
@@ -1110,41 +1086,10 @@ BOOL scrRemoveMessage(void)
   else
   {
     Fatal("scrRemoveMessage:cannot find message - %s", psViewData->pName);
-    return FALSE;
   }
 
   return TRUE;
 }
-
-// add a tutorial message to the Intelligence Display
-/*BOOL scrAddTutorialMessage(void)
-{
-	SDWORD			player;
-	VIEWDATA		*psViewData;
-
-
-	if (!stackPopParams(2, ST_INTMESSAGE, &psViewData , VAL_INT, &player))
-	{
-		return FALSE;
-	}
-
-	if (player >= MAX_PLAYERS)
-	{
-		Fatal("scrAddTutorialMessage:player number is too high"));
-		return FALSE;
-	}
-
-	//set the data
-	tutorialMessage.pViewData = psViewData;
-	tutorialMessage.player = player;
-
-	//play the tutorial message immediately
-	psCurrentMsg = &tutorialMessage;
-	initTextDisplay(psCurrentMsg, WFont, 255);
-	addIntelScreen(TRUE);
-
-	return TRUE;
-}*/
 
 /*builds a droid in the specified factory*/
 BOOL scrBuildDroid(void)
@@ -2364,21 +2309,6 @@ BOOL scrTutorialEnd(void)
   return TRUE;
 }
 
-//function to play a full-screen video in the middle of the game for the selected player
-BOOL scrPlayVideo(void)
-{
-  STRING* pVideo,* pText;
-
-  if (!stackPopParams(2, ST_TEXTSTRING, &pVideo, ST_TEXTSTRING, &pText))
-    return FALSE;
-
-  seq_ClearSeqList();
-  seq_AddSeqToList(pVideo, nullptr, pText, FALSE, 0);		// Arpzzzzzzzzzzzzzzzlksht!
-  seq_StartNextFullScreenVideo();
-
-  return TRUE;
-}
-
 //checks to see if there are any droids for the specified player
 BOOL scrAnyDroidsLeft(void)
 {
@@ -2411,7 +2341,6 @@ BOOL scrGameOverMessage(void)
   BOOL gameOver;
   SDWORD msgType, player;
   VIEWDATA* psViewData;
-  //UDWORD			height;
 
   if (!stackPopParams(4, ST_INTMESSAGE, &psViewData, VAL_INT, &msgType, VAL_INT, &player, VAL_BOOL, &gameOver))
     return FALSE;
@@ -2436,13 +2365,6 @@ BOOL scrGameOverMessage(void)
 
     //we need to set this here so the VIDEO_QUIT callback is not called
     setScriptWinLoseVideo(gameOver ? PLAY_WIN : PLAY_LOSE);
-
-    // Can't do this cos won't process windows stuff 
-    // Wait for the video to finish.
-    /*while (loop_GetVideoStatus())
-    {
-      videoLoop();
-    }*/
   }
 
   //this now called when the video Quit is processed
@@ -2451,11 +2373,6 @@ BOOL scrGameOverMessage(void)
   return TRUE;
 }
 
-#ifdef PSX
-UBYTE OutroMovie[] = "misc\\outro.str";
-UBYTE OutroText[] = "misc\\outro.txa";
-#endif
-
 //function to call when the game is over
 BOOL scrGameOver(void)
 {
@@ -2463,32 +2380,6 @@ BOOL scrGameOver(void)
 
   if (!stackPopParams(1, VAL_BOOL, &gameOver))
     return FALSE;
-
-  /*this function will only be called with gameOver = TRUE when at the end of 
-    the game so we'll just hard-code what happens!*/
-#ifdef _WIN32
-  //don't want this in multiplayer...
-  if (!bMultiPlayer)
-#endif
-    if (gameOver == TRUE AND !bInTutorial)
-    {
-      //we need to set this here so the VIDEO_QUIT callback is not called
-      setScriptWinLoseVideo(PLAY_WIN);
-
-      seq_ClearSeqList();
-#ifdef _WIN32
-      seq_AddSeqToList("outro.rpl", nullptr, "outro.txa", FALSE, 0);
-      seq_StartNextFullScreenVideo();
-#else
-			// Set the stack pointer to point to the alternative stack which is'nt limited to 1k.
-//	        seq_AddSeqToList("misc\\outro.str",NULL,"misc\\outro.txa", FALSE,0);
-		
-			SetSpAlt();
-	        seq_AddSeqToList(OutroMovie,NULL,OutroText, FALSE,0);
-	        seq_StartNextFullScreenVideo();
-			SetSpAltNormal();
-#endif
-    }
 
   return TRUE;
 }

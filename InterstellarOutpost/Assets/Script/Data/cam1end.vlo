@@ -45,17 +45,6 @@ LZY[1]		int		100
 exitX		int		40
 exitY		int		1
 
-/* Briefings */
-numBriefs	int		3	//MAX 2. Needs to be same as the number of briefings given next
-brief[0]	INTMESSAGE	"CAM1_OUT"
-brief[1]	INTMESSAGE	"CAM1_OUT2"
-brief[2]	INTMESSAGE	"CAM2_BRIEF"
-briefVal[0]	int		0	//0 remove after playing, 1 keep, 2 don't play immediately
-briefVal[1]	int		0	//0 remove after playing, 1 keep, 2 don't play immediately
-briefVal[2]	int		2	//0 remove after playing, 1 keep, 2 don't play immediately
-
-endMsg		INTMESSAGE	"END"
-
 /* Time Limit for this and Sub map */
 timeLimit	int		6000	//3000	//5mins	//set -1 for no time limit, otherwise time in 1/10s
 

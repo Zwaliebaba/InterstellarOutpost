@@ -11,7 +11,6 @@
 #include "multiplay.h"
 #include "netplay.h"
 #include "piestate.h"
-#include "seqdisp.h"
 #include "text.h"
 #include "warzoneConfig.h"
 
@@ -119,13 +118,6 @@ BOOL loadConfig(BOOL bResourceAvailable)
     war_SetSeqMode(static_cast<SEQ_MODE>(val));
   else
     war_SetSeqMode(SEQ_FULL);
-
-  // //////////////////////////
-  // subtitles
-  if (getWarzoneKeyNumeric("subtitles", &val))
-    seq_SetSubtitles(val);
-  else
-    seq_SetSubtitles(TRUE);
 
   // //////////////////////////
   // difficulty
@@ -466,9 +458,7 @@ BOOL saveConfig()
   setWarzoneKeyNumeric("shake", static_cast<DWORD>(getShakeStatus()));           // screenshake
   setWarzoneKeyNumeric("mouseflip", static_cast<DWORD>(getInvertMouseStatus())); // flipmouse
   setWarzoneKeyNumeric("sequences", static_cast<DWORD>(war_GetSeqMode()));       // sequences
-  setWarzoneKeyNumeric("subtitles", static_cast<DWORD>(seq_GetSubtitles()));     // subtitles
   setWarzoneKeyNumeric("reopenBuild", static_cast<DWORD>(intGetReopenBuild()));  // build menu
-  //	setWarzoneKeyNumeric(	"maxRoute",		(DWORD)(fpathGetMaxRoute())		);			// maximum routing
 
   if (!bMultiPlayer)
     setWarzoneKeyNumeric("colour", getPlayerColour(0)); // favourite colour.

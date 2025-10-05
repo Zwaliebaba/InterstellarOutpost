@@ -5,13 +5,6 @@ run
 /* General Values */
 player		int		0
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"MB1_B2_MSG"
-MissionBrief2		INTMESSAGE		"SB1_1_MSG"
-InFlight		INTMESSAGE		"FLIGHT"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-
 /* Landing Zone coords for Map to follow */
 LZ_X1		INT		8
 LZ_Y1		INT		83

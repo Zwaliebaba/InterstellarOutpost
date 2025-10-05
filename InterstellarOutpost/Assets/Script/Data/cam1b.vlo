@@ -19,11 +19,6 @@ numExt			INT			200		//Limit on number of resource Extractors
 numFac			INT			5		//Limit on number of Factory Buildings
 numRes			INT			5	//1		//Limit on number of Research Facility Buildings
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"MB1B_MSG"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-
 /* Base Under Attack */
 attackSnd1	SOUND		"PCV337.wav"
 

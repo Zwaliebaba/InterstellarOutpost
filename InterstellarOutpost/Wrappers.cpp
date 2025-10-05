@@ -5,7 +5,6 @@
 #include "Objects.h"
 #include "Screen.h"
 #include "audio.h"
-#include "gtime.h"
 #include "hci.h"		
 #include "intimage.h"
 #include "ivisdef.h" 
@@ -43,8 +42,6 @@ static BOOL bPlayerHasLost = FALSE;
 static BOOL bPlayerHasWon = FALSE;
 static UBYTE scriptWinLoseVideo = PLAY_NONE;
 
-void startCreditsScreen(BOOL bRenderActive);
-void runCreditsScreen(void);
 UDWORD lastTick = 0;
 
 void initStars(void)
@@ -150,14 +147,7 @@ TITLECODE titleLoop(void)
       runSinglePlayerMenu();
       break;
 
-    case TUTORIAL:
-      runTutorialMenu();
-      break;
-	  case CREDITS:
-      runCreditsScreen();
-      break;
-
-      case OPTIONS:
+    case OPTIONS:
       runOptionsMenu();
       break;
 
@@ -217,7 +207,7 @@ void loadingScreenCallback(void)
   if ((currTick - lastTick) > 500)
   {
     currTick -= lastTick;
-    DBPRINTF(("loadingScreenCallback: pause %d\n", currTick));
+    DBPRINTF(("loadingScreenCallback: pause {}\n", currTick));
   }
   lastTick = GetTickCount();
   pie_GlobalRenderBegin();
@@ -282,40 +272,6 @@ void initLoadingScreen(BOOL drawbdrop, BOOL bRenderActive)
 }
 
 UDWORD lastChange = 0;
-
-// fill buffers with the static screen
-void startCreditsScreen(BOOL bRenderActive)
-{
-#ifdef COVERMOUNT
-	SCREENTYPE	screen = SCREEN_SLIDE1;
-#else
-  SCREENTYPE screen = SCREEN_CREDITS;
-#endif
-
-  lastChange = gameTime;
-  // fill buffers
-  pie_LoadBackDrop(screen,FALSE);
-
-  if (bRenderActive)
-    pie_GlobalRenderEnd();//force to black
-
-  pie_SetFogStatus(FALSE);
-  pie_ScreenFlip(CLEAR_BLACK);//flip to set back buffer
-  pie_ScreenFlip(CLEAR_BLACK);//init loading
-
-  if (bRenderActive)
-    pie_GlobalRenderBegin();
-}
-
-/* This function does nothing - since it's already been drawn */
-void runCreditsScreen(void)
-{
-  if (keyReleased(KEY_ESC) || keyReleased(KEY_SPACE) || mouseReleased(MOUSE_LMB) || (gameTime - lastChange > 4000))
-  {
-    lastChange = gameTime;
-    changeTitleMode(QUIT);
-  }
-}
 
 // shut down the loading screen
 void closeLoadingScreen(void)

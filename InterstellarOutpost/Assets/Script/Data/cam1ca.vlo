@@ -10,11 +10,6 @@ enemy2		int		1	//New Paradigm
 pow1		int		100	//scavenger start power
 pow2		int		500	//NP start power
 
-/* Briefing Stuff */
-MissionBrief		INTMESSAGE		"MB1CA_MSG"
-endMsg			INTMESSAGE	"END"
-//winMsg		INTMESSAGE	"WIN"
-
 /* Base Under Attack */
 attackSnd1	SOUND		"PCV337.wav"
 

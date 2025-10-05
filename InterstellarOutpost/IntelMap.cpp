@@ -20,7 +20,6 @@
 #include "multiplay.h"
 #include "piedef.h"
 #include "rendmode.h"
-#include "seqDisp.h"
 
 /* Intelligence Map screen IDs */
 #define IDINTMAP_MSGFORM		6001	//The intelligence map tabbed form
@@ -114,7 +113,6 @@ static void intIntelButtonPressed(BOOL proxMsg, UDWORD id);
 static void intDisplayPIEView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 static void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
 static void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD* pColours);
-static void addVideoText(SEQ_DISPLAY* psSeqDisplay, UDWORD sequence);
 
 /*********************** VARIABLES ****************************/
 // The current message being displayed
@@ -482,48 +480,17 @@ void intProcessIntelMap(UDWORD id)
   }
 }
 
-// Add all the Video Sequences for a message ... works on PC &  PSX
+// Add all the Video Sequences for a message 
 void StartMessageSequences(MESSAGE* psMessage, BOOL Start)
 {
   //should never have a proximity message here
   if (psMessage->type == MSG_PROXIMITY)
     return;
 
-  if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RPL)
-  {
-    BOOL bLoop;
-
-    // Surely we don't need to set up psCurrentMsg when we pass the message into this routine ... tim
-    VIEW_REPLAY* psViewReplay = static_cast<VIEW_REPLAY*>(((VIEWDATA*)psMessage->pViewData)->pData);
-
-    seq_ClearSeqList();
-
-    //add any sequences to the list to be played when the first one is finished
-    for (UDWORD Sequence = 0; Sequence < psViewReplay->numSeq; Sequence++)
-    {
-      if (psViewReplay->pSeqList[Sequence].flag == 1)
-        bLoop = TRUE;
-      else
-        bLoop = FALSE;
-
-      seq_AddSeqToList(psViewReplay->pSeqList[Sequence].sequenceName, psViewReplay->pSeqList[Sequence].pAudio, nullptr, bLoop, Sequence);
-
-      DBPRINTF(("sequence=%d\n",Sequence));
-      addVideoText(&psViewReplay->pSeqList[Sequence], Sequence);
-    }
-    //play first full screen video
-    if (Start == TRUE)
-      seq_StartNextFullScreenVideo();
-  }
-  else if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RES)
+  if (psMessage->pViewData && ((VIEWDATA*)psMessage->pViewData)->type == VIEW_RES)
   {
     VIEW_RESEARCH* psViewReplay = static_cast<VIEW_RESEARCH*>(((VIEWDATA*)psCurrentMsg->pViewData)->pData);
-
-    seq_ClearSeqList();
-    seq_AddSeqToList(psViewReplay->sequenceName, psViewReplay->pAudio, nullptr, FALSE, 0);
-    //play first full screen video
-    if (Start == TRUE)
-      seq_StartNextFullScreenVideo();
+    // Do nothing now..
   }
 }
 
@@ -554,7 +521,6 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
 
   /* Lock the new button */
   // This means we can't click on the same movie button twice.
-  //	widgSetButtonState(psWScreen, id, WBUT_LOCK);
   widgSetButtonState(psWScreen, id, WBUT_CLICKLOCK);
   messageID = id;
 
@@ -573,7 +539,6 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
   {
     //set the current message
     psCurrentMsg = psMessage;
-    //initTextDisplay(psCurrentMsg, WFont, 255);
 
     //set the read flag
     psCurrentMsg->read = TRUE;
@@ -581,12 +546,8 @@ void _intIntelButtonPressed(BOOL proxMsg, UDWORD id)
     //should never have a proximity message
     if (psMessage->type == MSG_PROXIMITY)
       return;
-    // If its a video sequence then play it anyway
-    if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RPL)
-    {
-      StartMessageSequences(psMessage,TRUE);
-    }
-    else if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RES)
+
+    if (((VIEWDATA*)psMessage->pViewData)->type == VIEW_RES)
     {
       RESEARCH* psResearch = getResearchForMsg((VIEWDATA*)psMessage->pViewData);
       if (psResearch != nullptr)
@@ -681,10 +642,6 @@ void intRemoveMessageView(BOOL animated)
   W_TABFORM* Form = (W_TABFORM*)widgGetFromID(psWScreen,IDINTMAP_MSGVIEW);
   if (Form)
   {
-    //stop the video
-    VIEW_RESEARCH* psViewResearch = static_cast<VIEW_RESEARCH*>(Form->pUserData);
-    seq_RenderVideoToBuffer(nullptr, psViewResearch->sequenceName, gameTime2, SEQUENCE_KILL);
-
     if (animated)
     {
       widgDelete(psWScreen, IDINTMAP_CLOSE);
@@ -864,22 +821,10 @@ void intDisplayFLICView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   {
     OpenButtonRender(static_cast<UWORD>(xOffset + Form->x), static_cast<UWORD>(yOffset + Form->y), Form->width, Form->height);
 
-    UDWORD x0 = xOffset + Form->x;
-    UDWORD y0 = yOffset + Form->y;
-    UDWORD x1 = x0 + Form->width;
-    UDWORD y1 = y0 + Form->height;
-
     if (((VIEWDATA*)psMessage->pViewData)->type != VIEW_RES)
     {
       Fatal("intDisplayFLICView: Invalid message type");
-      return;
     }
-    //render a frame of the current movie
-    VIEW_RESEARCH* psViewResearch = static_cast<VIEW_RESEARCH*>(((VIEWDATA*)psCurrentMsg->pViewData)->pData);
-
-    seq_RenderVideoToBuffer(nullptr, psViewResearch->sequenceName, gameTime2, SEQUENCE_HOLD);
-    //download to screen now
-    seq_BlitBufferToScreen((SBYTE*)rendSurface.buffer, rendSurface.scantable[1], x0, y0);
     CloseButtonRender();
   }
 }
@@ -898,9 +843,8 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
   UDWORD y1 = y0 + Form->height;
   UDWORD ty = y0;
 
-#ifdef _WIN32
   RenderWindowFrame(&FrameNormal, x0, y0, x1 - x0, y1 - y0);
-#endif
+
   if (psMessage)
   {
     iV_SetFont(WFont);
@@ -915,7 +859,6 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
     //add each message
     for (UDWORD i = 0; i < ((VIEWDATA*)psMessage->pViewData)->numText; i++)
     {
-      //displayIntelligenceMessage(psMessage);
       //check haven't run out of room first!
       if (i * linePitch > Form->height)
       {
@@ -923,32 +866,6 @@ void intDisplayTEXTView(WIDGET* psWidget, UDWORD xOffset, UDWORD yOffset, UDWORD
       }
       //need to check the string will fit!
       iV_DrawText(((VIEWDATA*)psMessage->pViewData)->ppTextMsg[i], x0 + TEXT_XINDENT, (ty + TEXT_YINDENT * 3) + (i * linePitch));
-    }
-  }
-}
-
-//adds text to full screen video		
-void addVideoText(SEQ_DISPLAY* psSeqDisplay, UDWORD sequence)
-{
-  if (psSeqDisplay->numText > 0)
-  {
-    DBPRINTF(("avt seq=%d [%s]\n",sequence,psSeqDisplay->ppTextMsg[0]));
-    //add each message, first at the top
-    UDWORD x = VIDEO_TEXT_TOP_X;
-    UDWORD y = VIDEO_TEXT_TOP_Y;
-
-    seq_AddTextForVideo(psSeqDisplay->ppTextMsg[0], x, y, TEXT_START_FRAME, TEXT_END_FRAME, FALSE, sequence); //startframe endFrame
-
-    //add each message, the rest at the bottom
-    x = VIDEO_TEXT_BOTTOM_X;
-    y = VIDEO_TEXT_BOTTOM_Y;
-    UDWORD i = 1;
-    while (i < psSeqDisplay->numText)
-    {
-      seq_AddTextForVideo(psSeqDisplay->ppTextMsg[i], x, y, TEXT_START_FRAME, TEXT_END_FRAME, FALSE, sequence); //startframe endFrame
-      //initialise after the first setting
-      x = y = 0;
-      i++;
     }
   }
 }
@@ -966,10 +883,8 @@ void setCurrentMsg(void)
 /*sets which states need to be paused when the intelligence screen is up*/
 void setIntelligencePauseState(void)
 {
-#ifdef _WIN32
   if (!bMultiPlayer)
   {
-#endif
     gameTimeStop();
     setGameUpdatePause(TRUE);
     if (!bInTutorial)
@@ -978,10 +893,7 @@ void setIntelligencePauseState(void)
       setConsolePause(TRUE);
     }
     setScrollPause(TRUE);
-
-#ifdef _WIN32
   }
-#endif
 }
 
 /*resets the pause states */
@@ -1000,11 +912,6 @@ void resetIntelligencePauseState(void)
 
 void displayImmediateMessage(MESSAGE* psMessage)
 {
-  /*
-    This has to be changed to support a script calling a message in the intellegence screen
-
-  */
-
   DBPRINTF(("\n\n\n\n\n\nDisplayImmedMessage\n\n\n\n\n"));
 
   // Need to unload the research strings because the movies need the memory.

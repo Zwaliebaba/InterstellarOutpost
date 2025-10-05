@@ -9,7 +9,6 @@
 
 public		int		curPlayer, player, enemy;
 public		int		RegionsX1[2], RegionsY1[2], RegionsX2[2], RegionsY2[2];
-public		INTMESSAGE	MissionBrief1, MissionBrief2; 
 public		SOUND		incomingSnd, badSnd;
 public		INT		ReinforceTime, numDroids, power;
 public		TEXTSTRING	reinf_msg;
@@ -104,34 +103,6 @@ event clearMessage(inactive)
 {
 	flushConsoleMessages();
 	setEventTrigger(clearMessage, inactive);
-}
-
-event brief2(inactive)
-{
-	//give player warning about VTOL attacks
-	addMessage(MissionBrief1, MISS_MSG, 0, true);
-
-	//break enemy alliance with team alpha units (player 1)
-	breakAlliance(enemy, curPlayer);
-
-	//allow reinforcements + console message (need audio too!)
-	setReinforcementTime(ReinforceTime);
-	showConsoleText(reinf_msg, player);
-	setEventTrigger(clearMessage, clearMessageTrig);
-
-	//allow checks for team alpha dead
-	setEventTrigger(alphaDead, alphaDeadTrig);
-
-	setEventTrigger(brief2, inactive);
-}
-
-//trigger brief about VTOLS when player gets to South region
-event brief1(numDroidsInArea(player, RegionsX1[1], RegionsY1[1], RegionsX2[1], RegionsY2[1]) > 0, 27)
-{
-	//warn player of incoming MissionBrief1
-	playSound(incomingSnd, player);
-	setEventTrigger(brief2, brief2Trig);
-	setEventTrigger(brief1, inactive);
 }
 
 event alphaDead(inactive)

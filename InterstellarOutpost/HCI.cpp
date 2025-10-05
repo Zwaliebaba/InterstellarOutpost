@@ -24,7 +24,6 @@
 #include "ScriptCB.h"
 #include "ScriptExtern.h"
 #include "ScriptTabs.h"
-#include "SeqDisp.h"
 #include "Stats.h"
 #include "Structure.h"
 #include "Text.h"
@@ -729,21 +728,12 @@ BOOL intInitialize(void)
   outlineOK = iV_PaletteNearestColour(0xff, 0xff, 0xff);
   outlineNotOK = iV_PaletteNearestColour(0xff, 0x00, 0x00);
 
-  LOADBARCALLBACK(); //	loadingScreenCallback();
+  LOADBARCALLBACK(); 
 
   /*initialise the messages 3D view buffer */
   pIntelMapSurface = setUpMapSurface(MSG_BUFFER_WIDTH, MSG_BUFFER_HEIGHT);
 
-  LOADBARCALLBACK(); //	loadingScreenCallback();
-
-  /*Initialize the video playback buffer*/
-  if (!seq_SetupVideoBuffers())
-  {
-    DBERROR(("intInitialize: Unable to initialise video playback buffer"));
-    return FALSE;
-  }
-
-  LOADBARCALLBACK(); //	loadingScreenCallback();
+  LOADBARCALLBACK(); 
 
   // reset the previous objects
   intResetPreviousObj();
@@ -798,9 +788,6 @@ void intShutDown(void)
 
   // release the message buffer
   releaseMapSurface(pIntelMapSurface);
-
-  // release the video buffers
-  seq_ReleaseVideoBuffers();
 
   intDeleteGraphics();
 

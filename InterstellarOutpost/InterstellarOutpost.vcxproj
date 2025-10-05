@@ -77,7 +77,7 @@
       <AdditionalIncludeDirectories Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)Neuron;$(SolutionDir)DX9\Include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
-      <AdditionalDependencies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)Lib\QMixer.lib;$(SolutionDir)Lib\Mplayer.lib;$(SolutionDir)DX9\Lib\dplayx.lib;$(SolutionDir)Lib\WINSTR.LIB;%(AdditionalDependencies)</AdditionalDependencies>
+      <AdditionalDependencies Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">$(SolutionDir)Lib\QMixer.lib;$(SolutionDir)DX9\Lib\dplayx.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
@@ -1424,7 +1424,9 @@
     <None Include="Assets\Features\MiWrek5.PIE">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\GameDesc.lev" />
+    <None Include="Assets\GameDesc.lev">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+    </None>
     <None Include="Assets\Images\frend.img">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
@@ -1458,7 +1460,9 @@
     <None Include="Assets\Images\Intfac4.pcx">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\keymap.map" />
+    <None Include="Assets\keymap.map">
+      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
+    </None>
     <None Include="Assets\Misc\arrow.PIE">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
@@ -1807,11 +1811,10 @@
     <None Include="Assets\Multiplay\Maps\8c-MizaMaze\TTypes.ttp">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\palette.bin" />
-    <None Include="Assets\Script\Data\basic.vlo">
+    <None Include="Assets\palette.bin">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Script\Data\brief.vlo">
+    <None Include="Assets\Script\Data\basic.vlo">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
     <None Include="Assets\Script\Data\cam1-1-ai.vlo">
@@ -2210,9 +2213,6 @@
     <None Include="Assets\Script\Text\basic.slo">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
-    <None Include="Assets\Script\Text\brief.slo">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
     <None Include="Assets\Script\Text\cam1-1-ai.slo">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
@@ -2367,555 +2367,6 @@
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
     <None Include="Assets\Script\Text\vtols2.slo">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\SequenceAudio\Cam1\c001.txa">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\SequenceAudio\Cam2\c002.txa">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\SequenceAudio\Cam3\c003.txa">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\SequenceAudio\devastation.txa">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\BrfCom.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\BrfCom4s.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\c001.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\c001.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\C001end.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\C001PL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1ac.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1acp.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1ascv.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1b.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1Bpow.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Cam1b_P.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1ca.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1caPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\CAM1CCF.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1Ccom.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1clz.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1cNP.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1d.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Cam1dNP.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Cam1dP1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Cam1dP2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1out1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1out2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1out3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1out4.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\cam1out5.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Cam1out6.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\map1A_C.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\map1c.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\map1cexp.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub12pt2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub13bet.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub13gam.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub13NP1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub13NP2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Sub14aNP.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub14bPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub17fmv.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Sub1_1P.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\SUB1_3.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Sub1_3P1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_4.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_4b.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_4bn.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\Sub1_4pl.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_5.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_5PL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_7.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\SUB1_7B.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam1\sub1_7PL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\C002.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\c2diif2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam22fmv.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam22PL1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam22PL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam22PL3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam26Afm.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam26Bfm.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam26PL1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam26PL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam27fmv.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam28aPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2ACOL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2ap.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2aP1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2b.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2bCOL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2bPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2ca.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2caPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2cb.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2cbPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2diCO.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2DIIb.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2diif.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2diin.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2DIIP.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2DIPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2int1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2int2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2intA.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2intB.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2out.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\CAM2_2N.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2_2n2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_5.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_5PL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_6A.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_6B.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_7.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\CAM2_8A.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\cam2_DI.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam2\Cam2_diiB.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C003.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3ad1PL1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3ad1PL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3ad1pl3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3aD2N2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2PL1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2PL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2PL3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3ad2PL4.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2_09.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2_12.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2_14.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2_16.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3AD2_17.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3C.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3_D1_A.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\C3_D1_B.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam31bPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam31G2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam31gam.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM32A2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam32Alp.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam32PL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM32PL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam32pl3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam34fmv.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM34MU1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM34MU2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3ab.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3aba.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam3ABF.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3ABPL.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3AD1B.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3AD2n.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3B.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3BG.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3Bpl.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3CBET.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3CPL1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3CPL2.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam3cpl3.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam3Int.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3intB.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\Cam3intP.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_1.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3_1B.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3_1BN.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_2b.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_4a.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3_4B.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_bn.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_Cb.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\CAM3_CG.RPL">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Cam3\cam3_Cn.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\cam_start.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\devastation.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\eidos-logo.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\end.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\factory.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\fastplay.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\IncomInt.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\IncomTns.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\inflight.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\nexend.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\npend.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\npstart.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Outro.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\player.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Plyr4sec.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\PrjUpDat.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Pumpkin.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_com.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_droid.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_pow.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_struttech.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_systech.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\res_weapons.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\titles.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\transport.rpl">
-      <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
-    </None>
-    <None Include="Assets\Sequences\Victory.rpl">
       <DeploymentContent Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">true</DeploymentContent>
     </None>
     <None Include="Assets\Structs\Blaamnt1.PIE">
@@ -4732,69 +4183,9 @@
     <Media Include="Assets\Audio\VtolTalk\V-RETBA1.wav" />
     <Media Include="Assets\Audio\VtolTalk\V-RETBA2.wav" />
     <Media Include="Assets\Audio\VtolTalk\V-RETBA3.wav" />
-    <Media Include="Assets\SequenceAudio\FACTORY.WAV" />
-    <Media Include="Assets\SequenceAudio\NEXEND.WAV" />
-    <Media Include="Assets\SequenceAudio\NP1.WAV" />
-    <Media Include="Assets\SequenceAudio\NP2.WAV" />
-    <Media Include="Assets\SequenceAudio\P-id.wav" />
-    <Media Include="Assets\SequenceAudio\Res_com.wav" />
-    <Media Include="Assets\SequenceAudio\Res_Droid.wav" />
-    <Media Include="Assets\SequenceAudio\Res_Pow.wav" />
-    <Media Include="Assets\SequenceAudio\Res_StruTech.wav" />
-    <Media Include="Assets\SequenceAudio\Res_StrutTech.wav" />
-    <Media Include="Assets\SequenceAudio\Res_SysTech.wav" />
-    <Media Include="Assets\SequenceAudio\Res_Weapons.wav" />
   </ItemGroup>
   <ItemGroup>
-    <Text Include="Assets\Messages\brief1-1.txt" />
-    <Text Include="Assets\Messages\brief1-2.txt" />
-    <Text Include="Assets\Messages\brief1-3.txt" />
-    <Text Include="Assets\Messages\brief1-4a.txt" />
-    <Text Include="Assets\Messages\brief1-5.txt" />
-    <Text Include="Assets\Messages\brief1-7.txt" />
-    <Text Include="Assets\Messages\brief1-8.txt" />
-    <Text Include="Assets\Messages\brief1a-c.txt" />
-    <Text Include="Assets\Messages\brief1a.txt" />
-    <Text Include="Assets\Messages\brief1b.txt" />
-    <Text Include="Assets\Messages\brief1c.txt" />
-    <Text Include="Assets\Messages\brief1ca.txt" />
-    <Text Include="Assets\Messages\brief1d.txt" />
-    <Text Include="Assets\Messages\brief2-1.txt" />
-    <Text Include="Assets\Messages\Brief2-2.txt" />
-    <Text Include="Assets\Messages\brief2-3.txt" />
-    <Text Include="Assets\Messages\Brief2-4.txt" />
-    <Text Include="Assets\Messages\Brief2-5.txt" />
-    <Text Include="Assets\Messages\Brief2-6.txt" />
-    <Text Include="Assets\Messages\Brief2-7.txt" />
-    <Text Include="Assets\Messages\Brief2-8.txt" />
-    <Text Include="Assets\Messages\Brief2-C.txt" />
-    <Text Include="Assets\Messages\Brief2-DI.txt" />
-    <Text Include="Assets\Messages\Brief2-DII.txt" />
-    <Text Include="Assets\Messages\brief2a.txt" />
-    <Text Include="Assets\Messages\brief2b.txt" />
-    <Text Include="Assets\Messages\brief2intro.txt" />
-    <Text Include="Assets\Messages\brief3-1A.txt" />
-    <Text Include="Assets\Messages\brief3-1B.txt" />
-    <Text Include="Assets\Messages\brief3-2.txt" />
-    <Text Include="Assets\Messages\brief3-3.txt" />
-    <Text Include="Assets\Messages\brief3-4.txt" />
-    <Text Include="Assets\Messages\brief3-A.txt" />
-    <Text Include="Assets\Messages\brief3-B.txt" />
-    <Text Include="Assets\Messages\brief3-C.txt" />
-    <Text Include="Assets\Messages\brief3A-B.txt" />
-    <Text Include="Assets\Messages\brief3A-D1.txt" />
-    <Text Include="Assets\Messages\brief3A-D2.txt" />
-    <Text Include="Assets\Messages\brief3intro.txt" />
-    <Text Include="Assets\Messages\briefdemo.txt" />
-    <Text Include="Assets\Messages\briefsub.txt" />
-    <Text Include="Assets\Messages\Cam1-Outro.txt" />
-    <Text Include="Assets\Messages\Cam1Messages.txt" />
-    <Text Include="Assets\Messages\Cam2-Outro.txt" />
-    <Text Include="Assets\Messages\Cam2Messages.txt" />
-    <Text Include="Assets\Messages\Cam3Messages.txt" />
-    <Text Include="Assets\Messages\GenMessages.txt" />
     <Text Include="Assets\Messages\MESSAGES.TXT" />
-    <Text Include="Assets\Messages\multiplay.txt" />
     <Text Include="Assets\Messages\prox1-1.txt" />
     <Text Include="Assets\Messages\prox1-2.txt" />
     <Text Include="Assets\Messages\prox1-3.txt" />
@@ -4850,55 +4241,6 @@
     <Text Include="Assets\Messages\Strings\Strings.txt" />
     <Text Include="Assets\Messages\Strings\TutStrings.txt" />
     <Text Include="Assets\Multiplay\CustomMaps\custom maps description.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\c001.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\c001end.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1Ccom.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1cNP.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\Cam1dNP.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1dP2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1out2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1out3.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1out4.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\cam1out5.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\Map1a_c.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\sub13NP1.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\sub13NP2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\Sub14aNP.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\sub17fmv.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\sub1_4bn.txt" />
-    <Text Include="Assets\SequenceAudio\Cam1\sub1_5PL.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\C2DiiF2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam22Fmv.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam22PL2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam22PL3.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam26Afm.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam26bFm.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam26PL1.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam27fmv.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam2ACOL.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam2bCOL.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\Cam2diCO.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam2diin.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam2DIPL.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam2_2n.txt" />
-    <Text Include="Assets\SequenceAudio\Cam2\cam2_2n2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\c003.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\C3aD2N2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\C3AD2PL3.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam32a2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam32Alp.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam32PL2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam34MU1.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam34MU2.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\cam3abf.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam3abPL.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\cam3ad2n.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\Cam3bG.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\cam3_1bn.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\cam3_bn.txt" />
-    <Text Include="Assets\SequenceAudio\Cam3\cam3_cn.txt" />
-    <Text Include="Assets\SequenceAudio\devastation.txt" />
-    <Text Include="Assets\SequenceAudio\Outro.txt" />
     <Text Include="Assets\Stats\AssignWeapons.txt" />
     <Text Include="Assets\Stats\body.txt" />
     <Text Include="Assets\Stats\BodyPropulsionIMD.txt" />
@@ -5061,7 +4403,6 @@
     <ClCompile Include="ScriptVals_l.cpp" />
     <ClCompile Include="ScriptVals_y.cpp" />
     <ClCompile Include="Selection.cpp" />
-    <ClCompile Include="seqDisp.cpp" />
     <ClCompile Include="Stats.cpp" />
     <ClCompile Include="Structure.cpp" />
     <ClCompile Include="Target.cpp" />
@@ -5193,7 +4534,6 @@
     <ClInclude Include="ScriptVals.h" />
     <ClInclude Include="ScriptVals_y.h" />
     <ClInclude Include="Selection.h" />
-    <ClInclude Include="seqDisp.h" />
     <ClInclude Include="Stats.h" />
     <ClInclude Include="StatsDef.h" />
     <ClInclude Include="Structure.h" />
